@@ -6962,32 +6962,6 @@
 				],
 				"faction": "Horde",
 				"why": "30-40/03-stranglethorn-vale: finish The Vile Reef (629), Snapjaw Crocolisks (577) and Mosh'Ogg camp (569) before Headhunting (582) and Bloody Bone Necklaces (596) at Zul'Kunda so players enter Zul'Kunda higher and work the southern shore away from Nezzliok and Gan'zulah."
-			},
-			{
-				"a": [
-					"accept",
-					54
-				],
-				"b": [
-					"turnin",
-					91741
-				],
-				"faction": "Alliance",
-				"issue": "#3012",
-				"why": "Marshal McBride's follow-ups, Report to Goldshire and The Adventurer, are taken right after his hand-in; Brother Paxton's optional Nibbled-On Book hand-in stands 37 yd away and comes after them, not before."
-			},
-			{
-				"a": [
-					"accept",
-					96627
-				],
-				"b": [
-					"turnin",
-					91741
-				],
-				"faction": "Alliance",
-				"issue": "#3012",
-				"why": "Marshal McBride's follow-ups, Report to Goldshire and The Adventurer, are taken right after his hand-in; Brother Paxton's optional Nibbled-On Book hand-in stands 37 yd away and comes after them, not before."
 			}
 		],
 		"notes": [

@@ -3972,13 +3972,18 @@ test('#4712: forever/alliance/06-wetlands.guide: Sylessa Duskwhisper is upstairs
 	for (const n of notes) assert.match(n, /upstairs in the building beside/, n);
 });
 
-// Northshire Abbey (Human): Brother Paxton's optional hand-in of the Nibbled-On Book (91741, #3012) stands 37 yd from
+// Northshire Abbey (Human): Brother Paxton's optional hand-in of the Nibbled-On Book (91741) stands 37 yd from
 // Marshal McBride and sat between McBride's hand-in of Skirmish at Echo Ridge (21) and the two quests it leads to
-// (Report to Goldshire, The Adventurer): a walk to Paxton and back before the follow-ups. The route fixes pin the
-// order the writer must keep: both follow-ups before the hand-in.
-test('Elwynn Forest (Human): McBride\'s follow-ups come before the optional walk to Brother Paxton (#3012)', () => {
-	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
-	for (const q of [54, 96627]) {
-		assert.ok(fixes.deliberate.pairs.some((p) => p.faction === 'Alliance' && `${p.a}` === `accept,${q}` && `${p.b}` === 'turnin,91741'), `accept ${q} comes before Paxton's hand-in: a record the build keeps`);
-	}
+// (Report to Goldshire, The Adventurer): a walk to Paxton and back before the follow-ups. Two guide-fixes records
+// move the accepts right after the hand-in, on that stop only; the writer's test
+// (rust/crates/forge-writer/tests/guide_fixes.rs) runs them on the guide. No route pair holds the order: the book
+// is handed in on two earlier Abbey stops too, and a pair reads the first of them.
+test('Elwynn Forest (Human): McBride\'s follow-ups come before the optional walk to Brother Paxton', () => {
+	const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
+	const fixes = read('guide-fixes.json').fixes.filter((r) => r.follows && r.at.guide === 'forever/alliance/human/01-elwynn-forest');
+	const follows = (q) => fixes.find((r) => r.at.quest === q && r.at.goal === 'accept')?.follows;
+	assert.deepEqual(follows(54), { quest: 21, goal: 'turnin' }, 'Report to Goldshire right after McBride\'s hand-in');
+	assert.deepEqual(follows(96627), { quest: 54, goal: 'accept' }, 'The Adventurer right after Report to Goldshire');
+	const pairs = read('route-fixes.json').deliberate.pairs.filter((p) => `${p.b}` === 'turnin,91741');
+	assert.deepEqual(pairs, [], 'no route pair on the book\'s hand-in: its first hand-in is two Abbey stops earlier');
 });

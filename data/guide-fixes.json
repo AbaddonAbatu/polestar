@@ -24463,6 +24463,46 @@
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
 			],
 			"issue": 3917
+		},
+		{
+			"id": "report-to-goldshire-after-echo-ridge-hand-in",
+			"faction": "Alliance",
+			"at": {
+				"quest": 54,
+				"goal": "accept",
+				"guide": "forever/alliance/human/01-elwynn-forest"
+			},
+			"follows": {
+				"quest": 21,
+				"goal": "turnin"
+			},
+			"note": "Northshire Abbey, the stop after Echo Ridge Mine: Marshal McBride (197) takes Skirmish at Echo Ridge (21) and gives both of its follow-ups, Report to Goldshire (54) and The Adventurer (96627). Brother Paxton's optional hand-in of the Nibbled-On Book (91741) sat between the hand-in and the two accepts, and Paxton (951) stands about 37 yd from McBride: McBride, Paxton, McBride for a player carrying the book. Report to Goldshire goes right after McBride's hand-in (the-adventurer-after-report-to-goldshire moves the other), so Paxton comes after McBride is done. The Abbey's two earlier hand-ins of the book stay where they are.",
+			"source": [
+				{
+					"kind": "pfquest",
+					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
+				}
+			]
+		},
+		{
+			"id": "the-adventurer-after-report-to-goldshire",
+			"faction": "Alliance",
+			"at": {
+				"quest": 96627,
+				"goal": "accept",
+				"guide": "forever/alliance/human/01-elwynn-forest"
+			},
+			"follows": {
+				"quest": 54,
+				"goal": "accept"
+			},
+			"note": "See report-to-goldshire-after-echo-ridge-hand-in: The Adventurer (96627), McBride's second follow-up, goes right after Report to Goldshire (54), ahead of Brother Paxton's optional hand-in.",
+			"source": [
+				{
+					"kind": "pfquest",
+					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
+				}
+			]
 		}
 	]
 }
