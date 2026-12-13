@@ -73,7 +73,7 @@ step Deliana: A Supernatural Device
   zone Ironforge
   tip Bring the samples, 20 gold and your Shadowcraft Bracers: a rare drop from the mobs of Scholomance, Stratholme and Blackrock Spire, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16710 quest 84152.2 @43.6,52.7  -- Shadowcraft Bracers
+  collect 16710 quest 84152.2 map 1422 @69.7,73.2 live  -- Shadowcraft Bracers
   turnin 84152
   accept 8922 npc 230319
 
@@ -82,7 +82,7 @@ step Mokvar: A Supernatural Device
   zone Orgrimmar
   tip Bring the samples, 20 gold and your Shadowcraft Bracers: a rare drop from the mobs of Scholomance, Stratholme and Blackrock Spire, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16710 quest 84159.2 @34.7,38.1 live  -- Shadowcraft Bracers
+  collect 16710 quest 84159.2 map 1422 @69.7,73.2 live  -- Shadowcraft Bracers
   turnin 84159
   accept 8923 npc 230317
 
@@ -163,8 +163,8 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84168
-  collect 16713 quest 84168.1 @43.6,52.7  -- Shadowcraft Belt
-  collect 16712 quest 84168.2 @43.6,52.7  -- Shadowcraft Gloves
+  collect 16713 quest 84168.1 map 1427 @34.8,85.3 live  -- Shadowcraft Belt
+  collect 16712 quest 84168.2 map 1427 @34.8,85.3 live  -- Shadowcraft Gloves
   turnin 84168
   accept 8929 npc 230319
 
@@ -175,8 +175,8 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84175
-  collect 16713 quest 84175.1 @34.7,38.1 live  -- Shadowcraft Belt
-  collect 16712 quest 84175.2 @34.7,38.1 live  -- Shadowcraft Gloves
+  collect 16713 quest 84175.1 map 1427 @34.8,85.3 live  -- Shadowcraft Belt
+  collect 16712 quest 84175.2 map 1427 @34.8,85.3 live  -- Shadowcraft Gloves
   turnin 84175
   accept 8930 npc 230317
 
@@ -301,9 +301,9 @@ step Deliana: Bodley's Unfortunate Fate
   only Alliance
   zone Ironforge
   level 60
-  collect 16711 quest 84184.1 @43.6,52.7  -- Shadowcraft Boots
-  collect 16709 quest 84184.2 @43.6,52.7  -- Shadowcraft Pants
-  collect 16708 quest 84184.3 @43.6,52.7  -- Shadowcraft Spaulders
+  collect 16711 quest 84184.1 map 1422 @69.7,73.2 live  -- Shadowcraft Boots
+  collect 16709 quest 84184.2 map 1423 @41.6,16 live  -- Shadowcraft Pants
+  collect 16708 quest 84184.3 map 1423 @26.6,10.6 live  -- Shadowcraft Spaulders
   turnin 84184
   accept 8960 npc 230319
 
@@ -312,9 +312,9 @@ step Mokvar: Bodley's Unfortunate Fate
   only Horde
   zone Orgrimmar
   level 60
-  collect 16711 quest 84191.1 @34.7,38.1 live  -- Shadowcraft Boots
-  collect 16709 quest 84191.2 @34.7,38.1 live  -- Shadowcraft Pants
-  collect 16708 quest 84191.3 @34.7,38.1 live  -- Shadowcraft Spaulders
+  collect 16711 quest 84191.1 map 1422 @69.7,73.2 live  -- Shadowcraft Boots
+  collect 16709 quest 84191.2 map 1423 @41.6,16 live  -- Shadowcraft Pants
+  collect 16708 quest 84191.3 map 1423 @26.6,10.6 live  -- Shadowcraft Spaulders
   turnin 84191
   accept 9032
 
@@ -515,8 +515,8 @@ step Deliana: Saving the Best for Last
   level 60
   turnin 8997 npc 230319
   accept 84200
-  collect 16707 quest 84200.1 @43.6,52.7  -- Shadowcraft Cap
-  collect 16721 quest 84200.2 @43.6,52.7  -- Shadowcraft Tunic
+  collect 16707 quest 84200.1 map 1422 @69.7,73.2 live  -- Shadowcraft Cap
+  collect 16721 quest 84200.2 map 1427 @34.8,85.3 live  -- Shadowcraft Tunic
   turnin 84200
 
 step Mokvar: Saving the Best for Last
@@ -527,6 +527,6 @@ step Mokvar: Saving the Best for Last
   level 60
   turnin 8998 npc 230317
   accept 84207
-  collect 16707 quest 84207.1 @34.7,38.1 live  -- Shadowcraft Cap
-  collect 16721 quest 84207.2 @34.7,38.1 live  -- Shadowcraft Tunic
+  collect 16707 quest 84207.1 map 1422 @69.7,73.2 live  -- Shadowcraft Cap
+  collect 16721 quest 84207.2 map 1427 @34.8,85.3 live  -- Shadowcraft Tunic
   turnin 84207

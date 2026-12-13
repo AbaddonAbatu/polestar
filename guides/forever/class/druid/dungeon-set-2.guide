@@ -74,7 +74,7 @@ step Deliana: A Supernatural Device
   zone Ironforge
   tip Bring the samples, 20 gold and your Wildheart Bracers: a rare drop from the mobs of Stratholme and Scholomance, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16714 quest 84147.2 @43.6,52.7  -- Wildheart Bracers
+  collect 16714 quest 84147.2 map 1423 @41.6,16 live  -- Wildheart Bracers
   turnin 84147
   accept 8922 npc 230319
 
@@ -83,7 +83,7 @@ step Mokvar: A Supernatural Device
   zone Orgrimmar
   tip Bring the samples, 20 gold and your Wildheart Bracers: a rare drop from the mobs of Stratholme and Scholomance, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16714 quest 84155.2 @34.7,38.1 live  -- Wildheart Bracers
+  collect 16714 quest 84155.2 map 1423 @41.6,16 live  -- Wildheart Bracers
   turnin 84155
   accept 8923 npc 230317
 
@@ -164,8 +164,8 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84163
-  collect 16716 quest 84163.1 @43.6,52.7  -- Wildheart Belt
-  collect 16717 quest 84163.2 @43.6,52.7  -- Wildheart Gloves
+  collect 16716 quest 84163.1 map 1422 @69.7,73.2 live  -- Wildheart Belt
+  collect 16717 quest 84163.2 map 1423 @26.6,10.6 live  -- Wildheart Gloves
   turnin 84163
   accept 8929 npc 230319
 
@@ -176,8 +176,8 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84171
-  collect 16716 quest 84171.1 @34.7,38.1 live  -- Wildheart Belt
-  collect 16717 quest 84171.2 @34.7,38.1 live  -- Wildheart Gloves
+  collect 16716 quest 84171.1 map 1422 @69.7,73.2 live  -- Wildheart Belt
+  collect 16717 quest 84171.2 map 1423 @26.6,10.6 live  -- Wildheart Gloves
   turnin 84171
   accept 8930 npc 230317
 
@@ -302,9 +302,9 @@ step Deliana: Bodley's Unfortunate Fate
   only Alliance
   zone Ironforge
   level 60
-  collect 16715 quest 84179.1 @43.6,52.7  -- Wildheart Boots
-  collect 16719 quest 84179.2 @43.6,52.7  -- Wildheart Kilt
-  collect 16718 quest 84179.3 @43.6,52.7  -- Wildheart Spaulders
+  collect 16715 quest 84179.1 map 1427 @34.8,85.3 live  -- Wildheart Boots
+  collect 16719 quest 84179.2 map 1423 @41.6,16 live  -- Wildheart Kilt
+  collect 16718 quest 84179.3 map 1427 @34.8,85.3 live  -- Wildheart Spaulders
   turnin 84179
   accept 8960 npc 230319
 
@@ -313,9 +313,9 @@ step Mokvar: Bodley's Unfortunate Fate
   only Horde
   zone Orgrimmar
   level 60
-  collect 16715 quest 84187.1 @34.7,38.1 live  -- Wildheart Boots
-  collect 16719 quest 84187.2 @34.7,38.1 live  -- Wildheart Kilt
-  collect 16718 quest 84187.3 @34.7,38.1 live  -- Wildheart Spaulders
+  collect 16715 quest 84187.1 map 1427 @34.8,85.3 live  -- Wildheart Boots
+  collect 16719 quest 84187.2 map 1423 @41.6,16 live  -- Wildheart Kilt
+  collect 16718 quest 84187.3 map 1427 @34.8,85.3 live  -- Wildheart Spaulders
   turnin 84187
   accept 9032
 
@@ -515,8 +515,8 @@ step Deliana: Saving the Best for Last
   level 60
   turnin 8997 npc 230319
   accept 84195
-  collect 16720 quest 84195.1 @43.6,52.7  -- Wildheart Cowl
-  collect 16706 quest 84195.2 @43.6,52.7  -- Wildheart Vest
+  collect 16720 quest 84195.1 map 1422 @69.7,73.2 live  -- Wildheart Cowl
+  collect 16706 quest 84195.2 map 1427 @34.8,85.3 live  -- Wildheart Vest
   turnin 84195
 
 step Mokvar: Saving the Best for Last
@@ -527,6 +527,6 @@ step Mokvar: Saving the Best for Last
   level 60
   turnin 8998 npc 230317
   accept 84203
-  collect 16720 quest 84203.1 @34.7,38.1 live  -- Wildheart Cowl
-  collect 16706 quest 84203.2 @34.7,38.1 live  -- Wildheart Vest
+  collect 16720 quest 84203.1 map 1422 @69.7,73.2 live  -- Wildheart Cowl
+  collect 16706 quest 84203.2 map 1427 @34.8,85.3 live  -- Wildheart Vest
   turnin 84203

@@ -74,7 +74,7 @@ step Deliana: A Supernatural Device
   zone Ironforge
   tip Bring the samples, 20 gold and your Devout Bracers: a rare drop from the mobs of Stratholme, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16697 quest 84151.2 @43.6,52.7  -- Devout Bracers
+  collect 16697 quest 84151.2 map 1423 @26.6,10.6 live  -- Devout Bracers
   turnin 84151
   accept 8922 npc 230319
 
@@ -83,7 +83,7 @@ step Mokvar: A Supernatural Device
   zone Orgrimmar
   tip Bring the samples, 20 gold and your Devout Bracers: a rare drop from the mobs of Stratholme, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16697 quest 84158.2 @34.7,38.1 live  -- Devout Bracers
+  collect 16697 quest 84158.2 map 1423 @26.6,10.6 live  -- Devout Bracers
   turnin 84158
   accept 8923 npc 230317
 
@@ -164,8 +164,8 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84167
-  collect 16696 quest 84167.1 @43.6,52.7  -- Devout Belt
-  collect 16692 quest 84167.2 @43.6,52.7  -- Devout Gloves
+  collect 16696 quest 84167.1 map 1427 @34.8,85.3 live  -- Devout Belt
+  collect 16692 quest 84167.2 map 1423 @26.6,10.6 live  -- Devout Gloves
   turnin 84167
   accept 8929 npc 230319
 
@@ -176,8 +176,8 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84174
-  collect 16696 quest 84174.1 @34.7,38.1 live  -- Devout Belt
-  collect 16692 quest 84174.2 @34.7,38.1 live  -- Devout Gloves
+  collect 16696 quest 84174.1 map 1427 @34.8,85.3 live  -- Devout Belt
+  collect 16692 quest 84174.2 map 1423 @26.6,10.6 live  -- Devout Gloves
   turnin 84174
   accept 8930 npc 230317
 
@@ -302,9 +302,9 @@ step Deliana: Bodley's Unfortunate Fate
   only Alliance
   zone Ironforge
   level 60
-  collect 16691 quest 84183.1 @43.6,52.7  -- Devout Sandals
-  collect 16694 quest 84183.2 @43.6,52.7  -- Devout Skirt
-  collect 16695 quest 84183.3 @43.6,52.7  -- Devout Mantle
+  collect 16691 quest 84183.1 map 1423 @41.6,16 live  -- Devout Sandals
+  collect 16694 quest 84183.2 map 1423 @41.6,16 live  -- Devout Skirt
+  collect 16695 quest 84183.3 map 1427 @34.8,85.3 live  -- Devout Mantle
   turnin 84183
   accept 8960 npc 230319
 
@@ -313,9 +313,9 @@ step Mokvar: Bodley's Unfortunate Fate
   only Horde
   zone Orgrimmar
   level 60
-  collect 16691 quest 84190.1 @34.7,38.1 live  -- Devout Sandals
-  collect 16694 quest 84190.2 @34.7,38.1 live  -- Devout Skirt
-  collect 16695 quest 84190.3 @34.7,38.1 live  -- Devout Mantle
+  collect 16691 quest 84190.1 map 1423 @41.6,16 live  -- Devout Sandals
+  collect 16694 quest 84190.2 map 1423 @41.6,16 live  -- Devout Skirt
+  collect 16695 quest 84190.3 map 1427 @34.8,85.3 live  -- Devout Mantle
   turnin 84190
   accept 9032
 
@@ -516,8 +516,8 @@ step Deliana: Saving the Best for Last
   level 60
   turnin 8997 npc 230319
   accept 84199
-  collect 16693 quest 84199.1 @43.6,52.7  -- Devout Crown
-  collect 16690 quest 84199.2 @43.6,52.7  -- Devout Robe
+  collect 16693 quest 84199.1 map 1422 @69.7,73.2 live  -- Devout Crown
+  collect 16690 quest 84199.2 map 1427 @34.8,85.3 live  -- Devout Robe
   turnin 84199
 
 step Mokvar: Saving the Best for Last
@@ -528,6 +528,6 @@ step Mokvar: Saving the Best for Last
   level 60
   turnin 8998 npc 230317
   accept 84206
-  collect 16693 quest 84206.1 @34.7,38.1 live  -- Devout Crown
-  collect 16690 quest 84206.2 @34.7,38.1 live  -- Devout Robe
+  collect 16693 quest 84206.1 map 1422 @69.7,73.2 live  -- Devout Crown
+  collect 16690 quest 84206.2 map 1427 @34.8,85.3 live  -- Devout Robe
   turnin 84206

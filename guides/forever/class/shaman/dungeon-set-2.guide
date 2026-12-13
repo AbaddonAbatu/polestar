@@ -74,7 +74,7 @@ step Deliana: A Supernatural Device
   zone Ironforge
   tip Bring the samples, 20 gold and your Bindings of Elements: a rare drop from the mobs of Stratholme and Scholomance, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16671 quest 97447.2 @43.6,52.7  -- Bindings of Elements
+  collect 16671 quest 97447.2 map 1423 @41.6,16 live  -- Bindings of Elements
   turnin 97447
   accept 8922 npc 230319
 
@@ -83,7 +83,7 @@ step Mokvar: A Supernatural Device
   zone Orgrimmar
   tip Bring the samples, 20 gold and your Bindings of Elements: a rare drop from the mobs of Stratholme and Scholomance, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
-  collect 16671 quest 84160.2 @34.7,38.1 live  -- Bindings of Elements
+  collect 16671 quest 84160.2 map 1423 @41.6,16 live  -- Bindings of Elements
   turnin 84160
   accept 8923 npc 230317
 
@@ -164,8 +164,8 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 97448
-  collect 16673 quest 97448.1 @43.6,52.7  -- Cord of Elements
-  collect 16672 quest 97448.2 @43.6,52.7  -- Gauntlets of Elements
+  collect 16673 quest 97448.1 map 1427 @34.8,85.3 live  -- Cord of Elements
+  collect 16672 quest 97448.2 map 1427 @34.8,85.3 live  -- Gauntlets of Elements
   turnin 97448
   accept 8929 npc 230319
 
@@ -176,8 +176,8 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84176
-  collect 16673 quest 84176.1 @34.7,38.1 live  -- Cord of Elements
-  collect 16672 quest 84176.2 @34.7,38.1 live  -- Gauntlets of Elements
+  collect 16673 quest 84176.1 map 1427 @34.8,85.3 live  -- Cord of Elements
+  collect 16672 quest 84176.2 map 1427 @34.8,85.3 live  -- Gauntlets of Elements
   turnin 84176
   accept 8930 npc 230317
 
@@ -302,9 +302,9 @@ step Deliana: Bodley's Unfortunate Fate
   only Alliance
   zone Ironforge
   level 60
-  collect 16670 quest 97449.1 @43.6,52.7  -- Boots of Elements
-  collect 16668 quest 97449.2 @43.6,52.7  -- Kilt of Elements
-  collect 16669 quest 97449.3 @43.6,52.7  -- Pauldrons of Elements
+  collect 16670 quest 97449.1 map 1427 @34.8,85.3 live  -- Boots of Elements
+  collect 16668 quest 97449.2 map 1423 @41.6,16 live  -- Kilt of Elements
+  collect 16669 quest 97449.3 map 1427 @34.8,85.3 live  -- Pauldrons of Elements
   turnin 97449
   accept 8960 npc 230319
 
@@ -313,9 +313,9 @@ step Mokvar: Bodley's Unfortunate Fate
   only Horde
   zone Orgrimmar
   level 60
-  collect 16670 quest 84192.1 @34.7,38.1 live  -- Boots of Elements
-  collect 16668 quest 84192.2 @34.7,38.1 live  -- Kilt of Elements
-  collect 16669 quest 84192.3 @34.7,38.1 live  -- Pauldrons of Elements
+  collect 16670 quest 84192.1 map 1427 @34.8,85.3 live  -- Boots of Elements
+  collect 16668 quest 84192.2 map 1423 @41.6,16 live  -- Kilt of Elements
+  collect 16669 quest 84192.3 map 1427 @34.8,85.3 live  -- Pauldrons of Elements
   turnin 84192
   accept 9032
 
@@ -515,8 +515,8 @@ step Deliana: Saving the Best for Last
   level 60
   turnin 8997 npc 230319
   accept 97450
-  collect 16667 quest 97450.1 @43.6,52.7  -- Coif of Elements
-  collect 16666 quest 97450.2 @43.6,52.7  -- Vest of Elements
+  collect 16667 quest 97450.1 map 1422 @69.7,73.2 live  -- Coif of Elements
+  collect 16666 quest 97450.2 map 1427 @34.8,85.3 live  -- Vest of Elements
   turnin 97450
 
 step Mokvar: Saving the Best for Last
@@ -527,6 +527,6 @@ step Mokvar: Saving the Best for Last
   level 60
   turnin 8998 npc 230317
   accept 84208
-  collect 16667 quest 84208.1 @34.7,38.1 live  -- Coif of Elements
-  collect 16666 quest 84208.2 @34.7,38.1 live  -- Vest of Elements
+  collect 16667 quest 84208.1 map 1422 @69.7,73.2 live  -- Coif of Elements
+  collect 16666 quest 84208.2 map 1427 @34.8,85.3 live  -- Vest of Elements
   turnin 84208
