@@ -23,6 +23,10 @@ ns.RegisterDefaults("ui", {
 	barsBottom = false, -- with growUp: tabs and navigator at the bottom, by the pinned edge
 	compact = false,
 	compactParty = false, -- compact mode: the party line always shows (off: only while the group holds the step)
+	minimal = false, -- super compact: the step's goal and a gear in one slim bar, no tabs, navigator or progress bar
+	minimalPill = false, -- super compact: the goal's ground over the world rounded into a pill, else square (UI/GuideFramePill.lua)
+	minimalDetailTip = false, -- super compact: the dim line under each goal moved into its tooltip (GuideFrame paint)
+	minimalOrder = "otherTab,notice,goal,here,journey", -- super compact: its parts top to bottom (GF.MiniOrder; the Order row in Settings)
 	style = "standard", -- "standard" | "transparent"
 	backing = "soft", -- transparent: "soft" (a light shade behind each line) | "dark" (a dark backing) | "none" (GuideFrame GF.SHADE, GF.VEIL)
 	barShown = false, -- transparent: the tabs and the step bar stay shown instead of only under the cursor
@@ -44,8 +48,9 @@ ns.RegisterDefaults("ui", {
 	instance = "hide", -- "show" | "hide": in dungeons, raids, battlegrounds and arenas, until the player opens it there; hidden by default, a healer asked for it out of the way
 	reduceMotion = false,
 	classCardSound = true, -- the class-quest card's and the heads-up card's chime (UI/ClassCard.lua, UI/ClassToast.lua)
+	guideEndSound = true, -- the chime as a guide ends (UI/GuideEnd.lua)
 	-- layout: unset (Polestar's own) | a registered layout's id (Theme.SetLayout, Theme.RegisterLayout)
-	skin = "polestar", -- "polestar" (the house style, the default) | "halo" | "hearth" | "forever" | "blizzard" | "classic" (Polestar.Theme, "Skins")
+	skin = "celestial", -- "celestial" (the default when installed, falls back to "polestar") | crafted & built-in skins (Polestar.Theme, "Skins")
 	font = "skin", -- "skin" (the game's in Polestar) | "opensans" | "game" | "inter" | "fira"
 	textSize = 1, -- 0.5..1.5: every text role's size against its own (Theme.FontSpec), apart from the window scale; the guide window has its own (guideTextSize)
 	guideTextSize = 1, -- 0.5..1.5: the same, for the guide window's text only (Theme.TextScope)
@@ -825,7 +830,7 @@ function UI.SourceLine(goal)
 	if goal.status == "done" or goal.status == "skipped" then return nil end
 	if src.kind == "object" and src.name == goal.subject then return nil end
 	local who = sourceName(src)
-	if type(src.also) == "string" then who = format(L["%s or %s"], who, src.also) end
+	if type(src.also) == "string" then who = src.more and format(L["%s, %s or %d more"], who, src.also, src.more) or format(L["%s or %s"], who, src.also) end
 	return format(src.enemy and L["Kill %s"] or L["From %s"], who)
 end
 

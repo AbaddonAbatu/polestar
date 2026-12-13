@@ -121,11 +121,16 @@ function AT.List()
 		if n > 0 then
 			for _, a in ipairs(Dg.Attunements(d.key, side)) do
 				local st = Dg.AttunementState(a)
-				local total, did = 0, 0
+				local total, did, seenDrop = 0, 0, {}
 				for _, e in ipairs(st.steps) do
 					if e.state ~= "na" and e.state ~= "skip" then
-						total = total + 1
-						if e.state == "done" then did = did + 1 end
+						local s = e.step
+						local dup = (s.kind == "drop" or s.kind == "object") and s.item and seenDrop[s.item.id]
+						if (s.kind == "drop" or s.kind == "object") and s.item then seenDrop[s.item.id] = true end
+						if not dup then
+							total = total + 1
+							if e.state == "done" then did = did + 1 end
+						end
 					end
 				end
 				out[#out + 1] = { key = d.key, dungeon = d.name, raid = d.kind == "raid", a = a, st = st, did = did, total = total,
@@ -194,10 +199,10 @@ local function card(i)
 		local DS = UI.DungeonsSection
 		if DS and DS.Attune then DS.Attune(self.psId, self.psKey) end
 	end, { height = 28, icon = "icon-goto" })
-	c:SetScript("OnClick", function(self)
+	c:SetScript("OnClick", ns.Hook("click Attunements c", function(self)
 		local DS = UI.DungeonsSection
 		if DS and DS.Show then DS.Show(self.psKey, "attune") end
-	end)
+	end))
 	c:SetScript("OnEnter", W.SimpleTip)
 	c:SetScript("OnLeave", W.HideTip)
 	c.psTip = L["Every step, on the dungeon's page"]
@@ -316,6 +321,7 @@ function AT.Build(parent, shell)
 	root.EmptyTitle:SetPoint("TOPLEFT", body, "TOPLEFT", PAD, -28)
 	root.EmptyNote = W.Text(body, "note", "textDim")
 	root.EmptyNote:SetWordWrap(true)
+	root.EmptyNote:SetSpacing(3)
 	root.EmptyNote:SetJustifyH("LEFT")
 	root.EmptyNote:SetPoint("TOPLEFT", root.EmptyTitle, "BOTTOMLEFT", 0, -10)
 	return root
@@ -384,7 +390,7 @@ end
 local function changed()
 	if root and root:IsVisible() then AT.Render() end
 end
-for _, ev in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "UPDATE_FACTION" }) do
+for _, ev in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "BANKFRAME_OPENED", "UPDATE_FACTION" }) do
 	ns.RegisterEvent(ev, changed)
 end
 ns.On("CODEX_LOADED", changed)
@@ -393,7 +399,7 @@ Theme.OnChanged(changed)
 
 if UI.RegisterSection then
 	UI.RegisterSection({
-		key = KEY, label = L["Attunements"], icon = "key", order = 31,
+		key = KEY, label = L["Attunements"], icon = "key", order = 31, lite = true,
 		build = AT.Build,
 		render = AT.Render,
 	})

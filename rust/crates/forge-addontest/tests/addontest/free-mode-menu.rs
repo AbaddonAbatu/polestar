@@ -988,7 +988,8 @@ emit({ menuOff = menuOff, menuOn = menuOn, section = section, settings = setting
 }
 
 // While Free mode is on, a click on a held quest's pin on the world map pins it first; off, the pins carry no line for
-// it and a click does nothing of Free mode's (free when unused).
+// it and a click does nothing of Free mode's (free when unused). Pins that take no such click offer none: the
+// minimap's copy of a pin, and a quest to pick up (#5035).
 #[test]
 fn a_click_on_a_held_quest_s_pin_on_the_world_map_makes_it_free_mode_s_first_quest_and_again_unpins_it() {
 	let db = build_db(&fixture_dir());
@@ -999,7 +1000,7 @@ fn a_click_on_a_held_quest_s_pin_on_the_world_map_makes_it_free_mode_s_first_que
 			db.lua_files()
 		),
 		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { qol = { mapObjectives = true, turnInMarkers = true } } }".into())],
+		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { qol = { mapObjectives = true, turnInMarkers = true, availableQuests = true } } }".into())],
 		script: r#"
 local w, sq, F = stub.world, stub.quests, Polestar.Free
 sq.installPins()
@@ -1015,9 +1016,9 @@ local function pinOf(q)
 	end
 end
 local p7, p18 = pinOf(7), pinOf(18)
-local function lines(p)
+local function lines(p, owner)
 	local out = {}
-	local tt = { AddLine = function(_, text) out[#out + 1] = text end }
+	local tt = { AddLine = function(_, text) out[#out + 1] = text end, GetOwner = function() return owner end }
 	p.tooltip(tt)
 	return out[#out]
 end
@@ -1029,6 +1030,9 @@ local off = F.Pinned() or false
 F.Load()
 F.IsOn = function() return true end
 local hint = lines(p7)
+local hintMinimap = lines(p7, Minimap)
+local available = sq.pins.layers["quests.available"].pins[1]
+local hintAvailable = available and lines(available) or false
 p7.onClick("LeftButton")
 local first = F.Pinned()
 local hintPinned = lines(p7)
@@ -1043,7 +1047,7 @@ p7.onClick("LeftButton")
 local shifted = F.Pinned() or false
 IsShiftKeyDown = function() return false end
 p7.onClick("LeftButton", {})
-emit({ hintOff = hintOff, off = off, hint = hint, hintPinned = hintPinned, first = first, second = second, third = third, right = right, shifted = shifted, minimap = F.Pinned() or false })
+emit({ hintOff = hintOff, off = off, hint = hint, hintMinimap = hintMinimap, hintAvailable = hintAvailable, hintPinned = hintPinned, first = first, second = second, third = third, right = right, shifted = shifted, minimap = F.Pinned() or false })
 "#
 		.into(),
 		..Default::default()
@@ -1052,6 +1056,9 @@ emit({ hintOff = hintOff, off = off, hint = hint, hintPinned = hintPinned, first
 	assert_eq!(text(&o["hintOff"]), "  Kobold Vermin: 0/10", "off: the pin's tooltip ends at its progress");
 	assert_eq!(o["off"], false, "off: a click pins nothing");
 	assert_eq!(text(&o["hint"]), "Click to make it Free mode's first quest");
+	assert_eq!(text(&o["hintMinimap"]), "  Kobold Vermin: 0/10", "on the minimap, where a click does not pin, the tooltip offers none");
+	let available = text(&o["hintAvailable"]);
+	assert!(!available.is_empty() && !available.starts_with("Click"), "a quest to pick up takes no click, and its tooltip offers none (#5035): {available:?}");
 	assert_eq!(o["first"], 7, "a click pins the quest");
 	assert_eq!(text(&o["hintPinned"]), "Click to unpin it from Free mode");
 	assert_eq!(o["second"], 18, "another quest's pin takes the first place");
@@ -1059,4 +1066,123 @@ emit({ hintOff = hintOff, off = off, hint = hint, hintPinned = hintPinned, first
 	assert_eq!(o["right"], false, "the right button is the map's");
 	assert_eq!(o["shifted"], false, "Shift-click is Journey's");
 	assert_eq!(o["minimap"], false, "mouse on the world map only");
+}
+
+#[test]
+fn keybinding_opens_free_mode_your_quests_switches_to_it_toggles_shut_unhides_and_stays_quiet_in_lite_mode() {
+	let out = run(r#"
+take(7001, 7002)
+local P = UI.Picker
+local function state()
+	local win = PolestarPicker
+	return {
+		shown = win ~= nil and win:IsShown() or false,
+		section = P.Section(),
+		page = F.Page and F.Page.Current() or false,
+		hidden = Polestar.Hidden(),
+	}
+end
+
+local hasFn = Polestar.Bindings and type(Polestar.Bindings.FreeQuests) == "function" or false
+local label = BINDING_NAME_POLESTAR_FREE_QUESTS or false
+assert(hasFn, "Polestar.Bindings.FreeQuests missing")
+
+-- Closed -> opens Free Mode on Your quests.
+Polestar.Bindings.FreeQuests()
+stub.advance(0.3)
+local opened = state()
+
+-- Already on Free Mode > Your quests -> toggles the hub shut.
+Polestar.Bindings.FreeQuests()
+stub.advance(0.1)
+local closed = state()
+
+-- Open on Guides -> switches to Free Mode > Your quests instead of closing.
+UI.ShowPicker()
+P.ShowSection("Guides")
+stub.advance(0.2)
+Polestar.Bindings.FreeQuests()
+stub.advance(0.2)
+local fromGuides = state()
+
+-- Open on Free Mode > Main page -> switches to Your quests instead of closing.
+F.Page.Open("main")
+stub.advance(0.1)
+local onMain = state()
+Polestar.Bindings.FreeQuests()
+stub.advance(0.2)
+local fromMain = state()
+
+-- Open on Free Mode > Your quests while Polestar is hidden -> unhides and stays open (not toggled shut).
+Polestar.SetHidden(true)
+Polestar.Bindings.FreeQuests()
+stub.advance(0.2)
+local afterUnhide = state()
+
+-- Pressing again while visible on Your quests closes it.
+Polestar.Bindings.FreeQuests()
+stub.advance(0.1)
+local toggledAgain = state()
+
+-- Lite Mode: keybinding and direct helpers do nothing cleanly (never open or unhide, no chat message).
+local msgBefore = #(stub.messages or {})
+Polestar.SetHidden(true)
+Polestar.SetLiteMode(true)
+Polestar.Bindings.FreeQuests()
+stub.advance(0.2)
+local liteKey = state()
+UI.ShowFreeMode("quests")
+UI.ToggleFreeMode("quests")
+stub.advance(0.2)
+local liteHelpers = state()
+local msgAfter = #(stub.messages or {})
+Polestar.SetLiteMode(false)
+Polestar.SetHidden(false)
+
+-- Settings > Keybinds & Gamepad lists the binding under Windows, and Gamepad.ACTIONS maps it for chords.
+Polestar.Fire("SHOW_OPTIONS")
+stub.advance(0.3)
+local optRow
+for _, c in ipairs(Polestar.UI.Options.AllControls()) do
+	if c.kind == "binding" and c.action == "POLESTAR_FREE_QUESTS" then
+		optRow = { label = c.label, tab = c.tab, section = c.section }
+	end
+end
+local actionRow
+for _, a in ipairs(Polestar.Gamepad.ACTIONS) do
+	if a.action == "POLESTAR_FREE_QUESTS" then
+		actionRow = { section = a.section, label = a.label, run = a.run }
+	end
+end
+
+emit({
+	label = label,
+	opened = opened,
+	closed = closed,
+	fromGuides = fromGuides,
+	onMain = onMain,
+	fromMain = fromMain,
+	afterUnhide = afterUnhide,
+	toggledAgain = toggledAgain,
+	liteKey = liteKey,
+	liteHelpers = liteHelpers,
+	liteMessages = msgAfter - msgBefore,
+	optRow = optRow or false,
+	actionRow = actionRow or false,
+})
+"#);
+	let o = &out[0];
+	assert_eq!(text(&o["label"]), "Free mode: Your quests");
+	assert_eq!(o["opened"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }));
+	assert_eq!(o["closed"]["shown"], false, "pressing again on Your quests hides the hub");
+	assert_eq!(o["fromGuides"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }), "from Guides: switches to Free mode > Your quests");
+	assert_eq!(text(&o["onMain"]["page"]), "main");
+	assert_eq!(o["fromMain"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }), "from Main page: switches to Your quests");
+	assert_eq!(o["afterUnhide"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }), "unhides Polestar and stays open on Your quests");
+	assert_eq!(o["toggledAgain"]["shown"], false, "toggles shut once visible again");
+	assert_eq!(o["liteKey"], json!({ "shown": false, "section": "Guides", "page": "quests", "hidden": true }), "Lite Mode: keybinding is a clean no-op");
+	assert_eq!(o["liteHelpers"], json!({ "shown": false, "section": "Guides", "page": "quests", "hidden": true }), "Lite Mode: UI helpers are clean no-ops");
+	assert_eq!(o["liteMessages"], 0, "Lite Mode: no chat spam");
+	assert_eq!(o["optRow"], json!({ "label": "Free mode: Your quests", "tab": "Key bindings", "section": "Windows" }));
+	assert_eq!(o["actionRow"], json!({ "section": "windows", "label": "Free mode: Your quests", "run": "FreeQuests" }));
 }

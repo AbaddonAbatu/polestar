@@ -125,17 +125,17 @@ and [CHANGELOG.md](CHANGELOG.md) list every change.
    - **By hand:** download `Polestar-<version>.zip` from the
      [newest release](https://github.com/fitzforge/polestar/releases/latest),
      under *Assets* (not "Source code").
-2. **Unzip it into the game's AddOns folder**, so the 24 Polestar folders (`Polestar`, `Polestar_Options`,
+2. **Unzip it into the game's AddOns folder**, so the 25 Polestar folders (`Polestar`, `Polestar_Language`, `Polestar_Options`,
    `Polestar_FreeMode`, `Polestar_GroundTrail`, `Polestar_Skins`, `Polestar_Guides` with `Polestar_Guides_Alliance` and `Polestar_Guides_Horde`, `Polestar_Codex`,
-   `Polestar_Nav` with its two walking maps, the item and quest data packs, `Polestar_Arcade`, and one
+   `Polestar_Nav` with its two walking maps, the item and quest data packs, and one
    `Polestar_<language>` folder per client language such as `Polestar_deDE`) sit directly inside it:
    `World of Warcraft/_classic_beta_/Interface/AddOns/` on the beta client,
    `_forever_/Interface/AddOns/` on the `_forever_` client. The same zip
    works for both; if you have both clients installed, unzip into each one.
    In the game's AddOns list they all sit under one "Polestar" heading,
-   which its arrow folds away. Updating by hand from 0.4.2.2 or older: Polestar
+   which its arrow folds away. Updating by hand from an older version: Polestar
    names the old folders it no longer uses at login (`Polestar_Looks`, `Polestar_SkinAPI`, `Polestar_TabStyles`,
-   `Polestar_Experimental`, `Polestar_Layout_Atlas`, the `Polestar_Skin_*` skins and the race parts such as
+   `Polestar_Experimental`, `Polestar_Layout_Atlas`, `Polestar_GroupFinder`, the `Polestar_Skin_*` skins and the race parts such as
    `Polestar_Guides_Orc`); delete them while the game is closed.
 3. **Restart the game completely** (a `/reload` does not load new addons) and
    log in. The guide window opens with a guide for your race, level and zone:
@@ -169,12 +169,16 @@ Good to know:
 - **Memory:** the arrow's walking routes (`Polestar_Nav`) load after login,
   never in combat, and each continent's walking maps load when you get there.
   **Walk real paths** (Options, Arrow & routes) off never loads them.
-- **Optional:** `Polestar_Recorder` (`Polestar_Recorder-<version>.zip` in the
-  same release, or from the Polestar Client) records your play for the
-  recording program that improves the routes. With the Polestar Client it
-  records while sharing is on, which it is by default (one click in the
-  Client stops it, and `/psrec off` always wins); on its own it stays off
-  until you type `/psrec on`.
+- **Optional:** [Polestar Arcade](https://github.com/Polestar-Guides/polestar-arcade)
+  (`Polestar_Arcade`) is a separate optional addon that adds the flight arcade
+  games (Freedoom Arcade, Sky Jewels and Tetris), loaded on demand only when
+  you press Play — install it from the Polestar Client's Add-ons page,
+  CurseForge, or its own GitHub releases. `Polestar_Recorder`
+  (`Polestar_Recorder-<version>.zip` in the same release, or from the Polestar
+  Client) records your play for the recording program that improves the routes.
+  With the Polestar Client it records while sharing is on, which it is by
+  default (one click in the Client stops it, and `/psrec off` always wins); on
+  its own it stays off until you type `/psrec on`.
 - **Community guides** are routes other players publish for Polestar, on
   [polestar.guide](https://polestar.guide/community): see
   [Community guides](#community-guides).
@@ -204,8 +208,9 @@ Forever's by Cillian Berragan) and a travel planner, quest markers on the map,
 gear advice on tooltips, quest rewards and bags, a search for where any item, mount or pet comes from, a dungeon
 quest journal, rare alerts and the quality-of-life helpers a long leveling
 session needs. Its interface and its guides read in English, German, French,
-Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean and
-Chinese (simplified and traditional).
+Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean,
+Chinese (simplified and traditional) and Turkish (picked with
+`/polestar language trTR`: there is no Turkish game client).
 
 Every race plays its own starting zone (to about level 11 to 14, the Night
 Elves with Darkshore to 15, the Skyborne to about 15), then all the Horde
@@ -381,8 +386,9 @@ Polestar's own windows, rendered from the addon on a game scene (game art
 
 Lookup, Dungeons and Rares read the Codex, a data pack that ships in the
 release as `Polestar_Codex` ([Lookup, Dungeons and
-Rares](#lookup-dungeons-and-rares)). Renders of every window and state, drawn
-without the game, are in [docs/preview](docs/preview).
+Rares](#lookup-dungeons-and-rares)). To render every window and state locally
+without the game, run `node tools/polestar.js preview` (writes SVGs into
+`docs/preview/`).
 
 ## polestar.guide
 
@@ -472,7 +478,7 @@ can cover one zone or the whole climb, under a license of your choice
 ([Data and licensing](#data-and-licensing)).
 
 ```sh
-git clone https://github.com/fitzforge/polestar.git
+git clone --recurse-submodules https://github.com/fitzforge/polestar.git
 cd polestar
 npm link               # puts `polestar` on your PATH
 cd rust && cargo build --release -p forge && cd ..   # or a prebuilt forge from the Releases page
@@ -594,8 +600,8 @@ its source is in [apps/client](apps/client).
   in the guide window's menu to open a guide for every completed quest in your log,
   including those another guide hands in, with stops ordered by estimated
   travel time. Known places keep their waypoints when a travel estimate is
-  missing; unknown places are listed for manual hand-in. When the count is
-  zero, the menu shows **None to hand in**. You can also open `/polestar questlog`,
+  missing; unknown places are listed for manual hand-in. With none to hand
+  in, the menu leaves the row out. You can also open `/polestar questlog`,
   choose **Finished quests you're still carrying**, then **Guide me**.
   When you finish a guide, its end window
   says which quests in your log carry on to later guides and which aren't
@@ -769,6 +775,12 @@ its source is in [apps/client](apps/client).
 - **Go anywhere.** Shift-click the world map or the minimap and the arrow
   takes you there, routed like any goal; Alt-click works over map icons.
   Click the spot again to let it go.
+- **Follow the game's waypoint.** Turn this on under Guide > Arrow & routes >
+  Getting around to route to the pin you place with Ctrl-click on the world
+  map. Move the pin to change course or remove it to return to the guide.
+  This also works when an addon sets the game's waypoint. In OpenMap, choose
+  **Use the game's own map pin** for a single temporary pin. With map clicks
+  enabled, Ctrl-click on the minimap also plans a temporary trip.
 - **Nearby services.** `/polestar near repair` (trainer, a profession,
   class, weapon, reagents, vendor, food, general, arrows, bullets, ranged,
   innkeeper, bank, mailbox, auction, flight, stable, battlemaster) points
@@ -1351,6 +1363,7 @@ the gamepad interface is on.
 | `arrow show\|hide\|reset` | The waypoint arrow (drag it to move it); while the guide hides it (**Hide the arrow with the guide**) or Polestar is hidden, these commands, `way` and `near` say so |
 | `unlock`, `lock` | Move Polestar's frames: a box over the guide window, the arrow, the buttons, the alerts and the trackers to drag where you want them, with a grid and snapping; arrow keys nudge the one you clicked, right-click puts one back. `unlock` again, `lock`, Escape or a fight locks them |
 | `reset` | Clear ticks and skips for the current guide |
+| `resetall` | Reset everything: clear every tick and skip for the current guide, also those before your last quest progress, then start at the first quest you can take (the guide menu's Reset everything) |
 | `pause [on\|off]`, `resume` | Pause the guide: the arrow, the guide window and its nudges step aside, and it resumes by itself when you leave the dungeon alive; `resume` ends it early |
 | `xp` | XP per hour, time to level and level splits |
 | `bags` | Free bag slots and the cheapest junk |
@@ -1731,6 +1744,7 @@ these recordings.
 | [`addon/Polestar`](addon/Polestar) | The addon: engine, navigation, UI, modules, textures drawn in code ([addon/README.md](addon/README.md); every addon: [docs/ARCHITECTURE.md, "Overview"](docs/ARCHITECTURE.md#overview)) |
 | [`addon/Polestar_Guides`](addon/Polestar_Guides) | The compiled guides (generated by `compile`); the per-faction parts (`Polestar_Guides_Alliance`, `Polestar_Guides_Horde`, each with its races' guides and walks) load on demand for your character |
 | [`addon/Polestar_Options`](addon/Polestar_Options) | Loaded on demand: the settings window with its looks pages and previews; the WoW Forever, Blizzard, Classic and Hearth looks and the checks for skins from other addons are in `Polestar` (`Theme/Looks`, `Theme/SkinCheck.lua`) |
+| [`addon/Polestar_Language`](addon/Polestar_Language) | The Language setting's early copy (`PolestarLanguageEarly`): loads before Polestar so everything Polestar shows, the texts read as it loads included, is in the language you chose |
 | [`addon/Polestar_FreeMode`](addon/Polestar_FreeMode) | Loaded on demand: Free mode, your own quest log as a guide (`/polestar free`), and the guide that hands in your finished quests |
 | [`addon/Polestar_GroundTrail`](addon/Polestar_GroundTrail) | Loaded on demand: the ground trail, sparkles on the ground ahead of you along your route (`/polestar trail`; off until you turn it on) |
 | [`addon/Polestar_Skins`](addon/Polestar_Skins) | Loaded on demand: the ten skins that ship (`Skins/`: Vellum, Lumen, Beacon, Aurora, Hairline, Umbra, Waymark, Lanterns, Sheen and Atlas) and the Atlas layout (`Layouts/Atlas`), when one is in use or the settings list them |
@@ -1738,6 +1752,7 @@ these recordings.
 | [`addon/Polestar_ItemDB`](addon/Polestar_ItemDB) | Item stats for gear advice: `Items.lua` from `forge data itemdb`, `Forever.lua` from `forge data gear` |
 | [`addon/Polestar_Nav`](addon/Polestar_Nav) | The arrow's walking routes: Polestar's walking router, started from Shortest Path Forever's by Cillian Berragan (GPL-3.0-or-later), on Polestar's walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle, grown from his format (`nav pack`; [CREDITS.md](addon/Polestar_Nav/CREDITS.md)) |
 | [`addon/Polestar_Recorder`](addon/Polestar_Recorder) | The optional session recorder |
+| `addon/Polestar_Arcade` | Git submodule of [Polestar-Guides/polestar-arcade](https://github.com/Polestar-Guides/polestar-arcade), the separate optional flight arcade addon (checked out here for tests; run `git submodule update --init` if empty) |
 | [`guides/forever`](guides/forever) | The guide sources: leveling (with the Riverglades, Shen'dralas and Mount Hyjal), class, professions, reputation, exploration, Legacy, collectibles |
 | [`experimental`](experimental) | Polestar Experimental's guide sources (none at the moment: Mount Hyjal joined both routes in 0.4.2), compiled into `addon/Polestar/Experimental` |
 | [`tools`](tools) | The command line (`polestar.js`), the guide compiler, the simulator, data importers, texture and preview renderers, the playground ([tools/README.md](tools/README.md)) |

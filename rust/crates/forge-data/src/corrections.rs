@@ -236,7 +236,7 @@ pub fn apply(c: &V, quests: &Obj, npcs: &Obj, objects: &Obj, items: &Obj, sim: b
 	if !removed.is_empty() {
 		let gone = |v: &V| removed.iter().any(|r| r.strict_eq(v));
 		for (_, q) in quests.entries() {
-			for f in ["pre", "preAny", "preAll", "excl", "breadcrumbs", "breadcrumbFor", "children"] {
+			for f in ["pre", "preAny", "preAll", "activePre", "excl", "breadcrumbs", "breadcrumbFor", "children"] {
 				let v = q.get(f);
 				if v.is_arr() && v.items().iter().any(&gone) {
 					q.set(f, arr(v.items().into_iter().filter(|x| !gone(x)).collect()));
@@ -527,7 +527,7 @@ pub const KINDS: [&str; 14] = [
 	"other",
 ];
 
-const QUEST_FIELDS: [&str; 33] = [
+const QUEST_FIELDS: [&str; 35] = [
 	"title",
 	"level",
 	"minLevel",
@@ -538,6 +538,9 @@ const QUEST_FIELDS: [&str; 33] = [
 	"pre",
 	"preAny",
 	"preAll",
+	// Quests that must be active in the quest log (PrevQuestID < 0: offered only while held, never before
+	// taking them and never after handing them in; #6157: Chief Engineer Scooty while on Rig Wars).
+	"activePre",
 	"excl",
 	"next",
 	"objectives",
@@ -547,6 +550,7 @@ const QUEST_FIELDS: [&str; 33] = [
 	"skill",
 	// The profession rank it needs (the Codex's `l<line>,<rank>`: Lookup's pick-up guides check it, #2752).
 	"skillLevel",
+	"minRep",
 	"event",
 	"escort",
 	// Handed in on the spot from the giver's window, never in the log (the server's QuestType 0).
@@ -899,10 +903,19 @@ fn check_corrections(ck: &mut Ck, c: &V) {
 						}
 					}
 				}
-				"pre" | "preAny" | "preAll" | "excl" | "breadcrumbs" | "doneBy" => ck.ids(&a, "quests", &v),
+				"pre" | "preAny" | "preAll" | "activePre" | "excl" | "breadcrumbs" | "doneBy" => ck.ids(&a, "quests", &v),
 				"rotation" => {
 					if !(v.as_str().is_some_and(|s| !s.trim().is_empty()) || v.is_nullish()) {
 						ck.err(&a, "rotation is the set's name (text) or null");
+					}
+				}
+				"minRep" => {
+					if !v.is_nullish() {
+						ck.keys(&a, &v, &["faction", "value"]);
+						let whole = |x: V| x.as_num().filter(|n| n.fract() == 0.0);
+						if !(whole(v.get("faction")).is_some_and(|n| n > 0.0) && whole(v.get("value")).is_some()) {
+							ck.err(&a, "minRep is { faction, value }: a positive faction ID and a whole reputation value");
+						}
 					}
 				}
 				"next" | "breadcrumbFor" => {
@@ -944,10 +957,10 @@ fn check_corrections(ck: &mut Ck, c: &V) {
 				}
 				"rewards" => {
 					if !v.is_obj() {
-						ck.err(&a, "rewards is { items, choices, money }");
+						ck.err(&a, "rewards is { items, choices, money, rep }");
 						continue;
 					}
-					ck.keys(&a, &v, &["items", "choices", "money"]);
+					ck.keys(&a, &v, &["items", "choices", "money", "rep"]);
 					for kk in ["items", "choices"] {
 						if v.has(kk) {
 							ck.ids(&format!("{a}.{kk}"), "items", &v.get(kk));
@@ -957,12 +970,23 @@ fn check_corrections(ck: &mut Ck, c: &V) {
 					if !(m.is_nullish() || m.as_num().is_some_and(|n| n >= 0.0 && n.fract() == 0.0)) {
 						ck.err(format!("{a}.money"), format!("{} must be a whole number or null", show(&m)));
 					}
+					// Reputation rewards, for `forge data publish`'s quest_reward rows.
+					let rep = v.get("rep");
+					if v.has("rep") && !rep.is_arr() {
+						ck.err(format!("{a}.rep"), "rep is a list of { faction, count }");
+					}
+					for (i, r) in rep.items().iter().enumerate() {
+						let whole = |x: V| x.as_num().filter(|n| n.fract() == 0.0);
+						if !(whole(r.get("faction")).is_some_and(|n| n > 0.0) && whole(r.get("count")).is_some_and(|n| n != 0.0)) {
+							ck.err(format!("{a}.rep[{i}]"), "a reputation reward is { faction, count }: whole numbers, faction above 0, count not 0");
+						}
+					}
 				}
 				_ => ck.err(&a, format!("not a quest field (fields: {})", QUEST_FIELDS.join(", "))),
 			}
 		}
 		// A quest that is both its own prerequisite or excludes itself.
-		for k in ["pre", "preAny", "preAll", "excl"] {
+		for k in ["pre", "preAny", "preAll", "activePre", "excl"] {
 			if set.get(k).items().iter().any(|x| num_str(x.num()) == id) {
 				ck.err(format!("{at}.set.{k}"), format!("quest {id} cannot list itself"));
 			}
@@ -2170,7 +2194,7 @@ fn kb_field(section: &str, key: &str) -> String {
 	match (section, key) {
 		(_, "addSpawns") => "spawns",
 		("quests", "minLevel") => "min_level",
-		("quests", "pre" | "preAny" | "preAll") => "prereqs",
+		("quests", "pre" | "preAny" | "preAll" | "activePre") => "prereqs",
 		("npcs", "level") => "npc_level",
 		("npcs", "subName") => "subname",
 		_ => key,

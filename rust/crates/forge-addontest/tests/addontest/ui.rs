@@ -46,7 +46,7 @@ local function menuPick(text)
 	GF.menuButton:Click()
 	for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() return r end end
 end
--- A toggle on the menu's top bar (Compact mode, Transparent, Lock window, Pause).
+-- A toggle on the menu's top bar (Compact mode, Super compact, Transparent, Lock window, Pause).
 local function barPick(text)
 	GF.menuButton:Click()
 	for _, b in ipairs(PolestarMenu.Bar.buttons) do if b:IsShown() and b.psEntry.text == text then b:Click() return b end end
@@ -489,18 +489,22 @@ fn left_click_on_a_goal_of_the_step_aims_the_arrow_at_it_right_click_a_menu_on_a
 		uistub.setGuide(uistub.elwynn, 3)
 		local collect = rowFor("Tough Wolf Meat")
 		stub.RunScript(collect, "OnClick", "LeftButton")
+		stub.advance(0.02)
 		local aimed = { lastCall("AimGoal"), lastCall("ReleaseTarget"), lastCall("SetTarget") or false }
 		local target = Polestar.Nav.GetTarget()
 		local marked = collect.Mark:IsShown()
 		stub.RunScript(rowFor("Kobold Vermin"), "OnClick", "RightButton")
 		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Tick it done" then r:Click() end end
+		stub.advance(0.02)
 		local tickedKill = { lastCall("ToggleGoal"), rowFor("Kobold Vermin").Check:IsShown() }
 		for g = 1, 3 do uistub.goal(4, g).status = "done" end
 		uistub.setStep(4)
 		stub.RunScript(rowFor("Brother Neals"), "OnClick", "RightButton")
+		stub.advance(0.02)
 		local toggled = lastCall("ToggleGoal")
 		local checked = rowFor("Brother Neals").Check:GetChecked()
 		rowFor("Brother Neals").Check:Click()
+		stub.advance(0.02)
 		emit({ aimed = aimed, target = { target.goalIndex, target.x }, marked = marked, tickedKill = tickedKill, toggled = toggled,
 			checked = checked, after = rowFor("Brother Neals").Check:GetChecked() })"#)
 	.remove(0);
@@ -594,25 +598,32 @@ fn right_click_on_a_quest_line_tick_it_done_or_skip_this_quest_the_banner_undo_o
 		stub.RunScript(echo, "OnClick", "RightButton")
 		local items = menu()
 		pick("Skip this quest")
+		stub.advance(0.02)
 		local skipped = { call = lastCall("SkipQuest"), banner = B:IsShown() and B.Text:GetText() or false, undo = B.Jump.Label:GetText() }
 		B.Jump:Click()
+		stub.advance(0.02)
 		local undone = { call = lastCall("SkipQuest"), banner = B:IsShown() }
 		-- Skipped again, with the rest of the step done: the card shows every line.
 		Polestar.Engine.SkipQuest(15, true)
+		stub.advance(0.02)
 		GF.DismissBanner()
 		uistub.goal(4, 4).status = "done"; Polestar.Fire("STEP_UPDATED", 4)
+		stub.advance(0.02)
 		echo = rowFor("Investigate Echo Ridge")
 		local line = { undo = echo.Skip:IsShown() and echo.Skip.Label:GetText() or false }
 		stub.RunScript(echo, "OnEnter")
 		line.tip = GameTooltip.lines
 		echo.Skip:Click()
+		stub.advance(0.02)
 		line.call = lastCall("SkipQuest")
 		Polestar.Engine.SkipQuest(15, true)
+		stub.advance(0.02)
 		GF.DismissBanner()
 		stub.RunScript(rowFor("Investigate Echo Ridge"), "OnClick", "RightButton")
 		local back = { call = lastCall("SkipQuest"), menu = PolestarMenu:IsShown() }
 		-- Skipped again: every line shows; Brother Neals has no quest.
 		Polestar.Engine.SkipQuest(15, true)
+		stub.advance(0.02)
 		GF.DismissBanner()
 		stub.RunScript(rowFor("Brother Neals"), "OnClick", "RightButton")
 		emit({ tip = tip, items = items, skipped = skipped, undone = undone, line = line, back = back, neals = { lastCall("ToggleGoal"), PolestarMenu:IsShown() } })"#)
@@ -1005,7 +1016,8 @@ fn bar_at_the_bottom_needs_grow_upward_then_the_tabs_navigator_and_progress_stac
 // A step that would push its top past the top of the screen made the game
 // move the whole window down (its screen clamp), bar and all. The window now
 // ends at the top of the screen: the goals area scrolls, as under the height
-// cap, and when even that is too tall the step list is clipped at the bars.
+// cap, and when even that is too tall the whole body scrolls between the bars
+// (its area, parts.view, #3007).
 #[test]
 fn grow_upward_the_window_ends_at_the_top_of_the_screen_and_keeps_its_bottom_edge_where_it_is_pinned() {
 	let out = run(r#"
@@ -1016,12 +1028,11 @@ fn grow_upward_the_window_ends_at_the_top_of_the_screen_and_keeps_its_bottom_edg
 		Polestar.Set("ui.pos", { 1500, 100 })
 		local goals = GF.parts.goals
 		local full, fullOver = F:GetHeight(), goals.psOver
-		local clips = {}
-		GF.parts.body.SetClipsChildren = function(_, on) clips[#clips + 1] = on end
+		local view = GF.parts.view
 		local function at(y)
 			Polestar.Set("ui.pos", { 1500, y })
 			local p, _, rp, _, py = F:GetPoint(1)
-			return { y = y, h = F:GetHeight(), point = { p, rp, py }, over = goals.psOver, cut = clips[#clips] }
+			return { y = y, h = F:GetHeight(), point = { p, rp, py }, over = goals.psOver, cut = view.psOver or false }
 		end
 		local top = UIParent:GetTop()
 		local near = at(top - full + 20)
@@ -1044,8 +1055,8 @@ fn grow_upward_the_window_ends_at_the_top_of_the_screen_and_keeps_its_bottom_edg
 	assert!(f(&near["h"]) <= room && f(&near["h"]) > room - 60.0, "near: the window ends at the top of the screen or a row under it, not past it ({near})");
 	assert_eq!(f(&out["tight"]["h"]), top - f(&out["tight"]["y"]), "tight: the window ends at the top of the screen ({})", out["tight"]);
 	assert_eq!(out["near"]["over"], true, "20 px short: the goals area scrolls ({})", out["near"]);
-	assert_eq!(out["near"]["cut"], false, "and nothing is clipped");
-	assert_eq!(out["tight"]["cut"], true, "150 px of room: the step list is clipped at the bars ({})", out["tight"]);
+	assert_eq!(out["near"]["cut"], false, "and the body does not scroll");
+	assert_eq!(out["tight"]["cut"], true, "150 px of room: the whole body scrolls between the bars ({})", out["tight"]);
 	assert_eq!(out["back"]["h"], out["full"], "with room again the window has its full height");
 	assert_eq!(out["back"]["over"], false, "the goals area shows everything again");
 	assert_eq!(out["back"]["cut"], false, "and nothing is clipped");
@@ -1328,7 +1339,7 @@ fn outside_compact_mode_the_strip_is_unchanged_full_height_with_ranges_close_and
 }
 
 // The window's menu lists the open tabs in any mode: with two or more, "Open tabs (N)" in New tab's place opens a
-// page of every guide open (the one in view checked), New tab and Reopen closed tab; a click switches.
+// page of every guide open (the one in view checked), then Close tab, New tab and Reopen closed tab; a click switches.
 #[test]
 fn the_menu_lists_the_open_tabs_on_a_page_of_its_own_the_active_one_checked_a_click_switches() {
 	let out = run(r#"
@@ -1354,7 +1365,9 @@ fn the_menu_lists_the_open_tabs_on_a_page_of_its_own_the_active_one_checked_a_cl
 	.remove(0);
 	let texts = |v: &Value| v.as_array().unwrap().iter().map(|r| r["text"].as_str().unwrap().to_string()).collect::<Vec<_>>();
 	let main = texts(&out["main"]);
-	assert_eq!(main[1], "Open tabs (3)  \u{203a}", "in New tab's place");
+	// In New tab's place, its group A to Z.
+	let at = main.iter().position(|t| t == "Open tabs (3)  \u{203a}").unwrap_or_else(|| panic!("Open tabs in New tab's place: {main:?}"));
+	assert!(at > 0 && main[at - 1] < main[at], "its group A to Z: {main:?}");
 	assert!(!main.contains(&"Open in new tab".to_string()));
 	assert_eq!(
 		out["page"],
@@ -1363,12 +1376,13 @@ fn the_menu_lists_the_open_tabs_on_a_page_of_its_own_the_active_one_checked_a_cl
 			{ "text": "Elwynn Forest  (1–13)", "checked": true },
 			{ "text": "Tailoring 1-300", "checked": false },
 			{ "text": "Stormwind Reputation  (12–60)", "checked": false },
+			{ "text": "Close tab", "checked": false },
 			{ "text": "Open in new tab", "checked": false }
 		])
 	);
 	assert_eq!(out["switched"], json!(["SelectTab", 3]));
 	let single = texts(&out["single"]);
-	assert_eq!(single[1], "Open in new tab", "one tab: the menu as before");
+	assert_eq!(single[3], "Open in new tab", "one tab: New tab in the main menu's A to Z group");
 	assert!(!single.iter().any(|t| t.starts_with("Open tabs")));
 }
 
@@ -1496,8 +1510,8 @@ fn in_the_game_looks_a_narrow_tab_s_text_ends_6_clear_of_its_close_and_classic_s
 			local hostIn = 0
 			if rel ~= b then local _, _, _, hx = rel:GetPoint(2); hostIn = hx end
 			local closeRight = b:GetWidth() + cx + hostIn
-			-- The close's ink: bare glyph in Forever and Blizzard, red button's 14 in Classic.
-			local ink = (look == "blizzard" or look == "forever") and c.Icon:GetWidth() or 14
+			-- The close's ink: Blizzard's glyph, else the red button's 14, on the button's middle.
+			local ink = look == "blizzard" and c.Icon:GetWidth() or 14
 			local inkLeft = closeRight - c:GetWidth() / 2 - ink / 2
 			out[look] = { gap = inkLeft - rangeRight, range = b.Range:IsShown(),
 				cut = b.Label:IsShown() and b.Label:GetStringWidth() < b.Label:GetUnboundedStringWidth(), rest = c:GetAlpha(),
@@ -1511,7 +1525,6 @@ fn in_the_game_looks_a_narrow_tab_s_text_ends_6_clear_of_its_close_and_classic_s
 		assert_eq!(m["cut"], true, "{look}: the title truncates (the tight case)");
 		assert!(f(&m["gap"]) >= 6.0, "{look}: the text ends {} before the close's ink: {m}", m["gap"]);
 	}
-	assert_eq!(out["forever"]["glyph"], 1.0, "Forever's close is its bare glyph");
 	assert_eq!(out["blizzard"]["glyph"], 1.0, "Blizzard's close is its glyph, as the meter's header buttons are");
 	assert_eq!(out["classic"]["rest"], 1.0, "Classic's red button at rest as the game draws it");
 	assert!(f(&out["forever"]["rest"]) < 0.6 && f(&out["blizzard"]["rest"]) < 0.6, "the others keep the faint rest");
@@ -1639,6 +1652,7 @@ fn a_goal_with_alternative_trainers_shows_where_it_is_and_cycles_to_the_next() {
 		stub.RunScript(r, "OnEnter")
 		local tip = GameTooltip.lines
 		r.Alt:Click()
+		stub.advance(0.02)
 		local after = visibleRows()[1]
 		emit({ before = before, tip = tip, call = lastCall("CycleCandidate"), subject = after.psGoal.subject, sub = after.Sub:IsShown(),
 			person = GF.parts.person.Name:GetText(), where = GF.parts.person.Where:GetText(),
@@ -1684,7 +1698,7 @@ fn the_nearby_menu_opens_the_vendor_page_a_pick_goes_to_the_nearest_seller_of_it
 		pick("Back")
 		emit({ page = page, go = go, nearest = nearest, back = rows()[1].Text:GetText() })"#)
 	.remove(0);
-	assert_eq!(out["page"], json!(["Back", "Nearest", "Food & drink", "Arrows"]));
+	assert_eq!(out["page"], json!(["Back", "Arrows", "Food & drink", "Nearest"]), "Back, then A to Z");
 	assert_eq!(out["go"], json!(["NearbyGo", "arrows"]));
 	assert_eq!(out["nearest"], json!(["NearbyGo", "vendor"]));
 	assert_eq!(out["back"], "Go to\u{2026}");
@@ -1717,7 +1731,7 @@ fn the_nearby_menu_opens_a_page_of_weapons_known_ones_and_those_not_yet_at_this_
 		local back = rows()[1].Text:GetText()
 		emit({ page = page, stillOpen = stillOpen, go = go, back = back })"#)
 	.remove(0);
-	assert_eq!(out["page"], json!([["Back", false], ["Swords", false], ["Daggers (known)", true], ["Polearms (from level 20)", true]]));
+	assert_eq!(out["page"], json!([["Back", false], ["Daggers (known)", true], ["Polearms (from level 20)", true], ["Swords", false]]), "Back, then A to Z");
 	assert_eq!(out["stillOpen"], true, "a weapon already known does nothing");
 	assert_eq!(out["go"], json!(["NearbyGo", "weapon", 43]));
 	assert_eq!(out["back"], "Go to\u{2026}", "Back shows the services again");
@@ -1960,7 +1974,7 @@ fn the_header_carries_nearby_services_between_skip_and_the_bug_its_menu_points_t
 	.remove(0);
 	assert_eq!(out["noGuide"], json!({ "shown": true, "rel": true }), "without a guide it sits by Lookup");
 	assert_eq!(out["order"], json!({ "skip": true, "nearby": true, "report": true }), "Skip, Nearby, the bug, Lookup, the menu");
-	assert_eq!(out["items"], json!(["Go to\u{2026}", "Vendor  \u{203a}", "Innkeeper", "Mining trainer", "Weapon master  \u{203a}", "Bank"]));
+	assert_eq!(out["items"], json!(["Go to\u{2026}", "Innkeeper", "Mining trainer", "Vendor  \u{203a}", "Weapon master  \u{203a}", "Bank"]), "the services A to Z, Bank in its own group");
 	assert_eq!(out["mining"], json!(["NearbyGo", "trainer", 186]));
 	assert_eq!(out["inn"], json!(["NearbyGo", "innkeeper"]));
 	assert_eq!(out["enabledInCombat"], 0, "in combat every entry is off");
@@ -1983,29 +1997,32 @@ fn the_header_menu_picker_new_tab_compact_transparent_lock_destructive_items_ask
 		local reset = menuPick("Reset guide progress")
 		local armed = { label = reset.Text:GetText(), open = PolestarMenu:IsShown() }
 		reset:Click()
+		local from = lastCall("ResetProgress")
+		menuPick("Reset everything"):Click()
 		menuPick("Choose guide")
 		local picker = PolestarPicker:IsShown()
 		menuPick("Settings")
-		emit({ items = items, bar = bar, locked = Polestar.Get("ui.locked"), style = style, armed = armed, reset = lastCall("ResetProgress"),
+		emit({ items = items, bar = bar, locked = Polestar.Get("ui.locked"), style = style, armed = armed, reset = from, everything = lastCall("ResetProgress"),
 			picker = picker, options = PolestarOptions:IsShown(), pickerAfter = PolestarPicker:IsShown() })"#)
 	.remove(0);
 	assert_eq!(
 		out["items"],
-		json!(["Choose guide", "Open in new tab", "Go to\u{2026}", "All steps", "None to hand in", "Quest log is clean", "Quick settings", "Settings", "Reset window size", "Reset guide progress"]),
-		"Skip, the bug and Lookup are in the header, so not in the menu; All steps, its header button not showing here, is; the quest log rows are always there, off when they have nothing to do; #3095's Reset window size in the settings group"
+		json!(["All steps", "Choose guide", "Go to\u{2026}", "Open in new tab", "Quick settings", "Settings", "Reset guide progress", "Reset everything"]),
+		"each group A to Z; Skip, the bug and Lookup are in the header, so not in the menu; Go to\u{2026} and All steps, its header button not showing here, are; nothing to hand in, nothing to clean and the default size leave out their rows"
 	);
-	assert_eq!(out["bar"], json!(["Compact mode", "Transparent", "Lock window", "Pause"]), "the window's toggles are the bar on top");
+	assert_eq!(out["bar"], json!(["Compact mode", "Super compact", "Transparent", "Lock window", "Pause"]), "the window's toggles are the bar on top");
 	assert_eq!(out["locked"], true);
 	assert_eq!(out["style"], "transparent");
 	assert_eq!(out["armed"], json!({ "label": "Click again to confirm", "open": true }));
-	assert_eq!(out["reset"], json!(["ResetProgress"]));
+	assert_eq!(out["reset"], json!(["ResetProgress"]), "Reset guide progress: the call without the argument");
+	assert_eq!(out["everything"], json!(["ResetProgress", true]), "Reset everything: the call with it (#4111)");
 	assert_eq!(out["picker"], true);
 	assert_eq!(out["options"], true);
 	assert_eq!(out["pickerAfter"], true, "the settings window is a window of its own: the guide menu stays");
 }
 
 #[test]
-fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_there_is_nothing_to_clean() {
+fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_leaves_it_out_when_there_is_nothing_to_clean() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		local list = { { quest = 77, title = "Stray", status = "unplanned" }, { quest = 78, title = "Old", status = "grey" } }
@@ -2027,12 +2044,15 @@ fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_th
 		Polestar.RoutePlan.Unneeded = function() return nil end
 		emit({ two = two, before = before, opened = opened, none = none, unsettled = items() })"#)
 	.remove(0);
-	assert_eq!(out["two"][5], "Clean up quest log (2)", "the quest log's group, after the guide's (All steps among them, its header button not showing here) and the hand-in row");
+	assert_eq!(
+		out["two"][4], "Clean up quest log (2)",
+		"the quest log's group, after the guide's (Go to\u{2026} and All steps among them, its header button not showing here); nothing to hand in, so no hand-in row"
+	);
 	assert_eq!(out["before"], false);
 	assert_eq!(out["opened"], true, "the entry opens the cleanup window");
 	for key in ["none", "unsettled"] {
 		assert!(!joined(&out[key]).contains("Clean up quest log"), "{key}: no count with nothing to list");
-		assert!(joined(&out[key]).contains("Quest log is clean"), "{key}: the row stays, off");
+		assert!(!joined(&out[key]).contains("Quest log is clean"), "{key}: no row that does nothing");
 	}
 }
 
@@ -3419,11 +3439,13 @@ fn an_optional_goal_is_tagged_in_the_warning_colour_and_skips_in_one_click_then_
 		local r = rowFor("Tough Wolf Meat")
 		local before = { text = r.Text:GetText(), skip = r.Skip:IsShown() and r.Skip.Label:GetText(), check = r.Check:IsShown() }
 		r.Skip:Click()
+		stub.advance(0.02)
 		local call = lastCall("SkipGoal")
 		r = rowFor("Tough Wolf Meat")
 		local after = { text = r.Text:GetText(), skip = r.Skip:IsShown() and r.Skip.Label:GetText(), check = r.Check:IsShown(),
 			icon = r.Icon:GetTexture():match("([%w-]+)$") }
 		r.Skip:Click()
+		stub.advance(0.02)
 		emit({ warning = Polestar.Theme.Hex("warning"), muted = Polestar.Theme.Hex("textMuted"), before = before, call = call, after = after,
 			back = rowFor("Tough Wolf Meat").psGoal.status })"#)
 	.remove(0);
@@ -3941,7 +3963,7 @@ fn an_icon_button_s_glyph_keeps_its_disabled_strength_and_stays_under_a_kit_s_ar
 		local veiled = alpha(arrow)
 		stub.RunScript(arrow, "OnLeave")
 		local left = alpha(arrow)
-		-- Classic draws close-button art that veils the underlying glyph.
+		Polestar.Set("ui.skin", "forever")
 		local close = W.IconButton(UIParent, "close", 22)
 		Polestar.Theme.Refresh()
 		stub.RunScript(close, "OnLeave")

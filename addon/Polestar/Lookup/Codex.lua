@@ -59,6 +59,7 @@
 --   Codex.Loot(kind, id) -> { itemId, ... }   -- kind "rare" | "npc" (npc + rare) | "treasure" |
 --       "object" (object + treasure); what rares and treasures drop, best-known first
 --       (capped); empty table when unknown
+--   Codex.ZoneNpcNames(mapID) -> { name, ... }   -- localized NPC/rare names spawning on mapID (cached)
 --   Codex.Each(kind, fn(id, name, quality, status))  -- kinds: item mount pet recipe tabard npc rare
 --       quest zone instance treasure object faction spell; quality and status (item.status:
 --       "retired" | "nosource" | nil) only for item kinds;
@@ -87,6 +88,7 @@ local chunks = {}
 local indexes = {} -- kind -> search blob
 local cache = {} -- group -> { [id] = record | false } (weak values)
 local roleCache = {} -- role -> { npcId, ... }
+local zoneNpcCache, zoneNpcCount = {}, 0 -- mapID -> { localizedNpcName, ... }
 -- "\n" .. questId .. "\t" .. follow-up ids, comma-separated, in pack order .. "\n" .. ...,
 -- lines in questId order (fieldAt finds one); built on the first FollowUps.
 local followIndex
@@ -351,11 +353,17 @@ local function decodeItem(group, id, s)
 end
 
 -- An NPC record: level;levelMax;faction;flags;instance;roles;loot;spawn groups...[;z<heights>][;t<subName>]
--- [;v<quest>]. flags: r rare, e elite, b boss, g seen only by a dead character (#558: Franclorn Forgewright),
--- s a rare spawn on a player faction's side, no rare to hunt (#4388: Pexmit);
--- v: the quest after which it sells (#3138: Zorbin Fandazzle after Zapped Giants).
+-- [;v<quest>][;c<count>][;w<wing>]. flags: r rare, e elite, b boss, g seen only by a dead character (#558: Franclorn
+-- Forgewright), s a rare spawn on a player faction's side, no rare to hunt (#4388: Pexmit);
+-- v: the quest after which it sells (#3138: Zorbin Fandazzle after Zapped Giants); c: how many spawn points it has
+-- (#5242: Lookup prices a drop from few spawns by their respawn); w: the wing of its instance it is in (Dire Maul's
+-- east, west or north, #5460).
 local function decodeNpc(group, id, s)
 	local t, n = split(s, ";")
+	local wing
+	if n >= 8 and sub(t[n], 1, 1) == "w" then wing, n = unesc(sub(t[n], 2)), n - 1 end
+	local spawnCount
+	if n >= 8 and sub(t[n], 1, 1) == "c" then spawnCount, n = tonumber(sub(t[n], 2)), n - 1 end
 	local vendorAfter
 	if n >= 8 and sub(t[n], 1, 1) == "v" then vendorAfter, n = tonumber(sub(t[n], 2)), n - 1 end
 	local title
@@ -368,7 +376,7 @@ local function decodeNpc(group, id, s)
 		local r, m = split(t[6], ",")
 		for i = 1, m do roles[i] = unesc(r[i]) end
 	end
-	return {
+	local rec = {
 		id = id, name = nameOf(group, id),
 		level = tonumber(t[1]), levelMax = tonumber(t[2]),
 		faction = t[3] ~= "" and t[3] or nil,
@@ -384,13 +392,21 @@ local function decodeNpc(group, id, s)
 		loot = numbers(t[7]),
 		spawns = decodeSpawns(t, 8, n, heights),
 	}
+	-- Set after: a 17th key in the constructor doubles every record's hash part (16 to 32 slots, about 7 MiB with
+	-- every NPC decoded); set here they take slots nil fields above left free.
+	rec.spawnCount = spawnCount
+	rec.wing = wing
+	return rec
 end
 
--- An object record: treasure;loot;spawn groups...[;z<heights>][;m<faction>][;i<instance>] (the instance an
--- object lies in, last: Upper Blackrock Spire's Rookery Eggs).
+-- An object record: treasure;loot;spawn groups...[;z<heights>][;m<faction>][;i<instance>][;w<wing>] (the instance an
+-- object lies in: Upper Blackrock Spire's Rookery Eggs; the wing of it: Dire Maul's, #5460).
 local function decodeObject(group, id, s)
 	local t, n = split(s, ";")
-	local instance
+	local wing, instance
+	if n >= 3 and sub(t[n], 1, 1) == "w" then
+		wing, n = unesc(sub(t[n], 2)), n - 1
+	end
 	if n >= 3 and sub(t[n], 1, 1) == "i" then
 		instance, n = unesc(sub(t[n], 2)), n - 1
 	end
@@ -402,7 +418,7 @@ local function decodeObject(group, id, s)
 	end
 	local heights
 	heights, n = heightsField(t, n)
-	return { id = id, name = nameOf(group, id), treasure = t[1] == "1", mailbox = mailbox, instance = instance,
+	return { id = id, name = nameOf(group, id), treasure = t[1] == "1", mailbox = mailbox, instance = instance, wing = wing,
 		faction = faction, loot = numbers(t[2]), spawns = decodeSpawns(t, 3, n, heights) }
 end
 
@@ -429,6 +445,11 @@ local function decodeQuest(group, id, s)
 			-- The standing its rewards need: r<faction>,<standing> (1..8, Hated..Exalted).
 			local _, _, fid, standing = find(f, "^r(%d+),(%d+)$")
 			rec.repFaction, rec.repStanding = tonumber(fid), tonumber(standing)
+		elseif lead == "G" then
+			-- The standing to take the quest, with optional points into that standing.
+			local fields = split(sub(f, 2), ",")
+			local faction, standing, points = tonumber(fields[1]), tonumber(fields[2]), tonumber(fields[3])
+			if faction and standing then rec.acceptRep = { faction = faction, standing = standing, points = points } end
 		elseif lead == "x" then
 			-- Its full XP reward: x<xp>.
 			rec.xp = tonumber(sub(f, 2))
@@ -438,9 +459,16 @@ local function decodeQuest(group, id, s)
 		elseif lead == "u" then
 			-- A child quest's parent, which must be in the log: u<quest>.
 			rec.parent = tonumber(sub(f, 2))
+		elseif lead == "A" then
+			-- Active-in-log prerequisites (PrevQuestID < 0, #6157): offered only while held,
+			-- never before taking them and never after handing them in: A<id>,<id>...
+			rec.activePre = numbers(sub(f, 2))
 		elseif lead == "h" then
 			-- How it is done beyond its objectives, in our words (#2714): h<text>.
 			rec.how = unesc(sub(f, 2))
+		elseif lead == "q" then
+			-- What to know about taking it, on its accept (#4898): q<text>.
+			rec.howAccept = unesc(sub(f, 2))
 		elseif lead == "l" then
 			-- The profession it needs (#1913): l<skill line>,<rank>, the rank
 			-- empty when the data names none (Snakestone of the Shadow
@@ -667,6 +695,7 @@ function Codex.Register(group, names, recs, lo, hi)
 	if group == "role" then roleCache = {} end
 	if group == "quest" then followIndex = nil end
 	if group == "recipe" then Codex.recipeIndex = nil end
+	if group == "npc" or group == "rare" then zoneNpcCache, zoneNpcCount = {}, 0 end
 end
 
 function Codex.RegisterIndex(kind, blob)
@@ -921,12 +950,14 @@ end
 if ns.On then
 	ns.On("NAMES_LOADED", function()
 		for g in pairs(cache) do cache[g] = nil end
+		zoneNpcCache, zoneNpcCount = {}, 0
 	end)
 	ns.On("NAME_LEARNED", function(kind, id)
 		for _, g in ipairs(SPAN[kind] or {}) do
 			local c = cache[g]
 			if c then c[id] = nil end
 		end
+		if kind == "npc" then zoneNpcCache, zoneNpcCount = {}, 0 end
 		cache.instance = nil
 	end)
 end
@@ -940,6 +971,81 @@ function Codex.Loot(kind, id)
 	if not (groups and id and ready()) then return EMPTY end
 	local rec = first(groups, id)
 	return rec and rec.loot or EMPTY
+end
+
+-- Localized names of NPCs and rares with a spawn on mapID, scanned from raw
+-- records without decoding them and cached per mapID (capped to bound memory).
+function Codex.ZoneNpcNames(mapID)
+	mapID = tonumber(mapID)
+	if not (mapID and ready()) then return EMPTY end
+	local hit = zoneNpcCache[mapID]
+	if hit then return hit end
+	local needle = ";" .. mapID .. ","
+	local out, seen = {}, {}
+	for _, g in ipairs(NPC_GROUPS) do
+		local list = chunks[g]
+		if list then
+			for i = 1, #list do
+				local c = list[i]
+				local recs = c.recs
+				if recs then
+					local pos = 1
+					while true do
+						local at = find(recs, needle, pos, true)
+						if not at then break end
+						-- Walk backward in expanding slices to locate the line's leading "\n".
+						local back, ls = 256, nil
+						while not ls do
+							local from = at - back
+							if from < 1 then from = 1 end
+							local p = find(recs, "\n", from, true)
+							while p and p < at do
+								ls = p
+								p = find(recs, "\n", p + 1, true)
+							end
+							if from == 1 then break end
+							back = back * 4
+						end
+						local start = ls and (ls + 1) or 1
+						local tab = find(recs, "\t", start, true)
+						local inSpawns = false
+						if tab and tab < at then
+							-- Spawn groups start at field 8 (after 6 semicolons in fields 1..7).
+							local p, semis = tab + 1, 0
+							while semis < 6 do
+								local s = find(recs, ";", p, true)
+								if not s or s >= at then break end
+								semis = semis + 1
+								p = s + 1
+							end
+							if semis == 6 then
+								inSpawns = true
+								local id = tonumber(sub(recs, start, tab - 1))
+								if id then
+									local english = nameIn(c, id)
+									local name = english and shown("npc", id, english)
+									if name and name ~= "" and not seen[name] then
+										seen[name] = true
+										out[#out + 1] = name
+									end
+								end
+							end
+						end
+						if inSpawns then
+							local le = find(recs, "\n", at + 1, true)
+							pos = le and (le + 1) or (#recs + 1)
+						else
+							pos = at + 1
+						end
+					end
+				end
+			end
+		end
+	end
+	if zoneNpcCount >= 8 then zoneNpcCache, zoneNpcCount = {}, 0 end
+	zoneNpcCache[mapID] = out
+	zoneNpcCount = zoneNpcCount + 1
+	return out
 end
 
 -- The NPCs of the "vendorAfter" index whose quest (npc.vendorAfter) is not
