@@ -422,6 +422,10 @@ if QoL.Restock then
 		restockSlider("drink", L["Drinks"], 5, L["Keeps this many drinks in your bags. The merchant's best one for your level is bought."]),
 		restockSlider("food", L["Food"], 5, L["Keeps this much food in your bags. The merchant's best one for your level is bought."]),
 		restockSlider("ammo", L["Ammunition"], 100, L["Keeps this many arrows or shot for the bow, crossbow or gun you wear."]),
+		{ kind = "toggle", key = "qol.restockLow", label = L["Warn when supplies run low"],
+			disabled = function() return not QoL.On("restock") end,
+			help = L["Says once in chat when a tracked supply drops to a quarter of its amount away from a merchant, until you top it back up."],
+			search = "restock, low, warn, alert, supplies, drinks, food, ammo, arrows, bullets, reagents" },
 	}, { kind = "toggle", key = "qol.restock", label = L["Restock button"],
 		help = L["At a merchant that sells what you are short of, a Restock button under its window buys up to the amounts below (this character's). Nothing is bought until you press it. Other items, such as reagents: /polestar restock <item> <amount>."],
 		search = "restock, food, water, drink, ammo, arrows, bullets, reagents, auto buy, vendor" })

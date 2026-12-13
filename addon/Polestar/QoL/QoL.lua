@@ -68,6 +68,7 @@ local defaults = {
 	repairGuild = false,     -- guild bank first when the rank allows
 	buyGoals = false,        -- buy what the step's buy goals still need
 	restock = true,          -- the merchant's Restock button, for the amounts set per character
+	restockLow = true,       -- warn once in chat when a tracked restock supply drops to a quarter in the field
 	itemMarks = true,        -- junk and keep marks: Ctrl+Alt-click and the two mark keys (QoL/Marks.lua)
 	itemMarksClick = true,   -- ... Ctrl+Alt-click cycles the marks (off: only the keys mark)
 	bagSpace = true,         -- free bag slots: the junk button and the bags-full banner

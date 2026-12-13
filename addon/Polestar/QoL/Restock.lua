@@ -45,6 +45,8 @@ Restock.LIMITS = { drink = 100, food = 100, ammo = 2000 }
 
 local open = false
 local button
+local bagsBuf = { drink = 0, food = 0, ammo = 0 }
+local warned = {}
 
 -- Per-character amounts: { drink, food, ammo, items = { [itemID] = n } }.
 local function amounts()
@@ -103,17 +105,17 @@ function Restock.KindOf(id, shoots)
 	return nil
 end
 
--- kind -> count in the bags.
+-- kind -> count in the bags (reuses a single buffer to avoid per-bag-update allocations).
 local function have(shoots)
-	local out = { drink = 0, food = 0, ammo = 0 }
+	bagsBuf.drink, bagsBuf.food, bagsBuf.ammo = 0, 0, 0
 	for bag = 0, Client.NumBags() do
 		for slot = 1, Client.NumSlots(bag) do
 			local info = Client.SlotInfo(bag, slot)
 			local kind = info and info.itemID and Restock.KindOf(info.itemID, shoots)
-			if kind then out[kind] = out[kind] + (info.stackCount or 1) end
+			if kind then bagsBuf[kind] = bagsBuf[kind] + (info.stackCount or 1) end
 		end
 	end
-	return out
+	return bagsBuf
 end
 
 local function usable(i)
@@ -257,19 +259,103 @@ function Restock.Update()
 end
 local updateSoon = QoL.Coalesce(Restock.Update)
 
+---------------------------------------------------------------------------
+-- Low-supply alerts in the field (qol.restockLow)
+---------------------------------------------------------------------------
+
+local function hasTargets()
+	local r = QoL.State().restock
+	if type(r) ~= "table" then return false end
+	if (tonumber(r.drink) or 0) > 0 or (tonumber(r.food) or 0) > 0 or (tonumber(r.ammo) or 0) > 0 then return true end
+	return type(r.items) == "table" and next(r.items) ~= nil
+end
+
+local function lowLabel(kind, shoots)
+	if kind == "drink" then return L["Drinks"] end
+	if kind == "food" then return L["Food"] end
+	if kind == "ammo" then return shoots == BULLET and L["Shot"] or L["Arrows"] end
+	return Client.ItemLink(kind) or (L["Item"] .. " " .. tostring(kind))
+end
+
+local function checkOne(key, count, target, silent, shoots)
+	if target <= 0 then
+		warned[key] = nil
+		return
+	end
+	local thresh = floor(target / 4)
+	if count > thresh then
+		warned[key] = nil
+	elseif not warned[key] then
+		warned[key] = true
+		if not silent and not open and not ns.Hidden() then
+			ns.Print(format(L["%s low: %d of %d. Restock at a merchant."], lowLabel(key, shoots), count, target))
+		end
+	end
+end
+
+-- Check tracked supplies against a quarter of their target; silent seeds the
+-- armed/warned state (login, merchant close, amount edits) without printing.
+function Restock.CheckLow(silent)
+	if not QoL.On("restock") or not QoL.On("restockLow") then return end
+	if not hasTargets() then
+		for k in pairs(warned) do warned[k] = nil end
+		return
+	end
+	local r = amounts()
+	local d, f, a = tonumber(r.drink) or 0, tonumber(r.food) or 0, tonumber(r.ammo) or 0
+	if d > 0 or f > 0 or a > 0 then
+		local shoots = a > 0 and ammoType() or nil
+		local bags = have(shoots)
+		checkOne("drink", bags.drink, d, silent, shoots)
+		checkOne("food", bags.food, f, silent, shoots)
+		if a > 0 and shoots ~= nil then
+			checkOne("ammo", bags.ammo, a, silent, shoots)
+		else
+			warned.ammo = nil
+		end
+	else
+		warned.drink, warned.food, warned.ammo = nil, nil, nil
+	end
+	local items = r.items
+	for id, target in pairs(items) do
+		local n = tonumber(target) or 0
+		checkOne(id, Client.ItemCount(id), n, silent)
+	end
+	for k in pairs(warned) do
+		if type(k) == "number" and (tonumber(items[k]) or 0) <= 0 then warned[k] = nil end
+	end
+end
+local checkLowSoon = QoL.Coalesce(function() Restock.CheckLow(false) end)
+
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
+	if QoL.On("restock") and QoL.On("restockLow") and hasTargets() then Restock.CheckLow(true) end
+end)
 ns.RegisterEvent("MERCHANT_SHOW", function()
 	open = true
 	updateSoon()
 end)
 ns.RegisterEvent("MERCHANT_UPDATE", function() if open then updateSoon() end end)
-ns.RegisterEvent("BAG_UPDATE_DELAYED", function() if open then updateSoon() end end)
+ns.RegisterEvent("BAG_UPDATE_DELAYED", function()
+	if open then
+		updateSoon()
+	elseif QoL.On("restock") and QoL.On("restockLow") and hasTargets() then
+		checkLowSoon()
+	end
+end)
 ns.RegisterEvent("MERCHANT_CLOSED", function()
 	open = false
 	if button then button:Hide() end
+	if QoL.On("restock") and QoL.On("restockLow") and hasTargets() then Restock.CheckLow(true) end
 end)
-ns.On("RESTOCK_CHANGED", function() if open then updateSoon() end end)
+ns.On("RESTOCK_CHANGED", function()
+	if open then updateSoon() end
+	Restock.CheckLow(true)
+end)
 ns.On("SETTING_CHANGED", function(path)
 	if open and (path == "" or path == "qol" or path == "qol.restock") then updateSoon() end
+	if path == "" or path == "qol" or path == "qol.restock" or path == "qol.restockLow" then
+		if QoL.On("restock") and QoL.On("restockLow") and hasTargets() then Restock.CheckLow(true) end
+	end
 end)
 ns.On("POLESTAR_HIDDEN", function() if open then updateSoon() end end)
 

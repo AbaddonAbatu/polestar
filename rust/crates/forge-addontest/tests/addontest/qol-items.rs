@@ -1039,9 +1039,77 @@ fn options_restock_sliders_hold_per_character_amounts_through_get_and_set() {
 		stub.RunScript(row, "OnClick", "RightButton")
 		emit({ state = QoL.State().restock.drink or false, shown = row.Value:GetText() })
 	"#);
-	assert_eq!(out[0], json!(["header:qol.restock", "slider:-", "slider:-", "slider:-"]));
+	assert_eq!(out[0], json!(["header:qol.restock", "slider:-", "slider:-", "slider:-", "toggle:qol.restockLow"]));
 	assert_eq!(out[1], json!({ "state": 10, "shown": "10" }), "the wheel steps the character's amount, not a setting");
 	assert_eq!(out[2], json!({ "state": false, "shown": "Off" }), "right-click clears it");
+}
+
+#[test]
+fn restock_warns_once_in_the_field_when_a_tracked_supply_drops_to_a_quarter() {
+	let out = run(&[
+		GOODS,
+		r#"
+		local R = QoL.Restock
+		q.addItem(0, 1, 30, 20)  -- drinks
+		q.addItem(0, 2, 34, 800) -- shot (gun worn)
+		q.addItem(0, 3, 37, 8)   -- Arcane Powder
+		bagsChanged()
+		R.Set("drink", 40)
+		R.Set("ammo", 2000)
+		R.SetItem(37, 8)
+		local n0 = #stub.messages
+
+		-- Drop below a quarter (10 drinks, 500 shot, 2 powder): warns once each.
+		q.bags[0].slots[1].stackCount = 6
+		q.bags[0].slots[2].stackCount = 300
+		q.bags[0].slots[3].stackCount = 2
+		bagsChanged()
+		emit({
+			afterSetup = n0,
+			drink = printed("Drinks low: 6 of 40%. Restock at a merchant%."),
+			shot = printed("Shot low: 300 of 2000%. Restock at a merchant%."),
+			item = printed("Arcane Powder.*low: 2 of 8%. Restock at a merchant%."),
+			count1 = #stub.messages - n0,
+		})
+
+		-- Dropping further while still low stays quiet.
+		q.bags[0].slots[1].stackCount = 4
+		bagsChanged()
+		emit(#stub.messages - n0)
+
+		-- Topping back above a quarter re-arms the alert for the next drop.
+		q.bags[0].slots[1].stackCount = 20
+		bagsChanged()
+		q.bags[0].slots[1].stackCount = 10
+		bagsChanged()
+		emit(#stub.messages - n0)
+
+		-- At a merchant, dropping low stays quiet; closing syncs the state.
+		q.bags[0].slots[1].stackCount = 20
+		bagsChanged()
+		q.openMerchant()
+		stub.advance(0.1)
+		q.bags[0].slots[1].stackCount = 5
+		bagsChanged()
+		q.closeMerchant()
+		stub.advance(0.1)
+		emit(#stub.messages - n0)
+
+		-- Turning qol.restockLow off silences alerts even after re-arming.
+		set("restockLow", false)
+		q.bags[0].slots[1].stackCount = 20
+		bagsChanged()
+		q.bags[0].slots[1].stackCount = 5
+		bagsChanged()
+		emit(#stub.messages - n0)
+	"#,
+	]
+	.concat());
+	assert_eq!(out[0], json!({ "afterSetup": 0, "drink": true, "shot": true, "item": true, "count1": 3 }));
+	assert_eq!(out[1], 3, "no repeat spam while still below a quarter");
+	assert_eq!(out[2], 4, "topping back up re-arms the alert");
+	assert_eq!(out[3], 4, "no field alert while at a merchant or on close");
+	assert_eq!(out[4], 4, "qol.restockLow off silences alerts");
 }
 
 // ---------------------------------------------------------------------------

@@ -195,6 +195,29 @@ return {
 		end,
 		["qol.restock"] = { prepare = function() QoL.Restock.Set("drink", 20) end, probe = restock,
 			cleanup = function() QoL.Restock.Set("drink", nil) end },
+		["qol.restockLow"] = {
+			prepare = function()
+				q.bags[0].slots = {}
+				q.addItem(0, 1, 30, 10)
+				bagsChanged()
+				QoL.Restock.Set("drink", 20)
+			end,
+			probe = function()
+				local before = #stub.messages
+				q.bags[0].slots = {}
+				q.addItem(0, 1, 30, 4)
+				bagsChanged()
+				local out = #stub.messages > before
+				q.bags[0].slots = {}
+				q.addItem(0, 1, 30, 10)
+				bagsChanged()
+				return out
+			end,
+			cleanup = function()
+				QoL.Restock.Set("drink", nil)
+				emptyBags()
+			end,
+		},
 		["Quality of Life:Drinks"] = restock,
 		["Quality of Life:Food"] = restock,
 		["Quality of Life:Ammunition"] = restock,
@@ -326,6 +349,29 @@ return {
 		end,
 		["qol.restock"] = { prepare = function() QoL.Restock.Set("drink", 20) end, probe = restock,
 			cleanup = function() QoL.Restock.Set("drink", nil) end },
+		["qol.restockLow"] = {
+			prepare = function()
+				q.bags[0].slots = {}
+				q.addItem(0, 1, 30, 10)
+				bagsChanged()
+				QoL.Restock.Set("drink", 20)
+			end,
+			probe = function()
+				local before = #stub.messages
+				q.bags[0].slots = {}
+				q.addItem(0, 1, 30, 4)
+				bagsChanged()
+				local out = #stub.messages > before
+				q.bags[0].slots = {}
+				q.addItem(0, 1, 30, 10)
+				bagsChanged()
+				return out
+			end,
+			cleanup = function()
+				QoL.Restock.Set("drink", nil)
+				emptyBags()
+			end,
+		},
 		["Quality of Life:Drinks"] = restock,
 		["Quality of Life:Food"] = restock,
 		["Quality of Life:Ammunition"] = restock,
