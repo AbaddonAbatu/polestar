@@ -87,6 +87,7 @@ local function buildServices()
 	end
 
 	reg("innkeeper", L["Innkeeper"], { L["Inn"], "innkeeper", "inn", "tavern", "hearth" }, "innkeeper", "icon-sethome", "innkeeper")
+	reg("anvil", L["Anvil"], { "anvil" }, nil, "icon-goto")
 	reg("mailbox", L["Mailbox"], { L["Mail"], "mailbox", "mail", "postbox", "post" }, nil, "icon-goto", nil, { object = "mailbox" })
 	reg("auction", L["Auction house"], { L["Auctioneer"], "auction house", "auctioneer", "auction", "ah" }, "auctioneer", "icon-vendor")
 	reg("flight", L["Flight master"], { L["Flight path"], "flight master", "flightmaster", "flight", "fp", "gryphon master", "wind rider master", "bat handler", "hippogryph master" }, "flightmaster", "icon-fly", "flightmaster")
@@ -208,6 +209,7 @@ local function serviceCandidates(def)
 	local C, X = ns.Compat, ns.Codex
 	local info = C and C.GetPlayerInfo and C.GetPlayerInfo() or {}
 	local code, mask = FACTION[info.faction], FMASK[info.faction]
+	if def.key == "anvil" then return Nav.nearby.Anvils() end
 	if def.key == "riding" then
 		local t = ns.QoL and ns.QoL.Riding and ns.QoL.Riding.TrainerFor and ns.QoL.Riding.TrainerFor(info.race, info.faction)
 		if not t then return {}, nil end
