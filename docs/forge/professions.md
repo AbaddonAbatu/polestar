@@ -73,7 +73,9 @@ pin lead to, or any station with the nearest pinned), how many, and what finishe
   it carries `label read-<rank>-<profession>`, and each Buy step `when !done` of it, so a character who knows the
   rank already is not sent to buy the book, #4969)
   and, on the same visit, the section's patterns the book's sellers also sell; from a
-  quest: **Get N <item>** for each item the quest asks, the feeder each side's trainer hands out (**Accept** and
+  quest: **Reach level N** where the quest asks a character level (asked once, before anything is got for
+  it: a player under the level cannot take the quest, #6122), **Get N <item>** for each item the quest asks,
+  the feeder each side's trainer hands out (**Accept** and
   **Hand in** it: the data shows the quest only after it), then **Accept**, **Complete** (an event or kill
   objective; `by.tip` is its heads-up) and **Hand in** the quest; inside a dungeon: **Go to <dungeon>** (its
   busiest entrance) and **Train <Rank> <Profession> · <trainer>** with a grouping heads-up, or, when someone

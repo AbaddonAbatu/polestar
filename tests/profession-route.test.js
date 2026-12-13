@@ -187,6 +187,38 @@ test('every Buy step of a rank\'s book holds only while its Read step is not don
 	assert.ok(books >= 3, `${books} rank books checked (Fishing, Cooking, First Aid)`);
 });
 
+// A rank that a quest teaches asks a character level (Clamlette Surprise, Artisan Cooking: level 35). The guide
+// reaches that level before it gets the quest's items: a player under it cannot take the quest, so would buy and
+// carry the items for nothing (#6122: the eggs, the clam meat and the cheese bought at level 31). The steps whose
+// tip names the quest come after the "Reach level N" step, never before it (route.js, a rank from a quest).
+test("a rank's quest: its items are got after the level it asks for, never before (#6122)", () => {
+	let checked = 0;
+	for (const name of ROUTED.filter(exists)) {
+		const steps = stepsOf(read(name));
+		for (let i = 1; i < steps.length; i++) {
+			// A rank's own quest (Triage, Clamlette Surprise): the gate "Reach level N" with the tip "<quest> asks for
+			// level N.", and the quest taken after it, its items got in between. A band's hand-in quests share the tip's
+			// words with their gate (Blacksmithing's A Blue Light Bargain) but were taken before it: not this rule.
+			const gate = steps[i];
+			const level = gate.goals.find((x) => x.verb === 'level');
+			const m = level && gate.title === `Reach level ${level.rest}` && /^(.*) asks for level \d+\.$/.exec(gate.tip || '');
+			if (!m) continue;
+			// The quest is taken before anything else asks a level or trains a rank.
+			const later = steps.slice(i + 1);
+			const stop = later.findIndex((s) => s.goals.some((x) => x.verb === 'level' || x.verb === 'train'));
+			if (!(stop < 0 ? later : later.slice(0, stop)).some((s) => s.title === `Accept ${m[1]}`)) continue;
+			// Back from the gate, to the step that last asked a level or trained a rank: none is for this quest.
+			for (let k = i - 1; k >= 0; k--) {
+				const p = steps[k];
+				if (p.goals.some((x) => x.verb === 'level' || x.verb === 'train')) break;
+				assert.ok(!(p.tip || '').startsWith(`For ${m[1]},`), `${name}:${p.line} ${p.title}: got before the level ${m[1]} asks for`);
+			}
+			checked++;
+		}
+	}
+	assert.ok(checked >= 2, `${checked} gates of a rank's own quest checked (cooking, skinning-cooking)`);
+});
+
 // A rank with a level gate (Forever's data: Journeyman 10, Expert 20, Artisan 35 for the crafts) is trained in a step
 // that carries the gate as a goal: the window says "Reach level 35" and the step holds, so a level-34 player is never
 // sent to a trainer who refuses (Blacksmithing's Artisan step had only a tip). Ranks from a book keep the route's level.
@@ -436,6 +468,47 @@ test('a route whose counts the data does not bear out fails the build, naming th
 	const wrong = JSON.parse(JSON.stringify(loadRoute('Blacksmithing')));
 	wrong.sections[1].teachers.Alliance.push(3355);
 	assert.throws(() => checkRoute(wrong, prof, d), /Saru Steelfury does not serve the Alliance/);
+});
+
+// #6122: a rank a quest teaches asks a character level. route.js writes the "Reach level N" step before the quest's
+// items are got, not after: a player under the level cannot take the quest, so would buy and carry them for nothing.
+// Synthetic data: no data/forever.
+test('a rank from a quest: the level it asks for is reached before its items are got (#6122)', () => {
+	const { routeGuide } = require('../tools/lib/professions/route');
+	const npc = (name, faction) => ({ name, faction, spawns: { 1453: [[50, 50]] } });
+	const data = {
+		npcs: { 10: npc('Trainer A', 'A'), 11: npc('Trainer H', 'H'), 12: npc('Quest Giver', 'AH') },
+		items: { 5001: { name: 'Giant Egg' }, 5002: { name: 'Clam Meat' }, 5003: { name: 'Cheese', vendors: [12] }, 5100: { name: 'Wolf Meat' }, 2100: { name: 'Steak' } },
+		quests: {
+			6610: { title: 'Clamlette Surprise', minLevel: 35, objectives: [{ type: 'item', id: 5001, count: 12 }, { type: 'item', id: 5002, count: 10 }, { type: 'item', id: 5003, count: 20 }], pre: [], start: { npc: [12] }, end: { npc: [12] } },
+		},
+		professions: {
+			185: {
+				name: 'Cooking',
+				trainers: { Alliance: [10], Horde: [11] },
+				ranks: [{ name: 'Apprentice', trainers: { Alliance: [10], Horde: [11] } }, { name: 'Artisan', quest: { Alliance: 6610, Horde: 6610, npcs: { Alliance: [12], Horde: [12] } } }],
+				materials: {},
+				recipes: [{ spell: 2001, name: 'Tender Wolf Steak', item: 2100, reagents: [{ item: 5100, count: 1 }], learnedAt: 225, source: 'trainer' }],
+			},
+		},
+	};
+	// A craft in the band, or the section writes no step at all.
+	const route = {
+		profession: 'Cooking',
+		tools: [],
+		materials: { 5001: ['auction'], 5002: ['auction'], 5003: ['vendor'], 5100: ['auction'] },
+		sections: [{ rank: 'Artisan', from: 225, to: 275, level: 35, by: { quest: { Alliance: 6610, Horde: 6610 } }, teachers: { Alliance: [10], Horde: [11] },
+			route: [{ from: 225, to: 275, recipe: 2001, count: 55, mats: { 5100: 55 } }] }],
+	};
+	const titles = [];
+	for (const l of routeGuide('Cooking', data, { route }).text.split('\n')) if (l.startsWith('step ')) titles.push(l.slice(5));
+	const at = (re) => titles.findIndex((t) => re.test(t));
+	assert.ok(at(/^Reach level 35$/) >= 0, `the gate is written: ${titles.join(' | ')}`);
+	const gate = at(/^Reach level 35$/);
+	for (const get of [/^Get 12 Giant Eggs$/, /^Get 10 Clam Meat$/, /^Get 20 Cheeses$/]) {
+		assert.ok(at(get) > gate, `"${get}" after the gate: ${titles.join(' | ')}`);
+	}
+	assert.ok(at(/^Accept Clamlette Surprise$/) > at(/^Get 20 Cheeses$/), 'the quest is taken after its items');
 });
 
 // #5199: the engine passes a section once the skill is past its end, so vendor goods bought only up front
