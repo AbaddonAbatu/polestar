@@ -91,3 +91,19 @@ if ns.QuestieTurnIns then
 			needs = function() return ns.Compat.AddOnPresent("Questie") end },
 	} })
 end
+
+-- Integrations > Questie: what a click on a quest in its tracker does here.
+if ns.QuestieClick then
+	register({ page = L["Integrations"], section = "Questie", controls = {
+		{ kind = "dropdown", key = "routePlan.questieClick", label = L["Questie tracker click"],
+			search = "questie, tracker, quest tracker, click, left click, ctrl click, alt click, pin, free mode, go to quest, point to quest",
+			help = L["Click a quest in Questie's tracker to send it to Polestar: the guide goes to that quest's step, or, when the guide has none, Free mode turns on with the quest first. Questie's own click still works. Off by default."],
+			choices = {
+				{ value = "off", label = L["Off"] },
+				{ value = "left", label = L["Left-click"] },
+				{ value = "ctrl", label = L["Ctrl+Left-click"] },
+				{ value = "alt", label = L["Alt+Left-click"] },
+			},
+			needs = function() return ns.Compat.AddOnPresent("Questie") end },
+	} })
+end
