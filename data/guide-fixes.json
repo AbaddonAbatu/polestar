@@ -24463,6 +24463,29 @@
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
 			],
 			"issue": 3917
+		},
+		{
+			"id": "6217-hardened-tortoise-shell-droppers",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1105,
+				"goal": "collect",
+				"item": 5795,
+				"guide": "forever/alliance/30-40/03-ashenvale"
+			},
+			"goalNote": "Hardened Tortoise Shell, from the Sparkleshell Tortoises (Snappers and Borers drop them too)",
+			"note": "#6217: the Alliance Shimmering Flats collect line named only Sparkleshell Tortoises (4142), while forever-db item_source.jsonl and players' recordings show Sparkleshell Snappers (4143) and Sparkleshell Borers (4144) drop Hardened Tortoise Shell (5795) at the same ~23-25% rate.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/codex/recorded.json: item 5795 on 4142 (91 voters, 22.72%), 4143 (92 voters, 25.35%) and 4144 (47 voters, 24.61%), all trusted"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6217"
+				}
+			],
+			"issue": 6217
 		}
 	]
 }
