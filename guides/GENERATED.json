@@ -1,7 +1,7 @@
 {
   "about": "Guides written by forge build (`forge guide publish`), each with its SHA-256. Never edit them, or this file: CI fails a pull request that does (tests/generated-guides.test.js). docs/FORGE.md, \"Fixing a generated guide\", says where a fix goes.",
   "files": {
-    "forever/alliance/02-westfall.guide": "af5c97e1ce3a953055a68967d3755dbcd66bc291de3db816ebe1c5557ce6b700",
+    "forever/alliance/02-westfall.guide": "801de03dbfe5e170eb235630ebc9abf20e174deb3be1e1df0221bc64b63344d2",
     "forever/alliance/03-darkshore-return.guide": "7fd1aeb70172dad1d72b1f69929194a014cdeb4fa9301fb09ec5bb2560c0ac8a",
     "forever/alliance/03-darkshore.guide": "320cec0ec6674b191f8e2e6da688ae07aea3d801f79464d5690e8703001f4e15",
     "forever/alliance/03-loch-modan.guide": "cdc269c645218981b3e6c174a8bf90c9c81830d509ce0d58b27d61166adea29f",
@@ -33,7 +33,7 @@
     "forever/alliance/50-60/06-silithus.guide": "48bd7f627be94e8f5cb5daa3ea60c776584551234b5a5810e620b066f3f9cd7f",
     "forever/alliance/dwarf/01-dun-morogh.guide": "d2133f6a9577dc1b9f27d2686ce794b5b2eddb95ad7b9785d9a2630db6506d6f",
     "forever/alliance/gnome/01-dun-morogh.guide": "968a3d1ea9cce7ec24650f83f866f85e6c9d9577140e85d107bf5ef6e301a6ca",
-    "forever/alliance/human/01-elwynn-forest.guide": "a75f9c1b27cb23cc184a94c36e672904c5f1b6da25e8a0efc7dbaea0341b69db",
+    "forever/alliance/human/01-elwynn-forest.guide": "b2a55094f5199d933ed3e4af6579a19aaa71469c4efb98ab69de5b8d53b76729",
     "forever/alliance/nightelf/01-teldrassil.guide": "6fcec3a10bbd7f49eeba7db522139676b8f7e31c43634db7805537396e67a41a",
     "forever/alliance/nightelf/02-darkshore.guide": "c6b537fa132da78767dd6e4ca549f2dde5682666088a4f0a2fbaabecd47fd87f",
     "forever/alliance/skyborne/01-zephras-isle.guide": "97df27a6f67f25a486f6360fc19fd942b4bc8f185cb3de64b310fc0ea0b36ddb",
