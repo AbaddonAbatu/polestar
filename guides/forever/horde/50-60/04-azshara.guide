@@ -222,6 +222,7 @@ step Kernda
 
 step Gorn One Eye
   when onquest 86798
+  when rep "Timbermaw Hold" Neutral
   zone Felwood
   tip Inside Timbermaw Hold, hand Rageroar's letter to Gorn One Eye and take Chieftain Bloodmaw (killed right after Den Watchers).
   turnin 86798                        -- Gorn One Eye
@@ -230,6 +231,7 @@ step Gorn One Eye
 step Gorn One Eye: Chieftain Bloodmaw
   when turnedin 86798
   when available 87346
+  when rep "Timbermaw Hold" Neutral
   zone Felwood
   accept 87346                        -- Gorn One Eye: catch-up if 86798 was handed in earlier
 
@@ -257,12 +259,14 @@ step Donova Snowden: Winterfall
 
 step Chieftain Bloodmaw
   when onquest 87346
+  when rep "Timbermaw Hold" Neutral
   zone Felwood
   tip Chieftain Bloodmaw (55-56) stands just north of Felpaw Village outside the tunnel.
   collect 236631 quest 87346.1 @62.75,7.74 map 1448
 
 step Timbermaw Hold
   when onquest 87346
+  when rep "Timbermaw Hold" Neutral
   zone Felwood
   tip Step back into Timbermaw Hold to hand Gorn One Eye Bloodmaw's head before riding east to Everlook.
   turnin 87346                        -- Gorn One Eye, inside Timbermaw Hold
