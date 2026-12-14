@@ -15,11 +15,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { findLua } = require('../tools/lib/lua');
 const { needs, DATA } = require('./helpers/data');
 
 const ROOT = path.join(__dirname, '..');
-const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0);
+const lua = findLua();
 const skip = needs('map-frames.json', 'travel.json') || (lua ? false : 'no luajit or lua5.1');
 
 function toWorld(frames, end) {
@@ -65,6 +65,7 @@ test('every zone crossing in data/crossings.json is walkable end-to-end and reac
 		1430: { name: 'Deadwind Pass road', map: 1430, x: 46.0, y: 52.0 },
 		1438: { name: 'Dolanaar', map: 1438, x: 55.0, y: 58.0 },
 		1449: { name: "Marshal's Refuge", map: 1449, x: 45.0, y: 7.0 },
+		1457: { name: 'Darnassus', map: 1457, x: 56.0, y: 53.0 },
 		2652: { name: "Shen'dralas centre", map: 2652, x: 45.0, y: 45.0 },
 		2548: { name: 'Riverglades centre', map: 2548, x: 40.0, y: 55.0 },
 		2482: { name: 'Mount Hyjal centre', map: 2482, x: 55.0, y: 55.0 },
@@ -81,22 +82,28 @@ test('every zone crossing in data/crossings.json is walkable end-to-end and reac
 		meta.push({ ...info, to });
 	};
 
+	let crossCount = 0;
+	let dirCount = 0;
 	for (const c of doc.crossings) {
 		const a = toWorld(frames, c.a);
 		const b = toWorld(frames, c.b);
 		if (a.c !== 0 && a.c !== 1) continue;
+		crossCount++;
+		dirCount += c.oneWay ? 1 : 2;
 		const straight = Math.hypot(a.wx - b.wx, a.wy - b.wy);
 		add(`${c.id}|a->b`, a.c, [a.wx, a.wy, a.z], [b.wx, b.wy, b.z], { kind: 'cross', id: c.id, straight, aMap: c.a.map, bMap: c.b.map });
 		if (!c.oneWay) {
 			add(`${c.id}|b->a`, a.c, [b.wx, b.wy, b.z], [a.wx, a.wy, a.z], { kind: 'cross', id: c.id, straight, aMap: c.b.map, bMap: c.a.map });
 		}
 		const ancA = anchors.get(c.a.map);
+		assert.ok(ancA && ancA.c === a.c, `missing hub anchor for ${c.id} side a (map ${c.a.map})`);
 		if (ancA && ancA.c === a.c) {
 			add(`${c.id}|ancA->a`, a.c, [ancA.wx, ancA.wy, ancA.z], [a.wx, a.wy, a.z], {
 				kind: 'hub', id: c.id, straight: Math.hypot(a.wx - ancA.wx, a.wy - ancA.wy), zone: c.a.map, otherZone: c.b.map,
 			});
 		}
 		const ancB = anchors.get(c.b.map);
+		assert.ok(ancB && ancB.c === b.c, `missing hub anchor for ${c.id} side b (map ${c.b.map})`);
 		if (ancB && ancB.c === b.c) {
 			add(`${c.id}|ancB->b`, b.c, [ancB.wx, ancB.wy, ancB.z], [b.wx, b.wy, b.z], {
 				kind: 'hub', id: c.id, straight: Math.hypot(b.wx - ancB.wx, b.wy - ancB.wy), zone: c.b.map, otherZone: c.a.map,
@@ -117,13 +124,17 @@ test('every zone crossing in data/crossings.json is walkable end-to-end and reac
 		}
 	}
 
+	assert.equal(crossCount, 68, `expected 68 continental crossings in data/crossings.json, got ${crossCount}`);
+	assert.equal(dirCount, 135, `expected 135 directed crossings in data/crossings.json, got ${dirCount}`);
 	const { results } = runQueries({ navDir: path.join(ROOT, 'addon', 'Polestar_Nav'), queries, lua, warm: false });
 	const routes = results.filter((r) => r.type === 'route');
+	assert.equal(routes.length, queries.length, `expected ${queries.length} route results, got ${routes.length}`);
 	const failures = [];
 
 	for (let i = 0; i < routes.length; i++) {
 		const r = routes[i];
 		const m = meta[i];
+		assert.equal(r.id, queries[i].id, `result id mismatch at ${i}: ${r.id} vs ${queries[i].id}`);
 		const last = r.pts && r.pts[r.pts.length - 1];
 		const endGap = last ? Math.hypot(last[0] - m.to[0], last[1] - m.to[1]) : Infinity;
 		const ratio = m.straight > 50 ? (r.yards || 0) / m.straight : 1;
@@ -140,13 +151,12 @@ test('every zone crossing in data/crossings.json is walkable end-to-end and reac
 				failures.push(`${r.id}: detours ${r.yards.toFixed(0)} yd for ${m.straight.toFixed(0)} yd straight (${ratio.toFixed(2)}x)`);
 			}
 		} else if (m.kind === 'hub') {
-			if (KNOWN_HUB_DETOUR.has(r.id)) continue;
 			const otherYd = (r.zones && r.zones[String(m.otherZone)]) || 0;
 			if (!r.ok) {
 				failures.push(`${r.id}: hub cannot reach crossing end (${r.reason})`);
 			} else if (endGap > 30) {
 				failures.push(`${r.id}: hub walk ends ${endGap.toFixed(0)} yd from crossing end`);
-			} else if (ratio > 2.2 && r.yards > m.straight + 200) {
+			} else if (!KNOWN_HUB_DETOUR.has(r.id) && ratio > 2.2 && r.yards > m.straight + 200) {
 				failures.push(`${r.id}: hub detours ${r.yards.toFixed(0)} yd for ${m.straight.toFixed(0)} yd straight (${ratio.toFixed(2)}x, otherZone=${otherYd.toFixed(0)} yd)`);
 			}
 		} else if (m.kind === 'epl') {
