@@ -3080,6 +3080,31 @@ function Path.SurfacesAt(map, x, y, out, areas)
 	return n
 end
 
+-- Like SurfacesAt, but strictly read-only on already-decoded clusters: returns nil when the cluster is not decoded,
+-- without marking it wanted or queueing a prefetch. Used by Travel.lua's mapZoneOf to check whether a target sits
+-- in a cave underneath a mountain ridge without triggering decodes during planning estimates.
+function Path.SurfacesLoaded(map, x, y, out)
+	local st = State(map)
+	if not st then return nil end
+	local k, lc = locate(st, x, y)
+	if not k then return nil end
+	local c = st.cl[k]
+	if not c then return nil end
+	local kind, n = c.kind, 0
+	if byte(kind, lc + 1) >= KINDS then
+		n = 1
+		out[1] = zOf(c, lc)
+	end
+	local first, count = floorsOf(c, lc)
+	for node = first or 0, (first or 0) + count - 1 do
+		if byte(kind, node + 1) >= KINDS then
+			n = n + 1
+			out[n] = zOf(c, node)
+		end
+	end
+	return n
+end
+
 -- 3 when map's walking data carries areas (maps format 3: Path.SurfacesAt's areas), else nil.
 ---@param map number
 ---@return number?
