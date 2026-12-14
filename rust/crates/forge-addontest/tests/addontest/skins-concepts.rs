@@ -411,9 +411,11 @@ local function topHiShown()
 	return hi ~= nil and hi:IsShown() or false
 end
 out.onLanterns = topHiShown()
-T.ApplySkin("polestar")
+Polestar.Set("ui.skin", "polestar")
+stub.advance(1)
 out.onPolestar = topHiShown()
-T.ApplySkin("lanterns")
+Polestar.Set("ui.skin", "lanterns")
+stub.advance(1)
 out.backOnLanterns = topHiShown()
 "#,
 	);
