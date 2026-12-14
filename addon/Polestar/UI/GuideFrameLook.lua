@@ -330,7 +330,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- middle of their tab's art.
 		b.Close:ClearAllPoints()
 		b.Close:SetPoint("RIGHT", b, "RIGHT", -3 - Theme.Metric("guideTabInset", 0), 0)
-		local kit, mid = Theme.KitTab(b, b.psActive, nil, true, b.Close)
+		local kit, mid = Theme.KitTab(b, b.psActive, nil, true, b.Close, GF.BarsBottom())
 		-- The close at the skin's rest strength (a skin change while it rests).
 		if not b:IsMouseOver() then b.Close:SetAlpha(GF.TabCloseRest()) end
 		b.Icon:SetPoint("LEFT", b, "LEFT", 9, kit and mid or 0)

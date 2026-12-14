@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const SCRIPT = `
+const GUIDE_WINDOW = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
@@ -23,6 +23,9 @@ Polestar.Set("guideWindow.tabs", true)
 local GF = Polestar.UI.GuideFrame
 local function draw() GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1) end
 local F = _G.PolestarGuideFrame
+`;
+
+const SCRIPT = GUIDE_WINDOW + `
 local function state()
 	local top = F.psBorder and F.psBorder[1]
 	local pieces, pieceAlpha = 0, nil
@@ -49,6 +52,40 @@ Polestar.Set("ui.compact", false); draw()
 local stripped = state()
 Polestar.Set("guideWindow.tabStyle", "underline")
 emit({ first = first, edge = edge, underline = underline, compact = compact, strip = stripped })`;
+
+test('WoW Forever tab artwork meets the guide border with bars at the top or bottom (#6388)', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		script: GUIDE_WINDOW + `
+			Polestar.Set("ui.skin", "forever")
+			Polestar.Set("guideWindow.tabStyle", "underline")
+			Polestar.Set("ui.growUp", true)
+			local function overhang(bottom)
+				Polestar.Set("ui.barsBottom", bottom)
+				draw()
+				local strip = F.psStrip
+				for _, tab in ipairs({ strip:GetChildren() }) do
+					if tab.psActive and tab.Label then
+						local art = tab.psSkin.kit.tab
+						local border = F.psSkin.kit.edge
+						local point, relative, _, _, offset = art:GetPoint(1)
+						assert(relative == tab and art:IsShown(), "expected visible tab artwork")
+						-- Measure from the strip's bottom, using anchors rather than the stub's frame bounds.
+						local artBottom = offset + (point == "TOPLEFT" and tab:GetHeight() - art:GetHeight() or 0)
+						local borderOffset = select(5, border:GetPoint(bottom and 2 or 1))
+						if bottom then return borderOffset - artBottom - art:GetHeight() end
+						return artBottom - strip:GetHeight() - borderOffset
+					end
+				end
+				error("no active tab")
+			end
+			local above = overhang(false)
+			local below = overhang(true)
+			emit({ above = above, below = below, aboveAgain = overhang(false) })`,
+	}).emitted;
+	assert.deepEqual(out, { above: 0, below: 0, aboveAgain: 0 });
+});
 
 test('edge tabs cut the window border under the active tab; another style gives it back whole', () => {
 	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: SCRIPT }).emitted;

@@ -1466,11 +1466,11 @@ end
 -- bottom, the active one 3 higher; the vanilla option tabs in Classic) with
 -- its label on the art: BOTTOM 0,6 when active, 0,4 otherwise. -> true and
 -- how far the middle of the tab's art lies from the tab's middle (0 for art
--- the tab's own height, or none; negative: lower).
--- `flush`: the tab's top lies on the window's edge (the guide window's
--- strip). The Settings tab art is an outline: with its top on that edge
--- its right side stood as a lone line by the rest of the strip (#312). A
--- kit with tabClear stops the outline that far under the edge, so it
+-- the tab's own height, or none; negative: lower, positive: higher).
+-- `flush`: the guide window's strip lies against the border. `joinsAbove`
+-- means the strip sits below the window. The Settings tab art is an outline:
+-- its right side used to stand as a lone line by the strip (#312). A kit
+-- with tabClear stops the outline that far under the edge, so it
 -- rises from the strip's foot and closes as a tab does (Forever); a kit
 -- without one lights the active tab as the Settings list's selected row.
 -- Blizzard's strip is the damage meter's header: the active tab is its
@@ -1480,7 +1480,7 @@ end
 -- tab's art, 3 in from its right side: a tab art that stops under the
 -- strip's top (or rises from its foot) is lower than the strip's middle;
 -- the guide window sets its glyph and title there too.
-function Theme.KitTab(b, active, label, flush, close)
+function Theme.KitTab(b, active, label, flush, close, joinsAbove)
 	local kit = Theme.Kit()
 	if not kit then
 		hideKey(b, "tab")
@@ -1524,8 +1524,13 @@ function Theme.KitTab(b, active, label, flush, close)
 		hideKey(b, "tabLit")
 		local h = active and (isFile and 28 or 26) or (isFile and 24 or 23)
 		if clear then
-			-- Floating tab pill resting cleanly on the window's top border.
+			-- Keep the short artwork against the edge where the strip meets the window.
 			h = min(h, max(16, b:GetHeight() - clear - (active and 0 or 2)))
+			if joinsAbove then
+				host:ClearAllPoints()
+				host:SetPoint("TOPLEFT", b, "TOPLEFT", gap, 0)
+				host:SetPoint("TOPRIGHT", b, "TOPRIGHT", -gap, 0)
+			end
 			local bg = tex(b, "tabFill", "BACKGROUND", -1, host)
 			file(bg, Theme.Media("white"))
 			bg:ClearAllPoints()
@@ -1541,6 +1546,7 @@ function Theme.KitTab(b, active, label, flush, close)
 		end
 		host:SetHeight(h)
 		mid = (h - b:GetHeight()) / 2
+		if clear and joinsAbove then mid = -mid end
 		three(b, "tabArt", kit, active and kit.tabActive or kit.tab, host, isFile and 14 or 7, isFile and 16 / 112 or nil, "BACKGROUND", 0)
 	end
 	if label then
