@@ -136,6 +136,7 @@ end
 
 -- Loaded and switched on.
 function Q.IsEnabled()
+	if ns.LiteMode and ns.LiteMode() then return false end
 	return data.meta ~= nil and ns.Get("qol.questDB") and true or false
 end
 
@@ -229,7 +230,10 @@ do
 		if not (itemID and data.meta) then return false end
 		local hit = held[itemID]
 		if hit ~= nil then return hit end
-		if not logQuests then logQuests = ns.Compat.GetLogQuests() end
+		if not logQuests then
+			local getLog = ns.Compat and ns.Compat.GetLogQuests
+			logQuests = getLog and getLog() or {}
+		end
 		hit = false
 		for i = 1, #logQuests do
 			if Q.HandsOver(logQuests[i], itemID) then
@@ -931,6 +935,7 @@ local NEEDS = { "mapObjectives", "minimapObjectives", "availableQuests", "turnIn
 	"auctionBuys" } -- Quests/AuctionBuys.lua: what drops a quest's items, and who sells them
 
 function Q.IsWanted()
+	if ns.LiteMode and ns.LiteMode() then return false end
 	if not ns.Get("qol.questDB") then return false end
 	for i = 1, #NEEDS do
 		if ns.Get("qol." .. NEEDS[i]) then return true end

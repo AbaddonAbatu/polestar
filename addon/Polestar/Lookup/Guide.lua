@@ -588,7 +588,7 @@ function Lookup.AcceptPre(goal, q)
 	-- What to know about taking it (the Codex's howAccept, our public words: Rabine Saturna offers A Reliquary
 	-- of Purity only after a visit inside Dire Maul, #4898): on the accept, not the step's note, which goes
 	-- with the objectives and may be a later step.
-	local how = q and type(q.howAccept) == "string" and q.howAccept ~= "" and q.howAccept or nil
+	local how = q and type(q.howAccept) == "string" and q.howAccept ~= "" and L[q.howAccept] or nil
 	if how then goal.note = goal.note and (how .. " " .. goal.note) or how end
 	local all, any = q and q.pre or nil, q and q.preAny or nil
 	local titles
@@ -624,8 +624,8 @@ function Lookup.AcceptPre(goal, q)
 		goal.closedBy = closed
 		for _, id in ipairs(closed) do title(id) end
 	end
-	-- A child quest: its giver offers it only while the parent is in the log.
-	local parent = q and tonumber(q.parent)
+	-- A child quest or active-in-log prerequisite (PrevQuestID < 0, #6157): offered only while held.
+	local parent = q and (tonumber(q.parent) or (type(q.activePre) == "table" and tonumber(q.activePre[1])))
 	if parent then
 		goal.parent = parent
 		title(parent)
@@ -969,7 +969,7 @@ local function questStep(q, from, isTarget, opts)
 	local step = { title = q.title, goals = goals }
 	-- How the quest is done beyond its objectives (the Codex's `how`, our
 	-- public words: Powering the Pylons' mana from the rifts, #2714), first.
-	local how = type(q.how) == "string" and q.how ~= "" and q.how or nil
+	local how = type(q.how) == "string" and q.how ~= "" and L[q.how] or nil
 	if how or #order > 0 or #talks > 0 or #made > 0 or #summons > 0 then
 		local lines = {}
 		if how then lines[1] = how end
@@ -1028,6 +1028,26 @@ local function rewardQuestFor(itemId, count, player, self)
 	return nil
 end
 
+local function reputationStep(faction, standing, points)
+	local f = Codex().Faction(faction)
+	local name = f and f.name or (L["Faction"] .. " " .. faction)
+	return { title = name, goals = {
+		{ t = "rep", faction = faction, factionName = name, standing = standing, points = points },
+	} }
+end
+
+local function pickupReputationStep(q)
+	local gate = q.acceptRep
+	local K = ns.Compat
+	if not gate or K.IsOnQuest(q.id) or K.IsQuestCompleted(q.id) then return nil end
+	local standing, value, barMin = K.GetFactionStanding(gate.faction)
+	if standing and (standing > gate.standing or
+		(standing == gate.standing and (not gate.points or (value - barMin) >= gate.points))) then
+		return nil
+	end
+	return reputationStep(gate.faction, gate.standing, gate.points)
+end
+
 -- Steps for a quest and its unfinished prerequisites; a quest started from an
 -- item gets that item first (startItemGoal), and an item objective only
 -- another quest's reward gives gets that quest's steps first
@@ -1057,6 +1077,10 @@ local function questSteps(questId, player, from, visiting)
 		local step, err = questStep(q, from, q.id == questId, opts)
 		if not step then return nil, err end
 		local first = step.goals[1]
+		if first and first.t ~= "note" then
+			local rep = pickupReputationStep(q)
+			if rep then steps[#steps + 1] = rep end
+		end
 		local get = first and first.t == "accept" and first.item and startItemGoal(q, from)
 		if get then table.insert(step.goals, 1, get) end
 		steps[#steps + 1] = step
@@ -1381,13 +1405,7 @@ local function purchaseSteps(item, npcId, purchase)
 	local steps = {}
 	if type(item) ~= "table" then return steps end
 	local faction, standing = Lookup.PurchaseRep(item, npcId, purchase)
-	if faction then
-		local f = Codex().Faction(faction)
-		local name = f and f.name or (L["Faction"] .. " " .. faction)
-		steps[#steps + 1] = { title = name, goals = {
-			{ t = "rep", faction = faction, factionName = name, standing = standing },
-		} }
-	end
+	if faction then steps[#steps + 1] = reputationStep(faction, standing) end
 	if not purchase then return steps end
 	if item.reqSkill and item.reqSkillRank then
 		local name = Lookup.ProfessionName(item.reqSkill) or L["Profession"]
@@ -1726,6 +1744,13 @@ function Lookup.Guide(kind, id, index)
 	if not def then return nil, err end
 	local ok, regErr = register(def)
 	if not ok then return nil, regErr end
+	if not planned and kind ~= "quest" then
+		local st = ns.CharState and ns.CharState()
+		if st then
+			if st.manual then st.manual[def.id] = nil end
+			if st.skipped then st.skipped[def.id] = nil end
+		end
+	end
 	return openTab(def.id, true)
 end
 
@@ -1756,7 +1781,7 @@ ns.OnInit(function()
 	for _, gid in ipairs(ids) do
 		local kind, id = Lookup.ParseGuideId(gid)
 		if kind and (planners[kind] or enabled()) and C and not ns.Guides.Get(gid) and C.Load() then
-			local missingPosition = kind == "pickup" and not ns.PlayerPoint()
+			local missingPosition = (kind == "pickup" or kind == "pickups") and not ns.PlayerPoint()
 			local def = Lookup.BuildGuide(kind, id)
 			if def and def.id == gid and register(def) and missingPosition then pickups[gid] = def end
 		end

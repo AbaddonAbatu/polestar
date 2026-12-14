@@ -49,7 +49,7 @@ return {
 
 	-- Step 10: Ilkrud Magthrull
 	-- {area:418} The Ruins of Stardust · {area:417} Fire Scar Shrine · {npc:3664} Ilkrud Magthrull
-	["From the {area:418} head north-west to the {area:417} and go in from the east side: {npc:3664} and his guards hold a hill inside it. Careful: two Felslayers (22-23) stand right beside {npc:3664} (24), a caster who summons voidwalkers once he is below half health. Pull the Felslayers away one at a time first, then interrupt {npc:3664} or kill him fast. If your class struggles at this level, bring a friend."] = "",
+	["From the {area:418} head north-west to the {area:417} and go in from the east side: {npc:3664} and his guards hold a hill inside it. Careful: two Felslayers (22-23) stand right beside {npc:3664} (24), a caster who summons voidwalkers once he is below half health. Pull the Felslayers away one at a time first, then interrupt {npc:3664} or kill him fast. If your class struggles at this level, bring a friend."] = "Von {area:418} geht es nach Nordwesten zu {area:417}, und du gehst von der Ostseite hinein: {npc:3664} und seine Wachen halten dort drinnen einen Hügel. Vorsicht: Zwei Felslayers (22-23) stehen direkt neben {npc:3664} (24), einem Zauberer, der Leerwandler beschwört, sobald er unter der Hälfte seiner Gesundheit ist. Zieh zuerst die Felslayers einzeln weg, unterbrich dann {npc:3664} oder töte ihn schnell. Wenn deine Klasse auf dieser Stufe Mühe hat, nimm einen Freund mit.",
 
 	-- Step 11: Shrine of Aessina
 	-- {area:417} Fire Scar Shrine · {npc:3585} Therysil · {area:416} Shrine of Aessina
@@ -140,6 +140,8 @@ return {
 	-- Step 29: Stonetalon Peak
 	-- {area:467} Stonetalon Peak · {npc:3994} Keeper Albagorm · {npc:16458} Innkeeper Faralia
 	["North along the road to {area:467}: {npc:3994} stands by the flight master, {npc:16458} in the inn just west of them."] = "Nach Norden entlang der Straße nach {area:467}: {npc:3994} steht beim Flugmeister, {npc:16458} im Gasthaus direkt westlich von ihnen.",
+	-- {quest:1057} Reclaiming the Charred Vale · {zone:1443} Desolace
+	["{quest:1057}: cleared on the {zone:1443} guide's pass through the vale"] = "",
 	-- {npc:16458} Innkeeper Faralia
 	["{npc:16458}, in the inn"] = "{npc:16458}, im Gasthaus",
 

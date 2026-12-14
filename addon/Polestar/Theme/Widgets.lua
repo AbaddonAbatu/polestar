@@ -118,6 +118,20 @@ function W.Painter(obj, fn, full)
 	return obj
 end
 
+-- Turn off mouse and mouse wheel on `frame` and every descendant so preview
+-- frames, buttons or bars inside a clickable card pass hover, click and scroll
+-- events through to the card itself.
+function W.DisableMouseTree(frame)
+	if not frame then return end
+	if frame.EnableMouse then frame:EnableMouse(false) end
+	if frame.EnableMouseWheel then frame:EnableMouseWheel(false) end
+	if frame.GetChildren then
+		for _, child in ipairs({ frame:GetChildren() }) do
+			W.DisableMouseTree(child)
+		end
+	end
+end
+
 -- (The repaint's machinery in a block of its own: this file is at Lua 5.1's
 -- 200 locals.)
 do
@@ -227,14 +241,7 @@ do
 
 	-- W.RefreshShown for every control of a set (control -> true), the frames
 	-- above them looked at once.
-	function W.RefreshShownAll(set)
-		walked = walkMemo
-		local w = waitOn[staleRefresh]
-		for control in pairs(set) do
-			if not w[control] then defer(staleRefresh, control, refreshRow) end
-		end
-		walked = nil
-		for k in pairs(walkMemo) do walkMemo[k] = nil end
+	local function flushShown()
 		-- A frame found hidden that a refresh on the way showed: its rows now.
 		local n = 0
 		for frame in pairs(staleRefresh) do
@@ -245,6 +252,26 @@ do
 			shownNow[i] = nil
 			showStale(frame)
 		end
+	end
+	function W.RefreshShownAll(set)
+		walked = walkMemo
+		local w = waitOn[staleRefresh]
+		for control in pairs(set) do
+			if not w[control] then defer(staleRefresh, control, refreshRow) end
+		end
+		walked = nil
+		for k in pairs(walkMemo) do walkMemo[k] = nil end
+		flushShown()
+	end
+	-- Run fn(arg) with parent-visibility memoization shared across every list
+	-- refreshed during a section, full, or coalesced SETTING_CHANGED pass.
+	function W.RefreshShownBatch(fn, arg)
+		walked = walkMemo
+		local ok, err = pcall(fn, arg)
+		walked = nil
+		for k in pairs(walkMemo) do walkMemo[k] = nil end
+		flushShown()
+		if not ok then error(err, 0) end
 	end
 
 	local function fullPass()
@@ -765,6 +792,21 @@ function W.SetIcon(b, icon)
 	b.Icon:SetTexture(Theme.Media(Theme.Icon(icon)))
 end
 
+-- Mark `root` so the icon buttons under it draw as their glyph alone (no look's close art or plate:
+-- Theme.KitIconButton), or unmark it, and repaint the ones there are now.
+function W.PlainIcons(root, on)
+	on = on and true or nil
+	if rawget(root, "psPlainIcons") == on then return end
+	root.psPlainIcons = on
+	for o, fn in pairs(painters) do
+		if rawget(o, "psIconName") and o.Icon then
+			local p = o
+			while p and p ~= root do p = p.GetParent and p:GetParent() end
+			if p then fn(o) end
+		end
+	end
+end
+
 -- Ask for Blizzard's framed square on an icon button ("icon" or "red").
 function W.SetFramed(b, kind)
 	b.psFramed = kind
@@ -868,6 +910,7 @@ function W.Button(parent, text, onClick, opts)
 			end
 		else
 			if hi then hi:Hide() end
+			W.Color(self.Label, self.psDanger and "danger" or "buttonText")
 			-- The house danger button: red text over a red hairline and the
 			-- faintest red ground.
 			if self.psDanger and not self.psGhost and Theme.SkinKey() == "polestar" then
@@ -1106,23 +1149,28 @@ W.Capsule, W.Pill = capsule, capsule
 -- A small labelled capsule: level ranges, races, states. kind: "neutral" |
 -- "accent" | "success" | "warning" (the release stage) | "dungeon" (group
 -- content) | "experimental" (one of Polestar's experimental guides: its own
--- purple, the `experimental` token of every look).
+-- purple, the `experimental` token of every look). scale: its height,
+-- padding and text against the usual chip's (a tight row: 0.75).
 W.CHIP_H = 20
-function W.Chip(parent)
+function W.Chip(parent, scale)
 	local c = CreateFrame("Frame", nil, parent)
-	c:SetHeight(W.CHIP_H)
-	c.Bg = capsule(c, 40, W.CHIP_H)
+	c.psScale = scale or 1
+	local h = W.CHIP_H * c.psScale
+	c:SetHeight(h)
+	c.Bg = capsule(c, 40, h)
 	c.Bg:SetAllPoints(c)
 	c.Text = W.Text(c, "caption", "textDim")
+	if scale then Theme.SetFontScale(c.Text, scale) end
 	c.Text:SetPoint("CENTER", c, "CENTER", 0, 0)
 	return c
 end
 
 function W.SetChip(c, text, kind)
 	c.Text:SetText(text)
-	local w = floor(c.Text:GetStringWidth() + 18 + 0.5)
+	local k = c.psScale or 1
+	local w = floor(c.Text:GetStringWidth() + 18 * k + 0.5)
 	c:SetWidth(w)
-	c.Bg:SetSize(w, W.CHIP_H)
+	c.Bg:SetSize(w, W.CHIP_H * k)
 	if kind == "accent" then
 		local r, g, b = Theme.Accent()
 		c.Bg:SetColor(r, g, b, 0.16)
@@ -1220,64 +1268,111 @@ local function refreshList(list)
 	for i = 1, #list do list[i]:Refresh() end
 end
 
--- The same when every setting may have changed (a profile switched, a page
--- or section reset): the rows that show now, the rest as they show.
-local function refreshListShown(list)
-	if not list then return end
-	for i = 1, #list do W.RefreshShown(list[i]) end
-end
-
--- A row hidden when every row refreshes waits for its next showing (its
--- page, tab or window opened again) and refreshes then.
-local function refreshStale(control)
-	if control.psStale then
-		control.psStale = nil
-		control:Refresh()
+-- A row hidden when every row refreshes waits on its hiding ancestor
+-- (W.RefreshShownBatch), sharing one parent-visibility walk instead of
+-- hooking OnShow on every hidden control individually.
+local function refreshAllBody()
+	for _, list in pairs(bound) do
+		for i = 1, #list do W.RefreshShown(list[i]) end
 	end
 end
 
 function W.RefreshAll()
-	for _, list in pairs(bound) do
+	W.RefreshShownBatch(refreshAllBody)
+end
+
+do
+	local seen = {}
+	local batchPaths = {}
+	local batchDirty = false
+	local function markList(list)
+		if not list then return end
 		for i = 1, #list do
-			local control = list[i]
-			if control.HookScript and control.IsVisible and not control:IsVisible() then
-				if not control.psStale then
-					control.psStale = true
-					if not control.psStaleHooked then
-						control.psStaleHooked = true
-						control:HookScript("OnShow", refreshStale)
-					end
-				end
-			else
-				control.psStale = nil
-				control:Refresh()
+			local c = list[i]
+			if not seen[c] then
+				seen[c] = true
+				W.RefreshShown(c)
 			end
 		end
 	end
-end
-
-ns.On("SETTING_CHANGED", function(path)
-	path = path or ""
-	if path == "" or not path:find(".", 1, true) then
-		-- A section (or everything) was reset: the rows that show now, the
-		-- rest as they show.
+	local function refreshSectionBody(prefix)
 		for p, list in pairs(bound) do
-			if path == "" or p:sub(1, #path + 1) == path .. "." then refreshListShown(list) end
+			if not prefix or p:sub(1, #prefix) == prefix then markList(list) end
 		end
 		for p, list in pairs(dependents) do
-			if path == "" or p:sub(1, #path + 1) == path .. "." then refreshListShown(list) end
+			if not prefix or p:sub(1, #prefix) == prefix then markList(list) end
 		end
-		return
+		for c in pairs(seen) do seen[c] = nil end
 	end
-	-- A live change (a drag) settles with a plain one: the rows bound to it
-	-- and those it may grey out wait for that (the dragged slider paints
-	-- its own thumb and value as it moves).
-	if ns.SettingLive and ns.SettingLive() then return end
-	refreshList(bound[path])
-	refreshList(dependents[path])
-	-- Those greyed out by a rule: what shows now, the rest as it shows.
-	W.RefreshShownAll(conditional)
-end)
+	local function flushBatchBody()
+		local anySpecific = false
+		for path in pairs(batchPaths) do
+			batchPaths[path] = nil
+			if path == "" or not path:find(".", 1, true) then
+				local prefix = path ~= "" and (path .. ".") or nil
+				for p, list in pairs(bound) do
+					if not prefix or p:sub(1, #prefix) == prefix then markList(list) end
+				end
+				for p, list in pairs(dependents) do
+					if not prefix or p:sub(1, #prefix) == prefix then markList(list) end
+				end
+			else
+				anySpecific = true
+				markList(bound[path])
+				markList(dependents[path])
+			end
+		end
+		if anySpecific then
+			for c in pairs(conditional) do
+				if not seen[c] then
+					seen[c] = true
+					W.RefreshShown(c)
+				end
+			end
+		end
+		for c in pairs(seen) do seen[c] = nil end
+	end
+	if Theme.OnBatchEnd then
+		Theme.OnBatchEnd(function()
+			if not batchDirty then return end
+			batchDirty = false
+			W.RefreshShownBatch(flushBatchBody)
+		end)
+	end
+	ns.On("SETTING_CHANGED", function(path, _, reason)
+		path = path or ""
+		if Theme.IsBatching and Theme.IsBatching() then
+			if path ~= "" and path:find(".", 1, true) and ns.SettingLive and ns.SettingLive() then return end
+			batchPaths[path] = true
+			batchDirty = true
+			return
+		end
+		if path == "" or not path:find(".", 1, true) then
+			if path == "" and reason == "mode" then
+				-- Mode switch already updated ui.mode's own bound controls; only
+				-- conditional controls need to re-check disabled/visibility.
+				W.RefreshShownAll(conditional)
+				return
+			end
+			-- A section (or everything) was reset: the rows that show now, the
+			-- rest as they show, sharing one parent-visibility walk with zero
+			-- per-call table or closure allocations.
+			W.RefreshShownBatch(refreshSectionBody, path ~= "" and (path .. ".") or nil)
+			return
+		end
+		-- A live change (a drag) settles with a plain one: the rows bound to it
+		-- and those it may grey out wait for that (the dragged slider paints
+		-- its own thumb and value as it moves).
+		if ns.SettingLive and ns.SettingLive() then return end
+		-- Theme.Refresh (which registered before us) already ran W.RefreshAll()
+		-- for look settings, covering every bound control; only dependents and
+		-- conditional controls still need refreshing here.
+		if not (Theme.IsLook and Theme.IsLook(path)) then refreshList(bound[path]) end
+		refreshList(dependents[path])
+		-- Those greyed out by a rule: what shows now, the rest as it shows.
+		W.RefreshShownAll(conditional)
+	end)
+end
 
 -- Every row again after a full refresh (a live repaint's colours reach
 -- theirs through W.Color).
@@ -2201,36 +2296,14 @@ local function paintMenuRow(row, lit)
 	if not item then return end
 	local off = item.disabled and 0.45 or 1
 	local on = (lit and not item.disabled) or item.checked
-	local kit = Theme.Kit and Theme.Kit()
-	local whiteMenu = kit and kit.menuWhiteText
-	-- Pick the label colour token in priority order: disabled rows without an
-	-- explicit colour take textMuted (at full alpha, since textMuted is already
-	-- dimmed); explicit item colours (e.g. danger) win next; kits with
-	-- menuWhiteText (Forever) draw headings in gold ("title") and resting rows
-	-- in crisp white ("text") instead of dimmed textDim.
-	local ink
-	if item.disabled and not item.color then
-		ink = "textMuted"
-	elseif item.color then
-		ink = item.color
-	elseif item.heading and whiteMenu then
-		ink = "title"
-	elseif on or whiteMenu then
-		ink = "text"
-	else
-		ink = "textDim"
-	end
-	-- Avoid double-dimming when ink already switched to textMuted.
+	-- A disabled row's text is textMuted at full strength, not faded: a fade
+	-- left it near-invisible on the menu ground (the skin audit's contrast).
+	local ink = item.disabled and not item.color and "textMuted" or item.color or (on and "text" or "textDim")
 	local textOff = (item.disabled and not item.color) and 1 or off
 	W.Color(row.Text, ink, textOff)
 	local face = rawget(row, "Face")
 	if face then W.Color(face, ink, textOff) end
-	-- Under menuWhiteText (Forever), icons take the gold icon/iconHover tokens
-	-- so they match vanilla menu glyphs rather than blending into white labels.
-	if item.icon then
-		local iconInk = item.color or (whiteMenu and (on and "iconHover" or "icon") or (on and "text" or "textDim"))
-		W.Color(row.Icon, iconInk, off)
-	end
+	if item.icon then W.Color(row.Icon, item.color or (on and "accent" or "icon"), off) end
 	if W.MenuRows then W.MenuRows.paint(row, item, lit) end
 end
 W.PaintMenuRow = paintMenuRow
@@ -2290,14 +2363,23 @@ local function rowSpeaker(row)
 	return b
 end
 
+-- item.flyout = function() -> items: the row's own short list beside the menu while the pointer rests on the row
+-- or on the list (the open tabs: a long list a hover away, the menu kept short). Its rows click as the menu's; the
+-- pointer off both a moment and it goes, as it does when another row is under the pointer or the menu closes.
+-- The row's onClick still runs on a click (a gamepad's way in).
+local fly = { GRACE = 0.3 }
+
 local function menuRowEnter(self)
 	if not self.psArmed then paintMenuRow(self, true) end
 	if self.psItem and self.psItem.tip then W.Tooltip(self, "ANCHOR_RIGHT", self.psItem.text, { self.psItem.tip }) end
 	previewSoon(self)
+	if self:GetParent() ~= fly.frame then fly.enter(self) end
 end
 
 local function menuRowLeave(self)
-	if not self.psArmed then paintMenuRow(self, false) end
+	-- The row whose list is open stays lit while the pointer is on the list.
+	local f = fly.frame
+	if not self.psArmed and not (f and f:IsShown() and f.psOwner == self) then paintMenuRow(self, false) end
 	hideTip(self)
 	previewToken = previewToken + 1
 end
@@ -2326,6 +2408,7 @@ local function buildMenu()
 		previewToken = previewToken + 1
 		local f = rawget(menu, "Filter")
 		if f then f:ClearFocus() end
+		if fly.frame then fly.frame:Hide() end
 	end)
 	menu:Hide()
 	ns.CloseOnEscape("PolestarMenu")
@@ -2354,19 +2437,14 @@ local function buildMenu()
 	end
 end
 
-local function menuRow(i)
-	local row = menu.rows[i]
+-- Row i of a menu frame (holder: the menu, or the flyout list).
+local function menuRow(i, holder)
+	holder = holder or menu
+	local row = holder.rows[i]
 	if row then return row end
-	row = CreateFrame("Button", nil, menu)
+	row = CreateFrame("Button", nil, holder)
 	row:SetHeight(MENU_ROW)
-	row.Hover = hoverTexture(row)
-	-- When a game kit provides its own menu hover art (e.g. Forever's golden
-	-- glow), silence the default flat hover wash so the two do not stack.
-	W.Painter(row, function(r)
-		if Theme.KitMenuRow and Theme.KitMenuRow(r) then
-			r.Hover:SetVertexColor(1, 1, 1, 0)
-		end
-	end)
+	hoverTexture(row)
 	row.Icon = row:CreateTexture(nil, "ARTWORK")
 	row.Icon:SetSize(14, 14)
 	row.Icon:SetPoint("LEFT", row, "LEFT", 10, 0)
@@ -2376,19 +2454,22 @@ local function menuRow(i)
 	row.Check:SetTexture(Theme.Media("check"))
 	row.Check:SetSize(12, 12)
 	row.Check:SetPoint("RIGHT", row, "RIGHT", -10, 0)
+	W.Color(row.Check, "accent")
+	row.psCheckX = -10
+	row.psTextX = 32
 	row:SetScript("OnClick", ns.Hook("click Widgets row", menuRowClick))
 	row:SetScript("OnEnter", menuRowEnter)
 	row:SetScript("OnLeave", menuRowLeave)
-	menu.rows[i] = row
+	holder.rows[i] = row
 	return row
 end
 
--- A list longer than MENU_MAX rows scrolls in an area under a filter box
+-- A list longer than MENU.MAX rows scrolls in an area under a filter box
 -- that narrows the rows to those holding what is typed. The box takes the
 -- keys only once clicked, never as the list opens (#3371: a player who
 -- opened a menu on the run typed "wwww" into it): Enter picks the first one
 -- left, Escape empties the box, then closes the list.
-local MENU_MAX, MENU_FILTER = 12, 26
+local MENU = { MAX = 12, FILTER = 26 } -- one local, the file near Lua's 200
 
 -- { bar = { entry, ... }, caption = text, captionColor = token }: a row of
 -- icon toggles across the menu, its caption under it (no caption, no row: a
@@ -2478,18 +2559,8 @@ function Bar.fill(bar, item)
 		b.psEntry = e
 		W.SetIcon(b, e.icon or "menu")
 		W.SetIconState(b, e.checked, not e.disabled)
-		-- Checked bar toggle: let a kit draw its own glow (uncoloured so W.Color
-		-- does not tint the atlas), or restore the flat accent fill when switching back.
-		if Theme.KitMenuToggle and Theme.KitMenuToggle(b.Lit, e.checked and true or false) then
-			W.Uncolor(b.Lit)
-		else
-			b.Lit:SetTexture(WHITE)
-			b.Lit:SetTexCoord(0, 1, 0, 1)
-			b.Lit:SetBlendMode("BLEND")
-			b.Lit:SetAlpha(1)
-			W.Color(b.Lit, "accent", 0.16)
-			b.Lit:SetShown(e.checked and true or false)
-		end
+		W.Color(b.Lit, "accent", 0.16)
+		b.Lit:SetShown(e.checked and true or false)
 		b:Show()
 		-- Room for the widest caption it can show.
 		bar.Caption:SetText(e.text or "")
@@ -2525,7 +2596,7 @@ local function menuLong()
 	menu.Scroll = sc
 	local f = CreateFrame("EditBox", nil, menu)
 	f:SetAutoFocus(false)
-	f:SetHeight(MENU_FILTER)
+	f:SetHeight(MENU.FILTER)
 	f:SetTextInsets(26, 8, 0, 0)
 	Theme.Font(f, "label")
 	W.Color(f, "text")
@@ -2564,8 +2635,10 @@ local function holds(item, needle)
 	return text ~= nil and text:find(needle, 1, true) ~= nil
 end
 
-function layoutMenu()
-	local items, opts = menu.psItems, menu.psOpts
+-- m: the menu (the default), or the flyout list (fly), never long.
+function layoutMenu(m)
+	m = m or menu
+	local items, opts = m.psItems, m.psOpts
 	local pad, rowH = Theme.Metric("menuPad", MENU_PAD), Theme.Metric("menuRow", MENU_ROW)
 	local width = opts.minWidth or Theme.Metric(opts.wide and "servicesWidth" or "menuWidth", 176)
 	local anyIcon, anyPreview, total = false, false, 0
@@ -2576,18 +2649,16 @@ function layoutMenu()
 		if not (it.separator or it.bar) then total = total + 1 end
 	end
 	-- opts.short: a menu of actions, every row shown, never a filtered list.
-	local long = not opts.short and total > MENU_MAX
-	local sc = long and menuLong() or rawget(menu, "Scroll")
+	local long = m == menu and not opts.short and total > MENU.MAX
+	local sc = long and menuLong() or rawget(m, "Scroll")
 	local room = long and W.ScrollBarRoom(sc) or 0
 	-- Rows hang from the menu, or from the scroll area's child in a long list.
-	local holder = long and sc.Child or menu
+	local holder = long and sc.Child or m
 	local needle = long and (menu.Filter:GetText() or ""):lower() or ""
 	local y = long and 0 or -pad
 	local nrow, nsep, shownRows = 0, 0, 0
-	menu.psCheckedY = nil
-	for i = 1, #menu.rows do menu.rows[i]:Hide() end
-	for i = 1, #menu.seps do menu.seps[i]:Hide() end
-	local bar, barY = rawget(menu, "Bar"), nil
+	m.psCheckedY = nil
+	local bar, barY = rawget(m, "Bar"), nil
 	if bar then bar:Hide() end
 	for i = 1, #items do
 		local item = items[i]
@@ -2603,24 +2674,19 @@ function layoutMenu()
 		elseif item.separator then
 			if needle == "" then
 				nsep = nsep + 1
-				local sep = menu.seps[nsep]
+				local sep = m.seps[nsep]
 				if not sep then
 					-- A hairline in the divider wash; a skin that clears section
 					-- lines (divider = CLEAR) still gets a faint one between groups.
-					sep = menu:CreateTexture(nil, "BORDER")
+					sep = m:CreateTexture(nil, "BORDER")
 					sep:SetTexture(WHITE)
 					W.Painter(sep, function(tex)
-						-- Use the kit's fading divider when present; otherwise reset
-						-- back to a solid white hairline so atlas coords do not linger.
-						if Theme.KitDivider and Theme.KitDivider(tex) then return end
-						tex:SetTexture(WHITE)
-						tex:SetTexCoord(0, 1, 0, 1)
 						local r, g, b, a = Theme.Wash("divider")
 						if (a or 0) < 0.05 then r, g, b = Theme.Color("textMuted"); a = 0.22 end
 						tex:SetVertexColor(r, g, b, a)
-						tex:SetHeight(Theme.Pixel(menu))
+						tex:SetHeight(Theme.Pixel(tex:GetParent()))
 					end)
-					menu.seps[nsep] = sep
+					m.seps[nsep] = sep
 				end
 				if sep:GetParent() ~= holder then sep:SetParent(holder) end
 				sep:ClearAllPoints()
@@ -2631,12 +2697,16 @@ function layoutMenu()
 			end
 		else
 			nrow = nrow + 1
-			local row = menuRow(nrow)
+			local row = menuRow(nrow, m)
 			if row:GetParent() ~= holder then row:SetParent(holder) end
 			row.psItem = item
 			row.psArmed = nil
 			row.Text:SetText(item.text)
-			row.Text:SetPoint("LEFT", row, "LEFT", anyIcon and 32 or 12, 0)
+			local wantTextX = anyIcon and 32 or 12
+			if row.psTextX ~= wantTextX then
+				row.Text:SetPoint("LEFT", row, "LEFT", wantTextX, 0)
+				row.psTextX = wantTextX
+			end
 			-- item.font: the text drawn in that face (a font list), the row's
 			-- own label hidden (not at alpha 0: in the client a string's
 			-- alpha is its colour's, which the row's next paint puts back,
@@ -2649,37 +2719,23 @@ function layoutMenu()
 				end
 				W.SetFaceText(face, item.text, item.font)
 				face:ClearAllPoints()
-				face:SetPoint("LEFT", row, "LEFT", anyIcon and 32 or 12, 0)
+				face:SetPoint("LEFT", row, "LEFT", wantTextX, 0)
 				face:Show()
 				row.Text:Hide()
 			else
-				if face then face:Hide() end
-				row.Text:Show()
+				if face and face:IsShown() then face:Hide() end
+				if not row.Text:IsShown() then row.Text:Show() end
 			end
 			if item.icon then
 				row.Icon:SetTexture(Theme.Media(Theme.Icon(item.icon)))
 				row.Icon:Show()
-			else
+			elseif row.Icon:IsShown() then
 				row.Icon:Hide()
 			end
-			local textX, extra = anyIcon and 32 or 12, 0
+			local textX, extra = wantTextX, 0
 			if W.MenuRows then textX, extra = W.MenuRows.place(row, item, textX) end
 			paintMenuRow(row, false)
-			-- Checked mark: use the kit's atlas untinted when provided, or
-			-- restore Polestar's accent-tinted check glyph on other skins.
-			if item.checked then
-				if Theme.KitMenuCheck and Theme.KitMenuCheck(row.Check) then
-					W.Uncolor(row.Check)
-				else
-					row.Check:SetTexture(Theme.Media("check"))
-					row.Check:SetTexCoord(0, 1, 0, 1)
-					row.Check:SetSize(12, 12)
-					W.Color(row.Check, "accent")
-					row.Check:Show()
-				end
-			else
-				row.Check:Hide()
-			end
+			row.Check:SetShown(item.checked and true or false)
 			-- A choice to hear first: its speaker at the right, the check left of it.
 			local speaker = rawget(row, "Speaker")
 			if item.preview then
@@ -2687,11 +2743,15 @@ function layoutMenu()
 				speaker:ClearAllPoints()
 				speaker:SetPoint("RIGHT", row, "RIGHT", -6, 0)
 				speaker:Show()
-			elseif speaker then
+			elseif speaker and speaker:IsShown() then
 				speaker:Hide()
 			end
-			row.Check:ClearAllPoints()
-			row.Check:SetPoint("RIGHT", row, "RIGHT", item.preview and -32 or -10, 0)
+			local wantCheckX = item.preview and -32 or -10
+			if row.psCheckX ~= wantCheckX then
+				row.Check:ClearAllPoints()
+				row.Check:SetPoint("RIGHT", row, "RIGHT", wantCheckX, 0)
+				row.psCheckX = wantCheckX
+			end
 			local shownText = (item.font and face) or row.Text
 			width = max(width, shownText:GetStringWidth() + textX + 36 + extra + (anyPreview and 26 or 0) + room)
 			if holds(item, needle) then
@@ -2702,11 +2762,15 @@ function layoutMenu()
 				row:SetPoint("TOPRIGHT", holder, "TOPRIGHT", -1 - room, y)
 				row:Show()
 				shownRows = shownRows + 1
-				if item.checked then menu.psCheckedY = -y end
+				if item.checked then m.psCheckedY = -y end
 				y = y - rowH
+			else
+				row:Hide()
 			end
 		end
 	end
+	for i = nrow + 1, #m.rows do m.rows[i]:Hide() end
+	for i = nsep + 1, #m.seps do m.seps[i]:Hide() end
 	width = floor(width + 0.5)
 	if barY then Bar.place(bar, holder, barY, width - room) end
 	if long then
@@ -2719,10 +2783,10 @@ function layoutMenu()
 		menu.Empty:SetPoint("TOPLEFT", sc.Child, "TOPLEFT", 12, -6)
 		menu.Empty:SetShown(shownRows == 0)
 		if shownRows == 0 then y = -rowH end
-		-- The view holds MENU_MAX rows whatever the filter leaves, so the list
+		-- The view holds MENU.MAX rows whatever the filter leaves, so the list
 		-- keeps its size as it narrows.
-		local top = pad + 4 + MENU_FILTER + 6
-		local viewH = MENU_MAX * rowH
+		local top = pad + 4 + MENU.FILTER + 6
+		local viewH = MENU.MAX * rowH
 		sc:ClearAllPoints()
 		sc:SetPoint("TOPLEFT", menu, "TOPLEFT", 0, -top)
 		sc:SetSize(width, viewH)
@@ -2735,10 +2799,73 @@ function layoutMenu()
 			sc:Hide()
 			menu.Filter:Hide()
 		end
-		menu:SetSize(width, -y + pad)
+		m:SetSize(width, -y + pad)
 	end
 end
 end -- the block with Bar
+
+-- The flyout list (item.flyout, above menuRowEnter): made on first use.
+function fly.get()
+	local f = fly.frame
+	if f then return f end
+	f = CreateFrame("Frame", nil, menu)
+	f:SetFrameStrata("FULLSCREEN_DIALOG")
+	f:SetFrameLevel(40)
+	f:SetClampedToScreen(true)
+	f:EnableMouse(true)
+	f.psMenu = true
+	Theme.Skin(f, "panel")
+	f.rows, f.seps = {}, {}
+	f:Hide()
+	-- Off the row and the list for GRACE seconds: gone.
+	f:SetScript("OnUpdate", function(self, elapsed)
+		local owner = self.psOwner
+		if self:IsMouseOver() or (owner and owner:IsVisible() and owner:IsMouseOver()) then
+			self.psAway = 0
+			return
+		end
+		self.psAway = (self.psAway or 0) + elapsed
+		if self.psAway >= fly.GRACE then self:Hide() end
+	end)
+	f:SetScript("OnHide", function(self)
+		local owner = self.psOwner
+		self.psOwner, self.psAway = nil, 0
+		if owner and owner:IsVisible() and not owner:IsMouseOver() then paintMenuRow(owner, false) end
+	end)
+	fly.frame = f
+	return f
+end
+
+-- The pointer on menu row `row`: its flyout list beside the menu, at the row's height (to the menu's left when
+-- the screen has no room on its right); another row's list goes.
+function fly.enter(row)
+	local f, item = fly.frame, row.psItem
+	if f and f:IsShown() then
+		if f.psOwner == row then return end
+		f:Hide()
+	end
+	if not (item and item.flyout) or item.disabled then return end
+	local items = item.flyout()
+	if not items or #items == 0 then return end
+	f = fly.get()
+	f.psItems, f.psOpts, f.psOwner, f.psAway = items, { short = true }, row, 0
+	layoutMenu(f)
+	local pad = Theme.Metric("menuPad", MENU_PAD)
+	local right = (menu:GetRight() or 0) + f:GetWidth() + 2 <= (UIParent:GetRight() or math.huge)
+	f:ClearAllPoints()
+	if right then
+		f:SetPoint("TOPLEFT", menu, "TOPRIGHT", 2, (row:GetTop() or 0) - (menu:GetTop() or 0) + pad)
+	else
+		f:SetPoint("TOPRIGHT", menu, "TOPLEFT", -2, (row:GetTop() or 0) - (menu:GetTop() or 0) + pad)
+	end
+	f:Show()
+end
+
+-- The flyout list while it shows (item.flyout), else nil.
+function W.MenuFlyout()
+	local f = fly.frame
+	return f and f:IsShown() and f or nil
+end
 
 -- items: { { text, icon, checked, disabled, onClick, tip, color, confirm, preview, keepOpen }, { separator = true },
 -- { bar = { { icon, text, checked, disabled, onClick }, ... }, caption, captionColor } (the toggle bar, above), ... }
@@ -2753,6 +2880,7 @@ end -- the block with Bar
 -- on Compact mode and Transparent, hiding Choose guide above them).
 function W.ShowMenu(anchor, items, opts)
 	if not menu then buildMenu() end
+	if fly.frame then fly.frame:Hide() end
 	menu.psItems, menu.psOpts = items, opts or {}
 	opts = menu.psOpts
 	local f = rawget(menu, "Filter")
@@ -2863,25 +2991,48 @@ local function dropdownRefresh(self)
 	dimRow(self, W.Enabled(self))
 end
 
-local function openChoices(self)
-	local row = self.psRow
-	if W.MenuShown(self) then return W.HideMenu() end
-	local items = {}
-	local cur = valueOf(row)
-	local list = choicesOf(row)
-	for i = 1, #list do
-		local c = list[i]
-		items[i] = { text = c.text, checked = c.value == cur, font = row.psFaces and c.font or nil, onClick = function()
-			-- State that is no setting (get/set) fires no SETTING_CHANGED: the row redraws itself.
-			if row.psSet then
-				row.psSet(c.value)
-				row:Refresh()
-			else
-				ns.Set(row.psPath, c.value)
-			end
-		end, preview = c.preview and function() c.preview(c.value) end }
+local openChoices
+do
+	local dropdownItems, dropdownOpts = {}, { minWidth = 0, current = true }
+	local function pickDropdownChoice(item)
+		local row = item.psRow
+		-- State that is no setting (get/set) fires no SETTING_CHANGED: the row redraws itself.
+		if row.psSet then
+			row.psSet(item.psValue)
+			row:Refresh()
+		else
+			ns.Set(row.psPath, item.psValue)
+		end
 	end
-	W.ShowMenu(self, items, { minWidth = self:GetWidth(), current = true })
+	local function previewDropdownChoice(item)
+		item.psPreview(item.psValue)
+	end
+	function openChoices(self)
+		local row = self.psRow
+		if W.MenuShown(self) then return W.HideMenu() end
+		local cur = valueOf(row)
+		local list = choicesOf(row)
+		local n = #list
+		for i = 1, n do
+			local c = list[i]
+			local it = dropdownItems[i]
+			if not it then
+				it = {}
+				dropdownItems[i] = it
+			end
+			it.text = c.text
+			it.checked = c.value == cur
+			it.font = row.psFaces and c.font or nil
+			it.psRow = row
+			it.psValue = c.value
+			it.onClick = pickDropdownChoice
+			it.psPreview = c.preview
+			it.preview = c.preview and previewDropdownChoice or nil
+		end
+		for i = n + 1, #dropdownItems do dropdownItems[i] = nil end
+		dropdownOpts.minWidth = self:GetWidth()
+		W.ShowMenu(self, dropdownItems, dropdownOpts)
+	end
 end
 
 -- The widest word of a row's label: the least it can wrap to uncut.
@@ -3145,7 +3296,7 @@ end
 -- The label's column and the gap to its control; under BESIDE.MIN the half
 -- keeps the right-aligned layout. One table each, for the main chunk's
 -- locals budget.
-local BESIDE = { COL = 196, MIN = 120, GAP = 10, xs = {}, taken = {}, none = {} }
+local BESIDE = { COL = 196, WIDE = 248, WIDE_FROM = 560, MIN = 120, GAP = 10, xs = {}, taken = {}, none = {} }
 -- The extras' columns right of the zone, left to right, and their widths.
 local COLUMNS = { order = { "swatch", "switch", "cog", "move" },
 	w = { swatch = COMPACT_CHIP, switch = TOGGLE_W + 8, cog = COMPACT_CHIP, move = COMPACT_CHIP } }
@@ -3219,7 +3370,11 @@ function W.LayoutCompact(row, width)
 	-- (#4312): trim its label column by the same amount so its slider or
 	-- control lines up with the unindented rows above and below it.
 	local indent = rawget(row, "psIndent") or 0
-	local labelW = min(BESIDE.COL - indent, width - 2 * HALF_PAD - BESIDE.GAP - past)
+	-- A wide half (the settings window's two columns at its usual size) gives
+	-- its label more room: at 196 px the longer names wrapped to two cramped
+	-- lines while the control stood in a half more than half empty.
+	local col = width >= BESIDE.WIDE_FROM and BESIDE.WIDE or BESIDE.COL
+	local labelW = min(col - indent, width - 2 * HALF_PAD - BESIDE.GAP - past)
 	local info = rawget(row, "Info")
 	local lw
 	if row.psAligned and labelW >= 1 and labelW + indent >= BESIDE.MIN then
@@ -3367,7 +3522,7 @@ function W.SearchBox(parent, placeholder, onChange)
 	e.Icon:SetTexture(Theme.Media("search"))
 	e.Icon:SetSize(13, 13)
 	e.Icon:SetPoint("LEFT", e, "LEFT", 10, 0)
-	W.Color(e.Icon, "textMuted")
+	W.Color(e.Icon, "icon", 0.78)
 	e.Placeholder = W.Text(deco, "label", "textMuted")
 	e.Placeholder:SetPoint("LEFT", e, "LEFT", PLACEHOLDER_X, 0)
 	W.SetSearchPlaceholder(e, placeholder)
@@ -3804,10 +3959,12 @@ end
 -- the scrim close it; Enter takes the action of a dialog that destroys
 -- nothing. typeToConfirm = word (a wipe of what more than this character
 -- uses): a field under the text, and the action (and Enter) wait until it
--- holds that word, in any case.
+-- holds that word, in any case. input = { text, hint }: a field for a name
+-- under the text, holding `text` (selected) or showing `hint` while empty;
+-- the action waits for something in it and onAccept gets it, trimmed.
 --   W.Modal({ title, text, icon = glyph, action = label, danger = true,
---             onAccept = fn, cancel = label, onCancel = fn,
---             alt = label, onAlt = fn, typeToConfirm = word,
+--             onAccept = fn(name?), cancel = label, onCancel = fn,
+--             alt = label, onAlt = fn, typeToConfirm = word, input = { text, hint },
 --             unasked = true, onReplaced = fn }) -> the dialog
 -- onReplaced: another W.Modal took the dialog while this one was up (its
 -- onCancel does not run then).
@@ -3828,13 +3985,15 @@ function W.ModalShown()
 	return modal ~= nil and modal:IsShown()
 end
 
--- Does the typed word unlock the action (or is there none to type)?
+-- Does the typed word unlock the action (or is there none to type)? A
+-- name field (input) wants something in it. -> on, the field's text trimmed
 local function wordTyped()
+	local text = ((modal.Box.Word:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 	local spec = modal.psSpec
+	if spec and spec.input then return text ~= "", text end
 	local word = spec and spec.typeToConfirm
-	if not word then return true end
-	local typed = modal.Box.Word:GetText() or ""
-	return ns.Upper((typed:gsub("^%s+", ""):gsub("%s+$", ""))) == ns.Upper(word)
+	if not word then return true, text end
+	return ns.Upper(text) == ns.Upper(word), text
 end
 
 local function paintAction()
@@ -3860,7 +4019,7 @@ local function closeModal(accept)
 	-- Answered: a dialog its choice opens does not replace it (onReplaced).
 	modal.psAnswered = spec
 	local ok, err = true, nil
-	if fn then ok, err = pcall(fn) end
+	if fn then ok, err = pcall(fn, accept == true and spec.input and select(2, wordTyped()) or nil) end
 	if modalSerial == serial then modal:Hide() end
 	if not ok then geterrorhandler()(err) end
 end
@@ -3991,13 +4150,15 @@ function W.Modal(spec)
 	box.Text:SetText(spec.text or "")
 	box.Text:SetShown((spec.text or "") ~= "")
 	local body = box.Text:IsShown() and math.ceil(box.Text:GetStringHeight()) + 8 or 0
-	-- The word field under the text, its own text saying what to type.
+	-- The word field under the text, its own text saying what to type; or
+	-- the name field (input), holding its name.
 	local word = box.Word
-	word:SetShown(spec.typeToConfirm ~= nil)
-	word:SetText("")
-	word.Hint:Show()
-	if spec.typeToConfirm then
-		word.Hint:SetText(string.format(L["Type %s to go ahead."], spec.typeToConfirm))
+	local input = spec.input
+	word:SetShown(spec.typeToConfirm ~= nil or input ~= nil)
+	word:SetText(input and input.text or "")
+	word.Hint:SetShown(word:GetText() == "")
+	if spec.typeToConfirm or input then
+		word.Hint:SetText(input and (input.hint or "") or string.format(L["Type %s to go ahead."], spec.typeToConfirm))
 		word:ClearAllPoints()
 		word:SetPoint("TOPLEFT", box, "TOPLEFT", MODAL_PAD, -(MODAL_PAD + th + 8 + body + 4))
 		body = body + 4 + 28 + 4
@@ -4016,7 +4177,8 @@ function W.Modal(spec)
 	paintAction()
 	modal:Show()
 	modal:Raise()
-	if spec.typeToConfirm then word:SetFocus() end
+	if spec.typeToConfirm or input then word:SetFocus() end
+	if input and word.HighlightText then word:HighlightText() end
 	if old and old ~= spec and old.onReplaced then
 		local ok, err = pcall(old.onReplaced)
 		if not ok then geterrorhandler()(err) end
@@ -4301,7 +4463,7 @@ local function navRow(b, item, on)
 	-- Its glyph goes a step further, to the faintest text colour, so the row
 	-- reads as empty where muted text stands close to the rows' own (Hearth).
 	W.Color(b.Label, on and "text" or (empty and "textMuted" or "navRest"))
-	W.Color(b.Icon, on and "accent" or (empty and "textOff" or "textDim"))
+	W.Color(b.Icon, on and "accent" or (empty and "textOff" or "icon"))
 	b.psEmpty = empty
 	b.psHeading = item.heading and true or false
 	b.psGroup = item.group and true or false
@@ -4762,6 +4924,12 @@ function W.ScaleSetting(path)
 	return min(SCALE_HI, max(SCALE_LO, v))
 end
 
+-- Extra room the close button keeps on its left for the gamepad's B chip
+-- (UI/Gamepad.lua sets Close.psPadRoom): the tools stand clear of it.
+function W.CloseRoom(f)
+	return tonumber(rawget(f.Close, "psPadRoom")) or 0
+end
+
 function W.HeaderScale(f, path, label, tip)
 	local head = f.Header
 	local t = CreateFrame("Frame", nil, head)
@@ -4818,11 +4986,11 @@ function W.HeaderScale(f, path, label, tip)
 			for _, w in ipairs(rawget(f, "psHeadTools") or {}) do
 				if rawget(w, "psHeadAfterScale") and w:IsShown() then
 					w:ClearAllPoints()
-					w:SetPoint("RIGHT", prev, "LEFT", -14, 0)
+					w:SetPoint("RIGHT", prev, "LEFT", -(14 + (prev == f.Close and W.CloseRoom(f) or 0)), 0)
 					afterN, prev = afterN + 1, w
 				end
 			end
-			t:SetPoint("RIGHT", prev, "LEFT", -14, 0)
+			t:SetPoint("RIGHT", prev, "LEFT", -(14 + (prev == f.Close and W.CloseRoom(f) or 0)), 0)
 		else
 			t:SetPoint("TOPRIGHT", head, "TOPRIGHT", -SHELL.pad, -16)
 		end
@@ -4836,7 +5004,7 @@ function W.HeaderScale(f, path, label, tip)
 				if left then
 					w:SetPoint("RIGHT", left, "LEFT", -(rawget(w, "psHeadGap") or 16), 0)
 				elseif f.Close:IsShown() and inHeader then
-					w:SetPoint("RIGHT", f.Close, "LEFT", -14, 0)
+					w:SetPoint("RIGHT", f.Close, "LEFT", -(14 + W.CloseRoom(f)), 0)
 				else
 					w:SetPoint("RIGHT", head, "TOPRIGHT", -SHELL.pad, -26)
 				end
@@ -4851,7 +5019,7 @@ function W.HeaderScale(f, path, label, tip)
 			if gives then search:SetWidth(own) end
 			local edge = 16
 			for _, w in ipairs(f.psHeadTools) do if w:IsShown() then edge = edge + (afterScale(w) and 14 or (rawget(w, "psHeadGap") or 16)) + w:GetWidth() end end
-			edge = edge + (t:IsShown() and t:GetWidth() or 0) + ((f.Close:IsShown() and inHeader) and (12 + 28 + 14) or (SHELL.pad + 16))
+			edge = edge + (t:IsShown() and t:GetWidth() or 0) + ((f.Close:IsShown() and inHeader) and (12 + 28 + 14 + W.CloseRoom(f)) or (SHELL.pad + 16))
 			local mainW = tonumber(rawget(f, "psMainW")) or head:GetWidth()
 			local need = math.ceil(textWidth(f.Title))
 			if gives then
@@ -5032,11 +5200,11 @@ function W.HeaderScaleButton(f, path, label, tip, textPath, textLabel)
 		-- Paired with the close button (the star's gap); in the game's looks the
 		-- frame's own close stands where the hidden one would, so the same place.
 		if inHeader then
-			t:SetPoint("RIGHT", f.Close, "LEFT", -4, 0)
+			t:SetPoint("RIGHT", f.Close, "LEFT", -(4 + W.CloseRoom(f)), 0)
 		else
 			t:SetPoint("TOPRIGHT", head, "TOPRIGHT", -12, -12)
 		end
-		f.Title:SetPoint("TOPRIGHT", head, "TOPRIGHT", -(12 + 28 + 4 + 28 + 16), -32)
+		f.Title:SetPoint("TOPRIGHT", head, "TOPRIGHT", -(12 + 28 + 4 + 28 + 16 + W.CloseRoom(f)), -32)
 	end
 	return t
 end
@@ -5093,6 +5261,12 @@ end
 -- grip in the bottom-right corner sizes the window (right-click: onReset);
 -- the shell lays itself out anew as it goes (W.ShellLayout), the caller
 -- when it ends (onResized).
+function W.ShellLiteStamp(f)
+	local stamp = f and rawget(f, "LiteStamp")
+	if not stamp then return end
+	stamp:SetShown((ns.LiteMode and ns.LiteMode() and not rawget(f, "psNavRail")) and true or false)
+end
+
 function W.Shell(name, opts)
 	opts = opts or {}
 	local RAIL = opts.rail and SHELL.rail or 0
@@ -5187,6 +5361,38 @@ function W.Shell(name, opts)
 	f.Tagline = W.Text(side, "small", "textDim")
 	f.Tagline:SetPoint("TOPLEFT", side, "TOPLEFT", textX, -(WORD_TOP + 30))
 	f.Tagline:SetText(opts.tagline or L["A community project"])
+	-- Angled "LITE MODE" stamp near the wordmark, shown only while Lite Mode is
+	-- active (100 % hidden in Full Mode, or while the sidebar is folded to icons).
+	-- Clicking opens Setup > General where the Full / Lite cards live.
+	local liteStamp = CreateFrame("Button", nil, side)
+	liteStamp:SetSize(74, 37)
+	liteStamp:SetFrameLevel(side:GetFrameLevel() + 5)
+	if railFrame then
+		liteStamp:SetPoint("LEFT", f.Wordmark, "TOPLEFT", 132, -13)
+	else
+		liteStamp:SetPoint("LEFT", f.Wordmark, "TOPLEFT", 88, -41)
+	end
+	liteStamp.Art = W.Tex(liteStamp, "ARTWORK", "lite-stamp", "accent")
+	liteStamp.Art:SetAllPoints(liteStamp)
+	liteStamp.Glow = W.Tex(liteStamp, "BACKGROUND", "glow")
+	liteStamp.Glow:SetPoint("TOPLEFT", liteStamp, "TOPLEFT", -10, 6)
+	liteStamp.Glow:SetPoint("BOTTOMRIGHT", liteStamp, "BOTTOMRIGHT", 10, -6)
+	W.Painter(liteStamp.Glow, function(t) local r, g, b = Theme.Accent(); t:SetVertexColor(r, g, b, 0.22) end)
+	liteStamp.Glow:Hide()
+	liteStamp:SetScript("OnEnter", function(self)
+		self.Glow:Show()
+		W.Tooltip(self, "ANCHOR_RIGHT", L["Lite Mode"], { L["Lite Mode is active. Click to switch to Full Mode."] })
+	end)
+	liteStamp:SetScript("OnLeave", function(self)
+		self.Glow:Hide()
+		W.HideTooltip(self)
+	end)
+	liteStamp:SetScript("OnClick", ns.Hook("click Shell LiteStamp", function()
+		if ns.UI and ns.UI.ShowOptions then ns.UI.ShowOptions("language") else ns.Fire("SHOW_OPTIONS", "language") end
+	end))
+	f.LiteStamp = liteStamp
+	W.ShellLiteStamp(f)
+	ns.On("MODE_CHANGED", function() W.ShellLiteStamp(f) end)
 	if opts.headerSearch then
 		-- The search is in the header (below); the navigation starts under
 		-- the band, a hairline over it.
@@ -5495,7 +5701,7 @@ function W.ShellRail(f, items, bottom, active, onSelect)
 		b.Label:SetText(item.label)
 		b.Selected:SetShown(on)
 		b.Bar:SetShown(on)
-		W.Color(b.Icon, on and "accent" or "textDim")
+		W.Color(b.Icon, on and "accent" or "icon")
 		W.Color(b.Label, on and "text" or "textDim")
 		b:SetHeight(h)
 		local labelled = h >= LABEL_MIN
@@ -5625,7 +5831,9 @@ end })
 -- text: a line the player types, on a whole row ({ kind = "text", key, label, help, tip = fn(text) -> lines? }:
 -- saved on Enter or when the box loses focus; tip adds lines under the help in the box's tooltip, read again as
 -- the player types, the group finder's messages' preview).
-local CONTROL_KINDS = { toggle = true, slider = true, dropdown = true, color = true, button = true, binding = true, cards = true, font = true, text = true }
+-- order: the parts of a list top to bottom, a comma list in the setting, dragged or moved by arrows
+-- ({ kind = "order", key, label, help, items = { { value, text, tip? }, ... } in the default order; W.Order).
+local CONTROL_KINDS = { toggle = true, slider = true, dropdown = true, color = true, button = true, binding = true, cards = true, font = true, text = true, order = true }
 
 -- spec = { page, key, icon, order, tab, section, toggle, controls = { { kind, key, label, help, search, ... } } }
 -- page is the title as shown, key (optional) the page's stable key; a
@@ -5651,6 +5859,9 @@ local function checkControl(page, i, c, what)
 	end
 	if c.kind == "button" and type(c.onClick) ~= "function" then
 		return ("RegisterOptions(%s): button %d needs onClick"):format(page, i)
+	end
+	if c.kind == "order" and (type(c.items) ~= "table" or #c.items == 0) then
+		return ("RegisterOptions(%s): order %d needs items"):format(page, i)
 	end
 	if c.extras ~= nil then
 		if type(c.extras) ~= "table" then return ("RegisterOptions(%s): %s %d: extras must be a list"):format(page, what, i) end

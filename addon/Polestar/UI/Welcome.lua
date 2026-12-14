@@ -24,10 +24,7 @@
 --      found in Lookup, #3701); a line on what the next pages do;
 --   2. questing: quest automation (behavior.autoAccept and autoTurnin as one
 --      switch), grey quests (behavior.skipGrey) and the guide at login
---      (behavior.autoSelectGuide), each with its description inline; then
---      the stat weights the gear advice scores rewards with
---      (gear.spec.<CLASS>: Automatic or one of the class's specs) as option
---      cards, while Gear knows the class;
+--      (behavior.autoSelectGuide), each with its description inline;
 --   3. targeting (with QoL loaded): a stage with the real target list
 --      centred in it (Buttons.NewListFaces with faces: the Polestar mark, a
 --      row per name with its face, count and drop) or, with Simple target
@@ -42,11 +39,13 @@
 --   4. groups: while the guides have group quests, the guide window's card
 --      at one (the first of the character's guides) as the choice in use
 --      makes it (the banner that asks, the quest in the route, or left
---      out), then dungeons in the route (behavior.dungeons: Skip them, Ask
+--      out, with the goal row's real people button while Group Finder is
+--      on), then dungeons in the route (behavior.dungeons: Skip them, Ask
 --      me, Run them; once that setting exists, dungeons in the route are not
 --      held back (ns.dungeonRoute) and the character's guides have
---      dungeons) and group quests (behavior.groupQuests: Ask me at each, Do
---      them with a group, Skip them) as option rows;
+--      dungeons), group quests (behavior.groupQuests: Ask me at each, Do
+--      them with a group, Skip them) as option rows, and Group Finder
+--      (groupFinder.enabled, with its child groupFinder.autoReply);
 --   5. route: the polestar.guide front page's route demo (Elwynn Forest,
 --      Northshire Abbey to the Westfall bridge): the chosen style's walk in
 --      the route line's look and colour, redrawn when either changes, the
@@ -86,8 +85,7 @@
 --
 -- Per account: PolestarDB.welcomeSeen, the account has had its Install. The
 -- settings are the account's (the profile in use), so a later character
--- shown it at login gets the welcome, the choices that are its own (the
--- stat weights, kept per class) and the last page. The page set is fixed
+-- shown it at login gets the welcome and the last page. The page set is fixed
 -- when a showing starts. Any close (Skip install, Finish, Start guide,
 -- Browse guides, the ✕, Escape) sets both flags. The beta notice's old flag
 -- (betaNoticeSeen) is dropped.
@@ -316,8 +314,10 @@ local function night(h, sky, height, opts)
 	n.Band = Theme.Band(sky, "BACKGROUND", -5)
 	n.Band:SetPoint("TOPLEFT", sky, "TOPLEFT", 0, 0)
 	n.Band:SetPoint("TOPRIGHT", sky, "TOPRIGHT", 0, 0)
-	n.Band:SetHeight(min(BAND_H, height))
-	local x0, x1, y0, y1 = Theme.BandCoords(INNER, min(BAND_H, height))
+	local bandH = min(BAND_H, height)
+	n.Band:SetHeight(bandH)
+	local x0, x1, y0, y1 = Theme.BandCoords(INNER, bandH)
+	if height < BAND_H then y0, y1 = 0, 1 end
 	n.Band:SetTexCoord(x0 + BAND_SHIFT, x1 + BAND_SHIFT, y0, y1)
 	n.Band:SetAlpha(opts.band or 0.7)
 	if W.Haze then
@@ -327,8 +327,7 @@ local function night(h, sky, height, opts)
 	W.Painter(n.Ground, function(t)
 		t:SetShown(house())
 		local tr, tg, tb = Theme.Color("scrim")
-		local br, bg, bb = Theme.Color(opts.bottom or "bg")
-		vgrad(t, tr, tg, tb, 1, br, bg, bb, 1)
+		vgrad(t, tr, tg, tb, 0.72, tr, tg, tb, 0)
 	end)
 	return n
 end
@@ -757,12 +756,13 @@ PAGES[#PAGES + 1] = {
 		h.Art.Fade:Hide()
 		h.Art.Top:Hide()
 		h.Art.Rule:Hide()
+		local softMasked = UI.ZoneArt.SoftFade and UI.ZoneArt.SoftFade(h.Art) or false
 		h.Sky = CreateFrame("Frame", nil, h)
 		h.Sky:SetAllPoints(h)
 		h.Sky:SetFrameLevel(h.Art.Over:GetFrameLevel() + 1)
 		h.Night = night(h, h.Sky, HELLO_H, {})
 		-- Over the painting, the night again from the top; under it all, the
-		-- fade into the page's ground.
+		-- fade into the page's ground (only needed when alpha masking is unavailable).
 		h.Dark = solid(h.Sky, "BACKGROUND", -7)
 		h.Dark:SetPoint("TOPLEFT", h.Sky, "TOPLEFT", 0, 0)
 		h.Dark:SetPoint("TOPRIGHT", h.Sky, "TOPRIGHT", 0, 0)
@@ -771,9 +771,12 @@ PAGES[#PAGES + 1] = {
 		h.Under:SetPoint("BOTTOMLEFT", h.Sky, "BOTTOMLEFT", 0, 0)
 		h.Under:SetPoint("BOTTOMRIGHT", h.Sky, "BOTTOMRIGHT", 0, 0)
 		h.Under:SetHeight(120)
+		if softMasked then h.Under:Hide() end
 		W.Painter(h.Under, function(t)
-			local r, g, b = Theme.Color("bg")
-			vgrad(t, r, g, b, 0, r, g, b, 1)
+			if not softMasked then
+				local r, g, b = Theme.Color("bg")
+				vgrad(t, r, g, b, 0, r, g, b, 1)
+			end
 			local sr, sg, sb = Theme.Color("scrim")
 			vgrad(h.Dark, sr, sg, sb, 0.85, sr, sg, sb, 0)
 			local kr, kg, kb = Theme.Color("sky")
@@ -850,6 +853,9 @@ PAGES[#PAGES + 1] = {
 			c.Desc:SetPoint("TOPLEFT", c.Title, "BOTTOMLEFT", 0, -4)
 		end
 		y = y + 6 + MEDIA_H + 10 + textH + 12 + 18
+		p.Follow:SetText((ns.LiteMode and ns.LiteMode())
+			and L["The arrow follows the route step you're on."]
+			or L["The arrow follows the route step you're on; to go to a quest you already have, open it in Lookup."])
 		place(p.Follow, 0, y)
 		y = y + p.Follow:GetStringHeight() + 10
 		-- A later character's settings are the account's: only its own choices follow.
@@ -1244,6 +1250,8 @@ local function lookCard(p, style)
 	c.Look:SetPoint("TOPLEFT", c, "TOPLEFT", 5, -5)
 	c.Look:SetPoint("TOPRIGHT", c, "TOPRIGHT", -5, -5)
 	c.Look:SetHeight(PREVIEW_H)
+	c.Look:EnableMouse(false)
+	c.Look:EnableMouseWheel(false)
 	c.Ground = solid(c.Look, "BACKGROUND", 0)
 	c.Ground:SetAllPoints(c.Look)
 	c.Marks, c.Shadows = {}, {}
@@ -1424,39 +1432,49 @@ do
 	end
 end
 
+-- 1b. Mode -------------------------------------------------------------------
+
+PAGES[#PAGES + 1] = {
+	key = "mode",
+	shown = function() return full and UI.Mode ~= nil end,
+	build = function(P)
+		compactHero(P.Hero, L["Choose your mode"], L["Pick how much Polestar does for you. You can switch anytime in Settings."], true)
+		local p = P.Body
+		p.Picker = UI.Mode.Create(p, {
+			note = function(mode)
+				if mode == "lite" then
+					return L["Next: guide choices, route style and look. Quality of life, alerts and extras stay off until you switch back to Full Mode."]
+				end
+				return L["Next: questing, targeting, groups, route style and look."]
+			end,
+			onChange = function()
+				if F and F:IsShown() and not F.psRendering and WEL._render then
+					F.psRendering = true
+					local ok, err = pcall(WEL._render)
+					F.psRendering = nil
+					if not ok then error(err, 0) end
+				end
+			end,
+		})
+		F.ModePicker = p.Picker
+		p.Keep = keepLine(p)
+	end,
+	layout = function(P)
+		local heroH = layoutCompactHero(P.Hero)
+		local p = P.Body
+		place(p.Picker, 0, 0)
+		local y = p.Picker:Layout(CW) + 14
+		place(p.Keep, 0, y)
+		return heroH, y + p.Keep:GetStringHeight()
+	end,
+	title = function(P) return P.Hero.Title:GetText() end,
+}
+
 -- 2. Questing ----------------------------------------------------------------
-
--- Gear advice's stat weights for the character's class (gear.spec.<CLASS>,
--- Gear/Weights.lua): kept per class, so a later character of another class
--- has its own. -> class, its entry | nil (no Gear, the class not known yet)
-local function gearClass()
-	local G = ns.Gear
-	local class = G and G.Client and G.Client.PlayerClass and G.Client.PlayerClass()
-	local meta = class and G.CLASSES and G.CLASSES[class]
-	if meta and meta.specs and #meta.specs > 0 and ns.GetDefault("gear.spec." .. class) ~= nil then return class, meta end
-	return nil
-end
-
--- Automatic (the talent tree with the most points), the class's specs, and
--- a custom scale (Settings, Gear advice) while one is in use.
-local function gearChoices()
-	local class, meta = gearClass()
-	if not class then return {} end
-	local out = { { value = "auto", name = L["Automatic (talents)"] } }
-	for _, spec in ipairs(meta.specs) do out[#out + 1] = { value = spec.key, name = L[spec.label] } end
-	local cur = ns.Get("gear.spec." .. class)
-	local id = type(cur) == "string" and cur:match("^custom:(.+)$")
-	local Scales = id and ns.Gear.Scales
-	for _, scale in ipairs(Scales and Scales.List and Scales.List(class) or {}) do
-		if tostring(scale.id) == id then out[#out + 1] = { value = cur, name = (L["Custom: %s"]):format(scale.name) } end
-	end
-	return out
-end
 
 PAGES[#PAGES + 1] = {
 	key = "questing",
-	-- A later character: its stat weights alone.
-	shown = function() return full or gearClass() ~= nil end,
+	shown = function() return full end,
 	build = function(P)
 		compactHero(P.Hero, L["Questing"], L["How Polestar helps with your quests."], true)
 		local p = P.Body
@@ -1467,25 +1485,19 @@ PAGES[#PAGES + 1] = {
 			L["Leaves out grey quests, and quests behind you that pay less than full XP when going back for them costs more time than they give. A quest still paying full XP stays, and so does one a later quest needs. The guide window says what it left out."])
 		F.AutoGuide = toggleRow(p, L["Load a guide for me when I log in"], "behavior.autoSelectGuide",
 			L["Opens the suggested guide when no tab is open."])
-		F.Gear = optionGroup(p, { title = L["Stat weights"],
-			note = L["Gear advice scores quest rewards with them: it names the one to take and marks upgrades. Automatic follows your talents."],
-			get = function()
-				local class = gearClass()
-				return class and ns.Get("gear.spec." .. class)
-			end,
-			set = function(v)
-				local class = gearClass()
-				if class then ns.Set("gear.spec." .. class, v) end
-			end,
-			choices = gearChoices })
 		p.Keep = keepLine(p)
 	end,
 	layout = function(P)
+		local lite = ns.LiteMode and ns.LiteMode()
+		P.Hero.Title:SetText(lite and L["Guides"] or L["Questing"])
+		P.Hero.Sub:SetText(lite and L["How Polestar picks and trims your routes."] or L["How Polestar helps with your quests."])
 		local heroH = layoutCompactHero(P.Hero)
 		local p = P.Body
-		local y = layRows({ F.AutoQuest, F.SkipGrey, F.AutoGuide }, 0, function() return full end)
-		local gear = gearClass() ~= nil
-		y = layGroup(F.Gear, (gear and y > 0) and y + 16 or y, gear) + 14
+		local y = layRows({ F.AutoQuest, F.SkipGrey, F.AutoGuide }, 0, function(row)
+			if not full then return false end
+			if lite and row == F.AutoQuest then return false end
+			return true
+		end) + 14
 		place(p.Keep, 0, y)
 		return heroH, y + p.Keep:GetStringHeight()
 	end,
@@ -1633,7 +1645,7 @@ do
 
 	PAGES[#PAGES + 1] = {
 		key = "targeting",
-		shown = function() return full and targetShown() end,
+		shown = function() return full and not (ns.LiteMode and ns.LiteMode()) and targetShown() end,
 		build = function(P)
 			compactHero(P.Hero, L["Targeting"], L["Target the mobs and NPCs of your step with one click."])
 			local p = P.Body
@@ -1722,6 +1734,11 @@ local function groupQuestsShown()
 	return ns.GetDefault("behavior.groupQuests") ~= nil and E ~= nil and E.GroupQuests ~= nil and #(E.GroupQuests() or {}) > 0
 end
 
+-- Group Finder (Quests/GroupFinder.lua): while the door registered its defaults.
+local function groupFinderShown()
+	return ns.GetDefault("groupFinder.enabled") ~= nil
+end
+
 local function oneOf(path, list, default)
 	local v = ns.Get(path)
 	for _, x in ipairs(list) do if v == x then return v end end
@@ -1773,6 +1790,10 @@ do
 		c.Text = para(c, "note", "textDim", GQ_CARD_W - GQ_INSET * 2, 3)
 		c.Skip = W.Text(c, "label", "textDim")
 		c.Do = W.Text(c, "label", "accent")
+		c.Finder = W.IconButton(c, "icon-group", 20, nil, nil, 11)
+		c.Finder:EnableMouse(false)
+		c.Finder.psPadSkip = true
+		c.Finder:SetPoint("TOPRIGHT", c, "TOPRIGHT", -(GQ_INSET - 4), -(GQ_INSET - 3))
 		s.Card = c
 		s.Caption = W.Text(s, "note", "textMuted")
 		s.Caption:SetWidth(CW - GQ_PAD * 2)
@@ -1796,6 +1817,7 @@ do
 			or answer == "do" and L["In your route: the guide takes you to it. Bring a group."]
 			or L["Left out: the guide keeps to the solo route."])
 		c.Bar:SetShown(answer ~= "skip")
+		c.Finder:SetShown((groupFinderShown() and ns.Get("groupFinder.enabled") and answer ~= "skip") and true or false)
 		c.Skip:SetText(L["Skip it"])
 		c.Do:SetText(L["Do it with a group"])
 		c.Skip:SetShown(answer == "ask")
@@ -1844,7 +1866,7 @@ end
 
 PAGES[#PAGES + 1] = {
 	key = "groups",
-	shown = function() return full and (dungeonsShown() or groupQuestsShown()) end,
+	shown = function() return full and not (ns.LiteMode and ns.LiteMode()) and (dungeonsShown() or groupQuestsShown() or groupFinderShown()) end,
 	build = function(P)
 		compactHero(P.Hero, groupsHero())
 		local p = P.Body
@@ -1871,6 +1893,11 @@ PAGES[#PAGES + 1] = {
 					{ value = "skip", name = L["Skip them"], desc = L["Solo: the route leaves them out."] },
 				}
 			end })
+		F.GroupFinder = toggleRow(p, L["Group Finder"], "groupFinder.enabled",
+			L["Find Polestar players on your quests, closest first. Nothing in chat unless you click."])
+		F.GroupFinderReply = toggleRow(p, L["Let others find me"], "groupFinder.autoReply",
+			L["Shares your name, level, class and the shared quests, never your position."],
+			{ depends = "groupFinder.enabled", child = true })
 		p.Keep = keepLine(p)
 	end,
 	layout = function(P, extra)
@@ -1879,7 +1906,7 @@ PAGES[#PAGES + 1] = {
 		P.Hero.Sub:SetText(sub)
 		local heroH = layoutCompactHero(P.Hero)
 		local p = P.Body
-		local dungeons, quests = dungeonsShown(), groupQuestsShown()
+		local dungeons, quests, finder = dungeonsShown(), groupQuestsShown(), groupFinderShown()
 		local y = 0
 		p.Stage:SetShown(quests)
 		if quests then
@@ -1887,7 +1914,13 @@ PAGES[#PAGES + 1] = {
 			y = layGroupStage(p.Stage, min(extra or 0, STAGE_GROW)) + 16
 		end
 		y = layGroup(F.Dungeons, y, dungeons)
-		y = layGroup(F.GroupQuests, dungeons and quests and y + 18 or y, quests) + 14
+		y = layGroup(F.GroupQuests, dungeons and quests and y + 18 or y, quests)
+		if finder then
+			y = layRows({ F.GroupFinder, F.GroupFinderReply }, y > 0 and y + 12 or y)
+		else
+			layRows({ F.GroupFinder, F.GroupFinderReply }, y, function() return false end)
+		end
+		y = y + 14
 		place(p.Keep, 0, y)
 		return heroH, y + p.Keep:GetStringHeight()
 	end,
@@ -2409,9 +2442,9 @@ PAGES[#PAGES + 1] = {
 -- What the window and the gamepad need of the look page.
 local loadLooks, previewLook, paintLookRow
 do
-	-- The looks (ui.skin): Theme.SkinChoices, the built-ins and then the skin
-	-- addons (which it loads), as picture cards in two groups (Built in, then
-	-- the concept looks the skin addons bring), six to a row: each the look's
+	-- The looks (ui.skin): Theme.SkinChoices, showing all curated Polestar
+	-- looks and Game looks (plus built-ins when Polestar_Skins is absent, and
+	-- any non-curated starting look pinned for this session), six to a row: each the look's
 	-- own guide window in miniature, drawn by the settings' skin picker
 	-- (Theme.DrawSkinCard, Polestar_Options, as the Theme page draws its
 	-- cards), its name under it; the one in use in the accent outline with an
@@ -2420,13 +2453,13 @@ do
 	-- guide window with a step, the arrow and a button, in the scheme in use),
 	-- its name and what it is beside it. Without that addon the window itself
 	-- shows the look once picked. None of it loads before the page first
-	-- shows: the grid keeps room for three rows, so the window's height does
+	-- shows: the grid keeps room for two rows, so the window's height does
 	-- not wait for it. A click puts the look on, and every Polestar window,
 	-- this one with it, wears it at once; right-click (or the gamepad's Y)
-	-- puts the house look back.
+	-- puts the default look back.
 	local PREVIEW_W, PREVIEW_ART_H = 256, 144
 	local SIDE_X = PREVIEW_W + 20
-	local LOOK_COLS, LOOK_GAP, LOOK_THUMB_H, LOOK_NAME_H, LOOK_RESERVE = 6, 8, 40, 20, 1
+	local LOOK_COLS, LOOK_GAP, LOOK_THUMB_H, LOOK_NAME_H, LOOK_RESERVE = 6, 8, 40, 20, 2
 	local LOOK_W = floor((CW - LOOK_GAP * (LOOK_COLS - 1)) / LOOK_COLS)
 	local LOOK_H = 4 + LOOK_THUMB_H + LOOK_NAME_H
 
@@ -2453,6 +2486,13 @@ do
 	-- The look in use (a saved look whose addon is gone draws the house look).
 	local function lookInUse()
 		return Theme.SkinId and Theme.SkinId() or Theme.SkinKey()
+	end
+
+	-- The Install wizard's curated grid: all Polestar looks and Game looks
+	-- (plus built-in skins when Polestar_Skins is not loaded).
+	local function isCuratedLook(ch)
+		if ch.group == "legacy" then return false end
+		return ch.group == "polestar" or ch.group == "game" or not ch.addon
 	end
 
 	-- Draws look `id` in the preview, with its name and line under it (once:
@@ -2525,6 +2565,8 @@ do
 		r.Art = CreateFrame("Frame", nil, r)
 		r.Art:SetPoint("TOPLEFT", r, "TOPLEFT", 4, -4)
 		r.Art:SetSize(LOOK_W - 8, LOOK_THUMB_H)
+		r.Art:EnableMouse(false)
+		r.Art:EnableMouseWheel(false)
 		if r.Art.SetClipsChildren then r.Art:SetClipsChildren(true) end
 		r.Name = W.Text(r, "small", "textDim")
 		r.Name:SetPoint("TOPLEFT", r.Art, "BOTTOMLEFT", 2, 0)
@@ -2588,11 +2630,11 @@ do
 			p.PreviewHint = para(p, "note", "textMuted", CW - SIDE_X, 3)
 			p.PreviewHint:SetText(L["Point at a look to see it here; click it to wear it."])
 			p.BuiltTitle = W.Text(p, "caption", "textMuted")
-			p.BuiltTitle:SetText(L["Built in"])
-			-- The concept looks the skin addons bring stay in Settings, Theme
-			-- (the one in use shows with the built-ins).
+			p.BuiltTitle:SetText(L["Looks"])
+			-- Class looks and third-party skins stay in Settings, Theme (a
+			-- non-curated look already in use is pinned for this session).
 			p.MoreLooks = para(p, "note", "textMuted", CW, 2)
-			p.MoreLooks:SetText(L["More concept looks are in Settings, Theme."])
+			p.MoreLooks:SetText(L["Class looks and more options are in Settings, Theme."])
 			buildSchemes(p)
 			F.Glyphs = optionGroup(p, { title = L["Button names"],
 				note = L["The names and shapes Polestar shows for your gamepad's buttons. Automatic reads them off the gamepad."],
@@ -2609,7 +2651,7 @@ do
 			-- brings (Theme.LayoutPresets; it loads when picked). Shown only
 			-- with one installed.
 			F.LayoutPick = optionGroup(p, { title = L["Guide window layout"],
-				note = L["How the guide window lays out the step. More in Settings, Guide window, Presets."],
+				note = L["How the guide window lays out the step. More in Settings, Guide window, Layout."],
 				get = function() return Theme.LayoutId and Theme.LayoutId() or "" end,
 				set = function(v)
 					if not Theme.SetLayout then return end
@@ -2634,6 +2676,7 @@ do
 		layout = function(P)
 			local heroH = layoutCompactHero(P.Hero)
 			local p = P.Body
+			local choices = looksLoaded and Theme.SkinChoices() or {}
 			place(p.Preview, 0, 0)
 			p.PreviewName:SetWidth(CW - SIDE_X)
 			if looksLoaded then previewLook(p, lookInUse()) end
@@ -2650,14 +2693,28 @@ do
 			place(p.PreviewHint, SIDE_X, sy)
 			sy = house and laySchemes(p, SIDE_X, sy, CW - SIDE_X, true, 3) or laySchemes(p, SIDE_X, sy, CW - SIDE_X, false, 3) + p.PreviewHint:GetStringHeight()
 			local y = max(PREVIEW_ART_H, sy) + 16
-			-- The cards, once the page has shown (the looks load then): the
-			-- built-ins (and a concept look in use), then a line on the others.
-			local choices = looksLoaded and Theme.SkinChoices() or {}
-			local list, more = {}, false
+			-- The cards, once the page has shown (the looks load then): all
+			-- Polestar and Game looks (and any non-curated starting look pinned
+			-- for this session), then a line on the others.
 			local using = lookInUse()
+			local curChoice
 			for _, ch in ipairs(choices) do
-				if not ch.addon or ch.value == using then list[#list + 1] = ch else more = true end
+				if ch.value == using then curChoice = ch break end
 			end
+			if curChoice and not isCuratedLook(curChoice) then
+				p.psPinnedLook = using
+			end
+			local list, pinned, more = {}, nil, false
+			for _, ch in ipairs(choices) do
+				if isCuratedLook(ch) then
+					list[#list + 1] = ch
+				elseif ch.value == p.psPinnedLook then
+					pinned = ch
+				else
+					more = true
+				end
+			end
+			if pinned then list[#list + 1] = pinned end
 			local top = y
 			p.BuiltTitle:SetShown(#list > 0)
 			if #list > 0 then
@@ -2676,6 +2733,7 @@ do
 						-- fit: the whole window shrunk to the thumbnail, not the
 						-- Theme page's crop at a legible scale.
 						pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
+						if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
 					end
 					r:Show()
 					paintLookRow(r)
@@ -2684,7 +2742,7 @@ do
 			end
 			for k = #list + 1, #F.Skins do F.Skins[k]:Hide() end
 			-- Room for the grid before the looks load, so the height does not wait for them.
-			y = max(y, top + LOOK_RESERVE * (LOOK_H + LOOK_GAP) + 18 + 8)
+			y = max(y, top + 18 + LOOK_RESERVE * (LOOK_H + LOOK_GAP) - LOOK_GAP + 8)
 			p.MoreLooks:SetShown(more)
 			if more then
 				place(p.MoreLooks, 0, y)
@@ -2781,6 +2839,7 @@ PAGES[#PAGES + 1] = {
 		h.Art.Band:SetPoint("TOPRIGHT", h.Art, "TOPRIGHT", 0, 0)
 		h.Art.Band:SetHeight(BAND_H)
 		h.Art.Rule:Hide()
+		if UI.ZoneArt.SoftFade then UI.ZoneArt.SoftFade(h.Art) end
 		-- The corner the title sits in, darker.
 		h.Corner = W.Tex(h.Art.Over, "BACKGROUND", "glow", nil, 1)
 		h.Corner:SetSize(INNER * 1.4, START_H * 1.8)
@@ -2909,7 +2968,10 @@ PAGES[#PAGES + 1] = {
 		else
 			nextLine = (L["%s opens the guide window on the right. The arrow points at your first stop."]):format(cmd(g and L["Start guide"] or L["Choose a guide"]))
 		end
-		p.Next.Text:SetText(L["Everything you chose works already, with no reload."] .. " " .. nextLine)
+		local modeLine = (ns.LiteMode and ns.LiteMode())
+			and (" " .. (L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on. Switch to Full Mode anytime in Settings or with %s."]):format(cmd("/polestar full")))
+			or ""
+		p.Next.Text:SetText(L["Everything you chose works already, with no reload."] .. " " .. nextLine .. modeLine)
 		place(p.Next, 0, y)
 		p.Next:SetHeight(10 + p.Next.Head:GetStringHeight() + 3 + p.Next.Text:GetStringHeight() + 12)
 		y = y + p.Next:GetHeight() + 14
@@ -2947,9 +3009,6 @@ end
 -- The window
 ---------------------------------------------------------------------------
 
-local render -- forward
-
--- The hero settles 8px up as it fades in (on open).
 local function settle(P)
 	Anim.Anchor(P.Hero, "TOPLEFT", P, "TOPLEFT", 0, 0)
 	Anim.To(P.Hero, "alpha", 0, 1, Anim.BASE, "out")
@@ -2966,7 +3025,7 @@ local function go(delta)
 	if list[to].key == current then return end
 	local from = current
 	current = list[to].key
-	render(from)
+	WEL._render(from)
 end
 
 local DOT, DOT_ON, DOT_GAP = 4, 16, 6
@@ -3126,6 +3185,7 @@ local function build()
 		ns.CharState().welcomeSeen = SEEN
 		ns.DB().welcomeSeen = SEEN
 		pending = nil
+		if F.LookPage then F.LookPage.psPinnedLook = nil end
 		ns.Fire("WELCOME_CLOSED")
 	end)
 	ns.CloseOnEscape("PolestarWelcome")
@@ -3213,7 +3273,7 @@ end
 -- in it), and a page with no preview keeps its last line ("Skip install
 -- keeps these as they are.") on the footer's edge, so no blank band opens
 -- under the hero. The look page's looks load as it first shows.
-function render(from)
+function WEL._render(from)
 	local list = pageList()
 	local at
 	for i, pg in ipairs(list) do if pg.key == current then at = i end end
@@ -3348,7 +3408,7 @@ local function open(why, deferred)
 	end
 	if not F then build() end
 	unasked = deferred and true or false
-	render()
+	WEL._render()
 	F:Show()
 	F:Raise()
 end
@@ -3441,8 +3501,9 @@ end
 -- The route line cards follow their setting, the route's colour and reduced motion.
 do
 	local LINE_SETTINGS = { ["nav.lineStyle"] = true, ["nav.dotColor"] = true, ["nav"] = true, ["ui.reduceMotion"] = true, ["ui"] = true, [""] = true }
-	ns.On("SETTING_CHANGED", function(path)
-		if not (F and F.Lines and LINE_SETTINGS[path or ""]) then return end
+	ns.On("SETTING_CHANGED", function(path, _, reason)
+		if not (F and F:IsShown() and F.Lines and LINE_SETTINGS[path or ""]) then return end
+		if path == "" and reason == "mode" then return end
 		for _, c in ipairs(F.Lines) do paintLook(c) end
 		restyleRoute(F.RouteMap)
 	end)
@@ -3481,32 +3542,58 @@ ns.On("SHOW_WELCOME", function(page) WEL.Show(page) end)
 -- one it is bound to (behavior.autoAccept), this for the other. A route
 -- style set anywhere (the rows, Options) moves the rows' pick; the option
 -- cards and the looks follow their settings however they change.
-ns.On("SETTING_CHANGED", function(path)
-	if not F then return end
+ns.On("SETTING_CHANGED", function(path, _, reason)
+	if not (F and F:IsShown()) then return end
+	if path == "" and reason == "mode" then return end
+	if (path == "ui.mode" or path == "ui" or path == "") and F.ModePicker then
+		F.ModePicker:Refresh()
+		if not F.psRendering then
+			F.psRendering = true
+			local ok, err = pcall(WEL._render)
+			F.psRendering = nil
+			if not ok then error(err, 0) end
+		end
+	end
 	if path == "behavior.autoTurnin" and F.AutoQuest then F.AutoQuest:Refresh() end
 	if (path == "nav.routeStyle" or path == "nav" or path == "") and F.Styles then
 		for _, c in ipairs(F.Styles) do paintStyle(c) end
 		redrawRoute(F.RouteMap)
 	end
-	if (path == "behavior.groupQuests" or path == "behavior" or path == "") and F.GroupStage and F.GroupStage:IsShown() then
+	if (path == "behavior.groupQuests" or path == "behavior" or path == "groupFinder.enabled" or path == "groupFinder" or path == "") and F.GroupStage and F.GroupStage:IsVisible() then
 		layGroupStage(F.GroupStage, F.GroupStage.psExtra or 0)
 	end
 	for _, g in ipairs(F.Groups) do
 		for _, c in ipairs(g.cards) do
-			if c:IsShown() then paintOption(c) end
+			if c:IsVisible() then paintOption(c) end
 		end
 	end
-	for _, r in ipairs(F.Skins or {}) do
-		if r:IsShown() then paintLookRow(r) end
+	if path == "ui.skin" or path == "ui" or path == "" then
+		for _, r in ipairs(F.Skins or {}) do
+			if r:IsVisible() then paintLookRow(r) end
+		end
 	end
 end)
 -- A new look or scheme measures every page anew in its fonts (the window keeps
--- its tallest page's height); hidden, the dots repaint.
+-- its tallest page's height); hidden, the dots repaint. A skin switch whose
+-- fonts did not move only re-lays out the Look page (scheme row visibility).
 Theme.OnChanged(function()
 	if not F then return end
 	if F:IsShown() and not F.psRendering then
+		local internal = ns.ThemeInternal
+		if internal and internal.skinOnly and internal.fontsMoved == false then
+			if current == "look" then
+				local P = F.pages.look
+				for _, pg in ipairs(PAGES) do
+					if pg.key == "look" and P then
+						pg.layout(P, 0)
+						break
+					end
+				end
+			end
+			return
+		end
 		F.psRendering = true
-		local ok, err = pcall(render)
+		local ok, err = pcall(WEL._render)
 		F.psRendering = nil
 		if not ok then error(err, 0) end
 	elseif F.psAt then
