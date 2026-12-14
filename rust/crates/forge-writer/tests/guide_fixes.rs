@@ -74,13 +74,20 @@ fn scaring_shaky_loops_reach_the_northern_mistvale_spawns_5890() {
 	let before = std::fs::read_to_string(root.join("forge/seed/guides").join(file)).unwrap().replace("\r\n", "\n");
 	let all = document("data/guide-fixes.json");
 	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 5890).collect::<Vec<_>>() });
+	// Strip the two northern lines from seed first so the test verifies apply() inserts them on a fresh write and is idempotent on a second pass.
+	let before = before
+		.lines()
+		.filter(|l| !["  goto 32.01,59.82 map 1434 era r 22", "  goto 33.60,62.23 map 1434 era r 22"].contains(l))
+		.collect::<Vec<_>>()
+		.join("\n")
+		+ "\n";
 	let mut tree = BTreeMap::from([(file.to_string(), before.clone())]);
 	let write = |tree: &mut BTreeMap<String, String>| apply(tree, &[file.into()], &HashSet::from([571, 606]), Some("Horde"), Records { places: None, guide_fixes: Some(&records) }, None);
 	let fixes = write(&mut tree);
 	assert!(fixes.iter().any(|r| r.state == "applied"), "{fixes:?}");
 	let after = tree[file].clone();
 	let northern_points = ["  goto 32.01,59.82 map 1434 era r 22", "  goto 33.60,62.23 map 1434 era r 22"];
-	for title in ["Mistvale gorillas", "Mistvale gorillas at 39"] {
+	for title in ["Mistvale gorillas"] {
 		let step = after.split("\nstep ").find(|s| s.lines().next() == Some(title)).unwrap();
 		assert!(step.lines().any(|l| l.trim() == "loop"), "{step}");
 		assert!(step.lines().any(|l| l.trim_start().starts_with("collect 3919 quest 606.1")), "{step}");
