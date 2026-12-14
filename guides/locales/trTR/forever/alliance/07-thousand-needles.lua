@@ -7,8 +7,6 @@
 -- The comments are rewritten by sync.
 return {
 	-- Step 2: Darkshire
-	-- {npc:6790} Innkeeper Trelayne
-	["{npc:6790}, Scarlet Raven Tavern"] = "{npc:6790}, Scarlet Raven Tavern",
 	-- {npc:840} Watcher Backus · {area:42} Darkshire
 	["{npc:840}, at the north entrance of town; walks around {area:42}: look inside the circle on the map"] = "{npc:840}, kasabanın kuzey girişinde; {area:42}'ın içinde dolaşır: haritadaki çemberin içine bak",
 
@@ -79,9 +77,15 @@ return {
 	-- Step 17: Raven Hill Cemetery: kill these as you meet them
 	-- {area:492} Raven Hill Cemetery
 	["{area:492}: kill these as you meet them"] = "{area:492}: bunları karşılaştıkça öldür",
-	-- {area:492} Raven Hill Cemetery · {npc:522} Mor'Ladim · {npc:311} Sven Yorgen
-	-- plural, as words: Plague Spreaders = {npc:604} Plague Spreader · Skeletal Raiders = {npc:1110} Skeletal Raider
-	["The Plague Spreaders walk the northern half of the {area:492}. {npc:522}, an elite, wanders the graves: keep away from him.\nSkeletal Raiders, Healers and Warders hold the west part of the cemetery, just east of {npc:311}'s camp.\nCareful: The skeletons in the catacombs are packed close together, so you can easily pull extra mobs."] = "Plague Spreaders, {area:492}'nin kuzey yarısında dolaşır. Elit {npc:522} mezarların arasında geziniyor: ondan uzak dur.\nSkeletal Raiders, Healers ve Warders mezarlığın batı kısmını, {npc:311}'in kampının hemen doğusunu tutuyor.\nDikkat: Katakomblardaki iskeletler birbirine çok yakın duruyor, bu yüzden kolayca fazladan yaratık çekebilirsin.",
+	-- {area:492} Raven Hill Cemetery · {npc:522} Mor'Ladim · {npc:771} Commander Felstrom
+	-- plural, as words: Plague Spreaders = {npc:604} Plague Spreader · Skeletal Warders = {npc:785} Skeletal Warder
+	["The Plague Spreaders walk the northern half of the {area:492}. Work the Skeletal Warders, Raiders and Healers on the northern graves and crypt edge, well north of {npc:522}'s (35, elite) southern patrol loop and away from {npc:771} (32, rare).\nCareful: The skeletons in the catacombs are packed close together, so pull them one at a time on the northern edge."] = "",
+	-- {npc:785} Skeletal Warder · {npc:522} Mor'Ladim
+	["{npc:785} (northern graves, away from {npc:522})"] = "",
+	-- {npc:1110} Skeletal Raider
+	["{npc:1110} (northern graves)"] = "",
+	-- {npc:787} Skeletal Healer
+	["{npc:787} (northern graves)"] = "",
 	-- {npc:272291} Lost Knight · {quest:79362} Grant's Shield
 	["Only if a {npc:272291} dropped {quest:79362}: right-click it"] = "Yalnızca bir {npc:272291} {quest:79362} düşürdüyse: ona sağ tıkla",
 	-- {item:281146} Grant's Mace
@@ -100,8 +104,8 @@ return {
 	-- Step 20: Back to Darkshire
 	-- {area:42} Darkshire
 	["Back to {area:42}"] = "{area:42}'a dönüş",
-	-- {area:42} Darkshire · {npc:311} Sven Yorgen · {zone:1431} Duskwood
-	["Hearth back to {area:42} (bound at the start of this guide): {npc:311}'s camp is at the far west of {zone:1431}."] = "Hearthstone ile {area:42}'a dön (bu rehberin başında oraya bağlamıştın): {npc:311}'in kampı {zone:1431}'un en batısında.",
+	-- {area:42} Darkshire · {area:150} Menethil Harbor
+	["Head back east along the road to {area:42} (keep your Hearthstone bound at {area:150} for the next guide)."] = "",
 	-- {npc:263} Lord Ello Ebonlocke
 	["{npc:263}, in the town hall"] = "{npc:263}, belediye binasında",
 	-- {npc:268} Sirra Von'Indi
@@ -134,4 +138,9 @@ return {
 	["Fly to {area:150}"] = "{area:150}'a uç",
 	-- {area:42} Darkshire
 	["{area:42} flight master"] = "{area:42} uçuş ustası",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Hearth back to {area:42} (bound at the start of this guide): {npc:311}'s camp is at the far west of {zone:1431}."] = "Hearthstone ile {area:42}'a dön (bu rehberin başında oraya bağlamıştın): {npc:311}'in kampı {zone:1431}'un en batısında.",
+	-- ["The Plague Spreaders walk the northern half of the {area:492}. {npc:522}, an elite, wanders the graves: keep away from him.\nSkeletal Raiders, Healers and Warders hold the west part of the cemetery, just east of {npc:311}'s camp.\nCareful: The skeletons in the catacombs are packed close together, so you can easily pull extra mobs."] = "Plague Spreaders, {area:492}'nin kuzey yarısında dolaşır. Elit {npc:522} mezarların arasında geziniyor: ondan uzak dur.\nSkeletal Raiders, Healers ve Warders mezarlığın batı kısmını, {npc:311}'in kampının hemen doğusunu tutuyor.\nDikkat: Katakomblardaki iskeletler birbirine çok yakın duruyor, bu yüzden kolayca fazladan yaratık çekebilirsin.",
+	-- ["{npc:6790}, Scarlet Raven Tavern"] = "{npc:6790}, Scarlet Raven Tavern",
 }

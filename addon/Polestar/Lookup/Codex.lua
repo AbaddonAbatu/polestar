@@ -461,6 +461,10 @@ local function decodeQuest(group, id, s)
 		elseif lead == "u" then
 			-- A child quest's parent, which must be in the log: u<quest>.
 			rec.parent = tonumber(sub(f, 2))
+		elseif lead == "A" then
+			-- Active-in-log prerequisites (PrevQuestID < 0, #6157): offered only while held,
+			-- never before taking them and never after handing them in: A<id>,<id>...
+			rec.activePre = numbers(sub(f, 2))
 		elseif lead == "h" then
 			-- How it is done beyond its objectives, in our words (#2714): h<text>.
 			rec.how = unesc(sub(f, 2))
@@ -527,8 +531,8 @@ local function decodeQuest(group, id, s)
 			-- Its objective must be done before something wears off (Mother's
 			-- Milk: Mother Smolderweb's poison): the hand-in guide leads it first.
 			rec.timed = true
-		elseif lead == "A" then
-			-- Spell required to take it (#5921: Weaponsmith 9787): A<spell>.
+		elseif lead == "Q" then
+			-- Spell required to take it (#5921: Weaponsmith 9787): Q<spell>.
 			rec.reqSpell = tonumber(sub(f, 2))
 		elseif lead == "X" then
 			-- Spells that bar taking it (#5921: competing weapon masteries): X<spell>,<spell>...

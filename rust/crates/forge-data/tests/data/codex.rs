@@ -219,7 +219,7 @@ fn a_quest_carries_the_profession_it_needs() {
 	assert!(json["6"].get("skill").is_none() && json["6"].get("skillLevel").is_none(), "a quest without a profession carries neither");
 	let pack: String = out.pack.iter().map(|(_, t)| t.as_str()).collect();
 	assert_eq!(pack.matches(";l164,210").count(), 1, "2751's pack record");
-	assert_eq!(pack.matches(";A9787;X17039,17040").count(), 1, "2751's spell gates");
+	assert_eq!(pack.matches(";Q9787;X17039,17040").count(), 1, "2751's spell gates");
 	assert_eq!(pack.matches(";l185,").count(), 4, "the four Cooking quests (862, 6611, 8763, 8799), no rank");
 }
 

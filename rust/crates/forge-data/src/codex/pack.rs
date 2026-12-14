@@ -508,6 +508,12 @@ fn encode_quest(rec: &V) -> Result<String, String> {
 	if rec.get("parent").num() > 0.0 {
 		parts.push(format!("u{}", num(&rec.get("parent"))?));
 	}
+	// Active-in-log prerequisites (PrevQuestID < 0: offered only while held, never before taking them and never
+	// after handing them in; #6157: Chief Engineer Scooty while on Rig Wars): A<id>,<id>... Upper case: an older
+	// reader skips it.
+	if !rec.get("activePre").items().is_empty() {
+		parts.push(format!("A{}", list(&rec.get("activePre"))?));
+	}
 	// How it is done beyond its objectives, our public words (merge.rs `public_how`, #2714): h<text>. An older
 	// reader skips it (no objective kind is h).
 	if rec.get("how").truthy() {
@@ -595,11 +601,11 @@ fn encode_quest(rec: &V) -> Result<String, String> {
 		}
 		parts.push(format!("R{}", r.join(",")));
 	}
-	// Spell required to take it (#5921: Weaponsmith 9787): A<spell>.
+	// Spell required to take it (#5921: Weaponsmith 9787): Q<spell>.
 	// Spells that bar taking it (#5921: competing weapon masteries 17039-17041): X<spell>,<spell>...
 	// Upper case: an older reader skips them.
 	if rec.get("reqSpell").num() > 0.0 {
-		parts.push(format!("A{}", num(&rec.get("reqSpell"))?));
+		parts.push(format!("Q{}", num(&rec.get("reqSpell"))?));
 	}
 	if !rec.get("exclSpells").items().is_empty() {
 		parts.push(format!("X{}", list(&rec.get("exclSpells"))?));
@@ -1157,7 +1163,7 @@ mod tests {
 			.unwrap();
 			encode_quest(&rec).unwrap()
 		};
-		assert!(line(r#", "skill": 164, "skillLevel": 250, "reqSpell": 9787, "exclSpells": [17039, 17040]"#).ends_with(";x6600;l164,250;A9787;X17039,17040"));
+		assert!(line(r#", "skill": 164, "skillLevel": 250, "reqSpell": 9787, "exclSpells": [17039, 17040]"#).ends_with(";x6600;l164,250;Q9787;X17039,17040"));
 		assert!(line(r#", "skill": 164, "skillLevel": 250"#).ends_with(";x6600;l164,250"));
 	}
 
