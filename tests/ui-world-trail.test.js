@@ -68,7 +68,8 @@ test('Ground trail is opt-in with native searchable controls on its own page wit
 		'nav.worldTrail', 'nav.worldTrailAhead', 'nav.worldTrailColor', 'nav.worldTrailFade',
 		'nav.worldTrailFlow', 'nav.worldTrailGap', 'nav.worldTrailIndoors', 'nav.worldTrailIntensity',
 		'nav.worldTrailLength', 'nav.worldTrailLift', 'nav.worldTrailMax', 'nav.worldTrailSight',
-		'nav.worldTrailSize', 'nav.worldTrailSubtlety', 'nav.worldTrailWaypoint', 'nav.worldTrailWidth',
+		'nav.worldTrailSize', 'nav.worldTrailStyle', 'nav.worldTrailSubtlety', 'nav.worldTrailWaypoint',
+		'nav.worldTrailWidth',
 	]);
 });
 
