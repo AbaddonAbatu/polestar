@@ -267,7 +267,8 @@ step Fish 25 Raw Longjaw Mud Snapper · Fishing: Professions tab (K by default)
   area The Barrens "The Stagnant Oasis" lvl 15 count 10 lap 300 yield 4.3 items 6522,6289 only Horde skill 75 nodes "School of Deviate Fish" stands 55.4,43.44 56.16,42.95 55.09,42.76 55.83,42.26 55.12,41.92 55.11,42.31 55.35,41.66 55.82,43.55 56.06,43.43 at 55.3,43.9 56.3,43.2 56.4,43.1 56.0,42.0 55.1,41.4 54.9,41.6 54.8,42.8
   area The Barrens "The Forgotten Pools" lvl 10 count 4 lap 300 yield 7.8 items 6522,6289 only Horde skill 75 nodes "School of Deviate Fish" stands 45.12,23.18 45.07,21.96 45.25,23.66 44.69,22.3 44.93,24.13 45.36,22.06 45.44,23.01 at 45.1,24.1 45.2,23.6 45.1,21.5 45.0,21.7
   area The Barrens "Lushwater Oasis" lvl 12 count 2 lap 300 yield 5.2 items 6522,6289 only Horde skill 75 nodes "School of Deviate Fish" stands 46.39,37.79 45.96,37.51 46.04,38.05 46.31,37.22 46.43,38.22 at 46.4,37.2 46.1,37.3 46.0,37.7 46.1,38.1 46.4,38.2 46.6,38.1 46.7,37.7 46.6,37.3
-  area The Barrens "The Merchant Coast" lvl 10 count 3 lap 300 yield 4.9 items 6522,6289 only Horde skill 75 stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.9,47.22 64.98,47.81 at 63.0,50.9 65.0,47.3 63.1,50.2
+  area The Barrens "Ratchet" near lvl 10 count 3 lap 300 yield 4.9 items 6522,6358 only Horde skill 75 nodes "Floating Debris,Oily Blackmouth School" stands 64.43,36.17 63.56,41.78 64.67,36.03 at 63.5,42.0 64.7,35.8 64.5,35.7
+  area The Barrens "The Merchant Coast" lvl 10 count 11 lap 300 yield 4.9 items 6358,6522 only Horde skill 75 nodes "Floating Debris,Oily Blackmouth School" stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.98,47.81 64.47,43.37 64.27,42.9 64.86,43.26 64.9,47.22 at 63.0,50.9 63.2,50.9 65.2,47.8 66.1,43.0 64.4,42.5 63.1,50.6
   area Silverpine Forest "Lordamere Lake" lvl 15 count 7 lap 300 yield 10.5 items 6289,21071 only Horde skill 75 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 59.62,33.88 58.1,33.45 58.38,34.88 59.05,35.88 at 59.3,36.2 71.5,24.3 68.0,13.3 58.3,34.5 58.4,35.4 58.5,35.7
   area Silverpine Forest "Fenris Isle" lvl 15 count 10 lap 300 yield 9.4 items 6289,21071 only Horde skill 75 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 64.5,34.68 68.82,45.3 60.29,37.17 64.95,35.31 59.71,34.6 64.19,33.74 57.43,30.88 67.05,37.6 57.24,31.74 58.29,34.17 59.05,35.88 at 69.3,46.1 67.5,38.2 65.1,34.2 64.0,32.8 57.1,30.5 58.3,34.7 59.6,36.6
   area Silverpine Forest "The Shining Strand" lvl 13 count 7 lap 300 yield 4.5 items 21071,6289 only Horde skill 75 nodes "Floating Debris,Sagefish School" stands 56.81,21.5 61.52,14.21 56.67,26.45 56.57,18.88 60.48,17.02 56.67,20.31 56.95,25.02 57.24,22.17 57.33,18.02 62.38,13.31 at 56.4,27.2 61.2,16.8 62.4,13.6 62.0,13.4 56.1,18.8
@@ -330,7 +331,8 @@ step Fish until Fishing 130 · Fishing: Professions tab (K by default)
   area The Barrens "The Stagnant Oasis" lvl 15 count 10 lap 300 gain 9.6 items 6522,6289 only Horde skill 75 nodes "School of Deviate Fish" stands 55.4,43.44 56.16,42.95 55.09,42.76 55.83,42.26 55.12,41.92 55.11,42.31 55.35,41.66 55.82,43.55 56.06,43.43 at 55.3,43.9 56.3,43.2 56.4,43.1 56.0,42.0 55.1,41.4 54.9,41.6 54.8,42.8
   area The Barrens "The Forgotten Pools" lvl 10 count 4 lap 300 gain 9.6 items 6522,6289 only Horde skill 75 nodes "School of Deviate Fish" stands 45.12,23.18 45.07,21.96 45.25,23.66 44.69,22.3 44.93,24.13 45.36,22.06 45.44,23.01 at 45.1,24.1 45.2,23.6 45.1,21.5 45.0,21.7
   area The Barrens "Lushwater Oasis" lvl 12 count 2 lap 300 gain 9.6 items 6522,6289 only Horde skill 75 nodes "School of Deviate Fish" stands 46.39,37.79 45.96,37.51 46.04,38.05 46.31,37.22 46.43,38.22 at 46.4,37.2 46.1,37.3 46.0,37.7 46.1,38.1 46.4,38.2 46.6,38.1 46.7,37.7 46.6,37.3
-  area The Barrens "The Merchant Coast" lvl 10 count 3 lap 300 gain 9.6 items 6522,6289 only Horde skill 75 stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.9,47.22 64.98,47.81 at 63.0,50.9 65.0,47.3 63.1,50.2
+  area The Barrens "Ratchet" near lvl 10 count 3 lap 300 gain 9.6 items 6522,6358 only Horde skill 75 nodes "Floating Debris,Oily Blackmouth School" stands 64.43,36.17 63.56,41.78 64.67,36.03 at 63.5,42.0 64.7,35.8 64.5,35.7
+  area The Barrens "The Merchant Coast" lvl 10 count 11 lap 300 gain 9.6 items 6358,6522 only Horde skill 75 nodes "Floating Debris,Oily Blackmouth School" stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.98,47.81 64.47,43.37 64.27,42.9 64.86,43.26 64.9,47.22 at 63.0,50.9 63.2,50.9 65.2,47.8 66.1,43.0 64.4,42.5 63.1,50.6
   area Silverpine Forest "Lordamere Lake" lvl 15 count 7 lap 300 gain 9.6 items 6289,21071 only Horde skill 75 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 59.62,33.88 58.1,33.45 58.38,34.88 59.05,35.88 at 59.3,36.2 71.5,24.3 68.0,13.3 58.3,34.5 58.4,35.4 58.5,35.7
   area Silverpine Forest "Fenris Isle" lvl 15 count 10 lap 300 gain 9.6 items 6289,21071 only Horde skill 75 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 64.5,34.68 68.82,45.3 60.29,37.17 64.95,35.31 59.71,34.6 64.19,33.74 57.43,30.88 67.05,37.6 57.24,31.74 58.29,34.17 59.05,35.88 at 69.3,46.1 67.5,38.2 65.1,34.2 64.0,32.8 57.1,30.5 58.3,34.7 59.6,36.6
   area Silverpine Forest "The Shining Strand" lvl 13 count 7 lap 300 gain 9.6 items 21071,6289 only Horde skill 75 nodes "Floating Debris,Sagefish School" stands 56.81,21.5 61.52,14.21 56.67,26.45 56.57,18.88 60.48,17.02 56.67,20.31 56.95,25.02 57.24,22.17 57.33,18.02 62.38,13.31 at 56.4,27.2 61.2,16.8 62.4,13.6 62.0,13.4 56.1,18.8
@@ -380,7 +382,8 @@ step Fish 28 Raw Longjaw Mud Snapper · Fishing: Professions tab (K by default)
   area The Barrens "The Stagnant Oasis" lvl 15 count 10 lap 300 yield 4.3 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 55.4,43.44 56.16,42.95 55.09,42.76 55.83,42.26 55.12,41.92 55.11,42.31 55.35,41.66 55.82,43.55 56.06,43.43 at 55.3,43.9 56.3,43.2 56.4,43.1 56.0,42.0 55.1,41.4 54.9,41.6 54.8,42.8
   area The Barrens "The Forgotten Pools" lvl 10 count 4 lap 300 yield 7.8 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 45.12,23.18 45.07,21.96 45.25,23.66 44.69,22.3 44.93,24.13 45.36,22.06 45.44,23.01 at 45.1,24.1 45.2,23.6 45.1,21.5 45.0,21.7
   area The Barrens "Lushwater Oasis" lvl 12 count 2 lap 300 yield 5.2 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 46.39,37.79 45.96,37.51 46.04,38.05 46.31,37.22 46.43,38.22 at 46.4,37.2 46.1,37.3 46.0,37.7 46.1,38.1 46.4,38.2 46.6,38.1 46.7,37.7 46.6,37.3
-  area The Barrens "The Merchant Coast" lvl 10 count 3 lap 300 yield 4.9 items 6522,6289 only Horde skill 50 stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.9,47.22 64.98,47.81 at 63.0,50.9 65.0,47.3 63.1,50.2
+  area The Barrens "Ratchet" near lvl 10 count 3 lap 300 yield 4.9 items 6522,6358 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 64.43,36.17 63.56,41.78 64.67,36.03 at 63.5,42.0 64.7,35.8 64.5,35.7
+  area The Barrens "The Merchant Coast" lvl 10 count 11 lap 300 yield 4.9 items 6358,6522 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.98,47.81 64.47,43.37 64.27,42.9 64.86,43.26 64.9,47.22 at 63.0,50.9 63.2,50.9 65.2,47.8 66.1,43.0 64.4,42.5 63.1,50.6
   area Silverpine Forest "Lordamere Lake" lvl 15 count 7 lap 300 yield 10.5 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 59.62,33.88 58.1,33.45 58.38,34.88 59.05,35.88 at 59.3,36.2 71.5,24.3 68.0,13.3 58.3,34.5 58.4,35.4 58.5,35.7
   area Silverpine Forest "Fenris Isle" lvl 15 count 10 lap 300 yield 9.4 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 64.5,34.68 68.82,45.3 60.29,37.17 64.95,35.31 59.71,34.6 64.19,33.74 57.43,30.88 67.05,37.6 57.24,31.74 58.29,34.17 59.05,35.88 at 69.3,46.1 67.5,38.2 65.1,34.2 64.0,32.8 57.1,30.5 58.3,34.7 59.6,36.6
   area Silverpine Forest "The Shining Strand" lvl 13 count 7 lap 300 yield 4.5 items 21071,6289 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 56.81,21.5 61.52,14.21 56.67,26.45 56.57,18.88 60.48,17.02 56.67,20.31 56.95,25.02 57.24,22.17 57.33,18.02 62.38,13.31 at 56.4,27.2 61.2,16.8 62.4,13.6 62.0,13.4 56.1,18.8
@@ -459,7 +462,8 @@ step Fish 53 Raw Bristle Whisker Catfish · Fishing: Professions tab (K by defau
   area The Barrens "The Stagnant Oasis" lvl 15 count 10 lap 300 yield 2.9 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 55.4,43.44 56.16,42.95 55.09,42.76 55.83,42.26 55.12,41.92 55.11,42.31 55.35,41.66 55.82,43.55 56.06,43.43 at 55.3,43.9 56.3,43.2 56.4,43.1 56.0,42.0 55.1,41.4 54.9,41.6 54.8,42.8
   area The Barrens "The Forgotten Pools" lvl 10 count 4 lap 300 yield 3.0 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 45.12,23.18 45.07,21.96 45.25,23.66 44.69,22.3 44.93,24.13 45.36,22.06 45.44,23.01 at 45.1,24.1 45.2,23.6 45.1,21.5 45.0,21.7
   area The Barrens "Lushwater Oasis" lvl 12 count 2 lap 300 yield 3.3 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 46.39,37.79 45.96,37.51 46.04,38.05 46.31,37.22 46.43,38.22 at 46.4,37.2 46.1,37.3 46.0,37.7 46.1,38.1 46.4,38.2 46.6,38.1 46.7,37.7 46.6,37.3
-  area The Barrens "The Merchant Coast" lvl 10 count 3 lap 300 yield 1.8 items 6522,6289 only Horde skill 50 stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.9,47.22 64.98,47.81 at 63.0,50.9 65.0,47.3 63.1,50.2
+  area The Barrens "Ratchet" near lvl 10 count 3 lap 300 yield 1.8 items 6522,6358 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 64.43,36.17 63.56,41.78 64.67,36.03 at 63.5,42.0 64.7,35.8 64.5,35.7
+  area The Barrens "The Merchant Coast" lvl 10 count 11 lap 300 yield 1.8 items 6358,6522 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.98,47.81 64.47,43.37 64.27,42.9 64.86,43.26 64.9,47.22 at 63.0,50.9 63.2,50.9 65.2,47.8 66.1,43.0 64.4,42.5 63.1,50.6
   area Silverpine Forest "Lordamere Lake" lvl 15 count 7 lap 300 yield 4.8 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 59.62,33.88 58.1,33.45 58.38,34.88 59.05,35.88 at 59.3,36.2 71.5,24.3 68.0,13.3 58.3,34.5 58.4,35.4 58.5,35.7
   area Silverpine Forest "Fenris Isle" lvl 15 count 10 lap 300 yield 3.7 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 64.5,34.68 68.82,45.3 60.29,37.17 64.95,35.31 59.71,34.6 64.19,33.74 57.43,30.88 67.05,37.6 57.24,31.74 58.29,34.17 59.05,35.88 at 69.3,46.1 67.5,38.2 65.1,34.2 64.0,32.8 57.1,30.5 58.3,34.7 59.6,36.6
   area Silverpine Forest "The Shining Strand" lvl 13 count 7 lap 300 yield 1.7 items 21071,6289 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 56.81,21.5 61.52,14.21 56.67,26.45 56.57,18.88 60.48,17.02 56.67,20.31 56.95,25.02 57.24,22.17 57.33,18.02 62.38,13.31 at 56.4,27.2 61.2,16.8 62.4,13.6 62.0,13.4 56.1,18.8
@@ -549,7 +553,8 @@ step Fish until Fishing 205 · Fishing: Professions tab (K by default)
   area The Barrens "The Stagnant Oasis" lvl 15 count 10 lap 300 gain 4.3 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 55.4,43.44 56.16,42.95 55.09,42.76 55.83,42.26 55.12,41.92 55.11,42.31 55.35,41.66 55.82,43.55 56.06,43.43 at 55.3,43.9 56.3,43.2 56.4,43.1 56.0,42.0 55.1,41.4 54.9,41.6 54.8,42.8
   area The Barrens "The Forgotten Pools" lvl 10 count 4 lap 300 gain 4.3 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 45.12,23.18 45.07,21.96 45.25,23.66 44.69,22.3 44.93,24.13 45.36,22.06 45.44,23.01 at 45.1,24.1 45.2,23.6 45.1,21.5 45.0,21.7
   area The Barrens "Lushwater Oasis" lvl 12 count 2 lap 300 gain 4.3 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 46.39,37.79 45.96,37.51 46.04,38.05 46.31,37.22 46.43,38.22 at 46.4,37.2 46.1,37.3 46.0,37.7 46.1,38.1 46.4,38.2 46.6,38.1 46.7,37.7 46.6,37.3
-  area The Barrens "The Merchant Coast" lvl 10 count 3 lap 300 gain 4.3 items 6522,6289 only Horde skill 50 stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.9,47.22 64.98,47.81 at 63.0,50.9 65.0,47.3 63.1,50.2
+  area The Barrens "Ratchet" near lvl 10 count 3 lap 300 gain 4.3 items 6522,6358 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 64.43,36.17 63.56,41.78 64.67,36.03 at 63.5,42.0 64.7,35.8 64.5,35.7
+  area The Barrens "The Merchant Coast" lvl 10 count 11 lap 300 gain 4.3 items 6358,6522 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.98,47.81 64.47,43.37 64.27,42.9 64.86,43.26 64.9,47.22 at 63.0,50.9 63.2,50.9 65.2,47.8 66.1,43.0 64.4,42.5 63.1,50.6
   area Silverpine Forest "Lordamere Lake" lvl 15 count 7 lap 300 gain 4.3 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 59.62,33.88 58.1,33.45 58.38,34.88 59.05,35.88 at 59.3,36.2 71.5,24.3 68.0,13.3 58.3,34.5 58.4,35.4 58.5,35.7
   area Silverpine Forest "Fenris Isle" lvl 15 count 10 lap 300 gain 4.3 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 64.5,34.68 68.82,45.3 60.29,37.17 64.95,35.31 59.71,34.6 64.19,33.74 57.43,30.88 67.05,37.6 57.24,31.74 58.29,34.17 59.05,35.88 at 69.3,46.1 67.5,38.2 65.1,34.2 64.0,32.8 57.1,30.5 58.3,34.7 59.6,36.6
   area Silverpine Forest "The Shining Strand" lvl 13 count 7 lap 300 gain 4.3 items 21071,6289 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 56.81,21.5 61.52,14.21 56.67,26.45 56.57,18.88 60.48,17.02 56.67,20.31 56.95,25.02 57.24,22.17 57.33,18.02 62.38,13.31 at 56.4,27.2 61.2,16.8 62.4,13.6 62.0,13.4 56.1,18.8
@@ -602,7 +607,8 @@ step Fish 86 Raw Bristle Whisker Catfish · Fishing: Professions tab (K by defau
   area The Barrens "The Stagnant Oasis" lvl 15 count 10 lap 300 yield 2.9 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 55.4,43.44 56.16,42.95 55.09,42.76 55.83,42.26 55.12,41.92 55.11,42.31 55.35,41.66 55.82,43.55 56.06,43.43 at 55.3,43.9 56.3,43.2 56.4,43.1 56.0,42.0 55.1,41.4 54.9,41.6 54.8,42.8
   area The Barrens "The Forgotten Pools" lvl 10 count 4 lap 300 yield 3.0 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 45.12,23.18 45.07,21.96 45.25,23.66 44.69,22.3 44.93,24.13 45.36,22.06 45.44,23.01 at 45.1,24.1 45.2,23.6 45.1,21.5 45.0,21.7
   area The Barrens "Lushwater Oasis" lvl 12 count 2 lap 300 yield 3.3 items 6522,6289 only Horde skill 50 nodes "School of Deviate Fish" stands 46.39,37.79 45.96,37.51 46.04,38.05 46.31,37.22 46.43,38.22 at 46.4,37.2 46.1,37.3 46.0,37.7 46.1,38.1 46.4,38.2 46.6,38.1 46.7,37.7 46.6,37.3
-  area The Barrens "The Merchant Coast" lvl 10 count 3 lap 300 yield 1.8 items 6522,6289 only Horde skill 50 stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.9,47.22 64.98,47.81 at 63.0,50.9 65.0,47.3 63.1,50.2
+  area The Barrens "Ratchet" near lvl 10 count 3 lap 300 yield 1.8 items 6522,6358 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 64.43,36.17 63.56,41.78 64.67,36.03 at 63.5,42.0 64.7,35.8 64.5,35.7
+  area The Barrens "The Merchant Coast" lvl 10 count 11 lap 300 yield 1.8 items 6358,6522 only Horde skill 50 nodes "Floating Debris,Oily Blackmouth School" stands 63.17,50.52 63.31,49.92 64.78,47.59 63.56,50.01 64.98,47.81 64.47,43.37 64.27,42.9 64.86,43.26 64.9,47.22 at 63.0,50.9 63.2,50.9 65.2,47.8 66.1,43.0 64.4,42.5 63.1,50.6
   area Silverpine Forest "Lordamere Lake" lvl 15 count 7 lap 300 yield 4.8 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 59.62,33.88 58.1,33.45 58.38,34.88 59.05,35.88 at 59.3,36.2 71.5,24.3 68.0,13.3 58.3,34.5 58.4,35.4 58.5,35.7
   area Silverpine Forest "Fenris Isle" lvl 15 count 10 lap 300 yield 3.7 items 6289,21071 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 58.99,34.91 64.5,34.68 68.82,45.3 60.29,37.17 64.95,35.31 59.71,34.6 64.19,33.74 57.43,30.88 67.05,37.6 57.24,31.74 58.29,34.17 59.05,35.88 at 69.3,46.1 67.5,38.2 65.1,34.2 64.0,32.8 57.1,30.5 58.3,34.7 59.6,36.6
   area Silverpine Forest "The Shining Strand" lvl 13 count 7 lap 300 yield 1.7 items 21071,6289 only Horde skill 50 nodes "Floating Debris,Sagefish School" stands 56.81,21.5 61.52,14.21 56.67,26.45 56.57,18.88 60.48,17.02 56.67,20.31 56.95,25.02 57.24,22.17 57.33,18.02 62.38,13.31 at 56.4,27.2 61.2,16.8 62.4,13.6 62.0,13.4 56.1,18.8
@@ -721,20 +727,6 @@ step Cook 52 Mithril Headed Trout until Cooking 225
 # ---------------------------------------------------------------- Artisan (225-300)
 section Cooking 225-300
 
-step Get 12 Giant Eggs
-  zone The Hinterlands
-  tip Savage Owlbeast (54%) in The Hinterlands drop them.
-  collect 12207 x12
-
-step Buy 20 Alterac Swiss
-  tip For Clamlette Surprise, which teaches Artisan Cooking.
-  buy 8932 x20 nearest
-
-step Get 10 Zesty Clam Meat
-  zone Dustwallow Marsh
-  tip Big-mouth Clams from Muckshell crabs by Theramore.
-  collect 7974 x10 @55.6,63.5
-
 step Fish until Fishing 225 · Fishing: Professions tab (K by default)
   tip Artisan Fishing needs Fishing 225.
   area Stranglethorn Vale "Nesingwary's Expedition" near lvl 30 count 7 lap 300 gain 3.0 items 8365,21153 skill 200 nodes "Floating Wreckage,Greater Sagefish School" stands 35.63,9.94 33.49,7.54 31.7,7.74 30.63,6.8 30.32,5.95 30.95,5.76 31.2,6.24 31.76,6.61 33.14,7.18 33.52,8.3 34.58,9.71 34.96,10.47 at 35.7,10.4 36.0,10.3 36.3,9.6 33.2,7.0 30.4,6.2 31.5,7.1
@@ -779,6 +771,7 @@ step Accept Nat Pagle, Angler Extreme · Nat Pagle, Dustwallow Marsh
 
 step Fish a Sar'theris Striker · Desolace · Fishing: Professions tab (K by default)
   tip It bites only here, about one catch in five.
+  zone Desolace
   collect 16968 x1 gather Fishing 225
   area Desolace "Ethel Rethor" near lvl 30 count 3 lap 300 yield 4.0 items 16968 skill 225 stands 35.48,31.96 35.84,35.83 36.2,32.76 36.29,33.96 39.84,22.49 40.73,22.08 at 35.8,35.7 40.4,21.2 35.7,33.6
   area Desolace "Shadowprey Village" near lvl 33 count 6 lap 300 yield 4.0 items 16968 only Horde skill 225 stands 25.79,74.52 25.79,81.19 25.88,77.59 25.88,78.52 26.14,79.72 26.23,76.26 at 21.9,88.5 26.6,80.5 26.5,74.5 22.3,76.2
@@ -789,12 +782,14 @@ step Buy 2 Bright Baubles
 
 step Fish a Feralas Ahi · Feralas · Fishing: Professions tab (K by default)
   tip It bites only here, about one catch in five.
+  zone Feralas
   collect 16967 x1 gather Fishing 225
   area Feralas "Dire Maul" near lvl 40 count 10 lap 300 yield 4.0 items 16967 skill 225 stands 61.75,49.45 61.98,50.23 62.15,51.7 62.27,51.01 62.33,52.56 62.5,49.11 62.73,49.8 62.84,50.66 62.84,51.53 62.96,52.47 63.42,52.99 63.42,53.6 at 63.7,54.2 64.3,53.7 62.5,48.7 62.0,49.4 62.1,52.9
   use 6532 optional lure
 
 step Fish a Savage Coast Blue Sailfin · Stranglethorn Vale · Fishing: Professions tab (K by default)
   tip It bites only here, about one catch in five.
+  zone Stranglethorn Vale
   collect 16969 x1 gather Fishing 225
   area Stranglethorn Vale "Nek'mani Wellspring" near lvl 40 count 3 lap 300 yield 4.0 items 16969 skill 225 stands 24.18,65.38 24.74,65.85 25.93,67.26 26.43,67.82 27.12,68.01 27.56,67.26 27.56,68.67 at 27.7,68.3 24.1,65.3 26.6,68.4
   area Stranglethorn Vale "Bal'lal Ruins" near lvl 35 count 3 lap 300 yield 4.0 items 16969 skill 225 stands 26.56,20.06 27.12,20.53 27.69,21 28.25,21.47 29,22.13 at 29.1,22.1 27.3,20.6 26.5,20.1
@@ -802,6 +797,7 @@ step Fish a Savage Coast Blue Sailfin · Stranglethorn Vale · Fishing: Professi
 
 step Fish a Misty Reed Mahi Mahi · Swamp of Sorrows · Fishing: Professions tab (K by default)
   tip It bites only here, about one catch in five.
+  zone Swamp of Sorrows
   collect 16970 x1 gather Fishing 225
   area Swamp of Sorrows "Misty Reed Strand" lvl 43 count 1 lap 300 yield 4.0 items 16970 only Alliance skill 225 stands 89.77,74.63 90.64,72.27 at 90.3,71.4 89.4,72.0 89.0,73.4 89.4,74.8 90.3,75.4 91.2,74.8 91.6,73.4 91.2,72.0
   area Swamp of Sorrows "Fallow Sanctuary" near lvl 40 count 1 lap 300 yield 4.0 items 16970 skill 225 stands 73.2,2.69 73.38,5.05 74.77,3.22 75.64,4.26 at 74.5,1.3 73.6,1.9 73.2,3.3 73.6,4.7 74.5,5.3 75.4,4.7 75.8,3.3 75.4,1.9
@@ -881,6 +877,22 @@ step Fish 86 Raw Mithril Head Trout · Fishing: Professions tab (K by default)
   area Dustwallow Marsh "Witch Hill" near lvl 35 count 1 lap 300 yield 13.0 items 8365,6308 only Horde skill 225 stands 59.5,36.56 58.88,36.25 59.79,37.16 at 59.5,35.7 59.1,36.0 58.9,36.6 59.1,37.2 59.5,37.4 59.9,37.2 60.1,36.6 59.9,36.0
   area Dustwallow Marsh "Brackenwall Village" near lvl 35 count 1 lap 300 yield 11.9 items 8365,6308 only Horde skill 225 stands 37.65,30.55 37.54,29.62 38.08,30.99 38.23,29.85 at 37.7,29.7 37.2,29.9 37.1,30.5 37.2,31.2 37.7,31.4 38.1,31.2 38.2,30.5 38.1,29.9
   area Dustwallow Marsh "Dreadmurk Shore" lvl 37 count 5 lap 300 yield 1.0 items 6362,6358 only Horde skill 225 nodes "Firefin Snapper School,Floating Wreckage,Oily Blackmouth School" stands 62,25.96 61.92,24.25 54.69,16.02 54.3,14.19 62.53,33.39 54.69,13.05 55.3,16.7 61.7,27.68 61.85,23.22 62.08,32.48 62.84,34.42 at 62.3,35.1 64.9,32.3 59.9,3.9 58.9,4.2 54.1,13.7 54.5,15.7
+
+step Get 12 Giant Eggs
+  zone The Hinterlands
+  tip Savage Owlbeast (54%) in The Hinterlands, or AH.
+  collect 12207 x12
+  auction 12207 x12
+
+step Buy 20 Alterac Swiss
+  tip For Clamlette Surprise, which teaches Artisan Cooking.
+  buy 8932 x20 nearest
+
+step Get 10 Zesty Clam Meat
+  zone Dustwallow Marsh
+  tip Muckshell crabs by Theramore, or the Auction House.
+  collect 7974 x10 @55.6,63.5
+  auction 7974 x10
 
 step Accept Clamlette Surprise
   zone Tanaris

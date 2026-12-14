@@ -381,6 +381,14 @@ test('a trainer visit learns every recipe of the rank the skill already allows: 
 	}
 });
 
+test('Undercity anvils use Undercity map 1458 rather than Tirisfal Glades map 1420 (#5906)', { skip }, () => {
+	const { routeGuide } = require('../tools/lib/professions/route');
+	const d = loadData();
+	const text = routeGuide('Blacksmithing', d).text;
+	assert.match(text, /goto [0-9.]+,[0-9.]+ "Anvil" map 1458 nearest only Horde/, 'Undercity anvil uses map 1458');
+	assert.doesNotMatch(text, /goto 60\.8,71\.6 "Anvil" map 1420/, 'Tirisfal projection of Undercity anvil is dropped');
+});
+
 test('fork ways tell plans apart, and the boots-only Radiant way reaches 300', { skip }, () => {
 	const steps = stepsOf(read('blacksmithing'));
 	const boots = steps.filter((s) => s.when.includes('knows 16656') && s.when.includes('!has 12713') && s.when.includes('!knows 16725'));
@@ -841,4 +849,27 @@ test('a repeat of a quest\'s recipe or a trainer\'s recipe buys nothing (#5299)'
 		['Learn Potion One', ['when !knows 1001', 'tip Taught at 1, earlier in the guide.', 'learn 1001 npc 10,11']],
 		['Craft 10 Potion Ones until 50', ['craft 1001 until 50']],
 	]);
+});
+
+test('Alchemy Artisan catch-up learn steps use Artisan trainers (#5858)', { skip }, () => {
+	const text = read('alchemy');
+	const sections = new Map();
+	let sec = null;
+	for (const l of text.split('\n')) {
+		if (l.startsWith('section ')) sections.set((sec = l.slice(8)), []);
+		else if (sec) sections.get(sec).push(l.trim());
+	}
+	for (const [name, spell] of [['Alchemy 260-265', 11465], ['Alchemy 265-300', 17551]]) {
+		const lines = sections.get(name) || [];
+		const learn = lines.find((l) => l.startsWith(`learn ${spell} `));
+		assert.ok(learn, `${name}: has catch-up learn for ${spell}`);
+		assert.equal(learn, `learn ${spell} npc 7948,259585,1386`, `${name}: uses Artisan Alchemy trainers`);
+	}
+});
+
+test('Patterned Bronze Bracers sections ensure Coarse Grinding Stone is available (#5907)', { skip }, () => {
+	const text = read('blacksmithing');
+	assert.ok(text.includes('when !has 3478 x10\n  when !knows 3326'), '95-100 Patterned Bronze Bracers catches up Coarse Grinding Stone (x10)');
+	assert.ok(text.includes('craft 3326 x10'), '95-100 Patterned Bronze Bracers crafts Coarse Grinding Stone when short');
+	assert.ok(text.includes('when !has 3478 x20'), '115-125 Patterned Bronze Bracers catches up Coarse Grinding Stone (x20)');
 });
