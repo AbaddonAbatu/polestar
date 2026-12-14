@@ -7554,6 +7554,23 @@
 		],
 		"note": "Blood of My Blood (Karana, the Harborage): slay 10 Lost Ones in the Fallow Sanctuary. The data had no objective, so the guide's line for it could not count; any of the sanctuary's Lost Ones counts."
 	},
+	"93459": {
+		"set": {
+			"rewards": {
+				"rep": [
+					{
+						"faction": 2758,
+						"count": 200
+					}
+				]
+			}
+		},
+		"source": {
+			"kind": "in-game-check",
+			"ref": "#6408 (Hevlon, 0.5.0): level 15 Skyborne Druid handing in More Al'Aketh Ears received 200 Nightclaw Druids reputation per 5 Al'Aketh Cultist's Ears"
+		},
+		"note": "More Al'Aketh Ears (93459), Vayn Moongaze's repeatable turn-in of five Al'Aketh Cultist's Ears, pays 200 Nightclaw Druids (2758) reputation, not 1000. Only the initial one-time quest Mercy Falls on Deaf Ears (93165, ten ears) pays 1000 (#6408)."
+	},
 	"93461": {
 		"set": {
 			"objectives": [

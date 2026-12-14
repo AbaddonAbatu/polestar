@@ -1461,3 +1461,10 @@ test('Lord Banehollow (7623) explains the Shadowy Potion from Gorzeeki Wildeyes 
 	assert.match(step.fact, /Shadowy Potion/);
 	assert.match(step.fact, /Gorzeeki Wildeyes/);
 });
+
+// #6408: More Al'Aketh Ears (93459) pays 200 Nightclaw Druids (2758) reputation per repeatable five-ear turn-in,
+// not 1000 (which is only the one-time Mercy Falls on Deaf Ears, 93165).
+test('More Al\'Aketh Ears (93459) rewards 200 Nightclaw Druids reputation (#6408)', () => {
+	const rep = corrections.quests[93459]?.set?.rewards?.rep;
+	assert.deepEqual(rep, [{ faction: 2758, count: 200 }]);
+});
