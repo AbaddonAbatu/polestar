@@ -272,6 +272,7 @@ step Dalaran
 
 step Image of Archmage Modera
   when dungeon "City of Dalaran"
+  when level>=31.7
   zone Silverpine Forest
   tip For your City of Dalaran run, next: the Image of Archmage Modera wants the arcane remnants in the city thinned out and a mote from the heart of the disruption. Heart of Disruption brings the Dalaran Sewer Key, which opens the grate.
   accept 92457                        -- Image of Archmage Modera
@@ -279,6 +280,7 @@ step Image of Archmage Modera
 
 step City of Dalaran
   when dungeon "City of Dalaran"
+  when level>=31.7
   when onquest 92457,92458
   zone Alterac Mountains
   tip The City of Dalaran is a dungeon for a group of five at about level 28 to 33: at your level it goes quickly. Its way in is the sewer grate in the city's western wall, by the lake, 30 yards from Modera's camp.

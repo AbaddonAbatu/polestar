@@ -72,6 +72,7 @@ step Zoram'gar Outpost
 
 step Je'neu Sancrea
   when dungeon "Blackfathom Deeps"
+  when level>=25.2
   tip For your Blackfathom Deeps run, in the same tunnels as the Sapphires: Je'neu's ruins errand. Look for a group now if you have none yet.
   accept 6921                         -- Je'neu Sancrea
 
@@ -98,6 +99,7 @@ step Sapphires of Aku'Mai
 
 step Blackfathom Deeps
   when dungeon "Blackfathom Deeps"
+  when level>=25.2
   when onquest 6921
   zone Ashenvale
   tip Blackfathom Deeps is a dungeon for a group of five, about levels 22 to 30, and a full run takes about an hour. Its portal is a little further along the tunnels you are in, past the Sapphires.

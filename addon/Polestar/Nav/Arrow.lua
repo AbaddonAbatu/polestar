@@ -2183,6 +2183,15 @@ function Arrow.GetMode()
 	return frame:IsShown() and mode or nil
 end
 
+-- While the arrow skips world sampling because UnitPosition confirms the player is standing still,
+-- report that resting spot (and whether the arrow is actively guiding so Walk keeps its floor cluster).
+function Arrow.StillSpot()
+	if not (frame:IsShown() and still.at ~= nil and still.c ~= nil) then return nil end
+	if mode == "travel" or mode == "unmapped" then return still.c, still.x, still.y, true end
+	if mode == "arrived" or mode == "search" or mode == "roam" then return still.c, still.x, still.y, false end
+	return nil
+end
+
 function Arrow.GetAngle()
 	return curAngle
 end

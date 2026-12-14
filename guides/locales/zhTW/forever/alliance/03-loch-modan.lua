@@ -358,40 +358,47 @@ return {
 	["{npc:467}, at the foot of the tower ramp"] = "{npc:467}，在塔樓斜坡腳下",
 
 	-- Step 62: Gryan Stoutmantle
-	-- {npc:234} Gryan Stoutmantle · {area:1581} The Deadmines · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
-	["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "向北回到{npc:234}處。為了你的{area:1581}之行，他接著會派你去找{npc:639}；而在塔頂他身旁的{npc:820}需要{quest:214}。如果你還沒有隊伍，現在就開始找。",
+	-- {npc:234} Gryan Stoutmantle
+	["Back north to {npc:234}."] = "",
+
+	-- Step 63: The Deadmines quests
+	-- {area:1581} The Deadmines
+	["{area:1581} quests"] = "{area:1581}任務",
+	-- {area:1581} The Deadmines · {npc:234} Gryan Stoutmantle · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
+	-- was: ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "向北回到{npc:234}處。為了你的{area:1581}之行，他接著會派你去找{npc:639}；而在塔頂他身旁的{npc:820}需要{quest:214}。如果你還沒有隊伍，現在就開始找。"
+	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "",
 	-- {npc:820} Scout Riell
 	["{npc:820}, at the top of the tower"] = "{npc:820}，在塔頂",
 
-	-- Step 63: The Deadmines
+	-- Step 64: The Deadmines
 	-- {area:1581} The Deadmines · {area:20} Moonbrook · {quest:214} Red Silk Bandanas · {npc:639} Edwin VanCleef · {zone:1453} Stormwind
 	["{area:1581} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its door is the mine below {area:20}, where the traitor led you: the portal is at the far end of the mine's tunnels.\nInside: the Defias drop the {quest:214}, and {npc:639} waits on the ship at the end. Open the Unsent Letter he drops: its quest goes to {zone:1453}, where this guide hands it in."] = "{area:1581}是五人地城，約17到24級，完整打一次約需一小時。入口是{area:20}下方的礦坑，也就是叛徒帶你去的地方：傳送門在礦坑隧道的最深處。\n裡面：迪菲亞成員會掉落{quest:214}，{npc:639}在盡頭的船上等著。打開他掉落的未寄出的信：它的任務要交到{zone:1453}，本指南會在那裡繳交。",
 	-- {item:915} Red Silk Bandana
 	["{item:915}: the Defias"] = "{item:915}：迪菲亞成員",
 
-	-- Step 64: Gryan Stoutmantle
+	-- Step 65: Gryan Stoutmantle
 	-- {area:108} Sentinel Hill · {npc:234} Gryan Stoutmantle
 	["Out of the mine and north up the road to {area:108}: {npc:234} stands at the top of the tower."] = "出了礦坑，沿道路向北前往{area:108}：{npc:234}站在塔頂。",
 
-	-- Step 65: Scout Riell
+	-- Step 66: Scout Riell
 	-- {npc:820} Scout Riell · {area:108} Sentinel Hill
 	["{npc:820} keeps watch at the top of the {area:108} tower."] = "{npc:820}在{area:108}的塔頂站哨。",
 
-	-- Step 66: Fly to Lakeshire
+	-- Step 67: Fly to Lakeshire
 	-- {area:69} Lakeshire
 	["Fly to {area:69}"] = "飛往{area:69}",
 
-	-- Step 67: Sentinel Hill
+	-- Step 68: Sentinel Hill
 	-- {npc:234} Gryan Stoutmantle
 	["Back north to {npc:234} and the gryphons."] = "往北回到{npc:234}和獅鷲那裡。",
 
-	-- Step 68: Lakeshire
+	-- Step 69: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:344} Magistrate Solomon
 	["From the gryphons, over the bridge into town: {npc:415} by the smithy, {npc:344} in the town hall."] = "從獅鷲處過橋進鎮：{npc:415}在鐵匠鋪旁，{npc:344}在市政廳。",
 	-- {npc:344} Magistrate Solomon
 	["{npc:344}, in the town hall"] = "{npc:344}，在市政廳",
 
-	-- Step 69: Redridge Canyons
+	-- Step 70: Redridge Canyons
 	-- {spell:133} Fireball
 	-- plural, as words: Redridge Brutes = {npc:426} Redridge Brute · Iron Pikes = {item:2856} Iron Pike · Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["Redridge Brutes and Mystics hold the hills north and north-west of town; both carry the Iron Pikes and Rivets. Black Dragon Whelps nest in the same hills.\nCareful: The whelps cast {spell:133} from range, and the gnolls run for help at low health."] = "赤脊蠻兵和赤脊秘法師佔據鎮子以北和西北的丘陵；兩者都帶著鐵矛和鉚釘。黑龍幼崽也窩在同一片丘陵裡。\n小心：幼崽會遠端施放{spell:133}，豺狼人低血量時會跑去求援。",
@@ -399,20 +406,20 @@ return {
 	-- plural, as words: Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["{item:1221}: Black Dragon Whelps"] = "{item:1221}：黑龍幼崽",
 
-	-- Step 70: Lakeshire
+	-- Step 71: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:341} Foreman Oslow · {npc:381} Dockmaster Baren
 	["Back down into town: {npc:415} by the smithy, {npc:341} at the north end of the bridge, {npc:381} on the docks."] = "往回下到鎮裡：{npc:415}在鐵匠鋪旁，{npc:341}在橋的北端，{npc:381}在碼頭上。",
 	-- {npc:381} Dockmaster Baren
 	["{npc:381}, on the docks: the murlocs are for your next Redridge visit"] = "{npc:381}，在碼頭上：魚人留到下次去赤脊山時再打",
 
-	-- Step 71: Fly to Stormwind
+	-- Step 72: Fly to Stormwind
 	-- {area:442} Auberdine · {zone:1439} Darkshore · {zone:1453} Stormwind
 	-- was: ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "返回{area:442}，繼續{zone:1439}南邊的路線：先坐獅鷲到{zone:1453}，再從港口坐船。爐石可用（自第一次來{zone:1439}起就繫結在{area:442}）？那就直接用爐石：一到{zone:1439}，這些步驟就會自動消失。"
 	["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. The hearthstone is bound in {area:442} since the first {zone:1439} visit, and these steps drop once you are in {zone:1439}."] = "",
 	-- {area:69} Lakeshire
 	["{area:69} flight master"] = "{area:69}飛行管理員",
 
-	-- Step 73: Baros Alexston
+	-- Step 74: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square · {object:28027} Dwarven District
 	["{npc:1646} stands at the east side of {object:2098}, on the way from the {object:28027} to the harbour."] = "{npc:1646}站在{object:2098}的東側，在從{object:28027}前往港口的路上。",
 	-- {npc:1646} Baros Alexston · {area:442} Auberdine
@@ -420,37 +427,38 @@ return {
 	-- {npc:3649} Thundris Windweaver
 	["For {npc:3649}, where the boat lands"] = "交給{npc:3649}，在船靠岸的地方",
 
-	-- Step 74: Baros Alexston
+	-- Step 75: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square
 	["Thundris' letter is already with {npc:1646}: his reply waits at the east side of {object:2098}."] = "桑德里斯的信已經交給{npc:1646}：他的回信在{object:2098}東側等你。",
 
-	-- Step 75: Gazin Tenorm
+	-- Step 76: Gazin Tenorm
 	-- {npc:6173} Gazin Tenorm · {npc:6171} Duthorian Rall · {object:2098} Cathedral Square
 	["{npc:6173} and {npc:6171} are in the Cathedral of Light, on {object:2098}, on the way to the harbour."] = "{npc:6173}和{npc:6171}在光明大教堂，位於{object:2098}上、前往港口的途中。",
 	["Cathedral of Light"] = "光明大教堂",
 	-- {npc:6171} Duthorian Rall
 	["{npc:6171}: Redemption"] = "{npc:6171}：救贖",
 
-	-- Step 76: Class trainer
+	-- Step 77: Class trainer
 	["Class trainer"] = "職業訓練師",
 	-- {object:2100} Old Town · {object:2101} Mage Quarter · {object:28027} Dwarven District
 	["Train on the way to the harbour: {object:2100} (Warriors, Rogues), the Cathedral of Light (Paladins, Priests), the {object:2101} (Mages, Warlocks), the {object:28027} (Hunters)."] = "前往港口的路上順便訓練：{object:2100}（戰士、盜賊）、光明大教堂（聖騎士、牧師）、{object:2101}（法師、術士）、{object:28027}（獵人）。",
 
-	-- Step 77: Baros Alexston
+	-- Step 78: Baros Alexston
 	-- {npc:1646} Baros Alexston · {quest:389} Bazil Thredd · {area:717} Stockade
 	["{npc:1646}, the city architect, is on your way west to the harbour. His next errand, {quest:389}, leads into the {area:717}: it is for a {area:717} run at about 29, so leave it unless you chose that dungeon."] = "城市建築師{npc:1646}就在你向西前往港口的路上。他的下一個差事{quest:389}會帶你進入{area:717}：那是約29級{area:717}之行的任務，除非你選了那個地城，否則先別接。",
 
-	-- Step 78: Baros Alexston
+	-- Step 79: Baros Alexston
 	-- {area:717} Stockade · {zone:1453} Stormwind
 	["For your {area:717} run, later in {zone:1453}: keep it until then."] = "為了你稍後在{zone:1453}的{area:717}之行：在那之前先留著它。",
 	-- {npc:1646} Baros Alexston · {npc:1719} Warden Thelwater · {area:717} Stockade
 	["{npc:1646}: for {npc:1719}, at the {area:717}'s gate"] = "{npc:1646}：交給{area:717}大門的{npc:1719}",
 
-	-- Step 79: Argos Nightwhisper
+	-- Step 80: Argos Nightwhisper
 	-- {npc:4984} Argos Nightwhisper · {npc:8997} Gershala Nightwhisper · {area:442} Auberdine
 	["On the way to the harbour: {npc:4984}'s message goes to {npc:8997} in {area:442}, beside Terenthis, where the boat lands."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "向北回到{npc:234}處。為了你的{area:1581}之行，他接著會派你去找{npc:639}；而在塔頂他身旁的{npc:820}需要{quest:214}。如果你還沒有隊伍，現在就開始找。",
 	-- ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "返回{area:442}，繼續{zone:1439}南邊的路線：先坐獅鷲到{zone:1453}，再從港口坐船。爐石可用（自第一次來{zone:1439}起就繫結在{area:442}）？那就直接用爐石：一到{zone:1439}，這些步驟就會自動消失。",
 	-- ["No Defias Brotherhood from Wiley (it starts with {npc:234}'s letter in {zone:1436}): skip {zone:1436}. North along the road from {area:87} to {zone:1453}: {npc:466} sits on his horse at the far end of the bridge outside the main gate. Then the gryphons in the {object:2096}, back to {area:69}."] = "威利的迪菲亞兄弟會不會給任務（這條線從{zone:1436}裡{npc:234}的信開始）：跳過{zone:1436}。沿路從{area:87}向北到{zone:1453}：{npc:466}騎在馬上，就在城門外橋的另一端。然後坐{object:2096}裡的獅鷲，回到{area:69}。",
 	-- ["South of Thelsamar, Ylva lies dead in the mouth of a trogg cave. Take her banner, raise it beside her and hold the spot: troggs come in waves from both sides, then {npc:269185}.\nCareful: Stonevault Cave Hunters (36, elite) hold the pass just south of Ylva, toward the {zone:1418}: stay by the banner and don't chase troggs south."] = "塞爾薩瑪南邊，伊爾瓦的遺體躺在一個穴居人洞口。右鍵點選揹包裡的旗幟，將它豎在遺體旁並守住：穴居人會從兩側分波來襲，最後出現{npc:269185}。\n小心：石窟獵手（36級，精英）守在伊爾瓦南邊、通往{zone:1418}的山口：待在旗幟旁，別向南追穴居人。",

@@ -203,12 +203,14 @@ step Brill
 
 step Morbin Lightbane
   when dungeon "Ruins of Lordaeron"
+  when level>=18.2
   zone Undercity
   tip For your Ruins of Lordaeron run: the zeppelin lands beside the ruins. Walk into the Undercity through them and down to the Royal Quarter: Morbin Lightbane stands there, near Lady Sylvanas Windrunner.
   accept 92421                        -- Morbin Lightbane
 
 step Ruins of Lordaeron
   when dungeon "Ruins of Lordaeron"
+  when level>=18.2
   when onquest 92421
   zone Tirisfal Glades
   tip The Ruins of Lordaeron is a dungeon for a group of five, about levels 15 to 22, in the ruined city above the Undercity: its portal is in the ruins you walked through.
@@ -220,6 +222,7 @@ step Ruins of Lordaeron
 
 step The Sepulcher
   when dungeon "Ruins of Lordaeron"
+  when level>=18.2
   when !onquest 30
   zone Silverpine Forest
   tip Out of the ruins, take the road south through Tirisfal into Silverpine Forest and on to the Sepulcher.
@@ -249,6 +252,7 @@ step Deathguard Podrig
 
 step High Executor Hadrec
   when dungeon "Shadowfang Keep"
+  when level>=21
   zone Silverpine Forest
   tip For your Shadowfang Keep run, at the end of the Hillsbrad guide: High Executor Hadrec stands below ground in the crypt.
   accept 1098                         -- High Executor Hadrec, below ground

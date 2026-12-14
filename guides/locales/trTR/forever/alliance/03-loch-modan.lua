@@ -357,40 +357,47 @@ return {
 	["{npc:467}, at the foot of the tower ramp"] = "{npc:467}, kule rampasının dibinde",
 
 	-- Step 62: Gryan Stoutmantle
-	-- {npc:234} Gryan Stoutmantle · {area:1581} The Deadmines · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
-	["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Kuzeye, {npc:234}'a dön. {area:1581} zindanı için seni sonra {npc:639}'in peşine gönderir; kulenin tepesinde yanındaki {npc:820} de {quest:214} ister. Henüz grubun yoksa şimdi grup ara.",
+	-- {npc:234} Gryan Stoutmantle
+	["Back north to {npc:234}."] = "",
+
+	-- Step 63: The Deadmines quests
+	-- {area:1581} The Deadmines
+	["{area:1581} quests"] = "",
+	-- {area:1581} The Deadmines · {npc:234} Gryan Stoutmantle · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
+	-- was: ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Kuzeye, {npc:234}'a dön. {area:1581} zindanı için seni sonra {npc:639}'in peşine gönderir; kulenin tepesinde yanındaki {npc:820} de {quest:214} ister. Henüz grubun yoksa şimdi grup ara."
+	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "",
 	-- {npc:820} Scout Riell
 	["{npc:820}, at the top of the tower"] = "{npc:820}, kulenin tepesinde",
 
-	-- Step 63: The Deadmines
+	-- Step 64: The Deadmines
 	-- {area:1581} The Deadmines · {area:20} Moonbrook · {quest:214} Red Silk Bandanas · {npc:639} Edwin VanCleef · {zone:1453} Stormwind
 	["{area:1581} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its door is the mine below {area:20}, where the traitor led you: the portal is at the far end of the mine's tunnels.\nInside: the Defias drop the {quest:214}, and {npc:639} waits on the ship at the end. Open the Unsent Letter he drops: its quest goes to {zone:1453}, where this guide hands it in."] = "{area:1581}, yaklaşık 17-24. seviyeler için beş kişilik bir grup zindanıdır; zindanın tamamı yaklaşık bir saat sürer. Kapısı, hainin seni götürdüğü {area:20}'un altındaki madendir: portal madenin tünellerinin en ucunda.\nİçeride: Defias'lar {quest:214} düşürür, {npc:639} ise sonda gemide bekler. Düşürdüğü Unsent Letter'ı aç: görevi {zone:1453}'e gider, bu rehber onu orada teslim ettirir.",
 	-- {item:915} Red Silk Bandana
 	["{item:915}: the Defias"] = "{item:915}: Defias'lar",
 
-	-- Step 64: Gryan Stoutmantle
+	-- Step 65: Gryan Stoutmantle
 	-- {area:108} Sentinel Hill · {npc:234} Gryan Stoutmantle
 	["Out of the mine and north up the road to {area:108}: {npc:234} stands at the top of the tower."] = "Madenden çık ve yol boyunca kuzeye, {area:108}'e git: {npc:234} kulenin tepesinde durur.",
 
-	-- Step 65: Scout Riell
+	-- Step 66: Scout Riell
 	-- {npc:820} Scout Riell · {area:108} Sentinel Hill
 	["{npc:820} keeps watch at the top of the {area:108} tower."] = "{npc:820}, {area:108} kulesinin tepesinde nöbet tutar.",
 
-	-- Step 66: Fly to Lakeshire
+	-- Step 67: Fly to Lakeshire
 	-- {area:69} Lakeshire
 	["Fly to {area:69}"] = "{area:69}'a uç",
 
-	-- Step 67: Sentinel Hill
+	-- Step 68: Sentinel Hill
 	-- {npc:234} Gryan Stoutmantle
 	["Back north to {npc:234} and the gryphons."] = "Kuzeye, {npc:234}'a ve grifonlara dön.",
 
-	-- Step 68: Lakeshire
+	-- Step 69: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:344} Magistrate Solomon
 	["From the gryphons, over the bridge into town: {npc:415} by the smithy, {npc:344} in the town hall."] = "Grifonlardan köprüyü geçip kasabaya: demirhanenin yanında {npc:415}, belediye binasında {npc:344}.",
 	-- {npc:344} Magistrate Solomon
 	["{npc:344}, in the town hall"] = "{npc:344}, belediye binasında",
 
-	-- Step 69: Redridge Canyons
+	-- Step 70: Redridge Canyons
 	-- {spell:133} Fireball
 	-- plural, as words: Redridge Brutes = {npc:426} Redridge Brute · Iron Pikes = {item:2856} Iron Pike · Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["Redridge Brutes and Mystics hold the hills north and north-west of town; both carry the Iron Pikes and Rivets. Black Dragon Whelps nest in the same hills.\nCareful: The whelps cast {spell:133} from range, and the gnolls run for help at low health."] = "Redridge Brute ve Mystic'ler kasabanın kuzeyindeki ve kuzeybatısındaki tepeleri tutar; ikisinde de Iron Pike ve Rivet'ler var. Black Dragon Whelp'ler aynı tepelerde yuvalanır.\nDikkat: Yavrular uzaktan {spell:133} atar, gnoll'lar da canları azalınca yardım çağırmaya kaçar.",
@@ -398,19 +405,19 @@ return {
 	-- plural, as words: Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["{item:1221}: Black Dragon Whelps"] = "{item:1221}: Black Dragon Whelp'ler",
 
-	-- Step 70: Lakeshire
+	-- Step 71: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:341} Foreman Oslow · {npc:381} Dockmaster Baren
 	["Back down into town: {npc:415} by the smithy, {npc:341} at the north end of the bridge, {npc:381} on the docks."] = "Kasabaya geri in: demirhanenin yanında {npc:415}, köprünün kuzey ucunda {npc:341}, rıhtımda {npc:381}.",
 	-- {npc:381} Dockmaster Baren
 	["{npc:381}, on the docks: the murlocs are for your next Redridge visit"] = "{npc:381}, rıhtımda: murloc'lar bir sonraki Redridge ziyaretin için",
 
-	-- Step 71: Fly to Stormwind
+	-- Step 72: Fly to Stormwind
 	-- {area:442} Auberdine · {zone:1439} Darkshore · {zone:1453} Stormwind
 	["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. The hearthstone is bound in {area:442} since the first {zone:1439} visit, and these steps drop once you are in {zone:1439}."] = "{zone:1439}'un güney turları için {area:442}'e dön: önce grifonla {zone:1453}'e, sonra limandan gemiyle. Hearthstone ilk {zone:1439} ziyaretinden beri {area:442}'de bağlı; {zone:1439}'a vardığında bu adımlar kendiliğinden geçilir.",
 	-- {area:69} Lakeshire
 	["{area:69} flight master"] = "{area:69} uçuş ustası",
 
-	-- Step 73: Baros Alexston
+	-- Step 74: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square · {object:28027} Dwarven District
 	["{npc:1646} stands at the east side of {object:2098}, on the way from the {object:28027} to the harbour."] = "{npc:1646}, {object:28027}'ten limana giden yolda, {object:2098} meydanının doğu tarafında durur.",
 	-- {npc:1646} Baros Alexston · {area:442} Auberdine
@@ -418,37 +425,38 @@ return {
 	-- {npc:3649} Thundris Windweaver
 	["For {npc:3649}, where the boat lands"] = "Geminin yanaştığı yerdeki {npc:3649} için",
 
-	-- Step 74: Baros Alexston
+	-- Step 75: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square
 	["Thundris' letter is already with {npc:1646}: his reply waits at the east side of {object:2098}."] = "Thundris'in mektubu zaten {npc:1646}'da: cevabı {object:2098} meydanının doğu tarafında bekliyor.",
 
-	-- Step 75: Gazin Tenorm
+	-- Step 76: Gazin Tenorm
 	-- {npc:6173} Gazin Tenorm · {npc:6171} Duthorian Rall · {object:2098} Cathedral Square
 	["{npc:6173} and {npc:6171} are in the Cathedral of Light, on {object:2098}, on the way to the harbour."] = "{npc:6173} ve {npc:6171}, limana giden yolda, {object:2098} meydanındaki Cathedral of Light'ta.",
 	["Cathedral of Light"] = "Cathedral of Light",
 	-- {npc:6171} Duthorian Rall
 	["{npc:6171}: Redemption"] = "{npc:6171}: Redemption",
 
-	-- Step 76: Class trainer
+	-- Step 77: Class trainer
 	["Class trainer"] = "Sınıf eğitmeni",
 	-- {object:2100} Old Town · {object:2101} Mage Quarter · {object:28027} Dwarven District
 	["Train on the way to the harbour: {object:2100} (Warriors, Rogues), the Cathedral of Light (Paladins, Priests), the {object:2101} (Mages, Warlocks), the {object:28027} (Hunters)."] = "Limana giderken eğitim al: {object:2100} (Warrior, Rogue), Cathedral of Light (Paladin, Priest), {object:2101} (Mage, Warlock), {object:28027} (Hunter).",
 
-	-- Step 77: Baros Alexston
+	-- Step 78: Baros Alexston
 	-- {npc:1646} Baros Alexston · {quest:389} Bazil Thredd · {area:717} Stockade
 	["{npc:1646}, the city architect, is on your way west to the harbour. His next errand, {quest:389}, leads into the {area:717}: it is for a {area:717} run at about 29, so leave it unless you chose that dungeon."] = "Şehir mimarı {npc:1646}, batıda limana giden yolunun üzerinde. Sıradaki işi olan {quest:389} görevi seni {area:717} içine götürür: bu görev yaklaşık 29. seviyede yapılacak {area:717} zindanı için; o zindanı seçmediysen bırak.",
 
-	-- Step 78: Baros Alexston
+	-- Step 79: Baros Alexston
 	-- {area:717} Stockade · {zone:1453} Stormwind
 	["For your {area:717} run, later in {zone:1453}: keep it until then."] = "Daha sonra {zone:1453}'deki {area:717} zindanı için: o zamana kadar sakla.",
 	-- {npc:1646} Baros Alexston · {npc:1719} Warden Thelwater · {area:717} Stockade
 	["{npc:1646}: for {npc:1719}, at the {area:717}'s gate"] = "{npc:1646}: {area:717} kapısındaki {npc:1719} için",
 
-	-- Step 79: Argos Nightwhisper
+	-- Step 80: Argos Nightwhisper
 	-- {npc:4984} Argos Nightwhisper · {npc:8997} Gershala Nightwhisper · {area:442} Auberdine
 	["On the way to the harbour: {npc:4984}'s message goes to {npc:8997} in {area:442}, beside Terenthis, where the boat lands."] = "Limana giderken: {npc:4984}'ın mesajı, geminin yanaştığı {area:442}'de Terenthis'in yanındaki {npc:8997}'a gider.",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Kuzeye, {npc:234}'a dön. {area:1581} zindanı için seni sonra {npc:639}'in peşine gönderir; kulenin tepesinde yanındaki {npc:820} de {quest:214} ister. Henüz grubun yoksa şimdi grup ara.",
 	-- ["South of Thelsamar, Ylva lies dead in the mouth of a trogg cave. Take her banner, raise it beside her and hold the spot: troggs come in waves from both sides, then {npc:269185}.\nCareful: Stonevault Cave Hunters (36, elite) hold the pass just south of Ylva, toward the {zone:1418}: stay by the banner and don't chase troggs south."] = "Thelsamar'ın güneyinde Ylva bir trogg mağarasının ağzında ölü yatıyor. Sancağını al, yanına dik ve yeri tut: trogg'lar iki taraftan dalgalar hâlinde gelir, sonra {npc:269185}.\nDikkat: Stonevault Cave Hunter'lar (36, elit) Ylva'nın hemen güneyinde, {zone:1418} yönündeki geçidi tutar: sancağın yanında kal ve trogg'ları güneye kovalama.",
 	-- ["{item:253247}: raise it beside Ylva, then hold the spot until {npc:269185} comes"] = "{item:253247}: Ylva'nın yanına dik, sonra {npc:269185} gelene kadar yeri tut",
 }

@@ -62,8 +62,11 @@ local function copy(v)
 end
 
 -- The keys any preset of the list names (a layout's preset aside), sorted.
--- -> set, list
+-- Cached weakly per list (rebuilt only when list length changes). -> set, list
+local unionCache = setmetatable({}, { __mode = "k" })
 local function unionOf(list)
+	local hit = unionCache[list]
+	if hit and hit.n == #list then return hit.set, hit.keys end
 	local set, keys = {}, {}
 	for _, p in ipairs(list) do
 		if not p.layout and not p.snapshot then
@@ -73,6 +76,7 @@ local function unionOf(list)
 		end
 	end
 	table.sort(keys)
+	unionCache[list] = { n = #list, set = set, keys = keys }
 	return set, keys
 end
 
@@ -288,16 +292,28 @@ function O.PresetValues(list, p)
 	return out
 end
 
--- The cards drawn so far (art -> its draw): each is drawn again after every
--- setting or theme change while it shows, after the elements' own repaints
--- (this file registers after them), so a sandbox element a module repaints
--- from the live settings goes back to its preset's values. Look changes
--- repaint through Theme.OnChanged alone, and batched changes (layout defaults,
--- skin presets) coalesce into a single pass at batch end.
+-- The cards drawn so far (art -> { go, watch, all }): each is drawn again
+-- after relevant setting or theme changes while it shows, after the elements'
+-- own repaints (this file registers after them), so a sandbox element a module
+-- repaints from the live settings goes back to its preset's values. Look
+-- changes repaint through Theme.OnChanged alone, and batched changes (layout
+-- defaults, skin presets) coalesce into a single pass at batch end.
 local arts = setmetatable({}, { __mode = "k" })
-local function redrawShown()
-	for art, draw in pairs(arts) do
-		if art:IsVisible() then draw() end
+local function artWants(entry, path)
+	if path == nil or path == "" or not path:find(".", 1, true) then return true end
+	if entry.all then return true end
+	if entry.watch and entry.watch[path] then return true end
+	if entry.prefixes then
+		for i = 1, #entry.prefixes do
+			local pre = entry.prefixes[i]
+			if path:sub(1, #pre) == pre then return true end
+		end
+	end
+	return false
+end
+local function redrawShown(path)
+	for art, entry in pairs(arts) do
+		if art:IsVisible() and artWants(entry, path) then entry.go() end
 	end
 end
 do
@@ -310,16 +326,17 @@ do
 			if not willRefresh then redrawShown() end
 		end)
 	end
-	ns.On("SETTING_CHANGED", function(path)
+	ns.On("SETTING_CHANGED", function(path, _, reason)
 		if ns.SettingLive and ns.SettingLive() then return end
+		if path == "" and reason == "mode" then return end
 		if T and T.IsBatching and T.IsBatching() then
 			batchDirty = true
 			return
 		end
 		if type(path) == "string" and T and T.IsLook and T.IsLook(path) then return end
-		redrawShown()
+		redrawShown(path)
 	end)
-	if T and T.OnChanged then T.OnChanged(redrawShown, true) end
+	if T and T.OnChanged then T.OnChanged(function() redrawShown() end, true) end
 end
 
 -- A layout's stage (Theme.LayoutPresets' stage): the tag on its card.
@@ -362,11 +379,33 @@ local function presetsOf(opts)
 end
 O.PresetsOf = presetsOf
 
+local function prefixesFor(set, opts)
+	local seen, list = {}, {}
+	local function add(pre)
+		if type(pre) == "string" and pre ~= "" and not seen[pre] then
+			seen[pre], list[#list + 1] = true, pre
+		end
+	end
+	for k in pairs(set) do
+		local dot = type(k) == "string" and k:find(".", 1, true)
+		if dot then add(k:sub(1, dot)) end
+	end
+	if opts.layouts then
+		add("ui.")
+		add("guideWindow.")
+	end
+	if opts.watch then
+		for i = 1, #opts.watch do add(opts.watch[i]) end
+	end
+	return #list > 0 and list or nil
+end
+
 function O.PresetCards(opts)
 	local list = opts.presets
 	local set = unionOf(list)
 	-- The row shows the layout in use and what a layout's preset writes.
 	if opts.layouts then set["ui.layout"], set["ui.skin"] = true, true end
+	local prefixes = prefixesFor(set, opts)
 	return {
 		kind = "cards", label = opts.label or L["Presets"], wide = true, presets = list, watch = set,
 		-- Its layout cards switch a layout on or off ("turn off atlas": Standard), as a toggle would.
@@ -385,8 +424,11 @@ function O.PresetCards(opts)
 				local draw
 				if p.draw then
 					draw = function(art)
-						local function go() p.draw(art, p, O.PresetValues(all, p)) end
-						arts[art] = go
+						local function go()
+							p.draw(art, p, O.PresetValues(all, p))
+							if W.DisableMouseTree then W.DisableMouseTree(art) end
+						end
+						arts[art] = { go = go, watch = set, prefixes = prefixes }
 						go()
 					end
 				end
@@ -481,8 +523,11 @@ function O.SetupCards(opts)
 						values[k] = v
 					end
 					draw = function(art)
-						local function go() opts.draw(art, snap, values) end
-						arts[art] = go
+						local function go()
+							opts.draw(art, snap, values)
+							if W.DisableMouseTree then W.DisableMouseTree(art) end
+						end
+						arts[art] = { go = go, all = true }
 						go()
 					end
 				end

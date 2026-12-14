@@ -2811,9 +2811,10 @@ function Walk.Measure(c, x, y, water, places, goalZ)
 		local start, other, unpricedChosen = nil, false, nil
 		for _, p in ipairs(pick) do
 			if p.start then
-				-- The player was out of reach, or has walked away from where their walk was measured.
+				-- The player was out of reach, changed to another known floor at the same spot, or walked away.
+				-- Never discard a known-floor measurement at the exact same spot merely because trackedZ went nil.
 				local dx, dy = p.wx - (e.sx or p.wx), p.wy - (e.sy or p.wy)
-				if not e.si or (dx == 0 and dy == 0 and e.pts[e.si].z ~= p.z) or dx * dx + dy * dy > START_NEAR * START_NEAR then start = p end
+				if not e.si or (dx == 0 and dy == 0 and p.z ~= nil and e.pts[e.si].z ~= p.z) or dx * dx + dy * dy > START_NEAR * START_NEAR then start = p end
 			else
 				local idx = placeIndex(e, p.wx, p.wy, p.z)
 				if not idx then
@@ -3776,6 +3777,23 @@ end
 
 function Walk:Refresh()
 	if ns.Get("nav.navRouting") and not Nav.Path and not loadTried then load() end
+	-- While the arrow's stillness fast path skips Nav.Sample, keep floor freshness (and the guiding
+	-- cluster) alive as long as the player has not moved, so standing still neither evicts and re-decodes
+	-- the current cluster nor expires Walk.Floor into floorless replan churn.
+	if not Walk.OnTaxi() and not Nav.Idle() and Nav.arrow and Nav.arrow.StillSpot then
+		local sc, sx, sy, keepCluster = Nav.arrow.StillSpot()
+		local C = ns.Compat
+		if sc and C and C.PlayerSpot and not (C.IsInInstance and C.IsInInstance()) then
+			local px, py, pc = C.PlayerSpot()
+			if pc == sc and px == sx and py == sy and not carried(sc, sx, sy) then
+				local now = GetTime()
+				if keepCluster and aimAt then aimAt = now end
+				if (floorZ ~= nil or candN > 0) and fC == sc and (sx - fX) * (sx - fX) + (sy - fY) * (sy - fY) < MOVE * MOVE then
+					fAt = now
+				end
+			end
+		end
+	end
 	-- No arrow update for FRESH seconds (a taxi, an instance, arrived): the floor's cluster may go.
 	if aimAt and GetTime() - aimAt > FRESH then release() end
 	if not engine() then

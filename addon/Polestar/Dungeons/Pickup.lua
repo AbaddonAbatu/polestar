@@ -1082,6 +1082,9 @@ function Dungeons.PickupPlan(key, offer)
 		if type(skips) ~= "table" or not next(skips) then return nil end
 		if skips[pq.id] == true then return pq.id end
 		if not rec then return nil end
+		for _, aid in ipairs(type(rec.activePre) == "table" and rec.activePre or {}) do
+			if skips[aid] == true and not done(aid) and not inLog(aid) then return aid end
+		end
 		for _, r in ipairs(Lk.QuestChain(pq.id, p, clashes)) do
 			if skips[r.id] == true and not done(r.id) then return r.id end
 		end
@@ -1128,10 +1131,26 @@ function Dungeons.PickupPlan(key, offer)
 				-- own prerequisites are done (no trip for those, #1380).
 				local giver = Dungeons.Giver(pq, from, rec) or (rec and preDone(rec) and Dungeons.DropPoint(key, pq, from, rec)) or nil
 				local pre, ok, waitOn = {}, giver ~= nil, nil
+				-- Active-in-log prerequisites (PrevQuestID < 0, #6157: Chief Engineer Scooty while on Rig Wars):
+				-- offered only while the prerequisite is in the log, never after it is turned in; inherits its level.
+				local function checkActivePre(r)
+					for _, aid in ipairs(type(r and r.activePre) == "table" and r.activePre or {}) do
+						if done(aid) then return false end
+						if not inLog(aid) then
+							local ar = C.Quest(aid)
+							if not onPage[aid] or (ar and NOT_YOURS[Lk.QuestBlock(ar, p)]) then return false end
+							if ar and (ar.minLevel or 1) > reach and (not waitOn or ar.minLevel > waitOn.minLevel) then waitOn = ar end
+							if offer and ar and (ar.minLevel or 1) > (p.level or 1) and (not waitOn or ar.minLevel > waitOn.minLevel) then waitOn = ar end
+						end
+					end
+					return true
+				end
+				if ok and rec and not checkActivePre(rec) then ok = false end
 				if ok and rec then
 					local chain = Lk.QuestChain(pq.id, p, clashes)
 					for i = 1, #chain - 1 do
 						local r = chain[i]
+						if not checkActivePre(r) then ok = false end
 						-- A follow-up of another quest here is taken after the
 						-- run, unless it is an errand (or a delivery of an item
 						-- that drops outside, or one done out in the world at the
@@ -2049,7 +2068,7 @@ function Dungeons.RunPlan(key, plan)
 	for _, t in ipairs(plan.take or {}) do
 		for _, r in ipairs(t.pre or {}) do before[r.id] = true end
 	end
-	for _, s in ipairs(Dungeons.KeySteps(key) or {}) do
+	for _, s in ipairs(Dungeons.KeySteps(key, true) or {}) do
 		for _, g in ipairs(s.goals or {}) do
 			if g.t == "turnin" and g.quest then before[g.quest] = true end
 		end
@@ -2467,6 +2486,23 @@ local function stopsOf(plan, from, outside)
 			if dropKey then deps[#deps + 1] = dropKey end
 			takeKey[t.quest.id] = giverStop(g, deps, t)
 		end
+	end
+	-- Active-in-log prerequisites (PrevQuestID < 0, #6157): order the dependent stop strictly after
+	-- the active prerequisite's accept stop (Sovik's Chief Engineer Scooty after Nogg's Rig Wars).
+	local function addActiveDeps(s, r)
+		for _, aid in ipairs(type(r and r.activePre) == "table" and r.activePre or {}) do
+			local dep = takeKey[aid] or ("q" .. aid)
+			if byKey[dep] then depend(s, byKey[dep]) end
+		end
+	end
+	for _, t in ipairs(plan.take) do
+		for _, r in ipairs(t.pre or {}) do
+			local s = stops[byKey["q" .. r.id] or 0]
+			if s then addActiveDeps(s, r) end
+		end
+		local tk = takeKey[t.quest.id]
+		if tk and stops[byKey[tk]] then addActiveDeps(stops[byKey[tk]], t.rec) end
+		if t.way and stops[byKey["q" .. t.quest.id] or 0] then addActiveDeps(stops[byKey["q" .. t.quest.id]], t.rec) end
 	end
 	-- A carried quest's items at its giver (plan.fetch, #4042): a stop there.
 	for _, t in ipairs(plan.fetch or {}) do giverStop(t.giver, {}, t) end
@@ -3116,18 +3152,33 @@ local function copyItemStep(value)
 	return out
 end
 
-function Dungeons.KeyMissing(key)
-	for _, a in ipairs(Dungeons.Attunements(key, LK().PlayerInfo().code)) do
-		if (a.kind == "key" or a.kind == "attunement" or itemGuide(a)) and not Dungeons.AttunementState(a).done then return true end
+-- An inside-dropped shortcut or wing key not required to enter the main entrance (#5932):
+-- shown as an optional note on the Enter step rather than blocking pre-entry steps.
+local function optionalKey(a, key)
+	if a.optional then return true end
+	if a.kind ~= "key" or a.need ~= "one" then return false end
+	if a.id == "scepter-of-celebras" or a.id == "prison-cell-key" then return true end
+	for _, s in ipairs(a.steps or {}) do
+		if s.kind == "drop" or s.kind == "object" then return s.instance == key end
+		if s.kind == "quest" then return false end
 	end
 	return false
 end
 
-function Dungeons.KeySteps(key)
+function Dungeons.KeyMissing(key)
+	for _, a in ipairs(Dungeons.Attunements(key, LK().PlayerInfo().code)) do
+		if a.open ~= false and not optionalKey(a, key) and (a.kind == "key" or a.kind == "attunement" or itemGuide(a)) and not Dungeons.AttunementState(a).done then return true end
+	end
+	return false
+end
+
+function Dungeons.KeySteps(key, includeClosed)
 	local steps = {}
 	for _, a in ipairs(Dungeons.Attunements(key, LK().PlayerInfo().code)) do
 		local curated = itemGuide(a)
-		if curated and not Dungeons.AttunementState(a).done then
+		if (not includeClosed and a.open == false) or optionalKey(a, key) then
+			-- Closed raids and inside-dropped shortcut/wing keys are never blocking pre-entry steps.
+		elseif curated and not Dungeons.AttunementState(a).done then
 			-- Walk the item's curated chain before entering, stopping when it is obtained.
 			for _, s in ipairs(ns.Guides.Steps(curated)) do
 				steps[#steps + 1] = copyItemStep(s)
@@ -3236,11 +3287,13 @@ function Dungeons.PickupGuide(key)
 		last.goals[#last.goals + 1] = { t = "note", text = Dungeons.StandingLine(w), accent = true }
 	end
 	-- What the run uses that no quest gives (#2338: the Mallet of Zul'Farrak,
-	-- which calls Gahz'rilla): each of the page's `item` entries for this
-	-- character's side that is not in the bags, with its note on how to get it.
+	-- which calls Gahz'rilla) and inside-dropped optional shortcut/wing keys (#5932):
+	-- shown as informational notes on the Enter step rather than blocking pre-entry steps.
 	for _, a in ipairs(Dungeons.Attunements(key, LK().PlayerInfo().code)) do
-		if a.kind == "item" and a.note and not Dungeons.AttunementState(a).done then
-			last.goals[#last.goals + 1] = { t = "note", text = format(L["%s: %s"], a.item and a.item.name or a.name, L[a.note]) }
+		if a.open ~= false and (a.kind == "item" or optionalKey(a, key)) and not Dungeons.AttunementState(a).done then
+			local what = a.item and a.item.name or a.name
+			local text = a.note and format(L["%s: %s"], what, L[a.note]) or format(L["%s (%s)"], what, L["One in the group is enough"])
+			last.goals[#last.goals + 1] = { t = "note", text = text }
 		end
 	end
 	if located(e) then
@@ -3405,11 +3458,11 @@ function Dungeons.PickupsGuide(id)
 			if #skipped > 0 then note(format(L["%s: %s"], name, format(L["Left out because you skipped them: %s"], table.concat(skipped, ", ")))) end
 		end
 		for _, a in ipairs(Dungeons.Attunements(key, side)) do
-			if not Dungeons.AttunementState(a).done then
+			if a.open ~= false and not Dungeons.AttunementState(a).done then
 				local what = a.item and a.item.name or a.name
-				if a.kind == "key" or a.kind == "attunement" then
+				if (a.kind == "key" and not optionalKey(a, key)) or a.kind == "attunement" then
 					note(format(L["%s needs %s: its page has a guide to it."], name, what), true)
-				elseif a.kind == "item" and a.note then
+				elseif a.note then
 					note(format(L["%s: %s"], what, L[a.note]))
 				end
 			end

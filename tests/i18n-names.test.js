@@ -48,7 +48,7 @@ const NAMED_AS_IN_GAME_KNOWN = {
 	zhCN: {
 		'forever/alliance/02-westfall.lua': [157, 263389, 263390],
 		'forever/alliance/04-redridge-mountains.lua': [445, 505],
-		'forever/alliance/30-40/05-arathi-highlands.lua': [247001, 247003, 254797],
+		'forever/alliance/30-40/05-arathi-highlands.lua': [254797],
 		'forever/alliance/30-40/06-badlands.lua': [4846, 4872],
 		'forever/alliance/30-40/06b-desolace.lua': [11560],
 		'forever/alliance/human/01-elwynn-forest.lua': [735],

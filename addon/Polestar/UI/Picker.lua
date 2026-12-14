@@ -963,7 +963,9 @@ local function suggestions(byId, tabs, openIndex)
 end
 
 -- Play next: the top suggestion when it fits the player's level (it has a
--- reason) and is not open in a tab; nothing otherwise (no card, no mark).
+-- reason), is not open in a tab, and the active tab is not already an
+-- unfinished leveling guide whose level range still fits; nothing otherwise
+-- (no card, no mark).
 -- -> { guide, why } | nil
 local playNext
 -- The suggestions on show ({ sugg, why }): P.Render works them out again (on
@@ -972,7 +974,20 @@ local playNext
 -- them (P.Redraw), as ranking every guide each time made garbage.
 local shownSugg
 
-local function playNextOf(sugg, why, openIndex)
+local function playNextOf(sugg, why, openIndex, tabs, active, byId)
+	local cur = tabs and active and tabs[active]
+	local cg = cur and byId and byId[cur.guideId]
+	if cg and categoryOf(cg) == "Leveling" then
+		local st = guideState(cg.id)
+		if st ~= "done" and st ~= "passed" then
+			local G = ns.Guides
+			local player = playerInfo()
+			local level = player and player.level
+			local lo, hi
+			if G and G.Levels then lo, hi = G.Levels(cg, player and player.faction) end
+			if level and lo and level >= lo and level <= (hi or lo) then return nil end
+		end
+	end
 	local g = sugg[1]
 	if g and why[g] and not openIndex[g.id] then return { guide = g, why = why[g] } end
 end
@@ -3037,7 +3052,7 @@ local function render()
 		shownSugg = { sugg = sugg, why = why }
 	end
 	local sugg, why = shownSugg.sugg, shownSugg.why
-	playNext = playNextOf(sugg, why, openIndex)
+	playNext = playNextOf(sugg, why, openIndex, tabs, active, byId)
 	playDrawn = false
 	local y, nf, ng, nc = 8, 0, 0, 0
 	visibleIds = {}

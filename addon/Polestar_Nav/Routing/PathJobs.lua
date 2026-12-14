@@ -486,7 +486,7 @@ local function slices()
 		local isFg = foreground(queue[at])
 		local jobFinish = isFg and fgFinish or bgFinish
 		local jobBudget = isFg and budget or bgBudget
-		if ran and clock() >= jobFinish then
+		if ran and (clock() >= jobFinish or (queue[at].notify ~= nil and clock() - now >= Path.sliceMin)) then
 			break
 		end
 		ran = true
@@ -546,7 +546,11 @@ local function slices()
 				queue[#queue + 1] = job
 			end
 			inHand = nil
-			if job.progress then
+			if job.progress and (job.revision ~= job.progressRev or job.valid ~= job.progressValid
+				or job.radius ~= job.progressRadius or job.capped ~= job.progressCapped
+				or job.unjoined ~= job.progressUnjoined or job.pruned ~= job.progressPruned) then
+				job.progressRev, job.progressValid, job.progressRadius = job.revision, job.valid, job.radius
+				job.progressCapped, job.progressUnjoined, job.progressPruned = job.capped, job.unjoined, job.pruned
 				notify(job, job.progress, job.costs)
 			end
 		end
@@ -809,6 +813,8 @@ function Path.FindMany(map, from, targets, callback, opts, reverse, progress)
 		yards = {},
 		radius = 0,
 		revision = 0,
+		progressRev = 0,
+		progressRadius = 0,
 		callback = callback,
 	})
 end

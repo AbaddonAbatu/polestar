@@ -358,40 +358,47 @@ return {
 	["{npc:467}, at the foot of the tower ramp"] = "{npc:467}, au pied de la rampe de la tour",
 
 	-- Step 62: Gryan Stoutmantle
-	-- {npc:234} Gryan Stoutmantle · {area:1581} The Deadmines · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
-	["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Retournez au nord voir {npc:234}. Pour votre expédition dans {area:1581}, il vous envoie ensuite après {npc:639}, et {npc:820}, à côté de lui au sommet de la tour, demande {quest:214}. Cherchez un groupe maintenant si vous n'en avez pas encore.",
+	-- {npc:234} Gryan Stoutmantle
+	["Back north to {npc:234}."] = "",
+
+	-- Step 63: The Deadmines quests
+	-- {area:1581} The Deadmines
+	["{area:1581} quests"] = "Quêtes de {area:1581}",
+	-- {area:1581} The Deadmines · {npc:234} Gryan Stoutmantle · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
+	-- was: ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Retournez au nord voir {npc:234}. Pour votre expédition dans {area:1581}, il vous envoie ensuite après {npc:639}, et {npc:820}, à côté de lui au sommet de la tour, demande {quest:214}. Cherchez un groupe maintenant si vous n'en avez pas encore."
+	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "",
 	-- {npc:820} Scout Riell
 	["{npc:820}, at the top of the tower"] = "{npc:820}, au sommet de la tour",
 
-	-- Step 63: The Deadmines
+	-- Step 64: The Deadmines
 	-- {area:1581} The Deadmines · {area:20} Moonbrook · {quest:214} Red Silk Bandanas · {npc:639} Edwin VanCleef · {zone:1453} Stormwind
 	["{area:1581} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its door is the mine below {area:20}, where the traitor led you: the portal is at the far end of the mine's tunnels.\nInside: the Defias drop the {quest:214}, and {npc:639} waits on the ship at the end. Open the Unsent Letter he drops: its quest goes to {zone:1453}, where this guide hands it in."] = "{area:1581} est un donjon pour un groupe de cinq, vers les niveaux 17 à 24, et une expédition complète prend environ une heure. Sa porte est la mine sous {area:20}, où le traître vous a mené : le portail se trouve tout au fond des tunnels de la mine.\nÀ l'intérieur : les Défias lâchent les {quest:214}, et {npc:639} attend sur le navire, tout au bout. Ouvrez la Lettre non envoyée qu'il laisse tomber : sa quête mène à {zone:1453}, où ce guide la rend.",
 	-- {item:915} Red Silk Bandana
 	["{item:915}: the Defias"] = "{item:915} : les Défias",
 
-	-- Step 64: Gryan Stoutmantle
+	-- Step 65: Gryan Stoutmantle
 	-- {area:108} Sentinel Hill · {npc:234} Gryan Stoutmantle
 	["Out of the mine and north up the road to {area:108}: {npc:234} stands at the top of the tower."] = "Sortez de la mine et remontez la route au nord jusqu'à {area:108} : {npc:234} se tient au sommet de la tour.",
 
-	-- Step 65: Scout Riell
+	-- Step 66: Scout Riell
 	-- {npc:820} Scout Riell · {area:108} Sentinel Hill
 	["{npc:820} keeps watch at the top of the {area:108} tower."] = "{npc:820} monte la garde au sommet de la tour de {area:108}.",
 
-	-- Step 66: Fly to Lakeshire
+	-- Step 67: Fly to Lakeshire
 	-- {area:69} Lakeshire
 	["Fly to {area:69}"] = "Prendre un vol pour {area:69}",
 
-	-- Step 67: Sentinel Hill
+	-- Step 68: Sentinel Hill
 	-- {npc:234} Gryan Stoutmantle
 	["Back north to {npc:234} and the gryphons."] = "Retournez au nord voir {npc:234} et les griffons.",
 
-	-- Step 68: Lakeshire
+	-- Step 69: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:344} Magistrate Solomon
 	["From the gryphons, over the bridge into town: {npc:415} by the smithy, {npc:344} in the town hall."] = "Depuis les griffons, traversez le pont pour entrer en ville : {npc:415} près de la forge, {npc:344} dans l'hôtel de ville.",
 	-- {npc:344} Magistrate Solomon
 	["{npc:344}, in the town hall"] = "{npc:344}, dans l'hôtel de ville",
 
-	-- Step 69: Redridge Canyons
+	-- Step 70: Redridge Canyons
 	-- {spell:133} Fireball
 	-- plural, as words: Redridge Brutes = {npc:426} Redridge Brute · Iron Pikes = {item:2856} Iron Pike · Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["Redridge Brutes and Mystics hold the hills north and north-west of town; both carry the Iron Pikes and Rivets. Black Dragon Whelps nest in the same hills.\nCareful: The whelps cast {spell:133} from range, and the gnolls run for help at low health."] = "Des Brutes des Carmines et des Mystiques des Carmines tiennent les collines au nord et au nord-ouest de la ville ; les deux portent les Piques en fer et les rivets. Des Dragonnets noirs nichent dans les mêmes collines.\nAttention : les dragonnets lancent {spell:133} à distance, et les gnolls fuient chercher de l'aide quand ils sont blessés.",
@@ -399,20 +406,20 @@ return {
 	-- plural, as words: Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["{item:1221}: Black Dragon Whelps"] = "{item:1221} : Dragonnets noirs",
 
-	-- Step 70: Lakeshire
+	-- Step 71: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:341} Foreman Oslow · {npc:381} Dockmaster Baren
 	["Back down into town: {npc:415} by the smithy, {npc:341} at the north end of the bridge, {npc:381} on the docks."] = "Redescendez en ville : {npc:415} près de la forge, {npc:341} à l'extrémité nord du pont, {npc:381} sur les quais.",
 	-- {npc:381} Dockmaster Baren
 	["{npc:381}, on the docks: the murlocs are for your next Redridge visit"] = "{npc:381}, sur les quais : les murlocs sont pour votre prochaine visite dans les Carmines",
 
-	-- Step 71: Fly to Stormwind
+	-- Step 72: Fly to Stormwind
 	-- {area:442} Auberdine · {zone:1439} Darkshore · {zone:1453} Stormwind
 	-- was: ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "Retour à {area:442} pour les boucles du sud de {zone:1439} : le griffon jusqu'à {zone:1453}, puis le bateau au port. Pierre de foyer disponible (liée à {area:442} depuis votre première visite à {zone:1439}) ? Utilisez-la plutôt : ces étapes disparaissent dès que vous êtes à {zone:1439}."
 	["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. The hearthstone is bound in {area:442} since the first {zone:1439} visit, and these steps drop once you are in {zone:1439}."] = "",
 	-- {area:69} Lakeshire
 	["{area:69} flight master"] = "Maître de vol de {area:69}",
 
-	-- Step 73: Baros Alexston
+	-- Step 74: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square · {object:28027} Dwarven District
 	["{npc:1646} stands at the east side of {object:2098}, on the way from the {object:28027} to the harbour."] = "{npc:1646} se tient du côté est de {object:2098}, sur le chemin entre {object:28027} et le port.",
 	-- {npc:1646} Baros Alexston · {area:442} Auberdine
@@ -420,37 +427,38 @@ return {
 	-- {npc:3649} Thundris Windweaver
 	["For {npc:3649}, where the boat lands"] = "Pour {npc:3649}, là où accoste le bateau",
 
-	-- Step 74: Baros Alexston
+	-- Step 75: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square
 	["Thundris' letter is already with {npc:1646}: his reply waits at the east side of {object:2098}."] = "La lettre de Thundris est déjà chez {npc:1646} : sa réponse attend du côté est de {object:2098}.",
 
-	-- Step 75: Gazin Tenorm
+	-- Step 76: Gazin Tenorm
 	-- {npc:6173} Gazin Tenorm · {npc:6171} Duthorian Rall · {object:2098} Cathedral Square
 	["{npc:6173} and {npc:6171} are in the Cathedral of Light, on {object:2098}, on the way to the harbour."] = "{npc:6173} et {npc:6171} sont dans la Cathédrale de la Lumière, sur {object:2098}, sur le chemin du port.",
 	["Cathedral of Light"] = "Cathédrale de la Lumière",
 	-- {npc:6171} Duthorian Rall
 	["{npc:6171}: Redemption"] = "{npc:6171} : Rédemption",
 
-	-- Step 76: Class trainer
+	-- Step 77: Class trainer
 	["Class trainer"] = "Maître de classe",
 	-- {object:2100} Old Town · {object:2101} Mage Quarter · {object:28027} Dwarven District
 	["Train on the way to the harbour: {object:2100} (Warriors, Rogues), the Cathedral of Light (Paladins, Priests), the {object:2101} (Mages, Warlocks), the {object:28027} (Hunters)."] = "Entraînez-vous en chemin vers le port : {object:2100} (Guerriers, Voleurs), la Cathédrale de la Lumière (Paladins, Prêtres), {object:2101} (Mages, Démonistes), {object:28027} (Chasseurs).",
 
-	-- Step 77: Baros Alexston
+	-- Step 78: Baros Alexston
 	-- {npc:1646} Baros Alexston · {quest:389} Bazil Thredd · {area:717} Stockade
 	["{npc:1646}, the city architect, is on your way west to the harbour. His next errand, {quest:389}, leads into the {area:717}: it is for a {area:717} run at about 29, so leave it unless you chose that dungeon."] = "{npc:1646}, l'architecte de la ville, se trouve sur votre chemin vers le port, à l'ouest. Sa mission suivante, {quest:389}, mène dans {area:717} : elle est faite pour une expédition dans {area:717} vers le niveau 29, alors laissez-la, sauf si vous avez choisi ce donjon.",
 
-	-- Step 78: Baros Alexston
+	-- Step 79: Baros Alexston
 	-- {area:717} Stockade · {zone:1453} Stormwind
 	["For your {area:717} run, later in {zone:1453}: keep it until then."] = "Pour votre expédition dans {area:717}, plus tard à {zone:1453} : gardez-la jusque-là.",
 	-- {npc:1646} Baros Alexston · {npc:1719} Warden Thelwater · {area:717} Stockade
 	["{npc:1646}: for {npc:1719}, at the {area:717}'s gate"] = "{npc:1646} : pour {npc:1719}, à l'entrée de {area:717}",
 
-	-- Step 79: Argos Nightwhisper
+	-- Step 80: Argos Nightwhisper
 	-- {npc:4984} Argos Nightwhisper · {npc:8997} Gershala Nightwhisper · {area:442} Auberdine
 	["On the way to the harbour: {npc:4984}'s message goes to {npc:8997} in {area:442}, beside Terenthis, where the boat lands."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Retournez au nord voir {npc:234}. Pour votre expédition dans {area:1581}, il vous envoie ensuite après {npc:639}, et {npc:820}, à côté de lui au sommet de la tour, demande {quest:214}. Cherchez un groupe maintenant si vous n'en avez pas encore.",
 	-- ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "Retour à {area:442} pour les boucles du sud de {zone:1439} : le griffon jusqu'à {zone:1453}, puis le bateau au port. Pierre de foyer disponible (liée à {area:442} depuis votre première visite à {zone:1439}) ? Utilisez-la plutôt : ces étapes disparaissent dès que vous êtes à {zone:1439}.",
 	-- ["Back toward town, swim east from the bridge into {area:68}; the chest lies on the lake bed beside a sunken boat. Murloc Flesheaters and Tidecallers line the south shore around it: any of them can carry a {item:1467}."] = "En revenant vers la ville, nagez vers l'est depuis le pont dans le {area:68} ; le coffre repose au fond du lac à côté d'une barque coulée. Des Dévoreurs murlocs et des Mande-flots murlocs bordent la rive sud autour : n'importe lequel peut porter un {item:1467}.",
 	-- ["No Defias Brotherhood from Wiley (it starts with {npc:234}'s letter in {zone:1436}): skip {zone:1436}. North along the road from {area:87} to {zone:1453}: {npc:466} sits on his horse at the far end of the bridge outside the main gate. Then the gryphons in the {object:2096}, back to {area:69}."] = "Pas de Confrérie défias chez Wiley (elle commence avec la lettre de {npc:234} à {zone:1436}) : passez {zone:1436}. Au nord par la route, de {area:87} jusqu'à {zone:1453} : {npc:466} est à cheval au bout du pont, devant la porte principale. Puis les griffons de {object:2096}, retour à {area:69}.",

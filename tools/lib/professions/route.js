@@ -1246,7 +1246,8 @@ function routeGuide(name, data, opts = {}) {
 				away = true;
 			} else if (learn === 'item') {
 				const by = !e.inBags && (route.recipes || {})[r.recipeItem];
-				if (by) sellerSteps('recipe', r.recipeItem, by, { also: unknown, tip: by.note || null });
+				const sideBy = by && e.only ? { [e.only]: by[e.only], note: by.note } : by;
+				if (sideBy) sellerSteps('recipe', r.recipeItem, sideBy, { also: unknown, tip: sideBy.note || null });
 				step('learn', `Use ${itemName(r.recipeItem)}`, { also: unknown, only: only(), lines: [`  use ${r.recipeItem}`] });
 				away = true;
 			}

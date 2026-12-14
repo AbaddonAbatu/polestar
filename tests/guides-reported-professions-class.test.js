@@ -549,6 +549,7 @@ test('side guides: no step sends a character to an NPC of the other faction (#24
 			for (const goal of step.goals) {
 				const n = goal.npc && goal.t !== 'kill' && refData().npcs[goal.npc];
 				if (!n || (n.faction !== 'A' && n.faction !== 'H')) continue;
+				if (goal.t === 'talk' && goal.quest && (refData().quests[goal.quest]?.objectives || []).some((o) => o.type === 'talk' && o.id === goal.npc)) continue;
 				const own = n.faction === 'A' ? 'Alliance' : 'Horde';
 				const set = applicable([head, step.only, goal.only]);
 				const others = set.factions.includes(own === 'Alliance' ? 'Horde' : 'Alliance') ? set.races.filter((r) => (SIDE[r] ? SIDE[r] !== own : r === 'Skyborne')) : [];
@@ -897,6 +898,7 @@ test('Bear Form approaches follow completed visits without dropping carried work
 	const zones = new Data({ zones: {
 		1450: { id: 1450, name: 'Moonglade' }, 1457: { id: 1457, name: 'Darnassus' },
 		1416: { id: 1416, name: 'Alterac Mountains' }, 1412: { id: 1412, name: 'Mulgore' },
+		2521: { id: 2521, name: 'Zephras Isle' },
 	} });
 	const islandStates = [
 		['chain untaken', [], [], false],

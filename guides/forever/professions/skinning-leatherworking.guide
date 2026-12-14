@@ -1549,13 +1549,6 @@ step Buy Pattern: Turtle Scale Gloves · Pratt McGrubben
   only Alliance
   buy 8385 x1 npc 7852
 
-step Buy Pattern: Turtle Scale Gloves · Jangdor Swiftstrider
-  when spec 10660
-  when !knows 10660
-  when !knows 10509
-  only Horde
-  buy 8385 x1 npc 7854
-
 step Use Pattern: Turtle Scale Gloves
   when spec 10660
   when !knows 10660
@@ -1988,13 +1981,6 @@ step Craft 2 Turtle Scale Breastplates
   when !has 8189 x2
   only Horde
   craft 10511 x2
-
-step Buy Pattern: Turtle Scale Gloves · Pratt McGrubben
-  when spec 10660
-  when !knows 10660
-  when !knows 10509
-  only Alliance
-  buy 8385 x1 npc 7852
 
 step Buy Pattern: Turtle Scale Gloves · Jangdor Swiftstrider
   when spec 10660
