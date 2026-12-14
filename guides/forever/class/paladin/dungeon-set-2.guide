@@ -75,7 +75,7 @@ step Deliana: A Supernatural Device
   tip Bring the samples, 20 gold and your Lightforge Bracers: a rare drop from the mobs of Scholomance and Stratholme, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16722 quest 84150.2 map 1422 @69.7,73.2 live  -- Lightforge Bracers
-  turnin 84150
+  turnin 84150 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -84,7 +84,7 @@ step Mokvar: A Supernatural Device
   tip Bring the samples, 20 gold and your Lightforge Bracers: a rare drop from the mobs of Scholomance and Stratholme, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16722 quest 97411.2 map 1422 @69.7,73.2 live  -- Lightforge Bracers
-  turnin 97411
+  turnin 97411 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -166,7 +166,7 @@ step Deliana: Just Compensation
   accept 84166
   collect 16723 quest 84166.1 map 1423 @41.6,16 live  -- Lightforge Belt
   collect 16724 quest 84166.2 map 1423 @26.6,10.6 live  -- Lightforge Gauntlets
-  turnin 84166
+  turnin 84166 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -178,7 +178,7 @@ step Mokvar: Just Compensation
   accept 97412
   collect 16723 quest 97412.1 map 1423 @41.6,16 live  -- Lightforge Belt
   collect 16724 quest 97412.2 map 1423 @26.6,10.6 live  -- Lightforge Gauntlets
-  turnin 97412
+  turnin 97412 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -305,7 +305,7 @@ step Deliana: Bodley's Unfortunate Fate
   collect 16725 quest 84182.1 map 1423 @26.6,10.6 live  -- Lightforge Boots
   collect 16728 quest 84182.2 map 1423 @41.6,16 live  -- Lightforge Legplates
   collect 16729 quest 84182.3 map 1427 @34.8,85.3 live  -- Lightforge Spaulders
-  turnin 84182
+  turnin 84182 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -316,7 +316,7 @@ step Mokvar: Bodley's Unfortunate Fate
   collect 16725 quest 97413.1 map 1423 @26.6,10.6 live  -- Lightforge Boots
   collect 16728 quest 97413.2 map 1423 @41.6,16 live  -- Lightforge Legplates
   collect 16729 quest 97413.3 map 1427 @34.8,85.3 live  -- Lightforge Spaulders
-  turnin 97413
+  turnin 97413 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -517,7 +517,7 @@ step Deliana: Saving the Best for Last
   accept 84198
   collect 16727 quest 84198.1 map 1422 @69.7,73.2 live  -- Lightforge Helm
   collect 16726 quest 84198.2 map 1427 @34.8,85.3 live  -- Lightforge Breastplate
-  turnin 84198
+  turnin 84198 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -529,4 +529,4 @@ step Mokvar: Saving the Best for Last
   accept 97414
   collect 16727 quest 97414.1 map 1422 @69.7,73.2 live  -- Lightforge Helm
   collect 16726 quest 97414.2 map 1427 @34.8,85.3 live  -- Lightforge Breastplate
-  turnin 97414
+  turnin 97414 npc 230317 map 1454 @34.7,38.1 live

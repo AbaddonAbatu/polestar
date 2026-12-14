@@ -75,7 +75,7 @@ step Deliana: A Supernatural Device
   tip Bring the samples, 20 gold and your Bracers of Valor: a rare drop from the mobs of Blackrock Spire, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16735 quest 84154.2 map 1427 @34.8,85.3 live  -- Bracers of Valor
-  turnin 84154
+  turnin 84154 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -84,7 +84,7 @@ step Mokvar: A Supernatural Device
   tip Bring the samples, 20 gold and your Bracers of Valor: a rare drop from the mobs of Blackrock Spire, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16735 quest 84162.2 map 1427 @34.8,85.3 live  -- Bracers of Valor
-  turnin 84162
+  turnin 84162 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -166,7 +166,7 @@ step Deliana: Just Compensation
   accept 84170
   collect 16736 quest 84170.1 map 1423 @26.6,10.6 live  -- Belt of Valor
   collect 16737 quest 84170.2 map 1423 @41.6,16 live  -- Gauntlets of Valor
-  turnin 84170
+  turnin 84170 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -178,7 +178,7 @@ step Mokvar: Just Compensation
   accept 84178
   collect 16736 quest 84178.1 map 1423 @26.6,10.6 live  -- Belt of Valor
   collect 16737 quest 84178.2 map 1423 @41.6,16 live  -- Gauntlets of Valor
-  turnin 84178
+  turnin 84178 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -305,7 +305,7 @@ step Deliana: Bodley's Unfortunate Fate
   collect 16734 quest 84186.1 map 1422 @69.7,73.2 live  -- Boots of Valor
   collect 16732 quest 84186.2 map 1423 @41.6,16 live  -- Legplates of Valor
   collect 16733 quest 84186.3 map 1427 @34.8,85.3 live  -- Spaulders of Valor
-  turnin 84186
+  turnin 84186 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -316,7 +316,7 @@ step Mokvar: Bodley's Unfortunate Fate
   collect 16734 quest 84194.1 map 1422 @69.7,73.2 live  -- Boots of Valor
   collect 16732 quest 84194.2 map 1423 @41.6,16 live  -- Legplates of Valor
   collect 16733 quest 84194.3 map 1427 @34.8,85.3 live  -- Spaulders of Valor
-  turnin 84194
+  turnin 84194 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -517,7 +517,7 @@ step Deliana: Saving the Best for Last
   accept 84202
   collect 16731 quest 84202.1 map 1422 @69.7,73.2 live  -- Helm of Valor
   collect 16730 quest 84202.2 map 1427 @34.8,85.3 live  -- Breastplate of Valor
-  turnin 84202
+  turnin 84202 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -529,4 +529,4 @@ step Mokvar: Saving the Best for Last
   accept 84210
   collect 16731 quest 84210.1 map 1422 @69.7,73.2 live  -- Helm of Valor
   collect 16730 quest 84210.2 map 1427 @34.8,85.3 live  -- Breastplate of Valor
-  turnin 84210
+  turnin 84210 npc 230317 map 1454 @34.7,38.1 live

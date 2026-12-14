@@ -74,7 +74,7 @@ step Deliana: A Supernatural Device
   tip Bring the samples, 20 gold and your Dreadmist Bracers: a rare drop from the mobs of Blackrock Spire, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16703 quest 84153.2 map 1427 @34.8,85.3 live  -- Dreadmist Bracers
-  turnin 84153
+  turnin 84153 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -83,7 +83,7 @@ step Mokvar: A Supernatural Device
   tip Bring the samples, 20 gold and your Dreadmist Bracers: a rare drop from the mobs of Blackrock Spire, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16703 quest 84161.2 map 1427 @34.8,85.3 live  -- Dreadmist Bracers
-  turnin 84161
+  turnin 84161 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -165,7 +165,7 @@ step Deliana: Just Compensation
   accept 84169
   collect 16702 quest 84169.1 map 1423 @41.6,16 live  -- Dreadmist Belt
   collect 16705 quest 84169.2 map 1422 @69.7,73.2 live  -- Dreadmist Wraps
-  turnin 84169
+  turnin 84169 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -177,7 +177,7 @@ step Mokvar: Just Compensation
   accept 84177
   collect 16702 quest 84177.1 map 1423 @41.6,16 live  -- Dreadmist Belt
   collect 16705 quest 84177.2 map 1422 @69.7,73.2 live  -- Dreadmist Wraps
-  turnin 84177
+  turnin 84177 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -304,7 +304,7 @@ step Deliana: Bodley's Unfortunate Fate
   collect 16704 quest 84185.1 map 1423 @41.6,16 live  -- Dreadmist Sandals
   collect 16699 quest 84185.2 map 1423 @41.6,16 live  -- Dreadmist Leggings
   collect 16701 quest 84185.3 map 1422 @69.7,73.2 live  -- Dreadmist Mantle
-  turnin 84185
+  turnin 84185 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -315,7 +315,7 @@ step Mokvar: Bodley's Unfortunate Fate
   collect 16704 quest 84193.1 map 1423 @41.6,16 live  -- Dreadmist Sandals
   collect 16699 quest 84193.2 map 1423 @41.6,16 live  -- Dreadmist Leggings
   collect 16701 quest 84193.3 map 1422 @69.7,73.2 live  -- Dreadmist Mantle
-  turnin 84193
+  turnin 84193 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -516,7 +516,7 @@ step Deliana: Saving the Best for Last
   accept 84201
   collect 16698 quest 84201.1 map 1422 @69.7,73.2 live  -- Dreadmist Mask
   collect 16700 quest 84201.2 map 1427 @34.8,85.3 live  -- Dreadmist Robe
-  turnin 84201
+  turnin 84201 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -528,4 +528,4 @@ step Mokvar: Saving the Best for Last
   accept 84209
   collect 16698 quest 84209.1 map 1422 @69.7,73.2 live  -- Dreadmist Mask
   collect 16700 quest 84209.2 map 1427 @34.8,85.3 live  -- Dreadmist Robe
-  turnin 84209
+  turnin 84209 npc 230317 map 1454 @34.7,38.1 live

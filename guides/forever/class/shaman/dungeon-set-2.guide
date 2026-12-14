@@ -75,7 +75,7 @@ step Deliana: A Supernatural Device
   tip Bring the samples, 20 gold and your Bindings of Elements: a rare drop from the mobs of Stratholme and Scholomance, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16671 quest 97447.2 map 1423 @41.6,16 live  -- Bindings of Elements
-  turnin 97447
+  turnin 97447 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -84,7 +84,7 @@ step Mokvar: A Supernatural Device
   tip Bring the samples, 20 gold and your Bindings of Elements: a rare drop from the mobs of Stratholme and Scholomance, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16671 quest 84160.2 map 1423 @41.6,16 live  -- Bindings of Elements
-  turnin 84160
+  turnin 84160 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -166,7 +166,7 @@ step Deliana: Just Compensation
   accept 97448
   collect 16673 quest 97448.1 map 1427 @34.8,85.3 live  -- Cord of Elements
   collect 16672 quest 97448.2 map 1427 @34.8,85.3 live  -- Gauntlets of Elements
-  turnin 97448
+  turnin 97448 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -178,7 +178,7 @@ step Mokvar: Just Compensation
   accept 84176
   collect 16673 quest 84176.1 map 1427 @34.8,85.3 live  -- Cord of Elements
   collect 16672 quest 84176.2 map 1427 @34.8,85.3 live  -- Gauntlets of Elements
-  turnin 84176
+  turnin 84176 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -305,7 +305,7 @@ step Deliana: Bodley's Unfortunate Fate
   collect 16670 quest 97449.1 map 1427 @34.8,85.3 live  -- Boots of Elements
   collect 16668 quest 97449.2 map 1423 @41.6,16 live  -- Kilt of Elements
   collect 16669 quest 97449.3 map 1427 @34.8,85.3 live  -- Pauldrons of Elements
-  turnin 97449
+  turnin 97449 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -316,7 +316,7 @@ step Mokvar: Bodley's Unfortunate Fate
   collect 16670 quest 84192.1 map 1427 @34.8,85.3 live  -- Boots of Elements
   collect 16668 quest 84192.2 map 1423 @41.6,16 live  -- Kilt of Elements
   collect 16669 quest 84192.3 map 1427 @34.8,85.3 live  -- Pauldrons of Elements
-  turnin 84192
+  turnin 84192 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -517,7 +517,7 @@ step Deliana: Saving the Best for Last
   accept 97450
   collect 16667 quest 97450.1 map 1422 @69.7,73.2 live  -- Coif of Elements
   collect 16666 quest 97450.2 map 1427 @34.8,85.3 live  -- Vest of Elements
-  turnin 97450
+  turnin 97450 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -529,4 +529,4 @@ step Mokvar: Saving the Best for Last
   accept 84208
   collect 16667 quest 84208.1 map 1422 @69.7,73.2 live  -- Coif of Elements
   collect 16666 quest 84208.2 map 1427 @34.8,85.3 live  -- Vest of Elements
-  turnin 84208
+  turnin 84208 npc 230317 map 1454 @34.7,38.1 live

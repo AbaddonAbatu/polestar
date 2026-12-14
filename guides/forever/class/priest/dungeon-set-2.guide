@@ -75,7 +75,7 @@ step Deliana: A Supernatural Device
   tip Bring the samples, 20 gold and your Devout Bracers: a rare drop from the mobs of Stratholme, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16697 quest 84151.2 map 1423 @26.6,10.6 live  -- Devout Bracers
-  turnin 84151
+  turnin 84151 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -84,7 +84,7 @@ step Mokvar: A Supernatural Device
   tip Bring the samples, 20 gold and your Devout Bracers: a rare drop from the mobs of Stratholme, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16697 quest 84158.2 map 1423 @26.6,10.6 live  -- Devout Bracers
-  turnin 84158
+  turnin 84158 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -166,7 +166,7 @@ step Deliana: Just Compensation
   accept 84167
   collect 16696 quest 84167.1 map 1427 @34.8,85.3 live  -- Devout Belt
   collect 16692 quest 84167.2 map 1423 @26.6,10.6 live  -- Devout Gloves
-  turnin 84167
+  turnin 84167 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -178,7 +178,7 @@ step Mokvar: Just Compensation
   accept 84174
   collect 16696 quest 84174.1 map 1427 @34.8,85.3 live  -- Devout Belt
   collect 16692 quest 84174.2 map 1423 @26.6,10.6 live  -- Devout Gloves
-  turnin 84174
+  turnin 84174 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -305,7 +305,7 @@ step Deliana: Bodley's Unfortunate Fate
   collect 16691 quest 84183.1 map 1423 @41.6,16 live  -- Devout Sandals
   collect 16694 quest 84183.2 map 1423 @41.6,16 live  -- Devout Skirt
   collect 16695 quest 84183.3 map 1427 @34.8,85.3 live  -- Devout Mantle
-  turnin 84183
+  turnin 84183 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -316,7 +316,7 @@ step Mokvar: Bodley's Unfortunate Fate
   collect 16691 quest 84190.1 map 1423 @41.6,16 live  -- Devout Sandals
   collect 16694 quest 84190.2 map 1423 @41.6,16 live  -- Devout Skirt
   collect 16695 quest 84190.3 map 1427 @34.8,85.3 live  -- Devout Mantle
-  turnin 84190
+  turnin 84190 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -518,7 +518,7 @@ step Deliana: Saving the Best for Last
   accept 84199
   collect 16693 quest 84199.1 map 1422 @69.7,73.2 live  -- Devout Crown
   collect 16690 quest 84199.2 map 1427 @34.8,85.3 live  -- Devout Robe
-  turnin 84199
+  turnin 84199 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -530,4 +530,4 @@ step Mokvar: Saving the Best for Last
   accept 84206
   collect 16693 quest 84206.1 map 1422 @69.7,73.2 live  -- Devout Crown
   collect 16690 quest 84206.2 map 1427 @34.8,85.3 live  -- Devout Robe
-  turnin 84206
+  turnin 84206 npc 230317 map 1454 @34.7,38.1 live

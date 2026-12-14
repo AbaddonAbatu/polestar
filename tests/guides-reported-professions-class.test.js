@@ -1563,7 +1563,10 @@ test('#6315: Dungeon Set 2 points missing armor pieces to their dungeon and fini
 			const msg = file + ': ' + goal.itemName + ' for ' + goal.quest;
 			assert.ok(atDoor(goal, destinations.get(goal.item)), msg);
 			const handin = step.goals.find((g) => g.t === 'turnin' && g.quest === goal.quest);
-			assert.ok(handin && (handin.map === 1455 || handin.map === 1454), msg + ' returns to the capital');
+			const alliance = step.only.factions.includes('Alliance');
+			assert.ok(handin, msg + ' has a hand-in');
+			assert.deepEqual([handin.map, handin.npc, handin.x, handin.y],
+				alliance ? [1455, 230319, 43.6, 52.7] : [1454, 230317, 34.7, 38.1], msg + ' returns to its quest giver');
 		}
 	}
 });

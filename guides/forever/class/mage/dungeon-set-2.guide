@@ -74,7 +74,7 @@ step Deliana: A Supernatural Device
   tip Bring the samples, 20 gold and your Magister's Bindings: a rare drop from the mobs of Blackrock Spire, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16683 quest 84149.2 map 1427 @34.8,85.3 live  -- Magister's Bindings
-  turnin 84149
+  turnin 84149 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -83,7 +83,7 @@ step Mokvar: A Supernatural Device
   tip Bring the samples, 20 gold and your Magister's Bindings: a rare drop from the mobs of Blackrock Spire, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 59
   collect 16683 quest 84157.2 map 1427 @34.8,85.3 live  -- Magister's Bindings
-  turnin 84157
+  turnin 84157 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -165,7 +165,7 @@ step Deliana: Just Compensation
   accept 84165
   collect 16685 quest 84165.1 map 1423 @26.6,10.6 live  -- Magister's Belt
   collect 16684 quest 84165.2 map 1422 @69.7,73.2 live  -- Magister's Gloves
-  turnin 84165
+  turnin 84165 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -177,7 +177,7 @@ step Mokvar: Just Compensation
   accept 84173
   collect 16685 quest 84173.1 map 1423 @26.6,10.6 live  -- Magister's Belt
   collect 16684 quest 84173.2 map 1422 @69.7,73.2 live  -- Magister's Gloves
-  turnin 84173
+  turnin 84173 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -304,7 +304,7 @@ step Deliana: Bodley's Unfortunate Fate
   collect 16682 quest 84181.1 map 1423 @26.6,10.6 live  -- Magister's Boots
   collect 16687 quest 84181.2 map 1423 @41.6,16 live  -- Magister's Leggings
   collect 16689 quest 84181.3 map 1422 @69.7,73.2 live  -- Magister's Mantle
-  turnin 84181
+  turnin 84181 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -315,7 +315,7 @@ step Mokvar: Bodley's Unfortunate Fate
   collect 16682 quest 84189.1 map 1423 @26.6,10.6 live  -- Magister's Boots
   collect 16687 quest 84189.2 map 1423 @41.6,16 live  -- Magister's Leggings
   collect 16689 quest 84189.3 map 1422 @69.7,73.2 live  -- Magister's Mantle
-  turnin 84189
+  turnin 84189 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -517,7 +517,7 @@ step Deliana: Saving the Best for Last
   accept 84197
   collect 16686 quest 84197.1 map 1422 @69.7,73.2 live  -- Magister's Crown
   collect 16688 quest 84197.2 map 1427 @34.8,85.3 live  -- Magister's Robes
-  turnin 84197
+  turnin 84197 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -529,4 +529,4 @@ step Mokvar: Saving the Best for Last
   accept 84205
   collect 16686 quest 84205.1 map 1422 @69.7,73.2 live  -- Magister's Crown
   collect 16688 quest 84205.2 map 1427 @34.8,85.3 live  -- Magister's Robes
-  turnin 84205
+  turnin 84205 npc 230317 map 1454 @34.7,38.1 live
