@@ -940,13 +940,14 @@ end
 function CT.ShowCard(m)
 	if (ns.LiteMode and ns.LiteMode()) or not (m and window()) then return false end
 	if not f then build() end
-	local wasShown = f:IsShown() and CT.current ~= nil
+	-- Shown as a frame, or as its line in super compact's notices (CT.Line).
+	local wasShown = CT.current ~= nil and (f:IsShown() or CT.Line() ~= nil)
 	CT.current = m
 	fillCard(f, m)
 	CT.Place(not wasShown)
 	relayout()
 	if f.psLine then CT.LineLayout() end
-	if not wasShown and f:IsShown() and not m.quiet then
+	if not wasShown and (f:IsShown() or CT.Line() ~= nil) and not m.quiet then
 		local C = CC()
 		if ns.Get("ui.classCardSound") and C.GameSoundOn() then
 			pcall(ns.PlaySound, (SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_COMPLETE) or 878, "SFX")
