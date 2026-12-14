@@ -246,6 +246,9 @@ return {
 	-- {area:131} Kharanos
 	-- plural, as words: Crag Boars = {npc:1125} Crag Boar · Young Black Bears = {npc:1128} Young Black Bear
 	["Crag Boars and Young Black Bears roam the fields from Rumbleshot's camp north-east to {area:131} and the depot: kill them on the walk back."] = "Los jabalíes de los riscos y los osos negros jóvenes recorren los campos desde el campamento de Retumbatiro al noreste hasta {area:131} y el depósito: mátalos en el camino de vuelta.",
+	-- {item:2886} Crag Boar Rib · {area:131} Kharanos
+	-- plural, as words: Crag Boars = {npc:1125} Crag Boar · Large Crag Boars = {npc:1126} Large Crag Boar
+	["{item:2886}: Crag Boars and Large Crag Boars north-west of {area:131}"] = "",
 
 	-- Step 40: Mountaineer Dolf
 	-- {npc:12427} Mountaineer Dolf · {area:131} Kharanos · {spell:613} Lesser Heal · {spell:1243} Power Word: Fortitude
@@ -381,7 +384,7 @@ return {
 	-- Step 66: Taming the Beast
 	-- {item:15908} Taming Rod · {area:131} Kharanos
 	-- plural, as words: Large Crag Boars = {npc:1126} Large Crag Boar · Snow Leopards = {npc:1201} Snow Leopard · Ice Claw Bears = {npc:1196} Ice Claw Bear
-	["Each of Grif Wildheart's quests comes with a {item:15908} for the beast he names, and the rod goes back to him at the {area:131} smithy. Large Crag Boars, Snow Leopards and Ice Claw Bears all roam the fields just south and east of {area:131}."] = "",
+	["Each of Grif Wildheart's quests comes with a {item:15908} for the beast he names, and the rod goes back to him at the {area:131} smithy. Large Crag Boars, Snow Leopards and Ice Claw Bears all roam the fields just south and east of {area:131}."] = "Cada misión de Grif Corazón Salvaje viene con una {item:15908} para la bestia que nombra, y la vara vuelve a él en la herrería de {area:131}. Los jabalíes del risco grandes, los leopardos de las nieves y los osos zarpahelada recorren los campos justo al sur y al este de {area:131}.",
 	-- {npc:1231} Grif Wildheart
 	["{npc:1231}, at the smithy"] = "{npc:1231}, en la herrería",
 	-- {npc:1126} Large Crag Boar · {item:15908} Taming Rod
@@ -487,9 +490,9 @@ return {
 	-- {item:3173} Bear Meat
 	-- plural, as words: Elder Black Bears = {npc:1186} Elder Black Bear
 	["{item:3173}: Elder Black Bears"] = "{item:3173}: osos negros mayores",
-	-- {item:3174} Spider Ichor
+	-- {item:3174} Spider Ichor · {area:144} Thelsamar
 	-- plural, as words: Forest Lurkers = {npc:1195} Forest Lurker
-	["{item:3174}: Forest Lurkers"] = "{item:3174}: rondadoras del bosque",
+	["{item:3174}: Forest Lurkers west of {area:144}"] = "",
 	-- {npc:5413} Furen Longbeard · {zone:1453} Stormwind
 	["{npc:5413} in {zone:1453} takes it"] = "La recibe {npc:5413} en {zone:1453}",
 
@@ -565,9 +568,9 @@ return {
 	["{npc:11065}, who gave it"] = "{npc:11065}, quien te la dio",
 
 	-- Step 110: Tinker Town
-	-- {object:32372} Great Forge (no name in this language: may be words) · {object:171524} Tinker Town · {object:660964} Misplaced Packages (no name in this language: may be words) · {object:32383} Forlorn Cavern · {object:32362} Mystic Ward (no name in this language: may be words) · {object:171709} High Seat · {object:32359} Military Ward (no name in this language: may be words)
+	-- {object:32372} Great Forge (no name in this language: may be words) · {object:171524} Tinker Town · {object:660964} Misplaced Packages · {object:32383} Forlorn Cavern · {object:32362} Mystic Ward (no name in this language: may be words) · {object:171709} High Seat · {object:32359} Military Ward (no name in this language: may be words)
 	["East from the {object:32372} into {object:171524}: the {object:660964} lie by its mailbox. From here the guide goes once round the city: north to the {object:32383}, west to the {object:32362}, south through the Commons to the {object:171709}, east through the {object:32359} and back to {object:171524} for the tram."] = "Al este desde {object:32372} hasta {object:171524}: {object:660964} está junto a su buzón. Desde aquí la guía da una vuelta por la ciudad: al norte hasta {object:32383}, al oeste hasta {object:32362}, al sur por la Explanada hasta {object:171709}, al este por {object:32359} y de vuelta a {object:171524} para el tranvía.",
-	-- {object:660964} Misplaced Packages (no name in this language: may be words) · {object:171524} Tinker Town
+	-- {object:660964} Misplaced Packages · {object:171524} Tinker Town
 	["{object:660964}, by the mailbox in {object:171524}"] = "{object:660964}, junto al buzón de {object:171524}",
 
 	-- Step 111: Forlorn Cavern
@@ -653,7 +656,7 @@ return {
 	-- {zone:1453} Stormwind
 	["Tram to {zone:1453}"] = "Tranvía a {zone:1453}",
 	-- {npc:12997} Monty · {zone:1455} Ironforge · {area:2257} Deeprun Tram · {npc:13018} Nipsy · {zone:1453} Stormwind
-	["{npc:12997} is on the {zone:1455} platform of the {area:2257}, and his brother {npc:13018} is at the {zone:1453} end. The tram has no map inside, so the city markers show the entrances, not the brothers."] = "",
+	["{npc:12997} is on the {zone:1455} platform of the {area:2257}, and his brother {npc:13018} is at the {zone:1453} end. The tram has no map inside, so the city markers show the entrances, not the brothers."] = "{npc:12997} está en el andén de {zone:1455} de {area:2257}, y su hermano {npc:13018}, en el extremo de {zone:1453}. El tranvía no tiene mapa adentro, así que los marcadores de la ciudad muestran las entradas, no a los hermanos.",
 	-- {npc:12997} Monty · {zone:1455} Ironforge
 	["{npc:12997}, on the {zone:1455} platform"] = "{npc:12997}, en el andén de {zone:1455}",
 	-- {npc:13016} Deeprun Rat · {item:17117} Rat Catcher's Flute
@@ -747,6 +750,7 @@ return {
 	-- ["{area:133}: kill these as you meet them"] = "{area:133}: mata a estos según te los encuentres",
 	-- ["{area:135} is the troll cave in the hills south-west of {area:137}. Ice Claw Bears, Elder Crag Boars and Snow Leopards you kill on the way count for {npc:1374}. Kill Headhunters at its mouth and walk through to its far end.\nCareful: the Frostmane Hideskinners inside the Hold are level 9-10 and stand in pairs: pull them one at a time back to the mouth."] = "{area:135} es la cueva de los trols en las colinas al suroeste de {area:137}. Los osos Garra de Hielo, jabalíes de los riscos ancianos y leopardos de las nieves que mates por el camino cuentan para {npc:1374}. Mata cazacabezas en la entrada y recórrela hasta el fondo.\nCuidado: los desolladores Peloescarcha del interior son de nivel 9-10 y están en parejas: atráelos de uno en uno de vuelta a la entrada.",
 	-- ["{area:135} is the troll cave in the hills south-west of {area:137}. Kill Headhunters at its mouth and walk through to its far end.\nCareful: the Frostmane Hideskinners inside the Hold are level 9-10 and stand in pairs: pull them one at a time back to the mouth."] = "{area:135} es la cueva de los trols en las colinas al suroeste de {area:137}. Mata cazacabezas en la entrada y recórrela hasta el fondo.\nCuidado: los desolladores Peloescarcha del interior son de nivel 9-10 y están en parejas: atráelos de uno en uno de vuelta a la entrada.",
+	-- ["{item:3174}: Forest Lurkers"] = "{item:3174}: rondadoras del bosque",
 	-- ["{item:5026} and the {item:6652}"] = "{item:5026} y la {item:6652}",
 	-- ["{npc:1127}, on the way"] = "{npc:1127}, por el camino",
 	-- ["{npc:1196}, on the way to the Hold"] = "{npc:1196}, de camino al Bastión",

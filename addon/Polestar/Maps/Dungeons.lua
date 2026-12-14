@@ -41,9 +41,12 @@ local function openPage(key)
 	if D and D.Open then D.Open(key) end
 end
 
--- Codex levels are { min, recommended min, recommended max }: the range a
--- group runs it at.
+-- Codex levels are { min, recommended min, recommended max }: prefer the Dungeons journal's
+-- Group Finder range when loaded so World Map pins always match the Dungeons hub.
 local function rangeOf(rec)
+	local D = ns.Dungeons
+	local page = D and D.Get and rec.key and D.Get(rec.key)
+	if page and page.minLevel and page.maxLevel then return page.minLevel, page.maxLevel end
 	local lv = rec.levels
 	if type(lv) ~= "table" then return nil end
 	local lo, hi = lv[2] or lv[1], lv[3] or lv[2] or lv[1]
@@ -130,7 +133,7 @@ end
 function Maps.RefreshDungeonPins()
 	local Pins = ns.Pins
 	if not (Pins and Pins.SetLayer) then return end
-	local list = ns.Get("maps.dungeonPins") and codexInstances()
+	local list = not (ns.LiteMode and ns.LiteMode()) and ns.Get("maps.dungeonPins") and codexInstances()
 	local pins = list and Maps.BuildDungeonPins({ instances = list, page = canOpen() })
 	if pins and #pins > 0 then
 		Pins.SetLayer(LAYER, pins, { world = true, minimap = false, edge = false })
@@ -168,7 +171,7 @@ end
 
 -- The world map opened: load the Codex the first time pins are wanted.
 local function onMapShown()
-	if not ns.Get("maps.dungeonPins") then return end
+	if (ns.LiteMode and ns.LiteMode()) or not ns.Get("maps.dungeonPins") then return end
 	local X = ns.Codex
 	if X and X.IsLoaded and not X.IsLoaded() and X.Load then X.Load() end -- fires CODEX_LOADED
 end

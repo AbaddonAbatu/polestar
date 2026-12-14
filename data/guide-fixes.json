@@ -1,5 +1,5 @@
 {
-	"about": "Step content that is neither data nor route, anchored on a quest's goal: a step's tip (tip), a goal's inline note (goalNote), a goal that never holds the route (optional: true), a level gate before the goal (level), the goal's step shown only from a level (when: \"level>=N\"), a take on the way (early: { after: { quest, goal }, title, when?, tip? }, an along step right after the step of `after` listing the accept and its objectives until the quest's own step), a slow, zone-wide collection worked over the stay (background: { title, tip?, mobs, mention?, finish: { title, tip?, map, x, y } }, on an objective: an `along until … background` step from the accept to the hand-in, a finish step before the hand-in, the mention in the steps between that pass the mobs), or who a goal is for by race (races: \"all\" or a race list, the race part of the anchored lines' own `only`; at.goal \"quest\" anchors it on every goal line of the quest). Three kinds move what a step holds, after the others: follows: { quest, goal, objective? } (the goal line right after that goal's line), split: { title, tip? } (the goal and the lines after it in its step become a step of their own) and step: { after: { quest, goal, objective? }, guide?, copy?: true, way?: true, tip? } (the goal's whole step, or a copy, right after after's step in the guide `guide` names; way: its walk goes with it). way: { at?: { map, x, y, frame? }, label?, title?, when?, keep?: { kind, reason } } sets where the walk right before the goal's step ends (off a town of the other faction, at a camp's edge) and, with when (a condition or a list of them), holds every step of that walk for the players it names, after those; with keep (kind door, instance, boarding, phasing or safety, and the reason in one line) the step of places only right before the goal's step stays a step of its own (`keep <kind> <reason>`), where the compiler would make it a hidden via (#4467). levels: { top } on at: { goal: \"levels\", guide } raises the guide's header top level to where players leave it. rows: { before?: [line], after?: [line] } (alone on its record) puts goal lines (use, interact, talk, equip, collect, kill, accept, turnin, cast, buff, task, note or goto, no indent) right before and right after the anchored goal line in its step, each once: an action a tip used to describe, as a goal of its own (Tanaris Field Sampling's untested samples, looted and used before each count). at: { quest, goal: accept | turnin | complete | objective | quest | collect, objective?, item?, guide? } (guide: that guide only). A collect anchor names quest and item and carries a goalNote or rows. A sethome anchor names an inn (at: { goal: \"sethome\", sethome, guide? }) and carries a goalNote. forge-writer applies each record to the guides it writes, every build; forge data check-corrections checks this file. A record with faction (Alliance or Horde) holds for that side's routes only. Each record has a note, its source ({ kind, ref }) and its issue or pr.",
+	"about": "Step content that is neither data nor route, anchored on a quest's goal: a step's tip (tip), a goal's inline note (goalNote), a goal that never holds the route (optional: true), a level gate before the goal (level), the goal's step shown only from a level (when: \"level>=N\"), a take on the way (early: { after: { quest, goal }, title, when?, tip? }, an along step right after the step of `after` listing the accept and its objectives until the quest's own step), a slow, zone-wide collection worked over the stay (background: { title, tip?, mobs, mention?, finish: { title, tip?, map, x, y } }, on an objective: an `along until … background` step from the accept to the hand-in, a finish step before the hand-in, the mention in the steps between that pass the mobs), or who a goal is for by race (races: \"all\" or a race list, the race part of the anchored lines' own `only`; at.goal \"quest\" anchors it on every goal line of the quest). Three kinds move what a step holds, after the others: follows: { quest, goal, objective? } (the goal line right after that goal's line), split: { title, tip? } (the goal and the lines after it in its step become a step of their own) and step: { after: { quest, goal, objective? }, guide?, copy?: true, way?: true, tip? } (the goal's whole step, or a copy, right after after's step in the guide `guide` names; way: its walk goes with it). way: { at?: { map, x, y, frame? }, label?, title?, when?, keep?: { kind, reason } } sets where the walk right before the goal's step ends (off a town of the other faction, at a camp's edge) and, with when (a condition or a list of them), holds every step of that walk for the players it names, after those; with keep (kind door, instance, boarding, phasing or safety, and the reason in one line) the step of places only right before the goal's step stays a step of its own (`keep <kind> <reason>`), where the compiler would make it a hidden via (#4467). levels: { top } on at: { goal: \"levels\", guide } raises the guide's header top level to where players leave it. rows: { before?: [line], after?: [line] } (alone on its record) puts goal lines (use, interact, talk, equip, collect, kill, accept, turnin, cast, buff, task, note or goto, no indent) right before and right after the anchored goal line in its step, each once: an action a tip used to describe, as a goal of its own (Tanaris Field Sampling's untested samples, looted and used before each count). at: { quest, goal: accept | turnin | complete | objective | quest | collect, objective?, item?, guide? } (guide: that guide only). A collect anchor names quest and item and carries a goalNote or rows; it anchors on the item's `collect … quest Q` lines, or, in a guide that hands the quest in straight from the bags (`turnin Q direct`) and has no such line, on the item's collect lines that name no quest (the Scourgestones, #3917). A sethome anchor names an inn (at: { goal: \"sethome\", sethome, guide? }) and carries a goalNote. forge-writer applies each record to the guides it writes, every build; forge data check-corrections checks this file. A record with faction (Alliance or Horde) holds for that side's routes only. Each record has a note, its source ({ kind, ref }) and its issue or pr.",
 	"fixes": [
 		{
 			"id": "booty-bay-innkeeper-floor",
@@ -7362,7 +7362,7 @@
 				"goal": "objective",
 				"objective": 1
 			},
-			"tip": "Use Smeed's Kodo Kombobulator on an Aged, Dying or Ancient Kodo in the graveyard and walk the tamed kodo back to Smeed. At his camp, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time. Careful: leave the kodo skulls on the ground alone: opening one raises a Kodo Apparition (37-38) that hits hard.",
+			"tip": "Tame an Aged, Dying or Ancient Kodo along the graveyard's northern edge (away from the level 35-37 Carrion Horrors further south) with Smeed's Kodo Kombobulator and walk the tamed kodo back to Smeed. At his camp, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time. Careful: leave the kodo skulls on the ground alone: opening one raises a Kodo Apparition (37-38) that hits hard.",
 			"note": "Kodo Roundup: each tamed kodo counts once you talk to it at Smeed's camp; until then the Kombobulator can't tame another (a 5 minute debuff), so the five are one at a time. The tip said only 'five times'. #1458 (Fyurie): the objective is written as the Kombobulator use plus a talk to the tamed kodo at Smeed's camp (5561.1), not a kill, and the tip sits on that goal.",
 			"source": [
 				{
@@ -7466,7 +7466,7 @@
 				"goal": "objective",
 				"objective": 1
 			},
-			"tip": "Stranglethorn Tigers (32) roam the hills west of the camp and east of it toward the lake: the arrow takes the eastern ones, on your way to the geologists. Panthers (32) roam the clearings west and south-west of the camp. The Venture Co. Geologists (34-36), who carry the Tumbled Crystals, work the camps by Lake Nazferiti, south-east of the camp. Careful: Venture Co. Agents (39) stand among the geologists in the western camps by the Venture Co. house: work the eastern camps, away from them.",
+			"tip": "Stranglethorn Tigers (32) roam the hills west of the camp and toward Lake Nazferiti; Panthers (32) roam the clearings west and south-west of the camp.",
 			"note": "Final route review 0.3.5: the Horde step put the Stranglethorn Tigers and Panthers east of Nesingwary's camp along the lake shore. Their spawns: tigers (682) x 28-48, y 8-18, median 36,14, around and south of the camp (35.6,10.6); panthers (736) median 30,13, west and south-west of it. The step's Tumbled Crystals come from the Venture Co. Geologists (1096) at 42-46,16-24, by the lake south-east of the camp. #2706: players' recordings to 2026-11-17 show two tiger groups of about the same size, west of the camp (27-33, 6-18, about 620 kills) and east of it (42-48, 9-21, about 600 kills; 47 contributors at 45-48, 15-18); the step's arrow takes the eastern group, which lies on the way to the geologists, so the tip names both.",
 			"source": [
 				{
@@ -10213,7 +10213,7 @@
 			"at": {
 				"quest": 8251,
 				"goal": "turnin",
-				"guide": "forever/alliance/50-60/01-burning-steppes"
+				"guide": "forever/alliance/50-60/03-winterspring"
 			},
 			"way": {
 				"when": "onquest 8251",
@@ -10228,6 +10228,30 @@
 				{
 					"kind": "questie",
 					"ref": "quest 8251 giver and ender Archmage Xylem (8379, 29.25,40.21 Azshara)"
+				}
+			]
+		},
+		{
+			"id": "way-xylem-walk-with-sirens-coral",
+			"faction": "Alliance",
+			"at": {
+				"quest": 8252,
+				"goal": "turnin",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"way": {
+				"when": "onquest 8252",
+				"keep": {
+					"kind": "boarding",
+					"reason": "Sanath teleports you up to Xylem's tower: no walk reaches it"
+				}
+			},
+			"note": "50-60/03 (Alliance): the Mages' walk back to Sanath Lim-yo for The Siren's Coral (8252) stays a step of its own because Sanath teleports you up to Xylem's tower and no walk reaches it.",
+			"issue": 4467,
+			"source": [
+				{
+					"kind": "questie",
+					"ref": "quest 8252 giver and ender Archmage Xylem (8379, 29.25,40.21 Azshara)"
 				}
 			]
 		},
@@ -19608,7 +19632,7 @@
 			"at": {
 				"quest": 3763,
 				"goal": "turnin",
-				"guide": "forever/alliance/40-50/04-tanaris"
+				"guide": "forever/alliance/40-50/03-feralas"
 			},
 			"way": {
 				"keep": {
@@ -19627,9 +19651,93 @@
 			"id": "4467-keep-02-felwood-3781-accept",
 			"faction": "Alliance",
 			"at": {
-				"quest": 3781,
+				"quest": 3764,
 				"goal": "accept",
 				"guide": "forever/alliance/50-60/02-felwood"
+			},
+			"way": {
+				"keep": {
+					"kind": "door",
+					"reason": "the walking maps have no way up inside the druids' building: its south door first (#1338)"
+				}
+			},
+			"note": "#4467: a leveling step of places only is a hidden via on the way to the next step, and the travel planner picks the way there. This one stays a step of its own (a door or a mouth the walking maps can't see): the walking maps have no way up inside the druids' building: its south door first (#1338).",
+			"source": {
+				"kind": "in-game-check",
+				"ref": "#1338"
+			},
+			"issue": 4467
+		},
+		{
+			"id": "4467-keep-03-winterspring-1047-turnin",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1047,
+				"goal": "turnin",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"way": {
+				"keep": {
+					"kind": "door",
+					"reason": "the walking maps have no way up inside the druids' building: its south door first (#1338)"
+				}
+			},
+			"note": "#4467: a leveling step of places only is a hidden via on the way to the next step, and the travel planner picks the way there. This one stays a step of its own (a door or a mouth the walking maps can't see): the walking maps have no way up inside the druids' building: its south door first (#1338).",
+			"source": {
+				"kind": "in-game-check",
+				"ref": "#1338"
+			},
+			"issue": 4467
+		},
+		{
+			"id": "4467-keep-03-winterspring-6761-turnin",
+			"faction": "Alliance",
+			"at": {
+				"quest": 6761,
+				"goal": "turnin",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"way": {
+				"keep": {
+					"kind": "door",
+					"reason": "the walking maps have no way up inside the druids' building: its south door first (#1338)"
+				}
+			},
+			"note": "#4467: a leveling step of places only is a hidden via on the way to the next step, and the travel planner picks the way there. This one stays a step of its own (a door or a mouth the walking maps can't see): the walking maps have no way up inside the druids' building: its south door first (#1338).",
+			"source": {
+				"kind": "in-game-check",
+				"ref": "#1338"
+			},
+			"issue": 4467
+		},
+		{
+			"id": "4467-keep-06-silithus-4902-turnin",
+			"faction": "Alliance",
+			"at": {
+				"quest": 4902,
+				"goal": "turnin",
+				"guide": "forever/alliance/50-60/06-silithus"
+			},
+			"way": {
+				"keep": {
+					"kind": "door",
+					"reason": "the walking maps have no way up inside the druids' building: its south door first (#1338)"
+				}
+			},
+			"note": "#4467: a leveling step of places only is a hidden via on the way to the next step, and the travel planner picks the way there. This one stays a step of its own (a door or a mouth the walking maps can't see): the walking maps have no way up inside the druids' building: its south door first (#1338).",
+			"source": {
+				"kind": "in-game-check",
+				"ref": "#1338"
+			},
+			"issue": 4467
+		},
+		{
+			"id": "4467-keep-04-western-plaguelands-4986-turnin",
+			"faction": "Alliance",
+			"at": {
+				"quest": 4986,
+				"goal": "turnin",
+				"guide": "forever/alliance/50-60/04-western-plaguelands"
 			},
 			"way": {
 				"keep": {
@@ -19651,48 +19759,6 @@
 				"quest": 3781,
 				"goal": "turnin",
 				"guide": "forever/alliance/50-60/02-felwood"
-			},
-			"way": {
-				"keep": {
-					"kind": "door",
-					"reason": "the walking maps have no way up inside the druids' building: its south door first (#1338)"
-				}
-			},
-			"note": "#4467: a leveling step of places only is a hidden via on the way to the next step, and the travel planner picks the way there. This one stays a step of its own (a door or a mouth the walking maps can't see): the walking maps have no way up inside the druids' building: its south door first (#1338).",
-			"source": {
-				"kind": "in-game-check",
-				"ref": "#1338"
-			},
-			"issue": 4467
-		},
-		{
-			"id": "4467-keep-04-western-plaguelands-1047-turnin",
-			"faction": "Alliance",
-			"at": {
-				"quest": 1047,
-				"goal": "turnin",
-				"guide": "forever/alliance/50-60/04-western-plaguelands"
-			},
-			"way": {
-				"keep": {
-					"kind": "door",
-					"reason": "the walking maps have no way up inside the druids' building: its south door first (#1338)"
-				}
-			},
-			"note": "#4467: a leveling step of places only is a hidden via on the way to the next step, and the travel planner picks the way there. This one stays a step of its own (a door or a mouth the walking maps can't see): the walking maps have no way up inside the druids' building: its south door first (#1338).",
-			"source": {
-				"kind": "in-game-check",
-				"ref": "#1338"
-			},
-			"issue": 4467
-		},
-		{
-			"id": "4467-keep-04-western-plaguelands-6761-turnin",
-			"faction": "Alliance",
-			"at": {
-				"quest": 6761,
-				"goal": "turnin",
-				"guide": "forever/alliance/50-60/04-western-plaguelands"
 			},
 			"way": {
 				"keep": {
@@ -24331,6 +24397,72 @@
 				{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-07; excluded contributors left out): 29 people handed 4245 in to Karna Remtravel (9618)" }
 			],
 			"issue": 5517
+		},
+		{
+			"id": "3917-pureheart-commission-equip",
+			"faction": "Alliance",
+			"at": { "quest": 5401, "goal": "turnin", "guide": "forever/alliance/50-60/04-western-plaguelands" },
+			"rows": { "after": ["equip 12846"] },
+			"note": "#3917: the Scourge drop Minion's and Invader's Scourgestones only while the Argent Dawn Commission (12846) is worn, and the guide said so only in a tip: players farmed Sorrow Hill for a hundred kills and more without a stone. Pureheart's Commission step ends with the trinket worn.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
+			],
+			"issue": 3917
+		},
+		{
+			"id": "3917-pureheart-commission-tip",
+			"faction": "Alliance",
+			"at": { "quest": 5401, "goal": "turnin", "guide": "forever/alliance/50-60/04-western-plaguelands" },
+			"tip": "No Argent Dawn Commission yet? Pureheart gives you one here. Wear it in a trinket slot: the Scourge drop Scourgestones only while it is worn.",
+			"note": "#3917: the Commission step's tip says where the trinket goes and why, beside its `equip` row.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
+			],
+			"issue": 3917
+		},
+		{
+			"id": "3917-minions-scourgestones-equip",
+			"faction": "Alliance",
+			"at": { "quest": 5402, "goal": "collect", "item": 12840, "guide": "forever/alliance/50-60/04-western-plaguelands" },
+			"rows": { "before": ["equip 12846 -- Scourgestones drop only while you wear it"] },
+			"note": "#3917: Sorrow Hill's 20 Minion's Scourgestones (for 5402, handed in straight from the bags) drop only while the Argent Dawn Commission is worn: the step asks for it worn, so a player who took it off is told.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
+			],
+			"issue": 3917
+		},
+		{
+			"id": "3917-invaders-scourgestones-equip",
+			"faction": "Alliance",
+			"at": { "quest": 5403, "goal": "collect", "item": 12841, "guide": "forever/alliance/50-60/04-western-plaguelands" },
+			"rows": { "before": ["equip 12846 -- Scourgestones drop only while you wear it"] },
+			"note": "#3917: as Sorrow Hill's, the Writhing Haunt's 10 Invader's Scourgestones (for 5403) drop only while the Argent Dawn Commission is worn.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
+			],
+			"issue": 3917
+		},
+		{
+			"id": "3917-garush-commission-equip",
+			"faction": "Horde",
+			"at": { "quest": 5405, "goal": "turnin", "guide": "forever/horde/50-60/04-azshara" },
+			"rows": { "after": ["equip 12846"] },
+			"note": "#3917: the Horde's Argent Dawn Commission comes from Garush at the Bulwark; the step ends with the trinket worn, as Pureheart's does, since Scourgestones drop only while it is.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
+			],
+			"issue": 3917
+		},
+		{
+			"id": "3917-horde-minions-scourgestones-equip",
+			"faction": "Horde",
+			"at": { "quest": 5510, "goal": "collect", "item": 12840, "guide": "forever/horde/50-60/05-eastern-plaguelands" },
+			"rows": { "before": ["equip 12846 optional -- Scourgestones drop only while you wear it"] },
+			"note": "#3917: the Eastern Plaguelands' Minion's Scourgestones (for 5510 at Light's Hope Chapel, handed in straight from the bags) are optional for the Horde, and so is the Commission row before each: it shows a player who took the trinket off what the stones need, without holding the step.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
+			],
+			"issue": 3917
 		}
 	]
 }
