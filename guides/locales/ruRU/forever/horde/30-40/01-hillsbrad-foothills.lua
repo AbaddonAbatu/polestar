@@ -234,87 +234,81 @@ return {
 	["the smithy, on the way to the mine"] = "",
 
 	-- Step 42: Melisara
-	-- {npc:2278} Melisara · {area:272} Tarren Mill · {npc:2410} Magus Wordeen Voidglare
-	["For your City of Dalaran run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "Для похода в Город Даларан, позже в этом гайде: {npc:2278} стоит здесь: {area:272}, чуть восточнее NPC {npc:2410}.",
+	-- {area:16544} City of Dalaran · {npc:2278} Melisara · {area:272} Tarren Mill · {npc:2410} Magus Wordeen Voidglare
+	-- was: ["For your City of Dalaran run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "Для похода в Город Даларан, позже в этом гайде: {npc:2278} стоит здесь: {area:272}, чуть восточнее NPC {npc:2410}."
+	["For your {area:16544} run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "",
 
-	-- Step 43: City of Dalaran
-	["City of Dalaran"] = "Город Даларан",
-	-- {item:277507} Dalaran Sewer Key · {npc:247126} Atrexis the Grave Knight · {npc:2278} Melisara · {npc:268743} Rexxie Copperclutch
-	["The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "Город Даларан – подземелье для группы из пяти игроков, примерно 28-33-й уровень, под фиолетовым куполом. Без предмета {item:277507} входите через канализационную трубу к северо-западу от кратера: туда ведет стрелка.\nВнутри: {npc:247126} нужен NPC {npc:2278}. {npc:268743} в канализации дает задание «Opportunistic Education» и принимает его там же.",
-	-- {quest:96986} The Grave Knight
-	["{quest:96986}: Atrexis, inside"] = "",
-
-	-- Step 44: The smithy
+	-- Step 43: The smithy
 	-- {area:287} Hillsbrad · {npc:2404} Blacksmith Verringtan · {object:1736} Shipment of Iron · {npc:2449} Citizen Wilkes
 	["West across the foothills to {area:287} town, on the way to the mine: the smithy stands in the middle of it. {npc:2404} and his apprentices work at the forge; the {object:1736} is stacked beside it. {npc:2449} walks the west side of the town."] = "",
 
-	-- Step 45: Azurelode Mine
+	-- Step 44: Azurelode Mine
 	-- {area:287} Hillsbrad · {area:288} Azurelode Mine · {npc:2305} Foreman Bonds · {npc:2450} Miner Hackett
 	["Head south-west past {area:287} town to the {area:288}. The miners work inside the {area:288}, below the hill: go in at its mouth on the west side, where the arrow leads first. Miners (26-27) work the tunnels; {npc:2305} (30) and {npc:2450} (29) are deep inside. Keep killing Miners until Samsa's thirty skulls are in your bags: most {area:287} humans drop one."] = "Идите на юго-запад мимо городка {area:287} к месту {area:288}. Рудокопы работают внутри ({area:288}), под холмом: войдите через вход на западной стороне, куда стрелка ведет первым делом. Рудокопы (26-27) работают в туннелях; {npc:2305} (30) и {npc:2450} (29) – в глубине. Убивайте рудокопов, пока тридцать черепов для Самсы не окажутся в сумках: череп роняют почти все люди ({area:287}).",
 	-- {item:3692} Hillsbrad Human Skull · {area:287} Hillsbrad
 	["{item:3692}, from the Miners and every {area:287} human"] = "",
 
-	-- Step 46: Foreman Bonds
+	-- Step 45: Foreman Bonds
 	-- {npc:2305} Foreman Bonds · {area:288} Azurelode Mine
 	["The same tunnels: Darthalia's Miners and {npc:2305} (30), deep inside. The miners work inside the {area:288}, below the hill: go in at its mouth on the west side, where the arrow leads first."] = "",
 	-- {area:288} Azurelode Mine
 	["Inside {area:288}"] = "Внутри: {area:288}",
 
-	-- Step 47: Helcular's Rod
+	-- Step 46: Helcular's Rod
 	-- {area:272} Tarren Mill · {area:277} Foothill Caverns
 	-- plural, as words: Cave Yetis = {npc:2248} Cave Yeti · Hulking Mountain Lions = {npc:2407} Hulking Mountain Lion · Giant Yetis = {npc:2251} Giant Yeti
 	["On your way back north-east to {area:272}, work the lower mouth of {area:277} where Cave Yetis (30-31) spawn; about one in sixteen carries the rod. Stay in these caverns at the lower cave mouth: Hulking Mountain Lions (33-34) prowl the upper slope to the north-west, and Mountain and Giant Yetis (32-34) hold the cave further north."] = "",
 
-	-- Step 48: Western vantage
+	-- Step 47: Western vantage
 	["Western vantage"] = "",
 	-- plural, as words: Mountain Lions = {npc:2406} Mountain Lion
 	["Climb the hill just north-west of the yeti caverns onto the Alterac border ridge, keeping clear of any Mountain Lions on the slope."] = "",
 	["Western vial placed"] = "",
 
-	-- Step 49: Finish the Turtle Meat
+	-- Step 48: Finish the Turtle Meat
 	-- {item:3712} Turtle Meat
 	["Finish the {item:3712}"] = "Доберите: {item:3712}",
 	-- {item:3712} Turtle Meat · {area:272} Tarren Mill
 	["Still short of ten {item:3712}? The Snapjaws line the river just east of {area:272}, a short way from town."] = "",
 
-	-- Step 50: High Executor Darthalia
+	-- Step 49: High Executor Darthalia
 	-- {area:272} Tarren Mill · {area:271} Southshore
 	["North-east back to {area:272}, passing well north of {area:271} (its guards are 55)."] = "На северо-восток назад сюда: {area:272}, держась далеко к северу от места {area:271} (там стража 55-го уровня).",
 	["Her next errands, the town hall and the mine's foreman, are two more walks out and back from here: this guide leaves them."] = "",
 
-	-- Step 51: High Executor Darthalia
+	-- Step 50: High Executor Darthalia
 	-- {npc:2215} High Executor Darthalia · {quest:539} Battle of Hillsbrad · {npc:2419} Deathguard Humbert · {area:290} Dun Garok
 	["{npc:2215}: her next {quest:539}, and {npc:2419}'s sword, are elite group quests at {area:290}: take them only with a group"] = "{npc:2215}: ее следующее задание {quest:539} и меч NPC {npc:2419} – элитные групповые задания у места {area:290}: берите их только с группой",
 
-	-- Step 52: Tarren Mill
+	-- Step 51: Tarren Mill
 	-- {area:271} Southshore
 	["Thaivand's next errand, charging the three flames, waits for the 37-38 Alterac visit when the yetis and {area:271} guards are easier to skirt."] = "",
 	-- {npc:2229} Krusk · {item:3703} Southshore Stout · {npc:2333} Henchman Valik
 	["{npc:2229}, inside: buy {item:3703} from the innkeeper for {npc:2333} right north of town"] = "",
 
-	-- Step 53: Southshore Stout
+	-- Step 52: Southshore Stout
 	-- {item:3703} Southshore Stout · {npc:2333} Henchman Valik
 	["{item:3703}, for {npc:2333}"] = "{item:3703}, для персонажа {npc:2333}",
 
-	-- Step 54: Henchman Valik
+	-- Step 53: Henchman Valik
 	-- {area:272} Tarren Mill · {quest:535} Valik
 	-- was: ["Follow the road north out of {area:272} into the Alterac foothills. {quest:535} waits by the Syndicate camp; hand him the stout."] = "Идите по дороге на север от места {area:272} в предгорья Альтерака. {quest:535} ждет у лагеря Синдиката; отдайте ему пиво."
 	["Follow the road north out of {area:272} into the Alterac foothills: {quest:535} waits by the Syndicate camp. Hand him the stout at once for the Syndicate Missive Krusk wants."] = "",
 
-	-- Step 55: Krusk
+	-- Step 54: Krusk
 	-- {npc:2229} Krusk · {area:272} Tarren Mill
 	["Back south to {npc:2229} inside {area:272}'s inn."] = "",
 	-- {npc:2229} Krusk · {npc:2316} Gol'dir
 	["{npc:2229}, inside (his follow-up {npc:2316} waits for the 37-39 Alterac visit)"] = "",
 
-	-- Step 56: Level 30
+	-- Step 55: Level 30
 	["Level 30"] = "",
 	-- {npc:2410} Magus Wordeen Voidglare · {zone:1454} Orgrimmar · {area:272} Tarren Mill · {zone:1437} Wetlands
 	["{npc:2410}'s quests in the inn and Alliance Relations in {zone:1454}, the next guide's first stop, are offered from level 30. Still short of 30 after these hand-ins? The Snapjaws (29-31) line the river just east and south of {area:272}: kill them until level 30, then walk back into town. Or, with a group, run the Excavation Site dungeon (in the {zone:1437}) instead."] = "",
 	["Snapjaws"] = "Хрустогрызы",
 	["grind on Snapjaw"] = "",
 
-	-- Step 57: Voidglare, Bel'varil and Tallow
+	-- Step 56: Voidglare, Bel'varil and Tallow
 	-- {npc:2770} Tallow
 	["Voidglare, Bel'varil and {npc:2770}"] = "Сиянье Бездны, Бел'варил и {npc:2770}",
 	-- {npc:2410} Magus Wordeen Voidglare · {npc:2437} Keeper Bel'varil · {npc:2229} Krusk · {npc:2770} Tallow · {area:272} Tarren Mill
@@ -334,12 +328,19 @@ return {
 	-- {quest:544} Prison Break In · {quest:93680} Key to the City · {quest:1361} Regthar Deathgate · {area:321} Hammerfall
 	["Keep {quest:544}, {quest:93680}, {quest:1361} and {area:321} in your log for later visits."] = "",
 
-	-- Step 58: The Dalaran crater: Stone Tokens
+	-- Step 57: The Dalaran crater: Stone Tokens
 	-- {area:279} Dalaran · {quest:556} Stone Tokens
 	["The {area:279} crater: {quest:556}"] = "",
 	-- {area:279} Dalaran · {npc:2414} Kegan Darkmar
 	-- plural, as words: Kirin Tor Guards = {npc:246848} Kirin Tor Guard · Dalaran Shield Guards = {npc:2271} Dalaran Shield Guard · Worn Stone Tokens = {item:3714} Worn Stone Token
 	["West along the foothills to the outer south-west edge of the {area:279} crater (14.2,88.4 to 17.6,91.2), staying well clear of the violet dome, {npc:2414} and the level 55 Kirin Tor Guards and Enforcers: Dalaran Shield Guards (31-32) here drop the Worn Stone Tokens safely."] = "",
+
+	-- Step 58: City of Dalaran
+	-- {area:16544} City of Dalaran · {item:277507} Dalaran Sewer Key · {npc:247126} Atrexis the Grave Knight · {npc:2278} Melisara · {npc:268743} Rexxie Copperclutch
+	-- was: ["The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "Город Даларан – подземелье для группы из пяти игроков, примерно 28-33-й уровень, под фиолетовым куполом. Без предмета {item:277507} входите через канализационную трубу к северо-западу от кратера: туда ведет стрелка.\nВнутри: {npc:247126} нужен NPC {npc:2278}. {npc:268743} в канализации дает задание «Opportunistic Education» и принимает его там же."
+	["The {area:16544} is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "",
+	-- {quest:96986} The Grave Knight
+	["{quest:96986}: Atrexis, inside"] = "",
 
 	-- Step 59: Tarren Mill: Stone Tokens
 	-- {area:272} Tarren Mill · {quest:556} Stone Tokens
@@ -348,8 +349,9 @@ return {
 	["{npc:2437}, inside"] = "{npc:2437}, внутри",
 
 	-- Step 60: Melisara
-	-- {quest:96986} The Grave Knight · {npc:2278} Melisara · {npc:2410} Magus Wordeen Voidglare
-	["{quest:96986} from your City of Dalaran run: {npc:2278}, a short walk east of {npc:2410}."] = "{quest:96986} из Города Даларан: {npc:2278}, чуть восточнее NPC {npc:2410}.",
+	-- {quest:96986} The Grave Knight · {area:16544} City of Dalaran · {npc:2278} Melisara · {npc:2410} Magus Wordeen Voidglare
+	-- was: ["{quest:96986} from your City of Dalaran run: {npc:2278}, a short walk east of {npc:2410}."] = "{quest:96986} из Города Даларан: {npc:2278}, чуть восточнее NPC {npc:2410}."
+	["{quest:96986} from your {area:16544} run: {npc:2278}, a short walk east of {npc:2410}."] = "",
 
 	-- Step 61: Battle of Hillsbrad with a group
 	-- {quest:539} Battle of Hillsbrad
@@ -482,10 +484,12 @@ return {
 	-- ["Back to {area:272}."] = "Назад сюда: {area:272}.",
 	-- ["Below ground"] = "Под землей",
 	-- ["Boulderfist camp"] = "Лагерь клана Тяжелого Кулака",
+	-- ["City of Dalaran"] = "Город Даларан",
 	-- ["Daggerspine naga"] = "Наги из клана Пронзающего Гребня",
 	-- ["Daggerspine shore"] = "Берег наг Пронзающего Гребня",
 	-- ["Follow the road north out of {area:272} into the Alterac foothills. {quest:535} waits by the Syndicate camp; hand him the stout."] = "Идите по дороге на север от места {area:272} в предгорья Альтерака. {quest:535} ждет у лагеря Синдиката; отдайте ему пиво.",
 	-- ["For characters of 29 to 33, but most quests here are level 32-34, a few up to 36: on purpose, for their experience. The Syndicate, {area:279}'s guards and the Boulderfist ogres are 31-35, so pull them one at a time."] = "Для персонажей 29-33 уровня, но большинство заданий здесь 32-34 уровня, а некоторые – до 36-го: намеренно, ради опыта. Синдикат, стражники ({area:279}) и огры из клана Тяжелого Кулака – 31-35 уровня, так что выманивайте их по одному.",
+	-- ["For your City of Dalaran run, later in this guide: {npc:2278} stands in {area:272}, a short walk east of {npc:2410}."] = "Для похода в Город Даларан, позже в этом гайде: {npc:2278} стоит здесь: {area:272}, чуть восточнее NPC {npc:2410}.",
 	-- ["From {area:271} head north past {area:272} and follow the road on into the Alterac foothills. {quest:535} waits by the Syndicate camp. He offers his errand only while you carry {npc:2229}'s Infiltration: hand him the stout at once, and his reward is the Syndicate Missive Krusk wants. A missive from the Syndicate here does the same: with one in your bags the guide passes {quest:535}."] = "От места {area:271} идите на север мимо поселения {area:272} и дальше по дороге в предгорья Альтерака. {quest:535} ждет у лагеря Синдиката. Он предлагает поручение, только пока у вас есть «Шпионская работа» от NPC {npc:2229}: сразу отдайте ему эль, и в награду он даст «Послание Синдиката», которое нужно Круску. Послание с членов Синдиката здесь подойдет так же: если оно есть в сумках, гайд пропускает шаг с {quest:535}.",
 	-- ["Head back south down the road to {area:272}."] = "Возвращайтесь на юг по дороге сюда: {area:272}.",
 	-- ["Head south-west past {area:287} town to the {area:288}. Miners work the tunnels; {npc:2305} (30) and {npc:2450} (29) are deep inside."] = "На юго-запад мимо поселения {area:287} – к месту {area:288}. В туннелях работают шахтеры; {npc:2305} (30) и {npc:2450} (29) – в глубине.",
@@ -501,6 +505,7 @@ return {
 	-- ["Still short of ten {item:3712}? The Snapjaws line the river east of {area:272}, on your way back from the mine."] = "Еще нет десяти штук ({item:3712})? Щелкочелюсты есть вдоль реки к востоку от места {area:272}, по пути назад от шахты.",
 	-- ["Syndicate missives"] = "Донесения Синдиката",
 	-- ["Thaivand's next errand, the flames, sends you among the Mountain and Giant Yetis (32-34) and to Helcular's grave inside {area:271}: leave it."] = "Следующее поручение Тайлванда, с пламенем, отправляет вас к горным и гигантским йети (32-34) и к могиле Гелькулара прямо в поселении {area:271}: пропустите его.",
+	-- ["The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the {item:277507}, go in through the sewer pipe north-west of the crater: the arrow leads there.\nInside: {npc:247126} is {npc:2278}'s. {npc:268743}, in the sewer, gives Opportunistic Education and takes it back there."] = "Город Даларан – подземелье для группы из пяти игроков, примерно 28-33-й уровень, под фиолетовым куполом. Без предмета {item:277507} входите через канализационную трубу к северо-западу от кратера: туда ведет стрелка.\nВнутри: {npc:247126} нужен NPC {npc:2278}. {npc:268743} в канализации дает задание «Opportunistic Education» и принимает его там же.",
 	-- ["The Syndicate Footpads and Thieves (32-33) around the camps west of the road carry the missives; about one in three drops one."] = "Преступники и воры Синдиката (32-33) у лагерей к западу от дороги носят донесения; примерно с каждого третьего падает одно.",
 	-- ["The keg stands with a few others at the Syndicate camp on the south-east coast of {area:287}."] = "Бочонок стоит с несколькими другими в лагере Синдиката на юго-восточном побережье ({area:287}).",
 	-- ["The orc stronghold at the eastern end of the road. {npc:2851}, the wind rider master, stands by the gate."] = "Крепость орков в восточном конце дороги. {npc:2851}, распорядитель полетов, стоит у ворот.",
@@ -530,6 +535,7 @@ return {
 	-- ["{npc:2770}, outside the inn: the Boulderfist ogres (32-34) on the 38-39 Arathi visit"] = "{npc:2770}, у таверны: огры Тяжелого Кулака (32-34) при визите в Арати на 38-39",
 	-- ["{npc:2792}, by the gate"] = "{npc:2792}, у ворот",
 	-- ["{npc:3428} stands beside the Crossroads flight master. {quest:1145} is offered from level 29; below it, the next guide's {zone:1454} stop takes it."] = "{npc:3428} стоит рядом с распорядителем полетов на Перекрестке. {quest:1145} доступно с 29-го уровня; если уровень ниже, его можно взять на остановке в зоне {zone:1454} в следующем гайде.",
+	-- ["{quest:96986} from your City of Dalaran run: {npc:2278}, a short walk east of {npc:2410}."] = "{quest:96986} из Города Даларан: {npc:2278}, чуть восточнее NPC {npc:2410}.",
 	-- ["{quest:96986}: {npc:247126}, inside"] = "{quest:96986}: {npc:247126}, внутри",
 	-- ["{zone:1456} flight master"] = "Распорядитель полетов: {zone:1456}",
 }

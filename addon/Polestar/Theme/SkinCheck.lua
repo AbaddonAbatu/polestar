@@ -50,8 +50,11 @@ local function specColor(v)
 	if type(v) ~= "table" then return nil end
 	local r, g, b, a = v[1] or v.r, v[2] or v.g, v[3] or v.b, v[4] or v.a
 	if a == nil then a = 1 end
-	for _, x in ipairs({ r, g, b, a }) do
-		if type(x) ~= "number" or x ~= x or x < 0 or x > 1 then return nil end
+	if type(r) ~= "number" or r ~= r or r < 0 or r > 1
+		or type(g) ~= "number" or g ~= g or g < 0 or g > 1
+		or type(b) ~= "number" or b ~= b or b < 0 or b > 1
+		or type(a) ~= "number" or a ~= a or a < 0 or a > 1 then
+		return nil
 	end
 	return { r, g, b, a }
 end
@@ -109,6 +112,7 @@ end
 -- Theme.Legibility holds the schemes to: the text ladder on every ground,
 -- the subject colours on every ground but the band). -> ratio of its floor,
 -- role, ground, contrast, floor
+local TEXT_ROLES = { "text", "textDim", "textMuted" }
 local SUBJECT_ORDER = {}
 for k in pairs(SHARED) do SUBJECT_ORDER[#SUBJECT_ORDER + 1] = k end
 table.sort(SUBJECT_ORDER)
@@ -119,7 +123,10 @@ local function weakest(pal)
 		if c / floorRatio < worst then worst, role, ground, ratio, need = c / floorRatio, r, g, c, floorRatio end
 	end
 	for _, g in ipairs(Theme.GROUNDS) do
-		for _, r in ipairs({ "text", "textDim", "textMuted" }) do try(r, g, Theme.LEGIBLE[r]) end
+		for i = 1, 3 do
+			local r = TEXT_ROLES[i]
+			try(r, g, Theme.LEGIBLE[r])
+		end
 		if g ~= "sky" then
 			for _, r in ipairs(SUBJECT_ORDER) do try(r, g, 4.5) end
 		end

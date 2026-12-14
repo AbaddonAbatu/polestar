@@ -41,8 +41,18 @@ one into the other. The addons:
 | `Polestar_GroundTrail` (`addon/Polestar_GroundTrail/`) | The ground trail (#705): its camera math (`Math.lua`), heights and line of sight from the walking maps (`Terrain.lua`), the painter (`Render.lua`) and its introduction (`Intro.lua`). Loaded when the trail is on at login or is turned on, or its introduction is asked for, never in combat; the core keeps its door (`Nav/WorldTrail.lua`: the settings, the looks, `/polestar trail`), so with the trail off none of it is in memory and it has no frame or event. | hand-written | yes | yes |
 | `Polestar_Language` (`addon/Polestar_Language/`) | The Language setting's early copy, `PolestarLanguageEarly`: loads before Polestar, so Polestar's files load in the chosen language (Localisation, "The Language setting"). | hand-written | yes | yes |
 | `Polestar_Skins` (`addon/Polestar_Skins/`) | The ten skins that ship (`Skins/<Name>/`: Vellum, Lumen, Beacon, Aurora, Hairline, Umbra, Waymark, Lanterns, Sheen, Atlas, on the Skin API, named in its TOC's `## X-Polestar-Skin`) and the guide window's layout Atlas on Skin API 2 (`Layouts/Atlas/`, `## X-Polestar-Layout`: the step on a timeline with cards above the window, a beta), each its own addon before 0.4.3; loaded on demand when one of them is wanted (`Theme.LoadSkinAddon`: the saved skin or layout at login, a pick, the settings listing the skins); `Polestar_Skin_Example` never ships (docs/SKINS-API.md) | hand-written | yes | yes |
-| `Polestar_Arcade` (`addon/Polestar_Arcade/`) | The games offered on flights by `Maps/Arcade.lua` (one picker, `arcade.game`), loaded on demand the first time Play is pressed. Freedoom Arcade by petllama, a program of its own (GPL-2.0-or-later, its `LICENSE` and `CREDITS.md`): his DOOM engine port and three Freedoom levels; Polestar talks to it only through `LoadAddOn` and `FreedoomArcadeAPI`. Sky Jewels by RikyZ90 (`games/skyjewels/`, GPL-3.0-only, its `CREDITS.md`), a match-three game with 60 levels, progress in `PolestarCharDB.skyJewels`; Tetris by beemerwt (`games/tetris/`, GPL-3.0-only, its `LICENSE`), its run and best score in `Polestar_TetrisDB`. Each hands `Arcade.Register` its `Open`, `Close` and `IsOpen`. The folder is never loaded when the standalone `FreedoomArcade` addon is installed and enabled (one engine, the same globals): then Freedoom Arcade is the only game offered | `git subtree` of github.com/petllama/FreedoomArcade with our commits on top; assets by its `tools/build_assets.py` and `tools/subset.py`; Sky Jewels' levels by `tools/sky-jewels.lua`, its textures by `tools/media/sky-jewels.js` | yes | yes |
+| `Polestar_Arcade` (`addon/Polestar_Arcade/`) | The games offered on flights by `Maps/Arcade.lua` (one picker, `arcade.game`), loaded on demand the first time Play is pressed. Freedoom Arcade by petllama, a program of its own (GPL-2.0-or-later, its `LICENSE` and `CREDITS.md`): his DOOM engine port and three Freedoom levels; Polestar talks to it only through `LoadAddOn` and `FreedoomArcadeAPI`. Sky Jewels by RikyZ90 (`games/skyjewels/`, GPL-3.0-only, its `CREDITS.md`), a match-three game with 60 levels, progress in `PolestarCharDB.skyJewels`; Tetris by beemerwt (`games/tetris/`, GPL-3.0-only, its `LICENSE`), its run and best score in `Polestar_TetrisDB`. Each hands `Arcade.Register` its `Open`, `Close` and `IsOpen`. The folder is never loaded when the standalone `FreedoomArcade` addon is installed and enabled (one engine, the same globals): then Freedoom Arcade is the only game offered | Lives in [Polestar-Guides/polestar-arcade](https://github.com/Polestar-Guides/polestar-arcade), checked out here as a git submodule for tests; Sky Jewels' levels by `tools/sky-jewels.lua`, its textures by `tools/media/sky-jewels.js` | submodule | no (ships from its own repository and CurseForge project) |
 | `Polestar_Recorder` (`addon/Polestar_Recorder/`) | The optional standalone recorder of play sessions, for authoring | hand-written | yes | yes, as its own zip |
+
+**Polestar Arcade as a submodule.** `Polestar_Arcade` is its own optional
+addon in [Polestar-Guides/polestar-arcade](https://github.com/Polestar-Guides/polestar-arcade),
+with its own version numbers, GitHub releases and CurseForge project. Polestar's
+releases never build or ship it, and `forge release version` skips its TOC. It
+stays pinned as a git submodule at `addon/Polestar_Arcade/` so Polestar's own
+tests that load the games (Tetris, Sky Jewels, Freedoom Arcade, gamepad,
+scenes and previews) and `forge i18n sync` (keeping Arcade's `Polestar.L`
+keys) keep running against a known revision; clone with
+`git clone --recurse-submodules` or run `git submodule update --init`.
 
 A guide goes from a `.guide` file to the game in four steps. An author
 writes it in a pack (`guides/` for Polestar's own). `lint` and
@@ -837,6 +847,7 @@ on Polestar sounds first.").
 | The ship's bell, zeppelin's horn, tram | the transport alert (Nav/Alerts.lua) | `nav.alertSound` |
 | `IG_QUEST_LIST_COMPLETE` | a class quest chain's card the first time (UI/ClassCard.lua); a heads-up card as it comes in, but a quiet one (UI/ClassToast.lua) | `ui.classCardSound` |
 | `IG_QUEST_LIST_COMPLETE` | a guide's end (UI/GuideEnd.lua) | `ui.guideEndSound` |
+| `IG_QUEST_LIST_COMPLETE` | a quest in the log ready to hand in, once each time its objectives are done (Quests/QuestDone.lua; off by default) | `qol.questCompleteSound` |
 | `RAID_WARNING` | a timed quest at 5 minutes, 1 minute, failed (Quests/Timed.lua) | `qol.questTimerSound` |
 | `RAID_WARNING` | breath at 10 and 4 seconds (QoL/Breath.lua) | `qol.breathWarningSound` |
 | `IG_QUEST_LOG_OPEN` / `_CLOSE` | Free mode on and off (Polestar_FreeMode/Free.lua) | `free.sound` |
@@ -1593,7 +1604,7 @@ each file's header lists its full API.
 ```lua
 Polestar.Data.Pack(name) -> loaded, reason|nil   -- C_AddOns.LoadAddOn once per session; never in combat ("combat", retried later)
 Polestar.Data.Info(name) -> { loaded, reason, memoryKB }
-Polestar.Data.CheckInstall() -> missing, stale, retired   -- stale: "name version" of every Polestar_* folder (loaded or not, Polestar_Recorder aside) whose known version differs from Polestar's
+Polestar.Data.CheckInstall() -> missing, stale, retired   -- stale: "name version" of every Polestar_* folder (loaded or not, Polestar_Recorder and Polestar_Arcade aside) whose known version differs from Polestar's
 Polestar.Data.InstallLine() -> string|nil   -- a mixed install in one English line for the report ("mixed: Polestar 0.3.5, Polestar_Guides 0.3.4")
 
 Polestar.Hooks.ItemLines(owner, fn(tooltip, link, itemID))       -- GameTooltip, ItemRefTooltip
@@ -8380,10 +8391,27 @@ asks Party.lua only whether every member runs Polestar.
   `CHAT_MSG_PARTY_LEADER`, `CHAT_MSG_INSTANCE_CHAT` and
   `CHAT_MSG_INSTANCE_CHAT_LEADER` knows a Polestar line by any language's
   marker (`PartyChat.MarkerToken`: `{rt1}` or `{звезда}`, then
-  " Polestar: " or " Polestar : ") and shows it with Polestar's logo
-  (`Media/UI/logo`, `|T…:0|t`) in place of the token. Your own lines are
-  dropped unless `party.chatEcho` is on; with `party.chatHideOthers` on,
-  other players' are dropped too. Every other line passes untouched.
+  " Polestar: " or " Polestar : "). Your own lines are dropped unless
+  `party.chatEcho` is on; with `party.chatHideOthers` on, other players' are
+  dropped too. The filter returns `true` to drop a line and nothing
+  otherwise, so every line it keeps, Polestar's included, shows as the client
+  sent it, with the game's star for the token. It never rewrites a line
+  (#4684): `ChatFrameUtil.ProcessMessageEventFilters` takes a filter's
+  returns as all fourteen arguments, so a rewrite hands the line id back
+  through addon code, the chat history keeps it tainted, and reporting any
+  player (`FCF_RemoveAllMessagesFromChanSender`, on
+  `PLAYER_REPORT_SUBMITTED`) fails comparing it.
+- Polestar's star instead goes beside the sender's name: a sender-name
+  filter (`ChatFrameUtil.AddSenderNameFilter`; none on a client without it)
+  gets `(event, name, text, author, …)`, the line's arguments after the
+  message filters (`ChatFrameUtil.GetDecoratedSenderName`, Mainline
+  `ChatFrameOverrides.lua`). The client runs it for every channel, so it
+  answers only on those four events and only for a line
+  `PartyChat.MarkerToken` knows, and returns `PartyChat.ICON`
+  (`Media/UI/logo`, `|T…:0|t`) before the name; for any other line, a
+  secret text or a secret name it returns nothing and the client keeps the
+  name. It hands back the name alone, never the line's arguments. The
+  message keeps the game's star for the token.
 
 ### Group Finder — Quests/GroupFinder.lua, GroupFinder/
 

@@ -358,40 +358,47 @@ return {
 	["{npc:467}, at the foot of the tower ramp"] = "{npc:467}, у подножия рампы башни",
 
 	-- Step 62: Gryan Stoutmantle
-	-- {npc:234} Gryan Stoutmantle · {area:1581} The Deadmines · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
-	["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Назад на север к NPC {npc:234}. Для подземелья {area:1581} он затем отправит вас за NPC {npc:639}, а {npc:820}, рядом с ним на вершине башни, дает задание «{quest:214}». Поищите группу сейчас, если у вас ее еще нет.",
+	-- {npc:234} Gryan Stoutmantle
+	["Back north to {npc:234}."] = "",
+
+	-- Step 63: The Deadmines quests
+	-- {area:1581} The Deadmines
+	["{area:1581} quests"] = "Задания {area:1581}",
+	-- {area:1581} The Deadmines · {npc:234} Gryan Stoutmantle · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
+	-- was: ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Назад на север к NPC {npc:234}. Для подземелья {area:1581} он затем отправит вас за NPC {npc:639}, а {npc:820}, рядом с ним на вершине башни, дает задание «{quest:214}». Поищите группу сейчас, если у вас ее еще нет."
+	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "",
 	-- {npc:820} Scout Riell
 	["{npc:820}, at the top of the tower"] = "{npc:820}, на вершине башни",
 
-	-- Step 63: The Deadmines
+	-- Step 64: The Deadmines
 	-- {area:1581} The Deadmines · {area:20} Moonbrook · {quest:214} Red Silk Bandanas · {npc:639} Edwin VanCleef · {zone:1453} Stormwind
 	["{area:1581} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its door is the mine below {area:20}, where the traitor led you: the portal is at the far end of the mine's tunnels.\nInside: the Defias drop the {quest:214}, and {npc:639} waits on the ship at the end. Open the Unsent Letter he drops: its quest goes to {zone:1453}, where this guide hands it in."] = "{area:1581} – подземелье для группы из пяти игроков, примерно 17-24-й уровень; полное прохождение занимает около часа. Вход – шахта под деревней {area:20}, куда вас привел предатель: портал – в дальнем конце туннелей шахты.\nВнутри: с членов Братства Справедливости падают банданы для задания «{quest:214}», а {npc:639} ждет на корабле в конце. Откройте выпавшее из него неотправленное письмо: его задание ведет в город {zone:1453}, где этот гайд его сдает.",
 	-- {item:915} Red Silk Bandana
 	["{item:915}: the Defias"] = "{item:915}: Братство Справедливости",
 
-	-- Step 64: Gryan Stoutmantle
+	-- Step 65: Gryan Stoutmantle
 	-- {area:108} Sentinel Hill · {npc:234} Gryan Stoutmantle
 	["Out of the mine and north up the road to {area:108}: {npc:234} stands at the top of the tower."] = "Из шахты на север по дороге: {area:108}. {npc:234} стоит на вершине башни.",
 
-	-- Step 65: Scout Riell
+	-- Step 66: Scout Riell
 	-- {npc:820} Scout Riell · {area:108} Sentinel Hill
 	["{npc:820} keeps watch at the top of the {area:108} tower."] = "{npc:820} несет дозор на вершине башни ({area:108}).",
 
-	-- Step 66: Fly to Lakeshire
+	-- Step 67: Fly to Lakeshire
 	-- {area:69} Lakeshire
 	["Fly to {area:69}"] = "Летите сюда: {area:69}",
 
-	-- Step 67: Sentinel Hill
+	-- Step 68: Sentinel Hill
 	-- {npc:234} Gryan Stoutmantle
 	["Back north to {npc:234} and the gryphons."] = "Назад на север к {npc:234} и грифонам.",
 
-	-- Step 68: Lakeshire
+	-- Step 69: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:344} Magistrate Solomon
 	["From the gryphons, over the bridge into town: {npc:415} by the smithy, {npc:344} in the town hall."] = "С грифонов через мост в город: {npc:415} у кузницы, {npc:344} в ратуше.",
 	-- {npc:344} Magistrate Solomon
 	["{npc:344}, in the town hall"] = "{npc:344}, в ратуше",
 
-	-- Step 69: Redridge Canyons
+	-- Step 70: Redridge Canyons
 	-- {spell:133} Fireball
 	-- plural, as words: Redridge Brutes = {npc:426} Redridge Brute · Iron Pikes = {item:2856} Iron Pike · Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["Redridge Brutes and Mystics hold the hills north and north-west of town; both carry the Iron Pikes and Rivets. Black Dragon Whelps nest in the same hills.\nCareful: The whelps cast {spell:133} from range, and the gnolls run for help at low health."] = "Громилы из стаи Красногорья и мистики держат холмы севернее и северо-западнее города; те и другие несут железные пики и заклёпки. Детеныши черных драконов гнездятся на тех же холмах.\nОсторожно: детеныши колдуют {spell:133} издалека, а гноллы бегут за помощью при низком здоровье.",
@@ -399,20 +406,20 @@ return {
 	-- plural, as words: Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["{item:1221}: Black Dragon Whelps"] = "{item:1221}: детеныши черных драконов",
 
-	-- Step 70: Lakeshire
+	-- Step 71: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:341} Foreman Oslow · {npc:381} Dockmaster Baren
 	["Back down into town: {npc:415} by the smithy, {npc:341} at the north end of the bridge, {npc:381} on the docks."] = "Назад вниз в город: {npc:415} у кузницы, {npc:341} у северного конца моста, {npc:381} на причале.",
 	-- {npc:381} Dockmaster Baren
 	["{npc:381}, on the docks: the murlocs are for your next Redridge visit"] = "{npc:381}, на причале: мурлоки — для следующего визита в Красногорье",
 
-	-- Step 71: Fly to Stormwind
+	-- Step 72: Fly to Stormwind
 	-- {area:442} Auberdine · {zone:1439} Darkshore · {zone:1453} Stormwind
 	-- was: ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "Назад к {area:442} за южными петлями {zone:1439}: грифон в {zone:1453}, затем корабль из гавани. Камень возврата готов (привязан в {area:442} с первого визита в {zone:1439})? Используйте его: эти шаги сбрасываются, как только вы окажетесь в {zone:1439}."
 	["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. The hearthstone is bound in {area:442} since the first {zone:1439} visit, and these steps drop once you are in {zone:1439}."] = "",
 	-- {area:69} Lakeshire
 	["{area:69} flight master"] = "Распорядитель полетов: {area:69}",
 
-	-- Step 73: Baros Alexston
+	-- Step 74: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square · {object:28027} Dwarven District
 	["{npc:1646} stands at the east side of {object:2098}, on the way from the {object:28027} to the harbour."] = "{npc:1646} стоит на восточной стороне {object:2098}, по пути от {object:28027} к гавани.",
 	-- {npc:1646} Baros Alexston · {area:442} Auberdine
@@ -420,37 +427,38 @@ return {
 	-- {npc:3649} Thundris Windweaver
 	["For {npc:3649}, where the boat lands"] = "Для {npc:3649}, там, где причаливает корабль",
 
-	-- Step 74: Baros Alexston
+	-- Step 75: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square
 	["Thundris' letter is already with {npc:1646}: his reply waits at the east side of {object:2098}."] = "Письмо Тандриса уже у NPC {npc:1646}: его ответ ждет на восточной стороне места {object:2098}.",
 
-	-- Step 75: Gazin Tenorm
+	-- Step 76: Gazin Tenorm
 	-- {npc:6173} Gazin Tenorm · {npc:6171} Duthorian Rall · {object:2098} Cathedral Square
 	["{npc:6173} and {npc:6171} are in the Cathedral of Light, on {object:2098}, on the way to the harbour."] = "{npc:6173} и {npc:6171} в Соборе Света, на {object:2098}, по пути к гавани.",
 	["Cathedral of Light"] = "Собор Света",
 	-- {npc:6171} Duthorian Rall
 	["{npc:6171}: Redemption"] = "{npc:6171}: Искупление",
 
-	-- Step 76: Class trainer
+	-- Step 77: Class trainer
 	["Class trainer"] = "Учитель классовых навыков",
 	-- {object:2100} Old Town · {object:2101} Mage Quarter · {object:28027} Dwarven District
 	["Train on the way to the harbour: {object:2100} (Warriors, Rogues), the Cathedral of Light (Paladins, Priests), the {object:2101} (Mages, Warlocks), the {object:28027} (Hunters)."] = "Обучитесь по пути в гавань: {object:2100} (воины, разбойники), Собор Света (паладины, жрецы), {object:2101} (маги, чернокнижники), {object:28027} (охотники).",
 
-	-- Step 77: Baros Alexston
+	-- Step 78: Baros Alexston
 	-- {npc:1646} Baros Alexston · {quest:389} Bazil Thredd · {area:717} Stockade
 	["{npc:1646}, the city architect, is on your way west to the harbour. His next errand, {quest:389}, leads into the {area:717}: it is for a {area:717} run at about 29, so leave it unless you chose that dungeon."] = "{npc:1646}, городской архитектор, – по пути на запад к гавани. Его следующее поручение, «{quest:389}», ведет в подземелье {area:717}: оно рассчитано на поход туда ({area:717}) примерно на 29-м уровне, так что не берите его, если вы не выбрали это подземелье.",
 
-	-- Step 78: Baros Alexston
+	-- Step 79: Baros Alexston
 	-- {area:717} Stockade · {zone:1453} Stormwind
 	["For your {area:717} run, later in {zone:1453}: keep it until then."] = "Для подземелья {area:717}, позже в городе {zone:1453}: сохраните задание до тех пор.",
 	-- {npc:1646} Baros Alexston · {npc:1719} Warden Thelwater · {area:717} Stockade
 	["{npc:1646}: for {npc:1719}, at the {area:717}'s gate"] = "{npc:1646}: для NPC {npc:1719}, у ворот ({area:717})",
 
-	-- Step 79: Argos Nightwhisper
+	-- Step 80: Argos Nightwhisper
 	-- {npc:4984} Argos Nightwhisper · {npc:8997} Gershala Nightwhisper · {area:442} Auberdine
 	["On the way to the harbour: {npc:4984}'s message goes to {npc:8997} in {area:442}, beside Terenthis, where the boat lands."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "Назад на север к NPC {npc:234}. Для подземелья {area:1581} он затем отправит вас за NPC {npc:639}, а {npc:820}, рядом с ним на вершине башни, дает задание «{quest:214}». Поищите группу сейчас, если у вас ее еще нет.",
 	-- ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "Назад к {area:442} за южными петлями {zone:1439}: грифон в {zone:1453}, затем корабль из гавани. Камень возврата готов (привязан в {area:442} с первого визита в {zone:1439})? Используйте его: эти шаги сбрасываются, как только вы окажетесь в {zone:1439}.",
 	-- ["No Defias Brotherhood from Wiley (it starts with {npc:234}'s letter in {zone:1436}): skip {zone:1436}. North along the road from {area:87} to {zone:1453}: {npc:466} sits on his horse at the far end of the bridge outside the main gate. Then the gryphons in the {object:2096}, back to {area:69}."] = "Никакого Братства Справедливости от Вайли (оно начинается с письма {npc:234} в {zone:1436}): пропустите {zone:1436}. На север по дороге от {area:87} к {zone:1453}: {npc:466} сидит на коне на дальнем конце моста снаружи главных ворот. Затем грифоны в {object:2096}, назад к {area:69}.",
 	-- ["South of Thelsamar, Ylva lies dead in the mouth of a trogg cave. Take her banner, raise it beside her and hold the spot: troggs come in waves from both sides, then {npc:269185}.\nCareful: Stonevault Cave Hunters (36, elite) hold the pass just south of Ylva, toward the {zone:1418}: stay by the banner and don't chase troggs south."] = "Южнее Телсамара Йлва лежит мертвой у входа в троггскую пещеру. Возьмите её знамя, поднимите его рядом с ней и удерживайте точку: трогги идут волнами с обеих сторон, затем {npc:269185}.\nОсторожно: охотники из племени Каменного Свода (36, элита) держат перевал сразу южнее Йлвы, по дороге в {zone:1418}: оставайтесь у знамени и не гонитесь за троггами на юг.",

@@ -396,20 +396,12 @@ step High Executor Darthalia
 
 step Melisara
   when dungeon "City of Dalaran"
+  when level>=30.5
   zone Hillsbrad Foothills
   tip For your City of Dalaran run, later in this guide: Melisara stands in Tarren Mill, a short walk east of Magus Wordeen Voidglare.
   accept 96986                        -- Melisara
 
 # ---------------------------------------------------------------- The mine
-
-step City of Dalaran
-  when dungeon "City of Dalaran"
-  when onquest 96986
-  zone Alterac Mountains
-  tip The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the Dalaran Sewer Key, go in through the sewer pipe north-west of the crater: the arrow leads there.
-  tip Inside: Atrexis the Grave Knight is Melisara's. Rexxie Copperclutch, in the sewer, gives Opportunistic Education and takes it back there.
-  enter "City of Dalaran" @12.8,62.2 live
-  complete 96986 @12.8,62.2 live      -- The Grave Knight: Atrexis, inside
 
 step The smithy
   when onquest 529
@@ -528,6 +520,16 @@ step The Dalaran crater: Stone Tokens
   goto 14.2,88.4 map 1416 r 30
   goto 17.6,91.2 map 1416 r 30
   collect 3714 quest 556.1 npc 2271
+
+step City of Dalaran
+  when dungeon "City of Dalaran"
+  when level>=31.7
+  when onquest 96986
+  zone Alterac Mountains
+  tip The City of Dalaran is a dungeon for a group of five, about levels 28 to 33, under the violet dome. Without the Dalaran Sewer Key, go in through the sewer pipe north-west of the crater: the arrow leads there.
+  tip Inside: Atrexis the Grave Knight is Melisara's. Rexxie Copperclutch, in the sewer, gives Opportunistic Education and takes it back there.
+  enter "City of Dalaran" @12.8,62.2 live
+  complete 96986 @12.8,62.2 live      -- The Grave Knight: Atrexis, inside
 
 step Tarren Mill: Stone Tokens
   when onquest 556

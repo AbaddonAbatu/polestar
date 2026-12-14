@@ -224,6 +224,7 @@ step Prospector Whelgar
 
 step Prospector Whelgar
   when dungeon "Excavation Site: Wetlands"
+  when level>=24
   when onquest 95810
   tip The Titan Relic from your Excavation Site: Wetlands run: Prospector Whelgar is below ground in his dig, south of the road west.
   turnin 95810                        -- Prospector Whelgar, below ground
@@ -231,6 +232,7 @@ step Prospector Whelgar
 
 step Prospector Whelgar
   when dungeon "Excavation Site: Wetlands"
+  when level>=24
   when turnedin 95810
   when available 98824
   tip The Titan Relic is already with Prospector Whelgar: take Prehistoric Prism from him, below ground in his dig, south of the road west.

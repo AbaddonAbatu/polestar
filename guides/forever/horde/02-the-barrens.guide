@@ -579,6 +579,7 @@ step Ratchet
 
 step Mebok Mizzyrix
   when dungeon "Wailing Caverns"
+  when level>=16
   when turnedin 865
   tip For your Wailing Caverns run: Mebok's next errand, Smart Drinks.
   accept 1491                         -- Mebok Mizzyrix
@@ -637,6 +638,7 @@ step Ratchet
 
 step Mebok Mizzyrix
   when dungeon "Wailing Caverns"
+  when level>=16
   when turnedin 865
   tip For your Wailing Caverns run: Mebok's next errand, Smart Drinks.
   accept 1491                         -- Mebok Mizzyrix
@@ -848,6 +850,7 @@ step Ratchet
 
 step Ratchet: Wailing Caverns quests
   when dungeon "Wailing Caverns"
+  when level>=18
   tip Your Wailing Caverns quests, if you have not taken them yet: Mebok Mizzyrix beside the WANTED poster, Crane Operator Bigglefuzz on the dock by the flight master. The run is later in this guide, after Hezrul.
   accept 1491                         -- Mebok Mizzyrix
   accept 959                          -- Crane Operator Bigglefuzz
@@ -1058,17 +1061,19 @@ step Hezrul Bloodmark
 
 step Nalpak and Ebru
   when dungeon "Wailing Caverns"
+  when level>=20.5
   tip For your Wailing Caverns run: Nalpak and Ebru stand in a hidden cave in the rocks above the entrance, at the north end of the oasis' west shore: climb up from the west side. Follow the arrow up.
   accept 1486                         -- Nalpak
   accept 1487                         -- Ebru
 
 step Wailing Caverns
   when dungeon "Wailing Caverns"
+  when level>=20.5
   when onquest 1486,1487,1491,959
   zone The Barrens
   tip Wailing Caverns is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its mouth is just north of Hezrul's shore, at the north end of Lushwater Oasis, under Nalpak's cave.
   tip In the caves before the portal: Mad Magglish, stealthed, with the 99-Year-Old Port (he moves between a few spots and comes back slowly: leave him if he's gone). Inside: the Deviates for Ebru, and their hides for Nalpak (they drop rarely: one run may not be enough, so leave the rest for another run), Wailing Essence from the Ectoplasms. After the four Fanglords, the Disciple of Naralex at the entrance leads you to Naralex: Mutanus the Devourer drops the Glowing Shard: its quest (someone in Ratchet, then Falla Sagewind above the caverns) is not on this route; the Dungeons page's hand-in guide takes it.
-  enter "Wailing Caverns" @46.0,36.5
+  enter "Wailing Caverns" @46.6,35.7 live
   collect 6443 x20 quest 1486.1 optional -- Deviate Hide
   complete 1487                       -- Deviate Eradication
   collect 6464 x6 quest 1491.1        -- Wailing Essence: the Ectoplasms

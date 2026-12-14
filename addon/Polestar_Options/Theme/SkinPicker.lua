@@ -541,6 +541,8 @@ local repaint
 local realGet = ns.Get
 local palettes = {}
 Theme.OnChanged(function()
+	-- Switching ui.skin alone does not alter any skin card's own resolved palette.
+	if I.skinOnly then return end
 	for k in pairs(palettes) do palettes[k] = nil end
 end)
 local function paletteOf(id, scheme)
@@ -575,6 +577,7 @@ local function paintCard(art, id, scheme, alone)
 	if w < 40 or h < 30 then w, h = (W and W.CARD_W or 156) - 2, W and W.CARD_ART or 88 end
 	if not alone and not p.card then hookCard(art, p) end
 	paintMini(p, w, h, alone, art.psCardFit)
+	if W and W.DisableMouseTree then W.DisableMouseTree(art) end
 end
 
 -- Draw skin `id` (its `variant`; Polestar's own look in `scheme`) on `art`:
@@ -612,6 +615,9 @@ end
 -- dragged slider's repaints leave them to the refresh its end brings
 -- (Theme.OnChanged's full).
 Theme.OnChanged(function()
+	-- Each miniature draws its own fixed skin id; switching ui.skin alone does
+	-- not change any miniature's look (only accents/schemes/fonts/sizes do).
+	if I.skinOnly then return end
 	local failed
 	repaint = {}
 	for art in pairs(drawn) do
@@ -717,7 +723,6 @@ local function nativeSwatchColors(id, variant)
 	return bgR, bgG, bgB, panR, panG, panB, altR, altG, altB, accR, accG, accB, acc2R, acc2G, acc2B, bdrR, bdrG, bdrB
 end
 
-local swatchDrawn = setmetatable({}, { __mode = "k" })
 local function paintSwatch(art, id, variant)
 	art.psSkinCard = true
 	local s = art.psSwatch
@@ -824,20 +829,16 @@ local function paintSwatch(art, id, variant)
 	s.barFill:SetWidth(floor(bw * 0.68 + 0.5))
 end
 
+-- Native skin swatches read each skin's own static palette (never the active
+-- skin or custom user overrides), so Theme.OnChanged does not need to repaint
+-- all 21 swatches on every skin click.
 local function drawSwatch(art, id, variant)
 	if type(art) ~= "table" or not art.CreateTexture then return end
 	if not SKINS[id] and Theme.LoadSkinAddon then Theme.LoadSkinAddon(id) end
 	if not SKINS[id] then return end
-	swatchDrawn[art] = { id = id, variant = variant }
 	local ok, err = pcall(paintSwatch, art, id, variant)
 	if not ok then error(err, 0) end
 end
-
-Theme.OnChanged(function()
-	for art, d in pairs(swatchDrawn) do
-		if art:IsVisible() then pcall(drawSwatch, art, d.id, d.variant) end
-	end
-end, true)
 
 function Theme.DrawSkinSwatch(card, id, variant)
 	drawSwatch(card, id, variant)

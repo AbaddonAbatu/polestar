@@ -358,40 +358,47 @@ return {
 	["{npc:467}, at the foot of the tower ramp"] = "{npc:467}, 탑 경사로 아래",
 
 	-- Step 62: Gryan Stoutmantle
-	-- {npc:234} Gryan Stoutmantle · {area:1581} The Deadmines · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
-	["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "북쪽 {npc:234}에게 돌아가십시오. {area:1581} 공략을 위해 그가 {npc:639}을(를) 쫓으라고 보내며, 탑 꼭대기 그의 옆에 있는 {npc:820}은(는) {quest:214}을(를) 원합니다. 아직 파티가 없다면 지금 구하십시오.",
+	-- {npc:234} Gryan Stoutmantle
+	["Back north to {npc:234}."] = "",
+
+	-- Step 63: The Deadmines quests
+	-- {area:1581} The Deadmines
+	["{area:1581} quests"] = "{area:1581} 퀘스트",
+	-- {area:1581} The Deadmines · {npc:234} Gryan Stoutmantle · {npc:639} Edwin VanCleef · {npc:820} Scout Riell · {quest:214} Red Silk Bandanas
+	-- was: ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "북쪽 {npc:234}에게 돌아가십시오. {area:1581} 공략을 위해 그가 {npc:639}을(를) 쫓으라고 보내며, 탑 꼭대기 그의 옆에 있는 {npc:820}은(는) {quest:214}을(를) 원합니다. 아직 파티가 없다면 지금 구하십시오."
+	["For your {area:1581} run, {npc:234} sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "",
 	-- {npc:820} Scout Riell
 	["{npc:820}, at the top of the tower"] = "{npc:820}, 탑 꼭대기",
 
-	-- Step 63: The Deadmines
+	-- Step 64: The Deadmines
 	-- {area:1581} The Deadmines · {area:20} Moonbrook · {quest:214} Red Silk Bandanas · {npc:639} Edwin VanCleef · {zone:1453} Stormwind
 	["{area:1581} is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its door is the mine below {area:20}, where the traitor led you: the portal is at the far end of the mine's tunnels.\nInside: the Defias drop the {quest:214}, and {npc:639} waits on the ship at the end. Open the Unsent Letter he drops: its quest goes to {zone:1453}, where this guide hands it in."] = "{area:1581}은(는) 약 17~24레벨 5인 파티용 던전이며, 전체 공략에 약 1시간이 걸립니다. 입구는 배신자가 당신을 데려갔던 {area:20} 아래 광산입니다. 차원문은 광산 터널 맨 끝에 있습니다.\n내부: 데피아즈단이 {quest:214}을(를) 떨어뜨리고, {npc:639}은(는) 끝의 배에서 기다립니다. 그가 떨어뜨리는 부치지 않은 편지를 여십시오. 그 퀘스트는 {zone:1453}(으)로 이어지며, 이 가이드가 그곳에서 제출합니다.",
 	-- {item:915} Red Silk Bandana
 	["{item:915}: the Defias"] = "{item:915}: 데피아즈단",
 
-	-- Step 64: Gryan Stoutmantle
+	-- Step 65: Gryan Stoutmantle
 	-- {area:108} Sentinel Hill · {npc:234} Gryan Stoutmantle
 	["Out of the mine and north up the road to {area:108}: {npc:234} stands at the top of the tower."] = "광산에서 나와 길을 따라 북쪽 {area:108}(으)로 가십시오. {npc:234}은(는) 탑 꼭대기에 서 있습니다.",
 
-	-- Step 65: Scout Riell
+	-- Step 66: Scout Riell
 	-- {npc:820} Scout Riell · {area:108} Sentinel Hill
 	["{npc:820} keeps watch at the top of the {area:108} tower."] = "{npc:820}은(는) {area:108} 탑 꼭대기에서 망을 보고 있습니다.",
 
-	-- Step 66: Fly to Lakeshire
+	-- Step 67: Fly to Lakeshire
 	-- {area:69} Lakeshire
 	["Fly to {area:69}"] = "{area:69}(으)로 비행",
 
-	-- Step 67: Sentinel Hill
+	-- Step 68: Sentinel Hill
 	-- {npc:234} Gryan Stoutmantle
 	["Back north to {npc:234} and the gryphons."] = "북쪽 {npc:234}와(과) 그리폰으로 돌아가세요.",
 
-	-- Step 68: Lakeshire
+	-- Step 69: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:344} Magistrate Solomon
 	["From the gryphons, over the bridge into town: {npc:415} by the smithy, {npc:344} in the town hall."] = "그리폰에서 다리를 건너 마을로 들어가세요: {npc:415}는(은) 대장간 옆에, {npc:344}는(은) 시청 안에 있습니다.",
 	-- {npc:344} Magistrate Solomon
 	["{npc:344}, in the town hall"] = "{npc:344}, 마을 회관 안",
 
-	-- Step 69: Redridge Canyons
+	-- Step 70: Redridge Canyons
 	-- {spell:133} Fireball
 	-- plural, as words: Redridge Brutes = {npc:426} Redridge Brute · Iron Pikes = {item:2856} Iron Pike · Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["Redridge Brutes and Mystics hold the hills north and north-west of town; both carry the Iron Pikes and Rivets. Black Dragon Whelps nest in the same hills.\nCareful: The whelps cast {spell:133} from range, and the gnolls run for help at low health."] = "붉은마루일족 투사와 신비주의자가 마을 북쪽과 북서쪽 언덕을 지키고 있습니다; 둘 다 철제 파이크와 리벳을 지니고 있습니다. 새끼 검은용이 같은 언덕에 둥지를 틉니다.\n주의: 새끼용은 원거리에서 {spell:133}을(를) 시전하고, 놀은 생명력이 낮으면 도움을 부르러 달아납니다.",
@@ -399,20 +406,20 @@ return {
 	-- plural, as words: Black Dragon Whelps = {npc:441} Black Dragon Whelp
 	["{item:1221}: Black Dragon Whelps"] = "{item:1221}: 새끼 검은용",
 
-	-- Step 70: Lakeshire
+	-- Step 71: Lakeshire
 	-- {npc:415} Verner Osgood · {npc:341} Foreman Oslow · {npc:381} Dockmaster Baren
 	["Back down into town: {npc:415} by the smithy, {npc:341} at the north end of the bridge, {npc:381} on the docks."] = "다시 마을 아래로 들어가세요: {npc:415}는(은) 대장간 옆에, {npc:341}은(는) 다리 북쪽 끝에, {npc:381}은(는) 부두에 있습니다.",
 	-- {npc:381} Dockmaster Baren
 	["{npc:381}, on the docks: the murlocs are for your next Redridge visit"] = "{npc:381}, 부두 위: 멀록은 다음 레드릿지 방문을 위한 것입니다",
 
-	-- Step 71: Fly to Stormwind
+	-- Step 72: Fly to Stormwind
 	-- {area:442} Auberdine · {zone:1439} Darkshore · {zone:1453} Stormwind
 	-- was: ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "{zone:1439}의 남부 순환을 위해 {area:442}로 돌아가세요: 그리폰으로 {zone:1453}(으)로 가고, 이어서 항구에서 배를 타세요. 귀환석 준비됐나요(첫 {zone:1439} 방문 때 {area:442}에 묶였습니다)? 대신 사용하세요: 이 단계들은 {zone:1439}에 들어오면 사라집니다."
 	["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. The hearthstone is bound in {area:442} since the first {zone:1439} visit, and these steps drop once you are in {zone:1439}."] = "",
 	-- {area:69} Lakeshire
 	["{area:69} flight master"] = "{area:69} 비행 조련사",
 
-	-- Step 73: Baros Alexston
+	-- Step 74: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square · {object:28027} Dwarven District
 	["{npc:1646} stands at the east side of {object:2098}, on the way from the {object:28027} to the harbour."] = "{npc:1646}은(는) {object:28027}에서 항구로 가는 길, {object:2098} 동쪽에 서 있습니다.",
 	-- {npc:1646} Baros Alexston · {area:442} Auberdine
@@ -420,37 +427,38 @@ return {
 	-- {npc:3649} Thundris Windweaver
 	["For {npc:3649}, where the boat lands"] = "{npc:3649}에게 줄 것, 배가 도착하는 곳",
 
-	-- Step 74: Baros Alexston
+	-- Step 75: Baros Alexston
 	-- {npc:1646} Baros Alexston · {object:2098} Cathedral Square
 	["Thundris' letter is already with {npc:1646}: his reply waits at the east side of {object:2098}."] = "썬드리스의 편지는 이미 {npc:1646}에게 있습니다: 그의 답장은 {object:2098} 동쪽에서 기다립니다.",
 
-	-- Step 75: Gazin Tenorm
+	-- Step 76: Gazin Tenorm
 	-- {npc:6173} Gazin Tenorm · {npc:6171} Duthorian Rall · {object:2098} Cathedral Square
 	["{npc:6173} and {npc:6171} are in the Cathedral of Light, on {object:2098}, on the way to the harbour."] = "{npc:6173}와 {npc:6171}은(는) {object:2098}, 빛의 대성당 안에 있으며 항구로 가는 길에 있습니다.",
 	["Cathedral of Light"] = "빛의 대성당",
 	-- {npc:6171} Duthorian Rall
 	["{npc:6171}: Redemption"] = "{npc:6171}: 구원",
 
-	-- Step 76: Class trainer
+	-- Step 77: Class trainer
 	["Class trainer"] = "직업 상급자",
 	-- {object:2100} Old Town · {object:2101} Mage Quarter · {object:28027} Dwarven District
 	["Train on the way to the harbour: {object:2100} (Warriors, Rogues), the Cathedral of Light (Paladins, Priests), the {object:2101} (Mages, Warlocks), the {object:28027} (Hunters)."] = "항구로 가는 길에 훈련하십시오: {object:2100}(전사, 도적), 빛의 대성당(성기사, 사제), {object:2101}(마법사, 흑마법사), {object:28027}(사냥꾼).",
 
-	-- Step 77: Baros Alexston
+	-- Step 78: Baros Alexston
 	-- {npc:1646} Baros Alexston · {quest:389} Bazil Thredd · {area:717} Stockade
 	["{npc:1646}, the city architect, is on your way west to the harbour. His next errand, {quest:389}, leads into the {area:717}: it is for a {area:717} run at about 29, so leave it unless you chose that dungeon."] = "도시 건축가 {npc:1646}은(는) 서쪽 항구로 가는 길에 있습니다. 그의 다음 심부름인 {quest:389}은(는) {area:717}(으)로 이어집니다. 약 29레벨의 {area:717} 공략용이므로, 그 던전을 고르지 않았다면 받지 마십시오.",
 
-	-- Step 78: Baros Alexston
+	-- Step 79: Baros Alexston
 	-- {area:717} Stockade · {zone:1453} Stormwind
 	["For your {area:717} run, later in {zone:1453}: keep it until then."] = "{area:717} 공략용(나중에 {zone:1453}에서): 그때까지 보관하십시오.",
 	-- {npc:1646} Baros Alexston · {npc:1719} Warden Thelwater · {area:717} Stockade
 	["{npc:1646}: for {npc:1719}, at the {area:717}'s gate"] = "{npc:1646}: {area:717} 입구의 {npc:1719}에게",
 
-	-- Step 79: Argos Nightwhisper
+	-- Step 80: Argos Nightwhisper
 	-- {npc:4984} Argos Nightwhisper · {npc:8997} Gershala Nightwhisper · {area:442} Auberdine
 	["On the way to the harbour: {npc:4984}'s message goes to {npc:8997} in {area:442}, beside Terenthis, where the boat lands."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Back north to {npc:234}. For your {area:1581} run he then sends you after {npc:639}, and {npc:820}, beside him at the top of the tower, wants {quest:214}. Look for a group now if you have none yet."] = "북쪽 {npc:234}에게 돌아가십시오. {area:1581} 공략을 위해 그가 {npc:639}을(를) 쫓으라고 보내며, 탑 꼭대기 그의 옆에 있는 {npc:820}은(는) {quest:214}을(를) 원합니다. 아직 파티가 없다면 지금 구하십시오.",
 	-- ["Back to {area:442} for {zone:1439}'s southern loops: the gryphon to {zone:1453}, then the boat from the harbour. Hearthstone ready (bound in {area:442} since the first {zone:1439} visit)? Use it instead: these steps drop once you are in {zone:1439}."] = "{zone:1439}의 남부 순환을 위해 {area:442}로 돌아가세요: 그리폰으로 {zone:1453}(으)로 가고, 이어서 항구에서 배를 타세요. 귀환석 준비됐나요(첫 {zone:1439} 방문 때 {area:442}에 묶였습니다)? 대신 사용하세요: 이 단계들은 {zone:1439}에 들어오면 사라집니다.",
 	-- ["No Defias Brotherhood from Wiley (it starts with {npc:234}'s letter in {zone:1436}): skip {zone:1436}. North along the road from {area:87} to {zone:1453}: {npc:466} sits on his horse at the far end of the bridge outside the main gate. Then the gryphons in the {object:2096}, back to {area:69}."] = "와일리에게는 데피아즈단 결사대가 없습니다({zone:1436}, {npc:234}의 편지에서 시작): {zone:1436}은(는) 건너뛰세요. {area:87}에서 {zone:1453}으로 가는 길을 따라 북쪽으로 가세요: {npc:466}은(는) 정문 밖 다리 맞은편 끝에 말을 타고 앉아 있습니다. 이어서 {object:2096}의 그리폰으로 {area:69}까지 돌아가세요.",
 	-- ["South of Thelsamar, Ylva lies dead in the mouth of a trogg cave. Take her banner, raise it beside her and hold the spot: troggs come in waves from both sides, then {npc:269185}.\nCareful: Stonevault Cave Hunters (36, elite) hold the pass just south of Ylva, toward the {zone:1418}: stay by the banner and don't chase troggs south."] = "텔사마 남쪽, 일바는 트로그 동굴 입구에서 죽어 있습니다. 그녀의 깃발을 들어 그녀 옆에 세우고 그 자리를 지키세요: 트로그가 양쪽에서 물결처럼 오고, 이어서 {npc:269185}이(가) 옵니다.\n주의: 바위동굴일족 굴사냥꾼(36, 정예)이 일바 바로 남쪽, {zone:1418} 방면 고개를 지키고 있습니다: 깃발 곁에 머물며 트로그를 남쪽으로 쫓지 마세요.",

@@ -233,6 +233,7 @@ step Viktori Prism'Antras
 
 step Councilman Millstipe
   when dungeon "The Stockade"
+  when level>=22
   zone Duskwood
   tip For your Stockade run, in Stormwind at about 29: Councilman Millstipe is in the town hall. Keep it until then.
   accept 377                              -- Councilman Millstipe
