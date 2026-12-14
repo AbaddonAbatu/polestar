@@ -19,7 +19,7 @@ why Zephras Isle's hidden druids: five cultist ears pay 200 reputation after the
 # Lady 94485 500, Feathers for Binding 94486 500, Unwanted and Unworthy 94487
 # 500, The Ties That Bind 94488 1000, The Wounds of Betrayal 94489 500,
 # Ripped Missive 94490 500, The Fate of the Den 94491 500 (storyline 4100),
-# Mercy Falls on Deaf Ears 93165 1000 (10 ears, one of three green pieces),
+# Mercy Falls on Deaf Ears 93165 1000 (5 ears, one of three green pieces),
 # then the repeatable More Al'Aketh Ears 93459, 200 for 5 ears (confirmed in
 # game at level 15, #6408; the world database row still had 1000). A Sacrifice in Vain 94493 (100) is Elegael's own
 # start of the same storyline, for those who skip Lotheluum: it cannot be
@@ -105,7 +105,7 @@ step Ears at the Shrine of Akir
   collect 258771 quest 93165.1
 
 step Mercy Falls on Deaf Ears
-  tip Back to Vayn inside the den. Ten ears for 1000 reputation and a green piece: leather gloves, cloth pants or mail boots. Vayn then takes ears five at a time, for 200 reputation each, as often as you like. Forever pays low-level quests in full at any level. The Legacy perk Diplomat adds up to 10% to every gain.
+  tip Back to Vayn inside the den. Five ears for 1000 reputation and a green piece: leather gloves, cloth pants or mail boots. Vayn then takes ears five at a time, for 200 reputation each, as often as you like. Forever pays low-level quests in full at any level. The Legacy perk Diplomat adds up to 10% to every gain.
   turnin 93165 choose 263306 263307 263308   -- 1000 reputation
 
 step Back to Valanaar
