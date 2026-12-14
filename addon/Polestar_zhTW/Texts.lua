@@ -2652,7 +2652,6 @@ t.guides["forever/alliance/human/01-elwynn-forest"] = (function() return {
 		["{npc:5504} in {zone:1453}; {area:87} has no druid trainer"] = "{npc:5504}在{zone:1453}；{area:87}沒有德魯伊訓練師",
 		["{npc:5513} takes it once your {skill:186} skill is 20: gather or craft until then, the guide carries on meanwhile."] = "你的{skill:186}技能達到20時，{npc:5513}會接收它：在此之前採集或製作，指南同時繼續進行。",
 		["{npc:6121}: {npc:6122} in {zone:1453} takes it"] = "{npc:6121}：由{zone:1453}的{npc:6122}接收",
-		["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "{npc:6122}和召喚法陣在{area:1519}{object:2101}的{object:2164}地窖裡。",
 		["{npc:6306} takes it once your {skill:393} skill is 20: gather or craft until then, the guide carries on meanwhile."] = "你的{skill:393}技能達到20後，{npc:6306}就會接收它：在那之前先採集或製作，指南會同時繼續進行。",
 		["{npc:6306}, inside"] = "{npc:6306}，在裡面",
 		["{npc:6306}, on the lake shore east of town; inside"] = "{npc:6306}，在鎮東的湖岸邊；在室內",

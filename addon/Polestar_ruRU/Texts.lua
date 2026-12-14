@@ -2416,7 +2416,6 @@ t.guides["forever/alliance/human/01-elwynn-forest"] = (function() return {
 		["{npc:5504} in {zone:1453}; {area:87} has no druid trainer"] = "{npc:5504} ({zone:1453}); {area:87}: учителя друидов нет",
 		["{npc:5513} takes it once your {skill:186} skill is 20: gather or craft until then, the guide carries on meanwhile."] = "{npc:5513} принимает его, когда навык «{skill:186}» достигнет 20: собирайте или создавайте предметы до тех пор, гайд пока продолжается.",
 		["{npc:6121}: {npc:6122} in {zone:1453} takes it"] = "{npc:6121}: принимает {npc:6122} ({zone:1453})",
-		["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "{npc:6122} и круг призыва находятся в подвале таверны {object:2164}, в районе {object:2101} города {area:1519}.",
 		["{npc:6306} takes it once your {skill:393} skill is 20: gather or craft until then, the guide carries on meanwhile."] = "{npc:6306} примет его, когда ваш навык {skill:393} достигнет 20: до тех пор собирайте или создавайте предметы, гайд тем временем продолжается.",
 		["{npc:6306}, inside"] = "{npc:6306}, внутри",
 		["{npc:6306}, on the lake shore east of town; inside"] = "{npc:6306}, на берегу озера к востоку от городка; внутри",
