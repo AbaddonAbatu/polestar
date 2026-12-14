@@ -9,7 +9,7 @@ return {
 	-- Guide
 	-- {area:976} Gadgetzan · {zone:1451} Silithus · {zone:1446} Tanaris · {zone:1454} Orgrimmar
 	-- was: ["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446}."] = "先去{area:976}，再去{zone:1451}、安戈洛，然後回到{zone:1446}。"
-	["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446} and {zone:1454}."] = "",
+	["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446} and {zone:1454}."] = "先前往{area:976}，再前往{zone:1451}、安戈洛環形山，最後返回{zone:1446}與{zone:1454}。",
 
 	-- Step 1: Back from Mount Hyjal
 	-- {zone:2482} Mount Hyjal

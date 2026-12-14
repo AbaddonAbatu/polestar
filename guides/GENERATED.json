@@ -36,7 +36,7 @@
     "forever/alliance/human/01-elwynn-forest.guide": "b2a55094f5199d933ed3e4af6579a19aaa71469c4efb98ab69de5b8d53b76729",
     "forever/alliance/nightelf/01-teldrassil.guide": "6fcec3a10bbd7f49eeba7db522139676b8f7e31c43634db7805537396e67a41a",
     "forever/alliance/nightelf/02-darkshore.guide": "c6b537fa132da78767dd6e4ca549f2dde5682666088a4f0a2fbaabecd47fd87f",
-    "forever/alliance/skyborne/01-zephras-isle.guide": "9b6931c14fcc8030cf8bbf9df96c36c169fa479b35531b8d9fa86e3e74f283a9",
+    "forever/alliance/skyborne/01-zephras-isle.guide": "97df27a6f67f25a486f6360fc19fd942b4bc8f185cb3de64b310fc0ea0b36ddb",
     "forever/horde/02-the-barrens.guide": "81fc939a182418d8986cb67f7b589c3c555ac1b6969e92f85cfe943e11a9f167",
     "forever/horde/03-silverpine-forest.guide": "432bba02938e8e6ea5192fca7cb25c1ad808ba5366ff2a179de50e30da37a756",
     "forever/horde/04-the-barrens.guide": "2a84a35bb322795c0d3521d44b908784d1538688fe48c5d093675622e21191d0",
@@ -68,6 +68,6 @@
     "forever/horde/tauren/01-mulgore.guide": "77bc39a18a001f68234afdbb5c15ca6ebbfb372be6f4fe0d50886bf3141ab9e0",
     "forever/horde/troll/01-durotar.guide": "1baabf31887f15d024e5fabc4e4f3e9f29dd81d7c94ab61ab003f72792af7225",
     "forever/horde/undead/01-tirisfal-glades.guide": "fd77a44930b9fd7c82efaff2b447851bdb415d265871dc3d4da72c08609e5d96",
-    "legs.json": "d898b8176435364d702b8894502dda9e690144bce668e4eb54cd6903dc785665"
+    "legs.json": "aaf3a25a26aed27061d74e288a1953ec19caff6ff1f69da08d96e92cbf40556f"
   }
 }

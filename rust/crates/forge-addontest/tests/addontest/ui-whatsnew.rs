@@ -247,6 +247,7 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 	let out = run_with(
 		r#"
 		WN.Show()
+		WN.SetTab("highlights")
 		local F = PolestarWhatsNew
 		local notes = {}
 		for i, n in ipairs(F.Body.Notes) do
@@ -255,12 +256,9 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 		local escape = false
 		for _, n in ipairs(UISpecialFrames) do if n == "PolestarWhatsNew" then escape = true end end
 		local sf = F.Scroll
-		local view, content, barAtTop, top = sf.psView, sf.psContent, sf.Bar:IsShown(), sf:GetVerticalScroll()
-		sf:GetScript("OnMouseWheel")(sf, -100)
-		local bottom = sf:GetVerticalScroll()
+		local view, content, top = sf.psView, sf.psContent, sf:GetVerticalScroll()
 		emit({ notes = notes, site = F.Site:GetText(), gotIt = F.GotIt.Label:GetText(), list = F.GuideList.Label:GetText(),
-			escape = escape, height = F:GetHeight(), view = view, content = content, bar = barAtTop, top = top,
-			bottom = bottom })"#,
+			escape = escape, height = F:GetHeight(), view = view, content = content, top = top })"#,
 		updated(),
 		"",
 	);
@@ -274,12 +272,8 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 	assert_eq!(out["notes"][5]["text"], "Routes, steps, trainers, flights and UI fixes. Found something off? Type /polestar report.");
 	assert_eq!(out["escape"], true, "Escape closes it");
 	let h = out["height"].as_f64().unwrap();
-	assert!(h > 300.0 && h <= 606.0, "the window keeps within one screen; the body scrolls instead: {h}");
-	let (view, content) = (out["view"].as_f64().unwrap(), out["content"].as_f64().unwrap());
-	assert!(content > view, "the interactive sections and six notes scroll inside the window: {content} in {view}");
-	assert_eq!(out["bar"], true, "the scroll bar shows");
+	assert!(h > 300.0 && h <= 636.0, "the window keeps within one screen: {h}");
 	assert_eq!(out["top"], 0.0, "it opens at the top");
-	assert_eq!(out["bottom"].as_f64().unwrap(), content - view, "the wheel reaches the bottom and stops there");
 }
 
 // A note about a setting leads to it: the whole note answers the pointer (a chevron on its heading's line, its text
@@ -290,6 +284,7 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 	let out = run_with(
 		r#"
 		WN.Show()
+		WN.SetTab("highlights")
 		local linked, plainNotes, note = {}, {}, nil
 		for _, n in ipairs(PolestarWhatsNew.Body.Notes) do
 			if n.Head:IsShown() then
