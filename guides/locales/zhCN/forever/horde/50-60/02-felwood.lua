@@ -8,11 +8,11 @@
 return {
 	-- Guide
 	-- {zone:1447} Azshara · {zone:1448} Felwood · {area:2255} Everlook
-	["One full {zone:1447} sweep first, then {zone:1448} and {area:2255}'s yetis at 52.5+."] = "",
+	["One full {zone:1447} sweep first, then {zone:1448} and {area:2255}'s yetis at 52.5+."] = "先跑完{zone:1447}，再去{zone:1448}，达到52.5级后到{area:2255}打雪人。",
 
 	-- Step 1: Orgrimmar
 	-- {npc:6929} Innkeeper Gryshka · {object:172982} Valley of Strength · {zone:1456} Thunder Bluff · {zone:1452} Winterspring
-	["Bind your hearthstone at {npc:6929} in the {object:172982} so you can hearth back here from {zone:1456} at the end of the {zone:1452} guide."] = "",
+	["Bind your hearthstone at {npc:6929} in the {object:172982} so you can hearth back here from {zone:1456} at the end of the {zone:1452} guide."] = "找{object:172982}的{npc:6929}绑定炉石，这样在{zone:1452}指南末尾就能从{zone:1456}用炉石回到这里。",
 
 	-- Step 2: Jes'rimon
 	-- {npc:8659} Jes'rimon · {object:172959} The Drag
@@ -22,16 +22,16 @@ return {
 
 	-- Step 3: Jes'rimon: Remote Contact
 	-- {object:172959} The Drag · {npc:8659} Jes'rimon · {npc:8587} Jediga · {area:1237} Valormok · {zone:1447} Azshara
-	["Upstairs in {object:172959}: {npc:8659} has a quick message for {npc:8587} in {area:1237}, right on your way into {zone:1447}."] = "",
+	["Upstairs in {object:172959}: {npc:8659} has a quick message for {npc:8587} in {area:1237}, right on your way into {zone:1447}."] = "到{object:172959}的楼上找{npc:8659}。他要你给{area:1237}的{npc:8587}捎个口信，去{zone:1447}正好顺路。",
 	-- {npc:8659} Jes'rimon · {object:172959} The Drag · {quest:91735} Remote Contact · {npc:8587} Jediga
-	["{npc:8659}, upstairs in {object:172959}: {quest:91735}, for {npc:8587}"] = "",
+	["{npc:8659}, upstairs in {object:172959}: {quest:91735}, for {npc:8587}"] = "在{object:172959}楼上找{npc:8659}接取“{quest:91735}”，去找{npc:8587}交还",
 
 	-- Step 4: Ride into Azshara
 	-- {zone:1447} Azshara
 	["Ride into {zone:1447}"] = "骑马进入{zone:1447}",
 	-- {zone:1454} Orgrimmar · {zone:1440} Ashenvale · {zone:1447} Azshara · {npc:11548} Loh'atu · {area:1235} Shadowsong Shrine · {area:3137} Talrendis Point
 	-- plural, as words: Azshara Sentinels = {npc:11276} Azshara Sentinel
-	["Leave {zone:1454} north-west into {zone:1440} and follow the road east into {zone:1447}. {npc:11548} waits at the {area:1235} just off the road, a few steps west of the Alliance's {area:3137}: come in from the west and keep clear of the Azshara Sentinels and Jarrodenus (elite)."] = "",
+	["Leave {zone:1454} north-west into {zone:1440} and follow the road east into {zone:1447}. {npc:11548} waits at the {area:1235} just off the road, a few steps west of the Alliance's {area:3137}: come in from the west and keep clear of the Azshara Sentinels and Jarrodenus (elite)."] = "从{zone:1454}向西北进入{zone:1440}，再沿路向东进入{zone:1447}。{npc:11548}就在路旁的{area:1235}，从联盟的{area:3137}往西走几步就到。从西边靠近，避开艾萨拉哨兵和加罗迪努斯（精英）。",
 
 	-- Step 5: Haldarr Encampment: kill these as you meet them
 	-- {area:1236} Haldarr Encampment
@@ -48,15 +48,15 @@ return {
 	-- {area:1237} Valormok
 	["Follow the road north to {area:1237}, the Horde camp."] = "沿道路向北前往部落营地{area:1237}。",
 	-- {npc:3621} Kurll · {quest:91488} Home on the Range · {area:1237} Valormok
-	["{npc:3621}: {quest:91488}, Mosshoof hides on the flats outside {area:1237}"] = "",
+	["{npc:3621}: {quest:91488}, Mosshoof hides on the flats outside {area:1237}"] = "找{npc:3621}接取“{quest:91488}”，在{area:1237}外的平原上收集苔蹄毛皮",
 	-- {npc:247473} Izvi Gildfizz · {quest:91569} Blue Gold
 	["{npc:247473}: {quest:91569}, a wand from the blood elves' arcanists"] = "{npc:247473}：{quest:91569}，从血精灵奥术师身上获取一根魔杖",
 
 	-- Step 8: Mosshoof hides
-	["Mosshoof hides"] = "",
+	["Mosshoof hides"] = "苔蹄毛皮",
 	-- {area:1237} Valormok · {area:1221} Ruins of Eldarath
 	-- plural, as words: Mosshoof Runners = {npc:8759} Mosshoof Runner
-	["Mosshoof Runners, Stags and Coursers roam the plains south and east of {area:1237} on the way to the {area:1221}."] = "",
+	["Mosshoof Runners, Stags and Coursers roam the plains south and east of {area:1237} on the way to the {area:1221}."] = "前往{area:1221}途中会经过{area:1237}南边和东边的平原，那里有苔蹄奔跑者、苔蹄雄鹿和苔蹄快步者出没。",
 
 	-- Step 9: Ruins of Eldarath: kill these as you meet them
 	-- {area:1221} Ruins of Eldarath
@@ -65,7 +65,7 @@ return {
 
 	-- Step 10: Ruins of Eldarath
 	-- {item:10695} Box of Empty Vials · {area:1231} Southridge Beach
-	["Open Cuely's {item:10695} in your bags for the four labelled vials, then stand in each tide pool from {area:1231} north up the coast."] = "",
+	["Open Cuely's {item:10695} in your bags for the four labelled vials, then stand in each tide pool from {area:1231} north up the coast."] = "打开背包里药剂师科雷给的{item:10695}，取出4个贴有标签的小瓶。从{area:1231}开始沿海岸向北走，依次站到各个海潮之池里。",
 	-- {item:10691} Filled Vial Labeled #1 · {area:1231} Southridge Beach
 	["{item:10691}: the tide pool on {area:1231}"] = "{item:10691}，在{area:1231}的海潮之池装水",
 	["#2, north along the shore"] = "#2，沿海岸往北",
@@ -85,40 +85,40 @@ return {
 	-- Step 13: The Legashi satyrs
 	["The Legashi satyrs"] = "雷加希萨特",
 	-- {npc:235903} Ekkal · {npc:235892} Prince Halanox
-	["The Legashi satyrs (51-52) hold the western Legashi camp north of the road: {npc:235903} wants five of each kind.\nCareful: {npc:235892} (55, elite) stands further east around 67,19 — work the western camp here and leave him be."] = "",
+	["The Legashi satyrs (51-52) hold the western Legashi camp north of the road: {npc:235903} wants five of each kind.\nCareful: {npc:235892} (55, elite) stands further east around 67,19 — work the western camp here and leave him be."] = "雷加斯萨特（51-52级）盘踞在路北的雷加斯西营地。{npc:235903}要你每种杀5只。\n小心，{npc:235892}（55级精英）在更东边，坐标约为（67,19）。只在西营地打，别招惹他。",
 
 	-- Step 14: Ekkal
 	-- {npc:235903} Ekkal · {quest:86746} The Legashi Threat · {npc:236573} Gatekeeper Rageroar · {area:1225} Ursolan
-	["Back south-west to {npc:235903} by the road: turning in {quest:86746} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills."] = "",
+	["Back south-west to {npc:235903} by the road: turning in {quest:86746} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills."] = "向西南回到路边找{npc:235903}，交还“{quest:86746}”后就能接到送信任务。把他的便条交给{area:1225}的{npc:236573}，那里就在萨特出没的山丘西北边。",
 
 	-- Step 15: Ursolan
 	-- {area:1225} Ursolan · {quest:86799} Encroaching Corruption · {npc:235909} Furze · {npc:235906} Elder Bramblesnap · {npc:236573} Gatekeeper Rageroar
-	["Ride north to the Timbermaw furbolg camp at {area:1225}: take {quest:86799} from {npc:235909} and speak with {npc:235906} and {npc:236573} just north-west of him."] = "",
+	["Ride north to the Timbermaw furbolg camp at {area:1225}: take {quest:86799} from {npc:235909} and speak with {npc:235906} and {npc:236573} just north-west of him."] = "向北前往{area:1225}的木喉熊怪营地，找{npc:235909}接取“{quest:86799}”，再往西北走几步，与{npc:235906}和{npc:236573}交谈。",
 	-- {npc:235906} Elder Bramblesnap · {object:506307} Legashi Cauldron (no name in this language: may be words)
-	["{npc:235906}: {object:506307} to the east"] = "",
+	["{npc:235906}: {object:506307} to the east"] = "{npc:235906}，东边的雷加斯锅炉",
 	-- {npc:236573} Gatekeeper Rageroar · {npc:235906} Elder Bramblesnap
-	["{npc:236573}, beside {npc:235906}"] = "",
+	["{npc:236573}, beside {npc:235906}"] = "{npc:236573}，就在{npc:235906}旁边",
 	-- {npc:236573} Gatekeeper Rageroar · {npc:236770} Korsa · {area:16234} Legashi Stronghold
-	["{npc:236573}: {npc:236770} at {area:16234}"] = "",
+	["{npc:236573}: {npc:236770} at {area:16234}"] = "{npc:236573}，去{area:16234}找{npc:236770}",
 
 	-- Step 16: Legashi Encampment
 	-- {object:506307} Legashi Cauldron (no name in this language: may be words) · {item:235470} Satyrweed · {item:235471} Fel Mote · {npc:250023} Blackmaw Thrall
-	["Ride east to the {object:506307} in the satyr camp: kill nearby Legashi satyrs (51-54) for the Firewater Recipe, then gather five {item:235470} around the cauldron and the {item:235471} just south-east of the camp.\nCareful: {npc:250023} (55-57, elite) patrols west of the camp: gather {item:235470} close around the cauldron clear of him."] = "",
+	["Ride east to the {object:506307} in the satyr camp: kill nearby Legashi satyrs (51-54) for the Firewater Recipe, then gather five {item:235470} around the cauldron and the {item:235471} just south-east of the camp.\nCareful: {npc:250023} (55-57, elite) patrols west of the camp: gather {item:235470} close around the cauldron clear of him."] = "向东前往萨特营地的雷加斯锅炉，击杀附近的雷加斯萨特（51-54级），取得雷加斯火酒配方。再在锅边收集5株{item:235470}，到营地东南边不远处拾取{item:235471}。\n小心，{npc:250023}（55-57级精英）在营地西边巡逻。就在锅边采集{item:235470}，避开他。",
 	-- {item:235470} Satyrweed · {object:506307} Legashi Cauldron (no name in this language: may be words)
-	["{item:235470}, around the {object:506307}"] = "",
+	["{item:235470}, around the {object:506307}"] = "{item:235470}，在雷加斯锅炉周围采集",
 	-- {quest:86927} Running Firewater · {npc:235906} Elder Bramblesnap · {area:1225} Ursolan
-	["{quest:86927}: back to {npc:235906} at {area:1225}"] = "",
+	["{quest:86927}: back to {npc:235906} at {area:1225}"] = "{quest:86927}，回{area:1225}找{npc:235906}交还",
 
 	-- Step 17: Elder Bramblesnap: Tincture and Panacea
 	-- {npc:235906} Elder Bramblesnap
-	["{npc:235906}: Tincture and Panacea"] = "",
+	["{npc:235906}: Tincture and Panacea"] = "{npc:235906}：酊剂和万灵药",
 	-- {area:1225} Ursolan · {npc:235906} Elder Bramblesnap · {npc:235909} Furze · {area:1220} Thalassian Base Camp · {area:16234} Legashi Stronghold
-	["Ride west back to {area:1225}: test {npc:235906}'s tincture on three weakened beasts beside camp and deliver the panacea to {npc:235909} before heading to {area:1220} and {area:16234} at 52+."] = "",
+	["Ride west back to {area:1225}: test {npc:235906}'s tincture on three weakened beasts beside camp and deliver the panacea to {npc:235909} before heading to {area:1220} and {area:16234} at 52+."] = "向西返回{area:1225}，在营地旁的3只虚弱野兽身上试用{npc:235906}的酊剂，再把万灵药交给{npc:235909}。达到52级后再前往{area:1220}和{area:16234}。",
 
 	-- Step 18: Kim'jael
 	-- {area:1227} Bay of Storms
 	-- was: ["Ride north-east to the goblin's camp on the cliffs above the {area:1227}, just north of the blood elves."] = "向东北骑到{area:1227}上方悬崖上的地精营地，就在血精灵营地北边。"
-	["Ride south-east to the goblin's camp on the cliffs above the {area:1227}, just north of the blood elves."] = "",
+	["Ride south-east to the goblin's camp on the cliffs above the {area:1227}, just north of the blood elves."] = "向东南前往地精营地。营地在{area:1227}上方的悬崖上，就在血精灵北边。",
 
 	-- Step 19: Thalassian Base Camp
 	-- {area:1227} Bay of Storms · {npc:8420} Kim'jael · {npc:247473} Izvi Gildfizz · {npc:250023} Blackmaw Thrall
@@ -146,9 +146,9 @@ return {
 
 	-- Step 22: Sin'dorei Tome of Summoning
 	-- {quest:91497} Seals of the Sin'dorei · {npc:8578} Magus Rimtori · {area:1237} Valormok
-	["Turn in {quest:91497} and take both follow-ups from the tome; save {npc:8578} (55) for your {area:1237} return in 50-60/04 at 54+."] = "",
+	["Turn in {quest:91497} and take both follow-ups from the tome; save {npc:8578} (55) for your {area:1237} return in 50-60/04 at 54+."] = "点击魔典交还“{quest:91497}”，再接取两个后续任务。{npc:8578}（55级）留到54级以上，按《灼热峡谷、燃烧平原与诅咒之地》指南返回{area:1237}时再打。",
 	-- {quest:91500} An Explosive Gambit · {area:1237} Valormok
-	["{quest:91500}: finished on 50-60/04's {area:1237} stop at 54+"] = "",
+	["{quest:91500}: finished on 50-60/04's {area:1237} stop at 54+"] = "“{quest:91500}”留到54级以上，按《灼热峡谷、燃烧平原与诅咒之地》指南到达{area:1237}时再完成",
 	-- {quest:91538} Sin'dorei Tome of Summoning · {npc:8587} Jediga · {area:1237} Valormok
 	["{quest:91538}: for {npc:8587} in {area:1237}"] = "{quest:91538}：交给{area:1237}的{npc:8587}",
 
@@ -163,51 +163,51 @@ return {
 
 	-- Step 25: Kim'jael
 	-- {npc:8420} Kim'jael · {npc:236770} Korsa · {area:16234} Legashi Stronghold
-	["Back north to {npc:8420} with the rune before heading north to {npc:236770} outside {area:16234}."] = "",
+	["Back north to {npc:8420} with the rune before heading north to {npc:236770} outside {area:16234}."] = "先带着符文向北回去找{npc:8420}，再继续向北去{area:16234}外找{npc:236770}。",
 
 	-- Step 26: Korsa: Legashi Stronghold
 	-- {npc:236770} Korsa · {area:16234} Legashi Stronghold · {quest:86777} Master Feardred · {quest:86792} Thinning Their Forces · {npc:235892} Prince Halanox
-	["Ride north to {npc:236770} outside {area:16234} for {quest:86777} (53) and {quest:86792} (53-54).\nCareful: {npc:235892} (55, elite) stands deep inside the eastern stronghold around 67,19: pull the Hellraisers and Soulstealers along the western edge away from him."] = "",
+	["Ride north to {npc:236770} outside {area:16234} for {quest:86777} (53) and {quest:86792} (53-54).\nCareful: {npc:235892} (55, elite) stands deep inside the eastern stronghold around 67,19: pull the Hellraisers and Soulstealers along the western edge away from him."] = "向北前往{area:16234}外，找{npc:236770}接取“{quest:86777}”（53级）和“{quest:86792}”（53-54级）。\n小心，{npc:235892}（55级精英）在要塞东部深处，坐标约为（67,19）。沿要塞西缘引出雷加斯地狱使者和雷加斯窃魂者，远离他。",
 
 	-- Step 27: Legashi Blackguards
 	-- plural, as words: Legashi Blackguards = {npc:236876} Legashi Blackguard
-	["Legashi Blackguards"] = "",
+	["Legashi Blackguards"] = "雷加斯黑卫士",
 	-- {npc:235892} Prince Halanox
 	-- plural, as words: Legashi Blackguards = {npc:236876} Legashi Blackguard
-	["Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east."] = "",
+	["Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east."] = "沿要塞西侧山脊击杀雷加斯黑卫士，远离东边的{npc:235892}（55级精英）。",
 
 	-- Step 28: Graal: Later, Satyr
 	-- {npc:237007} Graal · {area:16234} Legashi Stronghold · {npc:236770} Korsa
-	["{npc:237007} is held captive at the north end of {area:16234}: free him and escort him out, then turn all three quests in to {npc:236770}."] = "",
+	["{npc:237007} is held captive at the north end of {area:16234}: free him and escort him out, then turn all three quests in to {npc:236770}."] = "{npc:237007}被关在{area:16234}北端。救出他并护送他离开，再找{npc:236770}交还这三个任务。",
 
 	-- Step 30: Gatekeeper Rageroar
 	-- {area:1225} Ursolan · {npc:236770} Korsa · {npc:236573} Gatekeeper Rageroar · {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
-	["Ride west back to {area:1225} to hand {npc:236770}'s report to {npc:236573} and take his letter for {npc:11555} in {area:1769}."] = "",
+	["Ride west back to {area:1225} to hand {npc:236770}'s report to {npc:236573} and take his letter for {npc:11555} in {area:1769}."] = "向西返回{area:1225}，把{npc:236770}的报告交给{npc:236573}，再接下送信任务，收信人是{area:1769}的{npc:11555}。",
 	-- {npc:236573} Gatekeeper Rageroar · {quest:86798} Timbermaw Reinforcements · {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
-	["{npc:236573}: {quest:86798}, for {npc:11555} in {area:1769} on 50-60/04"] = "",
+	["{npc:236573}: {quest:86798}, for {npc:11555} in {area:1769} on 50-60/04"] = "找{npc:236573}接取“{quest:86798}”，按《灼热峡谷、燃烧平原与诅咒之地》指南到达{area:1769}时，找{npc:11555}交还",
 
 	-- Step 31: Valormok turn-ins
 	-- {area:1237} Valormok
-	["{area:1237} turn-ins"] = "",
+	["{area:1237} turn-ins"] = "{area:1237}：交还任务",
 	-- {area:1237} Valormok · {zone:1447} Azshara · {zone:1448} Felwood
-	["Ride back west to {area:1237} and turn in your {zone:1447} quests before heading west into {zone:1448}."] = "",
+	["Ride back west to {area:1237} and turn in your {zone:1447} quests before heading west into {zone:1448}."] = "向西返回{area:1237}，交完{zone:1447}的任务，再继续向西进入{zone:1448}。",
 	-- {npc:3621} Kurll · {quest:91608} Gettin' Buzzed · {area:1237} Valormok
 	-- plural, as words: Honey Wasps = {npc:236028} Honey Wasp
-	["{npc:3621}: {quest:91608}, Honey Wasps just west of {area:1237}"] = "",
+	["{npc:3621}: {quest:91608}, Honey Wasps just west of {area:1237}"] = "找{npc:3621}接取“{quest:91608}”，采蜜黄蜂就在{area:1237}西边不远处",
 	-- {npc:8587} Jediga · {zone:1454} Orgrimmar
-	["{npc:8587}: the tome goes to Zevrost in {zone:1454}"] = "",
+	["{npc:8587}: the tome goes to Zevrost in {zone:1454}"] = "{npc:8587}托你把书送给{zone:1454}的泽弗洛斯特",
 	-- {npc:8587} Jediga · {quest:92346} Beneath Nordrassil · {npc:5770} Nara Wildmane · {zone:1456} Thunder Bluff
-	["{npc:8587}: {quest:92346}, for {npc:5770} in {zone:1456}"] = "",
+	["{npc:8587}: {quest:92346}, for {npc:5770} in {zone:1456}"] = "找{npc:8587}接取“{quest:92346}”，到{zone:1456}找{npc:5770}交还",
 	-- {zone:1456} Thunder Bluff · {npc:8659} Jes'rimon · {zone:1454} Orgrimmar · {npc:6522} Andron Gant · {zone:1458} Undercity
-	["Keep the deliveries: Magatha and Nara are in {zone:1456} at the end of the next guide, Zevrost and {npc:8659} in {zone:1454} right after, and {npc:6522} in the {zone:1458} in 50-60/04."] = "",
+	["Keep the deliveries: Magatha and Nara are in {zone:1456} at the end of the next guide, Zevrost and {npc:8659} in {zone:1454} right after, and {npc:6522} in the {zone:1458} in 50-60/04."] = "送信送物的任务先留着。下一篇指南末尾先到{zone:1456}找玛加萨和纳拉，紧接着去{zone:1454}找泽弗洛斯特和{npc:8659}。按《灼热峡谷、燃烧平原与诅咒之地》指南到达{zone:1458}时，再找{npc:6522}。",
 
 	-- Step 32: Gettin' Buzzed
 	-- {area:1237} Valormok
-	["Ride just west of {area:1237} for the Azshara Honey Wasps and their nests in the trees."] = "",
+	["Ride just west of {area:1237} for the Azshara Honey Wasps and their nests in the trees."] = "从{area:1237}向西走一小段，找艾萨拉的采蜜黄蜂和树上的蜂巢。",
 
 	-- Step 33: Kurll
 	-- {npc:3621} Kurll · {area:1237} Valormok
-	["{npc:3621}, back in {area:1237}"] = "",
+	["{npc:3621}, back in {area:1237}"] = "返回{area:1237}找{npc:3621}",
 
 	-- Step 34: Sanath Lim-yo
 	-- {area:1237} Valormok · {npc:8379} Archmage Xylem
@@ -219,7 +219,7 @@ return {
 
 	-- Step 37: Felwood
 	-- {zone:1447} Azshara · {zone:1440} Ashenvale · {zone:1448} Felwood · {area:2479} Emerald Sanctuary
-	["Ride west out of {zone:1447} along the road through northern {zone:1440} and up into {zone:1448}: the {area:2479} sits just past the border."] = "",
+	["Ride west out of {zone:1447} along the road through northern {zone:1440} and up into {zone:1448}: the {area:2479} sits just past the border."] = "沿路向西离开{zone:1447}，穿过{zone:1440}北部，再向北进入{zone:1448}。刚过边界就是{area:2479}。",
 
 	-- Step 38: Emerald Sanctuary
 	["The druids' camp is just past the border."] = "德鲁伊的营地就在边界过去一点。",
@@ -242,13 +242,13 @@ return {
 
 	-- Step 41: Cursed Oozes
 	-- plural, as words: Cursed Oozes = {npc:7086} Cursed Ooze
-	["Cursed Oozes"] = "",
+	["Cursed Oozes"] = "被诅咒的软泥怪",
 	-- {area:1763} Jaedenar · {npc:10136} Chemist Fuely · {object:174848} Testing Equipment · {zone:1458} Undercity
 	-- plural, as words: Cursed Oozes = {npc:7086} Cursed Ooze · Felwood Slime Samples = {item:12230} Felwood Slime Sample
-	["Just south-east of {area:1763} around the ruins' pools: kill Cursed Oozes (49-50) for fifteen Felwood Slime Samples so {npc:10136}'s {object:174848} in {zone:1458} yields five corrupted samples cleanly."] = "",
+	["Just south-east of {area:1763} around the ruins' pools: kill Cursed Oozes (49-50) for fifteen Felwood Slime Samples so {npc:10136}'s {object:174848} in {zone:1458} yields five corrupted samples cleanly."] = "在{area:1763}东南边不远的废墟水池旁击杀被诅咒的软泥怪（49-50级），收集15份费伍德软泥怪样本。之后在{zone:1458}用{npc:10136}的{object:174848}取得5份被腐化的费伍德样本。",
 	-- {item:12230} Felwood Slime Sample
 	-- plural, as words: Cursed Oozes = {npc:7086} Cursed Ooze
-	["{item:12230}, from Cursed Oozes"] = "",
+	["{item:12230}, from Cursed Oozes"] = "{item:12230}，由被诅咒的软泥怪掉落",
 
 	-- Step 43: The Jaedenar moonwell
 	-- {area:1763} Jaedenar
@@ -260,18 +260,18 @@ return {
 	-- {area:1763} Jaedenar
 	["The Horde camp just north of {area:1763}."] = "{area:1763}正北的部落营地。",
 	-- {npc:9620} Dreka'Sur · {npc:9464} Overlord Ror · {zone:1448} Felwood
-	["{npc:9620}: {npc:9464} waits for the ride south through {zone:1448} in the next guide"] = "",
+	["{npc:9620}: {npc:9464} waits for the ride south through {zone:1448} in the next guide"] = "{npc:9620}的任务先留着，下一篇指南向南穿过{zone:1448}时再打{npc:9464}",
 	-- {npc:10306} Trull Failbane · {zone:1452} Winterspring
 	["{npc:10306}: the owlbeasts are in {zone:1452}"] = "{npc:10306}：枭兽在{zone:1452}",
 
 	-- Step 45: The Jadefire moonwell
 	["The Jadefire moonwell"] = "碧火月亮井",
 	-- {npc:9996} Winna Hazzard
-	["Ride south-west to the corrupted moonwell of the Jadefire satyrs and fill {npc:9996}'s flasket there."] = "",
+	["Ride south-west to the corrupted moonwell of the Jadefire satyrs and fill {npc:9996}'s flasket there."] = "向西南前往碧火萨特那口被腐化的月亮井，用井水装满{npc:9996}的小瓶。",
 
 	-- Step 46: Winna Hazzard
 	-- {area:1997} Bloodvenom Post
-	["Back north to {area:1997}."] = "",
+	["Back north to {area:1997}."] = "向北返回{area:1997}。",
 
 	-- Step 47: Winna Hazzard's kitten
 	-- {npc:9996} Winna Hazzard
@@ -296,7 +296,7 @@ return {
 
 	-- Step 51: Winna Hazzard
 	-- {area:1997} Bloodvenom Post · {npc:9996} Winna Hazzard · {area:1767} Irontree Woods
-	["Quick stop back at {area:1997} to hand {npc:9996} the bauble before heading north to {area:1767}."] = "",
+	["Quick stop back at {area:1997} to hand {npc:9996} the bauble before heading north to {area:1767}."] = "先回一趟{area:1997}，把雄鹿领主的小饰品交给{npc:9996}，再向北前往{area:1767}。",
 	-- {npc:9996} Winna Hazzard · {quest:86612} Stag Lord's Bauble
 	["{npc:9996}: the {quest:86612}"] = "{npc:9996}：{quest:86612}",
 
@@ -308,7 +308,7 @@ return {
 	["{item:277958}, from the Angerclaw bears"] = "{item:277958}，来自怒爪灰熊",
 	-- {item:277959} Putrescent Wolf Organs · {area:1767} Irontree Woods
 	-- plural, as words: Felpaw Ravagers = {npc:8961} Felpaw Ravager
-	["{item:277959}, from the Felpaw Ravagers in {area:1767}"] = "",
+	["{item:277959}, from the Felpaw Ravagers in {area:1767}"] = "{item:277959}，由{area:1767}的魔爪掠夺者掉落",
 
 	-- Step 53: Irontree Woods
 	-- {area:1768} Irontree Cavern
@@ -322,7 +322,7 @@ return {
 
 	-- Step 55: Nafien
 	-- {npc:15395} Nafien · {area:1769} Timbermaw Hold
-	["The road ends at {npc:15395}, outside the {area:1769} tunnel in the far north-east. Leave Deadwood of the North until the next guide."] = "",
+	["The road ends at {npc:15395}, outside the {area:1769} tunnel in the far north-east. Leave Deadwood of the North until the next guide."] = "沿路走到最东北端，{npc:15395}就在{area:1769}的隧道口外。“北方的死木熊怪”留到下一篇指南再做。",
 
 	-- Step 56: Into Winterspring
 	-- {zone:1452} Winterspring
@@ -330,24 +330,24 @@ return {
 
 	-- Step 57: Donova Snowden
 	-- {npc:9298} Donova Snowden · {area:2246} Frostfire Hot Springs · {quest:5082} Threat of the Winterfall
-	["Ride south from the tunnel: {npc:9298} camps among the steaming pools of {area:2246}, in the west of the valley. Take {quest:5082} now and leave the Frostfire camps until 50-60/05 at 56+."] = "",
+	["Ride south from the tunnel: {npc:9298} camps among the steaming pools of {area:2246}, in the west of the valley. Take {quest:5082} now and leave the Frostfire camps until 50-60/05 at 56+."] = "从隧道口向南走，{npc:9298}在山谷西边的{area:2246}扎营，就在热气腾腾的水池之间。现在接取“{quest:5082}”。冰火温泉的营地留到56级以上，按《西瘟疫之地、东瘟疫之地与费伍德森林》指南再去清理。",
 	-- {quest:3909} The Videre Elixir · {npc:7775} Gregan Brewspewer · {zone:1444} Feralas
-	["{quest:3909}: {npc:7775} in {zone:1444} in the next guide"] = "",
+	["{quest:3909}: {npc:7775} in {zone:1444} in the next guide"] = "先接取“{quest:3909}”，下一篇指南到{zone:1444}时找{npc:7775}交还",
 	-- {quest:980} The New Springs
 	["{quest:980}, from Krakle in Un'Goro"] = "{quest:980}，来自安戈洛环形山的克拉兰克",
 	-- {npc:9298} Donova Snowden · {area:2256} Darkwhisper Gorge · {zone:1423} Eastern Plaguelands · {area:2255} Everlook
-	["{npc:9298}'s next errand, Strange Sources, is at the mouth of {area:2256} among level 59-60 elites: it waits for the {zone:1423} guide's {area:2255} stop."] = "",
+	["{npc:9298}'s next errand, Strange Sources, is at the mouth of {area:2256} among level 59-60 elites: it waits for the {zone:1423} guide's {area:2255} stop."] = "{npc:9298}的后续任务“奇怪的源头”要去{area:2256}入口，那里有一群59-60级精英。等按{zone:1423}指南到达{area:2255}时再做。",
 
 	-- Step 58: Ragged Owlbeasts
 	-- plural, as words: Ragged Owlbeasts = {npc:7450} Ragged Owlbeast
-	["Ragged Owlbeasts"] = "",
+	["Ragged Owlbeasts"] = "蓬毛枭兽",
 	-- {npc:9298} Donova Snowden · {area:2251} Lake Kel'Theril · {npc:10306} Trull Failbane · {quest:4521} Wild Guardians
 	-- plural, as words: Ragged Owlbeasts = {npc:7450} Ragged Owlbeast · Raging Owlbeasts = {npc:7451} Raging Owlbeast
-	["On the ride east from {npc:9298} toward {area:2251}, kill the Ragged Owlbeasts (52-54) for {npc:10306}'s {quest:4521}; leave the Raging Owlbeasts north of the lake for the next guide."] = "",
+	["On the ride east from {npc:9298} toward {area:2251}, kill the Ragged Owlbeasts (52-54) for {npc:10306}'s {quest:4521}; leave the Raging Owlbeasts north of the lake for the next guide."] = "从{npc:9298}处向东前往{area:2251}，沿途击杀蓬毛枭兽（52-54级），完成{npc:10306}给的“{quest:4521}”。湖以北的狂怒的枭兽留到下一篇指南再打。",
 
 	-- Step 59: Everlook
 	-- {area:2251} Lake Kel'Theril · {area:2255} Everlook
-	["Ride east along the road past {area:2251} to {area:2255} for its flight path and yeti furs."] = "",
+	["Ride east along the road past {area:2251} to {area:2255} for its flight path and yeti furs."] = "沿路向东经过{area:2251}，前往{area:2255}开通飞行点，再收集雪人毛皮。",
 	["Gregor's quests lead to other zones: keep them."] = "格雷戈的任务会把你带到其他地区：留着它们。",
 	-- {npc:10431} Gregor Greystone
 	["{npc:10431}, inside"] = "{npc:10431}：在屋内",
@@ -356,12 +356,12 @@ return {
 	["Ice Thistle yetis"] = "冰蓟雪人",
 	-- {area:2251} Lake Kel'Theril
 	-- plural, as words: Rogue Ice Thistles = {npc:7457} Rogue Ice Thistle
-	["Ride west toward {area:2251}: the Rogue Ice Thistles (53-55) in the hills west of the lake drop fur cleanly, avoiding the level 56-58 Matriarchs and Patriarchs east of town."] = "",
+	["Ride west toward {area:2251}: the Rogue Ice Thistles (53-55) in the hills west of the lake drop fur cleanly, avoiding the level 56-58 Matriarchs and Patriarchs east of town."] = "向西前往{area:2251}，在湖西的山丘上击杀游荡的冰蓟雪人（53-55级）收集毛皮，避开镇东的冰蓟雪人女王和冰蓟雪人王（56-58级）。",
 
 	-- Step 61: Everlook
 	-- {zone:1423} Eastern Plaguelands · {area:2255} Everlook
 	-- plural, as words: Pristine Yeti Horns = {item:12367} Pristine Yeti Horn
-	["Umi: keep it, the Pristine Yeti Horns come on the {zone:1423} guide's {area:2255} stop"] = "",
+	["Umi: keep it, the Pristine Yeti Horns come on the {zone:1423} guide's {area:2255} stop"] = "乌米的任务先留着，按{zone:1423}指南到达{area:2255}时再收集完美的雪人角",
 	["The Matriarchs and Patriarchs that carry Umi's horns are 56-58: leave them for that later stop."] = "携带乌米所需雪人角的冰蓟雪人女王和冰蓟雪人王有56-58级：留到之后那一站再打。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
