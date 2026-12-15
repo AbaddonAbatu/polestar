@@ -1405,7 +1405,7 @@ local function planBody(p, S)
 	-- The target's own map, where it is a zone of the crossing data other than the one the walking maps put its
 	-- point in (#3018; below). Hoisted here so places/walkCost match the exact zones Dijkstra can walk into v=2 from.
 	local mapZone = tg.map and tg.map ~= vzone[2] and zoneInfo[tg.map] and tg.map or nil
-	local walkCost, places = p.walkCost, p.places
+	local walkCost, places, startMeasured = p.walkCost, p.places
 	if walkCost or places then
 		for v = 1, keys do
 			-- A place only portals reach has no floor on the walking maps: its walks are drawn straight, never measured.
@@ -1431,6 +1431,7 @@ local function planBody(p, S)
 							if p.timeWalks then cost = y end
 						end
 						tw[v], ty[v] = cost, y
+						if v == 1 then startMeasured = true end
 					elseif cost == false and (portalV[v] or checked) then
 						nw[v] = true
 					end
@@ -1640,7 +1641,6 @@ local function planBody(p, S)
 	local hooks = p.walkHooks
 	if hooks and #hooks == 0 then hooks = nil end
 	local nearCross, crossDirect
-	local startMeasured = walkCost ~= nil and tw[1] ~= nil and ty[1] ~= nil
 	local nearProbe = type(p.nearProbe) == "table" and p.nearProbe or nil
 	local nearReach = p.nearWalk or (nearProbe and nearProbe.reach)
 	if zoned and not nw[1] and not sealed(1) and not sealed(2) and vc[1] == vc[2] and not zonesWalk(vzone[1], vzone[2])

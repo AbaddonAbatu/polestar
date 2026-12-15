@@ -1246,6 +1246,9 @@ fn a_measured_swim_across_a_closed_border_beats_a_long_crossing_detour_6004() {
 			walkCost = walkCost, target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
 		r.estimate = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
 			target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
+		r.unpriced = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			walkLeft = 600, walkCost = function(_, _, _, start) if not start then return 1200, 1200 end end,
+			target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
 		r.longDirect = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
 			walkCost = function(_, _, _, start) if start then return 2400, 2400 end return 1200, 1200 end,
 			target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
@@ -1261,6 +1264,7 @@ fn a_measured_swim_across_a_closed_border_beats_a_long_crossing_detour_6004() {
 		emit(r)"#);
 	assert_eq!(out["swim"], json!(["walk|Across Lake"]), "short direct swim beats the long crossing detour: {out}");
 	assert_eq!(out["estimate"], json!(["walk|Through the gate to East Vale", "walk|Through the gate to East Vale", "walk|Across Lake"]), "without a measure the crossing stays");
+	assert_eq!(out["unpriced"], out["estimate"], "a previous walking distance alone cannot open a closed border");
 	assert_eq!(
 		out["longDirect"],
 		json!(["walk|Through the gate to East Vale", "walk|Through the gate to East Vale", "walk|Across Lake"]),

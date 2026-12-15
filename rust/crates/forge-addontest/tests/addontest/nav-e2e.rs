@@ -1725,7 +1725,19 @@ fn ashenvale_40_70_from_the_crossroads_the_route_lands_where_the_engines_walk_is
 		r.target = { tx, ty }
 		r.splinter = { splinter.wx, splinter.wy }
 		local cost = N.walk.Measured(tc, tx, ty, false, tz)
-		r.measured = { sun = cost(1, sun.wx, sun.wy, false, sun.z), splinter = cost(1, splinter.wx, splinter.wy, false, splinter.z) }
+		-- The live batch must price the selected landing. Sun Rock is in
+		-- Stonetalon, across a closed border, so the planner prices its way
+		-- to the crossing instead of requesting a direct walk from there.
+		-- Measure that alternative separately, after recording the live choice.
+		r.measured = { splinter = assert(cost(1, splinter.wx, splinter.wy, false, splinter.z)) }
+		N.walk.Measure(tc, tx, ty, false, { sun, splinter }, tz, "ridge")
+		for _ = 1, 400 do
+			stub.advance(0.05)
+			local both = N.walk.Measured(tc, tx, ty, false, tz)
+			r.measured.sun = both and both(1, sun.wx, sun.wy, false, sun.z)
+			if r.measured.sun then break end
+		end
+		assert(type(r.measured.sun) == "number")
 		r.straight = { sun = dist(sun.wx, sun.wy, tx, ty), splinter = dist(splinter.wx, splinter.wy, tx, ty) }
 		-- The engine's walk from Sun Rock Retreat: how far it runs from the straight line over the ridge.
 		local pts = E.FindSync(1, { x = sun.wx, y = sun.wy }, { x = tx, y = ty })
