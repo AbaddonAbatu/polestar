@@ -2321,6 +2321,15 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 	else
 		keep[#keep] = nil
 		job.reached = points[#points]
+		-- A long final straight can span dozens of good nodes before the bad
+		-- link. Remember only the last one before it, as a search target.
+		local j = #P.x - 1
+		if job.check and not job.skipReport and to.reach and to.reach > 0 and j > keep[#keep] and P.w[j] == P.w[keep[#keep]] then
+			local x, y = x0 + (P.x[j] + .5) * cs, y0 + (P.y[j] + .5) * cs
+			if (x - to.x)^2 + (y - to.y)^2 <= (SNAP * cs)^2 then
+				job.approachNode = { map = map, x = x, y = y, z = zOf(grid(st, P.k[j]), P.n[j]) }
+			end
+		end
 	end
 	if job.check and not job.reached then
 		Safe.joinEnd(st, P, keep, points, true)
@@ -3419,7 +3428,7 @@ end
 local RETRY_SURFACES = 6
 local function coarseAny(job)
 	local map, from, to = job.map, job.from, job.to
-	job.rescued, job.collapsed = nil, nil
+	job.rescued, job.collapsed, job.triedReach, job.approachNode = nil, nil, nil, nil
 	-- A goal at a height with a reach (nearby, above): its own floor first; unreachable, or a walk that ends off its
 	-- level, the nearest surface on its level within reach that a walk ends on (job.reached); none: the first answer.
 	if to.reach and to.z then
@@ -3427,6 +3436,7 @@ local function coarseAny(job)
 		if job.collapsed or (points and (job.costOnly or not offLevel(job, to.z))) then
 			return points, cost
 		end
+		job.triedReach = true
 		local yards, hubs, avoided, reached, endFloor, endMiss = job.yards, job.hubs, job.avoided, job.reached, job.endFloor, job.endMiss
 		local q, a, b = nearby(map, to, function(p)
 			local a2, b2 = run(map, from, p, job.waterWalking, job.costOnly, job.profile, job, job.style, job.danger)
@@ -3621,6 +3631,46 @@ local function done(job, solve, ...)
 	return ...
 end
 
+-- Removing an unsupported last segment can leave the line far short even when the
+-- rejected node was on the right floor. Try the usual nearby surfaces once, after
+-- checking for an exact local finish. Each candidate has no reach of its own.
+function Safe.closer(job, original, prefix)
+	local to = job.to
+	-- Keep the usable approach if the search is already near its frame-sliced job limit.
+	local limit = math.min(Expansions() + 2 * Path.manyShareMin, (Path.jobBudget or Path.manyCap) - Path.manyShareMin)
+	local function try(p)
+		if Expansions() >= limit or abs(p.z - to.z) > ARRIVE then return end
+		local probe = { map = job.map, from = job.from, to = p, waterWalking = job.waterWalking,
+			profile = job.profile, report = job.report, style = job.style, danger = job.danger,
+			walkLevel = job.walkLevel, check = job.check, policy = job.policy, stopAt = limit }
+		local points, price = Safe.find(probe)
+		if points and probe.walkChecked and probe.endFloor and abs(probe.endFloor - to.z) <= ARRIVE then
+			if p == prefix then
+				-- Require the same walk, then exactly one additional dry segment
+				-- with clear walking sight. Never point at the rejected node.
+				if #points ~= #original + 1 or points[#points].rideFrom or points.wet ~= original.wet
+					or abs(probe.endFloor - p.z) > 1 then return end
+				for i, a in ipairs(original) do
+					local b = points[i]
+					if a.x ~= b.x or a.y ~= b.y or a.z ~= b.z then return end
+					tick()
+				end
+				local a = job.reached
+				if not Path.Sight(job.map, a.x, a.y, a.z, p.x, p.y, p.z, job.report or job.profile, true) then return end
+			end
+			job.reached, job.yards, job.endFloor = p, probe.yards, p.z
+			job.hubs, job.avoided, job.rescued = probe.hubs, probe.avoided, probe.rescued
+			return points, price
+		end
+	end
+	local _, line, cost = nearby(job.map, to, try)
+	if not line and prefix then
+		local d = sqrt((prefix.x - to.x)^2 + (prefix.y - to.y)^2)
+		if (job.reached.x - to.x)^2 + (job.reached.y - to.y)^2 > (d + to.reach)^2 then return try(prefix) end
+	end
+	return line, cost
+end
+
 function Safe.find(job)
 	local from, to = job.from, job.to
 	local why
@@ -3652,6 +3702,11 @@ function Safe.find(job)
 				and not retreats and Safe.line(solve,points,from,last) then
 				job.reached,job.yards,job.endFloor=stop,solve.yards,solve.endFloor
 				job.hubs,job.avoided,job.rescued=solve.hubs,solve.avoided,solve.rescued
+				if to.z and to.reach and not solve.triedReach and not solve.collapsed
+					and (stop.x - to.x)^2 + (stop.y - to.y)^2 > to.reach^2 then
+					local closer, price = Safe.closer(job, points, solve.approachNode)
+					if closer then return done(job, solve, closer, price) end
+				end
 				return done(job, solve, points,cost)
 			end
 		end
@@ -3721,7 +3776,7 @@ end
 -- under Path.manyCap among the places still to search (this one, those after it, those stopped), never under
 -- Path.manyShareMin (the most an ordinary walk's search takes, PathJobs.lua). A search past its share stops (job.stopAt
 -- in run; job.stopHit) and the place waits: once every other place has had its turn, the waiting ones are searched
--- again in their order, each with a share of what is left, until none waits or the cap is spent (the places still
+-- again in sequence, each with a share of what is left, until none waits or the cap is spent (the places still
 -- waiting then are left unpriced, job.capped). No share for the last place to search, a `first` or `bound` one (each
 -- searched early for what it starts: the route offered while the batch goes on, the pruning and the ceiling), or any
 -- place while a source at a height has no place priced yet (the source's floor may join no walk: the rule above asks
