@@ -163,12 +163,12 @@ end
 -- Shopping lists omit passed or skipped steps whose permanent completion gates
 -- (`done`, `knows`, `turnedin`, `skill`) now fail (#6513: Expert First Aid book
 -- listed again after learning it).
-local SHOPPING_LIVE_GATES = { done = true, knows = true, turnedin = true, skill = true }
-local function shoppingStepApplies(step)
+Own.SHOPPING_LIVE_GATES = { done = true, knows = true, turnedin = true, skill = true }
+function Own.shoppingStepApplies(step)
 	if Own.gone(step) or not Guides.Matches(step.only, player) then return false end
 	if step.when == nil then return true end
 	for _, p in ipairs(step.when) do
-		if SHOPPING_LIVE_GATES[p.k] and Own.predicateFails(step, p) then return false end
+		if Own.SHOPPING_LIVE_GATES[p.k] and Own.predicateFails(step, p) then return false end
 	end
 	return Own.whenHolds(step)
 end
@@ -5745,7 +5745,7 @@ function Engine.MaterialRows()
 	local bySec = {}
 	for s, step in ipairs(guide.steps) do
 		local sec, n = Own.sectionOf(s)
-		if sec and shoppingStepApplies(step) and not Own.sectionPassed(s) then
+		if sec and Own.shoppingStepApplies(step) and not Own.sectionPassed(s) then
 			for _, goal in ipairs(step.goals) do
 				local item = goal.item
 				if item and (goal.t == "auction" or goal.gather) and Guides.Matches(goal.only, player) then
@@ -15356,7 +15356,7 @@ Engine.KindAccess = {
 		return player
 	end,
 	stepApplies = function(step) return stepApplies(step) end,
-	shoppingStepApplies = function(step) return shoppingStepApplies(step) end,
+	shoppingStepApplies = function(step) return Own.shoppingStepApplies(step) end,
 	goalApplies = function(goal) return goalApplies(goal) end,
 	goalDone = function(s, g, goal) return goalDone(s, g, goal) end,
 	skillRank = function(goal) return skillRank(goal) end,
