@@ -74,7 +74,7 @@ return {
 
 	-- Step 11: Mercy Falls on Deaf Ears
 	-- {npc:254151} Vayn Moongaze
-	["Back to {npc:254151} inside the den. Ten ears for 1000 reputation and a green piece: leather gloves, cloth pants or mail boots. {npc:254151} then takes ears five at a time, for 1000 reputation each, as often as you like. Forever pays low-level quests in full at any level. The Legacy perk Diplomat adds up to 10% to every gain."] = "",
+	["Back to {npc:254151} inside the den. Ten ears for 1000 reputation and a green piece: leather gloves, cloth pants or mail boots. {npc:254151} then takes ears five at a time, for 1000 reputation each, as often as you like. Forever pays low-level quests in full at any level. The Legacy perk Diplomat adds up to 10% to every gain."] = "回到兽穴里找{npc:254151}。交10只耳朵可获得1000点声望和一件绿装，三选一：皮甲手套、布甲长裤或锁甲靴子。之后可以反复向{npc:254151}交耳朵，每次交5只，奖励1000点声望。无限服的低等级任务始终给全额声望。传承天赋“外交家”最多可使每次声望收益提高10%。",
 
 	-- Step 12: Back to Valanaar
 	-- {area:16638} Valanaar
@@ -86,7 +86,7 @@ return {
 	["Friendly to Honored"] = "友善到尊敬",
 	-- {npc:254151} Vayn Moongaze
 	-- was: ["The storyline and {npc:254151}'s first quest leave you at Friendly with 2100 to spare. Honored is 3900 more: four turn-ins of five ears up to level 18, twenty from level 22. Friendly opens 32 of {npc:254151}'s patterns, in two colours, Cloudy and Azure: Blacksmithing Skyforged Wristguards and Chain (skill 50, 9s 50c), Gauntlets and Greaves (55, 11s); Leatherworking Gustwoven and Windraveled bracers and belts (50) and gloves and boots (55); Tailoring Stormsewn Cuffs and Cord (50), Handwraps and Shoes (55). They bind when you buy them, so buy them on the crafter."] = "故事线加上 {npc:254151} 的首个任务，会让你达到友善并多出 2100 点。到尊敬还差 3900 点：18 级及以下，每次交五只耳朵，交四次即可；22 级起则需交二十次。友善后开放 {npc:254151} 的 32 张图样，分 黯云 和碧蓝圣殿骑士两种颜色：锻造的 天铸 护腕和链带（技能 50，9 银 50 铜）、护手和胫甲（55，11 银币）；制皮的 风织 与 风缠 护腕和腰带（50）、手套和靴子（55）；裁缝的 雷缝 护腕和束带（50）、裹手和鞋（55）。购买后绑定，因此要由制造角色购买。"
-	["The storyline and {npc:254151}'s first quest leave you at Friendly with 2100 to spare. Honored is 3900 more: four turn-ins of five ears at 1000 each. Friendly opens 32 of {npc:254151}'s patterns, in two colours, Cloudy and Azure: Blacksmithing Skyforged Wristguards and Chain (skill 50, 9s 50c), Gauntlets and Greaves (55, 11s); Leatherworking Gustwoven and Windraveled bracers and belts (50) and gloves and boots (55); Tailoring Stormsewn Cuffs and Cord (50), Handwraps and Shoes (55). They bind when you buy them, so buy them on the crafter."] = "",
+	["The storyline and {npc:254151}'s first quest leave you at Friendly with 2100 to spare. Honored is 3900 more: four turn-ins of five ears at 1000 each. Friendly opens 32 of {npc:254151}'s patterns, in two colours, Cloudy and Azure: Blacksmithing Skyforged Wristguards and Chain (skill 50, 9s 50c), Gauntlets and Greaves (55, 11s); Leatherworking Gustwoven and Windraveled bracers and belts (50) and gloves and boots (55); Tailoring Stormsewn Cuffs and Cord (50), Handwraps and Shoes (55). They bind when you buy them, so buy them on the crafter."] = "做完剧情任务和{npc:254151}的第一个任务，声望可达友善2100点。离尊敬还差3900点，每次交5只耳朵得1000点，交4次即可。友善后可向{npc:254151}购买32张图纸，分黯云和蔚蓝两种配色。锻造有天铸腕甲、束带（技能50，每张9银50铜），以及天铸护手、护胫（技能55，每张11银）。制皮有风织护腕、腰带和风缠护臂、皮带（技能50），以及风织手套、战靴和风缠连指手套、薄靴（技能55）。裁缝有雷缝腕轮、腰索（技能50），以及雷缝裹手、便鞋（技能55）。图纸买到手就会绑定，记得用学了对应专业的角色购买。",
 	["five ears per turn-in"] = "每次交还五只耳朵",
 	-- {quest:93459} More Al'Aketh Ears · {npc:254151} Vayn Moongaze
 	["{quest:93459}: 1000 reputation, handed in from {npc:254151}'s window"] = "{quest:93459}：1000声望，在{npc:254151}的窗口中直接交还",
@@ -96,12 +96,12 @@ return {
 	-- Step 14: Honored to Revered
 	["Honored to Revered"] = "尊敬到崇敬",
 	-- was: ["Honored opens the chest and leg patterns (skill 60, 12s 50c): Skyforged chainmail and legguards, Gustwoven harness and trousers, Windraveled jerkin and pants, Stormsewn vest and leggings. Revered is 12000 more: 12 turn-ins (60 ears, about 160 cultist kills at the Shrine) up to level 18, 60 turn-ins (300 ears) from level 22."] = "尊敬可解锁胸甲和腿部装备图样（技能60，12银币50铜币）：天铸链甲、天铸腿甲、风织束甲、风织长裤、风缠夹克、风缠短裤、雷缝外衣 和 雷缝护腿。到崇敬还需12000点：18级及以下需交还12次（60只耳朵，约需在神殿击杀160名教徒），22级起需交还60次（300只耳朵）。"
-	["Honored opens the chest and leg patterns (skill 60, 12s 50c): Skyforged chainmail and legguards, Gustwoven harness and trousers, Windraveled jerkin and pants, Stormsewn vest and leggings. Revered is 12000 more: 12 turn-ins (60 ears, about 160 cultist kills at the Shrine) at 1000 each."] = "",
+	["Honored opens the chest and leg patterns (skill 60, 12s 50c): Skyforged chainmail and legguards, Gustwoven harness and trousers, Windraveled jerkin and pants, Stormsewn vest and leggings. Revered is 12000 more: 12 turn-ins (60 ears, about 160 cultist kills at the Shrine) at 1000 each."] = "尊敬后可购买胸部和腿部图纸（技能60，每张12银50铜），包括天铸链甲和腿甲、风织束甲和长裤、风缠夹克和短裤、雷缝外衣和护腿。离崇敬还差12000点声望，每次得1000点，需交12次，共60只耳朵，约需在神殿击杀160名邪教徒。",
 
 	-- Step 15: Revered to Exalted
 	["Revered to Exalted"] = "崇敬到崇拜",
 	-- {item:280347} Shadowgale Squirrel
-	["Revered opens the {item:280347}, a companion pet, for 50s. Exalted is 21000 more: 21 turn-ins (105 ears, about 280 kills) at 1000 each."] = "",
+	["Revered opens the {item:280347}, a companion pet, for 50s. Exalted is 21000 more: 21 turn-ins (105 ears, about 280 kills) at 1000 each."] = "崇敬后可花50银购买小宠物{item:280347}。离崇拜还差21000点声望，每次得1000点，需交21次，共105只耳朵，约需击杀280只怪。",
 	-- {item:280347} Shadowgale Squirrel
 	["{item:280347}, 50s"] = "{item:280347}，50银",
 

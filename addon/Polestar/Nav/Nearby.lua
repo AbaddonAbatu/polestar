@@ -7,7 +7,7 @@
 -- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
 --
 --   /polestar near <kind> [profession]   kinds: trainer, class, riding, repair, reagents, vendor,
---                                        innkeeper, bank, mailbox, auction, flight, stable, battlemaster, transmog;
+--                                        innkeeper, bank, mailbox, anvil, auction, flight, stable, battlemaster, transmog;
 --                                        `/polestar near mining` = trainer mining
 --   Nearby.Find(kind, line) -> place, seconds, rank | nil, reason, rank
 --       reason "kind" | "combat" | "none" | "rank" (no trainer on the player's side teaches the
@@ -114,6 +114,7 @@ local KINDS = {
 	{ key = "innkeeper", role = "innkeeper", label = L["Innkeeper"], stop = "innkeeper" },
 	{ key = "bank", role = "banker", label = L["Bank"] },
 	{ key = "mailbox", object = "mailbox", label = L["Mailbox"] },
+	{ key = "anvil", object = "anvil", label = L["Anvil"] },
 	{ key = "auction", role = "auctioneer", label = L["Auction house"] },
 	{ key = "auction-friendly", role = "auctioneer", side = "own", under = "auction", label = L["Friendly auction house"], page = L["Friendly"] },
 	{ key = "auction-neutral", role = "auctioneer", side = "both", under = "auction", label = L["Neutral auction house"], page = L["Neutral"] },
@@ -339,6 +340,8 @@ end
 -- NPC on a player's side a rare (#2929), only a rare spawn (#4388: Pexmit).
 local WANDER = 100
 local function wanders(npc, C)
+	-- Desolace's Gizelton Caravan vendors (Vendor-Tron 1000, Super-Seller 680) travel and despawn (#5213).
+	if npc.id == 12245 or npc.id == 12246 then return true end
 	if not (npc.rare or npc.rareSpawn) then return false end
 	local c0, pts = nil, {}
 	local sx, sy = 0, 0
@@ -421,8 +424,38 @@ ns.On("PLAYER_FACTION_CHANGED", function() index = {} end)
 ns.On("NAMES_LOADED", function() index = {} end)
 ns.On("NAME_LEARNED", function(kind) if kind == "npc" then index = {} end end)
 
+-- The Blacksmithing guide already groups usable anvils by town and side.
+-- Read one station step without opening the guide or retaining its steps.
+function Nearby.Anvils()
+	if index.anvil then return index.anvil end
+	local G, C = ns.Guides, ns.Compat
+	local def = G.Get("forever/professions/blacksmithing")
+	if not def then return {} end
+	local code = FACTION[C.GetPlayerInfo().faction]
+	local list = {}
+	for _, step in ipairs(G.ReadSteps(def) or {}) do
+		for _, g in ipairs(step.goals or {}) do
+			if g.t == "goto" and g.text == "Anvil" and g.candidates then
+				for _, s in ipairs(g.candidates) do
+					if friendly(s.faction, code) then
+						local c, wx, wy = C.MapToWorld(s.map, s.x, s.y, s.f)
+						if c then
+							list[#list + 1] = { kind = "object", id = "anvil:" .. s.map .. ":" .. s.x .. ":" .. s.y, bySpot = true, name = L["Anvil"],
+								map = s.map, x = s.x, y = s.y, f = s.f, z = s.z, c = c, wx = wx, wy = wy }
+						end
+					end
+				end
+				index.anvil = list
+				return list
+			end
+		end
+	end
+	return list
+end
+
 -- The candidate places of a kind: list | nil, reason.
 local function candidates(kind, line)
+	if kind.key == "anvil" then return Nearby.Anvils() end
 	if kind.key == "riding" then
 		local C, Q, N = ns.Compat, ns.QoL, ns.Names
 		local info = C.GetPlayerInfo and C.GetPlayerInfo()
@@ -662,7 +695,7 @@ function Nearby.Go(key, line)
 	if not place then
 		local why = seconds
 		if why == "kind" then
-			ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster")
+			ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster | anvil")
 		elseif why == "combat" then
 			ns.Print(L["Nearby services can be looked up after combat."])
 		elseif why == "missing" then
@@ -726,7 +759,7 @@ function Nearby.Command(rest)
 	local text = lower((rest or ""):match("^%s*(.-)%s*$"))
 	local word, more = text:match("^(%S+)%s*(.-)$")
 	if not word then
-		ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster")
+		ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster | anvil")
 		return
 	end
 	local key = ALIAS[word] or word
@@ -793,7 +826,7 @@ Nearby.AddMenu = addMenu
 -- profession trainer when it has none), then the rest. Each entry is
 -- { key, line, label, icon }, for Nearby.Go(key, line); the vendor and the
 -- weapon master are pages of their own (`page`, `weapons`).
-local BUTTON_ORDER = { "vendor", "repair", "innkeeper", "flight", "class", "trainer", "riding", "weapon", "-", "reagents", "bank", "mailbox", "auction", "stable", "battlemaster", "transmogrifier" }
+local BUTTON_ORDER = { "vendor", "repair", "innkeeper", "flight", "class", "trainer", "riding", "weapon", "-", "reagents", "bank", "mailbox", "anvil", "auction", "stable", "battlemaster", "transmogrifier" }
 local ICONS = { vendor = "icon-vendor", repair = "icon-buy", innkeeper = "icon-sethome", flight = "icon-fly",
 	class = "icon-train", trainer = "icon-skill", riding = "icon-train", weapon = "icon-train" }
 
@@ -910,4 +943,4 @@ ns.OnLogin(function()
 end)
 
 ns.RegisterCommand("near", Nearby.Command,
-	L["Point the arrow at the nearest trainer, class trainer, repair, reagents, vendor, innkeeper, bank, mailbox, auction house, flight master, stable master or battlemaster"], true)
+	L["Point the arrow at the nearest trainer, class trainer, repair, reagents, vendor, innkeeper, bank, mailbox, auction house, flight master, stable master or battlemaster"] .. " | " .. L["Anvil"], true)
