@@ -31,6 +31,30 @@ test('Darkcloud Pinnacle uses the climb between the ledge and the valley in eith
 	}
 });
 
+test('Stormrage switches branches at the last shared turn on fresh and repeated plans (#6501)', () => {
+	const [walks] = runAddon({ script: plannerLua() + `
+		local a = {c=1, map=1450, wx=7459.4, wy=-3117.8, z=439}
+		local b = {c=1, map=1450, wx=7476, wy=-3053.2, z=429}
+		local function walk(s,t)
+			local legs = assert(Polestar.Nav.PlanRoute({ c=s.c, map=s.map, wx=s.wx, wy=s.wy, z=s.z,
+				faction=1, target=t, known={} }))
+			local fork, west, main = 0, false, false
+			for _,l in ipairs(legs) do
+				local p = l.to
+				if p.chain then
+					assert(p.idx >= 8 and l.label ~= "Follow the path out")
+					if p.idx == 8 then fork = fork + 1 end
+					if p.idx == 10 and p.chain == "stormrage-barrow-dens-west" then west = true end
+					if p.idx == 10 and p.chain == "stormrage-barrow-dens" then main = true end
+				end
+			end
+			return {fork, west, main}
+		end
+		emit({walk(a,b), walk(b,a), walk(a,b)})
+	` }).emitted;
+	for (const steps of walks) assert.deepEqual(steps, [1, true, true]);
+});
+
 test('a nearby room needs a complete covered walk and a current target on the right floor (#6501)', () => {
 	const [out] = runAddon({ script: plannerLua() + `
 		local N, T = Polestar.Nav, Polestar.Nav.travel
