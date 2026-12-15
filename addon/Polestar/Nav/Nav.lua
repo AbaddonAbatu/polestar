@@ -932,7 +932,8 @@ local function sample(ux, uy, uc, pf)
 		local W = Nav.walk
 		if arrived and W and W.Track then W.Track(pc, px, py) end
 		local z = W and W.Floor and W.Floor(pc, px, py)
-		stacked = number(z) and not (area and area > 0) and stackedAt(z, tZ, dist)
+		stacked = number(z) and not (area and area > 0) and (stackedAt(z, tZ, dist)
+			or (W.SeparateFloors and W.SeparateFloors(tC, tX, tY, tZ, z)))
 		if number(z) and (stacked or abs(z - tZ) > FLOOR_GAP or (W.OnApproachFloor and W.OnApproachFloor(tC, tX, tY, tZ, z))) then
 			floorHint = z < tZ and "up" or "down"
 		end

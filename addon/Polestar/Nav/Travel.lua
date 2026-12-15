@@ -2260,9 +2260,12 @@ local function planBody(p, S)
 					if ex[k] == to then linked = true break end
 				end
 			end
-			-- In a place only portals reach (no floor on the walking maps) every walk is drawn straight too. A start
-			-- inside a chain walks straight to its nodes, but the engine's measured walk to the target is walked as found.
-			if (linked and not lift) or vkind[to] == DARK or (u == 1 and startIn ~= nil and not (to == 2 and tw[1])) or Travel.places[vzone[u]] then leg.handmade = true end
+			-- Portal chambers have no mapped floor. A plateau with its own
+			-- ground targets does: walk to the portal on that floor (#4457).
+			-- The portal is still the only way between the plateau and valley.
+			local place = Travel.places[vzone[u]]
+			if (linked and not lift) or vkind[to] == DARK or (u == 1 and startIn ~= nil and not (to == 2 and tw[1]))
+				or (place and not place.target) then leg.handmade = true end
 			if cross and vref[u].id ~= nil then
 				leg.crossing, leg.side = vref[u].id, vref[u].side
 			end

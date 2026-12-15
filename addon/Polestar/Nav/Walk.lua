@@ -2203,6 +2203,21 @@ function Walk.OnApproachFloor(c, x, y, goalZ, playerZ)
 	return deck ~= nil and gzFor == goalZ and isGoal(c, x, y) and abs(deck - goalZ) > 5 and abs(playerZ - deck) < abs(playerZ - goalZ)
 end
 
+-- A small height gap could be a slope or a room upstairs. The latter has
+-- both levels at the target itself. Only inspect already decoded surfaces.
+function Walk.SeparateFloors(c, x, y, goalZ, playerZ)
+	local P = Nav.Path
+	if abs(playerZ-goalZ) <= 5 or not (P and P.SurfacesLoaded) then return false end
+	local h = city.levels or {}
+	city.levels = h
+	local here, there = false, false
+	for i = 1, P.SurfacesLoaded(c, x, y, h) or 0 do
+		if abs(h[i]-playerZ) <= 1.5 then here = true end
+		if abs(h[i]-goalZ) <= 1.5 then there = true end
+	end
+	return here and there
+end
+
 -- Yards left along the path to (c, x, y) at the last Aim, or nil (no path for it).
 function Walk.Left(c, x, y)
 	if not isGoal(c, x, y) then return nil end

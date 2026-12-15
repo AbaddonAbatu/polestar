@@ -4855,6 +4855,35 @@ function flatFollow(c, x, y, secs, reach, ax, ay, r, R)
 end
 "#;
 
+#[test]
+fn goldshire_the_upstairs_trainer_is_not_reached_from_the_inn_floor_below() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction = "Alliance"
+		w.setLevel(10)
+		place(1429, -9459.375, 44.792, 0)
+		stub.advance(.25)
+		local gx, gy = C.WorldToMap(0, -9471.7, 34.5, 1429)
+		N.SetTarget(1429, gx, gy, "Zaldimar Wefhellt", nil, "npc", 63.9)
+		for _=1,60 do N.Sample(); stub.advance(.05) end
+		w.indoors = true
+		for _,p in ipairs({{-9461.458,38.542},{-9461.458,36.458},{-9463.542,36.458},{-9465.625,36.458}}) do
+			place(1429, p[1], p[2], 0)
+			stub.advance(.3)
+			N.Sample()
+		end
+		local state, distance = N.Sample()
+		emit({state=state, distance=distance, tracked=N.walk.Floor(0,-9465.625,36.458), hint=N.FloorHint(), height=C.PlayerHeight()})"#,
+		true,
+	);
+	assert_eq!(out["height"], "zero", "{out}");
+	assert_eq!(out["tracked"], 57.0, "{out}");
+	assert_eq!(out["hint"], "up", "{out}");
+	assert_eq!(out["state"], "travel", "{out}");
+	assert!(f(&out["distance"]) > 30.0, "walk around to the stairs: {out}");
+}
+
 /// #3449 (0.4.2, every Night Elf): at Ban'ethil Barrow Den's mouth, the step to the Chest of the Raven Claw (in the
 /// den's lower east room, 64 yd off and 50 yd down) showed "Follow the path out" and a bearing that swung back and
 /// forth; the chest was never reached. With no height from the client, the walk into the den (the walking maps join

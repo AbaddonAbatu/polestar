@@ -580,6 +580,9 @@ test('Azshara ground routes cannot walk up the cliff to Nyrill on Xylem\'s Tower
 		local xylem = { c = 1, map = 1447, wx = 3982, wy = -4760.5, z = 304.8, label = "Archmage Xylem" }
 		local southGround = { wx = 2954.8, wy = -4234.8, z = 94 }
 		local onTower = { wx = 3982, wy = -4760.5, z = 304.8 }
+		local down = assert(N.PlanRoute({ c = 1, map = 1447, wx = onTower.wx, wy = onTower.wy, z = onTower.z,
+			target = uneLe, faction = 1, speed = 11.2 }))
+		assert(not down[1].handmade and down[1].to.z > 215, "walk the plateau to Nyrill on the walking map")
 		emit({
 			groundToGround = route(southGround, uneLe),
 			groundToTower = route(southGround, xylem),
