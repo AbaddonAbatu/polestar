@@ -9,7 +9,7 @@ function follow(script) {
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.lua', 'Nav/Follow.lua'] }],
 		script: `
 			local F = Polestar.Nav.follow
-			local function path(xs, ys, zs, reach)
+			local function path(xs, ys, zs, reach, hill, sight)
 				local n, s = #xs, {}
 				local left = { [n] = 0 }
 				for i = n - 1, 1, -1 do
@@ -18,8 +18,8 @@ function follow(script) {
 				F.Reset(s)
 				F.Mark(xs, ys, zs, left, n, s)
 				return function(x, y, stop)
-					return F.Step(xs, ys, zs, left, n, s, x, y, stop, nil, nil, false, reach)
-				end
+					return F.Step(xs, ys, zs, left, n, s, x, y, stop, nil, sight, hill or false, reach)
+				end, s, left
 			end
 			${script}
 		`,
@@ -78,4 +78,37 @@ test('coincident landing points give way to the next drop only at the bend', () 
 	assert.deepEqual(before, [20, 0]);
 	assert.deepEqual(near, [0, 10], 'a fraction of a yard short is already on the landing');
 	assert.deepEqual(on, [0, 10], 'leave the landing and stop at the floor change');
+});
+
+test('the Burning Steppes descent leads to the next bend before returning to the same spot lower down', () => {
+	const [x, y] = follow(`
+		local d = 25 / 6
+		local aim = path({0, -d, -d, 0, 0, 0, 0, d}, {0, 0, d, 0, d, 0, d, 0},
+			{188, 187, 185, 185, 182, 181, 180, 178}, function() return true end, true)
+		emit({ aim(0, 0) })
+	`);
+	assert.ok(x < -4 && Math.abs(y) < 0.01, `reach the first bend (${x}, ${y})`);
+});
+
+test('a later point in sight above a Moonglade turn cannot pin the arrow to that turn', () => {
+	const [x, y] = follow(`
+		local d = 25 / 6
+		local aim, s, left = path({0, 0, -d, 0, -d, 0, -d, -60}, {0, d, d, 0, 0, 0, -d, -d},
+			{600, 598, 600, 601, 603, 604, 608, 600}, nil, true, function() return true end)
+		s.sightX, s.sightY, s.sightAt = 0, 0, left[1] - left[6]
+		emit({ aim(0, 0) })
+	`);
+	assert.ok(Math.abs(x) < 0.01 && y > 4, `follow the bend under the return leg (${x}, ${y})`);
+});
+
+test('the approach to a Moonglade corner keeps the last reachable aim when the far side leads straight back', () => {
+	const [x, y] = follow(`
+		local d = 25 / 6
+		local aim = path({5*d, 0, -d, 0, 5*d, 10*d, 16*d}, {7*d, 0, -d, -2*d, -3.25*d, -4.5*d, -6*d},
+			{650, 656, 652, 658, 666, 650, 670}, function(_, _, tx, ty)
+				return tx == 0 and ty == 0
+			end, true)
+		emit({ aim(4.5, -1.65) })
+	`);
+	assert.ok(Math.hypot(x, y) < 0.01, `stay on the last reachable turn (${x}, ${y})`);
 });

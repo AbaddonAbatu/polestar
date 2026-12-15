@@ -228,6 +228,7 @@ function Follow.Reset(S)
 	S.sightAt, S.sightX, S.sightY, S.heldX, S.heldY = nil, nil, nil, nil, nil
 	S.marked = false -- S.dbl is the last path's until Follow.Mark
 	S.reached = 0 -- the furthest floor change come within REACH of, outdoors (blocked)
+	S.bend = nil -- the next turn held after a return directly over the player
 	S.aimSeg = nil -- the corridor's last aim's segment (Step)
 	S.reachPX, S.reachHeld, S.reachShut = nil, nil, 0 -- reachBack's last look; the aim in reach held; looks it has been shut (Step)
 end
@@ -596,6 +597,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- Aim: slide along the path from the projection.
 	local limit = n
 	if stop and stop < limit then limit = stop end
+	if S.bend == idx and idx < limit then limit = idx end
 	-- Coarse sight can see through the obstruction a surveyed turn goes around. The
 	-- next such turn limits both kinds of look-ahead. Projection still passes it
 	-- normally; a player who has already walked around it need not backtrack.
@@ -806,6 +808,13 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE or REACH
 		if hairpin then rel = 0 end
 		local w2 = want and (wx - px) ^ 2 + (wy - py) ^ 2
+		-- A wall can turn the walk back around a corner in several
+		-- short pieces. Releasing to the far side here turns the player
+		-- straight back out of reach, then back to the same corner.
+		if w2 and w2 <= rel * rel and want <= next + 0.5 then
+			local dx, dy = qx - px, qy - py
+			if (wx - px) * dx + (wy - py) * dy < -TURN * sqrt(w2 * (dx * dx + dy * dy)) then rel = 0 end
+		end
 		if w2 and w2 > rel * rel then
 			S.reachHeld = want
 			qx, qy = wx, wy
@@ -827,9 +836,8 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- further along than the corridor's aim.
 	if sat and (bestD > BODY or not qx or sat > S.along + qAlong) then
 		S.aimAlong = sat
-		return pointAlong(xs, ys, left, a, n, sat)
-	end
-	if qx then
+		qx, qy = pointAlong(xs, ys, left, a, n, sat)
+	elseif qx then
 		if takeX then S.aimSeg, S.aimQX, S.aimQY = a + 1, takeX, takeY
 		elseif qSeg and qSeg > a then S.aimSeg, S.aimQX, S.aimQY = qSeg, qx, qy end
 		-- The body: walking beside the path within BODY yards, the arrow points
@@ -837,7 +845,22 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- player's offset) instead of pulling back to the line. At a corner, a
 		-- floor change, `stop` or the end, it points at the path itself.
 		local off = S.off
-		if open and not joined and off > 0 and off <= BODY then return qx + (px - p0x), qy + (py - p0y) end
+		if open and not joined and off > 0 and off <= BODY then qx, qy = qx + (px - p0x), qy + (py - p0y) end
+	end
+	if qx then
+		-- A short descent can return to the same spot at another height.
+		-- Aiming there from the first bend gives no direction. Follow the
+		-- next piece until we turn, even if the return is still in sight.
+		if idx < limit and abs(qx - px) <= LANDING and abs(qy - py) <= LANDING
+			and zs[a] and left[a] > left[idx] and (px - ax)^2 + (py - ay)^2 <= LANDING^2 then
+			for j = idx + 1, n do
+				if left[a] - left[j] > SIGHT_AHEAD then break end
+				if xs[j] == ax and ys[j] == ay and zs[j] and zs[j] ~= zs[a] then
+					S.bend, S.aimSeg, S.aimAlong, S.sighted, S.sightAt = idx, nil, nil, false, nil
+					return xs[idx], ys[idx]
+				end
+			end
+		end
 		return qx, qy
 	end
 
