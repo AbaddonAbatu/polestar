@@ -18,12 +18,12 @@ test('0.5.0.2 guide carrier applies all 9 recorded guide-fix edits directly to t
 
 	// #6382 / #6328: Shadow Hold cave mouth before 5242 and 5204 across all 3 guides
 	const hordeEpl = readGuide('forever/horde/50-60/05-eastern-plaguelands.guide');
-	assert.match(hordeEpl, /goto 35\.12,60\.09 map 1448 "Shadow Hold cave"\n  kill 9861 quest 5242\.1/);
-	assert.match(hordeEpl, /goto 35\.12,60\.09 map 1448 "Shadow Hold cave"\n  kill 9518 quest 5204\.1/);
+	assert.match(hordeEpl, /goto 35\.12,60\.09 map 1448 "Shadow Hold"\n  kill 9861 quest 5242\.1/);
+	assert.match(hordeEpl, /goto 35\.12,60\.09 map 1448 "Shadow Hold"\n  kill 9518 quest 5204\.1/);
 	const hordeFelwood = readGuide('forever/horde/50-60/07-felwood.guide');
-	assert.match(hordeFelwood, /goto 35\.12,60\.09 map 1448 "Shadow Hold cave"\n  kill 9518 quest 5204\.1/);
+	assert.match(hordeFelwood, /goto 35\.12,60\.09 map 1448 "Shadow Hold"\n  kill 9518 quest 5204\.1/);
 	const allianceWpl = readGuide('forever/alliance/50-60/04-western-plaguelands.guide');
-	assert.match(allianceWpl, /goto 35\.12,60\.09 map 1448 "Shadow Hold cave"\n  kill 9518 quest 5204\.1/);
+	assert.match(allianceWpl, /goto 35\.12,60\.09 map 1448 "Shadow Hold"\n  kill 9518 quest 5204\.1/);
 
 	// #6307 / #5824: Gahz'ridian tips explain that digging one mound reveals the next nearby
 	const hordeTanaris = readGuide('forever/horde/40-50/04-tanaris.guide');

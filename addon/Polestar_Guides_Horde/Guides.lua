@@ -17134,7 +17134,7 @@ do
 					title = "{quest:5242}",
 					note = "Ride west out of {zone:1447} into {zone:1448} and north to {area:1763}'s {area:1770}. {npc:9861}, {npc:9860} and {npc:9517} (57) wait at the back of {area:1770}, the cave in {area:1763}'s north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The {area:1770} cultists also occasionally drop the {item:13140} (about once in thirty kills, optional) for {npc:11018}'s rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a {item:11511}, which {npc:9529} hands out on request once Cleansing Felwood is done: without one, the shards are not there to get.",
 					goals = {
-						{ t = "goto", text = "{area:1770} cave", map = 1448, x = 35.12, y = 60.09, f = "e" },
+						{ t = "goto", text = "{area:1770}", area = 1770, map = 1448, x = 35.12, y = 60.09, f = "e" },
 						{ t = "kill", quest = 5242, title = "A Final Blow", target = "Moora", npc = 9861, count = 1, oi = 1, map = 1448, x = 38.81, y = 46.87, z = 247.1, f = "e", note = "Below ground" },
 						{ t = "kill", quest = 5242, title = "A Final Blow", target = "Salia", npc = 9860, count = 1, oi = 2, map = 1448, x = 38.79, y = 46.7, z = 247.1, f = "e", note = "Below ground" },
 						{ t = "collect", quest = 5242, title = "A Final Blow", item = 13207, itemName = "Shadow Lord Fel'dan's Head", count = 1, oi = 3, map = 1448, x = 38.82, y = 46.78, z = 247.1, f = "e", note = "Below ground", from = "Shadow Lord Fel'dan", fromKind = "npc", fromId = 9517, fromNpcs = { { npc = 9517, npcName = "Shadow Lord Fel'dan" } } },
@@ -17194,7 +17194,7 @@ do
 					note = "Ride north back into {area:1763} and {area:1770} for {npc:9518} (56), then turn in at the {npc:11020} right beside her and take the follow-up for {npc:11019}.",
 					when = { { k = "onquest", q = { 5204 } } },
 					goals = {
-						{ t = "goto", text = "{area:1770} cave", map = 1448, x = 35.12, y = 60.09, f = "e" },
+						{ t = "goto", text = "{area:1770}", area = 1770, map = 1448, x = 35.12, y = 60.09, f = "e" },
 						{ t = "kill", quest = 5204, title = "Retribution of the Light", target = "Rakaiah", npc = 9518, count = 1, oi = 1, map = 1448, x = 38.3, y = 50.51, z = 287.2, f = "e" },
 						{ t = "turnin", quest = 5204, title = "Retribution of the Light", npc = 11020, npcName = "Remains of Trey Lightforge", map = 1448, x = 38.44, y = 50.46, z = 289.2 },
 						{ t = "accept", quest = 5385, title = "The Remains of Trey Lightforge", npc = 11020, npcName = "Remains of Trey Lightforge", minLevel = 49, qlvl = 57, pre = { 5204 }, preTitles = { [5204] = "Retribution of the Light" }, map = 1448, x = 38.44, y = 50.46, z = 289.2 },
@@ -17934,7 +17934,7 @@ do
 					note = "Only if {npc:11019} sent you after {npc:9518} (the {item:13140}'s chain): ride south to {area:1763} and enter {area:1770}, the cave at the back of the camp. Kill {npc:9518} (56) first, then the {npc:11020} take her quest and give the next for {npc:11019}.",
 					when = { { k = "onquest", q = { 5204 } } },
 					goals = {
-						{ t = "goto", text = "{area:1770} cave", map = 1448, x = 35.12, y = 60.09, f = "e" },
+						{ t = "goto", text = "{area:1770}", area = 1770, map = 1448, x = 35.12, y = 60.09, f = "e" },
 						{ t = "kill", quest = 5204, title = "Retribution of the Light", target = "Rakaiah", npc = 9518, count = 1, oi = 1, map = 1448, x = 38.3, y = 50.51, z = 287.2, f = "e" },
 						{ t = "turnin", quest = 5204, title = "Retribution of the Light", npc = 11020, npcName = "Remains of Trey Lightforge", map = 1448, x = 38.44, y = 50.46, z = 289.2 },
 						{ t = "accept", quest = 5385, title = "The Remains of Trey Lightforge", npc = 11020, npcName = "Remains of Trey Lightforge", minLevel = 49, qlvl = 57, pre = { 5204 }, preTitles = { [5204] = "Retribution of the Light" }, map = 1448, x = 38.44, y = 50.46, z = 289.2 },

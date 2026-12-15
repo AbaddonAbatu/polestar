@@ -17521,7 +17521,7 @@ do
 					note = "Ride back through {area:1769} into {zone:1448} and south into {area:1770}: kill {npc:9518} (56) beside Trey Lightforge's remains before continuing into the deepest chamber. Clear nearby cultists first.",
 					when = { { k = "onquest", q = { 5204 } } },
 					goals = {
-						{ t = "goto", text = "{area:1770} cave", map = 1448, x = 35.12, y = 60.09, f = "e" },
+						{ t = "goto", text = "{area:1770}", area = 1770, map = 1448, x = 35.12, y = 60.09, f = "e" },
 						{ t = "kill", quest = 5204, title = "Retribution of the Light", target = "Rakaiah", npc = 9518, count = 1, oi = 1, map = 1448, x = 38.3, y = 50.5, z = 287.2, f = "e", note = "{npc:9518}, below ground" },
 						{ t = "turnin", quest = 5204, title = "Retribution of the Light", npc = 11020, npcName = "Remains of Trey Lightforge", map = 1448, x = 38.44, y = 50.46, z = 289.2, note = "{npc:11020}, below ground" },
 						{ t = "accept", quest = 5385, title = "The Remains of Trey Lightforge", npc = 11020, npcName = "Remains of Trey Lightforge", minLevel = 49, qlvl = 57, pre = { 5204 }, preTitles = { [5204] = "Retribution of the Light" }, map = 1448, x = 38.44, y = 50.46, z = 289.2 },

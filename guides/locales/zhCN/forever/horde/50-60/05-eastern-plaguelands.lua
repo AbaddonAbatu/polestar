@@ -357,8 +357,6 @@ return {
 	-- {zone:1447} Azshara · {zone:1448} Felwood · {area:1763} Jaedenar · {area:1770} Shadow Hold · {npc:9861} Moora · {npc:9860} Salia · {npc:9517} Shadow Lord Fel'dan · {item:13140} Blood Red Key · {npc:11018} Arko'narin · {item:11511} Cenarion Beacon · {npc:9529} Maybess Riverbreeze
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
 	["Ride west out of {zone:1447} into {zone:1448} and north to {area:1763}'s {area:1770}. {npc:9861}, {npc:9860} and {npc:9517} (57) wait at the back of {area:1770}, the cave in {area:1763}'s north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The {area:1770} cultists also occasionally drop the {item:13140} (about once in thirty kills, optional) for {npc:11018}'s rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a {item:11511}, which {npc:9529} hands out on request once Cleansing Felwood is done: without one, the shards are not there to get."] = "向西离开{zone:1447}进入{zone:1448}，再向北前往{area:1763}的{area:1770}。{area:1770}是{area:1763}北边的洞穴，{npc:9861}、{npc:9860}和{npc:9517}（57级）都在洞穴深处。沿途清掉通道里的怪。小心，三名首领会一起参战，先清掉附近的小怪，以免多引。{area:1770}的教徒还有小概率掉落{item:13140}（约每击杀30名教徒掉1把，可选），出洞时可用它解救{npc:11018}。没掉就走，不必专门刷。只有随身带着{item:11511}，教徒才会掉落被污染的灵魂碎片。完成“净化费伍德”后可找{npc:9529}领取，没带就打不到碎片。",
-	-- {area:1770} Shadow Hold
-	["{area:1770} cave"] = "",
 	-- {item:13140} Blood Red Key · {area:1770} Shadow Hold
 	["{item:13140}, if one drops while clearing {area:1770}"] = "清理{area:1770}时若掉落{item:13140}，就捡起来",
 	-- {npc:9529} Maybess Riverbreeze

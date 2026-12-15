@@ -738,8 +738,6 @@ return {
 	-- Step 134: Shadow Hold: Rakaiah
 	-- {area:1769} Timbermaw Hold · {zone:1448} Felwood · {area:1770} Shadow Hold · {npc:9518} Rakaiah
 	["Ride back through {area:1769} into {zone:1448} and south into {area:1770}: kill {npc:9518} (56) beside Trey Lightforge's remains before continuing into the deepest chamber. Clear nearby cultists first."] = "穿过{area:1769}返回{zone:1448}，再向南进入{area:1770}。先清掉附近的教徒，再到特雷·莱弗治的残骸旁击杀{npc:9518}（56级），然后继续前往最深处的洞室。",
-	-- {area:1770} Shadow Hold
-	["{area:1770} cave"] = "",
 	-- {npc:9518} Rakaiah
 	["{npc:9518}, below ground"] = "{npc:9518}：在地下",
 	-- {npc:11020} Remains of Trey Lightforge

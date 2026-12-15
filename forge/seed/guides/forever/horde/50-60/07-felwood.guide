@@ -36,7 +36,7 @@ step Rakaiah
   when onquest 5204
   zone Felwood
   tip Only if Jessir Moonbow sent you after Rakaiah (the Blood Red Key's chain): ride south to Jaedenar and enter Shadow Hold, the cave at the back of the camp. Kill Rakaiah (56) first, then the Remains of Trey Lightforge take her quest and give the next for Jessir.
-  goto 35.12,60.09 map 1448 "Shadow Hold cave"
+  goto 35.12,60.09 map 1448 "Shadow Hold"
   kill 9518 quest 5204.1              -- Rakaiah
   turnin 5204                         -- Remains of Trey Lightforge
   accept 5385
