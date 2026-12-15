@@ -339,6 +339,8 @@ end
 -- NPC on a player's side a rare (#2929), only a rare spawn (#4388: Pexmit).
 local WANDER = 100
 local function wanders(npc, C)
+	-- Desolace's Gizelton Caravan vendors (Vendor-Tron 1000, Super-Seller 680) travel and despawn (#5213).
+	if npc.id == 12245 or npc.id == 12246 then return true end
 	if not (npc.rare or npc.rareSpawn) then return false end
 	local c0, pts = nil, {}
 	local sx, sy = 0, 0

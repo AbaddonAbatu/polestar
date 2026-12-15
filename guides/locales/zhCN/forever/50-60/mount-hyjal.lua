@@ -12,7 +12,7 @@ return {
 
 	-- Step 1: Everlook
 	-- {area:616} Mount Hyjal · {zone:1452} Winterspring · {area:2256} Darkwhisper Gorge · {area:2255} Everlook · {npc:11118} Innkeeper Vizzie · {npc:256222} Ketharas · {area:493} Moonglade
-	["New in Forever: this guide follows what players did on {area:616}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{area:616} lies south of {zone:1452}, reached through {area:2256}. Fly to {area:2255} (both routes end here) and bind your Hearthstone at {npc:11118} — partway through this guide {npc:256222} sends you to {area:493}, and the way there starts in {area:2255}."] = "",
+	["New in Forever: this guide follows what players did on {area:616}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{area:616} lies south of {zone:1452}, reached through {area:2256}. Fly to {area:2255} (both routes end here) and bind your Hearthstone at {npc:11118} — partway through this guide {npc:256222} sends you to {area:493}, and the way there starts in {area:2255}."] = "这是无限服新增内容，指南根据玩家在{area:616}的路线记录编写。发现步骤有误，请在 Polestar 的 Discord 或 GitHub 上反馈，并注明步骤编号。\n{area:616}位于{zone:1452}以南，需穿过{area:2256}进入。飞往{area:2255}（两条路线都在此结束），在{npc:11118}处绑定炉石。指南中途，{npc:256222}会让你去{area:493}，届时要从{area:2255}出发。",
 
 	-- Step 2: Shroud of the Winter Wilds
 	-- {area:2256} Darkwhisper Gorge · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew · {area:2255} Everlook · {zone:1452} Winterspring · {area:616} Mount Hyjal
@@ -178,16 +178,16 @@ return {
 	-- Step 36: Prickly pinecones
 	["Prickly pinecones"] = "带刺的松果",
 	-- {npc:257753} Curious Crow
-	["The pinecones lie under the healthy trees on the scar's south-western rim, west of the {npc:257753}."] = "",
+	["The pinecones lie under the healthy trees on the scar's south-western rim, west of the {npc:257753}."] = "松果在邪血伤痕西南缘长势良好的树下，就在{npc:257753}西边。",
 
 	-- Step 37: Velician
 	-- {npc:278305} Velician
-	["West across the slope from the pinecones: {npc:278305} waits alone."] = "",
+	["West across the slope from the pinecones: {npc:278305} waits alone."] = "从捡松果的地方向西穿过山坡，{npc:278305}独自在那里等着。",
 
 	-- Step 38: Finish the slime ooze
 	["Finish the slime ooze"] = "收齐邪能软泥",
 	-- {npc:257753} Curious Crow
-	["The slimes are thickest in the scar's south-western corner, on your way back east to the {npc:257753}."] = "",
+	["The slimes are thickest in the scar's south-western corner, on your way back east to the {npc:257753}."] = "邪血伤痕西南角的软泥怪最密集，向东返回{npc:257753}处时正好经过。",
 
 	-- Step 41: The warlocks
 	["The warlocks"] = "术士",
@@ -198,7 +198,7 @@ return {
 	-- Step 42: The Ashen workstations
 	["The Ashen workstations"] = "灰烬营地的工作台",
 	-- {npc:263757} Felflick
-	["While you are in the Ashen camp, destroy the four workstations before heading back south to {npc:263757}."] = "",
+	["While you are in the Ashen camp, destroy the four workstations before heading back south to {npc:263757}."] = "趁还在灰烬营地，先摧毁4座工作台，再向南返回{npc:263757}处。",
 	["Slime Workstation"] = "软泥工作台",
 	["Alchemy Workstation"] = "炼金术工作台",
 	["Disease Workstation"] = "疾病工作台",
@@ -266,19 +266,19 @@ return {
 
 	-- Step 57: Rabine Saturna
 	-- {quest:1123} Rabine Saturna · {area:2361} Nighthaven · {npc:11802} Dendrite Starblaze · {zone:1456} Thunder Bluff
-	["{quest:1123}'s house stands in {area:2361}, a short walk from {npc:11802}: hand her Arch Druid Hamuul's letter from {zone:1456} on the way to the flight master."] = "",
+	["{quest:1123}'s house stands in {area:2361}, a short walk from {npc:11802}: hand her Arch Druid Hamuul's letter from {zone:1456} on the way to the flight master."] = "{quest:1123}的家在{area:2361}，离{npc:11802}不远。去找飞行管理员时，顺路把{zone:1456}的大德鲁伊哈缪尔写的信交给她。",
 	-- {npc:13220} Layo Starstrike · {zone:1451} Silithus
-	["For {npc:13220} in {zone:1451}: keep it"] = "",
+	["For {npc:13220} in {zone:1451}: keep it"] = "先留着，去{zone:1451}交给{npc:13220}",
 
 	-- Step 58: Rabine Saturna
 	-- {quest:1123} Rabine Saturna · {quest:1124} Wasteland · {area:2361} Nighthaven
-	["Arch Druid Hamuul's letter is already with {quest:1123}: take {quest:1124} from her, in her house in {area:2361}."] = "",
+	["Arch Druid Hamuul's letter is already with {quest:1123}: take {quest:1124} from her, in her house in {area:2361}."] = "大德鲁伊哈缪尔的信已经交给{quest:1123}了。到她位于{area:2361}的家中，向她接取{quest:1124}。",
 
 	-- Step 59: Rabine Saturna: A Reliquary of Purity
 	-- {npc:11801} Rabine Saturna · {quest:5527} A Reliquary of Purity · {area:2577} Dire Maul
-	["{npc:11801} offers {quest:5527} from level 56 only after you have been inside {area:2577} once: if she does not offer it, carry on without it."] = "",
+	["{npc:11801} offers {quest:5527} from level 56 only after you have been inside {area:2577} once: if she does not offer it, carry on without it."] = "达到56级且进过至少一次{area:2577}，才能向{npc:11801}接取{quest:5527}。如果她没给任务，直接跳过，继续走。",
 	-- {area:2738} Southwind Village
-	["Worked in {area:2738} on 06-silithus"] = "",
+	["Worked in {area:2738} on 06-silithus"] = "到《希利苏斯》指南（06）中的{area:2738}完成目标",
 
 	-- Step 60: Fly to Everlook
 	-- {area:2255} Everlook
@@ -393,17 +393,17 @@ return {
 	-- Step 84: Mourning's Rest: Fleshflay Raveners
 	-- {area:16868} Mourning's Rest
 	-- plural, as words: Fleshflay Raveners = {npc:249228} Fleshflay Ravener
-	["{area:16868}: Fleshflay Raveners"] = "",
+	["{area:16868}: Fleshflay Raveners"] = "{area:16868}：剥肉掠夺者",
 	-- {area:16868} Mourning's Rest · {area:16848} Elderwild
 	-- plural, as words: Fleshflay Raveners = {npc:249228} Fleshflay Ravener · Scourge Reanimators = {npc:260148} Scourge Reanimator · Death Wailers = {npc:249226} Death Wailer · Spectral Frostwyrms = {npc:255691} Spectral Frostwyrm
-	["The Scourge hold the ruins of {area:16868}, east of {area:16848}. Pull the Fleshflay Raveners along the western edge of the ruins, staying well clear of the patrolling Scourge Reanimators, Death Wailers and Spectral Frostwyrms further east.\nCareful: Death Wailers (61, rare elites) drift over {area:16868} and Grimroot (level 60, elite) walks the slopes west of it: give both room."] = "",
+	["The Scourge hold the ruins of {area:16868}, east of {area:16848}. Pull the Fleshflay Raveners along the western edge of the ruins, staying well clear of the patrolling Scourge Reanimators, Death Wailers and Spectral Frostwyrms further east.\nCareful: Death Wailers (61, rare elites) drift over {area:16868} and Grimroot (level 60, elite) walks the slopes west of it: give both room."] = "天灾军团占据了{area:16848}以东的{area:16868}废墟。沿废墟西缘拉剥肉掠夺者，远离东边巡逻的天灾复活者、死亡哀嚎者和幽灵冰霜巨龙。\n小心，死亡哀嚎者（61级稀有精英）在{area:16868}上空游荡，晦根（60级精英）在西边的山坡上巡逻，两者都要避开。",
 
 	-- Step 85: Mourning's Rest: Soldiers and Watchers
 	-- {area:16868} Mourning's Rest
-	["{area:16868}: Soldiers and Watchers"] = "",
+	["{area:16868}: Soldiers and Watchers"] = "{area:16868}：士兵与观察者",
 	-- {area:16868} Mourning's Rest
 	-- plural, as words: Forgotten Soldiers = {npc:249247} Forgotten Soldier · Death Wailers = {npc:249226} Death Wailer
-	["Forgotten Soldiers and Eternal Sentries hold the northern and western ruins: pull them one at a time along the western edge.\nCareful: Death Wailers (61, rare elites) drift over {area:16868}: keep out of their way."] = "",
+	["Forgotten Soldiers and Eternal Sentries hold the northern and western ruins: pull them one at a time along the western edge.\nCareful: Death Wailers (61, rare elites) drift over {area:16868}: keep out of their way."] = "被遗忘的士兵和永恒哨兵占据了北面和西面的废墟。沿废墟西缘一次引一只。\n小心，死亡哀嚎者（61级稀有精英）在{area:16868}上空游荡，注意避开。",
 
 	-- Step 86: Final Death
 	-- {area:16868} Mourning's Rest · {item:274411} Survivor's Torch · {npc:260148} Scourge Reanimator
@@ -519,7 +519,7 @@ return {
 	["Bones and stolen life"] = "白骨与失落生命之滴",
 	-- {area:16868} Mourning's Rest
 	-- plural, as words: Fleshflay Raveners = {npc:249228} Fleshflay Ravener · Death Wailers = {npc:249226} Death Wailer · Spectral Frostwyrms = {npc:255691} Spectral Frostwyrm
-	["The sun-bleached bones lie along the western ruins of {area:16868}; the Fleshflay Raveners beside them carry the drop of stolen life. Work the western edge to keep clear of the flying level-61 patrols.\nCareful: Death Wailers (61, rare elites) drift over {area:16868}: keep out of their way. Spectral Frostwyrms (61, elites) circle over the meadows around it: keep out from under them."] = "",
+	["The sun-bleached bones lie along the western ruins of {area:16868}; the Fleshflay Raveners beside them carry the drop of stolen life. Work the western edge to keep clear of the flying level-61 patrols.\nCareful: Death Wailers (61, rare elites) drift over {area:16868}: keep out of their way. Spectral Frostwyrms (61, elites) circle over the meadows around it: keep out from under them."] = "晒得泛白的骨头散落在{area:16868}西侧的废墟中，旁边的剥肉掠夺者会掉落失落生命之滴。沿西缘做任务，避开空中巡逻的61级怪物。\n小心，死亡哀嚎者（61级稀有精英）在{area:16868}上空游荡，注意避开。幽灵冰霜巨龙（61级精英）在周围的草地上空盘旋，别从它们下方经过。",
 
 	-- Step 112: Final Death
 	-- {area:16868} Mourning's Rest · {item:274411} Survivor's Torch · {npc:260148} Scourge Reanimator · {area:16848} Elderwild
@@ -579,27 +579,27 @@ return {
 	["{quest:92446} is elite (level 60 in our data): grouping up is advised. Put {npc:244511}'s rabbit carcass down in the woods at the camps' eastern end, where the Horde players in our recordings fought him, and take his claws."] = "{quest:92446}是精英（记录数据为60级），建议组队。把{npc:244511}的兔尸放在营地东端的树林里，路线记录中的部落玩家就是在那里和它交战的。然后拿到它的爪子。",
 
 	-- Step 127: Deadwood Den
-	["Deadwood Den"] = "",
+	["Deadwood Den"] = "死木兽穴",
 	-- {npc:244425} Barkskin Matriarch · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
-	["North-west into Deadwood Den to the caged {npc:244425}: take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	["North-west into Deadwood Den to the caged {npc:244425}: take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "向西北进入死木兽穴，找到笼子里的{npc:244425}，接取{quest:91698}。击杀附近一名{npc:259874}（58级）拿到钥匙，救出她并护送她离开兽穴。\n小心，兽穴底部的水池边有{npc:265026}（59级精英）巡逻，沿水池北面的上层小路走。",
 	-- {item:272936} Deadwood Key · {npc:259874} Deadwood Warden
-	["{item:272936}, from {npc:259874}"] = "",
+	["{item:272936}, from {npc:259874}"] = "击杀{npc:259874}，拾取{item:272936}",
 	-- {npc:244425} Barkskin Matriarch
-	["escort the {npc:244425} out of Deadwood Den"] = "",
+	["escort the {npc:244425} out of Deadwood Den"] = "护送{npc:244425}离开死木兽穴",
 
 	-- Step 128: Barkskin Burrow
 	-- {npc:256978} Brerufa · {quest:91696} Open Season · {npc:260661} Suma Mossmane · {npc:256660} Thobon Sapclaw
-	["Back to {npc:256978} outside the burrow's mouth for {quest:91696}, then inside to the elders, {npc:260661} and {npc:256660}."] = "",
+	["Back to {npc:256978} outside the burrow's mouth for {quest:91696}, then inside to the elders, {npc:260661} and {npc:256660}."] = "回到地洞入口外，向{npc:256978}交还{quest:91696}，再进洞找两位长老{npc:260661}和{npc:256660}。",
 
 	-- Step 129: Malorne's Retreat
 	-- {npc:249549} Fenwick Togglespring
-	["East from Barkskin Burrow on the way back toward the Cradle: {npc:249549}, a gnome test pilot, hangs tangled up in a tree. A sturdy branch lies just south of him.\nCareful: Fenwick's tree overhangs a sheer cliff drop to the north: stay on the south side of the tree when swinging at the branch so you do not fall off the ledge."] = "",
+	["East from Barkskin Burrow on the way back toward the Cradle: {npc:249549}, a gnome test pilot, hangs tangled up in a tree. A sturdy branch lies just south of him.\nCareful: Fenwick's tree overhangs a sheer cliff drop to the north: stay on the south side of the tree when swinging at the branch so you do not fall off the ledge."] = "从树皮地洞向东返回宁静摇篮，途中会看到侏儒试飞员{npc:249549}被缠住，吊在树上。他正南边不远处有一根坚固的树枝。\n小心，芬维克所在的树向北伸出悬崖，下方是峭壁。敲打树枝时站在树的南侧，以免跌落。",
 	-- {npc:254501} Tree Branch
 	["{npc:254501}, above Fenwick's head"] = "{npc:254501}在芬维克头顶上方。",
 
 	-- Step 130: Fenwick's survival pack
 	["Fenwick's survival pack"] = "芬维克的飞行员生存工具包",
-	["His pack fell at the bottom of the cliff just north of the tree: ride around down the slope rather than jumping off the ledge. Its safety lock takes half a minute to discharge between the two hand-ins."] = "",
+	["His pack fell at the bottom of the cliff just north of the tree: ride around down the slope rather than jumping off the ledge. Its safety lock takes half a minute to discharge between the two hand-ins."] = "他的背包掉在树北边不远处的崖底。沿斜坡绕下去，别从崖边跳下去。第一次交任务后，等半分钟让背包的安全锁解除，再交下一个任务。",
 
 	-- Step 131: Galvinquam Leafsyre
 	-- {area:17145} Cradle of Tranquility · {npc:267109} Galvinquam Leafsyre · {npc:255683} Shalla'kal
@@ -638,7 +638,7 @@ return {
 	-- {area:16866} Dae'gun · {npc:259695} Renalard · {npc:265788} Kal'tinzan · {item:253249} Horde Flag · {object:656786} Troll Remains (no name in this language: may be words) · {quest:96998} Tribal Colors · {npc:255183} Jezerelle the Swaying · {npc:267439} Doomguard Xarkul
 	-- plural, as words: Felguard Sentinels = {npc:249229} Felguard Sentinel · Defiling Hounds = {npc:249230} Defiling Hound · Legion Hulks = {npc:249238} Legion Hulk
 	-- was: ["Work west back through {area:16866}: the Felguard Sentinels and Defiling Hounds are everywhere, the hounds carry the essence, and the Horde base's rubble (wire, scrap and dung) lies all over it. Light the two bonfires on your way, scout the Horde tower in the middle, take Azgalor's ashes west of the tower, and pick up the abandoned supplies, a few just north-west of {npc:259695} and the rest in the western half: {npc:259695}'s tuft of fur, used on a demon, distracts it while you take them.\nHorde: the demons here also drop the Scraps of Horde Heraldry for {npc:265788}, the old {item:253249} stands in the camp north of the south bonfire, and the {object:656786} at the camp's eastern edge start {quest:96998}.\nCareful: Legion Hulks (60, rare elites) stomp through {area:16866}'s camps: give them room. {npc:255183} (61, rare) walks the camp north of the south bonfire: keep away from her.\nCareful: Doomguards (elites, 58-59) stand among the demons, and {npc:267439} (elite, 61) walks the camp: pull the hounds and sentinels to you, away from them."] = "边做任务边往西折返，穿过{area:16866}。这里到处都是恶魔卫士哨兵和亵渎猎犬，猎犬身上有精华，部落基地里散落着金属丝、废金属和粪便。沿途点燃两堆篝火，侦察中央的部落哨塔，在塔西边拿走阿兹加洛的灰烬，再收集被遗弃的补给品。少量补给就在{npc:259695}西北边，其余在西半边。对恶魔使用{npc:259695}给的一撮狐狸毛，趁它分心时拿补给。\n部落玩家：这里的恶魔还会掉落{npc:265788}要的部落纹章碎片。旧{item:253249}立在南边篝火以北的营地，在营地东侧边缘的巨魔骸骨处接取{quest:96998}。\n小心，军团巨兽（60级稀有精英）会在{area:16866}各营地巡逻，绕开它们。{npc:255183}（61级稀有）会在南边篝火以北的营地巡逻，离她远点。\n小心，末日守卫（58-59级精英）混在恶魔中，{npc:267439}（61级精英）也会在营地巡逻。把猎犬和哨兵拉出来，远离这些精英。"
-	["Work west back through {area:16866}: the Felguard Sentinels and Defiling Hounds are everywhere, the hounds carry the essence, and the Horde base's rubble (wire, scrap and dung) lies all over it. Light the two bonfires on your way, scout the Horde tower in the middle, take Azgalor's ashes west of the tower, and pick up the abandoned supplies, a few just north-west of {npc:259695} and the rest in the western half: {npc:259695}'s tuft of fur, used on a demon, distracts it while you take them.\nHorde: the demons here also drop the Scraps of Horde Heraldry for {npc:265788}, the old {item:253249} stands in the camp north of the south bonfire (pull the Felguard Sentinels around it one at a time), and the {object:656786} at the camp's eastern edge start {quest:96998}.\nCareful: Legion Hulks (60, rare elites) stomp through {area:16866}'s camps: give them room. {npc:255183} (61, rare) walks the camp north of the south bonfire: keep away from her.\nCareful: Doomguards (elites, 58-59) stand among the demons, and {npc:267439} (elite, 61) walks the camp: pull the hounds and sentinels to you, away from them."] = "",
+	["Work west back through {area:16866}: the Felguard Sentinels and Defiling Hounds are everywhere, the hounds carry the essence, and the Horde base's rubble (wire, scrap and dung) lies all over it. Light the two bonfires on your way, scout the Horde tower in the middle, take Azgalor's ashes west of the tower, and pick up the abandoned supplies, a few just north-west of {npc:259695} and the rest in the western half: {npc:259695}'s tuft of fur, used on a demon, distracts it while you take them.\nHorde: the demons here also drop the Scraps of Horde Heraldry for {npc:265788}, the old {item:253249} stands in the camp north of the south bonfire (pull the Felguard Sentinels around it one at a time), and the {object:656786} at the camp's eastern edge start {quest:96998}.\nCareful: Legion Hulks (60, rare elites) stomp through {area:16866}'s camps: give them room. {npc:255183} (61, rare) walks the camp north of the south bonfire: keep away from her.\nCareful: Doomguards (elites, 58-59) stand among the demons, and {npc:267439} (elite, 61) walks the camp: pull the hounds and sentinels to you, away from them."] = "边做任务边向西折返，穿过{area:16866}。这里到处都是恶魔卫士哨兵和亵渎猎犬，猎犬会掉落精华，部落基地的废墟里散落着磨损的线缆、扭曲金属碎片和钙化的粪便。沿途点燃两堆篝火，侦察中央的部落哨塔，在塔西边拿走阿兹加洛的灰烬，再收集被遗弃的补给品。少量补给就在{npc:259695}西北边，其余都在西半边。对恶魔使用{npc:259695}给的一撮狐狸毛，趁它分心时拿补给。\n部落玩家留意，这里的恶魔还会掉落{npc:265788}要的部落纹章碎片。旧{item:253249}立在南侧篝火以北的营地，把旗帜周围的恶魔卫士哨兵逐个引开。在营地东缘的巨魔骸骨处接取{quest:96998}。\n小心，军团巨兽（60级稀有精英）在{area:16866}各处营地巡逻，注意避开。{npc:255183}（61级稀有）在南侧篝火以北的营地巡逻，离她远点。\n小心，末日守卫（58-59级精英）混在恶魔中，{npc:267439}（61级精英）也在营地巡逻。把猎犬和哨兵引到身边，远离这些精英再打。",
 	["light it"] = "点燃它",
 	["scout the Horde tower"] = "侦察部落哨塔",
 	-- {object:656786} Troll Remains (no name in this language: may be words) · {quest:96998} Tribal Colors · {npc:244511} Zet'gan · {area:16848} Elderwild
@@ -660,9 +660,9 @@ return {
 
 	-- Step 143: Blind Vengeance
 	-- {npc:252457} Mazzogore
-	["South-west to the Horde Mage Tower, on the way to {npc:252457}: climb to the top floor to signal the attack.\nCareful: Doomguards (elites, 58-59) patrol the ground around the tower's base: slip inside cleanly."] = "",
+	["South-west to the Horde Mage Tower, on the way to {npc:252457}: climb to the top floor to signal the attack.\nCareful: Doomguards (elites, 58-59) patrol the ground around the tower's base: slip inside cleanly."] = "向西南前往部落法师塔，去找{npc:252457}时正好经过。登上顶层，发出进攻信号。\n小心，末日守卫（58-59级精英）在塔底周围巡逻，避开它们进塔。",
 	-- plural, as words: Explosive Runeshards = {item:276145} Explosive Runeshard
-	["Explosive Runeshards detonated"] = "",
+	["Explosive Runeshards detonated"] = "引爆爆炸符文碎片",
 
 	-- Step 144: Mazzogore
 	-- {npc:252457} Mazzogore · {area:16866} Dae'gun · {npc:263394} Bethra'zel the Feeble
@@ -675,7 +675,7 @@ return {
 
 	-- Step 146: Maerion Thaelemaches
 	-- {area:16866} Dae'gun · {npc:267097} Maerion Thaelemaches · {npc:259695} Renalard
-	["East back across {area:16866} to {npc:267097} before heading south to {npc:259695}."] = "",
+	["East back across {area:16866} to {npc:267097} before heading south to {npc:259695}."] = "向东折返，穿过{area:16866}去找{npc:267097}，再向南去找{npc:259695}。",
 
 	-- Step 147: Renalard
 	-- {npc:259695} Renalard
@@ -748,7 +748,7 @@ return {
 
 	-- Step 166: Tiala Whitemane
 	-- {area:16849} Summit of Eternity · {npc:40833} Tiala Whitemane · {npc:254915} Thisalee Crow
-	["Back up to the {area:16849}: {npc:40833} waits indoors next to {npc:254915}."] = "",
+	["Back up to the {area:16849}: {npc:40833} waits indoors next to {npc:254915}."] = "回到山上的{area:16849}，{npc:40833}就在屋内的{npc:254915}身旁。",
 
 	-- Step 167: Thisalee Crow
 	-- {npc:254915} Thisalee Crow · {npc:40833} Tiala Whitemane
@@ -756,22 +756,22 @@ return {
 
 	-- Step 168: Cleansing Winds
 	-- plural, as words: Mountain Squallclimbers = {npc:249491} Mountain Squallclimber · Wildbreath Chimaeroks = {npc:249490} Wildbreath Chimaerok
-	["Hunt Mountain Squallclimbers (level 58) on the slopes east of the Summit camp and Wildbreath Chimaeroks (level 58) west and south-west of the Blackthorne camps, staying clear of the Blackthorne cultists and their elites to the north."] = "",
+	["Hunt Mountain Squallclimbers (level 58) on the slopes east of the Summit camp and Wildbreath Chimaeroks (level 58) west and south-west of the Blackthorne camps, staying clear of the Blackthorne cultists and their elites to the north."] = "在永恒之巅营地东边的山坡上击杀高山攀风者（58级），再到黑棘营地西边和西南边击杀野息奇美洛克（58级）。避开北边的黑棘邪教徒和精英怪。",
 
 	-- Step 170: Arch Absolution
 	-- {npc:264795} Marn Euhorn
-	["Ride north-east to Archimonde's remains and let {npc:264795}'s incense ward the air around them, keeping west of the Blackthorne elites."] = "",
+	["Ride north-east to Archimonde's remains and let {npc:264795}'s incense ward the air around them, keeping west of the Blackthorne elites."] = "向东北前往阿克蒙德的遗骸处，用{npc:264795}给的熏香净化遗骸周围的空气。沿途从黑棘精英怪西侧走。",
 
 	-- Step 173: The Blackthorne camps
 	["The Blackthorne camps"] = "黑棘营地",
 	-- {npc:260674} Ve'han Talongrasp · {npc:40833} Tiala Whitemane
 	-- was: ["The Blackthorne cultists camp on the slopes north-east of the Summit (level 60, with elite Outrunners, Priests and a Courier among them: pull carefully). {npc:260674}, an elite (level 60) who leads them, stands among them: leave him be. Ghansurok, an elite chimaera (level 61), also roams the ridge north of the camps.\n{npc:40833}'s staff strips a Pact member's ward, and Cultists and Adepts count for Thisalee too. The Cultists carry the kris and the Adepts the staff; the thorn seeds lie in the woods there, and the hippogryphs and chimaeras roam the slopes all around. Not finished in our recordings yet: if something here is off, tell us."] = "黑棘邪教徒在永恒之巅东北的山坡上扎营。邪教徒是60级，营地里还有精英 黑棘斥候、黑棘牧师 和黑棘信使，引怪时要小心。首领{npc:260674}（60级精英）就在怪群里，绕开他。甘苏罗克是61级精英奇美拉，在营地北面的山脊游荡。\n用{npc:40833}的法杖可解除契约成员的护盾。黑棘邪教徒和黑棘专家也计入希萨莉的任务进度。邪教徒掉落匕首，专家掉落法杖；荆棘种子在附近树林里，角鹰兽和奇美拉在周围山坡上游荡。这一段的路线记录还在补充，发现问题请反馈。"
-	["The Blackthorne cultists camp on the slopes north-east of the Summit (level 60, with elite Outrunners, Priests and a Courier among them: pull carefully). {npc:260674}, an elite (level 60) who leads them, stands among them: leave him be. Ghansurok, an elite chimaera (level 61), also roams the ridge north of the camps.\n{npc:40833}'s staff strips a Pact member's ward, and Cultists and Adepts count for Thisalee too. The Cultists carry the kris and the Adepts the staff, and the thorn seeds lie in the woods there."] = "",
+	["The Blackthorne cultists camp on the slopes north-east of the Summit (level 60, with elite Outrunners, Priests and a Courier among them: pull carefully). {npc:260674}, an elite (level 60) who leads them, stands among them: leave him be. Ghansurok, an elite chimaera (level 61), also roams the ridge north of the camps.\n{npc:40833}'s staff strips a Pact member's ward, and Cultists and Adepts count for Thisalee too. The Cultists carry the kris and the Adepts the staff, and the thorn seeds lie in the woods there."] = "黑棘邪教徒（60级）在永恒之巅东北的山坡上扎营。营地里还有精英怪黑棘前锋、黑棘牧师和一名黑棘信使，引怪时要小心。首领{npc:260674}（60级精英）就在怪群中，别招惹他。甘苏罗克（61级精英奇美拉）也在营地北面的山脊上游荡。\n用{npc:40833}的法杖驱散黑棘契约成员的结界。击杀黑棘邪教徒和黑棘专家也计入希萨莉的任务进度。邪教徒掉落邪恶仪式克里斯匕首，专家掉落退缩的瘤树皮法杖，荆棘种子在附近的树林里。",
 
 	-- Step 174: The Blackthorne camps
 	-- {npc:260674} Ve'han Talongrasp
 	-- was: ["The Blackthorne cultists camp on the slopes north-east of the Summit (level 60, with elite Outrunners, Priests and a Courier among them: pull carefully). {npc:260674}, an elite (level 60) who leads them, stands among them: leave him be. Ghansurok, an elite chimaera (level 61), also roams the ridge north of the camps.\nThe Cultists carry the kris and the Adepts the staff; the thorn seeds lie in the woods there, and the hippogryphs and chimaeras roam the slopes all around. Not finished in our recordings yet: if something here is off, tell us."] = "黑棘邪教徒在永恒之巅东北的山坡上扎营（60级，混有精英 黑棘斥候、黑棘牧师 和一名黑棘信使，拉怪时小心）。首领{npc:260674}（60级精英）就在怪群中，绕开他。甘苏罗克（61级精英奇美拉）也会在营地北边的山脊上巡逻。\n黑棘邪教徒身上有邪恶仪式克里斯匕首，黑棘专家身上有法杖。荆棘种子在附近林子里，角鹰兽和奇美拉在四周山坡上游荡。我们的路线记录还没完成这段，如有出入请告诉我们。"
-	["The Blackthorne cultists camp on the slopes north-east of the Summit (level 60, with elite Outrunners, Priests and a Courier among them: pull carefully). {npc:260674}, an elite (level 60) who leads them, stands among them: leave him be. Ghansurok, an elite chimaera (level 61), also roams the ridge north of the camps.\nThe Cultists carry the kris and the Adepts the staff, and the thorn seeds lie in the woods there."] = "",
+	["The Blackthorne cultists camp on the slopes north-east of the Summit (level 60, with elite Outrunners, Priests and a Courier among them: pull carefully). {npc:260674}, an elite (level 60) who leads them, stands among them: leave him be. Ghansurok, an elite chimaera (level 61), also roams the ridge north of the camps.\nThe Cultists carry the kris and the Adepts the staff, and the thorn seeds lie in the woods there."] = "黑棘邪教徒（60级）在永恒之巅东北的山坡上扎营。营地里还有精英怪黑棘前锋、黑棘牧师和一名黑棘信使，引怪时要小心。首领{npc:260674}（60级精英）就在怪群中，别招惹他。甘苏罗克（61级精英奇美拉）也在营地北面的山脊上游荡。\n黑棘邪教徒掉落邪恶仪式克里斯匕首，黑棘专家掉落退缩的瘤树皮法杖，荆棘种子在附近的树林里。",
 
 	-- Step 177: Fly to Everlook
 	-- {area:2255} Everlook · {npc:41861} Fayran Elthas

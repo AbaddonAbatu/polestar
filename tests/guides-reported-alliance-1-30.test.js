@@ -3971,3 +3971,13 @@ test('#4712: forever/alliance/06-wetlands.guide: Sylessa Duskwhisper is upstairs
 	assert.equal(notes.length, 2, 'her accept and hand-in');
 	for (const n of notes) assert.match(n, /upstairs in the building beside/, n);
 });
+
+
+// #6021 (Jazzman, 4.5.1 Beta): Looking Further (248) climbs the watch tower beside Stonewatch Keep, which is
+// guarded inside and out by level 24-27 Blackrock elites; warn on its turn-in step in 04-redridge-mountains.
+test('04-redridge-mountains: Looking Further (248) warns of Blackrock elites in data/guide-fixes.json (#6021)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const rec = fixes.find((f) => f.at && f.at.quest === 248 && f.at.goal === 'turnin' && f.at.guide === 'forever/alliance/04-redridge-mountains' && f.tip);
+	assert.ok(rec, 'tip record exists for 248 turnin in 04-redridge-mountains');
+	assert.match(rec.tip, /Blackrock elites/);
+});

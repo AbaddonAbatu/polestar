@@ -762,21 +762,21 @@ test('the target button names the giver of a quest still to take, not that quest
 // quest on the same step still appears.
 test('the target button skips a quest turn-in while an earlier objective of that quest in the step is still open (#6172)', () => {
 	const [whileOpen, onceDone, otherTurnin] = run(`
-		local collect = { t = "collect", itemName = "Broodling Essence", quest = 4726, item = 12283,
-			from = "Broodling Essence", fromId = 175264, fromKind = "object", status = "active" }
-		local tinkee = { t = "turnin", npc = 10267, npcName = "Tinkee Steamboil", quest = 4726, status = "pending" }
+		local collect = { t = "collect", itemName = "Symbol of Lost Honor", quest = 5845, item = 14625,
+			from = "Symbol of Lost Honor", fromId = 177264, fromKind = "object", status = "active" }
+		local tirion = { t = "turnin", npc = 1855, npcName = "Tirion Fordring", quest = 5845, status = "pending" }
 		local other = { t = "turnin", npc = 9999, npcName = "Vaelan", quest = 4727, status = "pending" }
-		q.step({ collect, tinkee })
+		q.step({ collect, tirion })
 		emit(B.TargetNames(nil, nil, true, true))
 		collect.status = "done"
-		q.step({ collect, tinkee })
+		q.step({ collect, tirion })
 		emit(B.TargetNames(nil, nil, true, true))
 		collect.status = "active"
-		q.step({ collect, tinkee, other })
+		q.step({ collect, tirion, other })
 		emit(B.TargetNames(nil, nil, true, true))
 	`);
 	assert.deepEqual(Object.values(whileOpen), []);
-	assert.deepEqual(onceDone, ['Tinkee Steamboil']);
+	assert.deepEqual(onceDone, ['Tirion Fordring']);
 	assert.deepEqual(otherTurnin, ['Vaelan']);
 });
 
@@ -803,4 +803,24 @@ test('past the macro limit the group word goes first, then names from the end; t
 	assert.ok(!truncated.includes('Ravenclaw '.repeat(4) + 'G'), 'the last name went next past 255 bytes: ' + truncated);
 	assert.ok(short.includes('\n/target [noexists] Ravenclaw\n/cleartarget [dead]'), 'with room, the group word stays: ' + short);
 	assert.ok(short.includes('/targetexact [noharm] Ravenclaw Guardian Spirit\n'), short);
+});
+
+test('Broodling Essence targets the creature before the turn-in, without treating it as a drop (#6172)', () => {
+	const rows = run(`
+		Polestar.Names = { Npc = function(id) if id == 7047 then return "Broodling (localized)" end end }
+		local collect = { t = "collect", quest = 4726, oi = 1, item = 12283, fromKind = "object", object = 175264 }
+		local turn = { t = "turnin", quest = 4726, npc = 10267, npcName = "Tinkee Steamboil", status = "pending" }
+		local function targets()
+			q.step({ collect, turn })
+			emit(B.TargetNames(nil, nil, true, true))
+		end
+		targets()
+		Polestar.Names.Npc = function() return nil end
+		targets()
+		collect.status, turn.status = "done", "active"
+		targets()
+		collect.status, collect.quest = "active", nil
+		targets()
+	`);
+	assert.deepEqual(rows, [['Broodling (localized)'], ['Black Broodling'], ['Tinkee Steamboil'], ['Tinkee Steamboil']]);
 });

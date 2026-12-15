@@ -19875,7 +19875,7 @@ do
 					goals = {
 						{ t = "sethome", npc = 255940, npcName = "Donaal Downbreeze", location = "Valanaar", area = 16638, map = 2521, x = 62.13, y = 72.63, z = 679.7, note = "Innkeeper {npc:255940}, by the west gate" },
 						{ t = "accept", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", minLevel = 5, qlvl = 9, map = 2521, x = 62.09, y = 73.26, z = 690 },
-						{ t = "talk", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", oi = 2, text = "Listen to {npc:252448}'s story", map = 2521, x = 62.09, y = 73.26, z = 690 },
+						{ t = "talk", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", oi = 2, text = "Listen to {npc:252448}'s story", map = 2521, x = 62.09, y = 73.26, z = 690, optional = true },
 						{ t = "level", level = 10, only = { classes = { "HUNTER" } } },
 						{ t = "accept", quest = 94978, title = "Taming the Beast", npc = 252389, npcName = "Quel'ana Quickgale", minLevel = 10, qlvl = 10, map = 2521, x = 59.58, y = 72.6, z = 675.3, only = { classes = { "HUNTER" } }, note = "{npc:252389}, a few steps west of {npc:257006}: {quest:94978}, the first rod" },
 						{ t = "accept", quest = 93317, title = "Crab Season", npc = 257006, npcName = "Nyalah Brightfire", minLevel = 4, qlvl = 9, map = 2521, x = 60.63, y = 72.69, z = 672, note = "{npc:257006}, inside" },

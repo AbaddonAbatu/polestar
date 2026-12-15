@@ -7321,8 +7321,6 @@ t.guides["forever/professions/fishing"] = (function() return {
 } end)()
 t.guides["forever/professions/fishing-cooking"] = (function() return {
 		["Artisan {skill:185}"] = "전문 {skill:185}",
-		["Buy and read {item:16072} (Expert {skill:185})"] = "{item:16072} 사서 읽기 (숙련 {skill:185})",
-		["Buy and read {item:16083} (Expert {skill:356})"] = "{item:16083} 사서 읽기 (숙련 {skill:356})",
 		["Learn {skill:185}"] = "{skill:185} 배우기",
 		["Learn {skill:356}"] = "{skill:356} 배우기",
 		["No character level needed."] = "캐릭터 레벨 제한이 없습니다.",
