@@ -272,15 +272,41 @@ local function ground(frame, token)
 	return r, g, b, alpha
 end
 
+local function hideBox(own)
+	if own.ground then for _, t in ipairs(own.ground) do t:Hide() end end
+	if own.rim then for _, t in ipairs(own.rim) do t:Hide() end end
+	for _, l in ipairs(LIGHTS) do
+		for _, t in pairs(own["light:" .. l.key] or {}) do t:Hide() end
+	end
+	own.lit = nil
+end
+
 -- A window or a panel: rounded ground and rim, then the mood's lights.
 local function roundFrame(token)
 	return function(frame, base, kit)
 		if frame.psBare then return kit.bare(frame) end
+		local own = kit.store(frame)
+		if frame.psActive and frame.psParts and frame.psParts.style == "edge" then
+			hideBox(own)
+			return
+		end
 		tintAll(rounded(frame, kit, "ground", "corner", false, "BACKGROUND", -7), ground(frame, token))
 		local er, eg, eb, ea = Theme.Color("windowBorder")
 		if frame.psNoBorder then ea = 0 end
 		tintAll(rounded(frame, kit, "rim", "corner-rim", true, "BORDER", -1), er, eg, eb, (ea or 1) * 0.9)
 		lights(frame, kit)
+	end
+end
+
+local function sizePill(frame, set, rim)
+	local h = frame:GetHeight() or 0
+	local w = h > 0 and math.max(4, math.floor(h / 2)) or 10
+	set[1]:SetWidth(w)
+	set[2]:SetWidth(w)
+	if rim and Theme.Pixel then
+		local px = Theme.Pixel(frame)
+		if set[3] then set[3]:SetHeight(px) end
+		if set[4] then set[4]:SetHeight(px) end
 	end
 end
 
@@ -290,31 +316,28 @@ local function pill(frame, kit, key, rim, layer, sub)
 	local set = own[key]
 	if not set then
 		set = {}
-		local h = frame:GetHeight() or 0
-		local w = h > 0 and math.max(4, math.floor(h / 2)) or 10
+		local px = (rim and Theme.Pixel) and Theme.Pixel(frame) or 1
 		local l = frame:CreateTexture(nil, layer, nil, sub)
 		l:SetTexture(HOME .. (rim and "cap-rim" or "cap"))
 		l:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
 		l:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
-		l:SetWidth(w)
 		local r = frame:CreateTexture(nil, layer, nil, sub)
 		r:SetTexture(HOME .. (rim and "cap-rim" or "cap"))
 		r:SetTexCoord(1, 0, 0, 1)
 		r:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
 		r:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-		r:SetWidth(w)
 		set[1], set[2] = l, r
 		local function mid(p1, p2, y)
 			local t = frame:CreateTexture(nil, layer, nil, sub)
 			t:SetTexture(WHITE)
 			t:SetPoint(p1, l, p1 == "TOPLEFT" and "TOPRIGHT" or "BOTTOMRIGHT", 0, 0)
 			t:SetPoint(p2, r, p2 == "TOPRIGHT" and "TOPLEFT" or "BOTTOMLEFT", 0, 0)
-			if y then t:SetHeight(1) end
+			if y then t:SetHeight(px) end
 			set[#set + 1] = t
 		end
 		if rim then
-			mid("TOPLEFT", "TOPRIGHT", 1)
-			mid("BOTTOMLEFT", "BOTTOMRIGHT", 1)
+			mid("TOPLEFT", "TOPRIGHT", true)
+			mid("BOTTOMLEFT", "BOTTOMRIGHT", true)
 		else
 			local t = frame:CreateTexture(nil, layer, nil, sub)
 			t:SetTexture(WHITE)
@@ -323,7 +346,15 @@ local function pill(frame, kit, key, rim, layer, sub)
 			set[3] = t
 		end
 		own[key] = set
+		if not own.pillSized and frame.HookScript then
+			own.pillSized = true
+			frame:HookScript("OnSizeChanged", function(self)
+				if own.pill then sizePill(self, own.pill, false) end
+				if own.pillRim then sizePill(self, own.pillRim, true) end
+			end)
+		end
 	end
+	sizePill(frame, set, rim)
 	return set
 end
 
@@ -392,6 +423,7 @@ local function guideTab(button, parts, active)
 	if parts.selected then parts.selected:Hide() end
 	if parts.bar then parts.bar:Hide() end
 	if active then
+		if parts and parts.style == "edge" then hideBox(own) end
 		local ar, ag, ab = Theme.Accent()
 		tintAll(fill, ar, ag, ab, 0.2)
 		tintAll(rim, ar, ag, ab, 0.85)
