@@ -4310,6 +4310,16 @@ describe('alliance-50-60 route rework', () => {
 	});
 });
 
+// #6217 (beatzkillzzzz, 4.5.2 Beta): Hardened Tortoise Shell (5795, quest 1105) drops from Sparkleshell Snappers
+// (4143) and Borers (4144) as well as Tortoises (4142); the Alliance guide line named only Tortoises.
+test('03-ashenvale: Hardened Tortoise Shell (1105) notes Snappers and Borers in data/guide-fixes.json (#6217)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const rec = fixes.find((f) => f.at && f.at.quest === 1105 && f.at.goal === 'collect' && f.at.item === 5795 && f.at.guide === 'forever/alliance/30-40/03-ashenvale' && f.goalNote);
+	assert.ok(rec, 'goalNote record exists for 1105 collect 5795 in 03-ashenvale');
+	assert.match(rec.goalNote, /Snappers/i);
+	assert.match(rec.goalNote, /Tortoises/i);
+});
+
 // #6105 (Gillesf31): Raene's Cleansing. Krolg only speaks to a furbolg, and Furbolg Form from Dartol's Rod of
 // Transformation runs out while Ran Bloodtooth and his guards are killed. The second Krolg step (turn in 1045, take
 // 1046) had no use row, so the item button did not come back and Krolg was hostile. The record puts the rod's use

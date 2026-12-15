@@ -44,14 +44,12 @@ return {
 
 	-- Step 6: Felwood
 	-- {area:1769} Timbermaw Hold · {npc:9298} Donova Snowden · {zone:1448} Felwood · {area:1998} Talonbranch Glade
-	-- was: ["Through {area:1769}'s tunnel, just north of {npc:9298}, to {zone:1448}."] = "从{area:1769}的隧道穿过去，入口就在{npc:9298}北边不远处，另一头通往{zone:1448}。"
 	["Through {area:1769}'s tunnel, just north of {npc:9298}, to {zone:1448} and south to {area:1998}."] = "{area:1769}的隧道入口就在{npc:9298}北边不远处。穿过隧道进入{zone:1448}，再向南前往{area:1998}。",
 	-- {area:1769} Timbermaw Hold · {zone:1448} Felwood
 	["{area:1769}, {zone:1448} side"] = "{area:1769}靠{zone:1448}的一侧",
 
 	-- Step 7: Talonbranch Glade
 	-- {area:1998} Talonbranch Glade
-	-- was: ["Ride south from the cave to {area:1998}, the night elves' camp on the road."] = "从洞口往南骑到{area:1998}，那是路旁的暗夜精灵营地。"
 	["Ride south to {area:1998}, the night elves' camp on the road."] = "向南前往{area:1998}，就是路旁的暗夜精灵营地。",
 
 	-- Step 8: Fly to Ratchet
@@ -161,7 +159,6 @@ return {
 
 	-- Step 29: Marshal's Refuge
 	-- {area:976} Gadgetzan · {area:541} Marshal's Refuge · {npc:9997} Spraggle Frock · {npc:9999} Ringo · {npc:9117} J.D. Collie · {npc:9618} Karna Remtravel
-	-- was: ["Fly from {area:976} to {area:541}. {npc:9997}'s friend {npc:9999} has gone missing; {npc:8737} stands at the back of the refuge, with {npc:9117} in the cave behind him; {npc:9618} stands just outside, on the way out east."] = "从{area:976}飞往{area:541}。{npc:9997}的朋友{npc:9999}失踪了。{npc:8737}站在营地最里面，{npc:9117}在他身后的洞里。{npc:9618}就在营地外，往东出去的路上。"
 	["Fly from {area:976} to {area:541}. {npc:9997}'s friend {npc:9999} has gone missing; {npc:9117} waits in the cave at the back of the refuge; {npc:9618} stands just outside, on the way out east."] = "从{area:976}飞往{area:541}。{npc:9997}的朋友{npc:9999}失踪了。{npc:9117}在营地最里面的山洞里等你，{npc:9618}就在营地外，往东走的路上。",
 	-- {npc:9997} Spraggle Frock
 	["The wooden sign beside {npc:9997}"] = "{npc:9997}旁边的木牌",
@@ -182,7 +179,6 @@ return {
 
 	-- Step 32: Pterrordax
 	-- {npc:9166} Pterrordax · {npc:9997} Spraggle Frock · {npc:6584} King Mosh
-	-- was: ["The pylon stands on the slope east of the refuge. {npc:9166} circle the slopes around it: they count for {npc:9997}.\nCareful: {npc:6584} (60), a rare devilsaur, roams the crater's west around 27,46: if you meet him, ride away."] = "水晶塔在营地东边的山坡上。{npc:9166}在附近的山坡上盘旋，击杀它们可推进{npc:9997}的任务。\n小心，{npc:6584}是60级稀有魔暴龙，在环形山西部的27,46附近游荡，遇到就骑乘离开。"
 	["{npc:9166} circle the slopes east of the refuge: they count for {npc:9997}.\nCareful: {npc:6584} (60), a rare devilsaur, roams the crater's west around 27,46: if you meet him, ride away."] = "{npc:9166}在营地东边的山坡上空盘旋，击杀它们计入{npc:9997}的任务进度。\n小心！稀有魔暴龙{npc:6584}（60级）在环形山西部（27,46）附近游荡，遇到就赶紧骑上坐骑离开。",
 
 	-- Step 33: Northern Pylon
@@ -525,245 +521,248 @@ return {
 	-- {npc:8420} Kim'jael · {area:1228} Shattered Strand · {npc:235903} Ekkal
 	["Hand the equipment back to {npc:8420}, take his follow-up for the {area:1228}, and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，接取前往{area:1228}的后续任务。再完成{npc:235903}的任务，在{npc:8420}周围的西侧营地击杀雷加斯萨特、潜行者和唤魔者（51-53级）。",
 
-	-- Step 103: Ekkal: Report to Rageroar
-	-- {npc:235903} Ekkal · {quest:86752} Report to Rageroar · {area:1225} Ursolan
-	["Back south-west to {npc:235903} to hand in his satyrs and pick up {quest:86752} for {area:1225}."] = "向西南返回{npc:235903}处交还击杀萨特的任务，接取“{quest:86752}”，前往{area:1225}。",
+	-- Step 103: Ekkal: The Legashi Threat
+	-- {npc:235903} Ekkal
+	["Back south-west to {npc:235903} to hand in his satyrs."] = "",
 
-	-- Step 104: Ursolan
+	-- Step 104: Ekkal: Report to Rageroar
+	-- {area:1769} Timbermaw Hold · {npc:235903} Ekkal · {quest:86752} Report to Rageroar · {area:1225} Ursolan
+	["Once you are Neutral with {area:1769}, {npc:235903} offers {quest:86752} for {area:1225}."] = "",
+
+	-- Step 105: Ursolan
 	-- {area:1225} Ursolan · {quest:86799} Encroaching Corruption · {npc:235909} Furze · {npc:235906} Elder Bramblesnap
 	["Ride north-east up the road to the furbolg camp at {area:1225}: take {quest:86799} from {npc:235909} and speak with {npc:235906} just north-west of him."] = "沿路向东北上坡，前往{area:1225}的熊怪营地，找{npc:235909}接取“{quest:86799}”，再和他西北边不远处的{npc:235906}交谈。",
 	-- {npc:235906} Elder Bramblesnap · {object:506307} Legashi Cauldron (no name in this language: may be words)
 	["{npc:235906}: {object:506307} to the east"] = "{npc:235906}，东边的雷加斯锅炉",
 
-	-- Step 105: Gatekeeper Rageroar
+	-- Step 106: Gatekeeper Rageroar
 	-- {npc:236573} Gatekeeper Rageroar · {npc:235906} Elder Bramblesnap
 	["{npc:236573}, beside {npc:235906}"] = "{npc:236573}，就在{npc:235906}旁边",
 	-- {npc:236573} Gatekeeper Rageroar · {npc:236770} Korsa · {area:16234} Legashi Stronghold
 	["{npc:236573}: {npc:236770} at {area:16234}"] = "{npc:236573}，去{area:16234}找{npc:236770}",
 
-	-- Step 106: Legashi Encampment
+	-- Step 107: Legashi Encampment
 	-- {object:506307} Legashi Cauldron (no name in this language: may be words) · {item:235471} Fel Mote
 	["Ride east to the {object:506307} in the satyr camp: kill nearby Legashi satyrs (51-54) for the Firewater Recipe, then gather a {item:235471} beside the cauldron."] = "向东前往萨特营地的雷加斯锅炉。击杀附近的雷加斯萨特（51-54级），取得雷加斯火酒配方，再在锅炉旁收集一颗{item:235471}。",
 
-	-- Step 107: Legashi Encampment: Satyrweed
+	-- Step 108: Legashi Encampment: Satyrweed
 	-- {item:235470} Satyrweed · {npc:250023} Blackmaw Thrall
 	["Gather five {item:235470} along the northern and eastern side of the camp, well clear of the {npc:250023} (55-57, elite) patrolling to the west."] = "沿营地北侧和东侧采集5株{item:235470}，远离在西侧巡逻的{npc:250023}（55-57级精英）。",
 
-	-- Step 108: Legashi Cauldron: Running Firewater
+	-- Step 109: Legashi Cauldron: Running Firewater
 	-- {quest:86927} Running Firewater · {npc:235906} Elder Bramblesnap · {area:1225} Ursolan
 	["{quest:86927}: back to {npc:235906} at {area:1225}"] = "{quest:86927}，回{area:1225}找{npc:235906}交还",
 
-	-- Step 109: Korsa: Legashi Stronghold
+	-- Step 110: Korsa: Legashi Stronghold
 	-- {npc:236770} Korsa · {area:16234} Legashi Stronghold · {quest:86777} Master Feardred · {quest:86792} Thinning Their Forces
 	["Step east to {npc:236770} outside {area:16234} for {quest:86777} (53) and {quest:86792} (53-54)."] = "向东走，到{area:16234}外找{npc:236770}接取“{quest:86777}”（53级）和“{quest:86792}”（53-54级）。",
 
-	-- Step 110: Legashi Stronghold: Blackguards
+	-- Step 111: Legashi Stronghold: Blackguards
 	-- {area:16234} Legashi Stronghold
 	["{area:16234}: Blackguards"] = "{area:16234}的黑卫士",
 	-- {npc:235892} Prince Halanox
 	-- plural, as words: Legashi Blackguards = {npc:236876} Legashi Blackguard
 	["Kill Legashi Blackguards along the northern rim of the stronghold, well clear of {npc:235892} (55, elite) deeper inside."] = "沿要塞北缘击杀雷加斯黑卫士，远离要塞深处的{npc:235892}（55级精英）。",
 
-	-- Step 111: Graal: Later, Satyr
+	-- Step 112: Graal: Later, Satyr
 	-- {npc:237007} Graal · {area:16234} Legashi Stronghold · {npc:236770} Korsa
 	["Find {npc:237007} caged along the northern edge of {area:16234} and escort him back to {npc:236770} outside the camp."] = "找到关在笼子里的{npc:237007}，笼子在{area:16234}北缘。护送他回到营地外的{npc:236770}身边。",
 	-- {npc:237007} Graal · {area:16234} Legashi Stronghold
 	["Help {npc:237007} break out of {area:16234}"] = "帮助{npc:237007}逃出{area:16234}",
 
-	-- Step 112: Korsa: hand-in
+	-- Step 113: Korsa: hand-in
 	-- {npc:236770} Korsa
 	["{npc:236770}: hand-in"] = "找{npc:236770}交任务",
 	-- {quest:86797} Return to Rageroar · {area:1225} Ursolan
 	["{quest:86797} at {area:1225}"] = "{quest:86797}，在{area:1225}交还",
 
-	-- Step 113: Elder Bramblesnap and Rageroar
+	-- Step 114: Elder Bramblesnap and Rageroar
 	-- {npc:235906} Elder Bramblesnap
 	["{npc:235906} and Rageroar"] = "{npc:235906}和拉格罗尔",
 	-- {area:1225} Ursolan · {npc:235906} Elder Bramblesnap · {npc:236573} Gatekeeper Rageroar · {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
 	["Ride west back to {area:1225}: test {npc:235906}'s tincture and panacea on the beasts beside camp, and report back to {npc:236573} for {npc:11555} in {area:1769}."] = "向西返回{area:1225}，在营地旁的野兽身上试用{npc:235906}的酊剂和万能药，再向{npc:236573}复命。他会让你去{area:1769}找{npc:11555}。",
 
-	-- Step 114: Gatekeeper Rageroar: Timbermaw Reinforcements
+	-- Step 115: Gatekeeper Rageroar: Timbermaw Reinforcements
 	-- {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
 	["For {npc:11555} in {area:1769}, ahead on this guide: keep it"] = "先留着，后面去{area:1769}时交给{npc:11555}",
 
-	-- Step 115: Shattered Strand
+	-- Step 116: Shattered Strand
 	-- {area:1228} Shattered Strand · {npc:8420} Kim'jael
 	-- plural, as words: Spitelash Myrmidons = {npc:6196} Spitelash Myrmidon
 	["Ride south to the {area:1228}: Spitelash Myrmidons (50-51) and Sirens (50-52) drop {npc:8420}'s rune."] = "向南前往{area:1228}。恶鞭侍从（50-51级）和恶鞭海妖（50-52级）会掉落{npc:8420}要的符文。",
 
-	-- Step 116: Kim'jael: Rune hand-in
+	-- Step 117: Kim'jael: Rune hand-in
 	-- {npc:8420} Kim'jael
 	["{npc:8420}: Rune hand-in"] = "把符文交给{npc:8420}",
 	-- {npc:8420} Kim'jael
 	["Quick ride back north to {npc:8420} with his rune."] = "带着符文向北返回{npc:8420}处。",
 
-	-- Step 117: Razorgill
+	-- Step 118: Razorgill
 	-- {area:1229} Tower of Eldara · {npc:239971} Razorgill · {item:238385} Memory Crystal
 	["Ride south-east to the coast near the {area:1229}: {npc:239971} (52) leads the murlocs there and drops the {item:238385}."] = "向东南前往{area:1229}附近的海岸。那里的鱼人首领{npc:239971}（52级）会掉落{item:238385}。",
 
-	-- Step 118: Saria Fairmoon: A Monumental Task
+	-- Step 119: Saria Fairmoon: A Monumental Task
 	-- {npc:239831} Saria Fairmoon · {item:238385} Memory Crystal · {quest:89038} A Monumental Task · {area:1232} Ravencrest Monument
 	["Ride south-west to {npc:239831} with the {item:238385} and pick up {quest:89038} for {area:1232}."] = "向西南返回{npc:239831}处，交还{item:238385}，接取“{quest:89038}”，前往{area:1232}。",
 	-- {quest:89038} A Monumental Task · {item:238517} Mark of the Queen · {area:1232} Ravencrest Monument
 	["{quest:89038}: {item:238517} at {area:1232}"] = "{quest:89038}，去{area:1232}取得{item:238517}",
 
-	-- Step 119: Pilot Xiggs Fuselighter
+	-- Step 120: Pilot Xiggs Fuselighter
 	-- {zone:1447} Azshara · {npc:8392} Pilot Xiggs Fuselighter · {item:10444} Standard Issue Flare Gun
 	["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "游到{zone:1447}最南端外的小岛。如果{npc:8392}不在，就用{item:10444}发信号，等他降落。",
 	-- {quest:3461} Return to Tymor · {zone:1455} Ironforge
 	["{quest:3461}: handed in on {zone:1455} arrival in 01-burning-steppes"] = "{quest:3461}，按燃烧平原指南抵达{zone:1455}时交还",
 
-	-- Step 120: Pilot Xiggs Fuselighter: Return to Tymor
+	-- Step 121: Pilot Xiggs Fuselighter: Return to Tymor
 	-- {npc:8392} Pilot Xiggs Fuselighter
 	["{npc:8392}: catch-up if 3449 was handed in before this guide"] = "{npc:8392}，若此前已交还任务 3449，在这里补接",
 
-	-- Step 121: Ravencrest Monument: Mark of the Queen
+	-- Step 122: Ravencrest Monument: Mark of the Queen
 	-- {area:1232} Ravencrest Monument · {item:238517} Mark of the Queen · {npc:239831} Saria Fairmoon
 	-- plural, as words: Spitelash Battlemasters = {npc:7885} Spitelash Battlemaster
 	["Ride north-east to {area:1232} and loot the {item:238517} (clear a path to the monument first), then hand it back to {npc:239831} before finishing the Spitelash Battlemasters and Enchantresses at 53+."] = "向东北前往{area:1232}。先清出一条通往雕像的路，拾取{item:238517}，再把它交给{npc:239831}。等到53级再去击杀恶鞭军官和恶鞭法师。",
 
-	-- Step 122: Saria Fairmoon: Your Final Reward
+	-- Step 123: Saria Fairmoon: Your Final Reward
 	-- {npc:239831} Saria Fairmoon · {quest:89053} Your Final Reward · {npc:239822} Commander Truesong
 	["Ride back north-west to {npc:239831}: she springs an ambush on {quest:89053}, then loot her knapsack beside camp for {npc:239822}."] = "向西北返回{npc:239831}处。做“{quest:89053}”时她会发动伏击。随后搜查营地旁她的背包，把找到的东西交给{npc:239822}。",
 
-	-- Step 123: Talrendis Point: Eldarath and Ill Tidings
+	-- Step 124: Talrendis Point: Eldarath and Ill Tidings
 	-- {area:3137} Talrendis Point · {quest:89470} Ill Tidings
 	["{area:3137}: Eldarath and {quest:89470}"] = "{area:3137}，埃达拉斯和{quest:89470}",
 	-- {area:3137} Talrendis Point · {quest:88809} Preserving Eldarath · {quest:89470} Ill Tidings · {npc:239822} Commander Truesong · {area:1232} Ravencrest Monument
 	["Ride west to {area:3137} to turn in {quest:88809} and {quest:89470} to {npc:239822} so you tackle {area:1232} cleanly at 53+."] = "向西前往{area:3137}，把“{quest:88809}”和“{quest:89470}”交给{npc:239822}，升到53级后再去{area:1232}会更轻松。",
 
-	-- Step 124: Ravencrest Monument: Reclaiming Ravencrest
+	-- Step 125: Ravencrest Monument: Reclaiming Ravencrest
 	-- {area:1232} Ravencrest Monument · {npc:239822} Commander Truesong
 	-- plural, as words: Spitelash Battlemasters = {npc:7885} Spitelash Battlemaster
 	["Ride south-east to {area:1232} (now at 53+) to slay five Spitelash Battlemasters (53-54) and five Enchantresses (54-55) and nullify the three Naga Power Stones with {npc:239822}'s ward."] = "到达53级后，向东南前往{area:1232}，击杀5名恶鞭军官（53-54级）和5名恶鞭法师（54-55级），再用{npc:239822}的结界让3块纳迦能量石失效。",
 
-	-- Step 125: Ichor of Undeath
+	-- Step 126: Ichor of Undeath
 	-- {item:7972} Ichor of Undeath · {npc:7864} Lingering Highborne
 	["{item:7972}: the {npc:7864}, about 10%"] = "{item:7972}：{npc:7864}，约10%",
 
-	-- Step 126: Sanath Lim-yo: Magic Dust
+	-- Step 127: Sanath Lim-yo: Magic Dust
 	-- {npc:8395} Sanath Lim-yo
 	["Ride west to {npc:8395}'s camp and get off your mount: he teleports you up to Xylem again."] = "向西前往{npc:8395}的营地，先下坐骑。他会再次把你传送到克希雷姆那里。",
 
-	-- Step 128: The Temple of Zin-Malor
+	-- Step 129: The Temple of Zin-Malor
 	-- {area:1223} Temple of Zin-Malor
 	["The {area:1223}"] = "{area:1223}",
 	-- {area:1223} Temple of Zin-Malor · {npc:8395} Sanath Lim-yo
 	-- plural, as words: Spitelash Sirens = {npc:6195} Spitelash Siren
 	["The Spitelash Sirens wander the ruins and the beach around the {area:1223}, just south of {npc:8395}. Only the Sirens carry the coral, not the Screamers."] = "恶鞭海妖在{npc:8395}南面、{area:1223}周围的废墟和海滩上游荡。只有海妖掉落珊瑚，恶鞭尖啸者不掉。",
 
-	-- Step 129: Sanath Lim-yo: The Siren's Coral
+	-- Step 130: Sanath Lim-yo: The Siren's Coral
 	-- {npc:8395} Sanath Lim-yo
 	["Back north to {npc:8395}'s camp at the foot of the cliff and get off your mount: he teleports you up to Xylem again."] = "向北回到崖脚下{npc:8395}的营地，下坐骑。他会再次把你传送到克希雷姆那里。",
 
-	-- Step 130: Archmage Xylem: The Siren's Coral
+	-- Step 131: Archmage Xylem: The Siren's Coral
 	-- {npc:8395} Sanath Lim-yo
 	["Back up through {npc:8395}'s teleport."] = "通过{npc:8395}的传送再次上去。",
 	-- {area:1417} Sunken Temple
 	["Xylem's last task, Destroy Morphaz, is in the {area:1417}: skip it."] = "克希雷姆的最后一个任务 “毁灭摩弗拉斯” 要去{area:1417}：跳过。",
 
-	-- Step 131: Ogtinc: Ichor hand-in
+	-- Step 132: Ogtinc: Ichor hand-in
 	-- {npc:8405} Ogtinc
 	["{npc:8405}: Ichor hand-in"] = "{npc:8405}：交还亡灵腐液",
 
-	-- Step 132: Talrendis Point: Reclaiming Ravencrest hand-in
+	-- Step 133: Talrendis Point: Reclaiming Ravencrest hand-in
 	-- {area:3137} Talrendis Point · {quest:88812} Reclaiming Ravencrest
 	["{area:3137}: {quest:88812} hand-in"] = "{area:3137}，交还“{quest:88812}”",
 
-	-- Step 133: Commander Truesong: The Head of the Serpent
+	-- Step 134: Commander Truesong: The Head of the Serpent
 	-- {npc:8408} Warlord Krellian · {area:1221} Ruins of Eldarath · {zone:1448} Felwood
 	["Optional: {npc:8408} in the {area:1221} is level 55; take him on if you are 54+ or skip straight west into {zone:1448}."] = "可选。{npc:8408}位于{area:1221}，等级为55级。54级及以上可以挑战他，也可以直接向西进入{zone:1448}。",
 	-- {npc:239822} Commander Truesong · {npc:8408} Warlord Krellian · {area:1221} Ruins of Eldarath
 	["{npc:239822}: {npc:8408} in the {area:1221}"] = "{npc:239822}，去{area:1221}击杀{npc:8408}",
 
-	-- Step 134: Warlord Krellian
+	-- Step 135: Warlord Krellian
 	-- {area:1221} Ruins of Eldarath · {npc:8408} Warlord Krellian
 	["Optional: ride east into the {area:1221} and slay {npc:8408} (55) for his head."] = "可选。向东进入{area:1221}，击杀{npc:8408}（55级），取下他的头颅。",
 
-	-- Step 135: Talrendis Point: The Head of the Serpent
+	-- Step 136: Talrendis Point: The Head of the Serpent
 	-- {npc:239822} Commander Truesong · {zone:1448} Felwood
 	["Back west to {npc:239822} before riding west into {zone:1448}."] = "向西返回{npc:239822}处，再继续向西进入{zone:1448}。",
 
-	-- Step 136: Into Felwood
+	-- Step 137: Into Felwood
 	-- {zone:1448} Felwood
 	["Into {zone:1448}"] = "进入{zone:1448}",
 	-- {area:3137} Talrendis Point · {zone:1440} Ashenvale · {zone:1448} Felwood · {area:2480} Jadefire Glen
 	["Ride west from {area:3137} across {zone:1440} and north up the road into {zone:1448} to {area:2480}."] = "从{area:3137}向西穿过{zone:1440}，再沿路向北进入{zone:1448}，前往{area:2480}。",
 
-	-- Step 137: Ruins of Constellas: Xavathras
+	-- Step 138: Ruins of Constellas: Xavathras
 	-- {area:2481} Ruins of Constellas · {npc:9454} Xavathras · {quest:4421} The Corruption of the Jadefire
 	["Ride north to the back of the {area:2481} around 32.2,67.1 for {npc:9454} (54), finishing {quest:4421}. Clear the stealthed Shadowstalkers around him first, then pull {npc:9454} alone at full health."] = "向北深入{area:2481}，在（32.2，67.1）附近击杀{npc:9454}（54级），完成{quest:4421}。先清掉周围潜行的碧火捕猎者，再回满血，单独引出{npc:9454}。",
 
-	-- Step 138: The Emerald Sanctuary
+	-- Step 139: The Emerald Sanctuary
 	-- {npc:9116} Eridan Bluewind · {quest:4421} The Corruption of the Jadefire · {quest:4906} Further Corruption · {area:2618} Jadefire Run · {area:1762} Felpaw Village · {npc:10648} Xavaric
 	["Ride south to {npc:9116} at the Sanctuary to turn in {quest:4421} and take {quest:4906}: clear the satyrs at {area:2618} on your ride north to {area:1762}, and leave {npc:10648} (55) for your return at 57+."] = "向南返回翡翠圣地，找{npc:9116}交还“{quest:4421}”，接取“{quest:4906}”。向北前往{area:2618}清理萨特，再去{area:1762}。{npc:10648}（55级）留到57级以后返回时再打。",
 	-- {quest:4906} Further Corruption · {npc:10648} Xavaric
 	["{quest:4906}: clear the satyrs now; {npc:10648} (55) waits for 04-western-plaguelands"] = "{quest:4906}，现在先清萨特，{npc:10648}（55级）留到西瘟疫之地指南再打",
 
-	-- Step 139: Jadefire Run: satyrs
+	-- Step 140: Jadefire Run: satyrs
 	-- {area:2618} Jadefire Run
 	["{area:2618}: satyrs"] = "{area:2618}的萨特",
 	-- {area:2618} Jadefire Run · {area:1762} Felpaw Village · {npc:10648} Xavaric
 	["Ride north up the road to {area:2618} on your way to {area:1762} and clear the level 52-54 Jadefire satyrs; skip {npc:10648} (55) at the back of the camp until your return pass at 57+."] = "沿路向北前往{area:1762}，途中到{area:2618}清理碧火萨特（52-54级）。营地深处的{npc:10648}（55级）留到57级以后返回时再打。",
 
-	-- Step 140: Felpaw Village
+	-- Step 141: Felpaw Village
 	-- {area:1762} Felpaw Village · {area:1769} Timbermaw Hold · {quest:86798} Timbermaw Reinforcements · {npc:11555} Gorn One Eye · {quest:87346} Chieftain Bloodmaw · {zone:1422} Western Plaguelands
 	["Ride north up the road to {area:1762}, west of {area:1769}'s cave mouth. Hand {quest:86798} to {npc:11555} inside the tunnel, and hold {quest:87346} (level 55-56) for the {zone:1422} guide's return through {area:1769} at 56+.\nCareful: Den Watchers are level 53-54 and the Avengers 54-55; they call nearby allies within 25 yd once below 50% health and run off for help below 15%."] = "沿路向北前往{area:1762}，就在{area:1769}洞口西边。进隧道把{quest:86798}交给{npc:11555}。先留着“{quest:87346}”（55-56级），等到56级后按{zone:1422}指南再次经过{area:1769}时再做。\n小心，死木守卫为53-54级，死木复仇者为54-55级。生命值低于50%时，它们会呼叫25码内的同伴，低于15%时会跑去求援。",
 
-	-- Step 141: Deadwood Ritual Totem
+	-- Step 142: Deadwood Ritual Totem
 	-- {quest:8470} Deadwood Ritual Totem · {npc:11558} Kernda · {area:1769} Timbermaw Hold
 	["Only if the Timbermaw are already Neutral to you: the Deadwood furbolgs drop a {quest:8470} about one kill in thirty, and {npc:11558} just inside {area:1769} takes it. Below Neutral she refuses the quest: skip it."] = "仅当木喉要塞对你已是中立时：死木熊怪大约每三十只掉落一个{quest:8470}，交给{area:1769}入口内侧的{npc:11558}。声望低于中立时她不接这个任务：跳过。",
 
-	-- Step 142: Nafien
+	-- Step 143: Nafien
 	-- {npc:11556} Salfa · {zone:1452} Winterspring
 	["{npc:11556} stands at the {zone:1452} end of the tunnel"] = "{npc:11556}在隧道通往{zone:1452}的那一头",
 
-	-- Step 143: Nafien: Feathers
+	-- Step 144: Nafien: Feathers
 	-- {npc:15395} Nafien
 	["{npc:15395}: Feathers"] = "{npc:15395}，收集羽毛",
 
-	-- Step 144: Timbermaw Hold
+	-- Step 145: Timbermaw Hold
 	-- {area:1769} Timbermaw Hold
 	["Step into the cave mouth of {area:1769}."] = "走进{area:1769}的洞口。",
 
-	-- Step 145: Kernda
+	-- Step 146: Kernda
 	-- {npc:11558} Kernda · {area:1769} Timbermaw Hold
 	["{npc:11558} stands just inside the {area:1769} cave: she takes the totem only from Neutral with the Timbermaw; otherwise skip it."] = "{npc:11558}就在{area:1769}洞口内不远处。木喉要塞声望达到中立后，她才会收下图腾，否则跳过这一步。",
 	-- {npc:11558} Kernda
 	["{npc:11558}: walks around here: look inside the circle on the map"] = "{npc:11558}在附近走动：到地图标示的圆圈内寻找",
 
-	-- Step 146: Gorn One Eye: Timbermaw Reinforcements
+	-- Step 147: Gorn One Eye: Timbermaw Reinforcements
 	-- {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold · {quest:87346} Chieftain Bloodmaw
 	["Hand Rageroar's letter to {npc:11555} inside {area:1769} and hold {quest:87346} for your return pass at 56+."] = "进{area:1769}把拉格罗尔的信交给{npc:11555}。{quest:87346}留到56级以后回来再做。",
 	-- {quest:87346} Chieftain Bloodmaw
 	["{quest:87346}, worked on 04-western-plaguelands at 56+"] = "{quest:87346}，56级以后按西瘟疫之地指南再做",
 
-	-- Step 147: Meilosh
+	-- Step 148: Meilosh
 	-- {npc:11557} Meilosh · {npc:11558} Kernda · {quest:6031} Runecloth
 	["{npc:11557}, just inside the cave beside {npc:11558}, takes thirty {quest:6031} only from Friendly with the Timbermaw; otherwise skip it."] = "{npc:11557}就在洞口内不远处，{npc:11558}旁边。木喉要塞声望达到友善后，他才会接受三十份{quest:6031}，否则跳过这一步。",
 	-- {quest:6031} Runecloth · {npc:11557} Meilosh
-	-- was: ["{item:14047}, for {npc:11557}, if you are Friendly with the Timbermaw"] = "木喉要塞声望达到友善后，把{item:14047}留给{npc:11557}。"
 	["{quest:6031}, for {npc:11557}, if you are Friendly with the Timbermaw"] = "{quest:6031}，木喉要塞声望达到友善后交给{npc:11557}",
 	-- {npc:11557} Meilosh
 	["{npc:11557}; below ground"] = "{npc:11557}，在地下",
 
-	-- Step 148: Into Winterspring
+	-- Step 149: Into Winterspring
 	-- {zone:1452} Winterspring
 	["Into {zone:1452}"] = "进入{zone:1452}",
 	-- {area:1769} Timbermaw Hold · {zone:1452} Winterspring
 	["Through {area:1769}'s tunnel to its {zone:1452} end."] = "穿过{area:1769}的隧道，从{zone:1452}一侧出来。",
 
-	-- Step 149: Salfa
+	-- Step 150: Salfa
 	-- {npc:11556} Salfa · {zone:1452} Winterspring · {area:1769} Timbermaw Hold
 	["{npc:11556} stands right at the {zone:1452} exit of {area:1769}'s tunnel, where you come out."] = "{npc:11556}就站在{area:1769}隧道的{zone:1452}出口处，也就是你出来的地方。",
 
-	-- Step 150: Donova Snowden
+	-- Step 151: Donova Snowden
 	-- {npc:9298} Donova Snowden · {npc:10302} Krakle · {quest:4842} Strange Sources · {area:2256} Darkwhisper Gorge · {area:2255} Everlook · {quest:5250} Starfall
 	["Ride on to {npc:9298}'s camp beside the hot springs: hand in {npc:10302}'s note and take {quest:4842} (worked at {area:2256} later in this guide), then ride east along the road for {area:2255} and {quest:5250} before clearing the Winterfall camp at 56+."] = "前往温泉旁{npc:9298}的营地，交还{npc:10302}的便条，接取“{quest:4842}”，稍后会到{area:2256}完成。再沿路向东前往{area:2255}和{quest:5250}，等到56级再清理冬泉熊怪营地。",
 	-- {quest:4842} Strange Sources · {area:2256} Darkwhisper Gorge
 	["{quest:4842}: worked at {area:2256} later in this guide"] = "{quest:4842}，稍后在{area:2256}完成",
 
-	-- Step 151: The road to Everlook: yeti furs
+	-- Step 152: The road to Everlook: yeti furs
 	-- {area:2255} Everlook
 	["The road to {area:2255}: yeti furs"] = "通往{area:2255}的路上收集雪人毛皮",
 	-- {area:2255} Everlook
@@ -773,7 +772,7 @@ return {
 	-- plural, as words: Rogue Ice Thistles = {npc:7457} Rogue Ice Thistle
 	["{item:12366}, from the Rogue Ice Thistles"] = "从游荡的冰蓟雪人身上拾取{item:12366}。",
 
-	-- Step 152: Everlook
+	-- Step 153: Everlook
 	-- {area:2255} Everlook · {quest:977} Are We There, Yeti? · {zone:1422} Western Plaguelands
 	["Ride east into {area:2255}: hold {quest:977} part 2 (Matriarchs 56-58) for the {zone:1422} guide's {area:2255} pass at 56+."] = "向东进入{area:2255}。{quest:977}的第二步要打冰蓟雪人女王（56-58级），留到56级后按{zone:1422}指南再次经过{area:2255}时再做。",
 	-- {npc:11755} Harlo Wigglesworth · {npc:10301} Jaron Stoneshaper · {area:2253} Starfall Village
@@ -781,83 +780,82 @@ return {
 	-- {npc:10431} Gregor Greystone · {zone:1428} Burning Steppes
 	["{npc:10431}: keep it for the Plaguelands, after {zone:1428}; inside"] = "{npc:10431}在屋内。先留着，去过{zone:1428}后按瘟疫之地指南再交",
 
-	-- Step 153: Starfall Village
+	-- Step 154: Starfall Village
 	-- {area:2253} Starfall Village · {npc:11079} Wynd Nightchaser · {npc:10301} Jaron Stoneshaper
 	["Ride back north-west to {area:2253} on its hill: {npc:11079} and {npc:10301} stand together."] = "向西北骑回山丘上的{area:2253}，{npc:11079}和{npc:10301}站在一起。",
 	-- {quest:5250} Starfall
 	["The relics are in the ruins just south of {quest:5250}"] = "遗物在{quest:5250}南边不远的废墟里。",
 
-	-- Step 154: The Ruins of Kel'Theril
+	-- Step 155: The Ruins of Kel'Theril
 	-- {npc:10304} Aurora Skycaller · {zone:1423} Eastern Plaguelands
-	-- was: ["{npc:10304} in the {zone:1423} takes the four relic fragments, in the next guide."] = "下一份指南会带你去{zone:1423}找{npc:10304}，把四块遗物碎片交给她。"
 	["{npc:10304} in the {zone:1423} takes the four relic fragments, in the Plaguelands guide."] = "按瘟疫之地指南前往{zone:1423}，把4块圣物碎片交给{npc:10304}。",
 
-	-- Step 155: Jaron Stoneshaper's camp
+	-- Step 156: Jaron Stoneshaper's camp
 	-- {npc:10301} Jaron Stoneshaper
 	["{npc:10301}'s camp"] = "{npc:10301}的营地",
 	-- {npc:10301} Jaron Stoneshaper · {area:2245} Mazthoril · {quest:4861} Enraged Wildkin · {zone:1422} Western Plaguelands · {area:2255} Everlook
 	["Ride south-east down the valley to {npc:10301}'s damaged crate in the snow at {area:2245}, with his wrecked wagon just east of it. Leave {quest:4861} (56-58 owlbeasts) for the {zone:1422} guide's {area:2255} pass at 56+."] = "沿山谷向东南走，找到{npc:10301}损坏的箱子，就在{area:2245}的雪地里，撞坏的货车在箱子东边不远处。{quest:4861}要打56-58级的枭兽，留到56级后按{zone:1422}指南再次经过{area:2255}时再做。",
 
-	-- Step 156: Darkwhisper Gorge
+	-- Step 157: Darkwhisper Gorge
 	-- {area:2245} Mazthoril · {area:2256} Darkwhisper Gorge · {quest:4842} Strange Sources · {area:2249} Frostwhisper Gorge
 	-- plural, as words: Frostmaul Giants = {npc:7428} Frostmaul Giant
 	["Skirt the road south from {area:2245} to {area:2256}'s mouth for {quest:4842}, and turn back as soon as discovery ticks.\nCareful: Frostmaul Giants and Preservers (59-60, elite) flank {area:2249} and Hederine demons (59-60, elite) hold {area:2256}: stay at the mouth."] = "从{area:2245}沿路边向南走，到{area:2256}入口完成{quest:4842}。一出现发现新区域的提示就折返。\n小心，霜槌巨人和霜槌保卫者（59-60级精英）守在{area:2249}两侧，赫达琳恶魔（59-60级精英）盘踞在{area:2256}。只到入口就好。",
 	-- {area:2256} Darkwhisper Gorge
 	["Discover {area:2256}"] = "探索{area:2256}",
 
-	-- Step 157: Donova Snowden: Strange Sources
+	-- Step 158: Donova Snowden: Strange Sources
 	-- {npc:9298} Donova Snowden · {area:2246} Frostfire Hot Springs · {npc:11556} Salfa
 	["Ride north-west back to {npc:9298} beside {area:2246} on your way to {npc:11556}."] = "向西北返回{npc:9298}处，她就在{area:2246}旁边，之后继续去找{npc:11556}。",
 
-	-- Step 158: Salfa: Winterfall Activity
+	-- Step 159: Salfa: Winterfall Activity
 	-- {npc:9298} Donova Snowden · {npc:11556} Salfa · {quest:5082} Threat of the Winterfall · {zone:1422} Western Plaguelands · {area:2255} Everlook
 	["Ride north-west back past {npc:9298} to {npc:11556} at the tunnel mouth (hold {quest:5082} 5082 for the {zone:1422} guide's {area:2255}-to-{npc:9298} pass at 56+)."] = "向西北返回，经过{npc:9298}，去隧道口找{npc:11556}。先留着“{quest:5082}”（5082），56级后按{zone:1422}指南从{area:2255}前往{npc:9298}时再做。",
 	-- {area:2255} Everlook
 	["Worked from {area:2255} on 04-western-plaguelands at 56+: keep it"] = "先留着，56级后按西瘟疫之地指南从{area:2255}出发去做",
 
-	-- Step 159: Sindrayl
+	-- Step 160: Sindrayl
 	-- {area:493} Moonglade · {area:1769} Timbermaw Hold · {npc:10897} Sindrayl · {area:2361} Nighthaven
 	["Take the {area:493} branch of {area:1769}'s tunnel down to {area:493}. {npc:10897}, {area:493}'s flight master, stands south of the lake, outside {area:2361}: learn the flight path from him. The flight master in {area:2361} itself flies only Druids, from her gossip, and has no flight path to learn."] = "在{area:1769}的隧道里走通往{area:493}的岔路，一路下行进入{area:493}。找飞行管理员{npc:10897}开通{area:493}的飞行点，他在湖的南边、{area:2361}外。{area:2361}里的飞行管理员只通过对话为德鲁伊提供飞行服务，无法在那里开通飞行点。",
 
-	-- Step 160: Fly to Rut'theran Village
+	-- Step 161: Fly to Rut'theran Village
 	-- {area:702} Rut'theran Village
 	["Fly to {area:702}"] = "飞往{area:702}",
 	-- {area:493} Moonglade · {area:702} Rut'theran Village · {zone:1455} Ironforge · {zone:1419} Blasted Lands · {zone:1428} Burning Steppes
 	["Fly west from {area:493} to {area:702} for your final Kalimdor deliveries before hearthing to {zone:1455} for the {zone:1419} and {zone:1428}."] = "从{area:493}向西飞往{area:702}，交完卡利姆多最后几项任务，再用炉石返回{zone:1455}，准备前往{zone:1419}和{zone:1428}。",
 
-	-- Step 161: Rut'theran Village
+	-- Step 162: Rut'theran Village
 	-- {area:702} Rut'theran Village · {npc:7916} Erelas Ambersky
 	["The flight lands in {area:702}. {npc:7916} stands a short walk north-west of the flight master."] = "飞行降落在{area:702}。{npc:7916}站在飞行管理员西北方向不远处。",
 	-- {quest:979} Find Ranshalla · {area:2255} Everlook
 	["{quest:979}: worked from {area:2255} on 04-western-plaguelands at 56+: keep it"] = "{quest:979}，先留着，56级后按西瘟疫之地指南从{area:2255}出发去做",
 
-	-- Step 163: Erelas Ambersky: Moontouched Wildkin
+	-- Step 164: Erelas Ambersky: Moontouched Wildkin
 	-- {zone:1448} Felwood · {quest:978} Moontouched Wildkin · {zone:1452} Winterspring · {zone:1422} Western Plaguelands · {zone:2482} Mount Hyjal
 	["If you were under 52 on the {zone:1448} guide's stop, take {quest:978} now for your {zone:1452} pass on the {zone:1422} guide before {zone:2482}."] = "如果之前按{zone:1448}指南到这里时还没到52级，现在就接取“{quest:978}”。去{zone:1452}时再做，按{zone:1422}指南会在前往{zone:2482}之前经过那里。",
 	-- {npc:7916} Erelas Ambersky · {zone:1452} Winterspring
 	["{npc:7916}: feathers along {zone:1452}'s road on 04-western-plaguelands"] = "{npc:7916}，按西瘟疫之地指南在{zone:1452}的路边收集羽毛",
 
-	-- Step 165: Herald Moonstalker
+	-- Step 166: Herald Moonstalker
 	-- {npc:10878} Herald Moonstalker
 	["{npc:10878} stands by the Temple of the Moon."] = "{npc:10878}站在月神殿旁。",
 
-	-- Step 166: Jenal: Un'Goro Soil
+	-- Step 167: Jenal: Un'Goro Soil
 	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
 	["{npc:9047} waits in the {area:1658}, west of the druids' building."] = "{npc:9047}在{area:1658}等你，就在德鲁伊所在建筑的西边。",
 	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave · {quest:3764} Un'Goro Soil
 	["{npc:9047}, in the {area:1658}: {quest:3764}"] = "{npc:9047}在{area:1658}，找他交{quest:3764}",
 
-	-- Step 168: Arch Druid Fandral Staghelm
+	-- Step 169: Arch Druid Fandral Staghelm
 	-- {area:1658} Cenarion Enclave · {npc:4217} Mathrengyl Bearwalker
 	["Fandral stands at the top of the druids' building of the {area:1658}; {npc:4217}, next, is lower down inside it."] = "范达尔在{area:1658}德鲁伊建筑的顶层。下一站要找的{npc:4217}也在这栋楼里，楼层更低。",
 	-- {npc:3516} Arch Druid Fandral Staghelm
 	["{npc:3516}, upstairs"] = "{npc:3516}，在楼上",
 
-	-- Step 169: Fandral: Morrowgrain Research
+	-- Step 170: Fandral: Morrowgrain Research
 	-- {quest:3781} Morrowgrain Research
 	["Fandral: {quest:3781}"] = "范达尔，交还“{quest:3781}”",
 
-	-- Step 171: Mathrengyl Bearwalker
+	-- Step 172: Mathrengyl Bearwalker
 	-- {npc:4217} Mathrengyl Bearwalker · {zone:1455} Ironforge · {zone:1419} Blasted Lands · {zone:1428} Burning Steppes
 	["After {npc:4217}, the next guide hearths straight back to {zone:1455} for the {zone:1419} and {zone:1428}."] = "找过{npc:4217}后，下一篇指南会让你直接用炉石返回{zone:1455}，前往{zone:1419}和{zone:1428}。",
 	-- {npc:4217} Mathrengyl Bearwalker
@@ -872,6 +870,7 @@ return {
 	-- ["Any furbolg here can drop an {item:12771} (about one in ten: it comes within the kills these quests need) and a {quest:8471} (about one in thirty): right-click whichever drops. Keep the {item:14047} the furbolgs drop for Meilosh."] = "这里的熊怪都可能掉落{item:12771}（约每十只掉一个，完成这些任务所需的击杀过程中就能拿到）和{quest:8471}（约每三十只掉一个）：掉了哪个就右键点击哪个。熊怪掉落的{item:14047}留给梅罗什。",
 	-- ["Back into {area:1770}: the succubus {npc:9518} (56) waits on the way to its deepest chamber, with Trey Lightforge's remains beside her.\nCareful: {npc:9518} is level 56: clear the cultists around her first and fight her at full health."] = "返回{area:1770}。往最深处的洞室走，路上会遇到魅魔{npc:9518}（56级），特雷·莱弗治的残骸就在她旁边。\n小心，{npc:9518}是56级。先清掉她周围的信徒，满血再开打。",
 	-- ["Back north through {area:1769}'s tunnel to {npc:9298}."] = "向北原路穿过{area:1769}的隧道，回去找{npc:9298}。",
+	-- ["Back south-west to {npc:235903} to hand in his satyrs and pick up {quest:86752} for {area:1225}."] = "向西南返回{npc:235903}处交还击杀萨特的任务，接取“{quest:86752}”，前往{area:1225}。",
 	-- ["Back through the tunnel to {zone:1448} and south past {area:1998}: the {quest:5086} (53) roam the north-eastern tip of {area:1767}."] = "穿过隧道回到{zone:1448}，向南经过{area:1998}。{quest:5086}的目标（53级）在{area:1767}的东北角游荡。",
 	-- ["Back to the hills: only the Ice Thistle Matriarchs (56-57) and Patriarchs (57-58) carry the horns.\nCareful: take the Matriarchs at the edge of the hills, one at a time, and leave the Patriarchs: their horns drop from both."] = "回到丘陵：只有冰蓟雪人女王（56-57级）和冰蓟雪人族长（57-58级）身上有角。\n注意：在丘陵边缘逐个击杀冰蓟雪人女王，别碰族长：两者都会掉落角。",
 	-- ["Back to the hills: only the Ice Thistle Matriarchs and Patriarchs carry the horns."] = "返回山丘：只有冰蓟雪人女王和冰蓟雪人王携带角。",

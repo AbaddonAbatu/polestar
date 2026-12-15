@@ -614,6 +614,23 @@
 			"issue": 3529
 		},
 		{
+			"id": "5890-mistvale-gorilla-loop",
+			"faction": "Horde",
+			"at": { "quest": 571, "goal": "collect", "item": 3862, "guide": "forever/horde/40-50/01-stranglethorn-vale" },
+			"rows": {
+				"before": [
+					"goto 32.01,59.82 map 1434 era r 22",
+					"goto 33.60,62.23 map 1434 era r 22"
+				]
+			},
+			"note": "The Mistvale gorilla loop serves both the sinew and giblets quests. The northern clusters of Elder Mistvale Gorillas also drop the giblets for Scaring Shaky.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5890" },
+				{ "kind": "client", "ref": "forever-db/data/spawn.jsonl: Elder Mistvale Gorilla (1557), map 0, spawns 22 and 19" }
+			],
+			"issue": 5890
+		},
+		{
 			"id": "3339-stv-drizzlik-hand-in",
 			"faction": "Horde",
 			"at": {
@@ -2994,6 +3011,46 @@
 				{ "kind": "recording", "ref": "rec index 2026-11-11: 4 people died within 60 yd of Echo Ridge Mine's goal (21.1) at about level 4; foe 248362 recorded as elite" }
 			],
 			"issue": 1575
+		},
+		{
+			"id": "report-to-goldshire-after-echo-ridge-hand-in",
+			"faction": "Alliance",
+			"at": {
+				"quest": 54,
+				"goal": "accept",
+				"guide": "forever/alliance/human/01-elwynn-forest"
+			},
+			"follows": {
+				"quest": 21,
+				"goal": "turnin"
+			},
+			"note": "Northshire Abbey, the stop after Echo Ridge Mine: Marshal McBride (197) takes Skirmish at Echo Ridge (21) and gives both of its follow-ups, Report to Goldshire (54) and The Adventurer (96627). Brother Paxton's optional hand-in of the Nibbled-On Book (91741) sat between the hand-in and the two accepts, and Paxton (951) stands about 37 yd from McBride: McBride, Paxton, McBride for a player carrying the book. Report to Goldshire goes right after McBride's hand-in (the-adventurer-after-report-to-goldshire moves the other), so Paxton comes after McBride is done. The Abbey's two earlier hand-ins of the book stay where they are.",
+			"source": [
+				{
+					"kind": "pfquest",
+					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
+				}
+			]
+		},
+		{
+			"id": "the-adventurer-after-report-to-goldshire",
+			"faction": "Alliance",
+			"at": {
+				"quest": 96627,
+				"goal": "accept",
+				"guide": "forever/alliance/human/01-elwynn-forest"
+			},
+			"follows": {
+				"quest": 54,
+				"goal": "accept"
+			},
+			"note": "See report-to-goldshire-after-echo-ridge-hand-in: The Adventurer (96627), McBride's second follow-up, goes right after Report to Goldshire (54), ahead of Brother Paxton's optional hand-in.",
+			"source": [
+				{
+					"kind": "pfquest",
+					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
+				}
+			]
 		},
 		{
 			"id": "a-fix-elwynn-narf-from-5",
@@ -24425,6 +24482,29 @@
 			"issue": 4436
 		},
 		{
+			"id": "6217-hardened-tortoise-shell-droppers",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1105,
+				"goal": "collect",
+				"item": 5795,
+				"guide": "forever/alliance/30-40/03-ashenvale"
+			},
+			"goalNote": "Hardened Tortoise Shell, from the Sparkleshell Tortoises (Snappers and Borers drop them too)",
+			"note": "#6217: the Alliance Shimmering Flats collect line named only Sparkleshell Tortoises (4142), while forever-db item_source.jsonl and players' recordings show Sparkleshell Snappers (4143) and Sparkleshell Borers (4144) drop Hardened Tortoise Shell (5795) at the same ~23-25% rate.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/codex/recorded.json: item 5795 on 4142 (91 voters, 22.72%), 4143 (92 voters, 25.35%) and 4144 (47 voters, 24.61%), all trusted"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6217"
+				}
+			],
+			"issue": 6217
+		},
+		{
 			"id": "item-start-row-lonebrows-journal",
 			"faction": "Alliance",
 			"at": { "quest": 1100, "goal": "accept", "guide": "forever/alliance/30-40/03-ashenvale" },
@@ -24636,6 +24716,114 @@
 				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
 			],
 			"issue": 6368
+		},
+		{
+			"id": "6328-shadow-hold-final-blow-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 5242,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "A Final Blow's targets Moora (9861), Salia (9860) and Shadow Lord Fel'dan wait at the back of Shadow Hold (z 247.1) and the Horde step follows Jediga: Andron's Payment in Azshara with no travel step before it, so a goto to the Shadow Hold cave mouth (35.12,60.09) goes before kill 9861.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): arrow directed above Shadow Hold; cave mouth at 35.12,60.09 live, read with /polestar where"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Moora (9861) on map 1 at 5336.5,-590 z 247.1 and Salia (9860) at 5343,-589 z 247.1; escort 5203 complete outside mouth at 35.5,59.1"
+				}
+			],
+			"issue": 6328
+		},
+		{
+			"id": "6328-shadow-hold-rakaiah-horde-05-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 5204,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Emerald Sanctuary with no cave-mouth goto before kill 9518.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): Shadow Hold cave mouth at 35.12,60.09 live"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Rakaiah (9518) on map 1 at 5197,-560.5 z 287.2"
+				}
+			],
+			"issue": 6328
+		},
+		{
+			"id": "6328-shadow-hold-rakaiah-horde-07-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 5204,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/50-60/07-felwood"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Bloodvenom Post with no cave-mouth goto before kill 9518.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): Shadow Hold cave mouth at 35.12,60.09 live"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Rakaiah (9518) on map 1 at 5197,-560.5 z 287.2"
+				}
+			],
+			"issue": 6328
+		},
+		{
+			"id": "6328-shadow-hold-rakaiah-alliance-cave-mouth",
+			"faction": "Alliance",
+			"at": {
+				"quest": 5204,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/alliance/50-60/04-western-plaguelands"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "Shadow Hold: Rakaiah (9518, inside Shadow Hold at z 287.2) enters from Timbermaw Hold with no cave-mouth goto before kill 9518.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): Shadow Hold cave mouth at 35.12,60.09 live"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Rakaiah (9518) on map 1 at 5197,-560.5 z 287.2"
+				}
+			],
+			"issue": 6328
 		},
 		{
 			"id": "6375-cholaruk-cave-mouth",

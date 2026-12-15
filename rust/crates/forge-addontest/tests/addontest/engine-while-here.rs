@@ -2438,6 +2438,40 @@ fn a_chest_s_loot_whose_quest_needs_a_key_the_bags_lack_is_no_line_until_the_key
 	assert_eq!(out, vec![json!("3:2:work:1"), json!("2:2:work:1 3:2:work:1")], "the blueprints wait for the key; the Tricksters never wait");
 }
 
+// #6466 (Meta): While you're here must not suggest collecting the filled item when the same step's earlier
+// non-optional `use` goal is unfinished / missing its item.
+#[test]
+fn a_collect_after_an_unfinished_use_goal_on_the_same_step_waits_for_the_use_6466() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!("{WORLD}w.onQuest(9105, {{ 1 }}, \"The Sacred Flame\")\n"),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/phial" }"#.into())],
+		script: [
+			TEST_PACK,
+			TEST_SOURCE,
+			r#"Polestar.RegisterGuide({
+				id = "test/phial", pack = "test", title = "Phial", minLevel = 1, maxLevel = 60,
+				steps = {
+					{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
+					{ title = "Ashenvale Moonwell", goals = {
+						{ t = "use", item = 90011, itemName = "Etched Phial", quest = 9105, oi = 1, map = 1429, x = 47.6, y = 45.1 },
+						{ t = "collect", item = 90012, itemName = "Filled Etched Phial", quest = 9105, count = 1, map = 1429, x = 47.6, y = 45.1 },
+					} },
+				},
+			})"#,
+			HELPERS,
+			"stub.login()",
+			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
+			r#"Polestar.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#,
+			"emit(cands())\nw.addItem(90011, 1); flush()\nemit(cands())",
+		]
+		.join("\n"),
+		..Default::default()
+	});
+	assert_eq!(out, vec![json!(""), json!("2:1:work:1")]);
+}
+
 // An objective that ticks (#2537): the evaluation's frame holds the evaluation and what it announces; the While-here
 // candidates are worked out the frame after it (Own.hereLater), never later, and the arrival poll then measures them.
 #[test]

@@ -269,6 +269,13 @@ test('the Dungeon Set 2 rewards are the class\'s set: Deliana\'s and Mokvar\'s p
 	}
 });
 
+test('Druid Cat Form reminds players to click the entrance statue for stealth before entering the Barrow Dens (#6223)', () => {
+	const cat = byRel('forever/class/druid/cat-form.guide');
+	assert.ok(cat);
+	const statueSteps = cat.ast.steps.filter((s) => s.goals.some((g) => g.verb === 'task' && /statue/i.test(g.text || '') && g.optional));
+	assert.equal(statueSteps.length, 2, 'Alliance and Horde Barrow Dens steps both carry the optional entrance statue task');
+});
+
 test('every Dungeon Set 2 guide puts Enchanted Leather through the Auction House alongside Darkmoon Faire Lhara (#6243)', () => {
 	assert.equal(SET2.length, 9);
 	for (const g of SET2) {
