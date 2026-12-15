@@ -2680,6 +2680,48 @@
 		],
 		"note": "The Art of the Armorsmith for the Horde (Okothos Ironrager, Orgrimmar) is every Horde blacksmith's at Blacksmithing 200 and level 40; the merged data limited it to Warriors and Paladins, so the Armorsmith steps of the Blacksmithing guide hid its accept from every other class."
 	},
+	"5305": {
+		"set": {
+			"reqSpell": 9787,
+			"exclSpells": [
+				17039,
+				17041
+			]
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "players' recordings (#5921): Kilram refuses the sibling weapon mastery quest Snakestone of the Shadow Huntress (5306) without Weaponsmith (9787) or with another weapon mastery"
+		},
+		"note": "Sweet Serenity (5305, Master Hammersmith) requires Weaponsmith (spell 9787) and no competing weapon mastery (Master Swordsmith 17039 or Master Axesmith 17041), not only Blacksmithing 250 (#5921)."
+	},
+	"5306": {
+		"set": {
+			"reqSpell": 9787,
+			"exclSpells": [
+				17039,
+				17040
+			]
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "players' in-game recordings (#5921): Kilram (11192) refuses Snakestone of the Shadow Huntress (5306) for 10 players (8 established) without Weaponsmith (9787) or with another weapon mastery"
+		},
+		"note": "Snakestone of the Shadow Huntress (5306, Master Axesmith) requires Weaponsmith (spell 9787) and no competing weapon mastery (Master Swordsmith 17039 or Master Hammersmith 17040), not only Blacksmithing 250 (#5921)."
+	},
+	"5307": {
+		"set": {
+			"reqSpell": 9787,
+			"exclSpells": [
+				17040,
+				17041
+			]
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "players' recordings (#5921): Kilram refuses the sibling weapon mastery quest Snakestone of the Shadow Huntress (5306) without Weaponsmith (9787) or with another weapon mastery"
+		},
+		"note": "Corruption (5307, Master Swordsmith) requires Weaponsmith (spell 9787) and no competing weapon mastery (Master Hammersmith 17040 or Master Axesmith 17041), not only Blacksmithing 250 (#5921)."
+	},
 	"5321": {
 		"set": {
 			"objectives": [
@@ -23983,11 +24025,14 @@
 	"86797": {
 		"set": {
 			"pre": [
-				86777
+				86777,
+				86792
 			],
-			"preAny": [
-				86777
-			]
+			"preAll": [
+				86777,
+				86792
+			],
+			"preAny": []
 		},
 		"source": [
 			{
@@ -23997,9 +24042,13 @@
 			{
 				"kind": "factoruide",
 				"ref": "pre_any 86777"
+			},
+			{
+				"kind": "client",
+				"ref": "forever-db quest_prereq.jsonl (mode all, matching reporter's #5998 in-game observation at Korsa with Thinning Their Forces at 0/3): Return to Rageroar (86797) is not offered until Thinning Their Forces (86792) as well as Master Feardred (86777) is handed in"
 			}
 		],
-		"note": "The Blackmaw chain (Ursolan, Azshara): Return to Rageroar (86797) follows Master Feardred (86777). The merged data had no prerequisite for any quest of the chain."
+		"note": "The Blackmaw chain (Ursolan, Azshara): Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998; forever-db quest_prereq.jsonl mode all). Setting preAny to 86777 alone dropped Thinning Their Forces in Lookup."
 	},
 	"86798": {
 		"set": {
@@ -24224,6 +24273,7 @@
 	},
 	"86796": {
 		"set": {
+			"minRep": { "faction": 576, "value": 0 },
 			"objectives": [
 				{
 					"type": "event",
@@ -24236,14 +24286,18 @@
 		"source": [
 			{
 				"kind": "recording",
-				"ref": "players' in-game recordings (to 2026-11-20; excluded contributors left out): 1 person's quest log listed one event line 'Help Graal break out of Legashi Stronghold' at the accept"
+				"ref": "players' in-game recordings (to 2026-11-20; excluded contributors left out): 1 person's quest log listed one event line 'Help Graal break out of Legashi Stronghold' at the accept; every recorded character below Neutral met the Blackmaw furbolgs hostile"
 			},
 			{
 				"kind": "factoruide",
 				"ref": "requirements: Help Graal break out of Legashi Stronghold"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#6383"
 			}
 		],
-		"note": "The Blackmaw chain (Ursolan, Azshara), quest 86796: Its objective is 'Help Graal break out of Legashi Stronghold' x1, a line the game counts (not a kill of a named NPC); the merged data had none."
+		"note": "The Blackmaw chain (Ursolan, Azshara), quest 86796: Its objective is 'Help Graal break out of Legashi Stronghold' x1, a line the game counts (not a kill of a named NPC); the merged data had none. Graal and the Blackmaw furbolgs require Neutral with Timbermaw Hold."
 	},
 	"81730": { "set": {"unseen": true},
 		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-26; excluded contributors left out): nobody ever met Field Captain Palandar (221471); 81730, 81786, 81852, 81855, 81874 and 82068: 0 runs"}, {"kind": "tdb", "ref": "Forever server data (world database dump 2026-11-10): neither this quest nor Field Captain Palandar (221471)"}],
@@ -24592,5 +24646,15 @@
 		"note": "A Donation of Runecloth (99199, Windshapers at Oura Stormspinner in Mulgore) is a Horde one-talk cloth donation for 60 Runecloth leading to Additional Runecloth (99200). The merged data had Alliance races (4294967373), Alliance follow-up 99195, and no item count or direct flag." },
 	"99200": { "set": {"races": 8589934770, "objectives": [{"type": "item", "id": 14047, "count": 20, "text": "Runecloth"}], "direct": true},
 		"source": [{"kind": "eg", "ref": "EG Link live client data (Factoruide): quest 99200 races 8589934770 (Horde), item 14047 x20, at Oura Stormspinner (npc 276171)"}, {"kind": "factoruide", "ref": "Factoruide: Windshapers repeatable Runecloth donation 99200 (Horde, faction 2778)"}],
-		"note": "Additional Runecloth (99200, Windshapers at Oura Stormspinner in Mulgore) is a Horde repeatable one-talk cloth donation for 20 Runecloth. The merged data had Alliance races (4294967373) and no item count or direct flag." }
+		"note": "Additional Runecloth (99200, Windshapers at Oura Stormspinner in Mulgore) is a Horde repeatable one-talk cloth donation for 20 Runecloth. The merged data had Alliance races (4294967373) and no item count or direct flag." },
+	"86799": {
+		"set": {
+			"minRep": { "faction": 576, "value": 0 }
+		},
+		"source": [
+			{ "kind": "in-game-check", "ref": "#6383" },
+			{ "kind": "recording", "ref": "players' in-game recordings: every character below Neutral with Timbermaw Hold met the Blackmaw furbolgs at Ursolan hostile; only Neutral characters were offered Encroaching Corruption by Furze" }
+		],
+		"note": "Furze at Ursolan offers Encroaching Corruption (86799) only once the character has reached Neutral with Timbermaw Hold (#6383)."
+	}
 }

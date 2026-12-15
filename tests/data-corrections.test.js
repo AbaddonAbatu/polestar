@@ -67,6 +67,13 @@ test('Of Lost Honor says the symbol lies on the lake floor and is clicked, not d
 	assert.match(step.fact, /click it/);
 });
 
+test("Scarlet Subterfuge applies the disguise through Myranda's gossip option", () => {
+	const [step] = require('../data/mechanics-public.json').quests[5862].steps;
+	assert.deepEqual([step.n, step.action, step.target.type, step.target.id], [1, 'talk', 'npc', 11872]);
+	assert.match(step.fact, /gossip option/);
+	assert.match(step.fact, /Scarlet Illusion/);
+});
+
 test('Of Forgotten Memories says the dirt mound calls Mercutio up and that his adds come with him (#6226)', () => {
 	const { steps: [step] } = require('../data/mechanics-public.json').quests[5781];
 	assert.equal(step.action, 'interact');
@@ -1538,6 +1545,32 @@ test('More Al\'Aketh Ears (93459) rewards 200 Nightclaw Druids reputation (#6408
 	assert.deepEqual(rep, [{ faction: 2758, count: 200 }]);
 });
 
+test('Blacksmith weapon mastery quests (5305-5307) require Weaponsmith (9787) and no competing mastery (#5921)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	const expected = {
+		5305: [17039, 17041],
+		5306: [17039, 17040],
+		5307: [17040, 17041],
+	};
+	for (const [id, exclSpells] of Object.entries(expected)) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.reqSpell, 9787);
+		assert.deepEqual(set.exclSpells, exclSpells);
+		const built = mergeCodex({ forever: { quests: { [id]: { id: Number(id), title: `Q${id}`, ...set } } } }).quests[id];
+		assert.equal(built.reqSpell, 9787);
+		assert.deepEqual(built.exclSpells, exclSpells);
+	}
+});
+
 test('Chunk of Boar Meat (769) includes Mature Paletusk (255851) (#6241)', () => {
 	assert.ok(corrections.items[769].addDrops.npc.includes(255851));
+});
+
+// #5998: Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792)
+// (forever-db quest_prereq.jsonl mode all); setting preAny: [86777] dropped Thinning Their Forces in Lookup.
+test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998)', () => {
+	assert.deepEqual(corrections.quests[86797].set.pre, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAll, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
