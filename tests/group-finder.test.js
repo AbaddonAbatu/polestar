@@ -2014,7 +2014,7 @@ GF.Announce()
 emit(said("CHANNEL")[1] or false)
 -- Even if a saved profile still held the legacy English default, Announce respects the client locale.
 Polestar.Set("groupFinder.announceMsg", "LFG {quests}, whisper me!")
-g.now = g.now + 65
+stub.advance(65)
 GF.Announce()
 emit(said("CHANNEL")[2] or false)
 emit(GF.Private.Messages.Default("invite"))
