@@ -1,5 +1,5 @@
 ---
 section: players
 ---
-- Follow the Feast of Winter Veil quests for both factions in Seasonal events,
-  including the Greench and Metzen.
+- Open the Events category in Guides to find Feast of Winter Veil quest routes
+  for both factions, including the Greench and Metzen.
