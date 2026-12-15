@@ -104,8 +104,8 @@ return {
 	["West to the wyverns' cliffs at {area:482}. Every wyvern there can drop a venom sac."] = "",
 
 	-- Step 18: Falfindel Waywarder
-	-- {npc:4048} Falfindel Waywarder · {npc:11826} Kristy Grant · {area:482} Highperch · {zone:1444} Feralas · {area:489} Thalanaar · {area:1717} Razorfen Kraul
-	["{npc:4048} and {npc:11826} camp together north of {area:482}, just over the border into {zone:1444} at {area:489}: hand {npc:4048} the journal (leave his {area:1717} follow-up) and take {npc:11826}'s Pesterhide pelt hunt."] = "",
+	-- {npc:4048} Falfindel Waywarder · {npc:11826} Kristy Grant · {npc:4319} Thyssiana · {area:482} Highperch · {zone:1444} Feralas · {area:489} Thalanaar · {area:1717} Razorfen Kraul
+	["{npc:4048}, {npc:11826} and {npc:4319} the hippogryph master camp together north of {area:482}, just over the border into {zone:1444} at {area:489}: learn the flight path, hand {npc:4048} the journal (leave his {area:1717} follow-up) and take {npc:11826}'s Pesterhide pelt hunt."] = "",
 
 	-- Step 19: Pesterhide Snarlers
 	-- plural, as words: Pesterhide Snarlers = {npc:4249} Pesterhide Snarler
@@ -181,7 +181,13 @@ return {
 	-- {quest:1111} Wharfmaster Dizzywig · {quest:1112} Parts for Kravel · {area:2240} Mirage Raceway
 	["{quest:1111}: {quest:1112}, for {area:2240} at the start of 40-50/01 (keep it)"] = "",
 
-	-- Step 31: To Ashenvale
+	-- Step 31: Fly to Talrendis Point
+	-- {area:3137} Talrendis Point
+	["Fly to {area:3137}"] = "Vuela a {area:3137}",
+	-- {area:3137} Talrendis Point · {area:392} Ratchet · {zone:1447} Azshara · {area:2358} Forest Song · {zone:1413} Barrens
+	["You have the {area:3137} flight path: fly straight north from {area:392} to {zone:1447}'s border, just east of {area:2358}, instead of walking through the {zone:1413}."] = "",
+
+	-- Step 32: To Ashenvale
 	-- {zone:1440} Ashenvale
 	["To {zone:1440}"] = "",
 	-- {area:392} Ratchet · {zone:1413} Barrens · {zone:1440} Ashenvale · {area:2358} Forest Song · {zone:1443} Desolace
