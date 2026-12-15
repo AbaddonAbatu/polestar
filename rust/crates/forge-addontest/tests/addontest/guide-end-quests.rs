@@ -422,7 +422,7 @@ fn ending_the_final_step_early_offers_a_resume_link_to_earlier_unfinished_steps_
 			ended = E.GuideEnded("test/early"),
 			endedOpen = E.EndedOpen(),
 			live = E.GetLiveStep() or false,
-			resumeShown = pn.resume():IsShown(),
+			resumeShown = pn.resume():IsVisible(),
 		}
 		w.accept(71, {}); flush(); flush()
 		GF.Layout(); flush()
