@@ -618,10 +618,35 @@ local function missingProfession(q)
 	return line, need
 end
 
+local function hasSpell(id)
+	local C = ns.Compat
+	return C.IsSpellKnown(id) or (C.IsPlayerSpell and C.IsPlayerSpell(id) == true)
+end
+
+local function spellName(id)
+	local N = ns.Names
+	if N and N.Spell then
+		local name = N.Spell(id)
+		if name then return name end
+	end
+	local Codex = ns.Codex
+	if Codex and Codex.IsLoaded() then
+		local name = Codex.Name("spell", id)
+		if name then return name end
+	end
+	local C = ns.Compat
+	if C and C.SpellName then
+		local name = C.SpellName(id)
+		if name then return name end
+	end
+	return nil
+end
+
 -- Quest availability for this character: why, text | nil. A race or class
 -- lock says who it is for ("Warlock only", Lookup.QuestForText, #1730); a
 -- profession it has not learned or not to the rank, which one and the rank
--- when the data names it ("Requires Alchemy", "Requires Blacksmithing 250").
+-- when the data names it ("Requires Alchemy", "Requires Blacksmithing 250");
+-- a required or competing specialization spell blocks it too (#5921).
 local function questBlock(q, p)
 	local side = questSide(q)
 	if side and not sideOK(side, p) then return "faction", sideText(side) end
@@ -636,16 +661,29 @@ local function questBlock(q, p)
 		if need and need > 1 then text = text .. " " .. need end
 		return "profession", text
 	end
+	local C = ns.Compat
+	local spellOK = q.id and C.Supports and C.Supports("spell")
+	local profQuest = type(q.skill) == "number" and q.skill > 0
+	local spellReason = profQuest and "profession" or "spell"
+	if spellOK and type(q.reqSpell) == "number" and q.reqSpell > 0 and not hasSpell(q.reqSpell) then
+		local name = spellName(q.reqSpell)
+		return spellReason, L["Requires"] .. " " .. (name or (L["Spell"] .. " " .. q.reqSpell))
+	end
+	if spellOK and type(q.exclSpells) == "table" then
+		for _, id in ipairs(q.exclSpells) do
+			if hasSpell(id) then return spellReason, L["Not offered"] end
+		end
+	end
 	if q.minLevel and q.minLevel > p.level then return "level", levelText(q.minLevel) end
-	if ns.Compat.IsQuestCompleted(q.id) then return "done", L["Already done"] end
+	if C.IsQuestCompleted(q.id) then return "done", L["Already done"] end
 	-- Active-in-log prerequisites (PrevQuestID < 0, #6157): once completed the dependent quest is
 	-- no longer offered; while not yet held, inherit its minLevel.
-	if type(q.activePre) == "table" and not ns.Compat.IsOnQuest(q.id) then
-		local C = Codex()
+	if type(q.activePre) == "table" and not C.IsOnQuest(q.id) then
+		local X = Codex()
 		for _, aid in ipairs(q.activePre) do
-			if ns.Compat.IsQuestCompleted(aid) then return "closed", L["No longer offered"] end
-			if not ns.Compat.IsOnQuest(aid) and C and C.Quest then
-				local ar = C.Quest(aid)
+			if C.IsQuestCompleted(aid) then return "closed", L["No longer offered"] end
+			if not C.IsOnQuest(aid) and X and X.Quest then
+				local ar = X.Quest(aid)
 				if ar and ar.minLevel and ar.minLevel > p.level then return "level", levelText(ar.minLevel) end
 			end
 		end

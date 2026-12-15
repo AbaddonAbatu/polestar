@@ -1538,6 +1538,24 @@ test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions 
 	assert.match(step.fact, /Mannoroc Coven/);
 });
 
+test('Blacksmith weapon mastery quests (5305-5307) require Weaponsmith (9787) and no competing mastery (#5921)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	const expected = {
+		5305: [17039, 17041],
+		5306: [17039, 17040],
+		5307: [17040, 17041],
+	};
+	for (const [id, exclSpells] of Object.entries(expected)) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.reqSpell, 9787);
+		assert.deepEqual(set.exclSpells, exclSpells);
+		const built = mergeCodex({ forever: { quests: { [id]: { id: Number(id), title: `Q${id}`, ...set } } } }).quests[id];
+		assert.equal(built.reqSpell, 9787);
+		assert.deepEqual(built.exclSpells, exclSpells);
+	}
+});
+
 test('Chunk of Boar Meat (769) includes Mature Paletusk (255851) (#6241)', () => {
 	assert.ok(corrections.items[769].addDrops.npc.includes(255851));
 });
