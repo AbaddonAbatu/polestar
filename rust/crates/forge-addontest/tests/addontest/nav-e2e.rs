@@ -5526,6 +5526,80 @@ fn t_4186_walking_timbermaw_hold_s_tunnel_to_winterspring_the_route_never_leads_
 	assert_eq!(f(&out["backs"]), 0.0, "inside the tunnel, no route leads back to the Felwood mouth: {out}");
 }
 
+/// Follow the live route across a zone change. Advancing along the original
+/// search result would hide shortcuts across a bend onto the mountain above.
+#[test]
+fn covered_turns_stay_on_the_passage_floor_in_both_directions() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction, w.race, w.raceName = "Alliance", "Human", "Human"
+		w.setLevel(60)
+		Polestar.CharState().flags.taxiSeen = {[0]=true,[1]=true}
+		local grid, results = stub.navNs.PathGrid, {}
+		local function walk(c, map, x, y, z, goal, gx, gy, gz, height)
+			local function stand()
+				place(map, x, y, height and z or 0)
+				w.indoors = not height
+			end
+			N.ClearTarget()
+			stand()
+			stub.advance(1)
+			N.Sample()
+			local u, v = C.WorldToMap(c, gx, gy, goal)
+			N.SetTarget(goal, u, v, "Goal", nil, nil, gz)
+			stand()
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			for i = 1, 100 do N.Sample(); stub.advance(.05) end
+			local lastX, lastY
+			for i = 1, 500 do
+				for _ = 1, 4 do N.Sample(); stub.advance(.05) end
+				if dist(x,y,gx,gy) <= 10 then
+					assert(math.abs(z-gz) <= 10, "reached the wrong floor")
+					return i
+				end
+				local state, _, _, dx, dy = N.Sample()
+				assert(dx and not N.noWalk, "lost the walk to " .. goal .. " in " .. tostring(state))
+				local d = sqrt(dx*dx+dy*dy)
+				assert(d > .01, "stopped before the exit")
+				local step = math.min(d, 1.4)
+				dx, dy = dx/d, dy/d
+				if d >= 1 then
+					assert(not lastX or dx*lastX + dy*lastY >= -.866, "turned back through the pass")
+					lastX, lastY = dx, dy
+				end
+				x, y = x+dx*step, y+dy*step
+				-- The next floor is read from the walking map at the new
+				-- position, independently of the destination or current leg.
+				local st = grid.State(c)
+				local k, cell = grid.locate(st,x,y)
+				local node = assert(grid.standing(st,k,cell,z), "left mapped ground")
+				local h = grid.zOf(grid.grid(st,k),node)
+				assert(math.abs(h-z) <= 10, "changed floors in one step")
+				z = h
+				local prev = map
+				map = N.danger.ZoneAt(c,x,y) or map
+				stand()
+				if prev ~= map then stub.fire("ZONE_CHANGED_NEW_AREA") end
+			end
+			error("did not finish the walk to " .. goal)
+		end
+		local function both(c,m,x,y,z,g,a,b,d)
+			for _,height in ipairs({true,false}) do
+				results[#results+1] = walk(c,m,x,y,z,g,a,b,d,height)
+				results[#results+1] = walk(c,g,a,b,d,m,x,y,z,height)
+			end
+		end
+		-- Ground on both approaches to Timbermaw and the Ironforge gate.
+		both(1,1448,7010.41667,-2135.41667,587,1450,7452.08333,-2185.41667,498)
+		both(1,1452,6806.25,-2310.41667,580,1448,6997.91667,-2197.91667,587)
+		both(0,1455,-4885.41667,-1060.41667,504,1426,-5202.08333,-693.75,438)
+		emit(results)"#,
+		true,
+	);
+	assert_eq!(out.as_array().unwrap().len(), 12);
+}
+
 /// The Sapphires of Aku'Mai (quest 6563; Fitz's in-game check): the crystals grow in the tunnels under
 /// the Zoram Strand, below the sunken ruins at its north end, which players reach by the stairs into the ruins' pit and
 /// a swim under a wall. The guide's way in, a goto at the top of those stairs (14.5,14.2), had been reached earlier,

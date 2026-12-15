@@ -1675,7 +1675,76 @@ local function detailLine(index, points)
 	return out
 end
 
+-- A turn in a tunnel can be only a few yards from a piece of the mountain
+-- overhead. Read the actual node the search used, even at a heightless exit.
+-- Neighbouring samples of the same sloping ground can share a column.
+local function underCover(st, k, node)
+	local c = grid(st, k)
+	local cell = cellOf(st, k, node)
+	local first, count = floorsOf(c, cell)
+	if not first or VAL[byte(c.kind, node + 1)] ~= 1 then return false end
+	-- The heights that could place the player on either surface must
+	-- be disjoint before we treat the upper one as a roof.
+	local above = zOf(c, node) + 2 * ZTOL
+	if VAL[byte(c.kind, cell + 1)] == 1 and zOf(c, cell) > above then return true end
+	for i = first, first + count - 1 do
+		if VAL[byte(c.kind, i + 1)] == 1 and zOf(c, i) > above then return true end
+	end
+	return false
+end
+
+-- On rough ground a path can visit several samples of one slope in
+-- the same cell. Pinning them all would force tiny turns back and forth.
+local function repeatsCell(st, P, keep, i)
+	local j = keep[i]
+	for a = max(1, i - 4), math.min(#keep, i + 4) do
+		local b = keep[a]
+		if i ~= a and P.x[j] == P.x[b] and P.y[j] == P.y[b] then
+			local c = grid(st, P.k[j])
+			if abs(zOf(c, P.n[j]) - zOf(c, P.n[b])) <= st.cs then return true end
+		end
+	end
+	return false
+end
+
+local function markPassages(st, P, keep, points)
+	if not st.classed then return end
+	-- A ride already has its own boarding and disembarking points.
+	-- A level walk entirely on a city floor can use open aisles even
+	-- where the whole hall is under a mountain.
+	local level = points[1].z
+	for i = 1, #points do
+		local p = points[i]
+		if p.rideFrom then return end
+		if level then
+			local j = keep[i]
+			if not p.z or abs(p.z - level) > 1 or CLS[byte(grid(st, P.k[j]).kind, P.n[j] + 1)] % 8 ~= CITY then
+				level = nil
+			end
+		end
+		tick()
+	end
+	if level then return end
+	local previous
+	for i = 1, #keep do
+		local j = keep[i]
+		local k, node = P.k[j], P.n[j]
+		if underCover(st, k, node) and not repeatsCell(st, P, keep, i) then
+			local cls = CLS[byte(grid(st, k).kind, node + 1)] % 8
+			-- A single outdoor overhang in the middle of a road needn't
+			-- force a turn. Consecutive covered points trace a passage.
+			if previous then previous.covered = true end
+			if previous or i == #keep or cls == INDOOR or cls == CITY then points[i].covered = true end
+			previous = points[i]
+		else
+			previous = nil
+		end
+		tick()
+	end
+end
+
 local function finishDraw(st, P, keep, points, drawnYards, job, profile)
+	markPassages(st, P, keep, points)
 	local line = Grid.groundLine(st, P, keep, points)
 	if st.D.detailLanes and points.wet == 0 then
 		local detailed = detailLine(st.D.detailLanes, line)

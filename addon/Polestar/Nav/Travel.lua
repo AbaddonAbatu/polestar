@@ -5306,6 +5306,16 @@ function Travel.Aim(pc, px, py)
 				if fz and (fz - from.z > FLOOR_DZ or from.z - fz > FLOOR_DZ) then dirty = true end
 			end
 			local d, reach = yards(pc, px, py, to.c, to.wx, to.wy), leg.radius or REACH
+			-- A pass can turn under a ridge inside its exit radius. Starting
+			-- the next walk there can send the player back to the entrance
+			-- on another floor. Finish the checked walk to normal walking
+			-- range while still following it, or pass right at the exit.
+			if leg.crossing and not P and d <= reach and d > FLAT_ARRIVE and W and W.checkedOnly == "crossing"
+				and W.CheckedAt and W.LiveLeft and W.Progress and W.CheckedAt(pc, to.wx, to.wy, to.z) then
+				local left = W.LiveLeft(pc, to.wx, to.wy, to.z)
+				local _, off = W.Progress(pc, to.wx, to.wy)
+				if left and left > REACH and off and off < REACH then reach = FLAT_ARRIVE end
+			end
 			local dock = ride ~= nil and RIDES[ride.kind] == true
 			local wrongDeck = ride and ride.kind == "lift" and to.z and not near
 			if wrongDeck or (not passed and (d > reach or offFloor(to, pc, px, py, d, dock, reach))) then
@@ -5608,17 +5618,23 @@ end
 function Travel.KeepPass(old, i, fresh, target, pc, px, py)
 	local cur, nextWalk = old and old[i], fresh and fresh[1]
 	if not (cur and cur.kind == "walk" and cur.crossing and legsFor == target
-		and nextWalk and nextWalk.kind == "walk" and not nextWalk.crossing
-		and nextWalk.passes == cur.crossing and nextWalk.passSide == cur.side
-		and pc == cur.to.c and samePoint(cur.to, nextWalk.to) and cur.to.z == nextWalk.to.z) then return false end
+		and nextWalk and nextWalk.kind == "walk" and not nextWalk.crossing and pc == cur.to.c) then return false end
+	local sameExit = nextWalk.passes == cur.crossing and nextWalk.passSide == cur.side
+		and samePoint(cur.to, nextWalk.to) and cur.to.z == nextWalk.to.z
+	-- A zone update can also offer one walk straight to the goal, priced
+	-- only by distance across the map. A measured shortcut still wins.
+	if not sameExit and (fresh[2] or nextWalk.waypoint or nextWalk.handmade or nextWalk.engine
+		or nextWalk.corpseGround or nextWalk.interiorMouth or nearWalk.ok) then return false end
 	local last, goal = old[#old].to, fresh[#fresh].to
 	if not last or not samePoint(last, goal) or last.z ~= goal.z then return false end
 	local W, to = Nav.walk, cur.to
 	if not (W and W.checkedOnly == "crossing" and W.Progress and W.CheckedAt
 		and W.CheckedAt(pc, to.wx, to.wy, to.z)) then return false end
-	local _, off = W.Progress(pc, to.wx, to.wy)
-	return off and off <= keep.OFF and sameWay(fresh, 2, old, i + 1)
-		and not Travel.RefusedTail(old, i, pc, px, py)
+	local _, off, covered = W.Progress(pc, to.wx, to.wy)
+	if not off or off > keep.OFF or Travel.RefusedTail(old, i, pc, px, py) then return false end
+	if sameExit then return sameWay(fresh, 2, old, i + 1) end
+	local left = covered and W.LiveLeft and W.LiveLeft(pc, to.wx, to.wy, to.z)
+	return left and left >= keep.AHEAD or false
 end
 
 -- The live route's later walks take a fresh plan's prices for the same ends. -> true when a leg changed.

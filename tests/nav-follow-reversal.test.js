@@ -26,6 +26,54 @@ function follow(script) {
 	}).emitted[0];
 }
 
+test('a sheltered bend survives a clear overhead line and keeps its place after shortening the approach', () => {
+	const result = follow(`
+		local function clear() return true end
+		local function walk(covered)
+			local xs = {0, 15, 50, 50, 80}
+			local ys = {0, 0, 0, 10, 10}
+			local zs = {3, 3, 3, 3, 3}
+			if covered then xs.covered = { [3] = true } end
+			local n = F.Smooth(xs, ys, zs, #xs, clear, true)
+			local aim = path(xs, ys, zs, clear, true, clear)
+			return { n, xs.covered and xs.covered[2] or false, aim(37, 0) }
+		end
+		emit({ walk(true), walk(false) })
+	`);
+	assert.deepEqual(result[0], [3, true, 50, 0]);
+	assert.equal(result[1][0], 2, 'the same open road can still go straight to the end');
+});
+
+test('keep the line inside a tunnel without pulling an open road back to its centre', () => {
+	const [inside, outside] = follow(`
+		local function walk(covered)
+			local xs = {0, 80, 120}
+			if covered then xs.covered = { [2] = true } end
+			local aim = path(xs, {0, 0, 0}, {3, 3, 3}, nil, true)
+			return { aim(10, 3) }
+		end
+		emit({ walk(true), walk(false) })
+	`);
+	assert.ok(inside[0] > 35 && outside[0] > 35);
+	assert.equal(inside[1], 0);
+	assert.equal(outside[1], 3);
+});
+
+test('a step just short of a covered turn takes the next piece without passing a stop', () => {
+	const [before, near, stop] = follow(`
+		local function walk(x, stop)
+			local xs = {0, 20, 20, 60}
+			xs.covered = { [2] = true }
+			local aim = path(xs, {0, 0, 10, 10}, {3, 3, 3, 3}, nil, true)
+			return { aim(x, 0, stop) }
+		end
+		emit({ walk(19), walk(19.97), walk(19.97, 2) })
+	`);
+	assert.deepEqual(before, [20, 0]);
+	assert.deepEqual(near, [20, 10]);
+	assert.deepEqual(stop, [20, 0]);
+});
+
 test('the arrow leads around a hairpin before turning back along the far side', () => {
 	const walk = follow(`
 		-- Two parallel corridors separated by a wall ending at x = 30.

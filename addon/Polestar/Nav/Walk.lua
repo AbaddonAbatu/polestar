@@ -175,9 +175,9 @@
 --     when the arrow aims at one); nil = straight at the goal.
 --     Allocation-free once the path is in. Strays more than STRAY yards off
 --     the path ask for a new one, unless the aim is such a point in sight.
---   Walk.Progress(c, x, y) -> along, off | nil: at the last Aim for that goal,
+--   Walk.Progress(c, x, y) -> along, off, covered | nil: at the last Aim for that goal,
 --     the yards along the path from its start to the player's place on it,
---     and the yards between the player and that place
+--     the yards between the player and that place, and whether that segment is covered
 --   Walk.SightAim() -> c, wx, wy | nil: the last Aim's point when it was in
 --     sight beside the path (the route line's walk starts toward it)
 --   Walk.LastAim() -> c, wx, wy | nil: the last Aim's point, whatever it was
@@ -537,7 +537,7 @@ local function took(points, see)
 	Walk.trail.retire()
 	Walk.trail.lostC = nil
 	local n = 0
-	local detail, boarding
+	local detail, boarding, covered
 	for i = 1, #points do
 		local p = points[i]
 		if type(p) == "table" and p.x and p.y then
@@ -551,8 +551,13 @@ local function took(points, see)
 				if not detail then detail = {} end
 				detail[n] = true
 			end
+			if p.covered then
+				covered = covered or {}
+				covered[n] = true
+			end
 		end
 	end
+	ptsX.covered = covered
 	ptsX.detail, ptsX.absoluteDry, ptsX.boarding = detail, points.absoluteDry, boarding
 	if see and not points.absoluteDry then n = Nav.follow.Smooth(ptsX, ptsY, ptsZ, n, see, not (IsIndoors and IsIndoors())) end
 	for i = n + 1, count do ptsX[i], ptsY[i], ptsZ[i] = nil, nil, nil end
@@ -1917,7 +1922,7 @@ local function takeBaked(pc, px, py)
 		T.tMap, T.tX, T.tY, T.tF, T.tZ, T.tStep, T.tGoal = target.map, target.x, target.y, target.f, target.z, target.stepIndex, target.goalIndex
 	end
 	local za, zb = zs[bk], zs[bk + 1]
-	ptsX.detail, ptsX.absoluteDry, ptsX.boarding = nil, nil, nil
+	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.covered = nil, nil, nil, nil
 	ptsX[1], ptsY[1], ptsZ[1] = xs[bk] + (xs[bk + 1] - xs[bk]) * bt, ys[bk] + (ys[bk + 1] - ys[bk]) * bt, za + (zb - za) * bt
 	local m = 1
 	for k = bk + 1, n do
@@ -2256,10 +2261,11 @@ function Walk.Left(c, x, y)
 end
 
 -- At the last Aim for (c, x, y): yards along the path from its start to the
--- player's place on it, and yards between the player and that place; or nil.
+-- player's place on it, yards off it and cover at the current segment.
 function Walk.Progress(c, x, y)
 	if not isGoal(c, x, y) or fstate.off == nil then return nil end
-	return fstate.along, fstate.off
+	local i, cover = fstate.idx, ptsX.covered
+	return fstate.along, fstate.off, cover and i and i <= count and (cover[i] or cover[i - 1])
 end
 
 -- Height of the displayed aim on a surveyed segment near the follower's

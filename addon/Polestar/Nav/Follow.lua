@@ -193,6 +193,7 @@ local WINDOW = 60      -- yards along the path the projection may look ahead
 local HYST = 4         -- yards: a later segment must be this much nearer to take over
 local ON = 1           -- yards: a player this near the point before a stop's spot stands on it (past it, for the stop rule)
 local LANDING = 0.1    -- yards: close enough to leave two coincident samples of the same landing
+local PASS_TURN = 0.05 -- yards: standing on a turn in a narrow passage
 local RADIUS = 35      -- yards from the player the aim may lie
 local AHEAD = 45       -- yards along the path the aim may lie past the projection
 local PAD = 20         -- yards: path points this close to the line to the aim lie on the way (a road's wiggles)
@@ -333,6 +334,11 @@ local function floorChange(xs, ys, zs, i)
 	return za and zb and apart(zb - za, xs[i] - xs[i - 1], ys[i] - ys[i - 1], marks and (marks[i] or marks[i - 1])) or false
 end
 
+local function passage(xs, i, n)
+	local covered = xs.covered
+	return covered and (covered[i - 1] or covered[i] or (i < n and covered[i + 1]))
+end
+
 -- Point j of a path being smoothed must stay (Follow.Smooth).
 local function mustStay(xs, ys, zs, n, j, moves, at)
 	if j >= n or floorChange(xs, ys, zs, j) or floorChange(xs, ys, zs, j + 1) then return true end
@@ -373,7 +379,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 				local dx, dy = xs[j] - x1, ys[j] - y1
 				if dx * dx + dy * dy > span2 then break end
 				last = j
-				if (xs.boarding and (xs.boarding[j] or xs.boarding[j+1])) or (xs.detail and xs.detail[j]) or mustStay(xs, ys, zs, n, j, moves, at) then break end
+				if (xs.covered and xs.covered[j]) or (xs.boarding and (xs.boarding[j] or xs.boarding[j+1]))
+					or (xs.detail and xs.detail[j]) or mustStay(xs, ys, zs, n, j, moves, at) then break end
 			end
 		end
 		local best, j = i + 1, last
@@ -388,6 +395,7 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 		xs[out], ys[out], zs[out] = xs[best], ys[best], zs[best]
 		if xs.detail then xs.detail[out] = xs.detail[best] end
 		if xs.boarding then xs.boarding[out] = xs.boarding[best] end
+		if xs.covered then xs.covered[out] = xs.covered[best] end
 		i = best
 	end
 	for k = out + 1, n do xs[k], ys[k], zs[k] = nil, nil, nil end
@@ -569,7 +577,10 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		local atBend = false
 		if a == best + 1 and (not stop or a < stop) then
 			local landing = len2 == 0 and a + 1 or (left[best] == left[a] and a)
+			-- A player can land inches short of a covered turn. Requiring
+			-- an exact match holds them at that point indefinitely.
 			local radius = landing and not floorChange(xs, ys, zs, landing) and LANDING or 1e-7
+			if not landing and passage(xs, a, n) and not floorChange(xs, ys, zs, a) then radius = PASS_TURN end
 			atBend = (px - ax)^2 + (py - ay)^2 <= radius * radius
 		end
 		if bestD == nil or d + need < bestD or atBend or (need == 0 and d == bestD and bestT == 1) then
@@ -598,6 +609,14 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	local limit = n
 	if stop and stop < limit then limit = stop end
 	if S.bend == idx and idx < limit then limit = idx end
+	-- A covered walk has already been straightened on its own floor.
+	-- Keep the entry and exit turns too. A line parallel to the tunnel
+	-- can run along its wall or on a different floor just yards away.
+	local covered = bestD <= BODY and passage(xs, idx, n)
+	if covered then
+		if idx < limit then limit = idx end
+		sight = nil
+	end
 	-- Coarse sight can see through the obstruction a surveyed turn goes around. The
 	-- next such turn limits both kinds of look-ahead. Projection still passes it
 	-- normally; a player who has already walked around it need not backtrack.
@@ -845,7 +864,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- player's offset) instead of pulling back to the line. At a corner, a
 		-- floor change, `stop` or the end, it points at the path itself.
 		local off = S.off
-		if open and not joined and off > 0 and off <= BODY then qx, qy = qx + (px - p0x), qy + (py - p0y) end
+		if open and not joined and not covered and off > 0 and off <= BODY then qx, qy = qx + (px - p0x), qy + (py - p0y) end
 	end
 	if qx then
 		-- A folded climb or descent can lead back to the start of this

@@ -418,6 +418,77 @@ for (const update of ['zone', 'price']) {
 	});
 }
 
+test('a fresh straight estimate cannot undo a measured turn under a mountain', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 60
+		local p = {c=0, map=1426, wx=-5140, wy=-2303, z=400}
+		nav.player = p
+		target = {c=0, map=1432, wx=-4812, wy=-2588, z=352}
+		T.Replan()
+		local legs = assert(N.GetRoute())
+		local pass, W = assert(legs[2]), N.walk
+		assert(pass.crossing)
+		p.wx, p.wy = pass.from.wx, pass.from.wy
+		W.checkedOnly = "crossing"
+		local goal = legs[#legs].to
+		local function hold(mode)
+			local direct = {kind="walk", from=p, to=goal}
+			if mode == "measured" then direct.engine = "cost" end
+			if mode == "interior" then direct.interiorMouth = 100 end
+			if mode == "newfloor" then direct.to = {c=goal.c, wx=goal.wx, wy=goal.wy, z=goal.z+50} end
+			W.CheckedAt = function() return mode ~= "stale" end
+			W.LiveLeft = function() return mode == "exit" and 20 or 360 end
+			W.Progress = function() return 140, mode == "away" and 60 or 1, mode ~= "open" end
+			W.Measured = function()
+				if mode == "refused" then return function() return false end end
+			end
+			return not not T.KeepPass(legs,2,{direct},target,0,p.wx,p.wy)
+		end
+		emit({hold("covered"),hold("open"),hold("measured"),hold("exit"),hold("stale"),
+			hold("away"),hold("interior"),hold("newfloor"),hold("refused")})
+	`);
+	assert.deepEqual(result, [true, false, false, false, false, false, false, false, false]);
+});
+
+test('a checked pass keeps the last bend inside the broad exit radius', () => {
+	for (const reverse of [false, true]) {
+		const [result] = replay(`
+			local function approach(mode)
+				nav.faction, nav.level = "Alliance", 60
+				local p = {c=0, map=1426, wx=-5140, wy=-2303, z=400}
+				target = {c=0, map=1432, wx=-4812, wy=-2588, z=352}
+				if ${reverse} then p, target = target, p end
+				nav.player = p
+				T.Replan()
+				local pass = assert(N.GetRoute()[2])
+				assert(pass.crossing and pass.radius == 30)
+				p.wx, p.wy = pass.from.wx, pass.from.wy
+				local W = N.walk
+				W.LegPath = function() return 220, nil, mode ~= "unverified" end
+				W.Aim = function(c,x,y,tc,tx,ty,hand,z,stop,check) W.checkedOnly = check end
+				T.Aim(0, p.wx, p.wy)
+				assert(T.CurrentLeg() == pass)
+				W.Progress = function() return 180, mode == "away" and 40 or 1 end
+				W.CheckedAt = function(c,x,y,z)
+					return mode ~= "stale" and c == pass.to.c and x == pass.to.wx and y == pass.to.wy and z == pass.to.z
+				end
+				local remaining = 35
+				W.LiveLeft = function() if mode ~= "lost" then return remaining end end
+				-- The path turns once more under the ridge before the exit.
+				p.wx, p.wy = pass.to.wx - 26, pass.to.wy
+				T.Aim(0, p.wx, p.wy)
+				local held = T.CurrentLeg() == pass
+				p.wx, remaining = pass.to.wx - 9, 10
+				T.Aim(0, p.wx, p.wy)
+				assert(T.CurrentLeg() ~= pass)
+				return held
+			end
+			emit({approach("following"), approach("away"), approach("stale"), approach("unverified"), approach("lost")})
+		`);
+		assert.deepEqual(result, [true, false, false, false, false]);
+	}
+});
+
 test('entering the local search radius does not pause a crossing already in progress', () => {
 	const [result] = replay(`
 		nav.faction, nav.level = "Alliance", 36
