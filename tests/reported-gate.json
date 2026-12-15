@@ -19,6 +19,10 @@
 		"4242": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/ui-headsup-card.rs", "test": "under_a_skin_s_cards_above_the_window_the_card_never_lands_on_the_window_4212" }
 		] },
+		"6317": { "tests": [
+			{ "node": "tests/guides-reported-misc.test.js", "test": "single-pet vendor guides wait for the pet purchase at its seller (#6317)" },
+			{ "node": "tests/guides-reported-misc.test.js", "test": "the White Kitten guide stays at an out-of-stock vendor and finishes on acquisition (#6317)" }
+		] },
 		"4259": { "tests": [
 			{ "cargo": "forge-guide", "target": "guide", "file": "rust/crates/forge-guide/tests/guide/dsl_heights.rs", "test": "spawn_spots_get_the_z_of_a_spawn_within_15_yards_else_within_their_own_radius_4352_a_collects_by_its_sources" }
 		] },
