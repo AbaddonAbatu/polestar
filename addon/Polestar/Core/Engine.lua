@@ -7977,15 +7977,14 @@ local function stepGroups(s)
 	local focus
 	for _, grp in ipairs(groups) do
 		-- `held`: turn-ins waiting on an objective the player ticked by hand
-		-- (Own.tickedOpen) or skipped (Own.skippedOpen): they keep the step, but take no focus.
+		-- (Own.tickedOpen), skipped (Own.skippedOpen), or left open earlier in
+		-- the guide (Own.openPriorWork): they keep the step, but take no focus.
 		local pending, held = 0, 0
 		for _, g in ipairs(grp.goals) do
 			local goal = goals[g]
 			if stillBlocks(s, g, goal, applies[g]) then
 				pending = pending + 1
-				if goal.t == "turnin" and (Own.tickedOpen(goal.quest) or Own.skippedOpen(goal.quest)
-					or (goal.quest and not Own.alongWork(goal.quest)[1] and not ns.CharState().pinnedQuests[goal.quest]
-						and Own.openPriorWork(s, goal.quest) and not Own.behindAim(goal.quest))) then
+				if Own.turninHeld(s, goal) then
 					held = held + 1
 				end
 			end
@@ -8950,8 +8949,10 @@ local function waypointOf(g, goal, at, s, held)
 			if go and inn then map, x, y, f, walk = inn.map, inn.x, inn.y, inn.f, true end
 		end
 	end
-	if not (map and x and y) or not goalApplies(goal) or unavailableFor(goal) or Own.goalSkipped(s, g) or Own.lostGoal(goal)
-		or (not held and goalDone(s, g, goal)) then return nil end
+	local ok = goalApplies(goal)
+		or ((held == "gone" or held == "prior") and Guides.Matches(goal.only, player) and not Own.barred(goal))
+	if not (map and x and y) or not ok or unavailableFor(goal) or Own.goalSkipped(s, g) or Own.lostGoal(goal)
+		or (held ~= true and held ~= "prior" and goalDone(s, g, goal)) then return nil end
 	local verb, subject, kind, detail = describe(goal, s)
 	local many = area and #goal.spots > 1
 	local exact = area and Spots.exact(goal) or nil
@@ -9128,7 +9129,7 @@ function Own.currentGoal(s, groups, focus)
 	for _, g in ipairs(grp.goals) do
 		local goal = step.goals[g]
 		if goal.t ~= "note" and goalApplies(goal) and not unavailableFor(goal) and not Own.goalSkipped(s, g) and not Own.lostGoal(goal)
-			and not goalDone(s, g, goal) then
+			and not goalDone(s, g, goal) and not Own.turninHeld(s, goal) then
 			if Own.isHeader(step, goal, grp) then
 				header = header or g
 			-- A use whose objective a placed collect, kill or click of the step
@@ -9363,7 +9364,7 @@ function Own.workWaypoint()
 	if fly then return fly end
 	local groups, focus = stepGroups(current)
 	local grp = focus and groups[focus]
-	if not grp then return current == computed and Own.failedAim(current) or nil end
+	if not grp then return current == computed and (Own.failedAim(current) or Own.priorAim(current)) or nil end
 	local cg, header = Own.currentGoal(current, groups, focus)
 	if cg and goals[cg].t == "turnin" then
 		local wp = Own.alongAim(goals[cg].quest) or Own.behindAim(goals[cg].quest)
@@ -9397,7 +9398,7 @@ function Own.workWaypoint()
 	for rank = 1, 3 do
 		for _, g in ipairs(grp.goals) do
 			local goal = goals[g]
-			if waypointRank(goal) == rank then
+			if waypointRank(goal) == rank and not Own.turninHeld(current, goal) then
 				wp = waypointOf(g, goal)
 				if wp then return wp end
 			end
@@ -9405,8 +9406,11 @@ function Own.workWaypoint()
 	end
 	-- Nothing open in the focus group has a place (a bare `complete` after its
 	-- giver's goals, #256): a quest's goal takes the place of its group's work
-	-- (Own.questPlace).
-	return cg and goals[cg].quest and Own.questPlace(cg, goals, groups, focus) or nil
+	-- (Own.questPlace); else redirect a live step's held unready turn-in to its
+	-- open prior work (Own.priorAim).
+	local qp = cg and goals[cg].quest and Own.questPlace(cg, goals, groups, focus) or nil
+	if qp then return qp end
+	return current == computed and Own.priorAim(current) or nil
 end
 
 -- The place of quest goal cg of the live step (`goals` its goals) that has
@@ -22093,7 +22097,8 @@ end
 -- player ticked one of its objectives by hand that the game still counts open
 -- (Own.tickedOpen, #1135), "skipped" when the player skipped the step with
 -- that work (Own.skippedOpen, #4950), "along" when a listed along step holds
--- its work (Own.alongWork, #853); else false.
+-- its work (Own.alongWork, #853), "open" when an earlier objective of the quest
+-- is still open (Own.openPriorWork, #6420); else false.
 function Own.pinOpen(s, goal)
 	if goal.t ~= "turnin" or not goal.quest then return false end
 	if not current or s < current then return false end
@@ -22104,7 +22109,7 @@ function Own.pinOpen(s, goal)
 	if Own.tickedOpen(goal.quest) then return "ticked" end
 	if Own.skippedOpen(goal.quest) then return "skipped" end
 	if Own.alongWork(goal.quest)[1] then return "along" end
-	return Own.openPriorWork(s, goal.quest) and not Own.behindAim(goal.quest) and "open" or false
+	return Own.openPriorWork(s, goal.quest) and "open" or false
 end
 
 -- Whether the player ticked by hand an objective of quest q (a kill,
@@ -22176,28 +22181,103 @@ function Own.skippedOpen(q)
 	return false
 end
 
--- Whether quest q still has an open, unskipped objective earlier in the guide
--- (< s) while in the log and not ready to hand in, with no open objective left
--- at s or ahead (#6420: progress jumping ahead across an update leaves a 0/5
--- quest's hand-in open, and its arrow must not point at the hand-in).
+-- The work goals of each quest in the guide, by quest: { { s, g }, ... },
+-- built once per guide (for Own.openPriorWork).
+Own.PRIOR_WORK_VERBS = { kill = true, collect = true, interact = true, use = true, talk = true, complete = true }
+Own.priorWorkGoals = setmetatable({}, { __mode = "k" })
+function Own.priorWorkGoalsOf(q)
+	local by = Own.priorWorkGoals[guide]
+	if not by then
+		by = {}
+		for s, step in ipairs(guide.steps) do
+			for g, goal in ipairs(step.goals) do
+				local id = goal.quest
+				if id and Own.PRIOR_WORK_VERBS[goal.t] then
+					local list = by[id]
+					if not list then
+						list = {}
+						by[id] = list
+					end
+					list[#list + 1] = { s, g }
+				end
+			end
+		end
+		Own.priorWorkGoals[guide] = by
+	end
+	return by[q]
+end
+
+-- Whether quest q still has open, unskipped work earlier in the guide (< s)
+-- while in the log and not ready to hand in, with no live open work left at s
+-- or ahead (#6420, #6507, #6546). Also sees work steps an update hid (`gone`)
+-- when the quest is not already in CharState().behind (which leads via
+-- Own.behindAim), and ignores ordinary look-ahead to steps still ahead of the
+-- live step. Returns (step, goalIndex, goal) for the first open prior work
+-- (preferring one with coordinates), or nil.
 function Own.openPriorWork(s, q)
-	local list = guide and q and s and Own.objectiveGoalsOf(q)
-	if not list then return false end
+	local list = guide and q and s and Own.priorWorkGoalsOf(q)
+	if not list then return nil end
 	local C = Compat()
-	if not C.IsOnQuest(q) or C.IsQuestReadyForTurnIn(q) then return false end
-	local prior = false
+	if not C.IsOnQuest(q) or C.IsQuestReadyForTurnIn(q) then return nil end
+	local stState = ns.CharState()
+	local behind = type(stState.behind) == "table" and stState.behind[guide.id]
+	if behind and behind[q] then return nil end
+	local sk = skippedFor(guide.id)
+	local passed = stState.whenPassed and stState.whenPassed[guide.id]
+	local live = computed or s
+	local ps, pg, pgoal
 	for _, at in ipairs(list) do
 		local st, g = at[1], at[2]
 		local step = guide.steps[st]
 		local goal = step and step.goals[g]
-		if goal and not goal.optional and stepApplies(step) and goalApplies(goal)
-			and not unavailableFor(goal) and not Own.goalSkipped(st, g) and not isSkipped(st)
+		if goal and not goal.optional and Guides.Matches(step.only, player) and Guides.Matches(goal.only, player)
+			and not Own.barred(goal) and not unavailableFor(goal)
+			and not Own.ticked(st, g) and not Own.goalSkipped(st, g)
+			and not (sk and sk[st] and not (passed and passed[st]))
+			and (not step.when or Own.whenFails(step) == nil)
 			and not objectiveState(goal) then
-			if st >= s then return false end
-			prior = true
+			local hidden = Own.gone(step) or Own.gone(goal)
+			if st >= s and not hidden then return nil end
+			if st < s and (st < live or hidden) then
+				if not ps or (not pgoal.map and goal.map) then
+					ps, pg, pgoal = st, g, goal
+				end
+			end
 		end
 	end
-	return prior
+	return ps, pg, pgoal
+end
+
+-- Whether turn-in goal `goal` of step s waits on an objective the player
+-- ticked by hand, skipped, or left open earlier in the guide: it keeps the
+-- step, but takes neither focus nor the arrow.
+function Own.turninHeld(s, goal)
+	local q = goal.t == "turnin" and goal.quest
+	if not q then return false end
+	return Own.tickedOpen(q) or Own.skippedOpen(q)
+		or (not Own.alongWork(q)[1] and not ns.CharState().pinnedQuests[q] and Own.openPriorWork(s, q) ~= nil)
+end
+
+-- On a live step whose only remaining blocking goals are held unready turn-ins
+-- (Own.openPriorWork), redirect the arrow back to the first such quest's open
+-- prior work (#6420, #6507, #6546) rather than leaving no arrow or pointing at
+-- the hand-in NPC.
+function Own.priorAim(s)
+	local goals = guide.steps[s].goals
+	local pinned = ns.CharState().pinnedQuests
+	for g, goal in ipairs(goals) do
+		local q = goal.quest
+		if goal.t == "turnin" and q and goalApplies(goal) and not unavailableFor(goal) and not Own.goalSkipped(s, g)
+			and not goalDone(s, g, goal) and not (pinned and pinned[q])
+			and not Own.tickedOpen(q) and not Own.skippedOpen(q) and not Own.alongWork(q)[1] then
+			local ps, pg, pgoal = Own.openPriorWork(s, q)
+			if ps then
+				local wp = waypointOf(pg, pgoal, nil, ps, "prior")
+				if wp then return wp end
+			end
+		end
+	end
+	return nil
 end
 
 function Engine.GetWaypoint() return waypoint or nil end
