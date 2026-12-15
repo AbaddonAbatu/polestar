@@ -18923,14 +18923,22 @@ end
 -- a drop collected on the way for another reason, or an item the quest
 -- names that the guide leaves to the player.
 function Own.hereAfterOwn(s, g, q)
-	local Q = ns.QuestDB
-	if not (Q and Q.IsLoaded()) then return false end
 	local goals = guide.steps[s].goals
+	local goal = goals[g]
+	local Q, C = ns.QuestDB, Compat()
+	local qdb = Q and Q.IsLoaded()
 	for i = 1, g - 1 do
 		local other = goals[i]
-		if other.t == "collect" and other.quest == nil and other.item and Q.UsesOnly(q, other.item)
-			and goalApplies(other) and not goalDone(s, i, other) then
-			return true
+		if goalApplies(other) and not goalDone(s, i, other) then
+			if qdb and other.t == "collect" and other.quest == nil and other.item and Q.UsesOnly(q, other.item) then
+				return true
+			end
+			-- An earlier `use` goal on the same step and objective (Marla's Grave:
+			-- use Samuel's Remains before clicking the grave, #6458) holds this
+			-- goal back until the item is in the bags.
+			if other.t == "use" and other.quest == q and other.oi == goal.oi and other.item and C.GetItemCount(other.item) < 1 then
+				return true
+			end
 		end
 	end
 	return false

@@ -1528,5 +1528,6 @@ N.RegisterCrossings({
 		{ id = "rutheran-village", name = "Rut'theran Village", map = 1438, c = 1, top = 9065.3, bottom = 8437.5, left = 1523.3, right = 352.3 },
 		{ id = "wizards-sanctum-chamber", name = "Wizard's Sanctum", map = 1453, c = 0, top = -8975, bottom = -9030, left = 900, right = 840, zmin = 10, zmax = 50 },
 		{ id = "rohashi-spires", name = "Rohashi Spires", map = 2521, c = 2991, top = 3157.7, bottom = 2935.2, left = 448.7, right = -24.1, zmin = 1100, zmax = 1300, subzone = 16630 },
+		{ id = "misty-reed-strand-coast", name = "Misty Reed Strand", map = 1419, c = 0, top = -10566.7, bottom = -11158.5, left = -3586.7, right = -4591.7 },
 	},
 })
