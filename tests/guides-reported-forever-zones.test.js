@@ -537,6 +537,17 @@ test('Valanaar (Alliance): listen to Alvarion before hunting the skyhoppers', { 
 	assert.ok(take < story && story < at(list, 'skyhoppers', is('kill', 93949)));
 });
 
+// #6318 (Maazias): Blood Tithe (92679) completes at Aamelia Windfield without ticking Alvarion Windfield's story
+// line (oi2); players' recordings show nearly half of players hand in 92679 without ticking oi2, so both factions'
+// Zephras Isle guides keep that talk goal optional instead of holding up the step.
+test('Zephras Isle (#6318): Alvarion Windfield story on Blood Tithe (92679) is optional for both factions', { skip }, () => {
+	for (const guide of [ZEPHRAS_ALLIANCE, ZEPHRAS_HORDE]) {
+		const list = goals(guide);
+		const story = list[at(list, `${guide}: Alvarion story`, (g) => g.t === 'talk' && g.quest === 92679 && g.oi === 2)].goal;
+		assert.equal(story.optional, true, `${guide}: talk 252448 quest 92679.2 must be optional`);
+	}
+});
+
 
 // Final route review 0.3.6: the group branch's WANTED: Vulgara the Insatiable (93318) was handed to Danarii Bellowveil
 // after Valanaar's inn, a walk back north-west to Shen'dar and south-east again. It goes to her on the Shen'dar stop

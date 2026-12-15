@@ -113,6 +113,38 @@ emit({ idle = n, line = lines() })`);
 	assert.equal(on.idle, off.idle, '20 idle polls: the same bag reads as with the setting off');
 });
 
+test('items the active tab already collects on an open step are not duplicated as another-tab suggestions (#6222)', () => {
+	const out = run(`
+Polestar.RegisterGuide({ id = "test/active-collect", pack = "test", title = "Active Collect 1-10", category = "Leveling", minLevel = 1, maxLevel = 10,
+	steps = {
+		{ goals = { { t = "goto", map = 1429, x = 80, y = 50, r = 5 } } },
+		{ goals = { { t = "collect", item = 769, itemName = "Chunk of Boar Meat", count = 5, map = 1429, x = 50, y = 50 } } },
+	} })
+E.OpenTab("test/active-collect", true)
+stub.advance(0.6); stub.advance(0.6)
+walk(53)
+emit({ tab = lines() })`);
+	assert.deepEqual(out.tab, []);
+});
+
+test('a seen dropping creature holds an other-tab line steady across polls without dropping and re-chiming (#6222)', () => {
+	const out = run(`
+w.units.target = w.npcGUID(113)
+stub.fire("PLAYER_TARGET_CHANGED")
+at(80)
+stub.advance(0.6); stub.advance(1.1); stub.advance(1.1)
+local first = E.GetWhileHereList()[1]
+local firstSerial = first and first.appeared or false
+local changes = 0
+Polestar.On("WHILE_HERE_CHANGED", function() changes = changes + 1 end)
+for _ = 1, 5 do stub.advance(1.1) end
+local after = E.GetWhileHereList()[1]
+emit({ firstSerial = firstSerial, afterSerial = after and after.appeared or false, changes = changes })`);
+	assert.equal(typeof out.firstSerial, 'number', 'line appeared via seen nameplate');
+	assert.equal(out.afterSerial, out.firstSerial, 'same appeared serial across polls while creature stays visible');
+	assert.equal(out.changes, 0, 'no drop/re-add WHILE_HERE_CHANGED flapping');
+});
+
 test('an inside-instance collect goal pointing at the entrance stays out of While here (#5844)', () => {
 	const out = run(`
 w.itemInfo[11140] = { name = "Prison Cell Key" }

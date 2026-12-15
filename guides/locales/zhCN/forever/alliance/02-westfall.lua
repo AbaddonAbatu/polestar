@@ -93,7 +93,7 @@ return {
 	["Young Goretusks root in the fields along the road south from Saldean's to {area:108}: take their snouts on the way."] = "{npc:454}在从萨丁农场向南通往{area:108}的道路沿线田野里拱土：顺路收集它们的鼻子。",
 	-- {item:731} Goretusk Snout · {area:107} Saldean's Farm
 	-- plural, as words: Young Goretusks = {npc:454} Young Goretusk
-	["{item:731}: Young Goretusks east of {area:107}"] = "",
+	["{item:731}: Young Goretusks east of {area:107}"] = "{item:731}，击杀{area:107}东边的幼年血牙野猪获得",
 
 	-- Step 21: Sentinel Hill's tower and Thor
 	-- {area:108} Sentinel Hill · {npc:523} Thor
@@ -140,7 +140,7 @@ return {
 	-- {npc:491} Quartermaster Lewis · {zone:1453} Stormwind
 	["{npc:491}, inside: back from {zone:1453}"] = "{npc:491}，在里面：从{zone:1453}回来后找他",
 	-- {npc:8931} Innkeeper Heather · {npc:878} Scout Galiaan
-	["{npc:8931}, beside {npc:878}: the walks back from the farms"] = "",
+	["{npc:8931}, beside {npc:878}: the walks back from the farms"] = "找{npc:878}旁边的{npc:8931}绑定炉石，省得从农场一路走回来",
 	-- {npc:253092} Alba Fairmoon · {npc:878} Scout Galiaan
 	["{npc:253092}, beside {npc:878}"] = "{npc:253092}，在{npc:878}旁边",
 
@@ -211,7 +211,7 @@ return {
 	["On the way south from the {area:916} to {area:107}: Harvest Watchers (level 14-15) work the fields west of the road. Stick to them: they are the only mechanicals that count for {quest:9}, and they drop everything else here too: the isosprings, gyrostabilizers, {item:732} and sometimes a {item:255155}. Harvest Golems drop some of the parts but don't count, and the Harvest Reapers (17) are too high. {npc:573}, a level 20 rare, walks these fields: leave it alone."] = "从{area:916}沿路向南前往{area:107}，在道路西侧的田里找{npc:114}（14-15级）。只有它们计入“{quest:9}”的进度。它们还会掉落魔像同位弹簧、收割机陀螺稳定器和{item:732}，偶尔也会掉落{item:255155}。{npc:36}也掉落部分零件，但不计入任务进度。{npc:115}（17级）等级太高。田里还有一只巡逻的 20 级稀有怪{npc:573}，注意避开。",
 	-- {area:107} Saldean's Farm · {npc:573} Foe Reaper 4000
 	-- plural, as words: Harvest Watchers = {npc:114} Harvest Watcher
-	["Harvest Watchers, by {area:107} away from {npc:573}"] = "",
+	["Harvest Watchers, by {area:107} away from {npc:573}"] = "在{area:107}附近击杀看守傀儡，避开{npc:573}",
 	-- {item:814} Flask of Oil · {npc:392} Captain Grayson · {area:115} Westfall Lighthouse
 	["{item:814}: keep five for {npc:392} at the {area:115}, later on the route"] = "{item:814}：留五个，路线后面要交给{area:115}的{npc:392}",
 
@@ -234,7 +234,7 @@ return {
 	["Finish the {quest:153}"] = "凑齐{quest:153}",
 	-- {area:108} Sentinel Hill
 	-- plural, as words: Defias Smugglers = {npc:95} Defias Smuggler
-	["Still short of fifteen? Defias Smugglers and Trappers camp in the fields west of {area:108}, away from Vultros."] = "还未满15级？迪菲亚走私者和捕兽者在{area:108}西边的田野里扎营，远离乌尔图斯。",
+	["Still short of fifteen? Defias Smugglers and Trappers camp in the fields west of {area:108}, away from Vultros."] = "还没凑齐15条面罩？{area:108}西边的田里有迪菲亚走私者和迪菲亚捕兽者的营地，离乌尔图斯很远。",
 
 	-- Step 45: Sentinel Hill
 	-- {npc:266} Wiley the Black · {area:69} Lakeshire
@@ -279,7 +279,7 @@ return {
 	-- {quest:2998} Tome of Divinity
 	["Right-click the {quest:2998} he gives you"] = "在包里右键点击他给你的{quest:2998}",
 	-- {item:2589} Linen Cloth · {zone:1436} Westfall · {object:2096} Trade District
-	["{item:2589}: you have it from {zone:1436}'s Defias; if not, buy it at the Auction House in the {object:2096}"] = "",
+	["{item:2589}: you have it from {zone:1436}'s Defias; if not, buy it at the Auction House in the {object:2096}"] = "{item:2589}，打{zone:1436}的迪菲亚成员时应该已经拿到了。没有就去{object:2096}的拍卖行买",
 	-- {npc:6172} Henze Faulk · {area:86} Stone Cairn Lake
 	["{npc:6172}, by {area:86} in Elwynn, on the road to Redridge"] = "{npc:6172}，在艾尔文森林的{area:86}旁，通往赤脊山的路上",
 
@@ -347,9 +347,9 @@ return {
 	-- {npc:7232} Borgus Steelhand · {object:28027} Dwarven District · {area:442} Auberdine
 	["{npc:7232}, {object:28027}: for his brother in {area:442}"] = "{npc:7232}，{object:28027}：为了他在{area:442}的兄弟",
 	-- {npc:268568} Roy Lewells
-	["{npc:268568}, in the Park: wrapped reading material for the Royal Library"] = "",
+	["{npc:268568}, in the Park: wrapped reading material for the Royal Library"] = "在暴风城花园找{npc:268568}，把包装好的阅读材料送到皇家图书馆",
 	-- {npc:2504} Donyal Tovald · {object:2117} Stormwind Keep
-	["{npc:2504}, in {object:2117}'s Royal Library"] = "",
+	["{npc:2504}, in {object:2117}'s Royal Library"] = "{npc:2504}，在{object:2117}的皇家图书馆",
 
 	-- Step 68: Gelman Stonehand
 	["talk to the trainer"] = "与训练师交谈",

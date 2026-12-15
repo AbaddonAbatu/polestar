@@ -277,7 +277,7 @@ return {
 	-- plural, as words: Giant Eggs = {item:12207} Giant Egg
 	["Get 12 Giant Eggs"] = "获取 12 枚巨蛋",
 	-- {npc:2929} Savage Owlbeast · {zone:1425} The Hinterlands
-	["{npc:2929} (54%) in {zone:1425}, or AH."] = "",
+	["{npc:2929} (54%) in {zone:1425}, or AH."] = "在{zone:1425}击杀{npc:2929}（掉率54%），或去拍卖行购买。",
 
 	-- Step 64: Buy 20 Alterac Swiss
 	-- {item:8932} Alterac Swiss
@@ -288,7 +288,7 @@ return {
 	-- Step 65: Get 10 Zesty Clam Meat
 	-- {item:7974} Zesty Clam Meat
 	["Get 10 {item:7974}"] = "获取 10 份{item:7974}",
-	["Muckshell crabs by Theramore, or the Auction House."] = "",
+	["Muckshell crabs by Theramore, or the Auction House."] = "在塞拉摩附近击杀污壳龙虾人，或去拍卖行购买。",
 
 	-- Step 66: Accept Clamlette Surprise
 	-- {quest:6610} Clamlette Surprise
