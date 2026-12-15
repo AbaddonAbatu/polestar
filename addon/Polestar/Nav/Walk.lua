@@ -3835,6 +3835,7 @@ end
 function Nav.GetRouteGeometry()
 	if not Nav.GetTarget() or Nav.HandedOff() then return nil end
 	local T = Nav.travel
+	if T and T.CheckingBorder and T.CheckingBorder() then return nil end
 	local route = T and T.version or 0
 	local ground = Nav.CanDrawGroundApproach()
 	if not geom or geomBuilt ~= geomVersion or geomRoute ~= route or geomGround ~= ground then

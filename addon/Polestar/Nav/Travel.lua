@@ -3370,12 +3370,18 @@ function nearWalk.release(wait)
 end
 
 function nearWalk.reserve(route, straight)
-	if nearWalk.wait ~= nil or not (route and route[2] and route[2].crossing) then return end
+	-- A walk already under way can enter the search radius too. Keep
+	-- following it until the new price actually changes the plan.
+	if legsFor == nearWalk.target or nearWalk.wait ~= nil or not (route and route[2] and route[2].crossing) then return end
 	local distance = 0
-	for _, l in ipairs(route) do
+	for i, l in ipairs(route) do
 		if l.kind ~= "walk" then return end
 		local a, b = l.from, l.to
-		distance = distance + yards(a.c, a.wx, a.wy, b.c, b.wx, b.wy)
+		local step = yards(a.c, a.wx, a.wy, b.c, b.wx, b.wy)
+		-- Only hold a distant pass. A nearby tunnel can be the way down
+		-- even when the walk through it is long (Timbermaw Hold).
+		if i == 1 and step <= straight then return end
+		distance = distance + step
 	end
 	if distance <= straight * nearWalk.SLACK + nearWalk.PAD then return end
 	local wait = { pass = route[2].crossing }
@@ -3709,7 +3715,7 @@ function Travel.Replan(now)
 	-- The same way as the live route (a zone or a building crossed on the way): the live route stays and takes the
 	-- fresh plan's prices, as Travel.Remeasured does; ROUTE_CHANGED only when a price moved. Planned anew, every
 	-- crossing drew the whole route again (its layers, the walk, the strokes: ~2.5 ms each).
-	if soft and Travel.KeepSame(old, oldCi, legs, target) then
+	if soft and (Travel.KeepSame(old, oldCi, legs, target) or Travel.KeepPass(old, oldCi, legs, target, pc, px, py)) then
 		local fresh = legs
 		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
@@ -5594,6 +5600,27 @@ function Travel.KeepSame(old, i, fresh, target)
 	return cur ~= nil and cur.kind == "walk" and not cur.crossing and fresh ~= nil and fresh[1] ~= nil
 		and legsFor == target and sameWay(fresh, 1, old, i)
 end
+
+-- A plan made inside a pass starts with the rest of the walk to its
+-- far end. Replacing the checked crossing with that leg discards the
+-- bends the player is following under the mountain. Keep them through
+-- zone updates and new walking prices while the same exit is ahead.
+function Travel.KeepPass(old, i, fresh, target, pc, px, py)
+	local cur, nextWalk = old and old[i], fresh and fresh[1]
+	if not (cur and cur.kind == "walk" and cur.crossing and legsFor == target
+		and nextWalk and nextWalk.kind == "walk" and not nextWalk.crossing
+		and nextWalk.passes == cur.crossing and nextWalk.passSide == cur.side
+		and pc == cur.to.c and samePoint(cur.to, nextWalk.to) and cur.to.z == nextWalk.to.z) then return false end
+	local last, goal = old[#old].to, fresh[#fresh].to
+	if not last or not samePoint(last, goal) or last.z ~= goal.z then return false end
+	local W, to = Nav.walk, cur.to
+	if not (W and W.checkedOnly == "crossing" and W.Progress and W.CheckedAt
+		and W.CheckedAt(pc, to.wx, to.wy, to.z)) then return false end
+	local _, off = W.Progress(pc, to.wx, to.wy)
+	return off and off <= keep.OFF and sameWay(fresh, 2, old, i + 1)
+		and not Travel.RefusedTail(old, i, pc, px, py)
+end
+
 -- The live route's later walks take a fresh plan's prices for the same ends. -> true when a leg changed.
 Travel.TakePrices = takePrices
 
@@ -5619,7 +5646,7 @@ function Travel.Remeasured()
 	if not fresh then
 		if not Travel.RefusedTail(legs, ci, pc, px, py) then return false end
 		legs, ci, boarded, progressYards, board.ownMove = nil, 1, false, nil, nil
-	elseif sameWay(fresh, 1, legs, ci) then
+	elseif sameWay(fresh, 1, legs, ci) or Travel.KeepPass(legs, ci, fresh, target, pc, px, py) then
 		if not takePrices(fresh) then return false end
 	elseif owed and not Travel.RefusedTail(legs, ci, pc, px, py) then
 		-- Another way that rides to a landing whose walk into the target is

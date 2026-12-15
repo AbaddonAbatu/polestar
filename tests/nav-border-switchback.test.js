@@ -375,3 +375,95 @@ test('a previous goal cannot start the fallback pass for the next goal', () => {
 	`);
 	assert.deepEqual(result, [true, 1, 2]);
 });
+
+for (const update of ['zone', 'price']) {
+	test(`a ${update} update keeps a checked tunnel walk to the same exit while the player follows it`, () => {
+		const [result] = replay(`
+			local function crossing(mode)
+				nav.faction, nav.level = "Alliance", 60
+				local p = {c=0, map=1426, wx=-5140, wy=-2303, z=400}
+				nav.player = p
+				target = {c=0, map=1432, wx=-4812, wy=-2588, z=352, label="Goal"}
+				T.Replan()
+				local legs = assert(N.GetRoute())
+				local pass = assert(legs[2])
+				assert(pass.handmade and pass.crossing)
+				p.wx, p.wy = pass.from.wx, pass.from.wy
+				N.walk.LegPath = function() return 220, nil, true end
+				N.walk.Aim = function(c, x, y, tc, tx, ty, hand, z, stop, check)
+					N.walk.checkedOnly = check
+				end
+				T.Aim(0, p.wx, p.wy)
+				assert(T.CurrentLeg() == pass and N.walk.checkedOnly == "crossing")
+				-- Let the entrance update settle before the mid-tunnel event.
+				T:Refresh()
+				pass = assert(T.CurrentLeg())
+				assert(pass.crossing)
+				T.Aim(0, p.wx, p.wy)
+				p.wx = (pass.from.wx + pass.to.wx) / 2
+				p.wy = (pass.from.wy + pass.to.wy) / 2
+				N.walk.Progress = function() return 100, mode == "away" and 60 or 2 end
+				N.walk.CheckedAt = function(c,x,y,z)
+					return mode ~= "stale" and c == pass.to.c and x == pass.to.wx and y == pass.to.wy and z == pass.to.z
+				end
+				if mode == "floor" then target.z = target.z + 50 end
+				if "${update}" == "zone" then stub.fire("ZONE_CHANGED_NEW_AREA") else T.Remeasured() end
+				local current = assert(T.CurrentLeg())
+				assert(current.passes == pass.crossing)
+				return current == pass
+			end
+			emit({crossing("live"), crossing("away"), crossing("stale"), crossing("floor")})
+		`);
+		assert.deepEqual(result, [true, false, false, false]);
+	});
+}
+
+test('entering the local search radius does not pause a crossing already in progress', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 36
+		local x, y = -11305.879106, 721.23925
+		nav.player = {c=0, map=1436, wx=x+200, wy=y, z=136}
+		target = {c=0, map=1434, wx=x-250, wy=y, z=59.9, label="Goal"}
+		T.Replan()
+		assert(T.Active() and #calls == 0)
+		nav.player.wx = x
+		T.Replan()
+		emit({#calls, T.Active(), T.Stop() ~= nil})
+	`);
+	assert.deepEqual(result, [1, true, true]);
+});
+
+test('the map and following addons wait for the same border choice as the walker', () => {
+	const [result] = replay(`
+		local pins, trail = false, false
+		local P = Polestar.Pins
+		P.SetLayer = function(name, list) if name == "nav.route" then pins = #list > 0 end end
+		P.ClearLayer = function(name) if name == "nav.route" then pins = false end end
+		P.SetTrail = function() trail = true end
+		P.ClearTrail = function() trail = false end
+		Polestar.Set("nav.worldPins", true)
+		Polestar.Set("nav.trailDots", true)
+		N.LiveCoords = function(t) return t.map, 50, 50 end
+		nav.Compat.WorldToMap = function() return 50, 50 end
+		N.CanDrawGroundApproach = function() return true end
+		start(0, 1436, -11305.879106, 721.23925, 136, 1434, 59.9)
+		N.layers.Update()
+		local held = {pins, trail, N.API.Target().next ~= nil, N.GetRouteGeometry() ~= nil}
+		calls[1](false)
+		emit({held, {pins, trail, N.API.Target().next ~= nil, N.GetRouteGeometry() ~= nil}})
+	`);
+	assert.deepEqual(result, [[false, false, false, false], [true, true, true, true]]);
+});
+
+test('the nearby Timbermaw entrance stays available on the way from Winterspring to Felwood', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 50
+		local x, y = 6792.166363, -2236.583
+		nav.player = {c=1, map=1452, wx=x, wy=y, z=662}
+		target = {c=1, map=1448, wx=x, wy=y+250, z=563.4, label="Goal"}
+		T.Replan()
+		local legs = assert(N.GetRoute())
+		emit({#calls, legs[2].crossing, T.Active(), T.Stop() ~= nil})
+	`);
+	assert.deepEqual(result, [1, 'carbonite-felwood--winterspring', true, true]);
+});
