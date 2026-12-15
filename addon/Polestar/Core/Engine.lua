@@ -166,10 +166,11 @@ end
 local SHOPPING_LIVE_GATES = { done = true, knows = true, turnedin = true, skill = true }
 local function shoppingStepApplies(step)
 	if Own.gone(step) or not Guides.Matches(step.only, player) then return false end
-	for _, p in ipairs(step.when or NONE) do
+	if step.when == nil then return true end
+	for _, p in ipairs(step.when) do
 		if SHOPPING_LIVE_GATES[p.k] and Own.predicateFails(step, p) then return false end
 	end
-	return step.when == nil or Own.whenHolds(step)
+	return Own.whenHolds(step)
 end
 
 -- A quest is done when it is handed in (this session or flagged), or when a
