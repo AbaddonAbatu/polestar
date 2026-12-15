@@ -24463,6 +24463,18 @@
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
 			],
 			"issue": 3917
+		},
+		{
+			"id": "6368-hyjal-shroud-of-the-winter-wilds",
+			"faction": "both",
+			"at": { "quest": 92859, "goal": "turnin", "guide": "forever/50-60/mount-hyjal" },
+			"tip": "Darkwhisper Gorge is lined with level 57-61 elite demons. Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (92859, repeatable 98462) rewarding three Potions of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655), which shrink detection range for 10 minutes in Winterspring while mounted (pets do not get the shroud and must be dismissed).",
+			"note": "#5664, #6368: Mount Hyjal's entry previously sent players straight from Everlook through Darkwhisper Gorge's level 57-61 elite demons with no shrouding steps, and Horde's 50-60 route ran Shroud of the Winter Wilds (92859) only after Mount Hyjal in 07-felwood. Moved Horde's 92859 to 05-eastern-plaguelands' Everlook stop before Hyjal, added keep-potion reminders on both factions' pre-Hyjal turn-ins, added conditional 92859 pickup/collect/turn-in steps and a mouth-of-gorge Drink Potion of Winterspring Shrouding step (use 281234 optional + buff 1310655) to mount-hyjal.guide, and noted Evie Whirlbrew's shroud quest in Kalimdor 45-60 exploration.",
+			"source": [
+				{ "kind": "client", "ref": "Forever quest data: quest 92859 (minLevel 55, repeatable 98462) from Evie Whirlbrew (11188) rewards 3x Potion of Winterspring Shrouding (281234), ItemEffect SpellID 1310655 (Winterspring Shroud, aura 152)" },
+				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
+			],
+			"issue": 6368
 		}
 	]
 }

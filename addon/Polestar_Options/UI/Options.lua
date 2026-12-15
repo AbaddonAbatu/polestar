@@ -549,6 +549,9 @@ local BUILTIN = {
 		H({ kind = "toggle", key = "nav.travel", label = L["Plan travel routes"], help = L["Flights, boats and your hearthstone when they are faster. Off: the arrow points straight at the goal."],
 			search = "flight, taxi, flight path, boat, zeppelin, hearth, hearthstone, route planning, fastest way, fps, frame rate, performance, lag, stutter, cpu, slow",
 			children = {
+				H({ kind = "toggle", key = "nav.hearth", label = L["Use Hearthstone"],
+					help = L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."],
+					search = "hearth, hearthstone, inn, bind, travel" }),
 				H({ kind = "toggle", key = "nav.teleports", label = L["Class teleports"], help = L["Routes may start with a Teleport spell you know when it is faster: a mage's city teleports, a druid's Moonglade, or a shaman's Astral Recall (like a second Hearthstone). A city teleport needs a Rune of Teleportation in your bags, unless a talent does away with it (Reagent Economy)."],
 					search = "teleport, portal, mage, druid, moonglade, shaman, astral recall" }),
 				-- Nav/LiminalScroll.lua and UI/LiminalCard.lua (#4341).
@@ -1194,7 +1197,6 @@ O._lite.hiddenSections = {
 		[L["Characters"]] = true,
 	},
 	guide = {
-		[L["Dynamic Questing"]] = true,
 		[L["Level pace"]] = true,
 		[L["Step errands"]] = true,
 		[L["Along the route"]] = true,
@@ -1227,7 +1229,12 @@ O._lite.hiddenKeys = {
 	["behavior.warnClosing"] = true,
 	["behavior.trainReminder"] = true,
 	["behavior.offerClassQuests"] = true,
-	["behavior.whileHereSound"] = true,
+	["behavior.whileHereGather"] = true,
+	["behavior.whileHereOtherTabs"] = true,
+	["behavior.whileHereVendors"] = true,
+	["behavior.whileHereSellSlots"] = true,
+	["behavior.whileHereRepairPercent"] = true,
+	["behavior.whileHereStepKey"] = true,
 	["nav.liminalScroll"] = true,
 	["nav.alertSound"] = true,
 	["nav.nearbyButton"] = true,

@@ -1535,3 +1535,22 @@ test("forever/class/rogue/poisons-alliance.guide: both ways through Klaven's Tow
 		assert.doesNotMatch(text, /70-75/, `${step.title} no longer says 70-75`);
 	}
 });
+
+
+// #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
+// Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the
+// gate. Point Lorekeeper Lydros at the Dire Maul North portal (62.5, 24.9) and Hydrospawn at the East portal (64.8, 30.0).
+test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul courtyard portals instead of the Meeting Stone (#6299)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/mage/arcane-refreshment.guide');
+	const text = fs.readFileSync(file, 'utf8');
+	const diag = new Diagnostics();
+	const ast = parseGuide(text, file, diag);
+	assert.deepEqual(diag.errors, []);
+	const allGoals = ast.steps.flatMap((s) => s.goals);
+	const accept = allGoals.find((g) => g.verb === 'accept' && g.quest === 7463);
+	const collect = allGoals.find((g) => g.verb === 'collect' && g.item === 18299);
+	const turnin = allGoals.find((g) => g.verb === 'turnin' && g.quest === 7463);
+	assert.deepEqual([accept.x, accept.y], [62.5, 24.9]);
+	assert.deepEqual([collect.x, collect.y], [64.8, 30.0]);
+	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
+});
