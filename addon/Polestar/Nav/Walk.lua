@@ -23,7 +23,7 @@
 -- is urgent (sliced before the later legs' searches), and a path that lands
 -- after the player has walked on is followed from their place on it
 -- (Follow.Catch), not from where it was asked. Hand-made walks win:
--- a crossing, an approach chain past its mouth (Travel's leg.handmade), and a
+-- a crossing without a checked walk, an approach chain past its mouth, and a
 -- guide goal after a guide `goto` (the author's way in, a cave mouth) keep
 -- the straight arrow, as does a player who switches walking routes off.
 -- A routed walk with no ground answer yet supplies no compass bearing. One
@@ -1606,7 +1606,11 @@ local function ask(P, pc, px, py, flat, terminal)
 			got = matched and z and last.z and abs(last.z - z) <= 1 and last.x == gx and last.y == gy
 				and Nav.travel.UnderCover(pc, points, Walk.checkedOnly)
 		end
-		if Walk.checkedOnly and not (got and (sz ~= nil or interior) and not flat and not city.dropped and type(answer) == "table"
+		local crossing = Walk.checkedOnly == "crossing"
+		if got and crossing then
+			got = Walk.CrossingLine(points, answer, px, py, gx, gy)
+		end
+		if Walk.checkedOnly and not (got and (sz ~= nil or interior or crossing) and not flat and not city.dropped and type(answer) == "table"
 			and answer.walkChecked == true and not answer.reached and reason ~= "no safe walking route") then
 			-- A price for a detour doesn't authorize a bearing. Don't install a
 			-- partial or a walk found on a substitute floor as its live path.
@@ -3021,14 +3025,15 @@ end
 -- is never priced by a walk on another one. Hand-made walks along an approach
 -- chain, the pieces of a split walk and the last walk to a target after a
 -- guide `goto` (the arrow goes straight from the mouth) are never searched;
--- a crossing, walked straight by the arrow, is searched for its line, which
--- keeps the data's straight one when the path is more than LEG.CROSS_DETOUR
+-- a crossing is searched for its line, which keeps the data's straight
+-- one when the path is more than Walk.CROSS_DETOUR
 -- times as long, and is never priced by it. A search whose leg leaves the
 -- route is cancelled; none starts in combat, with Walk real paths off, or
 -- while Shortest Path Forever guides.
 ---------------------------------------------------------------------------
 
-local LEG = { KEEP = 32, CROSS_DETOUR = 2 } -- one local: the main chunk's are near Lua's limit
+local LEG = { KEEP = 32 }
+Walk.CROSS_DETOUR = 2
 -- [ends] = { xs, ys, n, yards, hubs, coarse (the abstract route: n 0 when it found none) } | false (no path); keys oldest first
 local legPaths, legOrder = {}, {}
 local legToken, legJob, legKey    -- the leg search in flight
@@ -3076,13 +3081,25 @@ local function legPath(from, to)
 	return e and e.n > 1 and e or nil
 end
 
+-- A route between the two ends of a pass may go all the way around the
+-- mountain. Apply the map line's detour limit to the live walk as well.
+function Walk.CrossingLine(points, answer, x, y, tx, ty)
+	if type(answer) ~= "table" or not answer.walkChecked or answer.reached or points.coarse
+		or #points < 2 or not answer.yards then return false end
+	local a, b = points[1], points[#points]
+	if a.x ~= x or a.y ~= y or b.x ~= tx or b.y ~= ty then return false end
+	if answer.yards > Walk.CROSS_DETOUR * sqrt((tx-x)^2 + (ty-y)^2) then return false end
+	for i = 2, #points do if points[i].rideFrom then return false end end
+	return true
+end
+
 -- The searched path of the walk from `from` to `to`: its yards (Find's
 -- job.yards, the drawn line's length, never its cost) and the other faction's
--- towns it enters (job.hubs; nil: none), or nil (an abstract route is none).
+-- towns it enters, plus whether it can guide a crossing. Nil for a sketch.
 function Walk.LegPath(from, to)
 	local e = legPath(from, to)
 	if not e or e.coarse then return nil end
-	return e.yards, e.hubs
+	return e.yards, e.hubs, e.checked
 end
 
 -- Leg i of the route is the last walk to a target after a guide `goto`, starting at or past it: straight.
@@ -3143,6 +3160,7 @@ local function searchLeg(P, mine, key, from, to, z, ghost)
 				local a = type(answer) == "table" and answer or nil
 				if a and type(a.yards) == "number" then yards = a.yards end
 				e = { xs = xs, ys = ys, n = n, yards = yards, hubs = hubsOf(a) }
+				e.checked = Walk.CrossingLine(points, a, from.wx, from.wy, to.wx, to.wy)
 			end
 		end
 		keepLeg(key, e)
@@ -3267,6 +3285,7 @@ pumpShapes = function()
 				local a = type(answer) == "table" and answer or nil
 				if not points.coarse and e.n > 1 and not (z and offFloor(points, z, answer)) then
 					e.coarse, e.hubs = nil, hubsOf(a)
+					e.checked = Walk.CrossingLine(points, a, from.wx, from.wy, to.wx, to.wy)
 					if a and type(a.yards) == "number" then e.yards = a.yards end
 				end
 			end
@@ -3700,7 +3719,7 @@ end
 
 -- The line of later walk leg i (or the arrow's own hand-made one) from its
 -- own search, else its abstract route; a crossing's only when it is at most
--- LEG.CROSS_DETOUR times as long as the data's straight line; or nil.
+-- Walk.CROSS_DETOUR times as long as the data's straight line; or nil.
 local function ownLine(legs, i, ci, P)
 	local leg = legs[i]
 	if i == ci and not leg.handmade then return nil end
@@ -3708,7 +3727,7 @@ local function ownLine(legs, i, ci, P)
 	local lp = legPath(leg.from, leg.to)
 	if lp and leg.handmade then
 		local dx, dy = leg.to.wx - leg.from.wx, leg.to.wy - leg.from.wy
-		if lp.yards > LEG.CROSS_DETOUR * sqrt(dx * dx + dy * dy) then return nil end
+		if lp.yards > Walk.CROSS_DETOUR * sqrt(dx * dx + dy * dy) then return nil end
 	end
 	return lp
 end

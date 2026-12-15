@@ -1,0 +1,294 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { runAddon } = require('./helpers/lua');
+
+// Keep the planner and shipped crossings. Replay the two walking searches
+// separately so a delayed answer can arrive on either side of a zone update.
+function replay(script) {
+	return runAddon({
+		stubs: ['stub_nav.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		login: true,
+		script: `
+		local N, nav = Polestar.Nav, stub.nav
+		local T, calls = N.travel, {}
+		Polestar.CharState().flags.taxiSeen = {[0]=true, [1]=true}
+		function nav.Compat.GetPlayerMapPosition() return nav.player.map end
+		local target
+		N.GetTarget = function() return target end
+		N.GetTargetWorld = function() return target.c, target.wx, target.wy, target.z end
+		N.walk = {
+			Searches = function() return true end,
+			Floor = function() return nav.player.z end,
+			Probe = function(c, x, y, tx, ty, tz, answer)
+				calls[#calls + 1] = answer
+				return {}
+			end,
+		}
+		local function start(c, map, x, y, z, goal, height)
+			nav.faction, nav.level = c == 0 and "Alliance" or "Horde", c == 0 and 36 or 33
+			nav.player = {c=c, map=map, wx=x, wy=y, z=z}
+			target = {c=c, map=goal, wx=x-250, wy=y, z=height, label="Goal"}
+			T.Replan()
+			local legs = assert(N.GetRoute())
+			assert(#legs == 3 and legs[2].crossing and #calls == 1)
+			return legs[1].to
+		end
+		local function count()
+			local legs = N.GetRoute()
+			return legs and #legs or 0
+		end
+		` + script,
+	}).emitted;
+}
+
+test('a winding checked walk stays local from Westfall into Stranglethorn and beats the crossing', () => {
+	const [result] = replay(`
+		local x, y = -11305.879106, 721.23925
+		start(0, 1436, x, y, 136, 1434, 59.9)
+		-- The 1,154 yd walk never gets farther than 333 yd from the goal.
+		-- Length alone only guarantees a distance below 702 yd.
+		calls[1](1153.54, x, y, {{x=x,y=y,z=136}, {x=x-250,y=y-333}, {x=x-250,y=y,z=59.9}})
+		if calls[2] then calls[2](1260) end
+		local first = count()
+		nav.player.map = 1434
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		local across = count()
+		nav.player.map = 1436
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		emit({first, across, count()})
+	`);
+	assert.deepEqual(result, [1, 1, 1]);
+});
+
+test('a long walk needs a checked local line on the requested floor and a slower crossing', () => {
+	for (const [radius, z, rest] of [[null, 59.9, 1260], [600, 59.9, 1260], [333, 110, 1260], [333, 59.9, 50]]) {
+		const [legs] = replay(`
+			local x, y = -11305.879106, 721.23925
+			start(0, 1436, x, y, 136, 1434, 59.9)
+			local r = ${radius ?? 'nil'}
+			calls[1](1153.54, x, y, r and {{x=x,y=y,z=136}, {x=x-250,y=y-r}, {x=x-250,y=y,z=${z}}})
+			if calls[2] then calls[2](${rest}) end
+			emit(count())
+		`);
+		assert.equal(legs, 3);
+	}
+});
+
+for (const probeFirst of [true, false]) {
+	test(`Stonetalon drops a refused Desolace approach locally when both walks fail (probe first ${probeFirst})`, () => {
+		const [result] = replay(`
+			local pin = start(1, 1442, 336.337248, 919.904079, 194, 1443, 150)
+			local function miss() T.WalkUnreachable(pin.c, pin.wx, pin.wy) end
+			if ${probeFirst} then calls[1](false) else miss() end
+			local one = count()
+			if ${probeFirst} then miss() else calls[1](false) end
+			local both = count()
+			nav.player.map = 1443
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			nav.player.map = 1442
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			-- The target side's single walk may stay. A refusal must not
+			-- bring the same pass back as a way out.
+			local back = count()
+			T.WalkUnreachable(target.c, target.wx, target.wy)
+			local refused = count()
+			nav.player.wy = nav.player.wy + 60
+			T.Replan()
+			emit({one, both, back, refused, count()})
+		`);
+		assert.deepEqual(result, [3, 0, 1, 1, 3]);
+	});
+}
+
+test('a different floor or target can still use the same pass', () => {
+	const [result] = replay(`
+		local pin = start(1, 1442, 336.337248, 919.904079, 194, 1443, 150)
+		calls[1](false)
+		T.WalkUnreachable(pin.c, pin.wx, pin.wy)
+		local both = count()
+		nav.player.z = 150
+		T.Replan()
+		local otherFloor = count()
+		nav.player.z = 194
+		target = {c=1, map=1443, wx=target.wx, wy=target.wy, z=target.z, label="New goal"}
+		T.Replan()
+		emit({both, otherFloor, count(), #calls})
+	`);
+	assert.deepEqual(result, [0, 3, 3, 2]);
+});
+
+test('a change in walking danger gives the refused crossing a new search', () => {
+	const [result] = replay(`
+		local pin = start(1, 1442, 336.337248, 919.904079, 194, 1443, 150)
+		calls[1](false)
+		T.WalkUnreachable(pin.c, pin.wx, pin.wy)
+		local both = count()
+		nav.level = nav.level + 1
+		T.Replan()
+		emit({both, count(), #calls})
+	`);
+	assert.deepEqual(result, [0, 3, 2]);
+});
+
+test('a local Badlands pass remains a useful landmark when neither search finds a path', () => {
+	const [result] = replay(`
+		local pin = start(0, 1418, -7371.2895714, -3209.411, 340, 2548, 181)
+		calls[1](false)
+		T.WalkUnreachable(pin.c, pin.wx, pin.wy)
+		T.Replan()
+		emit(count())
+	`);
+	assert.equal(result, 3);
+});
+
+test('a crossing needs a complete local path to both ends without rides', () => {
+	const [result] = runAddon({
+		stubs: ['stub_nav.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		script: `
+			local line = {{x=0,y=0}, {x=35,y=24}, {x=100,y=0}}
+			local job = {walkChecked=true, yards=112}
+			local check, results = Polestar.Nav.walk.CrossingLine, {}
+			local function sample() results[#results+1] = check(line,job,0,0,100,0) end
+			sample()
+			job.walkChecked=false; sample()
+			job.walkChecked=true; job.reached=line[2]; sample()
+			job.reached=nil; line.coarse=true; sample()
+			line.coarse=nil; line[2].rideFrom=true; sample()
+			line[2].rideFrom=nil; line[1].x=4; sample()
+			line[1].x=0; line[3].x=94; sample()
+			line[3].x=100; job.yards=201; sample()
+			emit(results)
+		`,
+	}).emitted;
+	assert.deepEqual(result, [true, false, false, false, false, false, false, false]);
+});
+
+test('a checked walk through North Gate Pass keeps its bends in both directions', () => {
+	for (const reverse of [false, true]) {
+		const [result] = replay(`
+			nav.faction, nav.level = "Alliance", 60
+			local a = {c=0, map=1426, wx=-5140, wy=-2303, z=400}
+			local b = {c=0, map=1432, wx=-4812, wy=-2588, z=352}
+			if ${reverse} then a,b=b,a end
+			target, nav.player = b,a
+			T.Replan()
+			local legs = assert(N.GetRoute())
+			local pass = assert(legs[2])
+			assert(pass.handmade and pass.crossing == "carbonite-loch-modan--dun-morogh-2")
+			local entry = pass.from
+			a.wx, a.wy = entry.wx, entry.wy
+			local mode, length, verified, results = nil, 220, true, {}
+			N.walk.LegPath = function(from, to)
+				if from == entry and to == pass.to then return length, nil, verified end
+			end
+			N.walk.Aim = function(c,x,y,tc,tx,ty,hand,z,stop,check)
+				if tx == pass.to.wx and ty == pass.to.wy then mode = hand and "manual" or check or "unchecked" end
+			end
+			local function sample()
+				mode = nil
+				T.Aim(0, a.wx, a.wy)
+				results[#results+1] = mode or "absent"
+			end
+			sample()
+			verified=false
+			sample()
+			verified=true
+			length=560
+			sample()
+			length=220
+			pass.step="chain"
+			sample()
+			emit(results)
+		`);
+		assert.deepEqual(result, ['crossing', 'manual', 'manual', 'manual']);
+	}
+});
+
+test('a measured approach on the ridge above the Dun Morogh pass keeps its near entrance', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 1
+		local p = {c=0, map=1426, wx=-5451.441492, wy=-2591.109898, z=508}
+		nav.player = p
+		target = {c=0, map=1432, wx=p.wx, wy=p.wy-250, z=346.2, label="Goal"}
+		T.Replan()
+		local first = assert(T.CurrentLeg())
+		assert(count() == 3)
+		N.walk.Progress = function() return 249.7, 2.1 end
+		N.walk.Left = function() return 1065.3 end
+		N.walk.Aim = function() end
+		p.wx, p.wy, p.z = -5586.4, -2492.1, 468
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		local kept = T.CurrentLeg() == first
+		p.wx, p.wy = first.to.wx, first.to.wy
+		T.Aim(p.c, p.wx, p.wy)
+		emit({kept, T.CurrentLeg().passes or false})
+	`);
+	assert.deepEqual(result, [true, 'carbonite-loch-modan--dun-morogh']);
+});
+
+test('refreshing a route at the Thunder Bluff north lift keeps the current ride until the player steps off', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Horde", 1
+		local p = {c=1, map=1456, wx=-1099.714475, wy=-291.902298, z=160}
+		nav.player = p
+		function nav.Compat.GetPlayerUnitPosition() return p.wx, p.wy, p.z, p.c end
+		target = {c=1, map=1412, wx=-922.93778, wy=-468.678993, z=-39.7, label="Goal"}
+		T.Replan()
+		calls[1](873, p.wx, p.wy)
+		calls[2](369)
+		assert(count() == 1)
+		local lift = {kind="lift", side="top", wx=-1040.6, wy=-49, z=140.5, endZ=69.1, along=391, r=5}
+		assert(T.SplitWalk(1, target.wx, target.wy, {lift}, 870))
+		N.walk.Passed = function() return true end
+		p.wx, p.wy, p.z = lift.wx, lift.wy, lift.z
+		T.Aim(p.c, p.wx, p.wy)
+		local ride = T.CurrentLeg()
+		assert(ride.kind == "lift")
+		stub.now = stub.now + 31
+		T:Refresh()
+		local tick = T.CurrentLeg() == ride
+		p.z = lift.endZ
+		T.Remeasured()
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		local landing = T.CurrentLeg() == ride
+		if landing then
+			T.Aim(p.c, p.wx, p.wy)
+			p.wy = p.wy - 35
+			T.Aim(p.c, p.wx, p.wy)
+		end
+		emit({tick, landing, T.CurrentLeg().kind})
+	`);
+	assert.deepEqual(result, [true, true, 'walk']);
+});
+
+for (const accepted of [true, false]) {
+	test(`combat ending retries an unavailable border walk once (accepted ${accepted})`, () => {
+		const [result] = replay(`
+			local ask = N.walk.Probe
+			nav.Compat.InCombat = function() return stub.inCombat end
+			N.walk.Probe = function(...)
+				if stub.inCombat then return nil end
+				return ask(...)
+			end
+			local x, y = -11305.879106, 721.23925
+			nav.faction, nav.level = "Alliance", 36
+			nav.player = {c=0, map=1436, wx=x, wy=y, z=136}
+			target = {c=0, map=1434, wx=x-250, wy=y, z=59.9, label="Goal"}
+			stub.inCombat = true
+			T.Replan()
+			stub.advance(.15)
+			local before, blocked = count(), #calls
+			stub.inCombat = false
+			stub.fire("PLAYER_REGEN_ENABLED")
+			T:Refresh()
+			if calls[1] then calls[1](${accepted ? '310' : 'false'}, x, y) end
+			for i = 1, 10 do stub.advance(.1); T:Refresh() end
+			emit({before, blocked, #calls, count()})
+		`);
+		assert.deepEqual(result, [3, 0, 1, accepted ? 1 : 3]);
+	});
+}
