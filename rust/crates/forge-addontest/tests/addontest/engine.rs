@@ -3132,13 +3132,7 @@ AddRecords("quests", {
 		"#
 	.replace("{DB}", &format!("{}{db}", forge_addontest::questdb::ADD_RECORDS_LUA));
 	let out = run(Run { guides: &guides, full: true, script: &script, ..Default::default() });
-	assert_eq!(
-		json!(out),
-		json!([
-			[1, "active", "active", "active", "pending", "pending"],
-			[2, "done", "done", "done", "done", "done"],
-		])
-	);
+	assert_eq!(json!(out), json!([[1, "active", "active", "active", "pending", "pending"], [2, "done", "done", "done", "done", "done"],]));
 }
 
 #[test]
