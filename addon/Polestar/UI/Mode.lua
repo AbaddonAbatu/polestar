@@ -28,7 +28,7 @@ Mode.SPECS = {
 			{ on = true, text = L["Quest automation and action/target buttons"] },
 			{ on = true, text = L["Spell rank, trainer, riding and rare alerts"] },
 			{ on = true, text = L["Gear advice, reward scoring and bag helpers"] },
-			{ on = true, text = L["Dynamic Questing, Lookup and Group Finder"] },
+			{ on = true, text = L["Lookup, Group Finder and Free mode"] },
 		},
 	},
 	{
@@ -39,7 +39,7 @@ Mode.SPECS = {
 		items = {
 			{ on = true, text = L["Routes, guide window and step list"] },
 			{ on = true, text = L["Arrow, real terrain pathing and map lines"] },
-			{ on = true, text = L["Dungeons, Attunements and guide map pins"] },
+			{ on = true, text = L["Dynamic Questing, Dungeons and Attunements"] },
 			{ on = false, text = L["No quest automation or action buttons"] },
 			{ on = false, text = L["No spell rank, trainer, riding or rare alerts"] },
 			{ on = false, text = L["No QoL, gear advice, Lookup or extras"] },

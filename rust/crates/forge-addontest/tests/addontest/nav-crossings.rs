@@ -1135,4 +1135,42 @@ fn a_target_whose_walking_map_chunk_lies_in_an_unconnected_neighbouring_zone_sta
 	assert_eq!(out, json!(["fly:64", "walk:1447", "portal:1447", "walk:1447"]));
 }
 
+// #6481, #6444: Blasted Lands' eastern Swamp-coast strip (including swamp-of-sorrows--blasted-lands-misty-reed-strand's
+// Blasted Lands end at 71.59,14.68) sits behind coastal cliffs from Nethergarde Keep and Serpent's Coil, so overland
+// routes into Swamp of Sorrows must use the road pass near Stonard while Swamp routes to the coast still cross the beach.
+#[test]
+fn blasted_lands_overland_routes_to_swamp_of_sorrows_take_the_road_pass_not_misty_reed_cliffs_6481() {
+	let out = run_raw(
+		r#"
+		local N = Polestar.Nav
+		N.danger.ZoneAt = function(c, wx, wy)
+			if c == 0 and math.abs(wx + 10894.6) < 50 and math.abs(wy + 3645.0) < 50 then return 1419 end
+		end
+		local function legs(from, to)
+			local res = {}
+			for _, l in ipairs(N.PlanRoute({
+				c = 0, map = from.map, wx = from.wx, wy = from.wy,
+				target = to, faction = 1, level = 51, speed = 7,
+			}) or {}) do
+				res[#res + 1] = l.crossing or l.kind
+			end
+			return res
+		end
+		local swampTarget = { c = 0, map = 1435, wx = -10457, wy = -3279.2, label = "Jarquia" }
+		local marshCoast = { c = 0, map = 1435, wx = -10894.6, wy = -3645.0, label = "Marsh Flesheater" }
+		emit({
+			serpent = legs({ map = 1419, wx = -11417.1, wy = -3455.7 }, swampTarget),
+			nethergarde = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, swampTarget),
+			fromSwamp = legs({ map = 1435, wx = -10457, wy = -3279.2 }, marshCoast),
+			coastZone = N.travel.ZoneOf(1419, 0, -10894.5, -3639.9),
+			nethergardeZone = N.travel.ZoneOf(1419, 0, -11112.2, -3435.7),
+		})"#,
+	);
+	assert_eq!(out["serpent"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
+	assert_eq!(out["nethergarde"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
+	assert_eq!(out["fromSwamp"], json!(["walk", "swamp-of-sorrows--blasted-lands-misty-reed-strand", "walk"]));
+	assert_eq!(out["coastZone"], "misty-reed-strand-coast");
+	assert_eq!(out["nethergardeZone"], 1419);
+}
+
 // KEPT IN JS:

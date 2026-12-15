@@ -2882,6 +2882,46 @@
 			"issue": 1575
 		},
 		{
+			"id": "report-to-goldshire-after-echo-ridge-hand-in",
+			"faction": "Alliance",
+			"at": {
+				"quest": 54,
+				"goal": "accept",
+				"guide": "forever/alliance/human/01-elwynn-forest"
+			},
+			"follows": {
+				"quest": 21,
+				"goal": "turnin"
+			},
+			"note": "Northshire Abbey, the stop after Echo Ridge Mine: Marshal McBride (197) takes Skirmish at Echo Ridge (21) and gives both of its follow-ups, Report to Goldshire (54) and The Adventurer (96627). Brother Paxton's optional hand-in of the Nibbled-On Book (91741) sat between the hand-in and the two accepts, and Paxton (951) stands about 37 yd from McBride: McBride, Paxton, McBride for a player carrying the book. Report to Goldshire goes right after McBride's hand-in (the-adventurer-after-report-to-goldshire moves the other), so Paxton comes after McBride is done. The Abbey's two earlier hand-ins of the book stay where they are.",
+			"source": [
+				{
+					"kind": "pfquest",
+					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
+				}
+			]
+		},
+		{
+			"id": "the-adventurer-after-report-to-goldshire",
+			"faction": "Alliance",
+			"at": {
+				"quest": 96627,
+				"goal": "accept",
+				"guide": "forever/alliance/human/01-elwynn-forest"
+			},
+			"follows": {
+				"quest": 54,
+				"goal": "accept"
+			},
+			"note": "See report-to-goldshire-after-echo-ridge-hand-in: The Adventurer (96627), McBride's second follow-up, goes right after Report to Goldshire (54), ahead of Brother Paxton's optional hand-in.",
+			"source": [
+				{
+					"kind": "pfquest",
+					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
+				}
+			]
+		},
+		{
 			"id": "a-fix-elwynn-narf-from-5",
 			"faction": "Alliance",
 			"at": { "quest": 91752, "goal": "objective", "objective": 1, "guide": "forever/alliance/human/01-elwynn-forest" },
@@ -24465,44 +24505,16 @@
 			"issue": 3917
 		},
 		{
-			"id": "report-to-goldshire-after-echo-ridge-hand-in",
-			"faction": "Alliance",
-			"at": {
-				"quest": 54,
-				"goal": "accept",
-				"guide": "forever/alliance/human/01-elwynn-forest"
-			},
-			"follows": {
-				"quest": 21,
-				"goal": "turnin"
-			},
-			"note": "Northshire Abbey, the stop after Echo Ridge Mine: Marshal McBride (197) takes Skirmish at Echo Ridge (21) and gives both of its follow-ups, Report to Goldshire (54) and The Adventurer (96627). Brother Paxton's optional hand-in of the Nibbled-On Book (91741) sat between the hand-in and the two accepts, and Paxton (951) stands about 37 yd from McBride: McBride, Paxton, McBride for a player carrying the book. Report to Goldshire goes right after McBride's hand-in (the-adventurer-after-report-to-goldshire moves the other), so Paxton comes after McBride is done. The Abbey's two earlier hand-ins of the book stay where they are.",
+			"id": "6368-hyjal-shroud-of-the-winter-wilds",
+			"faction": "both",
+			"at": { "quest": 92859, "goal": "turnin", "guide": "forever/50-60/mount-hyjal" },
+			"tip": "Darkwhisper Gorge is lined with level 57-61 elite demons. Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (92859, repeatable 98462) rewarding three Potions of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655), which shrink detection range for 10 minutes in Winterspring while mounted (pets do not get the shroud and must be dismissed).",
+			"note": "#5664, #6368: Mount Hyjal's entry previously sent players straight from Everlook through Darkwhisper Gorge's level 57-61 elite demons with no shrouding steps, and Horde's 50-60 route ran Shroud of the Winter Wilds (92859) only after Mount Hyjal in 07-felwood. Moved Horde's 92859 to 05-eastern-plaguelands' Everlook stop before Hyjal, added keep-potion reminders on both factions' pre-Hyjal turn-ins, added conditional 92859 pickup/collect/turn-in steps and a mouth-of-gorge Drink Potion of Winterspring Shrouding step (use 281234 optional + buff 1310655) to mount-hyjal.guide, and noted Evie Whirlbrew's shroud quest in Kalimdor 45-60 exploration.",
 			"source": [
-				{
-					"kind": "pfquest",
-					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
-				}
-			]
-		},
-		{
-			"id": "the-adventurer-after-report-to-goldshire",
-			"faction": "Alliance",
-			"at": {
-				"quest": 96627,
-				"goal": "accept",
-				"guide": "forever/alliance/human/01-elwynn-forest"
-			},
-			"follows": {
-				"quest": 54,
-				"goal": "accept"
-			},
-			"note": "See report-to-goldshire-after-echo-ridge-hand-in: The Adventurer (96627), McBride's second follow-up, goes right after Report to Goldshire (54), ahead of Brother Paxton's optional hand-in.",
-			"source": [
-				{
-					"kind": "pfquest",
-					"ref": "quests.json 21 Skirmish at Echo Ridge ends at Marshal McBride (197); 54 and 96627 start at him, both pre 21; 91741 ends at Brother Paxton (951); npcs.json 197 at Elwynn 48.92,41.61, 951 at 49.61,40.41"
-				}
-			]
+				{ "kind": "client", "ref": "Forever quest data: quest 92859 (minLevel 55, repeatable 98462) from Evie Whirlbrew (11188) rewards 3x Potion of Winterspring Shrouding (281234), ItemEffect SpellID 1310655 (Winterspring Shroud, aura 152)" },
+				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
+			],
+			"issue": 6368
 		}
 	]
 }
