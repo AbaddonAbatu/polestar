@@ -1944,3 +1944,33 @@ fn felwood_to_talonbranch_glade_without_its_flight_path_walks_instead_of_flying_
 	assert_eq!(out["xrRoute"], "walk", "must not walk to unlearned Crossroads FP, fly to Ratchet, and walk back: {out}");
 	assert!(out["fastFly"].as_str().unwrap_or("").contains("fly>26>28"), "a flight faster than walking still flies: {out}");
 }
+
+// #6156: an Alliance character in Durotar heading to Azshara (or a Horde character outside Stormwind) must never
+// walk through the other faction's capital city as transit, while starting or ending inside that city still plans.
+#[test]
+fn enemy_capital_cities_are_never_used_as_transit_6156() {
+	let out = run_real(
+		r#"
+		local N = Polestar.Nav
+		local function mapsFor(faction, map, wx, wy, target)
+			local legs = N.PlanRoute({ c = map == 1429 and 0 or 1, map = map, wx = wx, wy = wy, target = target, faction = faction, level = 50, speed = 7 })
+			local seen = {}
+			for _, leg in ipairs(legs or {}) do
+				if leg.to and leg.to.map then seen[#seen + 1] = leg.to.map end
+			end
+			return table.concat(seen, ",")
+		end
+		local azshara = { c = 1, map = 1447, wx = 3920, wy = -5440, label = "Ogtinc" }
+		local swGoal = { c = 0, map = 1453, wx = -8830, wy = 620, label = "Stormwind" }
+		emit({
+			allianceDurotar = mapsFor(1, 1411, 1148.8, -4293.2, azshara),
+			hordeDurotar = mapsFor(2, 1411, 1148.8, -4293.2, azshara),
+			allianceOutOfOrg = mapsFor(1, 1454, 1500, -4400, azshara),
+			hordeIntoSw = mapsFor(2, 1429, -9200, 350, swGoal),
+		})"#,
+	);
+	assert!(!out["allianceDurotar"].as_str().unwrap_or("").split(',').any(|m| m == "1454"), "Alliance in Durotar must not transit Orgrimmar: {out}");
+	assert!(out["hordeDurotar"].as_str().unwrap_or("").split(',').any(|m| m == "1454"), "Horde in Durotar still walks through Orgrimmar: {out}");
+	assert!(!out["allianceOutOfOrg"].as_str().unwrap_or("").is_empty(), "Alliance starting inside Orgrimmar still plans a way out: {out}");
+	assert!(out["hordeIntoSw"].as_str().unwrap_or("").split(',').any(|m| m == "1453"), "Horde targeting inside Stormwind still plans a way in: {out}");
+}

@@ -203,23 +203,23 @@ step Stratholme: the Baron in 45 minutes
   turnin 8945 @26.5,10.4 live  -- Ysida Harmon, in the Baron's room
   accept 8946 @26.5,10.4 live  -- she gives you her locket
 
-step Lhara
+step Enchanted Leather
   when group 8945
   only Alliance
   when !turnedin 8947
   when !has 12810 x20
-  zone Elwynn Forest
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
-  buy 12810 x20 npc 14846 @41.2,69.7 live  -- Enchanted Leather
+  auction 12810 x20 either
+  buy 12810 x20 npc 14846 @41.2,69.7 map 1429 live either  -- Enchanted Leather (Lhara, Darkmoon Faire)
 
-step Lhara
+step Enchanted Leather
   when group 8945
   only Horde
   when !turnedin 8947
   when !has 12810 x20
-  zone Mulgore
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
-  buy 12810 x20 npc 14846 @37.4,44.9 live  -- Enchanted Leather
+  auction 12810 x20 either
+  buy 12810 x20 npc 14846 @37.4,44.9 map 1412 live either  -- Enchanted Leather (Lhara, Darkmoon Faire)
 
 step Anthion Harmon: Anthion's Strange Request
   when group 8945

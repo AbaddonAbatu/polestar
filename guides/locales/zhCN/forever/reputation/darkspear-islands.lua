@@ -47,7 +47,8 @@ return {
 	-- Step 6: Horde Warbringer (30-39)
 	-- {npc:15350} Horde Warbringer · {quest:98887} Conflict at Darkspear Islands · {area:391} Merchant Coast · {zone:1413} Barrens · {zone:1454} Orgrimmar · {zone:1456} Thunder Bluff · {zone:1458} Undercity · {area:321} Hammerfall · {zone:1459} Alterac Valley · {zone:2524} Darkspear Islands
 	["The {npc:15350} pays 150 reputation for 3 Darkspear Islands Marks of Honor once per character ({quest:98887}), then 100 for every 3 more. One stands here at the {area:391}, beside the portal; others at Mor'shan in the north of the {zone:1413}, in {zone:1454}, {zone:1456} and the {zone:1458}, at {area:321} and by the {zone:1459} gate. You can carry at most 30 {zone:2524} marks."] = "",
-	["Darkspear Islands Marks of Honor: play games"] = "暗矛群岛荣誉奖章：参加战场对局",
+	-- {zone:2524} Darkspear Islands
+	["Queue for the {zone:2524} battleground: earn 3 Darkspear Islands Marks of Honor"] = "",
 
 	-- Step 7: Horde Warbringer (40-49)
 	-- {npc:15350} Horde Warbringer · {quest:98889} Conflict at Darkspear Islands · {area:391} Merchant Coast · {zone:1413} Barrens · {zone:1454} Orgrimmar · {zone:2524} Darkspear Islands
@@ -189,6 +190,7 @@ return {
 	["{npc:263569}: Exalted rewards"] = "{npc:263569}：崇拜奖励",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Darkspear Islands Marks of Honor: play games"] = "暗矛群岛荣誉奖章：参加战场对局",
 	-- ["Neutral to Friendly is 3000 reputation. Forever has not said how much a game pays by itself; the sure part is the Brigadier General's 100 for every 3 marks, which is one win, so at most 30 wins from Neutral even before the games' own reputation. Each new bracket (40, 50, 60) brings a new first win for {npc:275273} (200) and a new first mark quest (150)."] = "中立到友善需要3000声望。无限尚未说明每场战场本身奖励多少；确定的是准将每收3枚奖章奖励100，而赢一场就能获得3枚，因此即使不计战场本身声望，从中立开始也最多需30场胜利。每进入新的等级段（40、50、60），都能重新完成{npc:275273}的首次胜利任务（200）及首次奖章任务（150）。",
 	-- ["Neutral to Friendly is 3000 reputation. Forever has not said how much a game pays by itself; the sure part is the Warbringer's 100 for every 3 marks, which is one win, so at most 30 wins from Neutral even before the games' own reputation. Each new bracket (40, 50, 60) brings a new first win for {npc:275276} (200) and a new first mark quest (150)."] = "中立到友善需要3000声望。无限尚未说明每场战场本身奖励多少；确定的是战争使者每收3枚奖章奖励100，而赢一场就能获得3枚，因此即使不计战场本身声望，从中立开始也最多需30场胜利。每进入新的等级段（40、50、60），都能重新完成{npc:275276}的首次胜利任务（200）及首次奖章任务（150）。",
 	-- ["Revered to Exalted is 21000 reputation, half the climb. Revered opens the weapons for levels 28, 38, 48 and 58: {item:271924} (two-handed axe), {item:271928} (dagger), {item:271936} and {item:271932} (off-hand), 1g44s to 37g15s."] = "从崇敬到崇拜需要21000声望，占整个冲声望过程的一半。崇敬后可购买28、38、48和58级的武器：{item:271924}（双手斧）、{item:271928}（匕首）、{item:271936}和{item:271932}（副手），价格1金币44银币至37金币15银币。",
