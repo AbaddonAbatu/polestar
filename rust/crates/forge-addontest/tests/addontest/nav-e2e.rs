@@ -4884,6 +4884,43 @@ fn goldshire_the_upstairs_trainer_is_not_reached_from_the_inn_floor_below() {
 	assert!(f(&out["distance"]) > 30.0, "walk around to the stairs: {out}");
 }
 
+#[test]
+fn t_6501_banethil_room_changes_stay_below_ground_even_after_tracking_the_floor() {
+	skip_unless_ready!();
+	for (name, start, goal) in [
+		("Oben to Lynessa", "9745.790625, 1528.9341326", "44.63, 58.87, 'Lynessa', nil, nil, 1257.4"),
+		("Oben to Rageclaw", "9745.790625, 1528.9341326", "45.53, 58.58, 'Rageclaw', 'e', nil, 1257.3"),
+		("Rageclaw to Oben", "9843.19125, 1496.3474702", "44.89, 61.45, 'Oben', nil, nil, 1280.4"),
+		("Fangs to Raven Claw", "9844.54875, 1555.9199624", "45.61, 57.35, 'Raven Claw', 'e', nil, 1278.8"),
+		("Raven Claw to Oben", "9884.934375, 1492.2741374", "44.89, 61.45, 'Oben', nil, nil, 1280.4"),
+	] {
+		let script = r#"
+			w.faction = "Alliance"
+			w.race, w.raceName, w.indoors = "NightElf", "Night Elf", true
+			w.setLevel(10)
+			local x,y = __START__
+			place(1438,x,y,0)
+			stub.advance(1)
+			N.Sample()
+			for i = 1,20 do N.walk.Track(1,x,y); stub.advance(0.05) end
+			N.SetTarget(1438, __GOAL__)
+			local r = flatFollow(1,x,y,150,5)
+			r.height = C.PlayerHeight()
+			r.floor = N.walk.Floor(1, select(2, C.GetPlayerWorldPosition()))
+			local _,_,_,z = N.GetTargetWorld()
+			r.goal = z
+			emit(r)"#
+			.replace("__START__", start)
+			.replace("__GOAL__", goal);
+		let out = run(&[FLAT_FOLLOW, &script].concat(), true);
+		assert_eq!(out["height"], "zero", "{name}: {out}");
+		assert!(out["arrived"].as_f64().is_some(), "{name}: {out}");
+		assert_eq!(out["outs"], 0, "{name}: never follow the path out: {out}");
+		let floor = out["floor"].as_f64().unwrap_or(-1.0);
+		assert!((floor - out["goal"].as_f64().unwrap()).abs() < 5.0, "{name}: finish on the room's floor: {out}");
+	}
+}
+
 /// #3449 (0.4.2, every Night Elf): at Ban'ethil Barrow Den's mouth, the step to the Chest of the Raven Claw (in the
 /// den's lower east room, 64 yd off and 50 yd down) showed "Follow the path out" and a bearing that swung back and
 /// forth; the chest was never reached. With no height from the client, the walk into the den (the walking maps join

@@ -394,6 +394,9 @@ function Nav.RegisterCrossings(d)
 		local z = zoneInfo[a]
 		if z then touched[z.c] = true end
 	end
+	local function sameFloor(a, b)
+		return a.z and a.z == b.z and a.c == b.c and a.map == b.map and a.wx == b.wx and a.wy == b.wy
+	end
 	for _, ch in ipairs(d.chains or {}) do
 		if type(ch) == "table" and type(ch.nodes) == "table" and #ch.nodes >= 2 and not crossIds[ch.id or ch] then
 			crossIds[ch.id or ch] = true
@@ -402,6 +405,30 @@ function Nav.RegisterCrossings(d)
 				local n = node(e)
 				n.caption, n.back, n.chain, n.idx, n.alone = e.caption, e.back, chain, k, e.alone == true or nil
 				chain.nodes[k] = n
+			end
+			-- A fork belongs to both branches, even when neither endpoint is at
+			-- the fork (#6501). Reuse its vertex, so there is no zero-yard step.
+			-- Keep doors separate. A cave must share its entrance. Two open
+			-- paths (Darkcloud Pinnacle) must name the same place.
+			local ends = chain.open == "both" and 1 or 0
+			for _, other in ipairs(chains) do
+				if other.open == chain.open and (ends == 0 and sameFloor(chain.nodes[1], other.nodes[1])
+					or ends == 1 and chain.name and chain.name == other.name) then
+					for k = 2, #chain.nodes - ends do
+						local nd = chain.nodes[k]
+						for j = 2, #other.nodes - ends do
+							local o = other.nodes[j]
+							if sameFloor(nd, o) then
+								nd.junction = o.junction or o
+								if ends == 1 then
+									chain.joined, other.joined = chain.joined or {}, other.joined or {}
+									chain.joined[other], other.joined[chain] = true, true
+								end
+								break
+							end
+						end
+					end
+				end
 			end
 			chains[#chains + 1] = chain
 		end
@@ -882,6 +909,25 @@ local function insideChain(c, wx, wy, z, loose, floors)
 	return best
 end
 
+-- At a fork on a high ledge the nearest open end in XY can still be on
+-- top of the cliff. For an unpriced walk to or from the valley, use the
+-- foot of the climb if it is a better height match by more than a floor.
+function Travel.WrongEnd(nd, inside, z)
+	local ch = nd.chain
+	if not (z and nd.z and inside and ch.joined and (inside.chain == ch or ch.joined[inside.chain])) then return false end
+	local gap = math.abs(nd.z - z) - 20
+	if gap <= 0 then return false end
+	local function nearer(nodes)
+		local a, b = nodes[1].z, nodes[#nodes].z
+		return (a and math.abs(a-z) < gap) or (b and math.abs(b-z) < gap)
+	end
+	if nearer(ch.nodes) then return true end
+	for other in pairs(ch.joined) do
+		if nearer(other.nodes) then return true end
+	end
+	return false
+end
+
 -- Walking from crossing end `e` to its partner: its data caption, else
 -- "Walk to <zone>" (0.3.7; it read "Go to <zone>", the Journey's twice
 -- over: the walk to the crossing and the walk across it). `ride`: the
@@ -1208,7 +1254,7 @@ local function planBody(p, S)
 				for k, nd in ipairs(nodes) do
 					if covered[nd.c] then
 						local mouth = k == 1 or (k == #nodes and ch.open == "both")
-						chainV[nd] = add(mouth and CHAIN or DARK, nd.c, nd.wx, nd.wy, nd, nd.map, nd)
+						chainV[nd] = chainV[nd.junction] or add(mouth and CHAIN or DARK, nd.c, nd.wx, nd.wy, nd, nd.map, nd)
 					end
 				end
 			end
@@ -1339,20 +1385,23 @@ local function planBody(p, S)
 			if nodes[nd.idx - 1] then fn(chainV[nodes[nd.idx - 1]]) end
 			if nodes[nd.idx + 1] then fn(chainV[nodes[nd.idx + 1]]) end
 		end
-		-- Chains that share their way in (Ban'ethil Barrow Den's three, the Stormrage dens' two) list the same nodes: a
+		-- Chains that share their way in (Ban'ethil Barrow Den and the Stormrage dens) list the same nodes: a
 		-- start or target at one is at each, so a walk to a sibling branch goes on down, never out by the mouth and in
 		-- again round and round (#3449).
 		local function twins(nd, fn)
 			for _, ch in ipairs(chains) do
 				for _, o in ipairs(ch.nodes) do
-					if o.c == nd.c and o.wx == nd.wx and o.wy == nd.wy and o.z == nd.z and chainV[o] then near(o, fn) end
+					if chainV[o] and chainV[o] == chainV[nd] then near(o, fn) end
 				end
 			end
 		end
 		-- On the arrow's live walk to the target (p.liveLeft), a start inside a chain walks on by it alone (below).
 		if startIn and type(p.liveLeft) ~= "number" then twins(startIn, function(v) link(1, v) end) end
 		if targetIn then twins(targetIn, function(v) link(v, 2) end) end
-		if startIn and targetIn and startIn.chain == targetIn.chain then link(1, 2) end
+		-- Sharing a path does not give line of sight around its bends.
+		if startIn and targetIn and startIn.chain == targetIn.chain
+			and math.abs(startIn.idx - targetIn.idx) <= 1 and not p.noDirect
+			and (not p.z or not tg.z or math.abs(p.z - tg.z) <= 20) then link(1, 2) end
 		-- A dock inside a chain (the Deeprun Tram's Stormwind end, down its building past the door, #1242) is
 		-- reached like an inside target: through its nearest node and that node's neighbours only. Which node is the
 		-- data's alone (the dock's spot and floor, the chains): worked out once per dock (Travel.dockChain, emptied
@@ -1872,6 +1921,10 @@ local function planBody(p, S)
 				local ly = lw and lw[u] and lw[u][v]
 				if ly then
 					straight(u, v, ly / speed, du, tu)
+				elseif (v == 2 and vkind[u] == CHAIN and Travel.WrongEnd(vref[u], startIn, tg.z))
+					or (u == 1 and vkind[v] == CHAIN and Travel.WrongEnd(vref[v], targetIn, p.z))
+					or (vkind[u] == CHAIN and vkind[v] == CHAIN and Travel.WrongEnd(vref[u], vref[v], vref[v].z)) then
+					-- An estimate across a cliff would skip the climb.
 				else
 					local dx, dy = vx[v] - xu, vy[v] - yu
 					local d = sqrt(dx * dx + dy * dy)
@@ -2187,6 +2240,12 @@ local function planBody(p, S)
 		return point(nil, vc[w], vx[w], vy[w])
 	end
 
+	local inside = startIn and targetIn
+	if inside then
+		for k = 2, #chain - 1 do
+			if vkind[chain[k]] ~= DARK then inside = nil; break end
+		end
+	end
 	-- Caption for walking to waypoint w, coming from vertex `before`, going on to `after`.
 	local function waypointLabel(before, w, after)
 		local nd = vref[w]
@@ -2204,6 +2263,7 @@ local function planBody(p, S)
 			inward = pv.idx < nd.idx
 		end
 		if inward then return nd.caption or L["Follow the path"] end
+		if inside then return L["Follow the path"] end
 		return nd.back or L["Follow the path out"]
 	end
 
@@ -2369,7 +2429,8 @@ local function planBody(p, S)
 	while #legs > 1 and legs[1].kind == "walk" do
 		local first = legs[1]
 		local reach = first.radius or SKIP_WALK
-		if reach < SKIP_WALK then reach = SKIP_WALK end
+		-- A short turn in a tunnel can be the only way around a wall.
+		if first.step ~= "chain" and reach < SKIP_WALK then reach = SKIP_WALK end
 		local to = first.to
 		local d = yards(p.c, p.wx, p.wy, to.c, to.wx, to.wy)
 		if d >= reach then break end
@@ -3204,9 +3265,94 @@ function Travel.CorpseGround(route, target, c, x, y, z, tx, ty, tz, W)
 	if not finished and not job then r.x = nil end -- search unavailable, not a refusal
 end
 
+-- An unmarked room can lie under the same hill as a marked branch (#6501).
+-- If the proposed walk would leave by the door, check the local walk first,
+-- in either direction. A straight estimate or a path on the roof cannot win.
+function Travel.InteriorWalk(p, target, route, W)
+	local tg = p.target
+	-- The planner already preferred the live walk. Keep the floor check
+	-- on that single leg, including a replan at a zone or room boundary.
+	if p.liveLeft and route and route[1] and not route[2] and route[1].kind == "walk"
+		and not p.noDirect and W and type(W.checkedOnly) == "number" and W.CheckedAt(p.c, tg.wx, tg.wy, tg.z) then
+		route[1].interiorMouth = W.checkedOnly
+		route[1].handmade = nil
+		return route
+	end
+	if not (W and W.Probe and W.Searches and route and route[2] and p.c == tg.c and p.map == tg.map
+		and tg.z and (p.z or (p.floors and p.floors[1])) and not p.place and not tg.place
+		and not p.noDirect and not p.walkOnly and #p.walkHooks == 0
+		and (p.wx-tg.wx)^2 + (p.wy-tg.wy)^2 < nearWalk.CROSS^2) then return route end
+	local door
+	for _, l in ipairs(route) do
+		if l.kind ~= "walk" or l.crossing or l.transport or (l.step and l.step ~= "chain") then return route end
+		if l.to.idx == 1 then door = l.to end
+	end
+	if not (door and door.z and tg.z < door.z - 10 and W.Searches(p.c))
+		or (W.FollowsGoto and W.FollowsGoto(target)) then return route end
+	local a = insideChain(p.c, p.wx, p.wy, p.z, nil, p.floors)
+	local b = insideChain(tg.c, tg.wx, tg.wy, tg.z)
+	if (a and b) or not (a or b) or (a or b).chain.open ~= "mouth" then return route end
+	local style = ns.Get("nav.routeStyle")
+	local r = Travel.interior
+	local same = r and r.target == target and r.c == p.c and r.tx == tg.wx and r.ty == tg.wy and r.tz == tg.z
+		and r.level == p.level and r.faction == p.faction and r.style == style and r.door == door.chain
+	local floors = p.floors and table.concat(p.floors, ",")
+	local live = same and r.yards and p.liveLeft and W.CheckedAt(p.c, tg.wx, tg.wy, tg.z) and p.liveLeft
+	-- One deadline per target. Let an in-flight check finish even if the
+	-- player moved. A price near its start still needs a fresh live path.
+	local here = same and r.z == p.z and r.floors == floors and (p.wx-r.x)^2 + (p.wy-r.y)^2 <= 5^2
+	if not live and not here and not (same and r.job) then
+		if r and r.job then W.CancelProbe(r.job) end
+		local since = same and r.since or GetTime()
+		r = { target = target, c = p.c, x = p.wx, y = p.wy, z = p.z, floors = floors, door = door.chain,
+			tx = tg.wx, ty = tg.wy, tz = tg.z, level = p.level, faction = p.faction, style = style, since = since }
+		Travel.interior = r
+		local job = W.Probe(p.c, p.wx, p.wy, tg.wx, tg.wy, tg.z, function(d, _, _, points)
+			if Travel.interior ~= r or Nav.GetTarget() ~= target then return end
+			local pending = r.job
+			r.job, r.done = nil, true
+			if points and Travel.UnderCover(p.c, points, door.z) then r.yards = d end
+			if pending then Travel.Replan() end
+		end, nil, nil, true)
+		if not r.done then
+			if not job then Travel.interior = nil; return route end
+			r.job = job
+		end
+	end
+	if r.job and GetTime() - r.since < 2 then return nil end
+	local d = live or r.yards
+	if not d then return route end
+	-- The arrow walks its own checked path. Never mark this as a straight
+	-- hand-made hop, even if a chain node was the intended destination.
+	local last = route[#route]
+	return { { kind = "walk", from = route[1].from, to = last.to, label = last.label,
+		engine = "cost", interiorMouth = door.z, yards = d, seconds = math.ceil(d / p.speed), rest = 0 } }
+end
+
+function Travel.UnderCover(c, points, mouth)
+	local P = Nav.Path
+	if not (P and P.SurfacesLoaded and points[2]) then return false end
+	local heights = {}
+	for i, q in ipairs(points) do
+		if not q.z or q.z >= mouth - 10 then return false end
+		if i == 1 or i == #points then
+			local coveredEnd = false
+			for j = 1, P.SurfacesLoaded(c, q.x, q.y, heights) or 0 do
+				if heights[j] - q.z >= 15 then coveredEnd = true; break end
+			end
+			if not coveredEnd then return false end
+		end
+	end
+	return true
+end
+
 -- A plan from where the player stands to the target, or nil; and where from.
 local function plan(target, held)
 	Travel.held = nil
+	if Travel.interior and Travel.interior.target ~= target then
+		if Travel.interior.job then Nav.walk.CancelProbe(Travel.interior.job) end
+		Travel.interior = nil
+	end
 	-- Handed to Shortest Path Forever (Nav/Handoff.lua): it plans the way; no route here.
 	if not (target and ns.Get("nav.travel") and not Nav.HandedOff() and #taxiList + #transports + #portals + #inns + pathCount + #crossEnds + #chains > 0) then return nil end
 	if Nav.IsBattlegroundMap and Nav.IsBattlegroundMap(target.map) then return nil end
@@ -3286,7 +3432,7 @@ local function plan(target, held)
 			probe = { reach = nearWalk.CROSS }
 		end
 	end
-	local live = W and W.LiveLeft and W.LiveLeft(tc, twx, twy) or nil
+	local live = W and W.LiveLeft and W.LiveLeft(tc, twx, twy, tz) or nil
 	local pmap = playerMap()
 	local clientZ = Travel.ObservedFloor(pc)
 	if not clientZ and W and W.SurfaceSideZ then
@@ -3334,6 +3480,7 @@ local function plan(target, held)
 		places = places,
 	}
 	local route = Nav.PlanRoute(plan)
+	if not direct then route = Travel.InteriorWalk(plan, target, route, W) end
 	-- A target no measured walk reaches from anywhere (heightless, its batch priced no place: Walk.Dry, #5160): a way
 	-- of walks alone is only the straight line, and there the arrow points straight and says why (Nav.noWalk, #3409,
 	-- Fitz's ruling), with no route offered. A ride towards it stays: the flight, then the last stretch straight.
@@ -3497,6 +3644,14 @@ end
 -- then offered none (#3553). The frame that offers the route still reads as held, so the sample asks no walk
 -- straight to the target before the route's own walk on the next one.
 function Travel.Waiting()
+	local r = Travel.interior
+	if r and r.job and not legs and r.target == Nav.GetTarget() then
+		if GetTime() - r.since < 2 then return true end
+		Nav.walk.CancelProbe(r.job)
+		r.job = nil
+		Travel.Replan()
+		return legs ~= nil
+	end
 	local t = Travel.held
 	if not t or legs or t ~= Nav.GetTarget() then return false end
 	local W = Nav.walk
@@ -5028,7 +5183,7 @@ function Travel.Aim(pc, px, py)
 			if wrongDeck or (not passed and (d > reach or offFloor(to, pc, px, py, d, dock, reach))) then
 				-- Along the walking engine's path when it has one (Nav/Walk.lua).
 				local whole = P and P.leg or leg
-				local checked = whole.corpseGround
+				local checked = whole.corpseGround or whole.interiorMouth
 				if W then
 					local gc, gx, gy, gz = to.c, to.wx, to.wy, to.z
 					if P then gc, gx, gy, gz = P.c, P.wx, P.wy, P.leg.to.z end
@@ -5167,7 +5322,10 @@ end
 local function sameWay(a, i, b, j)
 	local first, other = a[i], b[j]
 	local aEnd, bEnd = a[#a], b[#b]
-	if aEnd and bEnd and (aEnd.parent and aEnd.parent.leg or aEnd).corpseGround ~= (bEnd.parent and bEnd.parent.leg or bEnd).corpseGround then return false end
+	if aEnd and bEnd then
+		local a, b = aEnd.parent and aEnd.parent.leg or aEnd, bEnd.parent and bEnd.parent.leg or bEnd
+		if a.corpseGround ~= b.corpseGround or a.interiorMouth ~= b.interiorMouth then return false end
+	end
 	while true do
 		while a[i] and between(a[i]) do i = i + 1 end
 		while b[j] and between(b[j]) do j = j + 1 end
@@ -5226,7 +5384,7 @@ keepLive = function(old, i, progress, fresh, target, pc, px, py)
 	if not (cur and cur.kind == "walk" and not cur.crossing and legsFor == target) then return false end
 	if not (fresh and fresh[1]) then return not Travel.RefusedTail(old, i, pc, px, py) end
 	if sameWay(fresh, 1, old, i) then return false end
-	if fresh[1].corpseGround or Travel.RefusedTail(old, i, pc, px, py) then return false end
+	if fresh[1].corpseGround or fresh[1].interiorMouth or Travel.RefusedTail(old, i, pc, px, py) then return false end
 	if keep.target ~= target then keep.target, keep.ways, keep.switched = target, {}, nil end
 	local W, P = Nav.walk, cur.parent
 	local g = P or cur.to

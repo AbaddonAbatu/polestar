@@ -899,6 +899,7 @@ local function sample(ux, uy, uc, pf)
 	if T and T.Waiting and T.Waiting() then
 		local W = Nav.walk
 		if W and W.Clear then W.Clear() end
+		if T.interior and T.interior.job then return "routing" end
 		if pc == tC then return "routing", toward(C, px, py, tX, tY, pf) end
 		return "routing"
 	end
@@ -987,7 +988,8 @@ local function sample(ux, uy, uc, pf)
 	-- distance is then what is left of it (an area target: to its edge, straight).
 	local W = Nav.walk
 	local leg = T and T.CurrentLeg and T.CurrentLeg()
-	local checkedOnly = leg and (leg.corpseGround or (leg.parent and leg.parent.leg.corpseGround))
+	local whole = leg and (leg.parent and leg.parent.leg or leg)
+	local checkedOnly = whole and (whole.corpseGround or whole.interiorMouth)
 	if W then
 		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly)
 		-- The walk still to come: the straight bearing meanwhile, but for a checked detour (Walk.checkedOnly).
@@ -1085,7 +1087,7 @@ function Nav.CanDrawGroundApproach(c, x, y, gx, gy)
 		end
 	end
 	local whole = current and (current.parent and current.parent.leg or current)
-	if c ~= nil and whole and whole.kind == "walk" and whole.corpseGround then
+	if c ~= nil and whole and whole.kind == "walk" and (whole.corpseGround or whole.interiorMouth) then
 		-- Once its checked path is in, only that path supplies geometry for this
 		-- detour: a straight trail from the player to its end is not the path that was checked.
 		local to = whole.to

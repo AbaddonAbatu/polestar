@@ -1211,13 +1211,13 @@
 			"id": "darkcloud-pinnacle-mesas",
 			"name": "Darkcloud Pinnacle",
 			"open": "both",
-			"note": "Across Darkcloud Pinnacle's rope bridges between its west and south mesas: Leffe's navigation maps lack the bridges (2026-10-25), so the nodes follow Polestar's walking grid's way over them (grid-70532-ramps), their heights from it",
+			"note": "Across Darkcloud Pinnacle's rope bridges between its west and south mesas: Leffe's navigation maps lack the bridges (2026-10-25), so the nodes follow Polestar's walking grid's way over them (grid-70532-ramps), their heights from it. Both routes meet at the same landing at height 92 on the walking maps (#6501).",
 			"nodes": [
 				{ "map": 1441, "x": 33.87, "y": 38.96, "z": 89, "radius": 12 },
 				{ "map": 1441, "x": 34.23, "y": 38.28, "z": 88, "radius": 8 },
 				{ "map": 1441, "x": 34.14, "y": 35.87, "z": 90, "radius": 8 },
 				{ "map": 1441, "x": 34.9, "y": 32.32, "z": 84, "radius": 8 },
-				{ "map": 1441, "x": 35.56, "y": 30.89, "z": 92, "radius": 8 },
+				{ "map": 1441, "x": 35.65, "y": 30.89, "z": 92, "radius": 8 },
 				{ "map": 1441, "x": 37.07, "y": 32.03, "z": 84, "radius": 8 },
 				{ "map": 1441, "x": 37.17, "y": 33.59, "z": 82, "radius": 8 },
 				{ "map": 1441, "x": 38.04, "y": 35.7, "z": 84, "radius": 12 }
@@ -1361,7 +1361,7 @@
 			"id": "blackfathom-sunken-ruins",
 			"name": "Blackfathom Deeps",
 			"open": "mouth",
-			"note": "The tunnels under the Zoram Strand that lead to the Blackfathom Deeps portal, outside the instance, where the Sapphires of Aku'Mai grow: the walking maps join the pit of the sunken ruins to the strand by its stairs, but not the pit to the tunnels, which players reach by swimming down under a wall, so the walk to a crystal at its height was not found and the arrow drew a straight line north over the strand (in-game check, 0.4.4). The mouth is the top of the stairs down into the ruins (Ashenvale 14.44,14.19, the Blackfathom Deeps entrance and the guide's way in); the nodes follow the walking maps' way down the stairs to the pit and, past the swim, the tunnels' own walk north, their heights from the walking maps. Players' recordings (120 people going down from the strand, to 2026-11-26) take the same way: in at the pit (their first point below at a median of 14.18,14.57), swimming down by 14.06,13.9 and 13.7,13.55 to the tunnel floor at 13.25,13.2.",
+			"note": "The tunnels under the Zoram Strand that lead to the Blackfathom Deeps portal, outside the instance, where the Sapphires of Aku'Mai grow: the walking maps join the pit of the sunken ruins to the strand by its stairs, but not the pit to the tunnels, which players reach by swimming down under a wall, so the walk to a crystal at its height was not found and the arrow drew a straight line north over the strand (in-game check, 0.4.4). The mouth is the top of the stairs down into the ruins (Ashenvale 14.44,14.19, the Blackfathom Deeps entrance and the guide's way in); the nodes follow the walking maps' way down the stairs to the pit and, past the swim, the tunnels' own walk north, their heights from the walking maps. Players' recordings (120 people going down from the strand, to 2026-11-26) take the same way: in at the pit (their first point below at a median of 14.18,14.57), swimming down by 14.06,13.9 and 13.7,13.55 to the tunnel floor at 13.25,13.2. The walking maps also trace the turn east to the next two spots for Researching the Corruption in the Ashenvale guide, in both directions (#6501).",
 			"nodes": [
 				{ "map": 1440, "x": 14.44, "y": 14.19, "z": 10, "radius": 8 },
 				{ "map": 1440, "x": 14.49, "y": 13.66, "z": 4, "radius": 5 },
@@ -1374,7 +1374,44 @@
 				{ "map": 1440, "x": 13.6, "y": 11.9, "z": -10, "radius": 8 },
 				{ "map": 1440, "x": 13.84, "y": 11.27, "z": -8, "radius": 8 },
 				{ "map": 1440, "x": 13.84, "y": 10.6, "z": -12, "radius": 8 },
-				{ "map": 1440, "x": 13.84, "y": 10.19, "z": -14, "radius": 8 }
+				{ "map": 1440, "x": 13.84, "y": 10.19, "z": -14, "radius": 8 },
+				{ "map": 1440, "x": 13.69, "y": 9.43, "z": -15, "radius": 5 },
+				{ "map": 1440, "x": 13.8, "y": 9.4, "z": -16.1, "radius": 5 },
+				{ "map": 1440, "x": 14.2, "y": 9.11, "z": -15, "radius": 5 },
+				{ "map": 1440, "x": 14.63, "y": 9.97, "z": -12, "radius": 5 },
+				{ "map": 1440, "x": 14.99, "y": 10.62, "z": -4, "radius": 5 },
+				{ "map": 1440, "x": 15.3, "y": 10.9, "z": -7.1, "radius": 5 }
+			]
+		},
+		{
+			"id": "banethil-barrow-den-depths",
+			"name": "Ban'ethil Barrow Den",
+			"open": "mouth",
+			"note": "From the hall before Oben, follow the lower passage to Rageclaw and around the corner to Sentinel Lynessa Duskblossom. Polestar's walking maps give the turns and floors in both directions. The heights at Rageclaw and Lynessa come from the Teldrassil guide (#6501).",
+			"nodes": [
+				{ "map": 1438, "x": 44.46, "y": 57.61, "z": 1329, "radius": 8 },
+				{ "map": 1438, "x": 44.17, "y": 58.16, "z": 1316, "radius": 5 },
+				{ "map": 1438, "x": 43.97, "y": 58.3, "z": 1313, "radius": 5 },
+				{ "map": 1438, "x": 43.5, "y": 58.56, "z": 1310, "radius": 5 },
+				{ "map": 1438, "x": 43.06, "y": 59.02, "z": 1304, "radius": 5 },
+				{ "map": 1438, "x": 43.13, "y": 59.57, "z": 1302, "radius": 5 },
+				{ "map": 1438, "x": 43.39, "y": 59.94, "z": 1301, "radius": 5 },
+				{ "map": 1438, "x": 43.9, "y": 59.72, "z": 1297, "radius": 5 },
+				{ "map": 1438, "x": 43.88, "y": 60.13, "z": 1291, "radius": 5 },
+				{ "map": 1438, "x": 43.43, "y": 60.68, "z": 1289, "radius": 5 },
+				{ "map": 1438, "x": 43.19, "y": 60.74, "z": 1285, "radius": 5 },
+				{ "map": 1438, "x": 42.94, "y": 61.3, "z": 1282, "radius": 5 },
+				{ "map": 1438, "x": 43.15, "y": 61.85, "z": 1278, "radius": 5 },
+				{ "map": 1438, "x": 43.6, "y": 61.9, "z": 1273, "radius": 5 },
+				{ "map": 1438, "x": 44.05, "y": 61.5, "z": 1271, "radius": 5 },
+				{ "map": 1438, "x": 44.03, "y": 60.9, "z": 1267, "radius": 5 },
+				{ "map": 1438, "x": 44.52, "y": 60.04, "z": 1263, "radius": 5 },
+				{ "map": 1438, "x": 45.34, "y": 60.04, "z": 1258, "radius": 5 },
+				{ "map": 1438, "x": 45.58, "y": 59.55, "z": 1258, "radius": 5 },
+				{ "map": 1438, "x": 45.53, "y": 58.58, "z": 1257.3, "radius": 5 },
+				{ "map": 1438, "x": 44.76, "y": 58.69, "z": 1259, "radius": 5 },
+				{ "map": 1438, "x": 44.76, "y": 58.93, "z": 1258, "radius": 5 },
+				{ "map": 1438, "x": 44.63, "y": 58.87, "z": 1257.4, "radius": 5 }
 			]
 		}
 	],

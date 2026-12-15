@@ -1586,7 +1586,19 @@ local function ask(P, pc, px, py, flat, terminal)
 		if acc and away.stray == acc then acc[1] = acc[1] + (type(answer) == "table" and type(answer.cpu) == "number" and answer.cpu or 0) end
 		local got = type(points) == "table" and #points > 0
 		local said = reason -- the router's own answer, before the checks below may refuse a walk it found
-		if Walk.checkedOnly and not (got and sz ~= nil and not flat and not city.dropped and type(answer) == "table"
+		-- An interior price is valid only for a live path below that entrance.
+		-- As for the probe, the start may be one of the tracked indoor floors.
+		local interior = type(Walk.checkedOnly) == "number"
+		if got and interior then
+			local first, last = points[1], points[#points]
+			local matched = sz and first.z and abs(first.z - sz) <= 1
+			for _, h in ipairs(floors or {}) do
+				if first.z and abs(first.z - h) <= 1 then matched = true; break end
+			end
+			got = matched and z and last.z and abs(last.z - z) <= 1 and last.x == gx and last.y == gy
+				and Nav.travel.UnderCover(pc, points, Walk.checkedOnly)
+		end
+		if Walk.checkedOnly and not (got and (sz ~= nil or interior) and not flat and not city.dropped and type(answer) == "table"
 			and answer.walkChecked == true and not answer.reached and reason ~= "no safe walking route") then
 			-- A price for a detour doesn't authorize a bearing. Don't install a
 			-- partial or a walk found on a substitute floor as its live path.
@@ -1659,7 +1671,7 @@ local function ask(P, pc, px, py, flat, terminal)
 			away.cost, away.stray = nil, nil
 			restore(gc,gx,gy)
 			local T = Nav.travel
-			if none and T and T.WalkUnreachable then T.WalkUnreachable(gc, gx, gy) end
+			if (none or interior) and T and T.WalkUnreachable then T.WalkUnreachable(gc, gx, gy) end
 			changed()
 			pumpLegs()
 			return
@@ -1756,7 +1768,9 @@ end
 -- is present only for a complete, checked walk from a known starting floor.
 -- Called once. -> the job (Walk.CancelProbe), or nil when none was started (no
 -- engine, the continent's maps not searchable, in combat).
-function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ)
+-- strict: an interior shortcut needs both floors. Never retry without
+-- either height. The tracked set of indoor floors can bound the start.
+function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
 	local P = engine()
 	if not (P and pc and canSearch(P, pc)) or inCombat() or Walk.OnTaxi() or Nav.Idle() then return nil end
 	local ghost = Nav.travel and Nav.travel.IsGhost and Nav.travel.IsGhost() or false
@@ -1765,6 +1779,7 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ)
 	if not place then sz, tracked = startZ(pc, px, py) end
 	if not place and sz == nil and city.Lift(pc, px, py) then return callback(false) end
 	local floors = not place and sz == nil and startFloors(pc, px, py) or nil
+	if strict and (not gz or not (sz or (floors and floors[1]))) then return callback(false) end
 	local job = {}
 	local to = { x = gx, y = gy, z = gz, reach = gz ~= nil and city.GOAL or nil }
 	local function find(from, again)
@@ -1776,7 +1791,7 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ)
 				-- Splithoof Crag cave's floor, 49 yd down): asked once more without its height, as the arrow's own
 				-- walk is (not in a capital: city). Without it the near walk was never offered, and the planner sent
 				-- the player 111 yd from the chest up the Great Lift and round through the Barrens (0.4.1.1: 24 s).
-				if to.z ~= nil and reason == "no safe walking route" and not (type(answer) == "table" and answer.blockedReason)
+				if not strict and to.z ~= nil and reason == "no safe walking route" and not (type(answer) == "table" and answer.blockedReason)
 					and not city.At(pc, gx, gy) then
 					to = { x = gx, y = gy }
 					return find(from, again)
@@ -1817,7 +1832,8 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ)
 			if (px - first.x)^2 + (py - first.y)^2 > .02^2 or (gx - x)^2 + (gy - y)^2 > .02^2 then return callback(false) end
 			-- The planner can compare this path with a crossing only if the
 			-- original start floor survived the search, not a heightless retry.
-			local complete = checked and sz ~= nil and from.z == sz and first.x == px and first.y == py and x == gx and y == gy
+			local original = sz ~= nil and from.z == sz or strict and floors and from.floors == floors
+			local complete = checked and original and first.x == px and first.y == py and x == gx and y == gy
 			callback(along, first.x, first.y, complete and points or nil)
 		end, o)
 		if not ok then
@@ -1826,7 +1842,7 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ)
 		end
 		job.handle = handle
 	end
-	find({ x = px, y = py, z = sz, floors = floors }, tracked or floors ~= nil)
+	find({ x = px, y = py, z = sz, floors = floors }, not strict and (tracked or floors ~= nil))
 	return job
 end
 
@@ -2281,7 +2297,9 @@ end
 
 -- The yards left along the arrow's live walk to the goal (c, x, y) while the player follows it, else nil (Nav/Travel.lua:
 -- a start inside an approach chain keeps that walk where no measure prices it, a target nearer than MEASURE_NEAR, #3449).
-function Walk.LiveLeft(c, x, y)
+function Walk.LiveLeft(c, x, y, z)
+	if gzFor ~= (z or false) or (z and gz ~= z) then return nil end
+	if type(Walk.checkedOnly) == "number" and not Walk.CheckedAt(c, x, y, z) then return nil end
 	if count == 0 or not aimC or gc ~= c or gx == nil or (x - gx) * (x - gx) + (y - gy) * (y - gy) > GOAL_MOVED * GOAL_MOVED then return nil end
 	return lastLeft
 end
