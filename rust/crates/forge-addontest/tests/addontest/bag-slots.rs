@@ -408,3 +408,36 @@ fn ellesmere_keep_lock_sits_in_the_corner_and_moves_aside_only_for_a_quest_icon(
 	let out = run(ELLESMERE, &[VERDICTS, STEP_ITEMS, ELLESMERE_LOCK_ASIDE].concat());
 	assert_eq!(out[0], json!([-1, -17, -1, -17, -1, -17, -1, -17, -1]));
 }
+
+const AUCTIONATOR: &str = r#"
+g = stub.gear
+AuctionatorGroupsViewItemMixin = { SetItemInfo = function() end, EmptyButton = function() end }
+"#;
+
+#[test]
+fn auctionator_selling_buttons_show_and_clear_quest_marks_6470() {
+	let out = run(
+		AUCTIONATOR,
+		&[
+			VERDICTS,
+			r#"
+local b1 = CreateFrame("Button", nil, UIParent)
+local b2 = CreateFrame("Button", nil, UIParent)
+b1:Show(); b2:Show()
+AuctionatorGroupsViewItemMixin.SetItemInfo(b1, { itemLink = "item:9002" })
+AuctionatorGroupsViewItemMixin.SetItemInfo(b2, { itemLink = "item:9005" })
+local shown1 = markLook(b1).quest ~= nil
+local shown2 = markLook(b2).quest ~= nil
+Polestar.Set("qol.questBagMarks", false)
+local afterOff = markLook(b1).quest ~= nil
+Polestar.Set("qol.questBagMarks", true)
+local afterOn = markLook(b1).quest ~= nil
+AuctionatorGroupsViewItemMixin.EmptyButton(b1)
+local afterEmpty = markLook(b1).quest ~= nil
+emit({ shown1 = shown1, shown2 = shown2, afterOff = afterOff, afterOn = afterOn, afterEmpty = afterEmpty })
+"#,
+		]
+		.concat(),
+	);
+	assert_eq!(out[0], json!({ "shown1": true, "shown2": false, "afterOff": false, "afterOn": true, "afterEmpty": false }));
+}
