@@ -108,9 +108,9 @@
 --     within ZTOL, before seed and the candidates, and they correct a
 --     followed floor on another level. A subzone two levels share, or none,
 --     leaves it to movement.
---   Follow: the surface nearest the floor, never more than RISE (4) yards
---     above it (a ramp or stairs at mount speed, plus a jump) nor more than
---     DROP (60) below it; a smaller drop is a fall. Deeper is a narrow deck's
+--   Follow: the surface nearest the floor, up to RISE (4) yards above it
+--     or DROP (60) below it. A longer step up an open slope needs a checked
+--     climb from the last reading (city.Climb). Deeper is a narrow deck's
 --     cell the maps leave out (Darkcloud Pinnacle's rope bridges over the
 --     canyon, #374), handled as no surface. None (a cell with no surface
 --     from DROP below the floor to RISE above it: a blocked cell at a
@@ -1221,6 +1221,24 @@ function city.Drop(pc, px, py, n)
 	return best
 end
 
+-- The player can cover several yards uphill between samples. If the old
+-- height is now below all the ground here, keep tracking only a single
+-- dry level joined to the last reading by a clear uphill walk. A search
+-- started from the buried height can otherwise discard the goal's floor.
+function city.Climb(P, pc, px, py, n, d2)
+	if n == 0 or d2 <= RISE * RISE or not P.Sight or playerZ(pc) ~= nil then return nil end
+	local low, high = huge, -huge
+	for i = 1, n do
+		local z = surf[i]
+		if surf[-i] ~= 0 or z <= floorZ + RISE or z > floorZ + ZTOL then return nil end
+		if z < low then low = z end
+		if z > high then high = z end
+	end
+	if high - low > RISE or (low - floorZ)^2 > d2 then return nil end
+	local ok, clear = pcall(P.Sight, pc, onX, onY, floorZ, px, py, low)
+	if ok and clear == true then return low end
+end
+
 local function track(P, pc, px, py)
 	local now = GetTime()
 	aimAt = now
@@ -1316,7 +1334,15 @@ local function track(P, pc, px, py)
 		if z ~= nil and abs(z - floorZ) > ZTOL then
 			floorZ, onX, onY = z, px, py
 		else
-			local f = city.Node(pc, px, py, n) or city.Talk(pc, px, py, n) or city.Drop(pc, px, py, n) or follow(n, bridgeDeck(pc, px, py))
+			local f = city.Node(pc, px, py, n) or city.Talk(pc, px, py, n) or city.Drop(pc, px, py, n)
+			if f == nil then
+				local deck = bridgeDeck(pc, px, py)
+				f = follow(n, deck)
+				if not f and not inside and not deck then
+					local gap = (px - onX)^2 + (py - onY)^2
+					if gap <= KEEP * KEEP then f = city.Climb(P, pc, px, py, n, gap) end
+				end
+			end
 			if f ~= nil then
 				floorZ, onX, onY = f, px, py
 			else

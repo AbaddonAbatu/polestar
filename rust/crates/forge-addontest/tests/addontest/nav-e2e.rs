@@ -5526,6 +5526,43 @@ fn t_4186_walking_timbermaw_hold_s_tunnel_to_winterspring_the_route_never_leads_
 	assert_eq!(f(&out["backs"]), 0.0, "inside the tunnel, no route leads back to the Felwood mouth: {out}");
 }
 
+/// From Dun Morogh back through North Gate Pass. Without a player height
+/// the walk used to start below the ramp and discard the goal's floor.
+#[test]
+fn a_return_walk_after_climbing_the_ramp_starts_on_its_connected_surface() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction, w.race, w.raceName = "Horde", "Orc", "Orc"
+		w.setLevel(60)
+		Polestar.CharState().flags.taxiSeen = {[0]=true,[1]=true}
+		local W = N.walk
+		local x,y = -4944.6,-2309
+		place(1426,x,y,0)
+		for i=1,5 do W.Track(0,x,y); stub.advance(.3) end
+		assert(W.Floor(0,x,y) == 410, "initial road height")
+		x,y = -4943.75,-2297.91667
+		place(1426,x,y,0)
+		stub.advance(1)
+		N.Sample()
+		local gx,gy = -4831.25,-2602.08333
+		local u,v = C.WorldToMap(0,gx,gy,1432)
+		N.SetTarget(1432,u,v,"Goal",nil,nil,352)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		for i=1,100 do N.Sample(); stub.advance(.05) end
+		local checked, dropped = false, false
+		for _,q in ipairs(finds) do
+			if dist(q.to[1],q.to[2],gx,gy) < 1 and dist(q.from[1],q.from[2],x,y) < 1 then
+				if not q.to[3] then dropped = true end
+				if q.from[3] == 416 and q.to[3] == 352 and q.points then checked = true end
+			end
+		end
+		emit({ W.Floor(0,x,y),checked,dropped,not not N.noWalk })"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([416, true, false, false]));
+}
+
 /// Follow the live route across a zone change. Advancing along the original
 /// search result would hide shortcuts across a bend onto the mountain above.
 #[test]
