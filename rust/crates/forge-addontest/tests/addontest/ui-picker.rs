@@ -1046,6 +1046,7 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 		local _, _, _, cx = a.Canvas:GetPoint(1)
 		r.painted, r.band, r.tiles, r.first, r.cw, r.cx, r.w = P.detail.art, a.Band:IsShown(), tiles, a.Tiles[1]:GetTexture(), a.Canvas:GetWidth(), cx, a:GetWidth()
 		r.fallbackPic, r.fallbackDesatNil = a.psPic and a.psPic:IsShown() or false, a.psDesat == nil
+		uistub.guides["forever/alliance/03-darkshore"].zone = 9999
 		P.Select("forever/alliance/03-darkshore")
 		local shown = 0
 		for _, t in ipairs(a.Tiles) do if t:IsShown() then shown = shown + 1 end end
