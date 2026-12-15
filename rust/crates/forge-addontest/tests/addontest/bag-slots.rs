@@ -426,14 +426,15 @@ local b2 = CreateFrame("Button", nil, UIParent)
 b1:Show(); b2:Show()
 AuctionatorGroupsViewItemMixin.SetItemInfo(b1, { itemLink = "item:9002" })
 AuctionatorGroupsViewItemMixin.SetItemInfo(b2, { itemLink = "item:9005" })
-local shown1 = markLook(b1).quest ~= nil
-local shown2 = markLook(b2).quest ~= nil
+local function questShown(b) local q = markLook(b).quest; return q ~= nil and q.shown or false end
+local shown1 = questShown(b1)
+local shown2 = questShown(b2)
 Polestar.Set("qol.questBagMarks", false)
-local afterOff = markLook(b1).quest ~= nil
+local afterOff = questShown(b1)
 Polestar.Set("qol.questBagMarks", true)
-local afterOn = markLook(b1).quest ~= nil
+local afterOn = questShown(b1)
 AuctionatorGroupsViewItemMixin.EmptyButton(b1)
-local afterEmpty = markLook(b1).quest ~= nil
+local afterEmpty = questShown(b1)
 emit({ shown1 = shown1, shown2 = shown2, afterOff = afterOff, afterOn = afterOn, afterEmpty = afterEmpty })
 "#,
 		]
