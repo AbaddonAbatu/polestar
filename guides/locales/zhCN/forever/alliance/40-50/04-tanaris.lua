@@ -205,15 +205,21 @@ return {
 	-- {quest:2641} Sprinkle's Secret Ingredient · {item:8526} Violet Tragan · {zone:1425} Hinterlands
 	["{quest:2641}: {item:8526} in the {zone:1425} lake, next guide"] = "{quest:2641}：{item:8526}在{zone:1425}的湖里，下一篇指南再去采",
 
-	-- Step 34: Fly to Astranaar
+	-- Step 34: Fly to Talrendis Point
+	-- {area:3137} Talrendis Point
+	["Fly to {area:3137}"] = "飞往{area:3137}",
+	-- {area:3137} Talrendis Point · {zone:1447} Azshara
+	["Fly north directly to {area:3137} to clear south-west {zone:1447}'s level 45-48 quests before crossing to the Eastern Kingdoms."] = "",
+	-- {area:976} Gadgetzan
+	["{area:976} flight master"] = "{area:976}的飞行管理员",
+
+	-- Step 35: Fly to Astranaar
 	-- {area:415} Astranaar
 	["Fly to {area:415}"] = "飞往{area:415}",
 	-- {area:415} Astranaar · {zone:1447} Azshara
 	["Fly north to {area:415} to clear south-west {zone:1447}'s level 45-48 quests before crossing to the Eastern Kingdoms."] = "向北飞往{area:415}，先做完{zone:1447}西南部的45-48级任务，再渡海去东部王国。",
-	-- {area:976} Gadgetzan
-	["{area:976} flight master"] = "{area:976}的飞行管理员",
 
-	-- Step 35: Into Azshara
+	-- Step 36: Into Azshara
 	-- {zone:1447} Azshara
 	["Into {zone:1447}"] = "进入{zone:1447}",
 	-- {area:415} Astranaar · {area:2358} Forest Song · {zone:1447} Azshara · {npc:11548} Loh'atu · {area:3137} Talrendis Point · {area:1235} Shadowsong Shrine
@@ -221,24 +227,24 @@ return {
 	-- {area:1235} Shadowsong Shrine
 	["East along the road to {area:1235}"] = "沿道路向东前往{area:1235}",
 
-	-- Step 36: Shadowsong Shrine
+	-- Step 37: Shadowsong Shrine
 	-- {npc:11548} Loh'atu · {zone:1440} Ashenvale · {area:1235} Shadowsong Shrine · {area:3137} Talrendis Point
 	["{npc:11548} stands on the {zone:1440} border; {area:1235} lies just east, south of {area:3137}."] = "{npc:11548}站在{zone:1440}边界上。往东走不远就是{area:1235}，位于{area:3137}以南。",
 
-	-- Step 38: Highborne ghosts
+	-- Step 39: Highborne ghosts
 	["Highborne ghosts"] = "上层精灵的亡魂",
 	-- {area:1235} Shadowsong Shrine · {area:3137} Talrendis Point
 	-- plural, as words: Highborne Apparitions = {npc:6116} Highborne Apparition
 	["The Highborne Apparitions (45-46) and Lichlings (46-47) haunt the ruins of {area:1235} just south-east of {area:3137}."] = "{area:3137}东南边不远处就是{area:1235}，废墟中游荡着上层精灵的幻影（45-46级）和上层精灵鬼巫（46-47级）。",
 
-	-- Step 39: Mosshoof Runners
+	-- Step 40: Mosshoof Runners
 	-- plural, as words: Mosshoof Runners = {npc:8759} Mosshoof Runner
 	["Mosshoof Runners"] = "苔蹄奔跑者",
 	-- {area:3137} Talrendis Point
 	-- plural, as words: Mosshoof Runners = {npc:8759} Mosshoof Runner · Mosshoof Stags = {npc:8760} Mosshoof Stag
 	["The Mosshoof Runners (45-47) graze the hills north-east of {area:3137}, on the way to the satyrs; stay south-west of the Mosshoof Stags (49-51) further north."] = "去萨特营地的路上，{area:3137}东北方的山坡上有苔蹄奔跑者（45-47级）在吃草。再往北是苔蹄雄鹿（49-51级）的活动范围，留在它们的西南面。",
 
-	-- Step 40: Azshara: kill these as you meet them
+	-- Step 41: Azshara: kill these as you meet them
 	-- {zone:1447} Azshara
 	["{zone:1447}: kill these as you meet them"] = "{zone:1447}：沿途击杀以下目标",
 	-- {npc:222478} Sentinel Keldara Sunblade
@@ -246,12 +252,12 @@ return {
 	-- {npc:222478} Sentinel Keldara Sunblade
 	["{npc:222478}, in the camp"] = "{npc:222478}，在营地中",
 
-	-- Step 41: The western shore
+	-- Step 42: The western shore
 	["The western shore"] = "西海岸",
 	-- plural, as words: Spitelash Warriors = {npc:6190} Spitelash Warrior
 	["The Spitelash Warriors (46-47) and Screamers (47-48) hold the south-western shore north-east of the satyrs, clear of the northern high-level camps."] = "恶鞭战士（46-47级）和恶鞭尖啸者（47-48级）盘踞在这一带的西南海岸，就在萨特营地的东北方。在这里打，避开北面的高级怪营地。",
 
-	-- Step 42: Talrendis Point
+	-- Step 43: Talrendis Point
 	-- {area:3137} Talrendis Point
 	["Ride back south-west to {area:3137}."] = "向西南返回{area:3137}。",
 	-- {npc:239822} Commander Truesong · {quest:88809} Preserving Eldarath · {zone:1447} Azshara
@@ -264,7 +270,7 @@ return {
 	-- plural, as words: Honey Wasps = {npc:236028} Honey Wasp
 	["{npc:240482}: {quest:89013}, Honey Wasps on the later {zone:1447} pass"] = "{npc:240482}：接取“{quest:89013}”，下次来{zone:1447}时再打采蜜黄蜂",
 
-	-- Step 44: Fly to Auberdine
+	-- Step 45: Fly to Auberdine
 	-- {area:442} Auberdine
 	["Fly to {area:442}"] = "飞往{area:442}",
 	-- {area:3137} Talrendis Point · {area:442} Auberdine · {area:150} Menethil Harbor · {area:271} Southshore · {area:348} Aerie Peak
@@ -272,17 +278,17 @@ return {
 	-- {area:3137} Talrendis Point
 	["{area:3137} flight master"] = "{area:3137}的飞行管理员",
 
-	-- Step 45: Boat to Menethil Harbor
+	-- Step 46: Boat to Menethil Harbor
 	-- {area:150} Menethil Harbor
 	["Boat to {area:150}"] = "乘船前往{area:150}",
 
-	-- Step 46: Fly to Southshore
+	-- Step 47: Fly to Southshore
 	-- {area:271} Southshore
 	["Fly to {area:271}"] = "飞往{area:271}",
 	-- {area:150} Menethil Harbor
 	["{area:150} flight master"] = "{area:150}的飞行管理员",
 
-	-- Step 47: Southshore
+	-- Step 48: Southshore
 	-- {npc:3980} Raleigh the Devout
 	["{npc:3980} preaches by the inn."] = "{npc:3980}在旅店旁布道。",
 	-- {npc:3980} Raleigh the Devout
@@ -290,11 +296,11 @@ return {
 	-- {area:796} Scarlet Monastery
 	["Raleigh's next errand is in the {area:796}: skip it."] = "虔诚的莱雷恩的下一个差事在{area:796}：跳过。",
 
-	-- Step 48: Loremaster Dibbs
+	-- Step 49: Loremaster Dibbs
 	-- {npc:2277} Loremaster Dibbs · {area:271} Southshore
 	["{npc:2277} stands in {area:271}, by the inn."] = "{npc:2277}在{area:271}的旅店旁。",
 
-	-- Step 49: Orphan Matron Aria
+	-- Step 50: Orphan Matron Aria
 	-- {area:271} Southshore · {npc:34365} Orphan Matron Aria · {area:279} Dalaran · {area:1438} Nethergarde Keep · {zone:1427} Searing Gorge · {quest:96609} A Taste of Home · {npc:29049} Arille Azuregaze · {zone:1447} Azshara
 	["Ride north-west from {area:271} past the border to {npc:34365} outside {area:279}: her message goes to {area:1438}, where the {zone:1427} guide lands. Grab {quest:96609} from {npc:29049} right beside the walls for the Blood Elves in {zone:1447}."] = "从{area:271}向西北越过边界，前往{area:279}城外找{npc:34365}。她要你把口信捎到{area:1438}，按{zone:1427}指南走时会飞到那里。再找城墙边的{npc:29049}接取“{quest:96609}”，之后去{zone:1447}打血精灵。",
 	-- {npc:34365} Orphan Matron Aria · {quest:96797} The Orphan · {npc:266524} Lieutenant Connar · {area:1438} Nethergarde Keep
@@ -302,12 +308,11 @@ return {
 	-- {npc:29049} Arille Azuregaze · {quest:96609} A Taste of Home · {item:274966} Silvermoon Shimmerwine · {zone:1447} Azshara
 	["{npc:29049}: {quest:96609}, {item:274966} from {zone:1447}'s Blood Elves on 50-60/03-winterspring"] = "{npc:29049}：接取“{quest:96609}”，到50-60级指南《冬泉谷》时，再去{zone:1447}打血精灵，获取{item:274966}",
 
-	-- Step 50: Hinterlands
+	-- Step 51: Hinterlands
 	-- {area:271} Southshore · {zone:1425} Hinterlands · {area:348} Aerie Peak
-	-- was: ["No flight path to {area:348} yet: ride north-east out of {area:271} on the road into the {zone:1425}; {area:348} sits just past the border."] = "还没有{area:348}的飞行路线？从{area:271}沿路向东北骑进{zone:1425}；{area:348}就在边界另一边不远处。"
 	["Ride north-east out of {area:271} on the road into the {zone:1425}; {area:348} sits just past the border."] = "从{area:271}沿路向东北进入{zone:1425}，过了边界不远就是{area:348}。",
 
-	-- Step 51: Aerie Peak
+	-- Step 52: Aerie Peak
 	-- {npc:5635} Falstad Wildhammer · {quest:1450} Gryphon Master Talonaxe · {npc:7884} Fraggar Thundermantle · {npc:270054} Tove Redstone · {area:349} Wildhammer Keep
 	["{npc:5635} holds court at the top, {quest:1450} tends the aviary, {npc:7884} stands inside, and {npc:270054} waits in {area:349}."] = "{npc:5635}在山顶接见来客，{quest:1450}负责照看狮鹫巢，{npc:7884}站在里面，{npc:270054}在{area:349}等你。",
 	-- {quest:1450} Gryphon Master Talonaxe
@@ -317,7 +322,6 @@ return {
 	-- {npc:7884} Fraggar Thundermantle
 	["{npc:7884}, inside"] = "{npc:7884}：在屋内",
 	-- {quest:1450} Gryphon Master Talonaxe · {quest:86620} Fledgling Rescue · {area:348} Aerie Peak
-	-- was: ["{npc:5636}: {quest:86620}, the eggs in the hills just east of {area:348}"] = "{npc:5636}：{quest:86620}，蛋在{area:348}东边不远处的山丘里"
 	["{quest:1450}: {quest:86620}, the eggs in the hills just east of {area:348}"] = "{quest:1450}：接取“{quest:86620}”，狮鹫蛋就在{area:348}东边不远处的山丘上",
 	-- {npc:270263} Farseer Maret Firetend · {quest:86616} Repurposed Totems · {area:355} The Altar of Zul
 	["{npc:270263}, just east of the aviary: {quest:86616}, from the {area:355}'s Soothsayers"] = "{npc:270263}，在狮鹫栖木东边不远处：{quest:86616}，来自{area:355}的占卜者",
