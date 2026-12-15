@@ -15,6 +15,7 @@ return {
 	["Companion pets · Legacy"] = "Mascotes · Legado",
 	["Companion pets · Quests"] = "Mascotes · Missões",
 	["Companion pets · Vendors"] = "Mascotes · Mercadores",
+	["Feast of Winter Veil"] = "",
 	["Mounts · Drops"] = "Montarias · Saques",
 	["Mounts · Legacy"] = "Montarias · Legado",
 	["Mounts · Level 40"] = "Montarias · Nível 40",
