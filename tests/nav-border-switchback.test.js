@@ -13,7 +13,7 @@ function replay(script) {
 		login: true,
 		script: `
 		local N, nav = Polestar.Nav, stub.nav
-		local T, calls = N.travel, {}
+		local T, calls, realWalk = N.travel, {}, N.walk
 		Polestar.CharState().flags.taxiSeen = {[0]=true, [1]=true}
 		function nav.Compat.GetPlayerMapPosition() return nav.player.map end
 		local target
@@ -434,6 +434,11 @@ test('a fresh straight estimate cannot undo a measured turn under a mountain', (
 		local function hold(mode)
 			local direct = {kind="walk", from=p, to=goal}
 			if mode == "measured" then direct.engine = "cost" end
+			if mode == "otherfloor" then
+				direct.from = {c=pass.to.c, wx=pass.to.wx, wy=pass.to.wy, z=550}
+				direct.engine = "cost"
+			end
+			if mode == "rerouted" then direct.waypoint = true end
 			if mode == "interior" then direct.interiorMouth = 100 end
 			if mode == "newfloor" then direct.to = {c=goal.c, wx=goal.wx, wy=goal.wy, z=goal.z+50} end
 			W.CheckedAt = function() return mode ~= "stale" end
@@ -445,9 +450,9 @@ test('a fresh straight estimate cannot undo a measured turn under a mountain', (
 			return not not T.KeepPass(legs,2,{direct},target,0,p.wx,p.wy)
 		end
 		emit({hold("covered"),hold("open"),hold("measured"),hold("exit"),hold("stale"),
-			hold("away"),hold("interior"),hold("newfloor"),hold("refused")})
+			hold("away"),hold("interior"),hold("newfloor"),hold("refused"),hold("otherfloor"),hold("rerouted")})
 	`);
-	assert.deepEqual(result, [true, false, false, false, false, false, false, false, false]);
+	assert.deepEqual(result, [true, false, false, false, false, false, false, false, false, false, false]);
 });
 
 test('a checked pass keeps the last bend inside the broad exit radius', () => {
@@ -487,6 +492,110 @@ test('a checked pass keeps the last bend inside the broad exit radius', () => {
 		`);
 		assert.deepEqual(result, [true, false, false, false, false]);
 	}
+});
+
+for (const update of ['subzone', 'zone', 'tram']) {
+	test(`a ${update} update keeps the checked turn before the next walk`, () => {
+		const [result] = replay(`
+			nav.faction, nav.level = "Alliance", 60
+			local tram = ${update === 'tram'}
+			local p = tram and {c=0, map=1426, wx=-5150, wy=-720, z=438}
+				or {c=0, map=1426, wx=-5140, wy=-2303, z=400}
+			nav.player = p
+			target = tram and {c=0, map=1453, wx=-8830, wy=620, z=95}
+				or {c=0, map=1432, wx=-4812, wy=-2588, z=352}
+			local W = N.walk
+			W.LegPath = function() return tram and 110 or 220, nil, true end
+			W.Aim = function(c,x,y,tc,tx,ty,hand,z,stop,check) W.checkedOnly = check end
+			T.Replan()
+			local pass = assert(N.GetRoute()[2])
+			assert(pass.crossing)
+			p.wx, p.wy = pass.from.wx, pass.from.wy
+			T.Aim(0, p.wx, p.wy)
+			assert(T.CurrentLeg() == pass and W.checkedOnly == "crossing")
+			if tram then
+				assert(N.GetRoute()[4].kind == "tram")
+				p.map = 1455
+				p.wx, p.wy = (pass.from.wx + pass.to.wx) / 2, (pass.from.wy + pass.to.wy) / 2
+			else
+				T:Refresh()
+				pass = assert(T.CurrentLeg())
+				T.Aim(0, p.wx, p.wy)
+				p.wx, p.wy = pass.to.wx - 26, pass.to.wy
+				if ${update === 'zone'} then p.map = 1432 end
+			end
+			W.CheckedAt = function(c,x,y,z)
+				return c == pass.to.c and x == pass.to.wx and y == pass.to.wy and z == pass.to.z
+			end
+			W.LiveLeft = function(c,x,y,z) if W.CheckedAt(c,x,y,z) then return tram and 80 or 35 end end
+			W.Progress = function() return 40, 1, true end
+			T.Aim(0, p.wx, p.wy)
+			assert(T.CurrentLeg() == pass)
+			stub.fire(tram and "ZONE_CHANGED_NEW_AREA" or "ZONE_CHANGED")
+			local kept = T.CurrentLeg() == pass
+			p.wx, p.wy = pass.to.wx, pass.to.wy
+			T.Aim(0, p.wx, p.wy)
+			emit({kept, T.CurrentLeg() ~= pass})
+		`);
+		assert.deepEqual(result, [true, true]);
+	});
+}
+
+test('a late tunnel search replaces the distance without skipping a bend the player walked back to', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 60
+		local p = {c=0, map=1426, wx=-5140, wy=-2303, z=400}
+		nav.player, N.walk = p, realWalk
+		target = {c=0, map=1432, wx=-4812, wy=-2588, z=352}
+		local pending
+		local path = {
+			HasData = function() return true end,
+			Find = function(c, from, to, cb)
+				pending = function()
+					pending = nil
+					cb({
+						{map=c, x=from.x, y=from.y, z=from.z or 400},
+						{map=c, x=to.x-26, y=to.y+15, z=370, covered=true},
+						{map=c, x=to.x-26, y=to.y, z=360, covered=true},
+						{map=c, x=to.x, y=to.y, z=352, covered=true},
+					}, nil, {walkChecked=true, yards=41+math.sqrt((to.x-26-from.x)^2+(to.y+15-from.y)^2)})
+				end
+				return {}
+			end,
+			Cancel = function() end,
+		}
+		Polestar_NavEngine, N.Path = path, path
+		Polestar.Set("nav.navRouting", true)
+		realWalk.LegPath = function() return 220, nil, true end
+		T.Replan()
+		local pass = assert(N.GetRoute()[2])
+		local to = pass.to
+		p.wx, p.wy = pass.from.wx, pass.from.wy
+		T.Aim(0, p.wx, p.wy)
+		assert(pass.crossing and realWalk.checkedOnly == "crossing")
+		pending()
+		T.Aim(0, p.wx, p.wy)
+		p.wx, p.wy, p.z = to.wx - 26, to.wy + 12, 368
+		T.Aim(0, p.wx, p.wy)
+		assert(T.CurrentLeg() == pass and realWalk.LiveLeft(0, to.wx, to.wy, to.z))
+		stub.advance(20)
+		p.wx, p.wy = to.wx + 60, to.wy + 50
+		T.Aim(0, p.wx, p.wy)
+		p.wx, p.wy = to.wx - 26, to.wy + 12
+		pending()
+		assert(realWalk.CheckedAt(0, to.wx, to.wy, to.z))
+		local stale = realWalk.LiveLeft(0, to.wx, to.wy, to.z)
+		assert(not realWalk.LastAim())
+		local along, off, covered, left = realWalk.Progress(0, to.wx, to.wy, p.wx, p.wy)
+		assert(along > 0 and off < 1 and covered and math.abs(left-38) < .1)
+		assert(not realWalk.Progress(0, to.wx, to.wy, to.wx-200, to.wy-200))
+		T.Aim(0, p.wx, p.wy)
+		local kept = T.CurrentLeg() == pass
+		p.wx, p.wy = to.wx, to.wy
+		T.Aim(0, p.wx, p.wy)
+		emit({stale == nil, kept, T.CurrentLeg() ~= pass})
+	`);
+	assert.deepEqual(result, [true, true, true]);
 });
 
 test('entering the local search radius does not pause a crossing already in progress', () => {

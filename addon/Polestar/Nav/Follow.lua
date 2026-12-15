@@ -157,6 +157,8 @@
 --     FLOOR_STEP above or below, further along than across (along - across over
 --     DBL_ACROSS: the path went away and came back). Indoors (no `hill`) a
 --     marked point keeps the strict floor rule, every other point 45°.
+--   Follow.Landing(xs, ys, zs, left, n, px, py, upto, within, stop, z) -> idx, along, off | nil
+--     how far along the player got while the new path was being searched
 --   Follow.Catch(xs, ys, zs, left, n, S, px, py, upto, within, stop, z) -> caught
 --     after Reset, for a path searched from a place `upto` yards from the
 --     player: the projection starts at the player's place on it, the nearest
@@ -286,8 +288,14 @@ function Follow.Mark(xs, ys, zs, left, n, S)
 	S.marked = true
 end
 
-function Follow.Catch(xs, ys, zs, left, n, S, px, py, upto, within, stop, z)
-	if n < 2 or not upto or upto <= REACH then return false end
+-- Position on a newly arrived path, before its first step. The planner
+-- may need the remaining walk before the follower takes over.
+function Follow.Landing(xs, ys, zs, left, n, px, py, upto, within, stop, z)
+	if n < 2 or not upto then return end
+	if upto <= REACH then
+		if not (z and zs[1] and abs(zs[1] - z) > CATCH_DZ) then return 2, 0, upto end
+		return
+	end
 	local start, limitAlong = left[1], upto + WINDOW
 	local last = n - 1
 	if stop and stop - 1 < last then last = stop - 1 end
@@ -309,9 +317,15 @@ function Follow.Catch(xs, ys, zs, left, n, S, px, py, upto, within, stop, z)
 			if not (z and za and zb and abs(za + (zb - za) * t - z) > CATCH_DZ) then best, bestD, bestT = a, d, t end
 		end
 	end
-	if not best or (best == 1 and bestT == 0) then return false end
-	S.idx = best + 1
-	S.along = (start - left[best]) + bestT * (left[best] - left[best + 1])
+	if not best or (best == 1 and bestT == 0) then return end
+	return best + 1, (start - left[best]) + bestT * (left[best] - left[best + 1]), sqrt(bestD)
+end
+
+function Follow.Catch(xs, ys, zs, left, n, S, px, py, upto, within, stop, z)
+	if not upto or upto <= REACH then return false end
+	local i, along = Follow.Landing(xs, ys, zs, left, n, px, py, upto, within, stop, z)
+	if not i then return false end
+	S.idx, S.along = i, along
 	return true
 end
 

@@ -175,9 +175,10 @@
 --     when the arrow aims at one); nil = straight at the goal.
 --     Allocation-free once the path is in. Strays more than STRAY yards off
 --     the path ask for a new one, unless the aim is such a point in sight.
---   Walk.Progress(c, x, y) -> along, off, covered | nil: at the last Aim for that goal,
+--   Walk.Progress(c, x, y, px?, py?) -> along, off, covered, pending | nil: at the last Aim for that goal,
 --     the yards along the path from its start to the player's place on it,
---     the yards between the player and that place, and whether that segment is covered
+--     the yards between the player and that place, and whether that segment is covered.
+--     With the player position on a new crossing before its first Aim, pending gives the yards left.
 --   Walk.SightAim() -> c, wx, wy | nil: the last Aim's point when it was in
 --     sight beside the path (the route line's walk starts toward it)
 --   Walk.LastAim() -> c, wx, wy | nil: the last Aim's point, whatever it was
@@ -1740,6 +1741,7 @@ local function ask(P, pc, px, py, flat, terminal)
 			Walk.blockedReason = nil
 			sightC = gc
 			ptsX.checkedPolicy = Walk.checkedOnly and o or nil
+			aimC, aimX, aimY, lastLeft = nil, nil, nil, nil
 			took(points, P.Sight and sight or nil)
 			if not flat and not approach and not points.coarse and type(answer) == "table" and answer.walkChecked then
 				Walk.trail.policy = o
@@ -2288,10 +2290,20 @@ end
 
 -- At the last Aim for (c, x, y): yards along the path from its start to the
 -- player's place on it, yards off it and cover at the current segment.
-function Walk.Progress(c, x, y)
-	if not isGoal(c, x, y) or fstate.off == nil then return nil end
+-- Between a crossing search and its first step, project the supplied
+-- position onto the new path and give its distance left as a fourth result.
+function Walk.Progress(c, x, y, px, py)
+	if not isGoal(c, x, y) then return nil end
 	local i, cover = fstate.idx, ptsX.covered
-	return fstate.along, fstate.off, cover and i and i <= count and (cover[i] or cover[i - 1])
+	local along, off, pending = fstate.along, fstate.off
+	if off == nil then
+		if not (px and py and landX and Walk.checkedOnly == "crossing") then return nil end
+		local moved = sqrt((px - landX)^2 + (py - landY)^2)
+		i, along, off = Nav.follow.Landing(ptsX, ptsY, ptsZ, left, count, px, py, moved, STRAY, nil, (startZ(c, px, py)))
+		if not i then return nil end
+		pending = left[1] - along
+	end
+	return along, off, cover and i and i <= count and (cover[i] or cover[i - 1]), pending
 end
 
 -- Height of the displayed aim on a surveyed segment near the follower's

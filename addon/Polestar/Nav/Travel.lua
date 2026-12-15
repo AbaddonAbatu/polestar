@@ -3683,7 +3683,7 @@ function Travel.Replan(now)
 	end
 	-- Planned again for a zone change or for walking on (dirty "zone", not for anything that changed the way):
 	-- the live route stays unless the fresh plan goes another way and saves keep.SAVES seconds (keepLive).
-	local soft = dirty == "zone"
+	local soft, entering = dirty == "zone", dirty == "entrance"
 	if soft and Travel.OnLift() then
 		dirty, remeasureOwed = false, true
 		return
@@ -3715,7 +3715,8 @@ function Travel.Replan(now)
 	-- The same way as the live route (a zone or a building crossed on the way): the live route stays and takes the
 	-- fresh plan's prices, as Travel.Remeasured does; ROUTE_CHANGED only when a price moved. Planned anew, every
 	-- crossing drew the whole route again (its layers, the walk, the strokes: ~2.5 ms each).
-	if soft and (Travel.KeepSame(old, oldCi, legs, target) or Travel.KeepPass(old, oldCi, legs, target, pc, px, py)) then
+	if (soft and Travel.KeepSame(old, oldCi, legs, target))
+		or ((soft or entering) and Travel.KeepPass(old, oldCi, legs, target, pc, px, py, entering)) then
 		local fresh = legs
 		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
@@ -5312,8 +5313,8 @@ function Travel.Aim(pc, px, py)
 			-- range while still following it, or pass right at the exit.
 			if leg.crossing and not P and d <= reach and d > FLAT_ARRIVE and W and W.checkedOnly == "crossing"
 				and W.CheckedAt and W.LiveLeft and W.Progress and W.CheckedAt(pc, to.wx, to.wy, to.z) then
-				local left = W.LiveLeft(pc, to.wx, to.wy, to.z)
-				local _, off = W.Progress(pc, to.wx, to.wy)
+				local _, off, _, pending = W.Progress(pc, to.wx, to.wy, px, py)
+				local left = pending or W.LiveLeft(pc, to.wx, to.wy, to.z)
 				if left and left > REACH and off and off < REACH then reach = FLAT_ARRIVE end
 			end
 			local dock = ride ~= nil and RIDES[ride.kind] == true
@@ -5363,10 +5364,15 @@ function Travel.Aim(pc, px, py)
 			-- At a crossing or chain waypoint: plan again from here (the next Refresh). A crossing's end reached, near
 			-- or far, passes its near end (passCrossing), as skipping the walk to it does (Travel.SkipLeg); the far end,
 			-- the crossing walked through.
-			if leg.waypoint then dirty = true end
+			local nx = legs[ci + 1]
+			if leg.waypoint then
+				-- The entrance and the zone change can arrive together.
+				-- Reprice the approach without losing a checked crossing
+				-- already in use when the next map update arrives.
+				if nx and nx.crossing then dirty = dirty or "entrance" else dirty = true end
+			end
 			-- A chain's node reached with no height from the client: its floor is the player's (Walk.AtNode, #3449).
 			if to.chain and to.z and W and W.AtNode and Travel.ObservedFloor(pc) == nil then W.AtNode(pc, to.wx, to.wy, to.z) end
-			local nx = legs[ci + 1]
 			if leg.passes then
 				passCrossing(leg.passes, leg.passSide, true)
 			elseif leg.waypoint and nx and nx.crossing then
@@ -5615,26 +5621,37 @@ end
 -- far end. Replacing the checked crossing with that leg discards the
 -- bends the player is following under the mountain. Keep them through
 -- zone updates and new walking prices while the same exit is ahead.
-function Travel.KeepPass(old, i, fresh, target, pc, px, py)
+function Travel.KeepPass(old, i, fresh, target, pc, px, py, entering)
 	local cur, nextWalk = old and old[i], fresh and fresh[1]
 	if not (cur and cur.kind == "walk" and cur.crossing and legsFor == target
 		and nextWalk and nextWalk.kind == "walk" and not nextWalk.crossing and pc == cur.to.c) then return false end
 	local sameExit = nextWalk.passes == cur.crossing and nextWalk.passSide == cur.side
 		and samePoint(cur.to, nextWalk.to) and cur.to.z == nextWalk.to.z
-	-- A zone update can also offer one walk straight to the goal, priced
-	-- only by distance across the map. A measured shortcut still wins.
-	if not sameExit and (fresh[2] or nextWalk.waypoint or nextWalk.handmade or nextWalk.engine
-		or nextWalk.corpseGround or nextWalk.interiorMouth or nearWalk.ok) then return false end
+	if not sameExit then
+		-- Inside the exit radius the planner can drop the first walk.
+		-- A price from the exit covers only the next leg. A measured
+		-- shortcut from the player, or a new itinerary, still wins.
+		local fromExit = samePoint(cur.to, nextWalk.from) and cur.to.z == nextWalk.from.z
+		if nextWalk.handmade or nextWalk.corpseGround or nextWalk.interiorMouth or nearWalk.ok
+			or (nextWalk.engine and not fromExit) or not sameWay(fresh, 1, old, i + 1) then return false end
+	end
 	local last, goal = old[#old].to, fresh[#fresh].to
 	if not last or not samePoint(last, goal) or last.z ~= goal.z then return false end
 	local W, to = Nav.walk, cur.to
 	if not (W and W.checkedOnly == "crossing" and W.Progress and W.CheckedAt
 		and W.CheckedAt(pc, to.wx, to.wy, to.z)) then return false end
-	local _, off, covered = W.Progress(pc, to.wx, to.wy)
+	local along, off, covered, pending = W.Progress(pc, to.wx, to.wy, px, py)
+	-- At the entrance itself, still take the new plan. Only protect
+	-- the crossing once the player has walked into it.
+	if entering and (not along or along <= REACH) then return false end
 	if not off or off > keep.OFF or Travel.RefusedTail(old, i, pc, px, py) then return false end
 	if sameExit then return sameWay(fresh, 2, old, i + 1) end
-	local left = covered and W.LiveLeft and W.LiveLeft(pc, to.wx, to.wy, to.z)
-	return left and left >= keep.AHEAD or false
+	local left = covered and (pending or W.LiveLeft and W.LiveLeft(pc, to.wx, to.wy, to.z))
+	if not left or left <= REACH then return false end
+	if left >= keep.AHEAD then return true end
+	-- Match the last bend held by Aim, even across a map change.
+	local d = yards(pc, px, py, to.c, to.wx, to.wy)
+	return off < REACH and d > FLAT_ARRIVE and d <= keep.AHEAD
 end
 
 -- The live route's later walks take a fresh plan's prices for the same ends. -> true when a leg changed.
