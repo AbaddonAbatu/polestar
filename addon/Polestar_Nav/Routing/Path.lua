@@ -1710,22 +1710,24 @@ end
 local function markPassages(st, P, keep, points)
 	if not st.classed then return end
 	-- A ride already has its own boarding and disembarking points.
-	-- A level walk entirely on a city floor can use open aisles even
-	-- where the whole hall is under a mountain.
-	local level = zOf(grid(st, P.k[keep[1]]), P.n[keep[1]])
 	for i = 1, #points do
-		local p = points[i]
-		if p.rideFrom then return end
-		if level then
-			local j = keep[i]
-			local c, node = grid(st, P.k[j]), P.n[j]
-			if abs(zOf(c, node) - level) > 1 or CLS[byte(c.kind, node + 1)] % 8 ~= CITY then
-				level = nil
-			end
-		end
+		if points[i].rideFrom then return end
 		tick()
 	end
-	if level then return end
+	-- A level walk entirely on a city floor can use open aisles even
+	-- under a mountain. Check the original walk. Reducing the line to
+	-- its bends can hide the steps or doorway between two level pins.
+	local low, high
+	for j = keep[1], keep[#keep] do
+		local c, node = grid(st, P.k[j]), P.n[j]
+		if CLS[byte(c.kind, node + 1)] % 8 ~= CITY then break end
+		local z = zOf(c, node)
+		if not low or z < low then low = z end
+		if not high or z > high then high = z end
+		if high - low > 1 then break end
+		if j == keep[#keep] then return end
+		tick()
+	end
 	local previous
 	for i = 1, #keep do
 		local j = keep[i]

@@ -29,6 +29,9 @@ function passages() {
 	const rise = n => 4 * Math.min(6, Math.max(0, n));
 	add(Array.from({ length: 27 }, (_, i) => [2 + i, 16, 10 + rise(i - 6) + rise(i - 18)]), CLASS.INDOOR);
 	add(Array.from({ length: 9 }, (_, i) => [2 + i, 4, 500]), CLASS.CITY);
+	add(Array.from({ length: 9 }, (_, i) => [2 + i, 24, i === 4 ? 504 : 500]), CLASS.CITY);
+	add(Array.from({ length: 9 }, (_, i) => [2 + i, 28, 500]), CLASS.CITY);
+	cl.cls[6 * C + 28] = CLASS.INDOOR;
 	add([[4, 10, 10], [5, 10, 10], [5, 11, 10], [5, 12, 10], [5, 13, 10]], CLASS.INDOOR);
 	cl.floorStart = 0;
 	for (let cell = 0; cell < C * C; cell++) if (cl.val[cell]) cg.addFloor(cell, 1, 560, 0);
@@ -77,6 +80,13 @@ test('a level city hall stays open with or without a goal height', () => {
 		emit({cover(a, at(10.5,4.5,500)), cover(a, at(10.5,4.5))})
 	`);
 	assert.deepEqual(flags, [[false, false], [false, false]]);
+});
+
+test('a city walk across steps or an indoor passage keeps its cover even between level pins', () => {
+	const flags = walk(`
+		emit({cover(at(2.5,24.5,500), at(10.5,24.5)), cover(at(2.5,28.5,500), at(10.5,28.5,500))})
+	`);
+	for (const route of flags) assert.ok(route.length >= 2 && route.every(Boolean), JSON.stringify(flags));
 });
 
 test('an extra checked step onto a cell centre keeps the passage entrance', () => {

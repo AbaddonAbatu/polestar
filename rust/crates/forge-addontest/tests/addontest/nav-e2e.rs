@@ -5612,7 +5612,9 @@ fn covered_turns_stay_on_the_passage_floor_in_both_directions() {
 				local k, cell = grid.locate(st,x,y)
 				local node = assert(grid.standing(st,k,cell,z), "left mapped ground")
 				local h = grid.zOf(grid.grid(st,k),node)
-				assert(math.abs(h-z) <= 10, "changed floors in one step")
+				assert(math.abs(h-z) <= 10, string.format(
+					"changed floors on step %d toward %d (height %s) at %.3f,%.3f from %g to %g",
+					i, goal, tostring(height), x, y, z, h))
 				z = h
 				local prev = map
 				map = N.danger.ZoneAt(c,x,y) or map
