@@ -1,0 +1,43 @@
+guide forever/miscellaneous/winter-veil/horde-capital
+title Winter Veil: Orgrimmar
+category Miscellaneous
+folder Seasonal events
+faction Horde
+levels 10-60
+zone Orgrimmar
+keywords feast, holiday, gingerbread, presents
+
+step Smokywood Pastures
+  accept 6961 optional
+
+step Finish a visit picked up in Thunder Bluff
+  when onquest 7021
+  turnin 7021
+
+step Finish a visit picked up in Undercity
+  when onquest 7024
+  turnin 7024
+
+step Great-father Winter
+  turnin 6961 optional
+  accept 6962
+
+step Milk and cookies
+  when onquest 6962
+  tip Buy the cookies or learn the Gingerbread Cookie recipe from the holiday vendor. Each cookie takes one Small Egg and one Holiday Spice.
+  buy 1179 npc 6929
+  collect 17197 x5 anywhere
+
+step A treat for the host
+  turnin 6962
+
+step Ask about the holiday
+  accept 6964
+
+step The holiday's history
+  turnin 6964
+  accept 7061
+
+step A visit to Thunder Bluff
+  zone Thunder Bluff
+  turnin 7061

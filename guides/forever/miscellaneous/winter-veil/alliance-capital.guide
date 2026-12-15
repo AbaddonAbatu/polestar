@@ -1,0 +1,39 @@
+guide forever/miscellaneous/winter-veil/alliance-capital
+title Winter Veil: Ironforge
+category Miscellaneous
+folder Seasonal events
+faction Alliance
+levels 10-60
+zone Ironforge
+keywords feast, holiday, gingerbread, presents
+
+step Smokywood Pastures
+  accept 7022 optional
+
+step Finish a visit picked up in another capital
+  when onquest 7023
+  turnin 7023
+
+step Greatfather Winter
+  turnin 7022 optional
+  accept 7025
+
+step Milk and cookies
+  when onquest 7025
+  tip Buy the cookies or learn the Gingerbread Cookie recipe from the holiday vendor. Each cookie takes one Small Egg and one Holiday Spice.
+  buy 1179 npc 5111
+  collect 17197 x5 anywhere
+
+step A treat for the host
+  turnin 7025
+
+step Ask about the holiday
+  accept 7062
+
+step The holiday's history
+  turnin 7062
+  accept 7063
+
+step A visit to Ironforge
+  zone Ironforge
+  turnin 7063

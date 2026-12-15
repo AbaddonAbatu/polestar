@@ -1,0 +1,40 @@
+guide forever/miscellaneous/winter-veil/horde-metzen
+title Winter Veil: Rescue Metzen
+category Miscellaneous
+folder Seasonal events
+faction Horde
+levels 40-60
+zone Orgrimmar
+keywords holly, reindeer, tanaris, searing gorge
+
+step Take the rescue quest
+  accept 8746
+
+step Open the Smokywood Satchel
+  when onquest 8746
+  tip Loot the Pouch of Reindeer Dust from the satchel. Keep the pouch for the hand-in.
+  use 21315 quest 8746.2 anywhere
+
+step Free Metzen in Tanaris
+  zone Tanaris
+  tip With the pouch in your bags, speak to Metzen and choose the dialogue option to sprinkle the dust. Metzen is at the Southsea camp. You can also free him in Searing Gorge.
+  talk 15664 quest 8746.1 @73.35,48.07
+
+step Report the rescue
+  zone Orgrimmar
+  turnin 8746
+
+step More preserved holly
+  when skill Cooking 300
+  accept 8799
+
+step Bring salt and gold
+  when onquest 8799
+  tip Bring one Deeprock Salt and 5 gold to the Holly Preserver. You can buy the salt on the Auction House.
+  collect 8150 x1 anywhere
+  money 5g
+
+step Use the Holly Preserver
+  zone Orgrimmar
+  when skill Cooking 300
+  turnin 8799
