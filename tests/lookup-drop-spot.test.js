@@ -80,13 +80,14 @@ test('travel cost keeps local spiders ahead of distant higher-chance droppers (#
 	const localSpawns = Array.from({ length: 8 }, (_, i) => ({ map: 9001, x: 46 + i * 0.5, y: 52, f: 'e' }));
 	const farSpawns = Array.from({ length: 8 }, (_, i) => ({ map: 9002, x: 80 + i * 0.5, y: 50, f: 'e' }));
 	codex.npcs[5901] = { id: 5901, name: 'Local Spider', level: 20, levelMax: null, faction: null, rare: false, elite: false, boss: false, instance: null, roles: [], spawns: localSpawns };
-	codex.npcs[5902] = { id: 5902, name: 'Far Spider', level: 24, levelMax: null, faction: null, rare: false, elite: false, boss: false, instance: null, roles: [], spawns: farSpawns };
+	codex.npcs[5902] = { id: 5902, name: 'Far Spider', level: 20, levelMax: null, faction: null, rare: false, elite: false, boss: false, instance: null, roles: [], spawns: farSpawns };
 	codex.items[LEG] = { id: LEG, name: 'Spider Leg', quality: 1, kind: 'item', spell: null, reqLevel: null, sources: [
 		{ type: 'drop', npc: 5902, chance: 40, from: ['questie'] },
 		{ type: 'drop', npc: 5901, chance: 36, from: ['questie'] },
 	] };
+	codex.items[8898] = { id: 8898, name: 'Spider Starter', quality: 1, kind: 'item', spell: null, reqLevel: null, sources: [] };
 	codex.quests[QUEST_CAKES] = { id: QUEST_CAKES, title: 'Spider Cakes', level: 20, minLevel: 15, faction: 'A', races: null, classes: null,
-		start: { npc: [5008], object: [], item: [] }, end: { npc: [5008], object: [] }, pre: [], preAny: [], zone: 9001, rewards: [], choices: [],
+		start: { npc: [], object: [], item: [8898] }, end: { npc: [5008], object: [] }, pre: [], preAny: [], zone: 9001, rewards: [], choices: [],
 		objectives: [{ type: 'item', id: LEG, count: 6, text: 'Spider Leg' }] };
 	const pack = writeCodexPack(codex);
 	const maps = Object.entries(codex.frames).map(([id, frame]) => `w.addMap(${id}, ${luaValue({ name: codex.zones[id].name, ...frame })})`).join('\n');
