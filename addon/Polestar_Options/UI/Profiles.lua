@@ -1221,9 +1221,11 @@ local function decorateCards(v)
 				chip:ClearAllPoints()
 				chip:SetPoint("BOTTOMLEFT", card.Art, "BOTTOMLEFT", 6, 6)
 				chip:SetFrameLevel(card.Art:GetFrameLevel() + 10)
+				if W.DisableMouseTree then W.DisableMouseTree(chip) end
 				card.Name:SetWidth(max(20, card:GetWidth() - 20))
 			end
 			paintArt(card.Art, name)
+			if W.DisableMouseTree then W.DisableMouseTree(card.Art) end
 		end
 	end
 end

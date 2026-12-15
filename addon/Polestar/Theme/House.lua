@@ -342,15 +342,29 @@ local HOUSE_PAINT = {
 			d.box:SetPoint("CENTER", f, "CENTER", 0, 0)
 			d.box:SetSize(14, 14)
 			d.box.psSkin = {}
-			if f.SetCheckedTexture then
-				local check = f:CreateTexture(nil, "OVERLAY")
+			if f.SetChecked and f.GetChecked then
+				-- Parent the tick to d.box (above its BACKGROUND fill and BORDER edges)
+				-- instead of f via SetCheckedTexture: d.box is a child Frame of f and draws
+				-- above f's own regions, and SetCheckedTexture can reparent the texture back
+				-- onto f behind d.box.
+				local check = d.box:CreateTexture(nil, "OVERLAY", nil, 7)
 				check:SetTexture(Theme.Media("check"))
+				check:SetTexCoord(0, 1, 0, 1)
 				check:SetSize(12, 12)
-				check:SetPoint("CENTER", f, "CENTER", 0, 0)
-				f:SetCheckedTexture(check)
+				check:SetPoint("CENTER", d.box, "CENTER", 0, 0)
 				d.check = check
+				local function syncCheck()
+					check:SetShown(f:GetChecked() and true or false)
+				end
+				if hooksecurefunc then
+					hooksecurefunc(f, "SetChecked", ns.Hook and ns.Hook("hook SetChecked House", syncCheck) or syncCheck)
+				end
+				if f.HookScript then
+					f:HookScript("PostClick", ns.Hook and ns.Hook("click House f PostClick", syncCheck) or syncCheck)
+				end
 			end
 		end
+		d.box:SetSize(14, 14)
 		-- psOnWorld (the transparent guide window's tick boxes): the scrim
 		-- inside and an ink edge, so the box holds over bright ground.
 		if f.psOnWorld then
@@ -365,7 +379,21 @@ local HOUSE_PAINT = {
 			fill(d.box):SetVertexColor(r, g, b, Theme.House("well") or 0.35)
 			Theme.Border(d.box, Theme.Wash("box"))
 		end
-		if d.check then d.check:SetVertexColor(Theme.Accent()) end
+		if d.check then
+			if d.check:GetParent() ~= d.box then d.check:SetParent(d.box) end
+			d.check:SetDrawLayer("OVERLAY", 7)
+			d.check:SetTexture(Theme.Media("check"))
+			d.check:SetTexCoord(0, 1, 0, 1)
+			d.check:SetBlendMode("BLEND")
+			if d.check.SetDesaturation then d.check:SetDesaturation(0) elseif d.check.SetDesaturated then d.check:SetDesaturated(false) end
+			d.check.psArtTinted = nil
+			d.check:SetSize(12, 12)
+			d.check:ClearAllPoints()
+			d.check:SetPoint("CENTER", d.box, "CENTER", 0, 0)
+			local ar, ag, ab = Theme.Accent()
+			d.check:SetVertexColor(ar, ag, ab, 1)
+			d.check:SetShown(f.GetChecked and f:GetChecked() and true or false)
+		end
 		d.box:Show()
 		hoverWash(f)
 	end,

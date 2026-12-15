@@ -486,7 +486,7 @@ local function slices()
 		local isFg = foreground(queue[at])
 		local jobFinish = isFg and fgFinish or bgFinish
 		local jobBudget = isFg and budget or bgBudget
-		if ran and clock() >= jobFinish then
+		if ran and (clock() >= jobFinish or (queue[at].notify ~= nil and clock() - now >= Path.sliceMin)) then
 			break
 		end
 		ran = true
@@ -546,7 +546,11 @@ local function slices()
 				queue[#queue + 1] = job
 			end
 			inHand = nil
-			if job.progress then
+			if job.progress and (job.revision ~= job.progressRev or job.valid ~= job.progressValid
+				or job.radius ~= job.progressRadius or job.capped ~= job.progressCapped
+				or job.unjoined ~= job.progressUnjoined or job.pruned ~= job.progressPruned) then
+				job.progressRev, job.progressValid, job.progressRadius = job.revision, job.valid, job.radius
+				job.progressCapped, job.progressUnjoined, job.progressPruned = job.capped, job.unjoined, job.pruned
 				notify(job, job.progress, job.costs)
 			end
 		end
@@ -782,7 +786,9 @@ end
 -- retain the frontier. Missing data or an invalid source completes with all false plus a reason. In a strict batch
 -- (opts.walkLevel) a target's `first` and `bound` fields order and bound the work (Path.lua Safe.many); job.unjoined,
 -- job.capped and job.pruned say why targets were left unpriced (nil: the caller's estimate); job.dry, with
--- job.unjoined, that no target's walk reached a source without a height.
+-- job.unjoined, that no target's walk reached a source without a height. A target with `known` (a cost, its yards
+-- beside it in `knownYards`) is already priced: the caller found that walk in an earlier batch from the same source
+-- under the same options, and it is not searched again (Nav/Walk.lua Walk.Measure).
 ---@param map number
 ---@param from SPFPoint
 ---@param targets SPFPoint[]
@@ -793,6 +799,13 @@ end
 ---@return SPFPathJob
 function Path.FindMany(map, from, targets, callback, opts, reverse, progress)
 	local waterWalking, profile, style, danger, report, walkLevel = options(opts)
+	local costs, yards, checked = {}, {}, nil
+	for i, t in ipairs(targets) do
+		-- (Only a strict batch's: Routing/Path.lua Safe.many.)
+		if walkLevel ~= nil and type(t.known) == "number" then
+			costs[i], yards[i], checked = t.known, type(t.knownYards) == "number" and t.knownYards or t.known, true
+		end
+	end
 	return enqueue({
 		map = map,
 		from = from,
@@ -805,10 +818,14 @@ function Path.FindMany(map, from, targets, callback, opts, reverse, progress)
 		walkLevel = walkLevel,
 		reverse = reverse,
 		progress = progress,
-		costs = {},
-		yards = {},
+		costs = costs,
+		yards = yards,
+		walkChecked = checked,
+		valid = checked, -- a price it came with is published as it starts (`progress`), not at the next search's end
 		radius = 0,
 		revision = 0,
+		progressRev = 0,
+		progressRadius = 0,
 		callback = callback,
 	})
 end

@@ -620,7 +620,7 @@ local PAINT = {
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
 			if frame.psOnWorld then
-				kit.fill(box):SetVertexColor(0.03, 0.04, 0.06, 0.25)
+				kit.fill(box):SetVertexColor(0.03, 0.04, 0.06, 0.60)
 				kit.border(box, 0.88, 0.72, 0.34, 0.74)
 			else
 				kit.fill(box):SetVertexColor(0.042, 0.050, 0.068, 0.92)
@@ -776,9 +776,6 @@ local function syncGuideWindow(parts)
 	end
 	if parts.band then
 		parts.band:SetAlpha(floating and 0 or 1)
-	end
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
 	end
 	-- Live Transparent toggle sync
 	if parts.nav then
@@ -1372,7 +1369,6 @@ ok, msg = Theme.RegisterSkin("tactical", {
 		padSelect    = "#f0bc4226",
 	},
 	media = {
-		medallion = CHROME .. "emblem-compass",
 		arrow3d = CHROME .. "arrow3d",
 		arrow3dSpec = CHROME .. "arrow3d-spec",
 		arrowParticle = CHROME .. "arrow-particle",
