@@ -1379,6 +1379,19 @@ local function planBody(p, S)
 			end
 			ops = nil
 		end
+		-- At the tram on its own floor, price the walk from here. Charging
+		-- for the approach via the door can push boarding to the next train
+		-- even when those first steps are later dropped from the directions.
+		local z = p.clientZ or p.z
+		if z and not p.place then
+			for v in pairs(dockIn) do
+				local e = dockEnd[v]
+				if dockOf[v].kind == "tram" and e.c == p.c and e.z and math.abs(e.z - z) <= DECK_DZ
+					and (p.wx - e.wx)^2 + (p.wy - e.wy)^2 <= 5^2 then
+					link(1, v)
+				end
+			end
+		end
 	end
 	-- Vertices only explicit links reach: chain nodes past a mouth, an inside start, target or dock.
 	local function sealed(v)
