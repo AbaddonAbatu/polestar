@@ -1928,7 +1928,7 @@ local function groundLine(st, P, keep, points)
 				for j = 1, i - 1 do out[j] = points[j] end
 			end
 			local t = prev / total
-			out[#out + 1] = { map = a.map, x = a.x + dx * t, y = a.y + dy * t, z = zp }
+			out[#out + 1] = { map = a.map, x = a.x + dx * t, y = a.y + dy * t, z = zp, covered = a.covered and b.covered }
 			anchor, za, lo, hi = prev, zp, -huge, huge
 		end
 		local ds = s - anchor

@@ -74,6 +74,65 @@ test('a step just short of a covered turn takes the next piece without passing a
 	assert.deepEqual(stop, [20, 0]);
 });
 
+test('a clear line over a tunnel cannot skip a bend still several segments away', () => {
+	const targets = follow(`
+		local function test(x, y, sight, join)
+			local xs = {0, 15, 25, 35, 35, 65}
+			xs.covered = { [4] = true, [5] = true }
+			local aim, state = path(xs, {0, 0, 0, 0, 15, 15}, {3, 3, 3, 3, 3, 3}, nil, true, sight, join)
+			state.sightAt = sight and 65 or nil
+			return { aim(x, y) }
+		end
+		local function clear() return true end
+		emit({test(10, 0, clear, 50), test(10, 0), test(30, -16, clear)})
+	`);
+	for (const [x, y] of targets) {
+		assert.ok(x > 10 && x <= 35);
+		assert.equal(y, 0);
+	}
+});
+
+test('a straight tunnel ramp keeps moving forward across height samples', () => {
+	const [before, after] = follow(`
+		local xs = {0, 20, 40, 40, 60}
+		xs.covered = { true, true, true, true }
+		local aim = path(xs, {0, 0, 0, 12, 12}, {3, 5, 6, 6, 6}, nil, true)
+		emit({{aim(19.9, 3)}, {aim(20, 3)}})
+	`);
+	assert.deepEqual(before, [40, 0]);
+	assert.deepEqual(after, before);
+});
+
+test('a hillside sampled twice at a tunnel entrance does not send the walk back to the previous cell', () => {
+	const [approach, stop] = follow(`
+		local d = 25 / 6
+		local function walk(stop)
+			local xs = {0, -d, 0, 2*d, 3*d, 9*d}
+			xs.covered = { [4]=true, [5]=true }
+			local aim = path(xs, {0, 0, 0, 6*d, 7*d, 14*d}, {124, 122, 121, 96, 92, 86}, nil, true)
+			return { aim(0, 0, stop) }
+		end
+		emit({ walk(), walk(2) })
+	`);
+	assert.ok(approach[1] > 0 && approach[1] <= 25, 'keep moving down to the first covered bend');
+	assert.ok(stop[0] < -4 && stop[1] === 0, 'keep an explicit stop on the step out');
+});
+
+test('the approach and exit of a passage keep their corners when a longer open path is shortened', () => {
+	const result = follow(`
+		local xs = {0, 10, 20, 20, 40, 40, 70, 90}
+		local ys = {0, 0, 0, 8, 8, 0, 0, 0}
+		local zs = {3, 3, 3, 3, 3, 3, 3, 3}
+		xs.covered = { [4]=true, [5]=true }
+		local n = F.Smooth(xs, ys, zs, #xs, function() return true end, true)
+		local marks = {}
+		for i=1,8 do if xs.covered[i] then marks[#marks+1]=i end end
+		xs.covered = nil
+		emit({n, xs, ys, marks})
+	`);
+	assert.deepEqual(result, [6, [0, 20, 20, 40, 40, 90], [0, 0, 8, 8, 0, 0], [3, 4]]);
+});
+
 test('the arrow leads around a hairpin before turning back along the far side', () => {
 	const walk = follow(`
 		-- Two parallel corridors separated by a wall ending at x = 30.

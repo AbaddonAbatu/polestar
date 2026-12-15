@@ -1664,7 +1664,8 @@ local function detailLine(index, points)
 					end
 					a.detail, b.detail = true, true
 					for j = 7, #lane, 3 do
-						out[#out + 1] = { map = a.map, x = lane[j], y = lane[j + 1], z = lane[j + 2], detail = true }
+						out[#out + 1] = { map = a.map, x = lane[j], y = lane[j + 1], z = lane[j + 2],
+							detail = true, covered = a.covered and b.covered }
 					end
 					break
 				end
@@ -1678,9 +1679,8 @@ end
 -- A turn in a tunnel can be only a few yards from a piece of the mountain
 -- overhead. Read the actual node the search used, even at a heightless exit.
 -- Neighbouring samples of the same sloping ground can share a column.
-local function underCover(st, k, node)
-	local c = grid(st, k)
-	local cell = cellOf(st, k, node)
+local function underCover(st, c, node)
+	local cell = node < st.C * st.C and node or floorCell(c, node)
 	local first, count = floorsOf(c, cell)
 	if not first or VAL[byte(c.kind, node + 1)] ~= 1 then return false end
 	-- The heights that could place the player on either surface must
@@ -1699,7 +1699,7 @@ local function repeatsCell(st, P, keep, i)
 	local j = keep[i]
 	for a = max(1, i - 4), math.min(#keep, i + 4) do
 		local b = keep[a]
-		if i ~= a and P.x[j] == P.x[b] and P.y[j] == P.y[b] then
+		if j ~= b and P.x[j] == P.x[b] and P.y[j] == P.y[b] then
 			local c = grid(st, P.k[j])
 			if abs(zOf(c, P.n[j]) - zOf(c, P.n[b])) <= st.cs then return true end
 		end
@@ -1712,13 +1712,14 @@ local function markPassages(st, P, keep, points)
 	-- A ride already has its own boarding and disembarking points.
 	-- A level walk entirely on a city floor can use open aisles even
 	-- where the whole hall is under a mountain.
-	local level = points[1].z
+	local level = zOf(grid(st, P.k[keep[1]]), P.n[keep[1]])
 	for i = 1, #points do
 		local p = points[i]
 		if p.rideFrom then return end
 		if level then
 			local j = keep[i]
-			if not p.z or abs(p.z - level) > 1 or CLS[byte(grid(st, P.k[j]).kind, P.n[j] + 1)] % 8 ~= CITY then
+			local c, node = grid(st, P.k[j]), P.n[j]
+			if abs(zOf(c, node) - level) > 1 or CLS[byte(c.kind, node + 1)] % 8 ~= CITY then
 				level = nil
 			end
 		end
@@ -1728,9 +1729,9 @@ local function markPassages(st, P, keep, points)
 	local previous
 	for i = 1, #keep do
 		local j = keep[i]
-		local k, node = P.k[j], P.n[j]
-		if underCover(st, k, node) and not repeatsCell(st, P, keep, i) then
-			local cls = CLS[byte(grid(st, k).kind, node + 1)] % 8
+		local c, node = grid(st, P.k[j]), P.n[j]
+		if underCover(st, c, node) and not repeatsCell(st, P, keep, i) then
+			local cls = CLS[byte(c.kind, node + 1)] % 8
 			-- A single outdoor overhang in the middle of a road needn't
 			-- force a turn. Consecutive covered points trace a passage.
 			if previous then previous.covered = true end
@@ -1762,7 +1763,7 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile)
 		local refined
 		for i = 2, #line do
 			local a, b = line[i - 1], line[i]
-			if a.z and b.z and not b.rideFrom and not a.detail and not b.detail then
+			if a.z and b.z and not b.rideFrom and not a.detail and not b.detail and not (a.covered and b.covered) then
 				local v = ns.groundProfile(st.D.localWalk, a, b)
 				if v then
 					if not refined then

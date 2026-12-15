@@ -353,6 +353,22 @@ local function passage(xs, i, n)
 	return covered and (covered[i - 1] or covered[i] or (i < n and covered[i + 1]))
 end
 
+-- Straight ramps may carry several samples of the slope. Only stop
+-- looking ahead where the route actually turns or changes floors.
+local function passageTurn(xs, ys, zs, i, n)
+	if i >= n or floorChange(xs, ys, zs, i) then return true end
+	local x, y = xs[i], ys[i]
+	local ax, ay = x - xs[i - 1], y - ys[i - 1]
+	local bx, by = xs[i + 1] - x, ys[i + 1] - y
+	-- Two nearby heights sampled at the same spot can make a short
+	-- out-and-back just before the entrance. Capping the walk there
+	-- puts its next turn at the player's feet.
+	if i > 2 and not xs.covered[i] and xs.covered[i + 1] and x == xs[i - 2] and y == ys[i - 2]
+		and ax * ax + ay * ay <= REACH * REACH and zs[i] and zs[i - 2] and abs(zs[i] - zs[i - 2]) <= REACH
+		and not floorChange(xs, ys, zs, i - 1) then return false end
+	return ax * bx + ay * by <= 0 or abs(ax * by - ay * bx) > 1e-5
+end
+
 -- Point j of a path being smoothed must stay (Follow.Smooth).
 local function mustStay(xs, ys, zs, n, j, moves, at)
 	if j >= n or floorChange(xs, ys, zs, j) or floorChange(xs, ys, zs, j + 1) then return true end
@@ -393,7 +409,11 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 				local dx, dy = xs[j] - x1, ys[j] - y1
 				if dx * dx + dy * dy > span2 then break end
 				last = j
-				if (xs.covered and xs.covered[j]) or (xs.boarding and (xs.boarding[j] or xs.boarding[j+1]))
+				-- Keep both joins to a passage. From inside the last cell
+				-- the open ground past the exit corner can look clear.
+				local cover = xs.covered
+				if (cover and (cover[j] or (cover[j+1] and cover[j+2]) or (cover[i] and cover[out-1])))
+					or (xs.boarding and (xs.boarding[j] or xs.boarding[j+1]))
 					or (xs.detail and xs.detail[j]) or mustStay(xs, ys, zs, n, j, moves, at) then break end
 			end
 		end
@@ -412,7 +432,12 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 		if xs.covered then xs.covered[out] = xs.covered[best] end
 		i = best
 	end
-	for k = out + 1, n do xs[k], ys[k], zs[k] = nil, nil, nil end
+	for k = out + 1, n do
+		xs[k], ys[k], zs[k] = nil, nil, nil
+		if xs.covered then xs.covered[k] = nil end
+		if xs.detail then xs.detail[k] = nil end
+		if xs.boarding then xs.boarding[k] = nil end
+	end
 	return out
 end
 
@@ -627,18 +652,15 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- Keep the entry and exit turns too. A line parallel to the tunnel
 	-- can run along its wall or on a different floor just yards away.
 	local covered = bestD <= BODY and passage(xs, idx, n)
-	if covered then
-		if idx < limit then limit = idx end
-		sight = nil
-	end
+	if covered then sight = nil end
 	-- Coarse sight can see through the obstruction a surveyed turn goes around. The
 	-- next such turn limits both kinds of look-ahead. Projection still passes it
 	-- normally; a player who has already walked around it need not backtrack.
-	if xs.detail then
+	if xs.detail or xs.covered then
 		for j = idx, limit do
 			local at = start - left[j]
 			if at - S.along > SIGHT_AHEAD then break end
-			if xs.detail[j] then
+			if (xs.detail and xs.detail[j]) or (passage(xs, j, n) and passageTurn(xs, ys, zs, j, n)) then
 				limit = j
 				if S.sightAt and S.sightAt > at then S.sightAt = nil end
 				break
