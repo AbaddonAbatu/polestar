@@ -4642,7 +4642,6 @@ t.guides["forever/collectibles/pets/shadowgale-squirrel"] = (function() return {
 		["Skyboat from {area:279}"] = "{area:279}에서 하늘배 타기",
 		["Skyboat from {zone:1456}"] = "{zone:1456}에서 하늘배 타기",
 		["Skyboat to {zone:2521}"] = "{zone:2521}행 하늘배",
-		["{npc:254151}, the druids' quartermaster, waits inside their den in the {area:16631}, the cave just north-east of {npc:257944}'s camp. He sells the squirrel (50s) once you are Revered with the {faction:2758}. Get there young: the Shadowgale storyline and {npc:254151}'s first ear quest take you to Friendly, and his repeatable pays 1000 for five Al'Aketh Cultist's Ears up to level 18 but, by Classic's rules, only 200 from level 22. From Friendly to Revered that is about 80 ears at level 18 and about 400 at 22 or above. The Nightclaw Druids Reputation guide walks you through it."] = "드루이드 병참장교 {npc:254151}은(는) {npc:257944} 야영지 바로 북동쪽 동굴 {area:16631}의 드루이드 소굴 안에서 기다립니다. {faction:2758}과(와) 매우 우호적이면 다람쥐를 50실버에 팝니다. 어릴 때 시작하세요. 그림자바람 이야기와 {npc:254151}의 첫 번째 귀 퀘스트로 약간 우호적까지 가고, 반복 퀘스트는 알'아케스 광신자의 귀 5개당 1,000을 18레벨까지 주지만 클래식 규칙상 22레벨부터는 200만 줍니다. 약간 우호적에서 매우 우호적까지 18레벨에는 귀 약 80개, 22레벨 이상에는 약 400개가 필요합니다. 밤발톱 드루이드 평판 가이드가 안내합니다.",
 		["{zone:2521} is the Skyborne starting island; by beta reports anyone may visit. A skyboat leaves the cliffs south of {area:17045}, north of {zone:1456}, about every five minutes (another flies from {area:279}; either faction may take either)."] = "{zone:2521}은(는) 스카이본 시작 섬이며 베타 보고에 따르면 누구나 방문할 수 있습니다. 하늘배가 약 5분마다 {zone:1456} 북쪽, {area:17045} 남쪽 절벽에서 출발합니다(다른 하나는 {area:279}에서 출발하며, 두 진영 모두 어느 쪽이든 탈 수 있습니다).",
 		["{zone:2521} is the Skyborne starting island; by beta reports anyone may visit. A skyboat leaves the north side of {area:279} about every five minutes (another flies from north of {zone:1456}; either faction may take either)."] = "{zone:2521}은(는) 스카이본 시작 섬이며 베타 보고에 따르면 누구나 방문할 수 있습니다. 하늘배가 약 5분마다 {area:279} 북쪽에서 출발합니다(다른 하나는 {zone:1456} 북쪽에서 출발하며, 두 진영 모두 어느 쪽이든 탈 수 있습니다).",
 } end)()
@@ -8002,7 +8001,6 @@ t.guides["forever/reputation/nightclaw-druids"] = (function() return {
 		["Skyboat to {zone:2521}"] = "하늘배로 {zone:2521}에 가기",
 		["The {item:280363}"] = "{item:280363}",
 		["{item:280347}, 50s"] = "{item:280347}, 50실버",
-		["{quest:93459}: 1000 reputation, handed in from {npc:254151}'s window"] = "{quest:93459}: 평판 1000, {npc:254151}의 대화창에서 바로 제출",
 } end)()
 t.guides["forever/reputation/orgrimmar"] = (function() return {
 		["A {npc:3118} may drop a {item:277661}: use it to start {quest:97281}. Once you hand that in, {npc:3293} offers {quest:97282}."] = "{npc:3118}이(가) {item:277661}을(를) 떨어뜨릴 수 있습니다: 그것을 사용해 {quest:97281}을(를) 시작하십시오. 그것을 제출하고 나면 {npc:3293}이(가) {quest:97282}를(을) 줍니다.",

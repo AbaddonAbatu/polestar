@@ -7976,8 +7976,6 @@ t.guides["forever/reputation/nightclaw-druids"] = (function() return {
 		["Skyboat to {zone:2521}"] = "Небесный корабль: {zone:2521}",
 		["The {item:280363}"] = "{item:280363}",
 		["{item:280347}, 50s"] = "{item:280347}, 50 с",
-		["{quest:93459}: 1000 reputation, handed in from {npc:254151}'s window"] = "{quest:93459}: 1000 репутации, сдается через окно NPC {npc:254151}",
-		["{zone:2521}'s hidden druids: five cultist ears pay 1000 reputation, best done before you outlevel the isle."] = "Скрытые друиды зоны {zone:2521}: пять ушей культистов дают 1000 репутации. Лучше выполнить, пока ваш уровень не перерос остров.",
 } end)()
 t.guides["forever/reputation/orgrimmar"] = (function() return {
 		["A {npc:3118} may drop a {item:277661}: use it to start {quest:97281}. Once you hand that in, {npc:3293} offers {quest:97282}."] = "{npc:3118} может уронить {item:277661}: используйте его, чтобы начать {quest:97281}. Как только вы сдадите его, {npc:3293} предложит {quest:97282}.",
