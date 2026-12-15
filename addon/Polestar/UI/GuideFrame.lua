@@ -1268,7 +1268,7 @@ GF.Part(function(GF)
 		end
 		r.psSubAway = away
 		if warn then
-			local open = goal.pinOpen == "along" and L["Its objectives are still open."]
+			local open = (goal.pinOpen == "along" or goal.pinOpen == "open") and L["Its objectives are still open."]
 				or goal.pinOpen == "ticked" and L["Ticked by you, but the game still counts its objectives open: finish them first."]
 				or goal.pinOpen == "skipped" and L["You skipped its objectives, and they are still open: finish them first, or skip this too."]
 				or L["Pinned: its objectives are still open."]

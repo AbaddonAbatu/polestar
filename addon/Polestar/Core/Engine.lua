@@ -7983,7 +7983,11 @@ local function stepGroups(s)
 			local goal = goals[g]
 			if stillBlocks(s, g, goal, applies[g]) then
 				pending = pending + 1
-				if goal.t == "turnin" and (Own.tickedOpen(goal.quest) or Own.skippedOpen(goal.quest)) then held = held + 1 end
+				if goal.t == "turnin" and (Own.tickedOpen(goal.quest) or Own.skippedOpen(goal.quest)
+					or (goal.quest and not Own.alongWork(goal.quest)[1] and not ns.CharState().pinnedQuests[goal.quest]
+						and Own.openPriorWork(s, goal.quest) and not Own.behindAim(goal.quest))) then
+					held = held + 1
+				end
 			end
 			if not grp.map and applies[g] then
 				local map, x, y, f, _, z = posOf(goal)
@@ -22099,7 +22103,8 @@ function Own.pinOpen(s, goal)
 	end
 	if Own.tickedOpen(goal.quest) then return "ticked" end
 	if Own.skippedOpen(goal.quest) then return "skipped" end
-	return Own.alongWork(goal.quest)[1] and "along" or false
+	if Own.alongWork(goal.quest)[1] then return "along" end
+	return Own.openPriorWork(s, goal.quest) and not Own.behindAim(goal.quest) and "open" or false
 end
 
 -- Whether the player ticked by hand an objective of quest q (a kill,
@@ -22169,6 +22174,30 @@ function Own.skippedOpen(q)
 		if ((sk[s] and not (passed and passed[s])) or sk[Own.key(s, g)]) and not objectiveState(guide.steps[s].goals[g]) then return true end
 	end
 	return false
+end
+
+-- Whether quest q still has an open, unskipped objective earlier in the guide
+-- (< s) while in the log and not ready to hand in, with no open objective left
+-- at s or ahead (#6420: progress jumping ahead across an update leaves a 0/5
+-- quest's hand-in open, and its arrow must not point at the hand-in).
+function Own.openPriorWork(s, q)
+	local list = guide and q and s and Own.objectiveGoalsOf(q)
+	if not list then return false end
+	local C = Compat()
+	if not C.IsOnQuest(q) or C.IsQuestReadyForTurnIn(q) then return false end
+	local prior = false
+	for _, at in ipairs(list) do
+		local st, g = at[1], at[2]
+		local step = guide.steps[st]
+		local goal = step and step.goals[g]
+		if goal and not goal.optional and stepApplies(step) and goalApplies(goal)
+			and not unavailableFor(goal) and not Own.goalSkipped(st, g) and not isSkipped(st)
+			and not objectiveState(goal) then
+			if st >= s then return false end
+			prior = true
+		end
+	end
+	return prior
 end
 
 function Engine.GetWaypoint() return waypoint or nil end

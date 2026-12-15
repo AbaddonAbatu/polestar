@@ -744,3 +744,29 @@ fn a_skipped_step_s_quest_work_still_open_holds_its_turn_in_without_the_arrow_49
 	assert_eq!(out["held"], json!([6, "none", "active", "skipped", false]), "the turn-in waits, says why, and takes neither the arrow nor the focus");
 	assert_eq!(out["ready"], json!([6, "6:1", false, true]), "the game counts it: the turn-in leads");
 }
+
+// #6420 (Hate the Hatefury, 97265): when progress moved past earlier open objectives without a skip or tick
+// (and without an update's behind list), the turn-in at 0/5 must stay held without pointing the arrow at the NPC.
+#[test]
+fn a_turn_in_past_unskipped_prior_objectives_still_open_holds_without_pointing_at_the_hand_in_6420() {
+	let out = run(
+		ROUTE,
+		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })",
+		Some(r#"PolestarCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
+		r#"
+			local r = {}
+			local function wp()
+				local x = E.GetWaypoint()
+				return x and (x.stepIndex .. ":" .. x.goalIndex) or "none"
+			end
+			local v = E.GetStepView(6)
+			r.held = { E.GetLiveStep(), wp(), v.goals[1].status, v.goals[1].pinOpen or false, v.current == 1 }
+			stub.world.progress(7, 1, 10); flush()
+			v = E.GetStepView(6)
+			r.ready = { E.GetLiveStep(), wp(), v.goals[1].pinOpen or false, v.current == 1 }
+			emit(r)
+		"#,
+	);
+	assert_eq!(out["held"], json!([6, "none", "active", "open", false]), "unready turn-in holds without focus or arrow");
+	assert_eq!(out["ready"], json!([6, "6:1", false, true]), "once objectives complete, the turn-in leads");
+}
