@@ -252,7 +252,7 @@ test('PillSwitch track and knob use the crisp disc texture instead of circle + w
 		local card = cardNamed(c.psSection.name)
 		local p = rawget(card, "Legend").Pill
 		local function tex(t) return tostring(t:GetTexture() or ""):gsub("\\\\", "/") end
-		local function tc(t) return { t:GetTexCoord() } end
+		local function tc(t) return t.texCoord or { 0, 1, 0, 1 } end
 		emit({
 			edge = { { tex(p.Edge[1]), tc(p.Edge[1]) }, { tex(p.Edge[2]), tc(p.Edge[2]) }, { tex(p.Edge[3]), tc(p.Edge[3]) } },
 			fill = { { tex(p.Fill[1]), tc(p.Fill[1]) }, { tex(p.Fill[2]), tc(p.Fill[2]) }, { tex(p.Fill[3]), tc(p.Fill[3]) } },
