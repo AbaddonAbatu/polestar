@@ -1057,14 +1057,17 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 		UI.ShowPicker()
 		r.none = { P.detail == nil, D().EmptyTitle:IsShown(), a.Band:IsShown(), D().Load:IsShown() }
 		emit(r)"#);
-	assert_eq!(out["banner"], json!({
-		"painted": true,
-		"band": false,
-		"tiles": 0,
-		"pic": true,
-		"file": r"Interface\AddOns\Polestar\Media\Zones\westfall",
-		"desat": 0,
-	}));
+	assert_eq!(
+		out["banner"],
+		json!({
+			"painted": true,
+			"band": false,
+			"tiles": 0,
+			"pic": true,
+			"file": r"Interface\AddOns\Polestar\Media\Zones\westfall",
+			"desat": 0,
+		})
+	);
 	assert_eq!(out["painted"], true);
 	assert_eq!(out["band"], false);
 	assert_eq!(out["fallbackPic"], false);
