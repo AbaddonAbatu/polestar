@@ -704,6 +704,59 @@ emit(allTen)
 	assert.equal(preserved, true, 'all 10 custom channels remain untouched');
 });
 
+test('after a chat slot opens, Test and Find a group can join the finder channel again (#6312)', () => {
+	for (const action of ['search', 'test', 'stop', 'disable', 'refused']) {
+		const [before, joined, searches, probes, best, attempts] = run(`
+Polestar.Set("groupFinder.enabled", false)
+g.channels = {}
+for i = 1, 10 do g.channels["Chan" .. i] = i end
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(10)
+local C = GF.Private.Channels
+emit(C.Best() or false)
+g.channels.Chan4 = nil
+local action = "${action}"
+local join, attempts = JoinTemporaryChannel, 0
+JoinTemporaryChannel = function(name)
+	attempts = attempts + 1
+	if action ~= "refused" then
+		C_Timer.After(0.5, function()
+			join(name)
+			if action == "search" then stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "4. " .. name) end
+		end)
+	end
+end
+if action == "test" then
+	C.Test(); C.Test()
+else
+	GF.Search(); GF.Search()
+end
+if action == "stop" then GF.Private.Comm.StopSearch() end
+if action == "disable" then Polestar.Set("groupFinder.enabled", false) end
+stub.advance(1)
+if action == "search" then assert(sent("CHANNEL", "S") == 1, "a join notice releases the search") end
+stub.advance(7)
+emit(g.channels.PSGroupFinder or false)
+emit(sent("CHANNEL", "S"))
+emit(sent("CHANNEL", "T"))
+emit(C.Best() or false)
+emit(attempts)
+`);
+		assert.equal(before, false, 'unjoined channel is unavailable');
+		assert.equal(attempts, 1, 'repeat clicks share a single join attempt');
+		assert.equal(searches, action === 'search' ? 1 : 0, action);
+		assert.equal(probes, action === 'test' ? 1 : 0, action);
+		if (action === 'test' || action === 'search') {
+			assert.equal(joined, 4);
+			assert.equal(best, 'CHANNEL');
+		}
+		if (action === 'refused' || action === 'disable') {
+			assert.equal(joined, false, action);
+			assert.equal(best, false, action);
+		}
+	}
+});
+
 test('with Same zone only off, cross-zone players stay listed for manual invite while auto-group requires same zone within 350 yd', () => {
 	const [listedFar, invitedFar, askedFar, acceptedFar, listedGap10, invitedGap10, invitedSameZone, acceptedSameZone] = run(`
 local accepted = 0
@@ -1840,15 +1893,116 @@ emit(GF.Private.PartyBox.Mode() or false)
 	assert.equal(boxModeAfterComplete, 'goodbye', 'PartyBox offers goodbye once escort completes');
 });
 
+test('#6447: login join waits for default zone channels instead of stealing /1, with a 30s fallback cap', () => {
+	const [at8s, genSlot, gfSlot, capJoined] = run(`
+Polestar.Set("groupFinder.enabled", false)
+stub.advance(1)
+g.channels = {}
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(8)
+emit(g.channels.PSGroupFinder or false)
+-- General arrives on a heavy login: PSGroupFinder must join after it in slot 2, never slot 1.
+g.channels.General = 1
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "1. General - Elwynn Forest")
+stub.advance(2)
+emit(g.channels.General or false)
+emit(g.channels.PSGroupFinder or false)
+-- If a player has left all default channels, the 30s fallback cap still joins cleanly.
+Polestar.Set("groupFinder.enabled", false)
+stub.advance(1)
+g.channels = {}
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(32)
+emit(g.channels.PSGroupFinder or false)
+`);
+	assert.equal(at8s, false, 'does not steal slot /1 while no other channel has joined yet');
+	assert.equal(genSlot, 1, 'General keeps slot /1');
+	assert.equal(gfSlot, 2, 'PSGroupFinder joins in slot /2 after General');
+	assert.equal(capJoined, 1, 'still joins after the 30s cap when the player has no other channels');
+});
+
+test('#6447: disabled channel is ignored by ChannelId, Leave still leaves it, and InvalidChannel repairs once with cooldown', () => {
+	const [disabledFlag, chanIdWhileDisabled, leftDisabled, repairedSlot, leavesAfterFirst, leavesAfterSecond, statusCode] = run(`
+local Ch = GF.Private.Channels
+stub.advance(8)
+local leaves, joins = 0, 0
+local origLeave, origJoin = LeaveChannelByName, JoinTemporaryChannel
+LeaveChannelByName = function(name)
+	if name == "PSGroupFinder" then leaves = leaves + 1 end
+	return origLeave(name)
+end
+JoinTemporaryChannel = function(name)
+	if name == "PSGroupFinder" then joins = joins + 1 end
+	return origJoin(name)
+end
+JoinChannelByName = JoinTemporaryChannel
+
+-- Simulate PSGroupFinder stuck disabled in slot 1 (GetChannelName returns 1, GetChannelList triple has disabled = true).
+local disabledMode = true
+local origList = GetChannelList
+GetChannelList = function()
+	if disabledMode then return 1, "PSGroupFinder", true, 4, "General", false end
+	return origList()
+end
+g.channels = { PSGroupFinder = 1, General = 4 }
+emit(Ch.IsDisabled())
+emit(Ch.ChannelId() or false)
+Ch.Leave()
+emit(g.channels.PSGroupFinder == nil)
+
+-- Re-stuck disabled and call Join(): should leave and rejoin once cleanly.
+g.channels = { PSGroupFinder = 1, General = 4 }
+disabledMode = true
+local origLeave2 = LeaveChannelByName
+LeaveChannelByName = function(name)
+	if name == "PSGroupFinder" then disabledMode = false end
+	return origLeave2(name)
+end
+Ch.Join()
+stub.advance(1)
+emit(g.channels.PSGroupFinder or false)
+
+-- Now simulate SendAddonMessage returning InvalidChannel (7): triggers one guarded leave+rejoin, cooldown blocks loop.
+stub.advance(35)
+leaves = 0
+local origSend = C_ChatInfo.SendAddonMessage
+C_ChatInfo.SendAddonMessage = function(prefix, msg, chatType, target)
+	if chatType == "CHANNEL" then return 7 end
+	return origSend(prefix, msg, chatType, target)
+end
+Ch.SendPublic("S|a1b2c3|1429|||5|MAGE|0|A|e|7:k@0/10")
+stub.advance(1)
+emit(leaves)
+Ch.SendPublic("S|a1b2c3|1429|||5|MAGE|0|A|e|7:k@0/10")
+stub.advance(1)
+emit(leaves)
+emit(Ch.status.CHANNEL and Ch.status.CHANNEL.code or "")
+C_ChatInfo.SendAddonMessage = origSend
+`);
+	assert.equal(disabledFlag, true);
+	assert.equal(chanIdWhileDisabled, false, 'disabled channel is not treated as usable');
+	assert.equal(leftDisabled, true, 'Channels.Leave still leaves a disabled channel');
+	assert.equal(repairedSlot, 1, 'disabled channel is left and rejoined');
+	assert.equal(leavesAfterFirst, 1, 'InvalidChannel triggers one leave-and-rejoin repair');
+	assert.equal(leavesAfterSecond, 1, 'cooldown prevents repeated leave/rejoin loops');
+	assert.equal(statusCode, 'InvalidChannel');
+});
+
 test('the Group Finder panel step label and default chat messages follow the client locale across locales', () => {
 	const cases = [
-		['esES', 'Paso actual: Terremotos', /^Busco grupo para .*Kobold Camp Cleanup.*, ¡susúrrame!$/, '¡Hola! También estoy con {quests}, te he enviado una invitación.'],
 		['deDE', 'Aktueller Schritt: Terremotos', /^Suche Gruppe für .*Kobold Camp Cleanup.*, flüstert mir!$/, 'Hallo! Ich bin auch bei {quests}, habe dir eine Einladung geschickt.'],
-		['frFR', 'Étape actuelle : Terremotos', /^LFG .*Kobold Camp Cleanup.*, chuchotez-moi !$/, "Salut ! Je fais aussi {quests}, je t'ai envoyé une invitation."],
+		['esES', 'Paso actual: Terremotos', /^Busco grupo para .*Kobold Camp Cleanup.*, ¡susúrrame!$/, '¡Hola! También estoy con {quests}, te he enviado una invitación.'],
+		['esMX', 'Paso actual: Terremotos', /^Busco grupo para .*Kobold Camp Cleanup.*, ¡susúrrame!$/, '¡Hola! También estoy con {quests}, te he enviado una invitación.'],
+		['frFR', 'Étape actuelle : Terremotos', /^Cherche groupe pour .*Kobold Camp Cleanup.*, chuchotez-moi !$/, "Salut ! Je fais aussi {quests}, je t'ai envoyé une invitation."],
+		['koKR', '현재 단계: Terremotos', /^.*Kobold Camp Cleanup.* 파티 구해요, 귓속말 주세요!$/, '안녕하세요! 저도 {quests} 진행 중이라 초대 보냈습니다.'],
+		['ptBR', 'Passo atual: Terremotos', /^Procurando grupo para .*Kobold Camp Cleanup.*, me sussurre!$/, 'Oi! Também estou em {quests}, enviei um convite.'],
+		['ruRU', 'Текущий шаг: Terremotos', /^Ищу группу на .*Kobold Camp Cleanup.*, пишите в лс!$/, 'Привет! Я тоже делаю {quests}, отправил тебе приглашение.'],
+		['trTR', 'Mevcut adım: Terremotos', /^.*Kobold Camp Cleanup.* için grup arıyorum, fısıltı at!$/, 'Selam! Ben de {quests} görevindeyim, davet gönderdim.'],
 		['zhCN', '当前步骤：Terremotos', /^求组 .*Kobold Camp Cleanup.*，请密语我！$/, '你好！我也在做 {quests}，已向你发送组队邀请。'],
+		['zhTW', '目前步驟：Terremotos', /^徵求 .*Kobold Camp Cleanup.* 組隊，請密我！$/, '你好！我也在做 {quests}，已發送組隊邀請給你。'],
 	];
 	for (const [loc, wantStep, wantAnnounce, wantInvite] of cases) {
-		const [panelLabel, announced, inviteDefault] = runAddon({
+		const [panelLabel, announced, legacyAnnounced, inviteDefault] = runAddon({
 			before: `function GetLocale() return "${loc}" end`,
 			stubs: ['stub_world.lua', 'stub_party.lua', 'stub_groupfinder.lua'],
 			addons: ['Polestar', { name: `Polestar_${loc}`, files: ['Interface.lua'] }],
@@ -1858,11 +2012,17 @@ GetChannelList = function() return 1, "General - Badlands", false end
 emit(Polestar.L["Current step: %s"]:format("Terremotos"))
 GF.Announce()
 emit(said("CHANNEL")[1] or false)
+-- Even if a saved profile still held the legacy English default, Announce respects the client locale.
+Polestar.Set("groupFinder.announceMsg", "LFG {quests}, whisper me!")
+g.now = g.now + 65
+GF.Announce()
+emit(said("CHANNEL")[2] or false)
 emit(GF.Private.Messages.Default("invite"))
 `,
 		}).emitted;
 		assert.equal(panelLabel, wantStep, `${loc}: step label`);
 		assert.match(announced, wantAnnounce, `${loc}: announce message`);
+		assert.match(legacyAnnounced, wantAnnounce, `${loc}: legacy default announce message`);
 		assert.equal(inviteDefault, wantInvite, `${loc}: invite message default`);
 	}
 });

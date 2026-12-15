@@ -50,6 +50,9 @@
 --   Pins.MinimapView() -> radius, facing | nil, square   what the minimap shows (facing nil: north-up)
 --   Pins.WatchMinimapView(key, fn | nil)   fn(pc, px, py, radius, facing, square) on each frame the
 --                                      minimap's view changed, from the same sampling as the pins
+--   Pins.MinimapFace() -> frame       the minimap's shown part, for what is drawn on it (never clips children)
+--   Pins.FACE.cropX, .cropY           px a square minimap's shown part leaves off its sides and its top/bottom
+--   Pins.MinimapCover(above) -> frame  a frame on the face over the whole minimap, above levels over it
 --
 -- Positions are converted to world yards once per SetLayer (Era-frame `f = "e"`
 -- included), then to map percent of whatever map the world map shows, and
@@ -549,10 +552,10 @@ function Pins.Pulse(f, on)
 end
 
 -- The icon pack (nav.mapIcons): the medallion under every map mark
--- (Media/Map/medallion-<pack>), or "bare" for the glyphs alone. "skin", the
--- default, takes the skin's: Polestar's, Halo's, or Hearth's for Hearth and
+-- (Media/Map/medallion-<pack>), or "bare" (the default) for the glyphs alone.
+-- "skin" takes the skin's: Polestar's, Halo's, or Hearth's for Hearth and
 -- the game's own looks.
-ns.RegisterDefaults("nav", { mapIcons = "skin", minimapIconSize = 1 })
+ns.RegisterDefaults("nav", { mapIcons = "bare", minimapIconSize = 1 })
 local MEDALS = {
 	polestar = MAP_MEDIA .. "medallion-polestar", halo = MAP_MEDIA .. "medallion-halo", hearth = MAP_MEDIA .. "medallion-hearth",
 }
@@ -856,7 +859,9 @@ function Pins.MinimapPinSize(p, layerScale, zoomK, sizeK)
 	return size
 end
 
-local function showTooltip(owner, p)
+-- layer: the pin's layer (its name goes to Hooks.PinLines' callbacks, which add
+-- their lines after the pin's own).
+local function showTooltip(owner, p, layer)
 	local tip = p and p.tooltip
 	if not tip then return end
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
@@ -865,6 +870,8 @@ local function showTooltip(owner, p)
 	else
 		GameTooltip:SetText(tostring(tip))
 	end
+	local H = ns.Hooks
+	if H and H.PinTooltip then H.PinTooltip(GameTooltip, layer and layer.name, p) end
 	if ns.Theme then ns.Theme.TipDots(GameTooltip) end
 	GameTooltip:Show()
 end
@@ -1434,7 +1441,7 @@ do
 		f:EnableMouse(true)
 		f:SetScript("OnEnter", function(self)
 			mousePin = self
-			showTooltip(self, self.data.pin)
+			showTooltip(self, self.data.pin, self.data.layer)
 		end)
 		f:SetScript("OnLeave", function(self)
 			if mousePin == self then mousePin = nil end
@@ -1924,7 +1931,7 @@ do
 				unhover()
 				if f then
 					hovered, hoveredPin = f, p
-					showTooltip(f, p)
+					showTooltip(f, p, f.data.layer)
 				end
 			end
 		end
@@ -2232,8 +2239,6 @@ local driver, watcher
 local sPc, sPx, sPy, sFacing, sRadius, sRotate, sHalf, sHeight, sSquare, sZoomK, sSizeK -- last sampled state
 local viewWatch, viewWatchers = {}, 0 -- key -> fn(pc, px, py, radius, facing, square); how many
 local dirty = true
--- Where the minimap's pins were last placed (sample), and the move in pixels that places them again.
-local drawnAt, DRAW_PX = {}, 0.5
 
 local function viewRadius()
 	if C_Minimap and C_Minimap.GetViewRadius then
@@ -2271,6 +2276,85 @@ local function isSquare()
 	return GetMinimapShape ~= nil and GetMinimapShape() == "SQUARE"
 end
 
+-- The face Polestar draws on (Pins.MinimapFace): the minimap's shown part. A minimap addon that crops the square
+-- canvas with a mask (EllesmereUI's Rectangular map, its WoW Forever square under a title bar) says so with the
+-- minimap's hit rect insets; the face tracks those insets, while never enabling SetClipsChildren(true) because WoW:
+-- Forever hides textures on child frames inside a clipping child of Minimap. Instead, drawMinimap() hides non-edge
+-- pins outside the shown face on a cropped square minimap, edge pins clamp to cropX / cropY, and covers (route lines,
+-- rings, trail dots, areas) keep inside the shown face themselves. A round minimap keeps pins uncropped so they can
+-- reach over the rim's art. cropX, cropY: the larger side and top/bottom inset while square (0 on a round map).
+-- (Fields on Pins: the main chunk is at Lua's 200 locals.)
+-- A minimap addon that moves the Minimap to another parent (EllesmereUI takes it out of MinimapCluster a frame after
+-- it loads, and onto a frame of its own when it crops it) leaves every frame anchored to it before the move with no
+-- size: it draws nothing, and what it clips shows nothing, until it is anchored again. ReadFace notices the move,
+-- and PlaceFace anchors the face and every cover (Pins.MinimapCover) again.
+Pins.FACE = { l = 0, r = 0, t = 0, b = 0, cropX = 0, cropY = 0, covers = {} }
+
+function Pins.PlaceFace()
+	local F = Pins.FACE
+	local f = F.frame
+	if f then
+		f:ClearAllPoints()
+		f:SetPoint("TOPLEFT", Minimap, "TOPLEFT", F.l, -F.t)
+		f:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", -F.r, F.b)
+		-- Never clip children on MinimapFace: WoW: Forever hides textures on child frames
+		-- inside a SetClipsChildren(true) child of Minimap. Non-edge pins check the cropped
+		-- bounds in drawMinimap() and edge pins clamp to FACE.cropX / FACE.cropY.
+		if f.SetClipsChildren then f:SetClipsChildren(false) end
+	end
+	local covers = F.covers
+	for i = 1, #covers do
+		local c = covers[i]
+		c:ClearAllPoints()
+		if c.inset then
+			c:SetPoint("TOPLEFT", Minimap, "TOPLEFT", F.l, -F.t)
+			c:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", -F.r, F.b)
+		else
+			c:SetAllPoints(Minimap)
+		end
+	end
+end
+
+-- Read the minimap's insets, shape and parent; true when they changed.
+function Pins.ReadFace(square)
+	local F = Pins.FACE
+	local l, r, t, b = 0, 0, 0, 0
+	if Minimap.GetHitRectInsets then l, r, t, b = Minimap:GetHitRectInsets() end
+	l, r, t, b = max(0, l or 0), max(0, r or 0), max(0, t or 0), max(0, b or 0)
+	local parent = Minimap:GetParent()
+	if l == F.l and r == F.r and t == F.t and b == F.b and square == F.square and parent == F.parent then return false end
+	F.l, F.r, F.t, F.b, F.square, F.parent = l, r, t, b, square, parent
+	F.cropX, F.cropY = square and max(l, r) or 0, square and max(t, b) or 0
+	if F.frame or #F.covers > 0 then Pins.PlaceFace() end
+	return true
+end
+
+function Pins.MinimapFace()
+	local F = Pins.FACE
+	if not F.frame then
+		F.frame = ns.CreateFrameUnder("Frame", nil, Minimap)
+		F.frame:SetFrameLevel(Minimap:GetFrameLevel() or 1)
+		F.frame:EnableMouse(false)
+		if not Pins.ReadFace(isSquare()) then Pins.PlaceFace() end
+	end
+	return F.frame
+end
+
+-- A frame over the minimap, `above` levels over it, for what is placed in the minimap's pixels
+-- (route lines, rings, trail dots, areas); PlaceFace keeps it anchored after a minimap addon moves
+-- the Minimap. Parented directly to Minimap by default (outside Pins.MinimapFace's SetClipsChildren,
+-- which hides grandchild cover frames' textures and lines on square minimaps in WoW: Forever); pass
+-- open = false only if a caller explicitly wants MinimapFace as parent. Each cover keeps inside a
+-- cropped square map's shown part itself (FACE.cropX, .cropY, or c.inset).
+function Pins.MinimapCover(above, open)
+	local covers = Pins.FACE.covers
+	local f = ns.CreateFrameUnder("Frame", nil, open ~= false and Minimap or Pins.MinimapFace())
+	f:SetAllPoints(Minimap)
+	f:SetFrameLevel((Minimap:GetFrameLevel() or 1) + above)
+	covers[#covers + 1] = f
+	return f
+end
+
 -- Anything to draw on the minimap: nothing while Polestar is hidden.
 local function hasMinimapPins()
 	if ns.Hidden() then return false end
@@ -2283,8 +2367,9 @@ local function hasMinimapPins()
 end
 
 -- Pixel offset from the minimap centre for a world delta (north, west), and
--- whether it was clamped to the rim. limit = nil: no clamping.
-function Pins.Project(dNorth, dWest, facing, radius, half, rotate, square, limit)
+-- whether it was clamped to the rim. limit = nil: no clamping; limitY: a
+-- square minimap's limit up and down (a cropped map's), else limit.
+function Pins.Project(dNorth, dWest, facing, radius, half, rotate, square, limit, limitY)
 	local scale = half / radius
 	local x, y = -dWest * scale, dNorth * scale -- east, north
 	if rotate and facing then
@@ -2292,12 +2377,9 @@ function Pins.Project(dNorth, dWest, facing, radius, half, rotate, square, limit
 		x, y = x * c + y * s, -x * s + y * c
 	end
 	if limit then
-		local reach
-		if square then reach = max(abs(x), abs(y)) else reach = sqrt(x * x + y * y) end
-		if reach > limit then
-			local k = limit / reach
-			return x * k, y * k, true
-		end
+		local k
+		if square then k = max(abs(x) / limit, abs(y) / (limitY or limit)) else k = sqrt(x * x + y * y) / limit end
+		if k > 1 then return x / k, y / k, true end
 	end
 	return x, y, false
 end
@@ -2310,21 +2392,10 @@ function Pins.MinimapView()
 	return viewRadius(), facing, isSquare()
 end
 
--- Whether Blizzard's Minimap is shown and actually visible on screen (some
--- minimap addons park it off-screen at alpha 0 while keeping it shown).
-function Pins.MinimapVisible()
-	if not (Minimap and Minimap:IsVisible()) then return false end
-	if Minimap.GetEffectiveAlpha then
-		local a = Minimap:GetEffectiveAlpha()
-		if type(a) == "number" and a <= 0.01 then return false end
-	end
-	return true
-end
-
 -- The world delta (dNorth, dWest yards) from the player to the cursor on the
 -- minimap: Pins.Project undone. nil when the cursor is off the minimap's face.
 function Pins.MinimapCursor()
-	if not (Pins.MinimapVisible() and GetCursorPosition and Minimap.GetCenter) then return nil end
+	if not (Minimap and Minimap:IsVisible() and GetCursorPosition and Minimap.GetCenter) then return nil end
 	local cx, cy = Minimap:GetCenter()
 	if not cx then return nil end
 	local scale = Minimap:GetEffectiveScale()
@@ -2351,9 +2422,9 @@ end
 local function acquireMinimap()
 	local f = table.remove(mmFree)
 	if not f then
-		f = ns.CreateFrameUnder("Frame", nil, Minimap)
+		f = ns.CreateFrameUnder("Frame", nil, Pins.MinimapFace())
 		buildLook(f)
-		f:SetScript("OnEnter", function(self) showTooltip(self, self.pin) end)
+		f:SetScript("OnEnter", function(self) showTooltip(self, self.pin, self.layer) end)
 		f:SetScript("OnLeave", function() GameTooltip:Hide() end)
 		f:SetScript("OnMouseUp", function(self, button) click(self.pin, button, self, true) end)
 	end
@@ -2508,9 +2579,7 @@ local mmDots, mmDotCount, mmTrailAt = {}, 0, -1
 
 local function minimapDot(i)
 	if not mmTrail then
-		mmTrail = ns.CreateFrameUnder("Frame", nil, Minimap)
-		mmTrail:SetAllPoints(Minimap)
-		mmTrail:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 4)
+		mmTrail = Pins.MinimapCover(4, true)
 	end
 	local t = mmTrail:CreateTexture(nil, "ARTWORK")
 	t:SetTexture(MEDIA .. "pin-fill")
@@ -2523,9 +2592,10 @@ end
 -- with no trail (or none on the minimap) this hides them.
 local function drawTrailMinimap(frac)
 	local shown = 0
-	if trail and trail.minimap and sPc and not drawnAt.alphaHidden then
+	if trail and trail.minimap and sPc then
 		local half, radius, square = sHalf, sRadius, sSquare
 		local lim = half - TRAIL.MM_DOT * look.dotSize / 2
+		local limX, limY = lim - Pins.FACE.cropX, lim - Pins.FACE.cropY
 		ua, ub, uc, va, vb, vc = 1, 0, -sPx, 0, 1, -sPy
 		cr2 = radius * radius * (square and 2 or 1) -- a square's corners reach radius * sqrt(2)
 		local count = 0
@@ -2538,7 +2608,7 @@ local function drawTrailMinimap(frac)
 		for i = 1, count do
 			local x, y = project(dotX[i], dotY[i], sFacing, radius, half, sRotate, square, nil)
 			local inside
-			if square then inside = abs(x) <= lim and abs(y) <= lim else inside = x * x + y * y <= lim * lim end
+			if square then inside = abs(x) <= limX and abs(y) <= limY else inside = x * x + y * y <= lim * lim end
 			if inside then
 				shown = shown + 1
 				local t = mmDots[shown] or minimapDot(shown)
@@ -2581,9 +2651,12 @@ end
 
 local function areaFrame()
 	if mmArea then return end
-	mmArea = ns.CreateFrameUnder("Frame", nil, Minimap)
-	mmArea:SetAllPoints(Minimap)
-	mmArea:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 3)
+	mmArea = Pins.MinimapCover(3, true)
+	mmArea.inset = true
+	local F = Pins.FACE
+	mmArea:ClearAllPoints()
+	mmArea:SetPoint("TOPLEFT", Minimap, "TOPLEFT", F.l, -F.t)
+	mmArea:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", -F.r, F.b)
 	-- SetClipsChildren clips all child textures to the frame boundary, so hulls
 	-- that extend past the minimap edge are cut there. On a square minimap this
 	-- gives exact clipping; on a round one the mask (below) does the round clip.
@@ -2719,6 +2792,16 @@ local function drawMinimap()
 	gen = gen + 1
 	stats.draws = stats.draws + 1
 	local half = sHalf
+	local F = Pins.FACE
+	local cropX, cropY = F.cropX, F.cropY -- edge pins stop at a cropped map's shown edges
+	local cropped = sSquare and (cropX > 0 or cropY > 0)
+	local minX, maxX, minY, maxY
+	if cropped then
+		local w, h = Minimap:GetWidth() or 0, sHeight or (Minimap:GetHeight() or 0)
+		local halfW, halfH = (w > 0 and w or half * 2) / 2, (h > 0 and h or half * 2) / 2
+		minX, maxX = -halfW + F.l, halfW - F.r
+		minY, maxY = -halfH + F.b, halfH - F.t
+	end
 	local base = (Minimap:GetFrameLevel() or 1) + 5
 	local areas, hulls = 0, 0
 	if sPc then
@@ -2755,54 +2838,66 @@ local function drawMinimap()
 						end
 					end
 					if not p.areaOnly and (edge or d2 <= reach2) then
-						local f = assigned[p]
-						local size = f and f.size
-						if not f or f.layer ~= layer or f.version ~= layer.version or f.zoomK ~= sZoomK or f.sizeK ~= sSizeK then
-							size = Pins.MinimapPinSize(p, layerScale, sZoomK, sSizeK)
-							if not f then
-								f = acquireMinimap()
-								assigned[p] = f
+						local x, y, clamped
+						local skip = false
+						if cropped and not edge then
+							x, y = Pins.Project(dn, dw, sFacing, sRadius, half, sRotate, sSquare, nil)
+							if x < minX or x > maxX or y < minY or y > maxY then skip = true end
+						end
+						if not skip then
+							local f = assigned[p]
+							local size = f and f.size
+							if not f or f.layer ~= layer or f.version ~= layer.version or f.zoomK ~= sZoomK or f.sizeK ~= sSizeK then
+								size = Pins.MinimapPinSize(p, layerScale, sZoomK, sSizeK)
+								if not f then
+									f = acquireMinimap()
+									assigned[p] = f
+								end
+								f.pin, f.layer, f.version, f.zoomK, f.sizeK, f.size = p, layer, layer.version, sZoomK, sSizeK, size
+								applyLook(f, p, size)
+								setHit(f, PIN_ZOOM.minimap.hit)
+								f:SetFrameLevel(base + max(0, tonumber(p.priority) or 0))
+								f:EnableMouse(p.tooltip ~= nil or p.onClick ~= nil or p.onMinimapClick ~= nil)
+								f:Show()
 							end
-							f.pin, f.layer, f.version, f.zoomK, f.sizeK, f.size = p, layer, layer.version, sZoomK, sSizeK, size
-							applyLook(f, p, size)
-							setHit(f, PIN_ZOOM.minimap.hit)
-							f:SetFrameLevel(base + max(0, tonumber(p.priority) or 0))
-							f:EnableMouse(p.tooltip ~= nil or p.onClick ~= nil or p.onMinimapClick ~= nil)
-							f:Show()
-						end
-						f.gen = gen
-						-- A map mark stops its medallion at the rim, the pointer over it.
-						local inset = size * (f.mapMark and MEDAL_SCALE * 0.5 or 0.35)
-						local x, y, clamped = Pins.Project(dn, dw, sFacing, sRadius, half, sRotate, sSquare,
-							edge and (half - inset) or nil)
-						-- Its one anchor (released frames are cleared): SetPoint moves it.
-						if f.px ~= x or f.py ~= y then
-							f.px, f.py = x, y
-							f:SetPoint("CENTER", Minimap, "CENTER", x, y)
-						end
-						-- A mark over the player's arrow fades (nav.minimapArrowFade), all at nav.minimapPinAlpha.
-						local fade = (clamped or not look.arrowFade) and 1 or arrowFade(x, y, f.footPx)
-						fade = fade * look.mmAlpha
-						if fade ~= f.fade then
-							f.fade = fade
-							f:SetAlpha(fade)
-						end
-						if clamped ~= f.clamped then
-							f.clamped = clamped
-							if not clamped then f.rot = nil end
-							showParts(f, p, clamped)
-						end
-						if clamped then
-							local ang = atan2(y, x)
-							if f.rot ~= ang then
-								f.rot = ang
-								f.edge:SetRotation(ang - pi / 2)
-								if f.edgeReach then
-									f.edge:SetPoint("CENTER", f, "CENTER", cos(ang) * f.edgeReach, sin(ang) * f.edgeReach)
+							f.gen = gen
+							if not x then
+								-- A map mark stops its medallion at the rim, the pointer over it.
+								local inset = size * (f.mapMark and MEDAL_SCALE * 0.5 or 0.35)
+								x, y, clamped = Pins.Project(dn, dw, sFacing, sRadius, half, sRotate, sSquare,
+									edge and max(1, half - inset - cropX) or nil, edge and max(1, half - inset - cropY) or nil)
+							else
+								clamped = false
+							end
+							-- Its one anchor (released frames are cleared): SetPoint moves it.
+							if f.px ~= x or f.py ~= y then
+								f.px, f.py = x, y
+								f:SetPoint("CENTER", Minimap, "CENTER", x, y)
+							end
+							-- A mark over the player's arrow fades (nav.minimapArrowFade), all at nav.minimapPinAlpha.
+							local fade = (clamped or not look.arrowFade) and 1 or arrowFade(x, y, f.footPx)
+							fade = fade * look.mmAlpha
+							if fade ~= f.fade then
+								f.fade = fade
+								f:SetAlpha(fade)
+							end
+							if clamped ~= f.clamped then
+								f.clamped = clamped
+								if not clamped then f.rot = nil end
+								showParts(f, p, clamped)
+							end
+							if clamped then
+								local ang = atan2(y, x)
+								if f.rot ~= ang then
+									f.rot = ang
+									f.edge:SetRotation(ang - pi / 2)
+									if f.edgeReach then
+										f.edge:SetPoint("CENTER", f, "CENTER", cos(ang) * f.edgeReach, sin(ang) * f.edgeReach)
+									end
 								end
 							end
+							if p.ping and not Pins.PING.played[p.ping] then Pins.StartPing(f, p, size) end
 						end
-						if p.ping and not Pins.PING.played[p.ping] then Pins.StartPing(f, p, size) end
 					end
 				end
 			end
@@ -2819,36 +2914,17 @@ local function drawMinimap()
 	updateTrailDriver()
 end
 
+-- Where the minimap's pins were last placed (sample), and the move in pixels that places them again.
+local drawnAt, DRAW_PX = {}, 0.5
+
 -- Compare the state the minimap pins depend on; redraw when it changed.
 -- Returns true when something changed.
 local function sample(force)
 	if not Minimap or ns.Hidden() then return false end
-	-- A hidden minimap (its cluster hidden, another addon's, or parked at alpha 0
-	-- while kept shown) shows none of it: its view is not read until it shows again,
-	-- unless layers changed on a simply hidden minimap, which draw as before.
-	local vis = Pins.MinimapVisible()
-	if not vis then
-		if Minimap:IsVisible() then
-			if not drawnAt.alphaHidden then
-				drawnAt.alphaHidden = true
-				releaseAllMinimap()
-				hideAreasFrom(0)
-				hideHullsFrom(0)
-				drawTrailMinimap(0)
-				updateTrailDriver()
-				dirty = true
-				ns.Fire("MINIMAP_VISIBLE", false)
-			end
-			return false
-		end
-		if drawnAt.alphaHidden or (not force and not (dirty and hasMinimapPins())) then return false end
-	end
-	local reshow = drawnAt.alphaHidden
-	if reshow then
-		drawnAt.alphaHidden = false
-		drawnAt.metaDirty = true
-		force = true
-	end
+	-- A hidden minimap (its cluster hidden, another addon's) shows none of it:
+	-- its view is not read until it shows again, unless layers
+	-- changed, which draw as before.
+	if not force and not Minimap:IsVisible() and not (dirty and hasMinimapPins()) then return false end
 	local C = ns.Compat
 	local d = drawnAt
 	local now = GetTime and GetTime() or 0
@@ -2878,6 +2954,8 @@ local function sample(force)
 	local width, height = Minimap:GetWidth() or 0, Minimap:GetHeight() or 0
 	local radius, half, square = viewRadius(), (height > 0 and height < width and height or width) / 2, isSquare()
 	local effScale = Minimap.GetEffectiveScale and Minimap:GetEffectiveScale() or 1
+	-- A minimap addon cropping the map, or its shape changing: everything is placed again (Pins.MinimapFace).
+	local faced = Pins.ReadFace(square)
 	-- The zoom's factor on pin sizes: `wide` at the widest zoom (0) to `close` at the closest.
 	local zoom, levels = Minimap.GetZoom and Minimap:GetZoom() or 0, Minimap.GetZoomLevels and Minimap:GetZoomLevels() or 6
 	local t = levels > 1 and zoom / (levels - 1) or 0
@@ -2900,7 +2978,7 @@ local function sample(force)
 		if df > pi then df = 2 * pi - df end
 		facingSame = df * half < DRAW_PX
 	end
-	if not force and not (dirty and pins) and ux and d.ux and uc == d.uc and facingSame and radius == sRadius and rotate == sRotate
+	if not force and not (dirty and pins) and not faced and ux and d.ux and uc == d.uc and facingSame and radius == sRadius and rotate == sRotate
 		and half == sHalf and width == d.width and height == sHeight and effScale == d.effScale and square == sSquare and zoomK == sZoomK and sizeK == sSizeK
 		and abs(ux - d.ux) * half / radius < DRAW_PX and abs(uy - d.uy) * half / radius < DRAW_PX then
 		local stirred = ux ~= d.lx or uy ~= d.ly or facing ~= d.lf
@@ -2909,7 +2987,7 @@ local function sample(force)
 	end
 	local pc, px, py
 	if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
-	local moved = not (pc == sPc and px == sPx and py == sPy and facingSame and radius == sRadius
+	local moved = faced or not (pc == sPc and px == sPx and py == sPy and facingSame and radius == sRadius
 		and rotate == sRotate and half == sHalf and width == d.width and height == sHeight and effScale == d.effScale
 		and square == sSquare and zoomK == sZoomK and sizeK == sSizeK)
 	if not force and not moved and not (dirty and pins) then
@@ -2923,15 +3001,10 @@ local function sample(force)
 		dirty = false
 		drawMinimap()
 	end
-	if reshow then ns.Fire("MINIMAP_VISIBLE", true) end
-	if (moved or reshow) and viewWatchers > 0 then
+	if moved and viewWatchers > 0 then
 		for _, fn in pairs(viewWatch) do fn(pc, px, py, radius, facing, square) end
 	end
 	return true
-end
-
-function Pins.CheckMinimap()
-	sample(false)
 end
 
 local idle = 0
@@ -3036,7 +3109,7 @@ function Pins.WatchMinimapView(key, fn)
 	viewWatch[key] = fn
 	ensureMinimap()
 	updateWatcher()
-	if added and Pins.MinimapVisible() then wake() end
+	if added then wake() end
 end
 
 -- The pin a world map frame of Pins shows: { pin, layer, x, y } (x, y in
@@ -3139,7 +3212,7 @@ local trailDriver
 local trailAccum = 0
 
 local function minimapTrailShown()
-	return mmDotCount > 0 and Pins.MinimapVisible() and true or false
+	return mmDotCount > 0 and Minimap ~= nil and Minimap:IsVisible() and true or false
 end
 
 
@@ -3216,7 +3289,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if path ~= "" and path ~= "ui" and path ~= "ui.reduceMotion" then return end
 	if not trail then return end
 	local frac = trailFrac()
-	if Pins.MinimapVisible() then drawTrailMinimap(frac) end
+	if Minimap then drawTrailMinimap(frac) end
 	drawTrailWorld(frac, true)
 	updateTrailDriver()
 end)
@@ -3251,7 +3324,7 @@ end)
 
 local function moved()
 	drawnAt.metaDirty = true
-	if (viewWatchers > 0 or hasMinimapPins()) and Pins.MinimapVisible() then wake() end
+	if viewWatchers > 0 or hasMinimapPins() then wake() end
 end
 for _, event in ipairs({
 	"PLAYER_STARTED_MOVING", "PLAYER_STARTED_TURNING", "MINIMAP_UPDATE_ZOOM", "CVAR_UPDATE",

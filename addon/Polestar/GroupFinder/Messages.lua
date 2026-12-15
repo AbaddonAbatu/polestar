@@ -43,6 +43,14 @@ Messages.KINDS = {
 }
 Messages.ORDER = { "announce", "invite", "ask", "hello", "goodbye" }
 
+local EN_DEFAULTS = {
+	announce = "LFG {quests}, whisper me!",
+	invite = "Hi! I'm on {quests} too, I've sent you an invite.",
+	ask = "Hi! I'm on {quests} too, could you invite me to your group?",
+	hello = "Hi all! I'm on {progress}.",
+	goodbye = "Thanks for the group, have fun!",
+}
+
 function Messages.Default(kind)
 	local d = ns.P.GetDefault(ns.SECTION .. "." .. Messages.KINDS[kind].text)
 	return type(d) == "string" and L[d] or d
@@ -53,7 +61,9 @@ function Messages.Template(kind)
 	local k = Messages.KINDS[kind].text
 	local m = ns.Get(k)
 	if type(m) == "string" then
-		return m == ns.P.GetDefault(ns.SECTION .. "." .. k) and L[m] or m
+		local def = ns.P.GetDefault(ns.SECTION .. "." .. k)
+		if m == def or m == EN_DEFAULTS[kind] then return L[m] end
+		return m
 	end
 	return Messages.Default(kind)
 end
@@ -117,8 +127,8 @@ end
 -- once nothing is left; "" when unknown.
 function Messages.Progress(id)
 	local q = ns.Quests.Log()[id]
-	if not q then return ns.Quests.PreAccept(id) and "(not accepted)" or "" end
-	if not ns.Quests.Pending(id) then return "(done)" end
+	if not q then return ns.Quests.PreAccept(id) and "(" .. L["not accepted"] .. ")" or "" end
+	if not ns.Quests.Pending(id) then return "(" .. L["done"] .. ")" end
 	local parts = {}
 	for _, o in ipairs(q.objectives or {}) do
 		if not o.done then parts[#parts + 1] = Messages.ObjectiveText(o) end

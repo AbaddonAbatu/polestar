@@ -114,7 +114,9 @@ local function drawBox(art, style)
 		put("0/6 " .. ns.Names.Or("item", 1019, "Red Linen Bandana"), "small", "textDim", y + 14, 22)
 		y = y + 32
 	end
+	local def = ns.GetDefault(key("helloMsg"))
 	local said = ns.Get(key("helloMsg"))
+	if type(said) == "string" and type(def) == "string" and said == def then said = L[said] end
 	put("\226\128\156" .. example(said) .. "\226\128\157", "small", "textMuted", y, nil, style ~= "compact")
 	local main = W.Button(top, L["Say hello"], nil, { height = 22 })
 	main:SetPoint("BOTTOMLEFT", top, "BOTTOMLEFT", 10, 10)
@@ -186,6 +188,22 @@ for _, m in ipairs(MESSAGES_LIST) do
 			help = L["The channel the line goes to."],
 			choices = { { value = "GENERAL", label = L["General (zone)"] }, { value = "LFG", label = L["Looking for group"] }, { value = "SAY", label = L["Say"] }, { value = "YELL", label = L["Yell"] } } }
 	end
-	controls[#controls + 1] = { kind = "text", key = key(m.text), label = m.textLabel, help = VARS, tip = preview, disabled = grey, search = "message, text" }
+	controls[#controls + 1] = { kind = "text", key = key(m.text), label = m.textLabel, help = VARS, tip = preview, disabled = grey, search = "message, text",
+		get = function()
+			local p = key(m.text)
+			local v, def = ns.Get(p), ns.GetDefault(p)
+			if type(v) == "string" and type(def) == "string" and v == def then return L[v] end
+			return v
+		end,
+		set = function(v)
+			local p = key(m.text)
+			local def = ns.GetDefault(p)
+			if v == nil then
+				ns.Set(p, def)
+				return
+			end
+			if type(def) == "string" and v == L[def] then v = def end
+			ns.Set(p, v)
+		end }
 	register({ tab = MESSAGES, section = m.section, controls = controls })
 end

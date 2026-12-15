@@ -107,12 +107,17 @@ function sameAudience(a, b) {
 }
 
 // A guide that carries on another's chain as a job of its own (C's second job, The Eye of Bhossca, after The Horn of
-// Xelthos: 78676 needs 78307 since QuestieDB 1.1.1) is no split when every step of it that works the chain waits on a
-// quest the other guide hands in (`when turnedin`): it opens only once the first guide is done.
-function sequel(later, earlier, chain) {
+// Xelthos, and The Talisman of Kazdor after The Eye of Bhossca) is no split when every step of it that works the chain
+// waits on a quest the other guide (or an intermediate sequel) hands in (`when turnedin`): it opens only once the
+// earlier guide is done.
+function sequel(later, earlier, chain, seen = new Set()) {
 	const handedIn = new Set(earlier.ast.steps.flatMap((s) => s.goals.filter((g) => g.verb === 'turnin' && g.quest).map((g) => g.quest)));
 	const works = later.ast.steps.filter((s) => s.goals.some((g) => g.quest && quests[g.quest] && quests[g.quest].classes && root(g.quest) === chain));
-	return works.length > 0 && works.every((s) => (s.when || []).some((w) => w.k === 'turnedin' && !w.neg && handedIn.has(w.q)));
+	if (works.length === 0) return false;
+	if (works.every((s) => (s.when || []).some((w) => w.k === 'turnedin' && !w.neg && handedIn.has(w.q)))) return true;
+	if (seen.has(later.rel)) return false;
+	seen.add(later.rel);
+	return GUIDES.some((mid) => mid !== later && mid !== earlier && sameAudience(later, mid) && sequel(later, mid, chain, new Set([later.rel])) && sequel(mid, earlier, chain, seen));
 }
 
 test('no goal is split: two Class guides one character sees never share a quest chain', { skip }, () => {
@@ -261,5 +266,23 @@ test('the Dungeon Set 2 rewards are the class\'s set: Deliana\'s and Mokvar\'s p
 		const slots = rewardLines(g).map((line) => new Set(line.map((r) => slot(r.item))));
 		assert.ok(slots.every((s) => s.size === 1), `${g.rel}: each line is one slot`);
 		assert.deepEqual(slots.map((s) => [...s][0]), [1, 3, 5, 9, 10, 6, 7, 8], `${g.rel}: helm, shoulders, chest, bracers, gloves, belt, legs, boots`);
+	}
+});
+
+test('every Dungeon Set 2 guide puts Enchanted Leather through the Auction House alongside Darkmoon Faire Lhara (#6243)', () => {
+	assert.equal(SET2.length, 9);
+	for (const g of SET2) {
+		const steps = g.ast.steps.filter((s) => s.title === 'Enchanted Leather');
+		assert.equal(steps.length, 2, `${g.rel}: Alliance and Horde Enchanted Leather steps`);
+		for (const s of steps) {
+			assert.equal(s.zone, undefined, `${g.rel}: does not force Elwynn/Mulgore zone travel`);
+			assert.equal(s.goals[0].verb, 'auction', `${g.rel}: auction first`);
+			assert.equal(s.goals[0].item, 12810);
+			assert.equal(s.goals[0].either, true);
+			assert.equal(s.goals[1].verb, 'buy', `${g.rel}: Lhara as alternative`);
+			assert.equal(s.goals[1].item, 12810);
+			assert.equal(s.goals[1].npc, 14846);
+			assert.equal(s.goals[1].either, true);
+		}
 	}
 });

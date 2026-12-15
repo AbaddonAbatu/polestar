@@ -96,12 +96,15 @@ function GF.Part(fn)
 end
 -- A copy of the window, unnamed, in `parent`, drawing `content` (a provider
 -- of GF.CONTENT): built, not drawn. opts.layout: the layout it draws with
--- (GF.layoutChoice). -> its table (copy.frame, copy.parts, copy.rows, ... as
--- the live window's)
+-- (GF.layoutChoice); opts.noMouse: keep mouse and wheel off the window frame
+-- itself as well as its children (for clickable preview cards). -> its table
+-- (copy.frame, copy.parts, copy.rows, ... as the live window's)
 function GF.Copy(parent, content, opts)
-	local copy = { live = false, parent = parent, content = content, layoutChoice = opts and opts.layout }
+	local copy = { live = false, parent = parent, content = content, layoutChoice = opts and opts.layout,
+		noMouse = opts and opts.noMouse and true or nil }
 	for _, fn in ipairs(partsOf) do fn(copy) end
 	copy.Build()
+	if copy.noMouse and copy.MouseOff then copy.MouseOff() end
 	-- A copy drawing with the layout in use is a window the layout leaves
 	-- (Theme's switch hands its parts to the layout's onLeave, as the live
 	-- window's): GF.copies, held weakly.
@@ -1352,7 +1355,12 @@ GF.Part(function(GF)
 			info = {}
 			r.psRowInfo = info
 		end
-		info.current, info.done, info.skipped, info.aimed = current and true or false, done, skipped, r.psAimed
+		-- The pill bar's goal stands on its own ground and rim (UI/GuideFramePill.lua). A skin's live-goal band and
+		-- edge bar (its guideRow draws them for info.current) would square it off, so on a pill the skin is never
+		-- told the goal is current; info.pill says why.
+		local pill = GF.PillRound and GF.PillRound() or false
+		info.pill = pill
+		info.current, info.done, info.skipped, info.aimed = current and not pill and true or false, done, skipped, r.psAimed
 		GF.Hook("guideRow", r, goal, info)
 	end
 	-- A region's goal row (GF.NewGoalRow) painted as the goals area paints one:
@@ -4208,6 +4216,9 @@ GF.Part(function(GF)
 			F:SetClampedToScreen(true)
 			F:SetMovable(true)
 			F:EnableMouse(true)
+		elseif GF.noMouse then
+			F:EnableMouse(false)
+			F:EnableMouseWheel(false)
 		else
 			-- The pointer's hover, never a click (GF.MouseOff keeps it so).
 			F:EnableMouse(true)
@@ -4221,7 +4232,9 @@ GF.Part(function(GF)
 		-- card painted as it (a skin may dress the two apart).
 		F.psGuide, F.psGuideWindow = true, true
 		Theme.Skin(F, "window")
-		F:SetScript("OnEnter", function() GF.HoverIn() end)
+		if GF.live or not GF.noMouse then
+			F:SetScript("OnEnter", function() GF.HoverIn() end)
+		end
 		GF.frame = F
 
 		-- The night-sky band behind the tab strip and navigator (standard style).
@@ -4800,7 +4813,13 @@ GF.Part(function(GF)
 		foot.Pct:SetPoint("RIGHT", foot, "RIGHT", -PAD, 0)
 		foot:SetScript("OnEnter", function(self)
 			if self.psTotal and self.psTotal > 0 then
-				W.Tooltip(self, tooltipAnchor(), L["Guide progress"], { string.format(L["%d of %d steps done"], self.psDone or 0, self.psTotal) })
+				local lines = {}
+				if nav.psCountPlain and nav.Steps.Count:GetText() ~= "" and GF.catchingUp ~= "guides" then
+					lines[#lines + 1] = string.format(L["Step %s"], nav.psCountPlain)
+				end
+				lines[#lines + 1] = string.format(L["%d of %d steps done"], self.psDone or 0, self.psTotal)
+				lines[#lines + 1] = L["Progress includes skipped steps and steps completed out of order."]
+				W.Tooltip(self, tooltipAnchor(), L["Guide progress"], lines)
 			end
 			GF.HoverIn()
 		end)
