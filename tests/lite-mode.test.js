@@ -319,6 +319,7 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 			local guideHasDynamic = false
 			local guideHasHiddenSections = false
 			local guideDynamicKeys = {}
+			local flights = {}
 			for _, t in ipairs(K.shownTabs(O.page)) do
 				for _, s in ipairs(t.sections) do
 					if K.sectionShown(s) then
@@ -330,6 +331,10 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 								for _, sub in ipairs(c.children or {}) do
 									if K.available(sub) and sub.key then guideDynamicKeys[sub.key] = true end
 								end
+							end
+						elseif s.name == "Routes" then
+							for _, c in ipairs(s.controls) do
+								if c.key and K.available(c) then flights[c.key] = true end
 							end
 						elseif s.name == "Level pace" or s.name == "Step errands" then
 							guideHasHiddenSections = true
@@ -390,6 +395,7 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 				guideHasDynamic = guideHasDynamic,
 				guideHasHiddenSections = guideHasHiddenSections,
 				guideDynamicKeys = guideDynamicKeys,
+				flights = flights,
 				dungeonsAliasPage = dungeonsAliasPage,
 				discoveryKeys = discoveryKeys,
 				foundMode = foundMode,
@@ -425,6 +431,8 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 	assert.equal(out.guideDynamicKeys['behavior.whileHereGather'], undefined, 'gathering spots toggle hidden in Lite Mode');
 	assert.equal(out.guideDynamicKeys['behavior.whileHereOtherTabs'], undefined, 'other-guide items toggle hidden in Lite Mode');
 	assert.equal(out.guideDynamicKeys['behavior.whileHereStepKey'], undefined, 'step keybind target toggle hidden in Lite Mode');
+	assert.equal(out.flights['qol.flightHighlight'], true, 'Lite players can adjust the flight marker');
+	assert.equal(out.flights['qol.flightAutoTake'], undefined, 'flight automation stays hidden');
 	assert.equal(out.foundMode, true, 'Settings search finds ui.mode');
 	assert.equal(out.foundDungeons, true, 'Settings search finds dungeons.enabled in Lite Mode');
 	assert.equal(out.foundRares, false, 'Settings search hides rares.enabled in Lite Mode');

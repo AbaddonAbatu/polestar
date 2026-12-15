@@ -1549,6 +1549,7 @@ L["Point the arrow at the nearest trainer, class trainer, repair, reagents, vend
 -- L["Friendly"] = ""
 -- L["Neutral auction house"] = ""
 -- L["Any"] = ""
+-- L["Anvil"] = ""
 
 -- Nav/Prompts.lua
 L["travel button: Hearth"] = "Камень возвращения"

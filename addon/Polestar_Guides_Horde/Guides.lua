@@ -1179,7 +1179,7 @@ do
 			version = 1,
 			names = { ["npc:268707"] = "Prairie Wolf Pup", ["npc:268745"] = "Mayhoa Skyhoof", ["object:172957"] = "Valley of Wisdom", ["object:172958"] = "Valley of Honor", ["zone:1454"] = "Orgrimmar" },
 			stepCount = 1,
-			stepsSrc = "return {\n\t{\n\t\ttitle = \"{npc:268745}\",\n\t\tnote = \"{npc:268745}, the girl with puppies, walks a long loop through {zone:1454}: from the {object:172957} through the Drag to the {object:172958} and back. The waypoint is where she is seen most, on the road between the Drag and the {object:172958}; if she is not there, walk the loop. The carrier costs 60s. She carries one pup at a time: if she has none, another player just bought it, so come back later. Each pet item teaches its companion when you use it; the goals stay ticked afterwards.\",\n\t\tgoals = {\n\t\t\t{ t = \"vendor\", npc = 268745, npcName = \"Mayhoa Skyhoof\", map = 1454, x = 65, y = 38.4, spotsPacked = \"65,38.4,,109,5;70.7,35,26.4,25,3,1;69.4,24.1,26.4,33,2,1;44.5,36.1,,15,1,1\" },\n\t\t\t{ t = \"buy\", npc = 268745, npcName = \"Mayhoa Skyhoof\", item = 277508, itemName = \"Prairie Wolf Pup Carrier\", map = 1454, x = 65, y = 38.4, spotsPacked = \"65,38.4,,109,5;70.7,35,26.4,25,3,1;69.4,24.1,26.4,33,2,1;44.5,36.1,,15,1,1\", note = \"60s\" },\n\t\t},\n\t},\n}",
+			stepsSrc = "return {\n\t{\n\t\ttitle = \"{npc:268745}\",\n\t\tnote = \"{npc:268745}, the girl with puppies, walks a long loop through {zone:1454}: from the {object:172957} through the Drag to the {object:172958} and back. The waypoint is where she is seen most, on the road between the Drag and the {object:172958}; if she is not there, walk the loop. The carrier costs 60s. She carries one pup at a time: if she has none, another player just bought it, so come back later. Each pet item teaches its companion when you use it; the goals stay ticked afterwards.\",\n\t\twhen = { { k = \"knows\", neg = true, spell = 1302196 } },\n\t\tgoals = {\n\t\t\t{ t = \"buy\", npc = 268745, npcName = \"Mayhoa Skyhoof\", item = 277508, itemName = \"Prairie Wolf Pup Carrier\", map = 1454, x = 65, y = 38.4, spotsPacked = \"65,38.4,,109,5;70.7,35,26.4,25,3,1;69.4,24.1,26.4,33,2,1;44.5,36.1,,15,1,1\", note = \"60s\" },\n\t\t},\n\t},\n}",
 		})
 	end
 	register()
@@ -7560,7 +7560,6 @@ do
 			{ npc = 255701, npcName = "Maralus", map = 2652, x = 43.03, y = 78.73, z = 151.3, faction = "AH" },
 			{ npc = 5817, npcName = "Shimra", map = 1454, x = 47.92, y = 80.15, z = 18.9, faction = "H" },
 			{ npc = 3400, npcName = "Xen'to", map = 1454, x = 57.57, y = 53.13, z = 45.5, faction = "H" },
-			{ npc = 12245, npcName = "Vendor-Tron 1000", map = 1443, x = 60.22, y = 38.16, z = 90.3, faction = "AH" },
 			{ npc = 9636, npcName = "Kireena", map = 1443, x = 51.01, y = 53.55, z = 89, faction = "H" },
 			{ npc = 12957, npcName = "Blimo Gadgetspring", map = 1447, x = 45.21, y = 90.85, z = 21.2, f = "e", faction = "AH" },
 			{ npc = 12033, npcName = "Wulan", map = 1443, x = 26.11, y = 69.72, z = 51.8, faction = "H" },
@@ -7604,7 +7603,7 @@ do
 					note = "You arrive in {area:392} on the boat from {area:35}. Buy three {item:3713} from a vendor here if you do not already carry them, then fly west to the Crossroads for {quest:1361} (if you took his errand in {area:287}) and south to {area:976} for the southern {area:439}.",
 					skipto = { { to = "dustwallow", when = { k = "onquest", neg = true, q = { 1361, 1112, 1147, 1175 } } } },
 					goals = {
-						{ t = "buy", item = 3713, itemName = "Soothing Spices", count = 3, note = "{item:3713}, for \"Swamp Eye\" Jarl", candidates = { candidateRecords[1], candidateRecords[2], candidateRecords[3], candidateRecords[4], candidateRecords[5], candidateRecords[6], candidateRecords[7], candidateRecords[8], candidateRecords[9], candidateRecords[10], candidateRecords[11], candidateRecords[12], candidateRecords[13], candidateRecords[14], candidateRecords[15], candidateRecords[16], candidateRecords[17], candidateRecords[18], candidateRecords[19], candidateRecords[20], candidateRecords[21], candidateRecords[22], candidateRecords[23], candidateRecords[24], candidateRecords[25], candidateRecords[26], candidateRecords[27], candidateRecords[28], candidateRecords[29], candidateRecords[30] } },
+						{ t = "buy", item = 3713, itemName = "Soothing Spices", count = 3, note = "{item:3713}, for \"Swamp Eye\" Jarl", candidates = { candidateRecords[1], candidateRecords[2], candidateRecords[3], candidateRecords[4], candidateRecords[5], candidateRecords[6], candidateRecords[7], candidateRecords[8], candidateRecords[9], candidateRecords[10], candidateRecords[11], candidateRecords[12], candidateRecords[13], candidateRecords[14], candidateRecords[15], candidateRecords[16], candidateRecords[17], candidateRecords[18], candidateRecords[19], candidateRecords[20], candidateRecords[21], candidateRecords[22], candidateRecords[23], candidateRecords[24], candidateRecords[25], candidateRecords[26], candidateRecords[27], candidateRecords[28], candidateRecords[29] } },
 					},
 				},
 				{
@@ -7764,7 +7763,7 @@ do
 					goals = {
 						{ t = "accept", quest = 1238, title = "The Lost Report", object = 20985, objName = "Loose Dirt", minLevel = 30, qlvl = 35, map = 1445, x = 55.35, y = 25.86, z = 34.9, note = "{object:20985}, beside the manor" },
 						{ t = "accept", quest = 1218, title = "Soothing Spices", npc = 4792, npcName = "\"Swamp Eye\" Jarl", minLevel = 30, qlvl = 35, map = 1445, x = 55.37, y = 26.16, z = 34.3 },
-						{ t = "buy", item = 3713, itemName = "Soothing Spices", count = 3, note = "{quest:1218}, if you did not buy them in {zone:1454}", candidates = { candidateRecords[1], candidateRecords[5], candidateRecords[2], candidateRecords[3], candidateRecords[4], candidateRecords[6], candidateRecords[8], candidateRecords[9], candidateRecords[7], candidateRecords[12], candidateRecords[10], candidateRecords[14], candidateRecords[11], candidateRecords[13], candidateRecords[15], candidateRecords[16], candidateRecords[17], candidateRecords[18], candidateRecords[19], candidateRecords[20], candidateRecords[21], candidateRecords[22], candidateRecords[23], candidateRecords[24], candidateRecords[25], candidateRecords[26], candidateRecords[27], candidateRecords[28], candidateRecords[29], candidateRecords[30] } },
+						{ t = "buy", item = 3713, itemName = "Soothing Spices", count = 3, note = "{quest:1218}, if you did not buy them in {zone:1454}", candidates = { candidateRecords[1], candidateRecords[5], candidateRecords[2], candidateRecords[3], candidateRecords[4], candidateRecords[6], candidateRecords[8], candidateRecords[9], candidateRecords[7], candidateRecords[11], candidateRecords[13], candidateRecords[10], candidateRecords[12], candidateRecords[14], candidateRecords[15], candidateRecords[16], candidateRecords[17], candidateRecords[18], candidateRecords[19], candidateRecords[20], candidateRecords[21], candidateRecords[22], candidateRecords[23], candidateRecords[24], candidateRecords[25], candidateRecords[26], candidateRecords[27], candidateRecords[28], candidateRecords[29] } },
 						{ t = "turnin", quest = 1218, title = "Soothing Spices", npc = 4792, npcName = "\"Swamp Eye\" Jarl", map = 1445, x = 55.37, y = 26.16, z = 34.3 },
 						{ t = "accept", quest = 1206, title = "Jarl Needs Eyes", npc = 4792, npcName = "\"Swamp Eye\" Jarl", minLevel = 30, qlvl = 35, pre = { 1218 }, preTitles = { [1218] = "Soothing Spices" }, map = 1445, x = 55.37, y = 26.16, z = 34.3 },
 					},
@@ -14582,16 +14581,24 @@ do
 					},
 				},
 				{
-					title = "{npc:235903}",
-					note = "Back south-west to {npc:235903} by the road: turning in {quest:86746} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills.",
+					title = "{npc:235903}: {quest:86746}",
+					note = "Back south-west to {npc:235903} by the road to hand in {quest:86746}.",
 					goals = {
 						{ t = "turnin", quest = 86746, title = "The Legashi Threat", npc = 235903, npcName = "Ekkal", map = 1447, x = 41.9, y = 38.87, z = 116.9 },
+					},
+				},
+				{
+					title = "{npc:235903}: {quest:86752}",
+					note = "Once you are Neutral with {area:1769}, {npc:235903} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 }, { k = "turnedin", q = 86746 } },
+					goals = {
 						{ t = "accept", quest = 86752, title = "Report to Rageroar", npc = 235903, npcName = "Ekkal", minLevel = 47, qlvl = 53, map = 1447, x = 41.9, y = 38.87, z = 116.9, note = "{npc:235903}: {quest:86752}" },
 					},
 				},
 				{
 					title = "{area:1225}",
 					note = "Ride north to the Timbermaw furbolg camp at {area:1225}: take {quest:86799} from {npc:235909} and speak with {npc:235906} and {npc:236573} just north-west of him.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "accept", quest = 86799, title = "Encroaching Corruption", npc = 235909, npcName = "Furze", minLevel = 47, qlvl = 53, map = 1447, x = 45.29, y = 22.34, f = "e" },
 						{ t = "turnin", quest = 86799, title = "Encroaching Corruption", npc = 235906, npcName = "Elder Bramblesnap", map = 1447, x = 41.67, y = 19.54, f = "e" },
@@ -14603,6 +14610,7 @@ do
 				{
 					title = "{area:1219}",
 					note = "Ride east to the {object:506307} in the satyr camp: kill nearby Legashi satyrs (51-54) for the Firewater Recipe, then gather five {item:235470} around the cauldron and the {item:235471} just south-east of the camp.\nCareful: {npc:250023} (55-57, elite) patrols west of the camp: gather {item:235470} close around the cauldron clear of him.",
+					when = { { k = "onquest", q = { 86804 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86804, title = "An Unlikely Source", object = 506307, objName = "Legashi Cauldron", map = 1447, x = 57.7, y = 21.02, f = "e" },
 						{ t = "accept", quest = 86925, title = "Toil and Trouble", object = 506307, objName = "Legashi Cauldron", minLevel = 47, qlvl = 53, pre = { 86804 }, preTitles = { [86804] = "An Unlikely Source" }, map = 1447, x = 57.7, y = 21.02, f = "e" },
@@ -14618,6 +14626,7 @@ do
 				{
 					title = "{npc:235906}: Tincture and Panacea",
 					note = "Ride west back to {area:1225}: test {npc:235906}'s tincture on three weakened beasts beside camp and deliver the panacea to {npc:235909} before heading to {area:1220} and {area:16234} at 52+.",
+					when = { { k = "onquest", q = { 86927 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86927, title = "Running Firewater", npc = 235906, npcName = "Elder Bramblesnap", map = 1447, x = 41.67, y = 19.54, f = "e" },
 						{ t = "accept", quest = 86812, title = "Transmuted Tincture", npc = 235906, npcName = "Elder Bramblesnap", minLevel = 47, qlvl = 53, pre = { 86927 }, preTitles = { [86927] = "Running Firewater" }, map = 1447, x = 41.67, y = 19.54, f = "e", note = "{quest:86812}" },
@@ -14694,7 +14703,7 @@ do
 				},
 				{
 					title = "{npc:8420}",
-					note = "Back north to {npc:8420} with the rune before heading north to {npc:236770} outside {area:16234}.",
+					note = "Back north to {npc:8420} with the rune.",
 					goals = {
 						{ t = "turnin", quest = 5534, title = "Kim'jael's \"Missing\" Equipment", npc = 8420, npcName = "Kim'jael", map = 1447, x = 53.37, y = 21.8, z = 169.7 },
 					},
@@ -14702,6 +14711,7 @@ do
 				{
 					title = "{npc:236770}: {area:16234}",
 					note = "Ride north to {npc:236770} outside {area:16234} for {quest:86777} (53) and {quest:86792} (53-54).\nCareful: {npc:235892} (55, elite) stands deep inside the eastern stronghold around 67,19: pull the Hellraisers and Soulstealers along the western edge away from him.",
+					when = { { k = "onquest", q = { 86791 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86791, title = "Missing Blackmaw Scouts", npc = 236770, npcName = "Korsa", map = 1447, x = 63.01, y = 21.43, f = "e" },
 						{ t = "accept", quest = 86777, title = "Master Feardred", npc = 236770, npcName = "Korsa", minLevel = 47, qlvl = 53, map = 1447, x = 63.01, y = 21.43, f = "e", note = "{npc:236770}: {quest:86777}" },
@@ -14714,6 +14724,7 @@ do
 				{
 					title = "Legashi Blackguards",
 					note = "Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east.",
+					when = { { k = "onquest", q = { 86792 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "kill", quest = 86792, title = "Thinning Their Forces", target = "Legashi Blackguard", npc = 236876, count = 2, oi = 3, map = 1447, x = 62.65, y = 17.86, f = "e", spotsPacked = "62.65,17.86,,30;63.94,17.16,,30;64.14,20.91,,30", spread = true },
 					},
@@ -14721,6 +14732,7 @@ do
 				{
 					title = "{npc:237007}: {quest:86796}",
 					note = "{npc:237007} is held captive at the north end of {area:16234}: free him and escort him out, then turn all three quests in to {npc:236770}.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "accept", quest = 86796, title = "Later, Satyr", npc = 237007, npcName = "Graal", minLevel = 47, qlvl = 54, map = 1447, x = 66.58, y = 14.56, f = "e" },
 						{ t = "complete", quest = 86796, title = "Later, Satyr", map = 1447, x = 66.58, y = 14.56, f = "e", objs = { { text = "Help Graal break out of Legashi Stronghold", count = 1 } } },
@@ -14728,6 +14740,7 @@ do
 				},
 				{
 					title = "{npc:236770}",
+					when = { { k = "complete", q = 86777 }, { k = "complete", q = 86792 }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86777, title = "Master Feardred", npc = 236770, npcName = "Korsa", map = 1447, x = 63.01, y = 21.43, f = "e" },
 						{ t = "turnin", quest = 86792, title = "Thinning Their Forces", npc = 236770, npcName = "Korsa", map = 1447, x = 63.01, y = 21.43, f = "e" },
@@ -14738,6 +14751,7 @@ do
 				{
 					title = "{npc:236573}",
 					note = "Ride west back to {area:1225} to hand {npc:236770}'s report to {npc:236573} and take his letter for {npc:11555} in {area:1769}.",
+					when = { { k = "onquest", q = { 86797 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86797, title = "Return to Rageroar", npc = 236573, npcName = "Gatekeeper Rageroar", map = 1447, x = 42.28, y = 20.13, f = "e" },
 						{ t = "accept", quest = 86798, title = "Timbermaw Reinforcements", npc = 236573, npcName = "Gatekeeper Rageroar", qlvl = 55, pre = { 86797 }, preTitles = { [86797] = "Return to Rageroar" }, map = 1447, x = 42.28, y = 20.13, f = "e", note = "{npc:236573}: {quest:86798}, for {npc:11555} in {area:1769} on 50-60/04" },
@@ -15033,7 +15047,7 @@ do
 			pitch = "{zone:1452}'s owlbeasts and {area:1762}, {zone:1448} turn-ins, {area:392}, {zone:1444} and {zone:1456}.",
 			author = "Polestar",
 			version = 1,
-			names = { ["area:1099"] = "Camp Mojache", ["area:1114"] = "Ruins of Ravenwind", ["area:1237"] = "Valormok", ["area:1638"] = "Thunder Bluff", ["area:1639"] = "Elder Rise", ["area:1641"] = "Hunter Rise", ["area:1761"] = "Deadwood Village", ["area:1762"] = "Felpaw Village", ["area:1766"] = "Shatter Scar Vale", ["area:1769"] = "Timbermaw Hold", ["area:1770"] = "Shadow Hold", ["area:1997"] = "Bloodvenom Post", ["area:2251"] = "Lake Kel'Theril", ["area:2255"] = "Everlook", ["area:2408"] = "Shadowprey Village", ["area:2479"] = "Emerald Sanctuary", ["area:392"] = "Ratchet", ["area:431"] = "Splintertree Post", ["area:976"] = "Gadgetzan", ["item:10556"] = "Stone Circle", ["item:11020"] = "Evergreen Pouch", ["item:11040"] = "Morrowgrain", ["item:11103"] = "Seed Voucher", ["item:11242"] = "Evoroot", ["item:11243"] = "Videre Elixir", ["item:11511"] = "Cenarion Beacon", ["item:11515"] = "Corrupted Soul Shard", ["npc:10306"] = "Trull Failbane", ["npc:10881"] = "Bluff Runner Windstrider", ["npc:10920"] = "Kelek Skykeeper", ["npc:10922"] = "Greta Mosshoof", ["npc:11556"] = "Salfa", ["npc:11558"] = "Kernda", ["npc:14728"] = "Rumstag Proudstrider", ["npc:15395"] = "Nafien", ["npc:246344"] = "Alodan the Hopeful", ["npc:3033"] = "Turak Runetotem", ["npc:4046"] = "Magatha Grimtotem", ["npc:5770"] = "Nara Wildmane", ["npc:5901"] = "Islen Waterseer", ["npc:7154"] = "Deadwood Gardener", ["npc:7451"] = "Raging Owlbeast", ["npc:7453"] = "Moontouched Owlbeast", ["npc:7775"] = "Gregan Brewspewer", ["npc:7776"] = "Talo Thornhoof", ["npc:8496"] = "Liv Rizzlefix", ["npc:9076"] = "Ghede", ["npc:9087"] = "Bashana Runetotem", ["npc:9464"] = "Overlord Ror", ["npc:9467"] = "Miblon Snarltooth", ["npc:9529"] = "Maybess Riverbreeze", ["npc:9620"] = "Dreka'Sur", ["object:149036"] = "Marvon's Chest", ["quest:1123"] = "Rabine Saturna", ["quest:3562"] = "Magatha's Payment to Jediga", ["quest:3761"] = "Un'Goro Soil", ["quest:3782"] = "Morrowgrain Research", ["quest:3909"] = "The Videre Elixir", ["quest:4102"] = "Cleansing Felwood", ["quest:5158"] = "Seeking Spiritual Aid", ["quest:8461"] = "Deadwood of the North", ["quest:8470"] = "Deadwood Ritual Totem", ["quest:92346"] = "Beneath Nordrassil", ["zone:1423"] = "Eastern Plaguelands", ["zone:1443"] = "Desolace", ["zone:1444"] = "Feralas", ["zone:1447"] = "Azshara", ["zone:1448"] = "Felwood", ["zone:1450"] = "Moonglade", ["zone:1452"] = "Winterspring", ["zone:1456"] = "Thunder Bluff" },
+			names = { ["area:1099"] = "Camp Mojache", ["area:1114"] = "Ruins of Ravenwind", ["area:1237"] = "Valormok", ["area:1638"] = "Thunder Bluff", ["area:1639"] = "Elder Rise", ["area:1641"] = "Hunter Rise", ["area:1761"] = "Deadwood Village", ["area:1762"] = "Felpaw Village", ["area:1766"] = "Shatter Scar Vale", ["area:1769"] = "Timbermaw Hold", ["area:1770"] = "Shadow Hold", ["area:1997"] = "Bloodvenom Post", ["area:2251"] = "Lake Kel'Theril", ["area:2255"] = "Everlook", ["area:2408"] = "Shadowprey Village", ["area:2479"] = "Emerald Sanctuary", ["area:392"] = "Ratchet", ["area:431"] = "Splintertree Post", ["area:493"] = "Moonglade", ["area:656"] = "Lake Elune'ara", ["area:976"] = "Gadgetzan", ["item:10556"] = "Stone Circle", ["item:11020"] = "Evergreen Pouch", ["item:11040"] = "Morrowgrain", ["item:11103"] = "Seed Voucher", ["item:11242"] = "Evoroot", ["item:11243"] = "Videre Elixir", ["item:11511"] = "Cenarion Beacon", ["item:11515"] = "Corrupted Soul Shard", ["npc:10306"] = "Trull Failbane", ["npc:10881"] = "Bluff Runner Windstrider", ["npc:10920"] = "Kelek Skykeeper", ["npc:10922"] = "Greta Mosshoof", ["npc:11556"] = "Salfa", ["npc:11558"] = "Kernda", ["npc:12740"] = "Faustron", ["npc:14728"] = "Rumstag Proudstrider", ["npc:15395"] = "Nafien", ["npc:246344"] = "Alodan the Hopeful", ["npc:3033"] = "Turak Runetotem", ["npc:4046"] = "Magatha Grimtotem", ["npc:5770"] = "Nara Wildmane", ["npc:5901"] = "Islen Waterseer", ["npc:7154"] = "Deadwood Gardener", ["npc:7451"] = "Raging Owlbeast", ["npc:7453"] = "Moontouched Owlbeast", ["npc:7775"] = "Gregan Brewspewer", ["npc:7776"] = "Talo Thornhoof", ["npc:8496"] = "Liv Rizzlefix", ["npc:9076"] = "Ghede", ["npc:9087"] = "Bashana Runetotem", ["npc:9464"] = "Overlord Ror", ["npc:9467"] = "Miblon Snarltooth", ["npc:9529"] = "Maybess Riverbreeze", ["npc:9620"] = "Dreka'Sur", ["object:149036"] = "Marvon's Chest", ["quest:1123"] = "Rabine Saturna", ["quest:3562"] = "Magatha's Payment to Jediga", ["quest:3761"] = "Un'Goro Soil", ["quest:3782"] = "Morrowgrain Research", ["quest:3909"] = "The Videre Elixir", ["quest:4102"] = "Cleansing Felwood", ["quest:5158"] = "Seeking Spiritual Aid", ["quest:8461"] = "Deadwood of the North", ["quest:8470"] = "Deadwood Ritual Totem", ["quest:92346"] = "Beneath Nordrassil", ["zone:1423"] = "Eastern Plaguelands", ["zone:1443"] = "Desolace", ["zone:1444"] = "Feralas", ["zone:1447"] = "Azshara", ["zone:1448"] = "Felwood", ["zone:1452"] = "Winterspring", ["zone:1456"] = "Thunder Bluff" },
 			written = { ["Back south to {npc:7775}. Keep the elixir and don't drink it yet: it kills you, and that is how you meet Gaeriyan by {area:976} later."] = "Back south to Gregan. Keep the elixir and don't drink it yet: it kills you, and that is how you meet Gaeriyan by Gadgetzan later.", ["Delivery to {npc:4046}, from Jediga in {zone:1447}"] = "Delivery to Magatha, from Jediga in Azshara", ["The {item:11242} grows inside a ruined building north of {npc:7775}'s camp, east of the harpies' {area:1114}: climb in through the broken part of its wall.\nOr the front door: {npc:9467} guards it, and the Bait Gregan sells draws him off when you use it beside him. Half the players in our recordings went in that way, half through the wall."] = "The Evoroot grows inside a ruined building north of Gregan's camp, east of the harpies' Ruins of Ravenwind: climb in through the broken part of its wall.\nOr the front door: Miblon Snarltooth guards it, and the Bait Gregan sells draws him off when you use it beside him. Half the players in our recordings went in that way, half through the wall.", ["{item:11243}, {npc:7775}'s reward"] = "Videre Elixir, Gregan's reward", ["{npc:10306}'s Moontouched Owlbeasts are 57-58, in {zone:1452}: keep it for the {zone:1423} guide's {zone:1452} stop."] = "Trull's Moontouched Owlbeasts are 57-58, in Winterspring: keep it for the Eastern Plaguelands guide's Winterspring stop.", ["{npc:5901} camps on the shore just south of {area:392}, at the water's edge."] = "Islen camps on the shore just south of Ratchet, at the water's edge.", ["{npc:9087} takes the {item:11103} for packets of Tharlendris Seeds. {quest:3782} gives the {item:11020}, which grows a random herb, sometimes {item:11040}, from a seed packet and two {quest:3761} once every ten minutes. Growing ten takes time, so the quest is optional."] = "Bashana takes the Seed Voucher for packets of Tharlendris Seeds. Morrowgrain Research gives the Evergreen Pouch, which grows a random herb, sometimes Morrowgrain, from a seed packet and two Un'Goro Soil once every ten minutes. Growing ten takes time, so the quest is optional.", ["{npc:9529}: take a {item:11511} if you want Corrupted Soul Shards in {area:1770} later"] = "Maybess: take a Cenarion Beacon if you want Corrupted Soul Shards in Shadow Hold later" },
 			fresh = { from = "forever/horde/50-60/02-felwood", share = 73, xp = 69970, needs = { 3761, 5156, 5157, 4521, 4102, 86577, 4120, 3518 } },
 			steps = {
@@ -15090,6 +15104,14 @@ do
 					note = "Step out the {zone:1452} mouth of the tunnel to hand Salfa Nafien's message before riding back through the tunnel down {zone:1448}.",
 					goals = {
 						{ t = "turnin", quest = 8465, title = "Speak to Salfa", npc = 11556, npcName = "Salfa", map = 1452, x = 27.71, y = 34.48, z = 586.1 },
+					},
+				},
+				{
+					title = "{area:493} flight path",
+					note = "Step back into {area:1769}, take its north-west branch into {area:493} and learn the flight path from {npc:12740} beside {area:656} before riding back through the tunnel down {zone:1448}: the next guide can then fly straight back here from {area:1997}.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 }, { k = "taxi", neg = true, name = "Moonglade", node = 69 } },
+					goals = {
+						{ t = "getfp", npc = 12740, npcName = "Faustron", location = "Moonglade", node = 69, area = 493, map = 1450, x = 32.13, y = 66.51, z = 492.4, spotsPacked = "32.1,66.5,492.4,15,3" },
 					},
 				},
 				{
@@ -15257,7 +15279,7 @@ do
 						{ t = "turnin", quest = 1000, title = "The New Frontier", npc = 5769, npcName = "Arch Druid Hamuul Runetotem", map = 1456, x = 78.46, y = 28.19, z = 159.1, spotsPacked = "78.3,28.7,159.1,15,8" },
 						{ t = "accept", quest = 1123, title = "Rabine Saturna", npc = 5769, npcName = "Arch Druid Hamuul Runetotem", minLevel = 54, qlvl = 55, pre = { 1000, 1004, 1018 }, preTitles = { [1000] = "The New Frontier", [1004] = "The New Frontier", [1018] = "The New Frontier" }, map = 1456, x = 78.46, y = 28.19, z = 159.1, spotsPacked = "78.3,28.7,159.1,15,8" },
 						{ t = "train", class = true, zone = 1456, only = { classes = { "PALADIN", "DRUID" } }, note = "{npc:3033} on {area:1639}; {npc:246344}", candidates = { { npc = 3034, npcName = "Sheal Runetotem", map = 1456, x = 76.88, y = 27.24, z = 159.1, faction = "H", classes = { "DRUID" } }, { npc = 246344, npcName = "Alodan the Hopeful", map = 1456, x = 25.08, y = 14.54, z = 97.4, faction = "H", classes = { "PALADIN" } }, { npc = 262560, npcName = "Hana Lighthoof", map = 1412, x = 33.39, y = 22.17, z = 187.2, faction = "H", classes = { "DRUID" } }, { npc = 3064, npcName = "Gennia Runetotem", map = 1412, x = 47.43, y = 62.88, z = -5.4, faction = "H", classes = { "DRUID" } }, { npc = 3060, npcName = "Gart Mistrunner", map = 1412, x = 44.61, y = 76.62, z = 54.1, faction = "H", classes = { "DRUID" } }, { npc = 8142, npcName = "Jannos Lighthoof", map = 1444, x = 75.98, y = 42.3, z = 34.2, faction = "H", classes = { "DRUID" } }, { npc = 12042, npcName = "Loganaar", map = 1450, x = 52.3, y = 40.51, z = 486.9, faction = "AH", classes = { "DRUID" } }, { npc = 244808, npcName = "Aramis Hammerhand", map = 1420, x = 30.99, y = 66.33, z = 97, faction = "H", classes = { "PALADIN" } }, { npc = 246152, npcName = "Shari Stilwell", map = 1420, x = 60.15, y = 52.6, z = 35.2, faction = "H", classes = { "PALADIN" } }, { npc = 246389, npcName = "Hilda the Breaker", map = 1420, x = 21.84, y = 47.15, z = 134.5, faction = "H", classes = { "PALADIN" } }, { npc = 260093, npcName = "Garen Largo", map = 1458, x = 47.36, y = 15.24, z = -57.1, faction = "H", classes = { "PALADIN" } }, { npc = 251373, npcName = "Xyton Silverwind", map = 2521, x = 41.65, y = 23.34, z = 980.9, faction = "AH", classes = { "DRUID" } }, { npc = 252359, npcName = "Lotheluum Starbreeze", map = 2521, x = 63.93, y = 75.06, z = 691.4, faction = "AH", classes = { "DRUID" } }, { npc = 254081, npcName = "Naeluna Swiftmend", map = 2521, x = 45.13, y = 44.31, z = 827.3, faction = "AH", classes = { "DRUID" } } } },
-						{ t = "note", text = "{quest:1123} waits in {zone:1450}: keep it for later." },
+						{ t = "note", text = "{quest:1123} waits in {area:493}: keep it for later." },
 					},
 				},
 				{
@@ -15521,10 +15543,19 @@ do
 				},
 				{
 					title = "{npc:9620}",
-					note = "Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing through {area:1769} to {area:493} and {zone:1452}.",
+					note = "Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing to {area:493} and {zone:1452}.",
 					when = { { k = "complete", q = 6162 } },
 					goals = {
 						{ t = "turnin", quest = 6162, title = "A Husband's Last Battle", npc = 9620, npcName = "Dreka'Sur", map = 1448, x = 34.71, y = 52.72, z = 357.6, note = "{npc:9620}: {npc:9464}'s tusks" },
+					},
+				},
+				{
+					title = "Fly to {area:493}",
+					note = "You have the {area:493} flight path: fly straight north from {area:1997} instead of riding back up {zone:1448} through {area:1769}.",
+					when = { { k = "taxi", name = "Moonglade", node = 69 }, { k = "zone", neg = true, name = "Moonglade", area = 493 } },
+					via = true,
+					goals = {
+						{ t = "fly", location = "Moonglade", node = 69, area = 493 },
 					},
 				},
 				{
@@ -15629,7 +15660,7 @@ do
 				{
 					title = "{npc:11555}",
 					note = "Inside {area:1769}, hand Rageroar's letter to {npc:11555} and take {quest:87346} (killed right after Den Watchers).",
-					when = { { k = "onquest", q = { 86798 } } },
+					when = { { k = "onquest", q = { 86798 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86798, title = "Timbermaw Reinforcements", npc = 11555, npcName = "Gorn One Eye", map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e" },
 						{ t = "accept", quest = 87346, title = "Chieftain Bloodmaw", npc = 11555, npcName = "Gorn One Eye", qlvl = 55, pre = { 86798 }, preTitles = { [86798] = "Timbermaw Reinforcements" }, map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e", note = "{npc:11555}: {quest:87346}" },
@@ -15637,7 +15668,7 @@ do
 				},
 				{
 					title = "{npc:11555}: {quest:87346}",
-					when = { { k = "turnedin", q = 86798 }, { k = "available", q = 87346, pre = { 86798 } } },
+					when = { { k = "turnedin", q = 86798 }, { k = "available", q = 87346, pre = { 86798 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "accept", quest = 87346, title = "Chieftain Bloodmaw", npc = 11555, npcName = "Gorn One Eye", qlvl = 55, pre = { 86798 }, preTitles = { [86798] = "Timbermaw Reinforcements" }, map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e", note = "{npc:11555}: catch-up if 86798 was handed in earlier" },
 					},
@@ -15670,7 +15701,7 @@ do
 				{
 					title = "{npc:9462}",
 					note = "{npc:9462} (55-56) stands just north of {area:1762} outside the tunnel.",
-					when = { { k = "onquest", q = { 87346 } } },
+					when = { { k = "onquest", q = { 87346 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "collect", quest = 87346, title = "Chieftain Bloodmaw", item = 236631, itemName = "Bloodmaw's Basher", count = 1, oi = 1, map = 1448, x = 62.75, y = 7.74, z = 551.5, f = "e", from = "Chieftain Bloodmaw", fromKind = "npc", fromId = 9462, fromNpcs = { { npc = 9462, npcName = "Chieftain Bloodmaw" } } },
 					},
@@ -15678,7 +15709,7 @@ do
 				{
 					title = "{area:1769}",
 					note = "Step back into {area:1769} to hand Gorn One Eye Bloodmaw's head before riding east to {area:2255}.",
-					when = { { k = "onquest", q = { 87346 } } },
+					when = { { k = "onquest", q = { 87346 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 87346, title = "Chieftain Bloodmaw", npc = 11555, npcName = "Gorn One Eye", map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e", note = "{npc:11555}, inside {area:1769}" },
 					},
@@ -19875,7 +19906,7 @@ do
 					goals = {
 						{ t = "sethome", npc = 255940, npcName = "Donaal Downbreeze", location = "Valanaar", area = 16638, map = 2521, x = 62.13, y = 72.63, z = 679.7, note = "Innkeeper {npc:255940}, by the west gate" },
 						{ t = "accept", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", minLevel = 5, qlvl = 9, map = 2521, x = 62.09, y = 73.26, z = 690 },
-						{ t = "talk", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", oi = 2, text = "Listen to {npc:252448}'s story", map = 2521, x = 62.09, y = 73.26, z = 690 },
+						{ t = "talk", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", oi = 2, text = "Listen to {npc:252448}'s story", map = 2521, x = 62.09, y = 73.26, z = 690, optional = true },
 						{ t = "level", level = 10, only = { classes = { "HUNTER" } } },
 						{ t = "accept", quest = 94978, title = "Taming the Beast", npc = 252389, npcName = "Quel'ana Quickgale", minLevel = 10, qlvl = 10, map = 2521, x = 59.58, y = 72.6, z = 675.3, only = { classes = { "HUNTER" } }, note = "{npc:252389}, a few steps west of {npc:257006}: {quest:94978}, the first rod" },
 						{ t = "accept", quest = 93317, title = "Crab Season", npc = 257006, npcName = "Nyalah Brightfire", minLevel = 4, qlvl = 9, map = 2521, x = 60.63, y = 72.69, z = 672, note = "{npc:257006}, inside" },

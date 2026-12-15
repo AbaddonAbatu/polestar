@@ -423,10 +423,10 @@ local function hasClass(list, class)
 	return false
 end
 
--- Profession: a quest for a profession the character has not learned (The
--- Demon Forge, Sweet Serenity: blacksmiths; The Spectral Chalice: miners)
--- is offered only to one who has it (Lookup.QuestBlock, as #2118's follow-ups).
-local NOT_YOURS = { faction = true, race = true, class = true, profession = true }
+-- Profession / spell: a quest for a profession or specialization the character
+-- lacks (The Demon Forge, Sweet Serenity: blacksmiths / Weaponsmith; The
+-- Spectral Chalice: miners) is offered only to one who holds it.
+local NOT_YOURS = { faction = true, race = true, class = true, profession = true, spell = true }
 
 -- Whether a chain quest is an errand: nothing to do but talk (no
 -- objectives, and any standing it names already held), given (not by an
@@ -1239,7 +1239,7 @@ function Dungeons.PickupPlan(key, offer)
 	end
 	for _, t in ipairs(plan.take) do addWings(t.quest) end
 	for _, pq in ipairs(plan.carried) do addWings(pq) end
-	if wings then plan.dungeon.entrance = Dungeons.EntranceFor(key, wings) or plan.dungeon.entrance end
+	if wings then plan.dungeon.entrance = Dungeons.EntranceFor(key, wings, true) or plan.dungeon.entrance end
 	-- A quest in the log whose items come from objects at its giver, missing
 	-- from the bags, still takes the guide to that giver (#4042: Blueleaf
 	-- Tubers carried, and the crate, manual and stick left in Ratchet). Not
