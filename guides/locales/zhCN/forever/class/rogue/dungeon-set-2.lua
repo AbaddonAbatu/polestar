@@ -174,8 +174,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "与天灾军团作战时佩戴 {item:12846}",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 军需官（{area:2268}、{area:3197}、亡灵壁垒）出售：133 金 33 银，声望折扣后更便宜。",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 军需官（{area:2268}、{area:3197}、{area:813}）出售：133 金 33 银，声望折扣后更便宜。",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -268,4 +268,5 @@ return {
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} 会完成 {item:21986}：把它插在 {area:1584} 的秩序竞技场中。",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}, and only the Ghost Revealer shows him. {quest:8961} needs the {item:21987} ({npc:9017}, {area:1584}), the {item:21988} ({npc:9816}, Upper Blackrock Spire), the {item:21989} (the {npc:15206}, {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033} 的幽灵站在 {area:254} 内高处、{area:1583} 传送门前的平台上，只有使用超维度幽灵显形器才能看见他。{quest:8961} 需要 {item:21987}（{area:1584} 的 {npc:9017}）、{item:21988}（黑石塔上层的 {npc:9816}）、{item:21989}（{zone:1451} 的 {npc:15206}），以及从 {faction:529} 获得的一个 {item:22014}。",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033} 的灵魂站在 {area:254} 高处、{area:1583} 传送门前的平台上：在那里使用灵魂显形器。{quest:8961} 需要 {item:21987}（{area:1584} 的 {npc:9017}）、{item:21988}（黑石塔上层的 {npc:9816}）、{item:21989}（{zone:1451} 的 {npc:15206}），以及来自 {faction:529} 的一个 {item:22014}。",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 军需官（{area:2268}、{area:3197}、亡灵壁垒）出售：133 金 33 银，声望折扣后更便宜。",
 }

@@ -1571,6 +1571,41 @@ test('#5213: Fishing and Cooking guides do not route to Gizelton Caravan vendors
 	}
 });
 
+test('#6315: Dungeon Set 2 points missing armor pieces to their dungeon and finished exchanges to the quest giver', { skip }, () => {
+	const entrances = require('../data/codex/entrances.json').entrances;
+	const door = (key) => entrances.find((e) => e.key === key);
+	const stratholme = door('stratholme');
+	// The item droppers are in forever-db/data/item_source.jsonl. Where several dungeons
+	// drop a tradeable piece, the guide tip's first dungeon is the farming destination.
+	// For Stratholme, entrances.json assigns the dropper to the live or undead wing.
+	const destinations = new Map();
+	const groups = [
+		[door('scholomance'), [16667, 16677, 16684, 16686, 16689, 16693, 16698, 16701, 16705, 16707, 16710, 16711, 16716, 16720, 16722, 16727, 16731, 16734]],
+		[door('blackrock-spire'), [16666, 16669, 16670, 16672, 16673, 16674, 16676, 16679, 16680, 16681, 16683, 16688, 16690, 16695, 16696, 16700, 16703, 16706, 16712, 16713, 16715, 16718, 16721, 16726, 16729, 16730, 16733, 16735]],
+		[stratholme.doors.find((d) => d.wing === 'live'), [16682, 16685, 16692, 16697, 16708, 16717, 16724, 16725, 16736]],
+		[stratholme.doors.find((d) => d.wing === 'undead'), [16668, 16671, 16675, 16678, 16687, 16691, 16694, 16699, 16702, 16704, 16709, 16714, 16719, 16723, 16728, 16732, 16737]],
+	];
+	for (const [entrance, items] of groups) {
+		for (const item of items) destinations.set(item, entrance);
+	}
+	const atDoor = (g, e) => g.map === e.map && g.x === e.x && g.y === e.y && g.f !== 'e';
+	const guides = allGuides().filter((file) => file.endsWith('/dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const pieces = goals(file).filter(({ goal }) => goal.t === 'collect' && destinations.has(goal.item));
+		assert.equal(pieces.length, 16, file + ' has eight pieces on each side');
+		for (const { goal, step } of pieces) {
+			const msg = file + ': ' + goal.itemName + ' for ' + goal.quest;
+			assert.ok(atDoor(goal, destinations.get(goal.item)), msg);
+			const handin = step.goals.find((g) => g.t === 'turnin' && g.quest === goal.quest);
+			const alliance = step.only.factions.includes('Alliance');
+			assert.ok(handin, msg + ' has a hand-in');
+			assert.deepEqual([handin.map, handin.npc, handin.x, handin.y],
+				alliance ? [1455, 230319, 43.6, 52.7] : [1454, 230317, 34.7, 38.1], msg + ' returns to its quest giver');
+		}
+	}
+});
+
 // #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
 // Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the
 // gate. Point Lorekeeper Lydros at the Dire Maul North portal (62.5, 24.9) and Hydrospawn at the East portal (64.8, 30.0).
