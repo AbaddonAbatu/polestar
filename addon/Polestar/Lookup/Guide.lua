@@ -446,7 +446,7 @@ local function itemFrom(goal, itemId, chosenId, chosenKind)
 	if chosenId and not (top.id == chosenId and top.kind == chosenKind) then
 		for i = 2, #located do
 			if located[i].id == chosenId and located[i].kind == chosenKind then
-				top, second = located[i], nil
+				top, second = located[i], few and located[1] or nil
 				break
 			end
 		end
