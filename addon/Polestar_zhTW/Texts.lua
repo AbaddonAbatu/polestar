@@ -8893,8 +8893,6 @@ t.guides["forever/professions/fishing"] = (function() return {
 } end)()
 t.guides["forever/professions/fishing-cooking"] = (function() return {
 		["Artisan {skill:185}"] = "專家級{skill:185}",
-		["Buy and read {item:16072} (Expert {skill:185})"] = "購買並閱讀{item:16072}（高級{skill:185}）",
-		["Buy and read {item:16083} (Expert {skill:356})"] = "購買並閱讀{item:16083}（高級{skill:356}）",
 		["Learn {skill:185}"] = "學習{skill:185}",
 		["Learn {skill:356}"] = "學習{skill:356}",
 		["No character level needed."] = "無需角色等級。",

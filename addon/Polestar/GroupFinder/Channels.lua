@@ -22,11 +22,16 @@ Channels.NAME = "PSGroupFinder"
 Channels.ORDER = { "CHANNEL" }
 Channels.status = {} -- chatType -> { state, code, at }
 
-local PROBE_WAIT = 4   -- seconds to wait for a probe's echo
-local JOIN_DELAY = 6   -- seconds after login before joining (keeps /1, /2 for the game's)
-local MAX_WHISPERS = 8 -- players told by whisper when a search changes
-local MAX_CHANNELS = 10 -- WoW's joined-channel cap (MAX_WOW_CHAT_CHANNELS)
+local PROBE_WAIT = 4       -- seconds to wait for a probe's echo
+local JOIN_DELAY = 6       -- seconds after login before joining (keeps /1, /2 for the game's)
+local LOGIN_POLL = 2       -- seconds between checks for default zone channels on heavy logins
+local MAX_LOGIN_WAIT = 30  -- cap on waiting for default channels (in case the player left them all)
+local REPAIR_COOLDOWN = 30 -- seconds between automatic leave/rejoin repairs on InvalidChannel
+local MAX_WHISPERS = 8     -- players told by whisper when a search changes
+local MAX_CHANNELS = 10    -- WoW's joined-channel cap (MAX_WOW_CHAT_CHANNELS)
 local prefixReady = false
+local waitingLogin, loginDeadline, loginToken = false, 0, 0
+local lastRepair = -math.huge
 
 function Channels.SetStatus(chatType, state, code)
 	local old = Channels.status[chatType]
@@ -45,7 +50,48 @@ end
 -- The hidden channel
 ---------------------------------------------------------------------------
 
+-- Scan GetChannelList() triples (id, name, disabled): total count, whether any
+-- non-finder channel is already joined, and the finder channel's id + disabled flag.
+local function scanChannels(...)
+	local n, count, other, ourId, ourDisabled = select("#", ...), 0, false, nil, false
+	local i = 1
+	while i <= n - 1 do
+		local id, name, disabled = select(i, ...)
+		if type(id) == "number" and type(name) == "string" then
+			count = count + 1
+			if name == Channels.NAME then
+				ourId, ourDisabled = id, disabled == true
+			else
+				other = true
+			end
+			i = i + 3
+		else
+			i = i + 1
+		end
+	end
+	return count, other, ourId, ourDisabled
+end
+
+local function rawChannelId()
+	if GetChannelName then
+		local id = ns.Readable(GetChannelName(Channels.NAME))
+		if type(id) == "number" and id > 0 then return id end
+	end
+	if GetChannelList then
+		local _, _, ourId = scanChannels(GetChannelList())
+		if ourId and ourId > 0 then return ourId end
+	end
+	return nil
+end
+
+function Channels.IsDisabled()
+	if not GetChannelList then return false end
+	local _, _, ourId, disabled = scanChannels(GetChannelList())
+	return ourId ~= nil and disabled == true
+end
+
 function Channels.ChannelId()
+	if Channels.IsDisabled() then return nil end
 	if not GetChannelName then return nil end
 	local id = ns.Readable(GetChannelName(Channels.NAME))
 	return (type(id) == "number" and id > 0) and id or nil
@@ -54,11 +100,13 @@ end
 -- How many chat channels the client currently holds (id, name, disabled triples).
 local function channelCount()
 	if not GetChannelList then return 0 end
-	local list, n = { GetChannelList() }, 0
-	for i = 1, #list - 1 do
-		if type(list[i]) == "number" and type(list[i + 1]) == "string" then n = n + 1 end
-	end
-	return n
+	local count = scanChannels(GetChannelList())
+	return count
+end
+local function hasOtherChannel()
+	if not GetChannelList then return true end
+	local _, other = scanChannels(GetChannelList())
+	return other
 end
 local function channelLimit()
 	return (type(MAX_WOW_CHAT_CHANNELS) == "number" and MAX_WOW_CHAT_CHANNELS > 0) and MAX_WOW_CHAT_CHANNELS or MAX_CHANNELS
@@ -86,10 +134,24 @@ end
 -- the finder says why (Channels.OnNotice). A moment later, a line says the
 -- finder could not join, so it never fails unseen.
 function Channels.Join()
+	waitingLogin = false
 	if joining then return end
 	if Channels.ChannelId() then
 		hideChannel()
 		resumeRequests()
+		return
+	end
+	if Channels.IsDisabled() then
+		local now = ns.Now()
+		if now - lastRepair >= REPAIR_COOLDOWN then
+			lastRepair = now
+			if LeaveChannelByName then pcall(LeaveChannelByName, Channels.NAME) end
+			ns.After(0.5, function()
+				if ns.Get("enabled") and not Channels.ChannelId() then Channels.Join() end
+			end)
+		else
+			resumeRequests()
+		end
 		return
 	end
 	local limit = channelLimit()
@@ -171,7 +233,19 @@ local said = {}
 function Channels.OnNotice(event, kind, who, ...)
 	if not ns.Get("enabled") or type(kind) ~= "string" then return end
 	if Channels.ROUTINE[kind] then
-		if kind == "YOU_JOINED" and next(pending) and Channels.Names(who, ...) and Channels.ChannelId() then
+		-- A heavy login just finished joining a default zone channel (General/Trade):
+		-- if our login join was waiting so we don't steal /1, join shortly after (#6447).
+		if waitingLogin and kind == "YOU_JOINED" and not Channels.Names(who, ...) then
+			waitingLogin = false
+			loginToken = loginToken + 1
+			local tok = loginToken
+			ns.After(1, function()
+				if tok == loginToken and ns.Get("enabled") then
+					loginJoin = nil
+					Channels.Join()
+				end
+			end)
+		elseif kind == "YOU_JOINED" and next(pending) and Channels.Names(who, ...) and Channels.ChannelId() then
 			resumeRequests()
 		end
 		return
@@ -189,7 +263,19 @@ ns.RegisterEvent("CHAT_MSG_CHANNEL_NOTICE", Channels.OnNotice)
 ns.RegisterEvent("CHAT_MSG_CHANNEL_NOTICE_USER", Channels.OnNotice)
 
 function Channels.Leave()
-	if Channels.ChannelId() and LeaveChannelByName then pcall(LeaveChannelByName, Channels.NAME) end
+	if rawChannelId() and LeaveChannelByName then pcall(LeaveChannelByName, Channels.NAME) end
+end
+
+-- Leave and rejoin once when the server reports InvalidChannel (e.g. a channel
+-- stuck disabled or invalidated in a slot after login, #6447).
+local function repairInvalidChannel()
+	local now = ns.Now()
+	if not ns.Get("enabled") or now - lastRepair < REPAIR_COOLDOWN then return end
+	lastRepair = now
+	if LeaveChannelByName then pcall(LeaveChannelByName, Channels.NAME) end
+	ns.After(0.5, function()
+		if ns.Get("enabled") then Channels.Join() end
+	end)
 end
 
 ---------------------------------------------------------------------------
@@ -216,8 +302,14 @@ local function trySend(chatType, text)
 		return false
 	end
 	local ok, code = Throttle.SendNow(Protocol.PREFIX, text, chatType, target or nil)
-	if ok then Channels.SetStatus(chatType, "sent") else Channels.SetStatus(chatType, "fail", Throttle.ResultName(code)) end
-	ns.Debug("-> %s on %s: %s", text:sub(1, 1), chatType, ok and "ok" or Throttle.ResultName(code))
+	local name = ok and "ok" or Throttle.ResultName(code)
+	if ok then
+		Channels.SetStatus(chatType, "sent")
+	else
+		Channels.SetStatus(chatType, "fail", name)
+		if chatType == "CHANNEL" and name == "InvalidChannel" then repairInvalidChannel() end
+	end
+	ns.Debug("-> %s on %s: %s", text:sub(1, 1), chatType, name)
 	return ok
 end
 
@@ -302,16 +394,29 @@ function Channels.Report(verbose)
 	ns.Fire("CHANNELS")
 end
 
+local function tryLoginJoin(tok)
+	if tok ~= loginToken or not ns.Get("enabled") then return end
+	if Channels.ChannelId() or hasOtherChannel() or ns.Now() >= loginDeadline then
+		waitingLogin = false
+		loginJoin = nil
+		Channels.Join()
+		return
+	end
+	waitingLogin = true
+	ns.After(LOGIN_POLL, function() tryLoginJoin(tok) end)
+end
+
 ns.On("ENABLED", function(on)
+	loginToken = loginToken + 1
+	waitingLogin = false
 	if on then
 		Channels.RegisterPrefix()
+		local tok = loginToken
 		local scheduled = {}
 		loginJoin = scheduled
+		loginDeadline = ns.Now() + MAX_LOGIN_WAIT
 		ns.After(JOIN_DELAY, function()
-			if loginJoin == scheduled then
-				loginJoin = nil
-				Channels.Join()
-			end
+			if loginJoin == scheduled then tryLoginJoin(tok) end
 		end)
 	else
 		loginJoin, joining, pending = nil, nil, {}
