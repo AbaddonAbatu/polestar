@@ -966,6 +966,7 @@ step Shadow Hold: Rakaiah
   when onquest 5204
   zone Felwood
   tip Ride back through Timbermaw Hold into Felwood and south into Shadow Hold: kill Rakaiah (56) beside Trey Lightforge's remains before continuing into the deepest chamber. Clear nearby cultists first.
+  goto 35.12,60.09 map 1448 "Shadow Hold cave"
   kill 9518 quest 5204.1 @38.3,50.5 map 1448 -- Rakaiah, below ground
   turnin 5204                         -- Remains of Trey Lightforge, below ground
   accept 5385

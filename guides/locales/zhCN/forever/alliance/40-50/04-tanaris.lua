@@ -160,7 +160,7 @@ return {
 	-- {area:1938} Broken Pillar
 	["The {area:1938}"] = "{area:1938}",
 	-- {area:1938} Broken Pillar · {npc:7771} Marvon Rivetseeker · {quest:3161} Gahz'ridian
-	["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm shows the {quest:3161} mounds, which lie thick in the sand around the camp and south-west toward the ogres."] = "挖掘营地在南面的{area:1938}。戴上{npc:7771}的探测头盔就能看见{quest:3161}的土堆。营地周围和西南通往食人魔的沙地上有很多这样的土堆。",
+	["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm reveals the {quest:3161} mounds around the camp and south-west toward the ogres: when one mound is dug, the next appears nearby."] = "",
 	-- {npc:7771} Marvon Rivetseeker · {quest:3380} The Sunken Temple
 	["{npc:7771}: {quest:3380}, from Angelas in Feathermoon"] = "向{npc:7771}交{quest:3380}，任务是从羽月要塞的安吉拉斯·月风那里接的",
 	-- {npc:7771} Marvon Rivetseeker · {item:10556} Stone Circle · {area:392} Ratchet · {zone:1452} Winterspring
@@ -360,6 +360,7 @@ return {
 	-- ["Take the boat from {area:442}'s dock to {area:702}; {npc:3838}, the hippogryph master, stands on the rise just east of the landing: learn the flight path on the way up to the village."] = "从{area:442}的码头乘船前往{area:702}；角鹰兽管理员{npc:3838}站在登陆点东边的高地上：上村子的途中学习飞行路线。",
 	-- ["Temple of the Moon"] = "月神殿",
 	-- ["The Wanted poster by {npc:7882}"] = "{npc:7882}旁的通缉布告",
+	-- ["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm shows the {quest:3161} mounds, which lie thick in the sand around the camp and south-west toward the ogres."] = "挖掘营地在南面的{area:1938}。戴上{npc:7771}的探测头盔就能看见{quest:3161}的土堆。营地周围和西南通往食人魔的沙地上有很多这样的土堆。",
 	-- ["The little turtle {npc:5955} hides at the north end of the valley. Lead him home to his wife {npc:6015}, by the water just east of {area:977}: he walks slowly and the desert's beasts go for him, so keep him alive."] = "小乌龟{npc:5955}躲在山谷北端。带他回家去找他妻子{npc:6015}，她在{area:977}东边不远处的水边：他走得慢，沙漠里的野兽会攻击他，保护好他。",
 	-- ["The little turtle {npc:5955} hides at the north end of the {quest:3362}: take him from the edge and leave the Thistleshrubs (48-50) alone. Lead him home to his wife {npc:6015}, by the water just east of {area:977}: he walks slowly and the desert's beasts go for him, so keep him alive."] = "小乌龟{npc:5955}躲在{quest:3362}北端：从边缘把他带出来，别去惹灌木谷的蓟灌木怪（48-50级）。带他回家去找他妻子{npc:6015}，她在{area:977}东边不远处的水边：他走得慢，沙漠里的野兽会攻击他，保护好他。",
 	-- ["The little turtle {npc:5955} wanders the west edge of the {quest:3362}, most often where the arrow leads: take him from the edge and leave the Thistleshrubs (48-50) alone. Lead him home to his wife {npc:6015}, by the water just east of {area:977}: he walks slowly and the desert's beasts go for him, so keep him alive."] = "小乌龟{npc:5955}在{quest:3362}西缘游荡，大多在箭头指引处：从边缘把他带出来，别去惹灌木谷的蓟灌木怪（48-50级）。带他回家去找他妻子{npc:6015}，她在{area:977}东边不远处的水边：他走得慢，沙漠里的野兽会攻击他，保护好他。",

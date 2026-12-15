@@ -138,7 +138,7 @@ return {
 	["{object:19868} lies all over the flats. Scorpid Reavers, Salt Flats Scavengers and Saltstone Basilisks (30-31) roam the north half, Sparkleshell Tortoises (30-31) and Saltstone Crystalhides (32-33) the middle, and Saltstone Gazers (34-35) the southern flats.\nCareful: {npc:5935} (37, rare) roams the south-east of the flats, around 83-88,71-84: leave it be."] = "盐沼上到处都有{object:19868}。北半部有恐蝎劫掠者、盐湖食腐鹫和盐石蜥蜴（30-31级），中部有盐壳龟（30-31级）和盐石水晶蜥蜴（32-33级），南部有盐石凝视者（34-35级）。\n注意：{npc:5935}（37级稀有）在盐沼东南部巡逻，范围约为（83-88,71-84），别招惹它。",
 	-- {item:5795} Hardened Tortoise Shell
 	-- plural, as words: Sparkleshell Tortoises = {npc:4142} Sparkleshell Tortoise
-	["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795}，盐壳龟掉落",
+	["{item:5795}, from the Sparkleshell Tortoises (Snappers and Borers drop them too)"] = "",
 	-- {npc:4078} Collin Mauren · {zone:1453} Stormwind
 	-- plural, as words: Saltstone Basilisks = {npc:4147} Saltstone Basilisk
 	["Crystalized Scale, from the Saltstone Basilisks: eight for {npc:4078} in {zone:1453}"] = "水晶鳞片，盐石蜥蜴掉落：为{zone:1453}的{npc:4078}收集八片",
@@ -227,6 +227,7 @@ return {
 	-- ["{area:2358}, the Night Elf outpost at the eastern end of the road: {npc:3848} and {npc:221269} stand there."] = "{area:2358}是道路东端的暗夜精灵前哨：{npc:3848}和{npc:221269}站在那里。",
 	-- ["{area:2358}, the Night Elf outpost at the eastern end of the road: {npc:3848} stands there."] = "{area:2358}是道路东端的暗夜精灵前哨：{npc:3848}站在那里。",
 	-- ["{area:429} satyrs"] = "{area:429}的萨特",
+	-- ["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795}，盐壳龟掉落",
 	-- ["{npc:1217} stands on the upper floor of Menethil's keep."] = "{npc:1217}站在米奈希尔城堡的上层。",
 	-- ["{npc:3696} and his guards camp just east of {npc:3897}."] = "{npc:3696}和他的卫兵在{npc:3897}东边不远处扎营。",
 	-- ["{npc:3897}, a furbolg untouched by the corruption, sits south of the road below {area:421}."] = "{npc:3897}是一个未受腐蚀的熊怪，坐在{area:421}下方道路的南边。",

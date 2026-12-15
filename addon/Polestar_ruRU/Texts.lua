@@ -902,7 +902,6 @@ t.guides["forever/alliance/30-40/03-ashenvale"] = (function() return {
 		["Tram to {zone:1455}"] = "Поезд до {zone:1455}",
 		["{area:2240}: kill these as you meet them"] = "{area:2240}: убивайте их по пути",
 		["{area:976} flight master"] = "Распорядитель полетов: {area:976}",
-		["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795} – с блестопанцирных черепах",
 		["{npc:1217} stands in the {area:2104}, south of the keep, where {npc:4963} and {npc:5082} wait too."] = "{npc:1217} стоит в таверне ({area:2104}) к югу от крепости, где также ждут {npc:4963} и {npc:5082}.",
 		["{npc:4455} stands by {area:2103}'s door, just north of the flight master."] = "{npc:4455} стоит у двери ({area:2103}), чуть к северу от распорядителя полетов.",
 		["{quest:1132}, inside the inn in the north of town"] = "{quest:1132} – в таверне на севере городка",

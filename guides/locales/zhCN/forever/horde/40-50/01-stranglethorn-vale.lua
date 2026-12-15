@@ -32,12 +32,10 @@ return {
 
 	-- Step 4: Kin'weelay: Locating the Lost City
 	-- {npc:2519} Kin'weelay · {area:104} Vile Reef · {object:3202} Grom'gol
-	-- was: ["{npc:2519}: the cavern entrance under the {area:104}, west of the camp"] = "{npc:2519}：洞穴入口在营地西边的{area:104}下方"
 	["{npc:2519}: the cavern entrance under the {area:104}, west of {object:3202}"] = "向{npc:2519}接任务，洞口在{object:3202}西边的{area:104}下方",
 
 	-- Step 5: The Vile Reef
 	-- {quest:95770} Locating the Lost City · {object:3202} Grom'gol · {area:104} Vile Reef
-	-- was: ["{quest:95770}: west of {object:3202}, swim out over the {area:104} and dive to the cavern entrance in the reef; the quest completes as you find it. Leave the cavern for now: the jungle stalkers are south along the coast."] = "{quest:95770}：在{object:3202}西边，游到{area:104}上方，潜入礁石中的洞穴入口；找到入口时任务即完成。暂时不要进入洞穴：丛林捕猎者在沿海岸往南的地方。"
 	["{quest:95770}: west of {object:3202}, swim out over the {area:104} and dive to the cavern entrance in the reef; the quest completes as you find it. Leave the cavern for now."] = "“{quest:95770}”：从{object:3202}向西游到{area:104}上方，潜到礁石间找到洞口即可完成任务。暂时别进洞。",
 	-- {area:16550} Drowned City
 	["the {area:16550}'s entrance, underwater"] = "{area:16550}的入口，位于水下",
@@ -177,7 +175,6 @@ return {
 	-- {area:35} Booty Bay · {object:3202} Grom'gol · {npc:715} Hemet Nesingwary · {npc:730} Tethis · {quest:196} Raptor Mastery
 	-- plural, as words: Jungle Stalkers = {npc:687} Jungle Stalker
 	["North out of {area:35} and west of the road, the Jungle Stalkers (40-41) hunt the coast south of {object:3202}: take them for both Mok'thardin and {npc:715} in one pass. Pull one at a time and rest between fights.\nCareful: {npc:730}, a level 43 elite raptor, roams among the stalkers: leave him for {quest:196}'s group step."] = "向北离开{area:35}，在大路西边、{object:3202}以南的海岸上猎杀丛林捕猎者（40-41级），同时完成摩克萨尔丁和{npc:715}的任务目标。一次只引一只，打完先休整再拉下一只。\n小心！{npc:730}是43级精英迅猛龙，会在丛林捕猎者之间游荡。等到“{quest:196}”的组队步骤再打它。",
-	-- was: ["The naga explorers on the coast south of here (43-44) are for Bloads and Mok'thardin: keep both quests for your Stranglethorn stop at about 45."] = "南边海岸上的纳迦探险者（43-44级）是布洛兹和摩克萨尔丁的任务目标：两个任务都保留，留到约45级再来荆棘谷时完成。"
 	["The naga explorers on the coast south of here (42-43) are for Bloads and Mok'thardin: keep both quests for your Stranglethorn stop at about 43."] = "这里往南的海岸上有纳迦探险者（42-43级），是布劳兹和摩克萨尔丁的任务目标。两个任务都先留着，等43级左右再来荆棘谷时做。",
 
 	-- Step 36: Venture Co. mine
@@ -190,7 +187,6 @@ return {
 	["{npc:4723}'s house"] = "{npc:4723}的房屋",
 	-- {npc:4723} Foreman Cozzle · {area:37} Lake Nazferiti
 	-- plural, as words: Venture Co. Agents = {npc:260429} Venture Co. Agent
-	-- was: ["On the way north, a short way east of the road: {npc:4723}'s house stands on the north shore of {area:37}. {npc:4723} (38) carries the key to his footlocker, inside the house; the Venture Co. Agents (39) stand in and around it: pull them one at a time. Then on north-west to Nesingwary's camp."] = "往北走时，从大路往东走一小段。{npc:4723}的房屋就在{area:37}北岸。{npc:4723}（38级）带着屋内箱子的钥匙。屋里和屋外都有风险投资公司密探（39级），一次只引一个。之后往西北去奈辛瓦里的营地。"
 	["North-east of Grom'gol: {npc:4723}'s house stands on the north shore of {area:37}. {npc:4723} (38) carries the key to his footlocker, inside the house; the Venture Co. Agents (39) stand in and around it: pull them one at a time."] = "从格罗姆高向东北走，{npc:4723}的房子就在{area:37}北岸。屋里有个储物箱，钥匙在{npc:4723}（38级）身上。屋里屋外都有风险投资公司密探（39级），一次只引一个。",
 	-- {object:20691} Cozzle's Footlocker
 	["{object:20691}, inside the house"] = "{object:20691}在屋里",
@@ -213,7 +209,6 @@ return {
 	-- {npc:737} Kebok
 	["{npc:737}, upstairs: the tusks come from the Skullsplitters, later on this loop"] = "{npc:737}在楼上：獠牙来自劈颅巨魔，本轮路线稍后会经过",
 	-- {zone:2548} Riverglades
-	-- was: ["MacKinley: keep it, the ghost pirates (43-44) wait for your Stranglethorn stop at about 45"] = "麦金雷：保留任务，幽灵海盗（43-44级）留到约45级再来荆棘谷时处理"
 	["MacKinley: keep it, the ghost pirates (43-44) wait for your Stranglethorn stop after the {zone:2548}"] = "先留着马克基雷的任务，等走完{zone:2548}路线再回荆棘谷时，去打幽灵海盗（43-44级）",
 	-- {npc:2493} Dizzy One-Eye · {area:43} Wild Shore · {zone:2548} Riverglades
 	["{npc:2493}: keep it for the {area:43} after the {zone:2548}"] = "向{npc:2493}接任务，先留着，走完{zone:2548}路线再去{area:43}做",
@@ -430,7 +425,6 @@ return {
 
 	-- Step 86: Stonard
 	-- {area:75} Stonard · {npc:1443} Fel'zerul · {quest:698} Lack of Surplus · {quest:1430} Fresh Meat
-	-- was: ["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:1430}'s crawlers and {npc:5593}'s murlocs wait for your next swamp visit."] = "沿路往西北回到{area:75}，把神器交给顶层的{npc:1443}。{quest:1430}的螃蟹和{npc:5593}任务里的鱼人都留到下次来沼泽再打。"
 	["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:698}' snappers, {quest:1430}'s crawlers and Katar's murlocs wait for your next swamp visit."] = "沿路向西北返回{area:75}，把阿塔莱神器交给顶楼的{npc:1443}。“{quest:698}”要打的盐齿钳嘴鳄、“{quest:1430}”要打的巨型淤泥蟹和卡塔尔要你杀的鱼人，都留到下次来沼泽时再打。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.

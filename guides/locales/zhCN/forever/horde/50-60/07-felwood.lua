@@ -23,6 +23,8 @@ return {
 	-- Step 3: Rakaiah
 	-- {npc:11019} Jessir Moonbow · {npc:9518} Rakaiah · {item:13140} Blood Red Key · {area:1763} Jaedenar · {area:1770} Shadow Hold · {npc:11020} Remains of Trey Lightforge
 	["Only if {npc:11019} sent you after {npc:9518} (the {item:13140}'s chain): ride south to {area:1763} and enter {area:1770}, the cave at the back of the camp. Kill {npc:9518} (56) first, then the {npc:11020} take her quest and give the next for {npc:11019}."] = "仅在{npc:11019}派你去对付{npc:9518}时才做这一步（{item:13140}系列任务）。向南前往{area:1763}，进入营地后方的洞穴{area:1770}。先击杀{npc:9518}（56级），再点击{npc:11020}交任务，接下要交给{npc:11019}的后续任务。",
+	-- {area:1770} Shadow Hold
+	["{area:1770} cave"] = "",
 
 	-- Step 5: Trull Failbane
 	-- {area:1997} Bloodvenom Post
@@ -119,7 +121,6 @@ return {
 
 	-- Step 28: High Chief Winterfall
 	-- {npc:9298} Donova Snowden · {quest:5121} High Chief Winterfall · {area:2244} Winterfall Village · {area:2255} Everlook · {npc:10920} Kelek Skykeeper · {area:2479} Emerald Sanctuary
-	-- was: ["A group choice: {npc:9298} sends you after {quest:5121} (59, elite, with his guards) in the cave at the back of {area:2244}, back east past {area:2255}; Xandivious (62) shares the cave: leave him. The High Chief carries a log for {npc:9298}, and her next errand goes to {npc:10920} at the {area:2479}, this guide's last stop."] = "组队可做。{npc:9298}让你击杀{quest:5121}（59级精英，身边有守卫）。他在{area:2244}后方的洞穴里，往东折返，经过{area:2255}就能到。沙迪维尔斯（62级）也在洞里，别打他。酋长身上有一本日志，带回给{npc:9298}。她给的后续任务要找{npc:10920}，他在本指南的最后一站{area:2479}。"
 	["A group choice: {npc:9298} sends you after {quest:5121} (59, elite, with his guards) in the cave at the back of {area:2244}, back east past {area:2255}; Xandivious (62) shares the cave: leave him. The High Chief carries a log for {npc:9298}, and her next errand goes to {npc:10920} at the {area:2479}."] = "组队可做。{npc:9298}让你去击杀{quest:5121}（59级精英，身边有守卫）。往东折返，经过{area:2255}，就能到达{area:2244}后方的洞穴。酋长和沙迪维尔斯（62级）都在洞里，别招惹沙迪维尔斯。从酋长身上拾取日志，带回给{npc:9298}。她的后续任务要去{area:2479}找{npc:10920}。",
 	-- {quest:5121} High Chief Winterfall
 	["{quest:5121}, in the cave"] = "{quest:5121}在洞里",

@@ -745,6 +745,8 @@ return {
 	-- Step 134: Shadow Hold: Rakaiah
 	-- {area:1769} Timbermaw Hold · {zone:1448} Felwood · {area:1770} Shadow Hold · {npc:9518} Rakaiah
 	["Ride back through {area:1769} into {zone:1448} and south into {area:1770}: kill {npc:9518} (56) beside Trey Lightforge's remains before continuing into the deepest chamber. Clear nearby cultists first."] = "",
+	-- {area:1770} Shadow Hold
+	["{area:1770} cave"] = "",
 	-- {npc:9518} Rakaiah
 	["{npc:9518}, below ground"] = "{npc:9518}, unterirdisch",
 	-- {npc:11020} Remains of Trey Lightforge

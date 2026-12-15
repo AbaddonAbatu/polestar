@@ -23,6 +23,8 @@ return {
 	-- Step 3: Rakaiah
 	-- {npc:11019} Jessir Moonbow · {npc:9518} Rakaiah · {item:13140} Blood Red Key · {area:1763} Jaedenar · {area:1770} Shadow Hold · {npc:11020} Remains of Trey Lightforge
 	["Only if {npc:11019} sent you after {npc:9518} (the {item:13140}'s chain): ride south to {area:1763} and enter {area:1770}, the cave at the back of the camp. Kill {npc:9518} (56) first, then the {npc:11020} take her quest and give the next for {npc:11019}."] = "",
+	-- {area:1770} Shadow Hold
+	["{area:1770} cave"] = "",
 
 	-- Step 5: Trull Failbane
 	-- {area:1997} Bloodvenom Post
