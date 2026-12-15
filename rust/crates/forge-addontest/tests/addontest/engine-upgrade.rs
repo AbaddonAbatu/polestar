@@ -1115,9 +1115,7 @@ fn a_split_objective_quest_still_lists_behind_work_when_a_different_objective_re
 		);
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		before: format!(
-			"{WORLD}\nstub.world.onQuest(4501, {{ {{ required = 10, fulfilled = 0 }}, {{ required = 15, fulfilled = 0 }} }}, \"Beware of Pterrordax\")"
-		),
+		before: format!("{WORLD}\nstub.world.onQuest(4501, {{ {{ required = 10, fulfilled = 0 }}, {{ required = 15, fulfilled = 0 }} }}, \"Beware of Pterrordax\")"),
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
 		saved: vec![("Polestar".to_string(), saved(""))],
 		login: false,
