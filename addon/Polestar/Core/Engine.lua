@@ -19026,30 +19026,23 @@ function Own.hereCarries(q)
 	return not uses
 end
 
--- Whether goal g of step s (quest q's) waits on its own step (#2330): an
--- earlier goal of the step collects, for no quest, an item q uses without
--- asking for it (QuestDB.UsesOnly), and is not done: the step fetches it
--- for this goal (Foreman Cozzle's key, which opens the footlocker holding
--- Goblin Sponsorship's blueprints). Either signal alone holds nothing back:
--- a drop collected on the way for another reason, or an item the quest
--- names that the guide leaves to the player.
-function Own.hereAfterOwn(s, g, q)
+-- A quest can need an item the step collects first, such as Foreman
+-- Cozzle's key (#2330), or a use that produces the item to collect, such
+-- as filling an Etched Phial (#6466). A use paired with a field goal is
+-- shown through that goal, so the click on Marla's Grave can appear as
+-- soon as Samuel's Remains are in the bags (#6458).
+function Own.hereAfterOwn(s, g, goal)
+	local q, Q = goal.quest, ns.QuestDB
+	local loaded = Q and Q.IsLoaded()
 	local goals = guide.steps[s].goals
-	local goal = goals[g]
-	local Q, C = ns.QuestDB, Compat()
-	local qdb = Q and Q.IsLoaded()
 	for i = 1, g - 1 do
 		local other = goals[i]
-		if goalApplies(other) and not goalDone(s, i, other) then
-			if qdb and other.t == "collect" and other.quest == nil and other.item and Q.UsesOnly(q, other.item) then
-				return true
-			end
-			-- An earlier `use` goal on the same step and objective (Marla's Grave:
-			-- use Samuel's Remains before clicking the grave, #6458) holds this
-			-- goal back until the item is in the bags.
-			if other.t == "use" and other.quest == q and other.oi == goal.oi and other.item and C.GetItemCount(other.item) < 1 then
-				return true
-			end
+		local fetch = other.t == "collect" and other.quest == nil and other.item and loaded and Q.UsesOnly(q, other.item)
+		local use = other.t == "use" and not other.optional and other.item
+			and (other.quest == q or (loaded and Q.UsesOnly(q, other.item)))
+			and (not other.oi or not goal.oi or other.oi == goal.oi)
+		if (fetch or use) and goalApplies(other) and not goalDone(s, i, other) then
+			if fetch or Compat().GetItemCount(other.item) < 1 or Own.useCompanion(s, i) ~= g then return true end
 		end
 	end
 	return false
@@ -19248,7 +19241,7 @@ function Own.hereFits(s, g, goal, live, shown, nearTo)
 	end
 	if t == "use" and goal.item and C.GetItemCount(goal.item) < 1 then return nil end
 	if t == "interact" and not Own.hereCarries(q) then return nil end
-	if Own.hereAfterOwn(s, g, q) then return nil end
+	if Own.hereAfterOwn(s, g, goal) then return nil end
 	if not Own.hereLevelOk(goal, Own.hereTop) then return nil end
 	local wait = Own.waitForHuntPartner(s, goal, live, nearTo)
 	if wait == true then return nil end

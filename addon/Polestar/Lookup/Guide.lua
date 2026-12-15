@@ -795,16 +795,22 @@ end
 -- questStep) -> { npc|object, name, spawn } | nil.
 local function insideEnd(ends, inside)
 	if not (inside and type(ends) == "table") then return nil end
-	local C = Codex()
+	local C, player = Codex(), Lookup.PlayerInfo()
+	local other
 	for _, id in ipairs(ends.npc or {}) do
 		local p = inside("npc", id)
-		if p then return { npc = id, name = (C.Name("npc", id)) or npcName(id), spawn = p } end
+		if p then
+			local npc = C.Npc(id)
+			local c = { npc = id, name = (C.Name("npc", id)) or npcName(id), spawn = p }
+			if not npc or Lookup.SideOK(npc.faction, player) then return c end
+			if not other then other = c end
+		end
 	end
 	for _, id in ipairs(ends.object or {}) do
 		local p = inside("object", id)
 		if p then return { object = id, name = (C.Name("object", id)) or (L["Object"] .. " " .. id), spawn = p } end
 	end
-	return nil
+	return other
 end
 
 -- The first NPC or object of `ends`, with no place -> { npc|object, name } | nil.
@@ -1179,14 +1185,27 @@ end
 -- What Comes Around...'s Head of Targorr left the arrow beside Guard Berton,
 -- who takes it, #3613); a giver or turn-in with no place at all keeps the
 -- "First do the quest" note (opts.entrances). -> steps | nil, reason
+local function codexInsideEntrance(kind, id)
+	local D = ns.Dungeons
+	if D and D.InsideEntrance then
+		local p = D.InsideEntrance(kind, id)
+		if p then return p end
+	end
+	local C = Codex()
+	local rec = C and (kind == "npc" and C.Npc and C.Npc(id) or kind == "object" and C.Object and C.Object(id)) or nil
+	local inst = rec and rec.instance and C.Instance and C.Instance(rec.instance)
+	local e = inst and inst.entrance
+	if not (e and e.map and e.x and e.y) then return nil end
+	return { map = e.map, x = e.x, y = e.y, f = e.f, z = e.z, name = inst.name }
+end
+
 local function questSteps(questId, player, from, visiting)
 	local C = Codex()
 	if not C.Quest(questId) then return nil, "unknown" end
 	visiting = visiting or {}
 	visiting[questId] = true
 	local chain = questChain(questId, player)
-	local D = ns.Dungeons
-	local opts = D and D.InsideEntrance and { inside = D.InsideEntrance, entrances = true } or nil
+	local opts = { inside = codexInsideEntrance, entrances = true }
 	local steps = {}
 	for i, q in ipairs(chain) do
 		for _, o in ipairs(q.objectives or {}) do
@@ -1696,6 +1715,9 @@ end
 -- Rows of the non-item kinds.
 builders.spawn = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
+	if row.instance then
+		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+	end
 	local goals = { at({ t = "goto", text = ctx.name }, row) }
 	local e = ctx.entity
 	if ctx.kind == "rare" or (e and e.rare) then

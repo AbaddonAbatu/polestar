@@ -1179,7 +1179,7 @@ do
 			version = 1,
 			names = { ["npc:268707"] = "Prairie Wolf Pup", ["npc:268745"] = "Mayhoa Skyhoof", ["object:172957"] = "Valley of Wisdom", ["object:172958"] = "Valley of Honor", ["zone:1454"] = "Orgrimmar" },
 			stepCount = 1,
-			stepsSrc = "return {\n\t{\n\t\ttitle = \"{npc:268745}\",\n\t\tnote = \"{npc:268745}, the girl with puppies, walks a long loop through {zone:1454}: from the {object:172957} through the Drag to the {object:172958} and back. The waypoint is where she is seen most, on the road between the Drag and the {object:172958}; if she is not there, walk the loop. The carrier costs 60s. She carries one pup at a time: if she has none, another player just bought it, so come back later. Each pet item teaches its companion when you use it; the goals stay ticked afterwards.\",\n\t\tgoals = {\n\t\t\t{ t = \"vendor\", npc = 268745, npcName = \"Mayhoa Skyhoof\", map = 1454, x = 65, y = 38.4, spotsPacked = \"65,38.4,,109,5;70.7,35,26.4,25,3,1;69.4,24.1,26.4,33,2,1;44.5,36.1,,15,1,1\" },\n\t\t\t{ t = \"buy\", npc = 268745, npcName = \"Mayhoa Skyhoof\", item = 277508, itemName = \"Prairie Wolf Pup Carrier\", map = 1454, x = 65, y = 38.4, spotsPacked = \"65,38.4,,109,5;70.7,35,26.4,25,3,1;69.4,24.1,26.4,33,2,1;44.5,36.1,,15,1,1\", note = \"60s\" },\n\t\t},\n\t},\n}",
+			stepsSrc = "return {\n\t{\n\t\ttitle = \"{npc:268745}\",\n\t\tnote = \"{npc:268745}, the girl with puppies, walks a long loop through {zone:1454}: from the {object:172957} through the Drag to the {object:172958} and back. The waypoint is where she is seen most, on the road between the Drag and the {object:172958}; if she is not there, walk the loop. The carrier costs 60s. She carries one pup at a time: if she has none, another player just bought it, so come back later. Each pet item teaches its companion when you use it; the goals stay ticked afterwards.\",\n\t\twhen = { { k = \"knows\", neg = true, spell = 1302196 } },\n\t\tgoals = {\n\t\t\t{ t = \"buy\", npc = 268745, npcName = \"Mayhoa Skyhoof\", item = 277508, itemName = \"Prairie Wolf Pup Carrier\", map = 1454, x = 65, y = 38.4, spotsPacked = \"65,38.4,,109,5;70.7,35,26.4,25,3,1;69.4,24.1,26.4,33,2,1;44.5,36.1,,15,1,1\", note = \"60s\" },\n\t\t},\n\t},\n}",
 		})
 	end
 	register()
@@ -14582,16 +14582,24 @@ do
 					},
 				},
 				{
-					title = "{npc:235903}",
-					note = "Back south-west to {npc:235903} by the road: turning in {quest:86746} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills.",
+					title = "{npc:235903}: {quest:86746}",
+					note = "Back south-west to {npc:235903} by the road to hand in {quest:86746}.",
 					goals = {
 						{ t = "turnin", quest = 86746, title = "The Legashi Threat", npc = 235903, npcName = "Ekkal", map = 1447, x = 41.9, y = 38.87, z = 116.9 },
+					},
+				},
+				{
+					title = "{npc:235903}: {quest:86752}",
+					note = "Once you are Neutral with {area:1769}, {npc:235903} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 }, { k = "turnedin", q = 86746 } },
+					goals = {
 						{ t = "accept", quest = 86752, title = "Report to Rageroar", npc = 235903, npcName = "Ekkal", minLevel = 47, qlvl = 53, map = 1447, x = 41.9, y = 38.87, z = 116.9, note = "{npc:235903}: {quest:86752}" },
 					},
 				},
 				{
 					title = "{area:1225}",
 					note = "Ride north to the Timbermaw furbolg camp at {area:1225}: take {quest:86799} from {npc:235909} and speak with {npc:235906} and {npc:236573} just north-west of him.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "accept", quest = 86799, title = "Encroaching Corruption", npc = 235909, npcName = "Furze", minLevel = 47, qlvl = 53, map = 1447, x = 45.29, y = 22.34, f = "e" },
 						{ t = "turnin", quest = 86799, title = "Encroaching Corruption", npc = 235906, npcName = "Elder Bramblesnap", map = 1447, x = 41.67, y = 19.54, f = "e" },
@@ -14603,6 +14611,7 @@ do
 				{
 					title = "{area:1219}",
 					note = "Ride east to the {object:506307} in the satyr camp: kill nearby Legashi satyrs (51-54) for the Firewater Recipe, then gather five {item:235470} around the cauldron and the {item:235471} just south-east of the camp.\nCareful: {npc:250023} (55-57, elite) patrols west of the camp: gather {item:235470} close around the cauldron clear of him.",
+					when = { { k = "onquest", q = { 86804 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86804, title = "An Unlikely Source", object = 506307, objName = "Legashi Cauldron", map = 1447, x = 57.7, y = 21.02, f = "e" },
 						{ t = "accept", quest = 86925, title = "Toil and Trouble", object = 506307, objName = "Legashi Cauldron", minLevel = 47, qlvl = 53, pre = { 86804 }, preTitles = { [86804] = "An Unlikely Source" }, map = 1447, x = 57.7, y = 21.02, f = "e" },
@@ -14618,6 +14627,7 @@ do
 				{
 					title = "{npc:235906}: Tincture and Panacea",
 					note = "Ride west back to {area:1225}: test {npc:235906}'s tincture on three weakened beasts beside camp and deliver the panacea to {npc:235909} before heading to {area:1220} and {area:16234} at 52+.",
+					when = { { k = "onquest", q = { 86927 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86927, title = "Running Firewater", npc = 235906, npcName = "Elder Bramblesnap", map = 1447, x = 41.67, y = 19.54, f = "e" },
 						{ t = "accept", quest = 86812, title = "Transmuted Tincture", npc = 235906, npcName = "Elder Bramblesnap", minLevel = 47, qlvl = 53, pre = { 86927 }, preTitles = { [86927] = "Running Firewater" }, map = 1447, x = 41.67, y = 19.54, f = "e", note = "{quest:86812}" },
@@ -14694,7 +14704,7 @@ do
 				},
 				{
 					title = "{npc:8420}",
-					note = "Back north to {npc:8420} with the rune before heading north to {npc:236770} outside {area:16234}.",
+					note = "Back north to {npc:8420} with the rune.",
 					goals = {
 						{ t = "turnin", quest = 5534, title = "Kim'jael's \"Missing\" Equipment", npc = 8420, npcName = "Kim'jael", map = 1447, x = 53.37, y = 21.8, z = 169.7 },
 					},
@@ -14702,6 +14712,7 @@ do
 				{
 					title = "{npc:236770}: {area:16234}",
 					note = "Ride north to {npc:236770} outside {area:16234} for {quest:86777} (53) and {quest:86792} (53-54).\nCareful: {npc:235892} (55, elite) stands deep inside the eastern stronghold around 67,19: pull the Hellraisers and Soulstealers along the western edge away from him.",
+					when = { { k = "onquest", q = { 86791 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86791, title = "Missing Blackmaw Scouts", npc = 236770, npcName = "Korsa", map = 1447, x = 63.01, y = 21.43, f = "e" },
 						{ t = "accept", quest = 86777, title = "Master Feardred", npc = 236770, npcName = "Korsa", minLevel = 47, qlvl = 53, map = 1447, x = 63.01, y = 21.43, f = "e", note = "{npc:236770}: {quest:86777}" },
@@ -14714,6 +14725,7 @@ do
 				{
 					title = "Legashi Blackguards",
 					note = "Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east.",
+					when = { { k = "onquest", q = { 86792 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "kill", quest = 86792, title = "Thinning Their Forces", target = "Legashi Blackguard", npc = 236876, count = 2, oi = 3, map = 1447, x = 62.65, y = 17.86, f = "e", spotsPacked = "62.65,17.86,,30;63.94,17.16,,30;64.14,20.91,,30", spread = true },
 					},
@@ -14721,6 +14733,7 @@ do
 				{
 					title = "{npc:237007}: {quest:86796}",
 					note = "{npc:237007} is held captive at the north end of {area:16234}: free him and escort him out, then turn all three quests in to {npc:236770}.",
+					when = { { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "accept", quest = 86796, title = "Later, Satyr", npc = 237007, npcName = "Graal", minLevel = 47, qlvl = 54, map = 1447, x = 66.58, y = 14.56, f = "e" },
 						{ t = "complete", quest = 86796, title = "Later, Satyr", map = 1447, x = 66.58, y = 14.56, f = "e", objs = { { text = "Help Graal break out of Legashi Stronghold", count = 1 } } },
@@ -14728,6 +14741,7 @@ do
 				},
 				{
 					title = "{npc:236770}",
+					when = { { k = "complete", q = 86777 }, { k = "complete", q = 86792 }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86777, title = "Master Feardred", npc = 236770, npcName = "Korsa", map = 1447, x = 63.01, y = 21.43, f = "e" },
 						{ t = "turnin", quest = 86792, title = "Thinning Their Forces", npc = 236770, npcName = "Korsa", map = 1447, x = 63.01, y = 21.43, f = "e" },
@@ -14738,6 +14752,7 @@ do
 				{
 					title = "{npc:236573}",
 					note = "Ride west back to {area:1225} to hand {npc:236770}'s report to {npc:236573} and take his letter for {npc:11555} in {area:1769}.",
+					when = { { k = "onquest", q = { 86797 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86797, title = "Return to Rageroar", npc = 236573, npcName = "Gatekeeper Rageroar", map = 1447, x = 42.28, y = 20.13, f = "e" },
 						{ t = "accept", quest = 86798, title = "Timbermaw Reinforcements", npc = 236573, npcName = "Gatekeeper Rageroar", qlvl = 55, pre = { 86797 }, preTitles = { [86797] = "Return to Rageroar" }, map = 1447, x = 42.28, y = 20.13, f = "e", note = "{npc:236573}: {quest:86798}, for {npc:11555} in {area:1769} on 50-60/04" },
@@ -15629,7 +15644,7 @@ do
 				{
 					title = "{npc:11555}",
 					note = "Inside {area:1769}, hand Rageroar's letter to {npc:11555} and take {quest:87346} (killed right after Den Watchers).",
-					when = { { k = "onquest", q = { 86798 } } },
+					when = { { k = "onquest", q = { 86798 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 86798, title = "Timbermaw Reinforcements", npc = 11555, npcName = "Gorn One Eye", map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e" },
 						{ t = "accept", quest = 87346, title = "Chieftain Bloodmaw", npc = 11555, npcName = "Gorn One Eye", qlvl = 55, pre = { 86798 }, preTitles = { [86798] = "Timbermaw Reinforcements" }, map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e", note = "{npc:11555}: {quest:87346}" },
@@ -15637,7 +15652,7 @@ do
 				},
 				{
 					title = "{npc:11555}: {quest:87346}",
-					when = { { k = "turnedin", q = 86798 }, { k = "available", q = 87346, pre = { 86798 } } },
+					when = { { k = "turnedin", q = 86798 }, { k = "available", q = 87346, pre = { 86798 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "accept", quest = 87346, title = "Chieftain Bloodmaw", npc = 11555, npcName = "Gorn One Eye", qlvl = 55, pre = { 86798 }, preTitles = { [86798] = "Timbermaw Reinforcements" }, map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e", note = "{npc:11555}: catch-up if 86798 was handed in earlier" },
 					},
@@ -15670,7 +15685,7 @@ do
 				{
 					title = "{npc:9462}",
 					note = "{npc:9462} (55-56) stands just north of {area:1762} outside the tunnel.",
-					when = { { k = "onquest", q = { 87346 } } },
+					when = { { k = "onquest", q = { 87346 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "collect", quest = 87346, title = "Chieftain Bloodmaw", item = 236631, itemName = "Bloodmaw's Basher", count = 1, oi = 1, map = 1448, x = 62.75, y = 7.74, z = 551.5, f = "e", from = "Chieftain Bloodmaw", fromKind = "npc", fromId = 9462, fromNpcs = { { npc = 9462, npcName = "Chieftain Bloodmaw" } } },
 					},
@@ -15678,7 +15693,7 @@ do
 				{
 					title = "{area:1769}",
 					note = "Step back into {area:1769} to hand Gorn One Eye Bloodmaw's head before riding east to {area:2255}.",
-					when = { { k = "onquest", q = { 87346 } } },
+					when = { { k = "onquest", q = { 87346 } }, { k = "rep", name = "Timbermaw Hold", faction = 576, standing = 4 } },
 					goals = {
 						{ t = "turnin", quest = 87346, title = "Chieftain Bloodmaw", npc = 11555, npcName = "Gorn One Eye", map = 1448, x = 65.18, y = 2.68, z = 587.5, f = "e", note = "{npc:11555}, inside {area:1769}" },
 					},

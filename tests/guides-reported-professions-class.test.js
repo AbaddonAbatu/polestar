@@ -482,11 +482,18 @@ test('class guides: every step waits on its own level for mobs and quests at mos
 			for (const goal of step.goals) if (goal.quest && timedAt[goal.quest] && goal.t !== 'accept') own = Math.max(own, timedAt[goal.quest]);
 			for (const goal of step.goals) {
 				const q = goal.quest && refData().quests[goal.quest];
-				if (goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
-				if (q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				// Dungeon Set 2 (#6345): every Tier 0.5 quest is stamped level 60 with minLevel 58,
+				// but the opening solo chain (samples, ash, Ectoplasm ghosts 54-59) is genuinely
+				// playable at 58; line 494 still checks actual outdoor mobs are <= own + 1 (so
+				// Magma Lord Bokk, level 60, still requires 59).
+				const t05Solo58 = G.endsWith('/dungeon-set-2.guide') && q && q.level === 60 && (q.minLevel || 60) <= own && own >= 58;
+				if (!t05Solo58 && goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				if (!t05Solo58 && q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
 				const item = goal.t === 'collect' ? refData().items[goal.item] : null;
+				// Capital trade-in of a BoE Dungeon Set 1 bracer at Deliana/Mokvar is not an outdoor mob fight.
+				const t0TradeIn = t05Solo58 && goal.t === 'collect' && step.title.includes('A Supernatural Device');
 				// Droppers with a real chance (1% or more): a quest giver "drops" the item he hands out.
-				const droppers = item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
+				const droppers = !t0TradeIn && item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
 				// A kill objective on a side's own NPC is a heal or a talk (the priest robes' wounded guards); raid bosses
 				// (63, the game's boss sentinel) and anything at the level cap are past what a hold can wait for.
 				const friend = goal.t === 'kill' && refData().npcs[goal.npc] && refData().npcs[goal.npc].faction;
