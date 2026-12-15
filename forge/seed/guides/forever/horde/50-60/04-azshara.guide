@@ -140,8 +140,16 @@ step Greta Mosshoof
 step Dreka'Sur
   when complete 6162
   zone Felwood
-  tip Ride north past Bloodvenom Post: hand Overlord Ror's tusks to Dreka'Sur before continuing through Timbermaw Hold to Moonglade and Winterspring.
+  tip Ride north past Bloodvenom Post: hand Overlord Ror's tusks to Dreka'Sur before continuing to Moonglade and Winterspring.
   turnin 6162                         -- Dreka'Sur: Overlord Ror's tusks
+
+step Fly to Moonglade
+  when taxi "Moonglade"
+  when !zone "Moonglade"
+  zone Felwood
+  tip You have the Moonglade flight path: fly straight north from Bloodvenom Post instead of riding back up Felwood through Timbermaw Hold.
+  fly "Moonglade"
+  zone Moonglade
 
 step Moonglade
   zone Moonglade
