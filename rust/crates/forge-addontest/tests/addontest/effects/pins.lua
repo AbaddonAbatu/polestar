@@ -112,7 +112,7 @@ return {
 		["nav.trailDotAlpha"] = function() return trail().a end,
 		["nav.upcomingPins"] = function() return #numbered() end,
 		["nav.hideTargetOverlapNumber"] = { with = NP,
-			prepare = function() N.SetTarget(9000, 40, 50, "S4") end,
+			prepare = function() N.SetTarget(9000, 40.5, 49.5, "S4") end,
 			probe = numbered,
 			cleanup = function()
 				local m, x, y = nav.mapPoint(40, 0)

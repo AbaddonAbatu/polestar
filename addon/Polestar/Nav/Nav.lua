@@ -247,6 +247,12 @@ local chimed -- { c, x, y, z, leave }
 local function number(v)
 	return not (issecretvalue and issecretvalue(v)) and type(v) == "number" and v > -math.huge and v < math.huge
 end
+
+-- Unknown heights leave the two-dimensional map comparison in place.
+function Nav.DifferentFloors(z, otherZ)
+	return number(z) and number(otherZ) and abs(z - otherZ) > FLOOR_GAP
+end
+
 local pointKind = { manual=true, goto=true, accept=true, turnin=true, talk=true, interact=true, collect=true, kill=true, use=true, complete=true }
 local floorHint  -- "up" | "down": near the target, a floor below or above it (Nav.Sample)
 local firing = false

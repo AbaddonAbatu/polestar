@@ -12,6 +12,7 @@
 --   nav.upcomingCount     how many steps ahead (0: as many as Up next)
 --   nav.stepPinSize       the pins' size (1: SIZE), their cap on screen with it
 --   nav.stepNumbers       the step's number on its pin (on)
+--   nav.hideTargetOverlapNumber  hide the number near the arrow's target (off)
 --   nav.stepNumberSize    the number's size (1: 0.6 of the pin)
 --   nav.stepNumberColor   the number's colour (false: white)
 --   nav.stepNumberOutline "OUTLINE" (the default), "THICKOUTLINE" or "NONE"
@@ -37,7 +38,7 @@ local UPCOMING_DEFAULT = 5
 -- of the same place (#3197), the target's included (#4127).
 local PRIORITY = 110
 local SIZE = 15
-local NEAR = 0.6         -- map percent: places this close share a pin
+local NEAR = 0.6         -- map percent per axis: places this close share a pin
 local FADE_TO = 0.35     -- the last step's alpha
 
 Upcoming.SIZE, Upcoming.FADE_TO = SIZE, FADE_TO
@@ -163,7 +164,7 @@ function Upcoming.Build()
 					else
 						local numbered
 						p, numbered = Upcoming.Look(n, want)
-						p.map, p.x, p.y, p.f = gv.map, gv.x, gv.y, gv.f
+						p.map, p.x, p.y, p.f, p.z = gv.map, gv.x, gv.y, gv.f, gv.z
 						p.text = numbered and tostring(no) or nil
 						p.priority, p.steps, p.lines = PRIORITY, { s }, { line }
 						pins[#pins + 1] = p
@@ -182,7 +183,10 @@ function Upcoming.Build()
 		local lines = p.lines
 		p.tooltip = table.concat(lines, "\n")
 		if #p.steps > 1 and p.text then p.text = p.text .. "+" end
-		if target and p.map == target.map and p.f == target.f and p.x == target.x and p.y == target.y then p.text = nil end
+		if target and p.map == target.map and p.f == target.f and math.abs(p.x - target.x) < NEAR and math.abs(p.y - target.y) < NEAR
+			and not Nav.DifferentFloors(p.z, target.z) then
+			p.text = nil
+		end
 	end
 	return pins
 end
