@@ -5899,7 +5899,6 @@ t.guides["forever/collectibles/pets/shadowgale-squirrel"] = (function() return {
 		["Skyboat from {area:279}"] = "從{area:279}搭乘天空船",
 		["Skyboat from {zone:1456}"] = "從{zone:1456}搭乘天空船",
 		["Skyboat to {zone:2521}"] = "搭天空船前往{zone:2521}",
-		["{npc:254151}, the druids' quartermaster, waits inside their den in the {area:16631}, the cave just north-east of {npc:257944}'s camp. He sells the squirrel (50s) once you are Revered with the {faction:2758}. Get there young: the Shadowgale storyline and {npc:254151}'s first ear quest take you to Friendly, and his repeatable pays 1000 for five Al'Aketh Cultist's Ears up to level 18 but, by Classic's rules, only 200 from level 22. From Friendly to Revered that is about 80 ears at level 18 and about 400 at 22 or above. The Nightclaw Druids Reputation guide walks you through it."] = "{npc:254151}，德魯伊的軍需官，在他們位於{area:16631}的巢穴裡等候，那是{npc:257944}營地東北方的洞穴。只要你對{faction:2758}達到崇敬，他就會出售這隻松鼠（50銀）。趁等級低就去：影風劇情線和{npc:254151}的第一個耳朵任務能把你帶到友善，他的可重複任務在18級及以下時每五隻奧阿克教徒耳朵給1000點，但按經典舊世的規則，22級起只給200點。從友善到崇敬，18級約需80隻耳朵，22級及以上約需400隻。《夜爪德魯伊聲望》指南會帶你走完。",
 		["{zone:2521} is the Skyborne starting island; by beta reports anyone may visit. A skyboat leaves the cliffs south of {area:17045}, north of {zone:1456}, about every five minutes (another flies from {area:279}; either faction may take either)."] = "{zone:2521}是天裔精靈的起始島嶼；據測試版回報，任何人都可以前往。天空船約每五分鐘從{zone:1456}北邊、{area:17045}南側的懸崖出發（另一艘從{area:279}起飛；兩個陣營都可搭乘任一艘）。",
 		["{zone:2521} is the Skyborne starting island; by beta reports anyone may visit. A skyboat leaves the north side of {area:279} about every five minutes (another flies from north of {zone:1456}; either faction may take either)."] = "{zone:2521}是天裔精靈的起始島嶼；據測試版回報，任何人都可以前往。天空船約每五分鐘從{area:279}北側出發（另一艘從{zone:1456}北邊起飛；兩個陣營都可搭乘任一艘）。",
 } end)()
@@ -9843,10 +9842,8 @@ t.guides["forever/reputation/nightclaw-druids"] = (function() return {
 		["{npc:254151}, the druids' quartermaster, waits inside their den: the cave just across the clearing north-east of {npc:257944} ({area:16720} on the map; {npc:257944} calls it the Nightfang Den). Take his ear quest now: the cultists you fight for {npc:257944} drop ears for it."] = "{npc:254151}是德魯伊的軍需官，在他們巢穴裡等候：就是{npc:257944}東北隔著空地的洞穴（地圖上為{area:16720}；{npc:257944}稱它為夜牙巢穴）。現在就接他的耳朵任務：你為{npc:257944}打的邪教徒會掉耳朵。",
 		["{npc:257944}'s next tasks"] = "{npc:257944}的後續任務",
 		["{npc:257944}, the den's fate"] = "{npc:257944}，巢穴的命運",
-		["{quest:93459}: 1000 reputation, handed in from {npc:254151}'s window"] = "{quest:93459}：1000聲望，在{npc:254151}的視窗中直接繳交",
 		["{zone:2521} is the Skyborne starting island, open to everyone. A skyboat leaves the cliffs south of {area:17045}, north of {zone:1456}, about every five minutes; another flies from {area:279}, and either faction may take either."] = "{zone:2521}是天裔的新手島，所有人可去。約每五分鐘有一艘飛船從{zone:1456}以北{area:17045}南面的懸崖出發；另一艘從{area:279}起飛，兩個陣營都能乘坐任意一艘。",
 		["{zone:2521} is the Skyborne starting island, open to everyone. A skyboat leaves the north side of {area:279} about every five minutes; another flies from north of {zone:1456}, and either faction may take either."] = "{zone:2521}是天裔的新手島，所有人可去。約每五分鐘有一艘飛船從{area:279}北側出發；另一艘從{zone:1456}以北起飛，兩個陣營都能乘坐任意一艘。",
-		["{zone:2521}'s hidden druids: five cultist ears pay 1000 reputation, best done before you outlevel the isle."] = "{zone:2521}的隱秘德魯伊：交出五隻邪教徒耳朵可獲得1000點聲望，最好在等級超過該島之前完成。",
 } end)()
 t.guides["forever/reputation/orgrimmar"] = (function() return {
 		["A {npc:3118} may drop a {item:277661}: use it to start {quest:97281}. Once you hand that in, {npc:3293} offers {quest:97282}."] = "某個{npc:3118}可能掉落{item:277661}：使用它以接取{quest:97281}。交完後，{npc:3293}提供{quest:97282}。",

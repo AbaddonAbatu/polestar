@@ -1538,6 +1538,13 @@ test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions 
 	assert.match(step.fact, /Mannoroc Coven/);
 });
 
+// #6408: More Al'Aketh Ears (93459) pays 200 Nightclaw Druids (2758) reputation per repeatable five-ear turn-in,
+// not 1000 (which is only the one-time Mercy Falls on Deaf Ears, 93165).
+test('More Al\'Aketh Ears (93459) rewards 200 Nightclaw Druids reputation (#6408)', () => {
+	const rep = corrections.quests[93459]?.set?.rewards?.rep;
+	assert.deepEqual(rep, [{ faction: 2758, count: 200 }]);
+});
+
 test('Blacksmith weapon mastery quests (5305-5307) require Weaponsmith (9787) and no competing mastery (#5921)', () => {
 	const { mergeCodex } = require('../tools/lib/codex/build');
 	const expected = {
