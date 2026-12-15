@@ -976,3 +976,70 @@ fn a_saved_feeder_step_from_a_step_the_guide_before_changed_is_read_from_its_rel
 	assert_eq!(out["tabs"], json!(["test/a", "test/b"]), "{out}");
 }
 const LEGACY_WOLVES: &str = r#"["test/a"] = { [h("goto:1429,kill:500,turnin:500")] = "goto:1429,kill:500,turnin:500" }"#;
+
+#[test]
+fn mining_keeps_the_matching_rank_after_an_update_and_migrates_an_unchanged_save_in_place() {
+	let shape = "train:|skill:65|train:|skill:125|train:|skill:200|train:|skill:230|skill:300";
+	// A saved Artisan tick after a rebuild; a pre-details save still matches as before.
+	// A rank removed from the guide (including a rank-only edit) loses its tick.
+	for (old, index, detail, expected) in
+		[("train:", 1, Some("186:4"), Some(7)), ("train:", 1, None, Some(1)), (shape, 7, None, Some(7)), ("train:", 1, Some("186:5"), None), (shape, 7, Some("186:5"), None)]
+	{
+		let save = format!(
+			r#"{HASH}
+local old, keys = "{old}", {{}}
+for part in old:gmatch("[^|]+") do keys[#keys + 1] = h(part) end
+PolestarCharDB = {{ tabs = {{ "test/mining" }}, activeTab = 1, shapes = {{ ["test/mining"] = #keys .. "-" .. h(old) }},
+	stepKeys = {{ ["test/mining"] = keys }}, manual = {{ ["test/mining"] = {{ ["{index}:1"] = true }} }} }}
+PolestarCharDB.trainDetails = {{ ["test/mining"] = {{ [{index}] = {} }} }}"#,
+			detail.map_or_else(|| "nil".to_string(), |v| format!("\"{v}\""))
+		);
+		let out = emitted(&RunAddon {
+			stubs: vec!["stub_world.lua"], before: WORLD.to_string(),
+			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])], saved: vec![("Polestar".into(), save)], login: false,
+			script: format!(r#"{TEST_PACK}
+{TEST_SOURCE}
+{PROFESSION}
+stub.login(); stub.advance(1)
+local s = PolestarCharDB
+local manual = s.manual["test/mining"] or {{}}
+emit({{ manual = next(manual) and manual or false, rank = s.trainDetails and s.trainDetails["test/mining"] and s.trainDetails["test/mining"][7], added = s.added and s.added["test/mining"] or false }})"#),
+		}).remove(0);
+		assert_eq!(out["manual"], expected.map_or(json!(false), |n| json!({format!("{n}:1"): true})), "{out}");
+		assert_eq!(out["rank"], "186:4", "{out}");
+		if old == shape && detail.is_none() {
+			assert_eq!(out["added"], false, "{out}");
+		}
+	}
+}
+
+#[test]
+fn class_training_saves_the_level_gate_and_leaves_an_unqualified_stop_unspecified() {
+	let guide = r#"
+local function stop(level)
+	return { title = "Class trainer", when = level and { { k = "level", op = ">=", n = level } },
+		goals = { { t = "train", class = true } } }
+end
+Polestar.RegisterGuide({ id = "test/class", pack = "test", title = "Training", minLevel = 1, maxLevel = 60,
+	steps = { stop(10), stop(20), stop() } })
+"#;
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.to_string(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".into(), r#"PolestarCharDB = { tabs = { "test/class" }, activeTab = 1 }"#.into())],
+		login: false,
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+{guide}
+stub.login(); stub.advance(1)
+local ds = PolestarCharDB.trainDetails["test/class"]
+emit({{ first = ds[1], second = ds[2], unqualified = ds[3] or false }})"#
+		),
+	})
+	.remove(0);
+	assert_ne!(out["first"], out["second"], "{out}");
+	assert!(out["first"].is_string() && out["second"].is_string(), "{out}");
+	assert_eq!(out["unqualified"], false, "{out}");
+}

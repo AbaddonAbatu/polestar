@@ -196,22 +196,6 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 			"Polestar 的一部分：地面軌跡，沿你的路線在前方地面上閃爍。開啟時載入。",
 		],
 	),
-	// The group finder: players on the same quests, loaded while it is on.
-	(
-		"Polestar_GroupFinder",
-		["Polestar-Gruppensuche", "Polestar: buscador de grupo", "Polestar: buscador de grupo", "Polestar : recherche de groupe", "Polestar 파티 찾기", "Polestar: localizador de grupo", "Polestar: поиск группы", "Polestar 队伍查找", "Polestar 隊伍搜尋"],
-		[
-			"Teil von Polestar: findet Spieler, die es nutzen und an deinen Quests sind, um mit ihnen eine Gruppe zu bilden. Wird geladen, solange es eingeschaltet ist.",
-			"Parte de Polestar: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.",
-			"Parte de Polestar: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.",
-			"Fait partie de Polestar : trouve les joueurs qui l'utilisent et font vos quêtes, pour grouper avec eux. Chargé tant qu'il est activé.",
-			"Polestar의 일부: 같은 퀘스트를 하는 Polestar 사용자를 찾아 함께 파티를 맺습니다. 켜져 있는 동안 불러옵니다.",
-			"Parte do Polestar: encontra os jogadores que o usam e fazem suas missões, para formar grupo com eles. Carregado enquanto estiver ativado.",
-			"Часть Polestar: находит игроков с Polestar на ваших заданиях, чтобы собраться с ними в группу. Загружается, пока включён.",
-			"Polestar 的组成部分：寻找正在做你的任务、同样使用它的玩家，与他们组队。开启时加载。",
-			"Polestar 的一部分：尋找正在做你的任務、同樣使用它的玩家，與他們組隊。開啟時載入。",
-		],
-	),
 	// The Language setting's early copy (Polestar_Language): loaded before Polestar, so its files load in that language.
 	(
 		"Polestar_Language",
@@ -275,22 +259,8 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 			"在遊戲時記錄任務、路線與世界資料，用於撰寫 Polestar 指南。/psrec",
 		],
 	),
-	// The games to play on a flight (Maps/Arcade.lua): loaded the first time Play is pressed.
-	(
-		"Polestar_Arcade",
-		["Polestar Arcade", "Polestar: arcade", "Polestar: arcade", "Polestar : arcade", "Polestar 아케이드", "Polestar: arcade", "Polestar: аркада", "Polestar 街机", "Polestar 街機"],
-		[
-			"Teil von Polestar: Spiele zum Spielen während eines Flugs. Wird geladen, wenn du auf Spielen klickst.",
-			"Parte de Polestar: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.",
-			"Parte de Polestar: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.",
-			"Fait partie de Polestar : des jeux à jouer pendant un vol. Chargé quand vous cliquez sur Jouer.",
-			"Polestar의 일부: 비행 중에 즐기는 게임. 플레이를 누르면 불러옵니다.",
-			"Parte do Polestar: jogos para jogar durante um voo. Carregado quando você clica em Jogar.",
-			"Часть Polestar: игры, чтобы поиграть в полёте. Загружается, когда вы нажимаете «Играть».",
-			"Polestar 的组成部分：飞行途中可玩的游戏。点击“开始游戏”时加载。",
-			"Polestar 的一部分：飛行途中可玩的遊戲。點擊「開始遊戲」時載入。",
-		],
-	),
+	// Polestar_Arcade lives in its own repository (Polestar-Guides/polestar-arcade, checked out here as a
+	// submodule for tests) and owns its own TOC metadata and version.
 	// Polestar Diagnostics (a maintainer's addon): in the repository only, never in a release.
 	(
 		"Polestar_Diagnostics",

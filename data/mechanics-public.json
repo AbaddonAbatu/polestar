@@ -1089,6 +1089,18 @@
 			],
 			"note": "Marshal Windsor (4241, the Alliance's Onyxia chain): its turn-in, Marshal Windsor (9023), has no open-world spawn; the Codex places him in Blackrock Depths. Source: the game's quest text ('enter Blackrock Depths. Find out what became of Marshal Windsor. You recall Ragged John talking about Windsor being dragged off to a prison')."
 		},
+		"7629": {
+			"kinds": [
+				{ "kind": "summon-by-item", "confidence": "high" }
+			],
+			"params": [
+				{ "kind": "summon-by-item", "item": 18688, "npc": 14500 }
+			],
+			"steps": [
+				{ "n": 1, "action": "use-item", "item": 18688, "fact": "Use the Imp in a Jar at the alchemy lab inside Scholomance. Wait for J'eevee to make the parchment before returning to Gorzeeki Wildeyes.", "confidence": "high" }
+			],
+			"note": "Imp Delivery (7629): the Forever quest objective names the Scholomance alchemy lab and the return to Gorzeeki after the parchment is made. The Warlock Dreadsteed guide places the jar (18688) there before Dreadsteed of Xoroth (7631). The shipped 0.4.5.1 Codex lists the jar as the summon item for J'eevee (14500). Player report #6110."
+		},
 		"98283": {
 			"kinds": [
 				{ "kind": "summon-by-item", "confidence": "high" }
@@ -1305,6 +1317,20 @@
 			],
 			"note": "Mother's Milk (4866): the quest's own text sends the player, once Mother Smolderweb has poisoned them in Blackrock Spire, back to Ragged John (9563) to be milked; our mechanics notes say the poison must still be on at Ragged John and that it webs the player in place when it ends. So after the run the hand-in guide leads to him first: before, an Alliance player was sent to Kargath and Helendis Riverhorn first."
 		},
+		"7623": {
+			"steps": [
+				{
+					"n": 50,
+					"action": "collect",
+					"item": 18802,
+					"count": 1,
+					"target": { "type": "npc", "id": 14437 },
+					"fact": "Buy a Shadowy Potion from Gorzeeki Wildeyes before heading to Shadow Hold: Lord Banehollow only speaks to you while disguised.",
+					"confidence": "high"
+				}
+			],
+			"note": "Lord Banehollow (7623, Warlocks): Lord Banehollow (9516) in Shadow Hold only talks while disguised with a Shadowy Potion (18802), sold by the quest giver Gorzeeki Wildeyes (14437). Step 50 adds it so Lookup's Scholomance pick-up guide includes buying the potion before heading to Felwood (#5875)."
+		},
 		"7631": {
 			"steps": [
 				{
@@ -1426,6 +1452,12 @@
 				{ "n": 1, "action": "collect", "target": { "type": "object", "id": 164958 }, "item": 11315, "count": 3, "fact": "Bloodpetal Sprouts is Muigin's follow-up to Haze of Evil: pick three Bloodpetal Sprouts from the small sprout plants on the ground around Un'Goro Crater, then bring them to Muigin at Marshal's Refuge. He takes them in one talk, so the quest never shows in your log.", "confidence": "high" }
 			],
 			"note": "Bloodpetal Sprouts (4144) is a hand-in at one talk with Muigin (9119), never in the log (quests.json `direct`). Source: players' in-game recordings to 2026-12-06: 32 people handed it in, none accepted it first; the sprouts come from the Bloodpetal Sprout object (164958) in the data. The hand-in guide's collect step said nothing about what the sprouts are for (#5408)."
+		},
+		"5781": {
+			"steps": [
+				{ "n": 1, "action": "interact", "fact": "Click the loose dirt mound in the Undercroft to call up Mercutio Filthgorger (57). Four non-elite adds come with him and walk to the grave instead of appearing on the spot: clear the ghouls nearby first and come ready for a real fight.", "confidence": "medium" }
+			],
+			"note": "Of Forgotten Memories (5781): Taelan's Hammer drops from Mercutio Filthgorger (11886), who has to be called up first. Source: the Alliance 50-60 guide's own Undercroft step (the dirt mound, the four non-elite adds that walk to the grave) and player report #6226, which asked for the warning. The Lookup guide's kill line said nothing about the mound or the adds."
 		}
 	}
 }

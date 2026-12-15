@@ -1140,6 +1140,7 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 				edge = A.dartEdge:IsShown(), edgeTint = rgb(A.dartEdge), medal = file(pin.medal), medalAtlas = pin.medal:GetAtlas() or false,
 				size = string.format("%.1fx%.1f", w, h), medalScale = string.format("%.2f", mw / pin.medalPx) }
 		end
+		Polestar.Set("nav.mapIcons", "medallion")
 		local out = {}
 		target(300, 400)
 		stub.advance(0.2)
@@ -1165,7 +1166,6 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 		for _, k in ipairs({ "polestar", "blizzard", "forever", "classic" }) do
 			Polestar.Set("ui.skin", k)
 			stub.advance(0.2)
-			A.ReadSkin()
 			local off = {}
 			for _, a in ipairs({ 0, -math.pi / 4, -math.pi / 2 }) do
 				A.PaintDial(d, lk, "hearth", "travel", a, 500)

@@ -90,3 +90,12 @@ test('only a guide off the route is marked far', () => {
 	assert.equal(out.route, false);
 	assert.equal(out.off, true);
 });
+
+test('another open tab keeps its items and is listed with its step', () => {
+	const [out] = run(`
+		E.OpenTab("test/b", false)
+		stub.advance(0.6)
+		emit({ list = ids(E.ItemGuides(901)), kept = E.KeptItems()[901] or false })`);
+	assert.deepEqual(out.list, ['test/b:2']);
+	assert.equal(out.kept, 2);
+});
