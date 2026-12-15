@@ -385,7 +385,7 @@ ns.OnLogin(function()
 	end
 end)
 ns.On("SETTING_CHANGED", function(path)
-	if path == "qol.xpTargetMark" or path == "qol" or path == "" or path == "ui" or path == "ui.mode" or path == "trackers" or path == "trackers.hideWithGuide" then schedule() end
+	if path == "qol.xpTargetMark" or path == "qol" or path == "" or path == "ui" or path == "ui.mode" or path == "ui.shown" or path == "trackers" or path == "trackers.hideWithGuide" then schedule() end
 	if (path == "" or path == "trackers" or path:sub(1, 12) == "trackers.xp.") and frame then paint() end
 end)
 -- Hidden: no mark (Polestar.Hidden) or when trackers follow the guide window (trackers.hideWithGuide).

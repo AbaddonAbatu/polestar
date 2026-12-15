@@ -212,11 +212,11 @@ local function wake()
 end
 
 ns.On("SETTING_CHANGED", function(path)
-	if path ~= "" and path ~= "trackers" and path:sub(1, 9) ~= "trackers." then return end
-	if path == "trackers.hideWithGuide" then
+	if path == "trackers.hideWithGuide" or path == "ui.shown" then
 		wake()
 		return
 	end
+	if path ~= "" and path ~= "trackers" and path:sub(1, 9) ~= "trackers." then return end
 	local kind = path:match("^trackers%.([^.]+)")
 	local prop = path:match("^trackers%.[^.]+%.(.+)$")
 	for frame, k in pairs(attached) do

@@ -330,6 +330,7 @@ local function trackerBand(view, kinds, opts)
 	if xp and several then xp.Label = s:Label(L["Level mark"]) end
 	s.XP, s.Journey = xp, j
 	for kind, p in pairs(panels) do lightTracker(s, kind, p, kind == first and rawget(s, "Play") or nil) end
+	if opts.pick and s.Tracker then s:Light("trackers.hideWithGuide", s.Tracker) end
 	if opts.pick then
 		function s:Focus(key)
 			local want = type(key) == "string" and (OWNER[key] or key:match("^trackers%.(%a+)%."))
@@ -658,9 +659,8 @@ if O and O.PresetCards and O.Ref then
 	}
 	local PRESETS_TAB = L["Presets"]
 	register({ tab = PRESETS_TAB, lead = true, section = L["Presets"], preview = function(view) return TR.Preview(view, "all") end,
-		controls = { O.PresetCards({ presets = PRESETS }) } })
-	register({ tab = PRESETS_TAB, section = L["Visibility"],
 		controls = {
+			O.PresetCards({ presets = PRESETS }),
 			{ kind = "toggle", key = "trackers.hideWithGuide", label = L["Hide with guide"],
 				help = L["When the guide window is hidden, hide the flight timer, instance tracker, dungeon tracker and XP level mark too. Off, they stay on screen while the guide window is closed. Hiding Polestar hides them either way."],
 				search = "hide with guide, guide hidden, window closed, keybind, toggle, trackers, flight timer, instance tracker, dungeon tracker, xp mark, show, hide" },
