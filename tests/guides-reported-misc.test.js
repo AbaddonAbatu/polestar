@@ -47,20 +47,21 @@ const {
 	forRace,
 } = require('./helpers/guides-reported');
 
-test('Winter Veil capital routes pick up both nearby chains before leaving for The Reason for the Season', () => {
+test('the shared Winter Veil route picks up both nearby chains for the character’s faction before the lore trip', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil/feast-of-winter-veil.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
+	const quests = new Set([7025, 7042, 8762, 7062, 6962, 6963, 8746, 6964]);
 	for (const [faction, cookies, greench, metzen, reason] of [
-		['alliance', 7025, 7042, 8762, 7062],
-		['horde', 6962, 6963, 8746, 6964],
+		['Alliance', 7025, 7042, 8762, 7062],
+		['Horde', 6962, 6963, 8746, 6964],
 	]) {
-		const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil', `${faction}-capital.guide`);
-		const diag = new Diagnostics();
-		const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
-		assert.deepEqual(diag.errors, []);
-		const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
-		const quests = new Set([cookies, greench, metzen, reason]);
-		assert.deepEqual(accepts.map(({ goal }) => goal.quest).filter((quest) => quests.has(quest)), [cookies, greench, metzen, reason], faction);
+		const own = accepts.filter(({ goal }) => quests.has(goal.quest) && goal.only.factions.includes(faction));
+		assert.deepEqual(own.map(({ goal }) => goal.quest), [cookies, greench, metzen, reason], faction);
 		for (const [quest, level] of [[greench, 30], [metzen, 40]]) {
-			const { step } = accepts.find(({ goal }) => goal.quest === quest);
+			const { step } = own.find(({ goal }) => goal.quest === quest);
 			assert.ok(step.when.some((condition) => condition.k === 'level' && condition.op === '>=' && condition.n === level), `${faction}: ${quest} requires level ${level}`);
 		}
 	}
