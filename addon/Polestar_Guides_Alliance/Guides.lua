@@ -5284,7 +5284,7 @@ do
 				},
 				{
 					title = "{area:3137}",
-					note = "Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading south: it lets later {zone:1440} and {zone:1447} guides fly straight here instead of walking from {area:392} or riding across {zone:1440}.",
+					note = "Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading south: it lets later {zone:1440} and {zone:1447} guides fly straight here instead of walking from {area:392} or running across {zone:1440}.",
 					when = { { k = "taxi", neg = true, name = "Talrendis Point", node = 64 } },
 					goals = {
 						{ t = "getfp", npc = 12577, npcName = "Jarrodenus", location = "Talrendis Point", node = 64, area = 3137, map = 1447, x = 11.83, y = 77.49, z = 101.5 },
@@ -6672,7 +6672,7 @@ do
 				},
 				{
 					title = "{area:3137}",
-					note = "Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long ride across {zone:1440} on the {zone:1447} visit at 46+.",
+					note = "Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long trip across {zone:1440} on the {zone:1447} visit at 46+.",
 					when = { { k = "taxi", neg = true, name = "Talrendis Point", node = 64 } },
 					goals = {
 						{ t = "getfp", npc = 12577, npcName = "Jarrodenus", location = "Talrendis Point", node = 64, area = 3137, map = 1447, x = 11.83, y = 77.49, z = 101.5 },

@@ -52,7 +52,7 @@ step Maseara Autumnmoon
 step Talrendis Point
   when !taxi "Talrendis Point"
   zone Azshara
-  tip Follow the road east past the bridge into Azshara for the Talrendis Point flight path before heading west: it saves a long ride across Ashenvale on the Azshara visit at 46+.
+  tip Follow the road east past the bridge into Azshara for the Talrendis Point flight path before heading west: it saves a long trip across Ashenvale on the Azshara visit at 46+.
   getfp "Talrendis Point"
 
 step Xavian: Branch of Cenarius & Shared Fury

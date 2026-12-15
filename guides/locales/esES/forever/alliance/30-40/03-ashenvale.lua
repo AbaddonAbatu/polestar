@@ -183,7 +183,7 @@ return {
 
 	-- Step 31: Fly to Talrendis Point
 	-- {area:3137} Talrendis Point
-	["Fly to {area:3137}"] = "",
+	["Fly to {area:3137}"] = "Vuela a {area:3137}",
 	-- {area:3137} Talrendis Point · {area:392} Ratchet · {zone:1447} Azshara · {area:2358} Forest Song · {zone:1413} Barrens
 	["You have the {area:3137} flight path: fly straight north from {area:392} to {zone:1447}'s border, just east of {area:2358}, instead of walking through the {zone:1413}."] = "",
 

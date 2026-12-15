@@ -297,7 +297,7 @@ return {
 	-- was: ["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {zone:1455}, train with {npc:258098}, then ride the tram back for the boat."] = "{zone:1453}'e git. Orada Shaman eğitmeni yok: {object:28027}'ten {area:2257} ile {zone:1455}'a geç, {npc:258098} ile eğitim al, sonra gemi için tramla geri dön."
 	["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {area:1537}, learn the {area:1537} flight path from {npc:1573} in the {object:32372}, train with {npc:258098}, then ride the tram back for the boat."] = "",
 	-- {npc:1573} Gryth Thurden · {object:32372} Great Forge
-	["{npc:1573}, in the {object:32372}"] = "",
+	["{npc:1573}, in the {object:32372}"] = "{npc:1573}, {object:32372} içinde",
 
 	-- Step 57: Tram to Ironforge
 	-- {area:16919} Hall of Thanes · {area:2257} Deeprun Tram · {object:28027} Dwarven District · {zone:1455} Ironforge

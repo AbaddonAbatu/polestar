@@ -18,7 +18,7 @@ return {
 
 	-- Step 3: Talrendis Point
 	-- {zone:1447} Azshara · {area:3137} Talrendis Point · {zone:1440} Ashenvale
-	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long ride across {zone:1440} on the {zone:1447} visit at 46+."] = "",
+	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long trip across {zone:1440} on the {zone:1447} visit at 46+."] = "",
 
 	-- Step 4: Xavian: Branch of Cenarius & Shared Fury
 	-- {area:429} Xavian · {npc:3920} Anilia · {npc:4619} Geltharis · {item:5461} Branch of Cenarius

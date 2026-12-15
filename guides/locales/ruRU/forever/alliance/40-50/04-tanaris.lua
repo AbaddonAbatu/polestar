@@ -208,7 +208,7 @@ return {
 
 	-- Step 34: Fly to Talrendis Point
 	-- {area:3137} Talrendis Point
-	["Fly to {area:3137}"] = "",
+	["Fly to {area:3137}"] = "Летите сюда: {area:3137}",
 	-- {area:3137} Talrendis Point · {zone:1447} Azshara
 	["Fly north directly to {area:3137} to clear south-west {zone:1447}'s level 45-48 quests before crossing to the Eastern Kingdoms."] = "",
 	-- {area:976} Gadgetzan

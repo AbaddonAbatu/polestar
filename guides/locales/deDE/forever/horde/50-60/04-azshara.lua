@@ -105,7 +105,7 @@ return {
 
 	-- Step 18: Fly to Moonglade
 	-- {area:493} Moonglade
-	["Fly to {area:493}"] = "",
+	["Fly to {area:493}"] = "Fliege nach {area:493}",
 	-- {area:493} Moonglade · {area:1997} Bloodvenom Post · {zone:1448} Felwood · {area:1769} Timbermaw Hold
 	["You have the {area:493} flight path: fly straight north from {area:1997} instead of riding back up {zone:1448} through {area:1769}."] = "",
 
