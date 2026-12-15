@@ -2289,7 +2289,7 @@
 			{"node": "tests/data-corrections.test.js", "test": "Warlord's Command starts from the orders Warlord Goretooth hands over, opened from the bags (#5342)"}
 		] },
 		"6497": { "tests": [
-			{"node": "tests/guides-reported-alliance-1-30.test.js", "test": "Ashenvale (#6497): Ruuzel points at the northern Zoram Strand islet"}
+			{"node": "tests/guides-reported-alliance-1-30.test.js", "test": "Ashenvale (#6497): data/places.json pins Alliance Ruuzel (1009.1) to the northern Zoram Strand islet"}
 		] }
 	},
 	"seedDrift": {
