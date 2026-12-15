@@ -549,6 +549,9 @@ local BUILTIN = {
 		H({ kind = "toggle", key = "nav.travel", label = L["Plan travel routes"], help = L["Flights, boats and your hearthstone when they are faster. Off: the arrow points straight at the goal."],
 			search = "flight, taxi, flight path, boat, zeppelin, hearth, hearthstone, route planning, fastest way, fps, frame rate, performance, lag, stutter, cpu, slow",
 			children = {
+				H({ kind = "toggle", key = "nav.hearth", label = L["Use Hearthstone"],
+					help = L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."],
+					search = "hearth, hearthstone, inn, bind, travel" }),
 				H({ kind = "toggle", key = "nav.teleports", label = L["Class teleports"], help = L["Routes may start with a Teleport spell you know when it is faster: a mage's city teleports, a druid's Moonglade, or a shaman's Astral Recall (like a second Hearthstone). A city teleport needs a Rune of Teleportation in your bags, unless a talent does away with it (Reagent Economy)."],
 					search = "teleport, portal, mage, druid, moonglade, shaman, astral recall" }),
 				-- Nav/LiminalScroll.lua and UI/LiminalCard.lua (#4341).
@@ -1142,22 +1145,19 @@ do
 	function homeOf(c)
 		local home = rawget(c, "psHome")
 		if home or not rawget(c, "ref") then return home end
-		local same, other
-		local function look(x, onPage)
-			if same then return end
-			if x ~= c and not rawget(x, "ref") and x.key == c.key then
-				if onPage then same = x elseif not other then other = x end
-			end
-			for _, e in ipairs(rawget(x, "extras") or {}) do look(e, onPage) end
-			local m = rawget(x, "more")
-			for _, y in ipairs(type(m) == "table" and m or {}) do look(y, onPage) end
-		end
-		for _, p in ipairs(pageList) do
-			local onPage = p == rawget(c, "page")
-			for _, t in ipairs(p.tabs) do
-				for _, s in ipairs(t.sections) do
-					if s.toggle then look(s.toggle, onPage) end
-					for _, x in ipairs(s.controls) do look(x, onPage) end
+		local key = c.key
+		if key == nil then return nil end
+		local list = Index.get and Index.get().byKey[key]
+		if not list then return nil end
+		local page, same, other = rawget(c, "page"), nil, nil
+		for i = 1, #list, 3 do
+			local x, p = list[i], list[i + 1]
+			if x ~= c then
+				if p == page then
+					same = x
+					break
+				elseif not other then
+					other = x
 				end
 			end
 		end
@@ -1197,7 +1197,6 @@ O._lite.hiddenSections = {
 		[L["Characters"]] = true,
 	},
 	guide = {
-		[L["Dynamic Questing"]] = true,
 		[L["Level pace"]] = true,
 		[L["Step errands"]] = true,
 		[L["Along the route"]] = true,
@@ -1230,7 +1229,12 @@ O._lite.hiddenKeys = {
 	["behavior.warnClosing"] = true,
 	["behavior.trainReminder"] = true,
 	["behavior.offerClassQuests"] = true,
-	["behavior.whileHereSound"] = true,
+	["behavior.whileHereGather"] = true,
+	["behavior.whileHereOtherTabs"] = true,
+	["behavior.whileHereVendors"] = true,
+	["behavior.whileHereSellSlots"] = true,
+	["behavior.whileHereRepairPercent"] = true,
+	["behavior.whileHereStepKey"] = true,
 	["nav.liminalScroll"] = true,
 	["nav.alertSound"] = true,
 	["nav.nearbyButton"] = true,
@@ -5540,7 +5544,9 @@ local function build()
 			for p in pairs(winBatch.paths) do winBatch.paths[p] = nil end
 		end)
 	end
-	ns.On("SETTING_CHANGED", function(path)
+	ns.On("SETTING_CHANGED", function(path, _, reason)
+		-- Mode switch already updated the window in MODE_CHANGED below.
+		if path == "" and reason == "mode" then return end
 		-- A live change (a slider dragged) settles with a plain one: the marks, the
 		-- sections' shown() and the window's size wait for it.
 		if ns.SettingLive() then return end
@@ -5566,16 +5572,22 @@ local function build()
 	ns.On("PROFILES_CHANGED", function()
 		if win:IsShown() then renderFooter(query == "" and current or nil) end
 	end)
-	-- Mode flipped (Full <-> Lite): drop cached views, rebuild sidebar and
-	-- redirect off any page that Lite Mode hides.
+	-- Mode flipped (Full <-> Lite): reuse cached views (layoutSections hides
+	-- and shows sections/controls for the new mode instead of leaking frames),
+	-- rebuild sidebar and redirect off any page that Lite Mode hides.
 	ns.On("MODE_CHANGED", function()
-		for _, p in ipairs(pageList) do dropViews(p) end
-		if O.Grouped and O.Grouped.Invalidate then O.Grouped.Invalidate() end
+		Index.search.dirty = true
 		if not win:IsShown() then return end
-		local target = current
+		local active = (O.Grouped and O.Grouped.On() and O.page) or current
+		local target = active
 		if not target or not pageShown(target) then target = pageByKey("language") or pageList[1] end
-		O.RefreshNav()
-		if target then O.Select(target.key, (target == current and currentTab) and currentTab.name or nil) end
+		local tabName = (target == active and O.view and O.view.psTab) and O.view.psTab.name
+			or ((target == current and currentTab) and currentTab.name or nil)
+		if target then
+			O.Select(target.key, tabName)
+		else
+			O.RefreshNav()
+		end
 	end)
 	-- A gamepad moves through the page (UI/Gamepad.lua); LB / RB step the tabs.
 	win:HookScript("OnHide", function() O.HideMore() end)

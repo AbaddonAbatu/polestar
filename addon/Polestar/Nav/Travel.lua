@@ -66,7 +66,7 @@ local format, lower = string.format, string.lower
 local Travel = { version = 0, dataVersion = 0, zoneOfPoint = {}, dockChain = {} }
 Nav.travel = Travel
 
-ns.RegisterDefaults("nav", { travel = true, detourCaption = false })
+ns.RegisterDefaults("nav", { travel = true, hearth = true, detourCaption = false })
 
 local RUN_SPEED = 7          -- yd/s, unmounted run speed
 local MIN_SPEED, MAX_SPEED = 4, 14
@@ -308,7 +308,7 @@ function Nav.RegisterTravelData(d, replace)
 	end
 	for _, t in ipairs(d.inns or {}) do
 		local inn = point(t.names[1], t.c, t.wx, t.wy, t.map, t.x, t.y, t.f)
-		inn.npc, inn.names, inn.area = t.npc, t.names, t.area
+		inn.npc, inn.names, inn.area, inn.faction = t.npc, t.names, t.area, t.faction or 3
 		inns[#inns + 1] = inn
 		innByNpc[inn.npc] = inn
 		for _, name in ipairs(t.names) do innByName[lower(name)] = inn end
@@ -1033,6 +1033,18 @@ local function planBody(p, S)
 	-- The target's zone is where the walking maps put its point (zoneOf's `target`, #1694), or with its height the
 	-- place only portals reach that holds it (the mage trainers under the Wizard's Sanctum, #1970).
 	local targetZone = covered[tg.c] and (Travel.ZoneOf(tg.map, tg.c, tg.wx, tg.wy, true, tg.z) or false) or nil
+	-- Capital cities of the other faction cannot be used as walk-through transit
+	-- (#6156), except when the route starts or ends inside that city itself.
+	local banCity
+	if faction == 1 or faction == 2 then
+		local sCity, tCity = startZone or p.map, targetZone or tg.map
+		for m, cf in pairs(Travel.CITY_FACTION) do
+			if cf ~= faction and m ~= sCity and m ~= tCity then
+				banCity = banCity or {}
+				banCity[m] = true
+			end
+		end
+	end
 	if G then
 		vzone[1], vzone[2] = nil, nil -- the last plain plan's
 		put(1, START, p.c, p.wx, p.wy, nil, p.map, nil, startZone)
@@ -1350,12 +1362,21 @@ local function planBody(p, S)
 	if S then tw, ty, nw = S.tw, S.ty, S.nw else tw, ty, nw = {}, {}, {} end
 	discounted = false
 	if p.noDirect then nw[1] = true end
+	-- The target's own map, where it is a zone of the crossing data other than the one the walking maps put its
+	-- point in (#3018; below). Hoisted here so places/walkCost match the exact zones Dijkstra can walk into v=2 from.
+	local mapZone = tg.map and tg.map ~= vzone[2] and zoneInfo[tg.map] and tg.map or nil
 	local walkCost, places = p.walkCost, p.places
 	if walkCost or places then
 		for v = 1, keys do
 			-- A place only portals reach has no floor on the walking maps: its walks are drawn straight, never measured.
 			-- The start is measured inside a chain too: its measured walk to the target is offered beside the chain.
-			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and not learnV[v] and not passV[v] and not Travel.places[vzone[v]] then
+			-- On a zone-covered continent, only vertices Dijkstra can walk into the target from (same/open zone or
+			-- target's mapZone, plus the player v=1) can ever read tw[v]; skip closed-border zones so Walk.Measure
+			-- never searches across impassable mountain ranges for places the planner cannot use. Keep same/open-zone
+			-- places even when sealed(2) so Walk.Measure still runs for an inside start (#3449) while leg
+			-- reconstruction keeps the target's chain links straight.
+			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and not learnV[v] and not passV[v] and not Travel.places[vzone[v]]
+				and (v == 1 or not covered[tg.c] or zonesWalk(vzone[v], vzone[2]) or (mapZone ~= nil and vzone[v] == mapZone)) then
 				-- Keep the player's floor and each authored landing/waypoint floor in
 				-- both the measurement request and the lookup. XY can name two decks.
 				local ref = dockEnd[v] or vref[v]
@@ -1691,6 +1712,7 @@ local function planBody(p, S)
 	local hookWalk = hooks and { from = {}, to = {} }
 	local function walk(u, v, cost, secs, du, tu)
 		if p.work then p.work() end
+		if banCity and v ~= 2 and banCity[vzone[v]] then return end
 		if not hooks and (du + cost >= dist[v + n] or du + cost >= dist[v]) then return end
 		if vc[u] ~= vc[v] then return end
 		if hooks then
@@ -1716,6 +1738,7 @@ local function planBody(p, S)
 	-- cannot beat v's cost unscaled is not looked at (unless a hook may lower it).
 	local walkDanger = p.walkDanger
 	local function straight(u, v, s, du, tu, k)
+		if banCity and v ~= 2 and banCity[vzone[v]] then return end
 		local cost = s
 		-- A direct walk between a start and target in the same zone stays in that zone (which Danger.Table already
 		-- excludes): do not penalize a straight chord that clips a concave higher-level neighbour (Felwood across
@@ -1739,9 +1762,6 @@ local function planBody(p, S)
 	local unmeasured = nw[1] and yards(vc[1], vx[1], vy[1], vc[2], vx[2], vy[2]) or nil
 	if unmeasured == huge then unmeasured = nil end
 	local noWalkK = unmeasured and not p.noWalkScale and Travel.NO_WALK or nil
-	-- The target's own map, where it is a zone of the crossing data other than the one the walking maps put its
-	-- point in (#3018; below).
-	local mapZone = tg.map and tg.map ~= vzone[2] and zoneInfo[tg.map] and tg.map or nil
 	-- Walks from u to every vertex of `list`: straight x1.25, or the measured walk into the target.
 	-- back: the vertex u was walked to from (onFoot): no walk on where back walks straight.
 	local function walkTo(list, u, du, tu, xu, yu, back)
@@ -2263,6 +2283,7 @@ end
 
 -- The capitals' own maps have no explored areas (no world map overlays): their zone's map has one for the city.
 Travel.CITY_ZONE = { [1453] = 1429, [1454] = 1411, [1455] = 1426, [1456] = 1412, [1457] = 1438, [1458] = 1420 }
+Travel.CITY_FACTION = { [1453] = 1, [1454] = 2, [1455] = 1, [1456] = 2, [1457] = 1, [1458] = 2 }
 -- Node id -> whether its spot is explored (true stays; anything else is asked again after a zone change, onZone).
 Travel.exploredTaxi = {}
 
@@ -2593,8 +2614,9 @@ function Travel.GroundSpeed(onFoot)
 end
 
 -- Seconds until the Hearthstone is off cooldown (0: ready now; the global
--- cooldown does not count), or nil: none in the bags.
+-- cooldown does not count), or nil if item travel is disabled or the stone is absent.
 local function hearthWait()
+	if not ns.Get("nav.hearth") then return nil end
 	local C = ns.Compat
 	if not (C and C.GetItemCount) or (C.GetItemCount(HEARTH_ITEM) or 0) < 1 then return nil end
 	local fn = (C_Container and C_Container.GetItemCooldown) or (C_Item and C_Item.GetItemCooldown) or GetItemCooldown
@@ -3032,6 +3054,7 @@ local function plan(target, held)
 	Travel.held = nil
 	-- Handed to Shortest Path Forever (Nav/Handoff.lua): it plans the way; no route here.
 	if not (target and ns.Get("nav.travel") and not Nav.HandedOff() and #taxiList + #transports + #portals + #inns + pathCount + #crossEnds + #chains > 0) then return nil end
+	if Nav.IsBattlegroundMap and Nav.IsBattlegroundMap(target.map) then return nil end
 	local tc, twx, twy, tz = Nav.GetTargetWorld()
 	local C = ns.Compat
 	local pc, px, py
@@ -3200,7 +3223,20 @@ local function plan(target, held)
 		if Travel.corpseProbe.job and W then W.CancelProbe(Travel.corpseProbe.job) end
 		Travel.corpseProbe = nil
 	end
-	local pending = places and W.Measure(tc, twx, twy, ghost, places, tz) or false
+	-- What the plan can ride that it could not before: Walk.Measure asks for a place new with it at once (a flight path
+	-- learned, a new bind, a teleport), not only after the wait it keeps for the places that come and go as the player moves.
+	local news
+	if places then
+		-- By identity, never by count: one scan of a flight map can add a node and drop another.
+		local nodes, seen, spells = {}, {}, {}
+		for id in pairs(knownNodes()) do nodes[#nodes + 1] = tostring(id) end
+		for id in pairs(seenSet()) do seen[#seen + 1] = tostring(id) end
+		for _, u in ipairs(teleports or {}) do spells[#spells + 1] = tostring(u.spell) end
+		table.sort(nodes) table.sort(seen) table.sort(spells)
+		local inn, loc = bindInn()
+		news = table.concat(nodes, ",") .. "|" .. table.concat(seen, ",") .. "|" .. table.concat(spells, ",") .. "|" .. tostring(loc) .. "|" .. tostring(inn)
+	end
+	local pending = places and W.Measure(tc, twx, twy, ghost, places, tz, news) or false
 	-- A completed batch for another floor (or without a checked price) is no
 	-- better than a pending batch. Replanning must not resurrect that ticket.
 	-- While the batch runs, the route is held for it (Travel.Waiting), but never again once that measure gave up
@@ -3259,7 +3295,7 @@ function Travel.Replan(now)
 		skipped = { hearth = false, spells = {}, transports = {}, taxi = {}, behind = {}, cross = {} }
 	end
 	-- The live route hearths for this target: the hearth stays while it saves any time (#1915, no flip back and forth).
-	local held = was and (was.kind == "hearth" or was.bind) and legsFor == target
+	local held = was and (was.kind == "hearth" and ns.Get("nav.hearth") or was.bind) and legsFor == target
 	local pc, px, py
 	legs, pc, px, py = plan(target, held)
 	if soft and keepLive(old, oldCi, oldProgress, legs, target, pc, px, py) then
@@ -3372,9 +3408,10 @@ function Travel.EstimateKey(from, to, noHearth)
 	local fz = from and from.z or nil
 	if from == nil and Nav.walk and Nav.walk.Floor then fz = Nav.walk.Floor(fc, fwx, fwy) end
 	local offer = from == nil and Travel.taxiOffer
-	local key = not offer and format("%d:%.17g:%.17g:%s>%d:%.17g:%.17g:%s:%d:%d:%d:%g", fc, fwx, fwy, fz and format("%.17g", fz) or "?",
+	local key = not offer and format("%d:%.17g:%.17g:%s>%d:%.17g:%.17g:%s:%d:%d:%d:%g:%d:%d", fc, fwx, fwy, fz and format("%.17g", fz) or "?",
 		tc, twx, twy, to.z and format("%.17g", to.z) or "?", from ~= nil and 0 or ghost and 5 or timed == "escort" and 4 or timed and 3 or noHearth and 2 or 1,
-		D and D.Level() or 0, playerFaction, Travel.GroundSpeed(ghost or timed == "escort")) -- the speed: riding learnt since
+		D and D.Level() or 0, playerFaction, Travel.GroundSpeed(ghost or timed == "escort"),
+		ns.Get("nav.hearth") and 1 or 0, ns.Get("nav.teleports") and 1 or 0)
 	return key, fc, fwx, fwy, tc, twx, twy, timed, ghost, fz, offer
 end
 
@@ -5022,8 +5059,10 @@ end
 
 function Travel:OnSettings()
 	local on = ns.Get("nav.travel") and true or false
-	if on ~= self.enabled then
-		self.enabled = on
+	local hearth = ns.Get("nav.hearth") and true or false
+	if on ~= self.enabled or hearth ~= self.hearthEnabled then
+		self.enabled, self.hearthEnabled = on, hearth
+		dirty = true
 		Travel.Replan()
 	end
 end

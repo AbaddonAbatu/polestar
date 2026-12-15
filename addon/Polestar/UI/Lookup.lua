@@ -941,7 +941,11 @@ local function factsFor(s, entity, list, chain)
 		if chain then add(L["Chain"], chainStepText(chain), chain.done and (chain.skippedCount or 0) == 0 and "success" or nil) end
 	elseif k == "instance" then
 		add(L["Type"], e.kind == "raid" and L["Raid"] or L["Dungeon"])
-		local lv = type(e.levels) == "table" and UI.LevelRange(e.levels[2] or e.levels[1], e.levels[3])
+		local D = ns.Dungeons
+		local page = D and D.Get and s.id and D.Get(s.id)
+		local lo = (page and page.minLevel) or (type(e.levels) == "table" and (e.levels[2] or e.levels[1]))
+		local hi = (page and page.maxLevel) or (type(e.levels) == "table" and (e.levels[3] or e.levels[2] or e.levels[1]))
+		local lv = lo and UI.LevelRange(lo, hi)
 		add(L["Levels"], lv or nil)
 		if type(e.bosses) == "table" and #e.bosses > 0 then add(L["Bosses"], tostring(#e.bosses)) end
 	else

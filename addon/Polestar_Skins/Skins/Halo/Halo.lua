@@ -469,7 +469,7 @@ local PAINT = {
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
 			if frame.psOnWorld then
-				kit.fill(box):SetVertexColor(0.04, 0.03, 0.02, 0.24); kit.border(box, 0.90, 0.74, 0.38, 0.72)
+				kit.fill(box):SetVertexColor(0.04, 0.03, 0.02, 0.60); kit.border(box, 0.90, 0.74, 0.38, 0.72)
 			else
 				kit.fill(box):SetVertexColor(0.048, 0.038, 0.028, 0.92); kit.border(box, 0.78, 0.64, 0.34, 0.62)
 			end
@@ -581,9 +581,6 @@ local function syncGuideWindow(parts)
 	end
 	if parts.strip and parts.strip.Rule and floating then parts.strip.Rule:Hide() end
 	if parts.band then parts.band:SetAlpha(floating and 0 or 1) end
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
-	end
 	if parts.nav then local nown = kit.store(parts.nav); if nown.navBar then nown.navBar:SetShown(not trans and not isAtlas()) end end
 	if parts.person then
 		local pown = kit.store(parts.person)
@@ -821,7 +818,6 @@ ok, msg = Theme.RegisterSkin("halo_craft", {
 		padSelect    = "#f0c86924",
 	},
 	media = {
-		medallion = CHROME .. "emblem-compass",
 		arrow3d = CHROME .. "arrow3d",
 		arrow3dSpec = CHROME .. "arrow3d-spec",
 		arrowParticle = CHROME .. "arrow-particle",

@@ -985,7 +985,7 @@ if O and O.PresetCards and O.Ref then
 		if art.psLabel then art.psLabel:Hide() end
 		local G = art.psCopy
 		if not G then
-			G = UI.GuideFrame.Copy(art, SAMPLE, { layout = layout })
+			G = UI.GuideFrame.Copy(art, SAMPLE, { layout = layout, noMouse = true })
 			art.psCopy = G
 		end
 		O.WithSettings(with, G.Draw)
@@ -1081,7 +1081,7 @@ if O and O.PresetCards and O.Ref then
 			controls = {
 				O.PresetCards({ label = L["Layout"], presets = LAYOUTS, layouts = { draw = drawLayoutCard }, snapshots = false,
 					help = L["How the window is put together. Your mode, skin and settings stay as they are; a layout you leave gives the window back as it was."] }),
-				O.PresetCards({ label = L["Mode"], presets = MODES,
+				O.PresetCards({ label = L["Mode"], presets = MODES, watch = { "guideWindow." },
 					help = L["How much of the window shows, in any layout. Right-click goes back to Full."],
 					search = "mode, full, compact, super compact, minimal, smaller window, smallest, one line, transparent" }),
 			} },

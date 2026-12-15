@@ -124,8 +124,9 @@ end
 Lookup.PlayerInfo = playerInfo
 
 local function sideOK(code, p)
-	if not code or code == "AH" or not p.code then return true end
-	return code:find(p.code, 1, true) ~= nil
+	if not code or code == "AH" then return true end
+	local side = p and (p.code or (p.faction == "Alliance" and "A" or p.faction == "Horde" and "H" or nil))
+	return side ~= nil and code:find(side, 1, true) ~= nil
 end
 
 local function sideText(code)
@@ -594,6 +595,18 @@ local function questBlock(q, p)
 	end
 	if q.minLevel and q.minLevel > p.level then return "level", levelText(q.minLevel) end
 	if ns.Compat.IsQuestCompleted(q.id) then return "done", L["Already done"] end
+	-- Active-in-log prerequisites (PrevQuestID < 0, #6157): once completed the dependent quest is
+	-- no longer offered; while not yet held, inherit its minLevel.
+	if type(q.activePre) == "table" and not ns.Compat.IsOnQuest(q.id) then
+		local C = Codex()
+		for _, aid in ipairs(q.activePre) do
+			if ns.Compat.IsQuestCompleted(aid) then return "closed", L["No longer offered"] end
+			if not ns.Compat.IsOnQuest(aid) and C and C.Quest then
+				local ar = C.Quest(aid)
+				if ar and ar.minLevel and ar.minLevel > p.level then return "level", levelText(ar.minLevel) end
+			end
+		end
+	end
 	return nil
 end
 Lookup.QuestBlock = questBlock
@@ -738,9 +751,10 @@ builders.quest = function(src, p, from, direct)
 	local why, text = questBlock(q, p)
 	if why then block(r, why, text) end
 	if giver and giver.hostile then block(r, "faction", sideText(giver.faction)) end
+	if finish and finish.hostile then block(r, "faction", sideText(finish.faction)) end
 	if q.repFaction and q.repStanding then repGate(r, q.repFaction, q.repStanding) end
 	local startsFromItem = q.start and q.start.item and #q.start.item > 0
-	r.guideable = (giver ~= nil or startsFromItem) and finish ~= nil
+	r.guideable = (giver ~= nil or startsFromItem) and finish ~= nil and not finish.hostile and not (giver and giver.hostile)
 	return r
 end
 
@@ -1140,7 +1154,8 @@ local function questRows(q, p, from, direct)
 		r.effort = questEffort(q, p)
 		if why then block(r, why, text) end
 		if giver.hostile then block(r, "faction", sideText(giver.faction)) end
-		r.guideable = finish ~= nil
+		if finish and finish.hostile then block(r, "faction", sideText(finish.faction)) end
+		r.guideable = not giver.hostile and finish ~= nil and not finish.hostile
 		list[#list + 1] = r
 	end
 	if finish then
@@ -1150,9 +1165,10 @@ local function questRows(q, p, from, direct)
 		r.detail = detail(L["Ends the quest"], r.zone)
 		r.effort = questEffort(q, p)
 		if why then block(r, why, text) end
+		if finish.hostile then block(r, "faction", sideText(finish.faction)) end
 		-- Ranked after the giver: the turn-in only helps once the quest is taken.
 		r.effort = r.effort + QUEST_BASE
-		r.guideable = giver ~= nil or (q.start and q.start.item and #q.start.item > 0) or false
+		r.guideable = not finish.hostile and ((giver and not giver.hostile) or (q.start and q.start.item and #q.start.item > 0) or false)
 		list[#list + 1] = r
 	end
 	return list
@@ -1338,8 +1354,12 @@ function Lookup.Subtitle(kind, id)
 		local inst = C.Instance(id)
 		if not inst then return nil end
 		local label = inst.kind == "raid" and L["Raid"] or L["Dungeon"]
+		local D = ns.Dungeons
+		local page = D and D.Get and D.Get(id)
 		local lv = inst.levels
-		if lv and lv[1] and lv[#lv] then return detail(label, lv[1] .. "-" .. lv[#lv]) end
+		local lo = (page and page.minLevel) or (lv and (lv[2] or lv[1]))
+		local hi = (page and page.maxLevel) or (lv and (lv[3] or lv[2] or lv[1]))
+		if lo and hi then return detail(label, lo == hi and tostring(lo) or (lo .. "-" .. hi)) end
 		return label
 	end
 	return nil
@@ -1361,6 +1381,7 @@ end
 -- Rows carry NPC, object, quest and zone names as read: drop them when the
 -- names pack lands late or a learned name changes.
 if ns.On then
+	ns.On("PLAYER_FACTION_CHANGED", Lookup.ResetSources)
 	ns.On("NAMES_LOADED", Lookup.ResetSources)
 	ns.On("NAME_LEARNED", Lookup.ResetSources)
 end
