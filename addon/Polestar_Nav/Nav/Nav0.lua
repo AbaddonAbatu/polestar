@@ -2583,7 +2583,7 @@ PolestarPathData[0] = {
 		[149285] = "Deepwater Tavern",
 		[149286] = "Deepwater Tavern",
 	},
-	counts = { graph = 526, grid = 526, height = 526, floor = 480, class = 481, area = 186, arc = 411 },
+	counts = { graph = 526, grid = 526, height = 526, floor = 480, class = 481, area = 186, arc = 469 },
 	packed = { graph = {}, grid = {}, height = {}, floor = {}, class = {}, area = {}, arc = {} },
 }
 

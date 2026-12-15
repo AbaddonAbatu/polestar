@@ -102,7 +102,7 @@ else
 	ln -s "$NAV_DATA/sources" "$W/root/data/sources"
 	ln -s "$ROOT/data/crossings.json" "$W/root/data/crossings.json"
 	mkdir "$W/pack"
-	"$FORGE" nav pack --dir "$NAV_GRID" --layers "$NAV_LAYERS" --leffe "$NAV_LEFFE" --cells "$cells" --date "$date" \
+	"$FORGE" nav pack --dir "$NAV_GRID" --layers "$NAV_LAYERS" --leffe "$NAV_LEFFE" --ledges on --cells "$cells" --date "$date" \
 		--root "$W/root" --out "$W/pack/Polestar_Nav" 2> "$W/pack.log" || { tail -n 20 "$W/pack.log" >&2; die "forge nav pack failed (log: $W/pack.log)"; }
 fi
 

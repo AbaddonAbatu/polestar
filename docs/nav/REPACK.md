@@ -13,7 +13,7 @@ Both take a few minutes and as much memory as `forge nav pack --leffe` (run them
 
 ## The steps
 
-1. **`forge nav pack --leffe`** ([docs/forge/nav.md](../forge/nav.md), "The walking maps"): the checkout's forge
+1. **`forge nav pack --leffe --ledges on`** ([docs/forge/nav.md](../forge/nav.md), "The walking maps"): the checkout's forge
    with its grid joins and cuts (`rust/crates/forge-nav/src/pack/joins.json`, compiled in), on the grid, the ground
    layers, Leffe's navigation maps and the data build below, at the cells and date of the checkout's `PACK.json`
    (`--date` for a repack with new inputs).
@@ -74,6 +74,22 @@ lines in the pack log, `forge nav check`, the walks they were added for), then r
 it moves `SOURCE` in `occupied_floor.rs` and `inputManifest` in `import-regions.js`, rebuilds the example, and
 writes the maps into `addon/`. The rebuild still asserts the Ironforge cluster and cells it changes, so a pack that
 moved them stops it. Commit the maps, `PACK.json` and the two pins together.
+
+## Checking for detours
+
+With the data build available, screen nearby guide goals in both directions. Run this from the checkout
+with the old maps and give the candidate's navigation folder. A plain pack or a complete repack works.
+
+```sh
+node tools/lib/nav/eval/detours.js --candidate <folder>/Polestar_Nav --out detours.json
+```
+
+By default the scan samples two pairs per eligible map, prioritizing elevation changes and zone borders.
+Use `--per-map 10` for more coverage, `--map 2652` for a single zone or `--full` for every eligible pair.
+Omit `--candidate` to check the current maps alone. Inspect lost routes, missed floors, new sharp turns,
+consecutive steep drops and trips whose cost rose before accepting a shorter line. A one-way descent can
+make the return trip much longer. Verify the return independently. The scan measures walking lines and
+cannot establish collision clearance or actual landing damage in game.
 
 ## The check
 

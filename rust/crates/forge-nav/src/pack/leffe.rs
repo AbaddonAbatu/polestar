@@ -476,21 +476,10 @@ fn link_pairs(meta: &Meta, c: &Cluster) -> Vec<(u32, u32)> {
 	pairs
 }
 
-/// Cluster c's ledge drops (pack/drops.rs, our grid's `drops` of this cluster) as arcs between his surfaces.
-fn ledge_arcs(meta: &Meta, c: &Cluster, drops: Option<&Vec<drops::GridDrop>>) -> Vec<(usize, usize, f64)> {
-	match drops {
-		Some(d) if !d.is_empty() => {
-			let links: rustc_hash::FxHashSet<(u32, u32)> = link_pairs(meta, c).into_iter().collect();
-			drops::drop_arcs(c, meta.c as usize, d, &links)
-		}
-		_ => Vec::new(),
-	}
-}
-
-/// Cluster k as pack/reach.rs walks it: its surfaces, their open steps, links, arcs and ledge drops inside the
+/// Cluster k as pack/reach.rs walks it: its surfaces, their open steps, links and original arcs inside the
 /// cluster, and its entrances with the edges they keep (`index`: a cluster's place in the map's populated clusters).
 #[allow(clippy::too_many_arguments)]
-pub fn walks(meta: &Meta, k: u32, c: &Cluster, g: &Graph, has: &dyn Fn(u32) -> bool, layers: &FxHashMap<u32, Vec<u8>>, index: &FxHashMap<u32, usize>, ledges: &[(usize, usize, f64)]) -> reach::Local {
+pub fn walks(meta: &Meta, k: u32, c: &Cluster, g: &Graph, has: &dyn Fn(u32) -> bool, layers: &FxHashMap<u32, Vec<u8>>, index: &FxHashMap<u32, usize>) -> reach::Local {
 	let cc = meta.c as usize;
 	let n2 = cc * cc;
 	let n0 = c.n0;
@@ -504,7 +493,6 @@ pub fn walks(meta: &Meta, k: u32, c: &Cluster, g: &Graph, has: &dyn Fn(u32) -> b
 			pairs.push((fa as u32, fb as u32));
 		}
 	}
-	pairs.extend(ledges.iter().map(|&(a, b, _)| (a as u32, b as u32)));
 	pairs.sort_unstable();
 	pairs.dedup();
 	let mut out_off = vec![0u32; n0 + 1];
@@ -550,7 +538,7 @@ fn cluster(
 	has: &dyn Fn(u32) -> bool,
 	layers: &FxHashMap<u32, Vec<u8>>,
 	reach: Option<&Reached>,
-	ledges: &[(usize, usize, f64)],
+	drops: Option<&Vec<drops::GridDrop>>,
 	spawned: Option<(&reach::Frame, &[Place])>,
 ) -> Result<Out, String> {
 	let cc = meta.c as usize;
@@ -627,6 +615,8 @@ fn cluster(
 	}
 	// arc: the jumps, drops and climbs inside the cluster, between the surfaces owning their ends
 	let mut arcs: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+	let mut takeoffs = rustc_hash::FxHashSet::default();
+	let mut landings = rustc_hash::FxHashSet::default();
 	for a in 0..c.a_from.len() {
 		if c.a_dx[a] != 0 || c.a_dy[a] != 0 {
 			continue;
@@ -651,6 +641,10 @@ fn cluster(
 		if fa == fb || fa >= c.n0 || fb >= c.n0 || dead[fa] || dead[fb] || (fa < n2 && gone[fa]) || (fb < n2 && gone[fb]) {
 			continue;
 		}
+		if drops.is_some() && c.z[fa] - c.z[fb] >= drops::DROP_MIN as f32 {
+			takeoffs.insert(fa);
+			landings.insert(fb);
+		}
 		let (fa, fb) = (renum[fa] as usize, renum[fb] as usize);
 		let y = c.a_yards[a] as f64;
 		let e = arcs.entry((fa, fb)).or_insert(y);
@@ -659,17 +653,45 @@ fn cluster(
 		}
 	}
 	// Our grid's ledge drops (pack/drops.rs), one way, where his maps lack the walk.
-	for &(fa, fb, y) in ledges {
-		if dead[fa] || dead[fb] || (fa < n2 && gone[fa]) || (fb < n2 && gone[fb]) {
-			continue;
+	if let Some(drops) = drops.filter(|d| !d.is_empty()) {
+		// The motion stream replaces some cell centres with finer ports and removes their
+		// ordinary steps. The addon reads the retained cells without those overrides.
+		// Match heights, incoming steps and exits on the grid that actually ships.
+		let mut read = |f: &str, _: u32| {
+			let value = match f {
+				"grid" => o.grid.as_ref(),
+				"height" => o.height.as_ref(),
+				"floor" => fields.get(f),
+				_ => None,
+			};
+			Ok(value.map(|s| s.as_bytes().to_vec()))
+		};
+		let mut base = pack::decode_surface_grid(meta, k, &mut read)?.ok_or_else(|| format!("ledge grid {k} does not decode"))?;
+		// Floor records are still in their original order. Ignore the layers
+		// removed above when checking whether two surfaces share a landing.
+		for (value, removed) in base.val.iter_mut().zip(&dead).skip(n2) {
+			if *removed {
+				*value = 0;
+			}
 		}
-		let key = (renum[fa] as usize, renum[fb] as usize);
-		if !arcs.contains_key(&key) {
-			o.stats.ledge_drops += 1;
-		}
-		let e = arcs.entry(key).or_insert(y);
-		if y < *e {
-			*e = y;
+		let links = link_pairs(meta, c).into_iter().collect();
+		for (fa, fb, y) in drops::drop_arcs(&base, cc, drops, &links) {
+			if landings.contains(&fa) || takeoffs.contains(&fb) || !drops::grounded(&base, cc, meta.cs, &gone, fa) || !drops::grounded(&base, cc, meta.cs, &gone, fb) {
+				continue;
+			}
+			// Keep the cost at least the distance used by the search heuristic. The middles
+			// of the packed cells can be farther apart than the original two columns.
+			let (dx, dy) = ((fa / cc).abs_diff(fb / cc) as f64, (fa % cc).abs_diff(fb % cc) as f64);
+			let octile = (dx.max(dy) + (std::f64::consts::SQRT_2 - 1.0) * dx.min(dy)) * meta.cs;
+			let y = y.max(drops::drop_yards(octile, (base.z[fa] - base.z[fb]) as f64));
+			let key = (renum[fa] as usize, renum[fb] as usize);
+			if !arcs.contains_key(&key) {
+				o.stats.ledge_drops += 1;
+			}
+			let e = arcs.entry(key).or_insert(y);
+			if y < *e {
+				*e = y;
+			}
 		}
 	}
 	// As columns (b32, see floor_columns): n | n from gaps (from - previous from, from 0) | n ends (zigzag: to - from) |
@@ -849,8 +871,9 @@ pub fn leffe_maps(dir: &Path, map: u32, cg: &CellGrid, extras: &Extras, ways: &[
 					let mut read = |f: &str, k: u32| read_field(src, meta, f, k);
 					let c = pack::decode_cluster(meta, k, &mut read)?.ok_or_else(|| format!("leffe: map {map} cluster {k} does not decode"))?;
 					let g = pack::decode_graph(k, &mut read, Some(&c))?;
-					let ledges = ledge_arcs(meta, &c, extras.drops.and_then(|d| d.get(&k)));
-					Ok(walks(meta, k, &c, &g, &has, &rows, &index, &ledges))
+					// Determine which floors to keep before adding optional shortcuts. A new one-way
+					// drop must never make an isolated floor a candidate for heightless starts.
+					Ok(walks(meta, k, &c, &g, &has, &rows, &index))
 				})
 				.collect::<Result<_, String>>()?;
 			// Each way of a grid join starts and ends where players stand (on our grid's surface): the ground a join
@@ -889,9 +912,9 @@ pub fn leffe_maps(dir: &Path, map: u32, cg: &CellGrid, extras: &Extras, ways: &[
 				return Err(format!("leffe: map {map} cluster {k}: {} entrance rows, the header says {}", g.rows, rows[&k].len()));
 			}
 			let re = reached.as_ref().map(|(seen, rows_map)| Reached { seen: &seen[&k], rows: rows_map });
-			let ledges = ledge_arcs(meta, &c, extras.drops.and_then(|d| d.get(&k)));
+			let drops = extras.drops.and_then(|d| d.get(&k));
 			let sp = spawned.as_ref().map(|b| (&frame, b.get(&k).map_or(&[][..], Vec::as_slice)));
-			Ok((k, cluster(meta, k, &c, &g, &fields, cg, &has, &rows, re.as_ref(), &ledges, sp)?))
+			Ok((k, cluster(meta, k, &c, &g, &fields, cg, &has, &rows, re.as_ref(), drops, sp)?))
 		})
 		.collect::<Result<_, String>>()?;
 	let geo = Geo { c: meta.c as usize, cs: meta.cs, zstep: meta.zstep, x0: meta.x0, y0: meta.y0, ny: meta.ny, swim: meta.swim };
