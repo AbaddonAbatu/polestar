@@ -387,7 +387,10 @@ fn documented_categories_are_accepted_case_insensitively_others_warn_and_pass_th
 	}
 	let odd = compile(&base("Fishing Tales"));
 	assert_eq!(odd.guides[0].get("category").to_js_string(), "Fishing Tales");
-	assert_eq!(odd.warnings, ["test.guide:5: unknown category \"Fishing Tales\" (known: Leveling, Class, Professions, Reputation, Legacy, Exploration, Collectibles, Events, Miscellaneous, Dungeons)"]);
+	assert_eq!(
+		odd.warnings,
+		["test.guide:5: unknown category \"Fishing Tales\" (known: Leveling, Class, Professions, Reputation, Legacy, Exploration, Collectibles, Events, Miscellaneous, Dungeons)"]
+	);
 }
 
 #[test]
