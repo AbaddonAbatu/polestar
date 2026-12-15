@@ -3351,6 +3351,40 @@ function nearWalk.paused()
 	return (C and C.InCombat and C.InCombat()) or (Nav.Idle and Nav.Idle())
 end
 
+-- A nearby goal can be across the road while the first known pass is
+-- hundreds of yards behind us. Keep that itinerary for pricing the walk
+-- but do not start it while the local search has the first turn.
+function Travel.CheckingBorder()
+	local wait = nearWalk.wait
+	return wait and legs and ci == 1 and legs[2] and legs[2].crossing == wait.pass
+		and legsFor == nearWalk.target and legsFor == Nav.GetTarget()
+end
+
+function nearWalk.release(wait)
+	if not wait or nearWalk.wait ~= wait then return end
+	local held = Travel.CheckingBorder()
+	nearWalk.wait = false
+	-- Wake the route's walks and waypoint listeners. A refusal leaves
+	-- the plan itself, including its prices and version, unchanged.
+	if held then ns.Fire("ROUTE_CHANGED", legs) end
+end
+
+function nearWalk.reserve(route, straight)
+	if nearWalk.wait ~= nil or not (route and route[2] and route[2].crossing) then return end
+	local distance = 0
+	for _, l in ipairs(route) do
+		if l.kind ~= "walk" then return end
+		local a, b = l.from, l.to
+		distance = distance + yards(a.c, a.wx, a.wy, b.c, b.wx, b.wy)
+	end
+	if distance <= straight * nearWalk.SLACK + nearWalk.PAD then return end
+	local wait = { pass = route[2].crossing }
+	nearWalk.wait = wait
+	-- One deadline for this attempt, including combat and zone updates.
+	-- The search may still beat the pass after the deadline.
+	ns.After(2, function() nearWalk.release(wait) end)
+end
+
 -- A near walk and the approach to a distant pass can both fail on the same
 -- ridge. Changing zones used to bring the failed approach back as soon as
 -- the walk to the target failed again. Leave it unmapped locally.
@@ -3449,6 +3483,7 @@ local function plan(target, held)
 		or prev.tx ~= twx or prev.ty ~= twy or prev.tz ~= tz)) then
 		if nearWalk.job and W and W.CancelProbe then W.CancelProbe(nearWalk.job) end
 		nearWalk.target, nearWalk.ok, nearWalk.job, nearWalk.tried = target, nil, nil, nil
+		nearWalk.wait = nil
 	end
 	local reach, probe
 	if W and W.Searches and W.Searches(pc) and not (W.FollowsGoto and W.FollowsGoto(target)) then
@@ -3588,10 +3623,16 @@ local function plan(target, held)
 			r.missed = along == false
 			Travel.NearWalk(along, sx, sy, path)
 			if r.missed and r.crossing then Travel.Remeasured() end
+			if nearWalk.tried == r and nearWalk.ok ~= nil then nearWalk.release(nearWalk.wait) end
 		end)
 		-- A plan can run during combat while searches cannot. The normal
 		-- batch skips near targets, so it cannot pick up this walk later.
 		r.owed = not nearWalk.job and nearWalk.ok == nil and nearWalk.paused()
+		if nearWalk.ok == nil and (nearWalk.job or r.owed) then
+			nearWalk.reserve(route, probe.yards)
+		else
+			nearWalk.wait = false
+		end
 	end
 	return route, pc, px, py, landing and pending
 end
@@ -3658,6 +3699,11 @@ function Travel.Replan(now)
 		-- with the floor would take it after all.)
 		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
+		-- An approach already followed beyond the search's start is live.
+		local r = nearWalk.tried
+		if nearWalk.wait and r and pc == r.c and (px - r.x)^2 + (py - r.y)^2 > Travel.NO_DIRECT_NEAR^2 then
+			nearWalk.release(nearWalk.wait)
+		end
 		return
 	end
 	-- The same way as the live route (a zone or a building crossed on the way): the live route stays and takes the
@@ -4032,7 +4078,7 @@ end
 
 -- A route worth following: more than one leg. A lone walk is the direct arrow.
 function Travel.Active()
-	return legs ~= nil and #legs > 1 and ci <= #legs
+	return legs ~= nil and #legs > 1 and ci <= #legs and not Travel.CheckingBorder()
 end
 
 function Travel.CurrentLeg()
@@ -4884,13 +4930,14 @@ function Travel.NearWalk(along, sx, sy, path)
 		nearWalk.ok = false
 		return false
 	end
-	local before, target = 0, nearWalk.target
+	local before, target, request = 0, nearWalk.target, nearWalk.tried
 	for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
 	nearWalk.job = W.Probe(from.c, from.wx, from.wy, tx, ty, tz, function(rest)
-		if nearWalk.target ~= target or nearWalk.ok ~= nil then return end
+		if nearWalk.target ~= target or nearWalk.tried ~= request or nearWalk.ok ~= nil then return end
 		nearWalk.job = nil
 		nearWalk.ok = type(rest) == "number" and along / Travel.walkSpeed < before + rest / Travel.walkSpeed
 		if nearWalk.ok then Travel.Remeasured() end
+		if nearWalk.tried == request then nearWalk.release(nearWalk.wait) end
 	end, true, from.z)
 	if not nearWalk.job then nearWalk.ok = false end
 	return false
@@ -5815,6 +5862,10 @@ ns.RegisterEvent("TAXIMAP_CLOSED", function()
 		Travel.taxiOffer = nil
 		Travel.Replan()
 	end
+end)
+ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
+	local r = nearWalk.tried
+	if r and r.owed and nearWalk.target == Nav.GetTarget() then Travel:Refresh() end
 end)
 ns.RegisterEvent("PLAYER_LEAVING_WORLD", function() Travel.taxiOffer = nil end)
 ns.RegisterEvent("UI_INFO_MESSAGE", onInfoMessage)

@@ -292,3 +292,86 @@ for (const accepted of [true, false]) {
 		assert.deepEqual(result, [3, 0, 1, accepted ? 1 : 3]);
 	});
 }
+
+test('a remote walking pass stays in reserve while the local crossing is measured', () => {
+	const [result] = replay(`
+		local x, y = -11305.879106, 721.23925
+		start(0, 1436, x, y, 136, 1434, 59.9)
+		local held = not T.Active() and not T.Stop()
+		-- A zone event must neither publish the fallback nor restart its clock.
+		stub.advance(1.5)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		local pending = not T.Active()
+		stub.advance(.6)
+		local released = T.Active() and T.Stop() ~= nil
+		calls[1](310, x, y)
+		emit({held, pending, released, count(), #calls})
+	`);
+	assert.deepEqual(result, [true, true, true, 1, 1]);
+});
+
+test('a rejected local walk makes the long crossing available immediately', () => {
+	const [result] = replay(`
+		start(0, 1436, -11305.879106, 721.23925, 136, 1434, 59.9)
+		local pending = not T.Active()
+		local version, route = T.version, N.GetRoute()
+		calls[1](false)
+		emit({pending, T.Active(), T.Stop() ~= nil, T.version == version and N.GetRoute() == route})
+	`);
+	assert.deepEqual(result, [true, true, true, true]);
+});
+
+test('a local walk unavailable outside combat leaves the pass active', () => {
+	const [result] = replay(`
+		local ask = N.walk.Probe
+		N.walk.Probe = function(...) ask(...); return nil end
+		start(0, 1436, -11305.879106, 721.23925, 136, 1434, 59.9)
+		emit({T.Active(), T.Stop() ~= nil})
+	`);
+	assert.deepEqual(result, [true, true]);
+});
+
+test('repeated plans in combat cannot keep a remote walking pass on hold', () => {
+	const [result] = replay(`
+		nav.Compat.InCombat = function() return stub.inCombat end
+		N.walk.Probe = function() return nil end
+		nav.faction, nav.level = "Alliance", 36
+		local x, y = -11305.879106, 721.23925
+		nav.player = {c=0, map=1436, wx=x, wy=y, z=136}
+		target = {c=0, map=1434, wx=x-250, wy=y, z=59.9, label="Goal"}
+		stub.inCombat = true
+		T.Replan(true)
+		local pending = not T.Active()
+		for i = 1, 5 do stub.advance(.45); T.Replan(true) end
+		emit({pending, T.Active(), T.Stop() ~= nil})
+	`);
+	assert.deepEqual(result, [true, true, true]);
+});
+
+test('a winding local walk keeps its turn while the last leg of the detour is priced', () => {
+	const [result] = replay(`
+		local x, y = -11305.879106, 721.23925
+		start(0, 1436, x, y, 136, 1434, 59.9)
+		calls[1](1153.54, x, y, {{x=x,y=y,z=136}, {x=x-250,y=y-333}, {x=x-250,y=y,z=59.9}})
+		local pending = not T.Active()
+		calls[2](50)
+		emit({pending, T.Active(), count()})
+	`);
+	assert.deepEqual(result, [true, true, 3]);
+});
+
+test('a previous goal cannot start the fallback pass for the next goal', () => {
+	const [result] = replay(`
+		local x, y = -11305.879106, 721.23925
+		start(0, 1436, x, y, 136, 1434, 59.9)
+		stub.advance(1.5)
+		target = {c=0, map=1434, wx=x-250, wy=y+2, z=59.9, label="New goal"}
+		T.Replan()
+		calls[1](false)
+		stub.advance(.6)
+		local pending = not T.Active()
+		calls[2](310, x, y)
+		emit({pending, count(), #calls})
+	`);
+	assert.deepEqual(result, [true, 1, 2]);
+});

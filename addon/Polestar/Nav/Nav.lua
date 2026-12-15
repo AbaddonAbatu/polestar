@@ -3,8 +3,8 @@
 -- bridges all read from here. Contract: docs/ARCHITECTURE.md, "Nav".
 --
 -- All geometry is done in world yards from Polestar.Compat: wx grows north,
--- wy grows west, facing 0 is north and grows counter-clockwise. A target is
--- converted to world space once (honouring its map frame, so Era-frame guide
+-- wy grows west, facing 0 is north and grows counter-clockwise. We map a target
+-- to world space once (honouring its map frame, so Era-frame guide
 -- coordinates land in the right place on reworked Forever maps) and every
 -- distance and bearing after that is plain vector maths.
 --
@@ -876,6 +876,7 @@ local function sample(ux, uy, uc, pf)
 	end
 
 	local T = Nav.travel
+	if T and T.CheckingBorder and T.CheckingBorder() then return "routing" end
 	if T and T.Active and T.Active() then
 		local mode, ac, ax, ay, left = T.Aim(pc, px, py)
 		-- The leg's walk still to come: straight to the leg's end meanwhile.
