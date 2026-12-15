@@ -421,6 +421,29 @@ test('shipped crossings: from north Mulgore to Grimtotem Post the walk goes thro
 	assert.ok(legs.every((l) => l.kind === 'walk' && (l.to.map === 1412 || l.to.map === 1442)), legText(legs));
 });
 
+// Mulgore 41.13,12.75 live, on the trail to the Cozy Sleeping Bag's path into the hills.
+// The old pass is still useful farther south, but walking back to it here costs a detour.
+test('walkers on the northern trail between Mulgore and Stonetalon keep going in both directions (#6498)', () => {
+	const { emitted } = runAddon({ script: plannerLua() + `
+		local function cross(map, wx, wy, target, tx, ty)
+			local legs = ns.Nav.PlanRoute({
+				c = 1, wx = wx, wy = wy, map = map, faction = 2, speed = 7,
+				target = { c = 1, wx = tx, wy = ty, map = target },
+			})
+			local first = legs[1]
+			emit({ first.kind, first.to.map, first.to.wx, first.to.wy })
+		end
+		cross(1412, -256.35, -52.04, 1442, 1213.65, 760.22)
+		cross(1442, -257.9, -79.7, 1412, -305.2, 100)
+	` });
+	assert.equal(emitted.length, 2);
+	for (const [i, [kind, map, wx, wy]] of emitted.entries()) {
+		assert.equal(kind, 'walk');
+		assert.equal(map, i === 0 ? 1442 : 1412, 'head straight to the far side');
+		assert.ok(Math.abs(wx + 260) < 30 && (i === 0 ? wy < -66 : wy > -66), 'stay on the trail across the border');
+	}
+});
+
 // #5993: Blackmaw Hold's entrance in northern Azshara (1447 @35.0,23.5) lies under a ridge whose 2D walking-map
 // chunk ZoneAt tags as Winterspring (1452). No crossing or open border connects Azshara and Winterspring, so
 // mapZoneOf must keep the target in Azshara instead of letting an unpriced walk from the Winterspring-Hyjal
@@ -459,8 +482,35 @@ test('a target whose walking-map chunk lies in an unconnected neighbouring zone 
 		})
 		emit({ bmh = bmh, kargathN = #(kargath or {}), kargathKind = kargath and kargath[1] and kargath[1].kind })
 	` });
-	assert.deepEqual(out.bmh, ['fly:64', 'walk:1447', 'portal:1447', 'walk:1447']);
+	// With Xylem's Tower marked as a height-bounded area (#5879), Sanath Lim-yo's teleport up no longer bridges
+	// onto ground walks to Blackmaw Hold, so the route walks directly from Talrendis Point.
+	assert.deepEqual(out.bmh, ['fly:64', 'walk:1447']);
 	assert.deepEqual([out.kargathN, out.kargathKind], [1, 'walk']);
+});
+
+// #5063 (gidi_): at the Summit of Eternity in Mount Hyjal (2482 @69.26,44.74) heading for Tirisfal Glades,
+// a Horde player who knows Mount Hyjal's flight masters must fly out of Summit of Eternity (559 -> 3242 -> 53 -> 23)
+// rather than walking over the mountain straight to Valormok in Azshara (what happened while Mount Hyjal was still
+// wild before its Winterspring crossing landed).
+test('from Summit of Eternity in Mount Hyjal, Horde flies out of Summit of Eternity instead of walking to Valormok (#5063)', () => {
+	const { emitted: [out] } = runAddon({ script: plannerLua() + `
+		local known = {}
+		for _, id in ipairs({48, 55, 42, 77, 25, 53, 30, 40, 79, 69, 23, 80, 38, 61, 559, 29, 3242, 22, 44, 58}) do
+			known[id] = true
+		end
+		local legs = Polestar.Nav.PlanRoute({
+			c = 1, map = 2482, wx = 5268.6, wy = -3328.3, z = 1654,
+			target = { c = 0, map = 1420, wx = 1850, wy = -1300, label = "Fire Plume Forged" },
+			faction = 2, level = 60, speed = 12.04, known = known,
+		})
+		emit({
+			firstKind = legs and legs[1] and legs[1].kind,
+			firstTo = legs and legs[1] and legs[1].to and legs[1].to.id,
+			flyFrom = legs and legs[2] and legs[2].from and legs[2].from.id,
+			flyTo = legs and legs[2] and legs[2].to and legs[2].to.id,
+		})
+	` });
+	assert.deepEqual(out, { firstKind: 'walk', firstTo: 559, flyFrom: 559, flyTo: 23 });
 });
 
 // #6210: from inside Azshara, both alive (with Sanath/Azshara Tower cached and start unmeasured) and ghost
@@ -497,6 +547,58 @@ test('Blackmaw Hold entrance route stays a direct walk from Azshara alive and as
 	` });
 	assert.deepEqual(out.alive, ['walk:1447']);
 	assert.deepEqual(out.ghost, ['walk:1447']);
+});
+
+test('Azshara Xylem\'s Tower crossing area matches TravelData.lua (#5879)', () => {
+	const azshara = { c: 1, top: 5341.667, bottom: 1960.417, left: -3277.083, right: -8347.916 };
+	const tower = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'crossings.json'), 'utf8')).areas.find((a) => a.id === 'xylems-tower');
+	assert.ok(tower, 'xylems-tower area entry exists in data/crossings.json');
+	const azFrames = new Frames({ ...readFix('map-frames.json').era, 1447: azshara }, { ...readFix('zones.json'), 1447: { name: 'Azshara', type: 3 } });
+	const set = validateCrossings({ schema: 1, areas: [tower] }, azFrames);
+	assert.deepEqual(set.errors, []);
+	assert.deepEqual(
+		validateCrossings({ schema: 1, areas: [{ ...tower, z: undefined }] }, azFrames).errors,
+		['areas[0] (xylems-tower): target must be true or false and requires z'],
+	);
+	const generated = crossingsLua(set, azFrames, { complete: true, live: {} }).find((line) => line.includes('id = "xylems-tower"'));
+	assert.ok(generated, 'crossingsLua generates the xylems-tower line');
+	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
+});
+
+test('Azshara ground routes cannot walk up the cliff to Nyrill on Xylem\'s Tower (#5879)', () => {
+	const { emitted: [routes] } = runAddon({ script: plannerLua() + `
+		local N = ns.Nav
+		local function route(from, to)
+			local p = { c = 1, map = 1447, wx = from.wx, wy = from.wy, z = from.z, target = to, faction = 1, speed = 11.2 }
+			local steps = {}
+			for _, leg in ipairs(N.PlanRoute(p) or {}) do
+				steps[#steps + 1] = leg.transport and leg.transport.id or leg.kind
+			end
+			return steps
+		end
+		local uneLe = { c = 1, map = 1447, wx = 4729.6, wy = -4467.7, z = 100, label = "Unele" }
+		local xylem = { c = 1, map = 1447, wx = 3982, wy = -4760.5, z = 304.8, label = "Archmage Xylem" }
+		local southGround = { wx = 2954.8, wy = -4234.8, z = 94 }
+		local onTower = { wx = 3982, wy = -4760.5, z = 304.8 }
+		emit({
+			groundToGround = route(southGround, uneLe),
+			groundToTower = route(southGround, xylem),
+			towerToGround = route(onTower, uneLe),
+			towerArea = N.travel.ZoneOf(1447, 1, 3778, -4612, false, 227.3),
+			groundZone = N.travel.ZoneOf(1447, 1, 3648, -4702.7, false, 121.1),
+			cliffFootPoint = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false, 166.5),
+			cliffFootNoZ = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false),
+			plateauTargetNoZ = N.travel.ZoneOf(1447, 1, 3982, -4760.5, true),
+		})
+	` });
+	assert.deepEqual(routes.groundToGround, ['walk']);
+	assert.deepEqual(routes.groundToTower, ['walk', 'portal-azshara-tower', 'walk']);
+	assert.deepEqual(routes.towerToGround, ['walk', 'portal-azshara-tower-down', 'walk']);
+	assert.equal(routes.towerArea, 'xylems-tower');
+	assert.equal(routes.groundZone, 1447);
+	assert.equal(routes.cliffFootPoint, 1447);
+	assert.equal(routes.cliffFootNoZ, 1447);
+	assert.equal(routes.plateauTargetNoZ, 'xylems-tower');
 });
 
 test('Blasted Lands coastal strip area matches TravelData.lua and overland routes use the road pass (#6481, #6444)', () => {

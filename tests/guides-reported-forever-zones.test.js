@@ -537,6 +537,17 @@ test('Valanaar (Alliance): listen to Alvarion before hunting the skyhoppers', { 
 	assert.ok(take < story && story < at(list, 'skyhoppers', is('kill', 93949)));
 });
 
+// #6318 (Maazias): Blood Tithe (92679) completes at Aamelia Windfield without ticking Alvarion Windfield's story
+// line (oi2); players' recordings show nearly half of players hand in 92679 without ticking oi2, so both factions'
+// Zephras Isle guides keep that talk goal optional instead of holding up the step.
+test('Zephras Isle (#6318): Alvarion Windfield story on Blood Tithe (92679) is optional for both factions', { skip }, () => {
+	for (const guide of [ZEPHRAS_ALLIANCE, ZEPHRAS_HORDE]) {
+		const list = goals(guide);
+		const story = list[at(list, `${guide}: Alvarion story`, (g) => g.t === 'talk' && g.quest === 92679 && g.oi === 2)].goal;
+		assert.equal(story.optional, true, `${guide}: talk 252448 quest 92679.2 must be optional`);
+	}
+});
+
 
 // Final route review 0.3.6: the group branch's WANTED: Vulgara the Insatiable (93318) was handed to Danarii Bellowveil
 // after Valanaar's inn, a walk back north-west to Shen'dar and south-east again. It goes to her on the Shen'dar stop
@@ -1499,6 +1510,22 @@ describe('shared-zones: Mount Hyjal and Shen\'dralas', () => {
 	});
 });
 
+
+// #6298 (Geekmandem, 4.5.2 Beta): Ombassa (King of the Wild Plains, 95986 Alliance / 96105 Horde) must be
+// summoned with Tallstrider Call (271779) at the clearing before Ombassa's Hide can drop.
+test('forever/riverglades: Ombassa adds use 271779 and tip records in data/guide-fixes.json (#6298)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const [quest, guide] of [
+		[95986, 'forever/alliance/40-50/01b-riverglades'],
+		[96105, 'forever/horde/40-50/01b-riverglades'],
+	]) {
+		const row = fixes.find((f) => f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.rows);
+		assert.ok(row, `${quest}: rows record exists in data/guide-fixes.json`);
+		assert.deepEqual(row.rows.before, [`use 271779 quest ${quest}.1 @59.6,53.6`]);
+		const tip = fixes.find((f) => f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.tip);
+		assert.ok(tip && /Tallstrider Call/.test(tip.tip), `${quest}: tip record explains Tallstrider Call`);
+	}
+});
 
 // #5664 (Malifax, 0.4.4.2) and #6368 (Roji, 0.4.5.2): Darkwhisper Gorge into Mount Hyjal is lined with level 57-61
 // elite demons. Evie Whirlbrew (11188) in Everlook offers Shroud of the Winter Wilds (92859, minLevel 55; repeatable

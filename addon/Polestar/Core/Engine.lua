@@ -2507,7 +2507,11 @@ function Own.goneIn(g, j, goal)
 	local all = ns.CharState().gone
 	local mine = type(all) == "table" and all[g.id]
 	if not mine then return false end
-	local e = mine[Own.stepKeys(g)[j]]
+	local e = mine[Own.passKeys(g)[j]]
+	if not e then
+		local base = Own.baseKey(g, j)
+		e = base and mine[base]
+	end
 	if e == true then return true end
 	return type(e) == "table" and e[Own.goalId(goal)] == true
 end
@@ -3680,6 +3684,9 @@ local function pickFor(goal)
 			-- every other choice, other continents included.
 			local zoneMin = not farm and zoneLevels and zoneLevels(c.map)
 			if zoneMin and zoneMin > (player.level or 1) + 10 then tier[c] = tier[c] + 2 end
+			-- Desolace's Gizelton Caravan vendors (Vendor-Tron 1000, Super-Seller 680) despawn on the road (#5213):
+			-- always come after every permanent vendor.
+			if not farm and (c.npc == 12245 or c.npc == 12246) then tier[c] = tier[c] + 4 end
 			cost[c] = line or ((here and c.map == here.map) and 0 or Own.UNMEASURED)
 		end
 	end
@@ -5309,6 +5316,7 @@ end
 -- which the game does not count, does not tick it. Without `oi` the talk
 -- counts. (On Own: the main chunk is at 200 locals.)
 function Own.talkCounts(goal)
+	if goal.talkFor then return Compat().IsOnQuest(goal.talkFor) end
 	local q, oi = goal.quest, goal.oi
 	if not (q and oi) then return true end
 	local C = Compat()
@@ -6500,6 +6508,9 @@ function Own.goalDoneLive(s, g, goal)
 		-- (Own.talkCounts).
 		return objectiveState(goal)
 	elseif t == "talk" or t == "train" or t == "vendor" then
+		-- A talk before handing a quest in (`talkFor`, Lookup: Stormwind Rendezvous's Squire Rowe, #5836):
+		-- done once the quest is handed in; before that, talking to the NPC while holding the quest latches it.
+		if t == "talk" and goal.talkFor and questDone(goal.talkFor) then return true end
 		-- Interactions during the step are stored as check-offs (see latch).
 		return false
 	elseif t == "task" then
@@ -9176,7 +9187,9 @@ function Own.useCompanion(s, g)
 	local goal = step.goals[g]
 	if goal.t ~= "use" or not goal.quest or not goal.oi or Own.isSearch(goal) then return nil end
 	for j, other in ipairs(step.goals) do
-		if j ~= g and other.quest == goal.quest and other.oi == goal.oi and Own.FIELD[other.t] and Own.isField(other)
+		if j ~= g and other.quest == goal.quest
+			and ((other.oi == goal.oi and Own.FIELD[other.t] and Own.isField(other))
+				or (goal.escort and other.t == "complete"))
 			and goalApplies(other) and not unavailableFor(other) and not Own.goalSkipped(s, j) then
 			return j
 		end
@@ -9457,10 +9470,13 @@ function Own.escortUnderway()
 	local C, found = Compat(), nil
 	for _, e in ipairs(layoutOf(guide).escortWork) do
 		local goal = e.goal
-		if (not found or e.s == computed) and C.IsOnQuest(goal.quest) and goalApplies(goal) and not Own.failedQuest(goal.quest)
-			and not goalDone(e.s, e.g, goal) and (e.s == computed or Own.escortWalking(goal.quest)) then
+		local live = e.s == computed
+		local better = not found or (live and found.s ~= computed)
+			or ((live or found.s ~= computed) and found.goal.t == "use" and goal.t ~= "use")
+		if better and C.IsOnQuest(goal.quest) and goalApplies(goal) and not Own.failedQuest(goal.quest)
+			and not goalDone(e.s, e.g, goal) and (live or Own.escortWalking(goal.quest)) then
 			found = e
-			if e.s == computed then break end
+			if live and goal.t ~= "use" then break end
 		end
 	end
 	if not found then return nil end
@@ -10315,6 +10331,84 @@ function Own.stepKeys(g)
 	return keys
 end
 
+-- Added and passed work belongs to the character's faction. Two steps with the same
+-- goals, one for each faction, have one historical shape key. A pass recorded under
+-- that ambiguous key could have come from the other copy (#5655). Keep future passes
+-- for each copy separately, without changing the keys that existing saves match by.
+Own.passKeysCache = setmetatable({}, { __mode = "k" })
+function Own.passKeys(g)
+	local cached = Own.passKeysCache[g]
+	if cached then return cached end
+	local keys = Own.stepKeys(g)
+	local first, sides = {}, {}
+	for j, key in ipairs(keys) do
+		local factions = g.steps[j].only and g.steps[j].only.factions
+		local side = factions and #factions == 1 and factions[1]
+		if first[key] == nil then
+			first[key] = side and j or false
+		elseif first[key] and side and g.steps[first[key]].only.factions[1] ~= side then
+			sides[key] = true
+			first[key] = false
+		else
+			first[key], sides[key] = false, nil
+		end
+	end
+	local result = keys
+	local function qualify(j, side)
+		if result == keys then
+			result = {}
+			for i, key in ipairs(keys) do result[i] = key end
+		end
+		result[j] = keys[j] .. ":" .. side
+	end
+	for j, key in ipairs(keys) do
+		if sides[key] then qualify(j, g.steps[j].only.factions[1]) end
+	end
+	-- Planning can omit one copy, or remove some of its goals. Its pass still
+	-- belongs to the same faction as its original step's.
+	if g.base and g.fromBase then
+		local base, passes = Own.stepKeys(g.base), Own.passKeys(g.base)
+		if passes ~= base then
+			for b, j in pairs(g.fromBase) do
+				if passes[b] ~= base[b] then qualify(j, g.base.steps[b].only.factions[1]) end
+			end
+		end
+	end
+	Own.passKeysCache[g] = result
+	return result
+end
+
+-- Move passes from a single old step to its two faction variants. An older
+-- save already containing both variants may instead hold the pass assigned
+-- to the wrong copy: neither side can safely use that unqualified mark.
+-- A later guide can also turn a pair back into a single shared step.
+function Own.restoreFactionPasses(g, old, set)
+	if type(set) ~= "table" or not next(set) or type(old) ~= "table" then return end
+	local keys, passes = Own.stepKeys(g), Own.passKeys(g)
+	local side = (player or Compat().GetPlayerInfo()).faction
+	if not side then return end
+	local scoped = false
+	for key in pairs(set) do
+		if type(key) == "string" and key:match("^%d+:") then scoped = true break end
+	end
+	if not scoped and keys == passes then return end
+	local changed = false
+	for j, key in ipairs(keys) do
+		if passes[j] ~= key and set[key] then
+			local count = 0
+			for _, previous in ipairs(old) do if previous == key then count = count + 1 end end
+			if count == 1 then set[key .. ":" .. side] = set[key] end
+			set[key] = nil
+			changed = true
+		elseif passes[j] == key and scoped and set[key .. ":" .. side] then
+			set[key] = set[key .. ":" .. side]
+			set[key .. ":" .. side] = nil
+			changed = true
+		end
+	end
+	return changed
+end
+
 -- Saves from before training details were recorded still match by key alone.
 function Own.trainingMatches(old, new, i, j)
 	return not old or not new or not old[i] or not new[j] or old[i] == new[j]
@@ -10998,6 +11092,11 @@ local function checkShape(g)
 	if type(s.ownShapes) ~= "table" then s.ownShapes = {} end
 	local h = shapeOf(g)
 	local stored = s.shapes[g.id]
+	local oldKeys = s.stepKeys[g.id]
+	if Own.restoreFactionPasses(g, oldKeys, type(s.gone) == "table" and s.gone[g.id]) then Own.goneGen = Own.goneGen + 1 end
+	Own.restoreFactionPasses(g, oldKeys, type(s.added) == "table" and s.added[g.id])
+	local before = type(s.passedBefore) == "table" and s.passedBefore[g.id]
+	if type(before) == "table" then Own.restoreFactionPasses(g, oldKeys, before.gone) end
 	local oldTraining = type(s.trainDetails) == "table" and s.trainDetails[g.id]
 	local training = Own.trainingCache[g]
 	-- Replacing one rank with another can leave the old shape and keys identical.
@@ -11185,7 +11284,19 @@ function Own.noteAdded(g, map, old)
 	end
 	Own.carryGone(g, s.passedBefore[g.id], old, changed, parts)
 	local mine = s.added[g.id] or {}
-	local keys = Own.stepKeys(g)
+	local keys = Own.passKeys(g)
+	-- Splitting a retained step by faction keeps its work for both sides, even
+	-- though only one copy pairs with the save's single step in the sequence.
+	local shapeKeys = Own.stepKeys(g)
+	if keys ~= shapeKeys then
+		local retained = {}
+		for j in pairs(kept) do
+			if keys[j] ~= shapeKeys[j] then retained[shapeKeys[j]] = true end
+		end
+		for j, key in ipairs(shapeKeys) do
+			if keys[j] ~= key and retained[key] then kept[j] = true end
+		end
+	end
 	-- Quest goals an earlier release had optional only that block now
 	-- (forge guide legacy-steps' `required`): a player may have passed them, so in
 	-- a kept step too they count as added (Wetlands 98216, Hillsbrad 98283).
@@ -11265,10 +11376,10 @@ end
 function Own.carryGone(g, before, old, changed, parts)
 	local gone = before and before.gone
 	if type(gone) ~= "table" then return end
-	local keys, kept = Own.stepKeys(g), {}
-	for j, key in ipairs(keys) do kept[key] = true end
+	local keys, kept = Own.passKeys(g), {}
+	for _, key in ipairs(Own.stepKeys(g)) do kept[key] = true end
 	for k, c in pairs(changed) do
-		local e = gone[old[k]]
+		local e = gone[old[k]] or (player and player.faction and gone[old[k] .. ":" .. player.faction])
 		if e ~= nil and not kept[old[k]] then
 			local passed = {}
 			if e == true then
@@ -11311,14 +11422,14 @@ function Own.baseKey(g, j)
 		Own.baseIndexCache[g] = inv
 	end
 	local b = inv[j]
-	return b and Own.stepKeys(g.base)[b] or nil
+	return b and Own.passKeys(g.base)[b] or nil
 end
 
 -- Step j of the loaded guide in set `set` (step key -> true | { goal id =
 -- true }): its entry by its own key or its guide-as-registered step's, or nil.
 function Own.stepIn(set, j)
 	if not set then return nil end
-	local e = set[Own.stepKeys(guide)[j]]
+	local e = set[Own.passKeys(guide)[j]]
 	if e then return e end
 	local bk = Own.baseKey(guide, j)
 	return bk and set[bk] or nil
@@ -11473,7 +11584,7 @@ function Own.passAdded()
 		return goal.t ~= "accept" and isQuestGoal(goal) and C.IsOnQuest(goal.quest) and not later[goal.quest] and not goalDone(j, g, goal)
 	end
 	local gone, behind = {}, {}
-	local keys = Own.stepKeys(guide)
+	local keys = Own.passKeys(guide)
 	local function note(j, entry)
 		gone[keys[j]] = entry
 		local bk = Own.baseKey(guide, j)
@@ -19568,17 +19679,15 @@ function Own.hereBuild()
 	Own.hereFlyBuild(active and pc or nil)
 	Own.hereGatherBuild(fullPc)
 	Own.hereVendorBuild(fullPc, live)
-	local tabChanged = Own.hereTabBuild(fullPc)
-	if active then
-		-- Collected in one go, as a step's view is built: each goal's done
-		-- answer once (Own.doneMemo), however many lines and checks ask it.
-		local fresh = not Own.doneMemo
-		if fresh then Own.doneMemo = {} end
-		local ok, got = pcall(Own.hereCollect, list, live, pc)
-		if fresh then Own.doneMemo = nil end
-		if not ok then error(got, 0) end
-		n = got
-	end
+	local fresh = not Own.doneMemo
+	if fresh then Own.doneMemo = {} end
+	local ok, tabChanged, got = pcall(function()
+		local tc = Own.hereTabBuild(fullPc)
+		return tc, active and Own.hereCollect(list, live, pc) or 0
+	end)
+	if fresh then Own.doneMemo = nil end
+	if not ok then error(tabChanged, 0) end
+	n = got
 	Own.hereAllN = n
 	local hq = Own.hereQuests
 	for k in pairs(hq) do hq[k] = nil end
@@ -19927,6 +20036,39 @@ function Own.hereDistance(e, c, px, py)
 		end
 		e.seen = seen
 		if seen and not (best and best <= Own.HERE_SEEN) then best = Own.HERE_SEEN end
+		return best
+	end
+	if e.kind == "tab" then
+		-- Other-tab item lines can span multiple spots and stay active while a
+		-- dropping creature is seen nearby, matching Own.hereTabTick so they do
+		-- not drop out on the next poll and chime again every few seconds (#6222).
+		local where, at = e.where, nil
+		for i = 1, where and #where or 0 do
+			local gc, gx, gy = goalWorld(where[i])
+			if gc == c then
+				local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
+				if not best or d < best then best, at = d, where[i] end
+			end
+		end
+		if not best then return nil end
+		if at and (at.map ~= goal.map or at.x ~= goal.x or at.y ~= goal.y or at.f ~= goal.f) then
+			goal.map, goal.x, goal.y, goal.f = at.map, at.x, at.y, at.f
+			worldOf[goal] = nil
+			local N = ns.Names
+			local npc = (N and N.Npc and N.Npc(at.npc)) or at.npcName or false
+			if npc ~= e.npc then e.npc, e.view = npc, false end
+		end
+		local npcs, seen = e.npcs, false
+		if npcs and at then
+			for i = 1, #npcs do
+				if Own.hereSaw(npcs[i]) then
+					seen = true
+					break
+				end
+			end
+		end
+		e.seen = seen
+		if seen and best > Own.HERE_SEEN then best = Own.HERE_SEEN end
 		return best
 	end
 	local gc, gx, gy = goalWorld(goal)
@@ -21198,6 +21340,24 @@ function Own.hereTabBuild(c)
 		local top = (player.level or 1) + Own.HERE_MOBS_ABOVE
 		Own.hereTabBuilt = Own.hereTabBuilt + 1
 		local built, was, N = Own.hereTabBuilt, loaded, ns.Names
+		local activeItems
+		local activeTab = was or tabs[activeIndex]
+		local activeLive = activeTab and (activeTab == was and computed or activeTab.computed)
+		if activeTab and activeLive then
+			use(activeTab)
+			activeItems = {}
+			local steps = guide.steps
+			for s = activeLive, #steps do
+				local step = steps[s]
+				if stepApplies(step) and not isSkipped(s) then
+					for g, goal in ipairs(step.goals) do
+						if goal.t == "collect" and goal.item and goalApplies(goal) and not Own.goalSkipped(s, g) and not goalDone(s, g, goal) then
+							activeItems[goal.item] = true
+						end
+					end
+				end
+			end
+		end
 		for i = 1, #tabs do
 			local t = tabs[i]
 			if i ~= activeIndex and t.computed then
@@ -21205,7 +21365,7 @@ function Own.hereTabBuild(c)
 				local s = computed
 				local step = guide.steps[s]
 				for g, goal in ipairs(step and step.goals or NONE) do
-					if goal.t == "collect" and goal.item then
+					if goal.t == "collect" and goal.item and not (activeItems and activeItems[goal.item]) then
 						local status, have, need = goalStatus(s, g, goal, true)
 						local e = status == "active" and Own.hereTabOf(guide.id, goal.item)
 						local where, npcs
@@ -24516,7 +24676,7 @@ function Own.noteMovedBehind(anchor)
 	local s = ns.CharState()
 	if type(s.added) ~= "table" then s.added = {} end
 	local mine = s.added[guide.id] or {}
-	local keys = Own.stepKeys(guide)
+	local keys = Own.passKeys(guide)
 	for j = 1, anchor - 1 do
 		if not guide.steps[j].feeder then
 			mine[keys[j]] = true

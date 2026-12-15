@@ -251,12 +251,29 @@ end
 -- Blackrock Spire's, though its one objective is placed outside it), or an
 -- objective takesGroup reads as a group's.
 local GROUP_KINDS = { dungeon = "dungeon", raid = "raid", ["group-elite"] = "group" }
+
+-- A quest can be on a dungeon's page because it starts inside, even though
+-- everything after accepting it is a placed event and hand-in in another zone.
+local function outdoorEvent(rec, pageQuest)
+	local start, finish = pageQuest and pageQuest.start, pageQuest and pageQuest.finish
+	if not (rec and rec.kind == "solo" and start and start.inside and finish
+		and finish.inside == false and finish.map and finish.x and finish.y) then return false end
+	local objectives = rec.objectives or {}
+	if #objectives == 0 then return false end
+	for _, o in ipairs(objectives) do
+		if o.type ~= "event" or o.map ~= finish.map or not (o.x and o.y) then return false end
+	end
+	return true
+end
+
 local function groupKind(q, rec)
 	local D = ns.Dungeons
 	local mark = D and D.QuestMark and D.QuestMark(q)
 	local d = mark and not mark.quest and not mark.breadcrumb and D.Get and D.Get(mark.key) or nil
 	local k = rec and GROUP_KINDS[rec.kind]
-	if not k and mark and not mark.quest and not mark.breadcrumb then k = (d and d.kind == "raid") and "raid" or "dungeon" end
+	if not k and mark and not mark.quest and not mark.breadcrumb and not outdoorEvent(rec, D.Quest and D.Quest(mark.key, q)) then
+		k = (d and d.kind == "raid") and "raid" or "dungeon"
+	end
 	if not k and takesGroup(q, rec) then k = "group" end
 	if not k then return nil end
 	return k, k ~= "group" and d and d.name or nil
@@ -412,7 +429,7 @@ local function questRow(q, from, p, details)
 		end
 		return D.InsideEntrance(kind, id)
 	end
-	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inside = inside, entrances = inside and true or nil })
+	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inLog = true, inside = inside, entrances = inside and true or nil })
 	for _, g in ipairs(built and built.goals or {}) do
 		if g.t ~= "accept" and g.t ~= "note" then
 			g.title = title

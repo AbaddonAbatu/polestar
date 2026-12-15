@@ -3782,6 +3782,19 @@ test("forever/horde/30-40/04-dustwallow-marsh.guide: Fitz's report: the Invader 
 	);
 });
 
+// #5824: Gahz'ridian (3161) mounds reveal the next one nearby when dug. Assert both faction tip overrides in
+// data/guide-fixes.json state this without adding imperative verbs.
+test('data/guide-fixes.json: Gahz\'ridian (3161) tips note that digging one mound reveals the next (#5824)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const id of ['5824-gahzridian-mound-chain-horde', '5824-gahzridian-mound-chain-alliance']) {
+		const rec = fixes.find((f) => f.id === id);
+		assert.ok(rec, `missing ${id}`);
+		assert.equal(rec.at && rec.at.quest, 3161);
+		assert.match(rec.tip || '', /next appears nearby/i);
+		assert.doesNotMatch(rec.tip || '', /(?:^|[.!?]\s+)(dig|pick|equip|use|click)\b/i, `${id} keeps tip declarative`);
+	}
+});
+
 // #6328 (jerge, 0.4.5.2 Beta): Shadow Hold bosses (A Final Blow 5242, Rakaiah 5204) wait inside the Shadow Hold
 // cave in Jaedenar (Felwood), so steps entering from outside lead to the cave mouth (35.12,60.09) first.
 test('Shadow Hold cave steps lead to the Shadow Hold entrance first (#6328)', () => {

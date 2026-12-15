@@ -1132,7 +1132,53 @@ fn a_target_whose_walking_map_chunk_lies_in_an_unconnected_neighbouring_zone_sta
 		end
 		emit(out)"#,
 	);
-	assert_eq!(out, json!(["fly:64", "walk:1447", "portal:1447", "walk:1447"]));
+	// With Xylem's Tower marked as a height-bounded area (#5879), Sanath Lim-yo's teleport up no longer bridges
+	// onto ground walks to Blackmaw Hold, so the route walks directly from Talrendis Point.
+	assert_eq!(out, json!(["fly:64", "walk:1447"]));
+}
+
+// #5879, #5784: ground routes in Azshara and Felwood must not route up the cliff to Nyrill's downward teleport on
+// Xylem's Tower plateau, while a player up on Xylem's Tower (z inside 200..350) still routes down via Nyrill.
+#[test]
+fn azshara_ground_routes_never_walk_up_the_cliff_to_nyrill_on_xylems_tower_5879() {
+	let out = run_raw(
+		r#"
+		local N = Polestar.Nav
+		local function route(from, to)
+			local p = { c = 1, map = from.map, wx = from.wx, wy = from.wy, z = from.z, target = to, faction = 1, speed = 11.2 }
+			local steps = {}
+			for _, leg in ipairs(N.PlanRoute(p) or {}) do
+				steps[#steps + 1] = leg.transport and leg.transport.id or leg.kind
+			end
+			return steps
+		end
+		local uneLe = { c = 1, map = 1447, wx = 4729.6, wy = -4467.7, z = 100, label = "Unele" }
+		local ogtinc = { c = 1, map = 1447, wx = 3926.1, wy = -5422.7, z = 100, label = "Ogtinc" }
+		local xylem = { c = 1, map = 1447, wx = 3982, wy = -4760.5, z = 304.8, label = "Archmage Xylem" }
+		local southGround = { map = 1447, wx = 2954.8, wy = -4234.8, z = 94 }
+		local felwood = { map = 1448, wx = 5979, wy = -1539, z = 100 }
+		local onTower = { map = 1447, wx = 3982, wy = -4760.5, z = 304.8 }
+		emit({
+			groundToGround = route(southGround, uneLe),
+			felwoodToAzshara = route(felwood, ogtinc),
+			groundToTower = route(southGround, xylem),
+			towerToGround = route(onTower, uneLe),
+			towerArea = N.travel.ZoneOf(1447, 1, 3778, -4612, false, 227.3),
+			groundZone = N.travel.ZoneOf(1447, 1, 3648, -4702.7, false, 121.1),
+			cliffFootPoint = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false, 166.5),
+			cliffFootNoZ = N.travel.ZoneOf(1447, 1, 3793.5, -4782.0, false),
+			plateauTargetNoZ = N.travel.ZoneOf(1447, 1, 3982, -4760.5, true),
+		})"#,
+	);
+	assert_eq!(out["groundToGround"], json!(["walk"]));
+	assert!(out["felwoodToAzshara"].as_array().is_some_and(|a| !a.is_empty() && a.iter().all(|s| s == "walk")), "felwoodToAzshara walks across zone crossings without Nyrill's teleport: {out}");
+	assert_eq!(out["groundToTower"], json!(["walk", "portal-azshara-tower", "walk"]));
+	assert_eq!(out["towerToGround"], json!(["walk", "portal-azshara-tower-down", "walk"]));
+	assert_eq!(out["towerArea"], "xylems-tower");
+	assert_eq!(out["groundZone"], 1447);
+	assert_eq!(out["cliffFootPoint"], 1447);
+	assert_eq!(out["cliffFootNoZ"], 1447);
+	assert_eq!(out["plateauTargetNoZ"], "xylems-tower");
 }
 
 // #6481, #6444: Blasted Lands' eastern Swamp-coast strip (including swamp-of-sorrows--blasted-lands-misty-reed-strand's
