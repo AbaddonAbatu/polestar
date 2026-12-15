@@ -192,6 +192,7 @@ local REACH = 5        -- yards: a blocking point, or the last one, is reached
 local WINDOW = 60      -- yards along the path the projection may look ahead
 local HYST = 4         -- yards: a later segment must be this much nearer to take over
 local ON = 1           -- yards: a player this near the point before a stop's spot stands on it (past it, for the stop rule)
+local LANDING = 0.1    -- yards: close enough to leave two coincident samples of the same landing
 local RADIUS = 35      -- yards from the player the aim may lie
 local AHEAD = 45       -- yards along the path the aim may lie past the projection
 local PAD = 20         -- yards: path points this close to the line to the aim lie on the way (a road's wiggles)
@@ -561,9 +562,15 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- the point between them: aiming on, not at their feet); any later one
 		-- (the far side of a hairpin) must be HYST yards nearer.
 		local need = (a == best + 1 or a <= passTo) and 0 or HYST
-		-- Map conversion can put a player 1e-10 yd short of a surveyed bend.
-		-- Yield to its adjacent piece at the vertex, never across a hairpin or a stop.
-		local atBend = xs.absoluteDry and a == best + 1 and abs(px - ax) < 1e-7 and abs(py - ay) < 1e-7
+		-- Map conversion can put a player 1e-10 yd short of a bend. Two
+		-- samples of the same landing have no length to project onto, so
+		-- once on it, take the adjacent piece even just short of the vertex.
+		local atBend = false
+		if a == best + 1 and (not stop or a < stop) then
+			local landing = len2 == 0 and a + 1 or (left[best] == left[a] and a)
+			local radius = landing and not floorChange(xs, ys, zs, landing) and LANDING or 1e-7
+			atBend = (px - ax)^2 + (py - ay)^2 <= radius * radius
+		end
 		if bestD == nil or d + need < bestD or atBend or (need == 0 and d == bestD and bestT == 1) then
 			best, bestD, bestT = a, d, t
 		end
@@ -659,6 +666,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	local r2 = RADIUS * RADIUS
 	local sx, sy, done = p0x, p0y, 0
 	local qx, qy, qAlong, qSeg -- the corridor's aim, its yards along the path past the projection and its segment
+	local hairpin = false
 	local open = false -- the aim stopped mid-path at RADIUS or AHEAD (not at a corner, a floor change or the end)
 	local from = idx    -- the first path point the corridor holds to (past a road's join, the points after it)
 	local joined = false
@@ -694,7 +702,11 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- smoothed over each point's neighbours (1-2-1), so the side-to-side
 		-- offsets cancel out. The last point it may reach (the goal's end,
 		-- `stop`'s whole point) and the corners of a sparse path stay where they are.
-		if j > 1 and j < whole and left[j - 1] - left[j] <= SHORT and left[j] - left[j + 1] <= SHORT then
+		-- Keep the tip of a switchback too. Averaging the two sides of the
+		-- Undercity ramp puts the turn on the approach, right under the player.
+		if j > 1 and j < whole and left[j - 1] - left[j] <= SHORT and left[j] - left[j + 1] <= SHORT
+			and (ex - xs[j - 1]) * (xs[j + 1] - ex) + (ey - ys[j - 1]) * (ys[j + 1] - ey)
+				>= -TURN * (left[j - 1] - left[j]) * (left[j] - left[j + 1]) then
 			ex = (xs[j - 1] + 2 * ex + xs[j + 1]) * 0.25
 			ey = (ys[j - 1] + 2 * ey + ys[j + 1]) * 0.25
 		end
@@ -714,6 +726,16 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			if budget < u then u = budget end
 			if u <= 0 then break end
 			local cx, cy = sx + dx * u, sy + dy * u
+			-- The far side of a tight switchback can fit inside PAD and line
+			-- up with the aim itself. Stop before a piece running back against
+			-- the approach (over 120 degrees) until the player rounds the bend.
+			-- Outdoors ignore wiggles shorter than the allowed corner cut.
+			-- Indoors even a few yards can be the next flight of stairs.
+			if qx and (not hill or (segLen >= CORNER_PAD and L >= CORNER_PAD))
+				and (xs[idx] - p0x) * dx + (ys[idx] - p0y) * dy < -TURN * L * (1 - bestT) * segLen then
+				hairpin = true
+				break
+			end
 			local corner = j > idx and not inCorridor(xs, ys, from, j - 1, p0x, p0y, cx, cy, PAD)
 			if not corner and j > idx and L >= SHORT then
 				-- Within PAD, but the path itself turns away from the line to the aim:
@@ -759,6 +781,10 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		local at = reachBack(S, reach, xs, ys, left, a, n, px, py, z, S.along, next - S.along, qAlong, qx, qy)
 		local far = S.along + qAlong
 		local want = at and (at < next and next or at > far and far or at)
+		-- With a wall between the two sides, stay on the approach right
+		-- up to the bend. Cutting inside can put the player nearer the
+		-- return leg while they are still on the wrong side of the wall.
+		if hairpin and at then want = next end
 		local wx, wy
 		if want then wx, wy = pointAlong(xs, ys, left, a, n, want) end
 		-- Within REACH of the player that is no aim (on a steep way down the grid's
@@ -778,6 +804,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			end
 		end
 		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE or REACH
+		if hairpin then rel = 0 end
 		local w2 = want and (wx - px) ^ 2 + (wy - py) ^ 2
 		if w2 and w2 > rel * rel then
 			S.reachHeld = want
