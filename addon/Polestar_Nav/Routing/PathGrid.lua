@@ -2479,21 +2479,113 @@ end
 local function traces(s)
  local out={}; for row in s:gmatch('[^\n]+') do local pts={}; local sep=row:find(':',1,true); local w=tonumber(row:sub(1,sep-1)); for x,y,h in row:sub(sep+1):gmatch('([%-%d.]+),([%-%d.]+),([%-%d.]+);') do pts[#pts+1]={tonumber(x),tonumber(y),tonumber(h)} end;out[#out+1]={w,pts} end;return out
 end
-local function projection(line,p,width)
- local best,at,bx,by,bz; for i=1,#line-1 do local a,b=line[i],line[i+1];local dx,dy=b[1]-a[1],b[2]-a[2];local dd=dx*dx+dy*dy; if dd>1e-10 then
- local t=max(0,min(1,((p.x-a[1])*dx+(p.y-a[2])*dy)/dd)); local x,y,z=a[1]+t*dx,a[2]+t*dy,a[3]+t*(b[3]-a[3]);local e=(x-p.x)^2+(y-p.y)^2
- if e<=(width+1e-7)^2 and abs(z-p.z)<=.35 and (not best or e<best) then best,at,bx,by,bz=e,i+t,x,y,z end end end
- return at,bx,by,bz
+local function onPiece(a, b, x, y, z, width)
+	if abs(x-a[1]) > abs(b[1]-a[1]) + width + 1e-7 or abs(y-a[2]) > abs(b[2]-a[2]) + width + 1e-7 then return end
+	local dx, dy = b[1] - a[1], b[2] - a[2]
+	local run = dx*dx + dy*dy
+	if run < 1e-10 then return end
+	local t = max(0, min(1, ((x-a[1])*dx + (y-a[2])*dy) / run))
+	local px, py, pz = a[1]+t*dx, a[2]+t*dy, a[3]+t*(b[3]-a[3])
+	local d = (px-x)^2 + (py-y)^2
+	if d <= (width+1e-7)^2 and abs(pz-z) <= .35 then return d, t, px, py, pz end
 end
+
+local function projection(line, p, width)
+	local best, at, bx, by, bz
+	for i = 1, #line - 1 do
+		local d, t, x, y, z = onPiece(line[i], line[i+1], p.x, p.y, p.z, width)
+		if d and (not best or d < best) then best, at, bx, by, bz = d, i+t, x, y, z end
+	end
+	return at, bx, by, bz
+end
+
+-- Within a surveyed doorway, only a straight piece qualifies. Both points
+-- must be on the same segment and its floor. A turn still needs its corner.
+function ns.doorSight(map, x, y, z, gx, gy, gz)
+	local doors = ns.doorways and ns.doorways[map]
+	if not doors then return false end
+	for _, door in ipairs(doors) do
+		for i = 1, #door.path - 1 do
+			local a, b = door.path[i], door.path[i+1]
+			if onPiece(a, b, x, y, z, door.width) and onPiece(a, b, gx, gy, gz, door.width) then return true end
+		end
+	end
+	return false
+end
+
+-- Keep both ends on one surveyed strip, including its turns in either direction.
+local function portion(map, path, width, a, b)
+	if not (a.z and b.z) then return end
+	local i, x, y, h = projection(path, a, width)
+	if not i then return end
+	local j, ex, ey, eh = projection(path, b, width)
+	if not j or abs(i-j) <= 1e-8 then return end
+	local line = { wet = 0 }
+	push(line, map, a.x, a.y, h)
+	push(line, map, x, y, h)
+	local step = i < j and 1 or -1
+	local k = i < j and floor(i) + 1 or math.ceil(i) - 1
+	while (j - k) * step > 0 do
+		push(line, map, path[k][1], path[k][2], path[k][3])
+		k = k + step
+	end
+	push(line, map, ex, ey, eh)
+	push(line, map, b.x, b.y, eh)
+	if #line >= 2 then return line end
+end
+
 local function bucket(x,y) return floor((17067-x)/64)*1024+floor((17067-y)/64) end
-local function strip(lines,map,a,b)
- if a.z==nil or b.z==nil then return end
- local rows=blob(lines,bucket(a.x,a.y),traces); if not rows then return end
- for _,row in ipairs(rows) do local w,l=row[1],row[2]; local i,x,y,h=projection(l,a,w); if i then local j,ex,ey,eh=projection(l,b,w); if j and abs(i-j)>1e-8 then
- local line={wet=0};push(line,map,a.x,a.y,h);push(line,map,x,y,h)
- if i<j then for k=floor(i)+1,math.ceil(j)-1 do push(line,map,l[k][1],l[k][2],l[k][3]) end else for k=math.ceil(i)-1,floor(j)+1,-1 do push(line,map,l[k][1],l[k][2],l[k][3]) end end
- push(line,map,ex,ey,eh);push(line,map,b.x,b.y,eh);if #line>=2 then return line,'strip' end end end end
+local function strip(lines, map, a, b)
+	if not (a.z and b.z) then return end
+	local rows = blob(lines, bucket(a.x, a.y), traces)
+	if not rows then return end
+	for _, row in ipairs(rows) do
+		local line = portion(map, row[2], row[1], a, b)
+		if line then return line, 'strip' end
+	end
 end
+
+-- A counter isn't a walkable destination. Even with reach, approach only a
+-- recorded target on that floor, from the last point on the customer side.
+local function counterStop(map, door, b)
+	if not (b.z and b.reach and b.reach > 0 and door.counter) then return end
+	local p = door.path[#door.path]
+	if (b.x-p[1])^2 + (b.y-p[2])^2 > b.reach^2 then return end
+	for _, q in ipairs(door.counter) do
+		if (b.x-q[1])^2 + (b.y-q[2])^2 <= door.width^2 and abs(b.z-q[3]) <= .35 then
+			return { map = map, x = p[1], y = p[2], z = p[3] }
+		end
+	end
+end
+
+-- An interior endpoint may join the graph only at this door's street end.
+-- Nearby points behind the entrance or on an overlapping level need a walk
+-- of their own. Further away, require the normal walk all the way to the door.
+function ns.doorWalk(map, a, b)
+	local doors = ns.doorways and ns.doorways[map]
+	if not doors or not (a.z or b.z) then return end
+	for _, door in ipairs(doors) do
+		local path, w = door.path, door.width
+		local stop = counterStop(map, door, b)
+		local dest = stop or b
+		local i = a.z and projection(path, a, w)
+		local j = dest.z and projection(path, dest, w)
+		if i and j then
+			return portion(map, path, w, a, dest), "local", stop
+		end
+		if (i or j) and (i or j) >= door.sill then
+			local anchor, sill, inside = path[1], path[door.sill], path[door.sill+1]
+			local q = i and b or a
+			local dx, dy = q.x - sill[1], q.y - sill[2]
+			if dx*dx + dy*dy < 32^2 and (not q.z or abs(q.z-anchor[3]) > .35
+				or dx*(inside[1]-sill[1]) + dy*(inside[2]-sill[2]) > 0) then return end
+			local p = { x = anchor[1], y = anchor[2], z = anchor[3] }
+			if i then return portion(map, path, w, a, p), "out" end
+			return portion(map, path, w, p, dest), "in", stop
+		end
+	end
+end
+
 -- Included inside LocalWalk.lua's private scope. Page offsets are zero based on disk.
 -- No joins across MCNK edges: the original chunks can have minute XY gaps.
 local quadUnit, chunkUnit = 25/6, 100/3
@@ -2945,6 +3037,7 @@ function ns.Path.FinalDrySight(map,x,y,z,gx,gy,gz)
  if not z or not gz or (x-gx)^2+(y-gy)^2>8^2 then return false end
  if map==oldMap and x==oldX and y==oldY and z==oldZ and gx==oldGX and gy==oldGY and gz==oldGZ then return lastClear end
  local a,b={x=x,y=y,z=z},{x=gx,y=gy,z=gz}
+ if ns.doorSight(map,x,y,z,gx,gy,gz) then return not ns.Path.FinalBodyBlocked(map,x,y,z,gx,gy,8,gz) end
  local before=unavailablePages
  local clear=true
  local line=ns.nativeTerrainWalk(map,a,b,true) or ns.astraSurfaceWalk(map,a,b,true)

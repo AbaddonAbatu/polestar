@@ -3608,7 +3608,11 @@ local function preferSupported(job, points, cost)
 	return line, price
 end
 
-local function runAny(job)
+local function runAny(job, graphOnly)
+	if not graphOnly then
+		local door, side, stop = ns.doorWalk(job.map, job.from, job.to)
+		if door then return Safe.throughDoor(job, door, side, stop) end
+	end
 	local line, cost = preferSupported(job, coarseAny(job))
 	-- A map-only caller has no player policy. A snapped departure still
 	-- cannot cross known masonry. Check the final line, after local detours.
@@ -3619,6 +3623,50 @@ local function runAny(job)
 			return nil, "unreachable"
 		end
 	end
+	return line, cost
+end
+
+-- A surveyed doorway meets the walking graph at one street point. Walk the
+-- ordinary route to that exact point, keep the surveyed turns in both directions
+-- and charge the added distance. A stop beside a counter remains a partial.
+function Safe.throughDoor(job, door, side, stop)
+	if stop and (job.costOnly or job.skipReport) then return nil, "unreachable" end
+	local a, b = door[1], door[#door]
+	-- The strip checked both supplied heights. Keep the exact caller positions
+	-- at its free ends, even when the map rounds the floor to a whole yard.
+	if side ~= "in" then a.z = job.from.z end
+	if side ~= "out" and not stop then b.z = job.to.z end
+	local line, cost, yards = localAnswer(job.map, a, b, job.profile, job.style, job.danger,
+		function() return door, "door" end)
+	if not line then return nil, "unreachable" end
+	if side ~= "local" then
+		local exit = side == "out"
+		local leg = {}
+		for key, value in pairs(job) do leg[key] = value end
+		if exit then leg.from = b else leg.to = a end
+		leg.costOnly = false
+		local path, price = runAny(leg, true)
+		job.ceilingHit, job.ceilingFloor, job.stopHit = leg.ceilingHit, leg.ceilingFloor, leg.stopHit
+		job.blockedReason, job.replan, job.vertices = leg.blockedReason, leg.replan, leg.vertices
+		if not path then return nil, price end
+		local joint, point = exit and path[1] or path[#path], exit and b or a
+		if leg.reached or leg.endMiss or not leg.yards or not joint or joint.x ~= point.x or joint.y ~= point.y
+			or not joint.z or abs(joint.z - point.z) > .35 then return nil, "unreachable" end
+		joint.detail = true
+		line.absoluteDry, path.absoluteDry = nil, nil
+		if exit then
+			for i = 2, #path do line[#line+1] = path[i]; tick() end
+			line.wet = path.wet
+		else
+			for i = 2, #line do path[#path+1] = line[i] end
+			line = path
+		end
+		cost, yards = cost + price, yards + leg.yards
+		job.avoided = leg.avoided
+	end
+	job.localWalk, job.endFloor, job.reached, job.yards = "door", line[#line].z, stop, yards
+	recordHubs(job, State(job.map).D.hubs, line, job.report or job.profile)
+	if job.costOnly then return cost end
 	return line, cost
 end
 
