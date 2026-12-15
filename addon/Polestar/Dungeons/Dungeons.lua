@@ -14,13 +14,13 @@
 --                                     ("missing", "disabled", "combat", ...), "nodata" (pack built without Dungeons)
 --   Dungeons.IsEnabled() ; Dungeons.Meta()
 --   Dungeons.List() -> { { key, name, kind, forever, minLevel, maxLevel, floor, players, playersMax,
---       map, zone, zoneName, entrance = { map, x, y, f, z? } | nil, quests = { A = n, H = n }, bosses = n,
+--       map, zone, zoneName, entrance = { map, x, y, f, z? } | nil, entranceNote, quests = { A = n, H = n }, bosses = n,
 --       attune = { A = n, H = n } } }   -- level order, no page decoded
 --       (name and zoneName in the client's language when it has them; map: the instance's Map id;
 --       floor: the level its run in the route starts at, the Codex's (its range's bottom or players'
 --       recorded entries, whichever is higher), minLevel without one; playersMax: the largest wing's
 --       group size where the wings differ, Upper Blackrock Spire's 10)
---   Dungeons.Get(key) -> { key, name, kind, forever, minLevel, maxLevel, floor, players, playersMax, map, zone, zoneName, entrance } | nil
+--   Dungeons.Get(key) -> { key, name, kind, forever, minLevel, maxLevel, floor, players, playersMax, map, zone, zoneName, entrance, entranceNote } | nil
 --   Dungeons.ForMap(mapID) -> key | nil   -- the dungeon or raid whose instance map that is (Compat.GetInstanceMapID)
 --   Dungeons.Entrance(key[, wings]) -> map, x, y, f | nil   -- this character's way in: where the instance has other doors
 --       open to both sides (Blackrock Mountain's), the one nearest the player (Get's and GuideTo's entrance too);
@@ -109,6 +109,7 @@ local sources = {} -- key -> page source (string)
 local openKey, openPage
 local attunementCache = {} -- the one decoded page
 local bestAt = {} -- key -> level | false (Dungeons.BestAt)
+local attuneFacts = {} -- key -> its page's attunements, names as the data has them (Dungeons.AttunementFacts)
 
 ---------------------------------------------------------------------------
 -- Registration and loading
@@ -120,7 +121,7 @@ function Dungeons.Register(group, a, b)
 	elseif group == "dungeon" then
 		if type(a) == "table" then for k, v in pairs(a) do summaries[k] = v end end
 		if type(b) == "table" then for k, v in pairs(b) do sources[k] = v end end
-		openKey, openPage, bestAt = nil, nil, {}
+		openKey, openPage, bestAt, attuneFacts = nil, nil, {}, {}
 	elseif group == "marks" then
 		-- The dungeon marks per side, as the Codex build wrote them (Dungeons/Mark.lua reads them).
 		if type(a) == "table" then Dungeons.marks = a end
@@ -251,7 +252,7 @@ end)
 -- The instance's name and its zone's in the client's language (Names: the
 -- names pack's Map.csv name, the client's map name), else the data's English.
 -- The entrance for this character: the Alliance's own way in (`A`, the
--- City of Dalaran) for an Alliance character, else the one way in; where the
+-- City of Dalaran) unless carrying the key to the shared grate; where the
 -- instance has other doors open to both sides (`doors`: Blackrock Mountain's
 -- Searing Gorge and Burning Steppes doors), the one nearest the player on
 -- their continent (#3348: a player in Burning Steppes was walked through the
@@ -265,9 +266,9 @@ local function ofWings(d, wings)
 	return w ~= nil and (w == wings or (type(wings) == "table" and wings[w] == true))
 end
 
-local function entranceOf(s, wings)
+local function entranceOf(key, s, wings)
 	local e = s.entrance
-	if e and e.A and ns.Compat.GetPlayerFaction() == "Alliance" then return e.A end
+	if e and e.A and ns.Compat.UseAllianceEntrance(key) then return e.A end
 	if not (e and type(e.doors) == "table" and e.doors[1]) then return e end
 	local only = wings ~= nil and ofWings(e, wings)
 	if wings ~= nil and not only then
@@ -322,16 +323,25 @@ function Dungeons.EnemyCapital(key, side)
 	return nil
 end
 
+local function entranceNote(key, s, e)
+	if key ~= "city-of-dalaran" or not e then return nil end
+	if e == s.entrance then
+		return L["Open the Sewer Grate with the Dalaran Sewer Key, then follow the pipe to the portal. One key opens it for the group."]
+	end
+	return L["Go down to the Underbelly and follow the sewer pipe in Cantrips & Crows to the portal."]
+end
+
 local function summary(key, s)
 	local N = ns.Names
 	local localised = N and N.Localised and N.Localised()
+	local entrance = entranceOf(key, s)
 	local zoneName = s.zoneName
 	if localised and s.zone then zoneName = ns.Compat.MapName(s.zone) or zoneName end
 	return {
 		key = key, name = (localised and s.map and N.Instance(s.map)) or s.name or key, kind = s.kind or "dungeon", forever = s.forever and true or false,
 		minLevel = s.minLevel, maxLevel = s.maxLevel, floor = s.floor or s.minLevel, players = s.players, playersMax = s.playersMax,
 		map = s.map, zone = s.zone, zoneName = zoneName,
-		entrance = entranceOf(s),
+		entrance = entrance, entranceNote = entranceNote(key, s, entrance),
 		quests = { A = s.quests and s.quests.A or 0, H = s.quests and s.quests.H or 0 }, bosses = s.bosses or 0,
 		attune = { A = s.attune and s.attune.A or 0, H = s.attune and s.attune.H or 0 },
 	}
@@ -428,7 +438,7 @@ end
 
 function Dungeons.EntranceFor(key, wings)
 	local s = key ~= nil and ready() and summaries[key]
-	return s and entranceOf(s, wings) or nil
+	return s and entranceOf(key, s, wings) or nil
 end
 
 function Dungeons.Entrance(key, wings)
@@ -586,6 +596,24 @@ function Dungeons.Attunements(key, faction)
 		if not p then return {} end
 		list = p.attunement
 		attunementCache[key] = list
+	end
+	local out = {}
+	for _, a in ipairs(list) do
+		if not faction or not a.faction or a.faction == faction then out[#out + 1] = a end
+	end
+	return out
+end
+
+-- The same for a caller that shows no name (Alts/Snapshot.lua counts them for every dungeon at each write): kept per
+-- dungeon until the dungeons are registered again, not emptied with the cache above when a name is learned (that
+-- made the next write compile every page again: 13 pages, about 4 MB); names are not in the client's language.
+function Dungeons.AttunementFacts(key, faction)
+	if key == nil or not ready() then return {} end
+	local list = attuneFacts[key]
+	if not list then
+		local p = pageFacts(key)
+		list = p and p.attunement or {}
+		attuneFacts[key] = list
 	end
 	local out = {}
 	for _, a in ipairs(list) do
