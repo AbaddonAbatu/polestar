@@ -9,7 +9,7 @@ return {
 	-- Guide
 	-- {area:976} Gadgetzan · {zone:1451} Silithus · {zone:1446} Tanaris · {zone:1454} Orgrimmar
 	-- was: ["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446}."] = "先去{area:976}，再去{zone:1451}、安戈洛，然后回到{zone:1446}。"
-	["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446} and {zone:1454}."] = "",
+	["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446} and {zone:1454}."] = "先前往{area:976}，然后前往{zone:1451}、安戈洛环形山，再返回{zone:1446}和{zone:1454}。",
 
 	-- Step 1: Back from Mount Hyjal
 	-- {zone:2482} Mount Hyjal
@@ -132,7 +132,7 @@ return {
 	["Flayers and Rock Stalkers"] = "石鞭掠夺者和石行蜘蛛",
 	-- {area:2744} Hive'Regal · {zone:1451} Silithus
 	-- plural, as words: Stonelash Flayers = {npc:11737} Stonelash Flayer · Rock Stalkers = {npc:11739} Rock Stalker
-	["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "石鞭剥皮者（{npc:11737}）和岩石潜伏者（{npc:11739}）在{zone:1451}东南部、{area:2744}以北的沙丘上游荡。",
+	["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "{npc:11737}和{npc:11739}在{zone:1451}东南部、{area:2744}以北的沙丘上游荡。",
 
 	-- Step 26: Twilight Vanguard
 	["Twilight Vanguard"] = "暮光先锋军营地",

@@ -87,7 +87,7 @@ W.PRESETS = {
 		groundWidth = 2.6, groundGap = 0.4, groundAhead = 3.5, color = "white", groundStyle = "sparkles" },
 	breadcrumbs = { intensity = 1, subtlety = 0.2, size = 16, speed = 0, groundFade = 0.7, groundLength = 35,
 		groundWidth = 0, groundGap = 3, groundAhead = 4, color = "gold", groundStyle = "chevrons" },
-	ribbon = { intensity = 0.85, subtlety = 0.45, size = 12, speed = 0.7, groundFade = 0.9, groundLength = 100,
+	ribbon = { intensity = 0.85, subtlety = 0.45, size = 12, speed = 0.7, groundFade = 0.9, groundLength = 45,
 		groundWidth = 0.5, groundGap = 0.3, groundAhead = 4, color = "arcane", groundStyle = "ribbon" },
 	fairy = { intensity = 1, subtlety = 0, size = 17, speed = 0.9, groundFade = 1, groundLength = 28,
 		groundWidth = 1.6, groundGap = 0.6, groundAhead = 4, color = "rose", groundStyle = "sparkles" },
@@ -112,21 +112,33 @@ local function same(a, b)
 	return a == b
 end
 
+local function matchesLook(a, b)
+	for _, key in ipairs(W.LOOK_KEYS) do
+		if not same(sanitize(key, a[key]), sanitize(key, b[key])) then return false end
+	end
+	return true
+end
+
+-- Whether the saved custom look is identical to one of the named presets (in
+-- which case CurrentLook reports that preset name, not "mine").
+function W.SavedLookIsPreset()
+	local mine = ns.Get("nav.worldTrailCustomLook")
+	if type(mine) ~= "table" or next(mine) == nil then return false end
+	for _, name in ipairs(W.LOOKS) do
+		if matchesLook(mine, W.PRESETS[name]) then return true end
+	end
+	return false
+end
+
 -- The look the trail has now: a look's name while every value it sets still
 -- holds, "mine" for the saved look, "custom" once any of them has been tuned.
 function W.CurrentLook()
 	local db = W.Settings()
-	local function is(look)
-		for _, key in ipairs(W.LOOK_KEYS) do
-			if not same(sanitize(key, look[key]), db[key]) then return false end
-		end
-		return true
-	end
 	for _, name in ipairs(W.LOOKS) do
-		if is(W.PRESETS[name]) then return name end
+		if matchesLook(W.PRESETS[name], db) then return name end
 	end
 	local mine = ns.Get("nav.worldTrailCustomLook")
-	if type(mine) == "table" and next(mine) ~= nil and is(mine) then return "mine" end
+	if type(mine) == "table" and next(mine) ~= nil and matchesLook(mine, db) then return "mine" end
 	return "custom"
 end
 

@@ -3755,7 +3755,9 @@ describe('horde-40-60 route rework', () => {
 
 		const f7 = goals('forever/horde/50-60/07-felwood.guide');
 		assert.ok(!f7.some(({ goal }) => goal.t === 'level'), 'no closing grind in 07-felwood');
-		assert.ok(f7.some(({ goal }) => is('turnin', 92859)(goal)), 'adds Shroud of the Winter Wilds (92859)');
+		// #5664 / #6368: Shroud of the Winter Wilds (92859) moved from 07-felwood (after Mount Hyjal) to 05-epl (before Mount Hyjal) so players carry its shrouding potions into Darkwhisper Gorge.
+		assert.ok(epl.some(({ goal }) => is('turnin', 92859)(goal)), 'completes Shroud of the Winter Wilds (92859) on 05-epl before Mount Hyjal');
+		assert.ok(!f7.some(({ goal }) => is('turnin', 92859)(goal)), 'does not leave Shroud of the Winter Wilds (92859) after Mount Hyjal in 07-felwood');
 	});
 });
 

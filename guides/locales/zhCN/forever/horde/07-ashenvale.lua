@@ -44,7 +44,7 @@ return {
 	-- Step 8: Thistlefur Hold
 	["Thistlefur Hold"] = "蓟皮熊怪的巢穴",
 	-- plural, as words: Troll Chests = {object:178144} Troll Chest
-	["Inside the hold, Troll Chests lie along the tunnels."] = "巢穴里，巨魔箱子（{object:178144}）沿着隧道摆放。",
+	["Inside the hold, Troll Chests lie along the tunnels."] = "进入巢穴后，沿隧道找巨魔的箱子。",
 	["Below ground"] = "在地下",
 
 	-- Step 9: Ruul Snowhoof

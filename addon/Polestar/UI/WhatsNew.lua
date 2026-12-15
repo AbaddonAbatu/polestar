@@ -275,21 +275,32 @@ WN.NOTES = NOTES
 WN.LATEST = NOTES[1].version
 
 local DELAY = 3 -- seconds after login: after the welcome's own delay, so a due welcome goes first
-local MAX_H = 606 -- the window's height at most; longer content scrolls, and smaller viewports fit cleanly
+local MAX_H = 636 -- the window's height at most; longer content scrolls, and smaller viewports fit cleanly
 local MARGIN = 24
+local TAB_BAR_H = 34
+local TAB_BAR_TOP = 6
+local TAB_BODY_GAP = 14
+local MIN_VIEW_H = 372 -- keeps window height steady as the player steps through 1 -> 2 -> 3
 local NOTES_WITH_SECTION = 200 -- the notes' view at most under the layout section (UI/LayoutCard.lua)
 local SITE = "polestar.guide"
+
+local TABS = {
+	{ key = "mode", label = function() return "1. " .. L["Mode"] end },
+	{ key = "skins", label = function() return "2. " .. L["Looks"] end },
+	{ key = "highlights", label = function() return "3. " .. L["What's new"] end },
+}
 
 local SKIN_COLS, SKIN_GAP, SKIN_THUMB_H, SKIN_NAME_H = 6, 8, 44, 20
 local SKIN_H = 4 + SKIN_THUMB_H + SKIN_NAME_H
 
 local F
-local openSetting -- forward
+local openSetting, render, paintTabs -- forward
 local pending -- nil | "login" | "asked": waiting for the moment it may open
 local hookedRC
 local section -- the layout section is in this showing (UI/LayoutCard.lua)
 local kept -- closed by one of the footer's buttons, not the ✕ or Escape
 local looksLoaded = false
+local activeTab = 1
 
 local function LC() return UI.LayoutCard end
 
@@ -303,6 +314,12 @@ local function loadLooks()
 	looksLoaded = true
 	if UI.LoadOptions then pcall(UI.LoadOptions) end
 	if Theme.LoadInstalledSkins then pcall(Theme.LoadInstalledSkins) end
+end
+
+local function hydrateSkins()
+	if looksLoaded or inCombat() then return end
+	loadLooks()
+	if F and F:IsShown() and render then render(true) end
 end
 
 local function lookInUse()
@@ -446,6 +463,7 @@ local function buildSkinCard(parent, cardW)
 		end
 	end))
 	r:HookScript("OnEnter", function(self)
+		if not looksLoaded then hydrateSkins() end
 		if not self.psLook then return end
 		local info = Theme.SkinInfo and Theme.SkinInfo(self.psLook)
 		local lines = {}
@@ -564,6 +582,52 @@ local function openGuideList()
 	if picker and picker.Raise then picker:Raise() end
 end
 
+local function paintTab(btn, active)
+	btn.psActive = active
+	if active then
+		local r, g, b, a = Theme.Wash("selected")
+		btn.Bg:SetVertexColor(r, g, b, max(a or 0.14, 0.22))
+		local ar, ag, ab = Theme.Accent()
+		btn.Bar:SetVertexColor(ar, ag, ab, 1)
+		btn.Bar:Show()
+		W.Color(btn.Label, "text")
+	else
+		local r, g, b, a = Theme.Wash("control")
+		btn.Bg:SetVertexColor(r, g, b, btn.psHover and max((a or 0.1) * 1.3, 0.16) or 0)
+		btn.Bar:Hide()
+		W.Color(btn.Label, btn.psHover and "text" or "textDim")
+	end
+end
+
+paintTabs = function()
+	if not (F and F.Tabs) then return end
+	for i, btn in ipairs(F.Tabs) do
+		btn.Label:SetText(TABS[i].label())
+		paintTab(btn, i == activeTab)
+	end
+end
+
+function WN.Tab()
+	return TABS[activeTab] and TABS[activeTab].key or "mode"
+end
+
+function WN.SetTab(which)
+	local idx = type(which) == "number" and which or nil
+	if not idx then
+		for i, t in ipairs(TABS) do
+			if t.key == which then idx = i; break end
+		end
+	end
+	if not idx or idx < 1 or idx > #TABS then return end
+	activeTab = idx
+	if idx == 2 and not looksLoaded and not inCombat() then loadLooks() end
+	if F and F:IsShown() then render(false) end
+end
+
+local function stepTab(delta)
+	WN.SetTab(activeTab + delta)
+end
+
 local function build()
 	local K = UI.Welcome.Kit
 	F = CreateFrame("Frame", "PolestarWhatsNew", ns.UIParent)
@@ -590,21 +654,71 @@ local function build()
 	drag(h)
 	h.Sky = CreateFrame("Frame", nil, h)
 	h.Sky:SetAllPoints(h)
-	h.Night = K.night(h, h.Sky, 160, { haze = 0.8, band = 0.6, bottom = "bg" })
-	K.dipper(h.Sky, 400, 52, 0.62, -8)
-	K.emblem(h.Sky, 40, K.SIDE_X, K.SIDE_Y, 120, 44)
+	h.Night = K.night(h, h.Sky, 108, { haze = 0.8, band = 0.6, bottom = "bg" })
+	K.dipper(h.Sky, 400, 48, 0.62, -8)
+	K.emblem(h.Sky, 38, K.SIDE_X, 52, 112, 40)
 	h.Title = K.para(h.Sky, "hero", "text", K.CHERO_TEXT_W, 2)
 	F.Hero = h
 
-	-- The notes on the 32 edge, in a list that scrolls when they don't fit.
+	-- 3-step segmented tab strip under the hero (interactive releases):
+	-- Mode -> Looks -> What's new, so every section is obvious up front.
+	local tb = CreateFrame("Frame", nil, F)
+	tb:SetWidth(K.CW)
+	tb:SetHeight(TAB_BAR_H)
+	tb.Rule = W.Divider(tb)
+	tb.Rule:SetPoint("BOTTOMLEFT", tb, "BOTTOMLEFT", 0, 0)
+	tb.Rule:SetPoint("BOTTOMRIGHT", tb, "BOTTOMRIGHT", 0, 0)
+	tb:Hide()
+	F.TabBar = tb
+	F.Tabs = {}
+	local tabGap = 6
+	local tabW = floor((K.CW - tabGap * (#TABS - 1)) / #TABS)
+	for i, def in ipairs(TABS) do
+		local b = CreateFrame("Button", nil, tb)
+		b:SetSize(tabW, TAB_BAR_H - 1)
+		b:SetPoint("TOPLEFT", tb, "TOPLEFT", (i - 1) * (tabW + tabGap), 0)
+		b.psTabKey = def.key
+		b.Bg = b:CreateTexture(nil, "BACKGROUND", nil, -4)
+		b.Bg:SetTexture(Theme.Media("white"))
+		b.Bg:SetAllPoints(b)
+		b.Bar = b:CreateTexture(nil, "OVERLAY", nil, 2)
+		b.Bar:SetTexture(Theme.Media("white"))
+		b.Bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
+		b.Bar:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
+		b.Bar:SetHeight(2)
+		b.Label = W.Text(b, "label", "textDim")
+		b.Label:SetPoint("CENTER", b, "CENTER", 0, 0)
+		b.Label:SetText(def.label())
+		b:SetScript("OnClick", ns.Hook("click WhatsNew tab " .. def.key, function()
+			WN.SetTab(i)
+		end))
+		b:SetScript("OnEnter", function(self)
+			self.psHover = true
+			paintTab(self, self.psActive)
+		end)
+		b:SetScript("OnLeave", function(self)
+			self.psHover = false
+			paintTab(self, self.psActive)
+		end)
+		W.Painter(b, function(self)
+			if F and F:IsShown() then paintTab(self, self.psActive) end
+		end)
+		F.Tabs[i] = b
+	end
+
+	-- The page body on the 32 edge, in a scroll view as a safety net for
+	-- long translations or smaller screens.
 	local sf = W.Scroll(F)
+	sf:HookScript("OnVerticalScroll", function(_, offset)
+		if activeTab == 2 and not looksLoaded and offset and offset > 0 then hydrateSkins() end
+	end)
 	F.Scroll = sf
 	local p = sf.Child
 	p:SetWidth(K.CW)
 	F.Body = p
 	p.Notes = {}
 
-	-- Interactive Section 1: Mode picker (Full Mode vs Lite Mode).
+	-- Interactive Tab 1: Mode picker (Full Mode vs Lite Mode).
 	local ms = CreateFrame("Frame", nil, p)
 	ms:SetWidth(K.CW)
 	ms.Head = W.Text(ms, "heading", "text")
@@ -618,10 +732,9 @@ local function build()
 	ms:Hide()
 	F.ModeSection = ms
 
-	-- Interactive Section 2: Try the new 0.5 skins.
+	-- Interactive Tab 2: Try the new 0.5 skins.
 	local ss = CreateFrame("Frame", nil, p)
 	ss:SetWidth(K.CW)
-	ss.Rule = W.Divider(ss)
 	ss.Head = W.Text(ss, "heading", "text")
 	ss.Head:SetText(L["Try the new 0.5 skins"])
 	ss.AllSkins = W.Link(ss, L["See all skins in Settings"], function()
@@ -638,7 +751,7 @@ local function build()
 	F.Skins = ss.Cards
 	F.AllSkins = ss.AllSkins
 
-	-- Highlights section heading (above the release's note rows).
+	-- Interactive Tab 3: Highlights heading.
 	local hh = CreateFrame("Frame", nil, p)
 	hh:SetWidth(K.CW)
 	hh.Head = W.Text(hh, "heading", "text")
@@ -652,7 +765,7 @@ local function build()
 	F.Close:SetFrameLevel(F:GetFrameLevel() + 40)
 	W.FrameClose(F, F.Close)
 
-	-- The footer: the notes' site on the left, the buttons on the right.
+	-- The footer: the notes' site on the left, stepping & finish buttons on the right.
 	local foot = CreateFrame("Frame", nil, F)
 	foot:SetPoint("BOTTOMLEFT", F, "BOTTOMLEFT", 1, 1)
 	foot:SetPoint("BOTTOMRIGHT", F, "BOTTOMRIGHT", -1, 1)
@@ -666,9 +779,11 @@ local function build()
 	F.Site = W.Text(foot, "note", "textMuted")
 	F.Site:SetPoint("LEFT", foot, "LEFT", K.FOOT_PAD, 0)
 	F.GotIt = W.Button(foot, L["Got it"], keep, { primary = true })
-	F.GotIt:SetPoint("RIGHT", foot, "RIGHT", -K.FOOT_PAD, 0)
+	F.Next = W.Button(foot, L["Next"], function() stepTab(1) end, { primary = true })
+	F.Next:Hide()
+	F.Back = W.Button(foot, L["Back"], function() stepTab(-1) end)
+	F.Back:Hide()
 	F.GuideList = W.Button(foot, L["Open the guide list"], openGuideList)
-	F.GuideList:SetPoint("RIGHT", F.GotIt, "LEFT", -8, 0)
 
 	if W.Rim then F.Rim = W.Rim(F) end
 	F:SetScript("OnShow", function(self)
@@ -771,10 +886,7 @@ local function layoutSkinSection(K, y)
 	ss:Show()
 	ss:ClearAllPoints()
 	ss:SetPoint("TOPLEFT", F.Body, "TOPLEFT", 0, -y)
-	ss.Rule:ClearAllPoints()
-	ss.Rule:SetPoint("TOPLEFT", ss, "TOPLEFT", 0, 0)
-	ss.Rule:SetPoint("TOPRIGHT", ss, "TOPRIGHT", 0, 0)
-	local sy = 14
+	local sy = 0
 	W.SetLinkText(ss.AllSkins, L["See all skins in Settings"])
 	local headW = W.TextWidth(ss.Head)
 	local linkW = ss.AllSkins:GetWidth()
@@ -795,69 +907,75 @@ local function layoutSkinSection(K, y)
 	K.place(ss.Sub, 0, sy)
 	sy = sy + floor(ss.Sub:GetStringHeight() + 0.5) + 10
 
-	local choices = Theme.SkinChoices and Theme.SkinChoices() or {}
-	local list = showcaseLooks(choices)
 	local cardW = floor((K.CW - SKIN_GAP * (SKIN_COLS - 1)) / SKIN_COLS)
-	if #list > 0 then
-		for k, ch in ipairs(list) do
-			local r = ss.Cards[k]
-			if not r then
-				r = buildSkinCard(ss, cardW)
-				ss.Cards[k] = r
-			end
-			r.psLook = ch.value
-			r.psLabel = ch.text
-			r.psCardW = cardW
-			r:SetSize(cardW, SKIN_H)
-			local col, row = (k - 1) % SKIN_COLS, floor((k - 1) / SKIN_COLS)
-			K.place(r, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
-			local drawn = false
-			if Theme.DrawSkinCard then
-				if r.psDrawn ~= ch.value then
-					local ok = pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
-					if ok then
-						r.psDrawn = ch.value
+	if not looksLoaded then
+		for k = 1, #ss.Cards do ss.Cards[k]:Hide() end
+		if rawget(ss, "psMoreCard") then ss.psMoreCard:Hide() end
+		sy = sy + 2 * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+	else
+		local choices = Theme.SkinChoices and Theme.SkinChoices() or {}
+		local list = showcaseLooks(choices)
+		if #list > 0 then
+			for k, ch in ipairs(list) do
+				local r = ss.Cards[k]
+				if not r then
+					r = buildSkinCard(ss, cardW)
+					ss.Cards[k] = r
+				end
+				r.psLook = ch.value
+				r.psLabel = ch.text
+				r.psCardW = cardW
+				r:SetSize(cardW, SKIN_H)
+				local col, row = (k - 1) % SKIN_COLS, floor((k - 1) / SKIN_COLS)
+				K.place(r, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
+				local drawn = false
+				if Theme.DrawSkinCard then
+					if r.psDrawn ~= ch.value then
+						local ok = pcall(Theme.DrawSkinCard, r.Art, ch.value, nil, true)
+						if ok then
+							r.psDrawn = ch.value
+							drawn = true
+						end
+					else
 						drawn = true
 					end
-				else
-					drawn = true
+					if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
 				end
-				if W.DisableMouseTree then W.DisableMouseTree(r.Art) end
+				r.FallbackBg:SetShown(not drawn)
+				r.Fallback:SetShown(not drawn)
+				if not drawn then
+					r.Fallback:SetText(ch.text)
+					W.FitText(r.Fallback, cardW - 14)
+				end
+				r:Show()
+				paintSkinCard(r)
 			end
-			r.FallbackBg:SetShown(not drawn)
-			r.Fallback:SetShown(not drawn)
-			if not drawn then
-				r.Fallback:SetText(ch.text)
-				W.FitText(r.Fallback, cardW - 14)
+			local total = #list
+			local showMore = #choices > #list
+			local m = rawget(ss, "psMoreCard")
+			if showMore then
+				if not m then
+					m = buildMoreSkinCard(ss, cardW)
+					ss.psMoreCard = m
+					F.MoreSkins = m
+				end
+				total = total + 1
+				m.psCardW = cardW
+				m:SetSize(cardW, SKIN_H)
+				m.Art:SetSize(cardW - 8, SKIN_THUMB_H)
+				local col, row = (total - 1) % SKIN_COLS, floor((total - 1) / SKIN_COLS)
+				K.place(m, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
+				m:Show()
+				paintMoreSkinCard(m)
+			elseif m then
+				m:Hide()
 			end
-			r:Show()
-			paintSkinCard(r)
+			sy = sy + math.ceil(total / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
+		elseif rawget(ss, "psMoreCard") then
+			ss.psMoreCard:Hide()
 		end
-		local total = #list
-		local showMore = #choices > #list
-		local m = rawget(ss, "psMoreCard")
-		if showMore then
-			if not m then
-				m = buildMoreSkinCard(ss, cardW)
-				ss.psMoreCard = m
-				F.MoreSkins = m
-			end
-			total = total + 1
-			m.psCardW = cardW
-			m:SetSize(cardW, SKIN_H)
-			m.Art:SetSize(cardW - 8, SKIN_THUMB_H)
-			local col, row = (total - 1) % SKIN_COLS, floor((total - 1) / SKIN_COLS)
-			K.place(m, col * (cardW + SKIN_GAP), sy + row * (SKIN_H + SKIN_GAP))
-			m:Show()
-			paintMoreSkinCard(m)
-		elseif m then
-			m:Hide()
-		end
-		sy = sy + math.ceil(total / SKIN_COLS) * (SKIN_H + SKIN_GAP) - SKIN_GAP + 8
-	elseif rawget(ss, "psMoreCard") then
-		ss.psMoreCard:Hide()
+		for k = #list + 1, #ss.Cards do ss.Cards[k]:Hide() end
 	end
-	for k = #list + 1, #ss.Cards do ss.Cards[k]:Hide() end
 
 	ss.Upgrade:SetWidth(K.CW)
 	K.place(ss.Upgrade, 0, sy)
@@ -866,62 +984,126 @@ local function layoutSkinSection(K, y)
 	return y + sy + 14
 end
 
--- Lays the newest notes out; the window takes their height.
+local function layoutFooter(K, interactive, hasSection)
+	local foot = F.Foot
+	F.GotIt:ClearAllPoints()
+	F.Next:ClearAllPoints()
+	F.Back:ClearAllPoints()
+	F.GuideList:ClearAllPoints()
+	W.SetButtonText(F.GotIt, hasSection and L["Keep this"] or L["Got it"])
+	W.SetButtonText(F.Next, L["Next"])
+	W.SetButtonText(F.Back, L["Back"])
+	W.SetButtonText(F.GuideList, L["Open the guide list"])
+	local last = not interactive or activeTab >= #TABS
+	F.GotIt.psPrimary = last
+	if Theme.Repaint then Theme.Repaint(F.GotIt) end
+	if last and not Theme.GameSkin() then
+		W.Uncolor(F.GotIt.Label)
+		F.GotIt.Label:SetTextColor(Theme.Color("onAccent"))
+		Theme.SetShadow(F.GotIt.Label, false)
+	else
+		W.Color(F.GotIt.Label, "buttonText")
+		Theme.SetShadow(F.GotIt.Label, true)
+	end
+	if not last and rawget(F.GotIt, "psTopHi") then F.GotIt.psTopHi:Hide() end
+	if not interactive then
+		F.Next:Hide()
+		F.Back:Hide()
+		F.GotIt:Show()
+		F.GuideList:Show()
+		F.GotIt:SetPoint("RIGHT", foot, "RIGHT", -K.FOOT_PAD, 0)
+		F.GuideList:SetPoint("RIGHT", F.GotIt, "LEFT", -8, 0)
+		return
+	end
+	if last then
+		F.Next:Hide()
+		F.GotIt:Show()
+		F.GuideList:Show()
+		F.Back:Show()
+		F.GotIt:SetPoint("RIGHT", foot, "RIGHT", -K.FOOT_PAD, 0)
+		F.GuideList:SetPoint("RIGHT", F.GotIt, "LEFT", -8, 0)
+		F.Back:SetPoint("RIGHT", F.GuideList, "LEFT", -8, 0)
+	elseif activeTab == 1 then
+		F.Back:Hide()
+		F.GuideList:Hide()
+		F.Next:Show()
+		F.GotIt:Show()
+		F.Next:SetPoint("RIGHT", foot, "RIGHT", -K.FOOT_PAD, 0)
+		F.GotIt:SetPoint("RIGHT", F.Next, "LEFT", -8, 0)
+	else
+		F.GuideList:Hide()
+		F.GotIt:Hide()
+		F.Next:Show()
+		F.Back:Show()
+		F.Next:SetPoint("RIGHT", foot, "RIGHT", -K.FOOT_PAD, 0)
+		F.Back:SetPoint("RIGHT", F.Next, "LEFT", -8, 0)
+	end
+end
+
+-- Lays the active tab (or newest notes) out; the window takes their height.
 -- keepScroll: preserve the current scroll position (live skin/theme switch).
-local function render(keepScroll)
+render = function(keepScroll)
 	local K = UI.Welcome.Kit
 	local entry = NOTES[1]
+	local interactive = entry.interactive and true or false
 	local h, p = F.Hero, F.Body
 	local prevScroll = keepScroll and F.Scroll and F.Scroll:GetVerticalScroll() or 0
 	h.Title:SetText(L["What's new in Polestar %s"]:format(entry.version))
-	K.place(h.Title, K.EDGE, 40)
-	local heroH = max(112, 40 + h.Title:GetStringHeight() + 28)
+	K.place(h.Title, K.EDGE, 34)
+	local heroH = max(108, 34 + h.Title:GetStringHeight() + 20)
 	h:SetHeight(heroH)
 
 	for _, n in pairs(p.Notes) do
 		K.layNote(p, n, 0, false)
 		if n.Hit then n.Hit:Hide() end
 	end
+	if F.ModeSection then F.ModeSection:Hide() end
+	if F.SkinSection then F.SkinSection:Hide() end
+	if F.HighlightsHead then F.HighlightsHead:Hide() end
+
+	local tabArea = 0
+	if interactive and F.TabBar then
+		F.TabBar:ClearAllPoints()
+		F.TabBar:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -(1 + heroH + TAB_BAR_TOP))
+		F.TabBar:Show()
+		paintTabs()
+		tabArea = TAB_BAR_TOP + TAB_BAR_H + TAB_BODY_GAP
+	elseif F.TabBar then
+		F.TabBar:Hide()
+	end
+
 	local y = 0
-	if entry.interactive then
+	local showNotes = not interactive or activeTab == 3
+	if interactive and activeTab == 1 then
 		y = layoutModeSection(K, y)
+	elseif interactive and activeTab == 2 then
+		if not looksLoaded and not inCombat() then loadLooks() end
 		y = layoutSkinSection(K, y)
-		if F.HighlightsHead then
-			F.HighlightsHead:Show()
-			F.HighlightsHead:ClearAllPoints()
-			F.HighlightsHead:SetPoint("TOPLEFT", p, "TOPLEFT", 0, -y)
-			K.place(F.HighlightsHead.Head, 0, 0)
-			local hh = floor(F.HighlightsHead.Head:GetStringHeight() + 0.5)
-			F.HighlightsHead:SetHeight(max(1, hh))
-			y = y + hh + 6
-		end
-	else
-		if F.ModeSection then F.ModeSection:Hide() end
-		if F.SkinSection then F.SkinSection:Hide() end
-		if F.HighlightsHead then F.HighlightsHead:Hide() end
 	end
-	for i, note in ipairs(entry.notes) do
-		local n = p.Notes[i]
-		if not n then
-			n = K.noteRow(p, note.glyph, note.color, note.head)
-			p.Notes[i] = n
-		end
-		n.Head:SetText(note.head)
-		n.Text:SetText(note.text())
-		linkNote(p, n, note.setting)
-		local top = y
-		y = K.layNote(p, n, y, true)
-		if note.setting then
-			n.Hit:ClearAllPoints()
-			n.Hit:SetPoint("TOPLEFT", p, "TOPLEFT", 0, -top)
-			n.Hit:SetPoint("TOPRIGHT", p, "TOPRIGHT", 0, -top)
-			n.Hit:SetHeight(max(1, y - top))
-			n.Hit:Show()
+	if showNotes then
+		for i, note in ipairs(entry.notes) do
+			local n = p.Notes[i]
+			if not n then
+				n = K.noteRow(p, note.glyph, note.color, note.head)
+				p.Notes[i] = n
+			end
+			n.Head:SetText(note.head)
+			n.Text:SetText(note.text())
+			linkNote(p, n, note.setting)
+			local top = y
+			y = K.layNote(p, n, y, true)
+			if note.setting then
+				n.Hit:ClearAllPoints()
+				n.Hit:SetPoint("TOPLEFT", p, "TOPLEFT", 0, -top)
+				n.Hit:SetPoint("TOPRIGHT", p, "TOPRIGHT", 0, -top)
+				n.Hit:SetHeight(max(1, y - top))
+				n.Hit:Show()
+			end
 		end
 	end
-	local bodyH = max(1, y - 10)
-	-- The layout section (UI/LayoutCard.lua) under the notes, outside their
-	-- scroll so it is always in view: the notes' view a little shorter then.
+	local bodyH = max(1, y - (showNotes and 10 or 0))
+	-- The layout section (UI/LayoutCard.lua) under the body, outside its
+	-- scroll so it is always in view: the view a little shorter then.
 	local lc = LC()
 	local S = section and lc and lc.Section(F)
 	local sectionH = S and (lc.LayoutSection(K.CW) + 8) or 0
@@ -930,21 +1112,24 @@ local function render(keepScroll)
 	if sh > 0 and sh - MARGIN * 2 < maxH then
 		maxH = max(320, floor(sh - MARGIN * 2))
 	end
-	local fixed = 1 + heroH + K.BOTTOM + K.FOOT_H + 1
-	local viewH = min(bodyH, S and NOTES_WITH_SECTION or max(160, maxH - fixed))
+	local contentTop = 1 + heroH + (interactive and tabArea or 10)
+	local fixed = contentTop + K.BOTTOM + K.FOOT_H + 1
+	local maxView = S and NOTES_WITH_SECTION or max(160, maxH - fixed)
+	local wantView = (interactive and not S) and max(MIN_VIEW_H, bodyH) or bodyH
+	local viewH = min(wantView, maxView)
 	local sf = F.Scroll
 	sf:ClearAllPoints()
-	sf:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -(1 + heroH))
-	sf:SetPoint("TOPRIGHT", F, "TOPRIGHT", -1, -(1 + heroH))
+	sf:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -contentTop)
+	sf:SetPoint("TOPRIGHT", F, "TOPRIGHT", -1, -contentTop)
 	sf:SetHeight(viewH)
 	W.SetScrollContent(sf, viewH < bodyH and y or bodyH, viewH) -- scrolled to the end, the last note keeps its margin
 	W.ScrollTo(sf, keepScroll and prevScroll or 0)
 	if S then
 		S:ClearAllPoints()
-		S:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -(1 + heroH + viewH + 8))
+		S:SetPoint("TOPLEFT", F, "TOPLEFT", 1 + K.EDGE, -(contentTop + viewH + 8))
 		S:Show()
 	end
-	W.SetButtonText(F.GotIt, S and L["Keep this"] or L["Got it"])
+	layoutFooter(K, interactive, S and true or false)
 	F.Site:SetText(L["Full notes: %s"]:format(SITE))
 	F:SetHeight(math.ceil(fixed + viewH + sectionH))
 	local fit = 1
@@ -991,7 +1176,7 @@ local function open(why)
 	end
 	pending = nil
 	ns.DB().whatsNewSeen = WN.LATEST -- shown: a reload or logout from here does not repeat it
-	if NOTES[1] and NOTES[1].interactive then loadLooks() end
+	activeTab = 1
 	if not F then build() end
 	-- The layout section with Atlas installed (UI/LayoutCard.lua): its setup
 	-- saved as the window opens, put back by the ✕ or Escape.
@@ -1065,6 +1250,7 @@ Theme.OnChanged(function()
 	if not (F and F:IsShown()) then return end
 	local internal = ns.ThemeInternal
 	if internal and internal.skinOnly and internal.fontsMoved == false then
+		paintTabs()
 		if F.ModePicker then F.ModePicker:Refresh() end
 		for _, c in ipairs(F.Skins or {}) do
 			if c:IsShown() then paintSkinCard(c) end
