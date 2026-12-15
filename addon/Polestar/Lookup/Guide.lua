@@ -445,7 +445,7 @@ local function itemFrom(goal, itemId, chosenId, chosenKind)
 	if not (few or top.chance >= NAMED_CHANCE) then return goal end
 	if chosenId and not (top.id == chosenId and top.kind == chosenKind) then
 		for i = 2, #located do
-			if located[i].id == chosenId and located[i].kind == chosenKind then
+			if located[i].id == chosenId and located[i].kind == chosenKind and top.chance > located[i].chance then
 				top, second = located[i], few and located[1] or nil
 				break
 			end

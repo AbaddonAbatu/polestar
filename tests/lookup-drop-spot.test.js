@@ -97,6 +97,7 @@ test('travel cost keeps local spiders ahead of distant higher-chance droppers (#
 			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
 			login: true,
 			script: `assert(Polestar.Codex.Load())
+w.accept(${QUEST_CAKES}, { 6 }, "Spider Cakes")
 local nearStep = Polestar.Lookup.QuestStep(Polestar.Codex.Quest(${QUEST_CAKES}), { map = 9001, x = 50, y = 50 }, { direct = true })
 local farStep = Polestar.Lookup.QuestStep(Polestar.Codex.Quest(${QUEST_CAKES}), { map = 9002, x = 80, y = 50 }, { direct = true })
 local res = {}
