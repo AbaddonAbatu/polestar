@@ -178,3 +178,29 @@ fn riverglades_bounties_share_the_first_board_visit_in_both_routes() {
 		assert_eq!(tree[&file], after, "{faction}: {rows:?}");
 	}
 }
+
+/// Northshire Abbey after Echo Ridge Mine: Marshal McBride's two follow-ups are taken right after his
+/// hand-in, and Brother Paxton's optional hand-in of the Nibbled-On Book comes after them (McBride once,
+/// not McBride, Paxton, McBride). The book's two earlier hand-ins at the Abbey stay where they are.
+#[test]
+fn northshire_abbey_takes_mcbrides_follow_ups_before_brother_paxton() {
+	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| {
+		r["at"]["goal"] == "accept" && (r["at"]["quest"] == 54 || r["at"]["quest"] == 96627)
+	}).collect::<Vec<_>>() });
+	let file = "forever/alliance/human/01-elwynn-forest.guide".to_string();
+	let before = std::fs::read_to_string(root.join("guides").join(&file)).unwrap().replace("\r\n", "\n");
+	let mut tree = BTreeMap::from([(file.clone(), before.clone())]);
+	apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([21, 54, 96627, 91741]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
+	let after = &tree[&file];
+	let goal = |l: &str| l.split("--").next().unwrap().trim().to_string();
+	let step = after.split("\nstep ").find(|s| s.lines().any(|l| goal(l) == "accept 54")).unwrap();
+	let order: Vec<String> = step.lines().map(goal).filter(|l| ["turnin 21", "accept 54", "accept 96627", "turnin 91741 optional"].contains(&l.as_str())).collect();
+	assert_eq!(order, ["turnin 21", "accept 54", "accept 96627", "turnin 91741 optional"], "McBride's hand-in, his two follow-ups, then Paxton");
+	let hand_ins = |text: &str| text.lines().filter(|l| goal(l) == "turnin 91741 optional").count();
+	assert_eq!(hand_ins(after), hand_ins(&before), "no hand-in of the book is added or lost");
+	let first_two = |text: &str| text.lines().enumerate().filter(|(_, l)| goal(l) == "turnin 91741 optional").map(|(n, _)| n).take(2).collect::<Vec<_>>();
+	assert_eq!(first_two(after), first_two(&before), "the two earlier Abbey hand-ins stay where they are");
+	assert_eq!(after.lines().count(), before.lines().count(), "lines move, none is added or dropped");
+}
