@@ -434,24 +434,36 @@ fn ending_the_final_step_early_offers_a_resume_link_to_earlier_unfinished_steps_
 		}
 		emit(r)
 	"#);
-	assert_eq!(out["early"], json!({
-		"empty": true,
-		"ended": true,
-		"endedOpen": true,
-		"resumeShown": true,
-		"resumeText": "Resume earlier steps",
-	}), "{out}");
-	assert_eq!(out["resumed"], json!({
-		"empty": false,
-		"ended": false,
-		"endedOpen": false,
-		"live": 1,
-		"resumeShown": false,
-	}), "{out}");
-	assert_eq!(out["normal"], json!({
-		"empty": true,
-		"endedOpen": false,
-		"resumeShown": false,
-		"otherShown": true,
-	}), "{out}");
+	assert_eq!(
+		out["early"],
+		json!({
+			"empty": true,
+			"ended": true,
+			"endedOpen": true,
+			"resumeShown": true,
+			"resumeText": "Resume earlier steps",
+		}),
+		"{out}"
+	);
+	assert_eq!(
+		out["resumed"],
+		json!({
+			"empty": false,
+			"ended": false,
+			"endedOpen": false,
+			"live": 1,
+			"resumeShown": false,
+		}),
+		"{out}"
+	);
+	assert_eq!(
+		out["normal"],
+		json!({
+			"empty": true,
+			"endedOpen": false,
+			"resumeShown": false,
+			"otherShown": true,
+		}),
+		"{out}"
+	);
 }
