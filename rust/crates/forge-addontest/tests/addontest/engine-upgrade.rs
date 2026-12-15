@@ -977,6 +977,59 @@ fn a_saved_feeder_step_from_a_step_the_guide_before_changed_is_read_from_its_rel
 }
 const LEGACY_WOLVES: &str = r#"["test/a"] = { [h("goto:1429,kill:500,turnin:500")] = "goto:1429,kill:500,turnin:500" }"#;
 
+// #5655: the Cozy Sleeping Bag guide split its dam hand-in into two steps with the
+// same goals but a different warning for each faction. Old clients could pass both.
+#[test]
+fn an_upgrade_keeps_a_carried_hand_in_when_one_step_splits_into_faction_alternatives() {
+	let guide = GUIDE.replace("faction = \"Alliance\", ", "").replace(
+		r#"{ title = "Hand in 103", goals = { t(103) } }"#,
+		r#"{ title = "Alliance hand-in", only = { factions = { "Alliance" } }, goals = { t(103) } },
+	{ title = "Horde hand-in", only = { factions = { "Horde" } }, goals = { t(103) } }"#,
+	);
+	for faction in ["Alliance", "Horde"] {
+		for prior in ["single", "single passed", "split then passed"] {
+			let mut save = saved("");
+			if prior == "single passed" {
+				// An update before the split deliberately passed the original single step.
+				save.push_str(
+					r#"
+PolestarCharDB.gone = { ["test/up"] = { [h("turnin:103")] = true } }"#,
+				);
+			} else if prior == "split then passed" {
+				// A save the buggy release has already migrated, with its current shape,
+				// the collided hand-in pass and the two legitimate passes behind it.
+				save.push_str(
+					r#"
+local parts = { "accept:100", "accept:108", "turnin:100", "accept:102,accept:109", "goto:1429", "turnin:102", "accept:103", "turnin:103", "turnin:103", "accept:110" }
+local id = "test/up"
+PolestarCharDB.shapes[id] = #parts .. "-" .. h(table.concat(parts, "|"))
+for j, part in ipairs(parts) do PolestarCharDB.stepKeys[id][j] = h(part) end
+PolestarCharDB.gone = { [id] = { [h("turnin:103")] = true, [h("accept:108")] = true, [h("accept:102,accept:109")] = { ["accept:109"] = true } } }
+"#,
+				);
+			}
+			let out = emitted(&RunAddon {
+				stubs: vec!["stub_world.lua"],
+				before: format!("{WORLD}\nw.faction = '{faction}'"),
+				addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+				saved: vec![("Polestar".into(), save)],
+				login: false,
+				script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{SCRIPT}"),
+			})
+			.remove(0);
+			let applicable = if faction == "Alliance" { 8 } else { 9 };
+			if prior == "single passed" {
+				assert_eq!(out["status"][applicable - 1], "na", "{faction} keeps the deliberate pass: {out}");
+				continue;
+			}
+			assert_eq!(out["live"], applicable, "{faction} {prior}: {out}");
+			assert_eq!(out["behind"], "na", "a different passed step stays passed: {out}");
+			assert_eq!(out["changed"], json!(["done", "na"]), "a single passed goal stays passed: {out}");
+			assert_eq!(out["status"][9], "upcoming", "the accept ahead stays available: {out}");
+		}
+	}
+}
+
 #[test]
 fn mining_keeps_the_matching_rank_after_an_update_and_migrates_an_unchanged_save_in_place() {
 	let shape = "train:|skill:65|train:|skill:125|train:|skill:200|train:|skill:230|skill:300";

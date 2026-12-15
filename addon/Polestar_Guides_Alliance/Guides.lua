@@ -24096,7 +24096,7 @@ do
 					note = "Speak to {npc:252448} by the inn on the west side, then cross town to {npc:252359} and {npc:259012}.",
 					goals = {
 						{ t = "accept", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", minLevel = 5, qlvl = 9, map = 2521, x = 62.09, y = 73.26, z = 690 },
-						{ t = "talk", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", oi = 2, text = "Listen to {npc:252448}'s story", map = 2521, x = 62.09, y = 73.26, z = 690 },
+						{ t = "talk", quest = 92679, title = "Blood Tithe", npc = 252448, npcName = "Alvarion Windfield", oi = 2, text = "Listen to {npc:252448}'s story", map = 2521, x = 62.09, y = 73.26, z = 690, optional = true },
 						{ t = "accept", quest = 94484, title = "Unnerving Silence", npc = 252359, npcName = "Lotheluum Starbreeze", minLevel = 8, qlvl = 11, closedBy = { 94493 }, endNpcs = { 257944 }, xp = 220, preTitles = { [94493] = "A Sacrifice in Vain" }, map = 2521, x = 63.93, y = 75.06, z = 691.4 },
 						{ t = "accept", quest = 94896, title = "Aid For The Refugees", npc = 259012, npcName = "Ealaane Nimbuswalker", minLevel = 8, qlvl = 11, map = 2521, x = 65.88, y = 74.36, z = 699.1 },
 						{ t = "accept", quest = 94897, title = "The Fate of a Loved One", npc = 259012, npcName = "Ealaane Nimbuswalker", minLevel = 8, qlvl = 11, map = 2521, x = 65.88, y = 74.36, z = 699.1 },

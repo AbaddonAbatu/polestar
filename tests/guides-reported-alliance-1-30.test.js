@@ -3972,6 +3972,15 @@ test('#4712: forever/alliance/06-wetlands.guide: Sylessa Duskwhisper is upstairs
 	for (const n of notes) assert.match(n, /upstairs in the building beside/, n);
 });
 
+// #6021 (Jazzman, 4.5.1 Beta): Looking Further (248) climbs the watch tower beside Stonewatch Keep, which is
+// guarded inside and out by level 24-27 Blackrock elites; warn on its turn-in step in 04-redridge-mountains.
+test('04-redridge-mountains: Looking Further (248) warns of Blackrock elites in data/guide-fixes.json (#6021)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const rec = fixes.find((f) => f.at && f.at.quest === 248 && f.at.goal === 'turnin' && f.at.guide === 'forever/alliance/04-redridge-mountains' && f.tip);
+	assert.ok(rec, 'tip record exists for 248 turnin in 04-redridge-mountains');
+	assert.match(rec.tip, /Blackrock elites/);
+});
+
 // Northshire Abbey (Human): Brother Paxton's optional hand-in of the Nibbled-On Book (91741) stands 37 yd from
 // Marshal McBride and sat between McBride's hand-in of Skirmish at Echo Ridge (21) and the two quests it leads to
 // (Report to Goldshire, The Adventurer): a walk to Paxton and back before the follow-ups. Two guide-fixes records

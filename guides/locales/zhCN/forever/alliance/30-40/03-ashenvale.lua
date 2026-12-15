@@ -8,7 +8,7 @@
 return {
 	-- Step 1: Tram to Ironforge
 	-- {zone:1455} Ironforge
-	["Tram to {zone:1455}"] = "",
+	["Tram to {zone:1455}"] = "乘地铁前往{zone:1455}",
 
 	-- Step 2: Fly to Menethil Harbor
 	-- {area:150} Menethil Harbor
@@ -37,7 +37,7 @@ return {
 
 	-- Step 7: Glorin Steelbrow
 	-- {npc:1416} Grimand Elmore · {zone:1453} Stormwind · {zone:1417} Arathi Highlands
-	["For {npc:1416} in {zone:1453}, on the {zone:1417} guide's {zone:1453} stop"] = "",
+	["For {npc:1416} in {zone:1453}, on the {zone:1417} guide's {zone:1453} stop"] = "交给{zone:1453}的{npc:1416}，走{zone:1417}路线时会途经{zone:1453}",
 
 	-- Step 8: Deepwater Tavern
 	-- {quest:1248} The Missing Diplomat · {npc:4963} Mikhail
@@ -105,18 +105,18 @@ return {
 
 	-- Step 18: Falfindel Waywarder
 	-- {npc:4048} Falfindel Waywarder · {npc:11826} Kristy Grant · {area:482} Highperch · {zone:1444} Feralas · {area:489} Thalanaar · {area:1717} Razorfen Kraul
-	["{npc:4048} and {npc:11826} camp together north of {area:482}, just over the border into {zone:1444} at {area:489}: hand {npc:4048} the journal (leave his {area:1717} follow-up) and take {npc:11826}'s Pesterhide pelt hunt."] = "",
+	["{npc:4048} and {npc:11826} camp together north of {area:482}, just over the border into {zone:1444} at {area:489}: hand {npc:4048} the journal (leave his {area:1717} follow-up) and take {npc:11826}'s Pesterhide pelt hunt."] = "从{area:482}向北，刚过边境就到{zone:1444}的{area:489}，{npc:4048}和{npc:11826}都在这里扎营。把日记交给{npc:4048}，跳过他让你去{area:1717}的后续任务，再向{npc:11826}接取收集杂毛兽皮的任务。",
 
 	-- Step 19: Pesterhide Snarlers
 	-- plural, as words: Pesterhide Snarlers = {npc:4249} Pesterhide Snarler
 	["Pesterhide Snarlers"] = "杂毛嚎叫者",
 	-- {area:489} Thalanaar · {zone:1441} Thousand Needles
 	-- plural, as words: Pesterhide Snarlers = {npc:4249} Pesterhide Snarler
-	["Pesterhide Snarlers (28-29) prowl the hills just north-east of {area:489} and down the border into {zone:1441}."] = "",
+	["Pesterhide Snarlers (28-29) prowl the hills just north-east of {area:489} and down the border into {zone:1441}."] = "杂毛嚎叫者（28-29级）出没在{area:489}东北边的山丘上，沿边境往南一直到{zone:1441}都能找到。",
 
 	-- Step 20: Kristy Grant
 	-- {quest:98156} Packaged Pristine Pelts · {npc:11827} Kimberly Grant · {zone:1453} Stormwind
-	["{quest:98156}: for {npc:11827} in {zone:1453}, at the start of 30-40/04b"] = "",
+	["{quest:98156}: for {npc:11827} in {zone:1453}, at the start of 30-40/04b"] = "先留着“{quest:98156}”，第二趟荆棘谷路线开始时，交给{zone:1453}的{npc:11827}",
 
 	-- Step 21: Thousand Needles
 	-- {area:484} Freewind Post
@@ -135,7 +135,7 @@ return {
 	["{area:2240}: kill these as you meet them"] = "{area:2240}：沿途击杀以下目标",
 	-- {object:19868} Rocket Car Rubble · {npc:5935} Ironeye the Invincible
 	-- plural, as words: Scorpid Reavers = {npc:4140} Scorpid Reaver · Salt Flats Scavengers = {npc:4154} Salt Flats Scavenger · Saltstone Basilisks = {npc:4147} Saltstone Basilisk · Sparkleshell Tortoises = {npc:4142} Sparkleshell Tortoise · Saltstone Crystalhides = {npc:4151} Saltstone Crystalhide · Saltstone Gazers = {npc:4150} Saltstone Gazer
-	["{object:19868} lies all over the flats. Scorpid Reavers, Salt Flats Scavengers and Saltstone Basilisks (30-31) roam the north half, Sparkleshell Tortoises (30-31) and Saltstone Crystalhides (32-33) the middle, and Saltstone Gazers (34-35) the southern flats.\nCareful: {npc:5935} (37, rare) roams the south-east of the flats, around 83-88,71-84: leave it be."] = "",
+	["{object:19868} lies all over the flats. Scorpid Reavers, Salt Flats Scavengers and Saltstone Basilisks (30-31) roam the north half, Sparkleshell Tortoises (30-31) and Saltstone Crystalhides (32-33) the middle, and Saltstone Gazers (34-35) the southern flats.\nCareful: {npc:5935} (37, rare) roams the south-east of the flats, around 83-88,71-84: leave it be."] = "盐沼上到处都有{object:19868}。北半部有恐蝎劫掠者、盐湖食腐鹫和盐石蜥蜴（30-31级），中部有盐壳龟（30-31级）和盐石水晶蜥蜴（32-33级），南部有盐石凝视者（34-35级）。\n注意：{npc:5935}（37级稀有）在盐沼东南部巡逻，范围约为（83-88,71-84），别招惹它。",
 	-- {item:5795} Hardened Tortoise Shell
 	-- plural, as words: Sparkleshell Tortoises = {npc:4142} Sparkleshell Tortoise
 	["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795}，盐壳龟掉落",
@@ -178,13 +178,13 @@ return {
 	-- {npc:3391} Gazlowe · {npc:4631} Wharfmaster Lozgil · {area:35} Booty Bay
 	["{npc:3391}: for {npc:4631}, on {area:35}'s dock where the boat lands"] = "{npc:3391}：交给{npc:4631}，在{area:35}船靠岸的码头上",
 	-- {quest:1111} Wharfmaster Dizzywig · {quest:1112} Parts for Kravel · {area:2240} Mirage Raceway
-	["{quest:1111}: {quest:1112}, for {area:2240} at the start of 40-50/01 (keep it)"] = "",
+	["{quest:1111}: {quest:1112}, for {area:2240} at the start of 40-50/01 (keep it)"] = "向{quest:1111}接取“{quest:1112}”，留到40–50级荆棘谷指南开头再去{area:2240}交",
 
 	-- Step 31: To Ashenvale
 	-- {zone:1440} Ashenvale
-	["To {zone:1440}"] = "",
+	["To {zone:1440}"] = "前往{zone:1440}",
 	-- {area:392} Ratchet · {zone:1413} Barrens · {zone:1440} Ashenvale · {area:2358} Forest Song · {zone:1443} Desolace
-	["From {area:392}, head north-west through the northern {zone:1413} into eastern {zone:1440} ({area:2358}) on the way to {zone:1443}."] = "",
+	["From {area:392}, head north-west through the northern {zone:1413} into eastern {zone:1440} ({area:2358}) on the way to {zone:1443}."] = "从{area:392}向西北穿过{zone:1413}北部，途经{zone:1440}东部的{area:2358}，再前往{zone:1443}。",
 	-- {zone:1440} Ashenvale
 	["Into {zone:1440}"] = "进入{zone:1440}",
 

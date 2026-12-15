@@ -2143,9 +2143,20 @@ do
 		dialLayout(D, look, mode ~= "travel" or look.distance)
 		syncTimer()
 		mover:SetColorTexture(Nav.Wash("mover", contexts.live.ink))
+		local wasNear = D.near
 		local m = mode
 		mode = nil
 		if m then setMode(m) end
+		-- Re-tint immediately and wake stillness sampling so switching between
+		-- themes that share the same arrow style bucket (e.g. WoW Forever and
+		-- Blizzard, both "hearth") swaps dart art and edge tint without overlap
+		-- while standing still (#6404).
+		still.at = nil
+		if mode == "travel" then
+			D.near = wasNear
+			tint(RGB(wasNear and "arrowNear" or "arrow"))
+			D.near = nil
+		end
 	end
 
 	function Arrow:OnTheme()

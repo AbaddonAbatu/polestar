@@ -64,7 +64,7 @@ return {
 	-- {npc:2094} James Halloran
 	["{npc:2094}, by the docks"] = "{npc:2094}，在码头旁",
 	-- {npc:270844} Sylessa Duskwhisper · {npc:2094} James Halloran
-	["{npc:270844}, upstairs in the building beside {npc:2094} by the docks"] = "",
+	["{npc:270844}, upstairs in the building beside {npc:2094} by the docks"] = "到码头边找{npc:2094}，{npc:270844}就在旁边那栋楼的楼上",
 
 	-- Step 15: Harlo Barnaby
 	-- {npc:2097} Harlo Barnaby · {npc:1071} Longbraid the Grim · {area:205} Dun Modr
@@ -123,7 +123,7 @@ return {
 	-- {npc:2094} James Halloran · {npc:1242} Karl Boran · {npc:2104} Captain Stoutfist · {npc:1239} First Mate Fitzsimmons
 	["In from the north: {npc:2094} by the docks, {npc:1242} on the pier, {npc:2104} in the keep, then {npc:1239} in the inn."] = "从北面进城：{npc:2094}在码头旁，{npc:1242}在栈桥上，{npc:2104}在要塞内，然后去旅店找{npc:1239}。",
 	-- {npc:270844} Sylessa Duskwhisper
-	["{npc:270844}, upstairs in the building beside him"] = "",
+	["{npc:270844}, upstairs in the building beside him"] = "{npc:270844}，进他旁边的房子上楼就能找到",
 	-- {npc:3649} Thundris Windweaver · {area:442} Auberdine
 	["For {npc:3649} in {area:442}, on this guide's boat trip: keep it"] = "交给{area:442}的{npc:3649}，在本指南的乘船途中完成：先留着",
 	-- {npc:1242} Karl Boran · {npc:2104} Captain Stoutfist
@@ -149,7 +149,7 @@ return {
 	["{area:118}: kill these as you meet them"] = "{area:118}：沿途击杀以下目标",
 	-- {npc:1353} Sarltooth · {object:331} Loose Soil
 	-- plural, as words: Goaz Warders = {npc:270892} Goaz Warder
-	["The relics lie along the outer northern and western edges of the dig. {npc:1353}, a big Razormaw, prowls the raptor valley just west of it.\nGoaz Warders (elite, 32) stand among the relics and the {object:331}: stick to the outer edges and work around them; don't pull them."] = "",
+	["The relics lie along the outer northern and western edges of the dig. {npc:1353}, a big Razormaw, prowls the raptor valley just west of it.\nGoaz Warders (elite, 32) stand among the relics and the {object:331}: stick to the outer edges and work around them; don't pull them."] = "圣物散落在挖掘场北侧和西侧的外围。大型刺喉龙{npc:1353}在挖掘场西边不远的迅猛龙山谷里游荡。\n圣物和{object:331}之间有戈阿兹守卫（32级精英）。沿外围走，绕开它们，别引到怪。",
 	-- {item:2661} Neru Fragment · {object:331} Loose Soil
 	["{item:2661}: the {object:331}"] = "{item:2661}：{object:331}",
 
@@ -218,10 +218,10 @@ return {
 
 	-- Step 40: Crimson Whelps
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["Crimson Whelps"] = "",
+	["Crimson Whelps"] = "深红雏龙",
 	-- {npc:1244} Rethiel the Greenwarden · {quest:98283} Carnage · {area:1038} Dragonmaw Gates
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "",
+	["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "从{npc:1244}处向东走，沿北边的山丘绕圈击杀深红雏龙（25至26级）。避开南边和东边的龙喉精英巡逻队、北边的{quest:98283}以及{area:1038}的阿度斯。",
 
 	-- Step 41: Dragonmaw Gates: kill these as you meet them
 	-- {area:1038} Dragonmaw Gates
@@ -229,14 +229,14 @@ return {
 	-- {area:205} Dun Modr · {quest:98283} Carnage · {npc:270892} Goaz Warder · {area:1038} Dragonmaw Gates · {npc:270637} Howin Kindfeather
 	-- plural, as words: Highland Razormaws = {npc:1018} Highland Razormaw · Perfect Razormaw Eggs = {item:280132} Perfect Razormaw Egg
 	-- was: ["East from {npc:1244}: the Crimson Whelps (25-26) nest in the hills north-east of the {area:1036}, and the Highland Razormaws (27-28) hunt the highlands north of them, towards {area:205}. The Perfect Razormaw Eggs lie in the raptors' nests.\nCareful: {quest:98283}, an elite raptor, prowls the hills north of the whelps, and Ados, an elite {npc:270892} guardian, stands at the {area:1038}: give both room. The Dragonmaw east of {npc:270637} are elite too."] = "从{npc:1244}向东走。深红雏龙（25-26级）在{area:1036}东北的山丘上筑巢，高地刺喉龙（27-28级）在雏龙以北、靠{area:205}方向的高地上觅食。完美的刺喉龙蛋就在迅猛龙的巢里。\n注意：精英迅猛龙{quest:98283}在雏龙北面的山丘上游荡，精英{npc:270892}阿度斯守在{area:1038}，都要远远避开。{npc:270637}东面的龙喉兽人也是精英。"
-	["The Highland Razormaws (27-28) hunt the highlands north of the whelps, towards {area:205}. The Perfect Razormaw Eggs lie in the raptors' nests.\nCareful: {quest:98283}, an elite raptor, prowls the hills north of the whelps, and Ados, an elite {npc:270892} guardian, stands at the {area:1038}: give both room. The Dragonmaw east of {npc:270637} are elite too."] = "",
+	["The Highland Razormaws (27-28) hunt the highlands north of the whelps, towards {area:205}. The Perfect Razormaw Eggs lie in the raptors' nests.\nCareful: {quest:98283}, an elite raptor, prowls the hills north of the whelps, and Ados, an elite {npc:270892} guardian, stands at the {area:1038}: give both room. The Dragonmaw east of {npc:270637} are elite too."] = "高地刺喉龙（27至28级）在雏龙北边、通往{area:205}的高地上觅食。完美的刺喉龙蛋就在迅猛龙巢里。\n小心，精英迅猛龙{quest:98283}在雏龙北面的山丘上游荡，精英{npc:270892}阿度斯守在{area:1038}，两者都要远远避开。{npc:270637}东边的龙喉兽人也是精英。",
 
 	-- Step 42: The Algaz Gauntlet
 	-- {area:205} Dun Modr · {area:836} Dun Algaz · {npc:2086} Valstag Ironjaw
 	-- plural, as words: Dragonmaw Scouts = {npc:2103} Dragonmaw Scout
-	["Before heading north to {area:205}, swing south-west to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then hand in to {npc:2086} along the road."] = "",
+	["Before heading north to {area:205}, swing south-west to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then hand in to {npc:2086} along the road."] = "向北前往{area:205}前，先绕到西南方的{area:836}山口，击杀龙喉斥候和龙喉步兵（19至21级），再找路边的{npc:2086}交还任务。",
 	-- {area:836} Dun Algaz
-	["Traverse {area:836}"] = "",
+	["Traverse {area:836}"] = "穿过{area:836}",
 
 	-- Step 43: Longbraid the Grim
 	-- {area:205} Dun Modr · {npc:1071} Longbraid the Grim · {npc:1075} Rhag Garmason · {object:147516} Dark Iron
@@ -245,9 +245,9 @@ return {
 	-- Step 44: Dun Modr
 	-- {npc:1075} Rhag Garmason · {npc:1073} Ashlan Stonesmirk · {npc:1071} Longbraid the Grim · {area:205} Dun Modr · {object:147516} Dark Iron
 	-- was: ["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075}和{npc:1071}都在{area:205}路东侧的矮人营地，两人站在一起。别进路西的{object:147516}废墟，莫德尔（32级精英）在那里巡逻。"
-	["{npc:1075} and {npc:1073} stand beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "",
+	["{npc:1075} and {npc:1073} stand beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075}和{npc:1073}就站在{npc:1071}旁边，都在{area:205}路东侧的矮人营地里。别进路西侧的{object:147516}废墟，莫德尔（32级精英）在那里巡逻。",
 	-- {npc:1073} Ashlan Stonesmirk · {npc:1093} Chief Engineer Hinderweir VII · {zone:1432} Loch Modan
-	["{npc:1073}, from {npc:1093} in {zone:1432}"] = "",
+	["{npc:1073}, from {npc:1093} in {zone:1432}"] = "在{zone:1432}从{npc:1093}处接的任务，交给{npc:1073}",
 
 	-- Step 45: Ebenezer Rustlocke
 	["Ebenezer Rustlocke"] = "伊贝尼瑟的尸体",
@@ -272,7 +272,7 @@ return {
 	-- Step 48: Waterlogged Envelope
 	-- {area:880} Thandol Span · {item:4433} Waterlogged Envelope · {npc:2695} Sara Balloo · {zone:1455} Ironforge
 	-- plural, as words: Dark Iron Saboteurs = {npc:1052} Dark Iron Saboteur
-	["Drop off the {area:880} into the river under its Arathi end for the {item:4433} lying on the bottom ({npc:2695} in {zone:1455} takes it at the end of this guide). Careful: Dark Iron Saboteurs (28-29, elite) guard the bridge piers above — stay in the water and swim away from them."] = "",
+	["Drop off the {area:880} into the river under its Arathi end for the {item:4433} lying on the bottom ({npc:2695} in {zone:1455} takes it at the end of this guide). Careful: Dark Iron Saboteurs (28-29, elite) guard the bridge piers above — stay in the water and swim away from them."] = "从{area:880}靠阿拉希高地的一端跳进河里，潜到河底拾取{item:4433}。本指南最后要把它交给{zone:1455}的{npc:2695}。小心，上方的桥墩有黑铁破坏者（28至29级精英）把守，留在水里，游远些避开它们。",
 	["Underwater"] = "在水下",
 
 	-- Step 49: Rhag Garmason again
@@ -539,10 +539,10 @@ return {
 
 	-- Step 99: Shandrina
 	-- {npc:3955} Shandrina · {area:420} Silverwind Refuge · {area:421} Mystral Lake · {npc:3897} Krolg
-	["{npc:3955} stands at {area:420} on the east shore of {area:421}, on the road down to {npc:3897}."] = "",
+	["{npc:3955} stands at {area:420} on the east shore of {area:421}, on the road down to {npc:3897}."] = "沿路下坡去找{npc:3897}时，会在{area:421}东岸的{area:420}遇到{npc:3955}。",
 	-- {npc:3955} Shandrina · {quest:86757} Slowing the Orc Advance · {npc:3897} Krolg
 	-- plural, as words: Horde Grunts = {npc:11682} Horde Grunt
-	["{npc:3955}: {quest:86757}, Horde Grunts and Scouts south-east of {npc:3897}"] = "",
+	["{npc:3955}: {quest:86757}, Horde Grunts and Scouts south-east of {npc:3897}"] = "找{npc:3955}接取{quest:86757}，去{npc:3897}东南方击杀部落步兵和部落斥候",
 
 	-- Step 100: Krolg
 	-- {npc:3897} Krolg · {area:421} Mystral Lake · {item:5462} Dartol's Rod of Transformation
@@ -555,20 +555,20 @@ return {
 	["{item:5388}, from {npc:3696}"] = "{item:5388}，击杀{npc:3696}获得",
 
 	-- Step 102: Warsong border camp
-	["Warsong border camp"] = "",
+	["Warsong border camp"] = "战歌边境营地",
 	-- {npc:3696} Ran Bloodtooth · {zone:1413} Barrens
 	-- plural, as words: Horde Grunts = {npc:11682} Horde Grunt · Horde Scouts = {npc:11680} Horde Scout
-	["Follow the southern woods east from {npc:3696}: Horde Grunts (29-30) and Horde Scouts (26-28) patrol the southern approach to the {zone:1413} border and drop the swords and daggers."] = "",
+	["Follow the southern woods east from {npc:3696}: Horde Grunts (29-30) and Horde Scouts (26-28) patrol the southern approach to the {zone:1413} border and drop the swords and daggers."] = "从{npc:3696}处沿南边的树林向东走。部落步兵（29至30级）和部落斥候（26至28级）在通往{zone:1413}边境的南路上巡逻，分别掉落剑和匕首。",
 	-- {item:279505} Jagged Orcish Sword
 	-- plural, as words: Horde Grunts = {npc:11682} Horde Grunt
-	["{item:279505}, from Horde Grunts"] = "",
+	["{item:279505}, from Horde Grunts"] = "{item:279505}，击杀部落步兵获得",
 	-- {item:279507} Curved Orcish Dagger
 	-- plural, as words: Horde Scouts = {npc:11680} Horde Scout
-	["{item:279507}, from Horde Scouts"] = "",
+	["{item:279507}, from Horde Scouts"] = "{item:279507}，击杀部落斥候获得",
 
 	-- Step 104: Shandrina
 	-- {area:421} Mystral Lake · {npc:3955} Shandrina · {area:420} Silverwind Refuge · {area:416} Shrine of Aessina
-	["North past {area:421} to {npc:3955} at {area:420}, then west along the southern hills to the {area:416}."] = "",
+	["North past {area:421} to {npc:3955} at {area:420}, then west along the southern hills to the {area:416}."] = "向北经过{area:421}，到{area:420}找{npc:3955}，再沿南边的山丘向西前往{area:416}。",
 
 	-- Step 105: Melyria and Illiyana
 	-- {npc:3897} Krolg · {area:416} Shrine of Aessina · {npc:3901} Illiyana
@@ -600,7 +600,7 @@ return {
 	-- {area:413} Maestra's Post
 	["North to {area:413}."] = "向北前往{area:413}。",
 	-- {npc:3661} Balthule Shadowstrike · {area:442} Auberdine
-	["For {npc:3661} north of {area:442}, right off your flight back"] = "",
+	["For {npc:3661} north of {area:442}, right off your flight back"] = "飞回来后，落地就去找{area:442}北边的{npc:3661}交还",
 
 	-- Step 111: Dal Bloodclaw
 	-- {area:413} Maestra's Post · {area:415} Astranaar · {npc:3987} Dal Bloodclaw
@@ -618,15 +618,15 @@ return {
 
 	-- Step 114: Balthule Shadowstrike
 	-- {area:442} Auberdine · {npc:3661} Balthule Shadowstrike · {area:444} Tower of Althalaxx
-	["Head north-east up the road from {area:442} to {npc:3661} outside the {area:444}."] = "",
+	["Head north-east up the road from {area:442} to {npc:3661} outside the {area:444}."] = "从{area:442}沿路向东北走，去{area:444}外找{npc:3661}。",
 	-- {npc:3660} Athrikus Narassin
-	["{npc:3660} stands inside the tower right beside him"] = "",
+	["{npc:3660} stands inside the tower right beside him"] = "{npc:3660}就在他旁边那座塔里",
 
 	-- Step 115: The Tower of Althalaxx
 	-- {area:444} Tower of Althalaxx · {npc:3660} Athrikus Narassin · {npc:3661} Balthule Shadowstrike
-	["Clear into the {area:444} for {npc:3660} (31) and take his head back to {npc:3661} outside."] = "",
+	["Clear into the {area:444} for {npc:3660} (31) and take his head back to {npc:3661} outside."] = "一路清怪进入{area:444}，击杀{npc:3660}（31级），把他的头颅带回去交给塔外的{npc:3661}。",
 	-- {npc:3663} Delgren the Purifier · {area:413} Maestra's Post · {zone:1440} Ashenvale
-	["For {npc:3663} at {area:413} on your next {zone:1440} visit: keep it"] = "",
+	["For {npc:3663} at {area:413} on your next {zone:1440} visit: keep it"] = "先留着，下次去{zone:1440}时交给{area:413}的{npc:3663}",
 
 	-- Step 117: Caitlin Grassman
 	-- {npc:1480} Caitlin Grassman
@@ -660,13 +660,13 @@ return {
 	-- {npc:2784} King Magni Bronzebeard · {object:171709} High Seat
 	["{npc:2784} holds court in the {object:171709}."] = "{npc:2784}在{object:171709}理政。",
 	-- {npc:2784} King Magni Bronzebeard · {npc:2790} Grand Mason Marblesten · {zone:1455} Ironforge
-	["{npc:2784}: for {npc:2790}, next door in {zone:1455}"] = "",
+	["{npc:2784}: for {npc:2790}, next door in {zone:1455}"] = "在{zone:1455}向{npc:2784}接任务，交给隔壁的{npc:2790}",
 
 	-- Step 124: Grand Mason Marblesten
 	-- {npc:2790} Grand Mason Marblesten · {object:32362} Mystic Ward · {item:4521} Alterac Granite · {area:271} Southshore · {zone:1417} Arathi Highlands
-	["{npc:2790} stands in the Commons, near the {object:32362} entrance: his {item:4521} lies on the road out of {area:271} in the {zone:1417} guide."] = "",
+	["{npc:2790} stands in the Commons, near the {object:32362} entrance: his {item:4521} lies on the road out of {area:271} in the {zone:1417} guide."] = "{npc:2790}在平民区，靠近{object:32362}入口。按{zone:1417}指南走时，出{area:271}的路上就能找到他要的{item:4521}。",
 	-- {npc:2790} Grand Mason Marblesten · {zone:1416} Alterac Mountains
-	["{npc:2790}: keep it for the {zone:1416} trip in 30-40/05"] = "",
+	["{npc:2790}: keep it for the {zone:1416} trip in 30-40/05"] = "找{npc:2790}接取，等按指南30-40/05去{zone:1416}时再做",
 
 	-- Step 125: Tram to Stormwind
 	-- {zone:1453} Stormwind
