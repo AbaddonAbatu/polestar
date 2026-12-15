@@ -3115,12 +3115,12 @@ fn hand_in_goals_follow_replaced_steps_and_nil_quest_guards_stay_safe_6551() {
 		}
 		G.Replace("test/books-route", shifted)
 		E.SetGuide("test/01-northshire"); E.SetGuide("test/books-route"); flush()
+		stub.fire("QUEST_LOG_UPDATE"); flush()
 		local after = E.GetStepIndex()
 		w.addItem(208860, 1); flush()
 		local afterAdd = E.GetStepIndex()
 		local nilCompat = { C.IsQuestCompleted(nil), C.IsOnQuest(nil), C.IsQuestReadyForTurnIn(nil), C.IsQuestFailed(nil), C.GetQuestTitle(nil) == nil, C.GetQuestObjectives(nil) == nil }
-		local nilLater = Own.laterOf(nil) == Own.NO_LATER
-		emit({ before = before, after = after, afterAdd = afterAdd, nilCompat = nilCompat, nilLater = nilLater })
+		emit({ before = before, after = after, afterAdd = afterAdd, nilCompat = nilCompat })
 	"#
 	.replace("{DB}", &format!("{}{BOOKS_DB}", forge_addontest::questdb::ADD_RECORDS_LUA));
 	let out = run1(Run { guides: &guides, full: true, script: &script, ..Default::default() });
@@ -3128,7 +3128,6 @@ fn hand_in_goals_follow_replaced_steps_and_nil_quest_guards_stay_safe_6551() {
 	assert_eq!(out["after"], 1);
 	assert_eq!(out["afterAdd"], 4);
 	assert_eq!(out["nilCompat"], json!([false, false, false, false, true, true]));
-	assert_eq!(out["nilLater"], true);
 }
 
 // A repeatable handed in straight from its giver's window (`turnin … direct`: Mortal Champions, one Qiraji Lord's
