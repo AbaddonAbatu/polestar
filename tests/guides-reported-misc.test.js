@@ -206,7 +206,7 @@ test('forever/reputation/timbermaw-hold.guide: the Blackmaw chain comes after Ne
 		const { step } = list[at(list, `accept ${q}`, is('accept', q))];
 		assert.ok(neutralGate(step), `${q}: its step shows only from Neutral with the Timbermaw`);
 	}
-	for (const [q, pre] of [[86791, 86752], [86804, 86799], [86925, 86804], [86926, 86925], [86927, 86926], [86812, 86927], [86813, 86812], [86797, 86777], [86798, 86797], [87346, 86798]]) {
+	for (const [q, pre] of [[86791, 86752], [86804, 86799], [86925, 86804], [86926, 86925], [86927, 86926], [86812, 86927], [86813, 86812], [86797, 86777], [86797, 86792], [86798, 86797], [87346, 86798]]) {
 		assert.ok(at(list, `turnin ${pre}`, is('turnin', pre)) < at(list, `accept ${q}`, is('accept', q)), `${q} after ${pre} is handed in`);
 	}
 });

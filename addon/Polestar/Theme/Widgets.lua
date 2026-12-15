@@ -5756,6 +5756,8 @@ end
 -- Page title and subtitle. The title keeps its place with or without a
 -- subtitle, so it never jumps between pages.
 function W.ShellTitle(f, title, subtitle)
+	local pageChanged = f.psLastTitle ~= title
+	f.psLastTitle = title
 	f.Title:SetText(title or "")
 	f.psSubtitle = subtitle or ""
 	f.Subtitle:SetShown(subtitle ~= nil and subtitle ~= "")
@@ -5767,6 +5769,7 @@ function W.ShellTitle(f, title, subtitle)
 	end
 	-- A longer title may take room from the header's search.
 	if rawget(f, "psSearchW") and rawget(f, "HeaderTools") then f.HeaderTools.Place() end
+	if pageChanged and f:IsShown() and Theme.RetextLater then Theme.RetextLater(f) end
 end
 
 -- Lay the body out for `height` px of content (the scroll range).

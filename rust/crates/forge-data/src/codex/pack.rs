@@ -576,6 +576,11 @@ fn encode_quest(rec: &V) -> Result<String, String> {
 		}
 		parts.push(format!("B{}", v.join(",")));
 	}
+	// NPCs to speak to before handing the quest in (merge.rs `public_talk`, #5836: Stormwind Rendezvous's Squire Rowe
+	// 17804): T<npc>,<npc>... Upper case, as above.
+	if !rec.get("talkBefore").items().is_empty() {
+		parts.push(format!("T{}", list(&rec.get("talkBefore"))?));
+	}
 	// What kind of quest it is (questlog.rs): K<code>, none for solo. Upper case, as every field below: an older reader
 	// skips them (no objective kind is upper case).
 	if let Some(code) = rec.get("kind").as_str().and_then(kind_code) {

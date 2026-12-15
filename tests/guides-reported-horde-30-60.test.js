@@ -3781,3 +3781,16 @@ test("forever/horde/30-40/04-dustwallow-marsh.guide: Fitz's report: the Invader 
 		'data/places.json must keep the Horde 1147.3 hive entrance record (1441 @66.22,86.18 live)',
 	);
 });
+
+// #5824: Gahz'ridian (3161) mounds reveal the next one nearby when dug. Assert both faction tip overrides in
+// data/guide-fixes.json state this without adding imperative verbs.
+test('data/guide-fixes.json: Gahz\'ridian (3161) tips note that digging one mound reveals the next (#5824)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const id of ['5824-gahzridian-mound-chain-horde', '5824-gahzridian-mound-chain-alliance']) {
+		const rec = fixes.find((f) => f.id === id);
+		assert.ok(rec, `missing ${id}`);
+		assert.equal(rec.at && rec.at.quest, 3161);
+		assert.match(rec.tip || '', /next appears nearby/i);
+		assert.doesNotMatch(rec.tip || '', /(?:^|[.!?]\s+)(dig|pick|equip|use|click)\b/i, `${id} keeps tip declarative`);
+	}
+});

@@ -1359,6 +1359,7 @@ N.RegisterCrossings({
 		{ id = "westfall--stranglethorn-vale-river", a = { map = 1436, c = 0, wx = -11199, wy = 462, r = 30 }, b = { map = 1434, c = 0, wx = -11204.9, wy = 430.3, r = 30 } },
 		{ id = "alterac-mountains--silverpine-forest-lake", a = { map = 1416, c = 0, wx = 699, wy = -0.9, r = 30 }, b = { map = 1421, c = 0, wx = 648.9, wy = 53, r = 30 } },
 		{ id = "mulgore--stonetalon-mountains-north-pass", a = { map = 1412, c = 1, wx = -403.1, wy = -88.8, r = 30 }, b = { map = 1442, c = 1, wx = -357.2, wy = -134.9, r = 30 } },
+		{ id = "mulgore--stonetalon-mountains-north-trail", a = { map = 1412, c = 1, wx = -257.2, wy = -28.1, r = 15 }, b = { map = 1442, c = 1, wx = -252, wy = -98.3, r = 15 } },
 		{ id = "swamp-of-sorrows--blasted-lands-misty-reed-strand", a = { map = 1435, c = 0, wx = -10894.6, wy = -3700.1, r = 30 }, b = { map = 1419, c = 0, wx = -10894.5, wy = -3639.9, r = 30 } },
 		{ id = "winterspring--mount-hyjal", a = { map = 1452, c = 1, wx = 4572, wy = -3951.9, r = 30 }, b = { map = 2482, c = 1, wx = 4604.1, wy = -3879.1, r = 30 } },
 		{ id = "desolace--shendralas-north", a = { map = 1443, c = 1, wx = -1957.9, wy = 1352, r = 30 }, b = { map = 2652, c = 1, wx = -1979.9, wy = 1348.9, r = 30 } },
@@ -1528,5 +1529,7 @@ N.RegisterCrossings({
 		{ id = "rutheran-village", name = "Rut'theran Village", map = 1438, c = 1, top = 9065.3, bottom = 8437.5, left = 1523.3, right = 352.3 },
 		{ id = "wizards-sanctum-chamber", name = "Wizard's Sanctum", map = 1453, c = 0, top = -8975, bottom = -9030, left = 900, right = 840, zmin = 10, zmax = 50 },
 		{ id = "rohashi-spires", name = "Rohashi Spires", map = 2521, c = 2991, top = 3157.7, bottom = 2935.2, left = 448.7, right = -24.1, zmin = 1100, zmax = 1300, subzone = 16630 },
+		{ id = "misty-reed-strand-coast", name = "Misty Reed Strand", map = 1419, c = 0, top = -10566.7, bottom = -11158.5, left = -3586.7, right = -4591.7 },
+		{ id = "xylems-tower", name = "Xylem's Tower", map = 1447, c = 1, top = 4016.2, bottom = 3766, left = -4585.4, right = -4808.5, zmin = 200, zmax = 350, target = true },
 	},
 })
