@@ -24678,6 +24678,114 @@
 			"issue": 6368
 		},
 		{
+			"id": "6328-shadow-hold-final-blow-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 5242,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "A Final Blow's targets Moora (9861), Salia (9860) and Shadow Lord Fel'dan wait at the back of Shadow Hold (z 247.1) and the Horde step follows Jediga: Andron's Payment in Azshara with no travel step before it, so a goto to the Shadow Hold cave mouth (35.12,60.09) goes before kill 9861.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): arrow directed above Shadow Hold; cave mouth at 35.12,60.09 live, read with /polestar where"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Moora (9861) on map 1 at 5336.5,-590 z 247.1 and Salia (9860) at 5343,-589 z 247.1; escort 5203 complete outside mouth at 35.5,59.1"
+				}
+			],
+			"issue": 6328
+		},
+		{
+			"id": "6328-shadow-hold-rakaiah-horde-05-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 5204,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Emerald Sanctuary with no cave-mouth goto before kill 9518.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): Shadow Hold cave mouth at 35.12,60.09 live"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Rakaiah (9518) on map 1 at 5197,-560.5 z 287.2"
+				}
+			],
+			"issue": 6328
+		},
+		{
+			"id": "6328-shadow-hold-rakaiah-horde-07-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 5204,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/50-60/07-felwood"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Bloodvenom Post with no cave-mouth goto before kill 9518.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): Shadow Hold cave mouth at 35.12,60.09 live"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Rakaiah (9518) on map 1 at 5197,-560.5 z 287.2"
+				}
+			],
+			"issue": 6328
+		},
+		{
+			"id": "6328-shadow-hold-rakaiah-alliance-cave-mouth",
+			"faction": "Alliance",
+			"at": {
+				"quest": 5204,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/alliance/50-60/04-western-plaguelands"
+			},
+			"rows": {
+				"before": [
+					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+				]
+			},
+			"note": "Shadow Hold: Rakaiah (9518, inside Shadow Hold at z 287.2) enters from Timbermaw Hold with no cave-mouth goto before kill 9518.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6328 (jerge, 0.4.5.2 Beta): Shadow Hold cave mouth at 35.12,60.09 live"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Rakaiah (9518) on map 1 at 5197,-560.5 z 287.2"
+				}
+			],
+			"issue": 6328
+		},
+		{
 			"id": "6375-cholaruk-cave-mouth",
 			"faction": "Horde",
 			"at": {
