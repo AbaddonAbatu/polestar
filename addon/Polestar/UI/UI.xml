@@ -11,6 +11,7 @@
 	<Script file="GuideFrameTabStyles.lua"/>
 	<Script file="GuideFrameBanner.lua"/>
 	<Script file="GuideFrameHere.lua"/>
+	<Script file="GuideFramePill.lua"/>
 	<Script file="GuideFrameRegions.lua"/>
 	<Script file="GuideFrameKindCraft.lua"/>
 	<Script file="GuideFrameLayout.lua"/>
@@ -33,7 +34,6 @@
 	<Script file="ClassToast.lua"/>
 	<Script file="DungeonToast.lua"/>
 	<Script file="SpellCards.lua"/>
-	<Script file="TrainerPanel.lua"/>
 	<Script file="UpdateCard.lua"/>
 	<Script file="AuctionBuys.lua"/>
 	<Script file="LiminalCard.lua"/>
@@ -58,8 +58,6 @@
 	<Script file="CommandBox.lua"/>
 	<Script file="QuestRoom.lua"/>
 	<Script file="Upgrades.lua"/>
-	<Script file="GearScales.lua"/>
-	<Script file="GearAdjust.lua"/>
 	<Script file="Report.lua"/>
 	<Script file="Packs.lua"/>
 	<Script file="Import.lua"/>

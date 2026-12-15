@@ -28,18 +28,18 @@ Mode.SPECS = {
 			{ on = true, text = L["Quest automation and action/target buttons"] },
 			{ on = true, text = L["Spell rank, trainer, riding and rare alerts"] },
 			{ on = true, text = L["Gear advice, reward scoring and bag helpers"] },
-			{ on = true, text = L["Dynamic Questing, Lookup, Dungeons and Group Finder"] },
+			{ on = true, text = L["Lookup, Group Finder and Free mode"] },
 		},
 	},
 	{
 		value = "lite",
 		title = L["Lite Mode"],
 		badge = L["Routes & pathing"],
-		tagline = L["Just the routes, the guide window and the arrow."],
+		tagline = L["Routes, pathing, Dungeons and Attunements."],
 		items = {
 			{ on = true, text = L["Routes, guide window and step list"] },
 			{ on = true, text = L["Arrow, real terrain pathing and map lines"] },
-			{ on = true, text = L["Guide pins on the world map and minimap"] },
+			{ on = true, text = L["Dynamic Questing, Dungeons and Attunements"] },
 			{ on = false, text = L["No quest automation or action buttons"] },
 			{ on = false, text = L["No spell rank, trainer, riding or rare alerts"] },
 			{ on = false, text = L["No QoL, gear advice, Lookup or extras"] },
@@ -277,6 +277,10 @@ local function buildCard(parent, spec, onPick)
 		local want = button == "RightButton" and "full" or self.psValue
 		onPick(want)
 	end))
+	if W.DisableMouseTree then
+		W.DisableMouseTree(c.Stage)
+		W.DisableMouseTree(c.Chip)
+	end
 	return c
 end
 
@@ -334,16 +338,28 @@ local function layoutCard(c, width)
 	c.Stage.Art.Layout(stageW)
 
 	local y = 8 + STAGE_H + 12
-	local chipW = c.Chip:IsShown() and (c.Chip:GetWidth() + 8) or 0
 	local titleX = PAD + 14 + 8
+	local fullTitleW = max(40, width - titleX - PAD)
+	local chipShown = c.Chip:IsShown()
+	local chipW = chipShown and (c.Chip:GetWidth() + 8) or 0
+	local titleNeed = W.TextWidth(c.Title)
+	local sameRow = (not chipShown) or (titleNeed + chipW <= fullTitleW)
 	c.Ring:ClearAllPoints()
 	c.Ring:SetPoint("CENTER", c, "TOPLEFT", PAD + 7, -(y + 9))
 	c.Title:ClearAllPoints()
 	c.Title:SetPoint("TOPLEFT", c, "TOPLEFT", titleX, -y)
-	c.Title:SetWidth(max(40, width - titleX - PAD - chipW))
-	c.Chip:ClearAllPoints()
-	c.Chip:SetPoint("RIGHT", c, "TOPRIGHT", -PAD, -(y + 9))
+	c.Title:SetWidth(sameRow and max(40, fullTitleW - chipW) or fullTitleW)
+	if chipShown then
+		c.Chip:ClearAllPoints()
+		if sameRow then
+			c.Chip:SetPoint("RIGHT", c, "TOPRIGHT", -PAD, -(y + 9))
+		end
+	end
 	y = y + max(18, floor(c.Title:GetStringHeight() + 0.5)) + 5
+	if chipShown and not sameRow then
+		c.Chip:SetPoint("TOPLEFT", c, "TOPLEFT", titleX, -y)
+		y = y + (c.Chip:GetHeight() or W.CHIP_H or 16) + 6
+	end
 
 	c.Tagline:ClearAllPoints()
 	c.Tagline:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -y)
@@ -434,7 +450,7 @@ function Mode.Create(parent, opts)
 			end
 			y = h
 		end
-		if self.Note and self.Note:IsShown() then
+		if self.psNoteFn and self.Note and self.Note:IsShown() then
 			y = y + 12
 			self.Note:ClearAllPoints()
 			self.Note:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)

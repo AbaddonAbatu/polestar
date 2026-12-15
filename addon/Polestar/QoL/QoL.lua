@@ -83,6 +83,7 @@ local defaults = {
 	stepGossip = true,       -- pick the gossip option the live step asks for, open goods or training for its buy and train goals (QoL/Gossip.lua)
 	autoBind = false,        -- bind the Hearthstone at the step's innkeeper
 	autoReplaceEnchant = false, -- answer "Replace enchant?" on your own gear (QoL/Enchant.lua, #3126)
+	disenchantTooltip = true, -- "Disenchants into: ..." on item tooltips for Enchanters (QoL/Disenchant.lua, #5901)
 	deathHelper = true,
 	breathWarning = false,   -- red screen edge, sound and taskbar flash as breath runs out (QoL/Breath.lua)
 	breathWarningSound = true, -- the breath warning's raid-warning sound (QoL/Breath.lua)
@@ -108,7 +109,8 @@ ns.RegisterDefaults("qol", defaults)
 local paths = {}
 -- Setting "qol.<key>" as a boolean.
 function QoL.On(key)
-	if ns.LiteMode and ns.LiteMode() then return false end
+	-- The flight destination mark is navigation; flight automation still stays off in Lite Mode.
+	if key ~= "flightHighlight" and ns.LiteMode and ns.LiteMode() then return false end
 	local p = paths[key]
 	if not p then
 		p = "qol." .. key

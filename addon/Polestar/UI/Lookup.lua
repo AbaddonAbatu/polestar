@@ -664,22 +664,50 @@ local function wellClick(self, button)
 end
 
 local function buildDetails()
-	local d = CreateFrame("Frame", nil, root)
+	local host = (shell and shell.Main) or root
+	local d = CreateFrame("Frame", nil, host)
 	details = d
 	LK.details = d
-	d:SetPoint("TOPRIGHT", root, "TOPRIGHT", 0, 0)
-	d:SetPoint("BOTTOMRIGHT", root, "BOTTOMRIGHT", 0, 0)
+	d:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, 0)
+	d:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, 0)
 	d:SetWidth(DETAIL_W)
+	if shell and shell.Content then d:SetFrameLevel(shell.Content:GetFrameLevel() + 6) end
 	d:EnableMouse(true)
-	W.Fill(d, "panel")
+	W.Fill(d, "pane")
 	local rule = W.Divider(d, true)
 	rule:SetPoint("TOPLEFT", d, "TOPLEFT", 0, 0)
 	rule:SetPoint("BOTTOMLEFT", d, "BOTTOMLEFT", 0, 0)
 
-	d.Art = ZoneArt.Create(d, DETAIL_W, ART_H, "panel")
+	d.Art = ZoneArt.Create(d, DETAIL_W, ART_H, "pane")
 	d.Art.psZoom = 1.5
 	d.Art:SetPoint("TOPLEFT", d, "TOPLEFT", 0, 0)
 	ns.DragWindow(d.Art, shell)
+	d.Scrim = W.Pill(d.Art.Over, 36, 32)
+	function d.FitScrim()
+		local p = d.Scrim
+		local alone = Theme.Kit() ~= nil
+		local hasScale = rawget(d, "psScaleHere") and true or false
+		if alone and not hasScale then
+			p:Hide()
+			return
+		end
+		p:Show()
+		p:SetWidth(alone and 36 or (36 + (hasScale and 32 or 0)))
+		p:ClearAllPoints()
+		if shell and shell.Close and not alone then
+			p:SetPoint("TOPRIGHT", shell.Close, "TOPRIGHT", 4, 2)
+		elseif shell and rawget(shell, "HeaderTools") then
+			p:SetPoint("TOPRIGHT", shell.HeaderTools, "TOPRIGHT", 4, 2)
+		else
+			p:SetPoint("TOPRIGHT", d.Art, "TOPRIGHT", -8, -10)
+		end
+	end
+	W.Painter(d.Scrim, function(p)
+		local r, g, b = Theme.Color("scrim")
+		p:SetColor(r, g, b, 0.6)
+		d.FitScrim()
+	end)
+	d.Scrim:SetFrameLevel(d.Art.Over:GetFrameLevel())
 	-- The icon in a dark well with a hairline in the quality colour, the
 	-- name beside it and a muted line under the name.
 	d.Well = CreateFrame("Frame", nil, d.Art.Over)
@@ -728,6 +756,7 @@ local function buildDetails()
 	d.Rows = {}
 	d.NoSource = W.Text(d.Scroll.Child, "note", "textMuted")
 	d.NoSource:SetWordWrap(true)
+	d.NoSource:SetSpacing(3)
 	d.NoSource:SetJustifyV("TOP")
 	d.NoSource:SetWidth(INNER)
 	d.NoSource:SetPoint("TOPLEFT", d.Scroll.Child, "TOPLEFT", 0, -4)
@@ -737,11 +766,13 @@ local function buildDetails()
 	d.ChainRows = {}
 	d.ChainBranches = W.Text(d.Scroll.Child, "small", "textDim")
 	d.ChainBranches:SetWordWrap(true)
+	d.ChainBranches:SetSpacing(2)
 	d.ChainBranches:Hide()
 
 	-- Pinned at the bottom: a line saying what the button does, the button.
 	d.Note = W.Text(d, "note", "textDim")
 	d.Note:SetWordWrap(true)
+	d.Note:SetSpacing(3)
 	d.Note:SetJustifyV("BOTTOM")
 	d.Note:SetWidth(INNER)
 	d.Note:SetPoint("BOTTOMLEFT", d, "BOTTOMLEFT", DPAD, DPAD + 32 + 12)
@@ -756,6 +787,7 @@ local function buildDetails()
 	d.EmptyTitle:SetWidth(INNER)
 	d.EmptyNote = W.Text(d, "note", "textDim")
 	d.EmptyNote:SetWordWrap(true)
+	d.EmptyNote:SetSpacing(3)
 	d.EmptyNote:SetJustifyV("TOP")
 	d.EmptyNote:SetWidth(INNER)
 	d.EmptyNote:SetPoint("TOPLEFT", d.EmptyTitle, "BOTTOMLEFT", 0, -10)
@@ -909,7 +941,11 @@ local function factsFor(s, entity, list, chain)
 		if chain then add(L["Chain"], chainStepText(chain), chain.done and (chain.skippedCount or 0) == 0 and "success" or nil) end
 	elseif k == "instance" then
 		add(L["Type"], e.kind == "raid" and L["Raid"] or L["Dungeon"])
-		local lv = type(e.levels) == "table" and UI.LevelRange(e.levels[2] or e.levels[1], e.levels[3])
+		local D = ns.Dungeons
+		local page = D and D.Get and s.id and D.Get(s.id)
+		local lo = (page and page.minLevel) or (type(e.levels) == "table" and (e.levels[2] or e.levels[1]))
+		local hi = (page and page.maxLevel) or (type(e.levels) == "table" and (e.levels[3] or e.levels[2] or e.levels[1]))
+		local lv = lo and UI.LevelRange(lo, hi)
 		add(L["Levels"], lv or nil)
 		if type(e.bosses) == "table" and #e.bosses > 0 then add(L["Bosses"], tostring(#e.bosses)) end
 	else
@@ -1782,16 +1818,15 @@ function LK.Build(parent, hub)
 	root = CreateFrame("Frame", nil, parent)
 	root:SetAllPoints(parent)
 	LK.root = root
-	-- The results take what the details leave of the section's width.
-	local w = parent:GetWidth() or 0
-	if w <= 0 then w = hub:GetWidth() - (hub.psRail or 0) - (hub.psSidebar or SH.sidebar) - 2 end
-	MID_W = floor(w - DETAIL_W)
+	-- The results take what the details leave of the hub's main width.
+	local totalW = hub:GetWidth() - (hub.psRail or 0) - (hub.psSidebar or SH.sidebar) - 2
+	MID_W = floor(totalW - DETAIL_W)
 	results = W.Scroll(root)
 	-- Rows are drawn for what is in view: scrolling draws the rest.
 	results:HookScript("OnMouseWheel", function() paintVisible() end)
 	results:HookScript("OnVerticalScroll", function() paintVisible() end)
 	results:SetPoint("TOPLEFT", root, "TOPLEFT", 0, -4)
-	results:SetPoint("BOTTOMRIGHT", root, "BOTTOMRIGHT", -(DETAIL_W + 4), 4)
+	results:SetPoint("BOTTOMRIGHT", root, "BOTTOMRIGHT", -4, 4)
 	LK.results = results
 	-- The emblem engraving, behind an empty list only.
 	root.Watermark = root:CreateTexture(nil, "BACKGROUND", nil, -4)
@@ -1802,6 +1837,7 @@ function LK.Build(parent, hub)
 	root.Watermark:Hide()
 	root.Empty = W.Text(results.Child, "note", "textDim")
 	root.Empty:SetWordWrap(true)
+	root.Empty:SetSpacing(3)
 	root.Empty:SetJustifyV("TOP")
 	root.Empty:SetWidth(MID_W - SH.pad * 2)
 	root.Empty:Hide()
@@ -1810,7 +1846,10 @@ function LK.Build(parent, hub)
 	root.CodexLine:SetPoint("LEFT", hub.TabRow, "LEFT", SH.pad, 0)
 	root.CodexLine:SetWidth(MID_W - SH.pad * 2)
 	-- It belongs to this section: other sections' tab rows stay theirs.
-	root:SetScript("OnShow", function() root.CodexLine:Show() end)
+	root:SetScript("OnShow", function()
+		root.CodexLine:Show()
+		if details then details:Show() end
+	end)
 	-- Leaving the section, not Polestar hiding (its layer hides the hub with
 	-- the section still open: a search running goes on). The hub leaves a
 	-- section by hiding the section's frame, `parent`, not this one: with
@@ -1820,8 +1859,10 @@ function LK.Build(parent, hub)
 		if self:IsShown() and parent:IsShown() then return end
 		cancelPending()
 		root.CodexLine:Hide()
+		if details then details:Hide() end
 	end)
 	buildDetails()
+	if details then details:SetShown(parent:IsShown()) end
 	return root
 end
 
@@ -1849,6 +1890,7 @@ end
 if UI.RegisterSection then
 	UI.RegisterSection({
 		key = "Lookup", label = L["Lookup"], icon = "search", order = 20,
+		detailWidth = DETAIL_W, detailPane = function() return details end,
 		build = LK.Build, render = sectionRender,
 		nav = LK.Nav, onNav = LK.SetKind,
 		search = onSearch, enter = onEnter, step = LK.Step,

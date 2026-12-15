@@ -15,7 +15,11 @@ has every release command):
 |---|---|
 | `Polestar-<version>.zip` | `Polestar` (with `LICENSE` and a player `README.txt`), `Polestar_Guides`, always `Polestar_Nav` (Polestar's walking router, started from Shortest Path Forever by Cillian Berragan, and Polestar's walking maps with `PACK.json`, its own GPL-3.0-or-later `LICENSE` and `CREDITS.md`; `forge nav check` must pass), `Polestar_QuestDB` / `Polestar_ItemDB` when built, and always `Polestar_Codex` (with its `LICENSE-DATA.txt`) |
 | `Polestar_Recorder-<version>.zip` | `Polestar_Recorder` (optional, with `LICENSE`) |
-| `SHA256SUMS` | checksums of both zips, in the format `sha256sum -c` reads |
+| `SHA256SUMS` | checksums of all written zips, in the format `sha256sum -c` reads |
+
+`Polestar_Arcade` is a separate optional addon in its own repository
+(`Polestar-Guides/polestar-arcade`) with its own releases; Polestar's release
+does not build or ship it.
 
 Addon folders sit at the top level of each zip, so a player (or an addon
 manager) extracts straight into `Interface/AddOns/`. The zips are
@@ -30,7 +34,9 @@ pack folder (`<pack>/dist/<folder>-<version>.zip`, version from its
 
 The version lives in `package.json`, in `guides/pack.json` (the manifest of
 our guides' pack: `forge guide compile` writes its version into `Polestar_Guides.toc`)
-and in the `## Version` line of every addon TOC. One command sets them all:
+and in the `## Version` line of every Polestar addon TOC (`Polestar_Arcade` is
+a submodule of its own repository with its own versions, so it is skipped). One
+command sets them all:
 
 ```sh
 forge release version            # print it; exit 1 if guides/pack.json or a TOC disagrees
@@ -76,8 +82,9 @@ For guide changes, contributors with reference data (`data/forever`) run
 `forge i18n guides sync` and `forge guide compile` and commit the output in
 the same pull request; if a contributor lacks reference data, they say so in
 the PR and a maintainer pushes the compile before merging (or runs `regen`
-after merge). Contributors do not commit UI previews (`docs/preview/*.svg`),
-interface locale files (`addon/Polestar_<locale>/Interface.lua`) or rebuilt
+after merge). Contributors do not commit UI previews (only `picker-packs.svg`
+and `options-packs.svg` are tracked; the rest of `docs/preview/*.svg` is
+gitignored), interface locale files (`addon/Polestar_<locale>/Interface.lua`) or rebuilt
 textures (`addon/Polestar/Media/*.tga`) unless changing their generator. After
 merging a PR that touches any of those sources — or a guide PR that lacked
 reference data — run:

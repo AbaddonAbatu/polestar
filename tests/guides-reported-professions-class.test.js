@@ -549,6 +549,7 @@ test('side guides: no step sends a character to an NPC of the other faction (#24
 			for (const goal of step.goals) {
 				const n = goal.npc && goal.t !== 'kill' && refData().npcs[goal.npc];
 				if (!n || (n.faction !== 'A' && n.faction !== 'H')) continue;
+				if (goal.t === 'talk' && goal.quest && (refData().quests[goal.quest]?.objectives || []).some((o) => o.type === 'talk' && o.id === goal.npc)) continue;
 				const own = n.faction === 'A' ? 'Alliance' : 'Horde';
 				const set = applicable([head, step.only, goal.only]);
 				const others = set.factions.includes(own === 'Alliance' ? 'Horde' : 'Alliance') ? set.races.filter((r) => (SIDE[r] ? SIDE[r] !== own : r === 'Skyborne')) : [];
@@ -606,7 +607,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 	const cases = [
 		...DUN_MOROGHS.map((guide) => [guide, 'Frostmane Headhunter (Frostmane Hold)', (g) => g.t === 'kill' && g.npc === 1123 && g.quest === 287, [20, 27, 49, 56]]),
 		['forever/alliance/03-darkshore-return.guide', 'Grizzled Scalp', (g) => g.t === 'collect' && g.item === 5414, [37, 46, 69, 83], true],
-		['forever/alliance/50-60/02-felwood.guide', 'Jadefire Hellcaller (Jadefire Run)', (g) => g.t === 'kill' && g.npc === 7111, [38, 44, 13, 23]],
+		['forever/alliance/50-60/04-western-plaguelands.guide', 'Jadefire Hellcaller (Jadefire Run)', (g) => g.t === 'kill' && g.npc === 7111, [38, 44, 13, 23]],
 		['forever/horde/04-the-barrens.guide', 'Stonetalon Sap', (g) => g.t === 'collect' && g.item === 5582, [32, 41, 9, 21]],
 		['forever/horde/50-60/01-un-goro-crater.guide', 'Bloodpetal Lasher (east side)', (g) => g.t === 'kill' && g.npc === 6509, [55, 77, 20, 50]],
 		['forever/horde/50-60/01-un-goro-crater.guide', 'Bloodpetal Thresher (east side)', (g) => g.t === 'kill' && g.npc === 6511, [55, 77, 20, 50]],
@@ -627,7 +628,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 	// over a zone (Scourgestones, the OOX beacon) and a target with six spawns or fewer (Pristine Black
 	// Diamond). The walk still starts at the spawn nearest the previous goal, a spot the arrow searches.
 	const kept = [
-		['forever/alliance/50-60/01-burning-steppes.guide', 7972],
+		['forever/alliance/50-60/03-winterspring.guide', 7972],
 		['forever/class/priest/blood-of-morphaz.guide', 7972],
 		// (forever/alliance/50-60/03-winterspring.guide's Scourgestones went with Corin's Crossing, left out at 55 in the
 		// level tidy 0.4.0: its Scourge are 57-60.)
@@ -641,7 +642,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 		const first = goal.spots[0];
 		assert.ok(!first.alt && first.n === 1 && Math.hypot(first.x - goal.x, first.y - goal.y) <= 0.1, `${guide}: collect ${item}: the walk starts at the point ${goal.x},${goal.y}: ${JSON.stringify(first)}`);
 	}
-	const ichor = goals('forever/alliance/50-60/01-burning-steppes.guide').find(({ goal }) => goal.item === 7972).goal;
+	const ichor = goals('forever/alliance/50-60/03-winterspring.guide').find(({ goal }) => goal.item === 7972).goal;
 	const trail = ichor.spots.filter((s) => s.x >= 34 && s.x <= 41 && s.y >= 45 && s.y <= 62);
 	assert.equal(trail.length, 6, JSON.stringify(ichor.spots));
 	assert.ok(trail.every((s) => !s.alt), 'every spot of the Highborne trail is searched');
@@ -897,6 +898,7 @@ test('Bear Form approaches follow completed visits without dropping carried work
 	const zones = new Data({ zones: {
 		1450: { id: 1450, name: 'Moonglade' }, 1457: { id: 1457, name: 'Darnassus' },
 		1416: { id: 1416, name: 'Alterac Mountains' }, 1412: { id: 1412, name: 'Mulgore' },
+		2521: { id: 2521, name: 'Zephras Isle' },
 	} });
 	const islandStates = [
 		['chain untaken', [], [], false],
@@ -1352,7 +1354,7 @@ test('forever/class/druid/bear-form.guide: a Horde Skyborne druid on Zephras Isl
 // outside the house; the steps said only where the figurine lies. Since the tip-only actions sweep the throw is the
 // Burning Torch's use, a row of its own in the figurine's step, and the tip names the cart.
 test('What Is Love?: the figurine steps say to throw the lit torch onto the cart (#3346)', { skip }, () => {
-	for (const file of ['forever/class/warlock/incubus-alliance.guide', 'forever/alliance/30-40/04-stranglethorn-vale.guide']) {
+	for (const file of ['forever/class/warlock/incubus-alliance.guide', 'forever/alliance/30-40/02-desolace.guide']) {
 		const st = compiled(file).steps.find((s) => s.goals.some((g) => g.t === 'collect' && g.item === 190309));
 		assert.ok(st.goals.some((g) => g.t === 'use' && g.item === 190308), `${file}: the Burning Torch's use is a row`);
 		assert.match([st.note, st.tip].flat().filter(Boolean).join(' '), /archaeologist's cart/i, file);
@@ -1364,8 +1366,8 @@ test('What Is Love?: the figurine steps say to throw the lit torch onto the cart
 // Lim-yo, at its foot (28.1,50.1), teleports you up. Every Xylem hand-in or accept the player walks back to leads to
 // Sanath first, in the Mage class guides as in the leveling guides (#3275).
 test('Archmage Xylem: every walk back to him leads to Sanath Lim-yo first (#3985, #4080, #4632)', { skip }, () => {
-	const xylem = new Set([8234, 8235, 8251, 8252, 8253, 9362, 9364, 3561]);
-	for (const guide of ['forever/class/mage/polymorph-pig.guide', 'forever/class/mage/destroy-morphaz.guide', 'forever/alliance/50-60/01-burning-steppes.guide', 'forever/horde/50-60/02-felwood.guide', 'forever/class/rogue/the-azure-key.guide', 'forever/reputation/ravenholdt.guide']) {
+	const xylem = new Set([8234, 8235, 8251, 8252, 8253, 9362, 90789, 9364, 3561]);
+	for (const guide of ['forever/class/mage/polymorph-pig.guide', 'forever/class/mage/destroy-morphaz.guide', 'forever/alliance/50-60/03-winterspring.guide', 'forever/horde/50-60/02-felwood.guide', 'forever/class/rogue/the-azure-key.guide', 'forever/reputation/ravenholdt.guide']) {
 		const { steps } = compiled(guide);
 		steps.forEach((st, i) => {
 			const xi = st.goals.findIndex((g) => (g.t === 'turnin' || g.t === 'accept') && xylem.has(g.quest) && g.npc === 8379);
@@ -1374,6 +1376,20 @@ test('Archmage Xylem: every walk back to him leads to Sanath Lim-yo first (#3985
 			assert.ok(st.goals.slice(0, xi).some(sanath) || (i > 0 && steps[i - 1].goals.some(sanath)), `${guide} "${st.title}": Sanath before Xylem`);
 		});
 	}
+});
+
+// #5843 (Rat.exe): on Forever Archmage Xylem gives Scalebeard (90789) where Classic had Warlord Krellian (9362); players'
+// recordings have 90789 and Fragmented Magic (9364), and no 9362. The guide takes 90789 and the shell's goal names
+// Scalebeard (npc 244188).
+test('forever/class/mage/polymorph-pig.guide: the Prismatic Shell comes from Scalebeard, quest 90789 (#5843)', { skip }, () => {
+	const list = goals('forever/class/mage/polymorph-pig.guide');
+	const shell = list[at(list, 'collect 23250', (g) => g.t === 'collect' && g.item === 23250)].goal;
+	assert.equal(shell.quest, 90789);
+	assert.equal(shell.npc, 244188);
+	assert.ok(!list.some(({ goal }) => goal.quest === 9362), 'no goal for 9362');
+	at(list, 'accept 90789', is('accept', 90789));
+	at(list, 'turnin 90789', is('turnin', 90789));
+	at(list, 'accept 9364', is('accept', 9364));
 });
 
 
@@ -1518,4 +1534,50 @@ test("forever/class/rogue/poisons-alliance.guide: both ways through Klaven's Tow
 		assert.match(text, /80 Lockpicking/, `${step.title} names the 80 Lockpicking`);
 		assert.doesNotMatch(text, /70-75/, `${step.title} no longer says 70-75`);
 	}
+});
+
+// #5213 (Synn, #5662): Vendor-Tron 1000 (12245) and Super-Seller 680 (12246) travel with Desolace's Gizelton Caravan
+// and despawn, so Fishing and Cooking guides must route to permanent town vendors instead.
+test('#5213: Fishing and Cooking guides do not route to Gizelton Caravan vendors (Vendor-Tron 1000 / Super-Seller 680)', { skip }, () => {
+	const caravan = new Set([12245, 12246]);
+	for (const file of [
+		'forever/professions/fishing.guide',
+		'forever/professions/fishing-cooking.guide',
+		'forever/professions/cooking.guide',
+		'forever/professions/skinning-cooking.guide',
+	]) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, file), 'utf8');
+		assert.doesNotMatch(text, /Vendor-Tron 1000|Super-Seller 680/, `${file} should not name caravan vendors`);
+		for (const { goal } of goals(file)) {
+			if (goal.t !== 'buy') continue;
+			assert.ok(!caravan.has(goal.npc), `${file}: buy ${goal.item} targets caravan npc ${goal.npc}`);
+			for (const c of goal.candidates || []) {
+				assert.ok(!caravan.has(c.npc), `${file}: buy ${goal.item} candidate includes caravan npc ${c.npc}`);
+			}
+		}
+	}
+	const route = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'lib', 'professions', 'routes', 'cooking.json'), 'utf8'));
+	for (const [id, bySide] of Object.entries(route.recipes || {})) {
+		for (const [side, ids] of Object.entries(bySide)) {
+			assert.ok(!ids.some((n) => caravan.has(n)), `cooking.json recipe ${id} (${side}) includes caravan vendor: ${ids}`);
+		}
+	}
+});
+
+// #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
+// Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the
+// gate. Point Lorekeeper Lydros at the Dire Maul North portal (62.5, 24.9) and Hydrospawn at the East portal (64.8, 30.0).
+test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul courtyard portals instead of the Meeting Stone (#6299)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/mage/arcane-refreshment.guide');
+	const text = fs.readFileSync(file, 'utf8');
+	const diag = new Diagnostics();
+	const ast = parseGuide(text, file, diag);
+	assert.deepEqual(diag.errors, []);
+	const allGoals = ast.steps.flatMap((s) => s.goals);
+	const accept = allGoals.find((g) => g.verb === 'accept' && g.quest === 7463);
+	const collect = allGoals.find((g) => g.verb === 'collect' && g.item === 18299);
+	const turnin = allGoals.find((g) => g.verb === 'turnin' && g.quest === 7463);
+	assert.deepEqual([accept.x, accept.y], [62.5, 24.9]);
+	assert.deepEqual([collect.x, collect.y], [64.8, 30.0]);
+	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
 });

@@ -14,7 +14,7 @@ const FILES = { name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'T
 const CLIENT = String.raw`
 	local B, q = Polestar.QoL.Buttons, stub.qol
 	local function set(k, v) Polestar.Set("qol." .. k, v); stub.runTimers() end
-	local visible, pings = {}, {}
+	local visible, visibleList, pings, missedMarks = {}, {}, {}, 0
 	local function condition(token)
 		if token == "@target" then return true end
 		if token == "exists" then return not not q.target end
@@ -53,15 +53,21 @@ const CLIENT = String.raw`
 			local command, message = line:match("^(%S+)%s*(.*)$")
 			if command == "/tm" and not markWords[command] then unknown[#unknown + 1] = line; command = nil
 			elseif markWords[command] then command = "/tm" end
-			assert(command == nil or command == "/cleartarget" or command == "/targetexact" or command == "/stopmacro"
-				or command == "/tm" or command == "/ping", "unmodelled macro command: " .. line)
+			assert(command == nil or command == "/cleartarget" or command == "/targetexact" or command == "/tar"
+				or command == "/stopmacro" or command == "/tm" or command == "/ping", "unmodelled macro command: " .. line)
 			local active, value = options(message)
 			if command and active then
 				if command == "/cleartarget" then q.target = false
 				elseif command == "/targetexact" then q.target = visible[value] or q.target
+				elseif command == "/tar" then
+					local low = value:lower()
+					for _, u in ipairs(visibleList) do
+						if u.name:lower():sub(1, #low) == low then q.target = u; break end
+					end
 				elseif command == "/stopmacro" then break
 				elseif command == "/ping" and q.target then pings[#pings + 1] = q.target.name
-				elseif command == "/tm" and q.target then
+				elseif command == "/tm" and not q.target then missedMarks = missedMarks + 1
+				elseif command == "/tm" then
 					local modifier, icon = value:match("^([!~]?)(%d)$")
 					assert(icon, "unmodelled marker: " .. value)
 					icon = tonumber(icon)
@@ -81,8 +87,13 @@ const CLIENT = String.raw`
 		return { name = name, hostile = hostile or false, mark = mark or 0, dead = dead or false }
 	end
 	local function world(...)
-		visible, pings, q.target = {}, {}, false
-		for _, u in ipairs({ ... }) do visible[u.name] = visible[u.name] or u end
+		visible, visibleList, pings, q.target = {}, {}, {}, false
+		for _, u in ipairs({ ... }) do
+			if not visible[u.name] then
+				visible[u.name] = u
+				visibleList[#visibleList + 1] = u
+			end
+		end
 	end
 	-- A right click targets and pings for the group; a left click only targets (and marks).
 	local function click(button, mouse)
@@ -125,6 +136,21 @@ function run(script, before = '') {
 function outcome(row) {
 	return [row.name, row.mark, row.pings];
 }
+
+test('a failed NPC lookup never requests a mark, with or without a mob fallback', () => {
+	const rows = run(`
+		for _, mobs in ipairs({ {}, { "Skeletal Fiend" } }) do
+			setup("Madame Eva", mobs)
+			for _, button in ipairs({ PolestarTargetButton, PolestarStepButton }) do
+				world()
+				missedMarks = 0
+				click(button, "LeftButton")
+				emit(missedMarks)
+			end
+		end
+	`);
+	assert.deepEqual(rows, [0, 0, 0, 0]);
+});
 
 for (const button of ['PolestarTargetButton', 'PolestarStepButton']) {
 	test(`${button}: a right click's fallback marks and pings follow the acquired unit, including neutral NPCs`, () => {
@@ -223,7 +249,7 @@ test('a retry that selects the same friendly namesake leaves it unmarked and unp
 	`);
 	for (const [result, petMark] of rows) {
 		assert.deepEqual(outcome(result), [false, 0, 0]);
-		assert.match(result.macro, /\/targetexact \[noharm\] Hatefury Hellcaller/);
+		assert.match(result.macro, /\/(targetexact|tar) \[noharm\] Hatefury H/);
 		assert.equal(petMark, 0);
 	}
 });
@@ -480,13 +506,13 @@ test('a far NPC keeps its star when the kill retry would displace its name', () 
 			end
 		end
 	`);
-	for (const [i, [mob, npc, pings]] of [
-		['Roosting Duskbat', 'Scout Bolain', 1], ['Venture Co. Lumberjack', 'Hemet Nesingwary', 0],
+	for (const [i, [mob, npc, prefix, pings]] of [
+		['Roosting Duskbat', 'Scout Bolain', 'Scou', 1], ['Venture Co. Lumberjack', 'Hemet Nesingwary', 'Heme', 0],
 	].entries()) {
 		const base = [
-			'/cleartarget [nocombat][dead]', `/targetexact ${mob}`, '/cleartarget [dead]',
-			`/targetexact [noexists] ${npc}`, '/cleartarget [dead]',
-			...(pings ? ['/ping [@target]'] : []), '/tm [@target,harm,nodead] !8', '/tm [@target,noharm,nodead] !1',
+			'/cleartarget [nocombat][dead]', `/targetexact ${mob}`, `/targetexact [noharm] ${mob}`, '/cleartarget [dead][noharm]',
+			`/tar [noexists] ${prefix}`, '/cleartarget [dead]',
+			...(pings ? ['/ping [@target]'] : []), '/tm [@target,harm,nodead] !8', '/tm [exists,noharm,nodead] !1',
 		].join('\n');
 		for (const row of [rows[2 * i], rows[2 * i + 1]]) {
 			assert.equal(row.macro, base);
@@ -535,7 +561,7 @@ test('a Brazilian Portuguese client, whose target marker has no /tm, gets the sk
 	]);
 	assert.equal(last.unknown, 0, 'no macro line the client does not know');
 	for (const macro of [...rows.map((r) => r.macro), last.rare]) {
-		assert.match(macro, /\n\/marcadordealvo \[@target,[^\n]*[!~]\d(\n|$)/, macro);
+		assert.match(macro, /\n\/marcadordealvo \[(?:@target|exists),[^\n]*[!~]\d(\n|$)/, macro);
 		assert.doesNotMatch(macro, /\n\/(tm|ma) /, macro);
 	}
 });
@@ -552,10 +578,10 @@ test('on a Brazilian Portuguese client a long mixed macro still fits 255 bytes w
 	assert.deepEqual(rows.map(outcome), [['Madame Eva', 1, 1], ['Skeletal Fiend', 8, 1], ['狼'.repeat(24), 8, 1]]);
 	for (const row of rows) {
 		assert.ok(Buffer.byteLength(row.macro) <= 255, row.macro);
-		assert.match(row.macro, /\n\/ping \[@target\](\n\/marcadordealvo \[@target,[^\n]+\] [!~]\d)+$/, row.macro);
+		assert.match(row.macro, /\n\/ping \[@target\](\n\/marcadordealvo \[(?:@target|exists),[^\n]+\] [!~]\d)+$/, row.macro);
 	}
 	// The NPC-first press holds both kinds: the mob's line, then the NPC's.
-	assert.match(rows[0].macro, /\n\/marcadordealvo \[@target,harm,nodead\] !8\n\/marcadordealvo \[@target,noharm,nodead\] !1$/);
+	assert.match(rows[0].macro, /\n\/marcadordealvo \[@target,harm,nodead\] !8\n\/marcadordealvo \[exists,noharm,nodead\] !1$/);
 });
 
 test('a client with /tm among its target marker words keeps /tm (#4181)', () => {
@@ -689,12 +715,14 @@ test('NPC-first, collect-first and kill-free lists keep their exact macro text',
 	const fallback = '\n/targetexact [noexists] ';
 	const ping = '\n/ping [@target]';
 	const mob = '\n/tm [@target,harm,nodead] !8';
-	const mixed = mob + '\n/tm [@target,noharm,nodead] !1';
+	const mixed = mob + '\n/tm [exists,noharm,nodead] !1';
 	const eva = open + 'Madame Eva' + clear + fallback + 'Skeletal Fiend' + clear;
 	const sources = open + 'Kobold Worker' + clear + fallback + 'Kobold Laborer' + clear;
 	const three = sources + fallback + 'Kobold Vermin' + clear;
 	assert.deepEqual(rows, [
-		eva + fallback + 'Skeletal Horror' + clear + mixed, eva + ping + mixed,
+		'/cleartarget [nocombat][dead]\n/tar Mada' + clear + '\n/tar [noexists] Skeletal F' + clear
+			+ '\n/tar [noexists] Skeletal H' + clear + '\n/tar [noexists] Rott' + clear + mixed,
+		eva + '\n/tar [noexists] Skeletal H' + clear + ping + mixed,
 		three + mob, three + ping + mob, sources + mob, sources + ping + mob,
 	]);
 });
@@ -729,20 +757,70 @@ test('the target button names the giver of a quest still to take, not that quest
 	assert.deepEqual(other, ['Bloodpetal Flayer']);
 });
 
+// Relates to #6172: when a step pairs an open object collect (or other objective) with a pending turn-in for the same
+// quest, the target list must not offer the turn-in NPC until that objective finishes; a ready turn-in of another
+// quest on the same step still appears.
+test('the target button skips a quest turn-in while an earlier objective of that quest in the step is still open (#6172)', () => {
+	const [whileOpen, onceDone, otherTurnin] = run(`
+		local collect = { t = "collect", itemName = "Symbol of Lost Honor", quest = 5845, item = 14625,
+			from = "Symbol of Lost Honor", fromId = 177264, fromKind = "object", status = "active" }
+		local tirion = { t = "turnin", npc = 1855, npcName = "Tirion Fordring", quest = 5845, status = "pending" }
+		local other = { t = "turnin", npc = 9999, npcName = "Vaelan", quest = 4727, status = "pending" }
+		q.step({ collect, tirion })
+		emit(B.TargetNames(nil, nil, true, true))
+		collect.status = "done"
+		q.step({ collect, tirion })
+		emit(B.TargetNames(nil, nil, true, true))
+		collect.status = "active"
+		q.step({ collect, tirion, other })
+		emit(B.TargetNames(nil, nil, true, true))
+	`);
+	assert.deepEqual(Object.values(whileOpen), []);
+	assert.deepEqual(onceDone, ['Tirion Fordring']);
+	assert.deepEqual(otherTurnin, ['Vaelan']);
+});
+
 // Past the 255-byte limit, what a target macro gives up first (#4433 and #4842 together): the group word's
 // /target line (a convenience) goes before any name, then names from the end; the preferred name and its kill
 // retry for a friendly namesake (#4433) stay. With room, the group word stays.
 test('past the macro limit the group word goes first, then names from the end; the kill retry stays', () => {
-	const [long, short] = run(`
+	const [adaptive, truncated, short] = run(`
 		local names = { "Ravenclaw Guardian Spirit", "Ravenclaw Apparition Elder", "Ravenclaw Drudger Thrall" }
+		local shared = string.rep("Ravenclaw ", 4)
+		local packed = { shared .. "Alpha", shared .. "Beta", shared .. "Gamma" }
 		emit(B.TargetMacro(names, 1, B.MarkLine("mob"), nil, nil, "kill", "Ravenclaw"))
+		emit(B.TargetMacro(packed, 1, B.MarkLine("mob"), nil, nil, "kill", "Ravenclaw"))
 		emit(B.TargetMacro({ names[1] }, 1, B.MarkLine("mob"), nil, nil, "kill", "Ravenclaw"))
 	`);
-	assert.ok(long.length <= 255, long);
-	assert.ok(!long.includes('/target [noexists] Ravenclaw'), 'the group word went first: ' + long);
-	assert.ok(long.includes('/targetexact [noharm] Ravenclaw Guardian Spirit\n'), 'the retry stays: ' + long);
-	assert.ok(long.includes('/targetexact [dead][noharm] Ravenclaw Apparition Elder'), 'the second name stays: ' + long);
-	assert.ok(!long.includes('Ravenclaw Drudger Thrall'), 'the last name went next: ' + long);
+	assert.ok(adaptive.length <= 255, adaptive);
+	assert.ok(!adaptive.includes('/target [noexists] Ravenclaw'), 'the group word went first: ' + adaptive);
+	assert.ok(adaptive.includes('/targetexact [noharm] Ravenclaw Guardian Spirit\n'), 'the retry stays: ' + adaptive);
+	assert.ok(adaptive.includes('/tar [dead][noharm] Ravenclaw A') && adaptive.includes('/tar [dead][noharm] Ravenclaw D'), 'adaptive /tar fits all three: ' + adaptive);
+	assert.ok(truncated.length <= 255, truncated);
+	assert.ok(!truncated.includes('/target [noexists] Ravenclaw'), 'the group word went first: ' + truncated);
+	assert.ok(truncated.includes('[noharm] ' + 'Ravenclaw '.repeat(4) + 'A\n'), 'the retry stays: ' + truncated);
+	assert.ok(truncated.includes('[dead][noharm] ' + 'Ravenclaw '.repeat(4) + 'B'), 'the second name stays: ' + truncated);
+	assert.ok(!truncated.includes('Ravenclaw '.repeat(4) + 'G'), 'the last name went next past 255 bytes: ' + truncated);
 	assert.ok(short.includes('\n/target [noexists] Ravenclaw\n/cleartarget [dead]'), 'with room, the group word stays: ' + short);
 	assert.ok(short.includes('/targetexact [noharm] Ravenclaw Guardian Spirit\n'), short);
+});
+
+test('Broodling Essence targets the creature before the turn-in, without treating it as a drop (#6172)', () => {
+	const rows = run(`
+		Polestar.Names = { Npc = function(id) if id == 7047 then return "Broodling (localized)" end end }
+		local collect = { t = "collect", quest = 4726, oi = 1, item = 12283, fromKind = "object", object = 175264 }
+		local turn = { t = "turnin", quest = 4726, npc = 10267, npcName = "Tinkee Steamboil", status = "pending" }
+		local function targets()
+			q.step({ collect, turn })
+			emit(B.TargetNames(nil, nil, true, true))
+		end
+		targets()
+		Polestar.Names.Npc = function() return nil end
+		targets()
+		collect.status, turn.status = "done", "active"
+		targets()
+		collect.status, collect.quest = "active", nil
+		targets()
+	`);
+	assert.deepEqual(rows, [['Broodling (localized)'], ['Black Broodling'], ['Tinkee Steamboil'], ['Tinkee Steamboil']]);
 });

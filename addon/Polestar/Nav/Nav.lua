@@ -31,6 +31,21 @@ Nav.DEFAULT_RADIUS = 8 -- yards, matches the guide format's goto default
 -- than a slope gives within arrival range.
 local FLOOR_GAP = 8
 
+-- Battleground UI maps (Enum.UIMapType.Orphan = 6): Alterac Valley, Warsong Gulch,
+-- Arathi Basin and Darkspear Islands. Players enter them by queueing rather than
+-- travelling to another continent, so outside an instance the arrow hides cleanly
+-- instead of showing "On another continent" with no dial (#6411).
+local BATTLEGROUND_MAPS = {
+	[1459] = true, -- Alterac Valley
+	[1460] = true, -- Warsong Gulch
+	[1461] = true, -- Arathi Basin
+	[2524] = true, -- Darkspear Islands
+}
+
+function Nav.IsBattlegroundMap(map)
+	return map ~= nil and BATTLEGROUND_MAPS[map] == true
+end
+
 ns.RegisterDefaults("nav", {
 	arrow = true,
 	arrowScale = 1,
@@ -48,6 +63,8 @@ ns.RegisterDefaults("nav", {
 	tomtom = true,
 	useTomTomArrow = false,
 	blizzardWaypoint = false,
+	-- The game's own marker in the world shows the way in the arrow's place (Nav/Bridges.lua).
+	gameMarker = false,
 	-- Hide the arrow while an addon following Polestar shows the target itself (Nav.API.Follow, `shows`).
 	arrowToFollower = false,
 	arrivalSound = true,
@@ -115,20 +132,20 @@ end
 -- on a night zone (WORLD_NIGHT) at the subject colours' floor (4.5:1).
 local WORLD_NIGHT = { 0.086, 0.098, 0.122 }
 local PAPER_TEXT, LIFTED = { "text", "textDim" }, { "place", "arrowText", "arrowNearText" }
-local function overTheWorld(T)
+local function overTheWorld(T, pal)
 	local ok, light = pcall(function() return T.IsLightPalette(T.Palette()) end)
 	if not (ok and light) then return end
 	local pr, pg, pb = themeColor("panel")
 	if not pb then return end
 	-- The ink (the palette's text, read above) goes to the shadow first.
-	local ink, shade = palette.text, palette.shade
+	local ink, shade = pal.text, pal.shade
 	shade[1], shade[2], shade[3] = ink[1], ink[2], ink[3]
 	for _, name in ipairs(PAPER_TEXT) do
-		local c = palette[name]
+		local c = pal[name]
 		c[1], c[2], c[3] = pr, pg, pb
 	end
 	for _, name in ipairs(LIFTED) do
-		local c = palette[name]
+		local c = pal[name]
 		for _ = 1, 24 do
 			if T.Contrast(c, WORLD_NIGHT) >= 4.5 then break end
 			c[1], c[2], c[3] = c[1] + (pr - c[1]) * 0.15, c[2] + (pg - c[2]) * 0.15, c[3] + (pb - c[3]) * 0.15
@@ -136,14 +153,22 @@ local function overTheWorld(T)
 	end
 end
 
-local function refreshPalette()
+-- Nav's colours (`pal`: Nav's own, or a module's own table) read from the
+-- theme as it answers now. -> pal
+local function refreshPalette(pal)
+	pal = pal or palette
 	for name, fb in pairs(FALLBACK) do
 		local r, g, b = themeColor(name)
-		local c = palette[name]
+		local c = pal[name]
+		if not c then
+			c = {}
+			pal[name] = c
+		end
 		c[1], c[2], c[3] = r or fb[1], g or fb[2], b or fb[3]
 	end
 	local T = ns.Theme
-	if type(T) == "table" and T.IsLightPalette and T.Palette and T.Contrast then overTheWorld(T) end
+	if type(T) == "table" and T.IsLightPalette and T.Palette and T.Contrast then overTheWorld(T, pal) end
+	return pal
 end
 
 -- Whether the palette moved since the last theme change looked (the
@@ -170,29 +195,32 @@ function Nav.RGB(name)
 	return c[1], c[2], c[3]
 end
 
--- (): the theme's colours read again, as on every theme change; the skin
--- picker's cards read another skin's while they paint its arrow.
+-- (pal?) -> pal: the theme's colours read again into `pal`, as Nav's own on
+-- every theme change: the arrow keeps its own, read in its theme
+-- (nav.arrowTheme, Theme.DrawAs).
 Nav.ReadPalette = refreshPalette
 
--- An ink wash at one of the house alphas (Theme.Wash): r, g, b, a.
-function Nav.Wash(role)
+-- An ink wash at one of the house alphas (Theme.Wash): r, g, b, a; in
+-- `pal`'s ink (Nav.ReadPalette), Nav's own by default.
+function Nav.Wash(role, pal)
 	local T = ns.Theme
 	local a = type(T) == "table" and type(T.WASH) == "table" and T.WASH[role] or nil
 	if type(a) ~= "number" then a = FALLBACK_WASH[role] or FALLBACK_WASH.border end
-	local c = palette.ink
+	local c = (pal or palette).ink
 	return c[1], c[2], c[3], a
 end
 
 -- HUD text: the theme's typeface at a size chosen for reading over the 3D
--- world, outlined so it survives bright terrain; the shadow stays dark (shade).
-function Nav.SetHudFont(fs, role, size)
+-- world, outlined so it survives bright terrain; the shadow stays dark
+-- (shade, in `pal` as Nav.Wash).
+function Nav.SetHudFont(fs, role, size, pal)
 	local T = ns.Theme
 	if T and T.SetFace then
 		T.SetFace(fs, (T.FontSpec(role)), size, "OUTLINE")
 	else
 		fs:SetFont(STANDARD_TEXT_FONT, size, "OUTLINE")
 	end
-	local c = palette.shade
+	local c = (pal or palette).shade
 	fs:SetShadowColor(c[1], c[2], c[3], 0.8)
 	fs:SetShadowOffset(1, -1)
 end
@@ -468,6 +496,11 @@ end
 
 function Nav.GetTarget()
 	return target
+end
+
+-- The pick waiting underneath a hold still belongs to whoever set it.
+function Nav.GetOverride()
+	return override
 end
 
 function Nav.IsOverride()
@@ -786,6 +819,7 @@ local function sample(ux, uy, uc, pf)
 	local C = ns.Compat
 	if not C then return "unknown" end
 	if C.IsInInstance and C.IsInInstance() then return "instance" end
+	if Nav.IsBattlegroundMap(target.map) then return "instance" end
 	if C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
 	if not tC then
 		resolve()
@@ -898,6 +932,7 @@ local function sample(ux, uy, uc, pf)
 	-- walking maps have no floor there: the Wizard's Sanctum's chamber, #1970).
 	if tZ and dist <= max(r * 2, 20) and not (T and T.place) and not (flat and target.kind == "goto") then
 		local W = Nav.walk
+		if arrived and W and W.Track then W.Track(pc, px, py) end
 		local z = W and W.Floor and W.Floor(pc, px, py)
 		stacked = number(z) and not (area and area > 0) and stackedAt(z, tZ, dist)
 		if number(z) and (stacked or abs(z - tZ) > FLOOR_GAP or (W.OnApproachFloor and W.OnApproachFloor(tC, tX, tY, tZ, z))) then

@@ -1059,8 +1059,17 @@ function Buttons.Alpha(inCombat, hover)
 	return num(inCombat and "buttons.alpha" or "buttons.idleAlpha", 0, 1, 1)
 end
 
+-- A row's 3D model takes an alpha of its own, the client's model not fading with
+-- its row (#5753): `a`, a finished tile's dimming in it. (On TL: the main chunk's
+-- locals are at their limit.)
+function TL.modelAlpha(b, a)
+	if type(b.Model) == "table" then b.Model:SetAlpha(a * (b.psGrey and 0.45 or 1)) end
+end
+
 local function applyAlpha(b)
-	b:SetAlpha(Buttons.Alpha(nil, b.psHover))
+	local a = Buttons.Alpha(nil, b.psHover)
+	b:SetAlpha(a)
+	TL.modelAlpha(b, a)
 end
 
 -- An item button's item ready now: in the bags, usable, off cooldown and not
@@ -1696,15 +1705,21 @@ local function addName(n, id, special, chance, side)
 	TL.goalSides[goalCount][k] = side or false
 	if not TL.keep then return end
 	local info = TL.info[n]
+	local gkey = (goalStep[goalCount] or 0) * 1000 + (goalIndex[goalCount] or goalCount)
 	if not info then
 		-- step, goal: the goal that named it first (Buttons.AimedGoal).
 		TL.info[n] = {
-			npc = id, item = TL.item, chance = chance, progress = TL.progress,
+			npc = id, item = TL.item, items = TL.item and { TL.item } or nil, chance = chance, progress = TL.progress,
 			step = goalStep[goalCount], goal = goalIndex[goalCount],
 			progStep = TL.progress and goalStep[goalCount] or nil,
 			progGoal = TL.progress and goalIndex[goalCount] or nil,
+			multi = 1, goals = { [gkey] = true },
 		}
 		return
+	end
+	if not info.goals[gkey] then
+		info.goals[gkey] = true
+		info.multi = (info.multi or 1) + 1
 	end
 	-- A later source of the same mob fills in what the first one lacked: a
 	-- kill target that also drops the step's item shows the item.
@@ -1712,6 +1727,17 @@ local function addName(n, id, special, chance, side)
 	if not info.progress and TL.progress then
 		info.progress = TL.progress
 		info.progStep, info.progGoal = goalStep[goalCount], goalIndex[goalCount]
+	end
+	if TL.item then
+		if not info.items then
+			info.items = { TL.item }
+		else
+			local has = false
+			for i = 1, #info.items do
+				if info.items[i] == TL.item then has = true break end
+			end
+			if not has then info.items[#info.items + 1] = TL.item end
+		end
 	end
 	if not info.item and TL.item then info.item, info.chance = TL.item, chance
 	elseif not info.chance and info.item == TL.item then info.chance = chance end
@@ -1836,7 +1862,7 @@ end
 local function arrowFirst(from)
 	local E = ns.Engine
 	local wp = E and E.GetWaypoint and E.GetWaypoint()
-	if type(wp) ~= "table" or wp.goalIndex == nil then return end
+	if type(wp) ~= "table" or wp.goalIndex == nil then return false end
 	for i = from + 1, goalCount do
 		if goalStep[i] == wp.stepIndex and goalIndex[i] == wp.goalIndex then
 			local n, ids, marks, verb, s, g = goalNames[i], goalIds[i], goalMarks[i], goalVerb[i], goalStep[i], goalIndex[i]
@@ -1848,10 +1874,24 @@ local function arrowFirst(from)
 			end
 			goalNames[from], goalIds[from], goalMarks[from], goalVerb[from], goalStep[from], goalIndex[from] = n, ids, marks, verb, s, g
 			sides[from] = side
-			return
+			return true
 		end
 	end
+	return false
 end
+
+-- A creature to use a quest item on before looting an object. Keep these
+-- separate from droppers so they never affect farming or loot estimates.
+TL.collectTargets = {
+	[4726] = { item = 12283, npc = 7047, name = "Black Broodling" }, -- Draco-Incarcinatrix (#6172)
+}
+
+-- Dungeon Set 2 banners and braziers list summoning triggers as sources.
+-- The separate kill goals name the bosses players can target.
+TL.summonTriggers = {
+	[16044] = true, [16045] = true, [16046] = true,
+	[16047] = true, [16048] = true, [16079] = true,
+}
 
 -- The mobs of one open kill, collect or use goal (view gv, raw rg) into the
 -- goal newGoal started last. qdb: Polestar.QuestDB when it is loaded.
@@ -1877,11 +1917,19 @@ local function addGoalNames(gv, rg, qdb)
 	if gv.t == "use" then
 		-- The creatures the item works on: those the quest's objective credits
 		-- (Kodo Roundup's Aged, Dying and Ancient Kodos, #1614).
-		for i = 1, type(src) == "table" and #src or 0 do addSource(src[i], rg) end
+		for i = 1, type(src) == "table" and #src or 0 do
+			local e = src[i]
+			if type(e) == "table" and not TL.summonTriggers[e.npc] then addSource(e, rg) end
+		end
 		return
 	end
 	-- The item a row shows, in the client's language where Polestar.Names has it.
 	TL.item = (N and N.Item and N.Item(gv.item or rg.item)) or gv.itemName or rg.itemName
+	local target = TL.collectTargets[gv.quest or rg.quest]
+	if target and target.item == (gv.item or rg.item) then
+		addName((N and N.Npc(target.npc)) or target.name, target.npc)
+		return
+	end
 	-- The mobs the arrow leads to come first: the farm spot the engine
 	-- chose (`collect … nearest`), then the guide's own sources for this
 	-- point (`fromNpcs`). The item's droppers follow, and stand alone for
@@ -1943,7 +1991,56 @@ end
 -- The goals from `from` on into out (with their verbs, ids, marks and
 -- sides, by index): one name from each in order, then the next from each,
 -- up to nameCap in all, never a name in seen. of: each name's goal, by index.
-local function interleave(from, out, verbs, ids, marks, sides, seen, of)
+local function interleave(from, out, verbs, ids, marks, sides, seen, of, pinned)
+	-- Mobs crediting 2+ open goals come first, in goal order (#5948); NPC goals keep the arrow's order,
+	-- and an explicitly promoted arrowFirst / aimed goal keeps the lead slot before later-goal promotion.
+	if TL.keep and from <= goalCount then
+		if pinned and #out < TL.cap then
+			local list, verb = goalNames[from], goalVerb[from]
+			local pick
+			if verb == "kill" or verb == "collect" then
+				for p = goalPos[from], #list do
+					local name = list[p]
+					local info = not seen[name] and TL.info[name]
+					if info and (info.multi or 1) >= 2 then pick = p break end
+				end
+			end
+			if not pick then
+				local p = goalPos[from]
+				while list[p] and seen[list[p]] do p = p + 1 end
+				if list[p] then pick = p end
+				goalPos[from] = p
+			end
+			if pick then
+				local name = list[pick]
+				seen[name] = true
+				local k = #out + 1
+				out[k], verbs[k], ids[k], marks[k] = name, verb, goalIds[from][pick] or nil, goalMarks[from][pick]
+				sides[k] = TL.goalSides[from][pick] or nil
+				if of then of[k] = from end
+				if pick == goalPos[from] then goalPos[from] = pick + 1 end
+			end
+		end
+		for i = from, goalCount do
+			local verb = goalVerb[i]
+			if verb == "kill" or verb == "collect" then
+				local list = goalNames[i]
+				for p = goalPos[i], #list do
+					local name = list[p]
+					if not seen[name] and #out < TL.cap then
+						local info = TL.info[name]
+						if info and (info.multi or 1) >= 2 then
+							seen[name] = true
+							local k = #out + 1
+							out[k], verbs[k], ids[k], marks[k] = name, verb, goalIds[i][p] or nil, goalMarks[i][p]
+							sides[k] = TL.goalSides[i][p] or nil
+							if of then of[k] = i end
+						end
+					end
+				end
+			end
+		end
+	end
 	local more = true
 	while more and #out < TL.cap do
 		more = false
@@ -2073,8 +2170,173 @@ end
 -- only a kill goal's first name, its own NPC, carries one (addGoalNames), and
 -- a goal's left-over names come after the one placed.
 TL.goalOf, TL.more, TL.moreMark = {}, {}, {}
-TL.all, TL.allRaw, TL.toTake, TL.sigParts, TL.sigInfo, TL.stepSideParts = {}, {}, {}, {}, {}, {}
+TL.all, TL.allRaw, TL.toTake, TL.toComplete, TL.sigParts, TL.sigInfo, TL.stepSideParts = {}, {}, {}, {}, {}, {}, {}
 TL.macroOrder, TL.macroLines, TL.EMPTY = {}, {}, {}
+TL.macroPool, TL.macroPoolSeen = {}, {}
+TL.macroPrefix, TL.macroCmds, TL.macroTargets = {}, {}, {}
+-- Length-preserving 2-byte UTF-8 case fold (Latin-1, Latin-A, Cyrillic) so
+-- byte offsets and codepoint boundaries match between original and folded names.
+TL.utf8Lower = {}
+do
+	local t = TL.utf8Lower
+	for b = 0x80, 0x96 do t["\195" .. string.char(b)] = "\195" .. string.char(b + 0x20) end
+	for b = 0x98, 0x9E do t["\195" .. string.char(b)] = "\195" .. string.char(b + 0x20) end
+	t["\197\146"], t["\197\184"] = "\197\147", "\195\191"
+	t["\197\160"], t["\197\189"] = "\197\161", "\197\190"
+	for b = 0x90, 0x9F do t["\208" .. string.char(b)] = "\208" .. string.char(b + 0x20) end
+	for b = 0xA0, 0xAF do t["\208" .. string.char(b)] = "\209" .. string.char(b - 0x20) end
+	t["\208\129"] = "\209\145"
+end
+function TL.lowerUtf8(s)
+	s = string.lower(s)
+	if s:find("[\128-\255]") then s = s:gsub("[\195\197\208][\128-\191]", TL.utf8Lower) end
+	return s
+end
+function TL.utf8Next(s, i)
+	local b = string.byte(s, i)
+	if not b then return #s + 1 end
+	if b < 0xC0 then return i + 1 end
+	if b < 0xE0 then return math.min(i + 2, #s + 1) end
+	if b < 0xF0 then return math.min(i + 3, #s + 1) end
+	return math.min(i + 4, #s + 1)
+end
+function TL.addPoolName(name, pool, seen)
+	if type(name) ~= "string" or name == "" then return end
+	local folded = TL.lowerUtf8(name)
+	if not seen[folded] then
+		seen[folded] = true
+		pool[#pool + 1] = folded
+	end
+end
+function TL.collectMacroPool(order)
+	local pool, seen = wipe(TL.macroPool), wipe(TL.macroPoolSeen)
+	for i = 1, #order do TL.addPoolName(order[i], pool, seen) end
+	local C, Codex = ns.Compat, ns.Codex
+	if Codex and Codex.IsLoaded and Codex.IsLoaded() and Codex.ZoneNpcNames then
+		local rawMap = C_Map and C_Map.GetBestMapForUnit and C and C.Readable(C_Map.GetBestMapForUnit("player"))
+		local mapID = (rawMap and C.GetUnitZone and C.Readable(C.GetUnitZone("player")))
+			or rawMap
+			or (C and C.GetPlayerMapPosition and (C.GetPlayerMapPosition()))
+		if mapID then
+			local zoneNames = Codex.ZoneNpcNames(mapID)
+			for i = 1, zoneNames and #zoneNames or 0 do TL.addPoolName(zoneNames[i], pool, seen) end
+		end
+	end
+	if UnitName and C and C.Readable then
+		local NP = C_NamePlate
+		local plates = NP and NP.GetNamePlates and NP.GetNamePlates()
+		if plates then
+			for i = 1, #plates do
+				local unit = plates[i].namePlateUnitToken or (plates[i].UnitFrame and plates[i].UnitFrame.unit)
+				if type(unit) == "string" then TL.addPoolName(C.Readable(UnitName(unit)), pool, seen) end
+			end
+		elseif UnitExists then
+			for i = 1, 40 do
+				local unit = "nameplate" .. i
+				if C.Readable(UnitExists(unit)) then TL.addPoolName(C.Readable(UnitName(unit)), pool, seen) end
+			end
+		end
+	end
+	return pool
+end
+-- Shortest UTF-8 prefix (>= 4 codepoints, no trailing space) of name that does
+-- not case-insensitively prefix-match any other name in pool; nil when name is
+-- itself a prefix of another known NPC (keep /targetexact for it).
+function TL.uniquePrefix(name, folded, pool)
+	local len, needChars = #folded, 4
+	for p = 1, #pool do
+		local other = pool[p]
+		if other ~= folded then
+			if #other >= len and other:sub(1, len) == folded then return nil end
+			local i, chars, maxI = 1, 0, math.min(len, #other)
+			while i <= maxI do
+				local ni, no = TL.utf8Next(folded, i), TL.utf8Next(other, i)
+				if ni ~= no or folded:sub(i, ni - 1) ~= other:sub(i, no - 1) then break end
+				chars = chars + 1
+				i = ni
+			end
+			if chars + 1 > needChars then needChars = chars + 1 end
+		end
+	end
+	local pos, count = 1, 0
+	while pos <= #name and count < needChars do
+		pos = TL.utf8Next(name, pos)
+		count = count + 1
+	end
+	-- WoW strips trailing spaces from /tar lines; extend past any trailing space.
+	while pos <= #name and name:sub(pos - 1, pos - 1):match("%s") do
+		pos = TL.utf8Next(name, pos)
+	end
+	local prefix = name:sub(1, pos - 1)
+	if prefix:match("%s$") then return nil end
+	return prefix
+end
+function TL.buildMacro(order, count, leadingKills, keep, word, tail, cmds, targets)
+	local lines = wipe(TL.macroLines)
+	if not keep then lines[1] = "/cleartarget [nocombat][dead]" end
+	for k = 1, count do
+		local condition = k == 1 and "" or k <= leadingKills and "[dead][noharm] " or "[noexists] "
+		local cmd = cmds and cmds[k] or "/targetexact "
+		local name = targets and targets[k] or order[k]
+		lines[#lines + 1] = cmd .. condition .. name
+		if k <= leadingKills then
+			if k == 1 then lines[#lines + 1] = cmd .. "[noharm] " .. name end
+			if k == count or k == leadingKills then lines[#lines + 1] = "/cleartarget [dead][noharm]" end
+		else
+			lines[#lines + 1] = "/cleartarget [dead]"
+		end
+	end
+	return concat(lines, "\n") .. word .. tail
+end
+-- Adaptive /tar prefix fallback when plain /targetexact drops names past
+-- MACRO_LIMIT (#6047): uses minimal unique UTF-8 prefixes against zone NPCs,
+-- visible nameplates and the target list, promotes leading entries back to
+-- /targetexact while byte budget allows, and keeps plain /targetexact unless
+-- strictly more names fit.
+function TL.adaptiveMacro(order, exactText, exactCount, exactKills, origKills, keep, tail)
+	local pool = TL.collectMacroPool(order)
+	local prefixes, cmds, targets = wipe(TL.macroPrefix), wipe(TL.macroCmds), wipe(TL.macroTargets)
+	for k = 1, #order do
+		local name = order[k]
+		local prefix = TL.uniquePrefix(name, TL.lowerUtf8(name), pool)
+		prefixes[k] = prefix or false
+		if prefix then
+			cmds[k], targets[k] = "/tar ", prefix
+		else
+			cmds[k], targets[k] = "/targetexact ", name
+		end
+	end
+	local bestText, bestCount, bestKills = nil, exactCount, exactKills
+	local function fitWith(lk)
+		for c = #order, bestCount + 1, -1 do
+			local cand = TL.buildMacro(order, c, lk, keep, "", tail, cmds, targets)
+			if #cand <= MACRO_LIMIT then
+				bestText, bestCount, bestKills = cand, c, lk
+				return
+			end
+		end
+	end
+	if exactKills > 0 then
+		fitWith(origKills)
+	else
+		if origKills > 0 then fitWith(origKills) end
+		fitWith(0)
+	end
+	if not bestText then return exactText end
+	-- Promote leading entries back to /targetexact while byte budget allows.
+	for k = 1, bestCount do
+		if cmds[k] == "/tar " then
+			cmds[k], targets[k] = "/targetexact ", order[k]
+			local promoted = TL.buildMacro(order, bestCount, bestKills, keep, "", tail, cmds, targets)
+			if #promoted <= MACRO_LIMIT then
+				bestText = promoted
+			else
+				cmds[k], targets[k] = "/tar ", prefixes[k]
+			end
+		end
+	end
+	return bestText
+end
 TL.rowFriendlyFirst = function(k) return "mob", k == 1 and nil or "kill" end
 function TL.extras(n)
 	local more, marks, of = TL.more, TL.moreMark, TL.goalOf
@@ -2294,6 +2556,7 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	-- the mobs, as a clicked row's NPC does (#5511: Sentinel Tysha Moonblade
 	-- 2 yd away, the rows only the Ameth'Aran mobs after her). It does not
 	-- decide whether the step's other NPCs are named.
+	local aimedStepNpc = false
 	if npcs and not aimed then
 		local wp = E and E.GetWaypoint and E.GetWaypoint()
 		local g = type(wp) == "table" and wp.stepIndex == stepIndex and wp.goalIndex
@@ -2303,6 +2566,7 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 			newGoal(gv.t, stepIndex, g)
 			local N, id = ns.Names, gv.npc or rg.npc
 			addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
+			aimedStepNpc = true
 		end
 	end
 	-- The step's own mobs. Only they (and the aimed row's) decide whether
@@ -2311,12 +2575,17 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	-- give nothing yet, and the giver the arrow leads to is named instead
 	-- (#5222: at Muigin, the button named the Bloodpetal mobs before Muigin
 	-- and Larion was taken).
-	local toTake
+	local toTake, toComplete
 	for g = 1, own do
 		local gv = goals[g]
-		if gv.t == "accept" and gv.quest and QoL.Open(gv) then
-			if not toTake then toTake = wipe(TL.toTake) end
-			toTake[gv.quest] = true
+		if QoL.Open(gv) and gv.quest then
+			if gv.t == "accept" then
+				if not toTake then toTake = wipe(TL.toTake) end
+				toTake[gv.quest] = true
+			elseif not NPC_VERBS[gv.t] then
+				if not toComplete then toComplete = wipe(TL.toComplete) end
+				toComplete[gv.quest] = true
+			end
 		end
 	end
 	for g = 1, own do
@@ -2356,7 +2625,7 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 		for g = 1, own do
 			local gv = goals[g]
 			local rg = raws and raws[g] or gv
-			if QoL.Open(gv) and NPC_VERBS[gv.t] then
+			if QoL.Open(gv) and NPC_VERBS[gv.t] and not (gv.t == "turnin" and toComplete and gv.quest and toComplete[gv.quest]) then
 				newGoal(gv.t, stepIndex, g)
 				local id = gv.npc or rg.npc
 				addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
@@ -2380,13 +2649,12 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 			addGoalNames(gv, rg, qdb)
 		end
 	end
-	arrowFirst(first)
-	interleave(first, names, nameVerb, nameNpc, nameSpecial, TL.nameSide, nameSeen, TL.goalOf)
+	local pinned = arrowFirst(first) or (first == 1 and (aimed ~= nil or aimedStepNpc))
+	interleave(first, names, nameVerb, nameNpc, nameSpecial, TL.nameSide, nameSeen, TL.goalOf, pinned)
 	if here then
 		first = goalCount + 1
 		addHereGoals(qdb, aimed)
-		arrowFirst(first)
-		interleave(first, names, nameVerb, nameNpc, nameSpecial, TL.nameSide, nameSeen, TL.goalOf)
+		interleave(first, names, nameVerb, nameNpc, nameSpecial, TL.nameSide, nameSeen, TL.goalOf, arrowFirst(first))
 	end
 	TL.extras(#names)
 	-- The Along the way and While you're here mobs after the step's NPCs,
@@ -2500,7 +2768,9 @@ end
 -- Gadgetzan) is no unit you can assist, and /cleartarget then /targetexact
 -- have made the target that NPC. In a fight the target is not cleared, so
 -- only one you cannot attack is marked, never the mob you are fighting.
-local MARK_UNIT = { mob = "[@target,harm,nodead]", npc = "[@target,exists,nodead,nocombat][@target,noharm,nodead]" }
+-- The marker command defaults to the current target. Use that space for
+-- exists so a miss cannot try to mark an empty target or shorten the list.
+local MARK_UNIT = { mob = "[@target,harm,nodead]", npc = "[@target,exists,nodead,nocombat][exists,noharm,nodead]" }
 local MARK_KEY = { mob = "qol.markMob", npc = "qol.markNpc" }
 local MARK_DEFAULT = { mob = 8, npc = 1 }
 local OTHER = { mob = "npc", npc = "mob" }
@@ -2589,7 +2859,7 @@ function Buttons.MarkLine(kind) return markLine(kind, MARK_UNIT[kind]) end
 -- while marking is off or not allowed; one kind's line alone while the other
 -- is set to no icon.
 function Buttons.MixedMarkLines()
-	local mob, npc = Buttons.MarkLine("mob"), markLine("npc", "[@target,noharm,nodead]")
+	local mob, npc = Buttons.MarkLine("mob"), markLine("npc", "[exists,noharm,nodead]")
 	if mob and npc then return mob .. "\n" .. npc end
 	return mob or npc
 end
@@ -2663,8 +2933,10 @@ end
 -- own corpse line.
 -- Past MACRO_LIMIT, what goes first: the group word (a convenience), then
 -- names from the end; the preferred name, its kill retry, the ping and the
--- mark stay. If even the first name and its retry exceed the limit, the list
--- is fitted with the plain lookups.
+-- mark stay. If plain /targetexact drops names, TL.adaptiveMacro tries
+-- zone-disambiguated /tar prefixes and keeps that macro only when strictly
+-- more names fit (#6047). If even the first name and its retry exceed the
+-- limit, the list is fitted with the plain lookups.
 function Buttons.TargetMacro(list, preferred, mark, ping, keep, goal, group)
 	local n = #list
 	if n == 0 then return nil end
@@ -2682,24 +2954,13 @@ function Buttons.TargetMacro(list, preferred, mark, ping, keep, goal, group)
 	end
 	local count = #order
 	if count == 0 then return nil end
+	local origKills = leadingKills
 	local word = Buttons.MacroSafeName(group) and ("\n/target [noexists] " .. group .. "\n/cleartarget [dead]") or ""
 	local tail = (ping and ("\n" .. ping) or "") .. (mark and ("\n" .. mark) or "")
-	local text
-	local lines = TL.macroLines
+	local text, heldCount
 	repeat
-		wipe(lines)
-		if not keep then lines[1] = "/cleartarget [nocombat][dead]" end
-		for k = 1, count do
-			local condition = k == 1 and "" or k <= leadingKills and "[dead][noharm] " or "[noexists] "
-			lines[#lines + 1] = "/targetexact " .. condition .. order[k]
-			if k <= leadingKills then
-				if k == 1 then lines[#lines + 1] = "/targetexact [noharm] " .. order[k] end
-				if k == count or k == leadingKills then lines[#lines + 1] = "/cleartarget [dead][noharm]" end
-			else
-				lines[#lines + 1] = "/cleartarget [dead]"
-			end
-		end
-		text = concat(lines, "\n") .. word .. tail
+		text = TL.buildMacro(order, count, leadingKills, keep, word, tail)
+		heldCount = count
 		if #text > MACRO_LIMIT and word ~= "" then
 			-- Over the limit: the group word goes first, the names and the retry stay.
 			word = ""
@@ -2710,12 +2971,20 @@ function Buttons.TargetMacro(list, preferred, mark, ping, keep, goal, group)
 			end
 		end
 	until #text <= MACRO_LIMIT or count == 0
+	if #text <= MACRO_LIMIT and heldCount < #order then
+		return TL.adaptiveMacro(order, text, heldCount, leadingKills, origKills, keep, tail)
+	end
 	return text
 end
 
 -- The number of names held, and whether the first kill has a retry.
 function Buttons.MacroNameCount(text)
-	local _, count = text:gsub("/targetexact", "")
+	local count = 0
+	for line in text:gmatch("[^\n]+") do
+		if line:sub(1, 13) == "/targetexact " or line:sub(1, 5) == "/tar " then
+			count = count + 1
+		end
+	end
 	local retry = text:find("\n/cleartarget [dead][noharm]", 1, true) ~= nil
 	return count - (retry and 1 or 0), retry
 end
@@ -3118,11 +3387,20 @@ do
 	-- The row's second line: the item the mob drops for the step; withChance
 	-- (the row's tooltip) adds its drop chance when the data has one.
 	local function rowNote(info, withChance)
-		if not (info and info.item) then return nil end
+		if not info then return nil end
+		local multi = info.multi or 1
+		local label = info.items and table.concat(info.items, " + ") or info.item
+		if not label then
+			if multi < 2 then return nil end
+			return string.format(L["×%d objectives"], multi)
+		end
+		if multi >= 2 then
+			label = L["%s · %s"]:format("×" .. multi, label)
+		end
 		local c = withChance and info.chance
-		if type(c) ~= "number" or c <= 0 then return info.item end
+		if type(c) ~= "number" or c <= 0 or (info.items and #info.items > 1) then return label end
 		local pct = c >= 10 and string.format("%d%%", math.floor(c + 0.5)) or (string.format("%.1f", c):gsub("%.0$", "") .. "%")
-		return L["%s · %s"]:format(info.item, pct)
+		return L["%s · %s"]:format(label, pct)
 	end
 
 	-- A row's colours: its name in its kind's colour as the simple button's
@@ -3193,8 +3471,9 @@ do
 			r.psGrey = grey
 			paintBorder(r, r.psHover)
 		end
-		-- (A preview's plain row has no model.)
-		if type(r.Model) == "table" then r.Model:SetAlpha(grey and 0.45 or 1) end
+		-- A live row's model at the row's opacity; a preview's model at full, its
+		-- row's opacity set by the page that shows it (a preview's plain row has no model).
+		TL.modelAlpha(r, r.psLive and Buttons.Alpha(nil, r.psHover) or 1)
 	end
 
 	-- Faces: the creature's model by id once the client has the creature in
@@ -3216,8 +3495,8 @@ do
 		for _, unit in ipairs(FACE_UNITS) do
 			local exists = UnitExists(unit)
 			if not secret(exists) and exists then
-				local dead, player, name = UnitIsDead(unit), UnitIsPlayer(unit), UnitName(unit)
-				if not (secret(dead) or secret(player) or secret(name)) and not dead and not player
+				local dead, player, owned, name = UnitIsDead(unit), UnitIsPlayer(unit), UnitPlayerControlled and UnitPlayerControlled(unit) or false, UnitName(unit)
+				if not (secret(dead) or secret(player) or secret(owned) or secret(name)) and not dead and not player and not owned
 					and name and not closeByName[name] then
 					closeByName[name] = unit
 				end
@@ -4274,7 +4553,8 @@ local function seeUnit(unit)
 	-- The plate's look, or the list's colours (beside the list the plate is off).
 	if not (b and (target.list[1] or (b.aList and b.aList[1])) and (QoL.On("targetPlate") or not simple())) then return end
 	local C = ns.Compat
-	if not C.Readable(UnitExists and UnitExists(unit)) or C.Readable(UnitIsPlayer and UnitIsPlayer(unit)) ~= false then return end
+	if not C.Readable(UnitExists and UnitExists(unit)) or C.Readable(UnitIsPlayer and UnitIsPlayer(unit)) ~= false
+		or (UnitPlayerControlled and C.Readable(UnitPlayerControlled(unit))) then return end
 	local name = C.Readable(UnitName and UnitName(unit))
 	if not name or not (listed(target.list, name) or listed(b.aList, name)) then return end
 	local changed = false

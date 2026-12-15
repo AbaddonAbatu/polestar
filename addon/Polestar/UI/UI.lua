@@ -23,6 +23,10 @@ ns.RegisterDefaults("ui", {
 	barsBottom = false, -- with growUp: tabs and navigator at the bottom, by the pinned edge
 	compact = false,
 	compactParty = false, -- compact mode: the party line always shows (off: only while the group holds the step)
+	minimal = false, -- super compact: the step's goal and a gear in one slim bar, no tabs, navigator or progress bar
+	minimalPill = false, -- super compact: the goal's ground over the world rounded into a pill, else square (UI/GuideFramePill.lua)
+	minimalDetailTip = false, -- super compact: the dim line under each goal moved into its tooltip (GuideFrame paint)
+	minimalOrder = "otherTab,notice,goal,here,journey", -- super compact: its parts top to bottom (GF.MiniOrder; the Order row in Settings)
 	style = "standard", -- "standard" | "transparent"
 	backing = "soft", -- transparent: "soft" (a light shade behind each line) | "dark" (a dark backing) | "none" (GuideFrame GF.SHADE, GF.VEIL)
 	barShown = false, -- transparent: the tabs and the step bar stay shown instead of only under the cursor
@@ -46,7 +50,7 @@ ns.RegisterDefaults("ui", {
 	classCardSound = true, -- the class-quest card's and the heads-up card's chime (UI/ClassCard.lua, UI/ClassToast.lua)
 	guideEndSound = true, -- the chime as a guide ends (UI/GuideEnd.lua)
 	-- layout: unset (Polestar's own) | a registered layout's id (Theme.SetLayout, Theme.RegisterLayout)
-	skin = "polestar", -- "polestar" (the house style, the default) | "halo" | "hearth" | "forever" | "blizzard" | "classic" (Polestar.Theme, "Skins")
+	skin = "celestial", -- "celestial" (the default when installed, falls back to "polestar") | crafted & built-in skins (Polestar.Theme, "Skins")
 	font = "skin", -- "skin" (the game's in Polestar) | "opensans" | "game" | "inter" | "fira"
 	textSize = 1, -- 0.5..1.5: every text role's size against its own (Theme.FontSpec), apart from the window scale; the guide window has its own (guideTextSize)
 	guideTextSize = 1, -- 0.5..1.5: the same, for the guide window's text only (Theme.TextScope)
@@ -191,19 +195,15 @@ function UI.GuideRange(g)
 	return UI.GuideLevels(g)
 end
 
--- Where players start and finish leveling guide g, on the side that plays it (its own faction, else the player's;
--- Core/RouteLevels.lua): what enough players' recordings show ("From players' recordings: most start around 46.4
--- and finish around 48.1."; how many people is kept in the data, not said), else what the level model expects
--- ("Expected from our route model: start around 46.3, finish around 47.5."), or nil: not one of Polestar's own
--- leveling guides, or neither is known for it.
+-- Where the level model expects a player to start and finish leveling guide g,
+-- on the side that plays it (its own faction, else the player's;
+-- Core/RouteLevels.lua): "Expected from our route model: start around 46.3,
+-- finish around 47.5.", or nil when not known for this guide.
 function UI.GuideRouteLine(g)
 	local R = ns.RouteLevels
 	local side = R and type(g) == "table" and (g.faction or ns.Compat.GetPlayerFaction())
 	if not side then return nil end
-	local arrive, exit, start, finish = R.Get(side, g.id)
-	if start and finish then
-		return format(L["From players' recordings: most start around %s and finish around %s."], ns.Decimal(start, 1), ns.Decimal(finish, 1))
-	end
+	local arrive, exit = R.Get(side, g.id)
 	if not (arrive and exit) then return nil end
 	return format(L["Expected from our route model: start around %s, finish around %s."], ns.Decimal(arrive, 1), ns.Decimal(exit, 1))
 end

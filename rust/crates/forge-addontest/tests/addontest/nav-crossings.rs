@@ -1102,4 +1102,75 @@ fn the_undercity_and_thunder_bluff_are_sided_by_height_near_their_lifts_not_by_t
 	assert_eq!(out["footClient"], 1412, "the client's height sides the player");
 }
 
+// #5993: Blackmaw Hold's entrance in northern Azshara (1447 @35.0,23.5) lies under a mountain ridge whose 2D
+// walking-map chunk ZoneAt tags as Winterspring (1452). No crossing or open border joins Azshara and Winterspring, so
+// mapZoneOf keeps the target on Azshara's map rather than routing from Moonglade to Tainted Foothills (Mount Hyjal)
+// and straight across the ridge from the Winterspring crossing.
+#[test]
+fn a_target_whose_walking_map_chunk_lies_in_an_unconnected_neighbouring_zone_stays_on_its_own_map_5993() {
+	let out = run_raw(
+		r#"
+		local N = Polestar.Nav
+		N.danger.ZoneAt = function(c, wx, wy)
+			if c == 1 and math.abs(wx - 4547.07) < 50 and math.abs(wy + 5051.87) < 50 then return 1452 end
+		end
+		local known = { [26] = true, [49] = true, [52] = true, [64] = true, [65] = true, [559] = true, [3242] = true }
+		local target = { c = 1, map = 1447, wx = 4547.07, wy = -5051.87, z = 166, label = "Claws That Rend, Tusks that Gore" }
+		local legs = N.PlanRoute({
+			c = 1, map = 1450, wx = 7458.5, wy = -2487.2,
+			target = target, faction = 1, level = 58, speed = 11.2, known = known,
+			skip = { taxi = {}, transports = {}, spells = {}, behind = { [52] = true } },
+			walkCost = function(c, wx, wy)
+				if c == 1 and math.abs(wx - 6799.2) < 5 and math.abs(wy + 4742.4) < 5 then return 13641, 14277, true end
+				if c == 1 and math.abs(wx - 6897.5) < 5 and math.abs(wy + 2301.8) < 5 then return 11135, 11304, true end
+				if c == 1 and math.abs(wx - 2722) < 5 and math.abs(wy + 3880.6) < 5 then return 2972, 2668, true end
+			end,
+		})
+		local out = {}
+		for _, leg in ipairs(legs or {}) do
+			out[#out + 1] = leg.kind .. ":" .. (leg.to and (leg.to.id or leg.to.map) or "")
+		end
+		emit(out)"#,
+	);
+	assert_eq!(out, json!(["fly:64", "walk:1447", "portal:1447", "walk:1447"]));
+}
+
+// #6481, #6444: Blasted Lands' eastern Swamp-coast strip (including swamp-of-sorrows--blasted-lands-misty-reed-strand's
+// Blasted Lands end at 71.59,14.68) sits behind coastal cliffs from Nethergarde Keep and Serpent's Coil, so overland
+// routes into Swamp of Sorrows must use the road pass near Stonard while Swamp routes to the coast still cross the beach.
+#[test]
+fn blasted_lands_overland_routes_to_swamp_of_sorrows_take_the_road_pass_not_misty_reed_cliffs_6481() {
+	let out = run_raw(
+		r#"
+		local N = Polestar.Nav
+		N.danger.ZoneAt = function(c, wx, wy)
+			if c == 0 and math.abs(wx + 10894.6) < 50 and math.abs(wy + 3645.0) < 50 then return 1419 end
+		end
+		local function legs(from, to)
+			local res = {}
+			for _, l in ipairs(N.PlanRoute({
+				c = 0, map = from.map, wx = from.wx, wy = from.wy,
+				target = to, faction = 1, level = 51, speed = 7,
+			}) or {}) do
+				res[#res + 1] = l.crossing or l.kind
+			end
+			return res
+		end
+		local swampTarget = { c = 0, map = 1435, wx = -10457, wy = -3279.2, label = "Jarquia" }
+		local marshCoast = { c = 0, map = 1435, wx = -10894.6, wy = -3645.0, label = "Marsh Flesheater" }
+		emit({
+			serpent = legs({ map = 1419, wx = -11417.1, wy = -3455.7 }, swampTarget),
+			nethergarde = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, swampTarget),
+			fromSwamp = legs({ map = 1435, wx = -10457, wy = -3279.2 }, marshCoast),
+			coastZone = N.travel.ZoneOf(1419, 0, -10894.5, -3639.9),
+			nethergardeZone = N.travel.ZoneOf(1419, 0, -11112.2, -3435.7),
+		})"#,
+	);
+	assert_eq!(out["serpent"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
+	assert_eq!(out["nethergarde"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
+	assert_eq!(out["fromSwamp"], json!(["walk", "swamp-of-sorrows--blasted-lands-misty-reed-strand", "walk"]));
+	assert_eq!(out["coastZone"], "misty-reed-strand-coast");
+	assert_eq!(out["nethergardeZone"], 1419);
+}
+
 // KEPT IN JS:

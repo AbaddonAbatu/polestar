@@ -101,8 +101,9 @@ local function buildServices()
 	reg("arrows", L["Arrows"], { "arrows", "arrow", "ammo" }, "sells:arrows", "icon-vendor", nil, { without = "trainer", titled = true })
 	reg("bullets", L["Bullets"], { "bullets", "bullet" }, "sells:bullets", "icon-vendor", nil, { without = "trainer", titled = true })
 	reg("ranged", L["Bows & guns"], { "bows and guns", "bows & guns", "ranged vendor" }, "sells:ranged", "icon-vendor", nil, { without = "trainer", titled = true })
-	reg("vendor", L["Vendor"], { L["Merchant"], "vendor", "merchant", "shop", "sell" }, "vendor", "icon-vendor", nil, { without = "trainer", titled = true })
+	reg("vendor", L["Vendor"], { L["Merchant"], "vendor", "merchant", "shop", "sell" }, "vendor", "icon-vendor", nil, { without = "trainer", skip = "MOUNT_VENDORS", titled = true })
 	reg("stable", L["Stable master"], { "stable master", "stablemaster", "stable" }, "stablemaster", "icon-interact")
+	reg("pet", L["Pet trainer"], { "pet trainer", "pet" }, "trainer", "icon-train", "trainer", { subName = "pet trainer" })
 	reg("transmogrifier", L["Transmogrifier"], { "transmogrifier", "transmog" }, "transmogrifier", "icon-interact")
 
 	if info.class then
@@ -158,6 +159,26 @@ local function matchService(body)
 			if find(e.phrase, body, 1, true) == 1 and (not best or e.len < best.len) then best = e end
 		end
 		if best then return best.def, "", false end
+		local words = wordsOf(body)
+		if #words > 1 then
+			local bestIdx, bestLen
+			for wi = 1, #words do
+				local w = words[wi]
+				if #w >= 3 then
+					for i = 1, #entries do
+						local e = entries[i]
+						if find(e.phrase, w, 1, true) == 1 and (not best or #w > bestLen or (#w == bestLen and e.len < best.len)) then
+							best, bestIdx, bestLen = e, wi, #w
+						end
+					end
+				end
+			end
+			if best then
+				local rest = {}
+				for wi = 1, #words do if wi ~= bestIdx then rest[#rest + 1] = words[wi] end end
+				return best.def, table.concat(rest, " "), false
+			end
+		end
 	end
 	return nil, body, false
 end
@@ -305,15 +326,28 @@ local function serviceCandidates(def)
 		return list, nil
 	end
 	local list = rolePlaces(def.role)
-	if def.without then
+	if def.without or def.skip then
 		local skip, out = {}, {}
-		for _, id in ipairs(X.WithRole(def.without)) do skip[id] = true end
+		if def.without then
+			for _, id in ipairs(X.WithRole(def.without)) do skip[id] = true end
+		end
+		local extra = def.skip and Nav.nearby and Nav.nearby[def.skip]
+		if extra then
+			for id in pairs(extra) do skip[id] = true end
+		end
 		for _, p in ipairs(list) do if not skip[p.id] then out[#out + 1] = p end end
 		list = out
 	end
 	if def.only then
 		local keep, out = ns.QoL and ns.QoL.data and ns.QoL.data[def.only] or {}, {}
 		for _, p in ipairs(list) do if keep[p.id] then out[#out + 1] = p end end
+		list = out
+	end
+	if def.subName then
+		local out = {}
+		for _, p in ipairs(list) do
+			if p.sub and lower(p.sub) == def.subName then out[#out + 1] = p end
+		end
 		list = out
 	end
 	return list, nil

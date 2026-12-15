@@ -252,6 +252,9 @@ checks, and they are run before it is merged.
 
 ## Setup
 
+- Clone with submodules so `addon/Polestar_Arcade` is present for tests:
+  `git clone --recurse-submodules https://github.com/fitzforge/polestar.git`
+  (in an existing clone, run `git submodule update --init`).
 - `forge`, Polestar's Rust tool (`cargo build --release -p forge` in
   `rust/`, or a prebuilt one from the Releases page): compiling and linting
   guides (`forge guide compile|lint|check`), the data (`forge data ...`), the
@@ -336,10 +339,12 @@ you have reference data** (`addon/Polestar_Guides*/`,
 `addon/Polestar/Experimental/`, the languages' `Texts.lua`,
 `guides/locales/`; without reference data, say so in the PR and a maintainer
 runs the compile for you — see [Fixing a guide](#fixing-a-guide)).
-**You do not commit** `docs/preview/*.svg`, the interface translation files
-(`Interface.lua` in `addon/Polestar_<locale>/`) or
-`addon/Polestar/Media/*.tga` unless your change is to the generator itself
-(a texture generator in `tools/media/`, the preview renderer in
+**You do not commit** the interface translation files
+(`Interface.lua` in `addon/Polestar_<locale>/`),
+`addon/Polestar/Media/*.tga`, or the two doc-embedded preview SVGs
+(`docs/preview/picker-packs.svg`, `docs/preview/options-packs.svg`; the other
+`docs/preview/*.svg` renders are gitignored) unless your change is to the
+generator itself (a texture generator in `tools/media/`, the preview renderer in
 `tools/preview/`, or the English string set). The maintainer regenerates
 those after merging your PR (`node tools/polestar.js regen`).
 

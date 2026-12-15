@@ -78,9 +78,10 @@ local out = {{ id = {id:?}, notes = {{}}, runs = {{}} }}
 for _, l in ipairs(Polestar.DebugLog(800)) do
 	if tostring(l):find("(Polestar)", 1, true) then out.notes[#out.notes + 1] = tostring(l) end
 end
-local listed
-for _, c in ipairs(T.SkinChoices()) do if c.value == {id:?} then listed = c.addon end end
+local listed, group
+for _, c in ipairs(T.SkinChoices()) do if c.value == {id:?} then listed = c.addon; group = c.group end end
 out.listed = listed or false
+out.group = group or false
 Polestar.Set("ui.shown", true)
 eachVariant({id:?}, {{ {v} }}, function(variant)
 	local info = T.SkinInfo({id:?})
@@ -112,7 +113,8 @@ fn loads_and_paints(out: &Value, skin: &str, variants: &[&str]) {
 	// An empty Lua table is emitted as {} (no array to tell it by).
 	let notes = &out["notes"];
 	assert!(notes.as_array().is_some_and(Vec::is_empty) || notes.as_object().is_some_and(serde_json::Map::is_empty), "{skin}: refused or corrected: {notes}");
-	assert_eq!(out["listed"], "Polestar", "{skin}: in the skin picker as Polestar's");
+	assert_eq!(out["listed"], "Polestar", "{skin}: listed as Polestar's in the skin picker");
+	assert_eq!(out["group"], "legacy", "{skin}: grouped under Old looks in More looks");
 	let runs = out["runs"].as_array().unwrap();
 	assert_eq!(runs.len(), variants.len().max(1), "{skin}: every variant painted");
 	for r in runs {
@@ -256,22 +258,10 @@ emit(out)"#
 		let o = &out["looks"][look];
 		let plain = o["plain"].as_object().unwrap();
 		let fill = if plain.contains_key("statusFill") { "statusFill" } else { "fill" };
-		// Forever floats unboxed goal rows (no kit rowLit card); Blizzard and Classic draw one.
-		if look == "forever" {
-			assert_eq!(plain.get("lit"), Some(&Value::Bool(false)), "{look}: unboxed goal rows draw no lit card: {o}");
-		} else {
-			assert!(plain.get("lit").is_some_and(Value::is_array), "{look}: the lit drawn: {o}");
-		}
-		for part in [fill, "ground"] {
+		for part in ["lit", fill, "ground"] {
 			assert!(plain.get(part).is_some_and(Value::is_array), "{look}: the {part} drawn: {o}");
 		}
 		for (part, p0) in plain {
-			if p0.is_boolean() {
-				for when in ["dim", "again"] {
-					assert_eq!(&o[when][part], p0, "{look} ({when}): {part} stays {p0}: {o}");
-				}
-				continue;
-			}
 			assert!(near(&p0[4], 0.0), "{look}: the {part} drawn in the look's own colours: {p0}");
 			for when in ["dim", "again"] {
 				let p = &o[when][part];
