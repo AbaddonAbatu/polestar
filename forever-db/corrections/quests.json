@@ -6403,6 +6403,46 @@
 		],
 		"note": "An Earnest Proposition 84162 is the Warrior's version (the Bracers of Valor of 8920) for Mokvar in Orgrimmar, before A Supernatural Device (8923). The data had no class for it, so every Horde class could be sent to take it (#4025)."
 	},
+	"84319": {
+		"set": {
+			"classes": 2,
+			"minLevel": 54,
+			"pre": [],
+			"preAny": [
+				84318
+			]
+		},
+		"source": [
+			{
+				"kind": "factoruide",
+				"ref": "84319 (Oh No Ye Don't!): Paladin (classes 2), min_level 54, prereq 84318 (Oi!)"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#5298"
+			}
+		],
+		"note": "Oh No Ye Don't! (84319) is the Paladin follow-up to Oi! (84318) at Orthas (228619). The merged quest data lacked its class and prerequisite, so Lookup dropped the start of the chain (#5298)."
+	},
+	"84330": {
+		"set": {
+			"pre": [],
+			"preAny": [
+				84319
+			]
+		},
+		"source": [
+			{
+				"kind": "factoruide",
+				"ref": "84330 (A Wee Bit O' Necromancy): prereq 84319 (Oh No Ye Don't!)"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#5298"
+			}
+		],
+		"note": "A Wee Bit O' Necromancy (84330) follows Oh No Ye Don't! (84319) in Orthas's Paladin chain. The merged quest data lacked its prerequisite, so Lookup opened 84330 as a single step without the earlier chain (#5298)."
+	},
 	"84395": {
 		"set": {
 			"start": {

@@ -504,6 +504,10 @@ local function decodeQuest(group, id, s)
 			local n, bring = numbers(sub(f, 2)), {}
 			for k = 1, #n - 1, 2 do bring[#bring + 1] = { item = n[k], count = n[k + 1] } end
 			rec.bring = bring
+		elseif lead == "T" then
+			-- NPCs to speak to before handing the quest in (Stormwind Rendezvous's Squire Rowe, #5836):
+			-- T<npc>,<npc>...
+			rec.talkBefore = numbers(sub(f, 2))
 		elseif lead == "K" then
 			-- What kind of quest it is (the Codex build's questlog.rs): K<code>;
 			-- none: "solo".

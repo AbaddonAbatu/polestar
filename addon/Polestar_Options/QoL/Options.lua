@@ -352,11 +352,13 @@ do
 		{ "qol.disenchantTooltip" }, { "lookup.mounts" }, { "talents.tooltip" } })
 end
 
--- Flight masters, after the flight timer (Maps/Options.lua). The route's
--- mark and its auto-take only follow the guide: Guide > Arrow & routes.
+-- Flight masters, after the flight timer (Maps/Options.lua). The mark and
+-- auto-take share their settings with Guide > Arrow & routes.
 register(QOL, L["Travel"], L["Flights"], {
 	{ kind = "toggle", key = "qol.flightAutoOpen", label = L["Open the flight map"],
 		help = L["Talking to a flight master opens the map directly. Hold Shift for the gossip."], search = "flight, taxi, flight path, gryphon, wind rider, fly" },
+	Ref("toggle", "qol.flightHighlight"),
+	Ref("toggle", "qol.flightAutoTake", { child = true }),
 })
 
 -- The Hearthstone's two buttons side by side, after the nearby services
@@ -476,7 +478,7 @@ register(QOL, L["Leveling"], L["Trainers"], {
 -- (the level the guide wants).
 register(GUIDE, L["Arrow & routes"], L["Routes"], {
 	{ kind = "toggle", key = "qol.flightHighlight", label = L["Mark the route's destination"],
-		help = L["Marks where the travel route flies next on the flight map. You still choose the flight."], search = "flight, taxi, flight path, highlight destination" },
+		help = L["Marks where the travel route flies next on the flight map. You still choose the flight."], search = "flight, taxi, flight path, highlight destination, openmap flightmap" },
 	-- 0.3.7: shown once its setting is registered.
 	{ kind = "toggle", key = "qol.flightAutoTake", label = L["Take the marked flight"], disabled = flightMarkOff, child = true,
 		help = L["When the flight map opens, flies to the marked destination. Hold Shift at the flight master to choose yourself."], search = "flight, taxi, flight path, auto fly, take flight" },

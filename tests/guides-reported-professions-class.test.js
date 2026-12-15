@@ -1536,6 +1536,33 @@ test("forever/class/rogue/poisons-alliance.guide: both ways through Klaven's Tow
 	}
 });
 
+// #5213 (Synn, #5662): Vendor-Tron 1000 (12245) and Super-Seller 680 (12246) travel with Desolace's Gizelton Caravan
+// and despawn, so Fishing and Cooking guides must route to permanent town vendors instead.
+test('#5213: Fishing and Cooking guides do not route to Gizelton Caravan vendors (Vendor-Tron 1000 / Super-Seller 680)', { skip }, () => {
+	const caravan = new Set([12245, 12246]);
+	for (const file of [
+		'forever/professions/fishing.guide',
+		'forever/professions/fishing-cooking.guide',
+		'forever/professions/cooking.guide',
+		'forever/professions/skinning-cooking.guide',
+	]) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, file), 'utf8');
+		assert.doesNotMatch(text, /Vendor-Tron 1000|Super-Seller 680/, `${file} should not name caravan vendors`);
+		for (const { goal } of goals(file)) {
+			if (goal.t !== 'buy') continue;
+			assert.ok(!caravan.has(goal.npc), `${file}: buy ${goal.item} targets caravan npc ${goal.npc}`);
+			for (const c of goal.candidates || []) {
+				assert.ok(!caravan.has(c.npc), `${file}: buy ${goal.item} candidate includes caravan npc ${c.npc}`);
+			}
+		}
+	}
+	const route = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'lib', 'professions', 'routes', 'cooking.json'), 'utf8'));
+	for (const [id, bySide] of Object.entries(route.recipes || {})) {
+		for (const [side, ids] of Object.entries(bySide)) {
+			assert.ok(!ids.some((n) => caravan.has(n)), `cooking.json recipe ${id} (${side}) includes caravan vendor: ${ids}`);
+		}
+	}
+});
 
 // #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
 // Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the

@@ -8,19 +8,19 @@
 return {
 	-- Step 1: Forest Song
 	-- {zone:1413} Barrens · {area:2358} Forest Song · {zone:1440} Ashenvale · {npc:3848} Kayneth Stillwind · {npc:221269} Maseara Autumnmoon
-	["Head north from the {zone:1413} border to {area:2358}, in eastern {zone:1440}: {npc:3848} stands at the western edge of the camp and {npc:221269} beside him."] = "",
+	["Head north from the {zone:1413} border to {area:2358}, in eastern {zone:1440}: {npc:3848} stands at the western edge of the camp and {npc:221269} beside him."] = "从{zone:1413}边境向北，前往{zone:1440}东部的{area:2358}。{npc:3848}在营地西侧边缘，{npc:221269}就在他身旁。",
 	-- {npc:3848} Kayneth Stillwind · {quest:1012} Insane Druids · {area:432} Dor'Danil Barrow Den
-	["{npc:3848}: {quest:1012}, at {area:432} just south"] = "",
+	["{npc:3848}: {quest:1012}, at {area:432} just south"] = "向{npc:3848}接取“{quest:1012}”，任务地点就在南边的{area:432}",
 
 	-- Step 2: Maseara Autumnmoon
 	-- {npc:221269} Maseara Autumnmoon · {quest:98418} Shared Fury · {area:429} Xavian
-	["{npc:221269}: {quest:98418}, at {area:429} just west"] = "",
+	["{npc:221269}: {quest:98418}, at {area:429} just west"] = "向{npc:221269}接取“{quest:98418}”，任务地点就在西边的{area:429}",
 
 	-- Step 3: Xavian: Branch of Cenarius & Shared Fury
 	-- {area:429} Xavian · {npc:3920} Anilia · {npc:4619} Geltharis · {item:5461} Branch of Cenarius
-	["West into the satyr camp of {area:429}: {npc:3920} stands at its centre. {npc:4619} (32) holds the {item:5461} in the north of the camp, right among the {area:429} satyrs (28-30)."] = "",
+	["West into the satyr camp of {area:429}: {npc:3920} stands at its centre. {npc:4619} (32) holds the {item:5461} in the north of the camp, right among the {area:429} satyrs (28-30)."] = "向西进入{area:429}的萨特营地，{npc:3920}在营地中央。{item:5461}在营地北部的{npc:4619}（32级）身上，周围都是{area:429}的萨特（28-30级）。",
 	-- {item:5461} Branch of Cenarius · {npc:4619} Geltharis
-	["{item:5461}, from {npc:4619}"] = "",
+	["{item:5461}, from {npc:4619}"] = "击杀{npc:4619}，拾取{item:5461}",
 
 	-- Step 4: Xavian satyrs
 	-- {area:429} Xavian
@@ -28,29 +28,29 @@ return {
 
 	-- Step 5: Dor'Danil Barrow Den
 	-- {area:429} Xavian · {area:432} Dor'Danil Barrow Den
-	["South from {area:429} to {area:432}: the three corrupted druids (32) hold the caverns inside."] = "",
+	["South from {area:429} to {area:432}: the three corrupted druids (32) hold the caverns inside."] = "从{area:429}向南前往{area:432}，3名堕落的德鲁伊（32级）就在里面的洞穴中。",
 
 	-- Step 6: Forest Song: turn-ins
 	-- {area:2358} Forest Song
-	["{area:2358}: turn-ins"] = "",
+	["{area:2358}: turn-ins"] = "{area:2358}：交任务",
 
 	-- Step 7: Maseara Autumnmoon: turn-in
 	-- {npc:221269} Maseara Autumnmoon
-	["{npc:221269}: turn-in"] = "",
+	["{npc:221269}: turn-in"] = "向{npc:221269}交任务",
 
 	-- Step 8: Illiyana
 	-- {area:415} Astranaar · {npc:3901} Illiyana · {area:420} Silverwind Refuge · {item:5461} Branch of Cenarius · {quest:1032} Satyr Slaying!
-	["Follow the road west past {area:415} to {npc:3901}'s camp west of {area:420} to hand in the {item:5461} and take {quest:1032}."] = "",
+	["Follow the road west past {area:415} to {npc:3901}'s camp west of {area:420} to hand in the {item:5461} and take {quest:1032}."] = "沿路向西经过{area:415}，到{area:420}西边的营地找{npc:3901}，交出{item:5461}并接取“{quest:1032}”。",
 	-- {quest:1032} Satyr Slaying! · {area:428} Night Run
-	["{quest:1032}: Felmusk satyrs at {area:428} along the road east"] = "",
+	["{quest:1032}: Felmusk satyrs at {area:428} along the road east"] = "{quest:1032}：沿路向东，到{area:428}击杀魔草萨特",
 
 	-- Step 9: Night Run: Satyr Slaying!
 	-- {area:428} Night Run · {item:5481} Satyr Horns · {npc:3901} Illiyana
-	["Head back east to {area:428} south of the road for sixteen {item:5481} from the Felmusk satyrs (25-27), then return to {npc:3901}."] = "",
+	["Head back east to {area:428} south of the road for sixteen {item:5481} from the Felmusk satyrs (25-27), then return to {npc:3901}."] = "折返向东，到路南侧的{area:428}击杀魔草萨特（25-27级），收集16个{item:5481}，再回去找{npc:3901}。",
 
 	-- Step 10: Delgren the Purifier: The Tower of Althalaxx
 	-- {area:413} Maestra's Post · {quest:981} The Tower of Althalaxx · {npc:3663} Delgren the Purifier
-	["Quick stop north-west at {area:413} to hand {quest:981} back to {npc:3663}."] = "",
+	["Quick stop north-west at {area:413} to hand {quest:981} back to {npc:3663}."] = "顺路去一趟西北边的{area:413}，向{npc:3663}交还“{quest:981}”。",
 
 	-- Step 11: Heartswood
 	-- {quest:1738} Heartswood · {area:413} Maestra's Post · {area:415} Astranaar · {quest:65602} What Is Love? · {item:190309} Wooden Figurine · {item:190307} Unlit Torch
@@ -60,7 +60,7 @@ return {
 
 	-- Step 12: Reclaiming the Charred Vale
 	-- {area:460} Sun Rock Retreat · {area:465} Charred Vale · {area:467} Stonetalon Peak · {zone:1443} Desolace
-	["Follow the road west past {area:460} (Horde) into the {area:465}: clear six each of the Bloodfury Harpies, Ambushers, Slayers and Roguefeathers (23-26), then head north to {area:467} to hand in before heading south into {zone:1443}."] = "",
+	["Follow the road west past {area:460} (Horde) into the {area:465}: clear six each of the Bloodfury Harpies, Ambushers, Slayers and Roguefeathers (23-26), then head north to {area:467} to hand in before heading south into {zone:1443}."] = "沿路向西经过{area:460}（部落），进入{area:465}，击杀血怒鹰身人、血怒伏击者、血怒杀戮者和血怒游荡者（23-26级）各6只。先向北去{area:467}交任务，再南下进入{zone:1443}。",
 
 	-- Step 13: Nijel's Point
 	-- {area:460} Sun Rock Retreat · {area:465} Charred Vale · {zone:1443} Desolace · {area:608} Nijel's Point
@@ -86,7 +86,7 @@ return {
 	-- {npc:5396} Captain Pentigast · {npc:5752} Corporal Melkins
 	["{npc:5396}, beside {npc:5752}"] = "{npc:5396}，在{npc:5752}旁边",
 	-- {npc:5396} Captain Pentigast · {quest:1382} Strange Alliance
-	["{npc:5396}: {quest:1382}, kill Magram centaurs to reach Friendly with Gelkis"] = "",
+	["{npc:5396}: {quest:1382}, kill Magram centaurs to reach Friendly with Gelkis"] = "向{npc:5396}接取“{quest:1382}”，击杀玛格拉姆半人马，将吉尔吉斯半人马声望提升至友善",
 
 	-- Step 18: Azore Aldamort
 	-- {npc:11863} Azore Aldamort · {area:599} Thunder Axe Fortress
@@ -157,8 +157,8 @@ return {
 
 	-- Step 29: Cork Gizelton: Bodyguard for Hire
 	-- {npc:11625} Cork Gizelton · {zone:1443} Desolace · {quest:5821} Bodyguard for Hire · {area:609} Kolkar Village · {npc:11596} Smeed Scrabblescrew
-	["{npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there; otherwise skip this escort rather than waiting for the next loop."] = "",
-	["Escort Gizelton Caravan past Kolkar Centaur Village"] = "",
+	["{npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there; otherwise skip this escort rather than waiting for the next loop."] = "{npc:11625}的车队绕{zone:1443}一圈约需1小时。车队只有在北部营地（{area:609}以北，约60,38至66,37一带）停留时才提供{quest:5821}，随后就会南下前往{npc:11596}的营地。如果车队正在那里等候，就接下护送任务，否则直接跳过，不用等下一趟。",
+	["Escort Gizelton Caravan past Kolkar Centaur Village"] = "护送基泽尔顿车队经过科卡尔半人马村落",
 
 	-- Step 30: Kodo Bones
 	-- {area:596} Kodo Graveyard · {npc:11438} Bibbly F'utzbuckle · {object:176751} Kodo Bones · {object:417353} Extinguished Campfire (no name in this language: may be words) · {quest:79229} Highway Robbery
@@ -185,25 +185,25 @@ return {
 
 	-- Step 34: Magram Village north-west edge
 	-- {area:604} Magram Village
-	["{area:604} north-west edge"] = "",
+	["{area:604} north-west edge"] = "{area:604}西北边缘",
 	-- {npc:11596} Smeed Scrabblescrew · {area:604} Magram Village
 	-- plural, as words: Magram Scouts = {npc:4638} Magram Scout · Magram Guardians = {npc:255560} Magram Guardian
-	["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs. Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "",
+	["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs. Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "从{npc:11596}的营地向东南走到{area:604}西北边缘，击杀玛格拉姆斥候、玛格拉姆前锋和玛格拉姆争斗者（32-34级），直到吉尔吉斯半人马声望达到友善。注意：村子东南方深处有玛格拉姆守护者（39-41级）和玛格拉姆通灵师（42-43级），只在西北边缘打。",
 	-- {quest:1382} Strange Alliance
-	["{quest:1382}: Friendly with Gelkis"] = "",
+	["{quest:1382}: Friendly with Gelkis"] = "{quest:1382}：吉尔吉斯半人马声望达到友善",
 
 	-- Step 35: Gelkis Village
 	-- {zone:1443} Desolace · {area:606} Gelkis Village · {npc:5397} Uthek the Wise · {quest:1384} Raid on the Kolkar · {area:609} Kolkar Village
-	["West across southern {zone:1443} to {area:606}: {npc:5397} stands at its centre. Take {quest:1384} for the {area:609} stop next; {npc:5397} takes it back on the south loop (30-40/06b)."] = "",
+	["West across southern {zone:1443} to {area:606}: {npc:5397} stands at its centre. Take {quest:1384} for the {area:609} stop next; {npc:5397} takes it back on the south loop (30-40/06b)."] = "向西穿过{zone:1443}南部，前往{area:606}。找村子中央的{npc:5397}接取“{quest:1384}”，下一站去{area:609}做。等重返凄凉之地走南线时再回来向{npc:5397}交任务。",
 	-- {npc:5397} Uthek the Wise
 	-- plural, as words: Crude Charms = {item:6079} Crude Charm
-	["{npc:5397}: Crude Charms from the Kolkar next, turnin on 30-40/06b"] = "",
+	["{npc:5397}: Crude Charms from the Kolkar next, turnin on 30-40/06b"] = "向{npc:5397}接任务，下一站击杀科卡尔半人马收集粗制咒符，重返凄凉之地走南线时再交",
 
 	-- Step 36: Kolkar Village
 	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:5752} Corporal Melkins · {quest:93224} Carved Centaur Totems · {npc:5396} Captain Pentigast · {npc:5397} Uthek the Wise · {npc:11596} Smeed Scrabblescrew
 	-- plural, as words: Centaur Ears = {item:6067} Centaur Ear · Crude Charms = {item:6079} Crude Charm
 	-- was: ["North-east from {npc:11596}'s camp to {area:609}, on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop them too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "从{npc:11596}的营地向东北前往{area:609}，就在返回{area:608}的路上。所有科卡尔半人马都会掉落「半人马的耳朵」，交给{npc:5752}。它们也会掉落{quest:93224}所需的物品，交给{npc:5396}。{npc:11596}营地东南方的玛格拉姆半人马也会掉落这些东西，但村里有42–43级的通灵师和39–41级的守卫，打30–35级的科卡尔半人马即可。"
-	["North-east to {area:609} on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752}, {quest:93224} for {npc:5396} and Crude Charms for {npc:5397}. The Magram south-east of {npc:11596}'s camp drop ears and totems too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "",
+	["North-east to {area:609} on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752}, {quest:93224} for {npc:5396} and Crude Charms for {npc:5397}. The Magram south-east of {npc:11596}'s camp drop ears and totems too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "向东北返回{area:608}，途中先去{area:609}。所有科卡尔半人马都能掉落三种任务物品。「半人马的耳朵」交给{npc:5752}，{quest:93224}所需的图腾交给{npc:5396}，粗制咒符交给{npc:5397}。{npc:11596}营地东南方的玛格拉姆半人马也掉耳朵和图腾，但村里有通灵师（42-43级）和守护者（39-41级），只打科卡尔半人马（30-35级）就好。",
 
 	-- Step 37: Kormek's Hut
 	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut · {area:35} Booty Bay
