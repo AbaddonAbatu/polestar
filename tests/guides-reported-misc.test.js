@@ -47,6 +47,25 @@ const {
 	forRace,
 } = require('./helpers/guides-reported');
 
+test('Winter Veil capital routes pick up both nearby chains before leaving for The Reason for the Season', () => {
+	for (const [faction, cookies, greench, metzen, reason] of [
+		['alliance', 7025, 7042, 8762, 7062],
+		['horde', 6962, 6963, 8746, 6964],
+	]) {
+		const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil', `${faction}-capital.guide`);
+		const diag = new Diagnostics();
+		const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
+		const quests = new Set([cookies, greench, metzen, reason]);
+		assert.deepEqual(accepts.map(({ goal }) => goal.quest).filter((quest) => quests.has(quest)), [cookies, greench, metzen, reason], faction);
+		for (const [quest, level] of [[greench, 30], [metzen, 40]]) {
+			const { step } = accepts.find(({ goal }) => goal.quest === quest);
+			assert.ok(step.when.some((condition) => condition.k === 'level' && condition.op === '>=' && condition.n === level), `${faction}: ${quest} requires level ${level}`);
+		}
+	}
+});
+
 test('Forever follow-ups are taken only once the quests before them are handed in', { skip }, () => {
 	for (const [guide, quest, after, optional] of [
 		[MULGORE, 99081, [99079]],

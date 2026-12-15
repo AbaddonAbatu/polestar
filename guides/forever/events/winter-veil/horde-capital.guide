@@ -22,6 +22,16 @@ step Great-father Winter
   turnin 6961 optional
   accept 6962
 
+step Pick up Stolen Winter Veil Treats
+  when level>=30
+  tip Continue this quest in the Winter Veil: Stolen Treats guide.
+  accept 6963
+
+step Pick up Metzen the Reindeer
+  when level>=40
+  tip Continue this quest in the Winter Veil: Rescue Metzen guide.
+  accept 8746
+
 step How will you get the cookies?
   when onquest 6962
   when !has 17197 x5
