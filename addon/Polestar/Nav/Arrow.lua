@@ -397,6 +397,7 @@ local function dialRotate(d, a)
 		-- light, blends exactly. The shares go through SetVertexColor, which
 		-- holds the body's tint as well (the client keeps one alpha for both).
 		local f, g, w = Nav.ArrowBlend(a)
+		local changed = f ~= d.shownFrame or g ~= d.nextFrame
 		if f ~= d.shownFrame then
 			d.shownFrame = f
 			local l, r, t, b = Nav.ArrowFrameCoords(f)
@@ -409,7 +410,15 @@ local function dialRotate(d, a)
 			d.sheet2:SetTexCoord(l, r, t, b)
 			d.sheetSpec2:SetTexCoord(l, r, t, b)
 		end
-		if abs(w - d.mix) >= MIX_STEP then
+		if changed or abs(w - d.mix) >= MIX_STEP then
+			-- Align both silhouettes before blending their lighting. Even at the
+			-- same weight the pair can reverse, including across frame 99 and 0.
+			local step = (g - f) % GRID.FRAMES == 1 and GRID.STEP or -GRID.STEP
+			local turn = step * w
+			d.sheet:SetRotation(turn)
+			d.sheetSpec:SetRotation(turn)
+			d.sheet2:SetRotation(turn - step)
+			d.sheetSpec2:SetRotation(turn - step)
 			d.mix = w
 			d.sheet2:SetVertexColor(d.tintR, d.tintG, d.tintB, w)
 			d.sheetSpec:SetVertexColor(1, 1, 1, 1 - w)
@@ -425,12 +434,11 @@ local function dialRotate(d, a)
 end
 
 -- The 3D sheets sharp at the size the dial is drawn (#5223: soft at 1440p).
--- A cell is CELL pixels: drawn larger than HD_AT pixels on screen (1440p, a
--- big arrow scale, 1080p at the game's own UI scale) the arrow takes the
--- sheets at twice the size, else the small ones (a big sheet drawn small
--- shimmers). Only the 3D style loads the big ones. Called when the arrow's
--- size or style changes or the screen's does, never per frame; a swap draws
--- the frames again (dialRotate).
+-- Use the larger sheet as soon as the small cell would stretch. At one
+-- pixel per texel or less keep the small one (the large one would shrink
+-- at least twofold and shimmer). Only the 3D style loads the big ones.
+-- Called when the arrow or screen changes size or the style changes,
+-- never per frame. A swap draws the frames again (dialRotate).
 local contexts = {
 	live = { ink = {}, glow = {}, key = "polestar", style = "3d" },
 	sandbox = { ink = {}, glow = {}, key = "polestar", style = "3d" },
@@ -439,7 +447,6 @@ local cur = contexts.live
 
 local dialSharp
 do
-	local HD_AT = GRID.CELL * 1.25
 	function dialSharp(d, skinPick)
 		local Theme = ns.Theme
 		local px = GRID.SPRITE * (Theme and Theme.PixelsPerUnit and Theme.PixelsPerUnit(d.dial) or 1)
@@ -451,7 +458,7 @@ do
 			d.baked3d = true
 			d.hd = false
 		else
-			local hd = d.style == "3d" and px > HD_AT
+			local hd = d.style == "3d" and px > GRID.CELL
 			d.hd = hd
 			d.baked3d = false
 			body = MEDIA .. (hd and "arrow3d-hd" or "arrow3d")
@@ -999,6 +1006,9 @@ local etaArrive, etaAt -- the eased arrival and when it was eased (GetTime); nil
 local etaShown         -- the seconds shown, nil: none
 local etaTarget, etaLeg, etaRun, etaTotal = nil, nil, 0, nil -- the trip the time is for
 local still = { at = nil, interval = 0.1, etaEasing = false, etaLeft = nil }
+still.AFTER = 1    -- seconds of standing still after which the check runs at still.POLL
+still.POLL = 0.25  -- seconds between the stillness checks then; an event wakes it sooner (still.wake)
+still.row = nil    -- seconds since the first check of a row that found the player standing still, or nil
 
 -- Set the arrow's distance line with SetFormattedText (no per-yard Lua string)
 -- while matching ns.FormatDistance's unit and locale rules.
@@ -1783,14 +1793,35 @@ local function stillState()
 	return "blind"
 end
 
+-- The check back at SAMPLE_INTERVAL at the next frame: the client says the player starts to move, turn or look, a
+-- zone or the world changes (Nav.Refresh already clears still.at on those), a mount changes the run speed.
+function still.wake()
+	still.row = nil
+	if accum < SAMPLE_INTERVAL then accum = SAMPLE_INTERVAL end
+end
+
 frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 	-- The faint ring with no target is still: target changes, settings and
 	-- zone events bring the arrow back (Refresh).
 	if mode == "idle" then return end
 	accum = accum + elapsed
 	local sampledF = false
-	if accum >= SAMPLE_INTERVAL then
+	-- Standing still for still.AFTER seconds: the check (about ten client calls) runs every still.POLL seconds. The
+	-- facing is still read every frame below, so a turn with no event (the keyboard's, a drag of a button already
+	-- held) turns the arrow in its own frame. What neither that nor the events of still.wake catch (a teleport that
+	-- fires none) shows within one poll and a frame (about 0.27 s at 60 fps).
+	local slow = false
+	if still.row then
+		still.row = still.row + elapsed
+		slow = still.row >= still.AFTER and still.at ~= nil and still.hasRead
+	end
+	if accum >= (slow and still.POLL or SAMPLE_INTERVAL) then
 		local st = stillState()
+		if st == "still" then
+			still.row = still.row or 0
+		else
+			still.row = nil
+		end
 		if st == "still" then
 			accum = 0
 			if still.hasRead then sampledF = still.f end
@@ -1808,6 +1839,7 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 		local f
 		if byBearing then
 			if sampledF ~= false then f = sampledF else f = facing() end
+			if slow and f ~= still.f then still.wake() end -- turning: the full check at SAMPLE_INTERVAL again
 		end
 		if abs(turnVel) < 1e-4 and abs(wrap(goalAngle - curBearing)) < 1e-4 then
 			local shown = f and wrap(curBearing - f) or curBearing
@@ -1839,8 +1871,17 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 	end
 end))
 
+for _, event in ipairs({
+	"PLAYER_STARTED_MOVING", "PLAYER_STARTED_TURNING", "PLAYER_STARTED_LOOKING", "PLAYER_MOUNT_DISPLAY_CHANGED",
+	"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "NEW_WMO_CHUNK",
+	"PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED",
+}) do
+	ns.RegisterEvent(event, still.wake) -- an event this client lacks is skipped
+end
+
 frame:SetScript("OnShow", function()
 	still.at, still.etaEasing, still.etaLeft = nil, false, nil
+	still.row = nil
 	accum, hasAngle, etaArrive = 0, false, nil -- shown again (after a flight, a loading screen): the time is taken afresh
 end)
 -- Another addon taking the arrow out of sight is told once (ns.WatchSight).

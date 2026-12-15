@@ -1452,6 +1452,12 @@
 				{ "n": 1, "action": "collect", "target": { "type": "object", "id": 164958 }, "item": 11315, "count": 3, "fact": "Bloodpetal Sprouts is Muigin's follow-up to Haze of Evil: pick three Bloodpetal Sprouts from the small sprout plants on the ground around Un'Goro Crater, then bring them to Muigin at Marshal's Refuge. He takes them in one talk, so the quest never shows in your log.", "confidence": "high" }
 			],
 			"note": "Bloodpetal Sprouts (4144) is a hand-in at one talk with Muigin (9119), never in the log (quests.json `direct`). Source: players' in-game recordings to 2026-12-06: 32 people handed it in, none accepted it first; the sprouts come from the Bloodpetal Sprout object (164958) in the data. The hand-in guide's collect step said nothing about what the sprouts are for (#5408)."
+		},
+		"5781": {
+			"steps": [
+				{ "n": 1, "action": "interact", "fact": "Click the loose dirt mound in the Undercroft to call up Mercutio Filthgorger (57). Four non-elite adds come with him and walk to the grave instead of appearing on the spot: clear the ghouls nearby first and come ready for a real fight.", "confidence": "medium" }
+			],
+			"note": "Of Forgotten Memories (5781): Taelan's Hammer drops from Mercutio Filthgorger (11886), who has to be called up first. Source: the Alliance 50-60 guide's own Undercroft step (the dirt mound, the four non-elite adds that walk to the grave) and player report #6226, which asked for the warning. The Lookup guide's kill line said nothing about the mound or the adds."
 		}
 	}
 }

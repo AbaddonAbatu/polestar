@@ -153,7 +153,7 @@ return {
 
 	-- Step 34: Gadgetzan
 	-- {quest:654} Tanaris Field Sampling
-	["Keep the Model 4711-FTZ Power Source Bilgewhizzle gave you: it starts {quest:654}, a two-hour timer, so use it on the way back north from Scrimshank's hive."] = "保留比格维兹给你的4711-FTZ型能量源：它会开始{quest:654}，限时两小时，所以在从斯克林谢尔的虫巢向北返回的途中再使用。",
+	["Keep the Model 4711-FTZ Power Source Bilgewhizzle gave you: it starts {quest:654}, a two-hour timer, so use it on the way back north from Scrimshank's hive."] = "留好比格维兹给你的 4711-FTZ型发电器。使用后会开启限时两小时的“{quest:654}”，等从谢申克所在的虫巢向北返回时再用。",
 
 	-- Step 35: Andi Lynn
 	-- {npc:11758} Andi Lynn · {area:983} Dunemaul Compound

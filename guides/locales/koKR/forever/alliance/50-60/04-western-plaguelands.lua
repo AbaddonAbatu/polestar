@@ -8,7 +8,7 @@
 return {
 	-- Guide
 	-- {zone:1423} Eastern Plaguelands · {zone:1452} Winterspring · {zone:1448} Felwood
-	["Western & {zone:1423}, {zone:1452} & {zone:1448}"] = "",
+	["Western & {zone:1423}, {zone:1452} & {zone:1448}"] = "서부 및 {zone:1423}, {zone:1452}, {zone:1448}",
 	-- {zone:1452} Winterspring · {zone:1448} Felwood · {zone:2482} Mount Hyjal
 	["Both Plaguelands in one Eastern Kingdoms sweep, then {zone:1452} and {zone:1448} before {zone:2482}."] = "",
 
@@ -579,8 +579,8 @@ return {
 	["Hand Tinkee's letter to {quest:4808} and pick up {quest:4809} — the Chillwind Chimaeras around {area:2255} carry them."] = "",
 
 	-- Step 104: Everlook: Shroud of the Winter Wilds
-	-- {npc:11118} Innkeeper Vizzie · {area:2255} Everlook · {zone:2482} Mount Hyjal · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew
-	["Bind your Hearthstone at {npc:11118} for the {area:2255} and {zone:2482} sweeps ahead, and take {quest:92859} from {npc:11188} before heading east and south."] = "",
+	-- {npc:11118} Innkeeper Vizzie · {area:2255} Everlook · {zone:2482} Mount Hyjal · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew · {area:2256} Darkwhisper Gorge
+	["Bind your Hearthstone at {npc:11118} for the {area:2255} and {zone:2482} sweeps ahead, and take {quest:92859} from {npc:11188} before heading east and south — it rewards three Potions of Winterspring Shrouding to get past the elite demons in {area:2256} on your way into {zone:2482}."] = "",
 
 	-- Step 105: Chillwind Horns and Chimaera Fur
 	-- {quest:4809} Chillwind Horns
@@ -625,9 +625,9 @@ return {
 	-- Step 112: Escort Ranshalla
 	-- {npc:10300} Ranshalla
 	["Escort {npc:10300}"] = "",
-	-- {npc:10300} Ranshalla · {area:2250} Owl Wing Thicket · {object:177404} Altar of Elune (no name in this language: may be words)
+	-- {npc:10300} Ranshalla · {area:2250} Owl Wing Thicket · {object:177404} Altar of Elune
 	["Escort {npc:10300} into {area:2250} to light the five braziers at the {object:177404}."] = "",
-	-- {npc:10300} Ranshalla · {object:177404} Altar of Elune (no name in this language: may be words)
+	-- {npc:10300} Ranshalla · {object:177404} Altar of Elune
 	["Escort {npc:10300} to the {object:177404}"] = "",
 
 	-- Step 113: Winterspring Owls
@@ -640,6 +640,8 @@ return {
 	-- Step 114: Everlook hand-ins
 	-- {area:2255} Everlook
 	["{area:2255} hand-ins"] = "",
+	-- {area:2256} Darkwhisper Gorge · {zone:2482} Mount Hyjal
+	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482}."] = "",
 
 	-- Step 115: Felnok Steelspring: Chillwind Horns hand-in
 	-- {npc:10468} Felnok Steelspring · {quest:4809} Chillwind Horns
@@ -847,7 +849,7 @@ return {
 	-- Step 153: Escort Ranshalla (late catch-up)
 	-- {npc:10300} Ranshalla
 	["Escort {npc:10300} (late catch-up)"] = "",
-	-- {npc:10300} Ranshalla · {area:2250} Owl Wing Thicket · {object:177404} Altar of Elune (no name in this language: may be words) · {area:2255} Everlook · {zone:2482} Mount Hyjal
+	-- {npc:10300} Ranshalla · {area:2250} Owl Wing Thicket · {object:177404} Altar of Elune · {area:2255} Everlook · {zone:2482} Mount Hyjal
 	["Escort {npc:10300} into {area:2250} to light the five braziers at the {object:177404}, then return north to {area:2255} for {zone:2482}."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.

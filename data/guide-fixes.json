@@ -24263,6 +24263,29 @@
 			"issue": 4436
 		},
 		{
+			"id": "6217-hardened-tortoise-shell-droppers",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1105,
+				"goal": "collect",
+				"item": 5795,
+				"guide": "forever/alliance/30-40/03-ashenvale"
+			},
+			"goalNote": "Hardened Tortoise Shell, from the Sparkleshell Tortoises (Snappers and Borers drop them too)",
+			"note": "#6217: the Alliance Shimmering Flats collect line named only Sparkleshell Tortoises (4142), while forever-db item_source.jsonl and players' recordings show Sparkleshell Snappers (4143) and Sparkleshell Borers (4144) drop Hardened Tortoise Shell (5795) at the same ~23-25% rate.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/codex/recorded.json: item 5795 on 4142 (91 voters, 22.72%), 4143 (92 voters, 25.35%) and 4144 (47 voters, 24.61%), all trusted"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6217"
+				}
+			],
+			"issue": 6217
+		},
+		{
 			"id": "item-start-row-lonebrows-journal",
 			"faction": "Alliance",
 			"at": { "quest": 1100, "goal": "accept", "guide": "forever/alliance/30-40/03-ashenvale" },
@@ -24465,27 +24488,16 @@
 			"issue": 3917
 		},
 		{
-			"id": "6217-hardened-tortoise-shell-droppers",
-			"faction": "Alliance",
-			"at": {
-				"quest": 1105,
-				"goal": "collect",
-				"item": 5795,
-				"guide": "forever/alliance/30-40/03-ashenvale"
-			},
-			"goalNote": "Hardened Tortoise Shell, from the Sparkleshell Tortoises (Snappers and Borers drop them too)",
-			"note": "#6217: the Alliance Shimmering Flats collect line named only Sparkleshell Tortoises (4142), while forever-db item_source.jsonl and players' recordings show Sparkleshell Snappers (4143) and Sparkleshell Borers (4144) drop Hardened Tortoise Shell (5795) at the same ~23-25% rate.",
+			"id": "6368-hyjal-shroud-of-the-winter-wilds",
+			"faction": "both",
+			"at": { "quest": 92859, "goal": "turnin", "guide": "forever/50-60/mount-hyjal" },
+			"tip": "Darkwhisper Gorge is lined with level 57-61 elite demons. Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (92859, repeatable 98462) rewarding three Potions of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655), which shrink detection range for 10 minutes in Winterspring while mounted (pets do not get the shroud and must be dismissed).",
+			"note": "#5664, #6368: Mount Hyjal's entry previously sent players straight from Everlook through Darkwhisper Gorge's level 57-61 elite demons with no shrouding steps, and Horde's 50-60 route ran Shroud of the Winter Wilds (92859) only after Mount Hyjal in 07-felwood. Moved Horde's 92859 to 05-eastern-plaguelands' Everlook stop before Hyjal, added keep-potion reminders on both factions' pre-Hyjal turn-ins, added conditional 92859 pickup/collect/turn-in steps and a mouth-of-gorge Drink Potion of Winterspring Shrouding step (use 281234 optional + buff 1310655) to mount-hyjal.guide, and noted Evie Whirlbrew's shroud quest in Kalimdor 45-60 exploration.",
 			"source": [
-				{
-					"kind": "recording",
-					"ref": "data/codex/recorded.json: item 5795 on 4142 (91 voters, 22.72%), 4143 (92 voters, 25.35%) and 4144 (47 voters, 24.61%), all trusted"
-				},
-				{
-					"kind": "in-game-check",
-					"ref": "#6217"
-				}
+				{ "kind": "client", "ref": "Forever quest data: quest 92859 (minLevel 55, repeatable 98462) from Evie Whirlbrew (11188) rewards 3x Potion of Winterspring Shrouding (281234), ItemEffect SpellID 1310655 (Winterspring Shroud, aura 152)" },
+				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
 			],
-			"issue": 6217
+			"issue": 6368
 		}
 	]
 }

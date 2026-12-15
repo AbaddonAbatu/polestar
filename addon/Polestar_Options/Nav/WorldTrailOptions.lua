@@ -53,7 +53,9 @@ local function lookChoices()
 	if not looks() then return out end
 	local T = ns.WorldTrail
 	for i, name in ipairs(T.LOOKS) do out[i] = { value = name, label = T.LOOK_INFO[name].label } end
-	if not noLook() then out[#out + 1] = { value = "mine", label = L["Your saved look"] } end
+	if not noLook() and not (T.SavedLookIsPreset and T.SavedLookIsPreset()) then
+		out[#out + 1] = { value = "mine", label = L["Your saved look"] }
+	end
 	if T.CurrentLook() == "custom" then out[#out + 1] = { value = "custom", label = L["Custom"] } end
 	return out
 end
@@ -67,6 +69,14 @@ register(L["Ground trail"], {
 		set = function(name) if looks() then ns.WorldTrail.ApplyPreset(name or ns.WorldTrail.LOOKS[1]) end end,
 		search = "preset, style, theme, stardust, breadcrumbs, whisper, ribbon, lantern, witcher, fairy, fel",
 		help = L["A ready-made look in one click. It sets the shape and sparkles below, which stay yours to tune, and never turns the trail on. Right-click for the default look."] },
+	{ kind = "dropdown", key = "nav.worldTrailStyle", label = L["Trail style"], disabled = off,
+		search = "style, ribbon, sparkles, chevrons, classic, stream, path",
+		help = L["Choose classic sparkles, a continuous 3D ground ribbon, or flat perspective ground chevrons. Works with any colour and slider setting below."],
+		choices = {
+			{ value = "sparkles", label = L["Sparkles"] },
+			{ value = "ribbon", label = L["Ribbon"] },
+			{ value = "chevrons", label = L["Chevrons"] },
+		} },
 	{ kind = "toggle", key = "nav.worldTrailIndoors", label = L["Show indoors"], disabled = off,
 		search = "inside, buildings, caves, indoors, interiors",
 		help = L["Also draw inside buildings. Camera collision and stacked floors can make placement less accurate."] },

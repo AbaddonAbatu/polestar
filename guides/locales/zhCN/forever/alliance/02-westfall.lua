@@ -208,7 +208,7 @@ return {
 	["Harvest Watchers north of {area:107}"] = "{area:107}北边的{npc:114}",
 	-- {area:916} The Jansen Stead · {area:107} Saldean's Farm · {quest:9} The Killing Fields · {item:732} Okra · {item:255155} Precessive Autocognition Assembly · {npc:573} Foe Reaper 4000
 	-- plural, as words: Harvest Watchers = {npc:114} Harvest Watcher · Harvest Golems = {npc:36} Harvest Golem · Harvest Reapers = {npc:115} Harvest Reaper
-	["On the way south from the {area:916} to {area:107}: Harvest Watchers (level 14-15) work the fields west of the road. Stick to them: they are the only mechanicals that count for {quest:9}, and they drop everything else here too: the isosprings, gyrostabilizers, {item:732} and sometimes a {item:255155}. Harvest Golems drop some of the parts but don't count, and the Harvest Reapers (17) are too high. {npc:573}, a level 20 rare, walks these fields: leave it alone."] = "从{area:916}向南前往{area:107}的路上：收割傀儡（{npc:114}，14-15级）在道路以西的田里干活。专打它们：它们是唯一计入{quest:9}的机械，这里的其他东西也都从它们身上掉：等压弹簧、陀螺稳定器、{item:732}，有时还有{item:255155}。收获傀儡（{npc:36}）掉落部分零件但不计数，收割者（{npc:115}，17）等级太高。{npc:573}，一个20级的稀有怪，在这些田里走动：别惹它。",
+	["On the way south from the {area:916} to {area:107}: Harvest Watchers (level 14-15) work the fields west of the road. Stick to them: they are the only mechanicals that count for {quest:9}, and they drop everything else here too: the isosprings, gyrostabilizers, {item:732} and sometimes a {item:255155}. Harvest Golems drop some of the parts but don't count, and the Harvest Reapers (17) are too high. {npc:573}, a level 20 rare, walks these fields: leave it alone."] = "从{area:916}沿路向南前往{area:107}，在道路西侧的田里找{npc:114}（14-15级）。只有它们计入“{quest:9}”的进度。它们还会掉落魔像同位弹簧、收割机陀螺稳定器和{item:732}，偶尔也会掉落{item:255155}。{npc:36}也掉落部分零件，但不计入任务进度。{npc:115}（17级）等级太高。田里还有一只巡逻的 20 级稀有怪{npc:573}，注意避开。",
 	-- {area:107} Saldean's Farm · {npc:573} Foe Reaper 4000
 	-- plural, as words: Harvest Watchers = {npc:114} Harvest Watcher
 	["Harvest Watchers, by {area:107} away from {npc:573}"] = "",
@@ -234,7 +234,7 @@ return {
 	["Finish the {quest:153}"] = "凑齐{quest:153}",
 	-- {area:108} Sentinel Hill
 	-- plural, as words: Defias Smugglers = {npc:95} Defias Smuggler
-	["Still short of fifteen? Defias Smugglers and Trappers camp in the fields west of {area:108}, away from Vultros."] = "",
+	["Still short of fifteen? Defias Smugglers and Trappers camp in the fields west of {area:108}, away from Vultros."] = "还未满15级？迪菲亚走私者和捕兽者在{area:108}西边的田野里扎营，远离乌尔图斯。",
 
 	-- Step 45: Sentinel Hill
 	-- {npc:266} Wiley the Black · {area:69} Lakeshire

@@ -309,6 +309,20 @@ local function friendly(faction, code)
 	return faction == nil or faction == "AH" or (code ~= nil and faction:find(code, 1, true) ~= nil)
 end
 
+-- A shared service (a vendor or mailbox marked "AH") on the
+-- other side's ground is no place to send the player: one in the other side's
+-- capital (the spawn's map), or, with the ground data loaded (Nav.danger), in
+-- one of its towns or guard posts (#5445: an Alliance paladin at Talrendis
+-- Point was sent to a mailbox in Orgrimmar, #6073: a Horde player was
+-- sent to sell at Refuge Pointe).
+local CAPITAL_SIDE = { [1453] = "A", [1455] = "A", [1457] = "A", [1454] = "H", [1456] = "H", [1458] = "H" }
+local function enemyGround(s, c, wx, wy, info, code)
+	local own = CAPITAL_SIDE[s.map]
+	if own and own ~= code then return true end
+	local D = Nav.danger
+	return (D and D.NearEnemyGround and info and D.NearEnemyGround(c, wx, wy, info.faction)) and true or false
+end
+
 -- The spawns of the Codex NPCs with `role` on the player's side, outside
 -- instances. A class's own flight master (Nav.TaxiNpcClass: Nighthaven's fly
 -- Druids only, from their gossip) is a flight master for that class alone,
@@ -363,7 +377,7 @@ local function rolePlaces(role)
 			and not (flies and flies ~= 3 and flies ~= mask) and not wanders(npc, C) then
 			for _, s in ipairs(npc.spawns or {}) do
 				local c, wx, wy = C.MapToWorld(s.map, s.x, s.y, s.f)
-				if c then
+				if c and not (npc.faction == "AH" and enemyGround(s, c, wx, wy, info, code)) then
 					list[#list + 1] = { id = id, name = npc.name, sub = npc.subName, faction = npc.faction, map = s.map, x = s.x, y = s.y, f = s.f, z = s.z, c = c, wx = wx, wy = wy }
 				end
 			end
@@ -371,19 +385,6 @@ local function rolePlaces(role)
 	end
 	index[role] = list
 	return list
-end
-
--- A neutral object (Forever's mailboxes are "AH": anyone may use them) on the
--- other side's ground is no place to send the player: one in the other side's
--- capital (the spawn's map), or, with the ground data loaded (Nav.danger), in
--- one of its towns or guard posts (#5445: an Alliance paladin at Talrendis
--- Point was sent to a mailbox in Orgrimmar).
-local CAPITAL_SIDE = { [1453] = "A", [1455] = "A", [1457] = "A", [1454] = "H", [1456] = "H", [1458] = "H" }
-local function enemyGround(s, c, wx, wy, info, code)
-	local own = CAPITAL_SIDE[s.map]
-	if own and own ~= code then return true end
-	local D = Nav.danger
-	return (D and D.NearEnemyGround and info and D.NearEnemyGround(c, wx, wy, info.faction)) and true or false
 end
 
 -- The spawns of the Codex objects carrying `flag` (the mailbox) on the
@@ -415,8 +416,8 @@ local function objectPlaces(flag)
 	return list
 end
 
--- Places carry the NPC's name as read: drop them when the names pack lands
--- late, or when an NPC's learned name changes.
+-- Places depend on faction and names. Drop them when either changes.
+ns.On("PLAYER_FACTION_CHANGED", function() index = {} end)
 ns.On("NAMES_LOADED", function() index = {} end)
 ns.On("NAME_LEARNED", function(kind) if kind == "npc" then index = {} end end)
 
