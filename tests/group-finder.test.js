@@ -1995,11 +1995,11 @@ test('the Group Finder panel step label and default chat messages follow the cli
 		['esMX', 'Paso actual: Terremotos', /^Busco grupo para .*Kobold Camp Cleanup.*, ¡susúrrame!$/, '¡Hola! También estoy con {quests}, te he enviado una invitación.'],
 		['frFR', 'Étape actuelle : Terremotos', /^Cherche groupe pour .*Kobold Camp Cleanup.*, chuchotez-moi !$/, "Salut ! Je fais aussi {quests}, je t'ai envoyé une invitation."],
 		['koKR', '현재 단계: Terremotos', /^.*Kobold Camp Cleanup.* 파티 구해요, 귓속말 주세요!$/, '안녕하세요! 저도 {quests} 진행 중이라 초대 보냈습니다.'],
-		['ptBR', 'Passo atual: Terremotos', /^Procurando grupo para .*Kobold Camp Cleanup.*, me sussurre!$/, 'Oi! Também estou em {quests}, enviei um convite.'],
+		['ptBR', 'Etapa atual: Terremotos', /^Procurando grupo para .*Kobold Camp Cleanup.*, me sussurre!$/, 'Oi! Também estou em {quests}, enviei um convite.'],
 		['ruRU', 'Текущий шаг: Terremotos', /^Ищу группу на .*Kobold Camp Cleanup.*, пишите в лс!$/, 'Привет! Я тоже делаю {quests}, отправил тебе приглашение.'],
 		['trTR', 'Mevcut adım: Terremotos', /^.*Kobold Camp Cleanup.* için grup arıyorum, fısıltı at!$/, 'Selam! Ben de {quests} görevindeyim, davet gönderdim.'],
 		['zhCN', '当前步骤：Terremotos', /^求组 .*Kobold Camp Cleanup.*，请密语我！$/, '你好！我也在做 {quests}，已向你发送组队邀请。'],
-		['zhTW', '目前步驟：Terremotos', /^徵求 .*Kobold Camp Cleanup.* 組隊，請密我！$/, '你好！我也在做 {quests}，已發送組隊邀請給你。'],
+		['zhTW', '目前步驟：Terremotos', /^徵求 .*Kobold Camp Cleanup.* 組隊，請密我！$/, '嗨！我也在解 {quests}，已送出組隊邀請。'],
 	];
 	for (const [loc, wantStep, wantAnnounce, wantInvite] of cases) {
 		const [panelLabel, announced, legacyAnnounced, inviteDefault] = runAddon({
