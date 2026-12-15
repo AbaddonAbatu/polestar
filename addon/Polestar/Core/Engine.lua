@@ -5133,9 +5133,9 @@ local function checked(s, g)
 	local goal = guide.steps[s].goals[g]
 	-- A saved bag-count latch from an older Lookup guide is no acquisition.
 	if Own.freshGoal(goal) then return mark == "acquired" end
-	-- A latch the route stored on an item a later hand-in still asks for (a
-	-- library book passed by the catch-up, #5055) is no item in the bags.
-	if mark == true and Own.owedToHandIn(s, g, goal, Own.leftOut[guide.id]) then return false end
+	-- A latch the route stored on an item a later hand-in (#5055) or quest
+	-- `use` (#6552) still needs is no item in the bags.
+	if mark == true and (Own.owedToHandIn(s, g, goal, Own.leftOut[guide.id]) or Own.owedToUse(s, g, goal, Own.leftOut[guide.id])) then return false end
 	-- Old placement marks are not a player's answer to a manual task.
 	return goal.t ~= "task"
 end
@@ -6286,6 +6286,42 @@ function Own.owedToHandIn(s, g, goal, out)
 		end
 	end
 	return false
+end
+
+-- Whether untied collect goal g of step s gathers an item a later quest `use`
+-- goal on the route still needs (Own.useGoalsOf): the first applying `use`
+-- after it belongs to a quest that is not done, skipped, lost or left out by
+-- the catch-up, and is itself open and not optional or skipped. Like
+-- Own.owedToHandIn (#5055), such a collect is no stop on the way: quest work
+-- done past it does not pass it, and a route latch on it does not count while
+-- the item is still owed (#6552: Samuel's Remains passed on The Scarlet farm
+-- while Marla's Grave still needed it).
+function Own.owedToUse(s, g, goal, out)
+	if goal.t ~= "collect" or goal.quest or not goal.item or Own.asking[s] then return false end
+	local uses = Own.useGoalsOf(goal.spentBy or goal.item)
+	if not uses then return false end
+	local steps, sk = guide.steps, skippedFor(guide.id)
+	local prev = Own.asking[s]
+	Own.asking[s] = true
+	local owed = false
+	for _, at in ipairs(uses) do
+		local t, j = at[1], at[2]
+		if (t == s and j > g) or (t > s and stepApplies(steps[t])) then
+			local u = steps[t].goals[j]
+			if goalApplies(u) then
+				local q = u.quest
+				if q and not u.optional and not (sk and sk[t]) and not Own.goalSkipped(t, j)
+					and not unavailableFor(u) and not Own.lostGoal(u)
+					and not questDone(q) and not (out and out[q]) and not Own.questSkipped(q)
+					and not goalDone(t, j, u) then
+					owed = true
+				end
+				break
+			end
+		end
+	end
+	Own.asking[s] = prev
+	return owed
 end
 
 -- Whether untied collect goal g of step s (one item at a time) feeds a later
@@ -7464,8 +7500,9 @@ local function place()
 			local now = not behind and through
 			for g, goal in ipairs(goals) do
 				local t = goal.t
-				-- An item a later hand-in still asks for is no stop on the way (Own.owedToHandIn, #5055).
-				local soft = ((t ~= "task" and isManual(goal)) or latchable(goal) or isBagCount(goal)) and not Own.owedToHandIn(s, g, goal, out)
+				-- An item a later hand-in (#5055) or quest `use` (#6552) still needs is no stop on the way.
+				local soft = ((t ~= "task" and isManual(goal)) or latchable(goal) or isBagCount(goal))
+					and not Own.owedToHandIn(s, g, goal, out) and not Own.owedToUse(s, g, goal, out)
 					or (through and t == "train" and isProfessionTrain(goal))
 				-- What an update added holds nothing (Own.passAdded passes it).
 				if open(s, g, goal) and not gated(goal)
@@ -9267,6 +9304,37 @@ function Own.behindAim(q)
 	return nil
 end
 
+-- On the live step, when a `use <item>` goal's item is not in the bags, lead
+-- back to the nearest earlier unskipped, unticked untied collect of that item
+-- (even if an update hid its step, `gone`), rather than pointing at where the
+-- item would be used (#6552: Samuel's Remains before Marla's Grave).
+function Own.missingUseCollectAim(s, g, goal)
+	if not (goal and goal.t == "use" and goal.item) then return nil end
+	if Compat().GetItemCount(goal.item) >= 1 then return nil end
+	local stState = ns.CharState()
+	local sk = skippedFor(guide.id)
+	local passed = stState.whenPassed and stState.whenPassed[guide.id]
+	for t = s, 1, -1 do
+		local step = guide.steps[t]
+		if Guides.Matches(step.only, player)
+			and not (sk and sk[t] and not (passed and passed[t]))
+			and (not step.when or Own.whenFails(step) == nil) then
+			local last = t == s and g - 1 or #step.goals
+			for j = last, 1, -1 do
+				local c = step.goals[j]
+				if c.t == "collect" and not c.quest and not c.optional
+					and (c.item == goal.item or c.spentBy == goal.item)
+					and Guides.Matches(c.only, player) and not Own.barred(c)
+					and not unavailableFor(c) and not Own.ticked(t, j) and not Own.goalSkipped(t, j) then
+					local wp = waypointOf(j, c, nil, t, "prior")
+					if wp then return wp end
+				end
+			end
+		end
+	end
+	return nil
+end
+
 -- While the window asks about a quest that left the log (Engine.LostQuestion),
 -- the arrow leads back to its giver, where Go back for it takes the route
 -- (#1365): its first accept the character can take before the step the hold
@@ -9377,6 +9445,10 @@ function Own.workWaypoint()
 	local cg, header = Own.currentGoal(current, groups, focus)
 	if cg and goals[cg].t == "turnin" then
 		local wp = Own.alongAim(goals[cg].quest) or Own.behindAim(goals[cg].quest)
+		if wp then return wp end
+	end
+	if cg and goals[cg].t == "use" and current == computed then
+		local wp = Own.missingUseCollectAim(current, cg, goals[cg])
 		if wp then return wp end
 	end
 	local wp = cg and waypointOf(cg, goals[cg])
