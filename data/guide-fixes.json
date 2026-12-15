@@ -23148,6 +23148,32 @@
 			]
 		},
 		{
+			"id": "use-row-1045-turnin-06-wetlands",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1045,
+				"goal": "turnin",
+				"guide": "forever/alliance/06-wetlands"
+			},
+			"rows": {
+				"before": [
+					"use 5462 @50.8,75.0 map 1440"
+				]
+			},
+			"note": "Raene's Cleansing (1045, 1046): Krolg only speaks to a furbolg, and the form from Dartol's Rod of Transformation runs out while Ran Bloodtooth and his guards are killed, so the second Krolg visit (hand in 1045, take 1046) needs the rod again, as the first one does for 1030. The step had no use row, so the item button did not come back.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6105: a level 31 Alliance rogue at the second Krolg step still had Dartol's Rod of Transformation in the bags, and Krolg was hostile until the rod was used"
+				},
+				{
+					"kind": "client",
+					"ref": "the client's item tables (ItemEffect; 1.60.1.70888): item 5462's use is spell 6405 (Furbolg Form)"
+				}
+			],
+			"issue": 6105
+		},
+		{
 			"id": "use-row-98216-1-06-wetlands",
 			"faction": "Alliance",
 			"at": {
@@ -24475,6 +24501,33 @@
 				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
 			],
 			"issue": 6368
+		},
+		{
+			"id": "6375-cholaruk-cave-mouth",
+			"faction": "Horde",
+			"at": {
+				"quest": 97003,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/02-the-barrens"
+			},
+			"rows": {
+				"before": [
+					"goto 58.16,25.03 map 1413 \"Thorn Hill cave\""
+				]
+			},
+			"note": "Chol'aruk sits deep inside the Thorn Hill cave (spawn at 57.53,27.06 in The Barrens) and step 44 follows step 43 (The Disruption Ends) at the Razormane camp with no travel step between them, so a goto to the Thorn Hill cave mouth (58.16,25.03) goes before collect 276070.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6375 (Endecs, 0.5.0 Beta): the arrow pointed onto Thorn Hill above the cave (57.60,26.59 live, z 160); cave mouth at 58.16,25.03 live, read with /polestar where"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Chol'aruk (267307) on map 1 at -215.5,-3207 (The Barrens 57.53,27.06)"
+				}
+			],
+			"issue": 6375
 		}
 	]
 }

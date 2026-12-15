@@ -32,9 +32,9 @@ return {
 
 	-- Step 6: Mountaineer Rockgar
 	-- {npc:1342} Mountaineer Rockgar · {area:925} Algaz Station · {quest:455} The Algaz Gauntlet · {zone:1437} Wetlands
-	["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} return."] = "",
+	["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} return."] = "{npc:1342}就在{area:925}，先接取{quest:455}，等返回{zone:1437}时再做。",
 	-- {npc:1342} Mountaineer Rockgar · {zone:1437} Wetlands · {area:836} Dun Algaz
-	["{npc:1342}: worked on the {zone:1437} guide's {area:836} pass"] = "",
+	["{npc:1342}: worked on the {zone:1437} guide's {area:836} pass"] = "找{npc:1342}接取，按{zone:1437}指南经过{area:836}时再做",
 
 	-- Step 7: Silver Stream Mine
 	["East along the hills to the mine: the Miners' League crates sit in its tunnels among the Tunnel Rat kobolds."] = "沿山丘向东前往矿洞：矿工联盟的箱子在洞内坑道中，周围有坑道鼠狗头人。",
@@ -56,7 +56,7 @@ return {
 
 	-- Step 11: Stonewrought Dam
 	-- {npc:1093} Chief Engineer Hinderweir VII · {npc:1073} Ashlan Stonesmirk · {area:205} Dun Modr · {zone:1437} Wetlands
-	["{npc:1093}: for {npc:1073} in {area:205}, on the {zone:1437} visit"] = "",
+	["{npc:1093}: for {npc:1073} in {area:205}, on the {zone:1437} visit"] = "找{npc:1093}接取，去{zone:1437}时交给{area:205}的{npc:1073}",
 
 	-- Step 12: The loch
 	["The loch"] = "洛克湖",
@@ -77,7 +77,7 @@ return {
 	["The dig site"] = "挖掘场",
 	-- {item:2636} Carved Stone Idol · {quest:86613} Excavation Tools
 	-- plural, as words: Stonesplinter Diggers = {npc:1167} Stonesplinter Digger · Berserk Troggs = {npc:1393} Berserk Trogg
-	["Stonesplinter Diggers, Geomancers and Berserk Troggs hold the dig east of Ironband; any of them can drop a {item:2636}. Piles of Excavation Tools lie around the dig: open one and right-click the tools to start {quest:86613}, then gather six.\nCareful: Berserk Troggs (19-20) enrage below 40% health."] = "铁环挖掘场里到处是碎石怪掘地工、碎石怪地卜师和狂暴穴居人，三种怪都可能掉{item:2636}。地上到处是工具堆：先打开一堆捡一个工具，在背包里右键点击它接受{quest:86613}，一共要收集六个。\n小心：狂暴穴居人（19-20级）血量低于40%时会狂暴。",
+	["Stonesplinter Diggers, Geomancers and Berserk Troggs hold the dig east of Ironband; any of them can drop a {item:2636}. Piles of Excavation Tools lie around the dig: open one and right-click the tools to start {quest:86613}, then gather six.\nCareful: Berserk Troggs (19-20) enrage below 40% health."] = "铁环挖掘场里到处是碎石怪掘地工、碎石怪地卜师和狂暴穴居人，三种怪都可能掉{item:2636}。地上到处是工具堆：打开一堆，拾取一件挖掘工具，在背包里右键点击它接受{quest:86613}，一共要收集六个。\n小心：狂暴穴居人（19-20级）血量低于40%时会狂暴。",
 	-- {quest:86613} Excavation Tools
 	["{quest:86613}: open a pile at the dig"] = "{quest:86613}：打开挖掘场的一堆工具",
 	-- {quest:86613} Excavation Tools
@@ -85,7 +85,7 @@ return {
 
 	-- Step 17: Bingles' Missing Supplies
 	-- {npc:6577} Bingles Blastenheimer
-	["Stop by {npc:6577} on the east shore of the loch: his four toolboxes lie on the small islands just west in the water."] = "",
+	["Stop by {npc:6577} on the east shore of the loch: his four toolboxes lie on the small islands just west in the water."] = "顺路去洛克湖东岸找{npc:6577}。他的4个工具箱就在他西边不远处的湖中小岛上。",
 
 	-- Step 18: The Farstrider Lodge
 	-- {npc:1154} Marek Ironheart · {npc:1187} Daryl the Youngling
@@ -133,12 +133,12 @@ return {
 	-- Step 26: Mountaineer Ylva
 	-- {npc:269185} Headsplitter · {zone:1418} Badlands
 	-- plural, as words: Stonevault Cave Hunters = {npc:4856} Stonevault Cave Hunter
-	["South of Thelsamar, Ylva lies dead in the mouth of a trogg cave. Take her banner, raise it beside her and hold the spot: troggs come in waves from both sides, then {npc:269185}.\nCareful: Stonevault Cave Hunters (36, elite) patrol the {zone:1418} pass just south of Ylva: stand north of the banner and pull {npc:269185} north away from the pass."] = "",
+	["South of Thelsamar, Ylva lies dead in the mouth of a trogg cave. Take her banner, raise it beside her and hold the spot: troggs come in waves from both sides, then {npc:269185}.\nCareful: Stonevault Cave Hunters (36, elite) patrol the {zone:1418} pass just south of Ylva: stand north of the banner and pull {npc:269185} north away from the pass."] = "塞尔萨玛南边，伊尔瓦的遗体躺在一个穴居人洞口。拿起她的旗帜，在她身旁竖起，守住原地。穴居人会从两侧分波来袭，最后出现{npc:269185}。\n小心，石窟猎手（36级精英）会在伊尔瓦南边通往{zone:1418}的山口巡逻。站在旗帜北侧，把{npc:269185}往北引，远离山口。",
 	-- {item:253247} Banner of Ironforge · {npc:269185} Headsplitter
 	-- was: ["{item:253247}: raise it beside Ylva, then hold the spot until {npc:269185} comes"] = "{item:253247}：在巡山人伊尔瓦身旁竖起旗帜，守在原地，直到{npc:269185}出现。"
-	["{item:253247}: raise it north of Ylva, then hold the spot until {npc:269185} comes"] = "",
+	["{item:253247}: raise it north of Ylva, then hold the spot until {npc:269185} comes"] = "在伊尔瓦北侧竖起{item:253247}，守在原地直到{npc:269185}出现",
 	-- {npc:269185} Headsplitter
-	["{npc:269185}, pulled north away from the pass"] = "",
+	["{npc:269185}, pulled north away from the pass"] = "把{npc:269185}往北引，远离山口再击杀",
 
 	-- Step 27: The tunnel post
 	["The tunnel post"] = "隧道哨所",
@@ -337,7 +337,7 @@ return {
 	-- {area:20} Moonbrook · {npc:392} Captain Grayson · {npc:391} Old Murk-Eye
 	["South-west from {area:20} to the lighthouse on the point: {npc:392} waits on its steps. {npc:391} walks the beach and the shallows north-east of it among the murlocs: pull him away from the Oracles."] = "从{area:20}向西南到海角上的灯塔：{npc:392}在台阶上等着。{npc:391}在灯塔东北的海滩和浅滩一带活动，混在鱼人堆里：把他从神谕者身边引开。",
 	-- {npc:392} Captain Grayson · {npc:391} Old Murk-Eye
-	["{npc:392}: clear the murlocs along the beach while hunting {npc:391}"] = "",
+	["{npc:392}: clear the murlocs along the beach while hunting {npc:391}"] = "找{npc:392}接取，猎杀{npc:391}时顺手清掉沿岸的鱼人",
 	-- {item:3636} Scale of Old Murk-Eye · {npc:391} Old Murk-Eye
 	["{item:3636}: {npc:391}, on the beach north-east of the lighthouse"] = "{item:3636}：{npc:391}，在灯塔东北的海滩",
 

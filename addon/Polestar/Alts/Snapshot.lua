@@ -217,11 +217,12 @@ local function attunementSummary(load)
 	end
 	if not Dg.Load() then return nil end
 	local side = SIDE[Compat.GetPlayerFaction() or ""]
+	local attunements = Dg.AttunementFacts or Dg.Attunements
 	local done, total = 0, 0
 	for _, d in ipairs(Dg.List()) do
 		local n = d.attune and (side and d.attune[side] or max(d.attune.A or 0, d.attune.H or 0)) or 0
 		if n > 0 then
-			for _, a in ipairs(Dg.Attunements(d.key, side)) do
+			for _, a in ipairs(attunements(d.key, side)) do
 				local st = Dg.AttunementState(a)
 				if st and (a.open ~= false or st.done) then
 					total = total + 1

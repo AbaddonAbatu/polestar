@@ -109,6 +109,7 @@ local sources = {} -- key -> page source (string)
 local openKey, openPage
 local attunementCache = {} -- the one decoded page
 local bestAt = {} -- key -> level | false (Dungeons.BestAt)
+local attuneFacts = {} -- key -> its page's attunements, names as the data has them (Dungeons.AttunementFacts)
 
 ---------------------------------------------------------------------------
 -- Registration and loading
@@ -120,7 +121,7 @@ function Dungeons.Register(group, a, b)
 	elseif group == "dungeon" then
 		if type(a) == "table" then for k, v in pairs(a) do summaries[k] = v end end
 		if type(b) == "table" then for k, v in pairs(b) do sources[k] = v end end
-		openKey, openPage, bestAt = nil, nil, {}
+		openKey, openPage, bestAt, attuneFacts = nil, nil, {}, {}
 	elseif group == "marks" then
 		-- The dungeon marks per side, as the Codex build wrote them (Dungeons/Mark.lua reads them).
 		if type(a) == "table" then Dungeons.marks = a end
@@ -595,6 +596,24 @@ function Dungeons.Attunements(key, faction)
 		if not p then return {} end
 		list = p.attunement
 		attunementCache[key] = list
+	end
+	local out = {}
+	for _, a in ipairs(list) do
+		if not faction or not a.faction or a.faction == faction then out[#out + 1] = a end
+	end
+	return out
+end
+
+-- The same for a caller that shows no name (Alts/Snapshot.lua counts them for every dungeon at each write): kept per
+-- dungeon until the dungeons are registered again, not emptied with the cache above when a name is learned (that
+-- made the next write compile every page again: 13 pages, about 4 MB); names are not in the client's language.
+function Dungeons.AttunementFacts(key, faction)
+	if key == nil or not ready() then return {} end
+	local list = attuneFacts[key]
+	if not list then
+		local p = pageFacts(key)
+		list = p and p.attunement or {}
+		attuneFacts[key] = list
 	end
 	local out = {}
 	for _, a in ipairs(list) do

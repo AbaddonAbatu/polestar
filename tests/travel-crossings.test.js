@@ -498,3 +498,53 @@ test('Blackmaw Hold entrance route stays a direct walk from Azshara alive and as
 	assert.deepEqual(out.alive, ['walk:1447']);
 	assert.deepEqual(out.ghost, ['walk:1447']);
 });
+
+test('Blasted Lands coastal strip area matches TravelData.lua and overland routes use the road pass (#6481, #6444)', () => {
+	const blasted = { c: 0, top: -10566.666, bottom: -12800, left: -1241.667, right: -4591.667 };
+	const swamp = { c: 0, top: -9620.833, bottom: -11150, left: -2222.917, right: -4516.667 };
+	const areas = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'crossings.json'), 'utf8')).areas;
+	const coast = areas.find((a) => a.id === 'misty-reed-strand-coast');
+	assert.ok(coast, 'misty-reed-strand-coast area entry exists in data/crossings.json');
+	const f = new Frames(
+		{ ...readFix('map-frames.json').era, 1419: blasted, 1435: swamp },
+		{ ...readFix('zones.json'), 1419: { name: 'Blasted Lands', type: 3 }, 1435: { name: 'Swamp of Sorrows', type: 3 } },
+	);
+	const set = validateCrossings({ schema: 1, areas: [coast] }, f);
+	assert.deepEqual(set.errors, []);
+	const generated = crossingsLua(set, f, { complete: true, live: {} }).find((line) => line.includes('id = "misty-reed-strand-coast"'));
+	assert.ok(generated, 'crossingsLua generates the misty-reed-strand-coast line');
+	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
+
+	const { emitted: [out] } = runAddon({ script: plannerLua() + `
+		local N = Polestar.Nav
+		N.danger = {
+			ZoneAt = function(c, wx, wy)
+				if c == 0 and math.abs(wx + 10894.6) < 50 and math.abs(wy + 3645.0) < 50 then return 1419 end
+			end,
+		}
+		local function legs(from, to)
+			local res = {}
+			for _, l in ipairs(N.PlanRoute({
+				c = 0, map = from.map, wx = from.wx, wy = from.wy,
+				target = to, faction = 1, level = 51, speed = 7,
+			}) or {}) do
+				res[#res + 1] = l.crossing or l.kind
+			end
+			return res
+		end
+		local swampTarget = { c = 0, map = 1435, wx = -10457, wy = -3279.2, label = "Jarquia" }
+		local marshCoast = { c = 0, map = 1435, wx = -10894.6, wy = -3645.0, label = "Marsh Flesheater" }
+		emit({
+			serpent = legs({ map = 1419, wx = -11417.1, wy = -3455.7 }, swampTarget),
+			nethergarde = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, swampTarget),
+			fromSwamp = legs({ map = 1435, wx = -10457, wy = -3279.2 }, marshCoast),
+			coastZone = N.travel.ZoneOf(1419, 0, -10894.5, -3639.9),
+			nethergardeZone = N.travel.ZoneOf(1419, 0, -11112.2, -3435.7),
+		})
+	` });
+	assert.deepEqual(out.serpent, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
+	assert.deepEqual(out.nethergarde, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
+	assert.deepEqual(out.fromSwamp, ['walk', 'swamp-of-sorrows--blasted-lands-misty-reed-strand', 'walk']);
+	assert.equal(out.coastZone, 'misty-reed-strand-coast');
+	assert.equal(out.nethergardeZone, 1419);
+});

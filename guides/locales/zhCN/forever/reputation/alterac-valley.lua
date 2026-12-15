@@ -95,7 +95,7 @@ return {
 	-- Step 10: Honored Amongst the Guard
 	-- {npc:13217} Thanthaldis Snowgleam · {npc:13841} Lieutenant Haggerdin
 	-- plural, as words: Sage's Cloaks = {item:6614} Sage's Cloak
-	["Honored: insignia rank 3, 100 reputation. Honored to Revered is 12000 reputation. {npc:13217} beside {npc:13841} sells the Stormpike Soldier's and Sage's Cloaks and Pendants (about 7g each), the Stormpike belts (4g74s to 7g12s) and the Major Healing and Mana Draughts (10s)."] = "尊敬：3级徽记，奖励100声望。尊敬到崇敬需要12000声望。{npc:13841}旁的{npc:13217}出售雷矛士兵披风、雷矛贤者披风及对应坠饰（各约7金币）、雷矛腰带（4金74银到7金12银），以及特效治疗和法力饮剂（10银）。",
+	["Honored: insignia rank 3, 100 reputation. Honored to Revered is 12000 reputation. {npc:13217} beside {npc:13841} sells the Stormpike Soldier's and Sage's Cloaks and Pendants (about 7g each), the Stormpike belts (4g74s to 7g12s) and the Major Healing and Mana Draughts (10s)."] = "尊敬：3级徽记，奖励100声望。尊敬到崇敬需要12000声望。{npc:13841}旁的{npc:13217}出售雷矛士兵披风、雷矛先知披风及对应坠饰（各约7金币）、雷矛腰带（4金74银到7金12银），以及特效治疗和法力饮剂（10银）。",
 	-- {npc:15351} Alliance Brigadier General
 	["{npc:15351}: 100 for 3 marks"] = "{npc:15351}：3枚奖章兑换100点",
 
@@ -194,7 +194,7 @@ return {
 
 	-- Step 23: Earned Reverence
 	-- {npc:13219} Jekyll Flandring · {item:19099} Glacial Blade · {item:19101} Whiteout Staff · {npc:14751} Frostwolf Battle Standard · {zone:1459} Alterac Valley · {zone:1461} Arathi Basin · {zone:1460} Warsong Gulch
-	["Revered: insignia rank 4, 150 reputation. Revered to Exalted is 21000 reputation, half the climb. Revered opens the weapons at {npc:13219}: {item:19099}, {item:19101} and Frostbite (31g53s to 39g71s), and the {npc:14751} (5g). At 51 and up For Great Honor (3 marks each from {zone:1459}, {zone:1461} and {zone:1460}) pays 200 the first time and 150 after, plus reputation for the other two battlegrounds."] = "崇敬：徽记等级 4，150 点声望。从崇敬到崇拜需要 21000 点声望，占整个提升过程的一半。崇敬后，{npc:13219} 会出售武器 {item:19099}、{item:19101} 和霜寒刺骨（31 金 53 银至 39 金 71 银），以及 {npc:14751}（5 金）。51 级及以上可完成“无上的荣耀”（{zone:1459}、{zone:1461} 和 {zone:1460} 的奖章各 3 枚），首次提供 200 点，之后每次 150 点，另有其余两个战场的声望。",
+	["Revered: insignia rank 4, 150 reputation. Revered to Exalted is 21000 reputation, half the climb. Revered opens the weapons at {npc:13219}: {item:19099}, {item:19101} and Frostbite (31g53s to 39g71s), and the {npc:14751} (5g). At 51 and up For Great Honor (3 marks each from {zone:1459}, {zone:1461} and {zone:1460}) pays 200 the first time and 150 after, plus reputation for the other two battlegrounds."] = "崇敬：徽记等级 4，150 点声望。从崇敬到崇拜需要 21000 点声望，占整个提升过程的一半。崇敬后，{npc:13219} 会出售武器 {item:19099}、{item:19101} 和寒霜之咬（31 金 53 银至 39 金 71 银），以及 {npc:14751}（5 金）。51 级及以上可完成“无上的荣耀”（{zone:1459}、{zone:1461} 和 {zone:1460} 的奖章各 3 枚），首次提供 200 点，之后每次 150 点，另有其余两个战场的声望。",
 	-- {npc:15350} Horde Warbringer
 	["{npc:15350}: For Great Honor"] = "{npc:15350}：无上的荣耀",
 	-- {npc:13219} Jekyll Flandring

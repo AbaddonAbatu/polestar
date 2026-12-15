@@ -52,7 +52,7 @@ return {
 
 	-- Step 6: Gadgetzan
 	-- {area:978} Zul'Farrak · {quest:2864} Tran'rek · {npc:7407} Chief Engineer Bilgewhizzle · {quest:2768} Divino-matic Rod
-	["For your {area:978} run, later in this guide: {quest:2864} wants scarab shells, {npc:7407}, by the water tower, his {quest:2768} back, and Trenton Lighthammer Troll Temper from the Sandfury trolls."] = "为本指南稍后的{area:978}之行做准备：{quest:2864}要圣甲虫壳，水塔旁的{npc:7407}要回他的{quest:2768}，特伦顿·轻锤要沙怒巨魔的巨魔淬火剂。",
+	["For your {area:978} run, later in this guide: {quest:2864} wants scarab shells, {npc:7407}, by the water tower, his {quest:2768} back, and Trenton Lighthammer Troll Temper from the Sandfury trolls."] = "为本指南稍后的{area:978}之行做准备：{quest:2864}要完整的圣甲虫壳，水塔旁的{npc:7407}要回他的{quest:2768}，特伦顿·轻锤要沙怒巨魔的巨魔调和剂。",
 
 	-- Step 7: Steamwheedle Port
 	["Ride east across the dunes to the goblin harbour on the north-east coast."] = "向东骑过沙丘到东北海岸的地精港口热砂港。",
@@ -141,7 +141,7 @@ return {
 
 	-- Step 22: Tran'rek
 	-- {area:978} Zul'Farrak · {npc:7876} Tran'rek
-	["Your {area:978} scarab shells: {npc:7876}, on the north side of town."] = "{area:978}的圣甲虫壳：{npc:7876}，在镇子北侧。",
+	["Your {area:978} scarab shells: {npc:7876}, on the north side of town."] = "{area:978}的完整的圣甲虫壳：{npc:7876}，在镇子北侧。",
 
 	-- Step 23: Chief Engineer Bilgewhizzle
 	-- {quest:2768} Divino-matic Rod · {npc:7407} Chief Engineer Bilgewhizzle

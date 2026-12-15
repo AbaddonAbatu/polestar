@@ -993,6 +993,12 @@ test('Nat Pagle sells nothing (#5141)', () => {
 	assert.deepEqual(corrections.npcs[12919].set.roles, []);
 });
 
+// #6267: While you're here offered "Sell at Chromie" in Andorhal, whom the merged data had as an unconditional vendor;
+// Chromie only opens a merchant window after completing her opening quests, so clearing her vendor role avoids broken sell stops.
+test('Chromie is not listed as an unconditional vendor (#6267)', () => {
+	assert.deepEqual(corrections.npcs[10667].set.roles, []);
+});
+
 // #3241: Lookup's step for Powering the Pylons (96018) said "Elite: group advised" at the Mana Sieve's altar. The
 // Codex marks an object's objective when hostile elites stand within 40 yards of it, and an elite with no side counts
 // as hostile: the altar's Pylon Protectors (level 61) have none in the merged data, yet players' recordings show them

@@ -6042,5 +6042,12 @@
 			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-11, data/recorded/quests.json quest 92017 line 1): Grand Hippogryph Feather (item 274287, dropped by Mountain Squallclimber) ticked at 76.63,46.59 (4 voters, status trusted) and 70.23,47.21 (2 voters)" }
 		],
 		"note": "Mountain Squallclimber (npc 249491) spawns on the Summit of Eternity slopes east and south-east of Marn Euhorn as well as in western Hyjal; QuestieDB carried only one spawn at 36.48,66.77, sending Cleansing Winds (92017) across the zone instead of to the slopes beside the Summit."
+	},
+	"10667": {
+		"set": { "roles": [] },
+		"source": [
+			{ "kind": "in-game-check", "ref": "#6267 (Ceaser, Horde Mage 57 in Western Plaguelands): While you're here offered 'Sell at Chromie · 1 yd', and Chromie only opens a merchant window after completing her opening quests" }
+		],
+		"note": "Chromie (npc 10667) upstairs in Andorhal's ruined inn only trades after her opening quests are completed; pfQuest and QuestieDB listed her as an unconditional vendor, so While you're here offered sell stops to characters who cannot trade with her yet (#6267)."
 	}
 }

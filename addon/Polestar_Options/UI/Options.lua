@@ -1242,7 +1242,6 @@ O._lite.hiddenKeys = {
 	["qol.xpTargetMark"] = true,
 	["qol.buyGoals"] = true,
 	["qol.autoBind"] = true,
-	["qol.flightHighlight"] = true,
 	["qol.flightAutoTake"] = true,
 	["guideWindow.lookupButton"] = true,
 	["guideWindow.handInButton"] = true,
