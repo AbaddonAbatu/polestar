@@ -2672,9 +2672,9 @@ fn target_and_action_buttons_follow_theme_window_border_and_reset_mark_icon_6377
 	assert_eq!(
 		out[0],
 		json!({
-			"rowEdge": [0.25, 0.5, 0.75, 1.0],
-			"markEdge": [0.25, 0.5, 0.75, 1.0],
-			"btnEdge": [0.25, 0.5, 0.75, 1.0],
+			"rowEdge": [0.25, 0.5, 0.75, 1],
+			"markEdge": [0.25, 0.5, 0.75, 1],
+			"btnEdge": [0.25, 0.5, 0.75, 1],
 			"restored": true,
 		})
 	);
