@@ -848,18 +848,16 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		if open and not joined and off > 0 and off <= BODY then qx, qy = qx + (px - p0x), qy + (py - p0y) end
 	end
 	if qx then
-		-- A short descent can return to the same spot at another height.
-		-- Aiming there from the first bend gives no direction. Follow the
-		-- next piece until we turn, even if the return is still in sight.
-		if idx < limit and abs(qx - px) <= LANDING and abs(qy - py) <= LANDING
-			and zs[a] and left[a] > left[idx] and (px - ax)^2 + (py - ay)^2 <= LANDING^2 then
-			for j = idx + 1, n do
-				if left[a] - left[j] > SIGHT_AHEAD then break end
-				if xs[j] == ax and ys[j] == ay and zs[j] and zs[j] ~= zs[a] then
-					S.bend, S.aimSeg, S.aimAlong, S.sighted, S.sightAt = idx, nil, nil, false, nil
-					return xs[idx], ys[idx]
-				end
-			end
+		-- A folded climb or descent can lead back to the start of this
+		-- piece. Even distinct points can do that when the turns are
+		-- averaged. At the vertex or with the next bend in clear sight,
+		-- keep that real bend until the player reaches it.
+		if idx < limit and (qx - px)^2 + (qy - py)^2 <= LANDING^2
+			and zs[a] and ((px - ax)^2 + (py - ay)^2 <= LANDING^2
+				or (sat and sat - S.along > LANDING and abs(sat - (start - left[idx])) <= LANDING))
+			and (xs[idx] - px)^2 + (ys[idx] - py)^2 > LANDING^2 then
+			S.bend, S.aimSeg, S.aimAlong, S.sighted, S.sightAt = idx, nil, nil, false, nil
+			return xs[idx], ys[idx]
 		end
 		return qx, qy
 	end

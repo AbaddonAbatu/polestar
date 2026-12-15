@@ -411,3 +411,52 @@ test('a floor-correction search that replaces a stray in flight sets no cost', (
 	// At least the stray's own ask (a build that tracks the floor less closely adds the floor re-ask of that one, so no exact count).
 	assert.ok(out.next[0] > out.floor[0], 'the next stray asks at the usual rate, not after 5 s');
 });
+
+test('only a current complete walk under the same or stricter danger rules can keep its price', () => {
+	const checks = run(`
+		local danger = {[1428]=20}
+		N.danger.Level = function() return 37 end
+		N.danger.Table = function() return danger end
+		nav.place(0,0)
+		target(0,-600)
+		N.Sample()
+		local job = fake.last()
+		job.walkChecked = true
+		fake.resolve(5, 0,0, 0,-300, 0,-600)
+		N.Sample()
+		local function usable(dx)
+			return N.walk.CheckedLeft(job.map,job.to.x,job.to.y,job.to.z,dx or 0,0) ~= nil
+		end
+		local same, moved = usable(), usable(60)
+		danger = {}
+		local safer = usable()
+		danger = {[1428]=20,[1436]=3}
+		local newlyDangerous = usable()
+		danger = {[1428]=20}
+		N.danger.Level = function() return 38 end
+		local changed = usable()
+		N.danger.Level = function() return 37 end
+		stub.now = stub.now + 3
+		emit({same, moved, safer, newlyDangerous, changed, usable()})
+	`);
+	assert.deepEqual(checks, [true, false, true, false, false, false]);
+});
+
+test('a partial approach or an unchecked line cannot outbid another crossing', () => {
+	for (const job of ['job.reached = {x=0,y=-500}', 'job.walkChecked = false']) {
+		const [available, accepted] = run(`
+			nav.place(0,0)
+			target(0,-600)
+			N.Sample()
+			local job = fake.last()
+			job.walkChecked = true
+			${job}
+			fake.resolve(5, 0,0, 0,-300, 0,-500)
+			N.Sample()
+			emit({N.walk.LiveLeft(job.map,job.to.x,job.to.y,job.to.z) ~= nil,
+				N.walk.CheckedLeft(job.map,job.to.x,job.to.y,job.to.z,0,0) ~= nil})
+		`);
+		assert.equal(available, true);
+		assert.equal(accepted, false);
+	}
+});

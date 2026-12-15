@@ -430,7 +430,7 @@ end
 
 function Walk.trail.retire()
 	local T = Walk.trail
-	T.taken, T.baked, T.guide, T.target, T.walk, T.at = false, nil, nil, nil, nil, nil
+	T.taken, T.baked, T.guide, T.target, T.walk, T.at, T.policy = false, nil, nil, nil, nil, nil, nil
 	T.generation = T.generation + 1
 end
 
@@ -1710,6 +1710,9 @@ local function ask(P, pc, px, py, flat, terminal)
 			sightC = gc
 			ptsX.checkedPolicy = Walk.checkedOnly and o or nil
 			took(points, P.Sight and sight or nil)
+			if not flat and not approach and not points.coarse and type(answer) == "table" and answer.walkChecked then
+				Walk.trail.policy = o
+			end
 			landX, landY = px, py -- searched from here: the player may be well on by now (Walk.Aim catches up)
 			hubs = hubsOf(answer)
 			if Walk.Split then Walk.Split() end
@@ -2703,6 +2706,25 @@ local function sameOpts(a, b)
 		if da[k] ~= v then return false end
 	end
 	return true
+end
+
+-- Only a complete, recent walk from the current search can beat a
+-- new pass on time. Never hold a sketch, partial or substitute floor.
+function Walk.CheckedLeft(c, x, y, z, px, py)
+	local t = Walk.trail
+	if not (t.policy and t.at and GetTime() - t.at <= FRESH and x == gx and y == gy and c == gc)
+		or city.note or city.dropped or ptsX.boarding or Walk.checkedOnly
+		or (px - t.px)^2 + (py - t.py)^2 > STRAY^2 then return nil end
+	local left = Walk.LiveLeft(c, x, y, z)
+	if not left then return nil end
+	-- Walking into a zone can remove a danger penalty. Keep a walk
+	-- planned under stricter penalties, never one with looser rules.
+	local current = opts(Nav.travel.IsGhost(), c, t.px, t.py, x, y)
+	for zone, cost in pairs(current.danger or {}) do
+		if not t.policy.danger or (t.policy.danger[zone] or 1) < cost then return nil end
+	end
+	current.danger = t.policy.danger
+	if sameOpts(t.policy, current) then return left end
 end
 
 -- The player alone has walked away from where their walk into e's target was

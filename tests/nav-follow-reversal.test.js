@@ -9,7 +9,7 @@ function follow(script) {
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.lua', 'Nav/Follow.lua'] }],
 		script: `
 			local F = Polestar.Nav.follow
-			local function path(xs, ys, zs, reach, hill, sight)
+			local function path(xs, ys, zs, reach, hill, sight, join)
 				local n, s = #xs, {}
 				local left = { [n] = 0 }
 				for i = n - 1, 1, -1 do
@@ -18,7 +18,7 @@ function follow(script) {
 				F.Reset(s)
 				F.Mark(xs, ys, zs, left, n, s)
 				return function(x, y, stop)
-					return F.Step(xs, ys, zs, left, n, s, x, y, stop, nil, sight, hill or false, reach)
+					return F.Step(xs, ys, zs, left, n, s, x, y, stop, join, sight, hill or false, reach)
 				end, s, left
 			end
 			${script}
@@ -111,4 +111,26 @@ test('the approach to a Moonglade corner keeps the last reachable aim when the f
 		emit({ aim(4.5, -1.65) })
 	`);
 	assert.ok(Math.hypot(x, y) < 0.01, `stay on the last reachable turn (${x}, ${y})`);
+});
+
+test('a hillside turn can fold over the start even when the path points are all distinct', () => {
+	const [x, y] = follow(`
+		local d = 25 / 6
+		local aim = path({0, -d, 0, d, 2*d}, {0, -d/4, -d/4, 3*d/4, -d/4},
+			{378, 376, 380, 386, 390}, function() return true end, true)
+		emit({ aim(0, 0) })
+	`);
+	assert.ok(x < -4 && y < -1, `take the first checked piece of the climb (${x}, ${y})`);
+});
+
+test('beside a folded climb the next reachable turn takes over from a stationary shortcut', () => {
+	const [x, y] = follow(`
+		local d = 25 / 6
+		local aim, s, left = path({-1.6, 0, -d, 0, d, 2*d}, {-3.57, -d/4, -d/4, -d/4, 3*d/4, -d/4},
+			{377, 378, 376, 380, 386, 390}, function() return true end, true, function() return false end, 50)
+		s.idx = 3 -- already on the second piece
+		s.sightX, s.sightY, s.sightAt = 0, 0, left[1] - left[3]
+		emit({ aim(0, 0) })
+	`);
+	assert.ok(x < -4 && y < -1, `keep the visible turn (${x}, ${y})`);
 });

@@ -5624,6 +5624,30 @@ end
 -- The live route's later walks take a fresh plan's prices for the same ends. -> true when a leg changed.
 Travel.TakePrices = takePrices
 
+-- A new price can arrive after the player has walked out of the
+-- target zone on a measured route to the goal. The border rules then
+-- offer a crossing again, even if it takes longer than finishing the walk.
+function Travel.KeepFinish(fresh, target, pc, px, py)
+	local cur, W = legs[ci], Nav.walk
+	if not (ci == #legs and legsFor == target and cur and cur.to and cur.kind == "walk" and not cur.parent
+		and not cur.waypoint and not (cur.hubs and #cur.hubs > 0) and W and W.CheckedLeft and W.Progress
+		and fresh[2] and fresh[2].crossing and pc == cur.to.c) then return false end
+	local to, goal = cur.to, fresh[#fresh].to
+	if not samePoint(to, goal) or to.z ~= goal.z then return false end
+	local left = W.CheckedLeft(pc, to.wx, to.wy, to.z, px, py)
+	if not left then return false end
+	local _, off = W.Progress(pc, to.wx, to.wy)
+	if not off or off > keep.OFF or Travel.RefusedTail(legs, ci, pc, px, py) then return false end
+	local seconds = 0
+	for _, leg in ipairs(fresh) do
+		if leg.kind ~= "walk" or leg.transport or not leg.seconds then return false end
+		seconds = seconds + leg.seconds
+	end
+	-- A price is an estimate. Use the same margin as a zone refresh
+	-- before overruling the planner on the strength of the live walk.
+	return seconds > left / Travel.walkSpeed + keep.SAVES
+end
+
 -- The walking engine has measured the walks to the target (Nav/Walk.lua): plan
 -- again with them, and take that plan only when it goes another way; the same
 -- way keeps the route and its progress, its later walks taking the new prices.
@@ -5648,6 +5672,8 @@ function Travel.Remeasured()
 		legs, ci, boarded, progressYards, board.ownMove = nil, 1, false, nil, nil
 	elseif sameWay(fresh, 1, legs, ci) or Travel.KeepPass(legs, ci, fresh, target, pc, px, py) then
 		if not takePrices(fresh) then return false end
+	elseif Travel.KeepFinish(fresh, target, pc, px, py) then
+		return false
 	elseif owed and not Travel.RefusedTail(legs, ci, pc, px, py) then
 		-- Another way that rides to a landing whose walk into the target is
 		-- being measured: kept until that measure lands (it plans again then).

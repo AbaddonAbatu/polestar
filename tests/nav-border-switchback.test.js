@@ -467,3 +467,39 @@ test('the nearby Timbermaw entrance stays available on the way from Winterspring
 	`);
 	assert.deepEqual(result, [1, 'carbonite-felwood--winterspring', true, true]);
 });
+
+test('a late walking price cannot replace the last checked climb with a longer tour through other passes', () => {
+	const [result] = replay(`
+		local function walk(mode)
+			nav.faction, nav.level = "Alliance", 37
+			local p = {c=0, map=1418, wx=-7364.6, wy=-2726, z=378}
+			nav.player = p
+			target = {c=0, map=1418, wx=-7116.8, wy=-2730.9, z=241.8, label="Goal"}
+			N.walk.CheckedLeft, N.walk.Measured = nil, nil
+			T.Replan()
+			assert(count() == 1, "start on the goal side")
+			local first = T.CurrentLeg()
+			p.map, p.wx, p.wy, p.z = 1428, -7501.8, -2996.7, 210
+			N.walk.CheckedLeft = function(c, x, y, z)
+				assert(c==0 and x==target.wx and y==target.wy and z==target.z)
+				if mode ~= "unverified" then return mode == "faster" and 8000 or 1500 end
+			end
+			N.walk.Progress = function() return 565, mode=="away" and 55 or 2 end
+			if mode == "floor" then target.z = target.z + 60 end
+			if mode == "hostile" then first.hubs = {"Town"} end
+			if mode == "refused" then
+				N.walk.Measured = function()
+					return function(_,_,_,here) if here then return false end end
+				end
+			end
+			if mode == "close" then
+				local other = {{kind="walk",seconds=1500/T.walkSpeed}, {kind="walk",crossing="pass",to=first.to,seconds=10}}
+				return T.KeepFinish(other,target,p.c,p.wx,p.wy)
+			end
+			T.Remeasured()
+			return count() == 1 and T.CurrentLeg() == first
+		end
+		emit({walk("live"), walk("unverified"), walk("faster"), walk("away"), walk("floor"), walk("hostile"), walk("refused"), walk("close")})
+	`);
+	assert.deepEqual(result, [true, false, false, false, false, false, false, false]);
+});
