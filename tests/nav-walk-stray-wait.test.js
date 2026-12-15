@@ -102,6 +102,24 @@ const SECOND = (cpu, waits) => `
 	assert(stray(${cpu}) == 2)
 	emit(sample(120, -300, { ${waits} }))`;
 
+test('a capital fallback keeps the named floor for a new walk after leaving the line (#2244)', () => {
+	const requests = run(`
+		N.travel.ZoneOf = function() return 1458 end
+		nav.place(0, 0)
+		local m, x, y = nav.mapPoint(0, -600)
+		N.SetTarget(m, x, y, "Bat handler", nil, "npc", -43)
+		N.Sample()
+		local a = fake.last().to.z
+		fake.fail(1, "no safe walking route")
+		local b = fake.last().to.z
+		fake.resolve(5, 0, 0, 0, -300, 0, -600)
+		local held = sample(0, 0, { 3, 3 })[2]
+		local moved = sample(60, -200, { 2.2 })[1]
+		emit({a, b or false, held, moved, fake.last().to.z or false})
+	`);
+	assert.deepEqual(requests, [-43, false, 2, 3, -43]);
+});
+
 test('after a stray\'s search of 400 ms a further stray asks again after 5 s, Walk.costMax, not 2 or 32', () => {
 	assert.deepEqual(run(SECOND(400, '4.5, 0.6')), [2, 3], 'not 4.7 s on, asked at 5.3 s');
 });

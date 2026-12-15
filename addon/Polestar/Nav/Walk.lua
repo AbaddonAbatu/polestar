@@ -1534,6 +1534,14 @@ local function ask(P, pc, px, py, flat, terminal)
 	if X and X.Carried and X.Carried() then return end
 	wanted = false
 	askedAt, failed = GetTime(), false
+	-- A capital's fallback without a goal height only answered the search
+	-- from that starting spot. After a detour, try the named floor first
+	-- again. A stale start in the Apothecarium otherwise keeps aiming
+	-- under the bat handler even after the player reaches the ramp (#2244).
+	if city.flat and city.dropped and type(gzFor) == "number" and Walk.askX and not flat and not terminal
+		and (Walk.askX - px)^2 + (Walk.askY - py)^2 > FAIL_MOVED^2 then
+		gz, city.dropped, city.flat = gzFor, nil, nil
+	end
 	Walk.askX, Walk.askY = px, py
 	-- The stray request this search answers (Walk.Aim), if it is one: its explicit retries come back here with it; a search
 	-- that replaces it (a floor's, a new goal's) finds none.
