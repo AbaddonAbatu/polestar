@@ -22,9 +22,50 @@ step Great-father Winter
   turnin 6961 optional
   accept 6962
 
+step How will you get the cookies?
+  when onquest 6962
+  when !has 17197 x5
+  way buy "Get ready-made cookies" item 17197 either -- Buy the cookies or get them from another player.
+  way bake "Bake the cookies yourself" item 17200 either -- Learn the recipe and cook five Gingerbread Cookies.
+
+step Learn Apprentice Cooking
+  when way bake
+  when onquest 6962
+  when !has 17197 x5
+  when !skill Cooking 1
+  train Cooking Apprentice
+
+step Buy and learn the Gingerbread Cookie recipe
+  when way bake
+  when onquest 6962
+  when !has 17197 x5
+  when !knows 21143
+  buy 17200 npc 13420
+  learn 21143
+
+step Buy Holiday Spices
+  when way bake
+  when onquest 6962
+  when !has 17197 x5
+  buy 17194 x5 npc 13420
+
+step Get Small Eggs
+  when way bake
+  when onquest 6962
+  when !has 17197 x5
+  tip Loot Small Eggs from low-level birds or buy them at the Auction House. Each cookie takes one egg and one Holiday Spice.
+  collect 6889 x5 anywhere
+
+step Bake the Gingerbread Cookies
+  when way bake
+  when onquest 6962
+  when !has 17197 x5
+  tip Baking requires a nearby cooking fire. You need five cookies total.
+  craft 21143 x5
+
 step Milk and cookies
   when onquest 6962
-  tip Buy the cookies or learn the Gingerbread Cookie recipe from the holiday vendor. Each cookie takes one Small Egg and one Holiday Spice.
+  tip If you chose ready-made cookies, get them from another player or the Auction House.
   buy 1179 npc 6929
   collect 17197 x5 anywhere
 
