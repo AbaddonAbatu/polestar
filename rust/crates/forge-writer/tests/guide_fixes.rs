@@ -156,15 +156,19 @@ fn elwynn_binding_sends_the_warlock_down_to_the_circle_before_using_the_choker()
 	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 	let all = document("data/guide-fixes.json");
 	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 5775).collect::<Vec<_>>() });
-	for file in ["forever/alliance/human/01-elwynn-forest.guide", "forever/alliance/02-westfall.guide"] {
+	for (file, expected_steps) in [("forever/alliance/human/01-elwynn-forest.guide", 1), ("forever/alliance/02-westfall.guide", 2)] {
 		let seed = std::fs::read_to_string(root.join("forge/seed/guides").join(file)).unwrap();
 		let mut tree = BTreeMap::from([(file.to_string(), seed.clone())]);
 		apply(&mut tree, &[file.into()], &HashSet::from([1689]), Some("Alliance"), Records { guide_fixes: Some(&records), ..Records::default() }, None);
 		let out = &tree[file];
-		let step = out.split_once("\nstep The Binding\n").unwrap().1.split("\nstep ").next().unwrap();
-		let tip = step.lines().find(|line| line.trim_start().starts_with("tip ")).unwrap();
-		assert!(tip.contains("stairs behind Gakin") && tip.contains("left") && tip.contains("summoning circle"), "{file}: {tip}");
-		assert!(!tip.to_ascii_lowercase().contains("use the"), "{file}: tip repeats use row: {tip}");
+		let steps = out.split("\nstep The Binding\n").skip(1);
+		assert_eq!(steps.clone().count(), expected_steps, "{file}");
+		for section in steps {
+			let step = section.split("\nstep ").next().unwrap();
+			let tip = step.lines().find(|line| line.trim_start().starts_with("tip ")).unwrap();
+			assert!(tip.contains("stairs behind Gakin") && tip.contains("left") && tip.contains("summoning circle"), "{file}: {tip}");
+			assert!(!tip.to_ascii_lowercase().contains("use the"), "{file}: tip repeats use row: {tip}");
+		}
 		assert_eq!(without_tips(out), without_tips(&seed));
 	}
 }
