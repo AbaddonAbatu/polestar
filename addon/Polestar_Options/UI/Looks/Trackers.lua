@@ -659,4 +659,10 @@ if O and O.PresetCards and O.Ref then
 	local PRESETS_TAB = L["Presets"]
 	register({ tab = PRESETS_TAB, lead = true, section = L["Presets"], preview = function(view) return TR.Preview(view, "all") end,
 		controls = { O.PresetCards({ presets = PRESETS }) } })
+	register({ tab = PRESETS_TAB, section = L["Visibility"],
+		controls = {
+			{ kind = "toggle", key = "trackers.hideWithGuide", label = L["Hide with guide"],
+				help = L["When the guide window is hidden, hide the flight timer, instance tracker, dungeon tracker and XP level mark too. Off, they stay on screen while the guide window is closed. Hiding Polestar hides them either way."],
+				search = "hide with guide, guide hidden, window closed, keybind, toggle, trackers, flight timer, instance tracker, dungeon tracker, xp mark, show, hide" },
+		} })
 end

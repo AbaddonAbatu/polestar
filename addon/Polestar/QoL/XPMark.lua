@@ -322,7 +322,8 @@ local function hookBars()
 end
 
 function Mark.Refresh()
-	if not QoL.On("xpTargetMark") or ns.Hidden() then
+	local TR = ns.UI and ns.UI.Trackers
+	if not QoL.On("xpTargetMark") or ns.Hidden() or (TR and TR.Allowed("xp") == false) then
 		if frame then frame:Hide() end
 		return
 	end
@@ -384,9 +385,10 @@ ns.OnLogin(function()
 	end
 end)
 ns.On("SETTING_CHANGED", function(path)
-	if path == "qol.xpTargetMark" or path == "qol" or path == "" or path == "ui" or path == "ui.mode" then schedule() end
+	if path == "qol.xpTargetMark" or path == "qol" or path == "" or path == "ui" or path == "ui.mode" or path == "trackers" or path == "trackers.hideWithGuide" then schedule() end
 	if (path == "" or path == "trackers" or path:sub(1, 12) == "trackers.xp.") and frame then paint() end
 end)
--- Hidden: no mark (Polestar.Hidden); back with Polestar.
+-- Hidden: no mark (Polestar.Hidden) or when trackers follow the guide window (trackers.hideWithGuide).
 ns.On("POLESTAR_HIDDEN", schedule)
+ns.On("GUIDE_SHOWN", schedule)
 if ns.Theme and ns.Theme.OnChanged then ns.Theme.OnChanged(function() paint() end) end

@@ -119,5 +119,10 @@ return {
 		["trackers.xp.label"] = function() return mark().Label:IsShown() end,
 		["trackers.xp.labelSize"] = function() return size(mark().Label) end,
 		["trackers.xp.outline"] = function() return flags(mark().Label) end,
+		["trackers.hideWithGuide"] = {
+			with = { ["ui.shown"] = false, ["maps.instanceDisplay"] = true },
+			cleanup = function() Polestar.Set("ui.shown", nil) end,
+			probe = function() return inside(function(f) return f:IsShown() end) end,
+		},
 	},
 }

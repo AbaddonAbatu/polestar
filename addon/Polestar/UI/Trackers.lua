@@ -54,6 +54,8 @@ local DEFAULTS = {
 	xp = { tickWidth = 2, tickColor = false, label = true, labelSize = 1, outline = true },
 	-- The guide window's journey (UI/JourneyPanel.lua): how many legs it lists, their numbers.
 	journey = { rows = 8, numbers = true },
+	-- Hide trackers when the guide window is hidden (same toggle / keybind).
+	hideWithGuide = false,
 }
 ns.RegisterDefaults("trackers", DEFAULTS)
 
@@ -89,6 +91,7 @@ local function inInstance()
 end
 
 function TR.Allowed(kind)
+	if ns.Get("trackers.hideWithGuide") and ns.GuideShown and not ns.GuideShown() then return false end
 	if TR.Get(kind, "instance") == "hide" and inInstance() then return false end
 	local rule = TR.Get(kind, "combat")
 	if fighting and rule == "hide" then return false end
@@ -210,6 +213,10 @@ end
 
 ns.On("SETTING_CHANGED", function(path)
 	if path ~= "" and path ~= "trackers" and path:sub(1, 9) ~= "trackers." then return end
+	if path == "trackers.hideWithGuide" then
+		wake()
+		return
+	end
 	local kind = path:match("^trackers%.([^.]+)")
 	local prop = path:match("^trackers%.[^.]+%.(.+)$")
 	for frame, k in pairs(attached) do
@@ -235,6 +242,7 @@ ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	wake()
 end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", wake)
+ns.On("GUIDE_SHOWN", wake)
 
 Theme.OnChanged(function()
 	for frame in pairs(attached) do

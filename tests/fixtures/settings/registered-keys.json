@@ -564,6 +564,7 @@
 	"trackers.flight.scale",
 	"trackers.flight.titleSize",
 	"trackers.flight.width",
+	"trackers.hideWithGuide",
 	"trackers.instances.alpha",
 	"trackers.instances.bg",
 	"trackers.instances.bgAlpha",
