@@ -936,6 +936,18 @@ local function decodeGrid(st, k)
 			end
 		end
 	end
+	decodeHeights(st, V, Z, height)
+	-- Two open steps can rise too far for their diagonal (#4851). Keep the bend
+	-- when both legs are walkable on dry ground. Explicit links stay open.
+	local rise = st.cs * 1.19175359 -- tan(50 degrees)
+	local diagonalRise = rise * sqrt(2)
+	local function keepBend(i, j, viaX, viaY)
+		local x, y = i + C, j - C
+		-- Beside water, dry sight checks the original step flags separately.
+		if V[i] ~= 1 or V[j] ~= 1 or V[x] == 2 or V[y] == 2 then return false end
+		return (viaX and abs(Z[i] - Z[x]) <= rise and abs(Z[x] - Z[j]) <= rise)
+			or (viaY and abs(Z[i] - Z[y]) <= rise and abs(Z[y] - Z[j]) <= rise)
+	end
 	-- M[i] packs the open moves (1 = +x, 2 = +y, 4 = +x+y, 8 = +x-y) over the data flags * 16.
 	-- Descending cells let diagonals reuse their forward neighbours' decoded moves in the same pass.
 	for a = N - 1, 0, -1 do
@@ -954,27 +966,26 @@ local function decodeGrid(st, k)
 		end
 		-- Diagonals: either L-shaped detour open, or an explicit link.
 		if a + C < N and V[i] ~= 0 then
-			if
-				ly < C - 1
-				and V[i + C + 1] ~= 0
-				and ((M[i] % 2 == 1 and M[i + C] % 4 >= 2) or (M[i] % 4 >= 2 and M[i + 1] % 2 == 1) or f % 8 >= 4)
-			then
-				M[i] = M[i] + 4
+			local j = i + C + 1
+			if ly < C - 1 and V[j] ~= 0 then
+				local viaX = M[i] % 2 == 1 and M[i + C] % 4 >= 2
+				local viaY = M[i] % 4 >= 2 and M[i + 1] % 2 == 1
+				local bend = abs(Z[j] - Z[i]) > diagonalRise and keepBend(i, j, viaX, viaY)
+				if f % 8 >= 4 or ((viaX or viaY) and not bend) then
+					M[i] = M[i] + 4
+				end
 			end
-			if
-				ly > 0
-				and V[i + C - 1] ~= 0
-				and (
-					(M[i] % 2 == 1 and M[i + C - 1] % 4 >= 2)
-					or (V[i - 1] ~= 0 and M[i - 1] % 64 < 32 and M[i - 1] % 32 < 16)
-					or f >= 8
-				)
-			then
-				M[i] = M[i] + 8
+			j = i + C - 1
+			if ly > 0 and V[j] ~= 0 then
+				local viaX = M[i] % 2 == 1 and M[j] % 4 >= 2
+				local viaY = V[i - 1] ~= 0 and M[i - 1] % 64 < 32 and M[i - 1] % 32 < 16
+				local bend = abs(Z[j] - Z[i]) > diagonalRise and keepBend(i, j, viaX, viaY)
+				if f >= 8 or ((viaX or viaY) and not bend) then
+					M[i] = M[i] + 8
+				end
 			end
 		end
 	end
-	decodeHeights(st, V, Z, height)
 	for i = 1, N do
 		if i % 1024 == 0 then
 			slice()
