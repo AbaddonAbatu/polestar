@@ -1409,6 +1409,13 @@
 			"z": { "min": 1100, "max": 1300 },
 			"subzone": 16630,
 			"note": "The Shrine of Akir portal reaches the spires, and the terrace portal returns to Valanaar (#1766, #1674). The live-frame box covers both spire platforms. Sampled floors in the shipped walking maps are 1143–1230 yd there and below 1000 yd on the mainland under them. The spires' heightless guide objectives are above the mainland."
+		},
+		{
+			"id": "misty-reed-strand-coast",
+			"name": "Misty Reed Strand",
+			"map": 1419,
+			"box": { "x1": 70.0, "y1": 0.0, "x2": 100.0, "y2": 26.5 },
+			"note": "The coastal strip on the Swamp of Sorrows side east of Nethergarde Keep's cliffs: the walking maps tag these shores as Blasted Lands (1419), including the Blasted Lands end of swamp-of-sorrows--blasted-lands-misty-reed-strand (71.59, 14.68; #4515), while cliffs cut them off from mainland Blasted Lands. Isolating the strip keeps swamp-side routes walking across the beach while overland travel from Nethergarde Keep and Serpent's Coil uses the road pass near Stonard (#6481, #6444)."
 		}
 	]
 }
