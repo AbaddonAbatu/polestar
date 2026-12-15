@@ -388,8 +388,10 @@ local function paintBorder(b, hover)
 	elseif isColor(own) then
 		T.Border(b, own[1], own[2], own[3], own[4] or 1, nil, size)
 	else
-		local r, g, bl, a = T.Color("border")
-		T.Border(b, r, g, bl, (a or 0.08) * 2.5, nil, size)
+		local r, g, bl, a = T.Color("windowBorder")
+		if not r then r, g, bl, a = T.Color("border") end
+		local alpha = (a or 0.08) < 0.2 and (a or 0.08) * 2.5 or a
+		T.Border(b, r, g, bl, alpha, nil, size)
 	end
 end
 
@@ -4336,6 +4338,8 @@ do
 			color(r.Note, "textDim")
 			paintTones(r)
 		else
+			r.Icon:SetTexture(media("logo"))
+			r.Icon:SetVertexColor(1, 1, 1, 1)
 			color(r.Label, "textDim")
 		end
 		paintBorder(r, r.psHover)
