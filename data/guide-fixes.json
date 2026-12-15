@@ -24465,12 +24465,27 @@
 			"issue": 3917
 		},
 		{
+			"id": "6368-hyjal-shroud-of-the-winter-wilds",
+			"faction": "both",
+			"at": { "quest": 92859, "goal": "turnin", "guide": "forever/50-60/mount-hyjal" },
+			"tip": "Darkwhisper Gorge is lined with level 57-61 elite demons. Evie Whirlbrew in Everlook offers Shroud of the Winter Wilds (92859, repeatable 98462) rewarding three Potions of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655), which shrink detection range for 10 minutes in Winterspring while mounted (pets do not get the shroud and must be dismissed).",
+			"note": "#5664, #6368: Mount Hyjal's entry previously sent players straight from Everlook through Darkwhisper Gorge's level 57-61 elite demons with no shrouding steps, and Horde's 50-60 route ran Shroud of the Winter Wilds (92859) only after Mount Hyjal in 07-felwood. Moved Horde's 92859 to 05-eastern-plaguelands' Everlook stop before Hyjal, added keep-potion reminders on both factions' pre-Hyjal turn-ins, added conditional 92859 pickup/collect/turn-in steps and a mouth-of-gorge Drink Potion of Winterspring Shrouding step (use 281234 optional + buff 1310655) to mount-hyjal.guide, and noted Evie Whirlbrew's shroud quest in Kalimdor 45-60 exploration.",
+			"source": [
+				{ "kind": "client", "ref": "Forever quest data: quest 92859 (minLevel 55, repeatable 98462) from Evie Whirlbrew (11188) rewards 3x Potion of Winterspring Shrouding (281234), ItemEffect SpellID 1310655 (Winterspring Shroud, aura 152)" },
+				{ "kind": "recording", "ref": "players' recordings: 4 of 6 early Alliance Mount Hyjal guide users died crossing Darkwhisper Gorge without shrouding; 76 recorded players took quest 92859" }
+			],
+			"issue": 6368
+		},
+		{
 			"id": "5775-elwynn-binding-summoning-circle",
 			"faction": "Alliance",
 			"at": { "quest": 1689, "goal": "accept", "guide": "forever/alliance/human/01-elwynn-forest" },
 			"tip": "Gakin the Darkbinder is in the cellar of the Slaughtered Lamb, in Stormwind's Mage Quarter. Take the stairs behind Gakin down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle.",
 			"note": "The Elwynn step sent the warlock to the cellar near Gakin. The summoning circle is deeper in the crypt, as the Alliance voidwalker guide explains for the same quest.",
-			"source": { "kind": "in-game-check", "ref": "#5775: the reporter reached Gakin and could not summon there; the circle is several levels below his cellar" },
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5775: the reporter reached Gakin and could not summon there; the circle is several levels below his cellar" },
+				{ "kind": "in-game-check", "ref": "Directions from The Binding in guides/forever/class/warlock/voidwalker-alliance.guide, which cites the quest notes (data/local/mechanics) for the way down to the circle" }
+			],
 			"issue": 5775
 		},
 		{
@@ -24479,7 +24494,10 @@
 			"at": { "quest": 1689, "goal": "accept", "guide": "forever/alliance/02-westfall" },
 			"tip": "Gakin the Darkbinder is in the cellar of the Slaughtered Lamb, in Stormwind's Mage Quarter. Take the stairs behind Gakin down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle.",
 			"note": "Gnome warlocks reach The Binding on the Westfall guide and also need the lower-crypt stairs to the summoning circle.",
-			"source": { "kind": "in-game-check", "ref": "#5775: same Stormwind crypt summoning circle as Elwynn" },
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5775: same Stormwind crypt summoning circle as Elwynn" },
+				{ "kind": "in-game-check", "ref": "Directions from The Binding in guides/forever/class/warlock/voidwalker-alliance.guide, which cites the quest notes (data/local/mechanics) for the way down to the circle" }
+			],
 			"issue": 5775
 		}
 	]

@@ -704,6 +704,59 @@ emit(allTen)
 	assert.equal(preserved, true, 'all 10 custom channels remain untouched');
 });
 
+test('after a chat slot opens, Test and Find a group can join the finder channel again (#6312)', () => {
+	for (const action of ['search', 'test', 'stop', 'disable', 'refused']) {
+		const [before, joined, searches, probes, best, attempts] = run(`
+Polestar.Set("groupFinder.enabled", false)
+g.channels = {}
+for i = 1, 10 do g.channels["Chan" .. i] = i end
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(10)
+local C = GF.Private.Channels
+emit(C.Best() or false)
+g.channels.Chan4 = nil
+local action = "${action}"
+local join, attempts = JoinTemporaryChannel, 0
+JoinTemporaryChannel = function(name)
+	attempts = attempts + 1
+	if action ~= "refused" then
+		C_Timer.After(0.5, function()
+			join(name)
+			if action == "search" then stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "4. " .. name) end
+		end)
+	end
+end
+if action == "test" then
+	C.Test(); C.Test()
+else
+	GF.Search(); GF.Search()
+end
+if action == "stop" then GF.Private.Comm.StopSearch() end
+if action == "disable" then Polestar.Set("groupFinder.enabled", false) end
+stub.advance(1)
+if action == "search" then assert(sent("CHANNEL", "S") == 1, "a join notice releases the search") end
+stub.advance(7)
+emit(g.channels.PSGroupFinder or false)
+emit(sent("CHANNEL", "S"))
+emit(sent("CHANNEL", "T"))
+emit(C.Best() or false)
+emit(attempts)
+`);
+		assert.equal(before, false, 'unjoined channel is unavailable');
+		assert.equal(attempts, 1, 'repeat clicks share a single join attempt');
+		assert.equal(searches, action === 'search' ? 1 : 0, action);
+		assert.equal(probes, action === 'test' ? 1 : 0, action);
+		if (action === 'test' || action === 'search') {
+			assert.equal(joined, 4);
+			assert.equal(best, 'CHANNEL');
+		}
+		if (action === 'refused' || action === 'disable') {
+			assert.equal(joined, false, action);
+			assert.equal(best, false, action);
+		}
+	}
+});
+
 test('with Same zone only off, cross-zone players stay listed for manual invite while auto-group requires same zone within 350 yd', () => {
 	const [listedFar, invitedFar, askedFar, acceptedFar, listedGap10, invitedGap10, invitedSameZone, acceptedSameZone] = run(`
 local accepted = 0

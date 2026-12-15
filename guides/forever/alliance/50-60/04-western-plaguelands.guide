@@ -746,7 +746,7 @@ step Felnok Steelspring: Chillwind Horns
 
 step Everlook: Shroud of the Winter Wilds
   zone Winterspring
-  tip Bind your Hearthstone at Innkeeper Vizzie for the Everlook and Mount Hyjal sweeps ahead, and take Shroud of the Winter Wilds from Evie Whirlbrew before heading east and south.
+  tip Bind your Hearthstone at Innkeeper Vizzie for the Everlook and Mount Hyjal sweeps ahead, and take Shroud of the Winter Wilds from Evie Whirlbrew before heading east and south — it rewards three Potions of Winterspring Shrouding to get past the elite demons in Darkwhisper Gorge on your way into Mount Hyjal.
   sethome "Everlook" npc 11118        -- Innkeeper Vizzie
   accept 92859 "Shroud of the Winter Wilds" -- Evie Whirlbrew
 
@@ -820,6 +820,7 @@ step Winterspring Owls
 
 step Everlook hand-ins
   zone Winterspring
+  tip Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of Darkwhisper Gorge to ride past the elite demons into Mount Hyjal.
   turnin 92859 "Shroud of the Winter Wilds" -- Evie Whirlbrew
 
 step Felnok Steelspring: Chillwind Horns hand-in
