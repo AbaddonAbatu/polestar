@@ -2021,6 +2021,9 @@ local function planBody(p, S)
 			elseif kind == DOCK then
 				-- The timetable's wait from when the player gets to the dock, else the average.
 				local cost = rideCost[u]
+				if cost and skip and skip.boardings and skip.boardings[ns.Transit.BoardingKey(dockOf[u], dockSide[u])] then
+					cost = nil
+				end
 				if cost and departure and dockOf[u].kind ~= "portal" then
 					local wait, ride = departure(dockOf[u], dockSide[u], tu)
 					if wait and ride then cost = wait + ride end
@@ -3228,7 +3231,8 @@ local function plan(target, held)
 	-- Off that ground (the measure taken again finds no walk) it counts again.
 	local skip = skipped
 	if noWalkFor == target and next(noWalk) and walkCost and type(walkCost(pc, px, py, true, pz)) == "number" then
-		skip = { hearth = skipped.hearth, spells = skipped.spells, transports = {}, taxi = skipped.taxi, behind = skipped.behind, cross = skipped.cross }
+		skip = { hearth = skipped.hearth, spells = skipped.spells, transports = {}, boardings = skipped.boardings,
+			taxi = skipped.taxi, behind = skipped.behind, cross = skipped.cross }
 		for t in pairs(skipped.transports) do skip.transports[t] = true end
 		for t in pairs(noWalk) do skip.transports[t] = true end
 	end
@@ -4707,6 +4711,13 @@ function Travel.SkipLeg()
 		skipped.taxi[leg.from.id] = true
 	else
 		skipped.transports[leg.transport] = true
+		-- Menethil to Southshore boards the very boat to Auberdine. Skip
+		-- that departure from this pier, leaving the other stops available.
+		local key = kind == "boat" and ns.Transit and ns.Transit.BoardingKey(leg.transport, leg.side)
+		if key then
+			skipped.boardings = skipped.boardings or {}
+			skipped.boardings[key] = true
+		end
 	end
 	skipFor = Nav.GetTarget()
 	Travel.Replan()
