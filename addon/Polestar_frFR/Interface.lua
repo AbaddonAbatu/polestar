@@ -1572,6 +1572,7 @@ L["No %s for your side."] = "Aucun %s pour votre camp."
 -- L["Friendly"] = ""
 -- L["Neutral auction house"] = ""
 -- L["Any"] = ""
+-- L["Anvil"] = ""
 
 -- Nav/Prompts.lua
 L["travel button: Hearth"] = "Pierre de foyer"
