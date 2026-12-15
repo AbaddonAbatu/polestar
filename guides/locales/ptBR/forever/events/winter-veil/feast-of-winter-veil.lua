@@ -7,7 +7,7 @@
 -- The comments are rewritten by sync.
 return {
 	-- Guide
-	["Feast of Winter Veil"] = "",
+	["Feast of Winter Veil"] = "Festa do Véu de Inverno",
 
 	-- Step 2: Finish a visit picked up in Stormwind
 	-- {zone:1453} Stormwind
