@@ -98,6 +98,10 @@ return {
 	-- {area:16743} Rog'mar · {npc:263315} Ombassa · {npc:263380} Ghostmaw · {npc:257079} Cavalry Scout Alturin
 	["The Wildplains lions roam the plains south-east of {area:16743}. Stay along this eastern loop away from {npc:263315} (41, elite) around 59.6,53.2, {npc:263380} along the river, and {npc:257079} to the north-west."] = "狂野平原狮群出没在{area:16743}东南边的平原上。沿东侧这条路线绕一圈，避开59.6,53.2附近的{npc:263315}（41级精英）、河边的{npc:263380}和西北边的{npc:257079}。",
 
+	-- Step 18: Ombassa
+	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
+
 	-- Step 20: Neza Bloodsnout's elites
 	-- {npc:258031} Neza Bloodsnout
 	["{npc:258031}'s elites"] = "{npc:258031}的精英",
@@ -131,7 +135,6 @@ return {
 	-- {area:16743} Rog'mar · {area:117} Grom'gol Base Camp · {zone:1444} Feralas · {npc:263190} Tan'jani · {npc:256418} Krom'rosh · {npc:256655} Gorg · {npc:256657} Kreza Darkthorn · {npc:258031} Neza Bloodsnout
 	["Ride back to {area:16743} (keep your Hearthstone at {area:117} for the {zone:1444} guide): {npc:263190} on the fort's west side first, then {npc:256418}, {npc:256655} by the cook fire, {npc:256657} and {npc:258031} on your way east through the fort."] = "",
 	-- {npc:263190} Tan'jani · {quest:95033} On the Other Side · {npc:8115} Witch Doctor Uzer'i · {area:1099} Camp Mojache · {zone:1444} Feralas
-	-- was: ["{npc:263190}: {quest:95033}, for {npc:8115} at {area:1099} in the {zone:1444} guide"] = "{npc:263190}：{quest:95033}，在{zone:1444}指南中交给{area:1099}的{npc:8115}"
 	["{npc:263190}: {quest:95033} (min level 40), for {npc:8115} at {area:1099} in the {zone:1444} guide"] = "向{npc:263190}接取“{quest:95033}”（至少40级），按{zone:1444}指南到达{area:1099}时交给{npc:8115}",
 	-- {npc:256655} Gorg
 	["{npc:256655}, by the cook fire"] = "{npc:256655}，在篝火旁",
@@ -384,14 +387,12 @@ return {
 
 	-- Step 81: Captain Bentcoin
 	-- {npc:260390} Captain Bentcoin · {npc:260391} Captain Haynes · {npc:259758} Gul'gash
-	-- was: ["East along the cliffs to the far end of the pirates' camp: {npc:260390} waits by the water, {npc:260391} beside him."] = "沿悬崖向东到海盗营地的最远端：{npc:260390}在水边等候，{npc:260391}在他旁边。"
 	["East along the cliffs to the far end of the pirates' camp: {npc:260390} waits by the water, {npc:260391} beside him. Watch for {npc:259758} on these cliffs."] = "沿悬崖向东走到海盗营地尽头，{npc:260390}在水边等着，{npc:260391}就在他身旁。在悬崖上留意{npc:259758}。",
 
 	-- Step 82: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "腐肉蘑菇",
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	-- was: ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从北边那艘船向西爬上山脊：腐肉蘑菇长在岩石间，靠近暮光食人魔的营地。山脊上的成年苍牙野猪也会掉落内脏。"
 	["West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从海盗营地向西登上山脊。腐肉蘑菇长在暮光食人魔营地附近的岩石间，山脊上的成年苍牙野猪也掉落内脏。",
 
 	-- Step 83: Finish the Beast Entrails
@@ -407,7 +408,6 @@ return {
 	-- {npc:255897} Friz Frazzlespark · {quest:95295} I Know a Guy · {npc:3945} Caravaneer Ruzzgot · {area:35} Booty Bay
 	["{npc:255897}: {quest:95295}, for {npc:3945} in {area:35} in the next guide"] = "向{npc:255897}接取“{quest:95295}”，按下一篇指南到达{area:35}时交给{npc:3945}",
 	-- {npc:255897} Friz Frazzlespark · {quest:95296} Shipping and Handling · {npc:260405} Wharfmaster Steamfizzle · {area:977} Steamwheedle Port
-	-- was: ["{npc:255897}: {quest:95296}, for {npc:260405} at {area:977} in the {zone:1444} & {zone:1446} guide"] = "{npc:255897}：{quest:95296}，在{zone:1444}和{zone:1446}指南中交给{area:977}的{npc:260405}"
 	["{npc:255897}: {quest:95296}, for {npc:260405} at {area:977} in the next guide"] = "向{npc:255897}接取“{quest:95296}”，按下一篇指南到达{area:977}时交给{npc:260405}",
 	-- {quest:95267} The Monster Surfaces · {npc:260244} Monstrous Threshadon
 	["{quest:95267}: summon the {npc:260244} (level 42) in the western shallows south-west of the port"] = "“{quest:95267}”：在港口西南方的西侧浅滩召唤{npc:260244}（42级）",
@@ -487,7 +487,6 @@ return {
 
 	-- Step 103: Kargath
 	-- {area:3} Badlands · {area:340} Kargath · {npc:1068} Gorn · {npc:2944} Boss Tho'grun
-	-- was: ["Across the {area:3} to {area:340}, the Horde fortress built into the cliffs at the zone's western edge: its flight master stands at the foot of the fortress."] = "穿过{area:3}前往{area:340}，这座部落要塞建在该地区西缘的悬崖上：飞行管理员站在要塞脚下。"
 	["Across the {area:3} to {area:340}, the Horde fortress built into the cliffs at the zone's western edge: its flight master stands at the foot of the fortress, and {npc:1068} inside wants {npc:2944} in the south-western {area:3}."] = "穿过{area:3}前往{area:340}。这座部落要塞依山崖而建，位于地图最西边。飞行管理员就在要塞脚下，里面的{npc:1068}要你去{area:3}西南部击杀{npc:2944}。",
 
 	-- Step 104: Lotwil Veriatus

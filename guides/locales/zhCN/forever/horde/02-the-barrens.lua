@@ -205,6 +205,8 @@ return {
 	-- {npc:267307} Chol'aruk · {area:1699} Thorn Hill
 	-- plural, as words: Razormane Flesheaters = {npc:267308} Razormane Flesheater
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:267307} (level 20 elite) needs a group of 3 and sits deep in the cave under {area:1699}, past the Razormane Flesheaters and Berserkers (18-19, elite). Skip it if you are alone."] = "这些是精英敌人，建议寻找其他玩家组队完成。{npc:267307}（20级精英）需要3人小队，它待在{area:1699}下方洞穴深处，要经过钢鬃食肉者和钢鬃狂暴者（18-19级，精英）。如果你是单人，就跳过。",
+	-- {area:1699} Thorn Hill
+	["{area:1699} cave"] = "",
 
 	-- Step 45: The Crossroads
 	-- {npc:3338} Sergra Darkthorn · {npc:3429} Thork · {npc:3449} Darsok Swiftdagger · {npc:3432} Mankrik · {npc:3448} Tonga Runetotem · {npc:3395} Verog the Dervish · {area:388} Stagnant Oasis · {area:383} Dry Hills · {quest:853} Apothecary Zamah · {zone:1456} Thunder Bluff
@@ -407,7 +409,6 @@ return {
 
 	-- Step 88: The Barrens: kill these as you meet them
 	-- {area:383} Dry Hills · {npc:261366} Walton · {quest:876} Serena Bloodfeather
-	-- was: ["North to the {area:383}: {quest:876} leads the Witchwing harpies in the hills to the west.\nCareful: The route in passes stealthed Harpy Ambushers and an elite harpy that patrols."] = "向北前往{area:383}：{quest:876}带领西边山丘中的巫翼鹰身人。\n注意：进入的路会经过隐身的巫翼伏击者和一只巡逻的精英鹰身人。"
 	["West along the {area:383} ridge from {npc:261366}: {quest:876} (level 20) leads the Witchwing harpies in the hills to the west.\nCareful: The route in passes stealthed Harpy Ambushers and an elite harpy that patrols."] = "从{npc:261366}处沿{area:383}的山脊向西走。{quest:876}（20级）统领着西边山丘里的巫翼鹰身人。\n小心，进山的路上有潜行的巫翼伏击者，还有一只巡逻的精英鹰身人。",
 	-- {quest:865} Raptor Horns · {npc:3682} Vrang Wildgore
 	-- plural, as words: Sunscale Scytheclaws = {npc:3256} Sunscale Scytheclaw
@@ -465,7 +466,6 @@ return {
 
 	-- Step 98: Ishamuhale
 	-- {area:392} Ratchet · {quest:882} Ishamuhale · {item:10338} Fresh Zhevra Carcass · {object:147538} Dead Tree (no name in this language: may be words)
-	-- was: ["{quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, then use it at the {object:147538} north-west of {area:392}, north of the road to the Crossroads, and be ready when he arrives."] = "大型赤鳞迅猛龙{quest:882}只会被新鲜猎物吸引：先从斑马身上拾取{item:10338}，再到{area:392}西北方、通往十字路口的道路北边，在枯树旁使用，并准备迎战。"
 	["Head east from the Crossroads toward {area:392}. {quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, lay it at the {object:147538} north-west of {area:392}, north of the road, and be ready when he arrives."] = "从十字路口向东前往{area:392}。大型赤鳞迅猛龙{quest:882}只会被刚杀死的猎物引来。击杀斑马拾取{item:10338}，放在{area:392}西北方、大路北侧的枯树旁，准备迎战。",
 	-- {item:10338} Fresh Zhevra Carcass
 	-- plural, as words: Zhevra Chargers = {npc:3426} Zhevra Charger
@@ -545,7 +545,6 @@ return {
 
 	-- Step 116: The Great Cat Spirit
 	-- {area:392} Ratchet · {area:1638} Thunder Bluff · {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {spell:499} Cat Form · {spell:526} Cure Poison · {zone:1450} Moonglade · {npc:11798} Bunthen Plainswind
-	-- was: ["Fly from the Crossroads to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and on to {area:392}."] = "从十字路口飞往{area:1638}，学习20级技能：{npc:3033}在{area:1639}。{spell:499}和{spell:526}随后在同一趟行程中于{zone:1450}学习，然后{npc:11798}会载你飞回这里，再飞往{area:392}。"
 	["Fly from {area:392} to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and you hearth to the Crossroads."] = "从{area:392}飞往{area:1638}，到{area:1639}找{npc:3033}学习20级技能。这趟还要去{zone:1450}学习{spell:499}和{spell:526}，然后让{npc:11798}载你飞回这里，再用炉石回十字路口。",
 
 	-- Step 117: Moonglade

@@ -24728,7 +24728,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "A Final Blow's targets Moora (9861), Salia (9860) and Shadow Lord Fel'dan wait at the back of Shadow Hold (z 247.1) and the Horde step follows Jediga: Andron's Payment in Azshara with no travel step before it, so a goto to the Shadow Hold cave mouth (35.12,60.09) goes before kill 9861.",
@@ -24755,7 +24755,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Emerald Sanctuary with no cave-mouth goto before kill 9518.",
@@ -24782,7 +24782,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Bloodvenom Post with no cave-mouth goto before kill 9518.",
@@ -24809,7 +24809,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "Shadow Hold: Rakaiah (9518, inside Shadow Hold at z 287.2) enters from Timbermaw Hold with no cave-mouth goto before kill 9518.",

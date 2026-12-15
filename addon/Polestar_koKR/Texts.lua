@@ -864,7 +864,6 @@ t.guides["forever/alliance/30-40/03-ashenvale"] = (function() return {
 		["Tram to {zone:1455}"] = "지하철을 타고 {zone:1455}(으)로",
 		["{area:2240}: kill these as you meet them"] = "{area:2240}: 만나는 대로 처치하세요",
 		["{area:976} flight master"] = "{area:976} 비행 조련사",
-		["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795}, 소금껍질거북에게서 획득",
 		["{npc:1217} stands in the {area:2104}, south of the keep, where {npc:4963} and {npc:5082} wait too."] = "{npc:1217}은(는) 성채 남쪽의 {area:2104}에 있으며, {npc:4963}와(과) {npc:5082}도 그곳에서 기다리고 있습니다.",
 		["{npc:4455} stands by {area:2103}'s door, just north of the flight master."] = "{npc:4455}은(는) 비행 조련사 바로 북쪽, {area:2103} 문 옆에 서 있습니다.",
 		["{quest:1132}, inside the inn in the north of town"] = "{quest:1132}, 마을 북쪽 여관 안",
