@@ -6023,7 +6023,7 @@ L["%s: not available (%s)."] = "%s: kullanılamıyor (%s)."
 L["Search channel in use: %s."] = "Kullanılan arama kanalı: %s."
 L["No channel answered. Only whisper replies will work."] = "Hiçbir kanal yanıt vermedi. Yalnızca fısıltı yanıtları çalışacak."
 L["all 10 chat channels are full"] = "10 sohbet kanalının tamamı dolu"
-L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = "Grup Bulucu %s kanalına katılamadı: %d sohbet kanalının tamamı dolu. Özel bir kanaldan ayrıl, ardından bulucuyu kapatıp yeniden aç (veya /reload)."
+-- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "Instance içinde arama kapalı."

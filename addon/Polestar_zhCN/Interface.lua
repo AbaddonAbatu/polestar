@@ -6772,7 +6772,7 @@ L["%s: not available (%s)."] = "%s：不可用（%s）。"
 L["Search channel in use: %s."] = "正在使用的搜索频道：%s。"
 L["No channel answered. Only whisper replies will work."] = "没有频道响应。只有密语回复可用。"
 L["all 10 chat channels are full"] = "全部 10 个聊天频道已满"
-L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = "队伍查找器无法加入频道 %s：全部 %d 个聊天频道已满。请退出一个自定义频道，然后关闭再重新开启查找器（或使用 /reload）。"
+-- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "在副本中无法搜索。"

@@ -6946,7 +6946,7 @@ L["%s: not available (%s)."] = "%s: 사용할 수 없음 (%s)."
 L["Search channel in use: %s."] = "사용 중인 검색 채널: %s."
 L["No channel answered. Only whisper replies will work."] = "응답한 채널이 없습니다. 귓속말 응답만 작동합니다."
 L["all 10 chat channels are full"] = "10개의 대화 채널이 모두 가득 찼습니다"
-L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = "파티 찾기가 %s 채널에 참가할 수 없습니다: %d개의 대화 채널이 모두 찼습니다. 사용자 채널 하나에서 나간 뒤 파티 찾기를 껐다가 다시 켜세요 (또는 /reload)."
+-- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "인스턴스 안에서는 검색할 수 없습니다."

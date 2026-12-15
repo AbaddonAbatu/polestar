@@ -6865,7 +6865,7 @@ L["%s: not available (%s)."] = "%s: indisponível (%s)."
 L["Search channel in use: %s."] = "Canal de busca em uso: %s."
 L["No channel answered. Only whisper replies will work."] = "Nenhum canal respondeu. Só as respostas por sussurro vão funcionar."
 L["all 10 chat channels are full"] = "todos os 10 canais de bate-papo estão cheios"
-L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = "O localizador de grupos não conseguiu entrar no canal %s: todos os %d canais de bate-papo estão cheios. Saia de um canal personalizado e depois desligue e ligue o localizador (ou use /reload)."
+-- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "A busca fica desativada dentro de uma instância."
