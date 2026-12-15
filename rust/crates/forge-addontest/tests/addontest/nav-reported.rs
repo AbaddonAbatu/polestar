@@ -239,10 +239,9 @@ fn undercity_on_a_simplified_chinese_client_the_subzones_name_the_floors_english
 // Jennea Cannon in the Wizard's Sanctum (the guide's goal: 49.56,85.80 live, z 29.7) the arrow ran a straight
 // line along the city walls, 369 yd. The client gives no height for the player, so the walk may start on any
 // storey under them: it takes the terrain buried under the streets (75 yd under the Trade District, 59.5 under
-// the Mage Quarter) and joins the Sanctum's lower floors from it. The navigation grid walks the streets, 489
-// yd, never under 87 yd. Open: the maps keep that terrain walkable.
+// the Mage Quarter) and joins the Sanctum's lower floors from it. Check the street approach separately
+// from travel through the portal inside the Sanctum.
 #[test]
-#[ignore = "open: the maps still walk the terrain under the city"]
 fn stormwind_the_walk_from_the_trade_district_to_jennea_cannon_keeps_to_the_streets_not_the_terrain_under_them_541() {
 	forge_addontest::needs!("map-frames.json");
 	let from = Pt { c: 0, x: -8868.639, y: 533.077, z: None };
@@ -592,12 +591,9 @@ fn stranglethorn_the_walk_to_the_holy_spring_goes_up_the_hill_from_the_beach_and
 // Rivers (Stormwind's Mage Quarter, 105.2). The router settles such a goal on the surface nearest its height a few
 // cells away that walks to the city, so the walk to them is found at the NPC's height (Gwenna's and Connor's both
 // ways; a walk from Nissa's spot still settles on the ledge beside her, as starts do).
-// Known issue for 0.4.2: since the walking maps stopped walking through the Stonefire Tavern's wall and the Great
-// Forge's ramp walls, they have no stored way through the tavern's lower doorway or up Nissa's stairs. The walk to
-// Gwenna stops about 20 yd short outside the tavern and the walk to Nissa about 4 yd away on the floor below; the
-// old walks reached them only through the masonry. Run with --ignored once the doorway and stairs are joined.
+// Gwenna's spot here is on the customer's side of the counter. Earlier walks stopped on the street,
+// 20 yd outside the lower doorway. A walk to Nissa could stop on the floor below her stairs.
 #[test]
-#[ignore = "known issue: no stored way through the Stonefire Tavern doorway or up Nissa Firestone's stairs"]
 fn ironforge_npcs_beside_their_cells_surfaces_are_walked_to_at_their_height() {
 	let ironforge_fm = Pt { c: 0, x: -4821.1, y: -1152.4, z: Some(502.3) };
 	joined_both_ways(ironforge_fm, Pt { c: 0, x: -4842.3, y: -861.0, z: Some(502.0) }, Some("Alliance"), "Gwenna Firebrew");
