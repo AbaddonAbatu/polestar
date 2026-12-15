@@ -13708,6 +13708,7 @@ end
 ---------------------------------------------------------------------------
 
 Own.endOpen = {} -- guideId -> true: seen unfinished once placed, this session
+Own.endedOpen = {} -- guideId -> true: Own.endReached fired with an earlier unskipped step open
 Own.lastOpen = {} -- guideId -> { [step] = true }: every last step (Own.lastWork) seen open, once placed, this session
 Own.aheadTaken = {} -- guideId -> { [step] = true }: steps accepted ahead via auto-accept (Own.aheadWants)
 
@@ -14028,7 +14029,12 @@ local function evaluateLoaded(active)
 		passedUpTo = passed
 	end
 	-- Its last step reached with steps still open before it: the guide's end (Own.endReached).
-	if not gate and Own.endReached() then computed = nil end
+	if not gate and Own.endReached() then
+		Own.endedOpen[guide.id] = computed ~= nil or nil
+		computed = nil
+	else
+		Own.endedOpen[guide.id] = nil
+	end
 	if computed then
 		sawIncomplete = true
 		Own.startWaits(computed)
@@ -16007,6 +16013,12 @@ end
 -- Own.endReached; per character): the end window waits for its tab on it.
 function Engine.GuideEnded(id)
 	return id ~= nil and ns.CharState().guideEnds[id] == true
+end
+
+-- Whether the loaded leveling guide ended with earlier unskipped steps still
+-- open (Own.endReached fired while computed was non-nil, #6482).
+function Engine.EndedOpen()
+	return guide ~= nil and Own.endedOpen[guide.id] == true and computed == nil
 end
 
 -- Start the guide that follows `fromId` now (Engine.NextGuide) in fromId's
@@ -23618,7 +23630,7 @@ function Engine.ResetProgress(everything)
 	end
 	state.guideEnds[id] = nil
 	state.guideDone[id], state.guideMarked[id], state.guidePassed[id] = nil, nil, nil
-	Own.endOpen[id], Own.lastOpen[id], Own.aheadTaken[id] = nil, nil, nil
+	Own.endOpen[id], Own.endedOpen[id], Own.lastOpen[id], Own.aheadTaken[id] = nil, nil, nil, nil
 	pin, pinDone, aim, passedUpTo, placing = nil, nil, nil, 0, GetTime() + PLACE_SECONDS
 	for _, p in pairs(Own.sectionPlans) do
 		p.memo = {}
