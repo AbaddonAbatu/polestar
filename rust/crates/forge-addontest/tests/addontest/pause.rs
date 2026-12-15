@@ -746,7 +746,7 @@ fn changing_how_long_a_pause_lasts_while_armed_counts_from_when_it_was_armed_478
 		]
 		.concat(),
 	);
-		assert_eq!(
+	assert_eq!(
 		out,
 		vec![json!(["armed", 0, 0]), json!([false, 1]), json!([false, 1])],
 		"2 hours made 4 after 50 minutes: still armed past the 2 hours, resumed after 4; 1 hour set 66 minutes in: resumed at once"
@@ -802,11 +802,7 @@ fn until_i_resume_it_stays_paused_after_leaving_an_instance() {
 		.concat(),
 	)
 	.remove(0);
-	assert!(
-		!out["pausedLine"].as_str().unwrap().contains("resumes by itself when you leave the dungeon"),
-		"pause line must not promise auto-resume on dungeon leave: {}",
-		out["pausedLine"]
-	);
+	assert!(!out["pausedLine"].as_str().unwrap().contains("resumes by itself when you leave the dungeon"), "pause line must not promise auto-resume on dungeon leave: {}", out["pausedLine"]);
 	assert_eq!(out["inside"], "inside");
 	assert_eq!(out["afterLeave"], "armed", "leaving a dungeon alive with Until I resume it stays paused");
 	assert_eq!(out["pausedInsideThenLeft"], "armed", "pausing inside and leaving alive stays paused");
@@ -881,11 +877,7 @@ fn turning_off_auto_resume_when_leaving_a_dungeon_keeps_polestar_paused_after_an
 		.concat(),
 	)
 	.remove(0);
-	assert!(
-		!out["pausedLine"].as_str().unwrap().contains("resumes by itself when you leave the dungeon"),
-		"pause line must not promise auto-resume on dungeon leave: {}",
-		out["pausedLine"]
-	);
+	assert!(!out["pausedLine"].as_str().unwrap().contains("resumes by itself when you leave the dungeon"), "pause line must not promise auto-resume on dungeon leave: {}", out["pausedLine"]);
 	assert_eq!(out["stillIn"], "inside", "inside an instance never expires");
 	assert_eq!(out["afterLeave"], "armed", "leaving alive with resumeOnLeave off stays paused");
 	assert_eq!(out["toggledOutside"], "armed", "re-enabling resumeOnLeave outside does not resume for an old run");
