@@ -357,6 +357,7 @@ end
 --     portals that land in it (the Wizard's Sanctum's chamber under its tower, #1970; Travel.places)
 --     subzone: AreaTable id for a place whose heightless goals are on its floor. With no known floor, the
 --     player's live subzone identifies it (Rohashi Spires, #1766).
+--     openTo: an adjacent zone that shares open ground with this area alone, like the swamp and its coast.
 -- Calls merge; an id seen before is skipped.
 function Nav.RegisterCrossings(d)
 	if type(d) ~= "table" then return end
@@ -415,6 +416,10 @@ function Nav.RegisterCrossings(d)
 			if type(a.zmin) == "number" and type(a.zmax) == "number" then
 				e.zmin, e.zmax, e.subzone, e.target = a.zmin, a.zmax, a.subzone, a.target == true or nil
 				Travel.places[a.id] = e
+			elseif type(a.openTo) == "number" and a.openTo ~= a.map then
+				openPair[a.id] = { [a.openTo] = true }
+				openPair[a.openTo] = openPair[a.openTo] or {}
+				openPair[a.openTo][a.id] = true
 			end
 			list[#list + 1] = e
 		end
@@ -432,11 +437,13 @@ function Travel.CrossingCounts()
 	local list = {}
 	for c in pairs(covered) do list[#list + 1] = c end
 	table.sort(list)
-	local pairsN = 0
+	local pairsN, counted = 0, {}
 	for a, to in pairs(openPair) do
 		for b in pairs(to) do
-			if a < b or not (openPair[b] and openPair[b][a]) then pairsN = pairsN + 1 end
+			-- Area ids are strings, zone ids numbers. Count a two-way link on its first visit.
+			if not (counted[b] and openPair[b][a]) then pairsN = pairsN + 1 end
 		end
+		counted[a] = true
 	end
 	return list, #crossEnds / 2, pairsN, #chains
 end
@@ -654,7 +661,7 @@ local function inner(z, o)
 	if ot > ob then ot, ob = ob, ot end
 	return zl >= ol and zr <= orr and zt >= ot and zb <= ob
 end
-local function mapZoneOf(map, c, wx, wy, target)
+local function mapZoneOf(map, c, wx, wy, target, tz)
 	if map then
 		local z = zoneInfo[map]
 		if z and z.c == c then
@@ -663,10 +670,14 @@ local function mapZoneOf(map, c, wx, wy, target)
 			local at = D and D.ZoneAt and D.ZoneAt(c, wx, wy)
 			local o = at and at ~= map and zoneInfo[at]
 			if not o or o.c ~= c or inner(z, o) or not Travel.InBox(o, wx, wy) then return map end
-			if not ((openPair[map] and openPair[map][at]) or (openPair[at] and openPair[at][map])) then
+			-- Only move a target from its own map to the walking maps' zone when its map has a direct way into that
+			-- zone (an open border or a traversable crossing from map into at): Palemane Rock cave in Mulgore (1412)
+			-- lies under Shen'dralas (2652), which only drops one-way into Mulgore, so moving it there routed level 13
+			-- players through Desolace (#5852).
+			if not (openPair[map] and openPair[map][at]) then
 				local joined = false
 				for _, e in ipairs(crossEnds) do
-					if e.map == map and e.partner and e.partner.map == at then
+					if not e.noCross and e.map == map and e.partner and e.partner.map == at then
 						joined = true
 						break
 					end
@@ -680,6 +691,35 @@ local function mapZoneOf(map, c, wx, wy, target)
 			for dx = -34, 34, 34 do
 				for dy = -34, 34, 34 do
 					if (dx ~= 0 or dy ~= 0) and D.ZoneAt(c, wx + dx, wy + dy) == map then return map end
+				end
+			end
+			-- When the walking maps' cluster is already decoded, never let the 2D top-surface ZoneAt move an
+			-- underground cave/mine target beneath a neighbour's mountain ridge (e.g. Uldaman cave at z 220 under Loch
+			-- Modan's ridge at 424, or Hillsbrad's Yeti Cave under Alterac), nor a heightless ground target beneath a
+			-- lift city (e.g. Mulgore ground below Thunder Bluff's bluff).
+			local P = Nav.Path
+			if P and P.SurfacesLoaded then
+				local buf = Travel.zoneSurf or {}
+				Travel.zoneSurf = buf
+				local n = P.SurfacesLoaded(c, wx, wy, buf)
+				if n and n > 0 then
+					local lo, hi = buf[1], buf[1]
+					for i = 2, n do
+						local v = buf[i]
+						if v < lo then lo = v end
+						if v > hi then hi = v end
+					end
+					if n > 1 and ((type(tz) == "number" and hi - tz >= 15) or (tz == nil and hi - lo >= 25)) then
+						return map
+					end
+					if tz == nil then
+						local city = Travel.LiftCity(c, wx, wy, at)
+						if city and city.ground == map and city.map == at then
+							if (city.above and hi <= city.middle) or (not city.above and lo >= city.middle) then
+								return map
+							end
+						end
+					end
 				end
 			end
 			return at
@@ -757,7 +797,7 @@ function Travel.LiftSide(c, wx, wy, z, map)
 end
 -- sideZ: the height Travel.LiftSide sides the point by when it is not z (false: none).
 function Travel.ZoneOf(map, c, wx, wy, target, z, area, sideZ)
-	local zone = mapZoneOf(map, c, wx, wy, target)
+	local zone = mapZoneOf(map, c, wx, wy, target, z)
 	if sideZ == nil then sideZ = z end
 	local side = zone and Travel.LiftSide(c, wx, wy, sideZ or nil, zone)
 	if side and zoneInfo[side] then zone = side end
@@ -1597,14 +1637,16 @@ local function planBody(p, S)
 	-- lowest (p.z, or each of p.floors): at the Ruins of Lordaeron's portal, on
 	-- the Undercity's map above the city, the route went down the Undervator and
 	-- back up the south lift to the portal a few yards away (#2516).
-	local nearCross
+	local hooks = p.walkHooks
+	if hooks and #hooks == 0 then hooks = nil end
+	local nearCross, crossDirect
+	local startMeasured = walkCost ~= nil and tw[1] ~= nil and ty[1] ~= nil
 	local nearProbe = type(p.nearProbe) == "table" and p.nearProbe or nil
 	local nearReach = p.nearWalk or (nearProbe and nearProbe.reach)
-	if type(nearReach) == "number" and zoned and not nw[1] and not sealed(1) and not sealed(2) and vc[1] == vc[2] and not zonesWalk(vzone[1], vzone[2])
-		and zoneInfo[vzone[1]] and zoneInfo[vzone[2]] then
-		local d = yards(vc[1], vx[1], vy[1], vc[2], vx[2], vy[2])
-		if d < nearReach then nearCross = d * walkRate end
-		for _, ch in ipairs(nearCross and chains or {}) do
+	if zoned and not nw[1] and not sealed(1) and not sealed(2) and vc[1] == vc[2] and not zonesWalk(vzone[1], vzone[2])
+		and zoneInfo[vzone[1]] and zoneInfo[vzone[2]] and (type(nearReach) == "number" or startMeasured) then
+		local blocked = false
+		for _, ch in ipairs(chains) do
 			local a, b, low = false, false, nil
 			for _, nd in ipairs(ch.nodes) do
 				local z = chainV[nd] and vzone[chainV[nd]]
@@ -1617,9 +1659,17 @@ local function planBody(p, S)
 					if f - low <= 20 then above = false end
 				end
 			end
-			if a and b and not above then nearCross = nil end
+			if a and b and not above then blocked = true; break end
 		end
-		if nearCross and not p.nearWalk then nearProbe.yards, nearCross = d, nil end
+		if not blocked then
+			if type(nearReach) == "number" then
+				local d = yards(vc[1], vx[1], vy[1], vc[2], vx[2], vy[2])
+				if d < nearReach then
+					if p.nearWalk then nearCross = d * walkRate else nearProbe.yards = d end
+				end
+			end
+			if startMeasured and not hooks then crossDirect = true end
+		end
 	end
 
 	-- Dijkstra with a binary heap (lazy deletion), ordered by cost; tm = real seconds.
@@ -1738,8 +1788,6 @@ local function planBody(p, S)
 	-- A walk from u to v: `cost` seconds to the search, `secs` real seconds.
 	-- The walk cost hooks (p.walkHooks, Travel.WalkCostHook) may scale the
 	-- cost; the time stays.
-	local hooks = p.walkHooks
-	if hooks and #hooks == 0 then hooks = nil end
 	local hookWalk = hooks and { from = {}, to = {} }
 	local function walk(u, v, cost, secs, du, tu)
 		if p.work then p.work() end
@@ -2028,22 +2076,69 @@ local function planBody(p, S)
 	end
 	if S then S.nt = nt end
 	if kept and not goal then dist, tm, prev, via, goal = kept[1], kept[2], kept[3], kept[4], kept[5] end
-	if not goal then return nil, "unreachable" end
 
 	-- Vertex chain, start first, with each arrival's move (cvia) and time (ctm): a vertex may be passed twice, in two
 	-- arrivals.
-	local chain, cvia, ctm = {}, {}, {}
-	local v = goal
-	while v do
-		local k = #chain + 1
-		chain[k], cvia[k], ctm[k] = (v - 1) % n + 1, via[v], tm[v]
-		v = prev[v]
+	local chain, cvia, ctm
+	if crossDirect then
+		-- The walking engine proved a direct walk or swim from the player to the target across a closed zone border
+		-- (#6004: Lordamere Lake / Dawning Isles to Tirisfal instead of detouring to Silverpine's road crossing).
+		-- Bypass an all-foot crossing detour (no flight, ride, hearth, teleport, chain or lift) whose legs detour off
+		-- the straight line and are longer in yards than that direct walk — or an unreachable/dearer non-chain route —
+		-- so a short swim across wins over unmeasured straight-line crossing legs that ignore water.
+		local directCost = tw[1] / speed
+		local takeDirect = not goal
+		if goal then
+			local allCross, keepRoute, crossYards, straightCross = true, false, 0, 0
+			local u0 = goal
+			while u0 do
+				local u = (u0 - 1) % n + 1
+				local pr = prev[u0]
+				if pr then
+					local pu = (pr - 1) % n + 1
+					if via[u0] ~= WALK then allCross = false end
+					local k = vkind[u]
+					if k == CHAIN or k == DARK then keepRoute, allCross = true, false end
+					if k == CROSS and ((vkind[pu] == CROSS and vref[pu].partner == vref[u]) or (pu == 1 and onCross[u])) then
+						local za, zb = vref[u].partner.z, vref[u].z
+						if za and zb and (za - zb >= 20 or zb - za >= 20) then keepRoute, allCross = true, false end
+					end
+					if u ~= 2 and k ~= CROSS and k ~= PATH then allCross = false end
+					if allCross then
+						local seg = yards(vc[pu], vx[pu], vy[pu], vc[u], vx[u], vy[u])
+						straightCross = straightCross + seg
+						crossYards = crossYards + ((u == 2 and ty[pu]) or seg)
+					end
+				end
+				u0 = pr
+			end
+			if allCross then
+				if straightCross > yards(vc[1], vx[1], vy[1], vc[2], vx[2], vy[2]) + 100 and ty[1] < crossYards then
+					takeDirect = true
+				end
+			elseif not keepRoute and directCost < dist[goal] then
+				takeDirect = true
+			end
+		end
+		if takeDirect then
+			chain, cvia, ctm = { 1, 2 }, { nil, WALK }, { 0, ty[1] / speed }
+		end
 	end
-	for i = 1, floor(#chain / 2) do
-		local j = #chain - i + 1
-		chain[i], chain[j] = chain[j], chain[i]
-		cvia[i], cvia[j] = cvia[j], cvia[i]
-		ctm[i], ctm[j] = ctm[j], ctm[i]
+	if not chain then
+		if not goal then return nil, "unreachable" end
+		chain, cvia, ctm = {}, {}, {}
+		local v = goal
+		while v do
+			local k = #chain + 1
+			chain[k], cvia[k], ctm[k] = (v - 1) % n + 1, via[v], tm[v]
+			v = prev[v]
+		end
+		for i = 1, floor(#chain / 2) do
+			local j = #chain - i + 1
+			chain[i], chain[j] = chain[j], chain[i]
+			cvia[i], cvia[j] = cvia[j], cvia[i]
+			ctm[i], ctm[j] = ctm[j], ctm[i]
+		end
 	end
 
 	local function isWaypoint(w)

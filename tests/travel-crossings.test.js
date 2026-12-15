@@ -611,6 +611,10 @@ test('Blasted Lands coastal strip area matches TravelData.lua and overland route
 		{ ...readFix('map-frames.json').era, 1419: blasted, 1435: swamp },
 		{ ...readFix('zones.json'), 1419: { name: 'Blasted Lands', type: 3 }, 1435: { name: 'Swamp of Sorrows', type: 3 } },
 	);
+	for (const override of [{ openTo: 1419 }, { openTo: -1 }, { z: { min: 1, max: 10 } }]) {
+		const invalid = validateCrossings({ schema: 1, areas: [{ ...coast, ...override }] }, f);
+		assert.ok(invalid.errors.some((s) => s.includes('openTo')));
+	}
 	const set = validateCrossings({ schema: 1, areas: [coast] }, f);
 	assert.deepEqual(set.errors, []);
 	const generated = crossingsLua(set, f, { complete: true, live: {} }).find((line) => line.includes('id = "misty-reed-strand-coast"'));
@@ -639,6 +643,8 @@ test('Blasted Lands coastal strip area matches TravelData.lua and overland route
 		emit({
 			serpent = legs({ map = 1419, wx = -11417.1, wy = -3455.7 }, swampTarget),
 			nethergarde = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, swampTarget),
+			toSwamp = legs({ map = 1419, wx = -10894.6, wy = -3645.0 }, swampTarget),
+			coastFromKeep = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, marshCoast),
 			fromSwamp = legs({ map = 1435, wx = -10457, wy = -3279.2 }, marshCoast),
 			coastZone = N.travel.ZoneOf(1419, 0, -10894.5, -3639.9),
 			nethergardeZone = N.travel.ZoneOf(1419, 0, -11112.2, -3435.7),
@@ -646,7 +652,9 @@ test('Blasted Lands coastal strip area matches TravelData.lua and overland route
 	` });
 	assert.deepEqual(out.serpent, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
 	assert.deepEqual(out.nethergarde, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
-	assert.deepEqual(out.fromSwamp, ['walk', 'swamp-of-sorrows--blasted-lands-misty-reed-strand', 'walk']);
+	assert.deepEqual(out.fromSwamp, ['walk']);
+	assert.deepEqual(out.toSwamp, ['walk']);
+	assert.deepEqual(out.coastFromKeep, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
 	assert.equal(out.coastZone, 'misty-reed-strand-coast');
 	assert.equal(out.nethergardeZone, 1419);
 });

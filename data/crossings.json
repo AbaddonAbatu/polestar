@@ -414,16 +414,17 @@
 		},
 		{
 			"id": "carbonite-loch-modan--wetlands",
+			"source": "The Wetlands-Loch Modan zone border inside the upper Dun Algaz tunnel (the old ends spanned 598 yd across both tunnels and the switchback, forcing a hand-made straight line through mountain walls and looping players climbing the switchback, #5774/#5399/#5733); ends from Polestar's walking maps where ZoneAt turns from 1437 to 1432 (world -4548,-2698 in Wetlands; -4615,-2698 in Loch Modan)",
 			"a": {
 				"map": 1432,
-				"x": 25.57,
-				"y": 10.47,
+				"x": 25.53,
+				"y": 6.93,
 				"radius": 30
 			},
 			"b": {
 				"map": 1437,
-				"x": 53.97,
-				"y": 70.33,
+				"x": 55.82,
+				"y": 87.08,
 				"radius": 30
 			}
 		},
@@ -879,22 +880,6 @@
 			}
 		},
 		{
-			"id": "western-plaguelands--eastern-plaguelands-north",
-			"source": "Warcraft Wiki's Western and Eastern Plaguelands (Classic), adjacent regions: by foot; this crossing of the Thondroril is where Leffe's navigation maps and the walking grid from the client's geometry cross the edge",
-			"a": {
-				"map": 1422,
-				"x": 69.99,
-				"y": 16.98,
-				"radius": 30
-			},
-			"b": {
-				"map": 1423,
-				"x": 11.33,
-				"y": 34.6,
-				"radius": 30
-			}
-		},
-		{
 			"id": "orgrimmar--ashenvale-west-gate",
 			"source": "Orgrimmar's west gate onto the Southfury River (Warcraft Wiki's Durotar (Classic): Azshara along the river); the place is where Leffe's navigation maps and the walking grid from the client's geometry cross the edge",
 			"a": {
@@ -991,22 +976,6 @@
 				"x": 68.48,
 				"y": 97.31,
 				"radius": 15
-			}
-		},
-		{
-			"id": "swamp-of-sorrows--blasted-lands-misty-reed-strand",
-			"source": "The west end of the Misty Reed Strand, where the walking maps' zone field turns from the Swamp of Sorrows to the Blasted Lands along the shore (sampled every 20 yd: the border runs north-south about 25-40 yd east of the Marsh Flesheaters' spot, Swamp of Sorrows 62.00,83.30); the ends are its two sides on the strand (world -10894.6,-3700.1 in the Swamp; -10894.5,-3639.9 on the Blasted Lands side, #4515)",
-			"a": {
-				"map": 1435,
-				"x": 64.4,
-				"y": 83.3,
-				"radius": 30
-			},
-			"b": {
-				"map": 1419,
-				"x": 71.59,
-				"y": 14.68,
-				"radius": 30
 			}
 		},
 		{
@@ -1133,7 +1102,7 @@
 			"id": "undercity-south-lift",
 			"name": "Undercity",
 			"open": "both",
-			"note": "Polestar's fixed way in and out of the Undercity, by its south lift: the nodes follow Fitz's own walk (2026-10-23), their heights from Polestar's walking grid. The three nodes after the Ruins mouth cover the courtyard and gate the client already calls the Undercity (map 1458), so a player there is on the way out, not routed down and back up (Fitz, 2026-10-25). The courtyard's node is alone: no floor of the city lies under it, so with real paths off (no floor known) a player there is held too (#2224)",
+			"note": "Polestar's fixed way in and out of the Undercity, by its south lift: the nodes follow recorded walk nodes, their heights from Polestar's walking grid. The three nodes after the Ruins mouth cover the courtyard and gate the client already calls the Undercity (map 1458), so a player there is on the way out, not routed down and back up (Fitz, 2026-10-25). The courtyard's node is alone: no floor of the city lies under it, so with real paths off (no floor known) a player there is held too (#2224). The throne-room node (66.5, 28.6) closes the 79-yard gap between nodes 5 and 6 so a player in the Ruins throne room is held by the chain instead of sent down and up the lift (#5154)",
 			"nodes": [
 				{
 					"map": 1420,
@@ -1170,6 +1139,13 @@
 					"y": 22.61,
 					"z": 64,
 					"radius": 12
+				},
+				{
+					"map": 1458,
+					"x": 66.5,
+					"y": 28.6,
+					"z": 63,
+					"radius": 15
 				},
 				{
 					"map": 1458,
@@ -1431,8 +1407,9 @@
 			"id": "misty-reed-strand-coast",
 			"name": "Misty Reed Strand",
 			"map": 1419,
+			"openTo": 1435,
 			"box": { "x1": 70.0, "y1": 0.0, "x2": 100.0, "y2": 26.5 },
-			"note": "The coastal strip on the Swamp of Sorrows side east of Nethergarde Keep's cliffs: the walking maps tag these shores as Blasted Lands (1419), including the Blasted Lands end of swamp-of-sorrows--blasted-lands-misty-reed-strand (71.59, 14.68; #4515), while cliffs cut them off from mainland Blasted Lands. Isolating the strip keeps swamp-side routes walking across the beach while overland travel from Nethergarde Keep and Serpent's Coil uses the road pass near Stonard (#6481, #6444)."
+			"note": "The coast on the Blasted Lands map is open to the Swamp of Sorrows. Walk across the swamp to the shore (#4515), leaving the road pass near Stonard as the way from Nethergarde Keep and Serpent's Coil (#6481, #6444). The former crossing led onto the ridge (#6326)."
 		},
 		{
 			"id": "xylems-tower",
