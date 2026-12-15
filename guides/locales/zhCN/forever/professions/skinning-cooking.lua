@@ -279,7 +279,7 @@ return {
 
 	-- Step 71: Buy 28 Hot Spices
 	-- {item:2692} Hot Spices
-	["Buy 28 {item:2692}"] = "",
+	["Buy 28 {item:2692}"] = "购买{item:2692} ×28",
 	-- {spell:3398} Hot Lion Chops
 	["For 28 {spell:3398}."] = "用于制作 28 份{spell:3398}。",
 
@@ -422,7 +422,7 @@ return {
 
 	-- Step 105: Buy 172 Soothing Spices
 	-- {item:3713} Soothing Spices
-	["Buy 172 {item:3713}"] = "",
+	["Buy 172 {item:3713}"] = "购买{item:3713} ×172",
 	-- plural, as words: Monster Omelets = {item:12218} Monster Omelet
 	["For 86 Monster Omelets."] = "用于制作 86 份怪物煎蛋卷。",
 

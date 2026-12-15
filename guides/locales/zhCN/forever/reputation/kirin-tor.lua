@@ -38,7 +38,7 @@ return {
 	["{item:251961}, from the {npc:246020}"] = "{item:251961}，来自{npc:246020}",
 
 	-- Step 5: Back to Modera's image
-	["Back to Modera's image"] = "返回大法师茉德拉的影像的影像处",
+	["Back to Modera's image"] = "回到大法师茉德拉的影像处",
 
 	-- Step 6: Archmage Celindra
 	-- {npc:252085} Archmage Celindra · {area:279} Dalaran

@@ -80,7 +80,7 @@ return {
 	-- {npc:3429} Thork
 	["{npc:3429}'s supply crates"] = "{npc:3429}的补给箱",
 	-- plural, as words: Razormane Flesheaters = {npc:267308} Razormane Flesheater
-	["With your group: the supply crates sit at the camp's eastern end. Careful: Razormane Flesheaters and Berserkers (18-19) are elites; they stand beside the crates."] = "和你的队伍一起：补给箱在营地东端。小心：钢鬃食肉者（{npc:267308}）和狂战士（18-19）是精英；它们站在箱子旁边。",
+	["With your group: the supply crates sit at the camp's eastern end. Careful: Razormane Flesheaters and Berserkers (18-19) are elites; they stand beside the crates."] = "组队前往营地东端，补给箱就在那里。小心箱子旁的{npc:267308}和狂战士，都是 18-19 级的精英。",
 
 	-- Step 15: Far Watch Post: The Demon Seed
 	-- {quest:924} The Demon Seed · {npc:3521} Ak'Zeloth · {area:379} Far Watch Post
@@ -178,7 +178,7 @@ return {
 	-- Step 39: The Barrens: kill these as you meet them
 	-- {npc:3389} Regthar Deathgate · {npc:3394} Barak Kodobane · {quest:4021} Counterattack! · {npc:9456} Warlord Krom'zar
 	-- plural, as words: Laden Mushrooms = {object:3640} Laden Mushroom · Kolkar Invaders = {npc:9524} Kolkar Invader
-	["The pools lie just north of {npc:3389}. Walk into the water to explore them; the Laden Mushrooms for Helbrim grow around them. Kill every Kolkar you pass for bracers. {npc:3394} stands in the Kolkar camp west of the pools.\nCareful: the Kolkar stand in packs around their camp west of the pools, and the Stormers cast from range: pull them one at a time from the edge. When anyone starts {npc:3389}'s {quest:4021}, Kolkar Invaders (16-17) and {npc:9456} (20, elite) charge his watch post: keep away from it until the attack is over."] = "水池就在{npc:3389}以北。走进水里探索它们；赫布瑞姆要的饱满的蘑菇（{object:3640}）长在周围。经过的每个科卡尔都杀掉，收集护腕。{npc:3394}站在水池以西的科卡尔营地里。\n小心：科卡尔成群站在水池以西的营地周围，风暴召唤者会远程施法：从边缘一次拉一只。当有人开始{npc:3389}的{quest:4021}时，科卡尔入侵者（{npc:9524}，16-17）和{npc:9456}（20，精英）会冲向他的哨所：攻击结束前离远点。",
+	["The pools lie just north of {npc:3389}. Walk into the water to explore them; the Laden Mushrooms for Helbrim grow around them. Kill every Kolkar you pass for bracers. {npc:3394} stands in the Kolkar camp west of the pools.\nCareful: the Kolkar stand in packs around their camp west of the pools, and the Stormers cast from range: pull them one at a time from the edge. When anyone starts {npc:3389}'s {quest:4021}, Kolkar Invaders (16-17) and {npc:9456} (20, elite) charge his watch post: keep away from it until the attack is over."] = "{npc:3389}以北就是水池。下水探索，顺便在池边采集赫布瑞姆要的{object:3640}。沿途击杀科卡尔，收集护腕。{npc:3394}就在水池以西的科卡尔营地里。\n小心，营地周围的科卡尔成群出没，风暴召唤者还会远程施法。先从外围一只只引过来打。有人在{npc:3389}处接取“{quest:4021}”后，{npc:9524}（16-17级）和{npc:9456}（20级精英）会冲向他的哨所。等进攻结束再靠近。",
 
 	-- Step 40: Regthar Deathgate
 	-- {npc:3389} Regthar Deathgate · {npc:3395} Verog the Dervish · {area:388} Stagnant Oasis
@@ -242,7 +242,7 @@ return {
 	["Finish the Raptor Heads"] = "收集完迅猛龙头",
 	-- {quest:881} Echeyakee
 	-- plural, as words: Sunscale Screechers = {npc:3255} Sunscale Screecher
-	["Still short of twelve? Sunscale Screechers are thickest on the open plains just north of {quest:881}'s lair: finish there, then head back south-west to the Crossroads, keeping west of the Razormane camp."] = "还差十二个？日鳞尖啸者（{npc:3255}）在{quest:881}巢穴以北的开阔平原上最多：在那里补齐，然后向西南回到十字路口，保持在钢鬃营地以西。",
+	["Still short of twelve? Sunscale Screechers are thickest on the open plains just north of {quest:881}'s lair: finish there, then head back south-west to the Crossroads, keeping west of the Razormane camp."] = "还没集齐 12 个“迅猛龙的头颅”？{quest:881}巢穴正北的开阔平原上有很多{npc:3255}。在这里补齐，再从钢鬃营地西侧向西南返回十字路口。",
 
 	-- Step 55: The Crossroads
 	-- {npc:3464} Gazrog · {npc:3338} Sergra Darkthorn · {npc:3449} Darsok Swiftdagger · {npc:3429} Thork
