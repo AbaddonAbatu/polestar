@@ -4830,25 +4830,68 @@ function Travel.Inside(pc, px, py)
 	return nil
 end
 
--- Observe portals to identify places the client cannot identify by subzone. A portal moves the player JUMP yards
--- or more between two of the arrow's samples (20 a second), faster than any mount (FAST), onto its landing
--- (within LAND yards: the game puts them on
--- the spot): the landing of a portal into a place puts them in it, the landing of one out of it takes them out. A
--- class teleport's landing in a place puts them in it too (Teleport: Stormwind, in the Wizard's Sanctum's chamber,
--- #4992). Any other step (a Mage's Blink in the chamber, the top room's floor round the portal) changes nothing;
--- walking out of the place's box takes them out (a hearth, a death). A sample after a GAP (the arrow hidden) only
--- starts again.
+-- Without a height, approach walks can still precede the portal even at its entrance.
+-- Find the next action once per route change.
+function Travel.NextPortal()
+	local s = Travel.seen
+	if s.version ~= Travel.version then
+		s.version, s.nextPortal = Travel.version, nil
+		for i = ci, legs and #legs or 0 do
+			local leg = legs[i]
+			if leg.kind ~= "walk" then
+				if leg.kind == "portal" and leg.place ~= nil then s.nextPortal = leg end
+				break
+			end
+		end
+	end
+	return s.nextPortal
+end
+
+function Travel.PortalFloor(p, z)
+	return not z or not p.z or math.abs(z - p.z) <= DECK_DZ
+end
+
+-- A loading screen can separate the two samples by seconds. At the expected landing a matching
+-- floor or a jump too fast to walk or ride confirms the crossing. Where the floors overlap and
+-- the movement could be a walk, wait for the area change at the exact landing (either event order).
+-- The first sample elsewhere discards the departure.
+function Travel.PortalLanding(leg, pc, px, py, now, zone, jump, land)
+	local s = Travel.seen
+	if s.portal ~= leg.transport or s.target ~= Nav.GetTarget() or now - s.t > s.portal.seconds then return end
+	local b = leg.transport.b
+	local off = yards(pc, px, py, b.c, b.wx, b.wy)
+	if off > FLAT_ARRIVE then return end
+	local d = yards(pc, px, py, s.c, s.x, s.y)
+	if d < jump then return end
+	local z = Travel.ObservedFloor(pc)
+	if not Travel.PortalFloor(b, z) then return end
+	if not (z and b.z) then
+		if off >= d then return end
+		if d <= MAX_SPEED * (now - s.t) then
+			if off > land then return end
+			if not zone then return "waiting" end
+		end
+	end
+	Travel.place = leg.place or nil
+	return "landed"
+end
+
+-- Unplanned portals and class teleports still need a fast jump onto their landing (#1970, #4992).
 -- -> true when the place changed.
-function Travel.Placed(pc, px, py)
+function Travel.Placed(pc, px, py, zone)
 	local JUMP, FAST, LAND, GAP = 3, 40, 2, 1
 	local s, now, was = Travel.seen, GetTime(), Travel.place
-	if s.c == pc and now - s.t <= GAP then
+	local leg = Travel.NextPortal()
+	local landing = leg and s.portal and Travel.PortalLanding(leg, pc, px, py, now, zone, JUMP, LAND)
+	if landing == "waiting" then return false end
+	if not landing and s.c == pc and now - s.t <= GAP then
 		local d = yards(pc, px, py, s.c, s.x, s.y)
 		-- (Two samples at one time that lie yards apart: a step in no time at all.)
 		if d >= JUMP and (now <= s.t or d / (now - s.t) >= FAST) then
+			local z = Travel.ObservedFloor(pc)
 			for _, t in ipairs(portals) do
 				local a, b = t.a, t.b
-				if b.c == pc and yards(pc, px, py, b.c, b.wx, b.wy) <= LAND then
+				if b.c == pc and yards(pc, px, py, b.c, b.wx, b.wy) <= LAND and Travel.PortalFloor(b, z) then
 					local into = Travel.ZoneOf(b.map, b.c, b.wx, b.wy, nil, b.z, b.area)
 					if Travel.places[into] then
 						Travel.place = into
@@ -4861,7 +4904,7 @@ function Travel.Placed(pc, px, py)
 			local landings = X and X.Landings and X.Landings()
 			for i = 1, landings and #landings or 0 do
 				local b = landings[i]
-				if b.c == pc and yards(pc, px, py, b.c, b.wx, b.wy) <= LAND then
+				if b.c == pc and yards(pc, px, py, b.c, b.wx, b.wy) <= LAND and Travel.PortalFloor(b, z) then
 					local into = Travel.ZoneOf(b.map, b.c, b.wx, b.wy, nil, b.z, b.area)
 					if Travel.places[into] then Travel.place = into end
 				end
@@ -4869,9 +4912,25 @@ function Travel.Placed(pc, px, py)
 		end
 	end
 	s.c, s.x, s.y, s.t = pc, px, py, now
+	s.portal, s.target = nil, nil
+	if leg and not landing then
+		local a = leg.transport.a
+		if yards(pc, px, py, a.c, a.wx, a.wy) <= (leg.transport.npc and FLAT_ARRIVE or LAND)
+			and Travel.PortalFloor(a, Travel.ObservedFloor(pc)) then
+			s.portal, s.target = leg.transport, legsFor
+		end
+	end
 	Travel.Inside(pc, px, py)
 	return Travel.place ~= was
 end
+
+-- onZone can replace the whole route with a single walk before the next arrow sample.
+ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function()
+	local C = ns.Compat
+	if not (Travel.seen.portal and Travel.Active() and C and C.GetPlayerWorldPosition) then return end
+	local pc, px, py = C.GetPlayerWorldPosition()
+	if pc and Travel.Placed(pc, px, py, true) then dirty = true end
+end)
 
 function board.arrived(leg, pc, px, py)
 	local to, placed = leg.to, leg.place
