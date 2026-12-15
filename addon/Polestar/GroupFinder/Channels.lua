@@ -72,32 +72,67 @@ local function hideChannel()
 	end
 end
 
+local pending = {} -- explicit Find and Test requests waiting for channel membership
+local joining, loginJoin
+
+local function resumeRequests()
+	local actions = pending
+	pending = {}
+	for _, action in pairs(actions) do action() end
+end
+
 -- Joins the hidden channel. A custom channel belongs to whoever made it
 -- first, who can set a password on it, ban or kick: then the join fails, and
 -- the finder says why (Channels.OnNotice). A moment later, a line says the
 -- finder could not join, so it never fails unseen.
 function Channels.Join()
-	if Channels.ChannelId() then hideChannel() return end
+	if joining then return end
+	if Channels.ChannelId() then
+		hideChannel()
+		resumeRequests()
+		return
+	end
 	local limit = channelLimit()
 	if channelCount() >= limit then
 		Channels.SetStatus("CHANNEL", "skip", L["all 10 chat channels are full"])
-		ns.Print(L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."], Channels.NAME, limit)
+		ns.Print(L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."], Channels.NAME, limit)
+		resumeRequests()
 		return
 	end
 	local join = JoinTemporaryChannel or JoinChannelByName
-	if not join then return end
+	if not join then resumeRequests() return end
+	local attempt = {}
+	joining = attempt
 	pcall(join, Channels.NAME)
+	if Channels.ChannelId() then resumeRequests() end
 	ns.After(1, hideChannel)
 	ns.After(3, function()
-		if ns.Get("enabled") and not Channels.ChannelId() then
-			if channelCount() >= limit then
-				Channels.SetStatus("CHANNEL", "skip", L["all 10 chat channels are full"])
-				ns.Print(L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."], Channels.NAME, limit)
-			else
-				ns.Print(L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."], Channels.NAME)
-			end
+		if not ns.Get("enabled") then Channels.Leave() return end
+		if joining ~= attempt then return end
+		joining = nil
+		if Channels.ChannelId() then
+			hideChannel()
+		elseif channelCount() >= limit then
+			Channels.SetStatus("CHANNEL", "skip", L["all 10 chat channels are full"])
+			ns.Print(L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."], Channels.NAME, limit)
+		else
+			ns.Print(L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."], Channels.NAME)
 		end
+		resumeRequests()
 	end)
+end
+
+-- Retry membership only for an explicit action. A login join already scheduled
+-- keeps its delay so the game's General and Trade slots still come first.
+function Channels.WaitForJoin(kind, action)
+	if Channels.ChannelId() or channelCount() >= channelLimit() then return false end
+	pending[kind] = action
+	if not loginJoin then Channels.Join() end
+	return true
+end
+
+function Channels.CancelSearch()
+	pending.search = nil
 end
 
 ---------------------------------------------------------------------------
@@ -134,7 +169,13 @@ local said = {}
 -- and the game may not show it, as no chat window lists the hidden channel.
 -- So the finder says it itself, once per SAID_EVERY seconds for the same one.
 function Channels.OnNotice(event, kind, who, ...)
-	if not ns.Get("enabled") or type(kind) ~= "string" or Channels.ROUTINE[kind] then return end
+	if not ns.Get("enabled") or type(kind) ~= "string" then return end
+	if Channels.ROUTINE[kind] then
+		if kind == "YOU_JOINED" and next(pending) and Channels.Names(who, ...) and Channels.ChannelId() then
+			resumeRequests()
+		end
+		return
+	end
 	if not Channels.Names(who, ...) then return end
 	local player = event == "CHAT_MSG_CHANNEL_NOTICE_USER" and type(who) == "string" and who ~= "" and who or nil
 	local key, now = kind .. "|" .. (player or ""), ns.Now()
@@ -183,7 +224,7 @@ end
 -- The channel searches go out on, unless the client refused it.
 function Channels.Best()
 	local s = Channels.status.CHANNEL
-	if s and s.state == "fail" then return nil end
+	if not Channels.ChannelId() or (s and s.state == "fail") then return nil end
 	return "CHANNEL"
 end
 
@@ -222,9 +263,10 @@ end
 
 -- Only when the player asks: the Test button or /polestar finder test.
 local probing = false
-function Channels.Test()
+function Channels.Test(afterJoin)
 	if probing then return end
 	if not ns.Get("enabled") then ns.Print(L["The group finder is off. Turn it on in its panel or in Polestar's settings."]) return end
+	if not afterJoin and Channels.WaitForJoin("test", function() Channels.Test(true) end) then return end
 	Channels.RegisterPrefix()
 	probing = true
 	local text = Protocol.Probe(string.format("%x", math.random(0, 0xfffff)))
@@ -263,10 +305,16 @@ end
 ns.On("ENABLED", function(on)
 	if on then
 		Channels.RegisterPrefix()
+		local scheduled = {}
+		loginJoin = scheduled
 		ns.After(JOIN_DELAY, function()
-			if ns.Get("enabled") then Channels.Join() end
+			if loginJoin == scheduled then
+				loginJoin = nil
+				Channels.Join()
+			end
 		end)
 	else
+		loginJoin, joining, pending = nil, nil, {}
 		Channels.Leave()
 		wipe(Channels.status)
 		ns.Fire("CHANNELS")

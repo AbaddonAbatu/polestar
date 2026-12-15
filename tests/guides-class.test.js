@@ -268,3 +268,21 @@ test('the Dungeon Set 2 rewards are the class\'s set: Deliana\'s and Mokvar\'s p
 		assert.deepEqual(slots.map((s) => [...s][0]), [1, 3, 5, 9, 10, 6, 7, 8], `${g.rel}: helm, shoulders, chest, bracers, gloves, belt, legs, boots`);
 	}
 });
+
+test('every Dungeon Set 2 guide puts Enchanted Leather through the Auction House alongside Darkmoon Faire Lhara (#6243)', () => {
+	assert.equal(SET2.length, 9);
+	for (const g of SET2) {
+		const steps = g.ast.steps.filter((s) => s.title === 'Enchanted Leather');
+		assert.equal(steps.length, 2, `${g.rel}: Alliance and Horde Enchanted Leather steps`);
+		for (const s of steps) {
+			assert.equal(s.zone, undefined, `${g.rel}: does not force Elwynn/Mulgore zone travel`);
+			assert.equal(s.goals[0].verb, 'auction', `${g.rel}: auction first`);
+			assert.equal(s.goals[0].item, 12810);
+			assert.equal(s.goals[0].either, true);
+			assert.equal(s.goals[1].verb, 'buy', `${g.rel}: Lhara as alternative`);
+			assert.equal(s.goals[1].item, 12810);
+			assert.equal(s.goals[1].npc, 14846);
+			assert.equal(s.goals[1].either, true);
+		}
+	}
+});
