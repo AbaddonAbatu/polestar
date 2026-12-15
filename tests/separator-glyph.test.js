@@ -128,7 +128,9 @@ local reusedFace, reusedSize, reusedFlags = l1:GetFont()
 l1:SetText("\\196\\176\\197\\158\\196\\158 Turkish again")
 Polestar.Theme.TipDots(tip)
 local againFace = (l1:GetFont())
-tip:GetScript("OnTooltipCleared")(tip)
+for _, fn in ipairs(tip.hooks.OnTooltipCleared or {}) do
+	fn(tip)
+end
 local clearedFace = (l1:GetFont())
 emit({
 	trFace = trFace, trSize = trSize, trFlags = trFlags, trText = trText,
