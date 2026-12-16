@@ -2675,8 +2675,11 @@ fn target_list_and_button_target_mobs_that_raise_a_talk_objective_6586() {
 		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = 1 } end
 		local talk = { t = "talk", quest = 5211, npc = 11064, npcName = "Darrowshire Spirit", oi = 1 }
 		q.step({ talk })
-		local names, verbs = B.TargetNames()
+		local rawNames, rawVerbs = B.TargetNames()
+		local names, verbs = {}, {}
+		for i, n in ipairs(rawNames) do names[i], verbs[i] = n, rawVerbs[i] end
 		local actKind, actNames = B.StepAction()
+		local actFirst = actNames and actNames[1] or false
 		local gMacro, gName, gKind = B.GuideNameMacro(talk, talk)
 		local rNames = {}
 		for i, r in ipairs(rows()) do rNames[i] = r[1] end
@@ -2699,7 +2702,7 @@ fn target_list_and_button_target_mobs_that_raise_a_talk_objective_6586() {
 			rows = rNames,
 			acc = acc,
 			actKind = actKind,
-			actFirst = actNames and actNames[1] or false,
+			actFirst = actFirst,
 			gName = gName,
 			gKind = gKind,
 			gKill = gMacro and gMacro:find("[noharm]", 1, true) ~= nil or false,
