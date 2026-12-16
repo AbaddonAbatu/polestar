@@ -475,6 +475,16 @@ function Dungeons.WingOf(kind, id)
 	return rec and rec.wing or nil
 end
 
+-- A wing's name as players read it, for "inside Dire Maul (West)" (#6628); nil for a wing with no name here.
+local wingLabels
+function Dungeons.WingLabel(wing)
+	wingLabels = wingLabels or {
+		east = L["East"], west = L["West"], north = L["North"],
+		graveyard = L["Graveyard"], library = L["Library"], armory = L["Armory"], cathedral = L["Cathedral"],
+	}
+	return wing and wingLabels[wing] or nil
+end
+
 function Dungeons.Quests(key, faction)
 	local p = page(key)
 	if not p then return {} end
