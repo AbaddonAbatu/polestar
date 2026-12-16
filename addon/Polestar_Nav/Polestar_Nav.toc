@@ -31,7 +31,10 @@
 Nav\Nav.xml
 Trails\Trails.lua
 Routing\Costs.lua
+Routing\Doorways.lua
 Routing\PathGrid.lua
+Routing\LiftWalk.lua
+Routing\Passages.lua
 Routing\Path.lua
 Routing\PathJobs.lua
 API.lua

@@ -1442,6 +1442,28 @@ function Theme.Media(name)
 	return MEDIA .. "UI\\" .. name
 end
 
+-- True during Feast of Winter Veil (Dec 15 through Jan 2), using the client's
+-- local calendar date. Cached once per session; tests may pass a `{ month, day }`
+-- table or set Theme._winterVeil.
+do
+	local cached
+	local function inWindow(t)
+		return type(t) == "table" and ((t.month == 12 and t.day >= 15) or (t.month == 1 and t.day <= 2)) or false
+	end
+	function Theme.WinterVeil(now)
+		if now ~= nil then return inWindow(now) end
+		if Theme._winterVeil ~= nil then return Theme._winterVeil and true or false end
+		if cached ~= nil then return cached end
+		local fn = date or (os and os.date)
+		if not fn then
+			cached = false
+			return false
+		end
+		cached = inWindow(fn("*t"))
+		return cached
+	end
+end
+
 -- Physical pixels per unit of a region's coordinate space (the screen's
 -- height in pixels over UIParent's in units, times the region's own scale
 -- over UIParent's). -> a number (1 where the client can't say)
