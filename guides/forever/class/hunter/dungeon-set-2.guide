@@ -198,6 +198,7 @@ step Stratholme: the Baron in 45 minutes
   when group 8945
   zone Eastern Plaguelands
   tip Go in by the service entrance (the undead side). The gate behind it starts a 45-minute clock: kill the three ziggurat bosses, Ramstein and the waves after him, and start the fight with Baron Rivendare before the clock runs out (you only need to pull him in time). Then Ysida stands free in his room: talk to her there. The Baron also drops the Beaststalker's Pants you need later.
+  tip Before you leave for Stratholme, bring 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides for Anthion. Take any banked materials out now.
   level 59
   complete 8945 @26.5,10.4 live group 5  -- Ysida Freed
   turnin 8945 @26.5,10.4 live  -- Ysida Harmon, in the Baron's room
@@ -226,6 +227,7 @@ step Anthion Harmon: Anthion's Strange Request
   zone Eastern Plaguelands
   tip Back at the bridge (Ghost Revealer again). His Strange Request is the cloth and leather on your shopping list: 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides; Lhara at the Darkmoon Faire sells Enchanted Leather.
   level 59
+  use 22115 optional @26.1,11.3 map 1423 live
   turnin 8946
   accept 8947
   collect 11371 quest 8947.1 @26.1,11.3 live  -- Dark Iron Bar

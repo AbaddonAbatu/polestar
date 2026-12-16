@@ -1623,3 +1623,16 @@ test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul court
 	assert.deepEqual([collect.x, collect.y], [64.8, 30.0]);
 	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
 });
+
+test('#6598: all Dungeon Set 2 guides offer the Ghost Revealer before returning Proof of Life to Anthion', { skip }, () => {
+	const guides = allGuides().filter((file) => file.endsWith('/dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const handin = goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === 8946);
+		assert.ok(handin, file);
+		const step = handin.step.goals;
+		const reveal = step.find((goal) => goal.t === 'use' && goal.item === 22115);
+		assert.ok(reveal && step.indexOf(reveal) < step.indexOf(handin.goal), file);
+		assert.deepEqual([reveal.map, reveal.x, reveal.y, reveal.f !== 'e'], [1423, 26.1, 11.3, true], file);
+	}
+});
