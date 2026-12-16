@@ -500,8 +500,10 @@ ns.UI.GuideFrame.Part(function(GF)
 			empty.Secondary:SetPoint("TOP", empty, "TOP", 0, y)
 			y = y - empty.Secondary:GetHeight()
 		end
-		-- The quiet links, 20px each (more when one wraps): the skips, the
-		-- quests no guide of the route uses, the guide menu.
+		-- The quiet links, 20px each (more when one wraps): the resume link,
+		-- the skips, the quests no guide of the route uses, the guide menu.
+		local resume = pn and pn.resume and pn.resume()
+		if resume and resume:IsShown() then y = y - placeLink(resume, y, cw) end
 		local skips = pn and pn.skips()
 		if skips and skips:IsShown() then y = y - placeLink(skips, y, cw) end
 		if empty.Stray:IsShown() then y = y - placeLink(empty.Stray, y, cw) end

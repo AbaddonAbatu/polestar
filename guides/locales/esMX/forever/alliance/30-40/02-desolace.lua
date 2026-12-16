@@ -16,51 +16,51 @@ return {
 	-- {npc:221269} Maseara Autumnmoon · {quest:98418} Shared Fury · {area:429} Xavian
 	["{npc:221269}: {quest:98418}, at {area:429} just west"] = "",
 
-	-- Step 3: Xavian: Branch of Cenarius & Shared Fury
+	-- Step 3: Talrendis Point
+	-- {zone:1447} Azshara · {area:3137} Talrendis Point · {zone:1440} Ashenvale
+	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long trip across {zone:1440} on the {zone:1447} visit at 46+."] = "",
+
+	-- Step 4: Xavian: Branch of Cenarius & Shared Fury
 	-- {area:429} Xavian · {npc:3920} Anilia · {npc:4619} Geltharis · {item:5461} Branch of Cenarius
 	["West into the satyr camp of {area:429}: {npc:3920} stands at its centre. {npc:4619} (32) holds the {item:5461} in the north of the camp, right among the {area:429} satyrs (28-30)."] = "",
 	-- {item:5461} Branch of Cenarius · {npc:4619} Geltharis
 	["{item:5461}, from {npc:4619}"] = "",
 
-	-- Step 4: Xavian satyrs
+	-- Step 5: Xavian satyrs
 	-- {area:429} Xavian
 	["{area:429} satyrs"] = "Sátiros de {area:429}",
 
-	-- Step 5: Dor'Danil Barrow Den
+	-- Step 6: Dor'Danil Barrow Den
 	-- {area:429} Xavian · {area:432} Dor'Danil Barrow Den
 	["South from {area:429} to {area:432}: the three corrupted druids (32) hold the caverns inside."] = "",
 
-	-- Step 6: Forest Song: turn-ins
+	-- Step 7: Forest Song: turn-ins
 	-- {area:2358} Forest Song
 	["{area:2358}: turn-ins"] = "",
 
-	-- Step 7: Maseara Autumnmoon: turn-in
+	-- Step 8: Maseara Autumnmoon: turn-in
 	-- {npc:221269} Maseara Autumnmoon
 	["{npc:221269}: turn-in"] = "",
 
-	-- Step 8: Illiyana
+	-- Step 9: Illiyana
 	-- {area:415} Astranaar · {npc:3901} Illiyana · {area:420} Silverwind Refuge · {item:5461} Branch of Cenarius · {quest:1032} Satyr Slaying!
 	["Follow the road west past {area:415} to {npc:3901}'s camp west of {area:420} to hand in the {item:5461} and take {quest:1032}."] = "",
 	-- {quest:1032} Satyr Slaying! · {area:428} Night Run
 	["{quest:1032}: Felmusk satyrs at {area:428} along the road east"] = "",
 
-	-- Step 9: Night Run: Satyr Slaying!
+	-- Step 10: Night Run: Satyr Slaying!
 	-- {area:428} Night Run · {item:5481} Satyr Horns · {npc:3901} Illiyana
 	["Head back east to {area:428} south of the road for sixteen {item:5481} from the Felmusk satyrs (25-27), then return to {npc:3901}."] = "",
 
-	-- Step 10: Delgren the Purifier: The Tower of Althalaxx
+	-- Step 11: Delgren the Purifier: The Tower of Althalaxx
 	-- {area:413} Maestra's Post · {quest:981} The Tower of Althalaxx · {npc:3663} Delgren the Purifier
 	["Quick stop north-west at {area:413} to hand {quest:981} back to {npc:3663}."] = "",
 
-	-- Step 11: Heartswood
+	-- Step 12: Heartswood
 	-- {quest:1738} Heartswood · {area:413} Maestra's Post · {area:415} Astranaar · {quest:65602} What Is Love? · {item:190309} Wooden Figurine · {item:190307} Unlit Torch
 	["The {quest:1738} is a glowing tree north of the road to {area:413}, in the hills north-west of {area:415}. For {quest:65602}, the {item:190309} lies in a house among the trees north of {area:413} (26.6,22.0): the {item:190307} on the table outside lights at a campfire, and on the archaeologist's cart it draws the figure in the house away from the figurine upstairs. The road west leads on to Stonetalon."] = "{quest:1738} es un árbol brillante al norte del camino a {area:413}, en las colinas al noroeste de {area:415}. Para {quest:65602}, {item:190309} está en una casa entre los árboles al norte de {area:413} (26.6,22.0): {item:190307}, en la mesa de afuera, se enciende en una fogata, y en el carro del arqueólogo aleja a la figura de la casa de la estatuilla del piso de arriba. El camino al oeste sigue hacia Sierra Espolón.",
 	-- {item:190309} Wooden Figurine · {area:413} Maestra's Post
 	["{item:190309}, north of {area:413}"] = "{item:190309}, al norte de {area:413}",
-
-	-- Step 12: Reclaiming the Charred Vale
-	-- {area:460} Sun Rock Retreat · {area:465} Charred Vale · {area:467} Stonetalon Peak · {zone:1443} Desolace
-	["Follow the road west past {area:460} (Horde) into the {area:465}: clear six each of the Bloodfury Harpies, Ambushers, Slayers and Roguefeathers (23-26), then head north to {area:467} to hand in before heading south into {zone:1443}."] = "",
 
 	-- Step 13: Nijel's Point
 	-- {area:460} Sun Rock Retreat · {area:465} Charred Vale · {zone:1443} Desolace · {area:608} Nijel's Point
@@ -151,14 +151,14 @@ return {
 	-- {area:2407} Kormek's Hut · {npc:11596} Smeed Scrabblescrew · {npc:11438} Bibbly F'utzbuckle · {object:176751} Kodo Bones · {area:596} Kodo Graveyard
 	["{area:2407} stands by the road south of the fortress, on the way to {npc:11596}'s camp. {npc:11438} collects {object:176751}; they lie among the skeletons of the {area:596}, where {npc:11596}'s kodos are."] = "{area:2407} está junto al camino al sur de la fortaleza, de camino al campamento de {npc:11596}. {npc:11438} junta {object:176751}; están entre los esqueletos de {area:596}, donde están los kodos de {npc:11596}.",
 
-	-- Step 28: Smeed Scrabblescrew
+	-- Step 28: Cork Gizelton: Bodyguard for Hire
+	-- {npc:11625} Cork Gizelton · {zone:1443} Desolace · {quest:5821} Bodyguard for Hire · {area:609} Kolkar Village · {npc:11596} Smeed Scrabblescrew
+	["Optional: {npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there on your way south; otherwise skip it rather than waiting."] = "",
+	["Escort Gizelton Caravan past Kolkar Centaur Village"] = "",
+
+	-- Step 29: Smeed Scrabblescrew
 	-- {npc:11596} Smeed Scrabblescrew · {area:609} Kolkar Village · {area:596} Kodo Graveyard
 	["{npc:11596}'s camp is on the road south of {area:609}, by the {area:596}."] = "El campamento de {npc:11596} está en el camino al sur de {area:609}, junto a {area:596}.",
-
-	-- Step 29: Cork Gizelton: Bodyguard for Hire
-	-- {npc:11625} Cork Gizelton · {zone:1443} Desolace · {quest:5821} Bodyguard for Hire · {area:609} Kolkar Village · {npc:11596} Smeed Scrabblescrew
-	["{npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there; otherwise skip this escort rather than waiting for the next loop."] = "",
-	["Escort Gizelton Caravan past Kolkar Centaur Village"] = "",
 
 	-- Step 30: Kodo Bones
 	-- {area:596} Kodo Graveyard · {npc:11438} Bibbly F'utzbuckle · {object:176751} Kodo Bones · {object:417353} Extinguished Campfire · {quest:79229} Highway Robbery
@@ -186,42 +186,31 @@ return {
 	-- Step 34: Magram Village north-west edge
 	-- {area:604} Magram Village
 	["{area:604} north-west edge"] = "",
-	-- {npc:11596} Smeed Scrabblescrew · {area:604} Magram Village
+	-- {npc:11596} Smeed Scrabblescrew · {area:604} Magram Village · {npc:5397} Uthek the Wise · {area:606} Gelkis Village · {zone:1443} Desolace
 	-- plural, as words: Magram Scouts = {npc:4638} Magram Scout · Magram Guardians = {npc:255560} Magram Guardian
-	["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs. Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "",
+	["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs ({npc:5397} takes the hand-in in {area:606} on your next {zone:1443} visit). Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "",
 	-- {quest:1382} Strange Alliance
 	["{quest:1382}: Friendly with Gelkis"] = "",
 
-	-- Step 35: Gelkis Village
-	-- {zone:1443} Desolace · {area:606} Gelkis Village · {npc:5397} Uthek the Wise · {quest:1384} Raid on the Kolkar · {area:609} Kolkar Village
-	["West across southern {zone:1443} to {area:606}: {npc:5397} stands at its centre. Take {quest:1384} for the {area:609} stop next; {npc:5397} takes it back on the south loop (30-40/06b)."] = "",
-	-- {npc:5397} Uthek the Wise
-	-- plural, as words: Crude Charms = {item:6079} Crude Charm
-	["{npc:5397}: Crude Charms from the Kolkar next, turnin on 30-40/06b"] = "",
-
-	-- Step 36: Kolkar Village
-	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:5752} Corporal Melkins · {quest:93224} Carved Centaur Totems · {npc:5396} Captain Pentigast · {npc:5397} Uthek the Wise · {npc:11596} Smeed Scrabblescrew
-	-- plural, as words: Centaur Ears = {item:6067} Centaur Ear · Crude Charms = {item:6079} Crude Charm
+	-- Step 35: Kolkar Village
+	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:5752} Corporal Melkins · {quest:93224} Carved Centaur Totems · {npc:5396} Captain Pentigast · {npc:11596} Smeed Scrabblescrew
+	-- plural, as words: Centaur Ears = {item:6067} Centaur Ear
 	-- was: ["North-east from {npc:11596}'s camp to {area:609}, on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop them too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "Al noreste del campamento de {npc:11596} hasta {area:609}, de camino de vuelta a {area:608}: todos los Kolkar sueltan orejas de centauro para {npc:5752} y {quest:93224} para {npc:5396}. Los Magram al sureste del campamento de {npc:11596} también los sueltan, pero en su aldea hay necrománticos (42-43) y guardianes (39-41): quédate con los Kolkar (30-35)."
-	["North-east to {area:609} on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752}, {quest:93224} for {npc:5396} and Crude Charms for {npc:5397}. The Magram south-east of {npc:11596}'s camp drop ears and totems too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "",
+	["North-east to {area:609} on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop ears and totems too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "",
 
-	-- Step 37: Kormek's Hut
+	-- Step 36: Kormek's Hut
 	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut · {area:35} Booty Bay
 	["North-west from {area:609} back along the road to {area:608}: {npc:11438} waits at {area:2407}. He sends you after the robber to {area:35}, where the next guide ends: keep it."] = "Al noroeste de {area:609}, de vuelta por el camino hasta {area:608}: {npc:11438} espera en {area:2407}. Te manda tras el ladrón hasta {area:35}, donde termina la siguiente guía: guárdala.",
 	-- {npc:11438} Bibbly F'utzbuckle · {area:35} Booty Bay
 	["{npc:11438}: Tokal waits in {area:35}, at the end of the next guide"] = "{npc:11438}: Tokal espera en {area:35}, al final de la siguiente guía",
 
-	-- Step 38: Nijel's Point
-	-- {npc:5638} Kreldig Ungor · {zone:1443} Desolace
-	["{npc:5638}: the satchel lies off the north-west coast, on {zone:1443}'s south loop at the end of 30-40: keep it"] = "{npc:5638}: la mochila está frente a la costa noroeste, en el circuito sur de {zone:1443} al final de 30-40: guárdala",
-
-	-- Step 39: Fly to Auberdine
+	-- Step 38: Fly to Auberdine
 	-- {area:442} Auberdine
 	["Fly to {area:442}"] = "Vuela a {area:442}",
 	-- {area:608} Nijel's Point
 	["{area:608} flight master"] = "Maestro de vuelo de {area:608}",
 
-	-- Step 40: Boat to Stormwind Harbor
+	-- Step 39: Boat to Stormwind Harbor
 	-- {area:17203} Stormwind Harbor
 	["Boat to {area:17203}"] = "Barco al {area:17203}",
 
@@ -247,6 +236,7 @@ return {
 	-- ["{item:190309}, north of {area:413}"] = "{item:190309}, al norte de {area:413}",
 	-- ["{npc:3649}: {item:279915}, from Sylessa in Menethil"] = "{npc:3649}: {item:279915}, de Sylessa en Menethil",
 	-- ["{npc:5638}: the satchel lies off the north-west coast, on the south loop at the end of 30-40 (06-badlands): keep it"] = "{npc:5638}: la mochila está frente a la costa noroeste, en el circuito sur al final de 30-40 (06-badlands): consérvala",
+	-- ["{npc:5638}: the satchel lies off the north-west coast, on {zone:1443}'s south loop at the end of 30-40: keep it"] = "{npc:5638}: la mochila está frente a la costa noroeste, en el circuito sur de {zone:1443} al final de 30-40: guárdala",
 	-- ["{npc:5644} hides inside the Burning Blade's fortress south-west of {area:608}."] = "{npc:5644} se esconde dentro de la fortaleza del Filo Ardiente, al suroeste de {area:608}.",
 	-- ["{object:177787}, beside the chest: keep it, its keys and chest come on {zone:1443}'s south loop at the end of 30-40"] = "{object:177787}, junto al cofre: guárdalo, sus llaves y el cofre vienen en el circuito sur de {zone:1443} al final de 30-40",
 }

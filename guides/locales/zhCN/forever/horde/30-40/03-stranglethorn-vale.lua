@@ -10,7 +10,7 @@ return {
 	-- {area:1637} Orgrimmar
 	["Fly to {area:1637}"] = "飞往{area:1637}",
 	-- {area:2408} Shadowprey Village · {area:1637} Orgrimmar
-	["Fly from {area:2408} to {area:1637}."] = "",
+	["Fly from {area:2408} to {area:1637}."] = "从{area:2408}飞往{area:1637}。",
 
 	-- Step 2: Thunder Bluff
 	-- {area:2408} Shadowprey Village · {area:1638} Thunder Bluff · {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {zone:1454} Orgrimmar
@@ -31,7 +31,7 @@ return {
 	["{zone:1454} trainers"] = "{zone:1454}训练师",
 	["Train while you are in the city."] = "趁在城里先训练。",
 	-- {npc:3354} Sorek · {object:172958} Valley of Honor · {area:720} Fray Island
-	["{npc:3354}, {object:172958}: for {area:720} in 30-40/04 (offered from level 30)"] = "",
+	["{npc:3354}, {object:172958}: for {area:720} in 30-40/04 (offered from level 30)"] = "到{object:172958}找{npc:3354}接任务（30级起可接），在《尘泥沼泽与凄凉之地》篇前往{area:720}",
 
 	-- Step 6: Fly to Ratchet
 	-- {area:392} Ratchet
@@ -51,7 +51,7 @@ return {
 	-- {quest:1111} Wharfmaster Dizzywig
 	["{quest:1111}, on the docks"] = "{quest:1111}：在码头上",
 	-- {quest:1111} Wharfmaster Dizzywig · {quest:1112} Parts for Kravel · {area:2240} Mirage Raceway
-	["{quest:1111}: {quest:1112}, handed in on the {area:2240} stop in 30-40/04"] = "",
+	["{quest:1111}: {quest:1112}, handed in on the {area:2240} stop in 30-40/04"] = "向{quest:1111}接取“{quest:1112}”，在《尘泥沼泽与凄凉之地》篇途经{area:2240}时交任务",
 
 	-- Step 8: Boat to Booty Bay
 	-- {area:35} Booty Bay
@@ -59,11 +59,11 @@ return {
 
 	-- Step 9: Tokal
 	-- {npc:215643} Tokal · {object:56910} Salty Sailor Tavern · {item:4600} Cherry Grog · {npc:2832} Nixxrax Fillamug
-	["{npc:215643}, whom Bibbly sent you to find, waits by the {object:56910}. He asks for a {item:4600}: {npc:2832} sells it inside the tavern, a few steps away."] = "",
+	["{npc:215643}, whom Bibbly sent you to find, waits by the {object:56910}. He asks for a {item:4600}: {npc:2832} sells it inside the tavern, a few steps away."] = "比布里让你找的{npc:215643}就在{object:56910}旁。他要一瓶{item:4600}，走几步进旅店就能向{npc:2832}买到。",
 	-- {item:4600} Cherry Grog · {npc:2832} Nixxrax Fillamug
 	["{item:4600}, from {npc:2832}"] = "{item:4600}，找{npc:2832}买",
 	-- {npc:215643} Tokal · {quest:79242} No Honor Among Thieves · {zone:1417} Arathi Highlands
-	["{npc:215643}: {quest:79242}, on the eastern coast of {zone:1417} in 30-40/05"] = "",
+	["{npc:215643}: {quest:79242}, on the eastern coast of {zone:1417} in 30-40/05"] = "向{npc:215643}接取“{quest:79242}”，在《荆棘谷、希尔斯布莱德丘陵、奥特兰克山脉与阿拉希高地》篇去{zone:1417}东海岸做",
 
 	-- Step 10: Booty Bay
 	-- {npc:4631} Wharfmaster Lozgil · {npc:2495} Drizzlik · {npc:2498} Crank Fizzlebub · {npc:2496} Baron Revilgaz · {npc:737} Kebok · {npc:773} Krazek · {npc:2858} Gringer
@@ -87,7 +87,7 @@ return {
 	-- {npc:2497} Nimboya
 	["{npc:2497}: for Arathi, later on the route"] = "{npc:2497}：交给阿拉希高地，路线后面会去",
 	-- {npc:5814} Innkeeper Thulbek
-	["{npc:5814}, by the flight master"] = "",
+	["{npc:5814}, by the flight master"] = "{npc:5814}在飞行管理员旁边",
 
 	-- Step 12: Nesingwary's camp
 	["Nesingwary's camp"] = "奈辛瓦里的营地",
@@ -98,52 +98,50 @@ return {
 	-- {area:100} Nesingwary's Expedition
 	["{area:100}: kill these as you meet them"] = "{area:100}：沿途遇到就击杀",
 	-- plural, as words: River Crocolisks = {npc:1150} River Crocolisk · Young Stranglethorn Tigers = {npc:681} Young Stranglethorn Tiger · Young Panthers = {npc:683} Young Panther · Stranglethorn Raptors = {npc:685} Stranglethorn Raptor
-	["River Crocolisks lie along the river below the camp. Young Stranglethorn Tigers prowl west of the camp, Young Panthers east of it. Stranglethorn Raptors (33-34) hunt the clearings south-west of the camp. Careful: the raptor nest has young raptors that join the fight when you attack the adults."] = "",
+	["River Crocolisks lie along the river below the camp. Young Stranglethorn Tigers prowl west of the camp, Young Panthers east of it. Stranglethorn Raptors (33-34) hunt the clearings south-west of the camp. Careful: the raptor nest has young raptors that join the fight when you attack the adults."] = "营地下方的河边有淡水鳄。荆棘谷猛虎幼崽在营地西边出没，猎豹幼崽在东边。荆棘谷迅猛龙（33-34级）在营地西南方的空地上觅食。小心，迅猛龙巢里还有幼龙，攻击成年迅猛龙时它们也会加入战斗。",
 
 	-- Step 14: Bloodscalp Tusks
 	-- plural, as words: Bloodscalp Tusks = {item:3901} Bloodscalp Tusk
 	["Bloodscalp Tusks"] = "血顶巨魔的獠牙",
 	-- {item:4614} Pendant of Myzrael
-	["Work the outer eastern Bloodscalp camps along this loop (staying clear of the level 36-37 Berserkers deeper in north-west Zul'Kunda): every Bloodscalp can drop a tusk, and a {item:4614} is a rare drop — read it if it drops."] = "",
+	["Work the outer eastern Bloodscalp camps along this loop (staying clear of the level 36-37 Berserkers deeper in north-west Zul'Kunda): every Bloodscalp can drop a tusk, and a {item:4614} is a rare drop — read it if it drops."] = "沿这条环线清理东侧外围的血顶巨魔营地，避开西北方祖昆达废墟深处的血顶狂战士（36-37级）。所有血顶巨魔都可能掉落獠牙，还有很小的几率掉落{item:4614}，拿到就查看。",
 
 	-- Step 15: Crystal in the Mountains
 	-- {item:4614} Pendant of Myzrael · {quest:635} Crystal in the Mountains
-	["If a {item:4614} dropped from the Bloodscalp trolls, read it to start {quest:635}."] = "",
+	["If a {item:4614} dropped from the Bloodscalp trolls, read it to start {quest:635}."] = "如果血顶巨魔掉落了{item:4614}，就右键点击查看，接取“{quest:635}”。",
 
 	-- Step 17: Stranglethorn Tigers and Panthers
 	-- plural, as words: Stranglethorn Tigers = {npc:682} Stranglethorn Tiger
-	["Stranglethorn Tigers and Panthers"] = "",
+	["Stranglethorn Tigers and Panthers"] = "荆棘谷猛虎和黑豹",
 	-- {area:37} Lake Nazferiti
 	-- plural, as words: Stranglethorn Tigers = {npc:682} Stranglethorn Tiger
-	["Stranglethorn Tigers (32) roam the hills west of the camp and toward {area:37}; Panthers (32) roam the clearings west and south-west of the camp."] = "",
+	["Stranglethorn Tigers (32) roam the hills west of the camp and toward {area:37}; Panthers (32) roam the clearings west and south-west of the camp."] = "荆棘谷猛虎（32级）在营地西边和通往{area:37}的山丘上游荡，黑豹（32级）则在营地西边和西南边的空地上出没。",
 
 	-- Step 18: Nesingwary's camp
 	-- {npc:718} Sir S. J. Erlgadin
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["{npc:718}: Shadowmaw Panthers (37-38) wait for the next Stranglethorn visit at 39-40"] = "",
+	["{npc:718} (Shadowmaw Panthers wait for the next Stranglethorn visit at 38-40)"] = "",
 
 	-- Step 19: Elder Stranglethorn Tigers
 	-- plural, as words: Elder Stranglethorn Tigers = {npc:1085} Elder Stranglethorn Tiger
 	["Elder Stranglethorn Tigers"] = "老年荆棘谷猛虎",
 	-- plural, as words: Elder Stranglethorn Tigers = {npc:1085} Elder Stranglethorn Tiger
-	["The Elder Stranglethorn Tigers (34-35) roam the hills south-west of Nesingwary's camp."] = "",
+	["The Elder Stranglethorn Tigers (34-35) roam the hills south-west of Nesingwary's camp."] = "老年荆棘谷猛虎（34-35级）在奈辛瓦里营地西南方的山丘上游荡。",
 
 	-- Step 20: Lake Nazferiti: Venture Co. Geologists
 	-- {area:37} Lake Nazferiti
 	-- plural, as words: Venture Co. Geologists = {npc:1096} Venture Co. Geologist
-	["{area:37}: Venture Co. Geologists"] = "",
+	["{area:37}: Venture Co. Geologists"] = "{area:37}：风险投资公司地质学家",
 	-- {area:37} Lake Nazferiti
 	-- plural, as words: Venture Co. Geologists = {npc:1096} Venture Co. Geologist · Tumbled Crystals = {item:4106} Tumbled Crystal · Venture Co. Agents = {npc:260429} Venture Co. Agent
-	["East of the tigers, the Venture Co. Geologists (34-36) who carry Tumbled Crystals work the eastern shore of {area:37}. Stick to the outer eastern camps, well clear of the Venture Co. Agents (39) by the western house."] = "",
+	["East of the tigers, the Venture Co. Geologists (34-36) who carry Tumbled Crystals work the eastern shore of {area:37}. Stick to the outer eastern camps, well clear of the Venture Co. Agents (39) by the western house."] = "从猛虎出没处向东，到{area:37}东岸击杀风险投资公司地质学家（34-36级），收集打磨过的水晶。只在东侧外围营地打，远离西边房屋旁的风险投资公司密探（39级）。",
 	-- plural, as words: Tumbled Crystals = {item:4106} Tumbled Crystal
-	["Tumbled Crystals, eastern shore geologists"] = "",
+	["Tumbled Crystals, eastern shore geologists"] = "打磨过的水晶，由东岸的风险投资公司地质学家掉落",
 
 	-- Step 21: Nesingwary's camp
 	-- {npc:729} Sin'Dall
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["Back north to the camp. {npc:729} (37) and Shadowmaw Panthers (37-38) wait for the next Stranglethorn visit at 39-40."] = "",
-	-- {npc:717} Ajeck Rouack · {npc:729} Sin'Dall
-	["{npc:717}: {npc:729} (37) waits for the next Stranglethorn visit at 39-40"] = "",
+	["Back north to the camp. {npc:729} (37) and Shadowmaw Panthers (37-38) are picked up on the next Stranglethorn visit at 38-40."] = "",
 
 	-- Step 22: Thoroughly Scavenged Supplies
 	-- {object:661516} Thoroughly Scavenged Supplies · {quest:97328} Anything of Value · {area:102} Ruins of Zul'Kunda
@@ -152,28 +150,28 @@ return {
 
 	-- Step 23: Bloodscalp Scavengers
 	-- plural, as words: Bloodscalp Scavengers = {npc:702} Bloodscalp Scavenger
-	["Bloodscalp Scavengers"] = "",
+	["Bloodscalp Scavengers"] = "血顶食腐者",
 	-- {quest:189} Bloodscalp Ears
 	-- plural, as words: Bloodscalp Scavengers = {npc:702} Bloodscalp Scavenger
-	["Bloodscalp Scavengers (33-34) camp right beside the scavenged supplies and drop {quest:189} cleanly without pulling the higher Berserkers deeper in Zul'Kunda."] = "",
+	["Bloodscalp Scavengers (33-34) camp right beside the scavenged supplies and drop {quest:189} cleanly without pulling the higher Berserkers deeper in Zul'Kunda."] = "血顶食腐者（33-34级）就扎营在抢来的补给旁。打它们可以拿到{quest:189}，也不会引到祖昆达废墟深处等级更高的血顶狂战士。",
 
 	-- Step 24: The Savage Coast: Crystal Spine Basilisks
 	-- {area:301} The Savage Coast
 	-- plural, as words: Crystal Spine Basilisks = {npc:689} Crystal Spine Basilisk
-	["{area:301}: Crystal Spine Basilisks"] = "",
+	["{area:301}: Crystal Spine Basilisks"] = "{area:301}：晶背蜥蜴",
 	-- {area:301} The Savage Coast · {area:101} Kurzen's Compound
 	-- plural, as words: Crystal Spine Basilisks = {npc:689} Crystal Spine Basilisk
-	["Continue west past the scavengers to the {area:301} rocks for Crystal Spine Basilisks (32-34) — stay along this western strip clear of {area:101} to the east."] = "",
+	["Continue west past the scavengers to the {area:301} rocks for Crystal Spine Basilisks (32-34) — stay along this western strip clear of {area:101} to the east."] = "经过血顶食腐者的营地后继续向西，到{area:301}的岩石旁击杀晶背蜥蜴（32-34级）。沿西侧这条狭长地带活动，远离东边的{area:101}。",
 
 	-- Step 25: Zimmix Sputterspark
 	-- {npc:268992} Zimmix Sputterspark · {area:102} Ruins of Zul'Kunda · {item:277957} Primitive Key
 	-- plural, as words: Stolen Shipments = {item:277953} Stolen Shipment · Bloodscalp Beastmasters = {npc:699} Bloodscalp Beastmaster
-	["{npc:268992} is held at the east edge of the {area:102}; the southern Stolen Shipments lie around 24.3,12.2. The Bloodscalp Beastmasters and Scouts (34-35) east of {npc:268992} around 26.3,13.4 carry his {item:277957}: stay along the southern and eastern edges clear of the deeper Berserkers and Headhunters (36-37)."] = "",
+	["{npc:268992} is held at the east edge of the {area:102}; the southern Stolen Shipments lie around 24.3,12.2. The Bloodscalp Beastmasters and Scouts (34-35) east of {npc:268992} around 26.3,13.4 carry his {item:277957}: stay along the southern and eastern edges clear of the deeper Berserkers and Headhunters (36-37)."] = "{npc:268992}被关在{area:102}东缘，被盗的货物在废墟南部（约24.3,12.2）。{npc:268992}以东约26.3,13.4处的血顶兽王和血顶斥候（34-35级）带着他的{item:277957}。只在南缘和东缘活动，避开深处的血顶狂战士和血顶猎头者（36-37级）。",
 	-- plural, as words: Stolen Shipments = {item:277953} Stolen Shipment
-	["Stolen Shipments, in the southern ruins"] = "",
+	["Stolen Shipments, in the southern ruins"] = "被盗的货物，在废墟南部",
 	-- {item:277957} Primitive Key · {npc:268992} Zimmix Sputterspark
 	-- plural, as words: Bloodscalp Beastmasters = {npc:699} Bloodscalp Beastmaster
-	["{item:277957}, from the Bloodscalp Beastmasters and Scouts east of {npc:268992}"] = "",
+	["{item:277957}, from the Bloodscalp Beastmasters and Scouts east of {npc:268992}"] = "{item:277957}，由{npc:268992}东边的血顶兽王和血顶斥候掉落",
 
 	-- Step 26: Escort Zimmix Sputterspark
 	-- {npc:268992} Zimmix Sputterspark
@@ -183,17 +181,26 @@ return {
 	-- {npc:268992} Zimmix Sputterspark
 	["Escort {npc:268992} out of the ruins and keep him alive: Lozgil takes the news once he is safe."] = "护送{npc:268992}走出废墟并保证他存活：他安全后，罗兹基尔会接收消息。",
 
-	-- Step 27: Grom'gol
-	-- {object:3202} Grom'gol · {npc:2497} Nimboya · {area:35} Booty Bay
-	["Back south to {object:3202} to hand in {npc:2497}'s tusks before flying to {area:35}."] = "",
+	-- Step 27: The Vile Reef
+	-- {area:301} The Savage Coast · {area:104} Vile Reef · {item:4094} Tablet Shard · {object:58} Gri'lek the Wanderer
+	-- was: ["North-west of Grom'gol, swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "在格罗姆高西北方，游到{area:104}西侧最外围（23.5,22.5至24.2,22.4），在海底的{object:58}处拾取{item:4094}。留在西侧外围，远离在东边废墟巡逻的加兹班（40级）。"
+	["Head south from Zul'Kunda along the {area:301} and swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "",
+	["Underwater, outer western reef edge away from Gazban"] = "在水下礁石最西侧的外缘，远离加兹班",
 
-	-- Step 28: Fly to Booty Bay
+	-- Step 28: Grom'gol
+	-- {object:3202} Grom'gol · {npc:2497} Nimboya · {npc:2519} Kin'weelay · {area:104} Vile Reef · {area:35} Booty Bay
+	["Back south-east to {object:3202} to hand in {npc:2497}'s tusks and {npc:2519}'s {area:104} tablet and clear your bags before flying south to {area:35}."] = "",
+	-- {npc:729} Sin'Dall · {zone:1435} Swamp of Sorrows
+	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor · Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk · Bloody Bone Necklaces = {item:3915} Bloody Bone Necklace · Shadowmaw Panthers = {npc:684} Shadowmaw Panther
+	["Lashtail Raptors, Snapjaw Crocolisks, Mosh'Ogg ogres, Kurzen Compound, Headhunting, Bloody Bone Necklaces, Shadowmaw Panthers, {npc:729} and the {zone:1435} run together on the 38-40 Stranglethorn return."] = "",
+
+	-- Step 29: Fly to Booty Bay
 	-- {area:35} Booty Bay
 	["Fly to {area:35}"] = "飞往{area:35}",
 	-- {object:3202} Grom'gol
 	["{object:3202} flight master"] = "{object:3202} 的飞行管理员。",
 
-	-- Step 29: Booty Bay
+	-- Step 30: Booty Bay
 	-- {npc:2495} Drizzlik · {npc:2498} Crank Fizzlebub · {npc:2496} Baron Revilgaz · {npc:737} Kebok · {npc:773} Krazek · {npc:4631} Wharfmaster Lozgil
 	["{npc:2495}'s shop is in the building east of the inn; {npc:2498} is on the inn's bottom floor, {npc:2496}, {npc:737} and {npc:773} upstairs beside the flight master. {npc:4631} stands on the pier."] = "{npc:2495}的商店在旅店东边的建筑里；{npc:2498}在旅店底层，{npc:2496}、{npc:737}和{npc:773}在楼上飞行管理员旁边。{npc:4631}站在码头上。",
 	-- {npc:2498} Crank Fizzlebub
@@ -204,31 +211,16 @@ return {
 	-- {npc:4631} Wharfmaster Lozgil · {npc:268992} Zimmix Sputterspark
 	["{npc:4631}: {npc:268992} is safe"] = "{npc:4631}：{npc:268992}平安无事",
 
-	-- Step 30: Fly to Grom'gol
-	-- {object:3202} Grom'gol
-	["Fly to {object:3202}"] = "飞往{object:3202}",
-	-- {area:35} Booty Bay
-	["{area:35} flight master"] = "{area:35}的飞行管理员",
-
-	-- Step 31: The Vile Reef
-	-- {area:104} Vile Reef · {item:4094} Tablet Shard · {object:58} Gri'lek the Wanderer
-	["North-west of Grom'gol, swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "",
-	["Underwater, outer western reef edge away from Gazban"] = "",
-
-	-- Step 32: Grom'gol
-	-- {object:3202} Grom'gol · {area:104} Vile Reef · {area:35} Booty Bay · {area:392} Ratchet
-	["Back to {object:3202} to hand in the {area:104} tablet and clear your bags before flying south to {area:35} for the boat to {area:392}."] = "",
-	-- {zone:1435} Swamp of Sorrows · {zone:1445} Dustwallow Marsh · {zone:1443} Desolace · {npc:729} Sin'Dall
-	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor · Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk · Bloody Bone Necklaces = {item:3915} Bloody Bone Necklace · Shadowmaw Panthers = {npc:684} Shadowmaw Panther · Carnivorous Weeds = {npc:269175} Carnivorous Weed
-	["Lashtail Raptors, Snapjaw Crocolisks, Mosh'Ogg ogres, Kurzen Compound, Enemies in the Water and the {zone:1435} run at 35-37 right after {zone:1445} and {zone:1443}; Headhunting, Bloody Bone Necklaces, Shadowmaw Panthers, {npc:729} and Carnivorous Weeds wait for 39-40."] = "",
-
-	-- Step 34: Boat to Ratchet
+	-- Step 31: Boat to Ratchet
 	-- {area:392} Ratchet
-	["Boat to {area:392}"] = "",
+	["Boat to {area:392}"] = "乘船前往{area:392}",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["After {npc:729}, back here: the next guide takes the zeppelin to {zone:1454} from the tower on the west side of the camp."] = "打完{npc:729}后回到这里。下一份指南会从营地西侧的塔楼乘飞艇前往{zone:1454}。",
 	-- ["Back north to the camp."] = "向北回到营地。",
+	-- ["Back north to the camp. {npc:729} (37) and Shadowmaw Panthers (37-38) wait for the next Stranglethorn visit at 39-40."] = "向北返回营地。{npc:729}（37级）和深喉猎豹（37-38级）等39-40级再来荆棘谷时打。",
+	-- ["Back south to {object:3202} to hand in {npc:2497}'s tusks before flying to {area:35}."] = "向南返回{object:3202}，把獠牙交给{npc:2497}，再飞往{area:35}。",
+	-- ["Back to {object:3202} to hand in the {area:104} tablet and clear your bags before flying south to {area:35} for the boat to {area:392}."] = "返回{object:3202}，交上从{area:104}带回的石板，清理背包，再向南飞往{area:35}，乘船前往{area:392}。",
 	-- ["Back to {object:3202}."] = "返回{object:3202}。",
 	-- ["Dizzywig's parts go back to Kravel in the {area:439}, off the route: leave them."] = "迪兹维格的零件要送回{area:439}的克拉维尔，不在路线上：别接。",
 	-- ["Dustwallow's quests are 35-38, and {npc:729} (37) is next. Still below 36 after {object:3202}'s hand-ins? The Snapjaw Crocolisks (35-36) line the river just east of the camp, below the Mosh'Ogg hills: kill them until level 36. Leave the Mosh'Ogg ogres (36-37) above them alone."] = "尘泥沼泽的任务是35-38级，接下来还要打{npc:729}（37级）。在{object:3202}交完任务还不到36级？钳嘴鳄鱼（35-36级）就在营地正东的河边、莫什奥格山丘下方，刷到36级再走。别打上方的莫什奥格食人魔（36-37级）。",
@@ -239,18 +231,21 @@ return {
 	-- ["East of the Mosh'Ogg hills, Shadowmaw Panthers (37-38) stalk the jungle towards the lake; the Stranglethorn Tigresses roam the same ground and now and then drop a pristine fang. Snapjaw Crocolisks line the river just west of the jungle; keep their skins for {npc:2495}. Careful: Shadowmaw Panthers (level 37-38) and Elder Shadowmaw Panthers (level 42-43) use Sneak while out of combat, so they remain hidden until you get near them; the 38s can be two over you: pull them one at a time and leave the Elders alone."] = "在莫什奥格山丘东侧，深喉猎豹（37-38级）在通往湖泊的丛林中潜行；荆棘谷雌虎也在同一区域游荡，偶尔掉落完美的牙齿。钳嘴鳄鱼分布在丛林正西侧的河边，保留它们的皮交给{npc:2495}。注意：深喉猎豹（37-38级）和老年深喉猎豹（42-43级）会在非战斗状态下使用潜行，靠近后才会现身；38级的可能比你高两级：一次引一个，别碰老年深喉猎豹。",
 	-- ["East of the ogres, Shadowmaw Panthers (37-38) stalk unseen until they strike; the Stranglethorn Tigresses roam the same ground and now and then drop a pristine fang. Snapjaw Crocolisks line the river just west of the jungle; keep their skins for {npc:2495}.\nCareful: Shadowmaw Panthers (level 37-38) and Elder Shadowmaw Panthers (level 42-43) use Sneak while out of combat, so they remain hidden until you get near them."] = "食人魔东面的深喉猎豹（37-38级）会隐蔽潜行，直到攻击时才现身；荆棘谷雌虎也在同一区域游荡，偶尔掉落完美的牙齿。钳嘴鳄鱼分布在丛林西面的河边；保留它们的皮交给{npc:2495}。\n小心：深喉猎豹（37-38级）和老年深喉猎豹（42-43级）会在脱战时使用潜行，靠近前都看不见。",
 	-- ["Elder tigers and Lashtail raptors"] = "老年猛虎和鞭尾迅猛龙",
+	-- ["Fly to {object:3202}"] = "飞往{object:3202}",
 	-- ["Follow the road north out of {object:3202}; Nesingwary's hunting camp sits on the hill north-east of the river. From here on, keep every page of {quest:338} you loot: {npc:716} asks for them later."] = "沿道路向北离开{object:3202}；奈辛瓦里的狩猎营地在河东北边的山上。从现在起，留着拾取到的每一页{quest:338}：{npc:716}之后会要。",
 	-- ["Follow the road south to {area:35} at the southern tip of the vale and enter through the tunnel in the cliffs. Stay on the road: the jungle beside it is well above your level. {npc:2858}, the Horde flight master, waits on the upper deck."] = "沿道路向南前往山谷南端的{area:35}，从悬崖上的隧道进入。别离开道路：路旁丛林里的怪物比你高得多。部落飞行管理员{npc:2858}在上层甲板等候。",
 	-- ["Green Hills pages"] = "荆棘谷的青山书页",
 	-- ["Head north to {area:37}, south-east of Nesingwary's camp: the Venture Co. Geologists (34-36) work the camps by the lake and carry the Tumbled Crystals."] = "向北到奈辛瓦里营地东南方的{area:37}：风险投资公司地质学家（34-36级）在湖边的营地工作，带着打磨过的水晶。",
 	-- ["Head south down the coast to {object:3202} and fly to {area:35}."] = "沿海岸向南前往{object:3202}，再飞往{area:35}。",
 	-- ["Lashtail Raptors"] = "鞭尾迅猛龙",
+	-- ["Lashtail Raptors, Snapjaw Crocolisks, Mosh'Ogg ogres, Kurzen Compound, Enemies in the Water and the {zone:1435} run at 35-37 right after {zone:1445} and {zone:1443}; Headhunting, Bloody Bone Necklaces, Shadowmaw Panthers, {npc:729} and Carnivorous Weeds wait for 39-40."] = "走完{zone:1445}和{zone:1443}后，紧接着在35-37级去打鞭尾迅猛龙、钳嘴鳄鱼和莫什奥格食人魔，去库尔森的营地，做“水中的敌人”，再跑{zone:1435}的路线。“猎头行动”、蚀骸项链、深喉猎豹、{npc:729}和食肉杂草都留到39-40级。",
 	-- ["Level 35"] = "等级35",
 	-- ["Level 36"] = "等级 36",
 	-- ["Mosh'Ogg camp"] = "莫什奥格营地",
 	-- ["North from {object:3202} to the hilltop just south-west of Nesingwary's camp: {npc:729} prowls there alone.\nCareful: {npc:729} (37) is a level over you: pull him at full health, clear of the Elder Stranglethorn Tigers (34-35) on the hill's slopes."] = "从{object:3202}向北，到奈辛瓦里的营地西南方不远处的山顶，{npc:729}独自在那里游荡。\n小心，{npc:729}（37级）比你高一级。满血再引它，避开山坡上的老年荆棘谷猛虎（34-35级）。",
 	-- ["North to {npc:717} in Nesingwary's camp, then back south to {object:3202}'s zeppelin tower."] = "向北去奈辛瓦里的营地找{npc:717}，再向南返回{object:3202}的飞艇塔。",
 	-- ["North-west of Grom'gol the {area:104} lies under the water off the coast. The {item:4094} rests on the sea floor by the sunken ruins; watch your breath and the murlocs."] = "{area:104}位于格罗姆高营地西北的近海水下。{item:4094}躺在沉没废墟旁的海底；注意呼吸和鱼人。",
+	-- ["North-west of Grom'gol, swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "在格罗姆高西北方，游到{area:104}西侧最外围（23.5,22.5至24.2,22.4），在海底的{object:58}处拾取{item:4094}。留在西侧外围，远离在东边废墟巡逻的加兹班（40级）。",
 	-- ["On your way back south to {object:3202}, the Lashtail Raptors (35-36) hunt the jungle between the camp and {object:3202}: they count for Hemet and for {npc:2464}."] = "向南返回{object:3202}途中，鞭尾迅猛龙（35-36级）在营地与{object:3202}之间的丛林里出没：它们同时计入赫米特·奈辛瓦里和{npc:2464}的任务进度。",
 	-- ["On your way back south to {object:3202}, the Lashtail Raptors (35-36) hunt the jungle between the camp and {object:3202}: they count for Hemet and for {npc:2464}. Careful: the 36s can be two over you: pull them one at a time. Carnivorous Weeds (36-38) are rooted in the jungle south of the raptors: walk around them."] = "向南返回{object:3202}途中，鞭尾迅猛龙（35-36级）在营地与{object:3202}之间的丛林里出没：它们同时计入赫米特和{npc:2464}的任务进度。小心：36级的可能比你高两级：一次引一只。食肉杂草（36-38级）扎根在迅猛龙南边的丛林里：绕开它们。",
 	-- ["Pages of The {item:2755} drop at about 1% each from the Bloodscalp and Skullsplitter trolls; keep every page you loot and look on the auction house for the rest. {npc:716} takes the chapters later in this guide."] = "{item:2755}的每一页从血顶巨魔和劈颅巨魔身上的掉率约为1%；留着拾取到的每一页，其余的去拍卖行找。{npc:716}会在本指南稍后收取各章节。",
@@ -292,6 +287,7 @@ return {
 	-- ["{area:102}: kill these as you meet them"] = "{area:102}：沿途遇到就击杀",
 	-- ["{area:2408} flight master"] = "{area:2408}的飞行管理员",
 	-- ["{area:301}: kill these as you meet them"] = "{area:301}：沿途击杀以下目标",
+	-- ["{area:35} flight master"] = "{area:35}的飞行管理员",
 	-- ["{area:35}'s and {object:3202}'s next quests are 35-38. Below 35? The Lashtail Raptors (35) hunt the slopes south of the camp, on your way back to {object:3202}: kill them until level 35. Or, with a group, run the {area:796} dungeon (Library or Armory) instead."] = "{area:35}和{object:3202}接下来的任务适合35-38级。还没到35级？返回{object:3202}途中，营地南边的山坡上有鞭尾迅猛龙（35级）觅食：击杀它们，直到35级。也可以组队刷{area:796}地下城的图书馆或武器库。",
 	-- ["{area:35}'s and {object:3202}'s next quests are 35-38. Still below 35 after Aggro'gosh's hand-in? The Lashtail Raptors (35) hunt the jungle just north of {object:3202}: kill them until level 35."] = "{area:35}和{object:3202}接下来的任务为35-38级。向阿格罗戈什交还任务后还没到35级？{object:3202}正北边的丛林里有鞭尾迅猛龙（35级）觅食：击杀它们，直到35级。",
 	-- ["{item:277957}, from the Bloodscalp Scouts, Hunters and Mystics"] = "{item:277957}，击杀血顶斥候、猎手和秘法师获取",
@@ -311,7 +307,9 @@ return {
 	-- ["{npc:268992} is held at the east edge of the {area:102}; the Stolen Shipments lie among the ruins around him. The Bloodscalp Scouts, Hunters and Mystics (34-35) there carry his {item:277957}: {npc:4631} in {area:35} takes the shipments.\nCareful: Bloodscalp Berserkers and Headhunters (36-37) and Witch Doctors (37, casters) hold the ruins north and west of {npc:268992}, close to the northern shipments (around 24.9,9.6): pick the shipments in the southern ruins by {npc:268992} first, and pull one at a time if you go north."] = "{npc:268992}被关在{area:102}的东缘；被盗的货物散落在他周围的废墟中。那里的血顶斥候、猎手和秘法师（34-35）身上有他的{item:277957}：{area:35}的{npc:4631}接收货物。\n小心：血顶狂战士、猎头者（36-37）和巫医（37，施法者）占据{npc:268992}以北和以西的废墟，靠近北边的货物（大约24.9,9.6）：先拿{npc:268992}旁南边废墟里的货物，如果往北走就一次拉一只。",
 	-- ["{npc:4723} (38) is inside the Venture Co. house on {area:37}'s west shore, among the geologists: his key opens {object:20691} in the same house, which holds the blueprints for {npc:2496}. Careful: Venture Co. Agents (39) stand in and around the house: clear the doorway before you go in."] = "{npc:4723}（38级）在{area:37}西岸的风险投资公司房屋里，周围都是地质学家：他的钥匙能打开同一栋房屋里的{object:20691}，里面装着给{npc:2496}的蓝图。小心：风险投资公司特工（39级）站在房屋内外：进去之前先清理门口。",
 	-- ["{npc:717}: {npc:729} (37) comes at the end of this guide, from level 36"] = "{npc:717}的任务留到本路线末尾，36级起去打{npc:729}（37级）。",
+	-- ["{npc:717}: {npc:729} (37) waits for the next Stranglethorn visit at 39-40"] = "{npc:717}要你猎杀的{npc:729}（37级），等39-40级再来荆棘谷时打",
 	-- ["{npc:717}: {npc:729} (37) waits for your next Nesingwary stop, at about 40 in forever/horde/40-50/01-stranglethorn-vale"] = "{npc:717}：{npc:729}（37级）留到下次来奈辛瓦里远征队营地时再做，约40级，见forever/horde/40-50/01-stranglethorn-vale",
+	-- ["{npc:718}: Shadowmaw Panthers (37-38) wait for the next Stranglethorn visit at 39-40"] = "{npc:718}要你猎杀的深喉猎豹（37-38级），等39-40级再来荆棘谷时打",
 	-- ["{npc:773}'s missing hunters' camp is Nesingwary's: walk among its tents and the investigation completes. River Crocolisks lie along the river below the camp."] = "{npc:773}失踪猎人的营地就是奈辛瓦里的营地：在帐篷间走一圈，调查就会完成。淡水鳄趴在营地下方的河边。",
 	-- ["{quest:629}'s and Zul'Kunda's quests are next, with Bloodscalp Headhunters of 36-37. Still below 35 after {area:35}'s hand-ins? The Elder Stranglethorn Tigers (34-35) roam the hills north of {object:3202}, below Nesingwary's camp: kill them until level 35. The Lashtail Raptors (35-36) beside them are a level higher."] = "接下来是{quest:629}和祖昆达的任务，那里的血顶猎头者为36-37级。交还{area:35}的任务后还不到35级？老年荆棘谷猛虎（34-35级）在{object:3202}北面的山丘上游荡，就在奈辛瓦里远征队营地下方：杀到35级为止。旁边的鞭尾迅猛龙（35-36级）要高一级。",
 	-- ["{zone:1434}: kill these as you meet them"] = "{zone:1434}：沿途击杀以下目标",

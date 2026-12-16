@@ -338,6 +338,7 @@ local function emblem(parent, size, x, y, bloom, beamH)
 	local e = W.Tex(parent, "ARTWORK", "emblem", "accent")
 	e:SetSize(size, size)
 	e:SetPoint("CENTER", parent, "TOPLEFT", x, -y)
+	if W.SeasonalHat then e.Hat = W.SeasonalHat(parent, e, size) end
 	local glow = W.Tex(parent, "BORDER", "glow", nil, 3)
 	glow:SetSize(bloom, bloom)
 	glow:SetPoint("CENTER", e, "CENTER", 0, 0)
@@ -3325,6 +3326,7 @@ function WEL._render(from)
 	for key, P in pairs(F.pages) do
 		if key == current then
 			P:Show()
+			if F:IsShown() and Theme.RetextOnce then Theme.RetextOnce(P) end
 			P.Hero:SetAlpha(1)
 			if animate then
 				Anim.To(P, "alpha", 0, 1, Anim.BASE, "out")
