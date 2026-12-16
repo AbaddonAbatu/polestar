@@ -1072,6 +1072,14 @@ local function unavailableFor(goal, depth)
 		-- #4505: the Curio-Adorned Necklace once Scraps of Knowledge, the
 		-- start of its chain, was skipped). Own.availabilityQuest finds it.
 		local a = Own.availabilityQuest(goal)
+		-- A guide can gather an item before its quest is available. Only an
+		-- explicit skip follows the unique quest that uses it (#6428).
+		if guide and goal.t == "collect" and not goal.rewardOf then
+			local tool = layoutOf(guide).tools[goal]
+			if tool and (not a or a.quest == tool.quest) and Own.questSkipped(tool.quest) and not questDone(tool.quest) then
+				return Own.skipMark(tool)
+			end
+		end
 		if not a then return nil end
 		-- A reward follows its own quest's skip even with the quest in the log
 		-- or handed in for a different choice.
