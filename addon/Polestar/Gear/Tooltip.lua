@@ -1,5 +1,6 @@
 -- Gear lines on item tooltips (bags, loot, vendors, quest rewards, chat
--- links, dungeon loot: every item tooltip Polestar.Hooks sees):
+-- links, dungeon loot: every item tooltip Polestar.Hooks sees), and on a
+-- trainer's recipe for the item it makes (Hooks.TrainerLines):
 --   * is it an upgrade at this level, against what it would replace
 --     ("Polestar   +12.4% upgrade · Head"; with Forever Leveling BiS's gains,
 --     in its score points as its own tooltip shows them, and their share of
@@ -165,11 +166,15 @@ function Gear.TooltipLines(link)
 	return out
 end
 
-ns.Hooks.ItemLines("Gear", function(tooltip, link, itemID)
+local function addLines(tooltip, link, itemID)
 	if type(link) ~= "string" then link = itemID and ("item:" .. itemID) or nil end
 	if not link then return end
 	local H = ns.Hooks
 	for _, l in ipairs(Gear.TooltipLines(link)) do
 		H.AddLine(tooltip, l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8])
 	end
-end)
+end
+
+ns.Hooks.ItemLines("Gear", addLines)
+-- A trainer's recipe: the item it makes, before the recipe is bought (#5145).
+ns.Hooks.TrainerLines("Gear", addLines)
