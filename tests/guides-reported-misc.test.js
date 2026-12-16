@@ -947,7 +947,7 @@ test('Dor\'Danil Barrow Den step in Desolace leads to the barrow mouth first (#6
 	assert.ok(step, '02-desolace has kill 3940 (Insane Druids)');
 	const lines = step.split('\n');
 	const killIdx = lines.findIndex((l) => /^\s+kill 3940\b/.test(l));
-	const inGuide = lines.slice(0, killIdx).some((l) => /^\s+goto\s+75\.\d+,75\.\d+\b/.test(l));
+	const inGuide = lines.slice(0, killIdx).some((l) => /^\s+goto\s+75\.\d+,75\.\d+\s+(?:map 1440\s+)?live\b/.test(l));
 	const inFixes = fixes.some(
 		(r) =>
 			r.at &&
@@ -957,7 +957,7 @@ test('Dor\'Danil Barrow Den step in Desolace leads to the barrow mouth first (#6
 			r.at.guide === 'forever/alliance/30-40/02-desolace' &&
 			r.rows &&
 			Array.isArray(r.rows.before) &&
-			r.rows.before.some((l) => /^goto\s+75\.\d+,75\.\d+\b/.test(l)),
+			r.rows.before.some((l) => /^goto\s+75\.\d+,75\.\d+\s+map 1440\s+live\b/.test(l)),
 	);
 	assert.ok(inGuide || inFixes, '02-desolace routes via the barrow mouth before kill 3940');
 });

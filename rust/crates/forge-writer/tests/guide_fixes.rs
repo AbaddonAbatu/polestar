@@ -204,3 +204,33 @@ fn northshire_abbey_takes_mcbrides_follow_ups_before_brother_paxton() {
 	assert_eq!(first_two(after), first_two(&before), "the two earlier Abbey hand-ins stay where they are");
 	assert_eq!(after.lines().count(), before.lines().count(), "lines move, none is added or dropped");
 }
+
+#[test]
+fn desolace_insane_druids_routes_through_the_barrow_den_entrance_first() {
+	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| {
+		r["id"] == "6557-desolace-dor-danil-barrow-mouth"
+	}).collect::<Vec<_>>() });
+	let file = "forever/alliance/30-40/02-desolace.guide".to_string();
+	let before = std::fs::read_to_string(root.join("guides").join(&file)).unwrap().replace("\r\n", "\n");
+	let mut tree = BTreeMap::from([(file.clone(), before.clone())]);
+	let rows = apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([1012]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
+	let after = &tree[&file];
+	let step = after.split("\nstep ").find(|s| s.lines().any(|l| l.trim_start().starts_with("kill 3940 "))).unwrap();
+	let goal = |l: &str| l.split("--").next().unwrap().trim().to_string();
+	let body: Vec<String> = step.lines().map(goal).filter(|l| l.starts_with("goto ") || l.starts_with("kill ")).collect();
+	assert_eq!(
+		body,
+		[
+			"goto 75.87,75.36 map 1440 live \"The Dor'Danil Barrow Den\"",
+			"kill 3940 quest 1012.1 @77.2,74.0 map 1440",
+			"kill 3941 quest 1012.2 @78.0,72.7 map 1440",
+			"kill 3942 quest 1012.3 @75.1,74.2 map 1440",
+		],
+		"entrance waypoint precedes all three druids ({rows:?})"
+	);
+	assert!(step.contains("\n  tip South from Xavian to Dor'Danil Barrow Den:"), "preserves the step tip");
+	let rows_again = apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([1012]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
+	assert_eq!(tree[&file], *after, "idempotent second apply ({rows_again:?})");
+}

@@ -24908,10 +24908,10 @@
 			},
 			"rows": {
 				"before": [
-					"goto 75.87,75.36 map 1440 \"The Dor'Danil Barrow Den\""
+					"goto 75.87,75.36 map 1440 live \"The Dor'Danil Barrow Den\""
 				]
 			},
-			"note": "#6557: Insane Druids (1012) in 30-40/02-desolace targets the three corrupted druids deep inside The Dor'Danil Barrow Den (map 1440) with no barrow-mouth goto before Taneel Darkwood (kill 3940), so the arrow routed over the steep hill above the den; match 06-wetlands' entrance lead-in (#1336) with a goto at the mouth (75.87,75.36).",
+			"note": "#6557: Insane Druids (1012) in 30-40/02-desolace targets the three corrupted druids deep inside The Dor'Danil Barrow Den (map 1440) with no barrow-mouth goto before Taneel Darkwood (kill 3940), so the arrow routed over the steep hill above the den; match 06-wetlands' entrance lead-in (#1336) with a live goto at the mouth (75.87,75.36).",
 			"source": [
 				{
 					"kind": "in-game-check",
