@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "애완동물 · 유산",
 	["Companion pets · Quests"] = "애완동물 · 퀘스트",
 	["Companion pets · Vendors"] = "애완동물 · 상인",
+	["Feast of Winter Veil"] = "겨울맞이 축제",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Polestar용 레벨업, 전문 기술, 평판, 수집품 가이드.",
 	["Mounts · Drops"] = "탈것 · 획득",
 	["Mounts · Legacy"] = "탈것 · 유산",
@@ -4675,6 +4676,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263}은(는) {area:131} 동쪽, {zone:1432}(으)로 가는 길의 {area:803}에서 산양 사육사 {npc:1261} 옆에 있습니다. 토끼 상자는 각각 20실버이며, 북극 상자와 갈색 상자는 Forever에 새로 추가되었습니다. 애완동물 아이템을 사용하면 해당 동물을 배우며, 목표는 그 후에도 체크된 상태로 남습니다.",
 		["{npc:1263}'s Rabbits"] = "{npc:1263}의 토끼",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "겨울맞이 축제",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "이곳에서 발견할 지역은 11곳, 레벨 10-18입니다.",
 		["11 areas to discover here, levels 15-24."] = "이곳에서 발견할 지역은 11곳, 레벨 15-24입니다.",
@@ -6316,7 +6320,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride north-east to {area:3077}; you leave {zone:1451} through the pass beside it."] = "북동쪽의 {area:3077}(으)로 가세요. 그 옆의 고갯길로 {zone:1451}을(를) 떠납니다.",
 		["Ride south-east to {area:3447} under the Un'Goro cliffs."] = "남동쪽으로 운고로 절벽 아래의 {area:3447}(으)로 가세요.",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "남서쪽의 {area:2738} 폐허로 가세요. {npc:11801}을(를) 위한 {object:179565}은(는) 무너진 집 중 한 곳 안에 있습니다.",
-		["Scare {npc:7583} with {item:12928}"] = "{item:12928}(으)로 {npc:7583} 겁주기",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "돌채찍 가죽벗기개({npc:11737})와 바위 추적자({npc:11739})가 {zone:1451} 남동쪽, {area:2744} 북쪽 모래언덕을 돌아다닙니다.",
 		["The pass from Un'Goro comes out at {area:3077}, the graveyard in north-east {zone:1451}. {npc:13220} stands among the graves."] = "운고로 분화구에서 오는 고갯길은 {zone:1451} 북동쪽의 묘지인 {area:3077}(으)로 이어집니다. {npc:13220}은(는) 무덤 사이에 서 있습니다.",
 		["The spare texts from the cultists"] = "이교도에게서 얻은 남는 문서",

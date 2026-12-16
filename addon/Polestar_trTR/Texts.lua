@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "Evcil hayvanlar · Legacy",
 	["Companion pets · Quests"] = "Evcil hayvanlar · Görevler",
 	["Companion pets · Vendors"] = "Evcil hayvanlar · Satıcılar",
+	["Feast of Winter Veil"] = "Kış Peçesi Şöleni",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Polestar için seviye atlama, meslek, itibar ve koleksiyon rehberleri.",
 	["Mounts · Drops"] = "Binekler · Ganimet",
 	["Mounts · Legacy"] = "Binekler · Legacy",
@@ -6890,6 +6891,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263}, {area:131}'un doğusunda, {zone:1432}'a giden yolun üzerindeki {area:803}'te, koç yetiştiricisi {npc:1261}'in yanında duruyor. Her tavşan kafesi 20 gümüş; Arctic ve Brown kafesleri Forever'da yeni. Her evcil hayvan eşyası, kullandığında o hayvanı sana öğretir; hedefler sonrasında da işaretli kalır.",
 		["{npc:1263}'s Rabbits"] = "{npc:1263}'in tavşanları",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "Kış Peçesi Şöleni",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "Burada keşfedilecek 11 alan var, 10-18. seviyeler.",
 		["11 areas to discover here, levels 15-24."] = "Burada keşfedilecek 11 alan var, 15-24. seviyeler.",
@@ -9052,7 +9056,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride south-east to {area:3447}, in the mountains south of {area:2738}."] = "Güneydoğuya, {area:2738} köyünün güneyindeki dağlarda bulunan {area:3447}'a git.",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "Güneybatıya, {area:2738} harabelerine git. {npc:11801} için {object:179565} yıkık evlerden birinin içinde durur.",
 		["Scare {npc:10977} with {item:12928}"] = "{npc:10977}'i {item:12928} ile korkut",
-		["Scare {npc:7583} with {item:12928}"] = "{npc:7583}'ı {item:12928} ile korkut",
 		["Still carrying {quest:2741}? The machine stands in the middle of {area:976}."] = "{quest:2741} görevi hâlâ yanında mı? Makine {area:976}'ın ortasında durur.",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "Stonelash Flayer'lar ve Rock Stalker'lar {zone:1451} bölgesinin güneydoğusunda, {area:2744}'ın kuzeyindeki kumullarda dolaşır.",
 		["The flight lands at {area:541}. {npc:8737} stands by the cave a few steps from the flight master, and {npc:9117} is inside it."] = "Uçuş {area:541}'a iner. {npc:8737} uçuş ustasından birkaç adım ötedeki mağaranın yanında, {npc:9117} ise mağaranın içinde durur.",

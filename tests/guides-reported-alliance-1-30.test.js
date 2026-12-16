@@ -3972,6 +3972,20 @@ test('#4712: forever/alliance/06-wetlands.guide: Sylessa Duskwhisper is upstairs
 	for (const n of notes) assert.match(n, /upstairs in the building beside/, n);
 });
 
+
+// #6497 (0.5.0.1 Beta): Ruuzel (1009, Ring of Zoram, item 5445) pointed to coastal Lady Vespia spawns at 13.15,30.75
+// on the southern Zoram Strand shore instead of Ruuzel's northern islet (7.98,14.07 live, 45/50 recorded completions
+// at 6.49,13.3). data/places.json pins objective 1 to the islet so the next guide build points there.
+test('Ashenvale (#6497): data/places.json pins Alliance Ruuzel (1009.1) to the northern Zoram Strand islet', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places;
+	const rec = places.find((p) => p.faction === 'Alliance' && p.quest === 1009 && p.objective === 1);
+	assert.ok(rec && rec.at && rec.at.map === 1440 && Math.abs(rec.at.x - 7.98) < 0.01 && Math.abs(rec.at.y - 14.07) < 0.01 && rec.at.frame === 'live');
+	assert.equal(rec.issue, 6497);
+	const text = fs.readFileSync(path.join(OFFICIAL_DIR, ASHENVALE), 'utf8');
+	assert.match(text, /small islet just off the northern tip/);
+	assert.match(text, /collect 5445 quest 1009\b/);
+});
+
 // #6021 (Jazzman, 4.5.1 Beta): Looking Further (248) climbs the watch tower beside Stonewatch Keep, which is
 // guarded inside and out by level 24-27 Blackrock elites; warn on its turn-in step in 04-redridge-mountains.
 test('04-redridge-mountains: Looking Further (248) warns of Blackrock elites in data/guide-fixes.json (#6021)', () => {

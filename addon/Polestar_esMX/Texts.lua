@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "Mascotas de compañía · Legado",
 	["Companion pets · Quests"] = "Mascotas de compañía · Misiones",
 	["Companion pets · Vendors"] = "Mascotas de compañía · Mercaderes",
+	["Feast of Winter Veil"] = "Festín del Festival de Invierno",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Guías de subida de nivel, profesiones, reputación y coleccionables para Polestar.",
 	["Mounts · Drops"] = "Monturas · Botín",
 	["Mounts · Legacy"] = "Monturas · Legado",
@@ -6718,6 +6719,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263} está en {area:803}, al este de {area:131} en el camino a {zone:1432}, junto a {npc:1261}, el criador de carneros. Cada caja de conejo cuesta 20s; las cajas ártica y parda son nuevas en Forever. Cada objeto de mascota enseña su compañero cuando lo usas; los objetivos quedan marcados después.",
 		["{npc:1263}'s Rabbits"] = "Conejos de {npc:1263}",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "Festín del Festival de Invierno",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "11 áreas por descubrir aquí, niveles 10-18.",
 		["11 areas to discover here, levels 15-24."] = "11 áreas por descubrir aquí, niveles 15-24.",
@@ -8818,7 +8822,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride south-east to {area:3447}, in the mountains south of {area:2738}."] = "Cabalga al sureste hasta {area:3447}, en las montañas al sur de {area:2738}.",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "Cabalga al suroeste hasta las ruinas de {area:2738}. {object:179565} para {npc:11801} está dentro de una de las casas en ruinas.",
 		["Scare {npc:10977} with {item:12928}"] = "Asusta a {npc:10977} con el {item:12928}",
-		["Scare {npc:7583} with {item:12928}"] = "Asusta a {npc:7583} con {item:12928}",
 		["Still carrying {quest:2741}? The machine stands in the middle of {area:976}."] = "¿Todavía llevas {quest:2741}? La máquina está en el centro de {area:976}.",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "Los desolladores Látigo Pétreo ({npc:11737}) y los acechadores de las rocas ({npc:11739}) recorren las dunas al norte de {area:2744}, en el sureste de {zone:1451}.",
 		["The flight lands at {area:541}. {npc:8737} stands by the cave a few steps from the flight master, and {npc:9117} is inside it."] = "El vuelo aterriza en {area:541}. {npc:8737} está junto a la cueva, a unos pasos del maestro de vuelo, y {npc:9117} está adentro.",

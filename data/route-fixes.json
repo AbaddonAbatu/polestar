@@ -13145,11 +13145,6 @@
 				"issue": "-"
 			},
 			{
-				"q": 95753,
-				"reason": "Alliance 40-50 route rework: Challenge of the Desert Wolf (1,950 XP, 6 Alliance takes in recordings at 48-50): non-combat Odd Totem run right between Sandsorrow Watch and the Broken Pillar in 40-50/04-tanaris.",
-				"issue": "-"
-			},
-			{
 				"q": 2944,
 				"after": [
 					"turnin",
@@ -14415,6 +14410,12 @@
 				"q": 1418,
 				"faction": "Horde",
 				"reason": "Swamp of Sorrows / Badlands: 30-40/05-arathi-highlands now heads straight from Orgrimmar to the Undercity and Tarren Mill without a Stonard detour, and Report to Helgrum (1420) has no prerequisite."
+			},
+			{
+				"q": 95753,
+				"faction": "Alliance",
+				"reason": "Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db/data/quest.jsonl); it was included in the Alliance 40-50 Tanaris route without a class gate and sent non-Shamans to Odd Totem.",
+				"issue": "#6560"
 			}
 		],
 		"revert": [

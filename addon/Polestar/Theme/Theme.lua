@@ -1969,14 +1969,43 @@ local Dot = {
 	SIDES = { "TextLeft", "TextRight" },
 	-- Theme.Font's strings drawn in a face without it (Dot.undo).
 	less = setmetatable({}, { __mode = "k" }),
+	-- Turkish fallback for game tooltips (client FRIZQT__ lacks ğ, Ğ, ı, İ, ş, Ş).
+	TURKISH = MEDIA .. "Fonts\\FiraSans-Regular.ttf",
+	TR_FACES = {},
+	saved = setmetatable({}, { __mode = "k" }),
+	tipLines = setmetatable({}, { __mode = "k" }),
+	hooked = setmetatable({}, { __mode = "k" }),
 }
 for _, file in ipairs({
 	"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
 	"firasans-regular.ttf", "firasans-medium.ttf", "firasans-semibold.ttf",
 	"opensans-regular.ttf", "opensans-bold.ttf",
 	"barlowsemicondensed-light.ttf", "barlowsemicondensed-regular.ttf", "barlowsemicondensed-medium.ttf",
+}) do
+	Dot.FACES[file] = true
+	Dot.TR_FACES[file] = true
+end
+for _, file in ipairs({
 	"frizqt__.ttf", "arkai_t.ttf", "arkai_c.ttf", "arhei.ttf", "2002.ttf",
 }) do Dot.FACES[file] = true end
+function Dot.hasTurkish(text)
+	return type(text) == "string" and (text:find("\196[\158\159\176\177]") ~= nil or text:find("\197[\158\159]") ~= nil)
+end
+function Dot.trSafeFace(face)
+	local file = type(face) == "string" and face:match("([^\\/]+)$")
+	return file and Dot.TR_FACES[file:lower()] or false
+end
+function Dot.restoreTip(tip)
+	local lines = Dot.tipLines[tip]
+	if not lines then return end
+	for fs in pairs(lines) do
+		local orig = Dot.saved[fs]
+		if orig and fs.SetFont then
+			fs:SetFont(orig[1], orig[2], orig[3])
+			Dot.saved[fs] = nil
+		end
+	end
+end
 Theme.DOT_FACES = Dot.FACES
 
 -- Whether the font file `face` (a path; nil: the face Polestar's text is
@@ -2011,19 +2040,44 @@ end
 
 -- The game tooltip's lines (or another tooltip of the game's kind) as their
 -- face draws them (Theme.DotText): Polestar's tooltips take it before they
--- show. The game's tooltip font on a Russian client has no "·".
+-- show. The game's tooltip font on a Russian client has no "·", and the
+-- Latin client font has no Turkish ğ/Ğ/ı/İ/ş/Ş (#6542).
 function Theme.TipDots(tip)
 	local name = tip and tip.NumLines and tip.GetName and tip:GetName()
 	if not name then return end
+	if tip.HookScript and not Dot.hooked[tip] then
+		Dot.hooked[tip] = true
+		tip:HookScript("OnTooltipCleared", function(self) Dot.restoreTip(self) end)
+		tip:HookScript("OnHide", function(self) Dot.restoreTip(self) end)
+	end
 	local n = tip:NumLines()
 	if type(n) ~= "number" then return end
 	for i = 1, n do
 		for _, side in ipairs(Dot.SIDES) do
 			local fs = _G[name .. side .. i]
 			local text = fs and fs.GetText and fs:GetText()
-			if text and text:find(Dot.CHAR, 1, true) and fs.GetFont then
-				local shown = Theme.DotText(text, (fs:GetFont()))
-				if shown ~= text then fs:SetText(shown) end
+			if text then
+				local face = fs.GetFont and (fs:GetFont()) or nil
+				if fs.SetFont and Dot.hasTurkish(text) and not Theme.ScriptFont(text) and not Dot.trSafeFace(face) then
+					local curFace, size, flags = fs:GetFont()
+					if not Dot.saved[fs] and curFace then
+						Dot.saved[fs] = { curFace, size or 12, flags or "" }
+						local list = Dot.tipLines[tip]
+						if not list then list = setmetatable({}, { __mode = "k" }); Dot.tipLines[tip] = list end
+						list[fs] = true
+					end
+					fs:SetFont(Dot.TURKISH, size or 12, flags or "")
+					face = Dot.TURKISH
+				elseif Dot.saved[fs] and fs.SetFont then
+					local orig = Dot.saved[fs]
+					fs:SetFont(orig[1], orig[2], orig[3])
+					Dot.saved[fs] = nil
+					face = orig[1]
+				end
+				if text:find(Dot.CHAR, 1, true) and face then
+					local shown = Theme.DotText(text, face)
+					if shown ~= text then fs:SetText(shown) end
+				end
 			end
 		end
 	end

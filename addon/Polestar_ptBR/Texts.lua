@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "Mascotes · Legado",
 	["Companion pets · Quests"] = "Mascotes · Missões",
 	["Companion pets · Vendors"] = "Mascotes · Mercadores",
+	["Feast of Winter Veil"] = "Festa do Véu de Inverno",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Guias de evolução, profissões, reputação e colecionáveis para o Polestar.",
 	["Mounts · Drops"] = "Montarias · Saques",
 	["Mounts · Legacy"] = "Montarias · Legado",
@@ -5925,6 +5926,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263} fica em {area:803}, a leste de {area:131}, na estrada para {zone:1432}, ao lado de {npc:1261}, o criador de carneiros. Cada caixa de coelho custa 20s; as caixas Ártica e Marrom são novas no Forever. Cada item de mascote ensina o companheiro quando você o usa; as metas continuam marcadas depois.",
 		["{npc:1263}'s Rabbits"] = "Coelhos de {npc:1263}",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "Festa do Véu de Inverno",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "11 áreas para descobrir aqui, níveis 10-18.",
 		["11 areas to discover here, levels 15-24."] = "11 áreas para descobrir aqui, níveis 15-24.",
@@ -7774,7 +7778,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride north-east to {area:3077}; you leave {zone:1451} through the pass beside it."] = "Cavalgue para nordeste até o {area:3077}; você sai de {zone:1451} pelo desfiladeiro ao lado.",
 		["Ride south-east to {area:3447} under the Un'Goro cliffs."] = "Cavalgue para sudeste até o {area:3447}, sob os penhascos de Un'Goro.",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "Cavalgue para sudoeste até as ruínas da {area:2738}. O {object:179565} para {npc:11801} fica dentro de uma das casas em ruínas.",
-		["Scare {npc:7583} with {item:12928}"] = "Assuste {npc:7583} com {item:12928}",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "Esfoladores Açoita-pedra ({npc:11737}) e Espreitadores das Rochas ({npc:11739}) vagam pelas dunas ao norte de {area:2744}, no sudeste de {zone:1451}.",
 		["The pass from Un'Goro comes out at {area:3077}, the graveyard in north-east {zone:1451}. {npc:13220} stands among the graves."] = "O desfiladeiro vindo de Un'Goro sai no {area:3077}, o cemitério no nordeste de {zone:1451}. {npc:13220} fica entre os túmulos.",
 		["The spare texts from the cultists"] = "Os textos que sobraram dos sectários",

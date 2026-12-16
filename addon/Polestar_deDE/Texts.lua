@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "Haustiere · Vermächtnis",
 	["Companion pets · Quests"] = "Haustiere · Quests",
 	["Companion pets · Vendors"] = "Haustiere · Händler",
+	["Feast of Winter Veil"] = "Winterhauchfest",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Guides für Stufenaufstieg, Berufe, Ruf und Sammelobjekte für Polestar.",
 	["Mounts · Drops"] = "Reittiere · Beute",
 	["Mounts · Legacy"] = "Reittiere · Vermächtnis",
@@ -6924,6 +6925,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263} steht bei {area:803}, östlich von {area:131} an der Straße nach {zone:1432}, neben {npc:1261}, dem Widderzüchter. Jede Kaninchenkiste kostet 20s; die Kisten Arktis und Braun sind neu in Forever. Jeder Haustiergegenstand lehrt seinen Begleiter, wenn du ihn benutzt; die Ziele bleiben danach abgehakt.",
 		["{npc:1263}'s Rabbits"] = "Hasen von {npc:1263}",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "Winterhauchfest",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "Hier gibt es 11 Gebiete zu entdecken, Stufe 10-18.",
 		["11 areas to discover here, levels 15-24."] = "Hier gibt es 11 Gebiete zu entdecken, Stufe 15-24.",
@@ -9116,7 +9120,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride south-east to {area:3447}, in the mountains south of {area:2738}."] = "Reite nach Südosten zu {area:3447}, in den Bergen südlich von {area:2738}.",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "Reite nach Südwesten zu den Ruinen vom {area:2738}. Der {object:179565} für {npc:11801} steht in einem der verfallenen Häuser.",
 		["Scare {npc:10977} with {item:12928}"] = "Erschrecke {npc:10977} mit {item:12928}",
-		["Scare {npc:7583} with {item:12928}"] = "Verscheuche {npc:7583} mit {item:12928}",
 		["Still carrying {quest:2741}? The machine stands in the middle of {area:976}."] = "Hast du {quest:2741} noch dabei? Die Maschine steht mitten in {area:976}.",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "Steinpeitschenschinder ({npc:11737}) und Felspirscher ({npc:11739}) streifen durch die Dünen nördlich von {area:2744}, im Südosten von {zone:1451}.",
 		["The flight lands at {area:541}. {npc:8737} stands by the cave a few steps from the flight master, and {npc:9117} is inside it."] = "Der Flug landet in {area:541}: {npc:8737} steht ein paar Schritte vom Flugmeister entfernt bei der Höhle, {npc:9117} drinnen.",

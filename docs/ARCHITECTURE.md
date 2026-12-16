@@ -945,12 +945,15 @@ a new timer is set). Every look checks the age first too, so a login after
 longer away resumes before a dungeon is taken for it. "Inside" never expires.
 In an instance it is "inside" there (another instance moves it on); outside
 after being in, it resumes once the player is alive (a Spirit Healer's
-resurrection too), and stays paused while dead or a ghost, so a wipe and the
-run back do not end it (`PLAYER_ALIVE` also fires on releasing, so the ghost
-state is read again each time). Walking out resumes at once. The Spirit
-Healer's resurrection counts as leaving alive (deliberately), so after taking
-it the player pauses again for the run back. Each change but
-the way in says so in one line in chat; pausing by hand puts up a notice
+resurrection too) unless `pause.resumeOnLeave` is off or `pause.lasts` is
+`never` (in which case it returns quietly to `"armed"` from then so it stays
+paused and any outside timer counts from leaving), and stays paused while dead
+or a ghost, so a wipe and the run back do not end it (`PLAYER_ALIVE` also fires
+on releasing, so the ghost state is read again each time). Walking out resumes
+at once when auto-resume on leaving is on. The Spirit Healer's resurrection
+counts as leaving alive (deliberately), so after taking it the player pauses
+again for the run back. Each change but the way in (and staying paused on
+leaving) says so in one line in chat; pausing by hand puts up a notice
 (`Nav.alerts.ShowNotice`) saying how to resume; a line says the guide is back
 only when it is (`GuideShown()`). Asking for the guide window resumes and
 shows the window (inside, for the visit, as the instance rule's own opening):
@@ -3281,7 +3284,11 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   class or faction: the Human class letters for a Night Elf Warrior, the Night
   Elf druids' Body and Heart for a Skyborne druid) does not apply, like
   another class's (`Own.barred`, in `goalApplies` and the orphaned turn-in
-  check; without the database those goals stay). So do the goals that only
+  check; without the database those goals stay). So does a quest open to the
+  character by its own mask that is only offered after barred ones
+  (`Own.cannotTake` follows `pre` and `preAll` back, #6587: Thunderhorn's
+  Report after the Taurens' Wildmane Cleansing); a prerequisite done or in
+  the log counts as taken. So do the goals that only
   serve such quests: in a step whose quest goals are all barred, the travel
   and item goals without a quest (`Own.SERVES`: goto, fly, use, enter, hearth,
   kill, collect, interact, talk, level, cast), so the Moonkin Stone step's

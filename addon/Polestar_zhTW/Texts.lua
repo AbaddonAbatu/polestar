@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "寵物 · 傳承",
 	["Companion pets · Quests"] = "寵物 · 任務",
 	["Companion pets · Vendors"] = "寵物 · 商人",
+	["Feast of Winter Veil"] = "冬幕節",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Polestar 的升級、專業、聲望與收藏品指南。",
 	["Mounts · Drops"] = "坐騎 · 掉落",
 	["Mounts · Legacy"] = "坐騎 · 傳承",
@@ -5930,6 +5931,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263}站在{area:131}東邊、往{zone:1432}路上的{area:803}，在山羊飼養員{npc:1261}旁邊。每個兔籠20銀；極地和棕色兔籠是Forever新增的。每個寵物物品使用後會教你召喚該寵物；之後目標會保持勾選。",
 		["{npc:1263}'s Rabbits"] = "{npc:1263}的兔子",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "冬幕節",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "此處有11個區域待發現，等級10-18。",
 		["11 areas to discover here, levels 15-24."] = "此處有11個區域待發現，等級15-24。",
@@ -7776,7 +7780,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride north-east to {area:3077}; you leave {zone:1451} through the pass beside it."] = "往東北騎到{area:3077}；從旁邊的山道離開{zone:1451}。",
 		["Ride south-east to {area:3447} under the Un'Goro cliffs."] = "往東南騎到安戈洛懸崖下的{area:3447}。",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "往西南騎到{area:2738}的廢墟。要交給{npc:11801}的{object:179565}就在其中一間破屋裡。",
-		["Scare {npc:7583} with {item:12928}"] = "用{item:12928}嚇唬{npc:7583}",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "石鞭剝皮者（{npc:11737}）和岩石潛伏者（{npc:11739}）在{zone:1451}東南部、{area:2744}以北的沙丘上遊蕩。",
 		["The pass from Un'Goro comes out at {area:3077}, the graveyard in north-east {zone:1451}. {npc:13220} stands among the graves."] = "從安戈洛來的山道出口在{area:3077}，也就是{zone:1451}東北部的墓地。{npc:13220}站在墳墓之間。",
 		["The spare texts from the cultists"] = "從信徒身上多拿的文件",

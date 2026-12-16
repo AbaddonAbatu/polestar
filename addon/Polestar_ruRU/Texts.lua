@@ -6,6 +6,7 @@ t.pack = {
 	["Companion pets · Legacy"] = "Питомцы · Наследие",
 	["Companion pets · Quests"] = "Питомцы · Задания",
 	["Companion pets · Vendors"] = "Питомцы · Торговцы",
+	["Feast of Winter Veil"] = "Зимний Покров",
 	["Leveling, profession, reputation and collectible guides for Polestar."] = "Гайды по прокачке, профессиям, репутации и коллекциям для Polestar.",
 	["Mounts · Drops"] = "Транспорт · Добыча",
 	["Mounts · Legacy"] = "Транспорт · Наследие",
@@ -4648,6 +4649,9 @@ t.guides["forever/collectibles/pets/yarlyn-amberstill"] = (function() return {
 		["{npc:1263} stands at {area:803}, east of {area:131} on the road to {zone:1432}, beside {npc:1261}, the ram breeder. Each rabbit crate costs 20s; the Arctic and Brown crates are new in Forever. Each pet item teaches its companion when you use it; the goals stay ticked afterwards."] = "{npc:1263} стоит здесь: {area:803}, к востоку от места {area:131} по дороге в зону {zone:1432}, рядом с NPC {npc:1261}, заводчиком баранов. Каждая клетка с кроликом стоит 20 с; арктическая и бурая клетки – новинки Forever. Каждый предмет питомца при использовании дает спутника; цели после этого остаются отмеченными.",
 		["{npc:1263}'s Rabbits"] = "Кролики — {npc:1263}",
 } end)()
+t.guides["forever/events/winter-veil"] = (function() return {
+		["Feast of Winter Veil"] = "Зимний Покров",
+} end)()
 t.guides["forever/exploration/eastern-kingdoms-1-30"] = (function() return {
 		["11 areas to discover here, levels 10-18."] = "Местностей для открытия здесь: 11, уровни 10-18.",
 		["11 areas to discover here, levels 15-24."] = "Местностей для открытия здесь: 11, уровни 15-24.",
@@ -6279,7 +6283,6 @@ t.guides["forever/horde/50-60/06-silithus"] = (function() return {
 		["Ride north-east to {area:3077}; you leave {zone:1451} through the pass beside it."] = "Езжайте на северо-восток сюда: {area:3077}; из края {zone:1451} вы уйдете через перевал рядом.",
 		["Ride south-east to {area:3447} under the Un'Goro cliffs."] = "Езжайте на юго-восток сюда: {area:3447}, под скалами Ун'Горо.",
 		["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "Езжайте на юго-запад к руинам ({area:2738}). {object:179565} для персонажа {npc:11801} – в одном из разрушенных домов.",
-		["Scare {npc:7583} with {item:12928}"] = "Напугайте {npc:7583} с помощью предмета {item:12928}",
 		["Stonelash Flayers and Rock Stalkers roam the dunes north of {area:2744}, in the south-east of {zone:1451}."] = "Свежеватели Камнебоя ({npc:11737}) и скальные охотники ({npc:11739}) бродят по дюнам к северу от места {area:2744}, на юго-востоке зоны {zone:1451}.",
 		["The pass from Un'Goro comes out at {area:3077}, the graveyard in north-east {zone:1451}. {npc:13220} stands among the graves."] = "Перевал из Ун'Горо выходит сюда: {area:3077} – кладбище на северо-востоке края {zone:1451}. {npc:13220} стоит среди могил.",
 		["The spare texts from the cultists"] = "Лишние тексты с культистов",

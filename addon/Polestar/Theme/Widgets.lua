@@ -3652,7 +3652,7 @@ local function scrollUpdate(sf)
 	if cur ~= sf:GetVerticalScroll() then sf:SetVerticalScroll(cur) end
 	local heard = rawget(sf, "psOnScroll")
 	local bar = sf.Bar
-	if range <= 0 or view <= 0 then
+	if rawget(sf, "psNoBar") or range <= 0 or view <= 0 then
 		bar:Hide()
 		if heard then heard(sf, cur, range) end
 		return
