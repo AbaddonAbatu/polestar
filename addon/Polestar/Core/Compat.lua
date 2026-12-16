@@ -965,7 +965,7 @@ end
 
 -- The count of each item in one container (bag id), read through
 -- C_Container; an empty table where the client has no such container or API.
--- Also the container's slot count and how many of its slots held an item that was read (nil, nil: not read).
+-- Also the container's slot count and how many of its slots held an item read with its stack (nil, nil: not read).
 local function containerCounts(bag, into)
 	local C = C_Container
 	if not (C and C.GetContainerNumSlots and (C.GetContainerItemID or C.GetContainerItemInfo)) then return into end
@@ -976,9 +976,9 @@ local function containerCounts(bag, into)
 		local info = C.GetContainerItemInfo and C.GetContainerItemInfo(bag, slot)
 		local id = type(info) == "table" and info.itemID or (C.GetContainerItemID and C.GetContainerItemID(bag, slot))
 		if type(id) == "number" then
-			local n = type(info) == "table" and tonumber(info.stackCount) or 1
-			into[id] = (into[id] or 0) + n
-			filled = filled + 1
+			local n = type(info) == "table" and tonumber(info.stackCount)
+			into[id] = (into[id] or 0) + (n or 1)
+			if n then filled = filled + 1 end
 		end
 	end
 	return into, slots, filled
