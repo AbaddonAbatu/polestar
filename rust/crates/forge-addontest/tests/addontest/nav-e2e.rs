@@ -4501,6 +4501,67 @@ fn the_walk_across_the_top_of_darkcloud_pinnacle_is_priced_before_the_great_lift
 	assert_eq!(out, serde_json::json!([1, true, true]));
 }
 
+/// A short move onto the starting cell can point behind the player.
+/// In the Badlands and Searing Gorge approaches a sample on the next
+/// straight held that turn. Going into Ashenvale there were two such
+/// turns before the path settled on its way south.
+#[test]
+fn short_bends_at_the_start_of_an_open_walk_do_not_send_the_player_back() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction = "Alliance"
+		w.setLevel(60)
+		local function forward(c, map, x,y,z, goal, tx,ty,tz)
+			N.ClearTarget()
+			place(map,x,y,z)
+			stub.advance(1)
+			N.Sample()
+			local u,v = C.WorldToMap(c,tx,ty,goal)
+			N.SetTarget(goal,u,v,"Goal",nil,nil,tz)
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			for _=1,100 do N.Sample(); stub.advance(.05) end
+			local first = aim()
+			assert(first.measured and not N.noWalk)
+			local dx,dy = first.x-x,first.y-y
+			local gx,gy = tx-x,ty-y
+			return dx*gx+dy*gy > .5*sqrt((dx*dx+dy*dy)*(gx*gx+gy*gy))
+		end
+		emit({
+			forward(0,1432,-6190.625,-4196.875,472.12298584,1418,-6276.041666666667,-4196.875,426.10900879),
+			forward(0,1428,-7576.041666666667,428.125,163.37580872,1427,-7490.625,432.291666666667,161.61344910),
+			forward(1,1439,4057.291666666667,334.375,173.52200317,1440,4003.125,346.875,181.78097534)
+		})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, true, true]));
+}
+
+/// A turn back through the player's own cell, or across a step
+/// with no return, must keep its next bend. Losing it can strand a
+/// walker or alternate their aim at high update rates.
+#[test]
+fn the_walk_keeps_a_bend_after_an_uncertain_departure() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local function kept(c, x,y,z, tx,ty,tz)
+			local p,_,_,job = E.FindSync(c,{map=c,x=x,y=y,z=z},{map=c,x=tx,y=ty,z=tz},
+				{profile="Alliance",style="balanced",walkLevel=60})
+			assert(p and job.walkChecked and #p>4)
+			return not not p[4].terrainTurn
+		end
+		emit({
+			kept(0,432.291666666667,1571.875,134.82426453,515.625,1486.4583333333333,116.97145844),
+			kept(1,-3117.7083333333335,359.375,293.71356201,-3096.875,442.70833333333337,290.08779907)
+		})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, true]));
+}
+
 /// A checked walk along the high ground enters the Blasted Lands
 /// with about 42 yd left. The way back to the pass is over 600 yd.
 #[test]

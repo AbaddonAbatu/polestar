@@ -1785,10 +1785,19 @@ local function markOffsetTurns(line)
 	end
 end
 
+-- Does joining the walk at b mean turning more than 120 degrees
+-- back past the player? Only consider turns close to the start.
+local function backPastStart(a, b, d)
+	local ax, ay = b.x - a.x, b.y - a.y
+	local bx, by = d.x - b.x, d.y - b.y
+	local l = ax*ax + ay*ay
+	return l <= 8^2 and ax*bx + ay*by < -.5*sqrt(l * (bx*bx + by*by))
+end
+
 -- The search already shortened these walks on the ground. A second
 -- shortcut from the player's position can miss a narrow turn even
 -- when the next point is visible over the top of the bend.
-local function markTerrainTurns(line)
+local function markTerrainTurns(line, profile)
 	local n = #line
 	if n < 3 then return end
 	-- A passage has its own entry and exit. On a slope, several
@@ -1811,11 +1820,31 @@ local function markTerrainTurns(line)
 	-- A short move onto the starting cell can point back past the
 	-- player. Leave room to join the forward leg in that case.
 	local a, b, d = line[1], line[2], line[3]
-	local ax, ay = b.x - a.x, b.y - a.y
-	local bx, by = d.x - b.x, d.y - b.y
 	local first = 2
-	local l = ax*ax + ay*ay
-	if l <= 8^2 and ax*bx + ay*by < -.5*sqrt(l * (bx*bx + by*by)) then first = 4 end
+	if backPastStart(a, b, d) then
+		first = 4
+		if n > 4 then
+			local e, f = line[4], line[5]
+			if (d.x-a.x)^2 + (d.y-a.y)^2 > 8^2 then
+				-- Holding a height sample on a straight stretch also
+				-- holds the turn before it. Let the player join the line.
+				local x, y = e.x - d.x, e.y - d.y
+				local u, v = f.x - e.x, f.y - e.y
+				if x*u + y*v > 0 and abs(x*v - y*u) < 1e-5 then first = 5 end
+			elseif backPastStart(a, d, e) and not backPastStart(a, e, f) then
+				-- A second short turn can lead back too. Keep it when it
+				-- returns to the starting cell or the first step is not
+				-- open in both directions. Releasing it there can stall
+				-- a walker or send them back and forth between the pins.
+				local st = Grid.State(a.map)
+				local k, cell = Grid.locate(st, a.x, a.y)
+				local j, nextCell = Grid.locate(st, d.x, d.y)
+				if k and j and (k ~= j or cell ~= nextCell)
+					and Path.Sight(a.map, a.x, a.y, a.z, b.x, b.y, b.z, profile)
+					and Path.Sight(a.map, b.x, b.y, b.z, a.x, a.y, a.z, profile) then first = 5 end
+			end
+		end
+	end
 	for i = first, n - 1 do
 		local p = line[i]
 		if not p.covered and not p.detail then p.terrainTurn = true end
@@ -4141,7 +4170,7 @@ function Safe.find(job)
 				-- The same line can end up as an approach to a nearby
 				-- stop. Wait until the original destination is confirmed.
 				if not job.approachOnly and not job.coarseOnly and not solve.localWalk and solve.terrainLine == points then
-					markTerrainTurns(points)
+					markTerrainTurns(points, solve.report)
 				end
 				return done(job, solve, points, cost)
 			end
