@@ -774,6 +774,7 @@ step Warsong border camp
   collect 279507 quest 86757.2 -- Curved Orcish Dagger, from Horde Scouts
 
 step Krolg
+  use 5462 @50.8,75.0 map 1440
   turnin 1045
   accept 1046
   complete 1046

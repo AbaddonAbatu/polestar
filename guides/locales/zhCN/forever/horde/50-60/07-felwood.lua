@@ -119,7 +119,6 @@ return {
 
 	-- Step 28: High Chief Winterfall
 	-- {npc:9298} Donova Snowden · {quest:5121} High Chief Winterfall · {area:2244} Winterfall Village · {area:2255} Everlook · {npc:10920} Kelek Skykeeper · {area:2479} Emerald Sanctuary
-	-- was: ["A group choice: {npc:9298} sends you after {quest:5121} (59, elite, with his guards) in the cave at the back of {area:2244}, back east past {area:2255}; Xandivious (62) shares the cave: leave him. The High Chief carries a log for {npc:9298}, and her next errand goes to {npc:10920} at the {area:2479}, this guide's last stop."] = "组队可做。{npc:9298}让你击杀{quest:5121}（59级精英，身边有守卫）。他在{area:2244}后方的洞穴里，往东折返，经过{area:2255}就能到。沙迪维尔斯（62级）也在洞里，别打他。酋长身上有一本日志，带回给{npc:9298}。她给的后续任务要找{npc:10920}，他在本指南的最后一站{area:2479}。"
 	["A group choice: {npc:9298} sends you after {quest:5121} (59, elite, with his guards) in the cave at the back of {area:2244}, back east past {area:2255}; Xandivious (62) shares the cave: leave him. The High Chief carries a log for {npc:9298}, and her next errand goes to {npc:10920} at the {area:2479}."] = "组队可做。{npc:9298}让你去击杀{quest:5121}（59级精英，身边有守卫）。往东折返，经过{area:2255}，就能到达{area:2244}后方的洞穴。酋长和沙迪维尔斯（62级）都在洞里，别招惹沙迪维尔斯。从酋长身上拾取日志，带回给{npc:9298}。她的后续任务要去{area:2479}找{npc:10920}。",
 	-- {quest:5121} High Chief Winterfall
 	["{quest:5121}, in the cave"] = "{quest:5121}在洞里",

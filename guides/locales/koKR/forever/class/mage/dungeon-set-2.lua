@@ -177,8 +177,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 병참장교({area:2268}, {area:3197}, 보루)가 판매합니다. 133골드 33실버이며 평판 할인으로 더 저렴해집니다.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 병참장교({area:2268}, {area:3197}, {area:813})가 판매합니다. 133골드 33실버이며 평판 할인으로 더 저렴해집니다.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -273,4 +273,5 @@ return {
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033}의 유령은 {area:254} 안쪽 높은 곳, {area:1583} 차원문 앞 바위턱에 서 있습니다. 그곳에서 유령 감지기를 사용하세요. {quest:8961}에는 {item:21987}({area:1584}의 {npc:9017}), {item:21988}(검은바위 첨탑 상층의 {npc:9816}), {item:21989}({zone:1451}의 {npc:15206}), {faction:529}의 {item:22014}이(가) 필요합니다.",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}: 최고는 마지막에",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: 최고는 마지막에",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 병참장교({area:2268}, {area:3197}, 보루)가 판매합니다. 133골드 33실버이며 평판 할인으로 더 저렴해집니다.",
 }

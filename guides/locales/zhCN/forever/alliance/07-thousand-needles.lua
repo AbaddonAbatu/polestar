@@ -105,7 +105,7 @@ return {
 	-- {area:42} Darkshire
 	["Back to {area:42}"] = "回到{area:42}",
 	-- {area:42} Darkshire · {area:150} Menethil Harbor
-	["Head back east along the road to {area:42} (keep your Hearthstone bound at {area:150} for the next guide)."] = "",
+	["Head back east along the road to {area:42} (keep your Hearthstone bound at {area:150} for the next guide)."] = "沿路向东返回{area:42}。炉石继续绑定在{area:150}，下一篇指南要用。",
 	-- {npc:263} Lord Ello Ebonlocke
 	["{npc:263}, in the town hall"] = "{npc:263}，在市政厅",
 	-- {npc:268} Sirra Von'Indi

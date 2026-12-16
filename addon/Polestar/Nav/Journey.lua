@@ -127,9 +127,9 @@ end
 -- end cannot be placed, or across continents without the planner. `budgeted`
 -- (the public API only) may answer nil, "busy": the planner's frame budget is
 -- spent, and no straight line stands in for it (second review P2).
-function Journey.Estimate(from, to, budgeted)
+function Journey.Estimate(from, to, budgeted, noHearth)
 	if Nav.EstimateTravel then
-		local s, why = Nav.EstimateTravel(from, to, budgeted)
+		local s, why = Nav.EstimateTravel(from, to, budgeted, noHearth)
 		if s then return s end
 		if why == "busy" then return nil, "busy" end
 	end

@@ -3807,6 +3807,6 @@ test('Shadow Hold cave steps lead to the Shadow Hold entrance first (#6328)', ()
 	]) {
 		const row = fixes.find((f) => f.faction === faction && f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.rows);
 		assert.ok(row, `${faction} ${guide} quest ${quest}: cave mouth rows record exists`);
-		assert.deepEqual(row.rows.before, ['goto 35.12,60.09 map 1448 "Shadow Hold cave"']);
+		assert.deepEqual(row.rows.before, ['goto 35.12,60.09 map 1448 "Shadow Hold"']);
 	}
 });

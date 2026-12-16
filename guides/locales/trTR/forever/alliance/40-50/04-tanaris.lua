@@ -160,7 +160,7 @@ return {
 	-- {area:1938} Broken Pillar
 	["The {area:1938}"] = "{area:1938}",
 	-- {area:1938} Broken Pillar · {npc:7771} Marvon Rivetseeker · {quest:3161} Gahz'ridian
-	["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm shows the {quest:3161} mounds, which lie thick in the sand around the camp and south-west toward the ogres."] = "Kazı kampı güneyde, {area:1938} yanındadır. {npc:7771}'in dedektör miğferi, kampın çevresindeki kumlarda ve güneybatıda ogre'lara doğru yoğun şekilde bulunan {quest:3161} höyüklerini gösterir.",
+	["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm reveals the {quest:3161} mounds around the camp and south-west toward the ogres: when one mound is dug, the next appears nearby."] = "",
 	-- {npc:7771} Marvon Rivetseeker · {quest:3380} The Sunken Temple
 	["{npc:7771}: {quest:3380}, from Angelas in Feathermoon"] = "{npc:7771}: {quest:3380}, Feathermoon'daki Angelas'tan",
 	-- {npc:7771} Marvon Rivetseeker · {item:10556} Stone Circle · {area:392} Ratchet · {zone:1452} Winterspring
@@ -339,6 +339,7 @@ return {
 	-- ["Step through the portal into {zone:1457}. The Temple of the Moon is in the south of the city."] = "Portaldan geçip {zone:1457}'a gir. Temple of the Moon şehrin güneyinde.",
 	-- ["Take the boat from {area:442}'s dock to {area:702}; {npc:3838}, the hippogryph master, stands on the rise just east of the landing: learn the flight path on the way up to the village."] = "{area:442} iskelesinden gemiyle {area:702}'e git; hipogrif ustası {npc:3838} iskelenin hemen doğusundaki yükseltide duruyor: köye çıkarken uçuş noktasını öğren.",
 	-- ["Temple of the Moon"] = "Temple of the Moon",
+	-- ["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm shows the {quest:3161} mounds, which lie thick in the sand around the camp and south-west toward the ogres."] = "Kazı kampı güneyde, {area:1938} yanındadır. {npc:7771}'in dedektör miğferi, kampın çevresindeki kumlarda ve güneybatıda ogre'lara doğru yoğun şekilde bulunan {quest:3161} höyüklerini gösterir.",
 	-- ["grind on {npc:5471}, at the compound's south end"] = "yerleşkenin güney ucunda {npc:5471} keserek XP topla",
 	-- ["the book on her table"] = "masasındaki kitap",
 	-- ["the soil comes from {zone:1449}, later"] = "toprak daha sonra {zone:1449}'dan gelecek",

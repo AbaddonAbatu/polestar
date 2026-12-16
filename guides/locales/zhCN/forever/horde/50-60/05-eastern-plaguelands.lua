@@ -10,7 +10,6 @@ return {
 	-- {zone:1423} Eastern Plaguelands · {zone:1448} Felwood
 	["Western & {zone:1423} & {zone:1448}"] = "西瘟疫之地、{zone:1423}、{zone:1448}",
 	-- {area:152} The Bulwark · {area:1237} Valormok · {zone:1448} Felwood · {zone:1452} Winterspring
-	-- was: ["{area:152} and both Plaguelands, then {zone:1448} and {zone:1452}."] = "{area:152}和东西两片瘟疫之地，然后是{zone:1448}和{zone:1452}。"
 	["{area:152} and both Plaguelands, then {area:1237}, {zone:1448} and {zone:1452}."] = "先去{area:152}和西瘟疫之地、东瘟疫之地，再去{area:1237}、{zone:1448}和{zone:1452}。",
 
 	-- Step 1: The Bulwark
@@ -149,7 +148,6 @@ return {
 	["{zone:1423}: kill these as you meet them"] = "{zone:1423}：沿途击杀以下目标",
 	-- {area:2260} Marris Stead · {area:2627} Terrordale · {item:12957} Shattered Sword of Marduk · {area:2264} Corin's Crossing
 	-- plural, as words: Plaguehounds = {npc:8597} Plaguehound · Plaguebats = {npc:8600} Plaguebat · Carrion Grubs = {npc:8603} Carrion Grub
-	-- was: ["Plaguehounds and their runts roam the shores of the lake south-west of the chapel; Plaguebats and Carrion Grubs share the ground. The {item:12957} lies at the bottom of the gorge west of {area:2264}. Careful: the biggest Plaguehounds are 56, pull them one at a time."] = "瘟疫犬和瘟疫幼犬在礼拜堂西南方的湖边游荡，同一带也有瘟疫蝙蝠和腐肉虫。{item:12957}在{area:2264}以西的峡谷底部。小心，瘟疫犬最高56级，一次只引一只。"
 	["Plaguehounds and their runts roam the shores of the lake south-west of the chapel; Plaguebats and Carrion Grubs share the ground — clear roughly half here (you finish the rest heading north from the {area:2260} to {area:2627}). The {item:12957} lies at the bottom of the gorge west of {area:2264}. Careful: the biggest Plaguehounds are 56, pull them one at a time."] = "礼拜堂西南方的湖边有瘟疫犬和瘟疫幼犬游荡，附近还有瘟疫蝙蝠和腐肉虫。在这里把任务做完一半左右，剩下的等从{area:2260}向北前往{area:2627}时再做。{item:12957}在{area:2264}以西的峡谷底部。小心，瘟疫犬最高56级，一次只引一只。",
 	-- {area:2264} Corin's Crossing
 	["At the bottom of the gorge west of {area:2264}"] = "在{area:2264}以西的峡谷底部",
@@ -157,7 +155,6 @@ return {
 	-- Step 34: Pestilent Scar
 	-- {area:2622} Pestilent Scar · {npc:10411} Eye of Naxxramas
 	-- plural, as words: Blighted Horrors = {npc:8521} Blighted Horror · Rockwing Gargoyles = {npc:10408} Rockwing Gargoyle
-	-- was: ["Careful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "小心：{npc:10411}脱离战斗时会隐形，战斗开始后会召唤岩翼石像鬼。它们只有3只，每15分钟刷新一次。"
 	["The skull sits in the {area:2622}, among Blighted Horrors and Plague Monstrosities.\nCareful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "头骨就在{area:2622}里，周围有荒芜水元素和瘟疫水元素。\n小心，{npc:10411}脱战时会隐形，一开战就会召唤石翼石像鬼。纳克萨玛斯之眼只有3只，每15分钟刷新一次。",
 	["Underwater"] = "在水下",
 	["Scourgestones drop only while you wear it"] = "只有佩戴银色黎明委任徽章时才会掉落天灾石",
@@ -199,7 +196,6 @@ return {
 	-- Step 40: Egan
 	-- {npc:11140} Egan · {area:2627} Terrordale · {npc:16184} Nerubian Overseer · {area:2626} Terrorweb Tunnel
 	-- plural, as words: Terrordale Spirits = {npc:14564} Terrordale Spirit · Crypt Horrors = {npc:8557} Crypt Horror · Crypt Walkers = {npc:8556} Crypt Walker
-	-- was: ["{npc:11140} the ghost stands by a hut in {area:2627}, in the north-west corner; {npc:12384} sits inside the hut.\nCareful: Terrordale Spirits (59-60) drift through the north-west corner just north of {npc:11140}'s hut, and Crypt Horrors (57-58) and Crypt Walkers (55-56) stand around it; some of them root you. Walk in slowly and pull one at a time.\nCareful: a {npc:16184} (60, elite) walks {area:2627} and the {area:2626} south-west of it. Look for him before you ride in, and wait for him to pass."] = "幽灵{npc:11140}站在{area:2627}西北角的一间小屋旁，{npc:12384}坐在屋里。\n小心，恐惧谷的灵魂（59-60级）在{npc:11140}的小屋北边不远处的西北角游荡。屋子周围有地穴恐魔（57-58级）和地穴巡逻者（55-56级），其中有些会定身。慢慢走进去，一次只引一只。\n小心，{npc:16184}（60级精英）在{area:2627}和其西南方的{area:2626}巡逻。进来前先看清它的位置，等它走过去。"
 	["{npc:11140} the ghost stands by a hut in {area:2627}, in the north-west corner.\nCareful: Terrordale Spirits (59-60) drift through the north-west corner just north of {npc:11140}'s hut, and Crypt Horrors (57-58) and Crypt Walkers (55-56) stand around it; some of them root you. Walk in slowly and pull one at a time.\nCareful: a {npc:16184} (60, elite) walks {area:2627} and the {area:2626} south-west of it. Look for him before you ride in, and wait for him to pass."] = "幽灵{npc:11140}站在{area:2627}西北角的一间小屋旁。\n小心，恐惧谷的灵魂（59-60级）在西北角游荡，就在{npc:11140}的小屋以北不远处。屋子周围有地穴恐魔（57-58级）和地穴巡逻者（55-56级），有些会把你定在原地。慢慢走进去，一次只引一只。\n小心，{npc:16184}（60级精英）在{area:2627}和西南边的{area:2626}巡逻。进去前先看清它的位置，等它走过去。",
 
 	-- Step 41: Terrordale: Plague Termites
@@ -215,7 +211,6 @@ return {
 
 	-- Step 42: Kirsta Deepshadow
 	-- {area:2627} Terrordale · {zone:1422} Western Plaguelands · {npc:11610} Kirsta Deepshadow · {area:192} Northridge Lumber Camp · {area:152} The Bulwark
-	-- was: ["Ride west from {npc:1855}'s hut into the {zone:1422}: {npc:11610} hides on the hill north-east of the {area:192}, on the way to the {area:152}."] = "从{npc:1855}的小屋向西进入{zone:1422}。{npc:11610}藏在{area:192}东北边的山丘上，前往{area:152}时会经过那里。"
 	["Ride west from {area:2627} into the {zone:1422}: {npc:11610} hides on the hill north-east of the {area:192}, on the way to the {area:152}."] = "从{area:2627}向西进入{zone:1422}。{npc:11610}藏在{area:192}东北边的山丘上，前往{area:152}时会经过那里。",
 	-- {npc:11615} Mickey Levine · {area:152} The Bulwark
 	["Her Scarlets wait until {npc:11615} has given you the termite barrel at the {area:152}: the barrel goes down in the same lumber mill."] = "等在{area:152}从{npc:11615}领到白蚁桶，再去打她任务里的血色十字军。白蚁桶也要放在同一座伐木场。",
@@ -247,7 +242,6 @@ return {
 	["{area:2277}: kill these as you meet them"] = "{area:2277}：沿途击杀以下目标",
 	-- {area:2277} Plaguewood · {area:2272} Northdale · {area:2271} Eastwall Tower · {area:2273} Zul'Mashar
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound · Noxious Plaguebats = {npc:8601} Noxious Plaguebat · Monstrous Plaguebats = {npc:8602} Monstrous Plaguebat
-	-- was: ["Frenzied Plaguehounds share the fields around {area:2272} and {area:2271}, south of {area:2273}; Noxious Plaguebats fly over the fields of the north, and Monstrous Plaguebats around {area:2272} and {area:2271}. Careful: the hounds are 57-58 and the Monstrous Plaguebats up to 58: take the 57s one at a time and leave the 58s."] = "狂怒的瘟疫犬出没在{area:2272}和{area:2271}周围的田野，这两处在{area:2273}南边。毒性瘟疫蝙蝠在北部田野上空飞，巨型瘟疫蝙蝠在{area:2272}和{area:2271}附近飞。小心，瘟疫犬是57-58级，巨型瘟疫蝙蝠最高58级。57级的一次只引一只，避开58级的。"
 	["Ride back east across the river into {area:2277} now that you are 56+. Frenzied Plaguehounds share the fields around {area:2272} and {area:2271}, south of {area:2273}; Noxious Plaguebats fly over the fields of the north, and Monstrous Plaguebats around {area:2272} and {area:2271}. Careful: the hounds are 57-58 and the Monstrous Plaguebats up to 58: take the 57s one at a time and leave the 58s."] = "现在你已达到56级或以上，向东过河返回{area:2277}。狂怒的瘟疫犬在{area:2273}以南、{area:2272}和{area:2271}周围的田野上游荡。毒性瘟疫蝙蝠在北部田野上空飞，巨型瘟疫蝙蝠则在{area:2272}和{area:2271}附近出没。小心，瘟疫犬为57-58级，巨型瘟疫蝙蝠最高58级。57级的一次只引一只，避开58级的。",
 
 	-- Step 55: Nathanos Blightcaller
@@ -388,7 +382,6 @@ return {
 	-- Step 83: Maybess Riverbreeze
 	-- {npc:9529} Maybess Riverbreeze
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
-	-- was: ["Back south to the Sanctuary: {npc:9529} takes the shards on the west side of the camp."] = "向南返回翡翠圣地，在营地西侧把碎片交给{npc:9529}。"
 	["Back south to the Sanctuary: {npc:9529} takes six Corrupted Soul Shards on the west side of the camp (optional)."] = "向南返回翡翠圣地，在营地西侧把6块被污染的灵魂碎片交给{npc:9529}（可选）。",
 
 	-- Step 85: Jessir Moonbow
@@ -445,11 +438,11 @@ return {
 	["Winterspring Owls"] = "冬泉巨枭",
 	-- {area:2255} Everlook · {npc:11188} Evie Whirlbrew
 	-- plural, as words: Winterspring Owls = {npc:7455} Winterspring Owl · Winterspring Owl Feathers = {item:281242} Winterspring Owl Feather
-	["On the ride back north toward {area:2255}, kill Winterspring Owls west of town for {npc:11188}'s five Winterspring Owl Feathers."] = "",
+	["On the ride back north toward {area:2255}, kill Winterspring Owls west of town for {npc:11188}'s five Winterspring Owl Feathers."] = "向北返回{area:2255}途中，在镇子西边击杀冬泉巨枭，为{npc:11188}收集5根冬泉巨枭的羽毛。",
 
 	-- Step 96: Everlook
 	-- {area:2256} Darkwhisper Gorge · {zone:2482} Mount Hyjal
-	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482} next."] = "",
+	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482} next."] = "留好埃文·维布鲁给你的冬泉隐遁药水。到{area:2256}入口时喝一瓶，骑乘穿过精英恶魔出没的地段，进入{zone:2482}。",
 	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {zone:1448} Felwood · {zone:1452} Winterspring · {zone:1451} Silithus
 	["{zone:2482} is next (its road starts right here in {area:2255}), followed by the {zone:1448} and {zone:1452} sweep (including Donova's Strange Sources) and {zone:1451}."] = "接下来去{zone:2482}，路口就在{area:2255}。然后清完{zone:1448}和{zone:1452}的剩余任务（包括多诺瓦的“奇怪的源头”），再去{zone:1451}。",
 

@@ -177,8 +177,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160}軍需官（{area:2268}、{area:3197}、堡壘）有售：133金33銀，有聲望折扣會更便宜。",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160}軍需官（{area:2268}、{area:3197}、{area:813}）有售：133金33銀，有聲望折扣會更便宜。",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -273,4 +273,5 @@ return {
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033}的鬼魂站在{area:254}高處、{area:1583}傳送門前的平台上：在那裡使用鬼魂顯形器。{quest:8961}需要{item:21987}（{area:1584}的{npc:9017}）、{item:21988}（黑石塔上層的{npc:9816}）、{item:21989}（{zone:1451}的{npc:15206}），以及{faction:529}的一個{item:22014}。",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}：好戲留在最後",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}：好戲留在最後",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160}軍需官（{area:2268}、{area:3197}、堡壘）有售：133金33銀，有聲望折扣會更便宜。",
 }

@@ -635,7 +635,7 @@ return {
 	-- {area:2255} Everlook
 	["{area:2255} hand-ins"] = "在{area:2255}交任务",
 	-- {area:2256} Darkwhisper Gorge · {zone:2482} Mount Hyjal
-	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482}."] = "",
+	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482}."] = "留好埃文·维布鲁给你的冬泉隐遁药水。到{area:2256}入口时喝一瓶，骑乘穿过精英恶魔出没的地段，进入{zone:2482}。",
 
 	-- Step 115: Felnok Steelspring: Chillwind Horns hand-in
 	-- {npc:10468} Felnok Steelspring · {quest:4809} Chillwind Horns

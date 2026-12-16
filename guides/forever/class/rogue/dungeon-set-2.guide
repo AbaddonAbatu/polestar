@@ -73,8 +73,8 @@ step Deliana: A Supernatural Device
   zone Ironforge
   tip Bring the samples, 20 gold and your Shadowcraft Bracers: a rare drop from the mobs of Scholomance, Stratholme and Blackrock Spire, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 58
-  collect 16710 quest 84152.2 @43.6,52.7  -- Shadowcraft Bracers
-  turnin 84152
+  collect 16710 quest 84152.2 map 1422 @69.7,73.2 live  -- Shadowcraft Bracers
+  turnin 84152 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -82,8 +82,8 @@ step Mokvar: A Supernatural Device
   zone Orgrimmar
   tip Bring the samples, 20 gold and your Shadowcraft Bracers: a rare drop from the mobs of Scholomance, Stratholme and Blackrock Spire, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 58
-  collect 16710 quest 84159.2 @34.7,38.1 live  -- Shadowcraft Bracers
-  turnin 84159
+  collect 16710 quest 84159.2 map 1422 @69.7,73.2 live  -- Shadowcraft Bracers
+  turnin 84159 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -163,9 +163,9 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84168
-  collect 16713 quest 84168.1 @43.6,52.7  -- Shadowcraft Belt
-  collect 16712 quest 84168.2 @43.6,52.7  -- Shadowcraft Gloves
-  turnin 84168
+  collect 16713 quest 84168.1 map 1427 @34.8,85.3 live  -- Shadowcraft Belt
+  collect 16712 quest 84168.2 map 1427 @34.8,85.3 live  -- Shadowcraft Gloves
+  turnin 84168 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -175,9 +175,9 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84175
-  collect 16713 quest 84175.1 @34.7,38.1 live  -- Shadowcraft Belt
-  collect 16712 quest 84175.2 @34.7,38.1 live  -- Shadowcraft Gloves
-  turnin 84175
+  collect 16713 quest 84175.1 map 1427 @34.8,85.3 live  -- Shadowcraft Belt
+  collect 16712 quest 84175.2 map 1427 @34.8,85.3 live  -- Shadowcraft Gloves
+  turnin 84175 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -301,10 +301,10 @@ step Deliana: Bodley's Unfortunate Fate
   only Alliance
   zone Ironforge
   level 60
-  collect 16711 quest 84184.1 @43.6,52.7  -- Shadowcraft Boots
-  collect 16709 quest 84184.2 @43.6,52.7  -- Shadowcraft Pants
-  collect 16708 quest 84184.3 @43.6,52.7  -- Shadowcraft Spaulders
-  turnin 84184
+  collect 16711 quest 84184.1 map 1422 @69.7,73.2 live  -- Shadowcraft Boots
+  collect 16709 quest 84184.2 map 1423 @41.6,16 live  -- Shadowcraft Pants
+  collect 16708 quest 84184.3 map 1423 @26.6,10.6 live  -- Shadowcraft Spaulders
+  turnin 84184 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -312,10 +312,10 @@ step Mokvar: Bodley's Unfortunate Fate
   only Horde
   zone Orgrimmar
   level 60
-  collect 16711 quest 84191.1 @34.7,38.1 live  -- Shadowcraft Boots
-  collect 16709 quest 84191.2 @34.7,38.1 live  -- Shadowcraft Pants
-  collect 16708 quest 84191.3 @34.7,38.1 live  -- Shadowcraft Spaulders
-  turnin 84191
+  collect 16711 quest 84191.1 map 1422 @69.7,73.2 live  -- Shadowcraft Boots
+  collect 16709 quest 84191.2 map 1423 @41.6,16 live  -- Shadowcraft Pants
+  collect 16708 quest 84191.3 map 1423 @26.6,10.6 live  -- Shadowcraft Spaulders
+  turnin 84191 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -515,9 +515,9 @@ step Deliana: Saving the Best for Last
   level 60
   turnin 8997 npc 230319
   accept 84200
-  collect 16707 quest 84200.1 @43.6,52.7  -- Shadowcraft Cap
-  collect 16721 quest 84200.2 @43.6,52.7  -- Shadowcraft Tunic
-  turnin 84200
+  collect 16707 quest 84200.1 map 1422 @69.7,73.2 live  -- Shadowcraft Cap
+  collect 16721 quest 84200.2 map 1427 @34.8,85.3 live  -- Shadowcraft Tunic
+  turnin 84200 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -527,6 +527,6 @@ step Mokvar: Saving the Best for Last
   level 60
   turnin 8998 npc 230317
   accept 84207
-  collect 16707 quest 84207.1 @34.7,38.1 live  -- Shadowcraft Cap
-  collect 16721 quest 84207.2 @34.7,38.1 live  -- Shadowcraft Tunic
-  turnin 84207
+  collect 16707 quest 84207.1 map 1422 @69.7,73.2 live  -- Shadowcraft Cap
+  collect 16721 quest 84207.2 map 1427 @34.8,85.3 live  -- Shadowcraft Tunic
+  turnin 84207 npc 230317 map 1454 @34.7,38.1 live

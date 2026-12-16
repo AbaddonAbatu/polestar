@@ -113,7 +113,7 @@ return {
 	-- {quest:3161} Gahz'ridian
 	["{quest:3161} ornaments"] = "{quest:3161}饰物",
 	-- {quest:3161} Gahz'ridian · {area:1938} Broken Pillar · {area:983} Dunemaul Compound · {npc:11756} Quinn · {item:278191} Desert Debris
-	["Dig up the {quest:3161} ornaments around the {area:1938} and north of the {area:983}, and pick up {npc:11756}'s {item:278191} along the desert floor as you ride west."] = "在{area:1938}周围和{area:983}以北挖出{quest:3161}饰物，向西走时顺路捡起沙地上{npc:11756}要的{item:278191}。",
+	["{quest:3161} mounds lie around the {area:1938} and north of the {area:983}: when one mound is dug, the next appears nearby, with {npc:11756}'s {item:278191} along the desert floor to the west."] = "",
 
 	-- Step 28: Dunemaul Dues
 	-- {area:983} Dunemaul Compound · {item:278186} Brilliantly Polished Bangle · {npc:12046} Gor'marok the Ravager · {quest:5863} The Dunemaul Compound
@@ -128,7 +128,6 @@ return {
 	["{quest:3362}: kill these as you meet them"] = "{quest:3362}：沿途击杀以下目标",
 	-- {zone:1446} Tanaris · {quest:2864} Tran'rek · {area:1938} Broken Pillar
 	-- plural, as words: Gnarled Thistleshrubs = {npc:5490} Gnarled Thistleshrub
-	-- was: ["West of the compound the cactus creatures fill the valley; only the Dew Collectors (47-48) carry a dew gland. Most mobs in {zone:1446} can drop OOX-17/TN's distress beacon, rarely: keep it if you see one.\nCareful: The other thistleshrub mobs in the area are level 48-50 and wander a lot, so you can easily pull extra mobs: take the Dew Collectors at the valley's edge, and leave {quest:2864}'s Gnarled Thistleshrubs and Rootshapers (49-50) for the {area:1938} ride into Un'Goro at about 51."] = "营地西侧的山谷遍布仙人掌般的生物，只有灌木露水收集者（47-48级）携带露水腺。{zone:1446}的大多数怪物都有很低的概率掉落OOX-17/TN定位器，捡到了就留着。\n小心，这里其他灌木怪为48-50级，经常四处游荡，很容易多引怪。在山谷边缘打灌木露水收集者。{quest:2864}要打的长瘤的灌木兽和灌木塑根者（49-50级），留到约51级经{area:1938}前往安戈洛环形山时再打。"
 	["West of the compound the cactus creatures fill the valley; work the Dew Collectors (47-48) along the northern edge, clear of the level 49-50 Rootshapers further inside. Most mobs in {zone:1446} can drop OOX-17/TN's distress beacon, rarely: keep it if you see one.\nCareful: The other thistleshrub mobs in the area are level 48-50 and wander a lot, so you can easily pull extra mobs: take the Dew Collectors at the valley's northern edge, and leave {quest:2864}'s Gnarled Thistleshrubs and Rootshapers (49-50) for the {area:1938} ride into Un'Goro at about 51."] = "营地西边的山谷里到处都是仙人掌怪。沿谷地北缘打灌木露水收集者（47-48级），避开深处49-50级的灌木塑根者。{zone:1446}大多数怪物都有很低的几率掉落OOX-17/TN定位器，捡到记得留着。\n小心！这里其他灌木兽有48-50级，四处游荡，很容易多引到怪。只在谷地北缘打灌木露水收集者。{quest:2864}要你杀的长瘤的灌木兽和灌木塑根者（49-50级），留到51级左右经{area:1938}前往安戈洛时再打。",
 	-- {item:8623} OOX-17/TN Distress Beacon
 	["{item:8623}, a rare drop"] = "{item:8623}，稀有掉落",
@@ -194,7 +193,6 @@ return {
 	-- {npc:7010} Zilzibin Drumlore · {zone:1454} Orgrimmar
 	["for {npc:7010} in {zone:1454}, around level 50"] = "交给{zone:1454}的{npc:7010}，大约50级时",
 	-- {item:4306} Silk Cloth · {npc:8661} Auctioneer Beardo · {area:247} Grimesilt Dig Site · {zone:1427} Searing Gorge
-	-- was: ["{item:4306}: {npc:8661}, for {quest:4449} at the {area:247} in the {zone:1427}"] = "{item:4306}：找{npc:8661}购买，留给{quest:4449}。交任务的{area:247}位于{zone:1427}"
 	["{item:4306}: {npc:8661}, for Caught! at the {area:247} in the {zone:1427} (next guide)"] = "找{npc:8661}购买{item:4306}，下一篇指南到{zone:1427}的{area:247}做“被锁起来的矮人”时要用",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
@@ -205,6 +203,7 @@ return {
 	-- ["Boat to {area:16727}"] = "乘船前往{area:16727}",
 	-- ["Boat to {area:35}"] = "乘船前往{area:35}",
 	-- ["Dark Iron Lookouts"] = "黑铁哨兵",
+	-- ["Dig up the {quest:3161} ornaments around the {area:1938} and north of the {area:983}, and pick up {npc:11756}'s {item:278191} along the desert floor as you ride west."] = "在{area:1938}周围和{area:983}以北挖出{quest:3161}饰物，向西走时顺路捡起沙地上{npc:11756}要的{item:278191}。",
 	-- ["Dig up the {quest:3161} ornaments around the {area:1938} and north of the {area:983}."] = "挖出{quest:3161}饰物，地点在{area:1938}周围和{area:983}北边。",
 	-- ["Dig up the {quest:3161} ornaments around the {area:1938} and north of the {area:983}. Leave the ogres for now: {npc:12046} is 49 and the Brutes 46-48; the {area:983} comes at the end of 40-50/06, at about 52."] = "在{area:1938}周围和{area:983}北边挖出{quest:3161}饰物。先别管食人魔：{npc:12046}49级，蛮兵46-48级；{area:983}放在40-50/06末尾，约52级时再做。",
 	-- ["Fly to {area:1637} and train: the next guide's training stop is the {zone:1458}, which has no Hunter or Shaman trainer. Then fly to {area:392}."] = "飞往{area:1637}训练：下一个指南的训练地点是{zone:1458}，那里没有猎人和萨满祭司训练师。然后飞往{area:392}。",
