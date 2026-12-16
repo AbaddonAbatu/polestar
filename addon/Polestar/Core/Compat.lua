@@ -1023,6 +1023,7 @@ end
 -- that does: a looted item no step asks about costs no evaluation).
 local seenBags, seenBank, seenWorn = {}, {}, {}
 local UNSAID = {} -- a worn state the client would not give
+local itemsVersion = 0 -- counts the calls of Compat.ItemsChanged that found a change
 
 function Compat.GetItemCount(itemID, includeBank)
 	local n = itemCount(itemID, includeBank)
@@ -1055,7 +1056,14 @@ function Compat.ItemsChanged()
 		if now == nil then now = UNSAID end
 		if now ~= worn then seenWorn[id], changed = now, true end
 	end
+	if changed then itemsVersion = itemsVersion + 1 end
 	return changed
+end
+
+-- Moves up each time Compat.ItemsChanged finds a change, whoever asked. A reader that wants to know whether any
+-- answer changed since its own last look compares this number: another caller's ItemsChanged cannot use it up.
+function Compat.ItemsVersion()
+	return itemsVersion
 end
 
 -- Whether an item does something when used (it has a spell): Tharnariun's

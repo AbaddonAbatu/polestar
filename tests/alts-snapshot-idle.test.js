@@ -289,3 +289,82 @@ w.setMoney(2000); stub.advance(11)
 emit({ moved = A.Key() ~= key, tabs = entry() and entry().tabs and #entry().tabs or 0, money = entry() and entry().money or 0 })`);
 	assert.deepEqual(out, { moved: true, tabs: 1, money: 2000 });
 });
+
+// A bag change reads the materials and the attunements again only when an item count or worn state Polestar has read
+// reads differently (Compat.ItemsChanged, Compat.ItemsVersion).
+const ATTUNE_STUB = `
+local attunes = 0
+local Compat = Polestar.Compat
+Polestar.Codex = Polestar.Codex or {}
+Polestar.Codex.IsLoaded = function() return true end
+Polestar.Dungeons = { Load = function() return true end, List = function() return { { key = "d", attune = { A = 1, H = 1 } } } end,
+	Attunements = function() return { {} } end,
+	AttunementState = function()
+		attunes = attunes + 1
+		local held = Compat.GetItemCount(77, true) > 0 or Compat.IsItemEquipped(77) == true
+		return { done = held }
+	end }
+`;
+
+test('a bag change that leaves every item Polestar read as it was reads no materials and no attunements', () => {
+	const [out] = run(`
+w.resting = true
+E.OpenTab("test/a", true); w.addItem(2589, 1); ${ATTUNE_STUB}
+stub.advance(30)
+w.setMoney(5)
+zero(); attunes = 0
+w.addItem(9999, 3) -- an item no step and no attunement asks about
+w.addItem(9998, 1)
+local quiet = { mats = n.mats, attunes = attunes }
+w.addItem(2589, 2)
+local own = { mats = n.mats, attunes = attunes, saved = entry().mats[2589] }
+emit({ quiet = quiet, own = own })`);
+	assert.deepEqual(out.quiet, { mats: 0, attunes: 0 });
+	assert.deepEqual(out.own, { mats: 1, attunes: 1, saved: 3 });
+});
+
+test('a bank count, a worn item and a count read for the first time still bring the reads', () => {
+	const [out] = run(`
+w.resting = true
+E.OpenTab("test/a", true); ${ATTUNE_STUB}
+stub.advance(30)
+w.setMoney(5)
+local done0 = entry().attunes.done
+zero(); attunes = 0
+w.bank[77] = 1; stub.fire("BAG_UPDATE_DELAYED")
+local banked = { attunes = attunes, done = entry().attunes.done }
+w.bank[77] = nil; stub.fire("BAG_UPDATE_DELAYED")
+w.equipped[77] = true; stub.fire("BAG_UPDATE_DELAYED")
+local worn = entry().attunes.done
+w.equipped[77] = nil; stub.fire("BAG_UPDATE_DELAYED")
+emit({ done0 = done0, banked = banked, worn = worn, back = entry().attunes.done })`);
+	assert.equal(out.done0, 0);
+	assert.deepEqual(out.banked, { attunes: 1, done: 1 });
+	assert.equal(out.worn, 1);
+	assert.equal(out.back, 0);
+});
+
+test('another caller of Compat.ItemsChanged between two bag events does not swallow the change', () => {
+	const [out] = run(`
+w.resting = true
+E.OpenTab("test/a", true); w.addItem(2589, 1); stub.advance(30)
+w.setMoney(5)
+-- A change with no bag event; someone else finds it first.
+w.items[2589] = 9
+local found = Polestar.Compat.ItemsChanged()
+zero()
+stub.fire("BAG_UPDATE_DELAYED")
+emit({ found = found, mats = n.mats, saved = entry().mats[2589] })`);
+	assert.deepEqual(out, { found: true, mats: 1, saved: 9 });
+});
+
+test('a coalesced write away from rest keeps the stale flags until it reads', () => {
+	const [out] = run(`
+E.OpenTab("test/a", true); w.addItem(2589, 1); stub.advance(30)
+zero()
+w.addItem(2589, 1) -- changed: stale until the write
+w.addItem(9999, 1) -- unrelated: must not clear it
+stub.advance(11)
+emit({ mats = n.mats, saved = entry().mats[2589] })`);
+	assert.deepEqual(out, { mats: 1, saved: 2 });
+});
