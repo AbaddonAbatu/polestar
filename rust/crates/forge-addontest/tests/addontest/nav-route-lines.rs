@@ -2417,14 +2417,14 @@ fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583
 				return s:match("[^\\/]+$") or s
 			end
 			local function firstRouteTex(owner)
-				for i, line in ipairs(owner and owner.lines or {}) do
+				for i, line in ipairs(owner and owner.lines or {{}}) do
 					if line:IsShown() and owner.dots[i] then
-						return { line = leaf(line:GetTexture()), outline = leaf(owner.outlines[i]:GetTexture()) }
+						return {{ line = leaf(line:GetTexture()), outline = leaf(owner.outlines[i]:GetTexture()) }}
 					end
 				end
 			end
 			local function routeState()
-				return { world = firstRouteTex(R.GetWorldFrame()), minimap = firstRouteTex(R.GetMinimapFrame()) }
+				return {{ world = firstRouteTex(R.GetWorldFrame()), minimap = firstRouteTex(R.GetMinimapFrame()) }}
 			end
 			local r = {{}}
 			r.route768 = routeState()
