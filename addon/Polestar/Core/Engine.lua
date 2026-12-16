@@ -160,6 +160,19 @@ local function stepApplies(step)
 	return Guides.Matches(step.only, player) and (step.when == nil or Own.whenHolds(step))
 end
 
+-- Shopping lists omit passed or skipped steps whose permanent completion gates
+-- (`done`, `knows`, `turnedin`, `skill`) now fail (#6513: Expert First Aid book
+-- listed again after learning it).
+Own.SHOPPING_LIVE_GATES = { done = true, knows = true, turnedin = true, skill = true }
+function Own.shoppingStepApplies(step)
+	if Own.gone(step) or not Guides.Matches(step.only, player) then return false end
+	if step.when == nil then return true end
+	for _, p in ipairs(step.when) do
+		if Own.SHOPPING_LIVE_GATES[p.k] and Own.predicateFails(step, p) then return false end
+	end
+	return Own.whenHolds(step)
+end
+
 -- A quest is done when it is handed in (this session or flagged), or when a
 -- later quest of its chain is in the log or done (Own.chainPast): the game
 -- gave that one only to a character past this one, so its accept, its work
@@ -5759,7 +5772,7 @@ function Engine.MaterialRows()
 	local bySec = {}
 	for s, step in ipairs(guide.steps) do
 		local sec, n = Own.sectionOf(s)
-		if sec and stepApplies(step) and not Own.sectionPassed(s) then
+		if sec and Own.shoppingStepApplies(step) and not Own.sectionPassed(s) then
 			for _, goal in ipairs(step.goals) do
 				local item = goal.item
 				if item and (goal.t == "auction" or goal.gather) and Guides.Matches(goal.only, player) then
@@ -15550,6 +15563,7 @@ Engine.KindAccess = {
 		return player
 	end,
 	stepApplies = function(step) return stepApplies(step) end,
+	shoppingStepApplies = function(step) return Own.shoppingStepApplies(step) end,
 	goalApplies = function(goal) return goalApplies(goal) end,
 	goalDone = function(s, g, goal) return goalDone(s, g, goal) end,
 	skillRank = function(goal) return skillRank(goal) end,
