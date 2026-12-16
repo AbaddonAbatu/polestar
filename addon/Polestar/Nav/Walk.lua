@@ -1690,9 +1690,11 @@ local function ask(P, pc, px, py, flat, terminal)
 		-- (floorAsk) takes the goal's height back (city.blindDrop). From Shyria's inn at Feathermoon, the first search
 		-- to Ginro upstairs started on no floor and found none; the goal's height went for good, and the arrow led
 		-- under him on the ground floor (b-feathermoon-shyria-ginro), though from the inn's floor the walk goes up.
-		local tgt = Nav.GetTarget()
+		local tgt, tc, tx, ty = Nav.GetTarget(), Nav.GetTargetWorld()
+		local flatTarget = tc == gc and tx and (tx - gx) ^ 2 + (ty - gy) ^ 2 <= GOAL_MOVED * GOAL_MOVED
 		if not got and reason == "no safe walking route" and z and not inCity and not city.CAPITAL[tgt and tgt.map or 0]
 			and not terminal and not Walk.checkedOnly and not (type(answer) == "table" and answer.blockedReason) then
+			if flatTarget then city.flat = sqrt((gx - px) * (gx - px) + (gy - py) * (gy - py)) end
 			gz, city.dropped = nil, true
 			city.blindDrop = sz == nil and floors == nil or nil
 			ask(P, pc, px, py, flat)
@@ -1707,9 +1709,8 @@ local function ask(P, pc, px, py, flat, terminal)
 		-- 3,515 yd for 356: that stays the straight arrow, saying the last steps aren't mapped.
 		-- Only for the target itself: a walk to a route's leg end (a lift's landing, a portal) keeps its floor, the
 		-- leg's way being on it (the Undercity's lower lift landing, nav-e2e).
-		local tc, tx, ty = Nav.GetTargetWorld()
 		if not got and z and inCity and not city.flat and not terminal and not Walk.checkedOnly
-			and tc == gc and tx and (tx - gx) ^ 2 + (ty - gy) ^ 2 <= GOAL_MOVED * GOAL_MOVED
+			and flatTarget
 			and (reason == "no safe walking route" or not tracked) and not (type(answer) == "table" and answer.blockedReason) then
 			city.flat = sqrt((gx - px) * (gx - px) + (gy - py) * (gy - py))
 			gz, city.dropped = nil, true

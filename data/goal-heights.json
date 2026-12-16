@@ -444,30 +444,20 @@
 			"note": "horde/02-the-barrens, step \"Wailing Caverns\": cave portal floor under Lushwater Oasis."
 		},
 		{
-			"id": "5745-grizzled-den-frosthowl",
-			"map": 1426,
-			"x": 39.33,
-			"y": 48.79,
-			"frame": "era",
-			"z": 347,
-			"source": {
-				"kind": "in-game-check",
-				"ref": "#5745: Frosthowl (npc 271587, no spawnz entry) stands at the back of The Grizzled Den beside Wendigo spawns at z 346.8 (spawnz.json); the walking grid's floors at 39.33,48.79 (era) are the hilltop at 418 and the indoor cave floor at 347. Without z the walk from 43.76,50.26 crosses the hilltop (287 yd); with z 347 it goes down to the cave mouth (42.42,54.45) and inside (913 yd)"
-			},
-			"note": "01-dun-morogh (Gnome and Dwarf), step \"The Grizzled Den\": Sack of Fish from Frosthowl (quest 98326), at the back of the cave."
+			"note": "01-dun-morogh (Gnome and Dwarf), step \"The Grizzled Den\": Mountaineer Cornelius inside the cave."
 		},
 		{
-			"id": "5745-grizzled-den-cornelius",
-			"map": 1426,
-			"x": 42.9,
-			"y": 49.6,
+			"id": "rec-1441-26.43-32.93",
+			"map": 1441,
+			"x": 26.43,
+			"y": 32.93,
 			"frame": "era",
-			"z": 352,
+			"z": 100,
 			"source": {
 				"kind": "in-game-check",
-				"ref": "#5745: Mountaineer Cornelius's goto (42.9,49.6 era) in the same Grizzled Den step lies inside the cave under the hilltop; the walking grid's floors there are the hilltop (496) and the indoor cave floor at 352 (WMOAreaTable 20994, The Grizzled Den)"
+				"ref": "#6581 (Meta, 0.5.0.2): /polestar where 1441 @26.43,32.29 live z 100 height zero on the cliff, 19 yd from the planks' trigger at 26.43,32.93 above Windbreak Canyon"
 			},
-			"note": "01-dun-morogh (Gnome and Dwarf), step \"The Grizzled Den\": Mountaineer Cornelius inside the cave."
+			"note": "forever/horde/07-ashenvale & forever/horde/30-40/02-thousand-needles: Test of Faith (1149) complete at the end of the wooden planks on the cliff (z 100), not the canyon floor below."
 		}
 	]
 }
