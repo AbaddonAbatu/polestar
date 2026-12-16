@@ -11,7 +11,7 @@ const { CLASS, HUB_HORDE } = require('../tools/lib/nav/costs');
 // The upper street turns twice before a lift. Its ordinary walking
 // grid sees flat ground all the way to the ramp. The lower street is
 // disconnected except for the ride.
-function streets(side) {
+function streets(side, bend) {
 	const C = 128;
 	const cg = new CellGrid({ C, NX: 1, NY: 1, CX0: -1, CY0: -1 });
 	const cl = cg.cluster(0);
@@ -30,7 +30,14 @@ function streets(side) {
 	}
 	// A side street provides sight from the start to the second
 	// turn. The road remains cheaper in the initial search.
-	if (side != null) {
+	if (bend) {
+		const at = (i, j) => (127 - (j >> 1)) * C + 127 - (i >> 1);
+		walk(5, 9, 7, false, 40, side);
+		walk(7, 9, 7, true, 40, side);
+		walk(7, 9, 9, true, 40, side);
+		cg.join(at(7, 7), at(9, 9));
+		walk(7, 9, 5, true, 40);
+	} else if (side != null) {
 		walk(9, 11, 9, true, 40, side);
 		walk(9, 13, 11, false, 40, side);
 	}
@@ -48,6 +55,7 @@ function streets(side) {
 function passage(mode) {
 	const pages = [];
 	function level(i, j) {
+		if (mode.startsWith('bend') && i === 6 && j === 8) return null;
 		if (mode.startsWith('seam') && i === 10 && j === 9) return null;
 		if (mode === 'corner' || mode === 'corner-gap') return i >= 12 && j === 9 ? 44 : 40;
 		const raised = j === 13 || (mode === 'two' && j === 14);
@@ -64,6 +72,7 @@ function passage(mode) {
 			block[k] = h & 255;
 			block[k + 256] = h >> 8;
 			for (const [d, [u, v]] of DIRS.entries()) {
+				if (mode === 'bend-torn' && i === 8 && u === -1) continue;
 				if (mode === 'seam-torn' && i === 8 && u === -1) continue;
 				if (mode === 'torn' && i === 12 && j === 14 && v === -1) continue;
 				if (level(i + u, j) === z && level(i, j + v) === z && level(i + u, j + v) === z) block[k + 512] |= 1 << d;
@@ -84,10 +93,10 @@ function ramp(z) {
 	return deflateSync(cells).toString('base64');
 }
 
-function check(script, side) {
+function check(script, side, bend) {
 	return runAddon({
 		stubs: ['stub_encoding.lua'],
-		before: streets(side),
+		before: streets(side, bend),
 		addons: [
 			{
 				name: 'Polestar_Nav',
@@ -288,6 +297,55 @@ test('an unusable first pin needs a checked walk from the start to the ramp', ()
 		emit(not path and reason=="no safe walking route")
 	`,
 			CLASS.GENTLE,
+		),
+		[true],
+	);
+});
+
+test('a missing entry one turn earlier requires both walks from the start', () => {
+	const street = `
+		a=at(5.5,7.3,40)
+		local function find(pages)
+			D.passages=pages
+			P.ClearCaches()
+			return P.FindSync(0,a,b,{profile="Horde",walkLevel=60,style="roads"})
+		end
+	`;
+	assert.deepEqual(
+		check(
+			street +
+				`
+		local old=assert(find(D.passages))
+		assert(same(old[2].x,old[2].y,at(7,9,40)) and old[5].detail)
+		local path,why,_,job=find(${passage('bend')})
+		assert(path and job.walkChecked and not job.reached,tostring(why))
+		assert(path[1].covered and same(path[1].x,path[1].y,a))
+		assert(path[2].covered and same(path[2].x,path[2].y,at(11,9,40)))
+		assert(path[3].covered and not path[3].detail and path[3].y>turn.y)
+		assert(path[4].detail and same(path[4].x,path[4].y,join))
+		local length=0
+		for i=2,#path do
+			local p,q=path[i-1],path[i]
+			length=length+math.sqrt((p.x-q.x)^2+(p.y-q.y)^2)
+		end
+		emit(math.abs(job.yards-length)<1e-6)
+		local missing,reason=find(${passage('bend-torn')})
+		emit(not missing and reason=="no safe walking route")
+	`,
+			CLASS.NORMAL,
+			true,
+		),
+		[true, true],
+	);
+	assert.deepEqual(
+		check(
+			street +
+				`
+		local path,reason=find(${passage('bend')})
+		emit(not path and reason=="no safe walking route")
+	`,
+			CLASS.GENTLE,
+			true,
 		),
 		[true],
 	);

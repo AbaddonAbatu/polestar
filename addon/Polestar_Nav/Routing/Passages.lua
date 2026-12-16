@@ -501,10 +501,39 @@ function Grid.passage(pages,pts,i,approve,guard)
 		or ((x==floor(x) or y==floor(y)) and (hitJoin(t,a,b,d,x,y) or hitJoin(t,d,b,a,x,y)))) then return end
 	local m={x=b.x,y=b.y,z=b.z,map=b.map}
 	local path={[0]=pts[i-2],a,m,d,pts[i+2]}
+	-- A first pin on a seam may have no floor on its incoming
+	-- side. Only replace that first pin if its incoming leg is
+	-- closed and the entire new approach checks from the start.
+	local omit,prefix
+	if guard and d.detail and (i==3 or i==4) then
+		local p,q=pts[1],pts[2]
+		if valid(p) and valid(q) and not p.detail and not p.rideFrom and not q.detail
+			and not q.covered and not q.terrainTurn and not q.rideFrom and not q.boarding then
+			local _,reason=trace(t,pts,2,3,true)
+			if reason=="entry" and (i==4 or ledge(t,b,d)) then
+				local _,first=trace(t,{p,q},1,2,true)
+				if first~="closed" then return nil,nil,true end
+				omit=true
+				if i==3 then
+					a,left=p,length(p,b)
+					if left<4 or left>120 then return nil,nil,true end
+					path[0],path[1]=nil,p
+				else
+					-- The fixed flank is now the next pin after the start.
+					-- Verify its incoming leg and the clearance at both turns.
+					local span=length(p,a)
+					if span<4 or span>120 or not guard(p,a,b,a) or not approve(p,a,3,true) or not approve(a,p,3,true) then
+						return nil,nil,true
+					end
+					path[0],prefix=p,{p,a,m,d}
+				end
+			end
+		end
+	end
 	local limit=left+right+min(4,.15*(left+right))
 	local best, bx, by, extra
 	local function allowed(u,v)
-		local ok,cost=approve(u,v,i)
+		local ok,cost=approve(u,v,i,omit and not prefix)
 		extra=max(extra,cost or 0)
 		return ok
 	end
@@ -515,20 +544,13 @@ function Grid.passage(pages,pts,i,approve,guard)
 		local l,r=length(a,m),length(m,d)
 		if l>=3 and r>=3 and l+r<=limit and trace(t,path,1,3,true)
 			and proof(t,path,.25) and (not guard or guard(a,b,d,m))
+			and (not prefix or trace(t,prefix,1,3,true) and proof(t,prefix,.25))
 			and allowed(a,m) and allowed(m,d) and allowed(d,m) and allowed(m,a) then
-			if extra==0 then return m.x,m.y end
+			if extra==0 then return m.x,m.y,nil,omit end
 			if not best or extra<best then best,bx,by=extra,m.x,m.y end
 		end
 	end
 	-- Never offer a checked lift walk across a confirmed rise.
-	if guard and not bx then
-		-- An ordinary first pin on a seam may have no floor on its
-		-- incoming side. Distinguish that from a veto on the detour.
-		if i==3 and ledge(t,b,d) then
-			local _,reason=trace(t,pts,2,3,true)
-			if reason=="entry" then return nil,nil,true,reason end
-		end
-		return nil,nil,true
-	end
-	return bx,by
+	if guard and not bx then return nil,nil,true end
+	return bx,by,nil,omit
 end

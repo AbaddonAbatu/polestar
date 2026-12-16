@@ -1910,21 +1910,7 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 					and not (line[i+2] and line[i+2].rideFrom)
 			end
 			if i > fixed and not b.detail and turn then
-				local x, y, blocked, reason = Grid.passage(st.D.passages, line, i, approve, guard)
-				local start = a
-				if reason == "entry" and i == 3 and rampJoins[d] and not a.covered and not a.terrainTurn
-					and not a.boarding and not line[1].detail and not line[1].rideFrom then
-					-- The incoming side of the first ordinary pin has no
-					-- usable floor. Try the whole walk from the start under
-					-- the same cost limits. Keep the ramp and ride fixed.
-					local p = line[1]
-					x, y = Grid.passage(st.D.passages, {p, b, d, line[5]}, 2,
-						function(u, v) return approve(u, v, i, true) end, guard)
-					if x then
-						drawnYards = drawnYards - sqrt((p.x-a.x)^2 + (p.y-a.y)^2)
-						start, omit, blocked = p, true, false
-					end
-				end
+				local x, y, blocked, skip = Grid.passage(st.D.passages, line, i, approve, guard)
 				if blocked then
 					-- The lift itself is sound, but this walk cannot reach it.
 					job.liftWalk, job.yards = nil, nil
@@ -1932,11 +1918,12 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 				end
 				if x then
 					drawnYards = drawnYards - sqrt((b.x-a.x)^2 + (b.y-a.y)^2) - sqrt((d.x-b.x)^2 + (d.y-b.y)^2)
-						+ sqrt((x-start.x)^2 + (y-start.y)^2) + sqrt((d.x-x)^2 + (d.y-y)^2)
+						+ sqrt((x-a.x)^2 + (y-a.y)^2) + sqrt((d.x-x)^2 + (d.y-y)^2)
 					-- The clear approach and exit depend on both neighbours.
 					-- Keep all three through later turns and path smoothing.
 					b.x, b.y = x, y
-					start.covered, b.covered, d.covered = true, true, true
+					omit = omit or skip
+					a.covered, b.covered, d.covered = true, true, true
 					-- The incoming direction at the next flank also
 					-- determined which side of a seam was checked.
 					fixed = i + 2
@@ -1944,7 +1931,13 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 			end
 			tick()
 		end
-		if omit then table.remove(line, 2) end
+		if omit then
+			local p, q, r = line[1], line[2], line[3]
+			drawnYards = drawnYards - sqrt((p.x-q.x)^2 + (p.y-q.y)^2) - sqrt((q.x-r.x)^2 + (q.y-r.y)^2)
+				+ sqrt((p.x-r.x)^2 + (p.y-r.y)^2)
+			p.covered = true
+			table.remove(line, 2)
+		end
 	end
 	if points.wet == 0 and not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
 		markOffsetTurns(line)
