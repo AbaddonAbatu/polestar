@@ -13060,11 +13060,6 @@
 				"issue": "-"
 			},
 			{
-				"q": 95753,
-				"reason": "Alliance 40-50 route rework: Challenge of the Desert Wolf (1,950 XP, 6 Alliance takes in recordings at 48-50): non-combat Odd Totem run right between Sandsorrow Watch and the Broken Pillar in 40-50/04-tanaris.",
-				"issue": "-"
-			},
-			{
 				"q": 2944,
 				"after": [
 					"turnin",
@@ -14280,6 +14275,12 @@
 				"faction": "Horde",
 				"reason": "Horde 30-40 route v2 (2026-12-11): Drowned Sorrows (664) asks for level 39-40 Daggerspine Sorceresses on the zero-grind Arathi pass (37.0); left out.",
 				"issue": "-"
+			},
+			{
+				"q": 95753,
+				"faction": "Alliance",
+				"reason": "Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db/data/quest.jsonl); it was included in the Alliance 40-50 Tanaris route without a class gate and sent non-Shamans to Odd Totem.",
+				"issue": "#6560"
 			}
 		],
 		"revert": [
