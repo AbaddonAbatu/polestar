@@ -115,10 +115,8 @@ return {
 
 	-- Step 19: Dendrite Starblaze
 	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven
-	-- was: ["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "{npc:11802}在{area:2361}他所在建筑的楼上：从室内上去，箭头无法区分楼层。"
 	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "{npc:11802}在{area:2361}他所在建筑的楼上：从室内上去，箭头无法区分楼层。",
 	-- {npc:11802} Dendrite Starblaze
-	-- was: ["{npc:11802}: the welcome from Sheldras"] = "{npc:11802}：沙德拉斯·月树的问候"
 	["{npc:11802}: the welcome from Sheldras"] = "{npc:11802}：沙德拉斯·月树的问候",
 
 	-- Step 20: Trial of the Lake

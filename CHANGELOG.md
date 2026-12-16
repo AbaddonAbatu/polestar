@@ -1,5 +1,186 @@
 # Changelog
 
+## 0.5.0.3 (2026-12-16)
+
+### For players
+
+- Unready quest turn-ins whose earlier objectives in the guide are still open (including steps hidden by an update) no longer take focus or point the arrow to the hand-in NPC, and redirect the arrow back to the missing objective once ready goals on the step are done (thanks @diegopzz, @PRDesrochers, @lwojtanowski, Arasal, and Iska, #6420, #6514, #6546).
+- Auction house buys: a tradeable quest item with no known source,
+  such as a fished one (Raw Winter Squid for Winter Frontier Fishery), is now
+  listed once the auction house has a price for it from your own searches,
+  Auctionator, Forever Profiteer or TSM (thanks Hgiacoman, #6426).
+- Lookup / Free Mode: item drop selection now weighs travel time plus expected farm time from your current location instead of sending you across zones for a slightly higher drop rate (#6446).
+- Bag marks: Auctionator's Selling tab item icons now show Polestar's quest item marks so items needed for quests are easy to spot before listing (thanks imp, #6470).
+- Finishing a leveling guide's final step early while earlier steps remain
+  unfinished now shows a **Resume earlier steps** link on the Guide complete
+  page so you can jump straight back to the first open step without clearing
+  completed quests (#6482, thanks Broski).
+- Free mode: when a quest ready for turn-in has a required item sitting in the bank instead of your bags (such as item-started quests like An Old History Book), Free mode now directs you to the nearest bank to withdraw it before sending you to the turn-in NPC (thanks code, #6483).
+- NPC service map markers: added an "Only learned professions" option under Profession trainers (in Settings and the map tracking menu) to show only trainers for professions the current character has learned.
+- Ashenvale: pointed *Ruuzel* (quest `1009`, Ring of Zoram) at the northern Zoram Strand islet (`1440` `@7.98, 14.07`), matching the step tip and player recordings instead of coastal Lady Vespia spawns (#6497).
+- Nearby services: no longer picks a distant service via Hearthstone (such as Ironforge's bank while standing in Stormwind) when a non-hearth service is nearby; hearthing only wins when the nearest non-hearth service is at least 3 minutes away and hearthing saves at least 2 minutes.
+- Profession shopping lists no longer keep previously latched or skipped book/recipe purchases (such as *Expert First Aid - Under Wraps*) after the skill cap or recipe has been learned (#6513).
+- Untied item collects before a `turnin ... direct` step (such as the outhouse
+  and cabinet keys at Dalson's Tears) now finish when that direct hand-in chain
+  is already completed (#6515, thanks riprekt).
+- Fixed Turkish characters (`ğ`, `Ğ`, `ı`, `İ`, `ş`, `Ş`) rendering as boxes in Polestar-populated game tooltips by temporarily using `FiraSans-Regular` on affected lines and restoring the original font on reuse or clear (#6542).
+- Tanaris (Alliance 40–50): removed the Shaman-only quest *Challenge of the Desert Wolf* (95753) from the general route fixes so non-Shaman characters are no longer sent to the Odd Totem (thanks Rowley, GABR1).
+- Super compact mode (`ui.minimal`) no longer draws scroll bars over the
+  goal pills or body when constrained by height, while keeping `0.5` px
+  rounding tolerances consistent with `psOver` (#6569).
+- The quest item button offers a quest-starting item from the current step
+  before items for nearby work (thanks Meta).
+- Telf Joolam's Call of Fire hand-in step (1525) in The Barrens now waits until
+  both objectives are complete, and the Fire Tar objective notes the Reagent
+  Pouch in Drygulch Ravine so Shamans who arrive without the pouch are not
+  sent across Durotar early (thanks Ezekiyl, #6585).
+- Class training reminders show the trainer you walk up to, even when another
+  trainer is on the guide route (thanks Jankyy AF).
+- Centaur Clans: the Gelkis step for A Cleansing Cry now counts your Tears of
+  Theradras as you collect them.
+- In another race's starting zone, a quest you can only get after one your
+  race cannot take is no longer listed: Thunderhorn's Report in Mulgore,
+  behind the Tauren-only well quests, for Orcs, Trolls, Undead and Skyborne
+  (#6587, thanks Diskmaster).
+- Zone crossings and mountain detours: removed the walled-off Terrorweb Tunnel
+  crossing between Western and Eastern Plaguelands and the cliff-top Misty Reed
+  Strand crossing between Blasted Lands and Swamp of Sorrows, moved the Dun
+  Algaz tunnel crossing to the real zone border, and closed the Undercity
+  Ruins throne-room lift-chain gap (thanks Mischievous, Enutie and bron).
+- Zone-edge caves and swims: caves beneath a neighbouring zone's mountain ridge
+  (such as Palemane Rock, Uldaman and Hillsbrad's Yeti Cave) and ground steps
+  beneath Thunder Bluff stay in their own zone, shorter measured cross-border
+  swims win over long road detours, and Grizzled Den cave targets keep their
+  cave-floor height (thanks Femme, Giribaldi_TTV and Hawdyha).
+- The arrow follows the lower passage to Rageclaw and Lynessa in Ban'ethil
+  Barrow Den and the east turn beneath the Blackfathom ruins for Researching
+  the Corruption. It can also find an underground walk to the Chest of the
+  Raven Claw without sending you back to the entrance. At Darkcloud Pinnacle
+  it connects the rope bridges and keeps the climb down to the valley (#6501).
+- Skipping a boat between Menethil Harbor, Southshore and Auberdine no longer
+  sends you back to board the same ship for a different stop.
+- Crossing a zone boundary near your goal can now keep you on the short,
+  checked walk instead of sending you back through a distant pass. This
+  helps on the high ground near Nethergarde Keep.
+- Near a zone border, Polestar can now follow a shorter winding path that
+  stays close to your goal, including the walk from Westfall into Stranglethorn.
+  If neither the goal nor a distant pass has a mapped approach, crossing the
+  zone line no longer sends you back to that same pass.
+- At a lift, a route update while you wait or ride no longer sends you
+  back to the boarding point.
+- Polestar follows the bends in long passes with a checked walking route,
+  including North Gate Pass between Dun Morogh and Loch Modan. If combat
+  held up a search for a nearby crossing, Polestar retries it afterward.
+- Polestar keeps the turn onto a bridge when the zone changes and follows
+  both corners of narrow entrances like the one into Orgrimmar.
+- Approaching a short bridge from the side keeps the turn onto the bridge.
+  This avoids a trip down to the riverbank on the way into Duskwood.
+- In Ironforge, the walking route to Innkeeper Firebrew now goes through
+  the lower door of the Stonefire Tavern. The last few yards to the
+  counter may still show as unmapped.
+- Polestar can now take a series of short drops down a hillside when the
+  walking map shows room to land and walk between them. From Evenshade's
+  Overlook, you can head down into the Valley of Bones and still take the
+  road back up.
+- On the walk from Dustwallow Marsh to the Barrens, the arrow now follows
+  the bend on the hillside instead of cutting straight up the steep slope
+  (thanks Hotline).
+- Looking up a destination on one floor no longer changes the route to
+  another floor at the same spot. This also fixes an error that could
+  interrupt navigation when two searches finished together.
+- Polestar follows tight hillside bends that could leave you standing still. A new estimate for a much longer trip through another pass no longer interrupts a shorter walk you are following to the goal.
+- The arrow now follows tight bends on hills where the path doubles back above or below you. It could stop at your feet or point back around a corner.
+- The arrow no longer sends you back and forth at tight turns on the way
+  between Modera and Ansirem in Dalaran or on the stairs down in Goldshire.
+- If you use Shortest Path Forever, Polestar now sends the destination's
+  height when known, even when only the floor changes.
+- Polestar can find short walks along a hillside even when the nearest
+  road is on another level. Changing route preferences also gives a
+  previously blocked path a fresh check.
+- After a climb, Polestar checks the uphill path from your last position. It could start the next walk below the road and turn you back on the way to Loch Modan.
+- Walking directions keep the turns onto lift platforms and off the other side.
+  Walking past a lift on the ground is less likely to trigger a ride.
+- Coming down from Thunder Bluff, the walk to the lift now goes around
+  a raised ledge on the way to the ramp.
+- Near Darkcloud Pinnacle, Polestar now checks for a short walk into
+  the Barrens before sending you down to the Great Lift and back up.
+- Walking routes keep the bends around obstacles on open ground. This fixes
+  a spot near Nethergarde Keep where directions could keep turning you back.
+- Directions to a marker with no height can use the floor of a nearby NPC or quest object.
+  This keeps the walk to Oben Rageclaw in Ban'ethil Barrow Den off the hillside above him.
+- When the zone changes inside a tunnel, Polestar keeps the turns to the same exit while you follow the path. It could send you back toward the entrance halfway through.
+- Polestar follows the bends under a mountain through to the exit. It could cut through a tunnel wall or switch to the slope above before the last turn.
+- A new path that arrives while you're walking through a pass now picks up where you are. Polestar could skip the last bend when the next step was a ride.
+- Polestar follows the turns into and out of a tunnel even where the open ground above looks clear. You can still walk straight through a level hall or along a ramp.
+- Leaving Ironforge, Polestar keeps you on the city floor when the game cannot report your height.
+- Walking directions give walls more room at narrow bends such as the ones
+  in South Gate Pass and the tunnel between Ashenvale and Stonetalon.
+- After a delay crossing a portal to Xylem's Tower or the Wizard's Sanctum,
+  the arrow can now recognize the landing and continue to your destination
+  without sending you back through the same portal.
+- When a destination sits at the water's edge, the walk can follow
+  the bends along the bank instead of cutting through the water early.
+- The arrow can guide you closer to Pa'zula in Durotar, Jarkal Mossmeld in
+  the Badlands and Innkeeper Firebrew in Ironforge. It still marks the last
+  steps as unmapped when the walking map ends outside.
+- On open ground, a new walk is less likely to send you a few yards
+  away from your destination and then turn you around.
+- The arrow keeps guiding you upstairs to Zaldimar Wefhellt in Goldshire
+  when it can tell you're on the floor below. At Xylem's Tower it follows
+  the path across the plateau to the return portal (#4457).
+- A diagonal walk across clear ground can now finish even if there's a
+  gap in the map off to one side. This fixes some routes that stopped
+  a few yards short of the destination.
+- Two paths to the Thunder Bluff lifts now follow the ramp around the corner
+  instead of asking you to cut across a gap or jump onto the ramp.
+- At the Stormwind tram, the arrow can now recognize the platform and
+  plan for the next train without sending you back to the door.
+- After a detour in the Undercity, the arrow can find the ramp to the bat
+  handler again even if an earlier walk ended on the floor below (#2244).
+- Polestar now checks for a nearby path across a zone border before sending you to a distant pass. If combat held up the search, it tries again as soon as the fight ends.
+- A walk into Ironforge now keeps the turn beside the gate when starting
+  near a wall. On level city floors you can still take the open aisle.
+- On the way down to the river between Westfall and Stranglethorn Vale,
+  Polestar now takes a shorter drop a few steps to the side.
+- Pause now stays paused after leaving a dungeon, raid, battleground or arena
+  when **Auto-resume pause after** is set to **Until I resume it**, and a new
+  **Auto-resume when leaving a dungeon** switch under Settings > Guide > While
+  you play > Pause lets you turn off instance auto-resume on its own.
+- 1-60 leveling route flow and quest-log cleanup (both factions): eliminated
+  multi-flight bounces and cross-zone zig-zags (including Horde's 30-40
+  Stranglethorn, Swamp and Arathi swing, Ashenvale exit, and Azshara/Felwood
+  loops, plus Alliance's Felwood, Western Plaguelands, Silithus, Searing
+  Gorge, Stranglethorn, and Wetlands detours), cleared solo never-handed
+  quest-log leaks, deferred premature multi-guide quest pickups so solo peak
+  quest logs drop by 3-5 slots, and tightened guide validation against
+  semi-orphan accepts and thin flight round-trips.
+- Travel routing no longer breaks flights at Ironforge (or Stormwind) to send
+  you through the Deeprun Tram once both cities' flight paths are available;
+  the tram is still used when either flight path is missing.
+- Travel routing and quest-log planning: added a level-41 danger floor for
+  Riverglades and restored Shen'dralas zone levels so lower-level routes no
+  longer detour through high-level passes; prevented multi-hop transport
+  chains from chasing fragile future departures and level-filtered flight-path
+  hints; fixed quest-log off-route checks for prerequisite chains, skipped
+  dungeons, unmet reputation gates, and auto-passed conditional steps.
+- After a reworked guide updates, a completed turn-in or section that moved later in the route no longer jumps your place ahead or hides still-open steps before it (thanks Arasal and Prisana, #6507, #6549).
+- When a guide update passes one objective of a multi-step quest behind you while another objective stays ahead, the passed objective still appears in Still to do and guides the arrow back before the turn-in (thanks Arasal, #6505).
+- Items gathered ahead of a later quest `use` step (such as Samuel's Remains before Marla's Grave) now hold their step until looted instead of being skipped, and redirect the arrow back to the source if missing from your bags (thanks Donkeyman, #6552).
+- Follow one Feast of Winter Veil guide under Events. It picks the route for
+  your faction, gathers the nearby quest pickups before you leave the holiday
+  vendors, and lets you bake Gingerbread Cookies or get them ready-made.
+- Feast of Winter Veil: Polestar's main menu emblems, minimap button, and floating launcher button wear a seasonal Santa hat automatically from December 15 through January 2.
+- Simplified Chinese guides now warn about level 60 earth elementals and use
+  the in-game name for the troll remains on Mount Hyjal.
+- Simplified Chinese now covers the Dalaran entrance directions, quest log
+  space estimates and more guide and settings prompts.
+- Simplified Chinese guides now show 108 more quest titles, five NPC names and
+  eleven object names before the client has cached them.
+- Simplified Chinese now covers the revised Mount Hyjal approach, other
+  leveling routes and battleground reputation steps.
+- Simplified Chinese now covers the rogue prerequisite, Darkmoon Faire notes
+  for Dungeon Set 2 and updated recipe vendors in both cooking guides.
+
 ## 0.5.0.2 (2026-12-15)
 
 ### For players

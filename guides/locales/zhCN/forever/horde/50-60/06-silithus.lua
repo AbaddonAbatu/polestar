@@ -13,8 +13,9 @@ return {
 	-- Step 1: Back from Mount Hyjal
 	-- {zone:2482} Mount Hyjal
 	["Back from {zone:2482}"] = "从{zone:2482}返回",
-	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {npc:7583} Sprinkle · {area:541} Marshal's Refuge · {zone:1451} Silithus
-	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果你是从{zone:2482}直接过来的，就从{area:2255}飞往{area:976}，找{npc:9299}、{npc:7583}和匹斯特苏格，然后前往{area:541}和{zone:1451}。",
+	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {area:541} Marshal's Refuge · {zone:1451} Silithus
+	-- was: ["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果你是从{zone:2482}直接过来的，就从{area:2255}飞往{area:976}，找{npc:9299}、{npc:7583}和匹斯特苏格，然后前往{area:541}和{zone:1451}。"
+	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, Sprinkle and Pestlezugg, then on to {area:541} and {zone:1451}."] = "",
 	["Yugrek, the Horde flight master"] = "部落飞行管理员尤格雷克",
 
 	-- Step 2: Gaeriyan
@@ -32,10 +33,13 @@ return {
 	["{quest:3914} goes back to {npc:8737} in Un'Goro: keep it."] = "{quest:3914}要交还给安戈洛的{npc:8737}：留着它。",
 
 	-- Step 5: Sprinkle
-	-- {npc:7583} Sprinkle · {area:976} Gadgetzan
-	["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "仅限已接乌米“雪怪计划！”第三步的玩家。{npc:7583}在{area:976}。",
-	-- {npc:7583} Sprinkle · {item:12928} Umi's Mechanical Yeti
-	["Scare {npc:7583} with {item:12928}"] = "用{item:12928}吓唬{npc:7583}",
+	["Sprinkle"] = "",
+	-- {area:976} Gadgetzan
+	-- was: ["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "仅限已接乌米“雪怪计划！”第三步的玩家。{npc:7583}在{area:976}。"
+	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "",
+	-- {item:12928} Umi's Mechanical Yeti
+	-- was: ["Scare {npc:7583} with {item:12928}"] = "用{item:12928}吓唬{npc:7583}"
+	["Scare Sprinkle with {item:12928}"] = "",
 
 	-- Step 6: Alchemist Pestlezugg
 	-- {quest:4493} March of the Silithid · {zone:1454} Orgrimmar · {zone:1447} Azshara
@@ -87,7 +91,6 @@ return {
 
 	-- Step 17: Calandrath
 	-- {skill:185} Cooking · {npc:15174} Calandrath
-	-- was: ["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper you just bound with, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "{skill:185}达到285或更高时可做。刚才帮你绑定炉石的旅店老板{npc:15174}想打听暮光之锤的沙虫食谱。烹饪书在要塞西边的前哨站，本指南稍后会去那里。"
 	["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "{skill:185}达到285点后，可找旅店老板{npc:15174}接任务，打听暮光之锤的沙虫食谱。烹饪书就在要塞西边的哨站，本篇指南稍后会带你去那里。",
 
 	-- Step 18: Silithus: kill these as you meet them
@@ -312,6 +315,7 @@ return {
 	-- ["Hameya hides among the Mossflayer trolls of {area:2273}, in the north-east corner.\nCareful: The trolls along the path to {area:2273} are level 57-59. They run away at low health and call for help, so they often bring adds with them."] = "哈米亚 藏在东北角{area:2273}的烂苔巨魔之中。\n小心：通往{area:2273}的路上，巨魔为57-59级。它们低血量时会逃跑求援，经常引来额外怪物。",
 	-- ["Hameya's mound"] = "哈米亚的土堆",
 	-- ["Hameya's scroll"] = "哈米亚的卷轴",
+	-- ["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果你是从{zone:2482}直接过来的，就从{area:2255}飞往{area:976}，找{npc:9299}、{npc:7583}和匹斯特苏格，然后前往{area:541}和{zone:1451}。",
 	-- ["If you skipped {quest:6135}, grind here to level 59.14 to stay on the route's plan. Or, with a group, run the {quest:838} dungeon or the {area:2279} dungeon instead."] = "如果跳过了 {quest:6135}，就在此刷到 59.14 级，跟上路线规划。也可组队前往 {quest:838} 副本或 {area:2279} 副本。",
 	-- ["Into {zone:1422}"] = "进入{zone:1422}",
 	-- ["Into {zone:1423}"] = "进入{zone:1423}",
@@ -329,6 +333,7 @@ return {
 	-- ["Mark {npc:10904} with the {item:12815}"] = "用{item:12815}标记{npc:10904}",
 	-- ["Mark {npc:10905} with the {item:12815}"] = "用{item:12815}标记{npc:10905}",
 	-- ["North to the lumber camp; set the termite barrel down in the middle of the mill."] = "向北前往伐木场；把白蚁桶放在锯木厂中央。",
+	-- ["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "仅限已接乌米“雪怪计划！”第三步的玩家。{npc:7583}在{area:976}。",
 	-- ["Open {item:11568}: it holds the meat and the pheromone mixture. {npc:9684}'s lair is the bone-strewn valley just south of the pylon: place the meat among the bones, then use the mixture on it to call {npc:9684}. He is level 56 and hits hard, so start at full health."] = "打开{item:11568}，里面有肉和信息素混合剂。{npc:9684}的巢穴在水晶塔正南边不远的山谷里，谷中满是骨头。把肉放在骨头之间，再对肉使用混合剂，引出{npc:9684}。它是56级，打人很疼，满血再开打。",
 	-- ["Pamela and the {area:2261}"] = "帕米拉和 {area:2261}",
 	-- ["Radley and Durgen"] = "猎人莱德雷和骑士杜尔根",
@@ -350,6 +355,7 @@ return {
 	-- ["Ride west to the walled hold in the middle of the desert."] = "向西骑往沙漠中央有城墙环绕的塞纳里奥要塞。",
 	-- ["Ride west to the walled hold in the middle of the desert. {npc:15189} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart."] = "向西骑往沙漠中央有城墙环绕的要塞。{npc:15189}站在他那座建筑的楼上：从里面上楼，箭头分不清楼层。",
 	-- ["Scare {npc:10977} with {npc:10980}"] = "用{npc:10980}吓唬{npc:10977}",
+	-- ["Scare {npc:7583} with {item:12928}"] = "用{item:12928}吓唬{npc:7583}",
 	-- ["Scarlet Crusade"] = "血色十字军",
 	-- ["Scourge Champions"] = "天灾勇士",
 	-- ["Scourge Champions roam the {area:2270}, north of the chapel. Pass {npc:11063}'s {item:13156} over each one you kill: the skulls that resonate are the ones he wants."] = "天灾勇士在教堂北边的{area:2270}游荡。在你杀死的每一个身上晃一晃{npc:11063}的{item:13156}：产生共鸣的头骨就是他要的。",

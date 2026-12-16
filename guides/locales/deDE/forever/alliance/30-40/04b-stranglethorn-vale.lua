@@ -49,7 +49,6 @@ return {
 	["{npc:770}, if the first Stranglethorn loop didn't give it: for {npc:773} in {area:35}"] = "{npc:770}, falls die erste Stranglethorn-Runde es nicht gegeben hat: für {npc:773} in {area:35}",
 
 	-- Step 8: Nesingwary's Expedition
-	-- was: ["South along the road: the hunters' tents stand just west of it."] = "Südlich entlang der Straße: Die Zelte der Jäger stehen direkt westlich davon."
 	["South along the road: the hunters' tents stand just west of it."] = "Südlich entlang der Straße: Die Zelte der Jäger stehen direkt westlich davon.",
 	-- {npc:715} Hemet Nesingwary · {zone:1441} Thousand Needles
 	["{npc:715}, from {zone:1441}"] = "{npc:715}, aus {zone:1441}",

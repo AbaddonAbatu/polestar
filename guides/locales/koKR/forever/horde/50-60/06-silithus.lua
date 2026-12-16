@@ -13,8 +13,8 @@ return {
 	-- Step 1: Back from Mount Hyjal
 	-- {zone:2482} Mount Hyjal
 	["Back from {zone:2482}"] = "{zone:2482}에서 돌아와서",
-	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {npc:7583} Sprinkle · {area:541} Marshal's Refuge · {zone:1451} Silithus
-	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "",
+	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {area:541} Marshal's Refuge · {zone:1451} Silithus
+	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, Sprinkle and Pestlezugg, then on to {area:541} and {zone:1451}."] = "",
 	["Yugrek, the Horde flight master"] = "",
 
 	-- Step 2: Gaeriyan
@@ -32,10 +32,12 @@ return {
 	["{quest:3914} goes back to {npc:8737} in Un'Goro: keep it."] = "{quest:3914}은(는) 운고로 분화구의 {npc:8737}에게 돌아갑니다. 보관하세요.",
 
 	-- Step 5: Sprinkle
-	-- {npc:7583} Sprinkle · {area:976} Gadgetzan
-	["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "",
-	-- {npc:7583} Sprinkle · {item:12928} Umi's Mechanical Yeti
-	["Scare {npc:7583} with {item:12928}"] = "{item:12928}(으)로 {npc:7583} 겁주기",
+	["Sprinkle"] = "",
+	-- {area:976} Gadgetzan
+	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "",
+	-- {item:12928} Umi's Mechanical Yeti
+	-- was: ["Scare {npc:7583} with {item:12928}"] = "{item:12928}(으)로 {npc:7583} 겁주기"
+	["Scare Sprinkle with {item:12928}"] = "",
 
 	-- Step 6: Alchemist Pestlezugg
 	-- {quest:4493} March of the Silithid · {zone:1454} Orgrimmar · {zone:1447} Azshara
@@ -334,6 +336,7 @@ return {
 	-- ["Ride west to the Horde camp north of {area:2744}."] = "서쪽으로 {area:2744} 북쪽의 호드 야영지로 가세요.",
 	-- ["Ride west to the walled hold in the middle of the desert."] = "서쪽으로 사막 한가운데의 성벽 두른 요새로 가세요.",
 	-- ["Scare {npc:10977} with {npc:10980}"] = "{npc:10980}(으)로 {npc:10977}을(를) 겁주세요",
+	-- ["Scare {npc:7583} with {item:12928}"] = "{item:12928}(으)로 {npc:7583} 겁주기",
 	-- ["Scarlet Crusade"] = "붉은십자군",
 	-- ["Scourge Champions"] = "스컬지 용사",
 	-- ["Scourge Champions roam the {area:2270}, north of the chapel. Pass {npc:11063}'s {item:13156} over each one you kill: the skulls that resonate are the ones he wants."] = "스컬지 용사는 예배당 북쪽 {area:2270}을(를) 돌아다닙니다. 처치한 용사마다 {npc:11063}의 {item:13156}을(를) 대 보세요. 공명하는 해골이 그가 원하는 것입니다.",

@@ -438,7 +438,6 @@ return {
 
 	-- Step 95: Fly to Thunder Bluff
 	-- {area:378} Camp Taurajo
-	-- was: ["{area:378} flight master"] = "Maître de vol du {area:378}"
 	["{area:378} flight master"] = "Maître de vol du {area:378}",
 
 	-- Step 96: Melor Stonehoof

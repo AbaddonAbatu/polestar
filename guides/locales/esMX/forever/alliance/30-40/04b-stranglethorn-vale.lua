@@ -49,7 +49,6 @@ return {
 	["{npc:770}, if the first Stranglethorn loop didn't give it: for {npc:773} in {area:35}"] = "{npc:770}, si el primer circuito de Tuercespina no te la dio: para {npc:773} en {area:35}",
 
 	-- Step 8: Nesingwary's Expedition
-	-- was: ["South along the road: the hunters' tents stand just west of it."] = "Al sur por el camino: las tiendas de los cazadores están justo al oeste."
 	["South along the road: the hunters' tents stand just west of it."] = "Al sur por el camino: las tiendas de los cazadores están justo al oeste.",
 	-- {npc:715} Hemet Nesingwary · {zone:1441} Thousand Needles
 	["{npc:715}, from {zone:1441}"] = "{npc:715}, de {zone:1441}",
