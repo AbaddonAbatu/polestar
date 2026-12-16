@@ -128,6 +128,12 @@ local function build()
 	end, { ghost = true, height = BUTTON_H })
 	F.Switch:Hide()
 
+	F.Wearable = W.Button(F, "", function()
+		F.psWearable = not F.psWearable
+		W.ScrollTo(F.List, 0)
+		UP.Layout()
+	end, { ghost = true, height = BUTTON_H })
+
 	F.rows = {}
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
 	ns.CloseOnEscape("PolestarUpgrades")
@@ -194,11 +200,24 @@ function UP.Layout()
 	local list, meta
 	if Gear and Gear.RouteUpgrades then list, meta = Gear.RouteUpgrades(showAll) end
 	list, meta = list or {}, meta or { noGuide = true, total = 0, reach = 0 }
+	local playerLevel = (ns.Compat and ns.Compat.GetPlayerInfo and ns.Compat.GetPlayerInfo() or {}).level
+	local wearable = F.psWearable and type(playerLevel) == "number"
+	if wearable then
+		local filtered = {}
+		for _, u in ipairs(list) do
+			if type(u.minLevel) == "number" and u.minLevel <= playerLevel then
+				filtered[#filtered + 1] = u
+			end
+		end
+		list = filtered
+	end
 	F.Title:SetText(showAll and L["All upgrades on your route"] or L["Upgrades within reach"])
 	if meta.noGuide then
 		F.Hint:SetText(L["Open a guide to see the upgrades ahead on your route."])
 	elseif #list == 0 then
-		F.Hint:SetText(meta.pending and L["Loading item data for your route…"] or L["Nothing ahead on your route beats what you wear."])
+		F.Hint:SetText(meta.pending and L["Loading item data for your route…"]
+			or wearable and L["No upgrades you can wear now in this part of your route."]
+			or L["Nothing ahead on your route beats what you wear."])
 	else
 		local base = showAll
 			and L["Every reward and open dungeon drop ahead on your route that beats what you wear."]
@@ -209,7 +228,14 @@ function UP.Layout()
 
 	local top = HEAD_H + 12 + F.Hint:GetStringHeight() + 14
 	local rowW = WIDTH - PAD * 2
-	local playerLevel = (ns.Compat and ns.Compat.GetPlayerInfo and ns.Compat.GetPlayerInfo() or {}).level
+	local showWearable = not meta.noGuide and type(playerLevel) == "number"
+	F.Wearable:SetShown(showWearable)
+	if showWearable then
+		W.SetButtonText(F.Wearable, wearable and L["Show all required levels"] or L["Only upgrades I can wear now"])
+		F.Wearable:ClearAllPoints()
+		F.Wearable:SetPoint("TOPLEFT", F, "TOPLEFT", PAD - 8, -top)
+		top = top + BUTTON_H + ROW_GAP
+	end
 	local y = 0
 	for i, u in ipairs(list) do
 		local r = row(i)
@@ -246,7 +272,9 @@ function UP.Layout()
 
 	local under = top + view
 	if switch then
-		W.SetButtonText(F.Switch, showAll
+		W.SetButtonText(F.Switch, wearable
+			and (showAll and L["Within reach"] or L["Show full route"])
+			or showAll
 			and format(L["Within reach (%d)"], meta.reach or 0)
 			or format(L["Show full route (%d)"], meta.total or 0))
 		F.Switch:ClearAllPoints()
