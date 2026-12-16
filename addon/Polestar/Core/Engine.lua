@@ -22518,14 +22518,68 @@ function Own.openPriorWork(s, q)
 	return ps, pg, pgoal
 end
 
--- Whether turn-in goal `goal` of step s waits on an objective the player
--- ticked by hand, skipped, or left open earlier in the guide: it keeps the
--- step, but takes neither focus nor the arrow.
-function Own.turninHeld(s, goal)
-	local q = goal.t == "turnin" and goal.quest
-	if not q then return false end
+function Own.turninQuestHeld(s, q)
 	return Own.tickedOpen(q) or Own.skippedOpen(q)
 		or (not Own.alongWork(q)[1] and not ns.CharState().pinnedQuests[q] and Own.openPriorWork(s, q) ~= nil)
+end
+
+function Own.acceptHeld(s, a, depth)
+	local d = (depth or 0) + 1
+	if d > 8 then return false end
+	local parent = tonumber(a.parent)
+	if parent and not Compat().IsOnQuest(parent) and Own.questHeld(s, parent, d) then return true end
+	if type(a.preAll) == "table" then
+		for _, p in ipairs(a.preAll) do
+			if not questDone(p) and Own.questHeld(s, p, d) then return true end
+		end
+	end
+	local any = a.pre
+	if type(any) == "table" and #any > 0 then
+		local anyHeld = false
+		for _, p in ipairs(any) do
+			if questDone(p) then return false end
+			if Own.questHeld(s, p, d) then
+				anyHeld = true
+			elseif Own.coming(p) then
+				return false
+			end
+		end
+		if anyHeld then return true end
+	end
+	return false
+end
+
+function Own.questHeld(s, q, depth)
+	local d = depth or 0
+	if d > 8 or not q or questDone(q) then return false end
+	if Compat().IsOnQuest(q) then return Own.turninQuestHeld(s, q) end
+	local list = guide and layoutOf(guide).accepts[q]
+	if not (list and #list > 0) then return false end
+	local saw = false
+	for _, a in ipairs(list) do
+		if goalApplies(a.goal) then
+			saw = true
+			if not Own.acceptHeld(s, a.goal, d) then return false end
+		end
+	end
+	return saw
+end
+
+-- Whether goal `goal` of step s waits on an objective the player ticked by
+-- hand, skipped, or left open earlier in the guide — either directly (an
+-- unready turn-in) or as a follow-up chained behind one (#6572): it keeps the
+-- step, but takes neither focus nor the arrow.
+function Own.turninHeld(s, goal)
+	local q = goal.quest
+	if not q then return false end
+	if goal.t == "turnin" then
+		if Own.turninQuestHeld(s, q) then return true end
+		return not questDone(q) and not Compat().IsOnQuest(q) and Own.questHeld(s, q, 0)
+	end
+	if goal.t == "accept" then
+		return not questDone(q) and not Compat().IsOnQuest(q) and Own.acceptHeld(s, goal, 0)
+	end
+	return not questDone(q) and not Compat().IsOnQuest(q) and Own.questHeld(s, q, 0)
 end
 
 -- On a live step whose only remaining blocking goals are held unready turn-ins
