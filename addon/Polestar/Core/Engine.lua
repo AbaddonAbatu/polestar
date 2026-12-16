@@ -12630,8 +12630,13 @@ local function checkArrival()
 		local p = picks[wg]
 		if p and not p.rough and not p.cycled and p.gen == contextGen and p.pc
 			and (p.pc ~= c or (px - p.px) ^ 2 + (py - p.py) ^ 2 >= Own.PICK_MOVE ^ 2) then
-			picks[wg] = nil
-			hit = true
+			local N = ns.Nav
+			if ns.Hidden() and (not (N and N.Idle) or N.Idle()) then
+				Own.contextOwed = true
+			else
+				picks[wg] = nil
+				hit = true
+			end
 		end
 	end
 	local sg = Spots.waypointGoal()
