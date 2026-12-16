@@ -530,7 +530,7 @@ end)
 -- still the only place this workflow writes to the action bars.
 ns.RegisterCommand("ranks", function()
 	if not QoL.On("oldRanks") then
-		ns.Print(L["Old rank cards are off. Turn them back on under Options > Quality of Life > Vendors > Trainers."])
+		ns.Print(L["Old rank cards are off. Turn them back on under Settings > Quality of Life > Leveling > Trainers."])
 	elseif ns.Compat.InCombat() then
 		ns.Print(L["Try /polestar ranks again after combat."])
 	elseif not Spells.CheckRanks(true) then
