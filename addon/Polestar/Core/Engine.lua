@@ -20543,14 +20543,30 @@ function Own.hereDistance(e, c, px, py)
 		if led then
 			best, e.spot = Spots.dist(goal, led, c, px, py), led
 		elseif spots then
-			local top, lvl = Own.hereTop, goal.lvl
-			for i = 1, #spots do
-				local s = spots[i]
-				local l = s.lvl or lvl
-				if not (l and top and l > top) then
-					local d = Spots.dist(goal, s, c, px, py)
-					if d and (not best or d < best) then best, e.spot = d, s end
+			local top = Own.hereTop
+			if e.mC == c and e.mX == px and e.mY == py and e.mTop == top and e.mSpots == spots then
+				-- Measured from this very point before: the same nearest spot (the spots, their levels
+				-- and their resolved places do not change under one list).
+				best = e.mBest or nil
+				if best then e.spot = e.mSpot end
+			else
+				local lvl, world, at = goal.lvl, Spots.world, nil
+				for i = 1, #spots do
+					local s = spots[i]
+					local l = s.lvl or lvl
+					if not (l and top and l > top) then
+						-- The resolved place is read here; Spots.dist resolves it the first time.
+						local w, d = world[s], nil
+						if w == nil then
+							d = Spots.dist(goal, s, c, px, py)
+						elseif w and w[1] == c then
+							d = ((w[2] - px) ^ 2 + (w[3] - py) ^ 2) ^ 0.5
+						end
+						if d and (not best or d < best) then best, at = d, s end
+					end
 				end
+				if best then e.spot = at end
+				e.mC, e.mX, e.mY, e.mTop, e.mSpots, e.mBest, e.mSpot = c, px, py, top, spots, best or false, at
 			end
 		else
 			local gc, gx, gy = goalWorld(goal)
