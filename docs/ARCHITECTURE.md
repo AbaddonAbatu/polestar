@@ -3284,7 +3284,11 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   class or faction: the Human class letters for a Night Elf Warrior, the Night
   Elf druids' Body and Heart for a Skyborne druid) does not apply, like
   another class's (`Own.barred`, in `goalApplies` and the orphaned turn-in
-  check; without the database those goals stay). So do the goals that only
+  check; without the database those goals stay). So does a quest open to the
+  character by its own mask that is only offered after barred ones
+  (`Own.cannotTake` follows `pre` and `preAll` back, #6587: Thunderhorn's
+  Report after the Taurens' Wildmane Cleansing); a prerequisite done or in
+  the log counts as taken. So do the goals that only
   serve such quests: in a step whose quest goals are all barred, the travel
   and item goals without a quest (`Own.SERVES`: goto, fly, use, enter, hearth,
   kill, collect, interact, talk, level, cast), so the Moonkin Stone step's

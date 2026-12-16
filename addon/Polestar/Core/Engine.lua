@@ -3310,13 +3310,40 @@ end
 -- they cannot take). A step with a quest the character can take keeps its
 -- travel, and a goal that stands alone (a trainer, a flight path, a vendor)
 -- stays. Without the quest database those goals stay.
+-- So is a quest open to the character by its own race and class that is only
+-- offered after one they can never take (#6587: Thunderhorn's Report, every
+-- Horde race's by its mask, follows the Taurens' Wildmane Cleansing): every
+-- quest of its "one of" prerequisites, or one of those it needs all of. A
+-- quest done or in the log is taken, whatever the database says of its chain.
 Own.questCtx = {}
 Own.SERVES = { goto = true, fly = true, use = true, enter = true, hearth = true, die = true, kill = true, collect = true, interact = true, talk = true, level = true, cast = true }
-function Own.cannotTake(q)
+Own.CHAIN_DEPTH = 12 -- prerequisites followed back from a quest; a longer chain (or a loop in the data) is left alone
+function Own.cannotTake(q, depth)
 	local Q = ns.QuestDB
 	local r = Q and Q.IsLoaded() and Q.QuestRecord(q)
 	if not r then return false end
-	return not Q.IsEligible(r, Q.PlayerContext(player, Own.questCtx))
+	if not Q.IsEligible(r, Q.PlayerContext(player, Own.questCtx)) then return true end
+	depth = depth or 0
+	local F, C = Q.F, Compat()
+	if depth >= Own.CHAIN_DEPTH or questDone(q) or C.IsOnQuest(q) then return false end
+	local all = r[F.PRE_ALL]
+	if all then
+		for _, p in Q.Each(all) do
+			if Own.chainBars(p, depth) then return true end
+		end
+	end
+	local any = r[F.PRE]
+	if not any then return false end
+	local n = 0
+	for _, p in Q.Each(any) do
+		n = n + 1
+		if not Own.chainBars(p, depth) then return false end
+	end
+	return n > 0
+end
+-- Whether prerequisite p stands in the way for good: neither done nor in the log, and never theirs to take.
+function Own.chainBars(p, depth)
+	return not questDone(p) and not Compat().IsOnQuest(p) and Own.cannotTake(p, depth + 1)
 end
 function Own.barred(goal)
 	if not (guide and Own.otherStart(guide)) then return false end
