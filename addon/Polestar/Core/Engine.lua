@@ -6271,6 +6271,41 @@ function Own.handInsOf(s, g, goal)
 	return hit or nil
 end
 
+-- Later non-repeatable `turnin ... direct` goals on the route that ask for
+-- untied collect goal g's single item (QuestDB.Asks): kept separate from
+-- Own.handInsOf because each direct goal is judged by its own goalDone state
+-- (never session-wide questDone, so direct repeatable rounds stay open, #4280)
+-- and closes the collect once that hand-in goal is done (#6515).
+Own.directHandInsFor = setmetatable({}, { __mode = "k" })
+function Own.directHandInDone(s, g, goal)
+	if goal.t ~= "collect" or goal.quest or not goal.item or (goal.count or 1) ~= 1 then return false end
+	local list = Own.directHandInsFor[goal]
+	if list == nil then
+		local Q = ns.QuestDB
+		if not (Q and Q.IsLoaded()) then return false end
+		list = false
+		for t = s, #guide.steps do
+			local goals = guide.steps[t].goals
+			for j = t == s and g + 1 or 1, #goals do
+				local later = goals[j]
+				if later.t == "turnin" and later.direct and not later.repeatable and later.quest and Q.Asks(later.quest, goal.item) then
+					list = list or {}
+					list[#list + 1], list[#list + 2] = t, j
+				end
+			end
+		end
+		Own.directHandInsFor[goal] = list
+	end
+	if not list then return false end
+	for i = 1, #list, 2 do
+		local t, j = list[i], list[i + 1]
+		local step = guide.steps[t]
+		local later = step.goals[j]
+		if stepApplies(step) and goalApplies(later) and goalDone(t, j, later) then return true end
+	end
+	return false
+end
+
 -- The later `turnin` goals of Own.handInsOf's quests for untied collect goal g
 -- of step s, as flat (step, goal) pairs; nil without any (or before the quest
 -- database has answered). Remembered per goal.
@@ -6516,6 +6551,7 @@ function Own.goalDoneLive(s, g, goal)
 		for _, q in ipairs(Own.handInsOf(s, g, goal) or NONE) do
 			if questDone(q) then return true end
 		end
+		if Own.directHandInDone(s, g, goal) then return true end
 		return countState(goal)
 	elseif t == "buy" or t == "auction" then
 		return countState(goal)
@@ -25391,6 +25427,7 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 			Own.usesFor[goal] = nil
 			Own.handInsFor[goal] = nil
 			Own.handInGoalsFor[goal] = nil
+			Own.directHandInsFor[goal] = nil
 			Own.areaMateOf[goal] = nil
 			Own.areaLead[goal] = nil
 			Own.areaOn[goal] = nil
