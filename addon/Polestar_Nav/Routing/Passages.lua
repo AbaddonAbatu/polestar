@@ -161,6 +161,15 @@ local function isJump(t,i,j,z,d,I,J)
 	local h=lookup(t,I,J,z,STEP)
 	return h and marked(t,I,J,h,opposite(d)) and lookup(t,i,j,h,STEP)==z
 end
+-- A crossing can meet a raised surface at a face or just touch
+-- its corner. A diagonal must have exactly one such side.
+local function rise(t,i,j,z,w,r,I,J)
+	local d=dir(I-i,J-j)
+	if bit(w,d) or bit(r,d) then return end
+	local h,u,s=lookup(t,I,J,z,2*BAND)
+	if h and h-z>BAND and u~=0 and not bit(u,opposite(d)) and not bit(s,opposite(d))
+		and lookup(t,i,j,h,2*BAND)==z then return {i=I,j=J,z=h} end
+end
 local function step(t,i,j,z,w,r,I,J,diagnose)
 	local di,dj=I-i,J-j
 	if di==0 and dj==0 then return z,w,r end
@@ -169,6 +178,17 @@ local function step(t,i,j,z,w,r,I,J,diagnose)
 	if not bit(w,d) then
 		if not bit(r,d) then
 			if diagnose and isJump(t,i,j,z,d,I,J) then return nil,"verified-jump" end
+			if diagnose and t.lift and w~=0 then
+				local high
+				if d%2==0 then
+					high=rise(t,i,j,z,w,r,I,J)
+				else
+					local x=rise(t,i,j,z,w,r,I,j)
+					local y=rise(t,i,j,z,w,r,i,J)
+					if not (x and y) then high=x or y end
+				end
+				if high then return nil,"ledge",high end
+			end
 			return nil,"closed"
 		end
 		-- A wall face is on the source side. Its other side may
@@ -225,7 +245,7 @@ local function trace(t,pts,first,last,joins)
 			J=j+(ty<=to+EPS and sy or 0)
 			if i==I and j==J then return nil,"gap" end
 			z,w,r=step(t,i,j,z,w,r,I,J,not joins)
-			if not z then return nil,w end
+			if not z then return nil,w,r end
 			i,j,from=I,J,to
 		end
 		if i~=u or j~=v or abs(z-16*b.z)>END then return nil,"exit" end
@@ -243,6 +263,15 @@ local function trace(t,pts,first,last,joins)
 		end
 	end
 	return true
+end
+
+-- Both walks must stop at the very same raised floor, each coming
+-- from its own end of the segment. Missing links alone prove nothing.
+local function ledge(t,a,b)
+	local _,reason,p=trace(t,{a,b},1,2,false)
+	if reason~="ledge" then return false end
+	local _,back,q=trace(t,{b,a},1,2,false)
+	return back=="ledge" and p.i==q.i and p.j==q.j and p.z==q.z
 end
 
 local function hit(t,a,b)
@@ -397,7 +426,11 @@ end)
 -- map. Avoid entering a more dangerous zone. Prefer ground no costlier
 -- than the existing legs, but allow a gentle slope around a wall if
 -- there is no clear turn on the road.
-function Grid.passagePolicy(st, line, job, profile, style, danger)
+function Grid.passagePolicy(st, line, job, profile, style, danger, guard)
+	-- A guarded turn stays in the same cell and uses the search's
+	-- town rules. The player's danger policy still checks each leg.
+	local faction = profile
+	if not guard and job.report then faction = job.report end
 	local chunks = danger and {}
 	local current, limit, peak, allowed, risk
 	local function visit(k, node, class)
@@ -427,9 +460,9 @@ function Grid.passagePolicy(st, line, job, profile, style, danger)
 		prepare(b.x, b.y)
 		prepare(a.x, b.y)
 		prepare(b.x, a.y)
-		return ns.Path.Sight(st.map, a.x, a.y, a.z, b.x, b.y, b.z, job.report or profile, true, visit)
+		return ns.Path.Sight(st.map, a.x, a.y, a.z, b.x, b.y, b.z, faction, true, visit)
 	end
-	return function(a, b, i)
+	return function(a, b, i, direct)
 		if current ~= i then
 			local p, q, r = line[i-1], line[i], line[i+1]
 			peak, risk = 0, 1
@@ -441,13 +474,16 @@ function Grid.passagePolicy(st, line, job, profile, style, danger)
 		end
 		peak, risk = 0, 1
 		if not sight(a, b) or risk > allowed or (job.check and job.check(a.x, a.y, b.x, b.y)) then return false end
+		-- Omitting a pin can change the ground classes crossed. A
+		-- road may give way to ordinary ground, never a new penalty.
+		if direct and peak > max(limit, ns.Costs.Mult(ns.Costs.CLASS.NORMAL, profile, style)) then return false end
 		return true, peak - limit
 	end
 end
 
 -- Keep the turns either side fixed, including each join to the rest
 -- of the route. An unrecognised step alone never triggers a change.
-function Grid.passage(pages,pts,i,approve)
+function Grid.passage(pages,pts,i,approve,guard)
 	local a,b,d=pts[i-1],pts[i],pts[i+1]
 	if not (valid(a) and valid(b) and valid(d)) then return end
 	local x,y=at(b)
@@ -458,8 +494,10 @@ function Grid.passage(pages,pts,i,approve)
 	if not center then return end
 	-- A long approach can touch more pages than the shared cache
 	-- holds. Decode each at most once while checking this turn.
-	local t={pages=pages,[key]=center}
-	if not (hit(t,a,b) or hit(t,b,d) or hit(t,d,b) or hit(t,b,a)
+	local t={pages=pages,[key]=center,lift=guard~=nil}
+	if guard then
+		if not (ledge(t,a,b) or ledge(t,b,d)) then return end
+	elseif not (hit(t,a,b) or hit(t,b,d) or hit(t,d,b) or hit(t,b,a)
 		or ((x==floor(x) or y==floor(y)) and (hitJoin(t,a,b,d,x,y) or hitJoin(t,d,b,a,x,y)))) then return end
 	local m={x=b.x,y=b.y,z=b.z,map=b.map}
 	local path={[0]=pts[i-2],a,m,d,pts[i+2]}
@@ -476,10 +514,21 @@ function Grid.passage(pages,pts,i,approve)
 		m.x,m.y=b.x+o.x,b.y+o.y
 		local l,r=length(a,m),length(m,d)
 		if l>=3 and r>=3 and l+r<=limit and trace(t,path,1,3,true)
-			and proof(t,path,.25) and allowed(a,m) and allowed(m,d) and allowed(d,m) and allowed(m,a) then
+			and proof(t,path,.25) and (not guard or guard(a,b,d,m))
+			and allowed(a,m) and allowed(m,d) and allowed(d,m) and allowed(m,a) then
 			if extra==0 then return m.x,m.y end
 			if not best or extra<best then best,bx,by=extra,m.x,m.y end
 		end
+	end
+	-- Never offer a checked lift walk across a confirmed rise.
+	if guard and not bx then
+		-- An ordinary first pin on a seam may have no floor on its
+		-- incoming side. Distinguish that from a veto on the detour.
+		if i==3 and ledge(t,b,d) then
+			local _,reason=trace(t,pts,2,3,true)
+			if reason=="entry" then return nil,nil,true,reason end
+		end
+		return nil,nil,true
 	end
 	return bx,by
 end

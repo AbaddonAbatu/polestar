@@ -239,7 +239,7 @@ end
 function Grid.liftLine(st, points)
 	local list = PolestarNavChokepoints and PolestarNavChokepoints[st.map]
 	if not (list and st.D.packed and st.D.packed.liftWalk) then return end
-	local out, cursor, missed = nil, 1
+	local out, cursor, missed, joins = nil, 1
 	for i = 2, #points do
 		local a, b = points[i-1], points[i]
 		local e = b.boarding
@@ -257,6 +257,9 @@ function Grid.liftLine(st, points)
 			elseif left >= cursor and (splitStart or not points[left].rideFrom)
 				and (splitEnd or not points[right+1] or not points[right+1].rideFrom) then
 				out = out or { wet = points.wet }
+				-- Only these fixed ends meet ordinary walking turns.
+				joins = joins or {}
+				joins[before[1]], joins[after[1]] = true, true
 				for j = cursor, left - (splitStart and 0 or 1) do out[#out + 1] = points[j] end
 				for _, p in ipairs(before) do out[#out + 1] = p end
 				after[#after].rideFrom, after[#after].boarding = out[#out], e
@@ -267,5 +270,5 @@ function Grid.liftLine(st, points)
 		Grid.tick()
 	end
 	if out then for i = cursor, #points do out[#out + 1] = points[i] end end
-	return out, missed
+	return out, missed, joins
 end

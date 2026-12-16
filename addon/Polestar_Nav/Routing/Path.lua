@@ -1823,6 +1823,27 @@ local function markTerrainTurns(line)
 	end
 end
 
+-- Moving within one packed cell preserves both sequences of ground
+-- classes. An endpoint in an opposing town already uses its roads.
+-- Keep that exception inside the same town, away from any other one.
+function Safe.liftTurn(st, job)
+	local function hub(p) return Path.HubAt(st.map, p.x, p.y, job.report) end
+	return function(a, b, d, m)
+		local k, c = Grid.locate(st, b.x, b.y)
+		local K, C = Grid.locate(st, m.x, m.y)
+		if not k or k ~= K or c ~= C then return false end
+		local touched = hubsOn(st.D.hubs, {a, m, d}, job.report)
+		-- A destination in a hostile town can be on the far side of the
+		-- lift. A turn entirely outside town needs no entry exception.
+		if #touched == 0 then return true end
+		if job.profile or #touched ~= 1 then return false end
+		local id = hub(b)
+		return id and (id == hub(job.from) or id == hub(job.to))
+			and id == hub(a) and id == hub(m) and id == hub(d)
+			and touched[1].id == id
+	end
+end
+
 local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, danger)
 	local aisle = markPassages(st, P, keep, points)
 	local line = Grid.groundLine(st, P, keep, points)
@@ -1857,34 +1878,65 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 		end
 		if refined then line = refined end
 	end
+	local rampJoins
 	if P.rides and next(P.rides) and Grid.liftLine and not job.endMiss and not job.reached then
-		local joined, missed = Grid.liftLine(st, line)
+		local joined, missed, joins = Grid.liftLine(st, line)
 		if joined and (not job.check or Safe.line(job, joined, job.from, job.to)) then
 			line, job.liftWalk, drawnYards = joined, joined, 0
+			if job.check and not missed then rampJoins = joins end
 			for i = 2, #line do
 				local a, b = line[i - 1], line[i]
 				drawnYards = drawnYards + sqrt((b.x - a.x)^2 + (b.y - a.y)^2)
 			end
 		end
 		job.missedLift, job.missedLine = missed, missed and line
-	elseif st.D.passages and Grid.passage and points.wet == 0 and not (P.rides and next(P.rides))
+	end
+	if st.D.passages and Grid.passage and points.wet == 0 and (rampJoins or not (P.rides and next(P.rides)))
 		and not job.endMiss and not job.reached and #line > 2 then
 		-- A walkable pair of cells can still have a wall on one half of
 		-- their shared edge. Check a short detour on both maps. Keep the
-		-- original turn if either direction would leave permitted ground.
-		local approve = Grid.passagePolicy(st, line, job, profile, style, danger)
-		local fixed = 1
+		-- ordinary turn if either direction would leave permitted ground.
+		local guard = rampJoins and Safe.liftTurn(st, job)
+		local approve = Grid.passagePolicy(st, line, job, profile, style, danger, guard)
+		local fixed, omit = 1, false
 		for i = 2, #line - 1 do
 			local a, b, d = line[i-1], line[i], line[i+1]
-			if i > fixed and not a.detail and not b.detail and not d.detail then
-				local x, y = Grid.passage(st.D.passages, line, i, approve)
+			-- At a lift, only the ordinary turn just outside a checked
+			-- walk can move. Both ramps and the ride stay fixed.
+			local turn = not a.detail and not d.detail
+			if rampJoins then
+				turn = ((rampJoins[a] and not d.detail) or (rampJoins[d] and not a.detail))
+					and not a.rideFrom and not b.rideFrom and not d.rideFrom
+					and not (line[i+2] and line[i+2].rideFrom)
+			end
+			if i > fixed and not b.detail and turn then
+				local x, y, blocked, reason = Grid.passage(st.D.passages, line, i, approve, guard)
+				local start = a
+				if reason == "entry" and i == 3 and rampJoins[d] and not a.covered and not a.terrainTurn
+					and not a.boarding and not line[1].detail and not line[1].rideFrom then
+					-- The incoming side of the first ordinary pin has no
+					-- usable floor. Try the whole walk from the start under
+					-- the same cost limits. Keep the ramp and ride fixed.
+					local p = line[1]
+					x, y = Grid.passage(st.D.passages, {p, b, d, line[5]}, 2,
+						function(u, v) return approve(u, v, i, true) end, guard)
+					if x then
+						drawnYards = drawnYards - sqrt((p.x-a.x)^2 + (p.y-a.y)^2)
+						start, omit, blocked = p, true, false
+					end
+				end
+				if blocked then
+					-- The lift itself is sound, but this walk cannot reach it.
+					job.liftWalk, job.yards = nil, nil
+					return nil
+				end
 				if x then
 					drawnYards = drawnYards - sqrt((b.x-a.x)^2 + (b.y-a.y)^2) - sqrt((d.x-b.x)^2 + (d.y-b.y)^2)
-						+ sqrt((x-a.x)^2 + (y-a.y)^2) + sqrt((d.x-x)^2 + (d.y-y)^2)
+						+ sqrt((x-start.x)^2 + (y-start.y)^2) + sqrt((d.x-x)^2 + (d.y-y)^2)
 					-- The clear approach and exit depend on both neighbours.
 					-- Keep all three through later turns and path smoothing.
 					b.x, b.y = x, y
-					a.covered, b.covered, d.covered = true, true, true
+					start.covered, b.covered, d.covered = true, true, true
 					-- The incoming direction at the next flank also
 					-- determined which side of a seam was checked.
 					fixed = i + 2
@@ -1892,6 +1944,7 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 			end
 			tick()
 		end
+		if omit then table.remove(line, 2) end
 	end
 	if points.wet == 0 and not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
 		markOffsetTurns(line)
@@ -2563,7 +2616,9 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 	end
 	points.wet = wetYards
 	-- Only the drawn walk uses subcell geometry; planners retain their graph cost.
-	return finishDraw(st, P, keep, points, drawnYards, job, profile, style, mult and mult.danger), cost
+	local line = finishDraw(st, P, keep, points, drawnYards, job, profile, style, mult and mult.danger)
+	if not line then return nil, "unreachable" end
+	return line, cost
 end
 
 -- FindCoarse: the walk's shape from the entrance graph alone, no grid decoded or searched. A* from the start to the
@@ -4478,11 +4533,12 @@ function Path.FindManySync(map, from, targets, opts, reverse)
 	Deadline(huge)
 	Expansions(0)
 	local saved = scratch()
-	local waterWalking, profile, style, danger, _, walkLevel = options(opts)
+	local waterWalking, profile, style, danger, report, walkLevel = options(opts)
 	local costs, reason, yards, floors
 	if walkLevel ~= nil then
 		local job = { map = map, from = from, targets = targets, waterWalking = waterWalking,
-			profile = profile, style = style, danger = danger, reverse = reverse, walkLevel = walkLevel, costs = {}, yards = {}, revision = 0 }
+			profile = profile, report = report, style = style, danger = danger, reverse = reverse, walkLevel = walkLevel,
+			costs = {}, yards = {}, revision = 0 }
 		costs, reason, yards = Safe.many(job)
 		floors = job.floors
 	else
