@@ -4054,8 +4054,9 @@ GF.Part(function(GF)
 		strip.psHasTabs = tl ~= nil
 		strip.psTabN = tl and #tl or 0
 		local guide = E and E.GetGuide and E.GetGuide()
-		local list = G and G.List and G.List()
 		if not guide then
+			-- Only this page reads the guide list.
+			local list = G and G.List and G.List()
 			navigatorFor(nil)
 			view, shownIndex, shownGuide, shownFocus = nil, nil, nil, nil
 			setEmpty((list and #list > 0) and "noguide" or "noguides")
