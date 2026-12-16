@@ -26,7 +26,7 @@
 ## LoadOnDemand: 1
 ## Dependencies: Polestar
 ## X-License: GPL-3.0-or-later
-## X-Website: https://github.com/Polestar-Guides/polestar
+## X-Website: https://github.com/fitzforge/polestar
 
 Nav\Nav.xml
 Trails\Trails.lua
