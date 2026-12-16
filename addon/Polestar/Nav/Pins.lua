@@ -931,12 +931,14 @@ local function bend(t, hw, hh, ax, ay, bx, by, cx, cy, dx, dy)
 	t:SetVertexOffset(2, dx + hw, dy + hh) -- lower left
 end
 
--- Lay out the n points in hx/hy (local units around the rectangle's centre,
--- y up, convex, either winding) on textures get(1), get(2), ...: the rim
--- `rim` units wide (at most 0.4 of the way to the centre), in r, g, b at
--- alpha a. Leaves the polygon clockwise in hx/hy. Returns the textures used,
--- the rectangle's half extents and the point count.
-local function layHull(n, rim, get, r, g, b, a)
+local nX, nY = {}, {} -- the polygon's outward edge normals
+
+-- Clean the n points in hx/hy (local units around the rectangle's centre, y
+-- up, convex, either winding): points closer than HULL_EPSILON are one, and
+-- the polygon ends up clockwise. Fills nX/nY with the edges' outward normals.
+-- Returns the point count, the rectangle's half extents and how far the
+-- centre is from the nearest edge.
+local function hullPrep(n)
 	local m = 0
 	for i = 1, n do
 		local x, y = hx[i], hy[i]
@@ -947,7 +949,7 @@ local function layHull(n, rim, get, r, g, b, a)
 	end
 	if m > 1 and abs(hx[m] - hx[1]) <= HULL_EPSILON and abs(hy[m] - hy[1]) <= HULL_EPSILON then m = m - 1 end
 	n = m
-	if n < 3 then return 0, 0, 0, n end
+	if n < 3 then return n, 0, 0, 0 end
 	local area2, hw, hh, mx, my = 0, 0, 0, 0, 0
 	for i = 1, n do
 		local j = i % n + 1
@@ -962,28 +964,37 @@ local function layHull(n, rim, get, r, g, b, a)
 			hy[i], hy[j] = hy[j], hy[i]
 		end
 	end
-	-- Outward edge normals (inX/inY hold them for now) and how far the
-	-- centre is from the nearest edge.
+	-- Outward edge normals and how far the centre is from the nearest edge.
 	local inner = math.huge
 	for i = 1, n do
 		local j = i % n + 1
 		local dx, dy = hx[j] - hx[i], hy[j] - hy[i]
 		local len = sqrt(dx * dx + dy * dy)
 		local nx, ny = -dy / len, dx / len
-		inX[i], inY[i] = nx, ny
+		nX[i], nY[i] = nx, ny
 		local d = (hx[i] - mx) * nx + (hy[i] - my) * ny
 		if d < inner then inner = d end
 	end
+	return n, hw, hh, inner
+end
+
+-- Lay a cleaned clockwise polygon (n points in X/Y with their normals in
+-- NX/NY, the rectangle's half extents hw, hh and the centre's distance inner
+-- to the nearest edge, from hullPrep) on textures get(1), get(2), ...: the rim
+-- `rim` units wide (at most 0.4 of the way to the centre), in r, g, b at
+-- alpha a (colored: the pieces already have that colour). Returns the
+-- textures used.
+local function hullFinish(X, Y, NX, NY, n, rim, inner, hw, hh, get, r, g, b, a, colored)
 	local w = rim
 	if w > inner * 0.4 then w = inner * 0.4 end
 	if w < 0 then w = 0 end
 	-- The inset: each point moved in along the bisector of its two edges'
 	-- normals, w from both edges.
-	local px, py = inX[n], inY[n]
+	local px, py = NX[n], NY[n]
 	for i = 1, n do
-		local nx, ny = inX[i], inY[i]
+		local nx, ny = NX[i], NY[i]
 		local k = w / (1 + px * nx + py * ny)
-		inX[i], inY[i] = hx[i] - (px + nx) * k, hy[i] - (py + ny) * k
+		inX[i], inY[i] = X[i] - (px + nx) * k, Y[i] - (py + ny) * k
 		px, py = nx, ny
 	end
 	local used = 0
@@ -992,16 +1003,27 @@ local function layHull(n, rim, get, r, g, b, a)
 		used = used + 1
 		local t = get(used)
 		bend(t, hw, hh, inX[1], inY[1], inX[k], inY[k], inX[k + 1], inY[k + 1], inX[k2], inY[k2])
-		t:SetVertexColor(r, g, b, a * HULL_FILL)
+		if not colored then t:SetVertexColor(r, g, b, a * HULL_FILL) end
 	end
 	for i = 1, n do
 		local j = i % n + 1
 		used = used + 1
 		local t = get(used)
-		bend(t, hw, hh, hx[i], hy[i], hx[j], hy[j], inX[j], inY[j], inX[i], inY[i])
-		t:SetVertexColor(r, g, b, a * HULL_RIM)
+		bend(t, hw, hh, X[i], Y[i], X[j], Y[j], inX[j], inY[j], inX[i], inY[i])
+		if not colored then t:SetVertexColor(r, g, b, a * HULL_RIM) end
 	end
-	return used, hw, hh, n
+	return used
+end
+
+-- Lay out the n points in hx/hy (local units around the rectangle's centre,
+-- y up, convex, either winding): see hullPrep and hullFinish. Leaves the
+-- polygon clockwise in hx/hy. Returns the textures used, the rectangle's half
+-- extents and the point count.
+local function layHull(n, rim, get, r, g, b, a)
+	local hw, hh, inner
+	n, hw, hh, inner = hullPrep(n)
+	if n < 3 then return 0, 0, 0, n end
+	return hullFinish(hx, hy, nX, nY, n, rim, inner, hw, hh, get, r, g, b, a, false), hw, hh, n
 end
 
 -- Copy the polygon in hx/hy into out (diagnostics and tests).
@@ -1561,14 +1583,54 @@ do
 		return HULL_RIM_WIDTH / (wView.scale or 1)
 	end
 
+	-- f.hc keeps what the frame was last laid out from: its points (kx, ky),
+	-- canvas size, place and colour, and the cleaned polygon with its normals.
+	-- The same hull at the same size and colour is not laid out again while
+	-- its rim is within the tolerance of the drawn one, and when only the rim
+	-- changed, only the inset and the vertex offsets are worked out. The
+	-- numbers are compared, so a hull changed in place is laid out again.
 	local function layoutHull(f)
 		local d, v = f.data, wView
 		local w, h = v.width, v.height
-		local xs, ys, x, y = d.xs, d.ys, d.x, d.y
-		for i = 1, d.n do hx[i], hy[i] = (xs[i] - x) / 100 * w, (y - ys[i]) / 100 * h end
-		f.rim = rimWidth()
+		local xs, ys, x, y, nPts = d.xs, d.ys, d.x, d.y, d.n
+		local rim = rimWidth()
 		local r, g, b, a = Pins.AreaColor(d.pin, true)
-		local used, hw, hh, n = layHull(d.n, f.rim, f.get, r, g, b, a)
+		local c = f.hc
+		if not c then
+			c = { kx = {}, ky = {}, px = {}, py = {}, qx = {}, qy = {} }
+			f.hc = c
+		end
+		local same = c.ok and c.nPts == nPts and c.w == w and c.h == h and c.x == x and c.y == y
+		if same then
+			local kx, ky = c.kx, c.ky
+			for i = 1, nPts do
+				if kx[i] ~= xs[i] or ky[i] ~= ys[i] then
+					same = false
+					break
+				end
+			end
+		end
+		if same then
+			local colored = c.r == r and c.g == g and c.b == b and c.a == a
+			if colored and f.rim and rim <= f.rim * 1.25 and rim >= f.rim * 0.8 then return end
+			f.rim = rim
+			c.r, c.g, c.b, c.a = r, g, b, a
+			hullFinish(c.px, c.py, c.qx, c.qy, c.n, rim, c.inner, c.hw, c.hh, f.get, r, g, b, a, colored)
+			return
+		end
+		for i = 1, nPts do hx[i], hy[i] = (xs[i] - x) / 100 * w, (y - ys[i]) / 100 * h end
+		f.rim = rim
+		local n, hw, hh, inner = hullPrep(nPts)
+		local used = 0
+		c.ok = false
+		if n >= 3 then
+			local kx, ky, px, py, qx, qy = c.kx, c.ky, c.px, c.py, c.qx, c.qy
+			for i = 1, nPts do kx[i], ky[i] = xs[i], ys[i] end
+			for i = 1, n do px[i], py[i], qx[i], qy[i] = hx[i], hy[i], nX[i], nY[i] end
+			used = hullFinish(hx, hy, nX, nY, n, rim, inner, hw, hh, f.get, r, g, b, a, false)
+			c.ok, c.nPts, c.w, c.h, c.x, c.y = true, nPts, w, h, x, y
+			c.n, c.inner, c.hw, c.hh, c.r, c.g, c.b, c.a = n, inner, hw, hh, r, g, b, a
+		end
 		for k = used + 1, f.used do f.texs[k]:Hide() end
 		f.used = used
 		f:SetSize(max(2 * hw, 1), max(2 * hh, 1))
