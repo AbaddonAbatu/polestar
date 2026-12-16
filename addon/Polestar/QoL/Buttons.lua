@@ -5718,7 +5718,12 @@ ns.On("RARE_NEARBY", TL.refreshFullSoon)
 ns.On("FLIGHT_MARK_CHANGED", TL.refreshFullSoon)
 ns.On("QUESTDB_LOADED", TL.refreshFullSoon)
 ns.On("NAME_LEARNED", TL.refreshFullSoon)
-ns.On("BAG_SPACE", TL.refreshFullSoon)
+-- quiet (QoL/Space.lua): only the free count changed while the bags are not low, so the bag button is not and was
+-- not up, unless it still shows.
+ns.On("BAG_SPACE", function(quiet)
+	if quiet and not (bagButton and bagButton:IsShown()) then return end
+	TL.refreshFullSoon()
+end)
 ns.On("WHILE_HERE_CHANGED", TL.refreshFullSoon)
 ns.On("QUEST_LOOT_CHANGED", TL.refreshFullSoon)
 ns.On("DUNGEON_RUN_CHANGED", TL.refreshFullSoon)
