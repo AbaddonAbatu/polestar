@@ -31,7 +31,8 @@
 --     QoL.State().keptSlots[slot] = spell id. A higher rank learned later
 --     does not change that.
 -- OLD_RANKS(notice) fires after training (LEARNED_SPELL_IN_TAB,
--- SPELLS_CHANGED, settled for a second) and at login when there is any:
+-- SPELLS_CHANGED; wait for the trainer to close, then settle for a second).
+-- Also checks at login and on demand with /polestar ranks:
 -- { spells = { { id, bestId, name, have, best, slots } }, slots = n }.
 -- The same list again is not told twice in a session.
 --
@@ -377,7 +378,10 @@ local function key(list)
 end
 
 -- Tell the old ranks (OLD_RANKS) when there are any not told yet. -> told
+local trainerOpen = false
+
 function Spells.CheckRanks(force)
+	if trainerOpen and not force then return false end
 	if not QoL.On("oldRanks") then return false end
 	local C = ns.Compat
 	if C.InCombat() then return false end
@@ -452,7 +456,33 @@ ns.RegisterEvent("PLAYER_LEVEL_UP", function(_, level)
 	if n then ns.After(2, function() ns.SafeCall(Spells.CheckLevel, n) end) end
 end)
 
+-- Spellbook events may arrive in bursts or during combat. One pending automatic
+-- scan survives a trainer visit and resumes once both guards are clear.
+local rankCheckPending, rankGeneration = false, 0
+local function requestRankCheck()
+	rankCheckPending = true
+	rankGeneration = rankGeneration + 1
+	if trainerOpen or ns.Compat.InCombat() then return end
+	local generation = rankGeneration
+	ns.After(Spells.SETTLE, function()
+		if generation ~= rankGeneration or not rankCheckPending then return end
+		if trainerOpen or ns.Compat.InCombat() then return end
+		rankCheckPending = false
+		ns.SafeCall(Spells.CheckRanks)
+	end)
+end
+
+ns.RegisterEvent("TRAINER_SHOW", function()
+	trainerOpen = true
+end)
+
+ns.RegisterEvent("TRAINER_CLOSED", function()
+	trainerOpen = false
+	if rankCheckPending then requestRankCheck() end
+end)
+
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
+	if rankCheckPending then requestRankCheck() end
 	if waiting then
 		local n = waiting
 		ns.After(1, function() if waiting == n then ns.SafeCall(Spells.CheckLevel, n.level, n.from) end end)
@@ -469,15 +499,9 @@ ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	end)
 end)
 
--- Spellbook changes come in bursts at a trainer: one check a second after the last.
-local changes = 0
+-- Spellbook changes outside training still coalesce into one automatic scan.
 local function spellbookChanged()
-	if not seen then return end
-	changes = changes + 1
-	local this = changes
-	ns.After(Spells.SETTLE, function()
-		if this == changes then ns.SafeCall(Spells.CheckRanks) end
-	end)
+	if seen then requestRankCheck() end
 end
 ns.RegisterEvent("LEARNED_SPELL_IN_TAB", spellbookChanged)
 ns.RegisterEvent("SPELLS_CHANGED", spellbookChanged)
@@ -494,11 +518,30 @@ ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	ns.After(Spells.LOGIN_DELAY, function()
 		if ns.LiteMode and ns.LiteMode() then return end
 		snapshot()
-		ns.SafeCall(Spells.CheckRanks)
+		if trainerOpen or ns.Compat.InCombat() then
+			requestRankCheck()
+		else
+			ns.SafeCall(Spells.CheckRanks)
+		end
 	end)
 end)
 
+-- An explicit scan only shows the same card. The card's Upgrade button is
+-- still the only place this workflow writes to the action bars.
+ns.RegisterCommand("ranks", function()
+	if not QoL.On("oldRanks") then
+		ns.Print(L["Old rank cards are off. Turn them back on under Options > Quality of Life > Vendors > Trainers."])
+	elseif ns.Compat.InCombat() then
+		ns.Print(L["Try /polestar ranks again after combat."])
+	elseif not Spells.CheckRanks(true) then
+		ns.Print(L["No action-bar spells eligible for a rank upgrade."])
+	end
+end, L["Check action bars for older spell ranks"])
+
 ns.On("SETTING_CHANGED", function(path)
-	if (path == "qol.oldRanks" or path == "" or path == "ui.mode") and not QoL.On("oldRanks") then ns.Fire("OLD_RANKS", nil) end
+	if (path == "qol.oldRanks" or path == "" or path == "ui.mode") and not QoL.On("oldRanks") then
+		rankCheckPending = false
+		ns.Fire("OLD_RANKS", nil)
+	end
 	if (path == "qol.levelUpSpells" or path == "" or path == "ui.mode") and not QoL.On("levelUpSpells") then ns.Fire("LEVELUP_SPELLS", nil) end
 end)
