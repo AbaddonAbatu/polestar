@@ -3919,3 +3919,37 @@ describe('Horde 30-60 route flow audit', () => {
 		assert.equal(sil[at(sil, 'accept 8318', is('accept', 8318))].s, sil[at(sil, 'accept 8304', is('accept', 8304))].s, '8318 and 8304 taken together on first Cenarion Hold stop');
 	});
 });
+
+// #6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 stood on Velarok Windblade's hand-in of Forging the Shaft (3443)
+// with Velarok gone. Another player's hand-in of Set Them Ablaze! (3463) at Squire Maltrake removes him for a
+// few minutes (the ForeverTDB's hand-in script), so each step that brings the player back to him with a
+// hand-in says so: 3442 and 3443 on both sides' first visit, 3452 on the second.
+test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can be away for a few minutes (#6633)", () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const quest of [3442, 3443, 3452]) {
+		const rec = fixes.find((f) => f.id === `6633-velarok-away-${quest}`);
+		assert.ok(rec, `a tip record for Velarok's hand-in of ${quest}`);
+		assert.deepEqual(rec.at, { quest, goal: 'turnin' }, `${quest}: anchored on the hand-in, in every guide of both sides`);
+		assert.equal(rec.faction, undefined, `${quest}: both factions`);
+		assert.match(rec.tip, /Velarok/);
+		assert.match(rec.tip, /few minutes/);
+		assert.doesNotMatch(rec.tip, /\d/, `${quest}: no timer in the tip`);
+		assert.equal(rec.issue, 6633);
+		assert.ok(rec.source.some((s) => s.kind === 'tdb'), `${quest}: sourced from the ForeverTDB`);
+	}
+	// The records set the step's tip, so none of these steps may already carry one in the written guides
+	// unless it is this one.
+	for (const [file, quests] of [
+		['forever/horde/40-50/05-the-hinterlands.guide', [3442, 3443]],
+		['forever/alliance/40-50/06-searing-gorge.guide', [3442, 3443, 3452]],
+		['forever/horde/50-60/04-azshara.guide', [3452]],
+	]) {
+		const steps = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8').split(/\n(?=step )/);
+		for (const quest of quests) {
+			const step = steps.find((s) => new RegExp(`^  turnin ${quest}\\b`, 'm').test(s));
+			assert.ok(step, `${file}: a step hands in ${quest}`);
+			const tips = step.split('\n').filter((l) => /^  tip /.test(l));
+			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
+		}
+	}
+});
