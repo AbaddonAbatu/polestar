@@ -547,6 +547,14 @@ local function took(points, see)
 			if p.boarding and p.rideFrom == points[i-1] then
 				boarding = boarding or {}
 				boarding[n] = p.boarding
+				-- Keep the turns onto the platform just as in a narrow
+				-- passage. Cutting across the ramp can land on the ground
+				-- under the deck with no way to board.
+				covered = covered or {}
+				for j = n - 1, 1, -1 do
+					if boarding[j] or (ptsX[j] - ptsX[n-1])^2 + (ptsY[j] - ptsY[n-1])^2 > 25^2 then break end
+					covered[j] = "ramp"
+				end
 			end
 			if p.detail then
 				if not detail then detail = {} end
@@ -561,6 +569,19 @@ local function took(points, see)
 	ptsX.covered = covered
 	ptsX.detail, ptsX.absoluteDry, ptsX.boarding = detail, points.absoluteDry, boarding
 	if see and not points.absoluteDry then n = Nav.follow.Smooth(ptsX, ptsY, ptsZ, n, see, not (IsIndoors and IsIndoors())) end
+	-- On the way to a lift two ramps can run back past one another.
+	-- Cutting across the short landing between them leaves the player
+	-- below the platform. Keep both turns, without crossing the ride.
+	if boarding then
+		for i = 2, n - 2 do
+			local a, b = ptsZ[i-1], ptsZ[i+2]
+			if a and b and abs(b-a) > 10 and (ptsX[i+1]-ptsX[i])^2 + (ptsY[i+1]-ptsY[i])^2 < 20^2
+				and not (boarding[i] or boarding[i+1] or boarding[i+2]) then
+				local dot = (ptsX[i]-ptsX[i-1])*(ptsX[i+2]-ptsX[i+1]) + (ptsY[i]-ptsY[i-1])*(ptsY[i+2]-ptsY[i+1])
+				if dot < 0 then covered[i], covered[i+1] = true, true end
+			end
+		end
+	end
 	for i = n + 1, count do ptsX[i], ptsY[i], ptsZ[i] = nil, nil, nil end
 	count = n
 	left[n + 1] = nil
@@ -3428,22 +3449,28 @@ end
 
 -- The path's height a little before and after segment a: which way a lift goes.
 local function climbs(a)
-	local before, after = ptsZ[a > 1 and a - 1 or 1], ptsZ[a + 2 <= count and a + 2 or count]
-	if not (before and after) or before == after then return nil end
-	return after > before
+	-- A missing sample either side need not discard the two heights
+	-- at the segment itself. A level walk still rules out a ride.
+	local before = (a > 1 and ptsZ[a - 1]) or ptsZ[a]
+	local after = (a + 2 <= count and ptsZ[a + 2]) or ptsZ[a + 1]
+	if before and after and before ~= after then return after > before, before, after end
+	return nil, before, after
 end
 
 -- Whether the path rides a lift at segment a: its height changes DZ.RIDE yards or more from the point before the
 -- segment to the one after it (the walking engine's path steps from one landing to the other). With the landings'
 -- heights (z1, z2), those points reach both: a walk from the top landing up a ramp climbs as much and rides
 -- nothing (#3734: Gnomeregan's and Thunder Bluff's lifts, "Ride the elevator up" again after the ride).
+-- Return a second flag when the known heights rule a ride out.
 local function rides(a, z1, z2)
-	local before, after = ptsZ[a > 1 and a - 1 or 1], ptsZ[a + 2 <= count and a + 2 or count]
-	if not (type(before) == "number" and type(after) == "number" and abs(after - before) >= DZ.RIDE) then return false end
-	if not (type(z1) == "number" and type(z2) == "number") then return true end
+	local _, before, after = climbs(a)
+	if not (type(before) == "number" and type(after) == "number") then return false end
+	local change = abs(after - before) >= DZ.RIDE
+	if not (z1 and z2) then return change end
 	local tol = DZ.RIDE / 2
 	local lo, hi = before < after and before or after, before < after and after or before
-	return lo <= (z1 < z2 and z1 or z2) + tol and hi >= (z1 < z2 and z2 or z1) - tol
+	local both = lo <= (z1 < z2 and z1 or z2) + tol and hi >= (z1 < z2 and z2 or z1) - tol
+	return change and both, not both and abs(z1 - z2) >= DZ.RIDE
 end
 
 local function liftId(c, wx, wy)
@@ -3489,11 +3516,28 @@ function Walk.Stops(pc, px, py)
 		-- A lift the path rides is a step however near the walk's ends (the Great Lift's
 		-- bottom landing a few yards from the Thousand Needles crossing). The landings' heights: a packed
 		-- chokepoint's and its pair's, else Transit's lift's top and bottom.
-		local ridden = false
+		local ridden, side = false, e.liftEnd
 		if kind == "lift" then
 			local P = _G.PolestarNavChokepoints
 			local o = e.pair and type(P) == "table" and type(P[gc]) == "table" and P[gc][e.pair]
-			if type(o) == "table" then ridden = rides(a, tonumber(e.z), tonumber(o.z)) else ridden = rides(a, tonumber(e.top), tonumber(e.bottom)) end
+			local missed
+			if type(o) == "table" then
+				ridden, missed = rides(a, tonumber(e.z), tonumber(o.z))
+			else
+				ridden, missed = rides(a, tonumber(e.top), tonumber(e.bottom))
+			end
+			if missed then return end
+			-- A legacy walk can project onto the far pin first. Resolve
+			-- the departure before sorting stops, including its position
+			-- on the walk. The ride then starts on that same landing.
+			local up = climbs(a)
+			if up ~= nil then side = up and "bottom" or "top" end
+			if o and side and e.liftEnd and o.liftEnd == side and e.liftEnd ~= side then
+				e = o
+				r = tonumber(e.r) or SNAP
+				d, a, sx, sy, along, t = project(e.wx, e.wy)
+				along = along - here
+			end
 		end
 		if d > r then return end
 		if ridden then
@@ -3521,8 +3565,18 @@ function Walk.Stops(pc, px, py)
 		-- kept on its segment a when it lies at the segment's end (t = 1: as at point a + 1, which the follower lets
 		-- the aim reach from anywhere before it; the border sweep, #1543); a lift's, the point before its landing (a
 		-- spot between the landings' floors is no place to aim at).
+		local stop = a + (t < 1 and t or 1 - 1e-6)
+		if kind == "lift" then
+			-- A snapped deck can lie a yard beyond the projection.
+			-- Finish the approach when that endpoint is still on the
+			-- boarding floor. Stop before any segment across the shaft.
+			local nearEnd = t > .5 and ez and zb and abs(zb - ez) <= DZ.RIDE / 2
+				and (ptsX[a+1] - e.wx)^2 + (ptsY[a+1] - e.wy)^2 <= r^2
+			if t == 1 or nearEnd then stop = a + 1
+			elseif t == 0 or a > 1 then stop = a end
+		end
 		found[#found + 1] = { kind = kind, entry = e, wx = sx, wy = sy, r = r < 5 and 5 or r > 20 and 20 or r, along = along, seg = a,
-			stop = kind == "lift" and a or a + (t < 1 and t or 1 - 1e-6), ridden = ridden }
+			stop = stop, ridden = ridden, side = side }
 	end
 	local packed = type(_G.PolestarNavChokepoints) == "table" and _G.PolestarNavChokepoints[gc]
 	if type(packed) == "table" then
@@ -3566,24 +3620,15 @@ function Walk.Stops(pc, px, py)
 			local s = { kind = f.kind, name = areaName(e.area, e.name), zone = areaName(e.zoneArea, e.zone), wx = f.wx, wy = f.wy, r = f.r, along = f.along, seg = f.seg,
 				stop = f.stop, entry = e }
 			if f.kind == "lift" then
-				-- Use the search's boarding side when present. With only a legacy
-				-- untyped line, infer the side from the path's climb as before.
 				local other = packed and e.pair and packed[e.pair]
-				local side = e.liftEnd
-				if not f.boarding then
-					local up = climbs(f.seg)
-					if up ~= nil then side = up and "bottom" or "top" end
-				end
-				if other and side and e.liftEnd and other.liftEnd == side and e.liftEnd ~= side then
-					e, other = other, e
-					s.name, s.zone = areaName(e.area, e.name), areaName(e.zoneArea, e.zone)
-				end
 				if other then
-					used[other] = true
+					-- The path can pass the far pin first in two dimensions.
+					-- Whichever side we boarded, the pair denotes one ride.
+					used[e], used[other] = true, true
 					s.endX, s.endY = other.wx, other.wy
 					s.z, s.endZ = e.z, other.z
 				end
-				s.side = side
+				s.side = f.side or e.liftEnd
 				local id, name = liftId(gc, e.wx, e.wy)
 				if packed then
 					-- The lift object's own name; on another client's language,

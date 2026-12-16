@@ -2172,7 +2172,7 @@ local function smooth(st, P, profile, style, danger)
 					worstAt[filled], meanAt[filled], hostileAt[filled] = worst, length > 0 and cost / length + 1e-9 or m, hostile
 				end
 			end
-			if rides and blocked(p, q) then
+			if P.check and blocked(p, q) then
 				return false
 			end
 			local limit = classed and (past and meanAt[q] or worstAt[q]) or nil

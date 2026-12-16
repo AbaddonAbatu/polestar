@@ -128,7 +128,7 @@ if ((check)); then
 else
 	OUT=$ROOT/addon
 fi
-node "$import_js" "$W/rebuilt" "$OUT"
+node "$import_js" "$W/rebuilt" "$OUT" "$NAV_GRID"
 
 echo "== 5. record the pins and the inputs"
 inputs=("leffe/PACK.json=$leffe_manifest")

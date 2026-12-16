@@ -409,10 +409,11 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 				local dx, dy = xs[j] - x1, ys[j] - y1
 				if dx * dx + dy * dy > span2 then break end
 				last = j
-				-- Keep both joins to a passage. From inside the last cell
-				-- the open ground past the exit corner can look clear.
+				-- Keep both joins to a passage. A lift walk already
+				-- marks the turns to its ramp. Pinning one extra point
+				-- ahead of it can take the walk under the platform.
 				local cover = xs.covered
-				if (cover and (cover[j] or (cover[j+1] and cover[j+2]) or (cover[i] and cover[out-1])))
+				if (cover and (cover[j] or (cover[j+1] and cover[j+1] ~= "ramp" and cover[j+2]) or (cover[i] and cover[out-1])))
 					or (xs.boarding and (xs.boarding[j] or xs.boarding[j+1]))
 					or (xs.detail and xs.detail[j]) or mustStay(xs, ys, zs, n, j, moves, at) then break end
 			end
@@ -444,6 +445,9 @@ end
 -- Point i stops the projection from moving past it until it is reached.
 -- `sticky` (outdoors): a floor change reached once stays reached (S.reached).
 local function blocked(xs, ys, zs, i, stop, px, py, S, sticky)
+	-- The segment from one lift landing to the other is a ride. Even
+	-- right beside the shaft the approach ends at its boarding point.
+	if i == stop then return true end
 	local byStop = stop and i > stop
 	if not (byStop or floorChange(xs, ys, zs, i)) then return false end
 	if sticky and not byStop and (S.reached or 0) >= i then return false end
@@ -570,6 +574,13 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	marks = not hill and S.marked and S.dbl or nil
 	grade = (hill or marks) and FLOOR_GRADE or 0
 	if n == 0 then return nil end
+	-- A walk requested on the platform can arrive after the player
+	-- moves. The first segment here is the ride itself.
+	if stop == 1 and n > 1 then
+		S.idx, S.along, S.left, S.aimAlong = 1, 0, left[1], 0
+		S.off = sqrt((px - xs[1])^2 + (py - ys[1])^2)
+		return xs[1], ys[1]
+	end
 	if n == 1 then
 		local dx, dy = xs[1] - px, ys[1] - py
 		local d = sqrt(dx * dx + dy * dy)

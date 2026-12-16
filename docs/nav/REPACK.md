@@ -29,7 +29,10 @@ Both take a few minutes and as much memory as `forge nav pack --leffe` (run them
    step 2's `PACK.json`.
 4. **The regional import** (`tools/lib/nav/import-regions.js`; `addon/Polestar_Nav/CREDITS.md`, "Reproducing the
    regional 70532 import"): the pages as regions in each continent's part. Its `inputManifest` pins the sha256 of
-   step 3's `PACK.json`, and its `terminal` the sidecars'.
+   step 3's `PACK.json`, and its `terminal` the sidecars'. The importer also reads the matching grid to trace
+   the last turns onto each lift and the first turns off it. `tools/lib/nav/lift-walks.js` checks the floor
+   and the walking links in both directions. Each landing has a small page in its continent's first part.
+   A missing tile, a different grid build or a landing without its pair stops the import.
 5. **The record** (`tools/lib/nav/repack.js record`): `PACK.json`'s `repack` holds the sha256 of each step's
    manifest (`packManifestSha256`, `derivedManifestSha256` = step 3's pin, `rebuiltManifestSha256` = step 4's), of
    0.4.2's maps and the plain pack under them (`graft`), and of the inputs (`inputs`, by role: Leffe's `PACK.json`,

@@ -1,5 +1,5 @@
 'use strict';
-// node tools/lib/nav/import-regions.js <derived AddOns folder> <output AddOns folder>
+// node tools/lib/nav/import-regions.js <derived AddOns folder> <output AddOns folder> [lift grid]
 // Import the reviewed, already baked 70532 walking maps, never client archives, player files or addon code.
 // Input pins cover the forge nav pack after the reviewed occupied_floor cluster rebuilds (forge-nav/examples)
 // and the three derived terminal-mask sidecars. PACK.json records the manifest before the rebuild as well.
@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { liftWalks } = require('./lift-walks');
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const hash = (key, bytes) => key.endsWith('.toc')
@@ -32,9 +33,16 @@ function literal(bytes) {
 	// Match forge-nav's zlib_literals; the remaining bytes are valid Lua 5.1 string contents as-is.
 	return bytes.toString('latin1').replace(/[\x00\n\r\x1a"\\]/g, s => `\\${String(s.charCodeAt(0)).padStart(3, '0')}`);
 }
-function importRegions(source, dest) {
+function importRegions(source, dest, grid) {
 	assert.notEqual(fs.realpathSync(source), fs.realpathSync(dest), 'use a separate output folder');
 	const manifest = JSON.parse(pinned(source, 'Polestar_Nav/PACK.json', inputManifest));
+	// A repack supplies its grid explicitly. Check all landing pages before
+	// writing anything. A plain regional import needs no grid.
+	const lifts = grid === undefined ? new Map() : liftWalks(grid, manifest.grid,
+		pinned(source, 'Polestar_Nav/Nav/Chokepoints.lua', manifest.files['Nav/Chokepoints.lua']).toString('utf8'));
+	for (const map of lifts.keys()) {
+		assert(manifest.maps[map]?.blocks === 'zlib' && manifest.files[`${part[map]}/Nav${map}_1.lua`], `no packed lift map ${map}`);
+	}
 	const outputManifest = path.join(dest, 'Polestar_Nav/PACK.json');
 	const previous = fs.existsSync(outputManifest) ? JSON.parse(fs.readFileSync(outputManifest, 'utf8')) : {};
 	const files = {}, loaders = {}, regions = new Map(), metadata = new Map();
@@ -137,6 +145,10 @@ function importRegions(source, dest) {
 			detail(pinned(source, full(`${part[map]}/TerminalGround.lua`), terminal[map]).toString('ascii'), map, refs);
 			text = text.slice(0,at);
 			index = `data.localWalk={}\ndata.detailMap=${map}\ndata.regions={}\n`;
+			if (lifts.has(map)) {
+				index += 'data.packed.liftWalk={}\n';
+				for (const [i, bytes] of lifts.get(map)) index += `data.packed.liftWalk[${i}]="${literal(bytes)}"\n`;
+			}
 			for (const [field, entries] of refs) {
 				// Fixed-width sorted keys let the client find an exact page without expanding the directory.
 				const rows = Buffer.allocUnsafe(4*entries.length);
@@ -204,7 +216,7 @@ function importRegions(source, dest) {
 	console.log(`${regions.size} regions, ${Object.keys(files).length} data parts, ${Object.keys(loaders).length} loaders`);
 }
 if (require.main === module) {
-	const [source, dest] = process.argv.slice(2);
-	assert(source && dest, 'usage: node tools/lib/nav/import-regions.js <derived AddOns> <output AddOns>');
-	importRegions(source,dest);
+	const [source, dest, grid] = process.argv.slice(2);
+	assert(source && dest && process.argv.length <= 5, 'usage: node tools/lib/nav/import-regions.js <derived AddOns> <output AddOns> [lift grid]');
+	importRegions(source, dest, grid);
 }

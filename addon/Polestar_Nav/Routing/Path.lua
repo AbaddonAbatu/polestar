@@ -1780,6 +1780,17 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile)
 		end
 		if refined then line = refined end
 	end
+	if P.rides and next(P.rides) and Grid.liftLine and not job.endMiss and not job.reached then
+		local joined, missed = Grid.liftLine(st, line)
+		if joined and (not job.check or Safe.line(job, joined, job.from, job.to)) then
+			line, job.liftWalk, drawnYards = joined, joined, 0
+			for i = 2, #line do
+				local a, b = line[i - 1], line[i]
+				drawnYards = drawnYards + sqrt((b.x - a.x)^2 + (b.y - a.y)^2)
+			end
+		end
+		job.missedLift, job.missedLine = missed, missed and line
+	end
 	job.yards = drawnYards
 	recordHubs(job, st.D.hubs, job.check and line or points, job.report or profile)
 	return line
@@ -2110,7 +2121,9 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 						local l = lifts[i]
 						for _, j in ipairs(l.partners) do
 							local p = lifts[j]
-							relax(LIFT_ID + j, gu + (l.ride[j] or LIFT_COST), yu + sqrt((p.x - l.x) ^ 2 + (p.y - l.y) ^ 2), u)
+							if not job.skipLift or job.skipLift ~= l.entry then
+								relax(LIFT_ID + j, gu + (l.ride[j] or LIFT_COST), yu + sqrt((p.x - l.x) ^ 2 + (p.y - l.y) ^ 2), u)
+							end
 						end
 						local land = landingEnds(st, swim, mult, lifts, i)
 						if land then
@@ -2271,7 +2284,10 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 				add(ka, na)
 				local before = #P.x
 				add(kb, nb)
-				if P.rides and #P.x == before + 1 then P.rides[#P.x] = lifts[a - LIFT_ID].entry end
+				if #P.x == before + 1 then
+					P.rides = P.rides or {}
+					P.rides[#P.x] = lifts[a - LIFT_ID].entry
+				end
 			elseif search(st, ka, swim, mult, na, R, nb) then
 				local nodes = trace(R, nb, {})
 				addAll(ka, nodes, #nodes, 1, -1)
@@ -3681,11 +3697,35 @@ local function preferSupported(job, points, cost)
 end
 
 local function runAny(job, graphOnly)
+	job.liftWalk, job.missedLift, job.missedLine = nil, nil, nil
 	if not graphOnly then
 		local door, side, stop = ns.doorWalk(job.map, job.from, job.to)
 		if door then return Safe.throughDoor(job, door, side, stop) end
 	end
 	local line, cost = preferSupported(job, coarseAny(job))
+	-- Two neighbouring cars can have different approaches. If the
+	-- nearby ground misses the first ramp, try the other way once.
+	-- Only substitute a full walk with both sides of the ride checked.
+	if line and line == job.missedLine and not job.skipLift and job.check
+		and not job.reached and not job.endMiss and not job.localWalk then
+		local probe = { map = job.map, from = job.from, to = job.to, waterWalking = job.waterWalking,
+			profile = job.profile, report = job.report, style = job.style, danger = job.danger,
+			walkLevel = job.walkLevel, check = job.check, policy = job.policy, ceiling = job.ceiling,
+			filtered = job.filtered, vertices = job.vertices, skipLift = job.missedLift,
+			stopAt = job.stopAt, skipReport = job.skipReport, denied = job.denied }
+		local other, price = runAny(probe, true)
+		-- An interrupted alternative has no price yet. The batch must
+		-- resume this target just as it would the original search.
+		if probe.stopHit then job.stopHit = true; return nil, "unreachable" end
+		if probe.ceilingHit then job.ceilingHit, job.ceilingFloor = true, probe.ceilingFloor end
+		if other and other == probe.liftWalk and not probe.missedLift and price <= cost + 200
+			and not probe.endMiss and not probe.reached then
+			job.endFloor, job.endMiss, job.yards = probe.endFloor, probe.endMiss, probe.yards
+			job.hubs, job.avoided, job.rescued = probe.hubs, probe.avoided, probe.rescued
+			job.approachNode, job.triedReach = probe.approachNode, probe.triedReach
+			return other, price
+		end
+	end
 	-- A map-only caller has no player policy. A snapped departure still
 	-- cannot cross known masonry. Check the final line, after local detours.
 	if not job.check and job.from.z and type(line) == "table" and line[2] then

@@ -26,6 +26,50 @@ function follow(script) {
 	}).emitted[0];
 }
 
+test('a later lift preserves both turns into an earlier passage', () => {
+	const xs = follow(`
+		local xs, ys, zs = {0, 5, 10, 15, 20, 25, 30}, {0, 1, 1, 0, 0, 0, 0}, {8, 8, 8, 8, 8, 8, 80}
+		xs.covered = { [3] = true, [4] = true }
+		xs.boarding = { [7] = true }
+		F.Smooth(xs, ys, zs, 7, function() return true end)
+		emit({xs[2],xs[3]})
+	`);
+	assert.deepEqual(xs, [5, 10]);
+});
+
+test('a walk to a lift cannot advance onto the shaft before boarding', () => {
+	const [idx, along, x, y] = follow(`
+		local xs = {0, 20, 20, 50}
+		xs.boarding = { [3] = true }
+		local aim, state = path(xs, {0, 0, 6, 6}, {1, 1, 122, 122}, nil, true)
+		-- Beside the ramp, closer to the landing overhead.
+		local x,y = aim(18, 4, 2)
+		emit({state.idx, state.along, x, y})
+	`);
+	assert.deepEqual([idx, along, x, y], [2, 18, 20, 0]);
+});
+
+test('a first stop at a lift still holds when the old line has no boarding label', () => {
+	const result = follow(`
+		local aim = path({0, 0, 0, 0}, {6, 0, -60, -600}, {247.6, 348.3, 348, 350}, nil, true)
+		local x,y = aim(9, 6, 1)
+		emit({x, y})
+	`);
+	assert.deepEqual(result, [0, 6]);
+});
+
+test('moving while a walk loads keeps its first boarding point on the departure deck', () => {
+	const result = follow(`
+		local xs = {0, 0, 0, 0}
+		xs.boarding = { [2] = true }
+		local aim, state = path(xs, {6, 0, -60, -600}, {247.6, 348.3, 348, 350}, nil, true)
+		local x,y = aim(9, 6, 1)
+		local u,v = aim(0, 14, 1)
+		emit({x, y, u, v, state.along, state.off})
+	`);
+	assert.deepEqual(result, [0, 6, 0, 6, 0, 8]);
+});
+
 test('a sheltered bend survives a clear overhead line and keeps its place after shortening the approach', () => {
 	const result = follow(`
 		local function clear() return true end

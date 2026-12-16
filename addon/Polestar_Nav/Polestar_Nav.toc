@@ -33,6 +33,7 @@ Trails\Trails.lua
 Routing\Costs.lua
 Routing\Doorways.lua
 Routing\PathGrid.lua
+Routing\LiftWalk.lua
 Routing\Path.lua
 Routing\PathJobs.lua
 API.lua

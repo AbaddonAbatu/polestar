@@ -313,7 +313,7 @@
 	},
 	"files": {
 		"Nav/Nav0.lua": "fc7b7fe4f1bb10eb62484e8cf8ae4d8775362e22105c83ae1bb9f36b978ebae3",
-		"Polestar_Nav_EK/Nav0_1.lua": "042ee8dba8c80c086fc9d3c467d7f6af29cd11af7b37ce07c72561e5a2895e48",
+		"Polestar_Nav_EK/Nav0_1.lua": "99f38b34eeec5f440342b685179b9d2503426ee23e71384a65370440eb2f622e",
 		"Polestar_Nav_EK/Nav0_2.lua": "818330c8cef5614a220b1c93000433fec2e1b79392f3f2cf51c080d810616b4d",
 		"Polestar_Nav_EK/Nav0_3.lua": "8290774f10c2b3a08e2187da60b885cab12caf6313f3e3192991a22c250c4696",
 		"Polestar_Nav_EK/Nav0_4.lua": "58c6670f57d04ace7da73ba896c4f7810e4e7beabc7a819723e21d4d4c8b20b1",
@@ -355,7 +355,7 @@
 		"Polestar_Nav_EK/Nav0_40.lua": "cab9402b62f13e3b96f20c911e2ba35474c1ff06d7c5f9d4af2d611bef072637",
 		"Polestar_Nav_EK/Nav0_41.lua": "1895bc66d65352914e73d0d3e8fb9c571dec95ad2db829249e4c0723a2b84660",
 		"Nav/Nav1.lua": "aed9bb9f2240ac5b39d1b4f9d17ee53c8f85f2f50c287e4de34d33b02411cf34",
-		"Polestar_Nav_Kalimdor/Nav1_1.lua": "aa35c82810543f37e8cbedbb1aaa2ce7e5f251dc31e6ba640d52107a8dda19d5",
+		"Polestar_Nav_Kalimdor/Nav1_1.lua": "c7ea625ca9045d5bec51bf0ab1a056e27526cf7e111ec6646a83a714e118d737",
 		"Polestar_Nav_Kalimdor/Nav1_2.lua": "e49f128d301851b21be4571ed8c53f0de7cd16ddd1415f2dabfd539961af8610",
 		"Polestar_Nav_Kalimdor/Nav1_3.lua": "cf32089cc3de9d321abfb81b25c553078ca7a7b9f022a2567df5ec8685b1a455",
 		"Polestar_Nav_Kalimdor/Nav1_4.lua": "1f9c2a3e591198b905e4d76314dd76a60e622217472d1bb178e875934882cd6e",
@@ -539,7 +539,7 @@
 		"Nav/Region2991_7_8.lua": "765f1196ae44904f3800b9436962de2e1e253bee5bb5914f2231e221ef300737"
 	},
 	"loaders": {
-		"Polestar_Nav/Polestar_Nav.toc": "30ee9959b1735b5e7ab7fe948bb130581c20be5fee7bb310f690378a6c9a71bb",
+		"Polestar_Nav/Polestar_Nav.toc": "a19a26b317417901256484133f9241d90dbebd94c63b9df4418c811e67fad0c9",
 		"Nav/Nav.xml": "587039d2786c5fea567de66b5be0bedd72a8dc8ede67c1f468d0c19da3bd18a4",
 		"Polestar_Nav_EK/Polestar_Nav_EK.toc": "a44cfe4cc7f9be972f54e2e888de5fef7d9edf698f4f32ccc5787348c607caba",
 		"Polestar_Nav_Kalimdor/Polestar_Nav_Kalimdor.toc": "0ec40163aa83a6f5ea7703a4bb309fc9a2f64496eedb835e46bb0ca492bb916a"

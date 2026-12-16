@@ -4364,6 +4364,121 @@ fn darkcloud_pinnacle_from_the_great_lifts_top_the_route_to_lakota_windsong_walk
 	}
 }
 
+/// Offline route callers can ask for a line without selecting a player profile.
+#[test]
+fn a_map_only_query_across_a_lift_has_a_boarding_point() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local line = assert(Polestar_NavEngine.FindSync(1,
+			{x=-4797.91667,y=-2014.58333,z=-56},
+			{x=-4306.25,y=-1872.91667,z=92}))
+		local seen = 0
+		for i,p in ipairs(line) do
+			if p.boarding then
+				assert(p.rideFrom == line[i-1])
+				assert(p.z > p.rideFrom.z+100)
+				seen = seen+1
+			end
+		end
+		emit(seen)"#,
+		true,
+	);
+	assert_eq!(out, 1);
+}
+
+/// An approach that misses a ramp takes the same alternative in a batch
+/// with a ceiling or a per-destination budget as in a stand-alone search.
+#[test]
+fn lift_approach_costs_do_not_depend_on_the_neighbouring_batch_targets() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local P = Polestar_NavEngine
+		local a = {x=-4713.541666666667,y=-1817.708333333333,z=-50.890625}
+		local b = {x=-4621.875,y=-1828.125,z=84.65625}
+		local c = {x=-4623.958333333333,y=-1846.875,z=85.953125,bound=true}
+		local opts = {profile="Horde",walkLevel=60}
+		local path,price,_,job = P.FindSync(1,a,b,opts)
+		assert(path and job.walkChecked)
+		local deck
+		for _,p in ipairs(path) do if p.boarding then deck=p end end
+		assert(deck and deck.detail and deck.rideFrom.detail)
+		local function batch(source,targets,reverse)
+			local costs,_,_,yards = P.FindManySync(1,source,targets,opts,reverse)
+			assert(math.abs(costs[2]-price)<.01, "different route price in a batch")
+			assert(math.abs(yards[2]-job.yards)<.01, "different route length in a batch")
+		end
+		batch(a,{a,b,b})
+		batch(a,{c,b})
+		batch(b,{b,a,a},true)
+		emit(true)"#,
+		true,
+	);
+	assert_eq!(out, true);
+}
+
+/// Projecting across the shaft skips the ride when a bend of the approach
+/// lines up with the far landing. Walk the real approach up to boarding.
+#[test]
+fn walk_to_the_boarding_deck_before_taking_the_great_lift_or_a_thunder_bluff_lift() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local grid, results = stub.navNs.PathGrid, {}
+		w.setLevel(60)
+		Polestar.CharState().flags.taxiSeen = {[0]=true,[1]=true}
+		local function board(map,x,y,z,goal,gx,gy,gz)
+			N.ClearTarget()
+			place(map,x,y,z)
+			stub.advance(1)
+			N.Sample()
+			local u,v = C.WorldToMap(1,gx,gy,goal)
+			N.SetTarget(goal,u,v,"Goal",nil,nil,gz)
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			for i=1,100 do N.Sample(); stub.advance(.05) end
+			local st = grid.State(1)
+			for i=1,450 do
+				for _=1,4 do N.Sample(); stub.advance(.05) end
+				local leg = N.travel.CurrentLeg()
+				if leg and leg.kind == "lift" then
+					assert(math.abs(leg.from.z-z) <= 3, "boarding on the wrong deck")
+					results[#results+1] = leg.side
+					return
+				end
+				local _,_,_,dx,dy = N.Sample()
+				assert(dx, "lost the lift approach")
+				local length = sqrt(dx*dx+dy*dy)
+				assert(length > .01, "stalled before boarding")
+				local t = math.min(1,1.4/length)
+				x,y = x+dx*t,y+dy*t
+				local k,cell = grid.locate(st,x,y)
+				local node = assert(grid.standing(st,k,cell,z))
+				local h = grid.zOf(grid.grid(st,k),node)
+				assert(math.abs(h-z) <= 10, "jumped to another deck before the ride")
+				z = h
+				local prev = map
+				map = N.danger.ZoneAt(1,x,y) or map
+				place(map,x,y,z)
+				if map ~= prev then stub.fire("ZONE_CHANGED_NEW_AREA") end
+			end
+			error("never reached the lift")
+		end
+		for _,side in ipairs({"Alliance","Horde"}) do
+			w.faction = side
+			w.race = side == "Horde" and "Orc" or "Human"
+			w.raceName = w.race
+			board(1441,-4797.91667,-2014.58333,-56,1413,-4306.25,-1872.91667,92)
+			board(1413,-4306.25,-1872.91667,92,1441,-4797.91667,-2014.58333,-56)
+			board(1412,-1181.25,-235.41667,24,1456,-1143.75,31.25,144)
+		end
+		board(1412,-1402.08333,118.75,18,1456,-1197.91667,31.25,132)
+		emit(results)"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!(["bottom", "top", "bottom", "bottom", "top", "bottom", "bottom"]));
+}
+
 #[test]
 fn mesa_elevator_boards_the_departure_floor_in_both_directions() {
 	skip_unless_ready!();
