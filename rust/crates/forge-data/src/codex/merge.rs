@@ -628,7 +628,8 @@ fn public_enter_first(public: &V, quest_id: f64) -> Option<f64> {
 /// Potion's 4 Gromsblood read "Gromsblood" once the step's countless 1 stood beside it).
 fn public_bring(public: &V, quest_id: f64, objectives: &V) -> Vec<[f64; 2]> {
 	let counted: Vec<f64> = objectives.items().iter().filter(|o| o.get("type").as_str() == Some("item")).filter_map(|o| whole_id(&o.get("id"))).collect();
-	let mut steps = mechanics_entry(public, quest_id).get("steps").items();
+	let entry = mechanics_entry(public, quest_id);
+	let mut steps = entry.get("steps").items();
 	steps.sort_by(|a, b| ord(a.get("n").num() - b.get("n").num()));
 	steps
 		.iter()
@@ -671,7 +672,8 @@ fn public_talk(public: &V, quest_id: f64, q: &V) -> Vec<f64> {
 /// whose steps use other items too (Seal of Ascension, 4743) says nothing about which one an event is. None otherwise:
 /// the objectives' lines then say nothing more than before.
 fn event_use(public: &V, quest_id: f64) -> Option<(f64, Option<[f64; 3]>)> {
-	let mut steps = mechanics_entry(public, quest_id).get("steps").items();
+	let entry = mechanics_entry(public, quest_id);
+	let mut steps = entry.get("steps").items();
 	steps.sort_by(|a, b| ord(a.get("n").num() - b.get("n").num()));
 	let spent = steps.windows(2).find_map(|w| {
 		let (gather, used) = (&w[0], &w[1]);
@@ -686,7 +688,10 @@ fn event_use(public: &V, quest_id: f64) -> Option<(f64, Option<[f64; 3]>)> {
 	}
 	let uses: Vec<&V> = steps.iter().filter(|s| s.get("action").as_str() == Some("use-item")).collect();
 	let item_of = |s: &V| whole_id(&s.get("item")).or_else(|| whole_id(&s.get("item").get("id")));
-	let first = item_of(uses.iter().find(|s| s.get("target").get("type").as_str() == Some("npc"))?)?;
+	let at_place = entry.get("kinds").items().iter().any(|k| k.get("kind").as_str() == Some("use-item-at-place") && k.get("confidence").as_str() == Some("high"));
+	let explicit = if at_place { entry.get("params").items().iter().find(|p| p.get("kind").as_str() == Some("use-item-at-place")).and_then(|p| whole_id(&p.get("item"))) } else { None };
+	uses.first()?;
+	let first = explicit.or_else(|| uses.iter().find(|s| s.get("target").get("type").as_str() == Some("npc")).and_then(|s| item_of(s)))?;
 	uses.iter().all(|s| item_of(s) == Some(first)).then_some((first, None))
 }
 
@@ -3475,6 +3480,37 @@ mod tests {
 		assert!(o.at(0).get("useItem").is_nullish(), "the vial is only collected");
 		assert!(codex.quests.get("88010").get("objectives").at(0).get("useItem").is_nullish(), "two items: neither");
 		assert!(codex.quests.get("88020").get("objectives").at(0).get("useItem").is_nullish(), "another item used: neither");
+	}
+
+	#[test]
+	fn eastsea_ship_objectives_use_charges_and_metzen_uses_a_conversation() {
+		let corrections = parse_json(include_str!("../../../../../forever-db/corrections/quests.json")).unwrap();
+		let public = include_str!("../../../../../data/mechanics-public.json");
+		let raw = Obj::new();
+		for id in ["95165", "8746", "8762"] {
+			let q = corrections.get(id).get("set");
+			q.set("id", id.parse::<f64>().unwrap());
+			if id != "95165" {
+				q.set("title", "Metzen the Reindeer");
+			}
+			raw.set(id, q);
+		}
+		let mut i = inputs("{}", public);
+		i.forever.quests = V::Obj(raw);
+		i.mechanics_public = parse_json(public).unwrap();
+		let codex = merge_codex(&i);
+		let ship = codex.quests.get("95165").get("objectives");
+		assert_eq!(ship.items().len(), 3);
+		for (i, (x, y)) in [(88.3, 25.8), (90.6, 29.6), (90.9, 39.5)].into_iter().enumerate() {
+			let goal = ship.at(i);
+			assert_eq!((goal.get("map").num(), goal.get("x").num(), goal.get("y").num()), (2548.0, x, y));
+			assert_eq!(goal.get("useItem").num(), 268505.0);
+		}
+		for id in ["8746", "8762"] {
+			let quest = codex.quests.get(id);
+			assert_eq!(quest.get("objectives").at(0).get("type").as_str(), Some("talk"));
+			assert!(quest.get("how").as_str().unwrap().contains("Smokywood Satchel"));
+		}
 	}
 
 	// #4046 (Soffish): Get the Scoop's "Plucky" Johnson is a chicken until a /beckon turns him human, and Lookup's

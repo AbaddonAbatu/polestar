@@ -2,6 +2,54 @@
 	"_about": "Polestar's public quest mechanics: how a quest is done beyond its objectives, in our own words, ids and positions. `forge data build --kb` merges it over the private mechanics layers by their rules, into data/forever/mechanics.json. quests: { \"<quest id>\": { kinds, params, steps, note } }. kinds: [{ kind, confidence }]: kind is one of escort, timed, summon-by-item, use-item-at-place, use-item-on-mob, object-click, vendor-buy, crafted, event-start, group/elite, item-from-other-quest, multi-step-in-one-objective, delayed-offer, other; confidence high, medium (default) or low. A kind gains the source `public`; it drives the route when it is high or another source agrees with it; a kind the server data refutes is not added. params: [{ kind, ... }]: the kind's parameters (for example delayed-offer: after, npc, sec, enter (the instance map id whose first visit opens the offer; the Codex carries it as the quest's `enterFirst`); summon-by-item: item, npc); they join a kind some layer keeps, replacing the row with the same kind and item. steps: [{ n, action, target, raises, item, count, place, fact, confidence }]: step n replaces the step with that n or is added; raises is { type, id } with type `npc`, on a step whose target is an NPC: the creature that rises where the target dies (a Darrowshire Spirit from each ghoul and flayer), which the quest database ties to the objective that asks for it, so the target is marked as the one to look for; place is { map, x, y, f } (uiMapID, map percent, f `e` for the Classic frame). note: where each fact comes from (an in-game check, a recording, a player report with its issue number, the game's data). Check an edit with `forge data check-corrections`. See docs/forge/data.md, Changing the data. Hand-checked mechanics fixes, applied over every layer and always driving the route, live in forever-db/corrections/mechanics.json.",
 	"schema": 1,
 	"quests": {
+		"8746": {
+			"steps": [
+				{
+					"n": 1,
+					"action": "use-item",
+					"item": 21315,
+					"fact": "Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him.",
+					"confidence": "high"
+				}
+			],
+			"note": "Forever gives the Smokywood Satchel (21315) on accepting Metzen the Reindeer. The Pouch of Reindeer Dust (21211) is inside. The quest text says to carry the pouch to Metzen and return it after he is freed. In-game report #6575 and the Forever quest and item records."
+		},
+		"8762": {
+			"steps": [
+				{
+					"n": 1,
+					"action": "use-item",
+					"item": 21315,
+					"fact": "Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him.",
+					"confidence": "high"
+				}
+			],
+			"note": "Forever gives the Smokywood Satchel (21315) on accepting Metzen the Reindeer. The Pouch of Reindeer Dust (21211) is inside. The quest text says to carry the pouch to Metzen and return it after he is freed. In-game report #6575 and the Forever quest and item records."
+		},
+		"95165": {
+			"kinds": [
+				{
+					"kind": "use-item-at-place",
+					"confidence": "high"
+				}
+			],
+			"params": [
+				{
+					"kind": "use-item-at-place",
+					"item": 268505
+				}
+			],
+			"steps": [
+				{
+					"n": 1,
+					"action": "use-item",
+					"item": 268505,
+					"fact": "Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot.",
+					"confidence": "high"
+				}
+			],
+			"note": "See Ya, Scallywags! issues the Remote Explosive Charges (268505). The quest text and the trusted objective positions in data/recorded/quests.json show one charge on each ship. Lookup report #5772."
+		},
 		"2842": {
 			"steps": [
 				{

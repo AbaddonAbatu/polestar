@@ -1,4 +1,62 @@
 {
+	"8746": {
+		"set": {
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 15664,
+					"count": 1,
+					"text": "Metzen the Reindeer"
+				},
+				{
+					"type": "item",
+					"id": 21211,
+					"count": 1,
+					"text": "Pouch of Reindeer Dust"
+				}
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6575"
+			},
+			{
+				"kind": "questie",
+				"ref": "Forever quests 8746 and 8762, and items 21211 and 21315"
+			}
+		],
+		"note": "Metzen is a friendly NPC. Speak to him while carrying the Pouch of Reindeer Dust, then return the pouch. The game stores the conversation as creature credit in objective line 1."
+	},
+	"8762": {
+		"set": {
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 15664,
+					"count": 1,
+					"text": "Metzen the Reindeer"
+				},
+				{
+					"type": "item",
+					"id": 21211,
+					"count": 1,
+					"text": "Pouch of Reindeer Dust"
+				}
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6575"
+			},
+			{
+				"kind": "questie",
+				"ref": "Forever quests 8746 and 8762, and items 21211 and 21315"
+			}
+		],
+		"note": "Metzen is a friendly NPC. Speak to him while carrying the Pouch of Reindeer Dust, then return the pouch. The game stores the conversation as creature credit in objective line 1."
+	},
 	"26": {
 		"set": {
 			"races": 4294967304
@@ -15300,20 +15358,29 @@
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "First Ship Charge planted"
+					"count": 1,
+					"text": "First Ship Charge planted",
+					"map": 2548,
+					"x": 88.3,
+					"y": 25.8
 				},
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "Second Ship Charge planted"
+					"count": 1,
+					"text": "Second Ship Charge planted",
+					"map": 2548,
+					"x": 90.6,
+					"y": 29.6
 				},
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "Third Ship Charge planted"
+					"count": 1,
+					"text": "Third Ship Charge planted",
+					"map": 2548,
+					"x": 90.9,
+					"y": 39.5
 				}
 			],
 			"objectiveText": "Plant a remote explosive charge on each of the Eastsea's three boats.",
@@ -15340,10 +15407,10 @@
 			},
 			{
 				"kind": "recording",
-				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in"
+				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in. The three charge casts also have trusted positions in data/recorded/quests.json"
 			}
 		],
-		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to."
+		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: put each cast at its own ship using the positions in data/places.json."
 	},
 	"94963": {
 		"set": {
