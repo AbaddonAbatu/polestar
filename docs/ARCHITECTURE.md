@@ -154,6 +154,7 @@ local h = Polestar.On(msg, fn)   -- fn(...) ; returns handle
 Polestar.Off(h)
 Polestar.Fire(msg, ...)
 Polestar.Dispatching() -> bool   -- a message is being handed out (one of its handlers runs): Polestar.API refuses calls from there
+Polestar.HasListener(msg) -> bool -- a live handler is subscribed to msg now (work only a listener uses can wait for one)
 Polestar.RegisterEvent(event, fn)    -- game events, one shared hidden frame; fn(event, ...)
 Polestar.UnregisterEvent(event, fn)
 ```
@@ -10124,7 +10125,7 @@ Polestar.Lookup.AcceptPre(goal, quest) -> goal         -- the accept with the qu
   Codex's mount spells (the client's `ItemEffect`: aura spell → item, class
   mounts with their class), else `C_MountJournal.GetMountFromSpell`. The unit
   tooltip gets "Mount: <name>" and its best source; `MOUNT_SPOTTED(unit, info)`
-  fires on target change and mouseover; `/polestar mount` opens Lookup at the
+  fires on target change and, while something listens to it, on mouseover; `/polestar mount` opens Lookup at the
   target's (else the mouseover's) mount, `/polestar lookup [text]` searches.
 
 ### Completed quests across the quest log

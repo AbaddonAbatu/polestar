@@ -828,6 +828,17 @@ function ns.Fire(msg, ...)
 	busDone()
 end
 
+-- Whether anything listens to msg now (a handler not yet removed). Read at the moment of asking: an addon
+-- may subscribe at any time.
+function ns.HasListener(msg)
+	local list = listeners[msg]
+	if not list then return false end
+	for i = 1, #list do
+		if list[i].live then return true end
+	end
+	return false
+end
+
 -- Whether a message is being handed out now (one of its handlers runs):
 -- Polestar.API refuses calls made from there (docs/API.md).
 function ns.Dispatching() return busDepth > 0 end
