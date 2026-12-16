@@ -560,7 +560,7 @@ local SPECS = {
 			disabled = function() return not ns.Get("ui.compact") end,
 			help = L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."],
 			search = "party, group, sync, wait, go on without them, compact mode, party line" },
-		{ kind = "toggle", key = "ui.compactThen", label = L["Then: line in compact mode"], child = true, new = "0.5.1",
+		{ kind = "toggle", key = "ui.compactThen", label = L["Then: line"], child = true, new = "0.5.1",
 			disabled = function() return not ns.Get("ui.compact") end,
 			help = L["In compact mode the line naming who comes next (Then:) stays under the step."],
 			search = "then, next person, next step, who comes next, compact mode, then line" },
