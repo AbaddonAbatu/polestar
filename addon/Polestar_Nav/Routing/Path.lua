@@ -1845,9 +1845,13 @@ local function markTerrainTurns(line, profile)
 			end
 		end
 	end
+	local shore = line.wet > 0 and line[n]
 	for i = first, n - 1 do
 		local p = line[i]
-		if not p.covered and not p.detail then p.terrainTurn = true end
+		-- Leave the last twenty yards free for the turn at the water.
+		if not p.covered and not p.detail and (not shore or (p.x-shore.x)^2 + (p.y-shore.y)^2 > 20^2) then
+			p.terrainTurn = true
+		end
 		tick()
 	end
 end
@@ -1871,6 +1875,30 @@ function Safe.liftTurn(st, job)
 			and id == hub(a) and id == hub(m) and id == hub(d)
 			and touched[1].id == id
 	end
+end
+
+-- The last cell can straddle the shore. Keep the earlier bends on
+-- land only when a dry approach reaches within eight yards and the
+-- last dry point lies on the way to the goal, within half a fine cell.
+local function shoreApproach(st, P, points)
+	local n, m = #P.w, #points
+	if m < 4 or P.w[n] ~= 1 or P.w[n-1] ~= 0 then return false end
+	local a, b, d = points[m-2], points[m-1], points[m]
+	local x, y = b.x-a.x, b.y-a.y
+	local u, v = d.x-b.x, d.y-b.y
+	if not b.z or not d.z or u*u + v*v + (d.z-b.z)^2 > 8^2 or x*u + y*v <= 0 then return false end
+	if (x*v-y*u)^2 > (st.cs/4)^2 * ((x+u)^2 + (y+v)^2) then return false end
+	-- A small change of heading on a long straight is not a bend.
+	-- Holding it can stop the walk just outside the arrival radius.
+	local start = points[1]
+	local dx, dy = b.x-start.x, b.y-start.y
+	local limit = (st.cs/2)^2 * (dx*dx + dy*dy)
+	for i = 2, m - 2 do
+		local p = points[i]
+		if ((p.x-start.x)*dy - (p.y-start.y)*dx)^2 > limit then return true end
+		tick()
+	end
+	return false
 end
 
 local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, danger)
@@ -1968,9 +1996,12 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 			table.remove(line, 2)
 		end
 	end
-	if points.wet == 0 and not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
-		markOffsetTurns(line)
-		if not aisle and job.check and not job.skipReport and #line > 2 then job.terrainLine = line end
+	if not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
+		if points.wet == 0 then markOffsetTurns(line) end
+		if not aisle and job.check and not job.skipReport and #line > 2
+			and (points.wet == 0 or (not job.waterWalking and shoreApproach(st, P, points))) then
+			job.terrainLine = line
+		end
 	end
 	job.yards = drawnYards
 	recordHubs(job, st.D.hubs, job.check and line or points, job.report or profile)

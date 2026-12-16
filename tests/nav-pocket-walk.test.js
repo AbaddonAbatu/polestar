@@ -63,20 +63,22 @@ function shelf(change) {
 		}
 		cl.floorEnd = 1;
 		cg.cluster(1).floorStart = cg.cluster(1).floorEnd = 1;
-	} else if (change === 'turn' || change === 'wet turn' || change === 'city turn') {
+	} else if (change === 'turn' || change === 'wet turn' || change === 'shore goal' || change === 'near shore' || change === 'city turn') {
 		lane(10, 10, 15);
 		for (let x = 0; x < 10; x++) {
 			lane(x, 15, 15);
 			cg.join(x * cg.GH + 15, (x + 1) * cg.GH + 15);
 		}
 		if (change === 'wet turn') cg.cluster(0).val[8*C+15] = 2;
+		if (change === 'shore goal') cg.cluster(0).val[15] = 2;
+		if (change === 'near shore') cg.cluster(0).val[7*C+15] = 2;
 		if (change === 'city turn') cg.cluster(0).cls.fill(CLASS.CITY);
 	} else if (change === 'bend' || change === 'slot') {
 		lane(10, 10, 15);
 		lane(11, 15, change === 'slot' ? 130 : 20);
 		cg.join(10 * cg.GH + 15, 11 * cg.GH + 15);
 	} else lane(10, 10, 20);
-	if (!['turn', 'wet turn', 'city turn', 'slot'].includes(change)) lane(change === 'stair' ? 24 : 13, 6, 130);
+	if (!['turn', 'wet turn', 'shore goal', 'near shore', 'city turn', 'slot'].includes(change)) lane(change === 'stair' ? 24 : 13, 6, 130);
 	if (change === 'nearby') {
 		for (let y = 6; y < 12; y++) {
 			cg.cluster(0).val[13*C+y] = 0;
@@ -140,7 +142,7 @@ function walk(change, script) {
 	}).emitted[0];
 }
 
-test('only the finished dry walk holds the bend at the edge of the map', () => {
+test('only a finished dry approach holds the bend at the edge of the map', () => {
 	// A target one cell beyond this map can reach the same corner and
 	// stop at exactly the same point. It is still a partial approach.
 	const check = `
@@ -158,7 +160,22 @@ test('only the finished dry walk holds the bend at the edge of the map', () => {
 	const exact = [true, false, true], partial = [false, true, false];
 	assert.deepEqual(walk('turn', check), [exact, partial, exact]);
 	const wet = [true, false, false];
+	// With no retained dry point near the shore, the last long
+	// segment gives no evidence of where the water begins.
+	assert.deepEqual(walk('shore goal', check), [wet, partial, wet]);
 	assert.deepEqual(walk('wet turn', check), [wet, partial, wet]);
+});
+
+test('leave the last dry turn free near the water and when walking on water', () => {
+	const check = (goal, water) => `
+		opts.waterWalking = ${water}
+		local path, _, _, job = P.FindSync(0,a,at(${goal},15,20),opts)
+		assert(path and job.walkChecked and not job.reached and path.wet > 0 and #path > 2)
+		for _,p in ipairs(path) do assert(not p.terrainTurn) end
+		emit(true)
+	`;
+	assert.equal(walk('near shore', check(7, false)), true);
+	assert.equal(walk('shore goal', check(0, true)), true);
 });
 
 test('a level city aisle stays open under the outdoor turn rule', () => {

@@ -4562,6 +4562,71 @@ fn the_walk_keeps_a_bend_after_an_uncertain_departure() {
 	assert_eq!(out, serde_json::json!([true, true]));
 }
 
+/// The goal cell touches water in the Wetlands. Cutting the first
+/// bend crosses that water over thirty yards before the target.
+#[test]
+fn the_walk_follows_the_bank_before_the_last_step_to_the_water() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction = "Alliance"
+		w.setLevel(60)
+		local x,y,z = -4615.625,-3344.7916666666665,176.89433288574
+		local tx,ty,tz = -4580.208333333334,-3332.2916666666665,176.62844848633
+		local a,b = {map=0,x=x,y=y,z=z}, {map=0,x=tx,y=ty,z=tz}
+		local opts = {profile="Alliance",style="balanced",walkLevel=60}
+		local line,price,_,job = E.FindSync(0,a,b,opts)
+		assert(line and job.walkChecked and #line == 4 and line.wet > 0)
+		local function holds(height)
+			N.ClearTarget()
+			place(1437,x,y,height)
+			stub.advance(1)
+			N.Sample()
+			local u,v = C.WorldToMap(0,tx,ty,1437)
+			N.SetTarget(1437,u,v,"Goal",nil,nil,tz)
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			for _=1,100 do N.Sample(); stub.advance(.05) end
+			local first = aim()
+			return first.measured and (first.x-line[2].x)^2+(first.y-line[2].y)^2 < .01
+		end
+		local along, blind = holds(z), holds(0)
+		opts.waterWalking = true
+		local ghost = E.FindSync(0,a,b,opts)
+		assert(ghost and price > 0)
+		for _,p in ipairs(ghost) do assert(not p.terrainTurn) end
+		emit({not not line[2].terrainTurn, not line[3].terrainTurn, along, blind})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, true, true, true]));
+}
+
+/// A short last step can still turn across the water. A long step
+/// can descend from a higher bank. Keep the usual freedom to approach
+/// the water in those cases and on a nearly straight walk.
+#[test]
+fn a_turn_at_the_water_or_a_bank_above_it_is_not_a_straight_dry_approach() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local function free(c,x,y,z,tx,ty,tz)
+			local a,b = {map=c,x=x,y=y,z=z}, {map=c,x=tx,y=ty,z=tz}
+			local line,_,_,job = E.FindSync(c,a,b,{profile="Alliance",style="balanced",walkLevel=60})
+			assert(line and job.walkChecked and #line >= 4 and line.wet > 0)
+			for _,p in ipairs(line) do if p.terrainTurn then return false end end
+			return true
+		end
+		emit({
+			free(1,7515.625,-496.875,-.16939154,7480.208333333334,-426.041666666667,-1.13535845),
+			free(0,2709.375,-219.791666666667,42.96490479,2628.125,-207.291666666667,19.98088646),
+			free(0,747.125,-46.625,40.82632446,726.041666666667,46.875,31.79221916)
+		})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, true, true]));
+}
+
 /// A checked walk along the high ground enters the Blasted Lands
 /// with about 42 yd left. The way back to the pass is over 600 yd.
 #[test]
