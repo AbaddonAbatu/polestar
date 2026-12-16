@@ -134,8 +134,9 @@ forge nav check
 The importer pins the source manifest and all three sidecars by SHA-256 and
 checks every source part against the manifest. It groups existing compressed
 pages by region. The grid supplies the smaller walking cells used to trace
-turns onto and off the lift landings. An import without the grid argument
-reproduces the earlier layout without those walks. `Polestar_Nav/PACK.json` records
+turns onto and off the lift landings and to check room around walls in
+passes and at zone crossings. An import without the grid argument
+omits both additions. `Polestar_Nav/PACK.json` records
 the pins, resulting data hashes and loader hashes. Run over a 0.4.2 checkout,
 it also deletes that release's 127 `Polestar_Nav_R*` region folders once each
 matches the hashes 0.4.2's `PACK.json` pinned.

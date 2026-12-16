@@ -32,6 +32,10 @@ Both take a few minutes and as much memory as `forge nav pack --leffe` (run them
    step 3's `PACK.json`, and its `terminal` the sidecars'. The importer also reads the matching grid to trace
    the last turns onto each lift and the first turns off it. `tools/lib/nav/lift-walks.js` checks the floor
    and the walking links in both directions. Each landing has a small page in its continent's first part.
+   `tools/lib/nav/passage-field.js` checks the crossing tables against the authored data, then reads
+   the nearby fine cells and wall faces. Each populated chunk has a page in the region that already
+   holds its ground detail. A recorded wall or two-way jump can trigger a search for a clearer turn.
+   The replacement must walk in both directions and keep the joins to the rest of the route on their floor.
    A missing tile, a different grid build or a landing without its pair stops the import.
 5. **The record** (`tools/lib/nav/repack.js record`): `PACK.json`'s `repack` holds the sha256 of each step's
    manifest (`packManifestSha256`, `derivedManifestSha256` = step 3's pin, `rebuiltManifestSha256` = step 4's), of

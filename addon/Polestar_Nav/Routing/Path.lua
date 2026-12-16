@@ -1746,7 +1746,7 @@ local function markPassages(st, P, keep, points)
 	end
 end
 
-local function finishDraw(st, P, keep, points, drawnYards, job, profile)
+local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, danger)
 	markPassages(st, P, keep, points)
 	local line = Grid.groundLine(st, P, keep, points)
 	if st.D.detailLanes and points.wet == 0 then
@@ -1790,6 +1790,31 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile)
 			end
 		end
 		job.missedLift, job.missedLine = missed, missed and line
+	elseif st.D.passages and Grid.passage and points.wet == 0 and not (P.rides and next(P.rides))
+		and not job.endMiss and not job.reached and #line > 2 then
+		-- A walkable pair of cells can still have a wall on one half of
+		-- their shared edge. Check a short detour on both maps. Keep the
+		-- original turn if either direction would leave permitted ground.
+		local approve = Grid.passagePolicy(st, line, job, profile, style, danger)
+		local fixed = 1
+		for i = 2, #line - 1 do
+			local a, b, d = line[i-1], line[i], line[i+1]
+			if i > fixed and not a.detail and not b.detail and not d.detail then
+				local x, y = Grid.passage(st.D.passages, line, i, approve)
+				if x then
+					drawnYards = drawnYards - sqrt((b.x-a.x)^2 + (b.y-a.y)^2) - sqrt((d.x-b.x)^2 + (d.y-b.y)^2)
+						+ sqrt((x-a.x)^2 + (y-a.y)^2) + sqrt((d.x-x)^2 + (d.y-y)^2)
+					-- The clear approach and exit depend on both neighbours.
+					-- Keep all three through later turns and path smoothing.
+					b.x, b.y = x, y
+					a.covered, b.covered, d.covered = true, true, true
+					-- The incoming direction at the next flank also
+					-- determined which side of a seam was checked.
+					fixed = i + 2
+				end
+			end
+			tick()
+		end
 	end
 	job.yards = drawnYards
 	recordHubs(job, st.D.hubs, job.check and line or points, job.report or profile)
@@ -2440,7 +2465,7 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 	end
 	points.wet = wetYards
 	-- Only the drawn walk uses subcell geometry; planners retain their graph cost.
-	return finishDraw(st, P, keep, points, drawnYards, job, profile), cost
+	return finishDraw(st, P, keep, points, drawnYards, job, profile, style, mult and mult.danger), cost
 end
 
 -- FindCoarse: the walk's shape from the entrance graph alone, no grid decoded or searched. A* from the start to the

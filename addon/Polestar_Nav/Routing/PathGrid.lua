@@ -320,6 +320,7 @@ local function trimRegions(keep, limit)
 					compactDir(D, "approachLines")
 					compactDir(D, "solidColumns")
 					compactDir(D, "terminalGround")
+					compactDir(D, "passages")
 				end
 			elseif unpacked then
 				local ids = {}
@@ -2007,8 +2008,9 @@ local INDOOR_CLASS, CITY_CLASS = Costs.CLASS.INDOOR, Costs.CLASS.CITY
 ---@param z2? number
 ---@param profile? string
 ---@param walls? boolean
+---@param visit? fun(k:number, node:number, class:number) internal cost check on decoded ground
 ---@return boolean?
-function Path.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls)
+function Path.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
 	local st = states[map]
 	if not (st and x1 and y1 and z1 and x2 and y2) then
 		return nil
@@ -2031,6 +2033,7 @@ function Path.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls)
 	end
 	local hb = profile == "Horde" and Costs.HUB_ALLIANCE or profile == "Alliance" and Costs.HUB_HORDE or nil
 	local classed = st.classed
+	if clear and classed and visit then visit(k, node, CLS[byte(st.cl[k].kind, node + 1)]) end
 	local dx, dy = tx - gx, ty - gy
 	local sx, sy = dx > 0 and 1 or -1, dy > 0 and 1 or -1
 	local nx, nyy = dx * sx, dy * sy
@@ -2059,6 +2062,7 @@ function Path.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls)
 				clear = false
 			elseif classed then
 				local cb = CLS[byte(st.cl[k].kind, node + 1)]
+				if visit then visit(k, node, cb) end
 				local base = cb % 8
 				if (not walls and (base == INDOOR_CLASS or base == CITY_CLASS)) or (hb and cb % (hb + hb) >= hb) then
 					clear = false
@@ -2440,6 +2444,7 @@ local function blob(t,k,parse)
  Path.Checkpoint()
  return s
 end
+ns.PathGrid.blob = blob
 local function ground(d,r,c,warmOnly)
  if r<0 or c<0 or r>=4096 or c>=4096 then return end
  local tile=floor(r/64)*64+floor(c/64);local s

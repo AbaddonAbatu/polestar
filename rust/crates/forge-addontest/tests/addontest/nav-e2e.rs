@@ -4387,6 +4387,54 @@ fn a_map_only_query_across_a_lift_has_a_boarding_point() {
 	assert_eq!(out, 1);
 }
 
+/// At two bends the centres of adjacent walking cells give a line that
+/// clips a wall. Stay on the same floor and pass on the open side.
+#[test]
+fn narrow_passages_keep_the_walk_on_the_clear_side_of_the_wall() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local P = Polestar_NavEngine
+		local function check(map, a, b, x, y, z)
+			local pts, reason, _, job = P.FindSync(map, a, b, {profile="Alliance", walkLevel=60})
+			assert(pts and job.walkChecked and not job.reached, tostring(reason))
+			local function clear(a, b)
+				return P.Sight(map, a.x, a.y, a.z, b.x, b.y, b.z, "Alliance", true)
+			end
+			local xs, ys, zs = {covered={}}, {}, {}
+			for i,p in ipairs(pts) do
+				xs[i], ys[i], zs[i], xs.covered[i] = p.x, p.y, p.z, p.covered
+			end
+			local n = N.follow.Smooth(xs, ys, zs, #pts, function(x,y,u,v,h,z)
+				return P.Sight(map,x,y,z,u,v,h,"Alliance",true)
+			end, true)
+			local function kept(j,p) return xs[j]==p.x and ys[j]==p.y and zs[j]==p.z end
+			for i = 2, #pts - 1 do
+				local p = pts[i]
+				if (p.x-x)^2 + (p.y-y)^2 < .01 and p.z == z then
+					local left, right = pts[i-1], pts[i+1]
+					for j = 2, n - 1 do
+						if kept(j-1,left) and kept(j,p) and kept(j+1,right) then
+							return p.covered and clear(left,p) and clear(p,left) and clear(p,right) and clear(right,p)
+						end
+					end
+				end
+			end
+			return false
+		end
+		emit({
+			check(0, {x=-5710.4166666667,y=-2585.4166666667,z=341},
+				{x=-5560.4166666667,y=-2347.9166666667,z=400,reach=10}, -5559.4167,-2440.5833,400),
+			check(1, {x=1958.05611590005,y=-715.670356885608,z=112},
+				{x=1518.4,y=-573.4}, 1943.75,-734.25,114),
+			check(1, {x=1958.05611590005,y=-715.670356885608,z=112},
+				{x=1902.0833333333,y=-718.75}, 1943.75,-734.25,114)
+		})"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, true, true]));
+}
+
 /// An approach that misses a ramp takes the same alternative in a batch
 /// with a ceiling or a per-destination budget as in a stand-alone search.
 #[test]
