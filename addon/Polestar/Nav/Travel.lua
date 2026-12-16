@@ -1972,12 +1972,40 @@ local function planBody(p, S)
 				end
 			elseif kind == DOCK then
 				-- The timetable's wait from when the player gets to the dock, else the average.
-				local cost = rideCost[u]
-				if cost and departure and dockOf[u].kind ~= "portal" then
-					local wait, ride = departure(dockOf[u], dockSide[u], tu)
-					if wait and ride then cost = wait + ride end
+				local secs = rideCost[u]
+				local cost = secs
+				local t = dockOf[u]
+				if secs and t.kind ~= "portal" then
+					local avgWait = dockSide[u] == "a" and t.waitA or t.waitB
+					if departure then
+						local wait, ride = departure(t, dockSide[u], tu)
+						if wait and ride then
+							secs = wait + ride
+							-- A timetable wait evaluated minutes into the future (after prior flights/walks/rides)
+							-- is fragile: a small delay misses the departure and pays a full cycle. Blend short
+							-- future waits partway toward the average in search cost only (never ETA).
+							local wCost = wait
+							if tu > 60 and avgWait and wait < avgWait then
+								local blend = math.min(0.5, (tu - 60) / 300)
+								wCost = wait + (avgWait - wait) * blend
+							end
+							cost = wCost + ride
+						end
+					end
+					-- Transfer friction when boarding a scheduled transport after an earlier flight or ride
+					-- (cost-only, never ETA), keeping multi-hop chains from winning by seconds while leaving
+					-- single-hop direct rides untouched.
+					local w = su
+					while w do
+						local vw = via[w]
+						if vw == FLY or vw == RIDE then
+							cost = cost + 30
+							break
+						end
+						w = prev[w]
+					end
 				end
-				if cost and not ridesBack(rideTo[u]) then relax(rideTo[u], du + cost, tu + cost, RIDE) end
+				if secs and not ridesBack(rideTo[u]) then relax(rideTo[u], du + cost, tu + secs, RIDE) end
 			elseif kind == START then
 				-- Each selectable destination is one ticket from the player's spot.
 				-- The graph prices the ticket. Only the open map authorizes boarding.
@@ -5442,7 +5470,15 @@ function Travel.FlightHint(p, route)
 	if total <= Travel.HINT_WALK then return end
 	local q = {}
 	for k, v in pairs(p) do q[k] = v end
-	q.seen, q.maybe, q.places, q.nearProbe, q.walkHooks = {}, function() return true end, nil, nil, {}
+	local tgMap = p.target and p.target.map
+	q.seen, q.maybe, q.places, q.nearProbe, q.walkHooks = {}, function(node, _, lvl)
+		if not lvl or (tgMap and node.map == tgMap) then return true end
+		local M = ns.Maps
+		if not (M and M.GetZoneLevels) then return true end
+		local min, _, danger = M.GetZoneLevels(node.map)
+		local lo = type(danger) == "number" and danger or min
+		return not lo or lo <= lvl + 5
+	end, nil, nil, {}
 	local ok, alt = pcall(Nav.PlanRoute, q)
 	if not ok or type(alt) ~= "table" then return end
 	local altTotal, need = 0, nil
