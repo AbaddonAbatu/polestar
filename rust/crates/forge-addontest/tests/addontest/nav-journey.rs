@@ -1372,6 +1372,7 @@ fn nearby_the_tracking_menus_carry_a_nearby_services_submenu_with_every_kind_pic
 			"Innkeeper",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Flight master",
 			"Stable master",
@@ -1587,7 +1588,7 @@ fn nearby_the_vendor_page_food_and_drink_arrows_bullets_bows_and_guns_by_class_t
 		local function page()
 			local out = {}
 			for _, e in ipairs(Near.MenuItems()) do
-				if e.page then for _, p in ipairs(e.page) do out[#out + 1] = p.key end end
+				if e.key == "vendor" and e.page then for _, p in ipairs(e.page) do out[#out + 1] = p.key end end
 			end
 			return out
 		end
@@ -1769,6 +1770,7 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			"Reagents",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Stable master",
 			"Battlemaster",
@@ -1790,6 +1792,7 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			"Reagents",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Stable master",
 			"Battlemaster",

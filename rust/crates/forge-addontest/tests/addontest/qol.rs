@@ -1098,7 +1098,7 @@ fn mark_target_switched_off_on_the_target_button_and_step_key_put_a_skull_on_a_l
 	// Not in a fight, where clearing the target would stop melee and Auto Shot.
 	let skull = kill_macro("Kobold Vermin") + "\n/tm [@target,harm,nodead] !8";
 	assert_eq!(out[1], json!([skull, skull]));
-	assert_eq!(out[2], (plain("Marshal Dughan") + "\n/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1").as_str());
+	assert_eq!(out[2], (plain("Marshal Dughan") + "\n/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1").as_str());
 	assert_eq!(out[3], plain("Marshal Dughan").as_str(), "turned off again");
 	let long = text(&out[4]);
 	assert!(long.len() <= 255, "fits a macro");
@@ -1145,7 +1145,7 @@ fn right_click_on_the_target_button_and_the_step_key_pings_mobs_and_npcs_the_lef
 	let marked = vermin.clone() + "\n/tm [@target,harm,nodead] !8";
 	let pinged = vermin_ping + "\n/tm [@target,harm,nodead] !8";
 	assert_eq!(out[2], both(&marked, &pinged), "the ping right after the target, the mark last");
-	let star = "\n/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1";
+	let star = "\n/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1";
 	assert_eq!(out[3], both(&(plain("Marshal Dughan") + star), &(ping("Marshal Dughan") + star)), "an NPC goal's NPC is pinged too, the star last");
 	let long = text(&out[4]);
 	assert!(long.len() <= 255, "fits a macro");
@@ -1380,7 +1380,7 @@ fn mark_target_the_icon_for_mobs_and_for_npcs_is_a_setting_a_new_one_each_press_
 	assert_eq!(out[2], json!(["~2", "~2"]), "the target button and the step key share the cycle");
 	assert_eq!(out[3], "~2", "one count for both kinds: the NPC press after the mob's goes on from it");
 	assert_eq!(
-		out[4], "/cleartarget [nocombat][dead]\n/targetexact Marshal Dughan\n/cleartarget [dead]\n/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1",
+		out[4], "/cleartarget [nocombat][dead]\n/targetexact Marshal Dughan\n/cleartarget [dead]\n/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1",
 		"an unknown setting falls back to the star"
 	);
 }
@@ -2732,7 +2732,7 @@ fn target_button_names_the_step_s_npc_goals_when_it_has_no_mob_the_arrow_s_goal_
 	assert_eq!(out[1], json!([["Deputy Willem", "Marshal Dughan"], "Deputy Willem"]), "the arrow's goal first");
 	assert_eq!(out[2], json!(["Kobold Vermin"]));
 	assert_eq!(out[3], 0);
-	assert_eq!(out[4], "/cleartarget [nocombat][dead]\n/targetexact Marshal Dughan\n/cleartarget [dead]\n/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1", "an NPC takes the NPC mark");
+	assert_eq!(out[4], "/cleartarget [nocombat][dead]\n/targetexact Marshal Dughan\n/cleartarget [dead]\n/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1", "an NPC takes the NPC mark");
 }
 
 #[test]
@@ -3032,8 +3032,8 @@ fn target_button_while_you_re_here_mobs_before_the_step_s_npc_beyond_the_radius_
 	.concat();
 	let out = run_with(&script, "SLASH_PING1 = \"/ping\"", None);
 	let mob_first =
-		"/cleartarget [nocombat][dead]\n/targetexact Skeletal Fiend\n/targetexact [noharm] Skeletal Fiend\n/cleartarget [dead][noharm]\n/targetexact [noexists] Sven Yorgen\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,harm,nodead] !8\n/tm [@target,noharm,nodead] !1";
-	let npc_first = "/cleartarget [nocombat][dead]\n/targetexact Sven Yorgen\n/cleartarget [dead]\n/targetexact [noexists] Skeletal Fiend\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,harm,nodead] !8\n/tm [@target,noharm,nodead] !1";
+		"/cleartarget [nocombat][dead]\n/targetexact Skeletal Fiend\n/targetexact [noharm] Skeletal Fiend\n/cleartarget [dead][noharm]\n/targetexact [noexists] Sven Yorgen\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,harm,nodead] !8\n/tm [exists,noharm,nodead] !1";
+	let npc_first = "/cleartarget [nocombat][dead]\n/targetexact Sven Yorgen\n/cleartarget [dead]\n/targetexact [noexists] Skeletal Fiend\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,harm,nodead] !8\n/tm [exists,noharm,nodead] !1";
 	assert_eq!(out[0], "Sven Yorgen", "no rows: the NPC alone");
 	assert_eq!(out[1], json!(["Skeletal Fiend, Sven Yorgen", "Skeletal Fiend", mob_first]), "200 yd from Sven: the row's mob first, pinged, each kind with its own mark (#2152)");
 	assert_eq!(out[2], json!(["Sven Yorgen, Skeletal Fiend", "Sven Yorgen", npc_first]), "100 yd: Sven first, pinged, each kind with its own mark");
@@ -5100,10 +5100,7 @@ fn rewards_a_reward_that_never_goes_on_its_bind_confirmation_cancelled_holds_up_
 fn rewards_with_the_real_gear_module_a_two_hander_stays_on_against_a_one_hander_that_wins_only_with_a_bag_shield_rings_end_as_the_best_two() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
-		addons: vec![Addon::files(
-			"Polestar",
-			&["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "Gear/ItemDB.lua", "Gear/Weights.lua", "Gear/SpecData.lua", "Gear/PawnStats.lua", "Gear/Pawn.lua", "Gear/Gear.lua", "QoL/QoL.xml"],
-		)],
+		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "Gear/ItemDB.lua", "Gear/FLB.lua", "Gear/Gear.lua", "QoL/QoL.xml"])],
 		before: r#"
 			local q = stub.qol
 			q.level = 30
@@ -5127,6 +5124,26 @@ fn rewards_with_the_real_gear_module_a_two_hander_stays_on_against_a_one_hander_
 				[9010] = "11 20 15 2 4 0 sta5", [9011] = "11 20 15 2 4 0 sta2",
 				[9012] = "11 20 15 2 4 0 sta4", [9013] = "11 25 20 3 4 0 sta6",
 			})
+			local flbScores = { [9032] = 126.9, [9033] = 67.6, [9034] = 70, [9035] = 160, [9010] = 2.5, [9011] = 1, [9012] = 2, [9013] = 3 }
+			local function idOf(item)
+				if type(item) == "number" then return item end
+				return tonumber(tostring(item):match("item:(%d+)"))
+			end
+			ForeverLevelingBiS_API = {
+				version = 2,
+				OnChanged = function() end,
+				ScoreItem = function(item) return flbScores[idOf(item)] end,
+				GetGain = function(item)
+					local id = idOf(item)
+					local s = flbScores[id]
+					if not s then return nil end
+					if id >= 9010 and id <= 9013 then
+						local a, b = flbScores[q.worn[11]] or 0, flbScores[q.worn[12]] or 0
+						return s - math.min(a, b)
+					end
+					return s - (flbScores[q.worn[16]] or 0)
+				end,
+			}
 			for _, id in ipairs({ 9032, 9033, 9034, 9035, 9010, 9011, 9012, 9013 }) do q.items[id] = { name = "Item " .. id } end
 			q.landRewards = true
 			set("rewardEquip", true)
@@ -5151,7 +5168,7 @@ fn rewards_with_the_real_gear_module_a_two_hander_stays_on_against_a_one_hander_
 
 			q.calls = {}
 			turnIn({ { id = 9035 } }, {})
-			emit({ worn = worn(), main = q.worn[16], said = printed("Wearing |Hitem:9035|h%[Item 9035%]|h %(%+27%%%)") })
+			emit({ worn = worn(), main = q.worn[16], said = printed("Wearing |Hitem:9035|h%[Item 9035%]|h %(%+26%%%)") })
 
 			q.calls = {}
 			q.worn[11], q.worn[12] = 9013, 9011   -- 3 and 1
@@ -5310,7 +5327,7 @@ fn rewards_a_line_beside_the_heading_says_what_the_upgrade_arrows_were_scored_fo
 	assert_eq!((first["point"].clone(), first["onHeading"].clone(), first["relPoint"].clone(), first["x"].clone()), (json!("RIGHT"), json!(true), json!("RIGHT"), json!(0)));
 	assert_eq!(first["clear"], true, "clear of the heading's text: {first}");
 	assert_eq!(first["whole"], true, "the text fits whole in the room left: {first}");
-	assert_eq!(out[1], json!(["Scored for Arcane, from your talents", "Click: choose the stat weights"]));
+	assert_eq!(out[1], json!(["Scored for Arcane, from your talents", "Click: open Gear advice settings"]));
 	assert_eq!(out[2], 1, "a click opens Stat weights");
 	assert_eq!(out[3], false, "no upgrade arrow: no line");
 	assert_eq!(out[4], false, "the marks off: no line");
@@ -6051,6 +6068,56 @@ fn death_in_a_dungeon_is_the_run_back_in_never_the_spirit_healer_entrance_known_
 	assert_eq!(out[1]["label"], "The Deadmines (your corpse is inside)", "{out:?}");
 	assert!(is_match(text(&out[1]["note"]), r"^Run back to The Deadmines, your corpse is inside"), "{out:?}");
 	assert_eq!(out[1]["pins"], 1, "the entrance alone, no Spirit Healer: {out:?}");
+}
+
+// #6253 (lordp): clicking Release Spirit fires PLAYER_ALIVE before the client moves the player to the graveyard
+// or answers GetCorpseMapPosition. Do not print a bogus "Resurrect at the Spirit Healer (373 yd)." on that first
+// unsettled tick; wait one beat so the printed note reflects the true Spirit Healer or corpse distance once at the
+// graveyard (0 yd next to the Spirit Healer if chosen, or the corpse run alone).
+#[test]
+fn death_release_waits_a_tick_for_corpse_before_printing_spirit_healer_distance_6253() {
+	let out = run(r#"
+		local hm, hx, hy = q.mapPoint(0, 373)
+		QoL.SetData({ spiritHealers = { { 0, 0, 373, hm, hx, hy } }, flightMasters = {} })
+		local printed = {}
+		local origPrint = Polestar.Print
+		Polestar.Print = function(msg) printed[#printed + 1] = msg end
+		q.level = 30
+		-- Frame 1: PLAYER_ALIVE fires while player is still at death spot (0,0) and corpse is still nil.
+		q.player = { c = 0, wx = 0, wy = 0 }
+		q.corpse = nil
+		q.ghost = true
+		stub.fire("PLAYER_ALIVE")
+		local tick1 = #printed
+		-- Frame 2: teleported to Spirit Healer (0 yd away) with corpse answered 376 yd back.
+		q.player = { c = 0, wx = 0, wy = 373 }
+		local _, cx, cy = q.mapPoint(0, -3)
+		q.corpse = { cx, cy }
+		stub.advance(1.1)
+		local tick2 = { n = #printed, first = printed[1] or false }
+		-- Reset and release when corpse is far (> 10m sickness) so the healer IS chosen at 0 yd.
+		q.ghost = false
+		stub.fire("PLAYER_UNGHOST")
+		printed = {}
+		q.player = { c = 0, wx = 0, wy = 0 }
+		q.corpse = nil
+		q.ghost = true
+		stub.fire("PLAYER_ALIVE")
+		local far1 = #printed
+		q.player = { c = 0, wx = 0, wy = 373 }
+		local _, fx, fy = q.mapPoint(0, -4700)
+		q.corpse = { fx, fy }
+		stub.advance(1.1)
+		local far2 = { n = #printed, first = printed[1] or false }
+		Polestar.Print = origPrint
+		emit({ tick1 = tick1, tick2 = tick2, far1 = far1, far2 = far2 })
+	"#);
+	assert_eq!(out[0]["tick1"], 0, "no premature Spirit Healer print while corpse is unsettled");
+	assert_eq!(out[0]["tick2"]["n"], 1);
+	assert!(is_match(text(&out[0]["tick2"]["first"]), r"^Run back to your corpse: 376 yd"));
+	assert_eq!(out[0]["far1"], 0);
+	assert_eq!(out[0]["far2"]["n"], 1);
+	assert!(is_match(text(&out[0]["far2"]["first"]), r"^Resurrect at the Spirit Healer \(0 yd\)"));
 }
 
 // ---------------------------------------------------------------------------
