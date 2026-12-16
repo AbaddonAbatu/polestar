@@ -2626,8 +2626,8 @@ local function nativePage(map,x,y,warmOnly)
  local key=(floor(r/16)*64+floor(c/16))*16+floor(r%16/4)*4+floor(c%16/4)
  local s
  if warmOnly then s=cache[pages[key]] else s=blob(pages,key) end
- if not s then return end
- local off=word(s,1+2*(r%4*4+c%4));if off==0 then return end
+ if not s or #s<32 then return end
+ local off=word(s,1+2*(r%4*4+c%4));if off<32 or off+304>#s then return end
  local k=off+1;local nx=(512-r)*chunkUnit+signedWord(s,k)/8192;local wy=(512-c)*chunkUnit+signedWord(s,k+2)/8192;local z0=signedWord(s,k+4)
  return s,k,nx,wy,z0
 end
@@ -2655,7 +2655,7 @@ function Path.FootprintDrySight(map,x,y,z,gx,gy,gz)
  local mask=md and blob(md.terminalGround,key)
  if not mask or #mask<32 then return false end
  local offset=word(mask,1+2*(r%4*4+c%4))
- if offset==0 then return false end
+ if offset<32 then return false end
  local s,k,north,west,z0,maskAt
  if offset>=32768 then
   maskAt=offset-32768+1
@@ -2667,18 +2667,31 @@ function Path.FootprintDrySight(map,x,y,z,gx,gy,gz)
   north,west=(512-r)*chunkUnit+signedWord(s,k)/8192,(512-c)*chunkUnit+signedWord(s,k+2)/8192
   z0,maskAt=signedWord(s,k+4),k+6
  end
- if maskAt+7>#mask then return false end
+ if maskAt<33 or maskAt+7>#mask then return false end
  local ar,ac,br,bc=(north-x)/quadUnit,(west-y)/quadUnit,(north-gx)/quadUnit,(west-gy)/quadUnit
  -- .46 yd player half-width plus margin for source and coordinate rounding.
- local pad=.55/quadUnit
+ local pad=.55/quadUnit+1e-10 -- Count a touch on either side of a rounded boundary.
  local r0,c0=floor(min(ar,br)-pad),floor(min(ac,bc)-pad)
  local r1,c1=floor(max(ar,br)+pad),floor(max(ac,bc)+pad)
  if r0<0 or c0<0 or r1>7 or c1>7 then return false end
+ -- The bounding box already tests both grid axes. A missing quad must
+ -- also be clear of the swept square along the normal to the segment.
+ local dr,dc=br-ar,bc-ac
+ local reach=(.5+pad)*(abs(dr)+abs(dc))
+ local trimmed=false
  for row=r0,r1 do
   local bits=mask:byte(maskAt+row)
-  for col=c0,c1 do if floor(bits/2^col)%2==0 then return false end end
+  for col=c0,c1 do
+   if floor(bits/2^col)%2==0 then
+    if abs((row+.5-ar)*dc-(col+.5-ac)*dr)<=reach then return false end
+    trimmed=true
+   end
+  end
  end
  if abs(fanHeight(s,k,z0,ar,ac)-z)>.10 or abs(fanHeight(s,k,z0,br,bc)-gz)>.30 then return false end
+ if trimmed and (Path.FinalBodyBlocked(map,x,y,z,gx,gy,8,gz)
+   or Path.ContradictsPointFloor(map,x,y,z,gx,gy,gz)
+   or Path.OnSeparateLocalFloors(map,x,y,z,gx,gy,gz)) then return false end
  return ns.noNewTailVolume and ns.noNewTailVolume(map,{x=x,y=y,z=z},nil,{x=gx,y=gy,z=gz}) or false
 end
 function ns.nativeTerrainWalk(map,a,b,directOnly)
