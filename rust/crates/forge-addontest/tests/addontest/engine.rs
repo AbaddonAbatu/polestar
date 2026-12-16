@@ -3176,8 +3176,8 @@ fn a_collect_before_a_repeatable_hand_in_is_not_done_by_an_earlier_round_4280() 
 		json!([
 			// The first round in the log: the second round ahead.
 			[1, "done", "pending", "pending"],
-			// The first round handed in: the route at the second round, its insignia still to collect.
-			[2, "done", "active", "active"],
+			// The first round handed in: the route at the second round, its accept and insignia still open.
+			[2, "active", "active", "active"],
 		])
 	);
 }

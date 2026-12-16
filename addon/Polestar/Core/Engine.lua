@@ -6271,11 +6271,11 @@ function Own.handInsOf(s, g, goal)
 	return hit or nil
 end
 
--- Later non-repeatable `turnin ... direct` goals on the route that ask for
--- untied collect goal g's single item (QuestDB.Asks): kept separate from
--- Own.handInsOf because each direct goal is judged by its own goalDone state
--- (never session-wide questDone, so direct repeatable rounds stay open, #4280)
--- and closes the collect once that hand-in goal is done (#6515).
+-- Later `turnin` goals (`direct` or the next round's `repeatable`) on the
+-- route that ask for untied collect goal g's single item (QuestDB.Asks): kept
+-- separate from Own.handInsOf because each goal is judged by its own goalDone
+-- state (never session-wide questDone, so later repeatable rounds stay open,
+-- #4280) and closes the collect once that round's hand-in goal is done (#6515).
 Own.directHandInsFor = setmetatable({}, { __mode = "k" })
 function Own.directHandInDone(s, g, goal)
 	if goal.t ~= "collect" or goal.quest or not goal.item or (goal.count or 1) ~= 1 then return false end
@@ -6284,13 +6284,21 @@ function Own.directHandInDone(s, g, goal)
 		local Q = ns.QuestDB
 		if not (Q and Q.IsLoaded()) then return false end
 		list = false
+		local seenRep
 		for t = s, #guide.steps do
 			local goals = guide.steps[t].goals
 			for j = t == s and g + 1 or 1, #goals do
 				local later = goals[j]
-				if later.t == "turnin" and later.direct and not later.repeatable and later.quest and Q.Asks(later.quest, goal.item) then
-					list = list or {}
-					list[#list + 1], list[#list + 2] = t, j
+				if later.t == "turnin" and (later.direct or later.repeatable) and later.quest and Q.Asks(later.quest, goal.item) then
+					if not later.repeatable then
+						list = list or {}
+						list[#list + 1], list[#list + 2] = t, j
+					elseif not (seenRep and seenRep[later.quest]) then
+						seenRep = seenRep or {}
+						seenRep[later.quest] = true
+						list = list or {}
+						list[#list + 1], list[#list + 2] = t, j
+					end
 				end
 			end
 		end
