@@ -566,7 +566,7 @@ local SPECS = {
 			search = "details, detail line, second line, sub line, subline, note, hover, tooltip, hide, clean, super compact" },
 		{ kind = "toggle", key = "ui.minimalGoals", label = L["All objectives"], child = true, new = "0.4.5",
 			disabled = function() return not ns.Get("ui.minimal") end,
-			help = L["In super compact every objective you can work on now shows, each on its own bar, for example both mobs of a quest that needs two kinds killed. Off, only the one in front of you."],
+			help = L["In super compact every objective you can work on now shows, together on the goal's bar, for example both mobs of a quest that needs two kinds killed. Off, only the one in front of you."],
 			search = "all objectives, every goal, all goals, multiple, several, both, kill, objectives, super compact" },
 		{ kind = "toggle", key = "ui.minimalPanels", label = L["Journey and While you're here on a bar"], child = true, new = "0.4.5",
 			disabled = function() return not ns.Get("ui.minimal") end,
