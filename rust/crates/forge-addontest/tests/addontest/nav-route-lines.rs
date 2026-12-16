@@ -1645,7 +1645,12 @@ fn the_dots_style_draws_as_0_3_5_did_on_the_world_map() {
 		end
 		emit({ mm = dump(mm), world = dump(w) })"#,
 	);
-	let same = |a: &Value, b: &Value| (0..6).all(|k| (f(&a[k]) - f(&b[k])).abs() < 1e-5) && a[6] == b[6];
+	let same = |a: &Value, b: &Value| {
+		let k = if b[6] == json!(true) { 42.0 / 64.0 } else { 1.0 };
+		let (mx, my) = ((f(&b[0]) + f(&b[2])) / 2.0, (f(&b[1]) + f(&b[3])) / 2.0);
+		let exp = [mx + (f(&b[0]) - mx) * k, my + (f(&b[1]) - my) * k, mx + (f(&b[2]) - mx) * k, my + (f(&b[3]) - my) * k, f(&b[4]) * k, f(&b[5]) * k];
+		(0..6).all(|i| (f(&a[i]) - exp[i]).abs() < 1e-5) && a[6] == b[6]
+	};
 	let world_old: Value = serde_json::from_str(DOTS_035_WORLD).unwrap();
 	let world = arr(&out["world"]);
 	assert_eq!(world.len(), arr(&world_old).len(), "the world map: as many strokes as 0.3.5");
@@ -2400,7 +2405,7 @@ fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583
 			r#"
 			{PAINTED_PRELUDE}
 			{LINE_GEOM}
-			local screenH = 768
+			local screenH = 1080
 			function GetPhysicalScreenSize() return screenH * 16 / 9, screenH end
 			Polestar.Set("nav.lineStyle", "dots")
 			Polestar.Set("ui.reduceMotion", true)
@@ -2427,16 +2432,16 @@ fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583
 				return {{ world = firstRouteTex(R.GetWorldFrame()), minimap = firstRouteTex(R.GetMinimapFrame()) }}
 			end
 			local r = {{}}
-			r.route768 = routeState()
-			screenH = 2304
+			r.route1080 = routeState()
+			screenH = 3240
 			stub.fire("DISPLAY_SIZE_CHANGED")
 			stub.advance(0.1)
-			r.route2304 = routeState()
-			screenH = 4608
+			r.route3240 = routeState()
+			screenH = 6480
 			stub.fire("DISPLAY_SIZE_CHANGED")
 			stub.advance(0.1)
-			r.route4608 = routeState()
-			screenH = 768
+			r.route6480 = routeState()
+			screenH = 1080
 			stub.fire("DISPLAY_SIZE_CHANGED")
 			Polestar.Set("nav.routeLines", false)
 			Polestar.Set("nav.trailDotSize", 2)
@@ -2450,24 +2455,24 @@ fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583
 					minimap = mf[1] and leaf(mf[1]:GetTexture()),
 				}}
 			end
-			r.trail768 = trailState()
-			screenH = 2304
+			r.trail1080 = trailState()
+			screenH = 3240
 			stub.fire("DISPLAY_SIZE_CHANGED")
 			stub.advance(0.1)
-			r.trail2304 = trailState()
-			screenH = 4608
+			r.trail3240 = trailState()
+			screenH = 6480
 			stub.fire("DISPLAY_SIZE_CHANGED")
 			stub.advance(0.1)
-			r.trail4608 = trailState()
+			r.trail6480 = trailState()
 			emit(r)"#
 		),
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["route768"], json!({ "world": { "line": "disc-16", "outline": "disc-16" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
-	assert_eq!(out["route2304"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
-	assert_eq!(out["route4608"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-64", "outline": "disc-64" } }));
-	assert_eq!(out["trail768"], json!({ "world": "disc-16", "minimap": "disc-16" }));
-	assert_eq!(out["trail2304"], json!({ "world": "disc-32", "minimap": "disc-32" }));
-	assert_eq!(out["trail4608"], json!({ "world": "disc-64", "minimap": "disc-64" }));
+	assert_eq!(out["route1080"], json!({ "world": { "line": "disc-16", "outline": "disc-16" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	assert_eq!(out["route3240"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
+	assert_eq!(out["route6480"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-64", "outline": "disc-64" } }));
+	assert_eq!(out["trail1080"], json!({ "world": "disc-16", "minimap": "disc-16" }));
+	assert_eq!(out["trail3240"], json!({ "world": "disc-32", "minimap": "disc-32" }));
+	assert_eq!(out["trail6480"], json!({ "world": "disc-64", "minimap": "disc-64" }));
 }

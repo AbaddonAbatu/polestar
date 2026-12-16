@@ -1861,10 +1861,11 @@ do
 		end
 		if redraw then world.drawHulls(world.hullWin.mapType) end
 		local t = wTrail
+		if not t then return end
 		local size = TRAIL.WORLD_DOT * look.dotSize * scale
-		if t and t.size ~= size then
+		local tex, drawSize = trailDotLook(t.host, size)
+		if t.size ~= size or t.tex ~= tex then
 			t.size = size
-			local tex, drawSize = trailDotLook(t.host, size)
 			t.tex = tex
 			local dots = t.dots
 			for i = 1, t.n do
