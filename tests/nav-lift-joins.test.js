@@ -213,6 +213,39 @@ test('a corner at a floor boundary can attach on the approaching leg, in either 
 	`), [7.5, true]);
 });
 
+test('a join at a cell corner can take the forward centre to the same ramp turn', () => {
+	assert.deepEqual(run(`
+		local outer,corner=pt(-32,-22,10),pt(-12.5,-6.5,10)
+		line[1]=corner
+		table.insert(line,1,outer)
+		local back={line[5],pt(0,0,80),pt(0,0,10),corner,outer}
+		back[3].boarding,back[3].rideFrom=top,back[2]
+		local function check(mask,other)
+			page(1,function(put)
+				for x=-13,-12 do for y=-7,-6 do
+					local forward=x==-12 and y==-6
+					put(row(x,y,10,forward and other or -4,-1,0,forward and mask or 255))
+				end end
+				put(row(-4,-1,10,0,0))
+			end)
+			local f=assert(G.liftLine(st,line))
+			local r=assert(G.liftLine(st,back))
+			assert(#f==#r and f[1]==outer and f[2].x==corner.x and f[2].y==corner.y)
+			for i,p in ipairs(f) do
+				local q=r[#r+1-i]
+				assert(p.x==q.x and p.y==q.y and p.z==q.z)
+			end
+			assert(f[4].x==pt(-4,-1).x and f[6].rideFrom==f[5])
+			return f[3].x/pitch-.5,f[3].y/pitch-.5
+		end
+		emit({check(255)})
+		-- An unverified side of the corner or a different next turn
+		-- prevents moving the join onto that floor.
+		emit({check(254)})
+		emit({check(255,-5)})
+	`), [[-12,-6], [-13,-7], [-13,-7]]);
+});
+
 test('a short terrain prefix needs each step both ways and an ordinary first join', () => {
 	assert.deepEqual(run(`
 		line[1]=pt(19.8,0,9)

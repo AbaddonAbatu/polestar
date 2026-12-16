@@ -161,6 +161,36 @@ local function join(g, line, i, dir)
 	end
 end
 
+-- When a walk joins the ramp on a cell boundary, the default centre
+-- can be behind the player. Take the forward centre only if it leads
+-- to the very same turn and all ways across the corner are linked.
+local function forwardCell(g, p, k, outer)
+	local _, turn = read(g.data, k)
+	if k == ROOT then return k end
+	local x, y = centre(g, k)
+	local tx, ty = centre(g, turn)
+	if (x-p.x)*(tx-x) + (y-p.y)*(ty-y) >= 0 then return k end
+	local q = locate(g, p.x + (tx > p.x and .051 or -.051), p.y + (ty > p.y and .051 or -.051), p.z)
+	if not q or q == k or select(2, read(g.data, q)) ~= turn then return k end
+	local X, Y = centre(g, q)
+	if (X-p.x)*(tx-X) + (Y-p.y)*(ty-Y) <= 0 then return k end
+	if outer and (p.x-outer.x)*(X-p.x) + (p.y-outer.y)*(Y-p.y) < 0 then return k end
+	-- The player can enter any of these cells after rounding. From
+	-- each of them both orders of crossing the two faces must work.
+	local cells = {}
+	for dx = -1, 1, 2 do
+		for dy = -1, 1, 2 do
+			local a = locate(g, p.x + dx*.051, p.y + dy*.051, p.z)
+			if not a then return k end
+			for b in pairs(cells) do
+				if a ~= b and not linked(g, a, b) then return k end
+			end
+			cells[a] = true
+		end
+	end
+	return q
+end
+
 local function approach(st, points, i, dir, e, key)
 	local data = Grid.unpackField(st.D, "liftWalk", key)
 	if not data or #data ~= COUNT * 5 then return end
@@ -172,7 +202,7 @@ local function approach(st, points, i, dir, e, key)
 	if not points[i].z or abs(points[i].z - h) > 1.6 or distance2(g.landing, points[i]) > 6^2 then return end
 	local j, p = join(g, points, i, dir)
 	if not j then return end
-	local k = anchor(g, p)
+	local k = forwardCell(g, p, anchor(g, p), points[p == points[j] and j + dir or j])
 	local path, yards = {}, 0
 	local function add(X, Y, Z)
 		local pt = { map = st.map, x = X, y = Y, z = Z, detail = true, covered = true }
