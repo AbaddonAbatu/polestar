@@ -2221,7 +2221,7 @@ test(`${DARKSHORE}: flow re-order: Fruit of the Sea handed in on the Auberdine v
 	const list = goals(DARKSHORE);
 	const idx = (t, q) => at(list, `${t} ${q}`, is(t, q));
 	assert.equal(list[idx('turnin', 1138)].s, list[idx('turnin', 4762)].s, 'with the Cliffspring River sample');
-	assert.ok(idx('turnin', 1138) < idx('turnin', 1001), 'before the north loop');
+	assert.ok(idx('turnin', 1138) < at(list, 'The Tower of Althalaxx', (g) => g.t === 'collect' && g.quest === 966), 'before the north loop');
 });
 
 
@@ -2236,8 +2236,8 @@ test('Redridge level gap (PR #1052): Duskwood\'s first loop comes before Redridg
 	const list = goals('forever/alliance/04-redridge-mountains.guide');
 	const loop = at(list, 'turnin 148 (Darkshire, end of the first loop)', is('turnin', 148));
 	assert.ok(loop < at(list, 'accept 128 (Guard Howe, by the Lakeshire gryphons)', is('accept', 128)), 'Duskwood\'s first loop before Redridge\'s first pass');
-	const worgen = at(list, 'accept 173', is('accept', 173));
-	assert.ok(list.slice(0, worgen).some(({ goal }) => goal.t === 'level' && goal.level >= 23), 'a level 23 gate comes before Worgen in the Woods');
+	assert.ok(!list.some(({ goal }) => is('accept', 173)(goal)), 'Worgen in the Woods (173) deferred to 07-thousand-needles instead of holding a level 23 gate here');
+	assert.ok(goals('forever/alliance/07-thousand-needles.guide').some(({ goal }) => is('accept', 173)(goal)), 'Worgen in the Woods (173) accepted in 07-thousand-needles');
 	assert.ok(!list.some(({ goal }, i) => goal.t === 'level' && i > loop), 'no written top-up on Redridge\'s first pass');
 	for (const q of [91, 94, 248, 34, 98387]) assert.ok(list.some(({ goal }) => goal.t === 'turnin' && goal.quest === q), `${q} is handed in`);
 });
