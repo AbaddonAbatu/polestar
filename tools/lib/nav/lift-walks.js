@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { CELL, TILE_CELLS, COLUMNS, VERSION, MAX_LAYERS, AGENT_HEIGHT, GENTLE_MAX, FLAG, CLS, DIRS, cellCentre, decodeTile } = require('./grid/format');
+const { CELL, TILE_CELLS, COLUMNS, VERSION, MAX_LAYERS, AGENT_HEIGHT, GENTLE_MAX, WALK_MAX, FLAG, CLS, DIRS, cellCentre, decodeTile } = require('./grid/format');
 const { MinHeap } = require('./grid/search');
 const { SLOPE } = require('./costs');
 
@@ -18,7 +18,7 @@ const key = (n, w) => (n + HALF) * SIDE + w + HALF;
 // UnitPosition axes grow north and west. Tile columns grow east and south.
 // Keep all layers here. The link byte, including on a tile seam, chooses
 // the exact next layer. A fresh nearest-height lookup could change floors.
-function neighbourhood(end, tile) {
+function neighbourhood(end, tile, bottom) {
 	const cells = [], nodes = [];
 	for (let x = -HALF; x <= HALF; x++) for (let y = -HALF; y <= HALF; y++) {
 		const radius = Math.hypot(x, y) * CELL;
@@ -30,7 +30,12 @@ function neighbourhood(end, tile) {
 		for (let e = t.first[k]; e < t.first[k + 1]; e++) {
 			const z = t.z[e], flags = t.flags[e], slope = t.slope[e];
 			if (!Number.isFinite(z) || Math.abs(z - end.z) > 26 || (flags & UNSAFE) || !(t.ceil[e] - z >= AGENT_HEIGHT) ||
-				slope > GENTLE_MAX || t.tslope[e] >= SLOPE.STEEP) continue;
+				slope > GENTLE_MAX) continue;
+			const single = flags === FLAG.TERRAIN && t.first[k + 1] === t.first[k] + 1;
+			// Only an existing walk can cross a rougher terrain triangle.
+			// Never put such a cell in the turn search.
+			const prefix = t.tslope[e] >= SLOPE.STEEP;
+			if (prefix && (!bottom || !single || t.tslope[e] > WALK_MAX)) continue;
 			// A join's height must rule out every other walkable floor in
 			// this column, including floors outside the search height band.
 			let gap = Infinity;
@@ -43,19 +48,22 @@ function neighbourhood(end, tile) {
 			const guard = gap >= 3.2 ? 0 : Math.min(15, 1 + Math.floor((gap - 1.62) * 10));
 			const layer = e - t.first[k];
 			if (layer >= MAX_LAYERS) continue;
-			const n = { x, y, z, id, layer, radius, slope, guard, ground: !!(flags & FLAG.TERRAIN), t, e, edges: [], index: nodes.length };
+			const n = { x, y, z, id, layer, radius, slope, guard, ground: !!(flags & FLAG.TERRAIN), t, e, edges: [],
+				single, prefix, steps: [], index: nodes.length };
 			column[layer] = n;
 			nodes.push(n);
 		}
 	}
 	const root = cells[ROOT].find(n => n && n.e === end.entry);
-	assert(root && Math.abs(root.z - end.z) < 1e-5, 'lift landing has no matching walkable entry');
+	assert(root && !root.prefix && Math.abs(root.z - end.z) < 1e-5, 'lift landing has no matching walkable entry');
 	for (const n of nodes) {
 		for (const [d, [di, dj]] of DIRS.entries()) {
 			const link = n.t.links[8 * n.e + d];
 			if ((link >> 5) !== CLS.WALK || Math.abs(n.y - di) > HALF || Math.abs(n.x - dj) > HALF) continue;
 			const m = cells[key(n.x - dj, n.y - di)]?.[link & 31];
-			if (m && Math.abs(n.z - m.z) <= 1.6 && m.t.links[8 * m.e + (d ^ 4)] === n.layer) n.edges[d] = m;
+			if (!m || Math.abs(n.z - m.z) > 1.6 || m.t.links[8 * m.e + (d ^ 4)] !== n.layer) continue;
+			if (!n.prefix && !m.prefix) n.edges[d] = m;
+			else if (!(d & 1) && n.single && m.single) n.steps[d] = m;
 		}
 	}
 	// A diagonal must have both two-step walks around the corner as well.
@@ -157,10 +165,11 @@ function chord(a, b, allowed) {
 // Row-major north/west offsets from the static landing, each -27..27.
 // Each record is 5 bytes: u16le height * 64 + 32768, u16le next turn
 // (low 12 bits) and join guard (high 4), then reciprocal steps by DIRS bit.
-// Turn zero means absent, the root points to itself. Allowed join error is
-// 1.59 yd, or (guard - 1) / 10 + .01 for a nonzero guard near another floor.
+// Zero means absent, SIDE * SIDE marks an existing approach only. The root
+// points to itself. Allowed join error is 1.59 yd, or (guard - 1) / 10 + .01
+// for a nonzero guard near another floor.
 function page(end, tile, bottom) {
-	const { root, nodes } = neighbourhood(end, tile);
+	const { root, nodes } = neighbourhood(end, tile, bottom);
 	const allowed = transitions(root, nodes, bottom);
 	const { order, parent } = walks(root, nodes, allowed);
 	const kept = [];
@@ -198,12 +207,23 @@ function page(end, tile, bottom) {
 	// A narrow hall can offer several on just one bearing.
 	const starts = kept.filter(n => n.next && n.radius >= 20 && n.radius <= 54 && n.length <= 2600 * n.radius);
 	assert(starts.length >= 3, 'too few checked approaches to the lift landing');
+	// On an existing approach, two ordinary steps on open terrain can
+	// precede the first join. Keep their masks separate from the search.
+	// These cells can prove a prefix but can never start or turn a walk.
+	if (bottom && !root.ground) for (let depth = 1; depth <= 2; depth++) {
+		for (const n of nodes) {
+			if (!n.prefix || n.depth || !n.steps.some(m => depth === 1 ? m.next : m.depth === 1)) continue;
+			n.depth = depth;
+			kept[n.id] = n;
+		}
+	}
 	for (const n of kept) {
-		if (!n?.next) continue;
+		if (!n?.next && !n?.depth) continue;
 		let mask = 0;
 		n.edges.forEach((m, d) => { if (m.next) mask |= 1 << d; });
+		n.steps.forEach((m, d) => { if (m.next || m.depth) mask |= 1 << d; });
 		data.writeUInt16LE(Math.round(n.z * 64) + 32768, 5 * n.id);
-		data.writeUInt16LE(n.next.id | (n.guard << 12), 5 * n.id + 2);
+		data.writeUInt16LE(n.next ? n.next.id | (n.guard << 12) : SIDE * SIDE, 5 * n.id + 2);
 		data[5 * n.id + 4] = mask;
 	}
 	return zlib.deflateSync(data, { level: 9 });

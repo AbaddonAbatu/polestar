@@ -10,16 +10,16 @@ const column = (n, w) => (128 - n) * 256 + 128 - w;
 
 // Two one-cell-wide corridors, stacked and separated by a lift. An extra
 // floor over part of the lower hall is reachable from neither landing.
-function scene(open = false) {
+function scene(open = false, single = new Set()) {
 	const t = { first: new Uint32Array(COLUMNS + 1), flags: [], z: [], slope: [], tslope: [], ceil: [], links: [] };
-	const columns = new Set([column(-1, 0), column(-1, -1)]);
+	const columns = new Set([column(-1, 0), column(-1, -1), ...single]);
 	if (open) for (let n = 0; n <= 7; n++) for (let w = 0; w <= 3; w++) columns.add(column(n, w));
 	for (let i = 0; i <= 5; i++) columns.add(column(0, i)).add(column(i, 5));
 	for (let i = 5; i <= 24; i++) columns.add(column(5, i));
 	for (let k = 0; k < COLUMNS; k++) {
 		t.first[k] = t.z.length;
 		if (!columns.has(k)) continue;
-		const floors = k === column(5, 10) ? [0, 2, 40] : [0, 40];
+		const floors = single.has(k) ? [0] : k === column(5, 10) ? [0, 2, 40] : [0, 40];
 		for (const [layer, z] of floors.entries()) {
 			t.z.push(z); t.flags.push(FLAG.INDOOR | FLAG.WMO);
 			t.ceil.push(floors[layer + 1] ?? Infinity); t.slope.push(0); t.tslope.push(0);
@@ -136,4 +136,37 @@ test('a different pair, landing, layer or missing lift input stops generation', 
 	assert.throws(() => pages(), /landing/);
 	lifts[1] = [];
 	assert.throws(() => pages(), /landing/);
+});
+
+test('two single-layer terrain steps can verify a prefix without adding a join or a turn', () => {
+	const { t, pages } = scene(false, new Set([22, 23, 24, 25].map(i => column(5, i))));
+	const layer = i => t.first[column(5, i)];
+	for (let i = 12; i <= 25; i++) t.flags[layer(i)] = FLAG.TERRAIN;
+	t.slope[layer(11)] = 12;
+	for (let i = 23; i <= 25; i++) {
+		t.slope[layer(i)] = 35;
+		t.tslope[layer(i)] = 44;
+	}
+	const data = () => inflateSync(pages().get(2));
+	const bytes = data();
+	assert.equal(read(bytes, 5, 22).mask, 17);
+	assert.equal(read(bytes, 5, 23).next, 55 * 55);
+	assert.equal(read(bytes, 5, 23).mask, 17);
+	assert.equal(read(bytes, 5, 24).mask, 1);
+	assert.equal(read(bytes, 5, 25).next, 0);
+	const absent = () => assert.equal(read(data(), 5, 23).next, 0);
+	for (const i of [8 * layer(22) + 4, 8 * layer(23)]) {
+		for (const code of [NO_LINK, 1, CLS.JUMP << 5, CLS.CLIMB << 5, LINK_SLOPE << 5]) {
+			t.links[i] = code;
+			absent();
+		}
+		t.links[i] = 0;
+	}
+	for (const [field, value] of [['flags', FLAG.WMO], ['flags', FLAG.TERRAIN | FLAG.STEEP],
+		['flags', FLAG.SWIM], ['slope', 36], ['tslope', 51], ['ceil', 1.5], ['z', 1.7]]) {
+		const e = layer(23), before = t[field][e];
+		t[field][e] = value;
+		absent();
+		t[field][e] = before;
+	}
 });

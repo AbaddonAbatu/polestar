@@ -170,3 +170,78 @@ test('a short cut to a nearer turn cannot jump across a missing link in the appr
 		emit(out==nil and miss==bottom)
 	`), [true]);
 });
+
+test('a corner at a floor boundary can attach on the approaching leg, in either direction', () => {
+	assert.deepEqual(run(`
+		local outer,corner=pt(30.5,15.5,-6),pt(16.5,1.5,8)
+		line[1]=corner
+		table.insert(line,1,outer)
+		local function fill(guard)
+			page(1,function(put)
+				put(row(17,2,6,12,2,guard))
+				put(row(12,2,8,0,0))
+			end)
+		end
+		fill()
+		local out=assert(G.liftLine(st,line))
+		local back={line[5],pt(0,0,80),pt(0,0,10),corner,outer}
+		back[3].boarding,back[3].rideFrom=top,back[2]
+		local rev=assert(G.liftLine(st,back))
+		assert(out[1]==outer and rev[#rev]==outer and #rev==#out)
+		for i,p in ipairs(out) do
+			local q=rev[#rev+1-i]
+			assert(p.x==q.x and p.y==q.y and p.z==q.z)
+		end
+		assert(out[2].x==pt(17,2).x and math.abs(out[2].y-pt(17,2).y)<1e-8)
+		assert(out[3].x==pt(12,2).x and out[3].y==out[2].y)
+		emit(out[2].z)
+		local function reject()
+			local path,miss=G.liftLine(st,line)
+			assert(not path and miss==bottom and line[4].rideFrom==line[3])
+		end
+		fill(15); reject()
+		fill()
+		outer.z=nil; reject()
+		outer.z=90; reject()
+		outer.z=-6
+		outer.detail=true; reject()
+		outer.detail=nil
+		corner.rideFrom=outer; reject()
+		corner.rideFrom=nil
+		pages[2]=nil; reject()
+		emit(true)
+	`), [7.5, true]);
+});
+
+test('a short terrain prefix needs each step both ways and an ordinary first join', () => {
+	assert.deepEqual(run(`
+		line[1]=pt(19.8,0,9)
+		local function fill(a,b,c,z)
+			page(1,function(put)
+				local function prefix(n,h,mask)
+					local k,bytes=row(n,0,h,0,0)
+					put(k,bytes:sub(1,2)..string.char(3025%256,math.floor(3025/256),mask))
+				end
+				prefix(20,z or 9,a)
+				prefix(19,9,b)
+				put(row(18,0,9,10,1,0,c))
+				put(row(10,1,10,0,0))
+			end)
+		end
+		fill(4,68,64)
+		local out=assert(G.liftLine(st,line))
+		assert(out[1]==line[1] and math.abs(out[2].x-pt(18.3,0).x)<1e-8)
+		assert(out[3].x==pt(18,0).x and out[4].y==pt(10,1).y)
+		local back={line[4],pt(0,0,80),pt(0,0,10),line[1]}
+		back[3].boarding,back[3].rideFrom=top,back[2]
+		local rev=assert(G.liftLine(st,back))
+		assert(rev[#rev]==line[1] and rev[#rev-1].x==out[2].x)
+		emit(out[6].rideFrom==out[5] and out[6].boarding==bottom)
+		for _,args in ipairs({{64,68,64},{4,4,64},{4,64,64},{4,68,0},{4,68,64,7}}) do
+			fill(unpack(args))
+			local failed,miss=G.liftLine(st,line)
+			assert(not failed and miss==bottom and not G.liftLine(st,back))
+		end
+		emit(true)
+	`), [true, true]);
+});
