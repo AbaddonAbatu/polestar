@@ -2919,11 +2919,13 @@ function Walk.Measure(c, x, y, water, places, goalZ, news)
 	end
 	local P = engine()
 	if not (P and P.FindMany) or type(places) ~= "table" or not canSearch(P, c) then return false end
-	-- A near target: the straight estimates (the player's place is the plan's start).
+	-- A nearby target normally uses straight estimates. On a marked
+	-- approach, a walk across a closed border needs a measured price
+	-- to compete with the way out and back through the pass.
 	for _, p in ipairs(places) do
 		if p.start then
 			local dx, dy = p.wx - x, p.wy - y
-			if dx * dx + dy * dy < MEASURE_NEAR * MEASURE_NEAR then
+			if not p.measureExit and dx * dx + dy * dy < MEASURE_NEAR * MEASURE_NEAR then
 				measureOwed = nil
 				return false
 			end

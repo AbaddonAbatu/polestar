@@ -4473,6 +4473,34 @@ fn open_walks_visit_the_bend_before_heading_on_across_feralas() {
 	assert_eq!(out, serde_json::json!([true, true, true]));
 }
 
+/// The mesa road comes within 30 yards of the player. Following it
+/// down to the Great Lift and going back up loses a short dry path.
+#[test]
+fn the_walk_across_the_top_of_darkcloud_pinnacle_is_priced_before_the_great_lift() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local x,y,z = -4836.458333333333,-2161.4583333333335,81.55543518066406
+		local tx,ty,tz = -4823.958333333333,-2240.625,91.40301513671875
+		local u,v = C.WorldToMap(1,tx,ty,1413)
+		w.faction = "Horde"
+		w.setLevel(60)
+		place(1441,x,y,z)
+		stub.advance(1)
+		N.Sample()
+		N.SetTarget(1413,u,v,"Goal",nil,nil,tz)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		for _=1,100 do N.Sample(); stub.advance(.05) end
+		local first = aim()
+		local c,gx,gy,gz = N.GetTargetWorld()
+		local left = N.walk.CheckedLeft(c,gx,gy,gz,x,y)
+		emit({#N.GetRoute(), first.measured and first.y < y or false, left and left < 100 or false})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([1, true, true]));
+}
+
 /// A checked walk along the high ground enters the Blasted Lands
 /// with about 42 yd left. The way back to the pass is over 600 yd.
 #[test]

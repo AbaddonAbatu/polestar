@@ -31,6 +31,42 @@ test('Darkcloud Pinnacle uses the climb between the ledge and the valley in eith
 	}
 });
 
+test('a short walk off a mesa can compete with the lift without opening a route between floors', () => {
+	const [answers] = runAddon({ script: plannerLua() + `
+		local function plan(z, goal, map, inside, refused, price)
+			local places = {}
+			local legs = Polestar.Nav.PlanRoute({
+				c=1, map=1441, wx=-4836.458333333333, wy=-2161.4583333333335, z=z,
+				target={c=1, map=map, wx=inside and -4781.3 or -4823.958333333333,
+					wy=inside and -2143.6 or -2240.625, z=goal},
+				faction=2, known={}, places=places, noDirect=refused,
+				walkCost=price and function(_,_,_,start)
+					if start=="inside" then return price,price,true end
+				end or nil,
+			})
+			for _,p in ipairs(places) do
+				if p.start then
+					return {not not p.measureExit, not not (legs and #legs==1 and not legs[1].handmade)}
+				end
+			end
+			return {}
+		end
+		emit({
+			plan(81.5554,91.403,1413),
+			plan(81.5554,91.403,1413,false,false,89),
+			plan(81.5554,-44,1413),
+			plan(81.5554,nil,1413),
+			plan(81.5554,91.403,1441),
+			plan(81.5554,82,1413,true),
+			plan(81.5554,91.403,1413,false,true),
+		})
+	` }).emitted;
+	assert.deepEqual(answers, [
+		[true, false], [true, true], [false, false], [false, false],
+		[false, false], [false, false], [false, false],
+	]);
+});
+
 test('Stormrage switches branches at the last shared turn on fresh and repeated plans (#6501)', () => {
 	const [walks] = runAddon({ script: plannerLua() + `
 		local a = {c=1, map=1450, wx=7459.4, wy=-3117.8, z=439}

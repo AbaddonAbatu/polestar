@@ -909,6 +909,18 @@ local function insideChain(c, wx, wy, z, loose, floors)
 	return best
 end
 
+-- The normal batch skips nearby targets. Inside a chain the separate
+-- short crossing check cannot run, so a walk across a nearby border
+-- can be sent out by the chain and back through a distant pass. Price
+-- the walk alongside the exits of a through path in the starting zone.
+function nearWalk.priceExit(start, a, b)
+	if not start or start.chain.open ~= "both" or zonesWalk(a, b) then return end
+	for _, node in ipairs(start.chain.nodes) do
+		if node.map ~= a then return end
+	end
+	return true
+end
+
 -- At a fork on a high ledge the nearest open end in XY can still be on
 -- top of the cliff. For an unpriced walk to or from the valley, use the
 -- foot of the climb if it is a better height match by more than a floor.
@@ -1483,7 +1495,11 @@ local function planBody(p, S)
 				-- both the measurement request and the lookup. XY can name two decks.
 				local ref = dockEnd[v] or vref[v]
 				local z = ref and ref.z or (v == 1 and p.z or nil)
-				if places then places[#places + 1] = { wx = vx[v], wy = vy[v], z = z, start = v == 1 or nil } end
+				if places then
+					local exit = v == 1 and not nw[1] and not sealed(2) and tg.z and z and math.abs(tg.z-z) <= 20
+						and nearWalk.priceExit(startIn, vzone[1], vzone[2]) or nil
+					places[#places + 1] = { wx = vx[v], wy = vy[v], z = z, start = v == 1 or nil, measureExit = exit }
+				end
 				if walkCost then
 					local cost, yd, checked = walkCost(vc[v], vx[v], vy[v], v == 1 and (startIn and "inside" or true), z)
 					if type(cost) == "number" then
