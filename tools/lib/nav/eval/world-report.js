@@ -9,7 +9,7 @@ const { queries, signature } = require('./world-replay');
 
 function totals() {
 	return {
-		queries: 0, routes: {}, motion: {}, lastEight: 0, reversals: 0, nearBorder: 0,
+		queries: 0, routes: {}, motion: {}, lastEight: 0, withinEight: 0, reversals: 0, nearBorder: 0,
 		detours: 0, motionDetours: 0, extraCrossings: 0,
 	};
 }
@@ -19,6 +19,11 @@ function totals() {
 function movement(row, terrain) {
 	const m = row.motion;
 	return {
+		// Record a close approach separately from an arrival. A failed
+		// movement step can still have an obstacle between the two floors.
+		approach: m?.result === 'reached' ||
+			((m?.result === 'lost' || m?.result === 'radius') &&
+				Number.isFinite(m.left) && Number.isFinite(m.dz) && m.left ** 2 + m.dz ** 2 <= 64),
 		detour: Number.isFinite(m?.walked) && Number.isFinite(m.left) && m.result !== 'transit' &&
 			m.walked + m.left > terrain.pathYards * 1.5 + 20,
 		extra: terrain.kind === 'zone-edge' && m?.changes > 1,
@@ -32,6 +37,7 @@ function add(b, row, detour, moves) {
 	if (detour) b.detours++;
 	if (!m) return;
 	if (moves.detour) b.motionDetours++;
+	if (moves.approach) b.withinEight++;
 	if (moves.extra) b.extraCrossings++;
 	b.motion[m.result] = (b.motion[m.result] || 0) + 1;
 	if (m.result === 'lost' && m.left <= 8) b.lastEight++;
@@ -64,7 +70,8 @@ function report(cases, rows, { before, ...options } = {}) {
 	const old = before && index(jobs, before, mode);
 	const summary = { ...mode, total: totals(), byMap: {}, byKind: {}, flagged: [] };
 	if (old) summary.changes = {
-		gainedRoute: [], lostRoute: [], gainedWalk: [], lostWalk: [], newReversals: [], newMotionDetours: [], newExtraCrossings: [],
+		gainedRoute: [], lostRoute: [], gainedWalk: [], lostWalk: [], gainedApproach: [], lostApproach: [],
+		newReversals: [], fewerReversals: [], newMotionDetours: [], newExtraCrossings: [],
 	};
 	const targets = new Map(cases.map((c) => [c.id, c]));
 	for (const { id } of jobs) {
@@ -103,8 +110,10 @@ function report(cases, rows, { before, ...options } = {}) {
 			if ((p.motion?.result === 'reached') !== (r.motion?.result === 'reached')) {
 				c[r.motion?.result === 'reached' ? 'gainedWalk' : 'lostWalk'].push(id);
 			}
-			if ((r.motion?.reversals || 0) > (p.motion?.reversals || 0)) c.newReversals.push(id);
+			const turns = (r.motion?.reversals || 0) - (p.motion?.reversals || 0);
+			if (turns) c[turns > 0 ? 'newReversals' : 'fewerReversals'].push(id);
 			const prior = movement(p, a);
+			if (moves.approach !== prior.approach) c[moves.approach ? 'gainedApproach' : 'lostApproach'].push(id);
 			if (moves.detour && !prior.detour) c.newMotionDetours.push(id);
 			if (moves.extra && !prior.extra) c.newExtraCrossings.push(id);
 		}

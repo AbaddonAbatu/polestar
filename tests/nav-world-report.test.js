@@ -81,6 +81,44 @@ test('a later detour and a repeated border crossing are visible even when the fi
 	assert.equal(report(cases, rows).total.extraCrossings, 0);
 });
 
+test('the eight-yard approach includes height and keeps the five-yard arrival separate', () => {
+	const at = (i, result, left, dz, reversals = 0) => trial(i, result, { motion: { result, left, dz, reversals } });
+	const before = [
+		at(0, 'swim', 22, 1, 3),
+		at(1, 'radius', 7, 0),
+		at(2, 'lost', 7, 5),
+		at(3, 'lost', 7, 0),
+	];
+	const rows = [
+		at(0, 'lost', 8, 0, 1),
+		at(1, 'reached', 4, 2),
+		at(2, 'lost', 7, 5),
+		at(3, 'no link', 6, 1, 1),
+	];
+	const r = report(cases, rows, { before });
+	assert.equal(r.total.withinEight, 2);
+	assert.equal(r.total.lastEight, 2);
+	assert.equal(r.byMap[1].withinEight, 2);
+	assert.equal(r.byKind.outdoor.withinEight, 2);
+	assert.deepEqual(r.changes.gainedApproach, [jobs[0].id]);
+	assert.deepEqual(r.changes.lostApproach, [jobs[3].id]);
+	assert.deepEqual(r.changes.gainedWalk, [jobs[1].id]);
+	assert.deepEqual(r.changes.lostWalk, []);
+	assert.deepEqual(r.changes.fewerReversals, [jobs[0].id]);
+	assert.deepEqual(r.changes.newReversals, [jobs[3].id]);
+});
+
+test('missing measurements, an intervening floor and interrupted movement do not count as approaches', () => {
+	const rows = [
+		trial(0, 'radius', { motion: { result: 'radius', left: 7 } }),
+		trial(1, 'lost', { motion: { result: 'lost', left: 5, dz: null } }),
+		trial(2, 'height mismatch'),
+		trial(3, 'transit'),
+	];
+	const r = report(cases, rows);
+	assert.equal(r.total.withinEight, 0);
+});
+
 test('world report compares like queries by key across shards and keeps gains and losses separate', () => {
 	const before = jobs.map((_, i) => trial(i, i < 2 ? 'reached' : 'no link'));
 	const now = [trial(3, 'reached'), trial(2, 'no link'), trial(1, 'lost', { state: 'refused' }), trial(0, 'reached')];
