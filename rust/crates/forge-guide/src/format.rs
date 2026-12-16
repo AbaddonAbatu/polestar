@@ -53,6 +53,9 @@ pub const SPEC_FORMAT: u32 = 12;
 /// picks). An older Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad
 /// when".
 pub const WAY_FORMAT: u32 = 13;
+/// Format 14: spendable currency and current PvP-rank goals and predicates.
+pub const CURRENCY_PVPRANK_FORMAT: u32 = 14;
+pub const CURRENCY_PVPRANK_NEEDS: &str = "0.5.1";
 
 /// NEEDS[format]: the first Polestar version that reads it (`undefined` -> None).
 pub fn needs(format: u32) -> Option<&'static str> {
@@ -66,6 +69,7 @@ pub fn needs(format: u32) -> Option<&'static str> {
 		11 => "0.4.1",
 		12 => "0.4.4",
 		13 => "0.4.5",
+		14 => CURRENCY_PVPRANK_NEEDS,
 		_ => return None,
 	})
 }
@@ -186,6 +190,16 @@ fn uses_way(g: &V) -> bool {
 	})
 }
 
+/// A currency or PvP-rank goal or predicate (step, skipto or next) needs format 14.
+fn uses_currency_pvprank(g: &V) -> bool {
+	let predicate = |p: &V| matches!(p.get("k").as_str(), Some("currency" | "pvprank"));
+	g.get("steps").items().iter().any(|s| {
+		s.get("goals").items().iter().any(|goal| matches!(goal.get("t").as_str(), Some("currency" | "pvprank")))
+			|| s.get("when").items().iter().any(predicate)
+			|| s.get("skipto").items().iter().any(|k| predicate(&k.get("when")))
+	}) || g.get("nextWhen").values().iter().any(|list| list.items().iter().any(predicate))
+}
+
 fn has_keys(v: &V) -> bool {
 	v.truthy() && !v.keys().is_empty()
 }
@@ -205,6 +219,9 @@ fn has_keys(v: &V) -> bool {
 /// option has `when` (`nextWhen`), else FORMAT. A pack with baked legs is
 /// LEGS_FORMAT (project.rs build_pack_files).
 pub fn format_for(guides: &[V]) -> u32 {
+	if guides.iter().any(uses_currency_pvprank) {
+		return CURRENCY_PVPRANK_FORMAT;
+	}
 	if guides.iter().any(uses_way) {
 		return WAY_FORMAT;
 	}

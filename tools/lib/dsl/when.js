@@ -41,7 +41,7 @@ const { levelPoint } = require('../game/xp');
 const { readMoney } = require('./money');
 
 const INT_RE = /^\d+$/;
-const KINDS = ['level', 'money', 'onquest', 'complete', 'turnedin', 'available', 'has', 'upgrade', 'zone', 'subzone', 'bound', 'dungeon', 'done', 'skill', 'cooldown', 'group', 'knows', 'taxi', 'rep', 'buff', 'equipped', 'indoors', 'spec', 'way'];
+const KINDS = ['level', 'money', 'currency', 'pvprank', 'onquest', 'complete', 'turnedin', 'available', 'has', 'upgrade', 'zone', 'subzone', 'bound', 'dungeon', 'done', 'skill', 'cooldown', 'group', 'knows', 'taxi', 'rep', 'buff', 'equipped', 'indoors', 'spec', 'way'];
 // Profession specialisations, each a list of the spells a character learns one of, with the client's names
 // (SpellName, build 1.60.1.70532): the `spec` goal and predicate (docs/GUIDE_FORMAT.md, "Specialisations").
 const SPECS = [
@@ -108,6 +108,22 @@ function parseWhen(rest) {
 		if (n === null) return { error: `malformed amount "${mo[3]}" (expected copper or 1g50s / 7s / 25c)` };
 		return { value: { k: 'money', op: mo[2], n } };
 	}
+	const cu = /^(!?)currency\s+(\d+)\s*(<=|>=|<|>)\s*(\d+)$/i.exec(text);
+	if (cu) {
+		if (cu[1]) return { error: '`currency` takes no `!`: turn the comparison around (`currency <id> <amount` for "not <amount> or more")' };
+		const currency = Number(cu[2]);
+		const n = Number(cu[4]);
+		if (!Number.isSafeInteger(currency) || currency < 1 || currency > 0xffffffff) return { error: `currency id ${cu[2]} is out of range (1-4294967295)` };
+		if (!Number.isSafeInteger(n)) return { error: `malformed currency amount "${cu[4]}"` };
+		return { value: { k: 'currency', currency, op: cu[3], n } };
+	}
+	const rank = /^(!?)pvprank\s*(<=|>=|<|>)\s*(\d+)$/i.exec(text);
+	if (rank) {
+		if (rank[1]) return { error: '`pvprank` takes no `!`: turn the comparison around (`pvprank<4` for "below rank 4")' };
+		const n = Number(rank[3]);
+		if (!Number.isInteger(n) || n < 0 || n > 14) return { error: `PvP rank ${rank[3]} is out of range (0-14)` };
+		return { value: { k: 'pvprank', op: rank[2], n } };
+	}
 	const m = /^(!?)([A-Za-z]+)\b\s*(.*)$/.exec(text);
 	const kind = m ? m[2].toLowerCase() : null;
 	if (!kind || !KINDS.includes(kind)) return { error: `unknown \`when\` predicate "${text.split(/\s+/)[0]}"`, hint: USAGE };
@@ -117,6 +133,8 @@ function parseWhen(rest) {
 	if (neg) value.neg = true;
 	if (kind === 'level') return { error: 'malformed `level` predicate (expected level<N, level<=N, level>N or level>=N)' };
 	if (kind === 'money') return { error: 'malformed `money` predicate (expected money<A, money<=A, money>A or money>=A, A as copper or 1g50s / 7s / 25c)' };
+	if (kind === 'currency') return { error: 'malformed `currency` predicate (expected currency <id> < <amount>, currency <id> <= <amount>, currency <id> > <amount> or currency <id> >= <amount>)' };
+	if (kind === 'pvprank') return { error: 'malformed `pvprank` predicate (expected pvprank<rank, pvprank<=rank, pvprank>rank or pvprank>=rank)' };
 	if (kind === 'onquest') {
 		const ids = args.split(/\s*,\s*|\s+/).filter(Boolean);
 		if (!ids.length || !ids.every((id) => INT_RE.test(id) && Number(id) > 0)) return { error: '`onquest` needs quest ids: onquest <quest>[,<quest>...]' };

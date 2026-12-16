@@ -46,6 +46,10 @@ const SPEC_FORMAT = 12;
 // Format 13, read by Polestar 0.4.5: the `way` goal and when predicate (a guide's choice of ways the player picks).
 // An older Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when".
 const WAY_FORMAT = 13;
+// Format 14: spendable currency and current PvP-rank goals and predicates.
+const CURRENCY_PVPRANK_FORMAT = 14;
+const CURRENCY_PVPRANK_NEEDS = '0.5.1';
+NEEDS[CURRENCY_PVPRANK_FORMAT] = CURRENCY_PVPRANK_NEEDS;
 
 // A step with `label` or `along` (an older Polestar would stop at an along step).
 const usesAlong = (s) => s.label !== undefined || s.along !== undefined;
@@ -105,6 +109,11 @@ const usesSpec = (g) => (g.steps || []).some((s) =>
 const isWay = (p) => !!p && p.k === 'way';
 const usesWay = (g) => (g.steps || []).some((s) =>
 	(s.goals || []).some((goal) => goal.t === 'way') || (s.when || []).some(isWay) || (s.skipto || []).some((k) => isWay(k.when)));
+const isCurrencyPvprank = (p) => !!p && (p.k === 'currency' || p.k === 'pvprank');
+const usesCurrencyPvprank = (g) => (g.steps || []).some((s) =>
+	(s.goals || []).some((goal) => goal.t === 'currency' || goal.t === 'pvprank') ||
+	(s.when || []).some(isCurrencyPvprank) || (s.skipto || []).some((k) => isCurrencyPvprank(k.when))) ||
+	Object.values(g.nextWhen || {}).some((list) => (list || []).some(isCurrencyPvprank));
 
 // The format a pack's compiled guides need: format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
 // format 12 (SPEC_FORMAT) when a guide uses a `spec` goal or predicate,
@@ -119,6 +128,7 @@ const usesWay = (g) => (g.steps || []).some((s) =>
 // option has `when` (`nextWhen`), else FORMAT. A pack with baked legs is
 // LEGS_FORMAT (project.js buildPackFiles).
 function formatFor(guides) {
+	if ((guides || []).some(usesCurrencyPvprank)) return CURRENCY_PVPRANK_FORMAT;
 	if ((guides || []).some(usesWay)) return WAY_FORMAT;
 	if ((guides || []).some(usesGotoNearest)) return GOTO_NEAREST_FORMAT;
 	if ((guides || []).some(usesSpec)) return SPEC_FORMAT;
@@ -191,4 +201,4 @@ function placeholderLicense(license) {
 	return `Licensed under ${license}: ${LICENSE_PLACEHOLDER}.\n`;
 }
 
-module.exports = { FORMAT, WHEN_FORMAT, MONEY_TASK_FORMAT, LEGS_FORMAT, TAXI_FORMAT, MATERIALS_FORMAT, EITHER_FORMAT, BUFF_REP_FORMAT, DEPOSIT_EQUIP_FORMAT, UPTO_FORMAT, GOTO_NEAREST_FORMAT, SPEC_FORMAT, WAY_FORMAT, NEEDS, formatFor, PACK_ID_RE, FOLDER_RE, RESERVED_IDS, OWN_EXTRAS, GENERATED_MARKER, LEGACY_GENERATED_MARKER, isGenerated, TOC_MARKER, TOC_TITLE_PREFIX, LEGACY_TOC_TITLE_PREFIX, LICENSE_PLACEHOLDER, ownsGuideId, defaultFolder, placeholderLicense };
+module.exports = { FORMAT, WHEN_FORMAT, MONEY_TASK_FORMAT, LEGS_FORMAT, TAXI_FORMAT, MATERIALS_FORMAT, EITHER_FORMAT, BUFF_REP_FORMAT, DEPOSIT_EQUIP_FORMAT, UPTO_FORMAT, GOTO_NEAREST_FORMAT, SPEC_FORMAT, WAY_FORMAT, CURRENCY_PVPRANK_FORMAT, NEEDS, formatFor, PACK_ID_RE, FOLDER_RE, RESERVED_IDS, OWN_EXTRAS, GENERATED_MARKER, LEGACY_GENERATED_MARKER, isGenerated, TOC_MARKER, TOC_TITLE_PREFIX, LEGACY_TOC_TITLE_PREFIX, LICENSE_PLACEHOLDER, ownsGuideId, defaultFolder, placeholderLicense };

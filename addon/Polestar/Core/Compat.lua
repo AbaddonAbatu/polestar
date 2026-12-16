@@ -9,8 +9,8 @@ local ADDON, ns = ...
 local Compat = {}
 ns.Compat = Compat
 
--- Which kinds of fact something has asked for so far: money, faction
--- (reputation), explored, achievement, and xp (the Engine's own reads). The
+-- Which kinds of fact something has asked for so far: money, currency, PvP
+-- rank, faction (reputation), explored, achievement, and xp (the Engine's own reads). The
 -- Engine weighs the guide again after a frequent event (PLAYER_MONEY,
 -- UPDATE_FACTION, ...) only once a fact of its kind has been read: before
 -- that nothing stands on it, and the first read finds it as it is.
@@ -211,6 +211,62 @@ end
 function Compat.GetMoney()
 	reads.money = true
 	return readable(GetMoney and GetMoney()) or 0
+end
+
+-- A spendable currency balance and its client-localized name; nil when this
+-- currency is unavailable or the client cannot expose its quantity.
+function Compat.GetCurrencyInfo(currencyID)
+	reads.currency = true
+	local currencies = C_CurrencyInfo
+	if not (type(currencyID) == "number" and currencyID > 0 and currencyID % 1 == 0
+		and currencies and currencies.GetCurrencyInfo) then return nil end
+	local info = readable(currencies.GetCurrencyInfo(currencyID))
+	if type(info) ~= "table" then return nil end
+	local quantity = readable(info.quantity)
+	if type(quantity) ~= "number" or quantity < 0 or quantity % 1 ~= 0 then return nil end
+	local name = readable(info.name)
+	return quantity, type(name) == "string" and name ~= "" and name or nil
+end
+
+-- Current PvP renown progression (Forever faction 2800); rank zero is valid.
+function Compat.GetPvPProgression()
+	reads.pvpRank = true
+	local factions = C_MajorFactions
+	if not (factions and type(factions.GetMajorFactionProgressionInfo) == "function") then return nil end
+	local info = readable(factions.GetMajorFactionProgressionInfo(2800))
+	if type(info) ~= "table" then return nil end
+	local rank = readable(info.renownLevel)
+	if type(rank) ~= "number" or rank < 0 or rank > 14 or rank % 1 ~= 0 then return nil end
+	local progression = { rank = rank }
+	local points = readable(info.renownReputationEarned)
+	if type(points) ~= "number" or points < 0 or points % 1 ~= 0 then points = nil end
+	local maxRank = readable(info.maxLevel)
+	if type(maxRank) ~= "number" or maxRank < rank or maxRank > 14 or maxRank % 1 ~= 0 then maxRank = 14 end
+	local threshold = readable(info.renownLevelThreshold)
+	if rank < maxRank and type(points) == "number" then progression.rankPoints = points end
+	if rank < maxRank and type(threshold) == "number" and threshold > 0 and threshold % 1 == 0 then
+		progression.rankPointsThreshold = threshold
+		if progression.rankPoints then progression.rankPointsRemaining = math.max(0, threshold - progression.rankPoints) end
+	end
+	local weeklyCeiling = readable(info.currentWeekProgressiveMaxLevel)
+	if type(weeklyCeiling) == "number" and weeklyCeiling >= 0 and weeklyCeiling <= 14 and weeklyCeiling % 1 == 0 then
+		progression.weeklyRankCeiling = weeklyCeiling
+	end
+	local capped
+	if type(factions.IsWeeklyRenownCapped) == "function" then capped = readable(factions.IsWeeklyRenownCapped(2800)) end
+	if type(capped) == "boolean" then progression.weeklyCapped = capped end
+	if type(points) == "number" and type(factions.GetTotalReputationForRenownLevel) == "function" then
+		local base = readable(factions.GetTotalReputationForRenownLevel(2800, rank))
+		if type(base) == "number" and base >= 0 and base % 1 == 0 then
+			progression.totalRankPoints = base + points
+		end
+	end
+	return progression
+end
+
+function Compat.GetPvPRank()
+	local progression = Compat.GetPvPProgression()
+	return progression and progression.rank
 end
 
 -- Whether the open merchant repairs (false with no merchant window, or a

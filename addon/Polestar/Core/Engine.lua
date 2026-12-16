@@ -1580,6 +1580,16 @@ function Own.predicateHolds(p)
 	elseif k == "money" then
 		local money, n, op = C.GetMoney(), p.n, p.op
 		return (op == "<" and money < n) or (op == "<=" and money <= n) or (op == ">" and money > n) or (op == ">=" and money >= n)
+	elseif k == "currency" then
+		local amount = C.GetCurrencyInfo(p.currency)
+		if amount == nil then return false end
+		local n, op = p.n, p.op
+		return (op == "<" and amount < n) or (op == "<=" and amount <= n) or (op == ">" and amount > n) or (op == ">=" and amount >= n)
+	elseif k == "pvprank" then
+		local rank = C.GetPvPRank()
+		if rank == nil then return false end
+		local n, op = p.n, p.op
+		return (op == "<" and rank < n) or (op == "<=" and rank <= n) or (op == ">" and rank > n) or (op == ">=" and rank >= n)
 	elseif k == "onquest" then
 		for _, q in ipairs(p.q) do
 			if C.IsOnQuest(q) then
@@ -3452,8 +3462,14 @@ local function isProfessionTrain(goal)
 	return goal.t == "train" and (goal.skillLine or goal.skill) and rankCap(goal) and supports("skill")
 end
 
+local function currencyItemOwned(goal, C)
+	if not goal.forItem then return false end
+	C = C or Compat()
+	return (C.GetItemCount(goal.forItem, true) or 0) > 0 or C.IsItemEquipped(goal.forItem) == true
+end
+
 local function isManual(goal)
-	local t = goal.t
+	local C, t = Compat(), goal.t
 	if t == "train" and isProfessionTrain(goal) then return false end
 	-- A quest `talk` is the quest's objective: its line decides (goalDone).
 	if MANUAL[t] and not (t == "talk" and goal.quest) then return true end
@@ -3461,6 +3477,8 @@ local function isManual(goal)
 	if t == "skill" then return not supports("skill") end
 	if t == "learn" then return not supports("spell") end
 	if t == "rep" then return not supports("faction") end
+	if t == "currency" then return not currencyItemOwned(goal, C) and C.GetCurrencyInfo(goal.currency) == nil end
+	if t == "pvprank" then return C.GetPvPRank() == nil end
 	if t == "buff" then return not supports("aura") end
 	if t == "equip" then return not supports("equipment") end
 	if t == "achieve" then return not supports("achievement") end
@@ -6449,10 +6467,10 @@ goalDone = function(s, g, goal)
 		memo[s] = row
 	end
 	local r = row[g]
-	if r and r.goal == goal then return r[1], r[2], r[3], r[4], r[5] end
-	local a, b, c, d, e = Own.goalDoneLive(s, g, goal)
-	row[g] = { a, b, c, d, e, goal = goal }
-	return a, b, c, d, e
+	if r and r.goal == goal then return r[1], r[2], r[3], r[4], r[5], r[6] end
+	local a, b, c, d, e, f = Own.goalDoneLive(s, g, goal)
+	row[g] = { a, b, c, d, e, f, goal = goal }
+	return a, b, c, d, e, f
 end
 -- Where the player stands against the run of a dungeon pick-up guide's way in (goal.run, the
 -- dungeon's key): "in" inside that dungeon, "back" out of it before the run is over
@@ -6657,6 +6675,18 @@ function Own.goalDoneLive(s, g, goal)
 		return worn ~= (goal.off == true)
 	elseif t == "money" then
 		return C.GetMoney() >= (goal.money or 0)
+	elseif t == "currency" then
+		if currencyItemOwned(goal, C) then return true end
+		local amount = C.GetCurrencyInfo(goal.currency)
+		if amount == nil then return false end
+		local target = goal.amount or 0
+		return amount >= target, math.min(amount, target), target
+	elseif t == "pvprank" then
+		local progression = C.GetPvPProgression and C.GetPvPProgression()
+		local rank = progression and progression.rank or C.GetPvPRank()
+		if rank == nil then return false end
+		local target = goal.pvpRank or 0
+		return rank >= target, math.min(rank, target), target, nil, "pvprank", progression
 	elseif t == "sethome" then
 		-- `sethome nearest` has no location: binding during the step latches it.
 		if not goal.location then return false end
@@ -7969,7 +7999,7 @@ local function latchInStep(s, live)
 		-- reads done for a quest not taken yet (Own.abandonedByGuide). So does a
 		-- deposit: the item not in the bags yet is not an item put in the bank.
 		-- An item fetched again for each use is never latched (Own.refetch).
-		if ((isBagCount(goal) and (live or (t ~= "abandon" and t ~= "deposit" and not Own.regathered(s, goal)))) or (live and (t == "fly" or t == "hearth" or t == "enter" or t == "wait" or t == "buff" or t == "equip"))) and goalApplies(goal) and not checked(s, g) and not Own.refetch(s, g, goal) and Own.ownDone(s, g, goal) then
+		if ((isBagCount(goal) and (live or (t ~= "abandon" and t ~= "deposit" and not Own.regathered(s, goal)))) or (live and (t == "fly" or t == "hearth" or t == "enter" or t == "wait" or t == "buff" or t == "equip" or (t == "currency" and currencyItemOwned(goal))))) and goalApplies(goal) and not checked(s, g) and not Own.refetch(s, g, goal) and Own.ownDone(s, g, goal) then
 			manualFor(guide.id, true)[s .. ":" .. g] = true
 			Own.evalMutated = true
 		end
@@ -8007,10 +8037,10 @@ local function goalStatus(s, g, goal, stepIsCurrent)
 	if not goalApplies(goal) then return "na" end
 	-- A lure row away from the step's waters, or with a lure on the pole: none of the step's rows (it holds nothing).
 	if goal.lure and not Own.lureShown(s) then return "na" end
-	local done, cur, max, label, kind = goalDone(s, g, goal)
-	if done then return "done", cur, max, label, kind end
-	if unavailableFor(goal) or Own.goalSkipped(s, g) or Own.lostGoal(goal) then return "skipped", cur, max, label, kind end
-	return stepIsCurrent and "active" or "pending", cur, max, label, kind
+	local done, cur, max, label, kind, rankProgress = goalDone(s, g, goal)
+	if done then return "done", cur, max, label, kind, rankProgress end
+	if unavailableFor(goal) or Own.goalSkipped(s, g) or Own.lostGoal(goal) then return "skipped", cur, max, label, kind, rankProgress end
+	return stepIsCurrent and "active" or "pending", cur, max, label, kind, rankProgress
 end
 
 ---------------------------------------------------------------------------
@@ -8527,6 +8557,11 @@ local function describe(goal, s)
 			return L["Reach %d points into %s with"]:format(goal.points, standingName(goal.standing)), N.Faction(goal.faction) or goal.factionName, "faction", nil
 		end
 		return L["Reach %s with"]:format(standingName(goal.standing)), N.Faction(goal.faction) or goal.factionName, "faction", nil
+	elseif t == "currency" then
+		local _, currencyName = C.GetCurrencyInfo(goal.currency)
+		return L["Have at least"], tostring(goal.amount) .. " " .. (currencyName or goal.currencyName), "text", nil
+	elseif t == "pvprank" then
+		return L["Reach PvP rank"], tostring(goal.pvpRank), "text", nil
 	elseif t == "buff" then
 		return goal.off and L["Lose"] or L["Gain"], N.Spell(goal.spell) or goal.spellName, "spell", nil
 	elseif t == "explore" then
@@ -8552,7 +8587,7 @@ end
 local function tracksProgress(goal)
 	local t = goal.t
 	return (goal.quest and goal.oi) or t == "buy" or t == "auction" or (t == "collect" and not goal.quest)
-		or (t == "craft" and craftMode(goal) ~= "manual")
+		or t == "currency" or t == "pvprank" or (t == "craft" and craftMode(goal) ~= "manual")
 end
 
 -- Display text overrides the default except where `text` names a place.
@@ -8710,13 +8745,21 @@ function Own.travelPurpose(s, g)
 end
 
 local function goalView(s, g, goal, stepStatus, group, skipPurpose)
-	local status, cur, max, label, pkind
+	local status, cur, max, label, pkind, rankProgress
 	if stepStatus == "na" then
 		status = "na"
 	else
-		status, cur, max, label, pkind = goalStatus(s, g, goal, stepStatus == "current")
+		status, cur, max, label, pkind, rankProgress = goalStatus(s, g, goal, stepStatus == "current")
 	end
 	local progress = (cur and max) and { cur = cur, max = max, label = label, kind = pkind or "count" } or nil
+	if progress and type(rankProgress) == "table" then
+		progress.rankPoints = rankProgress.rankPoints
+		progress.rankPointsThreshold = rankProgress.rankPointsThreshold
+		progress.rankPointsRemaining = rankProgress.rankPointsRemaining
+		progress.totalRankPoints = rankProgress.totalRankPoints
+		progress.weeklyRankCeiling = rankProgress.weeklyRankCeiling
+		progress.weeklyCapped = rankProgress.weeklyCapped
+	end
 	local verb, subject, kind, detail = describe(goal, s)
 	local npc, npcName = npcOf(goal)
 	local map, x, y, f, _, z = posOf(goal)
@@ -24098,6 +24141,8 @@ function Own.readEvents(kinds, ...)
 	for _, event in ipairs({ ... }) do ns.RegisterEvent(event, update) end
 end
 Own.readEvents({ "money", quiet = "money" }, "PLAYER_MONEY")
+Own.readEvents({ "currency" }, "CURRENCY_DISPLAY_UPDATE")
+Own.readEvents({ "pvpRank" }, "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE", "MAJOR_FACTION_RENOWN_LEVEL_CHANGED")
 Own.readEvents({ "faction" }, "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE")
 Own.readEvents({ "explored" }, "MAP_EXPLORATION_UPDATED")
 Own.readEvents({ "achievement" }, "ACHIEVEMENT_EARNED", "CRITERIA_UPDATE", "CRITERIA_EARNED")

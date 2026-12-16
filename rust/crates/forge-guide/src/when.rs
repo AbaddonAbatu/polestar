@@ -16,9 +16,11 @@ use crate::obj;
 use crate::re;
 use crate::xp::level_point;
 
-pub const KINDS: [&str; 24] = [
+pub const KINDS: [&str; 26] = [
 	"level",
 	"money",
+	"currency",
+	"pvprank",
 	"onquest",
 	"complete",
 	"turnedin",
@@ -98,7 +100,7 @@ pub fn read_standing_text(text: &str) -> Option<Result<Standing, String>> {
 const QUEST_ONE: [&str; 4] = ["complete", "turnedin", "available", "group"];
 /// The predicates that name a place.
 pub const PLACE: [&str; 3] = ["zone", "subzone", "bound"];
-const USAGE: &str = "predicates: level<N, level>=N, money>=1s, [!]onquest <quest>, [!]complete <quest>, [!]turnedin <quest>, [!]available <quest>, [!]has <item> [xN], [!]upgrade <item>, [!]zone \"<Name>\", [!]subzone \"<Name>\", [!]bound \"<Location>\", [!]dungeon \"<Name>\", [!]done <label>, [!]skill <Profession> <N>, [!]cooldown item <item>, [!]cooldown spell <spell>, [!]group <quest>, [!]knows <spell>, [!]taxi \"<Flight point>\", [!]rep <Faction> <Standing>[+<points>], [!]buff <spell>, [!]equipped <item>, [!]indoors, [!]spec <spell>, [!]way <key>";
+const USAGE: &str = "predicates: level<N, level>=N, money>=1s, currency <id> >= <amount>, pvprank>=<rank>, [!]onquest <quest>, [!]complete <quest>, [!]turnedin <quest>, [!]available <quest>, [!]has <item> [xN], [!]upgrade <item>, [!]zone \"<Name>\", [!]subzone \"<Name>\", [!]bound \"<Location>\", [!]dungeon \"<Name>\", [!]done <label>, [!]skill <Profession> <N>, [!]cooldown item <item>, [!]cooldown spell <spell>, [!]group <quest>, [!]knows <spell>, [!]taxi \"<Flight point>\", [!]rep <Faction> <Standing>[+<points>], [!]buff <spell>, [!]equipped <item>, [!]indoors, [!]spec <spell>, [!]way <key>";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct WhenError {
@@ -182,6 +184,30 @@ pub fn parse_when(rest: &str) -> Result<V, WhenError> {
 		};
 		return Ok(V::Obj(obj! { "k" => "money", "op" => &mo[2], "n" => n }));
 	}
+	if let Some(cu) = re!(r"^(!?)(?i:currency){RE_WS}+([0-9]+){RE_WS}*(<=|>=|<|>){RE_WS}*([0-9]+)$").captures(text) {
+		if !cu[1].is_empty() {
+			return fail("`currency` takes no `!`: turn the comparison around (`currency <id> <amount` for \"not <amount> or more\")");
+		}
+		let currency = str_to_num(&cu[2]);
+		let n = str_to_num(&cu[4]);
+		if !(currency >= 1.0 && currency <= f64::from(u32::MAX)) {
+			return fail(format!("currency id {} is out of range (1-4294967295)", &cu[2]));
+		}
+		if n > 9_007_199_254_740_991.0 {
+			return fail(format!("malformed currency amount \"{}\"", &cu[4]));
+		}
+		return Ok(V::Obj(obj! { "k" => "currency", "currency" => currency, "op" => &cu[3], "n" => n }));
+	}
+	if let Some(rank) = re!(r"^(!?)(?i:pvprank){RE_WS}*(<=|>=|<|>){RE_WS}*([0-9]+)$").captures(text) {
+		if !rank[1].is_empty() {
+			return fail("`pvprank` takes no `!`: turn the comparison around (`pvprank<4` for \"below rank 4\")");
+		}
+		let n = str_to_num(&rank[3]);
+		if n > 14.0 {
+			return fail(format!("PvP rank {} is out of range (0-14)", &rank[3]));
+		}
+		return Ok(V::Obj(obj! { "k" => "pvprank", "op" => &rank[2], "n" => n }));
+	}
 	// /^(!?)([A-Za-z]+)\b\s*(.*)$/
 	let m = {
 		let (neg, body) = match text.strip_prefix('!') {
@@ -214,6 +240,12 @@ pub fn parse_when(rest: &str) -> Result<V, WhenError> {
 	}
 	if kind == "money" {
 		return fail("malformed `money` predicate (expected money<A, money<=A, money>A or money>=A, A as copper or 1g50s / 7s / 25c)");
+	}
+	if kind == "currency" {
+		return fail("malformed `currency` predicate (expected currency <id> < <amount>, currency <id> <= <amount>, currency <id> > <amount> or currency <id> >= <amount>)");
+	}
+	if kind == "pvprank" {
+		return fail("malformed `pvprank` predicate (expected pvprank<rank, pvprank<=rank, pvprank>rank or pvprank>=rank)");
 	}
 	if kind == "onquest" {
 		let ids: Vec<&str> = re!(r"{RE_WS}*,{RE_WS}*|{RE_WS}+").split(args).filter(|s| !s.is_empty()).collect();

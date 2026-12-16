@@ -16,7 +16,7 @@ The handbook is [PACKS.md](PACKS.md).
 [The addon](#the-addon) · [TOC fields](#toc-fields) ·
 [Rules Polestar enforces](#rules-polestar-enforces) ·
 [Polestar's own extra packs](#polestars-own-extra-packs) ·
-[Format 3](#format-3) · [Format 4](#format-4) · [Format 5](#format-5) · [Format 6](#format-6) · [Format 7](#format-7) · [Format 8](#format-8) · [Format 10](#format-10) · [Format 11](#format-11) · [Format 12](#format-12) · [Format 13](#format-13) · [Import strings](#import-strings) · [Versioning](#versioning)
+[Format 3](#format-3) · [Format 4](#format-4) · [Format 5](#format-5) · [Format 6](#format-6) · [Format 7](#format-7) · [Format 8](#format-8) · [Format 10](#format-10) · [Format 11](#format-11) · [Format 12](#format-12) · [Format 13](#format-13) · [Format 14](#format-14) · [Import strings](#import-strings) · [Versioning](#versioning)
 
 A community addon is an addon for World of Warcraft: Forever that depends
 on Polestar and registers guides with it. It is built from a pack: a folder
@@ -1062,6 +1062,46 @@ a string `way` or `text` refuses the guide.
 { title = "Get 55 Chunk of Boar Meat", when = { { k = "way", way = "meat" } }, goals = { ... } }
 ```
 
+## Format 14
+
+Format 13 with **spendable currency** and **current PvP-rank** goals and
+predicates. The import reader accepts these format-14 fields as well. This
+compiler currently marks format 14 as requiring Polestar 0.5.1; the
+maintainers must confirm the release version before this minimum is treated
+as final.
+
+`currency` goal: `{ t = "currency", currency = <id>, amount = <number>,
+currencyName = "<name>", forItem = <itemId> }`. `forItem` is optional. The
+goal follows the current balance until the linked item is acquired; after
+acquisition it stays complete even if the player spends the currency. Without
+`forItem`, the balance stays live throughout. If the client cannot provide a
+readable balance, the goal is a manual check-off.
+
+`pvprank` goal: `{ t = "pvprank", pvpRank = <rank> }`, where the target is
+1-14 (current rank 0 is valid progress). The guide window shows progress
+toward the target rank and the current Rank Points (RP) toward the next rank.
+Its tooltip shows total RP when available, the weekly rank ceiling and
+whether the weekly cap is reached. Those values are informational only: the
+goal completes when the current rank reaches the target. If rank is readable
+but RP or cap data is not, the rank goal still tracks; if rank cannot be
+read, the goal is a manual check-off.
+
+`currency` predicate: `{ k = "currency", currency = <id>, op = "<op>",
+n = <amount> }`. `pvprank` predicate: `{ k = "pvprank", op = "<op>",
+n = <rank> }`. Both accept `<`, `<=`, `>` and `>=`; an unreadable value
+does not satisfy the predicate. They are supported on steps, `skipto` and
+`next` conditions.
+
+```lua
+{ title = "Save Honor for the mount", when = {
+	{ k = "currency", currency = 1792, op = ">=", n = 7000 } },
+	goals = {
+		{ t = "currency", currency = 1792, amount = 7000,
+			currencyName = "Honor Points" } } }
+{ title = "Reach rank 4", goals = {
+	{ t = "pvprank", pvpRank = 4 } } }
+```
+
 ## Import strings
 
 One compiled guide as one line of text, for a player to paste under Polestar's
@@ -1146,8 +1186,10 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   format 11 (a goal's `either`, an objective goal's `upto`, the `buff`,
   `deposit` and `equip` goals, a `rep` goal's `points`, the `rep`, `buff`,
   `equipped` and `indoors` when predicates) by 0.4.1 and later, format 12
-  (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, and format 13
-  (the `way` goal and when predicate) by 0.4.5 and later.
+  (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, format 13
+  (the `way` goal and when predicate) by 0.4.5 and later, and format 14
+  (the currency and PvP-rank goals and predicates), currently marked as requiring
+  0.5.1 pending maintainer confirmation.
 - A pack in a format this Polestar does not read registers nothing; the
   Community guides page shows it as `too-new` with "Needs Polestar <version> or
   newer." (rule 5).

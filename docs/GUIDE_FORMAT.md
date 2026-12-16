@@ -175,6 +175,8 @@ A step must contain at least one goal.
 | `vendor` | `[npcId]` or `nearest` | Sell junk / repair; `nearest` picks the closest own-faction vendor. Done when that merchant's window opens during the step; for `nearest`, also any merchant who repairs within 250 yards of one of its vendors (the same town: Polestar 0.3.6). A `vendor <npcId>` (a mount vendor, say) counts only at that NPC. Beside other goals of the step it is a stop on the way, not work: the step is done once those are, sold or not (Polestar 0.3.5). A step of only `vendor` goals waits for the window. |
 | `level` | `<N>`, `<N>.<fraction>` or `<N>+<XP>` | Reach level N (grind if needed). `level 12.5` reaches halfway through level 12 and `level 12+2500` 2500 XP into it (converted to a share of the level with the 1.12 XP table): done at level 12 with that share of the level's XP, or at any later level, and the guide window reads "Reach level 12 (50%)" with the XP still to earn under it ("1,240 XP to go"; any `level` goal shows this). The XP bar's guide mark puts its tick at that share of the bar while the character is in that level. The share is kept to whole percent; one that rounds to 0% or 100% is an error (write `level 12` or `level 13`), as is XP past the level's total; `level 12.0` is plain level 12. A guide that uses either form is written in pack format 4 (see "Conditions checked during play"). `level 35 grind 686` names the mob the level is reached on (an npc id): the compiler places the goal at that mob's spawn areas (as a `kill`'s, without the alternatives), and the arrow leads to the nearest of them, not to a `goto` before it in the step, which only leads where the mob has no known spawns (the compiler warns). The step's text stays the author's (`-- grind on Lashtail Raptor`). |
 | `money` | `<amount>` | Hold that much money: copper (`money 350`) or `1g50s` / `7s` / `25c`. Done once the bags hold it, and it stays done for the rest of its step if the money is spent before the step's other goals are done; the guide window reads "Have at least 1s 50c". For "loot until you can afford it"; pack format 5. |
+| `currency` | `<currencyId> <amount> "<Name>" [for item <itemId>]` | Hold that much of a spendable currency. Without `for item`, the goal follows the live balance and can reopen if the player spends it before the step is complete. With `for item`, it stays complete after the linked item is acquired (in the bags, bank or equipped); before that, spending the currency can reopen the goal. If Polestar cannot read the balance, the player can tick the goal manually. Pack format 14. |
+| `pvprank` | `<rank>` | Reach a PvP rank (1-14; current rank 0 is valid progress). The guide window shows current rank and progress toward the next rank in Rank Points (RP); its tooltip also shows total RP when available, the weekly rank ceiling and whether the weekly cap is reached. RP and cap data are informational: the goal completes only when current rank reaches the target. If rank is readable but RP or cap data is not, the rank goal still tracks; if rank is unreadable, the player can tick it manually. Pack format 14. |
 | `wait` | `<seconds>` | A countdown in the step: `wait 30 "the boat docks"`. It starts once every goal before it in the step is done and is done when the time is up (1 to 3600 seconds); the guide window shows the time left as a draining line. For a boat, an event or a speech to sit through. |
 | `task` | `"<text>"` | Something to do that Polestar cannot see (a logout skip, a tame, an emote): it holds the step until the player ticks it in the guide window; with `optional` it never holds it. Quotes optional when nothing follows the text. A task has a place with `@x,y` for the arrow. In an `along` step it never checks off (see "Along the way"). Pack format 5. |
 | `note` | `<text...>` | Informational line; never blocks. Quotes optional. |
@@ -289,6 +291,8 @@ step Back to Gornek
 |---|---|
 | `level<N`, `level<=N`, `level>N`, `level>=N` | the character's level compares so with N (1-60); `level` takes no `!`. N may be a point inside a level as for the `level` goal: `when level<12.5` holds below level 12 and in its first half |
 | `money<A`, `money<=A`, `money>A`, `money>=A` | the character's money compares so with A, written as for the `money` goal (`when money>=1s`: "only if you can afford it"); `money` takes no `!` |
+| `currency <id> <op> <amount>` | the readable balance for that currency compares with the amount; `<op>` is `<`, `<=`, `>` or `>=` (pack format 14) |
+| `pvprank<rank>`, `pvprank<=rank`, `pvprank>rank`, `pvprank>=rank` | the readable current PvP rank compares with the rank (0-14; pack format 14) |
 | `onquest <quest>[,<quest>...]` | any of the quests is in the log |
 | `complete <quest>` | the quest is in the log, ready to turn in |
 | `turnedin <quest>` | the quest is handed in |
@@ -312,9 +316,12 @@ step Back to Gornek
 | `indoors` | the character is indoors, as the game says it: in a cave, a mine or a building (`when indoors` for the step that leads back out). While the client cannot say, neither holds |
 | `group <quest>` | the player chose to do that group quest; `!group` holds when they chose to skip it. Until they answer, the route waits at the step and asks (see "Group quests" below); not on a `next` line or a `skipto` |
 
-`!` in front of any predicate but `level` turns it around: `!onquest 788`
-holds while the quest is not in the log, `!has 159 x5` while the bags hold
-fewer than five. Names can be quoted or bare.
+Where a predicate supports negation, `!` in front of it turns it around:
+`!onquest 788` holds while the quest is not in the log, `!has 159 x5` while
+the bags hold fewer than five. `level`, `money`, `currency` and `pvprank` do
+not take `!`. A currency or PvP-rank predicate does not hold when the client
+cannot provide a readable value; it does not treat an unknown value as zero.
+Names can be quoted or bare.
 
 **Once the route moves past a step, its outcome stays.** Polestar stores
 whether the step's `when` held at that moment (once the quest log can be

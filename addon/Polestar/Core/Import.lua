@@ -256,6 +256,8 @@ local GOAL = rec({
 	specs = LN,
 	-- A `way` goal's key (format 13).
 	way = S,
+	-- Spendable currency and current PvP rank (format 14).
+	currency = N, amount = N, currencyName = S, forItem = N, pvpRank = N,
 	objs = list(rec({ text = S, count = N })), startItem = N, startItemName = S, carriedTo = S,
 })
 -- A step's `when` predicates and a `next` option's (format 4; Guides.Validate checks each kind's keys).

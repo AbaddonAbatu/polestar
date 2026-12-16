@@ -759,6 +759,23 @@ GF.Part(function(GF)
 			local right = string.format("%s%d/%d", p.label and (p.label .. "  ") or "", p.cur or 0, p.max)
 			if goal.standingName then right = right .. "  \226\128\186  " .. goal.standingName end
 			lines[#lines + 1] = { left = L["Reputation"], right = right }
+		elseif type(p) == "table" and p.kind == "pvprank" then
+			if type(p.rankPoints) == "number" then
+				local right = tostring(p.rankPoints) .. " RP"
+				if type(p.rankPointsThreshold) == "number" then
+					right = string.format("%d/%d RP (%d remaining)", p.rankPoints, p.rankPointsThreshold, p.rankPointsRemaining or 0)
+				end
+				lines[#lines + 1] = { left = L["Rank Points"], right = right }
+			end
+			if type(p.totalRankPoints) == "number" then
+				lines[#lines + 1] = { left = L["Total Rank Points"], right = tostring(p.totalRankPoints) }
+			end
+			if type(p.weeklyRankCeiling) == "number" then
+				lines[#lines + 1] = { left = L["Weekly rank ceiling"], right = tostring(p.weeklyRankCeiling) }
+			end
+			if type(p.weeklyCapped) == "boolean" then
+				lines[#lines + 1] = { left = L["Weekly cap"], right = p.weeklyCapped and L["Reached"] or L["Not reached"] }
+			end
 		else
 			local text = UI.GoalProgress(goal)
 			if text then lines[#lines + 1] = { left = L["Progress"], right = text } end
