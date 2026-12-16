@@ -13474,6 +13474,22 @@ ns.RegisterEvent("TAXIMAP_CLOSED", function()
 	if k and Own.knownFlights() ~= k.flights then Own.trainPicks = false end
 end)
 
+-- Keep the route pick cached, but check the trainers within a few steps
+-- of the player against the live position. Several towns can share one map.
+function Own.trainerAtHand(pick, preferred)
+	if ns.Hidden() or Compat().IsOnTaxi() then return nil end
+	local here = ns.PlayerPoint()
+	if not here then return nil end
+	local best, seconds = nil, 3 -- about 21 yards
+	for _, candidate in ipairs(pick.list) do
+		if candidate.map == here.map and pick.tier[candidate] == pick.tier[preferred] then
+			local cost = ns.DirectTravelCost(here, candidate)
+			if cost and cost < seconds then best, seconds = candidate, cost end
+		end
+	end
+	return best
+end
+
 -- The best class trainer for the character from where they stand, or nil;
 -- its npcName in the client's language where Names has it. `onRoute`: the one
 -- that costs the least detour on the guide's route instead, when it has one.
@@ -13482,7 +13498,7 @@ function Engine.NearestClassTrainer(onRoute)
 	if not player then refreshPlayer() end
 	local p = pickFor(classTrainers)
 	local t = p.list[p.i]
-	if onRoute and t then t = Own.trainerOnRouteKept(p.list, p.tier) or t end
+	if onRoute and t then t = Own.trainerAtHand(p, t) or Own.trainerOnRouteKept(p.list, p.tier) or t end
 	if t then
 		t.npcEnglish = t.npcEnglish or t.npcName
 		t.npcName = ns.Names.Npc(t.npc) or t.npcEnglish
