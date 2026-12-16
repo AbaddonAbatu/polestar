@@ -87,7 +87,7 @@ return {
 	-- Step 17: Calandrath
 	-- {skill:185} Cooking · {npc:15174} Calandrath
 	-- was: ["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper you just bound with, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "{skill:185}达到285或更高时可做。刚才帮你绑定炉石的旅店老板{npc:15174}想打听暮光之锤的沙虫食谱。烹饪书在要塞西边的前哨站，本指南稍后会去那里。"
-	["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "",
+	["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "{skill:185}达到285点后，可找旅店老板{npc:15174}接任务，打听暮光之锤的沙虫食谱。烹饪书就在要塞西边的哨站，本篇指南稍后会带你去那里。",
 
 	-- Step 18: Silithus: kill these as you meet them
 	-- {zone:1451} Silithus

@@ -16,26 +16,26 @@ return {
 
 	-- Step 2: Shroud of the Winter Wilds
 	-- {area:2256} Darkwhisper Gorge · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew · {area:2255} Everlook · {zone:1452} Winterspring · {area:616} Mount Hyjal
-	["{area:2256} is lined with level 57-61 elite demons. Take {quest:92859} from {npc:11188} in {area:2255} — it rewards three Potions of Winterspring Shrouding, which shrink enemies' detection range in {zone:1452} while mounted so you can cross into {area:616} safely (skip this step if you plan to stealth or take a summon)."] = "",
+	["{area:2256} is lined with level 57-61 elite demons. Take {quest:92859} from {npc:11188} in {area:2255} — it rewards three Potions of Winterspring Shrouding, which shrink enemies' detection range in {zone:1452} while mounted so you can cross into {area:616} safely (skip this step if you plan to stealth or take a summon)."] = "{area:2256}沿途都是57-61级的精英恶魔。在{area:2255}找{npc:11188}接取“{quest:92859}”，完成后可获得3瓶冬泉隐遁药水。在{zone:1452}，药水能缩小敌人的警戒范围，骑乘时也有效，让你安全进入{area:616}。打算潜行过去或让人拉你过去的话，可以跳过这一步。",
 
 	-- Step 3: Chimaera Fur and Owl Feathers
-	["Chimaera Fur and Owl Feathers"] = "",
+	["Chimaera Fur and Owl Feathers"] = "奇美拉的皮毛和巨枭的羽毛",
 	-- {item:281241} Chillwind Chimaera Fur · {area:2255} Everlook
 	-- plural, as words: Chillwind Chimaeras = {npc:7448} Chillwind Chimaera · Winterspring Owl Feathers = {item:281242} Winterspring Owl Feather · Winterspring Owls = {npc:7455} Winterspring Owl
-	["Collect five {item:281241} from Chillwind Chimaeras around {area:2255} and five Winterspring Owl Feathers from Winterspring Owls just west of town."] = "",
+	["Collect five {item:281241} from Chillwind Chimaeras around {area:2255} and five Winterspring Owl Feathers from Winterspring Owls just west of town."] = "在{area:2255}附近击杀冰风奇美拉，收集5份{item:281241}。再到镇子西边击杀冬泉巨枭，收集5根冬泉巨枭的羽毛。",
 
 	-- Step 4: Evie Whirlbrew: Shroud of the Winter Wilds
 	-- {npc:11188} Evie Whirlbrew · {area:2255} Everlook · {area:2256} Darkwhisper Gorge
-	["Hand the fur and feathers to {npc:11188} in {area:2255} for three Potions of Winterspring Shrouding. Save them for the mouth of {area:2256} next."] = "",
+	["Hand the fur and feathers to {npc:11188} in {area:2255} for three Potions of Winterspring Shrouding. Save them for the mouth of {area:2256} next."] = "把皮毛和羽毛交给{area:2255}的{npc:11188}，换取3瓶冬泉隐遁药水。留到接下来抵达{area:2256}入口时再用。",
 	-- {npc:11188} Evie Whirlbrew · {item:281234} Potion of Winterspring Shrouding
-	["{npc:11188}: rewards 3x {item:281234} (281234)"] = "",
+	["{npc:11188}: rewards 3x {item:281234} (281234)"] = "{npc:11188}奖励{item:281234}×3（281234）",
 
 	-- Step 5: Ride to Darkwhisper Gorge
 	-- {area:2256} Darkwhisper Gorge
-	["Ride to {area:2256}"] = "",
+	["Ride to {area:2256}"] = "前往{area:2256}",
 	-- {area:2249} Frostwhisper Gorge · {area:2256} Darkwhisper Gorge
 	-- plural, as words: Frostmaul Giants = {npc:7428} Frostmaul Giant
-	["Ride south down the road through {area:2249} to the mouth of {area:2256}. Frostmaul Giants and Preservers (59-60, elite) flank the road through {area:2249}: stay on the road and keep moving."] = "",
+	["Ride south down the road through {area:2249} to the mouth of {area:2256}. Frostmaul Giants and Preservers (59-60, elite) flank the road through {area:2249}: stay on the road and keep moving."] = "沿路向南穿过{area:2249}，到达{area:2256}入口。{area:2249}的道路两旁有霜槌巨人和霜槌保卫者（59-60级精英），沿大路走，别停留。",
 	-- {area:2249} Frostwhisper Gorge
 	["The road through {area:2249}"] = "穿过{area:2249}的道路",
 	-- {area:2256} Darkwhisper Gorge
@@ -43,14 +43,14 @@ return {
 
 	-- Step 6: Winterspring Shroud
 	-- {area:2256} Darkwhisper Gorge · {zone:1452} Winterspring
-	["Best timed right here at the mouth of {area:2256}: the shroud lasts 10 minutes in {zone:1452} and works while mounted, shrinking enemies' detection range rather than giving full invisibility. Dismiss your pet first (pets do not get the shroud and will pull the elites), and still steer clear of patrols."] = "",
+	["Best timed right here at the mouth of {area:2256}: the shroud lasts 10 minutes in {zone:1452} and works while mounted, shrinking enemies' detection range rather than giving full invisibility. Dismiss your pet first (pets do not get the shroud and will pull the elites), and still steer clear of patrols."] = "最好就在{area:2256}入口喝药。效果在{zone:1452}持续10分钟，骑乘时也有效。药水只能缩小敌人的警戒范围，无法让你完全隐形。先解散宠物，宠物不会获得药水效果，容易引到精英怪。沿途仍要避开巡逻怪。",
 
 	-- Step 7: Into Mount Hyjal
 	-- {area:616} Mount Hyjal
 	["Into {area:616}"] = "进入{area:616}",
 	-- {area:2256} Darkwhisper Gorge · {npc:10201} Lady Hederine · {spell:1310655} Winterspring Shroud · {area:616} Mount Hyjal · {npc:11188} Evie Whirlbrew · {area:2255} Everlook · {quest:92859} Shroud of the Winter Wilds
 	-- plural, as words: Hederine Slayers = {npc:7463} Hederine Slayer
-	["Careful: Hederine Slayers, Initiates and Manastalkers (57-58, elite) line {area:2256} from its mouth to the zone line, with {npc:10201} (61) on its east side. With {spell:1310655} active (or stealth), follow the arrows' line straight through the western tunnel into {area:616} and give patrols room. If you already spent all three potions, {npc:11188} in {area:2255} offers a repeatable turn-in of {quest:92859} for more."] = "",
+	["Careful: Hederine Slayers, Initiates and Manastalkers (57-58, elite) line {area:2256} from its mouth to the zone line, with {npc:10201} (61) on its east side. With {spell:1310655} active (or stealth), follow the arrows' line straight through the western tunnel into {area:616} and give patrols room. If you already spent all three potions, {npc:11188} in {area:2255} offers a repeatable turn-in of {quest:92859} for more."] = "小心，从{area:2256}入口到区域交界处，沿途都有赫达琳屠杀者、赫达琳新兵和赫达琳魔行者（57-58级精英），东侧还有{npc:10201}（61级）。趁{spell:1310655}生效时或在潜行状态下，跟着箭头穿过西边的隧道，直达{area:616}，注意避开巡逻怪。3瓶药水都用完了，可以回{area:2255}找{npc:11188}重复交“{quest:92859}”补充。",
 	["Turn west here"] = "在这里转向西边",
 
 	-- Step 8: The road in
@@ -775,7 +775,7 @@ return {
 
 	-- Step 177: Fly to Everlook
 	-- {area:2255} Everlook · {npc:41861} Fayran Elthas
-	["Hearth back to {area:2255} (still bound from the start of this guide), or fly there with {npc:41861}."] = "",
+	["Hearth back to {area:2255} (still bound from the start of this guide), or fly there with {npc:41861}."] = "用炉石返回{area:2255}（本篇指南开始时绑定的地点），也可以找{npc:41861}飞过去。",
 
 	-- Step 178: Innkeeper Vizzie
 	-- {npc:11118} Innkeeper Vizzie · {area:2255} Everlook · {zone:1452} Winterspring
