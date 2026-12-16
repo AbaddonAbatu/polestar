@@ -322,11 +322,9 @@ fn stormwind_the_walk_from_old_town_to_the_flight_master_is_found_both_ways_and_
 // #540 (EpicTibbles), Teldrassil, Alliance: from 1438 42.10,56.59 to The Sleeping Druid at Ban'ethil Barrow
 // Den (44.94,61.59) the arrow led up the hill in front of the player, which they could not climb. The client's
 // terrain there rises from 1364 to 1403 yd in the first 40 yd at 51 to 62 degrees, and the walk goes straight
-// up it (and up two more faces past it, 56 to 61 degrees). Open: on the grid, nothing joins the ground below to
-// the Barrow Den's hilltop but faces over 50 degrees, so the pack opens the gentlest of them as the only way
-// up; whether the client walks them is #98's.
+// up it if it chooses the hilltop over Oben. The pin has no height. Oben stands
+// down in the den at 1280.4 yd, beneath an outdoor surface at about 1460 yd.
 #[test]
-#[ignore = "open: the maps still climb the face (#98)"]
 fn teldrassil_the_walk_from_42_10_56_59_to_the_sleeping_druid_does_not_climb_the_face_in_front_of_the_player_540() {
 	forge_addontest::needs!("map-frames.json");
 	let from = world(1438, 42.1, 56.59);
@@ -336,6 +334,7 @@ fn teldrassil_the_walk_from_42_10_56_59_to_the_sleeping_druid_does_not_climb_the
 	let pts = points(&got);
 	let last = pts[pts.len() - 1];
 	assert!((last.0 - to.x).hypot(last.1 - to.y) < 10.0, "to The Sleeping Druid");
+	assert!((last.2.expect("the walk chose a floor") - 1280.4).abs() < 2.0, "Oben's floor, got {last:?}");
 	// The face's middle: the ground at 1380 yd, its triangles 53 to 56 degrees.
 	let face = world(1438, 42.22, 56.29);
 	let off = off_path(&pts, face);

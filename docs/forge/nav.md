@@ -777,8 +777,10 @@ import: one command, `tools/nav/repack.sh`, with `--check` to repack and check t
 - Spawn heights where floors overlap (`pack/spawns.rs`, Shortest Path Forever v1.30's rule): every NPC spawn and
   every spawn of an object a quest starts at, ends at or names (`data/forever/spawnz.json`, `quests.json`) whose
   surface has another more than 10 yd above or below within a cell gets its height in the maps' `spawn` field (per
-  cluster "x y z ..." in whole yards; `spawnHeights` in PACK.json); `Routing/Path.lua` walks a goal without a height
-  within 8 yd of one to that spawn's floor first. On with `--spawns on` (off by default until measured).
+  cluster "x y z ..." in whole yards, `spawnHeights` in PACK.json). The release repack enables `--spawns on`.
+  For a goal without a height, `Routing/Path.lua` tries that floor only when all entries within 1.5 yd agree,
+  the goal cell has a floor within one yard of the height and there is a separate floor. An incomplete approach
+  falls back to the original search. A supplied destination height always takes precedence.
 - `--dir` is the grid (format 4: it needs each surface's slope), `--layers` the ground layers
   (default `data/local/nav-layers`, below), `--out` the addon folder (default `addon/Polestar_Nav`),
   `--cells` the cells per ADT tile (default 128, 4.17 yd), `--date` the date in the generated headers

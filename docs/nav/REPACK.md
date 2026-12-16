@@ -13,10 +13,10 @@ Both take a few minutes and as much memory as `forge nav pack --leffe` (run them
 
 ## The steps
 
-1. **`forge nav pack --leffe --ledges on`** ([docs/forge/nav.md](../forge/nav.md), "The walking maps"): the checkout's forge
+1. **`forge nav pack --leffe --ledges on --spawns on`** ([docs/forge/nav.md](../forge/nav.md), "The walking maps"): the checkout's forge
    with its grid joins and cuts (`rust/crates/forge-nav/src/pack/joins.json`, compiled in), on the grid, the ground
    layers, Leffe's navigation maps and the data build below, at the cells and date of the checkout's `PACK.json`
-   (`--date` for a repack with new inputs).
+   (`--date` for a repack with new inputs). Include NPC and quest object heights where the map has overlapping floors.
 2. **The graft** (`tools/lib/nav/repack.js graft`): 0.4.2's shipped maps carry layers a plain pack does not make:
    the detail lanes (`detailLanes`, walking corridors) at the end of `Nav0.lua` and `Nav1.lua`, the rope bridges in
    `Chokepoints.lua`, and the ground pages of local walks at the end of each map's first part. Each layer goes
@@ -55,7 +55,7 @@ line) say where each one is kept.
 | `NAV_GRID` | The navigation grid (format 4, client build 70532: the tiles of the legs bake's grid) with the walk graphs `forge nav prepare` builds, which the grid joins are routed on |
 | `NAV_LEFFE` | Leffe's navigation maps (his format-4 `Nav` folder or the folder holding it): the maps of the legs bake |
 | `NAV_LAYERS` | The ground layers (`forge nav layers`: `roads/` and `hubs.json`) |
-| `NAV_DATA` | The data build the maps are packed with: `forever/` (zones, map frames, travel, spawns) and `sources/wago/<build>/AreaTable.csv` |
+| `NAV_DATA` | The data build with `forever/` (zones, map frames, travel, spawns, quests) and `sources/wago/<build>/AreaTable.csv` |
 | `NAV_GRAFT_BASE` | 0.4.2's shipped maps with their layers and ground sidecars (`Polestar_Nav`, `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor`) |
 | `NAV_GRAFT_PLAIN` | The plain `forge nav pack` those were made from (the same three folders) |
 

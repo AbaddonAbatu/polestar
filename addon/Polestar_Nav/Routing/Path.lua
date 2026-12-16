@@ -3351,16 +3351,18 @@ end
 
 -- The height of a spawn listed where floors overlap (maps format 5's spawn field, `forge nav pack`'s
 -- pack/spawns.rs: per cluster "x y z ..." in whole yards; ported from Shortest Path Forever v1.33.0's spawn heights,
--- his v1.30 Data/Heights.lua) within SPAWN_REACH yards of world (x, y): the nearest's. nil when none, or the map
+-- his v1.30 Data/Heights.lua) within SPAWN_REACH yards of world (x, y). Omit the hint on disagreement or when the map
 -- has no field. A cluster's list is read once (st.spawns[k]: a flat array x, y, z, ...; false for none).
-local SPAWN_REACH = 8
+-- Whole-yard coordinates can move a spawn toward a neighbouring pin.
+-- A height is a hint only where the pin itself also has distinct floors.
+local SPAWN_REACH = 1.5
 local function spawnHeight(st, x, y)
 	local D = st and st.D
 	if not (D and (D.spawn or (D.packed and D.packed.spawn))) then
 		return nil
 	end
 	st.spawns = st.spawns or {}
-	local best, bestD
+	local best
 	local C, cs = st.C, st.cs
 	-- The clusters of the four corners of the reach square: the point's own, and those within SPAWN_REACH of it.
 	local done = {}
@@ -3385,15 +3387,24 @@ local function spawnHeight(st, x, y)
 				if list then
 					for i = 1, #list - 2, 3 do
 						local d = (list[i] - x) ^ 2 + (list[i + 1] - y) ^ 2
-						if d <= SPAWN_REACH * SPAWN_REACH and (not bestD or d < bestD) then
-							best, bestD = list[i + 2], d
+						if d <= SPAWN_REACH * SPAWN_REACH then
+							local z = list[i + 2]
+							if best and best ~= z then return nil end
+							best = z
 						end
 					end
 				end
 			end
 		end
 	end
-	return best
+	if best then
+		local near, other
+		for _, z in ipairs(heightsAt(st, x, y)) do
+			if abs(z - best) <= 1 then near = true end
+			if abs(z - best) > ARRIVE then other = true end
+		end
+		if near and other then return best end
+	end
 end
 
 -- A point asked at a height with a reach (`reach` yards: Nav/Walk.lua inside the capitals, where a walk asked again
@@ -3543,9 +3554,13 @@ local function coarseAny(job)
 		local sz = spawnHeight(State(map), to.x, to.y)
 		if sz then
 			local p, c = run(map, from, { x = to.x, y = to.y, z = sz, map = to.map }, job.waterWalking, job.costOnly, job.profile, job, job.style, job.danger)
-			if p then
+			if p and not job.endMiss and not job.reached then
 				return p, c
 			end
+			-- A partial approach belongs to the inferred floor. Discard its
+			-- endpoint before trying the original goal without a height.
+			job.collapsed, job.reached, job.endFloor, job.endMiss, job.approachNode = nil, nil, nil, nil, nil
+			job.yards, job.hubs, job.avoided = nil, nil, nil
 		end
 	end
 	local points, cost = run(map, from, to, job.waterWalking, job.costOnly, job.profile, job, job.style, job.danger)

@@ -100,3 +100,37 @@ test('an extra checked step onto a cell centre keeps the passage entrance', () =
 	`);
 	assert.deepEqual(flags, [true, true, true, true]);
 });
+
+// The hall and the roof share a map cell. Only the hall connects to the start.
+function hallGoal(spawns, z = 'nil') {
+	return walk(`
+		Polestar = {Nav = {danger = {Blocked = function() end}}}
+		local goal = at(10.5, 4.5, ${z})
+		local x,y = math.floor(goal.x+.5),math.floor(goal.y+.5)
+		local function spawn(dx, dz) return (x+dx).." "..y.." "..dz end
+		PolestarPathData[0].spawn = {[1] = ${spawns}}
+		local line, reason, _, job = P.FindSync(0, at(2.5, 4.5, 500), goal, {profile="Alliance", walkLevel=60})
+		assert(line, reason)
+		emit({line[#line].z or false, job.reached and true or false, job.walkChecked or false})
+	`);
+}
+
+test('an unmarked pin right at a spawn can use its floor under a roof', () => {
+	assert.deepEqual(hallGoal('spawn(0,500)'), [500, false, true]);
+	assert.deepEqual(hallGoal('spawn(0,500).." "..spawn(0,500)'), [500, false, true]);
+});
+
+test('two levels of spawns by the same pin do not choose a floor in either order', () => {
+	assert.deepEqual(hallGoal('spawn(0,500).." "..spawn(0,560)'), [false, false, true]);
+	assert.deepEqual(hallGoal('spawn(0,560).." "..spawn(0,500)'), [false, false, true]);
+});
+
+test('a nearby NPC or a height missing at the pin leaves its floor open', () => {
+	assert.deepEqual(hallGoal('spawn(4,500)'), [false, false, true]);
+	assert.deepEqual(hallGoal('spawn(0,504)'), [false, false, true]);
+});
+
+test('a failed attempt at an inferred floor leaves no partial walk and an explicit height always wins', () => {
+	assert.deepEqual(hallGoal('spawn(0,560)'), [false, false, true]);
+	assert.deepEqual(hallGoal('spawn(0,560)', '500'), [500, false, true]);
+});
