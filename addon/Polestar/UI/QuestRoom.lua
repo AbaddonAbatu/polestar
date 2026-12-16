@@ -60,6 +60,7 @@ local shownQuests = {}  -- ordered quest ids currently shown in tidy mode
 -- What a quest's hand-in status means for the player.
 local WHY = {
 	missed = L["The route passed its hand-in"],
+	passed = L["Passed by the guide: its condition did not hold when you got there"],
 	skipped = L["You skipped its hand-in"],
 	unplanned = L["Not handed in on this route"],
 	grey = L["Grey: no XP any more"],
