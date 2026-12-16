@@ -2994,7 +2994,6 @@ fn a_book_a_later_hand_in_still_asks_for_holds_the_route_behind_later_quest_work
 	assert_eq!(state("MAGE", ""), json!([4, 4]));
 }
 
-<<<<<<< HEAD
 // #6552 (Donkeyman, Tirisfal Glades Samuel's Remains): an untied collect feeding a later quest `use` sat behind quest
 // work completed further on (The Scarlet Crusade handed in), so placement treated it as soft, latched it, and advanced
 // to Marla's Grave with the item missing and the arrow pointing at the grave. Like Own.owedToHandIn (#5055), an untied
@@ -3109,7 +3108,7 @@ fn hand_in_goals_follow_replaced_steps_and_nil_quest_guards_stay_safe_6551() {
 		shifted.steps = {
 			orig.steps[1],
 			orig.steps[2],
-			{ title = "Filler", goals = { { t = "goto", map = 1432, x = 36, y = 47 }, { t = "goto", map = 1432, x = 37, y = 48 } } },
+			{ title = "Filler", only = { classes = { "DRUID" } }, goals = { { t = "goto", map = 1432, x = 36, y = 47 }, { t = "goto", map = 1432, x = 37, y = 48 } } },
 			orig.steps[3],
 			orig.steps[4],
 		}

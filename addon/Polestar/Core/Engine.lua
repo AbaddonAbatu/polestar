@@ -21433,21 +21433,6 @@ ns.On("GATHER_UP_CHANGED", function()
 	end
 end)
 
-ns.On("GUIDE_REPLACED", function(id)
-	local g = Guides.Get(id)
-	for _, def in ipairs({ g, g and g.base }) do
-		local steps = def and rawget(def, "steps")
-		if type(steps) == "table" then
-			Own.handInGoalsFor[steps] = nil
-			for _, step in ipairs(steps) do
-				for _, goal in ipairs(step.goals or NONE) do
-					Own.handInsFor[goal] = nil
-				end
-			end
-		end
-	end
-end)
-
 -- A skill opened or closed a kind of node: the candidates again, the spots turned away forgotten (their numbers
 -- change).
 ns.On("GATHER_CHANGED", function()
@@ -24243,21 +24228,6 @@ ns.RegisterEvent("QUEST_ACCEPTED", function(_, a, b)
 	for _, marks in pairs(ns.CharState().manual) do
 		for key, mark in pairs(marks) do
 			if mark == cast then marks[key] = nil end
-		end
-	end
-end)
-
-ns.On("GUIDE_REPLACED", function(id)
-	local g = Guides.Get(id)
-	for _, def in ipairs({ g, g and g.base }) do
-		local steps = def and rawget(def, "steps")
-		if type(steps) == "table" then
-			Own.handInGoalsFor[steps] = nil
-			for _, step in ipairs(steps) do
-				for _, goal in ipairs(step.goals or NONE) do
-					Own.handInsFor[goal] = nil
-				end
-			end
 		end
 	end
 end)
