@@ -4435,6 +4435,58 @@ fn narrow_passages_keep_the_walk_on_the_clear_side_of_the_wall() {
 	assert_eq!(out, serde_json::json!([true, true, true]));
 }
 
+/// At the side entrance to Orgrimmar, two long walks in the same
+/// direction are offset by one cell. Cutting across the short link
+/// sent a walker back to the corner when the far line closed again.
+#[test]
+fn narrow_passages_keep_both_corners_on_the_way_into_orgrimmar() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local P, F = Polestar_NavEngine, N.follow
+		local function sight(x,y,X,Y,Z,z) return P.Sight(1,x,y,z,X,Y,Z,"Horde") end
+		local function reach(x,y,X,Y,z) return P.Sight(1,x,y,z,X,Y,nil,"Horde",true) end
+		local function walk(a)
+			local b = {x=1622.9166666667,y=-4160.4166666667,z=44,reach=10}
+			local line,why,_,job = P.FindSync(1,a,b,{profile="Horde",walkLevel=60})
+			assert(line and job.walkChecked,tostring(why))
+			local xs,ys,zs,left = {covered={}},{},{},{}
+			for i,p in ipairs(line) do
+				xs[i],ys[i],zs[i],xs.covered[i] = p.x,p.y,p.z,p.covered
+			end
+			local n = F.Smooth(xs,ys,zs,#line,sight,true)
+			left[n] = 0
+			for i=n-1,1,-1 do
+				left[i] = left[i+1]+math.sqrt((xs[i]-xs[i+1])^2+(ys[i]-ys[i+1])^2)
+			end
+			local state,x,y = {},a.x,a.y
+			F.Reset(state)
+			F.Mark(xs,ys,zs,left,n,state)
+			local dx,dy,turns = nil,nil,0
+			for i=1,130 do
+				local u,v = F.Step(xs,ys,zs,left,n,state,x,y,nil,50,sight,true,reach)
+				assert(u and v)
+				local p,q = u-x,v-y
+				local d = math.sqrt(p*p+q*q)
+				if d>=1 then
+					if dx and dx*p+dy*q < -.8660254*d then turns = turns+1 end
+					dx,dy = p/d,q/d
+				end
+				if d>0 then
+					local s = math.min(1.4,d)/d
+					x,y = x+p*s,y+q*s
+				end
+			end
+			assert(y < -3890)
+			return turns
+		end
+		emit({walk({x=1554.6289846151,y=-3848.9396086698,z=48}),
+			walk({x=1547.6324238883,y=-3848.8802153223,z=44})})"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([0, 0]));
+}
+
 /// An approach that misses a ramp takes the same alternative in a batch
 /// with a ceiling or a per-destination budget as in a stand-alone search.
 #[test]

@@ -5648,20 +5648,40 @@ end
 -- zone updates and new walking prices while the same exit is ahead.
 function Travel.KeepPass(old, i, fresh, target, pc, px, py, entering)
 	local cur, nextWalk = old and old[i], fresh and fresh[1]
-	if not (cur and cur.kind == "walk" and cur.crossing and legsFor == target
-		and nextWalk and nextWalk.kind == "walk" and not nextWalk.crossing and pc == cur.to.c) then return false end
+	if not (cur and cur.kind == "walk" and legsFor == target
+		and nextWalk and nextWalk.kind == "walk" and pc == cur.to.c) then return false end
+	local last, goal = old[#old].to, fresh[#fresh].to
+	if not last or not samePoint(last, goal) or last.z ~= goal.z then return false end
+	-- A fresh plan drops the approach inside the bank's radius. If the
+	-- same crossing and onward walk remain, finish the turn onto it
+	-- under the same conditions as an uninterrupted walk.
+	if not cur.crossing then
+		local pass = old[i+1]
+		if not (cur.waypoint and not cur.parent and pass and nextWalk.crossing
+			and pass.crossing == nextWalk.crossing and pass.side == nextWalk.side
+			and samePoint(cur.to, nextWalk.from) and cur.to.z == nextWalk.from.z
+			and pass.to.z == nextWalk.to.z and sameWay(fresh, 1, old, i+1)) then return false end
+		local reach = cur.radius or REACH
+		local d = yards(pc, px, py, cur.to.c, cur.to.wx, cur.to.wy)
+		return d > FLAT_ARRIVE and d <= reach and Travel.KeepBank(Nav.walk, pc, px, py, cur.to, pass, reach)
+			and not Travel.RefusedTail(old, i, pc, px, py)
+	end
+	if nextWalk.crossing then return false end
 	local sameExit = nextWalk.passes == cur.crossing and nextWalk.passSide == cur.side
 		and samePoint(cur.to, nextWalk.to) and cur.to.z == nextWalk.to.z
+	-- A successful near walk is tied to its start. The player can be
+	-- well past that spot by the time the map changes under a bridge.
+	local request = nearWalk.tried
+	local moved = nearWalk.ok and request and request.c == pc
+		and (request.x - px)^2 + (request.y - py)^2 > REACH^2
 	if not sameExit then
 		-- Inside the exit radius the planner can drop the first walk.
 		-- A price from the exit covers only the next leg. A measured
 		-- shortcut from the player, or a new itinerary, still wins.
 		local fromExit = samePoint(cur.to, nextWalk.from) and cur.to.z == nextWalk.from.z
-		if nextWalk.handmade or nextWalk.corpseGround or nextWalk.interiorMouth or nearWalk.ok
+		if nextWalk.handmade or nextWalk.corpseGround or nextWalk.interiorMouth or (nearWalk.ok and not moved)
 			or (nextWalk.engine and not fromExit) or not sameWay(fresh, 1, old, i + 1) then return false end
 	end
-	local last, goal = old[#old].to, fresh[#fresh].to
-	if not last or not samePoint(last, goal) or last.z ~= goal.z then return false end
 	local W, to = Nav.walk, cur.to
 	if not (W and W.checkedOnly == "crossing" and W.Progress and W.CheckedAt
 		and W.CheckedAt(pc, to.wx, to.wy, to.z)) then return false end
@@ -5671,8 +5691,25 @@ function Travel.KeepPass(old, i, fresh, target, pc, px, py, entering)
 	if entering and (not along or along <= REACH) then return false end
 	if not off or off > keep.OFF or Travel.RefusedTail(old, i, pc, px, py) then return false end
 	if sameExit then return sameWay(fresh, 2, old, i + 1) end
-	local left = covered and (pending or W.LiveLeft and W.LiveLeft(pc, to.wx, to.wy, to.z))
+	local left = pending or W.LiveLeft and W.LiveLeft(pc, to.wx, to.wy, to.z)
 	if not left or left <= REACH then return false end
+	if not covered or moved then
+		-- An open crossing needs more than an exit in the right direction.
+		-- Require both measured walks, still following a short way through
+		-- the pass, and a total close to the straight distance. Inside the
+		-- normal handoff range let the new plan choose the way out.
+		local onward = old[i+1]
+		if #fresh ~= 1 or nextWalk.engine or #old ~= i+1 or onward.kind ~= "walk"
+			or onward.engine ~= "path" or not W.LegPath or not along or along <= REACH
+			or off >= REACH or left <= 2*REACH then return false end
+		local span = yards(pc, px, py, to.c, to.wx, to.wy)
+		if left > 1.2*span then return false end
+		local rest, _, checked = W.LegPath(onward.from, onward.to)
+		if not checked or not rest then return false end
+		local direct = yards(pc, px, py, last.c, last.wx, last.wy)
+		local margin = moved and left < keep.AHEAD and .2 or .1
+		return left + rest <= direct + math.min(keep.AHEAD, direct * margin)
+	end
 	if left >= keep.AHEAD then return true end
 	-- Match the last bend held by Aim, even across a map change.
 	local d = yards(pc, px, py, to.c, to.wx, to.wy)

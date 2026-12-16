@@ -1746,6 +1746,29 @@ local function markPassages(st, P, keep, points)
 	end
 end
 
+-- Two long straights can be offset by just one cell at a gate. If the
+-- short step turns sharply at both ends, cutting across either corner
+-- can leave the walk on the wrong side of the opening.
+local function markOffsetTurns(line)
+	for i = 2, #line - 2 do
+		local u, a, b, v = line[i-1], line[i], line[i+1], line[i+2]
+		local x, y = b.x - a.x, b.y - a.y
+		local short = x*x + y*y
+		if short > 2^2 and short <= 6^2 and not (a.detail or b.detail)
+			and a.z and b.z and abs(a.z - b.z) <= 2 then
+			local ax, ay = a.x - u.x, a.y - u.y
+			local bx, by = v.x - b.x, v.y - b.y
+			local incoming, outgoing = ax*ax + ay*ay, bx*bx + by*by
+			if incoming > 6^2 and outgoing > 6^2 and ax*bx + ay*by > 0
+				and ax*x + ay*y <= .05*sqrt(short * incoming)
+				and x*bx + y*by <= .05*sqrt(short * outgoing) then
+				a.covered, b.covered = true, true
+			end
+		end
+		tick()
+	end
+end
+
 local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, danger)
 	markPassages(st, P, keep, points)
 	local line = Grid.groundLine(st, P, keep, points)
@@ -1815,6 +1838,9 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 			end
 			tick()
 		end
+	end
+	if points.wet == 0 and not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
+		markOffsetTurns(line)
 	end
 	job.yards = drawnYards
 	recordHubs(job, st.D.hubs, job.check and line or points, job.report or profile)

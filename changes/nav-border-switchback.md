@@ -10,3 +10,5 @@ section: players
 - Polestar follows the bends in long passes with a checked walking route,
   including North Gate Pass between Dun Morogh and Loch Modan. If combat
   held up a search for a nearby crossing, Polestar retries it afterward.
+- Polestar keeps the turn onto a bridge when the zone changes and follows
+  both corners of narrow entrances like the one into Orgrimmar.

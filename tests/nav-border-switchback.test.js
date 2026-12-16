@@ -210,7 +210,7 @@ test('a checked walk through North Gate Pass keeps its bends in both directions'
 
 // The two 30-yard approach circles overlap. From the bend on the
 // Stranglethorn bank, a straight line to the far end misses the bridge.
-function bridgeApproach(setup) {
+function bridgeApproach(setup, refresh = '') {
 	const [result] = replay(`
 		nav.faction, nav.level = "Alliance", 60
 		local p = {c=0, map=1434, wx=-11535.4, wy=-306.2, z=38}
@@ -233,6 +233,8 @@ function bridgeApproach(setup) {
 		p.wx,p.wy,p.z = -11363.3,-359.8,66
 		${setup}
 		T.Aim(0,p.wx,p.wy)
+		${refresh}
+		T.Aim(0,p.wx,p.wy)
 		local kept = T.CurrentLeg() == first
 		p.wx,p.wy = bank.wx,bank.wy
 		T.Aim(0,p.wx,p.wy)
@@ -243,6 +245,18 @@ function bridgeApproach(setup) {
 
 test('keep the measured turn onto a short bridge until the near bank', () => {
 	assert.deepEqual(bridgeApproach(''), [true, true]);
+});
+
+test('a map change, a new price and a periodic refresh all keep the turn onto the same bridge', () => {
+	for (const refresh of ['stub.fire("ZONE_CHANGED_NEW_AREA")', 'T.Remeasured()', 'stub.now=stub.now+60; T:Refresh()']) {
+		assert.deepEqual(bridgeApproach('', refresh), [true, true]);
+	}
+});
+
+test('a stale approach or a refused onward walk releases the near bank on refresh', () => {
+	for (const change of ['off=22', 'left=nil', 'checked=false', 'T.RefusedTail=function() return true end']) {
+		assert.deepEqual(bridgeApproach('', change + '; T.Remeasured()'), [false, false], change);
+	}
 });
 
 test('a straight approach, a missed path and an unchecked crossing still use the broad radius', () => {
@@ -501,6 +515,73 @@ test('a fresh straight estimate cannot undo a measured turn under a mountain', (
 			hold("away"),hold("interior"),hold("newfloor"),hold("refused"),hold("otherfloor"),hold("rerouted")})
 	`);
 	assert.deepEqual(result, [true, false, false, false, false, false, false, false, false, false, false]);
+});
+
+test('a map update midway over a bridge keeps a measured walk close to the straight distance', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 60
+		local p = {c=0, map=1417, wx=-2043.75, wy=-2464.583333, z=76}
+		nav.player = p
+		target = {c=0, map=1437, wx=-2714.583333, wy=-2493.75, z=70}
+		T.Replan()
+		local legs, W = assert(N.GetRoute()), N.walk
+		local pass, onward = legs[2], legs[3]
+		assert(pass and pass.crossing and onward and onward.kind=="walk")
+		p.map, p.wx, p.wy, p.z = 1437, -2366.747, -2497.093, 88
+		W.checkedOnly = "crossing"
+		local function hold(mode)
+			local direct = {kind="walk", from=p, to=onward.to}
+			onward.engine = mode=="estimate" and "cost" or "path"
+			onward.yards = mode=="long" and 520 or 249
+			if mode=="new" then direct.engine = "path" end
+			W.CheckedAt = function() return mode~="stale" end
+			W.Progress = function() return mode=="early" and 8 or 122, mode=="away" and 15 or 2.3, false end
+			W.LiveLeft = function() return mode=="backtrack" and 165 or 110.64 end
+			W.LegPath = function(a,b)
+				assert(a == onward.from and b == onward.to)
+				return onward.yards, nil, mode~="sketch"
+			end
+			W.Measured = function()
+				if mode=="refused" then return function() return false end end
+			end
+			return not not T.KeepPass(legs,2,{direct},target,0,p.wx,p.wy,true)
+		end
+		emit({hold("bridge"),hold("estimate"),hold("new"),hold("long"),hold("early"),hold("away"),
+			hold("stale"),hold("backtrack"),hold("refused"),hold("sketch")})
+	`);
+	assert.deepEqual(result, [true,false,false,false,false,false,false,false,false,false]);
+});
+
+test('a short walk measured before the last turn does not cancel a crossing from a later position', () => {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 60
+		local p = {c=1, map=1443, wx=-1997.916667, wy=2389.583333, z=52}
+		nav.player = p
+		target = {c=1, map=1444, wx=-2714.583333, wy=2318.75, z=68}
+		T.Replan()
+		local old, W = assert(N.GetRoute()), N.walk
+		local pass, onward = old[2], old[3]
+		assert(pass and pass.crossing and onward)
+		p.wx,p.wy,p.z=-2446.095079,2329.114706,116
+		T.Replan()
+		assert(#calls==1)
+		calls[1](302,p.wx,p.wy)
+		W.checkedOnly = "crossing"
+		W.CheckedAt = function() return true end
+		W.Progress = function() return 251,3.7,false end
+		W.LegPath = function() return onward.yards,nil,true end
+		local function hold(mode)
+			local direct = {kind="walk",from=p,to=onward.to}
+			onward.engine, onward.yards = "path", mode=="long" and 490 or 246
+			if mode=="price" then direct.engine="cost" end
+			W.LiveLeft = function() return mode=="here" and 69 or mode=="exit" and 18 or 41.05 end
+			return not not T.KeepPass(old,2,{direct},target,1,p.wx,p.wy)
+		end
+		local here = hold("here")
+		p.wx,p.wy,p.z=-2466.98907,2310.576596,122
+		emit({here,hold("moving"),hold("price"),hold("exit"),hold("long")})
+	`);
+	assert.deepEqual(result, [false,true,false,false,false]);
 });
 
 test('a checked pass keeps the last bend inside the broad exit radius', () => {
