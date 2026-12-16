@@ -859,10 +859,12 @@ end
 -- quest the character can never take is not theirs either (Own.barred).
 -- (Inline: the main chunk is at Lua's 200 locals.)
 local function goalApplies(goal)
-	if not Guides.Matches(goal.only, player) or Own.barred(goal) or Own.gone(goal) then return false end
+	-- (A goal without `only` is for everyone: Guides.Matches is not asked.)
+	if not (goal.only == nil or Guides.Matches(goal.only, player)) or Own.barred(goal) or Own.gone(goal) then return false end
 	-- An escort the player chose to skip (Own.escortChoice, #3439): its accept, work and hand-in are out.
 	if goal.quest and Own.escortChoice(goal.quest) and Own.groupAnswer(goal.quest) == "skip" then return false end
-	local related = Own.availabilityQuest(goal)
+	-- (A goal with a quest has no availability quest: Own.availabilityQuest is not asked.)
+	local related = not goal.quest and Own.availabilityQuest(goal)
 	if related and not goalApplies(related) then return false end
 	-- A purchase goes with the quests that ask for it (Own.boughtFor, #3458): one of them still the character's.
 	local fors = goal.t == "buy" and Own.boughtFor(goal)
@@ -3370,7 +3372,9 @@ function Own.chainBars(p, depth)
 	return not questDone(p) and not Compat().IsOnQuest(p) and Own.cannotTake(p, depth + 1)
 end
 function Own.barred(goal)
-	if not (guide and Own.otherStart(guide)) then return false end
+	-- Only a guide with a race list is another race's start (Guides.OtherStart).
+	local races = guide and guide.races
+	if type(races) ~= "table" or #races == 0 or not Own.otherStart(guide) then return false end
 	local q = goal.quest
 	if q then return Own.cannotTake(q) end
 	if not Own.SERVES[goal.t] then return false end
@@ -12106,7 +12110,10 @@ end
 -- Whether `step` (or `goal`) of the loaded guide is one an update passed.
 function Own.gone(x)
 	if not guide then return false end
-	local set = Own.goneOf()
+	-- The set the loaded guide's cache holds at this generation is read as Own.goneOf does.
+	local c = Own.goneCache[guide]
+	local set
+	if c and c.gen == Own.goneGen then set = c.set else set = Own.goneOf() end
 	return set and set[x] == true or false
 end
 
