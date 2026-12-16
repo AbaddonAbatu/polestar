@@ -183,7 +183,12 @@ function stub.worldWalk(q, folder)
 	local to = { x=q.to.x, y=q.to.y, z=q.to.z, map=q.c }
 	local D = N.danger
 	local danger = D.Table(q.level,D.ZoneAt(q.c,from.x,from.y),D.ZoneAt(q.c,to.x,to.y))
-	local line,price,_,job = Path.FindSync(q.c,from,to,{profile=q.faction,style="balanced",walkLevel=q.level,danger=danger})
+	-- Use Walk's prices on the way into or out of a hostile town.
+	-- Its streets cost the usual amount. Faction restrictions still apply.
+	local home = Path.HubAt and (Path.HubAt(q.c,from.x,from.y,q.faction) or Path.HubAt(q.c,to.x,to.y,q.faction))
+	local line,price,_,job = Path.FindSync(q.c,from,to,{
+		profile=q.faction, style="balanced", walkLevel=q.level, danger=danger, homeHub=home and true or nil,
+	})
 	local r = { id=q.id, state="refused", grid=folder and true or nil }
 	if line then
 		local last = line[#line]

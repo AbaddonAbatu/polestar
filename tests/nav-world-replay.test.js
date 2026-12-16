@@ -172,6 +172,26 @@ function zoneWalk(script) {
 	}).emitted.map((r) => r.motion);
 }
 
+test('a walk into or out of a hostile town uses its streets while keeping the faction policy', () => {
+	zoneWalk(`
+		local town
+		local P = Polestar_NavEngine
+		P.HubAt = function(map,x,y,team)
+			assert(map==1 and y==1 and team=="Alliance")
+			if x==town then return "camp" end
+		end
+		local calls = 0
+		P.FindSync = function(map,a,b,opts)
+			calls=calls+1
+			assert(opts.profile=="Alliance")
+			assert((not not opts.homeHub) == (town==0 or town==30))
+			return nil,"declined"
+		end
+		for _,x in ipairs({10,0,30,20}) do town=x; walk() end
+		assert(calls==4)
+	`);
+});
+
 test('world replay identifies each missing endpoint without choosing another map', () => {
 	const rows = zoneWalk(`
 		maps[0],maps[30]=nil,3
