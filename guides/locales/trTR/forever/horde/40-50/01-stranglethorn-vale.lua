@@ -496,7 +496,7 @@ return {
 	-- {npc:254770} Pelluk · {quest:93430} Taking the Bait Back
 	["{npc:254770}: {quest:93430}, Lost One Fishermen to the east"] = "",
 
-	-- Step 93: Stonard
+	-- Step 94: Stonard
 	-- {area:75} Stonard
 	["Head east to {area:75}, in the reeds south of the road."] = "Doğuya, yolun güneyindeki sazlıkların arasındaki {area:75}'a git.",
 	-- {npc:5591} Dar
@@ -506,16 +506,16 @@ return {
 	-- {npc:1443} Fel'zerul
 	["{npc:1443}, on the top floor"] = "{npc:1443}, en üst katta",
 
-	-- Step 94: Sawtooth crocolisks
+	-- Step 95: Sawtooth crocolisks
 	["Sawtooth crocolisks"] = "Sawtooth timsahları",
 	-- {npc:5391} Galen Goodward · {area:75} Stonard
 	["The crocolisks wallow in the pools around {npc:5391}'s camp and south towards {area:75}; about one in four drops a flank."] = "Timsahlar {npc:5391}'ın kampının çevresindeki gölcüklerde ve güneyde {area:75}'a doğru çamurda yuvarlanıyor; yaklaşık dörtte biri but (flank) düşürüyor.",
 
-	-- Step 95: Noboru the Cudgel
+	-- Step 96: Noboru the Cudgel
 	-- {area:76} Fallow Sanctuary
 	["Noboru wanders the clearing south-west of the {area:76}; his cudgel starts a quest."] = "Noboru, {area:76} bölgesinin güneybatısındaki açıklıkta dolaşıyor; sopası bir görev başlatıyor.",
 
-	-- Step 96: Northern swamp: Lost Ones and Draenethyst Crystals
+	-- Step 97: Northern swamp: Lost Ones and Draenethyst Crystals
 	-- {quest:1389} Draenethyst Crystals
 	-- plural, as words: Lost Ones = {npc:254797} Lost One
 	["Northern swamp: Lost Ones and {quest:1389}"] = "",
@@ -527,23 +527,23 @@ return {
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
 	["Lost One Hunters, Muckdwellers, Seers or Riftseekers"] = "",
 
-	-- Step 97: Galen's Escape
+	-- Step 98: Galen's Escape
 	-- {npc:5391} Galen Goodward · {area:76} Fallow Sanctuary
 	["{npc:5391} is held in the {area:76} in the swamp's north-east. Free him and follow him out, fighting off the swamp creatures that chase him."] = "{npc:5391}, bataklığın kuzeydoğusundaki {area:76} bölgesinde tutsak. Onu serbest bırak ve peşinden dışarı çık; onu kovalayan bataklık yaratıklarını püskürt.",
 
-	-- Step 98: Galen's Strongbox
+	-- Step 99: Galen's Strongbox
 	-- {area:75} Stonard
 	["His strongbox waits at his old camp north of {area:75}, on the way back west."] = "Çelik kasası, batıya dönüş yolunda {area:75}'ın kuzeyindeki eski kampında bekliyor.",
 
-	-- Step 99: Harborage
+	-- Step 100: Harborage
 	-- {area:657} Harborage · {zone:1430} Deadwind Pass
 	["Head west along the road to the draenei camp at the {area:657}, near the way in from {zone:1430}."] = "Yol boyunca batıya, {zone:1430} girişinin yakınındaki draenei kampı {area:657}'a git.",
 
-	-- Step 103: Pool of Tears
+	-- Step 104: Pool of Tears
 	-- {area:75} Stonard · {quest:1424} Pool of Tears
 	["Back east along the road, past {area:75}: the Atal'ai artifacts lie in the water and on the banks of the {quest:1424}. Only Sawfin Frenzies (38-40) swim there."] = "Yol boyunca doğuya geri dön, {area:75}'ı geç: Atal'ai eserleri {quest:1424} görevinin gölündeki suda ve kıyılarda. Orada yalnızca Sawfin Frenzy'ler (38-40) yüzüyor.",
 
-	-- Step 104: Misty Reed Post
+	-- Step 105: Misty Reed Post
 	-- {npc:5592} Tok'Kar
 	-- plural, as words: Sawtooth Snappers = {npc:1087} Sawtooth Snapper
 	["Follow the road south-east to the small Horde post on the shore: {npc:5592} takes the crocolisk flanks. The Sawtooth Snappers (41-42) and Katar's murlocs wait for your next swamp visit."] = "",
@@ -551,7 +551,7 @@ return {
 	-- plural, as words: Sawtooth Snappers = {npc:1087} Sawtooth Snapper
 	["{npc:5592}: the Sawtooth Snappers (41-42) wait for your next swamp visit"] = "",
 
-	-- Step 105: Stonard
+	-- Step 106: Stonard
 	-- {area:75} Stonard · {npc:1443} Fel'zerul · {quest:698} Lack of Surplus · {quest:1430} Fresh Meat
 	-- was: ["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:1430}'s crawlers and {npc:5593}'s murlocs wait for your next swamp visit."] = "Yol boyunca kuzeybatıya, {area:75}'a dön: eserleri en üst kattaki {npc:1443} alıyor. {quest:1430} görevinin crawler'ları ve {npc:5593}'ın murlokları bir sonraki bataklık ziyaretine kalıyor."
 	["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:698}' snappers, {quest:1430}'s crawlers and Katar's murlocs wait for your next swamp visit."] = "",

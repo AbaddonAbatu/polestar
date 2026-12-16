@@ -114,8 +114,8 @@ return {
 	-- Step 20: Valley of Fangs
 	-- {npc:2817} Rigglefuzz · {npc:4618} Martek the Exiled · {area:1877} Valley of Fangs · {area:1517} Uldaman · {area:345} Agmond's End
 	["{npc:2817} and {npc:4618} camp together in the {area:1877}, on the road between {area:1517} and {area:345}."] = "",
-	-- {quest:1137} News for Fizzle · {npc:4454} Fizzle Brassbolts · {area:2240} Mirage Raceway · {zone:1446} Tanaris
-	["{quest:1137}: for {npc:4454} at the {area:2240} in {zone:1446}, keep it"] = "",
+	-- {quest:1137} News for Fizzle · {npc:4454} Fizzle Brassbolts · {area:2240} Mirage Raceway · {zone:1441} Thousand Needles
+	["{quest:1137}: for {npc:4454} at the {area:2240} in {zone:1441}, keep it"] = "",
 
 	-- Step 21: Sigrun Ironhew
 	-- {area:1877} Valley of Fangs · {area:346} Hammertoe's Digsite · {npc:2860} Sigrun Ironhew

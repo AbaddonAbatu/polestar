@@ -362,9 +362,9 @@ return {
 	-- Step 59: Plaguewood: Termites and Carrion Worms
 	-- {area:2277} Plaguewood
 	["{area:2277}: Termites and Carrion Worms"] = "{area:2277}：白蚁和腐肉虫",
-	-- {area:2277} Plaguewood · {object:177491} Termite Barrel
+	-- {area:2277} Plaguewood · {area:3197} Chillwind Camp
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound
-	["Ride west into the {area:2277} for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until right after your {object:177491} hand-ins at 56+."] = "向西前往{area:2277}，在大白蚁丘为杜马收集白蚁，顺便补齐食腐虫肉块。狂怒的瘟疫犬有57-58级，留到56级以上，交完{object:177491}相关任务后马上去打。",
+	["Ride west into the {area:2277} for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until after {area:3197} once you reach 56."] = "",
 
 	-- Step 60: Egan
 	-- {area:2627} Terrordale · {npc:11038} Caretaker Alen · {npc:11140} Egan · {npc:16184} Nerubian Overseer · {area:2626} Terrorweb Tunnel
@@ -744,14 +744,17 @@ return {
 	["{npc:11020}, below ground"] = "{npc:11020}：在地下",
 
 	-- Step 136: Shadow Hold: A Final Blow
-	-- {area:1770} Shadow Hold · {npc:9861} Moora · {npc:9860} Salia · {npc:9517} Shadow Lord Fel'dan
-	["Continue into {area:1770}'s deepest chamber for {npc:9861} (52), {npc:9860} (54) and {npc:9517} (57). Clear nearby cultists first."] = "继续深入{area:1770}，到最深处的洞室。先清掉附近的教徒，再击杀{npc:9861}（52级）、{npc:9860}（54级）和{npc:9517}（57级）。",
+	-- {area:1770} Shadow Hold · {npc:9861} Moora · {npc:9860} Salia · {npc:9517} Shadow Lord Fel'dan · {item:11511} Cenarion Beacon · {npc:9528} Arathandris Silversky
+	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
+	["Continue into {area:1770}'s deepest chamber for {npc:9861} (52), {npc:9860} (54) and {npc:9517} (57). Clear nearby cultists first; if you carry a {item:11511} from {npc:9528}, they can also drop optional Corrupted Soul Shards."] = "",
 	-- {npc:9861} Moora
 	["{npc:9861}, below ground"] = "{npc:9861}：在地下",
 	-- {npc:9860} Salia
 	["{npc:9860}, below ground"] = "{npc:9860}：在地下",
 	-- {npc:9517} Shadow Lord Fel'dan
 	["{npc:9517}; below ground"] = "{npc:9517}：在地下",
+	-- {item:11515} Corrupted Soul Shard · {item:11511} Cenarion Beacon
+	["{item:11515}, if you carry a {item:11511}"] = "",
 
 	-- Step 137: The Emerald Sanctuary: Greta Mosshoof
 	-- {area:2479} Emerald Sanctuary · {npc:10922} Greta Mosshoof
@@ -763,11 +766,16 @@ return {
 	-- {area:2479} Emerald Sanctuary · {npc:11019} Jessir Moonbow
 	["The {area:2479}: {npc:11019}"] = "{area:2479}：{npc:11019}",
 
-	-- Step 139: Jadefire Run
+	-- Step 139: Arathandris Silversky
+	-- {npc:9528} Arathandris Silversky · {area:1770} Shadow Hold
+	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
+	["{npc:9528} takes the six Corrupted Soul Shards from {area:1770} on the spot."] = "",
+
+	-- Step 140: Jadefire Run
 	-- {area:2479} Emerald Sanctuary · {area:2618} Jadefire Run · {npc:10648} Xavaric · {quest:939} Flute of Xavaric · {item:11674} Jadefire Felbind
 	["Ride north-west from the {area:2479} to {area:2618} for {npc:10648} (55) and any remaining satyrs; loot the {quest:939} from {npc:10648} and take his quest while clearing satyrs for {item:11674}."] = "从{area:2479}向西北前往{area:2618}，击杀{npc:10648}（55级），从{npc:10648}身上拾取{quest:939}并用它接取任务。清理剩余的萨特，收集{item:11674}。",
 
-	-- Step 140: The Emerald Sanctuary: Further Corruption
+	-- Step 141: The Emerald Sanctuary: Further Corruption
 	-- {area:2479} Emerald Sanctuary · {quest:4906} Further Corruption
 	["The {area:2479}: {quest:4906}"] = "{area:2479}：{quest:4906}",
 	-- {npc:9116} Eridan Bluewind · {area:2479} Emerald Sanctuary
@@ -777,7 +785,7 @@ return {
 	-- {npc:9116} Eridan Bluewind · {quest:4441} Felbound Ancients · {zone:1457} Darnassus · {zone:1448} Felwood · {quest:4261} Ancient Spirit · {npc:3848} Kayneth Stillwind · {zone:1440} Ashenvale
 	["{npc:9116}'s next task, {quest:4441}, bounces to {zone:1457} and back to {zone:1448}, and {quest:4261} escorts Arei across {zone:1448} to {npc:3848} in {zone:1440}: skip them."] = "",
 
-	-- Step 141: Fly to Rut'theran Village
+	-- Step 142: Fly to Rut'theran Village
 	-- {area:702} Rut'theran Village
 	["Fly to {area:702}"] = "飞往{area:702}",
 	-- {area:415} Astranaar · {area:1998} Talonbranch Glade · {area:702} Rut'theran Village · {zone:1457} Darnassus · {npc:7916} Erelas Ambersky · {npc:7907} Daryn Lightwind · {item:9328} Super Snapper FX · {area:2255} Everlook · {zone:2482} Mount Hyjal
@@ -785,52 +793,52 @@ return {
 	-- was: ["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}), before flying back to {area:415} for {quest:4441} (if you carry it) and returning to {area:2255} for {zone:2482}."] = "向南前往{area:415}（或向北前往{area:1998}），再飞到{area:702}，去{zone:1457}交任务。带着月光羽毛就顺路找{npc:7916}，已用{item:9328}拍好照片就找{npc:7907}。之后飞回{area:415}，若接了{quest:4441}就去交任务，再返回{area:2255}，准备前往{zone:2482}。"
 	["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}) before hearthing to {area:2255} for {zone:2482}."] = "",
 
-	-- Step 142: Fly to Rut'theran Village: The Super Snapper FX
+	-- Step 143: Fly to Rut'theran Village: The Super Snapper FX
 	-- {area:702} Rut'theran Village · {quest:2944} The Super Snapper FX
 	["Fly to {area:702}: {quest:2944}"] = "飞往{area:702}：{quest:2944}",
 	-- {area:415} Astranaar · {area:1998} Talonbranch Glade · {area:702} Rut'theran Village · {npc:7907} Daryn Lightwind · {area:2255} Everlook · {zone:2482} Mount Hyjal
 	["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} to hand your Gammerita snapshot to {npc:7907} before returning to {area:2255} for {zone:2482}."] = "向南前往{area:415}（或向北前往{area:1998}），再飞往{area:702}，把加莫里塔的照片交给{npc:7907}。之后返回{area:2255}，准备前往{zone:2482}。",
 
-	-- Step 143: Erelas Ambersky: Moontouched Wildkin
+	-- Step 144: Erelas Ambersky: Moontouched Wildkin
 	-- {quest:978} Moontouched Wildkin · {npc:7916} Erelas Ambersky · {quest:979} Find Ranshalla · {area:2255} Everlook · {zone:2482} Mount Hyjal
 	["If you picked up {quest:978} late, hand the feathers to {npc:7916} beside the flight master and take {quest:979} for {area:2255}'s stop before {zone:2482}."] = "如果你较晚才接到{quest:978}，把羽毛交给飞行管理员旁的{npc:7916}，再接取“{quest:979}”。前往{zone:2482}之前，途经{area:2255}时再做。",
 
-	-- Step 144: Erelas Ambersky: Find Ranshalla (late catch-up)
+	-- Step 145: Erelas Ambersky: Find Ranshalla (late catch-up)
 	-- {npc:7916} Erelas Ambersky · {quest:979} Find Ranshalla
 	["{npc:7916}: {quest:979} (late catch-up)"] = "{npc:7916}：{quest:979}（补接）",
 	-- {quest:978} Moontouched Wildkin · {quest:979} Find Ranshalla · {npc:7916} Erelas Ambersky
 	["{quest:978} is already handed in: take {quest:979} from {npc:7916} beside the flight master."] = "已交过“{quest:978}”，现在向飞行管理员旁的{npc:7916}接取“{quest:979}”。",
 
-	-- Step 145: Daryn Lightwind: The Super Snapper FX
+	-- Step 146: Daryn Lightwind: The Super Snapper FX
 	-- {npc:7907} Daryn Lightwind · {npc:7916} Erelas Ambersky · {zone:1425} Hinterlands · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
 	-- was: ["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita on the {zone:1428} catch-up, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "{npc:7907}就在{npc:7916}正上方的楼层。进屋上楼，导航箭头无法区分楼层。如果你在{zone:1428}篇补做任务时给加莫里塔拍了照，就在这里交任务。后续任务“向特洛亚斯回复”要返回{zone:1444}的{area:1116}，跳过不接。"
 	["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita in the {zone:1425}, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "",
 	-- {npc:7907} Daryn Lightwind
 	["{npc:7907}, upstairs"] = "{npc:7907}，在楼上",
 
-	-- Step 147: Gracina Spiritmight: Calm Before the Storm
+	-- Step 148: Gracina Spiritmight: Calm Before the Storm
 	-- {npc:7740} Gracina Spiritmight · {npc:4155} Idriana · {zone:1457} Darnassus
 	["{npc:7740} stands in the Temple of the Moon, then take {npc:4155}'s hand-in at the {zone:1457} bank just north of the temple."] = "",
 	-- {npc:4155} Idriana · {zone:1457} Darnassus
 	["{npc:4155}, {zone:1457} bank"] = "{npc:4155}，在{zone:1457}银行",
 
-	-- Step 149: Mathrengyl Bearwalker
+	-- Step 150: Mathrengyl Bearwalker
 	-- {npc:4217} Mathrengyl Bearwalker
 	["{npc:4217}, upstairs"] = "{npc:4217}：在楼上",
 
-	-- Step 150: Return to Everlook
+	-- Step 151: Return to Everlook
 	-- {area:2255} Everlook
 	["Return to {area:2255}"] = "返回{area:2255}",
 	-- {area:2255} Everlook · {area:702} Rut'theran Village · {zone:2482} Mount Hyjal
 	["Hearth back to {area:2255} (or fly from {area:702}) to enter {zone:2482} at 57.3+."] = "用炉石返回{area:2255}（也可以从{area:702}飞回去），达到57.3级后即可进入{zone:2482}。",
 
-	-- Step 151: Ranshalla (late catch-up)
+	-- Step 152: Ranshalla (late catch-up)
 	-- {npc:10300} Ranshalla
 	["{npc:10300} (late catch-up)"] = "{npc:10300}（补做）",
 	-- {quest:978} Moontouched Wildkin · {npc:7916} Erelas Ambersky · {area:702} Rut'theran Village · {npc:10300} Ranshalla · {area:2245} Mazthoril · {zone:2482} Mount Hyjal · {quest:4901} Guardians of the Altar · {area:2250} Owl Wing Thicket
 	["If you just handed {quest:978} to {npc:7916} at {area:702}, ride south to {npc:10300}'s campfire at {area:2245} before {zone:2482}. Her follow-up, {quest:4901}, is an optional cave escort into {area:2250}."] = "如果你刚在{area:702}向{npc:7916}交了{quest:978}，进入{zone:2482}前先向南前往{area:2245}，在营火旁找{npc:10300}。她的后续任务{quest:4901}可选，需要护送她进入{area:2250}的洞穴。",
 
-	-- Step 152: Escort Ranshalla (late catch-up)
+	-- Step 153: Escort Ranshalla (late catch-up)
 	-- {npc:10300} Ranshalla
 	["Escort {npc:10300} (late catch-up)"] = "护送{npc:10300}（补做）",
 	-- {npc:10300} Ranshalla · {area:2250} Owl Wing Thicket · {object:177404} Altar of Elune · {area:2255} Everlook · {zone:2482} Mount Hyjal
@@ -854,6 +862,7 @@ return {
 	-- ["Climb the hill west of {area:190} to look down on the town."] = "爬上{area:190}西边的山丘俯瞰小镇。",
 	-- ["Close enough to see the Blightcaller in front of the house"] = "走到能看见屋前纳萨诺斯·凋零者的位置",
 	-- ["Coming in from {zone:1451}, {area:543} is just inside the crater: {npc:10302} the goblin sits by the water."] = "从{zone:1451}进入环形山后不远就是{area:543}：地精{npc:10302}坐在水边。",
+	-- ["Continue into {area:1770}'s deepest chamber for {npc:9861} (52), {npc:9860} (54) and {npc:9517} (57). Clear nearby cultists first."] = "继续深入{area:1770}，到最深处的洞室。先清掉附近的教徒，再击杀{npc:9861}（52级）、{npc:9860}（54级）和{npc:9517}（57级）。",
 	-- ["Cross back into the {zone:1422} and ride north-west to Northridge Lumber Mill (now at 56+): {npc:11613} (56) walks the camp east of {npc:11610} and {npc:11611} (57) guards the tower at {area:190}'s southern approach.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "此时应已达到56级。返回{zone:1422}，向西北前往北山伐木场。{npc:11613}（56级）在营地里走动，位置在{npc:11610}以东，{npc:11611}（57级）守着从南面进入{area:190}途中的哨塔。\n小心，塔下有守卫，还有一名守卫绕塔巡逻。先清掉这些守卫再打杜尔根，免得他们加入战斗。",
 	-- ["Cross back into {zone:1422} to {area:3197} to pick up Dumah's {object:177491} for Northridge Lumber Mill."] = "返回{zone:1422}的{area:3197}，找杜马领取要送到北山伐木场的{object:177491}。",
 	-- ["Cross south-west from {area:2627} past the {area:2626} — watch for the level 60 elite {npc:16184} patrolling the {area:2626} mouth — to {npc:1855}'s hut to turn in {quest:5543} and {quest:5544} before clearing Dumah's {object:177491} at Chillwind and Northridge."] = "从{area:2627}向西南走，途经{area:2626}时，小心在{area:2626}入口巡逻的60级精英{npc:16184}。先到{npc:1855}的小屋交“{quest:5543}”和“{quest:5544}”，再去冰风岗和北山完成杜马的{object:177491}任务。",
@@ -949,6 +958,7 @@ return {
 	-- ["Ride south-west to {npc:7771}'s camp at the {area:1938}."] = "向西南骑行到{area:1938}的{npc:7771}营地。",
 	-- ["Ride west along the road to the hot springs."] = "沿道路向西骑到温泉。",
 	-- ["Ride west into the Ravenwind Ruins: {npc:7774} hides in the small round building at the back. Open the chest beside her for {item:9189}: it lasts 15 minutes, like the quest."] = "向西骑行进入鸦风废墟：{npc:7774}躲在后方的小圆形建筑里。打开她身旁的箱子获得{item:9189}：它和任务一样持续15分钟。",
+	-- ["Ride west into the {area:2277} for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until right after your {object:177491} hand-ins at 56+."] = "向西前往{area:2277}，在大白蚁丘为杜马收集白蚁，顺便补齐食腐虫肉块。狂怒的瘟疫犬有57-58级，留到56级以上，交完{object:177491}相关任务后马上去打。",
 	-- ["Ride west past {area:541} and south down the western side to {area:543}: {npc:10302} the goblin sits by the water."] = "向西经过{area:541}，再沿西侧向南到{area:543}：地精{npc:10302}坐在水边。",
 	-- ["Ride west to {area:2627}. Plaguehound Runts, Plaguebats and Carrion Grubs roam its woods; fill the {item:15042} at the big termite mounds and kill the Frenzied Plaguehounds further north."] = "向西骑到{area:2627}。{npc:8596}、{npc:8600}和{npc:8603}在树林里游荡；在大白蚁丘装满{item:15042}，然后击杀更北边的{npc:8598}。",
 	-- ["Scare {npc:7583} with {item:12928}"] = "用{item:12928}吓唬{npc:7583}",

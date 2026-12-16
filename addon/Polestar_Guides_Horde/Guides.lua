@@ -3756,7 +3756,7 @@ do
 				{
 					title = "Fly to {area:378}",
 					note = "Fly to {area:378}: {npc:2995} on {zone:1456}'s central rise, or the Crossroads' wind rider master if you start this guide there.",
-					when = { { k = "zone", neg = true, name = "The Barrens", area = 17 } },
+					when = { { k = "subzone", neg = true, name = "Camp Taurajo", area = 378 } },
 					skipto = { { to = "camp-taurajo", when = { k = "onquest", neg = true, q = { 868, 959, 1094, 1491, 1536, 6401 } } } },
 					via = true,
 					goals = {
@@ -9623,10 +9623,15 @@ do
 				{
 					title = "Into the {zone:1435}",
 					note = "Head north-east to the {area:657}, the draenei camp just off the road where it comes in from {zone:1430}: {npc:254775}, {npc:254770} and {npc:1776} stand here.",
-					when = { { k = "turnedin", neg = true, q = 1389 } },
 					goals = {
 						{ t = "accept", quest = 93429, title = "Blood of My Blood", npc = 254775, npcName = "Karana", minLevel = 30, qlvl = 35, map = 1435, x = 26.2, y = 31.42, z = 22.1, spotsPacked = "26,32.3,22.1,29,12", note = "{npc:254775}: {quest:93429}, Lost Ones to the east" },
 						{ t = "accept", quest = 93430, title = "Taking the Bait Back", npc = 254770, npcName = "Pelluk", minLevel = 30, qlvl = 35, map = 1435, x = 26.39, y = 30.56, z = 28.3, note = "{npc:254770}: {quest:93430}, Lost One Fishermen to the east" },
+					},
+				},
+				{
+					title = "{npc:1776}",
+					when = { { k = "turnedin", neg = true, q = 1389 } },
+					goals = {
 						{ t = "accept", quest = 1389, title = "Draenethyst Crystals", npc = 1776, npcName = "Magtoor", minLevel = 30, qlvl = 35, map = 1435, x = 26.09, y = 31.31, z = 22.1, spotsPacked = "26,31.5,22.1,15,3" },
 					},
 				},
@@ -10726,7 +10731,7 @@ do
 					title = "Fly to {area:35}",
 					note = "Coming from the {zone:2548}: {area:340}'s flight master stands at the foot of the fortress. Fly to {area:35} first to clear carried hand-ins and start {npc:3945}'s chain before heading north to {object:3202}.",
 					when = { { k = "zone", name = "Badlands", area = 3 } },
-					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296 } } } },
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 97884 } } } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "{area:340} flight master", map = 1418, x = 4.1, y = 44.9, f = "e" },
@@ -10736,7 +10741,7 @@ do
 				{
 					title = "Fly to {area:35}",
 					when = { { k = "zone", name = "Swamp of Sorrows", area = 8 } },
-					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296 } } } },
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 97884 } } } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "{area:75} flight master", map = 1435, x = 46.1, y = 54.7, f = "e" },
@@ -15589,7 +15594,7 @@ do
 				{
 					title = "{area:340}'s poster",
 					note = "For your {area:1584} run, next, on the way through {area:254}: the WANTED poster in {area:340} wants the Anvilrage dwarves inside thinned out.",
-					when = { { k = "dungeon", name = "Blackrock Depths", map = 230 }, { k = "level", op = ">=", n = 54 } },
+					when = { { k = "dungeon", name = "Blackrock Depths", map = 230 }, { k = "level", op = ">=", n = 54, frac = 0.7 } },
 					goals = {
 						{ t = "accept", quest = 4081, title = "KILL ON SIGHT: Dark Iron Dwarves", object = 164867, objName = "WANTED", minLevel = 48, qlvl = 52, map = 1418, x = 3.7, y = 47.77, z = 243.9, group = { kind = "dungeon", map = 230, name = "Blackrock Depths" } },
 					},

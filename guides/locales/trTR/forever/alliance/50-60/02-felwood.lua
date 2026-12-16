@@ -269,8 +269,8 @@ return {
 
 	-- Step 51: Rage Scar Hold: Improved Quality
 	-- {npc:7775} Gregan Brewspewer · {area:1115} Rage Scar Hold
-	-- plural, as words: Pristine Yeti Hides = {item:18969} Pristine Yeti Hide · Rage Scar Yetis = {npc:5296} Rage Scar Yeti
-	["Ride south-east from {npc:7775}'s camp to {area:1115} (52.4,29.7) for ten Pristine Yeti Hides from the Rage Scar Yetis (46-47)."] = "",
+	-- plural, as words: Rage Scar Yeti Hides = {item:18947} Rage Scar Yeti Hide · Rage Scar Yetis = {npc:5296} Rage Scar Yeti
+	["Ride south-east from {npc:7775}'s camp to {area:1115} (52.4,29.7) for ten Rage Scar Yeti Hides from the Rage Scar Yetis (46-47)."] = "",
 
 	-- Step 52: Vale Screechers: Screecher Spirits
 	-- {quest:3520} Screecher Spirits

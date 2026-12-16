@@ -344,8 +344,8 @@ step Gregan Brewspewer
 step Rage Scar Hold: Improved Quality
   when onquest 7733
   zone Feralas
-  tip Ride south-east from Gregan's camp to Rage Scar Hold (52.4,29.7) for ten Pristine Yeti Hides from the Rage Scar Yetis (46-47).
-  collect 18947 quest 7733 npc 5296 @52.4,29.7 map 1444 -- Pristine Yeti Hide
+  tip Ride south-east from Gregan's camp to Rage Scar Hold (52.4,29.7) for ten Rage Scar Yeti Hides from the Rage Scar Yetis (46-47).
+  collect 18947 quest 7733 npc 5296 @52.4,29.7 map 1444 -- Rage Scar Yeti Hide
 
 step Vale Screechers: Screecher Spirits
   when onquest 3520

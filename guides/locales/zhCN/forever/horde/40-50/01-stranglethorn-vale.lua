@@ -492,7 +492,7 @@ return {
 	-- {npc:254770} Pelluk · {quest:93430} Taking the Bait Back
 	["{npc:254770}: {quest:93430}, Lost One Fishermen to the east"] = "",
 
-	-- Step 93: Stonard
+	-- Step 94: Stonard
 	-- {area:75} Stonard
 	["Head east to {area:75}, in the reeds south of the road."] = "向东前往{area:75}，就在路南的芦苇丛中。",
 	-- {npc:5591} Dar
@@ -502,16 +502,16 @@ return {
 	-- {npc:1443} Fel'zerul
 	["{npc:1443}, on the top floor"] = "{npc:1443}，位于最顶层",
 
-	-- Step 94: Sawtooth crocolisks
+	-- Step 95: Sawtooth crocolisks
 	["Sawtooth crocolisks"] = "盐齿鳄鱼",
 	-- {npc:5391} Galen Goodward · {area:75} Stonard
 	["The crocolisks wallow in the pools around {npc:5391}'s camp and south towards {area:75}; about one in four drops a flank."] = "鳄鱼在{npc:5391}营地周围的水塘里打滚，一直到南边的{area:75}；大约四分之一会掉落鳄鱼肉。",
 
-	-- Step 95: Noboru the Cudgel
+	-- Step 96: Noboru the Cudgel
 	-- {area:76} Fallow Sanctuary
 	["Noboru wanders the clearing south-west of the {area:76}; his cudgel starts a quest."] = "木棒诺博鲁在{area:76}西南的空地上游荡；他的木棒可以开始一个任务。",
 
-	-- Step 96: Northern swamp: Lost Ones and Draenethyst Crystals
+	-- Step 97: Northern swamp: Lost Ones and Draenethyst Crystals
 	-- {quest:1389} Draenethyst Crystals
 	-- plural, as words: Lost Ones = {npc:254797} Lost One
 	["Northern swamp: Lost Ones and {quest:1389}"] = "",
@@ -523,23 +523,23 @@ return {
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
 	["Lost One Hunters, Muckdwellers, Seers or Riftseekers"] = "",
 
-	-- Step 97: Galen's Escape
+	-- Step 98: Galen's Escape
 	-- {npc:5391} Galen Goodward · {area:76} Fallow Sanctuary
 	["{npc:5391} is held in the {area:76} in the swamp's north-east. Free him and follow him out, fighting off the swamp creatures that chase him."] = "{npc:5391}被关在沼泽东北的{area:76}。救出他并跟着他出去，击退追赶他的沼泽生物。",
 
-	-- Step 98: Galen's Strongbox
+	-- Step 99: Galen's Strongbox
 	-- {area:75} Stonard
 	["His strongbox waits at his old camp north of {area:75}, on the way back west."] = "他的保险箱在{area:75}北边的旧营地里，向西返程时会经过。",
 
-	-- Step 99: Harborage
+	-- Step 100: Harborage
 	-- {area:657} Harborage · {zone:1430} Deadwind Pass
 	["Head west along the road to the draenei camp at the {area:657}, near the way in from {zone:1430}."] = "沿路向西前往{area:657}的德莱尼营地，就在从{zone:1430}进来的路口附近。",
 
-	-- Step 103: Pool of Tears
+	-- Step 104: Pool of Tears
 	-- {area:75} Stonard · {quest:1424} Pool of Tears
 	["Back east along the road, past {area:75}: the Atal'ai artifacts lie in the water and on the banks of the {quest:1424}. Only Sawfin Frenzies (38-40) swim there."] = "沿路向东返回，经过{area:75}。阿塔莱神器在{quest:1424}的水里和岸边，水里只有锯鳍狂鱼(38-40)。",
 
-	-- Step 104: Misty Reed Post
+	-- Step 105: Misty Reed Post
 	-- {npc:5592} Tok'Kar
 	-- plural, as words: Sawtooth Snappers = {npc:1087} Sawtooth Snapper
 	["Follow the road south-east to the small Horde post on the shore: {npc:5592} takes the crocolisk flanks. The Sawtooth Snappers (41-42) and Katar's murlocs wait for your next swamp visit."] = "沿路向东南前往岸边的部落小哨站，把新鲜的盐齿鳄鱼肉交给{npc:5592}。盐齿钳嘴鳄（41-42级）和卡塔尔要你杀的鱼人留到下次来沼泽时再打。",
@@ -547,7 +547,7 @@ return {
 	-- plural, as words: Sawtooth Snappers = {npc:1087} Sawtooth Snapper
 	["{npc:5592}: the Sawtooth Snappers (41-42) wait for your next swamp visit"] = "向{npc:5592}接任务，盐齿钳嘴鳄（41-42级）留到下次来沼泽时再打",
 
-	-- Step 105: Stonard
+	-- Step 106: Stonard
 	-- {area:75} Stonard · {npc:1443} Fel'zerul · {quest:698} Lack of Surplus · {quest:1430} Fresh Meat
 	["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:698}' snappers, {quest:1430}'s crawlers and Katar's murlocs wait for your next swamp visit."] = "沿路向西北返回{area:75}，把阿塔莱神器交给顶楼的{npc:1443}。“{quest:698}”要打的盐齿钳嘴鳄、“{quest:1430}”要打的巨型淤泥蟹和卡塔尔要你杀的鱼人，都留到下次来沼泽时再打。",
 

@@ -343,7 +343,7 @@ step Kargath
 
 step Kargath's poster
   when dungeon "Blackrock Depths"
-  when level>=54
+  when level>=54.7
   zone Badlands
   tip For your Blackrock Depths run, next, on the way through Blackrock Mountain: the WANTED poster in Kargath wants the Anvilrage dwarves inside thinned out.
   accept 4081 object 164867           -- WANTED

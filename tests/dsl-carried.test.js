@@ -129,3 +129,32 @@ test('same-step thin round-trip flights warn when >= 2 fly goals share a step wi
 	);
 	assert.equal(dualFaction.warnings.some((w) => /thin flight round-trip/i.test(w)), false, dualFaction.text);
 });
+
+test('validator parity: race-split successor coverage, per-character optional objectives, and disjoint carriedTo', () => {
+	// 1) Human/Dwarf split: Human branch has mandatory hand-in, Dwarf branch has optional hand-in.
+	//    Must NOT warn "never turned in", and MUST error on semi-orphan for Dwarf.
+	const split = compile({
+		'1.guide': text('t/start', ['step S', '  accept 7'], ['race Human, Dwarf', 'next t/human, t/dwarf']),
+		'2.guide': text('t/human', ['step S', '  kill 6 quest 7.1', '  turnin 7'], ['race Human', 'pitch Human']),
+		'3.guide': text('t/dwarf', ['step S', '  kill 6 quest 7.1 optional', '  turnin 7 optional'], ['race Dwarf', 'pitch Dwarf']),
+	});
+	assert.equal(split.warnings.some((w) => /never turned in/.test(w)), false, split.text);
+	assert.ok(split.errors.some((e) => /mandatory accept for quest 7.*for some of the characters/.test(e)), split.text);
+
+	// 2) Per-character optional objective: Human has required kill, Dwarf has optional kill before shared when complete turn-in.
+	const charOpt = compile({
+		'1.guide': text(
+			't/charopt',
+			['step A', '  accept 7', 'step W', '  kill 6 quest 7.1 only Human', '  kill 6 quest 7.1 optional only Dwarf', 'step T', '  when complete 7', '  turnin 7'],
+			['race Human, Dwarf'],
+		),
+	});
+	assert.ok(charOpt.errors.some((e) => /mandatory accept for quest 7.*for some of the characters.*when complete/.test(e)), charOpt.text);
+
+	// 3) Disjoint local close: Human-only turn-in in guide 1 must NOT suppress Dwarf-only accept's carriedTo -> t/two.
+	const disjoint = compile({
+		'1.guide': text('t/one', ['step A', '  accept 7 only Human', '  accept 7 only Dwarf', 'step T', '  turnin 7 only Human'], ['race Human, Dwarf', 'next t/two']),
+		'2.guide': text('t/two', ['step T', '  turnin 7 only Dwarf'], ['race Dwarf']),
+	});
+	assert.deepEqual(carried(disjoint, 't/one').slice(0, 2), [null, 't/two'], 'Human accept closes locally; Dwarf accept keeps carriedTo despite disjoint Human local turn-in');
+});

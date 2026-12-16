@@ -497,7 +497,7 @@ return {
 	-- {npc:254770} Pelluk · {quest:93430} Taking the Bait Back
 	["{npc:254770}: {quest:93430}, Lost One Fishermen to the east"] = "",
 
-	-- Step 93: Stonard
+	-- Step 94: Stonard
 	-- {area:75} Stonard
 	["Head east to {area:75}, in the reeds south of the road."] = "Ve al este hasta {area:75}, entre los juncos al sur del camino.",
 	-- {npc:5591} Dar
@@ -507,16 +507,16 @@ return {
 	-- {npc:1443} Fel'zerul
 	["{npc:1443}, on the top floor"] = "{npc:1443}, en el piso superior",
 
-	-- Step 94: Sawtooth crocolisks
+	-- Step 95: Sawtooth crocolisks
 	["Sawtooth crocolisks"] = "Crocoliscos Denteserra",
 	-- {npc:5391} Galen Goodward · {area:75} Stonard
 	["The crocolisks wallow in the pools around {npc:5391}'s camp and south towards {area:75}; about one in four drops a flank."] = "Los crocoliscos se revuelcan en los charcos alrededor del campamento de {npc:5391} y al sur hacia {area:75}; más o menos uno de cada cuatro suelta un flanco.",
 
-	-- Step 95: Noboru the Cudgel
+	-- Step 96: Noboru the Cudgel
 	-- {area:76} Fallow Sanctuary
 	["Noboru wanders the clearing south-west of the {area:76}; his cudgel starts a quest."] = "Noboru deambula por el claro al suroeste de {area:76}; su garrote inicia una misión.",
 
-	-- Step 96: Northern swamp: Lost Ones and Draenethyst Crystals
+	-- Step 97: Northern swamp: Lost Ones and Draenethyst Crystals
 	-- {quest:1389} Draenethyst Crystals
 	-- plural, as words: Lost Ones = {npc:254797} Lost One
 	["Northern swamp: Lost Ones and {quest:1389}"] = "",
@@ -528,23 +528,23 @@ return {
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
 	["Lost One Hunters, Muckdwellers, Seers or Riftseekers"] = "",
 
-	-- Step 97: Galen's Escape
+	-- Step 98: Galen's Escape
 	-- {npc:5391} Galen Goodward · {area:76} Fallow Sanctuary
 	["{npc:5391} is held in the {area:76} in the swamp's north-east. Free him and follow him out, fighting off the swamp creatures that chase him."] = "{npc:5391} está prisionero en {area:76}, en el noreste del pantano. Libéralo y síguelo hacia afuera, rechazando a las criaturas del pantano que lo persiguen.",
 
-	-- Step 98: Galen's Strongbox
+	-- Step 99: Galen's Strongbox
 	-- {area:75} Stonard
 	["His strongbox waits at his old camp north of {area:75}, on the way back west."] = "Su caja fuerte espera en su antiguo campamento al norte de {area:75}, de camino de vuelta al oeste.",
 
-	-- Step 99: Harborage
+	-- Step 100: Harborage
 	-- {area:657} Harborage · {zone:1430} Deadwind Pass
 	["Head west along the road to the draenei camp at the {area:657}, near the way in from {zone:1430}."] = "Dirígete al oeste por el camino hasta el campamento draenei de {area:657}, cerca de la entrada desde {zone:1430}.",
 
-	-- Step 103: Pool of Tears
+	-- Step 104: Pool of Tears
 	-- {area:75} Stonard · {quest:1424} Pool of Tears
 	["Back east along the road, past {area:75}: the Atal'ai artifacts lie in the water and on the banks of the {quest:1424}. Only Sawfin Frenzies (38-40) swim there."] = "De vuelta al este por el camino, pasando {area:75}: los artefactos Atal'ai están en el agua y en las orillas de {quest:1424}. Ahí solo nadan dementes Sierraleta (38-40).",
 
-	-- Step 104: Misty Reed Post
+	-- Step 105: Misty Reed Post
 	-- {npc:5592} Tok'Kar
 	-- plural, as words: Sawtooth Snappers = {npc:1087} Sawtooth Snapper
 	["Follow the road south-east to the small Horde post on the shore: {npc:5592} takes the crocolisk flanks. The Sawtooth Snappers (41-42) and Katar's murlocs wait for your next swamp visit."] = "",
@@ -552,7 +552,7 @@ return {
 	-- plural, as words: Sawtooth Snappers = {npc:1087} Sawtooth Snapper
 	["{npc:5592}: the Sawtooth Snappers (41-42) wait for your next swamp visit"] = "",
 
-	-- Step 105: Stonard
+	-- Step 106: Stonard
 	-- {area:75} Stonard · {npc:1443} Fel'zerul · {quest:698} Lack of Surplus · {quest:1430} Fresh Meat
 	-- was: ["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:1430}'s crawlers and {npc:5593}'s murlocs wait for your next swamp visit."] = "De vuelta al noroeste por el camino hasta {area:75}: {npc:1443}, en el piso superior, recibe los artefactos. Los reptadores de {quest:1430} y los múrlocs de {npc:5593} esperan a tu próxima visita al pantano."
 	["Back north-west along the road to {area:75}: {npc:1443}, on the top floor, takes the artifacts. {quest:698}' snappers, {quest:1430}'s crawlers and Katar's murlocs wait for your next swamp visit."] = "",

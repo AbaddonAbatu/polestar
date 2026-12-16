@@ -2127,6 +2127,27 @@ test('Alliance 50-60: 04-western-plaguelands leaves out Bolvar\'s Stormwind/Marr
 	const g = goals('forever/alliance/50-60/04-western-plaguelands.guide');
 	for (const q of [6182, 6183, 6184, 6185, 6186]) assert.ok(!g.some(({ goal }) => goal.quest === q), `no ${q} in 04`);
 	assert.ok(!g.some(topUp04), 'no top-up on the Plaguelands guide');
+	const guardHits = g
+		.map((entry, idx) => ({ entry, idx }))
+		.filter(({ entry: { step, goal } }) => goal.t === 'level' && goal.level === 56 && goal.grind === 8530 && (step.when || []).some((p) => p.k === 'level' && p.op === '<' && p.n === 56));
+	assert.equal(guardHits.length, 1, 'exactly one guarded level-56 Cannibal Ghoul safety step on 04-western-plaguelands');
+	const t5903 = at(g, 'turnin 5903', is('turnin', 5903));
+	const k5542 = at(g, 'kill 5542.3', (x) => x.t === 'kill' && x.quest === 5542 && x.oi === 3);
+	assert.ok(guardHits[0].idx > t5903 && guardHits[0].idx < k5542, 'level-56 safety guard sits strictly between turnin 5903 and Frenzied Plaguehounds (5542.3)');
+
+	// Ravencrest 88812 tracks Nullifying Ward + completion, 5882 shards wait until after 4101 (on 04-wpl),
+	// and 40-50/02 Southshore deliveries 95786/1052 activate only in Hillsbrad Foothills.
+	const g3 = goals('forever/alliance/50-60/03-winterspring.guide');
+	assert.ok(g3.some(({ goal }) => goal.t === 'use' && goal.item === 238449 && goal.quest === 88812), '03-winterspring tracks Nullifying Ward (238449) on 88812');
+	assert.ok(g3.some(({ goal }) => goal.t === 'complete' && goal.quest === 88812), '03-winterspring verifies 88812 completion before leaving Ravencrest');
+	assert.ok(!g3.some(({ goal }) => is('turnin', 5882)(goal)), '03-winterspring does not collect/turn in 5882 shards before Cleansing Felwood (4101)');
+	assert.ok(g.some(({ goal }) => is('turnin', 5882)(goal)), '04-western-plaguelands turns in optional 5882 after Shadow Hold II');
+
+	const b2 = goals('forever/alliance/40-50/02-badlands.guide');
+	for (const q of [95786, 1052]) {
+		const hit = b2[at(b2, `turnin ${q}`, is('turnin', q))];
+		assert.ok((hit.step.when || []).some((p) => p.k === 'zone' && !p.neg && p.name === 'Hillsbrad Foothills'), `40-50/02 gates Southshore turnin ${q} on zone Hillsbrad Foothills`);
+	}
 });
 
 
@@ -4303,16 +4324,20 @@ describe('alliance-50-60 route rework', () => {
 		} finally { pack.dispose(); }
 	});
 
-	test('03-winterspring: Shadow Hold Corrupted Soul Shards (11515) and Blood Red Key (13140) stay optional and explain the Cenarion Beacon (#4551)', { skip }, () => {
+	test('03-winterspring & 04-western-plaguelands: Shadow Hold Blood Red Key (13140) and post-4101 Corrupted Soul Shards (11515) stay optional and explain the Cenarion Beacon (#4551)', { skip }, () => {
 		const ws = goals('forever/alliance/50-60/03-winterspring.guide');
-		const shards = ws[at(ws, 'collect 11515 (Corrupted Soul Shard)', (g) => g.t === 'collect' && g.item === 11515)];
-		assert.equal(shards.goal.optional, true, 'Corrupted Soul Shards never hold the step without a Cenarion Beacon');
 		const key = ws[at(ws, 'collect 13140 (Blood Red Key)', (g) => g.t === 'collect' && g.item === 13140)];
 		assert.equal(key.goal.optional, true, 'Blood Red Key (~3% drop) stays optional');
-		const tip = [shards.step.tip, shards.step.note].flat().filter(Boolean).join(' ');
-		assert.match(tip, /Cenarion Beacon, which Arathandris Silversky hands out on request once Cleansing Felwood is done/, tip);
 		const accept5202 = ws[at(ws, 'accept 5202', is('accept', 5202))];
 		assert.ok((accept5202.step.when || []).some((p) => p.k === 'has' && p.item === 13140), 'accept 5202 gated on carrying Blood Red Key');
+		const c4101 = ws[at(ws, 'turnin 4101', is('turnin', 4101))];
+		assert.match([c4101.step.tip, c4101.step.note].flat().filter(Boolean).join(' '), /Cenarion Beacon/i);
+
+		const wpl = goals('forever/alliance/50-60/04-western-plaguelands.guide');
+		const shards = wpl[at(wpl, 'collect 11515 (Corrupted Soul Shard)', (g) => g.t === 'collect' && g.item === 11515)];
+		assert.equal(shards.goal.optional, true, 'Corrupted Soul Shards never hold the step without a Cenarion Beacon');
+		const tip = [shards.step.tip, shards.step.note].flat().filter(Boolean).join(' ');
+		assert.match(tip, /Cenarion Beacon.*Arathandris Silversky/i, tip);
 	});
 });
 

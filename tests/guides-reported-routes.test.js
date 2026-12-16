@@ -2043,8 +2043,13 @@ test('Horde 40-60 accept levels: quests are taken where the route reaches their 
 	// Booty Bay opens the guide for Kebok's tusks (209) if completed in 40-50/01; on the return Booty Bay call
 	// Krazek offers Tran'rek (2864) right before the catch-up turnin 209 for players who cleared Zul'Mamwe here.
 	const krazek2864 = step(fer2, 'accept', 2864);
-	const kebokSteps = fer2.filter(({ goal }) => is('turnin', 209)(goal)).map(({ s }) => s);
-	assert.ok(kebokSteps.length >= 1 && (kebokSteps.includes(krazek2864 - 1) || kebokSteps.includes(krazek2864 + 1)), "Tran'rek sits beside Kebok's tusks on the Booty Bay stop");
+	const kebokHits = fer2.filter(({ goal }) => is('turnin', 209)(goal));
+	assert.equal(kebokHits.length, 2, '40-50/02 keeps both the Booty Bay arrival hand-in and the post-Zul\'Mamwe catch-up hand-in for 209');
+	for (const h of kebokHits) {
+		assert.ok((h.step.when || []).some((p) => p.k === 'complete' && !p.neg && [].concat(p.q).includes(209)), 'each Kebok 209 turn-in is gated on when complete 209');
+	}
+	assert.ok(kebokHits[0].s < step(fer2, 'turnin', 584), 'opening Booty Bay hand-in for 209 runs before Grom\'gol');
+	assert.equal(kebokHits[1].s, krazek2864 + 1, "catch-up Kebok 209 turn-in sits right after Tran'rek on the return Booty Bay stop");
 	const hin5 = g('40-50/05-the-hinterlands');
 	assert.ok(at(hin5, 'accept 586', is('accept', 586)) < at(hin5, 'kill 586', (x) => x.t === 'kill' && x.quest === 586), '586 taken before its Skullsplitters on 40-50/05 (at 49+)');
 	assert.ok(!g('40-50/03-feralas').some(({ goal }) => is('accept', 4120)(goal)), 'The Strength of Corruption is not taken at 46');

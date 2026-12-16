@@ -3869,8 +3869,21 @@ describe('Horde 30-60 route flow audit', () => {
 
 		const fer = goals('forever/horde/40-50/02-feralas.guide');
 		for (const q of [992, 2781, 2875, 97530]) assert.ok(!fer.some(({ goal }) => is('accept', q)(goal)), `40-50/02 defers Tanaris quest ${q}`);
+		const flyGrom = at(fer, 'fly Grom\'gol', (g) => g.t === 'fly' && g.location === "Grom'gol");
 		const t95326 = at(fer, 'turnin 95326', is('turnin', 95326));
-		assert.ok(!fer.slice(0, t95326).some(({ goal }) => goal.t === 'fly' && goal.location === 'Booty Bay' && fer.indexOf(goal) > at(fer, 'fly Grom\'gol', (g) => g.t === 'fly' && g.location === "Grom'gol")), 'no BB -> Grom\'gol -> BB flight bounce for 95326');
+		assert.ok(flyGrom < t95326 && !fer.slice(flyGrom + 1, t95326).some(({ goal }) => goal.t === 'fly' && goal.location === 'Booty Bay'), 'no BB -> Grom\'gol -> BB flight bounce for 95326');
+		const ferSteps = compiled('forever/horde/40-50/02-feralas.guide').steps;
+		for (const skipStep of ferSteps.slice(0, 2)) {
+			const sk = (skipStep.skipto || []).find((x) => (x.to || x.label) === 'feralas');
+			assert.ok(sk, '40-50/02 opener keeps skipto feralas');
+			const onq = [].concat(sk.when || []).find((p) => p.k === 'onquest' && p.neg);
+			for (const q of [598, 1164, 97884]) assert.ok(onq && [].concat(onq.q).includes(q), `40-50/02 skipto guard includes ${q}`);
+		}
+		const stvSteps = compiled('forever/horde/40-50/01-stranglethorn-vale.guide').steps;
+		for (const q of [93429, 93430]) {
+			const st = stvSteps.find((s) => s.goals.some((g) => is('accept', q)(g)));
+			assert.ok(st && !(st.when || []).some((p) => p.k === 'turnedin' && [].concat(p.q).includes(1389)), `40-50/01 accept ${q} is not gated on !turnedin 1389`);
+		}
 
 		const tan = goals('forever/horde/40-50/04-tanaris.guide');
 		for (const q of [992, 2781, 2875, 97530]) assert.ok(tan.some(({ goal }) => is('accept', q)(goal)), `40-50/04 accepts ${q}`);
@@ -3883,6 +3896,13 @@ describe('Horde 30-60 route flow audit', () => {
 		assert.ok(at(az50, 'turnin 91500', is('turnin', 91500)) < at(az50, 'turnin 5082', is('turnin', 5082)), 'Magus Rimtori (91500) cleared on first Valormok stop before Winterspring');
 		assert.ok(at(az50, 'turnin 87346', is('turnin', 87346)) < at(az50, 'turnin 5085', is('turnin', 5085)), 'Chieftain Bloodmaw (87346) cleared right at Gorn One Eye before crossing back to Donova');
 		assert.ok(!az50.some(({ goal }) => [8276, 3912].includes(goal.quest) && goal.t === 'accept'), '8276 and 3912 deferred out of 50-60/04');
+		const a4081 = az50[at(az50, 'accept 4081', is('accept', 4081))];
+		const c4081 = az50[at(az50, 'complete 4081', (g) => g.t === 'complete' && g.quest === 4081)];
+		const lvlOf = (s) => {
+			const p = (s.when || []).find((w) => w.k === 'level' && w.op === '>=');
+			return p ? p.n + (p.frac || 0) : 0;
+		};
+		assert.equal(lvlOf(a4081.step), lvlOf(c4081.step), '4081 BRD pickup level gate matches BRD dungeon portal level gate (54.7)');
 
 		const epl = goals('forever/horde/50-60/05-eastern-plaguelands.guide');
 		assert.ok(at(epl, 'turnin 5233', is('turnin', 5233)) < at(epl, 'accept 5142', is('accept', 5142)), 'Writhing Haunt cauldron (5233) done right after Mulgris before Sorrow Hill');

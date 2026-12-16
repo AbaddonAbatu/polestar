@@ -444,7 +444,7 @@ step Aurora Skycaller
 
 step Plaguewood: Termites and Carrion Worms
   zone Eastern Plaguelands
-  tip Ride west into the Plaguewood for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until right after your Termite Barrel hand-ins at 56+.
+  tip Ride west into the Plaguewood for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until after Chillwind Camp once you reach 56.
   use 15042 quest 5903.1 @42.2,23.9 map 1423 live
   collect 15043 quest 5903.1          -- Plagueland Termites
   collect 13853 quest 5544.1          -- Slab of Carrion Worm Meat
@@ -980,10 +980,11 @@ step Remains of Trey Lightforge
 step Shadow Hold: A Final Blow
   when onquest 5242
   zone Felwood
-  tip Continue into Shadow Hold's deepest chamber for Moora (52), Salia (54) and Shadow Lord Fel'dan (57). Clear nearby cultists first.
+  tip Continue into Shadow Hold's deepest chamber for Moora (52), Salia (54) and Shadow Lord Fel'dan (57). Clear nearby cultists first; if you carry a Cenarion Beacon from Arathandris Silversky, they can also drop optional Corrupted Soul Shards.
   kill 9861 quest 5242.1              -- Moora, below ground
   kill 9860 quest 5242.2              -- Salia, below ground
   collect 13207 quest 5242.3          -- Shadow Lord Fel'dan; below ground
+  collect 11515 x6 optional           -- Corrupted Soul Shard, if you carry a Cenarion Beacon
 
 step The Emerald Sanctuary: Greta Mosshoof
   when onquest 5242
@@ -995,6 +996,13 @@ step The Emerald Sanctuary: Jessir Moonbow
   when onquest 5385
   zone Felwood
   turnin 5385                         -- Jessir Moonbow
+
+step Arathandris Silversky
+  when turnedin 4101
+  when has 11515 x6
+  zone Felwood
+  tip Arathandris takes the six Corrupted Soul Shards from Shadow Hold on the spot.
+  turnin 5882 direct
 
 step Jadefire Run
   when onquest 4906

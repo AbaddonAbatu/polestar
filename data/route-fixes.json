@@ -2816,7 +2816,7 @@
 					173
 				],
 				"faction": "Alliance",
-				"why": "#1114: Calor offers Worgen in the Woods from level 23. The route reaches Darkshire's first visit at 22.1-23.1 and its second (Sirra Von'Indi's hand-in) at 23.15 or more on every branch, and the quest's worgen are hunted on the Duskwood return anyway, so it is taken on the second visit, behind its own level-23 gate (guide-fixes duskwood-worgen-in-the-woods-level-23) that holds back nothing else."
+				"why": "#1114: Calor offers Worgen in the Woods from level 23. Since the 0.5.1 route-flow cleanup, Calor is deferred off 04-redridge-mountains and taken on 07-thousand-needles's Duskwood return right before hunting its worgen, cutting multi-guide log carry."
 			},
 			{
 				"a": [
@@ -6805,7 +6805,7 @@
 					1456
 				],
 				"faction": "Alliance",
-				"why": "Complete Karnitol's Satchel (1456 -> 1457) on the first Desolace visit (30-40/02) at Sar'theris Strand and turn in 1457 at Ironforge at the end of 30-40/05, retiring the second Desolace revisit (30-40/06b)."
+				"why": "Take and complete Karnitol's Satchel (1456 -> 1457) on the later Desolace visit (30-40/06b-desolace) at Sar'theris Strand so 1456 is not carried unworked across 30-40/02-06 and never leaks out of the quest log."
 			},
 			{
 				"a": [
@@ -13180,7 +13180,7 @@
 			},
 			{
 				"q": 7733,
-				"reason": "Alliance 40-50 route rework: Improved Quality (4,400 XP + kills, 27 completions in recordings): lifted from skip and placed after Isle of Dread on 40-50/03-feralas at 46.1+, pinned to the outer western Rage Scar Yetis (5296, level 46-47 at 52.4,29.7, 113 yd clear of the inner-cave Elder Rage Scars 48-49).",
+				"reason": "Alliance 40-60 route flow: Improved Quality (4,400 XP + kills, 27 completions in recordings): worked on 50-60/02-felwood's Feralas loop right after Gregan Brewspewer (at 51+, well above the 46-47 outer Rage Scar Yetis at 52.4,29.7), accepting from Pratt McGrubben on Feathermoon arrival and turning in on the return boat.",
 				"issue": "#1999"
 			},
 			{
@@ -18694,7 +18694,7 @@
 			},
 			{
 				"a": [
-					"turnin",
+					"accept",
 					95774
 				],
 				"b": [
@@ -18702,7 +18702,7 @@
 					1528
 				],
 				"faction": "Horde",
-				"why": "The Barrens (02-the-barrens): every Horde branch is over level 20 at the Crossroads after Agama'gor; taking the level-20 Orgrimmar/Thunder Bluff training trip before Ratchet and Northwatch Hold lets Shamans meet Islen Waterseer on the walk to Northwatch without a double Ratchet flight."
+				"why": "The Barrens (02-the-barrens): every Horde branch is over level 20 at the Crossroads after Agama'gor; taking the level-20 Orgrimmar/Thunder Bluff training trip right after Crossroads (accept 95774) and before Ratchet and Northwatch Hold lets Shamans meet Islen Waterseer on the walk to Northwatch without a double Ratchet flight."
 			},
 			{
 				"a": [

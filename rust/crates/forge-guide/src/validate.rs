@@ -407,7 +407,7 @@ fn check_same_step_round_trip_flights(g: &V, diag: &mut Diagnostics) {
 				diag.warn(
 					&ast_file(g),
 					line(first),
-					format!("step \"{title}\" has {thin_flies} `fly` goals with only {thin_quests} quest interaction{plural}: thin flight round-trip"),
+					format!("step \"{title}\" has {thin_flies} `fly` goals with only {thin_quests} quest{plural}: thin flight round-trip"),
 					Some("combine this stop with another visit to that hub or defer the hand-in to a later pass".into()),
 				);
 			}
@@ -1037,22 +1037,23 @@ fn when_complete_of(step: &V, q: &V) -> bool {
 	})
 }
 
-fn is_strong_close(t: &QuestGoal, q: &V, a_gates: &FxHashSet<String>, optional_only_work: bool) -> bool {
+fn strong_close_chars(t: &QuestGoal, q: &V, a_gates: &FxHashSet<String>, opt_only_chars: &CharSet) -> Option<CharSet> {
 	if !closes(&t.goal) || !t.goal.get("quest").strict_eq(q) {
-		return false;
+		return None;
 	}
 	if t.goal.get("optional").truthy() || t.step.get("optional").truthy() {
-		return false;
+		return None;
 	}
 	for gate in hard_gates_of(&t.step) {
 		if !a_gates.contains(&gate) {
-			return false;
+			return None;
 		}
 	}
-	if t_of(&t.goal) == "turnin" && optional_only_work && when_complete_of(&t.step, q) {
-		return false;
+	if t_of(&t.goal) == "turnin" && !opt_only_chars.is_empty() && when_complete_of(&t.step, q) {
+		let kept = minus(&t.chars, opt_only_chars);
+		return if kept.is_empty() { None } else { Some(kept) };
 	}
-	true
+	Some((*t.chars).clone())
 }
 
 struct QuestGoal {
@@ -1251,7 +1252,7 @@ impl Ctx<'_> {
 		out
 	}
 
-	fn strong_covered(&self, h: &V, q: &V, a_gates: &FxHashSet<String>, optional_only_work: bool, visiting: &mut FxHashSet<Key>) -> Option<CharSet> {
+	fn strong_covered(&self, h: &V, q: &V, a_gates: &FxHashSet<String>, opt_only_chars: &CharSet, visiting: &mut FxHashSet<Key>) -> Option<CharSet> {
 		let hid = key(&h.get("id"));
 		if visiting.contains(&hid) {
 			return None;
@@ -1261,7 +1262,7 @@ impl Ctx<'_> {
 		let mut after: Option<CharSet> = if next.is_empty() { Some(CharSet::default()) } else { None };
 		let mut missed = CharSet::default();
 		for s in &next {
-			if let Some(c) = self.strong_covered(s, q, a_gates, optional_only_work, visiting) {
+			if let Some(c) = self.strong_covered(s, q, a_gates, opt_only_chars, visiting) {
 				let a = after.get_or_insert_with(CharSet::default);
 				for f in self.followers(s).iter() {
 					if c.contains(f) {
@@ -1276,8 +1277,8 @@ impl Ctx<'_> {
 		visiting.remove(&hid);
 		after.map(|mut out| {
 			for t in self.quest_goals(h).iter() {
-				if is_strong_close(t, q, a_gates, optional_only_work) {
-					out.extend(t.chars.iter().cloned());
+				if let Some(sc) = strong_close_chars(t, q, a_gates, opt_only_chars) {
+					out.extend(sc);
 				}
 			}
 			out
@@ -1399,10 +1400,14 @@ impl Ctx<'_> {
 			if q.is_undef() || !(t == "accept" || t == "complete" || OBJECTIVE_VERBS.contains(&t.as_str())) {
 				continue;
 			}
-			if goals[i + 1..].iter().any(|(_, later)| closes(later) && later.get("quest").strict_eq(&q)) {
+			let qd = self.data.quest(&q);
+			let chars = characters(&[gl.clone(), step.hidden("_only"), goal.hidden("_only")], &qd);
+			if goals[i + 1..]
+				.iter()
+				.any(|(lstep, later)| closes(later) && later.get("quest").strict_eq(&q) && meets(&chars, &characters(&[gl.clone(), lstep.hidden("_only"), later.hidden("_only")], &qd)))
+			{
 				continue;
 			}
-			let chars = characters(&[gl.clone(), step.hidden("_only"), goal.hidden("_only")], &self.data.quest(&q));
 			let mut to: Option<V> = None;
 			for k in &chars {
 				let mut visiting: FxHashSet<Key> = FxHashSet::default();
@@ -1897,8 +1902,8 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 				continue;
 			}
 			let a_gates = hard_gates_of(&a.step);
-			let mut has_req_obj = false;
-			let mut has_opt_obj = false;
+			let mut req_obj_chars: CharSet = CharSet::default();
+			let mut opt_obj_chars: CharSet = CharSet::default();
 			let mut check_objs = |h: &V, after_line: Option<f64>| {
 				let objs = ctx.obj_goals(h);
 				if let Some(list) = objs.get(&aqk) {
@@ -1909,10 +1914,11 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 						if after_line.is_some_and(|al| line(&o.goal) <= al) {
 							continue;
 						}
-						if o.optional {
-							has_opt_obj = true;
-						} else {
-							has_req_obj = true;
+						let dst = if o.optional { &mut opt_obj_chars } else { &mut req_obj_chars };
+						for k in o.chars.iter() {
+							if a.chars.contains(k) {
+								dst.insert(k.clone());
+							}
 						}
 					}
 				}
@@ -1926,54 +1932,59 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 			}
 			let qd = data.quest(&aq);
 			let qd_objs = if qd.truthy() { qd.get("objectives") } else { V::Undef };
-			let optional_only_work = has_opt_obj && !has_req_obj && (!qd.truthy() || !qd_objs.is_arr() || !qd_objs.is_empty());
+			let has_quest_objs = !qd.truthy() || !qd_objs.is_arr() || !qd_objs.is_empty();
+			let opt_only_chars: CharSet = if has_quest_objs { minus(&opt_obj_chars, &req_obj_chars) } else { CharSet::default() };
 			let mut strong_open: CharSet = (*a.chars).clone();
 			for t in &qg[i + 1..] {
-				if is_strong_close(t, &aq, &a_gates, optional_only_work) {
-					strong_open = minus(&strong_open, &t.chars);
+				if let Some(sc) = strong_close_chars(t, &aq, &a_gates, &opt_only_chars) {
+					strong_open = minus(&strong_open, &sc);
 				}
 			}
 			if strong_open.is_empty() {
 				continue;
 			}
-			let mut has_later_strong = !next.is_empty();
+			let succ_data: Vec<(Rc<CharSet>, Option<CharSet>, Option<Rc<CharSet>>)> = next
+				.iter()
+				.map(|s| {
+					let follow = ctx.followers(s);
+					let sc = ctx.strong_covered(s, &aq, &a_gates, &opt_only_chars, &mut FxHashSet::default());
+					let wc = ctx.covered(s, &aq, &mut FxHashSet::default());
+					(follow, sc, wc)
+				})
+				.collect();
 			let mut semi_left: CharSet = CharSet::default();
-			for s in &next {
-				let follow = ctx.followers(s);
-				let sc = ctx.strong_covered(s, &aq, &a_gates, optional_only_work, &mut FxHashSet::default());
-				let s_left: CharSet = match sc {
-					Some(c) => strong_open.iter().filter(|k| follow.contains(*k) && !c.contains(*k)).cloned().collect(),
-					None => CharSet::default(),
-				};
-				if !s_left.is_empty() {
-					has_later_strong = false;
-					if !open.is_empty() {
-						let wc = ctx.covered(s, &aq, &mut FxHashSet::default());
-						let weak_ok = match wc {
-							Some(c) => !open.iter().any(|k| follow.contains(k) && !c.contains(k)),
-							None => true,
-						};
-						if weak_ok && meets(&open, &follow) {
-							semi_left.extend(s_left);
-						}
+			for k in &strong_open {
+				let eligible: Vec<&(Rc<CharSet>, Option<CharSet>, Option<Rc<CharSet>>)> = succ_data.iter().filter(|(follow, _, _)| follow.contains(k)).collect();
+				if !open.contains(k) {
+					let rescued = !eligible.is_empty() && eligible.iter().all(|(_, sc, _)| sc.as_ref().is_none_or(|c| c.contains(k)));
+					if !rescued {
+						semi_left.insert(k.clone());
 					}
+				} else if eligible.iter().any(|(_, sc, wc)| wc.as_ref().is_none_or(|c| c.contains(k)) && sc.as_ref().is_some_and(|c| !c.contains(k))) {
+					semi_left.insert(k.clone());
 				}
-			}
-			if open.is_empty() && !has_later_strong {
-				semi_left = strong_open;
 			}
 			if semi_left.is_empty() {
 				continue;
 			}
-			let has_when_complete_turnin = qg[i + 1..]
-				.iter()
-				.any(|t| t_of(&t.goal) == "turnin" && t.goal.get("quest").strict_eq(&aq) && !t.goal.get("optional").truthy() && !t.step.get("optional").truthy() && when_complete_of(&t.step, &aq))
-				|| desc.iter().any(|h| {
-					ctx.quest_goals(h).iter().any(|t| {
-						t_of(&t.goal) == "turnin" && t.goal.get("quest").strict_eq(&aq) && !t.goal.get("optional").truthy() && !t.step.get("optional").truthy() && when_complete_of(&t.step, &aq)
-					})
-				});
-			let reason = if optional_only_work && has_when_complete_turnin {
+			let has_when_complete_turnin = qg[i + 1..].iter().any(|t| {
+				t_of(&t.goal) == "turnin"
+					&& t.goal.get("quest").strict_eq(&aq)
+					&& !t.goal.get("optional").truthy()
+					&& !t.step.get("optional").truthy()
+					&& when_complete_of(&t.step, &aq)
+					&& meets(&t.chars, &semi_left)
+			}) || desc.iter().any(|h| {
+				ctx.quest_goals(h).iter().any(|t| {
+					t_of(&t.goal) == "turnin"
+						&& t.goal.get("quest").strict_eq(&aq)
+						&& !t.goal.get("optional").truthy()
+						&& !t.step.get("optional").truthy()
+						&& when_complete_of(&t.step, &aq)
+						&& meets(&t.chars, &semi_left)
+				})
+			});
+			let reason = if meets(&opt_only_chars, &semi_left) && has_when_complete_turnin {
 				"its only downstream turn-in is `when complete` backed by `optional`-only objectives"
 			} else {
 				"its only downstream turn-in is `optional` or behind a `when rep`/`group`/`dungeon` gate the accept does not share"

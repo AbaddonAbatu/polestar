@@ -100,7 +100,7 @@ step Thunder Bluff
 
 step Fly to Camp Taurajo
   skipto camp-taurajo when !onquest 868,959,1094,1491,1536,6401
-  when !zone "The Barrens"
+  when !subzone "Camp Taurajo"
   tip Fly to Camp Taurajo: Tal on Thunder Bluff's central rise, or the Crossroads' wind rider master if you start this guide there.
   fly "Camp Taurajo"
   zone The Barrens

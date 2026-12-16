@@ -3017,7 +3017,7 @@ describe('Horde 1-30 route flow audit', () => {
 		assert.ok(sfk && sfk.goals.some((g) => is('turnin', 1098)(g)), 'Shadowfang Keep dungeon step turns in 1098 inside the instance');
 		const b4 = compiled('forever/horde/04-the-barrens.guide');
 		const openFly = b4.steps.find((s) => s.goals.some((g) => g.t === 'fly' && g.location === 'Camp Taurajo'));
-		assert.ok(openFly && (openFly.when || []).some((p) => p.k === 'zone' && p.neg && p.name === 'The Barrens'), '04-the-barrens skips Camp Taurajo flight when already in The Barrens');
+		assert.ok(openFly && (openFly.when || []).some((p) => p.k === 'subzone' && p.neg && p.name === 'Camp Taurajo'), '04-the-barrens skips Camp Taurajo flight only when already in Camp Taurajo');
 	});
 
 	test('07-ashenvale -> 30-40/01: Freewind -> Camp Taurajo -> Thunder Bluff with no Splintertree bounce, Skywatcher Plateau unfiltered, Skyborne Cairne gated, 1136 deferred to 30-40/04', { skip }, () => {

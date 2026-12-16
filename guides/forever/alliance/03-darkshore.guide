@@ -330,6 +330,7 @@ step Cliffspring Falls
 
 step Buzzbox 323
   label q1002
+  when onquest 1002
   loop
   tip Buzzbox 323 stands on the hill above the falls. Finish any remaining Moonstalker Fangs around the river and take Buzzbox 525 for the southern loop later.
   goto 49.5,27.0

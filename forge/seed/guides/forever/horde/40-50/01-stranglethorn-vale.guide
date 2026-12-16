@@ -760,11 +760,14 @@ step Swamp of Sorrows
   goto 26.0,31.4 "Magtoor"
 
 step Into the Swamp of Sorrows
-  when !turnedin 1389
   zone Swamp of Sorrows
   tip Head north-east to the Harborage, the draenei camp just off the road where it comes in from Deadwind Pass: Karana, Pelluk and Magtoor stand here.
   accept 93429                          -- Karana: Blood of My Blood, Lost Ones to the east
   accept 93430                          -- Pelluk: Taking the Bait Back, Lost One Fishermen to the east
+
+step Magtoor
+  when !turnedin 1389
+  zone Swamp of Sorrows
   accept 1389                           -- Magtoor
 
 step Stonard

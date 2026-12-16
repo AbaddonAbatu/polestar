@@ -723,6 +723,44 @@ fn same_step_thin_round_trip_flights_warn_with_at_most_one_quest_interaction() {
 }
 
 #[test]
+fn race_split_semi_orphan_per_character_optional_objectives_and_disjoint_carried_to() {
+	let data = fixture_data();
+	let split = compile_files(
+		&[
+			("1.guide", &text("t/start", &["step S", "  accept 7"], &["race Human, Dwarf", "next t/human, t/dwarf"])),
+			("2.guide", &text("t/human", &["step S", "  kill 6 quest 7.1", "  turnin 7"], &["race Human", "pitch Human"])),
+			("3.guide", &text("t/dwarf", &["step S", "  kill 6 quest 7.1 optional", "  turnin 7 optional"], &["race Dwarf", "pitch Dwarf"])),
+		],
+		&data,
+		None,
+	);
+	assert!(!split.warnings.iter().any(|w| w.contains("never turned in")), "{}", split.text);
+	assert!(split.errors.iter().any(|e| e.contains("mandatory accept for quest 7") && e.contains("for some of the characters")), "{}", split.text);
+
+	let char_opt = compile_files(
+		&[(
+			"1.guide",
+			&text(
+				"t/charopt",
+				&["step A", "  accept 7", "step W", "  kill 6 quest 7.1 only Human", "  kill 6 quest 7.1 optional only Dwarf", "step T", "  when complete 7", "  turnin 7"],
+				&["race Human, Dwarf"],
+			),
+		)],
+		&data,
+		None,
+	);
+	assert!(char_opt.errors.iter().any(|e| e.contains("mandatory accept for quest 7") && e.contains("for some of the characters") && e.contains("when complete")), "{}", char_opt.text);
+
+	let disjoint = compile_map(&[
+		("1.guide", &text("t/one", &["step A", "  accept 7 only Human", "  accept 7 only Dwarf", "step T", "  turnin 7 only Human"], &["race Human, Dwarf", "next t/two"])),
+		("2.guide", &text("t/two", &["step T", "  turnin 7 only Dwarf"], &["race Dwarf"])),
+	]);
+	let carried: Vec<Value> = disjoint.guide("t/one").get("steps").items().iter().flat_map(|s| s.get("goals").items()).map(|g| plain(&g.get("carriedTo"))).collect();
+	assert_eq!(carried[0], Value::Null, "Human accept closes locally");
+	assert_eq!(carried[1], json!("t/two"), "Dwarf accept keeps carriedTo despite disjoint Human local turn-in");
+}
+
+#[test]
 fn an_objective_index_past_the_quests_objectives_is_an_error_naming_them_with_a_hint() {
 	let src = guide_text(&["step S", "  accept 7", "  kill 6 quest 7.2", "  turnin 7"]);
 	let r = compile(&src);

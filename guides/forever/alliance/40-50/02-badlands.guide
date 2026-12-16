@@ -158,12 +158,14 @@ step Southshore turn-ins
 
 step Southshore: Loremaster Dibbs
   when onquest 95786
+  when zone "Hillsbrad Foothills"
   zone Hillsbrad Foothills
   tip Loremaster Dibbs stands right here in Southshore.
   turnin 95786                        -- Loremaster Dibbs: Savage Coast report bundle
 
 step Southshore: Raleigh the Devout
   when onquest 1052
+  when zone "Hillsbrad Foothills"
   zone Hillsbrad Foothills
   tip Raleigh the Devout preaches upstairs in the inn, a few steps east of the town hall.
   turnin 1052                         -- Raleigh the Devout, upstairs
