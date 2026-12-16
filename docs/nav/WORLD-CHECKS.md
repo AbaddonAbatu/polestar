@@ -25,6 +25,24 @@ By default the replay requests both directions for both factions. Use `--faction
 
 To split a large run, use `--parts N --index I` with indices from zero through N minus one. Give the report all result files as positional arguments. Use one `--before FILE` for each earlier file. The report expects the complete inventory. For a quick look at a few rows use `--limit` on the replay alone.
 
+## Check the joins between tiles
+
+The regular sample stays inside a tile. To exercise shared edges, make a
+second set of cases. Run the same replay and report commands on that file.
+
+```sh
+node "$E/seam-cases.js" --grid "$NAV_GRID" --seed 1 --per-edge 2 > "$OUT/seams.json"
+node "$E/world-replay.js" "$OUT/seams.json" --motion --grid "$NAV_GRID" > "$OUT/seams.jsonl"
+node "$E/world-report.js" "$OUT/seams.json" "$OUT/seams.jsonl"
+```
+
+Each case has a dry path across one shared edge, with a link back along
+every step. The addon chooses its own path. To repeat a few edges, pass
+`--edges 0:26_34:E,1:24_41:S` to the generator. Each id names a continent,
+tile and its east or south edge. The inventory lists the reason for every
+edge without a sample. A gap can mean that the search ran out of suitable
+starts even though the edge has walking links.
+
 ## Read the results
 
 - The route state describes a single walking search. A checked path can still leave the player stuck during movement. The travel planner can also pick a different route.
