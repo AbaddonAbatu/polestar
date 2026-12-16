@@ -85,7 +85,7 @@ pub struct Extras<'a> {
 	/// stays (`forge nav pack --ground cities`: the capitals only). None: everywhere.
 	pub only: Option<&'a (dyn Fn(f64, f64) -> bool + Sync)>,
 	/// Our grid's ledge drops of this map, by cluster (pack/drops.rs): one-way arcs. None: his drops only.
-	pub drops: Option<&'a FxHashMap<u32, Vec<drops::GridDrop>>>,
+	pub drops: Option<&'a FxHashMap<u32, drops::Ledges>>,
 	/// The NPC and quest object spawns (pack/spawns.rs spawn_points, every map's): the spawn field holds the heights of
 	/// those where floors overlap. None: no spawn field.
 	pub spawns: Option<&'a [Place]>,
@@ -153,6 +153,7 @@ pub(super) struct Out {
 	pub(super) spawn: Option<String>,
 	pub(super) areas: BTreeSet<u32>,
 	pub(super) stats: LeffeStats,
+	pub(super) slides: Vec<drops::Slide>,
 	pub(super) max_degree: usize,
 	pub(super) clamped: usize,
 }
@@ -538,7 +539,7 @@ fn cluster(
 	has: &dyn Fn(u32) -> bool,
 	layers: &FxHashMap<u32, Vec<u8>>,
 	reach: Option<&Reached>,
-	drops: Option<&Vec<drops::GridDrop>>,
+	drops: Option<&drops::Ledges>,
 	spawned: Option<(&reach::Frame, &[Place])>,
 ) -> Result<Out, String> {
 	let cc = meta.c as usize;
@@ -653,7 +654,7 @@ fn cluster(
 		}
 	}
 	// Our grid's ledge drops (pack/drops.rs), one way, where his maps lack the walk.
-	if let Some(drops) = drops.filter(|d| !d.is_empty()) {
+	if let Some(drops) = drops.filter(|d| !d.grid.is_empty()) {
 		// The motion stream replaces some cell centres with finer ports and removes their
 		// ordinary steps. The addon reads the retained cells without those overrides.
 		// Match heights, incoming steps and exits on the grid that actually ships.
@@ -675,7 +676,7 @@ fn cluster(
 			}
 		}
 		let links = link_pairs(meta, c).into_iter().collect();
-		for (fa, fb, y) in drops::drop_arcs(&base, cc, drops, &links) {
+		for (fa, fb, y) in drops::drop_arcs(&base, cc, &drops.grid, &links) {
 			if landings.contains(&fa) || takeoffs.contains(&fb) || !drops::grounded(&base, cc, meta.cs, &gone, fa) || !drops::grounded(&base, cc, meta.cs, &gone, fb) {
 				continue;
 			}
@@ -687,6 +688,9 @@ fn cluster(
 			let key = (renum[fa] as usize, renum[fb] as usize);
 			if !arcs.contains_key(&key) {
 				o.stats.ledge_drops += 1;
+				if let Some(&slide) = drops.centres.get(&key) {
+					o.slides.push(slide);
+				}
 			}
 			let e = arcs.entry(key).or_insert(y);
 			if y < *e {
@@ -1024,15 +1028,36 @@ fn our_hubs(g: &Geo, outs: &mut [(u32, Out)], cg: &CellGrid) -> Result<(usize, u
 					nodes += 1;
 				}
 			}
-			if nodes == 0 {
-				return Ok((0, 0));
-			}
-			o.class = Some(after.class_field());
 			let mut edges = 0;
-			if let Some(s) = o.graph.as_deref() {
-				let mut rows = ingame::decode_graph(s).map_err(|e| format!("leffe: hubs: cluster {k}: {e}"))?;
-				edges = reprice_hubs(&before, &after, &mut rows, g.swim);
-				o.graph = Some(ingame::encode_graph(&rows)?);
+			if nodes > 0 {
+				o.class = Some(after.class_field());
+				if let Some(s) = o.graph.as_deref() {
+					let mut rows = ingame::decode_graph(s).map_err(|e| format!("leffe: hubs: cluster {k}: {e}"))?;
+					edges = reprice_hubs(&before, &after, &mut rows, g.swim);
+					o.graph = Some(ingame::encode_graph(&rows)?);
+				}
+			}
+			// Check the remaining alternatives after joins, cuts and hub changes.
+			let omitted = drops::omit_slides(&mut after, &o.slides);
+			if omitted > 0 {
+				// The separate entrance graph can still quote the removed
+				// shortcut. Charge the walk around it with the same hub
+				// costs on both graphs, including the two approach steps.
+				if let Some(s) = o.graph.as_deref() {
+					let mut uncut = before;
+					uncut.cls.clone_from(&after.cls);
+					let mut rows = ingame::decode_graph(s).map_err(|e| format!("leffe: ledges: cluster {k}: {e}"))?;
+					let (dearer, gone) = super::cuts::reprice(&uncut, &after, &mut rows, g.swim);
+					if gone > 0 {
+						return Err(format!("leffe: ledges: cluster {k} lost {gone} entrance connections"));
+					}
+					if dearer > 0 {
+						o.graph = Some(ingame::encode_graph(&rows)?);
+					}
+				}
+				o.stats.ledge_drops -= omitted;
+				o.stats.arcs -= omitted;
+				o.arc = after.arc_field();
 			}
 			Ok((nodes, edges))
 		})
@@ -1168,5 +1193,89 @@ mod tests {
 			assert!(e.cost[0] < 100 && e.cost[1] > 100 && e.cost[NONE] == 100 && e.yards == 30, "row at cell {}: costs {:?}, yards {}", r.cell, e.cost, e.yards);
 		}
 		assert_eq!(our_hubs(&geo, &mut outs, &cg).unwrap(), (0, 0, 0), "a second pass finds them ours already");
+	}
+
+	#[test]
+	fn a_long_slide_needs_a_short_way_back_to_its_landing() {
+		use crate::grid::{flag, Tile, FALL_SLIDE, FALL_SPAN, NO_LINK, TILE_CELLS};
+		const C: usize = TILE_CELLS / 2;
+		let cs = TILE / C as f64;
+		let meta = Meta {
+			map: 0,
+			movement_identity: None,
+			c: C as i64,
+			nx: 1,
+			ny: 1,
+			swim: 3.,
+			zstep: 2.,
+			cs,
+			x0: 0.,
+			y0: 0.,
+			gx: 0,
+			gy: 0,
+			zone: None,
+			hubs: vec![],
+			counts: vec![],
+			index: Default::default(),
+		};
+		let geo = Geo { c: C, cs, zstep: 2., x0: 0., y0: 0., ny: 1, swim: 3. };
+		let cg = CellGrid::new(C, 1, 1, 0, 0);
+		let (a, b) = (5 * C + 5, 7 * C + 7);
+		let (u, v) = (a + C - 1, b + C - 1);
+		let mut grid = vec![0; C * C];
+		let mut z = vec![0; C * C];
+		for n in [a, b, u, v] {
+			grid[n] = 16 + 3;
+			z[n] = if n == a || n == u { 15 } else { 9 };
+		}
+		grid[a] |= 8;
+		grid[b] |= 8;
+		let val: Vec<_> = grid.iter().map(|n| n / 16).collect();
+		let fields = FxHashMap::from_iter([("grid", run_length(&grid)), ("height", encode_heights(&val, &z, C).unwrap())]);
+		let c = pack::decode_surface_grid(&meta, 0, &mut |f, _| Ok(fields.get(f).map(|s| s.as_bytes().to_vec()))).unwrap().unwrap();
+
+		// A 12-yard fall starts just off the centre line. The centre itself
+		// drops 20. The parallel descent goes straight to its own landing.
+		let k = |i, j| j * TILE_CELLS + i;
+		let n = TILE_CELLS * TILE_CELLS;
+		let mut t = Tile::default();
+		t.n = n;
+		t.first = (0..=n as u32).collect();
+		t.z = vec![24.; n];
+		t.slope = vec![0; n];
+		t.flags = vec![flag::TERRAIN; n];
+		t.links = vec![NO_LINK; n * 8];
+		for (i, j, steps, low) in [(246, 242, 3, 18.), (244, 244, 6, 10.), (245, 244, 4, 18.)] {
+			t.z[k(i, j)] = 30.;
+			t.z[k(i - steps, j - steps)] = low;
+			t.fall_from.push(k(i, j) as u32);
+			t.fall_to.push((((FALL_SLIDE - steps as i32) * (FALL_SPAN + 1)) as u16) << 5);
+		}
+		let ledges = drops::ledges(&t, C);
+		for closed in [None, Some(a), Some(b)] {
+			let mut o = cluster(&meta, 0, &c, &Graph::default(), &fields, &cg, &|_| true, &FxHashMap::default(), None, Some(&ledges), None).unwrap();
+			assert_eq!(o.stats.ledge_drops, 2);
+			if let Some(n) = closed {
+				let mut cut = grid.clone();
+				cut[n] &= !8;
+				o.grid = Some(run_length(&cut));
+			}
+			let forward = ingame::Edge { off: HERE, ent: 1, cost: [100; 3], yards: 12 };
+			let start = Row { cell: a as u32, layer: 0, comp: 1, edges: vec![forward] };
+			let end = Row { cell: b as u32, layer: 0, comp: 1, edges: vec![] };
+			o.graph = Some(ingame::encode_graph(&[start, end]).unwrap());
+			let mut outs = [(0, o)];
+			our_hubs(&geo, &mut outs, &cg).unwrap();
+			let o = &outs[0].1;
+			let result = ingame::Cluster::decode(C, cs, 2., o.grid.as_deref().unwrap(), &fields["height"], None, None, None, o.arc.as_deref()).unwrap();
+			assert_eq!(result.arcs.contains_key(&(a as u32, b as u32)), closed.is_some(), "closed step at {closed:?}");
+			assert!(result.arcs.contains_key(&(u as u32, v as u32)));
+			assert!(result.dijkstra(&[(a, 0., 0.)], NONE, 3., false).0[b].is_finite());
+			assert_eq!((o.stats.arcs, o.stats.ledge_drops), (result.arcs.len(), result.arcs.len()));
+			let rows = ingame::decode_graph(o.graph.as_deref().unwrap()).unwrap();
+			let edge = &rows[0].edges[0];
+			assert_eq!(edge.cost.iter().all(|&v| v > 100), closed.is_none(), "price both extra steps");
+			assert_eq!(edge.yards > 12, closed.is_none(), "keep the walking distance with the new price");
+		}
 	}
 }

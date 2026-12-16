@@ -87,6 +87,11 @@ fn exposed_slide(first: &[u32], flags: &[u8], z: &[f32], from: usize, to: usize,
 
 /// The ledge drops of one tile of our grid, at `cells` cells per tile side.
 pub fn tile_drops(t: &Tile, cells: usize) -> Vec<GridDrop> {
+	ledges(t, cells).grid
+}
+
+pub(super) fn ledges(t: &Tile, cells: usize) -> Ledges {
+	let mut centres = FxHashMap::default();
 	let tc = TILE_CELLS;
 	let at = t.fall_at();
 	let mut best: FxHashMap<(u16, i32, u16, i32), GridDrop> = FxHashMap::default();
@@ -114,6 +119,11 @@ pub fn tile_drops(t: &Tile, cells: usize) -> Vec<GridDrop> {
 				}
 				let z2 = t.z[land] as f64;
 				let fall = z1 - z2;
+				if cells * 2 == tc && at[e + 1] == at[e] + 1 {
+					if let Some(slide) = centre(t, k, dest, e, land) {
+						centres.insert(slide.edge, slide);
+					}
+				}
 				if !(DROP_MIN..=DROP_MAX).contains(&fall) {
 					continue;
 				}
@@ -133,7 +143,7 @@ pub fn tile_drops(t: &Tile, cells: usize) -> Vec<GridDrop> {
 	}
 	let mut out: Vec<GridDrop> = best.into_values().collect();
 	out.sort_by(|a, b| (a.from, a.to).cmp(&(b.from, b.to)).then(a.z1.total_cmp(&b.z1)).then(a.z2.total_cmp(&b.z2)));
-	out
+	Ledges { grid: out, centres }
 }
 
 /// His surface in local cell lc nearest height z within MATCH_YD (the base first on a tie).
@@ -236,6 +246,85 @@ pub fn drop_arcs(c: &Cluster, cc: usize, drops: &[GridDrop], links: &rustc_hash:
 	let mut out: Vec<(usize, usize, f64)> = best.into_iter().filter(|((a, _), _)| !landings.contains(a)).map(|((a, b), y)| (a, b, y)).collect();
 	out.sort_by_key(|x| (x.0, x.1));
 	out
+}
+
+/// A single recorded fall on the first open interval of a packed diagonal.
+#[derive(Clone, Copy)]
+pub(super) struct Slide {
+	edge: (usize, usize),
+	high: f32,
+	low: f32,
+}
+
+pub struct Ledges {
+	pub grid: Vec<GridDrop>,
+	pub(super) centres: FxHashMap<(usize, usize), Slide>,
+}
+
+// Two packed diagonal steps cross four fine columns. Start on the
+// outgoing corner. A short fall must land in the fourth column. A
+// longer one may keep sliding past it. Skip lips with competing falls.
+fn centre(t: &Tile, k: usize, dest: usize, e: usize, land: usize) -> Option<Slide> {
+	let c = TILE_CELLS / 2;
+	let (i, j) = (k % TILE_CELLS, k / TILE_CELLS);
+	let (x, y) = (dest % TILE_CELLS, dest / TILE_CELLS);
+	let n = i.abs_diff(x);
+	if n < 3 || n != j.abs_diff(y) || (i % 2 == 1) != (x > i) || (j % 2 == 1) != (y > j) {
+		return None;
+	}
+	let (di, dj) = ((x as i32 - i as i32) / n as i32, (y as i32 - j as i32) / n as i32);
+	let dir = crate::grid::DIRS.iter().position(|&d| d == (di, dj))?;
+	if t.links[e * 8 + dir] != crate::grid::NO_LINK {
+		return None;
+	}
+	let (high, low) = (t.z[e], t.z[land]);
+	if f64::from(high) - f64::from(low) <= DROP_MAX && (n != 3 || !exposed_slide(&t.first, &t.flags, &t.z, k, dest, high, low)) {
+		return None;
+	}
+	let b = cell_of((i as i32 + 3 * di) as usize, (j as i32 + 3 * dj) as usize, c);
+	Some(Slide { edge: (cell_of(i, j, c), b), high, low })
+}
+
+// Only newly admitted ledge arcs are eligible. On the final graph, insist
+// on a level step either side of an equally priced parallel drop. A short
+// centre cannot be a removal, so every substitute survives the entire pass.
+pub(super) fn omit_slides(c: &mut super::ingame::Cluster, slides: &[Slide]) -> usize {
+	let mut steps = Vec::new();
+	let mut level = |a: usize, b: usize| {
+		c.moves(a, false, &mut steps);
+		c.z[a] == c.z[b] && !c.arcs.contains_key(&(a as u32, b as u32)) && steps.iter().any(|&(n, _)| n == b)
+	};
+	let mut omit = Vec::new();
+	for s in slides {
+		let (a, b) = s.edge;
+		if f64::from(s.high) - f64::from(s.low) <= DROP_MAX || (c.z[a] - f64::from(s.high)).abs() > GROUND_TOL {
+			continue;
+		}
+		let edge = (a as u32, b as u32);
+		let Some(price) = c.arcs.get(&edge) else { continue };
+		if slides.iter().any(|d| {
+			let (u, v) = d.edge;
+			(DROP_MIN..=DROP_MAX).contains(&(f64::from(d.high) - f64::from(d.low)))
+				&& a + v == u + b
+				&& (u / c.c).abs_diff(a / c.c) == 1
+				&& (u % c.c).abs_diff(a % c.c) == 1
+				&& (c.z[u] - f64::from(d.high)).abs() <= GROUND_TOL
+				&& (c.z[v] - f64::from(d.low)).abs() <= GROUND_TOL
+				&& (c.cls[u] | c.cls[v]) & (super::HUB_ALLIANCE | super::HUB_HORDE) == 0
+				&& c.arcs.get(&(u as u32, v as u32)) == Some(price)
+				&& level(a, u)
+				&& level(v, b)
+		}) {
+			omit.push(edge);
+		}
+	}
+	for edge in &omit {
+		c.arcs.remove(edge);
+	}
+	if !omit.is_empty() {
+		c.index();
+	}
+	omit.len()
 }
 
 #[cfg(test)]
