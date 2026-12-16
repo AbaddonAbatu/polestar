@@ -3913,6 +3913,7 @@ local function pickFor(goal)
 	end
 	if areaGoal then Own.areaLead[goal] = why == "here" and lead and on or nil end
 	p = { list = list, i = #list > 0 and 1 or 0, gen = contextGen, angler = angler, rank = areaGoal and rank or nil, tier = tier, safeFrom = safeFrom, safeMap = safeMap, skillFrom = skillFrom, cost = cost, extra = extra, best = best1, rough = rough or nil }
+	if not rough and here and C.GetPlayerWorldPosition then p.pc, p.px, p.py = C.GetPlayerWorldPosition() end
 	picks[goal] = p
 	if areaGoal then Own.applyArea(goal, list[p.i]) end
 	return p
@@ -12667,6 +12668,19 @@ local function checkArrival()
 		if wg.spots then Spots.repick(wg, c, px, py, "dwell") end
 		hit = true
 	end
+	if wg and wg.candidates and not Own.isAreaGoal(wg) and not Own.takenFrom(wg) and not Compat().IsOnTaxi() then
+		local p = picks[wg]
+		if p and not p.rough and not p.cycled and p.gen == contextGen and p.pc
+			and (p.pc ~= c or (px - p.px) ^ 2 + (py - p.py) ^ 2 >= Own.PICK_MOVE ^ 2) then
+			local N = ns.Nav
+			if ns.Hidden() and (not (N and N.Idle) or N.Idle()) then
+				Own.contextOwed = true
+			else
+				picks[wg] = nil
+				hit = true
+			end
+		end
+	end
 	local sg = Spots.waypointGoal()
 	if sg and Spots.repick(sg, c, px, py) then hit = true end
 	-- The waypoint's gathering area (Own.areaTick): in or out of it, gathers there, mined out, the way in.
@@ -12707,7 +12721,10 @@ local function updateTicker()
 	end
 	use(was or tabs[activeIndex])
 	-- A gathering area as the waypoint: in or out of it, its gathers, mined out, the way in (Own.areaTick).
-	if not need then need = Spots.waypointGoal() ~= nil or (waypoint ~= nil and waypoint.areaCand ~= nil) or (guide ~= nil and current ~= nil and Own.nearPick[guide.steps[current]] ~= nil) or (waypoint ~= nil and waypoint.via ~= nil) end
+	if not need then
+		local cg = Own.waypointGoal()
+		need = Spots.waypointGoal() ~= nil or (cg ~= nil and cg.candidates ~= nil and not Own.isAreaGoal(cg)) or (waypoint ~= nil and waypoint.areaCand ~= nil) or (guide ~= nil and current ~= nil and Own.nearPick[guide.steps[current]] ~= nil) or (waypoint ~= nil and waypoint.via ~= nil)
+	end
 	-- A build of the While-here candidates queued for the next frame
 	-- (Own.hereLater) counts as candidates: the poll starts with the
 	-- evaluation, as when the build ran inside it, and runs that build first
@@ -23714,6 +23731,7 @@ function Engine.CycleCandidate(stepIndex, goalIndex)
 	local p = pickFor(goal)
 	if #p.list < 2 then return p.i > 0 and p.i or nil end
 	p.i = p.i % #p.list + 1
+	p.cycled = true
 	if Own.isAreaGoal(goal) then
 		Own.setAreaPick(goal, p.list[p.i])
 		Own.applyArea(goal, p.list[p.i])
@@ -24308,6 +24326,7 @@ end
 -- (Own.onHidden). A step reached meanwhile still ranks its goals the first
 -- time: that is the step, not a re-pick.
 Own.CONTEXT_MOVED = 50
+Own.PICK_MOVE = 100
 Own.contextAt = nil -- { map, c, x, y }: where the last zone change re-picked
 Own.contextOwed = false
 function Own.sameContext(event)
