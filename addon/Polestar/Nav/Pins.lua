@@ -833,9 +833,14 @@ Pins.ApplyLook = applyLook
 
 -- The mouse takes f over its medallion (its footprint) and at least `hit`
 -- across, in f's own units: SetHitRectInsets past its edges where it is smaller.
-local function setHit(f, hit)
-	local inset = (f.sizePx - max(hit, f.footPx)) / 2
+local function hitInsetOf(sizePx, footPx, hit)
+	local inset = (sizePx - max(hit, footPx)) / 2
 	if inset > 0 then inset = 0 end
+	return inset
+end
+
+local function setHit(f, hit)
+	local inset = hitInsetOf(f.sizePx, f.footPx, hit)
 	if inset ~= f.hitInset then
 		f.hitInset = inset
 		f:SetHitRectInsets(inset, inset, inset, inset)
@@ -1322,6 +1327,50 @@ do
 		setHit(f, PIN_ZOOM.world.hit / k)
 		local d = f.data
 		placeAt(f, d.x, d.y, v:PinScale(k, k))
+	end
+
+	-- Place the first n pin frames of list at a new scale: pins of one sizePx,
+	-- footPx and grow share their scale and hit inset, worked out once. The
+	-- groups are in world.shared, emptied at the start of each pass, and every
+	-- view input is read live in the pass.
+	world.shared = { n = 0, byFoot = {} }
+	local function placePins(list, n, v)
+		local sh = world.shared
+		local byFoot = sh.byFoot
+		for i = 1, sh.n do
+			local foot = sh[i].foot
+			if foot == foot then byFoot[foot] = nil end
+		end
+		sh.n = 0
+		for i = 1, n do
+			local f = list[i]
+			local foot, size, grow = f.footPx, f.sizePx, f.grow
+			local g = foot == foot and byFoot[foot] or nil
+			while g and not (g.size == size and g.grow == grow) do g = g.next end
+			if not g then
+				local k = Pins.WorldScale(f, v.zoom)
+				sh.n = sh.n + 1
+				g = sh[sh.n]
+				if not g then
+					g = {}
+					sh[sh.n] = g
+				end
+				g.foot, g.size, g.grow, g.next = foot, size, grow, nil
+				g.scale = v:PinScale(k, k)
+				g.inset = hitInsetOf(size, foot, PIN_ZOOM.world.hit / k)
+				if foot == foot then
+					g.next = byFoot[foot]
+					byFoot[foot] = g
+				end
+			end
+			local inset = g.inset
+			if inset ~= f.hitInset then
+				f.hitInset = inset
+				f:SetHitRectInsets(inset, inset, inset, inset)
+			end
+			local d = f.data
+			placeAt(f, d.x, d.y, g.scale)
+		end
 	end
 
 	-- SetPassThroughButtons is restricted in combat on Forever
@@ -1852,7 +1901,7 @@ do
 	-- of their window, are drawn anew for the view as it is now, so the work
 	-- shrinks with the view as it zooms in.
 	local function rescaleWorld()
-		for i = 1, wPins.n do placePin(wPins[i], wView) end
+		placePins(wPins, wPins.n, wView)
 		local scale = wView:PinScale(1, PIN_ZOOMED)
 		local rim = rimWidth()
 		local redraw = world.hullsStale()
