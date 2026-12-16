@@ -1606,9 +1606,10 @@ GF.Part(function(GF)
 		local viewH = max(1, cut and height - fit.outer or y)
 		body:SetHeight(max(1, y))
 		local bv = GF.bodyView
+		bv.psNoBar = minimal() or nil
 		bv:SetHeight(viewH)
-		W.SetScrollContent(bv, max(1, y), viewH)
 		local over = y > viewH + 0.5
+		W.SetScrollContent(bv, over and max(1, y) or viewH, viewH)
 		if over ~= bv.psOver then
 			bv.psOver = over
 			-- Without more to see, the wheel stays the camera's (and the goals area's).
@@ -1683,7 +1684,7 @@ GF.Part(function(GF)
 			Anim.To(bar, "alpha", bar:GetAlpha(), 0, 0.4, "out")
 		end
 		local function barWake()
-			if not goals.psOver then return end
+			if not goals.psOver or minimal() then return end
 			local bar = goals.Bar
 			if bar:GetAlpha() < 1 then Anim.To(bar, "alpha", bar:GetAlpha(), 1, Anim.FAST, "out") end
 			barIdleAt = GetTime() + CARD.barIdle
@@ -1751,10 +1752,16 @@ GF.Part(function(GF)
 				goals.psWhole = fit.snap and content > limit + 0.5 or false
 				if goals.psWhole then viewH = wholeItems(limit, content) end
 			end
+			local mini = minimal()
+			goals.psNoBar = mini or nil
 			goals:SetHeight(max(0.01, viewH))
 			goals.psContentH, goals.psViewH = content, viewH
-			W.SetScrollContent(goals, content, viewH)
 			local over = content > viewH + 0.5
+			W.SetScrollContent(goals, over and content or viewH, viewH)
+			if mini then
+				Anim.Stop(goals.Bar, "alpha")
+				goals.Bar:SetAlpha(0)
+			end
 			if over ~= goals.psOver then
 				goals.psOver = over
 				-- Without more to see, the wheel stays the camera's.
@@ -1763,7 +1770,7 @@ GF.Part(function(GF)
 			end
 			-- While there is more to scroll, the goals take no click on the bar's
 			-- strip at their right edge: the bar under them stays draggable.
-			local strip = over and W.ScrollBarRoom(goals) or 0
+			local strip = (over and not mini) and W.ScrollBarRoom(goals) or 0
 			for i = 1, area.n do
 				local f = area.items[i]
 				if f.psBarStrip ~= strip then
