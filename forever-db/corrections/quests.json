@@ -13621,7 +13621,7 @@
 			},
 			{
 				"kind": "eg",
-				"ref": "Forever's quest data (forever-db/data/quest_objective.jsonl): objective 1 Speak with Mulara (credit 254930 / NPC 253713), objective 2 Tear of Theradras (255878) x3"
+				"ref": "EG Link live client data, Efficient Games (efficient.games), CC BY 4.0: objective 1 Speak with Mulara (credit 254930 / NPC 253713), objective 2 Tear of Theradras (255878) x3"
 			}
 		],
 		"note": "A Cleansing Cry has no race limit: Forever's server sets no race limit (players' caches). QuestieDB 1.0.14 narrowed it to the Horde races (up to 1.0.13: no race limit), which closed it to the Alliance races. Players can take A Cleansing Cry (93044) only from level 35 on Forever; the data had 30. Its first objective is speaking with Mulara (253713) and its second is collecting 3 Tears of Theradras (255878); the merged data dropped line 1 and shifted the Tears to line 1."
