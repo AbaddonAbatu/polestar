@@ -9471,7 +9471,8 @@ end
 -- else the header's; else the focus group's first open located goal
 -- (blocking, then optional, then notes); else, for a quest's current goal,
 -- the place of the focus group or of the nearest group before it for that
--- quest. The arrow only ever points at a goal the guide window shows. A done
+-- quest; a step waiting for a standing leads to its optional work that
+-- raises it (Own.repAim). The arrow only ever points at a goal the guide window shows. A done
 -- step (no focus, e.g. viewed with Prev) has nothing to point at, even when
 -- optional goals are left open; nor has a Class guide the character cannot
 -- start yet (Own.startGate), or another race's starting zone the player has
@@ -9570,7 +9571,24 @@ function Own.workWaypoint()
 	-- open prior work (Own.priorAim).
 	local qp = cg and goals[cg].quest and Own.questPlace(cg, goals, groups, focus) or nil
 	if qp then return qp end
-	return current == computed and Own.priorAim(current) or nil
+	return current == computed and Own.priorAim(current) or cg and goals[cg].t == "rep" and Own.repAim(goals) or nil
+end
+
+-- A step that waits for a standing (`rep`, which has no place) leads to the
+-- work that raises it, the step's optional goals: the first open one with a
+-- place, in the window's order (#6659: the Runecloth in the bags
+-- and the NPC who takes it, and no arrow). The hand-in is a group of its own
+-- to another NPC, so the `rep` after it takes the focus alone. Never a
+-- purchase: it raises nothing.
+Own.REP_WORK = { turnin = true, collect = true, kill = true, interact = true }
+function Own.repAim(goals)
+	for g, goal in ipairs(goals) do
+		if goal.optional and Own.REP_WORK[goal.t] and not Own.turninHeld(current, goal) and not Own.acceptFirst(current, goal) then
+			local wp = waypointOf(g, goal)
+			if wp then return wp end
+		end
+	end
+	return nil
 end
 
 -- The place of quest goal cg of the live step (`goals` its goals) that has
