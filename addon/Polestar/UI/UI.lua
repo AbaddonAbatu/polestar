@@ -394,7 +394,7 @@ end
 -- own mark (the hub's), Favorites and Lookup the picker's two extra entries.
 UI.CATEGORY_ICON = {
 	Leveling = "icon-level", Class = "icon-train", Professions = "icon-craft", Reputation = "icon-rep", Exploration = "icon-explore",
-	Legacy = "icon-achieve", Collectibles = "icon-collect", Miscellaneous = "icon-treasure", Dungeons = "icon-dungeon",
+	Legacy = "icon-achieve", Collectibles = "icon-collect", Events = "icon-treasure", Miscellaneous = "icon-treasure", Dungeons = "icon-dungeon",
 	Favorites = "star", Lookup = "search",
 }
 
