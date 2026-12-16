@@ -1741,7 +1741,7 @@ local function markPassages(st, P, keep, points)
 		if not low or z < low then low = z end
 		if not high or z > high then high = z end
 		if high - low > 1 then break end
-		if j == keep[#keep] then return end
+		if j == keep[#keep] then return true end
 		tick()
 	end
 	local previous
@@ -1824,7 +1824,7 @@ local function markTerrainTurns(line)
 end
 
 local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, danger)
-	markPassages(st, P, keep, points)
+	local aisle = markPassages(st, P, keep, points)
 	local line = Grid.groundLine(st, P, keep, points)
 	if st.D.detailLanes and points.wet == 0 then
 		local detailed = detailLine(st.D.detailLanes, line)
@@ -1895,7 +1895,7 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 	end
 	if points.wet == 0 and not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
 		markOffsetTurns(line)
-		if job.check and not job.skipReport and #line > 2 then job.terrainLine = line end
+		if not aisle and job.check and not job.skipReport and #line > 2 then job.terrainLine = line end
 	end
 	job.yards = drawnYards
 	recordHubs(job, st.D.hubs, job.check and line or points, job.report or profile)

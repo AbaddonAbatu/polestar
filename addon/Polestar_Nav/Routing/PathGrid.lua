@@ -1836,10 +1836,10 @@ end
 -- following the surface from node to node, so it cannot jump between floors. With limit (a map with classes), every
 -- node crossed must also cost no more than limit (Costs.Mult for profile in style, times dangerAt(k, node) when
 -- given: smooth's zone danger) and, unless hostileOK, carry no hub bit hb (the one hostile to profile; nil for none).
-local function sight(st, P, a, b, water, limit, profile, hb, hostileOK, style, dangerAt, sample)
+local function sight(st, P, a, b, water, limit, profile, hb, hostileOK, style, dangerAt, sample, offset)
 	local ax, ay, bx, by = P.x[a], P.y[a], P.x[b], P.y[b]
 	local k, node = P.k[a], P.n[a]
-	if st.D.solidSamples and (st.D.solidSamples[k] or k ~= P.k[b] or (a == 1 and P.from) or (b == #P.x and P.to)) then
+	if not offset and st.D.solidSamples and (st.D.solidSamples[k] or k ~= P.k[b] or (a == 1 and P.from) or (b == #P.x and P.to)) then
 		local first, last = a == 1 and P.from, b == #P.x and P.to
 		if solidChord(st, first and first.x or st.x0+(ax+.5)*st.cs, first and first.y or st.y0+(ay+.5)*st.cs,
 			first and first.z or zOf(st.cl[k] or grid(st,k),node), last and last.x or st.x0+(bx+.5)*st.cs,
@@ -1848,15 +1848,27 @@ local function sight(st, P, a, b, water, limit, profile, hb, hostileOK, style, d
 	local dx, dy = bx - ax, by - ay
 	local sx, sy = dx > 0 and 1 or -1, dy > 0 and 1 or -1
 	local nx, ny = dx * sx, dy * sy
+	local ox, oy, vx, vy = 0, 0, nx, ny
+	if offset then
+		local first, last = a == 1 and P.from, b == #P.x and P.to
+		ox = first and ((first.x - st.x0) / st.cs - ax - .5) * sx or 0
+		oy = first and ((first.y - st.y0) / st.cs - ay - .5) * sy or 0
+		local ex = last and ((last.x - st.x0) / st.cs - bx - .5) * sx or 0
+		local ey = last and ((last.y - st.y0) / st.cs - by - .5) * sy or 0
+		-- An endpoint snapped from another cell has a separate approach.
+		local shift = max(abs(ox), abs(oy), abs(ex), abs(ey))
+		if shift < 1e-10 or shift > .5 + 1e-10 then return true end
+		vx, vy = nx + ex - ox, ny + ey - oy
+	end
 	local major = sample and max(nx, ny)
 	local scale = major and major > 0 and (nx * nx + ny * ny) / major
 	local x, y, ix, iy = ax, ay, 0, 0
 	while ix < nx or iy < ny do
 		tick()
-		-- Compare the next x and y boundary crossings: (0.5 + ix) / nx against (0.5 + iy) / ny.
-		local d = (1 + 2 * ix) * ny - (1 + 2 * iy) * nx
+		-- Compare the distances to the next two faces along this line.
+		local d = ix == nx and 1 or iy == ny and -1 or (.5 + ix - ox) * vy - (.5 + iy - oy) * vx
 		local mx, my = 0, 0
-		if d == 0 then -- through a corner
+		if abs(d) <= 1e-10 then -- through a corner
 			mx, my = sx, sy
 		elseif d < 0 then
 			mx = sx
@@ -1890,7 +1902,14 @@ local function sight(st, P, a, b, water, limit, profile, hb, hostileOK, style, d
 			end
 		end
 	end
-	return k == P.k[b] and node == P.n[b]
+	if k ~= P.k[b] or node ~= P.n[b] then return false end
+	-- The path keeps the player's start and the goal exactly. Their line
+	-- can clip the edge of a wall that the cell centres clear. Require
+	-- both traces to stay on the chosen floor before dropping a bend.
+	if not offset and not sample and nx > 0 and ny > 0 and ((a == 1 and P.from) or (b == #P.x and P.to)) then
+		return sight(st, P, a, b, water, limit, profile, hb, hostileOK, style, dangerAt, nil, true)
+	end
+	return true
 end
 
 -- A straight run of original graph edges already names its exact floor at every cell. A fresh

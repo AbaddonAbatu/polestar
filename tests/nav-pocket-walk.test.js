@@ -63,19 +63,20 @@ function shelf(change) {
 		}
 		cl.floorEnd = 1;
 		cg.cluster(1).floorStart = cg.cluster(1).floorEnd = 1;
-	} else if (change === 'turn' || change === 'wet turn') {
+	} else if (change === 'turn' || change === 'wet turn' || change === 'city turn') {
 		lane(10, 10, 15);
 		for (let x = 0; x < 10; x++) {
 			lane(x, 15, 15);
 			cg.join(x * cg.GH + 15, (x + 1) * cg.GH + 15);
 		}
 		if (change === 'wet turn') cg.cluster(0).val[8*C+15] = 2;
-	} else if (change === 'bend') {
+		if (change === 'city turn') cg.cluster(0).cls.fill(CLASS.CITY);
+	} else if (change === 'bend' || change === 'slot') {
 		lane(10, 10, 15);
-		lane(11, 15, 20);
+		lane(11, 15, change === 'slot' ? 130 : 20);
 		cg.join(10 * cg.GH + 15, 11 * cg.GH + 15);
 	} else lane(10, 10, 20);
-	if (change !== 'turn' && change !== 'wet turn') lane(change === 'stair' ? 24 : 13, 6, 130);
+	if (!['turn', 'wet turn', 'city turn', 'slot'].includes(change)) lane(change === 'stair' ? 24 : 13, 6, 130);
 	if (change === 'nearby') {
 		for (let y = 6; y < 12; y++) {
 			cg.cluster(0).val[13*C+y] = 0;
@@ -158,6 +159,38 @@ test('only the finished dry walk holds the bend at the edge of the map', () => {
 	assert.deepEqual(walk('turn', check), [exact, partial, exact]);
 	const wet = [true, false, false];
 	assert.deepEqual(walk('wet turn', check), [wet, partial, wet]);
+});
+
+test('a level city aisle stays open under the outdoor turn rule', () => {
+	assert.deepEqual(walk('city turn', `
+		local path, _, _, job = P.FindSync(0,a,at(0,15,20),opts)
+		assert(path and job.walkChecked and #path > 2)
+		emit({path[2].terrainTurn or false})
+	`), [false]);
+});
+
+test('an off-centre walk must cross the opening even if the cell centres line up', () => {
+	// The lanes connect only at y=15. Shifting the start toward the
+	// other lane makes a direct line cross the wall several cells early.
+	assert.deepEqual(walk('slot', `
+		local function bends(x,rev)
+			local p,q = at(x,10,20),at(11,20,20)
+			if rev then p,q=q,p end
+			local path, _, _, job = P.FindSync(0,p,q,opts)
+			assert(path and job.walkChecked and not job.reached)
+			for i=2,#path do
+				local u,v = path[i-1],path[i]
+				local t = (11*cell-u.x)/(v.x-u.x)
+				if t>=0 and t<=1 then
+					local y = u.y + t*(v.y-u.y)
+					assert(math.abs(y-mid.y)<=cell/2+.001)
+					return #path > 2
+				end
+			end
+			error("walk never reached the other lane")
+		end
+		emit({bends(10),bends(10.35),bends(10.35,true),bends(10,true)})
+	`), [false, true, true, false]);
 });
 
 test('a winding stair crosses above itself without holding outdoor turns on either floor', () => {
