@@ -2,7 +2,7 @@
 // World map area hulls (Nav/Pins.lua layoutHull): a hull is laid out again when the zoom changes its rim
 // width by more than a quarter, or on a redraw. The cleaned polygon and its normals are kept per frame, so
 // a rim-only change works out the inset and vertex offsets only; a hull with the same points, canvas size,
-// place and colour and a rim still within the tolerance is not laid out again. What shows must equal a
+// place, colour and rim is not laid out again. What shows must equal a
 // from-scratch layout (every frame's cache dropped and every pin drawn anew) after each step.
 // Runs the real Core/Init.lua + Nav/Nav.xml against tests/lua/stub_nav.lua.
 
@@ -147,6 +147,7 @@ test('a zoom sweep sets no colours again and a same-size redraw lays nothing out
 		local c0, o0 = ncalls.color, ncalls.offset
 		for i = 1, 60 do setView(i / 60, 0.6 + 1.2 * i / 60) end
 		local zoomColor, zoomOffset = ncalls.color - c0, ncalls.offset - o0
+		P.Restyle(); step("rim as the zoom is now")
 		local o1 = ncalls.offset
 		P.Restyle(); step("same")
 		emit({ zoomColor = zoomColor, zoomOffset = zoomOffset, redrawOffset = ncalls.offset - o1 })`);

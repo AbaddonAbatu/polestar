@@ -1585,9 +1585,9 @@ do
 
 	-- f.hc keeps what the frame was last laid out from: its points (kx, ky),
 	-- canvas size, place and colour, and the cleaned polygon with its normals.
-	-- The same hull at the same size and colour is not laid out again while
-	-- its rim is within the tolerance of the drawn one, and when only the rim
-	-- changed, only the inset and the vertex offsets are worked out. The
+	-- The same hull at the same size, colour and rim is not laid out again,
+	-- and when only the rim changed, only the inset and the vertex offsets
+	-- are worked out. The
 	-- numbers are compared, so a hull changed in place is laid out again.
 	local function layoutHull(f)
 		local d, v = f.data, wView
@@ -1612,7 +1612,7 @@ do
 		end
 		if same then
 			local colored = c.r == r and c.g == g and c.b == b and c.a == a
-			if colored and f.rim and rim <= f.rim * 1.25 and rim >= f.rim * 0.8 then return end
+			if colored and rim == f.rim then return end
 			f.rim = rim
 			c.r, c.g, c.b, c.a = r, g, b, a
 			hullFinish(c.px, c.py, c.qx, c.qy, c.n, rim, c.inner, c.hw, c.hh, f.get, r, g, b, a, colored)
