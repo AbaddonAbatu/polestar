@@ -5587,7 +5587,12 @@ keepLive = function(old, i, progress, fresh, target, pc, px, py)
 		along = W and W.Left and W.Left(gc, gx, gy)
 		if along then along = along - (cur.tail or 0) else along = progress end
 	end
-	if not (along and along >= keep.AHEAD) then return false end
+	if not (along and along >= keep.AHEAD) then
+		-- Within the usual handoff range a zone update can send the
+		-- last few yards of a measured walk back through a distant pass.
+		-- Require the same proof as when a new price comes in.
+		return Travel.KeepFinish(fresh, target, pc, px, py, old, i)
+	end
 	-- The player can be directly above the pass, still following its
 	-- approach. A plan from the map position alone can skip to the far end
 	-- of the tunnel before the player reaches the near one (Dun Morogh).
@@ -5719,12 +5724,13 @@ end
 -- The live route's later walks take a fresh plan's prices for the same ends. -> true when a leg changed.
 Travel.TakePrices = takePrices
 
--- A new price can arrive after the player has walked out of the
--- target zone on a measured route to the goal. The border rules then
--- offer a crossing again, even if it takes longer than finishing the walk.
-function Travel.KeepFinish(fresh, target, pc, px, py)
-	local cur, W = legs[ci], Nav.walk
-	if not (ci == #legs and legsFor == target and cur and cur.to and cur.kind == "walk" and not cur.parent
+-- A zone update or a new price can offer a crossing again while the
+-- player is finishing a measured walk. During a replan the current
+-- route has already been set aside, so check that route explicitly.
+function Travel.KeepFinish(fresh, target, pc, px, py, route, index)
+	route, index = route or legs, index or ci
+	local cur, W = route and route[index], Nav.walk
+	if not (cur and index == #route and legsFor == target and cur.to and cur.kind == "walk" and not cur.parent
 		and not cur.waypoint and not (cur.hubs and #cur.hubs > 0) and W and W.CheckedLeft and W.Progress
 		and fresh[2] and fresh[2].crossing and pc == cur.to.c) then return false end
 	local to, goal = cur.to, fresh[#fresh].to
@@ -5732,7 +5738,7 @@ function Travel.KeepFinish(fresh, target, pc, px, py)
 	local left = W.CheckedLeft(pc, to.wx, to.wy, to.z, px, py)
 	if not left then return false end
 	local _, off = W.Progress(pc, to.wx, to.wy)
-	if not off or off > keep.OFF or Travel.RefusedTail(legs, ci, pc, px, py) then return false end
+	if not off or off > keep.OFF or Travel.RefusedTail(route, index, pc, px, py) then return false end
 	local seconds = 0
 	for _, leg in ipairs(fresh) do
 		if leg.kind ~= "walk" or leg.transport or not leg.seconds then return false end

@@ -777,7 +777,7 @@ test('the nearby Timbermaw entrance stays available on the way from Winterspring
 	assert.deepEqual(result, [1, 'carbonite-felwood--winterspring', true, true]);
 });
 
-test('a late walking price cannot replace the last checked climb with a longer tour through other passes', () => {
+function finishClimb(refresh) {
 	const [result] = replay(`
 		local function walk(mode)
 			nav.faction, nav.level = "Alliance", 37
@@ -794,6 +794,8 @@ test('a late walking price cannot replace the last checked climb with a longer t
 				if mode ~= "unverified" then return mode == "faster" and 8000 or 1500 end
 			end
 			N.walk.Progress = function() return 565, mode=="away" and 55 or 2 end
+			-- The ordinary rule for keeping a walk needs at least 50 yd left.
+			N.walk.Left = function() return 42 end
 			if mode == "floor" then target.z = target.z + 60 end
 			if mode == "hostile" then first.hubs = {"Town"} end
 			if mode == "refused" then
@@ -805,10 +807,18 @@ test('a late walking price cannot replace the last checked climb with a longer t
 				local other = {{kind="walk",seconds=1500/T.walkSpeed}, {kind="walk",crossing="pass",to=first.to,seconds=10}}
 				return T.KeepFinish(other,target,p.c,p.wx,p.wy)
 			end
-			T.Remeasured()
+			${refresh}
 			return count() == 1 and T.CurrentLeg() == first
 		end
 		emit({walk("live"), walk("unverified"), walk("faster"), walk("away"), walk("floor"), walk("hostile"), walk("refused"), walk("close")})
 	`);
 	assert.deepEqual(result, [true, false, false, false, false, false, false, false]);
+}
+
+test('a late walking price cannot replace the last checked climb with a longer tour through other passes', () => {
+	finishClimb('T.Remeasured()');
+});
+
+test('a zone event near the end of a checked climb keeps the same protection as a new price', () => {
+	finishClimb('stub.fire("ZONE_CHANGED_NEW_AREA")');
 });

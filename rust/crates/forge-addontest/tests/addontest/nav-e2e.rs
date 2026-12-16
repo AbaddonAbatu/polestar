@@ -4473,6 +4473,48 @@ fn open_walks_visit_the_bend_before_heading_on_across_feralas() {
 	assert_eq!(out, serde_json::json!([true, true, true]));
 }
 
+/// A checked walk along the high ground enters the Blasted Lands
+/// with about 42 yd left. The way back to the pass is over 600 yd.
+#[test]
+fn crossing_into_the_blasted_lands_keeps_the_last_turn_on_the_high_ground() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local tx,ty,tz = -10832.291666666668,-3557.2916666666665,145.30551147460938
+		local u,v = C.WorldToMap(0,tx,ty,1419)
+		w.faction = "Alliance"
+		w.setLevel(60)
+		place(1435,-10807.291666666668,-3642.7083333333335,132.9962)
+		stub.advance(1)
+		N.Sample()
+		N.SetTarget(1419,u,v,"Goal",nil,nil,tz)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		for _=1,100 do N.Sample(); stub.advance(.05) end
+		for _,p in ipairs({
+			{-10810.4167,-3638.1833,135.7184},
+			{-10810.4167,-3624.1833,136.2398},
+			{-10819.3262,-3614.0071,131.7617},
+			{-10827.2458,-3606.0875,131.2821},
+			{-10833.1855,-3600.1478,133.9115},
+		}) do
+			place(1435,p[1],p[2],p[3])
+			for _=1,4 do N.Sample(); stub.advance(.05) end
+		end
+		local first = N.travel.CurrentLeg()
+		local c,x,y,z = N.GetTargetWorld()
+		local left = N.walk.CheckedLeft(c,x,y,z,-10834.1755,-3599.1579)
+		assert(first and left and left < 50 and left > 35)
+		place(1419,-10834.1755,-3599.1579,135.5164)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		for _=1,20 do N.Sample(); stub.advance(.05) end
+		local nextAim = aim()
+		emit({N.travel.CurrentLeg()==first, #N.GetRoute(), nextAim.measured and nextAim.y > -3600 or false})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, 1, true]));
+}
+
 /// On the approach to Nethergarde a walk could turn back toward a wall
 /// every other frame. Check the first second, before the next jump.
 #[test]
