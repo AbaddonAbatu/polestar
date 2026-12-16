@@ -950,6 +950,18 @@ local ENDTREES, TREE_NODES = 4, 65536
 -- st.endTrees may hold more than ENDTREES while one runs. A batch (FindMany) pins its source's only: of its targets
 -- it keeps the costs.
 local runStamp, pin = 0, nil
+-- Reaching an entrance from the original node makes the search independent of
+-- height. Otherwise settle can choose a different node for each height, even
+-- after a previous try found no exit. Keep those results separate, including
+-- an unknown height. Filtered searches never move the endpoint.
+local function cachedEnd(st, swim, mult, k, node, back, want)
+	local shared = k .. ":" .. node .. ":" .. swim .. ":" .. (mult and mult.tag or "") .. (back and ":b" or "")
+	local entry = st.ends[shared]
+	if entry or (mult and mult.check) then return entry, shared end
+	local key = shared .. ":z" .. (want and string.format("%.17g", want) or "")
+	return st.ends[key], key, shared
+end
+
 -- want: the height the point was asked at (settle's), when it has one. entry.asked is the node asked for, entry.node
 -- the one settle kept (another when no walk leaves the asked one's surface).
 -- rescue (a point of runAny's rescue, with want): when no walk leaves the node the plain way, the node settled with
@@ -958,7 +970,7 @@ local runStamp, pin = 0, nil
 Path.rescues = 0
 local function connect(st, swim, mult, k, node, back, want, rescue)
 	nodesOf(st, k)
-	local key = k .. ":" .. node .. ":" .. swim .. ":" .. (mult and mult.tag or "") .. (back and ":b" or "")
+	local entry, key, shared = cachedEnd(st, swim, mult, k, node, back, want)
 	local function build(pockets)
 		local tree = Tree()
 		local asked = node
@@ -996,8 +1008,11 @@ local function connect(st, swim, mult, k, node, back, want, rescue)
 				gone.tree = nil
 			end
 		end
+		if not pockets and shared and kept == node and next(edges) then key = shared end
+		-- A second sliced search can fill this key while the first one is paused.
+		local added = not st.ends[key]
 		local cap = Path.endsMax or 256
-		if st.endCount >= cap then
+		if added and st.endCount >= cap then
 			local keys = {}
 			for ek in pairs(st.ends) do
 				keys[#keys + 1] = ek
@@ -1011,20 +1026,17 @@ local function connect(st, swim, mult, k, node, back, want, rescue)
 			end
 			st.endCount = st.endCount - drop
 		end
+		st.ends[key] = entry
+		if added then st.endCount = st.endCount + 1 end
 		return entry
 	end
-	local entry = st.ends[key]
-	if not entry then
-		entry = build(false)
-		st.ends[key], st.endCount = entry, st.endCount + 1
-	end
+	if not entry then entry = build(false) end
 	entry.stamp = pin
 	if rescue and want and next(entry.edges) == nil then
 		key = key .. ":r"
 		entry = st.ends[key]
 		if not entry then
 			entry = build(true)
-			st.ends[key], st.endCount = entry, st.endCount + 1
 			if next(entry.edges) ~= nil then
 				Path.rescues = Path.rescues + 1
 			end
@@ -1037,8 +1049,8 @@ end
 -- The endpoint tree a start surface already has from an earlier Find (connect's), when it ran dry from that very node
 -- (not settled elsewhere, not given back to the pool): every node the start can reach is in it, so a goal it never
 -- reached is out of reach. nil otherwise. Reading it searches nothing.
-local function keptDry(st, swim, mult, k, node)
-	local entry = st.ends and st.ends[k .. ":" .. node .. ":" .. swim .. ":" .. (mult and mult.tag or "")]
+local function keptDry(st, swim, mult, k, node, want)
+	local entry = cachedEnd(st, swim, mult, k, node, nil, want)
 	local tree = entry and entry.node == node and entry.tree
 	if tree and tree.k == k and tree.whole == tree.gen then
 		return tree
@@ -1159,6 +1171,8 @@ local function connectPoint(st, swim, mult, k, node, h, floors, back, rescue)
 			-- Keep the entry: a sliced search may give its tree back to the pool.
 			local _, edges, _, edgeYards, entry = connect(st, swim, mult, k, start, back, h, rescue)
 			ends[#ends + 1] = entry
+			-- A route using any displaced or isolated surface depends on this height.
+			if entry.node ~= start or not next(edges) then ends.want = h end
 			for id, cost in pairs(edges) do
 				if not merged[id] or cost < merged[id] then
 					merged[id], via[id], yards[id] = cost, entry, edgeYards[id]
@@ -1197,6 +1211,7 @@ local function connectWithin(st, swim, mult, k, nodes, R, h, rescue)
 		if whole and next(edges) == nil then
 			local _, _, _, _, settled = connect(st, swim, mult, k, n, nil, h, rescue)
 			entry, edges, edgeYards = settled, settled.edges, settled.yards
+			ends.want = h
 		else
 			entry = { node = n, edges = edges, yards = edgeYards, tree = tree }
 			if not whole then
@@ -1926,7 +1941,7 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 				local reaches = false
 				-- (a goal surface the start's kept endpoint tree never reached when it ran dry is out of reach: no A*
 				-- for it, as in the full search; Ironforge's city floors under the mountain's ground)
-				local dry = keptDry(st, swim, mult, sk, a)
+				local dry = keptDry(st, swim, mult, sk, a, from.z)
 				for _, b in ipairs(goals) do
 					if not (dry and not reached(dry, b.node))
 						and search(st, sk, swim, mult, a, S, b.node, nil, nil, nil, bound) and Grid.costAt(S, b.node) <= bound then
@@ -1962,6 +1977,10 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 		end
 		st.paths = st.paths or {}
 		cached = not job.check and st.paths[key]
+		-- Keep sharing routes between heights when both endpoints stayed connected.
+		if cached and ((cached.fromZ and cached.fromZ ~= from.z) or (cached.toZ and cached.toZ ~= to.z)) then
+			cached = nil
+		end
 		local straight = sqrt((to.x - from.x) ^ 2 + (to.y - from.y) ^ 2)
 		if not job.filtered and not cached and Path.direct ~= false and sk ~= gk and straight <= BOUNDED_YARDS
 			and #(lifts.byCluster[sk] or {}) == 0 then
@@ -2244,12 +2263,12 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 				end
 
 				if not job.check then
-					if (st.pathCount or 0) >= 16 then
-						st.paths, st.pathCount = {}, 0
+					if not st.paths[key] then
+						if (st.pathCount or 0) >= 16 then st.paths, st.pathCount = {}, 0 end
+						st.pathCount = (st.pathCount or 0) + 1
 					end
 					st.paths[key] = { hops = hops, cost = cost, yards = yards, directFrom = directFrom, directTo = directTo,
-						liftStart = liftStart, liftGoal = liftGoal }
-					st.pathCount = (st.pathCount or 0) + 1
+						liftStart = liftStart, liftGoal = liftGoal, fromZ = starts.want, toZ = goals.want }
 				end
 			end
 			end
@@ -2686,6 +2705,7 @@ local function runMany(map, from, targets, waterWalking, reverse, job, profile, 
 	local mult = weights(st, profile, style, danger)
 	local edged = edgeDanger(st, mult)
 	local starts, source, _, sourceYards = connectPoint(st, swim, mult, sk, sc, from.z, from.floors, reverse)
+	if job then job.sourceStable = not starts.want end
 	pin = nil -- the source's trees stay (a target in its cluster is priced on them); the targets' may go
 	local clusters, links, dist, dyards, closed, left = {}, {}, {}, {}, {}, #targets
 	local lifts = liftsOf(st, map)
@@ -2938,8 +2958,18 @@ function Path.ReuseMany(job, point, profile, style, danger, walkLevel)
 		return false
 	end
 	local from = job.from
-	if (from.x - point.x) ^ 2 + (from.y - point.y) ^ 2 > 9 or (from.z and point.z and abs(from.z - point.z) > ZTOL) then
+	if (from.x - point.x) ^ 2 + (from.y - point.y) ^ 2 > 9 then return false end
+	-- An unknown height can include more surfaces. A displaced source can choose
+	-- another approach even when both heights snap to the very same node.
+	if from.z ~= point.z and (not (from.z and point.z and job.sourceStable) or abs(from.z - point.z) > ZTOL) then
 		return false
+	end
+	if not from.z and from.floors ~= point.floors then
+		local a, b = from.floors, point.floors
+		if type(a) ~= "table" or type(b) ~= "table" or #a ~= #b then return false end
+		for i = 1, #a do
+			if a[i] ~= b[i] then return false end
+		end
 	end
 	local k, node = pointNode(st, point)
 	return k == job.sourceCluster and node == job.sourceNode
