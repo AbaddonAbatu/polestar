@@ -227,7 +227,7 @@ return {
 	-- Step 38: Dun Modr
 	-- {npc:1075} Rhag Garmason · {npc:1071} Longbraid the Grim · {area:205} Dun Modr · {object:147516} Dark Iron
 	-- was: ["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075}和{npc:1071}都在{area:205}路东侧的矮人营地，两人站在一起。别进路西的{object:147516}废墟，莫德尔（32级精英）在那里巡逻。"
-	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "",
+	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075}和{npc:1071}都在{area:205}路东侧的矮人营地，两人站在一起。别进路西的{object:147516}废墟，莫德尔（32级精英）在那里巡逻。",
 
 	-- Step 39: Ebenezer Rustlocke
 	["Ebenezer Rustlocke"] = "伊贝尼瑟的尸体",

@@ -342,7 +342,7 @@ return {
 	-- Step 59: Kernda
 	-- {npc:11558} Kernda
 	-- was: ["{npc:11558} walks around here: look inside the circle on the map"] = "{npc:11558}이(가) 이 주변을 배회합니다. 지도 원 안을 살펴보세요."
-	["{npc:11558} walks around here: look inside the circle on the map"] = "",
+	["{npc:11558} walks around here: look inside the circle on the map"] = "{npc:11558}이(가) 이 주변을 배회합니다. 지도 원 안을 살펴보세요.",
 
 	-- Step 60: Moonglade flight path
 	-- {area:493} Moonglade

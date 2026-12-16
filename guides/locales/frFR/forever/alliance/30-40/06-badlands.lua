@@ -140,7 +140,7 @@ return {
 
 	-- Step 26: Into Loch Modan
 	-- {zone:1432} Loch Modan
-	["Into {zone:1432}"] = "",
+	["Into {zone:1432}"] = "Vers le {zone:1432}",
 
 	-- Step 27: Prospector Ironband
 	-- {zone:1432} Loch Modan · {quest:739} Murdaloc · {quest:704} Agmond's Fate · {zone:1418} Badlands

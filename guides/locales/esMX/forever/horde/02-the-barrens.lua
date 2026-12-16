@@ -514,7 +514,7 @@ return {
 	["Fly from {npc:2995} on the central rise to {area:392} for your hand-ins and {area:385}."] = "",
 	-- {zone:1456} Thunder Bluff
 	-- was: ["{zone:1456} flight master"] = "Maestro de vuelo de {zone:1456}"
-	["{zone:1456} flight master"] = "",
+	["{zone:1456} flight master"] = "Maestro de vuelo de {zone:1456}",
 
 	-- Step 110: The Great Cat Spirit
 	-- {area:1638} Thunder Bluff · {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {spell:499} Cat Form · {spell:526} Cure Poison · {zone:1450} Moonglade · {npc:11798} Bunthen Plainswind · {area:392} Ratchet

@@ -228,7 +228,7 @@ return {
 	-- Step 38: Dun Modr
 	-- {npc:1075} Rhag Garmason · {npc:1071} Longbraid the Grim · {area:205} Dun Modr · {object:147516} Dark Iron (no name in this language: may be words)
 	-- was: ["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075} está junto a {npc:1071} en el campamento de los enanos de {area:205}, al este del camino; no entres en las ruinas Hierro Negro al oeste, donde anda Modr (32, élite)."
-	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "",
+	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075} está junto a {npc:1071} en el campamento de los enanos de {area:205}, al este del camino; no entres en las ruinas Hierro Negro al oeste, donde anda Modr (32, élite).",
 
 	-- Step 39: Ebenezer Rustlocke
 	["Ebenezer Rustlocke"] = "Ebenezer Herrumbra",

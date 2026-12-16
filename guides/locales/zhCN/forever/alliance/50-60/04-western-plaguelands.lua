@@ -386,7 +386,7 @@ return {
 	["{quest:5903}: placed at Northridge Lumber Mill alongside Radley and Durgen"] = "",
 
 	-- Step 63: Level 56
-	["Level 56"] = "",
+	["Level 56"] = "56级",
 	-- {npc:11886} Mercutio Filthgorger · {npc:11611} Cavalier Durgen · {npc:1855} Tirion Fordring
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound · Cannibal Ghouls = {npc:8530} Cannibal Ghoul
 	["Frenzied Plaguehounds (57-58), {npc:11886} (57) and {npc:11611} (57) come next. Still short of 56? Clear Cannibal Ghouls (54) on the western ridge near {npc:1855}'s hut until level 56."] = "",
@@ -769,7 +769,7 @@ return {
 	-- Step 139: Arathandris Silversky
 	-- {npc:9528} Arathandris Silversky · {area:1770} Shadow Hold
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
-	["{npc:9528} takes the six Corrupted Soul Shards from {area:1770} on the spot."] = "",
+	["{npc:9528} takes the six Corrupted Soul Shards from {area:1770} on the spot."] = "把在{area:1770}收集的6块被污染的灵魂碎片当场交给{npc:9528}。",
 
 	-- Step 140: Jadefire Run
 	-- {area:2479} Emerald Sanctuary · {area:2618} Jadefire Run · {npc:10648} Xavaric · {quest:939} Flute of Xavaric · {item:11674} Jadefire Felbind

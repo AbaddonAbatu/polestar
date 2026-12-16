@@ -115,7 +115,7 @@ return {
 
 	-- Step 19: Dendrite Starblaze
 	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven
-	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "",
+	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "{npc:11802}, {area:2361} içindeki binasının üst katında durur: içeriden yukarı çık, ok katları ayırt edemez.",
 	-- {npc:11802} Dendrite Starblaze
 	["{npc:11802}: the welcome from Sheldras"] = "",
 
@@ -133,7 +133,7 @@ return {
 	["The half pendants lie in {zone:1439} and {zone:1436}: later on the route"] = "Yarım kolyeler {zone:1439} ve {zone:1436}'da: rotanın ilerisinde",
 
 	-- Step 21: Moonstalkers on the way
-	["Moonstalkers on the way"] = "",
+	["Moonstalkers on the way"] = "Yoldaki Moonstalker'lar",
 	-- {area:456} Cliffspring River · {quest:1002} Buzzbox 323
 	["Moonstalkers (14-15) roam the hills of the loop ahead and around the {area:456} at its end: collect their fangs on the way to {quest:1002}."] = "",
 	-- plural, as words: Moonstalker Fangs = {item:5413} Moonstalker Fang

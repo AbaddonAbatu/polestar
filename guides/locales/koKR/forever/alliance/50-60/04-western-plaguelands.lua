@@ -389,7 +389,7 @@ return {
 	["{quest:5903}: placed at Northridge Lumber Mill alongside Radley and Durgen"] = "",
 
 	-- Step 63: Level 56
-	["Level 56"] = "",
+	["Level 56"] = "56레벨",
 	-- {npc:11886} Mercutio Filthgorger · {npc:11611} Cavalier Durgen · {npc:1855} Tirion Fordring
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound · Cannibal Ghouls = {npc:8530} Cannibal Ghoul
 	["Frenzied Plaguehounds (57-58), {npc:11886} (57) and {npc:11611} (57) come next. Still short of 56? Clear Cannibal Ghouls (54) on the western ridge near {npc:1855}'s hut until level 56."] = "",

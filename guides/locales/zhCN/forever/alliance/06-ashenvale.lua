@@ -272,7 +272,7 @@ return {
 	-- plural, as words: Dragonmaw Scouts = {npc:2103} Dragonmaw Scout
 	["South from {area:1021} to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then head north-east to the Mosshide gnolls. {npc:2086} takes the hand-in back in {area:2103}."] = "",
 	-- {area:836} Dun Algaz
-	["Traverse {area:836}"] = "",
+	["Traverse {area:836}"] = "穿过{area:836}",
 
 	-- Step 51: The Mosshide gnolls
 	["The Mosshide gnolls"] = "藓皮豺狼人",

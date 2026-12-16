@@ -12,7 +12,7 @@ return {
 
 	-- Step 1: Fly to Booty Bay
 	-- {area:35} Booty Bay
-	["Fly to {area:35}"] = "",
+	["Fly to {area:35}"] = "Flieg nach {area:35}",
 	-- {zone:2548} Riverglades · {area:340} Kargath · {area:35} Booty Bay · {npc:3945} Caravaneer Ruzzgot · {object:3202} Grom'gol (no name in this language: may be words)
 	["Coming from the {zone:2548}: {area:340}'s flight master stands at the foot of the fortress. Fly to {area:35} first to clear carried hand-ins and start {npc:3945}'s chain before heading north to {object:3202}."] = "",
 	-- {area:340} Kargath
@@ -42,7 +42,7 @@ return {
 	-- {npc:2491} Whiskey Slim · {zone:1425} Hinterlands
 	["{npc:2491} stands inside the inn: his bottles wash up on the {zone:1425} coast later on the route."] = "",
 	-- {npc:2491} Whiskey Slim
-	["{npc:2491}, in the inn"] = "",
+	["{npc:2491}, in the inn"] = "{npc:2491}, im Gasthaus",
 
 	-- Step 7: "Sea Wolf" MacKinley
 	["\"Sea Wolf\" MacKinley"] = "",
@@ -99,13 +99,13 @@ return {
 	-- {object:3202} Grom'gol (no name in this language: may be words) · {npc:1061} Gan'zulah · {npc:1062} Nezzliok the Dire · {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
 	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "",
 	-- {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
-	["the {object:2076}, beside {npc:2497}"] = "",
+	["the {object:2076}, beside {npc:2497}"] = "{object:2076}, neben {npc:2497}",
 
 	-- Step 18: Nimboya: Grim Message
 	-- {npc:2497} Nimboya · {quest:2932} Grim Message · {zone:1425} Hinterlands
 	["Take {npc:2497}'s {quest:2932} now for the {zone:1425} later on the route."] = "",
 	-- {npc:2497} Nimboya · {quest:2932} Grim Message · {zone:1425} Hinterlands
-	["{npc:2497}: {quest:2932}, for the {zone:1425}, around level 48"] = "",
+	["{npc:2497}: {quest:2932}, for the {zone:1425}, around level 48"] = "{npc:2497}: {quest:2932}, für das {zone:1425}, um ungefähr Stufe 48",
 
 	-- Step 19: Grom'gol Base Camp: Speaking with Nezzliok
 	-- {object:2076} Bubbling Cauldron · {quest:585} Speaking with Nezzliok

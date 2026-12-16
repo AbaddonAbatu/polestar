@@ -115,10 +115,10 @@ return {
 
 	-- Step 19: Dendrite Starblaze
 	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven
-	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "",
+	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "{npc:11802} está en el piso de arriba de su edificio en {area:2361}: sube por dentro, la flecha no distingue los pisos.",
 	-- {npc:11802} Dendrite Starblaze
 	-- was: ["{npc:11802}: the welcome from Sheldras"] = "{npc:11802}: la bienvenida de Sheldras Árbol Lunar"
-	["{npc:11802}: the welcome from Sheldras"] = "",
+	["{npc:11802}: the welcome from Sheldras"] = "{npc:11802}: la bienvenida de Sheldras Árbol Lunar",
 
 	-- Step 20: Trial of the Lake
 	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven · {area:656} Lake Elune'ara · {area:2362} Shrine of Remulos · {npc:11799} Tajarri · {quest:29} Trial of the Lake · {area:442} Auberdine
@@ -134,7 +134,7 @@ return {
 	["The half pendants lie in {zone:1439} and {zone:1436}: later on the route"] = "Los medios colgantes están en {zone:1439} y {zone:1436}: más adelante en la ruta",
 
 	-- Step 21: Moonstalkers on the way
-	["Moonstalkers on the way"] = "",
+	["Moonstalkers on the way"] = "Acechalunas de camino",
 	-- {area:456} Cliffspring River · {quest:1002} Buzzbox 323
 	["Moonstalkers (14-15) roam the hills of the loop ahead and around the {area:456} at its end: collect their fangs on the way to {quest:1002}."] = "",
 	-- plural, as words: Moonstalker Fangs = {item:5413} Moonstalker Fang

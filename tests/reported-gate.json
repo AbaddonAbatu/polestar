@@ -1633,7 +1633,7 @@
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/dungeons-pickup.rs", "test": "a_waiting_quest_s_line_is_plain_text_marked_accent_never_a_colour_code_the_window_prints_1993" }
 		] },
 		"1999": { "tests": [
-			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "Bennistrov's report (#1999): Feralas never grinds on Rage Scar yetis and keeps Improved Quality (7733) on outer 46-47 yetis after 46+" }
+			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "Bennistrov's report (#1999): Feralas never grinds on Rage Scar yetis and Improved Quality (7733) runs on outer 46-47 yetis on the 50-60/02-felwood pass" }
 		] },
 		"2014": { "tests": [
 			{ "node": "tests/data-corrections.test.js", "test": "Henrig Lonebrow's Journal lies where players loot it now, its old spot gone (#2014)" }

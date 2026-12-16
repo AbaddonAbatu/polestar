@@ -335,7 +335,7 @@ return {
 	-- {quest:864} Return to Apothecary Zinge
 	["In the Apothecarium, right beside Chemists Fuely and Cuely: hand in {quest:864} from Tanaris Field Sampling."] = "",
 	-- {npc:5204} Apothecary Zinge
-	["{npc:5204}, the Apothecarium"] = "",
+	["{npc:5204}, the Apothecarium"] = "{npc:5204}在炼金房",
 
 	-- Step 71: Chemist Fuely
 	-- {npc:10136} Chemist Fuely · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {npc:8390} Chemist Cuely · {zone:1447} Azshara · {zone:1458} Undercity

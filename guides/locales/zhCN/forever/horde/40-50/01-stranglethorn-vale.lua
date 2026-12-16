@@ -17,7 +17,7 @@ return {
 	["the {object:2076} beside {npc:2519}: {quest:1261}, for {npc:4791} in {area:496} on the Dustwallow guide, where the crabs drop the pendant"] = "{object:2076}在{npc:2519}旁边，从大锅接{quest:1261}。按尘泥沼泽指南交给{npc:4791}，他在{area:496}，那里的螃蟹会掉落吊坠",
 	-- {npc:2464} Commander Aggro'gosh
 	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor
-	["{npc:2464}: Lashtail Raptors"] = "",
+	["{npc:2464}: Lashtail Raptors"] = "{npc:2464}：击杀鞭尾迅猛龙",
 	-- {npc:2465} Far Seer Mok'thardin · {quest:570} Mok'thardin's Enchantment
 	["{npc:2465}: {quest:570} (deferred from 30-40/03 to run on-level)"] = "向{npc:2465}接取“{quest:570}”（30–40级《荆棘谷》指南中暂缓的任务，现在等级正合适）",
 	-- {npc:2519} Kin'weelay · {quest:596} Bloody Bone Necklaces
@@ -27,7 +27,7 @@ return {
 
 	-- Step 3: Kin'weelay: The Gurubashi Legends of Old
 	-- {npc:2519} Kin'weelay · {quest:95748} The Gurubashi Legends of Old
-	["{npc:2519}: {quest:95748}, in Zul'Kunda"] = "",
+	["{npc:2519}: {quest:95748}, in Zul'Kunda"] = "找{npc:2519}接“{quest:95748}”，去祖昆达废墟做",
 
 	-- Step 4: Lashtail Raptors
 	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor
@@ -87,26 +87,26 @@ return {
 	-- {npc:218230} Wendel Mathers
 	["Head east from Nesingwary's camp into the north-east Kurzen Compound: {npc:218230} sits in a cage at 44.2,8.0."] = "",
 	-- {npc:218230} Wendel Mathers
-	["{npc:218230}, caged in Kurzen Compound"] = "",
+	["{npc:218230}, caged in Kurzen Compound"] = "{npc:218230}被关在库尔森营地的笼子里",
 
 	-- Step 17: Kurzen Compound: Compound Cage Key
 	-- {item:216616} Compound Cage Key
-	["Kurzen Compound: {item:216616}"] = "",
+	["Kurzen Compound: {item:216616}"] = "库尔森的营地：{item:216616}",
 	-- {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
+	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
 	-- {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["{item:216616}, from Kurzen Subchiefs and Elites"] = "",
+	["{item:216616}, from Kurzen Subchiefs and Elites"] = "{item:216616}由库尔森副首领和库尔森精英掉落",
 
 	-- Step 18: Kurzen Compound: Fighter's Uniform
-	["Kurzen Compound: Fighter's Uniform"] = "",
+	["Kurzen Compound: Fighter's Uniform"] = "库尔森的营地：库尔森斗士制服",
 	-- {npc:218230} Wendel Mathers · {item:216617} Kurzen Fighter's Uniform · {item:4629} Supply Crate
-	["Loot {npc:218230}'s {item:216617} from the {item:4629} at 49.5,7.8, then bring both back to his cage."] = "",
+	["Loot {npc:218230}'s {item:216617} from the {item:4629} at 49.5,7.8, then bring both back to his cage."] = "从（49.5,7.8）的{item:4629}中取出{npc:218230}要的{item:216617}，再把两件物品都带回关押他的笼子旁。",
 	-- {item:216617} Kurzen Fighter's Uniform · {object:424002} Kurzen Supply Crate (no name in this language: may be words)
-	["{item:216617}, from {object:424002}"] = "",
+	["{item:216617}, from {object:424002}"] = "从库尔森补给箱中取出{item:216617}",
 	-- {npc:218230} Wendel Mathers · {quest:97048} Returning to Port · {npc:218229} Captain Aransas · {area:35} Booty Bay
-	["{npc:218230}: {quest:97048}, for {npc:218229} in {area:35}"] = "",
+	["{npc:218230}: {quest:97048}, for {npc:218229} in {area:35}"] = "找{npc:218230}接“{quest:97048}”，去{area:35}交给{npc:218229}",
 
 	-- Step 19: Sin'Dall
 	-- {npc:729} Sin'Dall
@@ -128,7 +128,7 @@ return {
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
 	["Back south to {object:3202} for the Lashtail and Gurubashi tablet hand-ins, then head out for the reef, Mosh'Ogg and Shadowmaw Panthers."] = "",
 	-- {npc:2464} Commander Aggro'gosh · {object:3202} Grom'gol
-	["{npc:2464}: Mosh'Ogg camp east of {object:3202}"] = "",
+	["{npc:2464}: Mosh'Ogg camp east of {object:3202}"] = "{npc:2464}：前往{object:3202}东边的莫什奥格营地",
 
 	-- Step 24: Kin'weelay: Locating the Lost City
 	-- {npc:2519} Kin'weelay · {area:104} Vile Reef · {object:3202} Grom'gol
@@ -136,7 +136,7 @@ return {
 
 	-- Step 25: Commander Aggro'gosh: Enemies in the Water
 	-- {npc:2464} Commander Aggro'gosh · {quest:95773} Enemies in the Water
-	["{npc:2464}: {quest:95773}, Brinescale naga just off the coast"] = "",
+	["{npc:2464}: {quest:95773}, Brinescale naga just off the coast"] = "找{npc:2464}接“{quest:95773}”，目标是近海的盐鳞纳迦",
 
 	-- Step 26: The Vile Reef
 	-- {quest:95770} Locating the Lost City · {object:3202} Grom'gol · {area:104} Vile Reef
@@ -151,10 +151,10 @@ return {
 
 	-- Step 28: Snapjaw Crocolisks
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
-	["Snapjaw Crocolisks"] = "",
+	["Snapjaw Crocolisks"] = "钳嘴鳄鱼",
 	-- {npc:2495} Drizzlik
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
-	["East of Grom'gol, Snapjaw Crocolisks (35-36) line the river below the Mosh'Ogg hills; keep their skins for {npc:2495}."] = "",
+	["East of Grom'gol, Snapjaw Crocolisks (35-36) line the river below the Mosh'Ogg hills; keep their skins for {npc:2495}."] = "格罗姆高东边，莫什奥格山下的河岸两侧有钳嘴鳄鱼（35-36级）出没。把鳄鱼皮留给{npc:2495}。",
 
 	-- Step 29: Mosh'Ogg camp, Weeds and Tigresses
 	["Mosh'Ogg camp, Weeds and Tigresses"] = "",
@@ -215,7 +215,7 @@ return {
 	-- {npc:218229} Captain Aransas · {area:35} Booty Bay
 	["{npc:218229} stands on the {area:35} docks."] = "",
 	-- {npc:218229} Captain Aransas · {area:35} Booty Bay
-	["{npc:218229}, {area:35} docks"] = "",
+	["{npc:218229}, {area:35} docks"] = "{npc:218229}在{area:35}的码头上",
 
 	-- Step 40: Drizzlik
 	-- {npc:2495} Drizzlik
@@ -246,9 +246,9 @@ return {
 	-- {npc:773} Krazek · {item:11176} Dream Dust · {zone:1435} Swamp of Sorrows
 	["{npc:773}, upstairs in the inn, takes Kravel's rumor and wants {item:11176} from the whelps on your way into the {zone:1435}."] = "",
 	-- {npc:773} Krazek · {quest:1115} The Rumormonger
-	["{npc:773}, upstairs in the inn: {quest:1115}"] = "",
+	["{npc:773}, upstairs in the inn: {quest:1115}"] = "在旅店楼上找{npc:773}交“{quest:1115}”",
 	-- {npc:773} Krazek · {quest:1116} Dream Dust in the Swamp · {zone:1435} Swamp of Sorrows
-	["{npc:773}: {quest:1116}, from whelps in western {zone:1435}"] = "",
+	["{npc:773}: {quest:1116}, from whelps in western {zone:1435}"] = "找{npc:773}接“{quest:1116}”，去{zone:1435}西部击杀幼龙收集任务物品",
 
 	-- Step 45: Krazek: Dream Dust in the Swamp
 	-- {npc:773} Krazek
@@ -473,13 +473,13 @@ return {
 
 	-- Step 90: Western swamp: Dream Dust in the Swamp
 	-- {quest:1116} Dream Dust in the Swamp
-	["Western swamp: {quest:1116}"] = "",
+	["Western swamp: {quest:1116}"] = "沼泽西部：“{quest:1116}”",
 	-- {zone:1431} Duskwood · {zone:1430} Deadwind Pass · {zone:1435} Swamp of Sorrows
 	-- plural, as words: Dreaming Whelps = {npc:741} Dreaming Whelp
 	["Follow the road east from {zone:1431} through {zone:1430} into the {zone:1435}, and dip south of the road (12.9,66.8 to 11.4,57.3) to kill Adolescent and Dreaming Whelps (34-36) for ten Specks of Dream Dust."] = "",
 	-- {item:5803} Speck of Dream Dust
 	-- plural, as words: Dreaming Whelps = {npc:741} Dreaming Whelp
-	["{item:5803}, from Adolescent and Dreaming Whelps"] = "",
+	["{item:5803}, from Adolescent and Dreaming Whelps"] = "{item:5803}由翠绿幼龙和睡梦雏龙掉落",
 
 	-- Step 92: Into the Swamp of Sorrows
 	-- {zone:1435} Swamp of Sorrows
@@ -488,9 +488,9 @@ return {
 	["Head north-east to the {area:657}, the draenei camp just off the road where it comes in from {zone:1430}: {npc:254775}, {npc:254770} and {npc:1776} stand here."] = "",
 	-- {npc:254775} Karana · {quest:93429} Blood of My Blood
 	-- plural, as words: Lost Ones = {npc:254797} Lost One
-	["{npc:254775}: {quest:93429}, Lost Ones to the east"] = "",
+	["{npc:254775}: {quest:93429}, Lost Ones to the east"] = "找{npc:254775}接“{quest:93429}”，目标是东边的失落者",
 	-- {npc:254770} Pelluk · {quest:93430} Taking the Bait Back
-	["{npc:254770}: {quest:93430}, Lost One Fishermen to the east"] = "",
+	["{npc:254770}: {quest:93430}, Lost One Fishermen to the east"] = "找{npc:254770}接“{quest:93430}”，目标是东边的失落者渔夫",
 
 	-- Step 94: Stonard
 	-- {area:75} Stonard
@@ -514,14 +514,14 @@ return {
 	-- Step 97: Northern swamp: Lost Ones and Draenethyst Crystals
 	-- {quest:1389} Draenethyst Crystals
 	-- plural, as words: Lost Ones = {npc:254797} Lost One
-	["Northern swamp: Lost Ones and {quest:1389}"] = "",
+	["Northern swamp: Lost Ones and {quest:1389}"] = "沼泽北部：失落者和{quest:1389}",
 	-- {area:76} Fallow Sanctuary · {npc:254770} Pelluk · {item:258530} Lucky Lure · {npc:254775} Karana · {quest:1389} Draenethyst Crystals · {npc:5391} Galen Goodward
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
 	["Head north-east into the {area:76} and the northern marsh around 55.8,29.1: kill Lost One Fishermen (35-36) for {npc:254770}'s {item:258530}, Lost One Hunters and Muckdwellers (36-37) for {npc:254775}, and gather six {quest:1389} along the way up to {npc:5391}'s cage."] = "",
 	-- {item:258530} Lucky Lure
-	["{item:258530}, from Lost One Fishermen"] = "",
+	["{item:258530}, from Lost One Fishermen"] = "{item:258530}由失落者渔夫掉落",
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
-	["Lost One Hunters, Muckdwellers, Seers or Riftseekers"] = "",
+	["Lost One Hunters, Muckdwellers, Seers or Riftseekers"] = "失落者猎人、泥泞失落者、失落者先知或失落寻隙者",
 
 	-- Step 98: Galen's Escape
 	-- {npc:5391} Galen Goodward · {area:76} Fallow Sanctuary

@@ -116,10 +116,10 @@ return {
 	-- Step 19: Dendrite Starblaze
 	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven
 	-- was: ["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "{npc:11802}在{area:2361}他所在建筑的楼上：从室内上去，箭头无法区分楼层。"
-	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "",
+	["{npc:11802} stands upstairs in his building in {area:2361}: go up inside, the arrow cannot tell the floors apart."] = "{npc:11802}在{area:2361}他所在建筑的楼上：从室内上去，箭头无法区分楼层。",
 	-- {npc:11802} Dendrite Starblaze
 	-- was: ["{npc:11802}: the welcome from Sheldras"] = "{npc:11802}：沙德拉斯·月树的问候"
-	["{npc:11802}: the welcome from Sheldras"] = "",
+	["{npc:11802}: the welcome from Sheldras"] = "{npc:11802}：沙德拉斯·月树的问候",
 
 	-- Step 20: Trial of the Lake
 	-- {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven · {area:656} Lake Elune'ara · {area:2362} Shrine of Remulos · {npc:11799} Tajarri · {quest:29} Trial of the Lake · {area:442} Auberdine
@@ -135,7 +135,7 @@ return {
 	["The half pendants lie in {zone:1439} and {zone:1436}: later on the route"] = "两块吊坠碎片在{zone:1439}和{zone:1436}：在路线后面",
 
 	-- Step 21: Moonstalkers on the way
-	["Moonstalkers on the way"] = "",
+	["Moonstalkers on the way"] = "沿途的月夜猛虎",
 	-- {area:456} Cliffspring River · {quest:1002} Buzzbox 323
 	["Moonstalkers (14-15) roam the hills of the loop ahead and around the {area:456} at its end: collect their fangs on the way to {quest:1002}."] = "",
 	-- plural, as words: Moonstalker Fangs = {item:5413} Moonstalker Fang

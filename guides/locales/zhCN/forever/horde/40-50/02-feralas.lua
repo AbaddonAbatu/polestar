@@ -12,7 +12,7 @@ return {
 
 	-- Step 1: Fly to Booty Bay
 	-- {area:35} Booty Bay
-	["Fly to {area:35}"] = "",
+	["Fly to {area:35}"] = "飞往{area:35}",
 	-- {zone:2548} Riverglades · {area:340} Kargath · {area:35} Booty Bay · {npc:3945} Caravaneer Ruzzgot · {object:3202} Grom'gol
 	["Coming from the {zone:2548}: {area:340}'s flight master stands at the foot of the fortress. Fly to {area:35} first to clear carried hand-ins and start {npc:3945}'s chain before heading north to {object:3202}."] = "",
 	-- {area:340} Kargath
@@ -30,7 +30,7 @@ return {
 	-- {item:11176} Dream Dust · {zone:1435} Swamp of Sorrows · {npc:773} Krazek · {quest:1117} Rumors for Kravel
 	["Hand the {item:11176} from the {zone:1435} back to {npc:773} upstairs in the inn for {quest:1117}."] = "",
 	-- {npc:773} Krazek
-	["{npc:773}, upstairs in the inn"] = "",
+	["{npc:773}, upstairs in the inn"] = "{npc:773}在旅店楼上",
 	-- {npc:773} Krazek · {quest:1117} Rumors for Kravel · {area:2240} Mirage Raceway
 	["{npc:773}: {quest:1117}, at the {area:2240} later in this guide"] = "",
 
@@ -42,7 +42,7 @@ return {
 	-- {npc:2491} Whiskey Slim · {zone:1425} Hinterlands
 	["{npc:2491} stands inside the inn: his bottles wash up on the {zone:1425} coast later on the route."] = "",
 	-- {npc:2491} Whiskey Slim
-	["{npc:2491}, in the inn"] = "",
+	["{npc:2491}, in the inn"] = "{npc:2491}，在旅店里",
 
 	-- Step 7: "Sea Wolf" MacKinley
 	["\"Sea Wolf\" MacKinley"] = "",
@@ -102,13 +102,13 @@ return {
 	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "",
 	-- {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
 	-- was: ["the {object:2076}, beside Nimboya"] = "在尼姆布亚旁边的{object:2076}处交任务"
-	["the {object:2076}, beside {npc:2497}"] = "",
+	["the {object:2076}, beside {npc:2497}"] = "{object:2076}，在{npc:2497}旁边",
 
 	-- Step 18: Nimboya: Grim Message
 	-- {npc:2497} Nimboya · {quest:2932} Grim Message · {zone:1425} Hinterlands
 	["Take {npc:2497}'s {quest:2932} now for the {zone:1425} later on the route."] = "",
 	-- {npc:2497} Nimboya · {quest:2932} Grim Message · {zone:1425} Hinterlands
-	["{npc:2497}: {quest:2932}, for the {zone:1425}, around level 48"] = "",
+	["{npc:2497}: {quest:2932}, for the {zone:1425}, around level 48"] = "找{npc:2497}接{quest:2932}，留到去{zone:1425}时做，大约48级",
 
 	-- Step 19: Grom'gol Base Camp: Speaking with Nezzliok
 	-- {object:2076} Bubbling Cauldron · {quest:585} Speaking with Nezzliok

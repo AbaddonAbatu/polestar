@@ -304,7 +304,7 @@ return {
 	-- {zone:1454} Orgrimmar · {area:152} The Bulwark · {npc:15188} Cenarion Emissary Blackhoof · {object:172982} Valley of Strength
 	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop (Mages teleport). {npc:15188} stands in the {object:172982}."] = "",
 	-- {npc:15188} Cenarion Emissary Blackhoof · {object:172982} Valley of Strength · {zone:1451} Silithus
-	["{npc:15188}, {object:172982}: keep it for {zone:1451}"] = "",
+	["{npc:15188}, {object:172982}: keep it for {zone:1451}"] = "{npc:15188}, {object:172982}: {zone:1451} için elinde tut",
 
 	-- Step 69: Class trainer
 	["Class trainer"] = "Sınıf eğitmeni",

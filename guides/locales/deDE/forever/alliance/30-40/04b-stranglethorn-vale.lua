@@ -50,7 +50,7 @@ return {
 
 	-- Step 8: Nesingwary's Expedition
 	-- was: ["South along the road: the hunters' tents stand just west of it."] = "Südlich entlang der Straße: Die Zelte der Jäger stehen direkt westlich davon."
-	["South along the road: the hunters' tents stand just west of it."] = "",
+	["South along the road: the hunters' tents stand just west of it."] = "Südlich entlang der Straße: Die Zelte der Jäger stehen direkt westlich davon.",
 	-- {npc:715} Hemet Nesingwary · {zone:1441} Thousand Needles
 	["{npc:715}, from {zone:1441}"] = "{npc:715}, aus {zone:1441}",
 	-- {npc:717} Ajeck Rouack · {npc:729} Sin'Dall

@@ -13,7 +13,7 @@ return {
 	-- Step 1: Thunder Bluff flight master
 	-- {zone:1456} Thunder Bluff
 	-- was: ["{zone:1456} flight master"] = "{zone:1456}飛行管理員"
-	["{zone:1456} flight master"] = "",
+	["{zone:1456} flight master"] = "{zone:1456}飛行管理員",
 	-- {zone:1440} Ashenvale · {zone:1441} Thousand Needles · {zone:1456} Thunder Bluff
 	["Coming from the {zone:1440} & {zone:1441} guide, you stand in {zone:1456}: this guide flies on from here."] = "",
 

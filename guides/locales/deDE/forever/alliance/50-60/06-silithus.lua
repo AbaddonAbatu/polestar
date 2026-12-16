@@ -68,7 +68,7 @@ return {
 	-- {npc:15185} Brood of Nozdormu
 	-- plural, as words: Dredge Strikers = {npc:11740} Dredge Striker · Stonelash Scorpids = {npc:11735} Stonelash Scorpid · Sand Skitterers = {npc:11738} Sand Skitterer
 	-- was: ["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the Caverns of Time's mouth in the south-west, around 21,82: stay out of there."] = "Baggerschläger graben in den Dünen nordwestlich des Horts; Steinpanzerskorpide und Sandhuscher streifen überall umher.\nVorsicht: {npc:15185} (62, Elite) bewachen den Eingang der Caverns of Time im Südwesten, um 21,82: bleib da weg."
-	["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the Caverns of Time's mouth in the south-west, around 21,82: stay out of there."] = "",
+	["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the Caverns of Time's mouth in the south-west, around 21,82: stay out of there."] = "Baggerschläger graben in den Dünen nordwestlich des Horts; Steinpanzerskorpide und Sandhuscher streifen überall umher.\nVorsicht: {npc:15185} (62, Elite) bewachen den Eingang der Caverns of Time im Südwesten, um 21,82: bleib da weg.",
 
 	-- Step 14: Cenarion Hold
 	-- {area:3425} Cenarion Hold · {npc:15189} Beetix Ficklespragg

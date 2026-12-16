@@ -8612,8 +8612,8 @@ do
 			pack = "guides",
 			title = "{zone:1418}",
 			faction = "Horde",
-			minLevel = 38,
-			maxLevel = 39,
+			minLevel = 37,
+			maxLevel = 38,
 			category = "Leveling",
 			zone = 1418,
 			zoneName = "Badlands",
@@ -10731,7 +10731,7 @@ do
 					title = "Fly to {area:35}",
 					note = "Coming from the {zone:2548}: {area:340}'s flight master stands at the foot of the fortress. Fly to {area:35} first to clear carried hand-ins and start {npc:3945}'s chain before heading north to {object:3202}.",
 					when = { { k = "zone", name = "Badlands", area = 3 } },
-					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 97884 } } } },
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 95322, 95325, 97884 } } } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "{area:340} flight master", map = 1418, x = 4.1, y = 44.9, f = "e" },
@@ -10741,7 +10741,7 @@ do
 				{
 					title = "Fly to {area:35}",
 					when = { { k = "zone", name = "Swamp of Sorrows", area = 8 } },
-					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 97884 } } } },
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 95322, 95325, 97884 } } } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "{area:75} flight master", map = 1435, x = 46.1, y = 54.7, f = "e" },
@@ -10775,6 +10775,7 @@ do
 					title = "{npc:2491}",
 					note = "{npc:2491} stands inside the inn: his bottles wash up on the {zone:1425} coast later on the route.",
 					when = { { k = "onquest", neg = true, q = { 580 } }, { k = "turnedin", neg = true, q = 580 } },
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 95322, 95325, 97884 } } } },
 					goals = {
 						{ t = "accept", quest = 580, title = "Whiskey Slim's Lost Grog", npc = 2491, npcName = "Whiskey Slim", minLevel = 40, qlvl = 50, map = 1434, x = 27.07, y = 77.36, z = 15.2, note = "{npc:2491}, in the inn", carriedTo = "forever/horde/40-50/05-the-hinterlands" },
 					},
@@ -10782,6 +10783,7 @@ do
 				{
 					title = "\"Sea Wolf\" MacKinley",
 					when = { { k = "onquest", neg = true, q = { 2872 } }, { k = "turnedin", neg = true, q = 2872 } },
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 95322, 95325, 97884 } } } },
 					goals = {
 						{ t = "accept", quest = 2872, title = "Stoley's Debt", npc = 2501, npcName = "\"Sea Wolf\" MacKinley", minLevel = 40, qlvl = 45, closedBy = { 2873 }, endNpcs = { 7881 }, xp = 390, preTitles = { [2873] = "Stoley's Shipment" }, map = 1434, x = 27.71, y = 77.1, z = 15.8, note = "MacKinley, on the top floor: {quest:2872}, for {npc:7881} in {zone:1446} on this guide" },
 					},
@@ -10833,6 +10835,7 @@ do
 				},
 				{
 					title = "Fly to {object:3202}",
+					skipto = { { to = "feralas", when = { k = "onquest", neg = true, q = { 209, 243, 348, 379, 573, 576, 584, 587, 598, 604, 609, 617, 621, 624, 699, 728, 1116, 1117, 1137, 1164, 1183, 1426, 1430, 2864, 2872, 2981, 95033, 95295, 95296, 95322, 95325, 97884 } } } },
 					via = true,
 					goals = {
 						{ t = "goto", text = "{area:35} flight master", map = 1434, x = 26.8, y = 77, f = "e" },

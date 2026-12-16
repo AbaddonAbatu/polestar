@@ -228,7 +228,7 @@ return {
 	-- Step 38: Dun Modr
 	-- {npc:1075} Rhag Garmason · {npc:1071} Longbraid the Grim · {area:205} Dun Modr · {object:147516} Dark Iron
 	-- was: ["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075}, {area:205}'daki cüce kampında, yolun doğusunda, {npc:1071}'in yanında duruyor; kampın batısındaki, Modr'un (32, elit) dolaştığı {object:147516} harabelerine girme."
-	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "",
+	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075}, {area:205}'daki cüce kampında, yolun doğusunda, {npc:1071}'in yanında duruyor; kampın batısındaki, Modr'un (32, elit) dolaştığı {object:147516} harabelerine girme.",
 
 	-- Step 39: Ebenezer Rustlocke
 	["Ebenezer Rustlocke"] = "Ebenezer Rustlocke",
