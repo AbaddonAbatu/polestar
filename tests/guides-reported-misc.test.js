@@ -940,6 +940,28 @@ test('every Kernda hand-in of a Timbermaw totem shows only from Neutral with the
 	assert.deepEqual(bare, []);
 });
 
+test('Dor\'Danil Barrow Den step in Desolace leads to the barrow mouth first (#6557)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const guide = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/alliance/30-40/02-desolace.guide'), 'utf8');
+	const step = guide.split(/\n(?=step )/).find((s) => /^\s+kill 3940\b/m.test(s));
+	assert.ok(step, '02-desolace has kill 3940 (Insane Druids)');
+	const lines = step.split('\n');
+	const killIdx = lines.findIndex((l) => /^\s+kill 3940\b/.test(l));
+	const inGuide = lines.slice(0, killIdx).some((l) => /^\s+goto\s+75\.\d+,75\.\d+\b/.test(l));
+	const inFixes = fixes.some(
+		(r) =>
+			r.at &&
+			r.at.quest === 1012 &&
+			r.at.goal === 'objective' &&
+			r.at.objective === 1 &&
+			r.at.guide === 'forever/alliance/30-40/02-desolace' &&
+			r.rows &&
+			Array.isArray(r.rows.before) &&
+			r.rows.before.some((l) => /^goto\s+75\.\d+,75\.\d+\b/.test(l)),
+	);
+	assert.ok(inGuide || inFixes, '02-desolace routes via the barrow mouth before kill 3940');
+});
+
 
 test('#5434: Timbermaw Hold reputation: the grind to Neutral comes before the level-58 Winterfall Village', { skip }, () => {
 	const list = goals('forever/reputation/timbermaw-hold.guide');

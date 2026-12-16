@@ -24896,6 +24896,33 @@
 				}
 			],
 			"issue": 6585
+		},
+		{
+			"id": "6557-desolace-dor-danil-barrow-mouth",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1012,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/alliance/30-40/02-desolace"
+			},
+			"rows": {
+				"before": [
+					"goto 75.87,75.36 map 1440 \"The Dor'Danil Barrow Den\""
+				]
+			},
+			"note": "#6557: Insane Druids (1012) in 30-40/02-desolace targets the three corrupted druids deep inside The Dor'Danil Barrow Den (map 1440) with no barrow-mouth goto before Taneel Darkwood (kill 3940), so the arrow routed over the steep hill above the den; match 06-wetlands' entrance lead-in (#1336) with a goto at the mouth (75.87,75.36).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6557 (Stefaarn, 0.5.0.2 Beta): Dor'Danil Barrow Den entrance at map 1440 @75.87,75.36 live (close to #1336's 75.95,75.45)"
+				},
+				{
+					"kind": "client",
+					"ref": "guides/forever/alliance/30-40/02-desolace.guide: kill 3940 (77.2,74.0), 3941 (78.0,72.7), 3942 (75.1,74.2) on map 1440 inside the barrow"
+				}
+			],
+			"issue": 6557
 		}
 	]
 }
