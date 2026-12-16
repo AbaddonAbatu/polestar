@@ -2750,8 +2750,8 @@ fn target_list_prefers_required_and_aimed_goal_progress_over_optional_collect() 
 		})
 		local optFirst = rowMap()
 
-		-- Fast count refresh continues tracking the required kill goal (4/6 -> 5/6).
-		killGoal.progress = { cur = 4, max = 6, kind = "count" }
+		-- Fast count refresh continues tracking the required kill goal (5/6 -> 4/6).
+		q.engine.view.goals[2].progress.cur = 4
 		stub.fire("QUEST_LOG_UPDATE")
 		stub.runTimers()
 		local refreshed = rowMap()
