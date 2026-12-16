@@ -271,3 +271,24 @@ test('overlapping searches count the same connected endpoint only once at evicti
 	`);
 	assert.equal(done, 8);
 });
+
+test('endpoint eviction handles drifted endCount without nil table index (#6650)', () => {
+	const [res] = walk(`
+		P.endsMax = 4
+		P.FindSync(0, at(127, 12, 102), at(120, 12, 98), plain)
+		local st = P.states and P.states[0]
+		local before = 0
+		if st then
+			for _ in pairs(st.ends) do before = before + 1 end
+			st.endCount = 999
+		end
+		local ok = pcall(P.FindSync, 0, at(127, 12, 102), at(121, 12, 98), plain)
+		local after = 0
+		if st then
+			for _ in pairs(st.ends) do after = after + 1 end
+		end
+		emit({ ok = ok, before = before, after = after, endCount = st and st.endCount or -1 })
+	`);
+	assert.equal(res.ok, true);
+	assert.equal(res.endCount, res.after);
+});
