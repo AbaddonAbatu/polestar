@@ -2391,10 +2391,7 @@ fn minimap_route_lines_keep_drawing_at_alpha_zero_and_pause_only_when_minimap_is
 // #6583: trail and route dots use pre-rendered disc-{16,32,64} textures sized to their physical pixel size via Theme.SharpMedia.
 #[test]
 fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583() {
-	let addon = Addon::files(
-		"Polestar",
-		&["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"],
-	);
+	let addon = Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"]);
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
 		addons: vec![addon],
