@@ -117,7 +117,10 @@ ns.UI.GuideFrame.Part(function(GF)
 			if r.psView or r.psOff then r:SetShown(not folded) end
 			if r:IsShown() then
 				local closeW = r.Close:GetWidth()
-				local right = PAD - 4 + closeW + 4 + floor(r.Dist:GetStringWidth() + 1) + 8
+				-- The distance's width this layout went by (GF.HereMoved lays out again only when it changes).
+				local distW = floor(r.Dist:GetStringWidth() + 1)
+				r.psLaidW = distW
+				local right = PAD - 4 + closeW + 4 + distW + 8
 				r.Icon:ClearAllPoints()
 				tint(r.Icon, "textDim")
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -16)
@@ -145,8 +148,12 @@ ns.UI.GuideFrame.Part(function(GF)
 				r:SetPoint("TOPLEFT", hb, "TOPLEFT", 0, -y)
 				r:SetSize(width, h)
 				y = y + h
+			else
+				r.psLaidW = nil
 			end
 		end
+		-- What this layout went by besides the rows' texts (GF.FillHere clears it when they are written).
+		here.psLaid, here.psLaidPlain, here.psLaidFolded = width, plain, folded
 		local h = max(GF.HERE_H, y + 3 + 3)
 		hb:SetSize(width, h)
 		here:SetHeight(h)
@@ -183,6 +190,8 @@ ns.UI.GuideFrame.Part(function(GF)
 	GF.offs = {}
 
 	function GF.FillHere(E)
+		-- The rows are written anew: the layout before no longer holds for them (GF.HereMoved).
+		GF.here.psLaid = nil
 		-- Turned off (guideWindow.whileHere), the window lists none of it; the
 		-- arrow, the map and the toast still have the Engine's list, and a
 		-- timed quest's off-route line below stays.
@@ -321,6 +330,15 @@ ns.UI.GuideFrame.Part(function(GF)
 		r.Dist:SetText(ns.FormatDistance(yards, GF.HERE_DIST))
 		-- A wider distance can wrap the text onto another line: lay the window out.
 		if here:IsShown() then
+			-- The layout reads the distance only through its width. The panel laid out as it stands (the same
+			-- window width, mode and fold, the row shown with that width, no layout or skin hook to tell,
+			-- Polestar's own window): the same width lays out the same, so nothing is laid out.
+			local plain = GF.Minimal()
+			if here.psLaid == F:GetWidth() and here.psLaidPlain == plain and here.psLaidFolded == (plain and here.psFolded or false)
+				and r:IsShown() and r.psLaidW == floor(r.Dist:GetStringWidth() + 1)
+				and GF.layoutChoice == nil and not Theme.SkinHooks("guideHere") then
+				return
+			end
 			local was = here:GetHeight()
 			if GF.LayoutHere(F:GetWidth()) ~= was then GF.Layout() end
 		end
