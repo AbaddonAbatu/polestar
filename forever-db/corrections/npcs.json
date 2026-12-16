@@ -3785,6 +3785,30 @@
 		],
 		"note": "Krek the Noxious (npc 263615), an elite, is where players kill it: 59.5,29.0 (Riverglades, map 2548). The merged data listed 26 points around it, up to 5.9 away, so the arrow and the map could lead off from it (#2882's sweep: elites whose kill spots cluster while the data's points spread; camps of several spawns and elites that walk a path were left as they are)."
 	},
+	"263757": {
+		"addSpawns": {
+			"2482": {
+				"f": "l",
+				"pts": [
+					[
+						49.32,
+						77.1
+					]
+				]
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6520, reported live-map spot beside Felflick"
+			},
+			{
+				"kind": "recording",
+				"ref": "Mount Hyjal guide, Felflick steps and the position checked in its route recording"
+			}
+		],
+		"note": "Felflick is caged at 49.32,77.10 in the Felblood Scar, where the Mount Hyjal guide already sends players. Replace the older point north of the cage so the procedural guides also lead to his actual spawn for A Revenge So Sweet and the other quests he handles."
+	},
 	"272116": {
 		"set": {
 			"spawns": {

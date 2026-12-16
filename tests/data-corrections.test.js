@@ -1574,3 +1574,9 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.preAll, [86777, 86792]);
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
+
+test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () => {
+	const guide = fs.readFileSync(path.join(__dirname, '../guides/forever/50-60/mount-hyjal.guide'), 'utf8');
+	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
+	assert.deepEqual(corrections.npcs[263757]?.addSpawns[2482], { f: 'l', pts: [[49.32, 77.1]] });
+});
