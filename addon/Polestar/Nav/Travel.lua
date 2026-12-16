@@ -2397,7 +2397,7 @@ end
 -- flight paths was sent from Stormwind by the tram to Ironforge to fly to Menethil Harbor. The
 -- planner flies to it at a cost (planRoute's maybeV) and the first flight map on that continent
 -- settles it. Faction and class are the caller's.
-local function zoneDangerLevel(map)
+function Travel.ZoneDangerLevel(map)
 	local M = ns.Maps
 	if not (M and M.GetZoneLevels) then return nil end
 	local min, _, danger = M.GetZoneLevels(map)
@@ -2406,7 +2406,7 @@ end
 
 local function maybeTaxi(node, seen, level)
 	if seen[node.c] then return false end
-	local min = level and zoneDangerLevel(node.map)
+	local min = level and Travel.ZoneDangerLevel(node.map)
 	if min and min > level + 5 then return false end
 	return Travel.TaxiExplored(node) ~= false
 end
@@ -5494,7 +5494,7 @@ function Travel.FlightHint(p, route)
 	local tgMap = p.target and p.target.map
 	q.seen, q.maybe, q.places, q.nearProbe, q.walkHooks = {}, function(node, _, lvl)
 		if not lvl or (tgMap and node.map == tgMap) then return true end
-		local lo = zoneDangerLevel(node.map)
+		local lo = Travel.ZoneDangerLevel(node.map)
 		return not lo or lo <= lvl + 5
 	end, nil, nil, {}
 	local ok, alt = pcall(Nav.PlanRoute, q)
