@@ -9926,9 +9926,10 @@ Polestar.QoL.Space.Dismiss()                              -- the banner, until t
   bag button had its own spot hands it that old slot (the set's position
   plus 88), so it stays where it was on screen.
 - **Updates**: `BAG_UPDATE_DELAYED`, `ITEM_MARKS`, `MATERIALS_PRICES` and the step messages (`QoL.OnStep`: a later step's items are never junk), coalesced; the free
-  count always, the cheapest junk only while the bags are low. `BAG_SPACE`
-  goes out when the count, the junk or the armed state changes (the button
-  and the guide window listen).
+  count is read every time (`Space.Free()`), but sent only while the bags are low, as is the cheapest junk.
+  `BAG_SPACE` goes out when the bags cross the line, or while low when the count, the junk or the armed state
+  changes: a change between two comfortable counts sends nothing, as nothing shows it (the button and the banner
+  come only while low). The button and the guide window listen.
 
 ### Gear from loot and merchants — QoL/Wear
 

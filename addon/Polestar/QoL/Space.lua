@@ -31,8 +31,8 @@
 -- The pick is read again when the step or guide changes too: a step that needed an item protects it
 -- (QoL.Kept), and the item is offered again once the step is done.
 --
--- Fires BAG_SPACE when the free count, the spare bag, the cheapest junk or
--- the armed item changes.
+-- Fires BAG_SPACE when the free count (only while the bags are low), the spare
+-- bag, the cheapest junk or the armed item changes.
 --
 -- Client: C_Container.GetContainerNumFreeSlots (bagFamily 0: any item),
 -- GetContainerItemInfo, PickupContainerItem; CursorHasItem, DeleteCursorItem;
@@ -176,9 +176,11 @@ function Space.Armed()
 		and armed.count == junk.count and armed.value == junk.value and armed.link == junk.link
 end
 
+-- The free count is in it only while the bags are low: nothing shows the count before (the bag button and the banner
+-- come only then), so a change between two comfortable counts is not news. Crossing the line still is (":low").
 local function signature()
 	local j, b = junk, spare
-	return free .. ":" .. total .. ":" .. (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
+	return (Space.Low() and free .. ":" .. total or "-") .. ":" .. (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
 		.. ":" .. (b and (b.bag .. "/" .. b.slot .. "/" .. b.id .. ">" .. b.into) or "-")
 		.. ":" .. (Space.Armed() and "armed" or "") .. ":" .. (Space.Low() and "low" or "") .. ":" .. (dismissed and "d" or "")
 end
