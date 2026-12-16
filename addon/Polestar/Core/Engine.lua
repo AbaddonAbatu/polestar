@@ -13786,6 +13786,58 @@ function Own.queueGroupSkips(from, to)
 	end
 end
 
+-- Optional work of a quest in the log that the route moves past, still open
+-- (#5587: the Black Drake's Heart of Fiery Blaze Enchantments), is said like
+-- the quests passed as unavailable: the steps from `from` (the old live step)
+-- up to `to`, each quest once, unless a later step works the same
+-- objective. Optional work of no quest, or of a quest not taken, passes
+-- quietly: the player chose not to take it.
+function Own.queueOptionalSkips(from, to)
+	local steps, C = guide.steps, Compat()
+	local last = math.min(to or #steps + 1, #steps + 1) - 1
+	for s = from, last do
+		local step = steps[s]
+		if step and not step.along and not isSkipped(s) and stepApplies(step) then
+			for g, goal in ipairs(step.goals) do
+				local q = goal.quest
+				if q and goal.optional and goal.t ~= "accept" and goal.t ~= "note" and C.IsOnQuest(q)
+					and goalApplies(goal) and not unavailableFor(goal) and not Own.goalSkipped(s, g)
+					and not goalDone(s, g, goal) and not Own.workedLater(s, goal) then
+					local queue = Own.skipQueue[guide.id]
+					if not queue then
+						queue = { from = s, skips = {}, seen = {} }
+						Own.skipQueue[guide.id] = queue
+					end
+					local key = "optional:" .. q
+					if not queue.seen[key] then
+						queue.seen[key] = true
+						local what = (goal.item and (ns.Names.Item(goal.item) or goal.itemName))
+							or (goal.npc and (ns.Names.Npc(goal.npc) or goal.target)) or goal.target
+						local text = goal.t == "turnin" and L["Optional, not handed in"]
+							or what and L["Optional, still open: %s"]:format(what) or L["Optional, still open"]
+						queue.skips[#queue.skips + 1] = { quest = q, title = questTitle(goal), reason = "optional", text = text }
+					end
+				end
+			end
+		end
+	end
+end
+
+-- Whether a step after s works goal's objective (its quest, and its
+-- objective where both name one), for the character.
+function Own.workedLater(s, goal)
+	local steps = guide.steps
+	for j = s + 1, #steps do
+		if stepApplies(steps[j]) and not isSkipped(j) then
+			for _, o in ipairs(steps[j].goals) do
+				if o.quest == goal.quest and o.t ~= "accept" and o.t ~= "turnin" and goalApplies(o)
+					and (not goal.oi or not o.oi or o.oi == goal.oi) then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- The live step went back from `to` to `from`: hold it at `to` for every
 -- accept in between whose quest left the log (not done, not skipped), and
 -- ask (Engine.LostQuestion). A held quest back in the log, done or skipped
@@ -14354,6 +14406,7 @@ local function evaluateLoaded(active)
 		if wasComputed and (not computed or computed > wasComputed) then
 			Own.queueSkips(wasComputed)
 			Own.queueGroupSkips(wasComputed, computed)
+			Own.queueOptionalSkips(wasComputed, computed)
 		end
 		if oldPin and pin ~= oldPin and oldPin ~= wasComputed and (not newCurrent or newCurrent > oldPin) then Own.queueSkips(oldPin) end
 		local q = Own.skipQueue[guide.id]
