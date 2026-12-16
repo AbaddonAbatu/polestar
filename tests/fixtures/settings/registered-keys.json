@@ -200,6 +200,7 @@
 	"maps.serviceFilters.transmogrifier",
 	"maps.serviceFilters.vendor",
 	"maps.serviceFilters.weapon",
+	"maps.serviceKnownProfessions",
 	"maps.serviceMinimap",
 	"maps.servicePins",
 	"maps.taxiPins",

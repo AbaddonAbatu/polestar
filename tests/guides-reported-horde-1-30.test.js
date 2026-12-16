@@ -2996,3 +2996,17 @@ test("forever/horde/02-the-barrens.guide: Chol'aruk leads to the Thorn Hill cave
 	assert.ok(row, 'data/guide-fixes.json carries a rows record for Chol\'aruk (97003)');
 	assert.deepEqual(row.rows.before, ['goto 58.16,25.03 map 1413 "Thorn Hill cave"']);
 });
+
+// #6585 (Ezekiyl, 5.0.1 Beta): a Tauren Shaman reaching 02-the-barrens without the Reagent Pouch (6652) collected
+// Fire Tar (5026) at Razormane camp and was immediately sent to turn in Call of Fire (1525) with 1/2 objectives.
+test('forever/horde/02-the-barrens.guide: Call of Fire (1525) hand-in waits for complete 1525 and notes Reagent Pouch (#6585)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const gate = fixes.find((f) => f.id === '6585-call-of-fire-1525-complete');
+	assert.ok(gate, 'when complete 1525 record exists');
+	assert.deepEqual(gate.at, { quest: 1525, goal: 'turnin', guide: 'forever/horde/02-the-barrens' });
+	assert.equal(gate.when, 'complete 1525');
+	const note = fixes.find((f) => f.id === '6585-call-of-fire-fire-tar-note');
+	assert.ok(note, 'goalNote record exists for Fire Tar (1525.1)');
+	assert.deepEqual(note.at, { quest: 1525, goal: 'objective', objective: 1, guide: 'forever/horde/02-the-barrens' });
+	assert.match(note.goalNote, /Reagent Pouch/i);
+});
