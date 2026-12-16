@@ -1580,3 +1580,14 @@ test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () 
 	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
 	assert.deepEqual(corrections.npcs[263757]?.addSpawns[2482], { f: 'l', pts: [[49.32, 77.1]] });
 });
+
+// #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
+// it must not be forced into the general Alliance Tanaris leveling route.
+test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
+	const rf = require('../data/route-fixes.json');
+	assert.ok(!rf.overrides.include.some((e) => e.q === 95753), '95753 removed from overrides.include');
+	const skipped = rf.overrides.skip.find((e) => e.q === 95753);
+	assert.ok(skipped, '95753 added to overrides.skip');
+	assert.equal(skipped.faction, 'Alliance');
+	assert.equal(skipped.issue, '#6560');
+});
