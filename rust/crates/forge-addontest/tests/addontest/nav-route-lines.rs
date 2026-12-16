@@ -2470,8 +2470,9 @@ fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583
 	})
 	.remove(0);
 	assert_eq!(out["route1080"], json!({ "world": { "line": "disc-16", "outline": "disc-16" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
-	assert_eq!(out["route3240"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
-	assert_eq!(out["route6480"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-64", "outline": "disc-64" } }));
+	// Minimap dots default to minimapDotsSize = 0.8 (4.8 UI units vs 6 on world), crossing 16 px later than world.
+	assert_eq!(out["route3240"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	assert_eq!(out["route6480"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
 	assert_eq!(out["trail1080"], json!({ "world": "disc-16", "minimap": "disc-16" }));
 	assert_eq!(out["trail3240"], json!({ "world": "disc-32", "minimap": "disc-32" }));
 	assert_eq!(out["trail6480"], json!({ "world": "disc-64", "minimap": "disc-64" }));

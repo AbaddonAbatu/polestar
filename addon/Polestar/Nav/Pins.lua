@@ -158,12 +158,12 @@ local TRAIL = {
 	MM_SPACING = 40, MM_DOT = 5, MM_CAP = 40, -- minimap: yards apart, px, most dots
 	WORLD_DIVS = 60, WORLD_MIN_SPACING = 15,  -- world map: spacing = map width in yards / 60, at least 15 yd
 	WORLD_DOT = 6, WORLD_CAP = 300,
+	DISC_SCALE = 42 / 64, -- Media/UI/disc-{16,32,64} fills its quad; keep pin-fill's 42/64 visual dot size
 }
-local TRAIL_DISC_SCALE = 42 / 64 -- Media/UI/disc-{16,32,64} fills its quad; keep pin-fill's 42/64 visual dot size
-local function trailDotLook(host, rawSize)
+function TRAIL.dotLook(host, rawSize)
 	local T = ns.Theme
 	if T and T.SharpMedia then
-		local s = rawSize * TRAIL_DISC_SCALE
+		local s = rawSize * TRAIL.DISC_SCALE
 		return T.SharpMedia("disc", host, s), s
 	end
 	return MEDIA .. "pin-fill", rawSize
@@ -1863,7 +1863,7 @@ do
 		local t = wTrail
 		if not t then return end
 		local size = TRAIL.WORLD_DOT * look.dotSize * scale
-		local tex, drawSize = trailDotLook(t.host, size)
+		local tex, drawSize = TRAIL.dotLook(t.host, size)
 		if t.size ~= size or t.tex ~= tex then
 			t.size = size
 			t.tex = tex
@@ -2182,7 +2182,7 @@ do
 			t = trailHost()
 			t.host:SetFrameLevel(v:Level(BLOB_LEVEL))
 			local size = TRAIL.WORLD_DOT * look.dotSize * v:PinScale(1, PIN_ZOOMED)
-			local tex, drawSize = trailDotLook(t.host, size)
+			local tex, drawSize = TRAIL.dotLook(t.host, size)
 			local restyle = t.size ~= size or t.tex ~= tex or t.version ~= trail.version
 			t.size, t.tex, t.version = size, tex, trail.version
 			local w, h, dots = v.width, v.height, t.dots
@@ -2598,7 +2598,7 @@ local function minimapDot(i)
 	if not mmTrail then
 		mmTrail = Pins.MinimapCover(4, true)
 	end
-	local tex, drawSize = trailDotLook(mmTrail, TRAIL.MM_DOT * look.dotSize)
+	local tex, drawSize = TRAIL.dotLook(mmTrail, TRAIL.MM_DOT * look.dotSize)
 	local t = mmTrail:CreateTexture(nil, "ARTWORK")
 	t:SetTexture(tex)
 	t.tex = tex
@@ -2632,7 +2632,7 @@ local function drawTrailMinimap(frac)
 				shown = shown + 1
 				local t = mmDots[shown] or minimapDot(shown)
 				if t.trailVersion ~= version then
-					local tex, drawSize = trailDotLook(mmTrail, TRAIL.MM_DOT * look.dotSize)
+					local tex, drawSize = TRAIL.dotLook(mmTrail, TRAIL.MM_DOT * look.dotSize)
 					if t.tex ~= tex then t:SetTexture(tex); t.tex = tex end
 					t:SetVertexColor(trail.r, trail.g, trail.b, look.dotAlpha)
 					t:SetSize(drawSize, drawSize)
