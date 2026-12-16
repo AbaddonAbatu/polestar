@@ -49,7 +49,6 @@ return {
 	["{npc:770}, if the first Stranglethorn loop didn't give it: for {npc:773} in {area:35}"] = "{npc:770}，如果荆棘谷第一圈没给：交给{area:35}的{npc:773}",
 
 	-- Step 8: Nesingwary's Expedition
-	-- was: ["South along the road: the hunters' tents stand just west of it."] = "沿路向南：猎人的帐篷就在道路西侧。"
 	["South along the road: the hunters' tents stand just west of it."] = "沿路向南：猎人的帐篷就在道路西侧。",
 	-- {npc:715} Hemet Nesingwary · {zone:1441} Thousand Needles
 	["{npc:715}, from {zone:1441}"] = "{npc:715}，来自{zone:1441}",

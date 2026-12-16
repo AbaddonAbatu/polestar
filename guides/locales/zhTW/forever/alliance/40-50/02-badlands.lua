@@ -130,10 +130,8 @@ return {
 	-- {npc:3980} Raleigh the Devout
 	["{npc:3980} preaches upstairs in the inn, a few steps east of the town hall."] = "",
 	-- {npc:3980} Raleigh the Devout
-	-- was: ["{npc:3980}, upstairs"] = "{npc:3980}，樓上"
 	["{npc:3980}, upstairs"] = "{npc:3980}，樓上",
 	-- {area:796} Scarlet Monastery
-	-- was: ["Raleigh's next errand is in the {area:796}: skip it."] = "虔誠的萊雷恩的下一個差事在{area:796}：跳過它。"
 	["Raleigh's next errand is in the {area:796}: skip it."] = "虔誠的萊雷恩的下一個差事在{area:796}：跳過它。",
 
 	-- Step 24: Fly to Ironforge
