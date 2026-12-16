@@ -128,3 +128,151 @@ test('a corner uses the actual crossing order, with an explicit diagonal only on
 		[['walk', 'no link', 'no link', 'walk', 'jump']],
 	);
 });
+
+const walker = fs.readFileSync(path.join(__dirname, '../tools/lib/nav/eval/world-replay.lua'), 'utf8');
+
+// Four map samples ten yards apart. Each movement tick crosses eight floor samples.
+function zoneWalk(script) {
+	return runAddon({
+		addons: [],
+		script: `
+			local function noop() end
+			local data = {packed={grid={true}},zone={true}}
+			local maps = {[0]=1,[10]=2,[20]=2,[30]=2}
+			local G = {State=function() return {D=data} end, locate=function() return 0,0 end, zoneAt=noop}
+			local C = {
+				WorldToMap=function(_,x,y) return x,y end,
+				MapToWorld=function(_,u,v) return 1,u,v end,
+			}
+			local N = {
+				danger={Table=noop,ZoneAt=function(_,x) return maps[x] end},
+				travel={CurrentLeg=noop}, ClearTarget=noop, SetTarget=noop,
+				GetTargetWorld=function() return 1,30,1 end,
+				Sample=function() return "walking",nil,nil,10,0 end,
+			}
+			Polestar = {Nav=N,Compat=C,CharState=function() return {flags={}} end}
+			Polestar_NavEngine = {FindSync=function() return nil,"declined" end}
+			local events,places = 0,0
+			stub.world = {setLevel=noop,moveTo=function() places=places+1 end}
+			stub.walkMaps = {[1]=true,[2]=true}
+			stub.advance = noop
+			stub.fire = function() events=events+1 end
+			stub.worldGround = function() return function(x) return 8+x/5 end end
+			local function loadWalker(...)
+				${walker}
+			end
+			loadWalker("Polestar_Nav",{PathGrid=G})
+			local function walk(trace)
+				events,places=0,0
+				stub.worldWalk({id="walk",c=1,from={x=0,y=1,z=8},to={x=30,y=1,z=14},
+					faction="Alliance",level=60,motion=true,hz=2,speed=20,seconds=2,trace=trace},"grid")
+			end
+			${script}
+		`,
+	}).emitted.map((r) => r.motion);
+}
+
+test('world replay identifies each missing endpoint without choosing another map', () => {
+	const rows = zoneWalk(`
+		maps[0],maps[30]=nil,3
+		data.packed.grid={}
+		walk()
+		data.grid,data.zone={true},nil
+		maps[30]=2
+		walk()
+		maps[0],maps[30]=1,nil
+		data.zone={true}
+		walk()
+		G.zoneAt=function() return 2 end
+		walk()
+		G.locate=noop
+		walk()
+		assert(events==0 and places==0)
+	`);
+	const start = { at: [0, 1, 8], reason: 'no grid tile' };
+	const goal = { at: [30, 1, 14], reason: 'missing frame', map: 3 };
+	assert.deepEqual(
+		rows.map((r) => r.result),
+		Array(5).fill('no zone'),
+	);
+	assert.deepEqual(
+		rows.map((r) => r.zoneFailure),
+		[
+			{ start, goal },
+			{ start: { ...start, reason: 'no zone tile' } },
+			{ goal: { at: goal.at, reason: 'no zone id' } },
+			{ goal: { at: goal.at, reason: 'zone unavailable' } },
+			{ goal: { at: goal.at, reason: 'outside grid' } },
+		],
+	);
+});
+
+test('world replay distinguishes a missing projection from a failed round trip', () => {
+	const [r] = zoneWalk(`
+		C.WorldToMap=function(_,x,y) if x>0 then return x,y end end
+		C.MapToWorld=function(_,u,v) return 0,u,v end
+		walk()
+		assert(events==0 and places==0)
+	`);
+	assert.deepEqual(r, {
+		result: 'no zone',
+		zoneFailure: {
+			start: { at: [0, 1, 8], reason: 'projection failed', map: 1 },
+			goal: { at: [30, 1, 14], reason: 'round trip failed', map: 2 },
+		},
+	});
+});
+
+test('a missing map during movement preserves the last mapped sample and does not count as a change', () => {
+	const [plain, traced] = zoneWalk(`
+		maps[20]=nil
+		walk()
+		assert(events==2 and places==2)
+		walk(true)
+		assert(events==2 and places==2)
+	`);
+	assert.equal(plain.result, 'no zone');
+	assert.equal(plain.changes, 1);
+	assert.equal(plain.seconds, 0.5);
+	assert.equal(plain.walked, 20);
+	assert.deepEqual(plain.zoneFailure, {
+		last: { at: [10, 1, 10], map: 2 },
+		step: { at: [20, 1, 12], reason: 'no zone id' },
+		seconds: 1,
+	});
+	const { trace, ...withoutTrace } = traced;
+	assert.deepEqual(withoutTrace, plain);
+	assert.equal(trace.length, 17);
+	assert.deepEqual(trace.at(-1), plain.zoneFailure.step.at);
+});
+
+test('normal movement and a blocked floor keep their own outcomes', () => {
+	const [walk, blocked] = zoneWalk(`
+		walk()
+		assert(events==2 and places==4)
+		stub.worldGround=function() return function() return nil,"no link" end end
+		walk()
+	`);
+	assert.equal(walk.result, 'reached');
+	assert.equal(walk.changes, 1);
+	assert.equal(blocked.result, 'no link');
+	assert.equal(walk.zoneFailure, undefined);
+	assert.equal(blocked.zoneFailure, undefined);
+});
+
+test('a failed step measures the detour from the last supported position', () => {
+	const [m] = zoneWalk(`
+		stub.worldGround=function()
+			return function(x)
+				if x >= 5 then return nil,"no link" end
+				return 8+x/5
+			end
+		end
+		walk(true)
+	`);
+	assert.equal(m.result, 'no link');
+	assert.equal(m.walked, 3.75);
+	assert.deepEqual(m.trace.at(-1), [3.75, 1, 8.75]);
+	assert.equal(m.left, 26.25);
+	assert.equal(m.dz, 5.25);
+});

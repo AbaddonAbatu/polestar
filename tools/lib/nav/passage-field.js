@@ -513,4 +513,4 @@ function passageField(dir, grid, readNav = key => read('addon/Polestar_Nav/' + k
 	return { pages, stats };
 }
 
-module.exports = { passageField, buildPages, reader, shippedCrossings };
+module.exports = { passageField, buildPages, reader, shippedCrossings, zones };

@@ -56,6 +56,31 @@ test('world report separates the checked line from the actual movement outcome',
 	);
 });
 
+test('a later detour and a repeated border crossing are visible even when the first walk was short', () => {
+	const edges = [{ ...cases[0], kind: 'zone-edge' }];
+	const before = jobs.map((_, i) => trial(i, 'reached'));
+	const rows = [
+		trial(0, 'no link', { motion: { result: 'no link', changes: 1, walked: 80, left: 44 } }),
+		trial(1, 'radius', { motion: { result: 'radius', changes: 3, walked: 52, left: 5 } }),
+		trial(2, 'transit', { motion: { result: 'transit', changes: 1, walked: 136, left: 53 } }),
+		trial(3, 'lost', { motion: { result: 'lost', changes: 1, walked: 49, left: 7 } }),
+	];
+	const r = report(edges, rows, { before });
+	assert.equal(r.total.detours, 0);
+	assert.equal(r.total.motionDetours, 1);
+	assert.equal(r.total.extraCrossings, 1);
+	assert.deepEqual(
+		r.flagged.map((x) => x.id),
+		[jobs[0].id, jobs[1].id],
+	);
+	assert.equal(r.flagged[0].walked, 80);
+	assert.equal(r.flagged[0].left, 44);
+	assert.equal(r.flagged[1].zoneChanges, 3);
+	assert.deepEqual(r.changes.newMotionDetours, [jobs[0].id]);
+	assert.deepEqual(r.changes.newExtraCrossings, [jobs[1].id]);
+	assert.equal(report(cases, rows).total.extraCrossings, 0);
+});
+
 test('world report compares like queries by key across shards and keeps gains and losses separate', () => {
 	const before = jobs.map((_, i) => trial(i, i < 2 ? 'reached' : 'no link'));
 	const now = [trial(3, 'reached'), trial(2, 'no link'), trial(1, 'lost', { state: 'refused' }), trial(0, 'reached')];

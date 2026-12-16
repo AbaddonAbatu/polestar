@@ -43,6 +43,33 @@ tile and its east or south edge. The inventory lists the reason for every
 edge without a sample. A gap can mean that the search ran out of suitable
 starts even though the edge has walking links.
 
+## Check zone boundaries away from named passes
+
+A zone boundary can lie inside a terrain tile. Make a separate inventory
+from the map labels in the addon and the matching ground data.
+
+```sh
+node "$E/zone-cases.js" --grid "$NAV_GRID" --seed 1 > "$OUT/zones.json"
+node "$E/world-replay.js" "$OUT/zones.json" --motion --grid "$NAV_GRID" --segments "$OUT/zones.tsv" > "$OUT/zones.jsonl"
+node "$E/world-report.js" "$OUT/zones.json" "$OUT/zones.jsonl"
+```
+
+Each case starts on one side of a labelled boundary and ends on the
+other. Its `dirs` string records a possible dry walk. The digit at the
+zero-based index `via` crosses that boundary. The two approaches stay
+in their own zones, including both sides of any diagonal corner.
+`edgeEnds` counts endpoints whose eight-yard square touches another
+label or unlabelled ground. A walk can stop inside that square while
+still on the starting side. Change `--seed` to try different starting points,
+or `--steps` to change the search depth on each side (default 20).
+
+Count boundary sections and distinct endpoint pairs separately. Two
+sections can share the same endpoints. The addon can choose a different
+crossing, leave the zone again or stop before reaching the border. Check
+the recorded steps to see where it went. Gaps without a zone label on
+both sides are outside this survey. The inventory records labelled
+sections with no sample, including those with no dry walking link.
+
 ## Read the results
 
 - The route state describes a single walking search. A checked path can still leave the player stuck during movement. The travel planner can also pick a different route.
@@ -50,7 +77,9 @@ starts even though the edge has walking links.
 - With `--motion --grid DIR`, each move follows the linked surface across the detailed cells in order. A move without a link stops the test. Jumps, climbs, swimming and other special moves need separate checks. A lift or other transport ends the walking leg. A missing zone or an excursion outside the loaded sample is a coverage gap.
 - `reached` means the simulated position came within five yards in three dimensions. `radius` records an earlier arrival reported by the addon. `height mismatch` marks an arrival over five yards above or below the target, which can also happen on a slope. `lastEight` counts stops without guidance within eight horizontal yards, after allowing three seconds for a new walk.
 - A turn over 150 degrees is counted once per change of direction. `nearBorder` counts these turns in the ten seconds following a zone change. Inspect normal switchbacks separately from repeated reversals.
-- The report flags checked dry walks longer than 1.5 times the sample walk plus 20 yards. Check faction restrictions, hazards, slope and endpoint floors before deciding a detour is avoidable.
+- The report flags checked dry walks longer than 1.5 times the sample walk plus 20 yards. `motionDetours` applies that threshold to the distance already walked plus the straight distance left. It can catch a detour after a new plan replaces a short walk. It skips trips that switch to transport. Check faction restrictions, hazards, slope and floors before deciding a detour is avoidable.
+- `extraCrossings` counts zone boundary walks with more than one map change. A second crossing can be necessary. Check the actual steps near each change.
+- A `no zone` result includes `zoneFailure`. Look for a missing label, a missing map frame or a failed coordinate conversion at the start or goal. For a loss during movement, the replay records the last mapped position and the first missing sample. These failures limit the replay even when the terrain is walkable.
 - Use `--segments FILE` on a replay to write a separate tab-separated list of walking segments and movement steps. It omits rides, stationary samples and segments without both heights. The columns are an id, continent and two world positions in north, west and height order. The file must be new.
 - Feed those segments to the [terrain checker](../../tools/nav/clearance/README.md) to find the first blocked step on each line. Use `--literal` to include the endpoint cells of a movement step. For a turn, supply its two adjacent legs together with `--pairs` so the checker also tests the crossing at their shared point. Offset samples test nearby lines and can miss obstacles between samples.
 

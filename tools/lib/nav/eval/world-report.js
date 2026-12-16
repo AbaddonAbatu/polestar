@@ -8,15 +8,31 @@ const { parseArgs } = require('node:util');
 const { queries, signature } = require('./world-replay');
 
 function totals() {
-	return { queries: 0, routes: {}, motion: {}, lastEight: 0, reversals: 0, nearBorder: 0, detours: 0 };
+	return {
+		queries: 0, routes: {}, motion: {}, lastEight: 0, reversals: 0, nearBorder: 0,
+		detours: 0, motionDetours: 0, extraCrossings: 0,
+	};
 }
 
-function add(b, row, detour) {
+// A replan can abandon a short route. Count the ground already covered
+// plus the least distance still to walk even when a failed step ends the run.
+function movement(row, terrain) {
+	const m = row.motion;
+	return {
+		detour: Number.isFinite(m?.walked) && Number.isFinite(m.left) && m.result !== 'transit' &&
+			m.walked + m.left > terrain.pathYards * 1.5 + 20,
+		extra: terrain.kind === 'zone-edge' && m?.changes > 1,
+	};
+}
+
+function add(b, row, detour, moves) {
 	const m = row.motion;
 	b.queries++;
 	b.routes[row.state] = (b.routes[row.state] || 0) + 1;
 	if (detour) b.detours++;
 	if (!m) return;
+	if (moves.detour) b.motionDetours++;
+	if (moves.extra) b.extraCrossings++;
 	b.motion[m.result] = (b.motion[m.result] || 0) + 1;
 	if (m.result === 'lost' && m.left <= 8) b.lastEight++;
 	b.reversals += m.reversals || 0;
@@ -47,7 +63,9 @@ function report(cases, rows, { before, ...options } = {}) {
 	const now = index(jobs, rows, mode);
 	const old = before && index(jobs, before, mode);
 	const summary = { ...mode, total: totals(), byMap: {}, byKind: {}, flagged: [] };
-	if (old) summary.changes = { gainedRoute: [], lostRoute: [], gainedWalk: [], lostWalk: [], newReversals: [] };
+	if (old) summary.changes = {
+		gainedRoute: [], lostRoute: [], gainedWalk: [], lostWalk: [], newReversals: [], newMotionDetours: [], newExtraCrossings: [],
+	};
 	const targets = new Map(cases.map((c) => [c.id, c]));
 	for (const { id } of jobs) {
 		const r = now.get(id);
@@ -57,15 +75,21 @@ function report(cases, rows, { before, ...options } = {}) {
 		const detour = r.state === 'checked' && !r.rides && !r.wet && r.yards > a.pathYards * 1.5 + 20;
 		const kind = a.kind || 'other';
 		assert(!Object.hasOwn(Object.prototype, kind), 'bad terrain kind');
-		add(summary.total, r, detour);
-		add((summary.byMap[a.c] ??= totals()), r, detour);
-		add((summary.byKind[kind] ??= totals()), r, detour);
-		if (detour || r.motion?.reversals || ['stalled', 'timeout', 'height mismatch'].includes(r.motion?.result)) {
+		const moves = movement(r, a);
+		add(summary.total, r, detour, moves);
+		add((summary.byMap[a.c] ??= totals()), r, detour, moves);
+		add((summary.byKind[kind] ??= totals()), r, detour, moves);
+		if (detour || moves.detour || moves.extra || r.motion?.reversals || ['stalled', 'timeout', 'height mismatch'].includes(r.motion?.result)) {
 			summary.flagged.push({
 				id,
 				yards: r.yards,
 				reference: a.pathYards,
 				detour,
+				walked: r.motion?.walked,
+				left: r.motion?.left,
+				motionDetour: moves.detour,
+				zoneChanges: r.motion?.changes,
+				extraCrossing: moves.extra,
 				motion: r.motion?.result,
 				reversals: r.motion?.reversals,
 			});
@@ -80,6 +104,9 @@ function report(cases, rows, { before, ...options } = {}) {
 				c[r.motion?.result === 'reached' ? 'gainedWalk' : 'lostWalk'].push(id);
 			}
 			if ((r.motion?.reversals || 0) > (p.motion?.reversals || 0)) c.newReversals.push(id);
+			const prior = movement(p, a);
+			if (moves.detour && !prior.detour) c.newMotionDetours.push(id);
+			if (moves.extra && !prior.extra) c.newExtraCrossings.push(id);
 		}
 	}
 	return summary;

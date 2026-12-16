@@ -19,13 +19,34 @@ local function locate(st, x, y, z)
 	return G.zOf(g, node), G.CLS[g.kind:byte(node+1)] % 8 == 4
 end
 
-local function zone(c, p)
+-- Inspect only resident metadata. A missing label neither picks a nearby
+-- map nor counts as a border crossing.
+local function missingZone(st, p)
+	local k, cell = G.locate(st, p.x, p.y)
+	if not k then return "outside grid" end
+	local d = st.D
+	if not ((d.grid and d.grid[k+1]) or (d.packed and d.packed.grid and d.packed.grid[k+1])) then
+		return "no grid tile"
+	end
+	if not (d.zone and d.zone[k+1]) then return "no zone tile" end
+	local ok, id = pcall(G.zoneAt, st, k, cell)
+	if ok and not id then return "no zone id" end
+	return "zone unavailable"
+end
+
+local function failedZone(p, reason, map)
+	return nil,nil,nil,{at={p.x,p.y,p.z}, reason=reason, map=map}
+end
+
+local function zone(st, c, p)
 	local m = N.danger.ZoneAt(c, p.x, p.y)
-	if not m or not stub.walkMaps[m] then return end
+	if not m then return failedZone(p, missingZone(st,p)) end
+	if not stub.walkMaps[m] then return failedZone(p, "missing frame", m) end
 	local u,v = C.WorldToMap(c, p.x, p.y, m)
-	if not u or not v then return end
+	if not u or not v then return failedZone(p, "projection failed", m) end
 	local cc,x,y = C.MapToWorld(m, u, v)
 	if cc == c and x and y and abs(x-p.x)<.05 and abs(y-p.y)<.05 then return m,u,v end
+	return failedZone(p, "round trip failed", m)
 end
 
 -- Keep independent measurements of where the simulated player stands and
@@ -33,9 +54,12 @@ end
 -- surface by moving the player to the nearest neighbouring cell.
 local function move(q, st, record, folder)
 	local p = { x=q.from.x, y=q.from.y, z=q.from.z }
-	local m,u,v = zone(q.c,p)
-	local goal,tx,ty = zone(q.c,q.to)
-	if not (m and goal) then return "no zone" end
+	local m,u,v,issue = zone(st,q.c,p)
+	local goal,tx,ty,goalIssue = zone(st,q.c,q.to)
+	if not (m and goal) then
+		record.zoneFailure = {start=issue, goal=goalIssue}
+		return "no zone"
+	end
 	local stepOn, why, inside
 	if folder then
 		stepOn, why, inside = stub.worldGround(folder, q.c, p)
@@ -59,8 +83,12 @@ local function move(q, st, record, folder)
 	local dx,dy,still,changed = nil,nil,0,-math.huge
 	record.startZone,record.goalZone = m,goal
 	record.reversals,record.nearBorder,record.changes,record.walked = 0,0,0,0
+	local function remaining()
+		record.left,record.dz = distance(p,q.to),abs(p.z-q.to.z)
+	end
 	local function measure(t)
-		record.seconds,record.left,record.dz = t,distance(p,q.to),abs(p.z-q.to.z)
+		record.seconds = t
+		remaining()
 		if record.left^2 + record.dz^2 <= 25 then
 			record.state = N.Sample()
 			return "reached"
@@ -107,6 +135,8 @@ local function move(q, st, record, folder)
 			dx,dy = nx/d,ny/d
 		end
 		-- Sample the floor along the entire move, even at slow update rates.
+		-- Only the tick boundaries have a map sample, even with a trace.
+		local lastX,lastY,lastZ = p.x,p.y,p.z
 		local run = math.min(d,step)
 		local slices = math.ceil(run/1.4)
 		for _=1,slices do
@@ -114,6 +144,8 @@ local function move(q, st, record, folder)
 			local z
 			if stepOn then z,why,inside = stepOn(px,py) else z = locate(st,px,py,p.z) end
 			if not z or abs(z-p.z)>10 then
+				-- The earlier slices of this tick already count as walked.
+				remaining()
 				record.at = {px,py,p.z,z}
 				return why or (z and "height jump" or "missing ground")
 			end
@@ -122,8 +154,12 @@ local function move(q, st, record, folder)
 			if q.trace then record.trace[#record.trace+1]={px,py,z} end
 		end
 		local old = m
-		m,u,v = zone(c,p)
-		if not m then return "no zone" end
+		m,u,v,issue = zone(st,c,p)
+		if not m then
+			remaining()
+			record.zoneFailure = {last={at={lastX,lastY,lastZ},map=old}, step=issue, seconds=t}
+			return "no zone"
+		end
 		place()
 		if m ~= old then
 			changed,record.changes=t,record.changes+1
