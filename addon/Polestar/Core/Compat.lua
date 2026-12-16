@@ -965,20 +965,23 @@ end
 
 -- The count of each item in one container (bag id), read through
 -- C_Container; an empty table where the client has no such container or API.
+-- Also the container's slot count and how many of its slots held an item that was read (nil, nil: not read).
 local function containerCounts(bag, into)
 	local C = C_Container
 	if not (C and C.GetContainerNumSlots and (C.GetContainerItemID or C.GetContainerItemInfo)) then return into end
 	local ok, slots = pcall(C.GetContainerNumSlots, bag)
 	if not ok or type(slots) ~= "number" then return into end
+	local filled = 0
 	for slot = 1, slots do
 		local info = C.GetContainerItemInfo and C.GetContainerItemInfo(bag, slot)
 		local id = type(info) == "table" and info.itemID or (C.GetContainerItemID and C.GetContainerItemID(bag, slot))
 		if type(id) == "number" then
 			local n = type(info) == "table" and tonumber(info.stackCount) or 1
 			into[id] = (into[id] or 0) + n
+			filled = filled + 1
 		end
 	end
-	return into
+	return into, slots, filled
 end
 
 -- The keyring's items (KEYRING_CONTAINER, bag -2): quest keys go there on
@@ -1018,8 +1021,20 @@ local function itemCount(itemID, includeBank)
 	if m and m[1] == n and m[2] == keys and m[3] == inBags then return m[4] end
 	local bags = bagScratch
 	for id in pairs(bags) do bags[id] = nil end
-	for bag = 0, NUM_BAG_SLOTS or 4 do containerCounts(bag, bags) end
+	-- Kept only when every filled slot was read (a slot the client cannot give yet would make the scan too low): the
+	-- slots read with an item plus the free ones are all the slots, in each bag.
+	local whole = true
+	for bag = 0, NUM_BAG_SLOTS or 4 do
+		local _, slots, filled = containerCounts(bag, bags)
+		local C = C_Container
+		local free = slots and C.GetContainerNumFreeSlots and C.GetContainerNumFreeSlots(bag)
+		if not (slots and type(free) == "number" and filled + free == slots) then whole = false end
+	end
 	local r = inBags >= (bags[itemID] or 0) + keys and n or n + keys
+	if not whole then
+		memo[itemID] = nil
+		return r
+	end
 	if m then m[1], m[2], m[3], m[4] = n, keys, inBags, r else memo[itemID] = { n, keys, inBags, r } end
 	return r
 end

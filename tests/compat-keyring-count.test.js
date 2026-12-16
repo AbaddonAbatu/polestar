@@ -11,7 +11,8 @@ const WORLD = `
 local Compat = Polestar.Compat
 local KEYRING = -2
 -- slots[bag] = { { id, n }, ... }; bank: id -> n; countsKeyring: whether GetItemCount adds the keyring
-local w = { slots = { [0] = {}, {}, {}, {}, {} , [KEYRING] = {} }, bank = {}, countsKeyring = true, infoCalls = 0 }
+-- hidden["bag:slot"]: a filled slot the client gives no item for yet.
+local w = { slots = { [0] = {}, {}, {}, {}, {} , [KEYRING] = {} }, bank = {}, countsKeyring = true, infoCalls = 0, hidden = {}, noFree = false }
 NUM_BAG_SLOTS = 4
 local function sum(list, id) local n = 0 for _, s in ipairs(list) do if s[1] == id then n = n + s[2] end end return n end
 C_Container = {
@@ -19,7 +20,14 @@ C_Container = {
 	GetContainerItemInfo = function(bag, slot)
 		w.infoCalls = w.infoCalls + 1
 		local s = w.slots[bag] and w.slots[bag][slot]
+		if w.hidden[bag .. ":" .. slot] then return nil end
 		return s and { itemID = s[1], stackCount = s[2] } or nil
+	end,
+	GetContainerNumFreeSlots = function(bag)
+		if w.noFree then return nil end
+		local used = 0
+		for _ in ipairs(w.slots[bag] or {}) do used = used + 1 end
+		return 20 - used, 0
 	end,
 }
 local function count(id, bank)
@@ -36,7 +44,7 @@ local function old(id, bank)
 	local keys = sum(w.slots[KEYRING], id)
 	if keys == 0 then return n end
 	local bags = {}
-	for bag = 0, 4 do for _, s in ipairs(w.slots[bag]) do bags[s[1]] = (bags[s[1]] or 0) + s[2] end end
+	for bag = 0, 4 do for i, s in ipairs(w.slots[bag]) do if not w.hidden[bag .. ":" .. i] then bags[s[1]] = (bags[s[1]] or 0) + s[2] end end end
 	local inBags = bank and count(id) or n
 	if inBags >= (bags[id] or 0) + keys then return n end
 	return n + keys
@@ -143,4 +151,39 @@ C_Item, GetItemCount = nil, nil
 local none = Compat.GetItemCount(7)
 emit({ plain = plain, nilCount = nilCount, none = none })`);
 	assert.deepEqual(out, { plain: 3, nilCount: 1, none: 0 });
+});
+
+test('a filled slot the client cannot read yet is not kept: the next ask scans again and equals the earlier function', () => {
+	const [out] = run(`
+local res = {}
+for _, mode in ipairs({ true, false }) do
+	w.countsKeyring = mode
+	w.slots = { [0] = { { 7, 1 } }, {}, {}, {}, {}, [KEYRING] = { { 7, 1 } } }
+	w.hidden = { ["0:1"] = true }
+	local first = same(7)
+	w.hidden = {}
+	local second, vals = same(7)
+	local third = same(7)
+	res[#res + 1] = { mode = mode, first = first, second = second, third = third, vals = vals }
+end
+w.hidden = {}
+emit(res)`);
+	for (const r of out) assert.deepEqual([r.first, r.second, r.third], [true, true, true], JSON.stringify(r));
+});
+
+test('with no free-slot count the answer is not kept, and equals the earlier function', () => {
+	const [out] = run(`
+w.slots = { [0] = { { 7, 1 } }, {}, {}, {}, {}, [KEYRING] = { { 7, 1 } } }
+w.noFree = true
+local ok = same(7)
+w.infoCalls = 0
+for _ = 1, 3 do same(7) end
+local noFree = w.infoCalls
+w.noFree = false
+same(7); w.infoCalls = 0
+for _ = 1, 3 do same(7) end
+emit({ ok = ok, noFree = noFree, kept = w.infoCalls })`);
+	assert.equal(out.ok, true);
+	assert.equal(out.noFree, 3 * (20 + 2 * 5 * 20), 'scanned at every ask');
+	assert.equal(out.kept, 3 * 20, 'only the keyring is read once kept');
 });
