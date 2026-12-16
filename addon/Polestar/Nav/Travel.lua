@@ -1723,10 +1723,14 @@ local function planBody(p, S)
 		if passV[v] and how ~= FLY then return end
 		if how == WALK then
 			-- Keep walk arrivals with and without prior transit (FLY/RIDE) in separate slots (v + 2*n vs v + n)
-			-- so a faster flight/ride cannot discard a direct walk before the +30s dock transfer penalty is charged.
+			-- so a faster flight/ride cannot discard a direct walk before the +30s dock transfer penalty is charged,
+			-- while pruning direct walks already >= 30s slower than a non-stranded transit arrival (which could only
+			-- tie on a fixed timetable wait and choose a long walk over a much shorter flight).
 			if curF >= 4 then
 				if d >= dist[v] then return end
 			elseif d >= dist[v] and ((via[v] ~= FLY and via[v] ~= RIDE) or d >= dist[v] + 30) then
+				return
+			elseif d >= dist[v + 2 * n] + 30 and (wflags[v + 2 * n] or 0) % 2 == 0 then
 				return
 			end
 			-- (A walk to a dock whose ride goes back: its one on-foot arrival is kept for a way that doesn't.)
@@ -1860,6 +1864,14 @@ local function planBody(p, S)
 		if not done[su] then
 			done[su] = true
 			local u = (su - 1) % n + 1
+			-- Lazy dominance on pop: a pre-transit walk (u + n) pushed from START before a faster
+			-- transit arrival (u + 2*n or u) was discovered is dominated once >= 30s slower.
+			if su > n and su <= 2 * n and (
+				(dist[su] >= dist[u + 2 * n] + 30 and (wflags[u + 2 * n] or 0) % 2 == 0)
+				or (dist[su] >= dist[u] and ((via[u] ~= FLY and via[u] ~= RIDE) or dist[su] >= dist[u] + 30))
+			) then
+				-- dominated by an earlier arrival that beats it even after the +30s dock transfer penalty
+			else
 			if u == 2 or dist[su] >= bound then
 				if u == 2 and dist[su] < bound then goal = su end
 				if kept or not fifth() then break end
@@ -2053,6 +2065,7 @@ local function planBody(p, S)
 						relax(v, du + s + TELEPORT_MARGIN, tu + s, HEARTH)
 					end
 				end
+			end
 			end
 		end
 	end
