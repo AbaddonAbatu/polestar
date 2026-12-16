@@ -98,3 +98,29 @@ emit({ quiet = quiet, cur0 = cur0, cur1 = cur1, now = now, cur2 = QL.Current() }
 	assert.deepEqual(out.now, { info: 2, quest: 2 });
 	assert.equal(out.cur2, 800);
 });
+
+test('an answer that says the quest is active, or does not say whether it is, is never "starts no quest"', () => {
+	const [out] = qol(`
+q.items[805] = { name = "Marked Scroll", classID = 12 }
+q.items[806] = { name = "Odd Scroll", classID = 12 }
+local active = { [805] = true, [806] = SECRET }
+local ids5 = { [805] = 0, [806] = 0 }
+local base = C_Container.GetContainerItemQuestInfo
+C_Container.GetContainerItemQuestInfo = function(bag, slot)
+	calls.quest = calls.quest + 1
+	local s = q.bags[bag].slots[slot]
+	local id = s and s.itemID
+	if id == 805 or id == 806 then return { isQuestItem = false, questID = ids5[id], isActive = active[id] } end
+	return base(bag, slot)
+end
+q.addItem(0, 1, 805, 1); q.addItem(0, 2, 806, 1)
+bags()
+local first = asked(bags)
+-- The quest is abandoned: the client names it, not active now; both are offered.
+active[805], active[806] = false, false
+ids5[805], ids5[806] = 7801, 7801
+bags()
+emit({ first = first, current = QL.Current() or false })`);
+	assert.deepEqual(out.first, { info: 2, quest: 2 }, 'asked again at each event');
+	assert.ok(out.current === 805 || out.current === 806, 'offered once the quest is not active');
+});
