@@ -1995,3 +1995,50 @@ fn enemy_capital_cities_are_never_used_as_transit_6156() {
 	assert!(!out["allianceOutOfOrg"].as_str().unwrap_or("").is_empty(), "Alliance starting inside Orgrimmar still plans a way out: {out}");
 	assert!(out["hordeIntoSw"].as_str().unwrap_or("").split(',').any(|m| m == "1453"), "Horde targeting inside Stormwind still plans a way in: {out}");
 }
+
+// Once a character can fly between Stormwind and Ironforge, never route via the Deeprun Tram (e.g. flying to Ironforge
+// only to take the tram to Stormwind). Keep the tram when either city's flight path is missing so low-level characters
+// still cross safely between Dun Morogh and Elwynn.
+#[test]
+fn deeprun_tram_is_only_used_when_both_city_flight_paths_are_not_available() {
+	let out = run_real(
+		r#"
+		local N = Polestar.Nav
+		local men = N.GetTaxiNode(7)
+		local swGoal = { c = 0, map = 1453, wx = -8830, wy = 620, label = "Stormwind" }
+		local ifGoal = { c = 0, map = 1455, wx = -4840, wy = -1000, label = "Ironforge" }
+		local function desc(legs)
+			local parts = {}
+			for _, l in ipairs(legs or {}) do
+				if l.kind == "fly" then
+					parts[#parts + 1] = "fly:" .. tostring(l.to and l.to.id)
+				else
+					parts[#parts + 1] = l.kind
+				end
+			end
+			return table.concat(parts, ",")
+		end
+		local both = { [2] = true, [6] = true, [7] = true }
+		local swOldTown = { c = 0, map = 1453, wx = -8720, wy = 390, label = "Old Town" }
+		local soonTram = function(t)
+			if t.kind == "tram" then return 10, 74 end
+		end
+		emit({
+			menethilToSw = desc(N.PlanRoute({ c = 0, map = 1437, wx = men.wx, wy = men.wy, target = swOldTown, faction = 1, level = 40, known = both, speed = 11.2, departure = soonTram })),
+			ifToSwBoth = desc(N.PlanRoute({ c = 0, map = 1455, wx = -4840, wy = -1000, target = swOldTown, faction = 1, level = 40, known = both, speed = 11.2, departure = soonTram })),
+			swToIfBoth = desc(N.PlanRoute({ c = 0, map = 1453, wx = -8830, wy = 620, target = ifGoal, faction = 1, level = 40, known = both, speed = 11.2 })),
+			swToIfNoIfFp = desc(N.PlanRoute({ c = 0, map = 1453, wx = -8830, wy = 620, target = ifGoal, faction = 1, level = 14, known = { [2] = true }, speed = 7 })),
+			ifToSwNoSwFp = desc(N.PlanRoute({ c = 0, map = 1455, wx = -4840, wy = -1000, target = swGoal, faction = 1, level = 14, known = { [6] = true }, speed = 7 })),
+		})"#,
+	);
+	let men_sw = out["menethilToSw"].as_str().unwrap_or("");
+	assert!(men_sw.contains("fly:2") && !men_sw.contains("tram"), "Menethil -> SW must fly straight to Stormwind, not IF + tram: {out}");
+	let if_sw = out["ifToSwBoth"].as_str().unwrap_or("");
+	assert!(if_sw.contains("fly:2") && !if_sw.contains("tram"), "IF -> SW with both FPs must fly: {out}");
+	let sw_if = out["swToIfBoth"].as_str().unwrap_or("");
+	assert!(sw_if.contains("fly:6") && !sw_if.contains("tram"), "SW -> IF with both FPs must fly: {out}");
+	let no_if = out["swToIfNoIfFp"].as_str().unwrap_or("");
+	assert!(no_if.contains("tram"), "SW -> IF without Ironforge FP must still use the tram: {out}");
+	let no_sw = out["ifToSwNoSwFp"].as_str().unwrap_or("");
+	assert!(no_sw.contains("tram"), "IF -> SW without Stormwind FP must still use the tram: {out}");
+}
