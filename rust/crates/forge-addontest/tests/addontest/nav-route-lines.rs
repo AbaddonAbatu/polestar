@@ -89,9 +89,9 @@ fn a_walk_is_breadcrumbs_spaced_evenly_along_it_the_spacing_carried_across_its_b
 	// 600 px of walk: dots at 0, 9, ..., 594.
 	assert_eq!(out.len(), (599.999 / SPACING).floor() as usize + 1);
 	assert!(out.iter().any(|s| f(&s["y"]) > 500.0 && f(&s["x"]) == 400.0), "dots run on round the bend");
-	// Each dot's quad: the dot's diameter over the texture's disc share (64 / 42).
-	assert!(near(f(&out[0]["len"]), DOT * 64.0 / 42.0) && near(f(&out[0]["width"]), DOT * 64.0 / 42.0));
-	assert!(near(f(&out[0]["under"]), (DOT + 2.0 * RIM) * 64.0 / 42.0));
+	// Each dot's quad matches its drawn diameter (disc-{16,32,64} fills its quad).
+	assert!(near(f(&out[0]["len"]), DOT) && near(f(&out[0]["width"]), DOT));
+	assert!(near(f(&out[0]["under"]), DOT + 2.0 * RIM));
 }
 
 #[test]
@@ -1204,7 +1204,7 @@ const CHEVRON_SPACING: f64 = 90.0;
 const DASH: f64 = 7.0;
 const DASH_GAP: f64 = 5.0;
 const PLAYER_GAP: f64 = 9.0;
-const DOT_ART: f64 = 64.0 / 42.0;
+const DOT_ART: f64 = 1.0;
 
 fn pieces(v: &Value) -> Vec<&Value> {
 	arr(v).iter().filter(|s| truthy(&s["soft"])).collect()
@@ -2386,4 +2386,91 @@ fn minimap_route_lines_keep_drawing_at_alpha_zero_and_pause_only_when_minimap_is
 	assert!(f(&out["resumed"]["strokes"]) > 3.0 && out["resumed"]["lines"] == out["resumed"]["strokes"], "strokes stay painted on Show: {}", out["resumed"]);
 	assert!(f(&out["resumed"]["draws"]) >= 1.0, "route redrew immediately on Show: {}", out["resumed"]);
 	assert!(f(&out["afterResume"]["runs"]) > 0.0 && f(&out["afterResume"]["draws"]) > 0.0, "flowing animation resumes on Show: {}", out["afterResume"]);
+}
+
+// #6583: trail and route dots use pre-rendered disc-{16,32,64} textures sized to their physical pixel size via Theme.SharpMedia.
+#[test]
+fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583() {
+	let addon = Addon::files(
+		"Polestar",
+		&["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"],
+	);
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		addons: vec![addon],
+		login: true,
+		script: format!(
+			r#"
+			{PAINTED_PRELUDE}
+			{LINE_GEOM}
+			local screenH = 768
+			function GetPhysicalScreenSize() return screenH * 16 / 9, screenH end
+			Polestar.Set("nav.lineStyle", "dots")
+			Polestar.Set("ui.reduceMotion", true)
+			Polestar.Set("nav.travel", false)
+			Polestar.Set("nav.drawIn", false)
+			nav.viewRadius = 400
+			nav.place(0, 0)
+			target(60, -700)
+			Polestar.Fire("NAV_ROUTE_GEOMETRY")
+			nav.showWorldMap(9000)
+			stub.advance(0.2)
+			local function leaf(tex)
+				local s = tostring(tex or "")
+				return s:match("[^\\/]+$") or s
+			end
+			local function firstRouteTex(owner)
+				for i, line in ipairs(owner and owner.lines or {}) do
+					if line:IsShown() and owner.dots[i] then
+						return { line = leaf(line:GetTexture()), outline = leaf(owner.outlines[i]:GetTexture()) }
+					end
+				end
+			end
+			local function routeState()
+				return { world = firstRouteTex(R.GetWorldFrame()), minimap = firstRouteTex(R.GetMinimapFrame()) }
+			end
+			local r = {{}}
+			r.route768 = routeState()
+			screenH = 2304
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.route2304 = routeState()
+			screenH = 4608
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.route4608 = routeState()
+			screenH = 768
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			Polestar.Set("nav.routeLines", false)
+			Polestar.Set("nav.trailDotSize", 2)
+			Pins.SetTrail({{ {{ live = true, {{ c = 0, wx = 0, wy = 20 }}, {{ c = 0, wx = 0, wy = 220 }} }} }})
+			nav.place(0, 0)
+			stub.advance(0.2)
+			local function trailState()
+				local wf, mf = Pins.GetTrailFrames("world"), Pins.GetTrailFrames("minimap")
+				return {{
+					world = wf[1] and leaf(wf[1]:GetTexture()),
+					minimap = mf[1] and leaf(mf[1]:GetTexture()),
+				}}
+			end
+			r.trail768 = trailState()
+			screenH = 2304
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.trail2304 = trailState()
+			screenH = 4608
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.trail4608 = trailState()
+			emit(r)"#
+		),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out["route768"], json!({ "world": { "line": "disc-16", "outline": "disc-16" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	assert_eq!(out["route2304"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
+	assert_eq!(out["route4608"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-64", "outline": "disc-64" } }));
+	assert_eq!(out["trail768"], json!({ "world": "disc-16", "minimap": "disc-16" }));
+	assert_eq!(out["trail2304"], json!({ "world": "disc-32", "minimap": "disc-32" }));
+	assert_eq!(out["trail4608"], json!({ "world": "disc-64", "minimap": "disc-64" }));
 }

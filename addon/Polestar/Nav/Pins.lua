@@ -159,6 +159,15 @@ local TRAIL = {
 	WORLD_DIVS = 60, WORLD_MIN_SPACING = 15,  -- world map: spacing = map width in yards / 60, at least 15 yd
 	WORLD_DOT = 6, WORLD_CAP = 300,
 }
+local TRAIL_DISC_SCALE = 42 / 64 -- Media/UI/disc-{16,32,64} fills its quad; keep pin-fill's 42/64 visual dot size
+local function trailDotLook(host, rawSize)
+	local T = ns.Theme
+	if T and T.SharpMedia then
+		local s = rawSize * TRAIL_DISC_SCALE
+		return T.SharpMedia("disc", host, s), s
+	end
+	return MEDIA .. "pin-fill", rawSize
+end
 
 -- The player's look for the marks (Options > Map pins, Nav/PinsOptions.lua),
 -- read into `look` at init and as one of these settings changes
@@ -1855,8 +1864,14 @@ do
 		local size = TRAIL.WORLD_DOT * look.dotSize * scale
 		if t and t.size ~= size then
 			t.size = size
+			local tex, drawSize = trailDotLook(t.host, size)
+			t.tex = tex
 			local dots = t.dots
-			for i = 1, t.n do dots[i]:SetSize(size, size) end
+			for i = 1, t.n do
+				local d = dots[i]
+				if d.tex ~= tex then d:SetTexture(tex); d.tex = tex end
+				d:SetSize(drawSize, drawSize)
+			end
 			for i = t.n + 1, #dots do dots[i].styled = nil end
 		end
 	end
@@ -2166,18 +2181,19 @@ do
 			t = trailHost()
 			t.host:SetFrameLevel(v:Level(BLOB_LEVEL))
 			local size = TRAIL.WORLD_DOT * look.dotSize * v:PinScale(1, PIN_ZOOMED)
-			local restyle = t.size ~= size or t.version ~= trail.version
-			t.size, t.version = size, trail.version
+			local tex, drawSize = trailDotLook(t.host, size)
+			local restyle = t.size ~= size or t.tex ~= tex or t.version ~= trail.version
+			t.size, t.tex, t.version = size, tex, trail.version
 			local w, h, dots = v.width, v.height, t.dots
 			for i = 1, count do
 				local dot = dots[i]
 				if not dot then
 					dot = t.host:CreateTexture(nil, "ARTWORK")
-					dot:SetTexture(MEDIA .. "pin-fill")
 					dots[i] = dot
 				end
 				if restyle or not dot.styled then
-					dot:SetSize(size, size)
+					if dot.tex ~= tex then dot:SetTexture(tex); dot.tex = tex end
+					dot:SetSize(drawSize, drawSize)
 					dot:SetVertexColor(trail.r, trail.g, trail.b, look.dotAlpha)
 					dot.styled = true
 				end
@@ -2581,9 +2597,11 @@ local function minimapDot(i)
 	if not mmTrail then
 		mmTrail = Pins.MinimapCover(4, true)
 	end
+	local tex, drawSize = trailDotLook(mmTrail, TRAIL.MM_DOT * look.dotSize)
 	local t = mmTrail:CreateTexture(nil, "ARTWORK")
-	t:SetTexture(MEDIA .. "pin-fill")
-	t:SetSize(TRAIL.MM_DOT, TRAIL.MM_DOT)
+	t:SetTexture(tex)
+	t.tex = tex
+	t:SetSize(drawSize, drawSize)
 	mmDots[i] = t
 	return t
 end
@@ -2613,8 +2631,10 @@ local function drawTrailMinimap(frac)
 				shown = shown + 1
 				local t = mmDots[shown] or minimapDot(shown)
 				if t.trailVersion ~= version then
+					local tex, drawSize = trailDotLook(mmTrail, TRAIL.MM_DOT * look.dotSize)
+					if t.tex ~= tex then t:SetTexture(tex); t.tex = tex end
 					t:SetVertexColor(trail.r, trail.g, trail.b, look.dotAlpha)
-					t:SetSize(TRAIL.MM_DOT * look.dotSize, TRAIL.MM_DOT * look.dotSize)
+					t:SetSize(drawSize, drawSize)
 					t.trailVersion = version
 				end
 				-- A dot only ever has this one anchor, which SetPoint moves; dots up to
