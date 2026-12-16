@@ -441,14 +441,15 @@ end
 -- One grid search loop; splitting moves its retained arrays to upvalues on the hot path
 -- limit: with goal, give up once the cheapest open node's cost plus its heuristic passes it (the goal costs more);
 -- without, stop the Dijkstra once the cheapest open node costs more (every node settled costs at most limit).
-local function search(st, k, swim, mult, source, tree, goal, targets, left, back, limit)
+local function search(st, k, swim, mult, source, tree, goal, targets, left, back, limit, walkOnly)
 	-- Search only enters populated grids, through snapped endpoints or decoded entrances. A paused search keeps its
 	-- cluster's strings even if another job evicts the cluster.
 	local c = grid(st, k)
 	local kind, mv, lm, xo, xs, zs, fl, first = c.kind, c.mv, c.lm, c.xo, c.xs, c.z, c.fl, c.first
 	local WM, WS = kindMults(mult), kindSwims(swim)
 	local gate = mult and mult.check and Safe.gridGate(st, k, c, mult)
-	local arcTag = back and 255 or 254 -- the arcs a search steps along (PathGrid's xs): backwards out of a goal
+	-- A local retry needs the price of the walk itself, without drops or saved trail shortcuts.
+	local arcTag = not walkOnly and (back and 255 or 254) -- backwards out of a goal
 	local C, cs = st.C, st.cs
 	local unit = 4 * cs -- an arc's yards * 4 per cell
 	local hs = cs * (mult and mult.min or 1) -- the cheapest yard: the heuristic never overstates
@@ -457,7 +458,7 @@ local function search(st, k, swim, mult, source, tree, goal, targets, left, back
 	-- without danger).
 	local dz = mult and mult.danger and chunkDanger(st, k, mult.danger)
 	local weighted = mult ~= nil
-	local trail = st.trail and st.trail.arcs[k] -- the walked trail's steps in this cluster (Path.SetTrail)
+	local trail = not walkOnly and st.trail and st.trail.arcs[k] -- the walked trail's steps in this cluster (Path.SetTrail)
 	tree.gen = tree.gen + 1
 	local open = 2 * tree.gen * SPAN -- pm at or above it: open in this search; at or above settled: settled
 	local settled = open + SPAN
@@ -1900,6 +1901,15 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 	-- Per landing vertex on the way: the start node walked to it, the goal node walked to from it.
 	local liftStart, liftGoal
 	local starts, source, sourceVia, sourceYards, goals, target, targetVia, targetYards, key, cached
+	if job.inside then
+		-- Neither floor could reach an entrance. Keep the local A* tree for
+		-- refinement. Twice the longest admitted line (64 yards) bounds its cost.
+		if not search(st, sk, swim, mult, sc, S, gc, nil, nil, nil, 128, true) or Grid.costAt(S, gc) > 128 then
+			return nil, "unreachable"
+		end
+		hops, directFrom, directTo = { GOAL, START }, sc, gc
+		cost, yards, goals = Grid.costAt(S, gc), yardsAt(st, S, gc), { { node = gc, asked = gc } }
+	end
 	-- A walk inside one cluster without the start's endpoint tree. Each end's tree is a Dijkstra over the whole
 	-- cluster to its entrances; the goal's is kept (connect), but a moving start never reuses its own, so every time
 	-- the arrow asked again from a few steps on it flooded the cluster again: 15,000 to 60,000 expansions for a quest
@@ -1909,7 +1919,7 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 	-- over every entrance costs what the full search finds (a tie may draw another line), without the start's tree.
 	-- Its A* stops once past that bound, so a surface that cannot reach the goal costs little. No lift in the cluster
 	-- (a ride enters through no entrance); otherwise, or when no direct walk is under the bound, the full search.
-	if not job.filtered and Path.direct ~= false and sk == gk and #(lifts.byCluster[sk] or {}) == 0 then
+	if not hops and not job.filtered and Path.direct ~= false and sk == gk and #(lifts.byCluster[sk] or {}) == 0 then
 		local lower = max(0, 1 - 0.5 / cs) * hmin
 		goals, target, targetVia, targetYards = connectPoint(st, swim, mult, gk, gc, to.z, to.floors, true, to.rescue)
 		-- (from each start surface's own cell centre, where its search begins: snap may place it cells from the point)
@@ -1992,6 +2002,10 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 				cost, yards = pocketWalk(st, sk, swim, mult, from, to, starts[1], goals[1])
 				if cost then
 					hops, directFrom, directTo = { GOAL, START }, sc, gc
+				elseif job.check and not job.filtered and from == job.from and to == job.to
+					and from.z and to.z and sc ~= gc and starts[1].node ~= sc and goals[1].node ~= gc
+					and next(starts[1].edges) and next(goals[1].edges) then
+					job.displaced = true
 				end
 			end
 		end
@@ -2367,7 +2381,7 @@ local function run(map, from, to, waterWalking, costOnly, profile, job, style, d
 				add(kb, nb)
 			end
 		elseif a == START and b == GOAL then
-			if not search(st, sk, swim, mult, directFrom, S, directTo) then return nil, "unreachable" end
+			if not job.inside and not search(st, sk, swim, mult, directFrom, S, directTo) then return nil, "unreachable" end
 			local nodes = trace(S, directTo, {})
 			addAll(sk, nodes, #nodes, 1, -1)
 		elseif a == START then
@@ -3898,7 +3912,7 @@ function Safe.closer(job, original, prefix)
 		if Expansions() >= limit or abs(p.z - to.z) > ARRIVE then return end
 		local probe = { map = job.map, from = job.from, to = p, waterWalking = job.waterWalking,
 			profile = job.profile, report = job.report, style = job.style, danger = job.danger,
-			walkLevel = job.walkLevel, check = job.check, policy = job.policy, stopAt = limit }
+			walkLevel = job.walkLevel, check = job.check, policy = job.policy, stopAt = limit, approachOnly = true }
 		local points, price = Safe.find(probe)
 		if points and probe.walkChecked and probe.endFloor and abs(probe.endFloor - to.z) <= ARRIVE then
 			if p == prefix then
@@ -3927,6 +3941,48 @@ function Safe.closer(job, original, prefix)
 	return line, cost
 end
 
+-- Seeking a tile exit can move both ends off a shelf that already joins them.
+-- Keep successful walks. After a miss, try the two original floors on their own
+-- only for one short, dry line. A reach may have found a nearby stop. Use
+-- the original target here and keep that stop if the exact trial fails.
+function Safe.inside(job)
+	local map, a, b = job.map, job.from, job.to
+	if job.blockedReason or job.collapsed or job.stopHit or job.replan or job.localWalk
+		or a.floors or b.floors or a.rescue or b.rescue or Grid.verticalGap(a, b)
+		or (a.map and a.map ~= map) or (b.map and b.map ~= map) then return end
+	local st, profile = State(map), job.report or job.profile
+	-- A rise between the endpoints can put the player above the drawn line.
+	-- Test the whole height band allowed for the ground along this walk.
+	local band = 3
+	if not ns.noNewTailVolume(map, a, nil, b, band) or not Grid.pocketLine(st, a, b, profile, band)
+		or #hubsOn(st.D.hubs, {a, b}, profile) > 0 then return end
+	local function clear(p, q)
+		return Path.Sight(map, p.x, p.y, p.z, q.x, q.y, q.z, profile)
+			and not job.check(p.x, p.y, q.x, q.y)
+			and not Path.OnSeparateLocalFloors(map, p.x, p.y, p.z, q.x, q.y, q.z)
+			and not Path.ContradictsPointFloor(map, p.x, p.y, p.z, q.x, q.y, q.z)
+			and not Path.FinalBodyBlocked(map, p.x, p.y, p.z, q.x, q.y, 8, q.z)
+	end
+	if not clear(a, b) or not clear(b, a) then return end
+	local probe = { map = map, from = a, to = b, profile = job.profile, report = job.report, style = job.style,
+		waterWalking = job.waterWalking, walkLevel = job.walkLevel, danger = job.danger, check = job.check,
+		policy = job.policy, skipReport = job.skipReport, stopAt = job.stopAt, filtered = true, inside = true }
+	local line, cost = run(map, a, b, job.waterWalking, false, job.profile, probe, job.style, job.danger)
+	if probe.stopHit then job.stopHit = true; return end
+	if line and #line == 2 and line.wet == 0 and not line[1].detail and not line[2].detail
+		and not probe.reached and not probe.endMiss and not probe.collapsed and Safe.line(probe, line, a, b) then
+		-- An over-bound walk stays unpriced. If the entrance search was cut
+		-- short, keep the lower of its bound and this walk's exact cost.
+		if job.ceiling and cost > job.ceiling then
+			job.ceilingHit = true
+			job.ceilingFloor = math.min(job.ceilingFloor or cost, cost)
+			return
+		end
+		probe.ceilingHit, probe.ceilingFloor = job.ceilingHit, job.ceilingFloor
+		return line, cost, probe
+	end
+end
+
 function Safe.find(job)
 	local from, to = job.from, job.to
 	local why
@@ -3940,9 +3996,20 @@ function Safe.find(job)
 		walkLevel = job.walkLevel, check = job.check, policy = job.policy, skipReport = job.costOnly, ceiling = job.ceiling,
 		stopAt = job.stopAt }
 	repeat
-		solve.replan = nil
+		solve.replan, solve.displaced = nil, nil
 		solve.endMiss, solve.endFloor, solve.yards, solve.reached, solve.localWalk = nil, nil, nil, nil, nil
 		local points, cost = runAny(solve)
+		-- Nearby stops are substitutes. Only the original request may try its own floors.
+		-- As in Safe.closer, leave room to deliver a useful approach at the job limit.
+		if not job.approachOnly and solve.displaced and (not points or solve.reached or solve.endMiss)
+			and (not points or Expansions() + Path.manyShareMin < (Path.jobBudget or Path.manyCap)) then
+			local line, price, probe = Safe.inside(solve)
+			if solve.stopHit or (solve.stopAt and Expansions() >= solve.stopAt) then
+				solve.stopHit = true
+				return done(job, solve, nil, Safe.refusal)
+			end
+			if line then points, cost, solve = line, price, probe end
+		end
 		-- A supported approach is useful for steering, but is not a transfer to
 		-- the target. Preserve the original terminal; never publish its cost to a planner.
 		local stop=solve.reached
@@ -3974,6 +4041,11 @@ function Safe.find(job)
 				and (not from.z or (first.z and abs(first.z-from.z) <= 1))
 				and (not to.z or (last.z and abs(last.z-to.z) <= 1)) and not solve.reached
 				and (not solve.endMiss or solve.localWalk) then
+				-- The local retry can spend the last part of this target's share.
+				if solve.inside and solve.stopAt and Expansions() >= solve.stopAt then
+					solve.stopHit = true
+					return done(job, solve, nil, Safe.refusal)
+				end
 				job.blockedReason = nil
 				job.walkChecked = true
 				job.yards, job.localWalk, job.endFloor = solve.yards, solve.localWalk, solve.endFloor
@@ -4049,9 +4121,9 @@ Safe.deadEnds, Safe.deadOrder, Safe.deadMax = {}, {}, 256
 function Safe.deadKey(job, target)
 	local from = job.from
 	return table.concat({
-		job.map, job.reverse and 1 or 0, job.profile or "", job.waterWalking and 1 or 0,
-		from.x, from.y, from.z or "", from.reach or "",
-		target.x, target.y, target.z or "",
+		job.map, job.reverse and 1 or 0, job.profile or "", job.waterWalking and 1 or 0, job.deadTag,
+		from.map or job.map, from.rescue and 1 or 0, from.x, from.y, from.z or "", from.reach or "",
+		target.map or job.map, target.rescue and 1 or 0, target.x, target.y, target.z or "",
 	}, ":")
 end
 function Safe.rememberDead(job, target)
@@ -4069,6 +4141,9 @@ end
 function Safe.many(job)
 	local why = Safe.setup(job)
 	local from = job.from
+	-- A style can favour a longer way round, and danger can put a local
+	-- walk over its cost limit. A refusal only applies to that pricing.
+	job.deadTag = Costs.Style(job.style) .. ":" .. select(2, dangerOf(job.danger))
 	why = why or Safe.segment(job, from.x, from.y, from.x, from.y)
 	if why then
 		job.blockedReason, job.radius = why, huge
@@ -4121,11 +4196,13 @@ function Safe.many(job)
 	local multi = #job.targets > 1
 	-- An earlier target at the same point, already answered (or left at a floor, or waiting): its index.
 	local function twin(n, target)
-		if target.floors or target.reach then return nil end
+		if target.floors or target.reach or target.rescue or (target.map and target.map ~= job.map) then return nil end
 		for k = 1, n - 1 do
 			local j = order[k]
 			local q = job.targets[j]
-			if (job.costs[j] ~= nil or (floors and floors[j]) or waiting[j] or deferred[j]) and q.x == target.x and q.y == target.y and q.z == target.z and not q.floors and not q.reach then return j end
+			if (job.costs[j] ~= nil or (floors and floors[j]) or waiting[j] or deferred[j])
+				and q.x == target.x and q.y == target.y and q.z == target.z
+				and not q.floors and not q.reach and not q.rescue and (not q.map or q.map == job.map) then return j end
 		end
 		return nil
 	end

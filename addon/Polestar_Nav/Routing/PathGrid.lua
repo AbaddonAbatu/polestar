@@ -1798,11 +1798,12 @@ end
 -- Sparse points on fixed collision faces, not filled boxes or extra walking edges.
 -- Each point is indexed in every cluster within shoulder reach. Visit only clusters
 -- crossed by the actual chord; no grid decode, even for a long line across tiles.
-local function solidSweep(bins, x0, y0, ny, x, y, z, X, Y, Z)
+local function solidSweep(bins, x0, y0, ny, x, y, z, X, Y, Z, band)
 	local r, c = floor((x-x0)/TILE), floor((y-y0)/TILE)
 	local R, C = floor((X-x0)/TILE), floor((Y-y0)/TILE)
 	local points = bins[r*ny+c]
 	if r == R and c == C and not points then return false end
+	local low, high = .29 - (band or 0), 1.95 + (band or 0)
 	local dx, dy, dz = X-x, Y-y, Z-z
 	local ds = dx*dx + dy*dy
 	local sx, sy = dx >= 0 and 1 or -1, dy >= 0 and 1 or -1
@@ -1815,7 +1816,7 @@ local function solidSweep(bins, x0, y0, ny, x, y, z, X, Y, Z)
 				u, v = u-t*dx, v-t*dy
 				-- Inscribed shoulder disc minus source/coordinate rounding; ignore
 				-- toe-only contacts and points above the body or on another deck.
-				if h > .29 and h < 1.95 and u*u+v*v < .454^2 then return true end
+				if h > low and h < high and u*u+v*v < .454^2 then return true end
 			end
 		end
 		if r == R and c == C then return false end
@@ -2083,6 +2084,72 @@ function Path.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
 	end
 	useClock = clock0
 	return clear
+end
+
+-- Trace the requested coordinates as well as Sight's line between cell centres.
+-- Stay on one dry level through each boundary, with the same step back. Each
+-- end must name a unique surface within the checked transfer's one-yard tolerance.
+local function pocketLine(st, a, b, profile, band)
+	local k, u = locate(st, a.x, a.y)
+	local j, v = locate(st, b.x, b.y)
+	if not k or j ~= k or u == v then return false end
+	if st.D.solidSamples and solidSweep(st.D.solidSamples, st.x0, st.y0, st.ny,
+		a.x,a.y,a.z,b.x,b.y,b.z,band) then return false end
+	-- Short arrival checks only inspect the nearest faces and floors.
+	-- Keep the retry on open ground throughout the walk. Include half a
+	-- surface cell as well as the player's width at a page boundary.
+	local side, pad = 100/3, .55 + 100/(3*64)
+	for r = floor(512 - (max(a.x,b.x)+pad)/side), floor(512 - (math.min(a.x,b.x)-pad)/side) do
+		for col = floor(512 - (max(a.y,b.y)+pad)/side), floor(512 - (math.min(a.y,b.y)-pad)/side) do
+			local key = r*1024+col
+			local faces, missing = regionPage(st.D.solidColumns, key)
+			if faces or missing then return false end
+			local decks, absent = regionPage(st.D.astraSurfaces, key)
+			if decks or absent then return false end
+		end
+	end
+	local c, cs = grid(st, k), st.cs
+	local zone = zoneAt(st, k, u)
+	if not c or not zone then return false end
+	local function anchor(cell, p)
+		local node, gap = standing(st, k, cell, p.z)
+		if not node or gap > 1 or snap(st, k, cell, p.x, p.y, p.z) ~= node then return end
+		if node ~= cell and byte(c.kind, cell+1) >= KINDS and abs(zOf(c, cell)-p.z) <= 1 then return end
+		local first, count = floorsOf(c, cell)
+		for n = first or 0, (first or 0) + count - 1 do
+			if n ~= node and abs(zOf(c, n)-p.z) <= 1 then return end
+		end
+		return node
+	end
+	local node, target = anchor(u, a), anchor(v, b)
+	if not node or not target then return false end
+	local x, y = (a.x-st.x0)/cs, (a.y-st.y0)/cs
+	local X, Y = (b.x-st.x0)/cs, (b.y-st.y0)/cs
+	local gx, gy, tx, ty = floor(x), floor(y), floor(X), floor(Y)
+	local dx, dy, dz = (b.x-a.x)/cs, (b.y-a.y)/cs, b.z-a.z
+	local sx, sy = dx > 0 and 1 or -1, dy > 0 and 1 or -1
+	local hb = profile == "Horde" and Costs.HUB_ALLIANCE or Costs.HUB_HORDE
+	local t = 0
+	while true do
+		local kind = byte(c.kind, node+1)
+		local cls, h = CLS[kind], zOf(c, node)
+		if VAL[kind] == 2 or cls % 8 > Costs.CLASS.GENTLE or cls % (2*hb) >= hb
+			or zoneAt(st, k, cellOf(st, k, node)) ~= zone then return false end
+		local fx = gx == tx and huge or (gx + (sx > 0 and 1 or 0) - x) / dx
+		local fy = gy == ty and huge or (gy + (sy > 0 and 1 or 0) - y) / dy
+		local stop = math.min(1, fx, fy)
+		-- Keep groundLine's three-yard height band over the whole interval.
+		if abs(h-a.z-t*dz) > band or abs(h-a.z-stop*dz) > band then return false end
+		if gx == tx and gy == ty then return node == target end
+		-- A rounded corner crossing still needs the diagonal step.
+		local mx, my = fx <= fy + 1e-10 and sx or 0, fy <= fx + 1e-10 and sy or 0
+		local nextK, n = neighbour(st, k, node, gx, gy, mx, my, false)
+		if nextK ~= k or abs(zOf(c, n)-h) > cs * sqrt(mx*mx + my*my) * 1.192 + 1 then return false end
+		local prevK, back = neighbour(st, k, n, gx+mx, gy+my, -mx, -my, false)
+		if prevK ~= k or back ~= node then return false end
+		gx, gy, node, t = gx+mx, gy+my, n, stop
+		tick()
+	end
 end
 
 -- Collapse a node path to its turns, then pull the string: from each anchor, the furthest turn in sight becomes the
@@ -2412,6 +2479,7 @@ ns.PathGrid = {
 	snap = snap,
 	smooth = smooth,
 	groundLine = groundLine,
+	pocketLine = pocketLine,
 	unpackField = unpackField,
 	indexBytes = indexBytes,
 	Rest = Rest,
@@ -2787,7 +2855,7 @@ local function contact(a,b,x,y,z,X,Y,Z,e)
  t,u=slab(a.y,b.y,y-.46-e,Y+.46+e,t,u);if not t then return false end
  return slab(a.z,b.z,z-2-e,Z+.10+e,t,u)~=nil
 end
-function ns.noNewTailVolume(map,from,asked,landing)
+function ns.noNewTailVolume(map,from,asked,landing,band)
  if not (from.z and (not asked or asked.z) and landing.z) or (from.x-landing.x)^2+(from.y-landing.y)^2>64^2 then return false end
  local d=PolestarPathData and PolestarPathData[map];local bins=d and d.obstructionBounds;if not bins then return false end
  for r=floor(min(from.x,landing.x)/128),floor(max(from.x,landing.x)/128) do
@@ -2800,7 +2868,7 @@ function ns.noNewTailVolume(map,from,asked,landing)
     for j=1,#s,24 do
      local x,y,z,X,Y,Z=mm(s,j),mm(s,j+4),mm(s,j+8),mm(s,j+12),mm(s,j+16),mm(s,j+20)
      -- Outward vs inward margin covers milliyard quantisation and replay rounding.
-     if contact(from,landing,x,y,z,X,Y,Z,.003) and (not asked or not contact(from,asked,x,y,z,X,Y,Z,-.003)) then return false end
+     if contact(from,landing,x,y,z-(band or 0),X,Y,Z+(band or 0),.003) and (not asked or not contact(from,asked,x,y,z,X,Y,Z,-.003)) then return false end
      if asked and (j-1)%(24*64)==0 then ns.PathGrid.tick() end
     end
    end
@@ -2980,12 +3048,7 @@ end
 -- arrival sphere. Require connected patches on both decks across the same
 -- XY interval. Missing cells, an ambiguous height or a ramp are not a veto.
 local sheetMap,sheetX,sheetY,sheetZ,sheetGX,sheetGY,sheetGZ,sheetResult
-local function separateFloors(map,x,y,z,gx,gy,gz)
- if (x-gx)^2+(y-gy)^2<=.10^2 and abs(z-gz)<=.35 then return false end
- local md=PolestarPathData and PolestarPathData[map];local data=md and md.astraSurfaces
- if not data then return false end
- if sheetMap==data and sheetX==x and sheetY==y and sheetZ==z and sheetGX==gx and sheetGY==gy and sheetGZ==gz then return sheetResult end
- sheetMap,sheetX,sheetY,sheetZ,sheetGX,sheetGY,sheetGZ,sheetResult=data,x,y,z,gx,gy,gz,false
+local function separateFloors(data,map,x,y,z,gx,gy,gz)
  local ok,version,build=pcall(GetBuildInfo)
  -- These three maps have identical base terrain, placements and model geometry
  -- on both builds. Only reject a visit from the other deck; do not grant a walk.
@@ -2999,13 +3062,18 @@ local function separateFloors(map,x,y,z,gx,gy,gz)
  local endOnStart=traceSheets(data,a,b,start,nil,known)
  if not endOnStart or endOnStart.id==goal.id then return false end
  local otherStart,back=traceSheets(data,b,a,goal,endOnStart,known)
- sheetResult=otherStart~=nil and otherStart.id~=start.id and back.id==start.id
- return sheetResult
+ return otherStart~=nil and otherStart.id~=start.id and back.id==start.id
 end
-function ns.Path.OnSeparateLocalFloors(...)
+function ns.Path.OnSeparateLocalFloors(map,x,y,z,gx,gy,gz)
+ if (x-gx)^2+(y-gy)^2<=.10^2 and abs(z-gz)<=.35 then return false end
+ local md=PolestarPathData and PolestarPathData[map];local data=md and md.astraSurfaces
+ if not data then return false end
+ if sheetMap==data and sheetX==x and sheetY==y and sheetZ==z and sheetGX==gx and sheetGY==gy and sheetGZ==gz then return sheetResult end
+ -- Reading a surface can yield to another search. Publish only a completed check.
  local before=unavailablePages
- local result=separateFloors(...)
+ local result=separateFloors(data,map,x,y,z,gx,gy,gz)
  if before~=unavailablePages then sheetMap=nil;return true end
+ sheetMap,sheetX,sheetY,sheetZ,sheetGX,sheetGY,sheetGZ,sheetResult=data,x,y,z,gx,gy,gz,result
  return result
 end
 local function node(q) return {x=center(q.r),y=center(q.c),z=q.h,cell=q} end
