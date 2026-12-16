@@ -341,10 +341,77 @@ fn low_elite_step(step: &V, goal: &V, sides: &V, data: &Data) -> bool {
 
 /// Our house rules: errors in our pack, warnings in every other.
 fn house_rule(diag: &mut Diagnostics, g: &V, file: &str, ln: f64, msg: String) {
+	house_rule_hint(diag, g, file, ln, msg, None);
+}
+
+fn house_rule_hint(diag: &mut Diagnostics, g: &V, file: &str, ln: f64, msg: String, hint: Option<String>) {
 	if g.get("pack").as_str() == Some("guides") {
-		diag.error(file, ln, msg, None);
+		diag.error(file, ln, msg, hint);
 	} else {
-		diag.warn(file, ln, msg, None);
+		diag.warn(file, ln, msg, hint);
+	}
+}
+
+/// A single step with two or more non-optional flights for the same character
+/// and at most one quest interaction: a thin flight round-trip or hop that
+/// usually belongs combined with another visit. A warning.
+fn check_same_step_round_trip_flights(g: &V, diag: &mut Diagnostics) {
+	let gl = guide_layer(g);
+	for step in g.get("steps").items() {
+		let goals = step.get("goals").items();
+		let flies: Vec<V> = goals.iter().filter(|goal| t_of(goal) == "fly" && !goal.get("optional").truthy()).cloned().collect();
+		if flies.len() < 2 {
+			continue;
+		}
+		let fly_chars: Vec<(V, CharSet)> = flies
+			.into_iter()
+			.map(|goal| {
+				let c = characters(&[gl.clone(), step.hidden("_only"), goal.hidden("_only")], &V::Undef);
+				(goal, c)
+			})
+			.collect();
+		let mut counts: FxHashMap<String, usize> = FxHashMap::default();
+		for (_, chars) in &fly_chars {
+			for k in chars {
+				*counts.entry(k.clone()).or_insert(0) += 1;
+			}
+		}
+		let shared: CharSet = counts.iter().filter(|(_, n)| **n >= 2).map(|(k, _)| k.clone()).collect();
+		if shared.is_empty() {
+			continue;
+		}
+		let mut thin_flies = 0usize;
+		let mut thin_quests = usize::MAX;
+		let quest_goals: Vec<(Key, CharSet)> = goals
+			.iter()
+			.filter(|goal| !goal.get("quest").is_undef() && !goal.get("optional").truthy())
+			.map(|goal| (key(&goal.get("quest")), characters(&[gl.clone(), step.hidden("_only"), goal.hidden("_only")], &V::Undef)))
+			.collect();
+		for k in &shared {
+			let mut qs: FxHashSet<Key> = FxHashSet::default();
+			for (qk, chars) in &quest_goals {
+				if chars.contains(k) {
+					qs.insert(qk.clone());
+				}
+			}
+			let n = counts.get(k).copied().unwrap_or(0);
+			if qs.len() <= 1 && (qs.len() < thin_quests || (qs.len() == thin_quests && n > thin_flies)) {
+				thin_quests = qs.len();
+				thin_flies = n;
+			}
+		}
+		if thin_quests <= 1 {
+			if let Some((first, _)) = fly_chars.iter().find(|(_, chars)| meets(&shared, chars)) {
+				let title = step.get("title").as_str().unwrap_or("").to_string();
+				let plural = if thin_quests == 1 { "" } else { "s" };
+				diag.warn(
+					&ast_file(g),
+					line(first),
+					format!("step \"{title}\" has {thin_flies} `fly` goals with only {thin_quests} quest interaction{plural}: thin flight round-trip"),
+					Some("combine this stop with another visit to that hub or defer the hand-in to a later pass".into()),
+				);
+			}
+		}
 	}
 }
 
@@ -946,8 +1013,57 @@ fn closes(goal: &V) -> bool {
 	matches!(t_of(goal).as_str(), "turnin" | "abandon")
 }
 
+fn hard_gates_of(step: &V) -> FxHashSet<String> {
+	step.get("when")
+		.items()
+		.into_iter()
+		.filter(|w| !w.get("neg").truthy() && matches!(w.get("k").as_str(), Some("rep" | "group" | "dungeon")))
+		.filter_map(|w| w.get("k").as_str().map(str::to_string))
+		.collect()
+}
+
+fn when_complete_of(step: &V, q: &V) -> bool {
+	let qk = key(q);
+	step.get("when").items().into_iter().any(|w| {
+		if w.get("neg").truthy() || w.get("k").as_str() != Some("complete") {
+			return false;
+		}
+		let wq = w.get("q");
+		if wq.is_arr() {
+			wq.items().iter().any(|x| key(x) == qk)
+		} else {
+			key(&wq) == qk
+		}
+	})
+}
+
+fn is_strong_close(t: &QuestGoal, q: &V, a_gates: &FxHashSet<String>, optional_only_work: bool) -> bool {
+	if !closes(&t.goal) || !t.goal.get("quest").strict_eq(q) {
+		return false;
+	}
+	if t.goal.get("optional").truthy() || t.step.get("optional").truthy() {
+		return false;
+	}
+	for gate in hard_gates_of(&t.step) {
+		if !a_gates.contains(&gate) {
+			return false;
+		}
+	}
+	if t_of(&t.goal) == "turnin" && optional_only_work && when_complete_of(&t.step, q) {
+		return false;
+	}
+	true
+}
+
 struct QuestGoal {
+	step: V,
 	goal: V,
+	chars: Rc<CharSet>,
+}
+
+struct ObjGoal {
+	goal: V,
+	optional: bool,
 	chars: Rc<CharSet>,
 }
 
@@ -957,6 +1073,7 @@ struct Ctx<'a> {
 	preds: FxHashMap<Key, Vec<V>>,
 	exit_memo: RefCell<FxHashMap<Key, f64>>,
 	quest_goal_memo: RefCell<FxHashMap<Key, Rc<Vec<QuestGoal>>>>,
+	obj_goal_memo: RefCell<FxHashMap<Key, Rc<FxHashMap<Key, Vec<ObjGoal>>>>>,
 	covered_memo: RefCell<FxHashMap<String, Option<Rc<CharSet>>>>,
 	// Ctx::followers, Ctx::hand_in_from.
 	follow_memo: RefCell<FxHashMap<Key, Rc<CharSet>>>,
@@ -1089,11 +1206,82 @@ impl Ctx<'_> {
 				continue;
 			}
 			let chars = characters(&[gl.clone(), step.hidden("_only"), goal.hidden("_only")], &self.data.quest(&goal.get("quest")));
-			list.push(QuestGoal { goal, chars: Rc::new(chars) });
+			list.push(QuestGoal { step, goal, chars: Rc::new(chars) });
 		}
 		let list = Rc::new(list);
 		self.quest_goal_memo.borrow_mut().insert(id, list.clone());
 		list
+	}
+
+	fn obj_goals(&self, g: &V) -> Rc<FxHashMap<Key, Vec<ObjGoal>>> {
+		let id = key(&g.get("id"));
+		if let Some(m) = self.obj_goal_memo.borrow().get(&id) {
+			return m.clone();
+		}
+		let gl = guide_layer(g);
+		let mut map: FxHashMap<Key, Vec<ObjGoal>> = FxHashMap::default();
+		for (step, goal) in goals_of(g) {
+			let t = t_of(&goal);
+			let q = goal.get("quest");
+			if q.is_undef() || !(t == "complete" || OBJECTIVE_VERBS.contains(&t.as_str())) {
+				continue;
+			}
+			let chars = characters(&[gl.clone(), step.hidden("_only"), goal.hidden("_only")], &self.data.quest(&q));
+			let optional = goal.get("optional").truthy() || step.get("optional").truthy();
+			map.entry(key(&q)).or_default().push(ObjGoal { goal, optional, chars: Rc::new(chars) });
+		}
+		let map = Rc::new(map);
+		self.obj_goal_memo.borrow_mut().insert(id, map.clone());
+		map
+	}
+
+	fn descendants(&self, g: &V) -> Vec<V> {
+		let mut out: Vec<V> = Vec::new();
+		let mut seen: FxHashSet<Key> = FxHashSet::default();
+		seen.insert(key(&g.get("id")));
+		let mut stack = self.successors(g);
+		while let Some(cur) = stack.pop() {
+			let cid = key(&cur.get("id"));
+			if !seen.insert(cid) {
+				continue;
+			}
+			out.push(cur.clone());
+			stack.extend(self.successors(&cur));
+		}
+		out
+	}
+
+	fn strong_covered(&self, h: &V, q: &V, a_gates: &FxHashSet<String>, optional_only_work: bool, visiting: &mut FxHashSet<Key>) -> Option<CharSet> {
+		let hid = key(&h.get("id"));
+		if visiting.contains(&hid) {
+			return None;
+		}
+		visiting.insert(hid.clone());
+		let next = self.successors(h);
+		let mut after: Option<CharSet> = if next.is_empty() { Some(CharSet::default()) } else { None };
+		let mut missed = CharSet::default();
+		for s in &next {
+			if let Some(c) = self.strong_covered(s, q, a_gates, optional_only_work, visiting) {
+				let a = after.get_or_insert_with(CharSet::default);
+				for f in self.followers(s).iter() {
+					if c.contains(f) {
+						a.insert(f.clone());
+					} else {
+						missed.insert(f.clone());
+					}
+				}
+			}
+		}
+		let after = after.map(|a| minus(&a, &missed));
+		visiting.remove(&hid);
+		after.map(|mut out| {
+			for t in self.quest_goals(h).iter() {
+				if is_strong_close(t, q, a_gates, optional_only_work) {
+					out.extend(t.chars.iter().cloned());
+				}
+			}
+			out
+		})
 	}
 
 	fn successors(&self, g: &V) -> Vec<V> {
@@ -1198,7 +1386,7 @@ impl Ctx<'_> {
 		(found, cut)
 	}
 
-	// Quest work carried to a later guide: each objective or `complete` goal of a quest this guide does not turn
+	// Quest accepts and work carried to a later guide: each accept, objective or `complete` goal of a quest this guide does not turn
 	// in (or abandon) after it gets `carriedTo`, the id of the guide after it that hands the quest in, when that
 	// is one and the same guide on every route for every character the goal applies to (Ctx::hand_in_after). The
 	// Engine says to keep it, and lists the quests still in the log at the guide's end.
@@ -1208,7 +1396,7 @@ impl Ctx<'_> {
 		for (i, (step, goal)) in goals.iter().enumerate() {
 			let t = t_of(goal);
 			let q = goal.get("quest");
-			if q.is_undef() || !(t == "complete" || OBJECTIVE_VERBS.contains(&t.as_str())) {
+			if q.is_undef() || !(t == "accept" || t == "complete" || OBJECTIVE_VERBS.contains(&t.as_str())) {
 				continue;
 			}
 			if goals[i + 1..].iter().any(|(_, later)| closes(later) && later.get("quest").strict_eq(&q)) {
@@ -1310,6 +1498,7 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 		preds,
 		exit_memo: RefCell::new(FxHashMap::default()),
 		quest_goal_memo: RefCell::new(FxHashMap::default()),
+		obj_goal_memo: RefCell::new(FxHashMap::default()),
 		covered_memo: RefCell::new(FxHashMap::default()),
 		follow_memo: RefCell::new(FxHashMap::default()),
 		carried_memo: RefCell::new(FxHashMap::default()),
@@ -1325,6 +1514,7 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 		check_bare_uses(g, diag);
 		check_placeholders(g, diag);
 		check_chosen_all_optional(g, diag);
+		check_same_step_round_trip_flights(g, diag);
 		check_dungeon_floors(g, data, diag);
 		crate::play_rules::check_direct_gates(g, data, &allow, diag);
 		crate::play_rules::check_consumed_gates(g, data, &allow, diag);
@@ -1631,70 +1821,171 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 		}
 
 		// Accepts (not `optional`) the route never turns in: later in this guide, else on every route after it.
+		let anc = ctx.ancestors(g);
+		let desc = ctx.descendants(g);
 		for (i, a) in qg.iter().enumerate() {
-			if t_of(&a.goal) != "accept" || a.goal.get("optional").truthy() || a.chars.is_empty() {
+			if t_of(&a.goal) != "accept" || a.goal.get("optional").truthy() || a.step.get("optional").truthy() || a.chars.is_empty() {
 				continue;
 			}
 			let aq = a.goal.get("quest");
+			let aqk = key(&aq);
 			let mut open: CharSet = (*a.chars).clone();
 			for t in &qg[i + 1..] {
 				if closes(&t.goal) && t.goal.get("quest").strict_eq(&aq) {
 					open = minus(&open, &t.chars);
 				}
 			}
-			if open.is_empty() {
-				continue;
-			}
 			let name = quest_name(data, &aq, &a.goal.get("title"));
 			let some = |left: usize| if left < a.chars.len() { " for some of the characters it applies to" } else { "" };
-			// Each guide after this one, with the characters still holding the quest who follow it there and miss
-			// its turn-in on every route from it. A character's routes are the guides it can follow (a guide for
-			// both factions hands each to its own next guide): one that can follow none stops here.
-			struct Route {
-				s: V,
-				left: CharSet,
-			}
 			let next = ctx.successors(g);
-			let routes: Vec<Route> = next
-				.iter()
-				.map(|s| {
-					let follow = ctx.followers(s);
-					let left = match ctx.covered(s, &aq, &mut FxHashSet::default()) {
-						Some(c) => open.iter().filter(|k| follow.contains(*k) && !c.contains(*k)).cloned().collect(),
-						None => CharSet::default(),
-					};
-					Route { s: s.clone(), left }
-				})
-				.collect();
-			// Characters still holding the quest whom no next guide takes (its race, class or faction).
-			let stranded: CharSet = if next.is_empty() { CharSet::default() } else { open.iter().filter(|k| !next.iter().any(|s| ctx.followers(s).contains(*k))).cloned().collect() };
-			let hint = |excluded: bool| {
-				format!(
-					"turn it in later in this guide{}, or make the accept `optional` when the player may leave it",
-					if excluded { ", or pick a `next` guide these characters can follow" } else { " or in a guide after it" }
-				)
-			};
-			// Every next guide leaves the stranded characters out: each says for whom it is.
-			let reasons: Vec<String> = next.iter().filter(|_| !stranded.is_empty()).map(|s| format!("\"{}\" is for {} only, so its turn-ins do not count", ts(&s.get("id")), who_label(s))).collect();
-			let because = if reasons.is_empty() { String::new() } else { format!(" ({})", reasons.join("; ")) };
-			let taken: Vec<&Route> = routes.iter().filter(|r| meets(&open, &ctx.followers(&r.s))).collect();
-			let failing: Vec<&Route> = taken.iter().copied().filter(|r| !r.left.is_empty()).collect();
-			if next.is_empty() || failing.len() == taken.len() {
-				let left: CharSet = if next.is_empty() { open.clone() } else { failing.iter().flat_map(|r| r.left.iter().cloned()).chain(stranded.iter().cloned()).collect() };
-				diag.warn(
-					&file,
-					line(&a.goal),
-					format!("quest {name} is accepted but never turned in later in this guide or a guide after it{}{because}", some(left.len())),
-					Some(hint(!reasons.is_empty())),
-				);
+			if !open.is_empty() {
+				// Each guide after this one, with the characters still holding the quest who follow it there and miss
+				// its turn-in on every route from it. A character's routes are the guides it can follow (a guide for
+				// both factions hands each to its own next guide): one that can follow none stops here.
+				struct Route {
+					s: V,
+					left: CharSet,
+				}
+				let routes: Vec<Route> = next
+					.iter()
+					.map(|s| {
+						let follow = ctx.followers(s);
+						let left = match ctx.covered(s, &aq, &mut FxHashSet::default()) {
+							Some(c) => open.iter().filter(|k| follow.contains(*k) && !c.contains(*k)).cloned().collect(),
+							None => CharSet::default(),
+						};
+						Route { s: s.clone(), left }
+					})
+					.collect();
+				// Characters still holding the quest whom no next guide takes (its race, class or faction).
+				let stranded: CharSet = if next.is_empty() { CharSet::default() } else { open.iter().filter(|k| !next.iter().any(|s| ctx.followers(s).contains(*k))).cloned().collect() };
+				let hint = |excluded: bool| {
+					format!(
+						"turn it in later in this guide{}, or make the accept `optional` when the player may leave it",
+						if excluded { ", or pick a `next` guide these characters can follow" } else { " or in a guide after it" }
+					)
+				};
+				// Every next guide leaves the stranded characters out: each says for whom it is.
+				let reasons: Vec<String> =
+					next.iter().filter(|_| !stranded.is_empty()).map(|s| format!("\"{}\" is for {} only, so its turn-ins do not count", ts(&s.get("id")), who_label(s))).collect();
+				let because = if reasons.is_empty() { String::new() } else { format!(" ({})", reasons.join("; ")) };
+				let taken: Vec<&Route> = routes.iter().filter(|r| meets(&open, &ctx.followers(&r.s))).collect();
+				let failing: Vec<&Route> = taken.iter().copied().filter(|r| !r.left.is_empty()).collect();
+				if next.is_empty() || failing.len() == taken.len() {
+					let left: CharSet = if next.is_empty() { open.clone() } else { failing.iter().flat_map(|r| r.left.iter().cloned()).chain(stranded.iter().cloned()).collect() };
+					diag.warn(
+						&file,
+						line(&a.goal),
+						format!("quest {name} is accepted but never turned in later in this guide or a guide after it{}{because}", some(left.len())),
+						Some(hint(!reasons.is_empty())),
+					);
+					continue;
+				}
+				for r in failing {
+					diag.warn(&file, line(&a.goal), format!("quest {name} is accepted but never turned in on the route through \"{}\"{}", ts(&r.s.get("id")), some(r.left.len())), Some(hint(false)));
+				}
+				if !stranded.is_empty() {
+					diag.warn(&file, line(&a.goal), format!("quest {name} is accepted but never turned in later in this guide or a guide after it{}{because}", some(stranded.len())), Some(hint(true)));
+				}
+			}
+
+			// Mandatory solo accepts in leveling guides closed ONLY by an `optional` turn-in,
+			// a `when complete` turn-in backed by `optional`-only objectives, or a `when rep`/`group`/`dungeon`
+			// gate the accept did not share: semi-orphans that stick in a normal follower's log.
+			let gc = g.get("category");
+			if (gc.truthy() && gc.as_str() != Some("Leveling")) || group_step(&a.step) {
 				continue;
 			}
-			for r in failing {
-				diag.warn(&file, line(&a.goal), format!("quest {name} is accepted but never turned in on the route through \"{}\"{}", ts(&r.s.get("id")), some(r.left.len())), Some(hint(false)));
+			let a_gates = hard_gates_of(&a.step);
+			let mut has_req_obj = false;
+			let mut has_opt_obj = false;
+			let mut check_objs = |h: &V, after_line: Option<f64>| {
+				let objs = ctx.obj_goals(h);
+				if let Some(list) = objs.get(&aqk) {
+					for o in list {
+						if !meets(&o.chars, &a.chars) {
+							continue;
+						}
+						if after_line.is_some_and(|al| line(&o.goal) <= al) {
+							continue;
+						}
+						if o.optional {
+							has_opt_obj = true;
+						} else {
+							has_req_obj = true;
+						}
+					}
+				}
+			};
+			for h in &anc {
+				check_objs(h, None);
 			}
-			if !stranded.is_empty() {
-				diag.warn(&file, line(&a.goal), format!("quest {name} is accepted but never turned in later in this guide or a guide after it{}{because}", some(stranded.len())), Some(hint(true)));
+			check_objs(g, Some(line(&a.goal)));
+			for h in &desc {
+				check_objs(h, None);
 			}
+			let qd = data.quest(&aq);
+			let qd_objs = if qd.truthy() { qd.get("objectives") } else { V::Undef };
+			let optional_only_work = has_opt_obj && !has_req_obj && (!qd.truthy() || !qd_objs.is_arr() || !qd_objs.is_empty());
+			let mut strong_open: CharSet = (*a.chars).clone();
+			for t in &qg[i + 1..] {
+				if is_strong_close(t, &aq, &a_gates, optional_only_work) {
+					strong_open = minus(&strong_open, &t.chars);
+				}
+			}
+			if strong_open.is_empty() {
+				continue;
+			}
+			let mut has_later_strong = !next.is_empty();
+			let mut semi_left: CharSet = CharSet::default();
+			for s in &next {
+				let follow = ctx.followers(s);
+				let sc = ctx.strong_covered(s, &aq, &a_gates, optional_only_work, &mut FxHashSet::default());
+				let s_left: CharSet = match sc {
+					Some(c) => strong_open.iter().filter(|k| follow.contains(*k) && !c.contains(*k)).cloned().collect(),
+					None => CharSet::default(),
+				};
+				if !s_left.is_empty() {
+					has_later_strong = false;
+					if !open.is_empty() {
+						let wc = ctx.covered(s, &aq, &mut FxHashSet::default());
+						let weak_ok = match wc {
+							Some(c) => !open.iter().any(|k| follow.contains(k) && !c.contains(k)),
+							None => true,
+						};
+						if weak_ok && meets(&open, &follow) {
+							semi_left.extend(s_left);
+						}
+					}
+				}
+			}
+			if open.is_empty() && !has_later_strong {
+				semi_left = strong_open;
+			}
+			if semi_left.is_empty() {
+				continue;
+			}
+			let has_when_complete_turnin = qg[i + 1..]
+				.iter()
+				.any(|t| t_of(&t.goal) == "turnin" && t.goal.get("quest").strict_eq(&aq) && !t.goal.get("optional").truthy() && !t.step.get("optional").truthy() && when_complete_of(&t.step, &aq))
+				|| desc.iter().any(|h| {
+					ctx.quest_goals(h).iter().any(|t| {
+						t_of(&t.goal) == "turnin" && t.goal.get("quest").strict_eq(&aq) && !t.goal.get("optional").truthy() && !t.step.get("optional").truthy() && when_complete_of(&t.step, &aq)
+					})
+				});
+			let reason = if optional_only_work && has_when_complete_turnin {
+				"its only downstream turn-in is `when complete` backed by `optional`-only objectives"
+			} else {
+				"its only downstream turn-in is `optional` or behind a `when rep`/`group`/`dungeon` gate the accept does not share"
+			};
+			house_rule_hint(
+				diag,
+				g,
+				&file,
+				line(&a.goal),
+				format!("mandatory accept for quest {name} has no mandatory close{}: {reason}", some(semi_left.len())),
+				Some("make the accept `optional`, drop `optional` on its work/turn-in, or add an explicit `abandon`".into()),
+			);
 		}
 
 		// The route's level at each goal (when XP data exists): accepts above it warn, and the timed-item
