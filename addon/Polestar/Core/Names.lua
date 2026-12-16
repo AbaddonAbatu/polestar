@@ -182,9 +182,25 @@ local function fromPlay(kind, id)
 	return t and t[id]
 end
 
+-- ITEM_DATA_LOAD_RESULT is heard only while an item asked for is waiting (it fires for every item the client
+-- loads, a million times a session, and nothing else in Polestar listens to it). The quest event has other
+-- listeners, so it stays registered for good.
+local itemsWaiting, itemsHeard = 0, false
+local onItemData -- set below, once arrived exists
+
+local function hearItems(on)
+	if on == itemsHeard then return end
+	itemsHeard = on
+	if on then ns.RegisterEvent("ITEM_DATA_LOAD_RESULT", onItemData) else ns.UnregisterEvent("ITEM_DATA_LOAD_RESULT", onItemData) end
+end
+
 local function ask(kind, id)
 	if asked[kind][id] then return end
 	asked[kind][id] = 1
+	if kind == "item" then
+		itemsWaiting = itemsWaiting + 1
+		hearItems(true)
+	end
 	local C = ns.Compat
 	if kind == "quest" then C.RequestQuest(id) else C.RequestItem(id) end
 end
@@ -409,9 +425,15 @@ end
 local function arrived(kind, id, success)
 	if asked[kind][id] ~= 1 then return end
 	asked[kind][id] = 2
+	if kind == "item" then
+		itemsWaiting = itemsWaiting - 1
+		if itemsWaiting == 0 then hearItems(false) end
+	end
 	if success == false then return end
 	scheduleRedraw()
 end
+
+function onItemData(_, id, success) arrived("item", id, success) end
 
 -- The events a translated Polestar listens to: from the first files when the
 -- client's language is one, else once SetLanguage turns another on.
@@ -420,7 +442,6 @@ local function listen()
 	if listening then return end
 	listening = true
 	ns.RegisterEvent("QUEST_DATA_LOAD_RESULT", function(_, id, success) arrived("quest", id, success) end)
-	ns.RegisterEvent("ITEM_DATA_LOAD_RESULT", function(_, id, success) arrived("item", id, success) end)
 	ns.RegisterEvent("PLAYER_REGEN_ENABLED", function() if deferred and not ready then load() end end)
 	ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() Names.Learn("target") end)
 	ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function() Names.Learn("mouseover") end)
