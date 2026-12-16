@@ -48,7 +48,7 @@ return {
 	-- {npc:15350} Horde Warbringer · {quest:98887} Conflict at Darkspear Islands · {area:391} Merchant Coast · {zone:1413} Barrens · {zone:1454} Orgrimmar · {zone:1456} Thunder Bluff · {zone:1458} Undercity · {area:321} Hammerfall · {zone:1459} Alterac Valley · {zone:2524} Darkspear Islands
 	["The {npc:15350} pays 150 reputation for 3 Darkspear Islands Marks of Honor once per character ({quest:98887}), then 100 for every 3 more. One stands here at the {area:391}, beside the portal; others at Mor'shan in the north of the {zone:1413}, in {zone:1454}, {zone:1456} and the {zone:1458}, at {area:321} and by the {zone:1459} gate. You can carry at most 30 {zone:2524} marks."] = "找{npc:15350}交“{quest:98887}”，首次上交3枚暗矛群岛荣誉奖章可得150点声望，每个角色仅限一次。此后每交3枚可得100点声望。{area:391}的传送门旁就有一位，{zone:1413}北部的莫尔杉营地、{zone:1454}、{zone:1456}、{zone:1458}、{area:321}和{zone:1459}大门旁也能找到。{zone:2524}的奖章最多能带30枚。",
 	-- {zone:2524} Darkspear Islands
-	["Queue for the {zone:2524} battleground: earn 3 Darkspear Islands Marks of Honor"] = "",
+	["Queue for the {zone:2524} battleground: earn 3 Darkspear Islands Marks of Honor"] = "排队进入{zone:2524}战场，获得3枚暗矛群岛荣誉奖章",
 
 	-- Step 7: Horde Warbringer (40-49)
 	-- {npc:15350} Horde Warbringer · {quest:98889} Conflict at Darkspear Islands · {area:391} Merchant Coast · {zone:1413} Barrens · {zone:1454} Orgrimmar · {zone:2524} Darkspear Islands
