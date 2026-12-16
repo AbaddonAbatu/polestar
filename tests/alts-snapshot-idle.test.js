@@ -368,3 +368,40 @@ stub.advance(11)
 emit({ mats = n.mats, saved = entry().mats[2589] })`);
 	assert.deepEqual(out, { mats: 1, saved: 2 });
 });
+
+test('a count that moved and moved back between two bag events does not leave the sampled one saved', () => {
+	const [out] = run(`
+w.resting = true
+E.OpenTab("test/a", true); stub.advance(70)
+w.setMoney(5)
+stub.fire("BAG_UPDATE_DELAYED") -- the first bag event reads whatever it finds
+-- Bought, sampled by a money write that is due its 60 s read, sold again before the bag event.
+w.items[2589] = 1
+stub.advance(70); w.setMoney(6)
+local sampled = entry().mats and entry().mats[2589] or 0
+w.items[2589] = nil
+stub.fire("BAG_UPDATE_DELAYED")
+local after = entry().mats and entry().mats[2589] or 0
+-- Nothing changing counts nothing up.
+local v1 = Polestar.Compat.ItemsVersion()
+for _ = 1, 20 do Polestar.Compat.GetItemCount(2589); Polestar.Compat.GetItemCount(2589, true); Polestar.Compat.IsItemEquipped(2589) end
+stub.fire("BAG_UPDATE_DELAYED")
+emit({ sampled = sampled, after = after, steady = Polestar.Compat.ItemsVersion() == v1 })`);
+	assert.deepEqual(out, { sampled: 1, after: 0, steady: true });
+});
+
+test('a read between two bag events leaves ItemsChanged reporting the change, once', () => {
+	const [out] = run(`
+E.OpenTab("test/a", true); stub.advance(30)
+local C = Polestar.Compat
+C.GetItemCount(2589)
+w.items[2589] = 3
+C.GetItemCount(2589) -- sampled
+local first = C.ItemsChanged()
+local second = C.ItemsChanged()
+C.IsItemEquipped(2589)
+w.equipped[2589] = true
+C.IsItemEquipped(2589) -- sampled
+emit({ first = first, second = second, worn = C.ItemsChanged(), again = C.ItemsChanged() })`);
+	assert.deepEqual(out, { first: true, second: false, worn: true, again: false });
+});

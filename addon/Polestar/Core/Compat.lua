@@ -1047,12 +1047,21 @@ end
 -- that does: a looted item no step asks about costs no evaluation).
 local seenBags, seenBank, seenWorn = {}, {}, {}
 local UNSAID = {} -- a worn state the client would not give
-local itemsVersion = 0 -- counts the calls of Compat.ItemsChanged that found a change
+local itemsVersion = 0 -- moves up when a read finds an answer reading differently from the seen one
 
 function Compat.GetItemCount(itemID, includeBank)
 	local n = itemCount(itemID, includeBank)
 	local seen = includeBank and seenBank or seenBags
-	if itemID ~= nil and seen[itemID] == nil then seen[itemID] = n end
+	if itemID ~= nil then
+		local was = seen[itemID]
+		if was == nil then
+			seen[itemID] = n
+		elseif was ~= n then
+			-- Read between two bag events: the seen answer stays, so ItemsChanged still reports it; the number moves
+			-- so a reader that sampled in between (the Characters snapshot) reads again at the next bag event.
+			itemsVersion = itemsVersion + 1
+		end
+	end
 	return n
 end
 
@@ -1084,7 +1093,8 @@ function Compat.ItemsChanged()
 	return changed
 end
 
--- Moves up each time Compat.ItemsChanged finds a change, whoever asked. A reader that wants to know whether any
+-- Moves up each time Compat.ItemsChanged finds a change, whoever asked, and each time a read of a seen item between
+-- two bag events gives another answer than the seen one (which stays, for ItemsChanged). A reader that wants to know whether any
 -- answer changed since its own last look compares this number: another caller's ItemsChanged cannot use it up.
 function Compat.ItemsVersion()
 	return itemsVersion
@@ -1668,8 +1678,11 @@ function Compat.IsItemEquipped(itemID)
 	local ok, r = pcall(fn, itemID)
 	local worn
 	if ok then worn = r and true or false end
-	if seenWorn[itemID] == nil then
+	local was = seenWorn[itemID]
+	if was == nil then
 		if worn == nil then seenWorn[itemID] = UNSAID else seenWorn[itemID] = worn end
+	elseif was ~= (worn == nil and UNSAID or worn) then
+		itemsVersion = itemsVersion + 1 -- as in Compat.GetItemCount
 	end
 	return worn
 end
