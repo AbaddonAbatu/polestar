@@ -216,7 +216,7 @@ fn desolace_insane_druids_routes_through_the_barrow_den_entrance_first() {
 	let before = std::fs::read_to_string(root.join("guides").join(&file)).unwrap().replace("\r\n", "\n");
 	let mut tree = BTreeMap::from([(file.clone(), before.clone())]);
 	let rows = apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([1012]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
-	let after = &tree[&file];
+	let after = tree[&file].clone();
 	let step = after.split("\nstep ").find(|s| s.lines().any(|l| l.trim_start().starts_with("kill 3940 "))).unwrap();
 	let goal = |l: &str| l.split("--").next().unwrap().trim().to_string();
 	let body: Vec<String> = step.lines().map(goal).filter(|l| l.starts_with("goto ") || l.starts_with("kill ")).collect();
@@ -232,5 +232,5 @@ fn desolace_insane_druids_routes_through_the_barrow_den_entrance_first() {
 	);
 	assert!(step.contains("\n  tip South from Xavian to Dor'Danil Barrow Den:"), "preserves the step tip");
 	let rows_again = apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([1012]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
-	assert_eq!(tree[&file], *after, "idempotent second apply ({rows_again:?})");
+	assert_eq!(tree[&file], after, "idempotent second apply ({rows_again:?})");
 }
