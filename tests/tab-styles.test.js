@@ -100,8 +100,8 @@ test('the side strip and edge tabs take the window paint in every look, the lit 
 
 // Compact mode keeps the player's tab style: the strip down the left stands
 // as the edge tabs above the window, edge and the switcher stay; underline
-// gives way to the slim strip, and only with two guides open.
-test('compact mode keeps the tab style; strip goes on the top edge; underline is the slim strip from two tabs', () => {
+// gives way to the slim strip, with one guide open too (compact keeps its tabs).
+test('compact mode keeps the tab style; strip goes on the top edge; underline is the slim strip from one tab', () => {
 	const script = SCRIPT.replace(/Polestar\.Set\("guideWindow\.tabStyle", "edge"\)[\s\S]*$/, `
 Polestar.RegisterGuide({ id = "test/tabs2", pack = "test", title = "Tabs two", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 33, title = "Wolves Across the Border" } } } } })
@@ -121,7 +121,7 @@ for _, s in ipairs({ "underline", "switcher", "edge", "strip" }) do
 end
 emit(out)`);
 	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script }).emitted;
-	assert.deepEqual(out.underline1, { style: false, strip: false }, 'one guide: the navigator names it');
+	assert.deepEqual(out.underline1, { style: false, strip: true }, 'one guide: the slim strip still shows');
 	assert.deepEqual(out.underline2, { style: false, strip: true }, 'two guides: the slim strip');
 	assert.deepEqual(out.underlineFull, { style: 'underline', strip: true });
 	for (const s of ['switcher', 'edge']) {
