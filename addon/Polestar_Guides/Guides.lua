@@ -815,7 +815,7 @@ do
 					when = { { k = "onquest", q = { 6762 } } },
 					goals = {
 						{ t = "turnin", quest = 6762, title = "Rabine Saturna", npc = 11801, npcName = "Rabine Saturna", map = 1450, x = 51.64, y = 44.99, z = 488.6 },
-						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}, on the next guide: keep it" },
+						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}, on the next guide: keep it", carriedTo = "forever/alliance/50-60/06-silithus" },
 					},
 				},
 				{
@@ -824,7 +824,7 @@ do
 					only = { factions = { "Alliance" } },
 					when = { { k = "turnedin", q = 6762 }, { k = "available", q = 1124, minLevel = 54, pre = { 1123, 6762 } } },
 					goals = {
-						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}, on the next guide: keep it" },
+						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}, on the next guide: keep it", carriedTo = "forever/alliance/50-60/06-silithus" },
 					},
 				},
 				{
@@ -834,7 +834,7 @@ do
 					when = { { k = "onquest", q = { 1123 } } },
 					goals = {
 						{ t = "turnin", quest = 1123, title = "Rabine Saturna", npc = 11801, npcName = "Rabine Saturna", map = 1450, x = 51.64, y = 44.99, z = 488.6 },
-						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}: keep it" },
+						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}: keep it", carriedTo = "forever/horde/50-60/06-silithus" },
 					},
 				},
 				{
@@ -843,7 +843,7 @@ do
 					only = { factions = { "Horde" } },
 					when = { { k = "turnedin", q = 1123 }, { k = "available", q = 1124, minLevel = 54, pre = { 1123, 6762 } } },
 					goals = {
-						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}: keep it" },
+						{ t = "accept", quest = 1124, title = "Wasteland", npc = 11801, npcName = "Rabine Saturna", minLevel = 54, qlvl = 55, pre = { 1123, 6762 }, preTitles = { [1123] = "Rabine Saturna", [6762] = "Rabine Saturna" }, map = 1450, x = 51.64, y = 44.99, z = 488.6, note = "For {npc:13220} in {zone:1451}: keep it", carriedTo = "forever/horde/50-60/06-silithus" },
 					},
 				},
 				{
@@ -852,7 +852,7 @@ do
 					only = { factions = { "Horde" } },
 					when = { { k = "onquest", neg = true, q = { 5527 } }, { k = "turnedin", neg = true, q = 5527 }, { k = "level", op = ">=", n = 56 } },
 					goals = {
-						{ t = "accept", quest = 5527, title = "A Reliquary of Purity", npc = 11801, npcName = "Rabine Saturna", minLevel = 56, qlvl = 60, map = 1450, x = 51.64, y = 44.99, z = 488.6, optional = true, note = "Worked in {area:2738} on 06-silithus" },
+						{ t = "accept", quest = 5527, title = "A Reliquary of Purity", npc = 11801, npcName = "Rabine Saturna", minLevel = 56, qlvl = 60, map = 1450, x = 51.64, y = 44.99, z = 488.6, optional = true, note = "Worked in {area:2738} on 06-silithus", carriedTo = "forever/horde/50-60/06-silithus" },
 					},
 				},
 				{
