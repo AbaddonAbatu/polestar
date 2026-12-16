@@ -204,11 +204,13 @@ test('multi-hop transfer friction and future-wait blending prevent fragile trans
 		local bulwark = { c = 0, wx = 1761, wy = -723, map = 1422, label = "Bulwark" }
 		local badlandsSE = { c = 0, wx = -7100, wy = -3600, map = 1418, label = "Badlands SE" }
 
-		-- 1. L20 Alliance Ironforge -> Menethil (shortDep): fly Thelsamar -> Walk Wetlands, not Tram -> SW -> Boat Auberdine -> Boat Menethil
+		-- 1. L20 Alliance Ironforge -> Menethil (shortDep, no Stormwind FP so Tram stays eligible):
+		--    fly Thelsamar -> Walk Wetlands, not Tram -> SW -> Boat Auberdine -> Boat Menethil
+		local A20_NO_SW = set({ 4, 5, 6, 8, 26, 27 })
 		local ifMenethil = plan({
 			c = IF.c, wx = IF.wx, wy = IF.wy, map = IF.map,
 			target = { c = MH.c, wx = MH.wx, wy = MH.wy, map = MH.map, label = "Menethil" },
-			faction = 1, level = 20, known = A20, shortDep = true,
+			faction = 1, level = 20, known = A20_NO_SW, shortDep = true,
 		})
 
 		-- 2. L48 Horde Kargath -> WPL Bulwark (shortDep, mounted 11.2 and unmounted 7): fly north (Tarren Mill or UC), not south to Grom'gol -> Zep UC
@@ -227,11 +229,14 @@ test('multi-hop transfer friction and future-wait blending prevent fragile trans
 			target = badlandsSE, faction = 2, level = 38, known = H36_NO_HF, shortDep = true,
 		})
 
-		-- 4. Good routes preserved + exact ETA check on zeppelin and boats
+		-- 4. Good routes preserved + exact ETA check on tram, zeppelin, and boats
+		--    (#6579 skips Deeprun Tram when both Stormwind and Ironforge flight paths are known,
+		--    so swIfShort omits Ironforge to exercise direct Tram routing + ETA preservation.)
+		local A36_NO_IF = set({ 2, 4, 5, 7, 8, 12, 14, 16, 19, 26, 27, 28, 32, 33, 37 })
 		local swIfShort = plan({
 			c = SW.c, wx = SW.wx, wy = SW.wy, map = SW.map,
 			target = { c = IF.c, wx = IF.wx, wy = IF.wy, map = IF.map, label = "Ironforge" },
-			faction = 1, level = 36, known = A36, shortDep = true,
+			faction = 1, level = 36, known = A36_NO_IF, shortDep = true,
 		})
 		local swIfAvg = plan({
 			c = SW.c, wx = SW.wx, wy = SW.wy, map = SW.map,
@@ -283,8 +288,10 @@ test('multi-hop transfer friction and future-wait blending prevent fragile trans
 	assert.ok(!out.tmBadlands38.some((l) => l.kind === 'zeppelin'), `must not bounce via zeppelin: ${JSON.stringify(out.tmBadlands38)}`);
 
 	// 4. Good routes preserved
-	assert.ok(out.swIfShort.some((l) => l.kind === 'tram'), `SW -> IF shortDep should take Tram: ${JSON.stringify(out.swIfShort)}`);
-	assert.ok(out.swIfAvg.some((l) => l.kind === 'fly'), `SW -> IF avgDep should fly: ${JSON.stringify(out.swIfAvg)}`);
+	const tramLeg = out.swIfShort.find((l) => l.kind === 'tram');
+	assert.ok(tramLeg, `SW -> IF without IF flight path (shortDep) should take Tram: ${JSON.stringify(out.swIfShort)}`);
+	assert.equal(tramLeg.seconds, 15 + out.rides['tram-stormwind-ironforge'].ab, 'tram leg ETA must stay exact wait + ride');
+	assert.ok(out.swIfAvg.some((l) => l.kind === 'fly'), `SW -> IF with both city flight paths should fly: ${JSON.stringify(out.swIfAvg)}`);
 
 	// 5. ETA preservation: zeppelin & boat legs carry exact wait (15) + ride, with zero cost-penalty leakage
 	const zepLeg = out.tmGromgolShort.find((l) => l.kind === 'zeppelin');
