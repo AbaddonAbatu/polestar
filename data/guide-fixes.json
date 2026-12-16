@@ -24896,6 +24896,15 @@
 				}
 			],
 			"issue": 6585
+		},
+		{
+			"id": "6475-sg-thelsamar-way-only-without-thorium-point",
+			"faction": "Alliance",
+			"at": { "quest": 4449, "goal": "accept", "guide": "forever/alliance/40-50/06-searing-gorge" },
+			"way": { "when": "!taxi \"Thorium Point\"" },
+			"note": "#6475: the guide opens by hearthing to Ironforge, flying to Thelsamar and riding through the Badlands to the Grimesilt Dig Site. yesdog96 already had Thorium Point's flight path and was still sent overland. Ironforge flies straight to Thorium Point, and the dig site is a short ride from there. The opening travel steps are for a character without that flight path only; one who has it goes to the Wooden Outhouse the way the travel planner finds.",
+			"source": { "kind": "in-game-check", "ref": "#6475: yesdog96's /polestar report, 15 flight paths known on the continent, the last one cut off after Thelsamar" },
+			"issue": 6475
 		}
 	]
 }
