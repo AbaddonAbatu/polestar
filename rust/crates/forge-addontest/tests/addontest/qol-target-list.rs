@@ -2669,10 +2669,9 @@ fn target_list_and_button_target_mobs_that_raise_a_talk_objective_6586() {
 		local spawns = { [8530] = { 36.2, 25.9 }, [8531] = { 52.7, 54.8 }, [8532] = { 68.2, 38.4 } }
 		Polestar.QuestDB.EachSpawn = function(id, fn, st)
 			local s = spawns[id]
-			if s then fn(st, id, 1423, nil, s[1], s[2]) end
+			if s then fn(st, id, 9000, nil, s[1], s[2]) end
 		end
-		local w = stub.world
-		w.moveTo(1423, 52.3, 58.2)
+		q.player.c, q.player.wx, q.player.wy = Polestar.Compat.MapToWorld(9000, 52.3, 58.2)
 		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = 1 } end
 		local talk = { t = "talk", quest = 5211, npc = 11064, npcName = "Darrowshire Spirit", oi = 1 }
 		q.step({ talk })
