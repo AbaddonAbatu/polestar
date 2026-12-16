@@ -1785,6 +1785,44 @@ local function markOffsetTurns(line)
 	end
 end
 
+-- The search already shortened these walks on the ground. A second
+-- shortcut from the player's position can miss a narrow turn even
+-- when the next point is visible over the top of the bend.
+local function markTerrainTurns(line)
+	local n = #line
+	if n < 3 then return end
+	-- A passage has its own entry and exit. On a slope, several
+	-- samples of one column may describe a change in height. Asking
+	-- for each in turn can send the player back across the same cell.
+	-- A stair can return to the same position a floor higher after
+	-- many bends. Index the whole line in hundredths of a yard, with
+	-- a stride wider than the map. Include both sides of rounding ties.
+	local seen, stride = {}, 10000000
+	for i = 1, n do
+		local a = line[i]
+		if i < n and a.covered and line[i+1].covered then return end
+		local k = floor(a.x * 100) * stride + floor(a.y * 100)
+		for col = k-stride, k+stride, stride do
+			if seen[col-1] or seen[col] or seen[col+1] then return end
+		end
+		seen[k] = true
+		tick()
+	end
+	-- A short move onto the starting cell can point back past the
+	-- player. Leave room to join the forward leg in that case.
+	local a, b, d = line[1], line[2], line[3]
+	local ax, ay = b.x - a.x, b.y - a.y
+	local bx, by = d.x - b.x, d.y - b.y
+	local first = 2
+	local l = ax*ax + ay*ay
+	if l <= 8^2 and ax*bx + ay*by < -.5*sqrt(l * (bx*bx + by*by)) then first = 4 end
+	for i = first, n - 1 do
+		local p = line[i]
+		if not p.covered and not p.detail then p.terrainTurn = true end
+		tick()
+	end
+end
+
 local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, danger)
 	markPassages(st, P, keep, points)
 	local line = Grid.groundLine(st, P, keep, points)
@@ -1857,6 +1895,7 @@ local function finishDraw(st, P, keep, points, drawnYards, job, profile, style, 
 	end
 	if points.wet == 0 and not (P.rides and next(P.rides)) and not job.endMiss and not job.reached then
 		markOffsetTurns(line)
+		if job.check and not job.skipReport and #line > 2 then job.terrainLine = line end
 	end
 	job.yards = drawnYards
 	recordHubs(job, st.D.hubs, job.check and line or points, job.report or profile)
@@ -4051,6 +4090,11 @@ function Safe.find(job)
 				job.yards, job.localWalk, job.endFloor = solve.yards, solve.localWalk, solve.endFloor
 				job.hubs, job.avoided, job.rescued = solve.hubs, solve.avoided, solve.rescued
 				if job.costOnly then return done(job, solve, cost) end
+				-- The same line can end up as an approach to a nearby
+				-- stop. Wait until the original destination is confirmed.
+				if not job.approachOnly and not job.coarseOnly and not solve.localWalk and solve.terrainLine == points then
+					markTerrainTurns(points)
+				end
 				return done(job, solve, points, cost)
 			end
 		end

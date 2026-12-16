@@ -560,9 +560,9 @@ local function took(points, see)
 				if not detail then detail = {} end
 				detail[n] = true
 			end
-			if p.covered then
+			if p.covered or p.terrainTurn then
 				covered = covered or {}
-				covered[n] = true
+				covered[n] = p.covered and true or "terrain"
 			end
 		end
 	end
@@ -2324,7 +2324,14 @@ function Walk.Progress(c, x, y, px, py)
 		if not i then return nil end
 		pending = left[1] - along
 	end
-	return along, off, cover and i and i <= count and (cover[i] or cover[i - 1]), pending
+	-- A bend on open ground limits how far ahead we can walk, but
+	-- should not hold the current crossing as a tunnel or ramp would.
+	local tight = cover and i and i <= count and cover[i]
+	if cover and i and i <= count and (not tight or tight == "terrain") then
+		tight = cover[i - 1]
+		if tight == "terrain" then tight = nil end
+	end
+	return along, off, tight, pending
 end
 
 -- Height of the displayed aim on a surveyed segment near the follower's

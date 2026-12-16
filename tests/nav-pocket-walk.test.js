@@ -39,12 +39,43 @@ function shelf(change) {
 		}
 		cg.cluster(0).floorEnd = 11;
 		cg.cluster(1).floorStart = cg.cluster(1).floorEnd = 11;
+	} else if (change === 'stair') {
+		// Wind around the column at (10,12), then cross twelve yards
+		// above the outgoing steps. Each leg is at least two cells long.
+		const cl = cg.cluster(0);
+		let x = 10, y = 12, step = 0, prev;
+		function add() {
+			const index = x*C+y;
+			const node = x*cg.GH+y;
+			const z = 20 + 2*Math.floor(step++ / 2);
+			const point = cl.val[index] ? cg.addFloor(node, 1, z, CLASS.INDOOR) : node;
+			if (point === node) {
+				cl.val[index] = 1;
+				cl.zq[index] = z/2;
+				cl.cls[index] = CLASS.INDOOR;
+			}
+			if (prev !== undefined) cg.join(prev, point);
+			prev = point;
+		}
+		add();
+		for (const [dx, dy, len] of [[1,0,2], [0,1,2], [-1,0,4], [0,-1,2], [1,0,2], [1,-1,2]]) {
+			for (let i = 0; i < len; i++) { x += dx; y += dy; add(); }
+		}
+		cl.floorEnd = 1;
+		cg.cluster(1).floorStart = cg.cluster(1).floorEnd = 1;
+	} else if (change === 'turn' || change === 'wet turn') {
+		lane(10, 10, 15);
+		for (let x = 0; x < 10; x++) {
+			lane(x, 15, 15);
+			cg.join(x * cg.GH + 15, (x + 1) * cg.GH + 15);
+		}
+		if (change === 'wet turn') cg.cluster(0).val[8*C+15] = 2;
 	} else if (change === 'bend') {
 		lane(10, 10, 15);
 		lane(11, 15, 20);
 		cg.join(10 * cg.GH + 15, 11 * cg.GH + 15);
 	} else lane(10, 10, 20);
-	lane(13, 6, 130);
+	if (change !== 'turn' && change !== 'wet turn') lane(change === 'stair' ? 24 : 13, 6, 130);
 	if (change === 'nearby') {
 		for (let y = 6; y < 12; y++) {
 			cg.cluster(0).val[13*C+y] = 0;
@@ -107,6 +138,44 @@ function walk(change, script) {
 		` + script,
 	}).emitted[0];
 }
+
+test('only the finished dry walk holds the bend at the edge of the map', () => {
+	// A target one cell beyond this map can reach the same corner and
+	// stop at exactly the same point. It is still a partial approach.
+	const check = `
+		local function follow(x)
+			local goal = at(x,15,20)
+			goal.reach = 10
+			local path, _, _, job = P.FindSync(0,a,goal,opts)
+			assert(path and #path > 2 and math.abs(path[#path].x - cell/2) < .001)
+			local turn = false
+			for i = 2,#path - 1 do turn = turn or path[i].terrainTurn or false end
+			return { job.walkChecked or false, job.reached and true or false, turn }
+		end
+		emit({follow(0),follow(-1),follow(0)})
+	`;
+	const exact = [true, false, true], partial = [false, true, false];
+	assert.deepEqual(walk('turn', check), [exact, partial, exact]);
+	const wet = [true, false, false];
+	assert.deepEqual(walk('wet turn', check), [wet, partial, wet]);
+});
+
+test('a winding stair crosses above itself without holding outdoor turns on either floor', () => {
+	assert.deepEqual(walk('stair', `
+		local path, _, _, job = P.FindSync(0,at(10,12,20),at(12,10,34),opts)
+		assert(path and job.walkChecked and not job.reached and path.wet == 0)
+		local first, last, turns = nil, nil, 0
+		for i, p in ipairs(path) do
+			if math.abs(p.x/cell-10.5)<.001 and math.abs(p.y/cell-12.5)<.001 then
+				first = first or i
+				last = i
+			end
+			if p.terrainTurn then turns = turns + 1 end
+		end
+		assert(first and last-first >= 5 and path[last].z-path[first].z == 12)
+		emit({turns})
+	`), [0]);
+});
 
 test('a checked walk inside a shelf can stay there when both ends find an exit elsewhere', () => {
 	const result = walk('', `

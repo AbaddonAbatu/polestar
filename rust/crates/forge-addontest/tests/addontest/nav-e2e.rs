@@ -4435,6 +4435,93 @@ fn narrow_passages_keep_the_walk_on_the_clear_side_of_the_wall() {
 	assert_eq!(out, serde_json::json!([true, true, true]));
 }
 
+/// The two legs in Feralas are clear. A straight walk across the
+/// shallow bend loses the ground link before reaching the far side.
+#[test]
+fn open_walks_visit_the_bend_before_heading_on_across_feralas() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		local map = 1444
+		local x,y,z = -4569.7916666667,2357.2916666667,-1.4907932281
+		local tx,ty,tz = -4511.4583333333,2315.625,1.581733942
+		local bx,by = -4556.25,2343.75
+		local u,v = C.WorldToMap(1,tx,ty,map)
+		w.faction = "Alliance"
+		w.setLevel(60)
+		place(map,x,y,z)
+		stub.advance(1)
+		N.Sample()
+		N.SetTarget(map,u,v,"Goal",nil,nil,tz)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		for _=1,100 do N.Sample(); stub.advance(.05) end
+		local first = aim()
+		local c,gx,gy = N.GetTargetWorld()
+		local along,off,inside = N.walk.Progress(c,gx,gy)
+		assert(first.measured and along and off)
+		place(map,bx,by,.1155)
+		stub.advance(.05)
+		local after = aim()
+		emit({
+			(first.x-bx)^2+(first.y-by)^2 < .05^2,
+			not inside,
+			after.measured and after.x > bx+5 and after.y < by-2
+		})
+		"#,
+		true,
+	);
+	assert_eq!(out, serde_json::json!([true, true, true]));
+}
+
+/// On the approach to Nethergarde a walk could turn back toward a wall
+/// every other frame. Check the first second, before the next jump.
+#[test]
+fn nethergarde_approach_keeps_moving_around_the_wall() {
+	skip_unless_ready!();
+	for hz in [10, 20] {
+		for height in ["z", "0"] {
+			let out = run(
+				&format!(
+					r#"
+					local map, hz = 1419, {hz}
+					local x, y, z = -10907.291666666668, -3481.7708333333335, 65.759300231933594
+					local tx, ty, tz = -10919.791666666668, -3473.9583333333335, 64.954307556152344
+					local u, v = C.WorldToMap(0, tx, ty, map)
+					local playerZ = {height}
+					w.faction = "Alliance"
+					w.setLevel(50)
+					place(map, x, y, playerZ)
+					stub.advance(1)
+					N.Sample()
+					N.SetTarget(map, u, v, "Goal", nil, nil, tz)
+					stub.fire("ZONE_CHANGED_NEW_AREA")
+					local sx, sy, steps, shut = x, y, 0, 0
+					for i = 1, 100 do
+						for j = 1, 20/hz do stub.advance(.05) end
+						local state, _, _, dx, dy = N.Sample()
+						if state ~= "routing" then
+							local c, ax, ay = N.walk.LastAim()
+							assert(c == 0 and not N.noWalk and dx and dy)
+							if not N.Path.Sight(c, x,y,z, ax,ay,nil, "Alliance", true) then shut = shut + 1 end
+							local d = sqrt(dx*dx + dy*dy)
+							assert(d > 0)
+							local step = math.min(d, 7/hz)
+							x, y = x + dx*step/d, y + dy*step/d
+							place(map, x, y, playerZ)
+							steps = steps + 1
+							if steps == hz then break end
+						end
+					end
+					emit({{steps, shut, (x-sx)^2+(y-sy)^2 > 6^2}})
+					"#
+				),
+				true,
+			);
+			assert_eq!(out, serde_json::json!([hz, 0, true]), "{hz} Hz, height {height}");
+		}
+	}
+}
+
 /// At the side entrance to Orgrimmar, two long walks in the same
 /// direction are offset by one cell. Cutting across the short link
 /// sent a walker back to the corner when the far line closed again.
