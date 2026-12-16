@@ -593,6 +593,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		local skinParts = GF.SkinParts and GF.SkinParts()
 		if skinParts then skinParts.journey = f end
 	end
+	-- The Journey on its own ground (GF.PanelPill): the live leg's edge bar would stand on the pill's rim; the leg is
+	-- lit by its accent glyph and bright text. jf.psOnPill: JourneyPanel's fill reads it for the rows it makes later.
+	local function journeyOnPill(jf, rows, on)
+		jf.psOnPill = on or nil
+		for i = 1, #rows do rows[i].Bar:SetShown(rows[i].psCurrent and not on or false) end
+	end
 	local function stackJourney(y, width)
 		local JP = UI.JourneyPanel
 		if not GF.live then
@@ -604,7 +610,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			if ns.Get("nav.journeySteps") and GF.Shows("journey", not compact() or GF.Minimal()) then
 				s.frame:Show()
 				y = place("journey", s.frame, y, s.Layout(width), width)
-				GF.Pill(s.frame, GF.PanelPill(), false)
+				local on = GF.PanelPill()
+				journeyOnPill(s.frame, s.rows, on)
+				GF.Pill(s.frame, on, false)
 				return y
 			end
 			s.frame:Hide()
@@ -626,7 +634,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		if jf.psHas and GF.Shows("journey", not compact() or mini) then
 			jf:Show()
 			y = place("journey", jf, y, JP.Layout(width), width)
-			GF.Pill(jf, GF.PanelPill(), false)
+			local on = GF.PanelPill()
+			journeyOnPill(jf, JP.rows, on)
+			GF.Pill(jf, on, false)
 			return y
 		end
 		jf:Hide()
@@ -988,12 +998,22 @@ ns.UI.GuideFrame.Part(function(GF)
 			local _, _, _, x = OF:GetPoint(1)
 			return place("otherTab", OF, at, oh, width, x)
 		end
-		local function put(k, at)
+		local function putPart(k, at)
 			if k == "notice" then return placeBanner(at) end
 			if k == "journey" then return stackJourney(at, width) end
 			if k == "otherTab" then return placeOther(at) end
 			if k == "here" and GF.here:IsShown() then return place("here", GF.here, at, GF.LayoutHere(width), width) end
 			return at
+		end
+		-- The Journey and While you're here on their own ground (GF.PanelPill) stand PILL_GAP off the goal and the
+		-- part beyond them, as two goals' pills do: over the goal the gap follows them, under it it comes first.
+		local function put(k, at, below)
+			local gap = (k == "here" or k == "journey") and GF.PanelPill() and GF.PILL_GAP or 0
+			if gap == 0 then return putPart(k, at) end
+			local from = below and at + gap or at
+			local to = putPart(k, from)
+			if to == from then return at end
+			return below and to or to + gap
 		end
 		fit.n = 0
 		local content = 0
@@ -1042,7 +1062,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			fit.from = y
 			-- The journey, then "While you're here", between the step's goals and "Then:"; super compact's own order.
 			if by then
-				for _, k in ipairs(under) do y = put(k, y) end
+				for _, k in ipairs(under) do y = put(k, y, true) end
 			else
 				y = stackJourney(y, width)
 				if GF.here:IsShown() then y = place("here", GF.here, y, GF.LayoutHere(width), width) end
