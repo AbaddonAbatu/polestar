@@ -166,6 +166,7 @@ end
 -- and its hand-in are behind the player (Betrayed taken early in Orgrimmar and
 -- carried on to Ag'tor's part before the guide reached it, #2461).
 local function questDone(q)
+	if type(q) ~= "number" then return false end
 	return turnedIn[q] or Compat().IsQuestCompleted(q) or Own.chainPast(q) ~= nil
 end
 
@@ -186,7 +187,7 @@ Own.LATER_MAX = 100 -- the most quests followed after one (the longest chain in 
 Own.laterCache = { ids = nil, lists = {} }
 function Own.laterOf(q)
 	local Q = ns.QuestDB
-	if not (Q and Q.IsLoaded and Q.IsLoaded()) then return Own.NO_LATER end
+	if not (type(q) == "number" and Q and Q.IsLoaded and Q.IsLoaded()) then return Own.NO_LATER end
 	local cache, ids = Own.laterCache, Q.QuestIds()
 	if cache.ids ~= ids then
 		cache.ids, cache.lists, cache.ctx = ids, {}, Q.PlayerContext(Compat().GetPlayerInfo())
@@ -6236,16 +6237,24 @@ end
 -- database has answered). Remembered per goal.
 Own.handInGoalsFor = setmetatable({}, { __mode = "k" })
 function Own.handInGoals(s, g, goal)
-	local hit = Own.handInGoalsFor[goal]
+	local steps = guide.steps
+	local bySteps = Own.handInGoalsFor[steps]
+	local hit = bySteps and bySteps[goal]
 	if hit ~= nil then return hit or nil end
 	local qs = Own.handInsOf(s, g, goal)
 	if not qs then
-		if Own.handInsFor[goal] == false then Own.handInGoalsFor[goal] = false end
+		if Own.handInsFor[goal] == false then
+			if not bySteps then
+				bySteps = setmetatable({}, { __mode = "k" })
+				Own.handInGoalsFor[steps] = bySteps
+			end
+			bySteps[goal] = false
+		end
 		return nil
 	end
 	hit = {}
-	for t = s, #guide.steps do
-		local goals = guide.steps[t].goals
+	for t = s, #steps do
+		local goals = steps[t].goals
 		for j = t == s and g + 1 or 1, #goals do
 			local later = goals[j]
 			if later.t == "turnin" and not later.direct and not later.repeatable then
@@ -6258,7 +6267,11 @@ function Own.handInGoals(s, g, goal)
 			end
 		end
 	end
-	Own.handInGoalsFor[goal] = hit
+	if not bySteps then
+		bySteps = setmetatable({}, { __mode = "k" })
+		Own.handInGoalsFor[steps] = bySteps
+	end
+	bySteps[goal] = hit
 	return hit
 end
 
@@ -6278,10 +6291,11 @@ function Own.owedToHandIn(s, g, goal, out)
 	local sk = skippedFor(guide.id)
 	for i = 1, #list, 2 do
 		local t, j = list[i], list[i + 1]
-		local h = guide.steps[t].goals[j]
-		local q = h.quest
-		if not questDone(q) and not (out and out[q]) and not (sk and sk[t]) and not Own.questSkipped(q) and not Own.goalSkipped(t, j)
-			and stepApplies(guide.steps[t]) and goalApplies(h) and not unavailableFor(h) then
+		local step = guide.steps[t]
+		local h = step and step.goals and step.goals[j]
+		local q = h and h.quest
+		if q and not questDone(q) and not (out and out[q]) and not (sk and sk[t]) and not Own.questSkipped(q) and not Own.goalSkipped(t, j)
+			and stepApplies(step) and goalApplies(h) and not unavailableFor(h) then
 			return true
 		end
 	end
@@ -21419,6 +21433,21 @@ ns.On("GATHER_UP_CHANGED", function()
 	end
 end)
 
+ns.On("GUIDE_REPLACED", function(id)
+	local g = Guides.Get(id)
+	for _, def in ipairs({ g, g and g.base }) do
+		local steps = def and rawget(def, "steps")
+		if type(steps) == "table" then
+			Own.handInGoalsFor[steps] = nil
+			for _, step in ipairs(steps) do
+				for _, goal in ipairs(step.goals or NONE) do
+					Own.handInsFor[goal] = nil
+				end
+			end
+		end
+	end
+end)
+
 -- A skill opened or closed a kind of node: the candidates again, the spots turned away forgotten (their numbers
 -- change).
 ns.On("GATHER_CHANGED", function()
@@ -24218,6 +24247,21 @@ ns.RegisterEvent("QUEST_ACCEPTED", function(_, a, b)
 	end
 end)
 
+ns.On("GUIDE_REPLACED", function(id)
+	local g = Guides.Get(id)
+	for _, def in ipairs({ g, g and g.base }) do
+		local steps = def and rawget(def, "steps")
+		if type(steps) == "table" then
+			Own.handInGoalsFor[steps] = nil
+			for _, step in ipairs(steps) do
+				for _, goal in ipairs(step.goals or NONE) do
+					Own.handInsFor[goal] = nil
+				end
+			end
+		end
+	end
+end)
+
 ns.RegisterEvent("UNIT_QUEST_LOG_CHANGED", function(_, unit)
 	if unit == "player" then
 		Own.logTicked = true
@@ -25300,6 +25344,7 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 	Own.stepNumbers[oldSteps] = nil
 	Own.guideMetaCache[oldSteps] = nil
 	Own.useGoals[oldSteps] = nil
+	Own.handInGoalsFor[oldSteps] = nil
 	Own.sectionPlans[oldSteps] = nil
 	Own.sectionPlans[def] = nil
 	Own.wayCache[def] = nil
@@ -25333,7 +25378,6 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 			picks[goal] = nil
 			Own.usesFor[goal] = nil
 			Own.handInsFor[goal] = nil
-			Own.handInGoalsFor[goal] = nil
 			Own.areaMateOf[goal] = nil
 			Own.areaLead[goal] = nil
 			Own.areaOn[goal] = nil
@@ -25358,6 +25402,21 @@ ns.On("GUIDE_RELEASED", function(def, oldSteps)
 					Own.areaStandPts[c] = nil
 					Own.standPick[c] = nil
 					Own.areaDirs[c] = nil
+				end
+			end
+		end
+	end
+end)
+
+ns.On("GUIDE_REPLACED", function(id)
+	local g = Guides.Get(id)
+	for _, def in ipairs({ g, g and g.base }) do
+		local steps = def and rawget(def, "steps")
+		if type(steps) == "table" then
+			Own.handInGoalsFor[steps] = nil
+			for _, step in ipairs(steps) do
+				for _, goal in ipairs(step.goals or NONE) do
+					Own.handInsFor[goal] = nil
 				end
 			end
 		end

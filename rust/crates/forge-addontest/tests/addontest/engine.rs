@@ -2994,6 +2994,7 @@ fn a_book_a_later_hand_in_still_asks_for_holds_the_route_behind_later_quest_work
 	assert_eq!(state("MAGE", ""), json!([4, 4]));
 }
 
+<<<<<<< HEAD
 // #6552 (Donkeyman, Tirisfal Glades Samuel's Remains): an untied collect feeding a later quest `use` sat behind quest
 // work completed further on (The Scarlet Crusade handed in), so placement treated it as soft, latched it, and advanced
 // to Marla's Grave with the item missing and the arrow pointing at the grave. Like Own.owedToHandIn (#5055), an untied
@@ -3086,6 +3087,48 @@ fn an_item_a_later_use_still_needs_holds_the_route_and_aims_back_when_missing_65
 	assert_eq!(gone["first"], 3, "step 2 is gone so step 3 is live: {gone}");
 	assert_eq!(gone["wp1"], json!([2, 2, 36.7, 61.6]), "arrow points back to Samuel's Remains while missing from bags: {gone}");
 	assert_eq!(gone["wp2"], json!([3, 1, 31.2, 65.1]), "arrow points to Marla's Grave once Samuel's Remains is in bags: {gone}");
+}
+
+// #6551: replacing a guide's steps reuses goal tables while shifting step indices. Keying Own.handInGoalsFor
+// by step list and guarding Compat's quest helpers prevents stale (t, j) lookups from passing nil quest IDs.
+#[test]
+fn hand_in_goals_follow_replaced_steps_and_nil_quest_guards_stay_safe_6551() {
+	let guides = format!("{NORTHSHIRE}{}", BOOKS_ROUTE.replace("{CLASS}", "WARRIOR"));
+	let script = r#"
+		local w = stub.world
+		{DB}
+		local C, G = Polestar.Compat, Polestar.Guides
+		w.complete({ 9501 })
+		Polestar.CharState().manual["test/books-route"] = { ["1:1"] = true }
+		E.SetGuide("test/books-route"); flush()
+		local before = E.GetStepIndex()
+		local orig = G.Get("test/books-route")
+		local shifted = {}
+		for k, v in pairs(orig) do shifted[k] = v end
+		shifted.base = orig
+		shifted.steps = {
+			orig.steps[1],
+			orig.steps[2],
+			{ title = "Filler", goals = { { t = "goto", map = 1432, x = 36, y = 47 }, { t = "goto", map = 1432, x = 37, y = 48 } } },
+			orig.steps[3],
+			orig.steps[4],
+		}
+		G.Replace("test/books-route", shifted)
+		E.SetGuide("test/01-northshire"); E.SetGuide("test/books-route"); flush()
+		local after = E.GetStepIndex()
+		w.addItem(208860, 1); flush()
+		local afterAdd = E.GetStepIndex()
+		local nilCompat = { C.IsQuestCompleted(nil), C.IsOnQuest(nil), C.IsQuestReadyForTurnIn(nil), C.IsQuestFailed(nil), C.GetQuestTitle(nil) == nil, C.GetQuestObjectives(nil) == nil }
+		local nilLater = Own.laterOf(nil) == Own.NO_LATER
+		emit({ before = before, after = after, afterAdd = afterAdd, nilCompat = nilCompat, nilLater = nilLater })
+	"#
+	.replace("{DB}", &format!("{}{BOOKS_DB}", forge_addontest::questdb::ADD_RECORDS_LUA));
+	let out = run1(Run { guides: &guides, full: true, script: &script, ..Default::default() });
+	assert_eq!(out["before"], 1);
+	assert_eq!(out["after"], 1);
+	assert_eq!(out["afterAdd"], 4);
+	assert_eq!(out["nilCompat"], json!([false, false, false, false, true, true]));
+	assert_eq!(out["nilLater"], true);
 }
 
 // A repeatable handed in straight from its giver's window (`turnin … direct`: Mortal Champions, one Qiraji Lord's
