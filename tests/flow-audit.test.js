@@ -598,4 +598,32 @@ test('gate enforces quest-scoped never_handed sets, numeric max/delta ceilings, 
 	highLog.guides['forever/horde/a'].max = { log_max: 35 };
 	assert.deepEqual(compare(before, highLog, [{ check: 'log_target', guide: '*', reason: 'wildcard' }]).fail.map((f) => f.check), ['log_target']);
 	assert.deepEqual(compare(before, highLog, [{ check: 'log_target', guide: 'forever/horde/a', reason: 'named guide' }]).fail, []);
+
+	// Comparing audits from different flow-audit schema versions (e.g. legacy v1 without audit_version vs v2) fails clearly.
+	const v2 = { ...audit(), audit_version: 2 };
+	assert.throws(() => compare(before, v2), /different flow-audit versions/);
+});
+
+test('adjacent one-quest transport visits do not double-count their shared transport leg in thin_transport_min', (t) => {
+	const dir = multiZoneDataDir(t);
+	// Three flights: North(10) -> South A(20) [1q] -> South B(30) [1q] -> North(10).
+	// The middle leg (20 -> 30) exits visit 1 and enters visit 2; thin_transport_min must count each leg once
+	// so thin_transport_min <= transit_min (not transit_min + middle_leg).
+	const adjacent = [guide('test/adj', [
+		[accept(1, 1, 10, 10), accept(2, 1, 10, 10), kill(1, 10.1, 10), kill(2, 10.1, 10)],
+		[fly(20, 'South A'), { t: 'turnin', quest: 1, title: 'Quest 1', npc: 2, npcName: 'Npc 2', ...atMap(2, 10.02, 10) }],
+		[fly(30, 'South B'), { t: 'turnin', quest: 2, title: 'Quest 2', npc: 3, npcName: 'Npc 3', ...atMap(2, 50.02, 50) }],
+		[fly(10, 'North'), goto_(10.05, 10)],
+	], { races: ['Orc'] })];
+	const res = runAudit({ guides: adjacent, legs: {} }, dir, { dynamic: null, longFly: 0 });
+	const g = res.guides['test/adj'];
+	const b = res.branches[0];
+	assert.equal(res.audit_version, 2);
+	assert.equal(g.mean.flight_count, 3);
+	assert.equal(g.mean.thin_transport_visits, 2);
+	assert.equal(g.mean.thin_transport_min, g.mean.transit_min, 'three unique flight legs counted once each, never double-counting the shared middle leg');
+	assert.equal(b.thin_transport_min, b.transit_min);
+	for (const ex of g.thin_transport) {
+		assert.equal('_entry_idx' in ex, false, 'internal leg indices must not leak into serialized examples');
+	}
 });

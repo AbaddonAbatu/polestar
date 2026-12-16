@@ -209,3 +209,123 @@ emit({
 	assert.match(out.whyAuto, /condition did not hold/i);
 	assert.equal(out.whyManual, 'You skipped its hand-in');
 });
+
+test('negated !dungeon steps are excluded when running the dungeon, and whenPassed on rep steps stays "passed"', () => {
+	const out = runPlan(`
+local guideA = { id = "t/a", title = "Loch Modan", steps = {
+	{ goals = { { t = "goto", map = 1432, x = 50, y = 50 } } },
+	{ when = { { k = "dungeon", map = 36, name = "The Deadmines", neg = true } }, goals = {
+		{ t = "turnin", quest = 155 },
+	} },
+	{ when = { { k = "rep", faction = 576, standing = 4 } }, goals = {
+		{ t = "turnin", quest = 8470 },
+	} },
+} }
+local guides = { [guideA.id] = guideA }
+P.Guides.Get = function(id) return guides[id] end
+P.Guides.List = function() return { guideA } end
+P.Engine.GetGuide = function() return guideA end
+local live = 1
+P.Engine.GetLiveStep = function() return live end
+P.Engine.GetStepIndex = function() return live end
+local answer = true
+P.Engine.DungeonAnswer = function(map) if map == 36 then return answer end return nil end
+w.onQuest(155, {}, "The Defias Brotherhood")
+w.onQuest(8470, {}, "Deadwood Ritual Totem")
+R.Invalidate()
+local negWhileRun = R.GetTurnIn(155).status
+answer = false
+P.Fire("DUNGEON_ANSWERED")
+local negWhileSkip = R.GetTurnIn(155).status
+
+-- Step 3 (rep-gated) was auto-passed while Unfriendly: status must be "passed" both below and at Neutral.
+live = 4
+P.CharState().skipped = { ["t/a"] = { [3] = true } }
+P.CharState().whenPassed = { ["t/a"] = { [3] = true } }
+w.setRep(576, "Timbermaw Hold", 3, -500, -3000, 0)
+R.Invalidate()
+local passedBelow = R.GetTurnIn(8470).status
+w.setRep(576, "Timbermaw Hold", 4, 100, 0, 3000)
+local passedNeutral = R.GetTurnIn(8470).status
+emit({ negWhileRun = negWhileRun, negWhileSkip = negWhileSkip, passedBelow = passedBelow, passedNeutral = passedNeutral })`);
+
+	assert.equal(out.negWhileRun, 'unplanned', 'when !dungeon alternate turn-in is excluded while running the dungeon');
+	assert.equal(out.negWhileSkip, 'future', 'when !dungeon alternate turn-in is planned when skipping the dungeon');
+	assert.equal(out.passedBelow, 'passed', 'recorded whenPassed on rep step reports passed even while still below Neutral');
+	assert.equal(out.passedNeutral, 'passed', 'recorded whenPassed stays passed at Neutral when no later rep step exists');
+});
+
+test('QuestRoom refreshes on UPDATE_FACTION and revalidates selected quests before bulk abandonment', () => {
+	const out = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		script: `
+local P = Polestar
+local R = P.RoutePlan
+local w = stub.world
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.moveTo(1429, 42.5, 36.0)
+w.setLevel(55)
+P.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+P.Set("behavior.suggestFrom", "test")
+P.RegisterGuide({ id = "test/rep", pack = "test", title = "Felwood", category = "Leveling", minLevel = 50, maxLevel = 60, steps = {
+	{ goals = { { t = "goto", map = 1429, x = 40, y = 40 } } },
+	{ when = { { k = "rep", faction = 576, standing = 4 } }, goals = { { t = "turnin", quest = 8470, title = "Deadwood Ritual Totem" } } },
+} })
+w.onQuest(8470, {}, "Deadwood Ritual Totem")
+w.setRep(576, "Timbermaw Hold", 3, -500, -3000, 0) -- Unfriendly
+stub.login()
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+local E = P.Engine
+E.OpenTab("test/rep", true)
+stub.advance(0.6)
+E.GetLiveStep = function() return 1 end
+E.GetStepIndex = function() return 1 end
+R.Invalidate()
+
+local abandoned = {}
+P.Compat.AbandonQuest = function(q) abandoned[#abandoned + 1] = q; return true end
+
+P.UI.ShowQuestRoom()
+local function visibleIds()
+	local ids = {}
+	for _, r in ipairs(PolestarQuestRoom.rows) do
+		if r:IsShown() then ids[#ids + 1] = r.psQuest end
+	end
+	return ids
+end
+local beforeIds = visibleIds()
+-- User selects 8470 while Unfriendly.
+PolestarQuestRoom.SelectAll:Click()
+-- Standing rises to Neutral BEFORE any manual refresh; clicking Abandon selected must revalidate and skip abandoning 8470.
+w.setRep(576, "Timbermaw Hold", 4, 100, 0, 3000)
+PolestarQuestRoom.AbandonPicked:Click()
+local afterAbandonIds = visibleIds()
+
+-- Drop standing back to Unfriendly, fire UPDATE_FACTION, and verify the open room refreshes automatically.
+w.setRep(576, "Timbermaw Hold", 3, -500, -3000, 0)
+stub.fire("UPDATE_FACTION")
+local afterUnfriendlyEvent = visibleIds()
+w.setRep(576, "Timbermaw Hold", 4, 100, 0, 3000)
+stub.fire("UPDATE_FACTION")
+local afterNeutralEvent = visibleIds()
+
+emit({
+	beforeCount = #beforeIds,
+	beforeFirst = beforeIds[1] or false,
+	abandonedCount = #abandoned,
+	afterAbandonCount = #afterAbandonIds,
+	afterUnfriendlyCount = #afterUnfriendlyEvent,
+	afterUnfriendlyFirst = afterUnfriendlyEvent[1] or false,
+	afterNeutralCount = #afterNeutralEvent,
+})`,
+	}).emitted[0];
+
+	assert.equal(out.beforeCount, 1, 'below Neutral: rep-gated quest appears in QuestRoom');
+	assert.equal(out.beforeFirst, 8470);
+	assert.equal(out.abandonedCount, 0, 'Abandon selected must revalidate and NOT abandon a quest whose rep is now met');
+	assert.equal(out.afterAbandonCount, 0, 'revalidation clears obsolete row from QuestRoom');
+	assert.equal(out.afterUnfriendlyCount, 1, 'UPDATE_FACTION refreshes open QuestRoom when standing drops');
+	assert.equal(out.afterUnfriendlyFirst, 8470);
+	assert.equal(out.afterNeutralCount, 0, 'UPDATE_FACTION refreshes open QuestRoom when standing rises');
+});

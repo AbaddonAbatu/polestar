@@ -988,7 +988,7 @@ local function planBody(p, S)
 			for i = 1, S.n do
 				stranded[i], onFoot[i], tw[i], ty[i], nw[i] = nil, nil, nil, nil, nil
 			end
-			for i = 1, 2 * S.n do
+			for i = 1, 3 * S.n do
 				tm[i], prev[i], via[i], done[i], wflags[i] = nil, nil, nil, nil, nil
 			end
 			S.dn = 0
@@ -1633,12 +1633,12 @@ local function planBody(p, S)
 	if S then
 		dist, tm, prev, via, done, hk, hv, wflags = S.dist, S.tm, S.prev, S.via, S.done, S.hk, S.hv, S.wflags
 		S.n = n
-		-- dist holds huge up to 2 * S.dn (the clearing above put back what the last search lowered)
-		for i = 2 * S.dn + 1, 2 * n do dist[i] = huge end
+		-- dist holds huge up to 3 * S.dn (the clearing above put back what the last search lowered)
+		for i = 3 * S.dn + 1, 3 * n do dist[i] = huge end
 		if n > S.dn then S.dn = n end
 	else
 		dist, tm, prev, via, done, hk, hv, wflags = {}, {}, {}, {}, {}, {}, {}, {}
-		for i = 1, 2 * n do dist[i] = huge end
+		for i = 1, 3 * n do dist[i] = huge end
 	end
 	local touched, nt = S and S.touched or {}, 0
 	dist[1], tm[1] = 0, 0
@@ -1720,20 +1720,30 @@ local function planBody(p, S)
 		return false
 	end
 	local function relax(v, d, t, how)
-		if d >= dist[v] or (passV[v] and how ~= FLY) then return end
-		-- (A walk to a dock whose ride goes back: its one on-foot arrival is kept for a way that doesn't.)
-		if how == WALK and rideTo[v] and ridesBack(rideTo[v]) then return end
-		local s = v
+		if passV[v] and how ~= FLY then return end
 		if how == WALK then
-			s = v + n
+			-- Keep walk arrivals with and without prior transit (FLY/RIDE) in separate slots (v + 2*n vs v + n)
+			-- so a faster flight/ride cannot discard a direct walk before the +30s dock transfer penalty is charged.
+			if curF >= 4 then
+				if d >= dist[v] then return end
+			elseif d >= dist[v] and ((via[v] ~= FLY and via[v] ~= RIDE) or d >= dist[v] + 30) then
+				return
+			end
+			-- (A walk to a dock whose ride goes back: its one on-foot arrival is kept for a way that doesn't.)
+			if rideTo[v] and ridesBack(rideTo[v]) then return end
+			local s = curF >= 4 and (v + 2 * n) or (v + n)
 			if d >= dist[s] then return end
-			wflags[s] = ((nw[curU] or curF % 2 == 1) and 1 or 0) + (along and 0 or 2)
-		elseif dist[v + n] <= d and passes(v) then
+			wflags[s] = ((nw[curU] or curF % 2 == 1) and 1 or 0) + (along and 0 or 2) + (curF >= 4 and 4 or 0)
+			if prev[s] == nil then nt = nt + 1; touched[nt] = s end
+			dist[s], tm[s], prev[s], via[s] = d, t, cur, how
+			push(d, s)
 			return
 		end
-		if prev[s] == nil then nt = nt + 1; touched[nt] = s end
-		dist[s], tm[s], prev[s], via[s] = d, t, cur, how
-		push(d, s)
+		if d >= dist[v] then return end
+		if (dist[v + n] <= d or dist[v + 2 * n] <= d) and passes(v) then return end
+		if prev[v] == nil then nt = nt + 1; touched[nt] = v end
+		dist[v], tm[v], prev[v], via[v] = d, t, cur, how
+		push(d, v)
 	end
 	-- A walk from u to v: `cost` seconds to the search, `secs` real seconds.
 	-- The walk cost hooks (p.walkHooks, Travel.WalkCostHook) may scale the
@@ -1744,7 +1754,7 @@ local function planBody(p, S)
 	local function walk(u, v, cost, secs, du, tu)
 		if p.work then p.work() end
 		if banCity and v ~= 2 and banCity[vzone[v]] then return end
-		if not hooks and (du + cost >= dist[v + n] or du + cost >= dist[v]) then return end
+		if not hooks and (du + cost >= dist[curF >= 4 and (v + 2 * n) or (v + n)] or (curF >= 4 and du + cost >= dist[v])) then return end
 		if vc[u] ~= vc[v] then return end
 		if hooks then
 			local f, t = hookWalk.from, hookWalk.to
@@ -1775,7 +1785,7 @@ local function planBody(p, S)
 		-- excludes): do not penalize a straight chord that clips a concave higher-level neighbour (Felwood across
 		-- Mount Hyjal, Thousand Needles across Tanaris/Feralas, Feralas across Silithus/Un'Goro).
 		local sameZone = u == 1 and v == 2 and vzone[1] ~= nil and vzone[1] == vzone[2]
-		if walkDanger and not sameZone and s < huge and (hooks or (du + s < dist[v + n] and du + s < dist[v])) then
+		if walkDanger and not sameZone and s < huge and (hooks or (du + s < dist[curF >= 4 and (v + 2 * n) or (v + n)] and (curF < 4 or du + s < dist[v]))) then
 			local road = vkind[u] == CROSS and vkind[v] == CROSS and (vzone[u] ~= nil and vzone[u] == vzone[v] or vref[u].partner == vref[v])
 			local f = walkDanger(vc[u], vx[u], vy[u], vx[v], vy[v], road)
 			if type(f) == "number" and f > 1 and f < huge then cost = s * f end
@@ -1836,7 +1846,7 @@ local function planBody(p, S)
 		if b <= dist[goal] then return false end
 		kept, bound = { dist, tm, prev, via, goal }, b
 		dist, tm, prev, via, done, goal = {}, {}, {}, {}, {}, nil
-		for i = 1, 2 * n do dist[i] = huge end
+		for i = 1, 3 * n do dist[i] = huge end
 		dist[1], tm[1] = 0, 0
 		hk, hv, size = {}, {}, 0
 		push(0, 1)
@@ -1856,8 +1866,8 @@ local function planBody(p, S)
 				su, u = pop(), 1 -- the start, for the search without teleports
 				done[su] = true
 			end
-			cur, curU, curF = su, u, su > n and wflags[su] or 0
-			stranded[u], onFoot[u] = curF % 2 == 1 or nil, curF >= 2 or nil
+			cur, curU, curF = su, u, su > n and wflags[su] or ((via[su] == FLY or via[su] == RIDE) and 4 or 0)
+			stranded[u], onFoot[u] = curF % 2 == 1 or nil, (curF % 4) >= 2 or nil
 			pops = pops + 1
 			if pops > MAX_POPS or (clock and clock() - t0 > MAX_MS) then
 				if not kept then
@@ -1995,15 +2005,7 @@ local function planBody(p, S)
 					-- Transfer friction when boarding a scheduled transport after an earlier flight or ride
 					-- (cost-only, never ETA), keeping multi-hop chains from winning by seconds while leaving
 					-- single-hop direct rides untouched.
-					local w = su
-					while w do
-						local vw = via[w]
-						if vw == FLY or vw == RIDE then
-							cost = cost + 30
-							break
-						end
-						w = prev[w]
-					end
+					if curF >= 4 then cost = cost + 30 end
 				end
 				if secs and not ridesBack(rideTo[u]) then relax(rideTo[u], du + cost, tu + secs, RIDE) end
 			elseif kind == START then
@@ -2382,10 +2384,16 @@ end
 -- flight paths was sent from Stormwind by the tram to Ironforge to fly to Menethil Harbor. The
 -- planner flies to it at a cost (planRoute's maybeV) and the first flight map on that continent
 -- settles it. Faction and class are the caller's.
+local function zoneDangerLevel(map)
+	local M = ns.Maps
+	if not (M and M.GetZoneLevels) then return nil end
+	local min, _, danger = M.GetZoneLevels(map)
+	return type(danger) == "number" and danger or min
+end
+
 local function maybeTaxi(node, seen, level)
 	if seen[node.c] then return false end
-	local M = ns.Maps
-	local min = level and M and M.GetZoneLevels and M.GetZoneLevels(node.map)
+	local min = level and zoneDangerLevel(node.map)
 	if min and min > level + 5 then return false end
 	return Travel.TaxiExplored(node) ~= false
 end
@@ -5473,10 +5481,7 @@ function Travel.FlightHint(p, route)
 	local tgMap = p.target and p.target.map
 	q.seen, q.maybe, q.places, q.nearProbe, q.walkHooks = {}, function(node, _, lvl)
 		if not lvl or (tgMap and node.map == tgMap) then return true end
-		local M = ns.Maps
-		if not (M and M.GetZoneLevels) then return true end
-		local min, _, danger = M.GetZoneLevels(node.map)
-		local lo = type(danger) == "number" and danger or min
+		local lo = zoneDangerLevel(node.map)
 		return not lo or lo <= lvl + 5
 	end, nil, nil, {}
 	local ok, alt = pcall(Nav.PlanRoute, q)

@@ -427,3 +427,106 @@ test('Travel.FlightHint respects player level and danger floors while keeping ta
 	assert.equal(out.hint35.map, 1418);
 	assert.ok(out.hintNil && out.hintNil.id, 'nil-level caller still gets a flight hint');
 });
+
+test('Travel transfer friction preserves cheaper direct walk to a nearby dock over flight + transfer penalty', () => {
+	const out = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		script: `
+			stub.login()
+			local N = Polestar.Nav
+			-- Player stands at (0, 0) beside taxi 1; taxi 2 sits at (120, 0) right next to dock A.
+			-- Direct walk to dock A: 120 * 1.25 / 7 = 21.4s (no transfer penalty).
+			-- Flight taxi 1 -> taxi 2: 7s + 4s take-off = 11s, then +30s transfer penalty at dock A = 41s.
+			-- The planner must keep the direct walk arrival and walk to the boat instead of flying 7s.
+			N.RegisterTravelData({
+				taxi = {
+					{ 1, 0, 0, 0, 1429, 10, 10, 1, "Start Master" },
+					{ 2, 0, 120, 0, 1429, 12, 10, 1, "Dock Master" },
+				},
+				flights = { 1, 2, 120 },
+				transports = {
+					{
+						id = "short_boat", kind = "boat", faction = 3, ab = 30, ba = 30, waitA = 10, waitB = 10,
+						a = { "Pier A", 0, 120, 0, 1429, 12, 10 },
+						b = { "Island Pier", 1, 0, 0, 1438, 10, 10 },
+					},
+				},
+			}, true)
+			local route = N.PlanRoute({
+				c = 0, wx = 0, wy = 0, map = 1429,
+				target = { c = 1, wx = 10, wy = 0, map = 1438, label = "Island Goal" },
+				faction = 1, level = 20, speed = 7, known = { [1] = true, [2] = true }, seen = { [0] = true },
+			})
+			local kinds = {}
+			for i, leg in ipairs(route or {}) do kinds[i] = leg.kind end
+			emit({ kinds = kinds })
+		`,
+	}).emitted[0];
+
+	assert.deepEqual(out.kinds, ['walk', 'boat', 'walk'], 'direct 21s walk to dock must beat 7s flight + 4s takeoff + 30s transfer penalty');
+});
+
+test('maybeTaxi and Travel.FlightHint both reject a flight master whose danger floor exceeds level + 5', () => {
+	const out = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		script: `
+			stub.login()
+			Polestar.Maps = {}
+			assert(loadfile("addon/Polestar/Maps/WorldMap.lua"))("Polestar", Polestar)
+			local N, M = Polestar.Nav, Polestar.Maps
+			local T = N.travel
+			-- Safe start zone 9001 (min 30), danger-floor transit zone 9002 (min 36, danger floor 41), target zone 9003 (min 36).
+			M.RegisterZoneLevels({
+				[9001] = { 30, 35, 50, 50 },
+				[9002] = { 36, 43, 50, 50, 41 },
+				[9003] = { 36, 43, 50, 50 },
+			})
+			-- Start at (0, 0) beside taxi 10; taxi 20 sits in danger-floor zone 9002 near target (3000, 0) in zone 9003.
+			N.RegisterTravelData({
+				taxi = {
+					{ 10, 0, 0, 0, 9001, 10, 10, 2, "Safe Start" },
+					{ 20, 0, 2900, 0, 9002, 50, 50, 2, "Danger Pass" },
+				},
+				flights = { 10, 20, 2900 },
+			}, true)
+			T.TaxiExplored = function() return true end
+
+			-- 1) Live maybeTaxi via Nav.TaxiMaybe (unseen continent, taxi 20 explored):
+			-- level 35 must NOT admit danger floor 41 (> 35 + 5); level 36 MAY.
+			Polestar.Compat = Polestar.Compat or {}
+			Polestar.Compat.GetPlayerInfo = function() return { faction = "Horde" } end
+			Polestar.CharState().flags.taxi = { [10] = true }
+			Polestar.CharState().flags.taxiSeen = {}
+			local curLvl = 35
+			N.danger = N.danger or {}
+			N.danger.Level = function() return curLvl end
+			local may35 = N.TaxiMaybe(20)
+			curLvl = 36
+			local may36 = N.TaxiMaybe(20)
+
+			-- 2) FlightHint (seen continent, taxi 20 unknown so base route walks > 120s):
+			-- At level 35, danger floor 41 > 35 + 5 suppresses taxi 20 -> nil.
+			-- At level 36, danger floor 41 <= 36 + 5 permits taxi 20 -> hints taxi 20.
+			Polestar.CharState().flags.taxiSeen = { [0] = true }
+			local function hintAt(lvl)
+				local p = {
+					c = 0, wx = 0, wy = 0, map = 9001,
+					target = { c = 0, wx = 3000, wy = 0, map = 9003, label = "Target" },
+					faction = 2, level = lvl, speed = 7, known = { [10] = true }, seen = { [0] = true },
+				}
+				local base = N.PlanRoute(p)
+				T.FlightHint(p, base)
+				local h = N.FlightHint()
+				return h and h.id or false
+			end
+			emit({ may35 = may35, may36 = may36, hint35 = hintAt(35), hint36 = hintAt(36) })
+		`,
+	}).emitted[0];
+
+	assert.equal(out.may35, false, 'level 35 maybeTaxi must ignore explored node whose danger floor is 41 (> 35 + 5)');
+	assert.equal(out.may36, true, 'level 36 maybeTaxi may use explored node once danger floor 41 <= 36 + 5');
+	assert.equal(out.hint35, false, 'level 35 FlightHint must suppress node whose danger floor is 41 (> 35 + 5)');
+	assert.equal(out.hint36, 20, 'level 36 FlightHint suggests node once danger floor 41 <= 36 + 5');
+});

@@ -643,6 +643,10 @@ function transportVisits(w) {
 			dest_zone: destZone || null,
 			round_trip: roundTrip,
 			cost_min: costMin,
+			_entry_idx: a,
+			_exit_idx: b,
+			_entry_s: E[a].move_s || 0,
+			_exit_s: E[b].move_s || 0,
 		});
 	}
 	return out;

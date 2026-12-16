@@ -77,10 +77,14 @@ local function firstOf(g, player)
 end
 
 -- A step of a dungeon the character skips (`when dungeon`, Engine.DungeonAnswer
--- false): its quests are not the route's. One still to ask about is.
+-- false) or an alternate skipped when running it (`when !dungeon`, answer true):
+-- its quests are not the route's. One still to ask about is.
 local function dungeonSkipped(step, E)
 	for _, p in ipairs(step.when or NONE) do
-		if p.k == "dungeon" and not p.neg and E and E.DungeonAnswer and E.DungeonAnswer(p.map) == false then return true end
+		if p.k == "dungeon" and E and E.DungeonAnswer then
+			local ans = E.DungeonAnswer(p.map)
+			if (not p.neg and ans == false) or (p.neg and ans == true) then return true end
+		end
 	end
 	return false
 end
@@ -209,17 +213,17 @@ local function turnIn(plan, questId, step)
 	local flags = cs.skipped or NONE
 	local passedFlags = cs.whenPassed or NONE
 	for _, entry in ipairs(plan.index[questId] or NONE) do
-		if not repUnmet(entry.rep) then
-			local s = flags[entry.guide] or NONE
-			local wp = passedFlags[entry.guide] or NONE
-			local goalSkipped = s[entry.step .. ":" .. entry.goal]
-			local stepSkipped = s[entry.step]
-			local isWhenPassed = not goalSkipped and stepSkipped == true and wp[entry.step] == true
-			local isSkipped = not isWhenPassed and (stepSkipped or goalSkipped)
+		local s = flags[entry.guide] or NONE
+		local wp = passedFlags[entry.guide] or NONE
+		local goalSkipped = s[entry.step .. ":" .. entry.goal]
+		local stepSkipped = s[entry.step]
+		local isWhenPassed = not goalSkipped and stepSkipped == true and wp[entry.step] == true
+		local isSkipped = not isWhenPassed and (stepSkipped or goalSkipped)
+		if isWhenPassed then passed = entry
+		elseif isSkipped then skipped = entry
+		elseif not repUnmet(entry.rep) then
 			local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
-			if isWhenPassed then passed = entry
-			elseif isSkipped then skipped = entry
-			elseif behind then past = entry
+			if behind then past = entry
 			else
 				return copy(entry, entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future"))
 			end
@@ -255,17 +259,17 @@ local function turnInStatus(plan, questId, step)
 	if entries then
 		for i = 1, #entries do
 			local entry = entries[i]
-			if not repUnmet(entry.rep) then
-				local s = flags and flags[entry.guide]
-				local wp = passedFlags and passedFlags[entry.guide]
-				local goalSkipped = s and s[entry.step .. ":" .. entry.goal]
-				local stepSkipped = s and s[entry.step]
-				local isWhenPassed = not goalSkipped and stepSkipped == true and wp and wp[entry.step] == true
-				local isSkipped = not isWhenPassed and (stepSkipped or goalSkipped)
+			local s = flags and flags[entry.guide]
+			local wp = passedFlags and passedFlags[entry.guide]
+			local goalSkipped = s and s[entry.step .. ":" .. entry.goal]
+			local stepSkipped = s and s[entry.step]
+			local isWhenPassed = not goalSkipped and stepSkipped == true and wp and wp[entry.step] == true
+			local isSkipped = not isWhenPassed and (stepSkipped or goalSkipped)
+			if isWhenPassed then passed = true
+			elseif isSkipped then skipped = true
+			elseif not repUnmet(entry.rep) then
 				local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
-				if isWhenPassed then passed = true
-				elseif isSkipped then skipped = true
-				elseif behind then past = true
+				if behind then past = true
 				else
 					return entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future")
 				end
@@ -1321,7 +1325,7 @@ local function queueCarried()
 	ns.After(1, Plan.CheckCarried)
 end
 ns.On("QUEST_LOG_REFRESH", function() logReady = true; queueCarried() end)
-for _, event in ipairs({ "QUEST_TURNED_IN", "QUEST_REMOVED" }) do
+for _, event in ipairs({ "QUEST_TURNED_IN", "QUEST_REMOVED", "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE" }) do
 	ns.RegisterEvent(event, queueCarried)
 end
 for _, event in ipairs({ "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "CODEX_LOADED", "DUNGEON_ANSWERED" }) do

@@ -8,7 +8,24 @@ const { WALK_YPS, loadData, timedQuests, pyRound } = require('./data');
 const { Walk, Router, okeyOf, Counter, truthy, list } = require('./walk');
 const { analyse } = require('./analyse');
 
+const AUDIT_VERSION = 2;
 const IRRITATIONS = ['passed_givers_near', 'passed_enders', 'deferred', 'missed_merges', 'backtracks_avoidable', 'reversals', 'thin_hub_visits'];
+
+// Sum transport minutes across thin visits without double-counting a shared transport leg
+// between adjacent one-quest visits.
+function thinTransportMin(visits) {
+	const seen = new Set();
+	let totalS = 0;
+	for (const x of visits || []) {
+		if (x._entry_idx != null && x._exit_idx != null) {
+			if (!seen.has(x._entry_idx)) { seen.add(x._entry_idx); totalS += x._entry_s || 0; }
+			if (!seen.has(x._exit_idx)) { seen.add(x._exit_idx); totalS += x._exit_s || 0; }
+		} else {
+			totalS += (x.cost_min || 0) * 60;
+		}
+	}
+	return pyRound(totalS / 60, 1);
+}
 
 // Walking and thin-transport minutes a player feels as wasted: avoidable stops' detours, ground walked twice,
 // hub zigzag, and thin 1-quest transport segments.
@@ -95,7 +112,7 @@ function guideRow(w, r, gid, G) {
 	const tv = (r.thin_transport || []).filter((x) => x.gid === gid);
 	row.thin_transport_visits = tv.length;
 	row.thin_round_trips = tv.filter((x) => x.round_trip).length;
-	row.thin_transport_min = pyRound(tv.reduce((s, x) => s + x.cost_min, 0), 1);
+	row.thin_transport_min = thinTransportMin(tv);
 	row.zone_hops = r.zone_hops ? r.zone_hops.get(gid) : 0;
 	row.zone_bounces = (r.zone_bounces || []).filter((x) => x.gid === gid).length;
 	// Dynamic Questing: goals of this guide taken on a While-here line (0 on the strict walk)
@@ -143,7 +160,7 @@ function grouped(items, keyf, nb, nums) {
 	const out = [];
 	for (const cl of groups.values()) {
 		const row = {};
-		for (const [k, v] of Object.entries(cl[0])) if (k !== 'branch') row[k] = v;
+		for (const [k, v] of Object.entries(cl[0])) if (k !== 'branch' && !k.startsWith('_')) row[k] = v;
 		for (const f of nums) {
 			const vals = cl.map((c) => c[f]).filter((v) => v != null);
 			row[f] = vals.length ? pyRound(vals.reduce((s, v) => s + v, 0) / vals.length, 1) : null;
@@ -263,7 +280,7 @@ function runAudit(compiled, dataDir, opts = {}, log = () => {}) {
 				transit_min: pyRound(w.entries.filter((e) => e.zone === z && (e.mode === 'fly' || e.mode === 'tele')).reduce((s, e) => s + (e.move_s || 0), 0) / 60, 1),
 				thin_transport_visits: tvz.length,
 				thin_round_trips: tvz.filter((x) => x.round_trip).length,
-				thin_transport_min: pyRound(tvz.reduce((s, x) => s + x.cost_min, 0), 1),
+				thin_transport_min: thinTransportMin(tvz),
 				zone_bounces: (r.zone_bounces || []).filter((x) => x.zone === z).length,
 			};
 		}
@@ -278,7 +295,7 @@ function runAudit(compiled, dataDir, opts = {}, log = () => {}) {
 			transit_min: pyRound(w.entries.filter((e) => e.mode === 'fly' || e.mode === 'tele').reduce((s, e) => s + (e.move_s || 0), 0) / 60, 1),
 			thin_transport_visits: tvAll.length,
 			thin_round_trips: tvAll.filter((x) => x.round_trip).length,
-			thin_transport_min: pyRound(tvAll.reduce((s, x) => s + x.cost_min, 0), 1),
+			thin_transport_min: thinTransportMin(tvAll),
 			zone_bounces: (r.zone_bounces || []).length,
 			carried: org.carried.length, carried_far: org.carried.filter((c) => c.far).length,
 			carried_hours: pyRound(org.carried.reduce((s, c) => s + c.min, 0) / 60, 2), carried_crumbs: org.carried.filter((c) => c.crumb).length,
@@ -392,7 +409,7 @@ function runAudit(compiled, dataDir, opts = {}, log = () => {}) {
 		}
 		guides[gid] = s;
 	}
-	return { branches: branchRows, guides, dynamic, route, dungeons, dungeon_quests: dungeons ? dungeonQuests : null, level_offset: levelOffset };
+	return { audit_version: AUDIT_VERSION, branches: branchRows, guides, dynamic, route, dungeons, dungeon_quests: dungeons ? dungeonQuests : null, level_offset: levelOffset };
 }
 
 // The experimental route choices a faction's leveling guides offer (`next` options in Polestar Experimental) and the
@@ -482,4 +499,4 @@ function renderMd(res, nex = 6) {
 	return out.join('\n');
 }
 
-module.exports = { runAudit, branchesOf, guideRow, grouped, score, wastedMin, irritations, routeChoices, renderMd, IRRITATIONS };
+module.exports = { runAudit, branchesOf, guideRow, grouped, score, wastedMin, irritations, thinTransportMin, routeChoices, renderMd, AUDIT_VERSION, IRRITATIONS };

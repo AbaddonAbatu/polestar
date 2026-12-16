@@ -79,6 +79,9 @@ local function syncPicked()
 end
 
 local function abandonPicked()
+	-- Revalidate the open list against live route state (e.g. reputation or dungeon changes)
+	-- before abandoning anything selected earlier.
+	UI.LayoutQuestRoom()
 	local toDrop = {}
 	for i = 1, #shownQuests do
 		local q = shownQuests[i]
@@ -582,3 +585,6 @@ end
 
 ns.On("SHOW_QUEST_ROOM", function() UI.ShowQuestRoom() end)
 ns.On("QUEST_LOG_REFRESH", function() UI.LayoutQuestRoom() end)
+ns.On("CARRIED_CHANGED", function() UI.LayoutQuestRoom() end)
+ns.RegisterEvent("UPDATE_FACTION", function() UI.LayoutQuestRoom() end)
+ns.RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE", function() UI.LayoutQuestRoom() end)

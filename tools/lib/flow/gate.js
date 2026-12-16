@@ -118,6 +118,8 @@ function reasonFor(f, reasons, ctx) {
 // played by different While-here versions (--dynamic), play different routes: they are refused with an error.
 // -> { fail, accepted, notCompared, restructured, checked, kind }
 function compare(before, after, reasons = [], ctx = {}) {
+	const ver = (a) => a.audit_version ?? 1;
+	if (ver(before) !== ver(after)) throw new Error(`the audits are from different flow-audit versions (${ver(before)} and ${ver(after)}): re-run both audits with the same flow-audit version`);
 	const off = (a) => JSON.stringify(a.level_offset || 0);
 	if (off(before) !== off(after)) throw new Error(`the audits are of different level offsets (${off(before)} and ${off(after)}): run both with the same --level-offset or --level-offset-profile`);
 	const dyn = (a) => a.dynamic ?? null;
