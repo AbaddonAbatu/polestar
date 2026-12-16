@@ -1102,7 +1102,34 @@ local function planBody(p, S)
 		end
 		rideTo, rideCost, dockEnd, dockOf, dockSide, portalV = {}, {}, {}, {}, {}, {}
 		for _, t in ipairs(walkOnly and {} or transports) do
-			if allowed(t.faction, faction) and not (skip and skip.transports[t]) then
+			-- Only route via a tram (the Deeprun Tram) when the character cannot
+			-- already fly between its two cities: flying straight beats breaking a
+			-- flight at Ironforge (or Stormwind) to ride the tram.
+			local skipTram = false
+			if t.kind == "tram" and not p.noFlights and t.a and t.b and t.a.map and t.b.map then
+				for idA, vA in pairs(taxiV) do
+					if not passV[vA] and vref[vA].map == t.a.map then
+						local flA = flights[idA]
+						if flA then
+							for i = 1, #flA - 1, 2 do
+								local idB = flA[i]
+								local vB = taxiV[idB]
+								if vB and not passV[vB] and vref[vB].map == t.b.map then
+									local flB = flights[idB]
+									if flB then
+										for j = 1, #flB - 1, 2 do
+											if flB[j] == idA then skipTram = true; break end
+										end
+									end
+									if skipTram then break end
+								end
+							end
+						end
+						if skipTram then break end
+					end
+				end
+			end
+			if not skipTram and allowed(t.faction, faction) and not (skip and skip.transports[t]) then
 				-- The dock: the end's board point on the deck when its ship lies off the pier.
 				local da, db = t.a.board or t.a, t.b.board or t.b
 				local va = add(DOCK, da.c, da.wx, da.wy, t, da.map, da)

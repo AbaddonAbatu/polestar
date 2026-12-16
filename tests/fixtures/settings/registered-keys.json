@@ -374,6 +374,7 @@
 	"pause.automation",
 	"pause.lasts",
 	"pause.map",
+	"pause.resumeOnLeave",
 	"professions.altMaterials",
 	"qol.acceptPartyFriends",
 	"qol.acceptResurrect",
