@@ -208,6 +208,54 @@ test('a checked walk through North Gate Pass keeps its bends in both directions'
 	}
 });
 
+// The two 30-yard approach circles overlap. From the bend on the
+// Stranglethorn bank, a straight line to the far end misses the bridge.
+function bridgeApproach(setup) {
+	const [result] = replay(`
+		nav.faction, nav.level = "Alliance", 60
+		local p = {c=0, map=1434, wx=-11535.4, wy=-306.2, z=38}
+		nav.player = p
+		target = {c=0, map=1431, wx=-11102.1, wy=-477.1, z=34, label="Goal"}
+		T.Replan()
+		local legs = assert(N.GetRoute())
+		local first, bridge = legs[1], legs[2]
+		assert(first.waypoint and bridge.crossing == "carbonite-stranglethorn-vale--duskwood")
+		local bank = first.to
+		local W, left, off, checked = N.walk, 31, 2, true
+		W.LiveLeft = function(c,x,y)
+			if x == bank.wx and y == bank.wy then return left end
+		end
+		W.Progress = function() return 209,off end
+		W.LegPath = function(a,b)
+			if a == bridge.from and b == bridge.to then return 58.55,nil,checked end
+		end
+		W.Aim = function() end
+		p.wx,p.wy,p.z = -11363.3,-359.8,66
+		${setup}
+		T.Aim(0,p.wx,p.wy)
+		local kept = T.CurrentLeg() == first
+		p.wx,p.wy = bank.wx,bank.wy
+		T.Aim(0,p.wx,p.wy)
+		emit({kept,T.CurrentLeg() == bridge})
+	`);
+	return result;
+}
+
+test('keep the measured turn onto a short bridge until the near bank', () => {
+	assert.deepEqual(bridgeApproach(''), [true, true]);
+});
+
+test('a straight approach, a missed path and an unchecked crossing still use the broad radius', () => {
+	for (const change of [
+		'p.wx,p.wy = bank.wx-24,bank.wy-6',
+		'p.wx,p.wy = bank.wx+13,bank.wy+3',
+		'left = nil',
+		'off = 22',
+		'checked = false',
+		'bridge.step = "chain"',
+	]) assert.deepEqual(bridgeApproach(change), [false, true], change);
+});
+
 test('a measured approach on the ridge above the Dun Morogh pass keeps its near entrance', () => {
 	const [result] = replay(`
 		nav.faction, nav.level = "Alliance", 1

@@ -4200,6 +4200,30 @@ function Travel.Stop()
 	return leg.from, leg.label
 end
 
+local FLOOR_DZ, FLAT_ARRIVE = 20, 5
+
+-- When a crossing's end circles overlap, aiming straight at the far
+-- bank can cut across the river. Keep a turn sharper than 45 degrees
+-- while following a measured approach to the near bank. A player
+-- already past it, or approaching along the bridge, can go straight on.
+function Travel.KeepBank(W, pc, px, py, bank, pass, reach)
+	if not (pass and pass.handmade and pass.crossing and pass.step == "crossing" and not pass.transport
+		and pass.from and pass.to and pass.to.c == pc and bank.c == pc
+		and W and W.LiveLeft and W.Progress and W.LegPath) then return false end
+	local x, y = pass.to.wx - bank.wx, pass.to.wy - bank.wy
+	local span = sqrt(x*x + y*y)
+	if span <= 2 * REACH or span > 2 * reach then return false end
+	local dx, dy = bank.wx - px, bank.wy - py
+	local dot = dx*x + dy*y
+	if dot < 0 or 2 * dot*dot >= (dx*dx + dy*dy) * span*span then return false end
+	local left = W.LiveLeft(pc, bank.wx, bank.wy, bank.z)
+	if not left or left <= FLAT_ARRIVE then return false end
+	local _, off = W.Progress(pc, bank.wx, bank.wy, px, py)
+	if not off or off >= REACH then return false end
+	local length, _, checked = W.LegPath(pass.from, pass.to)
+	return checked and length and length <= (W.CROSS_DETOUR or 2) * span
+end
+
 -- A walk's end with a floor height (a crossing end: the Undercity's entrance hall over the Trade Quarter) that the
 -- player stands within its radius of on the map but not on its floor: the player's floor (Walk.Floor) more than
 -- FLOOR_DZ yards from it; while that is unknown (the walking engine, asked without a height, may start on the end's
@@ -4210,7 +4234,6 @@ end
 -- from the hall under it), so without a height from the client (Forever's: Compat reads its 0 as none) the floor
 -- followed over those maps is no evidence there: the node is reached within FLAT_ARRIVE on the map, as an unknown
 -- floor's end (Ban'ethil Barrow Den's mouth, where the followed floor fell to the hall 26 yd under it, #3449).
-local FLOOR_DZ, FLAT_ARRIVE = 20, 5
 local function offFloor(to, pc, px, py, d, dock, reach)
 	-- In a place only portals reach the walking maps have no floor, so the player's floor tells nothing there.
 	if not to.z or Travel.place then return false end
@@ -5307,6 +5330,8 @@ function Travel.Aim(pc, px, py)
 				if fz and (fz - from.z > FLOOR_DZ or from.z - fz > FLOOR_DZ) then dirty = true end
 			end
 			local d, reach = yards(pc, px, py, to.c, to.wx, to.wy), leg.radius or REACH
+			if leg.waypoint and not leg.crossing and not P and d <= reach and d > FLAT_ARRIVE
+				and Travel.KeepBank(W, pc, px, py, to, ride, reach) then reach = FLAT_ARRIVE end
 			-- A pass can turn under a ridge inside its exit radius. Starting
 			-- the next walk there can send the player back to the entrance
 			-- on another floor. Finish the checked walk to normal walking
