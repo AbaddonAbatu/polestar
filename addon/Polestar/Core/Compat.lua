@@ -1001,18 +1001,27 @@ end
 -- GetItemCount counts the keyring, so when the keyring holds the item, the
 -- bags' own slots are read too and the keyring's count is added only when
 -- GetItemCount left it out (never counted twice).
+-- The slots' own count (b) follows from what the client answers: it counts the keyring (inBags = b + keys) or not
+-- (inBags = b), so with the same GetItemCount answer, keyring count and bags-only answer, b is the same and so is
+-- the result. It is kept per item and bank flag, and the slots are read only when one of the three differs
+-- (a key moved between a bag and the keyring changes the keyring count and the bags-only answer).
+local keyBags, keyBank = {}, {} -- item -> { GetItemCount's, the keyring's, the bags-only GetItemCount, the result }
 local function itemCount(itemID, includeBank)
 	local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
 	if not fn then return 0 end
 	local n = fn(itemID, includeBank and true or nil) or 0
 	local keys = keyringCounts()[itemID]
 	if not keys then return n end
+	local inBags = includeBank and (fn(itemID) or 0) or n
+	local memo = includeBank and keyBank or keyBags
+	local m = memo[itemID]
+	if m and m[1] == n and m[2] == keys and m[3] == inBags then return m[4] end
 	local bags = bagScratch
 	for id in pairs(bags) do bags[id] = nil end
 	for bag = 0, NUM_BAG_SLOTS or 4 do containerCounts(bag, bags) end
-	local inBags = includeBank and (fn(itemID) or 0) or n
-	if inBags >= (bags[itemID] or 0) + keys then return n end
-	return n + keys
+	local r = inBags >= (bags[itemID] or 0) + keys and n or n + keys
+	if m then m[1], m[2], m[3], m[4] = n, keys, inBags, r else memo[itemID] = { n, keys, inBags, r } end
+	return r
 end
 
 -- What Polestar has read of the bags: each item's count (in the bags; with
