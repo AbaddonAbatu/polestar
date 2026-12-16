@@ -4862,6 +4862,7 @@ GF.Part(function(GF)
 		mini.Menu = hoverable(W.IconButton(mini, "emblem", 24, L["Menu"], GF.OpenMenu))
 		W.SetIconState(mini.Menu, true)
 		mini.Menu.Icon:SetSize(20, 20)
+		if W.SeasonalHat then mini.Menu.Hat = W.SeasonalHat(mini.Menu, mini.Menu.Icon, 20) end
 		mini:Hide()
 		GF.mini = mini
 		chrome[#chrome + 1] = mini
