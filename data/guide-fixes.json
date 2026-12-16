@@ -24896,6 +24896,26 @@
 				}
 			],
 			"issue": 6585
+		},
+		{
+			"id": "6558-weathered-etching-firewatch-cave",
+			"at": {
+				"quest": 81900,
+				"goal": "accept"
+			},
+			"tip": "The Weathered Etching is inside the cave at Firewatch Ridge. Watch for elite Twilight Fire Guards and Geomancers (levels 48-50). Highlord Mastrogonde, a level 51 rare elite, can also appear near the etching. Bring a group of 4 or skip this step if you're alone. Take the note to Bloodmage Lynnore in the Blasted Lands.",
+			"note": "#6558 (lordp): the tips placed the Weathered Etching on the open western slope (Alliance) and the western ridge past the Twilight camp (Horde), with the Twilight elites north-east of it. Its spawn is inside the Firewatch Ridge cave, beside the camp's elites; the quest is asked as a group quest (route-fixes deliberate.group 81900), and this tip replaces both steps' tips.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6558 (lordp, 5.0.1 Beta): at Firewatch Ridge the step led into a cave with level 47-48 elites; the travel line read \"Ride to the cave mouth\""
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl and npc.jsonl: object 441061 at -6641.5,-647.5; npc 5862 (rank 1, 49-50) at -6649,-649 and npc 8282 (rank 2, 51) at -6653.5,-647.5, both at height 242; the Firewatch Ridge cave chokepoint at -6633,-792.9"
+				}
+			],
+			"issue": 6558
 		}
 	]
 }

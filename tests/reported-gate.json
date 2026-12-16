@@ -1675,6 +1675,9 @@
 		"2300": { "tests": [
 			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "#2300: Searing Gorge (Alliance): Prayer to Elune waits for a group, among the Twilight camp's elites" }
 		] },
+		"6558": { "tests": [
+			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "#6558: The Burning Beast waits for a group, its Weathered Etching inside the Firewatch Ridge cave among elites" }
+		] },
 		"2311": { "tests": [
 			{ "node": "tests/guides-reported-professions-class.test.js", "test": "#2311: a complete that leads its step has a place for the arrow" }
 		] },
