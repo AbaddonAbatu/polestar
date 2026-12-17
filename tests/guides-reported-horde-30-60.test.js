@@ -3918,4 +3918,23 @@ describe('Horde 30-60 route flow audit', () => {
 		assert.ok(at(sil, 'turnin 3913', is('turnin', 3913)) < at(sil, 'turnin 4496', is('turnin', 4496)), 'Gaeriyan (3913->3914) handed in right at the graveyard before Gadgetzan');
 		assert.equal(sil[at(sil, 'accept 8318', is('accept', 8318))].s, sil[at(sil, 'accept 8304', is('accept', 8304))].s, '8318 and 8304 taken together on first Cenarion Hold stop');
 	});
+
+test('Stranglethorn Vale (#6694): Horde 97047.1 Compound Cage Key targets cave-floor spawns with heights instead of 48.5,4.0', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places;
+	const rec = places.find((p) => p.id === 'horde-stv-kurzen-cage-key-outer-east');
+	assert.ok(rec && rec.path && rec.path.map === 1434, 'horde-stv-kurzen-cage-key-outer-east exists');
+	assert.deepEqual(rec.path.points, [[48.87, 8.56], [49.17, 6.34]], 'points sit on Kurzen cave spawns');
+	const heights = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'goal-heights.json'), 'utf8')).points;
+	for (const [id, x, y, z] of [
+		['6694-stv-kurzen-cave-elite', 48.87, 8.56, 24.5],
+		['6694-stv-kurzen-cave-subchief', 49.17, 6.34, 18.4],
+	]) {
+		const h = heights.find((p) => p.id === id);
+		assert.ok(h && h.map === 1434 && h.x === x && h.y === y && h.z === z, `goal-heights records ${id}`);
+	}
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const tipFix = fixes.find((f) => f.id === '6694-horde-stv-kurzen-cage-key-tip');
+	assert.ok(tipFix && tipFix.at && tipFix.at.quest === 97047 && tipFix.at.objective === 1, 'guide-fixes replaces stale 48.5,4.0 tip');
+	assert.ok(!tipFix.tip.includes('48.5,4.0'), 'updated tip drops stale ridge coordinates');
+});
 });
