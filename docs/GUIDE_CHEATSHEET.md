@@ -136,6 +136,7 @@ loops): `loop Loch Modan lvl 10 lap 198 gain 6.0 only Alliance r 15 at
 | `auction <item> ["Name"]` | Buy `xN` at the Auction House: the arrow leads to the nearest auctioneer of the player's faction. In a profession guide it applies while the player buys that material (needs Polestar 0.4.0) | `auction 4306 x10` |
 | `money <amount>` | Hold that much money (`1g50s`, `7s`, `25c` or copper); stays done for the rest of the step (needs Polestar 0.3.0) | `money 1s` |
 | `currency <id> <amount> "<Name>" [for item <id>]` | Hold a live spendable-currency balance; `for item` keeps the goal complete after acquiring that item. If the balance cannot be read, the player ticks it (needs pack format 14) | `currency 1792 7000 "Honor Points"` |
+| `for item <id>` | After `currency`: the goal stays complete once that item is in the bags, bank or equipped, even after the currency is spent (needs pack format 14) | `currency 1792 7000 "Honor Points" for item 2488` |
 | `destroy <item> ["Name"]` | Delete an item from the bags; done once the bags hold none (needs Polestar 0.3.0) | `destroy 6948 "Hearthstone"` |
 | `deposit <item> ["Name"]` | Put the item in the bank: done once the bags hold none, or with `x<N>` once the bank holds N (needs Polestar 0.4.1) | `deposit 750 x8` |
 | `wait <seconds> ["text"]` | A countdown that starts once the goals before it in the step are done: a boat, an event or a speech to sit through (needs Polestar 0.3.0) | `wait 30 "the boat docks"` |
