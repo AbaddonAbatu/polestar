@@ -334,6 +334,7 @@ local function pillButton(frame, base, kit)
 	base(frame)
 	kit.fill(frame):Hide()
 	kit.hideBorder(frame)
+	if rawget(frame, "psTopHi") then frame.psTopHi:Hide() end
 	local r, g, b, a, er, eg, eb, ea
 	if frame.psPrimary then
 		r, g, b = Theme.Accent()
