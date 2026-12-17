@@ -531,9 +531,12 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 							} else {
 								for (qi, &(qz, x0, x1, y0, y1)) in poly_bounds.iter().enumerate() {
 									if qi != pi
-										&& qz > c[2] + 2.5 && c[0] >= x0 - 0.1
-										&& c[0] <= x1 + 0.1 && c[1] >= y0 - 0.1
-										&& c[1] <= y1 + 0.1 && point_in_poly_2d(t, orig_wx, orig_wy, qi, c[0], c[1])
+										&& qz > c[2] + 2.5
+										&& c[0] >= x0 - 0.1
+										&& c[0] <= x1 + 0.1
+										&& c[1] >= y0 - 0.1
+										&& c[1] <= y1 + 0.1
+										&& point_in_poly_2d(t, orig_wx, orig_wy, qi, c[0], c[1])
 									{
 										covered = true;
 										break;
