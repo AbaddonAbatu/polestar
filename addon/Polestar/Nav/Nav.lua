@@ -479,6 +479,7 @@ end
 -- Drops the override; the engine's waypoint stays dismissed until the Engine
 -- announces a different one or the step changes.
 function Nav.ClearTarget()
+	if override and Nav.journey then Nav.journey.ClearFollowedPin(override) end
 	override = nil
 	dismissed = engineWp ~= nil
 	apply(true)
@@ -488,6 +489,7 @@ end
 -- No-op without an override.
 function Nav.ReleaseTarget()
 	if not override then return end
+	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
 	override = nil
 	apply(true)
 end
@@ -1220,6 +1222,7 @@ end)
 
 local function stepMoved()
 	if override == nil and not dismissed then return end
+	if override and Nav.journey then Nav.journey.ClearFollowedPin(override) end
 	override, dismissed = nil, false
 	if pendingStep then return end
 	pendingStep = true

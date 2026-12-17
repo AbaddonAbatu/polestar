@@ -811,6 +811,19 @@ function Journey.IsBlizzardTarget(target)
 	return blizzard ~= nil and (blizzard.target == nil or blizzard.target == target)
 end
 
+-- Only a pin we actually followed may be cleared when the player returns to
+-- the guide or picks a guide goal. A newer pin (even one whose deferred read
+-- has not run yet), an unreadable pin, or one under another arrow stays put.
+function Journey.ClearFollowedPin(pick)
+	if not (pick and blizzard and blizzard.target == pick and ns.Get("nav.followBlizzard")) then return end
+	if Nav.HandedOff() or Nav.FollowerPins() then return end
+	local B = Nav.bridges
+	if not (C_Map and C_Map.ClearUserWaypoint and B) or B.OwnsPin() then return end
+	local map, x, y = B.UserWaypoint()
+	if map ~= blizzard.map or abs(x - blizzard.x) >= 1e-4 or abs(y - blizzard.y) >= 1e-4 then return end
+	if pcall(C_Map.ClearUserWaypoint) and B.UserWaypoint() == nil then blizzard = nil end
+end
+
 local function releaseBlizzard()
 	local old = blizzard
 	blizzard = nil
