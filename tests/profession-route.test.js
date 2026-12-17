@@ -585,13 +585,60 @@ test('#5740: kept Mageweave bolts wait for the skill needed to learn Crimson Sil
 	const band = expert.route.find((b) => b.recipe === 3865);
 	const trainers = { Alliance: [1346], Horde: [4576] };
 	const recipe = { spell: 3865, name: 'Bolt of Mageweave', item: 4339, reagents: [{ item: 4338, count: 5 }], source: 'trainer', learnedAt: 140 };
-	const profession = { name: 'Tailoring', trainers, ranks: [{ name: 'Expert', trainers }], recipes: [recipe], materials: {} };
-	const data = { professions: { 197: profession }, npcs: { 1346: { name: 'Georgio Bolero' }, 4576: { name: 'Josef Gregorian' } }, items: { 4338: { name: 'Mageweave Cloth' } } };
+	const profession = { id: 197, skillLine: 197, name: 'Tailoring', trainers, ranks: [{ name: 'Expert', trainers }], recipes: [recipe], materials: {} };
+	const data = {
+		zones: { 947: { id: 947, name: 'Azeroth', type: 1 } },
+		professions: { 197: profession },
+		npcs: { 1346: { name: 'Georgio Bolero' }, 4576: { name: 'Josef Gregorian' } },
+		items: { 4338: { id: 4338, name: 'Mageweave Cloth' }, 4339: { id: 4339, name: 'Bolt of Mageweave' } },
+	};
 	const route = { profession: 'Tailoring', materials: { 4338: ['auction'] }, sections: [{ ...expert, to: 150, route: [band] }] };
-	const steps = stepsOf(routeGuide('Tailoring', data, { route }).text);
-	const bolts = steps.find((s) => s.goals.some((g) => g.verb === 'craft' && g.rest === '3865 x23'));
+	// Both routes use the same craft block. Run that generated block under
+	// each guide's own header, with the following section as a stop marker.
+	const { compile, writeTestPack } = require('./helpers/dsl');
+	const { Data } = require('../tools/lib/dsl/data');
+	const { runAddon } = require('./helpers/lua');
+	const draft = routeGuide('Tailoring', data, { route });
+	const bolts = draft.blocks.find((b) => b.lines.includes('  craft 3865 x23'));
 	assert.ok(bolts);
-	assert.ok(bolts.goals.some((g) => g.verb === 'skill' && g.rest === 'Tailoring 150'));
+	assert.ok(bolts.lines.includes('  skill Tailoring 150'));
+	const db = new Data(data);
+	const sources = {};
+	for (const name of ['tailoring', 'tailoring-enchanting']) {
+		const head = read(name).split(/^(?:section|step) /m)[0];
+		sources[name + '.guide'] = head + 'section Tailoring 140-150\n\n' + bolts.lines.join('\n')
+			+ '\n\nsection Tailoring 150-170\n\nstep Next recipe\n  task "Continue"\n';
+	}
+	const { guides, errors } = compile(sources, db);
+	assert.deepEqual(errors, []);
+	assert.equal(guides.length, 2);
+	const pack = writeTestPack(guides, db);
+	try {
+		const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		for (const guide of guides) {
+			const { emitted } = runAddon({
+				stubs: ['stub_world.lua'],
+				addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+				before: `local w = stub.world
+					w.level, w.items[4339] = 40, 23
+					w.skills[197] = {name="Tailoring", rank=149, maxRank=225}`,
+				saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
+				script: `do local ns = {} ${loads} end
+					stub.login(); stub.advance(0.5)
+					local E = Polestar.Engine
+					E.SetGuide(${JSON.stringify(guide.id)})
+					stub.advance(1)
+					emit(E.GetStepIndex())
+					stub.world.skills[197].rank = 150
+					stub.fire("SKILL_LINES_CHANGED")
+					stub.advance(1)
+					emit(E.GetStepIndex())`,
+			});
+			assert.deepEqual(emitted, [1, 2], guide.id);
+		}
+	} finally {
+		fs.rmSync(pack.dir, { recursive: true, force: true });
+	}
 });
 
 // #5401 (Megabite): "Craft 35 Light Leather · keep it for the gloves" was done by its count alone, so 35 Light
