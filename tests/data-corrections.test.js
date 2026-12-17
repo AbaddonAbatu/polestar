@@ -689,6 +689,15 @@ test('Ancient Equine Spirit waits for Exorcising Terrordale as well as Collectio
 	assert.deepEqual({ all, any }, { all: [7640, 7642], any: [] });
 });
 
+// #6690, #5184: The Work of Grimand Elmore (7641) opens right after Lord Grayson Shadowbreaker (7638/7670) in
+// parallel with Emphasis on Sacrifice (7637), not after Exorcising Terrordale (7640); listing 7640 as its
+// prerequisite caused the engine to mark Exorcising Terrordale as closed once 7641 was taken or completed.
+test('The Work of Grimand Elmore waits for Lord Grayson Shadowbreaker, not Exorcising Terrordale (#6690)', () => {
+	const set = (corrections.quests[7641] || {}).set || {};
+	const { all, any } = blockingPrereqs({ id: 7641, start: { npc: [928] }, preAny: [7640], ...set });
+	assert.deepEqual({ all, any }, { all: [], any: [7638, 7670] });
+});
+
 // Ataxia (#2337): Nerlokh offers Khan Jehn only once his Valley of Bones chain is done, ending with Checking Things Out
 // (93122), whose quest data names Khan Jehn as its next quest; the data had no prerequisite, so the quest read as open
 // from the first visit to him (0.3.7.2's centaur reputation guide sent players to take it there).

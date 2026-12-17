@@ -3440,6 +3440,30 @@
 		},
 		"note": "Mor'zul Bloodbringer: starts with Spackle Thornberry (npc 5520), Martha Strain (npc 5753), Kurgul (npc 5815) and Jubahl Corpseseeker (npc 6382); as its giver the merged data also listed Greshka (npc 12807)."
 	},
+	"7641": {
+		"set": {
+			"pre": [
+				7638,
+				7670
+			],
+			"preAny": [
+				7638,
+				7670
+			],
+			"preAll": []
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#5184 (bosse-forever, 0.4.4.2): quest log has Lord Grayson Shadowbreaker (7638) turned in at 19:19:56, Emphasis on Sacrifice (7637) accepted at 19:20:03, and The Work of Grimand Elmore (7641) accepted at 19:20:07 (30 Nov 2026 UTC), before Exorcising Terrordale (7640) was started"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#6690 (anthonypillot, 0.5.0.3): C_QuestLog check shows 7637, 7641, 7642 and 7648 turned in while neither To Show Due Judgment (7639) nor Exorcising Terrordale (7640) is completed or in the quest log"
+			}
+		],
+		"note": "The Work of Grimand Elmore (7641, Lord Grayson Shadowbreaker) opens alongside Emphasis on Sacrifice (7637) once Lord Grayson Shadowbreaker (7638 Human / 7670 Dwarf) is handed in; it does not require Exorcising Terrordale (7640). Having 7640 as its prerequisite caused the engine to mark Exorcising Terrordale as closed once a player took or finished 7641 (#6690, #5184)."
+	},
 	"7643": {
 		"set": {
 			"pre": [
