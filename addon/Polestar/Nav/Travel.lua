@@ -3540,6 +3540,7 @@ local function plan(target, held)
 	local places = W and W.Measure and {} or nil
 	local pz, pfloors = W and W.Floor and W.Floor(pc, px, py) or nil, W and W.Floors and W.Floors(pc, px, py) or nil
 	floorless = pz == nil and pfloors == nil
+	Travel.planZ = pz
 	local walkCost = W and W.Measured and W.Measured(tc, twx, twy, ghost, tz) or nil
 	-- A portal whose entrance the engine found no walk to from the player
 	-- (Travel.WalkUnreachable) is left out while the engine has a walk from the
@@ -3781,7 +3782,7 @@ function Travel.Replan(now)
 		return
 	end
 	local old, was, oldCi, oldBoarded, oldProgress, oldSince, oldOwed = legs, legs and legs[ci], ci, boarded, progressYards, legSince, remeasureOwed
-	local oldFloorless, oldMoveSince = floorless, board.ownMove
+	local oldFloorless, oldMoveSince, oldPlanZ = floorless, board.ownMove, Travel.planZ
 	legs, ci, boarded, dirty, progressYards, legSince, remeasureOwed, board.ownMove = nil, 1, false, false, nil, GetTime(), false, nil
 	local target = Nav.GetTarget()
 	if skipFor ~= target then
@@ -3795,7 +3796,7 @@ function Travel.Replan(now)
 	if soft and keepLive(old, oldCi, oldProgress, legs, target, pc, px, py) then
 		-- (floorless too: the fresh plan made without the player's floor is not the one kept, and planning once more
 		-- with the floor would take it after all.)
-		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
+		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, Travel.planZ = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldPlanZ
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
 		-- An approach already followed beyond the search's start is live.
 		local r = nearWalk.tried
@@ -3810,7 +3811,7 @@ function Travel.Replan(now)
 	if (soft and Travel.KeepSame(old, oldCi, legs, target))
 		or ((soft or entering) and Travel.KeepPass(old, oldCi, legs, target, pc, px, py, entering)) then
 		local fresh = legs
-		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
+		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, Travel.planZ = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldPlanZ
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
 		if Travel.TakePrices(fresh) then
 			Travel.version = Travel.version + 1
@@ -5859,19 +5860,28 @@ function Travel.Remeasured()
 	end
 	local target = Nav.GetTarget()
 	local now = legs[ci]
+	local oldPlanZ = Travel.planZ
 	local fresh, pc, px, py, owed = plan(target, now and (now.kind == "hearth" or now.bind) and legsFor == target)
 	if not fresh then
-		if not Travel.RefusedTail(legs, ci, pc, px, py) then return false end
+		if not Travel.RefusedTail(legs, ci, pc, px, py) then
+			Travel.planZ = oldPlanZ
+			return false
+		end
 		legs, ci, boarded, progressYards, board.ownMove = nil, 1, false, nil, nil
 	elseif sameWay(fresh, 1, legs, ci) or Travel.KeepPass(legs, ci, fresh, target, pc, px, py) then
-		if not takePrices(fresh) then return false end
+		if not takePrices(fresh) then
+			Travel.planZ = oldPlanZ
+			return false
+		end
 	elseif Travel.KeepFinish(fresh, target, pc, px, py) then
+		Travel.planZ = oldPlanZ
 		return false
 	elseif owed and not Travel.RefusedTail(legs, ci, pc, px, py) then
 		-- Another way that rides to a landing whose walk into the target is
 		-- being measured: kept until that measure lands (it plans again then).
 		-- Priced by its straight estimate against the player's measured walk,
 		-- it flew a player at Camp Taurajo back to the Crossroads (#1728).
+		Travel.planZ = oldPlanZ
 		return false
 	else
 		legs, ci, boarded, progressYards, legSince, board.ownMove = fresh, 1, false, nil, GetTime(), nil
@@ -5990,13 +6000,22 @@ function Travel:Refresh()
 	if not dirty and not onLift and not riding() and movedAway() then dirty = "zone" end
 	-- A shared time held back by the NAV_TRANSIT limit (below).
 	if not dirty and not riding() and Travel.TransitOwed and Travel.TransitOwed() then dirty = true end
-	-- The player's floor (or the floors they may be on) known after a plan made without it: once more with it (a start
-	-- in the Undercity's entrance hall is on the fixed way out, not under it).
-	if not dirty and floorless and not riding() then
+	-- The player's floor (or the floors they may be on) known after a plan made without it,
+	-- or shifted to a different floor (>20 yd, e.g. stepping off the Undercity lift onto
+	-- the Ruins hall/gallery after planning on -41 or mixed candidate floors): replan (#6703).
+	if not dirty and not riding() then
 		local W, C = Nav.walk, ns.Compat
 		local pc, px, py
 		if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
-		if pc and W and ((W.Floor and W.Floor(pc, px, py)) or (W.Floors and W.Floors(pc, px, py))) then dirty = true end
+		if pc and W then
+			local z = W.Floor and W.Floor(pc, px, py) or nil
+			local fs = W.Floors and W.Floors(pc, px, py) or nil
+			if (floorless and (z or fs))
+				or (legs and Travel.planZ == nil and z ~= nil)
+				or (legs and Travel.planZ ~= nil and z ~= nil and math.abs(z - Travel.planZ) > FLOOR_DZ) then
+				dirty = true
+			end
+		end
 	end
 	if not dirty and remeasureOwed and not onLift and not riding() then
 		Travel.Remeasured()
