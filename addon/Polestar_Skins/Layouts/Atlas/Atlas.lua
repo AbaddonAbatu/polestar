@@ -2589,10 +2589,6 @@ local function stepHeader(person, width)
 	own.titleTop, own.lift = top, full and AIR_LINE or 0
 	-- The area sits on the title's row, at the right edge, when both keep whole there (the area up to 45% of the
 	-- row); else it is a line under the title (a profession step's "Disenchant: Professions tab (K by default)").
-	-- The super compact star stands at the title row's right (Polestar's placeMini, GF.StarInRow): the title keeps
-	-- clear of it, the area goes under.
-	local G = frame()
-	local star = (G and G.StarInRow and G.StarInRow()) and pad + 4 + 24 + 6 or 0
 	local whereW, below = 0, false
 	if person.Where:IsShown() then
 		if own._whereRole ~= "goal" or own._whereGen ~= probeFs.gen then
@@ -2602,7 +2598,7 @@ local function stepHeader(person, width)
 		person.Where:SetTextColor(Theme.Color("textMuted"))
 		local whereFull = math.ceil(person.Where:GetUnboundedStringWidth() + 1)
 		local nameFull = math.ceil(person.Name:GetUnboundedStringWidth() + 1)
-		if star == 0 and whereFull <= math.floor(width * 0.45) and nameFull + 10 + whereFull <= width then
+		if whereFull <= math.floor(width * 0.45) and nameFull + 10 + whereFull <= width then
 			whereW = whereFull
 			person.Where:SetWidth(whereW)
 			person.Where:SetJustifyH("RIGHT")
@@ -2614,13 +2610,17 @@ local function stepHeader(person, width)
 				own._whereRole, own._whereGen = "small", probeFs.gen
 			end
 			person.Where:SetTextColor(Theme.Color("textMuted"))
-			person.Where:SetWidth(width - star)
+			person.Where:SetWidth(width)
 			person.Where:SetJustifyH("LEFT")
 		end
 	end
+	-- The super compact star's badge stands over the card's top-left corner (Polestar's placeMini, G.StarInRow): the
+	-- title starts clear of its disc.
+	local G = frame()
+	local inX = (G and G.StarInRow and G.StarInRow()) and 6 or 0
 	person.Name:ClearAllPoints()
-	person.Name:SetPoint("TOPLEFT", person, "TOPLEFT", pad, -top)
-	person.Name:SetWidth(width - star - (whereW > 0 and whereW + 10 or 0))
+	person.Name:SetPoint("TOPLEFT", person, "TOPLEFT", pad + inX, -top)
+	person.Name:SetWidth(width - inX - (whereW > 0 and whereW + 10 or 0))
 	if whereW > 0 then
 		person.Where:ClearAllPoints()
 		person.Where:SetPoint("TOP", person.Name, "TOP", 0, 0)
@@ -2636,7 +2636,7 @@ local function stepHeader(person, width)
 		above = person.Where
 	end
 	if person.Why:IsShown() then
-		person.Why:SetWidth(width - star)
+		person.Why:SetWidth(width)
 		person.Why:ClearAllPoints()
 		person.Why:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3)
 		h = h + 3 + person.Why:GetStringHeight()
