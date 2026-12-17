@@ -1180,10 +1180,7 @@ fn ashenvale_the_horde_walk_from_zoramgar_to_splintertree_goes_round_maestras_po
 fn stranglethorn_walk_to_kurzen_cage_key_enters_cave_instead_of_climbing_ridge_6694() {
 	let start = Pt { c: 0, x: -11516.7, y: -468.9, z: Some(42.0) }; // Stranglethorn Vale 42.15,8.18 (reported position)
 	let mouth = Pt { c: 0, x: -11507.1, y: -719.2, z: Some(32.3) }; // Chokepoints.lua cave mouth (46.07,7.95)
-	for (label, target) in [
-		("Kurzen Elite cave hall", Pt { c: 0, x: -11533.0, y: -897.5, z: Some(24.5) }),
-		("Kurzen Subchief chamber", Pt { c: 0, x: -11438.5, y: -917.0, z: Some(18.4) }),
-	] {
+	for (label, target) in [("Kurzen Elite cave hall", Pt { c: 0, x: -11533.0, y: -897.5, z: Some(24.5) }), ("Kurzen Subchief chamber", Pt { c: 0, x: -11438.5, y: -917.0, z: Some(18.4) })] {
 		let got = walk(start, target, Some("Horde"));
 		assert!(truthy(&got), "engine finds walk to {label}");
 		let pts = points(&got);
