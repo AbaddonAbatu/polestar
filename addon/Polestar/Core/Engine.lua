@@ -24335,10 +24335,10 @@ ns.On("QOL_HEARTH_CHANGED", onUpdateEvent)
 ns.On("TIMED_PULL", onUpdateEvent) -- a timed hand-in pulled forward or let go (Own.timedAim)
 
 -- New gear verdicts (equipment, spec, level, item data): `when upgrade`.
--- One for the bags is weighed through Own.bagsChanged (the verdicts read
--- them only once a guide asked for one: Own.upgradeAsked).
+-- Bags and weapon skills are weighed only once a guide has asked for one
+-- (Own.upgradeAsked), so skill-ups leave quiet background tabs skipped.
 ns.On("GEAR_UPDATED", function(what)
-	if what ~= "bags" or Own.upgradeAsked then requestUpdate() end
+	if (what ~= "bags" and what ~= "skills") or Own.upgradeAsked then requestUpdate() end
 end)
 
 -- Party progress (Quests/Party.lua): the group's wait holds the live step,
