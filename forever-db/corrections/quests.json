@@ -15383,7 +15383,7 @@
 					"count": 1,
 					"text": "First Ship Charge planted",
 					"map": 2548,
-					"x": 88.3,
+					"x": 88.4,
 					"y": 25.8
 				},
 				{
@@ -15393,7 +15393,7 @@
 					"text": "Second Ship Charge planted",
 					"map": 2548,
 					"x": 90.6,
-					"y": 29.6
+					"y": 29.5
 				},
 				{
 					"type": "event",
@@ -15432,7 +15432,7 @@
 				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in. The three charge casts also have trusted positions in data/recorded/quests.json"
 			}
 		],
-		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: put each cast at its own ship using the positions in data/places.json."
+		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: each line is placed at its own ship from the trusted cast positions in data/recorded/quests.json, which the Codex cannot line up on its own (the game lists the lines as objects, our data as events)."
 	},
 	"94963": {
 		"set": {

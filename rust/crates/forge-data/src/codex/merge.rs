@@ -628,8 +628,7 @@ fn public_enter_first(public: &V, quest_id: f64) -> Option<f64> {
 /// Potion's 4 Gromsblood read "Gromsblood" once the step's countless 1 stood beside it).
 fn public_bring(public: &V, quest_id: f64, objectives: &V) -> Vec<[f64; 2]> {
 	let counted: Vec<f64> = objectives.items().iter().filter(|o| o.get("type").as_str() == Some("item")).filter_map(|o| whole_id(&o.get("id"))).collect();
-	let entry = mechanics_entry(public, quest_id);
-	let mut steps = entry.get("steps").items();
+	let mut steps = mechanics_entry(public, quest_id).get("steps").items();
 	steps.sort_by(|a, b| ord(a.get("n").num() - b.get("n").num()));
 	steps
 		.iter()
@@ -669,8 +668,10 @@ fn public_talk(public: &V, quest_id: f64, q: &V) -> Vec<f64> {
 /// the NPC])). Without that pair, a `use-item` step on an NPC, when every `use-item` step of the quest (on an NPC or
 /// not) names that one item -> (that item, None): the event is that item's use on the NPC (#4377: Rot and Regret's
 /// "Woodwyrd extinguished", the Vial of Earth Song Water on Woodwyrd), as a kill of the NPC is (use_item_on). A quest
-/// whose steps use other items too (Seal of Ascension, 4743) says nothing about which one an event is. None otherwise:
-/// the objectives' lines then say nothing more than before.
+/// whose steps use other items too (Seal of Ascension, 4743) says nothing about which one an event is. A high-confidence
+/// `use-item-at-place` kind whose params name the item stands in for the step on an NPC, under the same rule (#5772:
+/// See Ya, Scallywags!'s Remote Explosive Charge planted on each ship). None otherwise: the objectives' lines then say
+/// nothing more than before.
 fn event_use(public: &V, quest_id: f64) -> Option<(f64, Option<[f64; 3]>)> {
 	let entry = mechanics_entry(public, quest_id);
 	let mut steps = entry.get("steps").items();
@@ -690,7 +691,9 @@ fn event_use(public: &V, quest_id: f64) -> Option<(f64, Option<[f64; 3]>)> {
 	let item_of = |s: &V| whole_id(&s.get("item")).or_else(|| whole_id(&s.get("item").get("id")));
 	let at_place = entry.get("kinds").items().iter().any(|k| k.get("kind").as_str() == Some("use-item-at-place") && k.get("confidence").as_str() == Some("high"));
 	let explicit = if at_place { entry.get("params").items().iter().find(|p| p.get("kind").as_str() == Some("use-item-at-place")).and_then(|p| whole_id(&p.get("item"))) } else { None };
-	uses.first()?;
+	if uses.is_empty() {
+		return None;
+	}
 	let first = explicit.or_else(|| uses.iter().find(|s| s.get("target").get("type").as_str() == Some("npc")).and_then(|s| item_of(s)))?;
 	uses.iter().all(|s| item_of(s) == Some(first)).then_some((first, None))
 }
@@ -3501,7 +3504,7 @@ mod tests {
 		let codex = merge_codex(&i);
 		let ship = codex.quests.get("95165").get("objectives");
 		assert_eq!(ship.items().len(), 3);
-		for (i, (x, y)) in [(88.3, 25.8), (90.6, 29.6), (90.9, 39.5)].into_iter().enumerate() {
+		for (i, (x, y)) in [(88.4, 25.8), (90.6, 29.5), (90.9, 39.5)].into_iter().enumerate() {
 			let goal = ship.at(i);
 			assert_eq!((goal.get("map").num(), goal.get("x").num(), goal.get("y").num()), (2548.0, x, y));
 			assert_eq!(goal.get("useItem").num(), 268505.0);
