@@ -182,13 +182,13 @@ local function direct(a, b)
 	return (dx * dx + dy * dy) ^ 0.5 / RUN
 end
 
--- The walking planner's seconds from the player (Nav.EstimateTravel, budgeted:
--- once this frame's planning time is spent, or with no answer, the straight
--- line's).
+-- The walking planner's seconds from the player (Nav.EstimateTravel, unbudgeted:
+-- every quest in one plan compares full estimates rather than mixing them with
+-- straight-line fallbacks; straight-line only when Nav cannot answer).
 local function walk(from, to)
 	local nav = ns.Nav
 	if nav and nav.EstimateTravel then
-		local ok, s = pcall(nav.EstimateTravel, from, to, true)
+		local ok, s = pcall(nav.EstimateTravel, from, to, false)
 		if ok and type(s) == "number" then return s end
 	end
 	return direct(from, to)
@@ -450,7 +450,7 @@ local function questRow(q, from, p, details)
 		row.xp = questXP(rec, qlvl, p.level)
 		row.gain = row.xp
 	end
-	row.hard = (qlvl and qlvl >= p.level + HARD_ABOVE) and true or false
+	row.hard = (not ready and qlvl and qlvl >= p.level + HARD_ABOVE) and true or false
 	for _, line in ipairs(lines or {}) do
 		if line.finished or (line.numFulfilled or 0) > 0 then row.started = true end
 	end
@@ -551,7 +551,11 @@ local function questRow(q, from, p, details)
 			end
 		end
 		row.open, row.mobs = open, mobs
-		if best then row.place, row.travel = best, walk(from, best) or bestD end
+		if best then
+			local wf, wb = world(from), world(best)
+			row.otherContinent = (wf and wb and wf[1] ~= wb[1]) and true or nil
+			row.place, row.travel = best, walk(from, best) or bestD
+		end
 	end
 	return row
 end

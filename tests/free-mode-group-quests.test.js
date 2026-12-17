@@ -22,7 +22,7 @@ const maps = Object.entries(codex.frames)
 	.join('\n');
 
 // A run: a level 60 character with the four quests in the log from the start (`at`: where the player stands), Free
-// mode on, nearest first. Quest 7003 stands in for Mother's Milk: Blackrock Spire's own quest (the Dungeons mark,
+// mode on, balanced order. Quest 7003 stands in for Mother's Milk: Blackrock Spire's own quest (the Dungeons mark,
 // stubbed: this run loads no Dungeons), its objective placed outside. The party (Polestar.Party, stubbed) and
 // IsInGroup are the test's: `party` the members running Polestar, each with the quests they hold.
 function run(script, { at = '50, 50', saved } = {}) {
@@ -53,7 +53,7 @@ Polestar.Dungeons = {
 	QuestMark = function(q) if q == 7003 then return { key = "blackrock-spire" } end end,
 	Get = function(key) if key == "blackrock-spire" then return { key = key, name = "Blackrock Spire", kind = "dungeon" } end end,
 }
-Polestar.Set("free.pick", "near")
+Polestar.Set("free.pick", "balanced")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(1)
 if not F.IsOn() then assert(F.Start()) end
