@@ -37,7 +37,7 @@ use crate::verify::verify_mesh_file;
 use crate::wrng::read_wrng;
 use forge_nav::grid::Grid;
 use forge_nav::legs::Nav;
-use forge_nav::pack::chokepoints::{chokepoints, lift_rides, Choke};
+use forge_nav::pack::chokepoints::{chokepoints, lift_rides, Choke, Side};
 use forge_nav::pack::layers::{AreaTable, Frames};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -242,7 +242,43 @@ fn build_continent_chokepoints(root: &Path, grid_dir: Option<&Path>, area_table:
 	let lifts_doc = read_opt(gdir.join("lifts.json"));
 	let lifts_c: Vec<Value> = lifts_doc[map_id.to_string()].as_array().cloned().unwrap_or_default();
 	let rides = std::fs::read_to_string(at_path.with_file_name("TransportAnimation.csv")).map(|s| lift_rides(&s)).unwrap_or_default();
-	chokepoints(&nav, map_id, &aids, &lifts_c, &rides, &frames, &areas)
+	let mut out = chokepoints(&nav, map_id, &aids, &lifts_c, &rides, &frames, &areas);
+	if map_id == 1 {
+		// Reviewed Darkcloud Pinnacle rope bridges between mesas (Thousand Needles).
+		let bridges: [(f64, f64, f64, (f64, f64), (f64, f64)); 8] = [
+			(-4887.2, -2029.3, 84.2, (-4878.8, -2005.1), (-4896.1, -2053.9)),
+			(-4837.1, -1923.5, 84.0, (-4808.6, -1896.9), (-4865.6, -1950.1)),
+			(-4990.4, -1876.5, 79.0, (-4955.0, -1857.3), (-5025.1, -1895.4)),
+			(-4955.9, -1954.3, 80.8, (-4903.9, -1965.8), (-5007.9, -1942.8)),
+			(-5137.4, -2060.3, 82.0, (-5127.2, -2007.8), (-5147.5, -2112.4)),
+			(-4964.9, -2079.5, 80.0, (-4940.8, -2066.9), (-4989.1, -2092.0)),
+			(-4960.6, -1885.0, 12.9, (-4927.1, -1879.2), (-4996.1, -1891.4)),
+			(-4843.9, -1846.8, 62.6, (-4809.8, -1851.5), (-4880.0, -1842.2)),
+		];
+		for (wx, wy, z, sa, sb) in bridges {
+			if out.iter().any(|c| c.kind == "bridge" && (c.wx - wx).hypot(c.wy - wy) < 20.0) {
+				continue;
+			}
+			out.push(Choke {
+				wx,
+				wy,
+				z: Some(z),
+				r: 8.0,
+				kind: "bridge".into(),
+				name: "Darkcloud Pinnacle".into(),
+				area: Some(2097),
+				zone: "Thousand Needles".into(),
+				zone_area: Some(400),
+				lift: None,
+				lift_object: None,
+				lift_end: None,
+				ride: None,
+				pair: None,
+				sides: Some(vec![Side { wx: sa.0, wy: sa.1, area: "Darkcloud Pinnacle".into(), zone_area: None }, Side { wx: sb.0, wy: sb.1, area: "Darkcloud Pinnacle".into(), zone_area: None }]),
+			});
+		}
+	}
+	out
 }
 
 /// Full end-to-end `forge nav pack-mesh` compiler: processes one continent at a time to bound peak RAM,

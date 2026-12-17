@@ -152,10 +152,9 @@ local function updateRoute(world)
 	for i = ci, #legs - 1 do
 		local leg, to, nextLeg, choke = legs[i], legs[i].to, legs[i + 1], legs[i].choke
 		local icon = type(choke) == "table" and CHOKE_ICON[choke.kind] or nil
-		-- Skip cluttered intermediate stop pins on seamless walk-to-walk chains and flat zone crossings
-		-- (keep pins on lifts, caves, tunnels, passes, docks, flight masters, portals, hearth, and the goal).
-		local quiet = leg.kind == "walk" and nextLeg.kind == "walk" and not icon
-			and (leg.step == "chain" or leg.step == "crossing" or leg.crossing ~= nil)
+		-- Skip cluttered intermediate stop pins on seamless walk-to-walk approach chains
+		-- (keep pins on crossings, lifts, caves, tunnels, passes, docks, flight masters, portals, hearth, and the goal).
+		local quiet = leg.kind == "walk" and nextLeg.kind == "walk" and not icon and leg.step == "chain"
 		if not quiet then
 			local place = icon and choke.name
 			local step = format(L["Travel route, step %s"], i .. "/" .. #legs)

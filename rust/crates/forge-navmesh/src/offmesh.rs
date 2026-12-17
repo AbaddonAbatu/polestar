@@ -835,8 +835,10 @@ pub fn build_offmesh(
 								if npoly.area != wrng_area::BODEN && npoly.area != wrng_area::WASSER {
 									continue;
 								}
-								// Never drop from outdoors onto a non-city indoor roof/interior.
-								if attr::base_class(npoly.attr) == attr::INDOOR {
+								// Never drop from open sky onto an indoor/roofed interior (a ceiling lies in between,
+								// e.g. Wizard's Sanctum chamber beneath Stormwind), nor from a city WMO street down
+								// through cobblestones onto buried outdoor ADT terrain (`wmo_area == 0`).
+								if attr::base_class(npoly.attr) == attr::INDOOR || (npoly.attr & attr::COVERED_ROOF) != 0 {
 									continue;
 								}
 								if !point_in_poly_2d(nt, mesh_ref.orig_wx, mesh_ref.orig_wy, npi, px, py) {
@@ -845,6 +847,9 @@ pub fn build_offmesh(
 								let lz = nt.poly_centroid(mesh_ref.orig_wx, mesh_ref.orig_wy, npi)[2];
 								let dz = mz - lz;
 								let is_water = npoly.area == wrng_area::WASSER;
+								if src_is_city && !is_water && attr::base_class(npoly.attr) != attr::CITY && npoly.wmo_area == 0 && dz > 15.0 {
+									continue;
+								}
 								let min_h = 2.5;
 								let max_h = if is_water { FALL_MAX_WATER } else { GEO_DROP_MAX };
 								if dz < min_h || dz > max_h {
@@ -1083,6 +1088,22 @@ mod tests {
 		let (links_hi, _) = build_offmesh(&mut mesh1, &empty_root, None, None, None, &[], None, true).expect("build_offmesh high");
 		assert!(links_hi.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP_CROWD), "32 yd open-sky tower drop must emit DROP_CROWD: {links_hi:?}");
 		assert!(!links_hi.iter().any(|l| l.from_poly == 3 && l.to_poly == 4), "65 yd lethal cliff must NEVER emit a drop: {links_hi:?}");
+
+		// Case 6: Open-sky city street must never drop through a roof into a COVERED_ROOF chamber
+		// (e.g. Wizard's Sanctum beneath Stormwind) or onto buried non-city ADT terrain (`wmo_area == 0`).
+		let mut t2 = RawTile { tx: 2, ty: 0, detour_tile_idx: 2, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		make_rect_poly(&mut t2, 0, 10, 30, 10, 40, z_gy(105.0), attr::CITY);
+		make_rect_poly(&mut t2, 1, 35, 110, 5, 45, z_gy(60.0), attr::NORMAL);
+		t2.polys[1].wmo_area = 0;
+		make_rect_poly(&mut t2, 2, 10, 30, 80, 110, z_gy(60.0), attr::NORMAL);
+		t2.polys[2].wmo_area = 0;
+		make_rect_poly(&mut t2, 3, 35, 110, 75, 115, z_gy(30.0), attr::CITY | attr::COVERED_ROOF);
+		let mut by_key2 = FxHashMap::default();
+		by_key2.insert(t2.key(), 0);
+		let mut mesh2 = WrngContinent { map_id: 9997, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t2], by_key: by_key2, stats: IngestStats::default() };
+		let (links_roof, _) = build_offmesh(&mut mesh2, &empty_root, None, None, None, &[], None, true).expect("build_offmesh roof");
+		assert!(!links_roof.iter().any(|l| l.from_poly == 1 && l.to_poly == 2), "city street must not drop onto buried non-city ADT terrain: {links_roof:?}");
+		assert!(!links_roof.iter().any(|l| l.from_poly == 3 && l.to_poly == 4), "open-sky ledge must not drop into a COVERED_ROOF chamber: {links_roof:?}");
 		let _ = std::fs::remove_dir_all(&empty_root);
 	}
 }

@@ -519,14 +519,33 @@ Grid.State = function(map)
 	if not st or st.D ~= D then
 		local cells, tile = D.cells or 128, Grid.TILE or (1600 / 3)
 		st = { _nav3d = true, map = map, D = D, C = cells, cs = tile / cells,
-			x0 = (D.cx0 or 0) * tile, y0 = (D.cy0 or 0) * tile, ny = D.ny or 1 }
+			x0 = (D.cx0 or 0) * tile, y0 = (D.cy0 or 0) * tile, nx = D.nx or 64, ny = D.ny or 1 }
 		nav3dProxy[map] = st
 	end
 	return st
 end
 
 Grid.locate = function(st, x, y)
-	if type(st) == "table" and st._nav3d then st._lx, st._ly = x, y; return 1, 0 end
+	if type(st) == "table" and st._nav3d then
+		local cs, C = st.cs, st.C
+		local gx = math.floor((x - st.x0) / cs)
+		local gy = math.floor((y - st.y0) / cs)
+		local kx, ky = math.floor(gx / C), math.floor(gy / C)
+		if kx < 0 or ky < 0 or kx >= st.nx or ky >= st.ny then return nil end
+		local TS = ns.Nav3DTileStore
+		if TS then
+			local st3 = TS.StateIfResident(st.map) or TS.State(st.map)
+			local packed = st3 and st3.D and st3.D.packed
+			if packed and packed.chunks then
+				local tx, ty = TS.WorldToTile(st3, x, y)
+				if not packed.chunks[TS.ChunkKeyOf(tx, ty)] then return nil end
+			end
+		end
+		local lx, ly = gx - kx * C, gy - ky * C
+		local lc = lx * C + ly
+		st._lx, st._ly, st._lc = x, y, lc
+		return kx * st.ny + ky, lc
+	end
 	return G_Locate(st, x, y)
 end
 
@@ -550,4 +569,4 @@ end
 
 Grid.grid = function(st, k) return type(st) == "table" and st._nav3d and st or G_Grid(st, k) end
 Grid.zOf = function(c, n) return type(c) == "table" and c._nav3d and c._z or G_ZOf(c, n) end
-Grid.cellOf = function(st, k, n) return type(st) == "table" and st._nav3d and 0 or G_CellOf(st, k, n) end
+Grid.cellOf = function(st, k, n) return type(st) == "table" and st._nav3d and (st._lc or 0) or G_CellOf(st, k, n) end

@@ -63,7 +63,7 @@ local wrap = Nav.WrapAngle
 local MEDIA = Nav.MEDIA
 
 local SAMPLE_INTERVAL = 0.05 -- seconds between world samples
-local MAX_TURN = 1.75        -- radians a second the bearing may swing (about 100°)
+local MAX_TURN = 3.5         -- radians a second the bearing may swing (about 200°)
 -- How the arrow on screen eases toward the bearing (nav.arrowTurn), never
 -- where it points: a critically damped spring of natural frequency TURN
 -- (1/s, higher is quicker), solved exactly over each frame, so it moves the

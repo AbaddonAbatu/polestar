@@ -1075,11 +1075,18 @@ local function transitionCost(st, t1, p1, z1, t2, p2, z2, dObs, vMax, dt, fallin
 		return disc
 	end
 	local dz = z2 - z1
+	local adz = abs(dz)
+	-- When the bounded read-only BFS hits its 48-pop cap or crosses an unlinked tile seam
+	-- on the same continuous elevation (flat ground, gentle ramp, stairs), preserve floor
+	-- continuity instead of charging HMM_WALL_PENALTY and wiping floor history.
+	if adz <= max(4.5, dObs * 0.75) then
+		return 0.5 + adz * 0.25
+	end
 	if dz < -2.5 then
 		if falling then
 			return 0.5
 		end
-		return HMM_FALL_BASE + HMM_FALL_PER_YD * abs(dz)
+		return HMM_FALL_BASE + HMM_FALL_PER_YD * adz
 	end
 	return HMM_WALL_PENALTY
 end
@@ -1098,12 +1105,19 @@ local function gatherHMMCands(st, wx, wy, h)
 	local n = 0
 	local maxDesire = 0
 
-	-- Pass 1: exact containing polygons.
+	-- Pass 1: exact containing polygons (suppress buried ADT terrain beneath open city WMO floors).
+	local hasCityWmo, topCityZ, maxExactZ = false, -huge, -huge
 	for idx = sgOff[cell], sgOff[cell + 1] - 1 do
 		local pid = sgPolys[idx]
 		local z = polyContainsAndZ(tile, pid, wx, wy)
 		if z ~= nil then
 			local attr = pa[pid]
+			local bc = attr % 8
+			local area = pArea and pArea[pid] or 0
+			if bc == 5 and area > 0 then
+				hasCityWmo = true
+				if z > topCityZ then topCityZ = z end
+			end
 			local dup = false
 			for k = 1, n do
 				if abs(z - cZ[k]) < SEAM_DEDUP_Z and cAttr[k] == attr then
@@ -1114,14 +1128,36 @@ local function gatherHMMCands(st, wx, wy, h)
 			if not dup and n < HMM_MAX then
 				n = n + 1
 				cPoly[n], cTile[n], cZ[n], cDxy[n], cAttr[n] = pid, tile, z, 0, attr
-				cArea[n] = pArea and pArea[pid] or 0
+				cArea[n] = area
+				if z > maxExactZ then maxExactZ = z end
 				local dt = desireTier(attr)
 				if dt > maxDesire then maxDesire = dt end
 			end
 		end
 	end
+	if hasCityWmo and n > 0 then
+		local write = 0
+		maxDesire, maxExactZ = 0, -huge
+		for k = 1, n do
+			local attr = cAttr[k]
+			local bc = attr % 8
+			local area = cArea[k] or 0
+			local z = cZ[k]
+			if not (bc == 0 and area == 0 and (topCityZ - z) > 3.0) then
+				write = write + 1
+				cPoly[write], cTile[write], cZ[write], cDxy[write], cAttr[write], cArea[write] =
+					cPoly[k], cTile[k], z, cDxy[k], attr, area
+				if z > maxExactZ then maxExactZ = z end
+				local dt = desireTier(attr)
+				if dt > maxDesire then maxDesire = dt end
+			end
+		end
+		n = write
+	end
 
-	-- Pass 2: 3.0 yd railing/balcony halo so leaning on a bridge railing retains the upper floor!
+	-- Pass 2: 3.0 yd railing/balcony halo so leaning on a bridge railing retains the upper floor,
+	-- without pulling an outdoor walker UP onto an adjacent building roof overhang.
+	local nPrv, zPrv = h.nPrv, h.zPrv
 	local haloR2 = 9.0
 	for dx = -1, 1 do
 		local gx = sx + dx
@@ -1135,23 +1171,38 @@ local function gatherHMMCands(st, wx, wy, h)
 						local _, _, pz, d2 = closestPointOnPoly(tile, pid, wx, wy)
 						if d2 > 0 and d2 <= haloR2 then
 							local attr = pa[pid]
-							local dup = false
-							for k = 1, n do
-								if abs(pz - cZ[k]) < 1.5 then
-									if sqrt(d2) < cDxy[k] then
-										cPoly[k], cTile[k], cZ[k], cDxy[k], cAttr[k] = pid, tile, pz, sqrt(d2), attr
-										cArea[k] = pArea and pArea[pid] or 0
+							local bc = attr % 8
+							local area = pArea and pArea[pid] or 0
+							local buried = hasCityWmo and bc == 0 and area == 0 and (topCityZ - pz) > 3.0
+							local allowHalo = not buried
+							if allowHalo and n > 0 and pz > maxExactZ + 4.0 then
+								allowHalo = false
+								for pi = 1, nPrv do
+									if abs(zPrv[pi] - pz) <= 5.0 then
+										allowHalo = true
+										break
 									end
-									dup = true
-									break
 								end
 							end
-							if not dup and n < HMM_MAX then
-								n = n + 1
-								cPoly[n], cTile[n], cZ[n], cDxy[n], cAttr[n] = pid, tile, pz, sqrt(d2), attr
-								cArea[n] = pArea and pArea[pid] or 0
-								local dt = desireTier(attr)
-								if dt > maxDesire then maxDesire = dt end
+							if allowHalo then
+								local dup = false
+								for k = 1, n do
+									if abs(pz - cZ[k]) < 1.5 then
+										if sqrt(d2) < cDxy[k] then
+											cPoly[k], cTile[k], cZ[k], cDxy[k], cAttr[k] = pid, tile, pz, sqrt(d2), attr
+											cArea[k] = area
+										end
+										dup = true
+										break
+									end
+								end
+								if not dup and n < HMM_MAX then
+									n = n + 1
+									cPoly[n], cTile[n], cZ[n], cDxy[n], cAttr[n] = pid, tile, pz, sqrt(d2), attr
+									cArea[n] = area
+									local dt = desireTier(attr)
+									if dt > maxDesire then maxDesire = dt end
+								end
 							end
 						end
 					end

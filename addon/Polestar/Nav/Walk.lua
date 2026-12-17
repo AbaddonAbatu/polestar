@@ -1254,6 +1254,16 @@ end
 --   Ginro climbs the stairs at the building's west end, and the follow stayed on the ground read under them, 14,
 --   all the way up to his floor at 24, the ground being nearer the floor followed than each step).
 function city.Drop(pc, px, py, n)
+	if floorZ and city.fellAt and (GetTime() - city.fellAt) <= 3.0 then
+		local best = nil
+		for i = 1, n do
+			local z = surf[i]
+			if z < floorZ - RISE and z >= floorZ - 60 and (not best or z > best) then
+				best = z
+			end
+		end
+		if best ~= nil then city.fellAt = nil; return best end
+	end
 	local pz, steep = nil, false
 	if floorZ then pz, steep = city.PathZ(pc, px, py) end
 	if not (pz and ((steep and pz < floorZ - RISE) or pz > floorZ + RISE)) then return nil end
@@ -1338,69 +1348,6 @@ local function track(P, pc, px, py)
 	end
 	fC, fX, fY, fAt, fGhost, city.readAt, city.fIn, city.floorRetry = pc, px, py, now, ghost, now, inside, nil
 	if ok then n = wet(n, ghost) end
-	if ok and P.IsNav3D and P.IsNav3D(pc) and P.FloorStep then
-		local zNamed, several = named(P, pc, n)
-		local subId = 0
-		if zNamed ~= nil or several then
-			for i = 1, n do
-				if isNamed[i] then
-					local id = surfArea[i]
-					if id and id > 0 then
-						if subId == 0 then subId = id elseif subId ~= id then subId = -1; break end
-					end
-				end
-			end
-			if subId < 0 then subId = 0 end
-		end
-		local dt = now - (city.hmmAt or now)
-		if dt < 0.05 then dt = 0.05 elseif dt > 2.0 then dt = 2.0 end
-		local swim = C and C.IsSwimming and C.IsSwimming() == true or false
-		local spd = C and C.GetPlayerSpeed and C.GetPlayerSpeed() or 14.0
-		local falling = city.fellAt ~= nil and (now - city.fellAt) <= 3.0
-		local hz, margin = P.FloorStep(pc, px, py, math.sqrt(d2), spd, dt, inside, swim, subId, city.hmmReset, falling)
-		city.hmmAt, city.hmmReset = now, nil
-		local hadFloor = floorZ ~= nil
-		local anchor = zNamed or city.Node(pc, px, py, n) or (hadFloor and city.Talk(pc, px, py, n) or nil)
-		if anchor ~= nil then
-			floorZ, onX, onY = anchor, px, py
-			dropCandidates()
-			if P.FloorAnchor then P.FloorAnchor(anchor) end
-		elseif hz ~= nil then
-			if not hadFloor then
-				if (margin and margin >= 1.5) or n == 1 then
-					floorZ, onX, onY = hz, px, py
-					dropCandidates()
-				else
-					local pz = city.Pick(P, pc, px, py, n)
-					if pz ~= nil then
-						floorZ, onX, onY = pz, px, py
-						dropCandidates()
-						if P.FloorAnchor then P.FloorAnchor(pz) end
-					elseif d2 >= 2.25 then
-						floorZ, onX, onY = hz, px, py
-						dropCandidates()
-					else
-						if several then restrict(n) end
-						floorZ = candidates(n)
-						if floorZ ~= nil then
-							onX, onY = px, py
-							if P.FloorAnchor then P.FloorAnchor(floorZ) end
-						end
-					end
-				end
-			else
-				floorZ, onX, onY = hz, px, py
-				dropCandidates()
-			end
-		elseif hadFloor then
-			local ox, oy = px - onX, py - onY
-			if ox * ox + oy * oy > KEEP * KEEP then floorZ = nil end
-		end
-		if not hadFloor and floorZ ~= nil and flatAt and now - flatAt <= REASK and not (city.asked and abs(floorZ - city.asked) <= ZTOL) then
-			flatAt, floorAsk = nil, true
-		end
-		return
-	end
 	if not ok then
 		floorZ = nil
 		dropCandidates()

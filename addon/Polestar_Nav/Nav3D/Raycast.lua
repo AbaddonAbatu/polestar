@@ -386,7 +386,7 @@ function Raycast.FinalBodyBlocked(map, x, y, z, ax, ay, limit, az)
 			end
 		end
 	end
-	local ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, FOOTPRINT_R2)
+	local ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, 0)
 	if ok == nil and not (InCombatLockdown and InCombatLockdown()) then
 		local st = TileStore.State(map)
 		if st then
@@ -397,7 +397,7 @@ function Raycast.FinalBodyBlocked(map, x, y, z, ax, ay, limit, az)
 				TileStore.GetTile(st, tx2, ty2)
 			end
 			if t1 then
-				ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, FOOTPRINT_R2)
+				ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, 0)
 			end
 		end
 	end

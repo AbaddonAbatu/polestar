@@ -204,6 +204,7 @@ local function withBoard(e, b)
 		local p = point(e.name, e.c, b.wx, b.wy, e.map, nil, nil, nil, e.area)
 		p.z = b.z
 		e.board = p
+		if type(b.endZ) == "number" then e.z = b.endZ end
 	end
 	return e
 end
@@ -1005,7 +1006,7 @@ function Travel.PlatformBoard(t, side, raw)
 	if info and type(raw) == "table" and type(raw[10]) ~= "table"
 		and type(raw[3]) == "number" and type(raw[4]) == "number"
 		and yards(raw[2], raw[3], raw[4], raw[2], info.wx, info.wy) <= 15 then
-		return { wx = info.wx, wy = info.wy, z = info.z }
+		return { wx = info.wx, wy = info.wy, z = info.z, endZ = type(raw[10]) == "number" and raw[10] or info.z }
 	end
 	if raw and raw[10] ~= nil then return raw[10] end
 	return info and info.z or nil
@@ -1596,7 +1597,8 @@ local function planBody(p, S)
 			-- never searches across impassable mountain ranges for places the planner cannot use. Keep same/open-zone
 			-- places even when sealed(2) so Walk.Measure still runs for an inside start (#3449) while leg
 			-- reconstruction keeps the target's chain links straight.
-			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and not learnV[v] and not passV[v] and not Travel.places[vzone[v]]
+			if v ~= 2 and vc[v] == tg.c and (not sealed(v) or v == 1) and not learnV[v] and not passV[v]
+				and not Travel.places[vzone[v]] and not (Travel.places[vzone[2]] and vzone[v] ~= vzone[2])
 				and (v == 1 or not covered[tg.c] or zonesWalk(vzone[v], vzone[2]) or (mapZone ~= nil and vzone[v] == mapZone)) then
 				-- Keep the player's floor and each authored landing/waypoint floor in
 				-- both the measurement request and the lookup. XY can name two decks.

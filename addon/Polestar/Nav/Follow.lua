@@ -857,14 +857,24 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- looks (reachBack). Beside the path the point in sight, below, is the aim:
 	-- checked already.
 	local takeX, takeY -- (reach) the next point, the player on it: the piece after it takes over (S.aimSeg)
-	-- Only clamp back via `reach` when the corridor aim actually cuts across a real bend or hairpin;
-	-- dragging a straight-line aim back onto a vertex beside the player never avoids a wall and swings the arrow sideways.
-	local bent = hairpin or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, 2.5))
+	-- Only clamp back via `reach` when the corridor aim actually cuts across a real bend, hairpin, or floor drop;
+	-- dragging a straight level aim back onto a vertex beside the player never avoids a wall and swings the arrow sideways.
+	local reachZ, level = nil, true
+	if reach and qSeg and qSeg > a and not (sat and bestD > BODY) then
+		local za, zb = zs[a], zs[a + 1]
+		reachZ = za and zb and za + (zb - za) * bestT or za or zb or nil
+		if reachZ or marks then
+			for j = idx, qSeg + 1 do
+				local zj = zs[j]
+				if (reachZ and zj and abs(zj - reachZ) >= FLOOR_STEP) or (marks and marks[j]) then level = false break end
+			end
+		end
+	end
+	local bent = hairpin or (not level) or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, 2.5))
 	if reach and bent and qSeg and qSeg > a and not (sat and bestD > BODY) then
 		local nx, ny = xs[idx] - p0x, ys[idx] - p0y
 		local next = S.along + sqrt(nx * nx + ny * ny)
-		local za, zb = zs[a], zs[a + 1]
-		local z = za and zb and za + (zb - za) * bestT or za or zb or nil
+		local z = reachZ
 		local at = reachBack(S, reach, xs, ys, left, a, n, px, py, z, S.along, next - S.along, qAlong, qx, qy)
 		local far = S.along + qAlong
 		local want = at and (at < next and next or at > far and far or at)
@@ -883,13 +893,6 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- hairpin), release REACH_RELEASE yards early so corners ease smoothly;
 		-- never cut early across stairs or a floor change (Undercity's Magic
 		-- Quarter ramp).
-		local level = true
-		if z or marks then
-			for j = idx, qSeg + 1 do
-				local zj = zs[j]
-				if (z and zj and abs(zj - z) >= FLOOR_STEP) or (marks and marks[j]) then level = false break end
-			end
-		end
 		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE or REACH
 		if hairpin then rel = 0 end
 		local w2 = want and (wx - px) ^ 2 + (wy - py) ^ 2
