@@ -876,11 +876,13 @@ local function questStep(q, from, isTarget, opts)
 	local within, order = {}, {}
 	local function mark(p, name)
 		if not (p and p.name and name) then return end
-		local list = within[p.name]
+		-- The wing its door leads into, where the instance has one per wing (#6628: Dire Maul's three).
+		local where = p.wingName and format(L["%s (%s)"], p.name, p.wingName) or p.name
+		local list = within[where]
 		if not list then
 			list = {}
-			within[p.name] = list
-			order[#order + 1] = p.name
+			within[where] = list
+			order[#order + 1] = where
 		end
 		for _, n in ipairs(list) do
 			if n == name then return end
