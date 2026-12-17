@@ -707,6 +707,8 @@ frame; absent: the live frame), `r` (arrival radius in yards), `spots`
 | `learn` | `spell`, `spellName` | `skillLine`, `makes` (the item the recipe makes; the profession window draws its icon), `npc`/`npcName`, `item`/`itemName`, `candidates` |
 | `craft` | `spell`, `spellName` | `item`/`itemName`, `count`, `untilSkill`, `yellow`, `grey`, `skillLine`, `reagents = { { item, itemName, count } }` |
 | `rep` | `faction`, `factionName`, `standing` (1 to 8) | — |
+| `currency` | `currency`, `amount`, `currencyName` (format 14) | `forItem` |
+| `pvprank` | `pvpRank` (1 to 14, format 14) | — |
 | `explore` | `map`, `x`, `y` | `text` |
 | `achieve` | `achievement`, `achievementName` | `criteria` |
 
