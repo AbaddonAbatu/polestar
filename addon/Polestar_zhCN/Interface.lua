@@ -5569,8 +5569,6 @@ L["Where the cards round the window stand (Optional, While you're here, Along th
 -- L["The way to the goal leg by leg, for example walk to the docks, take the boat, then fly to Ironforge, with the time and distance left."] = ""
 -- L["Polestar's layout always folds finished goals into one line. Pick a layout that keeps them, such as Atlas, under Layout."] = ""
 -- L["Polestar's layout draws the Journey under the step. Pick a layout with more Journey styles, such as Atlas, under Layout."] = ""
-L["Super compact window"] = "超紧凑窗口"
-L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. Polestar's star on the bar opens the window's menu; drag the bar to move it."] = "只显示当前要做的事。当前目标独占一栏，旁边以纯文字显示附近事项和通知。隐藏标签页、步骤栏和进度条。点击栏上的 Polestar 星标打开窗口菜单，拖动栏即可移动。"
 L["Pill bar"] = "胶囊形目标栏"
 L["In super compact the goal's bar is rounded into a pill; off, its corners are square."] = "超紧凑模式下，目标栏两端显示为圆弧。关闭后改为直角。"
 L["Hide details"] = "隐藏详情"
