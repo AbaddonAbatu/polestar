@@ -708,18 +708,19 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- yard across BODY.
 	local sat
 	local holding = S.sightAt and S.sightAt > S.along or false -- (sightAt is false when the last look found none)
-	-- On the path (not beside it, holding a point found there, or on its way onto the road), the same look up to
-	-- LOOK_AHEAD yards along, except in the path's last LOOK_AHEAD yards. There a point held further along stays until
-	-- it is passed or a further one is found, as it did before the look ran on the path: a look up to LOOK_AHEAD cannot
-	-- see a point beyond it again, so not seeing it is no reason to drop it (dropping it swung the arrow back and
-	-- counted the yards up).
+	-- On the path (not beside it, holding a point found there, or on its way onto the road), look up to LOOK_AHEAD
+	-- yards along (tapering to LOOK_END inside the final LOOK_AHEAD yards, and stopping in the last LOOK_END yards).
+	-- A point held further along stays until it is passed or a further one is found, as it did before the look ran
+	-- on the path: a bounded look cannot see a point beyond its cap again, so not seeing it is no reason to drop it
+	-- (dropping it swung the arrow back and counted the yards up).
 	local beside = bestD > BODY or (holding and bestD > SIGHT_NEAR) or (join and S.along <= join)
 	local onPath = not beside and S.left > LOOK_END
 	if sight and bestD <= OPEN and (beside or onPath) then
 		local at = S.sightAt
 		local mx, my = px - (S.sightX or huge), py - (S.sightY or huge)
 		if mx * mx + my * my >= SIGHT_MOVE * SIGHT_MOVE or (at and at <= S.along) then
-			local found = inSight(xs, ys, zs, left, idx, S.along, limit, zRef, px, py, sight, onPath and LOOK_AHEAD or nil)
+			local capAhead = onPath and (S.left > LOOK_AHEAD and LOOK_AHEAD or LOOK_END) or nil
+			local found = inSight(xs, ys, zs, left, idx, S.along, limit, zRef, px, py, sight, capAhead)
 			S.sightX, S.sightY = px, py
 			local hx, hy = px - (S.heldX or huge), py - (S.heldY or huge)
 			local held = at and at > S.along and (onPath or hx * hx + hy * hy < SIGHT_HOLD * SIGHT_HOLD)

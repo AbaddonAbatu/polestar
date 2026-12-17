@@ -1,0 +1,938 @@
+//! Stage 5 — 100% Polestar-owned 42-byte off-mesh links.
+//!
+//! Synthesizes clean off-mesh links after stripping all `.wrng` `art == 1` links:
+//! - Lifts from Polestar's `lifts.json` + `TransportAnimation.csv` / `Chokepoints`
+//! - Curated overrides from `data/navmesh-overrides.json` (rejecting any portal-pair overlap)
+//! - Safe one-way dry drops (`2.0..=14.57 yd`, `BEREICH_BODEN` landing, clear drop shaft,
+//!   chained-fall catch-ledge guard, savings filter `>= 15 yd`, Layer C0 telemetry veto, deduped)
+//! - Safe deep-water drops (`2.0..=50.0 yd`, `BEREICH_WASSER` landing)
+//! - Optional Layer B1/C1/C2 aggregate telemetry links
+
+use crate::cost::{attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, RUN_SPEED, SAFE_FALL};
+use crate::prune::{point_in_poly_2d, PruneBridge};
+use crate::telemetry::{MapTelemetry, VetoDrop};
+use crate::wrng::{border_edge_side, side_delta, RawTile, WrngContinent};
+use forge_nav::grid::cell_centre;
+use forge_nav::pack::chokepoints::{lift_rides, Choke};
+use rayon::prelude::*;
+use rustc_hash::{FxHashMap, FxHashSet};
+use serde::Deserialize;
+use serde_json::Value;
+use std::collections::VecDeque;
+use std::path::Path;
+
+/// Exact fixed byte length of one off-mesh record.
+pub const OFFMESH_RECORD_BYTES: usize = 42;
+
+/// One 42-byte continent off-mesh link.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OffMeshLink {
+	pub from_tx: i16,
+	pub from_ty: i16,
+	/// 1-based polygon index (`1..=np`) in tile `(from_tx, from_ty)`.
+	pub from_poly: u16,
+	pub to_tx: i16,
+	pub to_ty: i16,
+	/// 1-based polygon index (`1..=np`) in tile `(to_tx, to_ty)`.
+	pub to_poly: u16,
+	pub sx: f32,
+	pub sy: f32,
+	pub sz: f32,
+	pub ex: f32,
+	pub ey: f32,
+	pub ez: f32,
+	pub move_type: u8,
+	pub flags: u8,
+	pub extra_cost_half_yd: u16,
+	/// 1-based index into `PolestarNavChokepoints[map]`, or `0`.
+	pub chokepoint_idx: u16,
+}
+
+impl OffMeshLink {
+	#[inline]
+	pub fn from_tile_key(&self) -> u32 {
+		tile_key(self.from_tx as i32, self.from_ty as i32)
+	}
+	#[inline]
+	pub fn to_tile_key(&self) -> u32 {
+		tile_key(self.to_tx as i32, self.to_ty as i32)
+	}
+	#[inline]
+	pub fn is_bidir(&self) -> bool {
+		(self.flags & offmesh_flags::BIDIR) != 0
+	}
+	#[inline]
+	pub fn extra_cost_yards(&self) -> f64 {
+		self.extra_cost_half_yd as f64 * 0.5
+	}
+	#[inline]
+	pub fn dist_3d(&self) -> f64 {
+		let dx = (self.ex - self.sx) as f64;
+		let dy = (self.ey - self.sy) as f64;
+		let dz = (self.ez - self.sz) as f64;
+		(dx * dx + dy * dy + dz * dz).sqrt()
+	}
+}
+
+/// Encode off-mesh links into the exact 42-byte-per-record binary format.
+pub fn encode_offmesh(links: &[OffMeshLink]) -> Vec<u8> {
+	let mut out = Vec::with_capacity(links.len() * OFFMESH_RECORD_BYTES);
+	for l in links {
+		out.extend_from_slice(&l.from_tx.to_le_bytes());
+		out.extend_from_slice(&l.from_ty.to_le_bytes());
+		out.extend_from_slice(&l.from_poly.to_le_bytes());
+		out.extend_from_slice(&l.to_tx.to_le_bytes());
+		out.extend_from_slice(&l.to_ty.to_le_bytes());
+		out.extend_from_slice(&l.to_poly.to_le_bytes());
+		out.extend_from_slice(&l.sx.to_le_bytes());
+		out.extend_from_slice(&l.sy.to_le_bytes());
+		out.extend_from_slice(&l.sz.to_le_bytes());
+		out.extend_from_slice(&l.ex.to_le_bytes());
+		out.extend_from_slice(&l.ey.to_le_bytes());
+		out.extend_from_slice(&l.ez.to_le_bytes());
+		out.push(l.move_type);
+		out.push(l.flags);
+		out.extend_from_slice(&l.extra_cost_half_yd.to_le_bytes());
+		out.extend_from_slice(&l.chokepoint_idx.to_le_bytes());
+	}
+	debug_assert_eq!(out.len(), links.len() * OFFMESH_RECORD_BYTES);
+	out
+}
+
+/// Decode off-mesh links from the exact 42-byte-per-record binary format.
+pub fn decode_offmesh(raw: &[u8]) -> Result<Vec<OffMeshLink>, String> {
+	if !raw.len().is_multiple_of(OFFMESH_RECORD_BYTES) {
+		return Err(format!("offmesh: byte length {} is not a multiple of {OFFMESH_RECORD_BYTES}", raw.len()));
+	}
+	let n = raw.len() / OFFMESH_RECORD_BYTES;
+	let mut out = Vec::with_capacity(n);
+	for i in 0..n {
+		let b = &raw[i * OFFMESH_RECORD_BYTES..(i + 1) * OFFMESH_RECORD_BYTES];
+		let i16le = |o: usize| i16::from_le_bytes([b[o], b[o + 1]]);
+		let u16le = |o: usize| u16::from_le_bytes([b[o], b[o + 1]]);
+		let f32le = |o: usize| f32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]]);
+		out.push(OffMeshLink {
+			from_tx: i16le(0),
+			from_ty: i16le(2),
+			from_poly: u16le(4),
+			to_tx: i16le(6),
+			to_ty: i16le(8),
+			to_poly: u16le(10),
+			sx: f32le(12),
+			sy: f32le(16),
+			sz: f32le(20),
+			ex: f32le(24),
+			ey: f32le(28),
+			ez: f32le(32),
+			move_type: b[36],
+			flags: b[37],
+			extra_cost_half_yd: u16le(38),
+			chokepoint_idx: u16le(40),
+		});
+	}
+	Ok(out)
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct OverridesFile {
+	#[serde(default)]
+	pub version: u32,
+	#[serde(default)]
+	pub overrides: Vec<OverrideEntry>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct OverrideEntry {
+	pub id: String,
+	pub map: u32,
+	pub kind: String,
+	#[serde(default)]
+	pub bidir: bool,
+	pub from: [f64; 3],
+	pub to: [f64; 3],
+	#[serde(default)]
+	pub extra_cost: Option<f64>,
+}
+
+impl OverridesFile {
+	pub fn read(path: &Path) -> Result<Self, String> {
+		let bytes = std::fs::read(path).map_err(|e| format!("overrides: {}: {e}", path.display()))?;
+		serde_json::from_slice(&bytes).map_err(|e| format!("overrides: {}: {e}", path.display()))
+	}
+}
+
+/// Portal pair loaded from `data/forever/travel.json` so no off-mesh link can ever duplicate a portal.
+#[derive(Clone, Copy, Debug)]
+pub struct PortalPair {
+	pub map: u32,
+	pub a: [f64; 3],
+	pub b: [f64; 3],
+}
+
+/// Load same-continent portal pairs from `data/forever/travel.json`.
+pub fn load_portal_pairs(root: &Path, map_id: u32) -> Vec<PortalPair> {
+	let path = root.join("data/forever/travel.json");
+	let mut out = Vec::new();
+	if let Ok(bytes) = std::fs::read(&path) {
+		if let Ok(doc) = serde_json::from_slice::<Value>(&bytes) {
+			for p in doc["transit"]["portals"].as_array().into_iter().flatten() {
+				let pt = |v: &Value| -> Option<(u32, [f64; 3])> { Some((v["c"].as_u64()? as u32, [v["wx"].as_f64()?, v["wy"].as_f64()?, v["z"].as_f64().unwrap_or(0.0)])) };
+				if let (Some((ca, a)), Some((cb, b))) = (pt(&p["a"]), pt(&p["b"])) {
+					if ca == map_id && cb == map_id {
+						out.push(PortalPair { map: map_id, a, b });
+					}
+				}
+			}
+		}
+	}
+	// Hard-guard Stormwind Mage Tower portal endpoints even when travel.json is absent.
+	if map_id == 0 {
+		out.push(PortalPair { map: 0, a: [-9005.0, 860.5, 149.7], b: [-9006.5, 859.5, 29.9] });
+	}
+	out
+}
+
+fn near_portal_pair(portals: &[PortalPair], a: [f64; 3], b: [f64; 3]) -> bool {
+	let close = |p: [f64; 3], q: [f64; 3]| -> bool {
+		let dxy = ((p[0] - q[0]).powi(2) + (p[1] - q[1]).powi(2)).sqrt();
+		dxy <= 20.0 && (p[2] - q[2]).abs() <= 15.0
+	};
+	portals.iter().any(|pp| (close(a, pp.a) && close(b, pp.b)) || (close(a, pp.b) && close(b, pp.a)))
+}
+
+/// Lift specification read from `<grid>/lifts.json` + `TransportAnimation.csv`.
+#[derive(Clone, Debug)]
+pub struct LiftSpec {
+	pub id: String,
+	pub name: String,
+	pub a: [f64; 3],
+	pub b: [f64; 3],
+	pub ride_seconds: f64,
+}
+
+/// Load Polestar's clean lift specifications for `map_id`.
+pub fn load_lifts(grid_dir: Option<&Path>, area_table: Option<&Path>, map_id: u32) -> Vec<LiftSpec> {
+	let Some(gdir) = grid_dir else { return Vec::new() };
+	let lfile = gdir.join("lifts.json");
+	let Ok(bytes) = std::fs::read(&lfile) else { return Vec::new() };
+	let Ok(doc) = serde_json::from_slice::<Value>(&bytes) else { return Vec::new() };
+
+	let rides: FxHashMap<String, f64> = area_table.and_then(|at| std::fs::read_to_string(at.with_file_name("TransportAnimation.csv")).ok()).map(|csv| lift_rides(&csv)).unwrap_or_default();
+
+	let mut out = Vec::new();
+	for l in doc[map_id.to_string()].as_array().into_iter().flatten() {
+		let end_xyz = |v: &Value| -> Option<[f64; 3]> {
+			let col = v["col"].as_i64()?;
+			let row = v["row"].as_i64()?;
+			let k = v["k"].as_i64()?;
+			let z = v["z"].as_f64()?;
+			let (wx, wy) = cell_centre(col, row, k & 255, k >> 8);
+			Some([wx, wy, z])
+		};
+		let (Some(a), Some(b)) = (end_xyz(&l["a"]), end_xyz(&l["b"])) else { continue };
+		let id = l["id"].as_u64().map(|n| n.to_string()).or_else(|| l["id"].as_str().map(str::to_string)).unwrap_or_default();
+		let name = l["name"].as_str().unwrap_or("Lift").to_string();
+		let dz = (b[2] - a[2]).abs();
+		let ride_seconds = rides.get(&id).copied().unwrap_or_else(|| 15.0 + dz / 5.0);
+		out.push(LiftSpec { id, name, a, b, ride_seconds });
+	}
+	out
+}
+
+/// Collect pre-prune bridges (lifts + curated overrides) so connected-component pruning never severs them.
+pub fn collect_prune_bridges(root: &Path, grid_dir: Option<&Path>, area_table: Option<&Path>, overrides_path: Option<&Path>, map_id: u32) -> Vec<PruneBridge> {
+	let portals = load_portal_pairs(root, map_id);
+	let mut bridges = Vec::new();
+	for l in load_lifts(grid_dir, area_table, map_id) {
+		bridges.push(PruneBridge { a: l.a, b: l.b });
+	}
+	let ov_path = overrides_path.map(Path::to_path_buf).unwrap_or_else(|| root.join("data/navmesh-overrides.json"));
+	if let Ok(ov) = OverridesFile::read(&ov_path) {
+		for e in ov.overrides {
+			if e.map == map_id && !near_portal_pair(&portals, e.from, e.to) {
+				bridges.push(PruneBridge { a: e.from, b: e.to });
+			}
+		}
+	}
+	bridges
+}
+
+/// Snap a 3D world point to the closest polygon `(ti, pi, poly_z)` in `mesh`.
+pub fn snap_mesh_3d(mesh: &WrngContinent, wx: f64, wy: f64, wz: f64, max_xy: f64, max_dz: f64, area_filter: Option<u8>) -> Option<(usize, usize, [f64; 3])> {
+	let (tx0, ty0) = world_to_tile(mesh.orig_wx, mesh.orig_wy, wx - max_xy, wy - max_xy);
+	let (tx1, ty1) = world_to_tile(mesh.orig_wx, mesh.orig_wy, wx + max_xy, wy + max_xy);
+	let mut best: Option<(f64, usize, usize, [f64; 3])> = None;
+	for tx in tx0..=tx1 {
+		for ty in ty0..=ty1 {
+			let Some(&ti) = mesh.by_key.get(&tile_key(tx, ty)) else { continue };
+			let t = &mesh.tiles[ti];
+			for (pi, p) in t.polys.iter().enumerate() {
+				if let Some(af) = area_filter {
+					if p.area != af {
+						continue;
+					}
+				}
+				let c = t.poly_centroid(mesh.orig_wx, mesh.orig_wy, pi);
+				let dxy = ((c[0] - wx).powi(2) + (c[1] - wy).powi(2)).sqrt();
+				if dxy > max_xy + 25.0 {
+					continue;
+				}
+				let inside = point_in_poly_2d(t, mesh.orig_wx, mesh.orig_wy, pi, wx, wy);
+				if !inside && dxy > max_xy {
+					continue;
+				}
+				let dz = (c[2] - wz).abs();
+				if dz > max_dz {
+					continue;
+				}
+				let score = (if inside { 0.0 } else { dxy }) + dz * 2.5;
+				if best.is_none_or(|b| score < b.0) {
+					best = Some((score, ti, pi, c));
+				}
+			}
+		}
+	}
+	best.map(|b| (b.1, b.2, b.3))
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct OffMeshStats {
+	pub lifts: usize,
+	pub overrides: usize,
+	pub dry_drops: usize,
+	pub water_drops: usize,
+	pub telemetry_stitches: usize,
+	pub telemetry_drops: usize,
+	pub rejected_portal: usize,
+	pub rejected_veto: usize,
+	pub total: usize,
+}
+
+fn poly_area_2d(tile: &RawTile, orig_wx: f64, orig_wy: f64, pi: usize) -> f64 {
+	let p = &tile.polys[pi];
+	let v0 = tile.vert_world(orig_wx, orig_wy, p.verts[0]);
+	let mut a2 = 0.0;
+	for k in 1..p.verts.len() - 1 {
+		let v1 = tile.vert_world(orig_wx, orig_wy, p.verts[k]);
+		let v2 = tile.vert_world(orig_wx, orig_wy, p.verts[k + 1]);
+		a2 += crate::cost::cross2d(v0[0], v0[1], v1[0], v1[1], v2[0], v2[1]);
+	}
+	0.5 * a2.abs()
+}
+
+/// Check if a drop `(s -> e)` falls inside any Layer C0 fatal-fall veto region.
+fn is_vetoed(vetos: &[VetoDrop], s: [f64; 3], e: [f64; 3]) -> bool {
+	for v in vetos {
+		let r2 = v.radius * v.radius;
+		let ds = (s[0] - v.sx).powi(2) + (s[1] - v.sy).powi(2);
+		let de = (e[0] - v.ex).powi(2) + (e[1] - v.ey).powi(2);
+		if ds <= r2 && de <= r2 && (s[2] - v.sz).abs() <= 6.0 && (e[2] - v.ez).abs() <= 6.0 {
+			return true;
+		}
+	}
+	false
+}
+
+/// Verify no intervening polygon blocks the parabolic drop shaft from `s` to `e`.
+fn drop_shaft_clear(mesh: &WrngContinent, s: [f64; 3], e: [f64; 3], src_ti: usize, src_pi: usize, dst_ti: usize, dst_pi: usize) -> bool {
+	for step in 1..=3 {
+		let t = step as f64 / 4.0;
+		let px = s[0] + (e[0] - s[0]) * t;
+		let py = s[1] + (e[1] - s[1]) * t;
+		// Parabolic trajectory Z (approximate downward fall curve).
+		let pz = s[2] + (e[2] - s[2]) * (t * t);
+		let (tx, ty) = world_to_tile(mesh.orig_wx, mesh.orig_wy, px, py);
+		let Some(&ti) = mesh.by_key.get(&tile_key(tx, ty)) else { continue };
+		let tile = &mesh.tiles[ti];
+		for pi in 0..tile.polys.len() {
+			if (ti == src_ti && pi == src_pi) || (ti == dst_ti && pi == dst_pi) {
+				continue;
+			}
+			if !point_in_poly_2d(tile, mesh.orig_wx, mesh.orig_wy, pi, px, py) {
+				continue;
+			}
+			let cz = tile.poly_centroid(mesh.orig_wx, mesh.orig_wy, pi)[2];
+			// Obstructing floor/ceiling intersecting the 1.6 yd player height along the drop shaft.
+			if cz > e[2] + 1.2 && cz < s[2] + 1.6 && (cz - pz).abs() < 2.2 {
+				return false;
+			}
+		}
+	}
+	true
+}
+
+/// Bounded local walk BFS checking whether `(src_ti, src_pi)` already walks to `(dst_ti, dst_pi)` within `max_dist`.
+fn has_short_walk(mesh: &WrngContinent, internal_adj: &[Vec<Vec<u16>>], src_ti: usize, src_pi: usize, dst_ti: usize, dst_pi: usize, max_dist: f64) -> bool {
+	if src_ti == dst_ti && src_pi == dst_pi {
+		return true;
+	}
+	let mut vis: FxHashMap<(usize, usize), f64> = FxHashMap::default();
+	let mut q: VecDeque<(usize, usize, f64)> = VecDeque::new();
+	vis.insert((src_ti, src_pi), 0.0);
+	q.push_back((src_ti, src_pi, 0.0));
+	let mut pops = 0usize;
+	while let Some((ti, pi, d)) = q.pop_front() {
+		pops += 1;
+		if pops > 320 {
+			break;
+		}
+		let c = mesh.tiles[ti].poly_centroid(mesh.orig_wx, mesh.orig_wy, pi);
+		// Internal neighbors.
+		for &npi_u16 in &internal_adj[ti][pi] {
+			let npi = npi_u16 as usize;
+			let nc = mesh.tiles[ti].poly_centroid(mesh.orig_wx, mesh.orig_wy, npi);
+			let nd = d + ((nc[0] - c[0]).powi(2) + (nc[1] - c[1]).powi(2) + (nc[2] - c[2]).powi(2)).sqrt();
+			if nd > max_dist {
+				continue;
+			}
+			if ti == dst_ti && npi == dst_pi {
+				return true;
+			}
+			if vis.get(&(ti, npi)).is_none_or(|&old| nd + 0.25 < old) {
+				vis.insert((ti, npi), nd);
+				q.push_back((ti, npi, nd));
+			}
+		}
+		// Cross-tile neighbors (only if close to border).
+		let tile = &mesh.tiles[ti];
+		let poly = &tile.polys[pi];
+		for e in 0..poly.verts.len() {
+			let va = tile.verts[poly.verts[e] as usize];
+			let vb = tile.verts[poly.verts[(e + 1) % poly.verts.len()] as usize];
+			let Some((side, lo, hi)) = border_edge_side(va, vb) else { continue };
+			let Some((dtx, dty)) = side_delta(side) else { continue };
+			let Some(&nti) = mesh.by_key.get(&tile_key(tile.tx + dtx, tile.ty + dty)) else { continue };
+			let nt = &mesh.tiles[nti];
+			let ez = 0.5 * (tile.vert_world(mesh.orig_wx, mesh.orig_wy, poly.verts[e])[2] + tile.vert_world(mesh.orig_wx, mesh.orig_wy, poly.verts[(e + 1) % poly.verts.len()])[2]);
+			for npi in 0..nt.polys.len() {
+				let nc = nt.poly_centroid(mesh.orig_wx, mesh.orig_wy, npi);
+				if (nc[2] - ez).abs() > 3.5 {
+					continue;
+				}
+				let dxy = ((nc[0] - c[0]).powi(2) + (nc[1] - c[1]).powi(2)).sqrt();
+				if dxy > 25.0 {
+					continue;
+				}
+				// Verify edge overlap on opposite side.
+				let npoly = &nt.polys[npi];
+				let opp = crate::wrng::opposite_side(side);
+				let touches = (0..npoly.verts.len()).any(|ne| {
+					let na = nt.verts[npoly.verts[ne] as usize];
+					let nb = nt.verts[npoly.verts[(ne + 1) % npoly.verts.len()] as usize];
+					border_edge_side(na, nb).is_some_and(|(os, olo, ohi)| os == opp && ohi > lo && hi > olo)
+				});
+				if !touches {
+					continue;
+				}
+				let nd = d + (dxy * dxy + (nc[2] - c[2]).powi(2)).sqrt();
+				if nd > max_dist {
+					continue;
+				}
+				if nti == dst_ti && npi == dst_pi {
+					return true;
+				}
+				if vis.get(&(nti, npi)).is_none_or(|&old| nd + 0.25 < old) {
+					vis.insert((nti, npi), nd);
+					q.push_back((nti, npi, nd));
+				}
+			}
+		}
+	}
+	false
+}
+
+/// Build internal adjacency list per tile (for drop synthesis and catch-ledge area checks).
+fn build_internal_adj(mesh: &WrngContinent) -> Vec<Vec<Vec<u16>>> {
+	mesh.tiles
+		.par_iter()
+		.map(|t| {
+			let np = t.polys.len();
+			let mut half: FxHashMap<(u16, u16), usize> = FxHashMap::with_capacity_and_hasher(np * 4, Default::default());
+			for (pi, p) in t.polys.iter().enumerate() {
+				let n = p.verts.len();
+				for e in 0..n {
+					half.entry((p.verts[e], p.verts[(e + 1) % n])).or_insert(pi);
+				}
+			}
+			let mut adj = vec![Vec::new(); np];
+			for (pi, p) in t.polys.iter().enumerate() {
+				let n = p.verts.len();
+				for e in 0..n {
+					if let Some(&nbr) = half.get(&(p.verts[(e + 1) % n], p.verts[e])) {
+						if nbr != pi {
+							adj[pi].push(nbr as u16);
+						}
+					}
+				}
+			}
+			adj
+		})
+		.collect()
+}
+
+/// Check if landing polygon `(ti, pi)` sits on a tiny `< 100 yd^2` catch-ledge (for chained-fall protection).
+fn ledge_area_under_100(mesh: &WrngContinent, internal_adj: &[Vec<Vec<u16>>], ti: usize, pi: usize) -> bool {
+	let mut area = 0.0;
+	let mut vis: FxHashSet<usize> = FxHashSet::default();
+	let mut q: VecDeque<usize> = VecDeque::new();
+	vis.insert(pi);
+	q.push_back(pi);
+	let t = &mesh.tiles[ti];
+	while let Some(u) = q.pop_front() {
+		area += poly_area_2d(t, mesh.orig_wx, mesh.orig_wy, u);
+		if area >= 100.0 {
+			return false;
+		}
+		// If ledge touches a tile border, assume it continues into neighbor tile (not a tiny isolated shelf).
+		let p = &t.polys[u];
+		for e in 0..p.verts.len() {
+			if border_edge_side(t.verts[p.verts[e] as usize], t.verts[p.verts[(e + 1) % p.verts.len()] as usize]).is_some() {
+				return false;
+			}
+		}
+		for &v in &internal_adj[ti][u] {
+			if vis.insert(v as usize) {
+				q.push_back(v as usize);
+			}
+		}
+	}
+	area < 100.0
+}
+
+/// Synthesize all 100% Polestar-owned off-mesh links for `mesh` (which must already be in final BFS poly order!).
+pub fn build_offmesh(
+	mesh: &mut WrngContinent,
+	root: &Path,
+	grid_dir: Option<&Path>,
+	area_table: Option<&Path>,
+	overrides_path: Option<&Path>,
+	chokepoints: &[Choke],
+	telemetry: Option<&MapTelemetry>,
+	synthesize_drops: bool,
+) -> Result<(Vec<OffMeshLink>, OffMeshStats), String> {
+	let map_id = mesh.map_id;
+	let portals = load_portal_pairs(root, map_id);
+	let vetos: &[VetoDrop] = telemetry.map_or(&[], |t| t.veto_drops.as_slice());
+
+	let mut links: Vec<OffMeshLink> = Vec::new();
+	let mut stats = OffMeshStats::default();
+
+	// 1. Lifts from lifts.json + TransportAnimation.csv, matched to PolestarNavChokepoints[map].
+	for l in load_lifts(grid_dir, area_table, map_id) {
+		let sa = snap_mesh_3d(mesh, l.a[0], l.a[1], l.a[2], 12.0, 6.0, None).or_else(|| snap_mesh_3d(mesh, l.a[0], l.a[1], l.a[2], 20.0, 12.0, None));
+		let sb = snap_mesh_3d(mesh, l.b[0], l.b[1], l.b[2], 12.0, 6.0, None).or_else(|| snap_mesh_3d(mesh, l.b[0], l.b[1], l.b[2], 20.0, 12.0, None));
+		let (Some((ta, pa, ca)), Some((tb, pb, cb))) = (sa, sb) else { continue };
+		// Match bottom landing to its 1-based chokepoint index (if present).
+		let bottom = if l.a[2] <= l.b[2] { l.a } else { l.b };
+		let choke_idx = chokepoints
+			.iter()
+			.enumerate()
+			.filter(|(_, ch)| ch.kind == "lift")
+			.min_by(|(_, c1), (_, c2)| {
+				let dz1 = c1.z.map_or(100.0, |z| (z - bottom[2]).abs());
+				let dz2 = c2.z.map_or(100.0, |z| (z - bottom[2]).abs());
+				let d1 = ((c1.wx - bottom[0]).powi(2) + (c1.wy - bottom[1]).powi(2)).sqrt() + dz1 * 2.0;
+				let d2 = ((c2.wx - bottom[0]).powi(2) + (c2.wy - bottom[1]).powi(2)).sqrt() + dz2 * 2.0;
+				d1.total_cmp(&d2)
+			})
+			.filter(|(_, ch)| ((ch.wx - bottom[0]).powi(2) + (ch.wy - bottom[1]).powi(2)).sqrt() <= 15.0 && ch.z.is_some_and(|z| (z - bottom[2]).abs() <= 6.0))
+			.map_or(0u16, |(idx, _)| (idx + 1) as u16);
+
+		let extra_yd = (l.ride_seconds * RUN_SPEED).clamp(0.0, 32767.0);
+		links.push(OffMeshLink {
+			from_tx: mesh.tiles[ta].tx as i16,
+			from_ty: mesh.tiles[ta].ty as i16,
+			from_poly: (pa + 1) as u16,
+			to_tx: mesh.tiles[tb].tx as i16,
+			to_ty: mesh.tiles[tb].ty as i16,
+			to_poly: (pb + 1) as u16,
+			sx: ca[0] as f32,
+			sy: ca[1] as f32,
+			sz: ca[2] as f32,
+			ex: cb[0] as f32,
+			ey: cb[1] as f32,
+			ez: cb[2] as f32,
+			move_type: move_type::LIFT,
+			flags: offmesh_flags::BIDIR | offmesh_flags::EMPIRICAL_VERIFIED,
+			extra_cost_half_yd: (extra_yd * 2.0).round() as u16,
+			chokepoint_idx: choke_idx,
+		});
+		stats.lifts += 1;
+	}
+
+	// 2. Curated overrides from data/navmesh-overrides.json (with strict portal-exclusion guard).
+	let ov_path = overrides_path.map(Path::to_path_buf).unwrap_or_else(|| root.join("data/navmesh-overrides.json"));
+	if ov_path.is_file() {
+		let ov = OverridesFile::read(&ov_path)?;
+		for e in ov.overrides {
+			if e.map != map_id {
+				continue;
+			}
+			if near_portal_pair(&portals, e.from, e.to) {
+				stats.rejected_portal += 1;
+				continue;
+			}
+			let sa = snap_mesh_3d(mesh, e.from[0], e.from[1], e.from[2], 12.0, 6.0, None).or_else(|| snap_mesh_3d(mesh, e.from[0], e.from[1], e.from[2], 25.0, 12.0, None));
+			let sb = snap_mesh_3d(mesh, e.to[0], e.to[1], e.to[2], 12.0, 6.0, None).or_else(|| snap_mesh_3d(mesh, e.to[0], e.to[1], e.to[2], 25.0, 12.0, None));
+			let (Some((ta, pa, ca)), Some((tb, pb, cb))) = (sa, sb) else { continue };
+			let (mt, default_extra, mut fl) = match e.kind.as_str() {
+				"stitch" => (move_type::STITCH, 0.0, offmesh_flags::EMPIRICAL_VERIFIED),
+				"climb" => {
+					let d3 = ((cb[0] - ca[0]).powi(2) + (cb[1] - ca[1]).powi(2) + (cb[2] - ca[2]).powi(2)).sqrt();
+					(move_type::CLIMB, d3 * 2.0, offmesh_flags::EMPIRICAL_VERIFIED)
+				}
+				"dive" => (move_type::DIVE, 0.0, offmesh_flags::EMPIRICAL_VERIFIED),
+				"drop" => {
+					let dz = (ca[2] - cb[2]).max(0.0);
+					let mut f = offmesh_flags::EMPIRICAL_VERIFIED;
+					if dz <= FALL_COMFORT_FREE {
+						f |= offmesh_flags::COMFORT_FREE;
+					}
+					(move_type::DROP, drop_extra_cost_yards(dz, false, false), f)
+				}
+				"drop_water" => {
+					let dz = (ca[2] - cb[2]).max(0.0);
+					let mut f = offmesh_flags::EMPIRICAL_VERIFIED;
+					if dz <= FALL_COMFORT_FREE {
+						f |= offmesh_flags::COMFORT_FREE;
+					}
+					(move_type::DROP_WATER, drop_extra_cost_yards(dz, true, false), f)
+				}
+				"drop_crowd" => {
+					let dz = (ca[2] - cb[2]).max(0.0);
+					(move_type::DROP_CROWD, drop_extra_cost_yards(dz, false, true), offmesh_flags::EMPIRICAL_VERIFIED)
+				}
+				_ => continue,
+			};
+			if e.bidir {
+				fl |= offmesh_flags::BIDIR;
+			}
+			let extra = e.extra_cost.unwrap_or(default_extra).clamp(0.0, 32767.0);
+			links.push(OffMeshLink {
+				from_tx: mesh.tiles[ta].tx as i16,
+				from_ty: mesh.tiles[ta].ty as i16,
+				from_poly: (pa + 1) as u16,
+				to_tx: mesh.tiles[tb].tx as i16,
+				to_ty: mesh.tiles[tb].ty as i16,
+				to_poly: (pb + 1) as u16,
+				sx: ca[0] as f32,
+				sy: ca[1] as f32,
+				sz: ca[2] as f32,
+				ex: cb[0] as f32,
+				ey: cb[1] as f32,
+				ez: cb[2] as f32,
+				move_type: mt,
+				flags: fl,
+				extra_cost_half_yd: (extra * 2.0).round() as u16,
+				chokepoint_idx: 0,
+			});
+			stats.overrides += 1;
+		}
+	}
+
+	// 3. Optional Layer B1/C1/C2 aggregate telemetry links.
+	if let Some(tel) = telemetry {
+		for st in &tel.stitches {
+			let a = [st.sx, st.sy, st.sz];
+			let b = [st.ex, st.ey, st.ez];
+			if near_portal_pair(&portals, a, b) {
+				stats.rejected_portal += 1;
+				continue;
+			}
+			if let (Some((ta, pa, ca)), Some((tb, pb, cb))) = (snap_mesh_3d(mesh, a[0], a[1], a[2], 8.0, 4.0, None), snap_mesh_3d(mesh, b[0], b[1], b[2], 8.0, 4.0, None)) {
+				if ta == tb && pa == pb {
+					continue;
+				}
+				let d3 = ((cb[0] - ca[0]).powi(2) + (cb[1] - ca[1]).powi(2) + (cb[2] - ca[2]).powi(2)).sqrt();
+				let extra = ((st.cost_factor.max(1.0) - 1.0) * d3).clamp(0.0, 32767.0);
+				links.push(OffMeshLink {
+					from_tx: mesh.tiles[ta].tx as i16,
+					from_ty: mesh.tiles[ta].ty as i16,
+					from_poly: (pa + 1) as u16,
+					to_tx: mesh.tiles[tb].tx as i16,
+					to_ty: mesh.tiles[tb].ty as i16,
+					to_poly: (pb + 1) as u16,
+					sx: ca[0] as f32,
+					sy: ca[1] as f32,
+					sz: ca[2] as f32,
+					ex: cb[0] as f32,
+					ey: cb[1] as f32,
+					ez: cb[2] as f32,
+					move_type: move_type::STITCH,
+					flags: offmesh_flags::BIDIR | offmesh_flags::EMPIRICAL_VERIFIED,
+					extra_cost_half_yd: (extra * 2.0).round() as u16,
+					chokepoint_idx: 0,
+				});
+				stats.telemetry_stitches += 1;
+			}
+		}
+
+		for vd in &tel.verified_drops {
+			let a = [vd.sx, vd.sy, vd.sz];
+			let b = [vd.ex, vd.ey, vd.ez];
+			if near_portal_pair(&portals, a, b) {
+				stats.rejected_portal += 1;
+				continue;
+			}
+			if is_vetoed(vetos, a, b) {
+				stats.rejected_veto += 1;
+				continue;
+			}
+			let dz = a[2] - b[2];
+			if dz < 2.0 {
+				continue;
+			}
+			let (mt, max_h, area_f, include_dmg) = match vd.kind.as_str() {
+				"safe" => (move_type::DROP, SAFE_FALL, Some(wrng_area::BODEN), false),
+				"water" => (move_type::DROP_WATER, FALL_MAX_WATER, Some(wrng_area::WASSER), false),
+				"crowd" => (move_type::DROP_CROWD, FALL_MAX, Some(wrng_area::BODEN), true),
+				_ => continue,
+			};
+			if dz > max_h {
+				continue;
+			}
+			if let (Some((ta, pa, ca)), Some((tb, pb, cb))) = (snap_mesh_3d(mesh, a[0], a[1], a[2], 6.0, 4.0, Some(wrng_area::BODEN)), snap_mesh_3d(mesh, b[0], b[1], b[2], 6.0, 4.0, area_f)) {
+				if ta == tb && pa == pb {
+					continue;
+				}
+				let mut fl = offmesh_flags::EMPIRICAL_VERIFIED;
+				if dz <= FALL_COMFORT_FREE {
+					fl |= offmesh_flags::COMFORT_FREE;
+				}
+				let extra = drop_extra_cost_yards(dz, mt == move_type::DROP_WATER, include_dmg).clamp(0.0, 32767.0);
+				links.push(OffMeshLink {
+					from_tx: mesh.tiles[ta].tx as i16,
+					from_ty: mesh.tiles[ta].ty as i16,
+					from_poly: (pa + 1) as u16,
+					to_tx: mesh.tiles[tb].tx as i16,
+					to_ty: mesh.tiles[tb].ty as i16,
+					to_poly: (pb + 1) as u16,
+					sx: ca[0] as f32,
+					sy: ca[1] as f32,
+					sz: ca[2] as f32,
+					ex: cb[0] as f32,
+					ey: cb[1] as f32,
+					ez: cb[2] as f32,
+					move_type: mt,
+					flags: fl,
+					extra_cost_half_yd: (extra * 2.0).round() as u16,
+					chokepoint_idx: 0,
+				});
+				stats.telemetry_drops += 1;
+			}
+		}
+	}
+
+	// 4. Safe one-way dry drops (2.0..=14.57 yd) and deep-water drops (2.0..=50.0 yd), parallel across tiles.
+	if synthesize_drops {
+		let internal_adj = build_internal_adj(mesh);
+		let mesh_ref: &WrngContinent = mesh;
+
+		let cand_drops: Vec<(OffMeshLink, bool, bool)> = (0..mesh_ref.tiles.len())
+			.into_par_iter()
+			.flat_map_iter(|ti| {
+				let tile = &mesh_ref.tiles[ti];
+				let mut local_out: Vec<(OffMeshLink, bool, bool)> = Vec::new();
+				let np = tile.polys.len();
+				let mut half: FxHashSet<(u16, u16)> = FxHashSet::with_capacity_and_hasher(np * 4, Default::default());
+				for p in &tile.polys {
+					let n = p.verts.len();
+					for e in 0..n {
+						half.insert((p.verts[e], p.verts[(e + 1) % n]));
+					}
+				}
+
+				for (pi, p) in tile.polys.iter().enumerate() {
+					// Takeoff only from outdoor dry walkable BODEN polygons.
+					if p.area != wrng_area::BODEN || (p.attr & attr::COVERED_ROOF) != 0 {
+						continue;
+					}
+					let n = p.verts.len();
+					for e in 0..n {
+						let va = p.verts[e];
+						let vb = p.verts[(e + 1) % n];
+						// Skip internal shared edges and tile-border edges (tile-border drops are caught from interior or neighbor).
+						if half.contains(&(vb, va)) {
+							continue;
+						}
+						if border_edge_side(tile.verts[va as usize], tile.verts[vb as usize]).is_some() {
+							continue;
+						}
+						let wa = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, va);
+						let wb = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, vb);
+						let dx = wb[0] - wa[0];
+						let dy = wb[1] - wa[1];
+						let elen = (dx * dx + dy * dy).sqrt();
+						if elen < 1.2 {
+							continue;
+						}
+						// CCW polygon -> interior is LEFT (-dy, dx), outward is RIGHT (dy, -dx).
+						let nx = dy / elen;
+						let ny = -dx / elen;
+						let mx = 0.5 * (wa[0] + wb[0]);
+						let my = 0.5 * (wa[1] + wb[1]);
+						let mz = 0.5 * (wa[2] + wb[2]);
+
+						// Probe outward distances for a landing polygon.
+						let mut best_cand: Option<(f64, usize, usize, [f64; 3], bool)> = None;
+						for dist in [2.0f64, 4.0, 6.5] {
+							let px = mx + nx * dist;
+							let py = my + ny * dist;
+							let (ntx, nty) = world_to_tile(mesh_ref.orig_wx, mesh_ref.orig_wy, px, py);
+							let Some(&nti) = mesh_ref.by_key.get(&tile_key(ntx, nty)) else { continue };
+							let nt = &mesh_ref.tiles[nti];
+							for (npi, npoly) in nt.polys.iter().enumerate() {
+								if nti == ti && npi == pi {
+									continue;
+								}
+								if npoly.area != wrng_area::BODEN && npoly.area != wrng_area::WASSER {
+									continue;
+								}
+								if !point_in_poly_2d(nt, mesh_ref.orig_wx, mesh_ref.orig_wy, npi, px, py) {
+									continue;
+								}
+								let lz = nt.poly_centroid(mesh_ref.orig_wx, mesh_ref.orig_wy, npi)[2];
+								let dz = mz - lz;
+								let is_water = npoly.area == wrng_area::WASSER;
+								let min_h = if is_water { 2.5 } else { 3.0 };
+								let max_h = if is_water { FALL_MAX_WATER } else { SAFE_FALL };
+								if dz < min_h || dz > max_h {
+									continue;
+								}
+								if best_cand.is_none_or(|b| dz < b.0) {
+									best_cand = Some((dz, nti, npi, [px, py, lz], is_water));
+								}
+							}
+							if best_cand.is_some() {
+								break;
+							}
+						}
+
+						let Some((dz, nti, npi, land_pt, is_water)) = best_cand else { continue };
+						let start_pt = [mx, my, mz];
+						if near_portal_pair(&portals, start_pt, land_pt) {
+							continue;
+						}
+						if is_vetoed(vetos, start_pt, land_pt) {
+							continue;
+						}
+						if !drop_shaft_clear(mesh_ref, start_pt, land_pt, ti, pi, nti, npi) {
+							continue;
+						}
+
+						let dxy = ((land_pt[0] - mx).powi(2) + (land_pt[1] - my).powi(2)).sqrt();
+						let extra = drop_extra_cost_yards(dz, is_water, false);
+						let drop_cost = dxy + extra;
+						// Savings filter: only emit if walking takes at least 25 yd longer than drop.
+						if has_short_walk(mesh_ref, &internal_adj, ti, pi, nti, npi, drop_cost + 25.0) {
+							continue;
+						}
+
+						let mut fl = 0u8;
+						if dz <= FALL_COMFORT_FREE {
+							fl |= offmesh_flags::COMFORT_FREE;
+						}
+						let is_small_ledge = !is_water && ledge_area_under_100(mesh_ref, &internal_adj, nti, npi);
+						local_out.push((
+							OffMeshLink {
+								from_tx: tile.tx as i16,
+								from_ty: tile.ty as i16,
+								from_poly: (pi + 1) as u16,
+								to_tx: mesh_ref.tiles[nti].tx as i16,
+								to_ty: mesh_ref.tiles[nti].ty as i16,
+								to_poly: (npi + 1) as u16,
+								sx: mx as f32,
+								sy: my as f32,
+								sz: mz as f32,
+								ex: land_pt[0] as f32,
+								ey: land_pt[1] as f32,
+								ez: land_pt[2] as f32,
+								move_type: if is_water { move_type::DROP_WATER } else { move_type::DROP },
+								flags: fl,
+								extra_cost_half_yd: (extra.clamp(0.0, 32767.0) * 2.0).round() as u16,
+								chokepoint_idx: 0,
+							},
+							is_water,
+							is_small_ledge,
+						));
+					}
+				}
+				local_out
+			})
+			.collect();
+
+		// Chained-fall catch-ledge guard: compute min outgoing drop height per (from_tile, from_poly)
+		// and reject any drop onto a <100 yd^2 catch-ledge whose sum(dz) would exceed SAFE_FALL.
+		let mut min_out_drop: FxHashMap<(u32, u16), f64> = FxHashMap::default();
+		for (l, is_water, _) in &cand_drops {
+			if !is_water {
+				let dz = (l.sz - l.ez) as f64;
+				let k = (l.from_tile_key(), l.from_poly);
+				min_out_drop.entry(k).and_modify(|m| *m = m.min(dz)).or_insert(dz);
+			}
+		}
+
+		// Spatial deduplication along cliff rims (20 yd buckets on (from_cell, to_cell), keeping lowest dz).
+		let mut dedup: FxHashMap<(i32, i32, i32, i32, i32, u8), (f64, OffMeshLink)> = FxHashMap::default();
+		for (l, is_water, is_small_ledge) in cand_drops {
+			let dz = (l.sz - l.ez) as f64;
+			if is_small_ledge {
+				if let Some(&next_dz) = min_out_drop.get(&(l.to_tile_key(), l.to_poly)) {
+					if dz + next_dz > SAFE_FALL {
+						continue;
+					}
+				}
+			}
+			let key = (
+				(l.sx as f64 / 20.0).floor() as i32,
+				(l.sy as f64 / 20.0).floor() as i32,
+				(l.ex as f64 / 20.0).floor() as i32,
+				(l.ey as f64 / 20.0).floor() as i32,
+				(l.sz as f64 / 8.0).floor() as i32,
+				if is_water { 1 } else { 0 },
+			);
+			match dedup.get_mut(&key) {
+				Some(existing) => {
+					if dz < existing.0 {
+						*existing = (dz, l);
+					}
+				}
+				None => {
+					dedup.insert(key, (dz, l));
+				}
+			}
+		}
+
+		let mut kept_drops: Vec<OffMeshLink> = dedup.into_values().map(|(_, l)| l).collect();
+		kept_drops.sort_by(|a, b| {
+			a.from_tx.cmp(&b.from_tx).then(a.from_ty.cmp(&b.from_ty)).then(a.from_poly.cmp(&b.from_poly)).then(a.to_tx.cmp(&b.to_tx)).then(a.to_ty.cmp(&b.to_ty)).then(a.to_poly.cmp(&b.to_poly))
+		});
+		for l in kept_drops {
+			if l.move_type == move_type::DROP_WATER {
+				stats.water_drops += 1;
+			} else {
+				stats.dry_drops += 1;
+			}
+			links.push(l);
+		}
+	}
+
+	// Deterministic sort by (from_tile_key, from_poly, move_type, to_tile_key, to_poly) so the Lua
+	// runtime can binary-search forward off-mesh links in O(log N) directly on the raw binary string
+	// with zero continent-wide hash-of-table allocations.
+	links.sort_by(|a, b| {
+		a.from_tile_key().cmp(&b.from_tile_key()).then(a.from_poly.cmp(&b.from_poly)).then(a.move_type.cmp(&b.move_type)).then(a.to_tile_key().cmp(&b.to_tile_key())).then(a.to_poly.cmp(&b.to_poly))
+	});
+
+	for l in &links {
+		if let Some(&ti) = mesh.by_key.get(&l.from_tile_key()) {
+			mesh.tiles[ti].has_offmesh = true;
+		}
+		if let Some(&ti) = mesh.by_key.get(&l.to_tile_key()) {
+			mesh.tiles[ti].has_offmesh = true;
+		}
+	}
+
+	stats.total = links.len();
+	Ok((links, stats))
+}

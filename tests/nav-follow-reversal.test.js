@@ -349,3 +349,17 @@ test('on-path open-ground lookahead reaches up to 70 yd on straights while stopp
 	assert.ok(Math.abs(farAim[0]) < 0.1 && farAim[1] <= -69.9, `aims 70 yd straight to the corner (${farAim})`);
 	assert.ok(Math.abs(cornerAim[0]) < 0.1 && cornerAim[1] <= -69.9 && cornerAim[1] >= -70.1, `stops at the 90-deg corner instead of cutting across (${cornerAim})`);
 });
+
+test('on-path lookahead tapers from 70 yd to 40 yd inside the final 70 yd so a blocked endpoint does not stop short', () => {
+	const [ax, ay] = follow(`
+		-- Straight path of 100 yd where the final 8 yd (x > 92) is inside a blocked cave mouth.
+		local xs, ys, zs = {0, 75, 100}, {0, 0, 0}, {0, 0, 0}
+		local sight = function(_, _, x) return x <= 92 end
+		local aim = path(xs, ys, zs, nil, true, sight)
+		-- At x = 50 (50 yd left, between LOOK_END=40 and LOOK_AHEAD=70), cap must be 50+40=90 (visible!),
+		-- not 50+70=120 overshooting the blocked endpoint x=100 and falling back to vertex x=75.
+		emit({ aim(50, 0) })
+	`);
+	assert.ok(ax >= 89.5 && ax <= 90.5, `aims smoothly to x=90 along the approach instead of stopping at x=75 (${ax}, ${ay})`);
+	assert.ok(Math.abs(ay) < 0.01, `stays on path (${ay})`);
+});

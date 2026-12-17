@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
 
-use forge_addontest::run::{addons_dir, toc_files};
+use forge_addontest::run::{addon_dir, nav_addons_dir, toc_files};
 use forge_addontest::{emitted, text, Addon, RunAddon};
 use regex::Regex;
 use serde_json::json;
@@ -16,13 +16,13 @@ use serde_json::json;
 const T: f64 = 1600.0 / 3.0;
 
 fn nav() -> PathBuf {
-	addons_dir().join("Polestar_Nav")
+	nav_addons_dir().join("Polestar_Nav")
 }
 
 // Where a map's part files are: its part addon (maps format 5: Polestar_Nav_EK, _Kalimdor) or Polestar_Nav/Nav.
 fn parts_dir(map: i32) -> (PathBuf, Option<&'static str>) {
-	match forge_nav::pack::part_of(map as u32).filter(|p| addons_dir().join(p).is_dir()) {
-		Some(p) => (addons_dir().join(p), Some(p)),
+	match forge_nav::pack::part_of(map as u32).filter(|p| nav_addons_dir().join(p).is_dir()) {
+		Some(p) => (nav_addons_dir().join(p), Some(p)),
 		None => (nav().join("Nav"), None),
 	}
 }
@@ -65,7 +65,7 @@ fn middle_part(map: i32) -> Option<String> {
 
 // An addon's files without `drop`, relative to its folder.
 fn without(addon: &str, drop: &str) -> Vec<String> {
-	let dir = addons_dir().join(addon);
+	let dir = addon_dir(addon);
 	toc_files(addon).unwrap().iter().filter(|f| f.file_name().map(|n| n.to_string_lossy() != drop).unwrap_or(true)).map(|f| f.strip_prefix(&dir).unwrap().to_string_lossy().into_owned()).collect()
 }
 
