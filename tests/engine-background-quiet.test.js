@@ -582,9 +582,9 @@ E.OpenTab("test/bg-unlearned-prof", false)
 stub.advance(10)
 local calls = 0
 local orig = Polestar.Compat.GetSkillRank
-Polestar.Compat.GetSkillRank = function(...)
-	calls = calls + 1
-	return orig(...)
+Polestar.Compat.GetSkillRank = function(sk, ...)
+	if sk == 356 then calls = calls + 1 end
+	return orig(sk, ...)
 end
 w.progress(7777, 1, 2)
 stub.fire("QUEST_WATCH_UPDATE", 7777)
