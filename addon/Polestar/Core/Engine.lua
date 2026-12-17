@@ -3462,7 +3462,7 @@ local function isProfessionTrain(goal)
 	return goal.t == "train" and (goal.skillLine or goal.skill) and rankCap(goal) and supports("skill")
 end
 
-local function currencyItemOwned(goal, C)
+function Own.currencyItemOwned(goal, C)
 	if not goal.forItem then return false end
 	C = C or Compat()
 	return (C.GetItemCount(goal.forItem, true) or 0) > 0 or C.IsItemEquipped(goal.forItem) == true
@@ -3477,7 +3477,7 @@ local function isManual(goal)
 	if t == "skill" then return not supports("skill") end
 	if t == "learn" then return not supports("spell") end
 	if t == "rep" then return not supports("faction") end
-	if t == "currency" then return not currencyItemOwned(goal, C) and C.GetCurrencyInfo(goal.currency) == nil end
+	if t == "currency" then return not Own.currencyItemOwned(goal, C) and C.GetCurrencyInfo(goal.currency) == nil end
 	if t == "pvprank" then return C.GetPvPRank() == nil end
 	if t == "buff" then return not supports("aura") end
 	if t == "equip" then return not supports("equipment") end
@@ -6677,7 +6677,7 @@ function Own.goalDoneLive(s, g, goal)
 	elseif t == "money" then
 		return C.GetMoney() >= (goal.money or 0)
 	elseif t == "currency" then
-		if currencyItemOwned(goal, C) then return true end
+		if Own.currencyItemOwned(goal, C) then return true end
 		local amount = C.GetCurrencyInfo(goal.currency)
 		if amount == nil then return false end
 		local target = goal.amount or 0
@@ -8000,7 +8000,7 @@ local function latchInStep(s, live)
 		-- reads done for a quest not taken yet (Own.abandonedByGuide). So does a
 		-- deposit: the item not in the bags yet is not an item put in the bank.
 		-- An item fetched again for each use is never latched (Own.refetch).
-		if ((isBagCount(goal) and (live or (t ~= "abandon" and t ~= "deposit" and not Own.regathered(s, goal)))) or (live and (t == "fly" or t == "hearth" or t == "enter" or t == "wait" or t == "buff" or t == "equip" or (t == "currency" and currencyItemOwned(goal))))) and goalApplies(goal) and not checked(s, g) and not Own.refetch(s, g, goal) and Own.ownDone(s, g, goal) then
+		if ((isBagCount(goal) and (live or (t ~= "abandon" and t ~= "deposit" and not Own.regathered(s, goal)))) or (live and (t == "fly" or t == "hearth" or t == "enter" or t == "wait" or t == "buff" or t == "equip" or (t == "currency" and Own.currencyItemOwned(goal))))) and goalApplies(goal) and not checked(s, g) and not Own.refetch(s, g, goal) and Own.ownDone(s, g, goal) then
 			manualFor(guide.id, true)[s .. ":" .. g] = true
 			Own.evalMutated = true
 		end
