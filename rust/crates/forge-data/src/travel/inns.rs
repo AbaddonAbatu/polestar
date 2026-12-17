@@ -229,8 +229,7 @@ mod tests {
 	#[test]
 	fn talrendis_point_s_innkeeper_berdun_cliffbrew_stands_in_azshara_with_area_3137() {
 		let zones = parse_json(r#"{"1447":{"id":1447,"name":"Azshara","areaId":16,"c":1}}"#).unwrap();
-		let azshara = parse_json(r#"{"c":1,"top":5341.667,"bottom":1960.417,"left":-3277.083,"right":-8347.916}"#).unwrap();
-		let frames = Frames::new(&azshara, &zones);
+		let frames = Frames::new(&parse_json(r#"{"1447":{"c":1,"top":5341.667,"bottom":1960.417,"left":-3277.083,"right":-8347.916}}"#).unwrap(), &zones);
 		let live: LiveFrames = Default::default();
 		let npcs = parse_json(r#"{"240482":{"id":240482,"name":"Berdun Cliffbrew","faction":"A","roles":["innkeeper","quest"],"spawns":{"1447":{"f":"e","pts":[[12.6,77.36]]}}}}"#).unwrap();
 		let areas = parse_json(
