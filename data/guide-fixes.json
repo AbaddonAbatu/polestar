@@ -24597,6 +24597,42 @@
 			"issue": 3996
 		},
 		{
+			"id": "6695-kromgrul-both-cave-mouths",
+			"faction": "Horde",
+			"at": { "quest": 3822, "goal": "objective", "objective": 1, "guide": "forever/horde/50-60/04-azshara" },
+			"tip": "Krom'Grul (54) walks the caves and mine tunnels of Dreadmaul Rock, not the hill above them: enter through the north-east cave mouth (82.7, 38.9) or the south-west mouth (75.5, 48.0), which lead into the same tunnels. If he isn't home, clear the ogres around the entrances until he comes back.",
+			"note": "#6695: Dreadmaul Rock has both a north-east cave mouth (82.7, 38.9) and a south-west cave mouth (75.5, 48.0) leading into the same tunnels where Krom'Grul patrols.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#6695: south-west Dreadmaul Rock cave mouth at 75.5,48.0 also reaches Krom'Grul's tunnels" },
+				{ "kind": "recording", "ref": "players' recordings to 2026-12-02: Krom'Grul killed by 41 people inside the caves, at 75-78,38-50" }
+			],
+			"issue": 6695
+		},
+		{
+			"id": "6725-skulk-rock-cave-crates",
+			"faction": "Horde",
+			"at": { "quest": 77, "goal": "objective", "objective": 1, "guide": "forever/horde/40-50/05-the-hinterlands" },
+			"tip": "The crates of Hinterlands Honey Ripple lie around the abandoned Horde camp at Skulk Rock and inside the cave behind it, among the oozes.",
+			"note": "#6725: Horde Supply Crates (object 142151) spawn both around the camp and inside the Skulk Rock cave (6 spawns at z 97.7-126.8 in the game's world data).",
+			"source": [
+				{ "kind": "tdb", "ref": "object 142151 (Horde Supply Crate) has 6 spawns inside the Skulk Rock cave (z 97.7-126.8) in addition to the camp outside" },
+				{ "kind": "in-game-check", "ref": "#6725 (bron): reporter found crates inside the cave at Skulk Rock" }
+			],
+			"issue": 6725
+		},
+		{
+			"id": "6719-long-elegant-feather-gryphons",
+			"faction": "Horde",
+			"at": { "quest": 3123, "goal": "objective", "objective": 1, "guide": "forever/horde/40-50/05-the-hinterlands" },
+			"tip": "Careful: Stealthed wolves and griffons roam the Valorwind Lake area. Long Elegant Feathers drop from Razorbeak Gryphons, Trained Razorbeaks and Razorbeak Skylords (ignore the feathers on the ground) — gather 10 now for Otho's next quest at Revantusk Village.",
+			"note": "#6719: pre-collecting tradable Long Elegant Feather (4589) before accepting Another Message to the Wildhammer (7842) saves a return trip, and naming the gryphons avoids confusion with ground-object feathers.",
+			"source": [
+				{ "kind": "questie", "ref": "item 4589 (Long Elegant Feather) drops from Razorbeak Skylord (2659), Razorbeak Gryphon (2658), and Trained Razorbeak (2657) before accepting quest 7842" },
+				{ "kind": "in-game-check", "ref": "#6719: reporter tried clicking ground feathers because the step line did not name gryphons" }
+			],
+			"issue": 6719
+		},
+		{
 			"id": "4712-sylessa-upstairs-accept",
 			"faction": "Alliance",
 			"at": { "quest": 98208, "goal": "accept", "guide": "forever/alliance/06-wetlands" },
@@ -24853,6 +24889,186 @@
 			"issue": 6375
 		},
 		{
+			"id": "6561-felwood-ekkal-report-split",
+			"faction": "Horde",
+			"at": {
+				"quest": 86752,
+				"goal": "accept",
+				"guide": "forever/horde/50-60/02-felwood"
+			},
+			"split": {
+				"title": "Ekkal: Report to Rageroar"
+			},
+			"note": "#6561: Ekkal's step bundles The Legashi Threat (86746) turn-in with picking up Report to Rageroar (86752), which requires Neutral with Timbermaw Hold; splitting 86752 out lets the next record gate only the Neutral follow-up without hiding the Ekkal hand-in.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86752 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6561: Ekkal would not offer Report to Rageroar below Neutral"
+				}
+			],
+			"issue": 6561
+		},
+		{
+			"id": "6561-felwood-ekkal-report-neutral",
+			"faction": "Horde",
+			"at": {
+				"quest": 86752,
+				"goal": "accept",
+				"guide": "forever/horde/50-60/02-felwood"
+			},
+			"when": "rep \"Timbermaw Hold\" Neutral",
+			"note": "#6561: Report to Rageroar (86752) requires Neutral with Timbermaw Hold; gate Ekkal's split accept step so Unfriendly or Hostile characters skip straight past Ursolan.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86752 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6561: Ekkal would not offer Report to Rageroar below Neutral"
+				}
+			],
+			"issue": 6561
+		},
+		{
+			"id": "6564-felwood-ursolan-neutral",
+			"faction": "Horde",
+			"at": {
+				"quest": 86799,
+				"goal": "accept",
+				"guide": "forever/horde/50-60/02-felwood"
+			},
+			"when": "rep \"Timbermaw Hold\" Neutral",
+			"note": "#6564: Encroaching Corruption (86799) at Furze in Ursolan requires Neutral with Timbermaw Hold; gate the Ursolan step so Unfriendly or Hostile characters do not ride into hostile Blackmaw furbolgs.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86799 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6564: Furze could not be spoken to below Neutral"
+				}
+			],
+			"issue": 6564
+		},
+		{
+			"id": "6564-felwood-graal-neutral",
+			"faction": "Horde",
+			"at": {
+				"quest": 86796,
+				"goal": "accept",
+				"guide": "forever/horde/50-60/02-felwood"
+			},
+			"when": "rep \"Timbermaw Hold\" Neutral",
+			"note": "#6564: Later, Satyr (86796) at Graal hands in to Korsa and requires Neutral with Timbermaw Hold; match the Timbermaw Hold reputation guide gate.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86796 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6564: Blackmaw furbolgs at Ursolan and Korsa require Neutral"
+				}
+			],
+			"issue": 6564
+		},
+		{
+			"id": "6561-winterspring-ekkal-report-split",
+			"faction": "Alliance",
+			"at": {
+				"quest": 86752,
+				"goal": "accept",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"split": {
+				"title": "Ekkal: Report to Rageroar"
+			},
+			"note": "#6561: Ekkal's step turns in The Legashi Threat (86746) before picking up Report to Rageroar (86752), which requires Neutral with Timbermaw Hold; split 86752 so the next record gates only the Neutral follow-up.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86752 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6561: Ekkal would not offer Report to Rageroar below Neutral"
+				}
+			],
+			"issue": 6561
+		},
+		{
+			"id": "6561-winterspring-ekkal-report-neutral",
+			"faction": "Alliance",
+			"at": {
+				"quest": 86752,
+				"goal": "accept",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"when": "rep \"Timbermaw Hold\" Neutral",
+			"note": "#6561: Report to Rageroar (86752) requires Neutral with Timbermaw Hold; gate Ekkal's split accept step on Alliance Winterspring as well.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86752 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6561: Ekkal would not offer Report to Rageroar below Neutral"
+				}
+			],
+			"issue": 6561
+		},
+		{
+			"id": "6564-winterspring-ursolan-neutral",
+			"faction": "Alliance",
+			"at": {
+				"quest": 86799,
+				"goal": "accept",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"when": "rep \"Timbermaw Hold\" Neutral",
+			"note": "#6564: Encroaching Corruption (86799) at Furze in Ursolan requires Neutral with Timbermaw Hold; gate the Ursolan step on Alliance Winterspring as well.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86799 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6564: Furze could not be spoken to below Neutral"
+				}
+			],
+			"issue": 6564
+		},
+		{
+			"id": "6564-winterspring-graal-neutral",
+			"faction": "Alliance",
+			"at": {
+				"quest": 86796,
+				"goal": "accept",
+				"guide": "forever/alliance/50-60/03-winterspring"
+			},
+			"when": "rep \"Timbermaw Hold\" Neutral",
+			"note": "#6564: Later, Satyr (86796) at Graal hands in to Korsa and requires Neutral with Timbermaw Hold; gate it on Alliance Winterspring too.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "forever-db/corrections/quests.json 86796 minRep faction 576 value 0 (Neutral)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6564: Blackmaw furbolgs at Ursolan and Korsa require Neutral"
+				}
+			],
+			"issue": 6564
+		},
+		{
 			"id": "6585-call-of-fire-1525-complete",
 			"faction": "Horde",
 			"at": {
@@ -24896,6 +25112,140 @@
 				}
 			],
 			"issue": 6585
+		},
+		{
+			"id": "6517-supplies-and-studies-dustbowl-tip",
+			"faction": "Horde",
+			"at": {
+				"quest": 97663,
+				"goal": "complete"
+			},
+			"tip": "Dustbelcher Ogres and Brutes (38-39) camp in the Dustbowl, south of Lotwil's camp: kill them for Mus'hale's Stolen Supplies, then use the supplies to take rubbings of the two Etched Stones a short walk south of the ogre camp, one to the south-east and one to the south-west.",
+			"note": "#6517: the tip sent players to the canyon south-east of the Valley of Fangs, where the ogres' eastern camp has no Etched Stone. Both stones and the ogres that drop the supplies are in the Dustbowl.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 97663: the supplies were looted around 30.21,58.25 and the two stones used at 31.68,60.9 and 28.85,60.4 on map 1418 (3 to 4 recorded players)"
+				},
+				{
+					"kind": "questie",
+					"ref": "quests.json objectives of 97663: item 278515 from Dustbelcher Ogres and Brutes (2701, 2715), objects 668003 and 668004 (Etched Stone), which stand only in the Dustbowl"
+				}
+			],
+			"issue": 6517
+		},
+		{
+			"id": "6517-supplies-and-studies-accept-note",
+			"faction": "Horde",
+			"at": {
+				"quest": 97663,
+				"goal": "accept"
+			},
+			"goalNote": "Mus'hale: Dustbelcher ogres in the Dustbowl",
+			"note": "#6517: the accept line named the ogres east of Agmond's End, the camp without the quest's Etched Stones.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 97663: the supplies were looted around 30.21,58.25 and the two stones used at 31.68,60.9 and 28.85,60.4 on map 1418 (3 to 4 recorded players)"
+				},
+				{
+					"kind": "questie",
+					"ref": "quests.json objectives of 97663: item 278515 from Dustbelcher Ogres and Brutes (2701, 2715), objects 668003 and 668004 (Etched Stone), which stand only in the Dustbowl"
+				}
+			],
+			"issue": 6517
+		},
+		{
+			"id": "6589-felsteed-4488-when",
+			"faction": "Alliance",
+			"at": {
+				"quest": 4488,
+				"goal": "accept",
+				"guide": "forever/alliance/40-50/01-stranglethorn-vale"
+			},
+			"when": "!knows 5784",
+			"note": "#6589: a Warlock who already knows Summon Felsteed (5784) no longer needs Demisette Cloyce's Summon Felsteed breadcrumb (4488).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6589 (A.J. Fasano, 0.5.0.2 Beta): level 41 Human Warlock who already had the Felsteed was still sent to Demisette Cloyce for quest 4488"
+				}
+			],
+			"issue": 6589
+		},
+		{
+			"id": "6589-felsteed-4488-way",
+			"faction": "Alliance",
+			"at": {
+				"quest": 4488,
+				"goal": "accept",
+				"guide": "forever/alliance/40-50/01-stranglethorn-vale"
+			},
+			"way": {
+				"when": "!knows 5784"
+			},
+			"note": "#6589: hold the walk to Demisette Cloyce on the same !knows 5784 condition so a Warlock who already has Summon Felsteed skips the Slaughtered Lamb visit too.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6589: step Stormwind City leads straight into step Warlock: Summon Felsteed (accept 4488)"
+				}
+			],
+			"issue": 6589
+		},
+		{
+			"id": "6589-felsteed-3631-split",
+			"faction": "Horde",
+			"at": {
+				"quest": 3631,
+				"goal": "accept",
+				"guide": "forever/horde/40-50/02-feralas"
+			},
+			"split": {
+				"title": "Orgrimmar: Summon Felsteed"
+			},
+			"note": "#6589: split Zevrost's Summon Felsteed (3631) off step Orgrimmar so gating it on !knows 5784 leaves the Hunter and Shaman class training untouched.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6589: step Orgrimmar in forever/horde/40-50/02-feralas holds both train class (Hunter, Shaman) and accept 3631 (Warlock)"
+				}
+			],
+			"issue": 6589
+		},
+		{
+			"id": "6589-felsteed-3631-when",
+			"faction": "Horde",
+			"at": {
+				"quest": 3631,
+				"goal": "accept",
+				"guide": "forever/horde/40-50/02-feralas"
+			},
+			"when": "!knows 5784",
+			"note": "#6589: hide Zevrost's Summon Felsteed breadcrumb (3631) when the Warlock already knows Summon Felsteed (5784).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6589: same condition on the Horde Felsteed breadcrumb in 02-feralas"
+				}
+			],
+			"issue": 6589
+		},
+		{
+			"id": "6589-felsteed-4490-when",
+			"at": {
+				"quest": 4490,
+				"goal": "accept"
+			},
+			"when": "!knows 5784",
+			"note": "#6589: hide Strahad Farsan's Summon Felsteed step (4490) in Ratchet when the Warlock already knows Summon Felsteed (5784).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6589: avoid sending a Warlock who already knows Summon Felsteed (5784) to Ratchet"
+				}
+			],
+			"issue": 6589
 		},
 		{
 			"id": "6557-desolace-dor-danil-barrow-mouth",

@@ -186,14 +186,16 @@ ns.UI.GuideFrame.Part(function(GF)
 		["ui.minimal"] = function() GF.ApplyStyle(); GF.ApplyLock(); GF.ApplyCompact() end,
 		["ui.minimalPill"] = function() GF.ApplyStyle(); GF.ApplyCompact() end,
 		["ui.minimalDetailTip"] = function() GF.Render(); GF.Layout() end,
+		["ui.minimalGoals"] = function() GF.Render(); GF.Layout() end,
+		["ui.minimalPanels"] = function() GF.Layout() end,
 		-- A part hidden or shown again (While you're here fills again: GF.FillHere).
 		["ui.minimalOrder"] = function() GF.Render(); GF.Layout() end,
 		["ui.width"] = function() GF.ApplyWidth() end,
 		-- With Grow upward the room above the bottom edge sets the window's height.
 		["ui.pos"] = function() GF.ApplyPosition(); if ns.Get("ui.growUp") or ns.Get("ui.heightMode") == "auto" then GF.Layout() end end,
 		-- Re-pin by the other corner where the window stands now, so it does not jump.
-		["ui.growUp"] = function() GF.SavePosition(); GF.Layout() end,
-		["ui.barsBottom"] = function() GF.Layout() end,
+		["ui.growUp"] = function() GF.SavePosition(); GF.ApplyStyle() end,
+		["ui.barsBottom"] = function() GF.ApplyStyle() end,
 		["ui.upcoming"] = function() GF.Render() end,
 		["ui.upcomingOpen"] = function() GF.Render() end,
 		["ui.showNotes"] = function() GF.Render() end,

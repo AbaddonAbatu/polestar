@@ -1420,9 +1420,11 @@ GF.Part(function(GF)
 
 	-- Measure a row at a width; returns its height.
 	local function measureRow(r, width)
-		-- The pill bar (r.psPillIcon, GuideFrameLayout): the glyph on the pill's middle, not its first line; back on
-		-- the first line when it goes. Super compact (r.psCheckMid, either bar): the tick box on the row's middle too.
+		-- The pill bar (r.psPillIcon, GuideFrameLayout): the glyph on the pill's middle, not its first line, and
+		-- PILL_PAD more room over and under the text, so it clears the rims; all back when it goes. Super compact
+		-- (r.psCheckMid, either bar): the tick box on the row's middle too.
 		local mid = r.psPillIcon
+		local pad = mid and GF.PILL_PAD or 0
 		if mid or r.psPillMid then
 			r.Icon:ClearAllPoints()
 			if mid then
@@ -1430,27 +1432,24 @@ GF.Part(function(GF)
 			else
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -GF.GlyphY())
 			end
+			r.Text:SetPoint("TOPLEFT", r, "TOPLEFT", TEXT_X, -4 - ROW_PAD - pad)
 			r.psPillMid = mid
 		end
-		-- Super compact's goal with the star in it (r.psMiniRoom: the room from the row's right edge to its tick box,
-		-- GuideFrameLayout): the tick box there, the row's other buttons GF.MINI_GAP left of it.
-		local star = r.psMiniRoom
 		local checkMid = mid or r.psCheckMid
 		if checkMid or r.psCheckMidOn then
 			r.Check:ClearAllPoints()
 			if checkMid then
-				r.Check:SetPoint("RIGHT", r, "RIGHT", -(star or (PAD - 3 + CHECK_IN)), 0)
+				r.Check:SetPoint("RIGHT", r, "RIGHT", -(PAD - 3 + CHECK_IN), 0)
 			else
 				placeCheck(r)
 			end
 			r.psCheckMidOn = checkMid
 		end
-		-- Right edge, outside in: the tick, an optional goal's Skip, "Other", the group finder's button.
+		-- Right edge, outside in: the tick, an optional goal's Skip, "Other", the group finder's button. Super compact
+		-- (checkMid): those a glyph gap (8) left of the tick box.
 		local right = PAD
-		if star then
-			right = star + (r.Check:IsShown() and CHECK + GF.MINI_GAP or 4)
-		elseif r.Check:IsShown() then
-			right = right + CHECK + 4 + CHECK_IN
+		if r.Check:IsShown() then
+			right = checkMid and PAD - 3 + CHECK_IN + CHECK + 8 or right + CHECK + 4 + CHECK_IN
 		end
 		local finder = r.psFinder and r.psFinder:IsShown()
 		local buttons = r.Skip:IsShown() or r.Share:IsShown() or r.Alt:IsShown() or finder
@@ -1527,7 +1526,7 @@ GF.Part(function(GF)
 			r.Sub:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3 - (above == r.Text and extra or 0))
 			h = h + 3 + r.Sub:GetStringHeight()
 		end
-		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5))
+		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5)) + pad * 2
 	end
 
 	---------------------------------------------------------------------------
@@ -1606,9 +1605,10 @@ GF.Part(function(GF)
 		local viewH = max(1, cut and height - fit.outer or y)
 		body:SetHeight(max(1, y))
 		local bv = GF.bodyView
+		bv.psNoBar = minimal() or nil
 		bv:SetHeight(viewH)
-		W.SetScrollContent(bv, max(1, y), viewH)
 		local over = y > viewH + 0.5
+		W.SetScrollContent(bv, over and max(1, y) or viewH, viewH)
 		if over ~= bv.psOver then
 			bv.psOver = over
 			-- Without more to see, the wheel stays the camera's (and the goals area's).
@@ -1683,7 +1683,7 @@ GF.Part(function(GF)
 			Anim.To(bar, "alpha", bar:GetAlpha(), 0, 0.4, "out")
 		end
 		local function barWake()
-			if not goals.psOver then return end
+			if not goals.psOver or minimal() then return end
 			local bar = goals.Bar
 			if bar:GetAlpha() < 1 then Anim.To(bar, "alpha", bar:GetAlpha(), 1, Anim.FAST, "out") end
 			barIdleAt = GetTime() + CARD.barIdle
@@ -1751,10 +1751,16 @@ GF.Part(function(GF)
 				goals.psWhole = fit.snap and content > limit + 0.5 or false
 				if goals.psWhole then viewH = wholeItems(limit, content) end
 			end
+			local mini = minimal()
+			goals.psNoBar = mini or nil
 			goals:SetHeight(max(0.01, viewH))
 			goals.psContentH, goals.psViewH = content, viewH
-			W.SetScrollContent(goals, content, viewH)
 			local over = content > viewH + 0.5
+			W.SetScrollContent(goals, over and content or viewH, viewH)
+			if mini then
+				Anim.Stop(goals.Bar, "alpha")
+				goals.Bar:SetAlpha(0)
+			end
 			if over ~= goals.psOver then
 				goals.psOver = over
 				-- Without more to see, the wheel stays the camera's.
@@ -1763,7 +1769,7 @@ GF.Part(function(GF)
 			end
 			-- While there is more to scroll, the goals take no click on the bar's
 			-- strip at their right edge: the bar under them stays draggable.
-			local strip = over and W.ScrollBarRoom(goals) or 0
+			local strip = (over and not mini) and W.ScrollBarRoom(goals) or 0
 			for i = 1, area.n do
 				local f = area.items[i]
 				if f.psBarStrip ~= strip then
@@ -2693,7 +2699,9 @@ GF.Part(function(GF)
 				empty.Text:SetText(reward.title .. "\n" .. reward.text)
 			else
 				empty.Title:SetText(L["The rest of this guide follows from a skipped step"])
-				empty.Text:SetText(string.format(L["You skipped %s, and the steps after it need its quests. Undo the skip to carry on, or do that step yourself: the guide picks up from there."],
+				empty.Text:SetText(string.format(
+					skipped.way and L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."]
+						or L["You skipped %s, and the steps after it need its quests. Undo the skip to carry on, or do that step yourself: the guide picks up from there."],
 					"|c" .. Theme.Hex("text") .. (skipped.title or "") .. "|r"))
 			end
 			local fix = reward and reward.fix
@@ -3475,12 +3483,34 @@ GF.Part(function(GF)
 		-- `rec`: the goal's fold, while it folds.
 		-- Super compact: one goal, the one in front of the player (the current goal); when the current goal has no
 		-- row here (a class card's accept, a goal a skin takes), the first goal shown (miniFirst, added after).
+		-- All objectives (ui.minimalGoals, #6660): every open objective of the focus, its notes and Go to waypoints
+		-- left out (a guide pack's "Kill Timberlings. Loot them for their Seeds" over the collect goals), on one pill,
+		-- the current one lit. With no open objective, the one goal in front of the player as without it.
 		local mini = minimal()
+		local function objective(goal)
+			return goal.t ~= "note" and goal.t ~= "goto" and goal.status ~= "done" and goal.status ~= "skipped" and goal.status ~= "na"
+		end
+		local miniObj = false
+		if mini and ns.Get("ui.minimalGoals") then
+			for _, goal in ipairs(view.goals or {}) do
+				if objective(goal) and not goal.folded and (not focus or goal.group == focus) then
+					miniObj = true
+					break
+				end
+			end
+		end
 		local miniFirst, miniAny
 		local function addRow(goal, who, aside, rec)
 			if mini then
-				if n > 0 then return end
-				if not miniAny and view.current and goal.index ~= view.current then
+				local open = miniObj and objective(goal)
+				-- Left out; the current goal kept as the fallback should no objective get a row (a skin takes it).
+				if not miniAny and (miniObj or n > 0) and not open then
+					if miniObj and goal.index == view.current then
+						miniFirst = miniFirst or { goal = goal, who = who, aside = aside, rec = rec }
+					end
+					return
+				end
+				if not open and not miniAny and view.current and goal.index ~= view.current then
 					miniFirst = miniFirst or { goal = goal, who = who, aside = aside, rec = rec }
 					return
 				end
@@ -4846,15 +4876,26 @@ GF.Part(function(GF)
 		grip:SetScript("OnHide", GF.ResizeStop)
 		GF.grip = grip
 		chrome[#chrome + 1] = grip
-		-- Super compact (ui.minimal, placed by GuideFrameLayout.lua placeMini): no bars, so the window's menu sits behind
-		-- Polestar's star (in the accent, a size over the gear's glyph) right of the step's goal and its tick box; the
-		-- window itself moves the window then, with no bar left to drag.
+		-- Super compact (ui.minimal, placed and sized by GuideFrameLayout.lua placeMini): no bars, so the window's menu
+		-- sits behind Polestar's star (in the accent), on a step a small badge over the card's corner on its disc (Ring,
+		-- Disc); the window itself moves the window then, with no bar left to drag.
 		local mini = CreateFrame("Frame", nil, F)
 		mini:SetAllPoints(F)
 		mini:SetFrameLevel(F:GetFrameLevel() + 10)
 		mini.Menu = hoverable(W.IconButton(mini, "emblem", 24, L["Menu"], GF.OpenMenu))
 		W.SetIconState(mini.Menu, true)
 		mini.Menu.Icon:SetSize(20, 20)
+		if W.SeasonalHat then mini.Menu.Hat = W.SeasonalHat(mini.Menu, mini.Menu.Icon, 20) end
+		local ring = mini.Menu:CreateTexture(nil, "BACKGROUND", nil, 1)
+		ring:SetTexture(Theme.Media("disc-32"))
+		ring:SetAllPoints(mini.Menu)
+		ring:Hide()
+		local disc = mini.Menu:CreateTexture(nil, "BACKGROUND", nil, 2)
+		disc:SetTexture(Theme.Media("disc-32"))
+		disc:SetPoint("TOPLEFT", mini.Menu, "TOPLEFT", 1, -1)
+		disc:SetPoint("BOTTOMRIGHT", mini.Menu, "BOTTOMRIGHT", -1, 1)
+		disc:Hide()
+		mini.Menu.Ring, mini.Menu.Disc = ring, disc
 		mini:Hide()
 		GF.mini = mini
 		chrome[#chrome + 1] = mini
