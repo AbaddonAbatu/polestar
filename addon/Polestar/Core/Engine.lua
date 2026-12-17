@@ -14706,8 +14706,10 @@ Own.bgSkipped = setmetatable({}, { __mode = "k" })
 Own.bgWaitAt = setmetatable({}, { __mode = "k" })
 function Own.bgWait(tab)
 	if tab == tabs[activeIndex] or not guide then return end
-	-- Its flags as this evaluation found them (Own.bgRefs).
-	Own.bgRefSeen[tab] = Own.bgRefHash(tab, Own.bgNeeds(guide), computed or 0)
+	-- Its flags and skills as this evaluation found them (Own.bgRefs, Own.bgSkills).
+	local needs = Own.bgNeeds(guide)
+	Own.bgRefSeen[tab] = Own.bgRefHash(tab, needs, computed or 0)
+	Own.bgSkillSeen[tab] = Own.bgSkillHash(needs)
 	if not (computed and guide.steps[computed]) then return end
 	local at
 	for g, goal in ipairs(guide.steps[computed].goals) do
@@ -15135,6 +15137,17 @@ function Own.bgRefHash(t, needs, live)
 		if goal.quest then read(goal.quest) end
 	end
 	for _, q in ipairs(needs.preds) do read(q) end
+	return h
+end
+function Own.bgRefs(t, needs)
+	local h = Own.bgRefHash(t, needs)
+	if Own.bgRefSeen[t] == h then return false end
+	Own.bgRefSeen[t] = h
+	return true
+end
+Own.bgSkillSeen = setmetatable({}, { __mode = "k" })
+function Own.bgSkillHash(needs)
+	local C, h = Compat(), 0
 	local rankFn = C.GetSkillRank
 	if rankFn and #needs.skills > 0 then
 		for _, sk in ipairs(needs.skills) do
@@ -15145,14 +15158,15 @@ function Own.bgRefHash(t, needs, live)
 	end
 	return h
 end
-function Own.bgRefs(t, needs)
-	local h = Own.bgRefHash(t, needs)
-	if Own.bgRefSeen[t] == h then return false end
-	Own.bgRefSeen[t] = h
+function Own.bgSkills(t, needs)
+	if #needs.skills == 0 then return false end
+	local h = Own.bgSkillHash(needs)
+	if Own.bgSkillSeen[t] == h then return false end
+	Own.bgSkillSeen[t] = h
 	return true
 end
 
--- Whether a pass asked for by `kinds` alone ({ xp, money = true }, and the quest
+-- Whether a pass asked for by `kinds` alone ({ xp, money, skill = true }, and the quest
 -- log's lines) leaves the tab behind the active one as it is: nothing that
 -- moved is read by its guide. `structural`, `movedN`: Own.scanLogStruct's
 -- (the log's shape moved; how many of Own.logSnapTicked's quests had their
@@ -15163,7 +15177,8 @@ function Own.bgUnmoved(t, kinds, structural, movedN)
 	local needs = Own.bgNeeds(t.guide)
 	-- Read first: a pass that finds the tab moved anyway keeps them as they are now.
 	local flags = Own.bgRefs(t, needs)
-	if t.placing or structural or flags then return false end
+	local skills = kinds.skill and Own.bgSkills(t, needs) or false
+	if t.placing or structural or flags or skills then return false end
 	local ticked = Own.logSnapTicked
 	for i = 1, movedN do
 		if needs.quests[ticked[i]] then return false end

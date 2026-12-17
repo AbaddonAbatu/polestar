@@ -572,3 +572,27 @@ emit({ miningUp = miningUp, unrelatedUp = unrelatedUp, capUp = capUp })`);
 	assert.equal(out.capUp.mining, 0, 'Mining tab is skipped when Fishing cap rises');
 	assert.equal(out.capUp.plain, 0, 'plain tab is skipped when Fishing cap rises');
 });
+
+test('quiet log, xp and money ticks do not poll GetSkillRank for background tabs (#6729)', () => {
+	const out = run(`
+Polestar.RegisterGuide({ id = "test/bg-unlearned-prof", pack = "test", title = "Bg Prof", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Fish", goals = { { t = "accept", quest = 9013, profLine = 356 } } },
+} })
+E.OpenTab("test/bg-unlearned-prof", false)
+stub.advance(10)
+local calls = 0
+local orig = Polestar.Compat.GetSkillRank
+Polestar.Compat.GetSkillRank = function(...)
+	calls = calls + 1
+	return orig(...)
+end
+w.progress(7777, 1, 2)
+stub.fire("QUEST_WATCH_UPDATE", 7777)
+stub.advance(0.6)
+stub.fire("PLAYER_XP_UPDATE", "player")
+stub.advance(0.6)
+stub.fire("PLAYER_MONEY")
+stub.advance(0.6)
+emit({ calls = calls })`);
+	assert.equal(out.calls, 0, 'non-skill quiet ticks must not call GetSkillRank on background tabs');
+});
