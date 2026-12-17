@@ -17,7 +17,7 @@ local SIDE_DTY = TileStore.SIDE_DTY
 local ZTOL = Spatial.ZTOL
 local WALKABLE_CLIMB = 1.07
 local MAX_RAY_POLYS = 96
-local FOOTPRINT_RADIUS = 0.35
+local FOOTPRINT_RADIUS = 0.75
 local FOOTPRINT_R2 = FOOTPRINT_RADIUS * FOOTPRINT_RADIUS
 local FLOOR_SEP_Z = 3.5
 
@@ -352,9 +352,15 @@ function Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
 	return castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, false, 0)
 end
 
+-- Clearance-buffered 3D raycast (zero-alloc wrapper over castRay passing clearanceR^2).
+function Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+	local r2 = (clearanceR and clearanceR > 0) and (clearanceR * clearanceR) or 0
+	return castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, nil, false, r2)
+end
+
 -- 1. FinalDrySight(map, x, y, z, gx, gy, gz) -> boolean
 function Raycast.FinalDrySight(map, x, y, z, gx, gy, gz)
-	local ok = castRay(map, x, y, z, gx, gy, gz, nil, true, nil, true, 0)
+	local ok = castRay(map, x, y, z, gx, gy, gz, nil, true, nil, true, FOOTPRINT_R2)
 	return ok == true
 end
 
@@ -379,7 +385,21 @@ function Raycast.FinalBodyBlocked(map, x, y, z, ax, ay, limit, az)
 			end
 		end
 	end
-	local ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, 0)
+	local ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, FOOTPRINT_R2)
+	if ok == nil and not (InCombatLockdown and InCombatLockdown()) then
+		local st = TileStore.State(map)
+		if st then
+			local tx1, ty1 = TileStore.WorldToTile(st, x, y)
+			local t1 = TileStore.GetTile(st, tx1, ty1)
+			local tx2, ty2 = TileStore.WorldToTile(st, tx, ty)
+			if tx2 ~= tx1 or ty2 ~= ty1 then
+				TileStore.GetTile(st, tx2, ty2)
+			end
+			if t1 then
+				ok = castRay(map, x, y, z, tx, ty, tz, nil, true, nil, true, FOOTPRINT_R2)
+			end
+		end
+	end
 	return ok == false
 end
 

@@ -9,6 +9,7 @@
 //! - Optional aggregate Layer A `desireTier` (`bits 6..7`) from `--telemetry`
 
 use crate::cost::{attr, tile_key, wrng_area, ADT_SIDE};
+use crate::prune::point_in_poly_2d;
 use crate::telemetry::MapTelemetry;
 use crate::wrng::{RawTile, WrngContinent};
 use forge_nav::grid::{cell_of, flag, gunzip, Grid, Tile, CELL, TILE_CELLS};
@@ -365,6 +366,28 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 			if let Some(tlist) = adt_to_tiles.get(&(col, row)) {
 				for &ti in tlist {
 					let t = &tiles_ref[ti];
+					// Precompute per-polygon (centroid_z, aabb) for fast 3D overhead roof/floor checks.
+					let poly_bounds: Vec<(f64, f64, f64, f64, f64)> = t
+						.polys
+						.iter()
+						.map(|p| {
+							let mut x0 = f64::INFINITY;
+							let mut x1 = f64::NEG_INFINITY;
+							let mut y0 = f64::INFINITY;
+							let mut y1 = f64::NEG_INFINITY;
+							let mut sz = 0.0;
+							for &vi in &p.verts {
+								let w = t.vert_world(orig_wx, orig_wy, vi);
+								x0 = x0.min(w[0]);
+								x1 = x1.max(w[0]);
+								y0 = y0.min(w[1]);
+								y1 = y1.max(w[1]);
+								sz += w[2];
+							}
+							(sz / p.verts.len() as f64, x0, x1, y0, y1)
+						})
+						.collect();
+
 					let mut upd = Vec::with_capacity(t.polys.len());
 					for (pi, p) in t.polys.iter().enumerate() {
 						let c = t.poly_centroid(orig_wx, orig_wy, pi);
@@ -394,15 +417,23 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 							}
 						}
 
-						// 2. Indoor flag, WMOAreaTable ID, and city status from legacy grid tile.
+						// 2. Indoor flag, WMO flag, exact 3D ceiling, WMOAreaTable ID, and city status from legacy grid tile.
 						let mut is_indoor = false;
+						let mut is_wmo = false;
+						let mut grid_has_ceil = false;
+						let mut centroid_pure_terr = false;
 						let mut wmo_area = 0u32;
 						let mut mcnk_area = 0u32;
 						if in_this_adt {
 							if let Some(ref gt) = grid_tile {
 								mcnk_area = gt.areas[((cj as usize >> 4) * 16 + (ci as usize >> 4)).min(255)] as u32;
 								if let Some(e) = sample_grid_entry(gt, ci, cj, c[2]) {
-									is_indoor = (gt.flags[e] & flag::INDOOR) != 0;
+									let fl = gt.flags[e];
+									is_indoor = (fl & flag::INDOOR) != 0;
+									is_wmo = (fl & flag::WMO) != 0;
+									centroid_pure_terr = (fl & flag::TERRAIN) != 0 && (fl & (flag::WMO | flag::INDOOR)) == 0;
+									let ce = gt.ceil[e];
+									grid_has_ceil = ce.is_finite() && (ce as f64 - c[2]) > 1.5;
 									if let Some(ref ta) = tile_areas {
 										let raw_a = ta[e];
 										if named_wmo.contains_key(&raw_a) {
@@ -410,17 +441,24 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 										}
 									}
 								}
-								if wmo_area == 0 {
+								if wmo_area == 0 && !centroid_pure_terr {
 									if let Some(ref ta) = tile_areas {
 										for &vi in &p.verts {
 											let vw = t.vert_world(orig_wx, orig_wy, vi);
 											let (vc, vr, vci, vcj) = cell_of(vw[0], vw[1]);
 											if vc == col as i64 && vr == row as i64 && (0..256).contains(&vci) && (0..256).contains(&vcj) {
 												if let Some(e) = sample_grid_entry(gt, vci, vcj, vw[2]) {
-													let raw_a = ta[e];
-													if named_wmo.contains_key(&raw_a) {
-														wmo_area = raw_a;
-														break;
+													if (gt.flags[e] & (flag::WMO | flag::INDOOR)) != 0 {
+														let raw_a = ta[e];
+														if named_wmo.contains_key(&raw_a) {
+															wmo_area = raw_a;
+															is_wmo = true;
+															if !grid_has_ceil {
+																let ce = gt.ceil[e];
+																grid_has_ceil = ce.is_finite() && (ce as f64 - vw[2]) > 1.5;
+															}
+															break;
+														}
 													}
 												}
 											}
@@ -430,10 +468,11 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 							}
 						}
 						let is_city = capitals.contains(&mcnk_area) || capitals.contains(&frames.zone_area_at(map_id, c[0], c[1]));
+						let is_city_wmo = is_city && (is_indoor || (is_wmo && wmo_area != 0));
 
 						// 3. Road bitmask test on dry outdoor ground polygons.
 						let mut is_road = false;
-						if p.area == wrng_area::BODEN && !is_indoor {
+						if p.area == wrng_area::BODEN && !is_indoor && !is_city_wmo {
 							if let Some(rm) = rmask {
 								let mut hits = 0usize;
 								let mut total = 0usize;
@@ -468,12 +507,10 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 							attr::WATER
 						} else if p.area == wrng_area::HANG {
 							attr::STEEP
+						} else if is_city_wmo {
+							attr::CITY
 						} else if is_indoor {
-							if is_city {
-								attr::CITY
-							} else {
-								attr::INDOOR
-							}
+							attr::INDOOR
 						} else if is_road {
 							attr::ROAD
 						} else if poly_slope_deg(t, orig_wx, orig_wy, pi) >= 30.0 {
@@ -482,8 +519,27 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 							attr::NORMAL
 						};
 
+						// 5. True 3D COVERED_ROOF:
+						//    - Non-city indoor interiors (inns, caves, tunnels) keep COVERED_ROOF = 1.
+						//    - Capital city WMO streets (Orgrimmar, Stormwind, Darnassus, Ruins courtyard) get
+						//      COVERED_ROOF = 1 ONLY when a real ceiling/roof (`grid_has_ceil`) OR another
+						//      navmesh polygon sits overhead (`z_above > c[2] + 2.5`) — open-sky streets get 0!
+						let mut covered = base == attr::INDOOR;
+						if !covered && base == attr::CITY {
+							if grid_has_ceil {
+								covered = true;
+							} else {
+								for (qi, &(qz, x0, x1, y0, y1)) in poly_bounds.iter().enumerate() {
+									if qi != pi && qz > c[2] + 2.5 && c[0] >= x0 - 0.1 && c[0] <= x1 + 0.1 && c[1] >= y0 - 0.1 && c[1] <= y1 + 0.1 && point_in_poly_2d(t, orig_wx, orig_wy, qi, c[0], c[1]) {
+										covered = true;
+										break;
+									}
+								}
+							}
+						}
+
 						let mut a = base | hub_bits;
-						if is_indoor {
+						if covered {
 							a |= attr::COVERED_ROOF;
 						}
 						upd.push((a, wmo_area));
@@ -533,7 +589,6 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 	}
 
 	// Apply optional aggregate Layer A desireTier from telemetry.
-	let mut desire_tagged = 0usize;
 	if let Some(tel) = inputs.telemetry {
 		let mut by_tile: FxHashMap<u32, Vec<(u16, u8)>> = FxHashMap::default();
 		for d in &tel.desire {
@@ -549,15 +604,22 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 				for (raw_idx, tier) in list {
 					if let Some(&pi) = raw_map.get(&raw_idx) {
 						t.polys[pi].attr = attr::with_desire(t.polys[pi].attr, tier);
-						desire_tagged += 1;
 					}
 				}
 			}
 		}
 	}
 
-	// Tally overlay stats.
-	let mut stats = OverlayStats { desire_tagged, zone_clusters: zone_rle.len(), ..Default::default() };
+	let area_names: BTreeMap<u32, String> = used_wmo.into_iter().filter_map(|id| named_wmo.get(&id).map(|n| (id, n.clone()))).collect();
+
+	let mut ov = ContinentOverlays { cx0, cy0, nx, ny, zone_rle, zone_grid, hubs, area_names, stats: OverlayStats::default() };
+	recount_overlay_stats(mesh, &mut ov);
+	Ok(ov)
+}
+
+/// Recompute `overlays.stats` after post-overlay polygon stripping (e.g. `strip_buried_under_city`).
+pub fn recount_overlay_stats(mesh: &WrngContinent, overlays: &mut ContinentOverlays) {
+	let mut stats = OverlayStats { zone_clusters: overlays.zone_rle.len(), ..Default::default() };
 	for t in &mesh.tiles {
 		let mut tile_has_wmo = false;
 		for p in &t.polys {
@@ -580,6 +642,9 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 			if p.attr & attr::COVERED_ROOF != 0 {
 				stats.covered += 1;
 			}
+			if attr::desire_tier(p.attr) > 0 {
+				stats.desire_tagged += 1;
+			}
 			if p.wmo_area != 0 {
 				stats.wmo_polys += 1;
 				tile_has_wmo = true;
@@ -589,8 +654,58 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 			stats.wmo_tiles += 1;
 		}
 	}
+	overlays.stats = stats;
+}
 
-	let area_names: BTreeMap<u32, String> = used_wmo.into_iter().filter_map(|id| named_wmo.get(&id).map(|n| (id, n.clone()))).collect();
-
-	Ok(ContinentOverlays { cx0, cy0, nx, ny, zone_rle, zone_grid, hubs, area_names, stats })
+/// Pure-mesh 3D `COVERED_ROOF` pass for `CITY` polygons: sets `COVERED_ROOF` iff another mesh polygon
+/// in the same tile sits overhead (`z_above > cz + 2.5`) at the polygon's centroid. Useful when no
+/// grid ceiling sidecar is available (or in standalone unit tests).
+pub fn refresh_city_covered_from_mesh(mesh: &mut WrngContinent) {
+	let orig_wx = mesh.orig_wx;
+	let orig_wy = mesh.orig_wy;
+	mesh.tiles.par_iter_mut().for_each(|t| {
+		let bounds: Vec<(f64, f64, f64, f64, f64)> = t
+			.polys
+			.iter()
+			.map(|p| {
+				let mut x0 = f64::INFINITY;
+				let mut x1 = f64::NEG_INFINITY;
+				let mut y0 = f64::INFINITY;
+				let mut y1 = f64::NEG_INFINITY;
+				let mut sz = 0.0;
+				for &vi in &p.verts {
+					let w = t.vert_world(orig_wx, orig_wy, vi);
+					x0 = x0.min(w[0]);
+					x1 = x1.max(w[0]);
+					y0 = y0.min(w[1]);
+					y1 = y1.max(w[1]);
+					sz += w[2];
+				}
+				(sz / p.verts.len() as f64, x0, x1, y0, y1)
+			})
+			.collect();
+		let mut covered_flags = Vec::with_capacity(t.polys.len());
+		for (pi, p) in t.polys.iter().enumerate() {
+			if attr::base_class(p.attr) != attr::CITY {
+				covered_flags.push((p.attr & attr::COVERED_ROOF) != 0);
+				continue;
+			}
+			let c = t.poly_centroid(orig_wx, orig_wy, pi);
+			let mut has_above = false;
+			for (qi, &(qz, x0, x1, y0, y1)) in bounds.iter().enumerate() {
+				if qi != pi && qz > c[2] + 2.5 && c[0] >= x0 - 0.1 && c[0] <= x1 + 0.1 && c[1] >= y0 - 0.1 && c[1] <= y1 + 0.1 && point_in_poly_2d(t, orig_wx, orig_wy, qi, c[0], c[1]) {
+					has_above = true;
+					break;
+				}
+			}
+			covered_flags.push(has_above);
+		}
+		for (p, cov) in t.polys.iter_mut().zip(covered_flags) {
+			if cov {
+				p.attr |= attr::COVERED_ROOF;
+			} else {
+				p.attr &= !attr::COVERED_ROOF;
+			}
+		}
+	});
 }

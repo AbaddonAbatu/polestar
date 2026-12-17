@@ -95,7 +95,7 @@ pub mod attr {
 	pub const COVERED_ROOF: u8 = 0x20;
 	pub const DESIRE_SHIFT: u8 = 6;
 
-	pub const DESIRE_MULT: [f64; 4] = [1.0, 0.96, 0.92, 0.88];
+	pub const DESIRE_MULT: [f64; 4] = [1.00, 0.96, 0.90, 0.84];
 
 	#[inline]
 	pub fn base_class(a: u8) -> u8 {

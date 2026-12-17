@@ -3842,8 +3842,8 @@ function Travel.Replan(now)
 		return
 	end
 	local old, was, oldCi, oldBoarded, oldProgress, oldSince, oldOwed = legs, legs and legs[ci], ci, boarded, progressYards, legSince, remeasureOwed
-	local oldFloorless, oldMoveSince = floorless, board.ownMove
-	legs, ci, boarded, dirty, progressYards, legSince, remeasureOwed, board.ownMove = nil, 1, false, false, nil, GetTime(), false, nil
+	local oldFloorless, oldMoveSince, oldTracked, oldOffTrack = floorless, board.ownMove, board.tracked, board.offTrackAt
+	legs, ci, boarded, dirty, progressYards, legSince, remeasureOwed, board.ownMove, board.tracked, board.offTrackAt = nil, 1, false, false, nil, GetTime(), false, nil, false, nil
 	local target = Nav.GetTarget()
 	if skipFor ~= target then
 		skipFor = nil
@@ -3856,7 +3856,7 @@ function Travel.Replan(now)
 	if soft and keepLive(old, oldCi, oldProgress, legs, target, pc, px, py) then
 		-- (floorless too: the fresh plan made without the player's floor is not the one kept, and planning once more
 		-- with the floor would take it after all.)
-		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
+		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, board.tracked, board.offTrackAt = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldTracked, oldOffTrack
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
 		-- An approach already followed beyond the search's start is live.
 		local r = nearWalk.tried
@@ -3871,7 +3871,7 @@ function Travel.Replan(now)
 	if (soft and Travel.KeepSame(old, oldCi, legs, target))
 		or ((soft or entering) and Travel.KeepPass(old, oldCi, legs, target, pc, px, py, entering)) then
 		local fresh = legs
-		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince
+		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, board.tracked, board.offTrackAt = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldTracked, oldOffTrack
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
 		if Travel.TakePrices(fresh) then
 			Travel.version = Travel.version + 1
@@ -4503,7 +4503,7 @@ end
 
 local function advance()
 	ci = ci + 1
-	boarded, atLift, board.ownMove = false, false, nil
+	boarded, atLift, board.ownMove, board.tracked, board.offTrackAt = false, false, nil, false, nil
 	progressYards, legSince = nil, GetTime()
 	Travel.version = Travel.version + 1
 	ns.Fire("ROUTE_ADVANCED", legs, ci)
@@ -5403,8 +5403,17 @@ function board.arrived(leg, pc, px, py)
 	return to ~= nil and pc ~= nil and yards(pc, px, py, to.c, to.wx, to.wy) <= TK.DOCK_ARRIVE
 end
 
+function board.matches(tr, leg)
+	if not (tr and leg and leg.transport and tr.kind == leg.kind) then return false end
+	local X = ns.Transit
+	if X and X.RouteMatchesService and tr.route and leg.transport.id ~= nil then
+		return X.RouteMatchesService(tr.route, leg.transport.id)
+	end
+	return true
+end
+
 function board.clear(leg)
-	boarded, board.ownMove, dirty = false, nil, true
+	boarded, board.ownMove, board.landedAt, board.tracked, board.offTrackAt, dirty = false, nil, nil, false, nil, true
 	if leg.underway then
 		leg.underway = nil
 		Travel.version = Travel.version + 1
@@ -5412,39 +5421,88 @@ function board.clear(leg)
 end
 
 -- Update dock boarding and catch early disembarks (#4595): swimming past
--- BOARD or after departure, walking past LEAVE inland under own power, or
--- running on dry ground past 5 s without being carried or riding.
-function board.check(leg, d)
+-- BOARD or after departure, walking past LEAVE inland under own power,
+-- dropping off a tracked boat/zeppelin corridor (1-2 s), running on dry ground
+-- past 5 s without being carried or riding, or jumping off early on the
+-- destination continent and standing/moving uncarried for 3 s.
+function board.check(leg, d, pc)
 	local C, X = ns.Compat, ns.Transit
 	local swimming = C and C.IsSwimming and C.IsSwimming() == true or false
 	local ownSpeed = C and C.GetPlayerSpeed and C.GetPlayerSpeed()
 	local carried = X and X.Carried and X.Carried() or false
-	local onRide = X and X.Riding and X.Riding(transitNow()) ~= nil or false
+	local tr = X and X.TrackRide and X.TrackRide(transitNow())
+	local trMatch = board.matches(tr, leg)
+	local onRide = trMatch or (X and X.Riding and X.Riding(transitNow()) ~= nil) or false
+	local trackedMoving = trMatch and not tr.docked
+	local now = GetTime()
 	if not boarded then
-		board.ownMove = nil
-		if d <= TK.BOARD and not swimming then
+		board.ownMove, board.landedAt, board.tracked, board.offTrackAt = nil, nil, false, nil
+		if (d <= TK.BOARD or trMatch) and not swimming then
 			boarded = true
-			board.deadline = GetTime() + 2 * (leg.seconds + 60)
+			board.deadline = now + 2 * (leg.seconds + 60)
+			if trackedMoving then
+				board.tracked = true
+				if not leg.underway and leg.rideLabel then
+					leg.underway = true
+					legSince = now - math.max(0, leg.seconds - (leg.ride or leg.seconds))
+					Travel.version = Travel.version + 1
+				end
+			end
 		elseif d > TK.LEAVE then
 			dirty = true
 		end
 		return
 	end
-	local now = GetTime()
+	if trackedMoving then
+		board.tracked = true
+		board.ownMove, board.landedAt, board.offTrackAt = nil, nil, nil
+		if not leg.underway and leg.rideLabel then
+			leg.underway = true
+			legSince = now - math.max(0, leg.seconds - (leg.ride or leg.seconds))
+			Travel.version = Travel.version + 1
+		end
+		return
+	end
+	if board.tracked and not trMatch then
+		board.clear(leg)
+		return
+	end
+	local onDestCont = leg.underway and leg.to and pc ~= nil and pc == leg.to.c
+		and not (leg.from and leg.from.c == leg.to.c and d <= TK.BOARD)
+	local falling = false
+	if onDestCont and IsFalling then
+		local ok, v = pcall(IsFalling)
+		falling = ok and C and C.Readable and C.Readable(v) == true or false
+	end
+	local hasTrack = leg.transport and leg.transport.id ~= nil and X and X.HasTrack and X.HasTrack(leg.transport.id) or false
 	if now > board.deadline then
 		dirty = true
 	elseif swimming and (leg.underway or d > TK.BOARD) then
 		board.clear(leg)
 	elseif not leg.underway and d > TK.LEAVE and not carried and not onRide and ownSpeed ~= nil and ownSpeed > 0 then
 		board.clear(leg)
+	elseif leg.underway and hasTrack and not trMatch and not carried and not onRide and not falling then
+		if not board.offTrackAt then
+			board.offTrackAt = now
+		elseif now - board.offTrackAt >= 2 then
+			board.clear(leg)
+		end
+	elseif onDestCont and not swimming and not carried and not falling then
+		board.offTrackAt = nil
+		if not board.landedAt then
+			board.landedAt = now
+		elseif now - board.landedAt >= 3 then
+			board.clear(leg)
+		end
 	elseif leg.underway and not swimming and not carried and not onRide and ownSpeed ~= nil and ownSpeed > 0 then
+		board.landedAt, board.offTrackAt = nil, nil
 		if not board.ownMove then
 			board.ownMove = now
 		elseif now - board.ownMove >= 5 then
 			board.clear(leg)
 		end
 	else
-		board.ownMove = nil
+		board.ownMove, board.landedAt, board.offTrackAt = nil, nil, nil
 	end
 end
 
@@ -5498,6 +5556,11 @@ function Travel.Aim(pc, px, py)
 				if left and left > REACH and off and off < REACH then reach = FLAT_ARRIVE end
 			end
 			local dock = ride ~= nil and RIDES[ride.kind] == true
+			if dock and not passed then
+				local X = ns.Transit
+				local tr = X and X.TrackRide and X.TrackRide(transitNow())
+				if tr and not tr.docked and board.matches(tr, ride) then passed = true end
+			end
 			local wrongDeck = ride and ride.kind == "lift" and to.z and not near
 			if wrongDeck or (not passed and (d > reach or offFloor(to, pc, px, py, d, dock, reach))) then
 				-- Along the walking engine's path when it has one (Nav/Walk.lua).
@@ -5617,7 +5680,7 @@ function Travel.Aim(pc, px, py)
 			else
 				local from = leg.from
 				local d = yards(pc, px, py, from.c, from.wx, from.wy)
-				board.check(leg, d)
+				board.check(leg, d, pc)
 				-- Off the dock it boarded at, carried (Transit.Carried: moved with no speed of one's own) or past LEAVE:
 				-- under way (#3538). The leg says where it goes, the arrow aims at the far dock, and the time left is
 				-- the ride's own from here (its wait is over).
@@ -5925,7 +5988,7 @@ function Travel.Remeasured()
 	local fresh, pc, px, py, owed = plan(target, now and (now.kind == "hearth" or now.bind) and legsFor == target)
 	if not fresh then
 		if not Travel.RefusedTail(legs, ci, pc, px, py) then return false end
-		legs, ci, boarded, progressYards, board.ownMove = nil, 1, false, nil, nil
+		legs, ci, boarded, progressYards, board.ownMove, board.tracked, board.offTrackAt = nil, 1, false, nil, nil, false, nil
 	elseif sameWay(fresh, 1, legs, ci) or Travel.KeepPass(legs, ci, fresh, target, pc, px, py) then
 		if not takePrices(fresh) then return false end
 	elseif Travel.KeepFinish(fresh, target, pc, px, py) then
@@ -5937,7 +6000,7 @@ function Travel.Remeasured()
 		-- it flew a player at Camp Taurajo back to the Crossroads (#1728).
 		return false
 	else
-		legs, ci, boarded, progressYards, legSince, board.ownMove = fresh, 1, false, nil, GetTime(), nil
+		legs, ci, boarded, progressYards, legSince, board.ownMove, board.tracked, board.offTrackAt = fresh, 1, false, nil, GetTime(), nil, false, nil
 		planAt, planC, planX, planY = GetTime(), pc, px, py
 		legsFor = target
 		pricePaths()
@@ -6048,7 +6111,7 @@ function Travel:Refresh()
 		local pc, px, py
 		if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
 		if pc and leg.from and not board.arrived(leg, pc, px, py) then
-			board.check(leg, yards(pc, px, py, leg.from.c, leg.from.wx, leg.from.wy))
+			board.check(leg, yards(pc, px, py, leg.from.c, leg.from.wx, leg.from.wy), pc)
 		end
 	end
 	-- A quest timer or an escort started or ended: the Hearthstone and teleports
@@ -6166,7 +6229,13 @@ local function usesChanged(changed)
 	return false
 end
 ns.On("NAV_TRANSIT", function(changed, own)
-	if riding() then return end
+	if riding() then
+		local leg = legs[ci]
+		local X = ns.Transit
+		local tr = X and X.TrackRide and X.TrackRide(transitNow())
+		if not (own and board.tracked and not board.matches(tr, leg)) then return end
+		board.clear(leg)
+	end
 	if not own and type(changed) == "table" then
 		if not usesChanged(changed) then return end
 		if GetTime() - transitAt < TRANSIT_EVERY then

@@ -6,20 +6,21 @@
 
 local _, ns = ...
 
-local floor, abs, sqrt, min, max, huge = math.floor, math.abs, math.sqrt, math.min, math.max, math.huge
+local floor, abs, sqrt, min, max, huge, atan2 = math.floor, math.abs, math.sqrt, math.min, math.max, math.huge, math.atan2
 local byte = string.byte
 local sort, remove = table.sort, table.remove
 
 local TileStore = ns.Nav3DTileStore
 local Scratch = ns.Nav3DScratch
 local Spatial = ns.Nav3DSpatial
+local Raycast = ns.Nav3DRaycast
 
 local VOXEL = TileStore.VOXEL
 local SIDE_DTX = TileStore.SIDE_DTX
 local SIDE_DTY = TileStore.SIDE_DTY
 
-local CORNER_INSET = 0.85 -- yd wall/cliff clearance (capped at 0.30 * W)
-local INSET_FRAC = 0.30
+local CORNER_INSET = 2.75 -- yd wall/cliff clearance (capped at 0.42 * W)
+local INSET_FRAC = 0.42
 local HEIGHT_DEV_MAX = 2.0 -- yd max chord Z deviation over hills/bridges/ramps
 local MAX_SEG_LEN = 40.0 -- yd max segment span for Follow.lua & RouteLines.lua
 local INV_PHI = 0.6180339887498949
@@ -449,6 +450,7 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 		local t2, p2 = tbTile[k + 1], tbPoly[k + 1]
 		local rx, ry, rz, lx, ly, lz, wallR, wallL = extractPortal(st, t1, p1, t2, p2, tbLink[k])
 		local dx, dy, dz = lx - rx, ly - ry, lz - rz
+		local b1, b2 = t1.pa[p1] % 8, t2.pa[p2] % 8
 		local W = sqrt(dx * dx + dy * dy)
 		if W > 1e-4 then
 			local pad = W * INSET_FRAC
@@ -469,7 +471,8 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 		pW[nP] = W
 
 		local curW = funnelPolyWeight(t2, p2, opts)
-		if abs(curW - prevW) > 0.05 then
+		local majorShift = abs(curW - prevW) >= 0.24 or (b1 == 1) ~= (b2 == 1) or (b1 == 6) ~= (b2 == 6)
+		if majorShift and abs(curW - prevW) > 0.05 then
 			nTrans = nTrans + 1
 			snellIdx[nTrans] = nP
 			snellX[nTrans] = (rx + lx) * 0.5
@@ -486,8 +489,8 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 		return
 	end
 
-	-- 2 Gauss-Seidel passes of 6-iteration Golden-Section 1D Snell Refraction across cost transitions.
-	for _ = 1, 2 do
+	-- 4 Gauss-Seidel passes of 6-iteration Golden-Section 1D Snell Refraction across major cost transitions.
+	for _ = 1, 4 do
 		for r = 1, nTrans do
 			if (r % 16) == 0 then checkpoint() end
 			local prevX = r == 1 and sx or snellX[r - 1]
@@ -516,6 +519,9 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 			local tAttr = pAttr[tIdx] or 0
 			local cov = floor(tAttr / 32) % 2 == 1
 			emitSpan(points, map, a, curSx, curSy, curSz, tx, ty, tz, tIdx, tIdx, cov, false, clsOfAttr(tAttr, waterWalking), waterWalking, 0)
+		end
+		if #points > 0 then
+			points[#points]._snell = true
 		end
 		curSx, curSy, curSz = tx, ty, tz
 		runStart = tIdx + 1
@@ -754,10 +760,70 @@ local function collectHubsReport(hubs, points, reportProf)
 	return entered, avoided
 end
 
+-- Detect tight-winding spiral staircases (3+ consecutive dry waypoints with |dz| >= 5 yd
+-- inside a <= 12 yd horizontal radius and >= 120 deg cumulative horizontal turn) and mark
+-- all waypoints on the spiral `covered = true` so Follow.lua never cuts across the top loop.
+local SPIRAL_TURN_RAD = 2.0943951 -- 120 deg
+local SPIRAL_RAD_SQ = 144.0       -- 12^2 yd^2
+local function markSpiralStairs(points)
+	local n = #points
+	if n < 3 then return end
+	for i = 1, n - 2 do
+		local p0 = points[i]
+		if p0.z and not p0.rideFrom and not p0.boarding and p0.cls ~= 2 and p0.cls ~= 7 then
+			local minX, maxX = p0.x, p0.x
+			local minY, maxY = p0.y, p0.y
+			local minZ, maxZ = p0.z, p0.z
+			local sumTurn = 0.0
+			local maxJ = min(n, i + 20)
+			for j = i + 1, maxJ do
+				local pj = points[j]
+				if not pj.z or pj.rideFrom or pj.boarding or pj.cls == 2 or pj.cls == 7 then
+					break
+				end
+				if pj.x < minX then minX = pj.x elseif pj.x > maxX then maxX = pj.x end
+				if pj.y < minY then minY = pj.y elseif pj.y > maxY then maxY = pj.y end
+				if (maxX - minX) > 24.0 or (maxY - minY) > 24.0 then
+					break
+				end
+				if pj.z < minZ then minZ = pj.z elseif pj.z > maxZ then maxZ = pj.z end
+				if j >= i + 2 then
+					local pm = points[j - 1]
+					local pp = points[j - 2]
+					local v1x, v1y = pm.x - pp.x, pm.y - pp.y
+					local v2x, v2y = pj.x - pm.x, pj.y - pm.y
+					if (v1x * v1x + v1y * v1y) > 0.04 and (v2x * v2x + v2y * v2y) > 0.04 then
+						sumTurn = sumTurn + atan2(v1x * v2y - v1y * v2x, v1x * v2x + v1y * v2y)
+					end
+					if (maxZ - minZ) >= 5.0 and abs(sumTurn) >= SPIRAL_TURN_RAD then
+						local cx = (minX + maxX) * 0.5
+						local cy = (minY + maxY) * 0.5
+						local inRad = true
+						for k = i, j do
+							local dx, dy = points[k].x - cx, points[k].y - cy
+							if dx * dx + dy * dy > SPIRAL_RAD_SQ then
+								inRad = false
+								break
+							end
+						end
+						if inRad then
+							for k = i, j do
+								points[k].covered = true
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
 -- Post-pass: clean degenerate micro-reversals, compute job.yards, flag terrainTurn, and collect hostile job.hubs/avoided.
 function Funnel.Finalize(st, points, opts, job)
 	checkpoint()
-	-- Eliminate degenerate same-floor micro-reversals (e.g. sub-yard Snell boundary jiggles).
+	-- Eliminate degenerate same-floor micro-reversals and dead-end hairpin spikes.
+	local revProf = opts and (opts.report or opts.profile) or nil
+	local revMap = st.map
 	local pass = 0
 	while pass < 3 do
 		pass = pass + 1
@@ -774,7 +840,10 @@ function Funnel.Finalize(st, points, opts, job)
 				if lu < 1e-3 then
 					remove(points, i)
 					removed = true
-				elseif level and lu > 0 and lv > 0 and (ux * vx + uy * vy) / (lu * lv) < -0.95 and (lu <= 3.0 or lv <= 3.0) then
+				elseif level and lu > 0 and lv > 0 and (ux * vx + uy * vy) / (lu * lv) < -0.95
+					and ((lu <= 3.0 or lv <= 3.0)
+						or ((lu <= 12.0 or lv <= 12.0) and Raycast and Raycast.Sight(revMap, p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, revProf, true)))
+				then
 					remove(points, i)
 					removed = true
 				else
@@ -788,17 +857,11 @@ function Funnel.Finalize(st, points, opts, job)
 	end
 
 	local n = #points
-	local yards = 0
 	local hasRide = false
 	for i = 1, n do
 		local b = points[i]
 		b.covered = nil
 		if b.rideFrom then hasRide = true end
-		if i > 1 then
-			local a = points[i - 1]
-			local dx, dy = b.x - a.x, b.y - a.y
-			yards = yards + sqrt(dx * dx + dy * dy)
-		end
 	end
 
 	-- Mark covered passages matching Path.lua markPassages: skip rides and level all-city walks
@@ -835,8 +898,74 @@ function Funnel.Finalize(st, points, opts, job)
 		end
 	end
 
-	-- Mark sharp dry outdoor terrain turns (> 30 deg), leaving water & the last 20 yd before a wet destination free.
+	markSpiralStairs(points)
+
+	-- Collapse open-ground and open-city-street U-turns and seam doglegs via clearance-buffered 3D Sight
+	-- (1.6 yd clearance keeps inset corners away from walls while straightening open streets).
+	if Raycast and #points >= 3 then
+		local map = st.map
+		local prof = opts and (opts.report or opts.profile) or nil
+		local i = 1
+		local ops = 0
+		while i <= #points - 2 do
+			ops = ops + 1
+			if ops >= 16 then ops = 0; checkpoint() end
+			local a = points[i]
+			if not a.rideFrom and not a.boarding and not a.covered and a.cls ~= 2 then
+				local maxJ = min(#points, i + 8)
+				local pathDist = 0
+				local bestJ = nil
+				local prev = a
+				for j = i + 1, maxJ do
+					local cur = points[j]
+					if cur.rideFrom or cur.boarding or cur.cls == 2 or cur.covered then
+						break
+					end
+					local sdx, sdy = cur.x - prev.x, cur.y - prev.y
+					pathDist = pathDist + sqrt(sdx * sdx + sdy * sdy)
+					prev = cur
+					if j >= i + 2 then
+						local cdx, cdy = cur.x - a.x, cur.y - a.y
+						local chord = sqrt(cdx * cdx + cdy * cdy)
+						if chord <= 65.0 and chord < pathDist * 0.95
+							and a.z and cur.z and abs(cur.z - a.z) <= 6.0
+							and Raycast.SightClear(map, a.x, a.y, a.z, cur.x, cur.y, cur.z, prof, true, 1.6)
+						then
+							bestJ = j
+						end
+					end
+					if cur._snell then
+						break
+					end
+				end
+				if bestJ then
+					for r = bestJ - 1, i + 1, -1 do
+						remove(points, r)
+					end
+				else
+					i = i + 1
+				end
+			else
+				i = i + 1
+			end
+		end
+	end
+
+	n = #points
+	local yards = 0
+	for i = 1, n do
+		points[i]._snell = nil
+		if i > 1 then
+			local a, b = points[i - 1], points[i]
+			local dx, dy = b.x - a.x, b.y - a.y
+			yards = yards + sqrt(dx * dx + dy * dy)
+		end
+	end
+
+	-- Mark sharp obstacle-backed outdoor/city terrain turns (> 60 deg where direct Sight is blocked),
+	-- leaving open-ground bends free so Follow.Smooth & smooth 70-yd arrow lookahead stay calm.
 	local shore = (points.wet and points.wet > 0) and points[n] or nil
+	local map = st.map
 	for i = 2, n - 1 do
 		local p0, p1, p2 = points[i - 1], points[i], points[i + 1]
 		if not p1.covered and not p1.detail and not p1.rideFrom and not p1.boarding
@@ -849,8 +978,11 @@ function Funnel.Finalize(st, points, opts, job)
 			local l2 = sqrt(v2x * v2x + v2y * v2y)
 			if l1 > 0.5 and l2 > 0.5 then
 				local cosA = (v1x * v2x + v1y * v2y) / (l1 * l2)
-				if cosA < TURN_COS then
-					p1.terrainTurn = true
+				if cosA < 0.5 then
+					local clear = Raycast and p0.z and p2.z and Raycast.Sight(map, p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, nil, true)
+					if not clear then
+						p1.terrainTurn = true
+					end
 				end
 			end
 		end

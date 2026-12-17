@@ -22,7 +22,7 @@ use forge_navmesh_telemetry::eval::{
 use forge_navmesh_telemetry::export::{scan_text_for_privacy, write_checked_json, FakeWalkableReportFile, MapOverlay, MeshGapsReportFile, NpcFloorsFile, PrivacyCheckResult, TelemetryOverlayFile};
 use forge_navmesh_telemetry::floors::{extract_track_layer_e, LayerEAccum, VoterLayerE};
 use forge_navmesh_telemetry::hazards::{extract_session_incidents_d, extract_track_exposure_d, LayerDAccum, VoterLayerD};
-use forge_navmesh_telemetry::ingest::{parse_and_segment_session, scan_archive, VoterGroup, FLAG_SWIMMING};
+use forge_navmesh_telemetry::ingest::{parse_and_segment_session, scan_archive, VoterGroup, FLAG_DEAD, FLAG_FALLING, FLAG_FLYING, FLAG_SWIMMING};
 use forge_navmesh_telemetry::qa_stitch::{extract_track_layer_b, record_corridor_b2, LayerBAccum, VoterLayerB};
 use forge_navmesh_telemetry::refdata::RefData;
 use forge_navmesh_telemetry::viterbi::{match_track, MatchedTick, ViterbiConfig, ViterbiScratch};
@@ -332,15 +332,22 @@ fn main() -> Result<(), String> {
 					extract_track_layer_b(mesh, tr, matched, sess.class, &sess.deaths, &refdata, &mut scratch.astar, &mut local.layer_b[ci]);
 
 					if vg.established {
-						// Layer A: dry-ground matched polygons + reconstructed shortest 3D corridors!
+						// Layer A: grounded dry-ground non-falling matched polygons + reconstructed shortest 3D corridors!
+						const UNGROUNDED_FLAGS: u8 = FLAG_SWIMMING | FLAG_FALLING | FLAG_FLYING | FLAG_DEAD;
 						track_corridor.clear();
 						for (ti, tick) in tr.ticks.iter().enumerate() {
-							if (tick.flags & FLAG_SWIMMING) != 0 {
+							if (tick.flags & UNGROUNDED_FLAGS) != 0 {
 								continue;
 							}
 							let Some(pb) = matched[ti].poly else { continue };
-							local.desire[ci].insert(pb);
-							if ti > 0 && (tr.ticks[ti - 1].flags & FLAG_SWIMMING) == 0 && !matched[ti].gap_from_prev && !matched[ti].fall_from_prev {
+							if matched[ti].dist_xy <= 3.5 && !mesh.polys[pb as usize].is_water() {
+								local.desire[ci].insert(pb);
+							}
+							if ti > 0
+								&& (tr.ticks[ti - 1].flags & UNGROUNDED_FLAGS) == 0
+								&& !matched[ti].gap_from_prev
+								&& !matched[ti].fall_from_prev
+							{
 								if let Some(pa) = matched[ti - 1].poly {
 									let dist_xy = (tick.wx - tr.ticks[ti - 1].wx).hypot(tick.wy - tr.ticks[ti - 1].wy);
 									let pa_p = &mesh.polys[pa as usize];
@@ -349,7 +356,9 @@ fn main() -> Result<(), String> {
 									let l_max = (1.8 * dist_xy + 30.0).max(c_direct * 1.4 + 18.0).max(45.0);
 									if scratch.astar.geodesic_with_path(mesh, pa, pb, l_max, 1024, path_buf).is_some() {
 										for &cp in path_buf.iter() {
-											local.desire[ci].insert(cp);
+											if !mesh.polys[cp as usize].is_water() {
+												local.desire[ci].insert(cp);
+											}
 											if track_corridor.last().is_none_or(|last| last.1 != cp) {
 												track_corridor.push((tick.t, cp, tick.ui_map_id));
 											}
@@ -401,7 +410,7 @@ fn main() -> Result<(), String> {
 						tr_g.desire[ci].merge_voter(&local.desire[ci]);
 					}
 					tr_g.layer_b[ci].merge_voter(vg.voter_id, &local.layer_b[ci], vg.established);
-					tr_g.layer_c[ci].merge_voter(&local.layer_c[ci], vg.established);
+					tr_g.layer_c[ci].merge_voter(vg.voter_id, &local.layer_c[ci], vg.established);
 					tr_g.layer_d[ci].merge_voter(&local.layer_d[ci], vg.established);
 					tr_g.layer_e[ci].merge_voter(&mut local.layer_e[ci], vg.established);
 				}
@@ -414,7 +423,7 @@ fn main() -> Result<(), String> {
 						pr_g.desire[ci].merge_voter(&local.desire[ci]);
 					}
 					pr_g.layer_b[ci].merge_voter(vg.voter_id, &local.layer_b[ci], vg.established);
-					pr_g.layer_c[ci].merge_voter(&local.layer_c[ci], vg.established);
+					pr_g.layer_c[ci].merge_voter(vg.voter_id, &local.layer_c[ci], vg.established);
 					pr_g.layer_d[ci].merge_voter(&local.layer_d[ci], vg.established);
 					pr_g.layer_e[ci].merge_voter(&mut local.layer_e[ci], vg.established);
 				}
@@ -533,6 +542,11 @@ fn main() -> Result<(), String> {
 	}
 	let train_priors: [TrainPriorLookup; 3] = train_priors_vec.try_into().ok().unwrap();
 	let train_overlay_refs: [&MapOverlay; 3] = [&train_overlays_vec[0], &train_overlays_vec[1], &train_overlays_vec[2]];
+	let train_desire_tiers: [Vec<u8>; 3] = [
+		train_acc.desire[0].compute_tiers(&meshes[0]),
+		train_acc.desire[1].compute_tiers(&meshes[1]),
+		train_acc.desire[2].compute_tiers(&meshes[2]),
+	];
 	let [d0, d1, d2] = train_acc.desire;
 	let train_desire_counts: [Vec<u16>; 3] = [d0.counts, d1.counts, d2.counts];
 	eprintln!("[finalize] Finalized prod & 80% train overlays in {:.2}s (RSS {:.0} MB, Peak {:.0} MB)", t0.elapsed().as_secs_f64(), read_vm_rss_mb(), read_vm_hwm_mb());
@@ -549,7 +563,7 @@ fn main() -> Result<(), String> {
 				scratch.clear_astar_cache();
 				for path in &vg.files {
 					if let Some(sess) = parse_and_segment_session(path, &refdata) {
-						eval_holdout_session(&sess, &meshes, &pass1_train, &train_desire_counts, &train_priors, &train_overlay_refs, &mut scratch, &mut acc);
+						eval_holdout_session(&sess, &meshes, &pass1_train, &train_desire_counts, &train_desire_tiers, &train_priors, &train_overlay_refs, &mut scratch, &mut acc);
 					}
 				}
 				(scratch, acc)

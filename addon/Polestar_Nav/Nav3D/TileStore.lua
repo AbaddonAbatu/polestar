@@ -12,7 +12,7 @@ local concat = table.concat
 local VOXEL = 4 / 15
 local TILE_SIDE = 160 / 3
 local CHUNK_SPAN = 5
-local CHUNK_CACHE_KB = 768
+local CHUNK_CACHE_KB = 1024
 local ADT_TILE = 1600 / 3
 local SLAB_Z = 2.1334 + 0.05 -- matches codec.rs border_edges_match_slab (2 * walkableClimb + 0.05)
 
@@ -573,7 +573,6 @@ function TileStore.LinkSide(tile, side, nbrTile)
 		for ia = 1, nA, 6 do
 			local pA, eA, cA1, cA2, zA1, zA2 = bA[ia], bA[ia + 1], bA[ia + 2], bA[ia + 3], bA[ia + 4], bA[ia + 5]
 			local lo1, hi1 = cA1 < cA2 and cA1 or cA2, cA1 > cA2 and cA1 or cA2
-			local zMin1, zMax1 = zA1 < zA2 and zA1 or zA2, zA1 > zA2 and zA1 or zA2
 			local invA = 1 / (cA2 - cA1)
 			for ib = 1, nB, 6 do
 				local pB, cB1, cB2, zB1, zB2 = bB[ib], bB[ib + 2], bB[ib + 3], bB[ib + 4], bB[ib + 5]
@@ -581,29 +580,53 @@ function TileStore.LinkSide(tile, side, nbrTile)
 				local ovLo = lo1 > lo2 and lo1 or lo2
 				local ovHi = hi1 < hi2 and hi1 or hi2
 				if ovHi > ovLo then
-					local zMin2, zMax2 = zB1 < zB2 and zB1 or zB2, zB1 > zB2 and zB1 or zB2
-					if zMax1 + SLAB_Z >= zMin2 and zMax2 + SLAB_Z >= zMin1 then
-						local tLo = (ovLo - cA1) * invA
-						local tHi = (ovHi - cA1) * invA
-						local tmin = tLo < tHi and tLo or tHi
-						local tmax = tLo > tHi and tLo or tHi
-						if tmin < 0 then tmin = 0 elseif tmin > 1 then tmin = 1 end
-						if tmax < 0 then tmax = 0 elseif tmax > 1 then tmax = 1 end
-						local bmin = floor(tmin * 255 + 0.5)
-						local bmax = floor(tmax * 255 + 0.5)
-						if not links then
-							links = {}
+					-- Interpolate exact Z of both edges along the shared overlap [ovLo, ovHi] and
+					-- clip to the sub-interval where |zA(c) - zB(c)| <= SLAB_Z so a sloping cliff wall
+					-- can never bridge across a vertical drop onto a street below.
+					local invB = 1 / (cB2 - cB1)
+					local zALo = zA1 + (zA2 - zA1) * ((ovLo - cA1) * invA)
+					local zAHi = zA1 + (zA2 - zA1) * ((ovHi - cA1) * invA)
+					local zBLo = zB1 + (zB2 - zB1) * ((ovLo - cB1) * invB)
+					local zBHi = zB1 + (zB2 - zB1) * ((ovHi - cB1) * invB)
+					local dLo = zALo - zBLo
+					local dHi = zAHi - zBHi
+					if not ((dLo > SLAB_Z and dHi > SLAB_Z) or (dLo < -SLAB_Z and dHi < -SLAB_Z)) then
+						local u0, u1 = 0.0, 1.0
+						local dd = dHi - dLo
+						if abs(dd) > 1e-6 then
+							local invD = 1 / dd
+							local ua = (-SLAB_Z - dLo) * invD
+							local ub = (SLAB_Z - dLo) * invD
+							if ua > ub then ua, ub = ub, ua end
+							if ua > u0 then u0 = ua end
+							if ub < u1 then u1 = ub end
 						end
-						local pl = links[pA]
-						if not pl then
-							pl = {}
-							links[pA] = pl
+						if u1 > u0 + 1e-4 then
+							local spanOv = ovHi - ovLo
+							local cLo = ovLo + spanOv * u0
+							local cHi = ovLo + spanOv * u1
+							local tLo = (cLo - cA1) * invA
+							local tHi = (cHi - cA1) * invA
+							local tmin = tLo < tHi and tLo or tHi
+							local tmax = tLo > tHi and tLo or tHi
+							if tmin < 0 then tmin = 0 elseif tmin > 1 then tmin = 1 end
+							if tmax < 0 then tmax = 0 elseif tmax > 1 then tmax = 1 end
+							local bmin = floor(tmin * 255 + 0.5)
+							local bmax = floor(tmax * 255 + 0.5)
+							if not links then
+								links = {}
+							end
+							local pl = links[pA]
+							if not pl then
+								pl = {}
+								links[pA] = pl
+							end
+							local pn = #pl
+							pl[pn + 1] = eA
+							pl[pn + 2] = pB
+							pl[pn + 3] = bmin
+							pl[pn + 4] = bmax
 						end
-						local pn = #pl
-						pl[pn + 1] = eA
-						pl[pn + 2] = pB
-						pl[pn + 3] = bmin
-						pl[pn + 4] = bmax
 					end
 				end
 			end
@@ -693,11 +716,12 @@ local function evictOne(targetKB, keepReader, limit, activeSt, activeChunkKey)
 			end
 		end
 		if not didEvict and totalTileKB > targetKB then
-			-- Evict oldest unpinned tile across all maps.
+			-- Evict oldest unpinned tile across all maps (skip tiles touched in the active search burst).
+			local minAge = targetKB > 0 and 32 or 0
 			local bestSt, bestKey, bestUsed = nil, nil, huge
 			for _, st in pairs(states) do
 				for tk, t in pairs(st.tiles) do
-					if t and t.pin == 0 and (not keepReader or t ~= readerTile) and t.used < bestUsed then
+					if t and t.pin == 0 and (not keepReader or t ~= readerTile) and (lruClock - t.used) >= minAge and t.used < bestUsed then
 						bestSt, bestKey, bestUsed = st, tk, t.used
 					end
 				end
@@ -780,7 +804,7 @@ function TileStore.GetTile(st, tx, ty)
 	end
 
 	local P = ns.Path
-	local capKB = (P and (P.tileCacheKB or P.cacheKB)) or 6144
+	local capKB = (P and P.tileCacheKB) or 6144
 	local tileOff = chunk.dir[localIdx]
 	if not tileOff then
 		st.tiles[tkey] = false
@@ -1491,7 +1515,7 @@ function TileStore.Rest(releaseFn, limit)
 	end
 	local P = ns.Path
 	-- Keep decoded tiles/chunks up to cacheKB across active walks (matching Path.restSeconds = 300s).
-	local restKB = (P and (P.restTileKB or P.tileCacheKB or P.cacheKB)) or 6144
+	local restKB = (P and (P.restTileKB or P.tileCacheKB)) or 4096
 	local stepLimit = (limit or (P and P.evictPerFrame) or 8) * 16
 	return evictOne(restKB, true, stepLimit)
 end
@@ -1520,7 +1544,7 @@ end
 
 function TileStore.TrimRegions(keep, limit)
 	local P = ns.Path
-	local targetKB = (keep and keep > 0) and ((P and (P.restTileKB or P.tileCacheKB or P.cacheKB)) or 6144) or 0
+	local targetKB = (keep and keep > 0) and ((P and (P.restTileKB or P.tileCacheKB)) or 4096) or 0
 	local stepLimit = (limit or (P and P.evictPerFrame) or 8) * 16
 	local more = evictOne(targetKB, keep and keep > 0, stepLimit)
 	if (not keep or keep <= 0) and not more then

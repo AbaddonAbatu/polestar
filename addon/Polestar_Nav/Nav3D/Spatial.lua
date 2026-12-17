@@ -261,15 +261,24 @@ end
 Spatial.QueryFloorPrior = queryFloorPrior
 
 -- Shared zero-alloc surface scan inside an already-resident tile.
+local scanPid = {}
 local function scanTileSurfaces(tile, wx, wy, out, areas)
 	local _, _, cell = subCellIndex(tile, wx, wy)
 	local sgOff, sgPolys, pa, pArea = tile.sgOff, tile.sgPolys, tile.pa, tile.pArea
 	local n = 0
+	local hasCityWmo, topCityZ = false, -huge
 	for idx = sgOff[cell], sgOff[cell + 1] - 1 do
 		local pid = sgPolys[idx]
 		local z = polyContainsAndZ(tile, pid, wx, wy)
 		if z ~= nil then
-			local marks = polyMarks(pa[pid])
+			local attr = pa[pid]
+			local bc = attr % 8
+			local area = pArea and pArea[pid] or 0
+			if bc == 5 and area > 0 then
+				hasCityWmo = true
+				if z > topCityZ then topCityZ = z end
+			end
+			local marks = polyMarks(attr)
 			local dup = false
 			if n > 0 and abs(z - out[n]) < SEAM_DEDUP_Z and out[-n] == marks then
 				dup = true
@@ -278,11 +287,45 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 				n = n + 1
 				out[n] = z
 				out[-n] = marks
+				scanPid[n] = pid
 				if areas then
-					areas[n] = pArea and pArea[pid] or 0
+					areas[n] = area
 				end
 			end
 		end
+	end
+	-- Suppress buried underground terrain (cls==0, area==0) lying > 3 yd beneath an open city WMO floor
+	-- (e.g. Durotar terrain beneath Orgrimmar's Valley of Strength), and clear SURFACE_INDOOR on the
+	-- exposed top street of a city WMO when no upper floor sits above it.
+	if hasCityWmo and n > 0 then
+		local write = 0
+		for i = 1, n do
+			local pid = scanPid[i]
+			local attr = pa[pid]
+			local bc = attr % 8
+			local area = pArea and pArea[pid] or 0
+			local z = out[i]
+			local buriedUnderCity = (bc == 0 and area == 0 and (topCityZ - z) > 3.0)
+			if not buriedUnderCity then
+				write = write + 1
+				out[write] = z
+				local m = out[-i]
+				if bc == 5 and area > 0 and m == SURFACE_INDOOR and i == n then
+					-- Exposed top city WMO surface with no roof/upper floor above it is outdoors.
+					m = 0
+				end
+				out[-write] = m
+				if areas then
+					areas[write] = areas[i]
+				end
+			end
+		end
+		for i = write + 1, n do
+			out[i] = nil
+			out[-i] = nil
+			if areas then areas[i] = nil end
+		end
+		n = write
 	end
 	return n
 end
@@ -410,7 +453,7 @@ function Spatial.UpperCoverInfo(st, wx, wy, wz)
 	end
 	local _, _, cell = subCellIndex(tile, wx, wy)
 	local sgOff, sgPolys, pa = tile.sgOff, tile.sgPolys, tile.pa
-	local above = wz + 2.0 * ZTOL
+	local above = wz + 4.0 -- matches Format-5 2 * ZTOL (4 yd) so caves/2F rooms are marked covered
 	local hasUpper, bestDz, baseClass = false, huge, 0
 	for idx = sgOff[cell], sgOff[cell + 1] - 1 do
 		local pid = sgPolys[idx]
@@ -533,7 +576,7 @@ local function polyInternalDegree(tile, pid)
 end
 
 -- Heightless (2D) floor preference bonus matching router.rs::heightless_bonus (lower is better).
-local function heightlessBonus(a, deg, pz, priorZ)
+local function heightlessBonus(a, deg, pz, priorZ, area, hasCityAbove)
 	local tier = desireTier(a)
 	local bonus = -tier * 3.0
 	if priorZ ~= nil and abs(pz - priorZ) <= 3.0 then
@@ -541,7 +584,12 @@ local function heightlessBonus(a, deg, pz, priorZ)
 	end
 	local bc = a % 8
 	local covered = floor(a / 32) % 2 == 1
-	if bc == 1 or bc == 5 then -- ROAD or CITY
+	if bc == 0 and (area or 0) == 0 and hasCityAbove then
+		-- Buried underground terrain beneath a city WMO floor (e.g. Durotar ground under Orgrimmar).
+		bonus = bonus + 40.0
+	elseif bc == 5 and (area or 0) > 0 then
+		bonus = bonus - 6.0
+	elseif bc == 1 or bc == 5 then -- ROAD or CITY
 		bonus = bonus - 1.5
 	elseif bc == 0 then -- NORMAL
 		bonus = bonus - (covered and 1.0 or 1.5)
@@ -642,13 +690,22 @@ local function pickHeightlessCandidate(st, tile, sx, sy, wx, wy, n, opts)
 	end
 	local bestIdx, bestScore = 1, huge
 	local pa = tile.pa
+	local topCityZ = -huge
 	for i = 1, n do
 		local pid = candPoly[i]
-		local score = heightlessBonus(pa[pid], polyInternalDegree(tile, pid), candZ[i], zp)
+		if (pa[pid] % 8) == 5 and (candArea[i] or 0) > 0 and candZ[i] > topCityZ then
+			topCityZ = candZ[i]
+		end
+	end
+	for i = 1, n do
+		local pid = candPoly[i]
+		local area = candArea[i] or 0
+		local hasCityAbove = topCityZ > -1e30 and (topCityZ - candZ[i]) > 3.0
+		local score = heightlessBonus(pa[pid], polyInternalDegree(tile, pid), candZ[i], zp, area, hasCityAbove)
 		if indoors == true and candMarks[i] >= SURFACE_INDOOR then
 			score = score - 15.0
 		end
-		if subzoneId and subzoneId > 0 and candArea[i] == subzoneId then
+		if subzoneId and subzoneId > 0 and area == subzoneId then
 			score = score - 20.0
 		end
 		if score < bestScore then
@@ -805,41 +862,70 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 	return nil, nil, nil, nil, nil, false
 end
 
--- Alternative distinct-Z containing surfaces at (wx, wy) for heightless retry when primary surface is an isolated pocket.
-function Spatial.OtherSurfaces(st, wx, wy, skipTile, skipPoly, opts)
+-- Alternative distinct-Z containing surfaces at (wx, wy) for retry when primary surface is an isolated roof/pocket.
+-- Skips buried underground terrain beneath city WMOs and sorts by proximity to `nearZ` when provided.
+function Spatial.OtherSurfaces(st, wx, wy, skipTile, skipPoly, opts, nearZ)
 	local tx, ty = TileStore.WorldToTile(st, wx, wy)
 	local tile = TileStore.GetTile(st, tx, ty)
 	if not tile then
 		return nil
 	end
 	local _, _, cell = subCellIndex(tile, wx, wy)
-	local sgOff, sgPolys = tile.sgOff, tile.sgPolys
-	local floors = opts and opts.floors
+	local sgOff, sgPolys, pa, pArea = tile.sgOff, tile.sgPolys, tile.pa, tile.pArea
+	local floors = (nearZ == nil) and opts and opts.floors or nil
+
+	-- Find highest city WMO floor at (wx, wy) so buried underground terrain below it is skipped.
+	local topCityZ = -huge
+	for idx = sgOff[cell], sgOff[cell + 1] - 1 do
+		local pid = sgPolys[idx]
+		local bc = pa[pid] % 8
+		local area = pArea and pArea[pid] or 0
+		if bc == 5 and area > 0 then
+			local z = polyContainsAndZ(tile, pid, wx, wy)
+			if z ~= nil and z > topCityZ then
+				topCityZ = z
+			end
+		end
+	end
+
 	local out = nil
 	for idx = sgOff[cell], sgOff[cell + 1] - 1 do
 		local pid = sgPolys[idx]
 		if not (tile == skipTile and pid == skipPoly) then
 			local z = polyContainsAndZ(tile, pid, wx, wy)
 			if z ~= nil then
-				local ok = true
-				if floors and #floors > 0 then
+				local bc = pa[pid] % 8
+				local area = pArea and pArea[pid] or 0
+				local buried = (topCityZ > -1e30 and bc == 0 and area == 0 and (topCityZ - z) > 3.0)
+				local ok = not buried
+				if ok and floors and #floors > 0 then
 					ok = false
 					for f = 1, #floors do
 						if abs(z - floors[f]) <= 2.5 then ok = true; break end
 					end
 				end
-				if ok then
-					if out then
-						for k = 1, #out do
-							if abs(z - out[k].z) < 2.0 then ok = false; break end
-						end
-					end
-					if ok then
-						out = out or {}
-						out[#out + 1] = { tile = tile, poly = pid, x = wx, y = wy, z = z, rescued = false }
+				if ok and out then
+					for k = 1, #out do
+						if abs(z - out[k].z) < 2.0 then ok = false; break end
 					end
 				end
+				if ok then
+					out = out or {}
+					out[#out + 1] = { tile = tile, poly = pid, x = wx, y = wy, z = z, rescued = false }
+				end
 			end
+		end
+	end
+	if out and nearZ ~= nil and #out > 1 then
+		for i = 2, #out do
+			local cur = out[i]
+			local curD = abs(cur.z - nearZ)
+			local j = i - 1
+			while j >= 1 and abs(out[j].z - nearZ) > curD do
+				out[j + 1] = out[j]
+				j = j - 1
+			end
+			out[j + 1] = cur
 		end
 	end
 	return out

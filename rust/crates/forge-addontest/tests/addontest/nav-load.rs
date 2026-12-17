@@ -27,13 +27,22 @@ fn parts_dir(map: i32) -> (PathBuf, Option<&'static str>) {
 	}
 }
 
-// The cluster of a world point on `map` (its metadata file's frame), and the part file holding its graph.
+// The cluster (format <= 5) or 5x5 chunk (format 6) of a world point on `map`, and the part file holding it.
 fn part_of(map: i32, wx: f64, wy: f64) -> Option<String> {
 	let meta = fs::read_to_string(nav().join("Nav").join(format!("Nav{map}.lua"))).unwrap();
-	let num = |k: &str| -> i64 { Regex::new(&format!(r"\t{k} = (-?\d+),")).unwrap().captures(&meta).unwrap_or_else(|| panic!("no {k} in Nav{map}.lua"))[1].parse().unwrap() };
-	let k = ((wx / T).floor() as i64 - num("cx0")) * num("ny") + ((wy / T).floor() as i64 - num("cy0"));
+	let is_f6 = meta.contains("format = 6");
+	let needle = if is_f6 {
+		let fnum = |k: &str| -> f64 { Regex::new(&format!(r"\t{k} = (-?\d+(?:\.\d+)?),")).unwrap().captures(&meta).unwrap_or_else(|| panic!("no {k} in Nav{map}.lua"))[1].parse().unwrap() };
+		let tx = ((wy - fnum("origWy")) / (160.0 / 3.0)).floor() as i64;
+		let ty = ((wx - fnum("origWx")) / (160.0 / 3.0)).floor() as i64;
+		let ckey = (tx.div_euclid(5) + 32768) * 65536 + (ty.div_euclid(5) + 32768);
+		format!(".chunks[{ckey}] = ")
+	} else {
+		let num = |k: &str| -> i64 { Regex::new(&format!(r"\t{k} = (-?\d+),")).unwrap().captures(&meta).unwrap_or_else(|| panic!("no {k} in Nav{map}.lua"))[1].parse().unwrap() };
+		let k = ((wx / T).floor() as i64 - num("cx0")) * num("ny") + ((wy / T).floor() as i64 - num("cy0"));
+		format!(".graph[{}] = ", k + 1)
+	};
 	let re = Regex::new(&format!(r"^Nav{map}_\d+\.lua$")).unwrap();
-	let needle = format!(".graph[{}] = ", k + 1);
 	let dir = parts_dir(map).0;
 	let mut names: Vec<String> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
 	names.sort();

@@ -14,7 +14,7 @@ local create, resume = coroutine.create, coroutine.resume
 
 local G_State, G_Rest, G_Idle, G_Reset = Grid.State, Grid.Rest, Grid.Idle, Grid.Reset
 local G_TrimRegions, G_DropRead = Grid.TrimRegions, Grid.dropRead
-local G_Locate, G_Snap, G_Grid, G_ZOf, G_CellOf = Grid.locate, Grid.snap, Grid.grid, Grid.zOf, Grid.cellOf
+local G_Locate, G_Snap, G_Standing, G_Grid, G_ZOf, G_CellOf = Grid.locate, Grid.snap, Grid.standing, Grid.grid, Grid.zOf, Grid.cellOf
 local G_Deadline, G_Expansions = Grid.Deadline, Grid.Expansions
 local S_Start, S_Options, S_Scratch = Search.start, Search.options, Search.scratch
 local S_Spare, S_Release, S_ClearDeadEnds = Search.Spare, Search.Release, Search.ClearDeadEnds
@@ -518,6 +518,16 @@ Grid.snap = function(st, k, lc, x, y, h)
 		return st._z ~= nil and 1 or nil
 	end
 	return G_Snap(st, k, lc, x, y, h)
+end
+
+Grid.standing = function(st, k, lc, h)
+	if type(st) == "table" and st._nav3d then
+		local z = Path.GroundAt(st.map, st._lx, st._ly, h)
+		if z == nil then return nil end
+		st._z = z
+		return 1, h and abs(z - h) or 0
+	end
+	return G_Standing(st, k, lc, h)
 end
 
 Grid.grid = function(st, k) return type(st) == "table" and st._nav3d and st or G_Grid(st, k) end

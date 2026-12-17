@@ -11,7 +11,7 @@
 //! Portions of the Simple Stupid Funnel Algorithm adapt the public zlib-licensed
 //! Recast & Detour algorithm (Copyright (c) 2009-2010 Mikko Mononen).
 
-use crate::codec::{border_edges_match_slab, decode_chunk_blob, unescape_lua_literal, unzlib, DecodedTile};
+use crate::codec::{border_edges_clip_slab, decode_chunk_blob, unescape_lua_literal, unzlib, DecodedTile};
 use crate::cost::{
 	area_code, attr, chunk_of_tile, chunk_xy, cross2d, macro_cell_of_tile_span, macro_node_flags, move_type, offmesh_flags, poly_mult, tile_key, tile_xy, voxel_to_world, world_to_tile, Profile,
 	Style, ADT_SIDE, DEFAULT_SWIM_FACTOR, FALL_COMFORT, FALL_COMFORT_FREE, HANG_UPHILL_MULT, HANG_UPHILL_TAN, SAFE_FALL, TILE_SIDE,
@@ -27,8 +27,8 @@ use std::collections::{BTreeMap, BinaryHeap};
 use std::path::Path;
 
 const INV_PHI: f64 = 0.618_033_988_749_894_9;
-const LOCAL_DIRECT_MAX_YD: f64 = 900.0;
-const LOCAL_ESCALATE_EXP: usize = 8000;
+const LOCAL_DIRECT_MAX_YD: f64 = 1300.0;
+const LOCAL_ESCALATE_EXP: usize = 12_000;
 const WALL_INSET_MAX_YD: f64 = 0.85;
 const WALL_INSET_FRAC: f64 = 0.30;
 const MAX_OUTDOOR_SPAN_YD: f64 = 40.0;
@@ -147,6 +147,9 @@ pub struct RuntimeTile {
 	pub sg_polys: Vec<u16>, // 0-based poly indices
 	/// Border edges per cardinal side `0..4` (`side / 2`): `(poly0, edge, lo, hi, z0, z1, asc)`.
 	pub borders: [Vec<(u16, u8, u8, u8, f64, f64, bool)>; 4],
+	/// Precomputed wall-hugging flag matching `LocalAStar.lua::isWallHuggingPoly` (touches a solid
+	/// unlinked non-border wall edge AND has at least one internal linked neighbor).
+	pub poly_wall_hugging: Vec<bool>,
 }
 
 impl RuntimeTile {
@@ -157,6 +160,7 @@ impl RuntimeTile {
 
 		let np = tile.polys.len();
 		let mut poly_centroids = Vec::with_capacity(np);
+		let mut poly_wall_hugging = Vec::with_capacity(np);
 		let mut buckets: [Vec<(f64, u16)>; 64] = std::array::from_fn(|_| Vec::new());
 		let mut borders: [Vec<(u16, u8, u8, u8, f64, f64, bool)>; 4] = Default::default();
 
@@ -169,6 +173,8 @@ impl RuntimeTile {
 			let mut max_gx = 0u8;
 			let mut min_gz = 200u8;
 			let mut max_gz = 0u8;
+			let mut has_wall = false;
+			let mut has_internal = false;
 			for e in 0..n {
 				let vi = p.verts[e] as usize;
 				let w = verts_world[vi];
@@ -181,14 +187,19 @@ impl RuntimeTile {
 				min_gz = min_gz.min(vv.gz);
 				max_gz = max_gz.max(vv.gz);
 
-				if p.nbrs[e] == 0 {
+				if p.nbrs[e] != 0 {
+					has_internal = true;
+				} else {
 					let vb_i = p.verts[(e + 1) % n] as usize;
 					if let Some((side, lo, hi)) = border_edge_side(vv, tile.verts[vb_i]) {
 						let asc = if side == 0 || side == 4 { vv.gz <= tile.verts[vb_i].gz } else { vv.gx <= tile.verts[vb_i].gx };
 						borders[(side >> 1) as usize].push((pi as u16, e as u8, lo, hi, w[2], verts_world[vb_i][2], asc));
+					} else {
+						has_wall = true;
 					}
 				}
 			}
+			poly_wall_hugging.push(has_wall && has_internal);
 			let c = [sx / n as f64, sy / n as f64, sz / n as f64];
 			poly_centroids.push(c);
 
@@ -212,7 +223,7 @@ impl RuntimeTile {
 		}
 		sg_off[64] = sg_polys.len() as u32;
 
-		Self { tile, verts_world, poly_centroids, sg_off, sg_polys, borders }
+		Self { tile, verts_world, poly_centroids, sg_off, sg_polys, borders, poly_wall_hugging }
 	}
 
 	/// Exact CCW point-in-polygon + fan-triangle barycentric Z interpolation.
@@ -355,7 +366,7 @@ fn poly_internal_degree(rt: &RuntimeTile, pi: usize) -> usize {
 
 /// Heightless (2D) floor preference bonus matching `Spatial.lua::heightlessBonus` (lower is better).
 #[inline]
-fn heightless_bonus(a: u8, deg: usize, pz: f64, prior_z: Option<f64>) -> f64 {
+fn heightless_bonus(a: u8, deg: usize, pz: f64, prior_z: Option<f64>, wmo_area: u32, has_city_above: bool) -> f64 {
 	let tier = attr::desire_tier(a) as f64;
 	let mut bonus = -tier * 3.0;
 	if let Some(zp) = prior_z {
@@ -365,7 +376,11 @@ fn heightless_bonus(a: u8, deg: usize, pz: f64, prior_z: Option<f64>) -> f64 {
 	}
 	let bc = attr::base_class(a);
 	let covered = (a & attr::COVERED_ROOF) != 0;
-	if bc == attr::ROAD || bc == attr::CITY {
+	if bc == attr::NORMAL && wmo_area == 0 && has_city_above {
+		bonus += 40.0;
+	} else if bc == attr::CITY && wmo_area > 0 {
+		bonus -= 6.0;
+	} else if bc == attr::ROAD || bc == attr::CITY {
 		bonus -= 1.5;
 	} else if bc == attr::NORMAL {
 		bonus -= if covered { 1.0 } else { 1.5 };
@@ -778,46 +793,58 @@ impl LoadedContinent {
 	pub fn snap_poly(&self, wx: f64, wy: f64, wz: Option<f64>) -> Option<(PolyRef, [f64; 3])> {
 		let prior_z = if wz.is_none() { self.query_floor_prior_near(wx, wy) } else { None };
 		let hits = self.surfaces_at(wx, wy);
+		let mut p1_fallback: Option<(f64, PolyRef, [f64; 3])> = None;
+		let mut p1_far: Option<(PolyRef, [f64; 3])> = None;
 		if !hits.is_empty() {
-			let pick = match wz {
+			match wz {
 				Some(z) => {
-					let mut best = &hits[0];
-					let mut best_dz = (best.z - z).abs();
-					let mut best_tier = attr::desire_tier(best.attr);
-					for h in &hits[1..] {
+					let mut best: Option<(&SurfaceHit, f64, u8)> = None;
+					let mut closest_any = &hits[0];
+					let mut closest_any_dz = (closest_any.z - z).abs();
+					for h in &hits {
 						let dz = (h.z - z).abs();
 						let tier = attr::desire_tier(h.attr);
-						if dz < best_dz - 0.1 || ((dz - best_dz).abs() <= 0.1 && tier > best_tier) {
-							best = h;
-							best_dz = dz;
-							best_tier = tier;
+						if dz < closest_any_dz {
+							closest_any = h;
+							closest_any_dz = dz;
+						}
+						if dz <= 10.0 && best.is_none_or(|b| dz < b.1 - 0.1 || ((dz - b.1).abs() <= 0.1 && tier > b.2)) {
+							best = Some((h, dz, tier));
 						}
 					}
-					best
+					if let Some((pick, best_dz, _)) = best {
+						if best_dz <= 2.5 {
+							return Some((pick.poly_ref, [wx, wy, pick.z]));
+						}
+						p1_fallback = Some((best_dz * 2.0, pick.poly_ref, [wx, wy, pick.z]));
+					} else {
+						p1_far = Some((closest_any.poly_ref, [wx, wy, closest_any.z]));
+					}
 				}
 				None => {
 					// Unified heightless floor scoring matching Spatial.lua::pickHeightlessCandidate.
+					let top_city_z = hits.iter().filter(|h| attr::base_class(h.attr) == attr::CITY && h.wmo_area > 0).map(|h| h.z).fold(f64::NEG_INFINITY, f64::max);
 					let mut best = &hits[0];
 					let mut best_score = f64::INFINITY;
 					for h in &hits {
 						let deg = self.tiles.get(&h.poly_ref.tile_key).map_or(0, |rt| poly_internal_degree(rt, h.poly_ref.poly1 as usize - 1));
-						let sc = heightless_bonus(h.attr, deg, h.z, prior_z);
+						let has_city_above = top_city_z.is_finite() && (top_city_z - h.z) > 3.0;
+						let sc = heightless_bonus(h.attr, deg, h.z, prior_z, h.wmo_area, has_city_above);
 						if sc < best_score {
 							best_score = sc;
 							best = h;
 						}
 					}
-					best
+					return Some((best.poly_ref, [wx, wy, best.z]));
 				}
-			};
-			return Some((pick.poly_ref, [wx, wy, pick.z]));
+			}
 		}
 		// Nearby fallback within 12 yd (expanding to 18 yd if empty), using exact closest-point-on-poly.
 		for r in [12.0f64, 18.0] {
 			let r2 = r * r;
 			let (tx0, ty0) = world_to_tile(self.orig_wx, self.orig_wy, wx - r, wy - r);
 			let (tx1, ty1) = world_to_tile(self.orig_wx, self.orig_wy, wx + r, wy + r);
-			let mut best: Option<(f64, PolyRef, [f64; 3])> = None;
+			let mut best: Option<(f64, PolyRef, [f64; 3])> = p1_fallback;
 			for tx in tx0..=tx1 {
 				for ty in ty0..=ty1 {
 					let tk = tile_key(tx, ty);
@@ -840,7 +867,7 @@ impl LoadedContinent {
 							d2.sqrt() + dz * 2.0 - tier * 0.15
 						} else {
 							let deg = poly_internal_degree(rt, pi);
-							d2.sqrt() + heightless_bonus(pa, deg, pt[2], prior_z)
+							d2.sqrt() + heightless_bonus(pa, deg, pt[2], prior_z, rt.tile.polys[pi].wmo_area, false)
 						};
 						if best.is_none_or(|b| score < b.0) {
 							best = Some((score, PolyRef { tile_key: tk, poly1: (pi + 1) as u16 }, pt));
@@ -852,7 +879,7 @@ impl LoadedContinent {
 				return Some((pr, pt));
 			}
 		}
-		None
+		p1_far
 	}
 
 	#[inline]
@@ -887,16 +914,25 @@ impl LoadedContinent {
 		best_hm
 	}
 
-	/// Evaluate polygon traversal weight multiplier including zone danger & Layer D hazards (matches `LocalAStar.lua`).
+	/// Evaluate polygon traversal weight multiplier including gentle wall-hugging avoidance,
+	/// zone danger & Layer D hazards (matches `LocalAStar.lua::polyWeight` bit-for-bit).
 	fn poly_weight(&self, rt: &RuntimeTile, pi: usize, pt: [f64; 3], opts: &SearchOpts, start: [f64; 3], goal: Option<[f64; 3]>) -> f64 {
 		let p = &rt.tile.polys[pi];
 		let eff_attr = if p.area_code == area_code::BODEN { p.attr } else { p.attr & 0x3F };
 		let mut w = poly_mult(eff_attr, opts.profile, opts.style, opts.swim_factor, opts.water_walking, opts.home_hub);
+		let hostile = !opts.home_hub
+			&& ((opts.profile == Profile::Horde && (p.attr & attr::HUB_ALLIANCE) != 0)
+				|| (opts.profile == Profile::Alliance && (p.attr & attr::HUB_HORDE) != 0));
+		let bc = attr::base_class(p.attr);
+		// Gentle wall-hugging penalty (1.10x) on dry open/city polys touching a solid non-border wall edge.
+		if opts.style != Style::Fastest && !hostile && p.area_code == area_code::BODEN && matches!(bc, attr::NORMAL | attr::CITY) && rt.poly_wall_hugging[pi] {
+			w *= 1.10;
+		}
 		if !opts.danger.is_empty() {
 			let z = self.zone_at(pt[0], pt[1]);
 			if let Some(&dm) = opts.danger.get(&z) {
 				if dm > 1.0 {
-					let eff = if attr::base_class(p.attr) == attr::ROAD && dm > 3.0 && dm <= 20.0 { 3.0 } else { dm };
+					let eff = if bc == attr::ROAD && dm > 3.0 && dm <= 20.0 { 3.0 } else { dm };
 					w *= eff;
 				}
 			}
@@ -1071,12 +1107,7 @@ impl LoadedContinent {
 				let a_asc = if side == 0 || side == 4 { va.gz <= vb.gz } else { va.gx <= vb.gx };
 				let opp = opposite_side(side);
 				for &(npi0, _ne, blo, bhi, zb0, zb1, b_asc) in &nrt.borders[(opp >> 1) as usize] {
-					if border_edges_match_slab(wa[2], wb[2], alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc) {
-						// Clip portal segment to overlapping sub-interval.
-						let lo = alo.max(blo);
-						let hi = ahi.min(bhi);
-						let span = (ahi - alo).max(1) as f64;
-						let (t0, t1) = if a_asc { ((lo - alo) as f64 / span, (hi - alo) as f64 / span) } else { ((ahi - hi) as f64 / span, (ahi - lo) as f64 / span) };
+					if let Some((t0, t1)) = border_edges_clip_slab(wa[2], wb[2], alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc) {
 						let pa = [wa[0] + (wb[0] - wa[0]) * t0, wa[1] + (wb[1] - wa[1]) * t0, wa[2] + (wb[2] - wa[2]) * t0];
 						let pb = [wa[0] + (wb[0] - wa[0]) * t1, wa[1] + (wb[1] - wa[1]) * t1, wa[2] + (wb[2] - wa[2]) * t1];
 						out.push((PolyRef { tile_key: ntk, poly1: npi0 + 1 }, pa, pb, vert_wall[e], vert_wall[(e + 1) % nv], None));
@@ -1196,6 +1227,7 @@ impl LoadedContinent {
 		let heur = |p: [f64; 3]| -> f64 { ((goal_pt[0] - p[0]).powi(2) + (goal_pt[1] - p[1]).powi(2)).sqrt() * h_min };
 
 		let mut g_score: FxHashMap<PolyRef, f64> = FxHashMap::default();
+		let mut f_score: FxHashMap<PolyRef, f64> = FxHashMap::default();
 		let mut entry_pt: FxHashMap<PolyRef, [f64; 3]> = FxHashMap::default();
 		let mut parent: FxHashMap<PolyRef, (PolyRef, CorridorStep)> = FxHashMap::default();
 		let mut heap: BinaryHeap<AStarNode> = BinaryHeap::new();
@@ -1207,9 +1239,11 @@ impl LoadedContinent {
 			return (Some((Vec::new(), tail * w_g)), false, 1);
 		}
 
+		let f0 = heur(start_pt);
 		g_score.insert(start_pr, 0.0);
+		f_score.insert(start_pr, f0);
 		entry_pt.insert(start_pr, start_pt);
-		heap.push(AStarNode { f: heur(start_pt), g: 0.0, pr: start_pr });
+		heap.push(AStarNode { f: f0, g: 0.0, pr: start_pr });
 
 		let mut nbrs = Vec::with_capacity(16);
 		let mut expansions = 0usize;
@@ -1222,7 +1256,7 @@ impl LoadedContinent {
 			if u == goal_pr {
 				break;
 			}
-			if g > g_score.get(&u).copied().unwrap_or(f64::INFINITY) + 1e-6 {
+			if f > f_score.get(&u).copied().unwrap_or(f64::INFINITY) + 1e-6 {
 				continue;
 			}
 			expansions += 1;
@@ -1277,15 +1311,22 @@ impl LoadedContinent {
 					if tot + 1e-4 < best_goal_cost {
 						best_goal_cost = tot;
 						g_score.insert(v, ng);
+						f_score.insert(v, tot);
 						entry_pt.insert(v, ev);
 						parent.insert(v, (u, CorridorStep { poly: v, portal_r: pr_r, portal_l: pr_l, r_wall, l_wall, offmesh: om }));
 						heap.push(AStarNode { f: tot, g: ng, pr: v });
 					}
-				} else if ng + 1e-3 < g_score.get(&v).copied().unwrap_or(f64::INFINITY) {
-					g_score.insert(v, ng);
-					entry_pt.insert(v, ev);
-					parent.insert(v, (u, CorridorStep { poly: v, portal_r: pr_r, portal_l: pr_l, r_wall, l_wall, offmesh: om }));
-					heap.push(AStarNode { f: ng + heur(ev), g: ng, pr: v });
+				} else {
+					// Wide-polygon `f = g + h` domination (matches `LocalAStar.lua::relaxNode`) so a lower-g
+					// entry on the far back edge of a 40 yd city polygon can never clobber a closer-to-goal entry!
+					let nf = ng + heur(ev);
+					if nf + 1e-3 < f_score.get(&v).copied().unwrap_or(f64::INFINITY) {
+						g_score.insert(v, ng);
+						f_score.insert(v, nf);
+						entry_pt.insert(v, ev);
+						parent.insert(v, (u, CorridorStep { poly: v, portal_r: pr_r, portal_l: pr_l, r_wall, l_wall, offmesh: om }));
+						heap.push(AStarNode { f: nf, g: ng, pr: v });
+					}
 				}
 			}
 		}
@@ -2449,5 +2490,145 @@ impl LoadedContinent {
 		}
 
 		None
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use crate::codec::{decode_tile_vxl2, encode_tile_vxl2};
+	use crate::cost::VOXEL;
+	use crate::wrng::{RawPoly, RawTile, VoxelVert};
+
+	fn router_from_tile(tile: RawTile) -> MeshRouter {
+		let enc = encode_tile_vxl2(&tile, &[]).expect("encode");
+		let dec = decode_tile_vxl2(&enc).expect("decode");
+		let tk = tile_key(tile.tx, tile.ty);
+		let rt = RuntimeTile::build(dec, 0.0, 0.0);
+		let mut tiles = FxHashMap::default();
+		tiles.insert(tk, rt);
+		let cont = LoadedContinent {
+			map_id: 1,
+			orig_wx: 0.0,
+			orig_wy: 0.0,
+			cx0: 0,
+			cy0: 0,
+			nx: 1,
+			ny: 1,
+			tiles,
+			offmesh: Vec::new(),
+			offmesh_from: FxHashMap::default(),
+			offmesh_to: FxHashMap::default(),
+			macro_graph: MacroGraph {
+				n_landmarks: 0,
+				n_styles: 0,
+				macro_span: 10,
+				nodes: Vec::new(),
+				m_edges: Vec::new(),
+				n_edges: 0,
+				rev_off: vec![0],
+				rev_edges: Vec::new(),
+				cell_dir: Vec::new(),
+				m_alt: Vec::new(),
+			},
+			zone_grid: BTreeMap::new(),
+			hubs: Vec::new(),
+			area_names: BTreeMap::new(),
+			hazards: Vec::new(),
+			hazards_by_tile: FxHashMap::default(),
+			macro_hazards: FxHashMap::default(),
+			floor_priors: Vec::new(),
+		};
+		let mut r = MeshRouter::new();
+		r.continents.insert(1, cont);
+		r
+	}
+
+	#[test]
+	fn wide_polygon_f_domination_and_wall_avoidance_and_desire_parity() {
+		// Calibrated local-percentile desire multipliers must match Lua LocalAStar.
+		assert_eq!(attr::DESIRE_MULT, [1.00, 0.96, 0.90, 0.84]);
+
+		// Construct a wide 40-yd STEEP polygon P_wide (gz in 20..170 = 5.3..45.3 yd, gx in 60..100):
+		//  - Start poly S (gx=30..60, gz=20..40) touches the BACK edge of P_wide (tiny g ~ 4, huge h ~ 38),
+		//    and also connects to a ROAD bypass B1+B2 (0.88x) entering P_wide's FRONT edge near the goal.
+		// Without f = g + h domination, P_wide's small back-edge g would lock out the lower-f front-edge entry.
+		let mut tile = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		let mut vmap: FxHashMap<(u8, u8), u16> = FxHashMap::default();
+		let mut gv = |verts: &mut Vec<VoxelVert>, gx: u8, gz: u8| -> u16 {
+			*vmap.entry((gx, gz)).or_insert_with(|| {
+				let id = verts.len() as u16;
+				verts.push(VoxelVert { gx, gz, gy: 0 });
+				id
+			})
+		};
+		// Poly 0: Start S (gx=30..60, gz=20..40)
+		let (s0, s1, s2, s3) = (gv(&mut tile.verts, 30, 20), gv(&mut tile.verts, 30, 40), gv(&mut tile.verts, 60, 40), gv(&mut tile.verts, 60, 20));
+		tile.polys.push(RawPoly { raw_idx: 0, verts: vec![s0, s1, s2, s3], area: 63, attr: attr::NORMAL, wmo_area: 0, ext_links: Vec::new() });
+		// Poly 1 & 2: ROAD bypass along gx=0..30 then gx=30..60 entering P_wide at its front edge (gz=150..170).
+		let (b0, b1) = (gv(&mut tile.verts, 0, 20), gv(&mut tile.verts, 0, 170));
+		let (c0, c1, c2, c3) = (gv(&mut tile.verts, 30, 150), gv(&mut tile.verts, 30, 170), gv(&mut tile.verts, 60, 170), gv(&mut tile.verts, 60, 150));
+		tile.polys.push(RawPoly { raw_idx: 1, verts: vec![b0, b1, c1, c0, s1, s0], area: 63, attr: attr::ROAD, wmo_area: 0, ext_links: Vec::new() });
+		tile.polys.push(RawPoly { raw_idx: 2, verts: vec![c0, c1, c2, c3], area: 63, attr: attr::ROAD, wmo_area: 0, ext_links: Vec::new() });
+		// Poly 3: Wide high-cost STEEP polygon P_wide (gx=60..100, gz=20..170, mult ~ 1.45 in Balanced!)
+		// Shares back edge (60,20)-(60,40) with S AND front edge (60,150)-(60,170) with B2!
+		let (w0, w1, w2, w3) = (gv(&mut tile.verts, 60, 20), gv(&mut tile.verts, 60, 40), gv(&mut tile.verts, 60, 150), gv(&mut tile.verts, 60, 170));
+		let (w4, w5) = (gv(&mut tile.verts, 100, 170), gv(&mut tile.verts, 100, 20));
+		tile.polys.push(RawPoly { raw_idx: 3, verts: vec![w0, w1, w2, w3, w4, w5], area: 63, attr: attr::STEEP, wmo_area: 0, ext_links: Vec::new() });
+
+		let router = router_from_tile(tile);
+		let start = [30.0 * VOXEL, 45.0 * VOXEL, 0.0];
+		let goal = [165.0 * VOXEL, 80.0 * VOXEL, 0.0];
+		let opts = SearchOpts { style: Style::Balanced, ..Default::default() };
+		let res = router.find_path(1, start, goal, &opts).expect("route across wide poly");
+		// Direct through STEEP P_wide (1.45x over ~40 yd) costs ~58 yd; taking ROAD B1+B2 (0.88x) to P_wide front edge costs ~46 yd!
+		assert!(
+			res.cost < 52.0,
+			"wide-poly f-domination should allow road front-edge entry (cost ~46) instead of locking stale back-edge entry (cost ~58), got {:.2}",
+			res.cost
+		);
+
+		// Test gentle +10% wall-hugging avoidance on a 3-lane interior corridor (not touching tile border gx=0):
+		// Left wall lane (gx=20..60), Center interior lane (gx=60..100), Right wall lane (gx=100..140).
+		let mut wt = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		let mut wv: FxHashMap<(u8, u8), u16> = FxHashMap::default();
+		let mut g2 = |verts: &mut Vec<VoxelVert>, gx: u8, gz: u8| -> u16 {
+			*wv.entry((gx, gz)).or_insert_with(|| {
+				let id = verts.len() as u16;
+				verts.push(VoxelVert { gx, gz, gy: 0 });
+				id
+			})
+		};
+		let xs = [20u8, 60, 100, 140];
+		let zs = [20u8, 70, 120, 170];
+		let mut rid = 0u16;
+		for r in 0..3 {
+			for c in 0..3 {
+				let v0 = g2(&mut wt.verts, xs[c], zs[r]);
+				let v1 = g2(&mut wt.verts, xs[c], zs[r + 1]);
+				let v2 = g2(&mut wt.verts, xs[c + 1], zs[r + 1]);
+				let v3 = g2(&mut wt.verts, xs[c + 1], zs[r]);
+				wt.polys.push(RawPoly { raw_idx: rid, verts: vec![v0, v1, v2, v3], area: 63, attr: attr::CITY, wmo_area: 144_410, ext_links: Vec::new() });
+				rid += 1;
+			}
+		}
+		let wr = router_from_tile(wt);
+		let tk = tile_key(0, 0);
+		let rtile = &wr.continents[&1].tiles[&tk];
+		// Center cell (row 1, col 1) has internal neighbors on all 4 sides -> NOT wall-hugging.
+		// Side cells (col 0 and col 2) touch solid interior walls (gx=20 / gx=140) AND internal neighbors -> wall-hugging!
+		let center_pi = rtile.poly_centroids.iter().position(|c| (c[0] - 95.0 * VOXEL).abs() < 1.0 && (c[1] - 80.0 * VOXEL).abs() < 1.0).unwrap();
+		let wall_pi = rtile.poly_centroids.iter().position(|c| (c[0] - 95.0 * VOXEL).abs() < 1.0 && (c[1] - 40.0 * VOXEL).abs() < 1.0).unwrap();
+		assert!(!rtile.poly_wall_hugging[center_pi], "center interior poly must not be wall-hugging");
+		assert!(rtile.poly_wall_hugging[wall_pi], "outer wall-touching poly must be wall-hugging");
+
+		let p_c = rtile.poly_centroids[center_pi];
+		let p_w = rtile.poly_centroids[wall_pi];
+		let w_bal_center = wr.continents[&1].poly_weight(rtile, center_pi, p_c, &SearchOpts { style: Style::Balanced, ..Default::default() }, p_c, None);
+		let w_bal_wall = wr.continents[&1].poly_weight(rtile, wall_pi, p_w, &SearchOpts { style: Style::Balanced, ..Default::default() }, p_w, None);
+		let w_fast_center = wr.continents[&1].poly_weight(rtile, center_pi, p_c, &SearchOpts { style: Style::Fastest, ..Default::default() }, p_c, None);
+		let w_fast_wall = wr.continents[&1].poly_weight(rtile, wall_pi, p_w, &SearchOpts { style: Style::Fastest, ..Default::default() }, p_w, None);
+		assert!((w_bal_wall / w_bal_center - 1.10).abs() < 1e-6, "Balanced must apply 1.10x wall avoidance");
+		assert!((w_fast_wall - w_fast_center).abs() < 1e-6, "Fastest must not apply wall avoidance");
 	}
 }

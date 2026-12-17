@@ -23,7 +23,8 @@ local readU32 = TileStore.ReadU32
 local BIT = { [0] = 1, 2, 4, 8, 16, 32, 64, 128 }
 local CHECK_CADENCE = 8
 local REFINE_WINDOW = 500.0
-local LOCAL_DIRECT_MAX = 900.0
+local LOCAL_DIRECT_MAX = 1300.0
+local MANY_LOCAL_MAX = 400.0
 local ALT_INF = 65535
 
 local Macro = {
@@ -105,6 +106,9 @@ function Macro.Get(st)
 		altStyle = 0,
 		altFromOff = {},
 		altToOff = {},
+		cellHasLift = {},
+		cellZSpread = {},
+		cellStacked = {},
 	}
 	st.macro = m
 	return m
@@ -177,6 +181,59 @@ local function cellNodes(m, ckey)
 		end
 	end
 	return nil, 0
+end
+
+-- Lazily summarize each macro cell: whether any portal is a lift (flags%2==1),
+-- its total Z spread (maxZ - minZ), and whether portals are vertically stacked over a cliff/overhang.
+local function cellSummary(st, m, ckey)
+	local spread = m.cellZSpread[ckey]
+	if spread ~= nil then
+		return m.cellHasLift[ckey], spread, m.cellStacked[ckey]
+	end
+	local first, count = cellNodes(m, ckey)
+	local hasLift, stacked = false, false
+	local minZ, maxZ = huge, -huge
+	if count > 0 then
+		local blob, offNodes = m.blob, m.offNodes
+		for i = 0, count - 1 do
+			local o = offNodes + (first + i - 1) * 20 + 1
+			if (byte(blob, o + 5) % 2) == 1 then
+				hasLift = true
+			end
+			local z = readI16(blob, o + 18) * 0.25
+			if z < minZ then minZ = z end
+			if z > maxZ then maxZ = z end
+		end
+		spread = maxZ - minZ
+		if not hasLift and spread > 20.0 and count >= 2 then
+			local origWx, origWy = st.origWx, st.origWy
+			for i = 0, count - 2 do
+				local oi = offNodes + (first + i - 1) * 20 + 1
+				local xi = origWx + readU16(blob, oi + 14) * 0.5
+				local yi = origWy + readU16(blob, oi + 16) * 0.5
+				local zi = readI16(blob, oi + 18) * 0.25
+				for j = i + 1, count - 1 do
+					local oj = offNodes + (first + j - 1) * 20 + 1
+					local zj = readI16(blob, oj + 18) * 0.25
+					if abs(zi - zj) > 40.0 then
+						local dx = xi - (origWx + readU16(blob, oj + 14) * 0.5)
+						local dy = yi - (origWy + readU16(blob, oj + 16) * 0.5)
+						if dx * dx + dy * dy <= 625.0 then
+							stacked = true
+							break
+						end
+					end
+				end
+				if stacked then break end
+			end
+		end
+	else
+		spread = 0.0
+	end
+	m.cellHasLift[ckey] = hasLift
+	m.cellZSpread[ckey] = spread
+	m.cellStacked[ckey] = stacked
+	return hasLift, spread, stacked
 end
 
 -- Binary-search D.macroHazards (6 B sorted by u32 fwdEdgeByteOff) -> mult >= 1.0 (0 allocs).
@@ -592,7 +649,7 @@ local function collectCellPortals(st, m, tx, ty, wide)
 	if count > 0 then
 		for i = 0, count - 1 do
 			local u = first + i
-			local _, _, _, _, ntx, nty, npoly = nodeMeta(m, u)
+			local _, _, nFlags, _, ntx, nty, npoly = nodeMeta(m, u)
 			local nx, ny, nz = nodeXYZ(st, m, u)
 			list[#list + 1] = {
 				id = u,
@@ -603,6 +660,7 @@ local function collectCellPortals(st, m, tx, ty, wide)
 				x = nx,
 				y = ny,
 				z = nz,
+				isLift = (nFlags % 2) == 1,
 			}
 		end
 		if not wide then
@@ -617,7 +675,7 @@ local function collectCellPortals(st, m, tx, ty, wide)
 				local f2, c2 = cellNodes(m, k2)
 				for i = 0, c2 - 1 do
 					local u = f2 + i
-					local _, _, _, _, ntx, nty, npoly = nodeMeta(m, u)
+					local _, _, nFlags, _, ntx, nty, npoly = nodeMeta(m, u)
 					local nx, ny, nz = nodeXYZ(st, m, u)
 					list[#list + 1] = {
 						id = u,
@@ -628,6 +686,7 @@ local function collectCellPortals(st, m, tx, ty, wide)
 						x = nx,
 						y = ny,
 						z = nz,
+						isLift = (nFlags % 2) == 1,
 					}
 				end
 			end
@@ -834,7 +893,81 @@ local function makeSubOpts(opts)
 	return o
 end
 
--- FindCoarse: 0 tiles unpacked! Returns macro polyline with points.coarse = true.
+-- Attach a FindCoarse endpoint to its cell's portals:
+-- zero-tile O(1) 2D attach on flat single-level cells; bounded 3D local Dijkstra on elevator or multi-level cells.
+local function attachCoarseEndpoint(st, m, pt, tx, ty, ckey, portals, isGoal, opts, mMin)
+	local hasLift, zSpread = cellSummary(st, m, ckey)
+	if not hasLift and zSpread <= 20.0 and #portals > 0 then
+		local mn, mx = huge, -huge
+		for i = 1, #portals do
+			local p = portals[i]
+			if p.isLift then hasLift = true end
+			if p.z < mn then mn = p.z end
+			if p.z > mx then mx = p.z end
+		end
+		if mx - mn > zSpread then zSpread = mx - mn end
+	end
+	if not hasLift and zSpread <= 20.0 then
+		local nodes, costs, yards = {}, {}, {}
+		for i = 1, #portals do
+			local p = portals[i]
+			local d = sqrt((p.x - pt.x) * (p.x - pt.x) + (p.y - pt.y) * (p.y - pt.y))
+			nodes[i], costs[i], yards[i] = p.id, d * mMin, d
+		end
+		return nodes, costs, yards, 0, pt.z
+	end
+
+	local eTile, ePoly, ex, ey, ez = Spatial.SnapPoly(st, pt.x, pt.y, pt.z, pt)
+	if not eTile then
+		return nil, nil, nil, 0, pt.z
+	end
+	local span = m.macroSpan
+	local attOpts = makeSubOpts(opts)
+	attOpts.corridorBox = macroCellBox(span, eTile.tx, eTile.ty, 2)
+	local wantNoLifts = hasLift and not attOpts.noLifts
+	if wantNoLifts then
+		attOpts.noLifts = true
+	end
+	local cMap, yMap, exp = Local.DijkstraTargets(st, eTile, ePoly, ex, ey, ez, portals, attOpts, isGoal, nil, 4000, nil, nil, 1200)
+	local nodes, costs, yards = {}, {}, {}
+	for i = 1, #portals do
+		local id = portals[i].id
+		if cMap[id] ~= nil then
+			local n = #nodes + 1
+			nodes[n], costs[n], yards[n] = id, cMap[id], yMap[id]
+		end
+	end
+	if #nodes == 0 and wantNoLifts then
+		attOpts.noLifts = false
+		local c2, y2, e2 = Local.DijkstraTargets(st, eTile, ePoly, ex, ey, ez, portals, attOpts, isGoal, nil, 4000, nil, nil, 1200)
+		exp = exp + e2
+		for i = 1, #portals do
+			local id = portals[i].id
+			if c2[id] ~= nil then
+				local n = #nodes + 1
+				nodes[n], costs[n], yards[n] = id, c2[id], y2[id]
+			end
+		end
+	end
+	if #nodes == 0 then
+		local widePortals = collectCellPortals(st, m, eTile.tx, eTile.ty, true)
+		attOpts.noLifts = opts and opts.noLifts and true or false
+		attOpts.corridorBox = macroCellBox(span, eTile.tx, eTile.ty, span + 2)
+		eTile = TileStore.GetTile(st, eTile.tx, eTile.ty) or eTile
+		local c3, y3, e3 = Local.DijkstraTargets(st, eTile, ePoly, ex, ey, ez, widePortals, attOpts, isGoal, nil, 4000, nil, nil, 1200)
+		exp = exp + e3
+		for i = 1, #widePortals do
+			local id = widePortals[i].id
+			if c3[id] ~= nil then
+				local n = #nodes + 1
+				nodes[n], costs[n], yards[n] = id, c3[id], y3[id]
+			end
+		end
+	end
+	return nodes, costs, yards, exp, ez
+end
+
+-- FindCoarse: 0 tiles unpacked on flat cells; bounded 3D local attach on elevator/multi-level cells!
 function Macro.FindCoarse(st, from, to, opts, whole, job)
 	local m = Macro.Get(st)
 	if not m then
@@ -858,32 +991,29 @@ function Macro.FindCoarse(st, from, to, opts, whole, job)
 	local _, mCtx = prepareMacroWeights(st, a, opts)
 	local mMin = mCtx.multMin
 
-	local sNodes, sCosts, sYards = {}, {}, {}
-	for i = 1, #startPortals do
-		local p = startPortals[i]
-		local d = sqrt((p.x - from.x) * (p.x - from.x) + (p.y - from.y) * (p.y - from.y))
-		sNodes[i], sCosts[i], sYards[i] = p.id, d * mMin, d
+	local sNodes, sCosts, sYards, expS, startZ = attachCoarseEndpoint(st, m, from, ftx, fty, fck, startPortals, false, opts, mMin)
+	if not sNodes or #sNodes == 0 then
+		return nil, "unreachable", expS
 	end
-	local gNodes, gCosts, gYards = {}, {}, {}
-	for i = 1, #goalPortals do
-		local p = goalPortals[i]
-		local d = sqrt((p.x - to.x) * (p.x - to.x) + (p.y - to.y) * (p.y - to.y))
-		gNodes[i], gCosts[i], gYards[i] = p.id, d * mMin, d
+	local gNodes, gCosts, gYards, expG, goalZ = attachCoarseEndpoint(st, m, to, ttx, tty, tck, goalPortals, true, opts, mMin)
+	if not gNodes or #gNodes == 0 then
+		return nil, "unreachable", expS + expG
 	end
 
 	local seq, cost, yards, exp = searchBidirectional(st, m, a, sNodes, sCosts, sYards, gNodes, gCosts, gYards, from.x, from.y, to.x, to.y, opts)
+	local totalExp = expS + expG + exp
 	if not seq then
-		return nil, "unreachable", exp
+		return nil, "unreachable", totalExp
 	end
 
 	local map = st.map
 	local points = { coarse = true, wet = 0 }
-	points[1] = { map = map, x = from.x, y = from.y, z = from.z }
+	points[1] = { map = map, x = from.x, y = from.y, z = from.z or startZ }
 	for i = 1, #seq do
 		local nx, ny, nz = nodeXYZ(st, m, seq[i])
 		points[#points + 1] = { map = map, x = nx, y = ny, z = nz }
 	end
-	points[#points + 1] = { map = map, x = to.x, y = to.y, z = to.z }
+	points[#points + 1] = { map = map, x = to.x, y = to.y, z = to.z or goalZ }
 	if job then
 		job.yards = yards
 		job.hubs = {}
@@ -892,7 +1022,7 @@ function Macro.FindCoarse(st, from, to, opts, whole, job)
 			job.walkChecked = true
 		end
 	end
-	return points, cost, exp
+	return points, cost, totalExp
 end
 
 -- Refine macro corridor segments from `from` through `seq[1..L]` to `to` (streaming REFINE_WINDOW or fullRefine).
@@ -1186,6 +1316,186 @@ local function dangerSig(danger)
 	return table.concat(keys, ",")
 end
 
+-- Lazily snap & attach unsettled targets in macro cell `ckey` during FindMany.
+-- Extracted as a top-level helper so Macro.FindMany stays well below Lua 5.1's 30-upvalue budget.
+local function prepareManyChunk(fc, ckey, tx, ty)
+	local targetAttached = fc.targetAttached
+	if targetAttached[ckey] ~= nil then
+		return targetAttached[ckey]
+	end
+	local idxs = fc.chunkTargets[ckey]
+	if not idxs then
+		targetAttached[ckey] = false
+		return false
+	end
+	local st, m, span = fc.st, fc.m, fc.span
+	local costs, targets, attOpts = fc.costs, fc.targets, fc.attOpts
+	local bestCost, bestYards = fc.bestTargetCost, fc.bestTargetYards
+	local extraByPortal = fc.extraByPortal
+	local mStamp, mG, mY, closedTag = fc.mStamp, fc.mG, fc.mY, fc.closedTag
+	local portals = collectCellPortals(st, m, tx, ty, false)
+	local byPortal = {}
+	local hasLift, zSpread, stacked = cellSummary(st, m, ckey)
+	local fast = fc.fastMacroAttach
+
+	local function attachLocalTarget(ti, t, pList, dstMap, checkClosed, maxE, slack)
+		checkpoint(0)
+		local tt, tp, txW, tyW, tzW = Spatial.SnapPoly(st, t.x, t.y, t.z, t)
+		if not tt then
+			costs[ti] = false
+			fc.unsettled = fc.unsettled - 1
+			return false
+		end
+		attOpts.corridorBox = macroCellBox(span, tx, ty, 2)
+		local savedNoLifts = attOpts.noLifts
+		local tryNoLifts = fast and hasLift and not savedNoLifts
+		if tryNoLifts then attOpts.noLifts = true end
+		local tc, ty2, expT = Local.DijkstraTargets(st, tt, tp, txW, tyW, tzW, pList, attOpts, not fc.reverse, nil, maxE, nil, nil, slack)
+		fc.totalExp = fc.totalExp + expT
+		local gotAny = false
+		for p = 1, #pList do
+			local pid = pList[p].id
+			if tc[pid] ~= nil then
+				gotAny = true
+				local pl = dstMap[pid]
+				if not pl then pl = {}; dstMap[pid] = pl end
+				local pn = #pl
+				pl[pn + 1] = ti
+				pl[pn + 2] = tc[pid]
+				pl[pn + 3] = ty2[pid]
+				if checkClosed and mStamp[pid] == closedTag then
+					local tot = mG[pid] + tc[pid]
+					if not bestCost[ti] or tot < bestCost[ti] then
+						bestCost[ti] = tot
+						bestYards[ti] = mY[pid] + ty2[pid]
+						if tot < fc.minPending then fc.minPending = tot end
+					end
+				end
+			end
+		end
+		attOpts.noLifts = savedNoLifts
+		if not gotAny and tryNoLifts then
+			local tc1, ty1, expT1 = Local.DijkstraTargets(st, tt, tp, txW, tyW, tzW, pList, attOpts, not fc.reverse, nil, maxE, nil, nil, slack)
+			fc.totalExp = fc.totalExp + expT1
+			for p = 1, #pList do
+				local pid = pList[p].id
+				if tc1[pid] ~= nil then
+					gotAny = true
+					local pl = dstMap[pid]
+					if not pl then pl = {}; dstMap[pid] = pl end
+					local pn = #pl
+					pl[pn + 1] = ti
+					pl[pn + 2] = tc1[pid]
+					pl[pn + 3] = ty1[pid]
+					if checkClosed and mStamp[pid] == closedTag then
+						local tot = mG[pid] + tc1[pid]
+						if not bestCost[ti] or tot < bestCost[ti] then
+							bestCost[ti] = tot
+							bestYards[ti] = mY[pid] + ty1[pid]
+							if tot < fc.minPending then fc.minPending = tot end
+						end
+					end
+				end
+			end
+		end
+		if not gotAny and not checkClosed then
+			local pW = collectCellPortals(st, m, tx, ty, true)
+			attOpts.corridorBox = macroCellBox(span, tx, ty, span + 2)
+			tt = TileStore.GetTile(st, tt.tx, tt.ty) or tt
+			local tc2, ty2b, expT2 = Local.DijkstraTargets(st, tt, tp, txW, tyW, tzW, pW, attOpts, not fc.reverse, nil, fast and 4000 or 18000, nil, nil, fast and 150 or 4000)
+			attOpts.corridorBox = macroCellBox(span, tx, ty, 2)
+			fc.totalExp = fc.totalExp + expT2
+			for p = 1, #pW do
+				local pid = pW[p].id
+				if tc2[pid] ~= nil then
+					local pl = extraByPortal[pid]
+					if not pl then pl = {}; extraByPortal[pid] = pl end
+					local pn = #pl
+					pl[pn + 1] = ti
+					pl[pn + 2] = tc2[pid]
+					pl[pn + 3] = ty2b[pid]
+					if mStamp[pid] == closedTag then
+						local tot = mG[pid] + tc2[pid]
+						if not bestCost[ti] or tot < bestCost[ti] then
+							bestCost[ti] = tot
+							bestYards[ti] = mY[pid] + ty2b[pid]
+							if tot < fc.minPending then fc.minPending = tot end
+						end
+					end
+				end
+			end
+		end
+		return true
+	end
+
+	if fast and not hasLift then
+		local wide = false
+		if #portals == 0 then
+			portals = collectCellPortals(st, m, tx, ty, true)
+			wide = true
+		end
+		local dstMap = wide and extraByPortal or byPortal
+		local approxMult = fc.approxMult
+		for k = 1, #idxs do
+			local ti = idxs[k]
+			if costs[ti] == nil then
+				local t = targets[ti]
+				local tz = t.z
+				local matchedTol = nil
+				if tz ~= nil then
+					local tol = zSpread > 20.0 and 25.0 or 35.0
+					for p = 1, #portals do
+						if abs(portals[p].z - tz) <= tol then
+							matchedTol = tol
+							break
+						end
+					end
+				end
+				if zSpread > 20.0 and tz ~= nil and matchedTol == nil then
+					attachLocalTarget(ti, t, portals, dstMap, wide, 2000, 120)
+				else
+					for p = 1, #portals do
+						local pr = portals[p]
+						if (not matchedTol) or abs(pr.z - tz) <= matchedTol then
+							local dx, dy = pr.x - t.x, pr.y - t.y
+							local d = sqrt(dx * dx + dy * dy)
+							local ac = d * approxMult
+							local pid = pr.id
+							local pl = dstMap[pid]
+							if not pl then pl = {}; dstMap[pid] = pl end
+							local pn = #pl
+							pl[pn + 1] = ti
+							pl[pn + 2] = ac
+							pl[pn + 3] = d
+							if wide and mStamp[pid] == closedTag then
+								local tot = mG[pid] + ac
+								if not bestCost[ti] or tot < bestCost[ti] then
+									bestCost[ti] = tot
+									bestYards[ti] = mY[pid] + d
+									if tot < fc.minPending then fc.minPending = tot end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		targetAttached[ckey] = byPortal
+		return byPortal
+	end
+
+	local attMaxExp = fast and 4000 or 6000
+	local attSlack = fast and 150 or 3000
+	for k = 1, #idxs do
+		local ti = idxs[k]
+		if costs[ti] == nil then
+			attachLocalTarget(ti, targets[ti], portals, byPortal, false, attMaxExp, attSlack)
+		end
+	end
+	targetAttached[ckey] = byPortal
+	return byPortal
+end
+
 -- Single-source forward & reverse FindMany with lazy target attachment, ceiling pruning,
 -- progress streaming, and retained Dijkstra tree for ReuseMany.
 function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
@@ -1272,10 +1582,12 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 	end
 
 	local useMacro = Macro.Get(st) ~= nil and not (P and P.direct == true)
+	local fastMacroAttach = useMacro and nTargets > 6 and policyCheck == nil and not (P and P.exactMany == true)
+	local localMaxDist = fastMacroAttach and MANY_LOCAL_MAX or LOCAL_DIRECT_MAX
 	local ftx, fty = sTile.tx, sTile.ty
 	local fck = TileStore.ChunkKeyOf(ftx, fty)
 
-	-- Identify local targets (all targets when no macro graph or Path.direct, else same chunk / <= LOCAL_DIRECT_MAX).
+	-- Identify local targets (all targets when no macro graph or Path.direct, else same chunk / <= localMaxDist).
 	local localIndices = {}
 	for i = 1, nTargets do
 		if costs[i] == nil then
@@ -1284,7 +1596,7 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 			local d = sqrt(dx * dx + dy * dy)
 			local ttx, tty = TileStore.WorldToTile(st, t.x, t.y)
 			local tck = TileStore.ChunkKeyOf(ttx, tty)
-			if (not useMacro) or (tck == fck) or (d <= LOCAL_DIRECT_MAX) then
+			if (not useMacro) or (tck == fck) or (d <= localMaxDist) then
 				local tt, tp, tx, ty, tz = Spatial.SnapPoly(st, t.x, t.y, t.z, t)
 				if tt then
 					directTargets[#directTargets + 1] = {
@@ -1380,23 +1692,23 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 				local dt = directTargets[i]
 				local idx = dt.id
 				if lc[idx] ~= nil then
-					-- Bounded corridor A* refinement for exact Find == FindCost == FindMany parity without risking
-					-- a continent flood when searching forward into a 20x hostile hub!
-					local dtTile = TileStore.GetTile(st, dt.tx, dt.ty)
-					local srcTile = TileStore.GetTile(st, ftx, fty)
 					local stA, cA, yA, expA
-					if dtTile and srcTile and (lc[idx] <= 1200 or policyCheck ~= nil) then
-						refBox.minTx = min(ftx, dt.tx) - 4
-						refBox.maxTx = max(ftx, dt.tx) + 4
-						refBox.minTy = min(fty, dt.ty) - 4
-						refBox.maxTy = max(fty, dt.ty) + 4
-						if reverse then
-							stA, cA, yA, _, _, expA = Local.Search(st, dtTile, dt.poly, dt.x, dt.y, dt.z, srcTile, sPoly, sx, sy, sz, refOpts, policyCheck)
-						else
-							stA, cA, yA, _, _, expA = Local.Search(st, srcTile, sPoly, sx, sy, sz, dtTile, dt.poly, dt.x, dt.y, dt.z, refOpts, policyCheck)
+					if not fastMacroAttach and (lc[idx] <= 1200 or policyCheck ~= nil) then
+						local dtTile = TileStore.GetTile(st, dt.tx, dt.ty)
+						local srcTile = TileStore.GetTile(st, ftx, fty)
+						if dtTile and srcTile then
+							refBox.minTx = min(ftx, dt.tx) - 4
+							refBox.maxTx = max(ftx, dt.tx) + 4
+							refBox.minTy = min(fty, dt.ty) - 4
+							refBox.maxTy = max(fty, dt.ty) + 4
+							if reverse then
+								stA, cA, yA, _, _, expA = Local.Search(st, dtTile, dt.poly, dt.x, dt.y, dt.z, srcTile, sPoly, sx, sy, sz, refOpts, policyCheck)
+							else
+								stA, cA, yA, _, _, expA = Local.Search(st, srcTile, sPoly, sx, sy, sz, dtTile, dt.poly, dt.x, dt.y, dt.z, refOpts, policyCheck)
+							end
+							Scratch.UnpinTiles(Scratch.Acquire())
+							totalExp = totalExp + (expA or 0)
 						end
-						Scratch.UnpinTiles(Scratch.Acquire())
-						totalExp = totalExp + (expA or 0)
 					end
 					if stA == "unsafe" then
 						costs[idx] = false
@@ -1462,20 +1774,69 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 
 	local attOpts = makeSubOpts(opts)
 	local startPortals = collectCellPortals(st, m, ftx, fty, false)
-	attOpts.corridorBox = macroCellBox(span, ftx, fty, 2)
-	sTile = TileStore.GetTile(st, ftx, fty) or sTile
-	local scMap, syMap, expAttach = Local.DijkstraTargets(st, sTile, sPoly, sx, sy, sz, startPortals, attOpts, reverse, nil, 6000, nil, nil, 3000)
-	totalExp = totalExp + expAttach
-
+	local approxMult = mCtx.style == "roads" and 0.95 or (mCtx.style == "fastest" and 1.02 or 1.05)
+	local sck = TileStore.MacroCellKeyOf(span, ftx, fty)
+	local sHasLift, sZSpread = cellSummary(st, m, sck)
 	local seeded = 0
-	for i = 1, #startPortals do
-		local id = startPortals[i].id
-		if scMap[id] ~= nil then
-			mStamp[id] = openTag
-			mG[id] = scMap[id]
-			mY[id] = syMap[id]
-			Scratch.HeapPush(a, scMap[id], id)
-			seeded = seeded + 1
+	local startFastDone = false
+	if fastMacroAttach and not sHasLift and #startPortals > 0 then
+		local tol = sZSpread > 20.0 and 25.0 or 35.0
+		local matchedTol = nil
+		if sz ~= nil then
+			for i = 1, #startPortals do
+				if abs(startPortals[i].z - sz) <= tol then matchedTol = tol; break end
+			end
+		end
+		if sZSpread <= 20.0 or matchedTol ~= nil then
+			for i = 1, #startPortals do
+				local pr = startPortals[i]
+				if (not matchedTol) or abs(pr.z - sz) <= matchedTol then
+					local dx, dy = pr.x - sx, pr.y - sy
+					local d = sqrt(dx * dx + dy * dy)
+					local ac = d * approxMult
+					local id = pr.id
+					mStamp[id] = openTag
+					mG[id] = ac
+					mY[id] = d
+					Scratch.HeapPush(a, ac, id)
+					seeded = seeded + 1
+				end
+			end
+			startFastDone = seeded > 0
+		end
+	end
+	if not startFastDone then
+		attOpts.corridorBox = macroCellBox(span, ftx, fty, 2)
+		sTile = TileStore.GetTile(st, ftx, fty) or sTile
+		local savedStartNoLifts = attOpts.noLifts
+		local tryStartNoLifts = fastMacroAttach and sHasLift and not savedStartNoLifts
+		if tryStartNoLifts then attOpts.noLifts = true end
+		local scMap, syMap, expAttach = Local.DijkstraTargets(st, sTile, sPoly, sx, sy, sz, startPortals, attOpts, reverse, nil, fastMacroAttach and 4000 or 6000, nil, nil, fastMacroAttach and 150 or 3000)
+		attOpts.noLifts = savedStartNoLifts
+		totalExp = totalExp + expAttach
+		for i = 1, #startPortals do
+			local id = startPortals[i].id
+			if scMap[id] ~= nil then
+				mStamp[id] = openTag
+				mG[id] = scMap[id]
+				mY[id] = syMap[id]
+				Scratch.HeapPush(a, scMap[id], id)
+				seeded = seeded + 1
+			end
+		end
+		if seeded == 0 and tryStartNoLifts then
+			local sc1, sy1, exp1 = Local.DijkstraTargets(st, sTile, sPoly, sx, sy, sz, startPortals, attOpts, reverse, nil, 4000, nil, nil, 150)
+			totalExp = totalExp + exp1
+			for i = 1, #startPortals do
+				local id = startPortals[i].id
+				if sc1[id] ~= nil then
+					mStamp[id] = openTag
+					mG[id] = sc1[id]
+					mY[id] = sy1[id]
+					Scratch.HeapPush(a, sc1[id], id)
+					seeded = seeded + 1
+				end
+			end
 		end
 	end
 	if seeded == 0 then
@@ -1525,82 +1886,16 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 	local exp, ops = 0, 0
 	local bestTargetCost = {}
 	local bestTargetYards = {}
+	local fc = {
+		st = st, m = m, span = span, costs = costs, targets = targets, attOpts = attOpts,
+		chunkTargets = chunkTargets, targetAttached = targetAttached, extraByPortal = extraByPortal,
+		bestTargetCost = bestTargetCost, bestTargetYards = bestTargetYards,
+		mStamp = mStamp, mG = mG, mY = mY, closedTag = closedTag,
+		fastMacroAttach = fastMacroAttach, reverse = reverse, approxMult = approxMult,
+		unsettled = unsettled, totalExp = totalExp, minPending = huge,
+	}
 
-	-- Lazily snap & attach targets in macro cell `ckey` once Dijkstra reaches that cell.
-	local function prepareChunk(ckey, tx, ty)
-		if targetAttached[ckey] then
-			return targetAttached[ckey]
-		end
-		local idxs = chunkTargets[ckey]
-		if not idxs then
-			targetAttached[ckey] = false
-			return false
-		end
-		local portals = collectCellPortals(st, m, tx, ty, false)
-		local byPortal = {}
-		attOpts.corridorBox = macroCellBox(span, tx, ty, 2)
-		for k = 1, #idxs do
-			checkpoint(0)
-			local ti = idxs[k]
-			if costs[ti] == nil then
-				local t = targets[ti]
-				local tt, tp, txW, tyW, tzW = Spatial.SnapPoly(st, t.x, t.y, t.z, t)
-				if tt then
-					-- Opposite direction to source search: if reverse==true (searching from goal),
-					-- attach target -> portals via forward Dijkstra!
-					local tc, ty2, expT = Local.DijkstraTargets(st, tt, tp, txW, tyW, tzW, portals, attOpts, not reverse, nil, 6000, nil, nil, 3000)
-					totalExp = totalExp + expT
-					local gotAny = false
-					for p = 1, #portals do
-						local pid = portals[p].id
-						if tc[pid] ~= nil then
-							gotAny = true
-							local pl = byPortal[pid]
-							if not pl then pl = {}; byPortal[pid] = pl end
-							local pn = #pl
-							pl[pn + 1] = ti
-							pl[pn + 2] = tc[pid]
-							pl[pn + 3] = ty2[pid]
-						end
-					end
-					if not gotAny then
-						local pW = collectCellPortals(st, m, tx, ty, true)
-						attOpts.corridorBox = macroCellBox(span, tx, ty, span + 2)
-						tt = TileStore.GetTile(st, tt.tx, tt.ty) or tt
-						local tc2, ty2b, expT2 = Local.DijkstraTargets(st, tt, tp, txW, tyW, tzW, pW, attOpts, not reverse, nil, 18000, nil, nil, 4000)
-						attOpts.corridorBox = macroCellBox(span, tx, ty, 2)
-						totalExp = totalExp + expT2
-						for p = 1, #pW do
-							local pid = pW[p].id
-							if tc2[pid] ~= nil then
-								local pl = extraByPortal[pid]
-								if not pl then pl = {}; extraByPortal[pid] = pl end
-								local pn = #pl
-								pl[pn + 1] = ti
-								pl[pn + 2] = tc2[pid]
-								pl[pn + 3] = ty2b[pid]
-								-- If pid was already settled earlier by macro Dijkstra, record its candidate immediately!
-								if mStamp[pid] == closedTag then
-									local tot = mG[pid] + tc2[pid]
-									if not bestTargetCost[ti] or tot < bestTargetCost[ti] then
-										bestTargetCost[ti] = tot
-										bestTargetYards[ti] = mY[pid] + ty2b[pid]
-									end
-								end
-							end
-						end
-					end
-				else
-					costs[ti] = false
-					unsettled = unsettled - 1
-				end
-			end
-		end
-		targetAttached[ckey] = byPortal
-		return byPortal
-	end
-
-	while a.hn > 0 and unsettled > 0 do
+	while a.hn > 0 and fc.unsettled > 0 do
 		local u, uG = Scratch.HeapPop(a)
 		if useCeiling and uG > boundCap then
 			if job then job.pruned = true end
@@ -1620,39 +1915,48 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 				checkpoint(ops)
 				ops = 0
 			end
-			if totalExp + exp > manyCap then
+			if fc.totalExp + exp > manyCap then
 				if job then job.capped = true end
 				break
 			end
 
 			-- Settle any target whose best candidate cost <= current Dijkstra radius uG!
-			for ti, bc in pairs(bestTargetCost) do
-				if costs[ti] == nil and bc <= uG then
-					costs[ti] = bc
-					yards[ti] = bestTargetYards[ti]
-					unsettled = unsettled - 1
-					if targets[ti].bound and bc < boundCap then
-						boundCap = bc
-					end
-					if job then
-						job.revision = (job.revision or 0) + 1
-						if job.job and job.job ~= job then
-							job.job.costs[ti] = bc
-							job.job.yards[ti] = yards[ti]
-							job.job.revision = job.revision
-							job.job.valid = true
+			if fc.minPending <= uG then
+				local nextMin = huge
+				for ti, bc in pairs(bestTargetCost) do
+					if bc <= uG then
+						bestTargetCost[ti] = nil
+						if costs[ti] == nil then
+							costs[ti] = bc
+							yards[ti] = bestTargetYards[ti]
+							fc.unsettled = fc.unsettled - 1
+							if targets[ti].bound and bc < boundCap then
+								boundCap = bc
+							end
+							if job then
+								job.revision = (job.revision or 0) + 1
+								if job.job and job.job ~= job then
+									job.job.costs[ti] = bc
+									job.job.yards[ti] = yards[ti]
+									job.job.revision = job.revision
+									job.job.valid = true
+								end
+							end
+							if progress and not (job and job.job and job.job._nav3d) then
+								progress(ti, bc, yards[ti], job)
+							end
 						end
-					end
-					if progress and not (job and job.job and job.job._nav3d) then
-						progress(ti, bc, yards[ti], job)
+					elseif bc < nextMin then
+						nextMin = bc
 					end
 				end
+				fc.minPending = nextMin
 			end
 
 			local eOff, outDeg, uFlags, uZone, utx, uty = nodeMeta(m, u)
 			local uck = TileStore.MacroCellKeyOf(span, utx, uty)
 			if chunkTargets[uck] then
-				local byPortal = prepareChunk(uck, utx, uty)
+				local byPortal = prepareManyChunk(fc, uck, utx, uty)
 				local pl = byPortal and byPortal[u]
 				if pl then
 					local uY = mY[u]
@@ -1663,6 +1967,7 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 							if not bestTargetCost[ti] or tot < bestTargetCost[ti] then
 								bestTargetCost[ti] = tot
 								bestTargetYards[ti] = uY + ay
+								if tot < fc.minPending then fc.minPending = tot end
 							end
 						end
 					end
@@ -1678,6 +1983,7 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 						if not bestTargetCost[ti] or tot < bestTargetCost[ti] then
 							bestTargetCost[ti] = tot
 							bestTargetYards[ti] = uY + ay
+							if tot < fc.minPending then fc.minPending = tot end
 						end
 					end
 				end
@@ -1763,7 +2069,7 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 		job.revision = (job.revision or 0) + 1
 	end
 
-	totalExp = totalExp + exp
+	totalExp = fc.totalExp + exp
 	if job then
 		if opts and opts.walkLevel ~= nil then
 			job.walkChecked = true

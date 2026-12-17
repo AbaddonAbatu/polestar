@@ -210,3 +210,137 @@ test('controls: standing on the departing ship stays underway and harbor swimmin
 	assert.equal(out.s3.underway, false);
 	assert.equal(out.s4.route[0], 'boat|Take the boat to Farland Pier');
 });
+
+test('fast boat/zeppelin track-corridor detection tracks deck-walking within 2 s and resyncs within 1-2 s on step-off', () => {
+	const out = runNav(`
+		local X = Polestar.Transit
+		Polestar.Compat.GetPlayerUnitPosition = function()
+			local p = nav.player
+			return p.wx, p.wy, p.wz or 0, p.c
+		end
+		X.Now = function() return GetTime() end
+		X.Register({
+			routes = {
+				["r-boat"] = {
+					kind = "boat",
+					period = 120000,
+					stops = {
+						{ 0, 10000, 0, -900, 0, 0 },
+						{ 50000, 60000, 1, 400, 0, 0 },
+					},
+					frames = {
+						{ 0, 10000, 0, -900, 0, 0, 0 },
+						{ 40000, 40000, 0, -1500, 0, 1, 0 },
+						{ 40000, 40000, 1, 600, 0, 0, 0 },
+						{ 50000, 60000, 1, 400, 0, 0, 0 },
+						{ 119000, 119000, 1, 400, 0, 1, 0 },
+					},
+				},
+			},
+			services = {
+				["boat-test"] = {
+					kind = "boat",
+					ends = { "Testshire Docks", "Farland Pier" },
+					routes = { { route = "r-boat", a = { 1 }, b = { 2 } } },
+				},
+			},
+		})
+
+		-- Board while standing at the dock, then pace on deck (ownSpeed = 7) as the boat departs at 20 yd/s.
+		nav.place(-895, 0, 0)
+		nav.speed = 0
+		N.SetTarget(9001, 50, 50, "Farland quest")
+		N.Sample()
+		stub.advance(1)
+
+		nav.speed = 7
+		nav.place(-920, 0, 0)
+		stub.advance(1)
+		nav.place(-940, 0, 0)
+		stub.advance(1)
+		local deckRide = X.TrackRide()
+		local deckRiding = X.Riding()
+		local deckCarried = X.Carried()
+		local deckState = state()
+
+		-- Keep pacing on deck while sailing past LEAVE: stays tracked & underway.
+		nav.place(-960, 0, 0)
+		stub.advance(1)
+		nav.place(-980, 0, 0)
+		stub.advance(1)
+		local stillSailing = state()
+
+		-- Step off the transport corridor (> 50 yd lateral) onto dry land: resyncs in 1 s.
+		nav.place(-980, 75, 0)
+		stub.advance(1)
+		local offTrackRide = X.TrackRide()
+		local offTrackState = state()
+
+		-- Second ride: step off directly under the track and walk at own speed (7 yd/s) for 2 s -> clears in 2 s.
+		nav.place(-895, 0, 0)
+		nav.speed = 0
+		stub.advance(1)
+		N.Sample()
+		nav.speed = 7
+		nav.place(-920, 0, 0)
+		stub.advance(1)
+		nav.place(-940, 0, 0)
+		stub.advance(1)
+		nav.place(-1000, 0, 0)
+		stub.advance(1)
+		local secondUnderway = state()
+		-- Now on dry ground along the corridor at own walking speed (7 yd/s <= 7 + 1.5): 2 samples clear.
+		nav.place(-1007, 0, 0)
+		stub.advance(1)
+		nav.place(-1014, 0, 0)
+		stub.advance(1)
+		local ownSpeedDropRide = X.TrackRide()
+		local ownSpeedDropState = state()
+
+		-- Docked-aboard detection: seed a fresh timetable anchor while ship is docked at Testshire Docks (phase 5000 ms).
+		local tNow = X.Now()
+		local db = Polestar.DB()
+		local realm = (Polestar.Compat.RealmName and Polestar.Compat.RealmName()) or "?"
+		db.transit = db.transit or {}
+		db.transit[realm] = {
+			["r-boat"] = { epoch = tNow * 1000 - 5000, seen = tNow, source = "you" },
+		}
+		nav.place(-896, 4, 0)
+		nav.speed = 0
+		stub.advance(1)
+		stub.advance(1)
+		local dockedRide = X.TrackRide()
+
+		emit({
+			deckRide = deckRide,
+			deckRiding = deckRiding ~= nil,
+			deckCarried = deckCarried,
+			deckState = deckState,
+			stillSailing = stillSailing,
+			offTrackRide = offTrackRide,
+			offTrackState = offTrackState,
+			secondUnderway = secondUnderway,
+			ownSpeedDropRide = ownSpeedDropRide,
+			ownSpeedDropState = ownSpeedDropState,
+			dockedRide = dockedRide,
+		})
+	`);
+	assert.equal(out.deckCarried, false);
+	assert.equal(out.deckRide.kind, 'boat');
+	assert.equal(out.deckRide.route, 'r-boat');
+	assert.equal(out.deckRide.docked, false);
+	assert.equal(out.deckRiding, true);
+	assert.equal(out.deckState.underway, true);
+	assert.equal(out.deckState.caption, 'Riding the boat to Farland Pier');
+	assert.equal(out.stillSailing.underway, true);
+	assert.equal(out.offTrackRide, undefined);
+	assert.equal(out.offTrackState.underway, false);
+	assert.equal(out.offTrackState.route[0], 'walk|Walk to the boat');
+	assert.equal(out.secondUnderway.underway, true);
+	assert.equal(out.ownSpeedDropRide, undefined);
+	assert.equal(out.ownSpeedDropState.underway, false);
+	assert.equal(out.ownSpeedDropState.route[0], 'walk|Walk to the boat');
+	assert.equal(out.dockedRide.kind, 'boat');
+	assert.equal(out.dockedRide.route, 'r-boat');
+	assert.equal(out.dockedRide.docked, true);
+});

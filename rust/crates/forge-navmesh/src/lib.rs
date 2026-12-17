@@ -30,8 +30,8 @@ use crate::emit::{emit_addon_pack, write_pmsh, CompiledContinent, EmitSummary};
 use crate::macro_graph::build_macro_graph;
 use crate::merge::{merge_continent, DEFAULT_Z_TOL, MAX_MERGED_VERTS};
 use crate::offmesh::{build_offmesh, collect_prune_bridges};
-use crate::overlay::{apply_overlays, newest_area_table, OverlayInputs};
-use crate::prune::{collect_seeds, prune_continent, PruneTier};
+use crate::overlay::{apply_overlays, newest_area_table, recount_overlay_stats, OverlayInputs};
+use crate::prune::{collect_seeds, prune_continent, strip_buried_under_city, PruneTier};
 use crate::telemetry::{encode_floor_priors, encode_hazards, TelemetryOverlayFile};
 use crate::verify::verify_mesh_file;
 use crate::wrng::read_wrng;
@@ -104,15 +104,31 @@ pub fn compile_continent(opts: &PackMeshOpts, map_id: u32, telemetry_doc: Option
 	));
 
 	// Stage 3: Clean Polestar overlays (roads, hubs, WMO areas, indoor/city, 16x16 D.zone, desireTier).
-	let overlays = apply_overlays(&mut mesh, &OverlayInputs { root: opts.root, layers_dir: opts.layers_dir, grid_dir: opts.grid_dir, area_table: area_table_path, telemetry: tel })?;
+	let mut overlays = apply_overlays(&mut mesh, &OverlayInputs { root: opts.root, layers_dir: opts.layers_dir, grid_dir: opts.grid_dir, area_table: area_table_path, telemetry: tel })?;
+
+	// Stage 3.5: Strip buried ADT terrain slabs underneath capital city WMOs + re-prune orphaned fragments.
+	let strip_stats = strip_buried_under_city(&mut mesh, &seeds, &bridges, opts.tier);
+	if strip_stats.stripped_buried > 0 || strip_stats.stripped_orphans > 0 {
+		recount_overlay_stats(&mesh, &mut overlays);
+		log(&format!(
+			"map {map_id}: stripped {} buried under-city terrain polys (+{} orphans) -> {} polys in {} tiles [{:.1}s]",
+			strip_stats.stripped_buried,
+			strip_stats.stripped_orphans,
+			strip_stats.kept_polys,
+			strip_stats.kept_tiles,
+			t0.elapsed().as_secs_f64()
+		));
+	}
+
 	let os = overlays.stats;
 	log(&format!(
-		"map {map_id}: overlays road={}, gentle={}, steep={}, indoor={}, city={}, water={}, hubA={}, hubH={}, wmoPolys={} ({} areas), zones={} [{:.1}s]",
+		"map {map_id}: overlays road={}, gentle={}, steep={}, indoor={}, city={}, covered={}, water={}, hubA={}, hubH={}, wmoPolys={} ({} areas), zones={} [{:.1}s]",
 		os.road,
 		os.gentle,
 		os.steep,
 		os.indoor,
 		os.city,
+		os.covered,
 		os.water,
 		os.hub_alliance,
 		os.hub_horde,
@@ -526,7 +542,7 @@ mod tests {
 			telemetry_path: None,
 			overrides_path: None,
 			maps: &[2991],
-			tier: PruneTier::V4,
+			tier: PruneTier::V5,
 			merge: false,
 			synthesize_drops: true,
 			date: "2026-12-17",

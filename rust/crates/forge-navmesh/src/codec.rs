@@ -197,20 +197,75 @@ pub fn canonicalize_continent_bfs(mesh: &mut WrngContinent) {
 	mesh.tiles.par_iter_mut().for_each(canonicalize_tile_bfs);
 }
 
-/// Test whether two opposite-side cardinal border edges match Detour's dynamic `2 * walkableClimb`
-/// `(zMin, zMax)` slab rule for `bSide[0|2|4|6]`.
+/// Maximum vertical separation along a shared cross-tile border overlap (`2 * walkableClimb + 0.05`,
+/// matching `TileStore.lua::SLAB_Z`).
+pub const BORDER_SLAB_Z: f64 = SLAB_TOL + 0.05;
+
+/// Compute the exact sub-interval `(t0, t1)` (`0.0 <= t0 < t1 <= 1.0`, oriented along edge A `va -> vb`)
+/// where two opposite-side cardinal border edges overlap horizontally AND satisfy
+/// `|zA(c) - zB(c)| <= BORDER_SLAB_Z`.
+///
+/// Mirrors `addon/Polestar_Nav/Nav3D/TileStore.lua::LinkSide` line-for-line so a sloping cliff wall
+/// can never bridge across a vertical drop onto a street below.
 #[inline]
-pub fn border_edges_match_slab(za0: f64, za1: f64, alo: u8, ahi: u8, zb0: f64, zb1: f64, blo: u8, bhi: u8, _a_asc: bool, _b_asc: bool) -> bool {
-	let lo = alo.max(blo);
-	let hi = ahi.min(bhi);
-	if hi <= lo {
-		return false;
+#[allow(clippy::too_many_arguments)]
+pub fn border_edges_clip_slab(za0: f64, za1: f64, alo: u8, ahi: u8, zb0: f64, zb1: f64, blo: u8, bhi: u8, a_asc: bool, b_asc: bool) -> Option<(f64, f64)> {
+	let ov_lo = alo.max(blo) as f64;
+	let ov_hi = ahi.min(bhi) as f64;
+	if ov_hi <= ov_lo || ahi <= alo || bhi <= blo {
+		return None;
 	}
-	let az_min = za0.min(za1);
-	let az_max = za0.max(za1);
-	let bz_min = zb0.min(zb1);
-	let bz_max = zb0.max(zb1);
-	az_min <= bz_max + SLAB_TOL + 0.05 && bz_min <= az_max + SLAB_TOL + 0.05
+	let (ca1, ca2) = if a_asc { (alo as f64, ahi as f64) } else { (ahi as f64, alo as f64) };
+	let (cb1, cb2) = if b_asc { (blo as f64, bhi as f64) } else { (bhi as f64, blo as f64) };
+	let inv_a = 1.0 / (ca2 - ca1);
+	let inv_b = 1.0 / (cb2 - cb1);
+	let z_a_lo = za0 + (za1 - za0) * ((ov_lo - ca1) * inv_a);
+	let z_a_hi = za0 + (za1 - za0) * ((ov_hi - ca1) * inv_a);
+	let z_b_lo = zb0 + (zb1 - zb0) * ((ov_lo - cb1) * inv_b);
+	let z_b_hi = zb0 + (zb1 - zb0) * ((ov_hi - cb1) * inv_b);
+	let d_lo = z_a_lo - z_b_lo;
+	let d_hi = z_a_hi - z_b_hi;
+	if (d_lo > BORDER_SLAB_Z && d_hi > BORDER_SLAB_Z) || (d_lo < -BORDER_SLAB_Z && d_hi < -BORDER_SLAB_Z) {
+		return None;
+	}
+	let mut u0 = 0.0f64;
+	let mut u1 = 1.0f64;
+	let dd = d_hi - d_lo;
+	if dd.abs() > 1e-6 {
+		let inv_d = 1.0 / dd;
+		let mut ua = (-BORDER_SLAB_Z - d_lo) * inv_d;
+		let mut ub = (BORDER_SLAB_Z - d_lo) * inv_d;
+		if ua > ub {
+			std::mem::swap(&mut ua, &mut ub);
+		}
+		if ua > u0 {
+			u0 = ua;
+		}
+		if ub < u1 {
+			u1 = ub;
+		}
+	}
+	if u1 <= u0 + 1e-4 {
+		return None;
+	}
+	let span_ov = ov_hi - ov_lo;
+	let c_lo = ov_lo + span_ov * u0;
+	let c_hi = ov_lo + span_ov * u1;
+	let t_lo = (c_lo - ca1) * inv_a;
+	let t_hi = (c_hi - ca1) * inv_a;
+	let tmin = t_lo.min(t_hi).clamp(0.0, 1.0);
+	let tmax = t_lo.max(t_hi).clamp(0.0, 1.0);
+	if tmax <= tmin + 1e-6 {
+		return None;
+	}
+	Some((tmin, tmax))
+}
+
+/// Test whether two opposite-side cardinal border edges match exact interpolated `|zA(c) - zB(c)| <= BORDER_SLAB_Z`.
+#[inline]
+#[allow(clippy::too_many_arguments)]
+pub fn border_edges_match_slab(za0: f64, za1: f64, alo: u8, ahi: u8, zb0: f64, zb1: f64, blo: u8, bhi: u8, a_asc: bool, b_asc: bool) -> bool {
+	border_edges_clip_slab(za0, za1, alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc).is_some()
 }
 
 /// Detect the rare (~0.008%) cross-tile WRNG ground links not already reconstructed by the dynamic slab rule.
@@ -243,17 +298,20 @@ pub fn compute_border_exceptions(mesh: &WrngContinent) -> Vec<Vec<BorderExceptio
 					let va = t.verts[p.verts[e] as usize];
 					let vb = t.verts[p.verts[(e + 1) % p.verts.len()] as usize];
 					let mut matched_by_slab = false;
+					let mut rejected_cliff_gap = false;
 					if let Some((side, alo, ahi)) = border_edge_side(va, vb) {
 						if side == el.side {
 							let a_asc = if side == 0 || side == 4 { va.gz <= vb.gz } else { va.gx <= vb.gx };
 							let za0 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, t.tx, t.ty, t.z_base, va.gx, va.gz, va.gy)[2];
 							let za1 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, t.tx, t.ty, t.z_base, vb.gx, vb.gz, vb.gy)[2];
 							let opp = opposite_side(side);
+							let mut saw_overlapping_opp = false;
 							for ne in 0..npoly.verts.len() {
 								let na = nt.verts[npoly.verts[ne] as usize];
 								let nb = nt.verts[npoly.verts[(ne + 1) % npoly.verts.len()] as usize];
 								if let Some((oside, blo, bhi)) = border_edge_side(na, nb) {
-									if oside == opp {
+									if oside == opp && ahi > blo && bhi > alo {
+										saw_overlapping_opp = true;
 										let b_asc = if oside == 0 || oside == 4 { na.gz <= nb.gz } else { na.gx <= nb.gx };
 										let zb0 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, nt.tx, nt.ty, nt.z_base, na.gx, na.gz, na.gy)[2];
 										let zb1 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, nt.tx, nt.ty, nt.z_base, nb.gx, nb.gz, nb.gy)[2];
@@ -264,9 +322,14 @@ pub fn compute_border_exceptions(mesh: &WrngContinent) -> Vec<Vec<BorderExceptio
 									}
 								}
 							}
+							if saw_overlapping_opp && !matched_by_slab {
+								// Both edges lie on the shared border with horizontal overlap, yet fail exact
+								// interpolated Z-overlap: never re-introduce a phantom vertical cliff bridge!
+								rejected_cliff_gap = true;
+							}
 						}
 					}
-					if !matched_by_slab && ex.len() < 255 {
+					if !matched_by_slab && !rejected_cliff_gap && ex.len() < 255 {
 						ex.push(BorderException { src_poly: (pi + 1) as u16, src_edge: el.edge, side: el.side, dst_poly: dst_poly_1, bmin: el.bmin, bmax: el.bmax });
 					}
 				}
@@ -1002,5 +1065,77 @@ mod tests {
 		assert_eq!(dec.polys.len(), 2);
 		assert_eq!(dec.polys[0].wmo_area, 141_154);
 		assert_eq!(dec.polys[1].wmo_area, 141_070);
+	}
+
+	#[test]
+	fn border_edges_clip_slab_rejects_phantom_cliff_bridges_and_clips_valid_overlap() {
+		// 1. Flat cliff separation (zA=10, zB=22): must never match.
+		assert!(border_edges_clip_slab(10.0, 10.0, 0, 100, 22.0, 22.0, 0, 100, true, false).is_none());
+		assert!(!border_edges_match_slab(10.0, 10.0, 0, 100, 22.0, 22.0, 0, 100, true, false));
+
+		// 2. Crossing X-ramps DO overlap near their intersection midpoint (c=60).
+		assert!(border_edges_clip_slab(0.0, 15.0, 0, 120, 15.0, 0.0, 0, 120, true, true).is_some());
+
+		// Exact non-overlapping counter-sloping edges on [0..40]:
+		// Edge A spans c in [0..100], z = 0..20 (a_asc=true => on [0..40], zA(c) in [0..8]).
+		// Edge B spans c in [0..40], z = 20..12 (b_asc=true => on [0..40], zB(c) in [20..12]).
+		// Bounding Z boxes overlap ([0..20] vs [12..20]), yet min |zB(c) - zA(c)| = 12 - 8 = 4.0 > BORDER_SLAB_Z!
+		assert!(
+			border_edges_clip_slab(0.0, 20.0, 0, 100, 20.0, 12.0, 0, 40, true, true).is_none(),
+			"bounding-box Z overlap without true pointwise Z overlap must be rejected"
+		);
+
+		// 3. Partial sloping match: A flat at z=10 on [0..100], B slopes 0..20 on [0..100] (b_asc=false => zB(0)=20, zB(100)=0).
+		//    |zA(c) - zB(c)| <= BORDER_SLAB_Z (~2.1834) => normalized t along A in [(10 - SLAB)/20, (10 + SLAB)/20].
+		let clipped = border_edges_clip_slab(10.0, 10.0, 0, 100, 20.0, 0.0, 0, 100, true, false).expect("expected clipped sub-interval");
+		assert!((clipped.0 - (10.0 - BORDER_SLAB_Z) / 20.0).abs() < 1e-6, "lo={}", clipped.0);
+		assert!((clipped.1 - (10.0 + BORDER_SLAB_Z) / 20.0).abs() < 1e-6, "hi={}", clipped.1);
+
+		// 4. compute_border_exceptions must NOT resurrect a rejected phantom cliff gap as a BorderException.
+		use crate::cost::{TILE_SIDE, VOXEL};
+		use crate::wrng::{ExtLink, IngestStats, WrngContinent};
+		let t_a = RawTile {
+			tx: 0,
+			ty: 0,
+			detour_tile_idx: 0,
+			z_base: 0.0,
+			walkable_climb: 1.0,
+			verts: vec![
+				VoxelVert { gx: 150, gz: 0, gy: 0 },
+				VoxelVert { gx: 150, gz: 100, gy: (20.0 / VOXEL).round() as u16 },
+				VoxelVert { gx: 200, gz: 100, gy: (20.0 / VOXEL).round() as u16 },
+				VoxelVert { gx: 200, gz: 0, gy: 0 },
+			],
+			polys: vec![RawPoly {
+				raw_idx: 0,
+				verts: vec![0, 1, 2, 3],
+				area: 63,
+				attr: 0,
+				wmo_area: 0,
+				ext_links: vec![ExtLink { edge: 2, side: 0, bmin: 0, bmax: 255, dst_tile_key: tile_key(1, 0), dst_raw_poly: 0 }],
+			}],
+			has_offmesh: false,
+		};
+		let t_b = RawTile {
+			tx: 1,
+			ty: 0,
+			detour_tile_idx: 1,
+			z_base: 0.0,
+			walkable_climb: 1.0,
+			verts: vec![
+				VoxelVert { gx: 0, gz: 0, gy: (20.0 / VOXEL).round() as u16 },
+				VoxelVert { gx: 0, gz: 40, gy: (12.0 / VOXEL).round() as u16 },
+				VoxelVert { gx: 50, gz: 40, gy: (12.0 / VOXEL).round() as u16 },
+				VoxelVert { gx: 50, gz: 0, gy: (20.0 / VOXEL).round() as u16 },
+			],
+			polys: vec![RawPoly { raw_idx: 0, verts: vec![0, 1, 2, 3], area: 63, attr: 0, wmo_area: 0, ext_links: Vec::new() }],
+			has_offmesh: false,
+		};
+		let mut by_key = FxHashMap::default();
+		by_key.insert(t_a.key(), 0);
+		by_key.insert(t_b.key(), 1);
+		let mesh = WrngContinent { map_id: 1, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t_a, t_b], by_key, stats: IngestStats::default() };
+		let ex = compute_border_exceptions(&mesh);
+		assert!(ex[0].is_empty(), "rejected cliff gap must NOT become a BorderException: {:?}", ex[0]);
 	}
 }

@@ -8,7 +8,8 @@
 //! - Safe deep-water drops (`2.0..=50.0 yd`, `BEREICH_WASSER` landing)
 //! - Optional Layer B1/C1/C2 aggregate telemetry links
 
-use crate::cost::{attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, RUN_SPEED, SAFE_FALL};
+use crate::codec::border_edges_match_slab;
+use crate::cost::{attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, voxel_to_world, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, RUN_SPEED, SAFE_FALL};
 use crate::prune::{point_in_poly_2d, PruneBridge};
 use crate::telemetry::{MapTelemetry, VetoDrop};
 use crate::wrng::{border_edge_side, side_delta, RawTile, WrngContinent};
@@ -335,8 +336,8 @@ fn is_vetoed(vetos: &[VetoDrop], s: [f64; 3], e: [f64; 3]) -> bool {
 
 /// Verify no intervening polygon blocks the parabolic drop shaft from `s` to `e`.
 fn drop_shaft_clear(mesh: &WrngContinent, s: [f64; 3], e: [f64; 3], src_ti: usize, src_pi: usize, dst_ti: usize, dst_pi: usize) -> bool {
-	for step in 1..=3 {
-		let t = step as f64 / 4.0;
+	for step in 1..=5 {
+		let t = step as f64 / 6.0;
 		let px = s[0] + (e[0] - s[0]) * t;
 		let py = s[1] + (e[1] - s[1]) * t;
 		// Parabolic trajectory Z (approximate downward fall curve).
@@ -399,27 +400,34 @@ fn has_short_walk(mesh: &WrngContinent, internal_adj: &[Vec<Vec<u16>>], src_ti: 
 		for e in 0..poly.verts.len() {
 			let va = tile.verts[poly.verts[e] as usize];
 			let vb = tile.verts[poly.verts[(e + 1) % poly.verts.len()] as usize];
-			let Some((side, lo, hi)) = border_edge_side(va, vb) else { continue };
+			let Some((side, alo, ahi)) = border_edge_side(va, vb) else { continue };
 			let Some((dtx, dty)) = side_delta(side) else { continue };
 			let Some(&nti) = mesh.by_key.get(&tile_key(tile.tx + dtx, tile.ty + dty)) else { continue };
 			let nt = &mesh.tiles[nti];
-			let ez = 0.5 * (tile.vert_world(mesh.orig_wx, mesh.orig_wy, poly.verts[e])[2] + tile.vert_world(mesh.orig_wx, mesh.orig_wy, poly.verts[(e + 1) % poly.verts.len()])[2]);
+			let a_asc = if side == 0 || side == 4 { va.gz <= vb.gz } else { va.gx <= vb.gx };
+			let za0 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, tile.tx, tile.ty, tile.z_base, va.gx, va.gz, va.gy)[2];
+			let za1 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, tile.tx, tile.ty, tile.z_base, vb.gx, vb.gz, vb.gy)[2];
+			let opp = crate::wrng::opposite_side(side);
 			for npi in 0..nt.polys.len() {
 				let nc = nt.poly_centroid(mesh.orig_wx, mesh.orig_wy, npi);
-				if (nc[2] - ez).abs() > 3.5 {
-					continue;
-				}
 				let dxy = ((nc[0] - c[0]).powi(2) + (nc[1] - c[1]).powi(2)).sqrt();
 				if dxy > 25.0 {
 					continue;
 				}
-				// Verify edge overlap on opposite side.
+				// Verify exact interpolated Z-overlap along the opposite border edge.
 				let npoly = &nt.polys[npi];
-				let opp = crate::wrng::opposite_side(side);
 				let touches = (0..npoly.verts.len()).any(|ne| {
 					let na = nt.verts[npoly.verts[ne] as usize];
 					let nb = nt.verts[npoly.verts[(ne + 1) % npoly.verts.len()] as usize];
-					border_edge_side(na, nb).is_some_and(|(os, olo, ohi)| os == opp && ohi > lo && hi > olo)
+					border_edge_side(na, nb).is_some_and(|(os, blo, bhi)| {
+						if os != opp || bhi <= alo || ahi <= blo {
+							return false;
+						}
+						let b_asc = if os == 0 || os == 4 { na.gz <= nb.gz } else { na.gx <= nb.gx };
+						let zb0 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, nt.tx, nt.ty, nt.z_base, na.gx, na.gz, na.gy)[2];
+						let zb1 = voxel_to_world(mesh.orig_wx, mesh.orig_wy, nt.tx, nt.ty, nt.z_base, nb.gx, nb.gz, nb.gy)[2];
+						border_edges_match_slab(za0, za1, alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc)
+					})
 				});
 				if !touches {
 					continue;
@@ -723,16 +731,16 @@ pub fn build_offmesh(
 		}
 	}
 
-	// 4. Safe one-way dry drops (2.0..=14.57 yd) and deep-water drops (2.0..=50.0 yd), parallel across tiles.
+	// 4. Safe one-way dry drops (2.5..=14.57 yd) and deep-water drops (2.5..=50.0 yd), parallel across tiles.
 	if synthesize_drops {
 		let internal_adj = build_internal_adj(mesh);
 		let mesh_ref: &WrngContinent = mesh;
 
-		let cand_drops: Vec<(OffMeshLink, bool, bool)> = (0..mesh_ref.tiles.len())
+		let cand_drops: Vec<(OffMeshLink, bool, bool, bool)> = (0..mesh_ref.tiles.len())
 			.into_par_iter()
 			.flat_map_iter(|ti| {
 				let tile = &mesh_ref.tiles[ti];
-				let mut local_out: Vec<(OffMeshLink, bool, bool)> = Vec::new();
+				let mut local_out: Vec<(OffMeshLink, bool, bool, bool)> = Vec::new();
 				let np = tile.polys.len();
 				let mut half: FxHashSet<(u16, u16)> = FxHashSet::with_capacity_and_hasher(np * 4, Default::default());
 				for p in &tile.polys {
@@ -743,20 +751,52 @@ pub fn build_offmesh(
 				}
 
 				for (pi, p) in tile.polys.iter().enumerate() {
-					// Takeoff only from outdoor dry walkable BODEN polygons.
+					// Takeoff from dry walkable BODEN polygons that are not inside a roofed interior
+					// (open-sky city bridges, tower balconies, terraces, and outdoor cliffs all have COVERED_ROOF == 0).
 					if p.area != wrng_area::BODEN || (p.attr & attr::COVERED_ROOF) != 0 {
 						continue;
 					}
+					let src_is_city = attr::base_class(p.attr) == attr::CITY;
 					let n = p.verts.len();
 					for e in 0..n {
 						let va = p.verts[e];
 						let vb = p.verts[(e + 1) % n];
-						// Skip internal shared edges and tile-border edges (tile-border drops are caught from interior or neighbor).
+						// Skip internal shared edges.
 						if half.contains(&(vb, va)) {
 							continue;
 						}
-						if border_edge_side(tile.verts[va as usize], tile.verts[vb as usize]).is_some() {
-							continue;
+						// If this edge lies on a tile border, skip it ONLY when a neighbor tile polygon
+						// links across it via the exact Z-overlap slab rule (open cliff/bridge rims on
+						// a tile seam remain eligible drop edges).
+						if let Some((side, alo, ahi)) = border_edge_side(tile.verts[va as usize], tile.verts[vb as usize]) {
+							if let Some((dtx, dty)) = side_delta(side) {
+								if let Some(&nti) = mesh_ref.by_key.get(&tile_key(tile.tx + dtx, tile.ty + dty)) {
+									let nt = &mesh_ref.tiles[nti];
+									let a_asc = if side == 0 || side == 4 { tile.verts[va as usize].gz <= tile.verts[vb as usize].gz } else { tile.verts[va as usize].gx <= tile.verts[vb as usize].gx };
+									let za0 = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, va)[2];
+									let za1 = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, vb)[2];
+									let opp = crate::wrng::opposite_side(side);
+									let linked = nt.polys.iter().any(|npoly| {
+										let nn = npoly.verts.len();
+										(0..nn).any(|ne| {
+											let na = nt.verts[npoly.verts[ne] as usize];
+											let nb = nt.verts[npoly.verts[(ne + 1) % nn] as usize];
+											border_edge_side(na, nb).is_some_and(|(os, blo, bhi)| {
+												if os != opp || bhi <= alo || ahi <= blo {
+													return false;
+												}
+												let b_asc = if os == 0 || os == 4 { na.gz <= nb.gz } else { na.gx <= nb.gx };
+												let zb0 = voxel_to_world(mesh_ref.orig_wx, mesh_ref.orig_wy, nt.tx, nt.ty, nt.z_base, na.gx, na.gz, na.gy)[2];
+												let zb1 = voxel_to_world(mesh_ref.orig_wx, mesh_ref.orig_wy, nt.tx, nt.ty, nt.z_base, nb.gx, nb.gz, nb.gy)[2];
+												border_edges_match_slab(za0, za1, alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc)
+											})
+										})
+									});
+									if linked {
+										continue;
+									}
+								}
+							}
 						}
 						let wa = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, va);
 						let wb = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, vb);
@@ -772,20 +812,27 @@ pub fn build_offmesh(
 						let mx = 0.5 * (wa[0] + wb[0]);
 						let my = 0.5 * (wa[1] + wb[1]);
 						let mz = 0.5 * (wa[2] + wb[2]);
+						let start_pt = [mx, my, mz];
 
-						// Probe outward distances for a landing polygon.
-						let mut best_cand: Option<(f64, usize, usize, [f64; 3], bool)> = None;
-						for dist in [2.0f64, 4.0, 6.5] {
+						// Probe outward distances and evaluate full validity per candidate so an
+						// invalid/short-walk near step never masks a valid bridge/tower/terrace drop further out.
+						let mut best_valid: Option<(f64, f64, usize, usize, [f64; 3], bool, f64)> = None; // (dz, dist, nti, npi, land_pt, is_water, extra)
+						for dist in [1.8f64, 3.0, 4.5, 6.5] {
 							let px = mx + nx * dist;
 							let py = my + ny * dist;
 							let (ntx, nty) = world_to_tile(mesh_ref.orig_wx, mesh_ref.orig_wy, px, py);
 							let Some(&nti) = mesh_ref.by_key.get(&tile_key(ntx, nty)) else { continue };
 							let nt = &mesh_ref.tiles[nti];
+							let mut hit_at_dist: Option<(f64, usize, [f64; 3], bool)> = None;
 							for (npi, npoly) in nt.polys.iter().enumerate() {
 								if nti == ti && npi == pi {
 									continue;
 								}
 								if npoly.area != wrng_area::BODEN && npoly.area != wrng_area::WASSER {
+									continue;
+								}
+								// Never drop from outdoors onto a non-city indoor roof/interior.
+								if attr::base_class(npoly.attr) == attr::INDOOR {
 									continue;
 								}
 								if !point_in_poly_2d(nt, mesh_ref.orig_wx, mesh_ref.orig_wy, npi, px, py) {
@@ -794,39 +841,44 @@ pub fn build_offmesh(
 								let lz = nt.poly_centroid(mesh_ref.orig_wx, mesh_ref.orig_wy, npi)[2];
 								let dz = mz - lz;
 								let is_water = npoly.area == wrng_area::WASSER;
-								let min_h = if is_water { 2.5 } else { 3.0 };
+								let min_h = 2.5;
 								let max_h = if is_water { FALL_MAX_WATER } else { SAFE_FALL };
 								if dz < min_h || dz > max_h {
 									continue;
 								}
-								if best_cand.is_none_or(|b| dz < b.0) {
-									best_cand = Some((dz, nti, npi, [px, py, lz], is_water));
+								// Physically reachable horizontal throw for fall height `dz`.
+								let max_throw = (2.5 + 0.45 * dz).min(7.5);
+								if dist > max_throw {
+									continue;
+								}
+								// Pick the highest landing surface below takeoff at this horizontal probe (the one a falling player actually lands on).
+								if hit_at_dist.is_none_or(|b| dz < b.0) {
+									hit_at_dist = Some((dz, npi, [px, py, lz], is_water));
 								}
 							}
-							if best_cand.is_some() {
-								break;
+							let Some((dz, npi, land_pt, is_water)) = hit_at_dist else { continue };
+							if best_valid.is_some_and(|b| dz >= b.0) {
+								continue;
 							}
+							if near_portal_pair(&portals, start_pt, land_pt) {
+								continue;
+							}
+							if is_vetoed(vetos, start_pt, land_pt) {
+								continue;
+							}
+							if !drop_shaft_clear(mesh_ref, start_pt, land_pt, ti, pi, nti, npi) {
+								continue;
+							}
+							let extra = drop_extra_cost_yards(dz, is_water, false);
+							let drop_cost = dist + extra;
+							// Savings filter: emit if walking takes at least 15 yd longer than drop.
+							if has_short_walk(mesh_ref, &internal_adj, ti, pi, nti, npi, drop_cost + 15.0) {
+								continue;
+							}
+							best_valid = Some((dz, dist, nti, npi, land_pt, is_water, extra));
 						}
 
-						let Some((dz, nti, npi, land_pt, is_water)) = best_cand else { continue };
-						let start_pt = [mx, my, mz];
-						if near_portal_pair(&portals, start_pt, land_pt) {
-							continue;
-						}
-						if is_vetoed(vetos, start_pt, land_pt) {
-							continue;
-						}
-						if !drop_shaft_clear(mesh_ref, start_pt, land_pt, ti, pi, nti, npi) {
-							continue;
-						}
-
-						let dxy = ((land_pt[0] - mx).powi(2) + (land_pt[1] - my).powi(2)).sqrt();
-						let extra = drop_extra_cost_yards(dz, is_water, false);
-						let drop_cost = dxy + extra;
-						// Savings filter: only emit if walking takes at least 25 yd longer than drop.
-						if has_short_walk(mesh_ref, &internal_adj, ti, pi, nti, npi, drop_cost + 25.0) {
-							continue;
-						}
+						let Some((dz, _dist, nti, npi, land_pt, is_water, extra)) = best_valid else { continue };
 
 						let mut fl = 0u8;
 						if dz <= FALL_COMFORT_FREE {
@@ -854,6 +906,7 @@ pub fn build_offmesh(
 							},
 							is_water,
 							is_small_ledge,
+							src_is_city,
 						));
 					}
 				}
@@ -864,7 +917,7 @@ pub fn build_offmesh(
 		// Chained-fall catch-ledge guard: compute min outgoing drop height per (from_tile, from_poly)
 		// and reject any drop onto a <100 yd^2 catch-ledge whose sum(dz) would exceed SAFE_FALL.
 		let mut min_out_drop: FxHashMap<(u32, u16), f64> = FxHashMap::default();
-		for (l, is_water, _) in &cand_drops {
+		for (l, is_water, _, _) in &cand_drops {
 			if !is_water {
 				let dz = (l.sz - l.ez) as f64;
 				let k = (l.from_tile_key(), l.from_poly);
@@ -872,9 +925,9 @@ pub fn build_offmesh(
 			}
 		}
 
-		// Spatial deduplication along cliff rims (20 yd buckets on (from_cell, to_cell), keeping lowest dz).
+		// Spatial deduplication along cliff/ledge rims (12 yd buckets in cities, 18 yd outdoors, keeping lowest dz).
 		let mut dedup: FxHashMap<(i32, i32, i32, i32, i32, u8), (f64, OffMeshLink)> = FxHashMap::default();
-		for (l, is_water, is_small_ledge) in cand_drops {
+		for (l, is_water, is_small_ledge, is_city) in cand_drops {
 			let dz = (l.sz - l.ez) as f64;
 			if is_small_ledge {
 				if let Some(&next_dz) = min_out_drop.get(&(l.to_tile_key(), l.to_poly)) {
@@ -883,12 +936,13 @@ pub fn build_offmesh(
 					}
 				}
 			}
+			let bucket_xy = if is_city { 12.0 } else { 18.0 };
 			let key = (
-				(l.sx as f64 / 20.0).floor() as i32,
-				(l.sy as f64 / 20.0).floor() as i32,
-				(l.ex as f64 / 20.0).floor() as i32,
-				(l.ey as f64 / 20.0).floor() as i32,
-				(l.sz as f64 / 8.0).floor() as i32,
+				(l.sx as f64 / bucket_xy).floor() as i32,
+				(l.sy as f64 / bucket_xy).floor() as i32,
+				(l.ex as f64 / bucket_xy).floor() as i32,
+				(l.ey as f64 / bucket_xy).floor() as i32,
+				(l.sz as f64 / 6.0).floor() as i32,
 				if is_water { 1 } else { 0 },
 			);
 			match dedup.get_mut(&key) {
@@ -935,4 +989,83 @@ pub fn build_offmesh(
 
 	stats.total = links.len();
 	Ok((links, stats))
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use crate::cost::{TILE_SIDE, VOXEL};
+	use crate::wrng::{IngestStats, RawPoly, RawTile, VoxelVert};
+
+	fn make_rect_poly(tile: &mut RawTile, raw_idx: u16, gx0: u8, gx1: u8, gz0: u8, gz1: u8, gy: u16, attr_byte: u8) {
+		let base = tile.verts.len() as u16;
+		tile.verts.push(VoxelVert { gx: gx0, gz: gz0, gy });
+		tile.verts.push(VoxelVert { gx: gx0, gz: gz1, gy });
+		tile.verts.push(VoxelVert { gx: gx1, gz: gz1, gy });
+		tile.verts.push(VoxelVert { gx: gx1, gz: gz0, gy });
+		tile.polys.push(RawPoly { raw_idx, verts: vec![base, base + 1, base + 2, base + 3], area: wrng_area::BODEN, attr: attr_byte, wmo_area: 144_410, ext_links: Vec::new() });
+	}
+
+	#[test]
+	fn geometric_drops_emit_safe_city_ledge_and_respect_veto_indoor_and_catch_ledge() {
+		let z_gy = |z: f64| -> u16 { (z / VOXEL).round() as u16 };
+		let mut t0 = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+
+		// Case 1: Open-sky CITY balcony (z=30, gx=10..30, gz=10..40, COVERED_ROOF=0) overlooking a large
+		//         open-sky CITY plaza (z=22, dz=8 <= 14.57, gx=32..100, gz=5..45, area ~ 200 yd^2).
+		//         No short walk connects them -> MUST emit a safe dry drop!
+		make_rect_poly(&mut t0, 0, 10, 30, 10, 40, z_gy(30.0), attr::CITY);
+		make_rect_poly(&mut t0, 1, 32, 100, 5, 45, z_gy(22.0), attr::CITY);
+
+		// Case 2: Roofed indoor room (COVERED_ROOF=1, z=30, gx=10..30, gz=70..100) next to lower plaza (z=22).
+		//         MUST NOT emit a drop through an indoor wall!
+		make_rect_poly(&mut t0, 2, 10, 30, 70, 100, z_gy(30.0), attr::CITY | attr::COVERED_ROOF);
+		make_rect_poly(&mut t0, 3, 32, 100, 65, 105, z_gy(22.0), attr::CITY);
+
+		// Case 3: Chained-fall catch-ledge: open-sky ledge (z=30, gx=10..30, gz=130..155) ->
+		//         tiny <100 yd^2 shelf (z=22, dz=8, gx=32..50, gz=130..155, area ~ 32 yd^2) ->
+		//         lower ground (z=12, dz=10, gx=52..120, gz=125..160).
+		//         Total chained drop 8 + 10 = 18 > SAFE_FALL (14.57) -> top->shelf drop MUST be rejected!
+		make_rect_poly(&mut t0, 4, 10, 30, 130, 155, z_gy(30.0), attr::CITY);
+		make_rect_poly(&mut t0, 5, 32, 50, 130, 155, z_gy(22.0), attr::CITY);
+		make_rect_poly(&mut t0, 6, 52, 120, 125, 160, z_gy(12.0), attr::CITY);
+
+		let mut by_key = FxHashMap::default();
+		by_key.insert(t0.key(), 0);
+		let mut mesh = WrngContinent { map_id: 9999, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t0], by_key, stats: IngestStats::default() };
+
+		let empty_root = std::env::temp_dir().join("forge-navmesh-empty-offmesh-root");
+		let _ = std::fs::create_dir_all(&empty_root);
+
+		let (links, _stats) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], None, true).expect("build_offmesh");
+		// Case 1 emits drop from poly 1 (raw 0) -> poly 2 (raw 1).
+		assert!(
+			links.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP),
+			"expected open-sky city ledge drop 1->2, got {links:?}"
+		);
+		// Case 2 (indoor COVERED_ROOF) must NOT emit any drop from poly 3 (raw 2).
+		assert!(!links.iter().any(|l| l.from_poly == 3), "COVERED_ROOF room must not emit drops: {links:?}");
+		// Case 3 (chained catch-ledge 8+10=18 > 14.57): shelf->ground drop 6->7 exists, so top->shelf drop 5->6 must be rejected!
+		assert!(
+			links.iter().any(|l| l.from_poly == 6 && l.to_poly == 7 && l.move_type == move_type::DROP),
+			"expected shelf->ground drop 6->7 to exist so chained-fall guard fires: {links:?}"
+		);
+		assert!(
+			!links.iter().any(|l| l.from_poly == 5 && l.to_poly == 6),
+			"chained-fall catch-ledge drop 5->6 must be rejected: {links:?}"
+		);
+
+		// Case 4: C0 fatal veto suppresses the Case 1 drop when matched.
+		let drop12 = links.iter().find(|l| l.from_poly == 1 && l.to_poly == 2).unwrap();
+		let tel = MapTelemetry {
+			veto_drops: vec![VetoDrop { sx: drop12.sx as f64, sy: drop12.sy as f64, sz: drop12.sz as f64, ex: drop12.ex as f64, ey: drop12.ey as f64, ez: drop12.ez as f64, radius: 5.0 }],
+			..Default::default()
+		};
+		let (links_vetoed, _) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel), true).expect("build_offmesh vetoed");
+		assert!(
+			!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 2),
+			"C0 veto must suppress matched geometric drop 1->2"
+		);
+		let _ = std::fs::remove_dir_all(&empty_root);
+	}
 }

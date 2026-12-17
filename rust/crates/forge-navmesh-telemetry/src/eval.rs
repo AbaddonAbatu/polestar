@@ -17,12 +17,12 @@ use rustc_hash::FxHashMap;
 use serde::Serialize;
 use smallvec::SmallVec;
 
-use crate::desire::tier_from_voters;
-use crate::drops::VETO_RADIUS_YD;
+use crate::desire::WALKED_SEED_MIN_VOTERS;
+use crate::drops::{drop_matches_fatal, VETO_RADIUS_YD};
 use crate::export::{MapOverlay, PrivacyCheckResult};
 use crate::floors::FloorPriorEntry;
 use crate::hazards::point_hits_hazard;
-use crate::ingest::{is_capital, ParsedSession, FLAG_INDOORS, FLAG_SWIMMING};
+use crate::ingest::{is_capital, ParsedSession, FLAG_FALLING, FLAG_INDOORS, FLAG_SWIMMING};
 use crate::viterbi::{match_track, MatchedTick, ViterbiConfig, ViterbiScratch};
 use crate::wrng::{CandidatePoly, ContinentMesh};
 
@@ -271,6 +271,7 @@ pub fn eval_holdout_session(
 	meshes: &[ContinentMesh; 3],
 	train_pass1_voters: &[Vec<u16>; 3],
 	train_desire_counts: &[Vec<u16>; 3],
+	train_desire_tiers: &[Vec<u8>; 3],
 	train_priors: &[TrainPriorLookup; 3],
 	train_overlays: &[&MapOverlay; 3],
 	scratch: &mut ViterbiScratch,
@@ -291,6 +292,7 @@ pub fn eval_holdout_session(
 		match_track(mesh, tr, &sess.wmo_id_pool, Some(&train_pass1_voters[ci]), blind_cfg, scratch, &mut blind_matched);
 
 		let desire_c = &train_desire_counts[ci];
+		let desire_t = &train_desire_tiers[ci];
 
 		for (ti, tick) in tr.ticks.iter().enumerate() {
 			let m = &blind_matched[ti];
@@ -306,12 +308,12 @@ pub fn eval_holdout_session(
 					out.snap_forever_new.snapped += 1;
 				}
 
-				// Layer A corridor overlap on dry ground ticks.
-				if (tick.flags & FLAG_SWIMMING) == 0 {
+				// Layer A corridor overlap on grounded dry-ground non-falling ticks.
+				if (tick.flags & (FLAG_SWIMMING | FLAG_FALLING)) == 0 {
 					let v = desire_c[p_idx as usize];
-					let tier = tier_from_voters(v);
+					let tier = desire_t[p_idx as usize];
 					out.layer_a.heldout_steps += 1;
-					if v >= 3 {
+					if v >= WALKED_SEED_MIN_VOTERS {
 						out.layer_a.seed_hits += 1;
 					}
 					if tier >= 1 {
@@ -345,7 +347,7 @@ pub fn eval_holdout_session(
 							} else {
 								&[]
 							};
-							let cascade_z = simulate_runtime_cascade(mesh, tick.wx, tick.wy, (tick.flags & FLAG_INDOORS) != 0, wmo_slice, &cands, desire_c, &train_priors[ci]);
+							let cascade_z = simulate_runtime_cascade(mesh, tick.wx, tick.wy, (tick.flags & FLAG_INDOORS) != 0, wmo_slice, &cands, desire_t, &train_priors[ci]);
 							let cascade_ok = (cascade_z - true_z).abs() <= 3.0;
 
 							// 3. Full blind 3D Viterbi with 80%-trained Pass-2 prior.
@@ -419,7 +421,7 @@ pub fn eval_holdout_session(
 
 /// Simulate the 6-tier runtime Layer E cold-start cascade.
 #[allow(clippy::too_many_arguments)]
-fn simulate_runtime_cascade(mesh: &ContinentMesh, wx: f32, wy: f32, indoors: bool, wmo_slice: &[u16], cands: &[CandidatePoly], desire_counts: &[u16], priors: &TrainPriorLookup) -> f32 {
+fn simulate_runtime_cascade(mesh: &ContinentMesh, wx: f32, wy: f32, indoors: bool, wmo_slice: &[u16], cands: &[CandidatePoly], desire_tiers: &[u8], priors: &TrainPriorLookup) -> f32 {
 	// Tier 2: Exact WMO subzone unique match.
 	if !wmo_slice.is_empty() {
 		let mut matched_wmo: SmallVec<[&CandidatePoly; 4]> = SmallVec::new();
@@ -455,7 +457,7 @@ fn simulate_runtime_cascade(mesh: &ContinentMesh, wx: f32, wy: f32, indoors: boo
 	let mut best_c = &cands[0];
 	let mut best_score = i32::MIN;
 	for c in cands {
-		let tier = tier_from_voters(desire_counts[c.poly_idx as usize]) as i32;
+		let tier = desire_tiers[c.poly_idx as usize] as i32;
 		let ind_bonus = if indoors {
 			if c.indoor {
 				4
@@ -475,14 +477,9 @@ fn simulate_runtime_cascade(mesh: &ContinentMesh, wx: f32, wy: f32, indoors: boo
 }
 
 pub fn check_drop_fatal_overlap(verified: &[crate::drops::VerifiedDropEntry], fatal_sites: &[[f32; 6]]) -> usize {
-	let r2 = VETO_RADIUS_YD * VETO_RADIUS_YD;
 	let mut hits = 0usize;
 	for d in verified {
-		let overlaps = fatal_sites.iter().any(|f| {
-			let ds = (f[0] - d.sx).powi(2) + (f[1] - d.sy).powi(2);
-			let de = (f[3] - d.ex).powi(2) + (f[4] - d.ey).powi(2);
-			(ds <= r2 && de <= r2) || de <= r2
-		});
+		let overlaps = fatal_sites.iter().any(|f| drop_matches_fatal(d.sx, d.sy, d.sz, d.ex, d.ey, d.ez, f, VETO_RADIUS_YD));
 		if overlaps {
 			hits += 1;
 		}
@@ -491,14 +488,9 @@ pub fn check_drop_fatal_overlap(verified: &[crate::drops::VerifiedDropEntry], fa
 }
 
 pub fn count_fatal_covered_by_veto(vetos: &[crate::drops::VetoDropEntry], fatal_sites: &[[f32; 6]]) -> usize {
-	let r2 = VETO_RADIUS_YD * VETO_RADIUS_YD;
 	let mut covered = 0usize;
 	for f in fatal_sites {
-		let hit = vetos.iter().any(|v| {
-			let ds = (v.sx - f[0]).powi(2) + (v.sy - f[1]).powi(2);
-			let de = (v.ex - f[3]).powi(2) + (v.ey - f[4]).powi(2);
-			(ds <= r2 && de <= r2) || de <= r2
-		});
+		let hit = vetos.iter().any(|v| drop_matches_fatal(v.sx, v.sy, v.sz, v.ex, v.ey, v.ez, f, v.radius));
 		if hit {
 			covered += 1;
 		}

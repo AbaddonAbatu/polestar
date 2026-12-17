@@ -50,7 +50,38 @@ pub struct QuantPt {
 impl QuantPt {
 	#[inline]
 	pub fn from_xyz(x: f32, y: f32, z: f32) -> Self {
-		Self { bx: (x / 4.0).floor() as i32, by: (y / 4.0).floor() as i32, bz: (z / 2.5).floor() as i32 }
+		Self { bx: (x / 2.0).floor() as i32, by: (y / 2.0).floor() as i32, bz: (z / 2.0).floor() as i32 }
+	}
+
+	/// Build a distinct ordered pair of quantized endpoints even across sub-2yd seams,
+	/// symmetrically between `(a -> b)` and `(b -> a)`.
+	#[inline]
+	pub fn pair_from_endpoints(ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32) -> (Self, Self) {
+		let mut qa = Self::from_xyz(ax, ay, az);
+		let mut qb = Self::from_xyz(bx, by, bz);
+		if qa == qb {
+			let dx = bx - ax;
+			let dy = by - ay;
+			let dz = bz - az;
+			if dx.abs() >= dy.abs() && dx.abs() >= dz.abs() {
+				if dx >= 0.0 {
+					qb.bx += 1;
+				} else {
+					qa.bx += 1;
+				}
+			} else if dy.abs() >= dz.abs() {
+				if dy >= 0.0 {
+					qb.by += 1;
+				} else {
+					qa.by += 1;
+				}
+			} else if dz >= 0.0 {
+				qb.bz += 1;
+			} else {
+				qa.bz += 1;
+			}
+		}
+		(qa, qb)
 	}
 }
 
@@ -249,6 +280,104 @@ impl LayerBAccum {
 	}
 }
 
+#[inline]
+fn point_to_segment_xy(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
+	let ex = bx - ax;
+	let ey = by - ay;
+	let len2 = ex * ex + ey * ey;
+	let t = if len2 > 1e-9 { (((px - ax) * ex + (py - ay) * ey) / len2).clamp(0.0, 1.0) } else { 0.0 };
+	let qx = ax + ex * t;
+	let qy = ay + ey * t;
+	(px - qx).hypot(py - qy)
+}
+
+/// Tighten a disconnected `(pa, pb)` crossing along the walkable mesh corridor of segment
+/// `(ax, ay, az) -> (bx, by, bz)` so ~12-16 yd tick-cadence endpoints slide right up to the
+/// true `1..6 yd` mesh seam boundary (without wandering sideways off the player's corridor).
+#[allow(clippy::too_many_arguments)]
+fn tighten_seam_endpoints(mesh: &ContinentMesh, pa: u32, ax: f32, ay: f32, az: f32, pb: u32, bx: f32, by: f32, bz: f32) -> (f32, f32, f32, f32, f32, f32) {
+	let raw_dxy = (bx - ax).hypot(by - ay);
+	let z_lo = az.min(bz) - 2.5;
+	let z_hi = az.max(bz) + 2.5;
+	let max_walk_r = raw_dxy + 6.0;
+
+	let collect_side = |seed: u32, ox: f32, oy: f32| -> Vec<u32> {
+		let mut out = Vec::with_capacity(24);
+		out.push(seed);
+		let mut head = 0usize;
+		while head < out.len() && out.len() < 24 {
+			let cur = out[head];
+			head += 1;
+			for &nb in mesh.poly_neighbors(cur) {
+				if out.contains(&nb) {
+					continue;
+				}
+				let p = &mesh.polys[nb as usize];
+				if p.is_water() || p.cz < z_lo || p.cz > z_hi {
+					continue;
+				}
+				if (p.cx - ox).hypot(p.cy - oy) > max_walk_r {
+					continue;
+				}
+				if point_to_segment_xy(p.cx, p.cy, ax, ay, bx, by) > 9.0 {
+					continue;
+				}
+				out.push(nb);
+				if out.len() >= 24 {
+					break;
+				}
+			}
+		}
+		out
+	};
+
+	let comp_a = collect_side(pa, ax, ay);
+	let comp_b = collect_side(pb, bx, by);
+
+	let mx = 0.5 * (ax + bx);
+	let my = 0.5 * (ay + by);
+
+	let mut best_score = f32::INFINITY;
+	let mut best_pts: Option<(f32, f32, f32, f32, f32, f32)> = None;
+
+	for &u in &comp_a {
+		for &v in &comp_b {
+			if u == v {
+				continue;
+			}
+			let pv = &mesh.polys[v as usize];
+			// Alternating interior projection finds the true closest lip points between convex polys `u` and `v`.
+			let (ux1, uy1, _) = mesh.poly_closest_point_inside(u, pv.cx, pv.cy);
+			let (vx1, vy1, _) = mesh.poly_closest_point_inside(v, ux1, uy1);
+			let (ux2, uy2, uz2) = mesh.poly_closest_point_inside(u, vx1, vy1);
+			let (vx2, vy2, vz2) = mesh.poly_closest_point_inside(v, ux2, uy2);
+
+			let dz = (vz2 - uz2).abs();
+			if dz > B1_MAX_DZ_YD + 0.5 {
+				continue;
+			}
+			if point_to_segment_xy(ux2, uy2, ax, ay, bx, by) > 7.5 || point_to_segment_xy(vx2, vy2, ax, ay, bx, by) > 7.5 {
+				continue;
+			}
+			let dxy = (vx2 - ux2).hypot(vy2 - uy2);
+			let mid_bias = (0.5 * (ux2 + vx2) - mx).hypot(0.5 * (uy2 + vy2) - my) * 0.05;
+			let score = dxy * dxy + dz * dz * 2.0 + mid_bias;
+			if score < best_score {
+				best_score = score;
+				best_pts = Some((ux2, uy2, uz2, vx2, vy2, vz2));
+			}
+		}
+	}
+
+	if let Some((sax, say, saz, sbx, sby, sbz)) = best_pts {
+		let tight_dxy = (sbx - sax).hypot(sby - say);
+		if tight_dxy >= 0.25 && tight_dxy <= raw_dxy + 0.5 {
+			return (sax, say, saz, sbx, sby, sbz);
+		}
+	}
+	(ax, ay, az, bx, by, bz)
+}
+
 /// Extract Layer B1 (mesh gaps) and Layer B2 (bounces, ghost-edge bypasses, uphill seams)
 /// from one Viterbi-matched track + its reconstructed corridors.
 pub fn extract_track_layer_b(
@@ -348,32 +477,30 @@ pub fn extract_track_layer_b(
 							let c_direct = dist3d(pa_p.cx, pa_p.cy, pa_p.cz, pb_p.cx, pb_p.cy, pb_p.cz);
 							let l_check = (3.0 * dist_xy + 25.0).max(c_direct * 2.0 + 20.0).max(50.0);
 							if astar.geodesic_cached(mesh, pa, pb, l_check, 2048).is_none() {
-								let qa = QuantPt::from_xyz(ta.wx, ta.wy, ma.z);
-								let qb = QuantPt::from_xyz(tb.wx, tb.wy, mb.z);
-								if qa != qb {
-									let (gk, is_fwd) = GapKey::canonical(qa, qb);
-									if has_death_near(tb.t, ta.wx, ta.wy, tb.wx, tb.wy) {
-										out.gap_deaths.insert(gk);
-									}
-									let unmounted = !any_mounted && (speed_cnt == 0 || speed_sum / speed_cnt as f32 <= 8.5);
-									record_voter_gap(
-										out,
-										gk,
-										is_fwd,
-										class_bit,
-										unmounted,
-										true,
-										max_step,
-										if speed_cnt > 0 { speed_sum / speed_cnt as f32 } else { 7.0 },
-										ta.wx,
-										ta.wy,
-										ma.z,
-										tb.wx,
-										tb.wy,
-										mb.z,
-										ta.ui_map_id,
-									);
+								let (sax, say, saz, sbx, sby, sbz) = tighten_seam_endpoints(mesh, pa, ta.wx, ta.wy, ma.z, pb, tb.wx, tb.wy, mb.z);
+								let (qa, qb) = QuantPt::pair_from_endpoints(sax, say, saz, sbx, sby, sbz);
+								let (gk, is_fwd) = GapKey::canonical(qa, qb);
+								if has_death_near(tb.t, sax, say, sbx, sby) || has_death_near(tb.t, ta.wx, ta.wy, tb.wx, tb.wy) {
+									out.gap_deaths.insert(gk);
 								}
+								let unmounted = !any_mounted && (speed_cnt == 0 || speed_sum / speed_cnt as f32 <= 8.5);
+								record_voter_gap(
+									out,
+									gk,
+									is_fwd,
+									class_bit,
+									unmounted,
+									true,
+									max_step,
+									if speed_cnt > 0 { speed_sum / speed_cnt as f32 } else { 7.0 },
+									sax,
+									say,
+									saz,
+									sbx,
+									sby,
+									sbz,
+									ta.ui_map_id,
+								);
 							}
 						}
 					}
@@ -401,16 +528,14 @@ pub fn extract_track_layer_b(
 						let c_direct = dist3d(pa_p.cx, pa_p.cy, pa_p.cz, pb_p.cx, pb_p.cy, pb_p.cz);
 						let l_check = (4.0 * dist_xy + 25.0).max(c_direct * 2.5 + 20.0).max(50.0);
 						if astar.geodesic_cached(mesh, pa, pb, l_check, 2048).is_none() {
-							let qa = QuantPt::from_xyz(ta.wx, ta.wy, ma.z);
-							let qb = QuantPt::from_xyz(tb.wx, tb.wy, mb.z);
-							if qa != qb {
-								let (gk, is_fwd) = GapKey::canonical(qa, qb);
-								if has_death_near(tb.t, ta.wx, ta.wy, tb.wx, tb.wy) {
-									out.gap_deaths.insert(gk);
-								}
-								let unmounted = ((ta.flags | tb.flags) & FLAG_MOUNTED) == 0 && spd <= 8.5;
-								record_voter_gap(out, gk, is_fwd, class_bit, unmounted, false, dist_xy, spd, ta.wx, ta.wy, ma.z, tb.wx, tb.wy, mb.z, ta.ui_map_id);
+							let (sax, say, saz, sbx, sby, sbz) = tighten_seam_endpoints(mesh, pa, ta.wx, ta.wy, ma.z, pb, tb.wx, tb.wy, mb.z);
+							let (qa, qb) = QuantPt::pair_from_endpoints(sax, say, saz, sbx, sby, sbz);
+							let (gk, is_fwd) = GapKey::canonical(qa, qb);
+							if has_death_near(tb.t, sax, say, sbx, sby) || has_death_near(tb.t, ta.wx, ta.wy, tb.wx, tb.wy) {
+								out.gap_deaths.insert(gk);
 							}
+							let unmounted = ((ta.flags | tb.flags) & FLAG_MOUNTED) == 0 && spd <= 8.5;
+							record_voter_gap(out, gk, is_fwd, class_bit, unmounted, false, dist_xy, spd, sax, say, saz, sbx, sby, sbz, ta.ui_map_id);
 						}
 					}
 				}
@@ -730,7 +855,7 @@ fn median_f32(vals: &mut [f32]) -> f32 {
 impl LayerBAccum {
 	pub fn finalize(&self, mesh: &ContinentMesh, refdata: &RefData) -> (Vec<StitchEntry>, Vec<(i16, i16, u16, f32)>, Vec<MeshGapReportEntry>, Vec<FakeWalkableReportEntry>, LayerBStats) {
 		let mut stats = LayerBStats::default();
-		let mut auto_candidates: Vec<(u32, StitchEntry, MeshGapReportEntry)> = Vec::new();
+		let mut auto_candidates: Vec<(u32, u64, StitchEntry, MeshGapReportEntry)> = Vec::new();
 		let mut review_gaps: Vec<MeshGapReportEntry> = Vec::new();
 
 		// Merge adjacent 4-yd gap buckets whose canonical `(A, B)` endpoints lie within 6 yd XY & 2.5 yd Z,
@@ -753,20 +878,27 @@ impl LayerBAccum {
 			let by = (g.sum_by * inv) as f32;
 			let bz = (g.sum_bz * inv) as f32;
 
-			let mut matched_idx: Option<(usize, bool)> = None; // (idx, flipped)
+			let mut matched_idx: Option<(usize, bool, f32)> = None; // (idx, flipped, cost)
 			for (ci, (cax, cay, caz, cbx, cby, cbz, _)) in merged_clusters.iter().enumerate() {
-				let direct_ok = (ax - *cax).hypot(ay - *cay) <= 6.0 && (az - *caz).abs() <= 2.5 && (bx - *cbx).hypot(by - *cby) <= 6.0 && (bz - *cbz).abs() <= 2.5;
-				if direct_ok {
-					matched_idx = Some((ci, false));
-					break;
-				}
-				let flip_ok = (ax - *cbx).hypot(ay - *cby) <= 6.0 && (az - *cbz).abs() <= 2.5 && (bx - *cax).hypot(by - *cay) <= 6.0 && (bz - *caz).abs() <= 2.5;
-				if flip_ok {
-					matched_idx = Some((ci, true));
-					break;
+				let da_d = (ax - *cax).hypot(ay - *cay);
+				let db_d = (bx - *cbx).hypot(by - *cby);
+				let direct_ok = da_d <= 6.0 && (az - *caz).abs() <= 2.5 && db_d <= 6.0 && (bz - *cbz).abs() <= 2.5;
+				let direct_cost = da_d * da_d + db_d * db_d;
+
+				let da_f = (ax - *cbx).hypot(ay - *cby);
+				let db_f = (bx - *cax).hypot(by - *cay);
+				let flip_ok = da_f <= 6.0 && (az - *cbz).abs() <= 2.5 && db_f <= 6.0 && (bz - *caz).abs() <= 2.5;
+				let flip_cost = da_f * da_f + db_f * db_f;
+
+				if direct_ok && (!flip_ok || direct_cost <= flip_cost) {
+					if matched_idx.is_none_or(|m| direct_cost < m.2) {
+						matched_idx = Some((ci, false, direct_cost));
+					}
+				} else if flip_ok && matched_idx.is_none_or(|m| flip_cost < m.2) {
+					matched_idx = Some((ci, true, flip_cost));
 				}
 			}
-			if let Some((ci, flipped)) = matched_idx {
+			if let Some((ci, flipped, _)) = matched_idx {
 				let dst = &mut merged_clusters[ci].6;
 				if !flipped {
 					dst.fwd_voter_ids.extend(&g.fwd_voter_ids);
@@ -803,6 +935,7 @@ impl LayerBAccum {
 			}
 		}
 
+		let mut b1_astar = LocalAStarScratch::new();
 		for (_, _, _, _, _, _, g) in merged_clusters {
 			let fwd_voters = g.fwd_voter_ids.len() as u32;
 			let rev_voters = g.rev_voter_ids.len() as u32;
@@ -812,12 +945,24 @@ impl LayerBAccum {
 				continue;
 			}
 			let inv = 1.0 / g.coord_cnt as f64;
-			let sx = (g.sum_ax * inv) as f32;
-			let sy = (g.sum_ay * inv) as f32;
-			let sz = (g.sum_az * inv) as f32;
-			let ex = (g.sum_bx * inv) as f32;
-			let ey = (g.sum_by * inv) as f32;
-			let ez = (g.sum_bz * inv) as f32;
+			let raw_sx = (g.sum_ax * inv) as f32;
+			let raw_sy = (g.sum_ay * inv) as f32;
+			let raw_sz = (g.sum_az * inv) as f32;
+			let raw_ex = (g.sum_bx * inv) as f32;
+			let raw_ey = (g.sum_by * inv) as f32;
+			let raw_ez = (g.sum_bz * inv) as f32;
+
+			// Verify both ends snap cleanly onto real mesh polygons (`r_xy = 6.0, r_z = 4.0`).
+			let snap_a_res = mesh.snap_3d_lip(raw_sx, raw_sy, raw_sz, 6.0, 4.0, None);
+			let snap_b_res = mesh.snap_3d_lip(raw_ex, raw_ey, raw_ez, 6.0, 4.0, None);
+			let (snap_a, sx, sy, sz) = match snap_a_res {
+				Some((p, x, y, z)) => (Some(p), x, y, z),
+				None => (None, raw_sx, raw_sy, raw_sz),
+			};
+			let (snap_b, ex, ey, ez) = match snap_b_res {
+				Some((p, x, y, z)) => (Some(p), x, y, z),
+				None => (None, raw_ex, raw_ey, raw_ez),
+			};
 
 			let d_xy = (ex - sx).hypot(ey - sy);
 			let dz = (ez - sz).abs();
@@ -832,10 +977,6 @@ impl LayerBAccum {
 			let near_portal_a = refdata.portal_lift_excl.any_within(mesh.map_id, sx, sy, B1_PORTAL_BUFFER_YD);
 			let near_portal_b = refdata.portal_lift_excl.any_within(mesh.map_id, ex, ey, B1_PORTAL_BUFFER_YD);
 
-			// Verify both ends still snap cleanly to real polygons on the 3D mesh.
-			let snap_a = mesh.snap_3d(sx, sy, sz, 4.0, 3.5);
-			let snap_b = mesh.snap_3d(ex, ey, ez, 4.0, 3.5);
-
 			let mut rejects = Vec::new();
 			let need_bidir = if d_xy > B1_MAX_GAP_YD { B1_PLANK_MIN_BIDIR_VOTERS } else { B1_MIN_BIDIR_VOTERS };
 			if fwd_voters < need_bidir || rev_voters < need_bidir {
@@ -847,8 +988,11 @@ impl LayerBAccum {
 			if dz > B1_MAX_DZ_YD {
 				rejects.push("dz>2.5yd".to_string());
 			}
-			if slope_deg > B1_MAX_SLOPE_DEG {
-				rejects.push("slope>42deg".to_string());
+			// Small step-ups `<= 1.0 yd` (within WoW walkableClimb) are walkable across sub-1yd seams;
+			// tightened Recast-missed staircases (`1.0..2.5 yd` rise across `>= 1.0 yd` run, walked bidirectionally
+			// by unmounted players) reach up to `~58 deg` while sheer ledges/walls (`> 60 deg`) stay blocked.
+			if dz > 1.0 && slope_deg > 60.0 {
+				rejects.push("slope>60deg".to_string());
 			}
 			if near_portal_a || near_portal_b {
 				rejects.push("within_20yd_portal_or_lift".to_string());
@@ -865,7 +1009,13 @@ impl LayerBAccum {
 			if g.deaths > 0 {
 				rejects.push("deaths>0".to_string());
 			}
-			if snap_a.is_none() || snap_b.is_none() || snap_a == snap_b {
+			if let (Some(pa), Some(pb)) = (snap_a, snap_b) {
+				if pa == pb || mesh.polys[pa as usize].is_water() || mesh.polys[pb as usize].is_water() {
+					rejects.push("invalid_poly_anchors".to_string());
+				} else if b1_astar.geodesic_cached(mesh, pa, pb, 25.0, 512).is_some() {
+					rejects.push("already_connected".to_string());
+				}
+			} else {
 				rejects.push("invalid_poly_anchors".to_string());
 			}
 
@@ -910,18 +1060,21 @@ impl LayerBAccum {
 
 			if rejects.is_empty() {
 				let score = fwd_voters.min(rev_voters);
+				let edge_key = pack_undirected_edge(snap_a.unwrap(), snap_b.unwrap());
 				let stitch = StitchEntry { sx: round2(sx), sy: round2(sy), sz: round2(sz), ex: round2(ex), ey: round2(ey), ez: round2(ez), cost_factor: 1.15 };
-				auto_candidates.push((score, stitch, report));
+				auto_candidates.push((score, edge_key, stitch, report));
 			} else {
 				review_gaps.push(report);
 			}
 		}
 
-		// Sort auto-stitch candidates deterministically and apply zone drift & continent caps.
-		auto_candidates.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.2.total_voters.cmp(&a.2.total_voters)).then_with(|| a.1.sx.total_cmp(&b.1.sx)).then_with(|| a.1.sy.total_cmp(&b.1.sy)));
+		// Sort auto-stitch candidates deterministically, dedup by unordered polygon pair, and apply zone drift & continent caps.
+		auto_candidates.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.3.total_voters.cmp(&a.3.total_voters)).then_with(|| a.2.sx.total_cmp(&b.2.sx)).then_with(|| a.2.sy.total_cmp(&b.2.sy)));
+		let mut seen_stitch_edges: FxHashSet<u64> = FxHashSet::default();
+		auto_candidates.retain(|&(_, ek, _, _)| seen_stitch_edges.insert(ek));
 
 		let mut zone_stitch_counts: FxHashMap<u32, usize> = FxHashMap::default();
-		for (_, _, r) in &auto_candidates {
+		for (_, _, _, r) in &auto_candidates {
 			*zone_stitch_counts.entry(r.ui_map_id).or_default() += 1;
 		}
 		let mut drift_zones: FxHashSet<u32> = FxHashSet::default();
@@ -936,7 +1089,7 @@ impl LayerBAccum {
 
 		let mut stitches = Vec::new();
 		let mut all_gap_reports = review_gaps;
-		for (_, st, mut rep) in auto_candidates {
+		for (_, _, st, mut rep) in auto_candidates {
 			if drift_zones.contains(&rep.ui_map_id) {
 				rep.status = "review".to_string();
 				rep.suggested_action = "REBUILD_ADT".to_string();

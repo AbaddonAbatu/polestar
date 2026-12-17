@@ -839,6 +839,89 @@ impl ContinentMesh {
 		best.map(|b| b.0)
 	}
 
+	/// Project `(wx, wy)` to the closest point strictly inside convex polygon `poly_idx` and return `(px, py, pz)`.
+	pub fn poly_closest_point_inside(&self, poly_idx: u32, wx: f32, wy: f32) -> (f32, f32, f32) {
+		let p = &self.polys[poly_idx as usize];
+		let vo = p.vert_off as usize;
+		let vc = p.vert_cnt as usize;
+
+		let mut pts = [[0.0f32; 3]; 6];
+		for k in 0..vc {
+			pts[k] = self.verts[self.poly_verts[vo + k] as usize];
+		}
+
+		let (dist_xy, z_interp) = self.poly_dist_and_z(poly_idx, wx, wy);
+		if dist_xy <= 1e-4 {
+			// Already inside (or on boundary): nudge slightly toward centroid so downstream point-in-poly is strict.
+			let dc = (p.cx - wx).hypot(p.cy - wy);
+			let f = if dc > 1e-4 { (0.08 / dc).min(0.15) } else { 0.0 };
+			let px = wx + (p.cx - wx) * f;
+			let py = wy + (p.cy - wy) * f;
+			let (_, pz) = self.poly_dist_and_z(poly_idx, px, py);
+			return (px, py, if f > 0.0 { pz } else { z_interp });
+		}
+
+		// Outside: closest point on boundary edges, then nudge inward toward polygon centroid.
+		let mut best_d2 = f32::INFINITY;
+		let mut bx = p.cx;
+		let mut by = p.cy;
+		let mut bz = p.cz;
+		for k in 0..vc {
+			let a = pts[k];
+			let b = pts[(k + 1) % vc];
+			let ex = b[0] - a[0];
+			let ey = b[1] - a[1];
+			let len2 = ex * ex + ey * ey;
+			let t = if len2 > 1e-12 { (((wx - a[0]) * ex + (wy - a[1]) * ey) / len2).clamp(0.0, 1.0) } else { 0.0 };
+			let px = a[0] + ex * t;
+			let py = a[1] + ey * t;
+			let d2 = (wx - px) * (wx - px) + (wy - py) * (wy - py);
+			if d2 < best_d2 {
+				best_d2 = d2;
+				bx = px;
+				by = py;
+				bz = a[2] + (b[2] - a[2]) * t;
+			}
+		}
+		let dc = (p.cx - bx).hypot(p.cy - by);
+		let f = if dc > 1e-4 { (0.25 / dc).min(0.20) } else { 0.0 };
+		let px = bx + (p.cx - bx) * f;
+		let py = by + (p.cy - by) * f;
+		let pz = bz + (p.cz - bz) * f;
+		(px, py, pz)
+	}
+
+	/// Snap `(wx, wy, wz)` to the closest polygon within `(r_xy, r_z)` matching optional `req_area`,
+	/// preferring lip/containing polygons and returning `(poly_idx, px, py, pz)` strictly inside that polygon.
+	pub fn snap_3d_lip(&self, wx: f32, wy: f32, wz: f32, r_xy: f32, r_z: f32, req_area: Option<u8>) -> Option<(u32, f32, f32, f32)> {
+		let mut raw: SmallVec<[CandidatePoly; 24]> = SmallVec::new();
+		self.collect_within_radius(wx, wy, r_xy, &mut raw);
+		let mut best: Option<(u32, f32)> = None;
+		for c in raw {
+			let p = &self.polys[c.poly_idx as usize];
+			if let Some(area) = req_area {
+				if p.area != area {
+					continue;
+				}
+			}
+			let dz = (c.z - wz).abs();
+			if dz > r_z {
+				continue;
+			}
+			// Prefer polygons containing the point or right at the lip with close Z.
+			let score = c.dist_xy * c.dist_xy + dz * dz * 2.0;
+			if best.is_none_or(|b| score < b.1) {
+				best = Some((c.poly_idx, score));
+			}
+		}
+		let (pi, _) = best?;
+		let (px, py, pz) = self.poly_closest_point_inside(pi, wx, wy);
+		let p = &self.polys[pi as usize];
+		// Keep emitted Z within 3.5 yd of polygon centroid Z so downstream centroid-Z snap always matches.
+		let pz_clamped = pz.clamp(p.cz - 3.5, p.cz + 3.5);
+		Some((pi, px, py, pz_clamped))
+	}
+
 	/// Check if removing polygon `blocked` still leaves an alternate 3D mesh path between its
 	/// neighbors within `<= max_mult * direct_dist` (for Layer B2 reachability preservation!).
 	pub fn preserves_reachability_without(&self, blocked: u32, max_mult: f32, scratch: &mut LocalAStarScratch) -> bool {

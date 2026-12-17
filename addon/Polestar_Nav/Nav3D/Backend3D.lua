@@ -174,11 +174,29 @@ local function mirrorJobFields(state)
 	end
 end
 
+local function nearLiftChoke(map, x, y, z)
+	local list = PolestarNavChokepoints and PolestarNavChokepoints[map]
+	if type(list) ~= "table" then return false end
+	for i = 1, #list do
+		local ch = list[i]
+		if ch and ch.kind == "lift" and ch.wx and ch.wy then
+			local dx, dy = ch.wx - x, ch.wy - y
+			if dx * dx + dy * dy <= 400.0 and (not z or not ch.z or abs(ch.z - z) <= 12.0) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Strict departure check matching Path.lua Safe.departure: prevents off-mesh/wrong-floor starts
 -- from inventing a first segment through walls or across floors when walkLevel ~= nil.
 local function checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, nextPt)
 	local dx, dy = sx - from.x, sy - from.y
 	local dz = from.z and abs(sz - from.z) or 0
+	if dx * dx + dy * dy + dz * dz <= 25.0 then
+		return true
+	end
 	if (not sRescued) and dz <= 5.0 then
 		return true
 	end
@@ -192,13 +210,16 @@ local function checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, 
 	if T and T.CuratedEnd and T.CuratedEnd(st.map, from.x, from.y) then
 		return true
 	end
+	local flat = sqrt(dx * dx + dy * dy)
+	if flat <= 4.0 and dz <= 6.5 and nearLiftChoke(st.map, from.x, from.y, from.z) then
+		return true
+	end
 	local attr = sTile.pa[sPoly]
 	local cls = attr % 8
 	local cov = floor(attr / 32) % 2
 	if cls == 4 or cls == 5 or cov == 1 then
 		return false
 	end
-	local flat = sqrt(dx * dx + dy * dy)
 	if flat > 8.84 or dz > 2.0 + 1.2 * flat then
 		return false
 	end
@@ -210,7 +231,7 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 	if strict and (not from.z) and sRescued and not checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, nil) then
 		return "unsafe", nil, "no safe walking route"
 	end
-	if strict and to.z ~= nil and (not to.reach) and abs(gz - to.z) > 5.0 then
+	if strict and to.z ~= nil and (not to.reach) and abs(gz - to.z) > 6.5 then
 		return "unsafe", nil, "no safe walking route"
 	end
 
@@ -361,19 +382,31 @@ local function runFind(state)
 
 	local status, res, cost = solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
 
-	-- Multi-surface heightless fallback: if primary surface was an isolated pocket (e.g. vault under roof/street),
-	-- retry alternative distinct-Z containing surfaces at the heightless endpoint(s).
-	if status == "unreachable" and (from.z == nil or to.z == nil) then
-		local altS = from.z == nil and Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from) or nil
-		if altS then
-			for i = 1, #altS do
-				local c = altS[i]
-				status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
-				if status == "ok" or status == "budget" then break end
+	-- Multi-surface fallback: if primary surface was an isolated roof/balcony/vault pocket,
+	-- retry alternative distinct-Z walkable floors (unless start explicitly locked `from.strictZ`).
+	-- When `from.z` is known, cap retries to `<= 15 yd` vertically so heighted queries never
+	-- teleport through solid ceilings or mountains onto unrelated floors.
+	if status == "unreachable" or status == "disconnected" then
+		if not from.strictZ then
+			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, from.z)
+			if altS then
+				for i = 1, #altS do
+					local c = altS[i]
+					if from.z == nil or abs(c.z - from.z) <= 15.0 then
+						local altFrom = from
+						if from.z ~= nil then
+							altFrom = {}
+							for k, v in pairs(from) do altFrom[k] = v end
+							altFrom.z = c.z
+						end
+						status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, altFrom, to, opts, state, strict, directOnly)
+						if status == "ok" or status == "budget" then break end
+					end
+				end
 			end
 		end
 		if status ~= "ok" and status ~= "budget" and to.z == nil then
-			local altG = Spatial.OtherSurfaces(st, to.x, to.y, gTile, gPoly, to)
+			local altG = Spatial.OtherSurfaces(st, to.x, to.y, gTile, gPoly, to, nil)
 			if altG then
 				for i = 1, #altG do
 					local c = altG[i]
@@ -466,6 +499,10 @@ end
 
 function Backend.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
 	return Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
+end
+
+function Backend.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+	return Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
 end
 
 function Backend.ZoneAt(map, x, y)

@@ -17,7 +17,7 @@ local Funnel = ns.Nav3DFunnel
 local SIDE_DTX = TileStore.SIDE_DTX
 local SIDE_DTY = TileStore.SIDE_DTY
 local CHECK_CADENCE = 12
-local LOCAL_ESCALATE_EXP = 8000
+local LOCAL_ESCALATE_EXP = 12000
 local SAFE_FALL = 14.57
 local FALL_COMFORT_FREE = 5.0
 local FALL_COMFORT = 3.0
@@ -25,7 +25,7 @@ local HAZARD_EXEMPT_R2 = 40.0 * 40.0
 local HAZARD_Z_TOL = 15.0
 local HANG_TAN30 = 0.57735027
 
-local DESIRE_MULT = { [0] = 1.00, [1] = 0.96, [2] = 0.92, [3] = 0.88 }
+local DESIRE_MULT = { [0] = 1.00, [1] = 0.96, [2] = 0.90, [3] = 0.84 }
 local DESIRE_OK = { [0] = true, [1] = false, [2] = true, [3] = false, [4] = true, [5] = true, [6] = false, [7] = false }
 local SAFEST_MULT = { [0] = 1.2, [1] = 0.6, [2] = 1.6, [3] = 4.0, [4] = 2.0, [5] = 1.0 }
 
@@ -206,6 +206,37 @@ local function hazardMultiplier(ctx, tile, cx, cy, cz)
 	return best
 end
 
+-- Zero-alloc check: true iff `pid` touches a solid unlinked non-border wall edge AND
+-- has at least 1 internal linked neighbor (prefers street/corridor centers over wall-hugging).
+local function isWallHuggingPoly(tile, pid)
+	local pv = tile.p[pid]
+	local nv = (pv % 8) + 3
+	local coff = floor(pv / 32)
+	local c, v = tile.c, tile.v
+	local hasWall, hasInternal = false, false
+	for e = 0, nv - 1 do
+		local ck = c[coff + e + 1]
+		if ck >= 65536 then
+			hasInternal = true
+		else
+			local vA = ck % 65536
+			local vB = c[coff + ((e + 1) % nv) + 1] % 65536
+			local pkA, pkB = v[vA], v[vB]
+			local gxA, gxB = pkA % 256, pkB % 256
+			local gzA = floor(pkA / 256) % 256
+			local gzB = floor(pkB / 256) % 256
+			if not ((gxA == 200 and gxB == 200) or (gxA == 0 and gxB == 0)
+				or (gzA == 200 and gzB == 200) or (gzA == 0 and gzB == 0)) then
+				hasWall = true
+			end
+		end
+		if hasWall and hasInternal then
+			return true
+		end
+	end
+	return false
+end
+
 -- Exact per-polygon terrain, hub, desire, zone danger, and hazard multiplier (0 allocs).
 local function polyWeight(ctx, tile, pid, px, py, pz)
 	local attr = tile.pa[pid]
@@ -238,6 +269,12 @@ local function polyWeight(ctx, tile, pid, px, py, pz)
 			local dw = w * DESIRE_MULT[tier]
 			w = dw < ctx.styleMin and ctx.styleMin or dw
 		end
+	end
+
+	-- Gentle wall-hugging penalty (1.10x) on dry open/city polys touching a solid non-border wall edge
+	-- (mirrored identically in Rust `forge-navmesh/src/router.rs::poly_weight`).
+	if ctx.style ~= "fastest" and not isHostile and areaCode == 0 and (base == 0 or base == 5) and isWallHuggingPoly(tile, pid) then
+		w = w * 1.10
 	end
 
 	-- Zone danger multiplier (road danger capped at 3x up to +20 level band).
@@ -402,8 +439,21 @@ local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, st
 		return
 	end
 
+	local h = 0
+	if ctx.hasGoal then
+		local dx, dy = ctx.gx - vx, ctx.gy - vy
+		h = sqrt(dx * dx + dy * dy) * ctx.multMin
+	end
+	local newF = newG + h
+
 	if stVal == openTag or stVal == closedTag then
-		if newG >= a.gScore[vSlot] - 1e-3 then
+		if ctx.hasGoal then
+			local odx, ody = ctx.gx - a.ex[vSlot], ctx.gy - a.ey[vSlot]
+			local oldF = a.gScore[vSlot] + sqrt(odx * odx + ody * ody) * ctx.multMin
+			if newF >= oldF - 1e-3 then
+				return
+			end
+		elseif newG >= a.gScore[vSlot] - 1e-3 then
 			return
 		end
 	end
@@ -416,12 +466,7 @@ local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, st
 	a.ey[vSlot] = vy
 	a.ez[vSlot] = vz
 
-	local h = 0
-	if ctx.hasGoal then
-		local dx, dy = ctx.gx - vx, ctx.gy - vy
-		h = sqrt(dx * dx + dy * dy) * ctx.multMin
-	end
-	Scratch.HeapPush(a, newG + h, vId)
+	Scratch.HeapPush(a, newF, vId)
 end
 
 -- Evaluate edge transition cost from current ctx polygon across portal [ax..bz] to `v`.

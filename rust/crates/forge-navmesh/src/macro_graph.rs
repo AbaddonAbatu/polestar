@@ -12,7 +12,7 @@
 //!   for all 4 styles (`fastest`, `balanced`, `roads`, `safest`) using exact integer lower-bound
 //!   edge weights so ALT is 100% mathematically admissible and consistent with zero rounding error.
 
-use crate::codec::{border_edges_match_slab, BorderException};
+use crate::codec::{border_edges_clip_slab, BorderException};
 use crate::cost::{
 	attr, macro_cell_of_tile, macro_edge_flags, macro_node_flags, move_type, tile_key, voxel_to_world, wrng_area, ALL_STYLES, CHUNK_SPAN, HANG_UPHILL_MULT, HANG_UPHILL_TAN, HUB_PENALTY, MACRO_SPAN,
 };
@@ -579,12 +579,16 @@ fn compute_all_cross_tile_links(mesh: &WrngContinent, border_ex: &[Vec<BorderExc
 					let a_asc = if side == 0 || side == 4 { va.gz <= vb.gz } else { va.gx <= vb.gx };
 					let wa = voxel_to_world(mesh.orig_wx, mesh.orig_wy, t.tx, t.ty, t.z_base, va.gx, va.gz, va.gy);
 					let wb = voxel_to_world(mesh.orig_wx, mesh.orig_wy, t.tx, t.ty, t.z_base, vb.gx, vb.gz, vb.gy);
-					let mid = [0.5 * (wa[0] + wb[0]), 0.5 * (wa[1] + wb[1]), 0.5 * (wa[2] + wb[2])];
-					let span_pos = if side == 0 || side == 4 { mid[0] } else { mid[1] };
 
 					for &(npi, blo, bhi, zb0, zb1, b_asc) in nlist {
-						if border_edges_match_slab(wa[2], wb[2], alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc) && seen.insert((pi as u16, nti, npi)) {
-							out.push(TileBorderLink { src_poly: pi as u16, dst_ti: nti, dst_poly: npi, side, pa: wa, pb: wb, mid, span_pos });
+						if let Some((t0, t1)) = border_edges_clip_slab(wa[2], wb[2], alo, ahi, zb0, zb1, blo, bhi, a_asc, b_asc) {
+							if seen.insert((pi as u16, nti, npi)) {
+								let pa = [wa[0] + (wb[0] - wa[0]) * t0, wa[1] + (wb[1] - wa[1]) * t0, wa[2] + (wb[2] - wa[2]) * t0];
+								let pb = [wa[0] + (wb[0] - wa[0]) * t1, wa[1] + (wb[1] - wa[1]) * t1, wa[2] + (wb[2] - wa[2]) * t1];
+								let mid = [0.5 * (pa[0] + pb[0]), 0.5 * (pa[1] + pb[1]), 0.5 * (pa[2] + pb[2])];
+								let span_pos = if side == 0 || side == 4 { mid[0] } else { mid[1] };
+								out.push(TileBorderLink { src_poly: pi as u16, dst_ti: nti, dst_poly: npi, side, pa, pb, mid, span_pos });
+							}
 						}
 					}
 				}

@@ -3,8 +3,9 @@
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::desire::{tier_from_voters, DesireAccum};
-use crate::drops::{extract_track_layer_c, LayerCAccum, VoterLayerC};
+use crate::desire::{thresholds_for_p90, tier_from_voters, DesireAccum, WALKED_SEED_MIN_VOTERS};
+use crate::drops::{drop_matches_fatal, extract_track_layer_c, LayerCAccum, VoterLayerC, VETO_RADIUS_YD};
+use crate::eval::check_drop_fatal_overlap;
 use crate::export::{scan_text_for_privacy, MapOverlay, TelemetryOverlayFile};
 use crate::floors::{extract_track_layer_e, LayerEAccum, VoterLayerE};
 use crate::hazards::{point_hits_hazard, HazardCellAccum, HazardCellKey, LayerDAccum};
@@ -298,7 +299,7 @@ fn test_layer_c_drop_safety_and_class_filter() {
 	let mesh = make_synthetic_mesh(&quads, &[]);
 	let mut astar = crate::wrng::LocalAStarScratch::new();
 
-	let mut run_drop = |acc: &mut LayerCAccum, cls: CharClass, established: bool, fatal: bool| {
+	let mut run_drop = |acc: &mut LayerCAccum, voter_id: u32, cls: CharClass, established: bool, fatal: bool| {
 		let mut local = VoterLayerC::default();
 		let death = fatal.then_some(DeathEvent {
 			t: 2.5,
@@ -334,22 +335,22 @@ fn test_layer_c_drop_safety_and_class_filter() {
 			MatchedTick { poly: Some(1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
 		];
 		extract_track_layer_c(&mesh, &tr, &mt, cls, &deaths, &mut astar, &mut local);
-		acc.merge_voter(&local, established);
+		acc.merge_voter(voter_id, &local, established);
 	};
 
 	// 12 Mages only -> MUST NOT ship C2 drop (mitigated class!).
 	let mut acc_mage = LayerCAccum::default();
-	for _ in 0..12 {
-		run_drop(&mut acc_mage, CharClass::Mage, true, false);
+	for v_id in 0..12u32 {
+		run_drop(&mut acc_mage, v_id, CharClass::Mage, true, false);
 	}
 	let (_, ver_mage, _) = acc_mage.finalize(&mesh);
 	assert_eq!(ver_mage.len(), 0, "Mage-only drops >14.57 yd must be rejected");
 
-	// 10 non-mitigated established voters across 4 classes -> MUST ship C2 `crowd` drop!
+	// 6 non-mitigated established voters across 3 classes -> MUST ship C2 `crowd` drop!
 	let mut acc_ok = LayerCAccum::default();
 	let non_mit = [CharClass::Warrior, CharClass::Hunter, CharClass::Warlock, CharClass::Shaman];
-	for i in 0..10 {
-		run_drop(&mut acc_ok, non_mit[i % non_mit.len()], true, false);
+	for i in 0..6u32 {
+		run_drop(&mut acc_ok, i, non_mit[i as usize % non_mit.len()], true, false);
 	}
 	let (veto_ok, ver_ok, _) = acc_ok.finalize(&mesh);
 	assert_eq!(veto_ok.len(), 0);
@@ -357,7 +358,7 @@ fn test_layer_c_drop_safety_and_class_filter() {
 	assert_eq!(ver_ok[0].kind, "crowd");
 
 	// Add EVEN ONE unestablished FATAL_FALL voter -> MUST HARD-VETO the drop (0 verified drops)!
-	run_drop(&mut acc_ok, CharClass::Warrior, false, true);
+	run_drop(&mut acc_ok, 999, CharClass::Warrior, false, true);
 	let (veto_fatal, ver_fatal, _) = acc_ok.finalize(&mesh);
 	assert_eq!(ver_fatal.len(), 0, "even 1 fatal fall must hard-block C1/C2 drop!");
 	assert!(!veto_fatal.is_empty(), "fatal rate > 1.5% must emit C0 vetoDrop");
@@ -487,4 +488,357 @@ fn test_privacy_firewall_and_deterministic_80_20_split() {
 	assert!(!scan_text_for_privacy("bad4", r#"{"ts":"2026-12-17"}"#).is_empty());
 	assert!(!scan_text_for_privacy("bad5", r#"{"contributor":"local"}"#).is_empty());
 	let _ = TILE_SIDE;
+}
+
+#[test]
+fn test_desire_local_percentile_city_scaling_and_seed_quorum() {
+	assert_eq!(WALKED_SEED_MIN_VOTERS, 4);
+	// Quiet zone (`p90 <= 50`) preserves exact `5 / 15 / 50`.
+	assert_eq!(thresholds_for_p90(30), (5, 15, 50));
+	assert_eq!(thresholds_for_p90(50), (5, 15, 50));
+	// Busy city (`p90 = 400`) scales to `(48, 120, 260)`.
+	assert_eq!(thresholds_for_p90(400), (48, 120, 260));
+
+	// Build a 2-tile synthetic mesh:
+	// - Tile (90, 270) = busy city macro-cell (9, 27) with 20 polygons spanning 3..420 voters
+	// - Tile (10, 10)  = quiet wilderness macro-cell (1, 1) with 5 polygons spanning 3..55 voters
+	let mut quads = Vec::new();
+	for i in 0..25 {
+		let x0 = (i as f32) * 3.0;
+		quads.push((x0, x0 + 2.5, 0.0, 5.0, 0.0, false, 0));
+	}
+	let mut mesh = make_synthetic_mesh(&quads, &[]);
+	mesh.tiles = vec![
+		TileMeta { tx: 90, ty: 270, poly_start: 0, poly_end: 20, sg_off_base: 0, multi_floor_mask: 0 },
+		TileMeta { tx: 10, ty: 10, poly_start: 20, poly_end: 25, sg_off_base: 0, multi_floor_mask: 0 },
+	];
+	for pi in 0..20 {
+		mesh.polys[pi].tile_idx = 0;
+		mesh.polys[pi].raw_poly_idx = pi as u16;
+	}
+	for pi in 20..25 {
+		mesh.polys[pi].tile_idx = 1;
+		mesh.polys[pi].raw_poly_idx = (pi - 20) as u16;
+	}
+
+	let mut acc = DesireAccum::new(25);
+	// Busy city cell: 10 wall-hugging strips (50..80), 6 side alleys (100..220), 4 main highways (280..420).
+	let city_counts: [u16; 20] = [3, 4, 15, 30, 50, 55, 60, 65, 70, 80, 100, 130, 150, 180, 200, 220, 280, 320, 400, 420];
+	for (pi, &c) in city_counts.iter().enumerate() {
+		acc.counts[pi] = c;
+	}
+	// Quiet zone cell: p90 across [3, 4, 10, 20, 55] -> idx = round(4 * 0.90) = 4 -> wait: make 10 polys or keep p90 <= 50.
+	// With [3, 4, 10, 20, 50], p90 = 50 -> exact 5/15/50!
+	let quiet_counts: [u16; 5] = [3, 4, 10, 20, 50];
+	for (off, &c) in quiet_counts.iter().enumerate() {
+		acc.counts[20 + off] = c;
+	}
+
+	let (desire, seeds, _) = acc.finalize(&mesh);
+
+	// `walkedSeeds` requires `v >= 4`: poly 0 (v=3) and poly 20 (v=3) MUST be excluded!
+	assert!(!seeds.contains(&(90, 270, 0)), "v=3 must NOT enter walkedSeeds");
+	assert!(seeds.contains(&(90, 270, 1)), "v=4 MUST enter walkedSeeds");
+	assert!(!seeds.contains(&(10, 10, 0)), "v=3 in quiet zone must NOT enter walkedSeeds");
+	assert!(seeds.contains(&(10, 10, 1)), "v=4 in quiet zone MUST enter walkedSeeds");
+	assert_eq!(seeds.len(), 23);
+
+	// Busy city: sorted has 20 walked polys (`v >= 3`), idx = round(19 * 0.90) = 17 -> p90 = 320 -> (38, 96, 208).
+	let city_tiers: Vec<(u16, u8)> = desire.iter().filter(|d| d.0 == 90 && d.1 == 270).map(|d| (d.2, d.3)).collect();
+	let city_t3 = city_tiers.iter().filter(|&&(_, t)| t == 3).count();
+	// Only the 5 true highway polys (`220, 280, 320, 400, 420 >= 208`) get Tier 3 (~25%), NOT the 16 polys with `v >= 50` (80%)!
+	assert_eq!(city_t3, 5, "city Tier 3 must isolate top highways, not saturate at v>=50");
+	assert!(city_tiers.iter().any(|&(p, t)| p == 4 && t == 1), "v=50 wall-hugging strip in busy city must drop to Tier 1");
+	assert!(!city_tiers.iter().any(|&(p, _)| p == 3), "v=30 below city t1=38 must drop to Tier 0");
+
+	// Quiet zone: p90 = 50 -> exact 5 / 15 / 50 preserved!
+	let quiet_tiers: Vec<(u16, u8)> = desire.iter().filter(|d| d.0 == 10 && d.1 == 10).map(|d| (d.2, d.3)).collect();
+	assert_eq!(quiet_tiers, vec![(2, 1), (3, 2), (4, 3)]);
+}
+
+#[test]
+fn test_drops_high_altitude_fatal_does_not_veto_lower_safe_deck() {
+	// 3 stacked/adjacent decks:
+	// - Poly 0 (x 0..12, y 0..12, z = 65.0): high tower top (fatal 65 yd fall into plaza!)
+	// - Poly 1 (x 0..12, y 0..12, z = 12.0): safe lower balcony (12 yd drop into same plaza!)
+	// - Poly 2 (x 14..40, y 0..12, z = 0.0): lower plaza landing
+	let quads = vec![
+		(0.0, 12.0, 0.0, 12.0, 65.0, false, 0),
+		(0.0, 12.0, 0.0, 12.0, 12.0, false, 0),
+		(14.0, 40.0, 0.0, 12.0, 0.0, false, 0),
+	];
+	let mesh = make_synthetic_mesh(&quads, &[]);
+	let mut astar = crate::wrng::LocalAStarScratch::new();
+	let mut acc = LayerCAccum::default();
+
+	// 1. Two players fall fatally from the 65 yd tower top onto the plaza `(18, 6, 0)`!
+	for v_id in 0..2u32 {
+		let mut local = VoterLayerC::default();
+		let death = DeathEvent {
+			t: 3.0,
+			c: 0,
+			ui_map_id: 1454,
+			wx: 18.0,
+			wy: 6.0,
+			in_combat: false,
+			killer: None,
+			killer_lvl: None,
+			killer_elite: false,
+			player_lvl: 30,
+			after_falling_10s: true,
+		};
+		let tr = Track {
+			c: 0,
+			ticks: vec![make_tick(0.0, 6.0, 6.0, 0, None), make_tick(1.0, 11.0, 6.0, FLAG_FALLING, None), make_tick(2.8, 18.0, 6.0, 0, None)],
+			npc_windows: Vec::new(),
+			rest_times: Vec::new(),
+			terminal_death: Some(death),
+			ended_by_teleport: false,
+		};
+		let mt = vec![
+			MatchedTick { poly: Some(0), z: 65.0, dist_xy: 0.0, stack_size: 2, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(0), z: 65.0, dist_xy: 0.0, stack_size: 2, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(2), z: 0.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: true },
+		];
+		extract_track_layer_c(&mesh, &tr, &mt, CharClass::Warrior, &[death], &mut astar, &mut local);
+		acc.merge_voter(v_id, &local, true);
+	}
+
+	// 2. Four established players across 2 non-mit classes safely jump off the 12 yd lower balcony into the SAME plaza `(18, 6, 0)`!
+	let classes = [CharClass::Warrior, CharClass::Hunter, CharClass::Rogue, CharClass::Shaman];
+	for (idx, &cls) in classes.iter().enumerate() {
+		let mut local = VoterLayerC::default();
+		let tr = Track {
+			c: 0,
+			ticks: vec![
+				make_tick(0.0, 6.0, 6.0, 0, None),
+				make_tick(1.0, 11.0, 6.0, FLAG_FALLING, None),
+				make_tick(2.0, 18.0, 6.0, 0, None),
+				make_tick(4.0, 34.0, 6.0, 0, None),
+			],
+			npc_windows: Vec::new(),
+			rest_times: Vec::new(),
+			terminal_death: None,
+			ended_by_teleport: false,
+		};
+		let mt = vec![
+			MatchedTick { poly: Some(1), z: 12.0, dist_xy: 0.0, stack_size: 2, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(1), z: 12.0, dist_xy: 0.0, stack_size: 2, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(2), z: 0.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: true },
+			MatchedTick { poly: Some(2), z: 0.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+		];
+		extract_track_layer_c(&mesh, &tr, &mt, cls, &[], &mut astar, &mut local);
+		acc.merge_voter(100 + idx as u32, &local, true);
+	}
+
+	let (vetos, verified, _) = acc.finalize(&mesh);
+	assert_eq!(vetos.len(), 1, "high-altitude fatal fall must still emit C0 vetoDrop");
+	assert_eq!(verified.len(), 1, "high-altitude fatal fall MUST NOT veto safe 12 yd lower balcony drop!");
+	assert_eq!(verified[0].kind, "safe");
+	assert_eq!(check_drop_fatal_overlap(&verified, &acc.all_fatal_sites), 0, "eval fatal overlap check must agree: 0 overlaps");
+
+	// Direct check: same-height fatal fall DOES match, high-altitude does NOT.
+	let high_fatal = [11.0, 6.0, 65.0, 18.0, 6.0, 0.0];
+	let same_fatal = [11.0, 6.0, 14.0, 18.0, 6.0, 0.0];
+	assert!(!drop_matches_fatal(11.0, 6.0, 12.0, 18.0, 6.0, 0.0, &high_fatal, VETO_RADIUS_YD));
+	assert!(drop_matches_fatal(11.0, 6.0, 12.0, 18.0, 6.0, 0.0, &same_fatal, VETO_RADIUS_YD));
+}
+
+#[test]
+fn test_drops_medoid_snapping_on_curved_cliff_lip_and_cluster_merge() {
+	// Horseshoe / twin-battlement cliff lip at z = 25.0 wrapping around an empty air bay at (2.75, 2.75):
+	// - Poly 0: x in [-6..-0.2], y in [5.8..12], z = 25.0 (lip point (-0.5, 6.0))
+	// - Poly 1: x in [5.8..12], y in [-6..-0.2], z = 25.0 (lip point (6.0, -0.5))
+	// - Poly 2: landing plaza x in [8..35], y in [8..35], z = 15.0 (10 yd safe drop, d_xy ~ 17 yd!)
+	// Observed lips (-0.5, 6.0) and (6.0, -0.5) are 9.19 yd apart (merge into 1 cluster!).
+	// Their geometric mean (2.75, 2.75) sits 4.24 yd over open air (fails old 4.0 yd snap_3d!),
+	// while the medoid lies directly ON the observed cliff lip polygon!
+	let quads = vec![
+		(-6.0, -0.2, 5.8, 12.0, 25.0, false, 0),
+		(5.8, 12.0, -6.0, -0.2, 25.0, false, 0),
+		(8.0, 35.0, 8.0, 35.0, 15.0, false, 0),
+	];
+	let mesh = make_synthetic_mesh(&quads, &[(0, 1)]);
+	assert!(mesh.snap_3d(2.75, 2.75, 25.0, 4.0, 3.5).is_none(), "sanity: geometric mean (2.75,2.75) is in mid-air outside 4.0 yd snap");
+
+	let mut astar = crate::wrng::LocalAStarScratch::new();
+	let mut acc = LayerCAccum::default();
+
+	// 4 distinct established voters split 2+2 across the two arms (each arm alone has only 2 < 4,
+	// so ONLY cluster merging + medoid snapping recovers this drop!).
+	// Also feed voter 0 on BOTH arms to verify exact distinct-voter dedup (cannot double-count voter 0!).
+	let obs_specs = [
+		(0u32, CharClass::Warrior, -0.5f32, 6.0f32, 0u32),
+		(0u32, CharClass::Warrior, 6.0f32, -0.5f32, 1u32), // duplicate voter across merged buckets!
+		(1u32, CharClass::Hunter, -0.5f32, 6.0f32, 0u32),
+		(2u32, CharClass::Shaman, 6.0f32, -0.5f32, 1u32),
+	];
+	for &(v_id, cls, lx, ly, lpoly) in &obs_specs {
+		let mut local = VoterLayerC::default();
+		let tr = Track {
+			c: 0,
+			ticks: vec![
+				make_tick(0.0, lx, ly, FLAG_FALLING, None),
+				make_tick(1.5, 14.0, 14.0, 0, None),
+				make_tick(3.5, 28.0, 28.0, 0, None),
+			],
+			npc_windows: Vec::new(),
+			rest_times: Vec::new(),
+			terminal_death: None,
+			ended_by_teleport: false,
+		};
+		let mt = vec![
+			MatchedTick { poly: Some(lpoly), z: 25.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(2), z: 15.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: true },
+			MatchedTick { poly: Some(2), z: 15.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+		];
+		extract_track_layer_c(&mesh, &tr, &mt, cls, &[], &mut astar, &mut local);
+		acc.merge_voter(v_id, &local, true);
+	}
+	// Only 3 distinct voters (0, 1, 2) even though 4 records exist -> MUST NOT pass C1 quorum of 4!
+	let (_, ver_three, _) = acc.finalize(&mesh);
+	assert_eq!(ver_three.len(), 0, "duplicate voter across merged buckets must not inflate quorum past 3");
+
+	// Add 4th distinct established voter on arm 1 -> now 4 distinct voters across 3 classes -> MUST PASS!
+	{
+		let mut local = VoterLayerC::default();
+		let tr = Track {
+			c: 0,
+			ticks: vec![make_tick(0.0, 6.0, -0.5, FLAG_FALLING, None), make_tick(1.5, 14.0, 14.0, 0, None), make_tick(3.5, 28.0, 28.0, 0, None)],
+			npc_windows: Vec::new(),
+			rest_times: Vec::new(),
+			terminal_death: None,
+			ended_by_teleport: false,
+		};
+		let mt = vec![
+			MatchedTick { poly: Some(1), z: 25.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(2), z: 15.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: true },
+			MatchedTick { poly: Some(2), z: 15.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+		];
+		extract_track_layer_c(&mesh, &tr, &mt, CharClass::Rogue, &[], &mut astar, &mut local);
+		acc.merge_voter(3, &local, true);
+	}
+
+	let (_, ver_four, _) = acc.finalize(&mesh);
+	assert_eq!(ver_four.len(), 1, "merged curved-lip cluster with medoid snapping & d_xy ~ 19 yd must ship C1 safe drop");
+	assert_eq!(ver_four[0].kind, "safe");
+	assert!(mesh.snap_3d(ver_four[0].sx, ver_four[0].sy, ver_four[0].sz, 1.0, 1.0).is_some(), "emitted launch point must sit strictly on cliff lip polygon");
+}
+
+#[test]
+fn test_drops_c2_crowd_gates_and_walked_descents_ignore_jumpers() {
+	// 22.0 yd drop (`h > 20.0 yd`, `dmg_frac = 0.018*22 - 0.2426 = 0.1534 <= 0.25`): requires `pure_no_mit_voters >= 2` and `take_rate >= 0.15`.
+	let quads = vec![(0.0, 10.0, 0.0, 10.0, 32.0, false, 0), (20.0, 50.0, 0.0, 10.0, 10.0, false, 0)];
+	let mesh = make_synthetic_mesh(&quads, &[]);
+	let mut astar = crate::wrng::LocalAStarScratch::new();
+
+	// 6 Rogues/Druids/Mages only (0 pure_no_mit voters) -> MUST fail `h > 20 => pure_no_mit >= 2`!
+	let mut acc_no_pure = LayerCAccum::default();
+	let mix = [CharClass::Rogue, CharClass::Druid, CharClass::Rogue, CharClass::Druid, CharClass::Rogue, CharClass::Druid];
+	for (v_id, &cls) in mix.iter().enumerate() {
+		let mut local = VoterLayerC::default();
+		let tr = Track {
+			c: 0,
+			ticks: vec![
+				make_tick(0.0, 5.0, 5.0, 0, None),
+				make_tick(1.0, 9.0, 5.0, FLAG_FALLING, None),
+				make_tick(2.5, 22.0, 5.0, 0, None),
+				make_tick(4.0, 30.0, 5.0, 0, None),
+				make_tick(6.0, 42.0, 5.0, 0, None),
+			],
+			npc_windows: Vec::new(),
+			rest_times: Vec::new(),
+			terminal_death: None,
+			ended_by_teleport: false,
+		};
+		let mt = vec![
+			MatchedTick { poly: Some(0), z: 32.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(0), z: 32.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: true },
+			MatchedTick { poly: Some(1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+		];
+		extract_track_layer_c(&mesh, &tr, &mt, cls, &[], &mut astar, &mut local);
+		// Verify jumpers do NOT pollute `walked_descents` even when grounded ticks span > 14 yd within 60 s!
+		assert!(local.walked_descents.is_empty(), "falling track must not record non-falling walked_descent");
+		acc_no_pure.merge_voter(v_id as u32, &local, true);
+	}
+	let (_, ver_no_pure, _) = acc_no_pure.finalize(&mesh);
+	assert_eq!(ver_no_pure.len(), 0, "h > 20 yd with 0 pure_no_mit voters must be rejected");
+
+	// Add 2 Warriors (pure no-mit) -> now 8 clean voters, 3 non-mit classes, 2 pure_no_mit -> MUST PASS!
+	for v_id in 10..12u32 {
+		let mut local = VoterLayerC::default();
+		let tr = Track {
+			c: 0,
+			ticks: vec![
+				make_tick(0.0, 5.0, 5.0, 0, None),
+				make_tick(1.0, 9.0, 5.0, FLAG_FALLING, None),
+				make_tick(2.5, 22.0, 5.0, 0, None),
+				make_tick(4.5, 40.0, 5.0, 0, None),
+			],
+			npc_windows: Vec::new(),
+			rest_times: Vec::new(),
+			terminal_death: None,
+			ended_by_teleport: false,
+		};
+		let mt = vec![
+			MatchedTick { poly: Some(0), z: 32.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(0), z: 32.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+			MatchedTick { poly: Some(1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: true },
+			MatchedTick { poly: Some(1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+		];
+		extract_track_layer_c(&mesh, &tr, &mt, CharClass::Warrior, &[], &mut astar, &mut local);
+		acc_no_pure.merge_voter(v_id, &local, true);
+	}
+	let (_, ver_ok, _) = acc_no_pure.finalize(&mesh);
+	assert_eq!(ver_ok.len(), 1, "22 yd drop with 8 clean voters, 3 non-mit classes, 2 pure_no_mit must ship C2 crowd drop");
+	assert_eq!(ver_ok[0].kind, "crowd");
+}
+
+#[test]
+fn test_qa_stitch_tightens_cadence_ticks_to_true_narrow_seam() {
+	// Two connected corridors separated by a 2.0 yd mesh seam between x=12.0 and x=14.0 (z=10.0):
+	// Side A: poly 0 (x 0..6) -- poly 1 (x 6..12)
+	// Side B: poly 2 (x 14..20) -- poly 3 (x 20..26)
+	// Players walk at 7 yd/s with ~2s tick cadence: ticks land at x=4.0 (poly 0) and x=18.0 (poly 2) -> raw 14.0 yd > 12 yd!
+	// Seam tightening slides endpoints to x~11.75 (poly 1) and x~14.25 (poly 2) -> true 2.5 yd seam!
+	let quads = vec![
+		(0.0, 6.0, 0.0, 8.0, 10.0, false, 0),
+		(6.0, 12.0, 0.0, 8.0, 10.0, false, 0),
+		(14.0, 20.0, 0.0, 8.0, 10.0, false, 0),
+		(20.0, 26.0, 0.0, 8.0, 10.0, false, 0),
+	];
+	let mesh = make_synthetic_mesh(&quads, &[(0, 1), (2, 3)]);
+	let refdata = blank_refdata();
+	let mut astar = crate::wrng::LocalAStarScratch::new();
+	let mut acc = LayerBAccum::default();
+
+	let classes = [CharClass::Warrior, CharClass::Hunter, CharClass::Rogue, CharClass::Shaman, CharClass::Druid];
+	for (v_id, &cls) in classes.iter().enumerate() {
+		let mut local = VoterLayerB::default();
+		// Forward tick pair shifted left (x=4 -> x=18, 14 yd); reverse tick pair shifted right (x=22 -> x=8, 14 yd).
+		for (x0, p0, x1, p1) in [(4.0f32, 0u32, 18.0f32, 2u32), (22.0f32, 3u32, 8.0f32, 1u32)] {
+			let tr = Track {
+				c: 0,
+				ticks: vec![make_tick(0.0, x0, 4.0, 0, None), make_tick(2.0, x1, 4.0, 0, None)],
+				npc_windows: Vec::new(),
+				rest_times: Vec::new(),
+				terminal_death: None,
+				ended_by_teleport: false,
+			};
+			let mt = vec![
+				MatchedTick { poly: Some(p0), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: false, fall_from_prev: false },
+				MatchedTick { poly: Some(p1), z: 10.0, dist_xy: 0.0, stack_size: 1, gap_from_prev: true, fall_from_prev: false },
+			];
+			extract_track_layer_b(&mesh, &tr, &mt, cls, &[], &refdata, &mut astar, &mut local);
+		}
+		acc.merge_voter(v_id as u32, &local, true);
+	}
+
+	let (stitches, _, _, _, _) = acc.finalize(&mesh, &refdata);
+	assert_eq!(stitches.len(), 1, "asymmetric 14 yd cadence ticks across a 2 yd seam must tighten & merge into 1 auto-stitch");
+	let st = &stitches[0];
+	let gap = (st.ex - st.sx).hypot(st.ey - st.sy);
+	assert!(gap <= 3.5, "tightened stitch should span the ~2.5 yd seam, got {gap:.2} yd");
 }
