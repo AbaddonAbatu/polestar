@@ -298,15 +298,15 @@ local function roundFrame(token)
 	end
 end
 
-local function sizePill(frame, set, rim)
+local function syncPill(frame, set, rim)
 	local h = frame:GetHeight() or 0
-	local w = h > 0 and math.max(4, math.floor(h / 2)) or 10
+	local w = h > 0 and math.max(4, h / 2) or 10
 	set[1]:SetWidth(w)
 	set[2]:SetWidth(w)
-	if rim and Theme.Pixel then
-		local px = Theme.Pixel(frame)
-		if set[3] then set[3]:SetHeight(px) end
-		if set[4] then set[4]:SetHeight(px) end
+	if rim then
+		local rimH = h > 0 and (h / 32) or 1
+		set[3]:SetHeight(rimH)
+		set[4]:SetHeight(rimH)
 	end
 end
 
@@ -316,7 +316,6 @@ local function pill(frame, kit, key, rim, layer, sub)
 	local set = own[key]
 	if not set then
 		set = {}
-		local px = (rim and Theme.Pixel) and Theme.Pixel(frame) or 1
 		local l = frame:CreateTexture(nil, layer, nil, sub)
 		l:SetTexture(HOME .. (rim and "cap-rim" or "cap"))
 		l:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
@@ -327,17 +326,16 @@ local function pill(frame, kit, key, rim, layer, sub)
 		r:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
 		r:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
 		set[1], set[2] = l, r
-		local function mid(p1, p2, y)
+		local function mid(p1, p2)
 			local t = frame:CreateTexture(nil, layer, nil, sub)
 			t:SetTexture(WHITE)
 			t:SetPoint(p1, l, p1 == "TOPLEFT" and "TOPRIGHT" or "BOTTOMRIGHT", 0, 0)
 			t:SetPoint(p2, r, p2 == "TOPRIGHT" and "TOPLEFT" or "BOTTOMLEFT", 0, 0)
-			if y then t:SetHeight(px) end
 			set[#set + 1] = t
 		end
 		if rim then
-			mid("TOPLEFT", "TOPRIGHT", true)
-			mid("BOTTOMLEFT", "BOTTOMRIGHT", true)
+			mid("TOPLEFT", "TOPRIGHT")
+			mid("BOTTOMLEFT", "BOTTOMRIGHT")
 		else
 			local t = frame:CreateTexture(nil, layer, nil, sub)
 			t:SetTexture(WHITE)
@@ -348,13 +346,13 @@ local function pill(frame, kit, key, rim, layer, sub)
 		own[key] = set
 		if not own.pillSized and frame.HookScript then
 			own.pillSized = true
-			frame:HookScript("OnSizeChanged", function(self)
-				if own.pill then sizePill(self, own.pill, false) end
-				if own.pillRim then sizePill(self, own.pillRim, true) end
+			frame:HookScript("OnSizeChanged", function()
+				if own.pill then syncPill(frame, own.pill, false) end
+				if own.pillRim then syncPill(frame, own.pillRim, true) end
 			end)
 		end
 	end
-	sizePill(frame, set, rim)
+	syncPill(frame, set, rim)
 	return set
 end
 
@@ -365,6 +363,7 @@ local function pillButton(frame, base, kit)
 	base(frame)
 	kit.fill(frame):Hide()
 	kit.hideBorder(frame)
+	if rawget(frame, "psTopHi") then frame.psTopHi:Hide() end
 	local r, g, b, a, er, eg, eb, ea
 	if frame.psPrimary then
 		r, g, b = Theme.Accent()

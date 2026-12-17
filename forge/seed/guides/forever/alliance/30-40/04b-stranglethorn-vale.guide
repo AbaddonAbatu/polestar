@@ -38,6 +38,11 @@ step Collin Mauren
   tip Collin Mauren is in the Slaughtered Lamb, in the Mage Quarter.
   turnin 1078                         -- In the Slaughtered Lamb, if you still carry it
 
+step Archmage Malin
+  zone Stormwind City
+  tip Archmage Malin stands in the Slaughtered Lamb in the Mage Quarter: his letter goes to Skuerto at Refuge Pointe in the next guide.
+  accept 690                          -- Archmage Malin: for Skuerto at Refuge Pointe
+
 step Kimberly Grant
   when onquest 98156
   zone Stormwind City
@@ -69,10 +74,11 @@ step Rebel Camp
   accept 210                          -- Corporal Kaleb, if the first Stranglethorn loop didn't give it: for Krazek in Booty Bay
 
 step Nesingwary's Expedition
-  tip South along the road: the hunters' tents stand just west of it. Ajeck and Hemet gave you these on the first loop: take them now only if you didn't.
+  tip South along the road: the hunters' tents stand just west of it.
   turnin 5762                         -- Hemet Nesingwary, from Thousand Needles
   accept 188                          -- Ajeck Rouack. Keep it for the later visit if you skip Sin'Dall on the raptor hill.
   accept 195                          -- Hemet Nesingwary, if the first Stranglethorn loop didn't give it: the Lashtail Raptors, after the jungle ruins
+  accept 192                          -- Sir S. J. Erlgadin: keep it, the Shadowmaw Panthers (37-38) wait for the 40-50 Stranglethorn guide
 
 step Bookie Herod
   when onquest 200
@@ -103,7 +109,7 @@ step The jungle ruins
 
 step The Ruins of Zul'Kunda
   zone Stranglethorn Vale
-  tip North along the coast to the ruins on the hill: the last two tablets lie there. Zimmix Sputterspark, a goblin, is caged beside the third tablet: any Bloodscalp can drop his Primitive Key. The Stolen Shipments lie at the ruins' east edge. Pick up Green Hills pages as they drop.
+  tip North along the coast to the ruins on the hill: the last two tablets lie there. Zimmix Sputterspark, a goblin, is caged beside the third tablet: any Bloodscalp can drop his Primitive Key, though it is a low drop (~5%), so if it still has not dropped once your Bloodscalp Ears are done you can skip Zimmix and move on. The Stolen Shipments lie at the ruins' east edge. Pick up Green Hills pages as they drop.
   tip Careful: the Bloodscalp Berserkers, Headhunters and Witch Doctors (36-37) hold the ruins' core: pull them one at a time.
   collect 2007 quest 207.3            -- The Third Troll Legend: Fall of Gurubashi
   accept 97329                        -- Zimmix Sputterspark, in his cage beside the third tablet

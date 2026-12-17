@@ -627,7 +627,7 @@ emit({ edge = edge, strip = strip, skin = Polestar.Theme.SkinId() })`);
 	assert.equal(out.edge.caps, 2, 'active edge tab draws both pill fill caps');
 	assert.equal(out.edge.capRims, 2, 'active edge tab draws both pill rim caps');
 	assert.equal(out.edge.boxRims, 0, 'active edge tab hides roundFrame corner-rim so rims never stack');
-	assert.deepEqual(out.edge.capWidths, [12, 12, 12, 12], 'edge pill cap width tracks floor(25/2) instead of 10');
+	assert.deepEqual(out.edge.capWidths, [12.5, 12.5, 12.5, 12.5], 'edge pill cap width tracks 25/2 instead of 10');
 	assert.equal(out.strip.caps, 2);
 	assert.equal(out.strip.capRims, 2);
 	assert.deepEqual(out.strip.capWidths, [15, 15, 15, 15], 'strip pill cap width tracks floor(30/2)');

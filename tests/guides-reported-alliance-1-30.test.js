@@ -2221,7 +2221,7 @@ test(`${DARKSHORE}: flow re-order: Fruit of the Sea handed in on the Auberdine v
 	const list = goals(DARKSHORE);
 	const idx = (t, q) => at(list, `${t} ${q}`, is(t, q));
 	assert.equal(list[idx('turnin', 1138)].s, list[idx('turnin', 4762)].s, 'with the Cliffspring River sample');
-	assert.ok(idx('turnin', 1138) < idx('turnin', 1001), 'before the north loop');
+	assert.ok(idx('turnin', 1138) < at(list, 'The Tower of Althalaxx', (g) => g.t === 'collect' && g.quest === 966), 'before the north loop');
 });
 
 
@@ -2236,8 +2236,8 @@ test('Redridge level gap (PR #1052): Duskwood\'s first loop comes before Redridg
 	const list = goals('forever/alliance/04-redridge-mountains.guide');
 	const loop = at(list, 'turnin 148 (Darkshire, end of the first loop)', is('turnin', 148));
 	assert.ok(loop < at(list, 'accept 128 (Guard Howe, by the Lakeshire gryphons)', is('accept', 128)), 'Duskwood\'s first loop before Redridge\'s first pass');
-	const worgen = at(list, 'accept 173', is('accept', 173));
-	assert.ok(list.slice(0, worgen).some(({ goal }) => goal.t === 'level' && goal.level >= 23), 'a level 23 gate comes before Worgen in the Woods');
+	assert.ok(!list.some(({ goal }) => is('accept', 173)(goal)), 'Worgen in the Woods (173) deferred to 07-thousand-needles instead of holding a level 23 gate here');
+	assert.ok(goals('forever/alliance/07-thousand-needles.guide').some(({ goal }) => is('accept', 173)(goal)), 'Worgen in the Woods (173) accepted in 07-thousand-needles');
 	assert.ok(!list.some(({ goal }, i) => goal.t === 'level' && i > loop), 'no written top-up on Redridge\'s first pass');
 	for (const q of [91, 94, 248, 34, 98387]) assert.ok(list.some(({ goal }) => goal.t === 'turnin' && goal.quest === q), `${q} is handed in`);
 });
@@ -3972,6 +3972,20 @@ test('#4712: forever/alliance/06-wetlands.guide: Sylessa Duskwhisper is upstairs
 	for (const n of notes) assert.match(n, /upstairs in the building beside/, n);
 });
 
+
+// #6497 (0.5.0.1 Beta): Ruuzel (1009, Ring of Zoram, item 5445) pointed to coastal Lady Vespia spawns at 13.15,30.75
+// on the southern Zoram Strand shore instead of Ruuzel's northern islet (7.98,14.07 live, 45/50 recorded completions
+// at 6.49,13.3). data/places.json pins objective 1 to the islet so the next guide build points there.
+test('Ashenvale (#6497): data/places.json pins Alliance Ruuzel (1009.1) to the northern Zoram Strand islet', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places;
+	const rec = places.find((p) => p.faction === 'Alliance' && p.quest === 1009 && p.objective === 1);
+	assert.ok(rec && rec.at && rec.at.map === 1440 && Math.abs(rec.at.x - 7.98) < 0.01 && Math.abs(rec.at.y - 14.07) < 0.01 && rec.at.frame === 'live');
+	assert.equal(rec.issue, 6497);
+	const text = fs.readFileSync(path.join(OFFICIAL_DIR, ASHENVALE), 'utf8');
+	assert.match(text, /small islet just off the northern tip/);
+	assert.match(text, /collect 5445 quest 1009\b/);
+});
+
 // #6021 (Jazzman, 4.5.1 Beta): Looking Further (248) climbs the watch tower beside Stonewatch Keep, which is
 // guarded inside and out by level 24-27 Blackrock elites; warn on its turn-in step in 04-redridge-mountains.
 test('04-redridge-mountains: Looking Further (248) warns of Blackrock elites in data/guide-fixes.json (#6021)', () => {
@@ -3995,4 +4009,18 @@ test('Elwynn Forest (Human): McBride\'s follow-ups come before the optional walk
 	assert.deepEqual(follows(96627), { quest: 54, goal: 'accept' }, 'The Adventurer right after Report to Goldshire');
 	const pairs = read('route-fixes.json').deliberate.pairs.filter((p) => `${p.b}` === 'turnin,91741');
 	assert.deepEqual(pairs, [], 'no route pair on the book\'s hand-in: its first hand-in is two Abbey stops earlier');
+});
+
+// #6683: Frostmane Hold (287) had a bare `complete 287` after `goto 21.3,54.2`, so once the goto ticked done
+// the arrow fell back to the Headhunter camp outside instead of leading to the back of the cave.
+test('Dun Morogh (#6683): Frostmane Hold complete 287 carries explicit cave-interior coordinates', () => {
+	for (const rel of DUN_MOROGHS) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, rel), 'utf8');
+		assert.match(text, /complete 287 @21\.3,54\.2/, `${rel} should pin complete 287 to @21.3,54.2`);
+	}
+	const seedText = fs.readFileSync(
+		path.join(__dirname, '..', 'forge', 'seed', 'guides', 'forever', 'alliance', 'dwarf-gnome', '01-dun-morogh.guide'),
+		'utf8',
+	);
+	assert.match(seedText, /complete 287 @21\.3,54\.2/, 'seed 01-dun-morogh.guide should pin complete 287 to @21.3,54.2');
 });
