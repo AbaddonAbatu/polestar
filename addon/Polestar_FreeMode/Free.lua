@@ -1184,6 +1184,16 @@ local function later()
 	end)
 end
 
+local function inCombat()
+	local K = ns.Compat
+	return K.InCombat and K.InCombat() or false
+end
+local function isActiveTab()
+	local E = Engine()
+	local g = E and E.GetGuide and E.GetGuide()
+	return g ~= nil and g.id == GID
+end
+
 -- Whether its tab is open, kept from TABS_CHANGED: the quest log's bursts
 -- (50 events a frame) ask nothing more while Free mode is off.
 local open = false
@@ -1191,7 +1201,9 @@ local moveWatch
 local function syncMoveWatch()
 	if open and not moveWatch and ns.NewTicker then
 		moveWatch = ns.NewTicker(MOVE_TICK_SECONDS, function()
-			if open and not onTaxi() and not pending and movedFar() then Free.Plan() end
+			if open and isActiveTab() and not inCombat() and not onTaxi() and not pending and movedFar() then
+				Free.Plan()
+			end
 		end)
 	elseif not open and moveWatch then
 		moveWatch:Cancel()
@@ -1204,6 +1216,11 @@ ns.On("TABS_CHANGED", function(list)
 		if t.guideId == GID then open = true end
 	end
 	syncMoveWatch()
+end)
+ns.On("GUIDE_CHANGED", function(guideId)
+	if open and guideId == GID and not inCombat() and not onTaxi() and not pending and movedFar() then
+		Free.Plan()
+	end
 end)
 if Free.IsOn() then
 	open = true
