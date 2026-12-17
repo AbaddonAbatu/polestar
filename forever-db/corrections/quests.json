@@ -15432,7 +15432,7 @@
 				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in. The three charge casts also have trusted positions in data/recorded/quests.json"
 			}
 		],
-		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: each line is placed at its own ship from the trusted cast positions in data/recorded/quests.json, which the Codex cannot line up on its own (the game lists the lines as objects, our data as events)."
+		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: each line is placed at its own ship from the trusted cast positions in data/recorded/quests.json, which the build cannot match to these lines on its own (the game lists the lines as objects, our data as events)."
 	},
 	"94963": {
 		"set": {
