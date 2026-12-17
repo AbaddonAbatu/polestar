@@ -6001,19 +6001,20 @@ function Travel:Refresh()
 	-- A shared time held back by the NAV_TRANSIT limit (below).
 	if not dirty and not riding() and Travel.TransitOwed and Travel.TransitOwed() then dirty = true end
 	-- The player's floor (or the floors they may be on) known after a plan made without it,
-	-- or shifted to a different floor (>20 yd, e.g. stepping off the Undercity lift onto
-	-- the Ruins hall/gallery after planning on -41 or mixed candidate floors): replan (#6703).
-	if not dirty and not riding() then
+	-- or resolved onto an approach chain floor after planning from a disconnected level
+	-- (e.g. stepping off the Undercity south lift into Ruins after planning on -41): replan (#6703).
+	if not dirty and not onLift and not riding() then
 		local W, C = Nav.walk, ns.Compat
 		local pc, px, py
 		if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
 		if pc and W then
 			local z = W.Floor and W.Floor(pc, px, py) or nil
 			local fs = W.Floors and W.Floors(pc, px, py) or nil
-			if (floorless and (z or fs))
-				or (legs and Travel.planZ == nil and z ~= nil)
-				or (legs and Travel.planZ ~= nil and z ~= nil and math.abs(z - Travel.planZ) > FLOOR_DZ) then
+			if (floorless and (z or fs)) or (legs and Travel.planZ == nil and z ~= nil) then
 				dirty = true
+			elseif legs and z ~= nil and Travel.planZ ~= nil and math.abs(z - Travel.planZ) > FLOOR_DZ and covered[pc] then
+				local nowIn = insideChain(pc, px, py, z)
+				if nowIn and nowIn ~= insideChain(pc, px, py, Travel.planZ) then dirty = true end
 			end
 		end
 	end
