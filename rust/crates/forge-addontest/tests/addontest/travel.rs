@@ -2073,6 +2073,6 @@ fn eastern_ashenvale_flies_via_talrendis_point_to_astranaar_instead_of_running_a
 		}))
 		emit({ route = route, secs = secs })"#,
 	);
-	let route = out[0]["route"].as_str().unwrap_or("");
+	let route = out["route"].as_str().unwrap_or("");
 	assert!(route.contains("fly>64>28"), "must fly Talrendis Point -> Astranaar instead of running across Ashenvale: {out}");
 }
