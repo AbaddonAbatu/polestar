@@ -745,9 +745,7 @@ pub fn check_pack(addon_dir: &Path) -> Vec<String> {
 	let Some(listed) = manifest["files"].as_object() else { return vec![format!("{} lacks files", file.display())] };
 	let mut problems = Vec::new();
 	let parent = addon_dir.parent().unwrap_or(Path::new("."));
-	if manifest["format"] != 6 {
-		regions::check(addon_dir, &manifest, listed, &mut problems);
-	}
+	regions::check(addon_dir, &manifest, listed, &mut problems);
 	for (rel, want) in listed {
 		let (dir, name) = rel.split_once('/').unwrap_or(("", ""));
 		let ours = if dir == "Nav" { own_file(name) } else { PARTS.iter().any(|p| p.1 == dir) && own_part_file(name) };

@@ -69,6 +69,15 @@ local function ptSegDistSq(px, py, ax, ay, bx, by)
 	return dx * dx + dy * dy
 end
 
+function Raycast.FaceHit(map, x, y, z, X, Y, Z)
+	local faces = ns.meshFaces and ns.meshFaces[map]
+	if not faces or not z or not Z then return end
+	for i = 1,#faces do
+		local q = faces[i]
+		if abs(q[3]-z)<2 and abs(q[3]-Z)<2 and ptSegDistSq(q[1], q[2], x, y, X, Y)<.454^2 then return q end
+	end
+end
+
 local function segSegDistSq(ax, ay, bx, by, cx, cy, dx, dy)
 	-- Check intersection first.
 	local r1x, r1y = bx - ax, by - ay
@@ -178,6 +187,26 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 	if not st then
 		return nil, nil
 	end
+	if Raycast.FaceHit(map, x1, y1, z1, x2, y2, z2) then return false, 0 end
+	-- A short jump can have both ends over the same simplified polygon.
+	-- Reject the chord when it changes height by more than a walkable step
+	-- and the two sampled ground heights do not follow that change.
+	if z1 and z2 and abs(z1-z2)>WALKABLE_CLIMB and (x1-x2)^2+(y1-y2)^2<=2.2^2 then
+		local _, _, a = Spatial.FindPolyLoaded(st, x1, y1, z1, ZTOL)
+		local _, _, b = Spatial.FindPolyLoaded(st, x2, y2, z2, ZTOL)
+		if not a or not b or abs((b-a)-(z2-z1))>.35 then return false, 0 end
+	end
+	if strictDry and ns.doorways and ns.doorways[map] then
+		for _, door in ipairs(ns.doorways[map]) do
+			for _, q in ipairs(door.counter or {}) do
+				if z1 and z2 and abs(z1-q[3])<1 and abs(z2-q[3])<1
+					and ptSegDistSq(q[1], q[2], x1, y1, x2, y2) <= door.width^2 then
+					return false, 0
+				end
+			end
+		end
+	end
+	if TileStore.CutBlocked(st.D.cuts, x1, y1, z1, x2, y2, z2) then return false, 0 end
 	local endTol = strictDry and 2.0 or ZTOL
 	local curTile, curPoly, curZ, loaded = Spatial.FindPolyLoaded(st, x1, y1, z1, endTol)
 	if not loaded then

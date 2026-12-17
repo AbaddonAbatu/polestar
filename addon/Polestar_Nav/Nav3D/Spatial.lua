@@ -524,6 +524,18 @@ function Spatial.UpperCoverInfo(st, wx, wy, wz)
 	return hasUpper, baseClass
 end
 
+-- Reviewed doorway heights disambiguate a roof directly over the shop floor.
+-- A measured height or an explicit floor always takes precedence.
+local function stepFloor(st, x, y)
+	local floors = st.D.stepFloors
+	if floors then
+		for i = 1, #floors do
+			local p = floors[i]
+			if (x - p[1])^2 + (y - p[2])^2 <= 9 then return p[3] end
+		end
+	end
+end
+
 -- TrailFloor backed by Layer E D.floorPriors + loaded desireTier (zero allocs).
 function Spatial.TrailFloor(map, wx, wy, reach, near, subzoneId, indoors)
 	local st = TileStore.StateIfResident(map)
@@ -537,6 +549,8 @@ function Spatial.TrailFloor(map, wx, wy, reach, near, subzoneId, indoors)
 	if sx < 0 then sx = 0 elseif sx > 7 then sx = 7 end
 	if sy < 0 then sy = 0 elseif sy > 7 then sy = 7 end
 
+	local height = not subzoneId and stepFloor(st, wx, wy)
+	if height and (not near or abs(height - near) <= 3) then return height, 3 end
 	-- Sub-grid index: cell8 = gx8 * 8 + gy8 where gx is wy-axis (sy) and gy is wx-axis (sx).
 	local zp, prob, zs = queryFloorPrior(st, tkey, sy * 8 + sx, subzoneId, indoors)
 	if zp ~= nil then
@@ -785,6 +799,10 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 	end
 	local zTol = (opts and opts.zTol) or ZTOL
 
+	if not wz and not (opts and (opts.subzoneId or opts.floors)) then
+		wz = stepFloor(st, wx, wy)
+		if wz then zTol = 3 end
+	end
 	-- Pass 1: exact containing polygons in the target tile's sub-grid cell.
 	local p1Tile, p1Poly, p1Z, p1Dz = nil, nil, nil, huge
 	if tile then

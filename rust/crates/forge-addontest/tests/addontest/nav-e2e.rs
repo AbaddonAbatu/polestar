@@ -1897,7 +1897,12 @@ fn ashenvale_west_of_astranaar_prices_safe_walks_before_suggesting_a_flight() {
 				for i = 2, #pts do assert(not N.danger.Blocked(c, pts[i-1][2], pts[i-1][3], pts[i][2], pts[i][3], "Horde")) end
 			end
 		end
-		scene(30, 70, false)
+		-- The ridge at 30,70 ends 17 yd beyond the last supported floor.
+		-- Price the landing to the walkable lip, and refuse a line over the gap.
+		local mx, my = C.WorldToMap(1, 1991.47, -44.53, 1440)
+		scene(mx, my, false)
+		local _, gx, gy = C.MapToWorld(1440, 30, 70)
+		assert(not Polestar_NavEngine.FindSync(1, {x=by[61].wx,y=by[61].wy,z=by[61].z}, {x=gx,y=gy}, {profile="Horde", walkLevel=1}))
 		scene(35, 75, true)
 		emit(true)"#,
 		true,
@@ -5312,8 +5317,15 @@ function follow(c, x, y, z, secs)
 		if da < 0.5 then still = still + 1 else still = 0 end
 		if still >= 5 then return done({ arrived = false, stalled = t, left = floor(dist(x, y, tx, ty)) }) end
 		local step = math.min(7, da)
-		if da > 0 then x, y = x + dn / da * step, y + dw / da * step end
-		z = ground(c, x, y, z) or z
+		-- Follow the slope continuously between samples. A seven-yard
+		-- stride can snap onto the roof where it meets the cave mouth.
+		if da > 0 then
+			local parts = math.ceil(step)
+			for i = 1, parts do
+				x, y = x + dn / da * step / parts, y + dw / da * step / parts
+				z = ground(c, x, y, z) or z
+			end
+		end
 		local zm = N.danger.ZoneAt(c, x, y) or map
 		place(zm, x, y, z)
 		if zm ~= map then

@@ -143,17 +143,14 @@ test('Ironforge street walks round the signpost in both directions without closi
 			local a,b,c,d = -4864.5833333333,-1122.9166666667,-4868.75,-1097.9166666667
 			emit({walk(a,b,c,d),walk(c,d,a,b),walk(c,-1118.75,c,-1102.0833333333)})`,
 	});
-	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
 	for (const line of lines) {
 		assert.ok(Array.isArray(line) && line.length >= 2, 'the pavement remains connected');
 		for (let i = 1; i < line.length; ++i) {
 			const [x, y, z] = line[i - 1], [X, Y, Z] = line[i], dx = X-x, dy = Y-y;
 			assert.ok(Math.abs(z-502)<1 && Math.abs(Z-502)<1, 'stay on the pavement');
-			if (!is6) {
-				for (const [px, py] of [[-4866.847,-1107.031],[-4864.583,-1106.652],[-4866.632,-1108.366]]) {
-					const t = Math.max(0, Math.min(1, ((px-x)*dx+(py-y)*dy)/(dx*dx+dy*dy || 1)));
-					assert.ok(Math.hypot(x+t*dx-px,y+t*dy-py) >= .454, 'a shoulder crosses a fixed sign face');
-				}
+			for (const [px, py] of [[-4866.847,-1107.031],[-4864.583,-1106.652],[-4866.632,-1108.366]]) {
+				const t = Math.max(0, Math.min(1, ((px-x)*dx+(py-y)*dy)/(dx*dx+dy*dy || 1)));
+				assert.ok(Math.hypot(x+t*dx-px,y+t*dy-py) >= .454, 'a shoulder crosses a fixed sign face');
 			}
 		}
 	}
@@ -243,13 +240,7 @@ test('a steering shortcut cannot cross the Ironforge trainer floors or the Seari
 			emit({checks(-4876.6,-1149.2,505.77007,-4876.58,-1149.2,512.43678),
 				checks(-7323.96,-1094.79,279.02,-7323.96,-1092.71,277.57)})`,
 	});
-	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
-	assert.deepEqual(sight[0], [true, true, false, false]);
-	if (is6) {
-		assert.deepEqual(sight[1].slice(0, 2), [true, true]);
-	} else {
-		assert.deepEqual(sight[1], [true, true, false, false]);
-	}
+	assert.deepEqual(sight, [[true, true, false, false], [true, true, false, false]]);
 });
 
 test('a near waypoint is on the other deck in Silithus, not on the slope beside the player', () => {
@@ -277,4 +268,42 @@ test('a near waypoint is on the other deck in Silithus, not on the slope beside 
 			end`,
 	});
 	assert.deepEqual(floors, [true, true, false, false]);
+});
+
+test('trail gaps use the same rise limit on a diagonal and a straight slope', () => {
+	const backend = path.join(ADDONS, 'Polestar_Nav', 'Nav3D', 'Backend3D.lua');
+	const { emitted } = runAddon({
+		addons: [],
+		script: `
+			local state = { D = {} }
+			local t = { key = 1, tx = 0, ty = 0 }
+			local connected = false
+			local ns = {
+				Nav3DTileStore = {
+					StateIfResident = function() return state end,
+					CutBlocked = function() return false end,
+				},
+				Nav3DSpatial = { SnapPoly = function(_, x, y, z, opts)
+					assert(opts.readOnly)
+					return t, x == 0 and 1 or 2, x, y, z
+				end },
+				Nav3DLocal = { DijkstraTargets = function() return connected and {5} or {} end },
+				Path = { trailRise = 1, trailPad = 1 },
+			}
+			assert(loadfile(${JSON.stringify(backend)}))("Polestar_Nav", ns)
+			for _, xy in ipairs({ {5,0}, {3,4}, {-4,3} }) do
+				local function gaps(h)
+					return ns.Nav3DBackend.SetTrail(1, {0,0,10,xy[1],xy[2],10+h})
+				end
+				connected = false
+				assert(gaps(6) == 1 and state.trail.links[1][1] and state.trail.links[1][2])
+				assert(gaps(6.01) == 0 and not state.trail)
+				assert(gaps(-6.01) == 0 and not state.trail)
+				connected = true
+				assert(gaps(5) == 0 and not state.trail)
+			end
+			emit(true)
+		`,
+	});
+	assert.deepEqual(emitted, [true]);
 });

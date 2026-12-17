@@ -56,3 +56,35 @@ test('a Badlands descent does not send the player in a circle to reach the same 
 		visited.add(key);
 	}
 });
+
+// Check what the client reads, after snapping, pruning and float rounding.
+test('every shipped mesh drop has a safe direction, height and landing range', () => {
+	const fs = require('node:fs');
+	const { inflateSync } = require('node:zlib');
+	const nav = path.join(ADDONS, 'Polestar_Nav');
+	if (JSON.parse(fs.readFileSync(path.join(nav, 'PACK.json'))).format !== 6) return;
+	for (const [map, dir] of [[0, nav + '_EK'], [1, nav + '_Kalimdor'], [2991, path.join(nav, 'Nav')]]) {
+		let drops = 0;
+		for (const file of fs.readdirSync(dir).filter(name => name.startsWith(`Nav${map}_`) && name.endsWith('.lua'))) {
+			const match = /data\.packed\.offMesh = "([^"]*)"/.exec(fs.readFileSync(path.join(dir, file), 'latin1'));
+			if (!match) continue;
+			const links = inflateSync(Buffer.from(match[1].replace(/\\(\d{3})/g, (_, n) => String.fromCharCode(Number(n))), 'latin1'));
+			assert.equal(links.length % 42, 0);
+			for (let i = 0; i < links.length; i += 42) {
+				const type = links[i + 36], flags = links[i + 37];
+				if (type < 2 || type > 4) continue;
+				const dx = links.readFloatLE(i+12) - links.readFloatLE(i+24);
+				const dy = links.readFloatLE(i+16) - links.readFloatLE(i+28);
+				const fall = links.readFloatLE(i+20) - links.readFloatLE(i+32);
+				const cap = type === 2 ? 14.57 : type === 3 ? 50 : (flags & 2) ? 58 : 52;
+				const at = `map ${map}, link ${i / 42}`;
+				assert.equal(flags & 1, 0, at);
+				assert.equal(Boolean(flags & 4), fall <= 5, at);
+				assert.ok(fall >= 2 && fall <= cap, `${at} falls ${fall} yd`);
+				assert.ok(Math.hypot(dx, dy) <= 38, at);
+				drops++;
+			}
+		}
+		assert.ok(drops > 0, `map ${map} has no drops`);
+	}
+});

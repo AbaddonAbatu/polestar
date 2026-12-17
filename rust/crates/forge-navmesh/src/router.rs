@@ -288,6 +288,7 @@ impl RuntimeTile {
 
 /// Loaded continent inside `MeshRouter`.
 pub struct LoadedContinent {
+	cuts: Vec<forge_nav::pack::cuts::Cut>,
 	pub map_id: u32,
 	pub orig_wx: f64,
 	pub orig_wy: f64,
@@ -455,6 +456,7 @@ impl MeshRouter {
 		let macro_hazards = decode_macro_hazards(&pmsh.macro_hazards_raw);
 		let floor_priors = decode_floor_priors(&pmsh.floor_priors_raw);
 		Ok(LoadedContinent {
+			cuts: crate::cuts::for_map(pmsh.map_id),
 			map_id: pmsh.map_id,
 			orig_wx: pmsh.orig_wx,
 			orig_wy: pmsh.orig_wy,
@@ -1136,6 +1138,17 @@ impl LoadedContinent {
 				out.push((PolyRef { tile_key: ntk, poly1: ex.dst_poly }, wa, wb, false, false, None));
 			}
 		}
+
+		// All three sources of surface edges obey the same reviewed boundaries.
+		let a = rt.poly_centroids[pi];
+		out.retain(|(v, ..)| {
+			let b = self.tiles[&v.tile_key].poly_centroids[v.poly1 as usize - 1];
+			if reverse {
+				!crate::cuts::blocked(&self.cuts, b, a)
+			} else {
+				!crate::cuts::blocked(&self.cuts, a, b)
+			}
+		});
 
 		// 4. Off-mesh links (forward from `u`, or reverse arriving at `u`, matching `LocalAStar.lua`).
 		let om_map = if reverse { &self.offmesh_to } else { &self.offmesh_from };
@@ -2506,6 +2519,7 @@ mod tests {
 		let mut tiles = FxHashMap::default();
 		tiles.insert(tk, rt);
 		let cont = LoadedContinent {
+			cuts: Vec::new(),
 			map_id: 1,
 			orig_wx: 0.0,
 			orig_wy: 0.0,

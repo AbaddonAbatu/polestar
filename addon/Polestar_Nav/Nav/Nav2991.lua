@@ -22,6 +22,10 @@ PolestarPathData[2991] = {
 	ny = 9,
 	cells = 128,
 	swim = 3.000000,
+	cuts = {
+	},
+	stepFloors = {
+	},
 	hubs = {},
 	zone = {
 		[1] = "nZ///////////////+",

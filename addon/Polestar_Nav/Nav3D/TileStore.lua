@@ -1265,6 +1265,43 @@ function TileStore.EnsurePart(map, D)
 	return true
 end
 
+-- Keep through traffic away from exposed sentries. Paths into or out of
+-- a guarded destination can still use the penalized approach.
+function TileStore.GuardCrossing(guards, prof, x, y, X, Y, pad, from, to)
+	if not guards or not prof then return false end
+	for i = 1, #guards do
+		local d = guards[i]
+		local r = d[3] + pad
+		local through = not from or ((from.x-d[1])^2 + (from.y-d[2])^2 >= r*r
+			and (to.x-d[1])^2 + (to.y-d[2])^2 >= r*r)
+		if through and prof ~= d[4] and math.min(x, X)-r < d[1] and math.max(x, X)+r > d[1]
+			and math.min(y, Y)-r < d[2] and math.max(y, Y)+r > d[2] then
+			local dx, dy = X-x, Y-y
+			local t = math.max(0, math.min(1,((d[1]-x)*dx+(d[2]-y)*dy)/math.max(1e-8, dx*dx+dy*dy)))
+			if (x+t*dx-d[1])^2 + (y+t*dy-d[2])^2 < r*r then return true end
+		end
+	end
+	return false
+end
+
+-- Segment intersection in world yards. A face blocks the climb only.
+function TileStore.CutBlocked(cuts, x, y, z, X, Y, Z)
+	if not cuts then return false end
+	for i = 1, #cuts do
+		local c = cuts[i]
+		if (not z or not Z or (z >= c[5] and z <= c[6] and Z >= c[5] and Z <= c[6] and (c[7] or Z - z > .5))) then
+			local ax, ay, bx, by = c[1], c[2], c[3], c[4]
+			local s = (bx-ax)*(y-ay) - (by-ay)*(x-ax)
+			local t = (bx-ax)*(Y-ay) - (by-ay)*(X-ax)
+			if s*t <= 0 and (s ~= 0 or t ~= 0)
+				and ((X-x)*(ay-y) - (Y-y)*(ax-x))*((X-x)*(by-y) - (Y-y)*(bx-x)) <= 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function TileStore.InitMap(map, D)
 	if not D or D.format ~= 6 then
 		return nil
@@ -1300,6 +1337,30 @@ function TileStore.InitMap(map, D)
 		trail = nil,
 		trailMemo = nil,
 	}
+	-- Only the reviewed wide sentry disks need a segment test in addition
+	-- to ordinary town pricing. A passage must stay usable in either direction.
+	for _, hub in ipairs(D.hubs or {}) do
+		if not hub.passage then
+			for _, disk in ipairs(hub.disks) do
+				if disk[4] then
+					st.guards = st.guards or {}
+					st.guards[#st.guards+1] = {disk[1], disk[2], disk[4], hub.side}
+				end
+			end
+		end
+	end
+	st.cuts = {}
+	for _, c in ipairs(D.cuts or {}) do
+		local x, y = TileStore.WorldToTile(st, c[1], c[2])
+		local X, Y = TileStore.WorldToTile(st, c[3], c[4])
+		for tx = math.min(x, X)-1, math.max(x, X)+1 do
+			for ty = math.min(y, Y)-1, math.max(y, Y)+1 do
+				local k = tileKey(tx, ty)
+				local list = st.cuts[k] or {}
+				list[#list+1], st.cuts[k] = c, list
+			end
+		end
+	end
 	states[map] = st
 	return st
 end

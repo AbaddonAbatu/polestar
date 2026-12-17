@@ -144,6 +144,12 @@ fn sample_grid_entry(tile: &Tile, i: i64, j: i64, wz: f64) -> Option<usize> {
 	best.map(|b| b.1)
 }
 
+// Through traffic needs extra room around the exposed Ashenvale sentries.
+// Keep the post's actual boundary for reporting and destinations inside it.
+pub fn sentry_clearance(hub: &Hub, disk: &[f64]) -> Option<f64> {
+	(!hub.passage && matches!((hub.id.as_str().unwrap_or_default(), disk[0], disk[1]), ("alliance-maestras-post", 3223.5, 229.0) | ("alliance-astranaar", 2851.5, -343.0))).then_some(200.)
+}
+
 fn read_json_file(path: &Path) -> Result<Value, String> {
 	serde_json::from_slice(&std::fs::read(path).map_err(|e| format!("overlay: {}: {e}", path.display()))?).map_err(|e| format!("overlay: {}: {e}", path.display()))
 }
@@ -175,7 +181,7 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 	let zone_of_fn = areas_tbl.as_ref().map(|a| a.zone_of(&zones_json));
 
 	// Load hubs and roads from layers_dir.
-	let (roads_dir, hubs): (Option<std::path::PathBuf>, Vec<Hub>) = match inputs.layers_dir {
+	let (roads_dir, mut hubs): (Option<std::path::PathBuf>, Vec<Hub>) = match inputs.layers_dir {
 		Some(ldir) if ldir.is_dir() => {
 			let gl = read_layers(ldir)?;
 			(Some(gl.roads), gl.hubs.get(&map_id).cloned().unwrap_or_default())
@@ -252,6 +258,14 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 		FxHashMap::default()
 	};
 
+	// Older layer snapshots predate the road exemptions in hub-passages.json.
+	for passage in forge_nav::hubs::passages().iter().filter(|p| p.map == map_id) {
+		for hub in &mut hubs {
+			if hub.side == passage.side && hub.disks.iter().any(|d| forge_nav::hubs::road_crosses(&passage.road, d)) {
+				hub.passage = true;
+			}
+		}
+	}
 	// Pre-extract non-passage hostile hub disks for fast per-polygon lookup.
 	struct HubDisk {
 		wx: f64,
@@ -271,7 +285,7 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 		};
 		for d in &h.disks {
 			if d[0].is_finite() && d[1].is_finite() && d[2].is_finite() && d[2] > 0.0 {
-				hub_disks.push(HubDisk { wx: d[0], wy: d[1], r2: d[2] * d[2], bit });
+				hub_disks.push(HubDisk { wx: d[0], wy: d[1], r2: sentry_clearance(h, d).unwrap_or(d[2]).powi(2), bit });
 			}
 		}
 	}

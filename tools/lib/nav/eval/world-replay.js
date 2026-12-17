@@ -17,9 +17,8 @@ const worldGrid = require('./world-grid');
 function bootstrap() {
 	const zones = require('../../../../data/forever/zones.json');
 	const frames = require('../../../../data/forever/map-frames.json').forever;
-	const pack = require('../../../../addon/Polestar_Nav/PACK.json');
-	const packBuild = (pack.grid && pack.grid.build) || pack.clientBuild || '1.60.1.70532';
-	const before = ['stub.walkMaps={}', 'stub.clientBuild=' + luaLiteral(packBuild.split('.').pop())];
+	const { grid } = require('../../../../addon/Polestar_Nav/PACK.json');
+	const before = ['stub.walkMaps={}', 'stub.clientBuild=' + luaLiteral(grid.build.split('.').pop())];
 	for (const [k, frame] of Object.entries(frames)) {
 		const z = zones[k];
 		if (!z) continue;
@@ -147,9 +146,7 @@ function main(args) {
 	assert.equal(positionals.length, 1, 'expected a terrain case file');
 	assert(!v.grid || v.motion, '--grid requires --motion');
 	const { cases, summary } = JSON.parse(fs.readFileSync(positionals[0], 'utf8'));
-	const pack = require('../../../../addon/Polestar_Nav/PACK.json');
-	const packBuild = (pack.grid && pack.grid.build) || pack.clientBuild || '1.60.1.70532';
-	if (summary?.build) assert.equal(summary.build, packBuild, 'terrain case build');
+	if (summary?.build) assert.equal(summary.build, require('../../../../addon/Polestar_Nav/PACK.json').grid.build, 'terrain case build');
 	const parts = Number(v.parts ?? 1),
 		index = Number(v.index ?? 0),
 		limit = Number(v.limit ?? cases.length);

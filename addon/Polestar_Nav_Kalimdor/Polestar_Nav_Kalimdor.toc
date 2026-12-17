@@ -2,25 +2,25 @@
 ## Title: Polestar Nav (Kalimdor)
 ## Notes: 3D walking maps of Kalimdor for Polestar's arrow, compiled from 3D navigation meshes and game client data. Loaded on demand on that continent.
 ## Title-deDE: Polestar Navigation (Kalimdor)
-## Notes-deDE: Laufkarten von Kalimdor für Polestars Pfeil, aus Leffes Navigationskarten. Wird auf diesem Kontinent bei Bedarf geladen.
+## Notes-deDE: Laufkarten von Kalimdor für Polestars Pfeil, aus Sefus 3D-Navigationsnetzen und Spieldaten. Wird auf diesem Kontinent bei Bedarf geladen.
 ## Title-esES: Polestar: navegación (Kalimdor)
-## Notes-esES: Mapas a pie de Kalimdor para la flecha de Polestar, a partir de los mapas de navegación de Leffe. Se carga bajo demanda en ese continente.
+## Notes-esES: Mapas a pie de Kalimdor para la flecha de Polestar, a partir de las mallas de navegación 3D de Sefu y los datos del juego. Se carga bajo demanda en ese continente.
 ## Title-esMX: Polestar: navegación (Kalimdor)
-## Notes-esMX: Mapas a pie de Kalimdor para la flecha de Polestar, a partir de los mapas de navegación de Leffe. Se carga bajo demanda en ese continente.
+## Notes-esMX: Mapas a pie de Kalimdor para la flecha de Polestar, a partir de las mallas de navegación 3D de Sefu y los datos del juego. Se carga bajo demanda en ese continente.
 ## Title-frFR: Polestar : navigation (Kalimdor)
-## Notes-frFR: Cartes de marche de Kalimdor pour la flèche de Polestar, tirées des cartes de navigation de Leffe. Chargé à la demande sur ce continent.
+## Notes-frFR: Cartes de marche de Kalimdor pour la flèche de Polestar, tirées des maillages de navigation 3D de Sefu et des données du jeu. Chargé à la demande sur ce continent.
 ## Title-koKR: Polestar 길찾기 (칼림도어)
-## Notes-koKR: Polestar 화살표용 칼림도어 도보 지도. Leffe의 길찾기 지도에서 만들었습니다. 그 대륙에서 필요할 때 불러옵니다.
+## Notes-koKR: Polestar 화살표용 칼림도어 도보 지도. Sefu의 3D 내비게이션 메시와 게임 데이터로 만들었습니다. 그 대륙에서 필요할 때 불러옵니다.
 ## Title-ptBR: Polestar: navegação (Kalimdor)
-## Notes-ptBR: Mapas a pé de Kalimdor para a seta do Polestar, a partir dos mapas de navegação do Leffe. Carregado sob demanda nesse continente.
+## Notes-ptBR: Mapas a pé de Kalimdor para a seta do Polestar, a partir das malhas de navegação 3D de Sefu e dos dados do jogo. Carregado sob demanda nesse continente.
 ## Title-ruRU: Polestar: навигация (Калимдор)
-## Notes-ruRU: Пешие карты Калимдора для стрелки Polestar, из навигационных карт Leffe. Загружается по требованию на этом континенте.
+## Notes-ruRU: Пешие карты Калимдора для стрелки Polestar, на основе трёхмерных навигационных сеток Sefu и игровых данных. Загружается по требованию на этом континенте.
 ## Title-zhCN: Polestar 导航（卡利姆多）
-## Notes-zhCN: Polestar 箭头使用的卡利姆多步行地图，来自 Leffe 的导航地图。在该大陆上按需加载。
+## Notes-zhCN: Polestar 箭头使用的卡利姆多步行地图，根据 Sefu 的三维导航网格和游戏数据制作。在该大陆上按需加载。
 ## Title-zhTW: Polestar 導航（卡林多）
-## Notes-zhTW: Polestar 箭頭使用的卡林多步行地圖，來自 Leffe 的導航地圖。在該大陸上按需載入。
+## Notes-zhTW: Polestar 箭頭使用的卡林多步行地圖，根據 Sefu 的三維導航網格和遊戲資料製作。在該大陸上按需載入。
 ## Author: Polestar; 3D navigation meshes: Sefu (Swiftpath, GPL-3.0)
-## Version: 0.5.0
+## Version: 0.5.0.3
 ## Category: Polestar
 ## Group: Polestar
 ## LoadOnDemand: 1

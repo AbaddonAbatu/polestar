@@ -545,7 +545,7 @@ local function hubBoxOf(hub)
 	if disks then
 		for i = 1, #disks do
 			local d = disks[i]
-			local dx, dy, r = d[1], d[2], d[3]
+			local dx, dy, r = d[1], d[2], d[4] or d[3]
 			if dx - r < x0 then x0 = dx - r end
 			if dy - r < y0 then y0 = dy - r end
 			if dx + r > x1 then x1 = dx + r end
@@ -630,7 +630,7 @@ local function passesNearHub(points, disks, box)
 			if bx0 <= sx1 and bx1 >= sx0 and by0 <= sy1 and by1 >= sy0 then
 				for j = 1, #disks do
 					local d = disks[j]
-					if distToSeg(a, b, d[1], d[2]) <= d[3] + AVOID_NEAR then
+					if distToSeg(a, b, d[1], d[2]) <= (d[4] or d[3]) + AVOID_NEAR then
 						return true
 					end
 				end

@@ -16,7 +16,7 @@ local Funnel = ns.Nav3DFunnel
 
 local SIDE_DTX = TileStore.SIDE_DTX
 local SIDE_DTY = TileStore.SIDE_DTY
-local CHECK_CADENCE = 12
+local CHECK_CADENCE = 4
 local LOCAL_ESCALATE_EXP = 12000
 local SAFE_FALL = 14.57
 local FALL_COMFORT_FREE = 5.0
@@ -414,6 +414,13 @@ end
 
 -- Relax a single neighbor transition into `vTile, vPoly`. Zero allocations, shallow stack!
 local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, stepCost)
+	local cuts = ctx.st.cuts[ctx.uTile.key]
+	if cuts then
+		local x, y, z = Spatial.PolyCentroid(ctx.uTile, ctx.uPoly)
+		local X, Y, Z = Spatial.PolyCentroid(vTile, vPoly)
+		if ctx.reverse then x, y, z, X, Y, Z = X, Y, Z, x, y, z end
+		if TileStore.CutBlocked(cuts, x, y, z, X, Y, Z) then return end
+	end
 	if ctx.policyCheck and stepPolicyBlocked(ctx, ctx.uTile, ctx.uPoly, vPoly, ctx.ux, ctx.uy, vx, vy) then
 		return
 	end
@@ -428,6 +435,9 @@ local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, st
 	local stVal = stamp[vSlot]
 
 	local vId = vSeq * 8192 + vPoly
+	if ctx.st.guards and ctx.profile and TileStore.GuardCrossing(ctx.st.guards,ctx.profile, ctx.ux, ctx.uy, vx, vy, 5) then
+		stepCost = stepCost + 100 * stepLen
+	end
 	local newG = ctx.uG + stepCost
 	local newY = ctx.uY + stepLen
 
