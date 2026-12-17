@@ -22932,6 +22932,19 @@
 		},
 		"note": "The Goddess Provides counts two casts, Elune's Light and Shadowmeld; the merged data had no objective, so the guide's accept and hand-in at Shanda stood with nothing between them. The game credits the casts by script, so they are event lines."
 	},
+	"91610": {
+		"set": {
+			"skill": 356,
+			"skillLevel": 1
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6722 (TadusPro, 0.5.0.3): on a level 45+ Horde character with Home on the Range (91488) completed and without Fishing, Kurll (3621) in Valormok did not offer Winter Frontier Fishery (91610)"
+			}
+		],
+		"note": "Winter Frontier Fishery (91610, Kurll in Valormok) requires Apprentice Fishing (skill 356, rank 1). The quest data lacked a skill gate, so QuestDB and Lookup treated the quest as open to characters without Fishing (#6722)."
+	},
 	"91697": {
 		"set": {
 			"objectives": [
