@@ -1090,7 +1090,7 @@ fn target_list_names_the_step_s_npcs_when_it_has_no_mob_with_the_npc_mark_and_th
 	"#,
 		"SLASH_PING1 = \"/ping\"",
 	);
-	let npc_mark = "/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1";
+	let npc_mark = "/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1";
 	assert_eq!(
 		out[0],
 		json!([
@@ -1456,7 +1456,7 @@ fn target_list_a_step_s_npc_and_while_you_re_here_mobs_each_row_with_its_own_kin
 		),
 		"SLASH_PING1 = \"/ping\"",
 	);
-	let npc_mark = "/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1";
+	let npc_mark = "/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1";
 	assert_eq!(
 		out[0],
 		json!([
@@ -1511,8 +1511,8 @@ fn target_list_folded_a_step_s_npc_and_a_while_you_re_here_mob_mark_and_advance_
 		emit({ kinds, r:GetAttribute("macrotext") })
 	"#
 	));
-	assert_eq!(out[0], json!([1, format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] ~2\n/tm [@target,noharm,nodead] !1")]), "the mob's line first, then the NPC's on a friendly target alone");
-	assert_eq!(out[1], json!([["mob"], format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] ~3\n/tm [@target,noharm,nodead] !1")]), "the hostile result advances the mob's cycle, not the NPC's mark");
+	assert_eq!(out[0], json!([1, format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] ~2\n/tm [exists,noharm,nodead] !1")]), "the mob's line first, then the NPC's on a friendly target alone");
+	assert_eq!(out[1], json!([["mob"], format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] ~3\n/tm [exists,noharm,nodead] !1")]), "the hostile result advances the mob's cycle, not the NPC's mark");
 }
 
 #[test]
@@ -1530,8 +1530,8 @@ fn target_list_folded_a_step_s_npc_and_a_while_you_re_here_mob_a_friendly_result
 		emit({ kinds, r:GetAttribute("macrotext") })
 	"#
 	));
-	assert_eq!(out[0], format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] !8\n/tm [@target,noharm,nodead] ~1"));
-	assert_eq!(out[1], json!([["npc"], format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] !8\n/tm [@target,noharm,nodead] ~2")]));
+	assert_eq!(out[0], format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] !8\n/tm [exists,noharm,nodead] ~1"));
+	assert_eq!(out[1], json!([["npc"], format!("{MIXED_NAMES}\n/tm [@target,harm,nodead] !8\n/tm [exists,noharm,nodead] ~2")]));
 }
 
 #[test]
@@ -1639,7 +1639,7 @@ fn target_list_a_name_that_turns_from_an_npc_goal_into_a_kill_takes_the_mob_s_ma
 	assert_eq!(
 		out[0],
 		json!([
-			"/cleartarget [nocombat][dead]\n/targetexact Same Name\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1",
+			"/cleartarget [nocombat][dead]\n/targetexact Same Name\n/cleartarget [dead]\n/ping [@target]\n/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1",
 			["Same Name", "success", "textDim", false]
 		])
 	);
@@ -1924,7 +1924,7 @@ fn target_list_rows_mark_by_default_a_skull_on_a_mob_and_a_star_on_an_npc_and_pi
 		"SLASH_PING1 = \"/ping\"",
 	);
 	let skull = "/tm [@target,harm,nodead] !8";
-	let star = "/tm [@target,exists,nodead,nocombat][@target,noharm,nodead] !1";
+	let star = "/tm [@target,exists,nodead,nocombat][exists,noharm,nodead] !1";
 	assert_eq!(out[0][0], json!(true), "mark on by default");
 	assert_eq!(out[0][1], json!(false), "Ping what they target is off by default");
 	assert_eq!(out[0][2], json!([format!("{VERMIN}\n{skull}")]), "the mob's row with the skull, no ping on the left click");
@@ -2626,4 +2626,97 @@ fn target_list_kill_and_collect_pair_shows_multi_badge_and_arrow_first_stays_lea
 		json!([["Sentinel Tysha Moonblade", ""], ["Magram Windchaser", "×2 · Centaur Ear + Carved Centaur Totem"],]),
 		"the arrow's NPC goal stays ahead of later-goal shared mobs"
 	);
+}
+
+#[test]
+fn target_list_ignores_player_controlled_hunter_pets_for_close_highlight_and_portrait_6168() {
+	let out = run(r#"
+		function UnitPlayerControlled(u)
+			local info = q.units[u]
+			return info and info.controlled or false
+		end
+		q.step({
+			{ t = "collect", item = 253597, itemName = "Lowlands Galestrider Tenderloin",
+				fromNpcs = { { npc = 251707, npcName = "Ornery Galestrider" } } },
+		})
+		q.units.nameplate1 = { name = "Ornery Galestrider", controlled = true }
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+		stub.runTimers()
+		local petClose = B.rows[1].Near:IsShown()
+		q.units.nameplate1 = { name = "Ornery Galestrider", controlled = false }
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+		stub.runTimers()
+		local wildClose = B.rows[1].Near:IsShown()
+		emit({ petClose = petClose, wildClose = wildClose })
+	"#);
+	assert_eq!(out[0], json!({ "petClose": false, "wildClose": true }));
+}
+
+#[test]
+fn target_list_and_button_target_mobs_that_raise_a_talk_objective_6586() {
+	let out = run(r#"
+		set("guideNameTarget", true)
+		set("targetRows", 6)
+		Polestar.QuestDB.GetObjectiveRaisers = function(quest, oi)
+			if quest == 5211 and oi == 1 then
+				return {
+					{ id = 8530, name = "Cannibal Ghoul" },
+					{ id = 8531, name = "Gibbering Ghoul" },
+					{ id = 8532, name = "Diseased Flayer" },
+				}
+			end
+		end
+		local spawns = { [8530] = { 36.2, 25.9 }, [8531] = { 52.7, 54.8 }, [8532] = { 68.2, 38.4 } }
+		Polestar.QuestDB.EachSpawn = function(id, fn, st)
+			local s = spawns[id]
+			if s then fn(st, id, 9000, nil, s[1], s[2]) end
+		end
+		q.player.c, q.player.wx, q.player.wy = Polestar.Compat.MapToWorld(9000, 52.3, 58.2)
+		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = 1 } end
+		local talk = { t = "talk", quest = 5211, npc = 11064, npcName = "Darrowshire Spirit", oi = 1 }
+		q.step({ talk })
+		local rawNames, rawVerbs = B.TargetNames()
+		local names, verbs = {}, {}
+		for i, n in ipairs(rawNames) do names[i], verbs[i] = n, rawVerbs[i] end
+		local actKind, actNames = B.StepAction()
+		local actFirst = actNames and actNames[1] or false
+		local gMacro, gName, gKind = B.GuideNameMacro(talk, talk)
+		local rNames = {}
+		for i, r in ipairs(rows()) do rNames[i] = r[1] end
+		local acc = {}
+		for i, n in ipairs(B.AccountTargetNames()) do acc[i] = n end
+
+		-- Without QuestDB, an aimed talk paired with optional kill goals for the same quest skips to the kills.
+		Polestar.QuestDB.GetObjectiveRaisers = nil
+		q.step({
+			talk,
+			{ t = "kill", quest = 5211, npc = 8530, target = "Cannibal Ghoul", optional = true },
+			{ t = "kill", quest = 5211, npc = 8531, target = "Gibbering Ghoul", optional = true },
+		})
+		local noDbNames = {}
+		for i, n in ipairs(B.TargetNames()) do noDbNames[i] = n end
+
+		emit({
+			names = names,
+			verbs = verbs,
+			rows = rNames,
+			acc = acc,
+			actKind = actKind,
+			actFirst = actFirst,
+			gName = gName,
+			gKind = gKind,
+			gKill = gMacro and gMacro:find("[noharm]", 1, true) ~= nil or false,
+			noDbNames = noDbNames,
+		})
+	"#);
+	assert_eq!(out[0]["names"], json!(["Gibbering Ghoul", "Diseased Flayer", "Cannibal Ghoul"]), "nearest raiser mob first, never Darrowshire Spirit");
+	assert_eq!(out[0]["verbs"], json!(["kill", "kill", "kill"]));
+	assert_eq!(out[0]["rows"], json!(["Gibbering Ghoul", "Diseased Flayer", "Cannibal Ghoul"]));
+	assert_eq!(out[0]["acc"], json!(["Gibbering Ghoul", "Diseased Flayer", "Cannibal Ghoul"]));
+	assert_eq!(out[0]["actKind"], json!("target"));
+	assert_eq!(out[0]["actFirst"], json!("Gibbering Ghoul"));
+	assert_eq!(out[0]["gName"], json!("Gibbering Ghoul"));
+	assert_eq!(out[0]["gKind"], json!("mob"));
+	assert_eq!(out[0]["gKill"], json!(true));
+	assert_eq!(out[0]["noDbNames"], json!(["Cannibal Ghoul", "Gibbering Ghoul"]), "even without QuestDB, optional kills for the same quest lead");
 }

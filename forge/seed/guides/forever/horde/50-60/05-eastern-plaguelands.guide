@@ -87,7 +87,7 @@ step Mulgris Deepriver
 
 step Mulgris Deepriver
   zone Western Plaguelands
-  tip Ride east past Dalson's Tears to the Writhing Haunt farmhouse: Mulgris waits inside, and his bears roam the hills north and east of it. Leave Cauldron Lord Razarch (56) until after Andorhal.
+  tip Ride east past Dalson's Tears to the Writhing Haunt farmhouse: Mulgris waits inside, and his bears roam the hills north and east of it.
   accept 4985                         -- Inside
 
 step Diseased Grizzlies
@@ -99,6 +99,13 @@ step Mulgris Deepriver
   zone Western Plaguelands
   turnin 4985                         -- Inside
   accept 4987                         -- Mulgris Deepriver: Glyphed Oaken Branch, for Nara Wildmane in Thunder Bluff later in this guide
+
+step Target: Writhing Haunt
+  zone Western Plaguelands
+  tip Just outside the Writhing Haunt farmhouse: Cauldron Lord Razarch (56) guards the cauldron.
+  collect 13197 quest 5233.1 @52.9,66.1 map 1422
+  turnin 5233
+  accept 5234                         -- from the cauldron, for Shadow Priestess Vandis at the Bulwark
 
 # ---------------------------------------------------------------- Sorrow Hill, Darrowshire and Andorhal (one visit)
 
@@ -175,13 +182,6 @@ step Counting Out Time
 step Chromie
   zone Western Plaguelands
   turnin 4972                         -- Upstairs
-
-step Target: Writhing Haunt
-  zone Western Plaguelands
-  tip Ride just east from Andorhal to the Writhing Haunt cauldron: Cauldron Lord Razarch (56) guards it.
-  collect 13197 quest 5233.1 @52.9,66.1 map 1422
-  turnin 5233
-  accept 5234                         -- from the cauldron, for Shadow Priestess Vandis at the Bulwark
 
 step The Bulwark
   zone Tirisfal Glades
@@ -311,6 +311,13 @@ step Terrordale: Plague Termites
   collect 12841 x10 optional -- Invader's Scourgestone: Terrordale's undead drop them while you wear the Argent Dawn Commission (optional)
   note Take the termites west to the Bulwark and clear Kirsta's Scarlets now so you hit 56+ before Plaguewood and Mercutio.
 
+step Augustus the Touched
+  zone Eastern Plaguelands
+  tip Before riding west out of Terrordale: Augustus sits inside Egan's hut, and his receipt book lies upstairs in the inn across the road.
+  accept 6164                         -- Augustus, inside
+  collect 15884 quest 6164 @17.4,31.1 -- Upstairs
+  turnin 6164                         -- Augustus, inside
+
 # ---------------------------------------------------------------- Western Plaguelands: Kirsta & Northridge
 
 step Kirsta Deepshadow
@@ -438,13 +445,6 @@ step Artist Renfray
   tip Ride south-west across the river and lake to Caer Darrow: Artist Renfray stands outside the south gate of the island.
   turnin 5846                         -- Artist Renfray
 
-step Augustus the Touched
-  zone Eastern Plaguelands
-  tip Swing north-east back past Terrordale on your final ride west: Augustus sits inside Egan's hut, and his receipt book lies upstairs in the inn across the road.
-  accept 6164                         -- Augustus, inside
-  collect 15884 quest 6164 @17.4,31.1 -- Upstairs
-  turnin 6164                         -- Augustus, inside
-
 step Target: Gahrron's Withering
   when onquest 5235
   zone Western Plaguelands
@@ -476,6 +476,14 @@ step Apothecary Dithers
   turnin 964                          -- Apothecary Dithers
 
 # ---------------------------------------------------------------- Orgrimmar & Thunder Bluff
+
+step Cenarion Emissary Blackhoof
+  when level>=54
+  when !onquest 8276
+  when !turnedin 8276
+  zone Orgrimmar
+  tip Hearth to Orgrimmar from the Bulwark: the Hearthstone is still bound there from the previous guide's Orgrimmar stop (Mages teleport). Cenarion Emissary Blackhoof stands in the Valley of Strength.
+  accept 8276                         -- Cenarion Emissary Blackhoof, Valley of Strength: keep it for Silithus
 
 step Class trainer
   only Warrior,Hunter,Rogue,Priest,Shaman,Mage,Warlock
@@ -565,6 +573,7 @@ step Jediga: Andron's Payment
 step A Final Blow
   zone Felwood
   tip Ride west out of Azshara into Felwood and north to Jaedenar's Shadow Hold. Moora, Salia and Shadow Lord Fel'dan (57) wait at the back of Shadow Hold, the cave in Jaedenar's north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The Shadow Hold cultists also occasionally drop the Blood Red Key (about once in thirty kills, optional) for Arko'narin's rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a Cenarion Beacon, which Maybess Riverbreeze hands out on request once Cleansing Felwood is done: without one, the shards are not there to get.
+  goto 35.12,60.09 map 1448 "Shadow Hold"
   kill 9861 quest 5242.1              -- Below ground
   kill 9860 quest 5242.2              -- Below ground
   collect 13207 quest 5242.3          -- Below ground
@@ -605,6 +614,7 @@ step Rakaiah
   when onquest 5204
   zone Felwood
   tip Ride north back into Jaedenar and Shadow Hold for Rakaiah (56), then turn in at the Remains of Trey Lightforge right beside her and take the follow-up for Jessir.
+  goto 35.12,60.09 map 1448 "Shadow Hold"
   kill 9518 quest 5204.1              -- Rakaiah
   turnin 5204                         -- Remains of Trey Lightforge
   accept 5385
@@ -626,15 +636,17 @@ step Fly to Everlook
 
 step Felnok Steelspring
   zone Winterspring
-  tip In Everlook, Felnok Steelspring takes Tinkee's letter and sends you for Chillwind Horns beside Lake Kel'Theril.
+  tip In Everlook, Felnok Steelspring takes Tinkee's letter and sends you for Chillwind Horns beside Lake Kel'Theril. Also take Shroud of the Winter Wilds from Evie Whirlbrew right in town — it rewards three Potions of Winterspring Shrouding so you can ride past the elite demons in Darkwhisper Gorge into Mount Hyjal next.
   turnin 4808                         -- Felnok Steelspring
   accept 4809
+  accept 92859                        -- Evie Whirlbrew: Shroud of the Winter Wilds
 
 step Chillwind chimaeras
-  when onquest 4809
+  when onquest 4809,92859
   zone Winterspring
-  tip The Fledgling Chillwinds (53-55) roam the hills beside Lake Kel'Theril, just east of Donova. Stay clear of Mazthoril's cave: its blue dragonkin are elite.
+  tip The Fledgling Chillwinds (53-55) roam the hills beside Lake Kel'Theril, just east of Donova, and drop both Felnok's Chillwind Horns and Evie's Chillwind Chimaera Fur. Stay clear of Mazthoril's cave: its blue dragonkin are elite.
   collect 12444 quest 4809 npc 7447 @33.8,44.6 map 1452
+  collect 281241 x5 quest 92859.1 npc 7447 @33.8,44.6 map 1452 -- Chillwind Chimaera Fur
 
 step Rilan Howard
   zone Winterspring
@@ -656,8 +668,16 @@ step Pristine Yeti Horns
   tip Ride south past Everlook to the yeti hills south-east of town for Umi's horns. Only Matriarchs and Patriarchs drop horns, and the Patriarchs reach 58: pull them one at a time.
   collect 12367 quest 977             -- Below ground
 
+step Winterspring Owls
+  when onquest 92859
+  zone Winterspring
+  tip On the ride back north toward Everlook, kill Winterspring Owls west of town for Evie Whirlbrew's five Winterspring Owl Feathers.
+  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+
 step Everlook
   zone Winterspring
+  tip Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of Darkwhisper Gorge to ride past the elite demons into Mount Hyjal next.
   turnin 4809                         -- Felnok Steelspring
   turnin 977                          -- Umi Rumplesnicker
+  turnin 92859                        -- Evie Whirlbrew: Shroud of the Winter Wilds
   note Mount Hyjal is next (its road starts right here in Everlook), followed by the Felwood and Winterspring sweep (including Donova's Strange Sources) and Silithus.
