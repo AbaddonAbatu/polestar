@@ -3020,13 +3020,14 @@ fn every_page_keeps_the_layout_rules_at_defaults() {
 			["Profession guides"] = true,
 			-- Setup > General > Language (#3643): the one setting players look for under that name.
 			["Language"] = true,
-			-- Guide window > Compact > Compact: the mode's switch and its party line, on the tab of their own that
-			-- Super compact's section joins.
+			-- Guide window > Compact: Both modes' Party line, and Compact's own line (Then:), each a section of its
+			-- own beside Super compact's.
+			["Both modes"] = true,
 			["Compact"] = true,
 			-- Theme > Colour > Accent: the accent and Class colour, above the scheme's cards (the skins went to Skin).
 			["Accent"] = true }
-		-- Tabs whose rows all wait on a section switch that is off at defaults: Guide window > Compact, where each mode's
-		-- section switch (Compact, Super compact) turns the mode on and lights its rows.
+		-- Tabs whose rows are all off at defaults: Guide window > Compact, each mode's extras (the mode itself is picked
+		-- on the Layout tab's mode cards).
 		local ALL_OFF = { ["Guide window > Compact"] = true }
 		local bad, seen = {}, 0
 		for _, p in ipairs(O.Pages()) do
