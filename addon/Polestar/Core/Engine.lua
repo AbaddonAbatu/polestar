@@ -4963,17 +4963,18 @@ function Spots.repick(goal, c, px, py, moveOn)
 	local cap = not manual and Spots.cap(goal)
 	local lvl = goal.lvl
 	if cur and not c and not moveOn then return false end
-	if cur and not moveOn and Spots.busy(now) then return false end
-	local curD = cur and c and Spots.edge(goal, cur, c, px, py)
-	-- On another continent nothing is measurable: the spot holds (ranking by
-	-- list order alone would walk to the next spot at every poll).
-	if cur and not curD and not moveOn then return false end
 	if c and spread then
 		for _, s in ipairs(spots) do
 			local d = Spots.edge(goal, s, c, px, py)
 			if d and d <= reach then Spots.seen[s] = now end
 		end
 	end
+	local busy = exact and (UnitAffectingCombat and UnitAffectingCombat("player")) or (not exact and Spots.busy(now))
+	if cur and not moveOn and busy then return false end
+	local curD = cur and c and Spots.edge(goal, cur, c, px, py)
+	-- On another continent nothing is measurable: the spot holds (ranking by
+	-- list order alone would walk to the next spot at every poll).
+	if cur and not curD and not moveOn then return false end
 	if not moveOn and cur then
 		if Spots.pinned[goal] == cur then
 			if not (curD and curD <= reach) then return false end
@@ -14709,8 +14710,10 @@ Own.bgSkipped = setmetatable({}, { __mode = "k" })
 Own.bgWaitAt = setmetatable({}, { __mode = "k" })
 function Own.bgWait(tab)
 	if tab == tabs[activeIndex] or not guide then return end
-	-- Its flags as this evaluation found them (Own.bgRefs).
-	Own.bgRefSeen[tab] = Own.bgRefHash(tab, Own.bgNeeds(guide), computed or 0)
+	-- Its flags and skills as this evaluation found them (Own.bgRefs, Own.bgSkills).
+	local needs = Own.bgNeeds(guide)
+	Own.bgRefSeen[tab] = Own.bgRefHash(tab, needs, computed or 0)
+	Own.bgSkillSeen[tab] = Own.bgSkillHash(needs)
 	if not (computed and guide.steps[computed]) then return end
 	local at
 	for g, goal in ipairs(guide.steps[computed].goals) do
@@ -15010,18 +15013,26 @@ end
 -- changed is not what its guide reads; any other ask is a full pass, as ever.
 -- `preds`: the quests its predicates name, in a list (their flags are read
 -- apart from the log: Own.bgRefs).
+-- `skills`: the skill lines/names the guide reads (`when skill`, `profLine`,
+-- `skill`, `train`, `craft`, `learn`, `gather`, `sections`), checked in Own.bgRefs.
 -- `list`: the quests of `quests`, to walk them.
--- -> { quests = { [questID] = true }, list = { questID, ... }, preds = { questID, ... }, xp = bool, money = bool }
+-- -> { quests = { [questID] = true }, list = { questID, ... }, preds = { questID, ... }, skills = { id|name, ... }, xp = bool, money = bool }
 Own.bgNeedsOf = setmetatable({}, { __mode = "k" })
 function Own.bgNeeds(g)
 	local n = Own.bgNeedsOf[g]
 	if n then return n end
-	n = { quests = {}, list = {}, preds = {}, xp = false, money = false }
-	local seen = {}
+	n = { quests = {}, list = {}, preds = {}, skills = {}, xp = false, money = false }
+	local seen, seenSkill = {}, {}
 	local function flag(q)
 		if type(q) == "number" and not seen[q] then
 			seen[q] = true
 			n.preds[#n.preds + 1] = q
+		end
+	end
+	local function addSkill(sk)
+		if (type(sk) == "number" or (type(sk) == "string" and sk ~= "")) and not seenSkill[sk] then
+			seenSkill[sk] = true
+			n.skills[#n.skills + 1] = sk
 		end
 	end
 	-- The quests whose flags (done, in the log) a gate stands on: its own, its closedBy, parent and prerequisites
@@ -15043,8 +15054,15 @@ function Own.bgNeeds(g)
 		for _, p in ipairs(list) do
 			if p.k == "money" then n.money = true end
 			if p.k == "level" and p.frac then n.xp = true end
+			if p.k == "skill" then addSkill(p.skillLine or p.name) end
 			gate(p)
 		end
+	end
+	addSkill(g.skillLine)
+	for _, sl in ipairs(type(g.skillLines) == "table" and g.skillLines or NONE) do addSkill(sl) end
+	for _, sec in ipairs(type(g.sections) == "table" and g.sections or NONE) do
+		addSkill(sec.skillLine)
+		addSkill(sec.skill)
 	end
 	local needs = layoutOf(g).needs
 	for _, step in ipairs(g.steps) do
@@ -15056,6 +15074,16 @@ function Own.bgNeeds(g)
 				end
 				for _, by in ipairs(needs[goal.quest] or NONE) do flag(by) end
 			end
+			if goal.t == "skill" or goal.t == "train" or goal.t == "craft" or goal.t == "learn" or goal.untilSkill then
+				addSkill(goal.skillLine)
+				addSkill(goal.skill)
+			end
+			if type(goal.gather) == "table" then
+				addSkill(goal.gather.skillLine)
+				addSkill(goal.gather.skill)
+			end
+			addSkill(goal.profLine)
+			addSkill(goal.profName)
 			if goal.t == "accept" or goal.direct then gate({ parent = goal.parent, closedBy = goal.closedBy, preAll = goal.preAll, pre = goal.pre, crumbs = goal.crumbs }) end
 			if goal.t == "level" or goal.frac then n.xp = true end
 			if goal.money then n.money = true end
@@ -15121,8 +15149,28 @@ function Own.bgRefs(t, needs)
 	Own.bgRefSeen[t] = h
 	return true
 end
+Own.bgSkillSeen = setmetatable({}, { __mode = "k" })
+function Own.bgSkillHash(needs)
+	local C, h = Compat(), 0
+	local rankFn = C.GetSkillRank
+	if rankFn and #needs.skills > 0 then
+		for _, sk in ipairs(needs.skills) do
+			local r, m = rankFn(sk)
+			h = Own.foldHash(h, tonumber(r) or 0)
+			h = Own.foldHash(h, tonumber(m) or 0)
+		end
+	end
+	return h
+end
+function Own.bgSkills(t, needs)
+	if #needs.skills == 0 then return false end
+	local h = Own.bgSkillHash(needs)
+	if Own.bgSkillSeen[t] == h then return false end
+	Own.bgSkillSeen[t] = h
+	return true
+end
 
--- Whether a pass asked for by `kinds` alone ({ xp, money = true }, and the quest
+-- Whether a pass asked for by `kinds` alone ({ xp, money, skill = true }, and the quest
 -- log's lines) leaves the tab behind the active one as it is: nothing that
 -- moved is read by its guide. `structural`, `movedN`: Own.scanLogStruct's
 -- (the log's shape moved; how many of Own.logSnapTicked's quests had their
@@ -15133,7 +15181,8 @@ function Own.bgUnmoved(t, kinds, structural, movedN)
 	local needs = Own.bgNeeds(t.guide)
 	-- Read first: a pass that finds the tab moved anyway keeps them as they are now.
 	local flags = Own.bgRefs(t, needs)
-	if t.placing or structural or flags then return false end
+	local skills = kinds.skill and Own.bgSkills(t, needs) or false
+	if t.placing or structural or flags or skills then return false end
 	local ticked = Own.logSnapTicked
 	for i = 1, movedN do
 		if needs.quests[ticked[i]] then return false end
@@ -15172,10 +15221,10 @@ local function evaluate(now, fromFlush)
 	local kinds
 	if not loud then
 		kinds = Own.bgPass
-		kinds.xp, kinds.money = Own.bgKinds.xp, Own.bgKinds.money
+		kinds.xp, kinds.money, kinds.skill = Own.bgKinds.xp, Own.bgKinds.money, Own.bgKinds.skill
 	end
 	Own.bgLoud = false
-	Own.bgKinds.log, Own.bgKinds.xp, Own.bgKinds.money = nil, nil, nil
+	Own.bgKinds.log, Own.bgKinds.xp, Own.bgKinds.money, Own.bgKinds.skill = nil, nil, nil, nil
 	Own.evalMutated = false
 	refreshPlayer()
 	-- A safety net: the XP handler already goes loud on a level it has not seen.
@@ -15337,7 +15386,7 @@ flushWatch:SetScript("OnUpdate", ns.Safe(function(self)
 end))
 
 -- `kind`: what asked, when it is something only the tabs behind the active one that read it weigh
--- (Own.bgUnmoved): "log" (the quest log's lines), "xp", "money". A tick without one is a full pass for them.
+-- (Own.bgUnmoved): "log" (the quest log's lines), "xp", "money", "skill". A tick without one is a full pass for them.
 function Own.requestTickUpdate(kind)
 	if kind then Own.bgKinds[kind] = true else Own.bgLoud = true end
 	ns.NewMoment() -- a shared step view (Engine.GetStepView) is read again
@@ -23962,7 +24011,8 @@ function Own.stepNodeWants(stepIndex)
 	local step = guide and stepIndex and guide.steps[stepIndex]
 	local out = {}
 	for _, goal in ipairs(step and step.goals or {}) do
-		if goalApplies(goal) then
+		local line = Own.gatherLine(goal)
+		if (line == 186 or line == 182 or line == 356 or line == 393) and goalApplies(goal) then
 			local w = Own.nodeWant(goal)
 			if w then out[#out + 1] = w end
 		end
@@ -24230,12 +24280,21 @@ end
 for _, event in ipairs({
 	"QUEST_ACCEPTED", "QUEST_REMOVED",
 	"PLAYER_ENTERING_WORLD", -- the bags: Own.bagsChanged
-	-- skill / craft
-	"SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE",
+	-- craft
+	"TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE",
 	-- learn
 	"LEARNED_SPELL_IN_SKILL_LINE", "SPELLS_CHANGED", "NEW_RECIPE_LEARNED",
 }) do
 	ns.RegisterEvent(event, onUpdateEvent)
+end
+-- Skill-ups and training fire in bursts during gathering and crafting (#6729):
+-- keep the active tab current while only re-evaluating background tabs whose
+-- own read skills changed rank or cap.
+for _, event in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL" }) do
+	ns.RegisterEvent(event, function()
+		Own.nonTickDirty = true
+		Own.requestTickUpdate("skill")
+	end)
 end
 ns.RegisterEvent("QUEST_WATCH_UPDATE", function()
 	Own.logTicked = true
@@ -24328,10 +24387,10 @@ ns.On("QOL_HEARTH_CHANGED", onUpdateEvent)
 ns.On("TIMED_PULL", onUpdateEvent) -- a timed hand-in pulled forward or let go (Own.timedAim)
 
 -- New gear verdicts (equipment, spec, level, item data): `when upgrade`.
--- One for the bags is weighed through Own.bagsChanged (the verdicts read
--- them only once a guide asked for one: Own.upgradeAsked).
+-- Bags and weapon skills are weighed only once a guide has asked for one
+-- (Own.upgradeAsked), so skill-ups leave quiet background tabs skipped.
 ns.On("GEAR_UPDATED", function(what)
-	if what ~= "bags" or Own.upgradeAsked then requestUpdate() end
+	if (what ~= "bags" and what ~= "skills") or Own.upgradeAsked then requestUpdate() end
 end)
 
 -- Party progress (Quests/Party.lua): the group's wait holds the live step,

@@ -1420,9 +1420,11 @@ GF.Part(function(GF)
 
 	-- Measure a row at a width; returns its height.
 	local function measureRow(r, width)
-		-- The pill bar (r.psPillIcon, GuideFrameLayout): the glyph on the pill's middle, not its first line; back on
-		-- the first line when it goes. Super compact (r.psCheckMid, either bar): the tick box on the row's middle too.
+		-- The pill bar (r.psPillIcon, GuideFrameLayout): the glyph on the pill's middle, not its first line, and
+		-- PILL_PAD more room over and under the text, so it clears the rims; all back when it goes. Super compact
+		-- (r.psCheckMid, either bar): the tick box on the row's middle too.
 		local mid = r.psPillIcon
+		local pad = mid and GF.PILL_PAD or 0
 		if mid or r.psPillMid then
 			r.Icon:ClearAllPoints()
 			if mid then
@@ -1430,6 +1432,7 @@ GF.Part(function(GF)
 			else
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -GF.GlyphY())
 			end
+			r.Text:SetPoint("TOPLEFT", r, "TOPLEFT", TEXT_X, -4 - ROW_PAD - pad)
 			r.psPillMid = mid
 		end
 		local checkMid = mid or r.psCheckMid
@@ -1523,7 +1526,7 @@ GF.Part(function(GF)
 			r.Sub:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3 - (above == r.Text and extra or 0))
 			h = h + 3 + r.Sub:GetStringHeight()
 		end
-		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5))
+		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5)) + pad * 2
 	end
 
 	---------------------------------------------------------------------------

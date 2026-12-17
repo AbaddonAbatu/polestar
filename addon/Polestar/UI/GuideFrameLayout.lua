@@ -844,10 +844,25 @@ ns.UI.GuideFrame.Part(function(GF)
 			if W.SeasonalHat then b.Hat = W.SeasonalHat(b, b.Icon, glyph, rawget(b, "Hat")) end
 		end
 		local ground = badge and not GF.Transparent()
-		b.Ring:SetShown(ground)
+		-- The skin's say on the badge (GF.PillDress): its ring's colour and width, or a ring of its own.
+		local edge, drawn, rim
+		if ground or rawget(b, "psPillInfo") then edge, drawn, rim = GF.PillDress(b, ground, false, true, size, true) end
+		rim = rim or 1
+		if b.psRim ~= rim then
+			b.psRim = rim
+			b.Disc:ClearAllPoints()
+			b.Disc:SetPoint("TOPLEFT", b, "TOPLEFT", rim, -rim)
+			b.Disc:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -rim, rim)
+		end
+		b.Ring:SetShown(ground and not drawn)
 		b.Disc:SetShown(ground)
 		if ground then
-			W.Color(b.Ring, "accent", 0.95)
+			if edge then
+				W.Uncolor(b.Ring)
+				b.Ring:SetVertexColor(edge[1], edge[2], edge[3], 0.95)
+			else
+				W.Color(b.Ring, "accent", 0.95)
+			end
 			W.Color(b.Disc, "bg", 1)
 		end
 		if badge then
@@ -1018,15 +1033,18 @@ ns.UI.GuideFrame.Part(function(GF)
 			if k == "here" and GF.here:IsShown() then return place("here", GF.here, at, GF.LayoutHere(width), width) end
 			return at
 		end
-		-- The Journey and While you're here on their own ground (GF.PanelPill) stand PILL_GAP off the goal and the
-		-- part beyond them, as two goals' pills do: over the goal the gap follows them, under it it comes first.
+		-- The parts stand PILL_GAP off the goal, as two goals' pills do (plain text flush crowds the goal's ground),
+		-- and flush with each other (Jandro: a gap between While you're here and the Journey looked odd): under the
+		-- goal the gap goes before the first part shown (put's `below`, until one stands), over it after the last
+		-- line. The Transparent style draws no ground: its lines sit flush.
+		local gap = not GF.Transparent() and GF.PILL_GAP or 0
 		local function put(k, at, below)
-			local gap = (k == "here" or k == "journey") and GF.PanelPill() and GF.PILL_GAP or 0
-			if gap == 0 then return putPart(k, at) end
-			local from = below and at + gap or at
+			if not below then return putPart(k, at) end
+			local from = at + gap
 			local to = putPart(k, from)
 			if to == from then return at end
-			return below and to or to + gap
+			gap = 0
+			return to
 		end
 		fit.n = 0
 		local content = 0
@@ -1051,6 +1069,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				y = stack(list, y, UI.StepList.Layout(width, min(kept, limit) - outer - y))
 			end
 		elseif state == "steps" then
+			local over0 = y
 			for _, k in ipairs(over) do y = put(k, y) end
 			local cx = inset("card")
 			card:SetWidth(width - cx - room)
@@ -1063,6 +1082,8 @@ ns.UI.GuideFrame.Part(function(GF)
 				y = stack(f, y, f:GetHeight())
 				if cx > 0 then f:SetPoint("TOPLEFT", body, "TOPLEFT", cx, -(y - f:GetHeight())) end
 			end
+			-- The parts and lifted lines over the goal: a pill gap off its ground.
+			if y > over0 then y = y + gap end
 			fit.top = y
 			-- The card animates its own offset; keep its anchor's base in step.
 			if Anim.IsRunning(card, "offset") then
