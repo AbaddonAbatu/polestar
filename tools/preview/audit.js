@@ -45,7 +45,7 @@ const os = require('node:os');
 const path = require('node:path');
 const P = require('../commands/preview');
 const fit = require('./fit');
-const { resolve, readTGA } = require('./render');
+const { resolve, readTGA, readBLP } = require('./render');
 const { LuaPool } = require('../lib/luapool');
 const { ROOT } = require('../lib/paths');
 // The Share tab's profile in use and its two states, as the studio draws them.
@@ -280,12 +280,17 @@ function filesFor(look, surface) {
 // paint's mistakes). programOptions: buildProgram's options for it.
 function programOptions(look, surface, prelude, scale, layout, tabStyle) {
 	const missing = surface.needs ? `do local v = _G; for k in (${q(surface.needs)}):gmatch("[^.]+") do v = type(v) == "table" and v[k] or nil end; if v == nil then error(${q(`missing ${surface.needs}`)}, 0) end end\n` : '';
+	// Built-in looks superseded by Polestar_Skins (polestar, halo, hearth)
+	// auto-upgrade whenever Polestar_Skins is loaded. When a layout (Atlas)
+	// brings Polestar_Skins along, keep the requested built-in look itself so
+	// the audit checks it under that layout.
+	const direct = !look.addon && layout ? `if Polestar.Theme.SKIN_UPGRADE and Polestar.Theme.SKIN_UPGRADE[${q(look.id)}] then Polestar.Theme._testShowHidden = true end\n` : '';
 	return {
 		stubs: surface.stubs || ['stub_ui.lua'],
 		before: [P.panelBefore(surface, prelude), `dofile(${q(DRIVER)})`, `dofile(${q(AUDIT_LUA)})`].join('\n'),
 		addons: [...new Set([{ name: 'Polestar', files: filesFor(look, surface) }, ...(surface.addons || []), ...(look.addon ? [look.addon] : []), ...(layout ? [layout.addon] : [])])],
 		saved: { Polestar: savedFor(look, layout, tabStyle) },
-		script: `UIParent:SetScale(${scale})\n${surface.stubs ? '' : 'uistub.install()\n'}stub.login()\nstub.advance(1)\n${missing}${surface.script}\nstub.advance(1)\naudit.dump(${q(surface.key)}, ${scale})`,
+		script: `UIParent:SetScale(${scale})\n${surface.stubs ? '' : 'uistub.install()\n'}${direct}stub.login()\nstub.advance(1)\n${missing}${surface.script}\nstub.advance(1)\naudit.dump(${q(surface.key)}, ${scale})`,
 	};
 }
 
@@ -322,11 +327,12 @@ function tga(name) {
 	if (!tgas.has(name)) {
 		let file = null;
 		const other = /^addon:([\w-]+)\/(.+)$/.exec(name);
-		const sub = /^(Nav|Map)\/([\w-]+)$/.exec(name);
+		const sub = /^(Nav|Map|Zones)\/([\w-]+)$/.exec(name);
+		const isZone = sub && sub[1] === 'Zones';
 		if (other) file = path.join(ROOT, 'addon', other[1], other[2] + '.tga');
-		else if (sub) file = path.join(MEDIA, sub[1], sub[2] + '.tga');
+		else if (sub) file = path.join(MEDIA, sub[1], sub[2] + (isZone ? '.blp' : '.tga'));
 		else if (!/^fid:/.test(name)) file = path.join(MEDIA, 'UI', name + '.tga');
-		tgas.set(name, file && fs.existsSync(file) ? readTGA(file) : null);
+		tgas.set(name, file && fs.existsSync(file) ? (isZone ? readBLP(file) : readTGA(file)) : null);
 	}
 	return tgas.get(name);
 }
@@ -337,7 +343,7 @@ function textureName(p) {
 	if (typeof p === 'number' || /^\d+$/.test(String(p))) return null;
 	const m = /Polestar\\Media\\UI\\([\w-]+)$/.exec(p);
 	if (m) return m[1];
-	const sub = /Polestar\\Media\\(Nav|Map)\\([\w-]+)$/.exec(p);
+	const sub = /Polestar\\Media\\(Nav|Map|Zones)\\([\w-]+)$/.exec(p);
 	if (sub) return `${sub[1]}/${sub[2]}`;
 	const own = /AddOns\\((?!Polestar\\)[\w-]+)\\([\w\\-]+)$/.exec(p);
 	if (own) return `addon:${own[1]}/${own[2].replace(/\\/g, '/')}`;
@@ -578,11 +584,15 @@ function analyze(dump, surface, fonts) {
 		const rr = clipped(b, rects.get(root.id));
 		const ir = ink.inkRect;
 		if (ir.x < rr.x - 0.5 || ir.y < rr.y - 0.5 || ir.x + ir.w > rr.x + rr.w + 0.5 || ir.y + ir.h > rr.y + rr.h + 0.5) add('close', describe(b), "its mark crosses its window's edge");
+		// What is drawn of each: a frame that clips (a picture card's copy of the guide window, a scroll frame)
+		// hides the text past its edge, which then lies over nothing.
+		const mark = clipped(b, ir);
 		for (const s of texts) {
 			if (within(s, b) || rootOf(s) !== root) continue;
-			const t = fit.textInk(s, rects.get(s.id), scaleOf(s), fonts);
-			const w = Math.min(t.x1, ir.x + ir.w) - Math.max(t.x0, ir.x);
-			const h = Math.min(t.y1, ir.y + ir.h) - Math.max(t.y0, ir.y);
+			const ti = fit.textInk(s, rects.get(s.id), scaleOf(s), fonts);
+			const t = clipped(s, { x: ti.x0, y: ti.y0, w: ti.x1 - ti.x0, h: ti.y1 - ti.y0 });
+			const w = Math.min(t.x + t.w, mark.x + mark.w) - Math.max(t.x, mark.x);
+			const h = Math.min(t.y + t.h, mark.y + mark.h) - Math.max(t.y, mark.y);
 			if (w > 0.5 && h > 0.5) add('close', describe(b), `its mark lies over "${s.plain.trim().slice(0, 30)}"`);
 		}
 		// A menu bar's glyph ("Hide window" in the guide window's menu) is drawn

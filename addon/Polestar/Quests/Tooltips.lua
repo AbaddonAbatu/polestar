@@ -8,6 +8,8 @@
 -- colour, then "<what> 3/8" indented under it in textDim (success once
 -- done), so it reads "<Quest>:" over "  Kill Kobold Vermin 3/10" on the mob,
 -- "  Large Candle 3/8" on a mob or object that drops it, "  3/8" on the item.
+-- A mob whose objective is not a kill reads as its quest-log line words it
+-- ("  Kodos Tamed 1/5", #5945), not "Kill".
 -- One line with the two halves side by side made the tooltip as wide as
 -- both together (#4945); stacked, it is only as wide as the longer one.
 --
@@ -82,6 +84,38 @@ local function chanceText(chance)
 	return Q.ChanceText(chance)
 end
 
+-- A mob's objective in its quest-log line's words, without the counts, when
+-- that line does not name the mob: Kodo Roundup's "Kodos Tamed: 1/5" on an
+-- Aged Kodo, a kill of it in the data (#5945); a kill line keeps its verb
+-- ("Gnolls slain"). Nil otherwise: no line read, a secret one, one that names
+-- the mob, a frFR kill line (its verb is a grammar escape). The line is the
+-- one the tracker read the counts from (o.logText), never a later one.
+local function logWords(o)
+	local C = ns.Compat
+	local text = o.logText
+	if C.IsSecret(text) or type(text) ~= "string" or text:find("|4", 1, true) then return nil end
+	local name = C.ObjectiveLabel(text)
+	if name == "" or name:lower():find(o.name:lower(), 1, true) then return nil end
+	return C.ObjectiveLabel(text, true)
+end
+
+-- A mob's objective the quest has done with an item, not a kill (the Codex's
+-- useItem, from our public mechanics: A Serving of Strength feeds Hearty Stew
+-- to the Rog'mar Trainees, #6232): "Use Hearty Stew on Rog'mar Trainee", else
+-- nil. Hung on Q because Tooltips.lua is near its local limit.
+function Q.UseWords(o)
+	local X = ns.Codex
+	local rec = X and X.Quest and o.q and X.Quest(o.q)
+	if not (rec and rec.objectives) then return nil end
+	for _, c in ipairs(rec.objectives) do
+		if c.id == o.id and type(c.useItem) == "number" then
+			local item = X.Name and X.Name("item", c.useItem)
+			if item then return L["Use %s on %s"]:format(item, o.name) end
+		end
+	end
+	return nil
+end
+
 local function addObjectiveLines(tt, list, selfKind, selfID, selfName)
 	if not list then return 0 end
 	local dim, ok = Q.Color("textDim"), Q.Color("success")
@@ -92,7 +126,9 @@ local function addObjectiveLines(tt, list, selfKind, selfID, selfName)
 		local what = Q.ProgressText(o)
 		local isSelf = o.kind == selfKind and (o.id == selfID or (selfName ~= nil and o.name == selfName))
 		if isSelf and o.kind == 1 and o.name then
-			what = L["Kill"] .. " " .. o.name .. " " .. what
+			local words = logWords(o)
+			local use = not words and Q.UseWords(o)
+			what = words and (words .. " " .. what) or (use or (L["Kill"] .. " " .. o.name)) .. " " .. what
 		elseif isSelf and o.kind == 5 and o.name then
 			what = L["Talk to"] .. " " .. o.name .. " " .. what
 		elseif not isSelf and o.name then

@@ -48,6 +48,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+          submodules: true
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -93,7 +94,7 @@ jobs:
 
       - name: Install Lua 5.1
         if: steps.lane.outputs.lane != 'docs' && steps.lane.outputs.lane != 'bot'
-        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
+        run: (sudo apt-get update -q || true) && sudo apt-get install -y -q lua5.1
 
       # The guide, data and release commands are forge's (rust/): the Node
       # tests that run it (tests/helpers/cli.js, $FORGE) run instead of

@@ -73,21 +73,21 @@ function Guides.Matches(only, player)
 end
 
 local function guideMatches(g, player)
-	if g.faction and player.faction and g.faction:lower() ~= player.faction:lower() then return false end
+	if g.faction and (not player.faction or g.faction:lower() ~= player.faction:lower()) then return false end
 	return listMatches(g.races, player.race, normRace) and listMatches(g.classes, player.class)
 end
 Guides.GuideMatches = guideMatches
 
 -- The side guide g is locked to when it is the other one's ("Horde" for an
 -- Alliance character's Horde guide): nil for a guide of the character's side
--- or of both, and while their side is unknown. A character never sees such a
--- guide offered (the guide menu, search, links, cards); one opened anyway (an
+-- or of both. Until the client gives a side, both locks apply. No such
+-- guide is offered (the guide menu, search, links, cards); one opened anyway (an
 -- import, an old saved tab) says so and is not routed (Engine.OtherFaction).
 local SIDES = { alliance = "Alliance", horde = "Horde" }
 function Guides.OtherFaction(g, player)
 	local side = type(g) == "table" and type(g.faction) == "string" and SIDES[g.faction:lower()]
 	local mine = type(player) == "table" and type(player.faction) == "string" and SIDES[player.faction:lower()]
-	if side and mine and side ~= mine then return side end
+	if side and side ~= mine then return side end
 	return nil
 end
 
@@ -1058,13 +1058,21 @@ end
 Own.live = {} -- guide id -> true while its deferred steps are in
 
 -- A deferred guide's source run and checked: -> its steps as written, or nil
--- (the pack's problem noted) when refused.
-function Own.readSource(def)
+-- (the pack's problem noted) when refused. pace (Guides.Pace's, optional) is
+-- told the source's size before it is compiled and called again before the
+-- compiled source runs: an index built over many frames yields there.
+function Own.readSource(def, pace)
+	local src = def.stepsSrc
+	if pace then pace(#src) end
 	-- Pure data (local tables and `return { ... }`): run in an empty environment,
 	-- so text that slipped past escaping can't reach the game's or Polestar's globals.
-	local fn = loadstring(def.stepsSrc, "=" .. tostring(def.id))
+	local fn = loadstring(src, "=" .. tostring(def.id))
 	local ok, list = false, nil
-	if fn then setfenv(fn, {}); ok, list = pcall(fn) end
+	if fn then
+		if pace then pace() end
+		setfenv(fn, {})
+		ok, list = pcall(fn)
+	end
 	local err = not (ok and type(list) == "table") and "bad steps" or Own.validateSteps(list)
 	if not err then return list end
 	local r = packs[def.pack]
@@ -1087,16 +1095,71 @@ function Guides.Steps(def)
 end
 
 -- Guide def's steps for a scan that reads only what the steps ask for
--- (their verbs, quests, `only`), never their texts: the steps when they are
--- in; a deferred guide's as its source writes them, nothing prepared and
+-- (their verbs, quests, `only`, ...), never their texts: the steps when they
+-- are in; a deferred guide's as its source writes them, nothing prepared and
 -- nothing kept (no pictures placed, texts put in the client's language or
--- escaped, and the guide not live: Guides.Steps' work, about half a read's
--- time); nil when refused. Read-only: the scan must not keep the steps or
--- goals themselves.
-function Guides.ReadSteps(def)
+-- escaped, and the guide not live: Guides.Steps' work, about a third of a
+-- read's time); nil when refused. Read-only: the scan must not keep the
+-- steps or goals themselves (Guides.Escape what it copies from a source's).
+-- -> steps | nil, fromSource (read from the source just now)
+--   marks: plain texts, at least one of which a goal the scan wants puts in
+--     the source as the compiler writes it (`"accept"`, `closedBy`): a
+--     deferred source with none is not read at all (nil). Most profession
+--     guides' sources are a few hundred KB with no quest in them.
+--   pace: Guides.Pace's, for a scan inside a coroutine (never under pcall)
+function Guides.ReadSteps(def, marks, pace)
 	local steps = rawget(def, "steps")
-	if steps or type(rawget(def, "stepsSrc")) ~= "string" then return steps end
-	return Own.readSource(def)
+	local src = rawget(def, "stepsSrc")
+	if steps or type(src) ~= "string" then return steps, false end
+	if marks then
+		local found = false
+		for i = 1, #marks do
+			if find(src, marks[i], 1, true) then
+				found = true
+				break
+			end
+		end
+		if not found then return nil, false end
+	end
+	return Own.readSource(def, pace), true
+end
+
+-- What a scan keeps of a source's steps (Guides.ReadSteps), escaped in
+-- place as registration escapes a guide's: every text, tables too. seen:
+-- the tables escaped already (one per read: the steps share some).
+function Guides.Escape(t, seen)
+	escapeTree(t, seen or {})
+	return t
+end
+
+-- An index built a share of a frame at a time inside a coroutine (Unlocks,
+-- Closes): -> pace. pace() yields once this frame's share has had `budget`
+-- ms. pace(bytes), before a deferred guide's source of that size is
+-- compiled (Guides.ReadSteps), yields first when the share has done some
+-- work and compiling it would take the share past the budget: compiling
+-- costs about a millisecond per SOURCE_BYTES_MS bytes, and the largest
+-- sources (profession guides, 350 KB) take more than the budget on their
+-- own. Such a source starts a frame of its own and runs in the next one, so
+-- no frame does a large read on top of others.
+Own.SOURCE_BYTES_MS = 64 * 1024
+local function clock() return debugprofilestop and debugprofilestop() or 0 end
+function Guides.Pace(budget)
+	local start, worked = clock(), false
+	return function(bytes)
+		local spent = clock() - start
+		local over
+		if bytes then
+			over = worked and spent + bytes / Own.SOURCE_BYTES_MS > budget
+		else
+			over = spent > budget
+		end
+		if over then
+			coroutine.yield()
+			start, worked = clock(), false
+		else
+			worked = true
+		end
+	end
 end
 
 Own.DEFERRED = { __index = function(def, k) if k == "steps" then return Guides.Steps(def) end end }
@@ -1105,9 +1168,11 @@ Own.DEFERRED = { __index = function(def, k) if k == "steps" then return Guides.S
 function Guides.Release(id)
 	local def = guides[id]
 	if not (def and Own.live[id] and type(rawget(def, "stepsSrc")) == "string") then return false end
+	local oldSteps = rawget(def, "steps")
 	ns.GuideTexts.DropSteps(def)
 	rawset(def, "steps", nil)
 	Own.live[id] = nil
+	if oldSteps and ns.Fire then ns.Fire("GUIDE_RELEASED", def, oldSteps) end
 	return true
 end
 
@@ -1677,11 +1742,11 @@ end
 -- race's (its baked legs name the faction's guides); the other faction's
 -- only for a saved tab of one of its guides (Own.loadForSaved): the guide
 -- menu never lists them (Guides.OtherFaction). Their guides register into the
--- pack. A load the faction (not known yet) or combat put off is done at
--- login or after the fight. Polestar's own faction parts carry their races'
--- guides and legs themselves (#3507: Guides_<race>.lua, Legs_<race>.lua, each
--- starting with Polestar.IsPlayerRace): such a pack has no race part to load,
--- and a Polestar_Guides_<race> folder left from before 0.4.3 stays unloaded.
+-- pack. A load waits for the faction or the end of combat. Packs can carry race
+-- guides and legs themselves (#3507: Guides_<race>.lua, shared Legs.lua with
+-- Polestar.IsPlayerFaction, and race-specific Legs_<race>.lua with
+-- Polestar.IsPlayerRace): such a pack has no race part to load, and a
+-- Polestar_Guides_<race> folder left from before 0.4.3 stays unloaded.
 local FACTIONS = { "Alliance", "Horde" }
 local partsWaiting = {} -- pack addon -> true while its parts' load is put off
 local racesCarried = {} -- pack addon -> true once its faction part carried its races' files
@@ -1698,28 +1763,37 @@ function ns.IsPlayerRace(race)
 	return type(mine) ~= "string" or mine == "" or mine == race
 end
 
+-- Is the player of faction `faction` ("Alliance" or "Horde")? A faction
+-- part's shared Legs.lua asks before it registers anything, so loading the
+-- other faction's part for a saved tab neither builds its tables nor
+-- overwrites a neutral guide's legs with the other side's. A faction not
+-- known yet must wait.
+function ns.IsPlayerFaction(faction)
+	if partLoading then racesCarried[partLoading] = true end
+	local mine = ns.Compat and ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
+	return mine == faction
+end
+
 local function loadParts(name)
 	local faction = ns.Compat.GetPlayerFaction()
-	if not faction and not loggedIn then
+	if faction ~= "Alliance" and faction ~= "Horde" then
 		partsWaiting[name] = true
 		return
 	end
 	partsWaiting[name] = nil
-	for _, f in ipairs(FACTIONS) do
-		-- A faction still unknown at login (none the client names): both.
-		if not faction or f == faction then
-			partLoading = name
-			local _, reason = ns.Data.Pack(name .. "_" .. f)
-			partLoading = nil
-			if reason == "combat" then partsWaiting[name] = true end
-		end
+	partLoading = name
+	local _, reason = ns.Data.Pack(name .. "_" .. faction)
+	partLoading = nil
+	if reason == "combat" then
+		partsWaiting[name] = true
+		return
 	end
-	if partsWaiting[name] or racesCarried[name] or not UnitRace then return end
+	if racesCarried[name] or not UnitRace then return end
 	local _, race = UnitRace("player")
 	race = ns.Compat.Readable(race)
 	if type(race) ~= "string" or race == "" then return end
-	local _, reason = ns.Data.Pack(name .. "_" .. race)
-	if reason == "combat" then partsWaiting[name] = true end
+	local _, raceReason = ns.Data.Pack(name .. "_" .. race)
+	if raceReason == "combat" then partsWaiting[name] = true end
 end
 
 -- Runs fn, then tells the game guides came in: GUIDES_REGISTERED, and
@@ -1822,6 +1896,7 @@ function Guides.Replace(id, g2)
 	if not (guides[id] and type(g2) == "table" and g2.id == id and type(g2.steps) == "table") then return false end
 	guides[id] = g2
 	if headers[id] then headers[id].stepCount = #g2.steps end
+	ns.Fire("GUIDE_REPLACED", id) -- Materials' tracked items, which read the old steps
 	return true
 end
 
@@ -1855,10 +1930,17 @@ function Guides.ReplaceSteps(id, steps)
 end
 
 function Guides.List()
-	local out = {}
+	local out, vis = {}, {}
 	for i = 1, #order do
-		local g = guides[order[i]]
-		if visible(g) then out[#out + 1] = headers[order[i]] end
+		local id = order[i]
+		local g = guides[id]
+		local p = g.pack
+		local ok = vis[p]
+		if ok == nil then
+			ok = visible(g)
+			vis[p] = ok
+		end
+		if ok then out[#out + 1] = headers[id] end
 	end
 	return out
 end
@@ -2446,6 +2528,7 @@ function Own.loadForSaved()
 	local s = ns.CharState and ns.CharState()
 	if type(s) ~= "table" then return end
 	local mine = ns.Compat.GetPlayerFaction()
+	if not mine then return end
 	local race = UnitRace and ns.Compat.Readable((select(2, UnitRace("player"))))
 	if type(race) ~= "string" or race == "" then race = nil end
 	local want, names = {}, {}
@@ -2583,8 +2666,28 @@ function GuideKinds.GatheringOnly(def)
 	return GuideKinds.GATHERING[line] == true
 end
 
+-- A faction choice can arrive after login, even without a level change.
+-- Refresh the picker and open tabs even if all guides were already loaded.
+local playerFaction
+local function checkFaction()
+	if not loggedIn then return end
+	local faction = ns.Compat.GetPlayerFaction()
+	if faction == playerFaction then return end
+	playerFaction = faction
+	ns.Fire("PLAYER_FACTION_CHANGED")
+	local added = faction and registering(function()
+		for name in pairs(partsWaiting) do loadParts(name) end
+		Own.loadForSaved()
+	end)
+	if not added then ns.Fire("GUIDES_REGISTERED") end
+end
+for _, event in ipairs({ "NEUTRAL_FACTION_SELECT_RESULT", "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP" }) do
+	ns.RegisterEvent(event, checkFaction)
+end
+
 ns.OnLogin(function()
 	loggedIn = true
+	playerFaction = ns.Compat.GetPlayerFaction()
 	-- Parts put off for a faction not known at ADDON_LOADED.
 	for name in pairs(partsWaiting) do loadParts(name) end
 	Own.loadForSaved()

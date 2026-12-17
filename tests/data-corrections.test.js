@@ -53,6 +53,42 @@ test('Gnomish Garbage counts five discards, not five Wastewander Rogue kills (#3
 	assert.deepEqual([step.action, step.item, step.count], ['use-item', 278194, goal.count]);
 });
 
+test('Imp Delivery sends the jar to the alchemy lab in Scholomance (#6110)', () => {
+	const { steps: [step], params: [summon] } = require('../data/mechanics-public.json').quests[7629];
+	assert.deepEqual(summon, { kind: 'summon-by-item', item: 18688, npc: 14500 });
+	assert.deepEqual([step.action, step.item], ['use-item', 18688]);
+	assert.match(step.fact, /alchemy lab inside Scholomance/);
+});
+
+test('Of Lost Honor says the symbol lies on the lake floor and is clicked, not dropped (#6231)', () => {
+	const { steps: [step] } = require('../data/mechanics-public.json').quests[5845];
+	assert.deepEqual([step.action, step.target.type, step.target.id, step.item], ['collect-object', 'object', 177264, 14625]);
+	assert.match(step.fact, /floor of the lake/);
+	assert.match(step.fact, /click it/);
+});
+
+test("Scarlet Subterfuge applies the disguise through Myranda's gossip option", () => {
+	const [step] = require('../data/mechanics-public.json').quests[5862].steps;
+	assert.deepEqual([step.n, step.action, step.target.type, step.target.id], [1, 'talk', 'npc', 11872]);
+	assert.match(step.fact, /gossip option/);
+	assert.match(step.fact, /Scarlet Illusion/);
+});
+
+test('Of Forgotten Memories says the dirt mound calls Mercutio up and that his adds come with him (#6226)', () => {
+	const { steps: [step] } = require('../data/mechanics-public.json').quests[5781];
+	assert.equal(step.action, 'interact');
+	assert.match(step.fact, /dirt mound/);
+	assert.match(step.fact, /Mercutio Filthgorger/);
+	assert.match(step.fact, /Four non-elite adds/);
+});
+
+test("A Serving of Strength is fed to the Rog'mar Trainees with the Hearty Stew, not a kill (#6232)", () => {
+	const { params: [use], steps: [step] } = require('../data/mechanics-public.json').quests[94481];
+	assert.deepEqual(use, { kind: 'use-item-on-mob', item: 265066, npcs: [256749] });
+	assert.deepEqual([step.action, step.target.id, step.item], ['use-item', 256749, 265066]);
+	assert.match(step.fact, /don't kill them/);
+});
+
 test('A Reliquary of Purity opens at Rabine Saturna only after a Dire Maul visit (#3104, #3270)', () => {
 	const [step] = require('../data/mechanics-public.json').quests[5527].steps;
 	assert.deepEqual([step.action, step.target.type, step.target.id], ['accept', 'npc', 11801]);
@@ -88,6 +124,13 @@ test('Service NPCs only QuestieDB has, whom no recorded player met where they wo
 
 test('The Shadowtooth Emissary, not in Forever, has no place and sells nothing (#5418)', () => {
 	assert.deepEqual(corrections.npcs[222408].set, { roles: [], spawns: {} });
+});
+
+test('Uthek\'s Draenethyst Staff is made from the crystal and Uthek\'s Staff, so Test Your Theory sends the player to the staff (#6144)', () => {
+	const [made] = corrections.mechanics[93045].params;
+	assert.equal(made.kind, 'crafted');
+	assert.equal(made.item, 256061);
+	assert.deepEqual(made.reagents, [[256057, 1], [256058, 1]]);
 });
 
 test('Child of Nature starts only with Alfina Nightgaze, and each A Thief\'s Reward only with its own side\'s festival NPC (#4225 sweep)', () => {
@@ -928,6 +971,15 @@ test("Burkrum's stock at Splintertree Post has no ammunition or ammo bags (#3189
 	}
 });
 
+// #5894 (Insom): Lookup for Jagged Arrow (11285) in Darnassus led to Ellandrieth (4170), a general goods vendor who
+// does not sell it. Her recorded windows (27 people) and Mydrannul's (4241, 16 people) never list it; Landria (4173),
+// the bow merchant, does and stays on the list.
+test('Jagged Arrow is off the Darnassus general goods vendors, Landria still sells it (#5894)', () => {
+	const gone = corrections.items[11285].removeVendors;
+	for (const npc of [4170, 4241]) assert.ok(gone.includes(npc), `npc ${npc} still sells Jagged Arrow`);
+	assert.ok(!gone.includes(4173), 'Landria keeps it');
+});
+
 test("Champion's Hall quartermasters sell and repair gear, but offer no inn or auction services (#2984, #3168)", () => {
 	for (const npc of [12777, 12782]) assert.deepEqual(corrections.npcs[npc].set.roles, ['repair', 'vendor']);
 });
@@ -960,6 +1012,12 @@ test('Orphan Matron Nightingale is no everyday vendor (#3032)', () => {
 // 60 people's 177 recorded windows with him had no merchant window.
 test('Nat Pagle sells nothing (#5141)', () => {
 	assert.deepEqual(corrections.npcs[12919].set.roles, []);
+});
+
+// #6267: While you're here offered "Sell at Chromie" in Andorhal, whom the merged data had as an unconditional vendor;
+// Chromie only opens a merchant window after completing her opening quests, so clearing her vendor role avoids broken sell stops.
+test('Chromie is not listed as an unconditional vendor (#6267)', () => {
+	assert.deepEqual(corrections.npcs[10667].set.roles, []);
 });
 
 // #3241: Lookup's step for Powering the Pylons (96018) said "Elite: group advised" at the Mana Sieve's altar. The
@@ -1098,14 +1156,27 @@ test("MgM's report: the corrections leave Nalpak and Verna Furlbrow as the only 
 // 441248, for Legends of the Tidesages) as a second giver, so a guide built from the data said to accept the quest at
 // the book. The book only gives the item (its StartQuestID is 0 in the client); the librarian (Owen Thadd, Garion
 // Wendell), or for the level 60 books Oran Snakewrithe or Jennea Cannon, offers the quest while it is in your bags.
-// Every quest those four NPCs give is checked, so a new book listed the same way fails here too.
+// The published data carries the corrections, so every quest those four NPCs give is checked there for any giver but
+// them: a new book listed the same way fails here too. The corrections keep it so when a publish merges the sources
+// again.
 test("Mateojr007's report: library books are given by the librarian or Oran Snakewrithe and Jennea Cannon, never by the book's object (#4593)", (t) => {
 	const rows = (table) => fs.readFileSync(path.join(PUBLIC_DIR, '..', 'data', `${table}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 	const givers = new Set([211022, 211033, 5497, 7825]); // Owen Thadd, Garion Wendell, Jennea Cannon, Oran Snakewrithe
 	const starts = rows('quest_start');
-	const books = [...new Set(starts.filter((r) => r.kind === 'npc' && givers.has(r.id)).map((r) => r.quest))]
-		.filter((q) => starts.some((r) => r.quest === q && r.kind === 'object'));
-	assert.ok(books.includes(81949), 'Legends of the Tidesages is one of them');
+	const theirs = new Set(starts.filter((r) => r.kind === 'npc' && givers.has(r.id)).map((r) => r.quest));
+	assert.ok(theirs.has(81949), 'Legends of the Tidesages is one of their quests');
+	assert.deepEqual(starts.filter((r) => r.kind !== 'npc' && theirs.has(r.quest)).map((r) => `${r.quest}: ${r.kind} ${r.id}`), [], 'givers in the published data');
+	// Keep the 40 books fixed in #4593 under test alongside any other corrected quest from these four NPCs.
+	const reportedBooks = [
+		78124, 78127, 78142, 78143, 78145, 78146, 78147, 78148, 78149,
+		79091, 79092, 79093, 79094, 79095, 79096, 79097, 79535, 79947,
+		79948, 79949, 79950, 79951, 79952, 79953, 81947, 81949, 81951,
+		81952, 81953, 81954, 81955, 81956, 84395, 84396, 84397, 84398,
+		84399, 84400, 84401, 84402,
+	];
+	const corrected = [...theirs].filter((q) => corrections.quests[q] && corrections.quests[q].set.start);
+	const books = [...new Set([...reportedBooks, ...corrected])];
+	assert.ok(books.includes(81949), 'Legends of the Tidesages is corrected');
 	for (const q of books) {
 		const npc = starts.filter((r) => r.quest === q && r.kind === 'npc').map((r) => r.id);
 		assert.deepEqual(corrections.quests[q] && corrections.quests[q].set.start, { npc, object: [], item: [] }, `${q} in the corrections`);
@@ -1399,4 +1470,118 @@ test('Bloodpetal Sprouts says what the sprouts are for and that Muigin takes the
 	assert.deepEqual([step.action, step.target.type, step.target.id, step.item, step.count], ['collect', 'object', 164958, 11315, 3]);
 	assert.match(step.fact, /follow-up to Haze of Evil/);
 	assert.match(step.fact, /never shows in your log/);
+});
+
+// badwater37's report: the merged object data only carried 3 Oily Blackmouth School (180582) and Floating Debris
+// (180655) spawns on The Barrens coast (around 63.0,52.8), missing all 18 Ratchet & Merchant Coast spawns.
+test('Oily Blackmouth School (180582) and Floating Debris (180655) carry all 21 Ratchet and Barrens coast spawns (badwater37)', () => {
+	for (const id of [180582, 180655]) {
+		const sp = corrections.objects[id]?.addSpawns?.['1413'];
+		assert.ok(sp && sp.f === 'e', `object ${id} Barrens addSpawns`);
+		assert.equal(sp.pts.length, 21, `object ${id} has all 21 Ratchet and Merchant Coast spawns`);
+		assert.ok(sp.pts.some(([x, y]) => x >= 62.5 && x <= 65 && y >= 36 && y <= 40), `object ${id} covers Ratchet coast`);
+		assert.ok(sp.pts.some(([x, y]) => x >= 63 && x <= 65.5 && y >= 45 && y <= 51), `object ${id} covers Merchant Coast`);
+	}
+});
+
+test('Lookup points to the recorded placements for all three Valuable Vantages vials (#5687)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	const quest = { id: 98095, title: 'Valuable Vantages', ...corrections.quests[98095].set };
+	const { objectives } = mergeCodex({ forever: { quests: { 98095: quest } } }).quests[98095];
+	assert.deepEqual(objectives.map(({ type, map, x, y, f }) => [type, map, x, y, f]), [
+		['event', 1416, 38.6, 94.8, 'l'],
+		['event', 1424, 71.6, 30.2, 'l'],
+		['event', 1424, 74.1, 73.4, 'l'],
+	]);
+});
+
+// #5875: Lord Banehollow (7623) requires drinking a Shadowy Potion (18802) bought from Gorzeeki Wildeyes (14437) so
+// Jaedenar's Shadow Hold stays friendly on the way down to Lord Banehollow.
+test('Lord Banehollow (7623) explains the Shadowy Potion from Gorzeeki Wildeyes (#5875)', () => {
+	const [step] = require('../data/mechanics-public.json').quests[7623].steps;
+	assert.deepEqual([step.action, step.target.type, step.target.id, step.item, step.count], ['collect', 'npc', 14437, 18802, 1]);
+	assert.match(step.fact, /Shadowy Potion/);
+	assert.match(step.fact, /Gorzeeki Wildeyes/);
+});
+
+// #5298 (Dorebellious): Orthas (228619) appears near the Undercroft in south-western Eastern Plaguelands when a
+// Slack-Jawed Ghoul (228620) is killed, and his Paladin chain runs Oi! (84318) -> Oh No Ye Don't! (84319) ->
+// A Wee Bit O' Necromancy (84330).
+test('A Wee Bit O\' Necromancy (84330) chains from Oi! (84318) and explains spawning Orthas via Slack-Jawed Ghoul (#5298)', () => {
+	const mp = require('../data/mechanics-public.json').quests;
+	for (const qid of [84318, 84330]) {
+		const [step] = mp[qid].steps;
+		assert.deepEqual([step.action, step.target.type, step.target.id], ['accept', 'npc', 228620]);
+		assert.deepEqual(step.raises, { type: 'npc', id: 228619 });
+		assert.match(step.fact, /Slack-Jawed Ghoul/);
+		assert.match(step.fact, /Orthas/);
+	}
+	const orthas = corrections.npcs[228619].set.spawns['1423'];
+	assert.equal(orthas.f, 'l');
+	assert.ok(orthas.pts.some(([x, y]) => Math.hypot(x - 23.0, y - 73.5) < 1.0), `Orthas placed near Undercroft: ${JSON.stringify(orthas)}`);
+	assert.deepEqual(corrections.quests[84319].set.preAny, [84318]);
+	assert.equal(corrections.quests[84319].set.classes, 2);
+	assert.deepEqual(corrections.quests[84330].set.preAny, [84319]);
+});
+
+// #5567 (Traxinder; #5668, #5835, #6209, #6341): Centaur Pariah (13717) patrols the road south of Mannoroc Coven in
+// southern Desolace (around 42,84 to 52,87, spawn 50.4,86.6, median 46.7,86.7); players arriving at one end think he
+// is missing, so The Pariah's Instructions (7067) carries an accept patrol note on his step.
+test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions (7067) accept (#5567)", () => {
+	const mp = require('../data/mechanics-public.json');
+	const step = mp.quests[7067].steps.find((s) => s.action === 'accept');
+	assert.ok(step, '7067 has an accept step explaining Centaur Pariah patrols');
+	assert.equal(step.n, 1);
+	assert.deepEqual(step.target, { type: 'npc', id: 13717 });
+	assert.deepEqual(step.place, { map: 1443, x: 46.7, y: 86.7, f: 'l' });
+	assert.match(step.fact, /Centaur Pariah patrols/);
+	assert.match(step.fact, /Mannoroc Coven/);
+});
+
+// #6408: More Al'Aketh Ears (93459) pays 200 Nightclaw Druids (2758) reputation per repeatable five-ear turn-in,
+// not 1000 (which is only the one-time Mercy Falls on Deaf Ears, 93165).
+test('More Al\'Aketh Ears (93459) rewards 200 Nightclaw Druids reputation (#6408)', () => {
+	const rep = corrections.quests[93459]?.set?.rewards?.rep;
+	assert.deepEqual(rep, [{ faction: 2758, count: 200 }]);
+});
+
+test('Blacksmith weapon mastery quests (5305-5307) require Weaponsmith (9787) and no competing mastery (#5921)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	const expected = {
+		5305: [17039, 17041],
+		5306: [17039, 17040],
+		5307: [17040, 17041],
+	};
+	for (const [id, exclSpells] of Object.entries(expected)) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.reqSpell, 9787);
+		assert.deepEqual(set.exclSpells, exclSpells);
+		const built = mergeCodex({ forever: { quests: { [id]: { id: Number(id), title: `Q${id}`, ...set } } } }).quests[id];
+		assert.equal(built.reqSpell, 9787);
+		assert.deepEqual(built.exclSpells, exclSpells);
+	}
+});
+
+test('Chunk of Boar Meat (769) includes Mature Paletusk (255851) (#6241)', () => {
+	assert.ok(corrections.items[769].addDrops.npc.includes(255851));
+});
+
+// #5998: Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792)
+// (forever-db quest_prereq.jsonl mode all); setting preAny: [86777] dropped Thinning Their Forces in Lookup.
+test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998)', () => {
+	assert.deepEqual(corrections.quests[86797].set.pre, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAll, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAny, []);
+});
+
+// #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
+// it must not be forced into the general Alliance Tanaris leveling route.
+test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
+	const rf = require('../data/route-fixes.json');
+	assert.ok(!rf.overrides.include.some((e) => e.q === 95753), '95753 removed from overrides.include');
+	const skipped = rf.overrides.skip.find((e) => e.q === 95753);
+	assert.ok(skipped, '95753 added to overrides.skip');
+	assert.equal(skipped.faction, 'Alliance');
+	assert.equal(skipped.issue, '#6560');
 });

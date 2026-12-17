@@ -276,7 +276,7 @@ local function changedBy(route, into)
 	return into
 end
 
--- Tests and /polestar tools: forget every sighting on this realm.
+-- Tests: forget every sighting on this realm.
 function Transit.ForgetSightings()
 	local db = ns.DB()
 	if type(db.transit) == "table" then db.transit[realmName or "?"] = nil end
@@ -329,6 +329,15 @@ local SIDES = { a = "a", b = "b", top = "a", bottom = "b" }
 local function serviceOf(id)
 	if type(id) == "table" then id = id.id end
 	return id and services[id], id
+end
+
+-- One ship can sell several destinations from the same pier. Only identify
+-- a boarding when the service has a single route and stop on this side.
+function Transit.BoardingKey(id, side)
+	local s = serviceOf(id)
+	local part = s and s.routes and #s.routes == 1 and s.routes[1]
+	local stops = part and part[side]
+	if stops and #stops == 1 and part.route then return part.route .. "/" .. stops[1] end
 end
 
 -- The soonest timed departure from side `from`: departIn, arriveIn, ride (ms,

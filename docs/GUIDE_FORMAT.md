@@ -66,7 +66,7 @@ Every line before the first `step`.
 | `race` | no | comma list (see Conditions) |
 | `class` | no | comma list |
 | `next` | no | id of the guide that follows, or several ids separated by commas: a **route choice**. The player picks where to level next in the "Choose your path" window; the first id is the author's default. Every option must be the guide's own faction. Repeatable: each line adds its guides in order, and `next <id> when <predicate>` offers that guide only while the predicate holds at the hand-off (see "Conditional hand-offs"). Polestar's own guides may also offer one of Polestar's experimental guides (`polestar-experimental/<id>`, never the first line): see "Route choices". |
-| `category` | no | default `Leveling`; others: `Class` (class quest chains, mounts and weapons; pair with a `class` header; Polestar's own Class guides each have a row in `data/codex/class-quests.json` saying whether the chain is alerted for or optional, then `node tools/polestar.js classquests build`), `Professions`, `Reputation`, `Legacy`, `Exploration`, `Collectibles`, `Miscellaneous` (side chains and collections that fit no other category: the Cozy Sleeping Bag), `Dungeons` |
+| `category` | no | default `Leveling`; others: `Class` (class quest chains, mounts and weapons; pair with a `class` header; Polestar's own Class guides each have a row in `data/codex/class-quests.json` saying whether the chain is alerted for or optional, then `node tools/polestar.js classquests build`), `Professions`, `Reputation`, `Legacy`, `Exploration`, `Collectibles`, `Events` (holiday guides, with one `folder` per event), `Miscellaneous` (side chains and collections that fit no other category: the Cozy Sleeping Bag), `Dungeons` |
 | `kind` | no | what the guide window shows for the guide (see Guide kind): `leveling`, `profession`, `reputation`, `dungeon`, `class`, `collectible`, `exploration` or `misc`; any other value is an error. Default: the category's kind |
 | `skills` | no | comma list of the professions a profession guide levels, named as for `skill` (quoted for two words): a paired guide names both, gathering first (`skills Skinning, Leatherworking`). Compiled as `skillLines = { 393, 165 }` for the guide window's skill bars; an unknown or repeated profession is an error. Without it the window takes the skill of the guide's first section or `skill` goal |
 | `folder` | no | the guide menu folder this guide is listed under, any category (e.g. `Mounts · Level 40`, `Companion pets · Vendors`). Guides sharing a folder sort by faction (yours first), then level. Without it: the category's folder (Leveling: by faction and level band). |
@@ -1348,13 +1348,19 @@ gets no `spots`, except an NPC who walks around:
   rank, never one only reached through zones that start more than 2 levels
   above them (a level 3 Tauren is never sent across the Barrens), a starting
   area's own only up to its `lvl` plus 5 unless nothing else is left, and of
-  areas with one name the largest safe one. Each row has the area's nodes, the
-  level it is safe from, the travel time ("here" in it) and a Guide me; the
-  player's pick is kept (per character, guide and step) while it stays safe for
-  them. The arrow leads into the area the fastest way: to the nearest cluster of
-  its own veins (without spawn data, the nearest point of its edge), or by a
-  flight, boat or zeppelin landing inside it. The player is in the area while
-  the game puts them in its subzone or they stand within 60 yards of its veins
+  areas with one name the largest safe one. Each row names the kinds its
+  `nodes` hold that the player can gather now (all of them while they gather
+  none yet; a water without `nodes`, the fish its `items` give), "underwater"
+  when Stranglekelp is all it has, then its node count, the level it is safe
+  from, the travel time ("here" in it) and a Guide me; its tooltip names every
+  kind. Best is the fastest to the step's target, so an area of one kind of a
+  many-kind step can be Best (its `gain` counts each kind's points at the
+  step's ranks). The player's pick is kept (per character, guide and step)
+  while it stays safe for them. The arrow leads into the area the fastest way:
+  to the nearest cluster of its own veins (without spawn data, the nearest
+  point of its edge), or by a flight, boat or zeppelin landing inside it. The
+  player is in the area while the game puts them in its subzone or they stand
+  within 60 yards of its veins
   (open ground: within 150 yards of its outline), and out of it again 15 yards
   past where they last were in it; in it the arrow rests with the profession's
   glyph and one line ("Roam

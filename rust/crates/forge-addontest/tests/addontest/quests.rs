@@ -688,6 +688,45 @@ emit(sq.hoverUnit(6, true))         -- GUID is a secret value (combat): no lines
 	assert_eq!(out[5], json!(["?"]));
 }
 
+// #5945: a kill in the data whose quest-log line does not name the mob (Kodo Roundup's "Kodos Tamed: 1/5" on an
+// Aged Kodo, tamed and talked to, never killed) reads as the log words it, not "Kill Aged Kodo"; a kill line that
+// names a group keeps its verb ("Gnolls slain"). "Kill <mob>" stays for a line that names the mob and a frFR kill
+// line (its verb a grammar escape). The words are the line the counts were read from, even once the log has moved on.
+#[test]
+fn a_mob_whose_objective_line_does_not_name_it_reads_as_the_quest_log_words_it_not_kill_5945() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local function hover(text)
+	w.accept(7, { { text = text, type = "monster", required = 10 } })
+	w.progress(7, 1, 3)
+	stub.advance(0.3)
+	local t = sq.hoverUnit(6)
+	w.abandon(7)
+	stub.advance(0.3)
+	return t[3]
+end
+emit({
+	hover("Kodos Tamed: 0/10"),
+	hover("Kobold Vermin slain: 0/10"),
+	hover("Gnolls slain: 0/10"),
+	hover("Vermines : 0/10 |4personnage tué:personnages tués;"),
+})
+-- The log's line swaps before the tracker reads it again (same total): the words stay those of the counts' line.
+w.accept(7, { { text = "Kodos Tamed: 0/10", type = "monster", required = 10 } })
+w.progress(7, 1, 3)
+stub.advance(0.3)
+w.log[7].objectives[1] = { text = "Large Candle: 2/10", type = "item", numRequired = 10, numFulfilled = 2, finished = false }
+stub.advance(0.01)
+emit(sq.hoverUnit(6)[3])
+"#,
+		"",
+	);
+	assert_eq!(out[0], json!(["  Kodos Tamed 3/10", "  Kill Kobold Vermin 3/10", "  Gnolls slain 3/10", "  Kill Kobold Vermin 3/10"]));
+	assert_eq!(out[1], json!("  Kodos Tamed 3/10"), "the words of the line the counts came from, not a later one's");
+}
+
 // #4945: a quest's name and its progress side by side on one double line made a mob's tooltip as wide as both
 // together. The progress goes on its own line under the name: no quest line is a double line, on a mob, an item,
 // an object or an NPC's own quests.
@@ -1466,6 +1505,7 @@ sq.addPlate("nameplate1", 299)
 sq.addPlate("nameplate2", 253)
 emit(Q.NameplateIcons())
 emit(sq.hoverUnit(299))
+emit(Polestar.QuestDB.GetObjectiveRaisers(95301, 1))
 w.progress(95301, 1, 15)
 stub.advance(0.3)
 emit(Q.NameplateIcons())
@@ -1474,7 +1514,8 @@ emit(Q.NameplateIcons())
 	let out = run(&with, script, "w.complete({ 783 })");
 	assert_eq!(out[0], json!(["nameplate1"]), "the Young Wolf is marked, William Pestle is not");
 	assert_eq!(out[1], json!(["?", "[5] Spirits Rise:", "  Marshal McBride 3/15"]), "its tooltip names what it raises and the count");
-	assert_eq!(out[2], json!({}), "no mark once the objective is done");
+	assert_eq!(out[2], json!([{ "id": 299, "name": "Young Wolf" }]), "GetObjectiveRaisers reads raisedBy pairs for #6586");
+	assert_eq!(out[3], json!({}), "no mark once the objective is done");
 	let without = build_db_with(data.path(), &forge_data::questdb::Options { mechanics: Some(data.path().join("none.json")), ..Default::default() });
 	let out = run(&without, script, "w.complete({ 783 })");
 	assert_eq!(out[0], json!({}), "without the link nothing marks the Young Wolf");

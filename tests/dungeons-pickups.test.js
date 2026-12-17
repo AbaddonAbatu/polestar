@@ -15,11 +15,7 @@ const { runAddon } = require('./helpers/lua');
 // Quest ids 990xx are made up for this world.
 function runPickups(script, opts = {}) {
 	const { logged = '' } = opts;
-	const [out] = runAddon({
-		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
-		login: true,
-		script: `
+	const setup = `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 30, "Human", "Human", "Alliance"
 w.class, w.className = "PALADIN", "PALADIN"
@@ -115,8 +111,13 @@ local function shape(def)
 	end
 	return out
 end
-${script}
-`,
+`;
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		login: true,
+		saved: opts.restore ? { Polestar: setup + opts.restore } : undefined,
+		script: opts.restore ? script : setup + script,
 	}).emitted;
 	return out;
 }
@@ -192,6 +193,24 @@ emit({ id = def and def.id, n = def and #def.steps })
 	assert.ok(out.n > 0);
 });
 
+test('#6160: a restored combined pickup tab plans from the position first available at world entry', () => {
+	const gid = 'lookup/pickups/dungeon-a,dungeon-b';
+	const out = runPickups(`
+local guide = Polestar.Engine.GetGuide()
+emit({ id = guide.id, first = guide.steps[1].title })
+`, { restore: `
+PolestarCharDB = { schema = 1, tabs = { "${gid}" }, activeTab = 1 }
+C.Load = function() return true end
+local fire = stub.fire
+w.moveTo(nil, nil, nil)
+stub.fire = function(event, ...)
+	if event == "PLAYER_ENTERING_WORLD" then w.moveTo(9001, 60, 50) end
+	return fire(event, ...)
+end
+` });
+	assert.deepEqual(out, { id: gid, first: 'Giver Fifty' });
+});
+
 // Several dungeons' hand-in trip (Dungeons/Handin.lua, Dungeons.HandinsGuide and Dungeons.HandInAll): after the
 // runs, every chosen dungeon's quests in the log on one route.
 const AFTER_RUNS = `
@@ -243,4 +262,35 @@ emit({ pickups = UI.GuideGlyph("lookup/pickups/dungeon-a,dungeon-b"), handins = 
 	one = UI.CategoryIcon({ id = "lookup/pickup/dungeon-a", dungeon = "dungeon-a" }, true) })
 `);
 	assert.deepEqual(out, { pickups: 'icon-dungeon', handins: 'icon-dungeon', one: 'icon-dungeon' });
+});
+
+test('the first combined pickup step estimates peak log use and names the first stop over capacity (#6173)', () => {
+	const out = runPickups(`
+Polestar.Compat.GetLogCap = function() return 6 end
+local function forecast()
+	local def = D.PickupsGuide("dungeon-a,dungeon-b")
+	return def.steps[1].goals[1].note
+end
+local tight = forecast()
+Polestar.Compat.GetLogCap = function() return 7 end
+emit({ tight = tight, fits = forecast() })
+`, { logged: 'w.onQuest(99026, { 1 }, "B carried")' });
+	assert.match(out.tight, /1\/6.*estimated peak 7.*step 5.*Giver Fifty/);
+	assert.match(out.fits, /1\/7.*estimated peak 7/);
+	assert.doesNotMatch(out.fits, /step 5/);
+});
+
+test('the estimate counts shared quests once and frees only occupied slots, in goal order (#6173)', () => {
+	const out = runPickups(`
+Polestar.Compat.GetLogCap = function() return 2 end
+local steps = {
+	{ title = "A", goals = { { t = "accept", quest = 99026 }, { t = "turnin", quest = 99011 },
+		{ t = "accept", quest = 99014 }, { t = "accept", quest = 99014 } } },
+	{ title = "B", goals = { { t = "turnin", quest = 99026 }, { t = "turnin", quest = 99026 },
+		{ t = "accept", quest = 99015, item = 1 }, { t = "accept", quest = 99026 } } },
+	{ title = "C", goals = { { t = "accept", quest = 99022 }, { t = "turnin", quest = 99014 } } },
+}
+emit(D.PickupLogEstimate(steps))
+`, { logged: 'w.onQuest(99026, { 1 }, "B carried")' });
+	assert.match(out, /1\/2.*estimated peak 3.*step 3.*C/);
 });

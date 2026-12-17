@@ -9011,7 +9011,7 @@ R("npc", 10080, 11956, [[
 11937	Dämonenportalwächter
 11956	Großer Bärengeist
 ]])
-R("npc", 11957, 14529, [[
+R("npc", 11957, 14528, [[
 
 11957	Großer Katzengeist
 11978	Neltharion
@@ -9095,6 +9095,7 @@ R("npc", 11957, 14529, [[
 12254	Mal der Detonation (NESH)
 12255	Mal der Detonation (NE)
 12256	Mal der Detonation (SE)
+12257	Mechanischer Yeti
 12258	Schlingwurzler
 12261	Infizierter Moosschinder
 12262	Zigguratbeschützer
@@ -9512,10 +9513,10 @@ R("npc", 11957, 14529, [[
 14526	Hastat der Uralte
 14527	Simone die Unauffällige
 14528	Pummelchen
-14529	Franklin der Freundliche
 ]])
-R("npc", 14530, 16143, [[
+R("npc", 14529, 16141, [[
 
+14529	Franklin der Freundliche
 14530	Solenor der Schlächter
 14531	Artorius der Liebenswürdige
 14532	Razzashigiftbrut
@@ -10015,10 +10016,10 @@ R("npc", 14530, 16143, [[
 16133	Mataus der Zornwirker
 16134	Rimblat Erdspalter
 16141	Ghulberserker
-16143	Schatten der Verdammnis
 ]])
-R("npc", 16145, 260422, [[
+R("npc", 16143, 260419, [[
 
+16143	Schatten der Verdammnis
 16145	Captain der Todesritter
 16154	Auferstandener Todesritter
 16156	Dunkelgeplagter Krieger
@@ -10518,10 +10519,10 @@ R("npc", 16145, 260422, [[
 260396	Flüsternder Schrecken
 260405	Werftmeister Steamfizzle
 260419	Dreschkiefer
-260422	Aschenakolyth
 ]])
-R("npc", 260428, 276891, [[
+R("npc", 260422, 276891, [[
 
+260422	Aschenakolyth
 260428	Schattentalschlinger
 260430	Schattentalmystiker
 260431	Schattentalschlinger
@@ -11027,6 +11028,7 @@ R("object", 31, 142075, [[
 3239	Benedicts Truhe
 3240	Schwanzpeitscher-Eier
 3290	Gestohlener Vorratssack
+3524	Die Dämonensaat
 3525	Der Altar des Feuers
 3640	Potenter Pilz
 3642	Kolkars Beute
@@ -11327,14 +11329,13 @@ R("object", 31, 142075, [[
 140971	Gahz’ridian
 141596	Hexendoktors Truhe
 141853	Violetter Tragan
-141891	Razelikhs Träne
 141931	Hippogryphen-Ei
 141979	Antiker Schatz
 141980	Geisterhafte Schließkassette
 142071	Ei-O-Mat
 142075	Briefkasten
 ]])
-R("object", 142076, 179914, [[
+R("object", 142076, 179910, [[
 
 142076	Claras frische Äpfel
 142088	Schrifttafel des Willens
@@ -11554,6 +11555,7 @@ R("object", 142076, 179914, [[
 173047	Briefkasten
 173161	Dunkeldornen-Lodge
 173221	Briefkasten
+173222	Auktionshaus Orgrimmar
 173232	Schmiedekunstpläne
 173234	Schmiedekunstpläne
 173265	Hölzernes Plumpsklo
@@ -11739,6 +11741,7 @@ R("object", 142076, 179914, [[
 177287	Unvollendetes Gemälde
 177289	Geißelkessel
 177388	Brühschlammbedecktes reiches Thoriumvorkommen
+177404	Altar von Elune
 177464	Großer Termitenhügel
 177491	Termitenfass
 177524	Blubbernder Felsspalt
@@ -11834,11 +11837,11 @@ R("object", 142076, 179914, [[
 179896	Briefkasten
 179908	Slagtrees verlorene Werkzeuge
 179910	Lards Picknickkorb
+]])
+R("object", 179913, 701788, [[
+
 179913	Zu den Waffen!
 179914	Knochenhaufen
-]])
-R("object", 179915, 701788, [[
-
 179915	Schädelhaufen
 179922	Gefäß mit besudelten Blut
 180024	Geheimnisvolle Schatztruhe aus den Todesminen

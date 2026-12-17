@@ -26,12 +26,12 @@ end
 
 -- No caption while Polestar is hidden (POLESTAR_HIDDEN rebuilds the tracker's rows).
 local function captionFor(line, completed)
-	if ns.Get("routePlan.questie") ~= true or ns.Hidden() or line.mode ~= "quest" or type(line.Quest) ~= "table"
+	if (ns.LiteMode and ns.LiteMode()) or ns.Get("routePlan.questie") ~= true or ns.Hidden() or line.mode ~= "quest" or type(line.Quest) ~= "table"
 		or not ns.Engine.GetGuide() then return nil end
 	local id = line.Quest.Id
 	if type(id) ~= "number" or not readyQuest(id, completed) then return nil end
 	local plan = ns.RoutePlan.GetTurnIn(id)
-	local color = (plan.status == "missed" or plan.status == "skipped" or plan.status == "unplanned" or plan.pickupOnly) and "ffffbb55" or "ffb4bdcf"
+	local color = (plan.status == "missed" or plan.status == "skipped" or plan.status == "passed" or plan.status == "unplanned" or plan.pickupOnly) and "ffffbb55" or "ffb4bdcf"
 	return "\n|c" .. color .. L["Polestar: %s"]:format(ns.RoutePlan.Describe(plan)) .. "|r"
 end
 
@@ -95,7 +95,7 @@ end
 
 function Integration.Connect()
 	if pool then return true end
-	if ns.Get("routePlan.questie") ~= true then return false end
+	if (ns.LiteMode and ns.LiteMode()) or ns.Get("routePlan.questie") ~= true then return false end
 	if not (QuestieLoader and QuestieLoader.ImportModule and hooksecurefunc) then return false end
 	local ok, p = pcall(QuestieLoader.ImportModule, QuestieLoader, "TrackerLinePool")
 	local tok, t = pcall(QuestieLoader.ImportModule, QuestieLoader, "QuestieTracker")
