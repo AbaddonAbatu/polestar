@@ -9,7 +9,9 @@
 //! - Optional Layer B1/C1/C2 aggregate telemetry links
 
 use crate::codec::border_edges_match_slab;
-use crate::cost::{attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, voxel_to_world, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, GEO_DROP_MAX, RUN_SPEED, SAFE_FALL};
+use crate::cost::{
+	attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, voxel_to_world, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, GEO_DROP_MAX, RUN_SPEED, SAFE_FALL,
+};
 use crate::prune::{point_in_poly_2d, PruneBridge};
 use crate::telemetry::{MapTelemetry, VetoDrop};
 use crate::wrng::{border_edge_side, side_delta, RawTile, WrngContinent};
@@ -773,7 +775,8 @@ pub fn build_offmesh(
 							if let Some((dtx, dty)) = side_delta(side) {
 								if let Some(&nti) = mesh_ref.by_key.get(&tile_key(tile.tx + dtx, tile.ty + dty)) {
 									let nt = &mesh_ref.tiles[nti];
-									let a_asc = if side == 0 || side == 4 { tile.verts[va as usize].gz <= tile.verts[vb as usize].gz } else { tile.verts[va as usize].gx <= tile.verts[vb as usize].gx };
+									let a_asc =
+										if side == 0 || side == 4 { tile.verts[va as usize].gz <= tile.verts[vb as usize].gz } else { tile.verts[va as usize].gx <= tile.verts[vb as usize].gx };
 									let za0 = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, va)[2];
 									let za1 = tile.vert_world(mesh_ref.orig_wx, mesh_ref.orig_wy, vb)[2];
 									let opp = crate::wrng::opposite_side(side);
@@ -1051,21 +1054,12 @@ mod tests {
 
 		let (links, _stats) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], None, true).expect("build_offmesh");
 		// Case 1 emits drop from poly 1 (raw 0) -> poly 2 (raw 1).
-		assert!(
-			links.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP),
-			"expected open-sky city ledge drop 1->2, got {links:?}"
-		);
+		assert!(links.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP), "expected open-sky city ledge drop 1->2, got {links:?}");
 		// Case 2 (indoor COVERED_ROOF) must NOT emit any drop from poly 3 (raw 2).
 		assert!(!links.iter().any(|l| l.from_poly == 3), "COVERED_ROOF room must not emit drops: {links:?}");
 		// Case 3 (chained catch-ledge 8+10=18 > 14.57): shelf->ground drop 6->7 exists, so top->shelf drop 5->6 must be rejected!
-		assert!(
-			links.iter().any(|l| l.from_poly == 6 && l.to_poly == 7 && l.move_type == move_type::DROP),
-			"expected shelf->ground drop 6->7 to exist so chained-fall guard fires: {links:?}"
-		);
-		assert!(
-			!links.iter().any(|l| l.from_poly == 5 && l.to_poly == 6),
-			"chained-fall catch-ledge drop 5->6 must be rejected: {links:?}"
-		);
+		assert!(links.iter().any(|l| l.from_poly == 6 && l.to_poly == 7 && l.move_type == move_type::DROP), "expected shelf->ground drop 6->7 to exist so chained-fall guard fires: {links:?}");
+		assert!(!links.iter().any(|l| l.from_poly == 5 && l.to_poly == 6), "chained-fall catch-ledge drop 5->6 must be rejected: {links:?}");
 
 		// Case 4: C0 fatal veto suppresses the Case 1 drop when matched.
 		let drop12 = links.iter().find(|l| l.from_poly == 1 && l.to_poly == 2).unwrap();
@@ -1074,10 +1068,7 @@ mod tests {
 			..Default::default()
 		};
 		let (links_vetoed, _) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel), true).expect("build_offmesh vetoed");
-		assert!(
-			!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 2),
-			"C0 veto must suppress matched geometric drop 1->2"
-		);
+		assert!(!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 2), "C0 veto must suppress matched geometric drop 1->2");
 
 		// Case 5: High non-lethal 32 yd city tower bridge drop (z=62 -> z=30) emits DROP_CROWD (not DROP),
 		// while a lethal 65 yd cliff (z=95 -> z=30) is rejected.
@@ -1090,14 +1081,8 @@ mod tests {
 		by_key1.insert(t1.key(), 0);
 		let mut mesh1 = WrngContinent { map_id: 9998, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t1], by_key: by_key1, stats: IngestStats::default() };
 		let (links_hi, _) = build_offmesh(&mut mesh1, &empty_root, None, None, None, &[], None, true).expect("build_offmesh high");
-		assert!(
-			links_hi.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP_CROWD),
-			"32 yd open-sky tower drop must emit DROP_CROWD: {links_hi:?}"
-		);
-		assert!(
-			!links_hi.iter().any(|l| l.from_poly == 3 && l.to_poly == 4),
-			"65 yd lethal cliff must NEVER emit a drop: {links_hi:?}"
-		);
+		assert!(links_hi.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP_CROWD), "32 yd open-sky tower drop must emit DROP_CROWD: {links_hi:?}");
+		assert!(!links_hi.iter().any(|l| l.from_poly == 3 && l.to_poly == 4), "65 yd lethal cliff must NEVER emit a drop: {links_hi:?}");
 		let _ = std::fs::remove_dir_all(&empty_root);
 	}
 }

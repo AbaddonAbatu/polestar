@@ -343,11 +343,7 @@ fn main() -> Result<(), String> {
 							if matched[ti].dist_xy <= 3.5 && !mesh.polys[pb as usize].is_water() {
 								local.desire[ci].insert(pb);
 							}
-							if ti > 0
-								&& (tr.ticks[ti - 1].flags & UNGROUNDED_FLAGS) == 0
-								&& !matched[ti].gap_from_prev
-								&& !matched[ti].fall_from_prev
-							{
+							if ti > 0 && (tr.ticks[ti - 1].flags & UNGROUNDED_FLAGS) == 0 && !matched[ti].gap_from_prev && !matched[ti].fall_from_prev {
 								if let Some(pa) = matched[ti - 1].poly {
 									let dist_xy = (tick.wx - tr.ticks[ti - 1].wx).hypot(tick.wy - tr.ticks[ti - 1].wy);
 									let pa_p = &mesh.polys[pa as usize];
@@ -542,11 +538,7 @@ fn main() -> Result<(), String> {
 	}
 	let train_priors: [TrainPriorLookup; 3] = train_priors_vec.try_into().ok().unwrap();
 	let train_overlay_refs: [&MapOverlay; 3] = [&train_overlays_vec[0], &train_overlays_vec[1], &train_overlays_vec[2]];
-	let train_desire_tiers: [Vec<u8>; 3] = [
-		train_acc.desire[0].compute_tiers(&meshes[0]),
-		train_acc.desire[1].compute_tiers(&meshes[1]),
-		train_acc.desire[2].compute_tiers(&meshes[2]),
-	];
+	let train_desire_tiers: [Vec<u8>; 3] = [train_acc.desire[0].compute_tiers(&meshes[0]), train_acc.desire[1].compute_tiers(&meshes[1]), train_acc.desire[2].compute_tiers(&meshes[2])];
 	let [d0, d1, d2] = train_acc.desire;
 	let train_desire_counts: [Vec<u16>; 3] = [d0.counts, d1.counts, d2.counts];
 	eprintln!("[finalize] Finalized prod & 80% train overlays in {:.2}s (RSS {:.0} MB, Peak {:.0} MB)", t0.elapsed().as_secs_f64(), read_vm_rss_mb(), read_vm_hwm_mb());

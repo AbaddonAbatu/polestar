@@ -1080,10 +1080,7 @@ mod tests {
 		// Edge A spans c in [0..100], z = 0..20 (a_asc=true => on [0..40], zA(c) in [0..8]).
 		// Edge B spans c in [0..40], z = 20..12 (b_asc=true => on [0..40], zB(c) in [20..12]).
 		// Bounding Z boxes overlap ([0..20] vs [12..20]), yet min |zB(c) - zA(c)| = 12 - 8 = 4.0 > BORDER_SLAB_Z!
-		assert!(
-			border_edges_clip_slab(0.0, 20.0, 0, 100, 20.0, 12.0, 0, 40, true, true).is_none(),
-			"bounding-box Z overlap without true pointwise Z overlap must be rejected"
-		);
+		assert!(border_edges_clip_slab(0.0, 20.0, 0, 100, 20.0, 12.0, 0, 40, true, true).is_none(), "bounding-box Z overlap without true pointwise Z overlap must be rejected");
 
 		// 3. Partial sloping match: A flat at z=10 on [0..100], B slopes 0..20 on [0..100] (b_asc=false => zB(0)=20, zB(100)=0).
 		//    |zA(c) - zB(c)| <= BORDER_SLAB_Z (~2.1834) => normalized t along A in [(10 - SLAB)/20, (10 + SLAB)/20].

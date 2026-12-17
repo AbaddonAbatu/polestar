@@ -920,9 +920,7 @@ impl LoadedContinent {
 		let p = &rt.tile.polys[pi];
 		let eff_attr = if p.area_code == area_code::BODEN { p.attr } else { p.attr & 0x3F };
 		let mut w = poly_mult(eff_attr, opts.profile, opts.style, opts.swim_factor, opts.water_walking, opts.home_hub);
-		let hostile = !opts.home_hub
-			&& ((opts.profile == Profile::Horde && (p.attr & attr::HUB_ALLIANCE) != 0)
-				|| (opts.profile == Profile::Alliance && (p.attr & attr::HUB_HORDE) != 0));
+		let hostile = !opts.home_hub && ((opts.profile == Profile::Horde && (p.attr & attr::HUB_ALLIANCE) != 0) || (opts.profile == Profile::Alliance && (p.attr & attr::HUB_HORDE) != 0));
 		let bc = attr::base_class(p.attr);
 		// Gentle wall-hugging penalty (1.10x) on dry open/city polys touching a solid non-border wall edge.
 		if opts.style != Style::Fastest && !hostile && p.area_code == area_code::BODEN && matches!(bc, attr::NORMAL | attr::CITY) && rt.poly_wall_hugging[pi] {
@@ -2582,11 +2580,7 @@ mod tests {
 		let opts = SearchOpts { style: Style::Balanced, ..Default::default() };
 		let res = router.find_path(1, start, goal, &opts).expect("route across wide poly");
 		// Direct through STEEP P_wide (1.45x over ~40 yd) costs ~58 yd; taking ROAD B1+B2 (0.88x) to P_wide front edge costs ~46 yd!
-		assert!(
-			res.cost < 52.0,
-			"wide-poly f-domination should allow road front-edge entry (cost ~46) instead of locking stale back-edge entry (cost ~58), got {:.2}",
-			res.cost
-		);
+		assert!(res.cost < 52.0, "wide-poly f-domination should allow road front-edge entry (cost ~46) instead of locking stale back-edge entry (cost ~58), got {:.2}", res.cost);
 
 		// Test gentle +10% wall-hugging avoidance on a 3-lane interior corridor (not touching tile border gx=0):
 		// Left wall lane (gx=20..60), Center interior lane (gx=60..100), Right wall lane (gx=100..140).

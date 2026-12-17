@@ -562,11 +562,7 @@ fn test_drops_high_altitude_fatal_does_not_veto_lower_safe_deck() {
 	// - Poly 0 (x 0..12, y 0..12, z = 65.0): high tower top (fatal 65 yd fall into plaza!)
 	// - Poly 1 (x 0..12, y 0..12, z = 12.0): safe lower balcony (12 yd drop into same plaza!)
 	// - Poly 2 (x 14..40, y 0..12, z = 0.0): lower plaza landing
-	let quads = vec![
-		(0.0, 12.0, 0.0, 12.0, 65.0, false, 0),
-		(0.0, 12.0, 0.0, 12.0, 12.0, false, 0),
-		(14.0, 40.0, 0.0, 12.0, 0.0, false, 0),
-	];
+	let quads = vec![(0.0, 12.0, 0.0, 12.0, 65.0, false, 0), (0.0, 12.0, 0.0, 12.0, 12.0, false, 0), (14.0, 40.0, 0.0, 12.0, 0.0, false, 0)];
 	let mesh = make_synthetic_mesh(&quads, &[]);
 	let mut astar = crate::wrng::LocalAStarScratch::new();
 	let mut acc = LayerCAccum::default();
@@ -574,19 +570,7 @@ fn test_drops_high_altitude_fatal_does_not_veto_lower_safe_deck() {
 	// 1. Two players fall fatally from the 65 yd tower top onto the plaza `(18, 6, 0)`!
 	for v_id in 0..2u32 {
 		let mut local = VoterLayerC::default();
-		let death = DeathEvent {
-			t: 3.0,
-			c: 0,
-			ui_map_id: 1454,
-			wx: 18.0,
-			wy: 6.0,
-			in_combat: false,
-			killer: None,
-			killer_lvl: None,
-			killer_elite: false,
-			player_lvl: 30,
-			after_falling_10s: true,
-		};
+		let death = DeathEvent { t: 3.0, c: 0, ui_map_id: 1454, wx: 18.0, wy: 6.0, in_combat: false, killer: None, killer_lvl: None, killer_elite: false, player_lvl: 30, after_falling_10s: true };
 		let tr = Track {
 			c: 0,
 			ticks: vec![make_tick(0.0, 6.0, 6.0, 0, None), make_tick(1.0, 11.0, 6.0, FLAG_FALLING, None), make_tick(2.8, 18.0, 6.0, 0, None)],
@@ -610,12 +594,7 @@ fn test_drops_high_altitude_fatal_does_not_veto_lower_safe_deck() {
 		let mut local = VoterLayerC::default();
 		let tr = Track {
 			c: 0,
-			ticks: vec![
-				make_tick(0.0, 6.0, 6.0, 0, None),
-				make_tick(1.0, 11.0, 6.0, FLAG_FALLING, None),
-				make_tick(2.0, 18.0, 6.0, 0, None),
-				make_tick(4.0, 34.0, 6.0, 0, None),
-			],
+			ticks: vec![make_tick(0.0, 6.0, 6.0, 0, None), make_tick(1.0, 11.0, 6.0, FLAG_FALLING, None), make_tick(2.0, 18.0, 6.0, 0, None), make_tick(4.0, 34.0, 6.0, 0, None)],
 			npc_windows: Vec::new(),
 			rest_times: Vec::new(),
 			terminal_death: None,
@@ -653,11 +632,7 @@ fn test_drops_medoid_snapping_on_curved_cliff_lip_and_cluster_merge() {
 	// Observed lips (-0.5, 6.0) and (6.0, -0.5) are 9.19 yd apart (merge into 1 cluster!).
 	// Their geometric mean (2.75, 2.75) sits 4.24 yd over open air (fails old 4.0 yd snap_3d!),
 	// while the medoid lies directly ON the observed cliff lip polygon!
-	let quads = vec![
-		(-6.0, -0.2, 5.8, 12.0, 25.0, false, 0),
-		(5.8, 12.0, -6.0, -0.2, 25.0, false, 0),
-		(8.0, 35.0, 8.0, 35.0, 15.0, false, 0),
-	];
+	let quads = vec![(-6.0, -0.2, 5.8, 12.0, 25.0, false, 0), (5.8, 12.0, -6.0, -0.2, 25.0, false, 0), (8.0, 35.0, 8.0, 35.0, 15.0, false, 0)];
 	let mesh = make_synthetic_mesh(&quads, &[(0, 1)]);
 	assert!(mesh.snap_3d(2.75, 2.75, 25.0, 4.0, 3.5).is_none(), "sanity: geometric mean (2.75,2.75) is in mid-air outside 4.0 yd snap");
 
@@ -677,11 +652,7 @@ fn test_drops_medoid_snapping_on_curved_cliff_lip_and_cluster_merge() {
 		let mut local = VoterLayerC::default();
 		let tr = Track {
 			c: 0,
-			ticks: vec![
-				make_tick(0.0, lx, ly, FLAG_FALLING, None),
-				make_tick(1.5, 14.0, 14.0, 0, None),
-				make_tick(3.5, 28.0, 28.0, 0, None),
-			],
+			ticks: vec![make_tick(0.0, lx, ly, FLAG_FALLING, None), make_tick(1.5, 14.0, 14.0, 0, None), make_tick(3.5, 28.0, 28.0, 0, None)],
 			npc_windows: Vec::new(),
 			rest_times: Vec::new(),
 			terminal_death: None,
@@ -771,12 +742,7 @@ fn test_drops_c2_crowd_gates_and_walked_descents_ignore_jumpers() {
 		let mut local = VoterLayerC::default();
 		let tr = Track {
 			c: 0,
-			ticks: vec![
-				make_tick(0.0, 5.0, 5.0, 0, None),
-				make_tick(1.0, 9.0, 5.0, FLAG_FALLING, None),
-				make_tick(2.5, 22.0, 5.0, 0, None),
-				make_tick(4.5, 40.0, 5.0, 0, None),
-			],
+			ticks: vec![make_tick(0.0, 5.0, 5.0, 0, None), make_tick(1.0, 9.0, 5.0, FLAG_FALLING, None), make_tick(2.5, 22.0, 5.0, 0, None), make_tick(4.5, 40.0, 5.0, 0, None)],
 			npc_windows: Vec::new(),
 			rest_times: Vec::new(),
 			terminal_death: None,
@@ -803,12 +769,7 @@ fn test_qa_stitch_tightens_cadence_ticks_to_true_narrow_seam() {
 	// Side B: poly 2 (x 14..20) -- poly 3 (x 20..26)
 	// Players walk at 7 yd/s with ~2s tick cadence: ticks land at x=4.0 (poly 0) and x=18.0 (poly 2) -> raw 14.0 yd > 12 yd!
 	// Seam tightening slides endpoints to x~11.75 (poly 1) and x~14.25 (poly 2) -> true 2.5 yd seam!
-	let quads = vec![
-		(0.0, 6.0, 0.0, 8.0, 10.0, false, 0),
-		(6.0, 12.0, 0.0, 8.0, 10.0, false, 0),
-		(14.0, 20.0, 0.0, 8.0, 10.0, false, 0),
-		(20.0, 26.0, 0.0, 8.0, 10.0, false, 0),
-	];
+	let quads = vec![(0.0, 6.0, 0.0, 8.0, 10.0, false, 0), (6.0, 12.0, 0.0, 8.0, 10.0, false, 0), (14.0, 20.0, 0.0, 8.0, 10.0, false, 0), (20.0, 26.0, 0.0, 8.0, 10.0, false, 0)];
 	let mesh = make_synthetic_mesh(&quads, &[(0, 1), (2, 3)]);
 	let refdata = blank_refdata();
 	let mut astar = crate::wrng::LocalAStarScratch::new();

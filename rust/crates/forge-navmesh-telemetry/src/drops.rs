@@ -256,11 +256,7 @@ pub fn extract_track_layer_c(mesh: &ContinentMesh, track: &Track, matched: &[Mat
 		// Sample every ~4th anchor tick to keep this strictly O(n).
 		if i.is_multiple_of(4) {
 			for j in (win_start..i).step_by(4) {
-				if matched[j].poly.is_some()
-					&& (track.ticks[j].flags & FLAG_FALLING) == 0
-					&& falling_prefix[i + 1] == falling_prefix[j]
-					&& matched[j].z - matched[i].z > 14.0
-				{
+				if matched[j].poly.is_some() && (track.ticks[j].flags & FLAG_FALLING) == 0 && falling_prefix[i + 1] == falling_prefix[j] && matched[j].z - matched[i].z > 14.0 {
 					let dp = DescentPairKey::from_xy(track.ticks[j].wx, track.ticks[j].wy, track.ticks[i].wx, track.ticks[i].wy);
 					if dp.fx != dp.tx || dp.fy != dp.ty {
 						out.walked_descents.insert(dp);
@@ -654,18 +650,7 @@ fn point_to_segment_xy(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> 
 /// cliff/bridge lip and landing spot so 4s recording-cadence strides (`18..26 yd`) snap right to
 /// the real ledge edge (`~3..12 yd`) without wandering onto a different elevation or off the line.
 #[allow(clippy::too_many_arguments)]
-fn tighten_drop_endpoints(
-	mesh: &ContinentMesh,
-	p_from: u32,
-	sx: f32,
-	sy: f32,
-	sz: f32,
-	p_to: u32,
-	ex: f32,
-	ey: f32,
-	ez: f32,
-	req_end_area: u8,
-) -> (u32, f32, f32, f32, u32, f32, f32, f32) {
+fn tighten_drop_endpoints(mesh: &ContinentMesh, p_from: u32, sx: f32, sy: f32, sz: f32, p_to: u32, ex: f32, ey: f32, ez: f32, req_end_area: u8) -> (u32, f32, f32, f32, u32, f32, f32, f32) {
 	let raw_dxy = (ex - sx).hypot(ey - sy);
 	if raw_dxy <= 6.0 {
 		return (p_from, sx, sy, sz, p_to, ex, ey, ez);
@@ -812,14 +797,7 @@ impl LayerCAccum {
 			.collect();
 
 		raw_buckets.sort_by(|a, b| {
-			b.6.records
-				.len()
-				.cmp(&a.6.records.len())
-				.then(a.0.total_cmp(&b.0))
-				.then(a.1.total_cmp(&b.1))
-				.then(a.2.total_cmp(&b.2))
-				.then(a.3.total_cmp(&b.3))
-				.then(a.4.total_cmp(&b.4))
+			b.6.records.len().cmp(&a.6.records.len()).then(a.0.total_cmp(&b.0)).then(a.1.total_cmp(&b.1)).then(a.2.total_cmp(&b.2)).then(a.3.total_cmp(&b.3)).then(a.4.total_cmp(&b.4))
 		});
 
 		let mut merged: Vec<MergedDropCluster> = Vec::with_capacity(raw_buckets.len() / 2 + 1);
@@ -906,13 +884,7 @@ impl LayerCAccum {
 		};
 
 		// Sort candidate clusters strongest-first so `(p_from, p_to)` dedup keeps highest-quorum cluster.
-		deduped.sort_by(|a, b| {
-			b.clean_voters
-				.cmp(&a.clean_voters)
-				.then(a.mean_sx.total_cmp(&b.mean_sx))
-				.then(a.mean_sy.total_cmp(&b.mean_sy))
-				.then(a.mean_sz.total_cmp(&b.mean_sz))
-		});
+		deduped.sort_by(|a, b| b.clean_voters.cmp(&a.clean_voters).then(a.mean_sx.total_cmp(&b.mean_sx)).then(a.mean_sy.total_cmp(&b.mean_sy)).then(a.mean_sz.total_cmp(&b.mean_sz)));
 
 		// 3. Tier C1 & C2: Verified Safe / Water / Non-Lethal Crowd Drops.
 		let mut astar = LocalAStarScratch::new();

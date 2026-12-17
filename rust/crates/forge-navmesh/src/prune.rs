@@ -301,7 +301,18 @@ fn snap_3d_global(mesh: &WrngContinent, poly_gid: &[Vec<u32>], wx: f64, wy: f64,
 /// Catches perched spawns, hanging decor, tower spires, and hollow mid-elevation rock chambers
 /// hovering over seeded streets/floors without rejecting normal outdoor mountain slopes.
 #[allow(clippy::too_many_arguments)]
-fn has_seeded_below(mesh: &WrngContinent, poly_gid: &[Vec<u32>], uf: &mut UnionFind, seeded_roots: &FxHashSet<u32>, wx: f64, wy: f64, z_ref: f64, min_gap_below: f64, slope: f64, xy_slack: f64) -> bool {
+fn has_seeded_below(
+	mesh: &WrngContinent,
+	poly_gid: &[Vec<u32>],
+	uf: &mut UnionFind,
+	seeded_roots: &FxHashSet<u32>,
+	wx: f64,
+	wy: f64,
+	z_ref: f64,
+	min_gap_below: f64,
+	slope: f64,
+	xy_slack: f64,
+) -> bool {
 	let (tx0, ty0) = world_to_tile(mesh.orig_wx, mesh.orig_wy, wx - xy_slack, wy - xy_slack);
 	let (tx1, ty1) = world_to_tile(mesh.orig_wx, mesh.orig_wy, wx + xy_slack, wy + xy_slack);
 	let z_cut_max = z_ref - min_gap_below;
@@ -720,10 +731,18 @@ pub fn strip_buried_under_city(mesh: &mut WrngContinent, seeds: &[PruneSeed], br
 				let mut z_max = f64::NEG_INFINITY;
 				for &vi in &p.verts {
 					let v = t.verts[vi as usize];
-					if v.gx == 0 { sides |= 1; }
-					if v.gx == 200 { sides |= 2; }
-					if v.gz == 0 { sides |= 4; }
-					if v.gz == 200 { sides |= 8; }
+					if v.gx == 0 {
+						sides |= 1;
+					}
+					if v.gx == 200 {
+						sides |= 2;
+					}
+					if v.gz == 0 {
+						sides |= 4;
+					}
+					if v.gz == 200 {
+						sides |= 8;
+					}
 					let wz = t.vert_world(orig_wx, orig_wy, vi)[2];
 					z_min = z_min.min(wz);
 					z_max = z_max.max(wz);
@@ -731,12 +750,7 @@ pub fn strip_buried_under_city(mesh: &mut WrngContinent, seeds: &[PruneSeed], br
 				if sides == 0 {
 					continue;
 				}
-				let dirs: [(u8, i32, i32, u8, bool); 4] = [
-					(1, -1, 0, 200, true),
-					(2, 1, 0, 0, true),
-					(4, 0, -1, 200, false),
-					(8, 0, 1, 0, false),
-				];
+				let dirs: [(u8, i32, i32, u8, bool); 4] = [(1, -1, 0, 200, true), (2, 1, 0, 0, true), (4, 0, -1, 200, false), (8, 0, 1, 0, false)];
 				'border_search: for &(bit, dtx, dty, opp_coord, is_gx) in &dirs {
 					if (sides & bit) == 0 {
 						continue;
@@ -947,11 +961,11 @@ mod tests {
 		let mut mesh_v5 = make_mesh();
 		let seeds_adversarial = vec![
 			PruneSeed::Point3D { wx: street_wx, wy: street_wy, wz: street_wz },
-			PruneSeed::RawPoly { tx: 0, ty: 0, raw_idx: 10 }, // stray telemetry on z=55 roof
-			PruneSeed::Spawn3D { wx: street_wx, wy: street_wy, wz: roof_wz, is_object: false }, // perched bird on roof
+			PruneSeed::RawPoly { tx: 0, ty: 0, raw_idx: 10 },                                            // stray telemetry on z=55 roof
+			PruneSeed::Spawn3D { wx: street_wx, wy: street_wy, wz: roof_wz, is_object: false },          // perched bird on roof
 			PruneSeed::Spawn3D { wx: overhang_wx, wy: overhang_wy, wz: 150.0 * VOXEL, is_object: true }, // hanging banner
-			PruneSeed::Point2D { wx: overhang_wx, wy: overhang_wy }, // noisy 2D seed within 35 yd of street
-			PruneSeed::Point2D { wx: island_wx, wy: island_wy }, // isolated island > 100 yd away
+			PruneSeed::Point2D { wx: overhang_wx, wy: overhang_wy },                                     // noisy 2D seed within 35 yd of street
+			PruneSeed::Point2D { wx: island_wx, wy: island_wy },                                         // isolated island > 100 yd away
 		];
 		let s5 = prune_continent(&mut mesh_v5, &seeds_adversarial, &[], PruneTier::V5);
 		assert_eq!(s5.kept_polys, 8, "expected only 4 street + 4 island polys under V5, got {}", s5.kept_polys);
@@ -998,14 +1012,14 @@ mod tests {
 		let mut mesh = WrngContinent { map_id: 0, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t0], by_key, stats: IngestStats::default() };
 
 		let seeds = vec![
-			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 55.0 * VOXEL, wz: 20.0 }, // city street
-			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 15.0 * VOXEL, wz: 2.0 }, // buried slab seed (>25 yd from hollow core)
-			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 170.0 * VOXEL, wz: -50.0 }, // Undercity
-			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 170.0 * VOXEL, wz: 60.0 }, // Ruins
-			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 170.0 * VOXEL, wz: 50.0 }, // Ironforge
+			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 55.0 * VOXEL, wz: 20.0 },    // city street
+			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 15.0 * VOXEL, wz: 2.0 },     // buried slab seed (>25 yd from hollow core)
+			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 170.0 * VOXEL, wz: -50.0 },  // Undercity
+			PruneSeed::Point3D { wx: 30.0 * VOXEL, wy: 170.0 * VOXEL, wz: 60.0 },   // Ruins
+			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 170.0 * VOXEL, wz: 50.0 },  // Ironforge
 			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 170.0 * VOXEL, wz: 120.0 }, // Dun Morogh above IF
-			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 30.0 * VOXEL, wz: 20.0 }, // SW bridge
-			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 30.0 * VOXEL, wz: 5.0 }, // SW canal water
+			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 30.0 * VOXEL, wz: 20.0 },   // SW bridge
+			PruneSeed::Point3D { wx: 120.0 * VOXEL, wy: 30.0 * VOXEL, wz: 5.0 },    // SW canal water
 		];
 
 		let ss = strip_buried_under_city(&mut mesh, &seeds, &[], PruneTier::V5);
@@ -1047,14 +1061,7 @@ mod tests {
 		t0.verts.push(VoxelVert { gx: 50, gz: 10, gy: gy_arch });
 		t0.verts.push(VoxelVert { gx: 90, gz: 50, gy: gy_arch });
 		t0.verts.push(VoxelVert { gx: 90, gz: 10, gy: gy_arch });
-		t0.polys.push(RawPoly {
-			raw_idx: 2,
-			verts: vec![a0, a0 + 1, a0 + 2, a0 + 3],
-			area: wrng_area::HANG,
-			attr: attr::with_desire(attr::STEEP, 2),
-			wmo_area: 0,
-			ext_links: Vec::new(),
-		});
+		t0.polys.push(RawPoly { raw_idx: 2, verts: vec![a0, a0 + 1, a0 + 2, a0 + 3], area: wrng_area::HANG, attr: attr::with_desire(attr::STEEP, 2), wmo_area: 0, ext_links: Vec::new() });
 		t0.polys.push(RawPoly { raw_idx: 3, verts: vec![a0 + 3, a0 + 2, a0 + 4, a0 + 5], area: wrng_area::BODEN, attr: attr::CITY, wmo_area: 141_166, ext_links: Vec::new() });
 		// 3. Detached buried ADT terrain at z = 9 underneath the same city column, even with stale `desire_tier = 3`:
 		//    must STILL be stripped because it does NOT share a walkable edge with any CITY WMO floor.
