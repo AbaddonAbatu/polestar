@@ -220,7 +220,7 @@ w.moveTo(1429, 48.01, 42, 12)
 stub.fire("PLAYER_STARTED_MOVING")
 stub.advance(0.2, 1/60)
 local afterSmallJitter = drawn
--- Large 1.0 rad aim swing: calm turn speed caps step well below 1.75 rad/s * 0.1 s.
+-- Large 1.0 rad aim swing: critically damped smooth turn (omega = 9) eases calmly (~0.23 rad in 0.1 s, well under half the old omega = 20 jump).
 jitterDelta = 1.0
 w.moveTo(1429, 48.02, 42, 12)
 stub.fire("PLAYER_STARTED_MOVING")
@@ -237,5 +237,5 @@ emit({
 `);
 	assert.deepEqual(out.turns, { snappy: 24, smooth: 9, gentle: 5 });
 	assert.ok(out.smallMove < 0.005, `sub-2-degree jitter should be filtered, moved ${out.smallMove} rad`);
-	assert.ok(out.bigStep > 0.05 && out.bigStep <= 0.22, `calm swing over 0.1 s expected in (0.05, 0.22] rad, got ${out.bigStep}`);
+	assert.ok(out.bigStep > 0.05 && out.bigStep <= 0.30, `calm swing over 0.1 s expected in (0.05, 0.30] rad, got ${out.bigStep}`);
 });
