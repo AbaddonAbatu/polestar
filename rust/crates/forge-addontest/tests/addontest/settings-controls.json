@@ -6167,9 +6167,25 @@
    ]
   },
   {
+   "id": "ui.minimalGoals",
+   "kind": "toggle",
+   "label": "All objectives",
+   "at": [
+    "Guide window > Compact > Super compact"
+   ]
+  },
+  {
    "id": "ui.minimalOrder",
    "kind": "order",
    "label": "Order",
+   "at": [
+    "Guide window > Compact > Super compact"
+   ]
+  },
+  {
+   "id": "ui.minimalPanels",
+   "kind": "toggle",
+   "label": "Journey and While you're here on a bar",
    "at": [
     "Guide window > Compact > Super compact"
    ]
