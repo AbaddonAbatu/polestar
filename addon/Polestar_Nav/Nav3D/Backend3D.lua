@@ -223,6 +223,9 @@ local function checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, 
 		return true
 	end
 	local flat = sqrt(dx * dx + dy * dy)
+	if from.z and flat <= 6.5 and dz <= 2.0 then
+		return true
+	end
 	if flat <= 4.0 and dz <= 6.5 and nearLiftChoke(st.map, from.x, from.y, from.z) then
 		return true
 	end
@@ -250,6 +253,9 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 	local dx, dy = gx - sx, gy - sy
 	local dist2D = sqrt(dx * dx + dy * dy)
 	local sameChunk = TileStore.ChunkKeyOf(sTile.tx, sTile.ty) == TileStore.ChunkKeyOf(gTile.tx, gTile.ty)
+	local mSpan = (st.macro and st.macro.macroSpan) or 10
+	local sameMacro = floor(sTile.tx / mSpan) == floor(gTile.tx / mSpan)
+		and floor(sTile.ty / mSpan) == floor(gTile.ty / mSpan)
 
 	local localOpts = opts
 	if to.reach or not directOnly then
@@ -258,7 +264,12 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 			for k, v in pairs(opts) do localOpts[k] = v end
 		end
 		if to.reach then localOpts.reach = to.reach end
-		if not directOnly then localOpts.escalateExp = Local.LOCAL_ESCALATE_EXP end
+		if not directOnly then
+			-- On close queries (<= 200 yd, e.g. spiraling caves like Ban'ethil Barrow Den that
+			-- may straddle an ADT macro boundary), let Local.Find finish up to 28k expansions
+			-- before escalating to Macro.Find so it never bounces out to a border portal and 180° back in.
+			localOpts.escalateExp = (dist2D <= 200.0) and 28000 or Local.LOCAL_ESCALATE_EXP
+		end
 	end
 
 	local status, res, cost, exp
@@ -324,11 +335,27 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 		if type(res) == "table" and #res >= 2 and not state.reached then
 			local first, last = res[1], res[#res]
 			first.x, first.y = from.x, from.y
-			if from.z and abs(sz - from.z) <= 5.0 then
+			if from.z and abs(sz - from.z) <= 6.5 then
 				first.z = from.z
 			end
+			-- If clamping res[1] to `from` leaves a redundant or backtracking snap stub at res[2]
+			-- (same XY or tiny <= 4 yd backward hook before moving toward res[3]), drop res[2].
+			while #res >= 3 do
+				local p2, p3 = res[2], res[3]
+				if p2.rideFrom or p2.boarding or p2.detail or p3.rideFrom then break end
+				local d12x, d12y = p2.x - first.x, p2.y - first.y
+				local d12sq = d12x * d12x + d12y * d12y
+				local d23x, d23y = p3.x - p2.x, p3.y - p2.y
+				local d13x, d13y = p3.x - first.x, p3.y - first.y
+				if d12sq <= 0.04 or (d12sq <= 16.0 and (d12x * d23x + d12y * d23y) < 0 and (d13x * d13x + d13y * d13y) <= (d23x * d23x + d23y * d23y) + 1.0) then
+					table.remove(res, 2)
+				else
+					break
+				end
+			end
+			last = res[#res]
 			last.x, last.y = to.x, to.y
-			if to.z and abs(gz - to.z) <= 5.0 then
+			if to.z and abs(gz - to.z) <= 6.5 then
 				last.z = to.z
 			end
 		end
@@ -363,7 +390,7 @@ local function runFind(state)
 		end
 		if not (costOrReason == "cluster" and state.whole) then
 			local why = costOrReason or "unreachable"
-			if strict and why ~= "budget" and why ~= "nodata" and why ~= "outside" then
+			if strict and why ~= "cluster" and why ~= "budget" and why ~= "nodata" and why ~= "outside" then
 				why = "no safe walking route"
 			end
 			state.done, state.reason = true, why
@@ -399,21 +426,13 @@ local function runFind(state)
 	-- When `from.z` is known, cap retries to `<= 15 yd` vertically so heighted queries never
 	-- teleport through solid ceilings or mountains onto unrelated floors.
 	if status == "unreachable" or status == "disconnected" then
-		if not from.strictZ then
-			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, from.z)
+		if not from.strictZ and from.z == nil then
+			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, nil)
 			if altS then
 				for i = 1, #altS do
 					local c = altS[i]
-					if from.z == nil or abs(c.z - from.z) <= 15.0 then
-						local altFrom = from
-						if from.z ~= nil then
-							altFrom = {}
-							for k, v in pairs(from) do altFrom[k] = v end
-							altFrom.z = c.z
-						end
-						status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, altFrom, to, opts, state, strict, directOnly)
-						if status == "ok" or status == "budget" then break end
-					end
+					status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
+					if status == "ok" or status == "budget" then break end
 				end
 			end
 		end
@@ -510,11 +529,13 @@ function Backend.LowerBound(map, from, to, style)
 end
 
 function Backend.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
-	return Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
+	local ok = Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
+	return ok
 end
 
 function Backend.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
-	return Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+	local ok = Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+	return ok
 end
 
 function Backend.ZoneAt(map, x, y)

@@ -3577,7 +3577,11 @@ function Travel.UnderCover(c, points, mouth)
 		if i == 1 or i == #points then
 			local coveredEnd = false
 			for j = 1, P.SurfacesLoaded(c, q.x, q.y, heights) or 0 do
-				if heights[j] - q.z >= 15 then coveredEnd = true; break end
+				local m = heights[-j]
+				if heights[j] - q.z >= 15 or (m and math.floor(m / 2) % 2 == 1 and math.abs(heights[j] - q.z) <= 3) then
+					coveredEnd = true
+					break
+				end
 			end
 			if not coveredEnd then return false end
 		end

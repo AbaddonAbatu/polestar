@@ -262,6 +262,8 @@ Spatial.QueryFloorPrior = queryFloorPrior
 
 -- Shared zero-alloc surface scan inside an already-resident tile.
 local scanPid = {}
+local ERODE_R = 1.5
+local ERODE_R2 = ERODE_R * ERODE_R
 local function scanTileSurfaces(tile, wx, wy, out, areas)
 	local _, _, cell = subCellIndex(tile, wx, wy)
 	local sgOff, sgPolys, pa, pArea = tile.sgOff, tile.sgPolys, tile.pa, tile.pArea
@@ -294,6 +296,54 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 			end
 		end
 	end
+	-- Recast erodes walkable indoor/city decks and narrow ramps inward by agent_radius (~0.6-1.0 yd)
+	-- from walls and ledges. Include distinct-height indoor/city/covered floors within ERODE_R (1.5 yd)
+	-- so hugging a cave ledge or narrow Undercity ramp never drops floor tracking onto a floor 12 yd below.
+	local sx0 = floor((wx - ERODE_R - tile.wx0) * INV_CELL)
+	local sx1 = floor((wx + ERODE_R - tile.wx0) * INV_CELL)
+	local sy0 = floor((wy - ERODE_R - tile.wy0) * INV_CELL)
+	local sy1 = floor((wy + ERODE_R - tile.wy0) * INV_CELL)
+	if sx0 < 0 then sx0 = 0 elseif sx0 > 7 then sx0 = 7 end
+	if sx1 < 0 then sx1 = 0 elseif sx1 > 7 then sx1 = 7 end
+	if sy0 < 0 then sy0 = 0 elseif sy0 > 7 then sy0 = 7 end
+	if sy1 < 0 then sy1 = 0 elseif sy1 > 7 then sy1 = 7 end
+	for sx = sx0, sx1 do
+		local baseC = sx * 8 + 1
+		for sy = sy0, sy1 do
+			local c = baseC + sy
+			for idx = sgOff[c], sgOff[c + 1] - 1 do
+				local pid = sgPolys[idx]
+				local attr = pa[pid]
+				local bc = attr % 8
+				if bc == 4 or bc == 5 or floor(attr / 32) % 2 == 1 then
+					local _, _, cz, d2 = closestPointOnPoly(tile, pid, wx, wy)
+					if d2 > 0 and d2 <= ERODE_R2 then
+						local dup = false
+						for k = 1, n do
+							if abs(cz - out[k]) < 2.0 then
+								dup = true
+								break
+							end
+						end
+						if not dup then
+							local area = pArea and pArea[pid] or 0
+							if bc == 5 and area > 0 then
+								hasCityWmo = true
+								if cz > topCityZ then topCityZ = cz end
+							end
+							n = n + 1
+							out[n] = cz
+							out[-n] = polyMarks(attr)
+							scanPid[n] = pid
+							if areas then
+								areas[n] = area
+							end
+						end
+					end
+				end
+			end
+		end
+	end
 	-- Suppress buried underground terrain (cls==0, area==0) lying > 3 yd beneath an open city WMO floor
 	-- (e.g. Durotar terrain beneath Orgrimmar's Valley of Strength), and clear SURFACE_INDOOR on the
 	-- exposed top street of a city WMO when no upper floor sits above it.
@@ -309,12 +359,7 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 			if not buriedUnderCity then
 				write = write + 1
 				out[write] = z
-				local m = out[-i]
-				if bc == 5 and area > 0 and m == SURFACE_INDOOR and i == n then
-					-- Exposed top city WMO surface with no roof/upper floor above it is outdoors.
-					m = 0
-				end
-				out[-write] = m
+				out[-write] = out[-i]
 				if areas then
 					areas[write] = areas[i]
 				end
@@ -333,12 +378,18 @@ end
 -- O(1) multi-floor surface lookup (strictly 0 bytes allocated).
 -- allowPrefetch defaults to true; pass false for strictly read-only SurfacesLoaded behavior.
 function Spatial.SurfacesAt(map, wx, wy, out, areas, allowPrefetch)
-	local st = allowPrefetch == false and TileStore.StateIfResident(map) or TileStore.State(map)
-	if not st then
-		if allowPrefetch ~= false then
-			TileStore.DropReader()
+	local st
+	if allowPrefetch == false then
+		st = TileStore.StateIfResident(map)
+		if not st then
+			return nil
 		end
-		return allowPrefetch == false and nil or 0
+	else
+		st = TileStore.State(map)
+		if not st then
+			TileStore.DropReader()
+			return 0
+		end
 	end
 	local tx, ty = TileStore.WorldToTile(st, wx, wy)
 	local tkey = TileStore.TileKey(tx, ty)

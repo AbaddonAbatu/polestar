@@ -595,7 +595,8 @@ pub fn nav_xml(addon_dir: &Path) -> String {
 	let doc: Value = std::fs::read(addon_dir.join(PACK_JSON)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or(Value::Null);
 	let ours: Vec<String> = doc["files"].as_object().map(|m| m.keys().filter_map(|k| k.strip_prefix("Nav/").map(str::to_string)).collect()).unwrap_or_default();
 	let generator = doc["generator"].as_str().unwrap_or("forge nav pack");
-	let mut lines = vec!["<Ui xmlns=\"http://www.blizzard.com/wow/ui/\">".to_string(), format!("\t<!-- Written by {generator}: Polestar's walking maps (PACK.json), then the chokepoints. -->")];
+	let label = if doc["format"] == 6 { "Polestar's 3D walking maps" } else { "Polestar's walking maps" };
+	let mut lines = vec!["<Ui xmlns=\"http://www.blizzard.com/wow/ui/\">".to_string(), format!("\t<!-- Written by {generator}: {label} (PACK.json), then the chokepoints. -->")];
 	for n in ours.iter().filter(|n| *n != "Chokepoints.lua").chain(ours.iter().filter(|n| *n == "Chokepoints.lua")) {
 		lines.push(format!("\t<Script file=\"{n}\"/>"));
 	}
@@ -744,7 +745,9 @@ pub fn check_pack(addon_dir: &Path) -> Vec<String> {
 	let Some(listed) = manifest["files"].as_object() else { return vec![format!("{} lacks files", file.display())] };
 	let mut problems = Vec::new();
 	let parent = addon_dir.parent().unwrap_or(Path::new("."));
-	regions::check(addon_dir, &manifest, listed, &mut problems);
+	if manifest["format"] != 6 {
+		regions::check(addon_dir, &manifest, listed, &mut problems);
+	}
 	for (rel, want) in listed {
 		let (dir, name) = rel.split_once('/').unwrap_or(("", ""));
 		let ours = if dir == "Nav" { own_file(name) } else { PARTS.iter().any(|p| p.1 == dir) && own_part_file(name) };

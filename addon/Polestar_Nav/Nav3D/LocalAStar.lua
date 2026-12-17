@@ -79,7 +79,7 @@ local function prepareCtx(a, st, opts, sx, sy, gx, gy, hasGoal, policyCheck)
 	local rawProf = tOpts and tOpts.profile or nil
 	local prof = Costs and Costs.Profile(rawProf) or rawProf
 	local homeHub = tOpts and (tOpts.homeHub and true or false) or false
-	local priceProf = homeHub and nil or prof
+	local priceProf = (not homeHub) and prof or nil
 	local swim = (tOpts and type(tOpts.swimFactor) == "number" and tOpts.swimFactor) or st.swim or 1.482
 	if swim < 1.0 then swim = 1.0 end
 
@@ -253,13 +253,23 @@ local function polyWeight(ctx, tile, pid, px, py, pz)
 	end
 
 	-- Hostile hub 20x penalty (skipped when homeHub == true via ctx.profile == nil).
+	-- The polygon's HUB bit is a fast coarse pre-filter; verify with a 5 yd disk buffer at
+	-- entry point or centroid so wide outer polygons don't bloat narrow lift crossings while
+	-- funnel strings never graze a hostile town rim (e.g. Southshore).
 	local isHostile = false
 	local prof = ctx.profile
 	if prof then
 		if (prof == "Horde" and floor(attr / 8) % 2 == 1)
 			or (prof == "Alliance" and floor(attr / 16) % 2 == 1) then
-			w = w * 20.0
-			isHostile = true
+			local hit = TileStore.HubAt(ctx.st, px, py, prof, 10)
+			if not hit then
+				local cx, cy = Spatial.PolyCentroid(tile, pid)
+				hit = TileStore.HubAt(ctx.st, cx, cy, prof, 10)
+			end
+			if hit then
+				w = w * 20.0
+				isHostile = true
+			end
 		end
 	end
 

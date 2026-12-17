@@ -283,7 +283,7 @@ local function prepareMacroWeights(st, a, opts)
 	local rawProf = tOpts and tOpts.profile or nil
 	local prof = Costs and Costs.Profile(rawProf) or rawProf
 	local homeHub = tOpts and (tOpts.homeHub and true or false) or false
-	local priceProf = homeHub and nil or prof
+	local priceProf = (not homeHub) and prof or nil
 	local swim = (tOpts and type(tOpts.swimFactor) == "number" and tOpts.swimFactor) or st.swim or 1.482
 	if swim < 1.0 then swim = 1.0 end
 
@@ -1642,15 +1642,17 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 					local dT = TileStore.GetTile(st, dt.tx, dt.ty)
 					local sT = TileStore.GetTile(st, ftx, fty)
 					if dT and sT then
+						local mJob = {}
 						local mSt, _, mC, mExp = Macro.Find(st,
 							reverse and dT or sT, reverse and dt.poly or sPoly,
 							reverse and dt.x or sx, reverse and dt.y or sy, reverse and dt.z or sz,
 							reverse and sT or dT, reverse and sPoly or dt.poly,
 							reverse and sx or dt.x, reverse and sy or dt.y, reverse and sz or dt.z,
-							opts, true, true, nil)
+							opts, true, true, mJob)
 						totalExp = totalExp + (mExp or 0)
 						if mSt == "ok" and type(mC) == "number" then
-							stA, cA, yA = "ok", mC, mC
+							local mY = (type(mJob.yards) == "number" and mJob.yards > 0) and mJob.yards or mC
+							stA, cA, yA = "ok", mC, mY
 						elseif mSt == "unsafe" then
 							stA = "unsafe"
 						end

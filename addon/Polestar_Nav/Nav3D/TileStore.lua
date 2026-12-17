@@ -689,9 +689,10 @@ end
 
 local function evictOne(targetKB, keepReader, limit, activeSt, activeChunkKey)
 	local evicted = 0
-	local chunkCapKB = targetKB > 0 and CHUNK_CACHE_KB or 0
-	-- Enforce chunk and decoded-tile LRU caps independently so hot decompressed chunks
-	-- never steal budget from the decoded tile cache and tiles never thrash chunks.
+	local chunkCapKB = targetKB > 0 and (activeSt and CHUNK_CACHE_KB or 0) or 0
+	-- Enforce chunk and decoded-tile LRU caps independently during active search so hot
+	-- decompressed chunks never steal budget from tiles; at Rest (activeSt == nil), drop
+	-- decompressed chunk buffers too so resting memory trims cleanly to targetKB.
 	while totalChunkKB > chunkCapKB or totalTileKB > targetKB do
 		if limit and evicted >= limit then
 			return true
@@ -716,8 +717,8 @@ local function evictOne(targetKB, keepReader, limit, activeSt, activeChunkKey)
 			end
 		end
 		if not didEvict and totalTileKB > targetKB then
-			-- Evict oldest unpinned tile across all maps (skip tiles touched in the active search burst).
-			local minAge = targetKB > 0 and 32 or 0
+			-- Evict oldest unpinned tile across all maps (skip hot tiles during active search bursts).
+			local minAge = (targetKB > 0 and activeSt) and 32 or 0
 			local bestSt, bestKey, bestUsed = nil, nil, huge
 			for _, st in pairs(states) do
 				for tk, t in pairs(st.tiles) do
@@ -1482,13 +1483,14 @@ function TileStore.ZoneTile(st, wx, wy)
 	return concat(out), 16 * (st.cx0 + floor(k / ny)), 16 * (st.cy0 + (k % ny))
 end
 
-function TileStore.HubAt(st, wx, wy, profile)
+function TileStore.HubAt(st, wx, wy, profile, pad)
 	local hubs = st.D.hubs
 	local Costs = ns.Costs
 	profile = Costs and Costs.Profile(profile) or profile
 	if not (hubs and profile and wx and wy) then
 		return nil
 	end
+	local p = pad or 0
 	for i = 1, #hubs do
 		local hub = hubs[i]
 		local hSide = Costs and Costs.Profile(hub.side) or hub.side
@@ -1498,7 +1500,8 @@ function TileStore.HubAt(st, wx, wy, profile)
 				for j = 1, #disks do
 					local d = disks[j]
 					local dx, dy = wx - d[1], wy - d[2]
-					if dx * dx + dy * dy <= d[3] * d[3] then
+					local r = d[3] + p
+					if dx * dx + dy * dy <= r * r then
 						return hub.id, hub.name
 					end
 				end
@@ -1509,12 +1512,10 @@ function TileStore.HubAt(st, wx, wy, profile)
 end
 
 -- Lifecycle & LRU eviction hooks (Rest / Idle / TrimRegions / Reset / ClearCaches).
-function TileStore.Rest(releaseFn, limit)
-	if releaseFn then
-		releaseFn()
-	end
+function TileStore.Rest(_, limit)
 	local P = ns.Path
-	-- Keep decoded tiles/chunks up to cacheKB across active walks (matching Path.restSeconds = 300s).
+	-- Keep decoded tiles/chunks up to cacheKB across active walks (matching Path.restSeconds = 300s);
+	-- never invoke Search.Release(nil) here or the spare scratch arena is dropped before Path.spareSeconds.
 	local restKB = (P and (P.restTileKB or P.tileCacheKB)) or 4096
 	local stepLimit = (limit or (P and P.evictPerFrame) or 8) * 16
 	return evictOne(restKB, true, stepLimit)

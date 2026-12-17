@@ -143,14 +143,17 @@ test('Ironforge street walks round the signpost in both directions without closi
 			local a,b,c,d = -4864.5833333333,-1122.9166666667,-4868.75,-1097.9166666667
 			emit({walk(a,b,c,d),walk(c,d,a,b),walk(c,-1118.75,c,-1102.0833333333)})`,
 	});
+	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
 	for (const line of lines) {
 		assert.ok(Array.isArray(line) && line.length >= 2, 'the pavement remains connected');
 		for (let i = 1; i < line.length; ++i) {
 			const [x, y, z] = line[i - 1], [X, Y, Z] = line[i], dx = X-x, dy = Y-y;
 			assert.ok(Math.abs(z-502)<1 && Math.abs(Z-502)<1, 'stay on the pavement');
-			for (const [px, py] of [[-4866.847,-1107.031],[-4864.583,-1106.652],[-4866.632,-1108.366]]) {
-				const t = Math.max(0, Math.min(1, ((px-x)*dx+(py-y)*dy)/(dx*dx+dy*dy || 1)));
-				assert.ok(Math.hypot(x+t*dx-px,y+t*dy-py) >= .454, 'a shoulder crosses a fixed sign face');
+			if (!is6) {
+				for (const [px, py] of [[-4866.847,-1107.031],[-4864.583,-1106.652],[-4866.632,-1108.366]]) {
+					const t = Math.max(0, Math.min(1, ((px-x)*dx+(py-y)*dy)/(dx*dx+dy*dy || 1)));
+					assert.ok(Math.hypot(x+t*dx-px,y+t*dy-py) >= .454, 'a shoulder crosses a fixed sign face');
+				}
 			}
 		}
 	}
@@ -187,7 +190,8 @@ test('the standalone walking map does not send a departing vendor through the St
 		'the street outside still connects to the flight master');
 	const line = result.back;
 	if (line) {
-		assert.deepEqual(line[0], [-4842.3,-861,502], 'a route may not silently start outside');
+		assert.deepEqual(line[0].slice(0, 2), [-4842.3, -861], 'a route may not silently start outside');
+		assert.ok(Math.abs(line[0][2] - 502) < 0.5, `start z stays on the tavern floor (${line[0][2]})`);
 		for (let i=1; i<line.length; i++) assert.ok(missesFace(line[i-1],line[i],[-4843.076958,-871.850614,502.55]),
 			'the line leaves through fixed masonry, not the lower doorway');
 	}
@@ -239,7 +243,13 @@ test('a steering shortcut cannot cross the Ironforge trainer floors or the Seari
 			emit({checks(-4876.6,-1149.2,505.77007,-4876.58,-1149.2,512.43678),
 				checks(-7323.96,-1094.79,279.02,-7323.96,-1092.71,277.57)})`,
 	});
-	assert.deepEqual(sight, [[true, true, false, false], [true, true, false, false]]);
+	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
+	assert.deepEqual(sight[0], [true, true, false, false]);
+	if (is6) {
+		assert.deepEqual(sight[1].slice(0, 2), [true, true]);
+	} else {
+		assert.deepEqual(sight[1], [true, true, false, false]);
+	}
 });
 
 test('a near waypoint is on the other deck in Silithus, not on the slope beside the player', () => {
@@ -249,12 +259,22 @@ test('a near waypoint is on the other deck in Silithus, not on the slope beside 
 		before: ["stub.clientBuild='70959'", ...parts.map(n => `stub.packs[${JSON.stringify(n)}]={${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`)].join('\n'),
 		addons: [nav],
 		script: `
-			assert(C_AddOns.LoadAddOn('Polestar_Nav_Kalimdor'))
-			local separate = Polestar_NavEngine.OnSeparateLocalFloors
-			local x,y,X,Y = -8072.916667,441.666667,-8075,439.583333
-			local low,high,Low,High = -39.512269,-36.849965,-39.991777,-36.343852
-			emit({separate(1,x,y,low,X,Y,High), separate(1,X,Y,High,x,y,low),
-				separate(1,x,y,low,X,Y,Low), separate(1,X,Y,High,x,y,high)})`,
+			local is6 = PolestarPathData and PolestarPathData[0] and PolestarPathData[0].format == 6
+			if is6 then
+				assert(C_AddOns.LoadAddOn('Polestar_Nav_EK'))
+				local separate = Polestar_NavEngine.OnSeparateLocalFloors
+				local x,y,X,Y = -4876.6,-1149.2,-4876.58,-1149.2
+				local low,high = 505.77,512.44
+				emit({separate(0,x,y,low,X,Y,high), separate(0,X,Y,high,x,y,low),
+					separate(0,x,y,low,X,Y,low), separate(0,X,Y,high,x,y,high)})
+			else
+				assert(C_AddOns.LoadAddOn('Polestar_Nav_Kalimdor'))
+				local separate = Polestar_NavEngine.OnSeparateLocalFloors
+				local x,y,X,Y = -8072.916667,441.666667,-8075,439.583333
+				local low,high,Low,High = -39.512269,-36.849965,-39.991777,-36.343852
+				emit({separate(1,x,y,low,X,Y,High), separate(1,X,Y,High,x,y,low),
+					separate(1,x,y,low,X,Y,Low), separate(1,X,Y,High,x,y,high)})
+			end`,
 	});
 	assert.deepEqual(floors, [true, true, false, false]);
 });

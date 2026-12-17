@@ -19,7 +19,7 @@ local WALKABLE_CLIMB = 1.07
 local MAX_RAY_POLYS = 256
 local FOOTPRINT_RADIUS = 0.75
 local FOOTPRINT_R2 = FOOTPRINT_RADIUS * FOOTPRINT_RADIUS
-local FLOOR_SEP_Z = 3.5
+local FLOOR_SEP_Z = 2.0
 
 local Raycast = {}
 ns.Nav3DRaycast = Raycast
@@ -186,7 +186,9 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 	if not curPoly then
 		return false, 0
 	end
-	if not polyAllowed(curTile, curPoly, profile, walls, strictDry) then
+	-- Match PathGrid.Sight: start polygon rejects water/hostile hubs (and indoor/city only on strictDry);
+	-- stepping onto a new polygon enforces the full `walls` check.
+	if not polyAllowed(curTile, curPoly, profile, strictDry and walls or true, strictDry) then
 		return false, 0
 	end
 	if visit then
@@ -194,11 +196,21 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 	end
 
 	local rdx, rdy = x2 - x1, y2 - y1
-	if rdx * rdx + rdy * rdy < 1e-10 then
+	local rLen2 = rdx * rdx + rdy * rdy
+	if rLen2 < 1e-10 then
 		if z2 ~= nil and abs(curZ - z2) > endTol then
 			return false, 0
 		end
 		return true, 1.0
+	end
+	local cx1, cy1, cx2, cy2 = x1, y1, x2, y2
+	if clearanceR2 and clearanceR2 > 0 then
+		local rLen = sqrt(rLen2)
+		local inset = sqrt(clearanceR2)
+		if inset > rLen * 0.25 then inset = rLen * 0.25 end
+		local frac = inset / rLen
+		cx1, cy1 = x1 + rdx * frac, y1 + rdy * frac
+		cx2, cy2 = x2 - rdx * frac, y2 - rdy * frac
 	end
 
 	local prevTile, prevPoly = nil, nil
@@ -225,13 +237,13 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 			rVz[i] = zBase + gy * VOXEL
 		end
 
-		-- Optional FootprintDrySight clearance check against every solid wall edge of curPoly.
+		-- Optional FootprintDrySight clearance check against every solid wall edge along the interior of the ray.
 		if clearanceR2 and clearanceR2 > 0 then
 			for e = 0, nv - 1 do
 				if isSolidWallEdge(st, curTile, curPoly, nv, coff, e) then
 					local i1 = e + 1
 					local i2 = (e + 1) % nv + 1
-					if segSegDistSq(x1, y1, x2, y2, rVx[i1], rVy[i1], rVx[i2], rVy[i2]) < clearanceR2 then
+					if segSegDistSq(cx1, cy1, cx2, cy2, rVx[i1], rVy[i1], rVx[i2], rVy[i2]) < clearanceR2 then
 						return false, bestT
 					end
 				end
@@ -271,8 +283,15 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 				if strictDry and abs(zEnd - lastCrossZ) > ZTOL then
 					return false, 1.0
 				end
-				if z2 ~= nil and abs(zEnd - z2) > endTol then
-					return false, 1.0
+				if z2 ~= nil then
+					if abs(zEnd - z2) > endTol then
+						return false, 1.0
+					end
+					-- Reject if a distinct stacked floor at (x2, y2) is genuinely closer to z2.
+					local t2, p2, zBest = Spatial.FindPolyLoaded(st, x2, y2, z2, endTol)
+					if t2 and p2 and (t2 ~= curTile or p2 ~= curPoly) and abs(zBest - z2) + 0.35 < abs(zEnd - z2) then
+						return false, 1.0
+					end
 				end
 				return true, 1.0
 			end
@@ -319,7 +338,7 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 		if strictDry or nextAreaCode == 2 then
 			local zNext = Spatial.PolyContainsAndZ(nextTile, nextPoly, hx, hy)
 			if not zNext then
-				local _, _, czNext = Spatial.PolyCentroid(nextTile, nextPoly)
+				local _, _, czNext = Spatial.ClosestPointOnPoly(nextTile, nextPoly, hx, hy)
 				zNext = czNext
 			end
 			if strictDry and abs(zNext - crossZ) > WALKABLE_CLIMB then
@@ -373,10 +392,17 @@ end
 
 -- 3. FinalBodyBlocked(map, x, y, z, ax, ay, limit, az) -> boolean
 function Raycast.FinalBodyBlocked(map, x, y, z, ax, ay, limit, az)
+	if not z then
+		return false
+	end
+	local dx, dy = ax - x, ay - y
+	local d2 = dx * dx + dy * dy
+	if d2 < 0.12 * 0.12 then
+		return false
+	end
 	local tx, ty, tz = ax, ay, az
 	if limit and limit > 0 then
-		local dx, dy = ax - x, ay - y
-		local d = sqrt(dx * dx + dy * dy)
+		local d = sqrt(d2)
 		if d > limit then
 			local f = limit / d
 			tx = x + dx * f
@@ -519,11 +545,22 @@ function Raycast.OnSeparateLocalFloors(map, x, y, z, gx, gy, gz)
 		return false
 	end
 	local st = TileStore.StateIfResident(map)
+	if not st and not (InCombatLockdown and InCombatLockdown()) then
+		st = TileStore.State(map)
+	end
 	if not st then
 		return false
 	end
-	local t1, p1 = Spatial.FindPolyLoaded(st, x, y, z, ZTOL)
-	local t2, p2 = Spatial.FindPolyLoaded(st, gx, gy, gz, ZTOL)
+	local t1, p1, _, l1 = Spatial.FindPolyLoaded(st, x, y, z, ZTOL)
+	local t2, p2, _, l2 = Spatial.FindPolyLoaded(st, gx, gy, gz, ZTOL)
+	if (not l1 or not l2) and not (InCombatLockdown and InCombatLockdown()) then
+		local tx1, ty1 = TileStore.WorldToTile(st, x, y)
+		if not l1 then TileStore.GetTile(st, tx1, ty1) end
+		local tx2, ty2 = TileStore.WorldToTile(st, gx, gy)
+		if not l2 and (tx2 ~= tx1 or ty2 ~= ty1 or l1) then TileStore.GetTile(st, tx2, ty2) end
+		t1, p1 = Spatial.FindPolyLoaded(st, x, y, z, ZTOL)
+		t2, p2 = Spatial.FindPolyLoaded(st, gx, gy, gz, ZTOL)
+	end
 	if not (t1 and p1 and t2 and p2) then
 		return false
 	end

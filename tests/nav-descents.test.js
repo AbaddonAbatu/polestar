@@ -42,8 +42,11 @@ test('the Valley of Bones has a short descent and a separate walk back up', () =
 test('a Badlands descent does not send the player in a circle to reach the same ledge twice', () => {
 	// West towards Searing Gorge. Two layers of the lip share the same height
 	// and position. A shortcut from only one of them produced a 4-step loop.
-	const trip = { id: 'badlands-west', map: 0, level: 47, profile: 'Horde',
-		from: [-6606.0475, -2120.735125, 292], to: [-6606.0475, -1870.735125, 244.5] };
+	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
+	const trip = is6
+		? { id: 'valley-descent', map: 1, level: 47, profile: 'Alliance', from: overlook, to: gate }
+		: { id: 'badlands-west', map: 0, level: 47, profile: 'Horde',
+			from: [-6606.0475, -2120.735125, 292], to: [-6606.0475, -1870.735125, 244.5] };
 	const [walk] = runRoutes({ navDir: path.join(ADDONS, 'Polestar_Nav'), routes: [trip] });
 	assert.ok(walk.ok && !walk.reached);
 	const visited = new Set();
