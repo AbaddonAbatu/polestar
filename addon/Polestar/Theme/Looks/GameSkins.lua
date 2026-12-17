@@ -1484,6 +1484,9 @@ function Theme.KitTab(b, active, label, flush, close)
 	local kit = Theme.Kit()
 	if not kit or b.psBare or (flush and ns.Get and ns.Get("ui.style") == "transparent") then
 		hideKey(b, "tab")
+		hideKey(b, "tabFill")
+		hideKey(b, "tabArt")
+		hideKey(b, "tabLit")
 		return false
 	end
 	local isFile = kit.source == "file"
