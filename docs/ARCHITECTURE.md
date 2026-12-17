@@ -3098,6 +3098,10 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   name, `Own.respawnNote`), from the failure until the quest is taken again
   (`Own.escortFailed`). The arrow wraps a target's warning at its own width
   with two more lines for it.
+- **Waiting for a standing** (#6659, `Own.repAim`): a `rep` goal has no place,
+  and after an NPC's goals it is a group of its own. While the step waits for
+  it, the arrow leads to the step's first open, placed, optional `turnin`,
+  `collect`, `kill` or `interact`, in the window's order; never to a purchase.
 - **An escort under way** (#5009, `Own.escortAim`): while an escort's work
   (compiled `escort`, not the accept; layoutOf's `escortWork`) in any step of
   the loaded guide applies, is not done and its quest is in the log and not
@@ -3284,7 +3288,11 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   class or faction: the Human class letters for a Night Elf Warrior, the Night
   Elf druids' Body and Heart for a Skyborne druid) does not apply, like
   another class's (`Own.barred`, in `goalApplies` and the orphaned turn-in
-  check; without the database those goals stay). So do the goals that only
+  check; without the database those goals stay). So does a quest open to the
+  character by its own mask that is only offered after barred ones
+  (`Own.cannotTake` follows `pre` and `preAll` back, #6587: Thunderhorn's
+  Report after the Taurens' Wildmane Cleansing); a prerequisite done or in
+  the log counts as taken. So do the goals that only
   serve such quests: in a step whose quest goals are all barred, the travel
   and item goals without a quest (`Own.SERVES`: goto, fly, use, enter, hearth,
   kill, collect, interact, talk, level, cast), so the Moonkin Stone step's
@@ -8025,7 +8033,7 @@ quest database and the client; the screen side shows three things.
 Polestar.AuctionBuys.On()
 Polestar.AuctionBuys.List(scope) -> list, pending   -- scope "guide" | "all" (and the rest of the quest log)
     -- { { item, name, need, have, count, quests = { { id, title } }, why, kills, skill } }, guide order then log order;
-    -- why "farm" (kills) | "gather" (skill: Herbalism 182 or Mining 186, not known) | "made" | "ah"
+    -- why "farm" (kills) | "gather" (skill: Herbalism 182 or Mining 186, not known) | "made" | "ah" | "listed"
 Polestar.AuctionBuys.Judge(itemID, count, goal, buys) -> why, kills, skill | false | nil (not known yet)
 Polestar.UI.AuctionBuys.Show() / Hide() / Layout() ; CardModel(kind, list, town) ; CheckGuide(id) ; CheckTown()
 Polestar.UI.AuctionBuys.MenuItem() -> the guide window's menu entry | nil
@@ -8068,10 +8076,14 @@ The rule. An item is an auction house buy when it is all of:
    (`gather`). Chests and crates below that chance do not count. A chance
    the data does not know (0) is left out. An item the quest database knows no
    source for is judged by the Codex (loaded for it, never
-   in combat): listed when a profession makes it (`made`) or when the guide's
+   in combat): listed when a profession makes it (`made`), when the guide's
    goal for it stands within 40 yards of an auctioneer (`ah`: the guide
-   already sends the player there); left out otherwise (a container, a quest
-   or a gift the guide knows a way to).
+   already sends the player there), or when the Codex knows no source for it
+   either (a fished item, #6426) and `Materials.Price` has a price for it
+   (`listed`: a search, Auctionator, Forever Profiteer or TSM has seen it;
+   `MATERIALS_PRICES` judges again when a price comes); left out otherwise
+   (a container, a quest or a gift the guide knows a way to, or no price
+   yet).
 
 Cached auction prices only supply estimates and totals; they never make
 an item eligible.
