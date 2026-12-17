@@ -527,6 +527,7 @@ N.RegisterTravelData({
 		{area=2101,c=0,f="e",faction=1,map=1432,names={"Stoutlager Inn","Thelsamar"},npc=6734,wx=-5377.9,wy=-2973.8,x=35.53,y=48.4},
 		{area=16849,c=1,f="l",faction=3,map=2482,names={"Summit of Eternity"},npc=243815,wx=5111,wy=-3384.2,x=70.87,y=51.55},
 		{area=460,c=1,f="e",faction=2,map=1442,names={"Sun Rock Retreat"},npc=7731,wx=893.6,wy=927.7,x=47.47,y=62.13},
+		{area=3137,c=1,f="e",faction=1,map=1447,names={"Talrendis Point"},npc=240482,wx=2726,wy=-3916,x=12.6,y=77.36},
 		{area=272,c=0,f="e",faction=2,map=1424,names={"Tarren Mill"},npc=2388,wx=-6,wy=-942.3,x=62.78,y=19.03},
 		{area=380,c=1,f="e",faction=2,map=1413,names={"The Crossroads","Crossroads"},npc=3934,wx=-406.9,wy=-2645.4,x=51.99,y=29.89},
 		{area=228,c=0,f="e",faction=2,map=1421,names={"The Sepulcher"},npc=6739,wx=510.8,wy=1636.4,x=43.18,y=41.28},
