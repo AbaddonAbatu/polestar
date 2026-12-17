@@ -1634,6 +1634,12 @@ test('#6598: all Dungeon Set 2 guides offer the Ghost Revealer before returning 
 		const reveal = step.find((goal) => goal.t === 'use' && goal.item === 22115);
 		assert.ok(reveal && step.indexOf(reveal) < step.indexOf(handin.goal), file);
 		assert.deepEqual([reveal.map, reveal.x, reveal.y, reveal.f !== 'e'], [1423, 26.1, 11.3, true], file);
+		// The later return (The Challenge's hand-in) needs the Revealer too.
+		const later = goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === 9015);
+		assert.ok(later && later.step.goals.some((goal) => goal.t === 'use' && goal.item === 22115), file);
+		// The materials reminder comes while the player is still in a capital, where the bank is.
+		const leave = [8977, 8978].map((quest) => goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === quest));
+		for (const found of leave) assert.match([found.step.note, found.step.tip].flat().join(' '), /4 Cured Rugged Hides/, file);
 	}
 });
 
