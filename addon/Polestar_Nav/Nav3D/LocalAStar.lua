@@ -20,7 +20,9 @@ local CHECK_CADENCE = 12
 local LOCAL_ESCALATE_EXP = 12000
 local SAFE_FALL = 14.57
 local FALL_COMFORT_FREE = 5.0
-local FALL_COMFORT = 3.0
+local FALL_COMFORT = 0.6
+local FALL_COMFORT_CAP = 18.0
+local FALL_DMG_YARDS = 50.0
 local HAZARD_EXEMPT_R2 = 40.0 * 40.0
 local HAZARD_Z_TOL = 15.0
 local HANG_TAN30 = 0.57735027
@@ -340,18 +342,21 @@ local function projectPortalEntry(ctx, ux, uy, ax, ay, az, bx, by, bz)
 	return ax + dx * t, ay + dy * t, az + (bz - az) * t
 end
 
--- Calibrated drop cost formula.
+-- Calibrated drop cost formula (matches cost.rs::drop_extra_cost_yards & router.rs::calc_drop_cost).
 local function calcDropCost(dx, dy, h, style)
 	local base = sqrt(dx * dx + dy * dy) + 7.0
 	local comfort = 0.0
 	if h > FALL_COMFORT_FREE and style ~= "fastest" then
 		comfort = (h - FALL_COMFORT_FREE) * FALL_COMFORT
+		if comfort > FALL_COMFORT_CAP then
+			comfort = FALL_COMFORT_CAP
+		end
 	end
 	local dmgCost = 0.0
 	if h > SAFE_FALL then
 		local dmgFrac = 0.018 * h - 0.2426
 		if dmgFrac > 0 then
-			dmgCost = dmgFrac * 140.0 -- REGEN_FULL(20) * RUN(7)
+			dmgCost = dmgFrac * FALL_DMG_YARDS
 		end
 	end
 	return base + comfort + dmgCost

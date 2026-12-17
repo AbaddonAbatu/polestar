@@ -26,6 +26,18 @@ local Backend = {
 }
 ns.Nav3DBackend = Backend
 
+function Backend.FloorStep(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId, reset, falling)
+	return Spatial.FloorHMM.Step(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId, reset, falling)
+end
+
+function Backend.FloorReset()
+	Spatial.FloorHMM.Reset()
+end
+
+function Backend.FloorAnchor(z)
+	Spatial.FloorHMM.Anchor(z)
+end
+
 -- Lifecycle & memory management.
 function Backend.InitMap(map, D)
 	return TileStore.InitMap(map, D)

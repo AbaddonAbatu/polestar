@@ -411,6 +411,24 @@ function Path.SetTrail(map, samples)
 	return G_SetTrail(map, samples)
 end
 
+function Path.FloorStep(map, ...)
+	if isNav3D(map) then
+		local B = ns.Nav3DBackend
+		if B and B.FloorStep then return B.FloorStep(map, ...) end
+	end
+	return nil, 0
+end
+
+function Path.FloorReset()
+	local B = ns.Nav3DBackend
+	if type(B) == "table" and B.FloorReset then B.FloorReset() end
+end
+
+function Path.FloorAnchor(z)
+	local B = ns.Nav3DBackend
+	if type(B) == "table" and B.FloorAnchor then B.FloorAnchor(z) end
+end
+
 -- Additive ground height & continuous read-only surface height queries working on both backends.
 function Path.GroundAt(map, x, y, nearZ)
 	if isNav3D(map) then

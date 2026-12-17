@@ -291,8 +291,8 @@ function Nav.RegisterTravelData(d, replace)
 	end
 	for _, t in ipairs(d.transports or {}) do
 		local a, b = t.a, t.b
-		local az = a[10] ~= nil and a[10] or (t.id and Travel.DECK_Z[t.id .. ":a"]) or nil
-		local bz = b[10] ~= nil and b[10] or (t.id and Travel.DECK_Z[t.id .. ":b"]) or nil
+		local az = Travel.PlatformBoard(t, "a", a)
+		local bz = Travel.PlatformBoard(t, "b", b)
 		transports[#transports + 1] = {
 			id = t.id, kind = t.kind, faction = t.faction,
 			a = withBoard(point(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8] or "e", a[9]), az),
@@ -990,15 +990,40 @@ Travel.RIDE_SIDE = {
 	zeppelin = L["Ride to the %s zeppelin platform"],
 	airship = L["Ride to the %s airship dock"],
 }
--- Fallback deck heights for elevated zeppelin platforms whose raw transport entry omitted z.
-Travel.DECK_Z = {
-	["zeppelin-undercity-gromgol:a"] = 99.8,
+-- Exact boarding-plank coordinates, deck heights, platform sides, and Zeppelin Masters for Horde zeppelin
+-- towers so routes walk past the inner NPC rim out onto the boarding plank and name the side while waiting.
+Travel.PLATFORM_DECK = {
+	["zeppelin-orgrimmar-undercity:a"] = { wx = 1325.3, wy = -4651.3, z = 54.4, side = "South", tag = "South platform", npc = "Frezza" },
+	["zeppelin-orgrimmar-gromgol:a"]   = { wx = 1359.7, wy = -4641.0, z = 54.2, side = "North", tag = "North platform", npc = "Snurk Bucksquick" },
+	["zeppelin-orgrimmar-undercity:b"] = { wx = 2068.0, wy = 288.6,   z = 97.2, side = "West",  tag = "West tower",     npc = "Zapetta" },
+	["zeppelin-undercity-gromgol:a"]   = { wx = 2058.7, wy = 241.6,   z = 99.8, side = "East",  tag = "East tower",     npc = "Hin Denburg" },
+	["zeppelin-orgrimmar-gromgol:b"]   = { wx = -12446.9, wy = 216.9, z = 31.6, side = "South", tag = "South platform", npc = "Nez'raz" },
+	["zeppelin-undercity-gromgol:b"]   = { wx = -12412.5, wy = 206.6, z = 31.8, side = "North", tag = "North platform", npc = "Squibby Overspeck" },
 }
+function Travel.PlatformBoard(t, side, raw)
+	local info = t and t.id and Travel.PLATFORM_DECK[t.id .. ":" .. side]
+	if info and type(raw) == "table" and type(raw[10]) ~= "table"
+		and type(raw[3]) == "number" and type(raw[4]) == "number"
+		and yards(raw[2], raw[3], raw[4], raw[2], info.wx, info.wy) <= 15 then
+		return { wx = info.wx, wy = info.wy, z = info.z }
+	end
+	if raw and raw[10] ~= nil then return raw[10] end
+	return info and info.z or nil
+end
+function Travel.PlatformInfo(t, side)
+	local info = t and t.id and Travel.PLATFORM_DECK[t.id .. ":" .. side]
+	if not info then return nil end
+	local endPt = side == "a" and t.a or t.b
+	local bp = endPt and (endPt.board or endPt)
+	if not (bp and yards(bp.c, bp.wx, bp.wy, bp.c, info.wx, info.wy) <= 15) then return nil end
+	return info
+end
 -- True when another transport of the same kind boards from a distinct nearby platform/pier (5..250 yd away).
 function Travel.MultiDock(t, side)
 	if not (t and (t.kind == "zeppelin" or t.kind == "boat" or t.kind == "airship")) then return false end
 	local endPt = side == "a" and t.a or t.b
-	if not endPt then return false end
+	local bp = endPt and (endPt.board or endPt)
+	if not bp then return false end
 	local cache = Travel.multiDockCache
 	if not cache then cache = {}; Travel.multiDockCache = cache end
 	local key = tostring(t.id or t) .. ":" .. tostring(side)
@@ -1009,8 +1034,9 @@ function Travel.MultiDock(t, side)
 		local o = transports[i]
 		if o ~= t and o.kind == t.kind then
 			for _, op in ipairs({ o.a, o.b }) do
-				if op and op.c == endPt.c then
-					local d = yards(endPt.c, endPt.wx, endPt.wy, op.c, op.wx, op.wy)
+				local ob = op and (op.board or op)
+				if ob and ob.c == bp.c then
+					local d = yards(bp.c, bp.wx, bp.wy, ob.c, ob.wx, ob.wy)
 					if d > 5 and d <= 250 then found = true; break end
 				end
 			end
@@ -2517,19 +2543,21 @@ local function planBody(p, S)
 				local d = dockOf[to]
 				local dest = chain[j + 1] and dockEnd[chain[j + 1]]
 				local multi = dest and Travel.MultiDock(d, dockSide[to])
+				local pInfo = Travel.PlatformInfo(d, dockSide[to])
 				if d.npc then
 					-- An NPC's teleport (#3691: Sanath Lim-yo up Xylem's tower): the walk is to the NPC.
 					leg.label = format(ride and L["Ride to %s"] or L["Walk to %s"], d.npc)
 				elseif multi then
 					local tpl = ride and Travel.RIDE_SIDE[d.kind] or Travel.WALK_SIDE[d.kind]
-					leg.label = tpl and format(tpl, Travel.PlaceName(dest)) or (ride and (Travel.RIDE_TO[d.kind] or Travel.RIDE_TO.boat) or (WALK_TO[d.kind] or WALK_TO.boat))
+					local base = tpl and format(tpl, Travel.PlaceName(dest)) or (ride and (Travel.RIDE_TO[d.kind] or Travel.RIDE_TO.boat) or (WALK_TO[d.kind] or WALK_TO.boat))
+					leg.label = pInfo and (base .. " (" .. pInfo.side .. " - " .. pInfo.npc .. ")") or base
 				else
 					leg.label = ride and (Travel.RIDE_TO[d.kind] or Travel.RIDE_TO.boat) or (WALK_TO[d.kind] or WALK_TO.boat)
 				end
-				-- Guide all the way up elevated zeppelin/airship towers onto the exact platform side (10 yd),
-				-- and all the way down multi-pier boat docks (10 yd), instead of ending early at the tower base.
+				-- Guide all the way up elevated zeppelin/airship towers onto the exact boarding plank (8 yd,
+				-- matching #1125 while keeping Grom'gol/Durotar planks outside the stairwell), and down multi-pier docks.
 				if d.kind == "zeppelin" or d.kind == "airship" or multi then
-					leg.radius, leg.deckReach = 10, true
+					leg.radius, leg.deckReach = 8, true
 				end
 			elseif k == TARGET then
 				-- A gathering area: the walk names its place ("Walk to Red Cloud Mesa"); the journey's header says what to
@@ -2560,7 +2588,9 @@ local function planBody(p, S)
 			if t.npc then
 				leg.label = format(L["Ask %s to teleport you to %s"], t.npc, Travel.PlaceName(dockEnd[to]))
 			else
-				leg.label = format(TAKE[t.kind] or TAKE.boat, Travel.PlaceName(dockEnd[to]))
+				local pInfo = Travel.PlatformInfo(t, dockSide[u])
+				local base = format(TAKE[t.kind] or TAKE.boat, Travel.PlaceName(dockEnd[to]))
+				leg.label = pInfo and (base .. " (" .. pInfo.tag .. " - " .. pInfo.npc .. ")") or base
 				-- Aboard and off the dock (#3538): what the ride says, and the ride's own seconds dock to dock.
 				local riding = Travel.RIDING[t.kind]
 				if riding then leg.rideLabel = format(riding, Travel.PlaceName(dockEnd[to])) end
@@ -2612,7 +2642,7 @@ local function planBody(p, S)
 			if not z or math.abs(z - to.z) > TK.DECK_DZ then break end
 		end
 		local tower = nk == "zeppelin" or nk == "airship"
-		local dzCap = tower and 15 or 20
+		local dzCap = tower and 6 or 20
 		local flat = (nk == "boat" or nk == "zeppelin" or nk == "airship" or nk == "tram") and reach or 5
 		if to.z and (p.z and (p.z - to.z > dzCap or to.z - p.z > dzCap) or (not p.z and d > flat)) then break end
 		table.remove(legs, 1)
@@ -4451,7 +4481,7 @@ local function offFloor(to, pc, px, py, d, dock, reach, tower)
 	local W = Nav.walk
 	local fz = W and W.Floor and W.Floor(pc, px, py)
 	if to.chain and Travel.ObservedFloor(pc) == nil then fz = nil end
-	local dzCap = tower and 15 or FLOOR_DZ
+	local dzCap = tower and 6 or FLOOR_DZ
 	if fz then return fz - to.z > dzCap or to.z - fz > dzCap end
 	return d > (dock and reach or FLAT_ARRIVE)
 end
@@ -5489,6 +5519,39 @@ function board.clear(leg)
 	end
 end
 
+-- True while waiting on a shared tower/harbor if the player wandered over to a different side/pier
+-- (never fires while underway, carried, or walking outward onto the docked ship's own cabin).
+function Travel.OnWrongSide(leg, pc, px, py)
+	if not (leg and leg.transport and leg.from and not leg.underway and pc == leg.from.c) then return false end
+	local t = leg.transport
+	if not Travel.MultiDock(t, leg.side) then return false end
+	local X = ns.Transit
+	if X then
+		if X.Carried and X.Carried() then return false end
+		local tr = X.TrackRide and X.TrackRide(transitNow())
+		if tr and not tr.docked and board.matches(tr, leg) then return false end
+	end
+	local from = leg.from
+	local myD = yards(pc, px, py, from.c, from.wx, from.wy)
+	if myD <= 12 then return false end
+	for i = 1, #transports do
+		local o = transports[i]
+		if o ~= t and o.kind == t.kind then
+			for _, op in ipairs({ o.a, o.b }) do
+				local ob = op and (op.board or op)
+				if ob and ob.c == pc then
+					local gap = yards(from.c, from.wx, from.wy, ob.c, ob.wx, ob.wy)
+					if gap > 5 and gap <= 250 then
+						local otherD = yards(pc, px, py, ob.c, ob.wx, ob.wy)
+						if otherD < myD - 4 then return true end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- Update dock boarding and catch early disembarks (#4595): swimming past
 -- BOARD or after departure, walking past LEAVE inland under own power,
 -- dropping off a tracked boat/zeppelin corridor (1-2 s), running on dry ground
@@ -5763,6 +5826,11 @@ function Travel.Aim(pc, px, py)
 					end
 				end
 				if leg.underway then return "instruction", to.c, to.wx, to.wy end
+				if Travel.OnWrongSide(leg, pc, px, py) then
+					board.clear(leg)
+					dirty = true
+					return "routing"
+				end
 				return "instruction", from.c, from.wx, from.wy
 			end
 		end

@@ -377,6 +377,21 @@ test('multi-platform zeppelin towers guide up to the exact destination side and 
 			target = thTarget, faction = 1, known = { [7] = true, [32] = true },
 			speed = 7,
 		})
+		local ucTarget = { c = 0, wx = 1600, wy = 240, map = 1458, x = 60, y = 45, label = "Undercity" }
+		-- Top of Grom'gol spiral stairs (-12429.5, 211.7, z=30.9): still walks out onto the North plank!
+		local ggStairTop = N.PlanRoute({
+			c = 0, wx = -12429.5, wy = 211.7, map = 1434, z = 30.9,
+			target = ucTarget, faction = 2, known = { [20] = true },
+			speed = 7,
+		})
+		-- Standing on the North Undercity boarding plank (-12412.5, 206.6, z=31.8): switches to waiting ride with side & NPC!
+		local ggOnPlank = N.PlanRoute({
+			c = 0, wx = -12412.5, wy = 206.6, map = 1434, z = 31.8,
+			target = ucTarget, faction = 2, known = { [20] = true },
+			speed = 7,
+		})
+		local wrongSideAtNez = N.travel.OnWrongSide(ggOnPlank[1], 0, -12446.9, 216.9)
+		local rightSideOnShip = N.travel.OnWrongSide(ggOnPlank[1], 0, -12400.0, 203.0)
 		emit({
 			heldKind = heldAtTower[1].kind,
 			heldLabel = heldAtTower[1].label,
@@ -387,16 +402,28 @@ test('multi-platform zeppelin towers guide up to the exact destination side and 
 			ggRadius = brillToGG[1].radius,
 			thLabel = menethilToTh[1].label,
 			thRadius = menethilToTh[1].radius,
+			ggStairKind = ggStairTop[1].kind,
+			ggStairLabel = ggStairTop[1].label,
+			ggPlankKind = ggOnPlank[1].kind,
+			ggPlankLabel = ggOnPlank[1].label,
+			wrongSideAtNez = wrongSideAtNez,
+			rightSideOnShip = rightSideOnShip,
 		})
 	`,
 	}).emitted[0];
 	assert.equal(out.heldKind, 'walk', 'held hearth drops when standing by Brill zeppelin instead of holding for 0 min');
-	assert.equal(out.heldLabel, 'Walk to the Orgrimmar zeppelin platform');
-	assert.equal(out.heldRadius, 10);
+	assert.equal(out.heldLabel, 'Walk to the Orgrimmar zeppelin platform (West - Zapetta)');
+	assert.equal(out.heldRadius, 8);
 	assert.equal(out.baseKind, 'walk', 'standing at tower base below platform keeps walk up stairs');
-	assert.equal(out.ggLabel, "Walk to the Grom'gol zeppelin platform");
+	assert.equal(out.ggLabel, "Walk to the Grom'gol zeppelin platform (East - Hin Denburg)");
 	assert.equal(out.ggZ, 99.8);
-	assert.equal(out.ggRadius, 10);
+	assert.equal(out.ggRadius, 8);
 	assert.equal(out.thLabel, 'Walk to the Theramore boat pier');
-	assert.equal(out.thRadius, 10);
+	assert.equal(out.thRadius, 8);
+	assert.equal(out.ggStairKind, 'walk', 'top of Gromgol stairwell still walks out onto the Undercity boarding plank');
+	assert.equal(out.ggStairLabel, 'Walk to the Undercity zeppelin platform (North - Squibby Overspeck)');
+	assert.equal(out.ggPlankKind, 'zeppelin', 'standing on the North plank switches to the Undercity zeppelin ride');
+	assert.equal(out.ggPlankLabel, 'Take the zeppelin to Undercity (North platform - Squibby Overspeck)');
+	assert.equal(out.wrongSideAtNez, true, 'wandering onto the Orgrimmar side of Gromgol tower triggers wrong-side replan');
+	assert.equal(out.rightSideOnShip, false, 'boarding outward onto the Undercity zeppelin never triggers wrong-side replan');
 });

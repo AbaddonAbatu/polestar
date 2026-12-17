@@ -808,11 +808,14 @@ end
 -- stays on what it reads, the search starts where the walk goes. Read again after MOVE_HINT yd or EVERY s.
 city.SETTLE = 5
 function city.Settle(c, x, y, z)
+	local P = Nav.Path
+	-- On format-6 3D navmeshes, lower decks (e.g. Undercity Trade Quarter bank at -47/-50 under the -43 ring)
+	-- are real walkable floors rather than legacy grid pockets; never yank them back up to a busier floor above.
+	if P and P.IsNav3D and P.IsNav3D(c) then return z end
 	local now = GetTime()
 	local dx, dy = x - (city.tx or huge), y - (city.ty or huge)
 	if c ~= city.tc or z ~= city.tz or now - (city.tAt or -huge) > EVERY or not (dx * dx + dy * dy <= city.MOVE_HINT * city.MOVE_HINT) then
 		city.tc, city.tx, city.ty, city.tz, city.tAt, city.tOut = c, x, y, z, now, z
-		local P = Nav.Path
 		if P and P.TrailFloor and city.Here(c, x, y) then
 			local ok, tz = pcall(P.TrailFloor, c, x, y, city.TRAIL, z)
 			if ok and type(tz) == "number" and abs(tz - z) <= city.SETTLE then city.tOut = tz end
@@ -1286,6 +1289,10 @@ local function track(P, pc, px, py)
 	aimAt = now
 	local C = ns.Compat
 	local inside = C and C.IsIndoors and C.IsIndoors() or false
+	if IsFalling then
+		local okf, vf = pcall(IsFalling)
+		if okf and vf then city.fellAt = now end
+	end
 	local readAt = city.readAt or -huge
 	if pc == fC and now - readAt < EVERY then
 		if playerZ(pc) == nil then
@@ -1306,6 +1313,8 @@ local function track(P, pc, px, py)
 	if held or pc ~= fC or ghost ~= fGhost or d2 > JUMP * JUMP or (d2 >= NEAR * NEAR and now - fAt > FRESH) then
 		floorZ = nil
 		dropCandidates()
+		city.hmmReset = true
+		if P.FloorReset then P.FloorReset() end
 	elseif not city.floorRetry and inside == city.fIn and d2 < MOVE * MOVE and city.nodeZ == nil and not (floorZ ~= nil and city.TalkNew(pc, px, py)) then
 		fAt = now
 		return
@@ -1329,6 +1338,69 @@ local function track(P, pc, px, py)
 	end
 	fC, fX, fY, fAt, fGhost, city.readAt, city.fIn, city.floorRetry = pc, px, py, now, ghost, now, inside, nil
 	if ok then n = wet(n, ghost) end
+	if ok and P.IsNav3D and P.IsNav3D(pc) and P.FloorStep then
+		local zNamed, several = named(P, pc, n)
+		local subId = 0
+		if zNamed ~= nil or several then
+			for i = 1, n do
+				if isNamed[i] then
+					local id = surfArea[i]
+					if id and id > 0 then
+						if subId == 0 then subId = id elseif subId ~= id then subId = -1; break end
+					end
+				end
+			end
+			if subId < 0 then subId = 0 end
+		end
+		local dt = now - (city.hmmAt or now)
+		if dt < 0.05 then dt = 0.05 elseif dt > 2.0 then dt = 2.0 end
+		local swim = C and C.IsSwimming and C.IsSwimming() == true or false
+		local spd = C and C.GetPlayerSpeed and C.GetPlayerSpeed() or 14.0
+		local falling = city.fellAt ~= nil and (now - city.fellAt) <= 3.0
+		local hz, margin = P.FloorStep(pc, px, py, math.sqrt(d2), spd, dt, inside, swim, subId, city.hmmReset, falling)
+		city.hmmAt, city.hmmReset = now, nil
+		local hadFloor = floorZ ~= nil
+		local anchor = zNamed or city.Node(pc, px, py, n) or (hadFloor and city.Talk(pc, px, py, n) or nil)
+		if anchor ~= nil then
+			floorZ, onX, onY = anchor, px, py
+			dropCandidates()
+			if P.FloorAnchor then P.FloorAnchor(anchor) end
+		elseif hz ~= nil then
+			if not hadFloor then
+				if (margin and margin >= 1.5) or n == 1 then
+					floorZ, onX, onY = hz, px, py
+					dropCandidates()
+				else
+					local pz = city.Pick(P, pc, px, py, n)
+					if pz ~= nil then
+						floorZ, onX, onY = pz, px, py
+						dropCandidates()
+						if P.FloorAnchor then P.FloorAnchor(pz) end
+					elseif d2 >= 2.25 then
+						floorZ, onX, onY = hz, px, py
+						dropCandidates()
+					else
+						if several then restrict(n) end
+						floorZ = candidates(n)
+						if floorZ ~= nil then
+							onX, onY = px, py
+							if P.FloorAnchor then P.FloorAnchor(floorZ) end
+						end
+					end
+				end
+			else
+				floorZ, onX, onY = hz, px, py
+				dropCandidates()
+			end
+		elseif hadFloor then
+			local ox, oy = px - onX, py - onY
+			if ox * ox + oy * oy > KEEP * KEEP then floorZ = nil end
+		end
+		if not hadFloor and floorZ ~= nil and flatAt and now - flatAt <= REASK and not (city.asked and abs(floorZ - city.asked) <= ZTOL) then
+			flatAt, floorAsk = nil, true
+		end
+		return
+	end
 	if not ok then
 		floorZ = nil
 		dropCandidates()

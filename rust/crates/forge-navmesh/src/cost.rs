@@ -25,10 +25,15 @@ pub const MESH_VERSION: u8 = 1;
 pub const RUN_SPEED: f64 = 7.0;
 pub const DEFAULT_SWIM_FACTOR: f64 = 3.0;
 pub const SAFE_FALL: f64 = 14.57;
-pub const FALL_MAX: f64 = 30.0;
+/// Non-lethal drop ceiling for player-recorded crowd drops (~80% HP max, strictly below ~65-69 yd lethal).
+pub const FALL_MAX: f64 = 58.0;
+/// Non-lethal drop ceiling for geometric auto-drops (~69% HP max, strictly below lethal).
+pub const GEO_DROP_MAX: f64 = 52.0;
 pub const FALL_MAX_WATER: f64 = 50.0;
 pub const FALL_COMFORT_FREE: f64 = 5.0;
-pub const FALL_COMFORT: f64 = 3.0;
+pub const FALL_COMFORT: f64 = 0.6;
+pub const FALL_COMFORT_CAP: f64 = 18.0;
+pub const FALL_DMG_YARDS: f64 = 50.0;
 pub const FALL_SECONDS: f64 = 1.0;
 pub const REGEN_FULL: f64 = 20.0;
 pub const GRAVITY: f64 = 19.2911;
@@ -281,10 +286,10 @@ pub fn drop_extra_cost_yards(dz: f64, is_water: bool, include_damage: bool) -> f
 	if is_water {
 		return air;
 	}
-	let comfort = if dz > FALL_COMFORT_FREE { (dz - FALL_COMFORT_FREE) * FALL_COMFORT } else { 0.0 };
+	let comfort = if dz > FALL_COMFORT_FREE { ((dz - FALL_COMFORT_FREE) * FALL_COMFORT).min(FALL_COMFORT_CAP) } else { 0.0 };
 	let dmg = if include_damage && dz > SAFE_FALL {
 		let frac = (0.018 * dz - 0.2426).max(0.0);
-		frac * REGEN_FULL * RUN_SPEED
+		frac * FALL_DMG_YARDS
 	} else {
 		0.0
 	};

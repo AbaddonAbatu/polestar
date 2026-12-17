@@ -23,10 +23,10 @@ use crate::viterbi::MatchedTick;
 use crate::wrng::{dist3d, ContinentMesh, LocalAStarScratch, AREA_BODEN, AREA_WASSER};
 
 pub const SAFE_FALL_YD: f32 = 14.57;
-pub const FALL_MAX_YD: f32 = 25.0;
-pub const FALL_MAX_DMG_FRAC: f32 = 0.25;
+pub const FALL_MAX_YD: f32 = 58.0;
+pub const FALL_MAX_DMG_FRAC: f32 = 0.80;
 pub const WATER_FALL_MAX_YD: f32 = 50.0;
-pub const MAX_DROP_DXY_YD: f32 = 26.0;
+pub const MAX_DROP_DXY_YD: f32 = 38.0;
 pub const VETO_RADIUS_YD: f32 = 8.0;
 pub const VETO_Z_TOL_YD: f32 = 10.0;
 pub const CLUSTER_MERGE_XY_YD: f32 = 10.0;
@@ -426,7 +426,10 @@ pub fn extract_track_layer_c(mesh: &ContinentMesh, track: &Track, matched: &[Mat
 			}
 			false
 		});
-		let is_clean_survived = !is_fatal_fall && !is_combat_death && !is_likely_damaged && continued_10yd;
+		// For zero-damage drops (`<= SAFE_FALL_YD`) require no post-fall rest; for higher non-lethal crowd
+		// drops, surviving with zero deaths and continuing `>= 10 yd` proves the drop is non-lethal even if
+		// the player ate food afterwards.
+		let is_clean_survived = !is_fatal_fall && !is_combat_death && continued_10yd && (h > SAFE_FALL_YD || !is_likely_damaged);
 
 		let dk = DropKey::from_endpoints(sx, sy, sz, ex, ey, ez);
 		let entry = out.drops.entry(dk).or_insert(VoterDropObs { sx, sy, sz, ex, ey, ez, ..Default::default() });
@@ -1017,26 +1020,26 @@ impl LayerCAccum {
 					}
 				}
 			} else if !is_water && h > SAFE_FALL_YD && h <= FALL_MAX_YD {
-				// Tier C2 non-lethal crowd-proven shortcut (`14.57..25.0 yd`, disabled in Roads/Safest/Escort/Hardcore).
+				// Tier C2 non-lethal crowd-proven shortcut (`14.57..58.0 yd`, <= 80% HP, disabled in Roads/Safest/Escort/Hardcore).
 				let dmg_frac = 0.018 * h - 0.2426;
 				if dmg_frac > FALL_MAX_DMG_FRAC {
 					continue;
 				}
-				if d.clean_voters < 6 || d.non_mit_voters < 4 || non_mit_class_cnt < 3 {
+				if d.clean_voters < 4 || d.non_mit_voters < 3 || non_mit_class_cnt < 2 {
 					continue;
 				}
 				if h > 20.0 && d.pure_no_mit_voters < 2 {
 					continue;
 				}
-				// Crowd take rate `>= 15%`.
+				// Crowd take rate `>= 10%`.
 				let dp = DescentPairKey::from_xy(sx, sy, ex, ey);
 				let walk_around = self.walked_descents.get(&dp).copied().unwrap_or(0);
 				let take_rate = d.clean_voters as f32 / (d.clean_voters + walk_around).max(1) as f32;
-				if take_rate < 0.15 {
+				if take_rate < 0.10 {
 					continue;
 				}
-				// Detour savings `>= max(45 yd, 3 * h)`.
-				let need_save = d_xy.max(c_direct) + (45.0f32).max(3.0 * h);
+				// Detour savings `>= max(25 yd, 1.5 * h)`.
+				let need_save = d_xy.max(c_direct) + (25.0f32).max(1.5 * h);
 				if astar.geodesic_cached(mesh, p_from, p_to, need_save, 1024).is_none() {
 					emitted_poly_pairs.insert((p_from, p_to));
 					verified.push(VerifiedDropEntry { sx, sy, sz, ex, ey, ez, kind: "crowd".to_string() });

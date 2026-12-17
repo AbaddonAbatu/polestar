@@ -9,7 +9,7 @@
 //! - Optional Layer B1/C1/C2 aggregate telemetry links
 
 use crate::codec::border_edges_match_slab;
-use crate::cost::{attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, voxel_to_world, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, RUN_SPEED, SAFE_FALL};
+use crate::cost::{attr, drop_extra_cost_yards, move_type, offmesh_flags, tile_key, voxel_to_world, world_to_tile, wrng_area, FALL_COMFORT_FREE, FALL_MAX, FALL_MAX_WATER, GEO_DROP_MAX, RUN_SPEED, SAFE_FALL};
 use crate::prune::{point_in_poly_2d, PruneBridge};
 use crate::telemetry::{MapTelemetry, VetoDrop};
 use crate::wrng::{border_edge_side, side_delta, RawTile, WrngContinent};
@@ -731,7 +731,8 @@ pub fn build_offmesh(
 		}
 	}
 
-	// 4. Safe one-way dry drops (2.5..=14.57 yd) and deep-water drops (2.5..=50.0 yd), parallel across tiles.
+	// 4. Safe one-way dry drops (2.5..=14.57 yd, DROP), non-lethal high drops (14.57..=52.0 yd,
+	// DROP_CROWD — forbidden in Roads/Safest/Hardcore/escort/danger zones), and deep-water drops (2.5..=50.0 yd).
 	if synthesize_drops {
 		let internal_adj = build_internal_adj(mesh);
 		let mesh_ref: &WrngContinent = mesh;
@@ -817,7 +818,7 @@ pub fn build_offmesh(
 						// Probe outward distances and evaluate full validity per candidate so an
 						// invalid/short-walk near step never masks a valid bridge/tower/terrace drop further out.
 						let mut best_valid: Option<(f64, f64, usize, usize, [f64; 3], bool, f64)> = None; // (dz, dist, nti, npi, land_pt, is_water, extra)
-						for dist in [1.8f64, 3.0, 4.5, 6.5] {
+						for dist in [1.8f64, 3.0, 4.5, 6.5, 9.0, 12.0] {
 							let px = mx + nx * dist;
 							let py = my + ny * dist;
 							let (ntx, nty) = world_to_tile(mesh_ref.orig_wx, mesh_ref.orig_wy, px, py);
@@ -842,12 +843,12 @@ pub fn build_offmesh(
 								let dz = mz - lz;
 								let is_water = npoly.area == wrng_area::WASSER;
 								let min_h = 2.5;
-								let max_h = if is_water { FALL_MAX_WATER } else { SAFE_FALL };
+								let max_h = if is_water { FALL_MAX_WATER } else { GEO_DROP_MAX };
 								if dz < min_h || dz > max_h {
 									continue;
 								}
 								// Physically reachable horizontal throw for fall height `dz`.
-								let max_throw = (2.5 + 0.45 * dz).min(7.5);
+								let max_throw = (2.5 + 0.35 * dz).min(12.5);
 								if dist > max_throw {
 									continue;
 								}
@@ -869,10 +870,12 @@ pub fn build_offmesh(
 							if !drop_shaft_clear(mesh_ref, start_pt, land_pt, ti, pi, nti, npi) {
 								continue;
 							}
-							let extra = drop_extra_cost_yards(dz, is_water, false);
+							let is_high = !is_water && dz > SAFE_FALL;
+							let extra = drop_extra_cost_yards(dz, is_water, is_high);
 							let drop_cost = dist + extra;
-							// Savings filter: emit if walking takes at least 15 yd longer than drop.
-							if has_short_walk(mesh_ref, &internal_adj, ti, pi, nti, npi, drop_cost + 15.0) {
+							// Savings filter: emit when walking around takes meaningfully longer than the drop.
+							let min_save = if is_high { 20.0 } else { 15.0 };
+							if has_short_walk(mesh_ref, &internal_adj, ti, pi, nti, npi, drop_cost + min_save) {
 								continue;
 							}
 							best_valid = Some((dz, dist, nti, npi, land_pt, is_water, extra));
@@ -885,6 +888,13 @@ pub fn build_offmesh(
 							fl |= offmesh_flags::COMFORT_FREE;
 						}
 						let is_small_ledge = !is_water && ledge_area_under_100(mesh_ref, &internal_adj, nti, npi);
+						let mt = if is_water {
+							move_type::DROP_WATER
+						} else if dz > SAFE_FALL {
+							move_type::DROP_CROWD
+						} else {
+							move_type::DROP
+						};
 						local_out.push((
 							OffMeshLink {
 								from_tx: tile.tx as i16,
@@ -899,7 +909,7 @@ pub fn build_offmesh(
 								ex: land_pt[0] as f32,
 								ey: land_pt[1] as f32,
 								ez: land_pt[2] as f32,
-								move_type: if is_water { move_type::DROP_WATER } else { move_type::DROP },
+								move_type: mt,
 								flags: fl,
 								extra_cost_half_yd: (extra.clamp(0.0, 32767.0) * 2.0).round() as u16,
 								chokepoint_idx: 0,
@@ -925,13 +935,15 @@ pub fn build_offmesh(
 			}
 		}
 
-		// Spatial deduplication along cliff/ledge rims (12 yd buckets in cities, 18 yd outdoors, keeping lowest dz).
+		// Spatial deduplication along cliff/ledge rims (12 yd buckets in cities, 18 yd outdoors, keeping lowest dz per move_type).
 		let mut dedup: FxHashMap<(i32, i32, i32, i32, i32, u8), (f64, OffMeshLink)> = FxHashMap::default();
-		for (l, is_water, is_small_ledge, is_city) in cand_drops {
+		for (l, _is_water, is_small_ledge, is_city) in cand_drops {
 			let dz = (l.sz - l.ez) as f64;
 			if is_small_ledge {
 				if let Some(&next_dz) = min_out_drop.get(&(l.to_tile_key(), l.to_poly)) {
-					if dz + next_dz > SAFE_FALL {
+					// Safe zero-damage DROP must not chain past SAFE_FALL; high DROP_CROWD must not chain past non-lethal FALL_MAX.
+					let chain_cap = if l.move_type == move_type::DROP { SAFE_FALL } else { FALL_MAX };
+					if dz + next_dz > chain_cap {
 						continue;
 					}
 				}
@@ -943,7 +955,7 @@ pub fn build_offmesh(
 				(l.ex as f64 / bucket_xy).floor() as i32,
 				(l.ey as f64 / bucket_xy).floor() as i32,
 				(l.sz as f64 / 6.0).floor() as i32,
-				if is_water { 1 } else { 0 },
+				l.move_type,
 			);
 			match dedup.get_mut(&key) {
 				Some(existing) => {
@@ -1065,6 +1077,26 @@ mod tests {
 		assert!(
 			!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 2),
 			"C0 veto must suppress matched geometric drop 1->2"
+		);
+
+		// Case 5: High non-lethal 32 yd city tower bridge drop (z=62 -> z=30) emits DROP_CROWD (not DROP),
+		// while a lethal 65 yd cliff (z=95 -> z=30) is rejected.
+		let mut t1 = RawTile { tx: 1, ty: 0, detour_tile_idx: 1, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		make_rect_poly(&mut t1, 0, 10, 30, 10, 40, z_gy(62.0), attr::CITY);
+		make_rect_poly(&mut t1, 1, 35, 110, 5, 45, z_gy(30.0), attr::CITY);
+		make_rect_poly(&mut t1, 2, 10, 30, 80, 110, z_gy(95.0), attr::CITY);
+		make_rect_poly(&mut t1, 3, 35, 110, 75, 115, z_gy(30.0), attr::CITY);
+		let mut by_key1 = FxHashMap::default();
+		by_key1.insert(t1.key(), 0);
+		let mut mesh1 = WrngContinent { map_id: 9998, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t1], by_key: by_key1, stats: IngestStats::default() };
+		let (links_hi, _) = build_offmesh(&mut mesh1, &empty_root, None, None, None, &[], None, true).expect("build_offmesh high");
+		assert!(
+			links_hi.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP_CROWD),
+			"32 yd open-sky tower drop must emit DROP_CROWD: {links_hi:?}"
+		);
+		assert!(
+			!links_hi.iter().any(|l| l.from_poly == 3 && l.to_poly == 4),
+			"65 yd lethal cliff must NEVER emit a drop: {links_hi:?}"
 		);
 		let _ = std::fs::remove_dir_all(&empty_root);
 	}

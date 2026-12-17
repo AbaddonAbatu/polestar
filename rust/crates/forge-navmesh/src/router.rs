@@ -14,7 +14,7 @@
 use crate::codec::{border_edges_clip_slab, decode_chunk_blob, unescape_lua_literal, unzlib, DecodedTile};
 use crate::cost::{
 	area_code, attr, chunk_of_tile, chunk_xy, cross2d, macro_cell_of_tile_span, macro_node_flags, move_type, offmesh_flags, poly_mult, tile_key, tile_xy, voxel_to_world, world_to_tile, Profile,
-	Style, ADT_SIDE, DEFAULT_SWIM_FACTOR, FALL_COMFORT, FALL_COMFORT_FREE, HANG_UPHILL_MULT, HANG_UPHILL_TAN, SAFE_FALL, TILE_SIDE,
+	Style, ADT_SIDE, DEFAULT_SWIM_FACTOR, FALL_COMFORT, FALL_COMFORT_CAP, FALL_COMFORT_FREE, FALL_DMG_YARDS, HANG_UPHILL_MULT, HANG_UPHILL_TAN, SAFE_FALL, TILE_SIDE,
 };
 use crate::emit::{read_pmsh, PmshContinent};
 use crate::macro_graph::{decode_macro_edge, MacroGraph};
@@ -997,11 +997,11 @@ impl LoadedContinent {
 	#[inline]
 	fn calc_drop_cost(dx: f64, dy: f64, h: f64, style: Style) -> f64 {
 		let base = (dx * dx + dy * dy).sqrt() + 7.0;
-		let comfort = if h > FALL_COMFORT_FREE && style != Style::Fastest { (h - FALL_COMFORT_FREE) * FALL_COMFORT } else { 0.0 };
+		let comfort = if h > FALL_COMFORT_FREE && style != Style::Fastest { ((h - FALL_COMFORT_FREE) * FALL_COMFORT).min(FALL_COMFORT_CAP) } else { 0.0 };
 		let dmg_cost = if h > SAFE_FALL {
 			let dmg_frac = 0.018 * h - 0.2426;
 			if dmg_frac > 0.0 {
-				dmg_frac * 140.0
+				dmg_frac * FALL_DMG_YARDS
 			} else {
 				0.0
 			}

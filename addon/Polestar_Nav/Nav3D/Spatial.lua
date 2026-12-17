@@ -1063,7 +1063,7 @@ local function meshDistBounded(st, t1, p1, t2, p2, rCap)
 	return huge
 end
 
-local function transitionCost(st, t1, p1, z1, t2, p2, z2, dObs, vMax, dt)
+local function transitionCost(st, t1, p1, z1, t2, p2, z2, dObs, vMax, dt, falling)
 	local rCap = max(dObs + 10.0, 16.0)
 	local dMesh = meshDistBounded(st, t1, p1, t2, p2, rCap)
 	if dMesh <= rCap then
@@ -1076,6 +1076,9 @@ local function transitionCost(st, t1, p1, z1, t2, p2, z2, dObs, vMax, dt)
 	end
 	local dz = z2 - z1
 	if dz < -2.5 then
+		if falling then
+			return 0.5
+		end
 		return HMM_FALL_BASE + HMM_FALL_PER_YD * abs(dz)
 	end
 	return HMM_WALL_PENALTY
@@ -1193,9 +1196,33 @@ function FloorHMM.Reset()
 	end
 end
 
+-- Bias active HMM floor beliefs toward a hard anchor height `z` (NPC interaction, approach node, or unique subzone).
+function FloorHMM.Anchor(z)
+	if type(z) ~= "number" then
+		return
+	end
+	local h = hmmState
+	local nPrv = h.nPrv
+	if nPrv <= 0 then
+		return
+	end
+	local zPrv, vPrv = h.zPrv, h.vPrv
+	local vMin = huge
+	for i = 1, nPrv do
+		local c = abs(zPrv[i] - z) * 2.0
+		vPrv[i] = c
+		if c < vMin then
+			vMin = c
+		end
+	end
+	for i = 1, nPrv do
+		vPrv[i] = vPrv[i] - vMin
+	end
+end
+
 -- Execute one 8-state Log-Viterbi step (strictly 0 bytes allocated!).
 -- Returns: bestZ, margin (>= 2.5 => locked), bestPoly, bestTile
-function FloorHMM.Step(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId, reset)
+function FloorHMM.Step(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId, reset, falling)
 	local st = TileStore.StateIfResident(map)
 	if not st then
 		return nil, 0, nil, nil
@@ -1249,7 +1276,7 @@ function FloorHMM.Step(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId
 		local e = emissionCost(cDxy, cAttr, cArea, maxDesire, j, indoors, swimming, subzoneId)
 		local bestPrev = huge
 		for i = 1, nPrv do
-			local tr = transitionCost(st, tPrv[i], pPrv[i], zPrv[i], tj, pj, zj, dObs, vMax, dt)
+			local tr = transitionCost(st, tPrv[i], pPrv[i], zPrv[i], tj, pj, zj, dObs, vMax, dt, falling)
 			if tr < minTrans then
 				minTrans = tr
 			end
