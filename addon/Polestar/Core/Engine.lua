@@ -23960,7 +23960,8 @@ function Own.stepNodeWants(stepIndex)
 	local step = guide and stepIndex and guide.steps[stepIndex]
 	local out = {}
 	for _, goal in ipairs(step and step.goals or {}) do
-		if goalApplies(goal) then
+		local line = Own.gatherLine(goal)
+		if (line == 186 or line == 182 or line == 356 or line == 393) and goalApplies(goal) then
 			local w = Own.nodeWant(goal)
 			if w then out[#out + 1] = w end
 		end
