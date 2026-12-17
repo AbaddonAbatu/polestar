@@ -111,5 +111,5 @@ emit({ note = step.note, collects = collects })
 		y: door.y,
 		z: door.z,
 	});
-	assert.equal(out.note, 'Marshal Windsor, General Angerforge, Golem Lord Argelmach: inside Blackrock Depths.');
+	assert.equal(out.note, "Marshal Windsor, Marshal Windsor's Lost Information: inside Blackrock Depths.");
 });

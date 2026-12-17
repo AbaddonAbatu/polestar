@@ -1037,7 +1037,7 @@ local function questStep(q, from, isTarget, opts)
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
 			local s, source, spawns, dropper, spotId, spotKind = itemSpot(o.id, here, inside, direct, count)
-			if source then mark(s, type(source) == "string" and source ~= "" and source or name) end
+			if source then mark(s, name) end
 			-- Made from an item the quest needs (the Codex's madeFrom), with no
 			-- place of its own: where that one comes from, so the arrow leaves
 			-- the giver (#4148: the Filled Egg of Hakkar, filled with the Essence
@@ -1046,7 +1046,7 @@ local function questStep(q, from, isTarget, opts)
 				local fromName = (C.Name("item", from)) or itemName(from)
 				s, source, spawns, dropper, spotId, spotKind = itemSpot(from, here, inside, direct, count)
 				if s then spotId, spotKind = nil, nil end
-				if source then mark(s, type(source) == "string" and source ~= "" and source or fromName) end
+				if source then mark(s, fromName) end
 				if s then break end
 			end
 			-- Sold, with nothing that drops or holds it placed: bought from the
