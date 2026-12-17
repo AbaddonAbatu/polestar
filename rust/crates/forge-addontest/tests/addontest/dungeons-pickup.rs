@@ -4947,17 +4947,22 @@ fn prerequisite_on_another_dungeon_page_is_not_picked_up_6704() {
 			"id": 78676, "title": "The Eye of Bhossca", "level": 35, "minLevel": 25, "faction": "H",
 			"races": null, "classes": null,
 			"start": { "npc": [1939], "object": [], "item": [] }, "end": { "npc": [1939], "object": [] },
-			"objectives": [], "pre": [78261], "zone": 1420, "rewards": [], "choices": [], "preAny": [],
+			"objectives": [], "pre": [78261], "zone": 1421, "rewards": [], "choices": [], "preAny": [],
+		});
+		c["instances"]["scarlet-monastery"] = json!({
+			"key": "scarlet-monastery", "name": "Scarlet Monastery", "kind": "dungeon",
+			"forever": false, "areaId": 796, "map": null,
+			"entrance": { "map": 1421, "x": 45, "y": 68, "f": "e" },
+			"levels": [28, 30, 42], "bosses": [],
 		});
 		i["forever"]["quests"]["78261"] = json!({});
 		i["forever"]["quests"]["78676"] = json!({});
 		let d = i["forever"]["dungeons"]["dungeons"].as_array_mut().unwrap();
 		d.push(json!({
-			"key": "scarlet-monastery", "name": "Scarlet Monastery", "kind": "dungeon", "map": 189,
-			"zone": 1420, "zoneName": "Tirisfal Glades", "minLevel": 28, "maxLevel": 42,
-			"entrance": { "map": 1420, "x": 82.6, "y": 33.8, "f": "e" },
+			"key": "scarlet-monastery", "name": "Scarlet Monastery",
+			"levels": { "min": 28, "max": 42 },
 			"quests": [{ "id": 78676, "title": "The Eye of Bhossca", "faction": "Horde", "level": 35, "minLevel": 25, "classes": null, "rewards": { "items": [], "choices": [] }, "chain": [78261] }],
-			"bosses": [], "attune": [],
+			"bosses": [],
 		}));
 		d[0]["quests"].as_array_mut().unwrap().push(json!({
 			"id": 78261, "title": "The Horn of Xelthos", "faction": "Horde", "level": 23, "minLevel": 1, "classes": null,
@@ -4965,7 +4970,8 @@ fn prerequisite_on_another_dungeon_page_is_not_picked_up_6704() {
 		}));
 	});
 	let sm = r#"
-local plan = D.PickupPlan("scarlet-monastery")
+local plan, err = D.PickupPlan("scarlet-monastery")
+assert(plan, "scarlet-monastery plan: " .. tostring(err))
 local take = {}
 for i, t in ipairs(plan.take) do take[i] = t.quest.id end
 emit(take)"#;
