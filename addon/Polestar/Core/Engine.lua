@@ -6610,6 +6610,9 @@ function Own.goalDoneLive(s, g, goal)
 			elseif later.t ~= "note" and goalApplies(later) then
 				local d = goalDone(s, j, later)
 				if d then
+					-- A goto leading into a flight or hearth that has already arrived finishes with
+					-- it instead of staying open behind post-flight work (#6701).
+					if later.t == "fly" or later.t == "hearth" then return true end
 					anyDone = true
 				elseif not later.optional and not Own.goalSkipped(s, j) then
 					return false
