@@ -649,6 +649,7 @@ async function audit({ looks = LOOKS, surfaces = SURFACES, scales = SCALES, layo
 			const { look, surface, scale } = task;
 			const t0 = Date.now();
 			const r = await run(pool, look, surface, prelude, scale, lay, tabStyle);
+			const renderMs = Date.now() - t0;
 			task.found = r.error ? [{ check: 'shown', where: surface.roots.join(', '), detail: `could not be built: ${r.error}` }] : r.dumps.flatMap((d) => analyze(d, surface, fonts).map((f) => ({ ...f, state: d.extra.state })));
 			// The look itself in use: a look the run fell back from is not checked at all.
 			for (const d of r.dumps || []) {
@@ -661,7 +662,7 @@ async function audit({ looks = LOOKS, surfaces = SURFACES, scales = SCALES, layo
 				if (tabStyle && style && style !== tabStyle && !(tabStyle === 'strip' && style === 'edge')) task.found.push({ check: 'error', where: 'the tab style', detail: `${tabStyle} did not apply: the tabs were drawn as ${style}`, state: d.extra.state });
 			}
 			const ms = Date.now() - t0;
-			runs.push({ look: look.id, surface: surface.key, scale, ms });
+			runs.push({ look: look.id, surface: surface.key, scale, layout, tabStyle, ms, renderMs, analysisMs: ms - renderMs });
 			if (onRun) onRun(look, surface, scale, ms);
 		}
 	};
