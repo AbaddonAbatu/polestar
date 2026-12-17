@@ -67,7 +67,6 @@ return {
 	["{zone:1451}: kill these as you meet them"] = "{zone:1451}：沿途击杀以下目标",
 	-- {npc:15185} Brood of Nozdormu
 	-- plural, as words: Dredge Strikers = {npc:11740} Dredge Striker · Stonelash Scorpids = {npc:11735} Stonelash Scorpid · Sand Skitterers = {npc:11738} Sand Skitterer
-	-- was: ["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the {area:2300}'s mouth in the south-west, around 21,82: stay out of there."] = "掘泥打击者在要塞西北方的沙丘里掘沙，石鞭蝎和掠沙蜘蛛在四周游荡。\n小心，{npc:15185}（62级精英）守在西南方的{area:2300}入口（约21,82），别靠近。"
 	["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the Caverns of Time's mouth in the south-west, around 21,82: stay out of there."] = "掘泥打击者在要塞西北的沙丘挖掘，石鞭蝎和掠沙蜘蛛在四周游荡。\n注意：西南方约21,82处的时光之穴入口有{npc:15185}（62级精英）把守，别靠近。",
 
 	-- Step 14: Cenarion Hold

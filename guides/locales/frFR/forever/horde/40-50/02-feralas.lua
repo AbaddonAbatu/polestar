@@ -99,7 +99,6 @@ return {
 	-- {object:3202} Grom'gol (no name in this language: may be words) · {npc:1061} Gan'zulah · {npc:1062} Nezzliok the Dire · {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
 	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "",
 	-- {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
-	-- was: ["the {object:2076}, beside Nimboya"] = "le {object:2076}, à côté de Nimboya"
 	["the {object:2076}, beside {npc:2497}"] = "le {object:2076}, à côté de {npc:2497}",
 
 	-- Step 18: Nimboya: Grim Message
