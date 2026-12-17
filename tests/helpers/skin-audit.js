@@ -18,7 +18,7 @@ const EXPECTED = [];
 const matches = (e, f) => (e.look === '*' || e.look === f.look) && (e.surface === '*' || e.surface === f.surface) && e.check === f.check && `${f.where}: ${f.detail}`.includes(e.match);
 
 const EXPECTED_ATLAS = [];
-const EXPECTED_TAB_STYLES = { switcher: [], edge: [], strip: [] };
+const EXPECTED_TAB_STYLES = { switcher: [], edge: [], strip: [], stripRight: [] };
 
 // Keep all scales and both paint states of a look together. If a layout has
 // exceptions, check it in one piece so even wildcard matches and stale entries

@@ -2774,3 +2774,31 @@ fn target_list_prefers_required_and_aimed_goal_progress_over_optional_collect() 
 	assert_eq!(out[0]["refreshed"]["Deadwood Pathfinder"]["count"], json!("4/6"));
 	assert_eq!(out[0]["aimedLater"]["Deadwood Pathfinder"]["count"], json!("2/5"));
 }
+
+#[test]
+fn target_and_action_buttons_follow_theme_window_border_and_reset_mark_icon_6377() {
+	let out = run(r#"
+		local T = Polestar.Theme
+		local function edge(f) local r, g, b, a = f.psBorder[1]:GetVertexColor(); return { r, g, b, a } end
+		kobolds()
+		local r, a = B.rows[1], B.anchor
+		Polestar.Set("ui.borderColor", { 0.25, 0.5, 0.75 })
+		local rowEdge = edge(r)
+		local markEdge = edge(a)
+		local btnEdge = edge(t)
+		-- Switching away from a skin that replaced the mark's icon restores Polestar's logo.
+		a.Icon:SetTexture("Interface\\AddOns\\CustomSkin\\emblem")
+		T.Refresh()
+		local restored = tostring(a.Icon:GetTexture() or ""):find("logo", 1, true) ~= nil
+		emit({ rowEdge = rowEdge, markEdge = markEdge, btnEdge = btnEdge, restored = restored })
+	"#);
+	assert_eq!(
+		out[0],
+		json!({
+			"rowEdge": [0.25, 0.5, 0.75, 1],
+			"markEdge": [0.25, 0.5, 0.75, 1],
+			"btnEdge": [0.25, 0.5, 0.75, 1],
+			"restored": true,
+		})
+	);
+}

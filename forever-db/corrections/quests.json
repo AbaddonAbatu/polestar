@@ -22956,6 +22956,32 @@
 		},
 		"note": "The Goddess Provides counts two casts, Elune's Light and Shadowmeld; the merged data had no objective, so the guide's accept and hand-in at Shanda stood with nothing between them. The game credits the casts by script, so they are event lines."
 	},
+	"89228": {
+		"set": {
+			"skill": 356,
+			"skillLevel": 1
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6722 (TadusPro, 0.5.0.3): Alliance twin of Horde Winter Frontier Fishery (91610) at Berdun Cliffbrew (240482) in Talrendis Point (same title, level 48 / min 45, prereqs 89001 & 91488, 10x Winter Squid)"
+			}
+		],
+		"note": "Winter Frontier Fishery (89228, Berdun Cliffbrew in Talrendis Point) is the Alliance twin of 91610 and likewise requires Apprentice Fishing (skill 356, rank 1). The quest data lacked a skill gate, so QuestDB and Lookup treated the quest as open to characters without Fishing (#6722)."
+	},
+	"91610": {
+		"set": {
+			"skill": 356,
+			"skillLevel": 1
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6722 (TadusPro, 0.5.0.3): on a level 45+ Horde character with Home on the Range (91488) completed and without Fishing, Kurll (3621) in Valormok did not offer Winter Frontier Fishery (91610)"
+			}
+		],
+		"note": "Winter Frontier Fishery (91610, Kurll in Valormok) requires Apprentice Fishing (skill 356, rank 1). The quest data lacked a skill gate, so QuestDB and Lookup treated the quest as open to characters without Fishing (#6722)."
+	},
 	"91697": {
 		"set": {
 			"objectives": [
@@ -24742,5 +24768,45 @@
 			{ "kind": "eg", "ref": "EG Link live client data, build 1.60.1.71427: the server's quest record for 96246 has questType 0 and one objective, item 273050 x5" }
 		],
 		"note": "The second Blackmaw Pouches (96246, Ekkal at the Ruins of Eldarath in Azshara, after 97327) is handed in at one talk for 5 more Blackmaw Pouches and never enters the log. The merged data had no count (read as 1) and no direct flag, so Blackmaw Hold's hand-in guide had players accept it with the pouches 97327 had just taken (#6631)."
+	},
+	"3631": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 3631 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
+		],
+		"note": "Zevrost's Summon Felsteed (3631) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"4487": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 4487 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
+		],
+		"note": "Briarthorn's Summon Felsteed (4487) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"4488": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 4488 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589 (A.J. Fasano, 0.5.0.2 Beta): a level 41 Human Warlock who already had the Felsteed was still pointed to Accept Summon Felsteed (4488)" }
+		],
+		"note": "Demisette Cloyce's Summon Felsteed (4488) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"4489": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 4489 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
+		],
+		"note": "Kaal Soulreaper's Summon Felsteed (4489) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
 	}
 }

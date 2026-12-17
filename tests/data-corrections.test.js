@@ -1606,3 +1606,19 @@ test('Screecher Spirits (3520) ties Vale Screecher (5307) and Rogue Vale Screech
 		.sort((a, b) => a - b);
 	assert.deepEqual(raisers, [5307, 5308]);
 });
+
+// #6722: Winter Frontier Fishery (Horde 91610 at Kurll in Valormok, Alliance twin 89228 at Berdun Cliffbrew in
+// Talrendis Point) requires Apprentice Fishing (skill 356, rank 1); without this gate, QuestDB and Lookup offered
+// both quests to characters who had not learned Fishing.
+test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (356, rank 1) (#6722)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	for (const id of [91610, 89228]) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.skill, 356);
+		assert.equal(set.skillLevel, 1);
+		const built = mergeCodex({ forever: { quests: { [id]: { id, title: 'Winter Frontier Fishery', ...set } } } }).quests[id];
+		assert.equal(built.skill, 356);
+		assert.equal(built.skillLevel, 1);
+	}
+});
