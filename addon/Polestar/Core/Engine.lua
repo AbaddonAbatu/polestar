@@ -6611,6 +6611,9 @@ function Own.goalDoneLive(s, g, goal)
 			elseif later.t ~= "note" and goalApplies(later) then
 				local d = goalDone(s, j, later)
 				if d then
+					-- A goto leading into a flight or hearth that has already arrived finishes with
+					-- it instead of staying open behind post-flight work (#6701).
+					if later.t == "fly" or later.t == "hearth" then return true end
 					anyDone = true
 				elseif not later.optional and not Own.goalSkipped(s, j) then
 					return false
@@ -17692,6 +17695,17 @@ function Own.whenText(p)
 		local N = ns.Names
 		local name = (N and N.Instance and N.Instance(p.map)) or p.name
 		return (neg and L["Only if you skip %s"] or L["Only if you run %s in your route"]):format(name)
+	elseif k == "way" and type(p.way) == "string" then
+		local label = p.way
+		for _, st in ipairs(guide and guide.steps or NONE) do
+			for _, g in ipairs(st.goals or NONE) do
+				if g.t == "way" and g.way == p.way and type(g.text) == "string" and g.text ~= "" then
+					label = g.text
+					return (neg and L["Only if you do not pick %s"] or L["Only if you pick %s"]):format(ns.Quoted(label))
+				end
+			end
+		end
+		return (neg and L["Only if you do not pick %s"] or L["Only if you pick %s"]):format(ns.Quoted(label))
 	end
 	return L["Skipped for your character: its conditions do not hold"]
 end
@@ -23344,9 +23358,30 @@ function Engine.SkippedOut()
 		end
 		nextOpen(0) -- the marks the try left (Own.preMarks' prerequisite) read the real state again
 	end
+	local way = false
+	if sk and not found and not Own.wayPick() then
+		local function wayOpenAhead(step)
+			if not (Own.wayGated(step) and Guides.Matches(step.only, player)) then return false end
+			for _, p in ipairs(step.when or NONE) do
+				if p.k ~= "way" and not Own.predicateHolds(p) then return false end
+			end
+			return true
+		end
+		for s = 1, #steps do
+			if sk[s] == true and Own.wayOpen(steps[s].goals) and stepApplies(steps[s]) then
+				for i = s + 1, #steps do
+					if not sk[i] and not stepDone(i) and wayOpenAhead(steps[i]) then
+						found, way = s, true
+						break
+					end
+				end
+				if found then break end
+			end
+		end
+	end
 	local last = #steps
 	local reward = steps[last] and stepApplies(steps[last]) and Own.unavailableReward(last) and Engine.LeftOutHere(last, true)[1]
-	if found or reward then return { step = found, title = found and steps[found].title, reward = reward } end
+	if found or reward then return { step = found, title = found and steps[found].title, way = way or nil, reward = reward } end
 end
 
 -- After skipping a guide's choice, a player can run out of shared steps

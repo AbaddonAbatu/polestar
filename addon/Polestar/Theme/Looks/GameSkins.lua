@@ -788,11 +788,11 @@ end
 local GUIDE = {
 	forever = function(f, kit)
 		local topIn, botIn = guideStripInsets(f)
-		local t = body(f, 0, 0, 0, 0.96 * opacity(f))
+		local t = body(f, 0, 0, 0, 0.96 * opacity(f), 3)
 		if topIn > 0 or botIn > 0 then
 			t:ClearAllPoints()
-			t:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -topIn)
-			t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, botIn)
+			t:SetPoint("TOPLEFT", f, "TOPLEFT", 3, -(3 + topIn))
+			t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -3, 3 + botIn)
 		end
 		local o = child(f, "edge", 0)
 		o:EnableMouse(false)
@@ -1090,7 +1090,7 @@ local function field(f, kit)
 	P.hoverWash(f):SetVertexColor(1, 1, 1, 0)
 end
 
--- A frame marked psPlainIcons (the guide window in super compact or the transparent style, its bare card:
+-- A frame marked psPlainIcons (the guide window in super compact or the transparent style:
 -- W.PlainIcons) wants its icon buttons as their glyph alone and its tick boxes as the house box, in every look:
 -- no kit art on the world.
 local function plainIcons(b)
@@ -1482,8 +1482,11 @@ end
 -- the guide window sets its glyph and title there too.
 function Theme.KitTab(b, active, label, flush, close)
 	local kit = Theme.Kit()
-	if not kit then
+	if not kit or b.psBare or (flush and ns.Get and ns.Get("ui.style") == "transparent") then
 		hideKey(b, "tab")
+		hideKey(b, "tabFill")
+		hideKey(b, "tabArt")
+		hideKey(b, "tabLit")
 		return false
 	end
 	local isFile = kit.source == "file"
