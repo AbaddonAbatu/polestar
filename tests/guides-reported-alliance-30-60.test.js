@@ -4365,3 +4365,10 @@ test('forever/alliance/06-wetlands.guide: the second Krolg visit uses the rod ag
 	const first = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes.find((f) => f.id === 'use-row-1030-turnin-06-wetlands');
 	assert.deepEqual(rec.rows, first.rows, 'the same use row as the first Krolg step');
 });
+
+// #6708 / #6723 (Iced Guardian, Asymptomatix): Challenge of the Desert Wolf (95753) is Shaman-only (classes mask 64);
+// #6577 skipped it in data/route-fixes.json, and this removes the step from the shipped Alliance Tanaris guide too.
+test('forever/alliance/40-50/04-tanaris.guide: does not include Shaman-only Challenge of the Desert Wolf (95753) (#6708)', () => {
+	const g = goals('forever/alliance/40-50/04-tanaris.guide');
+	assert.equal(g.some(({ goal }) => goal.quest === 95753), false, '95753 removed from 04-tanaris.guide');
+});
