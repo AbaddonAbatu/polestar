@@ -201,8 +201,9 @@ local AHEAD = 45       -- yards along the path the aim may lie past the projecti
 local PAD = 20         -- yards: path points this close to the line to the aim lie on the way (a road's wiggles)
 local CORNER_PAD = 10  -- yards: how far the aim may cut inside a real corner
 local TURN = math.cos(math.rad(60)) -- a piece of SHORT yards or more turning further from the line to the aim is a real corner (a wiggle's way back is less)
-local BODY = 15        -- yards beside the path the player may walk with the arrow pointing along it, not back to it
-local BODY_FADE = 25   -- yards beside the path where the parallel offset finishes fading to zero (matches Walk's STRAY)
+local BODY = 22        -- yards beside the path the player may walk with the arrow pointing along it, not back to it
+local BODY_FADE = 30   -- yards beside the path where the parallel offset finishes fading to zero
+local PASSAGE_TURN_COS2 = 0.933 -- cos^2(15 deg): ignore ramp/height micro-bends along covered corridors while keeping real sheltered bends
 local LEAD = 10        -- yards along the path past the projection: indoors fallback when the path is out of RADIUS
 local LEAD_OUT = 35    -- yards along the path past the projection: outdoors fallback when the path is out of RADIUS
 local FLOOR_STEP = 6   -- yards above or below: another floor (with `hill`, only when also steeper than FLOOR_GRADE)
@@ -369,7 +370,9 @@ local function passageTurn(xs, ys, zs, i, n)
 	if i > 2 and not xs.covered[i] and xs.covered[i + 1] and x == xs[i - 2] and y == ys[i - 2]
 		and ax * ax + ay * ay <= REACH * REACH and zs[i] and zs[i - 2] and abs(zs[i] - zs[i - 2]) <= REACH
 		and not floorChange(xs, ys, zs, i - 1) then return false end
-	return ax * bx + ay * by <= 0 or abs(ax * by - ay * bx) > 1e-5
+	local dot = ax * bx + ay * by
+	if dot <= 0 then return true end
+	return dot * dot < PASSAGE_TURN_COS2 * (ax * ax + ay * ay) * (bx * bx + by * by)
 end
 
 -- Point j of a path being smoothed must stay (Follow.Smooth).
@@ -854,7 +857,10 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- looks (reachBack). Beside the path the point in sight, below, is the aim:
 	-- checked already.
 	local takeX, takeY -- (reach) the next point, the player on it: the piece after it takes over (S.aimSeg)
-	if reach and qSeg and qSeg > a and not (sat and bestD > BODY) then
+	-- Only clamp back via `reach` when the corridor aim actually cuts across a real bend or hairpin;
+	-- dragging a straight-line aim back onto a vertex beside the player never avoids a wall and swings the arrow sideways.
+	local bent = hairpin or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, 2.5))
+	if reach and bent and qSeg and qSeg > a and not (sat and bestD > BODY) then
 		local nx, ny = xs[idx] - p0x, ys[idx] - p0y
 		local next = S.along + sqrt(nx * nx + ny * ny)
 		local za, zb = zs[a], zs[a + 1]

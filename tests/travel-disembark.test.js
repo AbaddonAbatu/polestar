@@ -344,3 +344,59 @@ test('fast boat/zeppelin track-corridor detection tracks deck-walking within 2 s
 	assert.equal(out.dockedRide.route, 'r-boat');
 	assert.equal(out.dockedRide.docked, true);
 });
+
+test('multi-platform zeppelin towers guide up to the exact destination side and held hearth drops below 60 s savings', () => {
+	const out = runAddon({
+		stubs: ['stub_nav.lua'],
+		addons: [{ name: 'Polestar', files: NAV_FILES }],
+		login: true,
+		script: `
+		local N = Polestar.Nav
+		local gg = { c = 0, wx = -12414.2, wy = 146.3, map = 1434, x = 32.51, y = 29.28, f = "e", name = "Grom'gol Base Camp" }
+		local orgTarget = { c = 1, wx = 1950, wy = -4350, map = 1454, x = 43, y = 36, label = "Orgrimmar 43, 36" }
+		local ggTarget = { c = 0, wx = -12400, wy = 200, map = 1434, x = 32, y = 29, label = "Grom'gol" }
+		local thTarget = { c = 1, wx = -3825, wy = -4516, map = 1445, x = 67, y = 51, label = "Theramore" }
+
+		local heldAtTower = N.PlanRoute({
+			c = 0, wx = 2040, wy = 290, map = 1420, z = 45,
+			target = orgTarget, faction = 2, known = { [11] = true, [23] = true, [20] = true },
+			speed = 7, hearth = gg, hearthName = "Grom'gol Base Camp", hearthHeld = true,
+		})
+		local towerBase = N.PlanRoute({
+			c = 0, wx = 2064, wy = 277, map = 1420, z = 45,
+			target = orgTarget, faction = 2, known = { [11] = true, [23] = true, [20] = true },
+			speed = 7,
+		})
+		local brillToGG = N.PlanRoute({
+			c = 0, wx = 2010, wy = 260, map = 1420, z = 45,
+			target = ggTarget, faction = 2, known = { [11] = true, [20] = true },
+			speed = 7,
+		})
+		local menethilToTh = N.PlanRoute({
+			c = 0, wx = -3800, wy = -650, map = 1437, z = 5,
+			target = thTarget, faction = 1, known = { [7] = true, [32] = true },
+			speed = 7,
+		})
+		emit({
+			heldKind = heldAtTower[1].kind,
+			heldLabel = heldAtTower[1].label,
+			heldRadius = heldAtTower[1].radius,
+			baseKind = towerBase[1].kind,
+			ggLabel = brillToGG[1].label,
+			ggZ = brillToGG[1].to.z,
+			ggRadius = brillToGG[1].radius,
+			thLabel = menethilToTh[1].label,
+			thRadius = menethilToTh[1].radius,
+		})
+	`,
+	}).emitted[0];
+	assert.equal(out.heldKind, 'walk', 'held hearth drops when standing by Brill zeppelin instead of holding for 0 min');
+	assert.equal(out.heldLabel, 'Walk to the Orgrimmar zeppelin platform');
+	assert.equal(out.heldRadius, 10);
+	assert.equal(out.baseKind, 'walk', 'standing at tower base below platform keeps walk up stairs');
+	assert.equal(out.ggLabel, "Walk to the Grom'gol zeppelin platform");
+	assert.equal(out.ggZ, 99.8);
+	assert.equal(out.ggRadius, 10);
+	assert.equal(out.thLabel, 'Walk to the Theramore boat pier');
+	assert.equal(out.thRadius, 10);
+});

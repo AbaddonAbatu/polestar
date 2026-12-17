@@ -16,7 +16,7 @@ local SIDE_DTX = TileStore.SIDE_DTX
 local SIDE_DTY = TileStore.SIDE_DTY
 local ZTOL = Spatial.ZTOL
 local WALKABLE_CLIMB = 1.07
-local MAX_RAY_POLYS = 96
+local MAX_RAY_POLYS = 256
 local FOOTPRINT_RADIUS = 0.75
 local FOOTPRINT_R2 = FOOTPRINT_RADIUS * FOOTPRINT_RADIUS
 local FLOOR_SEP_Z = 3.5
@@ -329,7 +329,8 @@ local function castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, stric
 				local cx, cy, czCur = Spatial.PolyCentroid(curTile, curPoly)
 				local nx, ny, nz = Spatial.PolyCentroid(nextTile, nextPoly)
 				local flat = sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy))
-				if (nz - czCur) > 0.57735 * flat and (nz - czCur) > 0.5 then
+				-- Walkable 30-50 deg ramps/stairs are passable sight; only near-vertical cliff faces (> 50 deg) block.
+				if (nz - czCur) > 1.19 * flat and (nz - czCur) > 1.5 then
 					return false, bestT
 				end
 			end

@@ -316,23 +316,44 @@ test('out of radius fallback still stops at a stop chokepoint or a steep floor c
 	assert.deepEqual(floorAim, [10, 0], 'never passes steep floor change');
 });
 
-test('drifting across BODY (15 to 25 yd) without sight fades the parallel offset smoothly instead of snapping at 16 yd', () => {
+test('drifting across BODY (22 to 30 yd) without sight fades the parallel offset smoothly instead of snapping', () => {
 	const angles = follow(`
 		local xs, ys, zs = {0, 40, 80, 120, 160, 200}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}
 		local out = {}
-		for _, off in ipairs({14, 15, 16, 18, 20, 23, 25}) do
+		for _, off in ipairs({21, 22, 23, 25, 27, 29, 30}) do
 			local aim = path(xs, ys, zs, nil, true, nil)
 			local ax, ay = aim(40, off)
 			out[#out + 1] = math.deg(math.atan2(off - ay, ax - 40))
 		end
 		emit(out)
 	`);
-	assert.ok(angles[0] < 0.1 && angles[1] < 0.1, `parallel within BODY (<=15 yd): ${angles}`);
-	assert.ok(angles[2] - angles[1] < 8, `smooth transition from 15 to 16 yd (jump ${(angles[2] - angles[1]).toFixed(1)} deg): ${angles}`);
+	assert.ok(angles[0] < 0.1 && angles[1] < 0.1, `parallel within BODY (<=22 yd): ${angles}`);
+	assert.ok(angles[2] - angles[1] < 8, `smooth transition from 22 to 23 yd (jump ${(angles[2] - angles[1]).toFixed(1)} deg): ${angles}`);
 	for (let i = 1; i < angles.length; i++) {
 		assert.ok(angles[i] >= angles[i - 1] - 0.01, `monotonic fade back toward path: ${angles}`);
 	}
-	assert.ok(angles[angles.length - 1] > 40, `fully pulling back toward path by BODY_FADE (25 yd): ${angles}`);
+	assert.ok(angles[angles.length - 1] > 40, `fully pulling back toward path by BODY_FADE (30 yd): ${angles}`);
+});
+
+test('covered straight ramps with small height-sample bends keep looking ahead instead of clamping to nearby vertices', () => {
+	const [aimOnRamp, straightBlocked] = follow(`
+		-- Covered ramp heading east with slight <10-deg micro-bends at height samples, player 5 yd south of center.
+		local xs = {0, 10, 20, 30, 40, 50, 60}
+		local ys = {0, 0.5, 0.2, 0.8, 0.4, 0.9, 0.5}
+		local zs = {0, 2, 4, 6, 8, 10, 12}
+		xs.covered = {true, true, true, true, true, true, true}
+		local aim = path(xs, ys, zs, nil, true, nil)
+		local ax, ay = aim(5, -5)
+		-- Straight outdoor road with reach blocked by a roadside post: must not yank aim back to nearby vertex.
+		local xs2, ys2, zs2 = {0, 10, 20, 30, 40, 50, 60}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}
+		local blockedReach = function() return false end
+		local aim2 = path(xs2, ys2, zs2, nil, true, blockedReach)
+		local bx, by = aim2(5, -6)
+		emit({ { ax, ay }, { bx, by } })
+	`);
+	assert.ok(aimOnRamp[0] >= 30, `covered ramp looks ahead past micro-bends instead of clamping at x=10 (${aimOnRamp})`);
+	assert.ok(Math.abs(aimOnRamp[1]) < 2.5, `covered ramp aims calmly down the tunnel center (${aimOnRamp})`);
+	assert.ok(straightBlocked[0] >= 30, `straight line with blocked reach does not yank aim back to x=10 (${straightBlocked})`);
 });
 
 test('on-path open-ground lookahead reaches up to 70 yd on straights while stopping at a real 90-degree corner', () => {

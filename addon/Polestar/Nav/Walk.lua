@@ -1427,6 +1427,26 @@ function Walk.SurfaceSideZ(c, x, y, middle)
 		end
 	end
 	if above ~= below then return sample end
+	-- Surfaces span both sides of `middle` (e.g. Ruins of Lordaeron above Undercity):
+	-- if the client's current localized subzone narrows to surfaces strictly on one side, use that side.
+	if above and below then
+		local nz, multi = named(P, c, n)
+		if nz ~= nil or multi then
+			local na, nb, nsmp = false, false, nil
+			for i = 1, n do
+				if isNamed[i] then
+					local z = surf[i]
+					if type(z) == "number" then
+						if z > middle then na = true
+						elseif z < middle then nb = true
+						else return nil end
+						nsmp = z
+					end
+				end
+			end
+			if na ~= nb then return nsmp end
+		end
+	end
 	return nil
 end
 
@@ -3953,7 +3973,9 @@ local function build(ground)
 					if c == to.c then
 						pt(pts, c, x, y)
 						pt(pts, to.c, to.wx, to.wy)
-						straight = true
+						-- Authored crossings and chains (leg.handmade) are known walkable paths, not unrouted
+						-- guesses: draw them as normal continuous dots/lines instead of dashed placeholders.
+						if not leg.handmade then straight = true end
 					end
 				end
 			elseif leg.kind == "fly" and leg.stops then
@@ -3968,8 +3990,12 @@ local function build(ground)
 			-- straight: a walk drawn straight, no walking path known for it (the route lines draw it paler; display only).
 			-- unrouted: the arrow's own walk, straight because its search found no way to the goal (the ground trail
 			-- draws only what of that line can be walked; display only).
+			local nextLeg = legs[i + 1]
+			local hideMark = leg.kind == "walk" and nextLeg and nextLeg.kind == "walk" and not leg.choke
+				and (leg.step == "chain" or leg.step == "crossing" or leg.crossing ~= nil) or nil
 			out[#out + 1] = { kind = KIND[leg.kind] or leg.kind, pts = pts, current = i == ci, choke = leg.choke, straight = straight,
-				danger = dangerOf(leg, from.c), unrouted = straight and i == ci and Walk.trail.noWay(to.c, to.wx, to.wy) or nil }
+				hideMark = hideMark, danger = dangerOf(leg, from.c),
+				unrouted = straight and i == ci and Walk.trail.noWay(to.c, to.wx, to.wy) or nil }
 		end
 	else
 		local tc, tx, ty = Nav.GetTargetWorld()

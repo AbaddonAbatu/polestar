@@ -87,6 +87,7 @@ local HEARTH_ITEM = 6948
 local TK = {
 	HEARTH_SECONDS = 15,    -- 10 s cast plus the loading screen
 	HEARTH_MARGIN = 120,    -- seconds it must save: 2 minutes
+	HEARTH_HOLD = 60,       -- seconds a held hearth must still save (never holds for "saves 0 min")
 	HEARTH_MIN_TRIP = 180,  -- seconds the way without it must take: 3 minutes
 	TELEPORT_MARGIN = 60,
 	TELEPORT_SHARE = 0.2,
@@ -290,13 +291,16 @@ function Nav.RegisterTravelData(d, replace)
 	end
 	for _, t in ipairs(d.transports or {}) do
 		local a, b = t.a, t.b
+		local az = a[10] ~= nil and a[10] or (t.id and Travel.DECK_Z[t.id .. ":a"]) or nil
+		local bz = b[10] ~= nil and b[10] or (t.id and Travel.DECK_Z[t.id .. ":b"]) or nil
 		transports[#transports + 1] = {
 			id = t.id, kind = t.kind, faction = t.faction,
-			a = withBoard(point(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8] or "e", a[9]), a[10]),
-			b = withBoard(point(b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8] or "e", b[9]), b[10]),
+			a = withBoard(point(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8] or "e", a[9]), az),
+			b = withBoard(point(b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8] or "e", b[9]), bz),
 			ab = t.ab, ba = t.ba, waitA = t.waitA, waitB = t.waitB,
 		}
 	end
+	Travel.multiDockCache = nil
 	-- Walk-in portals, one way a -> b: { id, name, faction, race, a = end, b = end, seconds, item }; `item`: one the
 	-- player must carry for the portal to take them (the Goblin Transponder for the Transpolyporter, #2156); `race`:
 	-- the one race (UnitRace's token) that may take it (Dalaran's Skyborne Portals).
@@ -974,6 +978,48 @@ Travel.RIDE_TO = {
 	tram = L["Ride to the Deeprun Tram"],
 	portal = L["Ride to the portal"],
 }
+-- Platform/pier-specific approach labels for shared towers and multi-pier harbors (dual-side zeppelin towers,
+-- Menethil Harbor, Auberdine, Valanaar Skydocks) so players know which side or pier to walk onto.
+Travel.WALK_SIDE = {
+	boat = L["Walk to the %s boat pier"],
+	zeppelin = L["Walk to the %s zeppelin platform"],
+	airship = L["Walk to the %s airship dock"],
+}
+Travel.RIDE_SIDE = {
+	boat = L["Ride to the %s boat pier"],
+	zeppelin = L["Ride to the %s zeppelin platform"],
+	airship = L["Ride to the %s airship dock"],
+}
+-- Fallback deck heights for elevated zeppelin platforms whose raw transport entry omitted z.
+Travel.DECK_Z = {
+	["zeppelin-undercity-gromgol:a"] = 99.8,
+}
+-- True when another transport of the same kind boards from a distinct nearby platform/pier (5..250 yd away).
+function Travel.MultiDock(t, side)
+	if not (t and (t.kind == "zeppelin" or t.kind == "boat" or t.kind == "airship")) then return false end
+	local endPt = side == "a" and t.a or t.b
+	if not endPt then return false end
+	local cache = Travel.multiDockCache
+	if not cache then cache = {}; Travel.multiDockCache = cache end
+	local key = tostring(t.id or t) .. ":" .. tostring(side)
+	local hit = cache[key]
+	if hit ~= nil then return hit end
+	local found = false
+	for i = 1, #transports do
+		local o = transports[i]
+		if o ~= t and o.kind == t.kind then
+			for _, op in ipairs({ o.a, o.b }) do
+				if op and op.c == endPt.c then
+					local d = yards(endPt.c, endPt.wx, endPt.wy, op.c, op.wx, op.wy)
+					if d > 5 and d <= 250 then found = true; break end
+				end
+			end
+			if found then break end
+		end
+	end
+	cache[key] = found
+	return found
+end
 local TAKE = {
 	boat = L["Take the boat to %s"],
 	zeppelin = L["Take the zeppelin to %s"],
@@ -2230,7 +2276,7 @@ local function planBody(p, S)
 				end
 				-- The Hearthstone's cooldown left (p.hearthWait) counts, as a teleport's `ready` does (#1915); a
 				-- teleport to the bind point (bindV) the same way, with its own cooldown and cast.
-				local margin = p.hearthHeld and 0 or TK.HEARTH_MARGIN
+				local margin = p.hearthHeld and TK.HEARTH_HOLD or TK.HEARTH_MARGIN
 				if innV then
 					local s = (p.hearthWait or 0) + TK.HEARTH_SECONDS
 					relax(innV, du + s + margin + (tie[innV] or 0), tu + s, HEARTH)
@@ -2469,11 +2515,21 @@ local function planBody(p, S)
 				leg.label = ride and L["Ride to the flight master"] or L["Walk to the flight master"]
 			elseif k == DOCK then
 				local d = dockOf[to]
+				local dest = chain[j + 1] and dockEnd[chain[j + 1]]
+				local multi = dest and Travel.MultiDock(d, dockSide[to])
 				if d.npc then
 					-- An NPC's teleport (#3691: Sanath Lim-yo up Xylem's tower): the walk is to the NPC.
 					leg.label = format(ride and L["Ride to %s"] or L["Walk to %s"], d.npc)
+				elseif multi then
+					local tpl = ride and Travel.RIDE_SIDE[d.kind] or Travel.WALK_SIDE[d.kind]
+					leg.label = tpl and format(tpl, Travel.PlaceName(dest)) or (ride and (Travel.RIDE_TO[d.kind] or Travel.RIDE_TO.boat) or (WALK_TO[d.kind] or WALK_TO.boat))
 				else
 					leg.label = ride and (Travel.RIDE_TO[d.kind] or Travel.RIDE_TO.boat) or (WALK_TO[d.kind] or WALK_TO.boat)
+				end
+				-- Guide all the way up elevated zeppelin/airship towers onto the exact platform side (10 yd),
+				-- and all the way down multi-pier boat docks (10 yd), instead of ending early at the tower base.
+				if d.kind == "zeppelin" or d.kind == "airship" or multi then
+					leg.radius, leg.deckReach = 10, true
 				end
 			elseif k == TARGET then
 				-- A gathering area: the walk names its place ("Walk to Red Cloud Mesa"); the journey's header says what to
@@ -2541,22 +2597,24 @@ local function planBody(p, S)
 	while #legs > 1 and legs[1].kind == "walk" do
 		local first = legs[1]
 		local reach = first.radius or SKIP_WALK
-		-- A short turn in a tunnel can be the only way around a wall.
-		if first.step ~= "chain" and reach < SKIP_WALK then reach = SKIP_WALK end
+		-- A short turn in a tunnel can be the only way around a wall; elevated tower / multi-pier walks keep their exact deck radius.
+		if first.step ~= "chain" and not first.deckReach and reach < SKIP_WALK then reach = SKIP_WALK end
 		local to = first.to
 		local d = yards(p.c, p.wx, p.wy, to.c, to.wx, to.wy)
 		if d >= reach then break end
-		-- An end with a floor height is there only on that floor (p.z within 20 yd of it; unknown: within 5 yd,
-		-- or a dock's whole reach, as Travel.Aim's offFloor): under the Undercity's entrance hall, in the Trade
-		-- Quarter, the walk to it stays (it rides a lift).
+		-- An end with a floor height is there only on that floor (p.z within 20 yd of it, or 15 yd for elevated towers;
+		-- unknown: within 5 yd for towers/crossings, or a dock's whole reach for ground-level piers): under the Undercity's
+		-- entrance hall or at the base of a zeppelin tower, the walk up stays.
 		local nk = legs[2].kind
 		if nk == "lift" and to.z then
 			local z = p.z
 			if p.liftFloor then z = p.liftFloor(p.c) end
 			if not z or math.abs(z - to.z) > TK.DECK_DZ then break end
 		end
+		local tower = nk == "zeppelin" or nk == "airship"
+		local dzCap = tower and 15 or 20
 		local flat = (nk == "boat" or nk == "zeppelin" or nk == "airship" or nk == "tram") and reach or 5
-		if to.z and (p.z and (p.z - to.z > 20 or to.z - p.z > 20) or (not p.z and d > flat)) then break end
+		if to.z and (p.z and (p.z - to.z > dzCap or to.z - p.z > dzCap) or (not p.z and d > flat)) then break end
 		table.remove(legs, 1)
 	end
 	local rest = 0
@@ -4387,13 +4445,14 @@ end
 -- from the hall under it), so without a height from the client (Forever's: Compat reads its 0 as none) the floor
 -- followed over those maps is no evidence there: the node is reached within FLAT_ARRIVE on the map, as an unknown
 -- floor's end (Ban'ethil Barrow Den's mouth, where the followed floor fell to the hall 26 yd under it, #3449).
-local function offFloor(to, pc, px, py, d, dock, reach)
+local function offFloor(to, pc, px, py, d, dock, reach, tower)
 	-- In a place only portals reach the walking maps have no floor, so the player's floor tells nothing there.
 	if not to.z or Travel.place then return false end
 	local W = Nav.walk
 	local fz = W and W.Floor and W.Floor(pc, px, py)
 	if to.chain and Travel.ObservedFloor(pc) == nil then fz = nil end
-	if fz then return fz - to.z > FLOOR_DZ or to.z - fz > FLOOR_DZ end
+	local dzCap = tower and 15 or FLOOR_DZ
+	if fz then return fz - to.z > dzCap or to.z - fz > dzCap end
 	return d > (dock and reach or FLAT_ARRIVE)
 end
 
@@ -4612,7 +4671,7 @@ function Nav.PlanRoute(p)
 		local other = planRoute(q)
 		local trip = other and (other[1] and other[1].seconds + other[1].rest or 0)
 		local saved = trip and trip - (first.seconds + first.rest)
-		if trip and (trip < TK.HEARTH_MIN_TRIP or saved < (p.hearthHeld and 0 or TK.HEARTH_MARGIN)) then
+		if trip and (trip < TK.HEARTH_MIN_TRIP or saved < (p.hearthHeld and TK.HEARTH_HOLD or TK.HEARTH_MARGIN)) then
 			legs = other
 		elseif saved then
 			first.label = format(L["%s: saves %d min"], first.label, floor(saved / 60))
@@ -5400,7 +5459,17 @@ end)
 function board.arrived(leg, pc, px, py)
 	local to, placed = leg.to, leg.place
 	if placed ~= nil then return Travel.place == (placed or nil) end
-	return to ~= nil and pc ~= nil and yards(pc, px, py, to.c, to.wx, to.wy) <= TK.DOCK_ARRIVE
+	if not (to ~= nil and pc ~= nil) then return false end
+	local d = yards(pc, px, py, to.c, to.wx, to.wy)
+	if d > TK.DOCK_ARRIVE then return false end
+	-- While still actively gliding into the dock aboard a tracked moving zeppelin/boat (> 30 yd out),
+	-- stay in the "Riding" state until the ship docks or the player steps/jumps off.
+	if d > 30 and boarded and leg.underway then
+		local X = ns.Transit
+		local tr = X and X.TrackRide and X.TrackRide(transitNow())
+		if tr and not tr.docked and board.matches(tr, leg) then return false end
+	end
+	return true
 end
 
 function board.matches(tr, leg)
@@ -5561,8 +5630,9 @@ function Travel.Aim(pc, px, py)
 				local tr = X and X.TrackRide and X.TrackRide(transitNow())
 				if tr and not tr.docked and board.matches(tr, ride) then passed = true end
 			end
+			local tower = ride ~= nil and (ride.kind == "zeppelin" or ride.kind == "airship")
 			local wrongDeck = ride and ride.kind == "lift" and to.z and not near
-			if wrongDeck or (not passed and (d > reach or offFloor(to, pc, px, py, d, dock, reach))) then
+			if wrongDeck or (not passed and (d > reach or offFloor(to, pc, px, py, d, dock, reach, tower))) then
 				-- Along the walking engine's path when it has one (Nav/Walk.lua).
 				local whole = P and P.leg or leg
 				local checked = whole.corpseGround or whole.interiorMouth
