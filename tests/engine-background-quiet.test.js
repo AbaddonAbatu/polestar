@@ -542,16 +542,19 @@ E.SetGuide("test/active-skill")
 E.OpenTab("test/bg-mining", false)
 E.OpenTab("test/bg-fishing", false)
 stub.advance(10)
-local seen = {}
+local seen, traces = {}, {}
 local isOn4 = C_QuestLog.IsQuestFlaggedCompleted
 C_QuestLog.IsQuestFlaggedCompleted = function(q)
-	if not guardRead() then seen[q] = (seen[q] or 0) + 1 end
+	if not guardRead() then
+		seen[q] = (seen[q] or 0) + 1
+		if not traces[q] then traces[q] = debug.traceback("", 2) end
+	end
 	return isOn4(q)
 end
-seen = {}
+seen, traces = {}, {}
 w.skillUp(186, 201)
 stub.advance(0.6)
-local miningUp = { plain = seen[9001] or 0, mining = seen[9011] or 0, fishing = seen[9012] or 0, cur = E.GetStepView(1).goals[1].progress.cur }
+local miningUp = { plain = seen[9001] or 0, mining = seen[9011] or 0, fishing = seen[9012] or 0, cur = E.GetStepView(1).goals[1].progress.cur, fishingTrace = traces[9012] or "", plainTrace = traces[9001] or "" }
 
 seen = {}
 w.learnSkill(185, "Cooking", 1, 75)
@@ -565,8 +568,8 @@ local capUp = { plain = seen[9001] or 0, mining = seen[9011] or 0, fishing = see
 emit({ miningUp = miningUp, unrelatedUp = unrelatedUp, capUp = capUp })`);
 	assert.equal(out.miningUp.cur, 201, 'active tab reflects the new skill rank');
 	assert.ok(out.miningUp.mining > 0, 'background tab reading Mining re-evaluates');
-	assert.equal(out.miningUp.fishing, 0, 'background tab reading Fishing is skipped on Mining skill-up');
-	assert.equal(out.miningUp.plain, 0, 'background tab with no skills is skipped on Mining skill-up');
+	assert.equal(out.miningUp.fishing, 0, 'background tab reading Fishing is skipped on Mining skill-up: ' + out.miningUp.fishingTrace);
+	assert.equal(out.miningUp.plain, 0, 'background tab with no skills is skipped on Mining skill-up: ' + out.miningUp.plainTrace);
 	assert.deepEqual(out.unrelatedUp, { plain: 0, mining: 0, fishing: 0 }, 'learning an unrelated skill leaves every tab behind unweighed');
 	assert.ok(out.capUp.fishing > 0, 'raising Fishing maxRank weighs the tab training Fishing');
 	assert.equal(out.capUp.mining, 0, 'Mining tab is skipped when Fishing cap rises');
