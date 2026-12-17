@@ -1586,11 +1586,18 @@ test('Challenge of the Desert Wolf (95753) is skipped rather than included in ro
 	assert.equal(skipped.issue, '#6560');
 });
 
-// #6722: Winter Frontier Fishery (Horde, 91610, Kurll in Valormok) requires Apprentice Fishing (skill 356, rank 1);
-// without this gate, QuestDB and Lookup offered the quest to characters who had not learned Fishing.
-test('Winter Frontier Fishery (91610) requires Fishing (356, rank 1) (#6722)', () => {
-	const set = corrections.quests[91610]?.set;
-	assert.ok(set, 'quest 91610 correction present');
-	assert.equal(set.skill, 356);
-	assert.equal(set.skillLevel, 1);
+// #6722: Winter Frontier Fishery (Horde 91610 at Kurll in Valormok, Alliance twin 89228 at Berdun Cliffbrew in
+// Talrendis Point) requires Apprentice Fishing (skill 356, rank 1); without this gate, QuestDB and Lookup offered
+// both quests to characters who had not learned Fishing.
+test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (356, rank 1) (#6722)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	for (const id of [91610, 89228]) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.skill, 356);
+		assert.equal(set.skillLevel, 1);
+		const built = mergeCodex({ forever: { quests: { [id]: { id, title: 'Winter Frontier Fishery', ...set } } } }).quests[id];
+		assert.equal(built.skill, 356);
+		assert.equal(built.skillLevel, 1);
+	}
 });
