@@ -177,8 +177,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, le Rempart) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, {area:813}) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -266,4 +266,5 @@ return {
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "Le fantôme de {npc:16016} attend sur le pont devant la porte principale de {area:2279}, au nord de {zone:1423}. Utilisez-y l'objet {item:22115} pour le voir.",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} termine le {item:21986} : plantez-le dans l'Arène de la Loi à {area:1584}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "Le fantôme de {npc:16033} se tient sur la corniche devant le portail de {area:1583}, tout en haut de {area:254} : utilisez le Révélateur de fantômes à cet endroit. {quest:8961} demande le {item:21987} ({npc:9017} à {area:1584}), le {item:21988} ({npc:9816} au sommet du pic Rochenoire), le {item:21989} (le {npc:15206} en {zone:1451}) et un {item:22014} de l'{faction:529}.",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, le Rempart) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
 }

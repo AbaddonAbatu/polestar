@@ -24728,7 +24728,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "A Final Blow's targets Moora (9861), Salia (9860) and Shadow Lord Fel'dan wait at the back of Shadow Hold (z 247.1) and the Horde step follows Jediga: Andron's Payment in Azshara with no travel step before it, so a goto to the Shadow Hold cave mouth (35.12,60.09) goes before kill 9861.",
@@ -24755,7 +24755,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Emerald Sanctuary with no cave-mouth goto before kill 9518.",
@@ -24782,7 +24782,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "Rakaiah (9518) stands inside Shadow Hold (z 287.2) and the step enters from Bloodvenom Post with no cave-mouth goto before kill 9518.",
@@ -24809,7 +24809,7 @@
 			},
 			"rows": {
 				"before": [
-					"goto 35.12,60.09 map 1448 \"Shadow Hold cave\""
+					"goto 35.12,60.09 map 1448 \"Shadow Hold\""
 				]
 			},
 			"note": "Shadow Hold: Rakaiah (9518, inside Shadow Hold at z 287.2) enters from Timbermaw Hold with no cave-mouth goto before kill 9518.",
@@ -24851,6 +24851,51 @@
 				}
 			],
 			"issue": 6375
+		},
+		{
+			"id": "6585-call-of-fire-1525-complete",
+			"faction": "Horde",
+			"at": {
+				"quest": 1525,
+				"goal": "turnin",
+				"guide": "forever/horde/02-the-barrens"
+			},
+			"when": "complete 1525",
+			"note": "#6585: only show Telf Joolam's Call of Fire (1525) hand-in step in 02-the-barrens once both objectives (Fire Tar and the Reagent Pouch from Durotar) are complete, so Shamans who arrive without the Reagent Pouch are not sent to hand in a 1/2 quest.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6585 (Ezekiyl, 5.0.1 Beta): Tauren Shaman on forever/horde/02-the-barrens step 4 saw Turn in Call of Fire active while Quest log showed 1525 1/2 (Fire Tar without Reagent Pouch)"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db quest_objective.jsonl: quest 1525 has 1=5026 (Fire Tar x1) and 2=6652 (Reagent Pouch x1)"
+				}
+			],
+			"issue": 6585
+		},
+		{
+			"id": "6585-call-of-fire-fire-tar-note",
+			"faction": "Horde",
+			"at": {
+				"quest": 1525,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/02-the-barrens"
+			},
+			"goalNote": "also needs the Reagent Pouch from Burning Blade Cultists at Drygulch Ravine in Durotar",
+			"note": "#6585: remind Shamans on Razormane camp's Fire Tar line that Call of Fire (1525) also needs the Reagent Pouch from Burning Blade Cultists in Drygulch Ravine, Durotar, in case they reached the Barrens without it.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6585 (Ezekiyl, 5.0.1 Beta): had Fire Tar (5026) but not Reagent Pouch (6652)"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db quest_objective.jsonl: quest 1525 objective 2 is item 6652"
+				}
+			],
+			"issue": 6585
 		},
 		{
 			"id": "5775-elwynn-binding-summoning-circle",

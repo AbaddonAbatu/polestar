@@ -73,8 +73,8 @@ step Deliana: A Supernatural Device
   zone Ironforge
   tip Bring the samples, 20 gold and your Beaststalker's Bindings: a rare drop from the mobs of Blackrock Spire and Stratholme, or the auction house. She gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 58
-  collect 16681 quest 84148.2 @43.6,52.7  -- Beaststalker's Bindings
-  turnin 84148
+  collect 16681 quest 84148.2 map 1427 @34.8,85.3 live  -- Beaststalker's Bindings
+  turnin 84148 npc 230319 map 1455 @43.6,52.7
   accept 8922 npc 230319
 
 step Mokvar: A Supernatural Device
@@ -82,8 +82,8 @@ step Mokvar: A Supernatural Device
   zone Orgrimmar
   tip Bring the samples, 20 gold and your Beaststalker's Bindings: a rare drop from the mobs of Blackrock Spire and Stratholme, or the auction house. He gives you a Sealed Blood Container for Mux in Gadgetzan.
   level 58
-  collect 16681 quest 84156.2 @34.7,38.1 live  -- Beaststalker's Bindings
-  turnin 84156
+  collect 16681 quest 84156.2 map 1427 @34.8,85.3 live  -- Beaststalker's Bindings
+  turnin 84156 npc 230317 map 1454 @34.7,38.1 live
   accept 8923 npc 230317
 
 step Mux Manascrambler
@@ -163,9 +163,9 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84164
-  collect 16680 quest 84164.1 @43.6,52.7  -- Beaststalker's Belt
-  collect 16676 quest 84164.2 @43.6,52.7  -- Beaststalker's Gloves
-  turnin 84164
+  collect 16680 quest 84164.1 map 1427 @34.8,85.3 live  -- Beaststalker's Belt
+  collect 16676 quest 84164.2 map 1427 @34.8,85.3 live  -- Beaststalker's Gloves
+  turnin 84164 npc 230319 map 1455 @43.6,52.7
   accept 8929 npc 230319
 
 step Mokvar: Just Compensation
@@ -175,9 +175,9 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84172
-  collect 16680 quest 84172.1 @34.7,38.1 live  -- Beaststalker's Belt
-  collect 16676 quest 84172.2 @34.7,38.1 live  -- Beaststalker's Gloves
-  turnin 84172
+  collect 16680 quest 84172.1 map 1427 @34.8,85.3 live  -- Beaststalker's Belt
+  collect 16676 quest 84172.2 map 1427 @34.8,85.3 live  -- Beaststalker's Gloves
+  turnin 84172 npc 230317 map 1454 @34.7,38.1 live
   accept 8930 npc 230317
 
 step Anthion Harmon
@@ -301,10 +301,10 @@ step Deliana: Bodley's Unfortunate Fate
   only Alliance
   zone Ironforge
   level 60
-  collect 16675 quest 84180.1 @43.6,52.7  -- Beaststalker's Boots
-  collect 16678 quest 84180.2 @43.6,52.7  -- Beaststalker's Pants
-  collect 16679 quest 84180.3 @43.6,52.7  -- Beaststalker's Mantle
-  turnin 84180
+  collect 16675 quest 84180.1 map 1423 @41.6,16 live  -- Beaststalker's Boots
+  collect 16678 quest 84180.2 map 1423 @41.6,16 live  -- Beaststalker's Pants
+  collect 16679 quest 84180.3 map 1427 @34.8,85.3 live  -- Beaststalker's Mantle
+  turnin 84180 npc 230319 map 1455 @43.6,52.7
   accept 8960 npc 230319
 
 step Mokvar: Bodley's Unfortunate Fate
@@ -312,10 +312,10 @@ step Mokvar: Bodley's Unfortunate Fate
   only Horde
   zone Orgrimmar
   level 60
-  collect 16675 quest 84188.1 @34.7,38.1 live  -- Beaststalker's Boots
-  collect 16678 quest 84188.2 @34.7,38.1 live  -- Beaststalker's Pants
-  collect 16679 quest 84188.3 @34.7,38.1 live  -- Beaststalker's Mantle
-  turnin 84188
+  collect 16675 quest 84188.1 map 1423 @41.6,16 live  -- Beaststalker's Boots
+  collect 16678 quest 84188.2 map 1423 @41.6,16 live  -- Beaststalker's Pants
+  collect 16679 quest 84188.3 map 1427 @34.8,85.3 live  -- Beaststalker's Mantle
+  turnin 84188 npc 230317 map 1454 @34.7,38.1 live
   accept 9032
 
 step Bodley
@@ -515,9 +515,9 @@ step Deliana: Saving the Best for Last
   level 60
   turnin 8997 npc 230319
   accept 84196
-  collect 16677 quest 84196.1 @43.6,52.7  -- Beaststalker's Cap
-  collect 16674 quest 84196.2 @43.6,52.7  -- Beaststalker's Tunic
-  turnin 84196
+  collect 16677 quest 84196.1 map 1422 @69.7,73.2 live  -- Beaststalker's Cap
+  collect 16674 quest 84196.2 map 1427 @34.8,85.3 live  -- Beaststalker's Tunic
+  turnin 84196 npc 230319 map 1455 @43.6,52.7
 
 step Mokvar: Saving the Best for Last
   when group 8995
@@ -527,6 +527,6 @@ step Mokvar: Saving the Best for Last
   level 60
   turnin 8998 npc 230317
   accept 84204
-  collect 16677 quest 84204.1 @34.7,38.1 live  -- Beaststalker's Cap
-  collect 16674 quest 84204.2 @34.7,38.1 live  -- Beaststalker's Tunic
-  turnin 84204
+  collect 16677 quest 84204.1 map 1422 @69.7,73.2 live  -- Beaststalker's Cap
+  collect 16674 quest 84204.2 map 1427 @34.8,85.3 live  -- Beaststalker's Tunic
+  turnin 84204 npc 230317 map 1454 @34.7,38.1 live

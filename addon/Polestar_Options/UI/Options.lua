@@ -434,6 +434,10 @@ local BUILTIN = {
 		{ kind = "toggle", key = "pause.automation", label = L["No quest automation while paused"],
 			help = L["While paused, quests are not accepted or turned in for you, no reward is picked, and flight masters do not open the flight map or fly you off, until Polestar resumes."],
 			search = "pause the guide, paused, automation, flight, taxi, flight master", child = true },
+		{ kind = "toggle", key = "pause.resumeOnLeave", label = L["Auto-resume when leaving a dungeon"], child = true,
+			help = L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."],
+			search = "pause the guide, paused, resume, auto resume, leave dungeon, leave instance, dungeon, raid, battleground, arena, stop resuming",
+			disabled = function() return ns.Get("pause.lasts") == "never" end },
 		-- How long a pause outside lasts (Core/Pause.lua's pause.lasts, #4786).
 		{ kind = "dropdown", key = "pause.lasts", label = L["Auto-resume pause after"], child = true, new = "0.4.5",
 			help = L["How long a pause waits for you to go into a dungeon before Polestar resumes by itself. Inside, it lasts until you are back out alive. With \"Until I resume it\", only you end it."],
@@ -894,6 +898,7 @@ local function buildAbout(view)
 	local emblem = W.Tex(hero, "ARTWORK", "emblem", "accent")
 	emblem:SetSize(64, 64)
 	emblem:SetPoint("TOPLEFT", hero, "TOPLEFT", -9, -16)
+	if W.SeasonalHat then emblem.Hat = W.SeasonalHat(hero, emblem, 64) end
 	local glow = W.Tex(hero, "BACKGROUND", "glow")
 	glow:SetSize(150, 150)
 	glow:SetPoint("CENTER", emblem, "CENTER", 0, 0)

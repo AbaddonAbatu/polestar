@@ -138,7 +138,7 @@ return {
 	["{object:19868} lies all over the flats. Scorpid Reavers, Salt Flats Scavengers and Saltstone Basilisks (30-31) roam the north half, Sparkleshell Tortoises (30-31) and Saltstone Crystalhides (32-33) the middle, and Saltstone Gazers (34-35) the southern flats.\nCareful: {npc:5935} (37, rare) roams the south-east of the flats, around 83-88,71-84: leave it be."] = "",
 	-- {item:5795} Hardened Tortoise Shell
 	-- plural, as words: Sparkleshell Tortoises = {npc:4142} Sparkleshell Tortoise
-	["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795}, Sparkleshell Tortoise'lardan",
+	["{item:5795}, from the Sparkleshell Tortoises (Snappers and Borers drop them too)"] = "",
 	-- {npc:4078} Collin Mauren · {zone:1453} Stormwind
 	-- plural, as words: Saltstone Basilisks = {npc:4147} Saltstone Basilisk
 	["Crystalized Scale, from the Saltstone Basilisks: eight for {npc:4078} in {zone:1453}"] = "Crystalized Scale, Saltstone Basilisk'lerden: {zone:1453}'deki {npc:4078} için sekiz tane",
@@ -177,8 +177,6 @@ return {
 	["From Theramore follow the road north-west through the marsh into the {zone:1413} and up the coast to {area:392}: Stranglethorn starts at {area:35}, across the sea. {area:392}'s gryphon master stands above the dock; {npc:3391} is upstairs in the house above it; {quest:1111} waits on the dock by the boat."] = "Theramore'dan bataklığın içinden geçen yolu izleyerek kuzeybatıya, {zone:1413}'a git ve kıyı boyunca yukarı, {area:392}'e çık: Stranglethorn denizin karşı yakasındaki {area:35}'de başlıyor. {area:392}'in grifon ustası iskelenin yukarısında duruyor; {npc:3391} onun üstündeki evin üst katında; {quest:1111} iskelede, geminin yanında bekliyor.",
 	-- {npc:3391} Gazlowe · {npc:4631} Wharfmaster Lozgil · {area:35} Booty Bay
 	["{npc:3391}: for {npc:4631}, on {area:35}'s dock where the boat lands"] = "{npc:3391}: geminin yanaştığı {area:35} iskelesindeki {npc:4631} için",
-	-- {quest:1111} Wharfmaster Dizzywig · {quest:1112} Parts for Kravel · {area:2240} Mirage Raceway
-	["{quest:1111}: {quest:1112}, for {area:2240} at the start of 40-50/01 (keep it)"] = "",
 
 	-- Step 31: Fly to Talrendis Point
 	-- {area:3137} Talrendis Point
@@ -198,6 +196,7 @@ return {
 	-- ["Boat to {area:35}"] = "{area:35}'e giden gemi",
 	-- ["Dizzywig's next errand goes back to the {area:2240}, which the route next visits at 45: leave it."] = "Dizzywig'in bir sonraki işi seni {area:2240}'e geri gönderiyor; rota oraya bir dahaki sefere 45. seviyede uğruyor: bu görevi alma.",
 	-- ["For {npc:1416} in {zone:1453}, after Stranglethorn"] = "Stranglethorn'dan sonra {zone:1453}'deki {npc:1416} için",
+	-- ["{item:5795}, from the Sparkleshell Tortoises"] = "{item:5795}, Sparkleshell Tortoise'lardan",
 	-- ["{npc:4048} camps north of {area:482}, just over the border into {zone:1444} on the path up to {area:489}: hand him the journal. His next quest is inside {area:1717}: leave it."] = "{npc:4048}, {area:482}'ün kuzeyinde, sınırı geçip {zone:1444}'a girer girmez, {area:489}'a çıkan patikada kamp kurmuş: günlüğü ona teslim et. Bir sonraki görevi {area:1717}'un içinde: o görevi alma.",
 	-- ["{object:19868} lies all over the flats. Scorpid Reavers and Salt Flats Scavengers roam the north half, Sparkleshell Tortoises (30-31) the middle of the flats: hunt them for the shells. Careful: Sparkleshell Snappers (34-35) wander the whole flats, and the Saltstone Gazers (34-35) and Scorpid Terrors (33-34) hold the far south: leave them and keep to the north half.\nCareful: {npc:5935} (37, rare) roams the south-east of the flats, around 83-88,71-84: leave it be."] = "{object:19868} düzlüğün her yerine dağılmış. Kuzey yarıda Scorpid Reavers ve Salt Flats Scavengers, düzlüğün ortasında Sparkleshell Tortoises (30-31) dolaşır: kabuklar için onları avla. Dikkat: Sparkleshell Snappers (34-35) bütün düzlükte dolaşır, en güneyi de Saltstone Gazers (34-35) ve Scorpid Terrors (33-34) tutuyor: onlara bulaşma ve kuzey yarıda kal.\nDikkat: {npc:5935} (37, nadir) düzlüğün güneydoğusunda, 83-88,71-84 civarında dolaşıyor: ona bulaşma.",
 	-- ["{quest:1111}: for {npc:3945} in {area:35}, where the boat lands"] = "{quest:1111}: geminin yanaştığı {area:35}'deki {npc:3945} için",

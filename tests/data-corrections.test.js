@@ -1538,6 +1538,13 @@ test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions 
 	assert.match(step.fact, /Mannoroc Coven/);
 });
 
+// #6408: More Al'Aketh Ears (93459) pays 200 Nightclaw Druids (2758) reputation per repeatable five-ear turn-in,
+// not 1000 (which is only the one-time Mercy Falls on Deaf Ears, 93165).
+test('More Al\'Aketh Ears (93459) rewards 200 Nightclaw Druids reputation (#6408)', () => {
+	const rep = corrections.quests[93459]?.set?.rewards?.rep;
+	assert.deepEqual(rep, [{ faction: 2758, count: 200 }]);
+});
+
 test('Blacksmith weapon mastery quests (5305-5307) require Weaponsmith (9787) and no competing mastery (#5921)', () => {
 	const { mergeCodex } = require('../tools/lib/codex/build');
 	const expected = {
@@ -1566,4 +1573,15 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.pre, [86777, 86792]);
 	assert.deepEqual(corrections.quests[86797].set.preAll, [86777, 86792]);
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
+});
+
+// #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
+// it must not be forced into the general Alliance Tanaris leveling route.
+test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
+	const rf = require('../data/route-fixes.json');
+	assert.ok(!rf.overrides.include.some((e) => e.q === 95753), '95753 removed from overrides.include');
+	const skipped = rf.overrides.skip.find((e) => e.q === 95753);
+	assert.ok(skipped, '95753 added to overrides.skip');
+	assert.equal(skipped.faction, 'Alliance');
+	assert.equal(skipped.issue, '#6560');
 });

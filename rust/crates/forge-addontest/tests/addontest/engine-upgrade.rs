@@ -1096,3 +1096,181 @@ emit({{ first = ds[1], second = ds[2], unqualified = ds[3] or false }})"#
 	assert!(out["first"].is_string() && out["second"].is_string(), "{out}");
 	assert_eq!(out["unqualified"], false, "{out}");
 }
+
+// #6505 (Arasal, Horde Un'Goro Crater): a quest's objectives were split across two steps (objective 1 behind the
+// player's place, objective 2 ahead of it). Because Own.passAdded checked `later[quest]` without the objective index,
+// objective 2 ahead hid objective 1 behind from CharState().behind, so the route never listed objective 1 as Still to
+// do and later pointed the arrow at the turn-in NPC while objective 1 was still 0/10.
+#[test]
+fn a_split_objective_quest_still_lists_behind_work_when_a_different_objective_remains_ahead_6505() {
+	let guide = GUIDE
+		.replace(
+			BEHIND_GUIDE_FROM,
+			r#"{ title = "Pterrordax", goals = { a(4501, 40), { t = "kill", target = "Pterrordax", npc = 9166, count = 10, quest = 4501, oi = 1, map = M, x = 49, y = 30 } } },"#,
+		)
+		.replace(
+			TURNIN_AHEAD_FROM,
+			r#"{ title = "Frenzied Pterrordax", goals = { { t = "kill", target = "Frenzied Pterrordax", npc = 9167, count = 15, quest = 4501, oi = 2, map = M, x = 26, y = 38 } } },
+	{ title = "J.D. Collie", goals = { t(4501, 43) } },"#,
+		);
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!("{WORLD}\nstub.world.onQuest(4501, {{ {{ required = 10, fulfilled = 0 }}, {{ required = 15, fulfilled = 0 }} }}, \"Beware of Pterrordax\")"),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".to_string(), saved(""))],
+		login: false,
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+{guide}
+{SCRIPT}
+local function behindOf()
+	local r = {{}}
+	for _, b in ipairs(E.GetBehind()) do r[#r + 1] = b.quest .. "@" .. b.step .. ":" .. b.goal end
+	return r
+end
+local initial = behindOf()
+-- Finishing objective 2 ahead (and 103) reaches J.D. Collie while objective 1 is still 0/10: the arrow points back to Pterrordax.
+stub.world.turnIn(103)
+stub.world.progress(4501, 2, 15)
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+local wpAtTurnin = E.GetWaypoint()
+local liveAtTurnin = E.GetLiveStep()
+-- Now finish objective 1 while objective 2 is open again (earlier in the route): GetBehind must not list the upcoming live step.
+stub.world.progress(4501, 1, 10)
+stub.world.progress(4501, 2, 0)
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+local afterFirst = behindOf()
+local liveAfterFirst = E.GetLiveStep()
+emit({{ initial = initial, liveAtTurnin = liveAtTurnin, wp = wpAtTurnin and {{ wpAtTurnin.stepIndex, wpAtTurnin.x, wpAtTurnin.y }} or false, afterFirst = table.concat(afterFirst, ","), liveAfterFirst = liveAfterFirst }})"#
+		),
+	});
+	let (at, res) = (&out[0], &out[1]);
+	assert_eq!(at["live"], 8, "the player stays at 103's hand-in: {at}");
+	assert_eq!(at["status"][1], "na", "objective 1's added step behind passes: {at}");
+	assert_eq!(res["initial"], json!(["4501@2:2"]), "objective 1 behind is listed even though objective 2 is ahead: {res}");
+	assert_eq!(res["liveAtTurnin"], 10, "at J.D. Collie once 103 and objective 2 are done: {res}");
+	assert_eq!(res["wp"], json!([2, 49, 30]), "the arrow redirects to Pterrordax behind, not J.D. Collie: {res}");
+	assert_eq!(res["liveAfterFirst"], 9, "back on Frenzied Pterrordax while objective 2 is open: {res}");
+	assert_eq!(res["afterFirst"], "", "once behind objective 1 is done, upcoming objective 2 is not listed as behind: {res}");
+}
+
+// #6507 (Arasal, Horde Un'Goro Crater): when a reworked guide moved a completed quest's turn-in later onto a changed
+// hub step (turnin 4145 from Marshal's Refuge to J.D. Collie), Own.oldOrder tracked only unchanged steps, so
+// anchorStep fell through to the new guide's reverse scan, anchored on the moved turn-in at the end, and
+// Own.noteMovedBehind wiped out every open pylon step before it.
+#[test]
+fn a_reworked_tab_ignores_a_moved_later_turnin_when_placing_the_guide_6507() {
+	let saved_ungoro = saved("")
+		.replace(
+			r#"local OLD = { "accept:100", "turnin:100", "accept:102", "goto:1429", "turnin:102", "accept:103", "turnin:103" }"#,
+			r#"local OLD = { "accept:4145,accept:4284,accept:4501", "kill:4145", "turnin:4145,turnin:4284,accept:4285,accept:4287,accept:4288", "interact:4285", "interact:4287", "interact:4288", "kill:4501", "turnin:4501,turnin:4285,turnin:4287,turnin:4288", "accept:999" }"#,
+		)
+		.replace(r#""7-1""#, r#""9-1""#);
+	let guide = r#"
+local M = 1429
+local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 43, y = 8 } end
+local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 41, y = 3 } end
+local function i(q, x) return { t = "interact", object = q, objName = "Pylon " .. q, quest = q, oi = 1, title = "Pylon " .. q, map = M, x = x, y = 50 } end
+Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Un'Goro Crater", faction = "Alliance", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Into Un'Goro Crater", goals = { a(4145), a(4284), a(4501), a(4503) } },
+	{ title = "Marshal's Refuge", goals = { t(4284), a(4285), a(4287), a(4288) } },
+	{ title = "Northern Pylon", goals = { i(4285, 56) } },
+	{ title = "Eastern Pylon", goals = { i(4287, 77) } },
+	{ title = "Western Pylon", goals = { i(4288, 23) } },
+	{ title = "Frenzied Pterrordax", goals = { { t = "kill", target = "Frenzied Pterrordax", npc = 9167, count = 15, quest = 4501, oi = 1, map = M, x = 26, y = 38 } } },
+	{ title = "J.D. Collie", goals = { t(4145), t(4501), t(4285), t(4287), t(4288) } },
+} })"#;
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.replace(
+			"w.complete({ 100, 102 })\nw.onQuest(103, { { required = 5, fulfilled = 1 } }, \"Quest 103\")",
+			"w.complete({ 4145, 4284 })\nw.onQuest(4285, { { required = 1, fulfilled = 0 } }, \"Northern Pylon\")\nw.onQuest(4287, { { required = 1, fulfilled = 0 } }, \"Eastern Pylon\")\nw.onQuest(4288, { { required = 1, fulfilled = 0 } }, \"Western Pylon\")\nw.onQuest(4501, { { required = 15, fulfilled = 0 } }, \"Beware of Pterrordax\")",
+		),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".to_string(), saved_ungoro)],
+		login: false,
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+{guide}
+E = Polestar.Engine
+local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+Polestar.LegacyStepsLoad = function() return {{ ["test/up"] = {{
+	[h("accept:4145,accept:4284,accept:4501")] = "accept:4145,accept:4284,accept:4501",
+	[h("kill:4145")] = "kill:4145",
+	[h("turnin:4145,turnin:4284,accept:4285,accept:4287,accept:4288")] = "turnin:4145,turnin:4284,accept:4285,accept:4287,accept:4288",
+	[h("turnin:4501,turnin:4285,turnin:4287,turnin:4288")] = "turnin:4501,turnin:4285,turnin:4287,turnin:4288",
+	[h("accept:999")] = "accept:999",
+}} }} end
+stub.login(); stub.advance(0.25)
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
+local status = {{}}
+for j = 1, 7 do
+	local v = E.GetStepView(j)
+	status[j] = v and v.goals and v.goals[1] and v.goals[1].status or "nil"
+end
+emit({{ live = E.GetLiveStep() or false, guide = E.GetGuide() and E.GetGuide().id or false, nsteps = E.GetStepCount(), status = status }})"#
+		),
+	})
+	.remove(0);
+	assert_eq!(out["live"], 3, "placed at Northern Pylon after Marshal's Refuge, not jumped to J.D. Collie: {out}");
+	assert_ne!(out["status"][2], "na", "Northern Pylon stays open: {out}");
+	assert_ne!(out["status"][3], "na", "Eastern Pylon stays open: {out}");
+	assert_ne!(out["status"][4], "na", "Western Pylon stays open: {out}");
+	assert_ne!(out["status"][5], "na", "Frenzied Pterrordax stays open: {out}");
+}
+
+// Same reworked guard when an entire earlier section moved to the end (like Burning Steppes' Azshara) and the player
+// finished only that earlier section without starting the next section yet: the moved-later steps must not anchor at
+// the end and wipe out the still-open steps before them.
+#[test]
+fn a_reworked_tab_with_only_a_moved_later_section_done_starts_at_the_open_section() {
+	let saved_bs = saved("")
+		.replace(
+			r#"local OLD = { "accept:100", "turnin:100", "accept:102", "goto:1429", "turnin:102", "accept:103", "turnin:103" }"#,
+			r#"local OLD = { "accept:200", "turnin:200", "accept:201,turnin:201", "accept:300", "goto:1429", "accept:301", "turnin:301", "accept:302", "turnin:300" }"#,
+		)
+		.replace(r#""7-1""#, r#""9-1""#);
+	let guide = r#"
+local M = 1429
+local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
+local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
+Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+	{ title = "Ironforge", goals = { a(300) } },
+	{ title = "Fly on", goals = { { t = "goto", map = M, x = 60, y = 60 } } },
+	{ title = "Chillwind Camp", goals = { a(310, 80) } },
+	{ title = "Hand in 310", goals = { t(310, 80) } },
+	{ title = "Morgan's Vigil", goals = { a(302, 80) } },
+	{ title = "Hand in 300", goals = { t(300) } },
+	{ title = "Azshara", goals = { a(200) } },
+	{ title = "Hand in 200", goals = { t(200) } },
+	{ title = "Take and hand in 201", goals = { a(201), t(201) } },
+} })"#;
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.replace("w.complete({ 100, 102 })\nw.onQuest(103, { { required = 5, fulfilled = 1 } }, \"Quest 103\")", "w.complete({ 200, 201 })"),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".to_string(), saved_bs)],
+		login: false,
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+{guide}
+E = Polestar.Engine
+local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+Polestar.LegacyStepsLoad = function() return {{ ["test/up"] = {{ [h("accept:301")] = "accept:301", [h("turnin:301")] = "turnin:301" }} }} end
+stub.login(); stub.advance(0.25)
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
+local status = {{}}
+for j = 1, 9 do status[j] = E.GetStepView(j).goals[1].status end
+emit({{ live = E.GetLiveStep() or false, state = E.GetGuideState("test/up"), status = status }})"#
+		),
+	})
+	.remove(0);
+	assert_eq!(out["live"], 1, "starts at Ironforge instead of wiping steps 1..6: {out}");
+	assert_eq!(out["state"], "started", "{out}");
+	assert_ne!(out["status"][0], "na", "Ironforge stays open: {out}");
+	assert_ne!(out["status"][2], "na", "Chillwind Camp stays open: {out}");
+	assert_eq!(json!([out["status"][6], out["status"][7], out["status"][8]]), json!(["done", "done", "done"]), "moved Azshara stays done: {out}");
+}
