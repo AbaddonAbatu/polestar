@@ -1386,7 +1386,6 @@
 					"n": 2,
 					"action": "use-item",
 					"item": 227687,
-					"raises": { "type": "npc", "id": 228619 },
 					"fact": "At Corin's Crossing in Eastern Plaguelands, use Orthas' Favorite Gold Tooth to summon Orthas, recover his Ornate Warhammer on the upper floor of the eastern building, and turn the quest in to him.",
 					"confidence": "high"
 				}
@@ -1405,7 +1404,6 @@
 					"n": 1,
 					"action": "use-item",
 					"item": 227687,
-					"raises": { "type": "npc", "id": 228619 },
 					"fact": "Use Orthas' Favorite Gold Tooth from your bags to summon Orthas whenever you need to take or turn in Oh No Ye Don't! after looting his Partially-Digested Plate Armor in the Plaguewood.",
 					"confidence": "high"
 				}
