@@ -334,12 +334,10 @@ return {
 	-- plural, as words: Deadwood Gardeners = {npc:7154} Deadwood Gardener
 	["Work the Deadwood Gardeners, Warriors and Pathfinders along the western edge of {area:1762} (60.9,8.4 to 61.2,7.8), clear of denser packs. If a {quest:8470} drops, right-click it; don't stay to farm one."] = "沿{area:1762}西缘（从60.9,8.4到61.2,7.8）击杀死木守卫、死木复仇者和死木萨满祭司，避开密集的怪群。南边的死木园丁不算。如果掉落{quest:8470}，就右键点击它，不必特意留下来刷。",
 	-- {quest:8470} Deadwood Ritual Totem
-	-- was: ["{quest:8470}, a rare drop from the Deadwood furbolgs"] = "{quest:8470}，死木熊怪偶尔掉落"
 	["{quest:8470}, a rare drop from the Deadwood furbolgs"] = "{quest:8470}，死木熊怪偶尔掉落",
 
 	-- Step 59: Kernda
 	-- {npc:11558} Kernda
-	-- was: ["{npc:11558} walks around here: look inside the circle on the map"] = "{npc:11558}在附近巡逻，请在地图标示的圆圈内寻找"
 	["{npc:11558} walks around here: look inside the circle on the map"] = "{npc:11558}在附近巡逻，请在地图标示的圆圈内寻找",
 
 	-- Step 60: Moonglade flight path

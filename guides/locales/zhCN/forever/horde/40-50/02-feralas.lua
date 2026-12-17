@@ -101,7 +101,6 @@ return {
 	-- was: ["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside Nimboya. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "返回{object:3202}，把{npc:1061}和{npc:1062}的头颅放进尼姆布亚旁边的{object:2076}。后续任务“{npc:1061}”要对付安纳希克（45级），留到下次回荆棘谷再做。"
 	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "",
 	-- {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
-	-- was: ["the {object:2076}, beside Nimboya"] = "在尼姆布亚旁边的{object:2076}处交任务"
 	["the {object:2076}, beside {npc:2497}"] = "{object:2076}，在{npc:2497}旁边",
 
 	-- Step 18: Nimboya: Grim Message

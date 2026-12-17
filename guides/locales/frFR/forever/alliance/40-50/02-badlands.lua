@@ -130,10 +130,8 @@ return {
 	-- {npc:3980} Raleigh the Devout
 	["{npc:3980} preaches upstairs in the inn, a few steps east of the town hall."] = "",
 	-- {npc:3980} Raleigh the Devout
-	-- was: ["{npc:3980}, upstairs"] = "{npc:3980}, à l'étage"
 	["{npc:3980}, upstairs"] = "{npc:3980}, à l'étage",
 	-- {area:796} Scarlet Monastery
-	-- was: ["Raleigh's next errand is in the {area:796}: skip it."] = "La mission suivante de Raleigh se déroule au {area:796} : passez-la."
 	["Raleigh's next errand is in the {area:796}: skip it."] = "La mission suivante de Raleigh se déroule au {area:796} : passez-la.",
 
 	-- Step 24: Fly to Ironforge

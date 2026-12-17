@@ -227,7 +227,6 @@ return {
 
 	-- Step 38: Dun Modr
 	-- {npc:1075} Rhag Garmason · {npc:1071} Longbraid the Grim · {area:205} Dun Modr · {object:147516} Dark Iron
-	-- was: ["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075} steht neben {npc:1071} im Zwergelager bei {area:205}, östlich der Straße; bleibe außerhalb der Ruinen von {object:147516} westlich, wo Modr (32, Elite) patroniert."
 	["{npc:1075} stands beside {npc:1071} in the dwarves' camp at {area:205}, east of the road; keep out of the {object:147516} ruins west of it, where Modr (32, elite) walks."] = "{npc:1075} steht neben {npc:1071} im Zwergelager bei {area:205}, östlich der Straße; bleibe außerhalb der Ruinen von {object:147516} westlich, wo Modr (32, Elite) patroniert.",
 
 	-- Step 39: Ebenezer Rustlocke

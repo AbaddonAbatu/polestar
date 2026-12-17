@@ -58,12 +58,13 @@ return {
 	["The flight lands in {area:976}."] = "Der Flug landet in {area:976}.",
 
 	-- Step 14: Sprinkle
-	-- {npc:7583} Sprinkle · {item:8526} Violet Tragan · {zone:1425} Hinterlands
-	["Hand {npc:7583} the {item:8526} from the {zone:1425} lake."] = "",
+	["Sprinkle"] = "",
+	-- {item:8526} Violet Tragan · {zone:1425} Hinterlands
+	["Hand Sprinkle the {item:8526} from the {zone:1425} lake."] = "",
 
 	-- Step 15: Delivery for Marin
-	-- {npc:7583} Sprinkle · {npc:7564} Marin Noggenfogger
-	["Take {npc:7583}'s delivery right beside her to {npc:7564}."] = "",
+	-- {npc:7564} Marin Noggenfogger
+	["Take Sprinkle's delivery right beside her to {npc:7564}."] = "",
 
 	-- Step 17: Gadgetzan: desert quests
 	-- {area:976} Gadgetzan

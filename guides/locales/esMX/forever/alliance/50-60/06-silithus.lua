@@ -67,7 +67,6 @@ return {
 	["{zone:1451}: kill these as you meet them"] = "{zone:1451}: mata a estos según te los encuentres",
 	-- {npc:15185} Brood of Nozdormu
 	-- plural, as words: Dredge Strikers = {npc:11740} Dredge Striker · Stonelash Scorpids = {npc:11735} Stonelash Scorpid · Sand Skitterers = {npc:11738} Sand Skitterer
-	-- was: ["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the Caverns of Time's mouth in the south-west, around 21,82: stay out of there."] = "Los asediadores deslizantes excavan en las dunas al noroeste del bastión; los escórpidos Latipiedra y los arácnidos de arena andan por todas partes.\nCuidado: los {npc:15185} (62, élite) custodian la entrada de las Cavernas del Tiempo en el suroeste, alrededor de 21,82: no te acerques ahí."
 	["Dredge Strikers dig in the dunes north-west of the hold; Stonelash Scorpids and Sand Skitterers roam all around.\nCareful: {npc:15185} (62, elite) guard the Caverns of Time's mouth in the south-west, around 21,82: stay out of there."] = "Los asediadores deslizantes excavan en las dunas al noroeste del bastión; los escórpidos Latipiedra y los arácnidos de arena andan por todas partes.\nCuidado: los {npc:15185} (62, élite) custodian la entrada de las Cavernas del Tiempo en el suroeste, alrededor de 21,82: no te acerques ahí.",
 
 	-- Step 14: Cenarion Hold

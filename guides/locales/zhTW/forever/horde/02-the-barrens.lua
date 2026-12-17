@@ -516,7 +516,6 @@ return {
 	-- {npc:2995} Tal · {area:392} Ratchet · {area:385} Northwatch Hold
 	["Fly from {npc:2995} on the central rise to {area:392} for your hand-ins and {area:385}."] = "",
 	-- {zone:1456} Thunder Bluff
-	-- was: ["{zone:1456} flight master"] = "{zone:1456}飛行管理員"
 	["{zone:1456} flight master"] = "{zone:1456}飛行管理員",
 
 	-- Step 110: The Great Cat Spirit
