@@ -274,7 +274,7 @@ fn skipping_a_way_choice_offers_undo_instead_of_guide_complete_and_names_the_way
 			TEST_PACK,
 			TEST_SOURCE,
 			r#"
-			Polestar.RegisterGuide({
+			local ok, err = Polestar.RegisterGuide({
 				id = "test/cooking", pack = "test", title = "Cooking 1-300", category = "Professions",
 				minLevel = 5, maxLevel = 60,
 				steps = {
@@ -283,9 +283,10 @@ fn skipping_a_way_choice_offers_undo_instead_of_guide_complete_and_names_the_way
 						{ t = "way", way = "fish", text = "Fish / Auction House", either = true },
 					} },
 					{ title = "Hand in Clamlette Surprise", goals = { { t = "turnin", quest = 6610, title = "Clamlette Surprise", npc = 8125, map = 1413, x = 52.6, y = 28.1 } } },
-					{ title = "Buy Soothing Spices", when = { { k = "way", way = "meat" } }, goals = { { t = "buy", item = 3713, count = 1 } } },
+					{ title = "Buy Soothing Spices", when = { { k = "way", way = "meat" } }, goals = { { t = "buy", item = 3713, itemName = "Soothing Spices", count = 1 } } },
 				},
 			})
+			assert(ok, err)
 			"#,
 			HELPERS,
 			"stub.login()",
