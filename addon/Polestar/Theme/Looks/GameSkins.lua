@@ -788,11 +788,11 @@ end
 local GUIDE = {
 	forever = function(f, kit)
 		local topIn, botIn = guideStripInsets(f)
-		local t = body(f, 0, 0, 0, 0.96 * opacity(f))
+		local t = body(f, 0, 0, 0, 0.96 * opacity(f), 3)
 		if topIn > 0 or botIn > 0 then
 			t:ClearAllPoints()
-			t:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -topIn)
-			t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, botIn)
+			t:SetPoint("TOPLEFT", f, "TOPLEFT", 3, -(3 + topIn))
+			t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -3, 3 + botIn)
 		end
 		local o = child(f, "edge", 0)
 		o:EnableMouse(false)
@@ -1482,7 +1482,7 @@ end
 -- the guide window sets its glyph and title there too.
 function Theme.KitTab(b, active, label, flush, close)
 	local kit = Theme.Kit()
-	if not kit then
+	if not kit or b.psBare or (flush and ns.Get and ns.Get("ui.style") == "transparent") then
 		hideKey(b, "tab")
 		return false
 	end
