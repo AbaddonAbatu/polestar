@@ -17671,17 +17671,6 @@ function Own.lookable(i)
 	return step ~= nil and stepApplies(step) and not Own.numbersOf(guide).hidden[i]
 end
 
--- A `way` choice's label from the loaded guide (for Own.whenText).
-local function wayLabel(w)
-	if not (guide and guide.steps and w) then return w end
-	for _, st in ipairs(guide.steps) do
-		for _, g in ipairs(st.goals or NONE) do
-			if g.t == "way" and g.way == w and type(g.text) == "string" and g.text ~= "" then return g.text end
-		end
-	end
-	return w
-end
-
 -- `when` predicate p in one line for the window (Own.stepWhy): what has to
 -- hold for the step to apply. A kind with no wording of its own, a negated
 -- level, an `onquest` of several quests: the generic line.
@@ -17703,7 +17692,16 @@ function Own.whenText(p)
 		local name = (N and N.Instance and N.Instance(p.map)) or p.name
 		return (neg and L["Only if you skip %s"] or L["Only if you run %s in your route"]):format(name)
 	elseif k == "way" and type(p.way) == "string" then
-		return (neg and L["Only if you do not pick %s"] or L["Only if you pick %s"]):format(ns.Quoted(wayLabel(p.way)))
+		local label = p.way
+		for _, st in ipairs(guide and guide.steps or NONE) do
+			for _, g in ipairs(st.goals or NONE) do
+				if g.t == "way" and g.way == p.way and type(g.text) == "string" and g.text ~= "" then
+					label = g.text
+					return (neg and L["Only if you do not pick %s"] or L["Only if you pick %s"]):format(ns.Quoted(label))
+				end
+			end
+		end
+		return (neg and L["Only if you do not pick %s"] or L["Only if you pick %s"]):format(ns.Quoted(label))
 	end
 	return L["Skipped for your character: its conditions do not hold"]
 end
@@ -23337,14 +23335,6 @@ end
 -- and put straight back, as Engine.SkipLoses does. An unavailable final
 -- reward also keeps the guide open as unfinished (#4505); its reason is
 -- the awarding quest's LeftOutHere row. -> { step, title, reward } | nil
-local function wayOpenAhead(step)
-	if not (Own.wayGated(step) and Guides.Matches(step.only, player)) then return false end
-	for _, p in ipairs(step.when or NONE) do
-		if p.k ~= "way" and not Own.predicateHolds(p) then return false end
-	end
-	return true
-end
-
 function Engine.SkippedOut()
 	if not guide or computed or not Own.everyStep(guide) then return nil end
 	if not player then refreshPlayer() end
@@ -23366,6 +23356,13 @@ function Engine.SkippedOut()
 	end
 	local way = false
 	if sk and not found and not Own.wayPick() then
+		local function wayOpenAhead(step)
+			if not (Own.wayGated(step) and Guides.Matches(step.only, player)) then return false end
+			for _, p in ipairs(step.when or NONE) do
+				if p.k ~= "way" and not Own.predicateHolds(p) then return false end
+			end
+			return true
+		end
 		for s = 1, #steps do
 			if sk[s] == true and Own.wayOpen(steps[s].goals) and stepApplies(steps[s]) then
 				for i = s + 1, #steps do
