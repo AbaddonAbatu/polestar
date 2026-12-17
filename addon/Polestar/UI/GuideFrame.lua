@@ -1432,25 +1432,21 @@ GF.Part(function(GF)
 			end
 			r.psPillMid = mid
 		end
-		-- Super compact's goal with the star in it (r.psMiniRoom: the room from the row's right edge to its tick box,
-		-- GuideFrameLayout): the tick box there, the row's other buttons GF.MINI_GAP left of it.
-		local star = r.psMiniRoom
 		local checkMid = mid or r.psCheckMid
 		if checkMid or r.psCheckMidOn then
 			r.Check:ClearAllPoints()
 			if checkMid then
-				r.Check:SetPoint("RIGHT", r, "RIGHT", -(star or (PAD - 3 + CHECK_IN)), 0)
+				r.Check:SetPoint("RIGHT", r, "RIGHT", -(PAD - 3 + CHECK_IN), 0)
 			else
 				placeCheck(r)
 			end
 			r.psCheckMidOn = checkMid
 		end
-		-- Right edge, outside in: the tick, an optional goal's Skip, "Other", the group finder's button.
+		-- Right edge, outside in: the tick, an optional goal's Skip, "Other", the group finder's button. Super compact
+		-- (checkMid): those a glyph gap (8) left of the tick box.
 		local right = PAD
-		if star then
-			right = star + (r.Check:IsShown() and CHECK + GF.MINI_GAP or 4)
-		elseif r.Check:IsShown() then
-			right = right + CHECK + 4 + CHECK_IN
+		if r.Check:IsShown() then
+			right = checkMid and PAD - 3 + CHECK_IN + CHECK + 8 or right + CHECK + 4 + CHECK_IN
 		end
 		local finder = r.psFinder and r.psFinder:IsShown()
 		local buttons = r.Skip:IsShown() or r.Share:IsShown() or r.Alt:IsShown() or finder
@@ -2700,7 +2696,9 @@ GF.Part(function(GF)
 				empty.Text:SetText(reward.title .. "\n" .. reward.text)
 			else
 				empty.Title:SetText(L["The rest of this guide follows from a skipped step"])
-				empty.Text:SetText(string.format(L["You skipped %s, and the steps after it need its quests. Undo the skip to carry on, or do that step yourself: the guide picks up from there."],
+				empty.Text:SetText(string.format(
+					skipped.way and L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."]
+						or L["You skipped %s, and the steps after it need its quests. Undo the skip to carry on, or do that step yourself: the guide picks up from there."],
 					"|c" .. Theme.Hex("text") .. (skipped.title or "") .. "|r"))
 			end
 			local fix = reward and reward.fix
@@ -3482,12 +3480,34 @@ GF.Part(function(GF)
 		-- `rec`: the goal's fold, while it folds.
 		-- Super compact: one goal, the one in front of the player (the current goal); when the current goal has no
 		-- row here (a class card's accept, a goal a skin takes), the first goal shown (miniFirst, added after).
+		-- All objectives (ui.minimalGoals, #6660): every open objective of the focus, its notes and Go to waypoints
+		-- left out (a guide pack's "Kill Timberlings. Loot them for their Seeds" over the collect goals), on one pill,
+		-- the current one lit. With no open objective, the one goal in front of the player as without it.
 		local mini = minimal()
+		local function objective(goal)
+			return goal.t ~= "note" and goal.t ~= "goto" and goal.status ~= "done" and goal.status ~= "skipped" and goal.status ~= "na"
+		end
+		local miniObj = false
+		if mini and ns.Get("ui.minimalGoals") then
+			for _, goal in ipairs(view.goals or {}) do
+				if objective(goal) and not goal.folded and (not focus or goal.group == focus) then
+					miniObj = true
+					break
+				end
+			end
+		end
 		local miniFirst, miniAny
 		local function addRow(goal, who, aside, rec)
 			if mini then
-				if n > 0 then return end
-				if not miniAny and view.current and goal.index ~= view.current then
+				local open = miniObj and objective(goal)
+				-- Left out; the current goal kept as the fallback should no objective get a row (a skin takes it).
+				if not miniAny and (miniObj or n > 0) and not open then
+					if miniObj and goal.index == view.current then
+						miniFirst = miniFirst or { goal = goal, who = who, aside = aside, rec = rec }
+					end
+					return
+				end
+				if not open and not miniAny and view.current and goal.index ~= view.current then
 					miniFirst = miniFirst or { goal = goal, who = who, aside = aside, rec = rec }
 					return
 				end
@@ -4853,9 +4873,9 @@ GF.Part(function(GF)
 		grip:SetScript("OnHide", GF.ResizeStop)
 		GF.grip = grip
 		chrome[#chrome + 1] = grip
-		-- Super compact (ui.minimal, placed by GuideFrameLayout.lua placeMini): no bars, so the window's menu sits behind
-		-- Polestar's star (in the accent, a size over the gear's glyph) right of the step's goal and its tick box; the
-		-- window itself moves the window then, with no bar left to drag.
+		-- Super compact (ui.minimal, placed and sized by GuideFrameLayout.lua placeMini): no bars, so the window's menu
+		-- sits behind Polestar's star (in the accent), on a step a small badge over the card's corner on its disc (Ring,
+		-- Disc); the window itself moves the window then, with no bar left to drag.
 		local mini = CreateFrame("Frame", nil, F)
 		mini:SetAllPoints(F)
 		mini:SetFrameLevel(F:GetFrameLevel() + 10)
@@ -4863,6 +4883,16 @@ GF.Part(function(GF)
 		W.SetIconState(mini.Menu, true)
 		mini.Menu.Icon:SetSize(20, 20)
 		if W.SeasonalHat then mini.Menu.Hat = W.SeasonalHat(mini.Menu, mini.Menu.Icon, 20) end
+		local ring = mini.Menu:CreateTexture(nil, "BACKGROUND", nil, 1)
+		ring:SetTexture(Theme.Media("disc-32"))
+		ring:SetAllPoints(mini.Menu)
+		ring:Hide()
+		local disc = mini.Menu:CreateTexture(nil, "BACKGROUND", nil, 2)
+		disc:SetTexture(Theme.Media("disc-32"))
+		disc:SetPoint("TOPLEFT", mini.Menu, "TOPLEFT", 1, -1)
+		disc:SetPoint("BOTTOMRIGHT", mini.Menu, "BOTTOMRIGHT", -1, 1)
+		disc:Hide()
+		mini.Menu.Ring, mini.Menu.Disc = ring, disc
 		mini:Hide()
 		GF.mini = mini
 		chrome[#chrome + 1] = mini
