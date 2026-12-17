@@ -2651,3 +2651,126 @@ fn target_list_ignores_player_controlled_hunter_pets_for_close_highlight_and_por
 	"#);
 	assert_eq!(out[0], json!({ "petClose": false, "wildClose": true }));
 }
+
+#[test]
+fn target_list_and_button_target_mobs_that_raise_a_talk_objective_6586() {
+	let out = run(r#"
+		set("guideNameTarget", true)
+		set("targetRows", 6)
+		Polestar.QuestDB.GetObjectiveRaisers = function(quest, oi)
+			if quest == 5211 and oi == 1 then
+				return {
+					{ id = 8530, name = "Cannibal Ghoul" },
+					{ id = 8531, name = "Gibbering Ghoul" },
+					{ id = 8532, name = "Diseased Flayer" },
+				}
+			end
+		end
+		local spawns = { [8530] = { 36.2, 25.9 }, [8531] = { 52.7, 54.8 }, [8532] = { 68.2, 38.4 } }
+		Polestar.QuestDB.EachSpawn = function(id, fn, st)
+			local s = spawns[id]
+			if s then fn(st, id, 9000, nil, s[1], s[2]) end
+		end
+		q.player.c, q.player.wx, q.player.wy = Polestar.Compat.MapToWorld(9000, 52.3, 58.2)
+		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = 1 } end
+		local talk = { t = "talk", quest = 5211, npc = 11064, npcName = "Darrowshire Spirit", oi = 1 }
+		q.step({ talk })
+		local rawNames, rawVerbs = B.TargetNames()
+		local names, verbs = {}, {}
+		for i, n in ipairs(rawNames) do names[i], verbs[i] = n, rawVerbs[i] end
+		local actKind, actNames = B.StepAction()
+		local actFirst = actNames and actNames[1] or false
+		local gMacro, gName, gKind = B.GuideNameMacro(talk, talk)
+		local rNames = {}
+		for i, r in ipairs(rows()) do rNames[i] = r[1] end
+		local acc = {}
+		for i, n in ipairs(B.AccountTargetNames()) do acc[i] = n end
+
+		-- Without QuestDB, an aimed talk paired with optional kill goals for the same quest skips to the kills.
+		Polestar.QuestDB.GetObjectiveRaisers = nil
+		q.step({
+			talk,
+			{ t = "kill", quest = 5211, npc = 8530, target = "Cannibal Ghoul", optional = true },
+			{ t = "kill", quest = 5211, npc = 8531, target = "Gibbering Ghoul", optional = true },
+		})
+		local noDbNames = {}
+		for i, n in ipairs(B.TargetNames()) do noDbNames[i] = n end
+
+		emit({
+			names = names,
+			verbs = verbs,
+			rows = rNames,
+			acc = acc,
+			actKind = actKind,
+			actFirst = actFirst,
+			gName = gName,
+			gKind = gKind,
+			gKill = gMacro and gMacro:find("[noharm]", 1, true) ~= nil or false,
+			noDbNames = noDbNames,
+		})
+	"#);
+	assert_eq!(out[0]["names"], json!(["Gibbering Ghoul", "Diseased Flayer", "Cannibal Ghoul"]), "nearest raiser mob first, never Darrowshire Spirit");
+	assert_eq!(out[0]["verbs"], json!(["kill", "kill", "kill"]));
+	assert_eq!(out[0]["rows"], json!(["Gibbering Ghoul", "Diseased Flayer", "Cannibal Ghoul"]));
+	assert_eq!(out[0]["acc"], json!(["Gibbering Ghoul", "Diseased Flayer", "Cannibal Ghoul"]));
+	assert_eq!(out[0]["actKind"], json!("target"));
+	assert_eq!(out[0]["actFirst"], json!("Gibbering Ghoul"));
+	assert_eq!(out[0]["gName"], json!("Gibbering Ghoul"));
+	assert_eq!(out[0]["gKind"], json!("mob"));
+	assert_eq!(out[0]["gKill"], json!(true));
+	assert_eq!(out[0]["noDbNames"], json!(["Cannibal Ghoul", "Gibbering Ghoul"]), "even without QuestDB, optional kills for the same quest lead");
+}
+
+#[test]
+fn target_list_prefers_required_and_aimed_goal_progress_over_optional_collect() {
+	let out = run(r#"
+		set("targetRows", 6)
+		local function rowMap()
+			local out = {}
+			for _, r in ipairs(B.rows) do
+				if r:IsShown() then
+					out[r.Name:GetText()] = { note = r.Note:GetText(), count = r.Count:GetText() }
+				end
+			end
+			return out
+		end
+
+		-- Optional collect (0/5) listed before a required kill (5/6) on the same mob.
+		local killCount = 5
+		local killGoal = { t = "kill", target = "Deadwood Pathfinder", npc = 7155, quest = 8460, oi = 2,
+			progress = { cur = killCount, max = 6, kind = "count" } }
+		q.step({
+			{ t = "collect", item = 21377, itemName = "Deadwood Headdress Feather", optional = true,
+				progress = { cur = 0, max = 5, kind = "count" },
+				fromNpcs = {
+					{ npc = 7153, npcName = "Deadwood Warrior" },
+					{ npc = 7155, npcName = "Deadwood Pathfinder" },
+				} },
+			killGoal,
+		})
+		local optFirst = rowMap()
+
+		-- Fast count refresh continues tracking the required kill goal (5/6 -> 4/6).
+		q.engine.view.goals[2].progress.cur = 4
+		stub.fire("QUEST_LOG_UPDATE")
+		stub.runTimers()
+		local refreshed = rowMap()
+
+		-- When the arrow aims at an optional or later goal on a shared mob, its progress leads.
+		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = 2 } end
+		q.step({
+			{ t = "kill", target = "Deadwood Pathfinder", npc = 7155, quest = 8460, oi = 2,
+				progress = { cur = 5, max = 6, kind = "count" } },
+			{ t = "collect", item = 21377, itemName = "Deadwood Headdress Feather", optional = true,
+				progress = { cur = 2, max = 5, kind = "count" },
+				fromNpcs = { { npc = 7155, npcName = "Deadwood Pathfinder" } } },
+		})
+		local aimedLater = rowMap()
+
+		emit({ optFirst = optFirst, refreshed = refreshed, aimedLater = aimedLater })
+	"#);
+	assert_eq!(out[0]["optFirst"]["Deadwood Pathfinder"], json!({ "note": "×2 · Deadwood Headdress Feather", "count": "5/6" }));
+	assert_eq!(out[0]["optFirst"]["Deadwood Warrior"], json!({ "note": "Deadwood Headdress Feather", "count": "0/5" }));
+	assert_eq!(out[0]["refreshed"]["Deadwood Pathfinder"]["count"], json!("4/6"));
+	assert_eq!(out[0]["aimedLater"]["Deadwood Pathfinder"]["count"], json!("2/5"));
+}

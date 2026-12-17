@@ -271,6 +271,8 @@ end
 -- Wing doors locked by a key item until the character holds it (#6129:
 -- Stratholme's Service Entrance / Eastwall Gate needs Key to the City,
 -- which drops inside from Magistrate Barthilas, reached through the Main Gate).
+-- Only a key on the character opens the door: one left in the bank does not
+-- (the keyring counts as the bags, see Compat.GetItemCount).
 local WING_KEY = {
 	stratholme = { undead = 12382 },
 }
@@ -278,7 +280,7 @@ local WING_KEY = {
 local function doorLocked(key, d)
 	local map = key and d and d.wing and WING_KEY[key]
 	local item = map and map[d.wing]
-	return item ~= nil and (tonumber(ns.Compat.GetItemCount(item, true)) or 0) <= 0
+	return item ~= nil and (tonumber(ns.Compat.GetItemCount(item)) or 0) <= 0
 end
 
 local function entranceOf(key, s, wings, openOnly)
@@ -473,6 +475,16 @@ function Dungeons.WingOf(kind, id)
 	local C = ns.Codex
 	local rec = C and id and (kind == "npc" and C.Npc and C.Npc(id) or kind == "object" and C.Object and C.Object(id)) or nil
 	return rec and rec.wing or nil
+end
+
+-- A wing's name as players read it, for "inside Dire Maul (West)" (#6628); nil for a wing with no name here.
+local wingLabels
+function Dungeons.WingLabel(wing)
+	wingLabels = wingLabels or {
+		east = L["East"], west = L["West"], north = L["North"],
+		graveyard = L["Graveyard"], library = L["Library"], armory = L["Armory"], cathedral = L["Cathedral"],
+	}
+	return wing and wingLabels[wing] or nil
 end
 
 function Dungeons.Quests(key, faction)
