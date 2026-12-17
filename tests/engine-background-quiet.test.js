@@ -551,7 +551,7 @@ end
 seen = {}
 w.skillUp(186, 201)
 stub.advance(0.6)
-local miningUp = { plain = seen[9001] or 0, mining = seen[9011] or 0, fishing = seen[9012] or 0, cur = E.GetStepView(1).goals[1].progress.current }
+local miningUp = { plain = seen[9001] or 0, mining = seen[9011] or 0, fishing = seen[9012] or 0, cur = E.GetStepView(1).goals[1].progress.cur }
 
 seen = {}
 w.learnSkill(185, "Cooking", 1, 75)
