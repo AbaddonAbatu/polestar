@@ -4976,9 +4976,9 @@ local take = {}
 for i, t in ipairs(plan.take) do take[i] = t.quest.id end
 emit(take)"#;
 	let before = run(&pack, sm, Opts::default()).remove(0);
-	assert_eq!(before, json!([]), "78676 waits until 78261 on shadowfang-keep's page is done: {before}");
+	assert_eq!(before, json!({}), "78676 waits until 78261 on shadowfang-keep's page is done: {before}");
 	let held = run(&pack, sm, Opts { log: vec![78261], ..Default::default() }).remove(0);
-	assert_eq!(held, json!([]), "78261 still in the log waits for shadowfang-keep too: {held}");
+	assert_eq!(held, json!({}), "78261 still in the log waits for shadowfang-keep too: {held}");
 	let after = run(&pack, sm, Opts { done: vec![78261], ..Default::default() }).remove(0);
 	assert_eq!(after, json!([78676]), "once 78261 is turned in, 78676 is offered: {after}");
 }
