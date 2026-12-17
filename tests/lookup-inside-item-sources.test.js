@@ -1,8 +1,8 @@
 'use strict';
 // #5764: quest item objectives whose droppers stand only inside an instance
 // (A Shred of Hope 4282 in Blackrock Depths: General Angerforge and Golem
-// Lord Argelmach) carry the dropper on `from`/`fromId`/`fromKind` and list each
-// dropper in the step's inside-instance note.
+// Lord Argelmach) carry the dropper on `from`/`fromId`/`fromKind`/`fromRank`
+// while keeping the step's inside-instance note on the item name.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,7 +11,7 @@ const { entrances } = require('../data/codex/entrances.json');
 
 const door = entrances.find((e) => e.key === 'blackrock-depths');
 
-test('Lookup.QuestStep names inside-instance item droppers on the goal and in the note (#5764)', () => {
+test('Lookup.QuestStep names inside-instance item droppers on collect goals (#5764)', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
 		addons: ['Polestar'],
