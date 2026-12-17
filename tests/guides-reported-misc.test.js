@@ -47,6 +47,26 @@ const {
 	forRace,
 } = require('./helpers/guides-reported');
 
+test('the shared Winter Veil route picks up both nearby chains for the character’s faction before the lore trip', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil/feast-of-winter-veil.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
+	const quests = new Set([7025, 7042, 8762, 7062, 6962, 6963, 8746, 6964]);
+	for (const [faction, cookies, greench, metzen, reason] of [
+		['Alliance', 7025, 7042, 8762, 7062],
+		['Horde', 6962, 6963, 8746, 6964],
+	]) {
+		const own = accepts.filter(({ goal }) => quests.has(goal.quest) && goal.only.factions.includes(faction));
+		assert.deepEqual(own.map(({ goal }) => goal.quest), [cookies, greench, metzen, reason], faction);
+		for (const [quest, level] of [[greench, 30], [metzen, 40]]) {
+			const { step } = own.find(({ goal }) => goal.quest === quest);
+			assert.ok(step.when.some((condition) => condition.k === 'level' && condition.op === '>=' && condition.n === level), `${faction}: ${quest} requires level ${level}`);
+		}
+	}
+});
+
 test('Forever follow-ups are taken only once the quests before them are handed in', { skip }, () => {
 	for (const [guide, quest, after, optional] of [
 		[MULGORE, 99081, [99079]],
@@ -206,7 +226,7 @@ test('forever/reputation/timbermaw-hold.guide: the Blackmaw chain comes after Ne
 		const { step } = list[at(list, `accept ${q}`, is('accept', q))];
 		assert.ok(neutralGate(step), `${q}: its step shows only from Neutral with the Timbermaw`);
 	}
-	for (const [q, pre] of [[86791, 86752], [86804, 86799], [86925, 86804], [86926, 86925], [86927, 86926], [86812, 86927], [86813, 86812], [86797, 86777], [86798, 86797], [87346, 86798]]) {
+	for (const [q, pre] of [[86791, 86752], [86804, 86799], [86925, 86804], [86926, 86925], [86927, 86926], [86812, 86927], [86813, 86812], [86797, 86777], [86797, 86792], [86798, 86797], [87346, 86798]]) {
 		assert.ok(at(list, `turnin ${pre}`, is('turnin', pre)) < at(list, `accept ${q}`, is('accept', q)), `${q} after ${pre} is handed in`);
 	}
 });
@@ -998,3 +1018,61 @@ for (const guide of ['forever/alliance/40-50/01-stranglethorn-vale.guide', 'fore
 		assert.ok(checked > 0, 'a riding trainer step');
 	});
 }
+
+test('single-pet vendor guides wait for the pet purchase at its seller (#6317)', () => {
+	const pets = [
+		['lil-timmy', 8489, 10679, [8666, 262471]],
+		['magus-tirth', 11023, 10685, [6548]],
+		['mayhoa-skyhoof', 277508, 1302196, [268745]],
+		['bitter-baitling', 276275, 1299341, [15078]],
+	];
+	for (const [guide, item, spell, vendors] of pets) {
+		const file = path.join(OFFICIAL_DIR, 'forever/collectibles/pets', `${guide}.guide`);
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const buys = ast.steps.flatMap((step) => step.goals.filter((g) => g.verb === 'buy' && g.item === item).map((goal) => ({ goal, step })));
+		assert.deepEqual(buys.map(({ goal }) => goal.npc), vendors, guide);
+		for (const { goal, step } of buys) {
+			assert.ok(!goal.optional, `${guide}: the pet purchase is required`);
+			assert.ok(!step.goals.some((g) => g.verb === 'vendor'), `${guide}: the purchase itself leads to the seller`);
+			assert.ok(step.when.some((c) => c.k === 'knows' && c.spell === spell && c.neg), `${guide}: an already learned companion needs no purchase`);
+		}
+	}
+});
+
+test('the White Kitten guide stays at an out-of-stock vendor and finishes on acquisition (#6317)', { skip }, () => {
+	for (const [faction, race, npc, step] of [['Alliance', 'Human', 8666, 1], ['Horde', 'Troll', 262471, 2]]) {
+		const who = { faction, race, raceName: race, cls: 'PRIEST', className: 'Priest', level: 24 };
+		const guide = 'forever/collectibles/pets/lil-timmy.guide';
+		const result = engineRun(guide, who, {
+			script: `local w = stub.world
+				w.merchant(${npc}, { goods = {} }); stub.advance(1)
+				local empty = E.GetLiveStep()
+				w.close(); w.addItem(8489); stub.advance(1)
+				local bought = E.GetLiveStep()
+				w.learnSpell(10679); w.removeItem(8489); stub.advance(1)
+				emit({ empty = empty, bought = bought or false, learned = E.GetLiveStep() or false })`,
+		});
+		assert.deepEqual(result, { empty: step, bought: false, learned: false }, faction);
+		const known = engineRun(guide, who, { before: 'w.learnSpell(10679)', script: 'emit({ live = E.GetLiveStep() or false })' });
+		assert.equal(known.live, false, `${faction}: a player who already knows the pet`);
+	}
+});
+
+// Alan's report (#6652): Deathstalker Mortis offers no Cut Arathor Supply Lines, and Sergeant Maclear, the Alliance
+// counterpart, no Arathi Basin Resources!: players' recordings show none of them offered in any bracket, while
+// Dwire and Oslight beside them offer theirs.
+test('no guide sends anyone to Mortis or Maclear for a one-mark quest; Arathi Basin keeps the other two (#6652)', { skip }, () => {
+	const list = goals('forever/reputation/arathi-basin.guide');
+	for (const quest of [8123, 8080]) {
+		assert.deepEqual(list.filter(({ goal }) => goal.quest === quest).map(({ goal }) => goal.t), [], `quest ${quest}`);
+	}
+	for (const quest of [8105, 8395, 8120, 8438]) {
+		for (const t of ['accept', 'turnin']) assert.ok(list.some(({ goal }) => goal.t === t && goal.quest === quest), `${t} ${quest}`);
+	}
+	const never = /^\s*(accept|turnin) (8080|8154|8155|8156|8297|8123|8160|8161|8162|8299)\b/m;
+	for (const guide of allGuides()) {
+		assert.doesNotMatch(fs.readFileSync(path.join(OFFICIAL_DIR, guide), 'utf8'), never, guide);
+	}
+});

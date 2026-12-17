@@ -8,13 +8,13 @@
 return {
 	-- Guide
 	-- {zone:1457} Darnassus · {zone:1448} Felwood · {area:2255} Everlook · {zone:1444} Feralas
-	["Rut'theran and {zone:1457} deliveries first, then southern {zone:1448}, {area:2255} and {zone:1444}."] = "",
+	["Rut'theran and {zone:1457} deliveries first, then southern {zone:1448}, {area:2255} and {zone:1444}."] = "先去鲁瑟兰村和{zone:1457}交任务，再依次前往{zone:1448}南部、{area:2255}和{zone:1444}。",
 
 	-- Step 1: Fly to Rut'theran Village
 	-- {area:702} Rut'theran Village
 	["Fly to {area:702}"] = "飞往{area:702}",
 	-- {area:541} Marshal's Refuge · {area:702} Rut'theran Village · {zone:1438} Teldrassil · {zone:1457} Darnassus · {zone:1448} Felwood
-	["From {area:541}, fly north to {area:702} to clear your {zone:1438} and {zone:1457} hand-ins before heading into {zone:1448}."] = "",
+	["From {area:541}, fly north to {area:702} to clear your {zone:1438} and {zone:1457} hand-ins before heading into {zone:1448}."] = "从{area:541}向北飞往{area:702}，交完{zone:1438}和{zone:1457}的任务，再前往{zone:1448}。",
 
 	-- Step 2: Rut'theran Village
 	-- {npc:7916} Erelas Ambersky · {quest:3661} Favored of Elune? · {zone:1425} Hinterlands
@@ -22,13 +22,13 @@ return {
 
 	-- Step 3: Erelas Ambersky: Handle With Care
 	-- {npc:7916} Erelas Ambersky · {quest:3022} Handle With Care · {npc:7763} Curgle Cranklehop · {zone:1446} Tanaris
-	["{npc:7916}: {quest:3022}, from {npc:7763} in {zone:1446}"] = "",
+	["{npc:7916}: {quest:3022}, from {npc:7763} in {zone:1446}"] = "向{npc:7916}交付{quest:3022}，任务接自{zone:1446}的{npc:7763}",
 
 	-- Step 4: Daryn Lightwind
 	-- {npc:7907} Daryn Lightwind · {npc:7916} Erelas Ambersky
 	["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart."] = "{npc:7907}在楼上，就在{npc:7916}上方：从室内上楼，箭头无法区分楼层。",
 	-- {quest:2943} Return to Troyas · {area:1116} Feathermoon Stronghold
-	["{quest:2943}: {area:1116}, later on this guide"] = "",
+	["{quest:2943}: {area:1116}, later on this guide"] = "{quest:2943}：本篇稍后到{area:1116}交任务",
 
 	-- Step 7: Astarii Starseeker
 	-- {npc:4090} Astarii Starseeker · {quest:3378} Prayer to Elune · {zone:1427} Searing Gorge
@@ -40,7 +40,7 @@ return {
 	-- {npc:7740} Gracina Spiritmight · {quest:162} Rise of the Silithid · {area:976} Gadgetzan
 	["{npc:7740}: {quest:162}, from {area:976}"] = "{npc:7740}：{quest:162}，来自{area:976}",
 	-- {npc:5594} Alchemist Pestlezugg · {area:976} Gadgetzan
-	["For {npc:5594} in {area:976}, on the next guide: keep it"] = "",
+	["For {npc:5594} in {area:976}, on the next guide: keep it"] = "任务先留着，下一篇到{area:976}交给{npc:5594}",
 
 	-- Step 9: Jenal
 	-- {npc:9047} Jenal · {area:1658} Cenarion Enclave
@@ -50,7 +50,7 @@ return {
 
 	-- Step 11: Arch Druid Fandral Staghelm: Un'Goro Soil
 	-- {quest:3764} Un'Goro Soil · {zone:1457} Darnassus
-	["Fandral stands at the top of the druids' building: take {quest:3764} now if you didn't have it at 47, collect twenty soil on the Un'Goro loop next guide, and hand it in on the next guide's {zone:1457} stop."] = "",
+	["Fandral stands at the top of the druids' building: take {quest:3764} now if you didn't have it at 47, collect twenty soil on the Un'Goro loop next guide, and hand it in on the next guide's {zone:1457} stop."] = "范达尔在德鲁伊建筑顶层。如果47级时没接{quest:3764}，现在就接。下一篇绕行安戈洛环形山时收集20份泥土，之后到{zone:1457}时交任务。",
 	-- {npc:3516} Arch Druid Fandral Staghelm
 	["{npc:3516}, upstairs"] = "{npc:3516}，在楼上",
 
@@ -74,9 +74,9 @@ return {
 
 	-- Step 18: Erelas Ambersky: Moontouched Wildkin
 	-- {quest:978} Moontouched Wildkin · {npc:7916} Erelas Ambersky
-	["On the way from the portal to the flight master, take {quest:978} (from level 52) from {npc:7916}."] = "",
+	["On the way from the portal to the flight master, take {quest:978} (from level 52) from {npc:7916}."] = "从传送门去找飞行管理员的路上，向{npc:7916}接取“{quest:978}”（52级起可接）。",
 	-- {npc:7916} Erelas Ambersky · {zone:1452} Winterspring
-	["{npc:7916}: the wildkin feathers lie along {zone:1452}'s road, on the next guide; {npc:7916} takes them at the end of 03-winterspring: keep it"] = "",
+	["{npc:7916}: the wildkin feathers lie along {zone:1452}'s road, on the next guide; {npc:7916} takes them at the end of 03-winterspring: keep it"] = "向{npc:7916}接任务，先留着。下一篇沿{zone:1452}的道路拾取月光羽毛，在《冬泉谷》末尾交给{npc:7916}",
 
 	-- Step 19: Fly to Astranaar
 	-- {area:415} Astranaar
@@ -86,7 +86,7 @@ return {
 
 	-- Step 20: Felwood
 	-- {area:415} Astranaar · {zone:1448} Felwood · {area:2479} Emerald Sanctuary · {zone:1440} Ashenvale
-	["From {area:415}, ride east along the road, then north into {zone:1448}: the {area:2479} is the druids' camp on the road just past the {zone:1440} border."] = "",
+	["From {area:415}, ride east along the road, then north into {zone:1448}: the {area:2479} is the druids' camp on the road just past the {zone:1440} border."] = "从{area:415}沿路向东，再向北进入{zone:1448}。刚过{zone:1440}边界，路旁的德鲁伊营地就是{area:2479}。",
 	-- {area:2479} Emerald Sanctuary
 	["The {area:2479}"] = "{area:2479}",
 
@@ -128,14 +128,14 @@ return {
 
 	-- Step 27: Cursed Oozes
 	-- plural, as words: Cursed Oozes = {npc:7086} Cursed Ooze
-	["Cursed Oozes"] = "",
+	["Cursed Oozes"] = "被诅咒的软泥怪",
 	-- {area:1763} Jaedenar
 	-- plural, as words: Cursed Oozes = {npc:7086} Cursed Ooze
-	["Cursed Oozes roam the streams in the ruins south of {area:1763} on the way back to the Sanctuary: fill the Cursed Ooze Jar here."] = "",
+	["Cursed Oozes roam the streams in the ruins south of {area:1763} on the way back to the Sanctuary: fill the Cursed Ooze Jar here."] = "返回翡翠圣地的路上，{area:1763}南边废墟的溪流里有被诅咒的软泥怪。在这里装满“被诅咒的软泥怪采样瓶”。",
 
 	-- Step 28: The Emerald Sanctuary
 	-- {area:1763} Jaedenar · {npc:10920} Kelek Skykeeper
-	["Ride back south to the Sanctuary to hand in {area:1763} and {npc:10920}'s organs before dipping back into {area:1763}'s moonwell."] = "",
+	["Ride back south to the Sanctuary to hand in {area:1763} and {npc:10920}'s organs before dipping back into {area:1763}'s moonwell."] = "向南返回翡翠圣地，交完{area:1763}的任务，把腐烂的器官交给{npc:10920}，再回{area:1763}的月亮井。",
 
 	-- Step 29: Jaedenar again
 	-- {area:1763} Jaedenar
@@ -150,16 +150,16 @@ return {
 	-- Step 31: Shatter Scar Vale
 	-- {quest:5156} Verifying the Corruption · {area:2479} Emerald Sanctuary · {zone:1448} Felwood · {npc:7136} Infernal Sentry
 	-- plural, as words: Entropic Beasts = {npc:9878} Entropic Beast
-	["Follow the road north to the cratered vale and walk to each crater, killing the Entropic Beasts and Horrors between them; hand {quest:5156} in at the {area:2479} on the next guide's {zone:1448} stop.\nCareful: an {npc:7136} (53, elite) stands among the craters: walk round it."] = "",
+	["Follow the road north to the cratered vale and walk to each crater, killing the Entropic Beasts and Horrors between them; hand {quest:5156} in at the {area:2479} on the next guide's {zone:1448} stop.\nCareful: an {npc:7136} (53, elite) stands among the craters: walk round it."] = "沿路向北进入遍布大坑的山谷，步行探查每个大坑，击杀沿途的热能野兽和热能恐兽。下一篇回到{zone:1448}时，再去{area:2479}交{quest:5156}。\n小心，坑与坑之间有一只{npc:7136}（53级精英），绕开它。",
 	["First crater"] = "第一个弹坑",
 	["Second crater"] = "第二个弹坑",
 	["Third crater"] = "第三个弹坑",
 
 	-- Step 32: Nafien
 	-- {area:1766} Shatter Scar Vale · {area:1769} Timbermaw Hold · {npc:15395} Nafien · {quest:8461} Deadwood of the North · {area:1762} Felpaw Village · {zone:1448} Felwood
-	["Continue north up the road from {area:1766} to the cave mouth of {area:1769}; {npc:15395} guards it. Take {quest:8461} now and work {area:1762} on the next guide's {zone:1448} return."] = "",
+	["Continue north up the road from {area:1766} to the cave mouth of {area:1769}; {npc:15395} guards it. Take {quest:8461} now and work {area:1762} on the next guide's {zone:1448} return."] = "从{area:1766}继续沿路向北，前往{npc:15395}把守的{area:1769}洞口。现在接取“{quest:8461}”，下一篇返回{zone:1448}时再去{area:1762}做。",
 	-- {zone:1448} Felwood
-	["Worked on 03-winterspring's {zone:1448} return: keep it"] = "",
+	["Worked on 03-winterspring's {zone:1448} return: keep it"] = "任务先留着，《冬泉谷》返回{zone:1448}时再做",
 
 	-- Step 33: Into Winterspring
 	-- {zone:1452} Winterspring
@@ -171,38 +171,42 @@ return {
 	-- {npc:9298} Donova Snowden
 	["Ride south to {npc:9298}'s camp beside the hot springs."] = "向南前往{npc:9298}在温泉旁的营地。",
 	-- {npc:7775} Gregan Brewspewer · {zone:1444} Feralas
-	-- was: ["Keep it: {npc:7775} in {zone:1444}, later in this guide, brews the elixir"] = "任务先留着。{npc:7775}会调制药剂，本篇后段去{zone:1444}时再找他"
-	["Keep it: {npc:7775} in {zone:1444}, next in this guide, brews the elixir"] = "",
+	["Keep it: {npc:7775} in {zone:1444}, next in this guide, brews the elixir"] = "任务先留着，本篇接下来会去{zone:1444}，找{npc:7775}调制药剂",
 
 	-- Step 35: Everlook
 	-- {area:2255} Everlook · {area:1116} Feathermoon Stronghold
-	["Ride east along the road to {area:2255} to learn the flight path and fly south-west to {area:1116}."] = "",
+	["Ride east along the road to {area:2255} to learn the flight path and fly south-west to {area:1116}."] = "沿路向东前往{area:2255}，开通飞行点，再向西南飞往{area:1116}。",
 
 	-- Step 36: Feathermoon Stronghold
 	-- {area:2255} Everlook · {area:1116} Feathermoon Stronghold
-	["From {area:2255}, fly south-west to {area:1116}."] = "",
+	["From {area:2255}, fly south-west to {area:1116}."] = "从{area:2255}向西南飞往{area:1116}。",
 	-- {npc:11138} Maethrya
 	["{npc:11138}, the Alliance flight master"] = "{npc:11138}，联盟飞行管理员",
 
-	-- Step 37: Feathermoon Stronghold
+	-- Step 37: Pratt McGrubben: Improved Quality
+	-- {npc:7852} Pratt McGrubben · {npc:7775} Gregan Brewspewer
+	-- plural, as words: Rage Scar Yetis = {npc:5296} Rage Scar Yeti
+	["{npc:7852}: Rage Scar Yetis (46-47) on your ride back south from {npc:7775}"] = "",
+
+	-- Step 38: Feathermoon Stronghold
 	-- {quest:2879} The Stave of Equinex · {area:1114} Ruins of Ravenwind · {npc:7774} Shay Leafrunner
-	["{quest:2879}: the four flames and monolith stand in the {area:1114} beside {npc:7774}"] = "",
+	["{quest:2879}: the four flames and monolith stand in the {area:1114} beside {npc:7774}"] = "{quest:2879}：四处火焰和石碑都在{area:1114}，就在{npc:7774}旁边",
 
-	-- Step 38: Feathermoon Stronghold: Jonespyre's Request
+	-- Step 39: Feathermoon Stronghold: Jonespyre's Request
 	-- {npc:7879} Quintis Jonespyre · {area:1116} Feathermoon Stronghold
-	["{npc:7879} stands upstairs in {area:1116}'s keep."] = "",
+	["{npc:7879} stands upstairs in {area:1116}'s keep."] = "{npc:7879}在{area:1116}的堡垒楼上。",
 	-- {npc:7879} Quintis Jonespyre · {area:1116} Feathermoon Stronghold
-	["{npc:7879}, upstairs in {area:1116}"] = "",
+	["{npc:7879}, upstairs in {area:1116}"] = "{npc:7879}，在{area:1116}的楼上",
 
-	-- Step 39: Boat to The Forgotten Coast
+	-- Step 40: Boat to The Forgotten Coast
 	-- {area:1108} The Forgotten Coast
 	["Boat to {area:1108}"] = "乘船前往{area:1108}",
 
-	-- Step 40: Zorbin Fandazzle
+	-- Step 41: Zorbin Fandazzle
 	-- {npc:14637} Zorbin Fandazzle
 	["Take the boat to the mainland: {npc:14637} waits on the dock where it lands."] = "坐船去大陆，{npc:14637}就在下船的码头等你。",
 
-	-- Step 41: The Forgotten Coast: kill these as you meet them
+	-- Step 42: The Forgotten Coast: kill these as you meet them
 	-- {area:1108} The Forgotten Coast
 	["{area:1108}: kill these as you meet them"] = "{area:1108}：沿途击杀以下目标",
 	-- {item:18904} Zorbin's Ultra-Shrinker · {npc:14637} Zorbin Fandazzle
@@ -215,66 +219,72 @@ return {
 	-- plural, as words: Deep Striders = {npc:5360} Deep Strider
 	["{item:18904}, on the Wave and Deep Striders in the water"] = "{item:18904}，对水中的海浪巨人和深海巨人使用",
 
-	-- Step 42: Zorbin Fandazzle
+	-- Step 43: Zorbin Fandazzle
 	-- {npc:14637} Zorbin Fandazzle
 	["Back to {npc:14637} on the dock."] = "回到码头上的{npc:14637}处。",
 
-	-- Step 43: Gregan Brewspewer
+	-- Step 44: Gregan Brewspewer
 	-- {area:1119} Twin Colossals · {npc:7775} Gregan Brewspewer · {item:11243} Videre Elixir · {item:11242} Evoroot
 	["Ride north-east from the dock past the {area:1119} to {npc:7775}'s camp. He brews the {item:11243} from an {item:11242}: take his errand for one."] = "从码头向东北出发，经过{area:1119}到{npc:7775}的营地。要调制{item:11243}，他需要一株{item:11242}。接下差事去找一株。",
 
-	-- Step 44: Rockbiter
+	-- Step 45: Rockbiter
 	-- {npc:7765} Rockbiter · {npc:7775} Gregan Brewspewer
 	["The giant {npc:7765} sits just north-west of {npc:7775}'s camp."] = "巨人{npc:7765}就在{npc:7775}营地的西北侧。",
 
-	-- Step 45: Evoroot
+	-- Step 46: Evoroot
 	-- {item:11242} Evoroot · {npc:7765} Rockbiter · {npc:9467} Miblon Snarltooth
 	["The {item:11242} grows inside a ruined building north of {npc:7765}: climb in through the break in its wall from the ledge beside it.\nOr the front door: {npc:9467} guards it, and the Bait Gregan sells draws him off when you use it beside him. Half the players in our recordings went in that way, half through the wall."] = "{item:11242}长在{npc:7765}北边的建筑废墟里。从旁边的平台爬过墙上的缺口进去。\n也可以走正门。{npc:9467}守在门口，在他身边使用格雷甘卖的诱饵就能把他引开。实录里一半玩家走正门，另一半从墙洞进去。",
 
-	-- Step 46: The Stave of Equinex
+	-- Step 47: The Stave of Equinex
 	-- {area:1114} Ruins of Ravenwind · {object:144063} Equinex Monolith · {quest:2942} The Morrow Stone · {npc:7764} Troyas Moonbreeze
-	["On the way into the {area:1114}: gather the four Essences from the Flames of Byltan, Lahassa, Imbel and Samha around the ruins, then charge the stave at the {object:144063} in the middle, turn it in, and take {quest:2942} for {npc:7764}."] = "",
+	["On the way into the {area:1114}: gather the four Essences from the Flames of Byltan, Lahassa, Imbel and Samha around the ruins, then charge the stave at the {object:144063} in the middle, turn it in, and take {quest:2942} for {npc:7764}."] = "进入{area:1114}时，先从废墟四周的拜尔坦之焰、莱哈萨之焰、伊姆贝尔之焰和萨姆哈之焰中各取一种精华。再到中央的{object:144063}给法杖充能，交任务后接取“{quest:2942}”，回去找{npc:7764}。",
 	-- {item:9258} Byltan Essence · {object:142185} Flame of Byltan
-	["{item:9258}, from {object:142185}"] = "",
+	["{item:9258}, from {object:142185}"] = "从{object:142185}取得{item:9258}",
 	-- {item:9255} Lahassa Essence · {object:142186} Flame of Lahassa
-	["{item:9255}, from {object:142186}"] = "",
+	["{item:9255}, from {object:142186}"] = "从{object:142186}取得{item:9255}",
 	-- {item:9256} Imbel Essence · {object:142187} Flame of Imbel
-	["{item:9256}, from {object:142187}"] = "",
+	["{item:9256}, from {object:142187}"] = "从{object:142187}取得{item:9256}",
 	-- {item:9257} Samha Essence · {object:142188} Flame of Samha
-	["{item:9257}, from {object:142188}"] = "",
+	["{item:9257}, from {object:142188}"] = "从{object:142188}取得{item:9257}",
 	-- {item:9263} Troyas' Stave · {object:144063} Equinex Monolith
-	["{item:9263} at the {object:144063}"] = "",
+	["{item:9263} at the {object:144063}"] = "在{object:144063}处使用{item:9263}",
 	-- {object:144063} Equinex Monolith · {quest:2942} The Morrow Stone · {npc:7764} Troyas Moonbreeze · {area:1116} Feathermoon Stronghold
-	["{object:144063}: {quest:2942}, back to {npc:7764} at {area:1116}"] = "",
+	["{object:144063}: {quest:2942}, back to {npc:7764} at {area:1116}"] = "在{object:144063}处接取“{quest:2942}”，返回{area:1116}找{npc:7764}",
 	-- {item:9307} A Sparkling Stone · {object:144063} Equinex Monolith
-	["{item:9307}, from the {object:144063}"] = "",
+	["{item:9307}, from the {object:144063}"] = "从{object:144063}取得{item:9307}",
 
-	-- Step 47: Shay Leafrunner
+	-- Step 48: Shay Leafrunner
 	-- {npc:7774} Shay Leafrunner · {item:9189} Shay's Bell
 	["Ride west into the Ravenwind Ruins: {npc:7774} hides in the small round building at the back. Open the chest beside her for {item:9189}: it lasts 15 minutes, like the quest."] = "向西骑行进入鸦风废墟：{npc:7774}躲在后方的小圆形建筑里。打开她身旁的箱子获得{item:9189}：它和任务一样持续15分钟。",
 
-	-- Step 48: Wandering Shay
+	-- Step 49: Wandering Shay
 	-- {npc:7774} Shay Leafrunner · {npc:7765} Rockbiter
 	["Lead {npc:7774} back to {npc:7765} at walking pace: she wanders off, so ring the bell to call her back (not in combat), and clear the harpies on the way before she reaches them."] = "步行带{npc:7774}返回{npc:7765}身边。她会走开，需在非战斗状态下摇铃叫她回来；提前清除沿途鹰身人，别让她靠近它们。",
 
-	-- Step 49: Gregan Brewspewer
+	-- Step 50: Gregan Brewspewer
 	-- {npc:7775} Gregan Brewspewer · {npc:7765} Rockbiter · {item:11242} Evoroot · {npc:9298} Donova Snowden · {area:976} Gadgetzan
 	-- plural, as words: Videre Elixirs = {item:11243} Videre Elixir
 	["Back to {npc:7775}'s camp, just south-east of {npc:7765}: the {item:11242} buys three Videre Elixirs. Keep them: {npc:9298} takes one at the start of the next guide, and Gaeriyan in {area:976} shows himself only to someone who has drunk one."] = "回到{npc:7775}的营地，就在{npc:7765}东南方不远处。拿{item:11242}换三瓶视灵药剂，先留着。下一篇指南开头要交一瓶给{npc:9298}，加里杨在{area:976}，只会在喝过一瓶的人面前现身。",
 
-	-- Step 50: Vale Screechers: Screecher Spirits
+	-- Step 51: Rage Scar Hold: Improved Quality
+	-- {npc:7775} Gregan Brewspewer · {area:1115} Rage Scar Hold
+	-- plural, as words: Rage Scar Yeti Hides = {item:18947} Rage Scar Yeti Hide · Rage Scar Yetis = {npc:5296} Rage Scar Yeti
+	["Ride south-east from {npc:7775}'s camp to {area:1115} (52.4,29.7) for ten Rage Scar Yeti Hides from the Rage Scar Yetis (46-47)."] = "",
+
+	-- Step 52: Vale Screechers: Screecher Spirits
 	-- {quest:3520} Screecher Spirits
 	-- plural, as words: Vale Screechers = {npc:5307} Vale Screecher
-	["Vale Screechers: {quest:3520}"] = "",
+	["Vale Screechers: {quest:3520}"] = "山谷尖啸者：{quest:3520}",
 	-- {area:1108} The Forgotten Coast · {area:1114} Ruins of Ravenwind · {area:1105} Feral Scar Vale · {npc:8579} Yeh'kinya · {area:977} Steamwheedle Port
 	-- plural, as words: Vale Screechers = {npc:5307} Vale Screecher
-	["On the ride south back to the {area:1108} dock, Vale Screechers (41-43) glide over the open ground around the {area:1114} and {area:1105}. Kill one, release its spirit before looting, and speak to the friendly spirit that rises — three spirits in all for {npc:8579} in {area:977} on the next guide."] = "",
+	["On the ride south back to the {area:1108} dock, Vale Screechers (41-43) glide over the open ground around the {area:1114} and {area:1105}. Kill one, release its spirit before looting, and speak to the friendly spirit that rises — three spirits in all for {npc:8579} in {area:977} on the next guide."] = "向南返回{area:1108}码头时，沿途可见山谷尖啸者（41-43级）在{area:1114}和{area:1105}附近的空地上方滑翔。每杀一只，先别拾取战利品，释放它的灵魂，再与出现的友善灵魂交谈。共需与3个灵魂交谈，下一篇到{area:977}找{npc:8579}交任务。",
 
-	-- Step 51: Boat to Feathermoon Stronghold
+	-- Step 53: Boat to Feathermoon Stronghold
 	-- {area:1116} Feathermoon Stronghold
 	["Boat to {area:1116}"] = "乘船前往{area:1116}",
-	-- {area:1108} The Forgotten Coast · {area:1116} Feathermoon Stronghold · {quest:2942} The Morrow Stone
-	["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942}; the next guide flies straight out from Feathermoon."] = "",
+	-- {area:1108} The Forgotten Coast · {area:1116} Feathermoon Stronghold · {quest:2942} The Morrow Stone · {quest:7733} Improved Quality
+	-- was: ["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942}; the next guide flies straight out from Feathermoon."] = "向西南返回{area:1108}码头，乘船前往{area:1116}交{quest:2942}。下一篇直接从羽月要塞起飞。"
+	["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942} and {quest:7733}; the next guide flies straight out from Feathermoon."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Below ground"] = "在地下",
@@ -306,6 +316,7 @@ return {
 	-- ["Ride north to {area:1769} (or fly back to {area:1998} first) and through the tunnel into {zone:1452}; follow the road east to the goblin town of {area:2255}."] = "向北骑到{area:1769}（或先飞回{area:1998}），穿过隧道进入{zone:1452}；沿道路向东前往地精城镇{area:2255}。",
 	-- ["Ride north up the road from the Sanctuary, all the way to the cave mouth of {area:1769}; {npc:15395} guards it."] = "从圣地沿道路向北骑，一直到{area:1769}的洞口；{npc:15395}守在那里。",
 	-- ["Ride south-east from {area:1763} to the {area:2479}, the druids' camp by the road in southern {zone:1448}."] = "从{area:1763}向东南骑行到{area:2479}，即{zone:1448}南部路旁的德鲁伊营地。",
+	-- ["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942}; the next guide flies straight out from Feathermoon."] = "向西南返回{area:1108}码头，乘船前往{area:1116}交{quest:2942}。下一篇直接从羽月要塞起飞。",
 	-- ["Salfa stands at the {zone:1452} end of the tunnel: keep it"] = "萨尔法站在隧道的{zone:1452}一端：留着",
 	-- ["Step into the cave: {npc:11558} and {npc:11557} stand just inside."] = "走进洞穴：{npc:11558}和{npc:11557}就站在入口内。",
 	-- ["Step into the cave: {npc:11558} stands just inside."] = "走进洞穴：{npc:11558}就在入口内侧。",

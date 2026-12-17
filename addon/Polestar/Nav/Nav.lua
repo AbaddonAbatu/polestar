@@ -3,8 +3,8 @@
 -- bridges all read from here. Contract: docs/ARCHITECTURE.md, "Nav".
 --
 -- All geometry is done in world yards from Polestar.Compat: wx grows north,
--- wy grows west, facing 0 is north and grows counter-clockwise. A target is
--- converted to world space once (honouring its map frame, so Era-frame guide
+-- wy grows west, facing 0 is north and grows counter-clockwise. We map a target
+-- to world space once (honouring its map frame, so Era-frame guide
 -- coordinates land in the right place on reworked Forever maps) and every
 -- distance and bearing after that is plain vector maths.
 --
@@ -30,6 +30,21 @@ Nav.DEFAULT_RADIUS = 8 -- yards, matches the guide format's goto default
 -- they stand on different floors (an Undercity level, a tower storey), more
 -- than a slope gives within arrival range.
 local FLOOR_GAP = 8
+
+-- Battleground UI maps (Enum.UIMapType.Orphan = 6): Alterac Valley, Warsong Gulch,
+-- Arathi Basin and Darkspear Islands. Players enter them by queueing rather than
+-- travelling to another continent, so outside an instance the arrow hides cleanly
+-- instead of showing "On another continent" with no dial (#6411).
+local BATTLEGROUND_MAPS = {
+	[1459] = true, -- Alterac Valley
+	[1460] = true, -- Warsong Gulch
+	[1461] = true, -- Arathi Basin
+	[2524] = true, -- Darkspear Islands
+}
+
+function Nav.IsBattlegroundMap(map)
+	return map ~= nil and BATTLEGROUND_MAPS[map] == true
+end
 
 ns.RegisterDefaults("nav", {
 	arrow = true,
@@ -802,6 +817,7 @@ local function sample(ux, uy, uc, pf)
 	local C = ns.Compat
 	if not C then return "unknown" end
 	if C.IsInInstance and C.IsInInstance() then return "instance" end
+	if Nav.IsBattlegroundMap(target.map) then return "instance" end
 	if C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
 	if not tC then
 		resolve()
@@ -860,6 +876,7 @@ local function sample(ux, uy, uc, pf)
 	end
 
 	local T = Nav.travel
+	if T and T.CheckingBorder and T.CheckingBorder() then return "routing" end
 	if T and T.Active and T.Active() then
 		local mode, ac, ax, ay, left = T.Aim(pc, px, py)
 		-- The leg's walk still to come: straight to the leg's end meanwhile.
@@ -883,6 +900,7 @@ local function sample(ux, uy, uc, pf)
 	if T and T.Waiting and T.Waiting() then
 		local W = Nav.walk
 		if W and W.Clear then W.Clear() end
+		if T.interior and T.interior.job then return "routing" end
 		if pc == tC then return "routing", toward(C, px, py, tX, tY, pf) end
 		return "routing"
 	end
@@ -916,7 +934,8 @@ local function sample(ux, uy, uc, pf)
 		local W = Nav.walk
 		if arrived and W and W.Track then W.Track(pc, px, py) end
 		local z = W and W.Floor and W.Floor(pc, px, py)
-		stacked = number(z) and not (area and area > 0) and stackedAt(z, tZ, dist)
+		stacked = number(z) and not (area and area > 0) and (stackedAt(z, tZ, dist)
+			or (W.SeparateFloors and W.SeparateFloors(tC, tX, tY, tZ, z)))
 		if number(z) and (stacked or abs(z - tZ) > FLOOR_GAP or (W.OnApproachFloor and W.OnApproachFloor(tC, tX, tY, tZ, z))) then
 			floorHint = z < tZ and "up" or "down"
 		end
@@ -970,7 +989,8 @@ local function sample(ux, uy, uc, pf)
 	-- distance is then what is left of it (an area target: to its edge, straight).
 	local W = Nav.walk
 	local leg = T and T.CurrentLeg and T.CurrentLeg()
-	local checkedOnly = leg and (leg.corpseGround or (leg.parent and leg.parent.leg.corpseGround))
+	local whole = leg and (leg.parent and leg.parent.leg or leg)
+	local checkedOnly = whole and (whole.corpseGround or whole.interiorMouth)
 	if W then
 		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly)
 		-- The walk still to come: the straight bearing meanwhile, but for a checked detour (Walk.checkedOnly).
@@ -1068,7 +1088,7 @@ function Nav.CanDrawGroundApproach(c, x, y, gx, gy)
 		end
 	end
 	local whole = current and (current.parent and current.parent.leg or current)
-	if c ~= nil and whole and whole.kind == "walk" and whole.corpseGround then
+	if c ~= nil and whole and whole.kind == "walk" and (whole.corpseGround or whole.interiorMouth) then
 		-- Once its checked path is in, only that path supplies geometry for this
 		-- detour: a straight trail from the player to its end is not the path that was checked.
 		local to = whole.to
