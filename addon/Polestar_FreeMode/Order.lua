@@ -7,7 +7,7 @@
 --   Order.Stops(rows, dist) -> rows, stops             -- quests done at one place, one stop (#5078)
 --   Order.Effort(lines, ready) -> seconds              -- the work left in a quest
 --
--- A row: { quest, ready, gain, effort, travel, place, hard, later, started,
+-- A row: { quest, ready, gain, effort, travel, place, later, started,
 -- otherContinent, open, mobs, ender } (Free.lua's questRow): gain what the quest pays (its
 -- XP; at the level cap, what its rewards are worth, Order.REWARDS); travel
 -- the walking planner's seconds to its next place; later a group's quest that may not come first
@@ -135,9 +135,9 @@ local function tierOf(r, rule)
 	if rule == "near" then
 		return (r.place and r.travel) and 0 or 1
 	end
-	if r.later then return 3 end
-	if not r.place or not r.travel or r.otherContinent or r.travel >= CROSS then return 2 end
-	return r.hard and 1 or 0
+	if r.later then return 2 end
+	if not r.place or not r.travel or r.otherContinent or r.travel >= CROSS then return 1 end
+	return 0
 end
 
 local function before(a, b)
@@ -271,14 +271,15 @@ local function lookahead(rows, dist)
 end
 
 -- The quests in the order Free mode takes them. Balanced and Most XP: tiers
--- first (at your level here; then 3+ levels above or with an elite target;
--- then another continent or nowhere placed; then a group's quest that may not
--- come first now, `later`). Nearest: always strictly by nearest travel time
--- (placed quests before unplaced; no level, group or continent tiers); after
--- the first, each next one nearest the last one's place. Most XP a minute: XP
--- over the walk and the work left. Balanced: Order.BALANCED's score; after the
--- first, each next one scored from the last one's place. A pinned quest first;
--- the first of the last plan stays first unless another beats it clearly (`last`).
+-- first (placed quests on this continent; then another continent or nowhere
+-- placed; then a group's quest that may not come first now, `later`, when the
+-- player opted into Only first in a group). Nearest: always strictly by nearest
+-- travel time (placed quests before unplaced; no group or continent tiers);
+-- after the first, each next one nearest the last one's place. Most XP a
+-- minute: XP over the walk and the work left. Balanced: Order.BALANCED's score;
+-- after the first, each next one scored from the last one's place. A pinned
+-- quest first; the first of the last plan stays first unless another beats it
+-- clearly (`last`).
 function Order.Sort(rows, rule, pin, last, dist)
 	if rule == "balanced" then balanced(rows, dist) end
 	local minTravel = {}
@@ -378,7 +379,7 @@ function Order.Stops(rows, dist)
 			if open(r) then
 				for j = i + 1, #rows do
 					local o = rows[j]
-					if not used[j] and open(o) and o.tier == r.tier and shares(r, o, Y, dist) and shares(o, r, Y, dist) then
+					if not used[j] and open(o) and o.tier == r.tier and o.group == r.group and shares(r, o, Y, dist) and shares(o, r, Y, dist) then
 						used[j] = true
 						stop[#stop + 1] = o
 					end

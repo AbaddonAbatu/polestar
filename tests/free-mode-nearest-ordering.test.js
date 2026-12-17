@@ -1,9 +1,9 @@
 'use strict';
 // Free mode ordering fixes (Polestar_FreeMode/Free.lua, Order.lua):
-// 1. Nearest first always orders strictly by nearest travel time (no hard/group/continent tier demotions
+// 1. Nearest first always orders strictly by nearest travel time (no level, group, or continent tier demotions
 //    and no nearby-cluster or ready score bonus overriding a closer quest).
-// 2. Finished quests ready to hand in are never flagged as "hard" for being 3+ levels above the player
-//    (in Balanced, XP, or Nearest).
+// 2. Neither open quests nor finished hand-ins 3+ levels above the player are withheld as "hard" in any order
+//    (Balanced, Most XP, or Nearest), and group/dungeon quests default to Order normally.
 // 3. Free mode queries Nav.EstimateTravel unbudgeted so a full quest log never mixes real flight/zeppelin/mount
 //    times with unmounted straight-line fallback mid-plan.
 // 4. Balanced and Most XP detect cross-continent quests by continent rather than travel >= 3600, so a fast
@@ -79,8 +79,8 @@ ${script}`,
 	}).emitted;
 }
 
-test('finished hand-ins 3+ levels above the player are never demoted as hard in Balanced or Nearest', () => {
-	const [bal, near] = run(`
+test('quests 3+ levels above the player (open or finished) are not withheld in Balanced, XP, or Nearest', () => {
+	const [balReady, nearReady, balOpen, xpOpen] = run(`
 w.accept(7501, { { text = "Report signed: 1/1", required = 1, fulfilled = 1 } }, "High Report")
 w.progress(7501, 1, 1)
 w.accept(7002, { { text = "Boar Tusk: 0/4", required = 4, type = "item" } }, "Boar Hunt")
@@ -89,14 +89,26 @@ Polestar.Set("free.pick", "balanced")
 assert(F.Start())
 stub.advance(1)
 local balRows = F.Route()
-emit({ titles = titles(), hard = balRows[1].hard or false, tier = balRows[1].tier })
+emit({ titles = titles(), tier = balRows[1].tier })
 Polestar.Set("free.pick", "near")
 stub.advance(1)
-emit({ titles = titles() })`);
-	assert.equal(bal.titles[0], 'High Report', bal.titles.join(' | '));
-	assert.equal(bal.hard, false, 'ready hand-in must not be flagged hard');
-	assert.equal(bal.tier, 0, 'ready hand-in stays in tier 0');
-	assert.equal(near.titles[0], 'High Report', near.titles.join(' | '));
+emit({ titles = titles() })
+-- Open quest 6 levels above (7004 Ogre Menace, 40 yd away, 3,000 XP) is not withheld behind Boar Hunt (400 yd).
+w.abandon(7501)
+w.accept(7004, { { text = "Highland Ogre slain: 0/3", required = 3 } }, "Ogre Menace")
+Polestar.Set("free.pick", "balanced")
+stub.advance(1)
+emit({ titles = titles(), tier = F.Route()[1].tier })
+Polestar.Set("free.pick", "xp")
+stub.advance(1)
+emit({ titles = titles(), tier = F.Route()[1].tier })`);
+	assert.equal(balReady.titles[0], 'High Report', balReady.titles.join(' | '));
+	assert.equal(balReady.tier, 0, 'ready hand-in stays in tier 0');
+	assert.equal(nearReady.titles[0], 'High Report', nearReady.titles.join(' | '));
+	assert.equal(balOpen.titles[0], 'Ogre Menace', balOpen.titles.join(' | '));
+	assert.equal(balOpen.tier, 0, 'open higher-level quest stays in tier 0 in Balanced');
+	assert.equal(xpOpen.titles[0], 'Ogre Menace', xpOpen.titles.join(' | '));
+	assert.equal(xpOpen.tier, 0, 'open higher-level quest stays in tier 0 in Most XP');
 });
 
 test('Nearest first always puts the nearest quest first regardless of level, group tag, or nearby bonus', () => {
@@ -198,7 +210,7 @@ Polestar.Set("free.pick", "near")
 stub.advance(1)
 emit({ titles = titles() })`);
 	assert.equal(bal.titles[0], 'Boar Hunt', `Balanced keeps same-continent ahead of overseas: ${bal.titles.join(' | ')}`);
-	assert.deepEqual(bal.tiers, [0, 2, 2], 'overseas quests land in tier 2 despite 180 s zeppelin estimate');
+	assert.deepEqual(bal.tiers, [0, 1, 1], 'overseas quests land in tier 1 despite 180 s zeppelin estimate');
 	assert.equal(xp.titles[0], 'Boar Hunt', `XP keeps same-continent ahead of overseas: ${xp.titles.join(' | ')}`);
 	assert.deepEqual(near.titles, ['Overseas Dispatch', 'Farther Harbor', 'Boar Hunt'],
 		'Nearest takes the genuinely faster 180 s zeppelin first, then chains into its overseas neighbour');

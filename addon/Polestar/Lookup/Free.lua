@@ -38,9 +38,9 @@ ns.RegisterDefaults("free", {
 	hints = true, -- with no quest in the log to lead to, the zone with the most quests for your level first
 	details = true, -- the XP of each hand-in and a collect's low drop rate on its line
 	sound = true, -- the quest log's open and close sounds as the mode turns on and off (Polestar_FreeMode/Free.lua)
-	-- Dungeon, raid and group quests: "party" (first only while a party member has it too, else after the
-	-- quests one player does) or "normal" (ordered as any other)
-	group = "party",
+	-- Dungeon, raid and group quests: "normal" (the default: ordered as any other) or "party" (first only while a
+	-- party member has it too, else after the quests one player does)
+	group = "normal",
 })
 
 -- The orders, in the order the window's switch steps through them.
