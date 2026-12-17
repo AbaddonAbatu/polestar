@@ -345,7 +345,7 @@ local function itemSpot(itemId, from, inside, direct, need)
 	need = math.max(1, tonumber(need) or 1)
 	local pLevel = Lookup.PlayerInfo and Lookup.PlayerInfo().level or 1
 	-- best[1]: the best placed source that needs no group; best[2]: the best of all.
-	local best, placed, placedChance, placedName = {}, nil, nil, nil
+	local best, placed, placedChance, placedName, placedId, placedKind = {}, nil, nil, nil, nil, nil
 	local noRare = rareGivesWay(item)
 	for _, src in ipairs(item.sources or {}) do
 		local rec, kind, id
@@ -372,7 +372,7 @@ local function itemSpot(itemId, from, inside, direct, need)
 			end
 		elseif kind and inside and not best[2] and (src.chance == nil or chance >= INSIDE_CHANCE) and (not placed or chance > placedChance) then
 			local p = inside(kind, id)
-			if p then placed, placedChance, placedName = p, chance, (rec and rec.name) or (C.Name(kind, id)) end
+			if p then placed, placedChance, placedName, placedId, placedKind = p, chance, (rec and rec.name) or (C.Name(kind, id)), id, kind end
 		end
 	end
 	local b = best[1] or best[2]
@@ -380,7 +380,8 @@ local function itemSpot(itemId, from, inside, direct, need)
 		local s = direct and b.spawn or Lookup.Nearest(b.rec.spawns, from, direct)
 		return s, nil, b.rec.spawns, b.kind == "npc" and b.rec or nil, b.id, b.kind
 	end
-	return placed, placedName
+	if placed then return placed, placedName, nil, nil, placedId, placedKind end
+	return nil
 end
 
 -- The nearest seller of an item, of those this character may deal with
@@ -441,6 +442,16 @@ local function itemFrom(goal, itemId, chosenId, chosenKind)
 		end
 	end
 	if #solo > 0 then located = solo end
+	-- An item dropped only inside an instance has no outdoor spawns, so keep the
+	-- instance dropper or object chosen by itemSpot (#5764).
+	if #located == 0 and chosenId and chosenKind then
+		local r = chosenKind == "npc" and C.Npc(chosenId) or chosenKind == "object" and C.Object(chosenId)
+		local name = (r and r.name) or (C.Name and C.Name(chosenKind, chosenId))
+		if name then
+			local rec = r and r.name and r or { name = name, rare = r and r.rare, elite = r and r.elite, boss = r and r.boss, faction = r and r.faction }
+			located[1] = { kind = chosenKind, id = chosenId, rec = rec, chance = 0 }
+		end
+	end
 	if #located == 0 then return goal end
 	table.sort(located, function(a, b)
 		if a.chance ~= b.chance then return a.chance > b.chance end
@@ -1026,7 +1037,7 @@ local function questStep(q, from, isTarget, opts)
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
 			local s, source, spawns, dropper, spotId, spotKind = itemSpot(o.id, here, inside, direct, count)
-			if source then mark(s, name) end
+			if source then mark(s, type(source) == "string" and source ~= "" and source or name) end
 			-- Made from an item the quest needs (the Codex's madeFrom), with no
 			-- place of its own: where that one comes from, so the arrow leaves
 			-- the giver (#4148: the Filled Egg of Hakkar, filled with the Essence
@@ -1035,7 +1046,7 @@ local function questStep(q, from, isTarget, opts)
 				local fromName = (C.Name("item", from)) or itemName(from)
 				s, source, spawns, dropper, spotId, spotKind = itemSpot(from, here, inside, direct, count)
 				if s then spotId, spotKind = nil, nil end
-				if source then mark(s, fromName) end
+				if source then mark(s, type(source) == "string" and source ~= "" and source or fromName) end
 				if s then break end
 			end
 			-- Sold, with nothing that drops or holds it placed: bought from the
