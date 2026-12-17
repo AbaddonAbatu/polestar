@@ -47,6 +47,26 @@ const {
 	forRace,
 } = require('./helpers/guides-reported');
 
+test('the shared Winter Veil route picks up both nearby chains for the character’s faction before the lore trip', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil/feast-of-winter-veil.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
+	const quests = new Set([7025, 7042, 8762, 7062, 6962, 6963, 8746, 6964]);
+	for (const [faction, cookies, greench, metzen, reason] of [
+		['Alliance', 7025, 7042, 8762, 7062],
+		['Horde', 6962, 6963, 8746, 6964],
+	]) {
+		const own = accepts.filter(({ goal }) => quests.has(goal.quest) && goal.only.factions.includes(faction));
+		assert.deepEqual(own.map(({ goal }) => goal.quest), [cookies, greench, metzen, reason], faction);
+		for (const [quest, level] of [[greench, 30], [metzen, 40]]) {
+			const { step } = own.find(({ goal }) => goal.quest === quest);
+			assert.ok(step.when.some((condition) => condition.k === 'level' && condition.op === '>=' && condition.n === level), `${faction}: ${quest} requires level ${level}`);
+		}
+	}
+});
+
 test('Forever follow-ups are taken only once the quests before them are handed in', { skip }, () => {
 	for (const [guide, quest, after, optional] of [
 		[MULGORE, 99081, [99079]],
@@ -1037,5 +1057,22 @@ test('the White Kitten guide stays at an out-of-stock vendor and finishes on acq
 		assert.deepEqual(result, { empty: step, bought: false, learned: false }, faction);
 		const known = engineRun(guide, who, { before: 'w.learnSpell(10679)', script: 'emit({ live = E.GetLiveStep() or false })' });
 		assert.equal(known.live, false, `${faction}: a player who already knows the pet`);
+	}
+});
+
+// Alan's report (#6652): Deathstalker Mortis offers no Cut Arathor Supply Lines, and Sergeant Maclear, the Alliance
+// counterpart, no Arathi Basin Resources!: players' recordings show none of them offered in any bracket, while
+// Dwire and Oslight beside them offer theirs.
+test('no guide sends anyone to Mortis or Maclear for a one-mark quest; Arathi Basin keeps the other two (#6652)', { skip }, () => {
+	const list = goals('forever/reputation/arathi-basin.guide');
+	for (const quest of [8123, 8080]) {
+		assert.deepEqual(list.filter(({ goal }) => goal.quest === quest).map(({ goal }) => goal.t), [], `quest ${quest}`);
+	}
+	for (const quest of [8105, 8395, 8120, 8438]) {
+		for (const t of ['accept', 'turnin']) assert.ok(list.some(({ goal }) => goal.t === t && goal.quest === quest), `${t} ${quest}`);
+	}
+	const never = /^\s*(accept|turnin) (8080|8154|8155|8156|8297|8123|8160|8161|8162|8299)\b/m;
+	for (const guide of allGuides()) {
+		assert.doesNotMatch(fs.readFileSync(path.join(OFFICIAL_DIR, guide), 'utf8'), never, guide);
 	}
 });

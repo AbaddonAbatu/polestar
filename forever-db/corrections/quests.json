@@ -13588,7 +13588,21 @@
 	"93044": {
 		"set": {
 			"minLevel": 35,
-			"races": null
+			"races": null,
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 253713,
+					"count": 1,
+					"text": "Speak with Mulara"
+				},
+				{
+					"type": "item",
+					"id": 255878,
+					"count": 3,
+					"text": "Tear of Theradras"
+				}
+			]
 		},
 		"source": [
 			{ "kind": "eg", "ref": "players' caches (EG Link), server quest data on build 1.60.1.70959: minLevel 35" },
@@ -13600,9 +13614,17 @@
 			{
 				"kind": "questie",
 				"ref": "QuestieDB generated Forever base, requiredRaces: 0 (every race, its reviewed assumption reviewed_shared_races) in 1.0.10 to 1.0.13, ALL_HORDE in 1.0.14"
+			},
+			{
+				"kind": "recording",
+				"ref": "data/recorded/quests.json (builds 70938, 70959): quest 93044 lists monster/talk credit on line 1 and Tear of Theradras (255878) x3 on line 2"
+			},
+			{
+				"kind": "eg",
+				"ref": "EG Link live client data, Efficient Games (efficient.games), CC BY 4.0: objective 1 Speak with Mulara (credit 254930 / NPC 253713), objective 2 Tear of Theradras (255878) x3"
 			}
 		],
-		"note": "A Cleansing Cry has no race limit: Forever's server sets no race limit (players' caches). QuestieDB 1.0.14 narrowed it to the Horde races (up to 1.0.13: no race limit), which closed it to the Alliance races. Players can take A Cleansing Cry (93044) only from level 35 on Forever; the data had 30."
+		"note": "A Cleansing Cry has no race limit: Forever's server sets no race limit (players' caches). QuestieDB 1.0.14 narrowed it to the Horde races (up to 1.0.13: no race limit), which closed it to the Alliance races. Players can take A Cleansing Cry (93044) only from level 35 on Forever; the data had 30. Its first objective is speaking with Mulara (253713) and its second is collecting 3 Tears of Theradras (255878); the merged data dropped line 1 and shifted the Tears to line 1."
 	},
 	"93045": {
 		"set": {
@@ -24656,5 +24678,45 @@
 			{ "kind": "recording", "ref": "players' in-game recordings: every character below Neutral with Timbermaw Hold met the Blackmaw furbolgs at Ursolan hostile; only Neutral characters were offered Encroaching Corruption by Furze" }
 		],
 		"note": "Furze at Ursolan offers Encroaching Corruption (86799) only once the character has reached Neutral with Timbermaw Hold (#6383)."
+	},
+	"8162": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8162, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 20), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8161": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8161, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 30), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8160": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8160, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 40), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8123": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8123, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"},{"kind": "in-game-check", "ref": "#6652: Deathstalker Mortis did not offer Cut Arathor Supply Lines to a level 60 Undead Warlock standing by them"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 50), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8299": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8299, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 60), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8155": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8155, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 20), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8156": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8156, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 30), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8154": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8154, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 40), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8080": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8080, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 50), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8297": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8297, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 60), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"96246": {
+		"set": {
+			"objectives": [{ "type": "item", "id": 273050, "count": 5, "text": "Blackmaw Pouch" }],
+			"direct": true
+		},
+		"source": [
+			{ "kind": "eg", "ref": "EG Link live client data, build 1.60.1.71427: the server's quest record for 96246 has questType 0 and one objective, item 273050 x5" }
+		],
+		"note": "The second Blackmaw Pouches (96246, Ekkal at the Ruins of Eldarath in Azshara, after 97327) is handed in at one talk for 5 more Blackmaw Pouches and never enters the log. The merged data had no count (read as 1) and no direct flag, so Blackmaw Hold's hand-in guide had players accept it with the pouches 97327 had just taken (#6631)."
 	}
 }
