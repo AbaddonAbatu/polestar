@@ -1586,6 +1586,18 @@ test('Challenge of the Desert Wolf (95753) is skipped rather than included in ro
 	assert.equal(skipped.issue, '#6560');
 });
 
+// #5709 (Sagar): Screecher Spirits (3520) requires killing Vale Screechers (5307) or Rogue Vale Screechers (5308)
+// and using Yeh'kinya's Bramble on their corpse to summon Screecher Spirit (8612).
+test('Screecher Spirits (3520) ties Vale Screecher (5307) and Rogue Vale Screecher (5308) to Screecher Spirit (8612) via raises (#5709)', () => {
+	const m = require('../data/mechanics-public.json').quests[3520];
+	assert.ok(m && Array.isArray(m.steps), '3520 mechanics steps present');
+	const raisers = m.steps
+		.filter((s) => s.action === 'kill' && s.raises?.type === 'npc' && s.raises?.id === 8612)
+		.map((s) => s.target?.id)
+		.sort((a, b) => a - b);
+	assert.deepEqual(raisers, [5307, 5308]);
+});
+
 // #6722: Winter Frontier Fishery (Horde 91610 at Kurll in Valormok, Alliance twin 89228 at Berdun Cliffbrew in
 // Talrendis Point) requires Apprentice Fishing (skill 356, rank 1); without this gate, QuestDB and Lookup offered
 // both quests to characters who had not learned Fishing.
