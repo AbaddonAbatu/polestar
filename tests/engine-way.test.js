@@ -138,6 +138,7 @@ test('an apparently finished guide resumes on picking a way from its last shared
 
 test('skipping the way choice and finishing the last shared step keeps the guide open as SkippedOut (#6706)', () => {
 	const guide = [
+		'category Professions',
 		'kind profession',
 		'step Choose how you get your ingredients',
 		'  way meat "Cook what you kill" item 769 either',
