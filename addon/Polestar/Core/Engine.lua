@@ -5162,8 +5162,9 @@ function Engine.IsSethomeInnkeeper(goal, npc)
 end
 
 -- Goals whose live condition can stop holding after the step is passed
--- (leaving the zone, rebinding, selling the items, walking away). Their done
--- state is stored once the route moves past them, so the guide never jumps
+-- (leaving the zone, rebinding, selling the items, spending money or a
+-- currency, losing a PvP rank, walking away). Their done state is stored once
+-- the route moves past them, so the guide never jumps
 -- back; quest goals stay live on purpose (abandoning reopens the step once
 -- the player says to go back for it: Own.holdLost), but an `abandon` is
 -- kept, or taking the quest again would reopen it.
@@ -5171,7 +5172,7 @@ local function latchable(goal)
 	local t = goal.t
 	return t == "goto" or t == "explore" or t == "die" or t == "sethome" or t == "hearth" or t == "fly" or t == "getfp" or t == "enter"
 		or t == "buy" or t == "auction" or (t == "collect" and (not goal.quest or Own.bagCollect(goal))) or (t == "craft" and craftMode(goal) == "count")
-		or (t == "train" and goal.class == true) or t == "money" or t == "destroy" or t == "wait" or t == "abandon"
+		or (t == "train" and goal.class == true) or t == "money" or t == "currency" or t == "pvprank" or t == "destroy" or t == "wait" or t == "abandon"
 		or t == "buff" or t == "equip" or t == "deposit"
 end
 

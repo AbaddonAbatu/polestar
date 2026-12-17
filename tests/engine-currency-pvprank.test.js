@@ -26,6 +26,20 @@ test('currency shortfall updates until the linked item is acquired, then stays c
 	assert.equal(continued.live, 2);
 });
 
+test('a passed step keeps its currency and rank goals after the balance is spent or the rank drops', () => {
+	const [passed, spent] = playGuide(
+		['step Earn', '  currency 1792 7000 "Honor Points" for item 123', '  pvprank 4', 'step Buy', '  task "Buy and use the item"'],
+		`w.setPvpRank(4)
+		w.setCurrency(1792, 7000, "Honor Points")
+		snap()
+		w.setCurrency(1792, 0, "Honor Points")
+		w.setPvpRank(3)
+		snap()`,
+	);
+	assert.equal(passed.live, 2);
+	assert.deepEqual([spent.live, statuses(spent, 1)], [2, ['done', 'done']]);
+});
+
 test('PvP-rank goals report the current rank and predicates update live', () => {
 	const [none, progress, complete, conditions] = playGuide(
 		['step Reach rank', '  pvprank 4', 'step Continue', '  task "Continue"', 'step Currency gate', '  when currency 1792 >= 7000', '  task "Currency"', 'step Rank gate', '  when pvprank>=4', '  task "Rank"'],
@@ -107,7 +121,7 @@ test('the renown-level event refreshes an open rank goal', () => {
 
 test('maximum rank does not invent a next-rank threshold', () => {
 	const [maxRank] = playGuide(
-		['step Reach rank', '  pvprank 14'],
+		['step Reach rank', '  pvprank 14', '  task "Stay on this step"'],
 		`w.setPvpProgression({ rank = 14, rankPoints = 50, rankPointsThreshold = 900, maxLevel = 14, weeklyRankCeiling = 14, weeklyCapped = true, rankBase = 10000 })
 		stub.advance(0.5)
 		local goal = E.GetStepView(1).goals[1]

@@ -1074,8 +1074,9 @@ as final.
 currencyName = "<name>", forItem = <itemId> }`. `forItem` is optional. The
 goal follows the current balance until the linked item is acquired; after
 acquisition it stays complete even if the player spends the currency. Without
-`forItem`, the balance stays live throughout. If the client cannot provide a
-readable balance, the goal is a manual check-off.
+`forItem`, the balance stays live until the route moves past the step; a
+passed step keeps a `currency` or `pvprank` goal done. If the client cannot
+provide a readable balance, the goal is a manual check-off.
 
 `pvprank` goal: `{ t = "pvprank", pvpRank = <rank> }`, where the target is
 1-14 (current rank 0 is valid progress). The guide window shows progress
