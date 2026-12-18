@@ -177,8 +177,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, o Baluarte) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, {area:813}) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -270,4 +270,5 @@ return {
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "O fantasma de {npc:16016} espera na ponte diante do portão principal de {area:2279}, no extremo norte de {zone:1423}. Use {item:22115} ali para vê-lo.",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} termina {item:21986}: plante-o no Ringue da Lei em {area:1584}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "O fantasma de {npc:16033} fica na saliência diante do portal de {area:1583}, no alto, dentro de {area:254}: use o Revelador de Fantasmas ali. {quest:8961} pede {item:21987} ({npc:9017} em {area:1584}), {item:21988} ({npc:9816} no Pico da Rocha Negra Superior), {item:21989} ({npc:15206} em {zone:1451}) e {item:22014} da facção {faction:529}.",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, o Baluarte) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
 }

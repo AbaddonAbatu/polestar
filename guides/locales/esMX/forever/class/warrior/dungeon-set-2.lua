@@ -178,8 +178,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "{item:12846}, mientras peleas contra la Plaga",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Lo venden los intendentes de {object:2160} ({area:2268}, {area:3197}, el Baluarte): 133 de oro 33 de plata, menos con tu descuento por reputación.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "Lo venden los intendentes de {object:2160} ({area:2268}, {area:3197}, {area:813}): 133 de oro 33 de plata, menos con tu descuento por reputación.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -269,4 +269,5 @@ return {
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} termina {item:21986}: plántalo en el Anillo de la Ley en {area:1584}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}, and only the Ghost Revealer shows him. {quest:8961} needs the {item:21987} ({npc:9017}, {area:1584}), the {item:21988} ({npc:9816}, Upper Blackrock Spire), the {item:21989} (the {npc:15206}, {zone:1451}) and a {item:22014} from the {faction:529}."] = "El fantasma de {npc:16033} está en la cornisa frente al portal de {area:1583}, en lo alto dentro de {area:254}, y solo el Revelador de fantasmas lo muestra. {quest:8961} necesita {item:21987} ({npc:9017}, {area:1584}), {item:21988} ({npc:9816}, Cumbre de Roca Negra Superior), {item:21989} ({npc:15206}, {zone:1451}) y {item:22014} de {faction:529}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "El fantasma de {npc:16033} está en la cornisa frente al portal de {area:1583}, en lo alto dentro de {area:254}: usa ahí el Revelador de fantasmas. {quest:8961} pide {item:21987} ({npc:9017} en {area:1584}), {item:21988} ({npc:9816} en Cumbre de Roca Negra Superior), {item:21989} ({npc:15206} en {zone:1451}) y {item:22014} de {faction:529}.",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Lo venden los intendentes de {object:2160} ({area:2268}, {area:3197}, el Baluarte): 133 de oro 33 de plata, menos con tu descuento por reputación.",
 }

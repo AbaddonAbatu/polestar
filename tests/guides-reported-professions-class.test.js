@@ -482,11 +482,18 @@ test('class guides: every step waits on its own level for mobs and quests at mos
 			for (const goal of step.goals) if (goal.quest && timedAt[goal.quest] && goal.t !== 'accept') own = Math.max(own, timedAt[goal.quest]);
 			for (const goal of step.goals) {
 				const q = goal.quest && refData().quests[goal.quest];
-				if (goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
-				if (q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				// Dungeon Set 2 (#6345): every Tier 0.5 quest is stamped level 60 with minLevel 58,
+				// but the opening solo chain (samples, ash, Ectoplasm ghosts 54-59) is genuinely
+				// playable at 58; line 494 still checks actual outdoor mobs are <= own + 1 (so
+				// Magma Lord Bokk, level 60, still requires 59).
+				const t05Solo58 = G.endsWith('/dungeon-set-2.guide') && q && q.level === 60 && (q.minLevel || 60) <= own && own >= 58;
+				if (!t05Solo58 && goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				if (!t05Solo58 && q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
 				const item = goal.t === 'collect' ? refData().items[goal.item] : null;
+				// Capital trade-in of a BoE Dungeon Set 1 bracer at Deliana/Mokvar is not an outdoor mob fight.
+				const t0TradeIn = t05Solo58 && goal.t === 'collect' && step.title.includes('A Supernatural Device');
 				// Droppers with a real chance (1% or more): a quest giver "drops" the item he hands out.
-				const droppers = item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
+				const droppers = !t0TradeIn && item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
 				// A kill objective on a side's own NPC is a heal or a talk (the priest robes' wounded guards); raid bosses
 				// (63, the game's boss sentinel) and anything at the level cap are past what a hold can wait for.
 				const friend = goal.t === 'kill' && refData().npcs[goal.npc] && refData().npcs[goal.npc].faction;
@@ -1564,6 +1571,41 @@ test('#5213: Fishing and Cooking guides do not route to Gizelton Caravan vendors
 	}
 });
 
+test('#6315: Dungeon Set 2 points missing armor pieces to their dungeon and finished exchanges to the quest giver', { skip }, () => {
+	const entrances = require('../data/codex/entrances.json').entrances;
+	const door = (key) => entrances.find((e) => e.key === key);
+	const stratholme = door('stratholme');
+	// The item droppers are in forever-db/data/item_source.jsonl. Where several dungeons
+	// drop a tradeable piece, the guide tip's first dungeon is the farming destination.
+	// For Stratholme, entrances.json assigns the dropper to the live or undead wing.
+	const destinations = new Map();
+	const groups = [
+		[door('scholomance'), [16667, 16677, 16684, 16686, 16689, 16693, 16698, 16701, 16705, 16707, 16710, 16711, 16716, 16720, 16722, 16727, 16731, 16734]],
+		[door('blackrock-spire'), [16666, 16669, 16670, 16672, 16673, 16674, 16676, 16679, 16680, 16681, 16683, 16688, 16690, 16695, 16696, 16700, 16703, 16706, 16712, 16713, 16715, 16718, 16721, 16726, 16729, 16730, 16733, 16735]],
+		[stratholme.doors.find((d) => d.wing === 'live'), [16682, 16685, 16692, 16697, 16708, 16717, 16724, 16725, 16736]],
+		[stratholme.doors.find((d) => d.wing === 'undead'), [16668, 16671, 16675, 16678, 16687, 16691, 16694, 16699, 16702, 16704, 16709, 16714, 16719, 16723, 16728, 16732, 16737]],
+	];
+	for (const [entrance, items] of groups) {
+		for (const item of items) destinations.set(item, entrance);
+	}
+	const atDoor = (g, e) => g.map === e.map && g.x === e.x && g.y === e.y && g.f !== 'e';
+	const guides = allGuides().filter((file) => file.endsWith('/dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const pieces = goals(file).filter(({ goal }) => goal.t === 'collect' && destinations.has(goal.item));
+		assert.equal(pieces.length, 16, file + ' has eight pieces on each side');
+		for (const { goal, step } of pieces) {
+			const msg = file + ': ' + goal.itemName + ' for ' + goal.quest;
+			assert.ok(atDoor(goal, destinations.get(goal.item)), msg);
+			const handin = step.goals.find((g) => g.t === 'turnin' && g.quest === goal.quest);
+			const alliance = step.only.factions.includes('Alliance');
+			assert.ok(handin, msg + ' has a hand-in');
+			assert.deepEqual([handin.map, handin.npc, handin.x, handin.y],
+				alliance ? [1455, 230319, 43.6, 52.7] : [1454, 230317, 34.7, 38.1], msg + ' returns to its quest giver');
+		}
+	}
+});
+
 // #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
 // Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the
 // gate. Point Lorekeeper Lydros at the Dire Maul North portal (62.5, 24.9) and Hydrospawn at the East portal (64.8, 30.0).
@@ -1580,4 +1622,17 @@ test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul court
 	assert.deepEqual([accept.x, accept.y], [62.5, 24.9]);
 	assert.deepEqual([collect.x, collect.y], [64.8, 30.0]);
 	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
+});
+
+// #6536 (Ceaser, 5.0.1 Beta): "doesn't say which dire maul to go into". The arrow leads to the North portal
+// (#6299); the tip must name that wing first and not offer the West wing as a way in without the Crescent Key.
+test('forever/class/mage/arcane-refreshment.guide: says which Dire Maul wing to enter for Lydros (#6536)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/mage/arcane-refreshment.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const step = ast.steps.find((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 7463));
+	const tip = [step.note, step.tip].flat().filter(Boolean).join(' ');
+	assert.match(tip, /Go in by the North wing/);
+	assert.match(tip, /West wing[^.]*needs the key/);
 });

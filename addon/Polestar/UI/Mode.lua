@@ -1,4 +1,4 @@
--- Mode comparison cards (Full Mode vs Lite Mode): shared by first-launch
+-- Mode choice cards (Full Mode vs Lite Mode): shared by first-launch
 -- Install (UI/Welcome.lua) and Settings (Setup > General, Polestar_Options).
 -- Two side-by-side interactive cards (stacked on narrow widths) with a
 -- night-sky miniature art stage, radio indicator, status chip, tagline and a
@@ -105,6 +105,7 @@ local function buildFullArt(stage)
 	art.Glow:SetSize(76, 76)
 	art.Emblem = W.Tex(art, "ARTWORK", "emblem", "accent")
 	art.Emblem:SetSize(28, 28)
+	if W.SeasonalHat then art.Emblem.Hat = W.SeasonalHat(art, art.Emblem, 28) end
 	art.Badges = {}
 	for i, b in ipairs(FULL_BADGES) do
 		local pill = CreateFrame("Frame", nil, art)
@@ -461,6 +462,9 @@ function Mode.Create(parent, opts)
 		return y
 	end
 
+	host:SetScript("OnShow", function(self)
+		if Theme.RetextOnce then Theme.RetextOnce(self) end
+	end)
 	W.Painter(host, function(self) self:Refresh() end)
 	return host
 end

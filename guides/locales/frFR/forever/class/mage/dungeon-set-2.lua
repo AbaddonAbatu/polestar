@@ -177,8 +177,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, le Rempart) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, {area:813}) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -273,4 +273,5 @@ return {
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "Le fantôme de {npc:16033} se tient sur la corniche devant le portail de {area:1583}, tout en haut de {area:254} : utilisez le Révélateur de fantômes à cet endroit. {quest:8961} demande le {item:21987} ({npc:9017} à {area:1584}), le {item:21988} ({npc:9816} au sommet du pic Rochenoire), le {item:21989} (le {npc:15206} en {zone:1451}) et un {item:22014} de l'{faction:529}.",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317} : Le meilleur pour la fin",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319} : Le meilleur pour la fin",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, le Rempart) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
 }

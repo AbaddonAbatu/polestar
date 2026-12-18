@@ -67,6 +67,13 @@ test('Of Lost Honor says the symbol lies on the lake floor and is clicked, not d
 	assert.match(step.fact, /click it/);
 });
 
+test("Scarlet Subterfuge applies the disguise through Myranda's gossip option", () => {
+	const [step] = require('../data/mechanics-public.json').quests[5862].steps;
+	assert.deepEqual([step.n, step.action, step.target.type, step.target.id], [1, 'talk', 'npc', 11872]);
+	assert.match(step.fact, /gossip option/);
+	assert.match(step.fact, /Scarlet Illusion/);
+});
+
 test('Of Forgotten Memories says the dirt mound calls Mercutio up and that his adds come with him (#6226)', () => {
 	const { steps: [step] } = require('../data/mechanics-public.json').quests[5781];
 	assert.equal(step.action, 'interact');
@@ -680,6 +687,15 @@ test('Ancient Equine Spirit waits for Exorcising Terrordale as well as Collectio
 	const set = (corrections.quests[7643] || {}).set || {};
 	const { all, any } = blockingPrereqs({ id: 7643, start: { npc: [928] }, preAny: [7642], ...set });
 	assert.deepEqual({ all, any }, { all: [7640, 7642], any: [] });
+});
+
+// #6690, #5184: The Work of Grimand Elmore (7641) opens right after Lord Grayson Shadowbreaker (7638/7670) in
+// parallel with Emphasis on Sacrifice (7637), not after Exorcising Terrordale (7640); listing 7640 as its
+// prerequisite caused the engine to mark Exorcising Terrordale as closed once 7641 was taken or completed.
+test('The Work of Grimand Elmore waits for Lord Grayson Shadowbreaker, not Exorcising Terrordale (#6690)', () => {
+	const set = (corrections.quests[7641] || {}).set || {};
+	const { all, any } = blockingPrereqs({ id: 7641, start: { npc: [928] }, preAny: [7640], ...set });
+	assert.deepEqual({ all, any }, { all: [], any: [7638, 7670] });
 });
 
 // Ataxia (#2337): Nerlokh offers Khan Jehn only once his Valley of Bones chain is done, ending with Checking Things Out
@@ -1517,6 +1533,25 @@ test('A Wee Bit O\' Necromancy (84330) chains from Oi! (84318) and explains spaw
 	assert.deepEqual(corrections.quests[84330].set.preAny, [84319]);
 });
 
+// #6724: Orthas's Paladin chain continues from A Wee Bit O' Necromancy (84330) into Send Me On Me Way (84414) and
+// A Thane's Gratitude (84332), and uses Orthas' Favorite Gold Tooth (227687) to summon Orthas across 84318/84319/84330.
+test("Orthas's Paladin chain links 84414 and 84332 to 84318 and records Gold Tooth summons (#6724)", () => {
+	assert.deepEqual(corrections.quests[84414].set.preAny, [84330]);
+	assert.equal(corrections.quests[84414].set.classes, 2);
+	assert.deepEqual(corrections.quests[84332].set.preAny, [84414]);
+	assert.equal(corrections.quests[84332].set.classes, 2);
+	const mp = require('../data/mechanics-public.json').quests;
+	for (const qid of [84318, 84319, 84330]) {
+		assert.ok(
+			mp[qid].params.some((p) => p.kind === 'summon-by-item' && p.item === 227687 && p.npc === 228619),
+			`quest ${qid} declares Orthas' Favorite Gold Tooth (227687) summon`
+		);
+	}
+	assert.ok(mp[84318].steps.some((s) => s.action === 'use-item' && s.item === 227687));
+	assert.ok(mp[84319].steps.some((s) => s.action === 'use-item' && s.item === 227687));
+	assert.ok(mp[84414].steps.some((s) => s.action === 'interact' && s.target.id === 462236));
+});
+
 // #5567 (Traxinder; #5668, #5835, #6209, #6341): Centaur Pariah (13717) patrols the road south of Mannoroc Coven in
 // southern Desolace (around 42,84 to 52,87, spawn 50.4,86.6, median 46.7,86.7); players arriving at one end think he
 // is missing, so The Pariah's Instructions (7067) carries an accept patrol note on his step.
@@ -1531,6 +1566,78 @@ test("Centaur Pariah (13717) carries a patrol note on The Pariah's Instructions 
 	assert.match(step.fact, /Mannoroc Coven/);
 });
 
+// #6408: More Al'Aketh Ears (93459) pays 200 Nightclaw Druids (2758) reputation per repeatable five-ear turn-in,
+// not 1000 (which is only the one-time Mercy Falls on Deaf Ears, 93165).
+test('More Al\'Aketh Ears (93459) rewards 200 Nightclaw Druids reputation (#6408)', () => {
+	const rep = corrections.quests[93459]?.set?.rewards?.rep;
+	assert.deepEqual(rep, [{ faction: 2758, count: 200 }]);
+});
+
+test('Blacksmith weapon mastery quests (5305-5307) require Weaponsmith (9787) and no competing mastery (#5921)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	const expected = {
+		5305: [17039, 17041],
+		5306: [17039, 17040],
+		5307: [17040, 17041],
+	};
+	for (const [id, exclSpells] of Object.entries(expected)) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.reqSpell, 9787);
+		assert.deepEqual(set.exclSpells, exclSpells);
+		const built = mergeCodex({ forever: { quests: { [id]: { id: Number(id), title: `Q${id}`, ...set } } } }).quests[id];
+		assert.equal(built.reqSpell, 9787);
+		assert.deepEqual(built.exclSpells, exclSpells);
+	}
+});
+
 test('Chunk of Boar Meat (769) includes Mature Paletusk (255851) (#6241)', () => {
 	assert.ok(corrections.items[769].addDrops.npc.includes(255851));
+});
+
+// #5998: Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792)
+// (forever-db quest_prereq.jsonl mode all); setting preAny: [86777] dropped Thinning Their Forces in Lookup.
+test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998)', () => {
+	assert.deepEqual(corrections.quests[86797].set.pre, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAll, [86777, 86792]);
+	assert.deepEqual(corrections.quests[86797].set.preAny, []);
+});
+
+// #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
+// it must not be forced into the general Alliance Tanaris leveling route.
+test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
+	const rf = require('../data/route-fixes.json');
+	assert.ok(!rf.overrides.include.some((e) => e.q === 95753), '95753 removed from overrides.include');
+	const skipped = rf.overrides.skip.find((e) => e.q === 95753);
+	assert.ok(skipped, '95753 added to overrides.skip');
+	assert.equal(skipped.faction, 'Alliance');
+	assert.equal(skipped.issue, '#6560');
+});
+
+// #5709 (Sagar): Screecher Spirits (3520) requires killing Vale Screechers (5307) or Rogue Vale Screechers (5308)
+// and using Yeh'kinya's Bramble on their corpse to summon Screecher Spirit (8612).
+test('Screecher Spirits (3520) ties Vale Screecher (5307) and Rogue Vale Screecher (5308) to Screecher Spirit (8612) via raises (#5709)', () => {
+	const m = require('../data/mechanics-public.json').quests[3520];
+	assert.ok(m && Array.isArray(m.steps), '3520 mechanics steps present');
+	const raisers = m.steps
+		.filter((s) => s.action === 'kill' && s.raises?.type === 'npc' && s.raises?.id === 8612)
+		.map((s) => s.target?.id)
+		.sort((a, b) => a - b);
+	assert.deepEqual(raisers, [5307, 5308]);
+});
+
+// #6722: Winter Frontier Fishery (Horde 91610 at Kurll in Valormok, Alliance twin 89228 at Berdun Cliffbrew in
+// Talrendis Point) requires Apprentice Fishing (skill 356, rank 1); without this gate, QuestDB and Lookup offered
+// both quests to characters who had not learned Fishing.
+test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (356, rank 1) (#6722)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	for (const id of [91610, 89228]) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.skill, 356);
+		assert.equal(set.skillLevel, 1);
+		const built = mergeCodex({ forever: { quests: { [id]: { id, title: 'Winter Frontier Fishery', ...set } } } }).quests[id];
+		assert.equal(built.skill, 356);
+		assert.equal(built.skillLevel, 1);
+	}
 });

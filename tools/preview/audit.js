@@ -45,7 +45,7 @@ const os = require('node:os');
 const path = require('node:path');
 const P = require('../commands/preview');
 const fit = require('./fit');
-const { resolve, readTGA } = require('./render');
+const { resolve, readTGA, readBLP } = require('./render');
 const { LuaPool } = require('../lib/luapool');
 const { ROOT } = require('../lib/paths');
 // The Share tab's profile in use and its two states, as the studio draws them.
@@ -245,7 +245,7 @@ const LAYOUTS = { atlas: { id: 'atlas', addon: OWN_SKINS } };
 
 // The guide window's tab styles an audit pass may pick (guideWindow.tabStyle;
 // all but underline are drawn by Polestar/UI/TabStyles).
-const TAB_STYLES = ['underline', 'switcher', 'edge', 'strip'];
+const TAB_STYLES = ['underline', 'switcher', 'edge', 'strip', 'stripRight'];
 
 // PolestarDB as a player who picked `look` (and `layout`, a LAYOUTS entry, and
 // `tabStyle`) has it: the look, the layout, the tab style, the welcome and this
@@ -327,11 +327,12 @@ function tga(name) {
 	if (!tgas.has(name)) {
 		let file = null;
 		const other = /^addon:([\w-]+)\/(.+)$/.exec(name);
-		const sub = /^(Nav|Map)\/([\w-]+)$/.exec(name);
+		const sub = /^(Nav|Map|Zones)\/([\w-]+)$/.exec(name);
+		const isZone = sub && sub[1] === 'Zones';
 		if (other) file = path.join(ROOT, 'addon', other[1], other[2] + '.tga');
-		else if (sub) file = path.join(MEDIA, sub[1], sub[2] + '.tga');
+		else if (sub) file = path.join(MEDIA, sub[1], sub[2] + (isZone ? '.blp' : '.tga'));
 		else if (!/^fid:/.test(name)) file = path.join(MEDIA, 'UI', name + '.tga');
-		tgas.set(name, file && fs.existsSync(file) ? readTGA(file) : null);
+		tgas.set(name, file && fs.existsSync(file) ? (isZone ? readBLP(file) : readTGA(file)) : null);
 	}
 	return tgas.get(name);
 }
@@ -342,7 +343,7 @@ function textureName(p) {
 	if (typeof p === 'number' || /^\d+$/.test(String(p))) return null;
 	const m = /Polestar\\Media\\UI\\([\w-]+)$/.exec(p);
 	if (m) return m[1];
-	const sub = /Polestar\\Media\\(Nav|Map)\\([\w-]+)$/.exec(p);
+	const sub = /Polestar\\Media\\(Nav|Map|Zones)\\([\w-]+)$/.exec(p);
 	if (sub) return `${sub[1]}/${sub[2]}`;
 	const own = /AddOns\\((?!Polestar\\)[\w-]+)\\([\w\\-]+)$/.exec(p);
 	if (own) return `addon:${own[1]}/${own[2].replace(/\\/g, '/')}`;
@@ -648,6 +649,7 @@ async function audit({ looks = LOOKS, surfaces = SURFACES, scales = SCALES, layo
 			const { look, surface, scale } = task;
 			const t0 = Date.now();
 			const r = await run(pool, look, surface, prelude, scale, lay, tabStyle);
+			const renderMs = Date.now() - t0;
 			task.found = r.error ? [{ check: 'shown', where: surface.roots.join(', '), detail: `could not be built: ${r.error}` }] : r.dumps.flatMap((d) => analyze(d, surface, fonts).map((f) => ({ ...f, state: d.extra.state })));
 			// The look itself in use: a look the run fell back from is not checked at all.
 			for (const d of r.dumps || []) {
@@ -657,10 +659,10 @@ async function audit({ looks = LOOKS, surfaces = SURFACES, scales = SCALES, layo
 				if (lay && laid !== lay.id) task.found.push({ check: 'error', where: 'the layout', detail: `${lay.id} did not apply: ${laid || "Polestar's own"} laid the surface out`, state: d.extra.state });
 				// The style picked, wherever the window draws tabs in a style (none in compact mode's underline).
 				const style = d.extra.look && d.extra.look.tabStyle;
-				if (tabStyle && style && style !== tabStyle && !(tabStyle === 'strip' && style === 'edge')) task.found.push({ check: 'error', where: 'the tab style', detail: `${tabStyle} did not apply: the tabs were drawn as ${style}`, state: d.extra.state });
+				if (tabStyle && style && style !== tabStyle && !((tabStyle === 'strip' || tabStyle === 'stripRight') && style === 'edge')) task.found.push({ check: 'error', where: 'the tab style', detail: `${tabStyle} did not apply: the tabs were drawn as ${style}`, state: d.extra.state });
 			}
 			const ms = Date.now() - t0;
-			runs.push({ look: look.id, surface: surface.key, scale, ms });
+			runs.push({ look: look.id, surface: surface.key, scale, layout, tabStyle, ms, renderMs, analysisMs: ms - renderMs });
 			if (onRun) onRun(look, surface, scale, ms);
 		}
 	};
