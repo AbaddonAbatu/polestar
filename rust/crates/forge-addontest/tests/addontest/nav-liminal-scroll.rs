@@ -192,7 +192,7 @@ fn liminal_scroll_ignores_secret_unit_class() {
 		end
 		UnitClass = function() return SECRET, SECRET end
 		known(1)
-		w.items = {}
+		nav.items = {}
 		members = { member("Alice", INN[1], INN[2]) }
 		target(4500, 0)
 		local ok = pcall(Lim.Check)
