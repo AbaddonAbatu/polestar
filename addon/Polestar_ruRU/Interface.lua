@@ -5917,6 +5917,11 @@ L["The way to the goal on the world map and the minimap."] = "Путь к цел
 L["All settings…"] = "Все настройки…"
 L["Auto-accept guide quests"] = "Автопринятие заданий гайда"
 L["Auto turn-in guide quests"] = "Автосдача заданий гайда"
+L["In compact mode"] = "В компактном режиме"
+L["Journey in compact mode"] = "Путь в компактном режиме"
+L["Compact mode leaves this part out; on, it shows there too."] = "Компактный режим скрывает эту часть; если включено, она показывается и там."
+L["Then: line"] = "Строка «Затем:»"
+L["In compact mode the line naming who comes next (Then:) stays under the step."] = "В компактном режиме строка о том, кто следующий («Затем:»), остается под шагом."
 -- L["Party line"] = ""
 -- L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."] = ""
 

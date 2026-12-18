@@ -5933,6 +5933,11 @@ L["The way to the goal on the world map and the minimap."] = "在世界地圖與
 L["All settings…"] = "所有設定…"
 L["Auto-accept guide quests"] = "自動接受指南任務"
 L["Auto turn-in guide quests"] = "自動繳交指南任務"
+L["In compact mode"] = "精簡模式下"
+L["Journey in compact mode"] = "精簡模式下的旅程"
+L["Compact mode leaves this part out; on, it shows there too."] = "精簡模式會隱藏這個部分；開啟後，精簡模式下也會顯示。"
+L["Then: line"] = "「然後：」列"
+L["In compact mode the line naming who comes next (Then:) stays under the step."] = "精簡模式下，提示下一個對象的那一列（然後：）會保留在步驟下方。"
 -- L["Party line"] = ""
 -- L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."] = ""
 

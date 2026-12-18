@@ -5006,6 +5006,11 @@ L["The way to the goal on the world map and the minimap."] = "Dünya haritasınd
 L["All settings…"] = "Tüm ayarlar…"
 L["Auto-accept guide quests"] = "Rehber görevlerini otomatik kabul et"
 L["Auto turn-in guide quests"] = "Rehber görevlerini otomatik teslim et"
+L["In compact mode"] = "Kompakt modda"
+L["Journey in compact mode"] = "Kompakt modda yolculuk"
+L["Compact mode leaves this part out; on, it shows there too."] = "Kompakt mod bu bölümü gizler; açıkken orada da görünür."
+L["Then: line"] = "Sonra: satırı"
+L["In compact mode the line naming who comes next (Then:) stays under the step."] = "Kompakt modda sıradakini söyleyen satır (Sonra:) adımın altında kalır."
 -- L["Party line"] = ""
 -- L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."] = ""
 

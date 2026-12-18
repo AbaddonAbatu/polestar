@@ -5933,6 +5933,11 @@ L["The way to the goal on the world map and the minimap."] = "지도와 미니�
 L["All settings…"] = "모든 설정…"
 L["Auto-accept guide quests"] = "가이드 퀘스트 자동 수락"
 L["Auto turn-in guide quests"] = "가이드 퀘스트 자동 제출"
+L["In compact mode"] = "간략 모드에서"
+L["Journey in compact mode"] = "간략 모드의 여정"
+L["Compact mode leaves this part out; on, it shows there too."] = "간략 모드에서는 이 부분이 빠집니다. 켜면 거기서도 표시됩니다."
+L["Then: line"] = "그다음: 줄"
+L["In compact mode the line naming who comes next (Then:) stays under the step."] = "간략 모드에서 다음 대상을 알려 주는 줄(그다음:)이 단계 아래에 계속 표시됩니다."
 -- L["Party line"] = ""
 -- L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."] = ""
 

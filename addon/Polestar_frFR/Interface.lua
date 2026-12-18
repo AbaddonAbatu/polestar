@@ -5940,6 +5940,11 @@ L["The way to the goal on the world map and the minimap."] = "Le chemin vers l'o
 L["All settings…"] = "Tous les réglages…"
 L["Auto-accept guide quests"] = "Acceptation auto des quêtes du guide"
 L["Auto turn-in guide quests"] = "Rendu auto des quêtes du guide"
+L["In compact mode"] = "En mode compact"
+L["Journey in compact mode"] = "Trajet en mode compact"
+L["Compact mode leaves this part out; on, it shows there too."] = "Le mode compact omet cette partie ; activé, elle s'y affiche aussi."
+L["Then: line"] = "Ligne Ensuite :"
+L["In compact mode the line naming who comes next (Then:) stays under the step."] = "En mode compact, la ligne qui nomme la suite (Ensuite :) reste sous l'étape."
 -- L["Party line"] = ""
 -- L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."] = ""
 
