@@ -246,7 +246,7 @@ end
 local function surfaces()
 	if not ns.Get("nav.routeLines") or ns.Hidden() then return false, false end
 	if Nav and Nav.PinsHiddenWithGuide and Nav.PinsHiddenWithGuide() then return false, false end
-	return (ns.Get("nav.worldPins") and ns.Get("nav.worldRoute") ~= false) and true or false,
+	return ns.Get("nav.worldRoute") ~= false and true or false,
 		(ns.Get("nav.minimapPins") and ns.Get("nav.minimapRoute") ~= false) and true or false
 end
 

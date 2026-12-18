@@ -566,7 +566,7 @@ end
 -- (Media/Map/medallion-<pack>), or "bare" (the default) for the glyphs alone.
 -- "skin" takes the skin's: Polestar's, Halo's, or Hearth's for Hearth and
 -- the game's own looks.
-ns.RegisterDefaults("nav", { mapIcons = "bare", minimapIconSize = 1 })
+ns.RegisterDefaults("nav", { mapIcons = "bare", minimapIconSize = 1, worldPinLayer = "above" })
 local MEDALS = {
 	polestar = MAP_MEDIA .. "medallion-polestar", halo = MAP_MEDIA .. "medallion-halo", hearth = MAP_MEDIA .. "medallion-hearth",
 }
@@ -1263,7 +1263,7 @@ do
 		end
 	end
 	ns.On("SETTING_CHANGED", function(path)
-		if path == "nav.openmapDots" or path == "" or path == "nav" then refreshWorld() end
+		if path == "nav.openmapDots" or path == "nav.worldPinLayer" or path == "" or path == "nav" then refreshWorld() end
 	end)
 
 	local function newWorld()
@@ -1736,7 +1736,10 @@ do
 			viewMap(mapID)
 			local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
 			mapType = info and info.mapType
-			local pinLevel, blobLevel = v:Level(PIN_LEVEL), v:Level(BLOB_LEVEL)
+			local below = ns.Get and ns.Get("nav.worldPinLayer") == "below"
+			local blobLevel = v:Level(BLOB_LEVEL)
+			local pinLevel = below and (blobLevel + 1) or v:Level(PIN_LEVEL)
+			local maxTiers = below and 4 or MAX_TIERS
 			local groups, gOrder = nil, nil
 			for _, name in ipairs(order) do
 				local layer = layers[name]
@@ -1824,7 +1827,7 @@ do
 				d.pin, d.layer, d.x, d.y = qPin[i], qLayer[i], qX[i], qY[i]
 				applyLook(f, d.pin, Pins.WorldPinSize(d.pin, d.layer.scale))
 				stackLook(f, d.pin)
-				if tierPri and qPri[i] > tierPri and tier < MAX_TIERS then tier = tier + 1 end
+				if tierPri and qPri[i] > tierPri and tier < maxTiers then tier = tier + 1 end
 				tierPri = qPri[i]
 				f:SetFrameLevel(pinLevel + tier)
 				placePin(f, v)

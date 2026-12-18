@@ -341,6 +341,7 @@
 	"nav.walkedFade",
 	"nav.worldIconSize",
 	"nav.worldPinAlpha",
+	"nav.worldPinLayer",
 	"nav.worldPins",
 	"nav.worldRoute",
 	"nav.worldRouteAlpha",
