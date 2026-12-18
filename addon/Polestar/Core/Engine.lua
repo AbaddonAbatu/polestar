@@ -24390,19 +24390,20 @@ end
 -- `when party`: a player joined or left the group, or the character left it.
 -- Listened to only while a tab's guide asks about a party (Own.asks; evaluated
 -- on each pass, Own.listenParty): a guide that never reads the roster is not
--- moved by it, and the game sends these events to nobody for it.
-local partyAsked = false
-local function onRoster() askedUpdate("party") end
+-- moved by it, and the game sends these events to nobody for it. Both live on
+-- Own: this file's main chunk is near Lua's limit of locals.
+Own.partyAsked = false
+Own.onRoster = function() askedUpdate("party") end
 function Own.listenParty()
 	local asked = false
 	for i = 1, #tabs do
 		local g = tabs[i].guide
 		if g and Own.asks(g).party then asked = true break end
 	end
-	if asked == partyAsked then return end
-	partyAsked = asked
+	if asked == Own.partyAsked then return end
+	Own.partyAsked = asked
 	for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "GROUP_LEFT" }) do
-		if asked then ns.RegisterEvent(event, onRoster) else ns.UnregisterEvent(event, onRoster) end
+		if asked then ns.RegisterEvent(event, Own.onRoster) else ns.UnregisterEvent(event, Own.onRoster) end
 	end
 end
 -- The quest database says which quest collects count the bags (Own.bagCollect).
