@@ -37,7 +37,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		return hidden[k] or false
 	end
 	-- The notices the guide stops and waits on (UI/GuideFrameBanner.lua): shown with Notices hidden.
-	local NOTICE_WAITS = { lost = true, group = true, dungeon = true }
+	local NOTICE_WAITS = { lost = true, group = true, dungeon = true, headsup = true }
 
 	-- The guide kinds' regions super compact stands right over the goal, out of its card, plain (GF.LiftRegions): a
 	-- profession's or reputation's meter (UI/GuideFrameKindCraft.lua); a dungeon step's place and level warning, on
@@ -62,13 +62,13 @@ ns.UI.GuideFrame.Part(function(GF)
 	---------------------------------------------------------------------------
 
 	-- The tab strip: only in the underline style (GF.TabStyle). In compact
-	-- mode, with that style, slim (GF.StripH) and only while two guides or
-	-- more are open; one open guide the navigator names. Another style keeps
-	-- its own tabs in compact mode, as out of it.
+	-- mode, with that style, slim (GF.StripH), even with one guide open:
+	-- compact keeps its tabs (Parts > Tabs turns them off). Another style
+	-- keeps its own tabs in compact mode, as out of it.
 	local function stripShown()
 		if GF.Minimal() or not (strip.psHasTabs and GF.On("tabs")) then return false end
 		local style = GF.TabStyle()
-		if compact() then return style == nil and (strip.psTabN or 0) >= 2 end
+		if compact() then return style == nil end
 		return style == "underline"
 	end
 
@@ -113,26 +113,13 @@ ns.UI.GuideFrame.Part(function(GF)
 		return table.concat(fold, "\n"), n
 	end
 
-	-- Super compact: the menu button (Polestar's star) in the card. On a step with a goal row of its own, inside the
-	-- first goal's row at its right edge, on its middle; the tick box and the row's other buttons left of it, one
-	-- glyph gap (MINI_GAP) between each. On a step whose goals a guide kind's region draws (a profession's skill
-	-- line and "Get Salt"), at the card's right edge on its middle, the regions in from the right (GF.RegionInset).
+	-- Super compact: the menu button (Polestar's star). On a step, a small badge over the card's top-left corner, the
+	-- corner of the goal's pill (or of the one pill round them all): the right edge keeps the tick boxes alone, in
+	-- one column. Elsewhere (no guide, the guide's end, the step list) the full size, in a row of its own (gearRow).
 	local MINI_BTN = 24
-	GF.MINI_GAP = 8
+	-- Its middle BADGE_IN in from the card's corner point, on both bars: it covers the rounded corner (GF.PILL_R).
+	local BADGE, BADGE_GLYPH, BADGE_IN = 25, 19, 3
 	function GF.StarInRow() return GF.Minimal() and GF.State() == "steps" end
-	-- The room from a row's right edge to the star glyph's left and a gap after it.
-	local function starRoom()
-		return PAD - 3 + MINI_BTN - (MINI_BTN - GF.mini.Menu.Icon:GetWidth()) / 2 + GF.MINI_GAP
-	end
-	-- The room the regions leave at the card's right for the star, past their count column's edge (measureRow:
-	-- PAD - 4): on a step with no goal row.
-	function GF.RegionInset()
-		if not GF.StarInRow() then return 0 end
-		for i = 1, area.n do
-			if not area.items[i].psLine then return 0 end
-		end
-		return starRoom() - (PAD - 4)
-	end
 
 	-- Measure and place the card's parts; the goals area's own height is left
 	-- to fitGoals (its contents, within the cap). -> the card's height without
@@ -222,11 +209,22 @@ ns.UI.GuideFrame.Part(function(GF)
 		y = GF.LayoutRegions(width, y)
 		-- The pill bar (UI/GuideFramePill.lua): a step with no goals shows its header, on a pill with the gear. A
 		-- step with a guide kind's region in the card (a profession's skill line) is one pill, the card's (Layout),
-		-- its rows on none.
-		GF.cardPill = GF.PillOn() and GF.RegionsInCard()
+		-- its rows on none. So is a step's open goals with All objectives (ui.minimalGoals, #6660), more than one of
+		-- them: one lit pill round them all (GF.cardPillLit), their glyphs a size up as on a goal's own pill.
+		local grouped = false
+		if GF.PillOn() and ns.Get("ui.minimalGoals") and not GF.RegionsInCard() then
+			local goalRows = 0
+			for i = 1, area.n do
+				if not area.items[i].psLine then goalRows = goalRows + 1 end
+			end
+			grouped = goalRows > 1
+		end
+		GF.cardPill = GF.PillOn() and (grouped or GF.RegionsInCard())
+		GF.cardPillLit = grouped
 		local pill = GF.PillOn() and not GF.cardPill
+		local pillRows = pill or grouped
 		if person:IsShown() then
-			local nameW = cw - ICON - 10 - (GF.StarInRow() and (4 + MINI_BTN + 6) or 0)
+			local nameW = cw - ICON - 10
 			person.Name:SetWidth(nameW)
 			person.Where:SetWidth(nameW)
 			person.Why:SetWidth(nameW)
@@ -261,11 +259,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		goals:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, -y)
 		goals.Child:SetWidth(width)
 		local prev = goals.Child
-		-- The pill bar (UI/GuideFramePill.lua): each goal on its pill, PILL_GAP apart, its glyph a size up. Super
-		-- compact: the first goal keeps the room from its right edge to its tick box (the star's glyph and a gap) for
-		-- the menu button (placeMini).
-		local starAt
-		local starRoom = GF.StarInRow() and starRoom()
+		-- The pill bar (UI/GuideFramePill.lua): each goal on its pill, PILL_GAP apart, its glyph a size up.
 		for i = 1, area.n do
 			local f = area.items[i]
 			local h
@@ -275,10 +269,8 @@ ns.UI.GuideFrame.Part(function(GF)
 				inset, h = twoLines(f.Text, CARD.lineH)
 				f.Text:SetPoint("TOPLEFT", f, "TOPLEFT", TEXT_X, -inset)
 			else
-				f.psMiniRoom = starRoom and not starAt and starRoom or nil
-				if f.psMiniRoom then starAt = f end
 				f.psCheckMid = GF.Minimal() or nil
-				if pill then
+				if pillRows then
 					f.Icon:SetSize(ICON + 4, ICON + 4)
 					f.psPillIcon = true
 				elseif f.psPillIcon then
@@ -295,15 +287,29 @@ ns.UI.GuideFrame.Part(function(GF)
 			f:SetPoint("TOPLEFT", prev, edge .. "LEFT", 0, -gap)
 			f:SetPoint("TOPRIGHT", prev, edge .. "RIGHT", 0, -gap)
 			local goal = f.psGoal
-			GF.Pill(f, pill, f.psCurrent and goal and goal.status ~= "done")
+			-- Lit: the current goal; in super compact the goal shown is the one in front of the player even when the
+			-- current one has no row (All objectives leaves a Go to out).
+			GF.Pill(f, pill, (f.psCurrent or GF.Minimal()) and goal and goal.status ~= "done")
 			local hover = rawget(f, "Hover")
-			if hover and (pill or f.psPillHover) then
-				hover:SetAlpha(pill and 0 or 1)
-				f.psPillHover = pill or nil
+			if hover and (pillRows or f.psPillHover) then
+				hover:SetAlpha(pillRows and 0 or 1)
+				f.psPillHover = pillRows or nil
 			end
 			prev = f
 		end
-		GF.starRow = starAt
+		-- The star's badge (placeMini): BADGE_IN in from the card's corner, out toward the corner point as far as the
+		-- first goal's glyph needs to stay clear of its disc (a one-line goal's glyph stands higher than a two-line one's).
+		GF.badgeIn = BADGE_IN
+		local first = y == 0 and area.n > 0 and area.items[1]
+		if GF.StarInRow() and first and not first.psLine and first.Icon:IsShown() then
+			local half = first.Icon:GetWidth() * 0.4 -- the glyph's art, inside its texture's margin
+			local gx = PAD + ICON / 2 - half
+			local gy = (first.psPillMid and first:GetHeight() / 2 or GF.GlyphY()) - half
+			local clear = BADGE / 2 + 1.5
+			local d = BADGE_IN
+			while d > 0 and (gx - d) ^ 2 + (gy - d) ^ 2 < clear * clear do d = d - 0.5 end
+			GF.badgeIn = d
+		end
 		local tip, below = card.Tip, goals
 		if tip:IsShown() then
 			-- A profession guide's tip is always open (UI/GuideFrame.lua).
@@ -361,9 +367,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		-- The guide kind's regions after the step's own rows (GF.REGIONS' "step").
 		y = GF.LayoutRegionsAfter(width, y, below)
-		-- Its room under the last row: none in super compact, where the rows (or a guide kind's regions) are the bar
-		-- (their own 4px over the text and 6px under it are its padding).
-		return y + ((GF.Minimal() and (area.n > 0 or GF.RegionsInCard())) and 0 or 6)
+		-- Its room under the last row: none in compact and super compact, where the rows (or a guide kind's regions)
+		-- end the card (their own 4px over the text and 6px under it are its padding).
+		return y + ((compact() and (area.n > 0 or GF.RegionsInCard())) and 0 or 6)
 	end
 
 	-- "Then: <next step's person>": a long name wraps to a second line, the
@@ -581,7 +587,8 @@ ns.UI.GuideFrame.Part(function(GF)
 	GF.CapHeight = function() return F and capHeight() or nil end
 
 	-- The journey (UI/JourneyPanel.lua) right under the focus it leads to;
-	-- not in compact mode unless the skin keeps it (GF.Shows "journey"). A
+	-- in compact mode only with its "In compact mode" switch
+	-- (ui.compactJourney) or the skin keeping it (GF.Shows "journey"). A
 	-- copy (the settings preview) shows a sample route (JP.Sample) while
 	-- nav.journeySteps is on. A skin may place it itself (guidePlace
 	-- "journey"). Returns the new y.
@@ -593,6 +600,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		local skinParts = GF.SkinParts and GF.SkinParts()
 		if skinParts then skinParts.journey = f end
 	end
+	-- The Journey on its own ground (GF.PanelPill): the live leg's edge bar would stand on the pill's rim; the leg is
+	-- lit by its accent glyph and bright text. jf.psOnPill: JourneyPanel's fill reads it for the rows it makes later.
+	local function journeyOnPill(jf, rows, on)
+		jf.psOnPill = on or nil
+		for i = 1, #rows do rows[i].Bar:SetShown(rows[i].psCurrent and not on or false) end
+	end
 	local function stackJourney(y, width)
 		local JP = UI.JourneyPanel
 		if not GF.live then
@@ -601,9 +614,13 @@ ns.UI.GuideFrame.Part(function(GF)
 			local s = GF.journeySample
 			if not s then return y end
 			journeyPart(s.frame)
-			if ns.Get("nav.journeySteps") and GF.Shows("journey", not compact() or GF.Minimal()) then
+			if ns.Get("nav.journeySteps") and GF.Shows("journey", GF.CompactKeeps("ui.compactJourney") or GF.Minimal()) then
 				s.frame:Show()
-				return place("journey", s.frame, y, s.Layout(width), width)
+				y = place("journey", s.frame, y, s.Layout(width), width)
+				local on = GF.PanelPill()
+				journeyOnPill(s.frame, s.rows, on)
+				GF.Pill(s.frame, on, false)
+				return y
 			end
 			s.frame:Hide()
 			return y
@@ -611,18 +628,23 @@ ns.UI.GuideFrame.Part(function(GF)
 		local jf = JP and JP.frame
 		if not jf then return y end
 		journeyPart(jf)
-		-- Super compact: plain lines as While you're here's, its rule gone (a repaint brings it back after).
+		-- Compact and super compact: plain lines as While you're here's, its rule gone (a repaint brings it back after); in
+		-- super compact on the goal's ground with ui.minimalPanels (GF.PanelPill).
 		local mini = GF.Minimal()
-		if mini then
+		if compact() then
 			jf.Head.Rule:Hide()
 			jf.psRuleHid = true
 		elseif jf.psRuleHid then
 			jf.psRuleHid = nil
 			jf.Head.Rule:Show()
 		end
-		if jf.psHas and GF.Shows("journey", not compact() or mini) then
+		if jf.psHas and GF.Shows("journey", GF.CompactKeeps("ui.compactJourney") or mini) then
 			jf:Show()
-			return place("journey", jf, y, JP.Layout(width), width)
+			y = place("journey", jf, y, JP.Layout(width), width)
+			local on = GF.PanelPill()
+			journeyOnPill(jf, JP.rows, on)
+			GF.Pill(jf, on, false)
+			return y
 		end
 		jf:Hide()
 		return y
@@ -796,10 +818,11 @@ ns.UI.GuideFrame.Part(function(GF)
 		return h > 0 and floor(h + 0.5) or 0
 	end
 
-	-- Super compact (ui.minimal): the menu button (Polestar's star); on a step, in the first goal's row (GF.StarInRow)
-	-- or the step header's. With no step card (no guide, the guide's end, the step list) it stands in a row of its
-	-- own over the body (gearRow), clear of a banner's × and the list. miniRoom: its room off the card's width (0,
-	-- and hidden, out of the mode); placeMini places it once the card stands.
+	-- Super compact (ui.minimal): the menu button (Polestar's star); on a step, a small badge over the card's top-left
+	-- corner (GF.StarInRow), on a disc of the pill's ground ringed in the accent (none on Transparent). With no step
+	-- card (no guide, the guide's end, the step list) it stands full size in a row of its own over the body (gearRow),
+	-- clear of a banner's × and the list. miniRoom: its room off the card's width (0, and hidden, out of the mode);
+	-- placeMini places it once the card stands.
 	local function miniRoom(on)
 		local m = GF.mini
 		if not on then
@@ -811,24 +834,45 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 	local function placeMini()
 		local m = GF.mini
-		m.Menu:ClearAllPoints()
-		local starRow = card:IsShown() and area.n > 0 and GF.starRow
-		if starRow then
-			-- At the first goal's right edge, on its middle, the tick box left of it (measureRow).
-			m.Menu:SetPoint("RIGHT", starRow, "RIGHT", -(PAD - 3), 0)
-		elseif card:IsShown() and GF.StarInRow() then
-			-- A step with no goal rows: in the step header, by its glyph; else at the card's right edge on its middle,
-			-- right of the regions (GF.RegionInset).
-			if person:IsShown() then
-				local _, _, _, _, iconY = person.Icon:GetPoint(1)
-				m.Menu:SetPoint("RIGHT", person, "TOPRIGHT", -(PAD - 3), (iconY or 0) - person.Icon:GetHeight() / 2)
+		local b = m.Menu
+		b:ClearAllPoints()
+		local badge = card:IsShown() and GF.StarInRow()
+		local size, glyph = badge and BADGE or MINI_BTN, badge and BADGE_GLYPH or 20
+		if b.psSize ~= size then
+			b.psSize = size
+			b:SetSize(size, size)
+			b.Icon:SetSize(glyph, glyph)
+			if W.SeasonalHat then b.Hat = W.SeasonalHat(b, b.Icon, glyph, rawget(b, "Hat")) end
+		end
+		local ground = badge and not GF.Transparent()
+		-- The skin's say on the badge (GF.PillDress): its ring's colour and width, or a ring of its own.
+		local edge, drawn, rim
+		if ground or rawget(b, "psPillInfo") then edge, drawn, rim = GF.PillDress(b, ground, false, true, size, true) end
+		rim = rim or 1
+		if b.psRim ~= rim then
+			b.psRim = rim
+			b.Disc:ClearAllPoints()
+			b.Disc:SetPoint("TOPLEFT", b, "TOPLEFT", rim, -rim)
+			b.Disc:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -rim, rim)
+		end
+		b.Ring:SetShown(ground and not drawn)
+		b.Disc:SetShown(ground)
+		if ground then
+			if edge then
+				W.Uncolor(b.Ring)
+				b.Ring:SetVertexColor(edge[1], edge[2], edge[3], 0.95)
 			else
-				m.Menu:SetPoint("RIGHT", card, "RIGHT", -(PAD - 3), 0)
+				W.Color(b.Ring, "accent", 0.95)
 			end
+			W.Color(b.Disc, "bg", 1)
+		end
+		if badge then
+			local d = GF.badgeIn or BADGE_IN
+			b:SetPoint("CENTER", card, "TOPLEFT", d, -d)
 		elseif card:IsShown() then
-			m.Menu:SetPoint("TOPLEFT", card, "TOPRIGHT", 4, 0)
+			b:SetPoint("TOPLEFT", card, "TOPRIGHT", 4, 0)
 		else
-			m.Menu:SetPoint("TOPRIGHT", F, "TOPRIGHT", -6, -6)
+			b:SetPoint("TOPRIGHT", F, "TOPRIGHT", -6, -6)
 		end
 		m:Show()
 	end
@@ -926,7 +970,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- With no guide open, only the tab just closed (its Reopen) and a newer
 		-- Polestar show.
 		local kind, notice = bannerNotice()
-		if kind and ((state ~= "noguide" and state ~= "noguides") or kind == "closedTab" or kind == "update")
+		if kind and ((state ~= "noguide" and state ~= "noguides") or kind == "closedTab" or kind == "update" or kind == "headsup")
 			and not (hidden.notice and not NOTICE_WAITS[kind]) then
 			banner:Show()
 		else
@@ -983,12 +1027,25 @@ ns.UI.GuideFrame.Part(function(GF)
 			local _, _, _, x = OF:GetPoint(1)
 			return place("otherTab", OF, at, oh, width, x)
 		end
-		local function put(k, at)
+		local function putPart(k, at)
 			if k == "notice" then return placeBanner(at) end
 			if k == "journey" then return stackJourney(at, width) end
 			if k == "otherTab" then return placeOther(at) end
 			if k == "here" and GF.here:IsShown() then return place("here", GF.here, at, GF.LayoutHere(width), width) end
 			return at
+		end
+		-- The parts stand PILL_GAP off the goal, as two goals' pills do (plain text flush crowds the goal's ground),
+		-- and flush with each other (Jandro: a gap between While you're here and the Journey looked odd): under the
+		-- goal the gap goes before the first part shown (put's `below`, until one stands), over it after the last
+		-- line. The Transparent style draws no ground: its lines sit flush.
+		local gap = not GF.Transparent() and GF.PILL_GAP or 0
+		local function put(k, at, below)
+			if not below then return putPart(k, at) end
+			local from = at + gap
+			local to = putPart(k, from)
+			if to == from then return at end
+			gap = 0
+			return to
 		end
 		fit.n = 0
 		local content = 0
@@ -1013,6 +1070,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				y = stack(list, y, UI.StepList.Layout(width, min(kept, limit) - outer - y))
 			end
 		elseif state == "steps" then
+			local over0 = y
 			for _, k in ipairs(over) do y = put(k, y) end
 			local cx = inset("card")
 			card:SetWidth(width - cx - room)
@@ -1025,6 +1083,8 @@ ns.UI.GuideFrame.Part(function(GF)
 				y = stack(f, y, f:GetHeight())
 				if cx > 0 then f:SetPoint("TOPLEFT", body, "TOPLEFT", cx, -(y - f:GetHeight())) end
 			end
+			-- The parts and lifted lines over the goal: a pill gap off its ground.
+			if y > over0 then y = y + gap end
 			fit.top = y
 			-- The card animates its own offset; keep its anchor's base in step.
 			if Anim.IsRunning(card, "offset") then
@@ -1037,7 +1097,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			fit.from = y
 			-- The journey, then "While you're here", between the step's goals and "Then:"; super compact's own order.
 			if by then
-				for _, k in ipairs(under) do y = put(k, y) end
+				for _, k in ipairs(under) do y = put(k, y, true) end
 			else
 				y = stackJourney(y, width)
 				if GF.here:IsShown() then y = place("here", GF.here, y, GF.LayoutHere(width), width) end
@@ -1062,8 +1122,8 @@ ns.UI.GuideFrame.Part(function(GF)
 		else
 			GF.party:Hide()
 		end
-		-- Not in compact mode unless the skin keeps it (GF.Shows "xp").
-		if GF.xp.psHas and GF.Shows("xp", not isCompact) and state == "steps" and not list then
+		-- In compact mode only with its "In compact mode" switch (ui.compactXp), or the skin keeping it (GF.Shows "xp").
+		if GF.xp.psHas and GF.Shows("xp", GF.CompactKeeps("ui.compactXp")) and state == "steps" and not list then
 			GF.xp:Show()
 			-- Its line on two when the width can't hold it (GF.XPHeight).
 			local xh = GF.XPHeight and GF.XPHeight(width) or GF.xp:GetHeight()
@@ -1121,7 +1181,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		placeBars(showFoot, dock)
 		GF.PlaceGrip()
 		if mini then placeMini() end
-		GF.Pill(card, GF.cardPill and GF.PillBare() and card:IsShown() or false, false)
+		GF.Pill(card, GF.cardPill and GF.PillBare() and card:IsShown() or false, GF.cardPillLit)
 		band:SetHeight(stripH + NAV_H)
 		local x0, x1, y0, y1 = Theme.BandCoords(width - 2, stripH + NAV_H, 30)
 		if barsBottom() then y0, y1 = y1, y0 end

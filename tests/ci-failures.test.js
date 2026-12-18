@@ -35,7 +35,7 @@ test('compare: a baseline of failures only tells a new test by its name in the b
 	assert.equal(compare(base, run).added.length, 2);
 });
 
-test('the reporter writes a line per test, and the compare command fails on a new failure, an unseen one only without --unseen-ok', () => {
+test('the reporter writes a line per test, and the compare command fails on both a new failure and an unseen one', () => {
 	const dir = tmpdir('ci-failures-');
 	const file = path.join(dir, 'sample.test.js');
 	fs.writeFileSync(file, "const { test } = require('node:test');\ntest('passes', () => {});\ntest('fails', () => { throw new Error('no'); });\n");
@@ -53,11 +53,11 @@ test('the reporter writes a line per test, and the compare command fails on a ne
 	fs.writeFileSync(passed, lines.map((l) => JSON.stringify({ ...l, ok: true })).join('\n'));
 	assert.equal(run(passed, out).status, 1);
 	assert.match(run(passed, out).stdout, /NEW: .*fails/);
-	// Next never ran it: unseen, failing unless --unseen-ok.
+	// Next never ran it: unseen, always failing.
 	const other = path.join(dir, 'other.jsonl');
 	fs.writeFileSync(other, JSON.stringify({ file: 'tests/x.test.js', name: 'other', ok: true }));
 	assert.equal(run(other, out).status, 1);
-	assert.equal(run(other, out, '--unseen-ok').status, 0);
+	assert.notEqual(run(other, out, '--unseen-ok').status, 0);
 	// Next fails it too: known.
 	assert.equal(run(out, out).status, 0);
 	assert.equal(run(out).status, 2);
@@ -118,11 +118,11 @@ test('ci-tests.sh: a failure the baseline has not run is run again in the base c
 	assert.match(r.stdout, /NEW: {4}tests\/s\.test\.js: next passes it/);
 	assert.match(r.stdout, /UNSEEN: tests\/s\.test\.js: the change adds it/);
 	assert.equal(run(broken, { CI_UNSEEN_OK: '1' }).status, 1, 'a failure the base passes fails our branches too');
-	// Only next's failing test and the change's own: a fork fails on its own test, our branches warn.
+	// Only next's failing test and the change's own: even an inherited legacy override cannot turn it green.
 	const own = head([['old', true], [merged, false], ['next passes it', true], ['the change adds it', false]]);
 	assert.equal(run(own).status, 1);
 	r = run(own, { CI_UNSEEN_OK: '1' });
-	assert.equal(r.status, 0, r.stdout + r.stderr);
+	assert.equal(r.status, 1, r.stdout + r.stderr);
 	// Next's failing test alone fails no pull request.
 	const clean = head([['old', true], [merged, false], ['next passes it', true]]);
 	r = run(clean);

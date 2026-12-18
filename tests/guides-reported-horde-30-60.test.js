@@ -3938,3 +3938,70 @@ test('Stranglethorn Vale (#6694): Horde 97047.1 Compound Cage Key targets cave-f
 	assert.ok(!tipFix.tip.includes('48.5,4.0'), 'updated tip drops stale ridge coordinates');
 });
 });
+
+// #6517 (BigEasy, 0.5.0 Beta): Supplies and Studies (97663) pointed at the Dustbelcher camp in the east of the
+// Badlands (62.0,70.2), which has the ogres but neither Etched Stone. The quest asks for ogres in the Dustbowl,
+// where both stones stand beside the ogre camp (data/recorded/quests.json: 30.21,58.25, 31.68,60.9, 28.85,60.4).
+test('Badlands (#6517): data/places.json and data/guide-fixes.json send Supplies and Studies (97663) to the Dustbowl', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 1);
+	assert.ok(place && place.at, 'the place record exists');
+	assert.equal(place.at.map, 1418);
+	assert.ok(place.at.x >= 28 && place.at.x <= 32 && place.at.y >= 56 && place.at.y <= 61, `in the Dustbowl (${place.at.x},${place.at.y})`);
+	assert.equal(place.issue, 6517);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
+	assert.match((tip && tip.tip) || '', /Dustbowl.*Etched Stones/);
+});
+
+// #6725 (bron) & #6719: Horde Hinterlands Skulk Rock crates also spawn inside the cave, and Wildkin Muisek clarifies
+// that pre-collected Long Elegant Feathers (4589) drop from Razorbeak Gryphons/Skylords (not ground feathers).
+test('Horde Hinterlands (#6725, #6719): Skulk Rock notes the cave crates and Wildkin Muisek names gryphons for Long Elegant Feathers', () => {
+	const g = goals('forever/horde/40-50/05-the-hinterlands.guide');
+	const skulk = g[at(g, 'collect 8684 (77.1)', (x) => x.t === 'collect' && x.quest === 77)];
+	assert.match([skulk.step.tip, skulk.step.note].flat().filter(Boolean).join(' '), /inside the cave/i);
+	const wildkin = g[at(g, 'collect 4589 (Long Elegant Feather)', (x) => x.t === 'collect' && x.item === 4589)];
+	assert.match([wildkin.step.tip, wildkin.step.note].flat().filter(Boolean).join(' '), /Razorbeak Gryphons.*ignore the feathers on the ground/i);
+});
+
+// #6695: Krom'Grul's Dreadmaul Rock tunnels can be entered from either the north-east (82.7, 38.9) or south-west (75.5, 48.0) mouth.
+test("Horde Burning Steppes (#6695): Krom'Grul tip mentions both Dreadmaul Rock cave mouths", () => {
+	const g = goals('forever/horde/50-60/04-azshara.guide');
+	const kg = g[at(g, 'collect 11058 (3822)', (x) => x.t === 'collect' && x.quest === 3822)];
+	const tip = [kg.step.tip, kg.step.note].flat().filter(Boolean).join(' ');
+	assert.match(tip, /82\.7,\s*38\.9/);
+	assert.match(tip, /75\.5,\s*48\.0/);
+});
+
+// #6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 stood on Velarok Windblade's hand-in of Forging the Shaft (3443)
+// with Velarok gone. Another player's hand-in of Set Them Ablaze! (3463) at Squire Maltrake removes him for a
+// few minutes (the ForeverTDB's hand-in script), so each step that brings the player back to him with a
+// hand-in says so: 3442 and 3443 on both sides' first visit, 3452 on the second.
+test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can be away for a few minutes (#6633)", () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const quest of [3442, 3443, 3452]) {
+		const rec = fixes.find((f) => f.id === `6633-velarok-away-${quest}`);
+		assert.ok(rec, `a tip record for Velarok's hand-in of ${quest}`);
+		assert.deepEqual(rec.at, { quest, goal: 'turnin' }, `${quest}: anchored on the hand-in, in every guide of both sides`);
+		assert.equal(rec.faction, undefined, `${quest}: both factions`);
+		assert.match(rec.tip, /Velarok/);
+		assert.match(rec.tip, /few minutes/);
+		assert.doesNotMatch(rec.tip, /\d/, `${quest}: no timer in the tip`);
+		assert.equal(rec.issue, 6633);
+		assert.ok(rec.source.some((s) => s.kind === 'tdb'), `${quest}: sourced from the ForeverTDB`);
+	}
+	// The records set the step's tip, so none of these steps may already carry one in the written guides
+	// unless it is this one.
+	for (const [file, quests] of [
+		['forever/horde/40-50/05-the-hinterlands.guide', [3442, 3443]],
+		['forever/alliance/40-50/06-searing-gorge.guide', [3442, 3443, 3452]],
+		['forever/horde/50-60/04-azshara.guide', [3452]],
+	]) {
+		const steps = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8').split(/\n(?=step )/);
+		for (const quest of quests) {
+			const step = steps.find((s) => new RegExp(`^  turnin ${quest}\\b`, 'm').test(s));
+			assert.ok(step, `${file}: a step hands in ${quest}`);
+			const tips = step.split('\n').filter((l) => /^  tip /.test(l));
+			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
+		}
+	}
+});

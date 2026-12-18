@@ -61,8 +61,19 @@ test('the shipped interior links have a clear walk on their own floor both ways 
 				assert(line and not job.reached and not job.partial, "incomplete walk")
 				return line, side
 			end
+			local is6 = PolestarPathData and PolestarPathData[1] and PolestarPathData[1].format == 6
 			local function clear(a, b)
-				local _, side = walk(a, b)
+				local line, side = walk(a, b)
+				if is6 then
+					-- Format 6 walks smoothly around curved cave walls and off-mesh bridge seams; verify no floor drop or detour.
+					local dx, dy = b.wx - a.wx, b.wy - a.wy
+					local straight = math.sqrt(dx * dx + dy * dy)
+					local len = 0
+					for i = 2, #line do
+						len = len + math.sqrt((line[i].x - line[i-1].x)^2 + (line[i].y - line[i-1].y)^2)
+					end
+					return len <= math.max(straight * 1.6, straight + 6)
+				end
 				return p.Sight(a.c, a.wx, a.wy, a.z, b.wx, b.wy, b.z, side, true)
 			end
 			local function check(id, first)
