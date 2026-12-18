@@ -837,3 +837,32 @@ test('a While you\'re here row refreshes its secure target when the panel keeps 
 	assert.match(out.after, /\/targetexact Boar(?:\n|$)/);
 	assert.equal(out.sameHeight, true);
 });
+
+test('PostClick ignores secret UnitExists("target") values cleanly', () => {
+	const [out] = run(`
+		local E = Polestar.Engine
+		local shown = { { t = "kill", subject = "Wolf", step = 30, index = 2, status = "active", hereText = "Kill" } }
+		E.GetWhileHereList = function() return shown end
+		E.AlongGoal = function() return nil end
+		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Fire("WHILE_HERE_CHANGED")
+		stub.advance(1)
+		local row = GF.here.Rows[1]
+		local b = targetFor(row)
+		local SECRET, asked, notified = {}, false, 0
+		local origSecret, origExists = issecretvalue, UnitExists
+		issecretvalue = function(v)
+			if rawequal(v, SECRET) then asked = true return true end
+			return origSecret and origSecret(v) or false
+		end
+		UnitExists = function(u) return u == "target" and SECRET or (origExists and origExists(u)) end
+		UIErrorsFrame = UIErrorsFrame or {}
+		local origAdd = UIErrorsFrame.AddMessage
+		UIErrorsFrame.AddMessage = function() notified = notified + 1 end
+		local ok = pcall(postClick, b, "LeftButton", false)
+		UIErrorsFrame.AddMessage = origAdd
+		UnitExists = origExists
+		issecretvalue = origSecret
+		emit({ ok = ok, asked = asked, notified = notified })`);
+	assert.deepEqual(out, { ok: true, asked: true, notified: 0 });
+});
