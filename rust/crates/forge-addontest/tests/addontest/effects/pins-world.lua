@@ -28,6 +28,14 @@ return {
 		["Map pins:Presets"] = target,
 		-- The gathering spawn markers (Nav/Nodes.lua): the kinds a gathering tab's step shows, none while off; a
 		-- Skinning step's beast stands in for the tab's wants.
+		["nav.worldPinLayer"] = { value = "below", probe = function()
+			stub.advance(0.1)
+			stub.runMapFrame(WorldMapFrame, 0)
+			for _, f in ipairs(P.GetWorldFrames("pins")) do
+				if f.data and f.data.layer and f.data.layer.name == "nav.target" then return f:GetFrameLevel() end
+			end
+			return false
+		end },
 		["nav.gatherNodes"] = { probe = function()
 				Polestar.Fire("STEP_CHANGED")
 				stub.advance(0.1)
