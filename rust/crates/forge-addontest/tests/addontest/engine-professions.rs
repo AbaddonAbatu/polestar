@@ -261,7 +261,7 @@ Polestar.RegisterGuide({
 			local afterSplit = E.GetStepIndex()
 			w.explore(14290); stub.advance(0.25)
 			local afterZone = E.GetStepIndex()
-			emit({ neighbor = afterNeighbor, tyrs = afterTyrs, split = afterSplit, zone = afterZone })
+			emit({{ neighbor = afterNeighbor, tyrs = afterTyrs, split = afterSplit, zone = afterZone }})
 			"#
 		),
 		..Default::default()
