@@ -26,6 +26,7 @@ function scenario(kind) {
 			end
 			Polestar.Nav.RegisterTravelData({
 				build = "test",
+				complete = true,
 				zones = {
 					[1420] = { c = 0, name = "Tirisfal Glades", level = 10, faction = 2 },
 					[1458] = { c = 0, name = "Undercity", level = 10, faction = 2 },
