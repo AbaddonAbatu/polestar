@@ -33,7 +33,14 @@ local marks -- quest id -> { key, quest, breadcrumb }; nil until read
 local function read()
 	local all = Dungeons.marks
 	if type(all) ~= "table" or not Dungeons.IsEnabled() then return nil end
-	local s = all[UnitFactionGroup("player") == "Horde" and "H" or "A"]
+	local faction = ns.Compat and ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
+	if faction == nil then
+		if ns.Compat and ns.Compat.GetPlayerFaction then return nil end
+		faction = UnitFactionGroup and UnitFactionGroup("player")
+		if issecretvalue and issecretvalue(faction) then faction = nil end
+		if faction ~= "Alliance" and faction ~= "Horde" then return nil end
+	end
+	local s = all[faction == "Horde" and "H" or "A"]
 	local out = {}
 	-- "id:key", "id:key:quest" or "id:key:quest:b" (a breadcrumb), ";"-separated.
 	for id, key, quest, crumb in gmatch(type(s) == "string" and s or "", "(%d+):([^:;]+):?(%d*):?(b?)") do

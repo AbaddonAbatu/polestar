@@ -55,7 +55,12 @@ local PLANS_PER_CALL = 4
 
 -- The dungeons whose quests `level` may take, in Dungeons.List()'s order, as a build to step through.
 local function begin(level)
-	local w = { level = level, side = SIDE[UnitFactionGroup("player") or ""], dungeons = {}, i = 1, out = {}, seen = {} }
+	local faction = ns.Compat and ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
+	if faction == nil and not (ns.Compat and ns.Compat.GetPlayerFaction) and UnitFactionGroup then
+		faction = UnitFactionGroup("player")
+		if issecretvalue and issecretvalue(faction) then faction = nil end
+	end
+	local w = { level = level, side = SIDE[faction or ""], dungeons = {}, i = 1, out = {}, seen = {} }
 	if not (w.side and Dungeons.IsEnabled() and Dungeons.PickupPlan and Dungeons.PreDone) then return w end
 	w.from = ns.PlayerPoint()
 	w.kept = Dungeons.CanBudget() and Dungeons.Kept() or nil
