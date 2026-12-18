@@ -585,12 +585,18 @@ fn faction_standing_area_exploration_and_achievements_read_the_client() {
 		w.achievements[9001].criteria[2].completed = true -- event criterion: 0/0, completed
 		emit({ rep = { C.GetFactionStanding(72) }, unknown = { C.GetFactionStanding(1) },
 			inside = C.IsAreaExploredAt(1429, 42, 64), outside = C.IsAreaExploredAt(1429, 20, 20),
+			matchId = C.IsAreaExploredAt(1429, 42, 64, 87), wrongId = C.IsAreaExploredAt(1429, 42, 64, 99),
+			matchSet = C.IsAreaExploredAt(1429, 42, 64, { [87] = true }), wrongSet = C.IsAreaExploredAt(1429, 42, 64, { [99] = true }),
 			ach = C.GetAchievement(9001), none = C.GetAchievement(1) == nil })
 	"#);
 	assert_eq!(out["rep"], json!([6, 4500, 3000, 9000, "Stormwind"]));
 	assert_eq!(out["unknown"], json!({}));
 	assert_eq!(out["inside"], true);
 	assert_eq!(out["outside"], false);
+	assert_eq!(out["matchId"], true);
+	assert_eq!(out["wrongId"], false);
+	assert_eq!(out["matchSet"], true);
+	assert_eq!(out["wrongSet"], false);
 	assert_eq!(
 		out["ach"],
 		json!({
