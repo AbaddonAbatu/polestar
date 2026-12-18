@@ -3546,7 +3546,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Jade"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Lo que Polestar dibuja en el mapa del mundo y el minimapa. Los iconos de misiones, raros y viajes empiezan desactivados."
 L["Guide pins on the world map"] = "Marcadores de guía en el mapa"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "El objetivo de la flecha, las paradas de su ruta de viaje, los otros objetivos del paso, las zonas donde aparecen sus enemigos y objetos, y las líneas de ruta."
 L["Guide pin on the minimap"] = "Marcador de la guía en el minimapa"
 L["The arrow's target, the areas it spawns in, and the route line."] = "El objetivo de la flecha, las zonas donde aparece y la línea de ruta."
 L["Trail dots along the travel route"] = "Puntos de rastro en la ruta de viaje"
@@ -7876,3 +7875,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "Sagrado (healer)"
 -- L["Restoration (healer)"] = "Restauración (healer)"
 -- L["Feral"] = "Combate feral"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "El objetivo de la flecha, las paradas de su ruta de viaje, los otros objetivos del paso, las zonas donde aparecen sus enemigos y objetos, y las líneas de ruta."

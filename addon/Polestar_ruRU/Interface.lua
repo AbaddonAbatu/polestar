@@ -3530,7 +3530,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Нефрит"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Что Polestar рисует на карте и мини-карте. Значки заданий, редких и перемещений изначально выключены."
 L["Guide pins on the world map"] = "Метки гайда на карте"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Цель стрелки, точки ее маршрута, другие цели шага, области появления их существ и объектов, а также линии маршрута."
 L["Guide pin on the minimap"] = "Метка гайда на мини-карте"
 L["The arrow's target, the areas it spawns in, and the route line."] = "Цель стрелки, области ее появления и линия маршрута."
 L["Trail dots along the travel route"] = "Точки следа вдоль маршрута"
@@ -7873,3 +7872,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "Свет (лекарь)"
 -- L["Restoration (healer)"] = "Исцеление (лекарь)"
 -- L["Feral"] = "Сила зверя"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Цель стрелки, точки ее маршрута, другие цели шага, области появления их существ и объектов, а также линии маршрута."

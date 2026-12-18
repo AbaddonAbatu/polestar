@@ -3584,7 +3584,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Jade"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "O que o Polestar desenha no mapa e no minimapa. Ícones de missão, raro e viagem começam desativados."
 L["Guide pins on the world map"] = "Marcadores do guia no mapa"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa, as áreas onde suas criaturas e objetos surgem, e as linhas de rota."
 L["Guide pin on the minimap"] = "Marcador do guia no minimapa"
 L["The arrow's target, the areas it spawns in, and the route line."] = "O alvo da seta, as áreas onde ele surge, e a linha de rota."
 L["Trail dots along the travel route"] = "Pontos de trilha na rota de viagem"
@@ -7952,3 +7951,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. Polestar's star on the bar opens the window's menu; drag the bar to move it."] = "Apenas o que fazer agora: o objetivo à sua frente em uma barra própria, com \"Já que está aqui\" e os avisos em texto próximo a ele; sem abas, barra de etapa ou barra de progresso. A estrela do Polesstar na barra abre o menu da janela; arraste a barra para movê-la."
 -- L["Party line in compact mode"] = "Linha do grupo em modo compacto"
 -- L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."] = "No modo compacto, a linha de grupo fica abaixo da etapa. Desligado: aparece apenas quando seu grupo está na etapa."
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa, as áreas onde suas criaturas e objetos surgem, e as linhas de rota."

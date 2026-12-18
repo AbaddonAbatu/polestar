@@ -3546,7 +3546,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "翡翠色"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar 在地圖與小地圖上繪製的內容。任務、稀有與旅行圖示預設關閉。"
 L["Guide pins on the world map"] = "地圖上的指南標記"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭頭的目標、其旅行路線的停靠點、步驟的其他目標、其怪物與物件的重生區域，以及路線線條。"
 L["Guide pin on the minimap"] = "小地圖上的指南標記"
 L["The arrow's target, the areas it spawns in, and the route line."] = "箭頭的目標、其重生區域與路線線條。"
 L["Trail dots along the travel route"] = "沿旅行路線的軌跡點"
@@ -7881,3 +7880,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "神聖（治療）"
 -- L["Restoration (healer)"] = "恢復（治療）"
 -- L["Feral"] = "野性戰鬥"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭頭的目標、其旅行路線的停靠點、步驟的其他目標、其怪物與物件的重生區域，以及路線線條。"

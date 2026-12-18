@@ -102,6 +102,7 @@ return {
 				Polestar.Fire("ROUTE_CHANGED")
 			end },
 		["nav.worldPins"] = function() return #world("nav.target") end,
+		["nav.worldPinLayer"] = { value = "below", probe = function() local f = world("nav.target")[1]; return f and f:GetFrameLevel() or false end },
 		["nav.minimapPins"] = function() return #minimap("nav.target") end,
 		-- The guide window hidden: the target pin stays on the world map, or goes with it.
 		["nav.hidePinsWithGuide"] = { with = { ["ui.shown"] = false }, probe = function() return #world("nav.target") end },

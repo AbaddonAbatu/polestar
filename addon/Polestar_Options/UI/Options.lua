@@ -602,7 +602,7 @@ local BUILTIN = {
 		subtitle = L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."], controls = {
 		{ kind = "toggle", key = "nav.worldPins", label = L["Guide pins on the world map"], search = "map pins, icons, markers, waypoint, world map, guide pins, target, on the world map",
 			help = L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] },
-		Ref("toggle", "nav.worldRoute", { label = L["Route line on the world map"],
+		W.Ref("toggle", "nav.worldRoute", { label = L["Route line on the world map"],
 			disabled = function() return not ns.Get("nav.routeLines") end }),
 		{ kind = "dropdown", key = "nav.worldPinLayer", label = L["World map pin layer"],
 			help = L["Where Polestar places its guide pins on the world map relative to other map markers. \"Below quest markers\" keeps Polestar pins over area shading and route lines while giving quest markers priority for hover and clicks."],

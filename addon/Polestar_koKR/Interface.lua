@@ -3546,7 +3546,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "비취색"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar가 지도와 미니맵에 그리는 것. 퀘스트, 희귀, 이동 아이콘은 처음에 꺼져 있습니다."
 L["Guide pins on the world map"] = "지도에 가이드 핀"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 L["Guide pin on the minimap"] = "미니맵에 가이드 핀"
 L["The arrow's target, the areas it spawns in, and the route line."] = "화살표의 목표, 그 등장 지역, 경로선."
 L["Trail dots along the travel route"] = "이동 경로를 따라 점 표시"
@@ -7881,3 +7880,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "신성 (치유 전담)"
 -- L["Restoration (healer)"] = "복원/회복 (치유 전담)"
 -- L["Feral"] = "야성"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."

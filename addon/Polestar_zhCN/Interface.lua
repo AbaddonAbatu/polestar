@@ -3418,7 +3418,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "翡翠色"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar 在地图和微缩地图上绘制的内容。任务、稀有和旅行图标默认关闭。"
 L["Guide pins on the world map"] = "地图上的指南标记"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭头的目标、旅行路线的站点、步骤的其他目标、相关怪物和物体的刷新区域，以及路线线条。"
 L["Guide pin on the minimap"] = "微缩地图上的指南标记"
 L["The arrow's target, the areas it spawns in, and the route line."] = "箭头的目标、其刷新区域及路线线条。"
 L["Trail dots along the travel route"] = "沿旅行路线的轨迹点"
@@ -7803,3 +7802,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Riding at %d (%s): covered (%s to spare)."] = "%d 级骑术（%s）：费用已够，还能剩 %s。"
 -- L["Riding at %d (%s): %s left after visit, %s to go."] = "%d 级骑术（%s）：本次训练后剩 %s，还差 %s。"
 -- L["Show the class trainer plan"] = "显示职业训练师的学习计划"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭头的目标、旅行路线的站点、步骤的其他目标、相关怪物和物体的刷新区域，以及路线线条。"
