@@ -50,6 +50,7 @@ function scenario(kind) {
 				floorNow, floorsNow = -41, nil
 			end
 			N.walk = {
+				Aim = function() end,
 				Floor = function() return floorNow end,
 				Floors = function() return floorsNow end,
 			}
