@@ -481,6 +481,44 @@ fn follow_blizzard_guide_choice_keeps_a_replacement_and_handles_missing_clear_ap
 }
 
 #[test]
+fn follow_blizzard_a_queued_pin_cannot_take_back_the_arrow_from_a_guide_choice() {
+	let out = run_with_pin(
+		r#"
+		function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		local function choose(x)
+			pin = { uiMapID = 9000, position = { x = x, y = 0.75 } }
+			stub.fire("USER_WAYPOINT_UPDATED")
+			N.ReleaseTarget()
+			stub.runTimers()
+			emit({ label(), pin and pin.position.x or false })
+		end
+		-- No override yet when the goal is clicked.
+		choose(0.35)
+		update(9000, 0.25, 0.75)
+		emit(label())
+		-- A nearby replacement is still a different native pin.
+		choose(0.25005)
+		-- An automatic step expires a Shift-click, but is no new guide choice.
+		Polestar.Engine.AutomaticStepChange = function() return true end
+		J.PlanTo(9000, 50, 60, "Picked")
+		pin = { uiMapID = 9000, position = { x = 0.4, y = 0.6 } }
+		stub.fire("USER_WAYPOINT_UPDATED")
+		nav.changeStep(2, { map = 9000, x = 70, y = 50, label = "Next step" })
+		stub.runTimers()
+		emit(label())
+		update()
+		emit(label())
+	"#,
+	);
+	assert_eq!(out[0], json!(["Guide step", 0.35]), "{out:?}");
+	assert_eq!(out[1], "Testshire 25, 75");
+	assert_eq!(out[2], json!(["Guide step", 0.25005]), "{out:?}");
+	assert_eq!(out[3], "Testshire 40, 60");
+	assert_eq!(out[4], "Next step");
+}
+
+#[test]
 fn follow_blizzard_guide_choice_does_not_clear_a_pin_after_another_target_takes_over() {
 	let out = run_with_pin(
 		r#"
