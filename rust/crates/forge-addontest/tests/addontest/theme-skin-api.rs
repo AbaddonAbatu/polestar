@@ -392,7 +392,7 @@ fn api_version_and_capabilities_say_what_this_polestar_offers() {
 			"lightSchemes", "surfaces.guideTitle", "variants", "resolve", "shadow", "artTint", "media.dart", "guideParts",
 			"surfaces.card", "surfaces.actionButton", "surfaces.guideRow", "surfaces.guideLayout", "surfaces.guideRender",
 			"surfaces.guideProgress", "surfaces.guideAnchor", "surfaces.guideTakes", "surfaces.guidePerson", "surfaces.guideInset", "surfaces.guideUpRow", "surfaces.guideShows", "surfaces.guideSpace", "surfaces.guideKindRow", "surfaces.guideMeter", "surfaces.guideJourney", "surfaces.guideHere", "surfaces.cardLayout", "guideParts.journey", "media.pins", "arrow.parts", "pin.parts", "tokens.accent2", "tokens.glow",
-			"tokens.pins", "skins.installed", "theme.functions", "kit.color", "kit.glow", "kit.tintArt", "surfaces.trackerPlace" }) do
+			"tokens.pins", "skins.installed", "theme.functions", "kit.color", "kit.glow", "kit.tintArt", "surfaces.trackerPlace", "surfaces.guidePill", "surfaces.guideBar", "kit.pillFrame", "kit.progressBar" }) do
 			if not T.HasCapability(c) then caps[#caps + 1] = c end
 		end
 		emit({ v = T.API_VERSION, missing = table.concat(caps, ","), nope = T.HasCapability("surfaces.nope"), odd = T.HasCapability(nil),
@@ -409,6 +409,7 @@ fn api_version_and_capabilities_say_what_this_polestar_offers() {
 			"card",
 			"cardLayout",
 			"guideAnchor",
+			"guideBar",
 			"guideHere",
 			"guideInset",
 			"guideJourney",
@@ -417,6 +418,7 @@ fn api_version_and_capabilities_say_what_this_polestar_offers() {
 			"guideMenu",
 			"guideMeter",
 			"guidePerson",
+			"guidePill",
 			"guidePlace",
 			"guideProgress",
 			"guideRender",
@@ -815,7 +817,7 @@ fn every_hook_of_the_example_skin_runs_on_its_live_surface_and_its_pieces_go_wit
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Skin_Example")],
+		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Skins"), Addon::name("Polestar_Skin_Example")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -897,6 +899,20 @@ Polestar.Nav.GetRoute = function() return route, 1 end
 travel.Active, travel.Progress = function() return true end, function() return 25, 180 end
 Polestar.Fire("ROUTE_CHANGED", route)
 stub.advance(1)
+GF.Render(); GF.Layout()
+stub.advance(0.5)
+-- Super compact, its goals on pills (guidePill), under the Atlas layout (Polestar_Skins) with the Journey folded:
+-- its line paints a bar of the route (guideBar). Then Polestar's own layout and the window as before.
+Polestar.Set("nav.journeyOpen", false)
+Polestar.Set("ui.minimal", true)
+T.SetLayout("atlas")
+stub.advance(0.5)
+GF.Render(); GF.Layout()
+stub.advance(0.5)
+T.SetLayout(nil)
+Polestar.Set("ui.minimal", false)
+Polestar.Set("nav.journeyOpen", true)
+stub.advance(0.5)
 GF.Render(); GF.Layout()
 stub.advance(0.5)
 -- (and back, for what follows)

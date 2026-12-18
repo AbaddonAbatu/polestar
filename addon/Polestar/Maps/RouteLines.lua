@@ -152,7 +152,12 @@ end
 ns.OnInit(splitSize)
 
 local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Nav\\"
-local DOT_TEXTURE = MEDIA .. "pin-fill"
+local UI_MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\UI\\"
+local function dotTexture(owner, size)
+	local T = ns.Theme
+	if T and T.SharpMedia then return T.SharpMedia("disc", owner, size) end
+	return UI_MEDIA .. "disc-16"
+end
 local SOFT_TEXTURE = MEDIA .. "line-soft" -- feathered across a line's width: the line style's shadow
 local UNDER_ALPHA, SOFT_ALPHA = 0.5, 0.75
 local MINIMAP_LIMIT = 600 -- strokes on the minimap: a full face of breadcrumbs, with room
@@ -284,10 +289,12 @@ local function rebuild()
 			end
 		end
 		local last = pts[#pts]
-		if last then
+		if last and not leg.hideMark then
 			marks[markCount * 4 + 1], marks[markCount * 4 + 2], marks[markCount * 4 + 3] = last[1], last[2], last[3]
 			marks[markCount * 4 + 4] = STOP_MARK
 			markCount = markCount + 1
+			goalC, goalX, goalY = last[1], last[2], last[3]
+		elseif last then
 			goalC, goalX, goalY = last[1], last[2], last[3]
 		end
 	end
@@ -323,7 +330,7 @@ end
 -- just past the player's place on the walk): before 0.3.8 the line kept the
 -- start it last had in reach, so it began behind the player while the arrow
 -- pointed back to the walk (12.5% of the moving time on a stray-heavy sample).
-local JOIN_BESIDE = 15 -- Follow.lua's BODY: beside the path, not on it
+local JOIN_BESIDE = 22 -- Follow.lua's BODY: beside the path, not on it
 local function joinPoint(pc, px, py)
 	local W = Nav.walk
 	local first = paths[1]
@@ -457,14 +464,15 @@ end
 -- shadow (a flat core over line-soft) only when their use changes, and start
 -- from the whole texture each time (SPF's pooled zeppelin icon kept old
 -- texture coordinates: NAV_QA C12).
-local function texture(owner, index, dot, soft)
-	local use = dot and "dot" or soft and "soft" or "flat"
+local function texture(owner, index, dot, soft, px)
+	local tex = dot and dotTexture(owner, px) or nil
+	local use = tex or soft and "soft" or "flat"
 	if owner.dots[index] == use then return end
 	owner.dots[index] = use
 	local line, outline = owner.lines[index], owner.outlines[index]
-	if dot then
-		line:SetTexture(DOT_TEXTURE)
-		outline:SetTexture(DOT_TEXTURE)
+	if tex then
+		line:SetTexture(tex)
+		outline:SetTexture(tex)
 	else
 		line:SetColorTexture(1, 1, 1, 1)
 		if soft then outline:SetTexture(SOFT_TEXTURE) else outline:SetColorTexture(1, 1, 1, 1) end
@@ -558,8 +566,9 @@ local function paint(owner, strokes, count)
 			line = owner:CreateLine(nil, "ARTWORK")
 			lines[index], outlines[index] = line, outline
 		end
-		local soft = strokes.soft[index]
-		texture(owner, index, strokes.dot[index], soft)
+		local isDot, soft = strokes.dot[index], strokes.soft[index]
+		local px = isDot and (strokes.under[index] > 0 and outlineK > 0 and strokes.under[index] or strokes.width[index]) or nil
+		texture(owner, index, isDot, soft, px)
 		local x1, y1, x2, y2 = strokes.x1[index], strokes.y1[index], strokes.x2[index], strokes.y2[index]
 		local ux, uy, alpha = strokes.ux[index], strokes.uy[index], strokes.alpha[index] * opacity
 		local thickness = strokes.under[index]
