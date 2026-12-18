@@ -517,7 +517,10 @@ end
 function Client.SlotQuest(bag, slot)
 	local C = C_Container
 	local info = C and C.GetContainerItemQuestInfo and C.GetContainerItemQuestInfo(bag, slot)
-	return info ~= nil and (info.isQuestItem == true or (info.questID or 0) > 0)
+	if not info then return false end
+	local quest = readable(info.isQuestItem)
+	local q = readable(info.questID)
+	return quest == true or (type(q) == "number" and q > 0)
 end
 
 -- The quest the slot's item begins, while that quest is not in the log
