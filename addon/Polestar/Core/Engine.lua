@@ -10174,7 +10174,14 @@ end
 function Own.workSign(s, g, goal)
 	if goal.t == "level" then
 		Own.readsXP()
-		return (UnitLevel and UnitLevel("player") or 0) * 1e7 + (UnitXP and UnitXP("player") or 0)
+		local C = Compat()
+		local r = C and C.Readable
+		local lvl = UnitLevel and UnitLevel("player")
+		local xp = UnitXP and UnitXP("player")
+		if r then lvl, xp = r(lvl), r(xp) end
+		lvl = type(lvl) == "number" and lvl or 0
+		xp = type(xp) == "number" and xp or 0
+		return lvl * 1e7 + xp
 	end
 	local done, cur = goalDone(s, g, goal)
 	if done then return -1 end
@@ -15704,7 +15711,9 @@ function Engine.SkillBar()
 	if guide and K then first, second = K.SkillLine(guide) end
 	if not first then return nil end
 	local C = Compat()
-	local level = UnitLevel and UnitLevel("player") or 0
+	local lvl = UnitLevel and UnitLevel("player")
+	if C and C.Readable then lvl = C.Readable(lvl) end
+	local level = type(lvl) == "number" and lvl or 0
 	local pair = second ~= nil
 	local function bar(line)
 		local rank, max = C.GetSkillRank(line)
