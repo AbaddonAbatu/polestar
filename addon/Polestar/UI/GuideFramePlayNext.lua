@@ -134,7 +134,10 @@ ns.UI.GuideFrame.Part(function(GF)
 		local card = PN.card()
 		PN.Style()
 		local fx, fy = focus(nextGuide.id)
+		local C = ns.Compat
 		local level = UnitLevel and UnitLevel("player")
+		if C and C.Readable then level = C.Readable(level) end
+		if type(level) ~= "number" then level = nil end
 		local E = ns.Engine
 		UI.NextCard.Set(card, {
 			zone = nextGuide.zone, fx = fx, fy = fy,
