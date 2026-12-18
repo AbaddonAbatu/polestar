@@ -341,7 +341,6 @@ return {
 
 	-- Step 59: Kernda
 	-- {npc:11558} Kernda
-	-- was: ["{npc:11558} walks around here: look inside the circle on the map"] = "{npc:11558} anda por aqui: procure dentro do círculo no mapa"
 	["{npc:11558} walks around here: look inside the circle on the map"] = "{npc:11558} anda por aqui: procure dentro do círculo no mapa",
 
 	-- Step 60: Moonglade flight path

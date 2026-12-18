@@ -58,12 +58,15 @@ return {
 	["The flight lands in {area:976}."] = "在{area:976}降落。",
 
 	-- Step 14: Sprinkle
-	-- {npc:7583} Sprinkle · {item:8526} Violet Tragan · {zone:1425} Hinterlands
-	["Hand {npc:7583} the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}湖里采来的{item:8526}交给{npc:7583}。",
+	["Sprinkle"] = "",
+	-- {item:8526} Violet Tragan · {zone:1425} Hinterlands
+	-- was: ["Hand {npc:7583} the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}湖里采来的{item:8526}交给{npc:7583}。"
+	["Hand Sprinkle the {item:8526} from the {zone:1425} lake."] = "",
 
 	-- Step 15: Delivery for Marin
-	-- {npc:7583} Sprinkle · {npc:7564} Marin Noggenfogger
-	["Take {npc:7583}'s delivery right beside her to {npc:7564}."] = "把{npc:7583}托你送的东西交给她身旁的{npc:7564}。",
+	-- {npc:7564} Marin Noggenfogger
+	-- was: ["Take {npc:7583}'s delivery right beside her to {npc:7564}."] = "把{npc:7583}托你送的东西交给她身旁的{npc:7564}。"
+	["Take Sprinkle's delivery right beside her to {npc:7564}."] = "",
 
 	-- Step 17: Gadgetzan: desert quests
 	-- {area:976} Gadgetzan
@@ -216,6 +219,7 @@ return {
 	-- ["Grind to 50"] = "刷到50级",
 	-- ["Grind to 51"] = "刷到51级",
 	-- ["Gryfe"] = "格莱菲",
+	-- ["Hand {npc:7583} the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}湖里采来的{item:8526}交给{npc:7583}。",
 	-- ["Lead {npc:9999} north to {area:541}. When he faints, use {item:11804} on him to wake him."] = "带{npc:9999}向北前往{area:541}。他昏倒时，对他使用{item:11804}唤醒他。",
 	-- ["Level 49.79"] = "等级 49.79",
 	-- ["Level 50"] = "等级50",
@@ -248,6 +252,7 @@ return {
 	-- ["Still short of level 49.79 after the refuge's hand-ins? Top up on the Bloodpetal Lashers and Threshers (48-50) of the eastern jungle, where you took the petals, before you leave the crater."] = "在避难所交完任务后仍不到49.79级？离开环形山前，在东部丛林采花瓣的地方击杀血瓣花鞭笞者和鞭打者（48-50级）补足经验。",
 	-- ["Still short of level 49.79 after the refuge's hand-ins? Top up on the Pterrordax on the slopes east of {area:541} before you leave the crater."] = "在避难所交完任务后仍不到49.79级？离开环形山前，在{area:541}东边的山坡上击杀翼手龙补足经验。",
 	-- ["Still short of level 50 after the refuge's hand-ins? The next guide opens in {zone:1455} with quests that need level 50: top up on the Bloodpetal Lashers and Threshers (48-50) of the eastern jungle, where you took the petals, before you leave the crater."] = "在营地交完任务后还没到50级？下一份指南从{zone:1455}开始，开头的任务要求达到50级。离开环形山前，到东部丛林之前采花瓣的地方，打血瓣花鞭笞者和血瓣花猛击者（48-50级）把经验补足。",
+	-- ["Take {npc:7583}'s delivery right beside her to {npc:7564}."] = "把{npc:7583}托你送的东西交给她身旁的{npc:7564}。",
 	-- ["The Centipaar silithid crawl around the {area:982} in western {zone:1446}, just east of the crater ramp. The Workers are the easiest pulls."] = "森提帕尔异种虫在{zone:1446}西部的{area:982}周围爬行，就在环形山坡道东边。森提帕尔工蝎最容易拉。",
 	-- ["The Gorishi hive"] = "格里什虫巢",
 	-- ["The Lar'korwi Mates prowl the jungle west of {npc:9619}. The wrecked raft lies on the shore of the lake there; the small pack sits in the water beside it. Keep the compass, map and key for {npc:8737}. Any beast in the crater may drop {item:11116}: right-click it."] = "拉克维的配偶在{npc:9619}西边的丛林中徘徊。失事的木筏在那里的湖岸上；小背包在它旁边的水里。指南针、地图和钥匙留给{npc:8737}。环形山中任何野兽都可能掉落{item:11116}：右键点击它。",
