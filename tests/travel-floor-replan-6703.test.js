@@ -39,8 +39,8 @@ function scenario(kind) {
 			Polestar.Nav.RegisterCrossings({
 				complete = true,
 				zones = {
-					[1420] = { c = 0, name = "Tirisfal Glades", level = 10, faction = 2 },
-					[1458] = { c = 0, name = "Undercity", level = 10, faction = 2 },
+					[1420] = { c = 0, name = "Tirisfal Glades", top = 2500, bottom = -1000, left = 1000, right = -1000 },
+					[1458] = { c = 0, name = "Undercity", top = 2500, bottom = -1000, left = 1000, right = -1000 },
 				},
 				open = {},
 				chains = {
