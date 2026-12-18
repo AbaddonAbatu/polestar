@@ -456,6 +456,7 @@ local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __di
 	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
 local baseIsSecret = issecretvalue
 function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+C_Map = C_Map or {}
 C_Map.GetBestMapForUnit = function() return SECRET end
 
 local P, R = Polestar.Perf, Polestar.UI.Report
