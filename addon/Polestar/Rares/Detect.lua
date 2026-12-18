@@ -201,10 +201,12 @@ function D.Scan()
 	local n = 0
 	for i = 1, #list do
 		local g = readable(list[i])
-		local got, info = g and pcall(V.GetVignetteInfo, g)
-		if got and type(info) == "table" and readable(info.onMinimap) then
-			n = n + 1
-			D.Vignette(g)
+		if g then
+			local got, info = pcall(V.GetVignetteInfo, g)
+			if got and type(info) == "table" and readable(info.onMinimap) then
+				n = n + 1
+				D.Vignette(g)
+			end
 		end
 	end
 	return n
