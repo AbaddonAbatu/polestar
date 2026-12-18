@@ -26,6 +26,17 @@ function scenario(kind) {
 			end
 			Polestar.Nav.RegisterTravelData({
 				build = "test",
+				taxi = {
+					{ 1, 0, 2000, 238, 1420, 80, 50, 2, "Brill" },
+					{ 2, 0, 400, 0, 9001, 50, 50, 2, "Orgrimmar" },
+				},
+				flights = {},
+				transports = {
+					{ id = "zepp-test", kind = "zeppelin", faction = 2, ab = 60, ba = 60, waitA = 30, waitB = 30,
+						a = { "Tirisfal Glades", 0, 2050, 238, 1420, 82, 50 }, b = { "Durotar", 1, 400, 0, 9001, 50, 10 } },
+				},
+			}, true)
+			Polestar.Nav.RegisterCrossings({
 				complete = true,
 				zones = {
 					[1420] = { c = 0, name = "Tirisfal Glades", level = 10, faction = 2 },
@@ -41,16 +52,7 @@ function scenario(kind) {
 						{ map = 1458, c = 0, wx = 1544.8, wy = 240.6, z = -41.4, r = 6 },
 					} },
 				},
-				taxi = {
-					{ 1, 0, 2000, 238, 1420, 80, 50, 2, "Brill" },
-					{ 2, 0, 400, 0, 9001, 50, 50, 2, "Orgrimmar" },
-				},
-				flights = {},
-				transports = {
-					{ id = "zepp-test", kind = "zeppelin", faction = 2, ab = 60, ba = 60, waitA = 30, waitB = 30,
-						a = { "Tirisfal Glades", 0, 2050, 238, 1420, 82, 50 }, b = { "Durotar", 1, 400, 0, 9001, 50, 10 } },
-				},
-			}, true)
+			})
 			local floorNow, floorsNow
 			if "${kind}" == "candidates" then
 				floorNow, floorsNow = nil, { -41, 60, 73 }
