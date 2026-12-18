@@ -216,6 +216,38 @@ fn explore_completes_on_arrival_polled_only_while_active_and_stays_done_after_le
 	);
 }
 
+// The client's discovered areas decide an explore goal, not where the player stood: the point
+// of an area is the centre of its map overlay, and the game discovers it at its own trigger,
+// which can be some way off. Standing on the point leaves the goal open; the discovery,
+// wherever it happened, ticks it.
+#[test]
+fn explore_waits_for_the_area_discovered_not_for_arrival_at_its_point() {
+	let out = run(
+		"",
+		r#"
+			local w = stub.world
+			E.Goto(6)
+			w.moveTo(1429, 50, 40)
+			stub.advance(1.5)
+			flush()
+			local stood = { at = E.GetStepIndex(), status = goal(6).status }
+			w.moveTo(1429, 20, 80)
+			stub.advance(1.5)
+			w.explore(87)
+			flush()
+			emit({ stood = stood, explored = E.GetStepIndex(), s6 = E.GetStepView(6).status })
+		"#,
+	);
+	assert_eq!(
+		out,
+		json!({
+			"stood": { "at": 6, "status": "active" },
+			"explored": 7,
+			"s6": "done",
+		})
+	);
+}
+
 #[test]
 fn registerguide_accepts_the_new_verbs_and_rejects_malformed_ones() {
 	let out = emitted(&RunAddon {

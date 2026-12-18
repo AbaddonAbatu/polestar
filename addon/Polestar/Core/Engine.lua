@@ -6784,7 +6784,11 @@ function Own.goalDoneLive(s, g, goal)
 		if isManual(goal) then return false end
 		return repState(goal)
 	elseif t == "explore" then
-		return arrived[goal] or exploredAt(goal)
+		-- Discovered, as the client's world map and Legacy panel read it:
+		-- walking to the point is no discovery (the point can sit beside the
+		-- area's trigger). Arrival counts only on a client that can't tell.
+		if supports("explore") then return exploredAt(goal) end
+		return arrived[goal] or false
 	elseif t == "die" then
 		return arrived[goal] and true or false
 	elseif t == "achieve" then
