@@ -3869,9 +3869,11 @@ and both of its values start on `"ask"`.
   `UI.ShowQuestRoom("end", id)`, each of these rows with its Abandon button
   (the game's own confirmation; the line off with
   `guideWindow.questLogNotices`, #4112). Nothing is abandoned by itself.
-  On the step view a goal's `carriedTo`
-  is set once per quest and step (`Own.carriedTo`: its last such goal there
-  that applies), and `UI.CarriedLine` reads "Keep this: you hand it in later
+  `Own.stepView` puts `carriedTo` on the last applicable, unskipped goal
+  marked for each quest as it builds the rows. A While you're here pick-up
+  can carry another guide's accept at synthetic step `-3` (#6810), so the
+  shared `goalView` must not look up a local step to place this note.
+  `UI.CarriedLine` reads "Keep this: you hand it in later
   in <guide> (<levels>)" (`UI.GuideLabel`, as the guide-end window names
   the next guide), on its own line after the goal's subline (`UI.GoalSubline`).
 

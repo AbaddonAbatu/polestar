@@ -985,7 +985,7 @@ function UI.GuideLabel(g)
 end
 
 -- Quest work a later guide hands in (the goal's `carriedTo`, Engine
--- Own.carriedTo: once per step): "Keep this: you hand it in later in
+-- Own.stepView: once per quest and step): "Keep this: you hand it in later in
 -- Badlands & Desolace (37–38)", the guide with its levels so it reads as a
 -- later guide ("Keep this: a later guide hands it in" when that guide is not
 -- installed). Nil once the goal is skipped. UI.GoalSubline puts it on a line
