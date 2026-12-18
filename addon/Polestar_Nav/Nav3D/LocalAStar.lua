@@ -16,7 +16,7 @@ local Funnel = ns.Nav3DFunnel
 
 local SIDE_DTX = TileStore.SIDE_DTX
 local SIDE_DTY = TileStore.SIDE_DTY
-local CHECK_CADENCE = 12
+local CHECK_CADENCE = 4
 local LOCAL_ESCALATE_EXP = 12000
 local SAFE_FALL = 14.57
 local FALL_COMFORT_FREE = 5.0
@@ -79,7 +79,7 @@ local function prepareCtx(a, st, opts, sx, sy, gx, gy, hasGoal, policyCheck)
 	local rawProf = tOpts and tOpts.profile or nil
 	local prof = Costs and Costs.Profile(rawProf) or rawProf
 	local homeHub = tOpts and (tOpts.homeHub and true or false) or false
-	local priceProf = homeHub and nil or prof
+	local priceProf = (not homeHub) and prof or nil
 	local swim = (tOpts and type(tOpts.swimFactor) == "number" and tOpts.swimFactor) or st.swim or 1.482
 	if swim < 1.0 then swim = 1.0 end
 
@@ -253,13 +253,23 @@ local function polyWeight(ctx, tile, pid, px, py, pz)
 	end
 
 	-- Hostile hub 20x penalty (skipped when homeHub == true via ctx.profile == nil).
+	-- The polygon's HUB bit is a fast coarse pre-filter; verify with a 5 yd disk buffer at
+	-- entry point or centroid so wide outer polygons don't bloat narrow lift crossings while
+	-- funnel strings never graze a hostile town rim (e.g. Southshore).
 	local isHostile = false
 	local prof = ctx.profile
 	if prof then
 		if (prof == "Horde" and floor(attr / 8) % 2 == 1)
 			or (prof == "Alliance" and floor(attr / 16) % 2 == 1) then
-			w = w * 20.0
-			isHostile = true
+			local hit = TileStore.HubAt(ctx.st, px, py, prof, 10)
+			if not hit then
+				local cx, cy = Spatial.PolyCentroid(tile, pid)
+				hit = TileStore.HubAt(ctx.st, cx, cy, prof, 10)
+			end
+			if hit then
+				w = w * 20.0
+				isHostile = true
+			end
 		end
 	end
 
@@ -404,6 +414,13 @@ end
 
 -- Relax a single neighbor transition into `vTile, vPoly`. Zero allocations, shallow stack!
 local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, stepCost)
+	local cuts = ctx.st.cuts[ctx.uTile.key]
+	if cuts then
+		local x, y, z = Spatial.PolyCentroid(ctx.uTile, ctx.uPoly)
+		local X, Y, Z = Spatial.PolyCentroid(vTile, vPoly)
+		if ctx.reverse then x, y, z, X, Y, Z = X, Y, Z, x, y, z end
+		if TileStore.CutBlocked(cuts, x, y, z, X, Y, Z) then return end
+	end
 	if ctx.policyCheck and stepPolicyBlocked(ctx, ctx.uTile, ctx.uPoly, vPoly, ctx.ux, ctx.uy, vx, vy) then
 		return
 	end
@@ -418,6 +435,9 @@ local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, st
 	local stVal = stamp[vSlot]
 
 	local vId = vSeq * 8192 + vPoly
+	if ctx.st.guards and ctx.profile and TileStore.GuardCrossing(ctx.st.guards,ctx.profile, ctx.ux, ctx.uy, vx, vy, 5) then
+		stepCost = stepCost + 100 * stepLen
+	end
 	local newG = ctx.uG + stepCost
 	local newY = ctx.uY + stepLen
 

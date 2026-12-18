@@ -133,9 +133,6 @@ return {
 		["ui.footAt"] = { value = "edge", with = { ["ui.heightMode"] = "fixed" },
 			probe = function() local p, rel, rp, _, y = P.foot:GetPoint(1); return { p, rp, rel == F, y } end },
 		["guideWindow.padding"] = one("rowTextX"),
-		["ui.compact"] = function() return { snapshot().person, snapshot().height } end,
-		-- Super compact: the navigator, the tabs, the progress bar and the step's header go; the window shrinks.
-		["ui.minimal"] = function() local s = snapshot(); return { s.nav, s.strip, s.foot, s.person, s.height } end,
 		-- The pill bar: the goal's ground rounded (square without it).
 		["ui.minimalPill"] = { with = { ["ui.minimal"] = true },
 			probe = function()
@@ -197,6 +194,39 @@ return {
 				Polestar.Party = PARTY and PARTY[1]
 				PARTY = nil
 				GF.UpdateParty(); GF.Layout()
+			end },
+		-- The parts compact mode leaves out, each back with its "In compact mode" switch (GF.CompactKeeps).
+		["ui.compactThen"] = { with = { ["ui.compact"] = true }, probe = function() return P.after:IsShown() end },
+		["ui.compactTip"] = { with = { ["ui.compact"] = true }, probe = one("tipShown") },
+		["ui.compactUpNext"] = { with = { ["ui.compact"] = true, ["ui.upcoming"] = 3 },
+			probe = function() return P.upnext:IsShown() and P.upnext:GetHeight() or 0 end },
+		["ui.compactBefore"] = { with = { ["ui.compact"] = true, ["guideWindow.lastSteps"] = 2 },
+			probe = function() return { P.last.psCount, snapshot().height } end },
+		["ui.compactXp"] = { with = { ["ui.compact"] = true },
+			prepare = function()
+				GF.psPaceText = GF.PaceText
+				GF.PaceText = function() return "On pace for level 6 by step 12" end
+				GF.UpdateXP(); GF.Layout()
+			end,
+			probe = function() return GF.xp:IsShown() end,
+			cleanup = function()
+				GF.PaceText, GF.psPaceText = GF.psPaceText, nil
+				GF.UpdateXP(); GF.Layout()
+			end },
+		["ui.compactAlong"] = { with = { ["ui.compact"] = true },
+			prepare = function()
+				uistub.along = { { 7, { 1 } } }
+				uistub.update()
+			end,
+			probe = function()
+				for _, r in ipairs(GF.alongRows) do
+					if r:IsShown() and r.psStep then return r.Text:GetText() end
+				end
+				return false
+			end,
+			cleanup = function()
+				uistub.along = nil
+				uistub.update()
 			end },
 		["guideWindow.bgOpacity"] = function() return { snapshot().bgAlpha, rgba(F.psSkin.bg) } end,
 		["guideWindow.bgColor"] = function() return { snapshot().bgColor, rgba(F.psSkin.bg) } end,

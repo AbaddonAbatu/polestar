@@ -244,8 +244,9 @@ emit(res)`) }).emitted.at(-1);
 	assert.deepEqual([slim.jpill, slim.hpill, pill.jpill, pill.hpill], [false, false, false, false], 'off by default: the journey and While you are here are plain text');
 	assert.deepEqual([panels.jpill, panels.jlit, panels.hpill], [true, false, true], 'Journey and While you are here on a bar: both on the ground, unlit');
 	assert.deepEqual([pill.jbar, panels.jbar, back.jbar], [true, false, true], 'the live leg\'s edge bar: none on the ground, where it would stand on the rim');
-	assert.deepEqual([panels.hereY, panels.journeyY], [pill.hereY - 4, pill.journeyY - 8], 'each on its ground a pill gap (4 px) off the part over it, as two goals');
-	assert.deepEqual([clear.jpill, clear.hpill, clear.jbar, clear.journeyY], [false, false, true, pill.journeyY], 'the Transparent style draws no ground: plain lines as without the setting');
+	assert.deepEqual([panels.hereY, panels.journeyY], [pill.hereY, pill.journeyY], 'on its ground or plain, the parts a pill gap (4 px) off the goal, flush with each other');
+	assert.deepEqual([clear.jpill, clear.hpill, clear.jbar], [false, false, true], 'the Transparent style draws no ground: plain lines as without the setting');
+	assert.equal(clear.journeyY - pill.journeyY, 8, 'the Transparent style stacks flush: no pill gap after the notice or the goal');
 	assert.deepEqual([back.jpill, back.hpill], [false, false], 'out of super compact the setting does nothing');
 });
 
@@ -305,6 +306,38 @@ emit(res)`) }).emitted.at(-1);
 		}
 	}
 	assert.deepEqual(broken, [], 'every skin, both bars, both styles');
+});
+
+// While you're here in super compact wears the skin's metal (its guidePill edge) on its ring and its rows' glyphs,
+// as the goal's rim and the badge do (Jandro: the Journey had the skin's colour, While you're here none); a skin
+// without one keeps the dim colours, and the full window its own.
+test('super compact puts the skin\'s metal on While you are here\'s ring and glyphs', () => {
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', 'Polestar_Skins'], script: SCRIPT.replace('emit(out)', `
+local Theme = Polestar.Theme
+Theme._testShowHidden = true
+Theme.LoadInstalledSkins()
+local function rgb(t) local r, g, b = t:GetVertexColor(); return string.format("%.2f %.2f %.2f", r, g, b) end
+local function look()
+	GF.Layout(); stub.advance(1); GF.Layout()
+	local icon
+	for _, r in ipairs(GF.here.Rows) do if r:IsShown() then icon = rgb(r.Icon); break end end
+	return { ring = GF.here.psRing and rgb(GF.here.psRing) or false, icon = icon or false }
+end
+local res = {}
+Polestar.Set("ui.minimal", true)
+for _, id in ipairs({ "celestial", "class_mage", "polestar" }) do
+	Polestar.Set("ui.skin", id)
+	stub.advance(0.5)
+	res[id] = look()
+end
+res.dim = string.format("%.2f %.2f %.2f", Theme.Color("textMuted")) .. "/" .. string.format("%.2f %.2f %.2f", Theme.Color("textDim"))
+Polestar.Set("ui.minimal", false)
+res.back = look()
+emit(res)`) }).emitted.at(-1);
+	assert.deepEqual([out.celestial.ring, out.celestial.icon], ['0.76 0.60 0.32', '0.76 0.60 0.32'], "Celestial: its brass");
+	assert.deepEqual([out.class_mage.ring, out.class_mage.icon], ['0.48 0.56 0.74', '0.48 0.56 0.74'], "Mage: its sapphire steel");
+	assert.equal(`${out.polestar.ring}/${out.polestar.icon}`, out.dim, "Polestar's own: the dim colours");
+	assert.equal(out.back.icon, out.dim.split('/')[1], 'the full window: the dim glyph');
 });
 
 // Settings > Super compact > Order (ui.minimalOrder): the parts around the goal in the player's order, all of them

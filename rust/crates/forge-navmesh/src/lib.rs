@@ -14,6 +14,7 @@
 pub mod check;
 pub mod codec;
 pub mod cost;
+pub mod cuts;
 pub mod emit;
 pub mod macro_graph;
 pub mod merge;
@@ -86,6 +87,7 @@ pub fn compile_continent(opts: &PackMeshOpts, map_id: u32, telemetry_doc: Option
 	));
 
 	// Stage 2: Prune area==11 and unreachable components (bridged by lifts & curated overrides).
+	offmesh::preserve_steps(&mut mesh, opts.root, opts.overrides_path, opts.grid_dir)?;
 	let bridges = collect_prune_bridges(opts.root, opts.grid_dir, area_table_path, opts.overrides_path, map_id);
 	let seeds = collect_seeds(opts.root, map_id, &bridges, tel)?;
 	let prune_stats = prune_continent(&mut mesh, &seeds, &bridges, opts.tier);
@@ -307,7 +309,7 @@ pub fn pack_mesh(opts: &PackMeshOpts) -> Result<EmitSummary, String> {
 		PruneTier::V4 => "v4",
 		PruneTier::V5 => "v5",
 	};
-	let summary = emit_addon_pack(&compiled, opts.out_dir, opts.date, "forge nav pack-mesh", tier_label, opts.merge)?;
+	let summary = emit_addon_pack(&compiled, opts, tier_label)?;
 
 	// Stage 8: Immediate self-verification via format-6 check_pack.
 	let problems = check::check_pack(opts.out_dir);
