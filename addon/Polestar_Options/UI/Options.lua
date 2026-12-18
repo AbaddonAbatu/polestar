@@ -4459,7 +4459,11 @@ function Undo.same(a, b)
 end
 
 -- The rows a reset put back (Undo.paths: path -> true), each with an Undo
--- link after its label while the chip shows on the new page.
+-- link after its label while the chip shows on the new page. It keeps to
+-- the label's column (W.LayoutCompact's psLabelCol), never over the
+-- control: whole when it fits after the text, else its arrow alone, else
+-- the arrow in the label's gutter (the reset arrow's place, free now the
+-- row is back on its default).
 Undo.links = {}
 function Undo.rowLinks(on)
 	for w in pairs(Undo.links) do w.UndoB:Hide() end
@@ -4478,16 +4482,27 @@ function Undo.rowLinks(on)
 				b.Label:ClearAllPoints()
 				b.Label:SetPoint("LEFT", b, "LEFT", 14, 0)
 				b:SetWidth(b:GetWidth() + 14)
+				b.psFullW = b:GetWidth()
 				b:SetFrameLevel(w:GetFrameLevel() + 4)
 				w.UndoB = b
 			end
 			b:ClearAllPoints()
-			-- After the row's (i) when it has one, not on top of it.
-			local info = rawget(w, "Info")
-			if info and info:IsShown() then
+			local label, info = w.Label, rawget(w, "Info")
+			info = info and info:IsShown() and info
+			-- A wrapped label fills its column: its width, not its one-line text's.
+			local x = math.min(label:GetWidth(), math.ceil(W.TextWidth(label))) + (info and 22 or 8)
+			local col = rawget(w, "psLabelCol")
+			local whole = not col or x + b.psFullW <= col
+			b.Label:SetShown(whole)
+			b.Line:SetAlpha(whole and 1 or 0)
+			b:SetWidth(whole and b.psFullW or 14)
+			if not whole and x + 14 > col then
+				b:SetPoint("LEFT", label, "LEFT", -13, 0)
+			elseif info then
+				-- After the row's (i), not on top of it.
 				b:SetPoint("LEFT", info, "RIGHT", 6, 0)
 			else
-				b:SetPoint("LEFT", w.Label, "LEFT", math.ceil(w.Label:GetStringWidth()) + 8, 0)
+				b:SetPoint("LEFT", label, "LEFT", x, 0)
 			end
 			b:Show()
 			Undo.links[w] = true
@@ -5099,10 +5114,20 @@ function O.Jump(c)
 end
 
 -- Open the window on setting `key`'s row (its home control, O.ControlByKey),
--- scrolled into view and lit (a mover's menu, What's New). -> the row, or nil
+-- scrolled into view and lit (a mover's menu, What's New); a setting with no
+-- row of its own (the window's mode, ui.compact and ui.minimal), on the cards
+-- row that sets it (O.PresetCards' watch). -> the row, or nil
 function O.JumpTo(key)
 	UI.ShowOptions()
 	local c = key and O.ControlByKey(key)
+	if not c and key then
+		for _, x in ipairs(O.AllControls()) do
+			if x.kind == "cards" and x.watch and x.watch[key] and available(x) then
+				c = x
+				break
+			end
+		end
+	end
 	return c and O.Jump(c) or nil
 end
 
