@@ -728,7 +728,7 @@ function UnitLevel(unit)
 	if unit == "player" then return SECRET end
 	return origUnitLevel and origUnitLevel(unit)
 end"#
-		.into(),
+			.into(),
 		addons: vec![Addon::files("Polestar", CORE)],
 		login: true,
 		script: r#"
