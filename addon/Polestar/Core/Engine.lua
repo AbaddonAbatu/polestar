@@ -5916,7 +5916,7 @@ local function exploredAt(goal)
 	local x, y = liveXY(goal)
 	if not x then return false end
 	local expected
-	local text = goal.text
+	local text = (ns.GuideTexts and ns.GuideTexts.ExploreSource and ns.GuideTexts.ExploreSource(goal)) or goal.text
 	if type(goal.area) == "number" then expected = { [goal.area] = true } end
 	if type(text) == "string" and (text:find("{area:", 1, true) or text:find("{zone:", 1, true)) then
 		expected = expected or {}
