@@ -2494,7 +2494,7 @@ emit(Q.GetAvailableQuests())
 "#,
 		"",
 	);
-	assert_eq!(out[0], json!([16, 18, 33, 783]));
-	assert_eq!(out[1], json!([16, 33, 783]));
-	assert_eq!(out[2], json!([33, 783]));
+	assert_eq!(out[0], json!([14, 15, 16, 18, 33, 783]));
+	assert_eq!(out[1], json!([14, 15, 16, 33, 783]));
+	assert_eq!(out[2], json!([14, 15, 33, 783]));
 }
