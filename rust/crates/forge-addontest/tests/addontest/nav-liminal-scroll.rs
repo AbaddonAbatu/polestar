@@ -191,13 +191,12 @@ fn liminal_scroll_ignores_secret_unit_class() {
 			return origSecret and origSecret(v) or false
 		end
 		UnitClass = function() return SECRET, SECRET end
-		known(1)
-		nav.items = {}
+		nav.items[SCROLL] = 2
 		members = { member("Alice", INN[1], INN[2]) }
-		target(4500, 0)
-		local ok = pcall(Lim.Check)
+		target(0, -780, "Kobolds")
+		local ok, offer = pcall(Lim.Find)
 		UnitClass = origUnitClass
 		issecretvalue = origSecret
-		emit({ ok = ok, asked = asked, offer = Lim.Current() == nil })"#);
+		emit({ ok = ok, asked = asked, offer = offer == nil })"#);
 	assert_eq!(out, json!({ "ok": true, "asked": true, "offer": true }));
 }
