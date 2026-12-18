@@ -903,3 +903,69 @@ fn an_objective_label_without_a_colon_leaves_its_count_to_the_guide_window() {
 		json!(["Explora a conciencia el Poblado Peloescarcha", "Explora a conciencia el Poblado Peloescarcha", "Rebanacabezas Peloescarcha", "", "Read page 2/5 of the journal", "Find model X2/5"])
 	);
 }
+
+#[test]
+fn get_unit_zone_and_world_to_map_treat_secret_map_values_as_unavailable() {
+	let out = run(r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		function issecretvalue(v) return rawequal(v, SECRET) end
+
+		local bestMap = 9991
+		local infos = {
+			[9991] = { mapType = 5, parentMapID = 9992 },
+			[9992] = { mapType = 3, parentMapID = 9993 },
+		}
+		C_Map.GetBestMapForUnit = function() return bestMap end
+		C_Map.GetMapInfo = function(id) return infos[id] end
+
+		local zoneOk = C.GetUnitZone("party1")
+		bestMap = SECRET
+		local zoneSecretBest = C.GetUnitZone("party1") == nil
+		bestMap = 9991
+		infos[9991] = { mapType = SECRET, parentMapID = 9992 }
+		local zoneSecretType = C.GetUnitZone("party1")
+		infos[9991] = { mapType = 5, parentMapID = SECRET }
+		local zoneSecretParent = C.GetUnitZone("party1")
+		infos[9991] = SECRET
+		local zoneSecretInfo = C.GetUnitZone("party1")
+
+		local retMap, retPos = 99991, { x = 0.5, y = 0.25 }
+		C_Map.GetMapPosFromWorldPos = function() return retMap, retPos end
+		local mx, my = C.WorldToMap(0, 100, 200, 99991)
+		retMap = SECRET
+		local mapSecret = C.WorldToMap(0, 100, 200, 99991) == nil
+		retMap, retPos = 99991, SECRET
+		local posSecret = C.WorldToMap(0, 100, 200, 99991) == nil
+		retPos = { x = SECRET, y = 0.25 }
+		local xSecret = C.WorldToMap(0, 100, 200, 99991) == nil
+		local inputContinentSecret = C.WorldToMap(SECRET, 100, 200, 1429) == nil
+		local inputCoordSecret = C.WorldToMap(0, SECRET, 200, 1429) == nil
+
+		emit({
+			zoneOk = zoneOk,
+			zoneSecretBest = zoneSecretBest,
+			zoneSecretType = zoneSecretType,
+			zoneSecretParent = zoneSecretParent,
+			zoneSecretInfo = zoneSecretInfo,
+			worldOk = { mx, my },
+			mapSecret = mapSecret,
+			posSecret = posSecret,
+			xSecret = xSecret,
+			inputContinentSecret = inputContinentSecret,
+			inputCoordSecret = inputCoordSecret,
+		})
+	"#);
+	assert_eq!(out["zoneOk"], 9992);
+	assert_eq!(out["zoneSecretBest"], true);
+	assert_eq!(out["zoneSecretType"], 9991);
+	assert_eq!(out["zoneSecretParent"], 9991);
+	assert_eq!(out["zoneSecretInfo"], 9991);
+	assert_eq!(out["worldOk"], json!([50, 25]));
+	assert_eq!(out["mapSecret"], true);
+	assert_eq!(out["posSecret"], true);
+	assert_eq!(out["xSecret"], true);
+	assert_eq!(out["inputContinentSecret"], true);
+	assert_eq!(out["inputCoordSecret"], true);
+}
