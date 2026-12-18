@@ -227,11 +227,13 @@ return {
 
 	-- Step 45: Skulk Rock
 	-- {item:8684} Hinterlands Honey Ripple · {area:351} Skulk Rock
-	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "{item:8684} 상자는 {area:351}의 버려진 호드 야영지 주변, 수액괴물 사이에 있습니다.",
+	-- was: ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "{item:8684} 상자는 {area:351}의 버려진 호드 야영지 주변, 수액괴물 사이에 있습니다."
+	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351} and inside the cave behind it, among the oozes."] = "",
 
 	-- Step 46: Wildkin Muisek
-	-- {area:1883} Valorwind Lake
-	["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "",
+	-- {area:1883} Valorwind Lake · {npc:14738} Otho Moji'ko · {area:3317} Revantusk Village
+	-- plural, as words: Long Elegant Feathers = {item:4589} Long Elegant Feather · Razorbeak Gryphons = {npc:2658} Razorbeak Gryphon · Trained Razorbeaks = {npc:2657} Trained Razorbeak · Razorbeak Skylords = {npc:2659} Razorbeak Skylord
+	["Careful: Stealthed wolves and griffons roam the {area:1883} area. Long Elegant Feathers drop from Razorbeak Gryphons, Trained Razorbeaks and Razorbeak Skylords (ignore the feathers on the ground) — gather 10 now for {npc:14738}'s next quest at {area:3317}."] = "",
 
 	-- Step 47: Agol'watha: finish Vilebranch trolls
 	-- {area:1884} Agol'watha
@@ -322,10 +324,24 @@ return {
 	["{area:272} flight master"] = "{area:272} 비행 조련사",
 
 	-- Step 67: Mirelle Tremayne
-	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne · {object:3202} Grom'gol
-	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} before taking the {object:3202} zeppelin."] = "",
+	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne
+	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} if you still carry it."] = "",
 
-	-- Step 68: Chemist Fuely
+	-- Step 68: Oran Snakewrithe
+	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2782} Rin'ji's Secret
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2782} while it pays full experience."] = "",
+
+	-- Step 69: Oran Snakewrithe: Lines of Communication
+	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2995} Lines of Communication
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2995} from Highvale."] = "",
+
+	-- Step 70: Apothecary Zinge
+	-- {quest:864} Return to Apothecary Zinge
+	["In the Apothecarium, right beside Chemists Fuely and Cuely: hand in {quest:864} from Tanaris Field Sampling."] = "",
+	-- {npc:5204} Apothecary Zinge
+	["{npc:5204}, the Apothecarium"] = "",
+
+	-- Step 71: Chemist Fuely
 	-- {npc:10136} Chemist Fuely · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {npc:8390} Chemist Cuely · {zone:1447} Azshara · {zone:1458} Undercity
 	["In the Apothecarium: {npc:10136} wants slime samples from {zone:1449} and {zone:1448}, and {npc:8390} beside him wants tide-pool samples from {zone:1447} — all gathered on the Kalimdor loop before your next {zone:1458} stop."] = "",
 	-- {npc:10136} Chemist Fuely
@@ -333,24 +349,24 @@ return {
 	-- {npc:8390} Chemist Cuely · {quest:3568} Seeping Corruption · {zone:1447} Azshara
 	["{npc:8390}: {quest:3568} ({zone:1447} tide pools)"] = "",
 
-	-- Step 69: Zeppelin to Grom'gol
+	-- Step 72: Zeppelin to Grom'gol
 	-- {object:3202} Grom'gol
 	["Zeppelin to {object:3202}"] = "{object:3202}행 비행선",
 
-	-- Step 70: Grom'gol Base Camp
+	-- Step 73: Grom'gol Base Camp
 	-- {area:117} Grom'gol Base Camp · {npc:2497} Nimboya · {object:2076} Bubbling Cauldron
 	["The zeppelin lands at {area:117}; {npc:2497} stands by the {object:2076}."] = "",
 
-	-- Step 71: Speaking with Gan'zulah
+	-- Step 74: Speaking with Gan'zulah
 	-- {object:2076} Bubbling Cauldron · {quest:586} Speaking with Gan'zulah · {npc:1059} Ana'thek the Cruel
 	["the {object:2076}: {quest:586} ({npc:1059} 45)"] = "",
 
-	-- Step 72: Zul'Mamwe
+	-- Step 75: Zul'Mamwe
 	["Zul'Mamwe"] = "줄맘웨",
 	-- {npc:1059} Ana'thek the Cruel · {npc:1060} Mogh the Undying
 	["Ride east to the Skullsplitter ruins east of the Venture Co. mine. {npc:1059} (45) walks the south-western ruins with two guards; pull the guards first. Watch for {npc:1060} (elite, 44) around 47.7,44.3."] = "",
 
-	-- Step 73: Grom'gol Base Camp: Speaking with Gan'zulah
+	-- Step 76: Grom'gol Base Camp: Speaking with Gan'zulah
 	-- {object:3202} Grom'gol
 	["Back west to {object:3202}."] = "서쪽의 {object:3202}(으)로 돌아가세요.",
 	-- {object:2076} Bubbling Cauldron
@@ -360,20 +376,30 @@ return {
 	-- {npc:2519} Kin'weelay · {area:35} Booty Bay
 	["{npc:2519}: the basilisks bask beside the road south, on the ride to {area:35}"] = "{npc:2519}: 바실리스크는 {area:35}(으)로 가는 남쪽 길가에서 햇볕을 쬐고 있습니다",
 
-	-- Step 74: Ironjaw Basilisks
+	-- Step 77: Ironjaw Basilisks
 	-- plural, as words: Ironjaw Basilisks = {npc:1551} Ironjaw Basilisk
 	["Ironjaw Basilisks"] = "무쇠턱 바실리스크",
 	-- {area:35} Booty Bay
 	-- plural, as words: Ironjaw Basilisks = {npc:1551} Ironjaw Basilisk
 	["Ride south along the road towards {area:35}; the Ironjaw Basilisks bask on the rocks east of it in the middle of the jungle."] = "",
 
-	-- Step 75: Booty Bay
-	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
-	["Continue south into {area:35}. {npc:7406} has his workshop on the upper ring of the bay; {npc:2491} and {npc:2498} sit in the inn."] = "",
+	-- Step 78: Oglethorpe Obnoticus
+	-- {zone:1444} Feralas · {npc:7406} Oglethorpe Obnoticus · {area:35} Booty Bay
+	["Only if you escorted the {zone:1444} robot: {npc:7406} has his workshop on the upper ring of {area:35}."] = "",
 	-- {npc:7406} Oglethorpe Obnoticus
 	["{npc:7406}, inside"] = "{npc:7406}, 내부",
-	-- {npc:7406} Oglethorpe Obnoticus
-	["{npc:7406}: OOX-09/HL"] = "",
+
+	-- Step 79: Oglethorpe Obnoticus
+	-- {zone:1446} Tanaris · {npc:7406} Oglethorpe Obnoticus
+	["Only if you escorted the {zone:1446} robot: {npc:7406} takes it too."] = "",
+
+	-- Step 80: Oglethorpe Obnoticus
+	-- {zone:1425} The Hinterlands · {npc:7406} Oglethorpe Obnoticus
+	["Only if you escorted the {zone:1425} robot: {npc:7406} takes OOX-09/HL as well."] = "",
+
+	-- Step 81: Booty Bay
+	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
+	["Continue south into {area:35}. {npc:7406} has his workshop on the upper ring of the bay; {npc:2491} and {npc:2498} sit in the inn."] = "",
 	-- {zone:1446} Tanaris
 	["\"Sea Wolf\" MacKinley, on the top floor: Stoley's shipment from {zone:1446}"] = "꼭대기 층의 \"바다늑대\" 매킨리: {zone:1446}에서 온 스톨리의 화물",
 	-- {npc:2487} Fleet Master Seahorn
@@ -381,40 +407,40 @@ return {
 	-- {npc:2491} Whiskey Slim
 	["{npc:2491}, in the inn"] = "{npc:2491}, 여관 안",
 
-	-- Step 76: Booty Bay: carried errands
+	-- Step 82: Booty Bay: carried errands
 	-- {area:35} Booty Bay
 	["{area:35}: carried errands"] = "",
 	-- {npc:2498} Crank Fizzlebub · {quest:1118} Back to Booty Bay
 	["{npc:2498}, inside the inn: {quest:1118}"] = "",
 
-	-- Step 77: The Bloodsail ships
+	-- Step 83: The Bloodsail ships
 	["The Bloodsail ships"] = "붉은해적단 배",
 	-- {area:43} Wild Shore · {npc:2550} Captain Stillwater · {npc:2548} Captain Keelhaul · {npc:2546} Fleet Master Firallon
 	["South of Booty Bay, three Bloodsail ships lie off the {area:43}: {npc:2550}, {npc:2548} and {npc:2546} each stand on a deck with their crews. Swim out and work from ship to ship."] = "무법항 남쪽, {area:43} 앞바다에 블러드세일 선박 세 척이 있습니다. {npc:2550}, {npc:2548}, {npc:2546}이(가) 각각 선원들과 함께 갑판에 서 있습니다. 헤엄쳐 나가 배에서 배로 옮겨 다니세요.",
 
-	-- Step 79: Monogrammed Sash
+	-- Step 85: Monogrammed Sash
 	-- {quest:8552} The Monogrammed Sash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {quest:8552} needs a group of 2. Skip it if you are alone."] = "",
 
-	-- Step 84: King Mukla
+	-- Step 90: King Mukla
 	-- {npc:1559} King Mukla · {area:297} Jaguero Isle · {npc:2634} Princess Poobah · {item:4103} Shackle Key
 	["{npc:1559} (level 51, elite) sits on {area:297} a short walk south-east of {npc:2634}, with his gorillas around him: grouping up is advised. Clear the gorillas first, then pull him: he carries the {item:4103}."] = "",
 
-	-- Step 85: Fly to Grom'gol
+	-- Step 91: Fly to Grom'gol
 	-- {object:3202} Grom'gol
 	["Fly to {object:3202}"] = "{object:3202}(으)로 날아가기",
 	-- {area:35} Booty Bay
 	["{area:35} flight master"] = "{area:35} 비행 조련사",
 
-	-- Step 87: Back to Grom'gol
+	-- Step 93: Back to Grom'gol
 	-- {object:3202} Grom'gol
 	["Back to {object:3202}"] = "{object:3202}(으)로 돌아가기",
 
-	-- Step 88: The Mind's Eye
+	-- Step 94: The Mind's Eye
 	-- {npc:818} Mai'Zoth
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:818} (level 47 elite) needs a group of 2. Skip it if you are alone.\nCareful: Two elite caster guards, around level 45, stand with {npc:818} and join the fight together with him."] = "",
 
-	-- Step 90: Saving Yenniku
+	-- Step 96: Saving Yenniku
 	["while he is alive: the gem fills; don't kill him"] = "그가 살아 있는 동안: 보석이 찹니다. 죽이지 마십시오",
 	-- {item:3912} Soul Gem
 	["Use the {item:3912} on Yenniku"] = "옌니쿠에게 {item:3912} 사용",
@@ -448,6 +474,7 @@ return {
 	-- ["The big turtles crawl along the beaches north of the village, and {npc:2491}'s bottles of port lie on the same beaches, from the village up to the {area:307}: pick them up as you go. A snapjaw can drop OOX-09/HL's distress beacon, rarely: keep it.\nCareful: the biggest Saltwater Snapjaws are 50: pull them one at a time."] = "큰 거북은 마을 북쪽 해변을 기어다니며, {npc:2491}의 포트와인 병도 같은 해변, 마을에서 {area:307}까지 있습니다. 지나가며 주우세요. 무쇠턱바다거북이 드물게 OOX-09/HL 조난 탐지기를 떨어뜨릴 수 있습니다. 보관하세요.\n주의: 가장 큰 무쇠턱바다거북은 50레벨이니 하나씩 끌어오세요.",
 	-- ["The bloodmages"] = "피의 마법사",
 	-- ["The central hills"] = "중앙 언덕",
+	-- ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "{item:8684} 상자는 {area:351}의 버려진 호드 야영지 주변, 수액괴물 사이에 있습니다.",
 	-- ["The eastern slopes"] = "동쪽 비탈",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills.\nEast of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south.\nCareful: Scorpok Stingers (50-51) use {spell:5416}; {npc:8301} adds Knockdown. Pull the Stingers one at a time."] = "퀘스트 다섯 개가 같은 재료를 요구합니다. 한 번에 모두 모으세요. 길 서쪽 언덕에는 {npc:5982}, 굶주린 칼송곳니하이에나, 스콜포크 독침전갈, 죽음의 눈 바실리스크가 함께 있습니다.\n길 동쪽에서는 잿빛갈기 멧돼지와 잿빛갈기 꿀꿀이가 붉은돌 바실리스크 옆 비탈에서 땅을 파헤칩니다. 더 남쪽의 52레벨 지옥멧돼지는 피하세요.\n주의: 스콜포크 독침전갈(50-51)은 {spell:5416}을(를) 사용하고, {npc:8301}은(는) 넘어뜨리기도 사용합니다. 독침전갈은 하나씩 끌어오세요.",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills.\nEast of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south.\nCareful: Scorpok Stingers use {spell:5416}; {npc:8301} adds Knockdown."] = "퀘스트 다섯 개가 같은 재료를 요구합니다. 한 번에 모두 모으세요. 길 서쪽 언덕에는 {npc:5982}, 굶주린 칼송곳니하이에나, 스콜포크 독침전갈, 죽음의 눈 바실리스크가 함께 있습니다.\n길 동쪽에서는 잿빛갈기 멧돼지와 잿빛갈기 꿀꿀이가 붉은돌 바실리스크 옆 비탈에서 땅을 파헤칩니다. 더 남쪽의 52레벨 지옥멧돼지는 피하세요.\n주의: 스콜포크 독침전갈은 {spell:5416}을(를) 사용하고, {npc:8301}은(는) 넘어뜨리기도 사용합니다.",

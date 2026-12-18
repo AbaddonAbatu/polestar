@@ -133,9 +133,6 @@ return {
 		["ui.footAt"] = { value = "edge", with = { ["ui.heightMode"] = "fixed" },
 			probe = function() local p, rel, rp, _, y = P.foot:GetPoint(1); return { p, rp, rel == F, y } end },
 		["guideWindow.padding"] = one("rowTextX"),
-		["ui.compact"] = function() return { snapshot().person, snapshot().height } end,
-		-- Super compact: the navigator, the tabs, the progress bar and the step's header go; the window shrinks.
-		["ui.minimal"] = function() local s = snapshot(); return { s.nav, s.strip, s.foot, s.person, s.height } end,
 		-- The pill bar: the goal's ground rounded (square without it).
 		["ui.minimalPill"] = { with = { ["ui.minimal"] = true },
 			probe = function()
@@ -153,6 +150,20 @@ return {
 				for i = 1, 3 do uistub.goal(3, i).note = notes[i] end
 				uistub.update(); stub.advance(0.3)
 				return out
+			end },
+		-- Super compact's All objectives: the step's three goals each on a row, or only the current one.
+		["ui.minimalGoals"] = { with = { ["ui.minimal"] = true },
+			probe = function()
+				local n = 0
+				for _, r in ipairs(GF.rows) do if r:IsShown() and r.psGoal then n = n + 1 end end
+				return n
+			end },
+		-- Super compact's Journey and While you're here on a bar: While you're here laid out on the goal's ground.
+		["ui.minimalPanels"] = { with = { ["ui.minimal"] = true },
+			probe = function()
+				GF.LayoutHere(F:GetWidth())
+				local p = rawget(GF.here, "psPill")
+				return p and p.rim.top:IsShown() or false
 			end },
 		-- Super compact's order: another tab's step 10 yd off (given, then put back) over the goal, or under it.
 		["ui.minimalOrder"] = { value = "notice,goal,here,journey,otherTab", with = { ["ui.minimal"] = true },

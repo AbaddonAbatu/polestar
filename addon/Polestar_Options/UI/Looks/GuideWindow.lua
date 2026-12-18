@@ -235,10 +235,10 @@ function UI.GuideWindowScene(band)
 		local F = G.frame
 		-- What a layout hangs under the window (G.Below) is in the box too.
 		local w, y = F:GetWidth(), F:GetHeight() + (G.Below and G.Below() or 0)
-		-- Tabs drawn outside the window (guideWindow.tabStyle "edge", "strip") keep their room in the box.
-		local ol, ot = G.TabsOutside()
+		-- Tabs drawn outside the window (guideWindow.tabStyle "edge", "strip", "stripRight") keep their room in the box.
+		local ol, ot, oR = G.TabsOutside()
 		local s = (tonumber(ns.Get("ui.scale")) or 1) * band:TrueScale()
-		local k = s * min(1, (width - 32) / ((w + ol) * s))
+		local k = s * min(1, (width - 32) / ((w + ol + oR) * s))
 		local room = (self.psHeight - 8) / k - ot
 		local placed = G.Placed()
 		local at, rowsFoot = {}, 0
@@ -255,7 +255,7 @@ function UI.GuideWindowScene(band)
 			drop = rawget(self, "psTopAligned") and 0 or (room - y) / 2
 		end
 		local snap = ns.UI.Preview.Snap
-		local fx = snap(F, (width / k - w - ol) / 2 + ol)
+		local fx = snap(F, (width / k - w - ol - oR) / 2 + ol)
 		local fy = snap(F, scroll - drop - ot)
 		F:SetScale(k)
 		F:ClearAllPoints()
@@ -354,7 +354,7 @@ function UI.GuideWindowScene(band)
 		for key, parts in pairs({
 			["ui.style"] = window, ["ui.backing"] = window, ["guideWindow.veil"] = window, ["guideWindow.shade"] = window,
 			["guideWindow.outline"] = window, ["ui.barShown"] = { P.strip, nav }, ["ui.scale"] = window, ["ui.guideTextSize"] = window, ["ui.width"] = window,
-			["ui.maxHeight"] = window, ["ui.heightMode"] = window, ["ui.footAt"] = window, ["guideWindow.padding"] = rows, ["ui.compact"] = window, ["ui.compactParty"] = window, ["ui.minimal"] = window, ["ui.minimalPill"] = window, ["ui.minimalDetailTip"] = rows, ["ui.minimalOrder"] = window, ["guideWindow.bgOpacity"] = window,
+			["ui.maxHeight"] = window, ["ui.heightMode"] = window, ["ui.footAt"] = window, ["guideWindow.padding"] = rows, ["ui.compact"] = window, ["ui.compactParty"] = window, ["ui.minimal"] = window, ["ui.minimalPill"] = window, ["ui.minimalDetailTip"] = rows, ["ui.minimalGoals"] = window, ["ui.minimalPanels"] = window, ["ui.minimalOrder"] = window, ["guideWindow.bgOpacity"] = window,
 			["guideWindow.bgColor"] = window, ["ui.opacity"] = window, ["guideWindow.idleAlpha"] = window, ["guideWindow.border"] = window,
 			["guideWindow.rules"] = { P.strip.Rule, nav.Rule, up.Toggle.Rule, G.xp.Rule }, ["ui.combat"] = window,
 			["guideWindow.combatAlpha"] = window, ["ui.instance"] = window, ["guideWindow.hideTaxi"] = window, ["ui.growUp"] = window,
@@ -442,9 +442,9 @@ local function buildPreview(view)
 		local s = (tonumber(ns.Get("ui.scale")) or 1) * self:TrueScale()
 		-- Drawn first: its natural size at its own scale.
 		G:Draw()
-		local ol, ot = G.Copy.TabsOutside()
+		local ol, ot, oR = G.Copy.TabsOutside()
 		local below = G.Copy.Below and G.Copy.Below() or 0
-		local winW, winH = (G.Window:GetWidth() + ol) * s, (G.Window:GetHeight() + ot + below) * s
+		local winW, winH = (G.Window:GetWidth() + ol + oR) * s, (G.Window:GetHeight() + ot + below) * s
 		local room = self.psRoom and max(60, self.psRoom - 2 * P.BAND_PAD - P.LINE_GAP - P.LINE_H) or winH + 8
 		-- Whole: its height and the 8 its crop keeps under it, smaller to fit
 		-- the room (the band scales it, down to 60%); taller still, the room, cut.
@@ -545,27 +545,22 @@ local SPECS = {
 			help = L["Room between the window's edges and its text, on top of the skin's."],
 			search = "padding, margin, inset, edge, room, tight, roomy, inner padding" },
 	} },
-	-- Compact, the smaller window, a tab of its own after Parts.
-	{ page = PAGE, tab = L["Compact"], after = L["Parts"], tabIcon = "compact", section = L["Compact"], controls = {
-		{ kind = "toggle", key = "ui.compact", label = L["Compact window"], help = L["Only the header and the current step's goals."],
-			search = "minimal, small, smaller window, simple, mini nav, compact mode" },
-		{ kind = "toggle", key = "ui.compactParty", label = L["Party line in compact mode"], child = true, new = "0.4.5",
-			disabled = function() return not ns.Get("ui.compact") end,
-			help = L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."],
-			search = "party, group, sync, wait, go on without them, compact mode, party line" },
-		{ kind = "toggle", key = "ui.minimal", label = L["Super compact window"], new = "0.4.5",
-			help = L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. Polestar's star on the bar opens the window's menu; drag the bar to move it."],
-			search = "super compact, minimal, mini, smallest, pill, one line, current step only, no tabs, no skip, hide step bar" },
-		{ kind = "toggle", key = "ui.minimalPill", label = L["Pill bar"], child = true, new = "0.4.5",
-			disabled = function() return not ns.Get("ui.minimal") end,
+	-- Compact, the smaller window, a tab of its own after Parts: a section per mode, then what both share. The
+	-- mode itself is picked on the Layout tab's mode cards and the window's menu, not here.
+	{ page = PAGE, tab = L["Compact"], after = L["Parts"], tabIcon = "compact", section = L["Super compact"], controls = {
+		{ kind = "toggle", key = "ui.minimalPill", label = L["Pill bar"], new = "0.4.5",
 			help = L["In super compact the goal's bar is rounded into a pill; off, its corners are square."],
-			search = "pill, capsule, rounded, bar, super compact, no window, no background, floating" },
-		{ kind = "toggle", key = "ui.minimalDetailTip", label = L["Hide details"], child = true, new = "0.4.5",
-			disabled = function() return not ns.Get("ui.minimal") end,
+			search = "super compact, super compact window, minimal, mini, smallest, one line, current step only, no tabs, no skip, hide step bar, pill, capsule, rounded, bar, super compact, no window, no background, floating" },
+		{ kind = "toggle", key = "ui.minimalDetailTip", label = L["Hide details"], new = "0.4.5",
 			help = L["In super compact the dim line under the goal (the quest it starts or is for, where its item drops, its drop chance, the guide's note) moves into the goal's tooltip, so the bar holds the goal alone. Warnings stay on the bar."],
 			search = "details, detail line, second line, sub line, subline, note, hover, tooltip, hide, clean, super compact" },
-		{ kind = "order", key = "ui.minimalOrder", label = L["Order"], child = true, new = "0.4.5", wide = true,
-			disabled = function() return not ns.Get("ui.minimal") end,
+		{ kind = "toggle", key = "ui.minimalGoals", label = L["All objectives"], new = "0.4.5",
+			help = L["In super compact every objective you can work on now shows, together on the goal's bar, for example both mobs of a quest that needs two kinds killed. Off, only the one in front of you."],
+			search = "all objectives, every goal, all goals, multiple, several, both, kill, objectives, super compact" },
+		{ kind = "toggle", key = "ui.minimalPanels", label = L["Journey and While you're here on a bar"], new = "0.4.5",
+			help = L["In super compact the Journey and While you're here get the goal's background in your theme, so they read over the world. Off, they are plain text. The Transparent style draws no background."],
+			search = "journey, while you're here, background, backdrop, readable, theme, transparent, pill, bar, super compact" },
+		{ kind = "order", key = "ui.minimalOrder", label = L["Order"], new = "0.4.5", wide = true,
 			help = L["What the super compact window shows over and under the goal, top to bottom. The goal stays put: drag a line or use its arrows to move it over or under the goal; its eye hides it or shows it again. A notice the guide waits on still shows. Growing upward puts everything over the goal, the lines under it mirrored."],
 			items = {
 				{ value = "otherTab", text = L["Other tab"],
@@ -580,6 +575,11 @@ local SPECS = {
 					tip = L["The way to the goal leg by leg, for example walk to the docks, take the boat, then fly to Ironforge, with the time and distance left."] },
 			},
 			search = "order, reorder, arrange, sort, move up, move down, drag, hide, show, eye, notice, goal, while you're here, journey, other tab, super compact" },
+	} },
+	{ page = PAGE, tab = L["Compact"], section = L["Both modes"], controls = {
+		{ kind = "toggle", key = "ui.compactParty", label = L["Party line"], new = "0.4.5",
+			help = L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."],
+			search = "party, group, sync, wait, go on without them, compact mode, compact window, super compact, minimal, small, smaller window, simple, mini nav, party line" },
 	} },
 	{ page = PAGE, tab = L["Window"], section = L["Behaviour"], controls = {
 		{ kind = "dropdown", key = "ui.combat", label = L["In combat"], help = L["What the window does while you fight."],
@@ -694,8 +694,8 @@ local SPECS = {
 			help = L["When another open tab's next step is close, a card above the step names that tab. Click it to switch."],
 			search = "other tab, nearby, close, switch tab, tabs, alert, card" },
 		{ kind = "dropdown", key = "guideWindow.tabStyle", label = L["Tab style"], new = "0.4.0", disabled = offKey("tabs"),
-			help = L["How the tabs of the open guides show: a strip above the step bar, a menu on the guide's title, small tabs on the window's top edge, or a column down its left side. Default follows the layout."],
-			search = "tab style, tabs, switcher, dropdown, edge tabs, side strip, vertical tabs, title menu, default",
+			help = L["How the tabs of the open guides show: a strip above the step bar, a menu on the guide's title, small tabs on the window's top edge, or a column down its left or right side. Default follows the layout."],
+			search = "tab style, tabs, switcher, dropdown, edge tabs, side strip, vertical tabs, title menu, right side, left side, default",
 			-- Default: nothing saved, so the layout's style shows (Atlas: down the
 			-- left side) and follows the layout when it changes.
 			get = function()
@@ -708,14 +708,14 @@ local SPECS = {
 			choices = function()
 				local names = {
 					underline = L["Above the step bar"], switcher = L["Title menu"],
-					edge = L["On the top edge"], strip = L["Down the left side"],
+					edge = L["On the top edge"], strip = L["Down the left side"], stripRight = L["Down the right side"],
 				}
 				local def = ns.GetDefault("guideWindow.tabStyle")
 				local d = names[def]
 				-- The default's own style is Default: picked by name it would save
 				-- nothing (ns.Set keeps no default) and read back as Default.
 				local list = { { value = "default", label = d and string.format(L["Default (%s)"], d) or L["Default"] } }
-				for _, v in ipairs({ "underline", "switcher", "edge", "strip" }) do
+				for _, v in ipairs({ "underline", "switcher", "edge", "strip", "stripRight" }) do
 					if v ~= def then list[#list + 1] = { value = v, label = names[v] } end
 				end
 				return list
@@ -928,34 +928,6 @@ local SPECS = {
 	} },
 }
 
--- The Compact tab: each mode's switch (ui.compact; ui.minimal, where the
--- window has super compact) in its section's header, the rows under it
--- greyed while it is off. Super compact's rows (ui.minimal and the ones
--- after it) a section of their own.
-local function switchFirst(spec)
-	local rows = spec.controls
-	spec.toggle = table.remove(rows, 1)
-	for _, c in ipairs(rows) do c.child = nil end
-end
-for i, spec in ipairs(SPECS) do
-	if spec.tab == L["Compact"] and spec.section == L["Compact"] then
-		local rows = spec.controls
-		for j, c in ipairs(rows) do
-			if c.key == "ui.minimal" then
-				local moved = {}
-				for k = j, #rows do moved[#moved + 1] = rows[k] end
-				for k = #rows, j, -1 do rows[k] = nil end
-				local super = { page = PAGE, tab = L["Compact"], section = L["Super compact"], controls = moved }
-				switchFirst(super)
-				table.insert(SPECS, i + 1, super)
-				break
-			end
-		end
-		switchFirst(spec)
-		break
-	end
-end
-
 ---------------------------------------------------------------------------
 -- Essentials (the page's lead tab), the window from the outside in: its
 -- layout (Polestar's own, Default, or an installed one such as Atlas, as
@@ -1059,7 +1031,7 @@ if O and O.PresetCards and O.Ref then
 		{ value = "compact", label = L["Compact"], set = { ["ui.compact"] = true }, draw = drawModeCard,
 			help = L["Only the header and the current step's goals."] },
 	}
-	-- Super compact, while the window has that mode: its ui.minimal switch, on the Compact tab.
+	-- Super compact, while the window has that mode: its Pill bar row (ui.minimalPill) on the Compact tab.
 	local function hasRow(key)
 		for _, spec in ipairs(SPECS) do
 			if spec.toggle and spec.toggle.key == key then return true end
@@ -1070,7 +1042,7 @@ if O and O.PresetCards and O.Ref then
 		return false
 	end
 	-- Super compact is still in alpha: its card carries the Alpha tag.
-	if hasRow("ui.minimal") then
+	if hasRow("ui.minimalPill") then
 		MODES[#MODES + 1] = { value = "minimal", label = L["Super compact"], set = { ["ui.minimal"] = true }, draw = drawModeCard,
 			tag = L["Alpha"], tagTip = L["Alpha: super compact is new and may still change."],
 			help = L["Only what to do now: the step's goals and While you're here, in one slim bar with no tabs, step bar or progress bar. The gear opens the window's menu; drag the window anywhere to move it."] }
