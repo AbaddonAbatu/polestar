@@ -180,3 +180,24 @@ fn the_inn_lookup_matches_the_inn_by_yards() {
 		emit(r)"#);
 	assert_eq!(out, json!({ "near": "Testshire Inn", "far": true, "otherContinent": true }));
 }
+
+#[test]
+fn liminal_scroll_ignores_secret_unit_class() {
+	let out = run(r#"
+		local SECRET, asked = {}, false
+		local origSecret, origUnitClass = issecretvalue, UnitClass
+		issecretvalue = function(v)
+			if rawequal(v, SECRET) then asked = true return true end
+			return origSecret and origSecret(v) or false
+		end
+		UnitClass = function() return SECRET, SECRET end
+		known(1)
+		w.items = {}
+		members = { member("Alice", INN[1], INN[2]) }
+		target(4500, 0)
+		local ok = pcall(Lim.Check)
+		UnitClass = origUnitClass
+		issecretvalue = origSecret
+		emit({ ok = ok, asked = asked, offer = Lim.Current() == nil })"#);
+	assert_eq!(out, json!({ "ok": true, "asked": true, "offer": true }));
+}
