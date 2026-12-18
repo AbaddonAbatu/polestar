@@ -70,6 +70,7 @@ ns.RegisterDefaults("nav", { travel = true, hearth = true, detourCaption = false
 
 local RUN_SPEED = 7          -- yd/s, unmounted run speed
 local MIN_SPEED, MAX_SPEED = 4, 14
+local TRANSFER_COST = 30 -- extra weight for changing from a flight or ride to a scheduled transport
 local WALK_DETOUR = 1.25     -- straight lines are not walkable; learned paths are
 Travel.WALK_DETOUR = WALK_DETOUR -- Nav/Walk.lua's floor for the player's measured walk
 Travel.walkSpeed = RUN_SPEED -- the live route's walk speed (Travel.GroundSpeed), set by each plan
@@ -1978,9 +1979,9 @@ local function planBody(p, S)
 			-- tie on a fixed timetable wait and choose a long walk over a much shorter flight).
 			if curF >= 4 then
 				if d >= dist[v] then return end
-			elseif d >= dist[v] and ((via[v] ~= FLY and via[v] ~= RIDE) or d >= dist[v] + 30) then
+			elseif d >= dist[v] and ((via[v] ~= FLY and via[v] ~= RIDE) or d >= dist[v] + TRANSFER_COST) then
 				return
-			elseif d >= dist[v + 2 * n] + 30 and (wflags[v + 2 * n] or 0) % 2 == 0 then
+			elseif d >= dist[v + 2 * n] + TRANSFER_COST and (wflags[v + 2 * n] or 0) % 2 == 0 then
 				return
 			end
 			-- (A walk to a dock whose ride goes back: its one on-foot arrival is kept for a way that doesn't.)
@@ -2119,8 +2120,8 @@ local function planBody(p, S)
 			-- Lazy dominance on pop: a pre-transit walk (u + n) pushed from START before a faster
 			-- transit arrival (u + 2*n or u) was discovered is dominated once >= 30s slower.
 			if su > n and su <= 2 * n and (
-				(dist[su] >= dist[u + 2 * n] + 30 and (wflags[u + 2 * n] or 0) % 2 == 0)
-				or (dist[su] >= dist[u] and ((via[u] ~= FLY and via[u] ~= RIDE) or dist[su] >= dist[u] + 30))
+				(dist[su] >= dist[u + 2 * n] + TRANSFER_COST and (wflags[u + 2 * n] or 0) % 2 == 0)
+				or (dist[su] >= dist[u] and ((via[u] ~= FLY and via[u] ~= RIDE) or dist[su] >= dist[u] + TRANSFER_COST))
 			) then
 				-- dominated by an earlier arrival that beats it even after the +30s dock transfer penalty
 			else
@@ -2272,7 +2273,7 @@ local function planBody(p, S)
 					-- Transfer friction when boarding a scheduled transport after an earlier flight or ride
 					-- (cost-only, never ETA), keeping multi-hop chains from winning by seconds while leaving
 					-- single-hop direct rides untouched.
-					if curF >= 4 then cost = cost + 30 end
+					if curF >= 4 then cost = cost + TRANSFER_COST end
 				end
 				if secs and not ridesBack(rideTo[u]) then relax(rideTo[u], du + cost, tu + secs, RIDE) end
 			elseif kind == START then
@@ -2325,6 +2326,25 @@ local function planBody(p, S)
 		end
 	end
 	if S then S.nt = nt end
+	-- A transfer both ways pay for is not time the teleport can save.
+	-- Keep the full weight in the search, then remove the shared surcharge
+	-- from both sides of the share test. The fixed margin still applies.
+	if kept and goal then
+		local function transfer(v, parents, moves)
+			while v and parents[v] do
+				local u = parents[v]
+				if moves[v] == RIDE and (u > 2 * n or moves[u] == FLY or moves[u] == RIDE) then
+					local dock = dockOf[(u - 1) % n + 1]
+					if dock and dock.kind ~= "portal" then return true end
+				end
+				v = u
+			end
+		end
+		if transfer(goal, prev, via) and transfer(kept[5], kept[3], kept[4])
+			and kept[1][kept[5]] - TK.TELEPORT_MARGIN - TRANSFER_COST <= (dist[goal] - TRANSFER_COST) * (1 - TK.TELEPORT_SHARE) then
+			goal = nil
+		end
+	end
 	if kept and not goal then dist, tm, prev, via, goal = kept[1], kept[2], kept[3], kept[4], kept[5] end
 
 	-- Vertex chain, start first, with each arrival's move (cvia) and time (ctm): a vertex may be passed twice, in two
@@ -3577,7 +3597,11 @@ function Travel.UnderCover(c, points, mouth)
 		if i == 1 or i == #points then
 			local coveredEnd = false
 			for j = 1, P.SurfacesLoaded(c, q.x, q.y, heights) or 0 do
-				if heights[j] - q.z >= 15 then coveredEnd = true; break end
+				local m = heights[-j]
+				if heights[j] - q.z >= 15 or (m and math.floor(m / 2) % 2 == 1 and math.abs(heights[j] - q.z) <= 3) then
+					coveredEnd = true
+					break
+				end
 			end
 			if not coveredEnd then return false end
 		end

@@ -223,6 +223,9 @@ local function checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, 
 		return true
 	end
 	local flat = sqrt(dx * dx + dy * dy)
+	if from.z and flat <= 6.5 and dz <= 2.0 then
+		return true
+	end
 	if flat <= 4.0 and dz <= 6.5 and nearLiftChoke(st.map, from.x, from.y, from.z) then
 		return true
 	end
@@ -238,6 +241,39 @@ local function checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, 
 	return true
 end
 
+-- Small fixed faces inside an otherwise open polygon. Check the two
+-- shoulders of the obstacle and retain the shortest clear pair of rays.
+local function avoidFaces(st, points)
+	local faces = ns.meshFaces and ns.meshFaces[st.map]
+	if not faces then return 0 end
+	local extra = 0
+	for i = points.refinedTo or #points, 2, -1 do
+		if i % 16 == 0 and ns.Path.Checkpoint then ns.Path.Checkpoint() end
+		local a, b = points[i-1], points[i]
+		local face = Raycast.FaceHit(st.map, a.x, a.y, a.z, b.x, b.y, b.z)
+		if face then
+			local best, distance
+			for k = 0, 15 do
+				local angle = k * math.pi / 8
+				local x, y = face[1]+2*math.cos(angle), face[2]+2*math.sin(angle)
+				local _, _, z = Spatial.FindPolyLoaded(st, x, y, face[3], 1)
+				if z and Raycast.Sight(st.map, a.x, a.y, a.z, x, y, z, nil, true)
+					and Raycast.Sight(st.map, x, y, z, b.x, b.y, b.z, nil, true) then
+					local d = sqrt((x-a.x)^2+(y-a.y)^2)+sqrt((x-b.x)^2+(y-b.y)^2)
+					if not distance or d < distance then
+						best, distance = {map = st.map, x = x, y = y, z = z, detail = true}, d
+					end
+				end
+			end
+			if not best then return nil end
+			extra = extra + distance - sqrt((b.x-a.x)^2 + (b.y-a.y)^2)
+			table.insert(points, i, best)
+			if points.refinedTo then points.refinedTo = points.refinedTo + 1 end
+		end
+	end
+	return extra
+end
+
 local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
 	-- Fast rejection of invalid indoor/off-mesh departure when no FinalDrySight is possible.
 	if strict and (not from.z) and sRescued and not checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, nil) then
@@ -250,6 +286,9 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 	local dx, dy = gx - sx, gy - sy
 	local dist2D = sqrt(dx * dx + dy * dy)
 	local sameChunk = TileStore.ChunkKeyOf(sTile.tx, sTile.ty) == TileStore.ChunkKeyOf(gTile.tx, gTile.ty)
+	local mSpan = (st.macro and st.macro.macroSpan) or 10
+	local sameMacro = floor(sTile.tx / mSpan) == floor(gTile.tx / mSpan)
+		and floor(sTile.ty / mSpan) == floor(gTile.ty / mSpan)
 
 	local localOpts = opts
 	if to.reach or not directOnly then
@@ -258,7 +297,12 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 			for k, v in pairs(opts) do localOpts[k] = v end
 		end
 		if to.reach then localOpts.reach = to.reach end
-		if not directOnly then localOpts.escalateExp = Local.LOCAL_ESCALATE_EXP end
+		if not directOnly then
+			-- On close queries (<= 200 yd, e.g. spiraling caves like Ban'ethil Barrow Den that
+			-- may straddle an ADT macro boundary), let Local.Find finish up to 28k expansions
+			-- before escalating to Macro.Find so it never bounces out to a border portal and 180° back in.
+			localOpts.escalateExp = (dist2D <= 200.0) and 28000 or Local.LOCAL_ESCALATE_EXP
+		end
 	end
 
 	local status, res, cost, exp
@@ -324,16 +368,105 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 		if type(res) == "table" and #res >= 2 and not state.reached then
 			local first, last = res[1], res[#res]
 			first.x, first.y = from.x, from.y
-			if from.z and abs(sz - from.z) <= 5.0 then
+			if from.z and abs(sz - from.z) <= 6.5 then
 				first.z = from.z
 			end
-			last.x, last.y = to.x, to.y
-			if to.z and abs(gz - to.z) <= 5.0 then
-				last.z = to.z
+			-- If clamping res[1] to `from` leaves a redundant or backtracking snap stub at res[2]
+			-- (same XY or tiny <= 4 yd backward hook before moving toward res[3]), drop res[2].
+			while #res >= 3 do
+				local p2, p3 = res[2], res[3]
+				if p2.rideFrom or p2.boarding or p2.detail or p3.rideFrom then break end
+				local d12x, d12y = p2.x - first.x, p2.y - first.y
+				local d12sq = d12x * d12x + d12y * d12y
+				local d23x, d23y = p3.x - p2.x, p3.y - p2.y
+				local d13x, d13y = p3.x - first.x, p3.y - first.y
+				if d12sq <= 0.04 or (d12sq <= 16.0 and (d12x * d23x + d12y * d23y) < 0 and (d13x * d13x + d13y * d13y) <= (d23x * d23x + d23y * d23y) + 1.0) then
+					table.remove(res, 2)
+				else
+					break
+				end
+			end
+			last = res[#res]
+			local dx, dy = last.x - to.x, last.y - to.y
+			local prev = res[#res-1]
+			-- Never extend the final corridor through unmeshed ground. At an
+			-- eroded edge keep the actual floor point within interaction range.
+			local d2 = dx*dx + dy*dy
+			local z = to.z and abs(gz - to.z) <= 6.5 and to.z or last.z
+			if d2 <= .01 or Raycast.FinalDrySight(st.map, prev.x, prev.y, prev.z, to.x, to.y, z) then
+				last.x, last.y, last.z = to.x, to.y, z
+			elseif d2 > (to.reach or 5)^2 then
+				return "unsafe", nil, "no safe walking route"
+			end
+		end
+	end
+	if type(res) == "table" then
+		local extra = avoidFaces(st, res)
+		if not extra then return "unsafe", nil, "no safe walking route" end
+		if extra > 0 then
+			state.yards = (state.yards or 0) + extra
+			cost = cost + extra
+		end
+	end
+	if type(res) == "table" and (st.D.cuts or st.guards) then
+		local profile = opts and (opts.report or opts.profile)
+		for i = 2, res.refinedTo or #res do
+			if i % 16 == 0 and ns.Path.Checkpoint then ns.Path.Checkpoint() end
+			local a, b = res[i-1], res[i]
+			if TileStore.CutBlocked(st.D.cuts, a.x, a.y, a.z, b.x, b.y, b.z)
+				or (st.guards and TileStore.GuardCrossing(st.guards, profile, a.x, a.y, b.x, b.y, 0, from, to)) then
+				return "unsafe", nil, "no safe walking route"
 			end
 		end
 	end
 	return "ok", res, cost
+end
+
+-- Surveyed narrow entrances retain every turn, including the customer side
+-- of counters. Only the street end connects to ordinary mesh routing.
+local function doorRoute(map, from, to, opts, door, side)
+	local outer, cost, exp, job = {}, 0, 0, {}
+	if side ~= "local" then
+		local exit = side == "out"
+		local a, b = exit and door[#door] or from, exit and to or door[1]
+		local part = Backend.NewFind(map, a, b, opts, false, false, false)
+		part.skipDoor = true
+		local _, path, price = Backend.Step(part)
+		if not path or part.reached then return nil, price, part.expansions end
+		outer, cost, exp, job = path, price, part.expansions, part
+		local joint = exit and outer[1] or outer[#outer]
+		local q = exit and a or b
+		if not joint or (joint.x-q.x)^2+(joint.y-q.y)^2 > .01 or abs(joint.z-q.z) > .35 then
+			return nil, "unreachable", exp
+		end
+		joint.detail = true
+	end
+	local danger = Polestar and Polestar.Nav and Polestar.Nav.danger
+	local strict = type(opts) == "table" and opts.walkLevel ~= nil
+	local yards = 0
+	for i = 2, #door do
+		local a, b = door[i-1], door[i]
+		if strict and danger and danger.Blocked and danger.Blocked(map, a.x, a.y, b.x, b.y, opts.report or opts.profile) then
+			return nil, "no safe walking route", exp
+		end
+		cost = cost + sqrt((a.x-b.x)^2+(a.y-b.y)^2+(a.z-b.z)^2)
+	end
+	local line, tail = door, outer
+	if side == "in" then line, tail = outer, door end
+	for i = 2, #tail do line[#line+1] = tail[i] end
+	for i = 2, #line do
+		local a, b = line[i-1], line[i]
+		yards = yards + sqrt((a.x-b.x)^2+(a.y-b.y)^2)
+	end
+	return line, cost, exp, yards, job.hubs
+end
+
+function Backend.DoorPrice(map, from, to, opts)
+	local door, side, stop = ns.doorWalk(map, from, to)
+	if not door then return end
+	if stop then return false end
+	local line, cost, exp, yards = doorRoute(map, from, to, opts, door, side)
+	return line and cost or false, yards, exp
 end
 
 local function runFind(state)
@@ -352,6 +485,21 @@ local function runFind(state)
 
 	local strict = type(opts) == "table" and opts.walkLevel ~= nil
 
+	if not state.skipDoor and not state.coarse and ns.doorWalk then
+		local door, side, stop = ns.doorWalk(state.map, from, to)
+		if door then
+			local line, cost, exp, yards, hubs = doorRoute(state.map, from, to, opts, door, side)
+			state.done, state.expansions, state.yards, state.hubs = true, exp, yards, hubs
+			state.reached, state.walkChecked = stop, strict and line ~= nil and not stop
+			if not line or (stop and state.costOnly) then
+				state.reason = "unreachable"
+				mirrorJobFields(state)
+				return true, nil, state.reason
+			end
+			mirrorJobFields(state)
+			return true, state.costOnly and cost or line, cost
+		end
+	end
 	-- Fast macro sketch (0 tiles unpacked) when coarse == true.
 	if state.coarse then
 		local pts, costOrReason, exp = Macro.FindCoarse(st, from, to, opts, state.whole, state)
@@ -363,7 +511,7 @@ local function runFind(state)
 		end
 		if not (costOrReason == "cluster" and state.whole) then
 			local why = costOrReason or "unreachable"
-			if strict and why ~= "budget" and why ~= "nodata" and why ~= "outside" then
+			if strict and why ~= "cluster" and why ~= "budget" and why ~= "nodata" and why ~= "outside" then
 				why = "no safe walking route"
 			end
 			state.done, state.reason = true, why
@@ -399,21 +547,13 @@ local function runFind(state)
 	-- When `from.z` is known, cap retries to `<= 15 yd` vertically so heighted queries never
 	-- teleport through solid ceilings or mountains onto unrelated floors.
 	if status == "unreachable" or status == "disconnected" then
-		if not from.strictZ then
-			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, from.z)
+		if not from.strictZ and from.z == nil then
+			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, nil)
 			if altS then
 				for i = 1, #altS do
 					local c = altS[i]
-					if from.z == nil or abs(c.z - from.z) <= 15.0 then
-						local altFrom = from
-						if from.z ~= nil then
-							altFrom = {}
-							for k, v in pairs(from) do altFrom[k] = v end
-							altFrom.z = c.z
-						end
-						status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, altFrom, to, opts, state, strict, directOnly)
-						if status == "ok" or status == "budget" then break end
-					end
+					status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
+					if status == "ok" or status == "budget" then break end
 				end
 			end
 		end
@@ -510,11 +650,13 @@ function Backend.LowerBound(map, from, to, style)
 end
 
 function Backend.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
-	return Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
+	local ok = Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
+	return ok
 end
 
 function Backend.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
-	return Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+	local ok = Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+	return ok
 end
 
 function Backend.ZoneAt(map, x, y)
@@ -619,7 +761,9 @@ function Backend.SetTrail(map, samples)
 			if prevTile and not (tile == prevTile and poly == prevPoly) then
 				local dx, dy = x - px, y - py
 				local d2 = dx * dx + dy * dy
-				if d2 <= TRAIL_STEP * TRAIL_STEP and abs(sz - pz) <= trailRise * (abs(dx) + abs(dy)) + trailPad then
+				if d2 <= TRAIL_STEP * TRAIL_STEP and abs(sz - pz) <= trailRise * sqrt(d2) + trailPad
+					and not TileStore.CutBlocked(st.D.cuts, px,py,pz,x,y,sz)
+					and not TileStore.CutBlocked(st.D.cuts, x,y,sz,px,py,pz) then
 					local d = sqrt(d2)
 					local kA = prevTile.key * 4096 + prevPoly
 					local kB = tile.key * 4096 + poly

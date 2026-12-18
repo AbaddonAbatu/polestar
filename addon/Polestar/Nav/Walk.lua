@@ -337,7 +337,7 @@ end
 -- so it goes by the town's own streets and gate, not round its buildings at
 -- twenty times the cost or over its walls; the towns its line enters are
 -- still named ("Hostile town"), and the walk's policy is still the faction's.
-local function opts(water, map, sx, sy, tx, ty, hx, hy)
+local function opts(water, map, sx, sy, tx, ty, hx, hy, crossing)
 	local C = ns.Compat
 	local profile = C and C.GetPlayerFaction and C.GetPlayerFaction() or nil
 	local D = Nav.danger
@@ -346,7 +346,8 @@ local function opts(water, map, sx, sy, tx, ty, hx, hy)
 	local P = engine()
 	local home
 	if profile and P and P.HubAt then
-		home = (sx and P.HubAt(map, sx, sy, profile)) or (tx and P.HubAt(map, tx, ty, profile)) or (hx and P.HubAt(map, hx, hy, profile)) or nil
+		home = (sx and P.HubAt(map, sx, sy, profile)) or (tx and P.HubAt(map, tx, ty, profile)) or (hx and P.HubAt(map, hx, hy, profile))
+			or (crossing and sx and tx and P.HubAt(map, (sx + tx) * 0.5, (sy + ty) * 0.5, profile)) or nil
 	end
 	local nav3d = P and P.IsNav3D and P.IsNav3D(map) or nil
 	return { waterWalking = water and true or false, profile = profile, style = ns.Get("nav.routeStyle"), danger = danger, walkLevel = level or 0,
@@ -1694,7 +1695,9 @@ local function ask(P, pc, px, py, flat, terminal)
 	local inCity = z ~= nil and city.goal
 	-- For a priced crossing, steer under the same journey policy as the verified
 	-- approach. Its intermediate zone is not the destination's zone exemption.
-	local o = type(Walk.checkedOnly) == "table" and Walk.checkedOnly or opts(ghost, pc, px, py, gx, gy)
+	local curLeg = Nav.travel and Nav.travel.CurrentLeg and Nav.travel.CurrentLeg()
+	local isCrossing = Walk.checkedOnly == "crossing" or (curLeg ~= nil and (curLeg.crossing ~= nil or (curLeg.parent and curLeg.parent.leg and curLeg.parent.leg.crossing ~= nil)))
+	local o = type(Walk.checkedOnly) == "table" and Walk.checkedOnly or opts(ghost, pc, px, py, gx, gy, nil, nil, isCrossing)
 	local to = { x = gx, y = gy, z = z, reach = z ~= nil and city.GOAL or nil }
 	local ok, handle = pcall(P.Find, pc, { x = px, y = py, z = sz, floors = floors }, to, function(points, reason, answer)
 		if token ~= mine then return end
@@ -3313,7 +3316,7 @@ function LEG.complete(points, answer, from, to, z)
 		and (not z or (type(b.z) == "number" and abs(b.z - z) <= 1))
 end
 
-local function searchLeg(P, mine, key, from, to, z, ghost)
+local function searchLeg(P, mine, key, from, to, z, ghost, crossing)
 	local T = Nav.travel
 	local ok, handle = pcall(P.Find, from.c, { x = from.wx, y = from.wy, z = from.z }, { x = to.wx, y = to.wy, z = z, reach = z ~= nil and city.GOAL or nil }, function(points, _, answer)
 		if legToken ~= mine then return end
@@ -3333,7 +3336,7 @@ local function searchLeg(P, mine, key, from, to, z, ghost)
 		-- Priced: ROUTE_CHANGED redraws; a failure keeps the straight line.
 		if not (e and T and T.PricePaths and T.PricePaths()) then changed() end
 		pumpLegs()
-	end, opts(ghost, from.c, from.wx, from.wy, to.wx, to.wy))
+	end, opts(ghost, from.c, from.wx, from.wy, to.wx, to.wy, nil, nil, crossing))
 	if not ok then
 		legToken, legKey = nil, nil
 		keepLeg(key, false)
@@ -3383,7 +3386,7 @@ pumpLegs = function()
 	local mine, to = {}, nextLeg.to
 	legToken, legKey = mine, nextKey
 	local z = nextAt == #legs and city.MeasureZ(P, to.c, to.wx, to.wy, targetZ(to.c, to.wx, to.wy))
-	searchLeg(P, mine, nextKey, nextLeg.from, to, z or to.z, ghost)
+	searchLeg(P, mine, nextKey, nextLeg.from, to, z or to.z, ghost, nextLeg.crossing ~= nil)
 end
 
 -- The shape of the next later walk with no line yet (Path.FindCoarse),
@@ -3671,7 +3674,12 @@ function Walk.Stops(pc, px, py)
 					local a, r = i-1, tonumber(e.r) or SNAP
 					local along = left[1] - left[a] - here
 					if along >= -r then
-						found[#found+1] = { kind = "lift", entry = e, wx = e.wx, wy = e.wy, r = math.max(5, math.min(20, r)),
+						local br = math.max(5, math.min(20, r))
+						if ptsX[a] and ptsY[a] then
+							local bd = sqrt((ptsX[a] - e.wx)^2 + (ptsY[a] - e.wy)^2)
+							if bd <= 15 and bd + 2 > br then br = math.min(20, bd + 2) end
+						end
+						found[#found+1] = { kind = "lift", entry = e, wx = e.wx, wy = e.wy, r = br,
 							along = math.max(0, along), seg = a, stop = a, ridden = true, boarding = true }
 					end
 				end

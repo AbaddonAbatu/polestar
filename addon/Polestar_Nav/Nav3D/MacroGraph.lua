@@ -21,7 +21,7 @@ local readU16BE = TileStore.ReadU16BE
 local readU32 = TileStore.ReadU32
 
 local BIT = { [0] = 1, 2, 4, 8, 16, 32, 64, 128 }
-local CHECK_CADENCE = 8
+local CHECK_CADENCE = 4
 local REFINE_WINDOW = 500.0
 local LOCAL_DIRECT_MAX = 1300.0
 local MANY_LOCAL_MAX = 400.0
@@ -283,10 +283,11 @@ local function prepareMacroWeights(st, a, opts)
 	local rawProf = tOpts and tOpts.profile or nil
 	local prof = Costs and Costs.Profile(rawProf) or rawProf
 	local homeHub = tOpts and (tOpts.homeHub and true or false) or false
-	local priceProf = homeHub and nil or prof
+	local priceProf = (not homeHub) and prof or nil
 	local swim = (tOpts and type(tOpts.swimFactor) == "number" and tOpts.swimFactor) or st.swim or 1.482
 	if swim < 1.0 then swim = 1.0 end
 
+	mCtx.priceProf = priceProf
 	local w = a.mW
 	w[0] = sMult[0] or 1.0
 	w[1] = sMult[1] or 0.8
@@ -423,6 +424,13 @@ local function priceEdge(st, m, mCtx, eOff, srcZone, srcFlags, mW, srcNode)
 	local dRoad = (dEff > 3.0 and dEff <= 20.0) and 3.0 or dEff
 	local cost = roadCost * dRoad + nonRoadCost * dEff + extraCost
 
+	if st.guards and mCtx.priceProf and srcNode then
+		local x,y = nodeXYZ(st,m,srcNode)
+		local X,Y = nodeXYZ(st,m,dstNode)
+		if TileStore.GuardCrossing(st.guards,mCtx.priceProf, x, y, X, Y, 10) then
+			cost = cost + 100 * yards
+		end
+	end
 	if waterDist > 0 and mCtx.shorePenalty > 0 and (floor(srcFlags / 4) % 2 == 0) then
 		cost = cost + mCtx.shorePenalty
 	end
@@ -1034,7 +1042,7 @@ local function refineMacroCorridor(st, m, sTile, sPoly, sx, sy, sz, gTile, gPoly
 	local refinedYards = 0
 	local totalExp = 0
 	local refinedCost = 0.0
-	local allSegmentsOk = fullRefine and true or false
+
 	local curT, curP, curX, curY, curZ = sTile, sPoly, sx, sy, sz
 	local refinedUpTo = 0
 
@@ -1128,17 +1136,13 @@ local function refineMacroCorridor(st, m, sTile, sPoly, sx, sy, sz, gTile, gPoly
 				if status == "ok" and type(segCost) == "number" then
 					refinedCost = refinedCost + segCost
 				else
-					allSegmentsOk = false
-					points[#points + 1] = { map = map, x = nx, y = ny, z = nz }
+					return nil, totalExp
 				end
 				curT, curP, curX, curY, curZ = dstT, npoly, nx, ny, nz
 				refinedYards = refinedYards + segDist
 				refinedUpTo = #points
 			else
-				allSegmentsOk = false
-				points[#points + 1] = { map = map, x = nx, y = ny, z = nz }
-				curX, curY, curZ = nx, ny, nz
-				refinedYards = refinedYards + segDist
+				return nil, totalExp
 			end
 		else
 			points[#points + 1] = { map = map, x = nx, y = ny, z = nz }
@@ -1158,8 +1162,7 @@ local function refineMacroCorridor(st, m, sTile, sPoly, sx, sy, sz, gTile, gPoly
 		if status == "ok" and type(segCost) == "number" then
 			refinedCost = refinedCost + segCost
 		else
-			allSegmentsOk = false
-			points[#points + 1] = { map = map, x = gx, y = gy, z = gz }
+			return nil, totalExp
 		end
 		refinedUpTo = #points
 	else
@@ -1168,7 +1171,7 @@ local function refineMacroCorridor(st, m, sTile, sPoly, sx, sy, sz, gTile, gPoly
 	end
 
 	Funnel.Finalize(st, points, opts, job)
-	return points, totalExp, (allSegmentsOk and refinedCost or nil)
+	return points, totalExp, (fullRefine and refinedCost or nil)
 end
 
 -- Full Tier-2 Macro Find (with local portal attachment + streaming or full refinement).
@@ -1256,7 +1259,8 @@ function Macro.Find(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts
 		if fullRefine and (ddx * ddx + ddy * ddy) <= 1000000.0 then
 			local _, exp4, refinedCost = refineMacroCorridor(st, m, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, seq, opts, true, job)
 			totalExp = totalExp + exp4
-			local cOut = refinedCost or cost
+			if not refinedCost then return "unreachable", nil, nil, totalExp end
+			local cOut = refinedCost
 			return "ok", cOut, cOut, totalExp
 		end
 		return "ok", cost, cost, totalExp
@@ -1264,6 +1268,7 @@ function Macro.Find(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts
 
 	local points, exp4, refinedCost = refineMacroCorridor(st, m, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, seq, opts, fullRefine, job)
 	totalExp = totalExp + exp4
+	if not points then return "unreachable", nil, nil, totalExp end
 
 	-- Enforce strict Safe policy when walkLevel ~= nil (matching Local.Find / Path.lua Safe.line).
 	local wl = opts and opts.walkLevel
@@ -1567,7 +1572,14 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 	local directTargets = {}
 	for i = 1, nTargets do
 		local t = targets[i]
-		if type(t.known) == "number" then
+		local price, distance, expanded
+		if ns.doorways and ns.doorways[st.map] and ns.Nav3DBackend and not t.known then
+			price, distance, expanded = ns.Nav3DBackend.DoorPrice(st.map, reverse and t or from, reverse and from or t, opts)
+		end
+		if price ~= nil then
+			costs[i], yards[i] = price, distance
+			totalExp = totalExp + (expanded or 0)
+		elseif type(t.known) == "number" then
 			costs[i] = t.known
 			yards[i] = type(t.knownYards) == "number" and t.knownYards or t.known
 		elseif blockedFn and blockedFn(st.map, t.x, t.y, t.x, t.y, reportProf) then
@@ -1578,7 +1590,7 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 	end
 
 	if unsettled == 0 then
-		return costs, nil, 0, yards, floors
+		return costs, nil, totalExp, yards, floors
 	end
 
 	local useMacro = Macro.Get(st) ~= nil and not (P and P.direct == true)
@@ -1642,15 +1654,17 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 					local dT = TileStore.GetTile(st, dt.tx, dt.ty)
 					local sT = TileStore.GetTile(st, ftx, fty)
 					if dT and sT then
+						local mJob = {}
 						local mSt, _, mC, mExp = Macro.Find(st,
 							reverse and dT or sT, reverse and dt.poly or sPoly,
 							reverse and dt.x or sx, reverse and dt.y or sy, reverse and dt.z or sz,
 							reverse and sT or dT, reverse and sPoly or dt.poly,
 							reverse and sx or dt.x, reverse and sy or dt.y, reverse and sz or dt.z,
-							opts, true, true, nil)
+							opts, true, true, mJob)
 						totalExp = totalExp + (mExp or 0)
 						if mSt == "ok" and type(mC) == "number" then
-							stA, cA, yA = "ok", mC, mC
+							local mY = (type(mJob.yards) == "number" and mJob.yards > 0) and mJob.yards or mC
+							stA, cA, yA = "ok", mC, mY
 						elseif mSt == "unsafe" then
 							stA = "unsafe"
 						end
@@ -1898,6 +1912,7 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 	while a.hn > 0 and fc.unsettled > 0 do
 		local u, uG = Scratch.HeapPop(a)
 		if useCeiling and uG > boundCap then
+			if job then job.radius = uG end
 			if job then job.pruned = true end
 			break
 		end
@@ -2036,7 +2051,10 @@ function Macro.FindMany(st, from, targets, opts, reverse, progress, job)
 	-- Flush any remaining discovered target costs and record lower bounds in floors[].
 	local finalRadius = job and job.radius or 0
 	for i = 1, nTargets do
-		if costs[i] == nil and bestTargetCost[i] ~= nil then
+		-- A discovered candidate is only an upper bound until settled.
+		-- An early stop cannot publish it as an exact price.
+		if costs[i] == nil and bestTargetCost[i] ~= nil
+			and (not job or not (job.pruned or job.capped) or bestTargetCost[i] <= finalRadius) then
 			costs[i] = bestTargetCost[i]
 			yards[i] = bestTargetYards[i]
 			if job and job.job and job.job ~= job then

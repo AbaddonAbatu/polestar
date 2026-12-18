@@ -717,7 +717,7 @@ function Path.Find(map, from, to, callback, opts)
 		priceTerrain = priceTerrain,
 		walkOnly = tOpts and tOpts.walkOnly or nil,
 		homeHub = tOpts and tOpts.homeHub or nil,
-		noCrowdDrop = tOpts and tOpts.noCrowdDrop or nil,
+		noCrowdDrop = tOpts and (tOpts.noCrowdDrop or tOpts.hardcore or tOpts.escort) or nil,
 		callback = callback,
 	})
 end
@@ -752,7 +752,7 @@ function Path.FindCoarse(map, from, to, callback, opts, whole)
 		walkLevel = walkLevel,
 		walkOnly = tOpts and tOpts.walkOnly or nil,
 		homeHub = tOpts and tOpts.homeHub or nil,
-		noCrowdDrop = tOpts and tOpts.noCrowdDrop or nil,
+		noCrowdDrop = tOpts and (tOpts.noCrowdDrop or tOpts.hardcore or tOpts.escort) or nil,
 		callback = callback,
 		coarseOnly = true,
 		whole = whole and true or nil,
@@ -865,7 +865,7 @@ function Path.FindMany(map, from, targets, callback, opts, reverse, progress)
 		priceTerrain = priceTerrain,
 		walkOnly = tOpts and tOpts.walkOnly or nil,
 		homeHub = tOpts and tOpts.homeHub or nil,
-		noCrowdDrop = tOpts and tOpts.noCrowdDrop or nil,
+		noCrowdDrop = tOpts and (tOpts.noCrowdDrop or tOpts.hardcore or tOpts.escort) or nil,
 		reverse = reverse,
 		progress = progress,
 		costs = costs,

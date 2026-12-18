@@ -655,6 +655,7 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 		return Ok((empty, MacroStats::default()));
 	}
 
+	let cuts = crate::cuts::for_map(mesh.map_id);
 	let cross_links = compute_all_cross_tile_links(mesh, border_ex);
 
 	// Group tiles by 10x10 ADT macro cell key and pre-index intra-cell off-mesh links.
@@ -1180,6 +1181,9 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 				}
 			}
 
+			for (u, edges) in adj.iter_mut().enumerate() {
+				edges.retain(|e| !crate::cuts::blocked(&cuts, p_pos[u], p_pos[e.dst as usize]));
+			}
 			// Local portal targets inside this chunk.
 			let chunk_nodes: Vec<(u16, u32)> = (n_start..n_end)
 				.filter_map(|ni| {
@@ -1507,6 +1511,10 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 			continue;
 		};
 		if u1 == v1 {
+			continue;
+		}
+		let centre = |ti: usize, pi: u16| mesh.tiles[ti].poly_centroid(mesh.orig_wx, mesh.orig_wy, pi as usize);
+		if crate::cuts::blocked(&cuts, centre(b.u_ti, b.u_poly0), centre(b.v_ti, b.v_poly0)) {
 			continue;
 		}
 		let yh = (b.yards * 2.0).round().clamp(1.0, 65535.0) as u16;
