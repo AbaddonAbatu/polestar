@@ -2025,8 +2025,5 @@ fn vignette_detection_treats_secret_map_position_and_flags_as_unavailable() {
 			errors = #Polestar.Errors(),
 		})
 	"#);
-	assert_eq!(
-		out[0],
-		json!({ "secretBest": true, "secretPosAndParent": true, "secretCoord": true, "secretGuid": true, "errors": 0 })
-	);
+	assert_eq!(out[0], json!({ "secretBest": true, "secretPosAndParent": true, "secretCoord": true, "secretGuid": true, "errors": 0 }));
 }
