@@ -24938,7 +24938,8 @@ end
 ns.RegisterEvent("GOSSIP_SHOW", function() checkOffers("gossip") end)
 ns.RegisterEvent("QUEST_GREETING", function() checkOffers("greeting") end)
 ns.RegisterEvent("QUEST_DETAIL", function(_, startItem) checkOffers("detail", startItem) end)
-ns.RegisterEvent("QUEST_ACCEPTED", function(_, q)
+ns.RegisterEvent("QUEST_ACCEPTED", function(_, a, b)
+	local q = type(b) == "number" and b > 0 and b or a
 	if type(q) == "number" then Own.listed(q) end
 end)
 -- A direct hand-in can open on its progress or reward page without an offer
