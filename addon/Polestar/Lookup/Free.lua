@@ -144,7 +144,12 @@ end
 -- the rewards with the time (Polestar_FreeMode/Free.lua). Below it, as ever.
 function Free.Maxed()
 	local K, Lv = ns.Compat, ns.Levels
-	local level = K.GetPlayerLevel and K.GetPlayerLevel() or (UnitLevel and UnitLevel("player")) or 1
+	local level = K and K.GetPlayerLevel and K.GetPlayerLevel()
+	if not (K and K.GetPlayerLevel) and UnitLevel then
+		level = UnitLevel("player")
+		if K and K.Readable then level = K.Readable(level) end
+	end
+	level = type(level) == "number" and level or 1
 	return Lv ~= nil and Lv.MAX_LEVEL ~= nil and level >= Lv.MAX_LEVEL
 end
 
