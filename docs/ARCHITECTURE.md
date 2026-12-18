@@ -3871,8 +3871,10 @@ and both of its values start on `"ask"`.
   `guideWindow.questLogNotices`, #4112). Nothing is abandoned by itself.
   `Own.stepView` puts `carriedTo` on the last applicable, unskipped goal
   marked for each quest as it builds the rows. A While you're here pick-up
-  can carry another guide's accept at synthetic step `-3` (#6810), so the
-  shared `goalView` must not look up a local step to place this note.
+  can carry another guide's accept at synthetic step `-3`. The same pick-up
+  can be read on `WHILE_HERE_CHANGED` (#6752), `QUEST_LOG_REFRESH` (#6771)
+  or `ROUTE_CHANGED` (#6810). The shared `goalView` must therefore avoid
+  looking up a local step to place this note.
   `UI.CarriedLine` reads "Keep this: you hand it in later
   in <guide> (<levels>)" (`UI.GuideLabel`, as the guide-end window names
   the next guide), on its own line after the goal's subline (`UI.GoalSubline`).
