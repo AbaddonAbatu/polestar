@@ -21313,7 +21313,7 @@ ns.RegisterEvent("PLAYER_LEVEL_UP", function() requestUpdate() end)
 for _, event in ipairs({ "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }) do
 	ns.RegisterEvent(event, function()
 		Own.hereDirty = true
-		local zone = GetRealZoneText and GetRealZoneText() or nil
+		local zone = GetRealZoneText and Compat().Readable(GetRealZoneText()) or nil
 		if zone ~= Own.hereZone then
 			Own.hereZone = zone
 			for goal in pairs(Own.hereQuiet) do Own.hereQuiet[goal] = nil end

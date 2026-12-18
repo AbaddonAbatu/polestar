@@ -253,7 +253,7 @@ function AU.CheckTown()
 	if #list == 0 then return false end
 	place = place or AU.AuctioneerHere(true)
 	if not place or st.auctionVisit == place.map then return false end
-	local town = C.GetMapName(place.map) or (GetRealZoneText and GetRealZoneText()) or ""
+	local town = C.GetMapName(place.map) or (GetRealZoneText and C.Readable(GetRealZoneText())) or ""
 	if showCard(AU.CardModel("town", list, town), AU.CheckTown) then
 		st.auctionVisit = place.map
 		return true
