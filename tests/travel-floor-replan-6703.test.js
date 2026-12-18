@@ -16,31 +16,38 @@ function scenario(kind) {
 		script: `
 			local N, T, nav = Polestar.Nav, Polestar.Nav.travel, stub.nav
 			nav.faction = "Horde"
-			nav.maps[9002] = { c = 0, top = 1000, bottom = -1000, left = 1000, right = -1000, name = "Upper City" }
+			nav.maps[1420] = { c = 0, top = 1000, bottom = -1000, left = 1000, right = -1000, name = "Tirisfal Glades" }
+			nav.maps[1458] = { c = 0, top = 1000, bottom = -1000, left = 1000, right = -1000, name = "Undercity" }
+			function Polestar.Compat.GetPlayerMapPosition()
+				local p = nav.player
+				if not p or p.c ~= 0 then return nil end
+				local _, x, y = nav.mapPoint(p.wx, p.wy)
+				return 1458, x, y
+			end
 			Polestar.Nav.RegisterTravelData({
 				build = "test",
 				zones = {
-					[9000] = { c = 0, name = "Tirisfal", level = 10, faction = 2 },
-					[9002] = { c = 0, name = "Undercity", level = 10, faction = 2 },
+					[1420] = { c = 0, name = "Tirisfal Glades", level = 10, faction = 2 },
+					[1458] = { c = 0, name = "Undercity", level = 10, faction = 2 },
 				},
 				open = {},
 				chains = {
 					{ id = "undercity-south-lift", name = "Undercity", open = "both", nodes = {
-						{ map = 9000, c = 0, wx = 1880.9, wy = 238, z = 60, r = 30 },
-						{ map = 9002, c = 0, wx = 1620.4, wy = 221.4, z = 63, r = 10 },
-						{ map = 9002, c = 0, wx = 1586, wy = 241.2, z = 60, r = 10 },
-						{ map = 9002, c = 0, wx = 1553.1, wy = 240.6, z = 55.2, r = 6 },
-						{ map = 9002, c = 0, wx = 1544.8, wy = 240.6, z = -41.4, r = 6 },
+						{ map = 1420, c = 0, wx = 1880.9, wy = 238, z = 60, r = 30 },
+						{ map = 1420, c = 0, wx = 1620.4, wy = 221.4, z = 63, r = 10 },
+						{ map = 1420, c = 0, wx = 1586, wy = 241.2, z = 60, r = 10 },
+						{ map = 1420, c = 0, wx = 1553.1, wy = 240.6, z = 55.2, r = 6 },
+						{ map = 1458, c = 0, wx = 1544.8, wy = 240.6, z = -41.4, r = 6 },
 					} },
 				},
 				taxi = {
-					{ 1, 0, 2000, 238, 9000, 80, 50, 2, "Brill" },
+					{ 1, 0, 2000, 238, 1420, 80, 50, 2, "Brill" },
 					{ 2, 0, 400, 0, 9001, 50, 50, 2, "Orgrimmar" },
 				},
 				flights = {},
 				transports = {
 					{ id = "zepp-test", kind = "zeppelin", faction = 2, ab = 60, ba = 60, waitA = 30, waitB = 30,
-						a = { "Tirisfal", 0, 2050, 238, 9000, 82, 50 }, b = { "Durotar", 1, 400, 0, 9001, 50, 10 } },
+						a = { "Tirisfal Glades", 0, 2050, 238, 1420, 82, 50 }, b = { "Durotar", 1, 400, 0, 9001, 50, 10 } },
 				},
 			}, true)
 			local floorNow, floorsNow
