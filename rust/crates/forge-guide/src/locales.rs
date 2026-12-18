@@ -10,7 +10,7 @@
 //! (tooling never fills or rewrites its translations; `i18n sync` only adds
 //! the new keys commented out), "ai" when a machine made it (Options' About
 //! says so on that client: ns.AI_LOCALES in Core/Init.lua, kept equal to this
-//! list by tests/i18n.test.js). enUS and enGB read the English keys. Adapted
+//! list by the forge-i18n test the_lua_list_of_ai_made_locales_is_locales_rs). enUS and enGB read the English keys. Adapted
 //! from Ding! by Yendi (@moust4ki), GPL-3.0:
 //! https://github.com/moust4ki/DingGuideWoWForever
 
@@ -30,7 +30,7 @@ pub static LOCALES: [Locale; 10] = [
 	Locale { code: "esMX", language: "Spanish (Latin America)", status: "reviewed", translators: &["CDVolvik"], client: true },
 	Locale { code: "frFR", language: "French", status: "reviewed", translators: &["Yendi"], client: true },
 	Locale { code: "koKR", language: "Korean", status: "ai", translators: &[], client: true },
-	Locale { code: "ptBR", language: "Portuguese (Brazil)", status: "ai", translators: &[], client: true },
+	Locale { code: "ptBR", language: "Portuguese (Brazil)", status: "reviewed", translators: &["2xandrade"], client: true },
 	Locale { code: "ruRU", language: "Russian", status: "ai", translators: &[], client: true },
 	Locale { code: "trTR", language: "Turkish", status: "ai", translators: &["mesutaltuncu", "FurkanZhlp"], client: false },
 	Locale { code: "zhCN", language: "Chinese (simplified)", status: "ai", translators: &["山猫"], client: true },

@@ -74,7 +74,7 @@ local ok, err = ns.RegisterOptions({
 	subtitle = L["Every sound Polestar plays, each with its own switch."], section = L["Sounds"],
 	controls = {
 		{ kind = "toggle", key = "ui.sounds", label = L["Polestar sounds"], new = NEW, wide = true,
-			search = SEARCH .. "all sounds, every sound, sound effects, mute polestar, turn off sounds",
+			search = SEARCH .. "all sounds, every sound, sound effects, mute, mute sounds, mute polestar, silence, quiet, turn off sounds, no sound",
 			help = L["Every sound Polestar plays. Off, none of them plays, whatever its own switch below says. The flight arcade's games keep their own sound switch."] },
 		H(sound({ key = "nav.arrivalSound", label = L["Arrival sound"], search = "arrival, waypoint, arrow, ding, map ping",
 			help = L["A soft chime when you reach a waypoint."] })),
@@ -95,6 +95,9 @@ local ok, err = ns.RegisterOptions({
 			nil, gameSoundOff),
 		sound({ key = "ui.guideEndSound", label = L["Guide end chime"], new = NEW, search = "guide end, end of the guide, guide done, finished, complete",
 			help = L["A chime as you reach the end of a guide. Off while the game's sound effects are off."] },
+			nil, gameSoundOff),
+		sound({ key = "qol.questCompleteSound", label = L["Quest complete"], new = NEW, search = "quest complete, quest done, objectives done, objectives complete, ready to hand in, turn in, finished",
+			help = L["The game's quest complete chime when a quest in your log has all its objectives done and is ready to hand in. Off while the game's sound effects are off."] },
 			nil, gameSoundOff),
 		sound({ key = "qol.questTimerSound", label = L["Timed quest alerts"], new = NEW, search = "timer, timed quest, countdown, time limit, raid warning, alarm",
 			help = L["The raid warning sound with each timed quest alert: 5 minutes left, 1 minute left, and a failed quest. The chat line stays."] },

@@ -2994,6 +2994,141 @@ fn a_book_a_later_hand_in_still_asks_for_holds_the_route_behind_later_quest_work
 	assert_eq!(state("MAGE", ""), json!([4, 4]));
 }
 
+// #6552 (Donkeyman, Tirisfal Glades Samuel's Remains): an untied collect feeding a later quest `use` sat behind quest
+// work completed further on (The Scarlet Crusade handed in), so placement treated it as soft, latched it, and advanced
+// to Marla's Grave with the item missing and the arrow pointing at the grave. Like Own.owedToHandIn (#5055), an untied
+// collect owed to an open later quest `use` holds the route and ignores route latches while keeping manual ticks; and
+// if the collect step itself was hidden by an update, the live `use` redirects the arrow to the collector while the
+// item is missing from the bags.
+const USE_ITEM_ROUTE: &str = r#"
+Polestar.RegisterGuide({
+	id = "test/use-route", pack = "test", title = "Marla's Last Wish", category = "Leveling", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1420,
+	steps = {
+		{ title = "Back to the church", goals = {
+			{ t = "accept", quest = 6395, title = "Marla's Last Wish", npc = 1661, npcName = "Novice Elreth", map = 1420, x = 30.9, y = 66.1 },
+			{ t = "accept", quest = 381, title = "The Scarlet Crusade", npc = 1570, npcName = "Executor Arren", map = 1420, x = 32.2, y = 66.0 },
+		} },
+		{ title = "The Scarlet farm", goals = {
+			{ t = "collect", quest = 381, title = "The Scarlet Crusade", item = 3266, itemName = "Scarlet Armband", count = 12, oi = 1, map = 1420, x = 35.9, y = 68.6 },
+			{ t = "collect", item = 16333, itemName = "Samuel's Remains", map = 1420, x = 36.7, y = 61.6 },
+		} },
+		{ title = "Marla's Grave", goals = {
+			{ t = "use", quest = 6395, title = "Marla's Last Wish", item = 16333, itemName = "Samuel's Remains", oi = 1, map = 1420, x = 31.2, y = 65.1 },
+		} },
+		{ title = "Executor Arren", goals = {
+			{ t = "turnin", quest = 6395, title = "Marla's Last Wish", npc = 1661, npcName = "Novice Elreth", map = 1420, x = 30.9, y = 66.1 },
+			{ t = "turnin", quest = 381, title = "The Scarlet Crusade", npc = 1570, npcName = "Executor Arren", map = 1420, x = 32.2, y = 66.0 },
+		} },
+		{ goals = { { t = "level", level = 60 } } },
+	},
+})
+"#;
+
+#[test]
+fn an_item_a_later_use_still_needs_holds_the_route_and_aims_back_when_missing_6552() {
+	let run_case = |setup: &str, after: &str| {
+		let guides = format!("{NORTHSHIRE}{USE_ITEM_ROUTE}");
+		let script = format!(
+			r#"
+			local w = stub.world
+			w.complete({{ 381 }})
+			w.onQuest(6395, {{ {{ required = 1, fulfilled = 0 }} }}, "Marla's Last Wish")
+			{setup}
+			E.SetGuide("test/use-route"); flush()
+			local first = E.GetStepIndex()
+			local wp1 = E.GetWaypoint()
+			{after}
+			local second = E.GetStepIndex()
+			local wp2 = E.GetWaypoint()
+			emit({{
+				first = first,
+				wp1 = wp1 and {{ wp1.stepIndex, wp1.goalIndex, wp1.x, wp1.y }} or false,
+				second = second,
+				wp2 = wp2 and {{ wp2.stepIndex, wp2.goalIndex, wp2.x, wp2.y }} or false,
+			}})
+		"#
+		);
+		run1(Run { guides: &guides, full: true, script: &script, ..Default::default() })
+	};
+	// 381 handed in past step 2, 6395 open, no Samuel's Remains: holds on step 2 until looted, then advances to Marla's Grave.
+	let held = run_case("", "w.addItem(16333, 1); flush()");
+	assert_eq!(held["first"], 2, "route holds at The Scarlet farm instead of passing Samuel's Remains: {held}");
+	assert_eq!(held["wp1"], json!([2, 2, 36.7, 61.6]), "arrow points to Samuel Fipps: {held}");
+	assert_eq!(held["second"], 3, "with Samuel's Remains in bags, advances to Marla's Grave: {held}");
+	assert_eq!(held["wp2"], json!([3, 1, 31.2, 65.1]), "arrow points to Marla's Grave: {held}");
+
+	// A saved route latch from an older version (`manual["2:2"] = true`) is ignored while the use is still open.
+	let latched = run_case(r#"Polestar.CharState().manual["test/use-route"] = { ["2:2"] = true }"#, "w.addItem(16333, 1); flush()");
+	assert_eq!(latched["first"], 2, "route latch does not bypass Samuel's Remains while 6395.1 is open: {latched}");
+	assert_eq!(latched["second"], 3, "{latched}");
+
+	// Once the player uses the item and finishes 6395.1 (item consumed), step 2 stays done and the route advances to turn-in.
+	let used = run_case("", "w.progress(6395, 1, 1); flush()");
+	assert_eq!(used["second"], 4, "after using Samuel's Remains, route advances to turn-in without holding step 2: {used}");
+
+	// A player's manual tick (`"tick"`) is still respected.
+	let ticked = run_case(r#"Polestar.CharState().manual["test/use-route"] = { ["2:2"] = "tick" }"#, "");
+	assert_eq!(ticked["first"], 3, "manual tick still advances to step 3: {ticked}");
+
+	// Skipping quest 6395 releases step 2.
+	let skipped = run_case(r#"Polestar.CharState().skippedQuests = { [6395] = true }"#, "");
+	assert_eq!(skipped["first"], 5, "skipped quest does not hold step 2: {skipped}");
+
+	// If an update hid step 2 (`gone`), step 3 is live, but while Samuel's Remains is missing from the bags the arrow
+	// still points back to step 2's collector instead of Marla's Grave; once looted, it points to the grave.
+	let gone = run_case(
+		r#"
+			local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+			Polestar.CharState().gone = { ["test/use-route"] = { [h("collect:381,collect:16333")] = true } }
+		"#,
+		"w.addItem(16333, 1); flush()",
+	);
+	assert_eq!(gone["first"], 3, "step 2 is gone so step 3 is live: {gone}");
+	assert_eq!(gone["wp1"], json!([2, 2, 36.7, 61.6]), "arrow points back to Samuel's Remains while missing from bags: {gone}");
+	assert_eq!(gone["wp2"], json!([3, 1, 31.2, 65.1]), "arrow points to Marla's Grave once Samuel's Remains is in bags: {gone}");
+}
+
+// #6551: replacing a guide's steps reuses goal tables while shifting step indices. Keying Own.handInGoalsFor
+// by step list and guarding Compat's quest helpers prevents stale (t, j) lookups from passing nil quest IDs.
+#[test]
+fn hand_in_goals_follow_replaced_steps_and_nil_quest_guards_stay_safe_6551() {
+	let guides = format!("{NORTHSHIRE}{}", BOOKS_ROUTE.replace("{CLASS}", "WARRIOR"));
+	let script = r#"
+		local w = stub.world
+		{DB}
+		local C, G = Polestar.Compat, Polestar.Guides
+		w.complete({ 9501 })
+		Polestar.CharState().manual["test/books-route"] = { ["1:1"] = true }
+		E.SetGuide("test/books-route"); flush()
+		local before = E.GetStepIndex()
+		local orig = G.Get("test/books-route")
+		local shifted = {}
+		for k, v in pairs(orig) do shifted[k] = v end
+		shifted.base = orig
+		shifted.steps = {
+			orig.steps[1],
+			orig.steps[2],
+			{ title = "Filler", only = { classes = { "DRUID" } }, goals = { { t = "goto", map = 1432, x = 36, y = 47 }, { t = "goto", map = 1432, x = 37, y = 48 } } },
+			orig.steps[3],
+			orig.steps[4],
+		}
+		G.Replace("test/books-route", shifted)
+		E.SetGuide("test/01-northshire"); E.SetGuide("test/books-route"); flush()
+		stub.fire("QUEST_LOG_UPDATE"); flush()
+		local after = E.GetStepIndex()
+		w.addItem(208860, 1); flush()
+		local afterAdd = E.GetStepIndex()
+		local nilCompat = { C.IsQuestCompleted(nil), C.IsOnQuest(nil), C.IsQuestReadyForTurnIn(nil), C.IsQuestFailed(nil), C.GetQuestTitle(nil) == nil, C.GetQuestObjectives(nil) == nil }
+		emit({ before = before, after = after, afterAdd = afterAdd, nilCompat = nilCompat })
+	"#
+	.replace("{DB}", &format!("{}{BOOKS_DB}", forge_addontest::questdb::ADD_RECORDS_LUA));
+	let out = run1(Run { guides: &guides, full: true, script: &script, ..Default::default() });
+	assert_eq!(out["before"], 1);
+	assert_eq!(out["after"], 1);
+	assert_eq!(out["afterAdd"], 4);
+	assert_eq!(out["nilCompat"], json!([false, false, false, false, true, true]));
+}
+
 // A repeatable handed in straight from its giver's window (`turnin … direct`: Mortal Champions, one Qiraji Lord's
 // Insignia each time) is handed in again further on: its first round does not collect the next insignia.
 const INSIGNIAS: &str = r#"
@@ -3082,10 +3217,57 @@ fn a_collect_before_a_repeatable_hand_in_is_not_done_by_an_earlier_round_4280() 
 		json!([
 			// The first round in the log: the second round ahead.
 			[1, "done", "pending", "pending"],
-			// The first round handed in: the route at the second round, its insignia still to collect.
-			[2, "done", "active", "active"],
+			// The first round handed in: the route at the second round, its accept and insignia still open.
+			[2, "active", "active", "active"],
 		])
 	);
+}
+
+#[test]
+fn untied_collects_before_direct_turnins_finish_when_the_chain_is_done_6515() {
+	let guides = format!(
+		"{NORTHSHIRE}{}",
+		r#"
+Polestar.RegisterGuide({
+	id = "test/dalson", pack = "test", title = "Dalson", category = "Leveling", minLevel = 55, maxLevel = 60, zone = 1422,
+	steps = {
+		{ title = "Dalson's Tears farmhouse", goals = {
+			{ t = "turnin", quest = 5058, title = "Mrs. Dalson's Diary", object = 175924, objName = "Mrs. Dalson's Diary", direct = true, map = 1422, x = 47.7, y = 50.7 },
+			{ t = "collect", item = 12738, itemName = "Dalson Outhouse Key", map = 1422, x = 47.7, y = 49.9 },
+			{ t = "collect", item = 12739, itemName = "Dalson Cabinet Key", map = 1422, x = 48.1, y = 49.7 },
+			{ t = "turnin", quest = 5059, title = "Locked Away", object = 175925, objName = "Outhouse", direct = true, map = 1422, x = 48.0, y = 49.6 },
+			{ t = "turnin", quest = 5060, title = "Locked Away", object = 175926, objName = "Locked Cabinet", direct = true, map = 1422, x = 47.4, y = 49.7 },
+		} },
+		{ goals = { { t = "level", level = 61 } } },
+	},
+})
+"#
+	);
+	let db = r#"
+Polestar.QuestDB.SetMeta({ schema = 2 })
+AddRecords("quests", {
+	[5058] = { "Mrs. Dalson's Diary", 55, 51, nil, nil, nil, 175924, 175924, nil, nil, nil, nil, 1422 },
+	[5059] = { "Locked Away", 55, 51, nil, nil, nil, 175925, 175925, nil, nil, nil, { 2, 12738 }, 1422 },
+	[5060] = { "Locked Away", 55, 51, nil, nil, nil, 175926, 175926, nil, nil, nil, { 2, 12739 }, 1422 },
+})
+"#;
+	let script = r#"
+			local w = stub.world
+			{DB}
+			w.setLevel(56)
+			E.SetGuide("test/dalson"); flush()
+			local function state()
+				local v = E.GetStepView(1).goals
+				return { E.GetStepIndex(), v[1].status, v[2].status, v[3].status, v[4].status, v[5].status }
+			end
+			emit(state())
+			w.complete({ 5058, 5060 })
+			stub.fire("QUEST_LOG_UPDATE"); flush()
+			emit(state())
+		"#
+	.replace("{DB}", &format!("{}{db}", forge_addontest::questdb::ADD_RECORDS_LUA));
+	let out = run(Run { guides: &guides, full: true, script: &script, ..Default::default() });
+	assert_eq!(json!(out), json!([[1, "active", "active", "active", "active", "active"], [2, "done", "done", "done", "done", "done"],]));
 }
 
 #[test]
@@ -3746,7 +3928,7 @@ fn a_quest_still_in_the_log_is_not_handed_in_whatever_its_later_chain_says_2681_
 
 #[test]
 fn t_2939_bloodmage_supplies_count_each_unpaid_quest_against_the_same_stack() {
-	for (faction, race, guide) in [("Alliance", "Human", "forever/alliance/50-60/01-burning-steppes"), ("Horde", "Tauren", "forever/horde/40-50/05-the-hinterlands")] {
+	for (faction, race, guide) in [("Alliance", "Human", "forever/alliance/50-60/01-burning-steppes"), ("Horde", "Tauren", "forever/horde/50-60/04-azshara")] {
 		let dir = forge_addontest::run::addons_dir();
 		let part = format!("Polestar_Guides_{faction}");
 		let out = emitted(&RunAddon {
@@ -3850,4 +4032,50 @@ Polestar.RegisterGuide({ id = "test/pole", pack = "test", title = "Fishing", cat
 			emit(at)
 		"#;
 	assert_eq!(run1(Run { guides: &guides, full: true, script, ..Default::default() }), json!([1, 2, 3]), "a Strong Fishing Pole in the bags, then in hand");
+}
+
+// #5999: an evaluation armed (ns.After) whose timer never ran left the Engine's flag set, so every later request
+// waited for it and the guide ignored quest accepts until a reload. Here the first request's timer is lost; the
+// accept comes `after` seconds later.
+fn lost_flush(after: f64) -> Value {
+	run1(Run {
+		script: &format!(
+			r#"
+			flush()
+			local real, held = Polestar.After, nil
+			Polestar.After = function(s, fn) held = fn Polestar.After = real end
+			E.RequestUpdate()
+			stub.advance({after})
+			local t0 = stub.now
+			stub.world.accept(783, {{}})
+			local at
+			for _ = 1, 60 do
+				stub.advance(0.05)
+				if E.GetStepIndex() == 2 then at = stub.now - t0 break end
+			end
+			local step = E.GetStepIndex()
+			if held then held() end
+			stub.advance(0.25)
+			emit({{ step = step, seconds = at, lost = held ~= nil, late = E.GetStepIndex() }})"#
+		),
+		..Default::default()
+	})
+}
+
+#[test]
+fn a_quest_accepted_long_after_an_evaluation_whose_timer_never_fired_still_moves_the_guide_on_5999() {
+	let got = lost_flush(5.0);
+	assert_eq!(got["lost"], true, "the first request's timer was held back: {got}");
+	assert_eq!(got["step"], 2, "the accept moves the guide on: {got}");
+	assert!(got["seconds"].as_f64().unwrap() <= 0.5, "at once: {got}");
+	assert_eq!(got["late"], 2, "the lost timer turning up after all changes nothing: {got}");
+}
+
+#[test]
+fn an_evaluation_whose_timer_never_fires_is_armed_again_by_the_watch_within_a_second_or_two_5999() {
+	// The accept comes while the lost evaluation is not yet late: no event asks again, the watch does.
+	let got = lost_flush(0.0);
+	assert_eq!(got["step"], 2, "the accept moves the guide on: {got}");
+	assert!(got["seconds"].as_f64().unwrap() <= 2.0, "within a second or two: {got}");
+	assert_eq!(got["late"], 2, "{got}");
 }

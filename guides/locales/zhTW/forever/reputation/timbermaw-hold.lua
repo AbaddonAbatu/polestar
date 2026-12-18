@@ -38,7 +38,7 @@ return {
 	-- {npc:15395} Nafien
 	["Back to {npc:15395}"] = "返回{npc:15395}",
 	-- {quest:8460} Timbermaw Ally
-	["These quests and their kills bring you just past Unfriendly (500 from the start). If {quest:8460} paid you less (at level 60 in Classic: 30), kill about 40 more northern Deadwood. From Unfriendly the Timbermaw in the tunnel leave you alone."] = "這些任務及其擊殺會把你剛好帶過冷淡（從開始算500點）。如果{quest:8460}給你的較少（經典舊世60級時為30點），就再殺約40隻北邊死木熊怪。達到冷淡後，隧道裡的木喉就不會再攻擊你。",
+	["These quests and their kills bring you just past Unfriendly (500 from the start). Forever pays {quest:8460} in full at any level. From Unfriendly the Timbermaw in the tunnel leave you alone."] = "",
 
 	-- Step 7: Salfa
 	-- {zone:1452} Winterspring · {npc:11556} Salfa
@@ -46,13 +46,11 @@ return {
 
 	-- Step 8: Unfriendly to Neutral
 	["Unfriendly to Neutral"] = "冷淡到中立",
-	-- {quest:8464} Winterfall Activity · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village
-	-- was: ["Unfriendly to Neutral is 3,000: about 540 more kills after these quests. Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "冷淡到中立是3,000點：這些任務後還需約540次擊殺。三處營地：隧道{zone:1448}入口旁北邊的死木；{area:2246}和{area:2243}周圍的冬泉營地，就在{npc:11556}正南和東南（探路者每隻給6點，巢穴守望者和圖騰師5點，是離上交點最近的）；以及東邊的{area:2244}。挑人最少的一處。所有羽毛和念珠都留著。"
-	["Unfriendly to Neutral is 3,000: about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "",
+	-- {quest:8464} Winterfall Activity · {npc:11558} Kernda · {zone:1448} Felwood · {area:2246} Frostfire Hot Springs · {area:2243} Timbermaw Post · {npc:11556} Salfa · {area:2244} Winterfall Village · {item:21383} Winterfall Spirit Beads
+	-- plural, as words: Winterfall Ritual Totems = {quest:8471} Winterfall Ritual Totem
+	["Unfriendly to Neutral is 3,000 (the bar counts up through Unfriendly from 0 to 3,000 before turning Neutral): about 570 more kills after these quests ({quest:8464}'s 150 comes later, at 58). The Deadwood and Winterfall Ritual Totems can drop and be accepted while you are still Unfriendly, but {npc:11558} will not take them until your Unfriendly bar reaches 3,000/3,000 (Neutral). Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers; {item:21383} do not drop until {quest:8464} is handed in."] = "",
 	-- plural, as words: Deadwood Headdress Feathers = {item:21377} Deadwood Headdress Feather
 	["Deadwood Headdress Feathers: keep them"] = "死木頭飾羽毛：留著",
-	-- {item:21383} Winterfall Spirit Beads
-	["{item:21383}: keep them"] = "{item:21383}：留著",
 	-- {area:2246} Frostfire Hot Springs
 	-- plural, as words: Winterfall Pathfinders = {npc:7442} Winterfall Pathfinder
 	["Winterfall Pathfinders, {area:2246}"] = "冬泉探路者，{area:2246}",
@@ -176,8 +174,9 @@ return {
 	["Back west to {area:1225}. {npc:236573} takes the victory and then offers Blackmaw Reclamation, the {area:1216} dungeon quest."] = "",
 
 	-- Step 41: Winterfall Village
-	-- {area:2244} Winterfall Village · {zone:1452} Winterspring · {area:2255} Everlook · {item:21383} Winterfall Spirit Beads · {npc:10199} Grizzle Snowpaw · {npc:10738} High Chief Winterfall
-	["{area:2244} lies in the east of {zone:1452}, just past {area:2255}. Keep every {item:21383} you loot (10 reputation each later). The Shamans, Den Watchers and Ursas share their spawn points, so kill every furbolg in the village to make the ones you need appear; more Ursas walk the ridge just south-west of the village. {npc:10199} (rare) and {npc:10738}, in the cave at the back, give 25 until Exalted. Alliance: the Wintersaber Trainers' Winterfall Intrusion asks for the same Shamans and Ursas."] = "{area:2244}在{zone:1452}東部，就在{area:2255}過去一點。拾到的每串{item:21383}都留著（之後每串10點聲望）。薩滿、巢穴守望者和巨熊共享重生點，所以把村子裡的熊怪全部殺掉，才能讓你需要的那些出現；村子西南的山脊上還有更多巨熊走動。{npc:10199}（稀有）和洞穴深處的{npc:10738}給25點，直到崇拜。聯盟：冬刃豹訓練師的《冬泉入侵》也需要同樣的薩滿和巨熊。",
+	-- {area:2244} Winterfall Village · {zone:1452} Winterspring · {area:2255} Everlook · {npc:10199} Grizzle Snowpaw · {npc:10738} High Chief Winterfall
+	-- was: ["{area:2244} lies in the east of {zone:1452}, just past {area:2255}. Keep every {item:21383} you loot (10 reputation each later). The Shamans, Den Watchers and Ursas share their spawn points, so kill every furbolg in the village to make the ones you need appear; more Ursas walk the ridge just south-west of the village. {npc:10199} (rare) and {npc:10738}, in the cave at the back, give 25 until Exalted. Alliance: the Wintersaber Trainers' Winterfall Intrusion asks for the same Shamans and Ursas."] = "{area:2244}在{zone:1452}東部，就在{area:2255}過去一點。拾到的每串{item:21383}都留著（之後每串10點聲望）。薩滿、巢穴守望者和巨熊共享重生點，所以把村子裡的熊怪全部殺掉，才能讓你需要的那些出現；村子西南的山脊上還有更多巨熊走動。{npc:10199}（稀有）和洞穴深處的{npc:10738}給25點，直到崇拜。聯盟：冬刃豹訓練師的《冬泉入侵》也需要同樣的薩滿和巨熊。"
+	["{area:2244} lies in the east of {zone:1452}, just past {area:2255}. The Shamans, Den Watchers and Ursas share their spawn points, so kill every furbolg in the village to make the ones you need appear; more Ursas walk the ridge just south-west of the village. {npc:10199} (rare) and {npc:10738}, in the cave at the back, give 25 until Exalted. Alliance: the Wintersaber Trainers' Winterfall Intrusion asks for the same Shamans and Ursas."] = "",
 	-- {npc:10199} Grizzle Snowpaw
 	["{npc:10199}, rare"] = "{npc:10199}，稀有",
 	-- {npc:10738} High Chief Winterfall
@@ -186,8 +185,9 @@ return {
 	-- Step 42: Back to Salfa
 	-- {npc:11556} Salfa
 	["Back to {npc:11556}"] = "返回{npc:11556}",
-	-- {quest:8466} Feathers for Grazle · {quest:8467} Feathers for Nafien · {quest:8469} Beads for Salfa
-	["{quest:8466}, {quest:8467} and {quest:8469} are open now: 50 reputation for 5 feathers or 5 beads, as often as you like. Do not hand them in yet."] = "{quest:8466}、{quest:8467}和{quest:8469}現已開放：5根羽毛或5串念珠換50點聲望，想交多少次都行。先別急著交。",
+	-- {quest:8466} Feathers for Grazle · {quest:8467} Feathers for Nafien · {quest:8469} Beads for Salfa · {item:21383} Winterfall Spirit Beads
+	-- was: ["{quest:8466}, {quest:8467} and {quest:8469} are open now: 50 reputation for 5 feathers or 5 beads, as often as you like. Do not hand them in yet."] = "{quest:8466}、{quest:8467}和{quest:8469}現已開放：5根羽毛或5串念珠換50點聲望，想交多少次都行。先別急著交。"
+	["{quest:8466}, {quest:8467} and {quest:8469} are open now, so {item:21383} start dropping: 50 reputation for 5 feathers or 5 beads, as often as you like. Do not hand them in yet."] = "",
 
 	-- Step 43: Neutral to Friendly
 	["Neutral to Friendly"] = "中立到友善",
@@ -255,13 +255,17 @@ return {
 	-- ["Keep turning in feathers and beads until Exalted."] = "持續繳交羽毛和念珠直到崇拜。",
 	-- ["The northern Deadwood (level 53-55) camp just south of the tunnel. They drop feathers about half the time: the best feather spot. {npc:9462} gives 15 until Exalted."] = "北方的死木熊怪（53-55級）在隧道南邊不遠處紮營。牠們大約有一半機率掉落羽毛：這是刷羽毛的最佳地點。{npc:9462}在崇拜之前每次給15點。",
 	-- ["The northern Deadwood camps by the tunnel are the densest feather spot (35% drop chance there). Hand feathers to {npc:15395} at the tunnel, or to {npc:11554} in the south."] = "隧道旁的北方死木營地是羽毛最密集的地點（那裡掉落率35%）。把羽毛交給隧道口的{npc:15395}，或南邊的{npc:11554}。",
+	-- ["These quests and their kills bring you just past Unfriendly (500 from the start). If {quest:8460} paid you less (at level 60 in Classic: 30), kill about 40 more northern Deadwood. From Unfriendly the Timbermaw in the tunnel leave you alone."] = "這些任務及其擊殺會把你剛好帶過冷淡（從開始算500點）。如果{quest:8460}給你的較少（經典舊世60級時為30點），就再殺約40隻北邊死木熊怪。達到冷淡後，隧道裡的木喉就不會再攻擊你。",
 	-- ["Unfriendly to Neutral is 3,000: about 540 more kills after these quests. Three camps: the northern Deadwood by the {zone:1448} mouth of the tunnel; the Winterfall camps around {area:2246} and {area:2243}, just south and south-east of {npc:11556} (Pathfinders give 6 a kill, Den Watchers and Totemics 5, the shortest walk to a turn-in); and {area:2244} in the east. Pick the least crowded. Keep all feathers and beads."] = "冷淡到中立是3,000點：這些任務後還需約540次擊殺。三處營地：隧道{zone:1448}入口旁北邊的死木；{area:2246}和{area:2243}周圍的冬泉營地，就在{npc:11556}正南和東南（探路者每隻給6點，巢穴守望者和圖騰師5點，是離上交點最近的）；以及東邊的{area:2244}。挑人最少的一處。所有羽毛和念珠都留著。",
+	-- ["{area:2244} lies in the east of {zone:1452}, just past {area:2255}. Keep every {item:21383} you loot (10 reputation each later). The Shamans, Den Watchers and Ursas share their spawn points, so kill every furbolg in the village to make the ones you need appear; more Ursas walk the ridge just south-west of the village. {npc:10199} (rare) and {npc:10738}, in the cave at the back, give 25 until Exalted. Alliance: the Wintersaber Trainers' Winterfall Intrusion asks for the same Shamans and Ursas."] = "{area:2244}在{zone:1452}東部，就在{area:2255}過去一點。拾到的每串{item:21383}都留著（之後每串10點聲望）。薩滿、巢穴守望者和巨熊共享重生點，所以把村子裡的熊怪全部殺掉，才能讓你需要的那些出現；村子西南的山脊上還有更多巨熊走動。{npc:10199}（稀有）和洞穴深處的{npc:10738}給25點，直到崇拜。聯盟：冬刃豹訓練師的《冬泉入侵》也需要同樣的薩滿和巨熊。",
 	-- ["{area:2244} sits on the eastern side of {zone:1452}. Keep every {item:21383} you loot: {npc:11556} takes them."] = "{area:2244}位於{zone:1452}東側。留著你拾取的每一個{item:21383}：{npc:11556}會收。",
 	-- ["{area:2244}, the cave at the back. Clear the furbolgs around the mouth first, plant the torch, kill {npc:15623} and loot the Essence from his Demon Bag."] = "{area:2244}，洞穴深處。先清掉洞口周圍的熊怪，插下火炬，殺掉{npc:15623}，再從它的惡魔包裡拾取精華。",
 	-- ["{faction:576} starts out Hostile, and its furbolgs in the tunnels attack until you reach Unfriendly. Every Deadwood and Winterfall furbolg you kill raises it, so the quests below pay twice. Forever's Legacy Diplomat perk increases reputation gains."] = "{faction:576}初始為敵對，在你達到冷淡之前，隧道裡的熊怪會攻擊你。擊殺的每一隻死木和冬泉熊怪都會提升聲望，所以下面的任務有雙重收益。Forever的傳承外交官天賦可提高聲望獲取。",
 	-- ["{faction:576} to Exalted"] = "{faction:576}到崇拜",
 	-- ["{faction:576} to Revered"] = "{faction:576}到崇敬",
+	-- ["{item:21383}: keep them"] = "{item:21383}：留著",
 	-- ["{npc:11556}: Beads for {npc:11556}"] = "{npc:11556}：給{npc:11556}的念珠",
 	-- ["{npc:15395} waits in northern {zone:1448} at the tunnel into {faction:576}."] = "{npc:15395}在{zone:1448}北部通往{faction:576}的隧道口等著。",
 	-- ["{npc:15395}: Feathers for {npc:15395}"] = "{npc:15395}：給{npc:15395}的羽毛",
+	-- ["{quest:8466}, {quest:8467} and {quest:8469} are open now: 50 reputation for 5 feathers or 5 beads, as often as you like. Do not hand them in yet."] = "{quest:8466}、{quest:8467}和{quest:8469}現已開放：5根羽毛或5串念珠換50點聲望，想交多少次都行。先別急著交。",
 }

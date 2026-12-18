@@ -155,9 +155,10 @@ return {
 	-- plural, as words: Big Bear Steaks = {spell:3397} Big Bear Steak
 	["For 20 Big Bear Steaks. {skill:393} 125 to 150 on the way."] = "Für 20 Große Bärensteaks. {skill:393} steigt unterwegs von 125 auf 150.",
 
-	-- Step 38: Buy Recipe: Big Bear Steak · Ulthaan or Super-Seller 680
-	-- {item:3734} Recipe: Big Bear Steak · {npc:3960} Ulthaan · {npc:12246} Super-Seller 680
-	["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "Kaufe {item:3734} · {npc:3960} oder {npc:12246}",
+	-- Step 38: Buy Recipe: Big Bear Steak · Ulthaan
+	-- {item:3734} Recipe: Big Bear Steak · {npc:3960} Ulthaan
+	-- was: ["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "Kaufe {item:3734} · {npc:3960} oder {npc:12246}"
+	["Buy {item:3734} · {npc:3960}"] = "",
 
 	-- Step 39: Use Recipe: Big Bear Steak
 	-- {item:3734} Recipe: Big Bear Steak
@@ -279,7 +280,7 @@ return {
 
 	-- Step 71: Buy 28 Hot Spices
 	-- {item:2692} Hot Spices
-	["Buy 28 {item:2692}"] = "",
+	["Buy 28 {item:2692}"] = "Kaufe 28 {item:2692}",
 	-- {spell:3398} Hot Lion Chops
 	["For 28 {spell:3398}."] = "Für 28 {spell:3398}.",
 
@@ -287,9 +288,10 @@ return {
 	-- {item:3731} Lion Meat
 	["Get 28 {item:3731}"] = "Besorge 28 {item:3731}",
 
-	-- Step 73: Buy Recipe: Hot Lion Chops · Zargh or Vendor-Tron 1000
-	-- {item:3735} Recipe: Hot Lion Chops · {npc:3489} Zargh · {npc:12245} Vendor-Tron 1000
-	["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "Kaufe {item:3735} · {npc:3489} oder {npc:12245}",
+	-- Step 73: Buy Recipe: Hot Lion Chops · Zargh
+	-- {item:3735} Recipe: Hot Lion Chops · {npc:3489} Zargh
+	-- was: ["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "Kaufe {item:3735} · {npc:3489} oder {npc:12245}"
+	["Buy {item:3735} · {npc:3489}"] = "",
 
 	-- Step 74: Use Recipe: Hot Lion Chops
 	-- {item:3735} Recipe: Hot Lion Chops
@@ -330,13 +332,14 @@ return {
 	-- plural, as words: Roast Raptors = {item:12210} Roast Raptor
 	["For 55 Roast Raptors. {skill:393} 200 to 225 on the way."] = "Für 55 Raptorbraten. {skill:393} steigt unterwegs von 200 auf 225.",
 
-	-- Step 85: Buy Recipe: Roast Raptor · Hammon Karwn, Helenia Olden, Corporal Bluth or Vendor-Tron 1000
-	-- {item:12228} Recipe: Roast Raptor · {npc:2810} Hammon Karwn · {npc:4897} Helenia Olden · {npc:734} Corporal Bluth · {npc:12245} Vendor-Tron 1000
-	["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "Kaufe {item:12228} · {npc:2810}, {npc:4897}, {npc:734} oder {npc:12245}",
+	-- Step 85: Buy Recipe: Roast Raptor · Hammon Karwn, Helenia Olden or Corporal Bluth
+	-- {item:12228} Recipe: Roast Raptor · {npc:2810} Hammon Karwn · {npc:4897} Helenia Olden · {npc:734} Corporal Bluth
+	-- was: ["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "Kaufe {item:12228} · {npc:2810}, {npc:4897}, {npc:734} oder {npc:12245}"
+	["Buy {item:12228} · {npc:2810}, {npc:4897} or {npc:734}"] = "",
 
-	-- Step 86: Buy Recipe: Roast Raptor · Keena, Ogg'marr, Nerrist or Vendor-Tron 1000
-	-- {item:12228} Recipe: Roast Raptor · {npc:2821} Keena · {npc:4879} Ogg'marr · {npc:1148} Nerrist · {npc:12245} Vendor-Tron 1000
-	["Buy {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} or {npc:12245}"] = "Kaufe {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} oder {npc:12245}",
+	-- Step 86: Buy Recipe: Roast Raptor · Keena, Ogg'marr or Nerrist
+	-- {item:12228} Recipe: Roast Raptor · {npc:2821} Keena · {npc:4879} Ogg'marr · {npc:1148} Nerrist
+	["Buy {item:12228} · {npc:2821}, {npc:4879} or {npc:1148}"] = "",
 
 	-- Step 87: Use Recipe: Roast Raptor
 	-- {item:12228} Recipe: Roast Raptor
@@ -422,7 +425,7 @@ return {
 
 	-- Step 105: Buy 172 Soothing Spices
 	-- {item:3713} Soothing Spices
-	["Buy 172 {item:3713}"] = "",
+	["Buy 172 {item:3713}"] = "Kaufe 172 {item:3713}",
 	-- plural, as words: Monster Omelets = {item:12218} Monster Omelet
 	["For 86 Monster Omelets."] = "Für 86 Monsteromeletts.",
 
@@ -467,4 +470,10 @@ return {
 	["Cook 86 Monster Omelets until 300"] = "Koche 86 Monsteromeletts bis 300",
 	-- {zone:1425} Hinterlands
 	["{zone:1425} owlbeasts and rocs drop the eggs."] = "Die Eulenbestien und Rocs von {zone:1425} lassen die Eier fallen.",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "Kaufe {item:12228} · {npc:2810}, {npc:4897}, {npc:734} oder {npc:12245}",
+	-- ["Buy {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} or {npc:12245}"] = "Kaufe {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} oder {npc:12245}",
+	-- ["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "Kaufe {item:3734} · {npc:3960} oder {npc:12246}",
+	-- ["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "Kaufe {item:3735} · {npc:3489} oder {npc:12245}",
 }

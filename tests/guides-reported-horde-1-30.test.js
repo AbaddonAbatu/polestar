@@ -2,7 +2,7 @@
 // Player-reported guide fixes for Horde 1-30 leveling guides.
 // Shared helpers: tests/helpers/guides-reported.js.
 
-const { test } = require('node:test');
+const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -407,12 +407,15 @@ test('forever/horde/03-silverpine-forest.guide: Arugal\'s Folly and A Recipe For
 });
 
 
-// Horde 1-30 audit (#1414): Undead Paladins at 15 and 22 were sent from Orgrimmar to Thunder Bluff's paladin trainer.
-test('Horde 1-30: no Paladin training step waits in Orgrimmar, which has no paladin trainer (#1414)', { skip }, () => {
+// Horde 1-30 audit (#1414): Undead Paladins at 15 and 22 were sent from Orgrimmar to Thunder Bluff's paladin trainer,
+// and a leftover Druid trainer step in 05-stonetalon-mountains bounced Druids Orgrimmar -> Thunder Bluff -> Orgrimmar.
+test('Horde 1-30: no Paladin or Druid training step waits in Orgrimmar or bounces to Thunder Bluff (#1414)', { skip }, () => {
 	for (const guide of ['forever/horde/03-silverpine-forest.guide', 'forever/horde/05-stonetalon-mountains.guide']) {
 		const bad = goals(guide).filter(forClass('PALADIN')).filter(({ goal }) => goal.t === 'train' && goal.class && goal.zone === 1454);
 		assert.deepEqual(bad.map(({ s }) => s), [], `${guide}: no Paladin train goal on the Orgrimmar map`);
 	}
+	const druidStone = goals('forever/horde/05-stonetalon-mountains.guide').filter(forClass('DRUID'));
+	assert.deepEqual(druidStone.filter(({ goal }) => goal.t === 'train' && goal.class).map(({ s }) => s), [], '05-stonetalon-mountains: no leftover Druid trainer bounce');
 });
 
 
@@ -1272,26 +1275,26 @@ test(`${ASHENVALE_HORDE}: the Shaman's waterskin beside Ursangous and to Brine o
 	assert.ok(brine < at(shaman, 'accept 4767 (Wind Rider)', is('accept', 4767)), 'Brine before Freewind Post');
 	// #1414 (Bonesavv77's report #1424): from Zoram'gar the Earthen Ring is reached as travel (the flight the character has),
 	// so the one Camp Taurajo flight before Thousand Needles is the one from Thunder Bluff; none from Freewind Post to Brine.
-	// (Since the 0.4.2 route round the guide ends Freewind -> Thunder Bluff -> Camp Taurajo for its hand-ins.)
+	// The guide ends Freewind Post -> Camp Taurajo (turnin 1153) -> Thunder Bluff (turnin 1131, 5062) without returning to Brine.
 	const lift = at(shaman, 'turnin 5881 (the Great Lift)', is('turnin', 5881));
 	assert.equal(shaman.slice(0, lift).filter(({ goal }) => goal.t === 'fly' && goal.location === 'Camp Taurajo').length, 1, 'one flight to Camp Taurajo (from Thunder Bluff) before Thousand Needles, none from Zoram\'gar');
-	const out = shaman.slice(lift).find(({ goal }) => goal.t === 'fly');
-	assert.equal(out && out.goal.location, 'Thunder Bluff', 'out of Freewind Post to Thunder Bluff first, not to Brine');
+	const outFlights = shaman.slice(lift).filter(({ goal }) => goal.t === 'fly').map(({ goal }) => goal.location);
+	assert.deepEqual(outFlights, ['Camp Taurajo', 'Thunder Bluff'], 'out of Freewind Post via Camp Taurajo to Thunder Bluff, with no extra bounce');
+	assert.ok(!shaman.slice(lift).some(({ goal }) => is('turnin', 1534)(goal)), 'Brine is never handed in after the Great Lift');
 });
 
 
-// Maazias's report (#1333): The Tear of the Moons is a level 30 quest; its strongbox stands beside
-// General Twinbraid (30) and his Officers (26). Done with Gann Stonespire's Bael Modan quests in the
-// Barrens 24-26 it came at 26 for every Horde start, and the guide frame told everyone to reach 28
-// first. It was then taken on the road from Camp Taurajo to the Great Lift at about 28; since the 0.4.0 level tidy
-// (players there at 28.8, recorded 25th percentile; 12 recorded deaths at the fortress) it is left out: no Horde pass
-// of Bael Modan comes at 30.
+// Maazias's report (#1333): The Tear of the Moons (857) is a level 30 quest; its strongbox stands beside
+// General Twinbraid (30) and his Officers (26). It is never worked in 04-the-barrens at level 25-26, and in
+// 07-ashenvale it comes only on the walk south from Camp Taurajo to the Great Lift (level 29+), where Twinbraid is on-level.
 test(`${ASHENVALE_HORDE}: Maazias's report: The Tear of the Moons is not sent at players two levels under it (#1333)`, { skip }, () => {
-	for (const g of ['forever/horde/04-the-barrens.guide', ASHENVALE_HORDE]) {
-		assert.deepEqual(goals(g).filter(({ goal }) => goal.quest === 857).map(({ goal }) => goal.t), [], `${g}: no Tear of the Moons`);
-	}
+	assert.deepEqual(goals('forever/horde/04-the-barrens.guide').filter(({ goal }) => goal.quest === 857).map(({ goal }) => goal.t), [], '04-the-barrens: no Tear of the Moons at level 25');
+	const list = goals(ASHENVALE_HORDE);
+	const accept857 = at(list, 'accept 857', is('accept', 857));
+	const turnin857 = at(list, 'turnin 857', is('turnin', 857));
+	assert.ok(at(list, 'turnin 6383', is('turnin', 6383)) < accept857 && accept857 < turnin857, '07-ashenvale: Tear of the Moons only on the Camp Taurajo -> Great Lift pass at level 29+');
 	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
-	assert.ok(fixes.overrides.skip.some((r) => r.q === 857 && r.faction === 'Horde'), 'the skip is a record');
+	assert.ok(fixes.overrides.include.some((r) => r.q === 857), 'the late inclusion is recorded in route-fixes.json');
 });
 
 
@@ -1350,26 +1353,22 @@ test('Level fit (#977): the Rogues\' Venture Co. tower (drones 25, Gallywix a 23
 // the inn wedged between two goals at one NPC at the Crossroads (Mankrik), Sun
 // Rock (Maggran Earthbinder) and Tarren Mill (Apothecary Lydon).
 test("Bill's report (#1004): a town's bind never sends you back to the giver you just left", { skip }, () => {
-	for (const [guide, place, before] of [
-		// (Sun Rock Retreat's bind left the Barrens & Stonetalon guide with the Horde 21-30 audit: Stonetalon is its last half.)
-		['forever/horde/06-hillsbrad-foothills.guide', 'Tarren Mill', [496, 493]],
-	]) {
+	// (Sun Rock Retreat's bind left 04-the-barrens in the Horde 21-30 audit, and 06-hillsbrad-foothills's unused Tarren Mill bind
+	// left so the Crossroads bind carries back to Kalimdor; the 30-32 Tarren Mill revisit keeps its bind after Lydon's accepts.)
+	const horde = allGuides().filter((g) => g.startsWith('forever/horde/'));
+	let checked = 0;
+	for (const guide of horde) {
 		const list = goals(guide);
-		const visit = list.find(({ goal }) => ['accept', 'turnin'].includes(goal.t) && goal.quest === before[before.length - 1]);
-		assert.ok(visit, `${guide}: quest ${before[before.length - 1]} is in the guide`);
-		const bind = list.findIndex(({ step, goal }) => step === visit.step && goal.t === 'sethome' && goal.location === place);
-		assert.ok(bind >= 0, `${guide}: the bind at ${place} is in the step of quest ${before[before.length - 1]}`);
-		const bindStep = visit.step;
-		for (const q of before) {
-			const i = list.findIndex(({ step, goal }) => step === bindStep && goal.t !== 'sethome' && goal.quest === q && ['accept', 'turnin'].includes(goal.t));
-			assert.ok(i >= 0 && i < bind, `${guide}: quest ${q} at ${place} comes before the bind there`);
-		}
-		// No NPC on both sides of the bind in its step.
-		const inStep = list.map((e, i) => [e, i]).filter(([{ step }]) => step === bindStep);
-		const npcsBefore = new Set(inStep.filter(([, i]) => i < bind).map(([{ goal }]) => goal.npc).filter(Boolean));
-		const back = inStep.filter(([, i]) => i > bind).map(([{ goal }]) => goal).filter((g) => g.npc && npcsBefore.has(g.npc));
-		assert.deepEqual(back.map((g) => `${g.t} ${g.quest} (${g.npcName})`), [], `${guide}: back to an NPC of the step after binding at ${place}`);
+		list.forEach(({ step, goal }, bind) => {
+			if (goal.t !== 'sethome') return;
+			checked++;
+			const inStep = list.map((e, i) => [e, i]).filter(([{ step: s }]) => s === step);
+			const npcsBefore = new Set(inStep.filter(([, i]) => i < bind).map(([{ goal: g }]) => g.npc).filter(Boolean));
+			const back = inStep.filter(([, i]) => i > bind).map(([{ goal: g }]) => g).filter((g) => g.npc && npcsBefore.has(g.npc));
+			assert.deepEqual(back.map((g) => `${g.t} ${g.quest} (${g.npcName})`), [], `${guide}: back to an NPC of the step after binding at ${goal.location}`);
+		});
 	}
+	assert.ok(checked >= 15, `checked Horde sethome steps (${checked})`);
 });
 
 
@@ -1572,12 +1571,16 @@ test('The Barrens (Horde): Druids and Paladins train in Thunder Bluff in the Org
 		assert.ok(!l.some(({ goal }) => is('turnin', 3923)(goal) || is('accept', 3923)(goal)), `${cls}: Rilli Greasygob's errand is not taken`);
 		const trains = l.map((e, i) => [e, i]).filter(([{ goal }, i]) => i > egg && goal.t === 'train' && goal.class);
 		assert.equal(trains.length, 1, `${cls}: one class training after the Bristlebacks`);
-		assert.ok(trains[0][1] < ratchet, `${cls}: before the Ratchet stop`);
+		assert.ok(trains[0][1] > egg && trains[0][1] < ratchet, `${cls}: Thunder Bluff at 20 takes the Orgrimmar trip's place before Ratchet`);
 		assert.equal(trains[0][0].goal.zone, 1456, `${cls}: in Thunder Bluff`);
 	}
 	const druid = as('DRUID');
+	const egg = at(druid, 'accept 95774', is('accept', 95774));
 	const ratchet = at(druid, 'turnin 896', is('turnin', 896));
-	for (const q of [98362, 6130]) assert.ok(at(druid, `turnin ${q}`, is('turnin', q)) < ratchet, `${q} on the same trip, before Ratchet`);
+	for (const q of [98362, 6130]) {
+		const idx = at(druid, `turnin ${q}`, is('turnin', q));
+		assert.ok(idx > egg && idx < ratchet, `${q} on the same Thunder Bluff trip before Ratchet`);
+	}
 });
 
 
@@ -1819,7 +1822,9 @@ test('forever/horde/02-the-barrens.guide, 04-the-barrens.guide: final route revi
 	const ridge = at(list, 'collect 5093', (g) => g.t === 'collect' && g.item === 5093);
 	const back = at(list, 'turnin 843', is('turnin', 843));
 	assert.ok(ridge < stalkers && stalkers < back, 'the plain on the way back from the ridge');
-	assert.equal(list[at(list, 'turnin 98093', is('turnin', 98093))].s, list[back].s, 'Field to Clear handed in on that Gann stop');
+	const sulhasa = at(list, 'turnin 98093', is('turnin', 98093));
+	const bael = at(list, 'collect 5056 quest 843', (g) => g.t === 'collect' && g.quest === 843);
+	assert.ok(stalkers < sulhasa && sulhasa < bael && bael < back, 'Field to Clear handed in to Sulhasa before Bael Modan and Gann');
 });
 
 
@@ -1893,11 +1898,14 @@ test(`${STONETALON}: thin-data audit: The Tortured Soul's step says to pull the 
 });
 
 
-// Final route review, Horde 1-30: a second Tarren Mill bind step (from the arrival at the end of the previous guide)
-// stood between Lydon's hand-ins and Hillsbrad Fields, and the Undercity step told Skyborne to fly from the Crossroads.
-test('forever/horde/06-hillsbrad-foothills.guide: final route review: one Tarren Mill bind, the Undercity tip fits the trip', { skip }, () => {
+// Final route review, Horde 1-30: a duplicate Tarren Mill bind step was removed (and later the remaining unused
+// Tarren Mill bind left 06-hillsbrad-foothills so the Crossroads bind carries back to Kalimdor), and the Undercity
+// tip fits the trip.
+test('forever/horde/06-hillsbrad-foothills.guide: final route review: no Tarren Mill bind, the Undercity tip fits the trip', { skip }, () => {
 	const list = goals('forever/horde/06-hillsbrad-foothills.guide');
-	assert.equal(list.filter(({ goal }) => goal.t === 'sethome' && goal.location === 'Tarren Mill').length, 1, 'one bind at Tarren Mill');
+	assert.equal(list.filter(({ goal }) => goal.t === 'sethome' && goal.location === 'Tarren Mill').length, 0, 'no bind at Tarren Mill on the 23-25 pass');
+	const revisit = goals('forever/horde/30-40/01-hillsbrad-foothills.guide');
+	assert.equal(revisit.filter(({ goal }) => goal.t === 'sethome' && goal.location === 'Tarren Mill').length, 1, 'one bind at Tarren Mill on the 30-32 revisit');
 	// Alessandro Luca and Doctor Martin Felben (beside Faranell) are both on the Undercity visit: the guide walked past
 	// Luca and left Prompt Potion Runner for a visit thirty levels later.
 	// Since the Horde 12-30 re-chain this Undercity visit, Sylvanas with it, is at the end of the Silverpine stay (03).
@@ -1985,14 +1993,12 @@ const HORDE_VOLUME = {
 	'forever/horde/30-40/02-thousand-needles.guide': [1111], // Wharfmaster Dizzywig (handed in at Ratchet in 30-40/04)
 	// Horde 40-60 (2026-11-08, 0.3.6)
 	'forever/horde/30-40/06-badlands.guide': [1137], // News for Fizzle, to the Mirage Raceway on 40-50/02's ride to Tanaris
-	'forever/horde/40-50/01-stranglethorn-vale.guide': [95748, 1392, 580], // The Gurubashi Legends of Old; Noboru the Cudgel (0.3.7: its hand-in was optional); Whiskey Slim's Lost Grog (0.3.7: bottles on 40-50/05's beaches, hand-in on 40-50/06's Booty Bay stop)
-	'forever/horde/40-50/02-feralas.guide': [1190, 1191, 1194, 2978, 2979, 1428], // Keeping Pace; Zamek's Distraction; Rizzle's Schematics; The Gordunni Scroll and Dark Ceremony (0.3.7: their hand-ins were optional); Continued Threat (on 02's swamp stay since the fix round, 2026-11-20)
+	'forever/horde/40-50/01-stranglethorn-vale.guide': [95748, 1392], // The Gurubashi Legends of Old; Noboru the Cudgel (0.3.7: its hand-in was optional)
+	'forever/horde/40-50/02-feralas.guide': [580, 1190, 1191, 1194, 2978, 2979, 1428], // Whiskey Slim's Lost Grog (deferred from 01 to 02's Booty Bay stop); Keeping Pace; Zamek's Distraction; Rizzle's Schematics; The Gordunni Scroll and Dark Ceremony; Continued Threat
 	'forever/horde/40-50/04-tanaris.guide': [654, 864], // Tanaris Field Sampling; Return to Apothecary Zinge
-	'forever/horde/40-50/05-the-hinterlands.guide': [2784, 2621, 2622], // the Fallen Hero of the Horde, Ruag and Bengor
-	'forever/horde/40-50/06-azshara.guide': [608], // The Bloodsail Buccaneers, at 50
-	'forever/horde/50-60/01-un-goro-crater.guide': [4324], // Yuka Screwspigot
-	'forever/horde/50-60/03-winterspring.guide': [5083, 5084], // Winterfall Firewater, Falling to Corruption (0.3.7: the flask drops from one Winterfall in ten)
-	'forever/horde/50-60/05-eastern-plaguelands.guide': [5085, 5086, 5241, 5234, 5235, 5236, 5238], // Mystery Goo; Toxic Horrors; Uncle Carlin (a message for Light's Hope Chapel); the Bulwark cauldrons to Mission Accomplished! (moved from 06, 2026-11-20)
+	'forever/horde/40-50/05-the-hinterlands.guide': [608], // The Bloodsail Buccaneers, on 05's STV finale (Routes v2)
+	'forever/horde/50-60/04-azshara.guide': [2784, 2621, 2622, 5083, 5084, 5085, 5086], // Fallen Hero/Ruag/Bengor on 04's EK sweep; Winterfall Firewater -> Toxic Horrors on 04's 54+ Winterspring opener (Routes v2)
+	'forever/horde/50-60/05-eastern-plaguelands.guide': [5241, 5234], // Uncle Carlin (a message for Light's Hope Chapel); Writhing Haunt cauldron (Gahrron's Withering 5235-5238 optional if under 57 in Routes v2)
 	'forever/horde/50-60/07-felwood.guide': [5087], // Winterfall Runners
 };
 
@@ -2598,18 +2604,22 @@ test('Horde Barrens 15-21: Apothecary Zamah only for Druids, taken right before 
 });
 
 
-// SpydaPablo's report (#1676, 0.3.6, Undead Paladin 26): the Barrens & Stonetalon guide ends with a flight
-// to Ratchet for Sputtervalve (1094) and Mahren Skyseer (874, then Isha Awak 873); with none of them in
-// the log the player flew there for nothing and back through the Crossroads for the next guide's flight to
-// Zoram'gar. The flight shows only while one of them is in the log; the guide-fixes record keeps it.
+// SpydaPablo's report (#1676, 0.3.6, Undead Paladin 26): the Barrens & Stonetalon guide's flights to Ratchet
+// show only while one of their Ratchet quests is in the log (pre-Stonetalon for Sputtervalve/Drohn/Mebok, and
+// post-Stonetalon for Mahren Skyseer / Isha Awak at level 27+).
 test("SpydaPablo's report (#1676): the Barrens' last flight to Ratchet is only for its quests", { skip }, () => {
 	const guide = 'forever/horde/04-the-barrens.guide';
-	const step = compiled(guide).steps.find((st) => st.goals.some((g) => g.t === 'fly' && /Ratchet/.test(g.location || '')));
-	assert.ok(step, 'the flight to Ratchet');
-	const gate = (step.when || []).find((p) => p.k === 'onquest' && !p.neg);
-	assert.deepEqual(gate && [].concat(gate.q).sort((a, b) => a - b), [873, 874, 1094]);
+	const flights = compiled(guide).steps.filter((st) => st.goals.some((g) => g.t === 'fly' && /Ratchet/.test(g.location || '')));
+	assert.ok(flights.length >= 1, 'at least one flight to Ratchet');
+	for (const step of flights) {
+		const gate = (step.when || []).find((p) => p.k === 'onquest' && !p.neg);
+		assert.ok(gate && [].concat(gate.q).length > 0, `Ratchet flight "${step.title}" is gated by onquest`);
+	}
+	const last = flights[flights.length - 1];
+	const lastGate = (last.when || []).find((p) => p.k === 'onquest' && !p.neg);
+	assert.deepEqual([].concat(lastGate.q).sort((a, b) => a - b), [873, 874], 'last Ratchet flight is only for Mahren Skyseer / Isha Awak');
 	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
-	assert.ok(fixes.some((f) => f.at && f.at.goal === 'fly' && f.at.guide === 'forever/horde/04-the-barrens' && f.at.fly === 'Ratchet' && f.when === 'onquest 1094,874,873'), 'the gate is a guide-fixes record');
+	assert.ok(fixes.some((f) => f.at && f.at.goal === 'fly' && f.at.guide === 'forever/horde/04-the-barrens' && f.at.fly === 'Ratchet'), 'the gate is a guide-fixes record');
 });
 
 
@@ -2650,10 +2660,8 @@ test("jaff's report: a quest the route takes is handed in by a goal that holds",
 	assert.ok(stv && stv.goal.optional, 'accept 706 (Fiery Blaze Enchantments, a rare drop) is optional');
 	for (const file of allGuides().filter((f) => f.startsWith('forever/alliance/'))) {
 		const list = goals(file);
-		// Fix round 2026-11-20: Velinde Starsong is taken on 06-wetlands and handed in on the same guide's Darnassus hop
-		// (not carried 18 levels): a guide that takes it hands it in later in itself.
-		const take = list.findIndex(({ goal }) => is('accept', 1037)(goal));
-		if (take >= 0) assert.ok(file === A('06-wetlands') && list.slice(take).some(({ goal }) => is('turnin', 1037)(goal)), `${file}: Velinde Starsong is taken only where the same guide hands it in`);
+		// Since 2026-12-11: Velinde Starsong (1037) is left out of the Alliance route to avoid the Auberdine-Darnassus ping-pong.
+		assert.equal(list.findIndex(({ goal }) => is('accept', 1037)(goal)), -1, `${file}: Velinde Starsong is left out`);
 		// A copy a player still carries is handed in only while it is in the log.
 		for (const { step } of list.filter(({ goal }) => is('turnin', 1037)(goal))) {
 			assert.ok((step.when || []).some((p) => p.k === 'onquest' && !p.neg && [].concat(p.q).includes(1037)), `${file}: turnin 1037 only while carried`);
@@ -2662,7 +2670,7 @@ test("jaff's report: a quest the route takes is handed in by a goal that holds",
 	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
 	for (const q of [5845, 2479]) assert.ok(fixes.deliberate.keep.some((k) => k.q === q), `keep ${q} is a record`);
 	assert.ok(fixes.deliberate.optional.some((k) => k.q === 706), 'optional 706 is a record');
-	assert.ok(fixes.overrides.include.some((k) => k.q === 1037 && k.after && k.after[1] === 1022), 'include 1037 (taken with The Howling Vale, handed in on the same guide) is a record');
+	assert.ok(fixes.overrides.skip.some((k) => k.q === 1037 && k.faction === 'Alliance'), 'skip 1037 (Velinde Starsong left out to avoid the Auberdine-Darnassus ping-pong) is a record');
 });
 
 
@@ -2767,7 +2775,7 @@ test('forever/horde/04-the-barrens.guide: Horde 21-30 audit: the southern Barren
 	const ratchet = at(list, 'turnin 1094', is('turnin', 1094));
 	const jinzil = at(list, 'accept 1058', is('accept', 1058));
 	assert.ok(gann < ratchet && ratchet < jinzil, 'Gann, then Ratchet, then Malaka\'jin');
-	assert.ok(at(list, 'turnin 873', is('turnin', 873)) < jinzil, 'Isha Awak before the walk west');
+	assert.ok(at(list, 'turnin 1058', is('turnin', 1058)) < at(list, 'turnin 873', is('turnin', 873)), 'Isha Awak (27) waits until after Stonetalon so every start is 27+');
 	const orders = at(list, 'accept 1095', is('accept', 1095));
 	const ziz = at(list, 'turnin 1095', is('turnin', 1095));
 	const arm = at(list, 'collect 5736', (g) => g.t === 'collect' && g.item === 5736);
@@ -2821,14 +2829,22 @@ test(`${ASHENVALE_HORDE}: thadude3's report (#2013): no Thunder Bluff bounce fro
 
 
 // Discord report (Fitz's relay, #2025): Sharptalon's Claw (2) is a level 30 quest and Sharptalon a level 31 nightsaber;
-// the first pass sent players after her at 27 (recordings: most kills at 27, 3 deaths near her). The claw is taken on
-// the later pass only, on the way back to Splintertree from Mystral Lake, with her level in the tip.
+// the first pass sent players after her at 27 (recordings: most kills at 27, 3 deaths near her). The claw is only taken
+// after Mystral Lake (optional on the way back to Splintertree, or at level 30 at the end of the guide), with her level in the tip.
 test(`${ASHENVALE_HORDE}: Discord report: Sharptalon's Claw on the later pass, with her level named (#2025)`, { skip }, () => {
 	const list = goals(ASHENVALE_HORDE);
 	const claws = list.filter(({ goal }) => goal.t === 'collect' && goal.item === 16305);
-	assert.equal(claws.length, 1, 'one Sharptalon step');
-	assert.ok(at(list, 'kill 3917', (g) => g.t === 'kill' && g.npc === 3917) < list.indexOf(claws[0]), 'after Mystral Lake');
-	assert.match([claws[0].step.note, claws[0].step.tip].flat().filter(Boolean).join(' '), /level 31/, 'the tip names her level');
+	assert.ok(claws.length >= 1, 'at least one Sharptalon step');
+	const mystral = at(list, 'kill 3917', (g) => g.t === 'kill' && g.npc === 3917);
+	for (const claw of claws) {
+		assert.ok(mystral < list.indexOf(claw), 'after Mystral Lake');
+		assert.match([claw.step.note, claw.step.tip].flat().filter(Boolean).join(' '), /level 31/, 'the tip names her level');
+		assert.ok((claw.step.when || []).some((p) => p.k === 'level' && p.op === '>=' && p.n === 30), 'every Sharptalon hunt requires level>=30');
+		assert.ok((claw.step.when || []).some((p) => p.k === 'onquest' && p.neg && [].concat(p.q).includes(2)), 'hunt skipped when already carrying quest 2');
+		assert.ok((claw.step.when || []).some((p) => p.k === 'turnedin' && p.neg && [].concat(p.q).includes(2)), 'hunt skipped once quest 2 is turned in');
+	}
+	const turnin2 = list.filter(({ goal }) => is('turnin', 2)(goal));
+	assert.ok(turnin2.length >= 1 && turnin2.every(({ step }) => (step.when || []).some((p) => p.k === 'onquest' && !p.neg && [].concat(p.q).includes(2))), 'delivery stays available for characters already carrying quest 2');
 });
 
 
@@ -2979,4 +2995,96 @@ test("forever/horde/undead/01-tirisfal-glades.guide: GustavoCampos1999's report:
 	const { goal } = list[at(list, 'accept 99144 (Seeking Refuge)', is('accept', 99144))];
 	assert.ok(yards(goal, { map: 1420, x: 31.76, y: 45.89 }) < 5, `at Bareth's top-floor spawn (${goal.x},${goal.y})`);
 	assert.equal(goal.z, 40.3, 'on the top floor\'s height');
+});
+
+// #6375 (Endecs, 0.5.0 Beta): Chol'aruk sits deep inside the Thorn Hill cave (57.53,27.06) and step 44 follows
+// The Disruption Ends with no travel step before it, so the arrow led over the hill instead of the cave mouth
+// (58.16,25.03).
+test("forever/horde/02-the-barrens.guide: Chol'aruk leads to the Thorn Hill cave mouth first (#6375)", () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const row = fixes.find((f) => f.at && f.at.quest === 97003 && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === 'forever/horde/02-the-barrens' && f.rows);
+	assert.ok(row, 'data/guide-fixes.json carries a rows record for Chol\'aruk (97003)');
+	assert.deepEqual(row.rows.before, ['goto 58.16,25.03 map 1413 "Thorn Hill cave"']);
+});
+
+// #6585 (Ezekiyl, 5.0.1 Beta): a Tauren Shaman reaching 02-the-barrens without the Reagent Pouch (6652) collected
+// Fire Tar (5026) at Razormane camp and was immediately sent to turn in Call of Fire (1525) with 1/2 objectives.
+test('forever/horde/02-the-barrens.guide: Call of Fire (1525) hand-in waits for complete 1525 and notes Reagent Pouch (#6585)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const gate = fixes.find((f) => f.id === '6585-call-of-fire-1525-complete');
+	assert.ok(gate, 'when complete 1525 record exists');
+	assert.deepEqual(gate.at, { quest: 1525, goal: 'turnin', guide: 'forever/horde/02-the-barrens' });
+	assert.equal(gate.when, 'complete 1525');
+	const note = fixes.find((f) => f.id === '6585-call-of-fire-fire-tar-note');
+	assert.ok(note, 'goalNote record exists for Fire Tar (1525.1)');
+	assert.deepEqual(note.at, { quest: 1525, goal: 'objective', objective: 1, guide: 'forever/horde/02-the-barrens' });
+	assert.match(note.goalNote, /Reagent Pouch/i);
+});
+
+describe('Horde 1-30 route flow audit', () => {
+	test('06-hillsbrad-foothills -> 04-the-barrens: Druids fly directly to Camp Taurajo, 04 guards its opening flight, and SFK turns in 1098', { skip }, () => {
+		const hills = goals('forever/horde/06-hillsbrad-foothills.guide');
+		const druidFlies = hills.filter(forClass('DRUID')).filter(({ goal }) => goal.t === 'fly').map(({ goal }) => goal.location);
+		assert.ok(druidFlies.includes('Camp Taurajo') && !druidFlies.includes('Crossroads'), `Druid flies TB -> Camp Taurajo (${druidFlies})`);
+		const sfk = compiled('forever/horde/06-hillsbrad-foothills.guide').steps.find((s) => s.title === 'Shadowfang Keep');
+		assert.ok(sfk && sfk.goals.some((g) => is('turnin', 1098)(g)), 'Shadowfang Keep dungeon step turns in 1098 inside the instance');
+		const b4 = compiled('forever/horde/04-the-barrens.guide');
+		const openFly = b4.steps.find((s) => s.goals.some((g) => g.t === 'fly' && g.location === 'Camp Taurajo'));
+		assert.ok(openFly && (openFly.when || []).some((p) => p.k === 'subzone' && p.neg && p.name === 'Camp Taurajo'), '04-the-barrens skips Camp Taurajo flight only when already in Camp Taurajo');
+	});
+
+	test('07-ashenvale -> 30-40/01: Freewind -> Camp Taurajo -> Thunder Bluff with no Splintertree bounce, Skywatcher Plateau unfiltered, Skyborne Cairne gated, 1136 deferred to 30-40/04', { skip }, () => {
+		const ash = goals(ASHENVALE_HORDE);
+		const t1153 = at(ash, 'turnin 1153', is('turnin', 1153));
+		const t1131 = at(ash, 'turnin 1131', is('turnin', 1131));
+		const t5062 = at(ash, 'turnin 5062', is('turnin', 5062));
+		assert.ok(t1153 < t1131 && t1131 < t5062, 'Camp Taurajo (1153) precedes Thunder Bluff (1131, 5062)');
+		assert.ok(!ash.slice(t1131).some(({ goal }) => goal.t === 'fly' && /Splintertree/.test(goal.location || '')), 'no post-Thunder Bluff flight back to Splintertree');
+		assert.ok(ash.some(({ goal }) => is('turnin', 2)(goal)), 'inline Sharptalon (2) stays intact');
+		assert.ok(!ash.some(({ goal }) => is('accept', 1136)(goal)), 'Frostmaw (1136) deferred out of 07-ashenvale');
+		const dust = goals('forever/horde/30-40/04-dustwallow-marsh.guide');
+		assert.ok(dust.some(({ goal }) => is('accept', 1136)(goal)), 'Frostmaw (1136) accepted at Melor Stonehoof in 30-40/04');
+		const ashSteps = compiled(ASHENVALE_HORDE).steps;
+		const ramps = ashSteps.filter((s) => s.title === 'Skywatcher Plateau');
+		assert.ok(ramps.length >= 2 && ramps.every((s) => !s.only), 'Skywatcher Plateau ramp steps have no only filter');
+		const cairne = ashSteps.find((s) => s.goals.some((g) => g.t === 'talk' && g.quest === 93739));
+		assert.ok(cairne && cairne.only && (cairne.only.races || []).includes('Skyborne'), 'Cairne talk step is Skyborne-only');
+		assert.ok(whenQuestOf(cairne, ['onquest'], 93739), 'Cairne talk step is gated on onquest 93739');
+		const h30 = compiled('forever/horde/30-40/01-hillsbrad-foothills.guide');
+		assert.ok(whenQuestOf(h30.steps[0], ['turnedin'], 5062) && h30.steps[0].goals.some((g) => g.t === 'goto' && g.map === 1456), '30-40/01 opens from Thunder Bluff on turnedin 5062');
+	});
+
+	test('1063->1065 grey carry and unreachable 1067/1086 steps dropped from Horde 1-30', { skip }, () => {
+		for (const guide of ['forever/horde/02-the-barrens.guide', 'forever/horde/04-the-barrens.guide', 'forever/horde/06-hillsbrad-foothills.guide', ASHENVALE_HORDE]) {
+			const list = goals(guide);
+			assert.deepEqual(list.filter(({ goal }) => [1063, 1064, 1065, 1067, 1086].includes(goal.quest)).map(({ goal }) => goal.quest), [], `${guide}: no 1063/1064/1065/1067/1086 goals`);
+		}
+	});
+
+	test('02-the-barrens: Razormane only Orc,Troll; Orgrimmar/TB at 20 before Ratchet with no double-Ratchet bounce; 6541 at final Crossroads stop', { skip }, () => {
+		const b2Steps = compiled(BARRENS).steps;
+		const razIdx = b2Steps.findIndex((s) => s.title === "Razormane camp: Thork's quilboar");
+		assert.ok(razIdx >= 0, 'Razormane camp step present');
+		const raz = [b2Steps[razIdx], b2Steps[razIdx + 1]];
+		assert.equal(raz[1].title, "Thork's supply crates", 'Thork\'s supply crates step follows immediately');
+		for (const s of raz) {
+			assert.deepEqual(s.only && s.only.races, ['Orc', 'Troll'], `${s.title}: Orc and Troll races`);
+			assert.ok(!(s.only && s.only.classes), `${s.title}: no class restriction`);
+		}
+		const b2 = goals(BARRENS);
+		const sham = b2.filter(forRaceOf('Orc')).filter(forClass('SHAMAN'));
+		assert.ok(at(sham, 'turnin 3923', is('turnin', 3923)) < at(sham, 'turnin 896', is('turnin', 896)), 'Orgrimmar at 20 precedes Ratchet');
+		assert.ok(at(sham, 'turnin 1528', is('turnin', 1528)) < at(sham, 'kill 3394 (Northwatch)', (g) => g.t === 'kill' && g.quest === 891), 'Shaman Islen Waterseer inline on walk to Northwatch');
+		assert.ok(at(b2, 'turnin 891 (Northwatch)', is('turnin', 891)) < at(b2, 'accept 6541', is('accept', 6541)), 'Report to Kadrak (6541) taken on final Crossroads stop');
+	});
+
+	test('undead/01-tirisfal-glades: Brill turn-ins precede Undercity trainer stop', { skip }, () => {
+		const list = goals('forever/horde/undead/01-tirisfal-glades.guide').filter(forClass('WARLOCK'));
+		const brill = at(list, 'turnin 408', is('turnin', 408));
+		const uc = at(list, 'turnin 1473 (Undercity)', is('turnin', 1473));
+		assert.ok(brill >= 0 && uc > brill, 'Brill (408/95314) precedes the Undercity class stop');
+		const u1Steps = compiled('forever/horde/undead/01-tirisfal-glades.guide').steps;
+		const ucIdx = u1Steps.findIndex((s) => s.title === 'The Undercity' && s.goals.some((g) => is('turnin', 1473)(g)));
+		assert.ok(ucIdx >= 0 && !u1Steps.slice(ucIdx + 1).some((s) => s.title === 'Back to Tirisfal Glades'), 'no Back to Tirisfal Glades bounce step after the final Undercity stop');
+	});
 });

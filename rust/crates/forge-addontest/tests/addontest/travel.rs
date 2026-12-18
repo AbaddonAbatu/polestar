@@ -1654,12 +1654,10 @@ fn a_mounted_character_is_routed_by_its_mount_speed_stormwind_to_gadgetzan() {
 	}
 }
 
-// #5358, #5152, #4996: at Sanath Lim-yo's camp, 345 yd under Archmage Xylem on his plateau, the route took Sanath's
-// teleport, then dropped it for the straight walk up the cliffs once the walk from the teleport's landing was measured
-// along its path (456 yd: the straight line from Sanath, 421 yd x1.25 though no walk climbs it, priced lower). The
-// arrow's search finds no walk from the camp to Xylem; now that answer is heard (Walk.lua) and stands within 50 yd of
-// where it was asked, so the straight line weighs three times its cost against a way whose walk in was measured: the
-// teleport. 60 yd off the straight walk is offered again until the arrow searches from there and finds none again.
+// #5358, #5152, #4996, #5879: at Sanath Lim-yo's camp, 345 yd under Archmage Xylem on his plateau, the plateau is
+// now isolated as `xylems-tower`, so Sanath's teleport keeps winning even after NoteWalk measures the landing path;
+// for an ordinary same-zone portal, WalkUnreachable still stands within 50 yd so the unmeasured straight walk pays
+// NO_WALK times its cost.
 #[test]
 fn near_a_target_no_walk_reaches_the_arrows_search_stands_sanath_lim_yos_teleport_to_xylem_5358() {
 	let out = run_real(
@@ -1678,24 +1676,47 @@ fn near_a_target_no_walk_reaches_the_arrows_search_stands_sanath_lim_yos_telepor
 		end
 		N.travel.Replan()
 		local first = kinds()
-		-- The walk from the teleport's landing, measured along its path (Travel.WalkPriced after pricePaths).
 		N.travel.NoteWalk(1, 3778, -4612, 456)
 		N.travel.Replan()
 		local priced = kinds()
+		-- Ordinary same-zone portal: WalkUnreachable within 50 yd still restores the measured portal path.
+		N.RegisterTravelData({
+			portals = {
+				{
+					id = "portal-test-cliff", name = "Cliff Top", seconds = 5,
+					a = { "Cliff Base", 1, 3000, -4000, 1447, 14.26, 69.25, "e", nil, 100 },
+					b = { "Cliff Top", 1, 3300, -4000, 1447, 14.26, 60.38, "e", nil, 200 },
+				},
+			},
+		})
+		nav.place(3000, -4000, 1)
+		function nav.Compat.GetPlayerMapPosition() return 1447, 14.26, 69.25 end
+		N.SetTarget(1447, 14.26, 58.90, "Cliff Ledge")
+		N.travel.Replan()
+		local sameZoneFirst = kinds()
+		N.travel.NoteWalk(1, 3300, -4000, 456)
+		N.travel.Replan()
+		local sameZonePriced = kinds()
 		local tc, tx, ty = N.GetTargetWorld()
 		N.travel.WalkUnreachable(tc, tx, ty)
 		local none = kinds()
-		nav.place(3650.4, -4645, 1)
+		nav.place(3060, -4000, 1)
 		N.travel.Replan()
 		local away = kinds()
 		N.travel.WalkUnreachable(tc, tx, ty)
-		emit({ first = first, priced = priced, none = none, away = away, again = kinds() })"#,
+		emit({
+			first = first, priced = priced,
+			sameZoneFirst = sameZoneFirst, sameZonePriced = sameZonePriced,
+			none = none, away = away, again = kinds(),
+		})"#,
 	);
 	assert!(out["first"].as_str().unwrap_or("").contains("portal"), "the teleport at first: {out}");
-	assert_eq!(out["priced"], "walk", "the landing's walk measured: the straight line wins, as in game: {out}");
-	assert!(out["none"].as_str().unwrap_or("").contains("portal"), "no walk found: Sanath's teleport: {out}");
-	assert_eq!(out["away"], "walk", "60 yd off, the straight walk until the arrow asks from there: {out}");
-	assert!(out["again"].as_str().unwrap_or("").contains("portal"), "none from there either: the teleport: {out}");
+	assert!(out["priced"].as_str().unwrap_or("").contains("portal"), "xylems-tower stays on the teleport: {out}");
+	assert!(out["sameZoneFirst"].as_str().unwrap_or("").contains("portal"), "same-zone portal at first: {out}");
+	assert_eq!(out["sameZonePriced"], "walk", "measured landing lets straight walk win before WalkUnreachable: {out}");
+	assert!(out["none"].as_str().unwrap_or("").contains("portal"), "no walk found: keeps the portal: {out}");
+	assert_eq!(out["away"], "walk", "60 yd off, straight walk until the arrow asks from there: {out}");
+	assert!(out["again"].as_str().unwrap_or("").contains("portal"), "none from there either: keeps the portal: {out}");
 }
 
 // xaring (#3920, Tauren Druid 58, every flight path known): from Moonglade to Mourning's Rest in Mount Hyjal the
@@ -1864,4 +1885,160 @@ fn into_shendralas_the_walks_go_in_from_desolace_and_out_to_mulgore_by_the_drop_
 		assert!(!maps.split(',').any(|m| m == "1444"), "{k}: never through Feralas: {out}");
 	}
 	assert_eq!(out["out"]["dropped"], true, "out to Mulgore by the drop: {out}");
+}
+
+// Felwood (Alliance 50-52, Astranaar/Auberdine/Moonglade known, Talonbranch Glade not yet known):
+// (1) Walking within Felwood from the south to Talonbranch Glade must not be priced through Mount Hyjal by the
+// straight chord's zone danger (Danger.Along), which sent the route south to Astranaar, on a flight to Moonglade, and
+// back through Timbermaw Hold.
+// (2) When the player stands on an off-mesh spot (walkCost false -> Travel.NO_WALK x3), a flight route slower than the
+// direct walk must not beat walking directly (including flying away from an unlearned flight master beside the target).
+#[test]
+fn felwood_to_talonbranch_glade_without_its_flight_path_walks_instead_of_flying_via_astranaar_and_moonglade() {
+	let out = run_real(
+		r#"
+		local N = Polestar.Nav
+		local known = { [26] = true, [27] = true, [28] = true, [49] = true } -- Auberdine, Rut'theran, Astranaar, Moonglade (not Talonbranch 65)
+		local target = { c = 1, map = 1448, wx = 6194.5, wy = -1920.5, label = "Golhine the Hooded" }
+		local function desc(legs)
+			local out, tot = {}, 0
+			for _, leg in ipairs(legs or {}) do
+				tot = tot + (leg.seconds or 0)
+				out[#out + 1] = leg.kind .. (leg.kind == "fly" and ">" .. leg.from.id .. ">" .. leg.to.id or "")
+			end
+			return table.concat(out, ","), tot
+		end
+		-- Concave zone danger: straight chords between south Felwood and north Felwood clip Mount Hyjal (~2.3x),
+		-- while Ashenvale and Moonglade legs are safe (1x).
+		local wd = function(_, x1, y1, x2, y2)
+			local mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+			if mx >= 4000 and mx <= 6200 and my >= -2500 and my <= -1200 then return 2.3 end
+			return 1
+		end
+		local southDanger, southDangerS = desc(N.PlanRoute({
+			c = 1, map = 1448, wx = 3606.7, wy = -1520.8, target = target,
+			faction = 1, level = 52, known = known, speed = 7, walkDanger = wd,
+		}))
+		-- Off-mesh start cell (walkCost returns false for player, measured walk from Timbermaw crossing):
+		-- even with no zone danger on the direct walk, NO_WALK x3 must not pick a slower flight loop.
+		local xr = N.GetTaxiNode(25) -- Crossroads, The Barrens (unknown to player; Ratchet 80 known)
+		local xrRoute, xrS = desc(N.PlanRoute({
+			c = 1, map = 1413, wx = xr.wx + 1200, wy = xr.wy,
+			target = { c = 1, map = 1413, wx = xr.wx + 20, wy = xr.wy + 20, label = "Crossroads quest" },
+			faction = 2, level = 12, known = { [80] = true }, speed = 7,
+			walkCost = function(_, x, y, start)
+				if start then return false, nil, true end
+				local d = math.sqrt((x - (xr.wx + 20)) ^ 2 + (y - (xr.wy + 20)) ^ 2)
+				if d <= 2500 then return d * 1.25, d * 1.25, true end
+			end,
+		}))
+		-- Off-mesh south Felwood cell with real Timbermaw crossing measure.
+		local wc = function(_, x, y, start)
+			if start then return false, nil, true end
+			if math.abs(x - 7091.2) < 5 then return 1436.8, 1092.2, true end
+		end
+		local southNoWalk, southNoWalkS = desc(N.PlanRoute({
+			c = 1, map = 1448, wx = 3683.3, wy = -1520.8, target = target,
+			faction = 1, level = 52, known = known, speed = 7, walkDanger = wd, walkCost = wc,
+		}))
+		-- A flight that IS faster than the direct walk still wins when walkCost(start) == false (#3482).
+		local ast = N.GetTaxiNode(28)
+		local aub = N.GetTaxiNode(26)
+		local fastFly, fastFlyS = desc(N.PlanRoute({
+			c = 1, map = 1439, wx = aub.wx, wy = aub.wy,
+			target = { c = 1, map = 1440, wx = ast.wx + 20, wy = ast.wy + 20, label = "Astranaar quest" },
+			faction = 1, level = 22, known = { [26] = true, [28] = true }, speed = 7,
+			walkCost = function(_, x, y, start)
+				if start then return false, nil, true end
+				if math.abs(x - ast.wx) < 5 and math.abs(y - ast.wy) < 5 then return 30, 30, true end
+			end,
+		}))
+		emit({
+			southDanger = southDanger, southDangerS = southDangerS,
+			southNoWalk = southNoWalk, southNoWalkS = southNoWalkS,
+			xrRoute = xrRoute, xrS = xrS,
+			fastFly = fastFly, fastFlyS = fastFlyS,
+		})"#,
+	);
+	assert_eq!(out["southDanger"], "walk", "same-zone Felwood walk must not be priced over Mount Hyjal: {out}");
+	assert_eq!(out["southNoWalk"], "walk", "off-mesh south Felwood cell must not take Astranaar->Moonglade loop: {out}");
+	assert_eq!(out["xrRoute"], "walk", "must not walk to unlearned Crossroads FP, fly to Ratchet, and walk back: {out}");
+	assert!(out["fastFly"].as_str().unwrap_or("").contains("fly>26>28"), "a flight faster than walking still flies: {out}");
+}
+
+// #6156: an Alliance character in Durotar heading to Azshara (or a Horde character outside Stormwind) must never
+// walk through the other faction's capital city as transit, while starting or ending inside that city still plans.
+#[test]
+fn enemy_capital_cities_are_never_used_as_transit_6156() {
+	let out = run_real(
+		r#"
+		local N = Polestar.Nav
+		local function mapsFor(faction, map, wx, wy, target)
+			local legs = N.PlanRoute({ c = map == 1429 and 0 or 1, map = map, wx = wx, wy = wy, target = target, faction = faction, level = 50, speed = 7 })
+			local seen = {}
+			for _, leg in ipairs(legs or {}) do
+				if leg.to and leg.to.map then seen[#seen + 1] = leg.to.map end
+			end
+			return table.concat(seen, ",")
+		end
+		local azshara = { c = 1, map = 1447, wx = 3920, wy = -5440, label = "Ogtinc" }
+		local swGoal = { c = 0, map = 1453, wx = -8830, wy = 620, label = "Stormwind" }
+		emit({
+			allianceDurotar = mapsFor(1, 1411, 1148.8, -4293.2, azshara),
+			hordeDurotar = mapsFor(2, 1411, 1148.8, -4293.2, azshara),
+			allianceOutOfOrg = mapsFor(1, 1454, 1500, -4400, azshara),
+			hordeIntoSw = mapsFor(2, 1429, -9200, 350, swGoal),
+		})"#,
+	);
+	assert!(!out["allianceDurotar"].as_str().unwrap_or("").split(',').any(|m| m == "1454"), "Alliance in Durotar must not transit Orgrimmar: {out}");
+	assert!(out["hordeDurotar"].as_str().unwrap_or("").split(',').any(|m| m == "1454"), "Horde in Durotar still walks through Orgrimmar: {out}");
+	assert!(!out["allianceOutOfOrg"].as_str().unwrap_or("").is_empty(), "Alliance starting inside Orgrimmar still plans a way out: {out}");
+	assert!(out["hordeIntoSw"].as_str().unwrap_or("").split(',').any(|m| m == "1453"), "Horde targeting inside Stormwind still plans a way in: {out}");
+}
+
+// Once a character can fly between Stormwind and Ironforge, never route via the Deeprun Tram (e.g. flying to Ironforge
+// only to take the tram to Stormwind). Keep the tram when either city's flight path is missing so low-level characters
+// still cross safely between Dun Morogh and Elwynn.
+#[test]
+fn deeprun_tram_is_only_used_when_both_city_flight_paths_are_not_available() {
+	let out = run_real(
+		r#"
+		local N = Polestar.Nav
+		local men = N.GetTaxiNode(7)
+		local swGoal = { c = 0, map = 1453, wx = -8830, wy = 620, label = "Stormwind" }
+		local ifGoal = { c = 0, map = 1455, wx = -4840, wy = -1000, label = "Ironforge" }
+		local function desc(legs)
+			local parts = {}
+			for _, l in ipairs(legs or {}) do
+				if l.kind == "fly" then
+					parts[#parts + 1] = "fly:" .. tostring(l.to and l.to.id)
+				else
+					parts[#parts + 1] = l.kind
+				end
+			end
+			return table.concat(parts, ",")
+		end
+		local both = { [2] = true, [6] = true, [7] = true }
+		local swOldTown = { c = 0, map = 1453, wx = -8720, wy = 390, label = "Old Town" }
+		local soonTram = function(t)
+			if t.kind == "tram" then return 10, 74 end
+		end
+		emit({
+			menethilToSw = desc(N.PlanRoute({ c = 0, map = 1437, wx = men.wx, wy = men.wy, target = swOldTown, faction = 1, level = 40, known = both, speed = 11.2, departure = soonTram })),
+			ifToSwBoth = desc(N.PlanRoute({ c = 0, map = 1455, wx = -4840, wy = -1000, target = swOldTown, faction = 1, level = 40, known = both, speed = 11.2, departure = soonTram })),
+			swToIfBoth = desc(N.PlanRoute({ c = 0, map = 1453, wx = -8830, wy = 620, target = ifGoal, faction = 1, level = 40, known = both, speed = 11.2 })),
+			swToIfNoIfFp = desc(N.PlanRoute({ c = 0, map = 1453, wx = -8830, wy = 620, target = ifGoal, faction = 1, level = 14, known = { [2] = true }, speed = 7 })),
+			ifToSwNoSwFp = desc(N.PlanRoute({ c = 0, map = 1455, wx = -4840, wy = -1000, target = swGoal, faction = 1, level = 14, known = { [6] = true }, speed = 7 })),
+		})"#,
+	);
+	let men_sw = out["menethilToSw"].as_str().unwrap_or("");
+	assert!(men_sw.contains("fly:2") && !men_sw.contains("tram"), "Menethil -> SW must fly straight to Stormwind, not IF + tram: {out}");
+	let if_sw = out["ifToSwBoth"].as_str().unwrap_or("");
+	assert!(if_sw.contains("fly:2") && !if_sw.contains("tram"), "IF -> SW with both FPs must fly: {out}");
+	let sw_if = out["swToIfBoth"].as_str().unwrap_or("");
+	assert!(sw_if.contains("fly:6") && !sw_if.contains("tram"), "SW -> IF with both FPs must fly: {out}");
+	let no_if = out["swToIfNoIfFp"].as_str().unwrap_or("");
+	assert!(no_if.contains("tram"), "SW -> IF without Ironforge FP must still use the tram: {out}");
+	let no_sw = out["ifToSwNoSwFp"].as_str().unwrap_or("");
+	assert!(no_sw.contains("tram"), "IF -> SW without Stormwind FP must still use the tram: {out}");
 }

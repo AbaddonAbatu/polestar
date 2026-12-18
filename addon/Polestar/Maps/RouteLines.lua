@@ -152,7 +152,12 @@ end
 ns.OnInit(splitSize)
 
 local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Nav\\"
-local DOT_TEXTURE = MEDIA .. "pin-fill"
+local UI_MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\UI\\"
+local function dotTexture(owner, size)
+	local T = ns.Theme
+	if T and T.SharpMedia then return T.SharpMedia("disc", owner, size) end
+	return UI_MEDIA .. "disc-16"
+end
 local SOFT_TEXTURE = MEDIA .. "line-soft" -- feathered across a line's width: the line style's shadow
 local UNDER_ALPHA, SOFT_ALPHA = 0.5, 0.75
 local MINIMAP_LIMIT = 600 -- strokes on the minimap: a full face of breadcrumbs, with room
@@ -284,10 +289,12 @@ local function rebuild()
 			end
 		end
 		local last = pts[#pts]
-		if last then
+		if last and not leg.hideMark then
 			marks[markCount * 4 + 1], marks[markCount * 4 + 2], marks[markCount * 4 + 3] = last[1], last[2], last[3]
 			marks[markCount * 4 + 4] = STOP_MARK
 			markCount = markCount + 1
+			goalC, goalX, goalY = last[1], last[2], last[3]
+		elseif last then
 			goalC, goalX, goalY = last[1], last[2], last[3]
 		end
 	end
@@ -323,7 +330,7 @@ end
 -- just past the player's place on the walk): before 0.3.8 the line kept the
 -- start it last had in reach, so it began behind the player while the arrow
 -- pointed back to the walk (12.5% of the moving time on a stray-heavy sample).
-local JOIN_BESIDE = 15 -- Follow.lua's BODY: beside the path, not on it
+local JOIN_BESIDE = 22 -- Follow.lua's BODY: beside the path, not on it
 local function joinPoint(pc, px, py)
 	local W = Nav.walk
 	local first = paths[1]
@@ -457,14 +464,15 @@ end
 -- shadow (a flat core over line-soft) only when their use changes, and start
 -- from the whole texture each time (SPF's pooled zeppelin icon kept old
 -- texture coordinates: NAV_QA C12).
-local function texture(owner, index, dot, soft)
-	local use = dot and "dot" or soft and "soft" or "flat"
+local function texture(owner, index, dot, soft, px)
+	local tex = dot and dotTexture(owner, px) or nil
+	local use = tex or soft and "soft" or "flat"
 	if owner.dots[index] == use then return end
 	owner.dots[index] = use
 	local line, outline = owner.lines[index], owner.outlines[index]
-	if dot then
-		line:SetTexture(DOT_TEXTURE)
-		outline:SetTexture(DOT_TEXTURE)
+	if tex then
+		line:SetTexture(tex)
+		outline:SetTexture(tex)
 	else
 		line:SetColorTexture(1, 1, 1, 1)
 		if soft then outline:SetTexture(SOFT_TEXTURE) else outline:SetColorTexture(1, 1, 1, 1) end
@@ -558,8 +566,9 @@ local function paint(owner, strokes, count)
 			line = owner:CreateLine(nil, "ARTWORK")
 			lines[index], outlines[index] = line, outline
 		end
-		local soft = strokes.soft[index]
-		texture(owner, index, strokes.dot[index], soft)
+		local isDot, soft = strokes.dot[index], strokes.soft[index]
+		local px = isDot and (strokes.under[index] > 0 and outlineK > 0 and strokes.under[index] or strokes.width[index]) or nil
+		texture(owner, index, isDot, soft, px)
 		local x1, y1, x2, y2 = strokes.x1[index], strokes.y1[index], strokes.x2[index], strokes.y2[index]
 		local ux, uy, alpha = strokes.ux[index], strokes.uy[index], strokes.alpha[index] * opacity
 		local thickness = strokes.under[index]
@@ -792,6 +801,14 @@ local function advance(pc, px, py)
 		local moved = i ~= live
 		live, liveC, liveX, liveY = i, pc, px, py
 		return moved
+	end
+	if live then
+		if first.c[live] == pc then
+			liveC, liveX, liveY = pc, px, py
+		else
+			live = nil
+			return true
+		end
 	end
 	return false
 end
@@ -1125,10 +1142,11 @@ local function minimapSparkle(wx, wy, k, nx, ny, fade)
 	local s = st.size * scale * d.size
 	local shift = side * st.jitter * s / d.perYard
 	local x, y = Strokes.Project(wx + nx * shift, wy + ny * shift, d.px, d.py, d.radius, d.cosine, d.sine)
-	if Sparkle.OnFace(x, y, d.square, d.inset) then
+	local on = d.square and (abs(x) <= d.limX and abs(y) <= d.limY) or (not d.square and Sparkle.OnFace(x, y, false, d.inset))
+	if on then
 		local used = d.used + 1
 		d.used = used
-		sparkle(d.owner, used, (x + 1) * d.width / 2, (y - 1) * d.height / 2, s, alpha, rotation, d.color)
+		sparkle(d.owner, used, d.width / 2 + x * d.half, -d.height / 2 + y * d.half, s, alpha, rotation, d.color)
 		if used >= st.max then return false end
 	end
 end
@@ -1136,11 +1154,13 @@ end
 -- Sparkles along runList (froms as mapSparkles') on a minimap-like face
 -- `owner`, width x height, centred on the player (pc, px, py) and showing
 -- `radius` yards turned by `facing`; size: the minimap size (SIZE_KEYS),
--- alpha over every sparkle. The minimap and the page's preview draw through it.
-local function minimapSparkles(owner, runList, froms, pc, px, py, radius, facing, square, width, height, size, alpha)
+-- alpha over every sparkle; cropX, cropY: px a cropped square map leaves off
+-- its sides and top/bottom. The minimap and the page's preview draw through it.
+local function minimapSparkles(owner, runList, froms, pc, px, py, radius, facing, square, width, height, size, alpha, cropX, cropY)
 	local d = minimapDraw
 	d.used = 0
-	local half = width / 2
+	local side = height > 0 and height < width and height or width
+	local half = side / 2
 	if pc and radius and radius > 0 and half > 0 and #runList > 0 then
 		local st = sparkleStyle
 		local now = sparkleClock()
@@ -1148,12 +1168,16 @@ local function minimapSparkles(owner, runList, froms, pc, px, py, radius, facing
 		local perYard = half / radius
 		local spacing = st.spacing / perYard
 		d.owner, d.size, d.alpha = owner, size, alpha
-		d.now, d.perYard, d.px, d.py, d.radius, d.square, d.width, d.height = now, perYard, px, py, radius, square, width, height
-		d.inset = 1 - st.size * size / 2 / half
+		d.now, d.perYard, d.px, d.py, d.radius, d.square, d.width, d.height, d.half = now, perYard, px, py, radius, square, width, height, half
+		local margin = st.size * size / 2 / half
+		d.inset = 1 - margin
+		-- A cropped square map's shown part: cropX, cropY off its reach, in half-side units.
+		local offX, offY = square and (cropX or 0) / half or 0, square and (cropY or 0) / half or 0
+		d.limX, d.limY = width / (2 * half) - margin - offX, (height > 0 and height / (2 * half) or 1) - margin - offY
 		d.cosine, d.sine = cos(facing or 0), sin(facing or 0)
 		-- Only the stretches near the player: the face, turned any way, lies
-		-- within radius * sqrt(2), and a sparkle on it up to its jitter off the run.
-		local reach = radius * 1.415 + st.jitter * 1.2 * st.size * size / perYard + 1
+		-- within radius * hypot(spanX, spanY), and a sparkle on it up to its jitter off the run.
+		local reach = radius * math.sqrt((width / (2 * half)) ^ 2 + (height / (2 * half)) ^ 2) + st.jitter * 1.2 * st.size * size / perYard + 1
 		local x1, x2, y1, y2 = px - reach, px + reach, py - reach, py + reach
 		local budget = SPARKLE_SCAN
 		for i = 1, #runList do
@@ -1172,8 +1196,8 @@ local function minimapSparkles(owner, runList, froms, pc, px, py, radius, facing
 	finishSparkles(owner, d.used)
 end
 
-local function drawMinimapSparkles(pc, px, py, radius, facing, square, width, height)
-	minimapSparkles(mm, runs, runFrom, pc, px, py, radius, facing, square, width, height, mmSize, mmAlpha)
+local function drawMinimapSparkles(pc, px, py, radius, facing, square, width, height, cropX, cropY)
+	minimapSparkles(mm, runs, runFrom, pc, px, py, radius, facing, square, width, height, mmSize, mmAlpha, cropX, cropY)
 end
 
 -- The minimap's dots flow toward the goal (RouteStrokes' view.phase) at the
@@ -1217,11 +1241,13 @@ local function drawMinimap(force, given, pc, px, py, radius, facing, square)
 		last.revision = nil
 		return
 	end
-	-- mm covers the minimap (SetAllPoints): its size is the minimap's.
+	-- mm covers the minimap (SetAllPoints): its size is the minimap's. It does not clip (Pins.MinimapCover's open):
+	-- the strokes and sparkles keep inside a cropped square map's shown part themselves.
 	local width, height, scale = Minimap:GetWidth(), Minimap:GetHeight(), mm:GetEffectiveScale()
+	local cropX, cropY = ns.Pins.FACE.cropX, ns.Pins.FACE.cropY
 	-- The sparkles: no line but a walk with no walking path known, drawn dashed over them (#3418).
 	if sparkling then
-		drawMinimapSparkles(pc, px, py, radius, facing, square, width, height)
+		drawMinimapSparkles(pc, px, py, radius, facing, square, width, height, cropX, cropY)
 		if #guesses == 0 then
 			if minimapStrokes.n > 0 then
 				minimapStrokes.n = 0
@@ -1236,11 +1262,12 @@ local function drawMinimap(force, given, pc, px, py, radius, facing, square)
 	local phase = trailPhase()
 	if not force and last.c == pc and last.x == px and last.y == py and last.radius == radius and last.facing == facing
 		and last.square == square and last.width == width and last.height == height and last.scale == scale
-		and last.revision == revision and last.phase == phase then
+		and last.cropX == cropX and last.cropY == cropY and last.revision == revision and last.phase == phase then
 		return
 	end
 	last.c, last.x, last.y, last.radius, last.facing, last.square = pc, px, py, radius, facing, square
 	last.width, last.height, last.scale, last.revision, last.phase = width, height, scale, revision, phase
+	last.cropX, last.cropY = cropX, cropY
 	if advance(pc, px, py) then
 		for v, pin in pairs(worldPins) do
 			if pin:IsShown() and v.shown then drawWorld(pin) end
@@ -1248,7 +1275,7 @@ local function drawMinimap(force, given, pc, px, py, radius, facing, square)
 	end
 	local v = minimapView
 	v.c, v.x, v.y, v.radius, v.facing, v.square = pc, px, py, radius, facing, square
-	v.width, v.height = width, height
+	v.width, v.height, v.cropX, v.cropY = width, height, cropX, cropY
 	mm.opacity = look(v, "minimap", scale)
 	v.goalC, v.goalX, v.goalY, v.goalRadius = not sparkling and goalC or nil, goalX, goalY, MINIMAP_GOAL
 	-- The flowing dots: their segments kept, so a flow tick only moves them (Strokes.Flow).
@@ -1279,7 +1306,8 @@ local function tick(_, elapsed)
 			progressAt = now
 			sparkleProgress()
 		end
-	elseif not growing and crawling() and last.revision == revision then
+	elseif not growing and crawling() and last.revision == revision
+		and Minimap:GetWidth() == last.width and Minimap:GetHeight() == last.height and mm:GetEffectiveScale() == last.scale then
 		-- Nothing but the flow changed since the layout (a change to the view, the
 		-- route or a setting lays it out at once): the dots move along it.
 		local phase = trailPhase()
@@ -1298,9 +1326,7 @@ end
 
 local function ensureMinimap()
 	if mm or not Minimap then return mm ~= nil end
-	mm = newOwner(ns.CreateFrameUnder("Frame", nil, Minimap))
-	mm:SetAllPoints(Minimap)
-	mm:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 3)
+	mm = newOwner(ns.Pins.MinimapCover(3, true))
 	mm:EnableMouse(false)
 	driver = ns.CreateFrameUnder("Frame", nil, mm)
 	driver:SetScript("OnUpdate", ns.Safe(tick))

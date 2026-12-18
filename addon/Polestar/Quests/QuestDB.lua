@@ -230,7 +230,10 @@ do
 		if not (itemID and data.meta) then return false end
 		local hit = held[itemID]
 		if hit ~= nil then return hit end
-		if not logQuests then logQuests = ns.Compat.GetLogQuests() end
+		if not logQuests then
+			local getLog = ns.Compat and ns.Compat.GetLogQuests
+			logQuests = getLog and getLog() or {}
+		end
 		hit = false
 		for i = 1, #logQuests do
 			if Q.HandsOver(logQuests[i], itemID) then
@@ -419,6 +422,24 @@ function Q.GetItemDroppers(itemID)
 	return out
 end
 
+-- Mobs whose death raises the objective's target (QUEST_RAISED_BY:
+-- Defenders of Darrowshire's spirits rise from ghouls and flayers, #4745).
+-- -> { { id, name }, ... } | nil
+function Q.GetObjectiveRaisers(questID, oi)
+	local r = questID and oi and data.quests[questID]
+	local raised = r and r[QUEST_RAISED_BY]
+	if type(raised) ~= "table" then return nil end
+	local out = {}
+	for i = 1, #raised - 1, 2 do
+		if raised[i] == oi then
+			local id = raised[i + 1]
+			local nrec = id and data.npcs[id]
+			out[#out + 1] = { id = id, name = nrec and named("Npc", id, nrec[1]) or nil }
+		end
+	end
+	return #out > 0 and out or nil
+end
+
 -- How often npc npcID drops item itemID, in percent, or nil when it is not
 -- one of the item's droppers. Makes no table: quest tooltips ask on a hover.
 function Q.GetDropChance(itemID, npcID)
@@ -559,11 +580,11 @@ function Q.GreyLevel(level)
 	return level - 9
 end
 
--- Faction, race, class and holiday: what never changes for a character.
+-- Candidate filters. A faction-specific quest waits for a known side.
 function Q.IsEligible(r, ctx)
 	if r[QUEST_HOLIDAY] then return false end
 	local f = r[QUEST_FACTION]
-	if f and ctx.faction and f ~= ctx.faction then return false end
+	if (f == 1 or f == 2) and f ~= ctx.faction then return false end
 	local races = r[QUEST_RACES]
 	if races and ctx.raceBit and band and band(races, ctx.raceBit) == 0 then return false end
 	-- Skyborne: the mask's high bits (raceHigh 1 = 2^32, 2 = 2^33). Data built
