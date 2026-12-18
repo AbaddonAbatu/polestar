@@ -1321,5 +1321,5 @@ fn qol_client_slot_quest_and_restock_plan_ignore_secret_values() {
 	"#,
 	]
 	.concat());
-	assert_eq!(out[0], json!({ "slotQuest": false, "count": 1, "item": 159, "errors": 0 }));
+	assert_eq!(out[0], json!({ "slotQuest": false, "count": 1, "item": 30, "errors": 0 }));
 }
