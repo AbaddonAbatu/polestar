@@ -2777,7 +2777,7 @@ fn grind_line_ignores_secret_unit_level_without_error() {
 		local v, g = E.GetStepView(1), E.GetGuide()
 		local first = DT.GrindLine(g, v, v.goals[2])
 		local second = DT.GrindLine(g, v, v.goals[2])
-		emit({{ first = first or false, second = second or false, errors = #Polestar.Errors() }})"#
+		emit({{ first = first and first.text or false, second = second and second.text or false, errors = #Polestar.Errors() }})"#
 	));
 	assert_eq!(out[0], json!({ "first": WC_LINE, "second": WC_LINE, "errors": 0 }));
 }
