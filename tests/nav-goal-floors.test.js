@@ -26,11 +26,6 @@ const CAPITALS = new Set([1453, 1454, 1455, 1456, 1457, 1458]);
 const KNOWN = [
 	"1453 49.36,85.92 29.7: Jennea Cannon, in the Wizard's Sanctum's chamber, reached only by its portal (data/crossings.json areas, #1970)",
 	"1453 49.68,85.87 29.7: Jennea Cannon, the same chamber",
-	'1453 53.82,81.26 97.4: Clavicus Knavingham, up a stair in the Mage Quarter: no floor of the walking maps at his height',
-	"1453 79.86,69.94 95.1: Doc Mixilpixil, on SI:7's lower floor: no floor of the walking maps at his height",
-	"1455 18.4,51.48 502: Gwenna Firebrew, the Stonefire Tavern: no stored way through its lower doorway (nav-reported.rs, the ignored Ironforge case)",
-	'1455 55.42,58.84 505.9: Reyna Stonebranch: her floor is not joined to the way players walk in by',
-	'1457 35.06,9.55 1367: Arch Druid Fandral Staghelm, the top of the Cenarion Enclave\'s druids\' building, off the maps (#1338: the guides walk to its door first)',
 ];
 
 test('every guide goal with a height in the capitals is walked to on its floor from the city\'s flight master (#4146, #4133)', { skip }, () => {

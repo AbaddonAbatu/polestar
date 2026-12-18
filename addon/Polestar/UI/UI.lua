@@ -23,9 +23,19 @@ ns.RegisterDefaults("ui", {
 	barsBottom = false, -- with growUp: tabs and navigator at the bottom, by the pinned edge
 	compact = false,
 	compactParty = false, -- compact mode: the party line always shows (off: only while the group holds the step)
+	-- Compact mode: the parts it leaves out, each back with its "In compact mode" switch on the Parts tab (GF.CompactKeeps)
+	compactTip = false,
+	compactUpNext = false,
+	compactBefore = false,
+	compactJourney = false,
+	compactAlong = false,
+	compactXp = false,
+	compactThen = false, -- the Then: line (who comes next), on the Compact tab: it has no Parts row
 	minimal = false, -- super compact: the step's goal and a gear in one slim bar, no tabs, navigator or progress bar
 	minimalPill = false, -- super compact: the goal's ground over the world rounded into a pill, else square (UI/GuideFramePill.lua)
 	minimalDetailTip = false, -- super compact: the dim line under each goal moved into its tooltip (GuideFrame paint)
+	minimalGoals = false, -- super compact: every open objective of the step's focus, together on the goal's one pill, not only the current one (GuideFrame paint)
+	minimalPanels = false, -- super compact: the Journey and While you're here on the goal's ground too (GF.PanelPill, UI/GuideFramePill.lua)
 	minimalOrder = "otherTab,notice,goal,here,journey", -- super compact: its parts top to bottom (GF.MiniOrder; the Order row in Settings)
 	style = "standard", -- "standard" | "transparent"
 	backing = "soft", -- transparent: "soft" (a light shade behind each line) | "dark" (a dark backing) | "none" (GuideFrame GF.SHADE, GF.VEIL)
@@ -409,13 +419,8 @@ local PICKER_ONLY = { Favorites = true, Lookup = true }
 -- dungeon's do (their `dungeon` field: UI.CategoryIcon).
 local PLANNER_ICON = { free = "icon-freemode", carried = "icon-turnin", pickups = "icon-dungeon", handins = "icon-dungeon" }
 
--- A guide's own glyph (on its tab and in the window's header), or nil: a
--- guide id, a guide, or none for the guide in the window.
+-- A guide's own glyph on its tab, or nil: a guide id or a guide.
 function UI.GuideGlyph(guide)
-	if guide == nil then
-		local E = ns.Engine
-		guide = E and E.GetGuide and E.GetGuide()
-	end
 	local id = type(guide) == "table" and guide.id or guide
 	local Lk = ns.Lookup
 	local kind = Lk and Lk.ParseGuideId and Lk.ParseGuideId(id)

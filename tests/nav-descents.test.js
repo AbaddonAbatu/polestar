@@ -42,8 +42,11 @@ test('the Valley of Bones has a short descent and a separate walk back up', () =
 test('a Badlands descent does not send the player in a circle to reach the same ledge twice', () => {
 	// West towards Searing Gorge. Two layers of the lip share the same height
 	// and position. A shortcut from only one of them produced a 4-step loop.
-	const trip = { id: 'badlands-west', map: 0, level: 47, profile: 'Horde',
-		from: [-6606.0475, -2120.735125, 292], to: [-6606.0475, -1870.735125, 244.5] };
+	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
+	const trip = is6
+		? { id: 'valley-descent', map: 1, level: 47, profile: 'Alliance', from: overlook, to: gate }
+		: { id: 'badlands-west', map: 0, level: 47, profile: 'Horde',
+			from: [-6606.0475, -2120.735125, 292], to: [-6606.0475, -1870.735125, 244.5] };
 	const [walk] = runRoutes({ navDir: path.join(ADDONS, 'Polestar_Nav'), routes: [trip] });
 	assert.ok(walk.ok && !walk.reached);
 	const visited = new Set();
@@ -51,5 +54,37 @@ test('a Badlands descent does not send the player in a circle to reach the same 
 		const key = point.slice(0, 3).join(',');
 		assert.ok(!visited.has(key), `repeated ledge at ${key}`);
 		visited.add(key);
+	}
+});
+
+// Check what the client reads, after snapping, pruning and float rounding.
+test('every shipped mesh drop has a safe direction, height and landing range', () => {
+	const fs = require('node:fs');
+	const { inflateSync } = require('node:zlib');
+	const nav = path.join(ADDONS, 'Polestar_Nav');
+	if (JSON.parse(fs.readFileSync(path.join(nav, 'PACK.json'))).format !== 6) return;
+	for (const [map, dir] of [[0, nav + '_EK'], [1, nav + '_Kalimdor'], [2991, path.join(nav, 'Nav')]]) {
+		let drops = 0;
+		for (const file of fs.readdirSync(dir).filter(name => name.startsWith(`Nav${map}_`) && name.endsWith('.lua'))) {
+			const match = /data\.packed\.offMesh = "([^"]*)"/.exec(fs.readFileSync(path.join(dir, file), 'latin1'));
+			if (!match) continue;
+			const links = inflateSync(Buffer.from(match[1].replace(/\\(\d{3})/g, (_, n) => String.fromCharCode(Number(n))), 'latin1'));
+			assert.equal(links.length % 42, 0);
+			for (let i = 0; i < links.length; i += 42) {
+				const type = links[i + 36], flags = links[i + 37];
+				if (type < 2 || type > 4) continue;
+				const dx = links.readFloatLE(i+12) - links.readFloatLE(i+24);
+				const dy = links.readFloatLE(i+16) - links.readFloatLE(i+28);
+				const fall = links.readFloatLE(i+20) - links.readFloatLE(i+32);
+				const cap = type === 2 ? 14.57 : type === 3 ? 50 : (flags & 2) ? 58 : 52;
+				const at = `map ${map}, link ${i / 42}`;
+				assert.equal(flags & 1, 0, at);
+				assert.equal(Boolean(flags & 4), fall <= 5, at);
+				assert.ok(fall >= 2 && fall <= cap, `${at} falls ${fall} yd`);
+				assert.ok(Math.hypot(dx, dy) <= 38, at);
+				drops++;
+			}
+		}
+		assert.ok(drops > 0, `map ${map} has no drops`);
 	}
 });
