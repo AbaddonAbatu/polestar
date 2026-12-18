@@ -25293,6 +25293,66 @@
 				}
 			],
 			"issue": 6558
+		},
+		{
+			"id": "6633-velarok-away-3442",
+			"at": {
+				"quest": 3442,
+				"goal": "turnin"
+			},
+			"tip": "If Velarok isn't here, wait a few minutes. He disappears when another player turns in Set Them Ablaze! to Squire Maltrake, then returns to this spot.",
+			"note": "#6633: Velarok Windblade (8479) is removed when any player hands Set Them Ablaze! (3463) in to Squire Maltrake beside him, and Velarok the Deceiver stands in his place meanwhile; a player arriving with The Flawless Flame (3442) then finds no one to hand it to. The step that brings the player back to him says he returns.",
+			"source": [
+				{
+					"kind": "tdb",
+					"ref": "Set Them Ablaze! (3463), Squire Maltrake's quest reward event and Velarok Windblade's return"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 on the hand-in of Forging the Shaft (3443), 10 yd from Velarok's spot, found him gone and waited for him to come back"
+				}
+			],
+			"issue": 6633
+		},
+		{
+			"id": "6633-velarok-away-3443",
+			"at": {
+				"quest": 3443,
+				"goal": "turnin"
+			},
+			"tip": "If Velarok isn't here, wait a few minutes. He disappears when another player turns in Set Them Ablaze! to Squire Maltrake, then returns to this spot.",
+			"note": "#6633: Velarok Windblade (8479) is removed when any player hands Set Them Ablaze! (3463) in to Squire Maltrake beside him, and Velarok the Deceiver stands in his place meanwhile; a player arriving with Forging the Shaft (3443) then finds no one to hand it to. The step that brings the player back to him says he returns.",
+			"source": [
+				{
+					"kind": "tdb",
+					"ref": "Set Them Ablaze! (3463), Squire Maltrake's quest reward event and Velarok Windblade's return"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 on the hand-in of Forging the Shaft (3443), 10 yd from Velarok's spot, found him gone and waited for him to come back"
+				}
+			],
+			"issue": 6633
+		},
+		{
+			"id": "6633-velarok-away-3452",
+			"at": {
+				"quest": 3452,
+				"goal": "turnin"
+			},
+			"tip": "If Velarok isn't here, wait a few minutes. He disappears when another player turns in Set Them Ablaze! to Squire Maltrake, then returns to this spot.",
+			"note": "#6633: Velarok Windblade (8479) is removed when any player hands Set Them Ablaze! (3463) in to Squire Maltrake beside him, and Velarok the Deceiver stands in his place meanwhile; a player arriving with The Flame's Casing (3452) then finds no one to hand it to. The step that brings the player back to him says he returns.",
+			"source": [
+				{
+					"kind": "tdb",
+					"ref": "Set Them Ablaze! (3463), Squire Maltrake's quest reward event and Velarok Windblade's return"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 on the hand-in of Forging the Shaft (3443), 10 yd from Velarok's spot, found him gone and waited for him to come back"
+				}
+			],
+			"issue": 6633
 		}
 	]
 }
