@@ -195,7 +195,7 @@ local WINDOW = 60      -- yards along the path the projection may look ahead
 local HYST = 4         -- yards: a later segment must be this much nearer to take over
 local ON = 1           -- yards: a player this near the point before a stop's spot stands on it (past it, for the stop rule)
 local LANDING = 0.1    -- yards: close enough to leave two coincident samples of the same landing
-local PASS_TURN = 0.05 -- yards: standing on a turn in a narrow passage
+local PASS_TURN = 0.5  -- yards: standing on a turn in a narrow passage (clears WorldToMap quantization)
 local RADIUS = 35      -- yards from the player the aim may lie
 local AHEAD = 45       -- yards along the path the aim may lie past the projection
 local PAD = 20         -- yards: path points this close to the line to the aim lie on the way (a road's wiggles)
@@ -203,7 +203,7 @@ local CORNER_PAD = 10  -- yards: how far the aim may cut inside a real corner
 local TURN = math.cos(math.rad(60)) -- a piece of SHORT yards or more turning further from the line to the aim is a real corner (a wiggle's way back is less)
 local BODY = 22        -- yards beside the path the player may walk with the arrow pointing along it, not back to it
 local BODY_FADE = 30   -- yards beside the path where the parallel offset finishes fading to zero
-local PASSAGE_TURN_COS2 = 0.933 -- cos^2(15 deg): ignore ramp/height micro-bends along covered corridors while keeping real sheltered bends
+local PASSAGE_TURN_COS2 = 0.985 -- cos^2(7 deg): ignore straight-ramp micro-bends while keeping real cave/passage bends (e.g. Ban'ethil)
 local LEAD = 10        -- yards along the path past the projection: indoors fallback when the path is out of RADIUS
 local LEAD_OUT = 35    -- yards along the path past the projection: outdoors fallback when the path is out of RADIUS
 local FLOOR_STEP = 6   -- yards above or below: another floor (with `hill`, only when also steeper than FLOOR_GRADE)
@@ -870,7 +870,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			end
 		end
 	end
-	local bent = hairpin or (not level) or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, 2.5))
+	local bent = hairpin or (not level) or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, 0.6))
 	if reach and bent and qSeg and qSeg > a and not (sat and bestD > BODY) then
 		local nx, ny = xs[idx] - p0x, ys[idx] - p0y
 		local next = S.along + sqrt(nx * nx + ny * ny)
@@ -893,7 +893,8 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- hairpin), release REACH_RELEASE yards early so corners ease smoothly;
 		-- never cut early across stairs or a floor change (Undercity's Magic
 		-- Quarter ramp).
-		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE or REACH
+		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE
+			or (want and want <= next + 0.5 and 2.0 or REACH)
 		if hairpin then rel = 0 end
 		local w2 = want and (wx - px) ^ 2 + (wy - py) ^ 2
 		-- A wall can turn the walk back around a corner in several

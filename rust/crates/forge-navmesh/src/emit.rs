@@ -129,6 +129,20 @@ fn build_meta_lua(c: &CompiledContinent, gen_header: &str, addon_part: Option<&s
 	push_line(&mut out, "\tcells = 128,");
 	push_line(&mut out, &format!("\tswim = {:.6},", DEFAULT_SWIM_FACTOR));
 
+	push_line(&mut out, "\tcuts = {");
+	for cut in crate::cuts::for_map(c.map_id) {
+		push_line(&mut out, &format!("\t\t{{ {}, {}, {}, {}, {}, {}, {} }},", cut.a.0, cut.a.1, cut.b.0, cut.b.1, cut.z.0, cut.z.1, cut.wall));
+	}
+	push_line(&mut out, "\t},");
+	push_line(&mut out, "\tstepFloors = {");
+	for j in forge_nav::pack::joins::joins().into_iter().filter(|j| j.mesh && j.floor && j.map == c.map_id) {
+		for (x, y, z) in std::iter::once(j.a).chain(j.via).chain([j.b]) {
+			if let Some(z) = z {
+				push_line(&mut out, &format!("\t\t{{ {x}, {y}, {z} }},"));
+			}
+		}
+	}
+	push_line(&mut out, "\t},");
 	// Hostile hubs metadata.
 	let hub_lines: Vec<String> = c
 		.overlays
@@ -136,13 +150,21 @@ fn build_meta_lua(c: &CompiledContinent, gen_header: &str, addon_part: Option<&s
 		.iter()
 		.filter(|h| h.side == "Alliance" || h.side == "Horde")
 		.map(|h| {
-			let disks: Vec<String> = h.disks.iter().map(|d| format!("{{ {}, {}, {} }}", js_to_string(d[0]), js_to_string(d[1]), js_to_string(d[2]))).collect();
+			let disks: Vec<String> = h
+				.disks
+				.iter()
+				.map(|d| {
+					let extra = crate::overlay::sentry_clearance(h, d).map(|r| format!(", {r}")).unwrap_or_default();
+					format!("{{ {}, {}, {}{extra} }}", js_to_string(d[0]), js_to_string(d[1]), js_to_string(d[2]))
+				})
+				.collect();
 			format!(
-				"\t\t{{ id = {}, side = {}, name = {}, areaId = {}, disks = {{ {} }} }},",
+				"\t\t{{ id = {}, side = {}, name = {}, areaId = {}, passage = {}, disks = {{ {} }} }},",
 				lua_str(&js_str(&h.id)),
 				lua_str(&h.side),
 				lua_str(&js_str(&h.name)),
 				js_to_string(h.area_id),
+				h.passage,
 				disks.join(", ")
 			)
 		})
@@ -253,12 +275,11 @@ fn build_part_files(c: &CompiledContinent, gen_header: &str, addon_part: Option<
 	files
 }
 
-fn toc_heads_or_default(addon_dir: &Path) -> (String, String) {
-	let name = addon_dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Polestar_Nav".into());
-	let text = std::fs::read_to_string(addon_dir.join(format!("{name}.toc"))).unwrap_or_default();
-	let iface = text.lines().find(|l| l.starts_with("## Interface:")).unwrap_or("## Interface: 16001").to_string();
-	let ver = text.lines().find(|l| l.starts_with("## Version:")).unwrap_or("## Version: 0.5.0").to_string();
-	(iface, ver)
+fn toc_heads(root: &Path) -> Result<(String, String), String> {
+	let path = root.join("addon/Polestar_Nav/Polestar_Nav.toc");
+	let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+	let header = |key: &str| text.lines().find(|line| line.strip_prefix(key).is_some_and(|v| !v.trim().is_empty())).map(str::to_owned).ok_or_else(|| format!("{} lacks {key}", path.display()));
+	Ok((header("## Interface:")?, header("## Version:")?))
 }
 
 fn build_part_toc(part: &str, files: &[String], iface: &str, ver: &str, generator: &str) -> String {
@@ -288,7 +309,9 @@ fn build_part_toc(part: &str, files: &[String], iface: &str, ver: &str, generato
 
 /// Write compiled `format = 6` Lua addon packs (`Polestar_Nav`, `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor`),
 /// `PACK.json` v6, `Nav/Nav.xml`, and `.toc` loaders deterministically.
-pub fn emit_addon_pack(continents: &[CompiledContinent], addon_dir: &Path, date: &str, generator: &str, tier_label: &str, merged: bool) -> Result<EmitSummary, String> {
+pub fn emit_addon_pack(continents: &[CompiledContinent], opts: &crate::PackMeshOpts, tier_label: &str) -> Result<EmitSummary, String> {
+	let (addon_dir, date, merged, generator) = (opts.out_dir, opts.date, opts.merge, "forge nav pack-mesh");
+	let (iface, ver) = toc_heads(opts.root)?;
 	let nav_dir = addon_dir.join("Nav");
 	let parent = addon_dir.parent().unwrap_or(Path::new("."));
 	std::fs::create_dir_all(&nav_dir).map_err(|e| format!("emit: {}: {e}", nav_dir.display()))?;
@@ -424,7 +447,6 @@ pub fn emit_addon_pack(continents: &[CompiledContinent], addon_dir: &Path, date:
 	std::fs::write(nav_dir.join("Nav.xml"), &xml_bytes).map_err(|e| format!("emit: Nav.xml: {e}"))?;
 	loaders_json.insert("Nav/Nav.xml".into(), json!(sha256_hex(&xml_bytes)));
 
-	let (iface, ver) = toc_heads_or_default(addon_dir);
 	for part in ["Polestar_Nav_EK", "Polestar_Nav_Kalimdor"] {
 		let prefix = format!("{part}/");
 		let pfiles: Vec<String> = all_files.iter().filter_map(|(k, _)| k.strip_prefix(&prefix).map(str::to_string)).collect();
@@ -460,6 +482,21 @@ pub fn emit_addon_pack(continents: &[CompiledContinent], addon_dir: &Path, date:
 	manifest.insert("tier".into(), json!(tier_label));
 	manifest.insert("merged".into(), json!(merged));
 	manifest.insert("date".into(), json!(date));
+	if let Some(dir) = opts.grid_dir {
+		let path = dir.join("index.json");
+		let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+		let index: Value = serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+		let mut grid = Map::new();
+		for key in ["product", "build", "builtAt", "version"] {
+			let field = &index[key];
+			if field.is_null() {
+				return Err(format!("{} lacks {key}", path.display()));
+			}
+			grid.insert(key.into(), field.clone());
+		}
+		manifest.insert("grid".into(), Value::Object(grid));
+		manifest.insert("repack".into(), json!({"inputs":{"grid/index.json":sha256_hex(&bytes)}}));
+	}
 	manifest.insert("inputs".into(), Value::Object(inputs_json));
 	manifest.insert("maps".into(), Value::Object(maps_json));
 	manifest.insert("files".into(), Value::Object(file_hashes));

@@ -124,7 +124,7 @@ local GridBackend = {
 	FindSync = Path.FindSync, FindManySync = G_FindManySync, ReuseMany = G_ReuseMany,
 	ReleaseMany = function() end,
 	HasData = Path.HasData, Resident = Path.Resident, IsLoaded = Path.IsLoaded,
-	LowerBound = Path.LowerBound, Sight = Path.Sight,
+	LowerBound = Path.LowerBound, Sight = Path.Sight, SightClear = Path.Sight,
 	ZoneAt = Path.ZoneAt, ZoneTile = Path.ZoneTile, HubAt = Path.HubAt,
 	SurfacesAt = function(map, x, y, out, areas, allowPrefetch)
 		if allowPrefetch == false then return G_SurfacesLoaded(map, x, y, out) end
@@ -367,7 +367,7 @@ local function wrapMap(name)
 end
 
 for _, name in ipairs({
-	"HasData", "Resident", "LowerBound", "Sight", "ZoneAt", "ZoneTile", "HubAt",
+	"HasData", "Resident", "LowerBound", "Sight", "SightClear", "ZoneAt", "ZoneTile", "HubAt",
 	"AreaFormat", "AreaName", "HasTrails", "TrailFloor",
 	"FinalDrySight", "FootprintDrySight", "FinalBodyBlocked",
 	"ContradictsPointFloor", "OnSeparateLocalFloors",

@@ -689,9 +689,10 @@ end
 
 local function evictOne(targetKB, keepReader, limit, activeSt, activeChunkKey)
 	local evicted = 0
-	local chunkCapKB = targetKB > 0 and CHUNK_CACHE_KB or 0
-	-- Enforce chunk and decoded-tile LRU caps independently so hot decompressed chunks
-	-- never steal budget from the decoded tile cache and tiles never thrash chunks.
+	local chunkCapKB = targetKB > 0 and (activeSt and CHUNK_CACHE_KB or 0) or 0
+	-- Enforce chunk and decoded-tile LRU caps independently during active search so hot
+	-- decompressed chunks never steal budget from tiles; at Rest (activeSt == nil), drop
+	-- decompressed chunk buffers too so resting memory trims cleanly to targetKB.
 	while totalChunkKB > chunkCapKB or totalTileKB > targetKB do
 		if limit and evicted >= limit then
 			return true
@@ -716,8 +717,8 @@ local function evictOne(targetKB, keepReader, limit, activeSt, activeChunkKey)
 			end
 		end
 		if not didEvict and totalTileKB > targetKB then
-			-- Evict oldest unpinned tile across all maps (skip tiles touched in the active search burst).
-			local minAge = targetKB > 0 and 32 or 0
+			-- Evict oldest unpinned tile across all maps (skip hot tiles during active search bursts).
+			local minAge = (targetKB > 0 and activeSt) and 32 or 0
 			local bestSt, bestKey, bestUsed = nil, nil, huge
 			for _, st in pairs(states) do
 				for tk, t in pairs(st.tiles) do
@@ -1264,6 +1265,43 @@ function TileStore.EnsurePart(map, D)
 	return true
 end
 
+-- Keep through traffic away from exposed sentries. Paths into or out of
+-- a guarded destination can still use the penalized approach.
+function TileStore.GuardCrossing(guards, prof, x, y, X, Y, pad, from, to)
+	if not guards or not prof then return false end
+	for i = 1, #guards do
+		local d = guards[i]
+		local r = d[3] + pad
+		local through = not from or ((from.x-d[1])^2 + (from.y-d[2])^2 >= r*r
+			and (to.x-d[1])^2 + (to.y-d[2])^2 >= r*r)
+		if through and prof ~= d[4] and math.min(x, X)-r < d[1] and math.max(x, X)+r > d[1]
+			and math.min(y, Y)-r < d[2] and math.max(y, Y)+r > d[2] then
+			local dx, dy = X-x, Y-y
+			local t = math.max(0, math.min(1,((d[1]-x)*dx+(d[2]-y)*dy)/math.max(1e-8, dx*dx+dy*dy)))
+			if (x+t*dx-d[1])^2 + (y+t*dy-d[2])^2 < r*r then return true end
+		end
+	end
+	return false
+end
+
+-- Segment intersection in world yards. A face blocks the climb only.
+function TileStore.CutBlocked(cuts, x, y, z, X, Y, Z)
+	if not cuts then return false end
+	for i = 1, #cuts do
+		local c = cuts[i]
+		if (not z or not Z or (z >= c[5] and z <= c[6] and Z >= c[5] and Z <= c[6] and (c[7] or Z - z > .5))) then
+			local ax, ay, bx, by = c[1], c[2], c[3], c[4]
+			local s = (bx-ax)*(y-ay) - (by-ay)*(x-ax)
+			local t = (bx-ax)*(Y-ay) - (by-ay)*(X-ax)
+			if s*t <= 0 and (s ~= 0 or t ~= 0)
+				and ((X-x)*(ay-y) - (Y-y)*(ax-x))*((X-x)*(by-y) - (Y-y)*(bx-x)) <= 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function TileStore.InitMap(map, D)
 	if not D or D.format ~= 6 then
 		return nil
@@ -1299,6 +1337,30 @@ function TileStore.InitMap(map, D)
 		trail = nil,
 		trailMemo = nil,
 	}
+	-- Only the reviewed wide sentry disks need a segment test in addition
+	-- to ordinary town pricing. A passage must stay usable in either direction.
+	for _, hub in ipairs(D.hubs or {}) do
+		if not hub.passage then
+			for _, disk in ipairs(hub.disks) do
+				if disk[4] then
+					st.guards = st.guards or {}
+					st.guards[#st.guards+1] = {disk[1], disk[2], disk[4], hub.side}
+				end
+			end
+		end
+	end
+	st.cuts = {}
+	for _, c in ipairs(D.cuts or {}) do
+		local x, y = TileStore.WorldToTile(st, c[1], c[2])
+		local X, Y = TileStore.WorldToTile(st, c[3], c[4])
+		for tx = math.min(x, X)-1, math.max(x, X)+1 do
+			for ty = math.min(y, Y)-1, math.max(y, Y)+1 do
+				local k = tileKey(tx, ty)
+				local list = st.cuts[k] or {}
+				list[#list+1], st.cuts[k] = c, list
+			end
+		end
+	end
 	states[map] = st
 	return st
 end
@@ -1482,13 +1544,14 @@ function TileStore.ZoneTile(st, wx, wy)
 	return concat(out), 16 * (st.cx0 + floor(k / ny)), 16 * (st.cy0 + (k % ny))
 end
 
-function TileStore.HubAt(st, wx, wy, profile)
+function TileStore.HubAt(st, wx, wy, profile, pad)
 	local hubs = st.D.hubs
 	local Costs = ns.Costs
 	profile = Costs and Costs.Profile(profile) or profile
 	if not (hubs and profile and wx and wy) then
 		return nil
 	end
+	local p = pad or 0
 	for i = 1, #hubs do
 		local hub = hubs[i]
 		local hSide = Costs and Costs.Profile(hub.side) or hub.side
@@ -1498,7 +1561,8 @@ function TileStore.HubAt(st, wx, wy, profile)
 				for j = 1, #disks do
 					local d = disks[j]
 					local dx, dy = wx - d[1], wy - d[2]
-					if dx * dx + dy * dy <= d[3] * d[3] then
+					local r = d[3] + p
+					if dx * dx + dy * dy <= r * r then
 						return hub.id, hub.name
 					end
 				end
@@ -1509,12 +1573,10 @@ function TileStore.HubAt(st, wx, wy, profile)
 end
 
 -- Lifecycle & LRU eviction hooks (Rest / Idle / TrimRegions / Reset / ClearCaches).
-function TileStore.Rest(releaseFn, limit)
-	if releaseFn then
-		releaseFn()
-	end
+function TileStore.Rest(_, limit)
 	local P = ns.Path
-	-- Keep decoded tiles/chunks up to cacheKB across active walks (matching Path.restSeconds = 300s).
+	-- Keep decoded tiles/chunks up to cacheKB across active walks (matching Path.restSeconds = 300s);
+	-- never invoke Search.Release(nil) here or the spare scratch arena is dropped before Path.spareSeconds.
 	local restKB = (P and (P.restTileKB or P.tileCacheKB)) or 4096
 	local stepLimit = (limit or (P and P.evictPerFrame) or 8) * 16
 	return evictOne(restKB, true, stepLimit)

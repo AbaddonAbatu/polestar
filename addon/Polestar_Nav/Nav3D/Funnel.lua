@@ -545,7 +545,7 @@ local function hubBoxOf(hub)
 	if disks then
 		for i = 1, #disks do
 			local d = disks[i]
-			local dx, dy, r = d[1], d[2], d[3]
+			local dx, dy, r = d[1], d[2], d[4] or d[3]
 			if dx - r < x0 then x0 = dx - r end
 			if dy - r < y0 then y0 = dy - r end
 			if dx + r > x1 then x1 = dx + r end
@@ -630,7 +630,7 @@ local function passesNearHub(points, disks, box)
 			if bx0 <= sx1 and bx1 >= sx0 and by0 <= sy1 and by1 >= sy0 then
 				for j = 1, #disks do
 					local d = disks[j]
-					if distToSeg(a, b, d[1], d[2]) <= d[3] + AVOID_NEAR then
+					if distToSeg(a, b, d[1], d[2]) <= (d[4] or d[3]) + AVOID_NEAR then
 						return true
 					end
 				end
@@ -672,7 +672,7 @@ local function collectHubsReport(hubs, points, reportProf)
 				near[#near + 1] = { order = order, hub = hub, box = b }
 			end
 		end
-		if (order % 64) == 0 then checkpoint() end
+		if (order % 16) == 0 then checkpoint() end
 	end
 
 	local listed = {}
@@ -707,7 +707,7 @@ local function collectHubsReport(hubs, points, reportProf)
 				end
 			end
 			ops = ops + 1
-			if ops >= 16 then ops = 0; checkpoint() end
+			if ops >= 8 then ops = 0; checkpoint() end
 		end
 	end
 
@@ -729,7 +729,7 @@ local function collectHubsReport(hubs, points, reportProf)
 				end
 			end
 		end
-		if (order % 64) == 0 then checkpoint() end
+		if (order % 16) == 0 then checkpoint() end
 	end
 	if #avHits > 1 then sort(avHits, compareHits) end
 	for i = 1, #avHits do
@@ -769,6 +769,7 @@ local function markSpiralStairs(points)
 	local n = #points
 	if n < 3 then return end
 	for i = 1, n - 2 do
+		if (i % 16) == 0 then checkpoint() end
 		local p0 = points[i]
 		if p0.z and not p0.rideFrom and not p0.boarding and p0.cls ~= 2 and p0.cls ~= 7 then
 			local minX, maxX = p0.x, p0.x
@@ -869,6 +870,7 @@ function Funnel.Finalize(st, points, opts, job)
 	if not hasRide and n >= 2 then
 		local allCity, lowZ, highZ = true, huge, -huge
 		for i = 1, n do
+			if (i % 16) == 0 then checkpoint() end
 			local p = points[i]
 			local _, bc = Spatial.UpperCoverInfo(st, p.x, p.y, p.z)
 			if bc ~= 5 then
@@ -883,6 +885,7 @@ function Funnel.Finalize(st, points, opts, job)
 		if not (allCity and (highZ - lowZ) <= 1.0) then
 			local prevPt = nil
 			for i = 1, n do
+				if (i % 16) == 0 then checkpoint() end
 				local p = points[i]
 				local under, bc = Spatial.UpperCoverInfo(st, p.x, p.y, p.z)
 				if under then
@@ -909,7 +912,7 @@ function Funnel.Finalize(st, points, opts, job)
 		local ops = 0
 		while i <= #points - 2 do
 			ops = ops + 1
-			if ops >= 16 then ops = 0; checkpoint() end
+			if ops >= 4 then ops = 0; checkpoint() end
 			local a = points[i]
 			if not a.rideFrom and not a.boarding and not a.covered and a.cls ~= 2 then
 				local maxJ = min(#points, i + 8)
@@ -929,9 +932,12 @@ function Funnel.Finalize(st, points, opts, job)
 						local chord = sqrt(cdx * cdx + cdy * cdy)
 						if chord <= 65.0 and chord < pathDist * 0.95
 							and a.z and cur.z and abs(cur.z - a.z) <= 6.0
-							and Raycast.SightClear(map, a.x, a.y, a.z, cur.x, cur.y, cur.z, prof, true, 1.6)
 						then
-							bestJ = j
+							ops = ops + 2
+							if ops >= 4 then ops = 0; checkpoint() end
+							if Raycast.SightClear(map, a.x, a.y, a.z, cur.x, cur.y, cur.z, prof, true, 1.6) then
+								bestJ = j
+							end
 						end
 					end
 					if cur._snell then
@@ -966,6 +972,7 @@ function Funnel.Finalize(st, points, opts, job)
 	-- leaving open-ground bends free so Follow.Smooth & smooth 70-yd arrow lookahead stay calm.
 	local shore = (points.wet and points.wet > 0) and points[n] or nil
 	local map = st.map
+	local turnOps = 0
 	for i = 2, n - 1 do
 		local p0, p1, p2 = points[i - 1], points[i], points[i + 1]
 		if not p1.covered and not p1.detail and not p1.rideFrom and not p1.boarding
@@ -979,13 +986,22 @@ function Funnel.Finalize(st, points, opts, job)
 			if l1 > 0.5 and l2 > 0.5 then
 				local cosA = (v1x * v2x + v1y * v2y) / (l1 * l2)
 				if cosA < 0.5 then
+					turnOps = turnOps + 1
+					if turnOps >= 4 then turnOps = 0; checkpoint() end
 					local clear = Raycast and p0.z and p2.z and Raycast.Sight(map, p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, nil, true)
 					if not clear then
+						p1.terrainTurn = true
+					end
+				elseif cosA < 0.99 and p0.z and p2.z and abs(p2.z - p0.z) >= 0.15 * (l1 + l2) then
+					turnOps = turnOps + 1
+					if turnOps >= 4 then turnOps = 0; checkpoint() end
+					if Raycast and not Raycast.SightClear(map, p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, nil, true, 1.0) then
 						p1.terrainTurn = true
 					end
 				end
 			end
 		end
+		if (i % 32) == 0 then checkpoint() end
 	end
 
 	if job then
