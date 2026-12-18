@@ -609,10 +609,19 @@ local OBJECTIVE = {
 -- The quest text tokens a summary keeps: $B a line break (a space here),
 -- $N name, $C class, $R race, $G male:female;
 local function fill(s)
-	local name = UnitName and UnitName("player") or ""
-	local class = UnitClass and UnitClass("player") or ""
-	local race = UnitRace and UnitRace("player") or ""
-	local female = UnitSex and UnitSex("player") == 3
+	local R = ns.Compat and ns.Compat.Readable
+	local name = UnitName and UnitName("player")
+	if R then name = R(name) end
+	name = type(name) == "string" and name or ""
+	local class = UnitClass and UnitClass("player")
+	if R then class = R(class) end
+	class = type(class) == "string" and class or ""
+	local race = UnitRace and UnitRace("player")
+	if R then race = R(race) end
+	race = type(race) == "string" and race or ""
+	local sex = UnitSex and UnitSex("player")
+	if R then sex = R(sex) end
+	local female = sex == 3
 	s = gsub(gsub(s, "%s*%$[Bb]%s*", " "), "  +", " ")
 	s = gsub(s, "%$[Gg]%s*([^:;]*):([^;]*);", function(m, f) return female and f or m end)
 	s = gsub(s, "%$([NnCcRr])", function(t)
