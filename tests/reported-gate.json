@@ -2308,6 +2308,10 @@
 		"6706": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/class-skip.rs", "test": "skipping_a_way_choice_offers_undo_instead_of_guide_complete_and_names_the_way_6706" },
 			{ "node": "tests/engine-way.test.js", "test": "skipping the way choice and finishing the last shared step keeps the guide open as SkippedOut (#6706)" }
+		] },
+		"6748": { "tests": [
+			{ "cargo": "forge-writer", "target": "guide_fixes", "file": "rust/crates/forge-writer/tests/guide_fixes.rs", "test": "black_shield_venom_sacs_loop_over_the_lurker_camps_6748" },
+			{ "node": "tests/guides-reported-horde-30-60.test.js", "test": "Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall" }
 		] }
 	},
 	"seedDrift": {
