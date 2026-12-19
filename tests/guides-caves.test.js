@@ -107,6 +107,16 @@ const CASES = [
 		mouth: { map: 1424, x: 27.6, y: 59.6 }, // the mine's south-west mouth
 		tip: /inside the Azurelode Mine, below the hill: go in at its mouth/,
 	},
+	...[
+		(g) => g.t === 'collect' && g.item === 18719, // The Traitor's Heart, from Ulathek
+		(g) => g.t === 'buy' && g.item === 18687, // Xorothian Stardust, from Ur'dan
+	].map((target) => ({
+		// derylioN (#6834): resumed at Xorothian Stardust outside, the arrow pointed straight at Ur'dan, deep in Shadow Hold.
+		guide: 'forever/collectibles/mounts/neutral/warlock-dreadsteed.guide',
+		target,
+		mouth: { map: 1448, x: 35.41, y: 58.65 }, // the reporter's suggested entrance; the guide's potion goal is there
+		tip: /inside Shadow Hold/,
+	})),
 ];
 
 let data;
