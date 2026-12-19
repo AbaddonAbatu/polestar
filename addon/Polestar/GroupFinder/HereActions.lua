@@ -102,16 +102,36 @@ function Here.Invite(e, reply)
 	return true
 end
 
--- A whisper has no locale. Match one whole reply in any supported language.
--- False is a refusal, nil leaves the request alone.
-local REPLIES = {
-	YES = true, SURE = true, OK = true, INV = true, JA = true, OUI = true,
-	["SÍ"] = true, ["SÌ"] = true, SI = true, CLARO = true, SIM = true, ["ДА"] = true, EVET = true,
-	["네"] = true, ["예"] = true, ["是"] = true, ["是的"] = true, ["好"] = true, ["好的"] = true, ["可以"] = true,
-	NO = false, NEIN = false, NON = false, ["NÃO"] = false, NAO = false, ["НЕТ"] = false, HAYIR = false,
-	["아니요"] = false, ["아니오"] = false, ["아뇨"] = false,
-	["否"] = false, ["不"] = false, ["不是"] = false, ["不用"] = false, ["不要"] = false, ["不行"] = false,
-}
+-- A whisper has no locale. Index words once so their order doesn't matter.
+local words = {}
+local function addWords(kind, list)
+	for word in list:gmatch("%S+") do words[word] = kind end
+end
+addWords("yes", "YES SURE OK INV INVITE JA KLAR GERN GERNE OUI SÍ SÌ SI CLARO SIM ДА EVET 네 예 是 是的 好 好的 可以")
+addWords("no", "NO NEIN NON NÃO NAO НЕТ HAYIR 아니요 아니오 아뇨 否 不 不是 不用 不要 不行")
+addWords("extra", "ME PLS PLZ PLEASE THANKS THX TY BITTE DANKE GENRE STP MERCI POR FAVOR GRACIAS GRAZIE OBRIGADO OBRIGADA")
+addWords("extra", "СПАСИБО ПОЖАЛУЙСТА LÜTFEN TEŞEKKÜRLER 감사합니다 谢谢 謝謝")
+
+-- "ja, gerne" and "inv me pls" are clear. A question, an unknown word
+-- or a mix of yes and no leaves the decision to the player.
+local function answer(text)
+	if text:find("[\128-\255]") then
+		text = ns.P.Upper(text):gsub("İ", "I"):gsub("ı", "I") -- independent of the UI's Turkish casing
+		text = text:gsub("，", ","):gsub("。", "."):gsub("！", "!")
+	else text = text:upper() end
+	local result, count = nil, 0
+	for word in text:gmatch("[^%s,!.]+") do
+		local kind = words[word]
+		count = count + 1
+		if not kind or count > 4 then return end
+		if kind ~= "extra" then
+			if result and result ~= kind then return end
+			result = kind
+		end
+	end
+	return result
+end
+
 ns.RegisterEvent("CHAT_MSG_WHISPER", function(_, text, sender)
 	if not next(contacts) then return end
 	text, sender = ns.Readable(text), ns.Readable(sender)
@@ -120,13 +140,10 @@ ns.RegisterEvent("CHAT_MSG_WHISPER", function(_, text, sender)
 	local c = contacts[key]
 	if not c or ns.Now() >= c.untilAt then return end
 	if c.state ~= "asked" and c.state ~= "requested" and c.state ~= "queued" then return end
-	local word = text:match("^%s*(%S+)%s*$")
-	if not word then return end
-	-- Upper handles accents and Cyrillic. Accept either Turkish I regardless of our own UI.
-	local yes = REPLIES[ns.P.Upper(word):gsub("İ", "I"):gsub("ı", "I")]
-	if yes == false then
+	local reply = answer(text)
+	if reply == "no" then
 		c.state = "declined"
-	elseif yes and c.state == "asked" then
+	elseif reply == "yes" and c.state == "asked" then
 		c.state = "accepted"
 		if c.auto and Here.Invite(Here.Get(key), c) then return end
 	else return end

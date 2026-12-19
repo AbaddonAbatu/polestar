@@ -8585,7 +8585,7 @@ An active channel session still owns its own list of pending quests.
   be invited directly. Ask observes the message box and `hereOn` switches.
   Edit `hereMsg` under Group Finder > Messages > Players here.
 - **Replies.** `HereActions.lua` keeps a successful Ask for five minutes.
-  With `hereAutoInvite` enabled before asking (off by default), an exact
+  With `hereAutoInvite` enabled before asking (off by default), a clear
   yes from that character can trigger one invitation. The default whisper
   mentions answering in your language or typing `inv`. Custom text stays
   as written. A no ends the request, even if a later whisper says yes.
@@ -8601,17 +8601,20 @@ An active channel session still owns its own list of pending quests.
   No reply can accept an incoming invitation.
   Profile strings exclude both the message and the automatic invite setting.
 
-Whispers carry no client locale. Match the entire reply across the game's
-and Polestar's languages, regardless of the searcher's language filters.
-Ignore case and surrounding spaces. Punctuation, extra words and unknown
-replies leave the request alone. The table also covers Italian from the
-finder and Turkish from Polestar's interface.
+Whispers carry no client locale. Recognize up to four words across all
+supported languages, regardless of the searcher's language filters. Build
+the word index once. Each reply needs a clear yes or no. Ignore case and
+split on spaces, commas, periods and exclamation marks. Short additions
+like `please`, `me` or `danke` carry no decision on their own. This accepts
+`ja, gerne!`, `klar ja`, `inv me pls` and `nein danke` without listing phrases.
+Questions, conflicting answers and unknown words leave the request alone,
+so `ja?` and `yes, but later` cannot trigger an invitation.
 
 | Language | Accept | Decline |
 |---|---|---|
-| English | yes, sure, ok, inv | no |
+| English | yes, sure, ok, inv, invite | no |
 | French | oui | non |
-| German | ja | nein |
+| German | ja, klar, gern, gerne | nein |
 | Spanish | sí, si, claro | no |
 | Italian | sì, si | no |
 | Portuguese | sim | não, nao |

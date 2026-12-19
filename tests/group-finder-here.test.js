@@ -498,7 +498,7 @@ test('one place left reserves one invitation, then takes replies in order as roo
 
 test('a queued player can withdraw without losing the next reply', () => {
 	const [declined, invited] = run(LAST_SPOT + `
-	reply("Leo", "нет")
+	reply("Leo", "нет, спасибо!")
 	reply("Leo", "yes")
 	emit(H.State(H.Get("leo")))
 	stub.advance(61, 1)
@@ -544,7 +544,7 @@ test('delayed invitations never survive cancellation or a different quest', () =
 	assert.deepEqual(states, [1, 1, 1, 1, 1, 1]);
 });
 
-test('Players here understands exact yes and no replies across the game and addon languages', () => {
+test('Players here understands short yes and no replies across the game and addon languages', () => {
 	run(`
 	ns.Set("hereAutoInvite", true)
 	who = { player("Ana"), player("Bo") }
@@ -556,6 +556,9 @@ test('Players here understands exact yes and no replies across the game and addo
 		{ "네", "아니요" }, { "예", "아니오" }, { "是", "否" }, { "可以", "不用" },
 		{ "si", "nao" }, { "好", "不" }, { "好的", "不要" }, { "是的", "不是" },
 		{ "claro", "NÃO" }, { "ok", "아뇨" }, { "sure", "不行" }, { "inv", "hayir" },
+		{ "Ja, gerne!", "Nein, danke." }, { "klar ja", "no thanks" }, { "ja, genre", "non merci" },
+		{ "yes, please!", "no, gracias" }, { "inv me pls", "no grazie" }, { "bitte ja danke", "não, obrigado" },
+		{ "gerne", "hayır teşekkürler" }, { "네 감사합니다", "아니요 감사합니다" }, { "好，謝謝！", "不用，谢谢。" },
 	}) do
 		for _, e in ipairs(H.List()) do assert(H.Ask(e)) end
 		reply("Bo", pair[2])
@@ -579,7 +582,9 @@ test('a Turkish interface keeps foreign replies, custom messages and ambiguous w
 	ns.Set("hereMsg", "Grup?")
 	emit(H.AskText(H.Get("ana")))
 	for _, e in ipairs(H.List()) do assert(H.Ask(e)) end
-	for _, text in ipairs({ "?", "ja?", "sí pero no", "да нет", "好像不行", "1", "da", "y" }) do
+	for _, text in ipairs({ "?", "ja?", "sí pero no", "да нет", "好像不行", "1", "da", "y",
+		"ja, aber heute nicht", "ich hab ja schon eine Gruppe", "no inv", "don't invite me",
+		"bitte", "genre", "thanks!", "ja ja ja ja ja", "yes please?" }) do
 		reply("Eve", text)
 		assert(H.State(H.Get("eve")) == "asked", text)
 	end
@@ -595,7 +600,7 @@ test('a Turkish interface keeps foreign replies, custom messages and ambiguous w
 	assert.deepEqual(invites, ['Ana', 'Bo', 'Cy']);
 });
 
-test('opt-in replies require an exact yes from the asked player within five minutes and room in the group', () => {
+test('opt-in replies require a clear yes from the asked player within five minutes and room in the group', () => {
 	const [before, no, accepted, invited] = run(`
 	ns.Set("hereAutoInvite", true)
 	who = { player("Ana Smith"), player("Bo"), player("Cy"), player("Dan") }
