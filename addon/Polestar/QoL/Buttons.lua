@@ -1530,14 +1530,36 @@ local openQuests, openCount = {}, 0
 -- Polestar.QuestDB, which knows what each quest hands over. Any item class:
 -- Seeping Corruption's empty vials, out of the box it hands over, are
 -- consumables (#4109).
+-- The items the open quests' records hand over (itemID -> true, reused). HandsOver answers from these same
+-- records, so an item outside the set is handed over by none of the open quests. Returns the set and whether
+-- it holds anything; nil when the database cannot list the records (the caller then looks at every item).
+local handed = {}
+local function handedOverItems(QDB)
+	local record, F, Each = QDB.QuestRecord, QDB.F, QDB.Each
+	if not (record and F and F.ITEMS and Each) then return nil end
+	for k in pairs(handed) do handed[k] = nil end
+	local any = false
+	for i = 1, openCount do
+		local r = record(openQuests[i])
+		if r then
+			for _, id in Each(r[F.ITEMS]) do
+				handed[id] = true
+				any = true
+			end
+		end
+	end
+	return handed, any
+end
+
 local function bagQuestItem()
 	local QDB = ns.QuestDB
 	if openCount == 0 or not (QDB and QDB.IsLoaded and QDB.IsLoaded() and QDB.HandsOver) then return nil end
+	local set, any = handedOverItems(QDB)
+	if set and not any then return nil end
 	for bag = 0, Client.NumBags() do
 		for slot = 1, Client.NumSlots(bag) do
-			local info = Client.SlotInfo(bag, slot)
-			local id = info and info.itemID
-			if id and Client.ItemSpell(id) then
+			local id = Client.SlotID(bag, slot)
+			if id and (not set or set[id]) and Client.ItemSpell(id) then
 				for i = 1, openCount do
 					if QDB.HandsOver(openQuests[i], id) and offerable(openQuests[i], id) then return id end
 				end
