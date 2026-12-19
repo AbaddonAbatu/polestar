@@ -149,7 +149,8 @@ register({ tab = MESSAGES, section = L["Message box"],
 
 -- A message's text tooltip: the variables, then the line as it would be said now (with your quests, else an
 -- example quest).
-local VARS = L["{quests} shows the quest links.\n{progress} adds what is left, e.g. [The Defias Brotherhood] 4/12 Defias Pillager slain.\n{zone} shows your current zone.\nAn empty message is never sent."]
+local VARS = L["{quests}: the quest links.\n{progress}: the quest links with what is left, e.g. [The Defias Brotherhood] 4/12 Defias Pillager slain.\nEmpty: never sent."]
+	.. "\n" .. L["{zone} shows your current zone."]
 local function preview(text)
 	local live = GF.loaded and GF.PreviewText and GF.HasSampleQuests()
 	local said = live and GF.PreviewText(text) or example(text)
