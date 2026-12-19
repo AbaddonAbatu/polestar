@@ -194,7 +194,7 @@ for _, m in ipairs(MESSAGES_LIST) do
 	local tip = preview
 	if m.here then
 		controls[#controls + 1] = toggle("hereAutoInvite", L["Invite when they reply yes"],
-			L["Off by default. After you click Ask, invite solo players who reply yes, sure, ok, inv, sí, claro, oui or ja. If the last spot is taken, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."],
+			L["Off by default. After you click Ask, a solo player can reply with a one-word yes in a supported language or type inv for an invitation. A one-word no cancels the request. If the last spot is taken, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."],
 			{ disabled = function() return boxOff() or not ns.Get(key("hereOn")) end, wide = true })
 		tip = function(text) return preview(GF.loaded and GF.Private.Messages.HereText(text) or text) end
 	end

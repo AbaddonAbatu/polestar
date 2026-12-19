@@ -53,7 +53,7 @@ end
 -- Only the default line promises an automatic invitation. Leave edits intact.
 function Messages.HereText(text)
 	if ns.Get("hereAutoInvite") and text == Messages.Default("here") then
-		return text .. " Reply yes and I'll invite you."
+		return text .. " Reply yes in your language or type inv for an invite."
 	end
 	return text
 end

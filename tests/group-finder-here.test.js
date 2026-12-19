@@ -498,7 +498,7 @@ test('one place left reserves one invitation, then takes replies in order as roo
 
 test('a queued player can withdraw without losing the next reply', () => {
 	const [declined, invited] = run(LAST_SPOT + `
-	reply("Leo", "nein")
+	reply("Leo", "нет")
 	reply("Leo", "yes")
 	emit(H.State(H.Get("leo")))
 	stub.advance(61, 1)
@@ -544,22 +544,55 @@ test('delayed invitations never survive cancellation or a different quest', () =
 	assert.deepEqual(states, [1, 1, 1, 1, 1, 1]);
 });
 
-test('a German or French refusal ends the request even if a later whisper says yes', () => {
-	const [ana, bo, invites] = run(`
+test('Players here understands exact yes and no replies across the game and addon languages', () => {
+	run(`
 	ns.Set("hereAutoInvite", true)
 	who = { player("Ana"), player("Bo") }
 	H.Search()
 	results()
-	for _, e in ipairs(H.List()) do H.Ask(e) end
-	reply("Ana", "  NEIN ")
-	reply("Bo", "Non")
-	reply("Ana", "ja")
-	reply("Bo", "oui")
-	emit(H.State(H.List()[1]))
-	emit(H.State(H.List()[2]))
-	emit(#g.invited)
+	for i, pair in ipairs({
+		{ "Yes", "no" }, { "ja", "  NEIN " }, { "oui", "Non" }, { "SÍ", "no" },
+		{ "sì", "No" }, { "sim", "Não" }, { "Да", "нЕТ" }, { "evet", "hayır" },
+		{ "네", "아니요" }, { "예", "아니오" }, { "是", "否" }, { "可以", "不用" },
+		{ "si", "nao" }, { "好", "不" }, { "好的", "不要" }, { "是的", "不是" },
+		{ "claro", "NÃO" }, { "ok", "아뇨" }, { "sure", "不行" }, { "inv", "hayir" },
+	}) do
+		for _, e in ipairs(H.List()) do assert(H.Ask(e)) end
+		reply("Bo", pair[2])
+		reply("Bo", pair[1])
+		assert(H.State(H.Get("bo")) == "declined", pair[2])
+		reply("Ana", pair[1])
+		assert(#g.invited == i and g.invited[i] == "Ana", pair[1])
+		stub.advance(301, 301)
+	end
 `);
-	assert.deepEqual([ana, bo, invites], ['declined', 'declined', 0]);
+});
+
+test('a Turkish interface keeps foreign replies, custom messages and ambiguous whispers distinct', () => {
+	const [line, custom, invites] = run(`
+	Polestar.Names.Language = function() return "trTR" end
+	ns.Set("hereAutoInvite", true)
+	who = { player("Ana"), player("Bo"), player("Cy"), player("Dan"), player("Eve") }
+	H.Search()
+	results()
+	emit(H.AskText(H.Get("ana")))
+	ns.Set("hereMsg", "Grup?")
+	emit(H.AskText(H.Get("ana")))
+	for _, e in ipairs(H.List()) do assert(H.Ask(e)) end
+	for _, text in ipairs({ "?", "ja?", "sí pero no", "да нет", "好像不行", "1", "da", "y" }) do
+		reply("Eve", text)
+		assert(H.State(H.Get("eve")) == "asked", text)
+	end
+	reply("Ana", "oui")
+	reply("Bo", "sim")
+	reply("Cy", "inv")
+	reply("Dan", "HAYIR")
+	reply("Dan", "evet")
+	emit(g.invited)
+`);
+	assert.match(line, /reply yes in your language/i);
+	assert.equal(custom, 'Grup?');
+	assert.deepEqual(invites, ['Ana', 'Bo', 'Cy']);
 });
 
 test('opt-in replies require an exact yes from the asked player within five minutes and room in the group', () => {

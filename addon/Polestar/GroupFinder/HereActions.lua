@@ -102,8 +102,16 @@ function Here.Invite(e, reply)
 	return true
 end
 
--- Lua 5.1's lower() can leave an uppercase accented I unchanged.
-local YES = { yes = true, sure = true, ok = true, inv = true, ["sí"] = true, ["sÍ"] = true, claro = true, oui = true, ja = true }
+-- A whisper has no locale. Match one whole reply in any supported language.
+-- False is a refusal, nil leaves the request alone.
+local REPLIES = {
+	YES = true, SURE = true, OK = true, INV = true, JA = true, OUI = true,
+	["SÍ"] = true, ["SÌ"] = true, SI = true, CLARO = true, SIM = true, ["ДА"] = true, EVET = true,
+	["네"] = true, ["예"] = true, ["是"] = true, ["是的"] = true, ["好"] = true, ["好的"] = true, ["可以"] = true,
+	NO = false, NEIN = false, NON = false, ["NÃO"] = false, NAO = false, ["НЕТ"] = false, HAYIR = false,
+	["아니요"] = false, ["아니오"] = false, ["아뇨"] = false,
+	["否"] = false, ["不"] = false, ["不是"] = false, ["不用"] = false, ["不要"] = false, ["不行"] = false,
+}
 ns.RegisterEvent("CHAT_MSG_WHISPER", function(_, text, sender)
 	if not next(contacts) then return end
 	text, sender = ns.Readable(text), ns.Readable(sender)
@@ -111,11 +119,14 @@ ns.RegisterEvent("CHAT_MSG_WHISPER", function(_, text, sender)
 	local key = ns.NameKey(sender)
 	local c = contacts[key]
 	if not c or ns.Now() >= c.untilAt then return end
-	local reply = text:lower():match("^%s*(%S+)%s*$")
-	local declined = reply == "no" or reply == "nein" or reply == "non"
-	if declined and (c.state == "asked" or c.state == "requested" or c.state == "queued") then
+	if c.state ~= "asked" and c.state ~= "requested" and c.state ~= "queued" then return end
+	local word = text:match("^%s*(%S+)%s*$")
+	if not word then return end
+	-- Upper handles accents and Cyrillic. Accept either Turkish I regardless of our own UI.
+	local yes = REPLIES[ns.P.Upper(word):gsub("İ", "I"):gsub("ı", "I")]
+	if yes == false then
 		c.state = "declined"
-	elseif c.state == "asked" and YES[reply] then
+	elseif yes and c.state == "asked" then
 		c.state = "accepted"
 		if c.auto and Here.Invite(Here.Get(key), c) then return end
 	else return end

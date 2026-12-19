@@ -8586,9 +8586,9 @@ An active channel session still owns its own list of pending quests.
   Edit `hereMsg` under Group Finder > Messages > Players here.
 - **Replies.** `HereActions.lua` keeps a successful Ask for five minutes.
   With `hereAutoInvite` enabled before asking (off by default), an exact
-  yes, sure, ok, inv, sí, claro, oui or ja from that character can trigger
-  one invitation. An exact no, nein or non ends the request, even if a
-  later whisper says yes. Longer replies have no effect.
+  yes from that character can trigger one invitation. The default whisper
+  mentions answering in your language or typing `inv`. Custom text stays
+  as written. A no ends the request, even if a later whisper says yes.
   An invitation from this list holds one place until the player joins or
   the game's 60-second invitation window expires. Further opt-in replies
   wait in arrival order, within the original five minutes from Ask.
@@ -8600,6 +8600,25 @@ An active channel session still owns its own list of pending quests.
   list and player state first. Closing the list cancels automatic invitations.
   No reply can accept an incoming invitation.
   Profile strings exclude both the message and the automatic invite setting.
+
+Whispers carry no client locale. Match the entire reply across the game's
+and Polestar's languages, regardless of the searcher's language filters.
+Ignore case and surrounding spaces. Punctuation, extra words and unknown
+replies leave the request alone. The table also covers Italian from the
+finder and Turkish from Polestar's interface.
+
+| Language | Accept | Decline |
+|---|---|---|
+| English | yes, sure, ok, inv | no |
+| French | oui | non |
+| German | ja | nein |
+| Spanish | sí, si, claro | no |
+| Italian | sì, si | no |
+| Portuguese | sim | não, nao |
+| Russian | да | нет |
+| Turkish | evet | hayır, hayir |
+| Korean | 네, 예 | 아니요, 아니오, 아뇨 |
+| Chinese (simplified and traditional) | 是, 是的, 好, 好的, 可以 | 否, 不, 不是, 不用, 不要, 不行 |
 
 `tests/group-finder-here.test.js` exercises both event orders, the secure
 button, missing or delayed responses, name handling, paging, invite consent
