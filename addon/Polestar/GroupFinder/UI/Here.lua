@@ -8,7 +8,7 @@ local panel, occupied, window, status, prev, nextPage, again
 local rows, page, count = {}, 1, 6
 local states = {
 	asked = L["pending"], requested = L["requested"], accepted = L["accepted"],
-	declined = L["declined"], invited = L["invited"],
+	declined = L["declined"], invited = L["invited"], queued = L["waiting for room"],
 }
 
 local function row(parent, i)

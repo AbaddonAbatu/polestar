@@ -4,12 +4,13 @@
 local ns = select(2, ...).GroupFinder.Private
 local Here, Messages, Group = ns.Here, ns.Messages, ns.Group
 local WINDOW = 300
-local contacts = {}
+local contacts, pending, queue = {}, {}, {}
 
 local function remember(e, state, ids)
 	local key = e.key
-	local c = { state = state, quest = ids[1], auto = ns.Get("hereAutoInvite"), untilAt = ns.Now() + WINDOW }
+	local c = { key = key, state = state, quest = ids[1], auto = ns.Get("hereAutoInvite"), untilAt = ns.Now() + WINDOW }
 	contacts[key] = c
+	if state == "invited" then pending[c] = e.name end
 	ns.After(WINDOW, function()
 		if contacts[key] == c then
 			contacts[key] = nil
@@ -17,6 +18,7 @@ local function remember(e, state, ids)
 		end
 	end)
 	ns.Fire("HERE")
+	return c
 end
 
 function Here.State(e)
@@ -30,11 +32,20 @@ function Here.CanAsk(e)
 	return Group.CanAdd() and Messages.Template("here") ~= ""
 end
 
-function Here.CanInvite(e)
-	if not Here.Current(e) or e.size > 0 or Group.SelfBusy() or not Group.CanAdd() then return false end
+-- GetNumGroupMembers omits the solo player and unanswered invitations.
+local function room()
+	local size = math.max(1, Group.PartySize())
+	for _ in pairs(pending) do size = size + 1 end
+	return size < Group.MAX_PARTY
+end
+
+local function eligible(e)
+	if not Here.Current(e) or e.size > 0 or Group.SelfBusy() or not Group.CanInvite() then return false end
 	local state = Here.State(e)
 	return not state or state == "asked" or state == "accepted"
 end
+
+function Here.CanInvite(e) return eligible(e) and room() end
 
 -- Use the same expansion on hover and on click. A listed group can only
 -- be asked to invite us, never invited on a reply.
@@ -53,12 +64,40 @@ function Here.Ask(e)
 	return true
 end
 
-function Here.Invite(e, askedQuest)
-	if not Here.CanInvite(e) then return false end
+-- Only an opted-in reply can wait. Recheck the live row and the original
+-- quest on release. A failed invite stays manual, never retried on a timer.
+local function fill()
+	while queue[1] and room() do
+		local c = table.remove(queue, 1)
+		if c.state == "queued" and c.auto and contacts[c.key] == c and ns.Now() < c.untilAt then
+			c.state = "accepted"
+			Here.Invite(Here.Get(c.key), c)
+		end
+	end
+end
+
+function Here.Invite(e, reply)
+	if not eligible(e) then return false end
 	local ids = Here.Quests()
-	if not ids[1] or (askedQuest and ids[1] ~= askedQuest) or not ns.InviteUnit(e.name) then return false end
+	if not ids[1] or (reply and ids[1] ~= reply.quest) then return false end
+	if not room() then
+		if reply then
+			reply.state = "queued"
+			queue[#queue + 1] = reply
+		end
+		return false
+	end
+	if not ns.InviteUnit(e.name) then return false end
 	ns.Leave.NoteInvite(e.name, ids)
-	remember(e, "invited", ids)
+	local c = remember(e, "invited", ids)
+	-- Forever's PARTY_INVITE popup lasts 60 seconds. A roster update can
+	-- account for the player sooner, without parsing localized chat lines.
+	ns.After(60, function()
+		if not pending[c] then return end
+		pending[c] = nil
+		fill()
+		ns.Fire("HERE")
+	end)
 	return true
 end
 
@@ -70,29 +109,44 @@ ns.RegisterEvent("CHAT_MSG_WHISPER", function(_, text, sender)
 	if type(text) ~= "string" or type(sender) ~= "string" then return end
 	local key = ns.NameKey(sender)
 	local c = contacts[key]
-	if not c or (c.state ~= "asked" and c.state ~= "requested") or ns.Now() >= c.untilAt then return end
+	if not c or ns.Now() >= c.untilAt then return end
 	local reply = text:lower():match("^%s*(%S+)%s*$")
 	local declined = reply == "no" or reply == "nein" or reply == "non"
-	if not declined and not (c.state == "asked" and YES[reply]) then return end
-
-	-- A refresh may have replaced this row or found the player in a group.
-	-- Consume the reply once, even if the invitation has become impossible.
-	c.state = declined and "declined" or "accepted"
-	if c.state == "accepted" and c.auto and Here.Invite(Here.Get(key), c.quest) then return end
+	if declined and (c.state == "asked" or c.state == "requested" or c.state == "queued") then
+		c.state = "declined"
+	elseif c.state == "asked" and YES[reply] then
+		c.state = "accepted"
+		if c.auto and Here.Invite(Here.Get(key), c) then return end
+	else return end
 	ns.Fire("HERE")
 end)
 
 -- A player joining the party ends a pending request, even if they leave
 -- and reappear in another search within the five-minute window.
 function Here.Cancel(key)
-	if contacts[key] then contacts[key].auto = false end
+	local c = contacts[key]
+	if not c then return end
+	c.auto = false
+	if c.state == "queued" then c.state = "accepted" end
 end
 
 function Here.CancelInvites()
-	for _, c in pairs(contacts) do c.auto = false end
+	for key in pairs(contacts) do Here.Cancel(key) end
+	if queue[1] then wipe(queue) ns.Fire("HERE") end
 end
 
-local function clear() wipe(contacts) end
+ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
+	if not next(pending) and not queue[1] then return end
+	for c, name in pairs(pending) do
+		if ns.Matcher.InGroup(name) then pending[c] = nil end
+	end
+	if queue[1] and not Group.CanInvite() then Here.CancelInvites() else fill() end
+	ns.Fire("HERE")
+end)
+ns.RegisterEvent("GROUP_LEFT", Here.CancelInvites)
+ns.On("SELECTION", Here.CancelInvites)
+
+local function clear() wipe(contacts) wipe(queue) end
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", clear)
 ns.RegisterEvent("PLAYER_LEAVING_WORLD", clear)
 ns.On("ENABLED", function(on) if not on then clear() end end)

@@ -467,6 +467,70 @@ test('a failed whisper does not arm an automatic invitation', () => {
 	assert.equal(invites, 0);
 });
 
+const LAST_SPOT = `
+	ns.Set("hereAutoInvite", true)
+	for _, name in ipairs({ "Bo", "Dean", "Fay" }) do p.join(name) end
+	who = { player("Ana"), player("Leo"), player("Zoe") }
+	H.Search()
+	results()
+	for _, e in ipairs(H.List()) do H.Ask(e) end
+	reply("Zoe", "ja")
+	reply("Leo", "yes")
+	reply("Ana", "oui")
+`;
+
+test('one place left reserves one invitation, then takes replies in order as room opens', () => {
+	const [first, full, next, last] = run(LAST_SPOT + `
+	emit({ #g.invited, H.State(H.Get("leo")), H.CanInvite(H.Get("ana")) })
+	p.join("Zoe")
+	stub.advance(61, 1)
+	emit(#g.invited)
+	p.leave("Bo")
+	emit({ #g.invited, H.State(H.Get("leo")), H.State(H.Get("ana")) })
+	stub.advance(61, 1)
+	emit(g.invited)
+`);
+	assert.deepEqual(first, [1, 'queued', false]);
+	assert.equal(full, 1);
+	assert.deepEqual(next, [2, 'invited', 'queued']);
+	assert.deepEqual(last, ['Zoe', 'Leo', 'Ana']);
+});
+
+test('a queued player can withdraw without losing the next reply', () => {
+	const [declined, invited] = run(LAST_SPOT + `
+	reply("Leo", "nein")
+	reply("Leo", "yes")
+	emit(H.State(H.Get("leo")))
+	stub.advance(61, 1)
+	emit(g.invited)
+`);
+	assert.equal(declined, 'declined');
+	assert.deepEqual(invited, ['Zoe', 'Ana']);
+});
+
+test('delayed invitations never survive cancellation or a different quest', () => {
+	const states = run(`
+	for i = 1, 6 do
+		p.disband()
+		H.Clear()
+		ns.SetEnabled(false)
+		ns.SetEnabled(true)
+		ns.PolestarStepQuests = function() return { 7 } end
+		g.invited = {}
+		${LAST_SPOT}
+		if i == 1 then H.Clear()
+		elseif i == 2 then ns.Set("hereAutoInvite", false)
+		elseif i == 3 then ns.PolestarStepQuests = function() return {} end
+		elseif i == 4 then p.disband()
+		elseif i == 5 then ns.Comm.StopSearch()
+		else p.join("Zoe"); stub.advance(301, 1); p.leave("Bo") end
+		stub.advance(61, 1)
+		emit(#g.invited)
+	end
+`);
+	assert.deepEqual(states, [1, 1, 1, 1, 1, 1]);
+});
+
 test('a German or French refusal ends the request even if a later whisper says yes', () => {
 	const [ana, bo, invites] = run(`
 	ns.Set("hereAutoInvite", true)

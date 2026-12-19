@@ -8589,6 +8589,12 @@ An active channel session still owns its own list of pending quests.
   yes, sure, ok, inv, sí, claro, oui or ja from that character can trigger
   one invitation. An exact no, nein or non ends the request, even if a
   later whisper says yes. Longer replies have no effect.
+  An invitation from this list holds one place until the player joins or
+  the game's 60-second invitation window expires. Further opt-in replies
+  wait in arrival order, within the original five minutes from Ask.
+  A roster change or an expired invitation can free a place. A refusal
+  withdraws a waiting reply. Disbanding or changing the selected quest
+  cancels the wait. No one is removed from the group.
   Recheck the pending quest, current result, party, permissions, ignore
   list and player state first. Closing the list cancels automatic invitations.
   No reply can accept an incoming invitation.

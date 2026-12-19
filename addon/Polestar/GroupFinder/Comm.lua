@@ -168,6 +168,7 @@ end
 -- back at once.
 function Comm.StopSearch()
 	Channels.CancelSearch()
+	ns.Here.CancelInvites()
 	ns.searchOnly = nil
 	if not ns.Session.Active() then return end
 	Comm.Stop()
