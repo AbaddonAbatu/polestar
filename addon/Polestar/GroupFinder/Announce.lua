@@ -51,7 +51,7 @@ end
 local function findChannel(names)
 	if not GetChannelList then return nil end
 	local list = { GetChannelList() }
-	for i = 1, #list - 1 do
+	for i = 1, #list - 1, 3 do
 		local id, name = list[i], list[i + 1]
 		if type(id) == "number" and type(name) == "string" and list[i + 2] ~= true then
 			local n = normalize(name)

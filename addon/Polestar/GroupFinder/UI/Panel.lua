@@ -144,7 +144,7 @@ local function layoutMain(on)
 	widgets.warn:SetShown(broken)
 	if broken then
 		at(widgets.warn, y + 2)
-		y = y + 20
+		y = y + widgets.warn:GetStringHeight() + 6
 	end
 	-- In a group: a line says what you can do. Leader with room: the list
 	-- stays (invite more). Otherwise it folds to one button that opens it.
@@ -178,7 +178,7 @@ local function layoutMain(on)
 		if active then
 			emptyText = (asking or cd > 0) and searching or L["No one found yet. Players who search for your current quest later show up here."]
 		elseif #stepQuests == 0 then
-			emptyText = L["No quest to group for on your current step."]
+			emptyText = L["No quest to group for on your current step. Right-click an open quest in your quest log to find a group for it."]
 		elseif recent then
 			emptyText = L["No one found yet. Players who search for your current quest later show up here."]
 		else
@@ -186,7 +186,7 @@ local function layoutMain(on)
 		end
 		widgets.empty:SetText(emptyText)
 		at(widgets.empty, y + 4, PAD + 2)
-		y = y + 34
+		y = y + math.max(34, widgets.empty:GetStringHeight() + 8)
 	end
 	y = W.LayoutRows(panel, rows, found, y + 2, playerInfo)
 	return y + PAD - 2
@@ -352,7 +352,6 @@ local function build()
 	widgets.grip = grip
 	widgets.title = W.Title(panel, L["Group Finder"])
 	W.CloseButton(panel)
-	-- The cog, left of the close button.
 	-- The cog, left of the close button: Polestar's own glyph button, no frame.
 	widgets.gear = ns.P.Widgets.IconButton(panel, "gear", 20, L["Quick settings"], UI.ToggleSettings, 13)
 	widgets.gear:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -34, -8)
@@ -380,7 +379,7 @@ local function build()
 	W.Tip(widgets.leaveQuiet, L["Leave"], L["Leaves the group without a word."])
 	widgets.warn = (text("small", GameFontHighlightSmall, "LEFT"))
 	widgets.warn:SetWidth(WIDTH - 2 * PAD)
-	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The finder's channel is not working: type /polestar finder test to check it."] .. "|r")
+	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["Channel unavailable. Try Players here (magnifier) or /polestar finder test."] .. "|r")
 	widgets.forQuest = text("small", GameFontHighlightSmall, "LEFT")
 	widgets.forQuest:SetWordWrap(false)
 	widgets.groupNote = (text("small", GameFontHighlightSmall, "LEFT"))
@@ -392,10 +391,13 @@ local function build()
 
 	W.EverySecond(panel, UI.Refresh)
 	panel:SetScript("OnShow", function() UI.Place() UI.Refresh() end)
-	panel:SetScript("OnHide", function()
-		if not ns.Session.Active() then ns.searchOnly = nil end
-	end)
+	panel:SetScript("OnHide", function() ns.searchOnly = nil end)
 	panel:Hide()
+	ns.HereUI.Attach(panel, function(f)
+		return overlaps(f, panel) or (host and host:IsVisible() and overlaps(f, host))
+			or (LFGListFrame and LFGListFrame:IsVisible() and overlaps(f, LFGListFrame))
+			or (PolestarTargetButton and PolestarTargetButton:IsVisible() and overlaps(f, PolestarTargetButton))
+	end)
 	local T = W.Theme()
 	if T and T.OnChanged then pcall(T.OnChanged, UI.Refresh) end
 	UI.Dockable(panel)
@@ -437,7 +439,7 @@ ns.On("ENABLED", function(on)
 	if not on and ns.P.LiteMode and ns.P.LiteMode() then UI.Hide() end
 end)
 
-for _, msg in ipairs({ "PEERS", "CHANNELS", "SETTING", "ENABLED", "SEARCHED", "SEARCH_RETRY", "SESSION", "ANNOUNCED" }) do
+for _, msg in ipairs({ "PEERS", "CHANNELS", "SETTING", "ENABLED", "SELECTION", "SEARCHED", "SEARCH_RETRY", "SESSION", "ANNOUNCED" }) do
 	ns.On(msg, UI.Refresh)
 end
 

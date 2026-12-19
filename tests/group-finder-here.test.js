@@ -1,0 +1,471 @@
+'use strict';
+// Players here (#6840). The game delivers the two result sets independently.
+// The secure button runs a /who macro. No Lua call to SendWho can substitute for it.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { runAddon } = require('./helpers/lua');
+
+const SETUP = `
+w, p, g = stub.world, stub.party, stub.groupfinder
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.moveTo(1429, 48.5, 42.5)
+w.setZone("Elwynn Forest", "Northshire Abbey")
+w.setLevel(8)
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", required = 10 } }, "Kobold Camp Cleanup")
+GF = Polestar.GroupFinder
+ns = GF.Private
+H = ns.Here
+ns.PolestarStepQuests = function() return { 7 } end
+
+function player(name, level)
+	return { fullName = name, level = level or 8, filename = "MAGE", area = "Northshire Abbey" }
+end
+who, routed, sends = { player("Ana") }, false, 0
+C_FriendList = {
+	GetNumWhoResults = function() return #who, #who end,
+	GetWhoInfo = function(i) return who[i] end,
+	GetWhoToUi = function() return routed end,
+	SetWhoToUi = function(on) routed = on end,
+	SendWho = function() sends = sends + 1 end,
+}
+searches, listings = {}, {}
+C_LFGList = {
+	GetAvailableCategories = function() return { 3 } end,
+	GetAvailableActivities = function() return { 12, 14 } end,
+	GetActivityInfoTable = function(id) return { fullName = id == 12 and "Westfall" or "Elwynn Forest" } end,
+	Search = function(cat, _, _, _, _, _, ids) table.insert(searches, { cat, ids }) end,
+	GetSearchResults = function()
+		local ids = {}
+		for i in ipairs(listings) do ids[i] = i end
+		return #ids, ids
+	end,
+	GetSearchResultInfo = function(i) return listings[i] end,
+}
+function results()
+	stub.fire("WHO_LIST_UPDATE")
+	stub.fire("LFG_LIST_SEARCH_RESULTS_RECEIVED")
+	stub.advance(0.1)
+end
+function reply(name, text) stub.fire("CHAT_MSG_WHISPER", text, name .. "-TestRealm") end
+function clickSearch()
+	local button, ran = ns.UI.HereButton(), {}
+	button.secure = button.template:find("SecureActionButtonTemplate") ~= nil -- use secure delivery in stub.mouseClick
+	stub.mouseClick(button, ran)
+	return ran
+end
+stub.advance(8)
+`;
+
+function run(script) {
+	return runAddon({
+		stubs: ['stub_world.lua', 'stub_party.lua', 'stub_groupfinder.lua'],
+		addons: ['Polestar'], login: true, script: `${SETUP}\n${script}`,
+	}).emitted;
+}
+
+test('one click searches the zone despite a failed channel join and keeps the selected quest', () => {
+	const [before, quests, actions, cooldown, combat, searches, traffic] = run(`
+	ns.PolestarStepQuests = function() return {} end
+	ns.SetEnabled(false)
+	JoinTemporaryChannel = function() end
+	ns.SetEnabled(true)
+	GF.FindFor(7)
+	stub.advance(8)
+	results() -- unrelated searches made by hand
+	emit({ #searches, #H.List(), routed })
+	emit(H.Quests())
+	stub.cvars.ActionButtonUseKeyDown = "1"
+	emit(clickSearch())
+	results()
+	stub.advance(14)
+	emit(#clickSearch())
+	stub.advance(1)
+	stub.inCombat = true
+	emit(#clickSearch())
+	emit(searches)
+	emit({ sends, #p.sent, #p.chat, #g.invited })
+`);
+	assert.deepEqual(before, [0, 0, false]);
+	assert.deepEqual(quests, [7]);
+	assert.deepEqual(actions, [['macro', '/who z-"Elwynn Forest"']]);
+	assert.equal(cooldown, 0);
+	assert.equal(combat, 0);
+	assert.deepEqual(searches, [[3, [14]]]);
+	assert.deepEqual(traffic, [0, 0, 0, 0]);
+});
+
+test('a quote or newline in the zone cannot become a macro', () => {
+	const actions = run(`
+	GF.Show()
+	for _, name in ipairs({ 'Elwynn "Forest"', "Elwynn\\nForest" }) do
+		w.setZone(name)
+		emit(#clickSearch())
+		stub.advance(16)
+	end
+`);
+	assert.deepEqual(actions, [0, 0]);
+});
+
+test('merge zone listings and /who, exclude self and party with surnames, rank by listing, eligibility and level', () => {
+	const [names, group, low] = run(`
+	p.join("Bo", nil, "Smith")
+	Polestar.QuestDB.QuestRecord = function() return { [Polestar.QuestDB.F.MIN] = 7 } end
+	who = { player("Bo Smith"), player("Testchar Doe"), player("Cy", 6), player("Dan", 12), player("Eve"), player("Ana", 10) }
+	listings = {
+		{ leaderName = "Ana-TestRealm", numMembers = 3, activityIDs = { 14 } },
+		{ leaderName = "West", numMembers = 1, activityID = 12 },
+		{ leaderName = "Gone", numMembers = 1, activityID = 14, isDelisted = true },
+	}
+	H.Search()
+	stub.fire("LFG_LIST_SEARCH_RESULTS_RECEIVED")
+	stub.fire("WHO_LIST_UPDATE")
+	stub.advance(0.1)
+	local list, names = H.List(), {}
+	for i, e in ipairs(list) do names[i] = ns.ShortName(e.name) end
+	emit(names)
+	emit({ list[1].listed, list[1].size, list[1].level, list[1].class })
+	emit(list[#list].low)
+`);
+	assert.deepEqual(names, ['Ana', 'Eve', 'Dan', 'Cy']);
+	assert.deepEqual(group, [true, 3, 10, 'MAGE']);
+	assert.equal(low, 7);
+});
+
+test('Who routing and the original frame subscriptions recover on reply, timeout and disable', () => {
+	const states = run(`
+	C_LFGList = nil
+	local event = "WHO_LIST_UPDATE"
+	WhoFrame, FriendsFrame, LFGWhoListFrame = CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame")
+	for _, frame in ipairs({ WhoFrame, FriendsFrame, LFGWhoListFrame }) do frame:Hide() end
+	WhoFrame:RegisterEvent(event)
+	LFGWhoListFrame:RegisterEvent(event)
+	local function state()
+		emit({ routed, WhoFrame:IsEventRegistered(event), FriendsFrame:IsEventRegistered(event),
+			LFGWhoListFrame:IsEventRegistered(event), H.Searching(), #H.List() })
+	end
+	H.Search()
+	state()
+	results()
+	state()
+	stub.advance(15)
+	H.Search()
+	state()
+	stub.advance(16)
+	results() -- late
+	state()
+	routed = true -- another addon had already set the route
+	H.Search()
+	ns.SetEnabled(false)
+	results()
+	state()
+`);
+	const waiting = [true, false, false, false, true, 0];
+	const idle = [false, true, false, true, false];
+	assert.deepEqual(states, [waiting, [...idle, 1], waiting, [...idle, 0], [true, true, false, true, false, 0]]);
+});
+
+test('a zone change cancels pending results and restores /who', () => {
+	const [state] = run(`
+	listings = { { leaderName = "Ana", activityID = 14, numMembers = 1 } }
+	H.Search()
+	w.setZone("Westfall")
+	results()
+	emit({ routed, H.Searching(), #H.List() })
+`);
+	assert.deepEqual(state, [false, false, 0]);
+});
+
+test('opening Who before or during a request keeps the player’s search private', () => {
+	const [macro, routing, found, restored] = run(`
+	WhoFrame = CreateFrame("Frame")
+	WhoFrame:RegisterEvent("WHO_LIST_UPDATE")
+	WhoFrame:Show()
+	emit(H.Search())
+	emit({ routed, WhoFrame:IsEventRegistered("WHO_LIST_UPDATE") })
+	results()
+	emit(#H.List())
+	WhoFrame:Hide()
+	stub.advance(15)
+	H.Search()
+	WhoFrame:Show()
+	results()
+	emit({ #H.List(), routed, WhoFrame:IsEventRegistered("WHO_LIST_UPDATE") })
+`);
+	assert.equal(macro, null);
+	assert.deepEqual(routing, [false, true]);
+	assert.equal(found, 0);
+	assert.deepEqual(restored, [0, false, true]);
+});
+
+test('a group listed through LFG alone can only be asked to invite', () => {
+	const [macro, name, line, invites] = run(`
+	C_FriendList = nil
+	ns.Set("hereAutoInvite", true)
+	C_LFGList.GetSearchResults = nil
+	C_LFGList.GetFilteredSearchResults = function() return { 1 } end
+	listings = { { leaderName = "Ana", activityID = 14, numMembers = 2 } }
+	emit(H.Search())
+	results()
+	local e = H.List()[1]
+	emit(e.name)
+	H.Invite(e)
+	H.Ask(e)
+	emit(p.chat[1].text)
+	reply("Ana", "yes")
+	emit(#g.invited)
+`);
+	assert.equal(macro, null);
+	assert.equal(name, 'Ana');
+	assert.match(line, /invite me/i);
+	assert.equal(invites, 0);
+});
+
+test('a solo invitation waits for listings and needs permission, room and a player outside the party', () => {
+	const [blocked, invited] = run(`
+	who = { player("Ana"), player("Bo") }
+	H.Search()
+	stub.fire("WHO_LIST_UPDATE")
+	H.Invite(H.List()[1]) -- still waiting to find out if this player leads a group
+	stub.fire("LFG_LIST_SEARCH_RESULTS_RECEIVED")
+	local a, b = unpack(H.List())
+	p.join(b.name)
+	H.Invite(b)
+	C_PartyInfo.CanInvite = function() return false end
+	H.Invite(a)
+	C_PartyInfo.CanInvite = function() return true end
+	for _, name in ipairs({ "Cy", "Dan", "Eve" }) do p.join(name) end
+	H.Invite(a)
+	emit(#g.invited)
+	p.leave("Eve")
+	H.Invite(a)
+	H.Invite(a)
+	emit(g.invited)
+`);
+	assert.equal(blocked, 0);
+	assert.deepEqual(invited, ['Ana']);
+});
+
+test('Ask on page two whispers the preview once across searches and never auto-invites by default', () => {
+	const [preview, chat, target, invites] = run(`
+	local send = C_ChatInfo.SendChatMessage
+	C_ChatInfo.SendChatMessage = function(text, kind, lang, name) target = name; send(text, kind, lang, name) end
+	who = { player("Ana"), player("Bo"), player("Cy"), player("Dan"), player("Eve"), player("Fay"), player("Gia") }
+	GF.Show()
+	clickSearch()
+	results()
+	local first, nextPage
+	for _, child in ipairs({ PSGroupFinderHere:GetChildren() }) do
+		if child.entry and not first then first = child end
+		if child:GetText() == ">" then nextPage = child end
+	end
+	stub.mouseClick(nextPage, {})
+	emit(first.whisper.psTip())
+	stub.mouseClick(first.whisper, {})
+	stub.mouseClick(first.whisper, {})
+	stub.advance(15)
+	clickSearch()
+	results()
+	H.Ask(H.List()[7])
+	reply("Gia", "yes")
+	emit(p.chat)
+	emit(target)
+	emit(#g.invited)
+`);
+	assert.match(preview, /\|Hquest:7:/);
+	assert.match(preview, /Elwynn Forest/);
+	assert.doesNotMatch(preview, /reply yes/i);
+	assert.deepEqual(chat.map(c => [c.chatType, c.text]), [['WHISPER', preview]]);
+	assert.equal(target, 'Gia');
+	assert.equal(invites, 0);
+});
+
+test('the selected quest survives an unanswered channel search while choosing whom to ask', () => {
+	const [active, ended, line] = run(`
+	w.accept(33, { { text = "Pelts: 0/8", required = 8 } }, "Wolves Across the Border")
+	GF.FindFor(33)
+	emit(ns.Session.Active())
+	H.Search()
+	results()
+	stub.advance(11)
+	emit(not ns.Session.Active())
+	H.Ask(H.List()[1])
+	emit(p.chat[1].text)
+`);
+	assert.ok(active && ended);
+	assert.match(line, /\|Hquest:33:/);
+	assert.doesNotMatch(line, /\|Hquest:7:/);
+});
+
+test('a failed whisper does not arm an automatic invitation', () => {
+	const [asked, invites] = run(`
+	ns.Set("hereAutoInvite", true)
+	C_ChatInfo.SendChatMessage = function() return false end
+	H.Search()
+	results()
+	emit(H.Ask(H.List()[1]))
+	reply("Ana", "yes")
+	emit(#g.invited)
+`);
+	assert.equal(asked, false);
+	assert.equal(invites, 0);
+});
+
+test('opt-in replies require an exact yes from the asked player within five minutes and room in the group', () => {
+	const [before, no, accepted, invited] = run(`
+	ns.Set("hereAutoInvite", true)
+	who = { player("Ana Smith"), player("Bo"), player("Cy"), player("Dan") }
+	H.Search()
+	results()
+	local byName = {}
+	for _, e in ipairs(H.List()) do byName[e.name] = e; H.Ask(e) end
+	reply("Ana Jones", "yes")
+	stub.fire("CHAT_MSG_WHISPER", "yes", "Ana Smith-OtherRealm")
+	reply("Ana Smith", "sure, but later")
+	reply("Bo", "no")
+	reply("Bo", "yes")
+	emit(#g.invited)
+	emit(H.State(byName.Bo))
+	reply("Ana Smith", "ja")
+	emit(#g.invited)
+	reply("Ana Smith", "yes")
+	p.join("Eve")
+	C_PartyInfo.CanInvite = function() return false end
+	reply("Cy", "oui")
+	p.disband()
+	stub.advance(301, 1)
+	reply("Dan", "yes")
+	emit(g.invited)
+`);
+	assert.equal(before, 0);
+	assert.equal(no, 'declined');
+	assert.equal(accepted, 1);
+	assert.deepEqual(invited, ['Ana Smith']);
+});
+
+test('joining with a surname removes the result and ends consent even after leaving and searching again', () => {
+	const [found, member, invited] = run(`
+	ns.Set("hereAutoInvite", true)
+	p.join("Bo Stone")
+	who = { player("Bo Stone"), player("Ana Smith") }
+	H.Search()
+	results()
+	emit(#H.List())
+	H.Ask(H.List()[1])
+	p.join("Ana", nil, "Smith")
+	emit(ns.Matcher.InGroup("Ana Smith"))
+	p.disband()
+	stub.advance(15)
+	H.Search()
+	results()
+	reply("Ana Smith", "yes")
+	emit(#g.invited)
+`);
+	assert.equal(found, 1);
+	assert.equal(member, true);
+	assert.equal(invited, 0);
+});
+
+test('a protected Who frame cannot leave routing stuck, even if it rejects a subscription change', () => {
+	const [idle, routed, listening] = run(`
+	WhoFrame = CreateFrame("Frame")
+	WhoFrame:Hide()
+	WhoFrame:RegisterEvent("WHO_LIST_UPDATE")
+	WhoFrame.UnregisterEvent = function() error("protected") end
+	pcall(H.Search)
+	stub.advance(16)
+	emit(not H.Searching())
+	emit(routed)
+	emit(WhoFrame:IsEventRegistered("WHO_LIST_UPDATE"))
+`);
+	assert.equal(idle, true);
+	assert.equal(routed, false);
+	assert.equal(listening, true);
+});
+
+test('50 players reuse six rows and a cached zone activity, with no background queries or idle sorts', () => {
+	const [first, idle, second] = run(`
+	local scans, sorts, reads = 0, 0, 0
+	local activities, sort, read = C_LFGList.GetAvailableActivities, table.sort, C_FriendList.GetWhoInfo
+	C_LFGList.GetAvailableActivities = function(...) scans = scans + 1; return activities(...) end
+	C_FriendList.GetWhoInfo = function(...) reads = reads + 1; return read(...) end
+	table.sort = function(t, ...)
+		if t == H.List() then sorts = sorts + 1 end
+		return sort(t, ...)
+	end
+	for i = 1, 50 do who[i] = player("Test" .. i, 5 + i) end
+	GF.Show()
+	local function state()
+		local rows = 0
+		for _, child in ipairs({ PSGroupFinderHere:GetChildren() }) do
+			if child.whisper then rows = rows + 1 end
+		end
+		emit({ #H.List(), rows, #searches, scans, reads, sorts })
+	end
+	clickSearch()
+	results()
+	state()
+	stub.advance(30, 1)
+	state()
+	clickSearch()
+	results()
+	state()
+`);
+	assert.deepEqual(first.slice(0, 5), [50, 6, 1, 1, 50]);
+	assert.equal(first[5], 1);
+	assert.deepEqual(idle, first);
+	assert.deepEqual(second.slice(0, 5), [50, 6, 2, 1, 100]);
+});
+
+test('changing the selected quest during cooldown refreshes the level hint and cancels an older invite', () => {
+	const [before, after, invited] = run(`
+	w.accept(33, { { text = "Pelts: 0/8", required = 8 } }, "Wolves Across the Border")
+	Polestar.QuestDB.QuestRecord = function(id) return { [Polestar.QuestDB.F.MIN] = id == 33 and 9 or 2 } end
+	ns.Set("hereAutoInvite", true)
+	GF.FindFor(33)
+	clickSearch()
+	results()
+	local e = H.List()[1]
+	emit(e.low)
+	H.Ask(e)
+	GF.FindFor(7)
+	emit({ H.Quests()[1], e.low == nil })
+	reply("Ana", "yes")
+	emit(#g.invited)
+`);
+	assert.equal(before, 9);
+	assert.deepEqual(after, [7, true]);
+	assert.equal(invited, 0);
+});
+
+test('closing the panel cancels both outstanding searches and releases the Who list', () => {
+	const [closed, stale] = run(`
+	GF.Show()
+	clickSearch()
+	GF.Hide()
+	emit({ PSGroupFinderHere:IsShown(), H.Searching(), routed })
+	results()
+	emit(#H.List())
+`);
+	assert.deepEqual(closed, [false, false, false]);
+	assert.equal(stale, 0);
+});
+
+test('closing Players here cancels consent without letting a new search repeat the whisper', () => {
+	const [whispers, invites] = run(`
+	ns.Set("hereAutoInvite", true)
+	GF.Show()
+	clickSearch()
+	results()
+	H.Ask(H.List()[1])
+	PSGroupFinderHere:Hide()
+	stub.advance(15)
+	clickSearch()
+	results()
+	H.Ask(H.List()[1])
+	reply("Ana", "yes")
+	emit(#p.chat)
+	emit(#g.invited)
+`);
+	assert.equal(whispers, 1);
+	assert.equal(invites, 0);
+});

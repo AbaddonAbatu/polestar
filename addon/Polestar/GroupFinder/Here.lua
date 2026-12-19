@@ -1,0 +1,241 @@
+-- Players here (#6840). A click starts two independent, one-shot queries.
+-- These are potential contacts, never quest matches or auto-group peers.
+local ns = select(2, ...).GroupFinder.Private
+local P, read = ns.P, ns.Readable
+local Here = {}
+ns.Here = Here
+
+local GAP, TIMEOUT = 15, 8
+local last, zone, activity, who, answered = -math.huge
+local rows, players = {}, {}
+
+function Here.List() return rows end
+function Here.Answered() return answered end
+function Here.Get(key) return players[key] end
+function Here.Searching() return who ~= nil or activity ~= nil end
+function Here.Cooldown() return math.max(0, GAP - (ns.Now() - last)) end
+
+function Here.Zone()
+	local name = read(GetRealZoneText and GetRealZoneText()) or P.Compat.GetZoneText()
+	if name and name ~= "" then return name end
+	return read(P.Compat.GetMapName(P.Compat.GetUnitZone("player")))
+end
+
+function Here.Quests()
+	local ids = ns.Announce.Quests()
+	for i = #ids, 1, -1 do
+		if not ns.Quests.Pending(ids[i]) then table.remove(ids, i) end
+	end
+	return ids
+end
+
+-- Forever's /who includes the surname, UnitName can give just the first
+-- name. Use that comparison only for exclusion, never to address a player.
+local function excluded(name)
+	local first = name:match("^(%S+) ")
+	return P.Compat.SenderIsMe(name) or (first and P.Compat.SenderIsMe(first))
+		or (ns.InGroup() and ns.Matcher.InGroup(name)) or ns.Comm.Ignored(name)
+end
+
+function Here.Current(e)
+	return e and players[e.key] == e and (e.listed or not activity)
+		and ns.Get("enabled") and zone == Here.Zone() and not excluded(e.name)
+end
+
+local function add(name, level, class, members)
+	name = read(name)
+	if type(name) ~= "string" or name == "" then return end
+	local key = ns.NameKey(name)
+	local e = players[key]
+	if not e then
+		if excluded(name) then return end
+		e = { name = name, key = key, size = 0, listed = false }
+		players[key], rows[#rows + 1] = e, e
+	end
+	if members then
+		e.listed = true
+		e.size = members > 1 and members or 0
+	end
+	e.level = read(level) or e.level
+	e.class = read(class) or e.class
+end
+
+-- Sort on new results or a quest/level change. Read the packed minimum
+-- directly, without building quest objects or scanning on each repaint.
+local rankedQuest, rankedLevel
+function Here.Rank(id, changed)
+	if #rows == 0 then return end
+	local me = read(UnitLevel("player")) or 0
+	if not changed and rankedQuest == id and rankedLevel == me then return end
+	rankedQuest, rankedLevel = id, me
+	local q = id and P.QuestDB.QuestRecord(id)
+	local need = q and q[P.QuestDB.F.MIN]
+	for _, e in ipairs(rows) do
+		e.low = need and e.level and e.level < need and need or nil
+		e.distance = e.level and math.abs(e.level - me) or math.huge
+	end
+	table.sort(rows, function(a, b)
+		if a.listed ~= b.listed then return a.listed end
+		if a.low ~= b.low then return not a.low end
+		if a.distance ~= b.distance then return a.distance < b.distance end
+		return a.key < b.key
+	end)
+end
+
+local function publish(changed)
+	answered = true
+	if changed then Here.Rank(Here.Quests()[1], true) end
+	ns.Fire("HERE")
+end
+
+-- Clients differ in which listing APIs they expose. A missing activity
+-- or unavailable listing service must leave the /who search usable.
+local function query(fn, ...)
+	if fn then
+		local ok, a, b = pcall(fn, ...)
+		if ok then return read(a), read(b) end
+	end
+end
+
+local cachedZone, category, cachedID
+local function listings(api)
+	if not (api and api.Search) then return end
+	if cachedZone ~= zone then
+		for _, cat in ipairs(query(api.GetAvailableCategories) or {}) do
+			for _, id in ipairs(query(api.GetAvailableActivities, cat) or {}) do
+				local info = query(api.GetActivityInfoTable, id)
+				if info and (read(info.fullName) == zone or read(info.shortName) == zone) then
+					cachedZone, category, cachedID = zone, cat, id
+					break
+				end
+			end
+			if cachedZone == zone then break end
+		end
+	end
+	if cachedZone ~= zone then return end
+	local ok, sent = pcall(api.Search, category, 0, 0, nil, false, nil, { cachedID })
+	if ok and sent ~= false then return cachedID end
+end
+
+local function matches(info, wanted)
+	if read(info.activityID) == wanted then return true end
+	for _, id in ipairs(read(info.activityIDs) or {}) do
+		if read(id) == wanted then return true end
+	end
+end
+
+ns.RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
+	if not activity then return end
+	local wanted, api = activity, C_LFGList
+	activity = nil
+	if zone ~= Here.Zone() then Here.Clear() return end
+	local count, ids = query(api.GetSearchResults or api.GetFilteredSearchResults)
+	ids = ids or (type(count) == "table" and count) or {}
+	for _, id in ipairs(ids) do
+		local info = query(api.GetSearchResultInfo, id)
+		if info and not read(info.isDelisted) and matches(info, wanted) then
+			local p = query(api.GetSearchResultPlayerInfo, id, 1) or query(api.GetSearchResultLeaderInfo, id)
+			add(info.leaderName, p and p.level, p and p.classFilename, read(info.numMembers) or 1)
+		end
+	end
+	publish(#ids > 0)
+end)
+
+ns.RegisterEvent("LFG_LIST_SEARCH_FAILED", function()
+	if activity then activity = nil ns.Fire("HERE") end
+end)
+
+-- Route just this /who to the UI without opening Blizzard's Who list.
+-- Only suspend frames that actually subscribed, and never take over an
+-- open Who list. Restore after delivery, including on timeout or close.
+local WHO, watched = "WHO_LIST_UPDATE"
+local function restore(op)
+	for _, frame in ipairs(op) do pcall(frame.RegisterEvent, frame, WHO) end
+	if op.api.SetWhoToUi then pcall(op.api.SetWhoToUi, op.route) end
+end
+
+local function cancelWho()
+	if not who then return end
+	local op = who
+	who = nil
+	restore(op)
+end
+
+local function prepareWho(api)
+	if not (api and api.GetNumWhoResults and api.GetWhoInfo) or (WhoFrame and WhoFrame:IsVisible()) then return end
+	if zone:find('[%c"]') then return end
+	if WhoFrame and WhoFrame ~= watched then
+		watched = WhoFrame
+		watched:HookScript("OnShow", function()
+			if who then cancelWho() ns.Fire("HERE") end
+		end)
+	end
+	who = { api = api, route = query(api.GetWhoToUi) or false }
+	if api.SetWhoToUi then pcall(api.SetWhoToUi, true) end
+	for _, key in ipairs({ "FriendsFrame", "WhoFrame", "LFGWhoListFrame" }) do
+		local f = _G[key]
+		if f and query(f.IsEventRegistered, f, WHO) and pcall(f.UnregisterEvent, f, WHO) then
+			who[#who + 1] = f
+		end
+	end
+	return '/who z-"' .. zone .. '"'
+end
+
+ns.RegisterEvent(WHO, function()
+	if not who then return end
+	if zone ~= Here.Zone() then Here.Clear() return end
+	local op, api = who, who.api
+	who = nil
+	ns.After(0, function() restore(op) end)
+	if WhoFrame and WhoFrame:IsVisible() then ns.Fire("HERE") return end
+	-- The server already filtered by zone. The area's name can be a subzone.
+	local count = query(api.GetNumWhoResults) or 0
+	for i = 1, count do
+		local p = query(api.GetWhoInfo, i)
+		if p then add(p.fullName, p.level, p.filename) end
+	end
+	publish(count > 0)
+end)
+
+local function finish()
+	cancelWho()
+	activity = nil
+	ns.Fire("HERE")
+end
+
+-- PreClick only. Forever blocks SendWho, including inside a click handler.
+function Here.Search()
+	if not ns.Get("enabled") or ns.Group.SelfBusy() or Here.Cooldown() > 0 then return end
+	local name = Here.Zone()
+	if not name or name == "" then return end
+	last, zone, rows, players, answered = ns.Now(), name, {}, {}, false
+	activity = listings(C_LFGList)
+	local macro = prepareWho(C_FriendList)
+	local request = rows
+	ns.After(TIMEOUT, function() if rows == request and Here.Searching() then finish() end end)
+	ns.Fire("HERE")
+	return macro
+end
+
+function Here.Clear()
+	if not zone then return end
+	Here.CancelInvites()
+	zone, rows, players, answered = nil, {}, {}, nil
+	finish()
+end
+
+ns.On("ENABLED", function(on) if not on then Here.Clear() end end)
+ns.RegisterEvent("PLAYER_LEAVING_WORLD", Here.Clear)
+ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() if zone and zone ~= Here.Zone() then Here.Clear() end end)
+ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
+	if #rows == 0 then return end
+	for i = #rows, 1, -1 do
+		local e = rows[i]
+		if excluded(e.name) then
+			Here.Cancel(e.key)
+			players[e.key] = nil
+			table.remove(rows, i)
+		end
+	end
+	ns.Fire("HERE")
+end)

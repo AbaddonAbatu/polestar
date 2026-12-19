@@ -53,11 +53,9 @@ end
 function Comm.Search(only, afterJoin)
 	local why = blocked()
 	if why then ns.Print(why) return false end
-	local wait = Comm.SearchCooldown()
-	if wait > 0 then ns.Debug(L["Wait %d s before searching again."], math.ceil(wait)) return false end
 	local quests
 	if only then
-		quests = ((ns.Quests.Has(only) or ns.Quests.PreAccept(only)) and ns.Quests.Pending(only))
+		quests = ns.Quests.Pending(only)
 			and { { id = only, kind = ns.Quests.Kind(only) or "k" } } or {}
 	else
 		quests = ns.Quests.Relevant()
@@ -66,9 +64,19 @@ function Comm.Search(only, afterJoin)
 		ns.Print(only and L["That quest is not open in your quest log."] or L["No quest to group for on your current step."])
 		return false
 	end
-	-- The panel and Announce also work without a channel. Keep the requested
-	-- quest while waiting for a join, even if the server never answers.
-	ns.searchOnly = only
+	-- A click selects the quest for the panel even when the channel is
+	-- unavailable. A delayed join must never restore an old selection.
+	if not afterJoin then
+		local previous = ns.searchOnly
+		ns.searchOnly = ns.UI.IsShown() and only or nil
+		if only and ns.Session.Active() and not ns.Session.Has(only) then
+			Comm.Stop()
+			ns.Session.Stop("changed")
+		end
+		if previous ~= ns.searchOnly then ns.Fire("SELECTION") end
+	end
+	local wait = Comm.SearchCooldown()
+	if wait > 0 then ns.Debug(L["Wait %d s before searching again."], math.ceil(wait)) return false end
 	if not afterJoin and Channels.WaitForJoin("search", function() Comm.Search(only, true) end) then return false end
 	local text, count = Protocol.Search(quests)
 	local sentOn = Channels.SendPublic(text)
@@ -177,10 +185,10 @@ end
 
 local ACCEPTED = { CHANNEL = true, WHISPER = true }
 
-local function ignored(sender)
+function Comm.Ignored(sender)
 	if C_FriendList and C_FriendList.IsIgnored then
 		local ok, r = pcall(C_FriendList.IsIgnored, sender)
-		if ok and r then return true end
+		if ok and ns.Readable(r) then return true end
 	end
 	return false
 end
@@ -258,7 +266,7 @@ local function onMessage(_, prefix, text, chatType, sender)
 		return
 	end
 	ns.Debug("<- %s from %s on %s", m.kind, sender, chatType)
-	if m.kind == "T" or ignored(sender) then return end
+	if m.kind == "T" or Comm.Ignored(sender) then return end
 	if IsInInstance and IsInInstance() then return end
 	if m.kind == "X" then ns.Matcher.Remove(sender) return end
 	if ns.OnTaxi and ns.OnTaxi() then return end
@@ -301,6 +309,7 @@ local function resumeFromTaxi()
 	end
 end
 ns.RegisterEvent("PLAYER_CONTROL_GAINED", resumeFromTaxi)
-ns.On("SESSION", function() if not ns.Session.Active() then pausedRetry, ns.searchOnly = nil, nil end end)
+ns.On("SESSION", function() if not ns.Session.Active() then pausedRetry = nil end end)
 
+ns.On("ENABLED", function(on) if not on then ns.searchOnly = nil end end)
 ns.Search = Comm.Search

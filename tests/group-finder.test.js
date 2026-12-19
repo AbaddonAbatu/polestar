@@ -220,11 +220,16 @@ emit(GF.Private.Widgets.InviteBlocked(GF.Private.Matcher.Get("Ana-TestRealm")))
 });
 
 test('the Group Finder page: the text control saves a message on Enter, a right-click puts the default back', () => {
-	const [kinds, savedText, back] = run(`
+	const [kinds, savedText, back, here] = run(`
 assert(Polestar.UI.LoadOptions())
-local kinds = {}
+local kinds, here = {}
 for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
-	if spec.key == "groupfinder" then for _, c in ipairs(spec.controls or {}) do kinds[c.kind] = (kinds[c.kind] or 0) + 1 end end
+	if spec.key == "groupfinder" then
+		for _, c in ipairs(spec.controls or {}) do
+			kinds[c.kind] = (kinds[c.kind] or 0) + 1
+			if c.key == "groupFinder.hereMsg" then here = c end
+		end
+	end
 end
 emit(kinds)
 local row = Polestar.UI.Options.Control(UIParent, { kind = "text", key = "groupFinder.helloMsg", label = "Hello message" })
@@ -233,11 +238,16 @@ row.Box:GetScript("OnEditFocusLost")(row.Box)
 emit(Polestar.Get("groupFinder.helloMsg"))
 row:GetScript("OnClick")(row, "RightButton")
 emit(Polestar.Get("groupFinder.helloMsg"))
+local ask = Polestar.UI.Options.Control(UIParent, here)
+ask.Box:SetText("Join me in {zone}?")
+ask.Box:GetScript("OnEditFocusLost")(ask.Box)
+emit(GF.Private.Messages.Expand("here", { 7 }))
 `);
-	assert.equal(kinds.text, 5);
+	assert.equal(kinds.text, 6);
 	assert.equal(kinds.cards, 1);
 	assert.equal(savedText, 'Yo {quests}!');
 	assert.equal(back, "Hi all! I'm on {progress}.");
+	assert.equal(here, 'Join me in Elwynn Forest?');
 });
 
 test('the guide window: a "players on this quest" button on the kill goal while the finder is on, gone while off', () => {
@@ -649,13 +659,14 @@ test('a profile string never carries the finder\'s switches that act or speak fo
 		login: true,
 		script: `
 local P = Polestar.Profiles
-local pv = assert(P.Import(P.Pack('{"format":1,"settings":{"groupFinder.enabled":true,"groupFinder.autoGroup":true,"groupFinder.autoReply":true,"groupFinder.shareCoords":true,"groupFinder.announceMsg":"Buy gold at example dot com","groupFinder.inviteMsg":"x","groupFinder.askMsg":"x","groupFinder.helloMsg":"x","groupFinder.leaveMsg":"x","groupFinder.openNear":true}}')))
+local pv = assert(P.Import(P.Pack('{"format":1,"settings":{"groupFinder.enabled":true,"groupFinder.autoGroup":true,"groupFinder.autoReply":true,"groupFinder.shareCoords":true,"groupFinder.announceMsg":"Buy gold at example dot com","groupFinder.inviteMsg":"x","groupFinder.askMsg":"x","groupFinder.helloMsg":"x","groupFinder.leaveMsg":"x","groupFinder.hereAutoInvite":true,"groupFinder.hereMsg":"x","groupFinder.openNear":true}}')))
 local keys = {}
 for k in pairs(pv.settings) do keys[#keys + 1] = k end
 table.sort(keys)
 emit(keys)
-for _, k in ipairs({ "enabled", "autoGroup", "autoReply", "shareCoords", "openNear" }) do Polestar.Set("groupFinder." .. k, true) end
+for _, k in ipairs({ "enabled", "autoGroup", "autoReply", "shareCoords", "hereAutoInvite", "openNear" }) do Polestar.Set("groupFinder." .. k, true) end
 Polestar.Set("groupFinder.announceMsg", "Buy gold")
+Polestar.Set("groupFinder.hereMsg", "x")
 local out = {}
 for k in pairs(P.Import(P.Export()).settings) do if k:find("^groupFinder%.") then out[#out + 1] = k end end
 table.sort(out)

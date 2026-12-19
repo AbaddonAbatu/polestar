@@ -8451,8 +8451,8 @@ asks Party.lua only whether every member runs Polestar.
 
 ### Group Finder — Quests/GroupFinder.lua, GroupFinder/
 
-Players on the same quests who run Polestar, found and grouped with by a
-click. On by default since 0.5.0 (`groupFinder.enabled` and
+Find a group matches Polestar players on the same quests. Players here also
+finds people in the zone through the game's own tools. On by default since 0.5.0 (`groupFinder.enabled` and
 `groupFinder.autoReply`, Settings > Group Finder > Essentials; profiles
 saved before 0.5.0 keep their off state via the `groupFinderOn` migration);
 auto-grouping, auto-retrying, sharing your position and opening near a quest
@@ -8521,9 +8521,9 @@ stay off by default, and chat messages only ever run on a click or a key.
   combat (retries once clear). Players outside 350 yd, in another zone, with
   an unknown position, or on an older 0.4.5.x client stay in the list for a
   manual invite.
-- **Messages** (`Messages.lua`): announce, invite, ask, hello, goodbye, each
+- **Messages** (`Messages.lua`): announce, invite, ask, here, hello, goodbye, each
   a switch (`<kind>On`) and a text (`announceMsg`, ..., in English for every
-  client, Options' text rows); `{quests}` and `{progress}` are filled when
+  client, Options' text rows). `{quests}`, `{progress}` and `{zone}` are filled when
   said. Only ever said from a click or a key: Announce (a public channel,
   `announceTo`), Invite and Ask (whispered), and the message box
   (`UI/PartyBox.lua`, `partyBox`): when a group formed through the finder
@@ -8543,6 +8543,50 @@ stay off by default, and chat messages only ever run on a click or a key.
   players found; its cog opens the finder's quick
   settings, a popover made by `UI.QuickSettings.New` as the guide window's.
   `Nearby.lua` opens it near the live step's objective (`openNear`, off).
+
+#### Players here
+
+The magnifier beside the cog and **Search again** run the same zone search
+(`Here.lua`, `UI/Here.lua`). Both require a click outside combat. Neither a
+channel join nor an active Polestar search is required. If the step has no
+open quest, right-click one in the quest log and choose **Find a group for
+this quest**. The panel, Announce and Ask keep that choice even if the join
+fails or nobody answers. Stop or close the panel to clear the selection.
+An active channel session still owns its own list of pending quests.
+
+- **Sources.** Look up the zone's localized activity, cache a successful
+  match and request listings from `C_LFGList`. Independently, a secure
+  button sends `/who z-"Zone"` because Forever blocks direct `SendWho`.
+  Clear the macro after the click. Accept subzones in the reply because
+  the server already applied the zone filter. While waiting, save Who
+  routing and the subscribed Blizzard frames. Restore them after delivery,
+  timeout, cancellation or opening the game's Who window. Ignore results
+  outside the pending request. A zone change clears both sources.
+- **Cost.** One request per source per click, at least 15 seconds between
+  searches and an 8-second timeout. Merge by character name, keeping group
+  size even when Who replies last. Listings come first, then eligible
+  players ordered by level distance. A low-level hint uses the first
+  quest's minimum. Six reusable rows show one page. New results and quest
+  or level changes can trigger a sort. The countdown never polls either
+  service or sorts the list.
+- **Contact.** Zone results establish no shared quest and never enter the
+  channel's auto-group protocol. Hover over Ask for the exact whisper.
+  A listed group can only be asked to invite you. A solo player can also
+  be invited directly. Ask observes the message box and `hereOn` switches.
+  Edit `hereMsg` under Group Finder > Messages > Players here.
+- **Replies.** `HereActions.lua` keeps a successful Ask for five minutes.
+  With `hereAutoInvite` enabled before asking (off by default), an exact
+  yes, sure, ok, inv, sí, claro, oui or ja from that character can trigger
+  one invitation. A no ends the request. Longer replies have no effect.
+  Recheck the pending quest, current result, party, permissions, ignore
+  list and player state first. Closing the list cancels automatic invitations.
+  No reply can accept an incoming invitation.
+  Profile strings exclude both the message and the automatic invite setting.
+
+`tests/group-finder-here.test.js` exercises both event orders, the secure
+button, missing or delayed responses, name handling, paging, invite consent
+and a 50-player idle check. Verify the actual macro and Who window in
+Forever with the finder channel unavailable.
 
 #### What goes over the wire, what is read, how often, and on whose word
 
@@ -8575,7 +8619,7 @@ faction. `<lang>`: the
 client's language, one letter. Nothing else leaves: no name typed by the
 player, no free text, no item, no money. Profile strings never carry the
 finder's switches that act or speak for the player (`enabled`, `autoGroup`,
-`autoReply`, `shareCoords`) nor its message texts (Core/Profiles.lua,
+`autoReply`, `shareCoords`, `hereAutoInvite`) nor its message texts (Core/Profiles.lua,
 `NOT_SHARED`).
 
 **What a received message may do** (`Comm.lua`, `onMessage`). Read only
@@ -8600,7 +8644,7 @@ claimed position ranks a player at most a little above the same zone
 their search and 10 after their answer, and at most 40 players. A
 whispered `S` updates a player already listed and is never answered.
 
-**Group invitations** (`Group.lua`). An invitation goes out from Invite on a
+**Channel group invitations** (`Group.lua`). An invitation goes out from Invite on a
 row (a click), or, with Auto group on and while our search runs, to a player
 found whose message said `g` too, when we are the one to invite (solo with the
 lower session id, or the leader with room), once per player per 90 s; or on a
@@ -8613,9 +8657,8 @@ gamepad interface. The search ending forgets every expected player. Any
 other invitation is left to the game's popup.
 
 **Chat lines** (`Messages.lua`): Announce (one line in General,
-LookingForGroup, Say or Yell, each channel found by its name, never whatever
-is at /1: without General joined it says so and stays quiet; at most once a
-minute), the Invite and Ask whispers, Say hello and Goodbye: each only from
+LookingForGroup, Say or Yell, at most once per minute, using only joined
+and enabled channels matched by name), the Invite and Ask whispers, Say hello and Goodbye: each only from
 its button, its row's click or its key, never from a received message. Each
 has a switch and a text; one switch (`partyBox`) turns them all off with the
 message box.

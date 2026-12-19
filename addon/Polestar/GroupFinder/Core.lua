@@ -77,7 +77,7 @@ end
 -- Secret values (Forever inherits the client's restricted values): never
 -- compare or send them.
 function ns.Readable(v)
-	if v ~= nil and issecretvalue and issecretvalue(v) then return nil end
+	if issecretvalue and issecretvalue(v) then return nil end
 	return v
 end
 
@@ -141,7 +141,9 @@ end
 
 function ns.InviteUnit(name)
 	local fn = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
-	if fn then pcall(fn, name) end
+	if not fn then return false end
+	local ok, sent = pcall(fn, name)
+	return ok and sent ~= false
 end
 
 function ns.LeaveParty()
@@ -155,7 +157,8 @@ function ns.SendChat(text, chatType, target)
 	if type(text) ~= "string" or text == "" then return false end
 	local fn = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
 	if not fn then return false end
-	return pcall(fn, text, chatType, nil, target) and true or false
+	local ok, sent = pcall(fn, text, chatType, nil, target)
+	return ok and sent ~= false
 end
 
 ---------------------------------------------------------------------------
