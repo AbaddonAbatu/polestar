@@ -6,11 +6,11 @@ local Here = {}
 ns.Here = Here
 
 local GAP, TIMEOUT = 15, 8
-local last, zone, activity, who, answered = -math.huge
+local last, zone, activity, who, missing = -math.huge
 local rows, players = {}, {}
 
 function Here.List() return rows end
-function Here.Answered() return answered end
+function Here.Missing() return missing end
 function Here.Get(key) return players[key] end
 function Here.Searching() return who ~= nil or activity ~= nil end
 function Here.Cooldown() return math.max(0, GAP - (ns.Now() - last)) end
@@ -82,8 +82,10 @@ function Here.Rank(id, changed)
 	end)
 end
 
-local function publish(changed)
-	answered = true
+-- Count only readable replies. A timeout or a failed read leaves the other
+-- source's results usable, but cannot turn an incomplete search into "0 found".
+local function publish(changed, incomplete)
+	if not incomplete then missing = missing - 1 end
 	if changed then Here.Rank(Here.Quests()[1], true) end
 	ns.Fire("HERE")
 end
@@ -98,7 +100,8 @@ local function query(fn, ...)
 end
 
 local cachedZone, category, cachedID
-local function listings(api)
+ns.RegisterEvent("LFG_LIST_AVAILABILITY_UPDATE", function() cachedZone = nil end)
+local function listings(api, zone)
 	if not (api and api.Search) then return end
 	if cachedZone ~= zone then
 		for _, cat in ipairs(query(api.GetAvailableCategories) or {}) do
@@ -115,6 +118,8 @@ local function listings(api)
 	if cachedZone ~= zone then return end
 	local ok, sent = pcall(api.Search, category, 0, 0, nil, false, nil, { cachedID })
 	if ok and sent ~= false then return cachedID end
+	cachedZone = nil
+	return false
 end
 
 local function matches(info, wanted)
@@ -129,20 +134,24 @@ ns.RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
 	local wanted, api = activity, C_LFGList
 	activity = nil
 	if zone ~= Here.Zone() then Here.Clear() return end
-	local count, ids = query(api.GetSearchResults or api.GetFilteredSearchResults)
-	ids = ids or (type(count) == "table" and count) or {}
+	local count, ids = query(api and (api.GetSearchResults or api.GetFilteredSearchResults))
+	if type(count) == "table" then ids = count end
+	if type(ids) ~= "table" then publish(false, count ~= 0) return end
+	local incomplete
 	for _, id in ipairs(ids) do
 		local info = query(api.GetSearchResultInfo, id)
-		if info and not read(info.isDelisted) and matches(info, wanted) then
+		if not info then
+			incomplete = true
+		elseif not read(info.isDelisted) and matches(info, wanted) then
 			local p = query(api.GetSearchResultPlayerInfo, id, 1) or query(api.GetSearchResultLeaderInfo, id)
 			add(info.leaderName, p and p.level, p and p.classFilename, read(info.numMembers) or 1)
 		end
 	end
-	publish(#ids > 0)
+	publish(#ids > 0, incomplete)
 end)
 
 ns.RegisterEvent("LFG_LIST_SEARCH_FAILED", function()
-	if activity then activity = nil ns.Fire("HERE") end
+	if activity then activity, cachedZone = nil, nil ns.Fire("HERE") end
 end)
 
 -- Route just this /who to the UI without opening Blizzard's Who list.
@@ -161,7 +170,7 @@ local function cancelWho()
 	restore(op)
 end
 
-local function prepareWho(api)
+local function prepareWho(api, zone)
 	if not (api and api.GetNumWhoResults and api.GetWhoInfo) or (WhoFrame and WhoFrame:IsVisible()) then return end
 	if zone:find('[%c"]') then return end
 	if WhoFrame and WhoFrame ~= watched then
@@ -189,12 +198,14 @@ ns.RegisterEvent(WHO, function()
 	ns.After(0, function() restore(op) end)
 	if WhoFrame and WhoFrame:IsVisible() then ns.Fire("HERE") return end
 	-- The server already filtered by zone. The area's name can be a subzone.
-	local count = query(api.GetNumWhoResults) or 0
+	local count = query(api.GetNumWhoResults)
+	if type(count) ~= "number" then ns.Fire("HERE") return end
+	local incomplete
 	for i = 1, count do
 		local p = query(api.GetWhoInfo, i)
-		if p then add(p.fullName, p.level, p.filename) end
+		if p then add(p.fullName, p.level, p.filename) else incomplete = true end
 	end
-	publish(count > 0)
+	publish(count > 0, incomplete)
 end)
 
 local function finish()
@@ -208,9 +219,13 @@ function Here.Search()
 	if not ns.Get("enabled") or ns.Group.SelfBusy() or Here.Cooldown() > 0 then return end
 	local name = Here.Zone()
 	if not name or name == "" then return end
-	last, zone, rows, players, answered = ns.Now(), name, {}, {}, false
-	activity = listings(C_LFGList)
-	local macro = prepareWho(C_FriendList)
+	if zone and zone ~= name then Here.Clear() end
+	local id = listings(C_LFGList, name)
+	local macro = prepareWho(C_FriendList, name)
+	if not id and not macro then missing = nil ns.Fire("HERE") return end
+	-- A missing activity is normal. A rejected search (false) is a partial failure.
+	missing = (id ~= nil and 1 or 0) + (macro and 1 or 0)
+	last, zone, rows, players, activity = ns.Now(), name, {}, {}, id or nil
 	local request = rows
 	ns.After(TIMEOUT, function() if rows == request and Here.Searching() then finish() end end)
 	ns.Fire("HERE")
@@ -221,7 +236,7 @@ end
 function Here.Clear(keepResults)
 	if not zone then return end
 	Here.CancelInvites()
-	if not keepResults then zone, rows, players, answered = nil, {}, {}, nil end
+	if not keepResults then zone, rows, players, missing = nil, {}, {}, nil end
 	finish()
 end
 

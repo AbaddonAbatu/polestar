@@ -8555,13 +8555,17 @@ fails or nobody answers. Stop or close the panel to clear the selection.
 An active channel session still owns its own list of pending quests.
 
 - **Sources.** Look up the zone's localized activity, cache a successful
-  match and request listings from `C_LFGList`. Independently, a secure
+  match and request listings from `C_LFGList`. A change in availability or
+  a rejected search invalidates the cache for the next click. A secure
   button sends `/who z-"Zone"` because Forever blocks direct `SendWho`.
   Clear the macro after the click. Accept subzones in the reply because
   the server already applied the zone filter. While waiting, save Who
   routing and the subscribed Blizzard frames. Restore them after delivery,
   timeout, cancellation or opening the game's Who window. Ignore results
-  outside the pending request. A zone change clears both sources.
+  outside the pending request. A zone change clears both sources. A failed
+  read or timeout marks results as incomplete. Only successful replies can
+  establish zero results. If neither source can start, keep the current
+  zone's results and let the player retry immediately.
 - **Cost.** One request per source per click, at least 15 seconds between
   searches and an 8-second timeout. Merge by character name, keeping group
   size even when Who replies last. Listings come first, then eligible

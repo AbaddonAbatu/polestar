@@ -23,15 +23,20 @@ end
 
 local function refresh()
 	if not (window and window:IsShown()) then return end
-	local list, answered = Here.List(), Here.Answered()
+	local list, missing = Here.List(), Here.Missing()
 	local quest = Here.Quests()[1]
 	Here.Rank(quest)
 	local pages = math.max(1, math.ceil(#list / count))
 	page = math.min(page, pages)
 	prev:SetEnabled(page > 1)
 	nextPage:SetEnabled(page < pages)
-	local label = Here.Searching() and L["Searching…"] or (answered and string.format(L["%d found"], #list) or L["No search results received."])
-	if not quest and #list > 0 then label = L["Select an open quest to ask or invite."] end
+	local label
+	if not missing then label = L["Search unavailable."]
+	elseif not quest and #list > 0 then label = L["Select an open quest to ask or invite."]
+	elseif Here.Searching() then label = L["Searching…"]
+	elseif missing == 0 then label = string.format(L["%d found"], #list)
+	elseif #list > 0 then label = string.format(L["%d found (partial)"], #list)
+	else label = L["Search incomplete."] end
 	status:SetText(string.format("%s  ·  %s  ·  %d/%d", Here.Zone() or "", label, page, pages))
 	for i, r in ipairs(rows) do
 		local e = list[(page - 1) * count + i]

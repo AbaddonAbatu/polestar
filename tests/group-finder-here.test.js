@@ -197,6 +197,75 @@ test('opening Who before or during a request keeps the player’s search private
 	assert.deepEqual(restored, [0, false, true]);
 });
 
+test('a blocked refresh keeps the last results and lets the player retry immediately', () => {
+	const [blocked, retry] = run(`
+	GF.Show()
+	clickSearch()
+	results()
+	stub.advance(15)
+	WhoFrame = CreateFrame("Frame")
+	WhoFrame:Show()
+	C_LFGList.Search = function() return false end
+	emit({ #clickSearch(), H.Searching(), H.Cooldown(), #H.List() })
+	WhoFrame:Hide()
+	emit({ #clickSearch(), H.Searching(), H.Cooldown(), #H.List() })
+`);
+	assert.deepEqual(blocked, [0, false, 0, 1]);
+	assert.deepEqual(retry, [1, true, 15, 0]);
+});
+
+test('only readable replies count as an empty search, and a partial result remains usable', () => {
+	const labels = run(`
+	GF.Show()
+	local function check()
+		clickSearch()
+		results()
+		for _, region in ipairs({ PSGroupFinderHere:GetRegions() }) do
+			local text = region.GetText and region:GetText()
+			if text and text:find("Elwynn Forest") then emit(text) end
+		end
+		stub.advance(15)
+	end
+	who = {}
+	check()
+	C_LFGList.GetSearchResults = function() error("unavailable") end
+	check()
+	who = { player("Ana") }
+	check()
+	emit(H.CanAsk(H.List()[1]))
+	C_LFGList = nil
+	C_FriendList.GetNumWhoResults = function() error("unavailable") end
+	check()
+	C_FriendList = nil
+	check()
+`);
+	assert.match(labels[0], /0 found/);
+	assert.match(labels[1], /Search incomplete/);
+	assert.match(labels[2], /1 found \(partial\)/);
+	assert.equal(labels[3], true);
+	assert.match(labels[4], /Search incomplete/);
+	assert.match(labels[5], /Search unavailable/);
+});
+
+test('activity changes invalidate the zone lookup without triggering another search', () => {
+	const [before, after] = run(`
+	C_FriendList = nil
+	H.Search()
+	results()
+	stub.advance(15)
+	C_LFGList.GetAvailableActivities = function() return { 853 } end
+	C_LFGList.GetActivityInfoTable = function() return { fullName = "Elwynn Forest" } end
+	listings = { { leaderName = "Ana", numMembers = 2, activityID = 853 } }
+	stub.fire("LFG_LIST_AVAILABILITY_UPDATE")
+	emit(#searches)
+	H.Search()
+	results()
+	emit({ searches[2][2][1], #H.List() })
+`);
+	assert.equal(before, 1);
+	assert.deepEqual(after, [853, 1]);
+});
+
 test('a group listed through LFG alone can only be asked to invite', () => {
 	const [macro, name, line, invites] = run(`
 	C_FriendList = nil
