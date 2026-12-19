@@ -1500,7 +1500,7 @@ end
 local function shouldShow()
 	return ns.Get("nav.arrow") and not ns.ArrowHidden() and not Nav.HiddenWithGuide() and Nav.GetTarget() ~= nil
 		and not Nav.TomTomArrowGuides() and not Nav.HandedOff()
-		and not (ns.Get("nav.arrowToFollower") and Nav.FollowerShows and Nav.FollowerShows())
+		and not (Nav.Followed and Nav.Followed() and ns.Get("nav.arrowToFollower") and Nav.FollowerShows and Nav.FollowerShows())
 		and not (Nav.GameMarkerShows and Nav.GameMarkerShows())
 end
 
