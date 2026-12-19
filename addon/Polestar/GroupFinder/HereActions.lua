@@ -26,7 +26,7 @@ end
 
 function Here.CanAsk(e)
 	if not Here.Current(e) or Here.State(e) or Group.SelfBusy() or not Messages.Enabled("here") then return false end
-	if e.size > 0 then return not ns.InGroup() and e.size < Group.MAX_PARTY and Messages.On("ask") end
+	if e.size > 0 then return not e.full and not ns.InGroup() and Messages.On("ask") end
 	return Group.CanAdd() and Messages.Template("here") ~= ""
 end
 

@@ -131,6 +131,36 @@ test('merge zone listings and /who, exclude self and party with surnames, rank b
 	assert.equal(low, 7);
 });
 
+test('open listings and nearby players precede full parties, with size only where known', () => {
+	const [names, status, enabled] = run(`
+	who = { player("Zoe"), player("Ana") }
+	listings = {
+		{ leaderName = "Ana", numMembers = 5, activityID = 14 },
+		{ leaderName = "Bo", numMembers = 3, activityID = 14 },
+		{ leaderName = "Cy", numMembers = 1, activityID = 14 },
+	}
+	GF.Show()
+	clickSearch()
+	stub.fire("LFG_LIST_SEARCH_RESULTS_RECEIVED")
+	stub.fire("WHO_LIST_UPDATE")
+	local names, status, enabled = {}, {}, {}
+	for _, row in ipairs({ PSGroupFinderHere:GetChildren() }) do
+		if row.entry then
+			local name = row.entry.name
+			names[#names + 1] = name
+			status[name] = row.dist:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+			enabled[name] = row.whisper:IsEnabled()
+		end
+	end
+	emit(names)
+	emit(status)
+	emit(enabled)
+`);
+	assert.deepEqual(names, ['Bo', 'Cy', 'Zoe', 'Ana']);
+	assert.deepEqual(status, { Bo: '3/5', Cy: 'Solo', Zoe: '', Ana: '5/5' });
+	assert.deepEqual(enabled, { Bo: true, Cy: true, Zoe: true, Ana: false });
+});
+
 test('Who routing and the original frame subscriptions recover on reply, timeout and disable', () => {
 	const states = run(`
 	C_LFGList = nil

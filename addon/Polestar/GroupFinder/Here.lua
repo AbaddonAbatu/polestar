@@ -55,6 +55,7 @@ local function add(name, level, class, members)
 	if members then
 		e.listed = true
 		e.size = members > 1 and members or 0
+		e.full = members >= ns.Group.MAX_PARTY or nil
 	end
 	e.level = read(level) or e.level
 	e.class = read(class) or e.class
@@ -75,6 +76,7 @@ function Here.Rank(id, changed)
 		e.distance = e.level and math.abs(e.level - me) or math.huge
 	end
 	table.sort(rows, function(a, b)
+		if a.full ~= b.full then return not a.full end
 		if a.listed ~= b.listed then return a.listed end
 		if a.low ~= b.low then return not a.low end
 		if a.distance ~= b.distance then return a.distance < b.distance end
@@ -144,7 +146,12 @@ ns.RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
 			incomplete = true
 		elseif not read(info.isDelisted) and matches(info, wanted) then
 			local p = query(api.GetSearchResultPlayerInfo, id, 1) or query(api.GetSearchResultLeaderInfo, id)
-			add(info.leaderName, p and p.level, p and p.classFilename, read(info.numMembers) or 1)
+			local members = read(info.numMembers)
+			if members and members > 0 then
+				add(info.leaderName, p and p.level, p and p.classFilename, members)
+			else
+				incomplete = true
+			end
 		end
 	end
 	publish(#ids > 0, incomplete)

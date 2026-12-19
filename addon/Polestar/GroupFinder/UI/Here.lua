@@ -21,6 +21,15 @@ local function row(parent, i)
 	return r
 end
 
+local function statusText(e)
+	local state = states[Here.State(e)]
+	if state then return state end
+	if not e.listed then return "" end -- /who does not say whether someone is in a party.
+	if e.size == 0 then return L["Solo"] end
+	local color = e.full and W.Hex("warning", "fffabf4d") or W.Hex("success", "ff6bd999")
+	return color .. e.size .. "/" .. ns.Group.MAX_PARTY .. "|r"
+end
+
 local function refresh()
 	if not (window and window:IsShown()) then return end
 	local list, missing = Here.List(), Here.Missing()
@@ -44,7 +53,7 @@ local function refresh()
 		r.entry = e
 		if e then
 			W.PlayerName(r, e)
-			r.dist:SetText(states[Here.State(e)] or (e.size > 0 and L["in a group"] or ""))
+			r.dist:SetText(statusText(e))
 			local source = e.listed and L["Group Finder"] or "/who"
 			r.info:SetText(W.Dim() .. source .. (e.low and string.format(L["  ·  needs level %d"], e.low) or "") .. "|r")
 			r.invite:SetShown(e.size == 0)

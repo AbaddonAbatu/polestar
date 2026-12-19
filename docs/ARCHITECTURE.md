@@ -8568,8 +8568,9 @@ An active channel session still owns its own list of pending quests.
   zone's results and let the player retry immediately.
 - **Cost.** One request per source per click, at least 15 seconds between
   searches and an 8-second timeout. Merge by character name, keeping group
-  size even when Who replies last. Listings come first, then eligible
-  players ordered by level distance. A low-level hint uses the first
+  size even when Who replies last. Show open listings first and full
+  parties last. Only listings prove party size. Within each set, prefer
+  eligible players near your level. A low-level hint uses the first
   quest's minimum. Six reusable rows show one page. New results and quest
   or level changes can trigger a sort. The countdown never polls either
   service or sorts the list.
