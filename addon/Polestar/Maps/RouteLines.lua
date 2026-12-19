@@ -1119,20 +1119,21 @@ local function onView(v, what)
 	if what == "tick" then
 		if not (z and z.due) then return end
 		if z.moved then z.moved = false return end
-		z.due, z.at, z.scale = false, GetTime(), v.scale
+		z.due, z.at, z.scale = false, sparkleClock(), v.scale
 		refreshView(v)
 	elseif what == "scale" then
 		if not z then z = { at = 0, scale = v.scale } zooms[v] = z end
 		z.due, z.moved = true, true
-		local now = GetTime()
-		if now - z.at >= ZOOM_STEP or v.scale > z.scale * ZOOM_FAR or v.scale * ZOOM_FAR < z.scale then
+		local now = sparkleClock()
+		-- No clock to space the layouts by: every frame lays out, as before the spacing.
+		if not GetTime or now - z.at >= ZOOM_STEP or v.scale > z.scale * ZOOM_FAR or v.scale * ZOOM_FAR < z.scale then
 			z.at, z.scale = now, v.scale
 			refreshView(v)
 		end
 	elseif what == "show" or what == "map" or what == "size" then
 		-- Noted before the "scale" that can follow on the same frame: one layout, not two.
 		if not z then z = {} zooms[v] = z end
-		z.due, z.at, z.scale = false, GetTime(), v.scale
+		z.due, z.at, z.scale = false, sparkleClock(), v.scale
 		refreshView(v)
 	elseif what == "hide" and z then
 		z.due = false

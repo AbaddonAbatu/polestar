@@ -69,3 +69,48 @@ emit(out)`,
 	assert.equal(out.both, 1, 'a new size and scale on one frame: one layout');
 	assert.equal(out.bothRest, 2);
 });
+
+test('with no clock the world map still lays out the route on show and on every frame of a zoom, without an error', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `
+local w, N, R = stub.world, Polestar.Nav, Polestar.RouteLines
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.moveTo(1429, 20, 50, 12)
+Polestar.Set("nav.routeLines", true)
+Polestar.Set("nav.navRouting", false)
+Polestar.Set("nav.travel", false)
+Polestar.Set("ui.reduceMotion", true)
+N.SetTarget(1429, 80, 50, "Goal")
+stub.worldMapID = 1429
+WorldMapFrame:GetCanvas():SetSize(1000, 668)
+WorldMapFrame:Show()
+stub.advance(2, 0.02)
+WorldMapFrame:Hide()
+stub.advance(0.1, 0.02)
+local pin, sc = R.GetWorldFrame(), WorldMapFrame.ScrollContainer
+local draws, was = 0, pin.SetSize
+pin.SetSize = function(...) draws = draws + 1 return was(...) end
+local clock = GetTime
+GetTime = nil
+local ok, err = pcall(function()
+	WorldMapFrame:Show()
+	stub.advance(0.1, 0.02)
+end)
+local out = { shown = draws, ok = ok, err = tostring(err) }
+draws = 0
+local ok2, err2 = pcall(function()
+	for i = 1, 10 do
+		sc.currentScale, sc.zoomPercent = 1 + i / 30, i / 60
+		stub.advance(0.02, 0.02)
+	end
+end)
+out.zoomed, out.ok2, out.err2 = draws, ok2, tostring(err2)
+GetTime = clock
+emit(out)`,
+	}).emitted;
+	assert.ok(out.shown >= 1, `shown: ${out.shown} layouts ${out.err}`);
+	assert.ok(out.zoomed >= 10, `ten frames of zoom lay out at every frame: ${out.zoomed} ${out.err2}`);
+});
