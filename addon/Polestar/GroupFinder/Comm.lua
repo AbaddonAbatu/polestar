@@ -42,6 +42,10 @@ function Comm.SearchCooldown()
 	return math.max(0, SEARCH_GAP - (ns.Now() - lastSearch))
 end
 
+function Comm.Selected()
+	if ns.searchOnly and ns.Quests.Pending(ns.searchOnly) then return ns.searchOnly end
+end
+
 -- Your current-step quest(s): a session (Session.lua) that lasts until they
 -- are done. `only`: one open quest of your log to search for (a goal row's
 -- button, a quest menu's row), whatever the route; else the current live step's
@@ -62,6 +66,9 @@ function Comm.Search(only, afterJoin)
 		ns.Print(only and L["That quest is not open in your quest log."] or L["No quest to group for on your current step."])
 		return false
 	end
+	-- The panel and Announce also work without a channel. Keep the requested
+	-- quest while waiting for a join, even if the server never answers.
+	ns.searchOnly = only
 	if not afterJoin and Channels.WaitForJoin("search", function() Comm.Search(only, true) end) then return false end
 	local text, count = Protocol.Search(quests)
 	local sentOn = Channels.SendPublic(text)
@@ -70,8 +77,6 @@ function Comm.Search(only, afterJoin)
 	ns.searchedAt = lastSearch
 	searchStart = lastSearch
 	ns.Session.Start(quests)
-	-- One quest asked for (a goal row's button, a quest menu): the panel names it.
-	ns.searchOnly = only
 	ns.Debug(L["Search sent on %s for %d quest(s)."], table.concat(sentOn, ", "), count)
 	ns.Fire("SEARCHED", quests, sentOn)
 	run = run + 1
@@ -155,12 +160,12 @@ end
 -- back at once.
 function Comm.StopSearch()
 	Channels.CancelSearch()
+	ns.searchOnly = nil
 	if not ns.Session.Active() then return end
 	Comm.Stop()
 	run = run + 1
 	pausedRetry = nil
 	ns.searchedAt = nil
-	ns.searchOnly = nil
 	lastSearch = -math.huge
 	ns.Session.Stop("manual")
 	ns.Debug(L["Search stopped."])
@@ -296,6 +301,6 @@ local function resumeFromTaxi()
 	end
 end
 ns.RegisterEvent("PLAYER_CONTROL_GAINED", resumeFromTaxi)
-ns.On("SESSION", function() if not ns.Session.Active() then pausedRetry = nil end end)
+ns.On("SESSION", function() if not ns.Session.Active() then pausedRetry, ns.searchOnly = nil, nil end end)
 
 ns.Search = Comm.Search

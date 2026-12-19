@@ -91,7 +91,8 @@ local function layoutMain(on)
 	-- again), though it keeps telling the players who listed you what is
 	-- left of your quests until they are done.
 	local found = playersFound()
-	local stepQuests = ns.Quests.Relevant()
+	local selected = ns.Comm.Selected()
+	local stepQuests = selected and { { id = selected } } or ns.Quests.Relevant()
 	local cd = ns.Comm.SearchCooldown()
 	local asking = ns.Comm.Searching()
 	local onTaxi = ns.OnTaxi and ns.OnTaxi()
@@ -106,7 +107,7 @@ local function layoutMain(on)
 	widgets.stop:SetShown(active)
 	y = y + 28
 	-- Name the quest(s) being searched, or the open quest(s) on the current live step.
-	local searched = active and ns.Session.List()
+	local searched = active and (selected and stepQuests or ns.Session.List())
 	local showLine = (searched and #searched > 0) or #stepQuests > 0
 	widgets.forQuest:SetShown(showLine)
 	if showLine then
@@ -114,7 +115,7 @@ local function layoutMain(on)
 		if searched and #searched > 0 then
 			widgets.forQuest:SetText(W.Dim() .. string.format(L["Searching for %s"], "|cffffd100" .. questNames(searched) .. "|r") .. "|r")
 		else
-			widgets.forQuest:SetText(W.Dim() .. string.format(L["Current step: %s"], "|cffffd100" .. questNames(stepQuests) .. "|r") .. "|r")
+			widgets.forQuest:SetText(W.Dim() .. string.format(selected and L["Selected quest: %s"] or L["Current step: %s"], "|cffffd100" .. questNames(stepQuests) .. "|r") .. "|r")
 		end
 		at(widgets.forQuest, y - 2, PAD + 2)
 		y = y + 18
@@ -360,7 +361,7 @@ local function build()
 	widgets.offText:SetWidth(WIDTH - 2 * PAD)
 	widgets.offText:SetText(W.Dim() .. L["The finder is off: it sends nothing and listens to nothing."] .. "|r")
 	widgets.turnOn = (W.Button(panel, L["Turn on"], 120, function() ns.SetEnabled(true) end))
-	widgets.search = (W.Button(panel, L["Find a group"], WIDTH - 2 * PAD, function() ns.Search() UI.Refresh() end))
+	widgets.search = (W.Button(panel, L["Find a group"], WIDTH - 2 * PAD, function() ns.Search(ns.Comm.Selected()) UI.Refresh() end))
 	-- While it asks again on its own, the fill drains to the next try.
 	W.Drain(widgets.search, function()
 		if ns.Comm.Searching() then return ns.Comm.RetryLeft() / ns.Comm.RETRY_EVERY end
@@ -391,6 +392,9 @@ local function build()
 
 	W.EverySecond(panel, UI.Refresh)
 	panel:SetScript("OnShow", function() UI.Place() UI.Refresh() end)
+	panel:SetScript("OnHide", function()
+		if not ns.Session.Active() then ns.searchOnly = nil end
+	end)
 	panel:Hide()
 	local T = W.Theme()
 	if T and T.OnChanged then pcall(T.OnChanged, UI.Refresh) end

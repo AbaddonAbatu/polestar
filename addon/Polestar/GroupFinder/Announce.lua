@@ -53,7 +53,7 @@ local function findChannel(names)
 	local list = { GetChannelList() }
 	for i = 1, #list - 1 do
 		local id, name = list[i], list[i + 1]
-		if type(id) == "number" and type(name) == "string" then
+		if type(id) == "number" and type(name) == "string" and list[i + 2] ~= true then
 			local n = normalize(name)
 			for _, want in ipairs(names) do
 				if n == want then return id end
@@ -76,6 +76,7 @@ end
 -- The quests to name: those of the search in progress, else the open quests of
 -- the live step; `id` names one quest only (the quest panel).
 function Announce.Quests(id)
+	id = id or ns.Comm.Selected()
 	if id then return { tonumber(id) } end
 	local out = {}
 	local list = ns.Session.Active() and ns.Session.List() or ns.Quests.Relevant()

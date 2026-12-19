@@ -1987,3 +1987,33 @@ C_ChatInfo.SendAddonMessage = origSend
 	assert.equal(leavesAfterSecond, 1, 'cooldown prevents repeated leave/rejoin loops');
 	assert.equal(statusCode, 'InvalidChannel');
 });
+
+test('a refused channel join keeps the clicked quest for the panel and announcements without starting a session', () => {
+	const [active, title, quests, cleared] = run(`
+JoinTemporaryChannel = function() end
+w.accept(33, { { text = "Pelts: 0/8", required = 8 } }, "Wolves Across the Border")
+stub.advance(9)
+GF.FindFor(33)
+stub.advance(5)
+emit(GF.Private.Session.Active())
+emit(GF.Private.UI.ForQuest():GetText())
+emit(GF.Private.Announce.Quests())
+GF.Private.Comm.StopSearch()
+emit(GF.Private.Announce.Quests())
+`);
+	assert.equal(active, false);
+	assert.match(title, /Wolves Across the Border/);
+	assert.deepEqual(quests, [33]);
+	assert.deepEqual(cleared, [7]);
+});
+
+test('Announce skips disabled public channels, even when they still have a number', () => {
+	const [general, lfg] = run(`
+GetChannelList = function() return 1, "General", true, 2, "LookingForGroup", true, 3, "General", false end
+local kind, id = GF.Private.Announce.Resolve("GENERAL")
+emit(id)
+emit(GF.Private.Announce.Resolve("LFG") == nil)
+`);
+	assert.equal(general, 3);
+	assert.equal(lfg, true);
+});
