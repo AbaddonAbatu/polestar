@@ -1023,6 +1023,22 @@ test('Bear Form approaches follow completed visits without dropping carried work
 
 // --- Class guide audit (0.3.7) ----------------------------------------------------------------------
 
+test('Aquatic Form lets the planner reach the Barrens lockbox directly after a hearth (#6838)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/druid/aquatic-form.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const steps = ast.steps.filter((s) => s.only?.factions?.includes('Horde'));
+	const trial = steps.findIndex((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 30));
+	const box = steps.findIndex((s) => s.goals.some((g) => g.verb === 'collect' && g.item === 15883));
+	assert.ok(trial >= 0 && box > trial, 'the lockbox still needs Trial of the Sea Lion');
+	assert.deepEqual(steps[box].only.races.slice().sort(), ['Skyborne', 'Tauren']);
+	const trip = steps.slice(trial, box + 1).flatMap((s) => s.goals);
+	const start = trip.findIndex((g) => g.verb === 'accept' && g.quest === 30);
+	assert.equal(trip[start + 1].verb, 'collect', 'no compulsory flight from the Crossroads');
+	assert.equal(trip[start + 1].item, 15883);
+});
+
 // Aquatic Form (Tauren, Horde Skyborne): the Barrens half (Sludge Fen, outside Orgrimmar) on the way to the zeppelin,
 // then Silverpine, then Moonglade: one sea crossing instead of Silverpine first and back to the Barrens.
 test('Class audit: Aquatic Form (Horde) takes the Sludge Fen half before the zeppelin to Silverpine', { skip }, () => {
