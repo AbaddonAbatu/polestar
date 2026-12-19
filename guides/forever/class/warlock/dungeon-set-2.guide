@@ -35,6 +35,9 @@ why The level 60 upgrade of your Dreadmist Raiment: a long chain, most of it dun
 # Dawn to buy it (the client's item tables). Quest drops are quest-only loot, so nothing is gathered early
 # but what can be bought or crafted.
 # Group content: every quest whose work is a dungeon, a summoned boss or elites asks first (`when group`).
+# Dire Maul goals point at their wing's portal in the courtyard (data/codex/entrances.json, the doors' wings):
+# Falrin in the Athenaeum the West portal, the Gordok ogres the North portal, Isalien the East portal; not the
+# gate in the High Wilderness (59.2,45.1), outside the courtyard (#6874).
 
 step Deliana
   only Alliance
@@ -244,39 +247,39 @@ step Falrin Treeshaper
   when group 8948
   zone Feralas
   tip Dire Maul is in the High Wilderness of central Feralas. Falrin waits in the Athenaeum, the library at the far end of Dire Maul West: the West door needs the Crescent Key (Pusillin in Dire Maul East drops it) or a rogue's lockpicking. Falrin's Vendetta: 25 Ogre Warbeads from the Gordok ogres of Dire Maul North (a full run, not a tribute run, pays best; the Spirestone ogres of Lower Blackrock Spire drop them too, less often). They only drop while you have the quest.
-  turnin 8948 @59.2,45.1 live group 5  -- Falrin Treeshaper, in the Athenaeum
+  turnin 8948 @60.3,30.1 live group 5  -- Falrin Treeshaper, in the Athenaeum
 
 step Falrin's Vendetta
   when group 8949
   zone Feralas
   level 59
-  accept 8949 @59.2,45.1 live
+  accept 8949 @60.3,30.1 live
 
 step Ogre Warbeads
   when group 8949
   zone Feralas
   tip A Dire Maul North run with a group of five: kill every Gordok ogre on the way to King Gordok.
   level 59
-  collect 21982 quest 8949.1 @59.2,45.1 live group 5
-  turnin 8949 @59.2,45.1 live  -- Falrin Treeshaper: choose your reward
+  collect 21982 quest 8949.1 @62.7,24.9 live group 5
+  turnin 8949 @60.3,30.1 live  -- Falrin Treeshaper: choose your reward
 
 step The Instigator's Enchantment
   when group 8950
   zone Feralas
   tip Falrin wants a Jeering Spectre's Essence (the Eldreth ghosts of Dire Maul West, best the Eldreth Seethers, and the invisible spectres around Immol'thar's prison), 4 Dark Runes (the necromancers and summoners of Scholomance, whose gate opens to a Skeleton Key: one in the group is enough; or the auction house) and 8 Large Brilliant Shards (enchanters, or the auction house).
   level 59
-  accept 8950 @59.2,45.1 live
-  collect 22224 quest 8950.1 @59.2,45.1 live group 5  -- Jeering Spectre's Essence
-  collect 20520 quest 8950.2 @59.2,45.1 live  -- Dark Rune
-  collect 14344 quest 8950.3 @59.2,45.1 live  -- Large Brilliant Shard
-  turnin 8950 @59.2,45.1 live
+  accept 8950 @60.3,30.1 live
+  collect 22224 quest 8950.1 @60.3,30.1 live group 5  -- Jeering Spectre's Essence
+  collect 20520 quest 8950.2 @60.3,30.1 live  -- Dark Rune
+  collect 14344 quest 8950.3 @60.3,30.1 live  -- Large Brilliant Shard
+  turnin 8950 @60.3,30.1 live
 
 step The Challenge
   when group 9015
   zone Feralas
   tip Falrin finishes the Banner of Provocation, for the Ring of Law in Blackrock Depths.
   level 59
-  accept 9015 @59.2,45.1 live
+  accept 9015 @60.3,30.1 live
 
 step Blackrock Depths: the Ring of Law
   when group 9015
@@ -402,9 +405,9 @@ step The Left Piece of Lord Valthalak's Amulet: Isalien
   zone Feralas
   tip A dungeon run for a group of five. Bodley's Brazier of Beckoning calls Isalien to the shrine by Alzzin the Wildshaper at the end of Dire Maul East: clear the area first. Use the brazier there, kill Isalien and loot the piece. She is an elite priestess spirit with a hippogryph at her side and strong heals: interrupt her or drain her mana. Keep the brazier: Bodley wants it back with the piece.
   level 60
-  use 22050 optional @59.2,45.1 live group 5  -- Brazier of Beckoning: summons Isalien
-  kill 16097 quest 8967.1 @59.2,45.1 live group 5  -- Isalien
-  collect 21984 quest 8967.2 @59.2,45.1 live  -- Left Piece of Lord Valthalak's Amulet
+  use 22050 optional @64.8,30.0 live group 5  -- Brazier of Beckoning: summons Isalien
+  kill 16097 quest 8967.1 @64.8,30.0 live group 5  -- Isalien
+  collect 21984 quest 8967.2 @64.8,30.0 live  -- Left Piece of Lord Valthalak's Amulet
 
 step Bodley: I See Alcaz Island In Your Future...
   when group 8967

@@ -1636,3 +1636,40 @@ test('forever/class/mage/arcane-refreshment.guide: says which Dire Maul wing to 
 	assert.match(tip, /Go in by the North wing/);
 	assert.match(tip, /West wing[^.]*needs the key/);
 });
+
+// #6874 (imp, 5.0.3 Beta): Falrin Treeshaper's step "doesn't lead to an entrance". Every Dungeon Set 2 guide put
+// its Dire Maul goals at the gate in the High Wilderness (59.2, 45.1), outside the courtyard and far from any portal.
+// Each goal goes to its wing's portal (data/codex/entrances.json): Falrin's hand-ins and the Jeering Spectre's
+// Essence to the West portal (Falrin is in the Athenaeum), the Gordok ogres' Ogre Warbeads to the North portal,
+// and Isalien and her brazier to the East portal.
+test('#6874: Dungeon Set 2 points each Dire Maul goal at its wing\'s portal, not the outer gate', () => {
+	const dm = require('../data/codex/entrances.json').entrances.find((e) => e.key === 'dire-maul');
+	const wing = (w) => dm.doors.find((d) => d.wing === w);
+	const falrin = new Set([8948, 8949, 8950, 9015]);
+	const target = (g) => {
+		if (g.verb === 'collect' && g.item === 21982) return wing('north');
+		if ((g.verb === 'kill' && g.npc === 16097) || (g.verb === 'use' && g.item === 22050)) return wing('east');
+		if (g.verb === 'collect' && g.item === 22224) return wing('west');
+		if ((g.verb === 'accept' || g.verb === 'turnin') && falrin.has(g.quest)) return wing('west');
+		return null;
+	};
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const all = ast.steps.flatMap((s) => s.goals);
+		const name = path.relative(OFFICIAL_DIR, file);
+		for (const g of all) {
+			assert.ok(!(g.x === dm.x && g.y === dm.y), `${name}:${g.line} points at the Dire Maul gate, not a portal`);
+		}
+		const pinned = all.filter((g) => target(g) && g.zone && g.zone.name === 'Feralas');
+		assert.ok(pinned.filter((g) => g.verb === 'turnin' && falrin.has(g.quest)).length >= 3, `${name}: Falrin's hand-ins`);
+		for (const g of pinned) {
+			const d = target(g);
+			assert.deepEqual([g.x, g.y], [d.x, d.y], `${name}:${g.line} ${g.verb} goes to the ${d.wing} portal`);
+		}
+	}
+});
