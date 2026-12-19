@@ -611,6 +611,15 @@ test('The Ancient Egg lies in The Hinterlands, where players loot it, not on Ara
 	assert.deepEqual(corrections.objects[175889].set.spawns, { 1425: { f: 'e', pts: [[57.48, 86.69]] } });
 });
 
+// tehgather3r (#6843): Yuka Screwspigot and Kibler stand together at Flame Crest in Burning Steppes. Their world points
+// also lie inside Badlands' map frame (4.9,94.7 and 4.7,94.6), and with one point on each map the Badlands copy came
+// first, so the Blackrock Depths and Blackrock Spire pick-up guides named Badlands. The
+// report's client placed the player 2 yd from Yuka in Burning Steppes (map 1428 at 66.02,22.05).
+test('Yuka Screwspigot and Kibler stand at Flame Crest in Burning Steppes, not on Badlands\' map (#6843)', () => {
+	assert.deepEqual(corrections.npcs[9544]?.set?.spawns, { 1428: { f: 'e', pts: [[66.06, 21.95]] } }, 'Yuka Screwspigot: Ribbly Screwspigot');
+	assert.deepEqual(corrections.npcs[10260]?.set?.spawns, { 1428: { f: 'e', pts: [[65.89, 21.92]] } }, "Kibler: Kibler's Exotic Pets, En-Ay-Es-Tee-Why");
+});
+
 // #1992, #2007: Archmage Tervosh and Lady Jaina Proudmoore show at Sentry Point and North Point Tower only to players on
 // The Missing Diplomat; the corrections had made those spots their spawns, so the Maraudon pick-up guide sent everyone to
 // North Point Tower for Shadowshard Fragments. Their spawns are Theramore's tower; the chain's steps keep their own spots.
