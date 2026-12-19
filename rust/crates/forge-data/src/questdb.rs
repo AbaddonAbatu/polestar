@@ -51,6 +51,7 @@
 //!     reference data's `pts` and `more`); x, y map percent (frame 0 = Era,
 //!     1 = live), r yards
 //!   items[id]   = { name, nNpc, npc, chance, ..., nObj, object, chance, ..., vendor, ... }
+//!     droppers capped (Options::max_droppers), except a quest item's that the world places
 //!     chance in percent, best first; vendors to the end of the record
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -77,7 +78,7 @@ const HORDE: u32 = 178;
 pub struct Options {
 	/// yards: points closer than this to a centroid join it
 	pub cluster_radius: f64,
-	/// NPC drop sources per item (best chance first)
+	/// NPC drop sources per item (best chance first); a quest item keeps every one the world places
 	pub max_droppers: usize,
 	/// object sources per item
 	pub max_object_sources: usize,
@@ -262,8 +263,9 @@ fn placed_creature(npcs: &V, id: f64) -> bool {
 }
 
 /// Sorted top-N sources from { "<id>": chance }, the ones `keep` takes: those `placed` holds before the others, then
-/// best chance first, ties by id.
-fn top_sources(drops: &V, cap: usize, keep: impl Fn(f64) -> bool, placed: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
+/// best chance first, ties by id. With `all_placed`, every source `placed` holds is kept even past the cap, and the
+/// others only fill what the cap leaves.
+fn top_sources(drops: &V, cap: usize, all_placed: bool, keep: impl Fn(f64) -> bool, placed: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
 	let mut out: Vec<(f64, f64, bool)> = if drops.is_object() {
 		drops.entries().into_iter().map(|(k, c)| (forge_guide::js::str_to_num(&k), round_chance(c.num()))).filter(|(id, _)| id.is_finite() && keep(*id)).map(|(id, c)| (id, c, placed(id))).collect()
 	} else {
@@ -279,6 +281,7 @@ fn top_sources(drops: &V, cap: usize, keep: impl Fn(f64) -> bool, placed: impl F
 		}
 		a.0.partial_cmp(&b.0).unwrap()
 	});
+	let cap = if all_placed { cap.max(out.iter().filter(|s| s.2).count()) } else { cap };
 	out.truncate(cap);
 	out.into_iter().map(|(id, c, _)| (id, c)).collect()
 }
@@ -506,8 +509,12 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 			warnings.push(format!("item {id} referenced by a quest is missing from items.json"));
 			continue;
 		}
-		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, |n| !test_creature(&npcs, n), |n| placed_creature(&npcs, n));
-		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, |_| true, |_| true);
+		// An item that drops only while its quest is in the log (`questItem`) keeps every dropper the world places:
+		// each is a mob the quest has you kill, so a cut one had no tooltip line or marker (Metallic Fragments' Frayfeather
+		// Hippogryphs, #6865). The cap is for world drops whose droppers run to hundreds (cloth, herbs, gems).
+		let quest_only = it.get("questItem").truthy();
+		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, quest_only, |n| !test_creature(&npcs, n), |n| placed_creature(&npcs, n));
+		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, false, |_| true, |_| true);
 		let mut vendors = list(&it.get("vendors"));
 		vendors.sort_by(|a, b| a.partial_cmp(b).unwrap());
 		vendors.truncate(o.max_vendors);

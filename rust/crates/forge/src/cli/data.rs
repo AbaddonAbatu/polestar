@@ -836,7 +836,8 @@ vendors). Prints the Lua size and an estimate of the in-game memory it costs onc
   --data DIR           data/forever (quests, npcs, objects, items, map-frames)
   --out DIR            output addon folder (default: <root>/addon/Polestar_QuestDB)
   --radius YD          spawn cluster radius (default 70)
-  --droppers N         NPC drop sources kept per item (default 8)
+  --droppers N         NPC drop sources kept per item (default 8; a quest item keeps every
+                       one the world places)
   --json               print the stats as JSON";
 
 fn questdb(args: Vec<String>) -> Result<(), Fail> {

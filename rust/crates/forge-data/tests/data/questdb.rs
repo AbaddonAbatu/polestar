@@ -270,6 +270,31 @@ fn a_dropper_no_spawn_or_instance_places_comes_after_the_ones_in_the_world_4842(
 	assert_eq!(all.db.items[&772][1..12], vals(json!([5, 6, 40, 3636, 30, 40, 20.5, 4704, 100, 10236, 100])), "the unplaced ones fill the rest");
 }
 
+// Metallic Fragments (9592, #6865) drops only while Natural Materials is in the log, from fourteen creatures in the
+// world. Best chance first, the eight places went to others and the Frayfeather Hippogryph (5300), killed for the
+// quest beside the Stagwings, had no tooltip line, drop chance or marker. A quest item keeps every dropper the world
+// places; one the world does not place still only fills what the cap leaves, and any other item keeps the cap.
+#[test]
+fn a_quest_item_keeps_every_dropper_the_world_places_past_the_cap_6865() {
+	let dir = data_with("quest-item-droppers", |raw| {
+		let items = raw.get_mut("items.json").unwrap();
+		items["772"]["questItem"] = json!(true);
+		let npcs = raw.get_mut("npcs.json").unwrap().as_object_mut().unwrap();
+		npcs.insert("4704".into(), json!({ "id": 4704, "name": "Maraudine Pack Runner", "level": 34, "spawns": {} }));
+		let drops = raw.get_mut("items.json").unwrap()["772"]["drops"]["npc"].as_object_mut().unwrap();
+		drops.insert("299".into(), json!(10));
+		drops.insert("4704".into(), json!(100));
+	});
+	let one = build(&dir, &root(), &Options { max_droppers: 1, ..Options::default() }).unwrap();
+	assert_eq!(one.db.items[&772][1..8], vals(json!([3, 6, 40, 40, 20.5, 299, 10])), "every placed dropper, best first");
+	assert!(one.db.npcs.contains_key(&40) && one.db.npcs.contains_key(&299), "the droppers past the cap are pulled in");
+	assert!(!one.db.npcs.contains_key(&4704), "no unplaced dropper past the cap");
+	let four = build(&dir, &root(), &Options { max_droppers: 4, ..Options::default() }).unwrap();
+	assert_eq!(four.db.items[&772][1..10], vals(json!([4, 6, 40, 40, 20.5, 299, 10, 4704, 100])), "an unplaced one fills what is left");
+	let plain = build(&fixture(), &root(), &Options { max_droppers: 1, ..Options::default() }).unwrap();
+	assert_eq!(plain.db.items[&772][1..4], vals(json!([1, 6, 40])), "an item that is not a quest item keeps the cap");
+}
+
 #[test]
 fn every_known_spawn_of_an_entity_lies_in_one_of_its_clusters_no_cap_and_the_points_the_data_cap_left_out_count() {
 	// Kobold Vermin: its camps, plus ten lone spawns 240 yd apart that the data's cap left out.
