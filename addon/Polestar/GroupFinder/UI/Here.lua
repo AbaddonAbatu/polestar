@@ -1,4 +1,4 @@
--- Players here: one reusable page beside the finder. Only the two secure
+-- Players here: one reusable page beside the finder. Only the secure
 -- buttons can start a search. The normal finder never runs /who on retry.
 local ns = select(2, ...).GroupFinder.Private
 local W, L, Here = ns.Widgets, ns.L, ns.Here
@@ -106,7 +106,7 @@ local function overlay(parent, target)
 	local button = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
 	button:RegisterForClicks("LeftButtonDown", "LeftButtonUp")
 	button:SetScript("PreClick", function(self, _, down)
-		if down or InCombatLockdown() or not parent:IsVisible() then return end
+		if down or InCombatLockdown() or not target:IsVisible() then return end
 		if Here.Cooldown() > 0 and window and window:IsShown() then return end
 		local macro = Here.Search()
 		if macro then
@@ -123,7 +123,7 @@ local function overlay(parent, target)
 	local function arm()
 		if InCombatLockdown() then return end
 		button:ClearAllPoints()
-		local on = ns.Get("enabled") and parent:IsVisible()
+		local on = ns.Get("enabled") and parent:IsVisible() and target:IsShown()
 		if on then
 			button:SetAttribute("useOnKeyDown", false)
 			button:SetAllPoints(target)
@@ -134,6 +134,8 @@ local function overlay(parent, target)
 	end
 	parent:HookScript("OnShow", arm)
 	parent:HookScript("OnHide", arm)
+	target:HookScript("OnShow", arm)
+	target:HookScript("OnHide", arm)
 	ns.On("ENABLED", arm)
 	ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()
 		if not InCombatLockdown() then button:Hide() button:ClearAllPoints() end
@@ -182,6 +184,10 @@ function UI.Attach(parent, overlaps)
 	enabled(ns.Get("enabled"))
 	ns.On("ENABLED", enabled)
 	panel:HookScript("OnHide", function(self) if window and not self:IsShown() then window:Hide() end end)
+	local fallback = W.Button(panel, L["Find players in this zone"], W.WIDTH - 2 * W.PAD)
+	fallback:Hide()
+	overlay(panel, fallback)
+	return fallback
 end
 
 for _, msg in ipairs({ "HERE", "SETTING", "SESSION", "SELECTION", "POLESTAR_STEP" }) do ns.On(msg, refresh) end

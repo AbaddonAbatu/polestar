@@ -94,6 +94,31 @@ test('one click searches the zone despite a failed channel join and keeps the se
 	assert.deepEqual(traffic, [0, 0, 0, 0]);
 });
 
+test('the channel warning offers a secure zone search only while the channel is unavailable', () => {
+	const [actions, restored] = run(`
+	ns.Channels.Best = function() return nil end
+	GF.Show()
+	local button
+	for _, frame in ipairs(stub.frames) do
+		local _, target = frame:GetPoint()
+		if frame.template == "SecureActionButtonTemplate" and target and target:GetText() == "Find players in this zone" then
+			button = frame
+		end
+	end
+	assert(button and button:IsVisible())
+	button.secure = true
+	local ran = {}
+	stub.mouseClick(button, ran)
+	emit(ran)
+	results()
+	ns.Channels.Best = function() return 1 end
+	ns.Fire("CHANNELS")
+	emit({ button:IsVisible(), button:GetNumPoints(), ns.UI.HereButton():IsVisible(), #searches })
+`);
+	assert.deepEqual(actions, [['macro', '/who z-"Elwynn Forest"']]);
+	assert.deepEqual(restored, [false, 0, true, 1]);
+});
+
 test('a quote or newline in the zone cannot become a macro', () => {
 	const actions = run(`
 	GF.Show()

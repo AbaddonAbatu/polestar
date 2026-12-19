@@ -8546,8 +8546,9 @@ stay off by default, and chat messages only ever run on a click or a key.
 
 #### Players here
 
-The magnifier beside the cog and **Search again** run the same zone search
-(`Here.lua`, `UI/Here.lua`). Both require a click outside combat. Neither a
+The magnifier beside the cog, **Find players in this zone** under a channel
+warning and **Search again** run the same zone search (`Here.lua`,
+`UI/Here.lua`). All require a click outside combat. Neither a
 channel join nor an active Polestar search is required. If the step has no
 open quest, right-click one in the quest log and choose **Find a group for
 this quest**. The panel, Announce and Ask keep that choice even if the join

@@ -78,6 +78,7 @@ local function layoutMain(on)
 	for _, w in ipairs({ widgets.search, widgets.stop, widgets.announce, widgets.leaveGroup, widgets.leaveQuiet, widgets.warn }) do w:SetShown(on) end
 	if not on then widgets.groupNote:Hide() widgets.fold:Hide() widgets.forQuest:Hide() end
 	if not on then
+		widgets.zone:Hide()
 		widgets.empty:Hide()
 		for _, r in ipairs(rows) do r.entry = nil r:Hide() end
 		at(widgets.offText, y)
@@ -142,9 +143,13 @@ local function layoutMain(on)
 	-- The channel, only when it does not work.
 	local broken = ns.Channels.Best() == nil
 	widgets.warn:SetShown(broken)
+	widgets.zone:SetShown(broken)
 	if broken then
 		at(widgets.warn, y + 2)
 		y = y + widgets.warn:GetStringHeight() + 6
+		widgets.zone:SetWidth(inner)
+		at(widgets.zone, y)
+		y = y + 28
 	end
 	-- In a group: a line says what you can do. Leader with room: the list
 	-- stays (invite more). Otherwise it folds to one button that opens it.
@@ -379,8 +384,7 @@ local function build()
 	W.Tip(widgets.leaveQuiet, L["Leave"], L["Leaves the group without a word."])
 	widgets.warn = (text("small", GameFontHighlightSmall, "LEFT"))
 	widgets.warn:SetWidth(WIDTH - 2 * PAD)
-	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The finder's channel is not working: type /polestar finder test to check it."]
-		.. "\n" .. L["Use the magnifier to find players in your zone."] .. "|r")
+	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The finder's channel is not working: type /polestar finder test to check it."] .. "|r")
 	widgets.forQuest = text("small", GameFontHighlightSmall, "LEFT")
 	widgets.forQuest:SetWordWrap(false)
 	widgets.groupNote = (text("small", GameFontHighlightSmall, "LEFT"))
@@ -395,7 +399,7 @@ local function build()
 	-- Hiding Polestar temporarily also fires OnHide on the open panel.
 	panel:SetScript("OnHide", function(self) if not self:IsShown() then ns.searchOnly = nil end end)
 	panel:Hide()
-	ns.HereUI.Attach(panel, function(f)
+	widgets.zone = ns.HereUI.Attach(panel, function(f)
 		return overlaps(f, panel) or (host and host:IsVisible() and overlaps(f, host))
 			or (LFGListFrame and LFGListFrame:IsVisible() and overlaps(f, LFGListFrame))
 			or (PolestarTargetButton and PolestarTargetButton:IsVisible() and overlaps(f, PolestarTargetButton))
