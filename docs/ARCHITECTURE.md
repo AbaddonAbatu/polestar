@@ -8556,7 +8556,11 @@ An active channel session still owns its own list of pending quests.
 
 - **Sources.** Look up the zone's localized activity, cache a successful
   match and request listings from `C_LFGList`. A change in availability or
-  a rejected search invalidates the cache for the next click. A secure
+  a rejected search invalidates the cache for the next click. The game has
+  one listings result set. Leave an open, searching or selected Browse tab
+  alone, even when hidden, and ignore results if the browser takes over.
+  Prefer the game's filtered results. Extensions that filter the browser's
+  rows apply only there. They cannot filter independent Who replies. A secure
   button sends `/who z-"Zone"` because Forever blocks direct `SendWho`.
   Clear the macro after the click. Accept subzones in the reply because
   the server already applied the zone filter. While waiting, save Who

@@ -296,6 +296,39 @@ test('activity changes invalidate the zone lookup without triggering another sea
 	assert.deepEqual(after, [853, 1]);
 });
 
+test('Players here leaves a visible, busy or previously selected WoW search alone', () => {
+	const states = run(`
+	LFGBrowseFrame = CreateFrame("Frame")
+	local browse = LFGBrowseFrame
+	local category = 0
+	browse.CategoryDropdown = { GetValue = function() return category end }
+	listings = { { leaderName = "Bo", numMembers = 3, activityID = 14 } }
+	local function check(open)
+		emit(H.Search())
+		if open then browse:Show() end
+		results()
+		emit({ #searches, #H.List(), H.List()[1].name })
+		stub.advance(15)
+	end
+	browse:Show()
+	check()
+	browse:Hide()
+	browse.searching = true
+	check()
+	browse.searching, category = false, 2
+	check()
+	category = 0
+	check(true)
+	browse:Hide()
+	C_LFGList.GetFilteredSearchResults = function() return 0, {} end
+	check()
+`);
+	for (const [i, expected] of [0, 0, 0, 1, 2].entries()) {
+		assert.equal(states[2 * i], '/who z-"Elwynn Forest"');
+		assert.deepEqual(states[2 * i + 1], [expected, 1, 'Ana']);
+	}
+});
+
 test('a group listed through LFG alone can only be asked to invite', () => {
 	const [macro, name, line, invites] = run(`
 	C_FriendList = nil

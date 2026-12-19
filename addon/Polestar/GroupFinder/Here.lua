@@ -101,10 +101,20 @@ local function query(fn, ...)
 	end
 end
 
+-- The native browser and its extensions share one result set. Even a hidden
+-- Browse tab receives every search result, with no request ID on the event.
+local function browserInUse()
+	local f = LFGBrowseFrame
+	local category = f and f.CategoryDropdown
+	return (f and (f.searching or f:IsVisible()))
+		or (LFGListFrame and LFGListFrame:IsVisible())
+		or (category and (query(category.GetValue, category) or 0) > 0)
+end
+
 local cachedZone, category, cachedID
 ns.RegisterEvent("LFG_LIST_AVAILABILITY_UPDATE", function() cachedZone = nil end)
 local function listings(api, zone)
-	if not (api and api.Search) then return end
+	if not (api and api.Search) or browserInUse() then return end
 	if cachedZone ~= zone then
 		for _, cat in ipairs(query(api.GetAvailableCategories) or {}) do
 			for _, id in ipairs(query(api.GetAvailableActivities, cat) or {}) do
@@ -136,7 +146,8 @@ ns.RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
 	local wanted, api = activity, C_LFGList
 	activity = nil
 	if zone ~= Here.Zone() then Here.Clear() return end
-	local count, ids = query(api and (api.GetSearchResults or api.GetFilteredSearchResults))
+	if browserInUse() then ns.Fire("HERE") return end
+	local count, ids = query(api and (api.GetFilteredSearchResults or api.GetSearchResults))
 	if type(count) == "table" then ids = count end
 	if type(ids) ~= "table" then publish(false, count ~= 0) return end
 	local incomplete
