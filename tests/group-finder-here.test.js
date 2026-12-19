@@ -508,6 +508,19 @@ test('a queued player can withdraw without losing the next reply', () => {
 	assert.deepEqual(invited, ['Zoe', 'Ana']);
 });
 
+test('joining while a refresh has no rows ends the wait, even after leaving', () => {
+	const [invited] = run(LAST_SPOT + `
+	stub.advance(15)
+	H.Search()
+	p.join("Leo")
+	p.leave("Leo")
+	results()
+	stub.advance(61, 1)
+	emit(g.invited)
+`);
+	assert.deepEqual(invited, ['Zoe', 'Ana']);
+});
+
 test('delayed invitations never survive cancellation or a different quest', () => {
 	const states = run(`
 	for i = 1, 6 do
@@ -581,7 +594,7 @@ test('opt-in replies require an exact yes from the asked player within five minu
 	assert.deepEqual(invited, ['Ana Smith']);
 });
 
-test('joining with a surname removes the result and ends consent even after leaving and searching again', () => {
+test('a player joining with a surname during refresh cannot trigger an invite after leaving', () => {
 	const [found, member, invited] = run(`
 	ns.Set("hereAutoInvite", true)
 	p.join("Bo Stone")
@@ -590,11 +603,11 @@ test('joining with a surname removes the result and ends consent even after leav
 	results()
 	emit(#H.List())
 	H.Ask(H.List()[1])
-	p.join("Ana", nil, "Smith")
-	emit(ns.Matcher.InGroup("Ana Smith"))
-	p.disband()
 	stub.advance(15)
 	H.Search()
+	p.join("Ana", nil, "Smith")
+	emit(ns.Matcher.InGroup("Ana Smith"))
+	p.leave("Ana")
 	results()
 	reply("Ana Smith", "yes")
 	emit(#g.invited)

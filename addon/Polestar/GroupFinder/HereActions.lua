@@ -8,9 +8,10 @@ local contacts, pending, queue = {}, {}, {}
 
 local function remember(e, state, ids)
 	local key = e.key
-	local c = { key = key, state = state, quest = ids[1], auto = ns.Get("hereAutoInvite"), untilAt = ns.Now() + WINDOW }
+	local c = { key = key, name = e.name, state = state, quest = ids[1], untilAt = ns.Now() + WINDOW }
+	c.auto = state == "asked" and ns.Get("hereAutoInvite")
 	contacts[key] = c
-	if state == "invited" then pending[c] = e.name end
+	if state == "invited" then pending[c] = true end
 	ns.After(WINDOW, function()
 		if contacts[key] == c then
 			contacts[key] = nil
@@ -136,9 +137,14 @@ function Here.CancelInvites()
 end
 
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
+	-- Here.lua checks the current rows. An Ask can outlive those rows
+	-- while a fresh search is in flight or omits that character.
+	for key, c in pairs(contacts) do
+		if c.auto and not Here.Get(key) and ns.Matcher.InGroup(c.name) then Here.Cancel(key) end
+	end
 	if not next(pending) and not queue[1] then return end
-	for c, name in pairs(pending) do
-		if ns.Matcher.InGroup(name) then pending[c] = nil end
+	for c in pairs(pending) do
+		if ns.Matcher.InGroup(c.name) then pending[c] = nil end
 	end
 	if queue[1] and not Group.CanInvite() then Here.CancelInvites() else fill() end
 	ns.Fire("HERE")

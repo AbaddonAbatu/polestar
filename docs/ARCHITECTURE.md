@@ -8593,8 +8593,9 @@ An active channel session still owns its own list of pending quests.
   the game's 60-second invitation window expires. Further opt-in replies
   wait in arrival order, within the original five minutes from Ask.
   A roster change or an expired invitation can free a place. A refusal
-  withdraws a waiting reply. Disbanding or changing the selected quest
-  cancels the wait. No one is removed from the group.
+  withdraws a waiting reply. Joining ends a pending request even if a
+  refresh has cleared the player's row. Disbanding or changing the
+  selected quest cancels the wait. No one is removed from the group.
   Recheck the pending quest, current result, party, permissions, ignore
   list and player state first. Closing the list cancels automatic invitations.
   No reply can accept an incoming invitation.
