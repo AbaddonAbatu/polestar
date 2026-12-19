@@ -12299,6 +12299,7 @@
 	},
 	"98240": {
 		"set": {
+			"breadcrumbFor": 98245,
 			"pre": [
 				98072
 			],
@@ -12318,9 +12319,13 @@
 			{
 				"kind": "in-game-check",
 				"ref": "#1134"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#3782, #3783, #3786"
 			}
 		],
-		"note": "James Halloran offers Crimson Crate Delivery only after his Crocs of the Sky (98072), the last of his three favours (484, 471, 98072). Our data had no prerequisite, so the route took it on the first Menethil stop."
+		"note": "James Halloran offers Crimson Crate Delivery only after his Crocs of the Sky (98072), the last of his three favours (484, 471, 98072). Our data had no prerequisite, so the route took it on the first Menethil stop. The delivery leads to Razormaw Needling (98245) at Howin Kindfeather. Three players who had finished Needling found Halloran no longer offered the delivery."
 	},
 	"515": {
 		"set": {
