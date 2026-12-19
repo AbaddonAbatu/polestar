@@ -405,3 +405,30 @@ C.IsItemEquipped(2589) -- sampled
 emit({ first = first, second = second, worn = C.ItemsChanged(), again = C.ItemsChanged() })`);
 	assert.deepEqual(out, { first: true, second: false, worn: true, again: false });
 });
+
+// A quest turned in: the client's completion flag can still be false when the attunement is read at the event.
+test('an attunement read at a turn-in with the flag not set yet is read again until the quest log refreshes', () => {
+	const [out] = run(`
+w.resting = true
+E.OpenTab("test/a", true); ${ATTUNE_STUB}
+local flag = false
+Polestar.Dungeons.AttunementState = function() attunes = attunes + 1; return { done = flag } end
+stub.advance(30)
+w.addItem(9990, 1) -- the first bag event: the version is known from here
+w.setMoney(5)
+stub.fire("QUEST_TURNED_IN") -- saved with the flag still false
+local atTurnIn = entry().attunes.done
+flag = true
+w.addItem(9999, 1) -- a bag change that reads no watched item differently
+local afterBag = entry().attunes.done
+stub.advance(1)
+stub.fire("QUEST_LOG_UPDATE") -- settled: one more read, then back to reading on a change only
+local afterLog = entry().attunes.done
+attunes = 0
+w.addItem(9998, 1)
+emit({ atTurnIn = atTurnIn, afterBag = afterBag, afterLog = afterLog, laterReads = attunes })`);
+	assert.equal(out.atTurnIn, 0);
+	assert.equal(out.afterBag, 1, 'the flag settled: the next write reads it');
+	assert.equal(out.afterLog, 1);
+	assert.equal(out.laterReads, 0, 'an unrelated bag change reads no attunement again');
+});

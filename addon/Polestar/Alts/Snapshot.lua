@@ -336,8 +336,12 @@ local function wanted(field, partial, at)
 	return true
 end
 
+-- A quest turned in: the client's completion flag can still be false when its attunement is read, so attunes stay
+-- stale (every write reads them) until a later quest-log refresh. turnedInAt: GetTime() of the turn-in.
+local turnedInAt
+
 local function read(field, at)
-	stale[field], readAt[field] = nil, at
+	stale[field], readAt[field] = field == "attunes" and turnedInAt ~= nil or nil, at
 end
 
 function Alts.Write(silent, touch, loadAttunes, partial)
@@ -680,7 +684,19 @@ end
 ---------------------------------------------------------------------------
 
 local EVENTS = { "PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE", "ZONE_CHANGED_NEW_AREA", "PLAYER_MONEY" }
-local EVENTS_FOR = { SKILL_LINES_CHANGED = laterFor("profs"), QUEST_TURNED_IN = laterFor("attunes") }
+local function questTurnedIn()
+	turnedInAt = GetTime and GetTime() or 0
+	stale.attunes = true
+	later()
+end
+-- The quest log refreshed after a turn-in: the flag has settled, so one more read ends the wait.
+local function questLogRefreshed()
+	if turnedInAt == nil or (GetTime and GetTime() or 1) <= turnedInAt then return end
+	turnedInAt = nil
+	stale.attunes = true
+	later()
+end
+local EVENTS_FOR = { SKILL_LINES_CHANGED = laterFor("profs"), QUEST_TURNED_IN = questTurnedIn, QUEST_LOG_UPDATE = questLogRefreshed }
 local matsLater, codexLater = laterFor("mats"), laterFor("attunes")
 -- A bag change (the materials held, and the keys the attunements count: Dungeons/Attune.lua) and a guide replaced in
 -- place (its materials): read again at the next write, which comes as the other events' do: at once while resting
