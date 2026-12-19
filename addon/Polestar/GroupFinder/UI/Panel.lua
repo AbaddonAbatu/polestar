@@ -392,7 +392,8 @@ local function build()
 
 	W.EverySecond(panel, UI.Refresh)
 	panel:SetScript("OnShow", function() UI.Place() UI.Refresh() end)
-	panel:SetScript("OnHide", function() ns.searchOnly = nil end)
+	-- Hiding Polestar temporarily also fires OnHide on the open panel.
+	panel:SetScript("OnHide", function(self) if not self:IsShown() then ns.searchOnly = nil end end)
 	panel:Hide()
 	ns.HereUI.Attach(panel, function(f)
 		return overlaps(f, panel) or (host and host:IsVisible() and overlaps(f, host))

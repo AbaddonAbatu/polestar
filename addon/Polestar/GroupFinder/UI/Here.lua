@@ -151,7 +151,7 @@ function UI.Build()
 		updateWait()
 		if not window.moved and occupied(window) then place() end
 	end)
-	window:HookScript("OnHide", Here.Clear)
+	window:HookScript("OnHide", function(self) Here.Clear(self:IsShown()) end)
 end
 
 function UI.Attach(parent, overlaps)
@@ -167,7 +167,7 @@ function UI.Attach(parent, overlaps)
 	end
 	enabled(ns.Get("enabled"))
 	ns.On("ENABLED", enabled)
-	panel:HookScript("OnHide", function() if window then window:Hide() end end)
+	panel:HookScript("OnHide", function(self) if window and not self:IsShown() then window:Hide() end end)
 end
 
 for _, msg in ipairs({ "HERE", "SETTING", "SESSION", "SELECTION", "POLESTAR_STEP" }) do ns.On(msg, refresh) end

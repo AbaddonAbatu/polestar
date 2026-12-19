@@ -217,15 +217,16 @@ function Here.Search()
 	return macro
 end
 
-function Here.Clear()
+-- Hide Polestar suspends both searches but preserves the open list.
+function Here.Clear(keepResults)
 	if not zone then return end
 	Here.CancelInvites()
-	zone, rows, players, answered = nil, {}, {}, nil
+	if not keepResults then zone, rows, players, answered = nil, {}, {}, nil end
 	finish()
 end
 
 ns.On("ENABLED", function(on) if not on then Here.Clear() end end)
-ns.RegisterEvent("PLAYER_LEAVING_WORLD", Here.Clear)
+ns.RegisterEvent("PLAYER_LEAVING_WORLD", function() Here.Clear() end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() if zone and zone ~= Here.Zone() then Here.Clear() end end)
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
 	if #rows == 0 then return end

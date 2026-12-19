@@ -469,3 +469,28 @@ test('closing Players here cancels consent without letting a new search repeat t
 	assert.equal(whispers, 1);
 	assert.equal(invites, 0);
 });
+
+test('Hide Polestar detaches both secure search buttons and keeps the selected quest when shown again', () => {
+	const [hidden, restored] = run(`
+	stub.cascadeVisibility = true
+	w.accept(33, { { text = "Pelts: 0/8", required = 8 } }, "Wolves Across the Border")
+	GF.FindFor(33)
+	stub.advance(11)
+	local search = ns.UI.HereButton()
+	listings = { { leaderName = "Ana", activityID = 14, numMembers = 2 } }
+	clickSearch()
+	stub.fire("LFG_LIST_SEARCH_RESULTS_RECEIVED") -- /who is still pending
+	local again
+	for _, frame in ipairs(stub.frames) do
+		local _, target = frame:GetPoint()
+		if frame.template == "SecureActionButtonTemplate" and target and target:GetParent() == PSGroupFinderHere then again = frame end
+	end
+	assert(again and again:IsVisible() and search:IsVisible() and routed)
+	Polestar.SetHidden(true)
+	emit({ search:IsShown(), again:IsShown(), search:GetNumPoints(), again:GetNumPoints(), routed })
+	Polestar.SetHidden(false)
+	emit({ search:IsVisible(), again:IsVisible(), H.Quests()[1], H.List()[1].name })
+`);
+	assert.deepEqual(hidden, [false, false, 0, 0, false]);
+	assert.deepEqual(restored, [true, true, 33, 'Ana']);
+});
