@@ -87,8 +87,7 @@ function QuestLoot.Scan()
 	local level = ctx.level or 1
 	for bag = 0, Client.NumBags() do
 		for slot = 1, Client.NumSlots(bag) do
-			local info = Client.SlotInfo(bag, slot)
-			local id = info and info.itemID
+			local id = Client.SlotID(bag, slot)
 			if type(id) == "number" and found[id] == nil then
 				local min = Client.ItemMinLevel(id)
 				local q = not (type(min) == "number" and min > level) and startsFor(Q, bag, slot, id) or nil
