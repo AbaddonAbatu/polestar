@@ -496,8 +496,9 @@ fn a_registered_page_may_give_its_own_key_which_opens_it_whatever_its_title_a_ke
 fn built_in_controls_write_settings_and_follow_changes_made_elsewhere() {
 	let out = run(r#"
 		UI.ShowOptions("guide")
-		-- The guide window's own settings are on Look > Guide window.
-		ctl("ui.compact"):Click()
+		-- The guide window's own settings are on Look > Guide window; its mode on the Layout tab's Mode cards.
+		O.Select("guidewindow", "Layout")
+		for c, w in pairs(O.view.cache) do if c.kind == "cards" and c.watch and c.watch["ui.compact"] then w.psCardBy.compact:Click() end end
 		local compact = Polestar.Get("ui.compact")
 		Polestar.Set("ui.showNotes", false)
 		local followed = ctl("ui.showNotes"):GetChecked()
@@ -3020,13 +3021,14 @@ fn every_page_keeps_the_layout_rules_at_defaults() {
 			["Profession guides"] = true,
 			-- Setup > General > Language (#3643): the one setting players look for under that name.
 			["Language"] = true,
-			-- Guide window > Compact > Compact: the mode's switch and its party line, on the tab of their own that
-			-- Super compact's section joins.
+			-- Guide window > Compact: Both modes' Party line, and Compact's own line (Then:), each a section of its
+			-- own beside Super compact's.
+			["Both modes"] = true,
 			["Compact"] = true,
 			-- Theme > Colour > Accent: the accent and Class colour, above the scheme's cards (the skins went to Skin).
 			["Accent"] = true }
-		-- Tabs whose rows all wait on a section switch that is off at defaults: Guide window > Compact, where each mode's
-		-- section switch (Compact, Super compact) turns the mode on and lights its rows.
+		-- Tabs whose rows are all off at defaults: Guide window > Compact, each mode's extras (the mode itself is picked
+		-- on the Layout tab's mode cards).
 		local ALL_OFF = { ["Guide window > Compact"] = true }
 		local bad, seen = {}, 0
 		for _, p in ipairs(O.Pages()) do

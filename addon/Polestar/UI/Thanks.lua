@@ -30,7 +30,7 @@ local T = {}
 UI.Thanks = T
 
 -- Only the repository: Blizzard's add-on policy keeps donation links out of the game.
-ns.RepoURL = "https://github.com/fitzforge/polestar"
+ns.RepoURL = "https://github.com/Polestar-Guides/polestar"
 
 local function credits() return ns.Credits or { supporters = {}, contributors = {}, bugReporters = {}, translators = {}, ideas = {} } end
 
@@ -194,6 +194,7 @@ local function podium(parent, title)
 	p.Emblem = W.Tex(p, "ARTWORK", "emblem", "accent")
 	p.Emblem:SetSize(36, 36)
 	p.Emblem:SetPoint("TOP", p, "TOP", 0, 0)
+	if W.SeasonalHat then p.Emblem.Hat = W.SeasonalHat(p, p.Emblem, 36) end
 	p.Glow:SetPoint("CENTER", p.Emblem, "CENTER", 0, 0)
 	W.Painter(p.Glow, function(t) local r, g, b = Theme.Accent(); t:SetVertexColor(r, g, b, 0.14) end)
 	p.Title = flanked(p, title)

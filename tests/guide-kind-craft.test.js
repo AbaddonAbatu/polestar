@@ -119,10 +119,10 @@ emit({ regions = { meter = shown("meter"), stretch = shown("stretch"), get = sho
 		'away from an Auction House the button leads the arrow there');
 });
 
-// Super compact: the skill is a plain line right over the goal, out of the card, as the journey's: its glyph and
+// Super compact: the skill is a plain line a pill gap over the goal, out of the card, as the journey's: its glyph and
 // name, the value and the cap at the right edge, and under them a bar the whole width. The card holds the get step
-// alone: the star on its right edge on its middle, the item's count a glyph gap (8) before the star's glyph, at the
-// skill's numbers' size. The card is one ground (a pill on the pill bar); the skill's line on none.
+// alone: the star a small badge over its top-left corner. The card is one ground (a pill on the pill bar); the
+// skill's line on none.
 test('super compact: the skill is a plain line with its bar right over the get step, which is the pill alone', () => {
 	const out = run('Polestar.Set("ui.minimal", true)', `
 local function size(fs) local _, s = fs:GetFont(); return s end
@@ -132,19 +132,14 @@ local function bar()
 	local card, body, star = GF.parts.card, GF.parts.body, GF.mini.Menu
 	local meter, get = GF.RegionFrame("meter"), GF.RegionFrame("get")
 	local p, rel, rp, x = star:GetPoint(1)
-	local _, _, _, gInset = get:GetPoint(2)
 	local row = get.List[1]
-	local _, _, _, cntX = row.psCountCol:GetPoint(2)
 	local _, mrel, _, _, my = meter:GetPoint(1)
 	local _, _, _, _, cy = card:GetPoint(1)
 	local mp, _, mrp, mx = meter.Max:GetPoint(1)
 	local bp, _, _, bx, by = meter.Bar:GetPoint(1)
 	local m = GF.RegionModel("meter")
-	-- From the card's right edge (negative: left of it).
-	local glyph = x - star:GetWidth() / 2 - star.Icon:GetWidth() / 2
 	return { star = p .. " " .. (rel == card and "card" or "other") .. " " .. rp .. " " .. x,
-		countGap = glyph - (gInset + cntX),
-		line = { mrel == body, my - meter:GetHeight() == cy, plain(meter.Name:GetText()), meter.Value:GetText(), meter.Max:GetText(), mp .. " " .. mrp .. " " .. mx },
+		line = { mrel == body, my - meter:GetHeight() - GF.PILL_GAP == cy, plain(meter.Name:GetText()), meter.Value:GetText(), meter.Max:GetText(), mp .. " " .. mrp .. " " .. mx },
 		bar = { bp, bx, by, meter.Bar:IsShown(), meter.Bar:GetWidth() == card:GetWidth() - 2 * bx, math.abs(meter.Bar.Fill:GetWidth() - meter.Bar:GetWidth() * m.frac) < 0.01 },
 		sizes = { size(meter.Value), size(meter.Max), size(row.psCountCol) },
 		card = pillOn(card), meter = pillOn(meter), get = pillOn(get) }
@@ -159,9 +154,8 @@ local _, mrel = GF.RegionFrame("meter"):GetPoint(1)
 res.full = mrel == GF.parts.card
 emit(res)`);
 	for (const [name, bar] of [['slim', out.slim], ['pill', out.pill]]) {
-		assert.equal(bar.star, 'RIGHT card RIGHT -11', `${name}: the star on the card's right edge, on its middle`);
-		assert.equal(bar.countGap, 8, `${name}: the item's count a glyph gap before the star`);
-		assert.deepEqual(bar.line, [true, true, 'Tailoring', '87', '/150', 'RIGHT TOPRIGHT -14'], `${name}: the skill's line out of the card, right over it, its numbers at the right edge`);
+		assert.equal(bar.star, 'CENTER card TOPLEFT 3', `${name}: the star on the card's top-left corner`);
+		assert.deepEqual(bar.line, [true, true, 'Tailoring', '87', '/150', 'RIGHT TOPRIGHT -14'], `${name}: the skill's line out of the card, a pill gap over it, its numbers at the right edge`);
 		assert.deepEqual(bar.bar, ['TOPLEFT', 14, -24, true, true, true], `${name}: under it the bar the whole width, filled to the skill's progress`);
 		assert.equal(new Set(bar.sizes).size, 1, `${name}: the skill's numbers at the count's size (${bar.sizes})`);
 	}
@@ -1416,4 +1410,99 @@ for _, r in ipairs(f.List) do if r:IsShown() and r.psWay and r.psWay.way == "gat
 emit({ text = text })`);
 	assert.ok(out.text.includes('·'), 'the farm line has its separators');
 	assert.ok(!/ ·/.test(out.text.replaceAll(' ', '#')), 'no ordinary space sits before a dot');
+});
+
+test('a mid-section catch-up material goal keeps its full count until its own craft stretch advances (#6292)', () => {
+	const CATCHUP = `{ id = "test/lw-catchup", pack = "test", title = "Leatherworking 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+		sections = { { skill = "Leatherworking", skillLine = 165, from = 150, to = 175 } },
+		steps = {
+			{ title = "Get 15 Heavy Hides", section = 1, when = { { k = "has", neg = true, item = 4236, n = 15 } },
+				goals = { { t = "auction", item = 4235, itemName = "Heavy Hide", count = 15 } } },
+			{ title = "Craft 15 Cured Heavy Hides", section = 1, when = { { k = "has", neg = true, item = 4236, n = 15 } },
+				goals = { { t = "craft", spell = 3818, spellName = "Cured Heavy Hide", item = 4236, itemName = "Cured Heavy Hide", count = 15,
+					reagents = { { item = 4235, count = 1 }, { item = 4289, count = 3 } } } } },
+			{ title = "Craft 15 Barbaric Shoulders until 165", section = 1,
+				goals = { { t = "craft", spell = 7151, spellName = "Barbaric Shoulders", skillLine = 165, untilSkill = 165, yellow = 165, grey = 185,
+					reagents = { { item = 4236, count = 1 } } } } },
+			{ title = "Get 10 Heavy Hides", section = 1, when = { { k = "has", neg = true, item = 4236, n = 10 } },
+				goals = { { t = "auction", item = 4235, itemName = "Heavy Hide", count = 10 } } },
+			{ title = "Buy 30 Salt", section = 1, when = { { k = "has", neg = true, item = 4236, n = 10 } },
+				goals = { { t = "buy", item = 4289, itemName = "Salt", count = 30 } } },
+			{ title = "Craft 10 Cured Heavy Hides", section = 1, when = { { k = "has", neg = true, item = 4236, n = 10 } },
+				goals = { { t = "craft", spell = 3818, spellName = "Cured Heavy Hide", item = 4236, itemName = "Cured Heavy Hide", count = 10,
+					reagents = { { item = 4235, count = 1 }, { item = 4289, count = 3 } } } } },
+			{ title = "Craft 10 Guardian Gloves until 175", section = 1,
+				goals = { { t = "craft", spell = 7156, spellName = "Guardian Gloves", skillLine = 165, untilSkill = 175, yellow = 175, grey = 195,
+					reagents = { { item = 4236, count = 1 } } } } },
+		} }`;
+	const out = run(`
+w.items = {}
+local skill = 165
+C.GetSkillRank = function(line) if line == 165 or line == "Leatherworking" then return skill, 225 end return nil end
+C.GetSkillLineName = function(line) return line == 165 and "Leatherworking" or nil end
+local itemName = C.GetItemName
+C.GetItemName = function(id)
+	return ({ [4235] = "Heavy Hide", [4236] = "Cured Heavy Hide", [4289] = "Salt" })[id] or itemName(id)
+end
+`, `
+local view = E.GetStepView(4)
+local getAt165 = E.KindModel("get", view, "profession")
+local shopAt165 = E.KindModel("shopping", view, "profession")
+local rowsAt165 = E.MaterialRows()[1]
+skill = 170
+stub.fire("SKILL_LINES_CHANGED"); stub.advance(0.5)
+view = E.GetStepView(4)
+local getAt170 = E.KindModel("get", view, "profession")
+emit({
+	hides165 = getAt165 and getAt165.items[1] and getAt165.items[1].need or 0,
+	shop165 = shopAt165 and shopAt165.rows or {},
+	rows165 = rowsAt165 and rowsAt165.items or {},
+	hides170 = getAt170 and getAt170.items[1] and getAt170.items[1].need or 0,
+})`, CATCHUP, 'test/lw-catchup');
+	assert.equal(out.hides165, 10, 'at 165, Get 10 Heavy Hides keeps its full 10 instead of subtracting Barbaric Shoulders');
+	assert.deepEqual(
+		out.shop165.map((r) => [r.item, r.need]).sort((a, b) => a[0] - b[0]),
+		[[4235, 10], [4289, 30]],
+		'shopping list asks for 10 Heavy Hides and 30 Salt at 165',
+	);
+	assert.deepEqual(
+		out.rows165.map((r) => [r.item, r.need]).sort((a, b) => a[0] - b[0]),
+		[[4235, 10]],
+		'Engine.MaterialRows asks for 10 Heavy Hides at 165 (MaterialRows tracks auction and gather materials)',
+	);
+	assert.equal(out.hides170, 5, 'at 170, halfway through Guardian Gloves drops need to 5');
+});
+
+test('a profession shopping list omits learned or read books even when their buy step was latched or skipped (#6513)', () => {
+	const FIRST_AID = `{ id = "test/first-aid", pack = "test", title = "First Aid 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+		sections = { { skill = "First Aid", skillLine = 129, from = 150, to = 225 } },
+		steps = {
+			{ title = "Buy Expert First Aid - Under Wraps", section = 1, when = { { k = "done", label = "read-expert-first-aid", neg = true } },
+				goals = { { t = "buy", item = 16084, itemName = "Expert First Aid - Under Wraps", count = 1, npc = 2805 } } },
+			{ title = "Read Expert First Aid - Under Wraps", section = 1, label = "read-expert-first-aid",
+				goals = { { t = "train", skill = "First Aid", skillLine = 129, rank = 3, rankMax = 225 } } },
+			{ title = "Buy Manual: Heavy Silk Bandage", section = 1, when = { { k = "knows", spell = 7929, neg = true } },
+				goals = { { t = "buy", item = 16112, itemName = "Manual: Heavy Silk Bandage", count = 1, npc = 2805 } } },
+			{ title = "Heavy Silk Bandages", section = 1,
+				goals = { { t = "craft", spell = 7929, spellName = "Heavy Silk Bandage", item = 6451, itemName = "Heavy Silk Bandage", skillLine = 129, untilSkill = 225 } } },
+		} }`;
+	const probe = (savedField) => run(`
+local rank, cap = 125, 150
+C.GetSkillRank = function(line) if line == 129 or line == "First Aid" then return rank, cap end return nil end
+C.GetSkillLineName = function(line) return line == 129 and "First Aid" or nil end
+C.IsSpellKnown = function() return false end
+C.IsPlayerSpell = function() return false end
+w.items = {}
+`, `
+local st = Polestar.CharState()
+st.${savedField}["test/first-aid"] = { [1] = true }
+rank, cap = 164, 225
+stub.fire("SKILL_LINES_CHANGED"); stub.advance(0.5)
+local shop = E.KindModel("shopping", E.GetStepView(4), "profession")
+local items = {}
+for _, r in ipairs(shop and shop.rows or {}) do items[#items + 1] = r.item end
+table.sort(items)
+emit({ items = items })`, FIRST_AID, 'test/first-aid');
+	assert.deepEqual(probe('when').items, [16112], 'latched when step omits item 16084 once read-expert-first-aid is done');
+	assert.deepEqual(probe('skipped').items, [16112], 'skipped step also omits item 16084 once read-expert-first-aid is done');
 });

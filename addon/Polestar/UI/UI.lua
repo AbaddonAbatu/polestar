@@ -23,9 +23,19 @@ ns.RegisterDefaults("ui", {
 	barsBottom = false, -- with growUp: tabs and navigator at the bottom, by the pinned edge
 	compact = false,
 	compactParty = false, -- compact mode: the party line always shows (off: only while the group holds the step)
+	-- Compact mode: the parts it leaves out, each back with its "In compact mode" switch on the Parts tab (GF.CompactKeeps)
+	compactTip = false,
+	compactUpNext = false,
+	compactBefore = false,
+	compactJourney = false,
+	compactAlong = false,
+	compactXp = false,
+	compactThen = false, -- the Then: line (who comes next), on the Compact tab: it has no Parts row
 	minimal = false, -- super compact: the step's goal and a gear in one slim bar, no tabs, navigator or progress bar
 	minimalPill = false, -- super compact: the goal's ground over the world rounded into a pill, else square (UI/GuideFramePill.lua)
 	minimalDetailTip = false, -- super compact: the dim line under each goal moved into its tooltip (GuideFrame paint)
+	minimalGoals = false, -- super compact: every open objective of the step's focus, together on the goal's one pill, not only the current one (GuideFrame paint)
+	minimalPanels = false, -- super compact: the Journey and While you're here on the goal's ground too (GF.PanelPill, UI/GuideFramePill.lua)
 	minimalOrder = "otherTab,notice,goal,here,journey", -- super compact: its parts top to bottom (GF.MiniOrder; the Order row in Settings)
 	style = "standard", -- "standard" | "transparent"
 	backing = "soft", -- transparent: "soft" (a light shade behind each line) | "dark" (a dark backing) | "none" (GuideFrame GF.SHADE, GF.VEIL)
@@ -195,19 +205,15 @@ function UI.GuideRange(g)
 	return UI.GuideLevels(g)
 end
 
--- Where players start and finish leveling guide g, on the side that plays it (its own faction, else the player's;
--- Core/RouteLevels.lua): what enough players' recordings show ("From players' recordings: most start around 46.4
--- and finish around 48.1."; how many people is kept in the data, not said), else what the level model expects
--- ("Expected from our route model: start around 46.3, finish around 47.5."), or nil: not one of Polestar's own
--- leveling guides, or neither is known for it.
+-- Where the level model expects a player to start and finish leveling guide g,
+-- on the side that plays it (its own faction, else the player's;
+-- Core/RouteLevels.lua): "Expected from our route model: start around 46.3,
+-- finish around 47.5.", or nil when not known for this guide.
 function UI.GuideRouteLine(g)
 	local R = ns.RouteLevels
 	local side = R and type(g) == "table" and (g.faction or ns.Compat.GetPlayerFaction())
 	if not side then return nil end
-	local arrive, exit, start, finish = R.Get(side, g.id)
-	if start and finish then
-		return format(L["From players' recordings: most start around %s and finish around %s."], ns.Decimal(start, 1), ns.Decimal(finish, 1))
-	end
+	local arrive, exit = R.Get(side, g.id)
 	if not (arrive and exit) then return nil end
 	return format(L["Expected from our route model: start around %s, finish around %s."], ns.Decimal(arrive, 1), ns.Decimal(exit, 1))
 end
@@ -398,7 +404,7 @@ end
 -- own mark (the hub's), Favorites and Lookup the picker's two extra entries.
 UI.CATEGORY_ICON = {
 	Leveling = "icon-level", Class = "icon-train", Professions = "icon-craft", Reputation = "icon-rep", Exploration = "icon-explore",
-	Legacy = "icon-achieve", Collectibles = "icon-collect", Miscellaneous = "icon-treasure", Dungeons = "icon-dungeon",
+	Legacy = "icon-achieve", Collectibles = "icon-collect", Events = "icon-treasure", Miscellaneous = "icon-treasure", Dungeons = "icon-dungeon",
 	Favorites = "star", Lookup = "search",
 }
 
@@ -413,13 +419,8 @@ local PICKER_ONLY = { Favorites = true, Lookup = true }
 -- dungeon's do (their `dungeon` field: UI.CategoryIcon).
 local PLANNER_ICON = { free = "icon-freemode", carried = "icon-turnin", pickups = "icon-dungeon", handins = "icon-dungeon" }
 
--- A guide's own glyph (on its tab and in the window's header), or nil: a
--- guide id, a guide, or none for the guide in the window.
+-- A guide's own glyph on its tab, or nil: a guide id or a guide.
 function UI.GuideGlyph(guide)
-	if guide == nil then
-		local E = ns.Engine
-		guide = E and E.GetGuide and E.GetGuide()
-	end
 	local id = type(guide) == "table" and guide.id or guide
 	local Lk = ns.Lookup
 	local kind = Lk and Lk.ParseGuideId and Lk.ParseGuideId(id)
@@ -933,12 +934,14 @@ function UI.StepMarkGlyph(state)
 end
 
 -- A dungeon's way in (the goal view's `entrance`: a dungeon guide's "Enter
--- <dungeon>" step, a leveling guide's `when dungeon` run): where to find a
--- group, with the player's key for the client's group finder
--- (TOGGLEGROUPFINDER, named as the client names it: "I"), else without a
--- key. Nil once done or skipped, inside an instance, or in a full party.
+-- <dungeon>" step, a leveling guide's `when dungeon` run) or a Lookup goal
+-- placed at a dungeon/raid entrance (`party.finder`): where to find a group,
+-- with the player's key for the client's group finder (TOGGLEGROUPFINDER,
+-- named as the client names it: "I"), else without a key. Nil once done or
+-- skipped, inside an instance, or in a full party.
 function UI.FinderLine(goal)
-	if goal.entrance ~= true or goal.status == "done" or goal.status == "skipped" then return nil end
+	local p = type(goal.party) == "table" and goal.party
+	if not (goal.entrance == true or (p and p.finder == true)) or goal.status == "done" or goal.status == "skipped" then return nil end
 	if IsInInstance and IsInInstance() then return nil end
 	if (GetNumSubgroupMembers and GetNumSubgroupMembers() or 0) >= 4 then return nil end
 	local key = GetBindingKey and GetBindingKey("TOGGLEGROUPFINDER")

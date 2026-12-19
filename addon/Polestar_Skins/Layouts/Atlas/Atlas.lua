@@ -362,7 +362,11 @@ local function navBack(nav)
 	if not (own and own.atlas) then return end
 	own.atlas = nil
 	own._titleGen, own._fitGen = nil, nil
-	if own.emblem then own.emblem:Hide() end
+	if own.emblem then
+		own.emblem:Hide()
+		local hat = rawget(own.emblem, "Hat")
+		if hat then hat:Hide() end
+	end
 	nav.psFitTitle = nil
 	stepsMode(nav, own, 0)
 	own.titleHid = nil
@@ -530,15 +534,13 @@ local function header(parts)
 		own.emblem = nav.Menu:CreateTexture(nil, "ARTWORK")
 		own.emblem:SetSize(16, 16)
 	end
-	-- The guide's own glyph where it has one (Free mode's running figure,
-	-- UI.GuideGlyph), in the title's colour; else the emblem.
-	local u = ui()
-	local glyph = u and u.GuideGlyph and u.GuideGlyph()
-	own.emblem:SetTexture(Theme.Media(glyph or "emblem"))
-	if glyph then own.emblem:SetVertexColor(Theme.Color("textDim")) else own.emblem:SetVertexColor(1, 1, 1) end
+	-- The Polestar emblem, whatever the guide (Free mode's running figure stays on its tab, #6666).
+	own.emblem:SetTexture(Theme.Media("emblem"))
+	own.emblem:SetVertexColor(1, 1, 1)
 	own.emblem:ClearAllPoints()
 	own.emblem:SetPoint("LEFT", nav, "LEFT", 10, 0)
 	own.emblem:Show()
+	own.emblem.Hat = P.Widgets.SeasonalHat(nav.Menu, own.emblem, 16, rawget(own.emblem, "Hat"))
 	-- A Polestar without the Lookup switch: Lookup is in the menu.
 	if not nav.psButtons then nav.Lookup:Hide() end
 	-- The step count at the title's size, beside it, at the player's size
@@ -569,8 +571,13 @@ on("guideRender", function(view, parts)
 	if own and own.atlas and nav.Skip and nav.Steps and nav.Menu then navRow(nav) end
 end)
 
--- With the foot bar off, room under the window's last part; none in super compact, which ends on its goal.
-on("guideLayout", function() return not Core.setting("ui.minimal") and 8 or nil end)
+-- With the foot bar off, room under the window's last part: with the step card's own 6 under its rows, the 14 the
+-- resize grip takes (gripFits). Compact mode's rows end the card (GuideFrameLayout.lua), so it leaves all 14 here;
+-- none in super compact, which ends on its goal.
+on("guideLayout", function()
+	if Core.setting("ui.minimal") then return nil end
+	return Core.compact() and 14 or 8
+end)
 
 ---------------------------------------------------------------------------
 -- The cards above the window, top down, by how far each is from the step
@@ -689,6 +696,7 @@ end
 
 -- "folded": the collapsed header names the leg you are on, with its glyph,
 -- and a thin bar of how far along the route is; open, "Journey" as ever.
+-- The skin may restyle the bar and the glyph (hooks.guideBar).
 local function foldedHead(on, f)
 	local JP = journeyPanel(f)
 	local head = JP and JP.head
@@ -717,14 +725,13 @@ local function foldedHead(on, f)
 		own.icon:SetSize(13, 13)
 		own.icon:SetPoint("LEFT", head, "LEFT", 14, 0)
 		own.bar = head:CreateTexture(nil, "ARTWORK")
-		own.bar:SetTexture(Theme.Media("white"))
 		own.bar:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 14, 2)
 		own.bar:SetPoint("BOTTOMRIGHT", head, "BOTTOMRIGHT", -14, 2)
 		own.bar:SetHeight(2)
 		own.fill = head:CreateTexture(nil, "OVERLAY")
-		own.fill:SetTexture(Theme.Media("white"))
 		own.fill:SetPoint("TOPLEFT", own.bar, "TOPLEFT", 0, 0)
 		own.fill:SetPoint("BOTTOMLEFT", own.bar, "BOTTOMLEFT", 0, 0)
+		own.barInfo = { kind = "journey", track = own.bar, fill = own.fill, icon = own.icon }
 		own.count = head:CreateFontString(nil, "OVERLAY")
 		own.count:SetFontObject(head.Label:GetFontObject() or GameFontNormalSmall)
 	end
@@ -743,12 +750,17 @@ local function foldedHead(on, f)
 	own.count:SetPoint("RIGHT", right, "LEFT", -8, 0)
 	own.count:Show()
 	local r, g, b = Theme.Color("textMuted")
+	own.bar:SetTexture(Theme.Media("white"))
 	own.bar:SetVertexColor(r, g, b, 0.25)
 	own.bar:Show()
 	local w = own.bar:GetWidth() or 0
+	local frac = (k - 0.5) / math.max(1, n)
+	own.fill:SetTexture(Theme.Media("white"))
 	own.fill:SetVertexColor(Theme.Accent())
-	own.fill:SetWidth(math.max(1, w * (k - 0.5) / math.max(1, n)))
+	own.fill:SetWidth(math.max(1, w * frac))
 	own.fill:SetShown(w > 0)
+	own.barInfo.frac = frac
+	if Theme.SkinHook then Theme.SkinHook("guideBar", head, own.barInfo) end
 end
 
 -- "foot": one chip per leg from the one you are on (its glyph and time, the
@@ -2589,10 +2601,6 @@ local function stepHeader(person, width)
 	own.titleTop, own.lift = top, full and AIR_LINE or 0
 	-- The area sits on the title's row, at the right edge, when both keep whole there (the area up to 45% of the
 	-- row); else it is a line under the title (a profession step's "Disenchant: Professions tab (K by default)").
-	-- The super compact star stands at the title row's right (Polestar's placeMini, GF.StarInRow): the title keeps
-	-- clear of it, the area goes under.
-	local G = frame()
-	local star = (G and G.StarInRow and G.StarInRow()) and pad + 4 + 24 + 6 or 0
 	local whereW, below = 0, false
 	if person.Where:IsShown() then
 		if own._whereRole ~= "goal" or own._whereGen ~= probeFs.gen then
@@ -2602,7 +2610,7 @@ local function stepHeader(person, width)
 		person.Where:SetTextColor(Theme.Color("textMuted"))
 		local whereFull = math.ceil(person.Where:GetUnboundedStringWidth() + 1)
 		local nameFull = math.ceil(person.Name:GetUnboundedStringWidth() + 1)
-		if star == 0 and whereFull <= math.floor(width * 0.45) and nameFull + 10 + whereFull <= width then
+		if whereFull <= math.floor(width * 0.45) and nameFull + 10 + whereFull <= width then
 			whereW = whereFull
 			person.Where:SetWidth(whereW)
 			person.Where:SetJustifyH("RIGHT")
@@ -2614,13 +2622,17 @@ local function stepHeader(person, width)
 				own._whereRole, own._whereGen = "small", probeFs.gen
 			end
 			person.Where:SetTextColor(Theme.Color("textMuted"))
-			person.Where:SetWidth(width - star)
+			person.Where:SetWidth(width)
 			person.Where:SetJustifyH("LEFT")
 		end
 	end
+	-- The super compact star's badge stands over the card's top-left corner (Polestar's placeMini, G.StarInRow): the
+	-- title starts clear of its disc.
+	local G = frame()
+	local inX = (G and G.StarInRow and G.StarInRow()) and 6 or 0
 	person.Name:ClearAllPoints()
-	person.Name:SetPoint("TOPLEFT", person, "TOPLEFT", pad, -top)
-	person.Name:SetWidth(width - star - (whereW > 0 and whereW + 10 or 0))
+	person.Name:SetPoint("TOPLEFT", person, "TOPLEFT", pad + inX, -top)
+	person.Name:SetWidth(width - inX - (whereW > 0 and whereW + 10 or 0))
 	if whereW > 0 then
 		person.Where:ClearAllPoints()
 		person.Where:SetPoint("TOP", person.Name, "TOP", 0, 0)
@@ -2636,7 +2648,7 @@ local function stepHeader(person, width)
 		above = person.Where
 	end
 	if person.Why:IsShown() then
-		person.Why:SetWidth(width - star)
+		person.Why:SetWidth(width)
 		person.Why:ClearAllPoints()
 		person.Why:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3)
 		h = h + 3 + person.Why:GetStringHeight()

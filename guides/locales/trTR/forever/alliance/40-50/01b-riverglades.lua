@@ -49,45 +49,45 @@ return {
 	-- {area:16737} Bristle Hills · {npc:255906} Snargl
 	["West into the {area:16737}: the Redridge gnolls camp on the slopes all the way from the hills west of the lumber camp to the pass you came in by. The stolen saw blades lie only in the western camps, near the pass.\nCareful: {npc:255906}, an elite gnoll (level 40), roams the south-western camps: pull the gnolls away from him."] = "Batıya, {area:16737} bölgesine git: Redridge gnoll'ları, kereste kampının batısındaki tepelerden girdiğin geçide kadar yamaçlar boyunca kamp kurmuş. Çalınan testere bıçakları yalnızca geçidin yakınındaki batı kamplarında.\nDikkat: elit bir gnoll (40. seviye) olan {npc:255906} güneybatı kamplarında dolaşır: gnoll'ları ondan uzağa çek.",
 
-	-- Step 9: Southern Watch
+	-- Step 9: Gelinda Coppergleam
+	-- {area:16737} Bristle Hills · {area:16744} Southern Watch · {npc:262399} Gelinda Coppergleam
+	["East from the {area:16737} on the way back to {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "",
+
+	-- Step 10: The Cinderscale hollow
+	["The Cinderscale hollow"] = "Cinderscale çukuru",
+	-- {item:271611} Cubic Draconia
+	["The whelps nest all over the hollow; the warriors (level 41-42) guard its back, by the {item:271611}. Scaldaron, a rare elite drake, can be up here too: leave him be unless you have a group."] = "Yavru ejderhalar çukurun her yerinde yuvalanır; savaşçılar (41-42. seviye) arka tarafı, {item:271611} yanını korur. Nadir bir elit drake olan Scaldaron da burada olabilir: grubun yoksa ona bulaşma.",
+
+	-- Step 12: Southern Watch
 	-- {area:16744} Southern Watch
 	["Back east along the road to {area:16744}."] = "Yol boyunca doğuya, {area:16744}'a geri dön.",
 
-	-- Step 11: Holmsby farm
+	-- Step 14: Holmsby farm
 	["Holmsby farm"] = "Holmsby çiftliği",
 	-- {area:16744} Southern Watch
 	["Back past {area:16744} and south to the Holmsbys' farm by the river."] = "{area:16744}'ı geçerek geri dön ve güneye, nehir kenarındaki Holmsby'lerin çiftliğine git.",
 
-	-- Step 12: Benjy Wheeler
+	-- Step 15: Benjy Wheeler
 	-- {area:16725} Wheeler's Grange · {npc:258317} Benjy Wheeler · {npc:256438} Halligan Turner
 	["North-east across the fields to {area:16725}: {npc:258317} wants the Mudfin murlocs on the river thinned out, the same murlocs whose heads {npc:256438} needs, so one pass along the river does both."] = "Tarlaların üzerinden kuzeydoğuya, {area:16725}'e git: {npc:258317} nehirdeki Mudfin murloc'larının azaltılmasını istiyor; {npc:256438}'ın kafalarına ihtiyaç duyduğu murloc'lar da bunlar, yani nehir boyunca tek bir tur ikisini birden halleder.",
 
-	-- Step 13: Meadowsbrook and the river
+	-- Step 16: Meadowsbrook and the river
 	-- {area:16735} Meadowsbrook
 	["{area:16735} and the river"] = "{area:16735} ve nehir",
 	-- {npc:258317} Benjy Wheeler · {npc:256438} Halligan Turner · {npc:258588} Jumbo Crawfish · {npc:258935} Curly · {npc:259049} Robbie Holmsby · {area:16735} Meadowsbrook · {npc:263380} Ghostmaw
 	-- plural, as words: Mudfin Warriors = {npc:258574} Mudfin Warrior
 	["Back south-west along the river: kill the Mudfin Warriors and Oracles on the banks for {npc:258317} (they drop {npc:256438}'s heads) and the {npc:258588} in the shallows for the shells. {npc:258935}, one of {npc:256438}'s lumberjacks, is stuck on the bank just north-west of the murlocs; {npc:259049}'s hat lies on the riverbank among them; the fresh manure is in the fields of {area:16735}, between the river and the farm. {npc:263380}, an elite (level 42), prowls the river: if he comes your way, back off and let him pass."] = "Nehir boyunca güneybatıya geri dön: {npc:258317} için kıyılardaki Mudfin Warriors ve Oracles'ı öldür ({npc:256438}'ın istediği kafaları düşürürler), kabuklar için de sığ sulardaki {npc:258588} yaratıklarını öldür. {npc:256438}'ın oduncularından {npc:258935}, murloc'ların hemen kuzeybatısında kıyıda mahsur kalmış; {npc:259049}'nin şapkası onların arasında, nehir kıyısında; taze gübre de nehirle çiftlik arasındaki {area:16735} tarlalarında. Elit {npc:263380} (42. seviye) nehirde dolaşır: sana doğru gelirse geri çekil ve geçmesine izin ver.",
 
-	-- Step 14: Meadowsbrook: Jumbo Crawfish Shells
+	-- Step 17: Meadowsbrook: Jumbo Crawfish Shells
 	-- {area:16735} Meadowsbrook
 	-- plural, as words: Jumbo Crawfish Shells = {item:266157} Jumbo Crawfish Shell
 	["{area:16735}: Jumbo Crawfish Shells"] = "",
 	-- {npc:263380} Ghostmaw
 	["Work the crawfish along the southern riverbanks along this loop. Careful: {npc:263380} (elite, 42) patrols the river here — watch the water and let him pass before pulling."] = "",
 
-	-- Step 16: Watcher Fredericks
+	-- Step 19: Watcher Fredericks
 	-- {npc:259051} Watcher Fredericks · {area:16744} Southern Watch
 	["{npc:259051} keeps the west end of {area:16744}."] = "{npc:259051}, {area:16744}'ın batı ucunda nöbet tutuyor.",
-
-	-- Step 17: Gelinda Coppergleam
-	-- {area:16744} Southern Watch · {npc:262399} Gelinda Coppergleam
-	["South-west past {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "{area:16744}'ı geçip güneybatıya git: bir maden arayıcısı olan {npc:262399}, Cinderscale dragonkin'lerinin çukurunun yanında kamp kurmuş.",
-
-	-- Step 18: The Cinderscale hollow
-	["The Cinderscale hollow"] = "Cinderscale çukuru",
-	-- {item:271611} Cubic Draconia
-	["The whelps nest all over the hollow; the warriors (level 41-42) guard its back, by the {item:271611}. Scaldaron, a rare elite drake, can be up here too: leave him be unless you have a group."] = "Yavru ejderhalar çukurun her yerinde yuvalanır; savaşçılar (41-42. seviye) arka tarafı, {item:271611} yanını korur. Nadir bir elit drake olan Scaldaron da burada olabilir: grubun yoksa ona bulaşma.",
 
 	-- Step 20: Turner's Logging Camp
 	["North up the road to the lumber camp."] = "Yolu izleyerek kuzeye, kereste kampına git.",
@@ -126,8 +126,6 @@ return {
 	["{quest:94879}, for later in this guide"] = "{quest:94879}, bu rehberin ilerisi için",
 	-- {npc:259863} Cassandra Wheeler · {quest:95330} Love Thy Neighbor · {area:16736} Turner's Logging Camp
 	["{npc:259863}, by the inn: {quest:95330}, for {area:16736} later in this guide"] = "{npc:259863}, hanın yanında: {quest:95330}, bu rehberin ilerisinde {area:16736} için",
-	-- {npc:257595} Barracks Master Harlan
-	["{npc:257595}, at the inn"] = "{npc:257595}, handa",
 
 	-- Step 26: The cathedral
 	["The cathedral"] = "Katedral",
@@ -314,6 +312,10 @@ return {
 	-- Step 57: King of the Wild Plains
 	-- {npc:263315} Ombassa · {area:16729} Terral's Watch
 	["{npc:263315}, an elite lion (level 41), prowls the plains north of {area:16729}, on your way back north: grouping up is advised."] = "Elit bir aslan (41. seviye) olan {npc:263315}, {area:16729}'ın kuzeyindeki ovada, kuzeye dönüş yolunda dolaşır: grup kurman önerilir.",
+
+	-- Step 58: Ombassa
+	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
 
 	-- Step 59: Sleebo Fizzlespout
 	-- {npc:263367} Sleebo Fizzlespout
@@ -550,12 +552,12 @@ return {
 	["Plant a {item:268505} on the northern ship"] = "Kuzeydeki gemiye bir {item:268505} yerleştir",
 
 	-- Step 105: Powderfuse Port
-	-- {area:16724} Farholde Keep
-	["Down to the port to hand in Whizzbuzz's ship jobs, then head back to {area:16724} (your Hearthstone is set at {area:16724}'s inn)."] = "",
+	-- {area:16724} Farholde Keep · {area:144} Thelsamar · {zone:1418} Badlands
+	["Down to the port to hand in Whizzbuzz's ship jobs, then ride back to {area:16724} (keep your Hearthstone at {area:144} for the {zone:1418} guide)."] = "",
 
 	-- Step 106: Farholde Keep
 	-- {area:16724} Farholde Keep · {npc:260070} Bertrand Ironbrow · {npc:257558} Demar Brant · {npc:257591} Ashe Amberhall
-	["Your Hearthstone is set at {area:16724}'s inn: hearth back to the inn, then turn in to {npc:260070} on the way in and {npc:257558} and {npc:257591} in the keep."] = "",
+	["Back to {area:16724}: turn in to {npc:260070} on the way in, then {npc:257558} and {npc:257591} in the keep."] = "",
 
 	-- Step 108: Demar Brant
 	-- {quest:94893} Delivering Closure · {npc:278088} Abigail Lawson · {zone:1453} Stormwind
@@ -624,12 +626,14 @@ return {
 	-- ["One of Benjy's horses ran north up the river, past the farm. Give it the feed, then lead it home."] = "Benjy'nin atlarından biri çiftliği geçip nehir boyunca kuzeye kaçtı. Ona yemi ver, sonra onu eve götür.",
 	-- ["South-east out of the hills towards the port: the shore crawlers on the beach north of the docks are the quickest entrails. {npc:259758} wanders down to this beach too."] = "Tepelerden güneydoğuya, limana doğru in: rıhtımın kuzeyindeki kumsalda bulunan shore crawler'lar bağırsak için en hızlısı. {npc:259758} da bu kumsala iner.",
 	-- ["South-west along the shore from the port: the saltwater murlocs camp on the beaches. On the way, a painted hide is stretched beside the path: it starts {quest:95260} for {npc:260231} at the docks."] = "Limandan kıyı boyunca güneybatıya: tuzlu su murloc'ları kumsallarda kamp kurmuş. Yolda, patikanın yanında gerili boyalı bir deri var: rıhtımdaki {npc:260231} için {quest:95260} görevini başlatır.",
+	-- ["South-west past {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "{area:16744}'ı geçip güneybatıya git: bir maden arayıcısı olan {npc:262399}, Cinderscale dragonkin'lerinin çukurunun yanında kamp kurmuş.",
 	-- ["The crawlers and {npc:260235}"] = "Crawler'lar ve {npc:260235}",
 	-- ["The cult's camps fill the valley north and west of Riftan. Free the captive Farholde Scouts as you find them, and kill a {npc:258652} for {npc:257591}: her soulstone takes it. Twilight Enforcers (elites, level 45) patrol through the camps: watch where they walk before each pull. {npc:256881} and {npc:256891} (elites, 46) hold the fortress at the valley's head: pull the cultists away from them."] = "Tarikatın kampları Riftan'ın kuzeyindeki ve batısındaki vadiyi doldurur. Esir Farholde Scouts'ı buldukça serbest bırak ve {npc:257591} için bir {npc:258652} öldür: verdiği ruh taşı onun ruhunu alır. Elit Twilight Enforcers (45. seviye) kamplarda devriye gezer: her çekişten önce nereden geçtiklerine bak. {npc:256881} ve {npc:256891} (elit, 46) vadinin başındaki kaleyi tutar: tarikatçıları onlardan uzağa çek.",
 	-- ["The hearthstone is bound at {area:16724}'s inn."] = "Hearthstone'un {area:16724}'in hanına bağlı.",
 	-- ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "Kuzeydeki gemiden batıya, sırta tırman: Rotflesh Mushrooms, Twilight ogre'larının kampına yakın, kayaların arasında yetişir. Sırttaki Mature Paletusks da bağırsak verir.",
 	-- ["free five captive Farholde Scouts"] = "beş esir Farholde Scout'u serbest bırak",
 	-- ["grind on {npc:257901}"] = "{npc:257901} keserek XP topla",
+	-- ["{npc:257595}, at the inn"] = "{npc:257595}, handa",
 	-- ["{quest:94885}: only if a cultist dropped the log"] = "{quest:94885}: yalnızca bir tarikatçı defteri düşürdüyse",
 	-- ["{quest:94887}: for later in this guide"] = "{quest:94887}: bu rehberin ilerisi için",
 	-- ["{quest:95267}: a big beast in the shallows south-west of the port, near {npc:257001}, the elite"] = "{quest:95267}: limanın güneybatısındaki sığ sularda, elit {npc:257001} yakınında büyük bir canavar",
