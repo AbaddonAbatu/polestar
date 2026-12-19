@@ -1027,7 +1027,7 @@ local function itemCount(itemID, includeBank)
 	for bag = 0, NUM_BAG_SLOTS or 4 do
 		local _, slots, filled = containerCounts(bag, bags)
 		local C = C_Container
-		local free = slots and C.GetContainerNumFreeSlots and C.GetContainerNumFreeSlots(bag)
+		local free = slots and C.GetContainerNumFreeSlots and readable(C.GetContainerNumFreeSlots(bag))
 		if not (slots and type(free) == "number" and filled + free == slots) then whole = false end
 	end
 	local r = inBags >= (bags[itemID] or 0) + keys and n or n + keys

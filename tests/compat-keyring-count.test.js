@@ -187,3 +187,21 @@ emit({ ok = ok, noFree = noFree, kept = w.infoCalls })`);
 	assert.equal(out.noFree, 3 * (20 + 2 * 5 * 20), 'scanned at every ask');
 	assert.equal(out.kept, 3 * 20, 'only the keyring is read once kept');
 });
+
+test('a free-slot count the client keeps secret is not read: the answer is not kept, and equals the earlier function', () => {
+	const [out] = run(`
+w.slots = { [0] = { { 7, 1 }, { 9, 1 }, { 9, 1 }, { 9, 1 }, { 9, 1 }, { 9, 1 }, { 9, 1 } }, {}, {}, {}, {}, [KEYRING] = { { 7, 1 } } }
+-- 13 free beside 7 filled would add up to the 20 slots; the client keeps that answer secret
+issecretvalue = function(v) return v == 13 end
+local ok = same(7)
+w.infoCalls = 0
+for _ = 1, 3 do same(7) end
+local secret = w.infoCalls
+issecretvalue = nil
+same(7); w.infoCalls = 0
+for _ = 1, 3 do same(7) end
+emit({ ok = ok, secret = secret, kept = w.infoCalls })`);
+	assert.equal(out.ok, true);
+	assert.equal(out.secret, 3 * (20 + 2 * 5 * 20), 'scanned at every ask');
+	assert.equal(out.kept, 3 * 20, 'only the keyring is read once kept');
+});
