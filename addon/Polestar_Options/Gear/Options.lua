@@ -36,6 +36,20 @@ ns.RegisterOptions({
 		search = "upgrades, stat weights, adjust weights, manage custom weights, pair with bag items, weight mode, pawn, forever leveling bis, flbis, polesim, best in slot, bis, item score, compare gear",
 		help = L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best quest reward to take."] },
 	controls = {
+		-- Free mode's wish list pick-ups (Lookup/Wish.lua): in Gear advice, beside the other Forever Leveling
+		-- BiS rows, as the Quests tab is full; not greyed with gear advice, which it does not use. First, so it
+		-- starts a line in the left column and its child row stands under it: children open in the left
+		-- column, under the line their parent closes.
+		{ kind = "toggle", key = "free.wishlist", label = L["Wish list quests in Free mode"],
+			needs = function() return ns.Compat.AddOnPresent("ForeverLevelingBiS") end,
+			search = "free mode, wish list, forever leveling bis, flbis, bis, rewards, pick up quests",
+			help = L["Quests that reward an item on your Forever Leveling BiS wish list: Free mode leads you to pick them up, the quests before them first, ordered with your own. Needs Forever Leveling BiS 1.16.1 or later."],
+			children = {
+				{ kind = "toggle", key = "free.wishlistReward", label = L["Wish list item as the reward pick"],
+					disabled = function() return not ns.Get("free.wishlist") end,
+					search = "wish list, reward, quest reward, choice, auto pick, forever leveling bis",
+					help = L["When a quest lets you choose a reward and one is on your Forever Leveling BiS wish list, that one is the pick: in the guide's reward line, marked on the reward panel, and taken by auto-pick if you use it."] },
+			} },
 		{ kind = "toggle", key = "gear.useFlbis", label = L["Use Forever Leveling BiS when installed"], disabled = disabled,
 			needs = function() return ns.Compat.AddOnPresent("ForeverLevelingBiS") end,
 			search = "forever leveling bis, flbis, bis, upgrades, stat weights",
