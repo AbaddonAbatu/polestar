@@ -310,6 +310,24 @@ test('a failed whisper does not arm an automatic invitation', () => {
 	assert.equal(invites, 0);
 });
 
+test('a German or French refusal ends the request even if a later whisper says yes', () => {
+	const [ana, bo, invites] = run(`
+	ns.Set("hereAutoInvite", true)
+	who = { player("Ana"), player("Bo") }
+	H.Search()
+	results()
+	for _, e in ipairs(H.List()) do H.Ask(e) end
+	reply("Ana", "  NEIN ")
+	reply("Bo", "Non")
+	reply("Ana", "ja")
+	reply("Bo", "oui")
+	emit(H.State(H.List()[1]))
+	emit(H.State(H.List()[2]))
+	emit(#g.invited)
+`);
+	assert.deepEqual([ana, bo, invites], ['declined', 'declined', 0]);
+});
+
 test('opt-in replies require an exact yes from the asked player within five minutes and room in the group', () => {
 	const [before, no, accepted, invited] = run(`
 	ns.Set("hereAutoInvite", true)

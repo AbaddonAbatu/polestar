@@ -72,11 +72,12 @@ ns.RegisterEvent("CHAT_MSG_WHISPER", function(_, text, sender)
 	local c = contacts[key]
 	if not c or (c.state ~= "asked" and c.state ~= "requested") or ns.Now() >= c.untilAt then return end
 	local reply = text:lower():match("^%s*(%S+)%s*$")
-	if reply ~= "no" and not (c.state == "asked" and YES[reply]) then return end
+	local declined = reply == "no" or reply == "nein" or reply == "non"
+	if not declined and not (c.state == "asked" and YES[reply]) then return end
 
 	-- A refresh may have replaced this row or found the player in a group.
 	-- Consume the reply once, even if the invitation has become impossible.
-	c.state = reply == "no" and "declined" or "accepted"
+	c.state = declined and "declined" or "accepted"
 	if c.state == "accepted" and c.auto and Here.Invite(Here.Get(key), c.quest) then return end
 	ns.Fire("HERE")
 end)

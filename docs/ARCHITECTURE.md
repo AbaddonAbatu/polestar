@@ -8577,7 +8577,8 @@ An active channel session still owns its own list of pending quests.
 - **Replies.** `HereActions.lua` keeps a successful Ask for five minutes.
   With `hereAutoInvite` enabled before asking (off by default), an exact
   yes, sure, ok, inv, sí, claro, oui or ja from that character can trigger
-  one invitation. A no ends the request. Longer replies have no effect.
+  one invitation. An exact no, nein or non ends the request, even if a
+  later whisper says yes. Longer replies have no effect.
   Recheck the pending quest, current result, party, permissions, ignore
   list and player state first. Closing the list cancels automatic invitations.
   No reply can accept an incoming invitation.
