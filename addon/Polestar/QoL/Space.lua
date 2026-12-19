@@ -34,8 +34,8 @@
 -- Fires BAG_SPACE(quiet) when the free count, the spare bag, the cheapest junk
 -- or the armed item changes (other addons may listen). quiet is true when only
 -- the free count changed while the bags were not low before and are not now:
--- nothing Polestar shows depends on it then (the bag button and the banner
--- come only while low), and its own listeners skip their redraw.
+-- the bag button and the banner come only while low, so the guide window's
+-- layout skips (the buttons' step key reads the bags, so their refresh does not).
 --
 -- Client: C_Container.GetContainerNumFreeSlots (bagFamily 0: any item),
 -- GetContainerItemInfo, PickupContainerItem; CursorHasItem, DeleteCursorItem;
