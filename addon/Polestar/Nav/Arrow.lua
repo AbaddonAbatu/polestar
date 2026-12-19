@@ -1593,7 +1593,8 @@ local function sample(elapsed, fromStill)
 	local useRead = fromStill and still.hasRead
 	local state, dist, angle, _, _, measured
 	if useRead then
-		state, dist, angle, _, _, measured = Nav.Sample(still.x, still.y, still.c, still.f or false)
+		-- (stillState just ran in this call: not in an instance, not on a taxi, and what the client says of indoors)
+		state, dist, angle, _, _, measured = Nav.Sample(still.x, still.y, still.c, still.f or false, still.inRaw, true)
 	else
 		state, dist, angle, _, _, measured = Nav.Sample()
 	end
@@ -1783,7 +1784,10 @@ local function stillState()
 		end
 	end
 	local f, v, spd = facing(), T and T.version, runSpeed()
-	local indoors = C and C.IsIndoors and C.IsIndoors() or false
+	local inRaw
+	if C and C.IsIndoors then inRaw = C.IsIndoors() end
+	local indoors = inRaw or false
+	still.inRaw = inRaw
 	local same = still.at ~= nil and c == still.c and x == still.x and y == still.y and z == still.z
 		and f == still.f and t == still.t and v == still.v and spd == still.spd and indoors == still.indoors
 	still.at, still.c, still.x, still.y, still.z, still.f, still.t, still.v, still.spd, still.indoors = true, c, x, y, z, f, t, v, spd, indoors

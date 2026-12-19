@@ -5664,7 +5664,7 @@ function board.check(leg, d, pc)
 	end
 end
 
-function Travel.Aim(pc, px, py)
+function Travel.Aim(pc, px, py, inside)
 	if not Travel.Active() then return nil end
 	-- Into or out of a place only portals reach other than by the route's own ride there: plan again from where it put them.
 	if Travel.Placed(pc, px, py) and not (legs[ci] and legs[ci].place ~= nil) then dirty = true end
@@ -5743,7 +5743,7 @@ function Travel.Aim(pc, px, py)
 						end
 					end
 					-- A piece aims no further than its chokepoint's spot on the path (leg.stop, Walk.Stops).
-					local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, gc, gx, gy, handmade, gz, P and leg.stop, checked)
+					local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, gc, gx, gy, handmade, gz, P and leg.stop, checked, inside)
 					-- The walk still to come: straight to the leg's end meanwhile, but for a checked detour (a corpse on
 					-- enemy ground, a priced crossing), whose straight way is the one it goes round.
 					if unmapped == "routing" then

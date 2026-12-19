@@ -478,10 +478,11 @@ end
 -- stored), so a walk from where he has been goes his way. Clear drops them from the router. The gaps found are kept
 -- for /polestar report (Walk.WalkedGaps): where players walk that the maps close. (A table, not locals: the main chunk's locals are near Lua 5.1's 200.)
 local walked = { SPACING = 2, SECONDS = 60, MAX = 300, x = {}, y = {}, t = {}, n = 0, gaps = {}, GAPS = 5, open = {} } -- open[c]: his steps open a way the maps close
-function walked.Note(pc, px, py)
+function walked.Note(pc, px, py, inside)
 	-- Outdoors only: indoors (a cave, a barrow, a city's halls) floors stack, and a place without its height (Forever's
 	-- client gives none) can't say which one the player stands on.
-	if IsIndoors and IsIndoors() then return end
+	if inside == nil then inside = IsIndoors and IsIndoors() end
+	if inside then return end
 	local n = walked.n
 	if walked.c ~= pc then
 		walked.c, n = pc, 0
@@ -1295,24 +1296,28 @@ function city.Climb(P, pc, px, py, n, d2)
 	if ok and clear == true then return low end
 end
 
-local function track(P, pc, px, py)
+-- inside: Compat.IsIndoors()'s answer when the caller read it in this call (nil: read here).
+-- -> the client's height when it was read here for pc (false: none), else nil.
+local function track(P, pc, px, py, inside)
 	local now = GetTime()
 	aimAt = now
 	local C = ns.Compat
-	local inside = C and C.IsIndoors and C.IsIndoors() or false
+	if inside == nil then inside = C and C.IsIndoors and C.IsIndoors() or false end
 	if IsFalling then
 		local okf, vf = pcall(IsFalling)
 		if okf and vf then city.fellAt = now end
 	end
 	local readAt = city.readAt or -huge
 	if pc == fC and now - readAt < EVERY then
-		if playerZ(pc) == nil then
+		local pz = playerZ(pc)
+		if pz == nil then
 			local dx, dy = px - fX, py - fY
 			if city.floorRetry or inside ~= city.fIn or dx * dx + dy * dy >= MOVE * MOVE then
 				city.floorDue = readAt + EVERY
 			end
+			return false
 		end
-		return
+		return pz
 	end
 	city.floorDue = nil
 	local dx, dy = px - fX, py - fY
@@ -1479,9 +1484,9 @@ end
 
 -- Keep the tracked floor current while arrived near a target with a height
 -- (Nav.Sample returns "arrived" before Walk.Aim would run).
-function Walk.Track(pc, px, py)
+function Walk.Track(pc, px, py, inside)
 	local P = engine()
-	if P and P.SurfacesAt and pc then track(P, pc, px, py) end
+	if P and P.SurfacesAt and pc then track(P, pc, px, py, inside) end
 end
 
 -- The router may drop the cluster the floor reads (at rest it keeps only
@@ -1507,8 +1512,9 @@ end
 -- search starts on them) the floor a landing, the trails or an NPC beside the
 -- player say (city.Start); nil, tracked (any but the client's: a
 -- search with it that finds nothing is asked once more without it), hinted.
-local function startZ(pc, px, py)
-	local z = playerZ(pc)
+local function startZ(pc, px, py, pz)
+	local z
+	if pz ~= nil then z = pz or nil else z = playerZ(pc) end
 	if z ~= nil then return z, false, false end
 	-- A trail describes a fixed floor, not the deck currently at this lift.
 	if city.Lift(pc, px, py) then return nil, false, false end
@@ -2117,10 +2123,11 @@ function Walk.trail.rebind()
 	if to and to.c == gc and to.wx == gx and to.wy == gy then T.walk = leg end
 end
 
-function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checkedOnly)
+function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checkedOnly, inside)
 	local P = engine()
-	if P and P.SurfacesAt and pc then track(P, pc, px, py) end
-	if pc then walked.Note(pc, px, py) end
+	local pz -- the client's height where track read it in this call (false: none; nil: not read)
+	if P and P.SurfacesAt and pc then pz = track(P, pc, px, py, inside) end
+	if pc then walked.Note(pc, px, py, inside) end
 	-- With no observed deck, a flat search can start on any floor under the
 	-- shaft. Drop even an old walk; Travel owns the separate ride instruction.
 	if P and pc and pc == goalC and city.Lift(pc, px, py) and playerZ(pc) == nil then
@@ -2213,11 +2220,12 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	-- run on each path as it comes in: a spiral stair, the Undercity's rings).
 	-- Indoors or out, the corridor's aim past the next point is one the player
 	-- can walk to straight (Follow.lua `reach`).
-	local outdoors = not (IsIndoors and IsIndoors())
+	local outdoors
+	if inside ~= nil then outdoors = not inside else outdoors = not (IsIndoors and IsIndoors()) end
 	local join = outdoors and WK.JOIN or nil
 	local look, reach
 	if P.Sight then
-		sightC, sightZ, reach = pc, startZ(pc, px, py), city.Walls
+		sightC, sightZ, reach = pc, startZ(pc, px, py, pz), city.Walls
 		if outdoors and sightZ ~= nil then look = sight end
 	end
 	-- A path just in was searched from where the player stood when it was asked, seconds ago: walking on, they

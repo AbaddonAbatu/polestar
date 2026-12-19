@@ -811,20 +811,27 @@ end
 -- Verified per-continent reuse of an outdoor UnitPosition reading already taken in the same tick.
 local unitCache = { verified = {} }
 
-local function sample(ux, uy, uc, pf)
+local function sample(ux, uy, uc, pf, inside, fresh)
 	floorHint, Nav.noWalk = nil, nil
 	if not target then return "none" end
 	local C = ns.Compat
 	if not C then return "unknown" end
-	if C.IsInInstance and C.IsInInstance() then return "instance" end
+	-- fresh: the caller read the client in this very call (the arrow's stillState): not in an instance, not on a
+	-- taxi, and `inside` is Compat.IsIndoors()'s answer (nil: unknown, read again where it matters).
+	if not fresh then inside = nil end
+	if not fresh and C.IsInInstance and C.IsInInstance() then return "instance" end
 	if Nav.IsBattlegroundMap(target.map) then return "instance" end
-	if C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
+	if not fresh and C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
 	if not tC then
 		resolve()
 		if not tC then return "unknown" end
 	end
 	local ok, pc, px, py
-	if uc ~= nil and ux ~= nil and uy ~= nil and C.IsIndoors and C.IsIndoors() == false then
+	local outside
+	if uc ~= nil and ux ~= nil and uy ~= nil then
+		if fresh then outside = inside == false else outside = C.IsIndoors and C.IsIndoors() == false end
+	end
+	if outside then
 		local wpFn, mpFn, mwFn = C.GetPlayerWorldPosition, C.GetPlayerMapPosition, C.MapToWorld
 		if UnitPosition ~= unitCache.uFn or wpFn ~= unitCache.wFn or mpFn ~= unitCache.mpFn or mwFn ~= unitCache.mwFn then
 			for k in pairs(unitCache.verified) do unitCache.verified[k] = nil end
@@ -878,7 +885,7 @@ local function sample(ux, uy, uc, pf)
 	local T = Nav.travel
 	if T and T.CheckingBorder and T.CheckingBorder() then return "routing" end
 	if T and T.Active and T.Active() then
-		local mode, ac, ax, ay, left = T.Aim(pc, px, py)
+		local mode, ac, ax, ay, left = T.Aim(pc, px, py, inside)
 		-- The leg's walk still to come: straight to the leg's end meanwhile.
 		if mode == "routing" then
 			if ac == pc then return "routing", toward(C, px, py, ax, ay, pf) end
@@ -932,7 +939,7 @@ local function sample(ux, uy, uc, pf)
 	-- walking maps have no floor there: the Wizard's Sanctum's chamber, #1970).
 	if tZ and dist <= max(r * 2, 20) and not (T and T.place) and not (flat and target.kind == "goto") then
 		local W = Nav.walk
-		if arrived and W and W.Track then W.Track(pc, px, py) end
+		if arrived and W and W.Track then W.Track(pc, px, py, inside) end
 		local z = W and W.Floor and W.Floor(pc, px, py)
 		stacked = number(z) and not (area and area > 0) and (stackedAt(z, tZ, dist)
 			or (W.SeparateFloors and W.SeparateFloors(tC, tX, tY, tZ, z)))
@@ -966,7 +973,11 @@ local function sample(ux, uy, uc, pf)
 		-- In an area target (a kill step's spawn area), the arrival holds while the player stays within
 		-- Nav.NEAR_LINE yards of it on open ground, where no route line is drawn either (Nav.NearOpenArea): the
 		-- arrow no longer comes back each time the fight moves a few yards out of the area (#3828, flep).
-		if area and area > 0 and not (IsIndoors and IsIndoors()) then leave = max(leave, Nav.NEAR_LINE) end
+		if area and area > 0 then
+			local indoors = inside
+			if indoors == nil then indoors = IsIndoors and IsIndoors() end
+			if not indoors then leave = max(leave, Nav.NEAR_LINE) end
+		end
 		if dist > leave or floorHint then
 			arrived = false
 			-- Without a height, a departure on the map is the real one (re-arms the chime).
@@ -992,7 +1003,7 @@ local function sample(ux, uy, uc, pf)
 	local whole = leg and (leg.parent and leg.parent.leg or leg)
 	local checkedOnly = whole and (whole.corpseGround or whole.interiorMouth)
 	if W then
-		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly)
+		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly, inside)
 		-- The walk still to come: the straight bearing meanwhile, but for a checked detour (Walk.checkedOnly).
 		if unmapped == "routing" then
 			if checkedOnly then return "routing" end
@@ -1123,8 +1134,8 @@ local function toWork(state, dist, ...)
 	return state, dist, ...
 end
 
-function Nav.Sample(ux, uy, uc, pf)
-	return recordSample(target, toWork(sample(ux, uy, uc, pf)))
+function Nav.Sample(ux, uy, uc, pf, inside, fresh)
+	return recordSample(target, toWork(sample(ux, uy, uc, pf, inside, fresh)))
 end
 
 -- "up" or "down" while the player is near the target but a floor below or
