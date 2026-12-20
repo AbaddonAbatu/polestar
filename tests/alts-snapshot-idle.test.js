@@ -422,7 +422,8 @@ flag = true
 w.addItem(9999, 1) -- a bag change that reads no watched item differently
 local afterBag = entry().attunes.done
 stub.advance(1)
-stub.fire("QUEST_LOG_UPDATE") -- settled: one more read, then back to reading on a change only
+stub.fire("QUEST_LOG_UPDATE") -- settled: one more read a frame later, then back to reading on a change only
+stub.advance(0)
 local afterLog = entry().attunes.done
 attunes = 0
 w.addItem(9998, 1)
@@ -431,4 +432,40 @@ emit({ atTurnIn = atTurnIn, afterBag = afterBag, afterLog = afterLog, laterReads
 	assert.equal(out.afterBag, 1, 'the flag settled: the next write reads it');
 	assert.equal(out.afterLog, 1);
 	assert.equal(out.laterReads, 0, 'an unrelated bag change reads no attunement again');
+});
+
+const TURN_IN = `
+w.resting = true
+E.OpenTab("test/a", true); ${ATTUNE_STUB}
+Polestar.Dungeons.AttunementState = function() attunes = attunes + 1; return { done = true } end
+stub.advance(30)
+w.addItem(9990, 1)
+w.setMoney(5)
+`;
+
+test('a quest log update in the same frame as the turn-in ends the attunement wait', () => {
+	const [out] = run(`${TURN_IN}
+stub.fire("QUEST_TURNED_IN")
+stub.fire("QUEST_LOG_UPDATE") -- the same frame: the clock has not moved
+stub.advance(0)
+attunes = 0
+w.setMoney(6)
+w.setMoney(7)
+emit({ reads = attunes })`);
+	assert.equal(out.reads, 0, 'later money changes read no attunement');
+});
+
+test('without a quest log update the attunement wait ends a few seconds after the turn-in', () => {
+	const [out] = run(`${TURN_IN}
+stub.fire("QUEST_TURNED_IN")
+attunes = 0
+w.setMoney(6)
+local during = attunes
+stub.advance(10)
+attunes = 0
+w.setMoney(7)
+w.setMoney(8)
+emit({ during = during, after = attunes })`);
+	assert.ok(out.during > 0, 'the attunement is read again while waiting');
+	assert.equal(out.after, 0, 'the wait has ended');
 });

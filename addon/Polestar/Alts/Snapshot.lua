@@ -337,11 +337,13 @@ local function wanted(field, partial, at)
 end
 
 -- A quest turned in: the client's completion flag can still be false when its attunement is read, so attunes stay
--- stale (every write reads them) until a later quest-log refresh. turnedInAt: GetTime() of the turn-in.
-local turnedInAt
+-- stale (every write reads them) until the quest log has refreshed, or TURN_IN_WAIT seconds have passed.
+-- turnIn counts the turn-ins: a timer of an earlier one does nothing.
+local TURN_IN_WAIT = 5
+local waiting, turnIn = false, 0
 
 local function read(field, at)
-	stale[field], readAt[field] = field == "attunes" and turnedInAt ~= nil or nil, at
+	stale[field], readAt[field] = field == "attunes" and waiting or nil, at
 end
 
 function Alts.Write(silent, touch, loadAttunes, partial)
@@ -684,17 +686,30 @@ end
 ---------------------------------------------------------------------------
 
 local EVENTS = { "PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE", "ZONE_CHANGED_NEW_AREA", "PLAYER_MONEY" }
-local function questTurnedIn()
-	turnedInAt = GetTime and GetTime() or 0
+-- Ends the wait with one more read.
+local function settled(mine)
+	if mine ~= turnIn or not waiting then return end
+	waiting = false
 	stale.attunes = true
 	later()
 end
--- The quest log refreshed after a turn-in: the flag has settled, so one more read ends the wait.
-local function questLogRefreshed()
-	if turnedInAt == nil or (GetTime and GetTime() or 1) <= turnedInAt then return end
-	turnedInAt = nil
+local function questTurnedIn()
+	turnIn = turnIn + 1
+	waiting = true
 	stale.attunes = true
 	later()
+	if C_Timer and C_Timer.After then
+		local mine = turnIn
+		ns.After(TURN_IN_WAIT, function() settled(mine) end)
+	else
+		waiting = false
+	end
+end
+-- The quest log refreshed after a turn-in, in the same frame or later: the flag settles by the next frame.
+local function questLogRefreshed()
+	if not waiting then return end
+	local mine = turnIn
+	ns.After(0, function() settled(mine) end)
 end
 local EVENTS_FOR = { SKILL_LINES_CHANGED = laterFor("profs"), QUEST_TURNED_IN = questTurnedIn, QUEST_LOG_UPDATE = questLogRefreshed }
 local matsLater, codexLater = laterFor("mats"), laterFor("attunes")
