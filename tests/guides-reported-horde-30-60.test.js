@@ -4010,3 +4010,12 @@ test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop 
 	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
 	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
 });
+
+test('Un’Goro (#7009): warn about elites at Research Equipment, before the bones', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/50-60/01-un-goro-crater' && f.at.quest === 3881 && f.at.goal === 'objective' && f.at.objective === 2);
+	assert.ok(fix, 'warn at the equipment, not the food crates or the hand-in');
+	assert.match(fix.tip, /elite/i);
+	assert.match(fix.tip, /Stegodon/i);
+	assert.match(fix.tip, /Elder Diemetradon/i);
+});
