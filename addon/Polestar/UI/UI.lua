@@ -1013,7 +1013,7 @@ function UI.GuideLabel(g)
 end
 
 -- Quest work a later guide hands in (the goal's `carriedTo`, Engine
--- Own.carriedTo: once per step): "Keep this: you hand it in later in
+-- Own.stepView: once per quest and step): "Keep this: you hand it in later in
 -- Badlands & Desolace (37–38)", the guide with its levels so it reads as a
 -- later guide ("Keep this: a later guide hands it in" when that guide is not
 -- installed). Nil once the goal is skipped. UI.GoalSubline puts it on a line
@@ -1069,7 +1069,7 @@ end
 function UI.ReadingGoal(view, goal)
 	local a = goal.starterOf and view.goals[goal.starterOf]
 	if not a then return goal end
-	return setmetatable({ quest = a.quest, startsQuest = a.subject, starterNote = a.note }, { __index = goal })
+	return setmetatable({ quest = a.quest, startsQuest = a.subject, starterNote = a.note, carriedTo = a.carriedTo }, { __index = goal })
 end
 
 -- A material goal's line (the Engine's `materials`; Core/Materials.lua): what
