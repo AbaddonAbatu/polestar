@@ -31,8 +31,11 @@
 -- The pick is read again when the step or guide changes too: a step that needed an item protects it
 -- (QoL.Kept), and the item is offered again once the step is done.
 --
--- Fires BAG_SPACE when the free count, the spare bag, the cheapest junk or
--- the armed item changes.
+-- Fires BAG_SPACE(quiet) when the free count, the spare bag, the cheapest junk
+-- or the armed item changes (other addons may listen). quiet is true when only
+-- the free count changed while the bags were not low before and are not now:
+-- the bag button and the banner come only while low, so the guide window's
+-- layout skips (the buttons' step key reads the bags, so their refresh does not).
 --
 -- Client: C_Container.GetContainerNumFreeSlots (bagFamily 0: any item),
 -- GetContainerItemInfo, PickupContainerItem; CursorHasItem, DeleteCursorItem;
@@ -176,12 +179,15 @@ function Space.Armed()
 		and armed.count == junk.count and armed.value == junk.value and armed.link == junk.link
 end
 
-local function signature()
+-- Everything the signature holds but the free count.
+local function rest()
 	local j, b = junk, spare
-	return free .. ":" .. total .. ":" .. (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
+	return (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
 		.. ":" .. (b and (b.bag .. "/" .. b.slot .. "/" .. b.id .. ">" .. b.into) or "-")
 		.. ":" .. (Space.Armed() and "armed" or "") .. ":" .. (Space.Low() and "low" or "") .. ":" .. (dismissed and "d" or "")
 end
+
+local lastRest, lastLow
 
 -- Reads the bags again; fires BAG_SPACE when something shown changed.
 function Space.Refresh()
@@ -191,10 +197,13 @@ function Space.Refresh()
 	junk = Space.Low() and Space.Cheapest(pendingPrices) or nil
 	if spare or not Space.Armed() then armed = nil end
 	if not Space.Low() then dismissed = false end
-	local s = signature()
+	local r, low = rest(), Space.Low()
+	local s = free .. ":" .. total .. ":" .. r
 	if s ~= sig then
 		sig = s
-		ns.Fire("BAG_SPACE")
+		local quiet = r == lastRest and not lastLow and not low
+		lastRest, lastLow = r, low
+		ns.Fire("BAG_SPACE", quiet)
 	end
 end
 local refreshSoon = QoL.Coalesce(Space.Refresh)

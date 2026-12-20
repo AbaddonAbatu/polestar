@@ -526,12 +526,17 @@ end
 
 -- The quest the slot's item begins, while that quest is not in the log
 -- (QuestInfoFields.questID and isActive); nil otherwise or on a client without
--- C_Container.GetContainerItemQuestInfo.
+-- C_Container.GetContainerItemQuestInfo. The second value is true when the client said in the clear that the item
+-- begins no quest (an answer with no quest id, or 0): not for a secret value, no answer, or one that says the
+-- quest is active (or does not say whether it is).
 function Client.SlotStartsQuest(bag, slot)
 	local C = C_Container
 	local info = C and C.GetContainerItemQuestInfo and C.GetContainerItemQuestInfo(bag, slot)
-	local q = info and readable(info.questID)
-	if type(q) ~= "number" or q <= 0 or info.isActive == true then return nil end
+	if type(info) ~= "table" or ns.Compat.IsSecret(info) then return nil end
+	local raw, rawActive = info.questID, info.isActive
+	local q, active = readable(raw), readable(rawActive)
+	if (raw ~= nil and q == nil) or (rawActive ~= nil and active == nil) or active == true then return nil end
+	if type(q) ~= "number" or q <= 0 then return nil, q == nil or (type(q) == "number" and q <= 0) end
 	return q
 end
 
