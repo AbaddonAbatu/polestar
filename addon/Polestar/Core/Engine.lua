@@ -5910,10 +5910,29 @@ local function achieveState(goal)
 end
 
 local function exploredAt(goal)
-	local fn = Compat().IsAreaExploredAt
+	local C = Compat()
+	local fn = C.IsAreaExploredAt
 	if not fn then return false end
 	local x, y = liveXY(goal)
-	return x and fn(goal.map, x, y) or false
+	if not x then return false end
+	local expected
+	local text = (ns.GuideTexts and ns.GuideTexts.ExploreSource and ns.GuideTexts.ExploreSource(goal)) or goal.text
+	if type(goal.area) == "number" then expected = { [goal.area] = true } end
+	if type(text) == "string" and (text:find("{area:", 1, true) or text:find("{zone:", 1, true)) then
+		expected = expected or {}
+		for id in text:gmatch("{area:(%d+)}") do
+			expected[tonumber(id)] = true
+		end
+		for id in text:gmatch("{zone:(%d+)}") do
+			local name = C.GetMapName and C.GetMapName(tonumber(id))
+			if type(name) ~= "string" or name == "" then
+				expected = nil
+				break
+			end
+			expected[name] = true
+		end
+	end
+	return fn(goal.map, x, y, expected) or false
 end
 
 -- Whether bag-count collect g of step s gets the one item that starts a
