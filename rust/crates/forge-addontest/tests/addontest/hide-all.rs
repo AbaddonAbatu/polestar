@@ -548,6 +548,7 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 // (view.frame, Nav/MapCanvas.lua) with that view: they need no listing.
 const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 	("Polestar/Core/Init.lua", "UIParent", 1, "applyLayer", "the layer itself: hiding is its Hide()"),
+	("Polestar/GroupFinder/UI/Here.lua", "UIParent", 1, "parent:IsVisible()", "the secure zone search buttons detach when their windows hide or combat starts"),
 	("Polestar/Nav/Arrow.lua", "UIParent", 1, "ArrowHidden", "the arrow: hidden unless Keep the arrow when hidden is on"),
 	("Polestar/Nav/Prompts.lua", "UIParent", 1, "ArrowHidden", "the travel button (secure): with the arrow, changed out of combat"),
 	(
