@@ -4544,6 +4544,32 @@ local function boardingRide(leg, pc, px, py)
 	return ride
 end
 
+-- Display-only lift caption substitution for Travel.CurrentLabel():
+-- - With a directly observed client height, keep walking guidance down the hall
+--   until close to the boarding stop rather than flipping 30 yd away.
+-- - Without client height, block wrong-deck substitution whenever Walk has a
+--   freshly tracked floor (Walk.TrackedFloor, never static trail guesses).
+local function boardingCaption(leg)
+	local C = ns.Compat
+	local pc, px, py
+	if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
+	local ride = boardingRide(leg, pc, px, py)
+	if not ride then return nil end
+	local f, t = ride.from, leg.to
+	if f and f.z and pc then
+		local z = Travel.ObservedFloor(pc)
+		if z then
+			if yards(pc, px, py, t.c, t.wx, t.wy) > math.max(leg.radius or REACH, 10) then return nil end
+		else
+			local W = Nav.walk
+			local fz = W and W.TrackedFloor and W.TrackedFloor(pc, px, py)
+			local destZ = ride.to and ride.to.z
+			if fz and math.abs(fz - f.z) > TK.DECK_DZ and (not destZ or math.abs(fz - destZ) < math.abs(fz - f.z)) then return nil end
+		end
+	end
+	return ride
+end
+
 -- The current leg's caption, with the next departure while waiting for a
 -- boat, zeppelin or tram, or at a lift (Nav/Transit.lua).
 local function departureCaption(leg)
@@ -4576,7 +4602,7 @@ function Travel.CurrentLabel()
 	local leg = legs and legs[ci]
 	if not leg then return nil end
 	if leg.underway and leg.rideLabel then return leg.rideLabel end
-	leg = boardingRide(leg) or leg
+	leg = boardingCaption(leg) or leg
 	local caption = departureCaption(leg)
 	if caption and leg.label then return leg.label .. "\n" .. caption end
 	return caption or Travel.LegLabel(leg)
@@ -5807,7 +5833,17 @@ function Travel.Aim(pc, px, py)
 			if C and C.GetPlayerUnitPosition then x, y, z, map = C.GetPlayerUnitPosition() end
 			local departed
 			if not (z and from.z and to.z) then
-				departed = yards(pc, px, py, from.c, from.wx, from.wy) > TK.LIFT_LEAVE
+				local dLift = yards(pc, px, py, from.c, from.wx, from.wy)
+				local W = Nav.walk
+				if dLift > 8 and W and W.Track then W.Track(pc, px, py) end
+				departed = dLift > TK.LIFT_LEAVE
+				if departed and from.z and to.z then
+					local fz = W and W.TrackedFloor and W.TrackedFloor(pc, px, py)
+					if fz and math.abs(fz - from.z) <= FLOOR_DZ and math.abs(fz - from.z) < math.abs(fz - to.z) then
+						dirty = true
+						return "instruction", from.c, from.wx, from.wy
+					end
+				end
 			else
 				local falling
 				if IsFalling then

@@ -231,10 +231,11 @@ local SMOOTH_STEP = 0.6 -- each next candidate lies this share of the way from t
 local SMOOTH_READS = 64 -- line reads one path's smoothing may make
 local KEEP_MOVE = { [3] = true, [4] = true, [6] = true, [7] = true } -- a baked leg's jump, drop, climb, lift (Nav/Baked.lua)
 
-Follow.RADIUS, Follow.AHEAD, Follow.PAD, Follow.REACH, Follow.OPEN = RADIUS, AHEAD, PAD, REACH, OPEN
+Follow.RADIUS, Follow.AHEAD, Follow.PAD, Follow.REACH, Follow.OPEN, Follow.BODY = RADIUS, AHEAD, PAD, REACH, OPEN, BODY
 
 function Follow.Reset(S)
 	S.idx, S.along, S.left, S.off, S.sighted, S.aimAlong = 2, 0, nil, nil, false, nil
+	S.parLeadX, S.parLeadY, S.parNext = nil, nil, nil
 	S.sightAt, S.sightX, S.sightY, S.heldX, S.heldY = nil, nil, nil, nil, nil
 	S.marked = false -- S.dbl is the last path's until Follow.Mark
 	S.reached = 0 -- the furthest floor change come within REACH of, outdoors (blocked)
@@ -591,7 +592,7 @@ end
 
 function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, reach, clearReach)
 	local optReach = clearReach or reach
-	S.sighted, S.aimAlong = false, nil
+	S.sighted, S.aimAlong, S.parLeadX, S.parLeadY, S.parNext = false, nil, nil, nil, nil
 	marks = not hill and S.marked and S.dbl or nil
 	grade = (hill or marks) and FLOOR_GRADE or 0
 	if n == 0 then return nil end
@@ -990,6 +991,8 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			local sx, sy = qx + (px - p0x) * w, qy + (py - p0y) * w
 			if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
 				qx, qy = sx, sy
+				local pNext = qSeg and (qSeg + 1) or idx
+				S.parLeadX, S.parLeadY, S.parNext = sx, sy, pNext > n and n or pNext
 			end
 		elseif covered and not clamped and not joined and not hairpin and optReach
 			and xs.covered and xs.covered[idx] == true and off > 0 and off < COVERED_FADE then
@@ -1058,6 +1061,8 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 					local sx, sy = qx + ox * scale, qy + oy * scale
 					if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
 						qx, qy = sx, sy
+						local pNext = qSeg and (qSeg + 1) or idx
+						S.parLeadX, S.parLeadY, S.parNext = sx, sy, pNext > n and n or pNext
 					end
 				end
 			end

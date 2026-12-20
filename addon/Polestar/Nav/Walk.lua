@@ -415,7 +415,7 @@ local geomVersion = 0
 -- generation, at (the last Aim), and its two functions, retire and rebind.
 -- lostC, lostX, lostY: the goal the last search found no way to (noWay, below).
 -- A take writes a few fields and allocates nothing: with the trail off, nothing more.
-Walk.trail = { generation = 0 }
+Walk.trail = { generation = 0, liveGen = 0 }
 local pumpLegs              -- searches the route's later walks (below)
 local pumpShapes            -- draws the route's later walks' abstract routes at once (below)
 local release               -- lets the router drop the floor's cluster (below, "The walking floor")
@@ -455,6 +455,7 @@ function Walk.trail.retire()
 	local T = Walk.trail
 	T.taken, T.baked, T.guide, T.target, T.walk, T.at, T.policy = false, nil, nil, nil, nil, nil, nil
 	T.generation = T.generation + 1
+	T.liveGen = (T.liveGen or 0) + 1
 end
 
 local function cancel()
@@ -1589,6 +1590,15 @@ function Walk.Floor(pc, px, py)
 	return (startZ(pc, px, py))
 end
 
+-- Only a directly observed client height or freshly tracked floor (never static
+-- trail guesses from city.Start): safe for lift deck caption/exit checks.
+function Walk.TrackedFloor(pc, px, py)
+	local z = playerZ(pc)
+	if z ~= nil then return z end
+	if city.Lift(pc, px, py) then return nil end
+	return trackedZ(pc, px, py)
+end
+
 -- The target's height when the goal (c, x, y) is the target's own point.
 local function targetZ(c, x, y)
 	local tc, tx, ty, tz = Nav.GetTargetWorld()
@@ -2052,6 +2062,7 @@ local function takeBaked(pc, px, py)
 	local T = Walk.trail
 	local legs, ci = Nav.GetRoute()
 	local target = Nav.GetTarget()
+	T.liveGen = (T.liveGen or 0) + 1
 	T.taken, T.baked, T.step, T.c, T.guideId, T.bk, T.bt, T.goalX, T.goalY = true, nil, step, leg.c, leg.guide, bk, bt, gx, gy
 	T.guide, T.target, T.walk = E.GetGuide and E.GetGuide(), target, legs and ci and legs[ci]
 	if target then
@@ -2468,6 +2479,34 @@ end
 function Walk.LastAim()
 	if count == 0 or not aimC then return nil end
 	return aimC, aimX, aimY
+end
+
+-- Zero-allocation snapshot of the follower's last live walk progress, shared
+-- by Maps/RouteLines.lua and Polestar_GroundTrail so the arrow, minimap,
+-- world map, sparkles and ground trail stay on the same segment even on
+-- stacked ramps or doubled-back geometry. Returns nil when no live walk is
+-- active or Aim progress is absent, stale (> FRESH) or finished.
+function Walk.LiveProgress()
+	if count < 2 or not gc or fstate.off == nil or fstate.idx > count then return nil end
+	local T = Walk.trail
+	if not T.at or GetTime() - T.at > FRESH then return nil end
+	local p = T.live
+	if not p then
+		p = {}
+		T.live = p
+	end
+	p.generation = T.liveGen or 0
+	p.c = gc
+	p.idx = fstate.idx
+	p.along = fstate.along or 0
+	p.off = fstate.off
+	p.left = lastLeft or fstate.left or 0
+	p.aimX, p.aimY = aimX, aimY
+	p.sighted = fstate.sighted and true or false
+	p.parLeadX, p.parLeadY, p.parNext = fstate.parLeadX, fstate.parLeadY, fstate.parNext
+	p.body = Nav.follow and Nav.follow.BODY or 24
+	p.at = T.at
+	return p
 end
 
 -- The yards left along the arrow's live walk to the goal (c, x, y) while the player follows it, else nil (Nav/Travel.lua:
@@ -4017,6 +4056,7 @@ local function build(ground)
 			local leg = legs[i]
 			local from, to = leg.from, leg.to
 			local pts, straight = {}, nil
+			local walkLive, walkOffset, walkAlongOffset
 			local P = leg.parent
 			if P ~= lastParent then
 				lastParent, prevSeg = P, 0
@@ -4031,8 +4071,19 @@ local function build(ground)
 			end
 			if leg.kind == "walk" and P then
 				-- A piece of a split walk: its stretch of the path.
+				local startSeg = prevSeg
 				pt(pts, from.c, from.wx, from.wy)
-				walkPoints(pts, P.c, P.wx, P.wy, prevSeg + 1, leg.seg)
+				local hasWalk = walkPoints(pts, P.c, P.wx, P.wy, prevSeg + 1, leg.seg)
+				if hasWalk and i == ci then
+					walkLive, walkOffset = true, startSeg - 1
+					if startSeg > 0 and left[1] and left[startSeg + 1] then
+						local dx, dy = ptsX[startSeg + 1] - from.wx, ptsY[startSeg + 1] - from.wy
+						local off = (left[1] - left[startSeg + 1]) - sqrt(dx * dx + dy * dy)
+						walkAlongOffset = off > 0 and off or 0
+					else
+						walkAlongOffset = 0
+					end
+				end
 				if leg.seg then
 					pt(pts, to.c, to.wx, to.wy)
 					prevSeg = leg.seg
@@ -4047,7 +4098,9 @@ local function build(ground)
 				local lp = ownLine(legs, i, ci, E)
 				if lp then
 					for k = 1, lp.n do pt(pts, from.c, lp.xs[k], lp.ys[k]) end
-				elseif not walkPoints(pts, to.c, to.wx, to.wy) and not (i == ci and shapePoints(pts, to.c, to.wx, to.wy)) and (i ~= ci or ground) then
+				elseif walkPoints(pts, to.c, to.wx, to.wy) then
+					if i == ci then walkLive, walkOffset, walkAlongOffset = true, 0, 0 end
+				elseif not (i == ci and shapePoints(pts, to.c, to.wx, to.wy)) and (i ~= ci or ground) then
 					local c, x, y = from.c, from.wx, from.wy
 					if i == ci and pc == c then x, y = px, py end
 					-- A later leg's own evidence is independent of a refusal here.
@@ -4076,18 +4129,27 @@ local function build(ground)
 				and (leg.step == "chain" or leg.step == "crossing" or leg.crossing ~= nil) or nil
 			out[#out + 1] = { kind = KIND[leg.kind] or leg.kind, pts = pts, current = i == ci, choke = leg.choke, straight = straight,
 				hideMark = hideMark, danger = dangerOf(leg, from.c),
+				walkLive = walkLive, walkGen = walkLive and (Walk.trail.liveGen or 0) or nil,
+				walkOffset = walkOffset, walkAlongOffset = walkAlongOffset,
 				unrouted = straight and i == ci and Walk.trail.noWay(to.c, to.wx, to.wy) or nil }
 		end
 	else
 		local tc, tx, ty = Nav.GetTargetWorld()
 		if tc then
 			local pts = {}
-			if not walkPoints(pts, tc, tx, ty) and not shapePoints(pts, tc, tx, ty) and ground and pc == tc and Nav.CanDrawGroundApproach(pc, px, py, tx, ty) then
+			local hasWalk = walkPoints(pts, tc, tx, ty)
+			if not hasWalk and not shapePoints(pts, tc, tx, ty) and ground and pc == tc and Nav.CanDrawGroundApproach(pc, px, py, tx, ty) then
 				pt(pts, pc, px, py)
 				pt(pts, tc, tx, ty)
 				out[1] = { kind = "walk", pts = pts, current = true, straight = true, unrouted = Walk.trail.noWay(tc, tx, ty) or nil }
 			elseif #pts > 0 then
-				out[1] = { kind = "walk", pts = pts, current = true }
+				out[1] = {
+					kind = "walk", pts = pts, current = true,
+					walkLive = hasWalk or nil,
+					walkGen = hasWalk and (Walk.trail.liveGen or 0) or nil,
+					walkOffset = hasWalk and 0 or nil,
+					walkAlongOffset = hasWalk and 0 or nil,
+				}
 			end
 		end
 	end
