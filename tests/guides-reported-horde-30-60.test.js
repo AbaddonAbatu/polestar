@@ -3986,3 +3986,19 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 		}
 	}
 });
+
+// #6748 (jvlar, 0.5.0.3 Beta): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider
+// (4413) by Brackenwall, which has two spawns in the zone, and the player found nothing to kill there. Every Darkfang
+// kind drops the sacs; the loop now also passes the two nearest Darkfang Lurker camps in the same woods, where players
+// looted them (data/recorded/quests.json: 40.9,18.71 and 43.67,22.46), and the tip names the Lurkers too.
+test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 1322 && p.objective === 1 && p.issue === 6748);
+	assert.ok(place && place.path, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.equal(place.path.map, 1445);
+	assert.ok(place.path.points.length >= 3, 'more than the one Darkfang Spider spot');
+	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
+	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
+});
