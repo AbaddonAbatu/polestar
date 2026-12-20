@@ -316,23 +316,39 @@ test('out of radius fallback still stops at a stop chokepoint or a steep floor c
 	assert.deepEqual(floorAim, [10, 0], 'never passes steep floor change');
 });
 
-test('drifting across BODY (22 to 30 yd) without sight fades the parallel offset smoothly instead of snapping', () => {
+test('drifting across BODY (24 to 30 yd) without sight fades the parallel offset smoothly instead of snapping', () => {
 	const angles = follow(`
 		local xs, ys, zs = {0, 40, 80, 120, 160, 200}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}
 		local out = {}
-		for _, off in ipairs({21, 22, 23, 25, 27, 29, 30}) do
+		for _, off in ipairs({23, 24, 25, 26, 27, 29, 30}) do
 			local aim = path(xs, ys, zs, nil, true, nil)
 			local ax, ay = aim(40, off)
 			out[#out + 1] = math.deg(math.atan2(off - ay, ax - 40))
 		end
 		emit(out)
 	`);
-	assert.ok(angles[0] < 0.1 && angles[1] < 0.1, `parallel within BODY (<=22 yd): ${angles}`);
-	assert.ok(angles[2] - angles[1] < 8, `smooth transition from 22 to 23 yd (jump ${(angles[2] - angles[1]).toFixed(1)} deg): ${angles}`);
+	assert.ok(angles[0] < 0.1 && angles[1] < 0.1, `parallel within BODY (<=24 yd): ${angles}`);
+	assert.ok(angles[2] - angles[1] < 8, `smooth transition from 24 to 25 yd (jump ${(angles[2] - angles[1]).toFixed(1)} deg): ${angles}`);
 	for (let i = 1; i < angles.length; i++) {
 		assert.ok(angles[i] >= angles[i - 1] - 0.01, `monotonic fade back toward path: ${angles}`);
 	}
 	assert.ok(angles[angles.length - 1] > 40, `fully pulling back toward path by BODY_FADE (30 yd): ${angles}`);
+});
+
+test('wide covered corridors carry aim parallel when unobstructed and pull back into narrow doorways', () => {
+	const [openParallel, blockedWall] = follow(`
+		local xs, ys, zs = {0, 20, 40, 60, 80}, {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}
+		xs.covered = {true, true, true, true, true}
+		local clearReach = function() return true end
+		local aimOpen = path(xs, ys, zs, clearReach, true, nil)
+		local ox, oy = aimOpen(10, 6)
+		local wallReach = function(_, _, tx, ty) return math.abs(ty) < 2 end
+		local aimWall = path(xs, ys, zs, wallReach, true, nil)
+		local wx, wy = aimWall(10, 6)
+		emit({ { ox, oy }, { wx, wy } })
+	`);
+	assert.ok(Math.abs(openParallel[1] - 6) < 0.5 && openParallel[0] >= 35, `wide covered corridor aims parallel straight ahead (${openParallel})`);
+	assert.ok(Math.abs(blockedWall[1]) < 0.5, `narrow covered corridor with wall pulls cleanly back onto corridor center (${blockedWall})`);
 });
 
 test('covered straight ramps with small height-sample bends keep looking ahead instead of clamping to nearby vertices', () => {
