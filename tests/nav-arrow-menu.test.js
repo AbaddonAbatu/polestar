@@ -88,6 +88,7 @@ test('right-clicking the arrow opens its menu with waypoint, nearby, arrow and s
 		'Nearby services  \u203a',
 		'-',
 		'Route style  \u203a',
+		'Point arrow at end goal',
 		'Arrival sound',
 		'-',
 		'Lock arrow',
