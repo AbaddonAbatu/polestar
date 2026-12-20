@@ -859,6 +859,7 @@ end
 -- quest the character can never take is not theirs either (Own.barred).
 -- (Inline: the main chunk is at Lua's 200 locals.)
 local function goalApplies(goal)
+	if not goal then return false end
 	if not Guides.Matches(goal.only, player) or Own.barred(goal) or Own.gone(goal) then return false end
 	-- An escort the player chose to skip (Own.escortChoice, #3439): its accept, work and hand-in are out.
 	if goal.quest and Own.escortChoice(goal.quest) and Own.groupAnswer(goal.quest) == "skip" then return false end
@@ -18978,7 +18979,7 @@ end
 
 -- Living units only: a corpse's plate or target is no mob to get.
 function Own.hereUnitNpc(unit)
-	if UnitIsDead and UnitIsDead(unit) then return nil end
+	if UnitIsDead and Compat().Readable(UnitIsDead(unit)) then return nil end
 	return Compat().GetNpcID(unit)
 end
 -- Whether candidate e may show: any but an expired one, which comes again
@@ -19918,7 +19919,7 @@ function Own.workedAhead(q, live)
 		local s = work[i]
 		if s >= live then
 			local step = guide.steps[s]
-			if stepApplies(step) and not isSkipped(s) and goalApplies(step.goals[work[i + 1]]) then return true end
+			if step and step.goals and stepApplies(step) and not isSkipped(s) and goalApplies(step.goals[work[i + 1]]) then return true end
 		end
 	end
 	return false
