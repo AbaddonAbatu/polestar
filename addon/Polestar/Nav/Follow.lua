@@ -231,10 +231,11 @@ local SMOOTH_STEP = 0.6 -- each next candidate lies this share of the way from t
 local SMOOTH_READS = 64 -- line reads one path's smoothing may make
 local KEEP_MOVE = { [3] = true, [4] = true, [6] = true, [7] = true } -- a baked leg's jump, drop, climb, lift (Nav/Baked.lua)
 
-Follow.RADIUS, Follow.AHEAD, Follow.PAD, Follow.REACH, Follow.OPEN = RADIUS, AHEAD, PAD, REACH, OPEN
+Follow.RADIUS, Follow.AHEAD, Follow.PAD, Follow.REACH, Follow.OPEN, Follow.BODY = RADIUS, AHEAD, PAD, REACH, OPEN, BODY
 
 function Follow.Reset(S)
 	S.idx, S.along, S.left, S.off, S.sighted, S.aimAlong = 2, 0, nil, nil, false, nil
+	S.parLeadX, S.parLeadY, S.parNext = nil, nil, nil
 	S.sightAt, S.sightX, S.sightY, S.heldX, S.heldY = nil, nil, nil, nil, nil
 	S.marked = false -- S.dbl is the last path's until Follow.Mark
 	S.reached = 0 -- the furthest floor change come within REACH of, outdoors (blocked)
@@ -591,7 +592,7 @@ end
 
 function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, reach, clearReach)
 	local optReach = clearReach or reach
-	S.sighted, S.aimAlong = false, nil
+	S.sighted, S.aimAlong, S.parLeadX, S.parLeadY, S.parNext = false, nil, nil, nil, nil
 	marks = not hill and S.marked and S.dbl or nil
 	grade = (hill or marks) and FLOOR_GRADE or 0
 	if n == 0 then return nil end
@@ -987,7 +988,12 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 				local t = (BODY_FADE - off) / (BODY_FADE - BODY)
 				w = t * t * (3 - 2 * t)
 			end
-			qx, qy = qx + (px - p0x) * w, qy + (py - p0y) * w
+			local sx, sy = qx + (px - p0x) * w, qy + (py - p0y) * w
+			if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
+				qx, qy = sx, sy
+				local pNext = qSeg and (qSeg + 1) or idx
+				S.parLeadX, S.parLeadY, S.parNext = sx, sy, pNext > n and n or pNext
+			end
 		elseif covered and not clamped and not joined and not hairpin and optReach
 			and xs.covered and xs.covered[idx] == true and off > 0 and off < COVERED_FADE then
 			-- Taper parallel offset smoothly to zero approaching the earliest protected constraint
@@ -1037,11 +1043,13 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 					scale = S.covParW
 				else
 					local tx, ty = qx + ox, qy + oy
-					if optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
+					if (tx - px) ^ 2 + (ty - py) ^ 2 >= REACH * REACH
+						and optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
 						scale = 1
 					else
 						tx, ty = qx + ox * 0.5, qy + oy * 0.5
-						if optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
+						if (tx - px) ^ 2 + (ty - py) ^ 2 >= REACH * REACH
+							and optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
 							scale = 0.5
 						else
 							scale = 0
@@ -1050,7 +1058,12 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 					S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY, S.covParZ = scale, px, py, qx, qy, rz
 				end
 				if scale > 0 then
-					qx, qy = qx + ox * scale, qy + oy * scale
+					local sx, sy = qx + ox * scale, qy + oy * scale
+					if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
+						qx, qy = sx, sy
+						local pNext = qSeg and (qSeg + 1) or idx
+						S.parLeadX, S.parLeadY, S.parNext = sx, sy, pNext > n and n or pNext
+					end
 				end
 			end
 		end

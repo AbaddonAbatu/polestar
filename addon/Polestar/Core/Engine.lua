@@ -8725,24 +8725,6 @@ function Own.directText(goal, status)
 		or L["Offered and taken back in one talk: it never goes in your quest log"]
 end
 
--- Quest work a later guide of the chain hands in (the compiled `carriedTo`,
--- that guide's id): the guide window says to keep it (UI.CarriedLine), once
--- per step, on the last such goal of the quest there. Nil for a goal that is
--- not this character's or was skipped, and for one at no step of the loaded
--- guide (#6647: a later guide's pick-up line, at Own.NEXT_STEP, holds that
--- guide's own accept). (On Own: the main chunk is at Lua's 200 locals.)
-function Own.carriedTo(s, g, goal, status)
-	local to = goal.carriedTo
-	local step = to and guide.steps[s]
-	if not step or status == "na" or status == "skipped" then return nil end
-	local goals = step.goals
-	for i = g + 1, #goals do
-		local o = goals[i]
-		if o.carriedTo and o.quest == goal.quest and goalApplies(o) then return nil end
-	end
-	return to
-end
-
 -- Travel steps say what they're for (Fitz, 2026-11-10, #1588: a flight to
 -- Camp Taurajo read as "for no reason"; its work was Feegly and the Great
 -- Lift, south of the camp): a step whose open goals are travel only
@@ -8954,8 +8936,6 @@ local function goalView(s, g, goal, stepStatus, group, skipPurpose)
 		-- A timed quest's accept: the seconds it allows (compiled `limit`,
 		-- quests.json; Quests/Timed.lua says so before it is taken).
 		limit = goal.t == "accept" and goal.limit or nil,
-		-- Quest work a later guide hands in: that guide's id (Own.carriedTo).
-		carriedTo = Own.carriedTo(s, g, goal, status),
 		-- A collect's source (compiled `from`); `inText`: the goal's text
 		-- already names it.
 		source = src,
@@ -18397,11 +18377,20 @@ function Own.stepView(i, skipPurpose)
 	local status = stepStatusOf(i)
 	local groups, focus, groupOf = stepGroups(i)
 	local goals = {}
-	local shared
+	local shared, carried
 	for g, goal in ipairs(step.goals) do
 		goals[g] = goalView(i, g, goal, status, groupOf[g], skipPurpose)
 		goals[g].pinOpen = Own.pinOpen(i, goal) or nil
 		local v = goals[g]
+		-- Keep the hand-in note on the last eligible row per quest. Only a
+		-- step view has these siblings: a nearby pick-up can belong to another
+		-- guide and have no local step (#6647, #6810).
+		if goal.carriedTo and goal.quest and v.status ~= "na" and v.status ~= "skipped" then
+			carried = carried or {}
+			local previous = carried[goal.quest]
+			if previous then previous.carriedTo = nil end
+			carried[goal.quest], v.carriedTo = v, goal.carriedTo
+		end
 		if v.progress and v.progress.kind == "shared" and v.status ~= "skipped" then
 			shared = shared or {}
 			if not shared[goal.item] then shared[goal.item] = v end
@@ -21346,15 +21335,20 @@ end
 
 -- What the bug report says of the lines (UI/Report.lua): { on, radius,
 -- turnins (a hand-in's seconds out of the way, false with hand-ins off),
--- candidates, shown = { { text, quest, step, index, yards }, ... } } with
--- lines, else `nearest` (the nearest candidate: { quest, step, index, yards,
--- seen, detour (a hand-in's seconds out of the way) }, nil without one
+-- candidates, shown = { { text, quest, step, index, here, dungeon, yards }, ... } }
+-- with lines, else `nearest` (the same fields with seen and detour
+-- (a hand-in's seconds out of the way) instead of text, nil without one
 -- measurable) and `why` none shows: "off", "another
 -- step in view", "no candidates", "no position", Own.hereBlocked's reason,
 -- "in combat", "quiet (dismissed, this zone)", "expired (...)", "out of
 -- radius", "left to the route (...)", "out of the way (...)", "turned away
 -- (...)", or "in reach, next poll".
 function Engine.WhileHereState()
+	-- Several kinds share a synthetic step. Keep the source even for a
+	-- candidate outside the radius, which has no view yet.
+	local function entry(e, yards, text)
+		return { quest = e.goal.quest, step = e.s, index = e.g, here = e.kind, dungeon = e.dungeon, yards = yards, text = text }
+	end
 	local on = ns.Get("behavior.whileHereTurnins")
 	local st = { on = ns.Get("behavior.whileHere") and true or false, candidates = Own.hereAllN,
 		radius = Own.hereRadius or tonumber(ns.Get("behavior.whileHereRadius")) or 180,
@@ -21365,7 +21359,7 @@ function Engine.WhileHereState()
 		for i = 1, Own.hereOnN do
 			local e = Own.hereOn[i]
 			local v = Own.hereViewOf(e)
-			st.shown[i] = { text = v.hereText, quest = e.goal.quest, step = e.s, index = e.g, yards = v.yards }
+			st.shown[i] = entry(e, v.yards, v.hereText)
 		end
 		return st
 	end
@@ -21380,11 +21374,16 @@ function Engine.WhileHereState()
 		end
 	end
 	if best then
-		st.nearest = { quest = best.goal.quest, step = best.s, index = best.g, yards = math.floor(bestD + 0.5), seen = best.seen or false,
-			detour = best.kind == "turnin" and math.floor(best.detour + 0.5) or nil }
+		st.nearest = entry(best, math.floor(bestD + 0.5))
+		st.nearest.seen = best.seen or false
+		if best.kind == "turnin" then st.nearest.detour = math.floor(best.detour + 0.5) end
 	end
 	if not st.on then
 		st.why = "off"
+	elseif cur and Own.hereHeld then
+		-- An instance can hide both the hint and the player's position.
+		local riding = ns.Transit and ns.Transit.Riding and ns.Transit.Riding()
+		st.why = Own.hereBlocked() or (riding and "in transit") or (c and "waiting for next poll" or "no position")
 	elseif cur then
 		st.why = "another step in view"
 	elseif Own.hereAllN == 0 then

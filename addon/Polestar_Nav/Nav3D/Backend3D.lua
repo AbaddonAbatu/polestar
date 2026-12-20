@@ -393,9 +393,10 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 			-- eroded edge keep the actual floor point within interaction range.
 			local d2 = dx*dx + dy*dy
 			local z = to.z and abs(gz - to.z) <= 6.5 and to.z or last.z
+			local reach = to.reach or (to.z == nil and 10 or 5)
 			if d2 <= .01 or Raycast.FinalDrySight(st.map, prev.x, prev.y, prev.z, to.x, to.y, z) then
 				last.x, last.y, last.z = to.x, to.y, z
-			elseif d2 > (to.reach or 5)^2 then
+			elseif d2 > reach * reach then
 				return "unsafe", nil, "no safe walking route"
 			end
 		end

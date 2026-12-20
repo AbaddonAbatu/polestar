@@ -3757,6 +3757,8 @@ local function plan(target, held)
 	if nearWalk.target ~= target or (prev and (prev.level ~= level or prev.ghost ~= ghost
 		or prev.faction ~= playerFaction or prev.style ~= ns.Get("nav.routeStyle")
 		or prev.tx ~= twx or prev.ty ~= twy or prev.tz ~= tz
+		or (nearWalk.ok == false and not prev.missed and ((prev.z and pz and math.abs(prev.z - pz) > 10)
+			or ((px - twx)^2 + (py - twy)^2 <= 100 and (prev.x - twx)^2 + (prev.y - twy)^2 > 225)))
 		or (prev.timed and not live and (prev.c ~= pc or (prev.x - px)^2 + (prev.y - py)^2 > Travel.NO_DIRECT_NEAR^2
 			or (prev.z and pz and math.abs(prev.z - pz) > 1))))) then
 		if nearWalk.job and W and W.CancelProbe then W.CancelProbe(nearWalk.job) end
@@ -3896,6 +3898,14 @@ local function plan(target, held)
 	if probe and probe.yards and W.Probe then
 		local r = { c = pc, x = px, y = py, z = pz, tx = twx, ty = twy, tz = tz,
 			level = level, ghost = ghost, faction = playerFaction, style = ns.Get("nav.routeStyle") }
+		if route and #route > 1 then
+			local last = route[#route]
+			if last and last.kind == "walk" and last.from and last.from.c == tc then
+				local before = 0
+				for k = 1, #route - 1 do before = before + (route[k].seconds or 0) end
+				r.detourFrom, r.detourBefore = last.from, before
+			end
+		end
 		nearWalk.tried = r
 		nearWalk.job = W.Probe(pc, px, py, twx, twy, tz, function(along, sx, sy, path, timed)
 			if nearWalk.tried ~= r or Nav.GetTarget() ~= target then return end
@@ -4540,6 +4550,32 @@ local function boardingRide(leg, pc, px, py)
 	return ride
 end
 
+-- Display-only lift caption substitution for Travel.CurrentLabel():
+-- - With a directly observed client height, keep walking guidance down the hall
+--   until close to the boarding stop rather than flipping 30 yd away.
+-- - Without client height, block wrong-deck substitution whenever Walk has a
+--   freshly tracked floor (Walk.TrackedFloor, never static trail guesses).
+local function boardingCaption(leg)
+	local C = ns.Compat
+	local pc, px, py
+	if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
+	local ride = boardingRide(leg, pc, px, py)
+	if not ride then return nil end
+	local f, t = ride.from, leg.to
+	if f and f.z and pc then
+		local z = Travel.ObservedFloor(pc)
+		if z then
+			if yards(pc, px, py, t.c, t.wx, t.wy) > math.max(leg.radius or REACH, 10) then return nil end
+		else
+			local W = Nav.walk
+			local fz = W and W.TrackedFloor and W.TrackedFloor(pc, px, py)
+			local destZ = ride.to and ride.to.z
+			if fz and math.abs(fz - f.z) > TK.DECK_DZ and (not destZ or math.abs(fz - destZ) < math.abs(fz - f.z)) then return nil end
+		end
+	end
+	return ride
+end
+
 -- The current leg's caption, with the next departure while waiting for a
 -- boat, zeppelin or tram, or at a lift (Nav/Transit.lua).
 local function departureCaption(leg)
@@ -4572,7 +4608,7 @@ function Travel.CurrentLabel()
 	local leg = legs and legs[ci]
 	if not leg then return nil end
 	if leg.underway and leg.rideLabel then return leg.rideLabel end
-	leg = boardingRide(leg) or leg
+	leg = boardingCaption(leg) or leg
 	local caption = departureCaption(leg)
 	if caption and leg.label then return leg.label .. "\n" .. caption end
 	return caption or Travel.LegLabel(leg)
@@ -5217,8 +5253,14 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 		nearWalk.ok = true
 		return Travel.Remeasured()
 	end
-	local W, last = Nav.walk, legs and legs[#legs]
+	local W, last, request = Nav.walk, legs and legs[#legs], nearWalk.tried
 	local from = last and #legs > ci and last.kind == "walk" and last.from
+	local before = 0
+	if from then
+		for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
+	elseif request and request.detourFrom then
+		from, before = request.detourFrom, request.detourBefore or 0
+	end
 	-- Length gives a worst case for how far the path can go from the goal.
 	-- The 1,154 yd walk from Westfall into Stranglethorn stays within 333 yd.
 	-- For longer paths require a checked line to the requested floor and
@@ -5235,8 +5277,7 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 		nearWalk.ok = false
 		return false
 	end
-	local before, target, request = 0, nearWalk.target, nearWalk.tried
-	for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
+	local target = nearWalk.target
 	nearWalk.job = W.Probe(from.c, from.wx, from.wy, tx, ty, tz, function(rest, _, _, _, tailTimed)
 		if nearWalk.target ~= target or nearWalk.tried ~= request or nearWalk.ok ~= nil then return end
 		nearWalk.job = nil
@@ -5798,7 +5839,17 @@ function Travel.Aim(pc, px, py)
 			if C and C.GetPlayerUnitPosition then x, y, z, map = C.GetPlayerUnitPosition() end
 			local departed
 			if not (z and from.z and to.z) then
-				departed = yards(pc, px, py, from.c, from.wx, from.wy) > TK.LIFT_LEAVE
+				local dLift = yards(pc, px, py, from.c, from.wx, from.wy)
+				local W = Nav.walk
+				if dLift > 8 and W and W.Track then W.Track(pc, px, py) end
+				departed = dLift > TK.LIFT_LEAVE
+				if departed and from.z and to.z then
+					local fz = W and W.TrackedFloor and W.TrackedFloor(pc, px, py)
+					if fz and math.abs(fz - from.z) <= FLOOR_DZ and math.abs(fz - from.z) < math.abs(fz - to.z) then
+						dirty = true
+						return "instruction", from.c, from.wx, from.wy
+					end
+				end
 			else
 				local falling
 				if IsFalling then

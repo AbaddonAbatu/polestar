@@ -2471,14 +2471,26 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 	else
 		path = paths[1] and smoothPath(paths[1])
 		unrouted = path and path.unrouted or false
+		local liveAlong, liveOff
+		if path and path.walkLive and walk and walk.LiveProgress then
+			local prog = call(walk.LiveProgress)
+			if prog and prog.c == c and prog.generation == path.walkGen then
+				local a = (prog.along or 0) - (path.walkAlongOffset or 0)
+				liveAlong = a < 0 and 0 or a > path.total and path.total or a
+				liveOff = prog.off
+			end
+		end
 		-- No baked strip: the ground along the next stretch, sampled from the walking maps where they may be read.
 		local strip, at, off
 		if path and Terrain then
-			strip, at, off = Terrain.Strip(path, c, px, py, clock, db.groundAhead, db.groundLength, readsAllowed, call(walk and walk.Floor, c, px, py))
+			strip, at, off = Terrain.Strip(path, c, px, py, clock, db.groundAhead, db.groundLength, readsAllowed, call(walk and walk.Floor, c, px, py), liveAlong, liveOff)
 		end
 		if strip then
 			path, along, dist = strip, at, off
 			heights.path, heights.along, heights.source = path, along, "walking-map samples"
+		elseif liveAlong then
+			along, dist = Trail.NearestLocal(path, px, py, liveAlong, 15)
+			if not along or dist > NEAR_PATH then along, dist = 0, nil end
 		end
 	end
 	local elsewhere = path and path.c ~= c
