@@ -1561,5 +1561,6 @@ N.RegisterCrossings({
 		{ id = "rohashi-spires", name = "Rohashi Spires", map = 2521, c = 2991, top = 3157.7, bottom = 2935.2, left = 448.7, right = -24.1, zmin = 1100, zmax = 1300, subzone = 16630 },
 		{ id = "misty-reed-strand-coast", name = "Misty Reed Strand", map = 1419, c = 0, top = -10566.7, bottom = -11158.5, left = -3586.7, right = -4591.7, openTo = 1435 },
 		{ id = "xylems-tower", name = "Xylem's Tower", map = 1447, c = 1, top = 4016.2, bottom = 3766, left = -4585.4, right = -4808.5, zmin = 200, zmax = 350, target = true },
+		{ id = "feathermoon-islands", name = "Feathermoon Stronghold", map = 1444, c = 1, top = -4081, bottom = -6351.3, left = 4051.7, right = 2904.9 },
 	},
 })
