@@ -58,6 +58,26 @@ test('missing links at login and items that have since left the bags are ignored
 	assert.deepEqual(out, [false, false]);
 });
 
+test('a link still missing from login cannot hide a new suffix in another slot (#6848, #6849)', () => {
+	const out = scanBags(`
+		q.addItem(0, 1, 14, 1); W.Scan(); W.Scan()
+		links[2] = strong
+		q.addItem(0, 2, 14, 1); W.Scan(); emit(offer())
+		W.Dismiss()
+		links[1] = weak; loaded(14); W.Scan(); emit(offer())
+	`);
+	assert.deepEqual(out, ['item:14:0:0:0:0:0:-10', false]);
+});
+
+test('a late login link is not new when it resolves alongside a weaker arrival (#6848, #6849)', () => {
+	const out = scanBags(`
+		q.addItem(0, 1, 14, 1); W.Scan()
+		links[1], links[2] = strong, weak
+		q.addItem(0, 2, 14, 1); W.Scan(); emit(offer())
+	`);
+	assert.deepEqual(out, [false]);
+});
+
 test('a late second suffix does not borrow the first copy’s stats (#6848, #6849)', () => {
 	const out = scanBags(`
 		links[1] = weak

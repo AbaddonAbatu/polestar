@@ -40,6 +40,7 @@ local counts           -- itemID -> copies in the bags at the last look; nil bef
 local links = {}       -- full link -> copies, since random suffixes can differ (#6849)
 local arrivals = {}    -- links that gained a copy in this scan -> itemID
 local waiting = {}     -- itemID -> copies still missing a link (#6848)
+local unlinked, spareUnlinked = {}, {} -- slots still missing their original login link
 local spareCounts, spareLinks = {}, {} -- the look before last, reused for the next
 local worn = {}        -- itemID -> true: worn at the last look
 local offers = {}      -- { id, link, slot, pct }, oldest first
@@ -106,6 +107,8 @@ function Wear.Scan()
 		return
 	end
 	local now, nowLinks = wipe(spareCounts), wipe(spareLinks)
+	local stillUnlinked = wipe(spareUnlinked)
+	local checkLogin = next(unlinked) ~= nil
 	wipe(arrivals)
 	wipe(waiting)
 	for bag = 0, Client.NumBags() do
@@ -115,9 +118,15 @@ function Wear.Scan()
 			if id then
 				local n, link = info.stackCount or 1, info.hyperlink
 				now[id] = (now[id] or 0) + n
+				-- Only follow a missing login link while the same item ID stays
+				-- in that slot. An explicit bag review starts with empty counts.
+				local key = (checkLogin or not link) and (bag .. ":" .. slot)
+				local baseline = checkLogin and unlinked[key] == id and counts and counts[id]
 				if link then
 					nowLinks[link] = (nowLinks[link] or 0) + n
-					if nowLinks[link] > (links[link] or 0) then arrivals[link] = id end
+					if not baseline and nowLinks[link] > (links[link] or 0) then arrivals[link] = id end
+				elseif not counts or baseline then
+					stillUnlinked[key] = id
 				else
 					waiting[id] = (waiting[id] or 0) + n
 				end
@@ -125,6 +134,7 @@ function Wear.Scan()
 		end
 	end
 	local before = counts
+	unlinked, spareUnlinked = stillUnlinked, unlinked
 	-- Count the login baseline even without links. For a new arrival only,
 	-- leave the increase outstanding until we have a link to score.
 	for id, missing in pairs(waiting) do
