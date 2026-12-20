@@ -235,8 +235,7 @@ local function updateGoals(world, index, view)
 				-- Engine; an Along the way goal, a plain point.
 				onClick = function(button)
 					if button ~= "LeftButton" or (i <= own and aimAt(index, goal)) then return end
-					if Nav.journey and Nav.journey.ClearFollowedPin then Nav.journey.ClearFollowedPin(Nav.GetOverride()) end
-					Nav.SetTarget(goal.map, goal.x, goal.y, text, goal.f, nil, goal.z)
+					Nav.PointAtGoal(goal, text)
 				end,
 			}
 		end
@@ -456,8 +455,7 @@ local function updateHere(world, minimap)
 				onClick = function(button)
 					if button ~= "LeftButton" then return end
 					if ns.PauseHides("arrow") then
-						if Nav.journey and Nav.journey.ClearFollowedPin then Nav.journey.ClearFollowedPin(Nav.GetOverride()) end
-						Nav.SetTarget(v.map, v.x, v.y, text, v.f)
+						Nav.PointAtGoal(v, text)
 					elseif Engine.AimWhileHere and Engine.AimWhileHere(i) then
 						Nav.ReleaseTarget()
 					end

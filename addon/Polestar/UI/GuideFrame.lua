@@ -829,11 +829,7 @@ GF.Part(function(GF)
 	-- `p`: a goal's or group's place from the step view, its height `z` included.
 	local function pointAt(p, label)
 		local nav = ns.Nav
-		if p and p.x and p.map and nav and nav.SetTarget then
-			if nav.journey and nav.journey.ClearFollowedPin then nav.journey.ClearFollowedPin(nav.GetOverride()) end
-			nav.SetTarget(p.map, p.x, p.y, label, p.f, nil, p.z)
-			GF.UpdateTargets()
-		end
+		if nav and nav.PointAtGoal and nav.PointAtGoal(p, label) then GF.UpdateTargets() end
 	end
 
 	---------------------------------------------------------------------------

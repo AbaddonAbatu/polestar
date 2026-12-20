@@ -28,6 +28,24 @@ ${script}`,
 	}).emitted[0];
 }
 
+test('only a usable guide point takes control from the followed pin', () => {
+	const result = run(`
+		local pin, clears = { uiMapID = m, position = CreateVector2D(0.25, 0.75) }, 0
+		function C_Map.GetUserWaypoint() return pin end
+		function C_Map.ClearUserWaypoint() clears = clears + 1; pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+		Polestar.Set("nav.followBlizzard", true)
+		stub.fire("USER_WAYPOINT_UPDATED")
+		stub.runTimers()
+		local t = N.GetTarget()
+		assert(t and N.journey.IsBlizzardTarget(t))
+		assert(not N.PointAtGoal({ map = m, x = x }, "Missing location"))
+		assert(N.GetTarget() == t and clears == 0)
+		N.PointAtGoal({ map = m, x = x, y = y, z = 12 }, "Guide point")
+		stub.runTimers()
+		emit({ N.GetTarget().label, N.GetTarget().z, clears, pin == nil })`);
+	assert.deepEqual(result, ['Guide point', 12, 1, true]);
+});
+
 test('Off by default: hiding the guide window leaves the target pin on both maps', () => {
 	const out = run(`
 		local r = { default = Polestar.Get("nav.hidePinsWithGuide"), world = world(), minimap = minimap() }

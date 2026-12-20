@@ -435,6 +435,19 @@ function Nav.SetTarget(map, x, y, label, f, stop, z, warning)
 	return override
 end
 
+-- Only explicit guide choices supersede a followed pin. SetTarget is also
+-- used by other addons and by the native pin itself.
+local function clearFollowedPin()
+	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
+end
+
+-- A guide point the Engine cannot aim at directly (for example while paused).
+function Nav.PointAtGoal(goal, label)
+	if not (goal and tonumber(goal.map) and tonumber(goal.x) and tonumber(goal.y)) then return false end
+	clearFollowedPin()
+	return Nav.SetTarget(goal.map, goal.x, goal.y, label, goal.f, nil, goal.z)
+end
+
 -- The arrow held on one point (QoL/Death.lua: the way back to your corpse or
 -- the Spirit Healer) over every other target until Nav.Unhold: the guide's
 -- step and waypoint changes, and points picked by hand or set by other
@@ -479,7 +492,7 @@ end
 -- Drops the override; the engine's waypoint stays dismissed until the Engine
 -- announces a different one or the step changes.
 function Nav.ClearTarget()
-	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
+	clearFollowedPin()
 	override = nil
 	dismissed = engineWp ~= nil
 	apply(true)
@@ -488,7 +501,7 @@ end
 -- Drops the override only: the engine's waypoint (if any) is guided to again.
 -- A queued native pin can still be waiting for its first read.
 function Nav.ReleaseTarget()
-	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
+	clearFollowedPin()
 	if not override then return end
 	override = nil
 	apply(true)
@@ -1228,8 +1241,8 @@ local function stepMoved()
 			dismissed = false
 			return
 		end
-	elseif J then
-		J.ClearFollowedPin(override)
+	else
+		clearFollowedPin()
 	end
 	if override == nil and not dismissed then return end
 	override, dismissed = nil, false
