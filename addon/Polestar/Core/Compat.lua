@@ -1423,12 +1423,14 @@ end
 -- when the client does not say (an instance, no C_Map).
 local ZONE_TYPE = 3
 function Compat.GetUnitZone(unit)
-	local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit(unit)
+	local map = readable(C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit(unit))
 	if not map then return nil end
 	for _ = 1, 12 do
-		local info = C_Map.GetMapInfo and C_Map.GetMapInfo(map)
-		if not info or (info.mapType or ZONE_TYPE) <= ZONE_TYPE or not info.parentMapID or info.parentMapID == 0 then break end
-		map = info.parentMapID
+		local info = readable(C_Map.GetMapInfo and C_Map.GetMapInfo(map))
+		local mapType = info and readable(info.mapType)
+		local parent = info and readable(info.parentMapID)
+		if not info or (mapType or ZONE_TYPE) <= ZONE_TYPE or not parent or parent == 0 then break end
+		map = parent
 	end
 	return map
 end
@@ -1555,11 +1557,14 @@ function Compat.GetPlayerWorldPosition()
 end
 
 function Compat.WorldToMap(continentID, wx, wy, uiMapID)
+	continentID, wx, wy, uiMapID = readable(continentID), readable(wx), readable(wy), readable(uiMapID)
 	if not (continentID and wx and wy and uiMapID) then return nil end
 	if C_Map and C_Map.GetMapPosFromWorldPos then
 		local map, pos = C_Map.GetMapPosFromWorldPos(continentID, vec(wx, wy), uiMapID)
-		local x, y = xyOf(pos)
-		if map == uiMapID and x then return x * 100, y * 100 end
+		map = readable(map)
+		local x, y = xyOf(readable(pos))
+		x, y = readable(x), readable(y)
+		if map == uiMapID and x and y then return x * 100, y * 100 end
 	end
 	local b = boundsOf(uiMapID)
 	if not b or b.c ~= continentID then return nil end
