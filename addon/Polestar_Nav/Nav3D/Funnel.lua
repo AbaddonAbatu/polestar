@@ -992,7 +992,7 @@ function Funnel.Finalize(st, points, opts, job)
 					if not clear then
 						p1.terrainTurn = true
 					end
-				elseif cosA < 0.99 and p0.z and p2.z and abs(p2.z - p0.z) >= 0.15 * (l1 + l2) then
+				elseif cosA < 0.966 and (not p1.cls or p1.cls == 0) and p0.z and p2.z and abs(p2.z - p0.z) >= 0.15 * (l1 + l2) then
 					turnOps = turnOps + 1
 					if turnOps >= 4 then turnOps = 0; checkpoint() end
 					if Raycast and not Raycast.SightClear(map, p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, nil, true, 1.0) then

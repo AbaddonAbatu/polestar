@@ -203,7 +203,7 @@ local CORNER_PAD = 10  -- yards: how far the aim may cut inside a real corner
 local TURN = math.cos(math.rad(60)) -- a piece of SHORT yards or more turning further from the line to the aim is a real corner (a wiggle's way back is less)
 local BODY = 22        -- yards beside the path the player may walk with the arrow pointing along it, not back to it
 local BODY_FADE = 30   -- yards beside the path where the parallel offset finishes fading to zero
-local PASSAGE_TURN_COS2 = 0.985 -- cos^2(7 deg): ignore straight-ramp micro-bends while keeping real cave/passage bends (e.g. Ban'ethil)
+local PASSAGE_TURN_COS2 = 0.933 -- cos^2(15 deg): ignore ramp/height micro-bends along covered corridors while keeping real sheltered bends
 local LEAD = 10        -- yards along the path past the projection: indoors fallback when the path is out of RADIUS
 local LEAD_OUT = 35    -- yards along the path past the projection: outdoors fallback when the path is out of RADIUS
 local FLOOR_STEP = 6   -- yards above or below: another floor (with `hill`, only when also steeper than FLOOR_GRADE)
@@ -686,10 +686,30 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		for j = idx, limit do
 			local at = start - left[j]
 			if at - S.along > SIGHT_AHEAD then break end
-			if (xs.detail and xs.detail[j]) or (passage(xs, j, n) and passageTurn(xs, ys, zs, j, n)) then
-				limit = j
-				if S.sightAt and S.sightAt > at then S.sightAt = nil end
-				break
+			local isDetail = xs.detail and xs.detail[j]
+			if isDetail or (passage(xs, j, n) and passageTurn(xs, ys, zs, j, n)) then
+				-- On a gentle covered curve (<= 45 deg, not a surveyed doorway pin or floor change),
+				-- once the player is already within REACH of vertex `j` and has clear `reach`
+				-- straight to `j + 1`, release lookahead past `j` so walking off-center along
+				-- wide city rings and ramps flows smoothly instead of snapping sideways to `j`.
+				local releaseNear = false
+				if not isDetail and j < n and reach and not floorChange(xs, ys, zs, j) and not floorChange(xs, ys, zs, j + 1) then
+					local dxp, dyp = xs[j] - px, ys[j] - py
+					if dxp * dxp + dyp * dyp <= REACH * REACH then
+						local ax1, ay1 = xs[j] - xs[j - 1], ys[j] - ys[j - 1]
+						local bx1, by1 = xs[j + 1] - xs[j], ys[j + 1] - ys[j]
+						local dot = ax1 * bx1 + ay1 * by1
+						if dot > 0 and dot * dot >= 0.5 * (ax1 * ax1 + ay1 * ay1) * (bx1 * bx1 + by1 * by1)
+							and reach(px, py, xs[j + 1], ys[j + 1], zs[j]) then
+							releaseNear = true
+						end
+					end
+				end
+				if not releaseNear then
+					limit = j
+					if S.sightAt and S.sightAt > at then S.sightAt = nil end
+					break
+				end
 			end
 		end
 	end
@@ -870,7 +890,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			end
 		end
 	end
-	local bent = hairpin or (not level) or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, 0.6))
+	local bent = hairpin or (not level) or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, (start - (S.along + qAlong) <= REACH) and 0.6 or 2.5))
 	if reach and bent and qSeg and qSeg > a and not (sat and bestD > BODY) then
 		local nx, ny = xs[idx] - p0x, ys[idx] - p0y
 		local next = S.along + sqrt(nx * nx + ny * ny)
@@ -894,7 +914,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- never cut early across stairs or a floor change (Undercity's Magic
 		-- Quarter ramp).
 		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE
-			or (want and want <= next + 0.5 and 2.0 or REACH)
+			or (start - far <= REACH and 2.0 or REACH)
 		if hairpin then rel = 0 end
 		local w2 = want and (wx - px) ^ 2 + (wy - py) ^ 2
 		-- A wall can turn the walk back around a corner in several
