@@ -372,6 +372,41 @@ fn follow_blizzard_moves_the_target_once_per_change_and_returns_to_the_current_g
 }
 
 #[test]
+fn follow_blizzard_retries_an_unreadable_change_on_landing_without_reviving_a_displaced_pin() {
+	let out = run_with_pin(
+		r#"
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		local read = C_Map.GetUserWaypoint
+		local function fly(x)
+			nav.taxi = true
+			stub.fire("PLAYER_CONTROL_LOST")
+			C_Map.GetUserWaypoint = function() error("restricted") end
+			if x then update(9000, x, 0.75) else update() end
+			emit(label())
+		end
+		local function land(event)
+			nav.taxi = false
+			C_Map.GetUserWaypoint = read
+			stub.fire(event or "PLAYER_CONTROL_GAINED")
+			stub.runTimers()
+			emit(label())
+		end
+		update(9000, 0.25, 0.75)
+		fly(0.35)
+		land()
+		fly(nil)
+		nav.setWaypoint({ map = 9000, x = 40, y = 60, label = "New step" })
+		land("PLAYER_ENTERING_WORLD")
+		fly(0.45)
+		N.ReleaseTarget() -- a guide choice while the native read is still pending
+		land()
+		assert(#Polestar.Errors() == 0)
+	"#,
+	);
+	assert_eq!(out, vec![json!("Testshire 25, 75"), json!("Testshire 35, 75"), json!("Testshire 35, 75"), json!("New step"), json!("New step"), json!("New step")]);
+}
+
+#[test]
 fn follow_blizzard_guide_choice_replaces_the_native_pin_and_later_ctrl_click_works() {
 	for wui in [false, true] {
 		let script = r#"
@@ -683,12 +718,19 @@ fn follow_blizzard_never_imports_a_bridge_write_or_overwrites_a_replacement() {
 		Polestar.Set("nav.blizzardWaypoint", false)
 		stub.runTimers()
 		emit({ label(), writes, clears, pin == nil })
+		-- Replace the mirror in the same frame, before the queued read.
+		Polestar.Set("nav.gameMarker", false)
+		Polestar.Set("nav.blizzardWaypoint", true)
+		assert(pin)
+		update(9000, 0.70005, 0.5)
+		emit({ N.IsOverride(), N.bridges.OwnsPin(), pin.position.x })
 	"#;
 		let out = run_with_pin(&format!("local WUI = {wui}\n{script}"));
 		assert_eq!(out[0], json!(["Guide step", true, 1]));
 		assert_eq!(out[1], json!(["Testshire 70, 50", false, 1, 0, 0.70005]));
 		assert_eq!(out[2], json!(["Guide step", false, 2, 0, true]));
 		assert_eq!(out[3], json!(["Guide step", 2, 1, true]));
+		assert_eq!(out[4], json!([true, false, 0.70005]), "same frame, Waypoint UI = {wui}");
 	}
 }
 

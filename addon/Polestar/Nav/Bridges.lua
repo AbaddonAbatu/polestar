@@ -189,6 +189,8 @@ end
 
 -- The client can round a written point. Once we have seen the native
 -- coordinates, even a small change there belongs to a different pin.
+-- Capture them on write, before another pin can arrive in the same frame.
+-- With the marker on, MarkerShowing already does this at the end of sync.
 local function samePin(map, x, y, written)
 	if not (C_Map and C_Map.GetUserWaypoint) then return true end
 	local m, a, b = Bridges.UserWaypoint()
@@ -315,6 +317,7 @@ local function syncWaypointUI(W, label, map, x, y, q)
 	end
 	W.NewUserNavigation({ name = label, mapID = map, x = x, y = y, flags = FLAG, suppressAudio = true })
 	wuiSet, wuiLast = true, { label = label, map = map, x = x, y = y }
+	if not markerOn and ns.Get("nav.followBlizzard") then ourNavigation(W) end
 	return "pin"
 end
 
@@ -408,6 +411,7 @@ local function syncBlizzard(target, W, on, stop, map, x, y, q, refresh, atStop)
 			if point then
 				if not pcall(C_Map.SetUserWaypoint, point) then return end
 				blizzardSet, blizzardAt = true, { pm, px / 100, py / 100 }
+				if not markerOn and ns.Get("nav.followBlizzard") then ourPin() end
 				trackOurPin(track)
 				return
 			end

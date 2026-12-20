@@ -911,7 +911,12 @@ local function readPin()
 	if not ns.Get("nav.followBlizzard") then return releaseBlizzard() end
 	local B = Nav.bridges
 	local map, x, y = B.UserWaypoint()
-	if map == false then return end -- unavailable or unreadable
+	if map == false then
+		-- A flight or loading screen can outlast the event. Keep the pick
+		-- from that event so a later guide choice still takes precedence.
+		if C_Map and C_Map.GetUserWaypoint then pendingPin = { pick = before } end
+		return
+	end
 	if not map or B.OwnsPin() then return releaseBlizzard() end
 	if Nav.HandedOff() or Nav.FollowerPins() then return end
 	-- A repeated notification must not take the arrow back from a newer pick.
@@ -933,15 +938,24 @@ local function readPin()
 	end
 end
 
-local function queuePin()
-	if not live or not (blizzard or ns.Get("nav.followBlizzard")) then return end
-	if not pendingPin then
-		pendingPin = {}
+local function schedulePin()
+	if pendingPin and not pendingPin.queued then
+		pendingPin.queued = true
 		ns.After(0, readPin)
 	end
+end
+
+local function queuePin()
+	if not live or not (blizzard or ns.Get("nav.followBlizzard")) then return end
+	pendingPin = pendingPin or {}
 	pendingPin.pick = Nav.GetOverride()
+	schedulePin()
 end
 local pinEvent = ns.RegisterEvent("USER_WAYPOINT_UPDATED", queuePin)
+-- Retry only a failed read, once per frame, without polling in flight.
+for _, event in ipairs({ "PLAYER_CONTROL_GAINED", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED" }) do
+	ns.RegisterEvent(event, schedulePin)
+end
 
 -- One frame after the world is up, the arrow's restored waypoint is followed.
 local function worldUp()
