@@ -543,7 +543,10 @@ function Walk.WalkedGaps() return walked.gaps end
 function Walk.Clear()
 	local had, c, x, y = gc ~= nil, gc, gx, gy
 	cancel()
-	walked.Drop(engine())
+	local P = engine()
+	walked.Drop(P)
+	if P and P.CancelWarmup then P.CancelWarmup() end
+	Walk.trail.warmGen = nil
 	gc, gx, gy, gzFor, gz, count, idx, wanted, failed, hubs, shape = nil, nil, nil, nil, nil, 0, 1, false, false, nil, nil
 	Walk.blockedReason = nil
 	Walk.checkedOnly, ptsX.checkedPolicy, ptsX.swimShare = nil, nil, nil
@@ -2184,7 +2187,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		Walk.away.n, Walk.away.len, Walk.away.worst = 0, nil, nil
 		Walk.away.cost, Walk.away.stray = nil, nil
 		if had then changed() end
-		if checkedOnly or not takeBaked(pc, px, py) then
+		if checkedOnly or (not takeBaked(pc, px, py) and not (Walk.trail.takeNext and Walk.trail.takeNext(P, pc, px, py))) then
 			if P.Rush then P.Rush(true) end
 			ask(P, pc, px, py)
 		end
@@ -2340,6 +2343,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		ask(P, pc, px, py)
 	end
 	Walk.trail.rebind()
+	if Walk.trail.warmAhead then Walk.trail.warmAhead(P, pc, px, py) end
 	return pc, ax, ay, lastLeft
 end
 
@@ -3409,8 +3413,102 @@ function LEG.complete(points, answer, from, to, z)
 		and (not z or (type(b.z) == "number" and abs(b.z - z) <= 1))
 end
 
-local function searchLeg(P, mine, key, from, to, z, ghost, crossing)
+-- Promote a verified upcoming leg's full XYZ walk when the player crosses into
+-- that leg (e.g. exiting a crossing, landing from a flight, or leaving a lift),
+-- validating exact goal, policy, floor agreement, and short dry sight so the
+-- transition is immediate without waiting on a fresh search or coarse preview.
+function Walk.trail.takeNext(P, pc, px, py)
+	local T = Walk.trail
+	local nw = T.nextWalk
+	if not nw or inCombat() or Walk.OnTaxi() or (ns.Transit and ns.Transit.Carried and ns.Transit.Carried()) then return false end
+	if not nw.at or GetTime() - nw.at > 180 then T.nextWalk = nil; return false end
+	if nw.c ~= pc or walked.open[pc] then return false end
+	if (gx - nw.toX) ^ 2 + (gy - nw.toY) ^ 2 > WK.GOAL_MOVED * WK.GOAL_MOVED then return false end
+	if nw.toZ ~= (gz or false) then return false end
+	if city.goal and gz == nil then return false end
+	local curO = opts(ghostNow(), pc, px, py, gx, gy)
+	if not sameOpts(curO, nw.o) then return false end
+	local pts = nw.pts
+	if type(pts) ~= "table" or #pts < 2 then T.nextWalk = nil; return false end
+	local sz = startZ(pc, px, py)
+	local bestD2, bestQ, span = huge, nil, 0
+	local maxCheck = #pts < 24 and #pts or 24
+	for i = 1, maxCheck do
+		local q = pts[i]
+		if i > 1 then
+			local p0 = pts[i - 1]
+			span = span + sqrt((q.x - p0.x) ^ 2 + (q.y - p0.y) ^ 2)
+			if span > 45 then break end
+		end
+		local d2 = (px - q.x) ^ 2 + (py - q.y) ^ 2
+		if d2 < bestD2 then bestD2, bestQ = d2, q end
+	end
+	if not bestQ or bestD2 > STRAY * STRAY then return false end
+	local qz = type(bestQ.z) == "number" and bestQ.z or nw.fromZ
+	if qz ~= nil then
+		if sz ~= nil then
+			if abs(sz - qz) > 6.5 then return false end
+		else
+			if bestD2 > 10 * 10 then return false end
+			if P.SurfacesLoaded then
+				local h = city.levels or {}
+				city.levels = h
+				if (P.SurfacesLoaded(pc, px, py, h) or 0) > 1 then return false end
+			end
+		end
+	end
+	if bestD2 > 4 then
+		local clear = false
+		if P.FinalDrySight and (sz or qz) then
+			local ok, s = pcall(P.FinalDrySight, pc, px, py, sz or qz, bestQ.x, bestQ.y, qz or sz)
+			clear = ok and s == true
+		elseif P.Sight then
+			local ok, s = pcall(P.Sight, pc, px, py, sz or qz, bestQ.x, bestQ.y, qz, curO.profile, true)
+			clear = ok and s == true
+		end
+		if not clear then return false end
+		local D = Nav.danger
+		if D and D.Blocked and D.Blocked(pc, px, py, bestQ.x, bestQ.y, curO.profile, curO.walkLevel) then return false end
+	end
+	T.nextWalk = nil
+	sightC = gc
+	aimC, aimX, aimY, lastLeft = nil, nil, nil, nil
+	took(pts, P.Sight and sight or nil)
+	if count < 2 then return false end
+	landX, landY = nw.fromX, nw.fromY
+	hubs, failed, wanted = nw.hubs, false, false
+	Walk.blockedReason = nil
+	Walk.trail.policy = nw.o
+	if P.Rush then P.Rush(false) end
+	if Walk.Split then Walk.Split() end
+	changed()
+	pumpLegs()
+	return true
+end
+
+-- Queue up to two bounded background tile warmups ahead along the confirmed active
+-- walk so crossing tile boundaries stays seamless without starving foreground work.
+function Walk.trail.warmAhead(P, pc, px, py)
+	if count < 2 or not (P and P.WarmTile) or token or wanted or measuring
+		or inCombat() or Walk.OnTaxi() or Nav.Idle() then return end
+	local T = Walk.trail
+	if T.warmGen == T.liveGen and T.warmX and (px - T.warmX) ^ 2 + (py - T.warmY) ^ 2 < 20 * 20 then return end
+	T.warmGen, T.warmX, T.warmY = T.liveGen, px, py
+	local startLeft = left[idx] or left[count] or 0
+	local lastStep = 0
+	for k = idx, count do
+		local ahead = startLeft - (left[k] or 0)
+		if ahead > 240 then break end
+		if ahead >= 35 and ahead - lastStep >= 40 then
+			lastStep = ahead
+			P.WarmTile(pc, ptsX[k], ptsY[k])
+		end
+	end
+end
+
+local function searchLeg(P, mine, key, from, to, z, ghost, crossing, cacheNext)
 	local T = Nav.travel
+	local o = opts(ghost, from.c, from.wx, from.wy, to.wx, to.wy, nil, nil, crossing)
 	local ok, handle = pcall(P.Find, from.c, { x = from.wx, y = from.wy, z = from.z }, { x = to.wx, y = to.wy, z = z, reach = z ~= nil and city.GOAL or nil }, function(points, _, answer)
 		if legToken ~= mine then return end
 		legJob = nil
@@ -3423,13 +3521,20 @@ local function searchLeg(P, mine, key, from, to, z, ghost, crossing)
 				if a and type(a.yards) == "number" then yards = a.yards end
 				e = { xs = xs, ys = ys, n = n, yards = yards, hubs = hubsOf(a) }
 				e.checked = Walk.CrossingLine(points, a, from.wx, from.wy, to.wx, to.wy)
+				if cacheNext and not points.coarse and a and a.walkChecked == true and #points >= 2 and #points <= 600 then
+					Walk.trail.nextWalk = {
+						c = from.c, fromX = from.wx, fromY = from.wy, fromZ = from.z,
+						toX = to.wx, toY = to.wy, toZ = z or false,
+						pts = points, o = o, hubs = e.hubs, at = GetTime(),
+					}
+				end
 			end
 		end
 		keepLeg(key, e)
 		-- Priced: ROUTE_CHANGED redraws; a failure keeps the straight line.
 		if not (e and T and T.PricePaths and T.PricePaths()) then changed() end
 		pumpLegs()
-	end, opts(ghost, from.c, from.wx, from.wy, to.wx, to.wy, nil, nil, crossing))
+	end, o)
 	if not ok then
 		legToken, legKey = nil, nil
 		keepLeg(key, false)
@@ -3451,10 +3556,11 @@ pumpLegs = function()
 		return
 	end
 	local ghost = ghostNow()
-	local nextLeg, nextKey, nextAt, kept = nil, nil, nil, false
+	local nextLeg, nextKey, nextAt, firstUpcoming, kept = nil, nil, nil, nil, false
 	for i = firstOwn(legs, ci), #legs do
 		local leg = legs[i]
 		if searchable(legs, i, P) then
+			if not firstUpcoming and i > ci then firstUpcoming = i end
 			local key = legKeyOf(leg.from, leg.to, ghost)
 			local e = legPaths[key]
 			if key == legKey then
@@ -3479,7 +3585,7 @@ pumpLegs = function()
 	local mine, to = {}, nextLeg.to
 	legToken, legKey = mine, nextKey
 	local z = nextAt == #legs and city.MeasureZ(P, to.c, to.wx, to.wy, targetZ(to.c, to.wx, to.wy))
-	searchLeg(P, mine, nextKey, nextLeg.from, to, z or to.z, ghost, nextLeg.crossing ~= nil)
+	searchLeg(P, mine, nextKey, nextLeg.from, to, z or to.z, ghost, nextLeg.crossing ~= nil, nextAt == firstUpcoming)
 end
 
 -- The shape of the next later walk with no line yet (Path.FindCoarse),
@@ -4055,7 +4161,7 @@ local function build(ground)
 		for i = ci, #legs do
 			local leg = legs[i]
 			local from, to = leg.from, leg.to
-			local pts, straight = {}, nil
+			local pts, straight, preview = {}, nil, nil
 			local walkLive, walkOffset, walkAlongOffset
 			local P = leg.parent
 			if P ~= lastParent then
@@ -4098,9 +4204,12 @@ local function build(ground)
 				local lp = ownLine(legs, i, ci, E)
 				if lp then
 					for k = 1, lp.n do pt(pts, from.c, lp.xs[k], lp.ys[k]) end
+					if lp.coarse then preview = true end
 				elseif walkPoints(pts, to.c, to.wx, to.wy) then
 					if i == ci then walkLive, walkOffset, walkAlongOffset = true, 0, 0 end
-				elseif not (i == ci and shapePoints(pts, to.c, to.wx, to.wy)) and (i ~= ci or ground) then
+				elseif i == ci and shapePoints(pts, to.c, to.wx, to.wy) then
+					preview = true
+				elseif i ~= ci or ground then
 					local c, x, y = from.c, from.wx, from.wy
 					if i == ci and pc == c then x, y = px, py end
 					-- A later leg's own evidence is independent of a refusal here.
@@ -4128,7 +4237,7 @@ local function build(ground)
 			local hideMark = leg.kind == "walk" and nextLeg and nextLeg.kind == "walk" and not leg.choke
 				and (leg.step == "chain" or leg.step == "crossing" or leg.crossing ~= nil) or nil
 			out[#out + 1] = { kind = KIND[leg.kind] or leg.kind, pts = pts, current = i == ci, choke = leg.choke, straight = straight,
-				hideMark = hideMark, danger = dangerOf(leg, from.c),
+				preview = preview, hideMark = hideMark, danger = dangerOf(leg, from.c),
 				walkLive = walkLive, walkGen = walkLive and (Walk.trail.liveGen or 0) or nil,
 				walkOffset = walkOffset, walkAlongOffset = walkAlongOffset,
 				unrouted = straight and i == ci and Walk.trail.noWay(to.c, to.wx, to.wy) or nil }
@@ -4138,13 +4247,15 @@ local function build(ground)
 		if tc then
 			local pts = {}
 			local hasWalk = walkPoints(pts, tc, tx, ty)
-			if not hasWalk and not shapePoints(pts, tc, tx, ty) and ground and pc == tc and Nav.CanDrawGroundApproach(pc, px, py, tx, ty) then
+			local hasShape = not hasWalk and shapePoints(pts, tc, tx, ty) or false
+			if not hasWalk and not hasShape and ground and pc == tc and Nav.CanDrawGroundApproach(pc, px, py, tx, ty) then
 				pt(pts, pc, px, py)
 				pt(pts, tc, tx, ty)
 				out[1] = { kind = "walk", pts = pts, current = true, straight = true, unrouted = Walk.trail.noWay(tc, tx, ty) or nil }
 			elseif #pts > 0 then
 				out[1] = {
 					kind = "walk", pts = pts, current = true,
+					preview = hasShape or nil,
 					walkLive = hasWalk or nil,
 					walkGen = hasWalk and (Walk.trail.liveGen or 0) or nil,
 					walkOffset = hasWalk and 0 or nil,
@@ -4198,6 +4309,7 @@ function Walk:OnTarget(target)
 	-- during notification. Retire the previous target, not that fresh path.
 	local held = Walk.trail.binding
 	if held and held.target ~= target then Walk.trail.retire() end
+	Walk.trail.nextWalk = nil
 	if not target then
 		Walk.Clear()
 		release()
@@ -4217,6 +4329,7 @@ end
 -- later paths; then the route is planned again at once, so each is measured
 -- and searched again under the new ones.
 local function searchAgain()
+	Walk.trail.nextWalk = nil
 	Walk.Clear()
 	cancelMeasure()
 	for i = #measures, 1, -1 do measures[i] = nil end

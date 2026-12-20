@@ -43,7 +43,7 @@ function Trail.BuildPaths(geometry, wholeRoute)
 		local leg = legs[i]
 		local isCurrent = type(leg) == "table" and (leg.current or (not anyCurrent and i == 1)) or false
 		if type(leg) == "table" and type(leg.pts) == "table" and not Trail.JUMP[leg.kind]
-			and (wholeRoute or isCurrent) then
+			and not leg.preview and (wholeRoute or isCurrent) then
 			local path
 			for _, p in ipairs(leg.pts) do
 				local c, x, y

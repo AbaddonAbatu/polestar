@@ -280,7 +280,7 @@ local function rebuild()
 				nodes = {}
 				for i, p in ipairs(pts) do nodes[i] = nodeAt(data, p[1], p[2], p[3]) end
 			end
-			local p = Strokes.Path(leg.kind, pts, later, ns.FlightTracks, nodes, leg.straight)
+			local p = Strokes.Path(leg.kind, pts, later, ns.FlightTracks, nodes, leg.straight or leg.preview)
 			if leg.walkLive then
 				p.walkLive, p.walkOffset, p.walkGen, p.walkAlongOffset = true, leg.walkOffset or 0, leg.walkGen, leg.walkAlongOffset or 0
 			end
