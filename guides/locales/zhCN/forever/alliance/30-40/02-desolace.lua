@@ -18,7 +18,7 @@ return {
 
 	-- Step 3: Talrendis Point
 	-- {zone:1447} Azshara · {area:3137} Talrendis Point · {zone:1440} Ashenvale
-	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long trip across {zone:1440} on the {zone:1447} visit at 46+."] = "",
+	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading west: it saves a long trip across {zone:1440} on the {zone:1447} visit at 46+."] = "西行前先沿路向东过桥，进入{zone:1447}，开通{area:3137}的飞行点。46级以后再去{zone:1447}时，就不用横穿{zone:1440}了。",
 
 	-- Step 4: Xavian: Branch of Cenarius & Shared Fury
 	-- {area:429} Xavian · {npc:3920} Anilia · {npc:4619} Geltharis · {item:5461} Branch of Cenarius
@@ -154,7 +154,7 @@ return {
 	-- Step 28: Cork Gizelton: Bodyguard for Hire
 	-- {npc:11625} Cork Gizelton · {zone:1443} Desolace · {quest:5821} Bodyguard for Hire · {area:609} Kolkar Village · {npc:11596} Smeed Scrabblescrew
 	-- was: ["{npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there; otherwise skip this escort rather than waiting for the next loop."] = "{npc:11625}的车队绕{zone:1443}一圈约需1小时。车队只有在北部营地（{area:609}以北，约60,38至66,37一带）停留时才提供{quest:5821}，随后就会南下前往{npc:11596}的营地。如果车队正在那里等候，就接下护送任务，否则直接跳过，不用等下一趟。"
-	["Optional: {npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there on your way south; otherwise skip it rather than waiting."] = "",
+	["Optional: {npc:11625}'s caravan makes a roughly hour-long loop through {zone:1443} and offers {quest:5821} only while paused at its northern camp (north of {area:609}, around 60,38 to 66,37) before heading south to {npc:11596}'s camp. Join the escort if the caravan is waiting there on your way south; otherwise skip it rather than waiting."] = "可选：{npc:11625}的商队绕{zone:1443}一圈大约要1小时。商队只在北边营地（{area:609}以北，约60,38到66,37一带）停留时提供“{quest:5821}”，之后就会南下前往{npc:11596}的营地。你往南走时，若商队正好停在那里，就接下护送任务。否则直接跳过，不用等。",
 	["Escort Gizelton Caravan past Kolkar Centaur Village"] = "护送基泽尔顿车队经过科卡尔半人马村落",
 
 	-- Step 29: Smeed Scrabblescrew
@@ -190,7 +190,7 @@ return {
 	-- {npc:11596} Smeed Scrabblescrew · {area:604} Magram Village · {npc:5397} Uthek the Wise · {area:606} Gelkis Village · {zone:1443} Desolace
 	-- plural, as words: Magram Scouts = {npc:4638} Magram Scout · Magram Guardians = {npc:255560} Magram Guardian
 	-- was: ["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs. Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "从{npc:11596}的营地向东南走到{area:604}西北边缘，击杀玛格拉姆斥候、玛格拉姆前锋和玛格拉姆争斗者（32-34级），直到吉尔吉斯半人马声望达到友善。注意：村子东南方深处有玛格拉姆守护者（39-41级）和玛格拉姆通灵师（42-43级），只在西北边缘打。"
-	["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs ({npc:5397} takes the hand-in in {area:606} on your next {zone:1443} visit). Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "",
+	["South-east from {npc:11596}'s camp to the north-western edge of {area:604}: kill Magram Scouts, Outrunners and Wranglers (32-34) until you reach Friendly with the Gelkis centaurs ({npc:5397} takes the hand-in in {area:606} on your next {zone:1443} visit). Careful: Magram Guardians (39-41) and Necromancers (42-43) hold the deeper village to the south-east: stay on the north-west edge."] = "从{npc:11596}的营地向东南走，到{area:604}西北边缘。击杀玛格拉姆斥候、前锋和争斗者（32-34级），直到你在吉尔吉斯半人马中的声望达到友善。下次来{zone:1443}时，去{area:606}找{npc:5397}交任务。小心！村子东南深处有玛格拉姆守护者（39-41级）和通灵师（42-43级），留在西北边缘。",
 	-- {quest:1382} Strange Alliance
 	["{quest:1382}: Friendly with Gelkis"] = "{quest:1382}：吉尔吉斯半人马声望达到友善",
 
@@ -198,7 +198,7 @@ return {
 	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:5752} Corporal Melkins · {quest:93224} Carved Centaur Totems · {npc:5396} Captain Pentigast · {npc:11596} Smeed Scrabblescrew
 	-- plural, as words: Centaur Ears = {item:6067} Centaur Ear
 	-- was: ["North-east from {npc:11596}'s camp to {area:609}, on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop them too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "从{npc:11596}的营地向东北前往{area:609}，就在返回{area:608}的路上。所有科卡尔半人马都会掉落「半人马的耳朵」，交给{npc:5752}。它们也会掉落{quest:93224}所需的物品，交给{npc:5396}。{npc:11596}营地东南方的玛格拉姆半人马也会掉落这些东西，但村里有42–43级的通灵师和39–41级的守卫，打30–35级的科卡尔半人马即可。"
-	["North-east to {area:609} on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop ears and totems too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "",
+	["North-east to {area:609} on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop ears and totems too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "返回{area:608}的路上，先往东北去{area:609}。所有科卡尔半人马都会掉落{npc:5752}要的“半人马的耳朵”和{npc:5396}要的{quest:93224}。{npc:11596}营地东南方的玛格拉姆半人马也掉耳朵和图腾，但村里有通灵师（42-43级）和守护者（39-41级），还是打科卡尔半人马（30-35级）更稳妥。",
 
 	-- Step 36: Kormek's Hut
 	-- {area:609} Kolkar Village · {area:608} Nijel's Point · {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut · {area:35} Booty Bay

@@ -1960,3 +1960,29 @@ emit({ split = table.concat(split, " | "), moved = moved, seen = seen })"#
 	assert!(r["seen"].as_u64().unwrap() >= 50, "the line was on screen: {r}");
 	assert!(r["moved"].as_u64().unwrap() > 0, "some name length put the count on the next line: {r}");
 }
+
+#[test]
+fn party_my_unit_and_unit_info_drop_secret_unit_values_without_error() {
+	let out = run(r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		function UnitLevel(u) return u == "player" and SECRET or SECRET end
+		function UnitXP() return SECRET end
+		function UnitXPMax() return SECRET end
+		function UnitClass() return "Warrior", SECRET, SECRET end
+		function UnitRace() return "Human", SECRET, SECRET end
+
+		local me = P.MyUnit()
+		local info = P.UnitInfo("party1")
+		emit({
+			meNil = { me.level == nil, me.xp, me.class == nil, me.race == nil },
+			infoNil = { info.level == nil, info.class == nil, info.race == nil },
+		})
+	"#);
+	assert_eq!(out[0]["meNil"], json!([true, 0, true, true]));
+	assert_eq!(out[0]["infoNil"], json!([true, true, true]));
+}

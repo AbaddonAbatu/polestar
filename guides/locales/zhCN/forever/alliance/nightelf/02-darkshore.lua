@@ -172,7 +172,7 @@ return {
 	-- Step 30: Thundris Windweaver
 	-- {npc:3649} Thundris Windweaver · {quest:4763} The Blackwood Corrupted · {zone:1439} Darkshore
 	-- was: ["From level 15 {npc:3649} also has {quest:4763}: its samples come from the northern Blackwood camp on your next {zone:1439} visit. Fill its bowl at the moonwell in the middle of the village now."] = "15级起，{npc:3649}还会给{quest:4763}。下次来{zone:1439}时，到北边的黑木营地采集样本。现在先在村子中央的月亮井把任务用的碗装满。"
-	["From level 15 {npc:3649} also has {quest:4763}: its samples come from the northern Blackwood camp on your next {zone:1439} visit. Fill its bowl at the moonwell as you walk south through the village."] = "",
+	["From level 15 {npc:3649} also has {quest:4763}: its samples come from the northern Blackwood camp on your next {zone:1439} visit. Fill its bowl at the moonwell as you walk south through the village."] = "15级起，{npc:3649}还会提供“{quest:4763}”。下次来{zone:1439}时，去北边的黑木营地收集样本。现在穿过村子往南走时，顺路在月亮井里把任务给的碗盛满水。",
 
 	-- Step 31: Elisa Steelhand
 	["talk to the trainer"] = "与训练师交谈",
@@ -195,7 +195,7 @@ return {
 
 	-- Step 35: Auberdine Moonwell
 	-- {item:12346} Empty Cleansing Bowl · {npc:10219} Gwennyth Bly'Leggonde
-	["Fill the {item:12346} at the moonwell in the middle of the village before heading south to {npc:10219}."] = "",
+	["Fill the {item:12346} at the moonwell in the middle of the village before heading south to {npc:10219}."] = "先在村子中央的月亮井里把{item:12346}装满水，再往南去找{npc:10219}。",
 	-- {item:12347} Filled Cleansing Bowl · {item:12346} Empty Cleansing Bowl · {object:174795} Auberdine Moonwell
 	["{item:12347}: fill the {item:12346} at the {object:174795}"] = "{item:12347}：在{object:174795}装满{item:12346}",
 

@@ -153,11 +153,11 @@ return {
 	-- Step 30: Morgan's Vigil
 	-- {area:2418} Morgan's Vigil · {area:249} Dreadmaul Rock · {npc:9177} Oralius · {quest:4283} FIFTY! YEP!
 	-- plural, as words: Blackrock Medallions = {item:11467} Blackrock Medallion · Ember Worgs = {npc:9690} Ember Worg
-	["{area:2418} sits in the south-east of the Steppes, at the top of the pass up from Redridge. Take {area:249} from {npc:9177}; {quest:4283} is optional if you want to gather fifty Blackrock Medallions from the Ember Worgs and Blackrock orcs across the Steppes."] = "",
+	["{area:2418} sits in the south-east of the Steppes, at the top of the pass up from Redridge. Take {area:249} from {npc:9177}; {quest:4283} is optional if you want to gather fifty Blackrock Medallions from the Ember Worgs and Blackrock orcs across the Steppes."] = "{area:2418}在燃烧平原东南部，从赤脊山沿山路上来就能到达山口顶端。找{npc:9177}接取“{area:249}”。“{quest:4283}”是可选任务，想做的话，击杀燃烧平原各处的灰烬座狼和黑石兽人，收集50枚黑石奖章。",
 	-- {npc:9177} Oralius · {quest:4283} FIFTY! YEP!
 	-- plural, as words: Blackrock Medallions = {item:11467} Blackrock Medallion · Ember Worgs = {npc:9690} Ember Worg
 	-- was: ["{npc:9177}: {quest:4283}, Blackrock Medallions from Ember Worgs and Blackrock orcs across the Steppes"] = "{npc:9177}：接取“{quest:4283}”，燃烧平原各地的灰烬座狼和黑石兽人都会掉落黑石奖章"
-	["{npc:9177}: optional {quest:4283}, Blackrock Medallions from Ember Worgs and Blackrock orcs across the Steppes"] = "",
+	["{npc:9177}: optional {quest:4283}, Blackrock Medallions from Ember Worgs and Blackrock orcs across the Steppes"] = "{npc:9177}：可选任务“{quest:4283}”，燃烧平原各处的灰烬座狼和黑石兽人都会掉落黑石奖章",
 
 	-- Step 31: Dreadmaul Rock
 	-- {area:2418} Morgan's Vigil · {area:249} Dreadmaul Rock · {npc:9602} Hahk'Zor · {npc:9604} Gorgon'och
@@ -234,7 +234,7 @@ return {
 	-- Step 46: Burning Steppes: FIFTY! YEP!
 	-- {quest:4283} FIFTY! YEP! · {area:2418} Morgan's Vigil · {zone:1455} Ironforge
 	-- plural, as words: Blackrock Medallions = {item:11467} Blackrock Medallion · Slavering Ember Worgs = {npc:9694} Slavering Ember Worg · Ember Worgs = {npc:9690} Ember Worg
-	["Optional: if you took {quest:4283} and want to finish the remaining Blackrock Medallions before leaving the Steppes, work the level 51-54 worgs along this loop — Slavering Ember Worgs (53-54) across the central plains (63.1,54.3 to 72.4,46.9) and Ember Worgs (51-52) east of {area:2418} (84.1,60.6 to 89.3,50.7), clear of the Blackrock camps to the north and Black Dragonflight drakes to the south-west and far east. You can fly straight north to {zone:1455} at any time."] = "",
+	["Optional: if you took {quest:4283} and want to finish the remaining Blackrock Medallions before leaving the Steppes, work the level 51-54 worgs along this loop — Slavering Ember Worgs (53-54) across the central plains (63.1,54.3 to 72.4,46.9) and Ember Worgs (51-52) east of {area:2418} (84.1,60.6 to 89.3,50.7), clear of the Blackrock camps to the north and Black Dragonflight drakes to the south-west and far east. You can fly straight north to {zone:1455} at any time."] = "可选：如果接了“{quest:4283}”，想在离开燃烧平原前收齐黑石奖章，就沿这条环线击杀51-54级的座狼。中部平原（63.1,54.3到72.4,46.9）有流涎的灰烬座狼（53-54级），{area:2418}东边（84.1,60.6到89.3,50.7）有灰烬座狼（51-52级）。避开北面的黑石营地，以及西南方和最东边的黑龙军团幼龙。随时都可以直接向北飞往{zone:1455}。",
 	-- {item:11467} Blackrock Medallion
 	-- plural, as words: Ember Worgs = {npc:9690} Ember Worg · Slavering Ember Worgs = {npc:9694} Slavering Ember Worg
 	["{item:11467}, from Ember Worgs and Slavering Ember Worgs across the southern and eastern Steppes"] = "{item:11467}，由燃烧平原南部和东部的灰烬座狼、流涎的灰烬座狼掉落",

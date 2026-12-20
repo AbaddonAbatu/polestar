@@ -731,6 +731,17 @@ test("forever/miscellaneous/cozy-sleeping-bag.guide: #1994: Horde bind at Tarren
 	assert.deepEqual(when, ['!bound Tarren Mill', '!zone Loch Modan', '!zone Wetlands']);
 });
 
+test('forever/miscellaneous/cozy-sleeping-bag.guide: Tarren Mill river step applies only to Horde (#6734)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/miscellaneous/cozy-sleeping-bag.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const tarrenStep = ast.steps.find((step) => step.title === 'Out of the river'
+		&& (step.when || []).some((w) => w.k === 'bound' && !w.neg && w.name === 'Tarren Mill'));
+	assert.ok(tarrenStep, 'Tarren Mill bound Out of the river step is present');
+	assert.deepEqual(tarrenStep.only.factions, ['Horde']);
+});
+
 
 // Centaur reputation, Magram (Discord, 2026-11-10: "Magram rep missing from the guide"): the guide went to the Magram
 // half only with Brutal Politics or Magram Alliance in the log, so a player who took only Buying Friendship: Magram,
@@ -1132,4 +1143,16 @@ test('no guide sends anyone to Mortis or Maclear for a one-mark quest; Arathi Ba
 	for (const guide of allGuides()) {
 		assert.doesNotMatch(fs.readFileSync(path.join(OFFICIAL_DIR, guide), 'utf8'), never, guide);
 	}
+});
+
+test('Undercity Reputation collects Samuel\'s Remains before sending the player to Marla\'s Grave (#6757)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/reputation/undercity.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const gather = ast.steps.findIndex((step) => step.goals.some((goal) => goal.verb === 'collect' && goal.item === 16333));
+	const grave = ast.steps.findIndex((step) => step.goals.some((goal) => goal.verb === 'interact' && goal.object === 178090 && goal.quest === 6395));
+	assert.ok(gather >= 0, 'collect 16333 (Samuel\'s Remains) is present');
+	assert.ok(grave > gather, 'Marla\'s Grave comes in a later step after collecting Samuel\'s Remains');
+	assert.ok(ast.steps[grave].goals.some((goal) => goal.verb === 'use' && goal.item === 16333 && goal.quest === 6395));
 });

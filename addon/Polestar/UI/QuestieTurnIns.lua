@@ -155,7 +155,7 @@ function Integration.Refresh()
 	ns.After(0.2, function() rebuild(false) end)
 end
 
-for _, event in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_COMPLETED", "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "STEP_SKIPPED", "POLESTAR_HIDDEN" }) do
+for _, event in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_COMPLETED", "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "STEP_SKIPPED", "POLESTAR_HIDDEN", "MODE_CHANGED" }) do
 	ns.On(event, Integration.Refresh)
 end
 ns.On("SETTING_CHANGED", function(path)
