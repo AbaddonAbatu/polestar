@@ -1620,6 +1620,12 @@ test('Challenge of the Desert Wolf (95753) is skipped rather than included in ro
 	assert.equal(skipped.issue, '#6560');
 });
 
+// #6782 (zingerlockdown): Enchanting's Buy Crystal Vial (8925) nearest goal in Undercity led to Daniel Bartlett (4561),
+// whose 56 trusted merchant windows in data/codex/recorded.json never list item 8925.
+test('Daniel Bartlett (4561) does not sell Crystal Vial (8925) (#6782)', () => {
+	assert.ok(corrections.items[8925].removeVendors.includes(4561), '4561 removed from 8925 vendors');
+});
+
 // #5709 (Sagar): Screecher Spirits (3520) requires killing Vale Screechers (5307) or Rogue Vale Screechers (5308)
 // and using Yeh'kinya's Bramble on their corpse to summon Screecher Spirit (8612).
 test('Screecher Spirits (3520) ties Vale Screecher (5307) and Rogue Vale Screecher (5308) to Screecher Spirit (8612) via raises (#5709)', () => {
