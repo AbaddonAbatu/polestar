@@ -26,6 +26,86 @@ function run(script, before = '') {
 
 const lineWith = (text, needle) => text.split('\n').find((l) => l.includes(needle));
 
+test('the report captures the visible reward ranking without reading gear again or taking a reward (#6850)', () => {
+	const [out] = runAddon({
+		stubs: ['stub_qol.lua'],
+		addons: [{ name: 'Polestar', files: [...FILES, 'QoL/QoL.xml'] }],
+		login: true,
+		script: `
+			local q, ns = stub.qol, Polestar
+			local enabled, available, gain, pending = false, false, nil, false
+			local reads = 0
+			local sellPrice = ns.QoL.Client.SellPrice
+			ns.QoL.Client.SellPrice = function(item) reads = reads + 1; return sellPrice(item) end
+			ns.Gear = {
+				IsEnabled = function() return enabled end,
+				CanScore = function() return available end,
+				IsUpgrade = function() reads = reads + 1; return (gain or 0) >= 1, gain end,
+				CompareToEquipped = function() return { usable = gain ~= nil or pending, pending = pending } end,
+			}
+			local function report()
+				local R = ns.UI.Report
+				local before, actions = reads, #q.calls
+				local details = R.Details()
+				assert(reads == before and #q.calls == actions)
+				return R.Text("Wrong reward", details), R.IssueURL("Wrong reward", details)
+			end
+			local function refresh()
+				q.questComplete()
+				stub.advance(0.01)
+			end
+			local res = { none = report() }
+			q.choices = { { id = 11 }, { id = 12 } }
+			q.items[11], q.items[12] = { price = 3, name = "Private item" }, { price = 5 }
+			refresh()
+			res.off = report()
+			enabled = true
+			refresh()
+			res.unavailable = report()
+			available, pending = true, true
+			refresh()
+			res.pending = report()
+			pending = false
+			refresh()
+			res.noGain = report()
+			gain = 0.5
+			refresh()
+			res.below = report()
+			gain = 10
+			refresh()
+			res.upgrade, res.url = report()
+			local R = ns.UI.Report
+			local max = R.TEXT_MAX
+			R.TEXT_MAX = 250
+			res.tight = report()
+			R.TEXT_MAX = max
+			QuestInfoRewardsFrame:Hide()
+			res.closed = report()
+			QuestInfoRewardsFrame:Show()
+			q.questID = 2
+			res.newQuest = report()
+			ns.SetLiteMode(true)
+			res.lite = report()
+			emit(res)
+		`,
+	}).emitted;
+	const reward = (text) => lineWith(text, 'Reward pick:');
+	assert.equal(reward(out.none), undefined);
+	assert.equal(reward(out.off), 'Reward pick: vendor price · gear advice off');
+	assert.equal(reward(out.unavailable), 'Reward pick: vendor price · gear scoring unavailable');
+	assert.equal(reward(out.pending), 'Reward pick: item data pending');
+	assert.equal(reward(out.noGain), 'Reward pick: vendor price · no gear gain available');
+	assert.equal(reward(out.below), 'Reward pick: vendor price · no eligible upgrade');
+	assert.equal(reward(out.upgrade), 'Reward pick: upgrade · gain meets threshold');
+	assert.match(new URL(out.url).searchParams.get('steps'), /Reward pick: upgrade · gain meets threshold/);
+	assert.ok([...out.tight].length <= 250, out.tight);
+	assert.equal(reward(out.tight), undefined, 'the reward line gives way when the report is full');
+	assert.doesNotMatch(Object.values(out).join('\n'), /Private item/);
+	assert.equal(reward(out.closed), undefined);
+	assert.equal(reward(out.newQuest), 'Reward pick: not evaluated');
+	assert.equal(reward(out.lite), undefined);
+});
+
 test('a service waypoint reports its trip NPC id without attributing it to a plain waypoint', () => {
 	const [service, manual] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
