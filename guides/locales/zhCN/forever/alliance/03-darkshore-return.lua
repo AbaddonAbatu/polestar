@@ -9,7 +9,7 @@ return {
 	-- Step 1: Auberdine
 	-- {npc:3649} Thundris Windweaver · {npc:3702} Alanndarian Nightsong · {npc:2913} Archaeologist Hollee · {npc:3693} Terenthis · {npc:3694} Sentinel Selarin · {quest:990} Trek to Ashenvale · {npc:3692} Volcor
 	-- was: ["From the dock (or the inn, if you used your Hearthstone), up to the north end of the village first ({npc:3649}, {npc:3702} by the moonwell, {npc:2913}), then down the main street: the WANTED poster outside the inn, {npc:3693} at its east end, where the road leaves south. {npc:3694} ({quest:990}) is beside {npc:3693} only for a few minutes at a time: she comes shortly after someone hands in {npc:3692}'s escort and leaves again about 5 minutes later. If she isn't there, don't wait: the guide offers her quest again when you hand in {npc:3692}'s escort to {npc:3693} yourself. Changing layer can also find her."] = "从码头（如果用了炉石，则从旅店）先到村庄北端（{npc:3649}、月亮井旁的{npc:3702}，以及{npc:2913}），再沿主街往下走：旅店外有通缉告示，{npc:3693}在主街东端、道路向南出村的位置。{npc:3694}（{quest:990}）每次只在{npc:3693}身边待几分钟：有人交还{npc:3692}的护送任务后不久她就会出现，约5分钟后离开。如果她不在，别等：你自己向{npc:3693}交还{npc:3692}的护送任务时，指南会再次提示她的任务。切换位面也可能找到她。"
-	["From the dock (or the inn, if you used your Hearthstone), up to the north end of the village first ({npc:3649}, {npc:3702}, {npc:2913}), then down the main street to the inn and the WANTED poster, and east to {npc:3693}. {npc:3694} ({quest:990}) is beside {npc:3693} only for a few minutes at a time: she comes shortly after someone hands in {npc:3692}'s escort and leaves again about 5 minutes later. If she isn't there, don't wait: the guide offers her quest again when you hand in {npc:3692}'s escort to {npc:3693} yourself. Changing layer can also find her."] = "",
+	["From the dock (or the inn, if you used your Hearthstone), up to the north end of the village first ({npc:3649}, {npc:3702}, {npc:2913}), then down the main street to the inn and the WANTED poster, and east to {npc:3693}. {npc:3694} ({quest:990}) is beside {npc:3693} only for a few minutes at a time: she comes shortly after someone hands in {npc:3692}'s escort and leaves again about 5 minutes later. If she isn't there, don't wait: the guide offers her quest again when you hand in {npc:3692}'s escort to {npc:3693} yourself. Changing layer can also find her."] = "从码头出发（用了炉石就从旅店出发），先到村子北端找{npc:3649}、{npc:3702}和{npc:2913}，再沿大街去旅店和通缉令处，然后向东找{npc:3693}。{npc:3694}（{quest:990}）每次只在{npc:3693}身边停留几分钟。有人交还护送{npc:3692}的任务后，她很快就会出现，约5分钟后离开。她不在就别等。等你亲自向{npc:3693}交还护送{npc:3692}的任务时，指南会再次提示你接她的任务。也可以试试换层。",
 	-- {npc:3649} Thundris Windweaver · {npc:1646} Baros Alexston
 	["{npc:3649}, north end of the village: {npc:1646}'s reply"] = "{npc:3649}，在村庄北端：{npc:1646}的回信",
 	["The WANTED poster"] = "通缉布告",
@@ -18,9 +18,9 @@ return {
 
 	-- Step 2: Gershala Nightwhisper
 	-- {npc:8997} Gershala Nightwhisper · {npc:3693} Terenthis
-	["{npc:8997} stands a short walk west of {npc:3693}."] = "",
+	["{npc:8997} stands a short walk west of {npc:3693}."] = "从{npc:3693}所在处往西走一小段就能找到{npc:8997}。",
 	-- {npc:8997} Gershala Nightwhisper · {zone:1453} Stormwind
-	["{npc:8997}: Argos's message from {zone:1453}"] = "",
+	["{npc:8997}: Argos's message from {zone:1453}"] = "{npc:8997}：转达阿古斯从{zone:1453}捎来的口信",
 
 	-- Step 3: Lunar Fungus and Earthroot
 	-- {item:15851} Lunar Fungus · {item:2449} Earthroot

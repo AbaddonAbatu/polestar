@@ -169,7 +169,7 @@ return {
 	["{npc:5594}, inside"] = "{npc:5594}：在屋内",
 
 	-- Step 38: Sprinkle
-	["Sprinkle"] = "",
+	["Sprinkle"] = "斯普琳科",
 
 	-- Step 39: Gadgetzan
 	-- {area:976} Gadgetzan · {npc:7876} Tran'rek · {quest:3362} Thistleshrub Valley · {npc:11758} Andi Lynn · {quest:5863} The Dunemaul Compound · {npc:9623} A-Me 01 · {item:10561} Mithril Casing · {skill:202} Engineering

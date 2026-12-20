@@ -71,13 +71,13 @@ return {
 	-- {npc:5901} Islen Waterseer
 	["{npc:5901} stands on the coast south-east of town."] = "{npc:5901}站在城镇东南方的海岸上。",
 	-- {zone:1448} Felwood
-	["For Greta in {zone:1448}, on the single {zone:1448} pass after Un'Goro"] = "",
+	["For Greta in {zone:1448}, on the single {zone:1448} pass after Un'Goro"] = "交给{zone:1448}的格雷塔。等走完安戈洛环形山路线，再去{zone:1448}集中做任务。",
 
 	-- Step 14: Fly to Gadgetzan
 	-- {area:976} Gadgetzan
 	["Fly to {area:976}"] = "飞往{area:976}",
 	-- {area:392} Ratchet · {area:976} Gadgetzan · {zone:1446} Tanaris · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {area:2479} Emerald Sanctuary · {quest:4101} Cleansing Felwood
-	["Fly straight south from {area:392} to {area:976} in {zone:1446} for {zone:1449} ({zone:1448}'s {area:2479} hand-ins and {quest:4101} run together on the single {zone:1448} pass after Un'Goro)."] = "",
+	["Fly straight south from {area:392} to {area:976} in {zone:1446} for {zone:1449} ({zone:1448}'s {area:2479} hand-ins and {quest:4101} run together on the single {zone:1448} pass after Un'Goro)."] = "从{area:392}直接向南飞到{zone:1446}的{area:976}，再去{zone:1449}。{zone:1448}的任务留到走完安戈洛环形山路线后再做。到时只跑一趟{zone:1448}，去{area:2479}交任务，顺便做“{quest:4101}”。",
 	-- {area:392} Ratchet
 	["{area:392} flight master"] = "{area:392}的飞行管理员",
 
@@ -289,7 +289,7 @@ return {
 	-- {area:415} Astranaar · {area:1770} Shadow Hold · {quest:4084} Silver Heart
 	["Fly to {area:415}: {area:1770} and {quest:4084}"] = "飞往{area:415}：{area:1770}和{quest:4084}",
 	-- {area:976} Gadgetzan · {area:415} Astranaar · {zone:1448} Felwood · {area:2479} Emerald Sanctuary · {area:1770} Shadow Hold · {area:1767} Irontree Woods · {zone:1447} Azshara
-	["Fly north from {area:976} to {area:415} and ride north into {zone:1448} for one combined {area:2479}, {area:1770} and {area:1767} pass (now at 52-53+) before sweeping {zone:1447}."] = "",
+	["Fly north from {area:976} to {area:415} and ride north into {zone:1448} for one combined {area:2479}, {area:1770} and {area:1767} pass (now at 52-53+) before sweeping {zone:1447}."] = "从{area:976}向北飞到{area:415}，再骑上坐骑向北进入{zone:1448}。现在应该已经52-53级或更高了，这一趟跑完{area:2479}、{area:1770}和{area:1767}，然后去{zone:1447}集中做任务。",
 
 	-- Step 58: Felwood: Silver Heart
 	-- {area:2479} Emerald Sanctuary
@@ -301,7 +301,7 @@ return {
 
 	-- Step 60: The Emerald Sanctuary: Shadow Hold and Silver Heart
 	-- {area:2479} Emerald Sanctuary · {area:1770} Shadow Hold · {quest:4084} Silver Heart
-	["The {area:2479}: {area:1770} and {quest:4084}"] = "",
+	["The {area:2479}: {area:1770} and {quest:4084}"] = "{area:2479}：{area:1770}和“{quest:4084}”",
 	-- {npc:10924} Ivy Leafrunner · {npc:11079} Wynd Nightchaser · {area:2253} Starfall Village
 	["{npc:10924}: for {npc:11079} in {area:2253}, later in this guide; keep it"] = "留着{npc:10924}给的任务，本指南后面会带你找{npc:11079}交任务，地点在{area:2253}。",
 	-- {quest:4084} Silver Heart · {item:11172} Silvery Claws · {item:11173} Irontree Heart · {area:1767} Irontree Woods
@@ -312,7 +312,7 @@ return {
 	["{area:1770} braziers"] = "{area:1770}的火盆",
 	-- {area:1770} Shadow Hold · {item:13140} Blood Red Key · {npc:11018} Arko'narin
 	-- was: ["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills, and it opens {npc:11018}'s cell."] = "{area:1770}到处都是 53-55 级的暗影议会怪物。它们成大群聚集，会一起被引来，其中许多会使用眩晕技能。击杀加德纳尔暗法师、加德纳尔术士或加德纳尔执行者，平均约三十只掉落一把{item:13140}，可用来打开关押{npc:11018}的牢房。"
-	["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills (optional: skip {npc:11018}'s rescue if it does not drop)."] = "",
+	["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills (optional: skip {npc:11018}'s rescue if it does not drop)."] = "{area:1770}里到处是53-55级的暗影议会成员，常常一引就是一大群，许多还会击晕。加德纳尔暗法师、术士和执行者会掉落{item:13140}，平均约击杀30个才掉一把。营救{npc:11018}是可选任务，没掉钥匙就跳过。",
 	-- {object:176159} Brazier of Malice
 	["{object:176159}, below ground"] = "{object:176159}：在地下",
 	-- {object:176160} Brazier of Suffering
@@ -338,7 +338,7 @@ return {
 
 	-- Step 65: Statue of Malorne
 	-- {area:1770} Shadow Hold · {area:1767} Irontree Woods · {object:661778} Statue of Malorne (no name in this language: may be words) · {quest:86611} Stag Lord's Bauble
-	["Ride north-east out of {area:1770} toward {area:1767} and click the {object:661778} along the way for {quest:86611}."] = "",
+	["Ride north-east out of {area:1770} toward {area:1767} and click the {object:661778} along the way for {quest:86611}."] = "从{area:1770}向东北骑往{area:1767}，沿途点击{object:661778}，完成“{quest:86611}”。",
 	-- {object:661778} Statue of Malorne (no name in this language: may be words) · {npc:9465} Golhine the Hooded · {area:1998} Talonbranch Glade
 	["{object:661778}: for {npc:9465} at {area:1998}"] = "在玛洛恩雕像处接任务，去{area:1998}找{npc:9465}交任务",
 
@@ -353,7 +353,7 @@ return {
 	-- Step 67: Irontree Woods: Cleansing Felwood
 	-- {item:11503} Blood Amber
 	-- plural, as words: Warpwood Moss Flayers = {npc:7100} Warpwood Moss Flayer
-	["Step just east to the Warpwood Moss Flayers (52-53) for {item:11503}."] = "",
+	["Step just east to the Warpwood Moss Flayers (52-53) for {item:11503}."] = "往东走几步，击杀曲木食苔者（52-53级），收集{item:11503}。",
 	-- {item:11503} Blood Amber
 	-- plural, as words: Warpwood Moss Flayers = {npc:7100} Warpwood Moss Flayer
 	["{item:11503}, from Warpwood Moss Flayers"] = "{item:11503}由曲木食苔者掉落",
@@ -374,7 +374,7 @@ return {
 	["The {area:2479}: {area:1770} and {quest:4084} hand-ins"] = "{area:2479}：交付{area:1770}的任务和{quest:4084}",
 	-- {area:1770} Shadow Hold · {quest:4084} Silver Heart · {quest:4101} Cleansing Felwood · {zone:1447} Azshara · {quest:5242} A Final Blow · {npc:9517} Shadow Lord Fel'dan · {zone:1422} Western Plaguelands · {zone:1448} Felwood
 	-- was: ["Ride south to the Sanctuary to hand in {area:1770} and {quest:4084} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "向南前往翡翠圣地，交掉{area:1770}的任务和{quest:4084}，再向东进入{zone:1447}。{quest:5242}的目标是57级的{npc:9517}，先留着，等56级以上按《{zone:1422}》指南重返{zone:1448}时再做。"
-	["Ride south to the Sanctuary to hand in {area:1770}, {quest:4084} and {quest:4101} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "",
+	["Ride south to the Sanctuary to hand in {area:1770}, {quest:4084} and {quest:4101} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "骑上坐骑，向南回翡翠圣地，交还“{area:1770}”、“{quest:4084}”和“{quest:4101}”，再向东进入{zone:1447}。保留“{quest:5242}”（{npc:9517}，57级），等56级以后按{zone:1422}指南途经{zone:1448}时再做。",
 	-- {quest:5242} A Final Blow
 	["{quest:5242}: worked on 04-western-plaguelands at 56+: keep it"] = "{quest:5242}先留着，等到56级以上再按《西瘟疫之地》指南完成",
 	-- {npc:9116} Eridan Bluewind
@@ -391,7 +391,7 @@ return {
 	-- Step 72: Arathandris Silversky: Cleansing Felwood
 	-- {npc:9528} Arathandris Silversky · {item:11511} Cenarion Beacon · {quest:4101} Cleansing Felwood · {area:1770} Shadow Hold
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
-	["Ask {npc:9528} for a {item:11511} after handing in {quest:4101} if you want to gather optional Corrupted Soul Shards on your later {area:1770} visit."] = "",
+	["Ask {npc:9528} for a {item:11511} after handing in {quest:4101} if you want to gather optional Corrupted Soul Shards on your later {area:1770} visit."] = "如果想在下次去{area:1770}时顺便收集被污染的灵魂碎片，交还“{quest:4101}”后记得向{npc:9528}要一个{item:11511}。",
 	-- {npc:9528} Arathandris Silversky
 	["{npc:9528}, in the ruins just east of the Sanctuary"] = "{npc:9528}就在翡翠圣地东边不远的废墟里",
 
@@ -503,15 +503,15 @@ return {
 	["{npc:8420} and Legashi satyrs"] = "{npc:8420}与雷加斯萨特",
 	-- {npc:8420} Kim'jael · {area:1228} Shattered Strand · {npc:235903} Ekkal
 	-- was: ["Hand the equipment back to {npc:8420}, take his follow-up for the {area:1228}, and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，接取前往{area:1228}的后续任务。再完成{npc:235903}的任务，在{npc:8420}周围的西侧营地击杀雷加斯萨特、潜行者和唤魔者（51-53级）。"
-	["Hand the equipment back to {npc:8420} (skip his follow-up back south to the {area:1228}), and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "",
+	["Hand the equipment back to {npc:8420} (skip his follow-up back south to the {area:1228}), and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，跳过让你返回南边{area:1228}的后续任务。去{npc:8420}附近的西部营地，按{npc:235903}的要求击杀雷加斯萨特、潜行者和唤魔者（51-53级）。",
 
 	-- Step 99: Ekkal: The Legashi Threat
 	-- {npc:235903} Ekkal
-	["Back south-west to {npc:235903} to hand in his satyrs."] = "",
+	["Back south-west to {npc:235903} to hand in his satyrs."] = "向西南返回{npc:235903}处，交还击杀萨特的任务。",
 
 	-- Step 100: Ekkal: Report to Rageroar
 	-- {area:1769} Timbermaw Hold · {npc:235903} Ekkal · {quest:86752} Report to Rageroar · {area:1225} Ursolan
-	["Once you are Neutral with {area:1769}, {npc:235903} offers {quest:86752} for {area:1225}."] = "",
+	["Once you are Neutral with {area:1769}, {npc:235903} offers {quest:86752} for {area:1225}."] = "在{area:1769}的声望达到中立后，{npc:235903}就会提供前往{area:1225}的任务“{quest:86752}”。",
 
 	-- Step 101: Ursolan
 	-- {area:1225} Ursolan · {quest:86799} Encroaching Corruption · {npc:235909} Furze · {npc:235906} Elder Bramblesnap
@@ -593,15 +593,15 @@ return {
 	-- Step 116: Ravencrest Monument: Mark of the Queen
 	-- {area:1232} Ravencrest Monument · {item:238517} Mark of the Queen · {quest:88812} Reclaiming Ravencrest
 	-- plural, as words: Spitelash Battlemasters = {npc:7885} Spitelash Battlemaster
-	["Ride north-east to {area:1232} to clear both {item:238517} and {quest:88812} in one visit: loot the {item:238517} while slaying the Spitelash Battlemasters and Enchantresses around the monument."] = "",
+	["Ride north-east to {area:1232} to clear both {item:238517} and {quest:88812} in one visit: loot the {item:238517} while slaying the Spitelash Battlemasters and Enchantresses around the monument."] = "骑上坐骑，向东北到{area:1232}，一趟收齐{item:238517}并完成“{quest:88812}”。在雕像周围击杀恶鞭军官和恶鞭法师时，记得拾取{item:238517}。",
 
 	-- Step 117: Ravencrest Monument: Reclaiming Ravencrest
 	-- {area:1232} Ravencrest Monument · {npc:239822} Commander Truesong · {item:238449} Nullifying Ward · {npc:239831} Saria Fairmoon · {area:3137} Talrendis Point
 	-- plural, as words: Spitelash Battlemasters = {npc:7885} Spitelash Battlemaster
-	["Finish slaying five Spitelash Battlemasters (53-54) and five Enchantresses (54-55) and nullify the three Naga Power Stones around {area:1232} with {npc:239822}'s {item:238449} before riding back to {npc:239831} and {area:3137}."] = "",
+	["Finish slaying five Spitelash Battlemasters (53-54) and five Enchantresses (54-55) and nullify the three Naga Power Stones around {area:1232} with {npc:239822}'s {item:238449} before riding back to {npc:239831} and {area:3137}."] = "杀满5名恶鞭军官（53-54级）和5名恶鞭法师（54-55级），再用{npc:239822}给的“{item:238449}”使{area:1232}周围的3块纳迦能量石失效。办完后骑回去找{npc:239831}，再返回{area:3137}。",
 	-- {item:238449} Nullifying Ward · {area:1232} Ravencrest Monument
-	["{item:238449} on the three Naga Power Stones around {area:1232}"] = "",
-	["finish nullifying all three Naga Power Stones"] = "",
+	["{item:238449} on the three Naga Power Stones around {area:1232}"] = "对{area:1232}周围的3块纳迦能量石使用{item:238449}",
+	["finish nullifying all three Naga Power Stones"] = "使全部3块纳迦能量石失效",
 
 	-- Step 118: Saria Fairmoon: Your Final Reward
 	-- {npc:239831} Saria Fairmoon · {quest:89053} Your Final Reward · {npc:239822} Commander Truesong
@@ -640,7 +640,7 @@ return {
 	-- {area:3137} Talrendis Point · {quest:89470} Ill Tidings
 	["{area:3137}: Eldarath and {quest:89470}"] = "{area:3137}，埃达拉斯和{quest:89470}",
 	-- {area:3137} Talrendis Point · {npc:239822} Commander Truesong · {zone:1448} Felwood
-	["Ride west to {area:3137} to turn in all three {npc:239822} quests together before riding west into {zone:1448}."] = "",
+	["Ride west to {area:3137} to turn in all three {npc:239822} quests together before riding west into {zone:1448}."] = "骑上坐骑，向西到{area:3137}，一次交还{npc:239822}的3个任务，再继续向西进入{zone:1448}。",
 
 	-- Step 127: Talrendis Point: Reclaiming Ravencrest hand-in
 	-- {area:3137} Talrendis Point · {quest:88812} Reclaiming Ravencrest
