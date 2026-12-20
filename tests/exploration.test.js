@@ -119,6 +119,28 @@ test('recorded discoveries apply to the matching map and overlay without moving 
 	assert.throws(() => A.extractAreas(tables, { discoveryPoints: points }), /map 1411, overlay 252: 69,45 is outside/);
 });
 
+test('an observed discovery outside the hit rect must be inside the texture and cite its source', () => {
+	const tables = {
+		WorldMapOverlay: [overlay(252, 1194, [500, 595, 245, 325], [432, 170, 220, 230], [362])],
+		UiMapXMapArt: xart,
+		UiMap: ui,
+		AreaTable: area,
+	};
+	const point = { x: 49, y: 42, outsideHitRect: true };
+	const extract = (point) => A.extractAreas(tables, { discoveryPoints: { 1411: { 252: point } } })[1411][0];
+	assert.throws(() => extract(point), /outside the usable hit rect/);
+	assert.deepEqual(extract({ ...point, source: 'in-game observation' }).discoveryPoint, { x: 49, y: 42 });
+	assert.throws(() => extract({ ...point, x: 20, source: 'in-game observation' }), /outside the usable hit rect/);
+});
+
+test('#6570, #6566, #5758: both factions receive the reported Kalimdor discovery targets', () => {
+	const guide = (band) => fs.readFileSync(path.join(ROOT, 'guides', 'forever', 'exploration', band + '.guide'), 'utf8');
+	const ashenvale = guide('kalimdor-1-30');
+	assert.equal(ashenvale.split('explore 71.62,49.81 "Night Run"').length - 1, 2);
+	assert.equal(ashenvale.split('explore 52.75,37.59 "The Howling Vale"').length - 1, 2);
+	assert.match(guide('kalimdor-45-60'), /explore 66\.12,9\.07 "Jagged Reef"/);
+});
+
 test('goal notes: the other faction\'s town, hazards, far-above-band levels, several names', () => {
 	const o = (names, level = 10) => ({ areas: names.map((name, i) => ({ id: i + 1, name, level })) });
 	assert.deepEqual(P.goalNotes(o(['Razor Hill']), 'Horde', 30), []);
