@@ -2021,3 +2021,25 @@ emit(#Polestar.Errors())
 	assert.equal(inInstanceSecret, false);
 	assert.equal(errors, 0);
 });
+
+test('Matcher.InGroup treats secret IsInRaid and UnitExists values as unavailable', () => {
+	const [inSecretRaid, errors] = run(`
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local origSecret = issecretvalue
+issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+
+local origRaid, origExists = IsInRaid, UnitExists
+IsInRaid = function() return SECRET end
+UnitExists = function(u) return u == "party1" and SECRET or false end
+local res = GF.Private.Matcher.InGroup("Mate")
+
+issecretvalue = origSecret
+IsInRaid, UnitExists = origRaid, origExists
+emit(res)
+emit(#Polestar.Errors())
+`);
+	assert.equal(inSecretRaid, false);
+	assert.equal(errors, 0);
+});

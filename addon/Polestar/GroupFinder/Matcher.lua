@@ -159,10 +159,10 @@ end
 local function inMyGroup(name)
 	if type(name) ~= "string" then return false end
 	local want = ns.NameKey(name)
-	local raid = IsInRaid and IsInRaid()
+	local raid = IsInRaid and ns.Readable(IsInRaid())
 	for i = 1, raid and 40 or 4 do
 		local unit = (raid and "raid" or "party") .. i
-		local n = UnitExists(unit) and ns.Readable((UnitName(unit)))
+		local n = ns.Readable(UnitExists(unit)) and ns.Readable((UnitName(unit)))
 		if type(n) == "string" and ns.NameKey(n) == want then return true end
 	end
 	return false
