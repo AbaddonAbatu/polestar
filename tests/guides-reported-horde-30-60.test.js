@@ -3986,3 +3986,11 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 		}
 	}
 });
+
+test("#5140: both Ratchet stops point to Marvon's Chest outside Liv's door", { skip }, () => {
+	for (const side of ['horde', 'alliance']) {
+		const file = `forever/${side}/50-60/03-winterspring.guide`;
+		const tips = stepTips(file, /collect 10556 quest 3444\.1\b/);
+		assert.match(tips.join(' '), /Marvon's Chest outside .*door/, file);
+	}
+});

@@ -291,3 +291,19 @@ fn searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475
 	let gated: Vec<&str> = tree[GUIDE].split("\nstep ").filter(|s| s.lines().any(|l| l.trim() == "when !taxi \"Thorium Point\"")).map(|s| s.lines().next().unwrap()).collect();
 	assert_eq!(gated, ["To Ironforge", "Fly to Thelsamar", "Into Searing Gorge", "Searing Gorge"]);
 }
+
+#[test]
+fn stone_circle_is_outside_livs_workshop_for_both_factions() {
+	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 5140).collect::<Vec<_>>() });
+	for (side, faction) in [("horde", "Horde"), ("alliance", "Alliance")] {
+		let file = format!("forever/{side}/50-60/03-winterspring.guide");
+		let seed = std::fs::read_to_string(root.join("forge/seed/guides").join(&file)).unwrap();
+		let mut tree = BTreeMap::from([(file.clone(), seed.clone())]);
+		apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([3444]), Some(faction), Records { places: None, guide_fixes: Some(&records) }, None);
+		let step = tree[&file].split("\nstep ").find(|s| s.contains("collect 10556 quest 3444.1")).unwrap();
+		assert!(step.contains("Marvon's Chest outside") && step.contains("door"), "{faction}: {step}");
+		assert_eq!(without_tips(&tree[&file]), without_tips(&seed));
+	}
+}
