@@ -1641,3 +1641,10 @@ test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (35
 		assert.equal(built.skillLevel, 1);
 	}
 });
+
+test('#5288: The Dying Ancients links the Corrupted Tree to Sunderbark', () => {
+	const q = require('../data/mechanics-public.json').quests[92959];
+	assert.ok(q.params.some(p => p.kind === 'object-click' && p.object === 659742 && p.npc === 248709));
+	assert.deepEqual(q.steps[0].target, { type: 'object', id: 659742 });
+	assert.match(q.steps[0].fact, /Sunderbark/);
+});
