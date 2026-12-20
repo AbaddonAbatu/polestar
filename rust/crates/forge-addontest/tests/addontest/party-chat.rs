@@ -607,6 +607,7 @@ fn party_chat_ignores_secret_group_and_raid_flags() {
 		w.progress(33, 1, 1); stub.advance(5)
 		local sentWithSecretRaid = chat()
 		-- Secret IsInGroup() must behave as not grouped without erroring.
+		p.chat = {}
 		IsInGroup = function() return SECRET end
 		stub.fire("GROUP_ROSTER_UPDATE")
 		w.progress(33, 2, 5); stub.advance(5)
