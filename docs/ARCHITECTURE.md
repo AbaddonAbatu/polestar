@@ -3872,9 +3872,9 @@ and both of its values start on `"ask"`.
   `Own.stepView` puts `carriedTo` on the last applicable, unskipped goal
   marked for each quest as it builds the rows. A While you're here pick-up
   can carry another guide's accept at synthetic step `-3`. The same pick-up
-  can be read on `WHILE_HERE_CHANGED` (#6752), `QUEST_LOG_REFRESH` (#6771)
-  or `ROUTE_CHANGED` (#6810). The shared `goalView` must therefore avoid
-  looking up a local step to place this note.
+  can be read on `WHILE_HERE_CHANGED` (#6752), `QUEST_LOG_REFRESH` (#6771),
+  `ROUTE_CHANGED` (#6810) or when opening a bug report (#6912). The shared
+  `goalView` must therefore avoid looking up a local step to place this note.
   `UI.CarriedLine` reads "Keep this: you hand it in later
   in <guide> (<levels>)" (`UI.GuideLabel`, as the guide-end window names
   the next guide), on its own line after the goal's subline (`UI.GoalSubline`).
@@ -12560,12 +12560,16 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   caption and m:ss, "(maybe)" on a flight to a flight master the character
   may not have), none without a plan; "While here:"
   (`Engine.WhileHereState`, English words) with the line shown (its text,
-  quest, step, yards) or "none", the radius, a hand-in's seconds out of the
+  quest if any, step, yards) or "none", the radius, a hand-in's seconds out of the
   way ("hand-ins 20 s", or off) and the count of candidates, and
   without a line the nearest candidate's quest, step and yards (a hand-in's
   detour too) and why it does not show (out of radius, out of the way,
   turned away by the walk, quiet, in combat, an instance, a flight, an
-  escort, no candidates, off); other packs that are on; the errors
+  escort, no candidates, off). Both shown and nearest entries carry the
+  line kind (`here`) and, for dungeon pick-ups, the dungeon key. The report
+  uses these to label synthetic steps whose numbers overlap, such as a
+  later guide's pick-up and a gathering spot (both `-3`). It then lists
+  other packs that are on and the errors
   (`Polestar.Errors()`, plus with !BugGrabber its errors this session in
   Polestar's files, `BugGrabber:GetDB()`) by their path from the AddOns
   folder, and the calls the game blocked (`Polestar.Blocked()`) as "blocked
