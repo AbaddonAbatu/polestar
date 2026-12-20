@@ -1506,3 +1506,37 @@ emit({ items = items })`, FIRST_AID, 'test/first-aid');
 	assert.deepEqual(probe('when').items, [16112], 'latched when step omits item 16084 once read-expert-first-aid is done');
 	assert.deepEqual(probe('skipped').items, [16112], 'skipped step also omits item 16084 once read-expert-first-aid is done');
 });
+
+test('Engine.SkillBar and level-goal dwell treat secret UnitLevel/UnitXP values as unavailable', () => {
+	const LEVEL_GUIDE = `{ id = "test/level", pack = "test", title = "Level Test", minLevel = 1, maxLevel = 60,
+		steps = {
+			{ title = "Grind", goals = { { t = "level", level = 30, spots = { { map = 1429, x = 48, y = 42, r = 20 } } } } },
+		} }`;
+	const skillOut = run(`
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+		function UnitLevel() return SECRET end
+	`, `
+		local a = E.SkillBar()
+		emit({ gateLevel = a and a.gate and a.gate.level or false, errors = #Polestar.Errors() })
+	`);
+	assert.equal(skillOut.gateLevel, 20);
+	assert.equal(skillOut.errors, 0);
+
+	const dwellOut = run(`
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+		function UnitLevel() return SECRET end
+		function UnitXP() return SECRET end
+	`, `
+		stub.advance(1.5)
+		emit({ errors = #Polestar.Errors() })
+	`, LEVEL_GUIDE, 'test/level');
+	assert.equal(dwellOut.errors, 0);
+});
