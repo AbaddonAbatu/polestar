@@ -3986,8 +3986,9 @@ each goal):
   "Accept": there is no quest to take until the item drops. The line under
   it says the item starts the quest ("Starts the quest “Shadumbra's Head”",
   then the accept's note). `UI.ReadingGoal` gives the row the accept's quest
-  (its menu, tooltip and skip) and title; the index, waypoint and spots stay
-  the collect's. Then (item held, quest taken or out of reach) the collect is
+  (its menu, tooltip and skip), title and any later hand-in reminder.
+  The index, waypoint and spots stay the collect's. Then (item held,
+  quest taken or out of reach) the collect is
   `folded` and the accept is the row, carrying `starter` (`held = true` until
   taken): "Shadumbra's Head: in your bags, right-click it". With the collect
   skipped, the accept says how the item is got ("Runed Scroll: kill Aean
