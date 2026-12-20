@@ -186,7 +186,9 @@ function UI.Attach(parent, overlaps)
 	panel:HookScript("OnHide", function(self) if window and not self:IsShown() then window:Hide() end end)
 	local fallback = W.Button(panel, L["Find players in this zone"], W.WIDTH - 2 * W.PAD)
 	fallback:Hide()
-	overlay(panel, fallback)
+	W.Tip(overlay(panel, fallback), L["Players here"],
+		L["Players found through the game's Group Finder and /who may be on different quests."]
+		.. "\n\n" .. L["The finder's channel is not working: type /polestar finder test to check it."])
 	return fallback
 end
 

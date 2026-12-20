@@ -8546,10 +8546,13 @@ stay off by default, and chat messages only ever run on a click or a key.
 
 #### Players here
 
-The magnifier beside the cog, **Find players in this zone** under a channel
-warning and **Search again** run the same zone search (`Here.lua`,
-`UI/Here.lua`). All require a click outside combat. Neither a
-channel join nor an active Polestar search is required. If the step has no
+The magnifier beside the cog, **Find players in this zone** and **Search
+again** run the same zone search (`Here.lua`, `UI/Here.lua`). All require
+a click outside combat. When `Channels.Best()` finds no usable channel,
+the panel explains why quest matching is unavailable and puts the zone
+button first. Its tooltip includes `/polestar finder test`. **Retry quest
+search** still runs the normal quest search. When the channel returns, the
+panel restores its usual layout without starting a search. If the step has no
 open quest, right-click one in the quest log and choose **Find a group for
 this quest**. The panel, Announce and Ask keep that choice even if the join
 fails or nobody answers. Stop or close the panel to clear the selection.

@@ -1,6 +1,7 @@
 -- Polestar Group Finder: the main panel.
 --
--- The panel: Find a group (and Stop during a search), Announce under it,
+-- The panel: zone search first when the finder's channel is unavailable,
+-- Find a group (and Stop during a search), Announce under it,
 -- their waits draining their accent fill; Leave the group while in a party;
 -- the players found, each with Whisper and Invite (only ever on your
 -- click). The quest(s) on the current live step (or being searched) are named
@@ -75,11 +76,13 @@ local function layoutMain(on)
 	local y = 34
 	widgets.offText:SetShown(not on)
 	widgets.turnOn:SetShown(not on)
-	for _, w in ipairs({ widgets.search, widgets.stop, widgets.announce, widgets.leaveGroup, widgets.leaveQuiet, widgets.warn }) do w:SetShown(on) end
-	if not on then widgets.groupNote:Hide() widgets.fold:Hide() widgets.forQuest:Hide() end
+	local unavailable = on and not ns.Channels.Best()
+	widgets.warn:SetShown(unavailable)
+	widgets.zone:SetShown(unavailable)
+	widgets.search:SetShown(on)
 	if not on then
-		widgets.zone:Hide()
-		widgets.empty:Hide()
+		for _, w in ipairs({ widgets.stop, widgets.announce, widgets.leaveGroup, widgets.leaveQuiet,
+			widgets.groupNote, widgets.fold, widgets.forQuest, widgets.empty }) do w:Hide() end
 		for _, r in ipairs(rows) do r.entry = nil r:Hide() end
 		at(widgets.offText, y)
 		at(widgets.turnOn, y + 38)
@@ -99,10 +102,19 @@ local function layoutMain(on)
 	local onTaxi = ns.OnTaxi and ns.OnTaxi()
 	local active = asking or (ns.Session.Active() and #found > 0)
 	widgets.search:SetEnabled(not onTaxi and cd == 0 and not asking and #stepQuests > 0)
-	widgets.search:SetText((asking or cd > 0) and L["Searching…"] or (active and L["Search again"] or L["Find a group"]))
+	local label = (asking or cd > 0) and L["Searching…"] or (active and L["Search again"] or L["Find a group"])
+	widgets.search:SetText(unavailable and L["Retry quest search"] or label)
 	local inner = panel:GetWidth() - 2 * PAD
 	for _, w in ipairs({ widgets.announce, widgets.fold }) do w:SetWidth(inner) end
 	for _, fs in ipairs({ widgets.offText, widgets.warn, widgets.groupNote, widgets.empty }) do fs:SetWidth(inner - 4) end
+	-- Keep the regular search available to retry the channel on a click.
+	if unavailable then
+		at(widgets.warn, y, PAD + 2)
+		y = y + widgets.warn:GetStringHeight() + 6
+		widgets.zone:SetWidth(inner)
+		at(widgets.zone, y)
+		y = y + 28
+	end
 	widgets.search:SetWidth(inner - (active and 76 or 0))
 	at(widgets.search, y)
 	widgets.stop:SetShown(active)
@@ -140,17 +152,6 @@ local function layoutMain(on)
 		at(widgets.leaveGroup, y)
 		y = y + 28
 	end
-	-- The channel, only when it does not work.
-	local broken = ns.Channels.Best() == nil
-	widgets.warn:SetShown(broken)
-	widgets.zone:SetShown(broken)
-	if broken then
-		at(widgets.warn, y + 2)
-		y = y + widgets.warn:GetStringHeight() + 6
-		widgets.zone:SetWidth(inner)
-		at(widgets.zone, y)
-		y = y + 28
-	end
 	-- In a group: a line says what you can do. Leader with room: the list
 	-- stays (invite more). Otherwise it folds to one button that opens it.
 	local grouped = ns.InGroup()
@@ -175,8 +176,9 @@ local function layoutMain(on)
 			return y + PAD - 2
 		end
 	end
-	widgets.empty:SetShown(#found == 0)
-	if #found == 0 then
+	local empty = #found == 0 and (not unavailable or not showLine)
+	widgets.empty:SetShown(empty)
+	if empty then
 		local recent = ns.Session.Active() or (ns.searchedAt and ns.Now() - ns.searchedAt < 300)
 		local searching = ns.Get("autoRetry") and L["Searching… asked again every 10 s until someone is found, for up to 5 minutes."] or L["Searching…"]
 		local emptyText
@@ -384,7 +386,7 @@ local function build()
 	W.Tip(widgets.leaveQuiet, L["Leave"], L["Leaves the group without a word."])
 	widgets.warn = (text("small", GameFontHighlightSmall, "LEFT"))
 	widgets.warn:SetWidth(WIDTH - 2 * PAD)
-	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The finder's channel is not working: type /polestar finder test to check it."] .. "|r")
+	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The %s channel is unavailable, so Polestar can't search by quest."]:format(ns.Channels.NAME) .. "|r")
 	widgets.forQuest = text("small", GameFontHighlightSmall, "LEFT")
 	widgets.forQuest:SetWordWrap(false)
 	widgets.groupNote = (text("small", GameFontHighlightSmall, "LEFT"))

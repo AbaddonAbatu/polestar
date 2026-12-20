@@ -94,9 +94,9 @@ test('one click searches the zone despite a failed channel join and keeps the se
 	assert.deepEqual(traffic, [0, 0, 0, 0]);
 });
 
-test('the channel warning offers a secure zone search only while the channel is unavailable', () => {
-	const [actions, restored] = run(`
-	ns.Channels.Best = function() return nil end
+test('zone search comes first while the channel is unavailable and steps aside on recovery', () => {
+	const [before, actions, restored, retry] = run(`
+	g.channels.PSGroupFinder = nil
 	GF.Show()
 	local button
 	for _, frame in ipairs(stub.frames) do
@@ -106,17 +106,49 @@ test('the channel warning offers a secure zone search only while the channel is 
 		end
 	end
 	assert(button and button:IsVisible())
+	local _, zone = button:GetPoint()
+	local search = ns.UI.SearchButton()
+	local function y(f) return select(5, f:GetPoint()) end
+	stub.RunScript(button, "OnEnter")
+	assert(table.concat(GameTooltip.lines, " "):find("/polestar finder test", 1, true))
+	stub.RunScript(button, "OnLeave")
+	emit({ y(zone) > y(search), search:GetText(), ns.UI.Empty():IsShown(), #searches })
 	button.secure = true
 	local ran = {}
 	stub.mouseClick(button, ran)
 	emit(ran)
 	results()
-	ns.Channels.Best = function() return 1 end
-	ns.Fire("CHANNELS")
-	emit({ button:IsVisible(), button:GetNumPoints(), ns.UI.HereButton():IsVisible(), #searches })
+	g.channels.PSGroupFinder = 4
+	stub.advance(1.1)
+	emit({ button:IsVisible(), button:GetNumPoints(), ns.UI.HereButton():IsVisible(), search:GetText(), #searches })
+	ns.Channels.SetStatus("CHANNEL", "fail", "InvalidChannel")
+	assert(button:IsVisible() and search:IsEnabled())
+	stub.mouseClick(search, {})
+	emit({ button:IsVisible(), ns.Session.Active(), ns.UI.StopShown(), #searches })
 `);
+	assert.deepEqual(before, [true, 'Retry quest search', false, 0]);
 	assert.deepEqual(actions, [['macro', '/who z-"Elwynn Forest"']]);
-	assert.deepEqual(restored, [false, 0, true, 1]);
+	assert.deepEqual(restored, [false, 0, true, 'Find a group', 1]);
+	assert.deepEqual(retry, [false, true, true, 1]);
+});
+
+test('a disabled channel and a step without a quest still let the player browse and select a quest (#6882)', () => {
+	const [hint, before, after] = run(`
+	ns.PolestarStepQuests = function() return {} end
+	GetChannelList = function() return 1, "General", false, 4, "PSGroupFinder", true end
+	g.channels.PSGroupFinder = 4
+	GF.Show()
+	assert(ns.UI.Empty():IsVisible())
+	emit(ns.UI.Empty():GetText())
+	clickSearch()
+	results()
+	emit({ #H.List(), H.AskText(H.List()[1]) ~= nil, ns.UI.SearchButton():IsEnabled() })
+	GF.FindFor(7)
+	emit({ H.Quests()[1], H.AskText(H.List()[1]) ~= nil, ns.UI.Empty():IsShown(), #searches })
+`);
+	assert.match(hint, /Right-click an open quest/);
+	assert.deepEqual(before, [1, false, false]);
+	assert.deepEqual(after, [7, true, false, 1]);
 });
 
 test('a quote or newline in the zone cannot become a macro', () => {
