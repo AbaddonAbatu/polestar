@@ -692,15 +692,10 @@ step Final Death
   goto 27.95,57.65 r 6
   collect 268573 quest 92591.1          -- Reanimator's Amulet
 
-step Eluneth and the veteran
-  tip Back to Eluneth, then the ghostly Veteran of the Third War on your way west. He doesn't keep to one spot: players have met him anywhere in Mourning's Rest from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line.
-  turnin 90865
-  accept 92100 @21.6,57.5               -- Veteran of the Third War: Anywhere But Here
-
 step Hyjal Silphium
   only Horde
   when onquest 96616
-  tip North-east up the slope from the veteran, north of Mourning's Rest: Ortak's silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to Elderwild.
+  tip Gather Ortak's silphium in the meadows up the slope north-east of Mourning's Rest, then ride south-west to Eluneth.
   tip Careful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way.
   loop
   goto 27.4,43.8
@@ -708,6 +703,11 @@ step Hyjal Silphium
   goto 30.0,42.5
   goto 29.7,43.8
   collect 274979 x12 quest 96616.1      -- Hyjal Silphium
+
+step Eluneth and the veteran
+  tip Back to Eluneth, then the ghostly Veteran of the Third War on your way west. He doesn't keep to one spot: players have met him anywhere in Mourning's Rest from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line.
+  turnin 90865
+  accept 92100 @21.6,57.5               -- Veteran of the Third War: Anywhere But Here
 
 step Elderwild
   only Alliance
