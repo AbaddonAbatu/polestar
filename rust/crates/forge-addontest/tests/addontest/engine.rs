@@ -3240,7 +3240,7 @@ fn background_tab_error_does_not_freeze_or_hijack_active_tab() {
 			errs = #caught,
 		})
 	"#;
-	let out = run1(Run { guides: &guides, full: true, script: &script, ..Default::default() });
+	let out = run1(Run { guides: &guides, full: true, script, ..Default::default() });
 	assert_eq!(out["activeAfterOpen"], "test/01-northshire", "background tab error must not hijack loaded tab: {out}");
 	assert_eq!(out["activeAfterAccept"], "test/01-northshire", "active tab must stay loaded after flush: {out}");
 	assert_eq!(out["stepAfterAccept"], 2, "active tab must still auto-advance despite background tab error: {out}");
