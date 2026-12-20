@@ -417,7 +417,7 @@ local function whileHereLine()
 	if not st then return nil end
 	local function step(row)
 		local s = row.step
-		if s < 1 then return row.dungeon and "dungeon" or HERE_SOURCE[row.here] or "unknown" end
+		if type(s) ~= "number" or s < 1 then return row.dungeon and "dungeon" or HERE_SOURCE[row.here] or "unknown" end
 		return ("step %s (guide %d)"):format(tostring((E.StepNumber(s))), s)
 	end
 	if not st.on then return cut((L["While here: %s"]):format("off")) end
