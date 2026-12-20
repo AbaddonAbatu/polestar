@@ -17,7 +17,7 @@ function run(script) {
 	}).emitted;
 }
 
-test('GuideFrame hides PackTag on official Polestar guides and shows subtle chip for community packs and imported guides', () => {
+test('UI.ExternalPack returns nil on official and internal guides and source metadata on community packs and imported guides', () => {
 	const [out] = run(`
 		assert(Polestar.RegisterPack({
 			id = "community-desolace",
@@ -55,55 +55,37 @@ test('GuideFrame hides PackTag on official Polestar guides and shows subtle chip
 		-- Official Polestar guide
 		uistub.setGuide(uistub.elwynn, 1)
 		GF.Render(); GF.Layout()
-		local officialShown = GF.packBar:IsShown()
+		local officialExt = GF.parts.nav.psExternal ~= nil
 
 		-- Internal lookup guide
 		uistub.setGuide("lookup/test", 1)
 		GF.Render(); GF.Layout()
-		local internalShown = GF.packBar:IsShown()
+		local internalExt = GF.parts.nav.psExternal ~= nil
 
 		-- Community pack guide
 		uistub.setGuide("community-desolace/desolace-40-41", 1)
 		GF.Render(); GF.Layout()
-		local commShown = GF.packBar:IsShown()
-		local commChip = GF.packBar.Chip.Text:GetText()
-		local commText = GF.packBar.Text:GetText()
-		local commExt = UI.ExternalPack(Polestar.Guides.Get("community-desolace/desolace-40-41"))
+		local commExt = GF.parts.nav.psExternal
 
 		-- Imported guide
 		uistub.setGuide("custom/desolace-40-41", 1)
 		GF.Render(); GF.Layout()
-		local impShown = GF.packBar:IsShown()
-		local impChip = GF.packBar.Chip.Text:GetText()
-		local impText = GF.packBar.Text:GetText()
-		local impExt = UI.ExternalPack(Polestar.Guides.Get("custom/desolace-40-41"))
+		local impExt = GF.parts.nav.psExternal
 
 		emit({
-			officialShown = officialShown,
-			internalShown = internalShown,
-			commShown = commShown,
-			commChip = commChip,
-			commText = commText,
+			officialExt = officialExt,
+			internalExt = internalExt,
 			commLine = commExt and commExt.line or false,
 			commAuthor = commExt and commExt.author or false,
-			impShown = impShown,
-			impChip = impChip,
-			impText = impText,
 			impLine = impExt and impExt.line or false,
 			errors = #Polestar.Errors(),
 		})
 	`);
 
-	assert.equal(out.officialShown, false, 'official Polestar guide has no packBar');
-	assert.equal(out.internalShown, false, 'internal lookup guide has no packBar');
-	assert.equal(out.commShown, true, 'community pack guide shows packBar');
-	assert.equal(out.commChip, 'Community');
-	assert.equal(out.commText, 'Desolace Route Pack');
+	assert.equal(out.officialExt, false, 'official Polestar guide has no external source');
+	assert.equal(out.internalExt, false, 'internal lookup guide has no external source');
 	assert.equal(out.commLine, 'Community pack: Desolace Route Pack');
 	assert.equal(out.commAuthor, 'BeemerFriend');
-	assert.equal(out.impShown, true, 'imported guide shows packBar');
-	assert.equal(out.impChip, 'Imported');
-	assert.equal(out.impText, 'Not an official Polestar route');
 	assert.equal(out.impLine, 'Imported guide');
 	assert.equal(out.errors, 0);
 });

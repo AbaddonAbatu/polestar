@@ -994,15 +994,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- Super compact on a step: plain text over and under the goal; while the window grows upward (ui.growUp)
 		-- all of them go over it, those under it mirrored, so the goal keeps the edge that stays put.
 		local up = by and ns.Get("ui.growUp") and true or false
-		local packBar = GF.packBar
-		if packBar then
-			if nav.psExternal and not by then
-				packBar:Show()
-				y = place("packBar", packBar, y, packBar:GetHeight() or 22, width)
-			else
-				packBar:Hide()
-			end
-		end
 		if not by then y = placeBanner(y) end
 		local over, under = {}, {}
 		if by then

@@ -2907,20 +2907,6 @@ GF.Part(function(GF)
 			nav.Title:SetText(L["Polestar"])
 			nav.psMeta, nav.psExperimental, nav.psExternal = nil, nil, nil
 		end
-		if GF.packBar then
-			local ext = nav.psExternal
-			GF.packBar.psExternal = ext
-			if ext then
-				W.SetChip(GF.packBar.Chip, ext.chip, "neutral")
-				if F and F.psBare then
-					GF.packBar.Chip.Bg:Hide()
-					W.Color(GF.packBar.Chip.Text, "text")
-				end
-				GF.packBar.Text:SetText(ext.kind == "community" and ext.title or L["Not an official Polestar route"])
-			else
-				GF.packBar:Hide()
-			end
-		end
 		W.SetIconState(nav.Prev, false, guide ~= nil)
 		W.SetIconState(nav.Next, false, guide ~= nil and index ~= nil)
 		GF.PaintSkip(guide ~= nil, guide ~= nil and index ~= nil)
@@ -4546,52 +4532,6 @@ GF.Part(function(GF)
 		GF.bodyView = bodyView
 		body = W.ScrollChild(bodyView, CreateFrame("Frame", nil, bodyView))
 		body:SetSize(F:GetWidth() or 1, 100)
-
-		-- Subtle non-official guide source strip (community packs and imported guides):
-		-- 0px / hidden for Polestar's own guides and internal packs.
-		local packBar = CreateFrame("Frame", nil, body)
-		packBar:SetHeight(22)
-		packBar:EnableMouse(true)
-		packBar.Bg = packBar:CreateTexture(nil, "BACKGROUND")
-		packBar.Bg:SetTexture(Theme.Media("white"))
-		packBar.Bg:SetPoint("TOPLEFT", packBar, "TOPLEFT", 1, 0)
-		packBar.Bg:SetPoint("BOTTOMRIGHT", packBar, "BOTTOMRIGHT", -1, 0)
-		W.Painter(packBar.Bg, function(t)
-			local r, g, b = Theme.Color("textDim")
-			t:SetVertexColor(r, g, b, 0.07)
-		end)
-		packBar.Rule = W.Divider(packBar)
-		packBar.Rule:SetPoint("BOTTOMLEFT", packBar, "BOTTOMLEFT", 1, 0)
-		packBar.Rule:SetPoint("BOTTOMRIGHT", packBar, "BOTTOMRIGHT", -1, 0)
-		packBar.Chip = W.Chip(packBar, 0.78)
-		packBar.Chip:SetPoint("LEFT", packBar, "LEFT", PAD, 0)
-		texts[#texts + 1] = packBar.Chip.Text
-		packBar.Text = T(packBar, "caption", "textMuted")
-		packBar.Text:SetPoint("LEFT", packBar.Chip, "RIGHT", 6, 0)
-		packBar.Text:SetPoint("RIGHT", packBar, "RIGHT", -PAD, 0)
-		packBar.Text:SetJustifyH("LEFT")
-		packBar.Text:SetWordWrap(false)
-		W.Painter(packBar, function(bar)
-			if bar.psExternal then
-				W.SetChip(bar.Chip, bar.psExternal.chip, "neutral")
-				if F and F.psBare then
-					bar.Chip.Bg:Hide()
-					W.Color(bar.Chip.Text, "text")
-				end
-			end
-		end)
-		packBar:SetScript("OnEnter", function(self)
-			local ext = self.psExternal
-			if not ext then return end
-			local lines = {}
-			if ext.author and ext.author ~= "" then lines[#lines + 1] = string.format(L["By %s"], ext.author) end
-			lines[#lines + 1] = ext.note
-			W.Tooltip(self, tooltipAnchor(), ext.line or ext.title, lines)
-			GF.HoverIn()
-		end)
-		packBar:SetScript("OnLeave", function(self) W.HideTooltip(self) end)
-		packBar:Hide()
-		GF.packBar = packBar
 
 		card = CreateFrame("Frame", nil, body)
 		Anim.Anchor(card, "TOPLEFT", body, "TOPLEFT", 0, 0)

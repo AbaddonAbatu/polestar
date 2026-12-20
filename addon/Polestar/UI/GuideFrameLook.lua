@@ -262,14 +262,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		banner.Rule:SetShown(rules)
 		W.Painter(foot.Line.Track, paintTrack)
 		if GF.here then W.Painter(GF.here.Panel, GF.PaintHerePanel) end
-		if GF.packBar then
-			GF.packBar.Bg:SetShown(not F.psBare)
-			GF.packBar.Rule:SetShown(not F.psBare)
-			if GF.packBar.Chip then
-				GF.packBar.Chip.Bg:SetShown(not F.psBare)
-				W.Color(GF.packBar.Chip.Text, F.psBare and "text" or "textDim")
-			end
-		end
 		if GF.PlayNext then GF.PlayNext.Style() end
 		-- Outlined on the world: the transparent style, and super compact's plain lines (F.psBare).
 		local outline = F.psBare and GF.Outline()
