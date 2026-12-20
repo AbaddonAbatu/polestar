@@ -1664,11 +1664,13 @@ builders.object = function(ctx, row)
 	if not (obj and located(row)) then return nil, "nolocation" end
 	local steps, err = dropSteps(ctx, row)
 	if not steps then return nil, err end
-	local step = { title = obj.name, goals = {
-		at({ t = "goto" }, row),
-		at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row),
-		at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row),
-	} }
+	local interact = spawnSpots(at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row), obj.spawns)
+	local collect = spawnSpots(at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row), obj.spawns)
+	local goals = {}
+	if not interact.spots then goals[#goals + 1] = at({ t = "goto" }, row) end
+	goals[#goals + 1] = interact
+	goals[#goals + 1] = collect
+	local step = { title = obj.name, goals = goals }
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	steps[#steps + 1] = step
 	return steps
