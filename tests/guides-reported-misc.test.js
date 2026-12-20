@@ -731,6 +731,17 @@ test("forever/miscellaneous/cozy-sleeping-bag.guide: #1994: Horde bind at Tarren
 	assert.deepEqual(when, ['!bound Tarren Mill', '!zone Loch Modan', '!zone Wetlands']);
 });
 
+test('forever/miscellaneous/cozy-sleeping-bag.guide: Tarren Mill river step applies only to Horde (#6734)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/miscellaneous/cozy-sleeping-bag.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const tarrenStep = ast.steps.find((step) => step.title === 'Out of the river'
+		&& (step.when || []).some((w) => w.k === 'bound' && !w.neg && w.name === 'Tarren Mill'));
+	assert.ok(tarrenStep, 'Tarren Mill bound Out of the river step is present');
+	assert.deepEqual(tarrenStep.only.factions, ['Horde']);
+});
+
 
 // Centaur reputation, Magram (Discord, 2026-11-10: "Magram rep missing from the guide"): the guide went to the Magram
 // half only with Brutal Politics or Magram Alliance in the log, so a player who took only Buying Friendship: Magram,
