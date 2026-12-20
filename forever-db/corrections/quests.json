@@ -24850,5 +24850,54 @@
 			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
 		],
 		"note": "Kaal Soulreaper's Summon Felsteed (4489) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"100362": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 4294967373,
+			"start": { "npc": [256390], "object": [], "item": [] },
+			"end": { "npc": [256390], "object": [] },
+			"objectives": [
+				{ "type": "monster", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1433,
+			"repeatable": true,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): 7 Alliance accepts and 4 hand-ins of Special Deliveries (100362) at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains (map 1433)" },
+			{ "kind": "in-game-check", "ref": "#6835: Alliance Skyborne Hunter had Special Deliveries (100362) ready to turn in at Three Corners, Redridge Mountains" }
+		],
+		"note": "Special Deliveries (100362) is the Alliance Craftsman's Writs trade quest starting and ending at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains. The data lacked it, so Turn in finished quests listed it under unknown turn-in locations (#6835)."
+	},
+	"100363": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 8589934770,
+			"start": { "npc": [256386], "object": [], "item": [] },
+			"end": { "npc": [256386], "object": [] },
+			"objectives": [
+				{ "type": "monster", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1413,
+			"repeatable": true,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): Horde accepts and hand-ins of Special Deliveries (100363) at Dokimi (npc 256386) near the Crossroads in The Barrens (map 1413)" }
+		],
+		"note": "Special Deliveries (100363) is the Horde counterpart to 100362, starting and ending at Dokimi (npc 256386) near the Crossroads in The Barrens (#6835 sweep)."
 	}
 }

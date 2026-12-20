@@ -1641,3 +1641,22 @@ test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (35
 		assert.equal(built.skillLevel, 1);
 	}
 });
+
+// #6835: Special Deliveries (Alliance 100362 at Marcy Baker 256390 in Redridge, Horde 100363 at Dokimi 256386
+// in The Barrens) was missing from quests.json, so Turn in finished quests listed it under unknown turn-in locations.
+test('Special Deliveries (100362 Alliance, 100363 Horde) records its giver, hand-in NPC and zone (#6835)', () => {
+	assert.equal(corrections.quests[100362]?.set?.title, 'Special Deliveries');
+	assert.deepEqual(corrections.quests[100362]?.set?.start?.npc, [256390]);
+	assert.deepEqual(corrections.quests[100362]?.set?.end?.npc, [256390]);
+	assert.equal(corrections.quests[100362]?.set?.zone, 1433);
+	assert.equal(corrections.quests[100363]?.set?.title, 'Special Deliveries');
+	assert.deepEqual(corrections.quests[100363]?.set?.start?.npc, [256386]);
+	assert.deepEqual(corrections.quests[100363]?.set?.end?.npc, [256386]);
+	assert.equal(corrections.quests[100363]?.set?.zone, 1413);
+});
+
+// #6867: Great Goretusk (547) is level 16-17 in Forever (Skinning 60-70), not level 15.
+test('Great Goretusk (547) is level 16-17 so Skinning 1-75 does not send players at skill 50 (#6867)', () => {
+	assert.equal(corrections.npcs[547]?.set?.level, 16);
+	assert.equal(corrections.npcs[547]?.set?.levelMax, 17);
+});
