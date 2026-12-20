@@ -776,6 +776,15 @@ test('Centaur reputation: a Gelkis player at the end of the Gelkis half goes to 
 	assert.ok(list.findIndex(({ step }) => step === router) < list.findIndex(({ step }) => step.label === 'magram'), 'before the Magram half');
 });
 
+test('Centaur reputation: opens with an explicit Gelkis/Magram choice and notes grey-kill rep values (#6921)', () => {
+	const src = fs.readFileSync(path.join(__dirname, '..', 'guides', CENTAURS), 'utf8');
+	assert.match(src, /^  way gelkis /m, 'offers Gelkis way choice');
+	assert.match(src, /^  way magram /m, 'offers Magram way choice');
+	assert.match(src, /^step Magram: opening quests$/m, 'has Magram opening quests step');
+	assert.match(src, /^step Buying Friendship: Magram$/m, 'has Buying Friendship: Magram step');
+	assert.match(src, /4 once (?:the mob is )?grey/i, 'notes reduced grey-mob kill rep');
+});
+
 
 // Plan audit D36: the Darkspear Islands bases each have the side's mark taker beside the portal. The Horde Warbringer
 // stands at the Merchant Coast (64.77,35.1, QuestieDB 1.0.14; 23 people met him on the map, 8 opened his window
