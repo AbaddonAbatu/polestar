@@ -4435,3 +4435,19 @@ test('#6558: The Burning Beast waits for a group, its Weathered Etching inside t
 	assert.match(rec.tip, /group of 4/, 'the tip names the group');
 	assert.doesNotMatch(rec.tip, /western (slope|ridge)|lava slope|north-east of the etching/, 'not the open slope the old tips described');
 });
+
+test('#3499: Privateer Bloads has one Booty Bay spot by the bank', () => {
+	const spot = loadCorrections().npcs[2494]?.addSpawns?.[1434];
+	assert.deepEqual(spot, { f: 'e', pts: [[26.76, 76.38]] });
+});
+
+test('#3499: both factions meet Privateer Bloads at the bank for Akiris by the Bundle', { skip }, () => {
+	const bank = { map: 1434, x: 26.75, y: 76.40 };
+	for (const guide of ['alliance/40-50/05-the-hinterlands', 'horde/40-50/01-stranglethorn-vale', 'horde/40-50/02-feralas']) {
+		const visits = goals(`forever/${guide}.guide`).filter(({ goal }) => goal.npc === 2494);
+		assert.ok(visits.length, guide);
+		for (const { goal } of visits) {
+			assert.ok(yards(goal, bank) < 5, `${guide}: ${goal.t} ${goal.quest} at the bank`);
+		}
+	}
+});

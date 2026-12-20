@@ -558,7 +558,10 @@ function DT.GrindLine(guide, view, goal)
 	local step = guide.steps and guide.steps[view.index]
 	if classOnly(step) or classOnly(step and step.goals and step.goals[goal.index]) then return nil end
 	-- The key costs nothing to read (no table): a level-up moves grindGen too.
-	local now = UnitLevel and UnitLevel("player") or nil
+	local C = ns.Compat
+	local now = UnitLevel and UnitLevel("player")
+	if C and C.Readable then now = C.Readable(now) end
+	if type(now) ~= "number" then now = nil end
 	local live = on() and codexLoaded()
 	local c = grind
 	if c.guide == guide and c.step == view.index and c.goal == goal.index and c.now == now and c.live == live and c.gen == grindGen then

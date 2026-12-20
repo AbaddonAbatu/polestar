@@ -60,6 +60,24 @@
 			"issue": 4934
 		},
 		{
+			"id": "4456-booty-bay-hearth",
+			"faction": "Horde",
+			"at": {
+				"quest": 608,
+				"goal": "accept",
+				"guide": "forever/horde/40-50/05-the-hinterlands"
+			},
+			"tip": "Continue south into Booty Bay. Oglethorpe Obnoticus has his workshop on the upper ring of the bay; Whiskey Slim and Crank Fizzlebub sit in the inn. If your Hearthstone is ready, consider setting your home here to save the swim back after killing the three captains.",
+			"note": "The pickup shares a stop with Whiskey Slim at the inn. Leave the bind optional because using the Hearthstone here can put it on cooldown for Camp Mojache.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#4456: gidi_ reported the long swim back to Booty Bay after the three captains on the Wild Shore."
+				}
+			],
+			"issue": 4456
+		},
+		{
 			"id": "booty-bay-innkeeper-floor",
 			"at": {
 				"goal": "sethome",
@@ -25420,6 +25438,28 @@
 			"note": "#6475: the guide opens by hearthing to Ironforge, flying to Thelsamar and riding through the Badlands to the Grimesilt Dig Site. yesdog96 already had Thorium Point's flight path and was still sent overland. Ironforge flies straight to Thorium Point, and the dig site is a short ride from there. The opening travel steps are for a character without that flight path only; one who has it goes to the Wooden Outhouse the way the travel planner finds.",
 			"source": { "kind": "in-game-check", "ref": "#6475: yesdog96's /polestar report, 15 flight paths known on the continent, the last one cut off after Thelsamar" },
 			"issue": 6475
+		},
+		{
+			"id": "6748-black-shield-venom-sacs-tip",
+			"faction": "Horde",
+			"at": {
+				"quest": 1322,
+				"goal": "objective",
+				"objective": 1
+			},
+			"tip": "Head west across the marsh to the northern woods by Brackenwall Village and loop the camps there: the Darkfang Spiders (35-36) and Darkfang Lurkers (36-37) both drop the sacs, clear of the higher Darkfang Creepers and Giant Darkfang Spiders further south.",
+			"note": "#6748: the tip sent players to one spot (42.7,13.9 to 42.9,14.2) for the Darkfang Spiders alone, which have two spawns in the zone; the step's loop now also passes the two nearest Darkfang Lurker camps (data/places.json, 6748-black-shield-venom-sacs).",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 1322 objective 1: sacs looted around 40.9,18.71 and 43.67,22.46 on map 1445 (6 players each); players' recordings also ticked the objective after Darkfang Lurker (4411) kills (#1985)"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6748 (jvlar, Tauren Druid 34): no spiders at the step's one spot, 42.90,14.20"
+				}
+			],
+			"issue": 6748
 		}
 	]
 }

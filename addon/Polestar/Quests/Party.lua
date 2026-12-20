@@ -857,13 +857,14 @@ end
 -- Who you are (Party.EncodeUnit takes it): level, whole XP percent, class
 -- and race ids, and your Polestar version.
 function Party.MyUnit()
-	local level = UnitLevel and UnitLevel("player")
-	local xp, top = UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player")
+	local readable = ns.Compat.Readable
+	local level = UnitLevel and readable(UnitLevel("player"))
+	local xp, top = UnitXP and readable(UnitXP("player")), UnitXPMax and readable(UnitXPMax("player"))
 	local class, race
-	if UnitClass then class = select(3, UnitClass("player")) end
-	if UnitRace then race = select(3, UnitRace("player")) end
-	return { level = level, xp = (xp and top and top > 0) and math.floor(xp * 100 / top) or 0, class = class, race = race,
-		version = ns.version }
+	if UnitClass then class = readable((select(3, UnitClass("player")))) end
+	if UnitRace then race = readable((select(3, UnitRace("player")))) end
+	local pct = (type(xp) == "number" and type(top) == "number" and top > 0) and math.floor(xp * 100 / top) or 0
+	return { level = level, xp = pct, class = class, race = race, version = ns.version }
 end
 
 local unitSent -- the "2U|" text the party last got from us
@@ -2004,23 +2005,24 @@ end
 -- (sent only), class and race file names ("WARRIOR", "NightElf"; the
 -- client's, else from the ids they sent).
 function Party.UnitInfo(unit, key)
+	local readable = ns.Compat.Readable
 	local m = key and (members[key] or (gone[key] and gone[key].m))
 	local u = m and m.unit
 	local level = u and u.level
 	if not level and unit and UnitLevel then
-		level = UnitLevel(unit)
+		level = readable(UnitLevel(unit))
 		if type(level) ~= "number" or level <= 0 then level = nil end
 	end
 	local class, race
-	if unit and UnitClass then class = select(2, UnitClass(unit)) end
+	if unit and UnitClass then class = readable((select(2, UnitClass(unit)))) end
 	if not class and u and u.class and GetClassInfo then
 		local _, file = GetClassInfo(u.class)
-		class = file
+		class = readable(file)
 	end
-	if unit and UnitRace then race = select(2, UnitRace(unit)) end
+	if unit and UnitRace then race = readable((select(2, UnitRace(unit)))) end
 	if not race and u and u.race and C_CreatureInfo and C_CreatureInfo.GetRaceInfo then
 		local info = C_CreatureInfo.GetRaceInfo(u.race)
-		race = info and info.clientFileString
+		race = info and readable(info.clientFileString)
 	end
 	return { level = level, xp = u and u.xp, class = class, race = race }
 end
