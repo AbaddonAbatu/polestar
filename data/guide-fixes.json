@@ -9112,7 +9112,7 @@
 				"quest": 3449,
 				"goal": "turnin"
 			},
-			"tip": "Swim to the small island off the southern tip of Azshara. If Pilot Xiggs Fuselighter isn't there, fire your Standard Issue Flare Gun to signal him, and wait for him to land.",
+			"tip": "Swim to the small island off the southern tip of Azshara. If Pilot Xiggs Fuselighter isn't there, fire your Standard Issue Flare Gun to signal him and wait for him to land; if you lost the flare gun, Xiggs Fuselighter in Ironforge gives another with Signal for Pickup.",
 			"note": "Review (0.3.6): the tip said Xiggs 'waits by the monument'. Quest text 3449 ('signaling Pilot Xiggs Fuselighter to pick them up'; completion: 'toss the flare gun') says he comes on the flare (fire the Standard Issue Flare Gun 10444 on the island, then wait for the pilot); no recording has met him. Worded so it holds either way: verify in game whether he stands there.",
 			"source": [
 				{
@@ -25402,6 +25402,31 @@
 				}
 			],
 			"issue": 6748
+		},
+		{
+			"id": "6869-azshara-ravencrest-flare-gun-use",
+			"faction": "Alliance",
+			"at": {
+				"quest": 3449,
+				"goal": "turnin"
+			},
+			"rows": {
+				"before": [
+					"use 10444 optional @77.8,91.5 map 1447"
+				]
+			},
+			"note": "#6869: turning in Arcane Runes (3449) to Pilot Xiggs Fuselighter on the island off southern Azshara requires firing the Standard Issue Flare Gun (10444) to summon him; offer the flare gun as an optional use row before the hand-in.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6869 (Zeriodasu, Human Hunter 53): arrived at Pilot Xiggs Fuselighter (map 1447 77.84,91.38 live) without a Flare Gun prompt or replacement note"
+				},
+				{
+					"kind": "client",
+					"ref": "quests.json 3449, 3451, and 3483; item 10444 (Standard Issue Flare Gun)"
+				}
+			],
+			"issue": 6869
 		}
 	]
 }
