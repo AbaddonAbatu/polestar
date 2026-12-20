@@ -403,7 +403,9 @@ fn follow_blizzard_retries_an_unreadable_change_on_landing_without_reviving_a_di
 		assert(#Polestar.Errors() == 0)
 	"#,
 	);
-	assert_eq!(out, vec![json!("Testshire 25, 75"), json!("Testshire 35, 75"), json!("Testshire 35, 75"), json!("New step"), json!("New step"), json!("New step")]);
+	assert_eq!(&out[0..2], &[json!("Testshire 25, 75"), json!("Testshire 35, 75")], "a replacement is read on landing");
+	assert_eq!(&out[2..4], &[json!("Testshire 35, 75"), json!("New step")], "a removal returns to the latest step");
+	assert_eq!(&out[4..6], &[json!("New step"), json!("New step")], "a guide choice wins over a delayed read");
 }
 
 #[test]
@@ -441,16 +443,14 @@ fn follow_blizzard_guide_choice_replaces_the_native_pin_and_later_ctrl_click_wor
 		emit({ label(), clears, pin.position.x })
 		N.ReleaseTarget()
 		stub.runTimers()
-		local x = pin.position:GetXY()
-		emit({ label(), N.IsOverride(), clears, N.bridges.OwnsPin(), x })
+		emit({ label(), N.IsOverride(), clears, N.bridges.OwnsPin(), pin.position.x })
 		-- Ctrl-clicking the same spot again after returning to the guide works.
 		update(9000, 0.25, 0.75)
 		emit({ label(), N.IsOverride() })
 		-- Changing step clears the followed pin and lets the new step publish its own.
 		nav.changeStep(2, { map = 9000, x = 70, y = 50, label = "Next step" })
 		stub.runTimers()
-		x = pin.position:GetXY()
-		emit({ label(), N.IsOverride(), clears, N.bridges.OwnsPin(), x })
+		emit({ label(), N.IsOverride(), clears, N.bridges.OwnsPin(), pin.position.x })
 		-- Clearing the waypoint also clears the followed native pin.
 		update(9000, 0.25, 0.75)
 		N.ClearTarget()
