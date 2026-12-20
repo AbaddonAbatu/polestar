@@ -844,10 +844,10 @@ test('PostClick ignores secret UnitExists("target") values cleanly', () => {
 		settle()
 		local b = assert(targetFor(rowFor("Kobold Vermin")), "missing mob overlay")
 		local SECRET, asked, notified = {}, false, 0
-		local origSecret, origExists = issecretvalue, UnitExists
-		issecretvalue = function(v)
+		local origIsSecret, origExists = Polestar.Compat.IsSecret, UnitExists
+		Polestar.Compat.IsSecret = function(v)
 			if rawequal(v, SECRET) then asked = true return true end
-			return origSecret and origSecret(v) or false
+			return origIsSecret and origIsSecret(v) or false
 		end
 		UnitExists = function(u) return u == "target" and SECRET or (origExists and origExists(u)) end
 		UIErrorsFrame = UIErrorsFrame or {}
@@ -856,7 +856,7 @@ test('PostClick ignores secret UnitExists("target") values cleanly', () => {
 		local ok, err = pcall(postClick, b, "LeftButton", false)
 		UIErrorsFrame.AddMessage = origAdd
 		UnitExists = origExists
-		issecretvalue = origSecret
+		Polestar.Compat.IsSecret = origIsSecret
 		emit({ ok = ok, err = err or false, asked = asked, notified = notified })`);
 	assert.deepEqual(out, { ok: true, err: false, asked: true, notified: 0 });
 });
