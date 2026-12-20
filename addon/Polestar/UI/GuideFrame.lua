@@ -2912,6 +2912,10 @@ GF.Part(function(GF)
 			GF.packBar.psExternal = ext
 			if ext then
 				W.SetChip(GF.packBar.Chip, ext.chip, "neutral")
+				if F and F.psBare then
+					GF.packBar.Chip.Bg:Hide()
+					W.Color(GF.packBar.Chip.Text, "text")
+				end
 				GF.packBar.Text:SetText(ext.kind == "community" and ext.title or L["Not an official Polestar route"])
 			else
 				GF.packBar:Hide()
@@ -4548,10 +4552,17 @@ GF.Part(function(GF)
 		local packBar = CreateFrame("Frame", nil, body)
 		packBar:SetHeight(22)
 		packBar:EnableMouse(true)
-		packBar.Bg = W.Fill(packBar, "chip", "BACKGROUND", -2)
+		packBar.Bg = packBar:CreateTexture(nil, "BACKGROUND")
+		packBar.Bg:SetTexture(Theme.Media("white"))
+		packBar.Bg:SetPoint("TOPLEFT", packBar, "TOPLEFT", 1, 0)
+		packBar.Bg:SetPoint("BOTTOMRIGHT", packBar, "BOTTOMRIGHT", -1, 0)
+		W.Painter(packBar.Bg, function(t)
+			local r, g, b = Theme.Color("textDim")
+			t:SetVertexColor(r, g, b, 0.07)
+		end)
 		packBar.Rule = W.Divider(packBar)
-		packBar.Rule:SetPoint("BOTTOMLEFT", packBar, "BOTTOMLEFT", 0, 0)
-		packBar.Rule:SetPoint("BOTTOMRIGHT", packBar, "BOTTOMRIGHT", 0, 0)
+		packBar.Rule:SetPoint("BOTTOMLEFT", packBar, "BOTTOMLEFT", 1, 0)
+		packBar.Rule:SetPoint("BOTTOMRIGHT", packBar, "BOTTOMRIGHT", -1, 0)
 		packBar.Chip = W.Chip(packBar, 0.78)
 		packBar.Chip:SetPoint("LEFT", packBar, "LEFT", PAD, 0)
 		texts[#texts + 1] = packBar.Chip.Text
@@ -4561,7 +4572,13 @@ GF.Part(function(GF)
 		packBar.Text:SetJustifyH("LEFT")
 		packBar.Text:SetWordWrap(false)
 		W.Painter(packBar, function(bar)
-			if bar.psExternal then W.SetChip(bar.Chip, bar.psExternal.chip, "neutral") end
+			if bar.psExternal then
+				W.SetChip(bar.Chip, bar.psExternal.chip, "neutral")
+				if F and F.psBare then
+					bar.Chip.Bg:Hide()
+					W.Color(bar.Chip.Text, "text")
+				end
+			end
 		end)
 		packBar:SetScript("OnEnter", function(self)
 			local ext = self.psExternal
