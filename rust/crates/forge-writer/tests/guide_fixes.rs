@@ -291,3 +291,37 @@ fn searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475
 	let gated: Vec<&str> = tree[GUIDE].split("\nstep ").filter(|s| s.lines().any(|l| l.trim() == "when !taxi \"Thorium Point\"")).map(|s| s.lines().next().unwrap()).collect();
 	assert_eq!(gated, ["To Ironforge", "Fly to Thelsamar", "Into Searing Gorge", "Searing Gorge"]);
 }
+
+#[test]
+fn dwarf_shamans_visit_the_spirit_stone_and_gozwins_camp_in_one_trip_4677() {
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4677).collect::<Vec<_>>() });
+	let seed = include_str!("../../../../forge/seed/guides/forever/alliance/dwarf-gnome/01-dun-morogh.guide");
+	let file = "forever/alliance/dwarf/01-dun-morogh.guide";
+	let gnome_file = "forever/alliance/gnome/01-dun-morogh.guide";
+	let gnome = seed.replace("dwarf-gnome/", "gnome/");
+	let mut tree = BTreeMap::from([(file.to_string(), seed.replace("dwarf-gnome/", "dwarf/")), (gnome_file.to_string(), gnome.clone())]);
+	let write = |tree: &mut BTreeMap<String, String>| {
+		apply(tree, &[file.into(), gnome_file.into()], &HashSet::from([97277, 94373, 94374, 94375]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None)
+	};
+	let rows = write(&mut tree);
+	assert_eq!(tree[gnome_file], gnome);
+	let out = tree[file].clone();
+	let mut rest = out.as_str();
+	for goal in
+		["collect 264356", "accept 97277", "turnin 94373", "accept 94374", "use 6635", "turnin 94374", "accept 94375", "collect 277976", "kill 269075", "turnin 97277", "turnin 94375", "turnin 282"]
+	{
+		rest = rest.split_once(goal).unwrap_or_else(|| panic!("missing or out of order: {goal}")).1;
+	}
+	assert!(rows.iter().all(|r| r.state == "applied"), "{rows:?}");
+	for step in out.split("\nstep ") {
+		if step.contains("turnin 94373") || step.contains("turnin 94375") || step.contains("use 6635") {
+			assert!(step.contains("\n  only Shaman\n"));
+		}
+		if step.contains("accept 97277") || step.contains("collect 277976") {
+			assert!(!step.contains("\n  only Shaman\n"));
+		}
+	}
+	write(&mut tree);
+	assert_eq!(tree[file], out);
+}

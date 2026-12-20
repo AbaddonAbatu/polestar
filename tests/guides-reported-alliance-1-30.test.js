@@ -151,6 +151,14 @@ for (const DUN_MOROGH of DUN_MOROGHS) test(`${DUN_MOROGH}: thmastin's report: Gr
 });
 
 
+// The writer test in guide_fixes.rs applies the split and checks the resulting trip before regeneration.
+test('Dwarf Shaman (#4677): the pendants and Grelin hand-in precede the combined trip from Anvilmar', { skip }, () => {
+	const list = goals(DWARF_DUN_MOROGH).filter(forClass('SHAMAN'));
+	const grund = at(list, 'Grund and Gozwin', is('accept', 97277));
+	assert.ok(at(list, 'Iceclaw Bear Pendants', (g) => g.t === 'collect' && g.item === 264356) < grund);
+	assert.ok(at(list, 'The Stolen Journal', is('turnin', 218)) < grund);
+});
+
 for (const DUN_MOROGH of DUN_MOROGHS) test(`${DUN_MOROGH}: thmastin's report: The Adventurer is taken from Thalos at the tunnel and turned in at Eric before The Great Outdoors`, { skip }, () => {
 	const list = goals(DUN_MOROGH);
 	const take = at(list, 'accept 96628 (The Adventurer)', is('accept', 96628));
