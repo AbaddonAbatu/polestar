@@ -1036,6 +1036,13 @@ local function questStep(q, from, isTarget, opts)
 				end
 				goals[#goals + 1] = spawnSpots(at(goal, s), npc and npc.spawns)
 			end
+		elseif o.type == "item" and o.id == 4304 and o.x and o.y
+			and ((q.id == 94974 and o.map == 1454) or (q.id == 94981 and o.map == 1453))
+			and not (ns.Materials and ns.Materials.SelfFound()) then
+			-- Key Ingredients (#5427): collect Thick Leather at the faction's recorded
+			-- auction house alongside the Iron Bars, not at a random chest or rare drop.
+			goals[#goals + 1] = at({ t = "collect", item = o.id, itemName = C.Name("item", o.id) or o.text or itemName(o.id),
+				quest = q.id, oi = oi, count = count, title = q.title }, o)
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
 			local s, source, spawns, dropper, spotId, spotKind = itemSpot(o.id, here, inside, direct, count)
