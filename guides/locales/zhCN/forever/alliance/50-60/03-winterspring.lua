@@ -64,8 +64,8 @@ return {
 	["From Theramore, ride west into the {zone:1413} and north up the coast to {area:392}."] = "从塞拉摩出发，向西骑入{zone:1413}，再沿海岸向北到{area:392}。",
 
 	-- Step 12: The Stone Circle
-	-- {quest:3444} The Stone Circle
-	["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 
 	-- Step 13: Islen Waterseer
 	-- {npc:5901} Islen Waterseer
@@ -1033,6 +1033,7 @@ return {
 	-- ["{npc:9861} and {npc:9860} guard {npc:9517} in {area:1770}'s deepest chamber, just past {npc:9518}.\nCareful: The three bosses fight as a group. Kill the nearby mobs first so you don't pull extra enemies."] = "{npc:9861}和{npc:9860}守着{npc:9517}，都在{area:1770}最深处的洞室，过了{npc:9518}就到。\n小心，三个首领会一起参战。先清掉附近的小怪，避免开打时引到额外的敌人。",
 	-- ["{npc:9861}, below ground"] = "{npc:9861}：在地下",
 	-- ["{object:175894}, inside"] = "{object:175894}：在屋内",
+	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
 	-- ["{quest:5085}: {npc:9298}, on this guide's {zone:1452} loop: keep it"] = "{quest:5085}先留着。稍后按本指南去找{npc:9298}，绕行{zone:1452}时会经过那里。",
 	-- ["{quest:5152}, in the {area:28}: keep it"] = "{quest:5152}，在{area:28}：保留它",
 	-- ["{quest:5152}, in the {zone:1422}: keep it"] = "{quest:5152}，在{zone:1422}：保留它",
