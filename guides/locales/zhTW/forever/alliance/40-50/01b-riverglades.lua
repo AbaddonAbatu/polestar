@@ -205,12 +205,12 @@ return {
 	["{npc:263380}, the elite, hunts along the river between {area:16725} and {area:16729}, on your way north."] = "精英{npc:263380}在{area:16725}和{area:16729}之間沿河獵食，就在你北上的路上。",
 
 	-- Step 41: Sunnyglade
-	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:259158} Fuzzle · {npc:256831} Apprentice Claire · {npc:258697} Farmer Elbrim
-	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "",
-	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
-	["{npc:259158}: {quest:94961}, in his cage"] = "",
+	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:258697} Farmer Elbrim · {npc:256831} Apprentice Claire · {npc:259158} Fuzzle
+	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. Stop at {npc:258697}'s farm on the north-eastern edge first, then drop into {npc:256831}'s cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab {npc:259158} from his cage on the way into the cultists."] = "",
 	["the way in: she is below the town"] = "入口：她在城鎮下方",
 	["Claire's cave"] = "克萊兒的洞穴",
+	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
+	["{npc:259158}: {quest:94961}, in his cage"] = "",
 
 	-- Step 42: The Twilight cult
 	["The Twilight cult"] = "暮光教派",
@@ -407,9 +407,10 @@ return {
 	-- Step 73: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "腐肉蘑菇",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	-- was: ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "從北邊的船往西爬上山脊：腐肉蘑菇長在岩石間，靠近暮光食人魔的營地。山脊上的成年白牙象也會掉內臟。"
-	["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "",
+	["North-west up the ridge from the port: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 74: Bolder'ok
 	-- {area:16726} Bolder'ok · {npc:259057} Dunston Willis
