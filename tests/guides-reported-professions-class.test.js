@@ -1708,3 +1708,27 @@ test('#6874: Dungeon Set 2 points each Dire Maul goal at its wing\'s portal, not
 		}
 	}
 });
+
+// Follow-up to #6598 / #7016 / #7019: every return visit to Bodley's ghost in all nine Dungeon Set 2 guides offers
+// the Extra-Dimensional Ghost Revealer (22115) before turning in, matching the initial Bodley step and Anthion's steps.
+test('Dungeon Set 2 (#7016, #7019): every Bodley visit offers the Ghost Revealer before turn-in', () => {
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const name = path.relative(OFFICIAL_DIR, file);
+		const bodleySteps = ast.steps.filter((s) => /^Bodley\b/.test(s.title || ''));
+		assert.equal(bodleySteps.length, 8, `${name}: eight Bodley steps`);
+		for (const step of bodleySteps) {
+			const revealIdx = step.goals.findIndex((g) => g.verb === 'use' && g.item === 22115);
+			const turninIdx = step.goals.findIndex((g) => g.verb === 'turnin');
+			assert.ok(revealIdx >= 0 && turninIdx > revealIdx, `${name} (${step.title}): use 22115 before turnin`);
+			const reveal = step.goals[revealIdx];
+			assert.equal(reveal.optional, true, `${name} (${step.title}): use 22115 is optional`);
+			assert.deepEqual([reveal.coordMap, reveal.x, reveal.y], [1428, 32.2, 25.8], `${name} (${step.title}): at Bodley's ledge`);
+		}
+	}
+});

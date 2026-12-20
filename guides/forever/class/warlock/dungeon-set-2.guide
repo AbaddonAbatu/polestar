@@ -377,6 +377,7 @@ step Bodley: Components of Importance
   tip Bodley's next task depends on your class: the piece the summoning brazier needs.
   level 60
   collect 22014 quest 8961.4 @32.2,25.8  -- Hallowed Brazier
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8961
 
 step Components of Importance
@@ -395,6 +396,7 @@ step Components of Importance: Starbreeze Village Relic
 step Bodley: The Left Piece of Lord Valthalak's Amulet
   when group 8963
   zone Burning Steppes
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8963
 
 step The Left Piece of Lord Valthalak's Amulet
@@ -416,6 +418,7 @@ step The Left Piece of Lord Valthalak's Amulet: Isalien
 step Bodley: I See Alcaz Island In Your Future...
   when group 8967
   zone Burning Steppes
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8967
 
 step I See Alcaz Island In Your Future...
@@ -434,6 +437,7 @@ step Bloodkelp
 step Bodley: More Components of Importance
   when group 8970
   zone Burning Steppes
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8970
 
 step More Components of Importance
@@ -452,6 +456,7 @@ step More Components of Importance: Soul Ashes of the Banished
 step Bodley: The Right Piece of Lord Valthalak's Amulet
   when group 8988
   zone Burning Steppes
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8988
 
 step The Right Piece of Lord Valthalak's Amulet
@@ -475,6 +480,7 @@ step The Right Piece of Lord Valthalak's Amulet: Kormok
 step Bodley: Final Preparations
   when group 8992
   zone Burning Steppes
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8992
 
 step Final Preparations
@@ -509,6 +515,7 @@ step Bodley: Back to the Beginning
   when group 8995
   zone Burning Steppes
   tip Hand Bodley the Brazier of Beckoning.
+  use 22115 optional @32.2,25.8 map 1428
   turnin 8996
   accept 8997 only Alliance
   accept 8998 only Horde
