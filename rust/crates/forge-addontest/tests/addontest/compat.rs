@@ -585,12 +585,18 @@ fn faction_standing_area_exploration_and_achievements_read_the_client() {
 		w.achievements[9001].criteria[2].completed = true -- event criterion: 0/0, completed
 		emit({ rep = { C.GetFactionStanding(72) }, unknown = { C.GetFactionStanding(1) },
 			inside = C.IsAreaExploredAt(1429, 42, 64), outside = C.IsAreaExploredAt(1429, 20, 20),
+			matchId = C.IsAreaExploredAt(1429, 42, 64, 87), wrongId = C.IsAreaExploredAt(1429, 42, 64, 99),
+			matchSet = C.IsAreaExploredAt(1429, 42, 64, { [87] = true }), wrongSet = C.IsAreaExploredAt(1429, 42, 64, { [99] = true }),
 			ach = C.GetAchievement(9001), none = C.GetAchievement(1) == nil })
 	"#);
 	assert_eq!(out["rep"], json!([6, 4500, 3000, 9000, "Stormwind"]));
 	assert_eq!(out["unknown"], json!({}));
 	assert_eq!(out["inside"], true);
 	assert_eq!(out["outside"], false);
+	assert_eq!(out["matchId"], true);
+	assert_eq!(out["wrongId"], false);
+	assert_eq!(out["matchSet"], true);
+	assert_eq!(out["wrongSet"], false);
 	assert_eq!(
 		out["ach"],
 		json!({
@@ -901,5 +907,39 @@ fn an_objective_label_without_a_colon_leaves_its_count_to_the_guide_window() {
 	assert_eq!(
 		out,
 		json!(["Explora a conciencia el Poblado Peloescarcha", "Explora a conciencia el Poblado Peloescarcha", "Rebanacabezas Peloescarcha", "", "Read page 2/5 of the journal", "Find model X2/5"])
+	);
+}
+
+#[test]
+fn get_zone_text_and_bind_location_ignore_secret_values() {
+	let out = run(r#"
+		local SECRET = {}
+		local origSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) or false end
+		local zone, real, sub, bind = SECRET, SECRET, SECRET, SECRET
+		function GetZoneText() return zone end
+		function GetRealZoneText() return real end
+		function GetSubZoneText() return sub end
+		function GetBindLocation() return bind end
+		local z1, s1 = C.GetZoneText()
+		local b1 = C.GetBindLocation()
+		real = "Elwynn Forest"
+		local z2, s2 = C.GetZoneText()
+		zone, sub, bind = "Goldshire Inn", "Lion's Pride Inn", "Goldshire"
+		local z3, s3 = C.GetZoneText()
+		local b3 = C.GetBindLocation()
+		emit({
+			none = { z1 == nil, s1 == nil, b1 == nil },
+			fallback = { z2, s2 == nil },
+			readable = { z3, s3, b3 },
+		})
+	"#);
+	assert_eq!(
+		out,
+		json!({
+			"none": [true, true, true],
+			"fallback": ["Elwynn Forest", true],
+			"readable": ["Goldshire Inn", "Lion's Pride Inn", "Goldshire"],
+		})
 	);
 }

@@ -25,7 +25,7 @@ one into the other. The addons:
 
 | Addon | What it holds | Built by (`node tools/polestar.js …`) | In git | Ships |
 |---|---|---|---|---|
-| `Polestar` (`addon/Polestar/`) | The addon: engine, navigation, quests, gear, maps, quality of life, Lookup, Dungeons, Rares, Group Finder (`GroupFinder/`, folded in from its old `Polestar_GroupFinder` folder) and every window; also, each its own addon before 0.4.3 (#3507): the Skin API's checks for a skin or colour scheme from another addon (`Theme/SkinCheck.lua`: its fields, colours, legibility, variants, preset, `docs/skins/reference.md`), the game looks (WoW Forever, Blizzard, Classic: their kits, art tables and painters, `Theme/Looks/GameSkins.lua`, `GameArt.lua`; their own waypoint arrow and map pin medallion in the client's art, `Parts.lua`) and Hearth's painters (`Hearth.lua`), the guide window's tab styles past the strip above the step bar (`UI/TabStyles/`: the title switcher, the top edge's and the left side's icon tabs, the switcher's menu rows, `W.MenuRows`) and Polestar's experimental pack (`Experimental/`, below) | hand-written, plus a few generated data files | yes | yes |
+| `Polestar` (`addon/Polestar/`) | The addon: engine, navigation, quests, gear, maps, quality of life, Lookup, Dungeons, Rares, Group Finder (`GroupFinder/`, folded in from its old `Polestar_GroupFinder` folder) and every window; also, each its own addon before 0.4.3 (#3507): the Skin API's checks for a skin or colour scheme from another addon (`Theme/SkinCheck.lua`: its fields, colours, legibility, variants, preset, `docs/skins/reference.md`), the game looks (WoW Forever, Blizzard, Classic: their kits, art tables and painters, `Theme/Looks/GameSkins.lua`, `GameArt.lua`; their own waypoint arrow and map pin medallion in the client's art, `Parts.lua`) and Hearth's painters (`Hearth.lua`), the guide window's tab styles past the strip above the step bar (`UI/TabStyles/`: the title switcher, the top edge's and the left and right sides' icon tabs, the switcher's menu rows, `W.MenuRows`) and Polestar's experimental pack (`Experimental/`, below) | hand-written, plus a few generated data files | yes | yes |
 | `Polestar_Guides` (`addon/Polestar_Guides/`, with `Polestar_Guides_Alliance` and `Polestar_Guides_Horde`) | Polestar's own pack (pack id `guides`): the factionless guides, and each faction's in a part loaded on demand, the player's faction's with the pack (PACK_FORMAT, "Format 8"); each faction part also carries its races' guides and baked legs (`Guides_<Race>.lua`, `Legs_<Race>.lua`, each returning at once unless `Polestar.IsPlayerRace` names the player's race; their own `Polestar_Guides_<Race>` parts before 0.4.3) | `compile`, from `guides/` | yes (generated) | yes |
 | Polestar Experimental (`addon/Polestar/Experimental/`, inside `Polestar` since 0.4.3) | Polestar's experimental pack (pack id `polestar-experimental`): guides for Forever's new zones in testing (alpha), none at the moment (Mount Hyjal joined both routes in 0.4.3); `Polestar.toc` lists its `Pack.lua`, `MapFrames.lua` and `Guides.lua`, whose guides `Polestar.DeferGuides` holds until the pack is shown (out of combat) unless the player switches it off (`behavior.experimentalGuides`, Options > Guide > Show experimental guides, on by default; before 0.4.0 it was off until switched on under Community guides), listed with our guides with an Experimental chip, never suggested, picked or put in a route; the experimental index of the guides our route choices offer is in Polestar_Guides (PACK_FORMAT, "Polestar's own extra packs") | `forge guide compile experimental` and `forge release pack`, from `experimental/` | yes (generated) | yes |
 | community addons | Addons by other authors (`X-Polestar-Pack` in their TOC; `docs/PACKS.md`, `docs/PACK_FORMAT.md`) | the same compiler, from their own repositories | in their own repositories | by their authors |
@@ -3283,7 +3283,9 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   starting zone" with where to make their own way to and that the class
   trainer may be elsewhere, in place of the live step, with no waypoint; it
   is part of the step signature, so arriving re-renders the window and lifts
-  it, and once a quest of it is taken it does not come back. In such a guide
+  it. Only quests with a goal in the starting zone count as quest progress
+  here. Taking Humble Beginnings in Stormwind does not show that a Gnome
+  reached Zephras Isle (#5340). In such a guide
   a goal whose quest the character can never take (the quest database's race,
   class or faction: the Human class letters for a Night Elf Warrior, the Night
   Elf druids' Body and Heart for a Skyborne druid) does not apply, like
@@ -10255,22 +10257,24 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   window's finished card then reads "No quests to lead to", the guide turning
   it off goes back to on its line, with Turn off Free mode and Choose a guide.
 - **The pick rule** (`free.pick`, `Order.lua`: its numbers in one table each,
-  `Order.EFFORT`, `Order.NEAR`, `Order.HOLD`, `Order.BALANCED`). Each quest's
+  `Order.EFFORT`, `Order.HOLD`, `Order.BALANCED`). Each quest's
   next place: the hand-in when ready, else its open objective nearest in a
   straight line; its travel is the walking planner's (`Nav.EstimateTravel`,
-  budgeted; else the straight line). Tiers first: at the player's level on
-  this continent; then a quest 3+ levels above or with an elite target; then
-  another continent or nowhere placed; then a dungeon's, a raid's or a
-  group's quest still to do that may not come first now. Such a quest (the
+  unbudgeted; else the straight line). In **Balanced** and **Most XP a minute**,
+  tiers come first: placed quests on this continent (including higher-level
+  and elite quests); then another continent or nowhere placed; then a
+  dungeon's, a raid's or a group's quest still to do only when the player
+  opted into Only first in a group. Such a quest (the
   Codex's `kind` "dungeon", "raid" or "group-elite"; else one of a dungeon's
   own quests by the Dungeons mark, as Mother's Milk is Blackrock Spire's; else
   an objective on an elite, a boss or an instance's creature) says so before
   its step's note and on the page's why line ("Dungeon: Blackrock Spire",
-  "Raid: …", "Needs a group"). With `free.group` "party" (Only first in a
-  group, the default) it takes its place like any other only while a party
+  "Raid: …", "Needs a group"). With `free.group` "normal" (Order normally, the
+  default) it takes its place like any other; with "party" (Only first in a
+  group) it takes its place in Balanced and Most XP only while a party
   member running Polestar has it too (party sync's members; one without
   Polestar is not known to have it, so a group forming or ending moves
-  nothing else); with "normal" (Order normally) always; pinned, first. Its
+  nothing else); pinned, first. Its
   hand-in is anyone's. The work left: 15 s, then each count
   left of an open line at the seconds players' recordings show one takes at
   the player's level (a kill 23 s at levels 1-9 up to 48 s at 50-60, an item
@@ -10288,9 +10292,9 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   and the agave around the player). Each stop scores the better of itself and
   itself with the best next stop from its place; after the first, each next
   quest scores from the last one's place, tier by tier.
-  **Nearest first**: the travel less 10 s for each other quest's place within
-  150 yd (at most 3) and 6 s for a hand-in; after the first, each next quest
-  is the nearest to the last one's place, tier by tier. **Most XP a minute**:
+  **Nearest first**: always strictly by nearest travel time (placed quests
+  before unplaced; no level, group or continent tiers); after the first, each
+  next quest is the nearest to the last one's place. **Most XP a minute**:
   XP times 60 over the travel and the work left. **At the level cap**
   (`Free.Maxed`: the player at `Levels.MAX_LEVEL`) XP is worth nothing, so a
   quest's gain (Order.lua's `gain`, its XP below the cap) is what its rewards
@@ -10401,9 +10405,9 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   goes back to); with no guide
   open, the empty card's "Or follow your own quests: Free mode".
   Starting Free mode shows no banner: its tab and the step's "Why first:" line
-  say it. Free mode's tab and, in Atlas, the window's header glyph are the
-  running figure (`icon-freemode`, `UI.GuideGlyph`); the hand-in route's tab
-  wears the "?" (`icon-turnin`). A quest line's right-click has Pin to the top
+  say it. Free mode's tab wears the running figure (`icon-freemode`,
+  `UI.GuideGlyph`), the hand-in route's tab the "?" (`icon-turnin`); the
+  window's header keeps the Polestar emblem for every guide. A quest line's right-click has Pin to the top
   / Unpin and Leave out of Free mode in place of Skip this quest. Settings:
   Questing > Quests > Free mode (Open, which shows the section's Main page;
   `free.pick`, `free.hints`, `free.details`) and Questing > Group > Group
@@ -11466,7 +11470,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   are files of their own, loaded right after it (`UI/UI.xml`):
   `GuideFrameTabs.lua` (the tab strip), `GuideFrameTabStyles.lua` (the
   style in use of `guideWindow.tabStyle`; the other styles, the title
-  switcher, the top edge's and the left side's icon tabs, live in
+  switcher, the top edge's and the left and right sides' icon tabs, live in
   `UI/TabStyles/`, loaded after it, a part of the window,
   `GF.Part`, that joins the live window and every copy as it loads),
   `GuideFrameBanner.lua` (the

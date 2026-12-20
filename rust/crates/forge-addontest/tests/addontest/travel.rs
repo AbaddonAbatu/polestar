@@ -2076,3 +2076,31 @@ fn eastern_ashenvale_flies_via_talrendis_point_to_astranaar_instead_of_running_a
 	let route = out["route"].as_str().unwrap_or("");
 	assert!(route.contains("fly>64>28"), "must fly Talrendis Point -> Astranaar instead of running across Ashenvale: {out}");
 }
+
+#[test]
+fn travel_mirror_guards_secret_unit_name_and_realm() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		before: format!(
+			"{GUID}\n{}",
+			r#"
+local SECRET = {}
+local origSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) or false end
+function UnitName() return SECRET end
+function GetRealmName() return SECRET end"#
+		),
+		addons: vec![nav()],
+		login: true,
+		script: r#"
+local N = Polestar.Nav
+Polestar.CharState().flags.taxi[1] = true
+local ok = pcall(N.travel.Mirror)
+local m = PolestarFlightsDB and PolestarFlightsDB[stub.guid]
+emit({ ok = ok, mirrored = m ~= nil and m.known[1] == true })"#
+			.into(),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out, json!({ "ok": true, "mirrored": true }));
+}

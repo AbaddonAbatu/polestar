@@ -63,7 +63,7 @@ return {
 	-- {npc:8587} Jediga
 	["{npc:8587}: Payments"] = "{npc:8587}：交付报酬",
 	-- {npc:8659} Jes'rimon · {npc:8587} Jediga · {area:1237} Valormok · {npc:8578} Magus Rimtori · {area:1220} Thalassian Base Camp · {zone:1448} Felwood
-	["Hand Magatha's and {npc:8659}'s payments back to {npc:8587} in {area:1237}, then finish {npc:8578} east at {area:1220} before riding west into {zone:1448}."] = "",
+	["Hand Magatha's and {npc:8659}'s payments back to {npc:8587} in {area:1237}, then finish {npc:8578} east at {area:1220} before riding west into {zone:1448}."] = "回到{area:1237}，把玛加萨和{npc:8659}的报酬交给{npc:8587}，再向东去{area:1220}击杀{npc:8578}，然后向西骑往{zone:1448}。",
 	-- {npc:8587} Jediga
 	["{npc:8587}: Magatha's Payment"] = "{npc:8587}：交还“玛加萨的报酬”",
 	-- {npc:8587} Jediga · {npc:8659} Jes'rimon
@@ -77,7 +77,7 @@ return {
 
 	-- Step 14: Ag'tor Bloodfist
 	-- {area:1237} Valormok · {zone:1448} Felwood
-	["Ride west back to {area:1237} to turn in Rimtori's head, then ride west into {zone:1448}."] = "",
+	["Ride west back to {area:1237} to turn in Rimtori's head, then ride west into {zone:1448}."] = "向西骑回{area:1237}，交还雷姆托里的头颅，再继续向西骑往{zone:1448}。",
 
 	-- Step 15: Ag'tor Bloodfist: Revenge Exacted
 	-- {npc:8576} Ag'tor Bloodfist · {quest:91531} Revenge Exacted · {npc:4485} Belgrom Rockmaul · {zone:1454} Orgrimmar
@@ -109,7 +109,7 @@ return {
 	-- Step 20: Dreka'Sur
 	-- {area:1997} Bloodvenom Post · {npc:9464} Overlord Ror · {npc:9620} Dreka'Sur · {area:493} Moonglade · {zone:1452} Winterspring
 	-- was: ["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing through {area:1769} to {area:493} and {zone:1452}."] = "向北经过{area:1997}时，先把{npc:9464}的爪子交给{npc:9620}，再继续穿过{area:1769}，前往{area:493}和{zone:1452}。"
-	["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing to {area:493} and {zone:1452}."] = "",
+	["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing to {area:493} and {zone:1452}."] = "向北骑过{area:1997}，把{npc:9464}的獠牙交给{npc:9620}，再继续前往{area:493}和{zone:1452}。",
 	-- {npc:9620} Dreka'Sur · {npc:9464} Overlord Ror
 	["{npc:9620}: {npc:9464}'s tusks"] = "找{npc:9620}交付{npc:9464}的爪子",
 
@@ -117,7 +117,7 @@ return {
 	-- {area:493} Moonglade
 	["Fly to {area:493}"] = "飞往{area:493}",
 	-- {area:493} Moonglade · {area:1997} Bloodvenom Post · {zone:1448} Felwood · {area:1769} Timbermaw Hold
-	["You have the {area:493} flight path: fly straight north from {area:1997} instead of riding back up {zone:1448} through {area:1769}."] = "",
+	["You have the {area:493} flight path: fly straight north from {area:1997} instead of riding back up {zone:1448} through {area:1769}."] = "你已经开通了{area:493}的飞行点。从{area:1997}直接往北飞，省得再沿{zone:1448}向北骑，穿过{area:1769}。",
 
 	-- Step 23: Rabine Saturna
 	-- {area:493} Moonglade · {area:1769} Timbermaw Hold · {npc:11801} Rabine Saturna · {area:2361} Nighthaven · {quest:5527} A Reliquary of Purity · {area:2577} Dire Maul · {zone:2482} Mount Hyjal
@@ -137,7 +137,7 @@ return {
 
 	-- Step 28: Donova Snowden
 	-- {zone:1452} Winterspring · {area:2246} Frostfire Hot Springs · {npc:9298} Donova Snowden · {zone:1451} Silithus
-	["From the tunnel's {zone:1452} exit, ride south to {area:2246}. Leave Meet at the Grave for your return to {npc:9298} right before {zone:1451}."] = "",
+	["From the tunnel's {zone:1452} exit, ride south to {area:2246}. Leave Meet at the Grave for your return to {npc:9298} right before {zone:1451}."] = "从隧道的{zone:1452}出口向南骑到{area:2246}。“墓地相见”留到去{zone:1451}之前回去找{npc:9298}时再接。",
 
 	-- Step 29: Frostfire Hot Springs: kill these as you meet them
 	-- {area:2246} Frostfire Hot Springs
@@ -165,7 +165,7 @@ return {
 
 	-- Step 33: Gorn One Eye
 	-- {area:1769} Timbermaw Hold · {npc:11555} Gorn One Eye · {quest:87346} Chieftain Bloodmaw · {zone:1448} Felwood
-	["Inside {area:1769}, hand Rageroar's letter to {npc:11555} and take {quest:87346}, right outside the {zone:1448} tunnel mouth."] = "",
+	["Inside {area:1769}, hand Rageroar's letter to {npc:11555} and take {quest:87346}, right outside the {zone:1448} tunnel mouth."] = "在{area:1769}里把拉格罗尔的信交给{npc:11555}，接下“{quest:87346}”。目标就在隧道通往{zone:1448}的洞口外。",
 
 	-- Step 34: Gorn One Eye: Chieftain Bloodmaw
 	-- {npc:11555} Gorn One Eye
@@ -173,11 +173,11 @@ return {
 
 	-- Step 35: Chieftain Bloodmaw
 	-- {npc:9462} Chieftain Bloodmaw · {area:1762} Felpaw Village · {zone:1448} Felwood
-	["{npc:9462} (55-56) stands just north of {area:1762} right outside the {zone:1448} tunnel mouth."] = "",
+	["{npc:9462} (55-56) stands just north of {area:1762} right outside the {zone:1448} tunnel mouth."] = "{npc:9462}（55-56级）就在隧道通往{zone:1448}的洞口外，{area:1762}北边不远处。",
 
 	-- Step 36: Timbermaw Hold
 	-- {area:1769} Timbermaw Hold · {npc:9298} Donova Snowden
-	["Step back into {area:1769} to hand Gorn One Eye Bloodmaw's head before crossing east to {npc:9298}."] = "",
+	["Step back into {area:1769} to hand Gorn One Eye Bloodmaw's head before crossing east to {npc:9298}."] = "回到{area:1769}，把血喉酋长的钉锤“血喉粉碎者”交给独眼高恩，再向东去找{npc:9298}。",
 	-- {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
 	["{npc:11555}, inside {area:1769}"] = "{npc:11555}，在{area:1769}内",
 
@@ -300,7 +300,7 @@ return {
 
 	-- Step 62: Krom'Grul
 	-- {quest:3822} Krom'Grul · {quest:3821} Dreadmaul Rock
-	["{quest:3822} (54) walks the caves and mine tunnels of {quest:3821}, not the hill above them: go in at the cave mouth on its north side. If he isn't home, clear the ogres around the entrances until he comes back."] = "{quest:3822}（54级）在{quest:3821}的洞穴和矿道里来回走动，别在上面的山坡上找。从北侧洞口进去。如果没见到他，就先清掉各个洞口附近的食人魔，等他回来。",
+	["{quest:3822} (54) walks the caves and mine tunnels of {quest:3821}, not the hill above them: enter through the north-east cave mouth (82.7, 38.9) or the south-west mouth (75.5, 48.0), which lead into the same tunnels. If he isn't home, clear the ogres around the entrances until he comes back."] = "{quest:3822}（54级）在{quest:3821}的洞穴和矿道里走动，别到山顶去找。从东北洞口（82.7,38.9）或西南洞口（75.5,48.0）进去都能到达同一片矿道。如果没找到他，就先清理洞口附近的食人魔，等他回来。",
 	-- {quest:3821} Dreadmaul Rock
 	["{quest:3821} cave"] = "{quest:3821}洞穴",
 
@@ -448,7 +448,7 @@ return {
 
 	-- Step 96: Oran Snakewrithe
 	-- {quest:2782} Rin'ji's Secret · {zone:1425} Hinterlands · {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter
-	["Only if you still carry {quest:2782} from the {zone:1425}: {npc:7825} stands in the {object:36082}."] = "",
+	["Only if you still carry {quest:2782} from the {zone:1425}: {npc:7825} stands in the {object:36082}."] = "如果任务日志里还有{zone:1425}的“{quest:2782}”，就去{object:36082}找{npc:7825}。",
 
 	-- Step 97: Oran Snakewrithe
 	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {zone:1425} Hinterlands
@@ -637,6 +637,7 @@ return {
 	-- ["{npc:8587}: the tome goes to {npc:3326} in {zone:1454}"] = "{npc:8587}：宝典要交给{zone:1454}的{npc:3326}",
 	-- ["{npc:8659}, the {object:172960}"] = "{npc:8659}，在{object:172960}",
 	-- ["{npc:9462} (55-56) stands just north of {area:1762} outside the tunnel."] = "{npc:9462}（55-56级）在隧道外，就站在{area:1762}北边不远处。",
+	-- ["{quest:3822} (54) walks the caves and mine tunnels of {quest:3821}, not the hill above them: go in at the cave mouth on its north side. If he isn't home, clear the ogres around the entrances until he comes back."] = "{quest:3822}（54级）在{quest:3821}的洞穴和矿道里来回走动，别在上面的山坡上找。从北侧洞口进去。如果没见到他，就先清掉各个洞口附近的食人魔，等他回来。",
 	-- ["{quest:5050} goes back to {npc:10778} in the {area:28}: keep it."] = "{quest:5050}要交还给{area:28}的{npc:10778}：留着它。",
 	-- ["{quest:5050} goes back to {npc:10778} in the {zone:1422}: keep it."] = "{quest:5050}要交还给{zone:1422}的{npc:10778}：留着它。",
 	-- ["{quest:91538}: for {npc:8587} in {area:1237}"] = "{quest:91538}：交给{area:1237}的{npc:8587}",

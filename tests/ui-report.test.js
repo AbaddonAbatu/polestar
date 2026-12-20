@@ -26,6 +26,86 @@ function run(script, before = '') {
 
 const lineWith = (text, needle) => text.split('\n').find((l) => l.includes(needle));
 
+test('the report captures the visible reward ranking without reading gear again or taking a reward (#6850)', () => {
+	const [out] = runAddon({
+		stubs: ['stub_qol.lua'],
+		addons: [{ name: 'Polestar', files: [...FILES, 'QoL/QoL.xml'] }],
+		login: true,
+		script: `
+			local q, ns = stub.qol, Polestar
+			local enabled, available, gain, pending = false, false, nil, false
+			local reads = 0
+			local sellPrice = ns.QoL.Client.SellPrice
+			ns.QoL.Client.SellPrice = function(item) reads = reads + 1; return sellPrice(item) end
+			ns.Gear = {
+				IsEnabled = function() return enabled end,
+				CanScore = function() return available end,
+				IsUpgrade = function() reads = reads + 1; return (gain or 0) >= 1, gain end,
+				CompareToEquipped = function() return { usable = gain ~= nil or pending, pending = pending } end,
+			}
+			local function report()
+				local R = ns.UI.Report
+				local before, actions = reads, #q.calls
+				local details = R.Details()
+				assert(reads == before and #q.calls == actions)
+				return R.Text("Wrong reward", details), R.IssueURL("Wrong reward", details)
+			end
+			local function refresh()
+				q.questComplete()
+				stub.advance(0.01)
+			end
+			local res = { none = report() }
+			q.choices = { { id = 11 }, { id = 12 } }
+			q.items[11], q.items[12] = { price = 3, name = "Private item" }, { price = 5 }
+			refresh()
+			res.off = report()
+			enabled = true
+			refresh()
+			res.unavailable = report()
+			available, pending = true, true
+			refresh()
+			res.pending = report()
+			pending = false
+			refresh()
+			res.noGain = report()
+			gain = 0.5
+			refresh()
+			res.below = report()
+			gain = 10
+			refresh()
+			res.upgrade, res.url = report()
+			local R = ns.UI.Report
+			local max = R.TEXT_MAX
+			R.TEXT_MAX = 250
+			res.tight = report()
+			R.TEXT_MAX = max
+			QuestInfoRewardsFrame:Hide()
+			res.closed = report()
+			QuestInfoRewardsFrame:Show()
+			q.questID = 2
+			res.newQuest = report()
+			ns.SetLiteMode(true)
+			res.lite = report()
+			emit(res)
+		`,
+	}).emitted;
+	const reward = (text) => lineWith(text, 'Reward pick:');
+	assert.equal(reward(out.none), undefined);
+	assert.equal(reward(out.off), 'Reward pick: vendor price · gear advice off');
+	assert.equal(reward(out.unavailable), 'Reward pick: vendor price · gear scoring unavailable');
+	assert.equal(reward(out.pending), 'Reward pick: item data pending');
+	assert.equal(reward(out.noGain), 'Reward pick: vendor price · no gear gain available');
+	assert.equal(reward(out.below), 'Reward pick: vendor price · no eligible upgrade');
+	assert.equal(reward(out.upgrade), 'Reward pick: upgrade · gain meets threshold');
+	assert.match(new URL(out.url).searchParams.get('steps'), /Reward pick: upgrade · gain meets threshold/);
+	assert.ok([...out.tight].length <= 250, out.tight);
+	assert.equal(reward(out.tight), undefined, 'the reward line gives way when the report is full');
+	assert.doesNotMatch(Object.values(out).join('\n'), /Private item/);
+	assert.equal(reward(out.closed), undefined);
+	assert.equal(reward(out.newQuest), 'Reward pick: not evaluated');
+	assert.equal(reward(out.lite), undefined);
+});
+
 test('a service waypoint reports its trip NPC id without attributing it to a plain waypoint', () => {
 	const [service, manual] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
@@ -771,7 +851,7 @@ test('the report names the other addons that are loaded; "Open on GitHub" gives 
 	assert.equal(out.step.title, 'Open on GitHub');
 	assert.equal(out.step.focus, true, 'the link is selected for Ctrl+C');
 	const url = new URL(out.step.url);
-	assert.equal(url.origin + url.pathname, 'https://github.com/fitzforge/polestar/issues/new');
+	assert.equal(url.origin + url.pathname, 'https://github.com/Polestar-Guides/polestar/issues/new');
 	const q = Object.fromEntries(url.searchParams);
 	assert.deepEqual(Object.keys(q).sort(), ['addons', 'steps', 'template', 'title', 'version'], 'only the Bug report form\'s fields');
 	assert.equal(q.template, 'bug-report.yml', 'a step on screen, no spot marked: a bug report');
@@ -1594,4 +1674,32 @@ test('the description\'s OnTextChanged repeated every frame with nothing typed l
 	assert.equal(out.placeholder, true, 'nothing typed');
 	for (const f of out.frames) assert.deepEqual(f, out.frames[0], `the window, the note and the button stay where they are: ${JSON.stringify(out.frames)}`);
 	assert.ok(out.layouts <= 1, `laid out at most once over 10 frames (${out.layouts})`);
+});
+
+// #6672: after moving the repository to the Polestar-Guides org, GitHub rejects pre-filled
+// /issues/new links under fitzforge/polestar with "Whoops, something went wrong!".
+test('GitHub report, release, and addon website links point to Polestar-Guides/polestar (#6672)', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		UI.ShowReport()
+		emit({ url = UI.Report.IssueURL("stuck on step", PolestarReport.details) })`);
+	assert.ok(out.url.startsWith('https://github.com/Polestar-Guides/polestar/issues/new?'), out.url);
+	const fs = require('node:fs');
+	const path = require('node:path');
+	const root = path.join(__dirname, '..', 'addon');
+	const stale = [];
+	const walk = (dir) => {
+		for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+			const full = path.join(dir, ent.name);
+			if (ent.isDirectory()) walk(full);
+			else if (/\.(lua|toc)$/.test(ent.name)) {
+				const rel = path.relative(root, full);
+				if (rel === path.join('Polestar_Nav', 'Polestar_Nav.toc')) continue; // checksum-pinned in PACK.json until next nav repack
+				const text = fs.readFileSync(full, 'utf8');
+				if (text.includes('github.com/fitzforge/polestar')) stale.push(rel);
+			}
+		}
+	};
+	walk(root);
+	assert.deepEqual(stale, [], 'no addon file references the old fitzforge/polestar URL');
 });

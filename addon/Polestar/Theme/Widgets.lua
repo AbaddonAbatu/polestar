@@ -917,7 +917,7 @@ function W.Button(parent, text, onClick, opts)
 			self.Label:SetTextColor(Theme.Color("onAccent"))
 			if icon then icon:SetVertexColor(Theme.Color("onAccent")) end
 			-- The house primary: one lit line inside its top edge.
-			if Theme.SkinKey() == "polestar" and not self.psGhost then
+			if Theme.SkinId() == "polestar" and not self.psGhost then
 				if not hi then
 					hi = self:CreateTexture(nil, "ARTWORK", nil, 7)
 					hi:SetTexture(WHITE)
@@ -3408,6 +3408,9 @@ function W.LayoutCompact(row, width)
 		if row.psAligned then compactControl(row, nil, true) end
 		lw = width - HALF_PAD - layoutRight(row, width) - INLINE_GAP
 	end
+	-- The label's column, before its (i): what a link after the text (the
+	-- settings window's Undo on a reset row) may fill without reaching the control.
+	row.psLabelCol = lw
 	lw = max(1, lw - (info and 16 or 0))
 	local label = row.Label
 	-- row.psAfter: a frame that stands right after the label's text (the new

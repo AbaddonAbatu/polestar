@@ -15,11 +15,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { findLua } = require('../tools/lib/lua');
 const { needs, DATA } = require('./helpers/data');
 
 const ROOT = path.join(__dirname, '..');
-const lua = findLua();
+const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0) || findLua();
 const skip = needs('map-frames.json', 'travel.json') || (lua ? false : 'no luajit or lua5.1');
 
 function toWorld(frames, end) {
@@ -37,8 +38,11 @@ function toWorld(frames, end) {
 // Known geographic detours where a zone's single flight master sits behind a real canyon or ridge loop
 // (not a walled-off or cliff-top crossing). Keep this set tiny and explained.
 const KNOWN_HUB_DETOUR = new Set([
-	'winterspring--mount-hyjal|ancB->b', // Summit of Eternity spirals down Hyjal's mountain road to the east pass
-	'mulgore--desolace-north|ancB->b',   // Nijel's Point loops around the north-east Desolace hills to the pass
+	'winterspring--mount-hyjal|ancB->b',         // Summit of Eternity spirals down Hyjal's mountain road to the east pass
+	'mulgore--desolace-north|ancB->b',           // Nijel's Point loops around the north-east Desolace hills to the pass
+	'carbonite-elwynn-forest--stormwind-city|ancB->b', // Trade District flight master walks around the canals and Valley of Heroes bridge to the gate (2.22x)
+	'alterac-mountains--silverpine-forest-lake|ancA->a', // Alterac road stays inside Alterac around the mountain ridge down to Lordamere Lake (2.30x, 0 yd in Silverpine)
+	'shendralas--mulgore-drop|ancB->b',          // One-way cliff drop from Shen'dralas into Mulgore; walking uphill from Bloodhoof Village back to the cliff ledge detours via Desolace
 ]);
 
 test('every zone crossing in data/crossings.json is walkable end-to-end and reachable from its own zone (#5674, #6326, #5774)', { skip }, () => {

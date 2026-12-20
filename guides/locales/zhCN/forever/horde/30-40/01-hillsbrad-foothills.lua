@@ -14,12 +14,12 @@ return {
 	-- {zone:1456} Thunder Bluff
 	["{zone:1456} flight master"] = "{zone:1456}飞行管理员",
 	-- {zone:1440} Ashenvale · {zone:1441} Thousand Needles · {zone:1456} Thunder Bluff
-	["Coming from the {zone:1440} & {zone:1441} guide, you stand in {zone:1456}: this guide flies on from here."] = "",
+	["Coming from the {zone:1440} & {zone:1441} guide, you stand in {zone:1456}: this guide flies on from here."] = "如果你刚走完{zone:1440}和{zone:1441}的路线，现在应该就在{zone:1456}。这份指南从这里起飞。",
 
 	-- Step 2: Ratchet
 	-- {area:392} Ratchet · {zone:1456} Thunder Bluff · {zone:1441} Thousand Needles · {npc:5901} Islen Waterseer
 	-- was: ["Fly to {area:392} (from {area:378} if you come from the {zone:1441} guide, else from the flight master nearest you). {npc:5901} camps on the coast a short walk south of the town; fly on to the Crossroads from {area:392}."] = "飞往{area:392}（接着{zone:1441}指南做的话就从{area:378}飞，否则找离你最近的飞行管理员）。{npc:5901}在镇南边不远的海岸上扎营。然后从{area:392}飞往十字路口。"
-	["Fly to {area:392} (from {zone:1456} if you come from the {zone:1441} guide, else from the flight master nearest you). {npc:5901} camps on the coast a short walk south of the town; fly on to the Crossroads from {area:392}."] = "",
+	["Fly to {area:392} (from {zone:1456} if you come from the {zone:1441} guide, else from the flight master nearest you). {npc:5901} camps on the coast a short walk south of the town; fly on to the Crossroads from {area:392}."] = "飞往{area:392}。刚走完{zone:1441}路线就从{zone:1456}出发，否则找最近的飞行管理员。出镇往南走一小段，{npc:5901}就在海边扎营。办完后从{area:392}飞往十字路口。",
 	-- {npc:5901} Islen Waterseer · {item:6637} Water Sapta
 	["{npc:5901}: your {item:6637}, for the brazier"] = "{npc:5901}：用于火盆的{item:6637}",
 
@@ -31,7 +31,7 @@ return {
 	-- Step 4: Fly to the Crossroads
 	-- {zone:1456} Thunder Bluff · {zone:1441} Thousand Needles
 	-- was: ["Fly to the Crossroads: from {area:378} if you come from the {zone:1441} guide, else from the flight master nearest you."] = "飞往十字路口。如果你是从{zone:1441}指南过来的，就从{area:378}出发。其他情况找离你最近的飞行管理员。"
-	["Fly to the Crossroads: from {zone:1456} if you come from the {zone:1441} guide, else from the flight master nearest you."] = "",
+	["Fly to the Crossroads: from {zone:1456} if you come from the {zone:1441} guide, else from the flight master nearest you."] = "飞往十字路口。刚走完{zone:1441}路线就从{zone:1456}出发，否则找最近的飞行管理员。",
 
 	-- Step 5: Korran
 	-- {npc:3428} Korran · {quest:1145} The Swarm Grows
@@ -306,15 +306,15 @@ return {
 
 	-- Step 56: Bel'varil and Krusk
 	-- {npc:2229} Krusk
-	["Bel'varil and {npc:2229}"] = "",
+	["Bel'varil and {npc:2229}"] = "贝瓦里尔和{npc:2229}",
 	-- {npc:2437} Keeper Bel'varil · {npc:2229} Krusk · {item:12382} Key to the City · {area:272} Tarren Mill
-	["{npc:2437} and {npc:2229} are inside the inn. Prison Break In, {item:12382} and The Hammer May Fall wait for the 35-38 return to {area:272} right before you work them."] = "",
+	["{npc:2437} and {npc:2229} are inside the inn. Prison Break In, {item:12382} and The Hammer May Fall wait for the 35-38 return to {area:272} right before you work them."] = "{npc:2437}和{npc:2229}都在旅店里。“入室偷窃”、“{item:12382}”和“落锤之战”留到35-38级返回{area:272}、准备做这些任务时再接。",
 	-- {npc:2437} Keeper Bel'varil · {quest:556} Stone Tokens · {area:279} Dalaran
 	["{npc:2437}, inside: {quest:556} at the southern rim of the {area:279} crater next"] = "向旅店里的{npc:2437}接取“{quest:556}”，接下来去{area:279}巨坑南缘做",
 	-- {npc:2229} Krusk · {quest:1361} Regthar Deathgate · {zone:1445} Dustwallow Marsh
 	["{npc:2229}, inside: {quest:1361}, handed in by the Crossroads on the way to {zone:1445}"] = "向旅店里的{npc:2229}接取“{quest:1361}”，前往{zone:1445}途中在十字路口附近交任务",
 	-- {quest:1361} Regthar Deathgate · {zone:1445} Dustwallow Marsh
-	["Keep {quest:1361} in your log for the Crossroads stop before {zone:1445}."] = "",
+	["Keep {quest:1361} in your log for the Crossroads stop before {zone:1445}."] = "把“{quest:1361}”留在任务日志里，去{zone:1445}之前在十字路口停留时再做。",
 
 	-- Step 57: The Dalaran crater: Stone Tokens
 	-- {area:279} Dalaran · {quest:556} Stone Tokens
@@ -386,41 +386,41 @@ return {
 
 	-- Step 69: Highland Striders and Plains Creepers
 	-- plural, as words: Highland Striders = {npc:2559} Highland Strider · Plains Creepers = {npc:2563} Plains Creeper
-	["Highland Striders and Plains Creepers"] = "",
+	["Highland Striders and Plains Creepers"] = "高地阔步龙和平原狼蛛",
 	-- {area:321} Hammerfall · {item:278225} Surgical Spidersilk
 	-- plural, as words: Highland Striders = {npc:2559} Highland Strider · Highland Thrashers = {npc:2560} Highland Thrasher · Plains Creepers = {npc:2563} Plains Creeper
-	["Head south from {area:321}: Highland Striders (30-31) roam the hills south of town (stick to the Striders and leave the higher Highland Thrashers 33-34 alone), and Plains Creepers (32-33) spin their webs right beside them to the south-west for {item:278225}."] = "",
+	["Head south from {area:321}: Highland Striders (30-31) roam the hills south of town (stick to the Striders and leave the higher Highland Thrashers 33-34 alone), and Plains Creepers (32-33) spin their webs right beside them to the south-west for {item:278225}."] = "从{area:321}往南走。镇南的山丘上有高地阔步龙（30-31级），只打阔步龙，别招惹等级更高的高地长尾龙（33-34级）。往西南走几步就能看见结网的平原狼蛛（32-33级），击杀它们获取{item:278225}。",
 	-- {item:278225} Surgical Spidersilk
 	-- plural, as words: Plains Creepers = {npc:2563} Plains Creeper
 	["{item:278225}, from Plains Creepers"] = "{item:278225}，由平原狼蛛掉落",
 
 	-- Step 70: Hammerfall: Raising Spirits and Doctor Gregory Victor
 	-- {area:321} Hammerfall · {quest:672} Raising Spirits · {npc:12920} Doctor Gregory Victor
-	["{area:321}: {quest:672} and {npc:12920}"] = "",
+	["{area:321}: {quest:672} and {npc:12920}"] = "{area:321}：{quest:672}和{npc:12920}",
 	-- {area:321} Hammerfall · {npc:2706} Tor'gan · {npc:12920} Doctor Gregory Victor · {area:313} Northfold Manor
-	["Back north to {area:321} for {npc:2706}'s quick chain and {npc:12920} at the south gate before heading west to Go'shek Farm and {area:313}."] = "",
+	["Back north to {area:321} for {npc:2706}'s quick chain and {npc:12920} at the south gate before heading west to Go'shek Farm and {area:313}."] = "往北回{area:321}，做完{npc:2706}的简短任务链，再去南门找{npc:12920}，然后向西去格沙克农场和{area:313}。",
 	-- {npc:12920} Doctor Gregory Victor
 	["{npc:12920}, at the south gate"] = "{npc:12920}，在南门处",
 	-- {npc:12920} Doctor Gregory Victor · {item:278462} Packaged Tonics · {area:313} Northfold Manor
-	["{npc:12920}: {item:278462} at Go'shek Farm, on the way west to {area:313}"] = "",
+	["{npc:12920}: {item:278462} at Go'shek Farm, on the way west to {area:313}"] = "{npc:12920}：向西去{area:313}的路上，到格沙克农场拿{item:278462}",
 
 	-- Step 71: Go'shek Farm
 	["Go'shek Farm"] = "格沙克农场",
 	-- {npc:2733} Apothecary Jorell · {item:278462} Packaged Tonics
 	-- was: ["South-west to {npc:2733}'s lab shack at Go'shek Farm: the case of {item:278462} sits inside."] = "向西南前往格沙克农场，找到{npc:2733}用作实验室的小屋，里面放着一箱{item:278462}。"
-	["Head west-south-west to {npc:2733}'s lab shack at Go'shek Farm: the case of {item:278462} sits inside."] = "",
+	["Head west-south-west to {npc:2733}'s lab shack at Go'shek Farm: the case of {item:278462} sits inside."] = "向西偏南走，到格沙克农场找{npc:2733}做实验的小屋。装着{item:278462}的箱子就在屋里。",
 
 	-- Step 72: Northfold Manor
 	-- {area:313} Northfold Manor · {npc:2706} Tor'gan
 	-- plural, as words: Bloodstone Amulets = {item:4495} Bloodstone Amulet
 	-- was: ["Head west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "向西穿过高地，前往{area:313}西北边缘（29.1,28.4至29.3,26.9）。击杀西侧院落里的辛迪加路霸（30-31级），收集{npc:2706}要的血石护符，避开东南方更远处的稀有怪歌唱者。"
-	["Continue north-west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "",
+	["Continue north-west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "继续往西北穿过高地，到{area:313}西北边缘（29.1,28.4到29.3,26.9）。在西边的院子里击杀辛迪加路霸（30-31级），收集{npc:2706}要的血石护符。避开东南方的稀有怪歌唱者。",
 	-- {item:4495} Bloodstone Amulet
 	["{item:4495}, north-west Northfold Manor Syndicate"] = "{item:4495}，由诺斯弗德农场西北部的辛迪加成员掉落",
 
 	-- Step 73: Hammerfall
 	-- {area:321} Hammerfall · {npc:2706} Tor'gan · {npc:12920} Doctor Gregory Victor · {zone:1458} Undercity
-	["Head back east along the road to {area:321} for {npc:2706} and {npc:12920} before flying to the {zone:1458}."] = "",
+	["Head back east along the road to {area:321} for {npc:2706} and {npc:12920} before flying to the {zone:1458}."] = "沿路向东回{area:321}找{npc:2706}和{npc:12920}，再飞往{zone:1458}。",
 
 	-- Step 74: Fly to Undercity
 	-- {area:1497} Undercity

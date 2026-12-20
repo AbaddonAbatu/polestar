@@ -646,7 +646,7 @@ local LOOK_UNDER = { "^ui%.colors%.", "^ui%.skinVariants%.", "^nav%.sparkle" }
 local LOOK_KEYS = {}
 for _, k in ipairs({ "ui.skin", "ui.scheme", "ui.style", "ui.accent", "ui.brightness", "ui.band", "ui.haze", "ui.rim",
 	"ui.border", "ui.borderAccent", "ui.matchAccent", "ui.classAccent", "ui.matchFont", "ui.animSpeed", "ui.reduceMotion",
-	"ui.compact", "ui.minimal", "ui.minimalPill", "ui.minimalDetailTip", "ui.minimalOrder", "ui.growUp", "ui.barsBottom", "ui.barShown", "ui.launcherBack", "ui.notesOpen", "ui.upcomingOpen",
+	"ui.compact", "ui.minimal", "ui.minimalPill", "ui.minimalDetailTip", "ui.minimalGoals", "ui.minimalPanels", "ui.minimalOrder", "ui.growUp", "ui.barsBottom", "ui.barShown", "ui.launcherBack", "ui.notesOpen", "ui.upcomingOpen",
 	"ui.pickerCollapsed", "nav.arrowStyle", "nav.lineStyle", "nav.mapIcons", "nav.arrowTurn", "nav.arrowNoTarget",
 	"nav.arrowLabelLines", "nav.arrowNearRange", "nav.arrowGlow", "nav.arrowPulse", "nav.targetGlow", "nav.targetPulse",
 	"nav.pulseSeconds", "nav.stepFadeTo", "nav.stepColorMode", "nav.routeChevrons", "nav.flightDash", "nav.drawIn",
@@ -955,6 +955,8 @@ function R.Details()
 	add(d, "walked", walkedLine())
 	add(d, "flights", flightsLine())
 	add(d, "whilehere", whileHereLine())
+	local rewards = ns.QoL and ns.QoL.Rewards
+	add(d, "rewardpick", rewards and rewards.ReportPick and rewards.ReportPick())
 	add(d, "packs", packsLine())
 	add(d, "install", installLine())
 	errorLines(d)
@@ -1037,8 +1039,8 @@ end
 --         ADDONS_FLOOR, then dropped in order before the Addons line is
 --         squeezed any further or removed: the planned and hidden lines,
 --         Left out here, walked gaps, Flight paths, While here, Travel, the
---         errors but the newest, the Settings header, Install, Routes and
---         the newest error.
+--         reward pick, errors but the newest, the Settings header, Install,
+--         Routes and the newest error.
 -- Never the versions, the character, the guide and the step, the current
 -- goal (with the next two and the arrow's), Arrow, Where or the Errors
 -- header: the lines the Discord bot finds the rest by and a fix starts from.
@@ -1075,6 +1077,7 @@ local function cutOrder(details)
 	all(high, "flights")
 	all(high, "whilehere")
 	all(high, "travel")
+	all(high, "rewardpick")
 	all(high, "error", 1, -2)
 	all(high, "settings")
 	all(high, "install")
