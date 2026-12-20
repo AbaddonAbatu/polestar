@@ -187,16 +187,22 @@ function Bridges.UserWaypoint()
 	return map, x, y
 end
 
-local function samePin(map, x, y)
+-- The client can round a written point. Once we have seen the native
+-- coordinates, even a small change there belongs to a different pin.
+local function samePin(map, x, y, written)
 	if not (C_Map and C_Map.GetUserWaypoint) then return true end
 	local m, a, b = Bridges.UserWaypoint()
-	return m ~= nil and m == map and math.abs(a - x) < 1e-4 and math.abs(b - y) < 1e-4
+	if not m or m ~= map then return false end
+	if written and written.pinX then return a == written.pinX and b == written.pinY end
+	if not (math.abs(a - x) < 1e-4 and math.abs(b - y) < 1e-4) then return false end
+	if written then written.pinX, written.pinY = a, b end
+	return true
 end
 
 -- A player can replace the game pin before Waypoint UI drops our flag.
 local function ourNavigation(W)
 	local p = wuiLast
-	return p and W and W.IsUserNavigationFlagged(FLAG) and samePin(p.map, p.x / 100, p.y / 100)
+	return p and W and W.IsUserNavigationFlagged(FLAG) and samePin(p.map, p.x / 100, p.y / 100, p)
 end
 
 -- Clears what Polestar set through Waypoint UI or as a tracked quest, never the player's own.
@@ -316,7 +322,7 @@ end
 -- C_Map.GetUserWaypoint to ask, it is taken to be.
 local function ourPin()
 	local at = blizzardAt
-	return at and samePin(at[1], at[2], at[3])
+	return at and samePin(at[1], at[2], at[3], at)
 end
 
 -- Whether the game's map pin is one Polestar set and still holds. The ground trail reads the tilt of the

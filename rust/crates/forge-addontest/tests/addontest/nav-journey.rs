@@ -638,6 +638,8 @@ fn follow_blizzard_never_imports_a_bridge_write_or_overwrites_a_replacement() {
 		local writes, clears, flag = 0, 0
 		function C_Map.SetUserWaypoint(p)
 			writes = writes + 1
+			-- The client can round the fraction we sent.
+			p.position = CreateVector2D(p.position.x + 1e-8, p.position.y)
 			pin = p
 			stub.fire("USER_WAYPOINT_UPDATED") -- synchronous, before the bridge can record ownership
 		end
@@ -661,8 +663,9 @@ fn follow_blizzard_never_imports_a_bridge_write_or_overwrites_a_replacement() {
 		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
 		stub.runTimers()
 		emit({ label(), N.bridges.OwnsPin(), writes })
-		-- Replacement before Waypoint UI drops its flag, with a refresh before Journey reads it.
-		pin = { uiMapID = 9000, position = CreateVector2D(0.25, 0.75) }
+		-- A nearby replacement before Waypoint UI drops its flag, with a
+		-- refresh before Journey reads it. Both points display as 70, 50.
+		pin = { uiMapID = 9000, position = CreateVector2D(0.70005, 0.5) }
 		stub.fire("USER_WAYPOINT_UPDATED")
 		N.Reapply()
 		N.Reapply()
@@ -683,7 +686,7 @@ fn follow_blizzard_never_imports_a_bridge_write_or_overwrites_a_replacement() {
 	"#;
 		let out = run_with_pin(&format!("local WUI = {wui}\n{script}"));
 		assert_eq!(out[0], json!(["Guide step", true, 1]));
-		assert_eq!(out[1], json!(["Testshire 25, 75", false, 1, 0, 0.25]));
+		assert_eq!(out[1], json!(["Testshire 70, 50", false, 1, 0, 0.70005]));
 		assert_eq!(out[2], json!(["Guide step", false, 2, 0, true]));
 		assert_eq!(out[3], json!(["Guide step", 2, 1, true]));
 	}
