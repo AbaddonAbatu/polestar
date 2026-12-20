@@ -1023,6 +1023,22 @@ test('Bear Form approaches follow completed visits without dropping carried work
 
 // --- Class guide audit (0.3.7) ----------------------------------------------------------------------
 
+test('Aquatic Form lets the planner reach the Barrens lockbox directly after a hearth (#6838)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/druid/aquatic-form.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const steps = ast.steps.filter((s) => s.only?.factions?.includes('Horde'));
+	const trial = steps.findIndex((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 30));
+	const box = steps.findIndex((s) => s.goals.some((g) => g.verb === 'collect' && g.item === 15883));
+	assert.ok(trial >= 0 && box > trial, 'the lockbox still needs Trial of the Sea Lion');
+	assert.deepEqual(steps[box].only.races.slice().sort(), ['Skyborne', 'Tauren']);
+	const trip = steps.slice(trial, box + 1).flatMap((s) => s.goals);
+	const start = trip.findIndex((g) => g.verb === 'accept' && g.quest === 30);
+	assert.equal(trip[start + 1].verb, 'collect', 'no compulsory flight from the Crossroads');
+	assert.equal(trip[start + 1].item, 15883);
+});
+
 // Aquatic Form (Tauren, Horde Skyborne): the Barrens half (Sludge Fen, outside Orgrimmar) on the way to the zeppelin,
 // then Silverpine, then Moonglade: one sea crossing instead of Silverpine first and back to the Barrens.
 test('Class audit: Aquatic Form (Horde) takes the Sludge Fen half before the zeppelin to Silverpine', { skip }, () => {
@@ -1624,6 +1640,25 @@ test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul court
 	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
 });
 
+test('#6598: all Dungeon Set 2 guides offer the Ghost Revealer before returning Proof of Life to Anthion', { skip }, () => {
+	const guides = allGuides().filter((file) => file.endsWith('/dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const handin = goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === 8946);
+		assert.ok(handin, file);
+		const step = handin.step.goals;
+		const reveal = step.find((goal) => goal.t === 'use' && goal.item === 22115);
+		assert.ok(reveal && step.indexOf(reveal) < step.indexOf(handin.goal), file);
+		assert.deepEqual([reveal.map, reveal.x, reveal.y, reveal.f !== 'e'], [1423, 26.1, 11.3, true], file);
+		// The later return (The Challenge's hand-in) needs the Revealer too.
+		const later = goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === 9015);
+		assert.ok(later && later.step.goals.some((goal) => goal.t === 'use' && goal.item === 22115), file);
+		// The materials reminder comes while the player is still in a capital, where the bank is.
+		const leave = [8977, 8978].map((quest) => goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === quest));
+		for (const found of leave) assert.match([found.step.note, found.step.tip].flat().join(' '), /4 Cured Rugged Hides/, file);
+	}
+});
+
 // #6536 (Ceaser, 5.0.1 Beta): "doesn't say which dire maul to go into". The arrow leads to the North portal
 // (#6299); the tip must name that wing first and not offer the West wing as a way in without the Crescent Key.
 test('forever/class/mage/arcane-refreshment.guide: says which Dire Maul wing to enter for Lydros (#6536)', () => {
@@ -1635,4 +1670,41 @@ test('forever/class/mage/arcane-refreshment.guide: says which Dire Maul wing to 
 	const tip = [step.note, step.tip].flat().filter(Boolean).join(' ');
 	assert.match(tip, /Go in by the North wing/);
 	assert.match(tip, /West wing[^.]*needs the key/);
+});
+
+// #6874 (imp, 5.0.3 Beta): Falrin Treeshaper's step "doesn't lead to an entrance". Every Dungeon Set 2 guide put
+// its Dire Maul goals at the gate in the High Wilderness (59.2, 45.1), outside the courtyard and far from any portal.
+// Each goal goes to its wing's portal (data/codex/entrances.json): Falrin's hand-ins and the Jeering Spectre's
+// Essence to the West portal (Falrin is in the Athenaeum), the Gordok ogres' Ogre Warbeads to the North portal,
+// and Isalien and her brazier to the East portal.
+test('#6874: Dungeon Set 2 points each Dire Maul goal at its wing\'s portal, not the outer gate', () => {
+	const dm = require('../data/codex/entrances.json').entrances.find((e) => e.key === 'dire-maul');
+	const wing = (w) => dm.doors.find((d) => d.wing === w);
+	const falrin = new Set([8948, 8949, 8950, 9015]);
+	const target = (g) => {
+		if (g.verb === 'collect' && g.item === 21982) return wing('north');
+		if ((g.verb === 'kill' && g.npc === 16097) || (g.verb === 'use' && g.item === 22050)) return wing('east');
+		if (g.verb === 'collect' && g.item === 22224) return wing('west');
+		if ((g.verb === 'accept' || g.verb === 'turnin') && falrin.has(g.quest)) return wing('west');
+		return null;
+	};
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const all = ast.steps.flatMap((s) => s.goals);
+		const name = path.relative(OFFICIAL_DIR, file);
+		for (const g of all) {
+			assert.ok(!(g.x === dm.x && g.y === dm.y), `${name}:${g.line} points at the Dire Maul gate, not a portal`);
+		}
+		const pinned = all.filter((g) => target(g) && g.zone && g.zone.name === 'Feralas');
+		assert.ok(pinned.filter((g) => g.verb === 'turnin' && falrin.has(g.quest)).length >= 3, `${name}: Falrin's hand-ins`);
+		for (const g of pinned) {
+			const d = target(g);
+			assert.deepEqual([g.x, g.y], [d.x, d.y], `${name}:${g.line} ${g.verb} goes to the ${d.wing} portal`);
+		}
+	}
 });

@@ -67,7 +67,14 @@ end
 
 local function player()
 	local Lk = ns.Lookup
-	return Lk and Lk.PlayerInfo and Lk.PlayerInfo() or { level = UnitLevel and UnitLevel("player") or 1 }
+	if Lk and Lk.PlayerInfo then return Lk.PlayerInfo() end
+	local C = ns.Compat
+	local level = C and C.GetPlayerLevel and C.GetPlayerLevel()
+	if not (C and C.GetPlayerLevel) and UnitLevel then
+		level = UnitLevel("player")
+		if C and C.Readable then level = C.Readable(level) end
+	end
+	return { level = type(level) == "number" and level or 1 }
 end
 
 -- What the step does: its first goal still open's kind (brief's `phase`).
