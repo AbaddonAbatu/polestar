@@ -559,6 +559,12 @@ local function classColor(file)
 		if not UnitClass then return nil end
 		local _
 		_, file = UnitClass("player")
+		local C = ns.Compat
+		if C and C.Readable then
+			file = C.Readable(file)
+		elseif issecretvalue and issecretvalue(file) then
+			file = nil
+		end
 		if not file then return nil end
 	end
 	local c = C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(file)
@@ -889,6 +895,11 @@ local function readContext()
 	CTX.faction = C.GetPlayerFaction and C.GetPlayerFaction() or nil
 	if UnitClass then
 		local _, class = UnitClass("player")
+		if C.Readable then
+			class = C.Readable(class)
+		elseif issecretvalue and issecretvalue(class) then
+			class = nil
+		end
 		CTX.class = class
 	end
 	local zone = C.GetUnitZone and C.GetUnitZone("player") or nil
