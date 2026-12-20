@@ -1989,7 +1989,7 @@ fn party_my_unit_and_unit_info_drop_secret_unit_values_without_error() {
 
 #[test]
 fn party_ignores_secret_group_membership_connection_and_dead_flags() {
-	let out = live(
+	let out = live(&sent(
 		r#"
 		p.join("Ana")
 		p.receive("Ana-TestRealm", "1|33:1/8")
@@ -2031,7 +2031,7 @@ fn party_ignores_secret_group_membership_connection_and_dead_flags() {
 			errors = #Polestar.Errors(),
 		})
 	"#,
-	);
+	));
 	assert_eq!(
 		out[0],
 		json!({

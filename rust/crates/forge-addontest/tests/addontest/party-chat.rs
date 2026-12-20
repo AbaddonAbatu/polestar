@@ -616,7 +616,7 @@ fn party_chat_ignores_secret_group_and_raid_flags() {
 		emit({ first = sentWithSecretRaid, second = sentAfterSecretGroup, errors = #Polestar.Errors() })
 	"#,
 	);
-	assert_eq!(lines(&out[0]["first"]), vec![objectives("Plagued Hide 1/1", 33, "Plagued Lands")]);
+	assert_eq!(lines(&out[0]["first"]), vec![objectives("Rabid Thistle Bear Captured 1/1", 33, "Plagued Lands")]);
 	assert_eq!(out[0]["second"], json!([]));
 	assert_eq!(out[0]["errors"], 0);
 }
