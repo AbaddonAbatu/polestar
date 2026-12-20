@@ -589,3 +589,35 @@ emit(chat())"#,
 	);
 	assert_eq!(lines(&out[0]), vec![objectives("Jeune loup 10/10", 50, "Loups")]);
 }
+
+#[test]
+fn party_chat_ignores_secret_group_and_raid_flags() {
+	let out = live(
+		r#"
+		local origSecret = issecretvalue
+		local origGroup, origRaid = IsInGroup, IsInRaid
+		local SECRET = {}
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		p.join("Ana")
+		stub.advance(6)
+		w.accept(33, plagued(), "Plagued Lands")
+		stub.advance(1)
+		-- Secret IsInRaid() must not trick PartyChat into thinking we are in a raid (and dropping chat).
+		IsInRaid = function() return SECRET end
+		w.progress(33, 1, 1); stub.advance(5)
+		local sentWithSecretRaid = chat()
+		-- Secret IsInGroup() must behave as not grouped without erroring.
+		p.chat = {}
+		IsInGroup = function() return SECRET end
+		stub.fire("GROUP_ROSTER_UPDATE")
+		w.progress(33, 2, 5); stub.advance(5)
+		local sentAfterSecretGroup = chat()
+		IsInGroup, IsInRaid = origGroup, origRaid
+		issecretvalue = origSecret
+		emit({ first = sentWithSecretRaid, second = sentAfterSecretGroup, errors = #Polestar.Errors() })
+	"#,
+	);
+	assert_eq!(lines(&out[0]["first"]), vec![objectives("Rabid Thistle Bear Captured 1/1", 33, "Plagued Lands")]);
+	assert!(lines(&out[0]["second"]).is_empty());
+	assert_eq!(out[0]["errors"], 0);
+}
