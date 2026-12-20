@@ -1614,7 +1614,7 @@ test('GitHub report, release, and addon website links point to Polestar-Guides/p
 			if (ent.isDirectory()) walk(full);
 			else if (/\.(lua|toc)$/.test(ent.name)) {
 				const rel = path.relative(root, full);
-				if (rel === 'Polestar_Nav/Polestar_Nav.toc') continue; // checksum-pinned in PACK.json until next nav repack
+				if (rel === path.join('Polestar_Nav', 'Polestar_Nav.toc')) continue; // checksum-pinned in PACK.json until next nav repack
 				const text = fs.readFileSync(full, 'utf8');
 				if (text.includes('github.com/fitzforge/polestar')) stale.push(rel);
 			}
