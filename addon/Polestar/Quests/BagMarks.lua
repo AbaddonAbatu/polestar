@@ -68,18 +68,28 @@ end
 --             keeps the item through Q.IsItemNeededAhead)
 --   "other"   not for this character (faction, race, class) or shut out by
 --             a quest you did instead
+local function isRepeatable(log, q)
+	if log.IsRepeatableQuest(q) ~= false then return true end
+	local C = ns.Codex
+	if C and C.IsLoaded and C.IsLoaded() and C.Quest then
+		local rec = C.Quest(q)
+		if rec and (rec.repeatable or rec.kind == "repeatable") then return true end
+	end
+	return false
+end
+
 local ctx = {}
 local function whyNotNeeded(log, q, starts, plevel)
+	if isRepeatable(log, q) then return nil end
 	local on = log.IsOnQuest(q)
 	local level = Q.GetQuestLevel(q)
 	local grey = level and plevel and level <= Q.GreyLevel(plevel)
 	if on then return grey and "grey" or nil end
-	if log.IsQuestFlaggedCompleted(q) then
-		return log.IsRepeatableQuest(q) == false and "done" or nil
-	end
+	if log.IsQuestFlaggedCompleted(q) then return "done" end
 	if not plevel then return nil end -- no player info: only handed-in quests let it go
 	local ok, reason = Q.CheckAvailable(q, ctx, log.IsQuestFlaggedCompleted, log.IsOnQuest)
 	if not ok and (reason == "eligibility" or reason == "exclusive") then return "other" end
+	if not ok and (reason == "prerequisite" or reason == "level" or reason == "high" or reason == "skill" or reason == "unknown") then return nil end
 	if grey then return "grey" end
 	if starts and starts[q] then return nil end -- it begins a quest you can still take
 	return "dropped"
@@ -291,6 +301,7 @@ ns.On("QUESTDB_UPDATED", Q.RedrawBagMarks)
 ns.On("QUESTDB_STARTED", Q.RedrawBagMarks)
 -- The item index the leftover border reads (Q.ItemQuests) is built over a few frames: in, the bags show it.
 ns.On("QUESTDB_ITEM_QUESTS", Q.RedrawBagMarks)
+ns.On("CODEX_LOADED", Q.RedrawBagMarks)
 ns.On("STEP_CHANGED", Q.RedrawBagMarks)
 ns.On("GUIDE_CHANGED", Q.RedrawBagMarks)
 ns.On("SETTING_CHANGED", function(path)

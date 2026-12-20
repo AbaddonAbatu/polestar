@@ -185,3 +185,66 @@ test('the bag-space button never deletes items needed by quests, delivery items,
 	` }).emitted;
 	assert.deepEqual(out, [false, [1, 81]]);
 });
+
+test('repeatable, prerequisite-locked, and level-locked quests never mark items as leftover or deletable (#6988)', () => {
+	const out = runAddon({
+		before: SETUP,
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua', 'QoL/QoL.lua', 'QoL/Space.lua'] }],
+		script: STUBS + `
+		local Q, s = Polestar.QuestDB, state
+		local codexQuests = {}
+		local rep = {}
+		C_QuestLog.IsRepeatableQuest = function(id) return rep[id] == true end
+		Polestar.Codex = {
+			IsLoaded = function() return true end,
+			Quest = function(id) return codexQuests[id] end,
+		}
+		Q.ItemQuests = function(id)
+			return ({
+				[11] = { 101 }, -- grey repeatable via client flag (never flagged done)
+				[12] = { 102 }, -- non-grey repeatable via Codex (e.g. Scourgestones / Librams)
+				[13] = { 103 }, -- prerequisite-locked turn-in
+				[14] = { 104 }, -- level-locked turn-in (non-starter)
+			})[id]
+		end
+		s.plevel = 60
+		s.level[101], s.avail[101], rep[101] = 45, "grey", true
+		s.level[102], s.avail[102], codexQuests[102] = 55, true, { id = 102, repeatable = true }
+		s.level[103], s.avail[103] = 55, "prerequisite"
+		s.level[104], s.avail[104] = 60, "level"
+
+		local bag = {
+			{ itemID = 11, stackCount = 1, hasNoValue = true },
+			{ itemID = 12, stackCount = 1, hasNoValue = true },
+			{ itemID = 13, stackCount = 1, hasNoValue = true },
+			{ itemID = 14, stackCount = 1, hasNoValue = true },
+		}
+		local C = Polestar.QoL.Client
+		C.QUALITY_POOR, C.QUALITY_COMMON = 0, 1
+		C.NumBags = function() return 0 end
+		C.NumSlots = function() return #bag end
+		C.SlotInfo = function(_, slot) return bag[slot] end
+		C.SellPrice = function() return 0 end
+		C.SlotSellPrice = function() return 0 end
+		C.SlotQuest = function() return true end
+		C.SlotStartsQuest = function() return nil end
+		Polestar.QoL.Marks = { Protected = function() return false end, Junk = function() return false end }
+
+		emit({
+			left11 = Q.LeftoverQuests(11) ~= nil,
+			left12 = Q.LeftoverQuests(12) ~= nil,
+			left13 = Q.LeftoverQuests(13) ~= nil,
+			left14 = Q.LeftoverQuests(14) ~= nil,
+			del12 = Q.IsDeletableLeftover(12),
+			space = Polestar.QoL.Space.Cheapest() ~= nil,
+		})
+	` }).emitted;
+	assert.deepEqual(out, [{
+		left11: false,
+		left12: false,
+		left13: false,
+		left14: false,
+		del12: false,
+		space: false,
+	}]);
+});
