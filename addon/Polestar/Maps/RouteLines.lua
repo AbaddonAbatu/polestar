@@ -1109,8 +1109,35 @@ local function refreshWorld()
 	for i = 1, #views do refreshView(views[i]) end
 end
 
+-- A zoom changes the scale on every frame of it: the strokes, which the canvas scales along, are laid out again at most
+-- every ZOOM_STEP seconds, at once when it is a quarter off their last layout, and once more on the first frame the scale
+-- holds still (in between, their width, dashes and fine bends are those of the last layout).
+local ZOOM_STEP, ZOOM_FAR = 0.1, 1.25
+local zooms = {} -- [view] = { at, scale = when and for which scale its strokes were last laid out, due = laid out again once it settles, moved = this frame }
 local function onView(v, what)
-	if what == "show" or what == "map" or what == "size" or what == "scale" then refreshView(v) end
+	local z = zooms[v]
+	if what == "tick" then
+		if not (z and z.due) then return end
+		if z.moved then z.moved = false return end
+		z.due, z.at, z.scale = false, sparkleClock(), v.scale
+		refreshView(v)
+	elseif what == "scale" then
+		if not z then z = { at = 0, scale = v.scale } zooms[v] = z end
+		z.due, z.moved = true, true
+		local now = sparkleClock()
+		-- No clock to space the layouts by: every frame lays out, as before the spacing.
+		if not GetTime or now - z.at >= ZOOM_STEP or v.scale > z.scale * ZOOM_FAR or v.scale * ZOOM_FAR < z.scale then
+			z.at, z.scale = now, v.scale
+			refreshView(v)
+		end
+	elseif what == "show" or what == "map" or what == "size" then
+		-- Noted before the "scale" that can follow on the same frame: one layout, not two.
+		if not z then z = {} zooms[v] = z end
+		z.due, z.at, z.scale = false, sparkleClock(), v.scale
+		refreshView(v)
+	elseif what == "hide" and z then
+		z.due = false
+	end
 end
 
 local function installWorld()

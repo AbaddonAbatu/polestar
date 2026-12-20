@@ -676,7 +676,7 @@ frame; absent: the live frame), `r` (arrival radius in yards), `spots`
 
 | Verb `t` | Required | Optional |
 |---|---|---|
-| `accept` | `quest`, `title` | `npc`/`npcName`, `object`/`objName`, `item`/`itemName`, `minLevel`, `qlvl`, `limit`, `pre`, `preAll`, `closedBy`, `parent`, `crumbs`, `preTitles` |
+| `accept` | `quest`, `title` | `npc`/`npcName`, `object`/`objName`, `item`/`itemName`, `minLevel`, `qlvl`, `limit`, `pre`, `preAll`, `closedBy`, `parent`, `crumbs`, `preTitles`, `carriedTo` |
 | `turnin` | `quest`, `title` | `npc`/`npcName`, `object`/`objName`, `rewards = { choices = { { item, itemName, quality } }, items = { ... }, xp, money }`, `direct` |
 | `complete` | `quest`, `title` | `objs`, `startItem`, `startItemName`, `carriedTo` |
 | `abandon` | `quest`, `title` (format 5) | — |
@@ -684,7 +684,7 @@ frame; absent: the live frame), `r` (arrival radius in yards), `spots`
 | `kill` | `target` | `title`, `npc`, `npcFaction`, `count`, `quest`, `oi`, `spread`, `fromNpcs`, `carriedTo`, `logLine` |
 | `collect` | `item`, `itemName` | `title`, `count`, `gather` (format 10), `quest`, `oi`, `spread`, `from`, `fromAlso`, `fromId`, `fromAlsoId`, `fromMore`, `fromKind`, `fromRank`, `fromFaction`, `fromNpcs`, `fromNpcsAt`, `npc`, `npcName`, `candidates`, `carriedTo` |
 | `goto` | `map`, `x`, `y` | `text`, `r`, `area` |
-| `talk` | `npc`, `npcName` | `gossip`, `logLine` (then no `npc`) |
+| `talk` | `npc`, `npcName` | `gossip`, `logLine` (then no `npc`), `quest`, `oi`, `carriedTo` |
 | `interact` | `object`, `objName` | `title`, `quest`, `oi`, `spread`, `carriedTo` |
 | `use` | `item`, `itemName` | `title`, `quest`, `oi`, `fromNpcs`, `carriedTo`, `lure` (`true`, with `optional`: a fishing step's lure row, shown only at the step's waters while the pole wears no lure) |
 | `sethome` | `location`, or `candidates` | `npc`, `npcName`, `area` |
@@ -765,7 +765,7 @@ The fields:
 | `escortSecs`, `escortFail` | on an escort's `accept`: the median seconds players' completed runs of it took and the share of their runs that failed (`data/recorded/escorts.json`), for the escort's Do it / Skip question (GUIDE_FORMAT.md, "Escort quests"). Older Polestar ignores them |
 | `objs` | on a `complete`: its quest's objectives from the quest data, `{ { text, count } }`, which the guide window shows while the quest is not in the log (looked at ahead); in the log it shows the game's own lines. Older Polestar ignores it |
 | `startItem`, `startItemName` | on a `complete`: the item its quest hands over when taken (Tharnariun's Hope for Plagued Lands), id and name; while it is in the bags and usable the guide window starts the goal with "Use <item>:". Older Polestar ignores them |
-| `carriedTo` | on a `complete` or objective goal (`kill`, `collect`, `interact`, `use`, `talk` with `quest`): the id of the later guide of the chain that hands its quest in, this guide not (GUIDE_FORMAT.md, "Quests carried to a later guide"). The guide window says to keep the quest, the guide-end window lists it while it is still in the log, and "Clean up quest log" never calls it unneeded. Older Polestar ignores it |
+| `carriedTo` | on an `accept`, `complete` or objective goal (`kill`, `collect`, `interact`, `use`, `talk` with `quest`): the id of the later guide of the chain that hands its quest in, this guide not (GUIDE_FORMAT.md, "Quests carried to a later guide"). The guide window says to keep the quest, the guide-end window lists it while it is still in the log, and "Clean up quest log" never calls it unneeded. Older Polestar ignores it |
 | `logLine` | `true` on a `kill` or `talk` the compiler found aimed at one of the game's placeholder targets (a "[DNT] Kill Credit", Alterac Valley's "PvP Graveyard Credit Marker" or "Trigger Ichman", #2614): it carries no `npc`, and `target` (`npcName` on a `talk`) is the name the placeholder carries, else its objective's text, else the goal's note. The guide window reads the goal by its quest-log line, in the game's words, and by that name before the quest is in the log. Older Polestar shows the name with "Kill" |
 | `group` | format 2: the goal needs a group, shown under it in the guide window: `{ kind = "elite", rank = 1, lvl = 29 }` (rank 1 elite, 2 rare elite, 3 boss: "Elite: group advised"; `lvl`, when known, the elites' highest level, which also holds back the class-quest offer), `{ kind = "dungeon", name = "Dire Maul" }` ("Dungeon: Dire Maul"), `{ kind = "raid", name = "Molten Core" }` ("Raid: Molten Core"), `{ kind = "group", size = 3 }` ("Group of 3 advised"; without `size`, "Group advised"). The compiler derives it or takes the author's `group [N]` (GUIDE_FORMAT.md, "Group content"); Polestar shows nothing for a kind it does not know |
 

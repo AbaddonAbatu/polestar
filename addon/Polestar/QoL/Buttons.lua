@@ -5718,6 +5718,9 @@ ns.On("RARE_NEARBY", TL.refreshFullSoon)
 ns.On("FLIGHT_MARK_CHANGED", TL.refreshFullSoon)
 ns.On("QUESTDB_LOADED", TL.refreshFullSoon)
 ns.On("NAME_LEARNED", TL.refreshFullSoon)
+-- Every change, quiet ones too (QoL/Space.lua): the bag button needs only the others, but the step key
+-- (Buttons.StepAction) reads the bags (a use goal's item, the Hearthstone, disenchanting), and a quiet change can
+-- be an item acquired.
 ns.On("BAG_SPACE", TL.refreshFullSoon)
 ns.On("WHILE_HERE_CHANGED", TL.refreshFullSoon)
 ns.On("QUEST_LOOT_CHANGED", TL.refreshFullSoon)

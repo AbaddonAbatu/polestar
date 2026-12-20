@@ -547,13 +547,21 @@ local function runFind(state)
 	-- When `from.z` is known, cap retries to `<= 15 yd` vertically so heighted queries never
 	-- teleport through solid ceilings or mountains onto unrelated floors.
 	if status == "unreachable" or status == "disconnected" then
-		if not from.strictZ and from.z == nil then
-			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, nil)
+		if not from.strictZ then
+			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, from.z)
 			if altS then
 				for i = 1, #altS do
 					local c = altS[i]
-					status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
-					if status == "ok" or status == "budget" then break end
+					if from.z == nil or abs(c.z - from.z) <= 15.0 then
+						local altFrom = from
+						if from.z ~= nil then
+							altFrom = {}
+							for k, v in pairs(from) do altFrom[k] = v end
+							altFrom.z = c.z
+						end
+						status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, altFrom, to, opts, state, strict, directOnly)
+						if status == "ok" or status == "budget" then break end
+					end
 				end
 			end
 		end

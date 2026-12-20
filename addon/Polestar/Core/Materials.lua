@@ -28,6 +28,8 @@
 --     "profiteer" | "tsm", short }
 --   Materials.NoteSearch(item, rows): rows { { price = unit copper, quantity } } a search the player made showed
 --   Materials.Tracked() -> { [item] = true }: the materials counted
+--   Materials.AnyOpen() -> true when a guide in a tab or the running one has materials (an `auction` or gather goal),
+--     or its steps are not loaded: the only guides a price can show on (the Engine's view, the guide window)
 --   Materials.OwnCounts() -> { [item] = n } | nil: this character's (bags, bank, mail), for the Characters page
 --
 -- Reasons: "selfFound" (a Self-Found character has no Auction House), "noBuy" (nothing buys it in this guide),
@@ -199,6 +201,29 @@ local function itemsOf(steps)
 	end
 	itemSets[steps] = set
 	return set
+end
+
+-- Whether a price can show on a guide that is open: one in a tab or the running one has an `auction` or gather
+-- goal, or its steps are not loaded (or it is unknown). Read at each call; the tabs are few and the items of a
+-- guide's steps are kept (itemsOf).
+local function hasMaterials(def)
+	local steps = def and rawget(def, "steps")
+	if type(steps) ~= "table" then return true end
+	return next(itemsOf(steps)) ~= nil
+end
+function Materials.AnyOpen()
+	local G, E = ns.Guides, ns.Engine
+	if not (G and G.Get and E and E.TabIds) then return true end
+	for id in pairs(E.TabIds()) do
+		if hasMaterials(G.Get(id)) then return true end
+	end
+	local running = E.GetGuide and E.GetGuide()
+	return running ~= nil and hasMaterials(running)
+end
+
+-- The Engine looks at the prices again only where one can show.
+local function pricesChanged()
+	if Materials.AnyOpen() then refresh() end
 end
 
 -- The first goal of `list` that is this character's (its step's and its own `only`).
@@ -382,22 +407,37 @@ local function takeBank()
 end
 
 -- The mail as the inbox lists it now, every item, cash on delivery left out; what was bought since the last look
--- is in it.
+-- is in it. -> whether the counts differ from before (the mail changed or a purchase was on its way).
 local function takeMail()
 	if not (GetInboxNumItems and GetInboxHeaderInfo and GetInboxItem) then return end
 	local mail = {}
 	for i = 1, Compat.Readable(GetInboxNumItems()) or 0 do
 		local _, _, _, _, _, cod, _, itemCount = GetInboxHeaderInfo(i)
-		if (Compat.Readable(cod) or 0) == 0 and (Compat.Readable(itemCount) or 0) > 0 then
+		itemCount = Compat.Readable(itemCount) or 0
+		if (Compat.Readable(cod) or 0) == 0 and itemCount > 0 then
+			-- Empty slots can lie between attachments: stop at the header's number of items found, else go on to the last slot.
+			local found = 0
 			for a = 1, ATTACHMENTS_MAX_RECEIVE or 16 do
 				local _, id, _, count = GetInboxItem(i, a)
 				id, count = Compat.Readable(id), Compat.Readable(count)
-				if id and (count or 0) > 0 then mail[id] = (mail[id] or 0) + count end
+				if id and (count or 0) > 0 then
+					mail[id] = (mail[id] or 0) + count
+					found = found + 1
+					if found >= itemCount then break end
+				end
 			end
 		end
 	end
 	local s = state()
+	local old, changed = s.mail, next(s.coming) ~= nil
+	for id, n in pairs(mail) do
+		if old[id] ~= n then changed = true end
+	end
+	for id in pairs(old) do
+		if mail[id] == nil then changed = true end
+	end
 	s.mail, s.coming = mail, {}
+	return changed
 end
 
 local function counted()
@@ -421,8 +461,7 @@ ns.RegisterEvent("BANKFRAME_CLOSED", function()
 	counted()
 end)
 ns.RegisterEvent("MAIL_INBOX_UPDATE", function()
-	takeMail()
-	counted()
+	if takeMail() then counted() end
 end)
 
 -- Bought at the Auction House (any item): on its way by mail until the next look at the inbox.
@@ -560,7 +599,7 @@ function Materials.NoteSearch(item, rows)
 	local h = house()
 	all[h] = all[h] or {}
 	all[h][item] = #list > 0 and { t = Compat.Now(), rows = list } or nil
-	refresh()
+	pricesChanged()
 	ns.Fire("MATERIALS_PRICES", item)
 end
 
@@ -646,7 +685,7 @@ local function watchAuctionator()
 	local api = Auctionator and Auctionator.API and Auctionator.API.v1
 	if not (api and api.RegisterForDBUpdate) then return end
 	auctionatorWatched = pcall(api.RegisterForDBUpdate, CALLER, function()
-		refresh()
+		pricesChanged()
 		ns.Fire("MATERIALS_PRICES")
 	end)
 	if auctionatorWatched then ns.Fire("MATERIALS_PRICES") end

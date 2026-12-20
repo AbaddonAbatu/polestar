@@ -19,7 +19,7 @@ local WALKABLE_CLIMB = 1.07
 local MAX_RAY_POLYS = 256
 local FOOTPRINT_RADIUS = 0.75
 local FOOTPRINT_R2 = FOOTPRINT_RADIUS * FOOTPRINT_RADIUS
-local FLOOR_SEP_Z = 2.0
+local FLOOR_SEP_Z = 3.5
 
 local Raycast = {}
 ns.Nav3DRaycast = Raycast
