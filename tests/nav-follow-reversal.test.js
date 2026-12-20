@@ -459,3 +459,24 @@ test('covered parallel offset tapers smoothly into a protected stop without a su
 	assert.ok(maxStepDeg < 10, `max 1-yard aim change approaching stop must stay smooth (< 10 deg), got ${maxStepDeg.toFixed(1)} deg`);
 	assert.ok(Math.abs(atStop[0] - 20) < 0.1 && Math.abs(atStop[1]) < 0.1, `by REACH before stop aim converges cleanly to (20,0), got ${atStop}`);
 });
+
+test('parallel lane shift never collapses aim onto the player feet near a corner (#6769)', () => {
+	const minDist = follow(`
+		local xs, ys, zs = {0, 30, 30, 30}, {0, 0, 30, 60}, {0, 0, 0, 0}
+		local clear = function() return true end
+		local minD = 999
+		for _, covered in ipairs({false, true}) do
+			if covered then xs.covered = {true, true, true, true} else xs.covered = nil end
+			local aim = path(xs, ys, zs, covered and clear or nil, true, nil, nil, covered and clear or nil)
+			for x = 10, 30, 2 do
+				local ax, ay = aim(x, -8)
+				if ax then
+					local d = math.sqrt((ax - x) ^ 2 + (ay + 8) ^ 2)
+					if d < minD then minD = d end
+				end
+			end
+		end
+		emit(minD)
+	`);
+	assert.ok(minDist >= 5, `parallel shift never shrinks aim below REACH (5 yd), got minDist=${minDist.toFixed(2)}`);
+});

@@ -987,7 +987,10 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 				local t = (BODY_FADE - off) / (BODY_FADE - BODY)
 				w = t * t * (3 - 2 * t)
 			end
-			qx, qy = qx + (px - p0x) * w, qy + (py - p0y) * w
+			local sx, sy = qx + (px - p0x) * w, qy + (py - p0y) * w
+			if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
+				qx, qy = sx, sy
+			end
 		elseif covered and not clamped and not joined and not hairpin and optReach
 			and xs.covered and xs.covered[idx] == true and off > 0 and off < COVERED_FADE then
 			-- Taper parallel offset smoothly to zero approaching the earliest protected constraint
@@ -1037,11 +1040,13 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 					scale = S.covParW
 				else
 					local tx, ty = qx + ox, qy + oy
-					if optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
+					if (tx - px) ^ 2 + (ty - py) ^ 2 >= REACH * REACH
+						and optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
 						scale = 1
 					else
 						tx, ty = qx + ox * 0.5, qy + oy * 0.5
-						if optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
+						if (tx - px) ^ 2 + (ty - py) ^ 2 >= REACH * REACH
+							and optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
 							scale = 0.5
 						else
 							scale = 0
@@ -1050,7 +1055,10 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 					S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY, S.covParZ = scale, px, py, qx, qy, rz
 				end
 				if scale > 0 then
-					qx, qy = qx + ox * scale, qy + oy * scale
+					local sx, sy = qx + ox * scale, qy + oy * scale
+					if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
+						qx, qy = sx, sy
+					end
 				end
 			end
 		end

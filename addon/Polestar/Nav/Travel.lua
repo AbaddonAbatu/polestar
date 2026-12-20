@@ -3751,6 +3751,8 @@ local function plan(target, held)
 	if nearWalk.target ~= target or (prev and (prev.level ~= level or prev.ghost ~= ghost
 		or prev.faction ~= playerFaction or prev.style ~= ns.Get("nav.routeStyle")
 		or prev.tx ~= twx or prev.ty ~= twy or prev.tz ~= tz
+		or (nearWalk.ok == false and not prev.missed and ((prev.z and pz and math.abs(prev.z - pz) > 10)
+			or ((px - twx)^2 + (py - twy)^2 <= 100 and (prev.x - twx)^2 + (prev.y - twy)^2 > 225)))
 		or (prev.timed and not live and (prev.c ~= pc or (prev.x - px)^2 + (prev.y - py)^2 > Travel.NO_DIRECT_NEAR^2
 			or (prev.z and pz and math.abs(prev.z - pz) > 1))))) then
 		if nearWalk.job and W and W.CancelProbe then W.CancelProbe(nearWalk.job) end
@@ -3890,6 +3892,14 @@ local function plan(target, held)
 	if probe and probe.yards and W.Probe then
 		local r = { c = pc, x = px, y = py, z = pz, tx = twx, ty = twy, tz = tz,
 			level = level, ghost = ghost, faction = playerFaction, style = ns.Get("nav.routeStyle") }
+		if route and #route > 1 then
+			local last = route[#route]
+			if last and last.kind == "walk" and last.from and last.from.c == tc then
+				local before = 0
+				for k = 1, #route - 1 do before = before + (route[k].seconds or 0) end
+				r.detourFrom, r.detourBefore = last.from, before
+			end
+		end
 		nearWalk.tried = r
 		nearWalk.job = W.Probe(pc, px, py, twx, twy, tz, function(along, sx, sy, path, timed)
 			if nearWalk.tried ~= r or Nav.GetTarget() ~= target then return end
@@ -5211,8 +5221,14 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 		nearWalk.ok = true
 		return Travel.Remeasured()
 	end
-	local W, last = Nav.walk, legs and legs[#legs]
+	local W, last, request = Nav.walk, legs and legs[#legs], nearWalk.tried
 	local from = last and #legs > ci and last.kind == "walk" and last.from
+	local before = 0
+	if from then
+		for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
+	elseif request and request.detourFrom then
+		from, before = request.detourFrom, request.detourBefore or 0
+	end
 	-- Length gives a worst case for how far the path can go from the goal.
 	-- The 1,154 yd walk from Westfall into Stranglethorn stays within 333 yd.
 	-- For longer paths require a checked line to the requested floor and
@@ -5229,8 +5245,7 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 		nearWalk.ok = false
 		return false
 	end
-	local before, target, request = 0, nearWalk.target, nearWalk.tried
-	for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
+	local target = nearWalk.target
 	nearWalk.job = W.Probe(from.c, from.wx, from.wy, tx, ty, tz, function(rest, _, _, _, tailTimed)
 		if nearWalk.target ~= target or nearWalk.tried ~= request or nearWalk.ok ~= nil then return end
 		nearWalk.job = nil

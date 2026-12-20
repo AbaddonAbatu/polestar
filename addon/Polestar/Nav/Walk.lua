@@ -2720,13 +2720,46 @@ local function measuredCost(e, c, wx, wy, start, z)
 	local costs, yards = e.costs or e.partial, e.yards
 	if not costs then return nil end
 	local checked = e.checked or (not e.costs and e.partial ~= nil)
-	local i
+	local i, moved
 	if start then
 		i = e.si
 		if not i then return nil end
 		-- A start inside an approach chain (Travel's "inside": sealed but for this walk) keeps the player's last measure
 		-- until the next one lands: without it each plan in between led out by the chain (#3449).
-		if start ~= "inside" and (wx ~= e.sx or wy ~= e.sy or e.pts[i].z ~= z) then return nil end
+		-- When a moving player steps slightly away from the measured start on the same floor with clear dry sight
+		-- back to it (within START_NEAR, e.g. while an async measure ran), reuse the checked measure with the extra
+		-- distance added as a safe upper bound (#6868).
+		if start ~= "inside" and (wx ~= e.sx or wy ~= e.sy or e.pts[i].z ~= z) then
+			local ez = e.pts[i].z
+			local dx, dy = wx - e.sx, wy - e.sy
+			local d2 = dx * dx + dy * dy
+			local P = Nav.Path
+			local bridge = false
+			if ez == nil and type(z) == "number" and P and P.SurfacesLoaded then
+				local h = city.levels or {}
+				city.levels = h
+				local n0 = P.SurfacesLoaded(c, e.sx, e.sy, h)
+				if n0 == 1 and abs(h[1] - z) <= 6.5 then
+					ez = h[1]
+				elseif n0 == 0 and not e.city and d2 <= 15 * 15 and P.SurfacesLoaded(c, wx, wy, h) == 1 then
+					-- Stepping off an unmeshed spawn plinth (e.g. graveyard statue) onto open ground
+					-- while remeasureStart refreshes the new floor: bridge the brief gap instead of
+					-- dropping back to straight estimates and flipping to a far detour (#6868).
+					bridge = true
+				end
+			end
+			local sameFloor = type(z) == "number" and type(ez) == "number" and abs(ez - z) <= 6.5
+			if not (checked and type(costs[i]) == "number" and (bridge
+				or (sameFloor and d2 <= START_NEAR * START_NEAR
+					and P and P.FinalDrySight and P.FinalDrySight(c, wx, wy, z, e.sx, e.sy, ez)))) then
+				return nil
+			end
+			local D = Nav.danger
+			if D and D.Blocked and e.o and D.Blocked(c, wx, wy, e.sx, e.sy, e.o.profile, e.o.walkLevel) then
+				return nil
+			end
+			moved = sqrt(d2)
+		end
 	else
 		i = placeIndex(e, wx, wy, z)
 	end
@@ -2736,7 +2769,10 @@ local function measuredCost(e, c, wx, wy, start, z)
 	if type(m) ~= "number" then return nil end
 	local y = yards and yards[i]
 	if type(y) ~= "number" then y = m end
-	if checked then return m, y, e.o end
+	if checked then
+		if moved then return m + moved, y + moved, e.o end
+		return m, y, e.o
+	end
 end
 
 -- The costs from the measured origins into this target, or nil when none were measured for its floor.
@@ -3101,10 +3137,12 @@ function Walk.Measure(c, x, y, water, places, goalZ, news)
 		for _, p in ipairs(pick) do
 			if p.start then
 				from = p
-				-- The player was out of reach, changed to another known floor at the same spot, or walked away.
+				-- The player was out of reach, acquired/changed to a different known floor, or walked away.
 				-- Never discard a known-floor measurement at the exact same spot merely because trackedZ went nil.
 				local dx, dy = p.wx - (e.sx or p.wx), p.wy - (e.sy or p.wy)
-				if not e.si or (dx == 0 and dy == 0 and p.z ~= nil and e.pts[e.si].z ~= p.z) or dx * dx + dy * dy > START_NEAR * START_NEAR then start = p end
+				local ez = e.si and e.pts[e.si] and e.pts[e.si].z or nil
+				local floorDiff = p.z ~= nil and (ez == nil or abs(ez - p.z) > 6.5)
+				if not e.si or floorDiff or dx * dx + dy * dy > START_NEAR * START_NEAR then start = p end
 			else
 				local i = placeIndex(e, p.wx, p.wy, p.z)
 				if not i then other = true end
