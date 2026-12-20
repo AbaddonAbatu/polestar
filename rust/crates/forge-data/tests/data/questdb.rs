@@ -272,10 +272,10 @@ fn a_dropper_no_spawn_or_instance_places_comes_after_the_ones_in_the_world_4842(
 
 // Metallic Fragments (9592, #6865) drops only while Natural Materials is in the log, from fourteen creatures in the
 // world. Best chance first, the eight places went to others and the Frayfeather Hippogryph (5300), killed for the
-// quest beside the Stagwings, had no tooltip line, drop chance or marker. A quest item keeps every dropper the world
-// places; one the world does not place still only fills what the cap leaves, and any other item keeps the cap.
+// quest beside the Stagwings, had no tooltip line, drop chance or marker. A quest item keeps up to 24 placed droppers;
+// one the world does not place still only fills what the cap leaves, and any other item keeps the cap.
 #[test]
-fn a_quest_item_keeps_every_dropper_the_world_places_past_the_cap_6865() {
+fn a_quest_item_keeps_placed_droppers_past_the_normal_cap_6865() {
 	let dir = data_with("quest-item-droppers", |raw| {
 		let items = raw.get_mut("items.json").unwrap();
 		items["772"]["questItem"] = json!(true);
@@ -293,6 +293,22 @@ fn a_quest_item_keeps_every_dropper_the_world_places_past_the_cap_6865() {
 	assert_eq!(four.db.items[&772][1..10], vals(json!([4, 6, 40, 40, 20.5, 299, 10, 4704, 100])), "an unplaced one fills what is left");
 	let plain = build(&fixture(), &root(), &Options { max_droppers: 1, ..Options::default() }).unwrap();
 	assert_eq!(plain.db.items[&772][1..4], vals(json!([1, 6, 40])), "an item that is not a quest item keeps the cap");
+}
+
+#[test]
+fn quest_item_world_drops_stop_at_24_6865() {
+	let dir = data_with("quest-world-drops", |raw| {
+		let npc = raw["npcs.json"]["6"].clone();
+		raw.get_mut("items.json").unwrap()["772"]["questItem"] = json!(true);
+		for id in 1000..1030 {
+			let mut mob = npc.clone();
+			mob["id"] = json!(id);
+			raw.get_mut("npcs.json").unwrap()[id.to_string()] = mob;
+			raw.get_mut("items.json").unwrap()["772"]["drops"]["npc"][id.to_string()] = json!(5);
+		}
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	assert_eq!(out.db.items[&772][1..4], vals(json!([24, 6, 40])));
 }
 
 #[test]
