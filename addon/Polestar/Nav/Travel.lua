@@ -2038,8 +2038,14 @@ local function planBody(p, S)
 		-- excludes): do not penalize a straight chord that clips a concave higher-level neighbour (Felwood across
 		-- Mount Hyjal, Thousand Needles across Tanaris/Feralas, Feralas across Silithus/Un'Goro).
 		local sameZone = u == 1 and v == 2 and vzone[1] ~= nil and vzone[1] == vzone[2]
+		-- A short walk between a zone crossing and a flight master at the border camp
+		-- (e.g. Talrendis Point 96 yd past the Ashenvale bridge into Azshara, #6705)
+		-- follows the safe camp approach rather than venturing off-road into the zone.
 		if walkDanger and not sameZone and s < huge and (hooks or (du + s < dist[curF >= 4 and (v + 2 * n) or (v + n)] and (curF < 4 or du + s < dist[v]))) then
-			local road = vkind[u] == CROSS and vkind[v] == CROSS and (vzone[u] ~= nil and vzone[u] == vzone[v] or vref[u].partner == vref[v])
+			local road = (vkind[u] == CROSS and vkind[v] == CROSS and (vzone[u] ~= nil and vzone[u] == vzone[v] or vref[u].partner == vref[v]))
+				or (((vkind[u] == CROSS and vkind[v] == TAXI) or (vkind[u] == TAXI and vkind[v] == CROSS))
+					and vc[u] == vc[v] and vzone[u] ~= nil and vzone[u] == vzone[v]
+					and (vx[u] - vx[v]) ^ 2 + (vy[u] - vy[v]) ^ 2 <= 250 * 250)
 			local f = walkDanger(vc[u], vx[u], vy[u], vx[v], vy[v], road)
 			if type(f) == "number" and f > 1 and f < huge then cost = s * f end
 		end
