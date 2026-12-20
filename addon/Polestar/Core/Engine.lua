@@ -1364,9 +1364,22 @@ function Own.groupOpen(step, q)
 		if goal.t == "accept" and goal.quest == q then
 			takes = true
 			local lvl = tonumber(goal.minLevel)
-			if goalApplies(goal) and not unavailableFor(goal) and not (lvl and (player.level or 1) < lvl) and not missingPre(goal) then
+			if goalApplies(goal) and greyNeed(goal) ~= false and not unavailableFor(goal) and not (lvl and (player.level or 1) < lvl) and not missingPre(goal) then
 				return true
 			end
+		end
+	end
+	if not takes and guide then
+		local accs = layoutOf(guide).accepts[q]
+		if accs and #accs > 0 then
+			for _, entry in ipairs(accs) do
+				local g = entry.goal
+				local lvl = tonumber(g.minLevel)
+				if goalApplies(g) and greyNeed(g) ~= false and not unavailableFor(g) and not (lvl and (player.level or 1) < lvl) and not missingPre(g) then
+					return true
+				end
+			end
+			return false
 		end
 	end
 	return not takes
