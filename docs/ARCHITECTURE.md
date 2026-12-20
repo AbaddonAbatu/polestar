@@ -3283,7 +3283,9 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   starting zone" with where to make their own way to and that the class
   trainer may be elsewhere, in place of the live step, with no waypoint; it
   is part of the step signature, so arriving re-renders the window and lifts
-  it, and once a quest of it is taken it does not come back. In such a guide
+  it. Only quests with a goal in the starting zone count as quest progress
+  here. Taking Humble Beginnings in Stormwind does not show that a Gnome
+  reached Zephras Isle (#5340). In such a guide
   a goal whose quest the character can never take (the quest database's race,
   class or faction: the Human class letters for a Night Elf Warrior, the Night
   Elf druids' Body and Heart for a Skyborne druid) does not apply, like
