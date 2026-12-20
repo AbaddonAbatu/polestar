@@ -84,7 +84,7 @@ local function placed(G, link)
 end
 
 local function announce()
-	local head = on() and offers[1] or nil
+	local head = Wear.Offer()
 	if head ~= shown then
 		shown = head
 		ns.Fire("WEAR_OFFER")
@@ -153,7 +153,9 @@ local scanSoon = QoL.Coalesce(Wear.Scan)
 
 -- The offer the banner shows: { id, link, slot, pct } or nil.
 function Wear.Offer()
-	return on() and offers[1] or nil
+	-- QoL.Secure keeps only the last request per key. Leave the next
+	-- item in the list until the first press runs after combat (#6847).
+	return on() and not QoL.HasQueued("wearOffer") and offers[1] or nil
 end
 
 -- Wear it: the offer goes on (once combat ends, if it has to wait).
@@ -162,7 +164,11 @@ function Wear.Take()
 	if not o then return end
 	tremove(offers, 1)
 	putting = o
+	local deferred = QoL.InLockdown()
 	QoL.Secure("wearOffer", function()
+		-- Recheck the next offer even when the first equip is declined
+		-- and there is no PLAYER_EQUIPMENT_CHANGED.
+		if deferred then scanSoon() end
 		if C_Item and C_Item.EquipItemByName then C_Item.EquipItemByName(o.link, o.slot) end
 	end)
 	announce()

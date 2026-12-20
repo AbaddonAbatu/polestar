@@ -625,6 +625,22 @@ function Plan.UsedAhead(q, isGrey)
 	return false
 end
 
+-- A side trip may be the only tab left after a dungeon. Both clean-up
+-- lists must then keep the suggested leveling route's quests (#3909).
+-- An open leveling tab already supplies the route. nil: still loading.
+local function levelingFallback(active, tabs)
+	if leveling(active) then return NONE end
+	local E, G = ns.Engine, ns.Guides
+	tabs = tabs or (E.TabLiveSteps and E.TabLiveSteps()) or NONE
+	for _, t in ipairs(tabs) do
+		if t.guide and leveling(t.guide) then return NONE end
+	end
+	local suggested = G.Suggest and G.Suggest()
+	local route = suggested and G.Get(suggested)
+	if route then return chainQuests(route) end
+	return NONE
+end
+
 -- opts (optional): { noFromGuide = true } (or true) skips scanning visited
 -- guides for `fromGuide`, for callers that only need the list or count
 -- (GuideFrameMenu, Plan.LogOverflow).
@@ -635,6 +651,7 @@ function Plan.Unneeded(opts)
 	local active = E and E.GetGuide and E.GetGuide()
 	local plan = active and planOf(active) or nil
 	local skipFrom = opts == true or (type(opts) == "table" and opts.noFromGuide == true)
+	local keep
 	for _, q in ipairs(C.GetLogQuests() or NONE) do
 		local r = Plan.GetTurnIn(q)
 		if r.status == "noGuide" or r.status == "choice" or r.status == "unloaded" then return nil end
@@ -644,7 +661,13 @@ function Plan.Unneeded(opts)
 		elseif (status == "later" or (status == "other" and r.via == "later")) and grey(C, q, level) and E and E.GreyLeftOut and E.GreyLeftOut(r.guide, q, level) then
 			status = "grey"
 		end
-		if (NEVER[status] or status == "grey") and not Plan.OpensAhead(q) and not Plan.UsedAhead(q, status == "grey") then
+		local drop = (NEVER[status] or status == "grey") and not Plan.OpensAhead(q) and not Plan.UsedAhead(q, status == "grey")
+		-- Only look up the fallback if there is actually a quest to drop.
+		if drop and not keep then
+			keep = levelingFallback(active)
+			if not keep then return nil end
+		end
+		if drop and not keep[q] then
 			local guideTitle = r.guide and active and r.guide ~= active.id and (r.title or r.guide) or nil
 			local fromGuide = not skipFrom
 				and (status == "unplanned" or (status == "grey" and r.status == "unplanned"))
@@ -1215,21 +1238,9 @@ function Plan.OffRoute(id)
 	local sets = { chainQuests(active) }
 	if not sets[1] then return nil end
 	local tabs = E.TabLiveSteps and E.TabLiveSteps() or {}
-	if not leveling(active) then
-		local route
-		for _, t in ipairs(tabs) do
-			if t.guide and leveling(t.guide) then route = t.guide; break end
-		end
-		if not route then
-			local suggested = G.Suggest and G.Suggest()
-			route = suggested and G.Get(suggested)
-			if route then
-				local set = chainQuests(route)
-				if not set then return nil end
-				sets[#sets + 1] = set
-			end
-		end
-	end
+	local keep = levelingFallback(active, tabs)
+	if not keep then return nil end
+	if keep ~= NONE then sets[#sets + 1] = keep end
 	for _, t in ipairs(tabs) do
 		if t.guide and t.guide.id ~= active.id then
 			local set = chainQuests(t.guide)

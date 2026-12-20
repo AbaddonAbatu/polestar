@@ -364,7 +364,7 @@ return {
 	["{area:2277}: Termites and Carrion Worms"] = "{area:2277}：白蚁和腐肉虫",
 	-- {area:2277} Plaguewood · {area:3197} Chillwind Camp
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound
-	["Ride west into the {area:2277} for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until after {area:3197} once you reach 56."] = "",
+	["Ride west into the {area:2277} for Dumah's termite mounds and any last Carrion Worm meat; save the level 57-58 Frenzied Plaguehounds until after {area:3197} once you reach 56."] = "骑上坐骑，向西进入{area:2277}，为杜马寻找白蚁丘，顺便收齐还缺的食腐虫肉块。狂怒的瘟疫犬（57-58级）等去过{area:3197}、升到56级后再打。",
 
 	-- Step 60: Egan
 	-- {area:2627} Terrordale · {npc:11038} Caretaker Alen · {npc:11140} Egan · {npc:16184} Nerubian Overseer · {area:2626} Terrorweb Tunnel
@@ -377,23 +377,23 @@ return {
 	["{npc:1855}: Bats and Carrion Worms"] = "{npc:1855}：蝙蝠和腐肉虫",
 	-- {area:2627} Terrordale · {area:2626} Terrorweb Tunnel · {npc:16184} Nerubian Overseer · {npc:1855} Tirion Fordring · {quest:5543} Blood Tinged Skies · {quest:5544} Carrion Grubbage
 	-- was: ["Cross south-west from {area:2627} past the {area:2626} — watch for the level 60 elite {npc:16184} patrolling the {area:2626} mouth — to {npc:1855}'s hut to turn in {quest:5543} and {quest:5544} before clearing Dumah's {object:177491} at Chillwind and Northridge."] = "从{area:2627}向西南走，途经{area:2626}时，小心在{area:2626}入口巡逻的60级精英{npc:16184}。先到{npc:1855}的小屋交“{quest:5543}”和“{quest:5544}”，再去冰风岗和北山完成杜马的{object:177491}任务。"
-	["Cross south-west from {area:2627} past the {area:2626} — watch for the level 60 elite {npc:16184} patrolling the {area:2626} mouth — to {npc:1855}'s hut to turn in {quest:5543} and {quest:5544} before clearing Dumah's termites at Chillwind."] = "",
+	["Cross south-west from {area:2627} past the {area:2626} — watch for the level 60 elite {npc:16184} patrolling the {area:2626} mouth — to {npc:1855}'s hut to turn in {quest:5543} and {quest:5544} before clearing Dumah's termites at Chillwind."] = "从{area:2627}往西南走，经过{area:2626}时，小心在{area:2626}入口巡逻的60级精英{npc:16184}。到{npc:1855}的小屋交还“{quest:5543}”和“{quest:5544}”，再去寒风营地交杜马的白蚁任务。",
 
 	-- Step 62: Chillwind Camp: Termite Barrel
 	-- {zone:1422} Western Plaguelands · {area:3197} Chillwind Camp · {item:15043} Plagueland Termites · {object:177491} Termite Barrel · {npc:1855} Tirion Fordring
-	["Cross back into {zone:1422} to {area:3197} to hand in {item:15043} and pick up Dumah's {object:177491} — you will place it at Northridge Lumber Mill on the same visit as Radley and Durgen after {npc:1855}'s chain."] = "",
+	["Cross back into {zone:1422} to {area:3197} to hand in {item:15043} and pick up Dumah's {object:177491} — you will place it at Northridge Lumber Mill on the same visit as Radley and Durgen after {npc:1855}'s chain."] = "回到{zone:1422}的{area:3197}，交付{item:15043}，领走杜马的{object:177491}。做完{npc:1855}的任务链后，去北山伐木场找莱德雷和杜尔根时顺路放下白蚁桶。",
 	-- {quest:5903} A Plague Upon Thee
-	["{quest:5903}: placed at Northridge Lumber Mill alongside Radley and Durgen"] = "",
+	["{quest:5903}: placed at Northridge Lumber Mill alongside Radley and Durgen"] = "{quest:5903}：去北山伐木场找莱德雷和杜尔根时，顺便放置白蚁桶",
 
 	-- Step 63: Level 56
 	["Level 56"] = "56级",
 	-- {npc:11886} Mercutio Filthgorger · {npc:11611} Cavalier Durgen · {npc:1855} Tirion Fordring
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound · Cannibal Ghouls = {npc:8530} Cannibal Ghoul
-	["Frenzied Plaguehounds (57-58), {npc:11886} (57) and {npc:11611} (57) come next. Still short of 56? Clear Cannibal Ghouls (54) on the western ridge near {npc:1855}'s hut until level 56."] = "",
+	["Frenzied Plaguehounds (57-58), {npc:11886} (57) and {npc:11611} (57) come next. Still short of 56? Clear Cannibal Ghouls (54) on the western ridge near {npc:1855}'s hut until level 56."] = "接下来要对付狂怒的瘟疫犬（57-58级）、{npc:11886}（57级）和{npc:11611}（57级）。还没到56级？去{npc:1855}小屋附近的西侧山脊击杀吃人的食尸鬼（54级），练到56级再走。",
 	-- plural, as words: Cannibal Ghouls = {npc:8530} Cannibal Ghoul
-	["Cannibal Ghouls"] = "",
+	["Cannibal Ghouls"] = "吃人的食尸鬼",
 	-- {npc:8530} Cannibal Ghoul
-	["grind on {npc:8530} (54)"] = "",
+	["grind on {npc:8530} (54)"] = "击杀{npc:8530}（54级）练级",
 
 	-- Step 64: Plaguewood: Frenzied Plaguehounds
 	-- {area:2277} Plaguewood
@@ -441,13 +441,13 @@ return {
 	-- {area:3422} Lumber Mill · {object:177491} Termite Barrel
 	["Northridge {area:3422}: {object:177491}"] = "北山{area:3422}：{object:177491}",
 	-- {zone:1422} Western Plaguelands
-	["Cross back into the {zone:1422} and ride north-west to Northridge Lumber Mill: set Dumah's termite barrel down in the center of the camp on the way to Radley and Durgen."] = "",
+	["Cross back into the {zone:1422} and ride north-west to Northridge Lumber Mill: set Dumah's termite barrel down in the center of the camp on the way to Radley and Durgen."] = "回到{zone:1422}，向西北骑到北山伐木场。去找莱德雷和杜尔根的路上，把杜马的白蚁桶放在营地中央。",
 
 	-- Step 74: Radley and Durgen
 	["Radley and Durgen"] = "猎人莱德雷和骑士杜尔根",
 	-- {npc:11613} Huntsman Radley · {npc:11610} Kirsta Deepshadow · {npc:11611} Cavalier Durgen · {area:190} Hearthglen
 	-- was: ["{npc:11613} (56) walks the Northridge camp east of {npc:11610}; {npc:11611} (57) guards the tower at {area:190}'s southern approach.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "{npc:11613}（56级）在{npc:11610}东边的北山伐木场巡逻。{npc:11611}（57级）守着{area:190}南侧入口的塔楼。\n小心，塔楼下有守卫，另有一名绕塔巡逻。先清掉这些守卫，再打骑士杜尔根，以免他们加入战斗。"
-	["{npc:11613} (56) walks the camp east of {npc:11610} and {npc:11611} (57) guards the tower at {area:190}'s southern approach.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "",
+	["{npc:11613} (56) walks the camp east of {npc:11610} and {npc:11611} (57) guards the tower at {area:190}'s southern approach.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "{npc:11613}（56级）在营地里走动，位置在{npc:11610}以东。{npc:11611}（57级）把守着{area:190}南面入口的哨塔。\n小心！塔下有守卫，还有一个在绕塔巡逻。先清掉他们再打杜尔根，免得他们一起冲过来。",
 
 	-- Step 75: Kirsta Deepshadow
 	-- {npc:11610} Kirsta Deepshadow
@@ -652,7 +652,7 @@ return {
 	-- Step 117: Umi Rumplesnicker
 	-- {npc:10305} Umi Rumplesnicker · {npc:12257} Mechanical Yeti · {zone:1446} Tanaris
 	-- plural, as words: Pristine Yeti Horns = {item:12367} Pristine Yeti Horn
-	["Hand the Pristine Yeti Horns to {npc:10305} (skip her final {npc:12257} delivery across {zone:1446} and Un'Goro)."] = "",
+	["Hand the Pristine Yeti Horns to {npc:10305} (skip her final {npc:12257} delivery across {zone:1446} and Un'Goro)."] = "把完美的雪人角交给{npc:10305}。跳过她最后让你横穿{zone:1446}和安戈洛环形山去送{npc:12257}的任务。",
 
 	-- Step 118: Starfall Village: Enraged Wildkin
 	-- {area:2253} Starfall Village · {npc:9298} Donova Snowden · {quest:4864} Enraged Wildkin
@@ -710,13 +710,13 @@ return {
 
 	-- Step 128: Deadwood Cauldron
 	-- {area:1762} Felpaw Village · {object:176091} Deadwood Cauldron · {quest:5085} Mystery Goo
-	["Step out into {area:1762} and touch the {object:176091} for {quest:5085}."] = "",
+	["Step out into {area:1762} and touch the {object:176091} for {quest:5085}."] = "走出隧道进入{area:1762}，触碰{object:176091}，完成“{quest:5085}”。",
 	-- {quest:5085} Mystery Goo · {npc:9298} Donova Snowden
 	["{quest:5085}: right back through the tunnel to {npc:9298}"] = "{quest:5085}：直接穿过隧道回去找{npc:9298}交任务",
 
 	-- Step 129: Chieftain Bloodmaw
 	-- {npc:9462} Chieftain Bloodmaw · {area:1762} Felpaw Village · {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
-	["Slay {npc:9462} (55-56) at the north end of {area:1762}, then hand his basher back to {npc:11555} inside {area:1769}."] = "",
+	["Slay {npc:9462} (55-56) at the north end of {area:1762}, then hand his basher back to {npc:11555} inside {area:1769}."] = "在{area:1762}北端击杀{npc:9462}（55-56级），把他的钉锤“血喉粉碎者”交给{area:1769}内的{npc:11555}。",
 	-- {npc:11555} Gorn One Eye · {area:1769} Timbermaw Hold
 	["{npc:11555}, inside {area:1769}"] = "{npc:11555}，在{area:1769}内",
 
@@ -746,7 +746,7 @@ return {
 	-- Step 136: Shadow Hold: A Final Blow
 	-- {area:1770} Shadow Hold · {npc:9861} Moora · {npc:9860} Salia · {npc:9517} Shadow Lord Fel'dan · {item:11511} Cenarion Beacon · {npc:9528} Arathandris Silversky
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
-	["Continue into {area:1770}'s deepest chamber for {npc:9861} (52), {npc:9860} (54) and {npc:9517} (57). Clear nearby cultists first; if you carry a {item:11511} from {npc:9528}, they can also drop optional Corrupted Soul Shards."] = "",
+	["Continue into {area:1770}'s deepest chamber for {npc:9861} (52), {npc:9860} (54) and {npc:9517} (57). Clear nearby cultists first; if you carry a {item:11511} from {npc:9528}, they can also drop optional Corrupted Soul Shards."] = "继续深入{area:1770}，到最里面的房间击杀{npc:9861}（52级）、{npc:9860}（54级）和{npc:9517}（57级）。先清掉附近的教徒。如果带着{npc:9528}给的{item:11511}，还可以顺便从他们身上收集被污染的灵魂碎片。",
 	-- {npc:9861} Moora
 	["{npc:9861}, below ground"] = "{npc:9861}：在地下",
 	-- {npc:9860} Salia
@@ -754,7 +754,7 @@ return {
 	-- {npc:9517} Shadow Lord Fel'dan
 	["{npc:9517}; below ground"] = "{npc:9517}：在地下",
 	-- {item:11515} Corrupted Soul Shard · {item:11511} Cenarion Beacon
-	["{item:11515}, if you carry a {item:11511}"] = "",
+	["{item:11515}, if you carry a {item:11511}"] = "{item:11515}（需随身携带{item:11511}）",
 
 	-- Step 137: The Emerald Sanctuary: Greta Mosshoof
 	-- {area:2479} Emerald Sanctuary · {npc:10922} Greta Mosshoof
@@ -779,11 +779,11 @@ return {
 	-- {area:2479} Emerald Sanctuary · {quest:4906} Further Corruption
 	["The {area:2479}: {quest:4906}"] = "{area:2479}：{quest:4906}",
 	-- {npc:9116} Eridan Bluewind · {area:2479} Emerald Sanctuary
-	["Back to {npc:9116} at the {area:2479}."] = "",
+	["Back to {npc:9116} at the {area:2479}."] = "回到{area:2479}找{npc:9116}。",
 	-- {npc:9116} Eridan Bluewind
 	["{npc:9116}, inside"] = "{npc:9116}：在屋内",
 	-- {npc:9116} Eridan Bluewind · {quest:4441} Felbound Ancients · {zone:1457} Darnassus · {zone:1448} Felwood · {quest:4261} Ancient Spirit · {npc:3848} Kayneth Stillwind · {zone:1440} Ashenvale
-	["{npc:9116}'s next task, {quest:4441}, bounces to {zone:1457} and back to {zone:1448}, and {quest:4261} escorts Arei across {zone:1448} to {npc:3848} in {zone:1440}: skip them."] = "",
+	["{npc:9116}'s next task, {quest:4441}, bounces to {zone:1457} and back to {zone:1448}, and {quest:4261} escorts Arei across {zone:1448} to {npc:3848} in {zone:1440}: skip them."] = "{npc:9116}的下一个任务“{quest:4441}”要你去{zone:1457}再返回{zone:1448}。“{quest:4261}”则要护送艾雷穿过{zone:1448}，去{zone:1440}找{npc:3848}。这两个任务都跳过。",
 
 	-- Step 142: Fly to Rut'theran Village
 	-- {area:702} Rut'theran Village
@@ -791,7 +791,7 @@ return {
 	-- {area:415} Astranaar · {area:1998} Talonbranch Glade · {area:702} Rut'theran Village · {zone:1457} Darnassus · {npc:7916} Erelas Ambersky · {npc:7907} Daryn Lightwind · {item:9328} Super Snapper FX · {area:2255} Everlook · {zone:2482} Mount Hyjal
 	-- plural, as words: Moontouched Feathers = {item:12383} Moontouched Feather
 	-- was: ["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}), before flying back to {area:415} for {quest:4441} (if you carry it) and returning to {area:2255} for {zone:2482}."] = "向南前往{area:415}（或向北前往{area:1998}），再飞到{area:702}，去{zone:1457}交任务。带着月光羽毛就顺路找{npc:7916}，已用{item:9328}拍好照片就找{npc:7907}。之后飞回{area:415}，若接了{quest:4441}就去交任务，再返回{area:2255}，准备前往{zone:2482}。"
-	["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}) before hearthing to {area:2255} for {zone:2482}."] = "",
+	["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}) before hearthing to {area:2255} for {zone:2482}."] = "骑上坐骑，向南到{area:415}（或向北到{area:1998}），再飞到{area:702}，去{zone:1457}交任务。带着月光羽毛就找{npc:7916}，用{item:9328}拍好照片了就找{npc:7907}。最后用炉石回{area:2255}，准备去{zone:2482}。",
 
 	-- Step 143: Fly to Rut'theran Village: The Super Snapper FX
 	-- {area:702} Rut'theran Village · {quest:2944} The Super Snapper FX
@@ -812,13 +812,13 @@ return {
 	-- Step 146: Daryn Lightwind: The Super Snapper FX
 	-- {npc:7907} Daryn Lightwind · {npc:7916} Erelas Ambersky · {zone:1425} Hinterlands · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
 	-- was: ["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita on the {zone:1428} catch-up, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "{npc:7907}就在{npc:7916}正上方的楼层。进屋上楼，导航箭头无法区分楼层。如果你在{zone:1428}篇补做任务时给加莫里塔拍了照，就在这里交任务。后续任务“向特洛亚斯回复”要返回{zone:1444}的{area:1116}，跳过不接。"
-	["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita in the {zone:1425}, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "",
+	["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita in the {zone:1425}, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "{npc:7907}在{npc:7916}的正上方。进屋后上楼，箭头无法区分楼层。如果你在{zone:1425}拍了加莫里塔的照片，就在这里交任务。他的后续任务“向特洛亚斯回复”要回{zone:1444}的{area:1116}，跳过。",
 	-- {npc:7907} Daryn Lightwind
 	["{npc:7907}, upstairs"] = "{npc:7907}，在楼上",
 
 	-- Step 148: Gracina Spiritmight: Calm Before the Storm
 	-- {npc:7740} Gracina Spiritmight · {npc:4155} Idriana · {zone:1457} Darnassus
-	["{npc:7740} stands in the Temple of the Moon, then take {npc:4155}'s hand-in at the {zone:1457} bank just north of the temple."] = "",
+	["{npc:7740} stands in the Temple of the Moon, then take {npc:4155}'s hand-in at the {zone:1457} bank just north of the temple."] = "{npc:7740}在月神殿里。然后到神殿北边不远处的{zone:1457}银行，找{npc:4155}交任务。",
 	-- {npc:4155} Idriana · {zone:1457} Darnassus
 	["{npc:4155}, {zone:1457} bank"] = "{npc:4155}，在{zone:1457}银行",
 

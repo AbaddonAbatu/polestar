@@ -2477,3 +2477,28 @@ emit(got)
 	assert!(got[0]["text"].as_str().is_some_and(|t| t.starts_with("Talk to Marshal McBride")), "{}", out[0]);
 	assert_eq!(got[0]["map"], 1429, "the arrow leads to him");
 }
+
+#[test]
+fn quest_accepted_two_args_hides_accepted_quest_from_available_quests() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+emit(Q.GetAvailableQuests())
+sq.collapsed[18] = true
+w.onQuest(18)
+stub.fire("QUEST_ACCEPTED", 1, 18)
+stub.advance(0.3)
+emit(Q.GetAvailableQuests())
+sq.collapsed[16] = true
+w.onQuest(16)
+stub.fire("QUEST_ACCEPTED", 16)
+stub.advance(0.3)
+emit(Q.GetAvailableQuests())
+"#,
+		"",
+	);
+	assert_eq!(out[0], json!([14, 15, 16, 18, 33, 783]));
+	assert_eq!(out[1], json!([14, 15, 16, 33, 783]));
+	assert_eq!(out[2], json!([14, 15, 33, 783]));
+}
