@@ -8,13 +8,13 @@
 return {
 	-- Guide
 	-- {object:1661} The Undercity · {zone:1424} Hillsbrad Foothills · {zone:1416} Alterac Mountains · {zone:1417} Arathi Highlands
-	["{object:1661}, {zone:1424}, {zone:1416} and {zone:1417}."] = "",
+	["{object:1661}, {zone:1424}, {zone:1416} and {zone:1417}."] = "{object:1661}、{zone:1424}、{zone:1416}和{zone:1417}。",
 
 	-- Step 1: Zeppelin to Undercity
 	-- {zone:1458} Undercity
 	["Zeppelin to {zone:1458}"] = "乘飞艇前往{zone:1458}",
 	-- {zone:1458} Undercity · {zone:1454} Orgrimmar
-	["Take the {zone:1458} zeppelin from the tower outside {zone:1454}."] = "",
+	["Take the {zone:1458} zeppelin from the tower outside {zone:1454}."] = "在{zone:1454}城外的飞艇塔上，乘坐前往{zone:1458}的飞艇。",
 
 	-- Step 2: Undercity trainers
 	-- {zone:1458} Undercity
@@ -299,7 +299,7 @@ return {
 	-- {area:321} Hammerfall
 	["Back to {area:321}"] = "回到{area:321}",
 	-- {area:321} Hammerfall · {npc:4486} Genavie Callow · {zone:1458} Undercity
-	["Back north-east to {area:321}. Keep the Dabyrie heads for {npc:4486} on your next {zone:1458} stop (40-50/02)."] = "",
+	["Back north-east to {area:321}. Keep the Dabyrie heads for {npc:4486} on your next {zone:1458} stop (40-50/02)."] = "往东北回到{area:321}。留着达比雷一家的头颅，下次去{zone:1458}时再交给{npc:4486}（40-50/02）。",
 	-- {npc:2706} Tor'gan · {quest:671} Foul Magics · {area:313} Northfold Manor
 	["{npc:2706}: {quest:671} from {area:313}"] = "找{npc:2706}交在{area:313}完成的“{quest:671}”",
 	-- {npc:2792} Gor'mul

@@ -168,7 +168,7 @@ return {
 
 	-- Step 43: Skywatcher Plateau
 	-- {area:17045} Skywatcher Plateau · {zone:1456} Thunder Bluff
-	["The Earthen Ring camp and its three quests stand up on {area:17045}, north of {zone:1456}. Take a lift down from {zone:1456} and follow the arrow around to the plateau's north end and up the ramp onto it."] = "",
+	["The Earthen Ring camp and its three quests stand up on {area:17045}, north of {zone:1456}. Take a lift down from {zone:1456} and follow the arrow around to the plateau's north end and up the ramp onto it."] = "大地之环的营地在{zone:1456}北边的{area:17045}上，那里有3个任务。从{zone:1456}坐升降梯下去，跟着箭头绕到台地北端，再沿斜坡上去。",
 	["North of Thunder Bluff"] = "雷霆崖以北",
 
 	-- Step 45: The Earthen Ring
@@ -216,10 +216,10 @@ return {
 
 	-- Step 54: Cairne Bloodhoof
 	-- {npc:3057} Cairne Bloodhoof
-	["{npc:3057} stands in his tent on the central rise."] = "",
+	["{npc:3057} stands in his tent on the central rise."] = "{npc:3057}在中央高地自己的帐篷里。",
 	-- {npc:3057} Cairne Bloodhoof · {zone:1456} Thunder Bluff · {quest:93739} Exploring the Horde
 	-- was: ["Speak with {npc:3057}, in {area:1638}: {quest:93739}"] = "与{area:1638}的{npc:3057}交谈：{quest:93739}"
-	["Speak with {npc:3057}, in {zone:1456}: {quest:93739}"] = "",
+	["Speak with {npc:3057}, in {zone:1456}: {quest:93739}"] = "在{zone:1456}和{npc:3057}交谈，推进“{quest:93739}”",
 	-- {npc:3057} Cairne Bloodhoof
 	["Talk to {npc:3057}"] = "与{npc:3057}交谈",
 
@@ -427,13 +427,13 @@ return {
 	-- Step 93: Fly to Camp Taurajo
 	-- {area:378} Camp Taurajo · {quest:1153} A New Ore Sample · {zone:1456} Thunder Bluff
 	-- was: ["Fly to {area:378} to hand in {quest:1153} beside the flight master."] = "飞往{area:378}，在飞行管理员旁交还{quest:1153}。"
-	["Fly to {area:378} to hand in {quest:1153} beside the flight master before flying on to {zone:1456}."] = "",
+	["Fly to {area:378} to hand in {quest:1153} beside the flight master before flying on to {zone:1456}."] = "飞到{area:378}，在飞行管理员旁交还“{quest:1153}”，再飞往{zone:1456}。",
 	-- {area:484} Freewind Post
 	["{area:484} flight master"] = "{area:484}的飞行管理员",
 
 	-- Step 94: Tatternack Steelforge
 	-- {npc:3433} Tatternack Steelforge
-	["{npc:3433} takes the ore sample beside the flight master."] = "",
+	["{npc:3433} takes the ore sample beside the flight master."] = "把矿石样本交给飞行管理员旁边的{npc:3433}。",
 
 	-- Step 95: Fly to Thunder Bluff
 	-- {area:378} Camp Taurajo
@@ -441,12 +441,12 @@ return {
 
 	-- Step 96: Melor Stonehoof
 	-- {npc:3441} Melor Stonehoof · {area:1641} Hunter Rise · {quest:1131} Steelsnap · {zone:1456} Thunder Bluff · {zone:1417} Arathi Highlands
-	["{npc:3441} on {area:1641} takes {quest:1131}'s rib. Frostmaw waits for the {zone:1456} stop right before {zone:1417}."] = "",
+	["{npc:3441} on {area:1641} takes {quest:1131}'s rib. Frostmaw waits for the {zone:1456} stop right before {zone:1417}."] = "把“{quest:1131}”要的肋骨交给{area:1641}的{npc:3441}。“霜喉雪人”留到去{zone:1417}之前在{zone:1456}停留时再接。",
 
 	-- Step 97: Magatha Grimtotem
 	-- {npc:4046} Magatha Grimtotem · {area:1639} Elder Rise · {area:2097} Darkcloud Pinnacle · {zone:1456} Thunder Bluff
 	-- was: ["{npc:4046} stands on the {area:1639}, east across the bridges. Her next quest, Arikara, goes back to {area:2097} and Whitereach: leave it, the route does not go back there."] = "向东过桥到{area:1639}找{npc:4046}。她的后续任务《阿利卡拉》要返回{area:2097}和白沙岗哨，后面的路线不会再去，跳过这个任务。"
-	["{npc:4046} stands on the {area:1639}, east across the bridges. Her next quest, Arikara, goes back to {area:2097} and Whitereach: leave it, the route does not go back there. The next guide flies on from {zone:1456}."] = "",
+	["{npc:4046} stands on the {area:1639}, east across the bridges. Her next quest, Arikara, goes back to {area:2097} and Whitereach: leave it, the route does not go back there. The next guide flies on from {zone:1456}."] = "往东过桥，{npc:4046}就在{area:1639}。她的后续任务“阿利卡拉”要返回{area:2097}和白沙岗哨，之后的路线不会再去那里，跳过。下一份指南从{zone:1456}起飞。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Back east past {area:2237} to {area:484}."] = "向东经过{area:2237}，返回{area:484}。",

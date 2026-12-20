@@ -524,9 +524,9 @@ return {
 	-- Step 91: The Undercity
 	-- {object:1661} The Undercity · {area:153} Ruins of Lordaeron · {zone:1421} Silverpine Forest · {npc:5675} Carendin Halgar · {object:36082} Magic Quarter · {item:6284} Runes of Summoning · {npc:4606} Aelthalyste · {object:36070} War Quarter · {npc:4568} Anastasia Hartwell
 	-- was: ["{object:1661} is under the {area:153}, beside the zeppelin towers. {npc:5675} is in the {object:36082}: use the {item:6284} on the summoning circle beside him and defeat the voidwalker. {npc:4606} is in the {object:36070}. {npc:4568} is in the {object:36082} too."] = "{object:1661}在{area:153}下方，飞艇塔旁边。{npc:5675}在{object:36082}：在他旁边的召唤法阵上使用{item:6284}，击败虚空行者。{npc:4606}在{object:36070}。{npc:4568}也在{object:36082}。"
-	["{object:1661} is under the {area:153}, beside the zeppelin towers, on the way south into {zone:1421}. {npc:5675} is in the {object:36082}: use the {item:6284} on the summoning circle beside him and defeat the voidwalker. {npc:4606} is in the {object:36070}. {npc:4568} is in the {object:36082} too."] = "",
+	["{object:1661} is under the {area:153}, beside the zeppelin towers, on the way south into {zone:1421}. {npc:5675} is in the {object:36082}: use the {item:6284} on the summoning circle beside him and defeat the voidwalker. {npc:4606} is in the {object:36070}. {npc:4568} is in the {object:36082} too."] = "往南去{zone:1421}的路上，飞艇塔旁的{area:153}下方就是{object:1661}。{npc:5675}在{object:36082}，在他身旁的召唤法阵上使用{item:6284}，击败虚空行者。{npc:4606}在{object:36070}，{npc:4568}也在{object:36082}。",
 	-- {area:1497} Undercity · {zone:1421} Silverpine Forest
-	["The next guide walks south from the {area:1497} into {zone:1421}."] = "",
+	["The next guide walks south from the {area:1497} into {zone:1421}."] = "下一份指南会带你从{area:1497}向南步行进入{zone:1421}。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Back to {area:159}."] = "返回{area:159}。",
