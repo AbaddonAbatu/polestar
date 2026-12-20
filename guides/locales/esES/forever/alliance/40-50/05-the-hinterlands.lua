@@ -173,10 +173,6 @@ return {
 	-- {area:297} Jaguero Isle · {npc:2634} Princess Poobah · {npc:1559} King Mukla
 	["Swim east across the channel to {area:297} and hand the note to {npc:2634} (skip her follow-up for {npc:1559}, a level 51 elite)."] = "",
 
-	-- Step 30: Booty Bay
-	-- {npc:2487} Fleet Master Seahorn
-	["Turn in the charts and orders to {npc:2487}. To skip the three ships and their hand-in, right-click the follow-up quest in the guide and choose Skip this quest."] = "",
-
 	-- Step 32: The Bloodsail captains
 	["The Bloodsail captains"] = "Los capitanes Velasangre",
 	-- {area:35} Booty Bay · {npc:2550} Captain Stillwater · {npc:2548} Captain Keelhaul · {npc:2546} Fleet Master Firallon · {quest:624} Cortello's Riddle
@@ -184,23 +180,22 @@ return {
 	-- {quest:624} Cortello's Riddle
 	["{quest:624}, shared scroll on a lower deck of one of the three ships (optional)"] = "",
 
-	-- Step 33: Bloodsail Trunk
+	-- Step 34: Bloodsail Trunk
 	["Bloodsail Trunk"] = "",
 	-- {area:35} Booty Bay
 	["Just outside {area:35}'s tunnel along the cliff path, check the Bloodsail Trunk before heading up the coast to the naga."] = "",
 
-	-- Step 34: Naga Explorers
+	-- Step 35: Naga Explorers
 	-- plural, as words: Naga Explorers = {npc:1907} Naga Explorer
 	["Naga Explorers"] = "Expedicionarios Naga",
-	-- plural, as words: Naga Explorers = {npc:1907} Naga Explorer · Akiris Reeds = {item:4029} Akiris Reed
-	["Follow the coast north past the Bloodsail camp. Kill Naga Explorers on the beaches for Akiris Reeds."] = "",
+	["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "Sal del pueblo por el túnel y cabalga hacia el norte por la costa pasando el campamento Velasangre: los nagas recorren las playas más allá y sueltan los juncos.",
 
-	-- Step 35: Zanzil's village
+	-- Step 36: Zanzil's village
 	["Zanzil's village"] = "El poblado de Zanzil",
 	-- {npc:2537} Chucky "Ten Thumbs"
 	["Ride on north along the coast to Zanzil's village. Every Zanzil follower can drop the mixture; {npc:2537} walks the south of the camp."] = "Sigue hacia el norte por la costa hasta el poblado de Zanzil. Cualquier seguidor de Zanzil puede soltar la mezcla; {npc:2537} recorre el sur del campamento.",
 
-	-- Step 36: Maury "Club Foot" Wilkins and Jon-Jon
+	-- Step 37: Maury "Club Foot" Wilkins and Jon-Jon
 	-- {npc:2535} Maury "Club Foot" Wilkins
 	-- was: ["{npc:2535} and {npc:2536}"] = "{npc:2535} y {npc:2536}"
 	["{npc:2535} and Jon-Jon"] = "",
@@ -209,20 +204,20 @@ return {
 	-- {item:3925} Jon-Jon's Golden Spyglass · {npc:2536} Jon-Jon the Crow
 	["{item:3925}, from {npc:2536}"] = "",
 
-	-- Step 37: Gorilla hills
+	-- Step 38: Gorilla hills
 	["Gorilla hills"] = "Colinas de los gorilas",
 	-- {area:35} Booty Bay · {npc:1449} Witch Doctor Unbagwa
 	-- plural, as words: Gorilla Fangs = {item:2799} Gorilla Fang · Elder Mistvale Gorillas = {npc:1557} Elder Mistvale Gorilla
 	["Ride back south-east to the Mistvale gorilla hills above {area:35}. {npc:1449} sits among the gorillas: take ten Gorilla Fangs from the Elder Mistvale Gorillas first."] = "Vuelve hacia el sureste a las colinas de gorilas Velo de Bruma, sobre {area:35}. {npc:1449} está entre los gorilas: consigue primero diez Colmillos de gorila de los Gorilas Velo de Bruma ancianos.",
 
-	-- Step 38: Unbagwa's ritual
+	-- Step 39: Unbagwa's ritual
 	["Unbagwa's ritual"] = "El ritual de Unbagwa",
 	-- {npc:1514} Mokk the Savage
 	["Hand in the fangs and stay: three waves of gorillas come, {npc:1514} last.\nCareful: three waves of gorillas come one after another with little rest between, then {npc:1514}. Start at full health and mana, and stay near Unbagwa. Some classes find it hard alone: a friend makes it easy."] = "Entrega los colmillos y quédate: llegan tres oleadas de gorilas y, al final, {npc:1514}.\nCuidado: las tres oleadas de gorilas llegan una tras otra casi sin descanso y luego {npc:1514}. Empieza con la salud y el maná al máximo y quédate cerca de Unbagwa. A algunas clases les cuesta en solitario: con un amigo es fácil.",
 	-- {npc:1449} Witch Doctor Unbagwa · {area:1742} Spirit Den
 	["{npc:1449}, inside {area:1742}"] = "{npc:1449}, dentro de {area:1742}",
 
-	-- Step 40: Booty Bay
+	-- Step 41: Booty Bay
 	["Ride back down to town."] = "Vuelve a bajar al pueblo.",
 	-- {npc:2616} Privateer Groy
 	["for {npc:2616} in Theramore: keep it, the Un'Goro guide lands there"] = "para {npc:2616} en Theramore: guárdalo, la guía de Un'Goro termina allí",
@@ -230,15 +225,15 @@ return {
 	["{npc:2498}'s next Zanzil errand starts in {zone:1441}: skip it."] = "El siguiente encargo de {npc:2498} sobre Zanzil empieza en {zone:1441}: omítelo.",
 	["MacKinley's next task sends you after elite ogres: skip it."] = "La siguiente tarea de MacKinley te manda a por ogros élite: omítela.",
 
-	-- Step 41: Fin Fizracket
+	-- Step 42: Fin Fizracket
 	-- {npc:2486} Fin Fizracket
 	["{npc:2486}, by the inn"] = "",
 
-	-- Step 43: Monogrammed Sash
+	-- Step 44: Monogrammed Sash
 	-- {quest:8552} The Monogrammed Sash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {quest:8552} needs a group of 2. Skip it if you are alone: the route has you grind the XP back."] = "Son enemigos de élite: se anima a ir en grupo, busca gente con quien hacerlo. El {quest:8552} necesita un grupo de 2. Sáltatelo si estás solo: la ruta te hace picar la experiencia de vuelta.",
 
-	-- Step 47: Negolash's bait
+	-- Step 48: Negolash's bait
 	-- {npc:1494} Negolash
 	["{npc:1494}'s bait"] = "",
 	-- {npc:1494} Negolash · {quest:619} Enticing Negolash · {area:35} Booty Bay · {item:4595} Junglevine Wine · {npc:2832} Nixxrax Fillamug
@@ -249,7 +244,7 @@ return {
 	-- {object:2289} Ruined Lifeboat · {npc:1494} Negolash
 	["{object:2289}: the food goes in, {npc:1494} comes"] = "",
 
-	-- Step 48: Facing Negolash
+	-- Step 49: Facing Negolash
 	-- {npc:1494} Negolash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:1494} (level 52 elite) needs a group of 2. Skip it if you are alone: the route has you grind the XP back."] = "",
 
@@ -264,7 +259,6 @@ return {
 	-- ["Hearth to {area:144}. The {zone:1427} guide starts at {area:1446}: from here, ride south into the {zone:1418}, west past the Horde town of {area:340} and up the trail into the gorge."] = "Usa la piedra de hogar para ir a {area:144}. La guía de {zone:1427} empieza en {area:1446}: desde aquí, cabalga hacia el sur hasta {zone:1418}, al oeste más allá del pueblo de la Horda de {area:340}, y sube por el sendero hasta la garganta.",
 	-- ["Hearth to {area:348}."] = "Usa la piedra de hogar para ir a {area:348}.",
 	-- ["Hearthstone on cooldown? Ride back north-west."] = "¿Piedra de hogar en reutilización? Vuelve cabalgando al noroeste.",
-	-- ["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "Sal del pueblo por el túnel y cabalga hacia el norte por la costa pasando el campamento Velasangre: los nagas recorren las playas más allá y sueltan los juncos.",
 	-- ["On the way back to {area:348}: the lost gryphon eggs lie in the hills just east of the aviary."] = "De vuelta a {area:348}: los huevos de grifo perdidos están en las colinas justo al este del aviario.",
 	-- ["Portal to {zone:1438}"] = "Portal a {zone:1438}",
 	-- ["Ride back east to {area:1438} and fly to {area:144}."] = "Vuelve al este hasta {area:1438} y vuela a {area:144}.",

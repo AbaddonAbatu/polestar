@@ -315,7 +315,7 @@ fn alliance_bloodsail_hand_in_shares_the_return_after_zanzil_4934() {
 	assert!(at("kill 2546 quest 608.3") < at("collect 4029 quest 617"));
 	assert!(at("collect 3925 quest 609") < home);
 	assert!(!steps[at("collect 4029 quest 617")].contains("Leave town"));
-	assert!(rows.iter().all(|row| row.state == "redundant"), "{rows:?}");
+	assert!(rows.iter().all(|row| row.state == "applied"), "{rows:?}");
 	write(&mut tree);
 	assert_eq!(tree[file], out);
 }
