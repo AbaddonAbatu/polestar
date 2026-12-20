@@ -1295,15 +1295,13 @@ test('forever/horde/50-60/03-winterspring.guide: no Everlook bind, Orgrimmar sta
 
 // Horde 50-60 audit (0.4.0), travel sweep: after the Plaguelands loop the guide flew Light's Hope Chapel -> the Undercity
 // and took the zeppelin to Orgrimmar. With the Orgrimmar bind from the Azshara guide kept (no chapel bind), the
-// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less for every class but Mage. A Mage
-// teleports to Orgrimmar anyway and would lose the chapel's two hearths, so only Mages bind at the chapel.
-test('forever/horde/50-60/05-eastern-plaguelands.guide: only Mages bind at Light\'s Hope, the rest hearth to Orgrimmar after Carlin', { skip }, () => {
+// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less. Earlier revisions bound Mages at
+// Light's Hope Chapel, but Jessica Chambers (16256) is absent in Forever (0 sightings/binds across recordings, #6925),
+// so nobody binds at the chapel.
+test('forever/horde/50-60/05-eastern-plaguelands.guide: nobody binds at Light\'s Hope (no innkeeper, #6925) and the rest hearth to Orgrimmar after Carlin', { skip }, () => {
 	const list = goals('forever/horde/50-60/05-eastern-plaguelands.guide');
 	const binds = list.filter(({ goal }) => goal.t === 'sethome');
-	assert.equal(binds.length, 1, 'one bind line');
-	assert.equal(binds[0].goal.location, "Light's Hope Chapel");
-	for (const cls of ['WARRIOR', 'DRUID', 'PALADIN', 'ROGUE']) assert.ok(!forClass(cls)(binds[0]), `no chapel bind for ${cls}`);
-	assert.ok(forClass('MAGE')(binds[0]), 'Mages bind at the chapel');
+	assert.equal(binds.length, 0, 'no Light\'s Hope Chapel bind in Horde EPL (#6925)');
 	const carlin = at(list, 'turnin 5211', is('turnin', 5211));
 	const flight = list.findIndex((e, i) => i > carlin && e.goal.t === 'fly');
 	assert.ok(['Bloodvenom Post', 'Thunder Bluff'].includes(list[flight].goal.location), 'the next flight leaves from Orgrimmar');
@@ -3984,5 +3982,14 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 			const tips = step.split('\n').filter((l) => /^  tip /.test(l));
 			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
 		}
+	}
+});
+
+test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {
+	for (const file of ['forever/alliance/30-40/02-desolace.guide', 'forever/horde/30-40/04-dustwallow-marsh.guide']) {
+		const src = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8');
+		const line = src.split('\n').find((l) => /^\s*talk 4700 quest 5561\.1\b/.test(l));
+		assert.ok(line, `${file}: has talk 4700 quest 5561.1`);
+		assert.match(line, /talk to each tamed kodo/i, `${file}: explains talking to each tamed kodo at Smeed's camp`);
 	}
 });
