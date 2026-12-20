@@ -326,13 +326,24 @@ step The warlocks
   collect 273290 quest 95378.3          -- Bones of Frezzlie Popwhiz
   kill 260440 quest 95379.1             -- Brashann Grimdark
 
-step The Ashen workstations
-  tip While you are in the Ashen camp, destroy the four workstations before heading back south to Felflick.
-  goto 42.5,73.1 "Slime Workstation"
-  goto 44.3,68.3 "Alchemy Workstation"
-  goto 46.6,68.0 "Disease Workstation"
-  goto 49.6,69.6 "Vessel Workstation"
-  use 273323 @42.5,73.1
+step The Ashen workstations: Slime Workstation
+  when onquest 95316
+  when !complete 95316
+  tip While you are in the Ashen camp, use the Slimy Pinecone at each of the four workstations before heading back south to Felflick.
+  use 273323 @42.5,73.1 "Slime Workstation"
+
+step The Ashen workstations: Alchemy Workstation
+  when onquest 95316
+  when !complete 95316
+  use 273323 @44.3,68.3 "Alchemy Workstation"
+
+step The Ashen workstations: Disease Workstation
+  when onquest 95316
+  when !complete 95316
+  use 273323 @46.6,68.0 "Disease Workstation"
+
+step The Ashen workstations: Vessel Workstation
+  use 273323 @49.6,69.6 "Vessel Workstation"
   complete 95316
 
 step Felflick

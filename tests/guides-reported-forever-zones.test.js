@@ -1589,3 +1589,38 @@ test('Mount Hyjal (#5664, #6368): Shroud of the Winter Wilds prep and Winterspri
 	const expl = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/exploration/kalimdor-45-60.guide'), 'utf8');
 	assert.match(expl, /Shroud of the Winter Wilds/, 'Kalimdor 45-60 exploration mentions Shroud of the Winter Wilds for Darkwhisper Gorge');
 });
+
+// #7012: The Ashen workstations (quest 95316, The Experimental Method) previously listed four bare goto lines before
+// a single Slimy Pinecone (273323) use at the first workstation, forcing players to revisit every workstation. Each
+// workstation now has its own step prompting Slimy Pinecone at that workstation's coordinates, with the first three
+// gated on onquest 95316 and !complete 95316 and the last carrying complete 95316.
+test('Mount Hyjal (#7012): each Ashen workstation prompts Slimy Pinecone at its coordinates', () => {
+	const src = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/50-60/mount-hyjal.guide'), 'utf8');
+	const diag = new Diagnostics();
+	const parsed = parseGuide(src, 'forever/50-60/mount-hyjal.guide', diag);
+	assert.equal(diag.errors.length, 0, `parse errors: ${JSON.stringify(diag.errors)}`);
+	const steps = parsed.steps.filter((s) => /^The Ashen workstations: /.test(s.title || ''));
+	assert.equal(steps.length, 4, 'four workstation steps');
+
+	const expected = [
+		['Slime Workstation', 42.5, 73.1],
+		['Alchemy Workstation', 44.3, 68.3],
+		['Disease Workstation', 46.6, 68.0],
+		['Vessel Workstation', 49.6, 69.6],
+	];
+	for (let i = 0; i < expected.length; i++) {
+		const [name, x, y] = expected[i];
+		const step = steps[i];
+		const use = step.goals.find((g) => g.verb === 'use' && g.item === 273323);
+		assert.ok(use, `${name}: prompts use 273323 (Slimy Pinecone)`);
+		assert.ok(Math.abs((use.x || 0) - x) < 0.05 && Math.abs((use.y || 0) - y) < 0.05, `${name}: use at @${x},${y}`);
+		assert.equal(step.goals.some((g) => g.verb === 'goto'), false, `${name}: no bare goto before use`);
+		if (i < 3) {
+			const when = step.when || [];
+			assert.ok(when.some((p) => p.k === 'onquest' && !p.neg && Array.isArray(p.q) && p.q.includes(95316)), `${name}: gated on onquest 95316`);
+			assert.ok(when.some((p) => p.k === 'complete' && p.neg && p.q === 95316), `${name}: skips once 95316 is complete`);
+		} else {
+			assert.ok(step.goals.some((g) => g.verb === 'complete' && g.quest === 95316), `${name}: finishes with complete 95316`);
+		}
+	}
+});
