@@ -6996,3 +6996,39 @@ fn to_lua(v: &Value) -> String {
 		Value::Object(o) => format!("{{ {} }}", o.iter().map(|(k, v)| format!("[{}] = {}", lua_string(k), to_lua(v))).collect::<Vec<_>>().join(", ")),
 	}
 }
+
+/// #6805: Back to Krom, approaching Thalanaar from Thousand Needles. The only crossing used to
+/// send the player north and back even within sight of the flight master.
+#[test]
+fn travel_6805_thalanaar_is_reached_without_the_northern_detour() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction, w.class = "Alliance", "WARLOCK"
+		w.setLevel(34)
+		local flags = Polestar.CharState().flags
+		flags.taxi, flags.taxiSeen = { [7] = true, [6] = true }, { [0] = true }
+		N.travel.exploredTaxi[32] = true -- Theramore assumed, no Kalimdor flight map opened
+		w.moveTo(1441, 8.89, 17.88) -- on the approach, about 49 yd from Thyssiana
+		w.z = 0
+		N.SetTarget(1455, 74.38, 9.72, "Krom", "l")
+		N.travel.Replan()
+		for i = 1, 400 do stub.advance(0.05); aim() end
+		local legs, ci = N.GetRoute()
+		local seconds = 0
+		for i = ci or 1, #legs do
+			local leg = legs[i]
+			if leg.kind == "fly" then
+				emit({ from = leg.from.id, to = leg.to.id, seconds = seconds })
+				return
+			end
+			assert(leg.kind == "walk")
+			seconds = seconds + leg.seconds
+		end
+		error("expected the flight from Thalanaar")"#,
+		true,
+	);
+	assert_eq!(out["from"], 31);
+	assert_eq!(out["to"], 32);
+	assert!(out["seconds"].as_f64().unwrap() < 20.0, "short walk to the flight master: {out}");
+}
