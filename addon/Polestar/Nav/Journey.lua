@@ -888,18 +888,26 @@ local function zoneList()
 	if zones then return zones end
 	local found = {}
 	if C_Map and C_Map.GetBestMapForUnit and C_Map.GetMapInfo and C_Map.GetMapChildrenInfo then
-		local root = C_Map.GetBestMapForUnit("player")
-		local info = root and C_Map.GetMapInfo(root)
-		while info and info.parentMapID and info.parentMapID ~= 0 do
-			local parent = C_Map.GetMapInfo(info.parentMapID)
+		local r = ns.Compat and ns.Compat.Readable
+		local function read(v) if r then return r(v) end return v end
+		local root = read(C_Map.GetBestMapForUnit("player"))
+		if type(root) ~= "number" or root == 0 then root = nil end
+		local info = root and read(C_Map.GetMapInfo(root))
+		while info do
+			local pid = read(info.parentMapID)
+			if type(pid) ~= "number" or pid == 0 then break end
+			local parent = read(C_Map.GetMapInfo(pid))
 			if not parent then break end
-			root, info = info.parentMapID, parent
+			root, info = pid, parent
 		end
-		for _, child in ipairs(root and C_Map.GetMapChildrenInfo(root, nil, true) or {}) do
-			local key = fold(child.name or "")
+		local children = root and read(C_Map.GetMapChildrenInfo(root, nil, true)) or {}
+		for _, child in ipairs(type(children) == "table" and children or {}) do
+			local cname = read(child.name)
+			local key = fold(type(cname) == "string" and cname or "")
 			local held = found[key]
+			local ctype = read(child.mapType)
 			-- A city and a micro map can share a name; the zone is the one meant.
-			if key ~= "" and (not held or held.mapType ~= 3 and child.mapType == 3) then found[key] = child end
+			if key ~= "" and (not held or read(held.mapType) ~= 3 and ctype == 3) then found[key] = child end
 		end
 	end
 	if next(found) then zones = found end
