@@ -6027,9 +6027,12 @@ end
 -- Whether a later, non-optional quest goal of step s (after goal g) that
 -- applies to the character is done: the work a goal led to is behind the
 -- player. all: every such goal is done (and the step has one). (On Own: the
--- main chunk is at 200 locals.)
+-- main chunk is at 200 locals.) A built goal of no guide step (a While you're
+-- here line's, Own.hereDungeons' direct hand-in, #6897) has none: false.
 function Own.laterQuestDone(s, g, all)
-	local goals = guide.steps[s].goals
+	local step = guide.steps[s]
+	if not step then return false end
+	local goals = step.goals
 	local any = false
 	for j = g + 1, #goals do
 		local later = goals[j]
@@ -19963,11 +19966,26 @@ end
 -- false), its sub-line naming the dungeon and its levels. Not for a quest
 -- the loaded guide takes (the route gets there) or one a line already has,
 -- nor while the log has fewer than Dungeons.TAKE_ROOM free slots (the
--- guide's own quests come first). It costs the poll nothing more than any
--- pick-up line: the list is built once per level and quest log change.
+-- guide's own quests come first). One handed in at one talk and never in the
+-- log (TakeNow's `items`: the second Blackmaw Pouches, #6897) has no accept:
+-- it is a hand-in line (`turnin ... direct`) while the bags hold every item
+-- it asks for and hand-in lines are on, and nothing otherwise; not for one
+-- the loaded guide hands in (Own.hereDirect has it). It costs the poll
+-- nothing more than any pick-up line: the list is built once per level and
+-- quest log change, the bags read on each build.
 -- -> the new n.
 Own.DUNGEON_STEP = -5 -- the step of a dungeon quest's pick-up line: no step of the loaded guide has it
-Own.dungeonGoals = {} -- quest -> its built accept goal at the giver
+Own.dungeonGoals = {} -- quest -> its built accept goal at the giver (a direct quest's: its hand-in goal there)
+
+-- Whether the bags hold every item of `items` ({ { id, count }, ... }).
+function Own.carriesAll(items)
+	local C = Compat()
+	for _, it in ipairs(items) do
+		if (tonumber(C.GetItemCount(it.id)) or 0) < (it.count or 1) then return false end
+	end
+	return true
+end
+
 function Own.hereDungeons(list, n)
 	local Dg = ns.Dungeons
 	if not (ns.Get("behavior.whileHereDungeons") and Dg and Dg.TakeNow and Dg.IsEnabled and Dg.IsEnabled()) then
@@ -19976,34 +19994,50 @@ function Own.hereDungeons(list, n)
 	end
 	local C = Compat()
 	local map = C.GetPlayerMapPosition()
-	if not map or Own.logRoom() < Dg.TAKE_ROOM then return n end
+	if not map then return n end
+	local room = Own.logRoom() >= Dg.TAKE_ROOM
 	local mine, have = layoutOf(guide), nil
 	local take = Dg.TakeNow(player.level or 1)
 	Own.hereDungeonsList = take or false
 	for _, t in ipairs(take) do
-		local q, pt = t.quest, t.giver
-		if pt.map == map and not mine.accepts[q] and not C.IsOnQuest(q) and not questDone(q) then
+		local q, pt, items = t.quest, t.giver, t.items
+		local key = (items and "t" or "a") .. q
+		local ok
+		if items then
+			ok = Own.hereTurnins and not mine.turnins[q] and Own.carriesAll(items)
+		else
+			ok = room and not mine.accepts[q]
+		end
+		if ok and pt.map == map and not C.IsOnQuest(q) and not questDone(q) then
 			if not have then
 				have = {}
 				for m = 1, n do have[list[m].key or false] = true end
 			end
-			if not have["a" .. q] then
-				have["a" .. q] = true
+			if not have[key] then
+				have[key] = true
 				local goal = Own.dungeonGoals[q]
 				if not goal then
 					local npc = pt.kind == "npc"
-					goal = { t = "accept", quest = q, title = C.GetQuestTitle(q) or t.title, map = pt.map, x = pt.x, y = pt.y, f = pt.f,
+					goal = { t = items and "turnin" or "accept", direct = items and true or nil, quest = q, title = C.GetQuestTitle(q) or t.title,
+						map = pt.map, x = pt.x, y = pt.y, f = pt.f,
 						npc = npc and pt.id or nil, npcName = npc and pt.name or nil, object = not npc and pt.id or nil, objName = not npc and pt.name or nil }
 					Own.dungeonGoals[q] = goal
 				end
 				local range = t.minLevel and t.maxLevel and t.minLevel ~= t.maxLevel and ("%d-%d"):format(t.minLevel, t.maxLevel) or tostring(t.minLevel or "")
-				n = n + 1
-				list[n] = { s = Own.DUNGEON_STEP, g = q, goal = goal, kind = "take", left = 0, places = 1,
-					npcs = false, seen = false, spot = false, d = false, pick = 0,
-					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false, key = "a" .. q,
-					sub = L["For %s (levels %s), to carry until then"]:format(t.name or t.key, range), dungeon = t.key,
+				local sub, tip
+				if items then
+					sub = L["For %s"]:format(t.name or t.key)
+					tip = L["Handed in at one talk, never in your quest log: you carry what it asks for."]
+				else
+					sub = L["For %s (levels %s), to carry until then"]:format(t.name or t.key, range)
 					tip = t.forQuest and L["It opens a quest for %s: take it as you pass, and the dungeon's quest is ready when you get there."]:format(t.name or t.key)
-						or L["A quest for %s: take it as you pass, and it is in your log when you get there."]:format(t.name or t.key),
+						or L["A quest for %s: take it as you pass, and it is in your log when you get there."]:format(t.name or t.key)
+				end
+				n = n + 1
+				list[n] = { s = Own.DUNGEON_STEP, g = q, goal = goal, kind = items and "turnin" or "take", left = 0, places = 1,
+					npcs = false, seen = false, spot = false, d = false, pick = 0,
+					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false, key = key,
+					sub = sub, dungeon = t.key, tip = tip,
 					on = false, since = 0, yards = 0, serial = 0, view = false }
 			end
 		end
