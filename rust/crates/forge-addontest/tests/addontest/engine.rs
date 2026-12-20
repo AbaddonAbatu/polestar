@@ -3129,6 +3129,124 @@ fn hand_in_goals_follow_replaced_steps_and_nil_quest_guards_stay_safe_6551() {
 	assert_eq!(out["nilCompat"], json!([false, false, false, false, true, true]));
 }
 
+// #6864, #6903: replacing a guide's steps (route planning hiding unavailable chains) reuses goal tables while
+// shortening or shifting step indices. Own.directHandInsFor must be keyed by step list and cleared on GUIDE_REPLACED
+// so stale (t, j) indices never index a nil step (#6864) or nil goal (#6903).
+#[test]
+fn direct_hand_in_goals_follow_replaced_steps_6864() {
+	let guides = format!(
+		"{NORTHSHIRE}\n{}",
+		r#"
+Polestar.RegisterGuide({
+	id = "test/direct-short", pack = "test", title = "Feralas & Tanaris", category = "Leveling", minLevel = 49, maxLevel = 51, zone = 1444,
+	steps = {
+		{ title = "Hippogryph nests", goals = {
+			{ t = "collect", item = 8564, itemName = "Hippogryph Egg", map = 1444, x = 58.0, y = 76.3 },
+		} },
+		{ title = "Hidden chain A", goals = { { t = "goto", map = 1444, x = 50.0, y = 50.0 } } },
+		{ title = "Hidden chain B", goals = { { t = "goto", map = 1444, x = 51.0, y = 51.0 } } },
+		{ title = "The Egg-O-Matic", goals = {
+			{ t = "note", text = "Walk up" },
+			{ t = "turnin", quest = 2741, title = "The Egg-O-Matic", npc = 7802, npcName = "Egg-O-Matic", direct = true, map = 1446, x = 52.4, y = 27.0 },
+		} },
+	},
+})
+"#
+	);
+	let db = format!(
+		"{}{}",
+		forge_addontest::questdb::ADD_RECORDS_LUA,
+		r#"
+Polestar.QuestDB.SetMeta({ schema = 2 })
+AddRecords("quests", {
+	[2741] = { "The Egg-O-Matic", 40, 40, nil, nil, nil, 7802, 7802, nil, nil, nil, { 2, 8564 }, 1446 },
+})
+"#
+	);
+	let script = r#"
+		local w = stub.world
+		{DB}
+		local G = Polestar.Guides
+		w.setLevel(50)
+		E.SetGuide("test/direct-short"); flush()
+		local before = E.GetStepIndex()
+		local orig = G.Get("test/direct-short")
+		-- Shortened guide: old turnin index (t=4, j=2) is now past #steps (tests #6864 nil step).
+		local short = {}
+		for k, v in pairs(orig) do short[k] = v end
+		short.base = orig
+		short.steps = { orig.steps[1], orig.steps[4] }
+		G.Replace("test/direct-short", short)
+		E.SetGuide("test/01-northshire"); E.SetGuide("test/direct-short"); flush()
+		local afterShort = E.GetStepIndex()
+		local doneBefore, totalBefore = E.GetProgress()
+		-- Shifted guide: step 4 exists but only has 1 goal, so old j=2 is nil (tests #6903 nil goal).
+		local shifted = {}
+		for k, v in pairs(orig) do shifted[k] = v end
+		shifted.base = orig
+		shifted.steps = {
+			orig.steps[1],
+			orig.steps[4],
+			{ title = "Filler A", goals = { { t = "goto", map = 1444, x = 50.0, y = 50.0 } } },
+			{ title = "Filler B", goals = { { t = "goto", map = 1444, x = 51.0, y = 51.0 } } },
+		}
+		G.Replace("test/direct-short", shifted)
+		E.SetGuide("test/01-northshire"); E.SetGuide("test/direct-short"); flush()
+		local afterShifted = E.GetStepIndex()
+		w.turnIn(2741); flush()
+		local afterDone = E.GetStepIndex()
+		emit({ before = before, afterShort = afterShort, prog = { doneBefore, totalBefore }, afterShifted = afterShifted, afterDone = afterDone, errs = #Polestar.Errors() })
+	"#
+	.replace("{DB}", &db);
+	let out = run1(Run { guides: &guides, full: true, script: &script, ..Default::default() });
+	assert_eq!(out["before"], 1);
+	assert_eq!(out["afterShort"], 1);
+	assert_eq!(out["prog"], json!([0, 2]));
+	assert_eq!(out["afterShifted"], 1);
+	assert_eq!(out["afterDone"], 3);
+	assert_eq!(out["errs"], 0, "no Lua errors after replacing steps: {out}");
+}
+
+// An error while evaluating a background tab must not leave the active tab hijacked or prevent auto-updates on the
+// active tab from advancing (both during evaluate()'s background loop and deferred Own.backgroundNext()).
+#[test]
+fn background_tab_error_does_not_freeze_or_hijack_active_tab() {
+	let guides = format!("{NORTHSHIRE}\n{ELWYNN}");
+	let script = r#"
+		local w = stub.world
+		local caught = {}
+		local origErr = geterrorhandler
+		geterrorhandler = function() return function(e) caught[#caught + 1] = tostring(e) end end
+		E.OpenTab("test/01-northshire", true); flush()
+		-- Inject a fault only while the background tab is loaded.
+		local origMatches = Polestar.Guides.Matches
+		Polestar.Guides.Matches = function(only, who)
+			if E.GetGuide() and E.GetGuide().id == "test/02-elwynn" then error("boom-bg", 0) end
+			return origMatches(only, who)
+		end
+		-- Open test/02-elwynn behind active tab: its sig stays nil so every flush() tries to evaluate it first.
+		pcall(E.OpenTab, "test/02-elwynn", false)
+		local activeAfterOpen = E.GetGuide() and E.GetGuide().id
+		-- Now progress on the active tab: flush() must still advance the active tab and keep it active.
+		w.accept(783); flush()
+		local activeAfterAccept = E.GetGuide() and E.GetGuide().id
+		local stepAfterAccept = E.GetStepIndex()
+		Polestar.Guides.Matches = origMatches
+		geterrorhandler = origErr
+		emit({
+			activeAfterOpen = activeAfterOpen,
+			activeAfterAccept = activeAfterAccept,
+			stepAfterAccept = stepAfterAccept,
+			errs = #caught,
+		})
+	"#;
+	let out = run1(Run { guides: &guides, full: true, script, ..Default::default() });
+	assert_eq!(out["activeAfterOpen"], "test/01-northshire", "background tab error must not hijack loaded tab: {out}");
+	assert_eq!(out["activeAfterAccept"], "test/01-northshire", "active tab must stay loaded after flush: {out}");
+	assert_eq!(out["stepAfterAccept"], 2, "active tab must still auto-advance despite background tab error: {out}");
+	assert!(out["errs"].as_u64().unwrap_or(0) >= 1, "fault is still noted rather than silently hidden: {out}");
+}
+
 // A repeatable handed in straight from its giver's window (`turnin … direct`: Mortal Champions, one Qiraji Lord's
 // Insignia each time) is handed in again further on: its first round does not collect the next insignia.
 const INSIGNIAS: &str = r#"

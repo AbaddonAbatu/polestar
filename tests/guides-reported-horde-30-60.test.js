@@ -647,6 +647,14 @@ test('Horde 40-50/05: the Slag Pit plans come with the gorge sweep and go back o
 });
 
 
+test('Horde 40-50/05: suggest a Booty Bay bind before the three captains (#4456)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/40-50/05-the-hinterlands' && f.at.quest === 608 && f.at.goal === 'accept' && f.tip);
+	assert.ok(fix, 'offer the shortcut when picking up the quest');
+	assert.match(fix.tip, /Whiskey Slim and Crank Fizzlebub.*inn/, 'keep the inn directions');
+	assert.match(fix.tip, /Hearthstone is ready.*consider setting your home here.*swim back.*three captains/i);
+});
+
 test('Horde 40-50/05 and 06: Stranglethorn finale runs on 05-the-hinterlands, and 06-azshara flies straight Orgrimmar -> Thunder Bluff -> Feralas (Routes v2)', { skip }, () => {
 	const hin = goals(H40('05-the-hinterlands'));
 	const nimboya = at(hin, 'turnin 2932', is('turnin', 2932));
@@ -3985,6 +3993,22 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
 		}
 	}
+});
+
+// #6748 (jvlar, 0.5.0.3 Beta): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider
+// (4413) by Brackenwall, which has two spawns in the zone, and the player found nothing to kill there. Every Darkfang
+// kind drops the sacs; the loop now also passes the two nearest Darkfang Lurker camps in the same woods, where players
+// looted them (data/recorded/quests.json: 40.9,18.71 and 43.67,22.46), and the tip names the Lurkers too.
+test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 1322 && p.objective === 1 && p.issue === 6748);
+	assert.ok(place && place.path, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.equal(place.path.map, 1445);
+	assert.ok(place.path.points.length >= 3, 'more than the one Darkfang Spider spot');
+	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
+	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
 });
 
 // The writer test applies this record to both seeds. The checked-in guides
