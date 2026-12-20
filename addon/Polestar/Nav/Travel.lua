@@ -6464,8 +6464,14 @@ function Travel.Mirror()
 	end
 	flags.taxiGuid = guid
 	local m = PolestarFlightsDB[guid]
-	local name, realm = UnitName and UnitName("player"), GetRealmName and GetRealmName()
-	local byName = name and realm and (name .. "-" .. realm)
+	local R = ns.Compat and ns.Compat.Readable
+	local name = UnitName and UnitName("player")
+	local realm = GetRealmName and GetRealmName()
+	if R then
+		name = R(name)
+		realm = R(realm)
+	end
+	local byName = type(name) == "string" and name ~= "" and type(realm) == "string" and realm ~= "" and (name .. "-" .. realm)
 	if byName and PolestarFlightsDB[byName] ~= nil then
 		if m == nil then m = PolestarFlightsDB[byName] end
 		PolestarFlightsDB[byName] = nil

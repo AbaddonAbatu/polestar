@@ -2042,3 +2042,31 @@ fn deeprun_tram_is_only_used_when_both_city_flight_paths_are_not_available() {
 	let no_sw = out["ifToSwNoSwFp"].as_str().unwrap_or("");
 	assert!(no_sw.contains("tram"), "IF -> SW without Stormwind FP must still use the tram: {out}");
 }
+
+#[test]
+fn travel_mirror_guards_secret_unit_name_and_realm() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		before: format!(
+			"{GUID}\n{}",
+			r#"
+local SECRET = {}
+local origSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) or false end
+function UnitName() return SECRET end
+function GetRealmName() return SECRET end"#
+		),
+		addons: vec![nav()],
+		login: true,
+		script: r#"
+local N = Polestar.Nav
+Polestar.CharState().flags.taxi[1] = true
+local ok = pcall(N.travel.Mirror)
+local m = PolestarFlightsDB and PolestarFlightsDB[stub.guid]
+emit({ ok = ok, mirrored = m ~= nil and m.known[1] == true })"#
+			.into(),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out, json!({ "ok": true, "mirrored": true }));
+}
