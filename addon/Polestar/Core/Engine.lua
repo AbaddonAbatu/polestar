@@ -3278,8 +3278,10 @@ function Own.startGate(g)
 end
 
 -- Nothing of guide g played: no step skipped, no goal ticked, none of its
--- quests taken or done.
-function Own.untouched(g)
+-- quests taken or done. For another race's start, count only quests with
+-- goals in its zone. A shared quest later in Stormwind (Humble Beginnings,
+-- #5340) says nothing about whether the player reached Zephras Isle.
+function Own.untouched(g, zone)
 	local s = ns.CharState()
 	local sk, ticks = s.skipped[g.id], s.manual[g.id]
 	if (type(sk) == "table" and next(sk)) or (type(ticks) == "table" and next(ticks)) then return false end
@@ -3287,7 +3289,7 @@ function Own.untouched(g)
 	for _, step in ipairs(g.steps) do
 		for _, goal in ipairs(step.goals) do
 			local q = goal.quest
-			if q and (C.IsOnQuest(q) or questDone(q)) then return false end
+			if q and (not zone or goal.map == zone) and (C.IsOnQuest(q) or questDone(q)) then return false end
 		end
 	end
 	return true
@@ -3310,14 +3312,14 @@ end
 -- there (Fitz, 2026-10-30). While none of it is played (Own.untouched) and
 -- the player is outside its zone, the guide window shows a notice instead of
 -- its live step (Engine.AwayStart) and the arrow points nowhere; arriving
--- lifts it, and once a quest of it is taken it does not come back. Cached
+-- lifts it, and once a quest in the zone is taken it does not come back. Cached
 -- per evaluation.
 Own.awayCache = setmetatable({}, { __mode = "k" })
 function Own.awayStart(g)
 	if not (Own.otherStart(g) and type(g.zone) == "number") then return false end
 	local c = Own.awayCache[g]
 	if c and c.gen == generation then return c.v end
-	local v = Compat().GetPlayerMapPosition() ~= g.zone and Own.untouched(g)
+	local v = Compat().GetPlayerMapPosition() ~= g.zone and Own.untouched(g, g.zone)
 	Own.awayCache[g] = { gen = generation, v = v }
 	return v
 end
