@@ -50,6 +50,7 @@ ns.RegisterDefaults("nav", {
 	arrow = true,
 	arrowScale = 1,
 	arrowAlpha = 1,
+	arrowEndGoal = false,
 	arrowEta = true,
 	-- Hiding the guide window (ui.shown) hides the arrow too (Nav.HiddenWithGuide).
 	hideArrowWithGuide = false,
@@ -1023,6 +1024,7 @@ local function sample(ux, uy, uc, pf)
 				end
 			end
 			if wet and (not left or (wx-tX)^2 + (wy-tY)^2 <= 20^2) then return "unmapped" end
+			if ns.Get("nav.arrowEndGoal") then return groundAim(C, pc, px, py, dist, angle, dn, dw, true) end
 			local _, a2, dn2, dw2 = toward(C, px, py, wx, wy, pf)
 			if area and area > 0 then return groundAim(C,pc,px,py,dist,a2,dn2,dw2) end
 			return groundAim(C,pc,px,py,left,a2,dn2,dw2,true)

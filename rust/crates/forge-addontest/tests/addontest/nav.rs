@@ -3124,3 +3124,33 @@ fn a_later_step_done_out_of_turn_loses_its_numbered_pin_on_the_quest_log_event_3
 	assert_eq!(out["after"], json!(["3"]), "the done step's pin goes without a step change");
 	assert_eq!(out["offBuilds"], 0, "pins off: the quest log's events build nothing");
 }
+
+// #6965 (Lymn): with nav.arrowEndGoal enabled, the arrow points directly at the end goal (or at a transit leg's
+// destination such as a boat dock) instead of bending back toward intermediate waypoints returned by Walk.Aim.
+#[test]
+fn arrow_end_goal_points_at_end_goal_instead_of_path_bends_6965() {
+	let out = run_compass(
+		r#"
+		nav.place(0, 0)
+		target(400, 0)
+		local origAim = N.walk.Aim
+		local c = N.GetTargetWorld()
+		N.walk.Aim = function() return c, 0, 400, 600 end
+		Polestar.Set("nav.arrowEndGoal", false)
+		local _, dPath, aPath = N.Sample()
+		Polestar.Set("nav.arrowEndGoal", true)
+		local _, dGoal, aGoal = N.Sample()
+		N.walk.Aim = origAim
+		Polestar.Set("nav.arrowEndGoal", false)
+		emit({
+			dPath = math.floor((dPath or 0) + 0.5),
+			aPath = math.floor((aPath or 0) * 100 + 0.5),
+			dGoal = math.floor((dGoal or 0) + 0.5),
+			aGoal = math.floor((aGoal or 0) * 100 + 0.5),
+		})"#,
+	);
+	assert_eq!(out["dPath"], 600, "default follows Walk.Aim path distance");
+	assert_ne!(out["aPath"], 0, "default points sideways toward the path waypoint");
+	assert_eq!(out["dGoal"], 400, "arrowEndGoal uses direct straight distance to goal");
+	assert_eq!(out["aGoal"], 0, "arrowEndGoal points straight ahead toward the end goal");
+}

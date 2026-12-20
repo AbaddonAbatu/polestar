@@ -569,6 +569,15 @@ function Prompts.MenuItems(anchor)
 	if ns.GetDefault and ns.GetDefault("nav.routeStyle") ~= nil then
 		add({ text = L["Route style"] .. "  \226\128\186", icon = "icon-explore", onClick = function() openRouteStyle(owner) end })
 	end
+	if ns.GetDefault and ns.GetDefault("nav.arrowEndGoal") ~= nil then
+		add({
+			text = L["Point arrow at end goal"],
+			icon = "dart",
+			checked = ns.Get("nav.arrowEndGoal") and true or false,
+			tip = L["Points the arrow straight at the end goal instead of following bends along the ground path."],
+			onClick = function() ns.Set("nav.arrowEndGoal", not ns.Get("nav.arrowEndGoal")) end,
+		})
+	end
 	if ns.GetDefault and ns.GetDefault("nav.routeLines") ~= nil then
 		add({
 			text = L["Route lines"],

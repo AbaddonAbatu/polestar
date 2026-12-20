@@ -5756,6 +5756,17 @@ function Travel.Aim(pc, px, py)
 						left = left - (leg.tail or 0)
 						if left < 0 then left = 0 end
 						progressYards = left
+						if ns.Get("nav.arrowEndGoal") then
+							local goalOnly = true
+							for k = ci, #legs do
+								if legs[k].kind ~= "walk" or legs[k].crossing then
+									goalOnly = false
+									break
+								end
+							end
+							if goalOnly then return nil end
+							return "walk", gc, gx, gy
+						end
 						return "walk", wc, wx, wy, left
 					end
 				end
