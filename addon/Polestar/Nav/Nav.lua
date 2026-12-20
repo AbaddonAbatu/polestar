@@ -1185,7 +1185,8 @@ end
 -- Wiring
 ---------------------------------------------------------------------------
 
--- STEP_CHANGED / GUIDE_CHANGED drop an override or dismissal. The Engine
+-- STEP_CHANGED / GUIDE_CHANGED drop an override or dismissal, except for
+-- a followed native pin when the guide advances automatically. The Engine
 -- fires them before it stores the new step's waypoint (WAYPOINT_CHANGED
 -- follows, and only when the waypoint differs), so the new target is taken
 -- from that WAYPOINT_CHANGED, or after the dispatch when none comes. Without

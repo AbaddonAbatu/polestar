@@ -5004,6 +5004,14 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   `API.Navigate("Blizzard", ...)`. The game's pin stays clickable, with no
   second target pin or write back through either bridge. Clearing the pin
   releases only that override, even under a corpse run. A later pick stays.
+  During `STEP_CHANGED` and `GUIDE_CHANGED`, `Engine.AutomaticStepChange()`
+  distinguishes automatic progress, showing the guide again and generated
+  guide reloads from a player choosing a destination. Those automatic changes
+  leave the arrow on the pin. A guide goal or step click, a successful
+  waypoint key press or **Back to the guide** returns it to the guide.
+  Journey clears the native pin only if it still owns the followed target
+  and the map and original coordinates match exactly. A guide choice also
+  takes precedence over a pending read from earlier in the same frame.
   A client without the event or getter skips native following. The minimap
   only pings, so with `nav.mapPlan` also on, Ctrl-click there uses the same
   temporary trip as Shift-click. Ctrl-click its minimap pin to let it go.

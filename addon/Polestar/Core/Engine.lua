@@ -15500,7 +15500,9 @@ local function evaluate(now, reason)
 			end
 		end
 	end
-	evaluateLoaded(true, fromFlush or reason == "show")
+	-- A flush, a refresh on show and a generated tab reload all move the
+	-- guide without the player choosing a different destination.
+	evaluateLoaded(true, reason ~= nil)
 	Own.watchHearth()
 	Own.watchWait()
 	Own.progressQueue() -- a progress count that waited for this evaluation
@@ -15682,11 +15684,11 @@ function Engine.ReloadTab(id)
 	if active then
 		local was = Own.stepFollows
 		Own.stepFollows = true
-		ns.Fire("GUIDE_CHANGED", id)
+		Own.fireMove("GUIDE_CHANGED", id, true)
 		Own.stepFollows = was
 	end
-	evaluate(tabs[index])
-	if active and tabs[activeIndex] == tabs[index] and current == nil and not completedFired[id] then ns.Fire("STEP_CHANGED", nil) end
+	evaluate(tabs[index], "reload")
+	if active and tabs[activeIndex] == tabs[index] and current == nil and not completedFired[id] then Own.fireMove("STEP_CHANGED", nil, true) end
 	return index
 end
 
