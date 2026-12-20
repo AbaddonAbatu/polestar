@@ -85,7 +85,7 @@ pub fn stubs_dir() -> PathBuf {
 /// Polestar's own load-on-demand addons besides the walking maps' parts, which [`run_addon`] loads from their
 /// TOC when the addon asks (C_AddOns.LoadAddOn): the quest-log modes (Free mode, the hand-in planner), settings window, our skins and layouts, Freedoom Arcade
 /// (the first Play) and the ground trail (when it is turned on or its introduction opens).
-pub const LOAD_ON_DEMAND: &[&str] = &["Polestar_FreeMode", "Polestar_Options", "Polestar_Skins", "Polestar_Arcade", "Polestar_GroundTrail"];
+pub const LOAD_ON_DEMAND: &[&str] = &["Polestar_FreeMode", "Polestar_Options", "Polestar_Movers", "Polestar_Skins", "Polestar_Arcade", "Polestar_GroundTrail"];
 
 /// An addon to load, as the client loads it.
 #[derive(Clone, Debug)]

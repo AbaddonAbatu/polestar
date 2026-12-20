@@ -94,7 +94,7 @@ stub.advance(5)
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
 stub.advance(1)
-for _, name in ipairs({ "Polestar_FreeMode", "Polestar_GroundTrail", "Polestar_Options", "Polestar_Skins" }) do
+for _, name in ipairs({ "Polestar_FreeMode", "Polestar_GroundTrail", "Polestar_Options", "Polestar_Movers", "Polestar_Skins" }) do
 	Polestar.Data.Pack(name)
 end
 Polestar.UI.ShowOptions()

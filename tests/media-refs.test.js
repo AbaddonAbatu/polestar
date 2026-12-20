@@ -32,7 +32,7 @@ function sources(dir, out = []) {
 }
 
 test('every texture in Media is named by the addon', () => {
-	const text = sources(ADDON, sources(OPTIONS, sources(FREE_MODE, sources(GROUND_TRAIL)))).join('\n');
+	const text = sources(ADDON, sources(OPTIONS, sources(FREE_MODE, sources(GROUND_TRAIL, sources(path.join(__dirname, '..', 'addon', 'Polestar_Movers')))))).join('\n');
 	const theme = fs.readFileSync(path.join(ADDON, 'Theme', 'Theme.lua'), 'utf8');
 	const verbs = /for _, v in ipairs\(\{([^}]*)\}\) do\s+VERB_ICON\[v\]/.exec(theme);
 	assert.ok(verbs, 'Theme.lua builds VERB_ICON from a verb list');

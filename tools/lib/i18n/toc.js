@@ -120,6 +120,20 @@ const TEXT = {
 			zhTW: 'Polestar 的一部分：為箭頭提供步行路線，採用 Polestar 自己的尋路，源自 Shortest Path Forever 的尋路（Cillian Berragan，github.com/cjber/shortest-path-forever，經其許可使用）。按需載入。',
 		},
 	},
+	Polestar_Movers: {
+		title: { deDE: 'Polestar: Fenster verschieben', esES: 'Polestar: mover marcos', esMX: 'Polestar: mover marcos', frFR: 'Polestar : déplacer les cadres', koKR: 'Polestar 프레임 이동', ptBR: 'Polestar: mover quadros', ruRU: 'Polestar: перемещение окон', zhCN: 'Polestar 框体移动', zhTW: 'Polestar 框架移動' },
+		notes: {
+			deDE: 'Positioniert die Fenster von Polestar. Wird bei Bedarf geladen.',
+			esES: 'Permite mover los marcos de Polestar. Se carga bajo demanda.',
+			esMX: 'Permite mover los marcos de Polestar. Se carga bajo demanda.',
+			frFR: 'Permet de déplacer les cadres de Polestar. Chargé à la demande.',
+			koKR: 'Polestar 프레임의 위치를 조정합니다. 필요할 때 불러옵니다.',
+			ptBR: 'Permite mover os quadros do Polestar. Carregado sob demanda.',
+			ruRU: 'Позволяет перемещать окна Polestar. Загружается по запросу.',
+			zhCN: '调整 Polestar 框体位置。按需加载。',
+			zhTW: '調整 Polestar 框架位置。按需載入。',
+		},
+	},
 	Polestar_Options: {
 		title: { deDE: 'Polestar-Einstellungen', esES: 'Polestar: configuración', esMX: 'Polestar: configuración', frFR: 'Polestar : réglages', koKR: 'Polestar 설정', ptBR: 'Polestar: configurações', ruRU: 'Polestar: настройки', zhCN: 'Polestar 设置', zhTW: 'Polestar 設定' },
 		notes: {
