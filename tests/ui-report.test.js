@@ -27,8 +27,8 @@ function run(script, before = '') {
 
 const lineWith = (text, needle) => text.split('\n').find((l) => l.includes(needle));
 
-test('a later guide pick-up keeps its source in the report, out of reach and shown (#6912)', () => {
-	const [far, near] = runAddon({
+test('a later guide pick-up keeps its source when the report opens by button or command (#6908, #6912)', () => {
+	const [far, near, flight, errors] = runAddon({
 		stubs: ['stub_world.lua'], addons: ['Polestar'],
 		saved: { Polestar: 'PolestarCharDB = { schema = 1, guide = "test/elwynn" }' },
 		script: `
@@ -51,11 +51,25 @@ test('a later guide pick-up keeps its source in the report, out of reach and sho
 		emit(Polestar.UI.Report.Details().lines)
 		w.moveTo(1429, 48.6, 42.2)
 		stub.advance(1.2)
-		Polestar.UI.ShowReport()
-		emit(PolestarReport.details.lines)`,
+		-- The nearby hint can fail inside a protected event handler before the report even opens (#6928).
+		Polestar.UI.GuideFrame.parts.nav.Report:Click()
+		assert(PolestarReport:IsShown())
+		emit(PolestarReport.details.lines)
+		PolestarReport:Hide()
+		SlashCmdList.POLESTAR("report")
+		assert(PolestarReport:IsShown())
+		w.onTaxi = true
+		stub.advance(0.6)
+		emit(Polestar.UI.Report.Details().lines)
+		w.onTaxi, w.inInstance = false, true
+		stub.advance(0.6)
+		assert(Polestar.Engine.WhileHereState().why == "instance")
+		emit(#Polestar.Errors())`,
 	}).emitted;
+	assert.equal(errors, 0);
 	assert.match(far.find(l => l.startsWith('While here:')), /nearest quest 9, later guide,/);
 	assert.match(near.find(l => l.startsWith('While here:')), /quest 9 · later guide · \d+ yd/);
+	assert.match(flight.find(l => l.startsWith('While here:')), /nearest quest 9, later guide, \d+ yd: flight/);
 });
 
 test('the report separates nearby sources that share a synthetic step number', () => {

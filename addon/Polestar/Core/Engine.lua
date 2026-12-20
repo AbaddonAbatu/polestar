@@ -21223,6 +21223,10 @@ function Engine.WhileHereState()
 	end
 	if not st.on then
 		st.why = "off"
+	elseif cur and Own.hereHeld then
+		-- An instance can hide both the hint and the player's position.
+		local riding = ns.Transit and ns.Transit.Riding and ns.Transit.Riding()
+		st.why = Own.hereBlocked() or (riding and "in transit") or (c and "waiting for next poll" or "no position")
 	elseif cur then
 		st.why = "another step in view"
 	elseif Own.hereAllN == 0 then

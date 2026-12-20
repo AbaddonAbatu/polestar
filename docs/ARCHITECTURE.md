@@ -2744,8 +2744,10 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   `HERE_AGAIN` s on at the earliest (`Own.hereAgain`). Never in an instance, on a taxi,
   while a Hearthstone or Astral Recall is cast, or while the live step
   escorts (`Own.hereBlocked`): there the lines shown
-  hide and wait (`Own.hereHeld`; nothing new, nothing goes or counts as
-  left), and back they show as they were, their time starting anew, with no
+  hide and wait. While `Own.hereHeld` is set, the bug report checks why
+  the lines are hidden, even if the instance has no player position.
+  Nothing new appears or counts as left.
+  On return the lines show as they were, their time starting anew, with no
   chime or ping (their `appeared` unchanged). With a quest timer running
   (not ready, not failed) only the timed quest's own lines come; the others
   wait parked as they were (`Own.herePark`) and show again, in their places
@@ -3872,9 +3874,10 @@ and both of its values start on `"ask"`.
   `Own.stepView` puts `carriedTo` on the last applicable, unskipped goal
   marked for each quest as it builds the rows. A While you're here pick-up
   can carry another guide's accept at synthetic step `-3`. The same pick-up
-  can be read on `WHILE_HERE_CHANGED` (#6752), `QUEST_LOG_REFRESH` (#6771),
-  `ROUTE_CHANGED` (#6810) or when opening a bug report (#6912). The shared
-  `goalView` must therefore avoid looking up a local step to place this note.
+  can be read on `WHILE_HERE_CHANGED` (#6752, #6928), `QUEST_LOG_REFRESH`
+  (#6771), `ROUTE_CHANGED` (#6810, #6826) or when opening a bug report by
+  button or command (#6908, #6912). The shared `goalView` must therefore
+  avoid looking up a local step to place this note.
   `UI.CarriedLine` reads "Keep this: you hand it in later
   in <guide> (<levels>)" (`UI.GuideLabel`, as the guide-end window names
   the next guide), on its own line after the goal's subline (`UI.GoalSubline`).

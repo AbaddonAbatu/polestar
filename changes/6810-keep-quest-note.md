@@ -8,4 +8,5 @@ section: players
   Thanks to apulido305 for reporting the related map error.
 - Bug reports now distinguish quest pick-ups for later guides from
   gathering spots, including the nearest quest outside your range.
-  Thanks to lucasfarago for reporting the error when opening a report.
+  They also explain why nearby hints are hidden during travel.
+  Thanks to lucasfarago, Alaira, Psalt and Sintax for the reports.
