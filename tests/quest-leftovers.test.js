@@ -1,8 +1,9 @@
 'use strict';
-// #4272: a quest item no quest needs any more (handed in, grey, abandoned or
-// never taken, not for this character) gets the red leftover border, its
-// tooltip says why quest by quest, and the bag-space button may delete it
-// once no quest in the log asks for it.
+// #4272, #6988: a quest item no quest needs any more (handed in, grey, or not
+// for this character) gets the red leftover border, its tooltip says why quest
+// by quest, and the bag-space button may delete it once no quest in the log
+// asks for it. Unaccepted non-grey eligible quests, repeatable quests,
+// uncommon+ items, and useable items (enchants/consumables) are never marked.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
@@ -39,7 +40,7 @@ const STUBS = `
 		return table.concat(out, ",")
 	end`;
 
-test('a quest item is a leftover when its quests are done, grey, dropped or not for you', () => {
+test('a quest item is a leftover when its quests are done, grey, or not for you (never merely unaccepted)', () => {
 	const out = runAddon({
 		before: SETUP,
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua'] }],
@@ -67,7 +68,7 @@ test('a quest item is a leftover when its quests are done, grey, dropped or not 
 		emit(why(6))
 	` }).emitted;
 	assert.deepEqual(out, [
-		['done', 'grey', 'dropped', 'other', false],
+		['done', 'grey', false, 'other', false],
 		['grey', false, false, true],
 		false,
 		false,
@@ -82,7 +83,7 @@ test('the leftover tooltip says why, quest by quest', () => {
 		script: STUBS + `
 		s.done[10] = true
 		s.level[20], s.avail[20] = 12, "grey"
-		s.level[30], s.avail[30] = 28, true
+		s.level[40], s.avail[40] = 28, "eligibility"
 		Q.TooltipQuestName = function(q) return "Q" .. q, { r = 1, g = 1, b = 1 } end
 		Q.Color = function() return { r = 0.5, g = 0.5, b = 0.5 } end
 		local hook, lines = nil, {}
@@ -91,14 +92,14 @@ test('the leftover tooltip says why, quest by quest', () => {
 			AddLine = function(_, a, b) lines[#lines + 1] = b and (a .. " " .. b) or a end,
 		}
 		Q.RedrawBagMarks()
-		hook({}, nil, 1); hook({}, nil, 3)
+		hook({}, nil, 1); hook({}, nil, 4)
 		s.log[20], s.objectives[2] = true, {}
 		hook({}, nil, 2)
 		emit(lines)
 	` }).emitted;
 	assert.deepEqual(out, [[
 		'Related quests completed (likely safe to delete)', 'Q10:', '  Done',
-		'No quest needs this any more (likely safe to delete)', 'Q30:', '  Not in your log',
+		'No quest needs this any more (likely safe to delete)', 'Q40:', '  Not for you',
 		'Its quest is grey: abandon it, then this is likely safe to delete', 'Q20:', '  Grey',
 	]]);
 });
@@ -186,7 +187,7 @@ test('the bag-space button never deletes items needed by quests, delivery items,
 	assert.deepEqual(out, [false, [1, 81]]);
 });
 
-test('repeatable, prerequisite-locked, and level-locked quests never mark items as leftover or deletable (#6988)', () => {
+test('repeatable, unaccepted, uncommon+, and useable quest items are never marked leftover or deletable (#6988)', () => {
 	const out = runAddon({
 		before: SETUP,
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua', 'QoL/QoL.lua', 'QoL/Space.lua'] }],
@@ -205,6 +206,9 @@ test('repeatable, prerequisite-locked, and level-locked quests never mark items 
 				[12] = { 102 }, -- non-grey repeatable via Codex (e.g. Scourgestones / Librams)
 				[13] = { 103 }, -- prerequisite-locked turn-in
 				[14] = { 104 }, -- level-locked turn-in (non-starter)
+				[15] = { 105 }, -- unaccepted common item without Codex repeatable flag (e.g. Blood of Heroes / Scourgestone)
+				[16] = { 106 }, -- uncommon+ item even if its quest is done (e.g. Arcanum / raid token / dungeon relic)
+				[17] = { 107 }, -- common useable item with a Use: spell even if its quest is done (e.g. enchant/consumable)
 			})[id]
 		end
 		s.plevel = 60
@@ -212,15 +216,23 @@ test('repeatable, prerequisite-locked, and level-locked quests never mark items 
 		s.level[102], s.avail[102], codexQuests[102] = 55, true, { id = 102, repeatable = true }
 		s.level[103], s.avail[103] = 55, "prerequisite"
 		s.level[104], s.avail[104] = 60, "level"
+		s.level[105], s.avail[105] = 60, true
+		s.done[106] = true
+		s.done[107] = true
 
 		local bag = {
 			{ itemID = 11, stackCount = 1, hasNoValue = true },
 			{ itemID = 12, stackCount = 1, hasNoValue = true },
 			{ itemID = 13, stackCount = 1, hasNoValue = true },
 			{ itemID = 14, stackCount = 1, hasNoValue = true },
+			{ itemID = 15, stackCount = 1, hasNoValue = true },
+			{ itemID = 16, stackCount = 1, hasNoValue = true, quality = 2 },
+			{ itemID = 17, stackCount = 1, hasNoValue = true, quality = 1 },
 		}
 		local C = Polestar.QoL.Client
-		C.QUALITY_POOR, C.QUALITY_COMMON = 0, 1
+		C.QUALITY_POOR, C.QUALITY_COMMON, C.QUALITY_UNCOMMON = 0, 1, 2
+		C.ItemQuality = function(id) return id == 16 and 2 or 1 end
+		C.ItemSpell = function(id) return id == 17 and "Enchant Head/Legs" or nil end
 		C.NumBags = function() return 0 end
 		C.NumSlots = function() return #bag end
 		C.SlotInfo = function(_, slot) return bag[slot] end
@@ -235,7 +247,13 @@ test('repeatable, prerequisite-locked, and level-locked quests never mark items 
 			left12 = Q.LeftoverQuests(12) ~= nil,
 			left13 = Q.LeftoverQuests(13) ~= nil,
 			left14 = Q.LeftoverQuests(14) ~= nil,
+			left15 = Q.LeftoverQuests(15) ~= nil,
+			left16 = Q.LeftoverQuests(16) ~= nil,
+			left17 = Q.LeftoverQuests(17) ~= nil,
 			del12 = Q.IsDeletableLeftover(12),
+			del15 = Q.IsDeletableLeftover(15),
+			del16 = Q.IsDeletableLeftover(16),
+			del17 = Q.IsDeletableLeftover(17),
 			space = Polestar.QoL.Space.Cheapest() ~= nil,
 		})
 	` }).emitted;
@@ -244,7 +262,13 @@ test('repeatable, prerequisite-locked, and level-locked quests never mark items 
 		left12: false,
 		left13: false,
 		left14: false,
+		left15: false,
+		left16: false,
+		left17: false,
 		del12: false,
+		del15: false,
+		del16: false,
+		del17: false,
 		space: false,
 	}]);
 });

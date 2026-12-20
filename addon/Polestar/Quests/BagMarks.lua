@@ -60,14 +60,14 @@ function Q.BagMarkShown(itemID)
 	return itemID ~= nil and isOn() and Q.IsItemNeeded(itemID) or false
 end
 
--- Why quest q no longer needs the item (#4272), or nil when it may:
+-- Why quest q no longer needs the item (#4272, #6988), or nil when it may:
 --   "done"    handed in, not repeatable
---   "grey"    grey for you (Q.GreyLevel), in your log or not
---   "dropped" not in your log, not handed in, and the item does not start it
---             (abandoned, or never taken; a guide ahead that takes it again
---             keeps the item through Q.IsItemNeededAhead)
+--   "grey"    grey for you (Q.GreyLevel), in your log or not, not repeatable
 --   "other"   not for this character (faction, race, class) or shut out by
 --             a quest you did instead
+-- Unaccepted, uncompleted, non-grey eligible quests return nil: the addon cannot
+-- tell an abandoned quest apart from a turn-in item looted before taking the quest
+-- (Scourgestones, Blood of Heroes, dungeon/raid relics, pre-looted drops).
 local function isRepeatable(log, q)
 	if log.IsRepeatableQuest(q) ~= false then return true end
 	local C = ns.Codex
@@ -79,7 +79,7 @@ local function isRepeatable(log, q)
 end
 
 local ctx = {}
-local function whyNotNeeded(log, q, starts, plevel)
+local function whyNotNeeded(log, q, plevel)
 	if isRepeatable(log, q) then return nil end
 	local on = log.IsOnQuest(q)
 	local level = Q.GetQuestLevel(q)
@@ -91,36 +91,33 @@ local function whyNotNeeded(log, q, starts, plevel)
 	if not ok and (reason == "eligibility" or reason == "exclusive") then return "other" end
 	if not ok and (reason == "prerequisite" or reason == "level" or reason == "high" or reason == "skill" or reason == "unknown") then return nil end
 	if grey then return "grey" end
-	if starts and starts[q] then return nil end -- it begins a quest you can still take
-	return "dropped"
+	return nil
 end
 
 -- The quests a leftover quest item was for, each with why it needs the item
--- no more: { { quest = q, why = "done"|"grey"|"dropped"|"other" }, ... }, or
+-- no more: { { quest = q, why = "done"|"grey"|"other" }, ... }, or
 -- nil when the item is not a leftover. A suggestion only: the client cannot
 -- prove an item has no other use.
 function Q.LeftoverQuests(itemID)
 	local client = ns.QoL and ns.QoL.Client
 	if not (itemID and Q.IsRunning() and client and client.ItemClass) then return nil end
 	if client.ItemClass(itemID) ~= client.CLASS_QUEST or Q.IsItemNeededAhead(itemID) or (Q.LogHandsOver and Q.LogHandsOver(itemID)) then return nil end
+	-- Uncommon+ items (Arcanums, raid tokens, idols/scarabs, dungeon relics) and useable items (enchants/consumables) are never flagged safe to delete (#6988).
+	local quality = client.ItemQuality and client.ItemQuality(itemID)
+	if quality and quality >= (client.QUALITY_UNCOMMON or 2) then return nil end
+	if client.ItemSpell and client.ItemSpell(itemID) then return nil end
 	local kept = ns.QoL and ns.QoL.Kept
 	if kept and kept(itemID) then return nil end
 	local log = C_QuestLog
 	if not (log and log.IsOnQuest and log.IsQuestFlaggedCompleted and log.IsRepeatableQuest) then return nil end
 	local quests = Q.ItemQuests(itemID)
 	if not quests or #quests == 0 then return nil end
-	local starts
-	local starters = Q.StartedBy and Q.StartedBy(itemID)
-	for i = 1, starters and #starters or 0 do
-		starts = starts or {}
-		starts[starters[i]] = true
-	end
 	local C = ns.Compat
 	local plevel = C and C.GetPlayerInfo and Q.PlayerContext(nil, ctx).level or nil
 	local out, onGrey = {}, false
 	for i = 1, #quests do
 		local q = quests[i]
-		local why = whyNotNeeded(log, q, starts, plevel)
+		local why = whyNotNeeded(log, q, plevel)
 		if not why then return nil end
 		if why == "grey" and log.IsOnQuest(q) then onGrey = true end
 		out[i] = { quest = q, why = why }

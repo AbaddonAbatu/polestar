@@ -481,6 +481,7 @@ local readable = ns.Compat.Readable
 Client.HEARTHSTONE = 6948
 Client.QUALITY_POOR = 0
 Client.QUALITY_COMMON = 1
+Client.QUALITY_UNCOMMON = 2
 Client.CLASS_QUEST = 12 -- Enum.ItemClass.Questitem
 Client.CLASS_PROJECTILE = 6 -- Enum.ItemClass.Projectile
 Client.RANGED_SLOT = 18
@@ -648,6 +649,14 @@ end
 
 function Client.ItemSpell(itemID)
 	if C_Item and C_Item.GetItemSpell then return C_Item.GetItemSpell(itemID) end
+	return nil
+end
+
+function Client.ItemQuality(itemID)
+	if not itemID then return nil end
+	if C_Item and C_Item.GetItemQualityByID then return C_Item.GetItemQualityByID(itemID) end
+	if C_Item and C_Item.GetItemInfo then return (select(3, C_Item.GetItemInfo(itemID))) end
+	if GetItemInfo then return (select(3, GetItemInfo(itemID))) end
 	return nil
 end
 

@@ -2,4 +2,4 @@
 section: players
 ---
 
-- Quests/BagMarks: keep quest items for repeatable, prerequisite-locked, and higher-level quests from being marked as leftover or safe to delete (#6988).
+- Quests/BagMarks: stop flagging uncommon+ items, useable items (enchants/consumables), repeatable quest turn-ins, and unaccepted non-grey quest items as leftover or safe to delete (#6988).
