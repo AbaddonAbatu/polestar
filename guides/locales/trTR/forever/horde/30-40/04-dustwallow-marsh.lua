@@ -281,7 +281,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} at the graveyard's northern edge; don't kill it"] = "",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "evcil kodo, {npc:11596}'un kampında: onunla konuş, beş kez",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 51: Kormek's Hut
 	-- {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
@@ -395,6 +395,7 @@ return {
 	-- ["Zeppelin to {zone:1454}"] = "{zone:1454} zeplini",
 	-- ["for {npc:4485} in {zone:1454}, at the end of this guide"] = "bu rehberin sonunda {zone:1454}'daki {npc:4485} için",
 	-- ["grind on {npc:4341}"] = "{npc:4341} keserek XP topla",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "evcil kodo, {npc:11596}'un kampında: onunla konuş, beş kez",
 	-- ["{area:496}: kill these as you meet them"] = "{area:496}: bunları karşına çıktıkça öldür",
 	-- ["{item:14523}, on the {object:176581}"] = "{item:14523}, {object:176581} üzerinde",
 	-- ["{npc:11624} and {npc:12340} stand in the village."] = "{npc:11624} ve {npc:12340} köyde duruyor.",

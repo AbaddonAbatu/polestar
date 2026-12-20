@@ -281,7 +281,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} at the graveyard's northern edge; don't kill it"] = "",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "el kodo domado, en el campamento de {npc:11596}: habla con él, cinco veces",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 51: Kormek's Hut
 	-- {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
@@ -431,6 +431,7 @@ return {
 	-- ["for {npc:4485} in {zone:1454}, at the end of this guide"] = "para {npc:4485} en {zone:1454}, al final de esta guía",
 	-- ["grind on {npc:4341}"] = "farmea {npc:4341}",
 	-- ["grind on {npc:4377}"] = "farmea {npc:4377}",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "el kodo domado, en el campamento de {npc:11596}: habla con él, cinco veces",
 	-- ["{area:496}: kill these as you meet them"] = "{area:496}: mata a estos según te los encuentres",
 	-- ["{item:14523}, on the {object:176581}"] = "{item:14523}, en {object:176581}",
 	-- ["{npc:11624} and {npc:12340} stand in the village."] = "{npc:11624} y {npc:12340} están en la aldea.",

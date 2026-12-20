@@ -279,7 +279,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} at the graveyard's northern edge; don't kill it"] = "在坟场北缘对老迈的科多兽、濒死的科多兽或{npc:4702}使用，别杀它",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "把驯服的科多兽带到{npc:11596}的营地，与它交谈；重复五次",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 51: Kormek's Hut
 	-- {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
@@ -438,6 +438,7 @@ return {
 	-- ["grind on {npc:4341}"] = "刷{npc:4341}升级",
 	-- ["grind on {npc:4362}"] = "刷{npc:4362}升级",
 	-- ["grind on {npc:4377}"] = "刷{npc:4377}升级",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "把驯服的科多兽带到{npc:11596}的营地，与它交谈；重复五次",
 	-- ["{area:496}: kill these as you meet them"] = "{area:496}：沿途遇到就击杀",
 	-- ["{item:14523}, on the {object:176581}"] = "{item:14523}，在{object:176581}上",
 	-- ["{npc:11624} and {npc:12340} stand in the village."] = "{npc:11624}和{npc:12340}站在村里。",
