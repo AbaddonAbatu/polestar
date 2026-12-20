@@ -1571,3 +1571,14 @@ test('Mount Hyjal (#5664, #6368): Shroud of the Winter Wilds prep and Winterspri
 	const expl = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/exploration/kalimdor-45-60.guide'), 'utf8');
 	assert.match(expl, /Shroud of the Winter Wilds/, 'Kalimdor 45-60 exploration mentions Shroud of the Winter Wilds for Darkwhisper Gorge');
 });
+
+test('Mount Hyjal: summon Sunderbark at the Corrupted Tree before planting the seed (#5288)', { skip }, () => {
+	const list = goals('forever/50-60/mount-hyjal.guide');
+	const tree = at(list, 'Corrupted Tree', (g) => g.t === 'interact' && g.object === 659742);
+	const kill = at(list, 'Sunderbark', (g) => g.t === 'kill' && g.npc === 248709);
+	const seed = at(list, 'plant the seed', is('complete', 92959));
+	assert.ok(tree < kill && kill < seed);
+	assert.equal(list[tree].s, list[seed].s);
+	assert.ok(list[tree].step.when.some((w) => w.k === 'group' && !w.neg));
+	for (const { goal } of [list[tree], list[kill]]) assert.deepEqual([goal.map, goal.x, goal.y], [2482, 63.5, 73.9]);
+});
