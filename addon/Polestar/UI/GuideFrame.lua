@@ -2635,7 +2635,7 @@ GF.Part(function(GF)
 			empty.Title:SetText(L["No guides installed"])
 			empty.Text:SetText(L["Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload."])
 		elseif kind == "noguide" then
-			local id = E and E.StartingGuide and E.StartingGuide() or (G and G.Suggest and G.Suggest())
+			local id = G and G.Suggest and G.Suggest() or (E and E.StartingGuide and E.StartingGuide())
 			local suggested = id and G.Get(id)
 			empty.Title:SetText(L["No guide open"])
 			if suggested then
@@ -2909,10 +2909,11 @@ GF.Part(function(GF)
 			end
 			nav.psMeta = UI.GuideMeta(guide)
 			nav.psExperimental = ns.Guides.IsExperimental and ns.Guides.IsExperimental(guide) or nil
+			nav.psExternal = UI.ExternalPack and UI.ExternalPack(guide) or nil
 		else
 			nav.Steps.Count:SetText("")
 			nav.Title:SetText(L["Polestar"])
-			nav.psMeta, nav.psExperimental = nil, nil
+			nav.psMeta, nav.psExperimental, nav.psExternal = nil, nil, nil
 		end
 		W.SetIconState(nav.Prev, false, guide ~= nil)
 		W.SetIconState(nav.Next, false, guide ~= nil and index ~= nil)
@@ -4511,6 +4512,7 @@ GF.Part(function(GF)
 				lines[#lines + 1] = string.format(L["Step %s"], nav.psCountPlain)
 			end
 			if nav.psMeta and nav.psMeta ~= "" then lines[#lines + 1] = nav.psMeta end
+			if nav.psExternal then lines[#lines + 1] = nav.psExternal.line end
 			if nav.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
 			W.Tooltip(self, tooltipAnchor(), nav.Title:GetText() or "", lines)
 			GF.HoverIn()

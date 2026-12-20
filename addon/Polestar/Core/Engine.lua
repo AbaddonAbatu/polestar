@@ -859,6 +859,7 @@ end
 -- quest the character can never take is not theirs either (Own.barred).
 -- (Inline: the main chunk is at Lua's 200 locals.)
 local function goalApplies(goal)
+	if not goal then return false end
 	if not Guides.Matches(goal.only, player) or Own.barred(goal) or Own.gone(goal) then return false end
 	-- An escort the player chose to skip (Own.escortChoice, #3439): its accept, work and hand-in are out.
 	if goal.quest and Own.escortChoice(goal.quest) and Own.groupAnswer(goal.quest) == "skip" then return false end
@@ -11394,6 +11395,24 @@ local function checkShape(g)
 	local h = shapeOf(g)
 	local stored = s.shapes[g.id]
 	local oldKeys = s.stepKeys[g.id]
+	-- Profession guides place the player by live skill rank and known recipes,
+	-- never by update-passed steps (`gone`/`added`): clear any stale update
+	-- passes so an updated profession guide never hides its remaining steps
+	-- and reads as complete (#4874).
+	if g.category == "Professions" then
+		local had = (type(s.gone) == "table" and s.gone[g.id] ~= nil)
+			or (type(s.added) == "table" and s.added[g.id] ~= nil)
+			or (type(s.passedBefore) == "table" and s.passedBefore[g.id] ~= nil)
+		if had then
+			if type(s.gone) == "table" then s.gone[g.id] = nil end
+			if type(s.added) == "table" then s.added[g.id] = nil end
+			if type(s.passedBefore) == "table" then s.passedBefore[g.id] = nil end
+			if type(s.guideDone) == "table" then s.guideDone[g.id] = nil end
+			if type(s.guideEnds) == "table" then s.guideEnds[g.id] = nil end
+			if type(s.guidePassed) == "table" then s.guidePassed[g.id] = nil end
+			Own.goneGen = Own.goneGen + 1
+		end
+	end
 	if Own.restoreFactionPasses(g, oldKeys, type(s.gone) == "table" and s.gone[g.id]) then Own.goneGen = Own.goneGen + 1 end
 	Own.restoreFactionPasses(g, oldKeys, type(s.added) == "table" and s.added[g.id])
 	local before = type(s.passedBefore) == "table" and s.passedBefore[g.id]
@@ -11496,6 +11515,7 @@ function Own.goalId(goal)
 end
 
 function Own.noteAdded(g, map, old)
+	if g.category == "Professions" then return end
 	local kept = {}
 	for _, j in pairs(map) do kept[j] = true end
 	-- Where the save's guide had each goal, in the new guide's numbers: a kept
@@ -11814,6 +11834,7 @@ Own.goneCache = setmetatable({}, { __mode = "k" })
 -- guide whose quest work is open there and whose quest is not handed in
 -- (Own.backInPlay).
 function Own.passAdded()
+	if guide and guide.category == "Professions" then return end
 	local s = ns.CharState()
 	local added = type(s.added) == "table" and s.added[guide.id]
 	if not added then return end
@@ -18978,7 +18999,7 @@ end
 
 -- Living units only: a corpse's plate or target is no mob to get.
 function Own.hereUnitNpc(unit)
-	if UnitIsDead and UnitIsDead(unit) then return nil end
+	if UnitIsDead and Compat().Readable(UnitIsDead(unit)) then return nil end
 	return Compat().GetNpcID(unit)
 end
 -- Whether candidate e may show: any but an expired one, which comes again
@@ -19918,7 +19939,7 @@ function Own.workedAhead(q, live)
 		local s = work[i]
 		if s >= live then
 			local step = guide.steps[s]
-			if stepApplies(step) and not isSkipped(s) and goalApplies(step.goals[work[i + 1]]) then return true end
+			if step and step.goals and stepApplies(step) and not isSkipped(s) and goalApplies(step.goals[work[i + 1]]) then return true end
 		end
 	end
 	return false

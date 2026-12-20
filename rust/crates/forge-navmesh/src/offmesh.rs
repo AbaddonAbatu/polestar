@@ -1258,7 +1258,7 @@ pub fn build_offmesh(
 		}
 		if !matches!(mesh.tiles[ta].polys[pa].area, wrng_area::BODEN | wrng_area::HANG)
 			|| mesh.tiles[tb].polys[pb].area != if water { wrng_area::WASSER } else { wrng_area::BODEN }
-			|| !drop_shaft_clear(mesh, a, b, ta, pa, tb, pb)
+			|| (!empirical && !drop_shaft_clear(mesh, a, b, ta, pa, tb, pb))
 		{
 			return false;
 		}
@@ -1404,6 +1404,46 @@ mod tests {
 		let (links_roof, _) = build_offmesh(&mut mesh2, &empty_root, None, None, None, &[], None, true).expect("build_offmesh roof");
 		assert!(!links_roof.iter().any(|l| l.from_poly == 1 && l.to_poly == 2), "city street must not drop onto buried non-city ADT terrain: {links_roof:?}");
 		assert!(!links_roof.iter().any(|l| l.from_poly == 3 && l.to_poly == 4), "open-sky ledge must not drop into a COVERED_ROOF chamber: {links_roof:?}");
+		let _ = std::fs::remove_dir_all(&empty_root);
+	}
+
+	#[test]
+	fn empirical_verified_drops_survive_parabolic_overhang_while_respecting_vetoes() {
+		let z_gy = |z: f64| -> u16 { (z / VOXEL).round() as u16 };
+		let mut t = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		// Tower deck (z=60, gx=10..30) -> intermediate railing/roof (z=45, gx=32..46) -> plaza (z=30, gx=48..100).
+		// A straight chord from tower to plaza intersects the intermediate deck, so geometric drops reject it,
+		// while a player-recorded empirical drop jumping outward in an arc must survive validation unless vetoed.
+		make_rect_poly(&mut t, 0, 10, 30, 10, 40, z_gy(60.0), attr::CITY);
+		make_rect_poly(&mut t, 1, 32, 46, 5, 45, z_gy(45.0), attr::CITY);
+		make_rect_poly(&mut t, 2, 48, 100, 5, 45, z_gy(30.0), attr::CITY);
+
+		let wx = |gz: f64| gz * VOXEL;
+		let wy = |gx: f64| gx * VOXEL;
+		let mut by_key = FxHashMap::default();
+		by_key.insert(t.key(), 0);
+		let mut mesh = WrngContinent { map_id: 9996, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t], by_key, stats: IngestStats::default() };
+
+		let empty_root = std::env::temp_dir().join("forge-navmesh-empirical-drop-test");
+		let _ = std::fs::create_dir_all(&empty_root);
+
+		let tel = MapTelemetry {
+			verified_drops: vec![crate::telemetry::VerifiedDrop { sx: wx(25.0), sy: wy(20.0), sz: 60.0, ex: wx(25.0), ey: wy(70.0), ez: 30.0, kind: "crowd".into() }],
+			..Default::default()
+		};
+		let (links, stats) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel), true).expect("build_offmesh empirical");
+		assert!(
+			links.iter().any(|l| l.from_poly == 1 && l.to_poly == 3 && l.move_type == move_type::DROP_CROWD && (l.flags & offmesh_flags::EMPIRICAL_VERIFIED) != 0),
+			"empirical player drop must survive intermediate deck chord check: stats={stats:?} links={links:?}"
+		);
+
+		let tel_veto = MapTelemetry {
+			verified_drops: tel.verified_drops.clone(),
+			veto_drops: vec![VetoDrop { sx: wx(25.0), sy: wy(20.0), sz: 60.0, ex: wx(25.0), ey: wy(70.0), ez: 30.0, radius: 8.0 }],
+			..Default::default()
+		};
+		let (links_vetoed, _) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel_veto), true).expect("build_offmesh empirical veto");
+		assert!(!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 3), "veto must still block empirical drop 1->3");
 		let _ = std::fs::remove_dir_all(&empty_root);
 	}
 }

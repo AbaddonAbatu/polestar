@@ -2029,6 +2029,44 @@ emit(GF.Private.Announce.Resolve("LFG") == nil)
 	assert.equal(lfg, true);
 });
 
+test('Protocol.Flags and header treat secret unit values as unavailable', () => {
+	const [flagsOk, hasDecoded, decodedLevel, decodedClass, decodedSize, decodedFlags] = run(`
+local Proto = GF.Private.Protocol
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+local origFaction, origLevel, origClass, origMembers = UnitFactionGroup, UnitLevel, UnitClass, GetNumGroupMembers
+UnitFactionGroup = function() return SECRET end
+UnitLevel = function() return SECRET end
+UnitClass = function() return "Warrior", SECRET, 1 end
+GetNumGroupMembers = function() return SECRET end
+
+local flags = Proto.Flags()
+local msg = Proto.Search({ { id = 7, kind = "k" } }, false)
+local decoded = msg and Proto.Decode(msg)
+
+issecretvalue = baseIsSecret
+UnitFactionGroup, UnitLevel, UnitClass, GetNumGroupMembers = origFaction, origLevel, origClass, origMembers
+
+emit(flags)
+emit(decoded ~= nil)
+emit(decoded and decoded.level or -1)
+emit(decoded and decoded.class or "ERR")
+emit(decoded and decoded.size or -1)
+emit(decoded and decoded.flags or "ERR")
+`);
+	assert.equal(flagsOk.includes('A'), false, 'secret faction does not append A');
+	assert.equal(flagsOk.includes('H'), false, 'secret faction does not append H');
+	assert.equal(hasDecoded, true, 'secret unit fields still encode a valid wire message');
+	assert.equal(decodedLevel, 1, 'secret level falls back to 0 in wire header (decoded min 1)');
+	assert.equal(decodedClass, '', 'secret class falls back to empty string');
+	assert.equal(decodedSize, 0, 'secret group size falls back to 0');
+	assert.equal(decodedFlags, flagsOk);
+});
+
 test('Group helpers treat secret GetNumGroupMembers, IsInGroup, and UnitIsGroupLeader values as unavailable', () => {
 	const [inGroupSecret, inInstanceSecret, errors] = run(`
 local function boom() error("secret touched") end

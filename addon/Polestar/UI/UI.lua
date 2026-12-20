@@ -467,6 +467,34 @@ function UI.GuideMeta(guide)
 	return table.concat(parts, "  \194\183  ")
 end
 
+-- Non-official guide source info (a community guide pack or an imported guide),
+-- or nil for Polestar's own guides, own extra packs, and internal packs.
+function UI.ExternalPack(guide)
+	if not (guide and type(guide.pack) == "string") then return nil end
+	local G = ns.Guides
+	if guide.pack == "guides" or (G and G.OWN_EXTRA and G.OWN_EXTRA[guide.pack]) then return nil end
+	local r = G and G.Pack and G.Pack(guide.pack) or nil
+	if guide.pack == "imported" or (r and r.imported) then
+		return {
+			kind = "imported",
+			chip = L["Imported"],
+			title = L["Imported guide"],
+			line = L["Imported guide"],
+			note = L["Imported guide — not an official Polestar route."],
+		}
+	end
+	if not r or r.official or r.internal then return nil end
+	local title = r.title or r.id or guide.pack
+	return {
+		kind = "community",
+		chip = L["Community"],
+		title = title,
+		author = r.author,
+		line = string.format(L["Community pack: %s"], title),
+		note = L["Community guide pack — not an official Polestar route. Report guide issues to its author."],
+	}
+end
+
 ---------------------------------------------------------------------------
 -- Goal text
 ---------------------------------------------------------------------------

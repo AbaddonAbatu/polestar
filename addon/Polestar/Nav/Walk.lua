@@ -350,8 +350,11 @@ local function opts(water, map, sx, sy, tx, ty, hx, hy, crossing)
 			or (crossing and sx and tx and P.HubAt(map, (sx + tx) * 0.5, (sy + ty) * 0.5, profile)) or nil
 	end
 	local nav3d = P and P.IsNav3D and P.IsNav3D(map) or nil
+	local E = ns.Engine
+	local escort = E and E.EscortRunning and E.EscortRunning() or nil
 	return { waterWalking = water and true or false, profile = profile, style = ns.Get("nav.routeStyle"), danger = danger, walkLevel = level or 0,
-		homeHub = home and true or nil, priceTerrain = nav3d or nil, swimFactor = nav3d and Walk.SwimFactor(water, map) or nil }
+		homeHub = home and true or nil, priceTerrain = nav3d or nil, swimFactor = nav3d and Walk.SwimFactor(water, map) or nil,
+		escort = escort and true or nil }
 end
 
 ---------------------------------------------------------------------------
@@ -1549,6 +1552,19 @@ function city.Walls(x1, y1, x2, y2, z1)
 	return not Nav.danger.Blocked(sightC,x1,y1,x2,y2,profile)
 end
 
+-- Strict loaded-only positive clearance for optional covered steering (curve release and
+-- parallel lane padding). Unlike city.Walls (which stays permissive on unloaded tiles so
+-- defensive pullback never stalls), optional maneuvers require explicit `true` with heights.
+function city.Clear(x1, y1, x2, y2, z1, z2)
+	local P = Nav.Path
+	if not P or not P.Sight then return false end
+	local C = ns.Compat
+	local profile = C and C.GetPlayerFaction and C.GetPlayerFaction() or nil
+	local ok, clear = pcall(P.Sight, sightC, x1, y1, z1 or sightZ, x2, y2, z2 or nil, profile, true)
+	if not (ok and clear == true) then return false end
+	return not Nav.danger.Blocked(sightC, x1, y1, x2, y2, profile)
+end
+
 -- While the floor is unknown indoors: the candidate floors (a new list) the player stands on one of, checked within
 -- FRESH seconds and read within NEAR yards; nil otherwise. A search from the player starts only on surfaces near them
 -- (Path.Find's from.floors): in the Undercity its canals and streets, never the roofs or the Ruins over them.
@@ -2215,9 +2231,9 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	-- can walk to straight (Follow.lua `reach`).
 	local outdoors = not (IsIndoors and IsIndoors())
 	local join = outdoors and WK.JOIN or nil
-	local look, reach
+	local look, reach, clearReach
 	if P.Sight then
-		sightC, sightZ, reach = pc, startZ(pc, px, py), city.Walls
+		sightC, sightZ, reach, clearReach = pc, startZ(pc, px, py), city.Walls, city.Clear
 		if outdoors and sightZ ~= nil then look = sight end
 	end
 	-- A path just in was searched from where the player stood when it was asked, seconds ago: walking on, they
@@ -2228,7 +2244,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		Nav.follow.Catch(ptsX, ptsY, ptsZ, left, count, fstate, px, py, sqrt(mx * mx + my * my), STRAY, stop, (startZ(pc, px, py)))
 		landX, landY = nil, nil
 	end
-	local ax, ay = Nav.follow.Step(ptsX, ptsY, ptsZ, left, count, fstate, px, py, stop, join, look, outdoors, reach)
+	local ax, ay = Nav.follow.Step(ptsX, ptsY, ptsZ, left, count, fstate, px, py, stop, join, look, outdoors, reach, clearReach)
 	idx = fstate.idx
 	aimC, aimX, aimY = ax and pc, ax, ay
 	Walk.trail.at, Walk.trail.px, Walk.trail.py = GetTime(), px, py
