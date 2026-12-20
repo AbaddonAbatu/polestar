@@ -407,22 +407,37 @@ local function takeBank()
 end
 
 -- The mail as the inbox lists it now, every item, cash on delivery left out; what was bought since the last look
--- is in it.
+-- is in it. -> whether the counts differ from before (the mail changed or a purchase was on its way).
 local function takeMail()
 	if not (GetInboxNumItems and GetInboxHeaderInfo and GetInboxItem) then return end
 	local mail = {}
 	for i = 1, Compat.Readable(GetInboxNumItems()) or 0 do
 		local _, _, _, _, _, cod, _, itemCount = GetInboxHeaderInfo(i)
-		if (Compat.Readable(cod) or 0) == 0 and (Compat.Readable(itemCount) or 0) > 0 then
+		itemCount = Compat.Readable(itemCount) or 0
+		if (Compat.Readable(cod) or 0) == 0 and itemCount > 0 then
+			-- Empty slots can lie between attachments: stop at the header's number of items found, else go on to the last slot.
+			local found = 0
 			for a = 1, ATTACHMENTS_MAX_RECEIVE or 16 do
 				local _, id, _, count = GetInboxItem(i, a)
 				id, count = Compat.Readable(id), Compat.Readable(count)
-				if id and (count or 0) > 0 then mail[id] = (mail[id] or 0) + count end
+				if id and (count or 0) > 0 then
+					mail[id] = (mail[id] or 0) + count
+					found = found + 1
+					if found >= itemCount then break end
+				end
 			end
 		end
 	end
 	local s = state()
+	local old, changed = s.mail, next(s.coming) ~= nil
+	for id, n in pairs(mail) do
+		if old[id] ~= n then changed = true end
+	end
+	for id in pairs(old) do
+		if mail[id] == nil then changed = true end
+	end
 	s.mail, s.coming = mail, {}
+	return changed
 end
 
 local function counted()
@@ -446,8 +461,7 @@ ns.RegisterEvent("BANKFRAME_CLOSED", function()
 	counted()
 end)
 ns.RegisterEvent("MAIL_INBOX_UPDATE", function()
-	takeMail()
-	counted()
+	if takeMail() then counted() end
 end)
 
 -- Bought at the Auction House (any item): on its way by mail until the next look at the inbox.
