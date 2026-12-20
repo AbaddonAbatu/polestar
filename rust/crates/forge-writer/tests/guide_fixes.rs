@@ -291,3 +291,31 @@ fn searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475
 	let gated: Vec<&str> = tree[GUIDE].split("\nstep ").filter(|s| s.lines().any(|l| l.trim() == "when !taxi \"Thorium Point\"")).map(|s| s.lines().next().unwrap()).collect();
 	assert_eq!(gated, ["To Ironforge", "Fly to Thelsamar", "Into Searing Gorge", "Searing Gorge"]);
 }
+
+#[test]
+fn alliance_bloodsail_hand_in_shares_the_return_after_zanzil_4934() {
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4934).collect::<Vec<_>>() });
+	let file = "forever/alliance/40-50/05-the-hinterlands.guide";
+	let seed = include_str!("../../../../forge/seed/guides/forever/alliance/40-50/05-the-hinterlands.guide");
+	let mut tree = BTreeMap::from([(file.to_string(), seed.to_string())]);
+	let write =
+		|tree: &mut BTreeMap<String, String>| apply(tree, &[file.into()], &HashSet::from([604, 608, 609, 617, 621]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
+	let rows = write(&mut tree);
+	let out = tree[file].clone();
+	let steps: Vec<_> = out.split("\nstep ").collect();
+	let at = |goal: &str| steps.iter().position(|s| s.contains(goal)).unwrap();
+	let home = at("turnin 608");
+	assert_eq!(out.matches("turnin 608").count(), 1);
+	assert_eq!(home, at("turnin 609"));
+	assert_eq!(home, at("turnin 617"));
+	assert_eq!(home, at("turnin 621"));
+	assert_eq!(at("turnin 604"), at("accept 608"));
+	assert!(steps[at("accept 608")].contains("Skip this quest"));
+	assert!(at("kill 2546 quest 608.3") < at("collect 4029 quest 617"));
+	assert!(at("collect 3925 quest 609") < home);
+	assert!(!steps[at("collect 4029 quest 617")].contains("Leave town"));
+	assert!(rows.iter().all(|row| row.state == "applied"), "{rows:?}");
+	write(&mut tree);
+	assert_eq!(tree[file], out);
+}

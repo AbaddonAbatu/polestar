@@ -2193,6 +2193,16 @@ test('Alliance 53-60: the ritual totems and Meilosh\'s Runecloth come from the r
 });
 
 
+test('Alliance 47-48 (#4934): the captain kills precede the coast, the hand-in follows Voodoo Dues', () => {
+	const { overrides } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
+	const pairs = overrides.pairs.filter((p) => p.faction === 'Alliance');
+	for (const q of [617, 621, 609, 348]) {
+		const before = pairs.filter((p) => p.a[1] === 608 && p.b[0] === 'task' && p.b[1] === q);
+		assert.deepEqual(before.map((p) => p.a), [['task', 608]], `keep the ships before ${q} without requiring the return trip`);
+	}
+	assert.ok(pairs.some((p) => p.a[0] === 'turnin' && p.a[1] === 609 && p.b[0] === 'turnin' && p.b[1] === 608));
+});
+
 test('Alliance 47-48: everyone flies from Nethergarde to Booty Bay for MacKinley and the Bloodsail captains', { skip }, () => {
 	const tan = goals('forever/alliance/40-50/04-tanaris.guide');
 	assert.ok(at(tan, 'turnin 2873', is('turnin', 2873)) < at(tan, 'accept 2874', is('accept', 2874)), '04: Deliver to MacKinley taken from Stoley');
