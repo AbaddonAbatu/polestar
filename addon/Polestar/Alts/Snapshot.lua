@@ -626,7 +626,10 @@ function Alts.Forget(key)
 	if key == nil or key == Alts.Key() then return false end
 	local c = chars()
 	if c[key] == nil then return false end
+	local counted = type(c[key]) == "table" and c[key].mats ~= nil
 	c[key] = nil
+	-- The other characters' material counts (Materials.Have) lose its entry.
+	if counted then ns.Fire("MATERIALS_COUNTS") end
 	return true
 end
 

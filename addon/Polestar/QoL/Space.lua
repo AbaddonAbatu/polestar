@@ -291,7 +291,8 @@ ns.On("ITEM_MARKS", refreshSoon)
 -- What a later step needs (QoL.Kept) is never junk, and changes with the step, not with the bags.
 QoL.OnStep(refreshSoon)
 -- A search the player made, or Auctionator's scan, changed what a stack fetches.
-ns.On("MATERIALS_PRICES", refreshSoon)
+-- Only the cheapest junk reads a price, and that is kept only while the bags are low.
+ns.On("MATERIALS_PRICES", function() if Space.Low() then refreshSoon() end end)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "qol" or path == "qol.bagSpace" or path == "qol.bagsLow" or path == "qol.spareBag" then refreshSoon() end
 end)
