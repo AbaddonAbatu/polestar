@@ -1904,3 +1904,24 @@ fn hold_on_nothing_takes_the_arrow_away_until_unhold_then_the_step_s_target_show
 	assert_eq!(out[1], json!(false), "the guide's next goal waits under the hold");
 	assert_eq!(out[2], json!({ "label": "Goal two", "held": false }));
 }
+
+#[test]
+fn parse_way_zone_lookup_treats_secret_map_values_as_unavailable() {
+	let out = run(r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		local best = SECRET
+		C_Map.GetBestMapForUnit = function() return best end
+		local m1, err1 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		best = 9000
+		C_Map.GetMapInfo = function() return { parentMapID = SECRET } end
+		C_Map.GetMapChildrenInfo = function() return { { mapID = 9000, name = SECRET, mapType = SECRET } } end
+		local m2, err2 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		emit({ m1 = m1 or false, hasErr1 = type(err1) == "string", m2 = m2 or false, hasErr2 = type(err2) == "string", errors = #Polestar.Errors() })
+	"#);
+	assert_eq!(out[0], json!({ "m1": false, "hasErr1": true, "m2": false, "hasErr2": true, "errors": 0 }));
+}
