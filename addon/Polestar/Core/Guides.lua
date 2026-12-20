@@ -1220,6 +1220,12 @@ function ns.PartWants(classes)
 	if type(classes) ~= "table" or #classes == 0 then return true end
 	if not UnitClass then return true end
 	local _, cls = UnitClass("player")
+	local R = ns.Compat and ns.Compat.Readable
+	if R then
+		cls = R(cls)
+	elseif issecretvalue and issecretvalue(cls) then
+		cls = nil
+	end
 	if not cls then return true end
 	for i = 1, #classes do
 		if classes[i] == cls then return true end

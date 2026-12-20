@@ -1987,3 +1987,37 @@ C_ChatInfo.SendAddonMessage = origSend
 	assert.equal(leavesAfterSecond, 1, 'cooldown prevents repeated leave/rejoin loops');
 	assert.equal(statusCode, 'InvalidChannel');
 });
+
+test('Group helpers treat secret GetNumGroupMembers, IsInGroup, and UnitIsGroupLeader values as unavailable', () => {
+	const [inGroupSecret, inInstanceSecret, errors] = run(`
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+local origMembers, origInGroup, origInInstance, origLeader, origCanInvite =
+	GetNumGroupMembers, IsInGroup, IsInInstance, UnitIsGroupLeader, C_PartyInfo and C_PartyInfo.CanInvite
+GetNumGroupMembers = function() return SECRET end
+IsInGroup = function() return SECRET end
+IsInInstance = function() return SECRET end
+UnitIsGroupLeader = function() return SECRET end
+if C_PartyInfo then C_PartyInfo.CanInvite = function() return SECRET end end
+
+local ig = GF.Private.InGroup()
+local ii = GF.Private.InInstance()
+stub.fire("GROUP_ROSTER_UPDATE")
+stub.advance(0.5)
+
+issecretvalue = baseIsSecret
+GetNumGroupMembers, IsInGroup, IsInInstance, UnitIsGroupLeader = origMembers, origInGroup, origInInstance, origLeader
+if C_PartyInfo then C_PartyInfo.CanInvite = origCanInvite end
+
+emit(ig)
+emit(ii)
+emit(#Polestar.Errors())
+`);
+	assert.equal(inGroupSecret, false);
+	assert.equal(inInstanceSecret, false);
+	assert.equal(errors, 0);
+});

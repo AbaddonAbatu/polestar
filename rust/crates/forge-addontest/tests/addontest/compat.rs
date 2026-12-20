@@ -969,3 +969,37 @@ fn get_unit_zone_and_world_to_map_treat_secret_map_values_as_unavailable() {
 	assert_eq!(out["inputContinentSecret"], true);
 	assert_eq!(out["inputCoordSecret"], true);
 }
+
+#[test]
+fn get_zone_text_and_bind_location_ignore_secret_values() {
+	let out = run(r#"
+		local SECRET = {}
+		local origSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) or false end
+		local zone, real, sub, bind = SECRET, SECRET, SECRET, SECRET
+		function GetZoneText() return zone end
+		function GetRealZoneText() return real end
+		function GetSubZoneText() return sub end
+		function GetBindLocation() return bind end
+		local z1, s1 = C.GetZoneText()
+		local b1 = C.GetBindLocation()
+		real = "Elwynn Forest"
+		local z2, s2 = C.GetZoneText()
+		zone, sub, bind = "Goldshire Inn", "Lion's Pride Inn", "Goldshire"
+		local z3, s3 = C.GetZoneText()
+		local b3 = C.GetBindLocation()
+		emit({
+			none = { z1 == nil, s1 == nil, b1 == nil },
+			fallback = { z2, s2 == nil },
+			readable = { z3, s3, b3 },
+		})
+	"#);
+	assert_eq!(
+		out,
+		json!({
+			"none": [true, true, true],
+			"fallback": ["Elwynn Forest", true],
+			"readable": ["Goldshire Inn", "Lion's Pride Inn", "Goldshire"],
+		})
+	);
+}
