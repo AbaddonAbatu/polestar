@@ -194,15 +194,16 @@ function Compat.GetPlayerFacing()
 end
 
 function Compat.GetZoneText()
-	local zone = GetZoneText and GetZoneText() or (GetRealZoneText and GetRealZoneText())
-	local sub = GetSubZoneText and GetSubZoneText() or nil
+	local zone = GetZoneText and readable(GetZoneText())
+	if zone == nil or zone == "" then zone = GetRealZoneText and readable(GetRealZoneText()) or nil end
+	local sub = GetSubZoneText and readable(GetSubZoneText()) or nil
 	if zone == "" then zone = nil end
 	if sub == "" then sub = nil end
 	return zone, sub
 end
 
 function Compat.GetBindLocation()
-	local loc = GetBindLocation and GetBindLocation() or nil
+	local loc = GetBindLocation and readable(GetBindLocation()) or nil
 	if loc == "" then return nil end
 	return loc
 end
@@ -1832,12 +1833,29 @@ function Compat.GetFactionStanding(factionID)
 end
 
 -- Whether the map area at (x, y) in live-frame percent is discovered.
-function Compat.IsAreaExploredAt(uiMapID, x, y)
+-- When `expected` is given (an area ID or a table keyed by area IDs / localized
+-- area names), only matching explored areas count so neighboring overlays do
+-- not check off an undiscovered subzone early (#6755).
+function Compat.IsAreaExploredAt(uiMapID, x, y, expected)
 	reads.explored = true
 	local M = C_MapExplorationInfo
 	if not (M and M.GetExploredAreaIDsAtPosition and uiMapID and x and y) then return nil end
 	local ids = M.GetExploredAreaIDsAtPosition(uiMapID, vec(x / 100, y / 100))
-	return type(ids) == "table" and #ids > 0
+	if type(ids) ~= "table" or #ids == 0 then return false end
+	if expected ~= nil then
+		if type(expected) == "number" then
+			for _, id in ipairs(ids) do if id == expected then return true end end
+			return false
+		elseif type(expected) == "table" then
+			for _, id in ipairs(ids) do
+				if expected[id] then return true end
+				local name = Compat.GetAreaName and Compat.GetAreaName(id)
+				if name and expected[name] then return true end
+			end
+			return false
+		end
+	end
+	return true
 end
 
 -- The name of an area the character has explored at (x, y) on uiMapID (a

@@ -1788,9 +1788,26 @@ on every goal of a leveling guide's dungeon run (`when dungeon`,
 (`UI.FinderLine`), "Need a group? Press I for the group finder." with the
 player's key for the client's TOGGLEGROUPFINDER binding (`GetBindingKey`,
 named by `GetBindingText`), or "Need a group? Open the group finder."
-without one; never inside an instance or in a full party. The same goal's
+without one. Neither the hint nor the action appears inside an instance or
+in a full party. The same goal's
 line also says the hourly instance count (`UI.InstanceCapLine`: "instances
 this hour: 4 of 5") from one short of the cap, in the warning colour at it.
+
+On the live card, a known instance and a supported client turn that hint
+into one clickable line. The key stays in its tooltip and remains the
+fallback in Super compact, previews and on clients without Browse support.
+`Dungeons/Finder.lua` takes the instance from Lookup, the generated guide
+or the positive `when dungeon` predicate. It uses the objective's wing or
+the pick-up plan's existing set of quest wings. An unlocked door may lead
+into a different wing (Stratholme without Key to the City).
+
+Only a click outside combat loads the client browser and checks its filtered
+activities. Match the instance map and category, then restrict split maps to
+the known wings using Forever's GroupFinderActivity IDs. A busy browser or
+no eligible activity leaves the manual hint. An empty selection would
+search the whole category. `LFGBrowseFrame:ShowSearchForActivities` keeps
+WoW and extensions in charge of the results. Polestar changes no filter
+settings, sends no application and never repeats the search on repaint.
 
 A guide's `reward` (format 2; GUIDE_FORMAT, `reward`) lists what its goal
 gives: `{ item, itemName, quality, choice }`, `{ spell, spellName }` or
@@ -3283,7 +3300,9 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   starting zone" with where to make their own way to and that the class
   trainer may be elsewhere, in place of the live step, with no waypoint; it
   is part of the step signature, so arriving re-renders the window and lifts
-  it, and once a quest of it is taken it does not come back. In such a guide
+  it. Only quests with a goal in the starting zone count as quest progress
+  here. Taking Humble Beginnings in Stormwind does not show that a Gnome
+  reached Zephras Isle (#5340). In such a guide
   a goal whose quest the character can never take (the quest database's race,
   class or faction: the Human class letters for a Night Elf Warrior, the Night
   Elf druids' Body and Heart for a Skyborne druid) does not apply, like
@@ -8500,9 +8519,18 @@ stay off by default, and chat messages only ever run on a click or a key.
   may not show notices for a channel no chat window lists, the finder prints
   every other one itself (a wrong password, a ban, a kick, a new owner, a
   password set: `Channels.OnNotice`), a failed join prints a line 3 s after
-  it (`Channels.Join`), and if all 10 chat channel slots are already full,
+  it (`Channels.Join`), and if every chat channel slot is already full (the
+  client's `Constants.ChatFrameConstants.MaxChatChannels`, 20 on Forever),
   `Channels.Join` skips joining and prints a clear message instead of
   touching the player's channels.
+- **The game can refuse the channel.** Forever sometimes keeps a custom
+  channel greyed out for one character: it can't be left, and joining it is
+  answered `NOT_ALLOWED_IN_CHANNEL`. A greyed-out finder channel is left and
+  joined again once per 30 s, waiting until the game has dropped it
+  (`rejoin`); a channel it keeps for 5 s, or that notice, marks the channel
+  locked (`Channels.Locked`): one plain line says so, the channel reports
+  "the game does not allow it", and a search that can't go out says so once
+  per 10 s rather than once per click. A working join clears it.
 - **The list** (`Matcher.lua`): players who share a quest, best first (more
   quests in common, the live step's, nearer, not grouped, fresh), filtered by
   the languages searched (`langs.<letter>`, `acceptAll`; the door offers the
@@ -10346,22 +10374,24 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   window's finished card then reads "No quests to lead to", the guide turning
   it off goes back to on its line, with Turn off Free mode and Choose a guide.
 - **The pick rule** (`free.pick`, `Order.lua`: its numbers in one table each,
-  `Order.EFFORT`, `Order.NEAR`, `Order.HOLD`, `Order.BALANCED`). Each quest's
+  `Order.EFFORT`, `Order.HOLD`, `Order.BALANCED`). Each quest's
   next place: the hand-in when ready, else its open objective nearest in a
   straight line; its travel is the walking planner's (`Nav.EstimateTravel`,
-  budgeted; else the straight line). Tiers first: at the player's level on
-  this continent; then a quest 3+ levels above or with an elite target; then
-  another continent or nowhere placed; then a dungeon's, a raid's or a
-  group's quest still to do that may not come first now. Such a quest (the
+  unbudgeted; else the straight line). In **Balanced** and **Most XP a minute**,
+  tiers come first: placed quests on this continent (including higher-level
+  and elite quests); then another continent or nowhere placed; then a
+  dungeon's, a raid's or a group's quest still to do only when the player
+  opted into Only first in a group. Such a quest (the
   Codex's `kind` "dungeon", "raid" or "group-elite"; else one of a dungeon's
   own quests by the Dungeons mark, as Mother's Milk is Blackrock Spire's; else
   an objective on an elite, a boss or an instance's creature) says so before
   its step's note and on the page's why line ("Dungeon: Blackrock Spire",
-  "Raid: …", "Needs a group"). With `free.group` "party" (Only first in a
-  group, the default) it takes its place like any other only while a party
+  "Raid: …", "Needs a group"). With `free.group` "normal" (Order normally, the
+  default) it takes its place like any other; with "party" (Only first in a
+  group) it takes its place in Balanced and Most XP only while a party
   member running Polestar has it too (party sync's members; one without
   Polestar is not known to have it, so a group forming or ending moves
-  nothing else); with "normal" (Order normally) always; pinned, first. Its
+  nothing else); pinned, first. Its
   hand-in is anyone's. The work left: 15 s, then each count
   left of an open line at the seconds players' recordings show one takes at
   the player's level (a kill 23 s at levels 1-9 up to 48 s at 50-60, an item
@@ -10379,9 +10409,9 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   and the agave around the player). Each stop scores the better of itself and
   itself with the best next stop from its place; after the first, each next
   quest scores from the last one's place, tier by tier.
-  **Nearest first**: the travel less 10 s for each other quest's place within
-  150 yd (at most 3) and 6 s for a hand-in; after the first, each next quest
-  is the nearest to the last one's place, tier by tier. **Most XP a minute**:
+  **Nearest first**: always strictly by nearest travel time (placed quests
+  before unplaced; no level, group or continent tiers); after the first, each
+  next quest is the nearest to the last one's place. **Most XP a minute**:
   XP times 60 over the travel and the work left. **At the level cap**
   (`Free.Maxed`: the player at `Levels.MAX_LEVEL`) XP is worth nothing, so a
   quest's gain (Order.lua's `gain`, its XP below the cap) is what its rewards

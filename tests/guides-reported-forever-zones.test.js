@@ -8,6 +8,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { needs } = require('./helpers/data');
 const { compileSources, OFFICIAL_DIR } = require('../tools/lib/dsl/project');
+const { parseGuide } = require('../tools/lib/dsl/parse');
+const { Diagnostics } = require('../tools/lib/dsl/diag');
 const { loadData } = require('../tools/lib/dsl/data');
 const { loadCorrections } = require('../tools/lib/data/corrections');
 const { DATA } = require('../tools/lib/paths');
@@ -1383,6 +1385,22 @@ test("forever/50-60/mount-hyjal.guide: Meta's report: the step says where in Mou
 	assert.match(tip, /\(20,60\).*25,51/, tip);
 });
 
+
+test('Mount Hyjal (#4829): Horde gathers silphium before returning to Eluneth and the veteran', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/50-60/mount-hyjal.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const index = (verb, quest) => steps.findIndex((s) => s.goals.some((g) => g.verb === verb && g.quest === quest));
+	const eyes = index('collect', 90865);
+	const herbs = index('collect', 96616);
+	const eluneth = index('turnin', 90865);
+	assert.ok(eyes >= 0 && eyes < herbs && herbs < eluneth, 'collect the eyes, then silphium, then hand in Eyes of the Watchers');
+	assert.deepEqual(steps[herbs].only.factions, ['Horde']);
+	assert.ok(steps[herbs].when.some((w) => w.k === 'onquest' && w.q.includes(96616)));
+	assert.equal(index('accept', 92100), eluneth);
+	assert.ok(eluneth < index('turnin', 96616), 'continue west to Elderwild');
+});
 
 // #4540 (Meta, 0.4.3.1): Bethra'zel's marker stood outside his corner of Dae'gun, at the first of the data's spawn
 // points (57.41,36.26). Players' recordings have 37 of his 38 kills (33 people) at 57.96-59.01, 31.94-33.24, median

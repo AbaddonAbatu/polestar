@@ -72,7 +72,12 @@ local EMPTY_GOALS = {}
 -- garbage collection goes over (#5454).
 local texts = {}
 local prepared = setmetatable({}, { __mode = "k" }) -- def -> { names, fields = { holder, key, english, ... } }
+local rawExplore = setmetatable({}, { __mode = "k" }) -- explore goal -> raw text before {area:}/{zone:} substitution
 local tried = {} -- pack addon -> its texts addon's "loaded" | "combat" | "missing"
+
+function GuideTexts.ExploreSource(goal)
+	return rawExplore[goal]
+end
 
 local function valid(s) return type(s) == "string" and s ~= "" end
 
@@ -229,6 +234,9 @@ local function collectFields(def, entry, withHeader)
 	local function add(holder, key)
 		local en = holder[key]
 		if not valid(en) then return end
+		if key == "text" and holder.t == "explore" and (find(en, "{area:", 1, true) or find(en, "{zone:", 1, true)) then
+			rawExplore[holder] = en
+		end
 		-- A weak-key table in Lua 5.1 does not collect a key reachable
 		-- from its value. Never store def in its own refresh list.
 		local n = #fields

@@ -23,13 +23,13 @@ return {
 
 	-- Step 3: Salfa
 	-- {quest:8465} Speak to Salfa · {zone:1452} Winterspring · {zone:1448} Felwood
-	["Only if you still carry {quest:8465}: hand it in right outside the {zone:1452} mouth of the tunnel before riding down {zone:1448}."] = "",
+	["Only if you still carry {quest:8465}: hand it in right outside the {zone:1452} mouth of the tunnel before riding down {zone:1448}."] = "如果任务日志里还有“{quest:8465}”，就在隧道通往{zone:1452}的洞口外交任务，然后再沿{zone:1448}向南骑。",
 
 	-- Step 4: Moonglade flight path
 	-- {area:493} Moonglade
-	["{area:493} flight path"] = "",
+	["{area:493} flight path"] = "{area:493}飞行点",
 	-- {area:493} Moonglade · {area:1769} Timbermaw Hold · {npc:12740} Faustron · {area:656} Lake Elune'ara · {zone:1448} Felwood
-	["If you have not learned {area:493}'s flight path yet, dip through {area:1769}'s north-west branch to {npc:12740} beside {area:656} before riding south down {zone:1448}."] = "",
+	["If you have not learned {area:493}'s flight path yet, dip through {area:1769}'s north-west branch to {npc:12740} beside {area:656} before riding south down {zone:1448}."] = "如果还没开通{area:493}的飞行点，先走{area:1769}的西北岔道，找{area:656}旁的{npc:12740}开通，再沿{zone:1448}向南骑。",
 
 	-- Step 5: Bloodvenom Post
 	-- {area:1769} Timbermaw Hold · {zone:1448} Felwood · {area:1997} Bloodvenom Post
@@ -117,7 +117,7 @@ return {
 	["{npc:3033} on {area:1639}; {npc:246344}"] = "{area:1639}的{npc:3033}；{npc:246344}",
 	-- {quest:1123} Rabine Saturna · {area:493} Moonglade
 	-- was: ["{quest:1123} waits in {zone:1450}: keep it for later."] = "{quest:1123}在{zone:1450}等候：留到之后。"
-	["{quest:1123} waits in {area:493}: keep it for later."] = "",
+	["{quest:1123} waits in {area:493}: keep it for later."] = "“{quest:1123}”要去{area:493}做，先留着。",
 
 	-- Step 25: Nara Wildmane
 	-- {npc:5770} Nara Wildmane · {area:1639} Elder Rise

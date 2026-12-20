@@ -49,9 +49,9 @@ return {
 
 	-- Step 8: Neeka Bloodscar: message from Stonard
 	-- {quest:1418} Neeka Bloodscar · {area:75} Stonard
-	["{quest:1418}: message from {area:75}"] = "",
+	["{quest:1418}: message from {area:75}"] = "{quest:1418}：来自{area:75}的口信",
 	-- {area:75} Stonard · {quest:1418} Neeka Bloodscar · {area:340} Kargath
-	["If you carry Helgrum's message from {area:75}, hand it in to {quest:1418} on {area:340}'s upper level."] = "",
+	["If you carry Helgrum's message from {area:75}, hand it in to {quest:1418} on {area:340}'s upper level."] = "如果带着赫格拉姆从{area:75}捎来的口信，就到{area:340}上层转告{quest:1418}。",
 	-- {quest:1418} Neeka Bloodscar · {area:75} Stonard
 	["{quest:1418}: from Helgrum in {area:75}"] = "交还在{area:75}找赫格拉姆接的“{quest:1418}”",
 
@@ -95,7 +95,7 @@ return {
 	-- {area:340} Kargath · {npc:5394} Neeka Bloodscar · {npc:6868} Jarkal Mossmeld · {npc:269647} Mus'hale
 	-- plural, as words: Rock Elementals = {npc:92} Rock Elemental
 	-- was: ["Head west back to {area:340} for {npc:5394} (upstairs on {area:340}'s upper level), {npc:6868} and {npc:269647} so you reach level 38+ before tackling the Rock Elementals and Stonevault troggs."] = "向西返回{area:340}，找{npc:5394}、{npc:6868}和{npc:269647}交任务。第一位在{area:340}上层的楼上。先升到38级以上，再去对付石元素和石窟穴居人。"
-	["Head west back to {area:340} for {npc:5394} (upstairs on {area:340}'s upper level), {npc:6868} and {npc:269647} before tackling the Rock Elementals and Stonevault troggs."] = "",
+	["Head west back to {area:340} for {npc:5394} (upstairs on {area:340}'s upper level), {npc:6868} and {npc:269647} before tackling the Rock Elementals and Stonevault troggs."] = "往西回到{area:340}，先找{npc:5394}（在{area:340}上层的楼上）、{npc:6868}和{npc:269647}，再去对付石元素和石窟穴居人。",
 	-- {npc:5394} Neeka Bloodscar
 	["{npc:5394}, upstairs"] = "{npc:5394}在楼上",
 

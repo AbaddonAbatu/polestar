@@ -26,7 +26,7 @@ return {
 
 	-- Step 4: Gadgetzan
 	-- {quest:2864} Tran'rek · {area:979} Sandsorrow Watch · {area:980} Thistleshrub Valley · {quest:5863} The Dunemaul Compound · {area:976} Gadgetzan
-	["The flight lands beside {quest:2864}. Take the town's quests before riding west to {area:979} ({area:980} and {quest:5863} wait for your 50+ return to {area:976} right before Un'Goro)."] = "",
+	["The flight lands beside {quest:2864}. Take the town's quests before riding west to {area:979} ({area:980} and {quest:5863} wait for your 50+ return to {area:976} right before Un'Goro)."] = "飞行点就在{quest:2864}旁边。接好镇里的任务，再向西骑到{area:979}。“{area:980}”和“{quest:5863}”等50级以上、去安戈洛环形山前回到{area:976}时再接。",
 	-- {npc:11756} Quinn · {quest:97534} Gritty Business · {item:278191} Desert Debris
 	["{npc:11756}: {quest:97534}, {item:278191} lies along the western loop"] = "找{npc:11756}接取“{quest:97534}”，沿西边的环线可以捡到{item:278191}",
 	-- {npc:7733} Innkeeper Fizzgrimble · {quest:95144} Overseas Delivery · {npc:255897} Friz Frazzlespark · {area:16727} Powderfuse Port
@@ -64,23 +64,23 @@ return {
 
 	-- Step 15: Steamwheedle Port
 	-- {area:977} Steamwheedle Port · {quest:97530} Dunemaul Dues · {area:1336} Lost Rigger Cove · {area:985} Waterspring Field · {area:976} Gadgetzan
-	["Ride east to {area:977} to pick up the wanted posters and {quest:97530} before sweeping {area:1336} and {area:985} in one loop back to {area:976}."] = "",
+	["Ride east to {area:977} to pick up the wanted posters and {quest:97530} before sweeping {area:1336} and {area:985} in one loop back to {area:976}."] = "向东骑到{area:977}，先接下通缉令上的任务和“{quest:97530}”，再绕一圈，做完{area:1336}和{area:985}的任务，回到{area:976}。",
 	-- {npc:7882} Security Chief Bilgewhizzle · {quest:97530} Dunemaul Dues
-	["{npc:7882}, inside: {quest:97530}"] = "",
+	["{npc:7882}, inside: {quest:97530}"] = "{npc:7882}，在屋里：{quest:97530}",
 
 	-- Step 17: Andre Firebeard
 	-- {area:1336} Lost Rigger Cove · {npc:7883} Andre Firebeard · {npc:7882} Security Chief Bilgewhizzle · {npc:5955} Tooga · {area:977} Steamwheedle Port
-	["Ride south to the docks of {area:1336} for {npc:7883} (45). Keep his head for {npc:7882} when {npc:5955}'s escort walks you right back into {area:977}.\nCareful: Two or three pirates stand with {npc:7883} (45): pull his guards away from him first."] = "",
+	["Ride south to the docks of {area:1336} for {npc:7883} (45). Keep his head for {npc:7882} when {npc:5955}'s escort walks you right back into {area:977}.\nCareful: Two or three pirates stand with {npc:7883} (45): pull his guards away from him first."] = "向南骑到{area:1336}的码头，击杀{npc:7883}（45级）。留着他的头颅，等护送{npc:5955}回到{area:977}时再交给{npc:7882}。\n小心！{npc:7883}（45级）身边有两三个海盗，先把这些护卫单独引开。",
 
 	-- Step 18: Caliph Scorpidsting
 	-- {area:985} Waterspring Field · {npc:7847} Caliph Scorpidsting
 	-- plural, as words: Wastewander Rogues = {npc:5615} Wastewander Rogue
 	-- was: ["Ride south-east to the eastern Wastewander camp at {area:985} for {npc:7847} (46), carried from your earlier {zone:1446} visit.\nCareful: Two stealthed Wastewander Rogues travel with him wherever he goes. Pull him out toward the towers away from the shadow mages."] = "向东南前往{area:985}东部的废土营地，击杀{npc:7847}（46级），完成上次来{zone:1446}时接的任务。\n小心！他走到哪里都有两名潜行的废土游荡者跟着。把他往塔楼方向引，远离废土暗法师。"
-	["Ride north-west to the eastern Wastewander camp at {area:985} for {npc:7847} (46).\nCareful: Two stealthed Wastewander Rogues travel with him wherever he goes. Pull him out toward the towers away from the shadow mages."] = "",
+	["Ride north-west to the eastern Wastewander camp at {area:985} for {npc:7847} (46).\nCareful: Two stealthed Wastewander Rogues travel with him wherever he goes. Pull him out toward the towers away from the shadow mages."] = "向西北骑到{area:985}东边的废土营地，击杀{npc:7847}（46级）。\n小心！他身边一直跟着两名潜行的废土游荡者。把他往哨塔方向引，远离废土暗法师。",
 
 	-- Step 19: Chief Engineer Bilgewhizzle: Caliph Scorpidsting
 	-- {area:976} Gadgetzan · {npc:7847} Caliph Scorpidsting · {area:982} Noxious Lair
-	["Ride west back into {area:976} to hand in {npc:7847} before heading south-west to the {area:982}."] = "",
+	["Ride west back into {area:976} to hand in {npc:7847} before heading south-west to the {area:982}."] = "向西骑回{area:976}，交还击杀{npc:7847}的任务，再向西南去{area:982}。",
 
 	-- Step 20: Noxious Lair
 	-- {area:976} Gadgetzan · {npc:4196} Silithid Swarm
@@ -111,7 +111,7 @@ return {
 	-- {quest:3161} Gahz'ridian
 	["{quest:3161} ornaments"] = "{quest:3161}饰物",
 	-- {quest:3161} Gahz'ridian · {area:1938} Broken Pillar · {area:983} Dunemaul Compound · {npc:11756} Quinn · {item:278191} Desert Debris
-	["{quest:3161} mounds lie around the {area:1938} and north of the {area:983}: when one mound is dug, the next appears nearby, with {npc:11756}'s {item:278191} along the desert floor to the west."] = "",
+	["{quest:3161} mounds lie around the {area:1938} and north of the {area:983}: when one mound is dug, the next appears nearby, with {npc:11756}'s {item:278191} along the desert floor to the west."] = "{area:1938}周围和{area:983}北边都有{quest:3161}土堆。挖开一个，附近就会出现下一个。往西走，沿途的沙地上还有{npc:11756}要的{item:278191}。",
 
 	-- Step 27: Dunemaul Dues
 	-- {area:983} Dunemaul Compound · {item:278186} Brilliantly Polished Bangle · {npc:12046} Gor'marok the Ravager · {quest:5863} The Dunemaul Compound
@@ -124,7 +124,7 @@ return {
 	-- Step 28: Thistleshrub Valley: kill these as you meet them
 	-- {area:980} Thistleshrub Valley
 	-- was: ["{quest:3362}: kill these as you meet them"] = "{quest:3362}：沿途击杀以下目标"
-	["{area:980}: kill these as you meet them"] = "",
+	["{area:980}: kill these as you meet them"] = "{area:980}：遇到这些怪就杀",
 	-- {zone:1446} Tanaris · {quest:2864} Tran'rek · {area:1938} Broken Pillar
 	-- plural, as words: Gnarled Thistleshrubs = {npc:5490} Gnarled Thistleshrub
 	["West of the compound the cactus creatures fill the valley; work the Dew Collectors (47-48) along the northern edge, clear of the level 49-50 Rootshapers further inside. Most mobs in {zone:1446} can drop OOX-17/TN's distress beacon, rarely: keep it if you see one.\nCareful: The other thistleshrub mobs in the area are level 48-50 and wander a lot, so you can easily pull extra mobs: take the Dew Collectors at the valley's northern edge, and leave {quest:2864}'s Gnarled Thistleshrubs and Rootshapers (49-50) for the {area:1938} ride into Un'Goro at about 51."] = "营地西边的山谷里到处都是仙人掌怪。沿谷地北缘打灌木露水收集者（47-48级），避开深处49-50级的灌木塑根者。{zone:1446}大多数怪物都有很低的几率掉落OOX-17/TN定位器，捡到记得留着。\n小心！这里其他灌木兽有48-50级，四处游荡，很容易多引到怪。只在谷地北缘打灌木露水收集者。{quest:2864}要你杀的长瘤的灌木兽和灌木塑根者（49-50级），留到51级左右经{area:1938}前往安戈洛时再打。",
@@ -134,7 +134,7 @@ return {
 	-- Step 29: Tooga
 	-- {npc:5955} Tooga · {area:980} Thistleshrub Valley
 	-- was: ["{npc:5955}, a little turtle, wanders the west edge of the {quest:3362} between several spots: the arrow goes from one to the next until you find him. Leave the Thistleshrubs (48-50) alone."] = "小海龟{npc:5955}在{quest:3362}西缘的几个地点之间游荡：箭头会从一个点带到下一个点，直到你找到他。别去招惹蓟草（48-50）。"
-	["{npc:5955}, a little turtle, wanders the west edge of the {area:980} between several spots: the arrow goes from one to the next until you find him. Leave the Thistleshrubs (48-50) alone."] = "",
+	["{npc:5955}, a little turtle, wanders the west edge of the {area:980} between several spots: the arrow goes from one to the next until you find him. Leave the Thistleshrubs (48-50) alone."] = "小海龟{npc:5955}在{area:980}西缘的几处地点间游荡。跟着箭头逐个找过去，直到找到它。别招惹讨厌的灌木怪（48-50级）。",
 
 	-- Step 30: Tooga's escort
 	-- {npc:5955} Tooga
@@ -146,7 +146,7 @@ return {
 	-- {npc:5955} Tooga
 	["{npc:5955}, beside her: Oasis"] = "{npc:5955}，在她旁边：绿洲",
 	-- {npc:7882} Security Chief Bilgewhizzle · {npc:7883} Andre Firebeard
-	["{npc:7882}, inside: {npc:7883}"] = "",
+	["{npc:7882}, inside: {npc:7883}"] = "{npc:7882}，在屋里：{npc:7883}",
 	-- {npc:7882} Security Chief Bilgewhizzle
 	["{npc:7882}, inside"] = "{npc:7882}：在屋内",
 
@@ -165,7 +165,7 @@ return {
 	-- Step 35: Gadgetzan
 	-- {quest:2864} Tran'rek · {area:980} Thistleshrub Valley · {area:1938} Broken Pillar
 	-- was: ["Keep {quest:2864}'s {quest:3362}: its Rootshapers (49-50) come at the {area:1938}, on the way into Un'Goro at about 51."] = "先留着{quest:2864}给的{quest:3362}。任务要打的灌木塑根者（49-50级），留到约51级经{area:1938}前往安戈洛环形山时再打。"
-	["Keep {quest:2864}'s {area:980}: its Rootshapers (49-50) come at the {area:1938}, on the way into Un'Goro at about 51."] = "",
+	["Keep {quest:2864}'s {area:980}: its Rootshapers (49-50) come at the {area:1938}, on the way into Un'Goro at about 51."] = "留着{quest:2864}给的“{area:980}”。等到51级左右去安戈洛环形山时，再到{area:1938}附近击杀灌木塑根者（49-50级）。",
 	-- {item:8526} Violet Tragan · {zone:1425} Hinterlands
 	["the {item:8526} grows in the {zone:1425}, around level 48"] = "{item:8526}生长在{zone:1425}，大约48级时",
 

@@ -42,6 +42,12 @@ local current, wasOffered -- the offer found last, and whether it was handed on
 local function isMage()
 	local _, class = nil, nil
 	if UnitClass then _, class = UnitClass("player") end
+	local R = ns.Compat and ns.Compat.Readable
+	if R then
+		class = R(class)
+	elseif issecretvalue and issecretvalue(class) then
+		class = nil
+	end
 	return class == "MAGE"
 end
 

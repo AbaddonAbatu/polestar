@@ -232,6 +232,21 @@ fn questie_captions_reflow_follow_progress_and_clear_when_disabled_or_pooled() {
 }
 
 #[test]
+fn questie_captions_clear_in_lite_mode_and_restore_in_full_mode() {
+	let out = questie(
+		r#"
+    local before = row.label:GetText()
+    P.SetLiteMode(true); stub.advance(0.3); local lite = row.label:GetText()
+    P.SetLiteMode(false); stub.advance(0.3); local full = row.label:GetText()
+    emit({ before = before, lite = lite, full = full })
+  "#,
+	);
+	assert!(is_match(text(&out["before"]), r"Turn in at step 3"));
+	assert_eq!(out["lite"], "Ready quest");
+	assert!(is_match(text(&out["full"]), r"Turn in at step 3"));
+}
+
+#[test]
 fn questie_layout_changes_defer_in_combat_and_annotations_disappear_when_no_longer_ready() {
 	let out = questie(
 		r#"
