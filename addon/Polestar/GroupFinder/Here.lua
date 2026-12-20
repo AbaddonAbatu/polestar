@@ -42,13 +42,14 @@ function Here.Current(e)
 		and ns.Get("enabled") and zone == Here.Zone() and not excluded(e.name)
 end
 
+-- An excluded player is a readable result. An unnamed one is not.
 local function add(name, level, class, members)
 	name = read(name)
 	if type(name) ~= "string" or name == "" then return end
 	local key = ns.NameKey(name)
 	local e = players[key]
 	if not e then
-		if excluded(name) then return end
+		if excluded(name) then return true end
 		e = { name = name, key = key, size = 0, listed = false }
 		players[key], rows[#rows + 1] = e, e
 	end
@@ -59,6 +60,7 @@ local function add(name, level, class, members)
 	end
 	e.level = read(level) or e.level
 	e.class = read(class) or e.class
+	return true
 end
 
 -- Sort on new results or a quest/level change. Read the packed minimum
@@ -141,6 +143,14 @@ local function matches(info, wanted)
 	end
 end
 
+-- Slot one is only guaranteed to identify the contact on a solo listing.
+local function leader(api, id, info, members)
+	local p = query(api.GetSearchResultLeaderInfo, id)
+	if p then return p end
+	p = query(api.GetSearchResultPlayerInfo, id, 1)
+	if members == 1 or (p and (read(p.isLeader) or read(p.name) == read(info.leaderName))) then return p end
+end
+
 ns.RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
 	if not activity then return end
 	local wanted, api = activity, C_LFGList
@@ -156,10 +166,10 @@ ns.RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
 		if not info then
 			incomplete = true
 		elseif not read(info.isDelisted) and matches(info, wanted) then
-			local p = query(api.GetSearchResultPlayerInfo, id, 1) or query(api.GetSearchResultLeaderInfo, id)
 			local members = read(info.numMembers)
 			if members and members > 0 then
-				add(info.leaderName, p and p.level, p and p.classFilename, members)
+				local p = leader(api, id, info, members)
+				if not add(info.leaderName, p and p.level, p and p.classFilename, members) then incomplete = true end
 			else
 				incomplete = true
 			end
@@ -175,7 +185,11 @@ end)
 -- Route just this /who to the UI without opening Blizzard's Who list.
 -- Only suspend frames that actually subscribed, and never take over an
 -- open Who list. Restore after delivery, including on timeout or close.
-local WHO, watched = "WHO_LIST_UPDATE"
+local WHO, watched = "WHO_LIST_UPDATE", {}
+local function whoOpen()
+	return (WhoFrame and WhoFrame:IsVisible()) or (LFGWhoListFrame and LFGWhoListFrame:IsVisible())
+end
+
 local function restore(op)
 	for _, frame in ipairs(op) do pcall(frame.RegisterEvent, frame, WHO) end
 	if op.api.SetWhoToUi then pcall(op.api.SetWhoToUi, op.route) end
@@ -188,20 +202,23 @@ local function cancelWho()
 	restore(op)
 end
 
+local function onWhoOpen()
+	if who then cancelWho() ns.Fire("HERE") end
+end
+
 local function prepareWho(api, zone)
-	if not (api and api.GetNumWhoResults and api.GetWhoInfo) or (WhoFrame and WhoFrame:IsVisible()) then return end
+	if not (api and api.GetNumWhoResults and api.GetWhoInfo) or whoOpen() then return end
 	if zone:find('[%c"]') then return end
-	if WhoFrame and WhoFrame ~= watched then
-		watched = WhoFrame
-		watched:HookScript("OnShow", function()
-			if who then cancelWho() ns.Fire("HERE") end
-		end)
-	end
 	who = { api = api, route = query(api.GetWhoToUi) or false }
-	if api.SetWhoToUi then pcall(api.SetWhoToUi, true) end
+	if api.SetWhoToUi and not pcall(api.SetWhoToUi, true) then who = nil return end
 	for _, key in ipairs({ "FriendsFrame", "WhoFrame", "LFGWhoListFrame" }) do
 		local f = _G[key]
-		if f and query(f.IsEventRegistered, f, WHO) and pcall(f.UnregisterEvent, f, WHO) then
+		if f and key ~= "FriendsFrame" and not watched[f] then
+			f:HookScript("OnShow", onWhoOpen)
+			watched[f] = true
+		end
+		if f and query(f.IsEventRegistered, f, WHO) then
+			if not pcall(f.UnregisterEvent, f, WHO) or query(f.IsEventRegistered, f, WHO) then cancelWho() return end
 			who[#who + 1] = f
 		end
 	end
@@ -214,14 +231,14 @@ ns.RegisterEvent(WHO, function()
 	local op, api = who, who.api
 	who = nil
 	ns.After(0, function() restore(op) end)
-	if WhoFrame and WhoFrame:IsVisible() then ns.Fire("HERE") return end
+	if whoOpen() then ns.Fire("HERE") return end
 	-- The server already filtered by zone. The area's name can be a subzone.
 	local count = query(api.GetNumWhoResults)
 	if type(count) ~= "number" then ns.Fire("HERE") return end
 	local incomplete
 	for i = 1, count do
 		local p = query(api.GetWhoInfo, i)
-		if p then add(p.fullName, p.level, p.filename) else incomplete = true end
+		if not p or not add(p.fullName, p.level, p.filename) then incomplete = true end
 	end
 	publish(count > 0, incomplete)
 end)

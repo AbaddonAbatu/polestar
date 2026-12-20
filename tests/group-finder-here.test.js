@@ -188,6 +188,54 @@ test('merge zone listings and /who, exclude self and party with surnames, rank b
 	assert.equal(low, 7);
 });
 
+test('a group leader keeps their own level and class in either reply order, even without the leader API', () => {
+	const states = run(`
+	Polestar.QuestDB.QuestRecord = function() return { [Polestar.QuestDB.F.MIN] = 7 } end
+	who = { player("Ana", 10) }
+	listings = { { leaderName = "Ana-TestRealm", numMembers = 3, activityID = 14 } }
+	C_LFGList.GetSearchResultPlayerInfo = function()
+		return { name = "Bo", level = 5, classFilename = "ROGUE", isLeader = false }
+	end
+	C_LFGList.GetSearchResultLeaderInfo = function()
+		return { name = "Ana-TestRealm", level = 10, classFilename = "MAGE" }
+	end
+	local function check(first, second)
+		H.Search()
+		stub.fire(first)
+		stub.fire(second)
+		local e = H.Get("ana")
+		emit({ e.level, e.class, e.low or false })
+		stub.advance(16)
+	end
+	local whoEvent, lfg = "WHO_LIST_UPDATE", "LFG_LIST_SEARCH_RESULTS_RECEIVED"
+	check(whoEvent, lfg)
+	check(lfg, whoEvent)
+	C_LFGList.GetSearchResultLeaderInfo = nil
+	check(whoEvent, lfg)
+	`);
+	assert.deepEqual(states, Array(3).fill([10, 'MAGE', false]));
+});
+
+test('missing names leave results incomplete, but a deliberately excluded player does not', () => {
+	const states = run(`
+	local function check()
+		H.Search()
+		results()
+		emit({ #H.List(), H.Missing() })
+		stub.advance(15)
+	end
+	listings = { { numMembers = 2, activityID = 14 } }
+	who = {}
+	check()
+	listings = {}
+	who = { { level = 8 } }
+	check()
+	who = { player("Testchar") }
+	check()
+	`);
+	assert.deepEqual(states, [[0, 1], [0, 1], [0, 0]]);
+});
+
 test('open listings and nearby players precede full parties, with size only where known', () => {
 	const [names, status, enabled] = run(`
 	who = { player("Zoe"), player("Ana") }
@@ -282,6 +330,35 @@ test('opening Who before or during a request keeps the player’s search private
 	assert.deepEqual(routing, [false, true]);
 	assert.equal(found, 0);
 	assert.deepEqual(restored, [0, false, true]);
+});
+
+test('the Group Finder Who tab owns its results even if opened during a zone search', () => {
+	const [before, during, after, actions] = run(`
+	local event = "WHO_LIST_UPDATE"
+	LFGWhoListFrame = CreateFrame("Frame")
+	LFGWhoListFrame:RegisterEvent(event)
+	LFGWhoListFrame:Show()
+	listings = { { leaderName = "Bo", numMembers = 1, activityID = 14 } }
+	GF.Show()
+	local function state()
+		emit({ routed, LFGWhoListFrame:IsEventRegistered(event), #searches, #H.List(), H.Get("ana") ~= nil })
+	end
+	local actions = clickSearch()
+	state()
+	results()
+	LFGWhoListFrame:Hide()
+	stub.advance(15)
+	clickSearch()
+	LFGWhoListFrame:Show()
+	state()
+	results()
+	state()
+	emit(#actions)
+	`);
+	assert.deepEqual(before, [false, true, 1, 0, false]);
+	assert.deepEqual(during, [false, true, 2, 0, false]);
+	assert.deepEqual(after, [false, true, 2, 1, false]);
+	assert.equal(actions, 0);
 });
 
 test('a blocked refresh keeps the last results and lets the player retry immediately', () => {
@@ -687,21 +764,25 @@ test('a player joining with a surname during refresh cannot trigger an invite af
 	assert.equal(invited, 0);
 });
 
-test('a protected Who frame cannot leave routing stuck, even if it rejects a subscription change', () => {
-	const [idle, routed, listening] = run(`
+test('a protected Who frame keeps the subscription and stops just the Who query', () => {
+	const [idle, routed, listening, macro, searches] = run(`
 	WhoFrame = CreateFrame("Frame")
 	WhoFrame:Hide()
 	WhoFrame:RegisterEvent("WHO_LIST_UPDATE")
 	WhoFrame.UnregisterEvent = function() error("protected") end
-	pcall(H.Search)
+	local macro = H.Search()
 	stub.advance(16)
 	emit(not H.Searching())
 	emit(routed)
 	emit(WhoFrame:IsEventRegistered("WHO_LIST_UPDATE"))
+	emit(macro)
+	emit(#searches)
 `);
 	assert.equal(idle, true);
 	assert.equal(routed, false);
 	assert.equal(listening, true);
+	assert.equal(macro, null);
+	assert.equal(searches, 1);
 });
 
 test('50 players reuse six rows and a cached zone activity, with no background queries or idle sorts', () => {

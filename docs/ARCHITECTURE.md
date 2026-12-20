@@ -8568,15 +8568,20 @@ An active channel session still owns its own list of pending quests.
   button sends `/who z-"Zone"` because Forever blocks direct `SendWho`.
   Clear the macro after the click. Accept subzones in the reply because
   the server already applied the zone filter. While waiting, save Who
-  routing and the subscribed Blizzard frames. Restore them after delivery,
-  timeout, cancellation or opening the game's Who window. Ignore results
-  outside the pending request. A zone change clears both sources. A failed
+  routing and the subscribed Blizzard frames. Leave both the standard Who
+  window and the Group Finder's Who tab alone when visible. If either opens
+  during a request or a listener cannot be suspended, drop the Who query
+  and keep the independent listing search. Restore subscriptions and routing
+  on cancellation, delivery or timeout. Ignore results outside the pending
+  request. A zone change clears both sources. An unreadable name, failed
   read or timeout marks results as incomplete. Only successful replies can
   establish zero results. If neither source can start, keep the current
   zone's results and let the player retry immediately.
 - **Cost.** One request per source per click, at least 15 seconds between
   searches and an 8-second timeout. Merge by character name, keeping group
-  size even when Who replies last. Show open listings first and full
+  size even when Who replies last. Use the leader's level and class. For a
+  group, accept the first member's details only when their name or leader
+  flag identifies them as the leader. Show open listings first and full
   parties last. Only listings prove party size. Within each set, prefer
   eligible players near your level. A low-level hint uses the first
   quest's minimum. Six reusable rows show one page. New results and quest
