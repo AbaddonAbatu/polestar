@@ -6091,7 +6091,7 @@ fn death_in_instance_uses_entrance_even_when_corpse_position_non_nil_6868() {
 		q.ghost = true
 		stub.fire("PLAYER_ALIVE")
 		local t, a = q.nav.target, QoL.GetDeathAdvice()
-		emit({ label = t and t.label, map = t and t.map, x = t and t.x, y = t and t.y, z = t and t.z, choice = a and a.choice })
+		emit({ label = t and t.label, map = t and t.map, x = t and t.x, y = t and t.y, z = a and a.corpseZ, choice = a and a.choice })
 	"#);
 	assert_eq!(out[0]["choice"], "corpse");
 	assert_eq!(out[0]["label"], "Blackmaw Hold (your corpse is inside)");
