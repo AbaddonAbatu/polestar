@@ -341,18 +341,33 @@ local function at(goal, p)
 	return goal
 end
 
+local function dropCount(itemId)
+	local C = ns.Codex
+	local it = itemId and C and C.Item and C.Item(itemId)
+	local seen, n = {}, 0
+	for _, src in ipairs(it and it.sources or {}) do
+		if src.type == "drop" and src.npc and not seen[src.npc] then
+			seen[src.npc] = true
+			n = n + 1
+		end
+	end
+	return n
+end
+
 -- A drop or chest: one collect step at its source.
 local function itemStep(s, inside)
 	local where = s.npc or s.object
+	local multiDrop = s.kind == "drop" and s.npc and dropCount(s.item and s.item.id) > 1
 	local p, instName = itemPoint(s, inside)
 	local goal = at({ t = "collect", item = s.item.id, itemName = s.item.name, count = 1 }, p)
-	if s.npc then goal.npc, goal.npcName = s.npc.id, s.npc.name end
+	if s.npc and not multiDrop then goal.npc, goal.npcName = s.npc.id, s.npc.name end
 	if s.object then goal.object, goal.objName = s.object.id, s.object.name end
 	if instName then goal.inside = true end
 	local step = { title = s.item.name or L["Item"], goals = { goal } }
 	if instName then
 		-- A chest the Codex names no object for (the Black Tome's table in Shadowfang Keep) is the item itself.
-		local text = s.npc and format(L["%s drops it inside %s."], where and where.name or "?", instName)
+		local text = multiDrop and format(L["Drops from creatures inside %s."], instName)
+			or s.npc and format(L["%s drops it inside %s."], where and where.name or "?", instName)
 			or format(L["%s: inside %s."], (where and where.name) or s.item.name or "?", instName)
 		step.goals[#step.goals + 1] = { t = "note", text = text }
 	end
