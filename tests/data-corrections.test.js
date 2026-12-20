@@ -1603,6 +1603,12 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
 
+test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () => {
+	const guide = fs.readFileSync(path.join(__dirname, '../guides/forever/50-60/mount-hyjal.guide'), 'utf8');
+	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
+	assert.deepEqual(corrections.npcs[263757]?.addSpawns[2482], { f: 'l', pts: [[49.32, 77.1]] });
+});
+
 // #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
 // it must not be forced into the general Alliance Tanaris leveling route.
 test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
