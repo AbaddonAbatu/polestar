@@ -1124,3 +1124,15 @@ test('no guide sends anyone to Mortis or Maclear for a one-mark quest; Arathi Ba
 		assert.doesNotMatch(fs.readFileSync(path.join(OFFICIAL_DIR, guide), 'utf8'), never, guide);
 	}
 });
+
+test('Undercity Reputation collects Samuel\'s Remains before sending the player to Marla\'s Grave (#6757)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/reputation/undercity.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const gather = ast.steps.findIndex((step) => step.goals.some((goal) => goal.verb === 'collect' && goal.item === 16333));
+	const grave = ast.steps.findIndex((step) => step.goals.some((goal) => goal.verb === 'interact' && goal.object === 178090 && goal.quest === 6395));
+	assert.ok(gather >= 0, 'collect 16333 (Samuel\'s Remains) is present');
+	assert.ok(grave > gather, 'Marla\'s Grave comes in a later step after collecting Samuel\'s Remains');
+	assert.ok(ast.steps[grave].goals.some((goal) => goal.verb === 'use' && goal.item === 16333 && goal.quest === 6395));
+});
