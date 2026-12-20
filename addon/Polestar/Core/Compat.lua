@@ -194,15 +194,16 @@ function Compat.GetPlayerFacing()
 end
 
 function Compat.GetZoneText()
-	local zone = GetZoneText and GetZoneText() or (GetRealZoneText and GetRealZoneText())
-	local sub = GetSubZoneText and GetSubZoneText() or nil
+	local zone = GetZoneText and readable(GetZoneText())
+	if zone == nil or zone == "" then zone = GetRealZoneText and readable(GetRealZoneText()) or nil end
+	local sub = GetSubZoneText and readable(GetSubZoneText()) or nil
 	if zone == "" then zone = nil end
 	if sub == "" then sub = nil end
 	return zone, sub
 end
 
 function Compat.GetBindLocation()
-	local loc = GetBindLocation and GetBindLocation() or nil
+	local loc = GetBindLocation and readable(GetBindLocation()) or nil
 	if loc == "" then return nil end
 	return loc
 end
