@@ -25402,6 +25402,24 @@
 				}
 			],
 			"issue": 6748
+		},
+		{
+			"id": "6979-badlands-supplies-and-studies-tip",
+			"faction": "Horde",
+			"at": {
+				"quest": 97663,
+				"goal": "complete",
+				"guide": "forever/horde/30-40/06-badlands"
+			},
+			"tip": "Around Mirage Flats and Camp Cagg in the south-western Badlands, kill Dustbelcher Ogres (38-39) for Mus'hale's Stolen Supplies and take rubbings from the stone etchings nearby.",
+			"note": "#6979: the old tip directed players south-east of the Valley of Fangs (62.0,70.2) instead of Mirage Flats and Camp Cagg (29.94,61.44 live), where the rocks sit (data/places.json, 6979-badlands-supplies-and-studies).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6979 (Cenden, Troll Shaman 39): rocks are at map 1418 29.94,61.44 live near Mirage Flats"
+				}
+			],
+			"issue": 6979
 		}
 	]
 }
