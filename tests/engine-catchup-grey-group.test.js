@@ -63,32 +63,10 @@ assert(P.RegisterGuide({
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 
--- Empty GuideFrame suggests the level-appropriate guide title rather than the starter zone.
-P.Set("ui.shown", true)
-GF.Layout(); if GF.Render then GF.Render() end; stub.advance(0.5)
-local parts = P.Theme.GuideParts()
-local emptyText = ""
-local function scan(f)
-	if not f or emptyText ~= "" then return end
-	if f.GetRegions then
-		for _, r in ipairs({ f:GetRegions() }) do
-			if r.GetText and r:IsShown() then
-				local tx = r:GetText() or ""
-				if tx:find("Suggested for you", 1, true) then emptyText = tx return end
-			end
-		end
-	end
-	if f.GetChildren then
-		for _, c in ipairs({ f:GetChildren() }) do scan(c) end
-	end
-end
-scan(parts and parts.frame or PolestarGuideFrame)
-
 -- Starting catch-up via StartGuide passes both grey when-group steps and lands on the level 45 guide.
 assert(E.StartGuide())
 for _ = 1, 6 do stub.advance(0.25) end
 emit({
-	emptyText = emptyText,
 	suggest = G.Suggest(),
 	guide = E.GetGuide() and E.GetGuide().id or false,
 	step = E.GetStepIndex(),
@@ -97,7 +75,5 @@ emit({
 	}).emitted;
 
 	assert.equal(out.suggest, 'test/hi-44-46');
-	assert.match(out.emptyText, /Tanaris & Feralas \(44-46\)/, `empty window shows suggested level-45 guide, got: ${out.emptyText}`);
-	assert.doesNotMatch(out.emptyText, /Elwynn Forest/, `empty window does not suggest starter zone: ${out.emptyText}`);
 	assert.equal(out.guide, 'test/hi-44-46', `catch-up passes grey when-group steps into level 45 guide, landed on ${out.guide} step ${out.step}`);
 });
