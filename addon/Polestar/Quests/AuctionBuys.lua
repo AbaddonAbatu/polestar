@@ -476,14 +476,28 @@ local function sameHit(a, b) return a == b or a.pending == b.pending and sameLis
 -- else reads as changed. A list this compare counts is a probe, handed out to
 -- no one until a reader asks for it: keep() leaves it out.
 local function unchanged(before, forwardStepOnly)
+	local probed
 	for scope, hit in pairs(before) do
 		if not judged[scope] then
 			if not (forwardStepOnly and not hit.pending and #hit.list == 0) then return false end
 		else
 			local had = cache[scope]
 			local list, pending = AB.List(scope)
-			if not had then cache[scope].probe = true end
+			if not had then
+				cache[scope].probe = true
+				probed = probed or {}
+				probed[#probed + 1] = scope
+			end
 			if not sameHit(hit, { list = list, pending = pending }) then return false end
+		end
+	end
+	-- Every scope in `before` was handed out to a reader and still matches;
+	-- since no AUCTION_BUYS_CHANGED will fire, those readers still hold it, so
+	-- keep the refreshed cache entries live for the next bag recount (#6905).
+	if probed then
+		for i = 1, #probed do
+			local entry = cache[probed[i]]
+			if entry then entry.probe = nil end
 		end
 	end
 	return true
