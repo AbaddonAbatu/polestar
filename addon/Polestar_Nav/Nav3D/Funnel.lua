@@ -80,7 +80,6 @@ local function isWallVertex(st, tile, pid, vid, waterWalking)
 							if dryPoly and nbrT.pa and (nbrT.pa[pl[j + 1]] % 8) == 6 then
 								return true
 							end
-							break
 						end
 					end
 				end
@@ -129,12 +128,14 @@ local function extractPortal(st, t1, p1, t2, p2, linkCode, waterWalking)
 	local t1f = bmax * (1 / 255)
 	local rx, ry, rz = ax + (bx - ax) * t0, ay + (by - ay) * t0, az + (bz - az) * t0
 	local lx, ly, lz = ax + (bx - ax) * t1f, ay + (by - ay) * t1f, az + (bz - az) * t1f
-	local wallR = isWallVertex(st, t1, p1, vA, waterWalking)
-	local wallL = isWallVertex(st, t1, p1, vB, waterWalking)
+	-- Preserve intentional dry <-> water transitions (planned swim entry/exit) without pushing away from shore.
+	local allowWater = waterWalking or (t1.pa[p1] % 8) == 6 or (t2.pa[p2] % 8) == 6
+	local wallR = isWallVertex(st, t1, p1, vA, allowWater)
+	local wallL = isWallVertex(st, t1, p1, vB, allowWater)
 	-- Also check if endpoints touch wall edges on destination polygon (same tile only).
 	if t1 == t2 then
-		if not wallR then wallR = isWallVertex(st, t2, p2, vA, waterWalking) end
-		if not wallL then wallL = isWallVertex(st, t2, p2, vB, waterWalking) end
+		if not wallR then wallR = isWallVertex(st, t2, p2, vA, allowWater) end
+		if not wallL then wallL = isWallVertex(st, t2, p2, vB, allowWater) end
 	end
 	return rx, ry, rz, lx, ly, lz, wallR, wallL
 end

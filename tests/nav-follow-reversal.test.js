@@ -9,7 +9,7 @@ function follow(script) {
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.lua', 'Nav/Follow.lua'] }],
 		script: `
 			local F = Polestar.Nav.follow
-			local function path(xs, ys, zs, reach, hill, sight, join)
+			local function path(xs, ys, zs, reach, hill, sight, join, clearReach)
 				local n, s = #xs, {}
 				local left = { [n] = 0 }
 				for i = n - 1, 1, -1 do
@@ -18,7 +18,7 @@ function follow(script) {
 				F.Reset(s)
 				F.Mark(xs, ys, zs, left, n, s)
 				return function(x, y, stop)
-					return F.Step(xs, ys, zs, left, n, s, x, y, stop, join, sight, hill or false, reach)
+					return F.Step(xs, ys, zs, left, n, s, x, y, stop, join, sight, hill or false, reach, clearReach)
 				end, s, left
 			end
 			${script}
@@ -399,4 +399,63 @@ test('on-path lookahead tapers from 70 yd to 40 yd inside the final 70 yd so a b
 	`);
 	assert.ok(ax >= 89.5 && ax <= 90.5, `aims smoothly to x=90 along the approach instead of stopping at x=75 (${ax}, ${ay})`);
 	assert.ok(Math.abs(ay) < 0.01, `stays on path (${ay})`);
+});
+
+test('unloaded clearReach never authorizes covered curve release or parallel offset, and ramp/terrain marks stay protected', () => {
+	const [nilCurve, nilPar, rampHold, terrainHold] = follow(`
+		local xs = {0, 20, 40, 60}
+		local ys = {0, 0, 9.3, 18.6}
+		local zs = {0, 0, 0, 0}
+		local permissiveWall = function() return true end
+		local coldTile = function() return nil end
+		local clear = function() return true end
+
+		xs.covered = {true, true, true, true}
+		local a1 = path(xs, ys, zs, permissiveWall, true, nil, nil, coldTile)
+		local x1, y1 = a1(10, 0) -- 10 yd before 25 deg curve on cold tile: must hold (20, 0)
+
+		local xsS, ysS, zsS = {0, 20, 40, 60, 80}, {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}
+		xsS.covered = {true, true, true, true, true}
+		local a2 = path(xsS, ysS, zsS, permissiveWall, true, nil, nil, coldTile)
+		local x2, y2 = a2(10, 6) -- cold tile parallel offset must stay on corridor center (y=0)
+
+		xs.covered = {"ramp", "ramp", "ramp", "ramp"}
+		local a3 = path(xs, ys, zs, clear, true, nil, nil, clear)
+		local x3, y3 = a3(10, 0) -- boarding ramp must hold (20, 0)
+
+		xs.covered = {"terrain", "terrain", "terrain", "terrain"}
+		local a4 = path(xs, ys, zs, clear, true, nil, nil, clear)
+		local x4, y4 = a4(10, 0) -- terrain turn must hold (20, 0)
+
+		emit({ {x1, y1}, {x2, y2}, {x3, y3}, {x4, y4} })
+	`);
+	assert.ok(Math.abs(nilCurve[0] - 20) < 0.1 && Math.abs(nilCurve[1]) < 0.1, `cold tile holds covered curve at (20,0), got ${nilCurve}`);
+	assert.ok(Math.abs(nilPar[1]) < 0.1, `cold tile refuses covered parallel shift, got ${nilPar}`);
+	assert.ok(Math.abs(rampHold[0] - 20) < 0.1 && Math.abs(rampHold[1]) < 0.1, `boarding ramp holds (20,0), got ${rampHold}`);
+	assert.ok(Math.abs(terrainHold[0] - 20) < 0.1 && Math.abs(terrainHold[1]) < 0.1, `terrain turn holds (20,0), got ${terrainHold}`);
+});
+
+test('covered parallel offset tapers smoothly into a protected stop without a sudden sideways snap', () => {
+	const [maxStepDeg, atStop] = follow(`
+		local xs, ys, zs = {0, 20, 40, 60, 80}, {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}
+		xs.covered = {true, true, true, true, true}
+		xs.detail = { [2] = true }
+		local clear = function() return true end
+		local aim = path(xs, ys, zs, clear, true, nil, nil, clear)
+		local prevAng, maxStep = nil, 0
+		local lastX, lastY
+		for x = 0, 15 do
+			local ax, ay = aim(x, 6, 2)
+			local ang = math.deg(math.atan2(ay - 6, ax - x))
+			if prevAng then
+				local d = math.abs((ang - prevAng + 540) % 360 - 180)
+				if d > maxStep then maxStep = d end
+			end
+			prevAng = ang
+			lastX, lastY = ax, ay
+		end
+		emit({ maxStep, { lastX, lastY } })
+	`);
+	assert.ok(maxStepDeg < 10, `max 1-yard aim change approaching stop must stay smooth (< 10 deg), got ${maxStepDeg.toFixed(1)} deg`);
+	assert.ok(Math.abs(atStop[0] - 20) < 0.1 && Math.abs(atStop[1]) < 0.1, `by REACH before stop aim converges cleanly to (20,0), got ${atStop}`);
 });

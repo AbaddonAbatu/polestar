@@ -241,8 +241,8 @@ function Follow.Reset(S)
 	S.bend = nil -- the next turn held after a return directly over the player
 	S.aimSeg = nil -- the corridor's last aim's segment (Step)
 	S.reachPX, S.reachHeld, S.reachShut = nil, nil, 0 -- reachBack's last look; the aim in reach held; looks it has been shut (Step)
-	S.relIdx, S.relPX, S.relPY, S.relOk = nil, nil, nil, nil -- cached covered-curve release check (Step)
-	S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY = 0, nil, nil, nil, nil -- cached covered parallel shift factor (Step)
+	S.relIdx, S.relPX, S.relPY, S.relZ, S.relOk = nil, nil, nil, nil, nil -- cached covered-curve release check (Step)
+	S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY, S.covParZ = 0, nil, nil, nil, nil, nil -- cached covered parallel shift factor (Step)
 end
 
 -- Marks, into S.dbl (reused; true or false per point), the points where the
@@ -589,7 +589,8 @@ local function reachBack(S, reach, xs, ys, left, a, n, px, py, z, along, lo, hi,
 	return at
 end
 
-function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, reach)
+function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, reach, clearReach)
+	local optReach = clearReach or reach
 	S.sighted, S.aimAlong = false, nil
 	marks = not hill and S.marked and S.dbl or nil
 	grade = (hill or marks) and FLOOR_GRADE or 0
@@ -693,32 +694,37 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			if at - S.along > SIGHT_AHEAD then break end
 			local isDetail = xs.detail and xs.detail[j]
 			if isDetail or (passage(xs, j, n) and passageTurn(xs, ys, zs, j, n)) then
-				-- On a gentle curve inside a continuous covered space (not a tunnel entrance/exit,
-				-- surveyed doorway pin, or floor change), once the player is near vertex `j` and has
-				-- clear `reach` straight to `j + 1`, release lookahead past `j` so walking off-center
-				-- along wide city rings and walkways flows smoothly instead of snapping sideways.
+				-- On a gentle curve inside an ordinary covered space (strictly `== true`, never
+				-- `"ramp"` boarding approaches, `"terrain"` turns, tunnel mouths, stops, detail pins,
+				-- or floor changes), release lookahead past `j` only on explicit positive clearance
+				-- (`optReach == true`) with both heights supplied.
 				local releaseNear = false
-				if not isDetail and j < n and reach and not floorChange(xs, ys, zs, j) and not floorChange(xs, ys, zs, j + 1) then
-					local dxp, dyp = xs[j] - px, ys[j] - py
-					local d2p = dxp * dxp + dyp * dyp
-					local insideCovered = xs.covered and xs.covered[j - 1] and xs.covered[j] and xs.covered[j + 1]
-					local maxR = insideCovered and COVERED_RELEASE or REACH
-					if d2p <= maxR * maxR then
-						local ax1, ay1 = xs[j] - xs[j - 1], ys[j] - ys[j - 1]
-						local bx1, by1 = xs[j + 1] - xs[j], ys[j + 1] - ys[j]
-						local dot = ax1 * bx1 + ay1 * by1
-						local l2p = (ax1 * ax1 + ay1 * ay1) * (bx1 * bx1 + by1 * by1)
-						local minCos2 = d2p <= REACH * REACH and 0.5 or 0.67 -- <= 45 deg within REACH, <= 35 deg up to 14 yd inside
-						if dot > 0 and dot * dot >= minCos2 * l2p then
-							local m2 = REACH_MOVE * REACH_MOVE
-							local ok
-							if S.relIdx == j and S.relPX and (px - S.relPX) ^ 2 + (py - S.relPY) ^ 2 < m2 then
-								ok = S.relOk
-							else
-								ok = reach(px, py, xs[j + 1], ys[j + 1], zs[j]) and true or false
-								S.relIdx, S.relPX, S.relPY, S.relOk = j, px, py, ok
+				if not isDetail and j < n and not (stop and j >= stop) and optReach
+					and not floorChange(xs, ys, zs, j) and not floorChange(xs, ys, zs, j + 1) then
+					local cov = xs.covered
+					local insideCovered = cov and cov[j - 1] == true and cov[j] == true and cov[j + 1] == true
+					local ordinaryHere = cov and cov[j] == true
+					if ordinaryHere then
+						local dxp, dyp = xs[j] - px, ys[j] - py
+						local d2p = dxp * dxp + dyp * dyp
+						local maxR = insideCovered and COVERED_RELEASE or REACH
+						if d2p <= maxR * maxR then
+							local ax1, ay1 = xs[j] - xs[j - 1], ys[j] - ys[j - 1]
+							local bx1, by1 = xs[j + 1] - xs[j], ys[j + 1] - ys[j]
+							local dot = ax1 * bx1 + ay1 * by1
+							local l2p = (ax1 * ax1 + ay1 * ay1) * (bx1 * bx1 + by1 * by1)
+							local minCos2 = d2p <= REACH * REACH and 0.5 or 0.67 -- <= 45 deg within REACH, <= 35 deg up to 14 yd inside
+							if dot > 0 and dot * dot >= minCos2 * l2p then
+								local m2 = REACH_MOVE * REACH_MOVE
+								local ok
+								if S.relIdx == j and S.relZ == zs[j] and S.relPX and (px - S.relPX) ^ 2 + (py - S.relPY) ^ 2 < m2 then
+									ok = S.relOk
+								else
+									ok = optReach(px, py, xs[j + 1], ys[j + 1], zs[j], zs[j + 1]) == true
+									S.relIdx, S.relPX, S.relPY, S.relZ, S.relOk = j, px, py, zs[j], ok
+								end
+								if ok then releaseNear = true end
 							end
-							if ok then releaseNear = true end
 						end
 					end
 				end
@@ -894,6 +900,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- looks (reachBack). Beside the path the point in sight, below, is the aim:
 	-- checked already.
 	local takeX, takeY -- (reach) the next point, the player on it: the piece after it takes over (S.aimSeg)
+	local clamped = false
 	-- Only clamp back via `reach` when the corridor aim actually cuts across a real bend, hairpin, or floor drop;
 	-- dragging a straight level aim back onto a vertex beside the player never avoids a wall and swings the arrow sideways.
 	local reachZ, level = nil, true
@@ -942,6 +949,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			if (wx - px) * dx + (wy - py) * dy < -TURN * sqrt(w2 * (dx * dx + dy * dy)) then rel = 0 end
 		end
 		if w2 and w2 > rel * rel then
+			clamped = true
 			S.reachHeld = want
 			qx, qy = wx, wy
 			qAlong, open, joined = want - S.along, false, false
@@ -980,39 +988,66 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 				w = t * t * (3 - 2 * t)
 			end
 			qx, qy = qx + (px - p0x) * w, qy + (py - p0y) * w
-		elseif covered and not joined and not hairpin and reach and off > 0 and off < COVERED_FADE
-			and start - (S.along + qAlong) > REACH
-			and not (xs.detail and limit and xs.detail[limit] and (xs[limit] - px) ^ 2 + (ys[limit] - py) ^ 2 <= 144) then
-			local w = 1
-			if off > COVERED_BODY then
-				local t = (COVERED_FADE - off) / (COVERED_FADE - COVERED_BODY)
-				w = t * t * (3 - 2 * t)
+		elseif covered and not clamped and not joined and not hairpin and optReach
+			and xs.covered and xs.covered[idx] == true and off > 0 and off < COVERED_FADE then
+			-- Taper parallel offset smoothly to zero approaching the earliest protected constraint
+			-- (stop, surveyed detail pin, boarding ramp, terrain turn, floor change, or route end).
+			local pinAlong = start
+			if stop then
+				local sIdx = math.floor(stop)
+				if sIdx >= 1 and sIdx <= n then
+					local sAlong = start - left[sIdx]
+					if sAlong < pinAlong then pinAlong = sAlong end
+				end
 			end
-			local ox, oy = (px - p0x) * w, (py - p0y) * w
-			local rz = reachZ or zs[idx]
-			-- Carry aim parallel in wide covered corridors/rings only when the full triangle
-			-- (player -> shifted aim -> path aim) stays cleanly walkable; fall back to half
-			-- offset near narrowing walls/doorways so the arrow eases back instead of snapping.
-			-- Cache the reach verdict per REACH_MOVE yards so steady/per-frame sampling does 0 raycasts.
-			if (qx - px) ^ 2 + (qy - py) ^ 2 >= REACH * REACH then
+			local maxCheck = limit and math.floor(limit) or n
+			if maxCheck > n then maxCheck = n end
+			for j = idx, maxCheck do
+				if (xs.detail and xs.detail[j]) or (xs.covered and xs.covered[j] and xs.covered[j] ~= true)
+					or floorChange(xs, ys, zs, j) then
+					local jAlong = start - left[j]
+					if jAlong < pinAlong then pinAlong = jAlong end
+					break
+				end
+			end
+			local remPin = pinAlong - S.along
+			local pinW = 0
+			if remPin > REACH then
+				if remPin >= 20 then
+					pinW = 1
+				else
+					local t = (remPin - REACH) / (20 - REACH)
+					pinW = t * t * (3 - 2 * t)
+				end
+			end
+			if pinW > 0 and (qx - px) ^ 2 + (qy - py) ^ 2 >= REACH * REACH then
+				local w = pinW
+				if off > COVERED_BODY then
+					local t = (COVERED_FADE - off) / (COVERED_FADE - COVERED_BODY)
+					w = w * t * t * (3 - 2 * t)
+				end
+				local ox, oy = (px - p0x) * w, (py - p0y) * w
+				local rz = reachZ or zs[idx]
+				local qz = (qSeg and zs[qSeg + 1]) or zs[idx] or rz
 				local m2 = REACH_MOVE * REACH_MOVE
 				local scale
-				if S.covParPX and (px - S.covParPX) ^ 2 + (py - S.covParPY) ^ 2 < m2
+				if S.covParPX and S.covParZ == rz
+					and (px - S.covParPX) ^ 2 + (py - S.covParPY) ^ 2 < m2
 					and (qx - S.covParQX) ^ 2 + (qy - S.covParQY) ^ 2 < m2 then
 					scale = S.covParW
 				else
 					local tx, ty = qx + ox, qy + oy
-					if reach(px, py, tx, ty, rz) and reach(tx, ty, qx, qy, rz) then
+					if optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
 						scale = 1
 					else
 						tx, ty = qx + ox * 0.5, qy + oy * 0.5
-						if reach(px, py, tx, ty, rz) and reach(tx, ty, qx, qy, rz) then
+						if optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
 							scale = 0.5
 						else
 							scale = 0
 						end
 					end
-					S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY = scale, px, py, qx, qy
+					S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY, S.covParZ = scale, px, py, qx, qy, rz
 				end
 				if scale > 0 then
 					qx, qy = qx + ox * scale, qy + oy * scale
