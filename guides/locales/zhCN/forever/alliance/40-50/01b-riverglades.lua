@@ -51,7 +51,7 @@ return {
 
 	-- Step 9: Gelinda Coppergleam
 	-- {area:16737} Bristle Hills · {area:16744} Southern Watch · {npc:262399} Gelinda Coppergleam
-	["East from the {area:16737} on the way back to {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "",
+	["East from the {area:16737} on the way back to {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "从{area:16737}向东返回{area:16744}。勘察员{npc:262399}就在沿途烬鳞龙人栖息的山坳旁扎营。",
 
 	-- Step 10: The Cinderscale hollow
 	["The Cinderscale hollow"] = "烬鳞洼地",
@@ -315,7 +315,7 @@ return {
 
 	-- Step 58: Ombassa
 	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
-	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "在空地上使用{item:271779}，才能召出{npc:263315}。",
 
 	-- Step 59: Sleebo Fizzlespout
 	-- {npc:263367} Sleebo Fizzlespout

@@ -33,7 +33,7 @@ return {
 	["{quest:3914} goes back to {npc:8737} in Un'Goro: keep it."] = "{quest:3914}要交还给安戈洛的{npc:8737}：留着它。",
 
 	-- Step 5: Sprinkle
-	["Sprinkle"] = "",
+	["Sprinkle"] = "斯普琳科",
 	-- {area:976} Gadgetzan
 	-- was: ["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "仅限已接乌米“雪怪计划！”第三步的玩家。{npc:7583}在{area:976}。"
 	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "",

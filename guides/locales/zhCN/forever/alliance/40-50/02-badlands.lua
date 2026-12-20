@@ -62,7 +62,7 @@ return {
 
 	-- Step 13: The Uldaman dig
 	-- {zone:1418} Badlands · {area:1517} Uldaman
-	["On the ride north out of the {zone:1418}: the Stonevault troggs dig outside {area:1517} at the northern edge. The carved urns and the magenta mushroom clusters sit in their caves and tunnels, outside the dungeon itself."] = "",
+	["On the ride north out of the {zone:1418}: the Stonevault troggs dig outside {area:1517} at the northern edge. The carved urns and the magenta mushroom clusters sit in their caves and tunnels, outside the dungeon itself."] = "向北离开{zone:1418}时，去北部边缘的{area:1517}外面找正在挖掘的石窟穴居人。雕纹石罐和成簇的紫色蘑菇都在它们的洞穴和隧道里，不用进副本。",
 	-- {item:8047} Magenta Fungus Cap
 	["{item:8047}; below ground"] = "{item:8047}：在地下",
 	-- {object:2743} Carved Stone Urn
@@ -122,13 +122,13 @@ return {
 
 	-- Step 22: Southshore: Loremaster Dibbs
 	-- {npc:2277} Loremaster Dibbs · {area:271} Southshore
-	["{npc:2277} stands right here in {area:271}."] = "",
+	["{npc:2277} stands right here in {area:271}."] = "{npc:2277}就在这里（{area:271}）。",
 	-- {npc:2277} Loremaster Dibbs · {area:301} Savage Coast
-	["{npc:2277}: {area:301} report bundle"] = "",
+	["{npc:2277}: {area:301} report bundle"] = "{npc:2277}：一并交还{area:301}的几份报告",
 
 	-- Step 23: Southshore: Raleigh the Devout
 	-- {npc:3980} Raleigh the Devout
-	["{npc:3980} preaches upstairs in the inn, a few steps east of the town hall."] = "",
+	["{npc:3980} preaches upstairs in the inn, a few steps east of the town hall."] = "{npc:3980}在旅店楼上传教。从市政厅往东走几步就到旅店。",
 	-- {npc:3980} Raleigh the Devout
 	["{npc:3980}, upstairs"] = "{npc:3980}：在楼上",
 	-- {area:796} Scarlet Monastery
