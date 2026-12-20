@@ -107,6 +107,14 @@ const CASES = [
 		mouth: { map: 1424, x: 27.6, y: 59.6 }, // the mine's south-west mouth
 		tip: /inside the Azurelode Mine, below the hill: go in at its mouth/,
 	},
+	{
+		// ian-hawke1900 (#6813), Noah (#6837): with the Deadwood camps done, the arrow went straight for the Barkskin
+		// Matriarch and left them on the Cradle of Tranquility, about 260 yards above her floor in Deadwood Den.
+		guide: 'forever/50-60/mount-hyjal.guide',
+		target: (g) => g.t === 'accept' && g.quest === 91698, // Barkskin Breakout, from the Barkskin Matriarch
+		mouth: { map: 2482, x: 24.1, y: 63.7 }, // the walking grid: Malorne's Retreat's floor runs under the den's roof here
+		tip: /inside Deadwood Den, deep under the Cradle of Tranquility: go in at its mouth/,
+	},
 ];
 
 let data;

@@ -40,7 +40,7 @@ return {
 	-- Step 6: Brother Paxton
 	-- {area:24} Northshire Abbey · {npc:1440} Milton Sheaf · {quest:344} Brother Paxton · {area:91} Tower of Azora
 	-- was: ["Quick stop north in {area:24} to hand {npc:1440}'s message to {quest:344} before heading east to Redridge."] = "先往北去一趟{area:24}，把{npc:1440}的口信带给{quest:344}，再向东前往赤脊山。"
-	["Quick stop north in {area:24} to hand {npc:1440}'s message to {quest:344} before heading east to the {area:91} and Redridge."] = "",
+	["Quick stop north in {area:24} to hand {npc:1440}'s message to {quest:344} before heading east to the {area:91} and Redridge."] = "先往北到{area:24}，把{npc:1440}的口信带给{quest:344}，再往东去{area:91}和赤脊山。",
 	-- {quest:344} Brother Paxton · {area:24} Northshire Abbey
 	["{quest:344}, inside {area:24}"] = "{quest:344}，在{area:24}内",
 	-- {quest:345} Ink Supplies · {npc:341} Foreman Oslow · {area:69} Lakeshire
@@ -48,7 +48,7 @@ return {
 
 	-- Step 7: Theocritus
 	-- {area:91} Tower of Azora
-	["On the top floor of the {area:91}"] = "",
+	["On the top floor of the {area:91}"] = "在{area:91}顶层",
 
 	-- Step 8: Henze Faulk
 	-- {area:91} Tower of Azora · {area:86} Stone Cairn Lake · {npc:6172} Henze Faulk · {item:6866} Symbol of Life · {item:6846} Defias Script
@@ -243,7 +243,7 @@ return {
 
 	-- Step 39: Looking Further
 	-- {area:2099} Stonewatch Keep
-	["West to the intact watch tower beside {area:2099} to leave the Glyph in the empty jar at the top. Careful: level 24-27 Blackrock elites guard the keep and the tower stairs — bring a friend or slip past carefully."] = "",
+	["West to the intact watch tower beside {area:2099} to leave the Glyph in the empty jar at the top. Careful: level 24-27 Blackrock elites guard the keep and the tower stairs — bring a friend or slip past carefully."] = "往西到{area:2099}旁那座完好的哨塔，把阿祖拉的铭文饰品放进塔顶的空罐子里。小心！堡垒和哨塔楼梯都有24-27级的黑石精英守卫，找个同伴一起去，或小心绕过去。",
 
 	-- Step 40: Stonewatch Keep
 	-- {npc:334} Gath'Ilzogg

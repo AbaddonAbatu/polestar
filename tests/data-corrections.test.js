@@ -611,6 +611,15 @@ test('The Ancient Egg lies in The Hinterlands, where players loot it, not on Ara
 	assert.deepEqual(corrections.objects[175889].set.spawns, { 1425: { f: 'e', pts: [[57.48, 86.69]] } });
 });
 
+// tehgather3r (#6843): Yuka Screwspigot and Kibler stand together at Flame Crest in Burning Steppes. Their world points
+// also lie inside Badlands' map frame (4.9,94.7 and 4.7,94.6), and with one point on each map the Badlands copy came
+// first, so the Blackrock Depths and Blackrock Spire pick-up guides named Badlands. The
+// report's client placed the player 2 yd from Yuka in Burning Steppes (map 1428 at 66.02,22.05).
+test('Yuka Screwspigot and Kibler stand at Flame Crest in Burning Steppes, not on Badlands\' map (#6843)', () => {
+	assert.deepEqual(corrections.npcs[9544]?.set?.spawns, { 1428: { f: 'e', pts: [[66.06, 21.95]] } }, 'Yuka Screwspigot: Ribbly Screwspigot');
+	assert.deepEqual(corrections.npcs[10260]?.set?.spawns, { 1428: { f: 'e', pts: [[65.89, 21.92]] } }, "Kibler: Kibler's Exotic Pets, En-Ay-Es-Tee-Why");
+});
+
 // #1992, #2007: Archmage Tervosh and Lady Jaina Proudmoore show at Sentry Point and North Point Tower only to players on
 // The Missing Diplomat; the corrections had made those spots their spawns, so the Maraudon pick-up guide sent everyone to
 // North Point Tower for Shadowshard Fragments. Their spawns are Theramore's tower; the chain's steps keep their own spots.
@@ -1603,6 +1612,12 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
 
+test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () => {
+	const guide = fs.readFileSync(path.join(__dirname, '../guides/forever/50-60/mount-hyjal.guide'), 'utf8');
+	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
+	assert.deepEqual(corrections.npcs[263757]?.addSpawns[2482], { f: 'l', pts: [[49.32, 77.1]] });
+});
+
 // #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
 // it must not be forced into the general Alliance Tanaris leveling route.
 test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
@@ -1612,6 +1627,12 @@ test('Challenge of the Desert Wolf (95753) is skipped rather than included in ro
 	assert.ok(skipped, '95753 added to overrides.skip');
 	assert.equal(skipped.faction, 'Alliance');
 	assert.equal(skipped.issue, '#6560');
+});
+
+// #6782 (zingerlockdown): Enchanting's Buy Crystal Vial (8925) nearest goal in Undercity led to Daniel Bartlett (4561),
+// whose 56 trusted merchant windows in data/codex/recorded.json never list item 8925.
+test('Daniel Bartlett (4561) does not sell Crystal Vial (8925) (#6782)', () => {
+	assert.ok(corrections.items[8925].removeVendors.includes(4561), '4561 removed from 8925 vendors');
 });
 
 // #5709 (Sagar): Screecher Spirits (3520) requires killing Vale Screechers (5307) or Rogue Vale Screechers (5308)

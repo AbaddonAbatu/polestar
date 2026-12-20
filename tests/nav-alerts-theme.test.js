@@ -30,8 +30,10 @@ A.ShowBanner("Airship to Grom'gol", "Arrives in %s", 30, "airship")
 local airship = b.Glyph:GetTexture():match("travel%-([%w]+)$") or ""
 Polestar.Set("ui.skin", "celestial")
 stub.advance(0.1)
+-- A frame keeps the look it was painted with: a registered skin's is "<skin>/<look>" (celestial/polestar).
+-- The skin is the part before the slash.
 local cel = {
-	skin = b.psSkin and b.psSkin.skin or "",
+	skin = (b.psSkin and b.psSkin.skin or ""):match("^[^/]+"),
 	bandShown = b.House:IsShown(),
 	ring = { b.Ring:GetVertexColor() },
 	glyph = { b.Glyph:GetVertexColor() },
@@ -40,7 +42,7 @@ local cel = {
 Polestar.Set("ui.skin", "hearth")
 stub.advance(0.1)
 local hearth = {
-	skin = b.psSkin and b.psSkin.skin or "",
+	skin = (b.psSkin and b.psSkin.skin or ""):match("^[^/]+"),
 	bandShown = b.House:IsShown(),
 }
 emit({ house = house, tram = tram, airship = airship, cel = cel, hearth = hearth })`,

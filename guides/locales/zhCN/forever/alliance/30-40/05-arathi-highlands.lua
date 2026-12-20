@@ -121,9 +121,9 @@ return {
 
 	-- Step 23: Grand Mason Marblesten
 	-- {npc:2790} Grand Mason Marblesten · {object:32362} Mystic Ward · {item:4521} Alterac Granite · {area:271} Southshore
-	["{npc:2790} stands in the Commons, near the {object:32362} entrance: his {item:4521} lies on the road north out of {area:271}."] = "",
+	["{npc:2790} stands in the Commons, near the {object:32362} entrance: his {item:4521} lies on the road north out of {area:271}."] = "{npc:2790}在平民区，靠近{object:32362}入口。他要的{item:4521}就在从{area:271}向北出镇的路上。",
 	-- {npc:2790} Grand Mason Marblesten · {item:4521} Alterac Granite · {area:271} Southshore
-	["{npc:2790}: {item:4521}, on the road north out of {area:271}"] = "",
+	["{npc:2790}: {item:4521}, on the road north out of {area:271}"] = "{npc:2790}：{item:4521}在从{area:271}向北出镇的路上",
 
 	-- Step 24: Fly to Southshore
 	-- {area:271} Southshore
@@ -133,15 +133,15 @@ return {
 
 	-- Step 25: Southshore
 	-- {area:271} Southshore · {npc:2382} Darren Malvew · {npc:2711} Phin Odelic · {npc:2263} Marshal Redpath · {npc:2276} Magistrate Henry Maleb · {npc:247264} Emissary Jacques
-	["Off the flight, sweep {area:271}: {npc:2382} east of the inn, {npc:2711} outside the inn, {npc:2263} at the inn, then {npc:2276} and {npc:247264} at the town hall on the west side."] = "",
+	["Off the flight, sweep {area:271}: {npc:2382} east of the inn, {npc:2711} outside the inn, {npc:2263} at the inn, then {npc:2276} and {npc:247264} at the town hall on the west side."] = "抵达{area:271}后，先找旅店东边的{npc:2382}、旅店外的{npc:2711}和旅店里的{npc:2263}，再到镇子西边的市政厅找{npc:2276}和{npc:247264}。",
 	-- {npc:2382} Darren Malvew
-	["{npc:2382}: mountain lions north of town"] = "",
+	["{npc:2382}: mountain lions north of town"] = "{npc:2382}：去镇子北边猎杀山地狮",
 	-- {npc:2711} Phin Odelic · {npc:2712} Quae
-	["{npc:2711}: his trail leads to {npc:2712} in Arathi"] = "",
+	["{npc:2711}: his trail leads to {npc:2712} in Arathi"] = "{npc:2711}：沿着线索去阿拉希找{npc:2712}",
 	-- {npc:2276} Magistrate Henry Maleb
-	["{npc:2276}, inside: the Syndicate camp is on the way to Arathi"] = "",
+	["{npc:2276}, inside: the Syndicate camp is on the way to Arathi"] = "{npc:2276}在里面。去阿拉希的路上会经过辛迪加营地",
 	-- {npc:247264} Emissary Jacques
-	["{npc:247264}, beside the town hall"] = "",
+	["{npc:247264}, beside the town hall"] = "{npc:247264}，在市政厅旁",
 
 	-- Step 26: Shadowy Assassin
 	-- {npc:2434} Shadowy Assassin · {area:271} Southshore · {npc:2276} Magistrate Henry Maleb
