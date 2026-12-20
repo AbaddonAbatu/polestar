@@ -8010,6 +8010,43 @@ end
 
 -- isBagCount: see computeCurrent above.
 
+-- A trainer the live route found up to date is behind the player once
+-- they make progress on later field work in the same step. Keep that
+-- observation until the step changes: a kill can gain a level before its
+-- quest credit reaches the log. Accepting or handing in quests at the
+-- village is not field progress and leaves the stop available on a ding.
+Own.liveTrainingOf = setmetatable({}, { __mode = "k" })
+function Own.latchFieldTraining(s)
+	local cleared = Own.liveTrainingOf[guide]
+	if cleared and cleared.step ~= s then
+		cleared = nil
+		Own.liveTrainingOf[guide] = nil
+	end
+	if not s or not stepApplies(guide.steps[s]) or isSkipped(s) then return end
+	local pending
+	for g, goal in ipairs(guide.steps[s].goals) do
+		if goal.t == "train" and goal.class and goalApplies(goal) and not checked(s, g) and not Own.goalSkipped(s, g)
+			and ((cleared and cleared[g]) or Own.nothingToTrain()) then
+			if not cleared then
+				cleared = { step = s }
+				Own.liveTrainingOf[guide] = cleared
+			end
+			cleared[g] = true
+			pending = pending or {}
+			pending[#pending + 1] = g
+		elseif pending and Own.FIELD[goal.t] and goal.quest and goalApplies(goal) and not Own.goalSkipped(s, g)
+			and Compat().IsOnQuest(goal.quest) then
+			local done, count = objectiveState(goal)
+			if done or (count and count > 0) then
+				for _, j in ipairs(pending) do
+					if Own.latchGoal(s, j) then Own.evalMutated = true end
+				end
+				pending = nil
+			end
+		end
+	end
+end
+
 -- Latch step s's met bag counts and, when s is the live step (`live`), its
 -- flights and hearths that landed: walking out of the arrival's subzone, or
 -- through Rut'theran's portal, must not send the player back to the flight
@@ -13781,8 +13818,8 @@ end
 -- `train class` has nothing to teach: the character's class trainer taught
 -- a spell (Own.trainerLearned) or listed none left (Own.trainerChecked) at this level or at
 -- the even level below an odd one (class trainers teach on even levels
--- only). Latched once the route moves past (latchable), so the next level
--- does not send the player back.
+-- only). Latched once the route moves past the stop (latchable,
+-- Own.latchFieldTraining), so the next level does not send the player back.
 function Own.nothingToTrain()
 	local visit, level = tonumber(ns.CharState().classTrainVisit), player and player.level
 	return visit ~= nil and level ~= nil and visit <= level and level - visit <= level % 2
@@ -14380,6 +14417,9 @@ local function evaluateLoaded(active)
 	Own.pruneWaits()
 	-- The regathered collects passed a second ago are stored if the bags still hold enough (#5253).
 	Own.settleRechecks()
+	-- Before computing the live step: the kill can both level the character
+	-- and finish this step. Only the live route records field progress here.
+	if not gate then Own.latchFieldTraining(wasComputed) end
 	computed = gate and gate.step or computeCurrent()
 	-- A passed step whose `when` turned behind the live step stays passed (Own.settlePending). Each one stored
 	-- moves the live step on, maybe to another that turned in the same event (Hillsbrad's steps 25 and 28, both
@@ -14427,6 +14467,7 @@ local function evaluateLoaded(active)
 	else
 		Own.endedOpen[guide.id] = nil
 	end
+	if not gate and computed ~= wasComputed then Own.latchFieldTraining(computed) end
 	if computed then
 		sawIncomplete = true
 		Own.startWaits(computed)
