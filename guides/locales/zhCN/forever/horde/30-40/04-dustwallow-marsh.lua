@@ -53,14 +53,14 @@ return {
 
 	-- Step 10: Mirage Raceway
 	-- {area:2240} Mirage Raceway · {npc:4629} Trackmaster Zherin · {npc:4452} Kravel Koalbeard · {npc:4454} Fizzle Brassbolts
-	["East to {area:2240} for {npc:4629}, {npc:4452} and {npc:4454}."] = "",
+	["East to {area:2240} for {npc:4629}, {npc:4452} and {npc:4454}."] = "向东去{area:2240}找{npc:4629}、{npc:4452}和{npc:4454}。",
 	-- {npc:4454} Fizzle Brassbolts · {npc:4452} Kravel Koalbeard
 	["{npc:4454}, right beside {npc:4452}"] = "{npc:4454}，就在{npc:4452}身旁",
 	-- {npc:4454} Fizzle Brassbolts · {quest:1106} Martek the Exiled · {zone:1418} Badlands
-	["{npc:4454}: {quest:1106}, in the {zone:1418}"] = "",
+	["{npc:4454}: {quest:1106}, in the {zone:1418}"] = "{npc:4454}：“{quest:1106}”，在{zone:1418}",
 	-- {npc:4452} Kravel Koalbeard · {quest:1115} The Rumormonger · {area:35} Booty Bay
 	-- was: ["{npc:4452}: {quest:1115}, for Krazek in {area:35} next guide"] = "向{npc:4452}接取“{quest:1115}”，下一篇到{area:35}交给克拉兹克"
-	["{npc:4452}: {quest:1115}, for Krazek in {area:35}"] = "",
+	["{npc:4452}: {quest:1115}, for Krazek in {area:35}"] = "{npc:4452}：“{quest:1115}”，交给{area:35}的克拉兹克",
 
 	-- Step 11: Mirage Raceway: Delivery to the Gnomes
 	-- {npc:4452} Kravel Koalbeard
@@ -305,7 +305,7 @@ return {
 	-- Step 55: Thunder Bluff
 	-- {area:2408} Shadowprey Village · {area:1638} Thunder Bluff · {npc:4926} Krog · {object:20992} Black Shield · {npc:4943} Mosarn · {npc:3441} Melor Stonehoof · {area:1641} Hunter Rise · {area:1639} Elder Rise
 	-- was: ["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise) and Druid training on {area:1639}."] = "用抵达时绑定的炉石回到{area:2408}，再飞往{area:1638}。到下层高地找{npc:4943}交“{object:20992}”，这是{npc:4926}给的任务。德鲁伊还要去{area:1639}学技能。"
-	["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise), {npc:3441} on {area:1641} and Druid training on {area:1639}."] = "",
+	["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise), {npc:3441} on {area:1641} and Druid training on {area:1639}."] = "用炉石回{area:2408}（抵达时已绑定在这里），再飞到{area:1638}，交还{npc:4926}的“{object:20992}”（{npc:4943}在下层高地）。然后去{area:1641}找{npc:3441}，再到{area:1639}学习德鲁伊技能。",
 	-- {area:2408} Shadowprey Village
 	["{area:2408} flight master"] = "{area:2408}的飞行管理员",
 	-- {npc:3441} Melor Stonehoof · {area:1641} Hunter Rise · {quest:1205} Deadmire · {zone:1445} Dustwallow Marsh
@@ -313,9 +313,9 @@ return {
 
 	-- Step 56: Melor Stonehoof: Frostmaw
 	-- {npc:3441} Melor Stonehoof · {area:1641} Hunter Rise · {quest:1136} Frostmaw · {area:1683} Growless Cave · {zone:1416} Alterac Mountains
-	["{npc:3441} on {area:1641} also offers {quest:1136}, killed inside {area:1683} in {zone:1416} in the next guide."] = "",
+	["{npc:3441} on {area:1641} also offers {quest:1136}, killed inside {area:1683} in {zone:1416} in the next guide."] = "{area:1641}的{npc:3441}还会提供“{quest:1136}”。下一份指南会带你去{zone:1416}的{area:1683}击杀它。",
 	-- {npc:3441} Melor Stonehoof · {quest:1136} Frostmaw · {zone:1416} Alterac Mountains
-	["{npc:3441}: {quest:1136}, in {zone:1416} next guide"] = "",
+	["{npc:3441}: {quest:1136}, in {zone:1416} next guide"] = "{npc:3441}：“{quest:1136}”，下一份指南去{zone:1416}时做",
 
 	-- Step 57: Crossroads
 	["Crossroads"] = "十字路口",
