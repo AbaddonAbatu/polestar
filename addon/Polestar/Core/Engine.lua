@@ -14493,8 +14493,8 @@ function Engine.WaitingQuests(id, toId)
 	return out
 end
 
--- Like StepChangeFollows, say why the guide moved only during the message.
--- Quest progress and showing Polestar again can move it under a followed pin.
+-- Like StepChangeFollows, expose the cause only during dispatch. Keep the
+-- public event arguments stable and restore the outer cause on nested calls.
 function Own.fireMove(event, value, automatic)
 	local was = Own.automaticMove
 	Own.automaticMove = automatic
@@ -15500,7 +15500,7 @@ local function evaluate(now, reason)
 			end
 		end
 	end
-	-- A flush, a refresh on show and a generated tab reload all move the
+	-- A flush, a refresh on show and an in-place guide update all move the
 	-- guide without the player choosing a different destination.
 	evaluateLoaded(true, reason ~= nil)
 	Own.watchHearth()
@@ -25760,7 +25760,7 @@ function Engine.ReplaceSteps(id, steps)
 	-- The player's place as it is now (a quest just handed in moves it), in its tab whether shown or not.
 	local i = tabIndexOf(id)
 	if i then
-		evaluate(tabs[i])
+		evaluate(tabs[i], "reload")
 		i = tabIndexOf(id)
 	end
 	local g, err = Guides.ReplaceSteps(id, steps)
@@ -25801,8 +25801,8 @@ function Engine.ReplaceSteps(id, steps)
 	useActive()
 	tabsDirty = true
 	persist()
-	if i == activeIndex then ns.Fire("GUIDE_CHANGED", id) end
-	evaluate()
+	if i == activeIndex then Own.fireMove("GUIDE_CHANGED", id, true) end
+	evaluate(nil, "reload")
 	return true
 end
 
