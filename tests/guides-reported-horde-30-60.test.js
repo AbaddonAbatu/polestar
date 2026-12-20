@@ -647,6 +647,14 @@ test('Horde 40-50/05: the Slag Pit plans come with the gorge sweep and go back o
 });
 
 
+test('Horde 40-50/05: suggest a Booty Bay bind before the three captains (#4456)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/40-50/05-the-hinterlands' && f.at.quest === 608 && f.at.goal === 'accept' && f.tip);
+	assert.ok(fix, 'offer the shortcut when picking up the quest');
+	assert.match(fix.tip, /Whiskey Slim and Crank Fizzlebub.*inn/, 'keep the inn directions');
+	assert.match(fix.tip, /Hearthstone is ready.*consider setting your home here.*swim back.*three captains/i);
+});
+
 test('Horde 40-50/05 and 06: Stranglethorn finale runs on 05-the-hinterlands, and 06-azshara flies straight Orgrimmar -> Thunder Bluff -> Feralas (Routes v2)', { skip }, () => {
 	const hin = goals(H40('05-the-hinterlands'));
 	const nimboya = at(hin, 'turnin 2932', is('turnin', 2932));
