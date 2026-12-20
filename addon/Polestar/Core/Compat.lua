@@ -52,8 +52,9 @@ local function isSecret(v)
 end
 Compat.IsSecret = isSecret
 
+-- (The check of isSecret written out: a call per value is the cost.)
 local function readable(v)
-	if isSecret(v) then return nil end
+	if v ~= nil and issecretvalue ~= nil and issecretvalue(v) then return nil end
 	return v
 end
 Compat.Readable = readable
