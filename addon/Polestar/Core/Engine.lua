@@ -24197,9 +24197,10 @@ end
 -- arrow follows the goal there, whichever goal it pointed at. Returns its
 -- index in goal.spots, or nil (no such goal, or fewer than two spots).
 function Engine.CycleSpot(stepIndex, goalIndex, index)
-	if not guide then return nil end
-	local step = guide.steps[stepIndex]
-	local goal = step and step.goals[goalIndex]
+	-- A While here or pinned objective can have spots without being a
+	-- step of the loaded guide (#6858). Use the same goal as the row.
+	if type(goalIndex) ~= "number" then return nil end
+	local goal = Own.alongGoal(stepIndex, goalIndex)
 	if not (goal and goal.spots and #goal.spots > 1) then return nil end
 	local cur = Spots.get(goal)
 	if cur then Spots.seen[cur] = GetTime() end
