@@ -160,6 +160,7 @@ step Deliana: Just Compensation
   only Alliance
   zone Ironforge
   tip Just Compensation takes your Shadowcraft Belt: a rare drop from the mobs of Blackrock Spire, or the auction house, and your Shadowcraft Gloves: Shadow Hunter Vosh'gajin in Lower Blackrock Spire (about 18%), or the auction house.
+  tip Before you leave for Stratholme, bring 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides for Anthion. Take any banked materials out now.
   level 59
   turnin 8977 npc 230319
   accept 84168
@@ -172,6 +173,7 @@ step Mokvar: Just Compensation
   only Horde
   zone Orgrimmar
   tip Just Compensation takes your Shadowcraft Belt: a rare drop from the mobs of Blackrock Spire, or the auction house, and your Shadowcraft Gloves: Shadow Hunter Vosh'gajin in Lower Blackrock Spire (about 18%), or the auction house.
+  tip Before you leave for Stratholme, bring 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides for Anthion. Take any banked materials out now.
   level 59
   turnin 8978 npc 230317
   accept 84175
@@ -226,6 +228,7 @@ step Anthion Harmon: Anthion's Strange Request
   zone Eastern Plaguelands
   tip Back at the bridge (Ghost Revealer again). His Strange Request is the cloth and leather on your shopping list: 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides; Lhara at the Darkmoon Faire sells Enchanted Leather.
   level 59
+  use 22115 optional @26.1,11.3 map 1423 live
   turnin 8946
   accept 8947
   collect 11371 quest 8947.1 @26.1,11.3 live  -- Dark Iron Bar
@@ -292,6 +295,7 @@ step Anthion Harmon: Anthion's Parting Words
   zone Eastern Plaguelands
   tip Back to Anthion at Stratholme's gate (Ghost Revealer). Anthion's Parting Words takes your Shadowcraft Boots: Rattlegore in Scholomance (about 18%), your Shadowcraft Pants: Baron Rivendare in Stratholme (about 11%), and your Shadowcraft Spaulders: Cannon Master Willey in Stratholme (about 16%).
   level 59
+  use 22115 optional @26.1,11.3 map 1423 live
   turnin 9015
   accept 84184 only Alliance
   accept 84191 only Horde
