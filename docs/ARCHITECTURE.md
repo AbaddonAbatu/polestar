@@ -1788,9 +1788,26 @@ on every goal of a leveling guide's dungeon run (`when dungeon`,
 (`UI.FinderLine`), "Need a group? Press I for the group finder." with the
 player's key for the client's TOGGLEGROUPFINDER binding (`GetBindingKey`,
 named by `GetBindingText`), or "Need a group? Open the group finder."
-without one; never inside an instance or in a full party. The same goal's
+without one. Neither the hint nor the action appears inside an instance or
+in a full party. The same goal's
 line also says the hourly instance count (`UI.InstanceCapLine`: "instances
 this hour: 4 of 5") from one short of the cap, in the warning colour at it.
+
+On the live card, a known instance and a supported client turn that hint
+into one clickable line. The key stays in its tooltip and remains the
+fallback in Super compact, previews and on clients without Browse support.
+`Dungeons/Finder.lua` takes the instance from Lookup, the generated guide
+or the positive `when dungeon` predicate. It uses the objective's wing or
+the pick-up plan's existing set of quest wings. An unlocked door may lead
+into a different wing (Stratholme without Key to the City).
+
+Only a click outside combat loads the client browser and checks its filtered
+activities. Match the instance map and category, then restrict split maps to
+the known wings using Forever's GroupFinderActivity IDs. A busy browser or
+no eligible activity leaves the manual hint. An empty selection would
+search the whole category. `LFGBrowseFrame:ShowSearchForActivities` keeps
+WoW and extensions in charge of the results. Polestar changes no filter
+settings, sends no application and never repeats the search on repaint.
 
 A guide's `reward` (format 2; GUIDE_FORMAT, `reward`) lists what its goal
 gives: `{ item, itemName, quality, choice }`, `{ spell, spellName }` or
