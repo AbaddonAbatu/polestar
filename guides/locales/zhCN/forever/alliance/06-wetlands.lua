@@ -436,7 +436,7 @@ return {
 	-- {area:429} Xavian · {npc:3920} Anilia
 	["Follow the road east to the satyr camps of {area:429}; {npc:3920} hides at their edge."] = "沿道路向东到{area:429}的萨特营地；{npc:3920}躲在营地边缘。",
 	-- {npc:3920} Anilia · {quest:1031} The Branch of Cenarius · {npc:4619} Geltharis · {zone:1443} Desolace · {zone:1440} Ashenvale
-	["{npc:3920}: {quest:1031}, from {npc:4619} (level 32): group here, or solo later on the {zone:1443} guide's {zone:1440} pass"] = "",
+	["{npc:3920}: {quest:1031}, from {npc:4619} (level 32): group here, or solo later on the {zone:1443} guide's {zone:1440} pass"] = "{npc:3920}：做“{quest:1031}”要对付{npc:4619}（32级）。现在组队做，或等以后按{zone:1443}指南途经{zone:1440}时再单人做。",
 
 	-- Step 79: Geltharis
 	-- {npc:4619} Geltharis · {area:429} Xavian
@@ -450,7 +450,7 @@ return {
 
 	-- Step 81: Talrendis Point
 	-- {zone:1447} Azshara · {area:3137} Talrendis Point · {zone:1440} Ashenvale · {area:392} Ratchet
-	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading south: it lets later {zone:1440} and {zone:1447} guides fly straight here instead of walking from {area:392} or running across {zone:1440}."] = "",
+	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading south: it lets later {zone:1440} and {zone:1447} guides fly straight here instead of walking from {area:392} or running across {zone:1440}."] = "南下前先沿路向东过桥，进入{zone:1447}，开通{area:3137}的飞行点。以后走{zone:1440}和{zone:1447}的路线时就能直飞这里，省得从{area:392}走过来或横穿{zone:1440}。",
 
 	-- Step 82: The Dor'Danil Barrow Den: kill these as you meet them
 	-- {area:432} The Dor'Danil Barrow Den
@@ -474,7 +474,7 @@ return {
 
 	-- Step 85: Kayneth Stillwind
 	-- {npc:3848} Kayneth Stillwind · {quest:1012} Insane Druids · {area:432} The Dor'Danil Barrow Den · {zone:1443} Desolace · {zone:1440} Ashenvale
-	["Optional: {npc:3848} also offers {quest:1012}, three level 32 druids deep in {area:432}, a cave of quickly respawning, stealthed mobs, and back to her afterwards. It is above your level here: take it with a group, or leave it for the {zone:1443} guide's {zone:1440} pass at level 35."] = "",
+	["Optional: {npc:3848} also offers {quest:1012}, three level 32 druids deep in {area:432}, a cave of quickly respawning, stealthed mobs, and back to her afterwards. It is above your level here: take it with a group, or leave it for the {zone:1443} guide's {zone:1440} pass at level 35."] = "可选：{npc:3848}还会提供“{quest:1012}”。到{area:432}深处击杀3名32级德鲁伊，再回来找她。洞里的怪物会潜行，刷新也很快。这个任务等级比你高，可以组队做，或等35级按{zone:1443}指南途经{zone:1440}时再做。",
 	-- {npc:221269} Maseara Autumnmoon
 	["{npc:221269}, a few steps east"] = "{npc:221269}，在东边几步远",
 
@@ -577,13 +577,13 @@ return {
 	-- {quest:1031} The Branch of Cenarius
 	["{quest:1031}, taken alone"] = "{quest:1031}，单人接取",
 	-- {quest:1031} The Branch of Cenarius · {npc:4619} Geltharis · {zone:1440} Ashenvale · {zone:1443} Desolace
-	["Not grouped? {quest:1031} ({npc:4619}, 32) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "",
+	["Not grouped? {quest:1031} ({npc:4619}, 32) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "没组队？以你现在的等级，做“{quest:1031}”需要组队对付{npc:4619}（32级）。先放弃任务，给任务日志腾个位置。到35级时，{zone:1443}指南会带你回到{zone:1440}。",
 
 	-- Step 107: Insane Druids, taken alone
 	-- {quest:1012} Insane Druids
 	["{quest:1012}, taken alone"] = "{quest:1012}，单人接取",
 	-- {quest:1012} Insane Druids · {area:432} The Dor'Danil Barrow Den · {zone:1440} Ashenvale · {zone:1443} Desolace
-	["Not grouped? {quest:1012} (the {area:432}) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "",
+	["Not grouped? {quest:1012} (the {area:432}) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "没组队？以你现在的等级，去{area:432}做“{quest:1012}”需要组队。先放弃任务，给任务日志腾个位置。到35级时，{zone:1443}指南会带你回到{zone:1440}。",
 
 	-- Step 108: Delgren the Purifier
 	-- {npc:3663} Delgren the Purifier · {quest:967} The Tower of Althalaxx · {zone:1439} Darkshore
@@ -657,7 +657,7 @@ return {
 
 	-- Step 123: Grand Mason Marblesten
 	-- {npc:2790} Grand Mason Marblesten · {object:32362} Mystic Ward · {object:2714} Alterac Granite · {zone:1455} Ironforge · {area:271} Southshore
-	["{npc:2790} stands in the Commons, near the {object:32362} entrance. You will pick up his {object:2714} follow-up on your next pass through {zone:1455} before {area:271}."] = "",
+	["{npc:2790} stands in the Commons, near the {object:32362} entrance. You will pick up his {object:2714} follow-up on your next pass through {zone:1455} before {area:271}."] = "{npc:2790}在平民区，靠近{object:32362}入口。下次途经{zone:1455}时，先接他有关{object:2714}的后续任务，再去{area:271}。",
 
 	-- Step 124: Tram to Stormwind
 	-- {zone:1453} Stormwind

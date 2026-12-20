@@ -29,13 +29,13 @@ return {
 
 	-- Step 4: Feathermoon Stronghold
 	-- {area:1116} Feathermoon Stronghold · {area:1120} Sardor Isle · {area:1108} Forgotten Coast · {npc:7852} Pratt McGrubben · {npc:7941} Mardrack Greenwell · {npc:3936} Shandris Feathermoon · {npc:7877} Latronicus Moonspear · {npc:7880} Ginro Hearthkindle · {npc:7764} Troyas Moonbreeze · {npc:7900} Angelas Moonbreeze
-	["{area:1116} stands on {area:1120}, off the {area:1108}: the boat from the coast's dock crosses to it. Sweep from the north courtyard ({npc:7852}, {npc:7941}, inn, flight master) south to {npc:3936} and {npc:7877}, then east to {npc:7880} (upstairs in his building: go up inside, the arrow cannot tell the floors apart), {npc:7764} and {npc:7900}."] = "",
+	["{area:1116} stands on {area:1120}, off the {area:1108}: the boat from the coast's dock crosses to it. Sweep from the north courtyard ({npc:7852}, {npc:7941}, inn, flight master) south to {npc:3936} and {npc:7877}, then east to {npc:7880} (upstairs in his building: go up inside, the arrow cannot tell the floors apart), {npc:7764} and {npc:7900}."] = "{area:1116}在{area:1108}外海的{area:1120}上。从海岸的码头坐船过去。先到北边的庭院找{npc:7852}和{npc:7941}，再去旅店和飞行管理员处。接着向南找{npc:3936}和{npc:7877}，然后向东找{npc:7880}（在楼上，进屋后走楼梯上去，箭头无法区分楼层）、{npc:7764}和{npc:7900}。",
 	-- {npc:7941} Mardrack Greenwell
 	["{npc:7941}, by the vendor stall"] = "{npc:7941}在商贩的摊位旁",
 	-- {npc:7877} Latronicus Moonspear · {npc:3936} Shandris Feathermoon
-	["{npc:7877}, beside {npc:3936}"] = "",
+	["{npc:7877}, beside {npc:3936}"] = "{npc:7877}，在{npc:3936}旁边",
 	-- {npc:7880} Ginro Hearthkindle
-	["{npc:7880}, upstairs"] = "",
+	["{npc:7880}, upstairs"] = "{npc:7880}，在楼上",
 	-- {npc:7764} Troyas Moonbreeze · {area:702} Rut'theran Village
 	["{npc:7764}: his answer waits in {area:702}, later"] = "{npc:7764}：他的回复之后在{area:702}等你",
 

@@ -96,3 +96,48 @@ end`;
 	const loaded = run(`emit({ shown = line(7494) ~= nil })`, `${pre}\ncodexLoaded = true`);
 	assert.equal(loaded.shown, false, 'loaded: a giver who walks a long round waits until he is seen');
 });
+
+// #6858: a quest in the log but outside the guide. Place two simulated
+// spawns of the same dropper on the test map, 60 yd apart.
+for (const pinned of [false, true]) {
+	test(`Next spot and map clicks move the arrow on a ${pinned ? 'pinned' : 'While here'} quest outside the guide (#6858)`, () => {
+		const out = run(`
+local Q, N = Polestar.QuestDB, Polestar.Nav
+Q.IsLoaded = function() return true end
+Q.GetQuest = function(q)
+	if q == 4809 then return { title = "Chillwind Horns", objectives = { { kind = "item", id = 12444 } } } end
+end
+Q.GetItem = function(id)
+	if id == 12444 then return { name = "Uncracked Chillwind Horn", droppers = { { id = 7448 } }, objects = {} } end
+end
+Q.GetNpc = function(id)
+	if id == 7448 then return { name = "Chillwind Chimaera", spawns = { { map = 1429, x = 44, y = 36 }, { map = 1429, x = 46, y = 36 } } } end
+end
+w.accept(4809, { 8 }, "Chillwind Horns")
+stub.advance(0.6); stub.advance(0.6)
+local step = E.GetStepIndex()
+if ${pinned} then
+	E.PinQuest(4809)
+	local g = E.GetAlong()[1].goals[1]
+	assert(E.AimAlong(g.step, g.index))
+else
+	assert(line(4809) and E.AimWhileHere(line(4809)))
+end
+local function spot()
+	stub.advance(0.6)
+	local t = N.GetTarget()
+	assert(t and t.quest == 4809 and t.stepIndex == ${pinned ? 0 : -4} and #t.spots == 2)
+	return t.x
+end
+local r = { first = spot() }
+r.next = N.NextSpot()
+r.second = spot()
+r.picked = N.NextSpot(1)
+r.back = spot()
+r.stayed = E.GetStepIndex() == step
+w.finish(4809); stub.advance(0.6)
+r.done = N.NextSpot()
+emit(r)`);
+		assert.deepEqual(out, { first: 44, next: true, second: 46, picked: true, back: 44, stayed: true, done: false });
+	});
+}
