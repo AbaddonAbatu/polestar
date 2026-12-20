@@ -154,3 +154,63 @@ test('GuideEnd and PlayNext surface the external source on community and importe
 	assert.equal(out.offEyebrow, 'PLAY NEXT');
 	assert.equal(out.errors, 0);
 });
+
+test('Report a problem warns when reporting on a community pack or imported guide, never on an official guide', () => {
+	const [out] = run(`
+		assert(Polestar.RegisterPack({
+			id = "comm-report",
+			format = 12,
+			addon = "Community_Report",
+			title = "Desolace Route Pack",
+			author = "BeemerFriend",
+			version = "1.0.0",
+			license = "MIT",
+		}))
+		addGuide({
+			id = "comm-report/desolace-40-41",
+			pack = "comm-report",
+			title = "Desolace",
+			minLevel = 40, maxLevel = 41,
+			steps = { { title = "Step 1", goals = { { t = "task", text = "Do thing", status = "active" } } } },
+		})
+		addGuide({
+			id = "custom/desolace-40-41",
+			pack = "imported",
+			title = "Desolace",
+			minLevel = 40, maxLevel = 41,
+			steps = { { title = "Step 1", goals = { { t = "task", text = "Do thing", status = "active" } } } },
+		})
+
+		uistub.setGuide(uistub.elwynn, 1)
+		UI.ShowReport()
+		local officialShown = PolestarReport.Outdated:IsShown()
+
+		uistub.setGuide("comm-report/desolace-40-41", 1)
+		UI.ShowReport()
+		local commShown = PolestarReport.Outdated:IsShown()
+		local commText = PolestarReport.Outdated:GetText()
+
+		uistub.setGuide("custom/desolace-40-41", 1)
+		UI.ShowReport()
+		local impShown = PolestarReport.Outdated:IsShown()
+		local impText = PolestarReport.Outdated:GetText()
+
+		emit({
+			officialShown = officialShown,
+			commShown = commShown,
+			commText = commText,
+			impShown = impShown,
+			impText = impText,
+			errors = #Polestar.Errors(),
+		})
+	`);
+
+	assert.equal(out.officialShown, false, 'official guide leaves the Report warning hidden');
+	assert.equal(out.commShown, true, 'community pack shows the Report warning');
+	assert.match(out.commText, /Desolace Route Pack/);
+	assert.match(out.commText, /BeemerFriend/);
+	assert.match(out.commText, /not an official Polestar guide/);
+	assert.equal(out.impShown, true, 'imported guide shows the Report warning');
+	assert.match(out.impText, /imported guide, not an official Polestar guide/);
+	assert.equal(out.errors, 0);
+});

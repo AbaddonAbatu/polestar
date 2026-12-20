@@ -944,7 +944,8 @@ function R.Details()
 	local on = onScreen()
 	local who = character()
 	local d = { lines = {}, kinds = {}, context = context(on), names = otherAddons(), addons = otherAddons(true),
-		key = tostring(on.guide and on.guide.id) .. ":" .. tostring(on.index) }
+		key = tostring(on.guide and on.guide.id) .. ":" .. tostring(on.index),
+		external = on.guide and UI.ExternalPack and UI.ExternalPack(on.guide) or nil }
 	add(d, "versions", versions())
 	add(d, "character", who)
 	guideLines(d, on)
@@ -1851,7 +1852,22 @@ function UI.ShowReport()
 	F.key = F.details.key
 	F.Desc.Placeholder:SetShown((F.Desc:GetText() or "") == "")
 	F.Context:SetText(F.details.context)
-	local note = ns.Update and ns.Update.ReportNote()
+	local notes = {}
+	local outdated = ns.Update and ns.Update.ReportNote()
+	if outdated then notes[#notes + 1] = outdated end
+	local ext = F.details.external
+	if ext then
+		if ext.kind == "community" then
+			if ext.author and ext.author ~= "" then
+				notes[#notes + 1] = (L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."]):format(ext.title, ext.author)
+			else
+				notes[#notes + 1] = (L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."]):format(ext.title)
+			end
+		else
+			notes[#notes + 1] = L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."]
+		end
+	end
+	local note = #notes > 0 and table.concat(notes, "\n") or nil
 	F.Outdated:SetText(note or "")
 	F.Outdated:SetShown(note ~= nil)
 	showBox(false)
