@@ -944,7 +944,8 @@ function R.Details()
 	local on = onScreen()
 	local who = character()
 	local d = { lines = {}, kinds = {}, context = context(on), names = otherAddons(), addons = otherAddons(true),
-		key = tostring(on.guide and on.guide.id) .. ":" .. tostring(on.index) }
+		key = tostring(on.guide and on.guide.id) .. ":" .. tostring(on.index),
+		external = on.guide and UI.ExternalPack and UI.ExternalPack(on.guide) or nil }
 	add(d, "versions", versions())
 	add(d, "character", who)
 	guideLines(d, on)
@@ -955,6 +956,8 @@ function R.Details()
 	add(d, "walked", walkedLine())
 	add(d, "flights", flightsLine())
 	add(d, "whilehere", whileHereLine())
+	local rewards = ns.QoL and ns.QoL.Rewards
+	add(d, "rewardpick", rewards and rewards.ReportPick and rewards.ReportPick())
 	add(d, "packs", packsLine())
 	add(d, "install", installLine())
 	errorLines(d)
@@ -1037,8 +1040,8 @@ end
 --         ADDONS_FLOOR, then dropped in order before the Addons line is
 --         squeezed any further or removed: the planned and hidden lines,
 --         Left out here, walked gaps, Flight paths, While here, Travel, the
---         errors but the newest, the Settings header, Install, Routes and
---         the newest error.
+--         reward pick, errors but the newest, the Settings header, Install,
+--         Routes and the newest error.
 -- Never the versions, the character, the guide and the step, the current
 -- goal (with the next two and the arrow's), Arrow, Where or the Errors
 -- header: the lines the Discord bot finds the rest by and a fix starts from.
@@ -1075,6 +1078,7 @@ local function cutOrder(details)
 	all(high, "flights")
 	all(high, "whilehere")
 	all(high, "travel")
+	all(high, "rewardpick")
 	all(high, "error", 1, -2)
 	all(high, "settings")
 	all(high, "install")
@@ -1851,7 +1855,22 @@ function UI.ShowReport()
 	F.key = F.details.key
 	F.Desc.Placeholder:SetShown((F.Desc:GetText() or "") == "")
 	F.Context:SetText(F.details.context)
-	local note = ns.Update and ns.Update.ReportNote()
+	local notes = {}
+	local outdated = ns.Update and ns.Update.ReportNote()
+	if outdated then notes[#notes + 1] = outdated end
+	local ext = F.details.external
+	if ext then
+		if ext.kind == "community" then
+			if ext.author and ext.author ~= "" then
+				notes[#notes + 1] = (L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."]):format(ext.title, ext.author)
+			else
+				notes[#notes + 1] = (L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."]):format(ext.title)
+			end
+		else
+			notes[#notes + 1] = L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."]
+		end
+	end
+	local note = #notes > 0 and table.concat(notes, "\n") or nil
 	F.Outdated:SetText(note or "")
 	F.Outdated:SetShown(note ~= nil)
 	showBox(false)

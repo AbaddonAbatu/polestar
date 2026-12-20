@@ -89,11 +89,11 @@ return {
 
 	-- Step 14: Ekkal: The Legashi Threat
 	-- {npc:235903} Ekkal · {quest:86746} The Legashi Threat
-	["Back south-west to {npc:235903} by the road to hand in {quest:86746}."] = "",
+	["Back south-west to {npc:235903} by the road to hand in {quest:86746}."] = "往西南回到路边，找{npc:235903}交还“{quest:86746}”。",
 
 	-- Step 15: Ekkal: Report to Rageroar
 	-- {area:1769} Timbermaw Hold · {npc:235903} Ekkal · {npc:236573} Gatekeeper Rageroar · {area:1225} Ursolan
-	["Once you are Neutral with {area:1769}, {npc:235903} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills."] = "",
+	["Once you are Neutral with {area:1769}, {npc:235903} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills."] = "在{area:1769}的声望达到中立后，{npc:235903}就会让你给{area:1225}的{npc:236573}送信。那里就在萨特出没的山丘西北边。",
 
 	-- Step 16: Ursolan
 	-- {area:1225} Ursolan · {quest:86799} Encroaching Corruption · {npc:235909} Furze · {npc:235906} Elder Bramblesnap · {npc:236573} Gatekeeper Rageroar
@@ -166,7 +166,7 @@ return {
 
 	-- Step 26: Kim'jael
 	-- {npc:8420} Kim'jael
-	["Back north to {npc:8420} with the rune."] = "",
+	["Back north to {npc:8420} with the rune."] = "带着符文往北回去找{npc:8420}。",
 
 	-- Step 27: Korsa: Legashi Stronghold
 	-- {npc:236770} Korsa · {area:16234} Legashi Stronghold · {quest:86777} Master Feardred · {quest:86792} Thinning Their Forces · {npc:235892} Prince Halanox
@@ -325,7 +325,7 @@ return {
 
 	-- Step 56: Nafien
 	-- {npc:15395} Nafien · {area:1769} Timbermaw Hold · {quest:8461} Deadwood of the North · {area:1762} Felpaw Village
-	["The road ends at {npc:15395}, outside the {area:1769} tunnel in the far north-east. Take {quest:8461} while you stand right beside {area:1762}."] = "",
+	["The road ends at {npc:15395}, outside the {area:1769} tunnel in the far north-east. Take {quest:8461} while you stand right beside {area:1762}."] = "沿路走到尽头，{npc:15395}就在最东北边的{area:1769}隧道外。趁你就在{area:1762}旁边，接下“{quest:8461}”。",
 
 	-- Step 57: Felpaw Village: Deadwood furbolgs
 	-- {area:1762} Felpaw Village
@@ -342,9 +342,9 @@ return {
 
 	-- Step 60: Moonglade flight path
 	-- {area:493} Moonglade
-	["{area:493} flight path"] = "",
+	["{area:493} flight path"] = "{area:493}飞行点",
 	-- {area:1769} Timbermaw Hold · {area:493} Moonglade · {npc:12740} Faustron · {area:656} Lake Elune'ara · {zone:1452} Winterspring
-	["Inside {area:1769}, dip through its north-west branch into {area:493} and learn the flight path from {npc:12740} beside {area:656} before heading out the {zone:1452} exit."] = "",
+	["Inside {area:1769}, dip through its north-west branch into {area:493} and learn the flight path from {npc:12740} beside {area:656} before heading out the {zone:1452} exit."] = "在{area:1769}里走西北岔道进入{area:493}，先找{area:656}旁边的{npc:12740}开通飞行点，再从通往{zone:1452}的出口出去。",
 
 	-- Step 61: Into Winterspring
 	-- {zone:1452} Winterspring
@@ -352,7 +352,7 @@ return {
 
 	-- Step 62: Salfa
 	-- {npc:11556} Salfa · {zone:1452} Winterspring
-	["{npc:11556} stands right outside the {zone:1452} mouth of the Timbermaw tunnel."] = "",
+	["{npc:11556} stands right outside the {zone:1452} mouth of the Timbermaw tunnel."] = "{npc:11556}就在木喉要塞隧道通往{zone:1452}的洞口外。",
 
 	-- Step 63: Donova Snowden
 	-- {npc:9298} Donova Snowden · {area:2246} Frostfire Hot Springs · {quest:5082} Threat of the Winterfall

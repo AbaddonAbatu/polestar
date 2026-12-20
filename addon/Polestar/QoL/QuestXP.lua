@@ -411,8 +411,9 @@ for _, event in ipairs({ "QUEST_TURNED_IN", "QUEST_REMOVED" }) do
 		relist()
 	end)
 end
-QoL.WhileOn(key, "QUEST_ACCEPTED", function(_, id)
-	id = C.Readable(id)
+QoL.WhileOn(key, "QUEST_ACCEPTED", function(_, a, b)
+	local rawB = C.Readable(b)
+	local id = type(rawB) == "number" and rawB > 0 and rawB or C.Readable(a)
 	if type(id) == "number" then excluded[id] = nil end
 	relist()
 end)

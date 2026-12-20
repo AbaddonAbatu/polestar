@@ -186,6 +186,7 @@ step Out of the river
   goto 62.2,76.8 map 1437 "West bank" r 15
 
 step Out of the river
+  only Horde
   zone Wetlands
   when bound "Tarren Mill"
   when cooldown item 6948

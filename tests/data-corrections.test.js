@@ -611,6 +611,15 @@ test('The Ancient Egg lies in The Hinterlands, where players loot it, not on Ara
 	assert.deepEqual(corrections.objects[175889].set.spawns, { 1425: { f: 'e', pts: [[57.48, 86.69]] } });
 });
 
+// tehgather3r (#6843): Yuka Screwspigot and Kibler stand together at Flame Crest in Burning Steppes. Their world points
+// also lie inside Badlands' map frame (4.9,94.7 and 4.7,94.6), and with one point on each map the Badlands copy came
+// first, so the Blackrock Depths and Blackrock Spire pick-up guides named Badlands. The
+// report's client placed the player 2 yd from Yuka in Burning Steppes (map 1428 at 66.02,22.05).
+test('Yuka Screwspigot and Kibler stand at Flame Crest in Burning Steppes, not on Badlands\' map (#6843)', () => {
+	assert.deepEqual(corrections.npcs[9544]?.set?.spawns, { 1428: { f: 'e', pts: [[66.06, 21.95]] } }, 'Yuka Screwspigot: Ribbly Screwspigot');
+	assert.deepEqual(corrections.npcs[10260]?.set?.spawns, { 1428: { f: 'e', pts: [[65.89, 21.92]] } }, "Kibler: Kibler's Exotic Pets, En-Ay-Es-Tee-Why");
+});
+
 // #1992, #2007: Archmage Tervosh and Lady Jaina Proudmoore show at Sentry Point and North Point Tower only to players on
 // The Missing Diplomat; the corrections had made those spots their spawns, so the Maraudon pick-up guide sent everyone to
 // North Point Tower for Shadowshard Fragments. Their spawns are Theramore's tower; the chain's steps keep their own spots.
@@ -1603,6 +1612,12 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
 
+test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () => {
+	const guide = fs.readFileSync(path.join(__dirname, '../guides/forever/50-60/mount-hyjal.guide'), 'utf8');
+	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
+	assert.deepEqual(corrections.npcs[263757]?.addSpawns[2482], { f: 'l', pts: [[49.32, 77.1]] });
+});
+
 // #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
 // it must not be forced into the general Alliance Tanaris leveling route.
 test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
@@ -1612,6 +1627,12 @@ test('Challenge of the Desert Wolf (95753) is skipped rather than included in ro
 	assert.ok(skipped, '95753 added to overrides.skip');
 	assert.equal(skipped.faction, 'Alliance');
 	assert.equal(skipped.issue, '#6560');
+});
+
+// #6782 (zingerlockdown): Enchanting's Buy Crystal Vial (8925) nearest goal in Undercity led to Daniel Bartlett (4561),
+// whose 56 trusted merchant windows in data/codex/recorded.json never list item 8925.
+test('Daniel Bartlett (4561) does not sell Crystal Vial (8925) (#6782)', () => {
+	assert.ok(corrections.items[8925].removeVendors.includes(4561), '4561 removed from 8925 vendors');
 });
 
 // #5709 (Sagar): Screecher Spirits (3520) requires killing Vale Screechers (5307) or Rogue Vale Screechers (5308)
@@ -1640,4 +1661,23 @@ test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (35
 		assert.equal(built.skill, 356);
 		assert.equal(built.skillLevel, 1);
 	}
+});
+
+// #6835: Special Deliveries (Alliance 100362 at Marcy Baker 256390 in Redridge, Horde 100363 at Dokimi 256386
+// in The Barrens) was missing from quests.json, so Turn in finished quests listed it under unknown turn-in locations.
+test('Special Deliveries (100362 Alliance, 100363 Horde) records its giver, hand-in NPC and zone (#6835)', () => {
+	assert.equal(corrections.quests[100362]?.set?.title, 'Special Deliveries');
+	assert.deepEqual(corrections.quests[100362]?.set?.start?.npc, [256390]);
+	assert.deepEqual(corrections.quests[100362]?.set?.end?.npc, [256390]);
+	assert.equal(corrections.quests[100362]?.set?.zone, 1433);
+	assert.equal(corrections.quests[100363]?.set?.title, 'Special Deliveries');
+	assert.deepEqual(corrections.quests[100363]?.set?.start?.npc, [256386]);
+	assert.deepEqual(corrections.quests[100363]?.set?.end?.npc, [256386]);
+	assert.equal(corrections.quests[100363]?.set?.zone, 1413);
+});
+
+// #6867: Great Goretusk (547) is level 16-17 in Forever (Skinning 60-70), not level 15.
+test('Great Goretusk (547) is level 16-17 so Skinning 1-75 does not send players at skill 50 (#6867)', () => {
+	assert.equal(corrections.npcs[547]?.set?.level, 16);
+	assert.equal(corrections.npcs[547]?.set?.levelMax, 17);
 });
