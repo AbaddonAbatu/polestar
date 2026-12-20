@@ -102,7 +102,7 @@ step Fly to Ratchet
 
 step Liv Rizzlefix
   zone The Barrens
-  tip The Stone Circle is in Marvon's Chest outside the door of Liv Rizzlefix's workshop at the north end of Ratchet's docks.
+  tip Liv's workshop is at the north end of Ratchet's docks; Marvon's Chest stands inside it.
   turnin 4147                         -- Inside
   collect 10556 quest 3444.1          -- Stone Circle: Marvon's Chest
 

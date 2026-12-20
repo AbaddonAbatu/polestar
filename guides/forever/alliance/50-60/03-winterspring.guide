@@ -98,7 +98,7 @@ step Ratchet
 
 step The Stone Circle
   when onquest 3444
-  tip The Stone Circle is in Marvon's Chest outside the door of Liv Rizzlefix's workshop at the north end of Ratchet's docks.
+  tip The Stone Circle stands on the hill just south-west of the flight master.
   collect 10556 quest 3444.1 @62.5,38.5 map 1413 -- Stone Circle
 
 step Islen Waterseer

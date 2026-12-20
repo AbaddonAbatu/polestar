@@ -72,8 +72,8 @@ return {
 	["{area:431} flight master"] = "",
 
 	-- Step 13: Liv Rizzlefix
-	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
-	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
+	-- {area:392} Ratchet · {object:149036} Marvon's Chest
+	["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "Liv'in atölyesi {area:392} rıhtımının kuzey ucunda; {object:149036} içeride duruyor.",
 	["Inside"] = "İçeride",
 
 	-- Step 14: Islen Waterseer
@@ -147,7 +147,6 @@ return {
 	-- ["Ice Thistle yetis"] = "Ice Thistle yetileri",
 	-- ["Into {zone:1452}"] = "{zone:1452}'e giriş",
 	-- ["Keep {quest:5158}: {npc:5901} is by {area:392}, on the next guide."] = "{quest:5158} görevini elinde tut: {npc:5901} bir sonraki rehberde, {area:392} yakınında.",
-	-- ["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "Liv'in atölyesi {area:392} rıhtımının kuzey ucunda; {object:149036} içeride duruyor.",
 	-- ["North to the druids' camp."] = "Kuzeye, Druid'lerin kampına git.",
 	-- ["North up the road to {area:1997}."] = "Yol boyunca kuzeye, {area:1997}'a git.",
 	-- ["Pathfinders, Den Watchers and Totemics share the furbolg camps around the hot springs; Ragged Owlbeasts roam the slopes between them. Kill Totemics first. Save every {item:14047} you loot for Meilosh.\nCareful: the Den Watchers are 55-56: pull the 55s, one at a time, and keep clear of the camps' totems."] = "Pathfinder'lar, Den Watcher'lar ve Totemic'ler sıcak su kaynaklarının çevresindeki furbolg kamplarını paylaşır; aralarındaki yamaçlarda Ragged Owlbeast'ler dolaşır. Önce Totemic'leri öldür. Topladığın her {item:14047}'u Meilosh için sakla.\nDikkat: Den Watcher'lar 55-56: 55'leri birer birer çek ve kampların totemlerinden uzak dur.",

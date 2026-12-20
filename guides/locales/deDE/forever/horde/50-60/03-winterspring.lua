@@ -72,8 +72,8 @@ return {
 	["{area:431} flight master"] = "Flugmeister von {area:431}",
 
 	-- Step 13: Liv Rizzlefix
-	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
-	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
+	-- {area:392} Ratchet · {object:149036} Marvon's Chest
+	["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "Livs Werkstatt ist am Nordende der Docks von {area:392}; {object:149036} steht darin.",
 	["Inside"] = "Drinnen",
 
 	-- Step 14: Islen Waterseer
@@ -165,7 +165,6 @@ return {
 	-- ["Keep {quest:5158}: {npc:5901} is by {area:392}, on the next guide."] = "Behalte {quest:5158}: {npc:5901} ist bei {area:392}, im nächsten Guide.",
 	-- ["Level 55.04"] = "Stufe 55,04",
 	-- ["Linken's letter"] = "Linkens Brief",
-	-- ["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "Livs Werkstatt ist am Nordende der Docks von {area:392}; {object:149036} steht darin.",
 	-- ["Matriarchs and Patriarchs hit hard: pull them one at a time."] = "Matriarchinnen und Patriarchen schlagen hart zu: Zieh sie einzeln.",
 	-- ["North to the druids' camp."] = "Nördlich zum Druidentorps",
 	-- ["North up the road to {area:1997}."] = "Nördlich die Straße zu {area:1997}.",
