@@ -2284,7 +2284,7 @@ GF.Part(function(GF)
 		person.psMark, person.psMarkWhy = mark, reason
 		W.Color(person.Name, kind == "here" and "text" or (kind == "object" and "object" or "npc"))
 		local place = groupPlace(group)
-		local where = place and UI.PlaceName(place) or nil
+		local where = place and UI.PlaceName(place, view) or nil
 		if spellWhere then where = where and (spellWhere .. " \194\183 " .. where) or spellWhere end
 		-- A planner's step for several quests (Free mode's stop) says how many.
 		if view.quests and kind == "here" then

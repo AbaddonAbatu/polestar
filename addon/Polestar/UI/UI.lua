@@ -117,7 +117,17 @@ end
 -- the client finds at that spot. Its continent coordinates are not the ones the game shows a player there, so
 -- the Location line leaves them out. -> name, coordinates (true: show the place's x, y with it)
 local OUTSIDE_YARDS = 800 -- how far from a dungeon's way in its outer caves and mines reach
-function UI.PlaceName(place)
+function UI.PlaceName(place, view)
+	-- A field group's destination can differ from the zone of its entrance.
+	-- Keep the actual map and coordinates for the location tooltip.
+	if view and place and place.kind == "here" then
+		for _, i in ipairs(place.goals or {}) do
+			local goal = view.goals[i]
+			if goal and goal.status ~= "na" and goal.party and goal.party.runName then
+				return goal.party.runName, false
+			end
+		end
+	end
 	local map = type(place) == "table" and place.map
 	if not map then return nil end
 	local C = ns.Compat
@@ -846,7 +856,9 @@ function UI.GroupLine(goal)
 	local p = goal.party
 	if type(p) ~= "table" or goal.status == "done" or goal.status == "skipped" then return nil end
 	local text
-	if p.kind == "elite" and p.near then
+	if p.runName then
+		text = format(L["Go to %s with a group."], p.runName)
+	elseif p.kind == "elite" and p.near then
 		text = L["Elites nearby"]
 	elseif p.kind == "elite" then
 		text = ELITE_LINE[p.rank] or ELITE_LINE[1]

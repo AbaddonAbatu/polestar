@@ -77,3 +77,39 @@ emit(out)` }).emitted;
 		for (const n of names) assert.equal(n, want);
 	});
 }
+
+test("#5541: Warlord's Command names Lower Blackrock Spire and calls for a group", { skip }, () => {
+	const packs = localPacks();
+	const [result] = runAddon({ stubs: ['stub_world.lua', ...packs.stubs], before: packs.before, addons: ['Polestar'], login: true, script: `
+local w, D, E, UI = stub.world, Polestar.Dungeons, Polestar.Engine, Polestar.UI
+w.level, w.race, w.raceName, w.faction = 58, "Orc", "Orc", "Horde"
+D.Load()
+D.Attune("onyxias-lair", "drakefire-h")
+stub.advance(0.5)
+for i, step in ipairs(E.GetGuide().steps) do
+	if step.title == "Warlord's Command" then
+		w.accept(4903, { { type = "monster", text = "Overlord Wyrmthalak", need = 1 } }, step.title)
+		E.Goto(i)
+		stub.advance(0.5)
+		UI.GuideFrame.Render()
+		local v = E.GetStepView(i)
+		local pickup, run, finish = v.groups[1], v.groups[2], v.groups[3]
+		local lines = {}
+		for _, row in ipairs(UI.GuideFrame.rows) do
+			if row:IsShown() and row.Sub:IsShown() then lines[#lines + 1] = row.Sub:GetText() end
+		end
+		local entrance = D.Get("blackrock-spire").entrance
+		local out = { wing = v.goals[run.goals[1]].party.wing, note = step.note, heading = UI.GuideFrame.parts.person.Where:GetText(), line = table.concat(lines, " "),
+			entrance = { entrance.map, entrance.x, entrance.y },
+			map = run.map, x = run.x, y = run.y, before = UI.PlaceName(pickup, v) or "", after = UI.PlaceName(finish, v) or "" }
+		emit(out)
+	end
+end` }).emitted;
+	assert.equal(result.wing, "lower");
+	assert.equal(result.heading, 'Lower Blackrock Spire');
+	assert.match(result.line, /Go to Lower Blackrock Spire with a group/);
+	assert.match(result.note, /inside Lower Blackrock Spire/);
+	assert.deepEqual([result.map, result.x, result.y], result.entrance);
+	assert.equal(result.before, 'Badlands');
+	assert.equal(result.after, 'Badlands');
+});
