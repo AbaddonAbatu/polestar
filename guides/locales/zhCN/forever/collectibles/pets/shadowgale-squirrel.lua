@@ -25,7 +25,7 @@ return {
 	["Revered with the {faction:2758}"] = "{faction:2758}崇敬",
 	-- {npc:254151} Vayn Moongaze · {area:16631} Shadowgale Forest · {npc:257944} Elegael Thornpaw · {faction:2758} Nightclaw Druids
 	-- plural, as words: Al'Aketh Cultist's Ears = {item:258771} Al'Aketh Cultist's Ear · Nightclaw Druids = {npc:254152} Nightclaw Druid
-	["{npc:254151}, the druids' quartermaster, waits inside their den in the {area:16631}, the cave just north-east of {npc:257944}'s camp. He sells the squirrel (50s) once you are Revered with the {faction:2758}. The Shadowgale storyline and {npc:254151}'s first ear quest take you to Friendly (with 2100 into it), and his repeatable pays 200 reputation for five Al'Aketh Cultist's Ears (about 400 ears from Friendly to Revered). The Nightclaw Druids Reputation guide walks you through it."] = "",
+	["{npc:254151}, the druids' quartermaster, waits inside their den in the {area:16631}, the cave just north-east of {npc:257944}'s camp. He sells the squirrel (50s) once you are Revered with the {faction:2758}. The Shadowgale storyline and {npc:254151}'s first ear quest take you to Friendly (with 2100 into it), and his repeatable pays 200 reputation for five Al'Aketh Cultist's Ears (about 400 ears from Friendly to Revered). The Nightclaw Druids Reputation guide walks you through it."] = "德鲁伊军需官{npc:254151}在{area:16631}的洞穴里，洞口就在{npc:257944}营地东北边不远处。你在{faction:2758}的声望达到崇敬后，就能花50银币向他购买影风松鼠。完成影风森林的剧情任务，首次向{npc:254151}交过徽饰后，声望可达友善2100点。之后每交5个奥拉凯斯教徒的徽饰可获得200点声望，从友善到崇敬约需400个徽饰。详见《夜爪德鲁伊声望》指南。",
 	["50s"] = "50银",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.

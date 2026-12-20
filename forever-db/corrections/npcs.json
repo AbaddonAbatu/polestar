@@ -209,6 +209,19 @@
 		],
 		"note": "Citizen Wilkes (Dangerous!, 567) walks the west side of Hillsbrad Fields' town. The data had his Classic spawn at 32.62,39.79, the start of a path through the east of the town (the Forever TDB's waypoints run 32.5-36.4, 35.8-40.0), where players never met him: the arrow led to an empty spot (#2650)."
 	},
+	"2494": {
+		"addSpawns": {
+			"1434": {
+				"f": "e",
+				"pts": [[26.76, 76.38]]
+			}
+		},
+		"source": {
+			"kind": "in-game-check",
+			"ref": "#3499: ian-hawke1900 stood in front of Privateer Bloads by the Booty Bay bank and marked 26.75,76.40"
+		},
+		"note": "Privateer Bloads gives and takes Akiris by the Bundle (617) and offers its follow-up (623). His single spawn in forever-db/data/spawn.jsonl (-14418, 513, 5) projects to 26.76,76.38 on map 1434. Replace the three points that put the guide marker about 20 yards away at 27.0,76.7."
+	},
 	"2543": {
 		"set": {
 			"spawns": {
@@ -480,6 +493,32 @@
 		],
 		"note": "Fahrad, the grand master rogue trainer at Ravenholdt Manor, serves both sides. The merged data had no faction for him, so he was left out of every `train class` candidate set and Core/ClassTrainers.lua (#1357 sweep)."
 	},
+	"9544": {
+		"set": {
+			"spawns": {
+				"1428": {
+					"f": "e",
+					"pts": [
+						[
+							66.06,
+							21.95
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6843: the reporter's client placed them in Burning Steppes, Flame Crest (map 1428 at 66.02,22.05), 2 yd from Yuka"
+			},
+			{
+				"kind": "tdb",
+				"ref": "creature guid 20004595: map 0 -7459.8,-2201.6, her only spawn"
+			}
+		],
+		"note": "Yuka Screwspigot, who gives and takes Ribbly Screwspigot (4136), stands at Flame Crest in Burning Steppes (66.06,21.95). Her one world point also lies inside Badlands' map frame, where it reads 4.9,94.7, and that copy came first, so the Blackrock Depths pick-up guide named Badlands for her (#6843). Her one point is Burning Steppes'."
+	},
 	"10181": {
 		"set": {
 			"spawns": {
@@ -499,6 +538,32 @@
 			"ref": "creature guid 32039: map 0 1290.4,316.2,-57.2, the Undercity's Royal Quarter (her only spawn)"
 		},
 		"note": "Lady Sylvanas Windrunner stands only in the Undercity's Royal Quarter. The Silverpine Forest point 74.6,13.4 (map 1421) is the same spot read in Silverpine's map frame (the city lies under that corner of the map), so the written guide titled her step Lordamere Lake and called it underwater (Skyborne's Exploring the Horde, c15 writer-only, c15 review)."
+	},
+	"10260": {
+		"set": {
+			"spawns": {
+				"1428": {
+					"f": "e",
+					"pts": [
+						[
+							65.89,
+							21.92
+						]
+					]
+				}
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6843: the reporter's client placed the player at Flame Crest in Burning Steppes (map 1428 at 66.02,22.05), about 5 yd from Kibler"
+			},
+			{
+				"kind": "tdb",
+				"ref": "creature guid 20004568: map 0 -7459.1,-2196.6, 5 yd from Yuka Screwspigot, his only spawn"
+			}
+		],
+		"note": "Kibler, who gives Kibler's Exotic Pets (4729) and En-Ay-Es-Tee-Why (4862), stands beside Yuka Screwspigot at Flame Crest in Burning Steppes (65.89,21.92). His one world point also lies inside Badlands' map frame (4.7,94.6), and that copy came first, so the Blackrock Spire pick-up guide named Badlands for him (#6843 sweep). His one point is Burning Steppes'."
 	},
 	"10307": {
 		"set": {
@@ -3784,6 +3849,30 @@
 			}
 		],
 		"note": "Krek the Noxious (npc 263615), an elite, is where players kill it: 59.5,29.0 (Riverglades, map 2548). The merged data listed 26 points around it, up to 5.9 away, so the arrow and the map could lead off from it (#2882's sweep: elites whose kill spots cluster while the data's points spread; camps of several spawns and elites that walk a path were left as they are)."
+	},
+	"263757": {
+		"addSpawns": {
+			"2482": {
+				"f": "l",
+				"pts": [
+					[
+						49.32,
+						77.1
+					]
+				]
+			}
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6520, reported live-map spot beside Felflick"
+			},
+			{
+				"kind": "recording",
+				"ref": "Mount Hyjal guide, Felflick steps and the position checked in its route recording"
+			}
+		],
+		"note": "Felflick is caged at 49.32,77.10 in the Felblood Scar, where the Mount Hyjal guide already sends players. Replace the older point north of the cage so the procedural guides also lead to his actual spawn for A Revenge So Sweet and the other quests he handles."
 	},
 	"272116": {
 		"set": {
