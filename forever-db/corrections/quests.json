@@ -24860,10 +24860,9 @@
 			"start": { "npc": [256390], "object": [], "item": [] },
 			"end": { "npc": [256390], "object": [] },
 			"objectives": [
-				{ "type": "monster", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
 			],
 			"zone": 1433,
-			"repeatable": true,
 			"rewards": {
 				"items": [],
 				"choices": [262888, 262889, 262890],
@@ -24885,10 +24884,9 @@
 			"start": { "npc": [256386], "object": [], "item": [] },
 			"end": { "npc": [256386], "object": [] },
 			"objectives": [
-				{ "type": "monster", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
 			],
 			"zone": 1413,
-			"repeatable": true,
 			"rewards": {
 				"items": [],
 				"choices": [262888, 262889, 262890],
