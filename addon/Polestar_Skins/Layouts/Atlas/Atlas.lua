@@ -303,6 +303,22 @@ local function capsLabel(fs)
 	fs:SetTextColor(Theme.Color("textMuted"))
 end
 
+local function smallSemibold(fs)
+	local own = store(fs)
+	if own._boldSmallGen == probeFs.gen then return end
+	local path, size, flags = fs:GetFont()
+	if not size and GameFontNormalSmall and GameFontNormalSmall.GetFont then
+		path, size, flags = GameFontNormalSmall:GetFont()
+	end
+	local bold = semibold()
+	if (bold or path) and size then
+		probeFs.set(fs, bold or path, size, flags)
+	elseif GameFontNormalSmall then
+		fs:SetFontObject(GameFontNormalSmall)
+	end
+	own._boldSmallGen = probeFs.gen
+end
+
 -- The cards' rows: in the face and size of While you're here's (the window's
 -- goal rows', as the player sizes them), seen at its last layout; the icon on
 -- the label's left edge, in the accent.
@@ -800,7 +816,7 @@ local function chipsFill(f)
 			c.icon:ClearAllPoints()
 			c.icon:SetPoint("LEFT", f, "LEFT", x, 0)
 			c.icon:Show()
-			c.time:SetFontObject(semibold() or GameFontNormalSmall)
+			smallSemibold(c.time)
 			c.time:SetText(JP.FormatTime(v.secs[i] or 0))
 			c.time:SetTextColor(Theme.Color(cur and "text" or "textDim"))
 			c.time:ClearAllPoints()
@@ -819,6 +835,7 @@ local function chipsFill(f)
 		f.more:SetText("+" .. (p.n - CHIPS_MAX))
 		f.more:SetTextColor(Theme.Color("textMuted"))
 	end
+	smallSemibold(f.total)
 	f.total:SetText(JP.FormatTime(v.total or 0))
 	f.total:SetTextColor(Theme.Color("text"))
 	f.psTip = tip
@@ -832,8 +849,8 @@ local function chipsFrame(owner)
 	f = CreateFrame("Frame", nil, owner)
 	f.chips = {}
 	f.more = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	f.total = f:CreateFontString(nil, "OVERLAY")
-	f.total:SetFontObject(semibold() or GameFontNormalSmall)
+	f.total = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	smallSemibold(f.total)
 	f.total:SetPoint("RIGHT", f, "RIGHT", -OPT_PAD, 0)
 	f:EnableMouse(true)
 	f:SetScript("OnEnter", function(self)
