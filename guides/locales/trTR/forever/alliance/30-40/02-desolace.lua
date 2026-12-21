@@ -175,7 +175,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} in the graveyard; don't kill it"] = "mezarlıktaki bir Aged, Dying ya da {npc:4702} üzerinde; öldürme",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "evcil kodo, {npc:11596}'un kampında: onunla konuş, beş kez",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 32: Kodo Graveyard: hides and venom
 	-- {area:596} Kodo Graveyard
@@ -216,5 +216,6 @@ return {
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["North-east from {npc:11596}'s camp to {area:609}, on the way back to {area:608}: every Kolkar drops Centaur Ears for {npc:5752} and {quest:93224} for {npc:5396}. The Magram south-east of {npc:11596}'s camp drop them too, but their village holds Necromancers (42-43) and Guardians (39-41): stay with the Kolkar (30-35)."] = "{npc:11596}'un kampından kuzeydoğuya, {area:608}'a dönüş yolundaki {area:609}'e git: her Kolkar {npc:5752} için Centaur Ears ve {npc:5396} için {quest:93224} düşürür. {npc:11596}'un kampının güneydoğusundaki Magram'lar da bunları düşürür ama köylerinde Necromancers (42-43) ve Guardians (39-41) var: Kolkar'larda (30-35) kal.",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "evcil kodo, {npc:11596}'un kampında: onunla konuş, beş kez",
 	-- ["{npc:5638}: the satchel lies off the north-west coast, on {zone:1443}'s south loop at the end of 30-40: keep it"] = "{npc:5638}: çanta kuzeybatı kıyısının açığında; 30-40'ın sonundaki {zone:1443} güney turunda: elinde tut",
 }

@@ -64,8 +64,8 @@ return {
 	["From Theramore, ride west into the {zone:1413} and north up the coast to {area:392}."] = "从塞拉摩出发，向西骑入{zone:1413}，再沿海岸向北到{area:392}。",
 
 	-- Step 12: The Stone Circle
-	-- {quest:3444} The Stone Circle
-	["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 
 	-- Step 13: Islen Waterseer
 	-- {npc:5901} Islen Waterseer
@@ -311,7 +311,6 @@ return {
 	-- {area:1770} Shadow Hold
 	["{area:1770} braziers"] = "{area:1770}的火盆",
 	-- {area:1770} Shadow Hold · {item:13140} Blood Red Key · {npc:11018} Arko'narin
-	-- was: ["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills, and it opens {npc:11018}'s cell."] = "{area:1770}到处都是 53-55 级的暗影议会怪物。它们成大群聚集，会一起被引来，其中许多会使用眩晕技能。击杀加德纳尔暗法师、加德纳尔术士或加德纳尔执行者，平均约三十只掉落一把{item:13140}，可用来打开关押{npc:11018}的牢房。"
 	["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills (optional: skip {npc:11018}'s rescue if it does not drop)."] = "{area:1770}里到处是53-55级的暗影议会成员，常常一引就是一大群，许多还会击晕。加德纳尔暗法师、术士和执行者会掉落{item:13140}，平均约击杀30个才掉一把。营救{npc:11018}是可选任务，没掉钥匙就跳过。",
 	-- {object:176159} Brazier of Malice
 	["{object:176159}, below ground"] = "{object:176159}：在地下",
@@ -373,7 +372,6 @@ return {
 	-- {area:2479} Emerald Sanctuary · {area:1770} Shadow Hold · {quest:4084} Silver Heart
 	["The {area:2479}: {area:1770} and {quest:4084} hand-ins"] = "{area:2479}：交付{area:1770}的任务和{quest:4084}",
 	-- {area:1770} Shadow Hold · {quest:4084} Silver Heart · {quest:4101} Cleansing Felwood · {zone:1447} Azshara · {quest:5242} A Final Blow · {npc:9517} Shadow Lord Fel'dan · {zone:1422} Western Plaguelands · {zone:1448} Felwood
-	-- was: ["Ride south to the Sanctuary to hand in {area:1770} and {quest:4084} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "向南前往翡翠圣地，交掉{area:1770}的任务和{quest:4084}，再向东进入{zone:1447}。{quest:5242}的目标是57级的{npc:9517}，先留着，等56级以上按《{zone:1422}》指南重返{zone:1448}时再做。"
 	["Ride south to the Sanctuary to hand in {area:1770}, {quest:4084} and {quest:4101} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "骑上坐骑，向南回翡翠圣地，交还“{area:1770}”、“{quest:4084}”和“{quest:4101}”，再向东进入{zone:1447}。保留“{quest:5242}”（{npc:9517}，57级），等56级以后按{zone:1422}指南途经{zone:1448}时再做。",
 	-- {quest:5242} A Final Blow
 	["{quest:5242}: worked on 04-western-plaguelands at 56+: keep it"] = "{quest:5242}先留着，等到56级以上再按《西瘟疫之地》指南完成",
@@ -502,7 +500,6 @@ return {
 	-- {npc:8420} Kim'jael
 	["{npc:8420} and Legashi satyrs"] = "{npc:8420}与雷加斯萨特",
 	-- {npc:8420} Kim'jael · {area:1228} Shattered Strand · {npc:235903} Ekkal
-	-- was: ["Hand the equipment back to {npc:8420}, take his follow-up for the {area:1228}, and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，接取前往{area:1228}的后续任务。再完成{npc:235903}的任务，在{npc:8420}周围的西侧营地击杀雷加斯萨特、潜行者和唤魔者（51-53级）。"
 	["Hand the equipment back to {npc:8420} (skip his follow-up back south to the {area:1228}), and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，跳过让你返回南边{area:1228}的后续任务。去{npc:8420}附近的西部营地，按{npc:235903}的要求击杀雷加斯萨特、潜行者和唤魔者（51-53级）。",
 
 	-- Step 99: Ekkal: The Legashi Threat
@@ -1033,6 +1030,7 @@ return {
 	-- ["{npc:9861} and {npc:9860} guard {npc:9517} in {area:1770}'s deepest chamber, just past {npc:9518}.\nCareful: The three bosses fight as a group. Kill the nearby mobs first so you don't pull extra enemies."] = "{npc:9861}和{npc:9860}守着{npc:9517}，都在{area:1770}最深处的洞室，过了{npc:9518}就到。\n小心，三个首领会一起参战。先清掉附近的小怪，避免开打时引到额外的敌人。",
 	-- ["{npc:9861}, below ground"] = "{npc:9861}：在地下",
 	-- ["{object:175894}, inside"] = "{object:175894}：在屋内",
+	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
 	-- ["{quest:5085}: {npc:9298}, on this guide's {zone:1452} loop: keep it"] = "{quest:5085}先留着。稍后按本指南去找{npc:9298}，绕行{zone:1452}时会经过那里。",
 	-- ["{quest:5152}, in the {area:28}: keep it"] = "{quest:5152}，在{area:28}：保留它",
 	-- ["{quest:5152}, in the {zone:1422}: keep it"] = "{quest:5152}，在{zone:1422}：保留它",

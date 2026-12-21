@@ -62,21 +62,51 @@ reward text Khan Jehn's quest: a clan title and a choice of three rare level 35 
 # as one beta report said (quest 456 at level 30). Classic cut it to a fifth.
 
 step Pick your clan
-  tip The Gelkis (south-west Desolace) and the Magram (south-east) are at war: every kill of one clan gives the other 20 and costs its own clan 100, and every quest of one clan costs the other five times what it pays (Buying Friendship: 3,000 for yours, 15,000 off the other), so you can only climb with one. Both start Neutral. Forever's quests are worth far more than kills now. Alliance: Captain Pentigast at Nijel's Point offers Strange Alliance (Gelkis) and Brutal Politics (Magram). Horde: Gurda Wildmane offers Gelkis Alliance and Magram Alliance. Take the one of your clan, and Carved Centaur Totems: each clan's Buying Friendship (3,000) is offered once you bring the totems back. Then tick the task. The guide goes on with the Gelkis; take the Magram's quests instead and it goes to the Magram half. Forever pays these quests in full at any level.
-  accept 1382 optional only Alliance  -- Strange Alliance: Gelkis
-  accept 1368 optional only Horde     -- Gelkis Alliance
+  when !onquest 1382,93227,1368,94873,1385,93226,1367,94872
+  when !turnedin 1382
+  when !turnedin 93227
+  when !turnedin 1368
+  when !turnedin 94873
+  when !turnedin 1385
+  when !turnedin 93226
+  when !turnedin 1367
+  when !turnedin 94872
+  tip The Gelkis (south-west Desolace) and the Magram (south-east) are at war: every on-level kill of one clan gives the other 20 reputation (4 once the mob is grey to you) and still costs the killed clan 100, and every quest of one clan costs the other five times what it pays (Buying Friendship: 3,000 for yours, 15,000 off the other), so you can only climb with one. Both start Neutral. Forever's quests pay in full at any level and are worth far more than kills. Pick which clan you want to side with below.
+  way gelkis "Side with the Gelkis Clan" item 254432 either -- Gelkis Village in south-west Desolace
+  way magram "Side with the Magram Clan" item 254432 either -- Magram Village in south-east Desolace
+
+step Gelkis: opening quests
+  when way gelkis
+  tip Alliance: Captain Pentigast at Nijel's Point offers Strange Alliance (Gelkis) and Carved Centaur Totems. Horde: Gurda Wildmane at Shadowprey Village offers Gelkis Alliance and Carved Centaur Totems. Buying Friendship: Gelkis (3,000) unlocks once you bring the totems back.
+  accept 1382 only Alliance           -- Strange Alliance: Gelkis
+  accept 1368 only Horde              -- Gelkis Alliance
   accept 93224 only Alliance          -- Carved Centaur Totems
   accept 93225 only Horde             -- Carved Centaur Totems
-  task "Take the quests of one clan"
+
+step Magram: opening quests
+  when way magram
+  tip Alliance: Captain Pentigast at Nijel's Point offers Brutal Politics (Magram) and Carved Centaur Totems. Horde: Gurda Wildmane at Shadowprey Village offers Magram Alliance and Carved Centaur Totems. Buying Friendship: Magram (3,000) unlocks once you bring the totems back.
+  accept 1385 only Alliance           -- Brutal Politics: Magram
+  accept 1367 only Horde              -- Magram Alliance
+  accept 93224 only Alliance          -- Carved Centaur Totems
+  accept 93225 only Horde             -- Carved Centaur Totems
 
 step Carved Centaur Totems
-  tip The Kolkar centaurs (level 30-33) in the camps along the eastern road, south of Nijel's Point, drop the totems, and so do the Magram and the Maraudine. Bring five back, then take your clan's Buying Friendship (Gelkis below; the Magram's instead for the Magram).
+  tip The Kolkar centaurs (level 30-33) in the camps along the eastern road, south of Nijel's Point, drop the totems, and so do the Magram and the Maraudine. Bring five back to unlock your clan's Buying Friendship quest.
   collect 254432 x5 quest 93224.1 @69.5,44.0 only Alliance -- Carved Centaur Totem: Kolkar centaurs
   collect 254432 x5 quest 93225.1 @69.5,44.0 only Horde -- Carved Centaur Totem: Kolkar centaurs
   turnin 93224 only Alliance          -- Captain Pentigast
   turnin 93225 only Horde             -- Gurda Wildmane
-  accept 93227 optional only Alliance -- Buying Friendship: Gelkis
-  accept 94873 optional only Horde    -- Buying Friendship: Gelkis
+
+step Buying Friendship: Gelkis
+  when way gelkis
+  accept 93227 only Alliance          -- Buying Friendship: Gelkis
+  accept 94873 only Horde             -- Buying Friendship: Gelkis
+
+step Buying Friendship: Magram
+  when way magram
+  accept 93226 npc 5396 only Alliance -- Buying Friendship: Magram
+  accept 94872 only Horde             -- Buying Friendship: Magram
 
 step Gelkis or Magram
   skipto gelkis when onquest 1382,93227,1368,94873
@@ -89,7 +119,9 @@ step Gelkis or Magram
   skipto magram when turnedin 93226
   skipto magram when turnedin 1367
   skipto magram when turnedin 94872
-  tip No clan's quests in your log: the guide goes on with the Gelkis. For the Magram, take their choice quest and Buying Friendship and the guide goes to the Magram half.
+  skipto gelkis when way gelkis
+  skipto magram when way magram
+  tip No clan's quests in your log: the guide goes on with the Gelkis. For the Magram, pick the Magram option in Step 1 or take their quests.
   goto 66.7,10.9 "Captain Pentigast" only Alliance
   goto 56.3,59.7 "Gurda Wildmane" only Horde
 
@@ -116,7 +148,7 @@ step Gelkis: the Kolkar camps
   accept 1370
 
 step Gelkis: Magram Village
-  tip The Sacks of Meat lie about Magram Village, in the south-east. Every Magram you kill on the way pays the Gelkis 20.
+  tip The Sacks of Meat lie about Magram Village, in the south-east. Every on-level Magram you kill on the way pays the Gelkis 20 (4 once grey, still costing Magram 100).
   level 33
   collect 6069 x6 quest 1370.1 @69.8,77.9 -- Crudely Dried Meat: Sacks of Meat
   kill 4640 optional                  -- Magram Wrangler: 20 Gelkis
@@ -230,6 +262,7 @@ step Gelkis: totems to Exalted
   rep 92 Exalted optional
 
 step Gelkis done
+  skipto recipes when way gelkis
   skipto recipes when onquest 1382,93227,1368,94873
   skipto recipes when turnedin 1382
   skipto recipes when turnedin 93227
@@ -263,7 +296,7 @@ step Magram: the Kolkar camps
   accept 1369
 
 step Magram: Broken Tears
-  tip The Tears of Theradras are crystals in the cave behind Gelkis Village, in the south-west. Every Gelkis you kill on the way pays the Magram 20.
+  tip The Tears of Theradras are crystals in the cave behind Gelkis Village, in the south-west. Every on-level Gelkis you kill on the way pays the Magram 20 (4 once grey, still costing Gelkis 100).
   level 33
   collect 6083 x3 quest 1369.1 @39.7,93.7 -- Broken Tears: the Tear of Theradras crystals
   kill 4648 optional                  -- Gelkis Stamper: 20 Magram

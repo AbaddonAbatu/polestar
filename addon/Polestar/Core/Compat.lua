@@ -52,8 +52,9 @@ local function isSecret(v)
 end
 Compat.IsSecret = isSecret
 
+-- (The check of isSecret written out: a call per value is the cost.)
 local function readable(v)
-	if isSecret(v) then return nil end
+	if v ~= nil and issecretvalue ~= nil and issecretvalue(v) then return nil end
 	return v
 end
 Compat.Readable = readable
@@ -965,20 +966,23 @@ end
 
 -- The count of each item in one container (bag id), read through
 -- C_Container; an empty table where the client has no such container or API.
+-- Also the container's slot count and how many of its slots held an item read with its stack (nil, nil: not read).
 local function containerCounts(bag, into)
 	local C = C_Container
 	if not (C and C.GetContainerNumSlots and (C.GetContainerItemID or C.GetContainerItemInfo)) then return into end
 	local ok, slots = pcall(C.GetContainerNumSlots, bag)
 	if not ok or type(slots) ~= "number" then return into end
+	local filled = 0
 	for slot = 1, slots do
 		local info = C.GetContainerItemInfo and C.GetContainerItemInfo(bag, slot)
 		local id = type(info) == "table" and info.itemID or (C.GetContainerItemID and C.GetContainerItemID(bag, slot))
 		if type(id) == "number" then
-			local n = type(info) == "table" and tonumber(info.stackCount) or 1
-			into[id] = (into[id] or 0) + n
+			local n = type(info) == "table" and tonumber(info.stackCount)
+			into[id] = (into[id] or 0) + (n or 1)
+			if n then filled = filled + 1 end
 		end
 	end
-	return into
+	return into, slots, filled
 end
 
 -- The keyring's items (KEYRING_CONTAINER, bag -2): quest keys go there on
@@ -1001,18 +1005,39 @@ end
 -- GetItemCount counts the keyring, so when the keyring holds the item, the
 -- bags' own slots are read too and the keyring's count is added only when
 -- GetItemCount left it out (never counted twice).
+-- The slots' own count (b) follows from what the client answers: it counts the keyring (inBags = b + keys) or not
+-- (inBags = b), so with the same GetItemCount answer, keyring count and bags-only answer, b is the same and so is
+-- the result. It is kept per item and bank flag, and the slots are read only when one of the three differs
+-- (a key moved between a bag and the keyring changes the keyring count and the bags-only answer).
+local keyBags, keyBank = {}, {} -- item -> { GetItemCount's, the keyring's, the bags-only GetItemCount, the result }
 local function itemCount(itemID, includeBank)
 	local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
 	if not fn then return 0 end
 	local n = fn(itemID, includeBank and true or nil) or 0
 	local keys = keyringCounts()[itemID]
 	if not keys then return n end
+	local inBags = includeBank and (fn(itemID) or 0) or n
+	local memo = includeBank and keyBank or keyBags
+	local m = memo[itemID]
+	if m and m[1] == n and m[2] == keys and m[3] == inBags then return m[4] end
 	local bags = bagScratch
 	for id in pairs(bags) do bags[id] = nil end
-	for bag = 0, NUM_BAG_SLOTS or 4 do containerCounts(bag, bags) end
-	local inBags = includeBank and (fn(itemID) or 0) or n
-	if inBags >= (bags[itemID] or 0) + keys then return n end
-	return n + keys
+	-- Kept only when every filled slot was read (a slot the client cannot give yet would make the scan too low): the
+	-- slots read with an item plus the free ones are all the slots, in each bag.
+	local whole = true
+	for bag = 0, NUM_BAG_SLOTS or 4 do
+		local _, slots, filled = containerCounts(bag, bags)
+		local C = C_Container
+		local free = slots and C.GetContainerNumFreeSlots and readable(C.GetContainerNumFreeSlots(bag))
+		if not (slots and type(free) == "number" and filled + free == slots) then whole = false end
+	end
+	local r = inBags >= (bags[itemID] or 0) + keys and n or n + keys
+	if not whole then
+		memo[itemID] = nil
+		return r
+	end
+	if m then m[1], m[2], m[3], m[4] = n, keys, inBags, r else memo[itemID] = { n, keys, inBags, r } end
+	return r
 end
 
 -- What Polestar has read of the bags: each item's count (in the bags; with
@@ -1023,11 +1048,21 @@ end
 -- that does: a looted item no step asks about costs no evaluation).
 local seenBags, seenBank, seenWorn = {}, {}, {}
 local UNSAID = {} -- a worn state the client would not give
+local itemsVersion = 0 -- moves up when a read finds an answer reading differently from the seen one
 
 function Compat.GetItemCount(itemID, includeBank)
 	local n = itemCount(itemID, includeBank)
 	local seen = includeBank and seenBank or seenBags
-	if itemID ~= nil and seen[itemID] == nil then seen[itemID] = n end
+	if itemID ~= nil then
+		local was = seen[itemID]
+		if was == nil then
+			seen[itemID] = n
+		elseif was ~= n then
+			-- Read between two bag events: the seen answer stays, so ItemsChanged still reports it; the number moves
+			-- so a reader that sampled in between (the Characters snapshot) reads again at the next bag event.
+			itemsVersion = itemsVersion + 1
+		end
+	end
 	return n
 end
 
@@ -1055,7 +1090,15 @@ function Compat.ItemsChanged()
 		if now == nil then now = UNSAID end
 		if now ~= worn then seenWorn[id], changed = now, true end
 	end
+	if changed then itemsVersion = itemsVersion + 1 end
 	return changed
+end
+
+-- Moves up each time Compat.ItemsChanged finds a change, whoever asked, and each time a read of a seen item between
+-- two bag events gives another answer than the seen one (which stays, for ItemsChanged). A reader that wants to know whether any
+-- answer changed since its own last look compares this number: another caller's ItemsChanged cannot use it up.
+function Compat.ItemsVersion()
+	return itemsVersion
 end
 
 -- Whether an item does something when used (it has a spell): Tharnariun's
@@ -1196,14 +1239,17 @@ end
 -- it (GET_ITEM_INFO_RECEIVED fires with the item ID when it arrives) and
 -- returns false.
 function Compat.RequestItem(itemID)
-	if type(itemID) ~= "number" or not C_Item then return false end
+	if type(itemID) ~= "number" or not C_Item then return false, false end
 	local cached = C_Item.IsItemDataCachedByID
 	if cached then
 		local ok, yes = pcall(cached, itemID)
-		if ok and yes == true then return true end
+		if ok and yes == true then return true, false end
 	end
-	if C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, itemID) end
-	return false
+	if C_Item.RequestLoadItemDataByID then
+		local ok = pcall(C_Item.RequestLoadItemDataByID, itemID)
+		return false, ok
+	end
+	return false, false
 end
 
 -- An item's name from its id in the client's language, or nil while the item
@@ -1423,12 +1469,14 @@ end
 -- when the client does not say (an instance, no C_Map).
 local ZONE_TYPE = 3
 function Compat.GetUnitZone(unit)
-	local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit(unit)
+	local map = readable(C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit(unit))
 	if not map then return nil end
 	for _ = 1, 12 do
-		local info = C_Map.GetMapInfo and C_Map.GetMapInfo(map)
-		if not info or (info.mapType or ZONE_TYPE) <= ZONE_TYPE or not info.parentMapID or info.parentMapID == 0 then break end
-		map = info.parentMapID
+		local info = readable(C_Map.GetMapInfo and C_Map.GetMapInfo(map))
+		local mapType = info and readable(info.mapType)
+		local parent = info and readable(info.parentMapID)
+		if not info or (mapType or ZONE_TYPE) <= ZONE_TYPE or not parent or parent == 0 then break end
+		map = parent
 	end
 	return map
 end
@@ -1555,11 +1603,14 @@ function Compat.GetPlayerWorldPosition()
 end
 
 function Compat.WorldToMap(continentID, wx, wy, uiMapID)
+	continentID, wx, wy, uiMapID = readable(continentID), readable(wx), readable(wy), readable(uiMapID)
 	if not (continentID and wx and wy and uiMapID) then return nil end
 	if C_Map and C_Map.GetMapPosFromWorldPos then
 		local map, pos = C_Map.GetMapPosFromWorldPos(continentID, vec(wx, wy), uiMapID)
-		local x, y = xyOf(pos)
-		if map == uiMapID and x then return x * 100, y * 100 end
+		map = readable(map)
+		local x, y = xyOf(readable(pos))
+		x, y = readable(x), readable(y)
+		if map == uiMapID and x and y then return x * 100, y * 100 end
 	end
 	local b = boundsOf(uiMapID)
 	if not b or b.c ~= continentID then return nil end
@@ -1636,8 +1687,11 @@ function Compat.IsItemEquipped(itemID)
 	local ok, r = pcall(fn, itemID)
 	local worn
 	if ok then worn = r and true or false end
-	if seenWorn[itemID] == nil then
+	local was = seenWorn[itemID]
+	if was == nil then
 		if worn == nil then seenWorn[itemID] = UNSAID else seenWorn[itemID] = worn end
+	elseif was ~= (worn == nil and UNSAID or worn) then
+		itemsVersion = itemsVersion + 1 -- as in Compat.GetItemCount
 	end
 	return worn
 end

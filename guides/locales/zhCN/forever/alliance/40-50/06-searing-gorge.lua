@@ -195,7 +195,6 @@ return {
 	-- {area:1438} Nethergarde Keep
 	["Fly to {area:1438}"] = "飞往{area:1438}",
 	-- {zone:1455} Ironforge · {area:1438} Nethergarde Keep · {zone:1419} Blasted Lands · {zone:1435} Swamp of Sorrows
-	-- was: ["Fly down to {area:1438} for the {zone:1419} hand-ins and {zone:1435} on your way to Kalimdor."] = "向南飞往{area:1438}，交掉{zone:1419}的任务，再经{zone:1435}前往卡利姆多。"
 	["Fly straight down from {zone:1455} to {area:1438} for the {zone:1419} hand-ins and {zone:1435} on your way to Kalimdor."] = "前往卡利姆多途中，从{zone:1455}直接向南飞到{area:1438}，交还{zone:1419}的任务，再去{zone:1435}。",
 	-- {zone:1455} Ironforge
 	["{zone:1455} flight master"] = "{zone:1455}飞行管理员",

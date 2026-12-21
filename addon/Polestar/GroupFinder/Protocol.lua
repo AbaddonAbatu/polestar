@@ -60,7 +60,7 @@ end
 function Protocol.Flags()
 	local f = ns.Get("autoGroup") and "g" or ""
 	if ns.OnTaxi and ns.OnTaxi() then f = f .. "t" end
-	local faction = UnitFactionGroup and select(1, UnitFactionGroup("player"))
+	local faction = UnitFactionGroup and ns.Readable((select(1, UnitFactionGroup("player"))))
 	if faction == "Alliance" then f = f .. "A" elseif faction == "Horde" then f = f .. "H" end
 	return f
 end
@@ -69,11 +69,12 @@ end
 -- is whispered to a player we listed (coords).
 local function header(kind, withCoords)
 	local map, x, y = ns.Quests.Position()
-	local level = UnitLevel and UnitLevel("player") or 0
-	local class = UnitClass and select(2, UnitClass("player")) or ""
-	local size = (GetNumGroupMembers and GetNumGroupMembers()) or 0
-	return table.concat({ kind, sid, tostring(map or 0), coords(x, withCoords), coords(y, withCoords), tostring(level or 0),
-		class or "", tostring(size), Protocol.Flags(), ns.Lang.Encode() }, "|") .. "|"
+	local level = (UnitLevel and tonumber(ns.Readable(UnitLevel("player")))) or 0
+	local class = UnitClass and ns.Readable((select(2, UnitClass("player"))))
+	if type(class) ~= "string" then class = "" end
+	local size = (GetNumGroupMembers and tonumber(ns.Readable(GetNumGroupMembers()))) or 0
+	return table.concat({ kind, sid, tostring(map or 0), coords(x, withCoords), coords(y, withCoords), tostring(level),
+		class, tostring(size), Protocol.Flags(), ns.Lang.Encode() }, "|") .. "|"
 end
 
 -- `head` followed by as many of `entries` as fit; returns the text and how

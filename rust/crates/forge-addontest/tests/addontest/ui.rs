@@ -3069,7 +3069,7 @@ fn a_quest_started_by_a_dropped_item_reads_as_one_line_the_work_for_the_item_the
 				{ t = "goto", verb = "Go to", subject = "Field of Giants", subjectKind = "place", text = "Go to Field of Giants", header = true, map = 1429, x = 44.7, y = 70.7, status = "active" },
 				{ t = "collect", verb = "Collect", subject = "Runed Scroll", subjectKind = "item", item = 10621, note = "Aean Swiftriver", map = 1429, x = 46, y = 70, status = "active",
 					starter = scroll, starterOf = 3, source = scroll.source, optional = true },
-				{ t = "accept", verb = "Accept", subject = "The Runed Scroll", subjectKind = "quest", quest = 3513, item = 10621, note = "Keep it: Kadrak", folded = true, status = "active", optional = true },
+				{ t = "accept", verb = "Accept", subject = "The Runed Scroll", subjectKind = "quest", quest = 3513, item = 10621, note = "Keep it: Kadrak", carriedTo = "t/later", folded = true, status = "active", optional = true },
 			} },
 		} }
 		uistub.guides[fog.id] = fog
@@ -3093,12 +3093,12 @@ fn a_quest_started_by_a_dropped_item_reads_as_one_line_the_work_for_the_item_the
 	.remove(0);
 	assert_eq!(
 		out["rows"],
-		json!([{ "text": "Collect Runed Scroll  optional", "sub": "Kill Aean Swiftriver (rare elite)  \u{b7}  Starts the quest “The Runed Scroll”  \u{b7}  Keep it: Kadrak", "icon": "icon-collect", "index": 2 }]),
+		json!([{ "text": "Collect Runed Scroll  optional", "sub": "Kill Aean Swiftriver (rare elite)  \u{b7}  Starts the quest “The Runed Scroll”  \u{b7}  Keep it: Kadrak\nKeep this: a later guide hands it in", "icon": "icon-collect", "index": 2 }]),
 		"one row: the collect as it reads anywhere, saying the item starts the quest, acting as the collect (index 2)"
 	);
 	assert_eq!(out["header"], "Field of Giants");
 	assert_eq!(out["headerMark"], true, "the arrow on the Go to marks the header");
-	assert_eq!(out["held"], json!(["Runed Scroll: in your bags, right-click it  \u{b7}  Keep it: Kadrak"]));
+	assert_eq!(out["held"], json!(["Runed Scroll: in your bags, right-click it  \u{b7}  Keep it: Kadrak\nKeep this: a later guide hands it in"]));
 }
 
 // Fitz in Ashenvale (Horde, step "Shadumbra"): the head that starts "Shadumbra's Head" drops from Shadumbra. Before

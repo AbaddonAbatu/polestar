@@ -1256,7 +1256,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		ns.On("WAYPOINT_CHANGED", function() ns.After(0, ownChanged) end)
 		-- The bags' free slots or their cheapest junk changed (QoL/Space.lua), or
 		-- the gear offer did (QoL/Wear.lua): their banners come, change or go.
-		ns.On("BAG_SPACE", function()
+		-- quiet: only the free count changed while the bags are not low: no bags banner is or was up.
+		ns.On("BAG_SPACE", function(quiet)
+			if quiet then return end
 			if F and ns.IsLoggedIn() then GF.Layout() end
 		end)
 		ns.On("WEAR_OFFER", function()

@@ -547,9 +547,13 @@ local function newRow(src, kind)
 	return { type = kind, src = src, available = true, guideable = false, effort = 0 }
 end
 
+-- The row stands where the spawn (or door, inn, flight master) is, height
+-- included when the data has one: without it a guide built from the row can't
+-- tell a vendor in Undercity from the Ruins of Lordaeron over him, and the walk
+-- takes the surface.
 local function place(r, spawn, travel)
 	if not spawn then return end
-	r.map, r.x, r.y, r.f = spawn.map, spawn.x, spawn.y, spawn.f
+	r.map, r.x, r.y, r.f, r.z = spawn.map, spawn.x, spawn.y, spawn.f, spawn.z
 	r.zone = zoneName(spawn.map)
 	r.travel = travel
 end
@@ -956,7 +960,7 @@ builders.craft = function(src, p, from, direct)
 		end
 		r.recipe, r.recipeRow = bestId, bestRow
 		if bestRow then
-			r.map, r.x, r.y, r.f, r.zone, r.travel = bestRow.map, bestRow.x, bestRow.y, bestRow.f, bestRow.zone, bestRow.travel
+			r.map, r.x, r.y, r.f, r.z, r.zone, r.travel = bestRow.map, bestRow.x, bestRow.y, bestRow.f, bestRow.z, bestRow.zone, bestRow.travel
 			r.effort = r.effort + (bestRow.effort or 0)
 			r.detail = detail(L["Crafted"], r.zone)
 		end
