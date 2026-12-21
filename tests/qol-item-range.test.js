@@ -38,26 +38,41 @@ test('QoL Client.ItemInRange and Social helpers treat secret UnitExists, UnitAff
 		local rangeOne = C.ItemInRange(5185)
 		UnitExists = origUnitExists
 
+		Polestar.Set("qol.acceptSummon", true)
 		Polestar.Set("qol.acceptResurrect", true)
 		local origCombat = UnitAffectingCombat
-		UnitAffectingCombat = function() return SECRET end
-		local okRes = S.TakeResurrect("Priest")
-		UnitAffectingCombat = function() return 1 end
-		local combatOne = S.TakeResurrect("Priest")
+		for _, flag in ipairs({ SECRET, 1, true }) do
+			UnitAffectingCombat = function() return flag end
+			assert(not S.TakeResurrect("Priest") and not S.TakeSummon())
+		end
+		UnitAffectingCombat = function() return nil end
+		assert(not S.TakeResurrect("Priest") and not S.TakeSummon())
+		UnitAffectingCombat = nil
+		assert(not S.TakeResurrect("Priest") and not S.TakeSummon())
 		UnitAffectingCombat = origCombat
+		assert(S.TakeResurrect("Priest") and S.TakeSummon())
 
+		Polestar.Set("qol.acceptPartyFriends", true)
 		Polestar.Set("qol.declinePartyStrangers", true)
-		q.calls = {}
-		S.OnPartyInvite(nil, "Stranger", SECRET, false, false, nil, nil, "Player-1-Z")
-		local declined = false
-		for _, c in ipairs(q.calls) do if c[1] == "DeclineGroup" then declined = true end end
-		q.calls = {}
-		S.OnPartyInvite(nil, "Stranger", 1, false, false, nil, nil, "Player-1-Z")
-		local declinedOne = false
-		for _, c in ipairs(q.calls) do if c[1] == "DeclineGroup" then declinedOne = true end end
+		q.social.friends.Fay = true
+		local function invite(name, tank, healer, damage)
+			q.calls = {}
+			S.OnPartyInvite(nil, name, tank, healer, damage)
+			for _, c in ipairs(q.calls) do
+				if c[1] == "AcceptGroup" or c[1] == "DeclineGroup" then return c[1] end
+			end
+		end
+		for _, name in ipairs({ "Fay", "Stranger" }) do
+			assert(not invite(name, SECRET, false, false))
+			assert(not invite(name, false, SECRET, false))
+			assert(not invite(name, false, false, SECRET))
+		end
+		assert(invite("Fay", false, false, false) == "AcceptGroup")
+		assert(not invite("Fay", 1, false, false))
+		assert(invite("Stranger", 1, false, false) == "DeclineGroup")
 
 		issecretvalue = baseIsSecret
-		emit({ rangeNil = rangeNil, rangeOne = rangeOne, okRes = okRes, combatOne = combatOne, declined = declined, declinedOne = declinedOne })
+		emit({ rangeNil = rangeNil, rangeOne = rangeOne })
 	` }).emitted;
-	assert.deepEqual(out, { rangeNil: true, rangeOne: false, okRes: true, combatOne: false, declined: true, declinedOne: true });
+	assert.deepEqual(out, { rangeNil: true, rangeOne: false });
 });
