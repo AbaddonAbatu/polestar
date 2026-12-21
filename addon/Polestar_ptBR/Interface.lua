@@ -1105,6 +1105,7 @@ L["Back into"] = "Voltar para"
 L["%s, %s or %d more"] = "%s, %s ou mais %d"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
+-- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Escolha uma recompensa para concluir a entrega."
@@ -1766,6 +1767,7 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["With ForeverLevelingBiS installed, show a green arrow on each item in your bags that is an upgrade, in the game's bags and in Baganator."] = ""
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
+-- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "Masmorras e viagem"
@@ -2273,7 +2275,6 @@ L["Chain: this part finished"] = "Sequência: essa parte foi concluída"
 -- L["Click the loose dirt mound in the Undercroft to call up Mercutio Filthgorger (57). Four non-elite adds come with him and walk to the grave instead of appearing on the spot: clear the ghouls nearby first and come ready for a real fight."] = ""
 -- L["Bring the Skeleton Key Mold and 2 Thorium Bars to the top of Fire Plume Ridge in Un'Goro Crater and use the mold by the lava lake: it forges the Unfinished Skeleton Key. The quest does not give the 2 Thorium Bars: smelt them or buy them before you go."] = ""
 -- L["The Symbol of Lost Honor is not dropped by anything: it lies on the floor of the lake by Northdale. Swim down and click it to pick it up, and watch for the trolls around the village on the shore."] = ""
--- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = ""
 -- L["Use the Gem of the Serpent on the Serpent Statue on Ranazjar Isle, off Desolace's northern tip: Lord Kragaru rises. Kill Lord Kragaru (level 38) for the Book of the Ancients."] = ""
 -- L["Open Giant Softshell Clams on the sea floor north of Shadowprey for Soft-shelled Clams; Enraged Reef Crawlers drop some too. Open each Soft-shelled Clam in your bags for its meat."] = ""
 -- L["At the gates of Stormwind, speak with Squire Rowe so he tells Reginald Windsor you are there; Windsor then comes to the gates, and you hand the quest in to him."] = ""
@@ -2323,6 +2324,15 @@ L["Chain: this part finished"] = "Sequência: essa parte foi concluída"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion before entering Hearthglen. Scarlet NPCs stay hostile without the disguise (avoid mounting or dropping the buff; return to Myranda to reapply it if it breaks)."] = ""
+-- L["Escort quest that starts immediately on accept: fight through Hearthglen elites on the way out to the tower. Bring a group or be ready for heavy elite pulls; if Taelan dies and the quest fails, abandon it and re-accept from him."] = ""
+-- L["Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him."] = ""
+-- L["Capture a level 1 critter with the cage before heading to Gharrik in the Badlands; the Badlands has no suitable level 1 critters nearby."] = ""
+-- L["At Corin's Crossing in Eastern Plaguelands, use Orthas' Favorite Gold Tooth to summon Orthas, recover his Ornate Warhammer on the upper floor of the eastern building, and turn the quest in to him."] = ""
+-- L["Use Orthas' Favorite Gold Tooth from your bags to summon Orthas whenever you need to take or turn in Oh No Ye Don't! after looting his Partially-Digested Plate Armor in the Plaguewood."] = ""
+-- L["Bring the Necrotic Runestone to the Rotting Dwarf Corpse west of Darrowshire in Eastern Plaguelands to turn in the quest and pick up Send Me On Me Way."] = ""
+-- L["Complete the spirit ritual at the Rotting Dwarf Corpse west of Darrowshire to send Orthas' spirit on his way, then interact with his remains to turn in the quest and take A Thane's Gratitude."] = ""
+-- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "De"
@@ -2540,6 +2550,11 @@ L["Expected from our route model: start around %s, finish around %s."] = "Previs
 L["Gathering"] = "Coletando"
 L["Crafting"] = "Criando"
 L["Paired guides"] = "Guias emparelhados"
+-- L["Imported guide"] = ""
+-- L["Imported guide — not an official Polestar route."] = ""
+-- L["Community"] = ""
+-- L["Community pack: %s"] = ""
+-- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Local"
@@ -2827,6 +2842,8 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Hides this line until another finished quest is off your route."] = ""
 -- L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+-- L["Find a group for %s"] = ""
+-- L["Find a group in WoW"] = ""
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Elevador para %s"
@@ -2971,7 +2988,6 @@ L["The guides window only: its scale and its text size. Right-click resets the s
 -- L["about %s"] = ""
 -- L["about %s (%d of %d priced)"] = ""
 -- L["Materials"] = ""
--- L["Events"] = ""
 
 -- UI/Lookup.lua
 L["Companion"] = "Mascote"
@@ -3429,6 +3445,9 @@ L["Travel: %s"] = "Viagem: %s"
 L["The report lists the settings you changed and your profile's name: no character names, chat, account or realm."] = "O relatório lista as configurações que você mudou e o nome do seu perfil: nada de nomes de personagens, bate-papo, conta ou reino."
 L["Left out here: %d more"] = "Deixadas de fora aqui: mais %d"
 L["Left out here: %s"] = "Deixada de fora aqui: %s"
+-- L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."] = ""
 
 -- UI/Packs.lua
 L["turned off in the AddOns list"] = "desativado na lista de AddOns"
@@ -6271,6 +6290,8 @@ L["Resume earlier steps"] = "Retomar etapas anteriores"
 L["Next in your route · your level %d"] = "Próximo na sua rota · seu nível %d"
 L["Next in your route"] = "Próximo na sua rota"
 L["A later guide"] = "Um guia posterior"
+-- L["Play next · Imported"] = ""
+-- L["Play next · %s"] = ""
 
 -- UI/GuideFrameWindow.lua
 L["The guide window hides in dungeons and battlegrounds. %s Change it in Settings > Guide window."] = "A janela do guia se oculta em masmorras e campos de batalha. %s Altere em Configurações > Janela do guia."
@@ -6944,6 +6965,12 @@ L["Same zone only"] = "Somente na mesma zona"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+-- L["{zone} shows your current zone."] = ""
+-- L["Whisper when I click Ask"] = ""
+-- L["Players here message"] = ""
+-- L["Ask whispers this message to a solo player in your zone. For a group it uses the Ask to join message. Turn this off to disable both in Players here."] = ""
+-- L["Invite when they reply yes"] = ""
+-- L["Off by default. After you click Ask, short replies like 'yes please' or 'inv me' can trigger an invitation. Players can reply in any supported language. A reply like 'no thanks' cancels the request. If the party is full, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."] = ""
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex não está instalado: mostrando apenas cidades e pontos de viagem."
@@ -6997,9 +7024,7 @@ L["%s: refused (%s)."] = "%s: recusado (%s)."
 L["%s: not available (%s)."] = "%s: indisponível (%s)."
 L["Search channel in use: %s."] = "Canal de busca em uso: %s."
 L["No channel answered. Only whisper replies will work."] = "Nenhum canal respondeu. Só as respostas por sussurro vão funcionar."
--- L["all 10 chat channels are full"] = ""
 -- L["all %d chat channels are full"] = ""
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "A busca fica desativada dentro de uma instância."
@@ -7137,6 +7162,10 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Missões dinâmicas, Masmorra
 -- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
 -- L["Current step: %s"] = ""
 -- L["No one found yet. Players who search for your current quest later show up here."] = ""
+-- L["Retry quest search"] = ""
+-- L["Selected quest: %s"] = ""
+-- L["No quest to group for on your current step. Right-click an open quest in your quest log to find a group for it."] = ""
+-- L["The %s channel is unavailable, so Polestar can't search by quest."] = ""
 
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Atalhos e controle"
@@ -7147,6 +7176,30 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 
 -- GroupFinder/Channels.lua
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
+-- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
+-- L["the game does not allow it"] = ""
+
+-- GroupFinder/Messages.lua
+-- L["your zone"] = ""
+
+-- GroupFinder/UI/Here.lua
+-- L["requested"] = ""
+-- L["accepted"] = ""
+-- L["declined"] = ""
+-- L["waiting for room"] = ""
+-- L["Ask"] = ""
+-- L["Solo"] = ""
+-- L["Search unavailable."] = ""
+-- L["Select an open quest to ask or invite."] = ""
+-- L["%d found"] = ""
+-- L["%d found (partial)"] = ""
+-- L["Search incomplete."] = ""
+-- L["  ·  needs level %d"] = ""
+-- L["Search again (%d s)"] = ""
+-- L["Players here"] = ""
+-- L["Search the game's Group Finder and /who for players in your zone. Hover over Ask to preview the whisper."] = ""
+-- L["Find players in this zone"] = ""
+-- L["Players found through the game's Group Finder and /who may be on different quests."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Voltar para %s"

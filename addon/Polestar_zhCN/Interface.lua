@@ -2491,6 +2491,11 @@ L["Expected from our route model: start around %s, finish around %s."] = "按我
 L["Gathering"] = "采集"
 L["Crafting"] = "制造"
 L["Paired guides"] = "配对指南"
+-- L["Imported guide"] = ""
+-- L["Imported guide — not an official Polestar route."] = ""
+-- L["Community"] = ""
+-- L["Community pack: %s"] = ""
+-- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
 
 -- UI/GuideFrame.lua
 L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = "你跳过了“%s”这一步。请撤销跳过并选择一种方式，才能继续后面的步骤。"
@@ -2807,7 +2812,6 @@ L["Take"] = "选取"
 L["at turn-in"] = "交还时"
 
 -- UI/Picker.lua
-L["Events"] = "活动"
 L["Home"] = "主页"
 L["Browse"] = "浏览"
 L["Current"] = "当前"
@@ -3382,6 +3386,9 @@ L["Travel: %s"] = "旅行：%s"
 L["The report lists the settings you changed and your profile's name: no character names, chat, account or realm."] = "报告会列出你更改过的设置和配置名称：不含角色名、聊天、账号或服务器。"
 L["Left out here: %d more"] = "此处略过：还有 %d 个"
 L["Left out here: %s"] = "此处略过：%s"
+-- L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."] = ""
 
 -- UI/Packs.lua
 L["turned off in the AddOns list"] = "已在插件列表中关闭"
@@ -6223,6 +6230,8 @@ L["Resume earlier steps"] = "继续之前的步骤"
 L["Next in your route · your level %d"] = "路线中的下一个 · 你的等级 %d"
 L["Next in your route"] = "路线中的下一个"
 L["A later guide"] = "后续指南"
+-- L["Play next · Imported"] = ""
+-- L["Play next · %s"] = ""
 
 -- UI/GuideFrameWindow.lua
 L["The guide window hides in dungeons and battlegrounds. %s Change it in Settings > Guide window."] = "指南窗口在地下城和战场中隐藏。%s 可在 设置 > 指南窗口 中更改。"
@@ -6877,6 +6886,12 @@ L["Same zone only"] = "仅限同一区域"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+-- L["{zone} shows your current zone."] = ""
+-- L["Whisper when I click Ask"] = ""
+-- L["Players here message"] = ""
+-- L["Ask whispers this message to a solo player in your zone. For a group it uses the Ask to join message. Turn this off to disable both in Players here."] = ""
+-- L["Invite when they reply yes"] = ""
+-- L["Off by default. After you click Ask, short replies like 'yes please' or 'inv me' can trigger an invitation. Players can reply in any supported language. A reply like 'no thanks' cancels the request. If the party is full, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."] = ""
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "未安装 Polestar_Codex：仅显示城镇和交通枢纽。"
@@ -7087,6 +7102,10 @@ L["%d kills · %d quests"] = "击杀 %d 个 · 完成 %d 个任务"
 -- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
 -- L["Current step: %s"] = ""
 -- L["No one found yet. Players who search for your current quest later show up here."] = ""
+-- L["Retry quest search"] = ""
+-- L["Selected quest: %s"] = ""
+-- L["No quest to group for on your current step. Right-click an open quest in your quest log to find a group for it."] = ""
+-- L["The %s channel is unavailable, so Polestar can't search by quest."] = ""
 
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "快捷键与手柄"
@@ -7098,6 +7117,28 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- GroupFinder/Channels.lua
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- GroupFinder/Messages.lua
+-- L["your zone"] = ""
+
+-- GroupFinder/UI/Here.lua
+-- L["requested"] = ""
+-- L["accepted"] = ""
+-- L["declined"] = ""
+-- L["waiting for room"] = ""
+-- L["Ask"] = ""
+-- L["Solo"] = ""
+-- L["Search unavailable."] = ""
+-- L["Select an open quest to ask or invite."] = ""
+-- L["%d found"] = ""
+-- L["%d found (partial)"] = ""
+-- L["Search incomplete."] = ""
+-- L["  ·  needs level %d"] = ""
+-- L["Search again (%d s)"] = ""
+-- L["Players here"] = ""
+-- L["Search the game's Group Finder and /who for players in your zone. Hover over Ask to preview the whisper."] = ""
+-- L["Find players in this zone"] = ""
+-- L["Players found through the game's Group Finder and /who may be on different quests."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "返回%s"
@@ -7921,3 +7962,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Riding at %d (%s): %s left after visit, %s to go."] = "%d 级骑术（%s）：本次训练后剩 %s，还差 %s。"
 -- L["Show the class trainer plan"] = "显示职业训练师的学习计划"
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
+-- L["Events"] = "活动"
