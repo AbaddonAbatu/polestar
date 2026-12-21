@@ -4453,3 +4453,11 @@ test('Azshara (#6869): Arcane Runes hand-in offers Standard Issue Flare Gun and 
 	const tip = fixes.find((f) => f.id === 'gh036-azshara-ravencrest-flare-gun' && f.tip);
 	assert.match((tip && tip.tip) || '', /Ironforge.*Signal for Pickup/);
 });
+
+test('Arcane Runes (#6869) offers the flare at the island before the hand-in', { skip }, () => {
+	const list = goals('forever/alliance/50-60/03-winterspring.guide');
+	const atPilot = at(list, 'Pilot Xiggs', is('turnin', 3449));
+	const { goal, step } = list[atPilot - 1];
+	assert.equal(step, list[atPilot].step);
+	assert.ok(goal.t === 'use' && goal.item === 10444 && goal.optional && goal.map === 1447);
+});

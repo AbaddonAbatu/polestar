@@ -311,7 +311,6 @@ return {
 	-- {area:1770} Shadow Hold
 	["{area:1770} braziers"] = "{area:1770}的火盆",
 	-- {area:1770} Shadow Hold · {item:13140} Blood Red Key · {npc:11018} Arko'narin
-	-- was: ["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills, and it opens {npc:11018}'s cell."] = "{area:1770}到处都是 53-55 级的暗影议会怪物。它们成大群聚集，会一起被引来，其中许多会使用眩晕技能。击杀加德纳尔暗法师、加德纳尔术士或加德纳尔执行者，平均约三十只掉落一把{item:13140}，可用来打开关押{npc:11018}的牢房。"
 	["{area:1770} is full of level 53-55 Shadow Council mobs in large linked groups, many with stuns. The Darkweavers, Warlocks and Enforcers drop the {item:13140} about once in thirty kills (optional: skip {npc:11018}'s rescue if it does not drop)."] = "{area:1770}里到处是53-55级的暗影议会成员，常常一引就是一大群，许多还会击晕。加德纳尔暗法师、术士和执行者会掉落{item:13140}，平均约击杀30个才掉一把。营救{npc:11018}是可选任务，没掉钥匙就跳过。",
 	-- {object:176159} Brazier of Malice
 	["{object:176159}, below ground"] = "{object:176159}：在地下",
@@ -373,7 +372,6 @@ return {
 	-- {area:2479} Emerald Sanctuary · {area:1770} Shadow Hold · {quest:4084} Silver Heart
 	["The {area:2479}: {area:1770} and {quest:4084} hand-ins"] = "{area:2479}：交付{area:1770}的任务和{quest:4084}",
 	-- {area:1770} Shadow Hold · {quest:4084} Silver Heart · {quest:4101} Cleansing Felwood · {zone:1447} Azshara · {quest:5242} A Final Blow · {npc:9517} Shadow Lord Fel'dan · {zone:1422} Western Plaguelands · {zone:1448} Felwood
-	-- was: ["Ride south to the Sanctuary to hand in {area:1770} and {quest:4084} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "向南前往翡翠圣地，交掉{area:1770}的任务和{quest:4084}，再向东进入{zone:1447}。{quest:5242}的目标是57级的{npc:9517}，先留着，等56级以上按《{zone:1422}》指南重返{zone:1448}时再做。"
 	["Ride south to the Sanctuary to hand in {area:1770}, {quest:4084} and {quest:4101} before riding east into {zone:1447}. Hold {quest:5242} ({npc:9517} 57) for the {zone:1422} guide's {zone:1448} pass at 56+."] = "骑上坐骑，向南回翡翠圣地，交还“{area:1770}”、“{quest:4084}”和“{quest:4101}”，再向东进入{zone:1447}。保留“{quest:5242}”（{npc:9517}，57级），等56级以后按{zone:1422}指南途经{zone:1448}时再做。",
 	-- {quest:5242} A Final Blow
 	["{quest:5242}: worked on 04-western-plaguelands at 56+: keep it"] = "{quest:5242}先留着，等到56级以上再按《西瘟疫之地》指南完成",
@@ -502,7 +500,6 @@ return {
 	-- {npc:8420} Kim'jael
 	["{npc:8420} and Legashi satyrs"] = "{npc:8420}与雷加斯萨特",
 	-- {npc:8420} Kim'jael · {area:1228} Shattered Strand · {npc:235903} Ekkal
-	-- was: ["Hand the equipment back to {npc:8420}, take his follow-up for the {area:1228}, and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，接取前往{area:1228}的后续任务。再完成{npc:235903}的任务，在{npc:8420}周围的西侧营地击杀雷加斯萨特、潜行者和唤魔者（51-53级）。"
 	["Hand the equipment back to {npc:8420} (skip his follow-up back south to the {area:1228}), and clear {npc:235903}'s satyrs, rogues and hellcallers (51-53) in the western camp around {npc:8420}."] = "把装备交还给{npc:8420}，跳过让你返回南边{area:1228}的后续任务。去{npc:8420}附近的西部营地，按{npc:235903}的要求击杀雷加斯萨特、潜行者和唤魔者（51-53级）。",
 
 	-- Step 99: Ekkal: The Legashi Threat
@@ -581,8 +578,8 @@ return {
 	["{quest:89038}: {item:238517} at {area:1232}"] = "{quest:89038}，去{area:1232}取得{item:238517}",
 
 	-- Step 114: Pilot Xiggs Fuselighter
-	-- {zone:1447} Azshara · {npc:8392} Pilot Xiggs Fuselighter · {item:10444} Standard Issue Flare Gun
-	["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "游到{zone:1447}最南端外的小岛。如果{npc:8392}不在，就用{item:10444}发信号，等他降落。",
+	-- {zone:1447} Azshara · {item:10444} Standard Issue Flare Gun · {npc:8392} Pilot Xiggs Fuselighter · {zone:1455} Ironforge
+	["Swim to the small island off the southern tip of {zone:1447}. The {item:10444} calls {npc:8392} if he isn't there. If you lost it, Xiggs in {zone:1455} gives you another through Signal for Pickup."] = "",
 	-- {quest:3461} Return to Tymor · {zone:1455} Ironforge
 	["{quest:3461}: handed in on {zone:1455} arrival in 01-burning-steppes"] = "{quest:3461}，按燃烧平原指南抵达{zone:1455}时交还",
 
@@ -925,6 +922,7 @@ return {
 	-- ["Scare {npc:10978} with {item:12928}"] = "用{item:12928}吓唬{npc:10978}",
 	-- ["Short of level 54 after the yetis? Running the {area:1417} (50-54) instead of grinding gets you there faster in a group. Come back to {area:2255} afterwards."] = "打完雪人还不到54级？组队刷{area:1417}（50-54）比练级更快。之后回到{area:2255}。",
 	-- ["Still short of Thick Yeti Furs or Uncracked Chillwind Horns? The Rogue Ice Thistles and the Fledgling Chillwinds (both 53-55) live along the road west of {area:2255}, toward {npc:9298}. The hills east of {area:2255} hold only the Ice Thistle Yetis (55-56), Matriarchs and Patriarchs, and the Chillwind Chimaeras (55-57) and Ravagers (57-59): don't hunt the furs and horns there."] = "还缺厚雪人毛皮或完整的冰风奇美拉角？游荡的冰蓟雪人和冰风奇美拉幼兽都是53-55级，出没在{area:2255}以西、通往{npc:9298}的路边。{area:2255}以东的丘陵只有冰蓟雪人（55-56级）、冰蓟雪人女王、冰蓟雪人王、冰风奇美拉（55-57级）和冰风破坏者（57-59级）。别在那里刷这两样东西。",
+	-- ["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "游到{zone:1447}最南端外的小岛。如果{npc:8392}不在，就用{item:10444}发信号，等他降落。",
 	-- ["Tar Beasts wallow in the {area:538}; the fire elementals of {area:537} in the middle carry the ash; the Gorishi wasps of the {area:540} in the south carry the gland. Every creature in the crater can drop {item:11018}.\nCareful: Gorishi Workers that drop below 45% health have a 50% chance to call for help from allies within 25 yd."] = "焦油兽在{area:538}打滚，中央{area:537}的火元素携带灰烬，南侧{area:540}的格里什毒蜂携带腺体。环形山内所有生物都有几率掉落{item:11018}。\n注意：格里什工蝎生命值低于 45% 时，有 50% 几率呼叫 25 码内盟友支援。",
 	-- ["The Deadwood cauldron in {area:1762}, at the {zone:1448} end of the tunnel"] = "死木蒸锅在{area:1762}，靠近隧道通往{zone:1448}的出口。",
 	-- ["The Deadwood cauldron in {zone:1448}: keep it"] = "{zone:1448}的死木熊怪大锅：保留它",

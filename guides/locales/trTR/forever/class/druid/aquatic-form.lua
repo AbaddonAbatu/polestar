@@ -59,16 +59,17 @@ return {
 	["Cast {spell:18960} to get here: {npc:11802} stands upstairs in the building beside where you land. {quest:28} runs on a 30-minute timer: once you accept it, no teleport or Hearthstone until {npc:11799} has it. Six Bauble Containers (vases) lie in narrow hollows deep on the floor of {area:656} below {area:2361}, often near the bubbling fissures (the {object:177524} in the middle of the lake refills your breath); each comes back three minutes after it is opened, and other druids take them too. Check the {item:15877} is in your bags before you surface: it fades five minutes after you loot it. Swim it straight to the {area:2362} on the north-west shore, use it inside the shrine grounds and speak to {npc:11799} by the tree."] = "Buraya gelmek için {spell:18960} kullan: {npc:11802}, indiğin yerin yanındaki binanın üst katında durur. {quest:28} görevinin 30 dakikalık süresi var: kabul ettikten sonra, {npc:11799} görevi alana kadar ne ışınlan ne de Hearthstone kullan. {area:2361}'ın altındaki {area:656}'nın derin dibinde, dar çukurlarda altı Bauble Container (vazo) durur, çoğu kabarcıklı yarıkların yakınında (gölün ortasındaki {object:177524} nefesini yeniler); her biri açıldıktan üç dakika sonra geri gelir ve diğer druid'ler de onları alır. Yüzeye çıkmadan önce {item:15877}'ın çantanda olduğundan emin ol: topladıktan beş dakika sonra kaybolur. Onu dosdoğru kuzeybatı kıyısındaki {area:2362}'a yüzerek götür, sunak alanının içinde kullan ve ağacın yanındaki {npc:11799} ile konuş.",
 
 	-- Step 11: Half Pendant of Aquatic Agility
-	-- {npc:11798} Bunthen Plainswind · {area:1638} Thunder Bluff · {area:1637} Orgrimmar · {object:177794} Strange Lockbox · {area:382} Sludge Fen
-	["Take {npc:11798}'s flight to {area:1638} and fly on to {area:1637}. The {object:177794} lies underwater in the {area:382} pond, a short walk out of {area:1637}'s west gate, in front of a wooden wall. The Venture Co. there are quick to join a fight: come in from the west to avoid most of them."] = "{npc:11798} ile {area:1638}'a uç ve oradan {area:1637}'a devam et. {object:177794}, {area:1637}'ın batı kapısından kısa bir yürüyüş uzaklıktaki {area:382} gölcüğünde, su altında, ahşap bir duvarın önünde durur. Oradaki Venture Co. üyeleri kavgaya hemen katılır: çoğundan kaçınmak için batıdan yaklaş.",
+	-- {zone:1450} Moonglade · {npc:11798} Bunthen Plainswind · {zone:1456} Thunder Bluff · {zone:1454} Orgrimmar · {zone:1413} Barrens · {area:382} Sludge Fen · {object:177794} Strange Lockbox
+	["From {zone:1450}, you can take {npc:11798}'s flight to {zone:1456} and fly on to {zone:1454}. If you are already in the {zone:1413}, go straight to the {area:382}. The {object:177794} lies underwater in the pond in front of a wooden wall. Approach from the west to avoid most of the Venture Co."] = "",
 	-- {item:15883} Half Pendant of Aquatic Agility · {object:177794} Strange Lockbox
 	["{item:15883}, from the {object:177794}"] = "{item:15883}, {object:177794}'tan",
 
 	-- Step 12: Zeppelin to Undercity
 	-- {zone:1458} Undercity
 	["Zeppelin to {zone:1458}"] = "{zone:1458}'ye zeplin",
-	-- {area:1637} Orgrimmar · {zone:1458} Undercity · {zone:1420} Tirisfal Glades · {zone:1421} Silverpine Forest
-	["Back through {area:1637} to the zeppelin towers outside its main gate: the zeppelin to the {zone:1458} lands in {zone:1420}, and {zone:1421} is south of the {zone:1458}."] = "{area:1637}'ın içinden geçerek ana kapısının dışındaki zeplin kulelerine dön: {zone:1458} zeplini {zone:1420}'e iner, {zone:1421} de {zone:1458}'nin güneyindedir.",
+	-- {zone:1454} Orgrimmar · {zone:1458} Undercity · {zone:1420} Tirisfal Glades · {zone:1421} Silverpine Forest
+	-- was: ["Back through {area:1637} to the zeppelin towers outside its main gate: the zeppelin to the {zone:1458} lands in {zone:1420}, and {zone:1421} is south of the {zone:1458}."] = "{area:1637}'ın içinden geçerek ana kapısının dışındaki zeplin kulelerine dön: {zone:1458} zeplini {zone:1420}'e iner, {zone:1421} de {zone:1458}'nin güneyindedir."
+	["Back through {zone:1454} to the zeppelin towers outside its main gate: the zeppelin to the {zone:1458} lands in {zone:1420}, and {zone:1421} is south of the {zone:1458}."] = "",
 
 	-- Step 13: Half Pendant of Aquatic Endurance
 	-- {object:177844} Strange Lockbox · {area:228} Sepulcher · {spell:18960} Teleport: Moonglade
@@ -79,4 +80,8 @@ return {
 	-- Step 14: Pendant of the Sea Lion
 	-- {spell:18960} Teleport: Moonglade · {zone:1450} Moonglade · {npc:11802} Dendrite Starblaze · {npc:11798} Bunthen Plainswind · {area:1638} Thunder Bluff
 	["{spell:18960} also works inside {zone:1450} and lands by {npc:11802}, who is upstairs in his building, and the arrow cannot tell the floors apart. {npc:11798} flies druids to {area:1638}."] = "{spell:18960} {zone:1450} içinde de çalışır ve seni {npc:11802}'in yanına indirir; o, binasının üst katındadır ve ok katları ayırt edemez. {npc:11798} druid'leri {area:1638}'a uçurur.",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Back through {area:1637} to the zeppelin towers outside its main gate: the zeppelin to the {zone:1458} lands in {zone:1420}, and {zone:1421} is south of the {zone:1458}."] = "{area:1637}'ın içinden geçerek ana kapısının dışındaki zeplin kulelerine dön: {zone:1458} zeplini {zone:1420}'e iner, {zone:1421} de {zone:1458}'nin güneyindedir.",
+	-- ["Take {npc:11798}'s flight to {area:1638} and fly on to {area:1637}. The {object:177794} lies underwater in the {area:382} pond, a short walk out of {area:1637}'s west gate, in front of a wooden wall. The Venture Co. there are quick to join a fight: come in from the west to avoid most of them."] = "{npc:11798} ile {area:1638}'a uç ve oradan {area:1637}'a devam et. {object:177794}, {area:1637}'ın batı kapısından kısa bir yürüyüş uzaklıktaki {area:382} gölcüğünde, su altında, ahşap bir duvarın önünde durur. Oradaki Venture Co. üyeleri kavgaya hemen katılır: çoğundan kaçınmak için batıdan yaklaş.",
 }

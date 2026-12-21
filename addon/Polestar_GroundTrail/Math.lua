@@ -8,23 +8,43 @@ NS.Trail = Trail
 local floor, sqrt, sin, abs, pi = math.floor, math.sqrt, math.sin, math.abs, math.pi
 
 -- Legs that jump instead of travel: nothing to sparkle along.
-Trail.JUMP = { hearth = true, teleport = true, portal = true }
+Trail.JUMP = { hearth = true, teleport = true, portal = true, lift = true }
 
 local function newPath(c, kind, current)
 	return { c = c, kind = kind, current = current, xs = {}, ys = {}, cum = {}, n = 0, total = 0 }
 end
 
-local function add(path, x, y)
+local function add(path, x, y, z, drop, oc)
 	local n = path.n
 	if n > 0 then
 		local dx, dy = x - path.xs[n], y - path.ys[n]
 		local d = sqrt(dx * dx + dy * dy)
-		if d < 0.01 then return end
+		if d < 0.01 and not drop then return end
 		path.total = path.total + d
 	end
 	n = n + 1
 	path.n = n
 	path.xs[n], path.ys[n], path.cum[n] = x, y, path.total
+	if oc ~= nil then
+		if not path.origCum then path.origCum = {} end
+		path.origCum[n] = oc
+	end
+	if z ~= nil then
+		if not path.zs then path.zs = {} end
+		path.zs[n] = z
+	end
+	if drop and n >= 2 then
+		if not path.dropAt then path.dropAt = {} end
+		path.dropAt[n] = true
+		if not path.drops then path.drops = {} end
+		local zs = path.zs
+		path.drops[#path.drops + 1] = {
+			lipAt = path.cum[n - 1],
+			landAt = path.cum[n],
+			lipZ = zs and type(zs[n - 1]) == "number" and zs[n - 1] or nil,
+			landZ = zs and type(zs[n]) == "number" and zs[n] or nil,
+		}
+	end
 end
 
 -- Paths in travel order, one per leg and continent (a leg is split where it
@@ -43,19 +63,23 @@ function Trail.BuildPaths(geometry, wholeRoute)
 		local leg = legs[i]
 		local isCurrent = type(leg) == "table" and (leg.current or (not anyCurrent and i == 1)) or false
 		if type(leg) == "table" and type(leg.pts) == "table" and not Trail.JUMP[leg.kind]
-			and (wholeRoute or isCurrent) then
+			and not leg.preview and (wholeRoute or isCurrent) then
 			local path
 			for _, p in ipairs(leg.pts) do
-				local c, x, y
-				if type(p) == "table" then c, x, y = p[1], p[2], p[3] end
+				local c, x, y, z, drop
+				if type(p) == "table" then c, x, y, z, drop = p[1], p[2], p[3], p[4], p[5] end
 				if c ~= nil and type(x) == "number" and type(y) == "number"
 					and x == x and y == y and math.abs(x) < math.huge and math.abs(y) < math.huge then
 					if not path or path.c ~= c then
 						if path and path.n >= 2 then out[#out + 1] = path end
 						path = newPath(c, leg.kind, isCurrent)
 						path.unrouted = leg.unrouted == true or nil
+						if leg.walkLive then
+							path.walkLive, path.walkGen, path.walkAlongOffset = true, leg.walkGen, leg.walkAlongOffset or 0
+						end
 					end
-					add(path, x, y)
+					local vz = (type(z) == "number" and z == z and abs(z) < math.huge) and z or nil
+					add(path, x, y, vz, drop == true or nil)
 				end
 			end
 			if path and path.n >= 2 then out[#out + 1] = path end
@@ -180,9 +204,9 @@ function Trail.NearestLocal(path, x, y, hint, reach)
 	if not path or path.n < 2 or type(hint) ~= "number" then return nil end
 	local cum, xs, ys, n = path.cum, path.xs, path.ys, path.n
 	local loA = hint - reach
-	if loA < 0 then loA = 0 end
+	if loA < 0 then loA = 0 elseif loA > path.total then loA = path.total end
 	local hiA = hint + reach
-	if hiA > path.total then hiA = path.total end
+	if hiA < 0 then hiA = 0 elseif hiA > path.total then hiA = path.total end
 	local i1 = segmentAt(cum, n, loA)
 	local i2 = segmentAt(cum, n, hiA)
 	if i2 >= n then i2 = n - 1 end
@@ -619,25 +643,105 @@ function Trail.SolveCamera(gx, gy, ax, ay, zoom, focal, width, height, yaw, pitc
 end
 
 
+-- Maps an unsmoothed cumulative distance along the raw walk onto the smoothed
+-- path's cumulative distance so long Chaikin-shortened routes stay aligned.
+function Trail.MapAlong(path, origAlong)
+	if not path or type(origAlong) ~= "number" or origAlong ~= origAlong then return nil end
+	local oc = path.origCum
+	if not oc or path.n < 2 then
+		if origAlong < 0 then return 0 end
+		if origAlong > path.total then return path.total end
+		return origAlong
+	end
+	local n, cum = path.n, path.cum
+	if origAlong <= oc[1] then return cum[1] end
+	if origAlong >= oc[n] then return cum[n] end
+	local i = segmentAt(oc, n, origAlong)
+	if i >= n then return cum[n] end
+	local a, b = oc[i], oc[i + 1]
+	local span = b - a
+	local t = span > 0 and (origAlong - a) / span or 0
+	if t < 0 then t = 0 elseif t > 1 then t = 1 end
+	return cum[i] + (cum[i + 1] - cum[i]) * t
+end
+
+-- Interpolated world Z carried from live walk points at `along` yards into `path`, or nil.
+function Trail.RouteZ(path, along)
+	if not path or not path.zs or path.n < 2 or type(along) ~= "number" then return nil end
+	local cum, zs, n = path.cum, path.zs, path.n
+	if along <= cum[1] then return type(zs[1]) == "number" and zs[1] or nil end
+	if along >= cum[n] then return type(zs[n]) == "number" and zs[n] or nil end
+	local i = segmentAt(cum, n, along)
+	if i >= n then return type(zs[n]) == "number" and zs[n] or nil end
+	local za, zb = zs[i], zs[i + 1]
+	if type(za) ~= "number" then return type(zb) == "number" and zb or nil end
+	if type(zb) ~= "number" then return za end
+	local span = cum[i + 1] - cum[i]
+	local t = span > 0 and (along - cum[i]) / span or 0
+	if t < 0 then t = 0 elseif t > 1 then t = 1 end
+	return za + (zb - za) * t
+end
+
 -- The path with its corners cut (Chaikin's, `rounds` times: each segment's
 -- quarter points replace its ends), first and last points kept. Walking
--- routes step across grid cells; this takes the zigzag out.
+-- routes step across grid cells; this takes the zigzag out. Carries original
+-- cumulative distances (`origCum`) for Trail.MapAlong and preserves confirmed
+-- cliff drop boundaries (`dropAt`/`drops`) and world heights (`zs`).
 function Trail.Smooth(path, rounds)
 	if not path or path.n < 3 then return path end
-	local xs, ys = {}, {}
-	for i = 1, path.n do xs[i], ys[i] = path.xs[i], path.ys[i] end
+	local xs, ys, oc = {}, {}, {}
+	local srcOc = path.origCum or path.cum
+	local zs = path.zs and {} or nil
+	local da = path.dropAt and {} or nil
+	for i = 1, path.n do
+		xs[i], ys[i], oc[i] = path.xs[i], path.ys[i], srcOc[i]
+		if zs then zs[i] = type(path.zs[i]) == "number" and path.zs[i] or false end
+		if da and path.dropAt[i] then da[i] = true end
+	end
 	for _ = 1, rounds or 2 do
-		local nx, ny = { xs[1] }, { ys[1] }
+		local nx, ny, noc = { xs[1] }, { ys[1] }, { oc[1] }
+		local nz = zs and { zs[1] } or nil
+		local nda = da and {} or nil
+		local m = 1
 		for i = 1, #xs - 1 do
 			local ax, ay, bx, by = xs[i], ys[i], xs[i + 1], ys[i + 1]
-			nx[#nx + 1], ny[#ny + 1] = ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25
-			nx[#nx + 1], ny[#ny + 1] = ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75
+			local oca, ocb = oc[i], oc[i + 1]
+			local za, zb = zs and zs[i] or false, zs and zs[i + 1] or false
+			if da and da[i + 1] then
+				-- Keep exact drop lip and landing vertices unsmoothed across confirmed drops.
+				if nx[m] ~= ax or ny[m] ~= ay or noc[m] ~= oca then
+					m = m + 1
+					nx[m], ny[m], noc[m] = ax, ay, oca
+					if nz then nz[m] = za end
+				end
+				m = m + 1
+				nx[m], ny[m], noc[m] = bx, by, ocb
+				if nz then nz[m] = zb end
+				nda[m] = true
+			else
+				m = m + 1
+				nx[m], ny[m], noc[m] = ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25, oca * 0.75 + ocb * 0.25
+				if nz then nz[m] = (za and zb) and (za * 0.75 + zb * 0.25) or false end
+				m = m + 1
+				nx[m], ny[m], noc[m] = ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75, oca * 0.25 + ocb * 0.75
+				if nz then nz[m] = (za and zb) and (za * 0.25 + zb * 0.75) or false end
+			end
 		end
-		nx[#nx + 1], ny[#ny + 1] = xs[#xs], ys[#ys]
-		xs, ys = nx, ny
+		local last = #xs
+		if nx[m] ~= xs[last] or ny[m] ~= ys[last] or noc[m] ~= oc[last] then
+			m = m + 1
+			nx[m], ny[m], noc[m] = xs[last], ys[last], oc[last]
+			if nz then nz[m] = zs[last] end
+			if nda and da[last] then nda[m] = true end
+		end
+		xs, ys, oc, zs, da = nx, ny, noc, nz, nda
 	end
 	local out = newPath(path.c, path.kind, path.current)
 	out.unrouted = path.unrouted
-	for i = 1, #xs do add(out, xs[i], ys[i]) end
+	out.walkLive, out.walkGen, out.walkAlongOffset = path.walkLive, path.walkGen, path.walkAlongOffset
+	out.origTotal = path.origTotal or path.total
+	for i = 1, #xs do
+		add(out, xs[i], ys[i], zs and type(zs[i]) == "number" and zs[i] or nil, da and da[i] or nil, oc[i])
+	end
 	return out
 end
