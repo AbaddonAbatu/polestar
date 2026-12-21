@@ -473,7 +473,11 @@ function buildPages(inputs, codex, warnings = []) {
 		}
 		const rec = codexQuest(r.quest);
 		if (!rec) warnings.push(`journal-quests.json: quest ${r.quest} is not in the Codex`);
-		else if (!onPage[r.instance].has(r.quest)) onPage[r.instance].set(r.quest, rec);
+		else {
+			const page = onPage[r.instance];
+			if (!page.has(r.quest)) page.set(r.quest, rec);
+			if (r.viaEntrance) page.set(r.quest, { ...page.get(r.quest), viaEntrance: true });
+		}
 	}
 	// 4. The rest of a page quest's story: a follow-up of the same name with no
 	//    objectives of its own, taken where that quest is turned in (Hidden
@@ -612,7 +616,8 @@ function loadJournalQuests(file = path.join(__dirname, '..', '..', '..', 'data',
 	const rows = JSON.parse(fs.readFileSync(file, 'utf8')).quests || [];
 	for (const r of rows) {
 		const cited = typeof r.source === 'string' ? /^https?:\/\//.test(r.source) : isWebCitation(r.source) || isSourceCitation(r.source);
-		if (!Number.isInteger(r.quest) || typeof r.instance !== 'string' || !cited) throw new Error(`journal-quests.json: bad row ${JSON.stringify(r)}`);
+		const viaOk = r.viaEntrance === undefined || (r.viaEntrance === true && r.exclude === undefined);
+		if (!Number.isInteger(r.quest) || typeof r.instance !== 'string' || !cited || !viaOk) throw new Error(`journal-quests.json: bad row ${JSON.stringify(r)}`);
 	}
 	return rows;
 }
