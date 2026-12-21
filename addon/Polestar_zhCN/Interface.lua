@@ -4356,7 +4356,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "%s/ 下的指南来自已安装的社区插件 %s。"
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "其指南有 %d 个步骤；导入字符串最多容纳 %d 个步骤。更大的指南以社区插件形式发布。"
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "它接续到 %s，而那既不是 Polestar 的指南，也不是已导入的指南：请先导入那份指南。"
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "此导入字符串包含 Polestar 无法读取的字段（%s）。可能需要更新版本的 Polestar。"
+L["This import string holds a field Polestar does not read (%s)."] = "此导入字符串包含 Polestar 无法读取的字段（%s）。"
 L["Paste an import string."] = "请粘贴导入字符串。"
 L["This import string is too long: Polestar reads up to %d characters."] = "此导入字符串太长：Polestar 最多读取 %d 个字符。"
 L["This is not a Polestar import string."] = "这不是 Polestar 导入字符串。"

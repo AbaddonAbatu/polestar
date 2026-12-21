@@ -3381,7 +3381,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "%s/ altındaki rehberler, kurulu olan %s topluluk eklentisinden gelir."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "Metindeki rehberde %d adım var; bir içe aktarma metni en fazla %d adım alır. Daha büyük bir rehber topluluk eklentisi olarak gelir."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Bu rehber %s rehberine devam ediyor; o da ne Polestar rehberlerinden biri ne de içe aktarılmış: önce o rehberi içe aktar."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "Bu içe aktarma metninde Polestar'ın okumadığı bir alan var (%s). Daha yeni bir Polestar sürümü gerekebilir."
+L["This import string holds a field Polestar does not read (%s)."] = "Bu içe aktarma metninde Polestar'ın okumadığı bir alan var (%s)."
 L["Paste an import string."] = "Bir içe aktarma metni yapıştır."
 L["This import string is too long: Polestar reads up to %d characters."] = "Bu içe aktarma metni çok uzun: Polestar en fazla %d karakter okur."
 L["This is not a Polestar import string."] = "Bu bir Polestar içe aktarma metni değil."

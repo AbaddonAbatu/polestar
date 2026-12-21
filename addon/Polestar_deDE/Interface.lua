@@ -4048,7 +4048,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "Guides unter %s/ kommen aus dem Community-Addon %s, das installiert ist."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "Sein Guide hat %d Schritte; ein Importtext fasst höchstens %d. Ein größerer Guide kommt als Community-Addon."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Er führt weiter zu %s, das weder ein Guide von Polestar noch ein importierter ist: Importiere zuerst diesen Guide."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "Dieser Importtext enthält ein Feld, das Polestar nicht liest (%s). Vielleicht braucht er ein neueres Polestar."
+L["This import string holds a field Polestar does not read (%s)."] = "Dieser Importtext enthält ein Feld, das Polestar nicht liest (%s)."
 L["Paste an import string."] = "Füge einen Importtext ein."
 L["This import string is too long: Polestar reads up to %d characters."] = "Dieser Importtext ist zu lang: Polestar liest bis zu %d Zeichen."
 L["This is not a Polestar import string."] = "Das ist kein Importtext für Polestar."
