@@ -1939,7 +1939,7 @@ end
 -- engine, the continent's maps not searchable, in combat).
 -- strict: an interior shortcut needs both floors. Never retry without
 -- either height. The tracked set of indoor floors can bound the start.
-function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
+function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict, priceTail)
 	local P = engine()
 	if not (P and pc and canSearch(P, pc)) or inCombat() or Walk.OnTaxi() or Nav.Idle() then return nil end
 	local ghost = Nav.travel and Nav.travel.IsGhost and Nav.travel.IsGhost() or false
@@ -1975,8 +1975,13 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
 			local first, last = n > 0 and points[1], n > 0 and points[n]
 			-- The same one-yard floor tolerance as a checked router transfer. A
 			-- measure prices this walk; only a live XYZ reading can mark a visit.
+			-- A crossing can end just outside the mesh. Its remaining cost
+			-- starts at the snapped point. Never hand this line to the arrow.
+			local tail = priceTail and not strict and place and type(first) == "table" and first.x and first.y
+				and (px - first.x)^2 + (py - first.y)^2 <= 2^2
+				and (not sz or (first.z and abs(first.z - sz) <= 6.5))
 			if type(first) ~= "table" or type(last) ~= "table"
-				or (sz and (type(first.z) ~= "number" or not (abs(first.z - sz) <= 1)))
+				or (not tail and sz and (type(first.z) ~= "number" or not (abs(first.z - sz) <= 1)))
 				or (to.z and (type(last.z) ~= "number" or not (abs(last.z - to.z) <= 1))) then return callback(false) end
 			if floors then
 				local matches = false
@@ -1998,11 +2003,14 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
 			end
 			-- Neither a connector from another start nor a straight tail to the
 			-- requested end is part of the measured walk.
-			if (px - first.x)^2 + (py - first.y)^2 > .02^2 or (gx - x)^2 + (gy - y)^2 > .02^2 then return callback(false) end
+			if (not tail and (px - first.x)^2 + (py - first.y)^2 > .02^2) or (gx - x)^2 + (gy - y)^2 > .02^2 then return callback(false) end
 			-- The planner can compare this path with a crossing only if the
 			-- original start floor survived the search, not a heightless retry.
 			local original = sz ~= nil and from.z == sz or strict and floors and from.floors == floors
-			local complete = checked and original and first.x == px and first.y == py and x == gx and y == gy
+			-- A heightless retry can price an approach. Only the original
+			-- destination floor can certify a complete walk.
+			local goalFloor = gz == nil or (type(last.z) == "number" and abs(last.z - gz) <= 1)
+			local complete = not tail and checked and original and goalFloor and first.x == px and first.y == py and x == gx and y == gy
 			local timed
 			if checked and o.swimFactor and type(points.wet) == "number" and points.wet > 0 then
 				timed = along + math.min(along, points.wet) * (o.swimFactor - 1)
@@ -3420,7 +3428,10 @@ function LEG.complete(points, answer, from, to, z)
 	if from.z == nil and z == nil then return true end
 	if not (type(answer) == "table" and answer.walkChecked == true) then return false end
 	local a, b = points[1], points[#points]
-	return type(a) == "table" and type(b) == "table" and a.x == from.wx and a.y == from.wy and b.x == to.wx and b.y == to.wy
+	-- A heightless goal can be millimetres off the mesh edge. Price
+	-- the snapped leg within the probe tolerance without extending it.
+	return type(a) == "table" and type(b) == "table" and a.x == from.wx and a.y == from.wy
+		and ((b.x == to.wx and b.y == to.wy) or (not z and (b.x-to.wx)^2 + (b.y-to.wy)^2 <= .02^2))
 		and (not from.z or (type(a.z) == "number" and abs(a.z - from.z) <= 1))
 		and (not z or (type(b.z) == "number" and abs(b.z - z) <= 1))
 end

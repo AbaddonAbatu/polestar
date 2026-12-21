@@ -5285,7 +5285,7 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 			< before + (tailTimed or rest) / Travel.walkSpeed
 		if nearWalk.ok then Travel.Remeasured() end
 		if nearWalk.tried == request then nearWalk.release(nearWalk.wait) end
-	end, true, from.z)
+	end, true, from.z, false, true)
 	if not nearWalk.job then nearWalk.ok = false end
 	return false
 end
