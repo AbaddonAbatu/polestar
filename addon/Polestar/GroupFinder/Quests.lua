@@ -278,6 +278,11 @@ function Quests.Relevant()
 			seen[id] = true
 		end
 	end
+	-- A suggestion the player clicked whose quest wants a group (Step.lua).
+	local picked = ns.PickedSuggestionQuest and ns.PickedSuggestionQuest()
+	if picked and not seen[picked] and Quests.Pending(picked) then
+		list[#list + 1] = { id = picked, kind = Quests.Kind(picked) or "g", step = true }
+	end
 	while #list > MAX_SENT do table.remove(list) end
 	return list
 end

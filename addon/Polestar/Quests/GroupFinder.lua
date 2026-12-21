@@ -156,6 +156,18 @@ function GroupFinder.QuestMenuWanted(questID)
 	return not (ns.LiteMode and ns.LiteMode()) and ns.Get("groupFinder.enabled") and type(questID) == "number" and ns.Compat.IsOnQuest(questID) and true or false
 end
 
+-- A While you're here row's group finder button (UI/GuideFrameHere.lua), as a step goal's row has one
+-- (RowWanted): a quest in the log, not ready to hand in, that wants a group (its goal, the log's group tag,
+-- or the Codex's group-elite, dungeon or raid; GroupFinder/Step.lua), while the finder is on. Wherever the
+-- player is (#6839).
+function GroupFinder.SuggestionWanted(questID, goal)
+	if (ns.LiteMode and ns.LiteMode()) or not (GroupFinder.loaded and ns.Get("groupFinder.enabled")) then return false end
+	local C = ns.Compat
+	if type(questID) ~= "number" or not C.IsOnQuest(questID) or C.IsQuestReadyForTurnIn(questID) then return false end
+	local p = GroupFinder.Private
+	return p and p.QuestWantsGroup and p.QuestWantsGroup(questID, goal) or false
+end
+
 -- The guide window again, as the finder turns on or off (its rows' buttons).
 function GroupFinder.Repaint()
 	if ns.IsLoggedIn and not ns.IsLoggedIn() then return end

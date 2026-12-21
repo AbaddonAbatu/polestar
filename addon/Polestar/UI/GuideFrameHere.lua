@@ -118,13 +118,21 @@ ns.UI.GuideFrame.Part(function(GF)
 			if r:IsShown() then
 				local closeW = r.Close:GetWidth()
 				local right = PAD - 4 + closeW + 4 + floor(r.Dist:GetStringWidth() + 1) + 8
+				local finder = r.psFinder and r.psFinder:IsShown() and r.psFinder
 				r.Icon:ClearAllPoints()
 				tint(r.Icon, "textDim")
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -16)
 				r.Close:ClearAllPoints()
 				r.Close:SetPoint("CENTER", r, "TOPRIGHT", -(PAD - 4 + closeW / 2), -16)
 				r.Dist:ClearAllPoints()
-				r.Dist:SetPoint("RIGHT", r.Close, "LEFT", -4, 0)
+				if finder then
+					finder:ClearAllPoints()
+					finder:SetPoint("RIGHT", r.Close, "LEFT", -4, 0)
+					r.Dist:SetPoint("RIGHT", finder, "LEFT", -4, 0)
+					right = right + finder:GetWidth() + 4
+				else
+					r.Dist:SetPoint("RIGHT", r.Close, "LEFT", -4, 0)
+				end
 				r.Text:ClearAllPoints()
 				r.Text:SetPoint("TOPLEFT", r, "TOPLEFT", TEXT_X, -8)
 				local tw = max(40, width - TEXT_X - right)
@@ -244,6 +252,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			r.Sub:SetShown(true)
 			if r.psChip then r.psChip:Hide() end
 			r.Dist:SetText("")
+			if r.psFinder then r.psFinder:Hide() end
 			r:Show()
 		end
 		for i, v in ipairs(list) do
@@ -263,9 +272,11 @@ ns.UI.GuideFrame.Part(function(GF)
 				r.psChip:Hide()
 			end
 			r.Dist:SetText(v.yards and ns.FormatDistance(v.yards, GF.HERE_DIST) or "")
+			GF.HereFinder(r, v)
 			r:Show()
 		end
 		for i = nOff + #list + 1, #here.Rows do
+			if here.Rows[i].psFinder then here.Rows[i].psFinder:Hide() end
 			here.Rows[i].psView, here.Rows[i].psOff = nil, nil
 			here.Rows[i]:Hide()
 		end
@@ -409,6 +420,33 @@ ns.UI.GuideFrame.Part(function(GF)
 		r:SetScript("OnLeave", function(self) W.HideTooltip(self) end)
 		here.Rows[i] = r
 		return r
+	end
+
+	-- A suggestion whose quest wants a group gets the group finder's button, as a step goal's row does
+	-- (GroupFinder.SuggestionWanted, #6839): one click opens the finder and searches that quest, wherever the
+	-- player is. Made the first time a row wants it.
+	function GF.HereFinder(r, v)
+		local G = ns.GroupFinder
+		local E = Engine()
+		local goal = E and E.WhileHereGoal and r.psAt and E.WhileHereGoal(r.psAt)
+		local want = G and G.SuggestionWanted and v and v.quest and G.SuggestionWanted(tonumber(v.quest), goal)
+		if not want then
+			if r.psFinder then r.psFinder:Hide() end
+			return
+		end
+		if not r.psFinder then
+			r.psFinder = W.IconButton(r, "icon-group", 20, nil, function()
+				local q = r.psView and tonumber(r.psView.quest)
+				if q and ns.GroupFinder then ns.GroupFinder.FindFor(q) end
+			end, 11)
+			r.psFinder.psOnEnter = function(b)
+				W.Tooltip(b, "ANCHOR_TOP", L["Find a group for this quest"], {
+					L["This quest needs a group. Opens the group finder and searches for players on it."],
+				})
+				GF.HoverIn()
+			end
+		end
+		r.psFinder:Show()
 	end
 
 	-- An off-route timer's row clicked (GF.FillHere): the arrow to its ender, or
