@@ -184,7 +184,7 @@ local function rest()
 	local j, b = junk, spare
 	return (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
 		.. ":" .. (b and (b.bag .. "/" .. b.slot .. "/" .. b.id .. ">" .. b.into) or "-")
-		.. ":" .. (Space.Armed() and "armed" or "") .. ":" .. (Space.Low() and "low" or "") .. ":" .. (dismissed and "d" or "")
+		.. ":" .. (Space.Armed() and "armed" or "") .. ":" .. (Space.Low() and "low" or "") .. ":" .. (dismissed and "d" or "") .. ":" .. ((Space.Low() and QoL.On("bagsBanner")) and "b" or "")
 end
 
 local lastRest, lastLow
@@ -276,11 +276,11 @@ local function collecting()
 	return false
 end
 
--- The guide window's banner: { free, spare, junk, armed } while the bags are low and
--- the live step collects something; nil otherwise or once dismissed (until
--- the bags have room again).
+-- The guide window's banner: { free, spare, junk, armed } while the bags are low,
+-- qol.bagsBanner is on and the live step collects something; nil otherwise or once
+-- dismissed (until the bags have room again).
 function Space.Banner()
-	if dismissed or not Space.Low() or not collecting() then return nil end
+	if dismissed or not QoL.On("bagsBanner") or not Space.Low() or not collecting() then return nil end
 	return { free = free, spare = spare, junk = junk, armed = Space.Armed() }
 end
 
@@ -303,7 +303,7 @@ QoL.OnStep(refreshSoon)
 -- Only the cheapest junk reads a price, and that is kept only while the bags are low.
 ns.On("MATERIALS_PRICES", function() if Space.Low() then refreshSoon() end end)
 ns.On("SETTING_CHANGED", function(path)
-	if path == "" or path == "qol" or path == "qol.bagSpace" or path == "qol.bagsLow" or path == "qol.spareBag" then refreshSoon() end
+	if path == "" or path == "qol" or path == "qol.bagSpace" or path == "qol.bagsLow" or path == "qol.bagsBanner" or path == "qol.spareBag" then refreshSoon() end
 end)
 
 -- /polestar bags: the free slots and the cheapest junk, in chat.
