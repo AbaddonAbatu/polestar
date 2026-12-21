@@ -658,7 +658,8 @@ function Plan.Unneeded(opts)
 	local step = E and E.GetLiveStep and E.GetLiveStep() or nil
 	local skipFrom = opts == true or (type(opts) == "table" and opts.noFromGuide == true)
 	local log = C.GetLogQuests() or NONE
-	local slot = skipFrom and unneededFast or unneededFull
+	local slot
+	if skipFrom then slot = unneededFast else slot = unneededFull end
 	if slot and slot.active == active and slot.step == step and slot.level == level
 		and slot.class == player.class and slot.race == player.race and slot.faction == player.faction
 		and #slot.log == #log then

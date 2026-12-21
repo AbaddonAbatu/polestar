@@ -311,3 +311,7 @@ ns.On("GEAR_UPDATED", UP.Layout)
 ns.On("GUIDE_CHANGED", UP.Layout)
 ns.On("STEP_CHANGED", UP.Layout)
 ns.On("ITEMDB_LOADED", UP.Layout)
+-- A reward can disappear without changing the current step.
+ns.RegisterEvent("QUEST_TURNED_IN", UP.Layout)
+ns.On("PLAYER_SKIPPED_QUEST", UP.Layout)
+ns.On("PLAYER_UNSKIPPED_QUEST", UP.Layout)

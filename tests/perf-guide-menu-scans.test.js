@@ -54,8 +54,11 @@ ForeverLevelingBiS_API = {
 Gear.Invalidate("flbis")
 Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 Polestar.RegisterGuide({ id = "test/menu-perf", pack = "test", title = "Menu Perf", minLevel = 1, maxLevel = 30, steps = {
-	{ goals = { { t = "accept", quest = 5001, title = "Upgrade Quest", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
+	{ goals = { { t = "accept", quest = 5002, title = "Another Quest", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
 	{ goals = { { t = "turnin", quest = 5001, title = "Upgrade Quest", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
+} })
+Polestar.RegisterGuide({ id = "test/left", pack = "test", title = "Left Guide", minLevel = 1, maxLevel = 30, steps = {
+	{ goals = { { t = "accept", quest = 99901, title = "Stray Quest" } } },
 } })
 stub.login()
 E.SetGuide("test/menu-perf")
@@ -111,7 +114,34 @@ Plan.Invalidate()
 local u3 = Plan.Unneeded({ noFromGuide = true })
 local calls3 = getTurnInCalls - calls1 - calls2
 
+-- Filling the detailed cache first must not put a previous guide in the fast result.
+P.CharState().closedTabs = { "test/left" }
+Plan.Invalidate()
+local full = Plan.Unneeded()
+local fast = Plan.Unneeded(true)
+local fullAgain = Plan.Unneeded()
+
+-- A reward can be claimed while the guide stays on another quest.
+local step = E.GetLiveStep()
+coldUp.onClick()
+local row = PolestarUpgrades.rows[1]
+local shownBefore = row and row:IsShown()
+local callsBeforeTick = routeUpgradesCalls
+P.Fire("STEP_UPDATED")
+local noTickScan = routeUpgradesCalls == callsBeforeTick
+w.turnIn(5001)
+stub.advance(0.5)
+local hiddenAfter = row and not row:IsShown()
+UP.Hide()
+
 emit({
+	fullTitle = full[1].fromGuide or false,
+	fastTitle = fast[1].fromGuide or false,
+	fullHit = full == fullAgain,
+	sameStep = step ~= nil and step == E.GetLiveStep(),
+	shownBefore = shownBefore,
+	hiddenAfter = hiddenAfter,
+	noTickScan = noTickScan,
 	coldUpText = coldUp and coldUp.text or false,
 	callsOnColdUp = callsOnColdUp,
 	warmListLen = #list1,
@@ -129,6 +159,13 @@ emit({
 })`,
 	}).emitted;
 
+	assert.equal(out.fullTitle, 'Left Guide');
+	assert.equal(out.fastTitle, false);
+	assert.equal(out.fullHit, true);
+	assert.equal(out.sameStep, true);
+	assert.equal(out.shownBefore, true);
+	assert.equal(out.noTickScan, true);
+	assert.equal(out.hiddenAfter, true);
 	assert.equal(out.coldUpText, 'Upgrades within reach');
 	assert.equal(out.callsOnColdUp, 0, 'cold UP.MenuItem() must not run Gear.RouteUpgrades');
 	assert.equal(out.warmListLen, 1);
