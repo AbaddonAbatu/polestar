@@ -782,6 +782,13 @@ end
 -- Outside the capitals, a trail floor with another level this far above or below it (each kept within TrailFloor's 10 yd
 -- of it: 5-25 yd) is no hint.
 city.UNSURE = 15
+-- Only player starts carry this hint. The capitals have outdoor streets
+-- marked as interiors, and the client can report outdoors in the Undercity.
+function city.Inside(c, x, y)
+	local C = ns.Compat
+	if C and C.IsIndoors and not city.Here(c, x, y) then return C.IsIndoors() end
+end
+
 -- (with a landing's or an NPC's height, the trail floor only within RISE of it: the trails' busiest level within ZTOL
 -- can be another one, the Undercity's ring 5 yd under Harbinger Balthazad's platform)
 function city.Hint(P, c, x, y)
@@ -789,7 +796,7 @@ function city.Hint(P, c, x, y)
 	if not city.Here(c, x, y) then
 		local nz = city.LandZ(c, x, y) or (F and F.Talked and F.Talked(c, x, y)) or nil
 		if nz or not (P and P.TrailFloor) then return nz end
-		local ok, tz = pcall(P.TrailFloor, c, x, y, city.TRAIL)
+		local ok, tz = pcall(P.TrailFloor, c, x, y, city.TRAIL, nil, nil, city.Inside(c, x, y))
 		if not (ok and type(tz) == "number") then return nil end
 		-- Another level 5-25 yd above or below (TrailFloor's near keeps those within 10 yd of it): no hint.
 		if P.TrailFloor(c, x, y, city.TRAIL, tz + city.UNSURE) or P.TrailFloor(c, x, y, city.TRAIL, tz - city.UNSURE) then return nil end
@@ -1732,7 +1739,9 @@ local function ask(P, pc, px, py, flat, terminal)
 	local isCrossing = Walk.checkedOnly == "crossing" or (curLeg ~= nil and (curLeg.crossing ~= nil or (curLeg.parent and curLeg.parent.leg and curLeg.parent.leg.crossing ~= nil)))
 	local o = type(Walk.checkedOnly) == "table" and Walk.checkedOnly or opts(ghost, pc, px, py, gx, gy, nil, nil, isCrossing)
 	local to = { x = gx, y = gy, z = z, reach = z ~= nil and city.GOAL or nil }
-	local ok, handle = pcall(P.Find, pc, { x = px, y = py, z = sz, floors = floors }, to, function(points, reason, answer)
+	local from = { x = px, y = py, z = sz, floors = floors }
+	if not sz then from.indoors = city.Inside(pc, px, py) end
+	local ok, handle = pcall(P.Find, pc, from, to, function(points, reason, answer)
 		if token ~= mine then return end
 		token, job = nil, nil
 		dropSketch()
@@ -1952,6 +1961,7 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict, pr
 	local job = {}
 	local to = { x = gx, y = gy, z = gz, reach = gz ~= nil and city.GOAL or nil }
 	local function find(from, again)
+		if not place and not from.z then from.indoors = city.Inside(pc, px, py) end
 		local ok, handle = pcall(P.Find, pc, from, to, function(points, reason, answer)
 			if job.cancelled then return end
 			job.handle = nil
@@ -3009,6 +3019,7 @@ local function remeasureStart(P, e, c, x, y, water, p)
 	local o = opts(water, c, nil, nil, x, y, p.wx, p.wy)
 	if not sameOpts(o, e.o) then return false end
 	local pt = { x = p.wx, y = p.wy, z = p.z, floors = p.z == nil and startFloors(c, p.wx, p.wy) or nil }
+	if not p.z then pt.indoors = city.Inside(c, p.wx, p.wy) end
 	local pts, costs, yards = {}, {}, e.yards and {} or nil
 	for i, q in ipairs(e.pts) do
 		pts[i], costs[i] = q, e.costs[i]
@@ -3261,7 +3272,10 @@ function Walk.Measure(c, x, y, water, places, goalZ, news)
 		-- The player's own walk bounds the batch (Path.lua Safe.many): a place whose walk can't beat it stays unpriced.
 		pts[#pts + 1] = { x = p.wx, y = p.wy, z = p.z, floors = p.start and p.z == nil and startFloors(c, p.wx, p.wy) or nil,
 			first = p.chosen and not p.start or nil, bound = p.start or nil }
-		if p.start then si = #pts end
+		if p.start then
+			si = #pts
+			if not p.z then pts[si].indoors = city.Inside(c, p.wx, p.wy) end
+		end
 	end
 	if e then
 		for i, p in ipairs(e.pts) do
