@@ -2255,3 +2255,15 @@ emit(g.channels.PSGroupFinder or false)
 	assert.equal(before, false);
 	assert.equal(after, 2, 'joins a second after General, not at the next 2 s poll');
 });
+
+test('Matcher.InGroup matches a Forever first+surname party member even when UnitIsUnit returns false', () => {
+	const [same, diff] = run(`
+UnitExists = function(u) return u == "party1" and 1 or nil end
+UnitName = function(u) if u == "party1" then return "Alice", "Brightwood" end end
+UnitIsUnit = function() return false end
+emit(GF.Private.Matcher.InGroup("Alice Brightwood-Realm"))
+emit(GF.Private.Matcher.InGroup("Alice Othername-Realm"))
+`);
+	assert.equal(same, true, 'exact first + surname matches without relying on UnitIsUnit');
+	assert.equal(diff, false, 'same first name with different surname must not match');
+});

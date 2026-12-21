@@ -160,6 +160,7 @@ local function inMyGroup(name)
 	if type(name) ~= "string" then return false end
 	local want = ns.NameKey(name)
 	local first = want:match("^(%S+) ")
+	local wantBase = first and (want:match("^([^%-]+)") or want) or nil
 	local raid = IsInRaid and ns.Readable(IsInRaid())
 	for i = 1, raid and 40 or 4 do
 		local unit = (raid and "raid" or "party") .. i
@@ -168,7 +169,13 @@ local function inMyGroup(name)
 			n = ns.Readable(n)
 			if type(n) == "string" then
 				local key = ns.NameKey(n)
-				if key == want or (first == key and (not ns.Readable(second) or ns.P.Compat.SenderIsUnit(name, unit))) then return true end
+				if key == want then return true end
+				if first == key then
+					local s = ns.Readable(second)
+					if type(s) ~= "string" or s == "" or ns.NameKey(n .. " " .. s) == wantBase or ns.P.Compat.SenderIsUnit(name, unit) then
+						return true
+					end
+				end
 			end
 		end
 	end
