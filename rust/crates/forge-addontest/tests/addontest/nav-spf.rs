@@ -1800,7 +1800,7 @@ fn a_building_or_cave_mouth_named_after_the_subzone_the_player_is_in_is_just_the
 		emit(out)"#);
 	assert_eq!(
 		out,
-		json!(["walk|Walk to the entrance", "walk|Walk to the cave mouth", "walk|Walk to the Westbrook Keep entrance", "walk|Target"]),
+		json!(["walk|Walk to the entrance", "walk|Walk to the entrance", "walk|Walk to the Westbrook Keep entrance", "walk|Target"]),
 		"the mouths in the player's own subzone say no name; another place's door keeps its name"
 	);
 }
