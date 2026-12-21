@@ -491,6 +491,24 @@ local function itemFrom(goal, itemId, chosenId, chosenKind)
 	return goal
 end
 
+-- A quest can record the auction house where players acquired a material
+-- (#5427). The pickup can be by the mailbox across the square from the
+-- auctioneer. Keep the ordinary sources for Self-Found and other items.
+local function materialPickup(o)
+	if not (o.map and o.x and o.y and ns.AuctionBuys and ns.AuctionBuys.AtAuctioneer) then return false end
+	if ns.Materials and ns.Materials.SelfFound() then return false end
+	local C = Codex()
+	local material = ns.Compat.ItemKind(o.id) == 7
+	if not material then
+		local item = C.Item(o.id)
+		for _, src in ipairs(item and item.sources or {}) do
+			if src.type == "craft" and src.skillLine then material = true; break end
+		end
+	end
+	local side = material and Lookup.PlayerInfo().code
+	return side and ns.AuctionBuys.AtAuctioneer(o, C, side, 80)
+end
+
 -- The step's line for an item no mob or object gives where the data places
 -- them, made by a profession (Rough Dynamite, Engineering: A Dynamite Plan,
 -- #2363 and #2445): which profession makes it, and that the Auction House
@@ -1036,6 +1054,9 @@ local function questStep(q, from, isTarget, opts)
 				end
 				goals[#goals + 1] = spawnSpots(at(goal, s), npc and npc.spawns)
 			end
+		elseif o.type == "item" and o.id and not handIn and materialPickup(o) then
+			goals[#goals + 1] = at({ t = "collect", item = o.id, itemName = C.Name("item", o.id) or o.text or itemName(o.id),
+				quest = q.id, oi = oi, count = count, title = q.title }, o)
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
 			local s, source, spawns, dropper, spotId, spotKind = itemSpot(o.id, here, inside, direct, count)

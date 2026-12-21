@@ -170,18 +170,18 @@ local function tradeable(id)
 	return TRADEABLE_BIND[bind] == true
 end
 
--- Whether an auctioneer the Codex knows stands within AT_AUCTIONEER yards of
--- the goal's point.
-local function atAuctioneer(goal, X)
+-- Whether an auctioneer is near the goal. Lookup can restrict the search
+-- to the player's faction and include recorded pickups around the building.
+function AB.AtAuctioneer(goal, X, side, radius)
 	if not (goal and goal.map and goal.x and goal.y and X.WithRole) then return false end
 	local Cp = C()
 	local c, wx, wy = Cp.MapToWorld(goal.map, goal.x, goal.y, goal.f)
 	if not c then return false end
-	local reach = AB.AT_AUCTIONEER * AB.AT_AUCTIONEER
+	local reach = (radius or AB.AT_AUCTIONEER) ^ 2
 	for _, id in ipairs(X.WithRole("auctioneer")) do
 		local npc = X.Npc(id)
 		for _, s in ipairs(npc and npc.spawns or {}) do
-			if s.map == goal.map then
+			if s.map == goal.map and (not side or npc.faction == side) then
 				local sc, sx, sy = Cp.MapToWorld(s.map, s.x, s.y, s.f)
 				if sc == c and (sx - wx) ^ 2 + (sy - wy) ^ 2 <= reach then return true end
 			end
@@ -201,7 +201,7 @@ local function sourceless(id, goal)
 		end
 		if not (X.Load and X.Load()) then return false end
 	end
-	if atAuctioneer(goal, X) then return "ah" end
+	if AB.AtAuctioneer(goal, X) then return "ah" end
 	local item = X.Item(id)
 	local sources = item and item.sources or {}
 	for _, s in ipairs(sources) do
