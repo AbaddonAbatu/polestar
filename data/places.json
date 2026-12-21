@@ -6340,6 +6340,44 @@
 				}
 			],
 			"issue": 7078
+		},
+		{
+			"id": "5891-net-specimen",
+			"quest": 93176,
+			"objective": 1,
+			"at": {
+				"map": 1434,
+				"x": 43.77,
+				"y": 18.54,
+				"frame": "era"
+			},
+			"note": "Catch the specimen with the net at the spawn nearest the reported catch.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Spawn of creature 217588 within five yards of the catch."
+				}
+			],
+			"issue": 5891
+		},
+		{
+			"id": "5893-net-specimen",
+			"quest": 93176,
+			"objective": 2,
+			"at": {
+				"map": 1417,
+				"x": 30.68,
+				"y": 28.42,
+				"frame": "era"
+			},
+			"note": "Catch the specimen with the net at the spawn nearest the reported catch.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Spawn of creature 217589 within five yards of the catch."
+				}
+			],
+			"issue": 5893
 		}
 	]
 }

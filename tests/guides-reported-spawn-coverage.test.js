@@ -122,3 +122,20 @@ emit({ step = Polestar.Engine.GetStepIndex() })`,
 	});
 	assert.equal(emitted[0].step, 2);
 });
+
+test('the Scarlet disguise comes from the Supply Locker before the equip step (#5888)', { skip }, () => {
+	const list = route('class/rogue/the-eye-of-bhossca');
+	const i = list.findIndex(({ goal }) => goal.t === 'equip' && goal.item === 210955);
+	const { goal } = list[i - 1];
+	assert.deepEqual([goal.t, goal.item, goal.map], ['collect', 210955, 1420]);
+	assert.ok(Math.hypot(goal.x - 81.09, goal.y - 32.12) < 0.1);
+});
+
+test('both net guides use the spawns near the reported catches (#5891, #5893)', { skip }, () => {
+	for (const [oi, id, map, x, y] of [[1, '40-50/01-stranglethorn-vale', 1434, 43.77, 18.54], [2, '30-40/05-arathi-highlands', 1417, 30.68, 28.42]]) {
+		for (const guide of ['collectibles/pets/weevil-k-neevil', 'alliance/' + id]) {
+			const { goal } = route(guide).find(({ goal }) => goal.quest === 93176 && goal.oi === oi && goal.t === 'use');
+			assert.deepEqual([goal.item, goal.map, goal.x, goal.y, goal.f], [213562, map, x, y, 'e']);
+		}
+	}
+});
