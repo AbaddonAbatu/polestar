@@ -888,6 +888,20 @@ fn wear_uses_the_clients_required_level_when_itemdb_is_out_of_date() {
 		before: r#"
 		stub.qol.level = 37
 		UnitClass = function() return "Warlock", "WARLOCK", 9 end
+		ForeverLevelingBiS_API = {
+			version = 2,
+			OnChanged = function() end,
+			ScoreItem = function(item)
+				local id = type(item) == "number" and item or tonumber(tostring(item):match("item:(%d+)"))
+				if id == 5608 then return 100 end
+				if id == 4491 then return 50 end
+			end,
+			GetGain = function(item)
+				local id = type(item) == "number" and item or tonumber(tostring(item):match("item:(%d+)"))
+				if id == 5608 then return 100 end
+				if id == 4491 then return 50 end
+			end,
+		}
 		"#
 		.into(),
 		login: true,
@@ -1280,4 +1294,32 @@ fn marks_window_lists_junk_then_keep_and_switches_takes_off_and_clears_marks() {
 		out[4],
 		json!([false, false, { "junk": false, "keep": false, "clear": false, "rows": {} }, "No items are marked. Ctrl+Alt-click an item in your bags to mark it as junk, again to keep it."])
 	);
+}
+
+#[test]
+fn qol_client_slot_quest_and_restock_plan_ignore_secret_values() {
+	let out = run(&[
+		GOODS,
+		r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		function UnitLevel() return SECRET end
+		C_Container.GetContainerItemQuestInfo = function() return { isQuestItem = SECRET, questID = SECRET } end
+		local slotQuest = QoL.Client.SlotQuest(0, 1)
+
+		local R = QoL.Restock
+		R.Set("drink", 20)
+		q.money = 100000
+		q.openMerchant()
+		stub.advance(1)
+		local buy = R.Plan()
+		emit({ slotQuest = slotQuest, count = #buy, item = buy[1] and buy[1].id or false, errors = #Polestar.Errors() })
+	"#,
+	]
+	.concat());
+	assert_eq!(out[0], json!({ "slotQuest": false, "count": 1, "item": 30, "errors": 0 }));
 }

@@ -187,6 +187,25 @@ fn standing_of(value: f64) -> f64 {
 	s
 }
 
+// Carry the pickup threshold separately from the combined reward gate.
+fn quest_accept_rep(q: &V) -> Option<Obj> {
+	let min = q.get("minRep");
+	let faction = whole_id(&min.get("faction"))?;
+	let value = min.get("value").as_num()?;
+	let standing = standing_of(value);
+	let points = value - STANDING_FLOOR[standing as usize - 1];
+	if standing == 1.0 && points <= 0.0 {
+		return None;
+	}
+	let rep = Obj::new();
+	rep.set("faction", faction);
+	rep.set("standing", standing);
+	if points > 0.0 {
+		rep.set("points", points);
+	}
+	Some(rep)
+}
+
 /// `questRep(q)` -> (faction, standing).
 pub fn quest_rep(q: &V) -> Option<(V, f64)> {
 	let mut best: Option<(V, f64)> = None;
@@ -518,6 +537,17 @@ fn public_how_accept(public: &V, quest_id: f64) -> Option<String> {
 	public_facts(public, quest_id, true)
 }
 
+/// Interface keys for the Codex tips, with the same grouping and ordering as the packed quests.
+pub fn quest_tip_keys(public: &V) -> Vec<String> {
+	let mut tips = Vec::new();
+	for key in public.get("quests").keys() {
+		let id = str_to_num(&key);
+		tips.extend(public_how_accept(public, id));
+		tips.extend(public_how(public, id));
+	}
+	tips
+}
+
 fn public_facts(public: &V, quest_id: f64, accept: bool) -> Option<String> {
 	let mut steps: Vec<(f64, String)> = mechanics_entry(public, quest_id)
 		.get("steps")
@@ -608,6 +638,29 @@ fn public_bring(public: &V, quest_id: f64, objectives: &V) -> Vec<[f64; 2]> {
 		.collect()
 }
 
+/// NPCs the player must speak to before handing a quest in, by our public mechanics: each `talk` step targeting an
+/// NPC that is neither already targeted by the quest's own objectives nor one of its enders (#5836: Stormwind
+/// Rendezvous's Squire Rowe 17804, who calls Reginald Windsor 12580 to the gates). Lookup's quest steps get a talk
+/// goal for each before the turn-in.
+fn public_talk(public: &V, quest_id: f64, q: &V) -> Vec<f64> {
+	let objective_npcs: Vec<f64> = q.get("objectives").items().iter().filter(|o| matches!(o.get("type").as_str(), Some("talk" | "kill"))).filter_map(|o| whole_id(&o.get("id"))).collect();
+	let end_npcs: Vec<f64> = q.get("end").get("npc").items().iter().filter_map(whole_id).collect();
+	let mut steps = mechanics_entry(public, quest_id).get("steps").items();
+	steps.sort_by(|a, b| ord(a.get("n").num() - b.get("n").num()));
+	let mut out = Vec::new();
+	for s in steps.iter() {
+		let target = s.get("target");
+		if s.get("action").as_str() != Some("talk") || target.get("type").as_str() != Some("npc") {
+			continue;
+		}
+		let Some(npc) = whole_id(&target.get("id")) else { continue };
+		if !objective_npcs.contains(&npc) && !end_npcs.contains(&npc) && !out.contains(&npc) {
+			out.push(npc);
+		}
+	}
+	out
+}
+
 /// What a quest's event objectives are done with, and what that spends (#4270: Powering the Pylons' Pile of Pylon
 /// Parts, whose Repair and Recharge Pylon takes four Coalesced Mana Crystals gathered from the Unstable Mana Rifts):
 /// data/mechanics-public.json's `collect` step that names the NPC, the item and the count, followed in step order by
@@ -615,10 +668,13 @@ fn public_bring(public: &V, quest_id: f64, objectives: &V) -> Vec<[f64; 2]> {
 /// the NPC])). Without that pair, a `use-item` step on an NPC, when every `use-item` step of the quest (on an NPC or
 /// not) names that one item -> (that item, None): the event is that item's use on the NPC (#4377: Rot and Regret's
 /// "Woodwyrd extinguished", the Vial of Earth Song Water on Woodwyrd), as a kill of the NPC is (use_item_on). A quest
-/// whose steps use other items too (Seal of Ascension, 4743) says nothing about which one an event is. None otherwise:
-/// the objectives' lines then say nothing more than before.
+/// whose steps use other items too (Seal of Ascension, 4743) says nothing about which one an event is. A high-confidence
+/// `use-item-at-place` kind whose params name the item stands in for the step on an NPC, under the same rule (#5772:
+/// See Ya, Scallywags!'s Remote Explosive Charge planted on each ship). None otherwise: the objectives' lines then say
+/// nothing more than before.
 fn event_use(public: &V, quest_id: f64) -> Option<(f64, Option<[f64; 3]>)> {
-	let mut steps = mechanics_entry(public, quest_id).get("steps").items();
+	let entry = mechanics_entry(public, quest_id);
+	let mut steps = entry.get("steps").items();
 	steps.sort_by(|a, b| ord(a.get("n").num() - b.get("n").num()));
 	let spent = steps.windows(2).find_map(|w| {
 		let (gather, used) = (&w[0], &w[1]);
@@ -633,7 +689,12 @@ fn event_use(public: &V, quest_id: f64) -> Option<(f64, Option<[f64; 3]>)> {
 	}
 	let uses: Vec<&V> = steps.iter().filter(|s| s.get("action").as_str() == Some("use-item")).collect();
 	let item_of = |s: &V| whole_id(&s.get("item")).or_else(|| whole_id(&s.get("item").get("id")));
-	let first = item_of(uses.iter().find(|s| s.get("target").get("type").as_str() == Some("npc"))?)?;
+	let at_place = entry.get("kinds").items().iter().any(|k| k.get("kind").as_str() == Some("use-item-at-place") && k.get("confidence").as_str() == Some("high"));
+	let explicit = if at_place { entry.get("params").items().iter().find(|p| p.get("kind").as_str() == Some("use-item-at-place")).and_then(|p| whole_id(&p.get("item"))) } else { None };
+	if uses.is_empty() {
+		return None;
+	}
+	let first = explicit.or_else(|| uses.iter().find(|s| s.get("target").get("type").as_str() == Some("npc")).and_then(|s| item_of(s)))?;
 	uses.iter().all(|s| item_of(s) == Some(first)).then_some((first, None))
 }
 
@@ -2488,6 +2549,12 @@ pub fn merge_codex(inputs: &Inputs) -> Merged {
 			let pre = forge_guide::prereqs::codex_prereqs(&q, &quest_of);
 			o.set("pre", pre.get("all"));
 			o.set("preAny", pre.get("any"));
+			// Active-in-log prerequisites (PrevQuestID < 0: offered only while held, never before taking
+			// them and never after handing them in; #6157: Chief Engineer Scooty while on Rig Wars).
+			let active_pre: Vec<V> = q.get("activePre").items().into_iter().filter(|p| p.as_num().is_some_and(|n| n > 0.0 && n != idf)).collect();
+			if !active_pre.is_empty() {
+				o.set("activePre", V::from(active_pre));
+			}
 			// The quests whose taking closes it for good (a breadcrumb's target, an exclusive quest), so Lookup's
 			// accept passes it once one is taken (#1996: The Greenwarden after Tramping Paws).
 			let closed: Vec<V> = forge_guide::prereqs::closed_by_of(&V::str(&ids), quests_in).into_iter().map(V::Num).collect();
@@ -2530,6 +2597,10 @@ pub fn merge_codex(inputs: &Inputs) -> Merged {
 					})
 					.collect();
 				o.set("bring", V::from(list));
+			}
+			let talk_before = public_talk(&inputs.mechanics_public, idf, &q);
+			if !talk_before.is_empty() {
+				o.set("talkBefore", nums(&talk_before));
 			}
 			// One Forever hands in at one talk, never in the log (quests.json `direct`: Bloodpetal Sprouts, #2686), so
 			// the hand-in guides never take it as an accept.
@@ -2597,9 +2668,21 @@ pub fn merge_codex(inputs: &Inputs) -> Merged {
 				o.set("skill", skill);
 				o.set("skillLevel", opt(int(&q.get("skillLevel")).filter(|r| *r > 0.0)));
 			}
+			// The spell it needs (Weaponsmith 9787 for 5305-5307) and spells that bar taking it (competing weapon
+			// masteries 17039-17041, #5921), from quests.json.
+			if let Some(spell) = int(&q.get("reqSpell")).filter(|s| *s > 0.0) {
+				o.set("reqSpell", spell);
+			}
+			let excl_spells: Vec<f64> = q.get("exclSpells").items().iter().filter_map(|s| int(s).filter(|n| *n > 0.0)).collect();
+			if !excl_spells.is_empty() {
+				o.set("exclSpells", nums(&excl_spells));
+			}
 			if let Some((faction, standing)) = quest_rep(&q) {
 				o.set("repFaction", faction);
 				o.set("repStanding", standing);
+			}
+			if let Some(rep) = quest_accept_rep(&q) {
+				o.set("acceptRep", rep);
 			}
 			quests.set(&ids, V::Obj(o));
 			continue;
@@ -3254,6 +3337,45 @@ mod tests {
 		assert!(codex.quests.get("4201").get("bring").is_undef(), "4201 brings an item its objectives count");
 	}
 
+	// #5836 (imp): Stormwind Rendezvous (6402) has no objectives, and its turn-in Reginald Windsor (12580) appears
+	// only after speaking to Squire Rowe (17804); the shipped public mechanics carry Rowe in `talkBefore`, while
+	// quests whose talk step targets an objective or ender NPC do not duplicate it.
+	#[test]
+	fn stormwind_rendezvous_talks_to_squire_rowe_before_turnin_from_public_mechanics_5836() {
+		let public = include_str!("../../../../../data/mechanics-public.json");
+		let quests = r#"{
+			"6402": { "id": 6402, "title": "Stormwind Rendezvous", "end": { "npc": [12580], "object": [] }, "objectives": [] },
+			"6566": { "id": 6566, "title": "What the Wind Carries", "end": { "npc": [4949], "object": [] }, "objectives": [{ "type": "event", "text": "Thrall's Tale" }] },
+			"6627": { "id": 6627, "title": "Test of Lore", "end": { "npc": [4489], "object": [] }, "objectives": [{ "type": "talk", "id": 4489, "count": 1, "text": "Braug Dimspirit" }] },
+			"5211": { "id": 5211, "title": "Defenders of Darrowshire", "end": { "npc": [11063], "object": [] }, "objectives": [{ "type": "talk", "id": 11064, "count": 15, "text": "Darrowshire Spirit" }] }
+		}"#;
+		let mut i = inputs(quests, r#"{ "quests": {} }"#);
+		i.mechanics_public = parse_json(public).unwrap();
+		let codex = merge_codex(&i);
+		let talk = codex.quests.get("6402").get("talkBefore").items();
+		assert_eq!(talk.len(), 1, "{talk:?}");
+		assert_eq!(talk[0].num(), 17804.0);
+		assert!(codex.quests.get("6566").get("talkBefore").is_undef(), "ender talk is not duplicated");
+		assert!(codex.quests.get("6627").get("talkBefore").is_undef(), "objective+ender talk is not duplicated");
+		assert!(codex.quests.get("5211").get("talkBefore").is_undef(), "objective talk is not duplicated");
+	}
+
+	// #5567 (Traxinder; #5668, #5835, #6209, #6341): The Pariah's Instructions (7067) carries Centaur Pariah's patrol
+	// note on `howAccept` (the accept goal on Maraudon's pick-up step) without repeating it in `how`.
+	#[test]
+	fn pariahs_instructions_carries_patrol_note_on_accept_5567() {
+		let public = include_str!("../../../../../data/mechanics-public.json");
+		let quests = r#"{ "7067": { "id": 7067, "title": "The Pariah's Instructions", "objectives": [] } }"#;
+		let mut i = inputs(quests, r#"{ "quests": {} }"#);
+		i.mechanics_public = parse_json(public).unwrap();
+		let codex = merge_codex(&i);
+		let q = codex.quests.get("7067");
+		let how_accept = q.get("howAccept").to_js_string();
+		let how = q.get("how").to_js_string();
+		assert!(how_accept.contains("Centaur Pariah patrols"), "howAccept={how_accept:?}");
+		assert!(!how.contains("Centaur Pariah patrols"), "how={how:?}");
+	}
+
 	// #4351's sweep: Dreadsteed of Xoroth's summoning with the Black Lodestone uses up a Soul Shard that no objective
 	// names; the shipped public mechanics' targetless `collect` step (n 50, after the server's own steps) gives the
 	// quest that need, so Lookup's steps have the shard in the bags before the ritual.
@@ -3361,6 +3483,37 @@ mod tests {
 		assert!(o.at(0).get("useItem").is_nullish(), "the vial is only collected");
 		assert!(codex.quests.get("88010").get("objectives").at(0).get("useItem").is_nullish(), "two items: neither");
 		assert!(codex.quests.get("88020").get("objectives").at(0).get("useItem").is_nullish(), "another item used: neither");
+	}
+
+	#[test]
+	fn eastsea_ship_objectives_use_charges_and_metzen_uses_a_conversation() {
+		let corrections = parse_json(include_str!("../../../../../forever-db/corrections/quests.json")).unwrap();
+		let public = include_str!("../../../../../data/mechanics-public.json");
+		let raw = Obj::new();
+		for id in ["95165", "8746", "8762"] {
+			let q = corrections.get(id).get("set");
+			q.set("id", id.parse::<f64>().unwrap());
+			if id != "95165" {
+				q.set("title", "Metzen the Reindeer");
+			}
+			raw.set(id, q);
+		}
+		let mut i = inputs("{}", public);
+		i.forever.quests = V::Obj(raw);
+		i.mechanics_public = parse_json(public).unwrap();
+		let codex = merge_codex(&i);
+		let ship = codex.quests.get("95165").get("objectives");
+		assert_eq!(ship.items().len(), 3);
+		for (i, (x, y)) in [(88.4, 25.8), (90.6, 29.5), (90.9, 39.5)].into_iter().enumerate() {
+			let goal = ship.at(i);
+			assert_eq!((goal.get("map").num(), goal.get("x").num(), goal.get("y").num()), (2548.0, x, y));
+			assert_eq!(goal.get("useItem").num(), 268505.0);
+		}
+		for id in ["8746", "8762"] {
+			let quest = codex.quests.get(id);
+			assert_eq!(quest.get("objectives").at(0).get("type").as_str(), Some("talk"));
+			assert!(quest.get("how").as_str().unwrap().contains("Smokywood Satchel"));
+		}
 	}
 
 	// #4046 (Soffish): Get the Scoop's "Plucky" Johnson is a chicken until a /beckon turns him human, and Lookup's
