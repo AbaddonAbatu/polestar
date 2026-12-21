@@ -2042,3 +2042,65 @@ fn deeprun_tram_is_only_used_when_both_city_flight_paths_are_not_available() {
 	let no_sw = out["ifToSwNoSwFp"].as_str().unwrap_or("");
 	assert!(no_sw.contains("tram"), "IF -> SW without Stormwind FP must still use the tram: {out}");
 }
+
+// #6705: a level-36 Alliance character in eastern Ashenvale (Nightsong Woods) heading to Illiyana in
+// western Ashenvale walks across the border bridge to Talrendis Point (96 yd into Azshara) and flies
+// to Astranaar instead of running 3,842 yd across Ashenvale. Before, crossV[b] -> Talrendis Point had
+// road=false so Azshara's off-road far-above multiplier (x20) made the flight slower than running.
+#[test]
+fn eastern_ashenvale_flies_via_talrendis_point_to_astranaar_instead_of_running_across_zone_6705() {
+	let out = run_real(
+		r#"
+		local N = Polestar.Nav
+		local known = { [28] = true, [64] = true } -- Astranaar, Talrendis Point
+		local target = { c = 1, map = 1440, wx = 2622, wy = 447, label = "Illiyana" }
+		local function desc(legs)
+			local out, tot = {}, 0
+			for _, leg in ipairs(legs or {}) do
+				tot = tot + (leg.seconds or 0)
+				out[#out + 1] = leg.kind .. (leg.kind == "fly" and ">" .. leg.from.id .. ">" .. leg.to.id or "")
+			end
+			return table.concat(out, ","), tot
+		end
+		-- Azshara (wy <= -3790 past the Ashenvale bridge) is far above level 36: x20 off-road, x3 on road.
+		local wd = function(_, _, y1, _, y2, road)
+			if y1 <= -3790 or y2 <= -3790 then return road and 3 or 20 end
+			return 1
+		end
+		local route, secs = desc(N.PlanRoute({
+			c = 1, map = 1440, wx = 2797.5, wy = -3390.2, target = target,
+			faction = 1, level = 36, known = known, speed = 7, walkDanger = wd,
+		}))
+		emit({ route = route, secs = secs })"#,
+	);
+	let route = out["route"].as_str().unwrap_or("");
+	assert!(route.contains("fly>64>28"), "must fly Talrendis Point -> Astranaar instead of running across Ashenvale: {out}");
+}
+
+#[test]
+fn travel_mirror_guards_secret_unit_name_and_realm() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		before: format!(
+			"{GUID}\n{}",
+			r#"
+local SECRET = {}
+local origSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) or false end
+function UnitName() return SECRET end
+function GetRealmName() return SECRET end"#
+		),
+		addons: vec![nav()],
+		login: true,
+		script: r#"
+local N = Polestar.Nav
+Polestar.CharState().flags.taxi[1] = true
+local ok = pcall(N.travel.Mirror)
+local m = PolestarFlightsDB and PolestarFlightsDB[stub.guid]
+emit({ ok = ok, mirrored = m ~= nil and m.known[1] == true })"#
+			.into(),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out, json!({ "ok": true, "mirrored": true }));
+}

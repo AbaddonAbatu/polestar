@@ -461,7 +461,7 @@ fn the_committed_traveldata_lua_has_talrendis_point_inn_and_a_bound_character_he
 			nav.era[1447] = { c = 1, top = 5341.667, bottom = 1960.417, left = -3277.083, right = -8347.916, name = "Azshara" }
 			local found
 			for _, inn in ipairs(Polestar.Nav.GetTravelData().inns) do
-				if inn.map == 1447 then found = { inn.npc, inn.names[1], inn.area or false, inn.faction or false, inn.f or false } end
+				if inn.map == 1447 then found = { inn.npc, inn.names[1], inn.area or false, inn.faction or false, inn.f or false, inn.x, inn.y } end
 			end
 			nav.faction, nav.bind = "Alliance", "Talrendis Point"
 			nav.items[6948] = 1
@@ -474,7 +474,7 @@ fn the_committed_traveldata_lua_has_talrendis_point_inn_and_a_bound_character_he
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["found"], json!([240482, "Talrendis Point", 3137, 1, "e"]), "{out}");
+	assert_eq!(out["found"], json!([240482, "Talrendis Point", 3137, 1, "l", 12.51, 77.33]), "{out}");
 	assert_eq!(out["kind"], json!("hearth"), "{out}");
 	assert_eq!(out["npc"], json!(240482), "{out}");
 }

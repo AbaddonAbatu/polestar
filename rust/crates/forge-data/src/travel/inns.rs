@@ -230,8 +230,9 @@ mod tests {
 	fn talrendis_point_s_innkeeper_berdun_cliffbrew_stands_in_azshara_with_area_3137() {
 		let zones = parse_json(r#"{"1447":{"id":1447,"name":"Azshara","areaId":16,"c":1}}"#).unwrap();
 		let frames = Frames::new(&parse_json(r#"{"1447":{"c":1,"top":5341.667,"bottom":1960.417,"left":-3277.083,"right":-8347.916}}"#).unwrap(), &zones);
-		let live: LiveFrames = Default::default();
-		let npcs = parse_json(r#"{"240482":{"id":240482,"name":"Berdun Cliffbrew","faction":"A","roles":["innkeeper","quest"],"spawns":{"1447":{"f":"e","pts":[[12.6,77.36]]}}}}"#).unwrap();
+		let azshara = parse_json(r#"{"c":1,"top":5341.667,"bottom":1960.417,"left":-3277.083,"right":-8347.916}"#).unwrap();
+		let live: LiveFrames = [(1447, Frame::of(&azshara))].into_iter().collect();
+		let npcs = parse_json(r#"{"240482":{"id":240482,"name":"Berdun Cliffbrew","faction":"A","roles":["innkeeper"],"spawns":{"1447":{"f":"l","pts":[[12.51,77.33]]}}}}"#).unwrap();
 		let areas = parse_json(
 			r#"{"build":"1.60.1.1",
 				"byId":{
@@ -244,7 +245,7 @@ mod tests {
 		.unwrap();
 		let (inns, warnings) = build_inns(&frames, &npcs, &live, &areas, &zones);
 		let got: Vec<_> = inns.iter().map(|i| (i.location.as_str(), i.area, i.npc, i.faction, i.map, i.x, i.y, i.f, i.c)).collect();
-		assert_eq!(got, [("Talrendis Point", Some(3137.0), 240482, 1, 1447, 12.6, 77.36, "e", 1.0)]);
+		assert_eq!(got, [("Talrendis Point", Some(3137.0), 240482, 1, 1447, 12.51, 77.33, "l", 1.0)]);
 		let theirs: Vec<&String> = warnings.iter().filter(|w| w.starts_with("inn Talrendis Point:")).collect();
 		assert!(theirs.is_empty(), "{theirs:?}");
 	}

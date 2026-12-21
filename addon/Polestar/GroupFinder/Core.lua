@@ -121,7 +121,11 @@ frame:SetScript("OnEvent", function(_, event, ...) ns.Dispatch(event, ...) end)
 ---------------------------------------------------------------------------
 
 function ns.InGroup()
-	return (IsInGroup and IsInGroup()) and true or false
+	return (IsInGroup and ns.Readable(IsInGroup())) and true or false
+end
+
+function ns.InInstance()
+	return (IsInInstance and ns.Readable(IsInInstance())) and true or false
 end
 
 function ns.OnTaxi()

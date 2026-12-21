@@ -9569,6 +9569,11 @@
 				"why": "Prayer to Elune, its first part (#2300): Zamael Lunthistle stands inside the Twilight camp at Firewatch Ridge, among Twilight Fire Guards, Idolaters and Geomancers (level 48-49, rank 1 in Forever's creature data) within 10 yards and Highlord Mastrogonde (level 51, rank 2) beside him; players' recordings see the Twilight guards hostile. The talk-only quest reads as soloable, but reaching him means the same camp as its second part (3378), a group of 4 (Searing Gorge 48-49). Edet, a level 48 Warlock sent there on the solo route, died beside him (the report's corpse at 29.64,26.39)."
 			},
 			{
+				"q": 81900,
+				"size": 4,
+				"why": "The Burning Beast (#6558) starts at the Weathered Etching (441061) inside the Firewatch Ridge cave. lordp reported level 47-48 elites on the way in as a level 48 Rogue. Forever's spawn data puts a level 49-50 elite Twilight Geomancer and a possible level 51 rare elite Highlord Mastrogonde spawn within 12 horizontal yards of the etching. Recommend four players for both factions, following the guide's recommendation for comparable Twilight elites elsewhere on Firewatch Ridge (Prayer to Elune, #2300)."
+			},
+			{
 				"q": 169,
 				"size": 2,
 				"why": "WANTED: Gath'Ilzogg: one elite (level 26, rank 1 in Forever's creature data) at the quest's level, which reads as soloable; a group quest (Duskwood/Redridge 24-27): he stands with his guards at Stonewatch Keep"

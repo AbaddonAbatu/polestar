@@ -92,8 +92,8 @@ emit({
 })
 `,
 	}).emitted;
-	assert.deepEqual(out.inside, { map: 1423, x: 26.6, y: 10.6, name: 'Stratholme', kind: 'dungeon', instanceMap: 329 });
-	assert.deepEqual(out.goalGroup, { kind: 'dungeon', name: 'Stratholme', map: 329, finder: true });
+	assert.deepEqual(out.inside, { map: 1423, x: 26.6, y: 10.6, name: 'Stratholme', kind: 'dungeon', instanceMap: 329, wing: 'live' });
+	assert.deepEqual(out.goalGroup, { kind: 'dungeon', name: 'Stratholme', map: 329, finder: true, wing: 'live' });
 	assert.equal(out.map, 1423);
 	assert.equal(out.x, 26.6);
 	assert.equal(out.y, 10.6);

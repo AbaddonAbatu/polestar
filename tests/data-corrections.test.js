@@ -611,6 +611,15 @@ test('The Ancient Egg lies in The Hinterlands, where players loot it, not on Ara
 	assert.deepEqual(corrections.objects[175889].set.spawns, { 1425: { f: 'e', pts: [[57.48, 86.69]] } });
 });
 
+// tehgather3r (#6843): Yuka Screwspigot and Kibler stand together at Flame Crest in Burning Steppes. Their world points
+// also lie inside Badlands' map frame (4.9,94.7 and 4.7,94.6), and with one point on each map the Badlands copy came
+// first, so the Blackrock Depths and Blackrock Spire pick-up guides named Badlands. The
+// report's client placed the player 2 yd from Yuka in Burning Steppes (map 1428 at 66.02,22.05).
+test('Yuka Screwspigot and Kibler stand at Flame Crest in Burning Steppes, not on Badlands\' map (#6843)', () => {
+	assert.deepEqual(corrections.npcs[9544]?.set?.spawns, { 1428: { f: 'e', pts: [[66.06, 21.95]] } }, 'Yuka Screwspigot: Ribbly Screwspigot');
+	assert.deepEqual(corrections.npcs[10260]?.set?.spawns, { 1428: { f: 'e', pts: [[65.89, 21.92]] } }, "Kibler: Kibler's Exotic Pets, En-Ay-Es-Tee-Why");
+});
+
 // #1992, #2007: Archmage Tervosh and Lady Jaina Proudmoore show at Sentry Point and North Point Tower only to players on
 // The Missing Diplomat; the corrections had made those spots their spawns, so the Maraudon pick-up guide sent everyone to
 // North Point Tower for Shadowshard Fragments. Their spawns are Theramore's tower; the chain's steps keep their own spots.
@@ -687,6 +696,15 @@ test('Ancient Equine Spirit waits for Exorcising Terrordale as well as Collectio
 	const set = (corrections.quests[7643] || {}).set || {};
 	const { all, any } = blockingPrereqs({ id: 7643, start: { npc: [928] }, preAny: [7642], ...set });
 	assert.deepEqual({ all, any }, { all: [7640, 7642], any: [] });
+});
+
+// #6690, #5184: The Work of Grimand Elmore (7641) opens right after Lord Grayson Shadowbreaker (7638/7670) in
+// parallel with Emphasis on Sacrifice (7637), not after Exorcising Terrordale (7640); listing 7640 as its
+// prerequisite caused the engine to mark Exorcising Terrordale as closed once 7641 was taken or completed.
+test('The Work of Grimand Elmore waits for Lord Grayson Shadowbreaker, not Exorcising Terrordale (#6690)', () => {
+	const set = (corrections.quests[7641] || {}).set || {};
+	const { all, any } = blockingPrereqs({ id: 7641, start: { npc: [928] }, preAny: [7640], ...set });
+	assert.deepEqual({ all, any }, { all: [], any: [7638, 7670] });
 });
 
 // Ataxia (#2337): Nerlokh offers Khan Jehn only once his Valley of Bones chain is done, ending with Checking Things Out
@@ -1524,6 +1542,25 @@ test('A Wee Bit O\' Necromancy (84330) chains from Oi! (84318) and explains spaw
 	assert.deepEqual(corrections.quests[84330].set.preAny, [84319]);
 });
 
+// #6724: Orthas's Paladin chain continues from A Wee Bit O' Necromancy (84330) into Send Me On Me Way (84414) and
+// A Thane's Gratitude (84332), and uses Orthas' Favorite Gold Tooth (227687) to summon Orthas across 84318/84319/84330.
+test("Orthas's Paladin chain links 84414 and 84332 to 84318 and records Gold Tooth summons (#6724)", () => {
+	assert.deepEqual(corrections.quests[84414].set.preAny, [84330]);
+	assert.equal(corrections.quests[84414].set.classes, 2);
+	assert.deepEqual(corrections.quests[84332].set.preAny, [84414]);
+	assert.equal(corrections.quests[84332].set.classes, 2);
+	const mp = require('../data/mechanics-public.json').quests;
+	for (const qid of [84318, 84319, 84330]) {
+		assert.ok(
+			mp[qid].params.some((p) => p.kind === 'summon-by-item' && p.item === 227687 && p.npc === 228619),
+			`quest ${qid} declares Orthas' Favorite Gold Tooth (227687) summon`
+		);
+	}
+	assert.ok(mp[84318].steps.some((s) => s.action === 'use-item' && s.item === 227687));
+	assert.ok(mp[84319].steps.some((s) => s.action === 'use-item' && s.item === 227687));
+	assert.ok(mp[84414].steps.some((s) => s.action === 'interact' && s.target.id === 462236));
+});
+
 // #5567 (Traxinder; #5668, #5835, #6209, #6341): Centaur Pariah (13717) patrols the road south of Mannoroc Coven in
 // southern Desolace (around 42,84 to 52,87, spawn 50.4,86.6, median 46.7,86.7); players arriving at one end think he
 // is missing, so The Pariah's Instructions (7067) carries an accept patrol note on his step.
@@ -1575,6 +1612,12 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
 
+test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () => {
+	const guide = fs.readFileSync(path.join(__dirname, '../guides/forever/50-60/mount-hyjal.guide'), 'utf8');
+	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
+	assert.deepEqual(corrections.npcs[263757]?.addSpawns[2482], { f: 'l', pts: [[49.32, 77.1]] });
+});
+
 // #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
 // it must not be forced into the general Alliance Tanaris leveling route.
 test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
@@ -1584,4 +1627,57 @@ test('Challenge of the Desert Wolf (95753) is skipped rather than included in ro
 	assert.ok(skipped, '95753 added to overrides.skip');
 	assert.equal(skipped.faction, 'Alliance');
 	assert.equal(skipped.issue, '#6560');
+});
+
+// #6782 (zingerlockdown): Enchanting's Buy Crystal Vial (8925) nearest goal in Undercity led to Daniel Bartlett (4561),
+// whose 56 trusted merchant windows in data/codex/recorded.json never list item 8925.
+test('Daniel Bartlett (4561) does not sell Crystal Vial (8925) (#6782)', () => {
+	assert.ok(corrections.items[8925].removeVendors.includes(4561), '4561 removed from 8925 vendors');
+});
+
+// #5709 (Sagar): Screecher Spirits (3520) requires killing Vale Screechers (5307) or Rogue Vale Screechers (5308)
+// and using Yeh'kinya's Bramble on their corpse to summon Screecher Spirit (8612).
+test('Screecher Spirits (3520) ties Vale Screecher (5307) and Rogue Vale Screecher (5308) to Screecher Spirit (8612) via raises (#5709)', () => {
+	const m = require('../data/mechanics-public.json').quests[3520];
+	assert.ok(m && Array.isArray(m.steps), '3520 mechanics steps present');
+	const raisers = m.steps
+		.filter((s) => s.action === 'kill' && s.raises?.type === 'npc' && s.raises?.id === 8612)
+		.map((s) => s.target?.id)
+		.sort((a, b) => a - b);
+	assert.deepEqual(raisers, [5307, 5308]);
+});
+
+// #6722: Winter Frontier Fishery (Horde 91610 at Kurll in Valormok, Alliance twin 89228 at Berdun Cliffbrew in
+// Talrendis Point) requires Apprentice Fishing (skill 356, rank 1); without this gate, QuestDB and Lookup offered
+// both quests to characters who had not learned Fishing.
+test('Winter Frontier Fishery (91610 Horde, 89228 Alliance) requires Fishing (356, rank 1) (#6722)', () => {
+	const { mergeCodex } = require('../tools/lib/codex/build');
+	for (const id of [91610, 89228]) {
+		const set = corrections.quests[id]?.set;
+		assert.ok(set, `quest ${id} correction present`);
+		assert.equal(set.skill, 356);
+		assert.equal(set.skillLevel, 1);
+		const built = mergeCodex({ forever: { quests: { [id]: { id, title: 'Winter Frontier Fishery', ...set } } } }).quests[id];
+		assert.equal(built.skill, 356);
+		assert.equal(built.skillLevel, 1);
+	}
+});
+
+// #6835: Special Deliveries (Alliance 100362 at Marcy Baker 256390 in Redridge, Horde 100363 at Dokimi 256386
+// in The Barrens) was missing from quests.json, so Turn in finished quests listed it under unknown turn-in locations.
+test('Special Deliveries (100362 Alliance, 100363 Horde) records its giver, hand-in NPC and zone (#6835)', () => {
+	assert.equal(corrections.quests[100362]?.set?.title, 'Special Deliveries');
+	assert.deepEqual(corrections.quests[100362]?.set?.start?.npc, [256390]);
+	assert.deepEqual(corrections.quests[100362]?.set?.end?.npc, [256390]);
+	assert.equal(corrections.quests[100362]?.set?.zone, 1433);
+	assert.equal(corrections.quests[100363]?.set?.title, 'Special Deliveries');
+	assert.deepEqual(corrections.quests[100363]?.set?.start?.npc, [256386]);
+	assert.deepEqual(corrections.quests[100363]?.set?.end?.npc, [256386]);
+	assert.equal(corrections.quests[100363]?.set?.zone, 1413);
+});
+
+// #6867: Great Goretusk (547) is level 16-17 in Forever (Skinning 60-70), not level 15.
+test('Great Goretusk (547) is level 16-17 so Skinning 1-75 does not send players at skill 50 (#6867)', () => {
+	assert.equal(corrections.npcs[547]?.set?.level, 16);
+	assert.equal(corrections.npcs[547]?.set?.levelMax, 17);
 });

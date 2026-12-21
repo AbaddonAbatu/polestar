@@ -1171,9 +1171,10 @@ function Dungeons.PickupPlan(key, offer)
 						if not inLog(r.id) and not startable(r, pre, from, p)
 							and not (preDone(r) and Dungeons.DropPoint(key, r, from, r)) then ok = false end
 						-- One done inside an instance (another dungeon's boss, its
-						-- drops) is no pick-up: Kirtonos the Herald before
-						-- Menethil's Gift.
-						if not inLog(r.id) and insideOnly(r) then ok = false end
+						-- drops, or a quest on another dungeon's own page such as
+						-- Shadowfang Keep's The Horn of Xelthos before Scarlet
+						-- Monastery's The Eye of Bhossca, #6704) is no pick-up.
+						if (not inLog(r.id) and insideOnly(r)) or (not onPage[r.id] and Dungeons.OnOtherPage and Dungeons.OnOtherPage(key, r.id)) then ok = false end
 						pre[#pre + 1] = r
 					end
 				end
@@ -1239,6 +1240,7 @@ function Dungeons.PickupPlan(key, offer)
 	end
 	for _, t in ipairs(plan.take) do addWings(t.quest) end
 	for _, pq in ipairs(plan.carried) do addWings(pq) end
+	plan.wings = wings -- the run can span several wings or start at a different, unlocked door
 	if wings then plan.dungeon.entrance = Dungeons.EntranceFor(key, wings, true) or plan.dungeon.entrance end
 	-- A quest in the log whose items come from objects at its giver, missing
 	-- from the bags, still takes the guide to that giver (#4042: Blueleaf
@@ -3303,7 +3305,7 @@ function Dungeons.PickupGuide(key)
 		local enemy = Dungeons.EnemyEntrance and Dungeons.EnemyEntrance(key)
 		if enemy then table.insert(notes, 1, enemy) end
 		-- `run`: out of the dungeon before the run is over, the way leads back in (Dungeons.Run.BackIn, #4869).
-		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, z = type(e.z) == "number" and e.z or nil, entrance = true, run = key }
+		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, z = type(e.z) == "number" and e.z or nil, entrance = true, run = key, wing = plan.wings }
 	end
 	if #notes > 0 then last.note = table.concat(notes, " ") end
 	-- The hand-in half (Dungeons/Handin.lua) is built after the run, from the

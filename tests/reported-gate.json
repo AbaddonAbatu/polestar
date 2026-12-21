@@ -1,6 +1,9 @@
 {
 	"about": "The reported-problems gate (npm run test:reported, tools/reported-gate.js): every player-reported problem that was fixed (closed, or labelled fix-merged, with the confirmed label) and the tests that fail if it comes back. The gate runs these tests with the whole of tests/guides-reported-*.test.js, the judge's player-report seeds (forge judge seed-tests) and the danger-at-the-spot gate (#1575). A fix for a report adds its issue here with the test that pins it; a report with nothing left to check says why (uncheckable). tests/reported-gate.test.js checks that every test named here exists. seedDrift: the judge's seeds that still assert an earlier form of a guides-reported case that has changed since and passes; the gate lists them and fails only on other seeds, until each is brought up to its case.",
 	"issues": {
+		"5340": { "tests": [
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/engine-alt-start.rs", "test": "a_shared_stormwind_quest_does_not_send_a_gnome_to_zephras_isle_5340" }
+		] },
 		"5655": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/engine-upgrade.rs", "test": "an_upgrade_keeps_a_carried_hand_in_when_one_step_splits_into_faction_alternatives" }
 		] },
@@ -1675,6 +1678,9 @@
 		"2300": { "tests": [
 			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "#2300: Searing Gorge (Alliance): Prayer to Elune waits for a group, among the Twilight camp's elites" }
 		] },
+		"6558": { "tests": [
+			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "#6558: The Burning Beast waits for a group, its Weathered Etching inside the Firewatch Ridge cave among elites" }
+		] },
 		"2311": { "tests": [
 			{ "node": "tests/guides-reported-professions-class.test.js", "test": "#2311: a complete that leads its step has a place for the arrow" }
 		] },
@@ -2288,12 +2294,27 @@
 		"6342": { "tests": [
 			{"node": "tests/data-corrections.test.js", "test": "Warlord's Command starts from the orders Warlord Goretooth hands over, opened from the bags (#5342)"}
 		] },
+		"6475": { "tests": [
+			{ "cargo": "forge-writer", "target": "guide_fixes", "file": "rust/crates/forge-writer/tests/guide_fixes.rs", "test": "searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475" }
+		] },
 		"6497": { "tests": [
 			{"node": "tests/guides-reported-alliance-1-30.test.js", "test": "Ashenvale (#6497): data/places.json pins Alliance Ruuzel (1009.1) to the northern Zoram Strand islet"}
+		] },
+		"6517": { "tests": [
+			{ "cargo": "forge-writer", "target": "guide_fixes", "file": "rust/crates/forge-writer/tests/guide_fixes.rs", "test": "supplies_and_studies_is_done_in_the_dustbowl_6517" },
+			{ "node": "tests/guides-reported-horde-30-60.test.js", "test": "Badlands (#6517): data/places.json and data/guide-fixes.json send Supplies and Studies (97663) to the Dustbowl" }
 		] },
 		"6631": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/dungeons-pickup.rs", "test": "a_follow_up_is_handed_in_only_with_items_beyond_those_the_trip_s_turn_ins_take_6631_blackmaw_pouches" },
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/dungeons-pickup.rs", "test": "a_follow_up_that_hands_over_its_own_item_leaves_the_bags_one_for_the_next_6631" }
+		] },
+		"6706": { "tests": [
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/class-skip.rs", "test": "skipping_a_way_choice_offers_undo_instead_of_guide_complete_and_names_the_way_6706" },
+			{ "node": "tests/engine-way.test.js", "test": "skipping the way choice and finishing the last shared step keeps the guide open as SkippedOut (#6706)" }
+		] },
+		"6748": { "tests": [
+			{ "cargo": "forge-writer", "target": "guide_fixes", "file": "rust/crates/forge-writer/tests/guide_fixes.rs", "test": "black_shield_venom_sacs_loop_over_the_lurker_camps_6748" },
+			{ "node": "tests/guides-reported-horde-30-60.test.js", "test": "Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall" }
 		] }
 	},
 	"seedDrift": {

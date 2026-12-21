@@ -647,6 +647,14 @@ test('Horde 40-50/05: the Slag Pit plans come with the gorge sweep and go back o
 });
 
 
+test('Horde 40-50/05: suggest a Booty Bay bind before the three captains (#4456)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/40-50/05-the-hinterlands' && f.at.quest === 608 && f.at.goal === 'accept' && f.tip);
+	assert.ok(fix, 'offer the shortcut when picking up the quest');
+	assert.match(fix.tip, /Whiskey Slim and Crank Fizzlebub.*inn/, 'keep the inn directions');
+	assert.match(fix.tip, /Hearthstone is ready.*consider setting your home here.*swim back.*three captains/i);
+});
+
 test('Horde 40-50/05 and 06: Stranglethorn finale runs on 05-the-hinterlands, and 06-azshara flies straight Orgrimmar -> Thunder Bluff -> Feralas (Routes v2)', { skip }, () => {
 	const hin = goals(H40('05-the-hinterlands'));
 	const nimboya = at(hin, 'turnin 2932', is('turnin', 2932));
@@ -1295,15 +1303,13 @@ test('forever/horde/50-60/03-winterspring.guide: no Everlook bind, Orgrimmar sta
 
 // Horde 50-60 audit (0.4.0), travel sweep: after the Plaguelands loop the guide flew Light's Hope Chapel -> the Undercity
 // and took the zeppelin to Orgrimmar. With the Orgrimmar bind from the Azshara guide kept (no chapel bind), the
-// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less for every class but Mage. A Mage
-// teleports to Orgrimmar anyway and would lose the chapel's two hearths, so only Mages bind at the chapel.
-test('forever/horde/50-60/05-eastern-plaguelands.guide: only Mages bind at Light\'s Hope, the rest hearth to Orgrimmar after Carlin', { skip }, () => {
+// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less. Earlier revisions bound Mages at
+// Light's Hope Chapel, but Jessica Chambers (16256) is absent in Forever (0 sightings/binds across recordings, #6925),
+// so nobody binds at the chapel.
+test('forever/horde/50-60/05-eastern-plaguelands.guide: nobody binds at Light\'s Hope (no innkeeper, #6925) and the rest hearth to Orgrimmar after Carlin', { skip }, () => {
 	const list = goals('forever/horde/50-60/05-eastern-plaguelands.guide');
 	const binds = list.filter(({ goal }) => goal.t === 'sethome');
-	assert.equal(binds.length, 1, 'one bind line');
-	assert.equal(binds[0].goal.location, "Light's Hope Chapel");
-	for (const cls of ['WARRIOR', 'DRUID', 'PALADIN', 'ROGUE']) assert.ok(!forClass(cls)(binds[0]), `no chapel bind for ${cls}`);
-	assert.ok(forClass('MAGE')(binds[0]), 'Mages bind at the chapel');
+	assert.equal(binds.length, 0, 'no Light\'s Hope Chapel bind in Horde EPL (#6925)');
 	const carlin = at(list, 'turnin 5211', is('turnin', 5211));
 	const flight = list.findIndex((e, i) => i > carlin && e.goal.t === 'fly');
 	assert.ok(['Bloodvenom Post', 'Thunder Bluff'].includes(list[flight].goal.location), 'the next flight leaves from Orgrimmar');
@@ -3918,4 +3924,96 @@ describe('Horde 30-60 route flow audit', () => {
 		assert.ok(at(sil, 'turnin 3913', is('turnin', 3913)) < at(sil, 'turnin 4496', is('turnin', 4496)), 'Gaeriyan (3913->3914) handed in right at the graveyard before Gadgetzan');
 		assert.equal(sil[at(sil, 'accept 8318', is('accept', 8318))].s, sil[at(sil, 'accept 8304', is('accept', 8304))].s, '8318 and 8304 taken together on first Cenarion Hold stop');
 	});
+});
+
+// #6517 (BigEasy, 0.5.0 Beta): Supplies and Studies (97663) pointed at the Dustbelcher camp in the east of the
+// Badlands (62.0,70.2), which has the ogres but neither Etched Stone. The quest asks for ogres in the Dustbowl,
+// where both stones stand beside the ogre camp (data/recorded/quests.json: 30.21,58.25, 31.68,60.9, 28.85,60.4).
+test('Badlands (#6517): data/places.json and data/guide-fixes.json send Supplies and Studies (97663) to the Dustbowl', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 1);
+	assert.ok(place && place.at, 'the place record exists');
+	assert.equal(place.at.map, 1418);
+	assert.ok(place.at.x >= 28 && place.at.x <= 32 && place.at.y >= 56 && place.at.y <= 61, `in the Dustbowl (${place.at.x},${place.at.y})`);
+	assert.equal(place.issue, 6517);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
+	assert.match((tip && tip.tip) || '', /Dustbowl.*Etched Stones/);
+});
+
+// #6725 (bron) & #6719: Horde Hinterlands Skulk Rock crates also spawn inside the cave, and Wildkin Muisek clarifies
+// that pre-collected Long Elegant Feathers (4589) drop from Razorbeak Gryphons/Skylords (not ground feathers).
+test('Horde Hinterlands (#6725, #6719): Skulk Rock notes the cave crates and Wildkin Muisek names gryphons for Long Elegant Feathers', () => {
+	const g = goals('forever/horde/40-50/05-the-hinterlands.guide');
+	const skulk = g[at(g, 'collect 8684 (77.1)', (x) => x.t === 'collect' && x.quest === 77)];
+	assert.match([skulk.step.tip, skulk.step.note].flat().filter(Boolean).join(' '), /inside the cave/i);
+	const wildkin = g[at(g, 'collect 4589 (Long Elegant Feather)', (x) => x.t === 'collect' && x.item === 4589)];
+	assert.match([wildkin.step.tip, wildkin.step.note].flat().filter(Boolean).join(' '), /Razorbeak Gryphons.*ignore the feathers on the ground/i);
+});
+
+// #6695: Krom'Grul's Dreadmaul Rock tunnels can be entered from either the north-east (82.7, 38.9) or south-west (75.5, 48.0) mouth.
+test("Horde Burning Steppes (#6695): Krom'Grul tip mentions both Dreadmaul Rock cave mouths", () => {
+	const g = goals('forever/horde/50-60/04-azshara.guide');
+	const kg = g[at(g, 'collect 11058 (3822)', (x) => x.t === 'collect' && x.quest === 3822)];
+	const tip = [kg.step.tip, kg.step.note].flat().filter(Boolean).join(' ');
+	assert.match(tip, /82\.7,\s*38\.9/);
+	assert.match(tip, /75\.5,\s*48\.0/);
+});
+
+// #6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 stood on Velarok Windblade's hand-in of Forging the Shaft (3443)
+// with Velarok gone. Another player's hand-in of Set Them Ablaze! (3463) at Squire Maltrake removes him for a
+// few minutes (the ForeverTDB's hand-in script), so each step that brings the player back to him with a
+// hand-in says so: 3442 and 3443 on both sides' first visit, 3452 on the second.
+test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can be away for a few minutes (#6633)", () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const quest of [3442, 3443, 3452]) {
+		const rec = fixes.find((f) => f.id === `6633-velarok-away-${quest}`);
+		assert.ok(rec, `a tip record for Velarok's hand-in of ${quest}`);
+		assert.deepEqual(rec.at, { quest, goal: 'turnin' }, `${quest}: anchored on the hand-in, in every guide of both sides`);
+		assert.equal(rec.faction, undefined, `${quest}: both factions`);
+		assert.match(rec.tip, /Velarok/);
+		assert.match(rec.tip, /few minutes/);
+		assert.doesNotMatch(rec.tip, /\d/, `${quest}: no timer in the tip`);
+		assert.equal(rec.issue, 6633);
+		assert.ok(rec.source.some((s) => s.kind === 'tdb'), `${quest}: sourced from the ForeverTDB`);
+	}
+	// The records set the step's tip, so none of these steps may already carry one in the written guides
+	// unless it is this one.
+	for (const [file, quests] of [
+		['forever/horde/40-50/05-the-hinterlands.guide', [3442, 3443]],
+		['forever/alliance/40-50/06-searing-gorge.guide', [3442, 3443, 3452]],
+		['forever/horde/50-60/04-azshara.guide', [3452]],
+	]) {
+		const steps = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8').split(/\n(?=step )/);
+		for (const quest of quests) {
+			const step = steps.find((s) => new RegExp(`^  turnin ${quest}\\b`, 'm').test(s));
+			assert.ok(step, `${file}: a step hands in ${quest}`);
+			const tips = step.split('\n').filter((l) => /^  tip /.test(l));
+			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
+		}
+	}
+});
+
+test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {
+	for (const file of ['forever/alliance/30-40/02-desolace.guide', 'forever/horde/30-40/04-dustwallow-marsh.guide']) {
+		const src = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8');
+		const line = src.split('\n').find((l) => /^\s*talk 4700 quest 5561\.1\b/.test(l));
+		assert.ok(line, `${file}: has talk 4700 quest 5561.1`);
+		assert.match(line, /talk to each tamed kodo/i, `${file}: explains talking to each tamed kodo at Smeed's camp`);
+	}
+});
+
+// #6748 (jvlar, 0.5.0.3 Beta): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider
+// (4413) by Brackenwall, which has two spawns in the zone, and the player found nothing to kill there. Every Darkfang
+// kind drops the sacs; the loop now also passes the two nearest Darkfang Lurker camps in the same woods, where players
+// looted them (data/recorded/quests.json: 40.9,18.71 and 43.67,22.46), and the tip names the Lurkers too.
+test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 1322 && p.objective === 1 && p.issue === 6748);
+	assert.ok(place && place.path, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.equal(place.path.map, 1445);
+	assert.ok(place.path.points.length >= 3, 'more than the one Darkfang Spider spot');
+	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
+	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
 });

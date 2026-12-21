@@ -481,6 +481,7 @@ local readable = ns.Compat.Readable
 Client.HEARTHSTONE = 6948
 Client.QUALITY_POOR = 0
 Client.QUALITY_COMMON = 1
+Client.QUALITY_UNCOMMON = 2
 Client.CLASS_QUEST = 12 -- Enum.ItemClass.Questitem
 Client.CLASS_PROJECTILE = 6 -- Enum.ItemClass.Projectile
 Client.RANGED_SLOT = 18
@@ -517,17 +518,25 @@ end
 function Client.SlotQuest(bag, slot)
 	local C = C_Container
 	local info = C and C.GetContainerItemQuestInfo and C.GetContainerItemQuestInfo(bag, slot)
-	return info ~= nil and (info.isQuestItem == true or (info.questID or 0) > 0)
+	if not info then return false end
+	local quest = readable(info.isQuestItem)
+	local q = readable(info.questID)
+	return quest == true or (type(q) == "number" and q > 0)
 end
 
 -- The quest the slot's item begins, while that quest is not in the log
 -- (QuestInfoFields.questID and isActive); nil otherwise or on a client without
--- C_Container.GetContainerItemQuestInfo.
+-- C_Container.GetContainerItemQuestInfo. The second value is true when the client said in the clear that the item
+-- begins no quest (an answer with no quest id, or 0): not for a secret value, no answer, or one that says the
+-- quest is active (or does not say whether it is).
 function Client.SlotStartsQuest(bag, slot)
 	local C = C_Container
 	local info = C and C.GetContainerItemQuestInfo and C.GetContainerItemQuestInfo(bag, slot)
-	local q = info and readable(info.questID)
-	if type(q) ~= "number" or q <= 0 or info.isActive == true then return nil end
+	if type(info) ~= "table" or ns.Compat.IsSecret(info) then return nil end
+	local raw, rawActive = info.questID, info.isActive
+	local q, active = readable(raw), readable(rawActive)
+	if (raw ~= nil and q == nil) or (rawActive ~= nil and active == nil) or active == true then return nil end
+	if type(q) ~= "number" or q <= 0 then return nil, q == nil or (type(q) == "number" and q <= 0) end
 	return q
 end
 
@@ -643,8 +652,29 @@ function Client.ItemUsable(itemID)
 	return true
 end
 
+function Client.ItemSpellSupported()
+	return (C_Item and type(C_Item.GetItemSpell) == "function") or type(GetItemSpell) == "function"
+end
+
 function Client.ItemSpell(itemID)
 	if C_Item and C_Item.GetItemSpell then return C_Item.GetItemSpell(itemID) end
+	if GetItemSpell then return GetItemSpell(itemID) end
+	return nil
+end
+
+function Client.ItemInfoLoaded(itemID)
+	if not itemID then return false end
+	if C_Item and C_Item.IsItemDataCachedByID then return C_Item.IsItemDataCachedByID(itemID) == true end
+	if C_Item and C_Item.GetItemInfo then return C_Item.GetItemInfo(itemID) ~= nil end
+	if GetItemInfo then return GetItemInfo(itemID) ~= nil end
+	return false
+end
+
+function Client.ItemQuality(itemID)
+	if not itemID then return nil end
+	if C_Item and C_Item.GetItemQualityByID then return C_Item.GetItemQualityByID(itemID) end
+	if C_Item and C_Item.GetItemInfo then return (select(3, C_Item.GetItemInfo(itemID))) end
+	if GetItemInfo then return (select(3, GetItemInfo(itemID))) end
 	return nil
 end
 
