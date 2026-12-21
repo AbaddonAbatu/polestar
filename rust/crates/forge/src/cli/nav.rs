@@ -577,6 +577,7 @@ fn hubs_layer(args: &[String]) -> Result<(), Fail> {
 	let to_json = |v: &forge_guide::js::V| -> Result<serde_json::Value, String> { serde_json::from_str(&forge_guide::js::stringify(v, None)).map_err(|e| e.to_string()) };
 	let mut spawns = to_json(&forge_data::cmangos::load_spawn_heights(&sources, false)?.npc)?;
 	let mut templates = to_json(&forge_data::cmangos::load_creature_templates(&sources)?)?;
+	let moves_doc: serde_json::Value = serde_json::from_str(&forge_data::cmangos::load_moves(&sources)?).map_err(|e| format!("moves.3.json: {e}"))?;
 	let data = root.join("data/forever");
 	let read =
 		|f: &str| -> Result<serde_json::Value, String> { serde_json::from_slice(&std::fs::read(data.join(f)).map_err(|e| format!("{}: {e}", data.join(f).display()))?).map_err(|e| e.to_string()) };
@@ -602,6 +603,7 @@ fn hubs_layer(args: &[String]) -> Result<(), Fail> {
 	let out = forge_nav::hubs::build_hubs(&forge_nav::hubs::HubsIn {
 		spawns: &spawns,
 		templates: &templates,
+		moves: moves_doc.get("npc"),
 		faction_templates: &factions,
 		area_table: &areas,
 		area_at: &area_at,
