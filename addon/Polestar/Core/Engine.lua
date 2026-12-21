@@ -5186,9 +5186,9 @@ local function posOf(goal)
 	return goal.map, goal.x, goal.y, goal.f, nil, goal.z
 end
 
-local function altTripOf(goal)
+function Own.altTripOf(goal)
 	local shop = Own.recipeVendor(goal)
-	if shop then return altTripOf(shop) end
+	if shop then return Own.altTripOf(shop) end
 	if not goal.candidates then return nil end
 	local pk = picks[goal]
 	local c = pk and pk.list[pk.i]
@@ -9243,7 +9243,7 @@ local function waypointOf(g, goal, at, s, held)
 			or walk and (Own.rides() and L["Ride to %s"] or L["Walk to %s"]):format(subject) or (goalText(goal, verb, subject, detail, kind)),
 		stepIndex = s, goalIndex = g, kind = goal.t, quest = goal.quest,
 		r = goal.r or DEFAULT_RADIUS, area = area,
-		altTrip = (not at and not taken and altTripOf(goal)) or nil,
+		altTrip = (not at and not taken and Own.altTripOf(goal)) or nil,
 		placeGoal = (at ~= nil or (goal.t == "goto" and goal.area ~= nil)) or nil,
 		search = area and (goal.spread or exact) or nil,
 		spots = many and goal.spots or nil, spot = many and Spots.index(goal) or nil, exact = many and exact or nil,
