@@ -1071,7 +1071,7 @@ test("#289: a quest item picked up from objects is collected at one of the objec
 			if (!item || !item.questItem || !item.drops) continue;
 			const objects = Object.keys(item.drops.object || {});
 			if (!objects.length || Object.keys(item.drops.npc || {}).length) continue;
-			const pts = objects.flatMap((id) => refData().spawns('object', Number(id)).filter((s) => s.map === goal.map).flatMap((s) => s.pts.map((p) => point(s.map, p[0], p[1], s.f))));
+			const pts = objects.flatMap((id) => refData().spawns('object', Number(id)).filter((s) => s.map === goal.map).flatMap((s) => [...s.pts, ...s.more].map((p) => point(s.map, p[0], p[1], s.f))));
 			if (!pts.length) continue;
 			const near = Math.min(...[goal, ...(goal.spots || [])].flatMap((g) => {
 				const q = point(goal.map, g.x, g.y, goal.f || 'l');

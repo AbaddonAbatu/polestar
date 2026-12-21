@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const readGuide = (rel) => fs.readFileSync(path.join(ROOT, 'guides/forever/horde', rel), 'utf8');
 
-test('Horde 30-40/01-hillsbrad-foothills: adds 98094/98095, 533, 556, 1361, pins 552.1/556.1/671.1, orders 671 before 97539', () => {
+test('Horde 30-40/01-hillsbrad-foothills: adds 98094/98095, 533, 556, 1361, pins 552.1/556.1, orders 671 before 97539', () => {
 	const g01 = readGuide('30-40/01-hillsbrad-foothills.guide');
 	assert.match(g01, /\baccept 98094\b/);
 	assert.match(g01, /\baccept 98095\b/);
@@ -18,7 +18,7 @@ test('Horde 30-40/01-hillsbrad-foothills: adds 98094/98095, 533, 556, 1361, pins
 	assert.match(g01, /\baccept 1361\b/);
 	assert.match(g01, /goto 45\.3,33\.6 map 1424[\s\S]*?collect 3708 quest 552\.1 npc 2248/);
 	assert.match(g01, /goto 14\.2,88\.4 map 1416[\s\S]*?collect 3714 quest 556\.1 npc 2271/);
-	assert.match(g01, /goto 29\.1,28\.4 map 1417[\s\S]*?collect 4495 quest 671\.1 npc 2586/);
+	assert.match(g01, /Careful:.*Singer.*\n  collect 4495 quest 671\.1 npc 2586/);
 	assert.match(g01, /collect 4512 quest 672[\s\S]*?collect 278225 quest 97539/);
 	assert.ok(g01.indexOf('turnin 97539') < g01.indexOf('collect 4495 quest 671.1'), 'southern Highland Striders & Plains Creepers loop completes before west Northfold Manor loop');
 	assert.match(g01, /\bturnin 671\b/);
@@ -58,10 +58,10 @@ test('Horde 30-40/04-dustwallow-marsh: handles deferred Flats/Desolace II with s
 	assert.match(g04, /\bturnin 1112\b/);
 	assert.match(g04, /\bturnin 1114\b/);
 	assert.match(g04, /\baccept 1115\b/);
-	assert.match(g04, /goto 56\.2,20\.8 map 1445[\s\S]*?collect 5847 quest 1177\.1 npc 4358/);
+	assert.match(g04, /Careful:.*Burgle Eye.*\n  collect 5847 quest 1177\.1 npc 4358/);
 	assert.match(g04, /goto 42\.72,13\.85 map 1445[\s\S]*?collect 5959 quest 1322\.1 npc 4413/);
 	assert.match(g04, /goto 42\.12,26\.03 map 1445[\s\S]*?kill 4834 quest 1201\.1/);
-	assert.match(g04, /goto 34\.4,25\.6 map 1445[\s\S]*?collect 5884 quest 1206\.1 npc 4376/);
+	assert.match(g04, /Careful:.*Darkmist Widow.*\n  collect 5884 quest 1206\.1 npc 4376/);
 	assert.match(g04, /collect 5882 quest 1202\.1 @71\.8,51\.2 map 1445/);
 	assert.match(g04, /\baccept 1270\b/);
 	assert.match(g04, /\bturnin 1276\b/);
@@ -91,7 +91,7 @@ test('Horde 30-40/05-arathi-highlands and 06-badlands: Gromgol/Swamp opener, 111
 	assert.match(g40, /\baccept 1116\b/, '40-50/01-stranglethorn-vale accepts and completes 1116 in Swamp of Sorrows');
 	assert.match(g42, /\bturnin 1116\b/, '40-50/02-feralas turns in 1116 at Booty Bay');
 	assert.match(g05, /collect 3689 quest 544\.2 @19\.4,91\.0 map 1416/);
-	assert.match(g05, /goto 17\.5,88\.7 map 1417[\s\S]*?collect 4492 quest 666\.1/);
+	assert.match(g05, /Careful:.*Prince Nazjak.*\n  collect 4492 quest 666\.1/);
 	assert.match(g05, /collect 213526 "Hybrid Haunch" quest 79677\.1 .* optional/);
 	assert.match(g05, /collect 213527 "Smuggler's Spice Blend" quest 79677\.2 @21\.28,83\.98 map 1417 optional/);
 	assert.match(g06, /\bturnin 1418\b/);

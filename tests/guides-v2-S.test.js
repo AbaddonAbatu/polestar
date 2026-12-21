@@ -70,7 +70,7 @@ test('Band S: Mount Hyjal runs Malorne\'s Retreat (92064) on the second Barkskin
 	assert.match(list[tPack].step.note || '', /ride around down the slope rather than jumping off/i, 'survival pack warns not to jump off the ledge');
 });
 
-test('Band S: Mount Hyjal Mourning\'s Rest and Blind Vengeance pins stay >40 yd clear of patrolling threats', { skip }, () => {
+test('Band S: Mount Hyjal Mourning\'s Rest shows hunting grounds with warnings and keeps event pins clear of patrols', { skip }, () => {
 	const npcs = JSON.parse(fs.readFileSync(path.join(DATA, 'npcs.json'), 'utf8'));
 	const geo = new Geo(
 		JSON.parse(fs.readFileSync(path.join(DATA, 'map-frames.json'), 'utf8')),
@@ -92,7 +92,13 @@ test('Band S: Mount Hyjal Mourning\'s Rest and Blind Vengeance pins stay >40 yd 
 		['92591.1', (g) => g.t === 'collect' && g.quest === 92591 && g.oi === 1],
 		['92592.1', (g) => g.t === 'collect' && g.quest === 92592 && g.oi === 1],
 	]) {
-		const { goal } = list[idxOf(list, label, pred)];
+		const { goal, step } = list[idxOf(list, label, pred)];
+		if ([92449, 95026, 96957, 92317].includes(goal.quest)) {
+			assert.match(step.note, /Careful:.*Death Wailers/);
+			assert.match(step.note, /Spectral Frostwyrms/);
+			assert.ok(goal.spots.length > 1 && goal.spots.every((spot) => spot.n > 0), label + ' has real spawn regions');
+			continue;
+		}
 		const pts = [{ x: goal.x, y: goal.y }, ...(goal.spots || []).filter((s) => !s.alt)];
 		for (const p of pts) {
 			const w = toW(p.x, p.y);
