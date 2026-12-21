@@ -114,7 +114,6 @@ return {
 
 	-- Step 20: Gelkis Village
 	-- {area:606} Gelkis Village · {area:602} Mannoroc Coven · {npc:5397} Uthek the Wise · {quest:1382} Strange Alliance · {zone:1443} Desolace
-	-- was: ["South-west to {area:606} on the way to {area:602}: {npc:5397} takes the Crude Charms from the first {zone:1443} visit."] = "前往{area:602}途中，先向西南去{area:606}，把第一次来{zone:1443}时收集的粗制咒符交给{npc:5397}。"
 	["South-west to {area:606} on the way to {area:602}: {npc:5397} takes {quest:1382} from the first {zone:1443} visit."] = "去{area:602}的路上，先往西南到{area:606}，找{npc:5397}交还第一次来{zone:1443}时接的“{quest:1382}”。",
 
 	-- Step 21: Mannoroc Coven

@@ -367,13 +367,14 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 		end
 		if type(res) == "table" and #res >= 2 and not state.reached then
 			local first, last = res[1], res[#res]
-			first.x, first.y = from.x, from.y
-			if from.z and abs(sz - from.z) <= 6.5 then
-				first.z = from.z
+			-- A valid snap says nothing about the chord from the actual player.
+			-- Keep the corridor on a blocked ray or an unloaded tile.
+			local z = from.z and abs(sz - from.z) <= 6.5 and from.z or first.z
+			local restored = Raycast.SightClear(st.map, from.x, from.y, z, nextPt.x, nextPt.y, nextPt.z, nil, true, .25)
+			if restored then
+				first.x, first.y, first.z = from.x, from.y, z
 			end
-			-- If clamping res[1] to `from` leaves a redundant or backtracking snap stub at res[2]
-			-- (same XY or tiny <= 4 yd backward hook before moving toward res[3]), drop res[2].
-			while #res >= 3 do
+			while restored and #res >= 3 do
 				local p2, p3 = res[2], res[3]
 				if p2.rideFrom or p2.boarding or p2.detail or p3.rideFrom then break end
 				local d12x, d12y = p2.x - first.x, p2.y - first.y
@@ -381,6 +382,7 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 				local d23x, d23y = p3.x - p2.x, p3.y - p2.y
 				local d13x, d13y = p3.x - first.x, p3.y - first.y
 				if d12sq <= 0.04 or (d12sq <= 16.0 and (d12x * d23x + d12y * d23y) < 0 and (d13x * d13x + d13y * d13y) <= (d23x * d23x + d23y * d23y) + 1.0) then
+					if p2.cls == 4 or p3.cls == 4 or not Raycast.SightClear(st.map, first.x, first.y, first.z, p3.x, p3.y, p3.z, nil, true, .25) then break end
 					table.remove(res, 2)
 				else
 					break
@@ -394,7 +396,7 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 			local d2 = dx*dx + dy*dy
 			local z = to.z and abs(gz - to.z) <= 6.5 and to.z or last.z
 			local reach = to.reach or (to.z == nil and 10 or 5)
-			if d2 <= .01 or Raycast.FinalDrySight(st.map, prev.x, prev.y, prev.z, to.x, to.y, z) then
+			if Raycast.SightClear(st.map, prev.x, prev.y, prev.z, to.x, to.y, z, nil, true, .25) then
 				last.x, last.y, last.z = to.x, to.y, z
 			elseif d2 > reach * reach then
 				return "unsafe", nil, "no safe walking route"
@@ -543,26 +545,16 @@ local function runFind(state)
 
 	local status, res, cost = solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
 
-	-- Multi-surface fallback: if primary surface was an isolated roof/balcony/vault pocket,
-	-- retry alternative distinct-Z walkable floors (unless start explicitly locked `from.strictZ`).
-	-- When `from.z` is known, cap retries to `<= 15 yd` vertically so heighted queries never
-	-- teleport through solid ceilings or mountains onto unrelated floors.
+	-- Only an ambiguous start can try another floor. A supplied height
+	-- needs an actual route between levels, even on a failed search.
 	if status == "unreachable" or status == "disconnected" then
-		if not from.strictZ then
-			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, from.z)
+		if from.z == nil and not from.strictZ then
+			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, nil)
 			if altS then
 				for i = 1, #altS do
 					local c = altS[i]
-					if from.z == nil or abs(c.z - from.z) <= 15.0 then
-						local altFrom = from
-						if from.z ~= nil then
-							altFrom = {}
-							for k, v in pairs(from) do altFrom[k] = v end
-							altFrom.z = c.z
-						end
-						status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, altFrom, to, opts, state, strict, directOnly)
-						if status == "ok" or status == "budget" then break end
-					end
+					status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
+					if status == "ok" or status == "budget" then break end
 				end
 			end
 		end

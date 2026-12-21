@@ -1547,6 +1547,17 @@ test('forever/riverglades: Ombassa adds use 271779 and tip records in data/guide
 	}
 });
 
+test('Mount Hyjal: summon Sunderbark at the Corrupted Tree before planting the seed (#5288)', { skip }, () => {
+	const list = goals('forever/50-60/mount-hyjal.guide');
+	const tree = at(list, 'Corrupted Tree', (g) => g.t === 'interact' && g.object === 659742);
+	const kill = at(list, 'Sunderbark', (g) => g.t === 'kill' && g.npc === 248709);
+	const seed = at(list, 'plant the seed', is('complete', 92959));
+	assert.ok(tree < kill && kill < seed);
+	assert.equal(list[tree].s, list[seed].s);
+	assert.ok(list[tree].step.when.some((w) => w.k === 'group' && !w.neg));
+	for (const { goal } of [list[tree], list[kill]]) assert.deepEqual([goal.map, goal.x, goal.y], [2482, 63.5, 73.9]);
+});
+
 // #5664 (Malifax, 0.4.4.2) and #6368 (Roji, 0.4.5.2): Darkwhisper Gorge into Mount Hyjal is lined with level 57-61
 // elite demons. Evie Whirlbrew (11188) in Everlook offers Shroud of the Winter Wilds (92859, minLevel 55; repeatable
 // 98462), rewarding 3x Potion of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655). Both factions'
@@ -1618,15 +1629,4 @@ test('Alliance 01b-riverglades: Farmer Elbrim (What We Lost) comes before Claire
 	const claire = at(list, 'accept 95642 (Abominable Magics)', is('accept', 95642));
 	const fuzzle = at(list, 'accept 94961 (A Goblin\'s Worth)', is('accept', 94961));
 	assert.ok(elbrim < claire && claire < fuzzle, `Farmer Elbrim (${elbrim}) -> Claire's cave (${claire}) -> Fuzzle (${fuzzle})`);
-});
-
-test('Mount Hyjal: summon Sunderbark at the Corrupted Tree before planting the seed (#5288)', { skip }, () => {
-	const list = goals('forever/50-60/mount-hyjal.guide');
-	const tree = at(list, 'Corrupted Tree', (g) => g.t === 'interact' && g.object === 659742);
-	const kill = at(list, 'Sunderbark', (g) => g.t === 'kill' && g.npc === 248709);
-	const seed = at(list, 'plant the seed', is('complete', 92959));
-	assert.ok(tree < kill && kill < seed);
-	assert.equal(list[tree].s, list[seed].s);
-	assert.ok(list[tree].step.when.some((w) => w.k === 'group' && !w.neg));
-	for (const { goal } of [list[tree], list[kill]]) assert.deepEqual([goal.map, goal.x, goal.y], [2482, 63.5, 73.9]);
 });

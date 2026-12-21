@@ -84,6 +84,7 @@ local function candidate(info, bag, slot)
 	if Client.SlotStartsQuest(bag, slot) then return false end -- the game says it begins a quest
 	if Q and Q.IsItemNeeded and Q.IsItemNeeded(info.itemID) then return false end -- a quest still needs it (#6014)
 	if Client.SlotQuest(bag, slot) then -- a quest's item or a quest starter (#1557)
+		if type(info.quality) ~= "number" or info.quality >= (Client.QUALITY_UNCOMMON or 2) then return false end
 		return Q and Q.IsDeletableLeftover and Q.IsDeletableLeftover(info.itemID) and "leftover" or false -- a leftover (#4272)
 	end
 	local E = ns.Engine

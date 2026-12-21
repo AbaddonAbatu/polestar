@@ -1612,6 +1612,13 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 	assert.deepEqual(corrections.quests[86797].set.preAny, []);
 });
 
+test('#5288: The Dying Ancients links the Corrupted Tree to Sunderbark', () => {
+	const q = require('../data/mechanics-public.json').quests[92959];
+	assert.ok(q.params.some(p => p.kind === 'object-click' && p.object === 659742 && p.npc === 248709));
+	assert.deepEqual(q.steps[0].target, { type: 'object', id: 659742 });
+	assert.match(q.steps[0].fact, /Sunderbark/);
+});
+
 test('#6520: Felflick shares the Mount Hyjal guide location with Free mode', () => {
 	const guide = fs.readFileSync(path.join(__dirname, '../guides/forever/50-60/mount-hyjal.guide'), 'utf8');
 	assert.match(guide, /turnin 95379 @49\.3,77\.1/);
@@ -1680,11 +1687,4 @@ test('Special Deliveries (100362 Alliance, 100363 Horde) records its giver, hand
 test('Great Goretusk (547) is level 16-17 so Skinning 1-75 does not send players at skill 50 (#6867)', () => {
 	assert.equal(corrections.npcs[547]?.set?.level, 16);
 	assert.equal(corrections.npcs[547]?.set?.levelMax, 17);
-});
-
-test('#5288: The Dying Ancients links the Corrupted Tree to Sunderbark', () => {
-	const q = require('../data/mechanics-public.json').quests[92959];
-	assert.ok(q.params.some(p => p.kind === 'object-click' && p.object === 659742 && p.npc === 248709));
-	assert.deepEqual(q.steps[0].target, { type: 'object', id: 659742 });
-	assert.match(q.steps[0].fact, /Sunderbark/);
 });

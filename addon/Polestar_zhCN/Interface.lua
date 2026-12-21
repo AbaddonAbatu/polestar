@@ -2491,6 +2491,11 @@ L["Expected from our route model: start around %s, finish around %s."] = "按我
 L["Gathering"] = "采集"
 L["Crafting"] = "制造"
 L["Paired guides"] = "配对指南"
+-- L["Imported guide"] = ""
+-- L["Imported guide — not an official Polestar route."] = ""
+-- L["Community"] = ""
+-- L["Community pack: %s"] = ""
+-- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
 
 -- UI/GuideFrame.lua
 L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = "你跳过了“%s”这一步。请撤销跳过并选择一种方式，才能继续后面的步骤。"
@@ -2807,7 +2812,6 @@ L["Take"] = "选取"
 L["at turn-in"] = "交还时"
 
 -- UI/Picker.lua
-L["Events"] = "活动"
 L["Home"] = "主页"
 L["Browse"] = "浏览"
 L["Current"] = "当前"
@@ -2925,6 +2929,7 @@ L["%d to gather"] = "还需采集 %d 种"
 L["about %s"] = "约 %s"
 L["about %s (%d of %d priced)"] = "约 %s（已查到 %d/%d 种材料的价格）"
 L["Materials"] = "材料"
+-- L["Events"] = ""
 
 -- UI/Lookup.lua
 L["Companion"] = "宠物"
@@ -3382,6 +3387,9 @@ L["Travel: %s"] = "旅行：%s"
 L["The report lists the settings you changed and your profile's name: no character names, chat, account or realm."] = "报告会列出你更改过的设置和配置名称：不含角色名、聊天、账号或服务器。"
 L["Left out here: %d more"] = "此处略过：还有 %d 个"
 L["Left out here: %s"] = "此处略过：%s"
+-- L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."] = ""
 
 -- UI/Packs.lua
 L["turned off in the AddOns list"] = "已在插件列表中关闭"
@@ -4356,7 +4364,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "%s/ 下的指南来自已安装的社区插件 %s。"
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "其指南有 %d 个步骤；导入字符串最多容纳 %d 个步骤。更大的指南以社区插件形式发布。"
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "它接续到 %s，而那既不是 Polestar 的指南，也不是已导入的指南：请先导入那份指南。"
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "此导入字符串包含 Polestar 无法读取的字段（%s）。可能需要更新版本的 Polestar。"
+L["This import string holds a field Polestar does not read (%s)."] = "此导入字符串包含 Polestar 无法读取的字段（%s）。"
 L["Paste an import string."] = "请粘贴导入字符串。"
 L["This import string is too long: Polestar reads up to %d characters."] = "此导入字符串太长：Polestar 最多读取 %d 个字符。"
 L["This is not a Polestar import string."] = "这不是 Polestar 导入字符串。"
@@ -4942,7 +4950,13 @@ L["See all skins in Settings"] = "在设置中查看全部皮肤"
 L["See more"] = "查看更多"
 L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse all 21 (including 9 Class looks) in Settings."] = "18 款全新外观与配套 3D 箭头。点击卡片立即试穿，或在设置中浏览全部 21 款（含 9 款职业主题）。"
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "原有 Polestar、Halo 和 Hearth 配置会自动平滑升级为 Celestial、Halo 和 Folio。"
-L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["3D walking routes"] = ""
+-- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
+-- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+-- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
+-- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
+-- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
+-- L["Repeatable reputation quests reset each round. Report a guide problem with %s."] = ""
 
 -- QoL/ClassQuests.lua
 L["Long chain: %d quests across %d zones on %d continents"] = "长任务链：%d 个任务，跨越 %d 个地区、%d 个大陆"
@@ -6223,6 +6237,8 @@ L["Resume earlier steps"] = "继续之前的步骤"
 L["Next in your route · your level %d"] = "路线中的下一个 · 你的等级 %d"
 L["Next in your route"] = "路线中的下一个"
 L["A later guide"] = "后续指南"
+-- L["Play next · Imported"] = ""
+-- L["Play next · %s"] = ""
 
 -- UI/GuideFrameWindow.lua
 L["The guide window hides in dungeons and battlegrounds. %s Change it in Settings > Guide window."] = "指南窗口在地下城和战场中隐藏。%s 可在 设置 > 指南窗口 中更改。"
@@ -7921,3 +7937,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Riding at %d (%s): %s left after visit, %s to go."] = "%d 级骑术（%s）：本次训练后剩 %s，还差 %s。"
 -- L["Show the class trainer plan"] = "显示职业训练师的学习计划"
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
+-- L["Events"] = "活动"
+-- L["Also in 0.5.0"] = "0.5.0 其他更新"

@@ -104,7 +104,6 @@ end
 Group.MAX_PARTY = MAX_PARTY
 Group.AUTO_GROUP_YARDS = AUTO_GROUP_YARDS
 Group.POS_TTL = POS_TTL
-Group.SelfBusy = selfBusy
 Group.PartySize = function() return partySize() end
 Group.CanInvite = function() return canInvite() end
 -- Can you bring one more player in? Solo, or leader of a group with room.
