@@ -332,10 +332,17 @@ step The ritual grounds
   kill 262169 x10 quest 95601.2         -- Twilight Ritualist
   complete 95602 @47.7,49.9             -- destroy 5 Twilight Ritual Circles
 
+step Sunnyglade forge entrance
+  when onquest 97884
+  when !complete 97884
+  when !indoors
+  keep door Enter the forge before heading down to the basement.
+  goto 45.68,51.19 "Sunnyglade forge entrance" map 2548 live
+
 step Armory of Sunnyglade
   when onquest 97884
-  tip Just west of the ritual circles in Sunnyglade's forge: recover the Tremayne Family Blacksmithing Techniques for Mirelle Tremayne in Undercity.
-  collect 278868 quest 97884.1 @46.9,49.9 live -- Tremayne Family Blacksmithing Techniques
+  tip Go downstairs in Sunnyglade's forge to recover the Tremayne Family Blacksmithing Techniques for Mirelle Tremayne in Undercity.
+  collect 278868 quest 97884.1 @46.9,49.9 live -- In the basement of Sunnyglade's forge. Take the stairs down from the entrance.
 
 step Clubtoe
   turnin 95601

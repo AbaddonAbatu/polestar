@@ -64,3 +64,14 @@ test('Chef Jessen is on the inn floor with Kelly at both visits (#7079)', { skip
 		assert.doesNotMatch(step.note || '', /Jessen upstairs/);
 	}
 });
+
+test('Sunnyglade sends outdoor players to the door and keeps the basement book separate (#7078)', { skip }, () => {
+	const list = route('horde/40-50/01b-riverglades');
+	const i = list.findIndex(({ goal }) => goal.item === 278868);
+	const { step, goal } = list[i - 1];
+	assert.ok(step.when.some((p) => p.k === 'indoors' && p.neg));
+	assert.deepEqual([goal.t, goal.map, goal.x, goal.y, goal.f], ['goto', 2548, 45.68, 51.19, 'l']);
+	const book = list[i].goal;
+	assert.deepEqual([book.quest, book.oi, book.x, book.y, book.f], [97884, 1, 46.9, 49.9, 'l']);
+	assert.match(book.note, /basement/);
+});

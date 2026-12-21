@@ -26045,6 +26045,23 @@
 				}
 			],
 			"issue": 7079
+		},
+		{
+			"id": "7078-sunnyglade-forge",
+			"at": {
+				"quest": 97884,
+				"goal": "objective",
+				"objective": 1
+			},
+			"goalNote": "In the basement of Sunnyglade's forge. Take the stairs down from the entrance.",
+			"note": "Approach the door at 45.68,51.19 only while outdoors. The book is downstairs.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Object 668295 in Sunnyglade."
+				}
+			],
+			"issue": 7078
 		}
 	]
 }

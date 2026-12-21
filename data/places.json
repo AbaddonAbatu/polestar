@@ -6316,6 +6316,30 @@
 				}
 			],
 			"issue": 6748
+		},
+		{
+			"id": "7078-sunnyglade-basement",
+			"quest": 97884,
+			"objective": 1,
+			"faction": "Horde",
+			"at": {
+				"map": 2548,
+				"x": 46.9,
+				"y": 49.9,
+				"frame": "live"
+			},
+			"note": "In the basement of Sunnyglade's forge. Take the stairs down from the entrance.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "Report #7078 places the entrance at 45.68,51.19 and the basement book at 46.94,49.84."
+				},
+				{
+					"kind": "client",
+					"ref": "Object 668295 contains item 278868."
+				}
+			],
+			"issue": 7078
 		}
 	]
 }
