@@ -3603,7 +3603,9 @@ test('#3917: every Scourgestone farm and Argent Dawn Commission hand-in asks for
 			const where = `${guide} "${st.title}"`;
 			const equip = st.goals.find((g) => g.t === 'equip' && g.item === COMMISSION && !g.off);
 			assert.ok(equip, `${where}: asks for the Argent Dawn Commission worn`);
-			if ([...farms, ...hands].some((g) => !g.optional)) assert.ok(!equip.optional, `${where}: the Commission holds the step beside its required work`);
+			const fallback = guide === 'forever/horde/50-60/05-eastern-plaguelands.guide' && hands.length;
+			if (fallback) assert.ok(equip.optional, where + ': a fallback pickup never requires wearing the trinket');
+			else if ([...farms, ...hands].some((g) => !g.optional)) assert.ok(!equip.optional, `${where}: the Commission holds the step beside its required work`);
 			for (const h of hands) assert.ok(st.goals.indexOf(equip) > st.goals.indexOf(h), `${where}: put on after the hand-in that gives it`);
 			assert.ok(!(st.when || []).some((p) => p.k === 'has' && p.neg && p.item === COMMISSION), `${where}: not dropped once the trinket is in the bags`);
 		}

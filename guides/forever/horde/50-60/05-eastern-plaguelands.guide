@@ -39,6 +39,13 @@ step The Bulwark
   accept 5231
   accept 5901                         -- Mickey Levine: his termites are in Terrordale, later in this guide
 
+step Argent Dawn Commission at The Bulwark
+  when !turnedin 5405
+  when !turnedin 5503
+  tip Argent Officer Garush offers the Argent Dawn Commission. Wear it to collect Scourgestones.
+  turnin 5405 direct
+  equip 12846 optional
+
 step Dalson's Tears
   zone Western Plaguelands
   tip East along the road past Felstone Field, Cauldron Lord Malvinious carries the key to the cauldron at Dalson's Tears.
@@ -233,6 +240,13 @@ step Light's Hope Chapel
   note Defenders of Darrowshire's spirits come with Corin's Crossing later in this guide; Carlin's Heroes of Darrowshire needs a group in Hearthglen, leave it.
   turnin 5510 direct optional
 
+step Argent Dawn Commission at Light's Hope Chapel
+  when !turnedin 5405
+  when !turnedin 5503
+  tip Duke Nicholas Zverenhoff offers the Argent Dawn Commission. Wear it to collect Scourgestones.
+  turnin 5503 direct
+  equip 12846 optional
+
 step Caretaker Alen
   when level>=55
   tip Caretaker Alen offers The Restless Souls from level 55.
@@ -257,7 +271,7 @@ step Pestilent Scar
   tip The skull sits in the Pestilent Scar, among Blighted Horrors and Plague Monstrosities.
   tip Careful: Eye of Naxxramas goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min.
   collect 12956 quest 5181.1          -- Underwater
-  equip 12846 -- Scourgestones drop only while you wear it
+  equip 12846 optional -- Scourgestones drop only while you wear it
   collect 12840 x20 optional -- Minion's Scourgestone (optional Argent Dawn rep while wearing the Commission)
 
 step Nathanos Blightcaller
@@ -306,7 +320,7 @@ step Terrordale: Plague Termites
   tip The undead in Terrordale are level 54-56, and elite level 58 Ziggurat Protectors guard the ziggurats east and north-east of town. Gather Plague Termites from the mounds on the eastern side of Terrordale clear of the level-60 Plagued Swine to the west.
   use 15042 quest 5901.1 @21.0,30.36 map 1423 live
   collect 15043 quest 5901 @21.0,30.36 map 1423 live
-  equip 12846 -- Scourgestones drop only while you wear it
+  equip 12846 optional -- Scourgestones drop only while you wear it
   collect 12841 x10 optional -- Invader's Scourgestone: Terrordale's undead drop them while you wear the Argent Dawn Commission (optional)
   note Take the termites west to the Bulwark and clear Kirsta's Scarlets now so you hit 56+ before Plaguewood and Mercutio.
 

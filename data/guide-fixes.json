@@ -24720,7 +24720,7 @@
 			"id": "3917-minions-scourgestones-equip",
 			"faction": "Alliance",
 			"at": { "quest": 5402, "goal": "collect", "item": 12840, "guide": "forever/alliance/50-60/04-western-plaguelands" },
-			"rows": { "before": ["equip 12846 -- Scourgestones drop only while you wear it"] },
+			"rows": { "before": ["equip 12846 optional -- Scourgestones drop only while you wear it"] },
 			"note": "#3917: Sorrow Hill's 20 Minion's Scourgestones (for 5402, handed in straight from the bags) drop only while the Argent Dawn Commission is worn: the step asks for it worn, so a player who took it off is told.",
 			"source": [
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
@@ -24731,7 +24731,7 @@
 			"id": "3917-invaders-scourgestones-equip",
 			"faction": "Alliance",
 			"at": { "quest": 5403, "goal": "collect", "item": 12841, "guide": "forever/alliance/50-60/04-western-plaguelands" },
-			"rows": { "before": ["equip 12846 -- Scourgestones drop only while you wear it"] },
+			"rows": { "before": ["equip 12846 optional -- Scourgestones drop only while you wear it"] },
 			"note": "#3917: as Sorrow Hill's, the Writhing Haunt's 10 Invader's Scourgestones (for 5403) drop only while the Argent Dawn Commission is worn.",
 			"source": [
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
@@ -25977,6 +25977,40 @@
 				}
 			],
 			"issue": 7041
+		},
+		{
+			"id": "7083-commission-5405",
+			"at": {
+				"quest": 5405,
+				"goal": "turnin",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"tip": "Argent Officer Garush offers the Argent Dawn Commission. Wear it to collect Scourgestones.",
+			"note": "Offer the Commission at this stop only until either hand-in is complete. Equipping it is optional for the Scourgestone collections.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Quests 5405 and 5503 exclude each other and both reward item 12846."
+				}
+			],
+			"issue": 7083
+		},
+		{
+			"id": "7083-commission-5503",
+			"at": {
+				"quest": 5503,
+				"goal": "turnin",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"tip": "Duke Nicholas Zverenhoff offers the Argent Dawn Commission. Wear it to collect Scourgestones.",
+			"note": "Offer the Commission at this stop only until either hand-in is complete. Equipping it is optional for the Scourgestone collections.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Quests 5405 and 5503 exclude each other and both reward item 12846."
+				}
+			],
+			"issue": 7083
 		}
 	]
 }

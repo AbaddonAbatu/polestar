@@ -40,3 +40,18 @@ test('both Horde visits to Zul\'Mamwe target common Skullsplitters for both drop
 		}
 	}
 });
+
+test('Commission pickups are alternatives and optional Scourgestones never require equipping it (#7083)', { skip }, () => {
+	const horde = route('horde/50-60/05-eastern-plaguelands');
+	for (const [quest, npc] of [[5405, 10839], [5503, 11039]]) {
+		const { step, goal } = horde.find(({ goal }) => goal.t === 'turnin' && goal.quest === quest);
+		assert.equal(goal.npc, npc);
+		assert.ok(goal.direct);
+		for (const q of [5405, 5503]) assert.ok(step.when.some((p) => p.k === 'turnedin' && p.neg && [].concat(p.q).includes(q)));
+	}
+	for (const list of [horde, route('alliance/50-60/04-western-plaguelands')]) {
+		const farms = list.filter(({ goal }) => goal.t === 'collect' && goal.optional && [12840, 12841].includes(goal.item));
+		assert.ok(farms.length >= 2);
+		for (const { step } of farms) assert.ok(step.goals.some((g) => g.t === 'equip' && g.item === 12846 && g.optional));
+	}
+});
