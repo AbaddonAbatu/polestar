@@ -647,6 +647,14 @@ test('Horde 40-50/05: the Slag Pit plans come with the gorge sweep and go back o
 });
 
 
+test('Horde 40-50/05: suggest a Booty Bay bind before the three captains (#4456)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/40-50/05-the-hinterlands' && f.at.quest === 608 && f.at.goal === 'accept' && f.tip);
+	assert.ok(fix, 'offer the shortcut when picking up the quest');
+	assert.match(fix.tip, /Whiskey Slim and Crank Fizzlebub.*inn/, 'keep the inn directions');
+	assert.match(fix.tip, /Hearthstone is ready.*consider setting your home here.*swim back.*three captains/i);
+});
+
 test('Horde 40-50/05 and 06: Stranglethorn finale runs on 05-the-hinterlands, and 06-azshara flies straight Orgrimmar -> Thunder Bluff -> Feralas (Routes v2)', { skip }, () => {
 	const hin = goals(H40('05-the-hinterlands'));
 	const nimboya = at(hin, 'turnin 2932', is('turnin', 2932));
@@ -1295,15 +1303,13 @@ test('forever/horde/50-60/03-winterspring.guide: no Everlook bind, Orgrimmar sta
 
 // Horde 50-60 audit (0.4.0), travel sweep: after the Plaguelands loop the guide flew Light's Hope Chapel -> the Undercity
 // and took the zeppelin to Orgrimmar. With the Orgrimmar bind from the Azshara guide kept (no chapel bind), the
-// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less for every class but Mage. A Mage
-// teleports to Orgrimmar anyway and would lose the chapel's two hearths, so only Mages bind at the chapel.
-test('forever/horde/50-60/05-eastern-plaguelands.guide: only Mages bind at Light\'s Hope, the rest hearth to Orgrimmar after Carlin', { skip }, () => {
+// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less. Earlier revisions bound Mages at
+// Light's Hope Chapel, but Jessica Chambers (16256) is absent in Forever (0 sightings/binds across recordings, #6925),
+// so nobody binds at the chapel.
+test('forever/horde/50-60/05-eastern-plaguelands.guide: nobody binds at Light\'s Hope (no innkeeper, #6925) and the rest hearth to Orgrimmar after Carlin', { skip }, () => {
 	const list = goals('forever/horde/50-60/05-eastern-plaguelands.guide');
 	const binds = list.filter(({ goal }) => goal.t === 'sethome');
-	assert.equal(binds.length, 1, 'one bind line');
-	assert.equal(binds[0].goal.location, "Light's Hope Chapel");
-	for (const cls of ['WARRIOR', 'DRUID', 'PALADIN', 'ROGUE']) assert.ok(!forClass(cls)(binds[0]), `no chapel bind for ${cls}`);
-	assert.ok(forClass('MAGE')(binds[0]), 'Mages bind at the chapel');
+	assert.equal(binds.length, 0, 'no Light\'s Hope Chapel bind in Horde EPL (#6925)');
 	const carlin = at(list, 'turnin 5211', is('turnin', 5211));
 	const flight = list.findIndex((e, i) => i > carlin && e.goal.t === 'fly');
 	assert.ok(['Bloodvenom Post', 'Thunder Bluff'].includes(list[flight].goal.location), 'the next flight leaves from Orgrimmar');
@@ -3985,4 +3991,29 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
 		}
 	}
+});
+
+test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {
+	for (const file of ['forever/alliance/30-40/02-desolace.guide', 'forever/horde/30-40/04-dustwallow-marsh.guide']) {
+		const src = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8');
+		const line = src.split('\n').find((l) => /^\s*talk 4700 quest 5561\.1\b/.test(l));
+		assert.ok(line, `${file}: has talk 4700 quest 5561.1`);
+		assert.match(line, /talk to each tamed kodo/i, `${file}: explains talking to each tamed kodo at Smeed's camp`);
+	}
+});
+
+// #6748 (jvlar, 0.5.0.3 Beta): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider
+// (4413) by Brackenwall, which has two spawns in the zone, and the player found nothing to kill there. Every Darkfang
+// kind drops the sacs; the loop now also passes the two nearest Darkfang Lurker camps in the same woods, where players
+// looted them (data/recorded/quests.json: 40.9,18.71 and 43.67,22.46), and the tip names the Lurkers too.
+test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 1322 && p.objective === 1 && p.issue === 6748);
+	assert.ok(place && place.path, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.equal(place.path.map, 1445);
+	assert.ok(place.path.points.length >= 3, 'more than the one Darkfang Spider spot');
+	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
+	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
 });

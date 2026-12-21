@@ -15,7 +15,7 @@ return {
 	["Back from {zone:2482}"] = "从{zone:2482}返回",
 	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {area:541} Marshal's Refuge · {zone:1451} Silithus
 	-- was: ["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果你是从{zone:2482}直接过来的，就从{area:2255}飞往{area:976}，找{npc:9299}、{npc:7583}和匹斯特苏格，然后前往{area:541}和{zone:1451}。"
-	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, Sprinkle and Pestlezugg, then on to {area:541} and {zone:1451}."] = "",
+	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, Sprinkle and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果刚从{zone:2482}过来，先从{area:2255}飞到{area:976}，找{npc:9299}、斯普琳科和炼金师匹斯特苏格，再去{area:541}和{zone:1451}。",
 	["Yugrek, the Horde flight master"] = "部落飞行管理员尤格雷克",
 
 	-- Step 2: Gaeriyan
@@ -28,18 +28,18 @@ return {
 
 	-- Step 4: Gaeriyan
 	-- {area:976} Gadgetzan · {object:148504} A Conspicuous Gravestone · {npc:8737} Linken
-	["Alive again in the graveyard just east of {area:976}, use {object:148504} right beside you before riding into town. {npc:8737}'s sword goes back to {npc:8737} in Un'Goro: keep it."] = "",
+	["Alive again in the graveyard just east of {area:976}, use {object:148504} right beside you before riding into town. {npc:8737}'s sword goes back to {npc:8737} in Un'Goro: keep it."] = "在{area:976}东边不远处的墓地复活后，先使用身旁的{object:148504}，再骑进城。留着{npc:8737}的剑，回到安戈洛环形山后还要交给{npc:8737}。",
 	-- {quest:3914} Linken's Sword · {npc:8737} Linken
 	["{quest:3914} goes back to {npc:8737} in Un'Goro: keep it."] = "{quest:3914}要交还给安戈洛的{npc:8737}：留着它。",
 
 	-- Step 5: Sprinkle
-	["Sprinkle"] = "",
+	["Sprinkle"] = "斯普琳科",
 	-- {area:976} Gadgetzan
 	-- was: ["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "仅限已接乌米“雪怪计划！”第三步的玩家。{npc:7583}在{area:976}。"
-	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "",
+	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "仅在接了乌米的第三个恶作剧任务时做。斯普琳科就在{area:976}。",
 	-- {item:12928} Umi's Mechanical Yeti
 	-- was: ["Scare {npc:7583} with {item:12928}"] = "用{item:12928}吓唬{npc:7583}"
-	["Scare Sprinkle with {item:12928}"] = "",
+	["Scare Sprinkle with {item:12928}"] = "用{item:12928}吓唬斯普琳科",
 
 	-- Step 6: Alchemist Pestlezugg
 	-- {quest:4493} March of the Silithid · {zone:1454} Orgrimmar · {zone:1447} Azshara
@@ -85,7 +85,7 @@ return {
 	-- Step 16: Cenarion Hold
 	-- {area:3077} Valor's Rest · {npc:15189} Beetix Ficklespragg · {npc:15306} Bor Wildmane · {quest:8318} Secret Communication · {npc:15181} Commander Mar'alith · {quest:8304} Dearest Natalia
 	-- plural, as words: Encrypted Twilight Texts = {item:20404} Encrypted Twilight Text
-	["Ride west from {area:3077} to the walled hold in the middle of the desert. {npc:15189} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart. Take {npc:15306}'s {quest:8318} and {npc:15181}'s {quest:8304} now so Encrypted Twilight Texts drop naturally while clearing the Twilight camps."] = "",
+	["Ride west from {area:3077} to the walled hold in the middle of the desert. {npc:15189} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart. Take {npc:15306}'s {quest:8318} and {npc:15181}'s {quest:8304} now so Encrypted Twilight Texts drop naturally while clearing the Twilight camps."] = "从{area:3077}往西骑到沙漠中央有围墙的要塞。{npc:15189}在楼上。箭头分不清楼层，记得进屋上楼。现在就找{npc:15306}接“{quest:8318}”，找{npc:15181}接“{quest:8304}”，这样清理暮光营地时就能顺便收集暮光密文信。",
 	-- {npc:15306} Bor Wildmane
 	["{npc:15306}, on the west side of the Hold"] = "{npc:15306}，在要塞西侧",
 

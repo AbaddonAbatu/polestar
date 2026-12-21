@@ -51,7 +51,7 @@ return {
 
 	-- Step 9: Gelinda Coppergleam
 	-- {area:16737} Bristle Hills · {area:16744} Southern Watch · {npc:262399} Gelinda Coppergleam
-	["East from the {area:16737} on the way back to {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "",
+	["East from the {area:16737} on the way back to {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "从{area:16737}向东返回{area:16744}。勘察员{npc:262399}就在沿途烬鳞龙人栖息的山坳旁扎营。",
 
 	-- Step 10: The Cinderscale hollow
 	["The Cinderscale hollow"] = "烬鳞洼地",
@@ -205,12 +205,12 @@ return {
 	["{npc:263380}, the elite, hunts along the river between {area:16725} and {area:16729}, on your way north."] = "精英{npc:263380}在{area:16725}和{area:16729}之间的河边游荡，就在你北上的路上。",
 
 	-- Step 41: Sunnyglade
-	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:259158} Fuzzle · {npc:256831} Apprentice Claire · {npc:258697} Farmer Elbrim
-	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "从{area:16724}向北，经过{area:16729}后过河，前往被暮光教派占据的农庄小镇{area:16723}。避开镇东的部落要塞{area:16743}。狗头人{npc:259158}在箭头指向的笼子里。{npc:256831}在镇子东侧边缘的地下洞穴里（入口坐标为50.0,46.0）。{npc:258697}在镇子东北边缘自己的农场里等你。",
-	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
-	["{npc:259158}: {quest:94961}, in his cage"] = "在笼子里找{npc:259158}接{quest:94961}",
+	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:258697} Farmer Elbrim · {npc:256831} Apprentice Claire · {npc:259158} Fuzzle
+	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. Stop at {npc:258697}'s farm on the north-eastern edge first, then drop into {npc:256831}'s cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab {npc:259158} from his cage on the way into the cultists."] = "",
 	["the way in: she is below the town"] = "入口：她在镇子下方",
 	["Claire's cave"] = "克莱尔的洞穴",
+	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
+	["{npc:259158}: {quest:94961}, in his cage"] = "在笼子里找{npc:259158}接{quest:94961}",
 
 	-- Step 42: The Twilight cult
 	["The Twilight cult"] = "暮光教派",
@@ -315,7 +315,7 @@ return {
 
 	-- Step 58: Ombassa
 	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
-	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "在空地上使用{item:271779}，才能召出{npc:263315}。",
 
 	-- Step 59: Sleebo Fizzlespout
 	-- {npc:263367} Sleebo Fizzlespout
@@ -406,8 +406,10 @@ return {
 	-- Step 73: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "腐肉蘑菇",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从港口向西北爬上山脊，腐肉蘑菇就长在暮光食人魔营地附近的岩石间。山脊上的成年苍牙野猪也掉落内脏。",
+	["North-west up the ridge from the port: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 74: Bolder'ok
 	-- {area:16726} Bolder'ok · {npc:259057} Dunston Willis
@@ -624,7 +626,9 @@ return {
 	-- ["North along the beach from the docks: the crawlers drop the meat for {npc:259962} and the spittle for Zizplink, and their entrails count for {npc:260231}. {npc:260235}, a big crab, scuttles along the rocks east of the docks. {npc:259758}, a rare elite of level 49, roams this coast from the docks up to the pirates' camp: if you see him, keep well away."] = "从码头沿海滩向北：爬行者掉落给{npc:259962}的肉和给齐兹普林克的唾液，它们的内脏也算{npc:260231}的任务。{npc:260235}是一只大螃蟹，在码头东边的岩石上爬行。{npc:259758}是49级稀有精英，在从码头到海盗营地的海岸上游荡：如果看到他，离远点。",
 	-- ["North along the coast from the port: the Eastsea raiders and bombardiers have dug in on the slopes west of the buccaneers' camp, among their powder kegs. They stand close together: pull them one at a time. {npc:259758}, a rare elite of level 49, roams these cliffs and the beach below: if you see him, keep well away."] = "从港口沿海岸向北：东海袭击者和投弹手据守在海盗营地西边的山坡上，周围都是火药桶。它们站得很近：一次拉一个。{npc:259758}是49级的稀有精英，在这片悬崖和下方海滩游荡：如果看到他，尽量远离。",
 	-- ["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold hides in the middle of the town, {npc:256831} at its eastern edge, and {npc:258697} waits at his farm on the north-eastern edge."] = "从{area:16724}向北，经过{area:16729}并过河，前往被暮光教派占据的农庄小镇{area:16723}；避开镇子东边的部落要塞{area:16743}。狗头人{npc:259158}躲在镇子中央，{npc:256831}在镇子东边，{npc:258697}在东北边缘的农场等你。",
+	-- ["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "从{area:16724}向北，经过{area:16729}后过河，前往被暮光教派占据的农庄小镇{area:16723}。避开镇东的部落要塞{area:16743}。狗头人{npc:259158}在箭头指向的笼子里。{npc:256831}在镇子东侧边缘的地下洞穴里（入口坐标为50.0,46.0）。{npc:258697}在镇子东北边缘自己的农场里等你。",
 	-- ["North of the camps the cult works ogre miners in a mine, driven by the Twilight Subjugators.\nCareful: Twilight Enforcers (elites, level 45) walk past the mine's mouth on their way through the camps. Wait for one to pass before you go in, and pull the miners and Subjugators back out to you."] = "营地北边，教派在一座矿洞里驱使食人魔矿工干活，由暮光制服者监工。\n小心：暮光执行者（精英，45级）穿行营地时会经过矿洞口。等它走过再进去，把矿工和暮光制服者拉到外面打。",
+	-- ["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从港口向西北爬上山脊，腐肉蘑菇就长在暮光食人魔营地附近的岩石间。山脊上的成年苍牙野猪也掉落内脏。",
 	-- ["One of Benjy's horses ran north up the river, past the farm. Give it the feed, then lead it home."] = "本吉的一匹马沿河向北跑过了农场。给它喂饲料，然后把它领回家。",
 	-- ["Out to the pirates' cliffs once more. Plant Whizzbuzz's charges on the three ships moored below the camp, south to north; {quest:95124} (level 45) stands by the middle one, with her loot chest beside her. Keep an eye out for {npc:259758} on the way."] = "再次前往海盗悬崖。从南到北，在营地下方停泊的三艘船上安放威兹巴兹的炸药；{quest:95124}（45级）站在中间那艘船旁，她的战利品箱就在旁边。途中留意{npc:259758}。",
 	-- ["South-east out of the hills towards the port: the shore crawlers on the beach north of the docks are the quickest entrails. {npc:259758} wanders down to this beach too."] = "向东南离开丘陵前往港口：码头北边海滩上的海岸爬行者是最快的内脏来源。{npc:259758}也会游荡到这片海滩。",

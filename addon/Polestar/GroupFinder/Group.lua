@@ -65,7 +65,7 @@ local S = {
 local key = ns.NameKey
 
 local function partySize()
-	local n = (GetNumGroupMembers and GetNumGroupMembers()) or 0
+	local n = (GetNumGroupMembers and tonumber(ns.Readable(GetNumGroupMembers()))) or 0
 	if n == 0 and ns.InGroup() then n = 1 end
 	return n
 end
@@ -75,13 +75,13 @@ local function canInvite()
 	if partySize() == 0 then return true end
 	if C_PartyInfo and C_PartyInfo.CanInvite then
 		local ok, r = pcall(C_PartyInfo.CanInvite)
-		if ok then return r and true or false end
+		if ok then return ns.Readable(r) and true or false end
 	end
-	return UnitIsGroupLeader and UnitIsGroupLeader("player") and true or false
+	return UnitIsGroupLeader and ns.Readable(UnitIsGroupLeader("player")) and true or false
 end
 
 local function selfBusy()
-	if IsInInstance and IsInInstance() then return true end
+	if ns.InInstance() then return true end
 	if ns.OnTaxi and ns.OnTaxi() then return true end
 	if ns.IsDeadOrGhost and ns.IsDeadOrGhost() then return true end
 	if ns.InCombat and ns.InCombat() then return true end
@@ -104,6 +104,7 @@ end
 Group.MAX_PARTY = MAX_PARTY
 Group.AUTO_GROUP_YARDS = AUTO_GROUP_YARDS
 Group.POS_TTL = POS_TTL
+Group.SelfBusy = selfBusy
 Group.PartySize = function() return partySize() end
 Group.CanInvite = function() return canInvite() end
 -- Can you bring one more player in? Solo, or leader of a group with room.

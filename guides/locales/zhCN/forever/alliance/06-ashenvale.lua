@@ -270,7 +270,7 @@ return {
 	-- Step 50: The Algaz Gauntlet
 	-- {area:1021} Thelgen Rock · {area:836} Dun Algaz · {npc:2086} Valstag Ironjaw · {area:2103} Menethil Keep
 	-- plural, as words: Dragonmaw Scouts = {npc:2103} Dragonmaw Scout
-	["South from {area:1021} to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then head north-east to the Mosshide gnolls. {npc:2086} takes the hand-in back in {area:2103}."] = "",
+	["South from {area:1021} to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then head north-east to the Mosshide gnolls. {npc:2086} takes the hand-in back in {area:2103}."] = "从{area:1021}往南到{area:836}的山口，击杀龙喉斥候和龙喉步兵（19-21级），再往东北去找藓皮豺狼人。回到{area:2103}后，向{npc:2086}交任务。",
 	-- {area:836} Dun Algaz
 	["Traverse {area:836}"] = "穿过{area:836}",
 
@@ -306,7 +306,7 @@ return {
 
 	-- Step 55: Valstag Ironjaw
 	-- {npc:2086} Valstag Ironjaw · {area:2103} Menethil Keep · {quest:98197} Spoils of War
-	["{npc:2086} stands inside {area:2103}, right beside your {quest:98197} hand-in."] = "",
+	["{npc:2086} stands inside {area:2103}, right beside your {quest:98197} hand-in."] = "{npc:2086}在{area:2103}内，就在交还“{quest:98197}”的地方旁边。",
 
 	-- Step 56: Fly to Ironforge
 	-- {area:1537} Ironforge

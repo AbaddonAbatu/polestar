@@ -2877,3 +2877,29 @@ emit({{ lines = lines, calls = table.concat(calls, ", "), refusal = E.AcceptRefu
 	let fresh_57 = run(57, false);
 	assert!(!fresh_57["calls"].as_str().unwrap().contains("AcceptQuest 92592"), "57: not taken early: {fresh_57}");
 }
+
+#[test]
+fn engine_applies_nil_goal_and_secret_here_unit_dead_do_not_error() {
+	let out = run(r#"
+		at(30.0, 60.0)
+		local SECRET = {}
+		local origSecret = issecretvalue
+		local origDead = UnitIsDead
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		w.units.nameplate3 = "Creature-0-1-0-1-42-0000AAAA"
+		UnitIsDead = function(u) return u == "nameplate3" and true or (origDead and origDead(u)) end
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3"); stub.advance(0.6)
+		local whenDead = here()
+		w.units.nameplate3 = nil
+		stub.fire("NAME_PLATE_UNIT_REMOVED", "nameplate3"); stub.advance(0.6)
+		w.units.nameplate3 = "Creature-0-1-0-1-42-0000AAAA"
+		UnitIsDead = function(u) return u == "nameplate3" and SECRET or (origDead and origDead(u)) end
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3"); stub.advance(0.6)
+		local whenSecretDead = here()
+		UnitIsDead = origDead
+		issecretvalue = origSecret
+		local nilGoalApplies = E.Applies(1, 999)
+		emit({ whenDead = whenDead, whenSecretDead = whenSecretDead, nilGoalApplies = nilGoalApplies, errors = #Polestar.Errors() })
+	"#);
+	assert_eq!(out, vec![json!({ "whenDead": "none", "whenSecretDead": "10:1 Kill Spider, 1 more 30", "nilGoalApplies": false, "errors": 0 })]);
+}

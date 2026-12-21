@@ -175,7 +175,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} in the graveyard; don't kill it"] = "sur un Kodo âgé, un Kodo mourant ou un {npc:4702} dans le cimetière ; ne le tuez pas",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "le kodo apprivoisé, au camp de {npc:11596} : parlez-lui, cinq fois",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 32: Kodo Graveyard: hides and venom
 	-- {area:596} Kodo Graveyard
@@ -233,6 +233,7 @@ return {
 	-- ["Use {npc:11596}'s {item:13892} on an Aged, Dying or {npc:4702}: it becomes a tamed kodo that follows you. Walk it back to {npc:11596}'s camp; there, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time; Aged Kodos also drop the hides, and the Scorpashi Lashers that hunt around the graveyard carry the venom."] = "Utilisez le {item:13892} de {npc:11596} sur un Kodo âgé, un Kodo mourant ou un {npc:4702} : il devient un kodo apprivoisé qui vous suit. Ramenez-le au camp de {npc:11596} ; là, parlez au kodo : cela le compte et vous permet d'apprivoiser le suivant. Cinq kodos, un à la fois ; les Kodos âgés lâchent aussi les peaux, et les Flagelleurs scorpashi qui chassent autour du cimetière portent le venin.",
 	-- ["Use {npc:11596}'s {item:13892} on an {npc:4700} and walk the tamed kodo back to his camp, five times; Aged Kodos also drop the hides."] = "Utilisez le {item:13892} de {npc:11596} sur un {npc:4700} et ramenez le kodo apprivoisé à son camp, cinq fois ; les Vieux kodos lâchent aussi les peaux.",
 	-- ["Walk with the caravan south past {area:609}; Kolkar ambushers jump it on the way. Stay close until it stops at {area:2617}. The ambushers are 34-35 and come in waves: skip it if you are below 33."] = "Accompagnez la caravane vers le sud après {area:609} ; des Embusqués kolkars l'attaquent en chemin. Restez près d'elle jusqu'à son arrêt à {area:2617}. Les embusqués sont de niveau 34-35 et arrivent par vagues : passez si vous êtes en dessous du niveau 33.",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "le kodo apprivoisé, au camp de {npc:11596} : parlez-lui, cinq fois",
 	-- ["{item:190309}, north of {area:413}"] = "{item:190309}, au nord de {area:413}",
 	-- ["{item:6249} on the way"] = "{item:6249} en chemin",
 	-- ["{npc:3649}: {item:279915}, from Sylessa in Menethil"] = "{npc:3649} : {item:279915}, de la part de Sylessa au Port de Menethil",

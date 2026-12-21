@@ -24,6 +24,54 @@ ${script}`,
 	}).emitted[0];
 }
 
+test('clean-up protects the suggested leveling route with only a hand-in tab open (#3909)', () => {
+	const out = runPlan(`
+local side = { id = "t/side", category = "Dungeon", lookup = { kind = "handin", id = "test" }, steps = {} }
+local current = { id = "t/current", next = "t/later", steps = {} }
+local later = { id = "t/later", steps = {
+	{ goals = { { t = "turnin", quest = 196 }, { t = "kill", quest = 192 } } },
+} }
+local guides = { [side.id] = side, [current.id] = current, [later.id] = later }
+P.Guides.Get = function(id) return guides[id] end
+P.Guides.List = function() return { side, current, later } end
+P.Guides.Suggest = function() return current.id end
+P.Engine.GetGuide = function() return side end
+P.Engine.GetLiveStep = function() return 1 end
+P.Engine.TabLiveSteps = function() return { { guide = side, live = 1 } } end
+w.onQuest(196, {}, "Raptor Mastery")
+w.onQuest(192, {}, "Panther Mastery")
+w.onQuest(999, {}, "Stray Quest")
+local function ids(list)
+	local result = {}
+	for _, row in ipairs(list) do result[#result + 1] = row.quest end
+	table.sort(result)
+	return result
+end
+R.Invalidate()
+local result = { off = ids(R.OffRoute()), room = ids(R.Unneeded()), menu = ids(R.Unneeded(true)) }
+P.Guides.Suggest = function() return nil end
+R.Invalidate()
+result.noRoute = ids(R.Unneeded())
+-- An explicit leveling tab takes precedence over any suggested route.
+local chosen = { id = "t/chosen", steps = { { goals = { { t = "turnin", quest = 999 } } } } }
+P.Engine.TabLiveSteps = function() return { { guide = side, live = 1 }, { guide = chosen, live = 1 } } end
+P.Guides.Suggest = function() error("a leveling tab is already open") end
+R.Invalidate()
+result.chosen = ids(R.Unneeded())
+P.Engine.TabLiveSteps = function() return { { guide = side, live = 1 } } end
+P.Guides.Suggest = function() return current.id end
+guides[later.id] = nil
+R.Invalidate()
+result.pending = R.Unneeded() == nil
+emit(result)`);
+	assert.deepEqual(out.off, [999]);
+	assert.deepEqual(out.room, [999]);
+	assert.deepEqual(out.menu, [999]);
+	assert.deepEqual(out.noRoute, [192, 196, 999]);
+	assert.deepEqual(out.chosen, [192, 196]);
+	assert.equal(out.pending, true);
+});
+
 test('P0-1: Plan.OpensAhead protects preAll prerequisites in Plan.Unneeded', () => {
 	const out = runPlan(`
 local guideA = { id = "t/a", title = "Hillsbrad", next = "t/b", steps = {

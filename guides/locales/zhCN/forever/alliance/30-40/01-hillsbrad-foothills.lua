@@ -221,7 +221,7 @@ return {
 
 	-- Step 45: Southshore
 	-- {npc:2705} Brewmeister Bilger · {npc:2366} Barkeep Kelly · {npc:2430} Chef Jessen · {npc:2381} Micha Yance · {quest:98463} Talk of the Town
-	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705} and {npc:2366} stand in the inn, {npc:2430} upstairs; {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "",
+	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705} and {npc:2366} stand in the inn, {npc:2430} upstairs; {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "下船后沿码头进镇。法尔林·奥里涅尔中尉、{npc:2705}和{npc:2366}在旅店里，{npc:2430}在楼上。{npc:2381}和飞行管理员在镇子北端。\n无限服的{npc:2366}可能不提供“{quest:98463}”，没有就跳过。",
 	-- {npc:2228} Lieutenant Farren Orinelle
 	["{npc:2228}, inside"] = "{npc:2228}：在屋内",
 	-- {npc:2705} Brewmeister Bilger · {area:290} Dun Garok
@@ -337,10 +337,10 @@ return {
 
 	-- Step 74: Mage Quarter
 	-- {npc:4078} Collin Mauren · {object:2164} Slaughtered Lamb · {npc:5081} Connor Rivers · {object:2101} Mage Quarter
-	["{npc:4078} is in the {object:2164} (his scale hunt is optional); {npc:5081} stands south of the {object:2101}."] = "",
+	["{npc:4078} is in the {object:2164} (his scale hunt is optional); {npc:5081} stands south of the {object:2101}."] = "{npc:4078}在{object:2164}里，他的鳞片收集任务可以不做。{npc:5081}在{object:2101}南边。",
 	-- {npc:4078} Collin Mauren · {area:2240} Mirage Raceway
 	-- plural, as words: Saltstone Basilisks = {npc:4147} Saltstone Basilisk
-	["{npc:4078}: optional scales from the Saltstone Basilisks at the {area:2240}"] = "",
+	["{npc:4078}: optional scales from the Saltstone Basilisks at the {area:2240}"] = "{npc:4078}：可选，去{area:2240}击杀盐石蜥蜴，收集鳞片",
 
 	-- Step 75: Druid training
 	["Druid training"] = "德鲁伊训练",
