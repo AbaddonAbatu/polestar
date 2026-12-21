@@ -1411,3 +1411,33 @@ emit({ map = g.map, x = g.x, y = g.y, npc = g.npc or false, npcName = g.npcName 
 	assert_eq!(guide["npcName"], false);
 	assert_eq!(guide["note"], "Drops from creatures inside The Deadmines.");
 }
+
+#[test]
+fn mixed_attunement_drops_keep_the_chosen_npc_inside_and_outside_5761() {
+	let f = Fx::new();
+	let mut c = f.codex.clone();
+	c["npcs"]["90040"] = json!({
+		"id": 90040, "name": "Outdoor Keeper", "level": 19, "instance": null, "roles": [],
+		"spawns": [{ "map": 1436, "x": 50, "y": 50 }]
+	});
+	for (chance, expected) in [(20, 639), (30, 90040)] {
+		c["items"]["90011"]["sources"] = json!([
+			{ "type": "drop", "npc": 639, "chance": 25 },
+			{ "type": "drop", "npc": 90040, "chance": chance },
+		]);
+		let pk = pack_of(&c, &f.inputs);
+		let out = f.run(
+			&pk,
+			r#"
+local goals = D.AttuneGuide("deadmines", "smelting-key").steps[1].goals
+emit({ goals[1].npc or false, goals[1].npcName or false, goals[2] and goals[2].text or false })"#,
+			"Alliance",
+			"Human",
+		);
+		if expected == 639 {
+			assert_eq!(out[0], json!([639, "Edwin VanCleef", "Edwin VanCleef drops it inside The Deadmines."]));
+		} else {
+			assert_eq!(out[0], json!([90040, "Outdoor Keeper", false]));
+		}
+	}
+}

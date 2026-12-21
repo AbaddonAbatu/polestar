@@ -341,24 +341,24 @@ local function at(goal, p)
 	return goal
 end
 
-local function dropCount(itemId)
+-- Only other droppers in this dungeon make the step's NPC ambiguous.
+local function hasOtherDropper(s)
 	local C = ns.Codex
-	local it = itemId and C and C.Item and C.Item(itemId)
-	local seen, n = {}, 0
+	local it = C and C.Item and C.Item(s.item.id)
 	for _, src in ipairs(it and it.sources or {}) do
-		if src.type == "drop" and src.npc and not seen[src.npc] then
-			seen[src.npc] = true
-			n = n + 1
+		if src.type == "drop" and src.npc and src.npc ~= s.npc.id then
+			local npc = C.Npc(src.npc)
+			if (src.instance or (npc and npc.instance)) == s.instance then return true end
 		end
 	end
-	return n
+	return false
 end
 
 -- A drop or chest: one collect step at its source.
 local function itemStep(s, inside)
 	local where = s.npc or s.object
-	local multiDrop = s.kind == "drop" and s.npc and dropCount(s.item and s.item.id) > 1
 	local p, instName = itemPoint(s, inside)
+	local multiDrop = instName and s.instance and s.kind == "drop" and s.npc and hasOtherDropper(s)
 	local goal = at({ t = "collect", item = s.item.id, itemName = s.item.name, count = 1 }, p)
 	if s.npc and not multiDrop then goal.npc, goal.npcName = s.npc.id, s.npc.name end
 	if s.object then goal.object, goal.objName = s.object.id, s.object.name end
@@ -424,7 +424,7 @@ local function questStops(a, st, p, from, inside)
 			local rec = C.Quest(s.id)
 			if rec then
 				local deps = {}
-				-- Prerequisites our list lacks come before it, in their order.
+				-- Add missing prerequisites first, in quest chain order.
 				local chain = Lk.QuestChain(s.id, p)
 				for c = 1, #chain - 1 do
 					local r = chain[c]
