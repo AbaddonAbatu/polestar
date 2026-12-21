@@ -24,7 +24,7 @@
 -- Guide: one stop per quest still to do (Lookup.QuestStep, with the open
 -- prerequisites Lookup.QuestChain finds that the list lacks, each saying under
 -- its accept the quests of the list it is needed for: Dungeons.MarkOpens), after the
--- steps it waits on, each whole: its accept, objectives and turn-in, also
+-- steps it waits on, normally whole (see groupErrands): its accept, objectives and turn-in, also
 -- when the giver, a target or the turn-in is inside an instance (the Codex's
 -- NPC instance, else the attunement's cited `inside`): sent to that
 -- instance's entrance, the step's note saying what is inside; a quest above
@@ -439,6 +439,36 @@ local function questStops(a, st, p, from, inside)
 	return stops
 end
 
+-- When a follow-up requires several parallel errands from one NPC (Emberstrife's
+-- three skulls, #5800), take them together and return once. Only split adjacent
+-- quests with the same single prerequisite. Keep each objective step and its notes.
+local function groupErrands(steps, required)
+	if not required or #required < 2 then return end
+	local wanted = {}
+	for _, id in ipairs(required) do wanted[id] = true end
+	local first, npc, prerequisite = #steps + 1
+	while first > 1 do
+		local goals = steps[first - 1].goals
+		local take, give = goals[1], goals[#goals]
+		if #goals < 3 or take.t ~= "accept" or give.t ~= "turnin" or not wanted[take.quest]
+			or give.quest ~= take.quest or not take.npc or give.npc ~= take.npc
+			or take.preAll or not take.pre or #take.pre ~= 1 then break end
+		if npc and (take.npc ~= npc or take.pre[1] ~= prerequisite) then break end
+		npc, prerequisite = take.npc, take.pre[1]
+		first = first - 1
+	end
+	if first >= #steps then return end
+	local pickups, returns = {}, {}
+	local title = steps[first].goals[1].npcName or steps[first].title
+	for i = first, #steps do
+		local goals = steps[i].goals
+		pickups[#pickups + 1] = table.remove(goals, 1)
+		returns[#returns + 1] = table.remove(goals)
+	end
+	table.insert(steps, first, { title = title, goals = pickups })
+	steps[#steps + 1] = { title = title, goals = returns }
+end
+
 function Dungeons.AttuneGuide(key, id)
 	local a = find(key, id)
 	if not a then return nil, "unknown" end
@@ -491,6 +521,7 @@ function Dungeons.AttuneGuide(key, id)
 		extras((stop.index or 1) - 1)
 		local step = Lk.QuestStep(stop.rec, stop.inP or from, { inside = inside, needed = true })
 		local s = stop.index and st.steps[stop.index].step
+		if s then groupErrands(steps, s.after) end
 		if s and s.accept then
 			-- The chain ends at this accept: the quest hands over the item and takes it back if it is
 			-- dropped (Heart of Disruption's Dalaran Sewer Key), so its objectives and turn-in are no step of it.
