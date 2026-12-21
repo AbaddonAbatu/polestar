@@ -175,10 +175,9 @@ fn place_of(kind: &str, id: &V, codex: &Codex) -> V {
 }
 
 fn rep_of(fq: &V, factions: &V) -> V {
-	let r = if fq.truthy() && fq.get("web").truthy() { fq.get("web").get("rep") } else { V::Undef };
-	if !r.is_arr() {
+	let Some(r) = super::merge::reward_rep(fq) else {
 		return V::arr();
-	}
+	};
 	V::from(
 		r.items()
 			.iter()

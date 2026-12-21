@@ -221,13 +221,11 @@ function djPlace(p) {
 	};
 }
 
-// The reputation a quest gives: Forever's quest list row (quests.json
-// `web.rep`). QuestieDB's `reputation` is the standing a quest asks for
-// (Friendly is 3000), not what it gives.
+// Corrections replace a faction's listed reward or supply one missing from the list.
 function repOf(fq, factions) {
-	const r = fq && fq.web && fq.web.rep;
-	if (!Array.isArray(r)) return [];
-	return r.map(([faction, value]) => ({ faction, name: (factions[faction] && factions[faction].name) || null, value: value ?? null }));
+	const amounts = new Map(fq?.web?.rep || []);
+	for (const { faction, count } of fq?.rewards?.rep || []) amounts.set(faction, count);
+	return Array.from(amounts, ([faction, value]) => ({ faction, name: factions[faction]?.name || null, value }));
 }
 
 // count: how many of it (Forever's quest lists; omitted for one).
