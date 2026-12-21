@@ -167,10 +167,12 @@ for _, f in pairs(Polestar) do
 end
 assert(ns)
 local localTime = 60
-local N = Polestar.Nav
+local N = ns.Nav or {}
+ns.Nav = N
+Polestar.Nav = N
 N.EstimateUsesHearth = function(to) return to and to.map == 1429 end
 ns.TravelCost = function(from, to, _, noHearth)
-	if from == nil and to and to.map == 1429 then return noHearth and 300 or 20 end
+	if from == nil and to and to.map == 1429 then return noHearth and 500 or 20 end
 	return localTime
 end
 Polestar.RegisterGuide({ id = "test/hearth-nearest", pack = "test", title = "Engineering", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
