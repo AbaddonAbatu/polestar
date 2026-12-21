@@ -1685,3 +1685,7 @@ test('Great Goretusk (547) is level 16-17 so Skinning 1-75 does not send players
 test('Lord Banehollow keeps only the Felwood point for quests 7623, 7624 and 7625 (#7011)', () => {
 	assert.deepEqual(corrections.npcs[9516]?.set?.spawns, { 1448: { f: 'e', pts: [[35.93, 44.42]] } });
 });
+
+test("Safety Checks names the helmet's supplies without moving them (#5794)", () => {
+	assert.deepEqual(corrections.objects[667674]?.set, { name: "Explorers' League Supplies" });
+});
