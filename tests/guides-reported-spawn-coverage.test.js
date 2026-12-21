@@ -1,0 +1,29 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { needs } = require('./helpers/data');
+const { goals, refData } = require('./helpers/guides-reported');
+const { worldPoint } = require('../tools/lib/dsl/heights');
+
+const skip = needs('professions.json', 'mechanics.json', 'npcs.json');
+const route = (id) => goals('forever/' + id + '.guide');
+
+test('Burning Steppes shows all War Reavers and Black Broodlings without a two-stop route (#7043, #7041)', { skip }, () => {
+	const data = refData();
+	const list = route('horde/50-60/04-azshara');
+	for (const [item, npc, count, danger] of [[11266, 7039, 20, 'Thauris Balgarr'], [12283, 7047, 14, 'Volchan']]) {
+		const { step, goal } = list.find(({ goal }) => goal.t === 'collect' && goal.item === item);
+		assert.equal(goal.map, 1428);
+		assert.ok(goal.spots.every((s) => s.n > 0), 'each region comes from spawns');
+		assert.match(step.note, new RegExp('Careful:[^"]*' + danger));
+		const row = data.spawns('npc', npc).find((s) => s.map === goal.map);
+		const points = [...row.pts, ...row.more];
+		assert.equal(points.length, count);
+		const discs = goal.spots.map((s) => ({ ...worldPoint(data, { ...goal, ...s }), r: s.r }));
+		for (const [x, y] of points) {
+			const p = worldPoint(data, { map: goal.map, f: row.f, x, y });
+			assert.ok(discs.some((d) => Math.hypot(p.wx - d.wx, p.wy - d.wy) <= d.r + 0.01), npc + ' at ' + [x, y]);
+		}
+	}
+});

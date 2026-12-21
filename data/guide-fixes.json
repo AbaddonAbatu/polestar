@@ -25402,6 +25402,42 @@
 				}
 			],
 			"issue": 6748
+		},
+		{
+			"id": "7041-burning-steppes",
+			"at": {
+				"quest": 4726,
+				"goal": "objective",
+				"objective": 1
+			},
+			"faction": "Horde",
+			"tip": "Careful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite Black Dragonspawn and Black Drake.",
+			"note": "Use the full spawn area. Warn about nearby enemies without limiting the hunt to two stops.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "14 Black Broodling spawns (7047) in the Burning Steppes."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7043-burning-steppes",
+			"at": {
+				"quest": 4061,
+				"goal": "objective",
+				"objective": 1
+			},
+			"faction": "Horde",
+			"tip": "Careful: watch for Thauris Balgarr near the ruins. Give him room when pulling a reaver.",
+			"note": "Use the full spawn area. Warn about nearby enemies without limiting the hunt to two stops.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "20 War Reaver spawns (7039) in the Burning Steppes."
+				}
+			],
+			"issue": 7043
 		}
 	]
 }

@@ -15,8 +15,8 @@ pitch Valormok and Felwood first, then Kargath and one south-to-north Eastern Ki
 # forever/horde/50-60/04-azshara unchanged. Orgrimmar (hearth from Thunder Bluff: Azshara turn-ins 91531/91547/3541,
 # Silithus accept 8276, training) -> zeppelin Grom'gol -> fly Kargath -> Searing Gorge II (Velarok's chain 3452-3481
 # pinned @29.6,26.2 clear of Flamebringer elites + The Burning Beast 81900) -> Burning Steppes (3821-3822 Krom'Grul,
-# 4022 Cyrus, 4061 The Rise of the Machines pinned @65.87,36.55, 4296 Tablet, 4726 Broodlings pinned @91.86,38.48
-# clear of Volchan) -> Kargath -> fly Stonard -> Swamp of Sorrows II (1444, 2784, 2621-2623) and Blasted Lands
+# 4022 Cyrus, 4061 The Rise of the Machines, 4296 Tablet, 4726 Broodlings)
+# -> Kargath -> fly Stonard -> Swamp of Sorrows II (1444, 2784, 2621-2623) and Blasted Lands
 # (81900 turn-in + 2581/2583/2585/2601/2603 at 55+ with zero danger) -> fly Undercity -> Bulwark and Felstone Field.
 
 # ---------------------------------------------------------------- Orgrimmar
@@ -487,20 +487,15 @@ step Cyrus Therepentous
 
 step Black Broodlings
   zone Burning Steppes
-  tip Black Broodlings nest along the eastern hills south of Cyrus's cave (89.5,43.9 to 90.6,47.4), clear of Volchan's northern route. Bring each broodling low before capturing its essence with Tinkee's device.
-  tip Careful: a Black Dragonspawn and a Black Drake (elites 50-53) wander the hills: pull the broodlings away from them.
-  loop
-  goto 89.47,43.89 map 1428 r 30
-  goto 90.57,47.39 map 1428 r 30
+  tip Bring each Black Broodling low before capturing its essence with Tinkee's device.
+  tip Careful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite Black Dragonspawn and Black Drake.
   collect 12283 quest 4726
   use 12284 quest 4726.1 @89.47,43.89 map 1428
 
 step War Reavers
   zone Burning Steppes
-  tip Ride west to the flats east of the Ruins of Thaurissan (65.9,36.6 to 66.7,36.3): work the War Reavers (53-55) here clear of Thauris Balgarr to the west.
-  loop
-  goto 65.87,36.55 map 1428 r 30
-  goto 66.68,36.27 map 1428 r 30
+  tip Hunt War Reavers on the flats east of the Ruins of Thaurissan.
+  tip Careful: watch for Thauris Balgarr near the ruins. Give him room when pulling a reaver.
   collect 11266 quest 4061.1 npc 7039
 
 step Tablet of the Seven
