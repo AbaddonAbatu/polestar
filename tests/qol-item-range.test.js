@@ -21,3 +21,34 @@ test('item range: no check in combat on any target; still checked out of combat'
 	` }).emitted;
 	assert.deepEqual(out, [[false], [true], [true], [false]]);
 });
+
+test('QoL Client.ItemInRange and Social helpers treat secret UnitExists, UnitAffectingCombat, and invite role flags safely', () => {
+	const [out] = runAddon({ stubs: ['stub_qol.lua'], addons: [FILES], login: true, script: `
+		local C, S, q = Polestar.QoL.Client, Polestar.QoL.Social, stub.qol
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __eq = boom, __lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		local origUnitExists = UnitExists
+		UnitExists = function() return SECRET end
+		local rangeNil = C.ItemInRange(5185) == nil
+		UnitExists = origUnitExists
+
+		Polestar.Set("qol.acceptResurrect", true)
+		local origCombat = UnitAffectingCombat
+		UnitAffectingCombat = function() return SECRET end
+		local okRes = S.TakeResurrect("Priest")
+		UnitAffectingCombat = origCombat
+
+		Polestar.Set("qol.declinePartyStrangers", true)
+		q.calls = {}
+		S.OnPartyInvite(nil, "Stranger", SECRET, false, false, nil, nil, "Player-1-Z")
+		local declined = false
+		for _, c in ipairs(q.calls) do if c[1] == "DeclineGroup" then declined = true end end
+
+		issecretvalue = baseIsSecret
+		emit({ rangeNil = rangeNil, okRes = okRes, declined = declined })
+	` }).emitted;
+	assert.deepEqual(out, { rangeNil: true, okRes: true, declined: true });
+});
