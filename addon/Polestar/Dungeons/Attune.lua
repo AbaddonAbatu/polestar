@@ -409,7 +409,7 @@ local function questStops(a, st, p, from, inside)
 			local rec = C.Quest(s.id)
 			if rec then
 				local deps = {}
-				-- Prerequisites our list lacks come before it, in their order.
+				-- Insert missing prerequisites in quest chain order.
 				local chain = Lk.QuestChain(s.id, p)
 				for c = 1, #chain - 1 do
 					local r = chain[c]
