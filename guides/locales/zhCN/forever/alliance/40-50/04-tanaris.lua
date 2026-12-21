@@ -28,7 +28,6 @@ return {
 	-- {quest:2864} Tran'rek
 	["{quest:2864}, north side of town"] = "{quest:2864}，镇子北侧",
 	-- {npc:7564} Marin Noggenfogger · {area:980} Thistleshrub Valley · {npc:5955} Tooga
-	-- was: ["{npc:7564}: Dew Collectors (47-48) on the northern rim of {quest:3362} right beside {npc:5955}"] = "{npc:7564}：灌木露水收集者（47-48级）就在{quest:3362}北缘的{npc:5955}旁边"
 	["{npc:7564}: Dew Collectors (47-48) on the northern rim of {area:980} right beside {npc:5955}"] = "{npc:7564}：灌木露水收集者（47-48级）在{area:980}北缘，就在{npc:5955}旁边",
 	-- {npc:7407} Chief Engineer Bilgewhizzle
 	["{npc:7407}, by the water tower"] = "{npc:7407}，在水塔旁",
@@ -154,7 +153,6 @@ return {
 
 	-- Step 26: Dunemaul Compound
 	-- plural, as words: Dunemaul Ogres = {npc:5471} Dunemaul Ogre
-	-- was: ["Ride south-west to the ogre compound and keep to its south end (Dunemaul Ogres, 45-46); the Brutes, Enforcers and {npc:12046} inside wait for the Un'Goro guide."] = "向西南前往食人魔营地，只在南端打砂槌食人魔（45-46级）。营地里的砂槌蛮兵、砂槌执行者和{npc:12046}留到安戈洛指南再打。"
 	["Ride south-west to the ogre compound and keep to its south end (Dunemaul Ogres, 45-46); the Brutes, Enforcers and Gor'marok inside wait for the Un'Goro guide."] = "骑上坐骑，向西南到食人魔营地，留在南端打砂槌食人魔（45-46级）。里面的砂槌蛮兵、砂槌执行者和格玛洛克，等走安戈洛环形山路线时再打。",
 	-- {item:278186} Brilliantly Polished Bangle
 	["{item:278186}, from any Dunemaul ogre"] = "{item:278186}，任意砂槌食人魔掉落",
@@ -164,12 +162,10 @@ return {
 	["Thistleshrub Dew Collectors"] = "灌木露水收集者",
 	-- {area:980} Thistleshrub Valley · {item:8428} Laden Dew Gland
 	-- plural, as words: Thistleshrub Dew Collectors = {npc:5481} Thistleshrub Dew Collector
-	-- was: ["Ride west to the northern rim of {quest:3362} around 28.2,62.9 and pull Thistleshrub Dew Collectors (47-48) singly from the outer edge until you get a {item:8428}; leave the Rootshapers (49-50) deeper in the valley for the Un'Goro guide."] = "向西前往{quest:3362}北缘（28.2,62.9）附近，从外围逐个引出灌木露水收集者（47-48级）击杀，直到拿到{item:8428}。谷地深处的灌木塑根者（49-50级）留到安戈洛指南再打。"
 	["Ride west to the northern rim of {area:980} around 28.2,62.9 and pull Thistleshrub Dew Collectors (47-48) singly from the outer edge until you get a {item:8428}; leave the Rootshapers (49-50) deeper in the valley for the Un'Goro guide."] = "骑上坐骑，向西到{area:980}北缘（约28.2,62.9），从外围逐个引出灌木露水收集者（47-48级），直到拿到{item:8428}。山谷深处的灌木塑根者（49-50级）留到走安戈洛环形山路线时再打。",
 
 	-- Step 28: Tooga
 	-- {npc:5955} Tooga · {area:980} Thistleshrub Valley
-	-- was: ["The little turtle {npc:5955} wanders the west edge of the {quest:3362} between several spots: the arrow goes from one to the next until you find him. Take him from the edge and leave the Thistleshrubs (48-50) alone."] = "小海龟{npc:5955}在{quest:3362}西缘的几个地点之间游荡：箭头会从一个点带到下一个点，直到你找到他。从边缘带走他，别去招惹蓟草（48-50）。"
 	["The little turtle {npc:5955} wanders the west edge of the {area:980} between several spots: the arrow goes from one to the next until you find him. Take him from the edge and leave the Thistleshrubs (48-50) alone."] = "小海龟{npc:5955}会在{area:980}西缘的几个地点之间游荡。箭头会依次指向这些地点，直到找到他。从山谷边缘接走他，别招惹灌木怪（48-50级）。",
 
 	-- Step 29: Tooga's escort

@@ -59,7 +59,6 @@ return {
 	-- {npc:4454} Fizzle Brassbolts · {quest:1106} Martek the Exiled · {zone:1418} Badlands
 	["{npc:4454}: {quest:1106}, in the {zone:1418}"] = "{npc:4454}：“{quest:1106}”，在{zone:1418}",
 	-- {npc:4452} Kravel Koalbeard · {quest:1115} The Rumormonger · {area:35} Booty Bay
-	-- was: ["{npc:4452}: {quest:1115}, for Krazek in {area:35} next guide"] = "向{npc:4452}接取“{quest:1115}”，下一篇到{area:35}交给克拉兹克"
 	["{npc:4452}: {quest:1115}, for Krazek in {area:35}"] = "{npc:4452}：“{quest:1115}”，交给{area:35}的克拉兹克",
 
 	-- Step 11: Mirage Raceway: Delivery to the Gnomes
@@ -304,7 +303,6 @@ return {
 
 	-- Step 55: Thunder Bluff
 	-- {area:2408} Shadowprey Village · {area:1638} Thunder Bluff · {npc:4926} Krog · {object:20992} Black Shield · {npc:4943} Mosarn · {npc:3441} Melor Stonehoof · {area:1641} Hunter Rise · {area:1639} Elder Rise
-	-- was: ["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise) and Druid training on {area:1639}."] = "用抵达时绑定的炉石回到{area:2408}，再飞往{area:1638}。到下层高地找{npc:4943}交“{object:20992}”，这是{npc:4926}给的任务。德鲁伊还要去{area:1639}学技能。"
 	["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise), {npc:3441} on {area:1641} and Druid training on {area:1639}."] = "用炉石回{area:2408}（抵达时已绑定在这里），再飞到{area:1638}，交还{npc:4926}的“{object:20992}”（{npc:4943}在下层高地）。然后去{area:1641}找{npc:3441}，再到{area:1639}学习德鲁伊技能。",
 	-- {area:2408} Shadowprey Village
 	["{area:2408} flight master"] = "{area:2408}的飞行管理员",
