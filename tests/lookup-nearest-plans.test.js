@@ -198,3 +198,14 @@ local target = guide.steps[1].goals[2]
 emit({ rows[1].src.npc, rows[2].src.npc, rows[2].chance or false, target and target.npc or false })`);
 	assert.deepEqual(out, [4494, 9451, false, 4494]);
 });
+
+test('#6578: with no measured drops the default effort applies without showing a rate', () => {
+	const codex = fixture([ring(1), ring(1)]);
+	for (const src of codex.items[ITEM].sources) delete src.chance;
+	const [rows] = run(codex, `
+local rows = L.Sources("item", ${ITEM})
+local npc = Polestar.Codex.Npc(${DROPPER})
+local per = L.KillSeconds(npc.level, 20, npc.elite)
+emit({ rows[1].effort / per, rows[2].effort / per, rows[1].chance or false, rows[2].chance or false })`);
+	assert.deepEqual(rows, [10, 10, false, false]);
+});
