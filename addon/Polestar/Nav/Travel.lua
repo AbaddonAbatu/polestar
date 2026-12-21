@@ -3819,6 +3819,7 @@ local function plan(target, held)
 		walkCost = walkCost,
 		walkHooks = walkHooks,
 		walkDanger = walkDanger(pc, px, py, tc, twx, twy),
+		altTrip = target.altTrip,
 		places = places,
 	}
 	local route = Nav.PlanRoute(plan)
@@ -4185,12 +4186,14 @@ function Nav.EstimateTravel(from, to, budgeted, noHearth, work, later)
 	if t0 then budgetSpent = budgetSpent + (clock() - t0) end
 	local seconds
 	if plan then seconds = plan[1] and (plan[1].seconds + plan[1].rest) or 0 end
+	local first = plan and plan[1]
+	local hearth = not noHearth and first and (first.kind == "hearth" or first.bind) and true or false
 	if work or offer or later then return seconds end -- background, live and later-on-a-route estimates bypass the shared cache
 	if not hit then
 		if #estimateOrder >= CACHE_MAX then estimates[table.remove(estimateOrder, 1)] = nil end
 		estimateOrder[#estimateOrder + 1] = key
 	end
-	estimates[key] = { at = now, seconds = seconds }
+	estimates[key] = { at = now, seconds = seconds, hearth = hearth }
 	return seconds
 end
 
@@ -4216,27 +4219,46 @@ end
 -- estimate that can't be keyed (a flight master's map open, an end not placed) is the plain one.
 -- -> seconds | nil
 Travel.coarse = { CELL = 50, SECONDS = 60, MAX = 64, cache = {}, order = {} }
-function Nav.EstimateTravelCoarse(to)
-	local key, fc, fwx, fwy, _, _, _, _, _, fz = Travel.EstimateKey(nil, to)
-	if not key then return Nav.EstimateTravel(nil, to) end
+local function coarseCell(to, noHearth)
+	local key, fc, fwx, fwy, _, _, _, _, _, fz = Travel.EstimateKey(nil, to, noHearth)
+	if not key then return nil end
 	local K = Travel.coarse
 	local known, seen = 0, 0
 	for _ in pairs(knownNodes()) do known = known + 1 end
 	for _ in pairs(seenSet()) do seen = seen + 1 end
 	local C = ns.Compat
 	local wait = hearthWait()
-	local cell = format("%d:%d:%d:%s%s|%d:%d:%s:%d:%s", fc, floor(fwx / K.CELL), floor(fwy / K.CELL), fz and floor(fz / 10) or "?",
+	return format("%d:%d:%d:%s%s|%d:%d:%s:%d:%s", fc, floor(fwx / K.CELL), floor(fwy / K.CELL), fz and floor(fz / 10) or "?",
 		key:match(">.*$") or key, known, seen, tostring(C and C.GetBindLocation and C.GetBindLocation()), #(teleportList() or {}),
 		wait == nil and "-" or wait > 0 and "w" or "r")
+end
+function Nav.EstimateUsesHearth(to, coarse, noHearth)
+	if noHearth then return false end
+	local now = GetTime()
+	if coarse then
+		local cell = coarseCell(to, false)
+		local hit = cell and Travel.coarse.cache[cell]
+		if hit and now - hit.at < Travel.coarse.SECONDS then return hit.hearth or false end
+	end
+	local key = Travel.EstimateKey(nil, to, false)
+	local hit = key and estimates[key]
+	if hit and now - hit.at < CACHE_SECONDS then return hit.hearth or false end
+	return false
+end
+function Nav.EstimateTravelCoarse(to, noHearth)
+	local cell = coarseCell(to, noHearth)
+	if not cell then return Nav.EstimateTravel(nil, to, nil, noHearth) end
+	local K = Travel.coarse
 	local now = GetTime()
 	local hit = K.cache[cell]
 	if hit and now - hit.at < K.SECONDS then return hit.seconds end
-	local seconds = Nav.EstimateTravel(nil, to)
+	local seconds = Nav.EstimateTravel(nil, to, nil, noHearth)
+	local hearth = Nav.EstimateUsesHearth(to, false, noHearth)
 	if not hit then
 		if #K.order >= K.MAX then K.cache[table.remove(K.order, 1)] = nil end
 		K.order[#K.order + 1] = cell
 	end
-	K.cache[cell] = { at = now, seconds = seconds }
+	K.cache[cell] = { at = now, seconds = seconds, hearth = hearth }
 	return seconds
 end
 
@@ -4768,6 +4790,7 @@ function Nav.PlanRoute(p)
 		q.noHearth = true
 		local other = planRoute(q)
 		local trip = other and (other[1] and other[1].seconds + other[1].rest or 0)
+		if p.altTrip and (not trip or p.altTrip < trip) then trip = p.altTrip end
 		local saved = trip and trip - (first.seconds + first.rest)
 		if trip and (trip < TK.HEARTH_MIN_TRIP or saved < (p.hearthHeld and TK.HEARTH_HOLD or TK.HEARTH_MARGIN)) then
 			legs = other
