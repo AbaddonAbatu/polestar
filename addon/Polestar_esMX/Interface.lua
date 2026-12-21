@@ -5301,6 +5301,8 @@ L["Boats"] = "Barcos"
 L["Zeppelins"] = "Zepelines"
 L["Trams & lifts"] = "Tranvías y ascensores"
 L["Sparkle subtlety"] = "Sutileza de los destellos"
+L["Route markers"] = "Marcas de ruta"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Muestra saltos, caídas, ascensores y entradas. Una doble flecha roja avisa del daño por caída. Los tramos interiores se atenúan hasta que entres."
 -- L["Danger lines"] = ""
 -- L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = ""
 

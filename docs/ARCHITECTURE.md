@@ -5606,6 +5606,15 @@ permission; `addon/Polestar_Nav/CREDITS.md`).
   "Route line on the minimap") takes the line, and the trail that stands in
   for it, off the minimap and keeps the guide pin (`surfaces()` here,
   `updateTrail` in `Nav/Layers.lua`).
+- `nav.routeMarkers` (default on) marks jumps, climbs, drops, lift platforms
+  and entrances. A double red chevron flags drops over 14.57 yards unless
+  the live link identifies water or the baked landing starts a swim.
+  `Nav/RouteActions.lua` records moves at the segment's end through smoothing
+  and publishes markers at its start. Covered runs join across gaps up to
+  10 yards. Runs of at least 20 yards that start ahead dim to 58% opacity
+  until the player reaches the entrance. The two maps reuse their own
+  texture pairs. Rebuild the glyphs with `python3 tools/media/nav/actions.py`
+  and Pillow. [See the symbols on a sample route](preview/route-markers.png).
 - `nav.dotColor` (default `"route"`, the colours above) paints the walks one
   of `RouteLines.DOT_COLORS` (cyan, magenta, white: apart from the minimap's
   yellow herb and ore blips and gold quest marks) on both maps; flights,

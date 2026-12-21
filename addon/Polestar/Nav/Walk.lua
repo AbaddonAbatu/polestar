@@ -429,6 +429,7 @@ local function line(points)
 		if type(p) == "table" and p.x and p.y then
 			n = n + 1
 			xs[n], ys[n] = p.x, p.y
+			Nav.RouteActions.Live(xs, n, points[i-1], p)
 			if n > 1 then
 				local dx, dy = xs[n] - xs[n - 1], ys[n] - ys[n - 1]
 				yards = yards + sqrt(dx * dx + dy * dy)
@@ -549,6 +550,7 @@ function Walk.Clear()
 	Walk.trail.warmGen = nil
 	gc, gx, gy, gzFor, gz, count, idx, wanted, failed, hubs, shape = nil, nil, nil, nil, nil, 0, 1, false, false, nil, nil
 	Walk.blockedReason = nil
+	ptsX.actions = nil
 	Walk.checkedOnly, ptsX.checkedPolicy, ptsX.swimShare, ptsX.drops = nil, nil, nil, nil
 	city.goal, city.dropped, city.flat, city.blindDrop = nil, nil, nil, nil
 	city.Note(false)
@@ -566,12 +568,14 @@ local function took(points, see)
 	Walk.trail.retire()
 	Walk.trail.lostC = nil
 	local n = 0
+	ptsX.actions = nil
 	local detail, boarding, covered, drops
 	for i = 1, #points do
 		local p = points[i]
 		if type(p) == "table" and p.x and p.y then
 			n = n + 1
 			ptsX[n], ptsY[n], ptsZ[n] = p.x, p.y, type(p.z) == "number" and p.z or false
+			Nav.RouteActions.Live(ptsX, n, points[i-1], p)
 			if p.cls == 4 and n > 1 and ptsZ[n - 1] and ptsZ[n] and ptsZ[n - 1] - ptsZ[n] > 4 then
 				drops = drops or {}
 				drops[n] = true
@@ -2083,6 +2087,7 @@ local function takeBaked(pc, px, py)
 	if target then
 		T.tMap, T.tX, T.tY, T.tF, T.tZ, T.tStep, T.tGoal = target.map, target.x, target.y, target.f, target.z, target.stepIndex, target.goalIndex
 	end
+	ptsX.actions = nil
 	local za, zb = zs[bk], zs[bk + 1]
 	local drops
 	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.covered, ptsX.swimShare, ptsX.drops = nil, nil, nil, nil, nil, nil
@@ -2091,6 +2096,11 @@ local function takeBaked(pc, px, py)
 	for k = bk + 1, n do
 		m = m + 1
 		ptsX[m], ptsY[m], ptsZ[m] = xs[k], ys[k], zs[k]
+		if leg.cls and (m > 2 or bt == 0 or leg.cls[k-1] == 5) then
+			-- The bake has one drop class. A swim starting at the landing
+			-- identifies water; otherwise keep the height warning.
+			Nav.RouteActions.Record(ptsX, m, leg.cls[k-1], zs[k-1], zs[k], leg.cls[k] == 2)
+		end
 		if leg.cls and leg.cls[k - 1] == 4 and ptsZ[m - 1] and ptsZ[m] and ptsZ[m - 1] - ptsZ[m] > 4 then
 			drops = drops or {}
 			drops[m] = true
@@ -4134,10 +4144,12 @@ end
 -- The engine's path points a..b into `pts` when the path is for the goal (c, wx, wy).
 local function walkPoints(pts, c, wx, wy, a, b)
 	if not isGoal(c, wx, wy) then return false end
+	local offset = (a or 1) - 1 - #pts
 	local drops = ptsX.drops
 	for i = a or 1, b or count do
 		pt(pts, c, ptsX[i], ptsY[i], type(ptsZ[i]) == "number" and ptsZ[i] or nil, drops and drops[i] and true or nil)
 	end
+	Nav.RouteActions.Publish(pts, ptsX.actions, offset)
 	return true
 end
 
@@ -4242,7 +4254,7 @@ local function build(ground)
 				local lp = ownLine(legs, i, ci, E)
 				if lp then
 					for k = 1, lp.n do pt(pts, from.c, lp.xs[k], lp.ys[k]) end
-					if lp.coarse then preview = true end
+					if lp.coarse then preview = true else Nav.RouteActions.Publish(pts, lp.xs.actions, 0) end
 				elseif walkPoints(pts, to.c, to.wx, to.wy) then
 					if i == ci then walkLive, walkOffset, walkAlongOffset = true, 0, 0 end
 				elseif i == ci and shapePoints(pts, to.c, to.wx, to.wy) then
@@ -4272,6 +4284,7 @@ local function build(ground)
 			-- unrouted: the arrow's own walk, straight because its search found no way to the goal (the ground trail
 			-- draws only what of that line can be walked; display only).
 			local nextLeg = legs[i + 1]
+			if leg.kind == "walk" and nextLeg and nextLeg.kind == "lift" then Nav.RouteActions.Board(pts) end
 			local hideMark = leg.kind == "walk" and nextLeg and nextLeg.kind == "walk" and not leg.choke
 				and (leg.step == "chain" or leg.step == "crossing" or leg.crossing ~= nil) or nil
 			out[#out + 1] = { kind = KIND[leg.kind] or leg.kind, pts = pts, current = i == ci, choke = leg.choke, straight = straight,

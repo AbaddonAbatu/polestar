@@ -5418,6 +5418,8 @@ L["Boats"] = "배"
 L["Zeppelins"] = "비행선"
 L["Trams & lifts"] = "지하철 및 승강기"
 L["Sparkle subtlety"] = "반짝임 은은함"
+L["Route markers"] = "경로 표시"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "점프, 낙하, 승강기, 입구를 표시합니다. 빨간색 이중 화살표는 낙하 피해를 경고합니다. 실내 구간은 들어갈 때까지 흐리게 표시됩니다."
 L["Danger lines"] = "위험 선"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "지도와 미니맵에서 걷는 경로가 돌아가는 상대 진영 마을을 가로지르는 직선을 가운데에 X 표시가 있는 빨간 점선으로 그리고, 지도에는 이름을 붙입니다: \"위험: 사우스쇼어\". 표시만 할 뿐 경로와 화살표는 그대로입니다. 경로선이 필요합니다."
 
