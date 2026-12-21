@@ -1894,6 +1894,20 @@
 		{"token": "object:671481", "name": "进攻计划：米奈希尔港", "source": "client-wdb", "build": "1.60.1.71309", "sha256": "0198d957e06fad108bfdf92b986a711fce0b63c8ad4aff4695cb29e4f3e757db", "ref": 6525},
 		{"token": "object:671483", "name": "进攻计划：南海镇", "source": "client-wdb", "build": "1.60.1.71309", "sha256": "0198d957e06fad108bfdf92b986a711fce0b63c8ad4aff4695cb29e4f3e757db", "ref": 6525},
 		{"token": "object:671486", "name": "进攻计划：塞尔萨玛", "source": "client-wdb", "build": "1.60.1.71309", "sha256": "0198d957e06fad108bfdf92b986a711fce0b63c8ad4aff4695cb29e4f3e757db", "ref": 6525},
-		{"token": "object:673101", "name": "狼蛛卵", "source": "client-wdb", "build": "1.60.1.71309", "sha256": "0198d957e06fad108bfdf92b986a711fce0b63c8ad4aff4695cb29e4f3e757db", "ref": 6525}
+		{"token": "object:673101", "name": "狼蛛卵", "source": "client-wdb", "build": "1.60.1.71309", "sha256": "0198d957e06fad108bfdf92b986a711fce0b63c8ad4aff4695cb29e4f3e757db", "ref": 6525},
+		{"token": "quest:76156", "name": "大地母亲与匿同在", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:76160", "name": "大地母亲与匿同在", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:78088", "name": "怪异的神器", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:91608", "name": "微醺嗡鸣", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:95162", "name": "苍牙野猪狩猎", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:97884", "name": "阳光林地的武器店", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:98027", "name": "闪亮的弯月项链", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:98251", "name": "永不再来", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:98321", "name": "燧火的货物", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:98417", "name": "复仇之路", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:99050", "name": "巨树的馈赠", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "quest:99411", "name": "凯雷失踪了！", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "1da61c15a5d1ca5fd15639d45019847b2214f3f5310c2462c88294ac784d84e4", "ref": 6937},
+		{"token": "npc:12257", "name": "机械雪人", "source": "client-wdb", "build": "1.60.1.71309", "sha256": "0198d957e06fad108bfdf92b986a711fce0b63c8ad4aff4695cb29e4f3e757db", "ref": 6937},
+		{"token": "object:178746", "name": "烟林牧场", "source": "client-wdb", "build": "1.60.1.71542", "sha256": "21916e64824adf4d4e7675217a8c24264f5d7ab19614ffe9033cd6546b1e2084", "ref": 6937}
 	]
 }

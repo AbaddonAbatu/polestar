@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "Mux pega {item:21938}, depois pede {item:21939}, que você já tem, e dá a você {item:22115}. Guarde o Revelador até o fim: é a única forma de ver {npc:16016} e {npc:16033}.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme
-	["{quest:84163} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84163} pega seu {item:16696}: saque raro dos monstros de {area:1583}, ou a Casa de Leilões, e seu {item:16692}: {npc:10811} em {area:2279} (cerca de 18%), ou a Casa de Leilões.",
+	-- {quest:84163} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme
-	["{quest:84171} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84171} pega seu {item:16696}: saque raro dos monstros de {area:1583}, ou a Casa de Leilões, e seu {item:16692}: {npc:10811} em {area:2279} (cerca de 18%), ou a Casa de Leilões.",
+	-- {quest:84171} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -273,4 +275,6 @@ return {
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "O fantasma de {npc:16033} fica na saliência diante do portal de {area:1583}, no alto, dentro de {area:254}: use o Revelador de Fantasmas ali. {quest:8961} pede {item:21987} ({npc:9017} em {area:1584}), {item:21988} ({npc:9816} no Pico da Rocha Negra Superior), {item:21989} ({npc:15206} em {zone:1451}) e {item:22014} da facção {faction:529}.",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}: O Melhor Fica para o Final",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: O Melhor Fica para o Final",
+	-- ["{quest:84163} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84163} pega seu {item:16696}: saque raro dos monstros de {area:1583}, ou a Casa de Leilões, e seu {item:16692}: {npc:10811} em {area:2279} (cerca de 18%), ou a Casa de Leilões.",
+	-- ["{quest:84171} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84171} pega seu {item:16696}: saque raro dos monstros de {area:1583}, ou a Casa de Leilões, e seu {item:16692}: {npc:10811} em {area:2279} (cerca de 18%), ou a Casa de Leilões.",
 }

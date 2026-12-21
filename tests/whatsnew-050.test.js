@@ -1,6 +1,6 @@
 'use strict';
-// Interactive 0.5.0 What's New (/polestar whatsnew, addon/Polestar/UI/WhatsNew.lua):
-// - NOTES[1] is 0.5.0 with Full/Lite Mode cards, clickable 0.5 skin cards, and
+// Interactive 0.5.1 What's New (/polestar whatsnew, addon/Polestar/UI/WhatsNew.lua):
+// - NOTES[1] is 0.5.1 with Full/Lite Mode cards, clickable 0.5 skin cards, and
 //   six concise highlight notes.
 // - Clicking Lite Mode / Full Mode switches ui.mode immediately and updates the
 //   active highlight (and stays synced on external MODE_CHANGED).
@@ -33,7 +33,7 @@ ${script}`,
 	}).emitted;
 }
 
-test('0.5.0 What\'s New renders 3-step tabs: Mode, Looks, and six highlights', () => {
+test('0.5.1 What\'s New renders 3-step tabs: Mode, Looks, and six highlights', () => {
 	const [out] = run(`
 		local WN = Polestar.UI.WhatsNew
 		SlashCmdList.POLESTAR("whatsnew")
@@ -87,10 +87,10 @@ test('0.5.0 What\'s New renders 3-step tabs: Mode, Looks, and six highlights', (
 			tab3 = tab3,
 		})
 	`);
-	assert.equal(out.version, '0.5.0');
-	assert.equal(out.latest, '0.5.0');
+	assert.equal(out.version, '0.5.1');
+	assert.equal(out.latest, '0.5.1');
 	assert.equal(out.shown, true);
-	assert.equal(out.title, "What's new in Polestar 0.5.0");
+	assert.equal(out.title, "What's new in Polestar 0.5.1");
 	assert.deepEqual(out.tab1, { tab: 'mode', tabCount: 3, modeShown: true, skinShown: false, modeCards: 2, nextShown: true, backShown: false });
 	assert.equal(out.tab2.tab, 'skins');
 	assert.equal(out.tab2.modeShown, false);
@@ -107,11 +107,11 @@ test('0.5.0 What\'s New renders 3-step tabs: Mode, Looks, and six highlights', (
 	assert.equal(out.tab3.gotItShown, true);
 	assert.equal(out.tab3.listShown, true);
 	assert.deepEqual(out.tab3.heads, [
-		'Rebuilt 1-60 leveling routes',
-		'Refreshed Settings & Guide Menu',
-		'Super compact window (alpha)',
-		'Faster, lighter, smaller',
-		'Quality-of-life upgrades',
+		'3D walking routes',
+		'Group Finder',
+		'Compact mode',
+		'Super compact',
+		'Smoother play',
 		'Fixes from your reports',
 	]);
 });

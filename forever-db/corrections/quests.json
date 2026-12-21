@@ -1,4 +1,62 @@
 {
+	"8746": {
+		"set": {
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 15664,
+					"count": 1,
+					"text": "Metzen the Reindeer"
+				},
+				{
+					"type": "item",
+					"id": 21211,
+					"count": 1,
+					"text": "Pouch of Reindeer Dust"
+				}
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6575"
+			},
+			{
+				"kind": "questie",
+				"ref": "Forever quests 8746 and 8762, and items 21211 and 21315"
+			}
+		],
+		"note": "Metzen is a friendly NPC. Speak to him while carrying the Pouch of Reindeer Dust, then return the pouch. The game stores the conversation as creature credit in objective line 1."
+	},
+	"8762": {
+		"set": {
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 15664,
+					"count": 1,
+					"text": "Metzen the Reindeer"
+				},
+				{
+					"type": "item",
+					"id": 21211,
+					"count": 1,
+					"text": "Pouch of Reindeer Dust"
+				}
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6575"
+			},
+			{
+				"kind": "questie",
+				"ref": "Forever quests 8746 and 8762, and items 21211 and 21315"
+			}
+		],
+		"note": "Metzen is a friendly NPC. Speak to him while carrying the Pouch of Reindeer Dust, then return the pouch. The game stores the conversation as creature credit in objective line 1."
+	},
 	"26": {
 		"set": {
 			"races": 4294967304
@@ -12299,6 +12357,7 @@
 	},
 	"98240": {
 		"set": {
+			"breadcrumbFor": 98245,
 			"pre": [
 				98072
 			],
@@ -12318,9 +12377,13 @@
 			{
 				"kind": "in-game-check",
 				"ref": "#1134"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#3782, #3783, #3786"
 			}
 		],
-		"note": "James Halloran offers Crimson Crate Delivery only after his Crocs of the Sky (98072), the last of his three favours (484, 471, 98072). Our data had no prerequisite, so the route took it on the first Menethil stop."
+		"note": "James Halloran offers Crimson Crate Delivery only after his Crocs of the Sky (98072), the last of his three favours (484, 471, 98072). Our data had no prerequisite, so the route took it on the first Menethil stop. The delivery leads to Razormaw Needling (98245) at Howin Kindfeather. Three players who had finished Needling found Halloran no longer offered the delivery."
 	},
 	"515": {
 		"set": {
@@ -15388,20 +15451,29 @@
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "First Ship Charge planted"
+					"count": 1,
+					"text": "First Ship Charge planted",
+					"map": 2548,
+					"x": 88.4,
+					"y": 25.8
 				},
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "Second Ship Charge planted"
+					"count": 1,
+					"text": "Second Ship Charge planted",
+					"map": 2548,
+					"x": 90.6,
+					"y": 29.5
 				},
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "Third Ship Charge planted"
+					"count": 1,
+					"text": "Third Ship Charge planted",
+					"map": 2548,
+					"x": 90.9,
+					"y": 39.5
 				}
 			],
 			"objectiveText": "Plant a remote explosive charge on each of the Eastsea's three boats.",
@@ -15428,10 +15500,10 @@
 			},
 			{
 				"kind": "recording",
-				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in"
+				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in. The three charge casts also have trusted positions in data/recorded/quests.json"
 			}
 		],
-		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to."
+		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: each line is placed at its own ship from the trusted cast positions in data/recorded/quests.json, which the build cannot match to these lines on its own (the game lists the lines as objects, our data as events)."
 	},
 	"94963": {
 		"set": {
@@ -24850,5 +24922,52 @@
 			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
 		],
 		"note": "Kaal Soulreaper's Summon Felsteed (4489) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"100362": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 4294967373,
+			"start": { "npc": [256390], "object": [], "item": [] },
+			"end": { "npc": [256390], "object": [] },
+			"objectives": [
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1433,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): 7 Alliance accepts and 4 hand-ins of Special Deliveries (100362) at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains (map 1433)" },
+			{ "kind": "in-game-check", "ref": "#6835: Alliance Skyborne Hunter had Special Deliveries (100362) ready to turn in at Three Corners, Redridge Mountains" }
+		],
+		"note": "Special Deliveries (100362) is the Alliance Craftsman's Writs trade quest starting and ending at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains. The data lacked it, so Turn in finished quests listed it under unknown turn-in locations (#6835)."
+	},
+	"100363": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 8589934770,
+			"start": { "npc": [256386], "object": [], "item": [] },
+			"end": { "npc": [256386], "object": [] },
+			"objectives": [
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1413,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): Horde accepts and hand-ins of Special Deliveries (100363) at Dokimi (npc 256386) near the Crossroads in The Barrens (map 1413)" }
+		],
+		"note": "Special Deliveries (100363) is the Horde counterpart to 100362, starting and ending at Dokimi (npc 256386) near the Crossroads in The Barrens (#6835 sweep)."
 	}
 }

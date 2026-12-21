@@ -1295,3 +1295,31 @@ fn marks_window_lists_junk_then_keep_and_switches_takes_off_and_clears_marks() {
 		json!([false, false, { "junk": false, "keep": false, "clear": false, "rows": {} }, "No items are marked. Ctrl+Alt-click an item in your bags to mark it as junk, again to keep it."])
 	);
 }
+
+#[test]
+fn qol_client_slot_quest_and_restock_plan_ignore_secret_values() {
+	let out = run(&[
+		GOODS,
+		r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		function UnitLevel() return SECRET end
+		C_Container.GetContainerItemQuestInfo = function() return { isQuestItem = SECRET, questID = SECRET } end
+		local slotQuest = QoL.Client.SlotQuest(0, 1)
+
+		local R = QoL.Restock
+		R.Set("drink", 20)
+		q.money = 100000
+		q.openMerchant()
+		stub.advance(1)
+		local buy = R.Plan()
+		emit({ slotQuest = slotQuest, count = #buy, item = buy[1] and buy[1].id or false, errors = #Polestar.Errors() })
+	"#,
+	]
+	.concat());
+	assert_eq!(out[0], json!({ "slotQuest": false, "count": 1, "item": 30, "errors": 0 }));
+}

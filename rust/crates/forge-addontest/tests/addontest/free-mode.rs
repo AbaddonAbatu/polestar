@@ -175,14 +175,14 @@ emit({ titles = titles() })
 }
 
 #[test]
-fn a_quest_well_above_the_player_comes_after_the_rest_however_near() {
+fn a_higher_level_quest_is_not_withheld_from_the_order() {
 	let out = run(r#"
 take(7004, 7002)
 assert(F.Start())
 stub.advance(1)
 emit({ titles = titles() })
 "#);
-	assert_eq!(strs(&out[0]["titles"]), ["Boar Hunt", "Ogre Menace"]);
+	assert_eq!(strs(&out[0]["titles"]), ["Ogre Menace", "Boar Hunt"]);
 }
 
 #[test]

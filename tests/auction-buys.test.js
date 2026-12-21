@@ -434,3 +434,40 @@ test('a queued search for the same commodity fills its own quantity on its own r
 	});
 	assert.deepEqual(emitted, ['second result', 30]);
 });
+
+test('a later bag count change after an idle BAG_UPDATE_DELAYED still fires AUCTION_BUYS_CHANGED (#6905)', () => {
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua', 'stub_quests.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `
+			local ns, w = Polestar, stub.world
+			local AB, E, Q = ns.AuctionBuys, ns.Engine, ns.QuestDB
+			w.itemInfo[3712] = { name = "Turtle Meat", classID = 7, subclassID = 8 }
+			w.itemInfo[2589] = { name = "Linen Cloth", classID = 7 }
+			local goal = { t = "collect", quest = 555, item = 3712, count = 10, status = "active" }
+			Q.IsLoaded = function() return true end
+			Q.ItemRecord = function(id) return id == 3712 and { "Turtle Meat", 1, 2408, 40, 0 } or nil end
+			Q.HandsOver = function() return false end
+			Q.GetQuestTitle = function() return "Soothing Turtle Bisque" end
+			E.GetGuide = function() return { id = "test/burst-6905", steps = { { goals = { goal } } } } end
+			E.GetLiveStep = function() return 1 end
+			E.Applies = function() return true end
+			local fired = 0
+			ns.On("AUCTION_BUYS_CHANGED", function() fired = fired + 1 end)
+			AB.Changed()
+			stub.advance(0.5)
+			-- UI reads the list once, then an unrelated bag update fires (e.g. moving/looting another item)
+			assert(AB.List("guide")[1].need == 10)
+			fired = 0
+			w.addItem(2589, 1)
+			stub.advance(0.5)
+			local afterIdle = fired
+			-- Without the UI re-reading AB.List, the player now gains a needed item (e.g. disenchanting)
+			w.addItem(3712, 3)
+			stub.advance(0.5)
+			emit({ afterIdle = afterIdle, afterGain = fired, need = AB.List("guide")[1].need })
+		`,
+	});
+	assert.deepEqual(emitted, [{ afterIdle: 0, afterGain: 1, need: 7 }]);
+});

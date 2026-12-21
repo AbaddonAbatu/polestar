@@ -158,6 +158,12 @@
 			"note": "Voodoo Feathers (Warrior; the Fallen Hero of the Horde, Swamp of Sorrows): six Voodoo Feathers from the troll champions inside the Sunken Temple; one player's recording shows all three ticking inside the temple."
 		},
 		{
+			"quest": 96088,
+			"instance": "sunken-temple",
+			"source": { "kind": "eg", "ref": "EG Link live quest record 96088 (client quest cache, builds 1.60.1.70959 and 1.60.1.71037), as forever-db/corrections/quests.json sets it: the objective text asks for Ysera's Tear from the Shade of Eranikus in the Sunken Temple" },
+			"note": "In Demand - Titan Relics (Pix Xizzix, Booty Bay; one of his weekly In Demand quests): Ysera's Tear drops from the Shade of Eranikus inside the Sunken Temple (5709). A second Shade of Eranikus the data places nowhere (218571) also lists the tear, so the link rule counts it as found outside and tied the quest only to Blackmaw Hold and the Shaper's Terrace, its other two objectives (#6871)."
+		},
+		{
 			"quest": 95262,
 			"instance": "alcaz-prison",
 			"inside": ["finish"],

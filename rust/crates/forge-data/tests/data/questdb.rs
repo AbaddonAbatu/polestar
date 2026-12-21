@@ -376,6 +376,24 @@ fn a_prerequisite_no_one_starts_stays_in_the_pack_s_pre_4492() {
 	assert_eq!(out.db.quests[&95266][9], Val::Nil, "a prerequisite exclusive with the quest never blocks");
 }
 
+#[test]
+fn razormaw_needling_closes_crimson_crate_delivery_for_map_markers_2838() {
+	let dir = data_with("marker-breadcrumb", |raw| {
+		let q = raw.get_mut("quests.json").unwrap();
+		q["98072"] = json!({ "id": 98072, "title": "Crocs of the Sky", "start": { "npc": [2094] } });
+		let corrections: Value = serde_json::from_reader(std::fs::File::open(root().join("forever-db/corrections/quests.json")).unwrap()).unwrap();
+		q["98240"] = json!({ "id": 98240, "title": "Crimson Crate Delivery", "start": { "npc": [2094] } });
+		for (key, value) in corrections["98240"]["set"].as_object().unwrap() {
+			q["98240"][key] = value.clone();
+		}
+		q["98245"] = json!({ "id": 98245, "title": "Razormaw Needling", "start": { "npc": [270637] } });
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	assert_eq!(out.db.quests[&98240][9], Val::Num(98072.0), "Crocs of the Sky still unlocks the delivery");
+	assert_eq!(out.db.quests[&98240][10], Val::Num(98245.0), "taking or finishing Needling hides the delivery");
+	assert_eq!(out.db.quests[&98245][10], Val::Nil, "the closure is one-way");
+}
+
 // #4745: Defenders of Darrowshire's spirits are freed by talking to them, and each rises where a ghoul or flayer
 // dies. A public mechanics step's `raises` names the objective's target its creature leaves, so the pack carries
 // those creatures with the objective (`raisedBy`) for the addon to mark; a step without `raises`, or a `raises`

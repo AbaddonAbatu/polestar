@@ -1208,7 +1208,11 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 				let mut per_target: FxHashMap<u16, Vec<MacroEdge>> = FxHashMap::default();
 				let u_zone = node_seeds[u_id as usize - 1].zone_id;
 
-				for (ext_i, weights) in PARETO_EXTREMES.iter().enumerate() {
+				// Keep a balanced walking alternative when the other searches
+				// would all price a fall through this cell.
+				let walking =
+					chunk_offmesh.get(&ck).filter(|ls| ls.iter().any(|l| matches!(l.move_type, move_type::DROP | move_type::DROP_WATER | move_type::DROP_CROWD))).map(|_| &PARETO_EXTREMES[5]);
+				for (ext_i, weights) in PARETO_EXTREMES.iter().chain(walking).enumerate() {
 					let allow_crowd = ext_i == 0 || ext_i == 1 || ext_i == 5;
 					dist_arr.fill(f64::INFINITY);
 					prev_node.fill(u32::MAX);
@@ -1222,6 +1226,9 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 							continue;
 						}
 						for (si, st) in adj[ui].iter().enumerate() {
+							if ext_i == PARETO_EXTREMES.len() && matches!(st.mt, move_type::DROP | move_type::DROP_WATER | move_type::DROP_CROWD) {
+								continue;
+							}
 							if st.mt == move_type::DROP_CROWD && !allow_crowd {
 								continue;
 							}
@@ -1382,9 +1389,15 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 							extra_cost_half: (extra_yd * 2.0).round().clamp(0.0, 65535.0) as u16,
 						};
 
-						// Pareto dominance filter: keep only if `cand` improves at least one extreme by > 7%.
+						// Do not discard a walk in favour of a fall within the usual 7% margin.
+						// Otherwise removing a blocked fall can make an unrelated detour
+						// cheaper simply by uncovering the walking route it displaced.
+						let drops = macro_edge_flags::IS_DROP | macro_edge_flags::IS_CROWD_DROP;
 						let list = per_target.entry(v_id).or_default();
 						let dominated = list.iter().any(|old| {
+							if old.edge_flags & drops != 0 && cand.edge_flags & drops == 0 {
+								return false;
+							}
 							PARETO_EXTREMES.iter().all(|w| {
 								let c_new = cand.price(w, 1.0, 1.0);
 								let c_old = old.price(w, 1.0, 1.0);
@@ -1394,6 +1407,9 @@ pub fn build_macro_graph(mesh: &WrngContinent, overlays: &ContinentOverlays, off
 						if !dominated {
 							// Remove any older edge strictly dominated by `cand`.
 							list.retain(|old| {
+								if cand.edge_flags & drops != 0 && old.edge_flags & drops == 0 {
+									return true;
+								}
 								!PARETO_EXTREMES.iter().all(|w| {
 									let c_new = cand.price(w, 1.0, 1.0);
 									let c_old = old.price(w, 1.0, 1.0);

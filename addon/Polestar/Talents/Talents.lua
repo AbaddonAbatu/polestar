@@ -289,7 +289,13 @@ function Client.ConfigID()
 end
 function Client.TreeNodes(tree) return C_Traits and call(C_Traits.GetTreeNodes, tree) end
 function Client.NodeInfo(config, id) return C_Traits and call(C_Traits.GetNodeInfo, config, id) end
-function Client.Level() return UnitLevel("player") or 1 end
+function Client.Level()
+	local C = ns.Compat
+	if C and C.GetPlayerLevel then return C.GetPlayerLevel() or 1 end
+	local level = UnitLevel and UnitLevel("player")
+	if C and C.Readable then level = C.Readable(level) end
+	return type(level) == "number" and level or 1
+end
 function Client.InCombat() return InCombatLockdown and InCombatLockdown() or false end
 
 -- The points the game has granted on the tree (spent plus unspent), from
