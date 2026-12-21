@@ -60,7 +60,7 @@ ns.QuestGuides = QG
 QG.ACCEPT, QG.WORK, QG.TURNIN = 1, 2, 4
 
 local BUDGET = 4 -- ms of index building per frame
-local MARK_PATH = "Interface\\AddOns\\Polestar\\Media\\UI\\guides"
+local MARK_PATH = "Interface\\AddOns\\Polestar\\Media\\UI\\emblem-small"
 
 ---------------------------------------------------------------------------
 -- The index

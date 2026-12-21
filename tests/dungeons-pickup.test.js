@@ -374,20 +374,21 @@ local function collectPt(def)
 end
 local function entrancePt(def)
 	for _, s in ipairs(def and def.steps or {}) do
-		for _, g in ipairs(s.goals or {}) do if g.entrance then return pt(g) end end
+		for _, g in ipairs(s.goals or {}) do if g.entrance then return pt(g), g.wing end end
 	end
 	return false
 end
 
 local function snapshot()
 	local pickup = D.PickupGuide("stratholme")
+	local way, wings = entrancePt(pickup)
 	local attune = D.AttuneGuide("stratholme", "key-to-the-city")
 	local dropRows = Polestar.Lookup.Sources("item", 12382)
 	local dropPt = false
 	for _, r in ipairs(dropRows or {}) do if r.type == "drop" then dropPt = pt(r) break end end
 	return {
 		pickupKey = collectPt(pickup),
-		pickupWay = entrancePt(pickup),
+		pickupWay = way, wings = wings,
 		attuneKey = attune and collectPt(attune) or false,
 		attuneWay = attune and entrancePt(attune) or false,
 		insideNpc = pt(D.InsideEntrance("npc", 10435)),
@@ -408,6 +409,9 @@ emit(snapshot())
 
 	const mainGate = [1423, 26.6, 10.6];
 	const serviceGate = [1423, 41.6, 16];
+	for (const result of [withoutKey, withKey, inBank]) {
+		assert.deepEqual(result.wings, { undead: true }, 'the search follows the quest even when the nearest open door changes');
+	}
 	assert.equal(withoutKey.pickupKey, false, 'without Key to the City, optional key collect step is omitted from pickup');
 	assert.deepEqual(withoutKey.pickupWay, mainGate, 'without Key to the City, pickup entrance routes to Main Gate');
 	assert.deepEqual(withoutKey.attuneKey, mainGate, 'without Key to the City, attune key step routes to Main Gate');

@@ -112,3 +112,50 @@ emit(res)`,
 		pack.cleanup();
 	}
 });
+
+test('lookup item guide from a multi-spawn world object attaches all zone spawn spots (#6906)', () => {
+	const fs = require('node:fs');
+	const path = require('node:path');
+	const codex = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/codex/lookup.json'), 'utf8'));
+	const ITEM_ID = 12938;
+	const OBJ_ID = 176213;
+	codex.objects[OBJ_ID] = {
+		id: OBJ_ID, name: 'Blood of Heroes', instance: null,
+		spawns: [
+			{ map: 9001, x: 20, y: 20, f: 'e' },
+			{ map: 9001, x: 40, y: 30, f: 'e' },
+			{ map: 9001, x: 60, y: 50, f: 'e' },
+			{ map: 9001, x: 75, y: 70, f: 'e' },
+		],
+	};
+	codex.items[ITEM_ID] = {
+		id: ITEM_ID, name: 'Blood of Heroes', quality: 1, kind: 'item', spell: null, reqLevel: null,
+		sources: [{ type: 'object', object: OBJ_ID, chance: 100, from: ['questie'] }],
+	};
+	const pack = writeCodexPack(codex);
+	const maps = Object.entries(codex.frames).map(([id, frame]) => `w.addMap(${id}, ${luaValue({ name: codex.zones[id].name, ...frame })})`).join('\n');
+	try {
+		const out = runAddon({
+			stubs: ['stub_world.lua'],
+			before: `${pack.stubLua}\nlocal w = stub.world\n${maps}\nw.level = 60\nw.race, w.raceName, w.faction = "Human", "Human", "Alliance"\nw.class, w.className = "WARRIOR", "Warrior"\nw.moveTo(9001, 22, 22)`,
+			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
+			login: true,
+			script: `assert(Polestar.Codex.Load())
+local g = Polestar.Lookup.BuildGuide("item", ${ITEM_ID}, 1)
+assert(g and g.steps and g.steps[1], "built item guide")
+local s = g.steps[#g.steps]
+local goals = {}
+for _, gl in ipairs(s.goals) do
+	goals[#goals + 1] = { t = gl.t, spots = gl.spots and #gl.spots or 0 }
+end
+emit(goals)`,
+		}).emitted[0];
+		assert.ok(!out.some((g) => g.t === 'goto'), `multi-spawn object drops single-point goto: ${JSON.stringify(out)}`);
+		const interact = out.find((g) => g.t === 'interact');
+		const collect = out.find((g) => g.t === 'collect');
+		assert.ok(interact && interact.spots >= 3, `interact carries zone spawn spots: ${JSON.stringify(out)}`);
+		assert.ok(collect && collect.spots >= 3, `collect carries zone spawn spots: ${JSON.stringify(out)}`);
+	} finally {
+		pack.cleanup();
+	}
+});
