@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # tools/nav/repack.sh [--check] [--move-pins] [--pack <AddOns>] [--date YYYY-MM-DD] [--work <dir>]
 #
+# For format 6, use --mesh <wrng-dir> --wow <client-dir> --telemetry <overlay.json>
+# with optional --check, --date and --work. This rebuilds patrol hubs and checks
+# the connectors against client collision. The older grid pipeline follows.
+#
 # Repacks the walking maps (addon/Polestar_Nav, Polestar_Nav_EK, Polestar_Nav_Kalimdor) from their inputs, in
 # order (docs/nav/REPACK.md):
 #   1. forge nav pack --leffe: this checkout's forge, its grid joins and cuts, the grid, the ground layers, Leffe's
@@ -25,9 +29,13 @@ set -euo pipefail
 
 die() { echo "repack: $*" >&2; exit 1; }
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+mesh= wow= telemetry=
 check=0 move_pins=0 pack= date= work=
 while (($#)); do
 	case $1 in
+		--mesh) mesh=${2:?--mesh needs a folder}; shift ;;
+		--wow) wow=${2:?--wow needs a folder}; shift ;;
+		--telemetry) telemetry=${2:?--telemetry needs a file}; shift ;;
 		--check) check=1 ;;
 		--move-pins) move_pins=1 ;;
 		--pack) pack=${2:?--pack needs a folder}; shift ;;
@@ -45,17 +53,6 @@ env_file=${POLESTAR_REPACK_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/polestar/nav-r
 source "$env_file"
 need() { [[ -n ${!1:-} && -e ${!1}/$2 ]] || die "$1 in $env_file: no $2 there"; }
 need NAV_GRID index.json
-need NAV_LEFFE .
-need NAV_LAYERS hubs.json
-need NAV_DATA forever/travel.json
-need NAV_GRAFT_BASE Polestar_Nav/PACK.json
-need NAV_GRAFT_PLAIN Polestar_Nav/PACK.json
-leffe_manifest=$NAV_LEFFE/PACK.json
-[[ -f $leffe_manifest ]] || leffe_manifest=$(dirname "$NAV_LEFFE")/PACK.json
-[[ -f $leffe_manifest ]] || die "NAV_LEFFE in $env_file: no PACK.json in it or the folder holding it"
-wago=$(cd "$NAV_DATA/sources/wago" && for b in */; do [[ -f $b/AreaTable.csv ]] && echo "${b%/}"; done | sort -V | tail -n 1)
-[[ -n $wago ]] || die "NAV_DATA in $env_file: no sources/wago/<build>/AreaTable.csv"
-
 shipped=$ROOT/addon/Polestar_Nav/PACK.json
 cells=$(node -p "require('$shipped').cells")
 date=${date:-$(node -p "require('$shipped').date")}
@@ -71,6 +68,38 @@ fi
 
 target=${CARGO_TARGET_DIR:-$ROOT/rust/target}
 FORGE=$target/quick/forge
+if [[ -n $mesh || -n $wow || -n $telemetry ]]; then
+	[[ -d $mesh && -d $wow && -f $telemetry ]] || die "format 6 needs --mesh, --wow and --telemetry"
+	[[ -z $pack && $move_pins == 0 ]] || die "--pack and --move-pins are grid options"
+	need NAV_LAYERS roads/index.json
+	cargo build --manifest-path "$ROOT/rust/Cargo.toml" --profile quick -p forge --bin forge
+	mkdir -p "$W/layers"
+	ln -s "$NAV_LAYERS/roads" "$W/layers/roads"
+	"$FORGE" nav layers hubs --root "$ROOT" --dir "$NAV_GRID" --layers "$W/layers"
+	OUT=$ROOT/addon
+	if ((check)); then
+		OUT=$W/out
+		mkdir -p "$OUT/Polestar_Nav"
+		cp "$ROOT/addon/Polestar_Nav/Polestar_Nav.toc" "$OUT/Polestar_Nav/"
+	fi
+	"$FORGE" nav pack-mesh --root "$ROOT" --out "$OUT/Polestar_Nav" --maps 0,1,2991 --tier v5 \
+		--mesh "$mesh" --grid "$NAV_GRID" --layers "$W/layers" --wow "$wow" --telemetry "$telemetry" --date "$date"
+	"$FORGE" nav check --out "$OUT/Polestar_Nav"
+	node "$ROOT/tools/lib/nav/repack.js" compare "$OUT" "$ROOT/addon"
+	exit
+fi
+
+need NAV_LEFFE .
+need NAV_LAYERS hubs.json
+need NAV_DATA forever/travel.json
+need NAV_GRAFT_BASE Polestar_Nav/PACK.json
+need NAV_GRAFT_PLAIN Polestar_Nav/PACK.json
+leffe_manifest=$NAV_LEFFE/PACK.json
+[[ -f $leffe_manifest ]] || leffe_manifest=$(dirname "$NAV_LEFFE")/PACK.json
+[[ -f $leffe_manifest ]] || die "NAV_LEFFE in $env_file: no PACK.json in it or the folder holding it"
+wago=$(cd "$NAV_DATA/sources/wago" && for b in */; do [[ -f $b/AreaTable.csv ]] && echo "${b%/}"; done | sort -V | tail -n 1)
+[[ -n $wago ]] || die "NAV_DATA in $env_file: no sources/wago/<build>/AreaTable.csv"
+
 OF=$target/quick/examples/occupied_floor
 build() {
 	echo "== build: forge, occupied_floor"

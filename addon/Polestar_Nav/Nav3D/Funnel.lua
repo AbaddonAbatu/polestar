@@ -240,6 +240,22 @@ local function emitSpan(points, map, a, ax, ay, az, bx, by, bz, iA, iB, covered,
 				end
 			end
 		end
+		-- A straight span can cut across a forbidden climb even though
+		-- the corridor bends round it. Keep a portal only if both halves
+		-- are clear. The final boundary check still rejects unsafe walks.
+		local cuts = a.spanCuts
+		if not bestJ and cuts and TileStore.CutBlocked(cuts, ax, ay, az, bx, by, bz) then
+			for j = iA + 1, iB - 1 do
+				local x, y, z = (pRx[j]+pLx[j])*.5, (pRy[j]+pLy[j])*.5, (pRz[j]+pLz[j])*.5
+				if not TileStore.CutBlocked(cuts, ax, ay, az, x, y, z)
+					and not TileStore.CutBlocked(cuts, x, y, z, bx, by, bz)
+					and Raycast.SightClear(map, ax, ay, az, x, y, z, nil, true, .25)
+					and Raycast.SightClear(map, x, y, z, bx, by, bz, nil, true, .25) then
+					bestJ, bestX, bestY, bestZ = j, x, y, z
+					break
+				end
+			end
+		end
 		if bestJ then
 			local midAttr = pAttr[bestJ] or 0
 			local midCov = floor(midAttr / 32) % 2 == 1
@@ -438,6 +454,7 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 	local waterWalking = opts and opts.waterWalking and true or false
 	local map = st.map
 
+	a.spanCuts = st.D and st.D.cuts
 	local firstAttr = tbTile[segStart].pa[tbPoly[segStart]]
 	local firstCov = floor(firstAttr / 32) % 2 == 1
 	local firstCls = clsOfAttr(firstAttr, waterWalking)

@@ -7,6 +7,8 @@ use std::time::Instant;
 
 #[path = "ground_policy.rs"]
 mod ground_policy;
+#[path = "mesh_collision.rs"]
+mod mesh_collision;
 
 pub(super) const USAGE: &str = "usage: forge nav grid --out <dir> [--wow <dir>] [--continents 0,1] [--force] [--threads N] [--allow-incomplete]
                      [--product <name>] [--root <dir>] [--data <dir>] [--defs <dir>]
@@ -54,11 +56,12 @@ The release repack enables this option. --spawns on carries the heights of the N
 quest object spawns (<root>/data/forever spawnz.json, quests.json) that stand within a cell of
 another floor (the spawn field: a goal with no height beside one ends on its floor).
 
-usage: forge nav pack-mesh --mesh <dir> [--maps 0,1,2991] [--layers <dir>] [--grid <dir>] [--out <dir>] [--pmsh-out <dir>] [--telemetry <json>] [--overrides <json>] [--tier v4|v5] [--merge] [--no-drops] [--date YYYY-MM-DD] [--threads N] [--root <dir>]
+usage: forge nav pack-mesh --mesh <dir> [--wow <dir>] [--maps 0,1,2991] [--layers <dir>] [--grid <dir>] [--out <dir>] [--pmsh-out <dir>] [--telemetry <json>] [--overrides <json>] [--tier v4|v5] [--merge] [--no-drops] [--date YYYY-MM-DD] [--threads N] [--root <dir>]
 
 Compiles verified 3D navigation meshes (.wrng) and Polestar's clean overlays (roads, hubs, zones,
 WMO subzones, lifts, curated overrides, safe drops, Tier-2 Pareto macro portal graph + ALT) into
-format-6 Polestar_Nav* Lua packs and optional .pmsh binary caches.
+format-6 Polestar_Nav* Lua packs and optional .pmsh binary caches. Supply --wow for the
+release collision pass against the installed Forever client. Without it only mesh data is used.
 
 usage: forge nav check [--out <addon dir>] [--root <dir>]
 
@@ -336,7 +339,7 @@ fn pack_mesh(args: &[String]) -> Result<(), Fail> {
 		match a.as_str() {
 			"--merge" => merge = true,
 			"--no-drops" => synthesize_drops = false,
-			"--mesh" | "--maps" | "--layers" | "--grid" | "--out" | "--pmsh-out" | "--telemetry" | "--overrides" | "--tier" | "--date" | "--threads" | "--root" => {
+			"--wow" | "--mesh" | "--maps" | "--layers" | "--grid" | "--out" | "--pmsh-out" | "--telemetry" | "--overrides" | "--tier" | "--date" | "--threads" | "--root" => {
 				let v = it.next().ok_or_else(|| usage(format!("{a} needs a value")))?;
 				o.insert(a.clone(), v.clone());
 			}
@@ -381,6 +384,7 @@ fn pack_mesh(args: &[String]) -> Result<(), Fail> {
 	let overrides_path = o.get("--overrides").map(PathBuf::from);
 	let log = |m: &str| eprintln!("{m}");
 	let t0 = Instant::now();
+	let filter = |map, links: &[forge_navmesh::offmesh::OffMeshLink], reviewed| mesh_collision::check(&root, Path::new(&o["--wow"]), map, links, reviewed);
 	let summary = forge_navmesh::pack_mesh(&forge_navmesh::PackMeshOpts {
 		root: &root,
 		mesh_dir: &mesh_dir,
@@ -394,6 +398,7 @@ fn pack_mesh(args: &[String]) -> Result<(), Fail> {
 		tier,
 		merge,
 		synthesize_drops,
+		clearance: if o.contains_key("--wow") { Some(&filter) } else { None },
 		date: &date,
 		log: &log,
 	})?;
