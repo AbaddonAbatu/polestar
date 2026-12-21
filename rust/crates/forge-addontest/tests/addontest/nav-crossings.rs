@@ -686,7 +686,7 @@ fn skipping_a_crossing_s_near_end_walks_on_later_plans_near_the_crossing_walk_on
 fn thunder_bluff_to_camp_taurajo_walks_to_the_nearby_flight_master_without_leaving_the_city_347() {
 	let legs = run_raw(
 		r#"
-			-- The report's map positions, converted through the shipped frames.
+			-- The report's map positions in the shipped frames.
 			local legs = Polestar.Nav.PlanRoute({
 				c = 1, map = 1456,
 				wx = -850 + (-1545.833 + 850) * 0.5434,

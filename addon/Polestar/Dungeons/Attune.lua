@@ -278,7 +278,7 @@ local function entranceOf(key, wing)
 	if not located(e) then return nil end
 	-- `wingName`: the wing that door leads into, for the step's note (#6628: "inside Dire Maul" did not say which).
 	return { map = e.map, x = e.x, y = e.y, f = e.f, z = e.z, name = inst.name, kind = inst.kind, instanceMap = inst.map,
-		wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
+		wing = wing, wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object

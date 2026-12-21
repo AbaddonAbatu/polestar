@@ -154,7 +154,6 @@ return {
 	["{area:301}: Crystal Spine Basilisks"] = "{area:301}：晶背蜥蜴",
 	-- {area:301} The Savage Coast · {area:101} Kurzen's Compound
 	-- plural, as words: Crystal Spine Basilisks = {npc:689} Crystal Spine Basilisk
-	-- was: ["Continue west past the scavengers to the {area:301} rocks for Crystal Spine Basilisks (32-34) — stay along this western strip clear of {area:101} to the east."] = "经过血顶食腐者的营地后继续向西，到{area:301}的岩石旁击杀晶背蜥蜴（32-34级）。沿西侧这条狭长地带活动，远离东边的{area:101}。"
 	["Continue west past the supplies to the {area:301} rocks for Crystal Spine Basilisks (32-34): stay along this western strip clear of {area:101} to the east."] = "经过补给品后继续向西，到{area:301}的岩石旁击杀晶背蜥蜴（32-34级）。沿西边这条狭长地带走，远离东面的{area:101}。",
 
 	-- Step 24: Zimmix Sputterspark
@@ -179,7 +178,6 @@ return {
 
 	-- Step 26: The Vile Reef
 	-- {area:301} The Savage Coast · {area:104} Vile Reef · {item:4094} Tablet Shard · {object:58} Gri'lek the Wanderer
-	-- was: ["North-west of Grom'gol, swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "在格罗姆高西北方，游到{area:104}西侧最外围（23.5,22.5至24.2,22.4），在海底的{object:58}处拾取{item:4094}。留在西侧外围，远离在东边废墟巡逻的加兹班（40级）。"
 	["Head south from Zul'Kunda along the {area:301} and swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "从祖昆达废墟沿{area:301}向南走，游到{area:104}最西边的外围（23.5,22.5到24.2,22.4），从海底的{object:58}拾取{item:4094}。留在西侧外围，远离在东边废墟巡逻的加兹班（40级）。",
 	["Underwater, outer western reef edge away from Gazban"] = "在水下礁石最西侧的外缘，远离加兹班",
 

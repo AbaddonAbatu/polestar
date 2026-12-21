@@ -38,7 +38,6 @@ return {
 
 	-- Step 10: Mulgris Deepriver
 	-- {area:200} Dalson's Tears · {area:202} The Writhing Haunt · {npc:10739} Mulgris Deepriver
-	-- was: ["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it. Leave {npc:11076} (56) until after Andorhal."] = "向东经过{area:200}，前往{area:202}的农舍。{npc:10739}在屋里等你，任务要打的熊在农舍北边和东边的山丘上游荡。{npc:11076}（56级）等去过安多哈尔再打。"
 	["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it."] = "向东骑过{area:200}，到{area:202}的农舍里找{npc:10739}。他的熊在农舍北边和东边的山丘上游荡。",
 
 	-- Step 11: Diseased Grizzlies

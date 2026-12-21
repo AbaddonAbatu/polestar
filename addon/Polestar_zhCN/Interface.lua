@@ -1045,6 +1045,7 @@ L["%s drops it"] = "%s 掉落"
 L["Your %s guide asks for it: what you loot counts there."] = "你的%s指南需要它：拾取的数量会计入那里。"
 L["Back into"] = "返回"
 L["%s, %s or %d more"] = "%s、%s或另外%d个"
+-- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "选择一个奖励以完成交还。"
@@ -1428,10 +1429,6 @@ L["Transmogrifier"] = "幻化师"
 L["No %s for your side."] = "没有适合你阵营的%s。"
 L["Battlemaster"] = "战场军官"
 L["Point the arrow at the nearest trainer, class trainer, repair, reagents, vendor, innkeeper, bank, mailbox, auction house, flight master, stable master or battlemaster"] = "让箭头指向最近的训练师、职业训练师、修理点、材料商、商人、旅店老板、银行、邮箱、拍卖行、飞行管理员、兽栏管理员或战场军官。"
--- L["Friendly auction house"] = ""
--- L["Friendly"] = ""
--- L["Neutral auction house"] = ""
--- L["Any"] = ""
 L["Anvil"] = "铁砧"
 L["Friendly auction house"] = "己方拍卖行"
 L["Friendly"] = "己方"
@@ -1710,6 +1707,7 @@ L["With ForeverLevelingBiS installed, show on item tooltips how much better or w
 L["With ForeverLevelingBiS installed, show a green arrow on each item in your bags that is an upgrade, in the game's bags and in Baganator."] = "安装 ForeverLevelingBiS 后，在游戏自带背包和 Baganator 中，用绿色箭头标出比当前装备更好的物品。"
 L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = "在交还任务的步骤下方推荐奖励。已安装 ForeverLevelingBiS 时优先推荐比当前装备更好的奖励，否则推荐卖价最高的奖励。游戏奖励面板上的标记可在“任务奖励”中设置。"
 L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = "安装 ForeverLevelingBiS 后，在任务奖励的物品提示中标明是否推荐换上这件装备。"
+-- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "地下城与旅行"
@@ -2230,7 +2228,6 @@ L["At the gates of Stormwind, speak with Squire Rowe so he tells Reginald Windso
 L["An escort: follow Reginald Windsor from the gates through Stormwind to the keep and keep him alive. It ends in the throne room, where you speak to Highlord Bolvar Fordragon. Bring a group."] = "这是护送任务，建议组队。从城门口跟随雷吉纳德·温德索尔穿过暴风城，一路保护他进入暴风要塞。护送在王座大厅结束，随后和伯瓦尔·弗塔根公爵交谈。"
 L["An escort inside Blackrock Depths: Marshal Windsor walks out of the prison, getting his gear back and freeing his friends on the way. Keep him alive, then report to Marshal Maxwell in the Burning Steppes."] = "在黑石深渊护送温德索尔元帅走出监狱。他会沿途取回装备、解救同伴。保护他活着走完全程，再去燃烧平原向麦克斯韦尔元帅复命。"
 L["Speak to Thrall again after taking it and go through his whole story; it finishes the quest."] = "接任务后再和萨尔交谈，听完他的整个故事即可完成任务。"
-L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
 L["In Emberstrife's Den in the Wyrmbog, put on the Amulet of Draconic Subversion from Myranda the Hag and use it to take a black dragonkin's shape, then speak to Emberstrife."] = "进入巨龙沼泽的埃博斯塔夫洞穴，装备并使用巫女麦兰达给的龙形护符，变成黑色龙人后再和埃博斯塔夫交谈。"
 L["Fineous Darkvire carries Ironfel inside Blackrock Depths. Take it to the Shrine of Thaurissan and place it on Franclorn Forgewright's statue: that ends the quest and gives the Shadowforge Key."] = "在黑石深渊从弗诺斯·达克维尔身上取得铁胆之锤。把锤子带到索瑞森神殿，放在弗兰克罗恩·铸铁的雕像上，即可完成任务并获得暗炉钥匙。"
 L["Bring the Skeleton Key Mold and 2 Thorium Bars to the top of Fire Plume Ridge in Un'Goro Crater and use the mold by the lava lake: it forges the Unfinished Skeleton Key. The quest does not give the 2 Thorium Bars: smelt them or buy them before you go."] = "带着骷髅钥匙模具和2块瑟银锭登上安戈洛环形山的火羽山山顶。在熔岩湖旁使用模具，铸造未完工的骷髅钥匙。任务不提供瑟银锭，出发前记得自己熔炼或购买。"
@@ -2271,6 +2268,12 @@ L["Bloodpetal Sprouts is Muigin's follow-up to Haze of Evil: pick three Bloodpet
 L["The Symbol of Lost Honor is not dropped by anything: it lies on the floor of the lake by Northdale. Swim down and click it to pick it up, and watch for the trolls around the village on the shore."] = "失落荣耀的象征就在北谷旁的湖底，潜下去点击拾取即可。打怪不会掉落，留意岸边村子周围的巨魔。"
 L["Click the loose dirt mound in the Undercroft to call up Mercutio Filthgorger (57). Four non-elite adds come with him and walk to the grave instead of appearing on the spot: clear the ghouls nearby first and come ready for a real fight."] = "点击墓室里松动的土堆，召出米库提奥·污血（57级）。还有4个非精英帮手会跟着他走到墓前，不会直接出现在原地。先清掉附近的食尸鬼，做好打硬仗的准备。"
 L["Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: use it on each trainee, don't kill them."] = "在训练场用戈尔格的丰盛炖肉喂洛格玛受训者。对每个受训者使用炖肉，别杀他们。"
+-- L["Kill the Blisterpaw hyenas, Glasshide basilisks and scorpids on the dunes south of Gadgetzan: each kind drops its own Untested Sample. Use each Untested Hyena Sample: it becomes an Acceptable Hyena Sample (objective 2) or is lost. Use each Untested Basilisk Sample: it becomes an Acceptable Basilisk Sample (objective 1) or is lost. Use each Untested Scorpid Sample: it becomes an Acceptable Scorpid Sample (objective 3) or is lost."] = ""
+-- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion before entering Hearthglen. Scarlet NPCs stay hostile without the disguise (avoid mounting or dropping the buff; return to Myranda to reapply it if it breaks)."] = ""
+-- L["Escort quest that starts immediately on accept: fight through Hearthglen elites on the way out to the tower. Bring a group or be ready for heavy elite pulls; if Taelan dies and the quest fails, abandon it and re-accept from him."] = ""
+-- L["Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him."] = ""
+-- L["Capture a level 1 critter with the cage before heading to Gharrik in the Badlands; the Badlands has no suitable level 1 critters nearby."] = ""
+-- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "来源"
@@ -2488,6 +2491,11 @@ L["Expected from our route model: start around %s, finish around %s."] = "按我
 L["Gathering"] = "采集"
 L["Crafting"] = "制造"
 L["Paired guides"] = "配对指南"
+-- L["Imported guide"] = ""
+-- L["Imported guide — not an official Polestar route."] = ""
+-- L["Community"] = ""
+-- L["Community pack: %s"] = ""
+-- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
 
 -- UI/GuideFrame.lua
 L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = "你跳过了“%s”这一步。请撤销跳过并选择一种方式，才能继续后面的步骤。"
@@ -2775,6 +2783,8 @@ L["Unskip all %d steps?"] = "要取消跳过全部 %d 个步骤吗？"
 L["Each step comes back where it still applies."] = "仍符合条件的步骤会恢复。"
 L["Every step you skipped in this guide comes back, where it still applies."] = "恢复本指南中仍符合条件的已跳过步骤。"
 L["Hides this line until another finished quest is off your route."] = "隐藏此行，直到又有已完成的任务不在当前路线中。"
+-- L["Find a group for %s"] = ""
+-- L["Find a group in WoW"] = ""
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "乘升降梯前往%s"
@@ -2802,7 +2812,6 @@ L["Take"] = "选取"
 L["at turn-in"] = "交还时"
 
 -- UI/Picker.lua
-L["Events"] = "活动"
 L["Home"] = "主页"
 L["Browse"] = "浏览"
 L["Current"] = "当前"
@@ -2920,6 +2929,7 @@ L["%d to gather"] = "还需采集 %d 种"
 L["about %s"] = "约 %s"
 L["about %s (%d of %d priced)"] = "约 %s（已查到 %d/%d 种材料的价格）"
 L["Materials"] = "材料"
+-- L["Events"] = ""
 
 -- UI/Lookup.lua
 L["Companion"] = "宠物"
@@ -3377,6 +3387,9 @@ L["Travel: %s"] = "旅行：%s"
 L["The report lists the settings you changed and your profile's name: no character names, chat, account or realm."] = "报告会列出你更改过的设置和配置名称：不含角色名、聊天、账号或服务器。"
 L["Left out here: %d more"] = "此处略过：还有 %d 个"
 L["Left out here: %s"] = "此处略过：%s"
+-- L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."] = ""
+-- L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."] = ""
 
 -- UI/Packs.lua
 L["turned off in the AddOns list"] = "已在插件列表中关闭"
@@ -4937,7 +4950,13 @@ L["See all skins in Settings"] = "在设置中查看全部皮肤"
 L["See more"] = "查看更多"
 L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse all 21 (including 9 Class looks) in Settings."] = "18 款全新外观与配套 3D 箭头。点击卡片立即试穿，或在设置中浏览全部 21 款（含 9 款职业主题）。"
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "原有 Polestar、Halo 和 Hearth 配置会自动平滑升级为 Celestial、Halo 和 Folio。"
-L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["3D walking routes"] = ""
+-- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
+-- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+-- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
+-- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
+-- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
+-- L["Repeatable reputation quests reset each round. Report a guide problem with %s."] = ""
 
 -- QoL/ClassQuests.lua
 L["Long chain: %d quests across %d zones on %d continents"] = "长任务链：%d 个任务，跨越 %d 个地区、%d 个大陆"
@@ -5681,21 +5700,6 @@ L["Drop chance %s"] = "掉落几率 %s"
 L["drops %s"] = "掉落几率 %s"
 L["Cards"] = "卡片"
 L["Where the cards round the window stand (Optional, While you're here, Along the way, notices): above the window or below it."] = "窗口周围卡片（可选、顺路可做、沿途、通知）的位置：窗口上方或下方。"
--- L["Pill bar"] = ""
--- L["In super compact the goal's bar is rounded into a pill; off, its corners are square."] = ""
--- L["Hide details"] = ""
--- L["In super compact the dim line under the goal (the quest it starts or is for, where its item drops, its drop chance, the guide's note) moves into the goal's tooltip, so the bar holds the goal alone. Warnings stay on the bar."] = ""
--- L["Order"] = ""
--- L["What the super compact window shows over and under the goal, top to bottom. The goal stays put: drag a line or use its arrows to move it over or under the goal; its eye hides it or shows it again. A notice the guide waits on still shows. Growing upward puts everything over the goal, the lines under it mirrored."] = ""
--- L["Another of your open guides has a step close by, for example a profession tab's trainer in this town, a dungeon tab's pick-up, or a second leveling tab's quest giver. A click switches to it."] = ""
--- L["Notices"] = ""
--- L["One line over the step when something needs a word, for example: training is due, your bags are full, or you are looking ahead at another step. A notice the guide waits on (a quest that left your log) still shows when hidden."] = ""
--- L["The goal"] = ""
--- L["What to do now. It stays put: the other lines go over or under it."] = ""
--- L["Things worth doing on the spot, for example a mob nearby that another quest needs, an item to loot on the way, or a timed quest's countdown."] = ""
--- L["The way to the goal leg by leg, for example walk to the docks, take the boat, then fly to Ironforge, with the time and distance left."] = ""
--- L["Polestar's layout always folds finished goals into one line. Pick a layout that keeps them, such as Atlas, under Layout."] = ""
--- L["Polestar's layout draws the Journey under the step. Pick a layout with more Journey styles, such as Atlas, under Layout."] = ""
 L["Pill bar"] = "胶囊形目标栏"
 L["In super compact the goal's bar is rounded into a pill; off, its corners are square."] = "超紧凑模式下，目标栏两端显示为圆弧。关闭后改为直角。"
 L["Hide details"] = "隐藏详情"
@@ -6233,6 +6237,8 @@ L["Resume earlier steps"] = "继续之前的步骤"
 L["Next in your route · your level %d"] = "路线中的下一个 · 你的等级 %d"
 L["Next in your route"] = "路线中的下一个"
 L["A later guide"] = "后续指南"
+-- L["Play next · Imported"] = ""
+-- L["Play next · %s"] = ""
 
 -- UI/GuideFrameWindow.lua
 L["The guide window hides in dungeons and battlegrounds. %s Change it in Settings > Guide window."] = "指南窗口在地下城和战场中隐藏。%s 可在 设置 > 指南窗口 中更改。"
@@ -6789,9 +6795,6 @@ L["Reset ground trail"] = "重置地面轨迹"
 L["Reset only ground-trail settings and the saved custom look. Turns the ground trail off; map trails and other Polestar settings are unchanged."] = "只重置地面轨迹的设置和保存的自定义外观。会关闭地面轨迹；地图轨迹和 Polestar 的其他设置不变。"
 L["Flow toward goal"] = "流向目标"
 L["Most sparkles shown"] = "最多显示的闪光数"
--- L["Trail style"] = ""
--- L["Choose classic sparkles, a continuous 3D ground ribbon, or flat perspective ground chevrons. Works with any colour and slider setting below."] = ""
--- L["Chevrons"] = ""
 
 -- Intro.lua
 L["Optional sparkles on the ground ahead of you, along your route."] = "沿你的路线、在你前方地面上的可选闪光。"
@@ -6928,8 +6931,7 @@ L["%s: refused (%s)."] = "%s：被拒绝（%s）。"
 L["%s: not available (%s)."] = "%s：不可用（%s）。"
 L["Search channel in use: %s."] = "正在使用的搜索频道：%s。"
 L["No channel answered. Only whisper replies will work."] = "没有频道响应。只有密语回复可用。"
--- L["all 10 chat channels are full"] = ""
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
+-- L["all %d chat channels are full"] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "在副本中无法搜索。"
@@ -7108,6 +7110,10 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""
+
+-- GroupFinder/Channels.lua
+-- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
+-- L["the game does not allow it"] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "返回%s"
@@ -7930,3 +7936,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Riding at %d (%s): covered (%s to spare)."] = "%d 级骑术（%s）：费用已够，还能剩 %s。"
 -- L["Riding at %d (%s): %s left after visit, %s to go."] = "%d 级骑术（%s）：本次训练后剩 %s，还差 %s。"
 -- L["Show the class trainer plan"] = "显示职业训练师的学习计划"
+-- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
+-- L["Events"] = "活动"
+-- L["Also in 0.5.0"] = "0.5.0 其他更新"

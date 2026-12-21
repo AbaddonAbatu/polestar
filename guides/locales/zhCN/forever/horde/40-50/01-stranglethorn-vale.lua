@@ -167,7 +167,6 @@ return {
 	["Shadowmaw Panthers"] = "深喉猎豹",
 	-- {object:3202} Grom'gol
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther · Elder Shadowmaw Panthers = {npc:1713} Elder Shadowmaw Panther
-	-- was: ["{quest:192} is still open: finish the Shadowmaw Panthers (37-38) in the same hills north-east of {object:3202}. They use Sneak, so they show only when you are close: pull them one at a time, and leave the Elder Shadowmaw Panthers (42-43) alone."] = "“{quest:192}”还没做完，继续在{object:3202}东北边这片山丘上猎杀深喉猎豹（37-38级）。它们会潜行，靠近才能看见。一次只引一只，别招惹老年深喉猎豹（42-43级）。"
 	["Finish the Shadowmaw Panthers (37-38) in the same hills south-east of {object:3202}. They use Sneak, so they show only when you are close: pull them one at a time, and leave the Elder Shadowmaw Panthers (42-43) alone."] = "在{object:3202}东南方这片山丘上杀够深喉猎豹（37-38级）。它们会潜行，靠近了才能看见。一次只引一只，别招惹老年深喉猎豹（42-43级）。",
 
 	-- Step 31: Grom'gol: Mosh'Ogg and Mok'thardin
