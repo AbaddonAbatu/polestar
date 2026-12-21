@@ -1,8 +1,6 @@
 'use strict';
-// Compiled spot-safety regressions for restricted safe loops across 1-60 leveling guides:
-// checks that only the verified route points steer the arrow, every alternative contains a spawn,
-// and every loop pin sits near its actual
-// target spawns (pts + more), and that forge/seed mirrors stay byte-identical.
+// Check circuit waypoints and compare hunting areas with
+// actual spawn locations, including overflow points. Keep seed copies identical.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -155,7 +153,7 @@ test('Riverglades crawlers (95121.2), Shore Crawlers (95988.1), murlocs (95118/9
 	assertNearSource(lions[0].goal, { itemId: 266888, maxYd: 10 }, 'Horde 96109.1');
 
 	const ag = compileGuide('forever/alliance/40-50/01b-riverglades.guide');
-	// Alliance 95988.1 Crawler Spittle must use dedicated east/north Shore Crawler (256807) loop after port return, before turnin 95988.
+	// Alliance 95988.1 uses Shore Crawlers after the port return and before the hand-in.
 	const spittle = goalsOf(ag, (gl) => gl.t === 'collect' && gl.quest === 95988 && gl.oi === 1);
 	const backPort = goalsOf(ag, (gl) => gl.t === 'turnin' && gl.quest === 95118);
 	const turn95988 = goalsOf(ag, (gl) => gl.t === 'turnin' && gl.quest === 95988);
@@ -164,7 +162,7 @@ test('Riverglades crawlers (95121.2), Shore Crawlers (95988.1), murlocs (95118/9
 	assertFarm(spittle[0].goal, 'Alliance 95988.1');
 	assertNearSource(spittle[0].goal, { npcIds: [256807], maxYd: 10 }, 'Alliance 95988.1');
 
-	// Alliance 94842.1 southern trio only (no 62.6,41.4 Kaijo outlier).
+	// Alliance 94842.1 covers the crawfish along the river.
 	const crawfish = goalsOf(ag, (gl) => gl.t === 'collect' && gl.quest === 94842 && gl.oi === 1);
 	assert.equal(crawfish.length, 1);
 	assertFarm(crawfish[0].goal, 'Alliance 94842.1');
@@ -266,7 +264,7 @@ test('high-risk secondary spots in Un\'Goro, Blasted Lands, Stonetalon, STV, Sea
 	for (const hit of scalpers) assertNearSource(hit.goal, { npcIds: [4466], maxYd: 20 }, `Horde 7844.1 (${hit.step.title})`);
 	for (const hit of sooths) assertNearSource(hit.goal, { npcIds: [4467], maxYd: 20 }, `Horde 7844.2 (${hit.step.title})`);
 
-	// Alliance 2880.1 Troll Tribal Necklaces: Zun'watha loop clear of Altar of Zul elites
+	// Alliance 2880.1 covers the Troll Tribal Necklace drops.
 	const aHin = compileGuide('forever/alliance/40-50/05-the-hinterlands.guide');
 	const neck = goalsOf(aHin, (gl) => gl.t === 'collect' && gl.quest === 2880)[0].goal;
 	assertFarm(neck, 'Alliance 2880.1');
