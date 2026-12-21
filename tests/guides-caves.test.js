@@ -114,6 +114,7 @@ const CASES = [
 		// derylioN (#6834): resumed at Xorothian Stardust outside, the arrow pointed straight at Ur'dan, deep in Shadow Hold.
 		guide: 'forever/collectibles/mounts/neutral/warlock-dreadsteed.guide',
 		target,
+		subzone: 'Shadow Hold',
 		mouth: { map: 1448, x: 35.41, y: 58.65 }, // the reporter's suggested entrance; the guide's potion goal is there
 		tip: /inside Shadow Hold/,
 	})),
@@ -147,6 +148,10 @@ for (const c of CASES) {
 		assert.ok(before, 'a located goal comes before the target');
 		const { t, map, x, y } = before.goal;
 		assert.deepEqual({ t, map, x, y }, { t: 'goto', ...c.mouth }, `the waypoint before "${goals[at].step.title}" is the mouth`);
+		if (c.subzone) {
+			const gates = before.step.when.map(({ k, name, neg }) => [k, name, neg]);
+			assert.deepEqual(gates, [['subzone', c.subzone, true]], 'only skip the approach in the target cave');
+		}
 		assert.match(goals[at].step.note || '', c.tip);
 	});
 }

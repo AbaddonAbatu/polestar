@@ -2802,3 +2802,40 @@ fn target_and_action_buttons_follow_theme_window_border_and_reset_mark_icon_6377
 		})
 	);
 }
+
+#[test]
+fn target_button_cycle_and_interact_ignore_secret_target_flags() {
+	let out = run(r#"
+		local origSecret = issecretvalue
+		local origExists, origDead, origPlayer, origAttack = UnitExists, UnitIsDead, UnitIsPlayer, UnitCanAttack
+		local SECRET = {}
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		kobolds()
+		q.target = { name = "Kobold Vermin", id = 6 }
+		UnitIsDead = function(u) return u == "target" and SECRET or (origDead and origDead(u)) end
+		local cycSecretDead = B.CycleIndex({ "Kobold Vermin", "Kobold Worker" })
+		UnitIsPlayer = function(u) return u == "target" and SECRET or (origPlayer and origPlayer(u)) end
+		UnitCanAttack = function(a, b) return b == "target" and SECRET or (origAttack and origAttack(a, b)) end
+		BINDING_NAME_INTERACTTARGET = "Interact With Target"
+		set("stepInteract", true)
+		local view = {
+			index = 1,
+			goals = { { t = "turnin", quest = 33, status = "active", npc = 6, npcName = "Kobold Vermin" } },
+		}
+		local raw = { { t = "turnin", quest = 33, npc = 6, npcName = "Kobold Vermin" } }
+		local stageSecretFlags = B.InteractStage(view, raw)
+		UnitExists = function(u) return u == "target" and SECRET or (origExists and origExists(u)) end
+		local cycSecretExists = B.CycleIndex({ "Kobold Vermin" })
+		local stageSecretExists = B.InteractStage(view, raw)
+		issecretvalue = origSecret
+		UnitExists, UnitIsDead, UnitIsPlayer, UnitCanAttack = origExists, origDead, origPlayer, origAttack
+		emit({
+			cycSecretDead = cycSecretDead,
+			stageSecretFlags = stageSecretFlags,
+			cycSecretExists = cycSecretExists == nil,
+			stageSecretExists = stageSecretExists == nil,
+			errors = #Polestar.Errors(),
+		})
+	"#);
+	assert_eq!(out[0], json!({ "cycSecretDead": 1, "stageSecretFlags": "interact", "cycSecretExists": true, "stageSecretExists": true, "errors": 0 }));
+}

@@ -11,6 +11,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
+const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
 
 const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 const INVITE = 'https://discord.gg/polestar';
@@ -25,6 +26,78 @@ function run(script, before = '') {
 }
 
 const lineWith = (text, needle) => text.split('\n').find((l) => l.includes(needle));
+
+test('a later guide pick-up keeps its source when the report opens by button or command (#6908, #6912)', () => {
+	const [far, near, flight, errors] = runAddon({
+		stubs: ['stub_world.lua'], addons: ['Polestar'],
+		saved: { Polestar: 'PolestarCharDB = { schema = 1, guide = "test/elwynn" }' },
+		script: `
+		local w = stub.world
+		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+		w.setLevel(5)
+		w.moveTo(1429, 40, 70)
+		${TEST_PACK}
+		${TEST_SOURCE}
+		Polestar.RegisterGuide({ id = "test/elwynn", pack = "test", title = "Elwynn Forest", minLevel = 1, maxLevel = 10, next = "test/westfall",
+			steps = { { goals = { { t = "goto", map = 1429, x = 60, y = 60 } } } } })
+		Polestar.RegisterGuide({ id = "test/westfall", pack = "test", title = "Westfall", minLevel = 6, maxLevel = 14, next = "test/redridge",
+			steps = { { goals = { { t = "accept", quest = 9, title = "The Killing Fields", npc = 240, npcName = "Marshal Dughan",
+				map = 1429, x = 48.5, y = 42, carriedTo = "test/redridge" } } } } })
+		Polestar.RegisterGuide({ id = "test/redridge", pack = "test", title = "Redridge Mountains", minLevel = 15, maxLevel = 20,
+			steps = { { goals = { { t = "turnin", quest = 9, title = "The Killing Fields", npc = 233, map = 1436, x = 50, y = 50 } } } } })
+		stub.login()
+		stub.fire("QUEST_LOG_UPDATE")
+		stub.advance(1.2)
+		emit(Polestar.UI.Report.Details().lines)
+		w.moveTo(1429, 48.6, 42.2)
+		stub.advance(1.2)
+		-- The nearby hint can fail inside a protected event handler before the report even opens (#6928).
+		Polestar.UI.GuideFrame.parts.nav.Report:Click()
+		assert(PolestarReport:IsShown())
+		emit(PolestarReport.details.lines)
+		PolestarReport:Hide()
+		SlashCmdList.POLESTAR("report")
+		assert(PolestarReport:IsShown())
+		w.onTaxi = true
+		stub.advance(0.6)
+		emit(Polestar.UI.Report.Details().lines)
+		w.onTaxi, w.inInstance = false, true
+		stub.advance(0.6)
+		assert(Polestar.Engine.WhileHereState().why == "instance")
+		emit(#Polestar.Errors())`,
+	}).emitted;
+	assert.equal(errors, 0);
+	assert.match(far.find(l => l.startsWith('While here:')), /nearest quest 9, later guide,/);
+	assert.match(near.find(l => l.startsWith('While here:')), /quest 9 · later guide · \d+ yd/);
+	assert.match(flight.find(l => l.startsWith('While here:')), /nearest quest 9, later guide, \d+ yd: flight/);
+});
+
+test('the report separates nearby sources that share a synthetic step number', () => {
+	const [line] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Engine.WhileHereState = function()
+			local shown = {}
+			local function add(step, here, quest, dungeon)
+				shown[#shown + 1] = { text = here, step = step, here = here, quest = quest, dungeon = dungeon, yards = 5 }
+			end
+			add(-3, "gather")
+			add(-2, "turnin", 33)
+			add(-2, "flight")
+			add(-4, "work", 7)
+			add(-4, "repair")
+			add(-4, "sell")
+			add(-4, "rune")
+			add(-5, "tab")
+			add(-5, "take", 70, "hall")
+			return { on = true, radius = 180, candidates = #shown, shown = shown }
+		end
+		for _, line in ipairs(UI.Report.Details().lines) do if line:find("^While here:") then emit(line) end end`);
+	assert.deepEqual(line.split('; ').map(row => row.split(' · 5 yd')[0].split(' · ').at(-1)), [
+		'gathering spot', 'stranded hand-in', 'flight path', 'off-route objective', 'sell or repair',
+		'sell or repair', 'rune vendor', 'other tab', 'dungeon',
+	]);
+	assert.doesNotMatch(line, /quest nil/);
+});
 
 test('the report captures the visible reward ranking without reading gear again or taking a reward (#6850)', () => {
 	const [out] = runAddon({

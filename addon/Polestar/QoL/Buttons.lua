@@ -2486,6 +2486,12 @@ function TL.spread(g, k)
 	end
 end
 
+function TL.tripTargetOn()
+	local Nav = ns.Nav
+	local trip = Nav and Nav.Trip and Nav.Trip()
+	return trip ~= nil and trip.npc ~= nil and not ns.Hidden() and not (ns.LiteMode and ns.LiteMode()) and not ns.PauseHides("window")
+end
+
 -- On the way to an NPC the player picked (Nav.Trip's npc: a nearby service
 -- such as Repair, a trainer), that NPC first among the names, as an NPC
 -- goal's (#4872): the arrow leads there, so the target button and the list
@@ -2558,10 +2564,11 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	wipe(TL.nameSide)
 	if TL.keep then wipe(TL.info) end
 	goalCount = 0
-	if not view then view, raw = QoL.CurrentStep() end
+	if view == nil then view, raw = QoL.CurrentStep() end
 	if not view then
+		if npcs then TL.tripFirst() end
 		TL.keep = false
-		return names, nameVerb, nameNpc, nameSpecial, nil, TL.nameSide
+		return names, nameVerb, nameNpc, nameSpecial, TL.more, TL.nameSide
 	end
 	local qdb = loadedQuestDB()
 	local E = ns.Engine
@@ -3158,7 +3165,7 @@ end
 -- is a living unit, else nil: a corpse, a unit of another name or no target
 -- keeps the clear. (Fields, not locals: the file is at Lua's local limit.)
 function Buttons.CycleIndex(list)
-	if not (list and UnitExists and UnitExists("target")) or (UnitIsDead and UnitIsDead("target")) then return nil end
+	if not (list and UnitExists and ns.Compat.Readable(UnitExists("target"))) or (UnitIsDead and ns.Compat.Readable(UnitIsDead("target"))) then return nil end
 	local name = ns.Compat.Readable(UnitName and UnitName("target"))
 	if not name then return nil end
 	for i = 1, #list do
@@ -4558,7 +4565,7 @@ do
 	applyTarget = function(b)
 		-- The Polestar mark is not secure: hidden with Polestar (or the guide) at
 		-- once, in a fight too; the rows follow once it ends.
-		if TL.anchor and not Buttons.Shown() then TL.anchor:Hide() end
+		if TL.anchor and not (Buttons.Shown() or TL.tripTargetOn()) then TL.anchor:Hide() end
 		QoL.Secure("target", function()
 			local list = target.list
 			-- The list keeps its order: only the single button cycles. A name that
@@ -5079,18 +5086,18 @@ function Buttons.InteractStage(view, raw)
 		if questWin == "progress" then return "continue" end
 		return (GetNumQuestChoices and GetNumQuestChoices() or 0) <= 1 and "complete" or nil
 	end
-	if not (UnitExists and UnitExists("target")) or (UnitIsPlayer and UnitIsPlayer("target")) then return nil end
+	if not (UnitExists and ns.Compat.Readable(UnitExists("target"))) or (UnitIsPlayer and ns.Compat.Readable(UnitIsPlayer("target"))) then return nil end
 	-- A secret name (Forever's combat restrictions) reads as unknown: comparing
 	-- one throws (#1182); the NPC id still matches.
 	local name = ns.Compat.Readable(UnitName and UnitName("target"))
-	if UnitIsDead and UnitIsDead("target") then
+	if UnitIsDead and ns.Compat.Readable(UnitIsDead("target")) then
 		local list = Buttons.TargetNames(view, raw)
 		for i = 1, #list do
 			if list[i] == name then return "interact" end
 		end
 		return nil
 	end
-	if UnitCanAttack and UnitCanAttack("player", "target") then return nil end
+	if UnitCanAttack and ns.Compat.Readable(UnitCanAttack("player", "target")) then return nil end
 	local npc = ns.Compat.GetNpcID("target")
 	return openGoal(view, raw, function(gv, rg)
 		return NPC_VERBS[gv.t] and ((npc ~= nil and (gv.npc or rg.npc) == npc) or (name ~= nil and (gv.npcName or rg.npcName) == name))
@@ -5208,7 +5215,7 @@ function TL.tryFastRefresh()
 	if guideId ~= snap.guideId or stepIdx ~= snap.stepIdx or liveIdx ~= snap.liveIdx then return false end
 	if onTaxi() ~= snap.onTaxi then return false end
 	if farWatched ~= nil and npcsFar() ~= farWatched then return false end
-	if QoL.On("stepInteract") and UnitExists and UnitExists("target") and UnitIsDead and UnitIsDead("target") then return false end
+	if QoL.On("stepInteract") and UnitExists and ns.Compat.Readable(UnitExists("target")) and UnitIsDead and ns.Compat.Readable(UnitIsDead("target")) then return false end
 	local goals = view.goals
 	local gn = goals and #goals or 0
 	if gn ~= snap.goalN then return false end
@@ -5362,7 +5369,11 @@ local function refresh()
 	-- and the interact stage keep MAX_NAMES.
 	local cap = not simple() and ns.Get("qol.targetRows") or MAX_NAMES
 	local list, verbs, ids, marks, more, sides
-	if QoL.On("targetButton") and guideShown and view then list, verbs, ids, marks, more, sides = Buttons.TargetNames(view, raw, true, true, cap, true) else list = TL.EMPTY end
+	if QoL.On("targetButton") and ((guideShown and view) or TL.tripTargetOn()) then
+		list, verbs, ids, marks, more, sides = Buttons.TargetNames(guideShown and view or false, guideShown and raw or nil, true, guideShown, cap, true)
+	else
+		list = TL.EMPTY
+	end
 	-- The mark settings and who may mark (Buttons.MarkRight) are part of both
 	-- signatures, so changing one re-applies; so is the left click's ping
 	-- (Buttons.QuestPingLine), on or off.
@@ -5718,6 +5729,9 @@ ns.On("RARE_NEARBY", TL.refreshFullSoon)
 ns.On("FLIGHT_MARK_CHANGED", TL.refreshFullSoon)
 ns.On("QUESTDB_LOADED", TL.refreshFullSoon)
 ns.On("NAME_LEARNED", TL.refreshFullSoon)
+-- Every change, quiet ones too (QoL/Space.lua): the bag button needs only the others, but the step key
+-- (Buttons.StepAction) reads the bags (a use goal's item, the Hearthstone, disenchanting), and a quiet change can
+-- be an item acquired.
 ns.On("BAG_SPACE", TL.refreshFullSoon)
 ns.On("WHILE_HERE_CHANGED", TL.refreshFullSoon)
 ns.On("QUEST_LOOT_CHANGED", TL.refreshFullSoon)

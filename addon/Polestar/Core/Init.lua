@@ -828,6 +828,17 @@ function ns.Fire(msg, ...)
 	busDone()
 end
 
+-- Whether anything listens to msg now (a handler not yet removed). Read at the moment of asking: an addon
+-- may subscribe at any time.
+function ns.HasListener(msg)
+	local list = listeners[msg]
+	if not list then return false end
+	for i = 1, #list do
+		if list[i].live then return true end
+	end
+	return false
+end
+
 -- Whether a message is being handed out now (one of its handlers runs):
 -- Polestar.API refuses calls made from there (docs/API.md).
 function ns.Dispatching() return busDepth > 0 end
@@ -1112,8 +1123,28 @@ end
 -- Values are shared, not copied: treat returned tables as read-only and Set a
 -- new table to change one.
 function ns.Get(path)
-	local keys = keysOf(path)
-	local v = lookup(DB().settings, keys)
+	local keys = pathKeys[path] or keysOf(path)
+	local db = PolestarDB
+	if db == nil or db ~= checkedDB then db = DB() end
+	-- (A path of two keys, nearly every setting read: lookup and defaultOf in place.)
+	local k2 = keys[2]
+	if k2 ~= nil and keys[3] == nil then
+		local k1, v = keys[1], nil
+		local root = db.settings
+		if type(root) == "table" then
+			local node = root[k1]
+			if type(node) == "table" then v = node[k2] end
+		end
+		if v == nil then
+			v = layered[path]
+			if v == nil then
+				local node = defaults[k1]
+				if type(node) == "table" then v = node[k2] end
+			end
+		end
+		return v
+	end
+	local v = lookup(db.settings, keys)
 	if v == nil then v = defaultOf(path, keys) end
 	return v
 end

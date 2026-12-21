@@ -69,14 +69,14 @@ end
 "#;
 
 fn run(script: &str) -> Value {
-	run_with(GUIDES, script)
+	run_with(GUIDES, &["Core/Core.xml"], script)
 }
 
-fn run_with(guides: &str, script: &str) -> Value {
+fn run_with(guides: &str, files: &[&str], script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("Polestar", files)],
 		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/elwynn" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guides, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
@@ -124,6 +124,7 @@ fn walking_past_that_giver_shows_the_next_guides_quest_as_a_pick_up_line_naming_
 fn a_pick_up_the_route_takes_right_there_next_claims_no_trip_saved_3652() {
 	let out = run_with(
 		&GUIDES.replace("map = 1429, x = 60, y = 60", "map = 1429, x = 48.0, y = 42.6"),
+		&["Core/Core.xml"],
 		r#"
 		Polestar.Set("behavior.autoAccept", false)
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
@@ -161,9 +162,18 @@ fn a_pick_up_line_whose_quest_a_third_guide_hands_in_shows_without_an_error_6647
 	}
 	let out = run_with(
 		&guides,
+		&["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"],
 		r#"
 		Polestar.Set("behavior.autoAccept", false)
+		-- Defer the map layers so ROUTE_CHANGED draws the pick-up first (#6810).
+		local combat = Polestar.Compat.InCombat
+		Polestar.Compat.InCombat = function() return true end
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
+		Polestar.Compat.InCombat = combat
+		for i = 1, 2 do
+			Polestar.Fire("ROUTE_CHANGED")
+			assert(#Polestar.Pins.GetLayer("nav.here") == 2)
+		end
 		local carried = {}
 		for _, v in ipairs(E.GetWhileHereList()) do carried[#carried + 1] = tostring(v.carriedTo) end
 		emit({ lines = lines(), carried = table.concat(carried, " ") })
