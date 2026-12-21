@@ -565,7 +565,7 @@ local function spawnSpots(goal, spawns)
 		if s.map == map and frame(s.f) == f and s.x and s.y then
 			local c, wx, wy = toWorld(map, s.x, s.y, f)
 			if c ~= c0 then return goal end
-			pts[#pts + 1] = { x = s.x, y = s.y, wx = wx, wy = wy }
+			pts[#pts + 1] = { x = s.x, y = s.y, z = s.z, wx = wx, wy = wy }
 			sx, sy = sx + s.x, sy + s.y
 		end
 	end
@@ -608,7 +608,7 @@ local function spawnSpots(goal, spawns)
 	local cap = spread and SPOTS.SPREAD_CAP or SPOTS.CAMP_CAP
 	local spots = {}
 	for i, p in ipairs(order) do
-		spots[i] = { x = p.x, y = p.y, r = r, n = 1, alt = i > cap or nil }
+		spots[i] = { x = p.x, y = p.y, z = p.z, r = r, n = 1, alt = i > cap or nil }
 	end
 	goal.spots = spots
 	if spread then goal.spread = true end
