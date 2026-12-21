@@ -15,6 +15,7 @@ test('Burning Steppes shows all War Reavers and Black Broodlings without a two-s
 	for (const [item, npc, count, danger] of [[11266, 7039, 20, 'Thauris Balgarr'], [12283, 7047, 14, 'Volchan']]) {
 		const { step, goal } = list.find(({ goal }) => goal.t === 'collect' && goal.item === item);
 		assert.equal(goal.map, 1428);
+		assert.equal(goal.npc, npc);
 		assert.ok(goal.spots.every((s) => s.n > 0), 'each region comes from spawns');
 		assert.match(step.note, new RegExp('Careful:[^"]*' + danger));
 		const row = data.spawns('npc', npc).find((s) => s.map === goal.map);
@@ -70,16 +71,16 @@ test('Sunnyglade sends outdoor players to the door and keeps the basement book s
 	const i = list.findIndex(({ goal }) => goal.item === 278868);
 	const { step, goal } = list[i - 1];
 	assert.ok(step.when.some((p) => p.k === 'indoors' && p.neg));
-	assert.deepEqual([goal.t, goal.map, goal.x, goal.y, goal.f], ['goto', 2548, 45.68, 51.19, 'l']);
+	assert.deepEqual([goal.t, goal.map, goal.x, goal.y, goal.f || 'l'], ['goto', 2548, 45.68, 51.19, 'l']);
 	const book = list[i].goal;
-	assert.deepEqual([book.quest, book.oi, book.x, book.y, book.f], [97884, 1, 46.9, 49.9, 'l']);
+	assert.deepEqual([book.quest, book.oi, book.x, book.y, book.f || 'l'], [97884, 1, 46.9, 49.9, 'l']);
 	assert.match(book.note, /basement/);
 });
 
 test('Valuable Vantages uses all three recorded vial positions (#6636)', { skip }, () => {
 	const list = route('horde/30-40/01-hillsbrad-foothills');
 	const vials = list.filter(({ goal }) => goal.t === 'use' && goal.quest === 98095);
-	assert.deepEqual(vials.map(({ goal: g }) => [g.oi, g.map, g.x, g.y, g.f]).sort(), [
+	assert.deepEqual(vials.map(({ goal: g }) => [g.oi, g.map, g.x, g.y, g.f || 'l']).sort(), [
 		[1, 1416, 38.6, 94.8, 'l'], [2, 1424, 71.6, 30.2, 'l'], [3, 1424, 74.1, 73.4, 'l'],
 	]);
 });
@@ -87,12 +88,15 @@ test('Valuable Vantages uses all three recorded vial positions (#6636)', { skip 
 test('Stormwind accepts arrival at the trainer-side anvil and retains the other workshop (#7069)', { skip }, () => {
 	const { runAddon } = require('./helpers/lua');
 	const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
+	const { luaValue } = require('../tools/lib/playtest');
+	let anvil;
 	for (const guide of ['blacksmithing', 'mining-blacksmithing', 'engineering', 'mining-engineering']) {
 		const stations = route('professions/' + guide).filter(({ goal }) => goal.t === 'goto' && goal.text === 'Anvil');
 		assert.equal(stations.length, guide.endsWith('engineering') ? 29 : 36);
 		for (const { goal } of stations) {
+			anvil ??= goal;
 			const city = goal.candidates.filter((c) => c.map === 1453);
-			for (const [x, y] of [[59.8, 33.9], [63.8, 37.1]]) assert.ok(city.some((c) => c.x === x && c.y === y && c.f === 'l'));
+			for (const [x, y] of [[59.8, 33.9], [63.8, 37.1]]) assert.ok(city.some((c) => c.x === x && c.y === y && (c.f || 'l') === 'l'));
 		}
 	}
 	const { emitted } = runAddon({
@@ -106,13 +110,11 @@ w.moveTo(1453, 63.83, 37.14)
 w.zone = "Stormwind City"
 `,
 		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-		script: `
+		script: `${TEST_PACK}
+${TEST_SOURCE}
 
 Polestar.RegisterGuide({ id = "test/anvil", pack = "test", title = "Blacksmithing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
-	{ goals = { { t = "goto", text = "Anvil", candidates = {
-		{ map = 1453, x = 59.8, y = 33.9, f = "l", faction = "A" },
-		{ map = 1453, x = 63.8, y = 37.1, f = "l", faction = "A" },
-	} } } },
+	{ goals = { ${luaValue(anvil)} } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
 stub.login()
@@ -135,7 +137,24 @@ test('both net guides use the spawns near the reported catches (#5891, #5893)', 
 	for (const [oi, id, map, x, y] of [[1, '40-50/01-stranglethorn-vale', 1434, 43.77, 18.54], [2, '30-40/05-arathi-highlands', 1417, 30.68, 28.42]]) {
 		for (const guide of ['collectibles/pets/weevil-k-neevil', 'alliance/' + id]) {
 			const { goal } = route(guide).find(({ goal }) => goal.quest === 93176 && goal.oi === oi && goal.t === 'use');
-			assert.deepEqual([goal.item, goal.map, goal.x, goal.y, goal.f], [213562, map, x, y, 'e']);
+			assert.deepEqual([goal.item, goal.map, goal.x, goal.y, goal.f || 'l'], [213562, map, x, y, 'e']);
+		}
+	}
+});
+
+test('local farms cover every wolf, ooze, chimaera, owl and ice elemental spawn', { skip }, () => {
+	for (const [guide, id, count] of [
+		['horde/50-60/02-felwood', 277959, 109],
+		['horde/50-60/01-un-goro-crater', 12235, 82],
+		['50-60/mount-hyjal', 281241, 83],
+		['50-60/mount-hyjal', 281242, 79],
+		['alliance/dwarf/01-dun-morogh', 276003, 86],
+		['alliance/gnome/01-dun-morogh', 276003, 86],
+	]) {
+		const farms = route(guide).filter(({ goal: g }) => (g.t === 'kill' && g.npc === id) || (g.t === 'collect' && g.item === id));
+		assert.ok(farms.length);
+		for (const { goal } of farms) {
+			assert.equal(goal.spots.reduce((sum, spot) => sum + spot.n, 0), count, guide + ' ' + id);
 		}
 	}
 });

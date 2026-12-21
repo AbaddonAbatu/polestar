@@ -489,7 +489,7 @@ step Black Broodlings
   zone Burning Steppes
   tip Bring each Black Broodling low before capturing its essence with Tinkee's device.
   tip Careful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite Black Dragonspawn and Black Drake.
-  collect 12283 quest 4726
+  collect 12283 quest 4726 npc 7047
   use 12284 quest 4726.1 @89.47,43.89 map 1428
 
 step War Reavers
@@ -643,9 +643,9 @@ step Blasted Lands: Ashmane Boars
   zone Blasted Lands
   tip Hunt Ashmane Boars for Blasted Boar Lungs.
   tip Careful: watch for Grunter, Spiteflayer and the level 60 Snickerfang Matriarchs.
-  collect 8392 x3 quest 2583.1 npc 5992
-  collect 8392 x1 quest 2585.3 npc 5992
-  collect 8392 x2 quest 2581.2 npc 5992
+  collect 8392 x3 quest 2583.1
+  collect 8392 x1 quest 2585.3
+  collect 8392 x2 quest 2581.2
 
 step Shadowsworn Cultists: Chains That Bind
   when onquest 81917
@@ -658,17 +658,17 @@ step Blasted Lands: Scorpok Stingers
   zone Blasted Lands
   tip Hunt Scorpok Stingers on the flats.
   tip Careful: watch for level 60 Snickerfang Matriarchs.
-  collect 8393 x1 quest 2581.3 npc 5988
-  collect 8393 x2 quest 2583.2 npc 5988
-  collect 8393 x3 quest 2585.1 npc 5988
+  collect 8393 x1 quest 2581.3
+  collect 8393 x2 quest 2583.2
+  collect 8393 x3 quest 2585.1
 
 step Blasted Lands: Snickerfang Hyenas
   when onquest 2581
   zone Blasted Lands
   tip Hunt Snickerfang Hyenas on the flats.
   tip Careful: check for level 60 Snickerfang Matriarchs before pulling.
-  collect 8391 x3 quest 2581.1 npc 5985
-  collect 8391 x2 quest 2603.2 npc 5985
+  collect 8391 x3 quest 2581.1
+  collect 8391 x2 quest 2603.2
 
 step The bloodmages
   when onquest 2581

@@ -267,7 +267,7 @@ step Un'Goro Soil
   when onquest 3764
   zone Un'Goro Crater
   tip Pick up Un'Goro Soil from creatures and dirt piles around the eastern jungle if you took Fandral's quest at 47.
-  collect 11018 quest 3764 -- Un'Goro Soil, from creatures and dirt piles
+  collect 11018 quest 3764 @56.63,35.98 map 1449 era -- Un'Goro Soil, from creatures and dirt piles
 
 step Lakkari Tar Pits
   tip Crystal clusters stand all over the crater. The pits' Tar Lords (53-54) and the oozes around them (50-54) are over you: take the clusters on the jungle's north-eastern edge, among the Lashers and young beasts (48-50).

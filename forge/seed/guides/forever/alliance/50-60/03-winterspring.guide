@@ -301,12 +301,9 @@ step Lakkari Tar Pits: kill these as you meet them
   collect 11834 quest 4504.1          -- Super Sticky Tar
 
 step The Slithering Scar: Gorishi Scent Gland
-  loop
   zone Un'Goro Crater
-  tip The Gorishi wasps of the Slithering Scar in the south carry the gland: work the south-eastern edge of the scar (54.8,82.4 to 54.2,84.6), clear of the higher packs and level 60 roaming demon to the north-west.
-  tip Careful: Gorishi Workers that drop below 45% health have a 50% chance to call for help from allies within 25 yd.
-  goto 54.75,82.4 r 15
-  goto 54.15,84.62 r 15
+  tip Hunt Gorishi wasps in the Slithering Scar for the scent gland.
+  tip Careful: a level 60 demon roams the north-west. Gorishi Workers below 45% health can call for help from allies within 25 yards.
   collect 11837 quest 4496.1          -- Gorishi Scent Gland
 
 step The Gorishi hive

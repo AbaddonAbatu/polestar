@@ -676,19 +676,19 @@ test("Alliance later Stranglethorn: Sin'Dall is a carried hunt, not a new camp t
 // Insomniaq (#3722) + alliance-40-50 route rework: the Taskmasters' search keeps the surface ledges and Slag Pit as the
 // last stop, and solo daggers come from the furnaces; Culling the Competition (7729) now runs solo (non-elite 44-47
 // mobs) to replace the artificial Searing Gorge grinds.
-test('Culling the Competition: Slag Pit is the Taskmasters\' last stop (#3722); solo daggers come from the furnaces', { skip }, () => {
+test('Culling the Competition covers Taskmasters, Slavers and solo dagger sources (#3722)', { skip }, () => {
 	const list = goals('forever/alliance/40-50/06-searing-gorge.guide');
 	const bounty = list.filter(({ goal }) => goal.quest === 7729 && ['accept', 'kill'].includes(goal.t));
 	assert.equal(bounty.length, 3);
 	for (const { step } of bounty) assert.ok(!(step.when || []).some(p => p.k === 'group'));
 	const target = id => list.find(({ goal }) => goal.npc === id && (goal.quest === 7729 || goal.item === 10551));
-	for (const [id, radius, points] of [
-		[5846, 12, [[43.12, 40.38], [44.79, 51.93], [34.28, 46.33], [40.52, 51.14], [40.6, 53.6]]],
-		[5844, 10, [[42.81, 40.54], [43.2, 51.97], [35.32, 58.47]]],
-		[5840, 10, [[38.15, 51.36], [37.69, 49.65], [40.58, 49.48], [40.01, 48.33]]],
-	]) {
+	for (const id of [5846, 5844, 5840]) {
 		const { goal, step } = target(id);
-		assert.deepEqual(goal.spots.filter((s) => !s.alt).map(({ x, y, r }) => [x, y, r]), points.map(p => [...p, radius]));
+		assert.equal(goal.map, 1427);
+		const spawns = refData().spawns('npc', id).find((row) => row.map === goal.map);
+		for (const [x, y] of [...spawns.pts, ...spawns.more]) {
+			assert.ok(goal.spots.some((spot) => yards({ map: goal.map, x, y }, { ...goal, ...spot }) <= spot.r + 0.01), id + ' at ' + [x, y]);
+		}
 		assert.equal(goal.count, id === 5840 ? 8 : 15);
 		if (id === 5840) assert.ok(!step.when?.some(p => p.k === 'group'));
 	}
@@ -4016,13 +4016,13 @@ describe('alliance-1-40 rework', () => {
 		assert.ok(Math.abs(banner.x - 31.3) < 0.3 && Math.abs(banner.y - 85.3) < 0.3, 'Banner of the Fallen pinned clear of Stonevault Cave Hunters');
 	});
 
-	test('Duskwood: Totem of Infliction finishes in 05-duskwood at ~28; Proving Your Worth stays in 05-duskwood on northern graves', { skip }, () => {
+	test('Duskwood: Totem of Infliction finishes in 05-duskwood at ~28; Proving Your Worth covers the Duskwood graves', { skip }, () => {
 		const red = goals('forever/alliance/04-redridge-mountains.guide');
 		assert.ok(!red.some(({ goal }) => is('turnin', 101)(goal)), '101 not turned in during 04-redridge-mountains');
 		const dusk = goals('forever/alliance/05-duskwood.guide');
 		assert.ok(dusk.some(({ goal }) => is('turnin', 101)(goal)), '101 turned in in 05-duskwood');
 		const warder = dusk[at(dusk, 'kill 785', (g) => g.t === 'kill' && g.quest === 323 && g.npc === 785)].goal;
-		assert.ok(Math.abs(warder.x - 16.8) < 0.3 && Math.abs(warder.y - 30.1) < 0.3, '323 pinned to northern graves');
+		assert.ok(warder.spots.some((spot) => yards({ map: 1431, x: 16.8, y: 30.1 }, { ...warder, ...spot }) <= spot.r), '323 still covers the northern graves');
 	});
 
 	test('Wetlands (#13): no Auberdine-Rut\'theran-Darnassus ping-pong for Velinde Starsong; drops grey 161 and defers 689', { skip }, () => {

@@ -121,8 +121,6 @@ test('Riverglades crawlers (95121.2), Shore Crawlers (95988.1), murlocs (95118/9
 	const swMurlocPts = [[75, 62.1], [72.8, 61.2], [71.8, 62.8], [70.55, 66.6], [73.8, 75.1]];
 	const trapclawPts = [[83.72, 53.18], [85.28, 50.95], [86.32, 48.69], [84.55, 48.14]];
 
-
-
 	for (const rel of ['forever/horde/40-50/01b-riverglades.guide', 'forever/alliance/40-50/01b-riverglades.guide']) {
 		const g = compileGuide(rel);
 		const crawlers = goalsOf(g, (gl) => gl.t === 'collect' && gl.quest === 95121 && gl.oi === 2);
@@ -184,7 +182,7 @@ test('high-risk secondary spots in Un\'Goro, Blasted Lands, Stonetalon, STV, Sea
 	assertRoute(soil3764.goal, [[58.9, 48.4], [64.1, 41], [71.9, 32.4]], 'Alliance 3764.1');
 	assertNearSource(soil3764.goal, { itemId: 11018, maxYd: 10 }, 'Alliance 3764.1');
 
-	// Horde Blasted Lands: Scorpok Pincers (8393) on western flats, Snickerfang Jowls (8391) on Hyena 5985 loop, Boar Lungs (8392) with boars (no npc 5985).
+	// Horde Blasted Lands: the hunters need pincers, jowls and lungs from different animals.
 	const hAz = compileGuide('forever/horde/50-60/04-azshara.guide');
 	for (const q of [2581, 2583, 2585]) {
 		const hit = goalsOf(hAz, (gl) => gl.t === 'collect' && gl.quest === q && gl.item === 8393);
@@ -196,7 +194,7 @@ test('high-risk secondary spots in Un\'Goro, Blasted Lands, Stonetalon, STV, Sea
 		const jowl = goalsOf(hAz, (gl) => gl.t === 'collect' && gl.quest === q && gl.oi === oi && gl.item === 8391);
 		assert.equal(jowl.length, 1, `Horde ${q}.${oi} Jowl 8391`);
 		assertFarm(jowl[0].goal, `Horde ${q}.${oi} Jowl 8391`);
-		assertNearSource(jowl[0].goal, { npcIds: [5985], maxYd: 10 }, `Horde ${q}.${oi} Jowl 8391`);
+		assertNearSource(jowl[0].goal, { itemId: 8391, maxYd: 10 }, `Horde ${q}.${oi} Jowl 8391`);
 	}
 	for (const [q, oi] of [[2583, 1], [2585, 3], [2581, 2]]) {
 		const lung = goalsOf(hAz, (gl) => gl.t === 'collect' && gl.quest === q && gl.oi === oi && gl.item === 8392);
@@ -228,8 +226,6 @@ test('high-risk secondary spots in Un\'Goro, Blasted Lands, Stonetalon, STV, Sea
 	assertNearSource(shard.goal, { itemId: 3918, maxYd: 10 }, 'Horde 605.1');
 
 	// Searing Gorge: Cauldron Heavy War Golems (7723.1 + 3442.2) separate from Hearts of Flame elementals (3442.1 only) on both sides
-
-
 	for (const rel of ['forever/alliance/40-50/06-searing-gorge.guide', 'forever/horde/40-50/05-the-hinterlands.guide']) {
 		const g = compileGuide(rel);
 		const golems = goalsOf(g, (gl) => gl.t === 'kill' && gl.quest === 7723);

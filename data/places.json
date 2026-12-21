@@ -5766,33 +5766,6 @@
 			]
 		},
 		{
-			"id": "alliance-ungoro-4496-gorishi-southeast",
-			"faction": "Alliance",
-			"quest": 4496,
-			"objective": 1,
-			"path": {
-				"map": 1449,
-				"frame": "era",
-				"points": [
-					[
-						54.75,
-						82.4
-					],
-					[
-						54.15,
-						84.62
-					]
-				]
-			},
-			"note": "Bungle in the Jungle (Gorishi Scent Gland): south-eastern edge of the Slithering Scar, clear of the level 60 roaming elite demon to the north-west and Clutchmother Zavas to the west.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Gorishi Wasp/Worker points 54.75,82.4 and 54.15,84.62 have 0 elite or rare spawns within 40 yd in the game data."
-				}
-			]
-		},
-		{
 			"id": "alliance-ungoro-4496-soil-east",
 			"faction": "Alliance",
 			"quest": 4496,

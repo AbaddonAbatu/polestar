@@ -100,7 +100,7 @@ describe('Alliance 52-60 (Band A4) route v2', () => {
 		assert.match(ws.text, /goto 56\.2,20\.1 r 15[\s\S]*collect 235470 quest 86926\.1/, '86926.1 pinned away from Blackmaw Thrall');
 		assert.match(ws.text, /Careful:.*Prince Halanox.*\n  kill 236876 quest 86792\.3/, '86792 warns about Prince Halanox at the hunt');
 		assert.match(ws.text, /Careful:.*Ancient Irontree Walkers.*\n  collect 11173 quest 4084\.2/, '4084 warns about Ancient Irontree Walkers at the hunt');
-		assert.match(ws.text, /goto 54\.75,82\.4 r 15[\s\S]*collect 11837 quest 4496\.1/, '4496.1 pinned to south-eastern Slithering Scar');
+		assert.match(ws.text, /Careful:.*level 60 demon.*\n  collect 11837 quest 4496\.1/, '4496 warns about the roaming demon at the hive');
 		assert.match(ws.text, /goto 58\.9,48\.4 r 15[\s\S]*collect 11018 quest 4496\.2/, '4496.2 pinned to eastern crater dirt piles');
 	});
 

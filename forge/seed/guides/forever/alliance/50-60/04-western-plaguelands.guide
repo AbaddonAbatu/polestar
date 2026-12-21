@@ -324,7 +324,7 @@ step Andorhal: Skeletal Fragments
   zone Western Plaguelands
   tip Hunt skeletons around Andorhal for Skeletal Fragments.
   tip Careful: avoid Araj the Summoner and the elites in the centre of town.
-  collect 14619 quest 5537.1          -- Skeletal Fragments, southern outer edge away from Araj the Summoner
+  collect 14619 quest 5537.1 @42.64,74.93 map 1422 era -- Skeletal Fragments
 
 step Chromie: Counting Out Time
   zone Western Plaguelands
@@ -774,7 +774,7 @@ step Winterfall Village
   zone Winterspring
   tip Hunt the furbolgs in Winterfall Village east of the yetis for Salfa.
   tip Careful: watch for High Chief Winterfall.
-  kill 7439 quest 8464.1              -- Winterfall Shaman, western entrance away from High Chief Winterfall
+  kill 7439 quest 8464.1              -- Winterfall Shaman
   kill 7440 quest 8464.2              -- Winterfall Den Watcher
   kill 7438 quest 8464.3              -- Winterfall Ursa
 

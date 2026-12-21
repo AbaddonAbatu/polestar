@@ -492,7 +492,7 @@ step Chemist Fuely
   zone Undercity
   tip In the Apothecarium: Chemist Fuely wants slime samples from Un'Goro Crater and Felwood, and Chemist Cuely beside him wants tide-pool samples from Azshara — all gathered on the Kalimdor loop before your next Undercity stop.
   accept 4293                           -- Chemist Fuely: A Sample of Slime... (Felwood)
-  accept 4294                           -- Chemist Fuely: ... and a Batch of Ooze (Un'Goro)
+  accept 4294                           -- Chemist Fuely: collect slime samples from oozes in Un'Goro
   accept 3568                           -- Chemist Cuely: Seeping Corruption (Azshara tide pools)
 
 step Zeppelin to Grom'gol

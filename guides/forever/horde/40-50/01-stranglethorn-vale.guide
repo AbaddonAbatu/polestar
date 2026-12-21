@@ -544,7 +544,7 @@ step Zul'Mamwe
   tip Skullsplitter trolls in the ruins drop both tusks and necklaces.
   tip Careful: pull from the edge and avoid the chief and his two guards to the south.
   collect 1524 quest 209.1
-  collect 3916 quest 598.1
+  collect 3916 quest 598.1 @45.06,34.07 map 1434 era
 
 step Kin'weelay
   when complete 598
