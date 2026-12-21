@@ -161,10 +161,9 @@ return {
 
 	-- Step 32: Un'Goro Soil
 	-- {quest:3764} Un'Goro Soil
-	-- plural, as words: Bloodpetal Threshers = {npc:6511} Bloodpetal Thresher
-	["Pick up {quest:3764} from the Bloodpetal Threshers and the dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
+	["Pick up {quest:3764} from creatures and dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
 	-- {quest:3764} Un'Goro Soil
-	["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}, de los Trilladores y los montones de tierra",
+	["{quest:3764}, from creatures and dirt piles"] = "",
 
 	-- Step 33: Lakkari Tar Pits
 	-- plural, as words: Tar Lords = {npc:6519} Tar Lord
@@ -302,6 +301,7 @@ return {
 	-- ["{npc:9999} sits on the south-east slope of {area:537}, in the middle of the crater."] = "{npc:9999} está sentado en la ladera sureste de {area:537}, en medio del cráter.",
 	-- ["{object:161504}, underwater"] = "{object:161504}, bajo el agua",
 	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444} está en la colina justo al suroeste del maestro de vuelo.",
+	-- ["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}, de los Trilladores y los montones de tierra",
 	-- ["{zone:1446} first ({area:976} hand-ins), then into Un'Goro. For characters of 49 to 50, but most quests here are level 51-53: on purpose, for their experience. This first visit keeps to the crater's eastern half, where the beasts are 48-52, so pull them one at a time; the pylons, the bones and the hive wait for the later Un'Goro visit at about 54."] = "Primero {zone:1446} (entregas en {area:976}), luego a Un'Goro. Para personajes de nivel 49 a 50, pero la mayoría de las misiones de aquí son de nivel 51-53: a propósito, por su experiencia. Esta primera visita se limita a la mitad este del cráter, donde las bestias son de nivel 48-52, así que atráelas de una en una; los pilones, los huesos y la colmena esperan a la siguiente visita a Un'Goro, hacia el nivel 54.",
 	-- ["{zone:1455} flight master"] = "Maestro de vuelo de {zone:1455}",
 }

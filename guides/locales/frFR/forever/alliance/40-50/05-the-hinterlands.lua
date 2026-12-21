@@ -31,7 +31,7 @@ return {
 	["Witherbark villages: Troll Tribal Necklaces"] = "",
 	-- {area:352} Zun'watha · {npc:270772} Witch Doctor Ti'ik · {area:355} Altar of Zul
 	-- plural, as words: Troll Tribal Necklaces = {item:9259} Troll Tribal Necklace
-	["Finish five Troll Tribal Necklaces from the outer Witherbark trolls around {area:352} along this loop (well clear of {npc:270772} to the south and the elite {area:355} to the east)."] = "",
+	["Finish gathering Troll Tribal Necklaces from Witherbark trolls around {area:352}.\nCareful: watch for {npc:270772} to the south and the elites at the {area:355} to the east."] = "",
 
 	-- Step 6: Aerie Peak
 	-- {area:348} Aerie Peak · {quest:2989} The Altar of Zul

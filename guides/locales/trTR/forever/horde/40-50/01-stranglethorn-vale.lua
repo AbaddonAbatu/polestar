@@ -147,9 +147,9 @@ return {
 	["the {area:16550}'s entrance, underwater"] = "{area:16550} girişi, su altında",
 
 	-- Step 27: Enemies in the Water
-	-- {area:104} Vile Reef · {object:3202} Grom'gol
+	-- {object:3202} Grom'gol
 	-- plural, as words: Brinescale Skirmishers = {npc:262397} Brinescale Skirmisher · Brinescale Tridents = {item:270305} Brinescale Trident
-	["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "",
+	["Brinescale Skirmishers off the {object:3202} shore drop Brinescale Tridents.\nCareful: elite Saltscale murlocs patrol the reef further south."] = "",
 
 	-- Step 28: Snapjaw Crocolisks
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
@@ -354,7 +354,7 @@ return {
 
 	-- Step 61: Zul'Mamwe
 	["Zul'Mamwe"] = "Zul'Mamwe",
-	["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "Kuzey harabelerindeki savaşçılar (39-40) hem diş hem kolye düşürüyor. Kenardan çek; güneydeki şefe ve iki muhafızına dokunma.",
+	["Skullsplitter trolls in the ruins drop both tusks and necklaces.\nCareful: pull from the edge and avoid the chief and his two guards to the south."] = "",
 
 	-- Step 62: Kin'weelay
 	-- {object:3202} Grom'gol
@@ -586,6 +586,7 @@ return {
 	-- ["The gorillas roam the valley around Unbagwa. The elders drop the giblets; any of them can drop a fang: if you will take {quest:348} with a group, keep ten for Unbagwa, whose Mokk (44) waits for your Stranglethorn stop at about 45.\nCareful: the Elder Mistvale Gorillas (40-41) stand close together in the valley: pull one at a time."] = "Goriller Unbagwa'nın çevresindeki vadide dolaşıyor. Yaşlı olanlar sakatatı düşürüyor; herhangi biri diş düşürebilir: {quest:348} görevini bir grupla yapacaksan Unbagwa için on tane sakla; Unbagwa'nın istediği Mokk (44) ise yaklaşık 45. seviyedeki Stranglethorn durağına kalıyor.\nDikkat: Elder Mistvale Gorilla'lar (40-41) vadide birbirine yakın duruyor: tek tek çek.",
 	-- ["The naga explorers on the coast south of here (43-44) are for Bloads and Mok'thardin: keep both quests for your Stranglethorn stop at about 45."] = "Buranın güneyindeki kıyıda bulunan naga kâşifleri (43-44) Bloads ve Mok'thardin için: iki görevi de yaklaşık 45. seviyedeki Stranglethorn durağına kadar elinde tut.",
 	-- ["The stalker raptors hunt the jungle south of {object:3202}, out towards the west coast.\nCareful: the Jungle Stalkers (40-41) are thick here: pull one at a time and rest between fights."] = "Stalker raptorları {object:3202}'un güneyindeki ormanda, batı kıyısına doğru avlanıyor.\nDikkat: Jungle Stalker'lar (40-41) burada çok yoğun: tek tek çek ve savaşlar arasında dinlen.",
+	-- ["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "Kuzey harabelerindeki savaşçılar (39-40) hem diş hem kolye düşürüyor. Kenardan çek; güneydeki şefe ve iki muhafızına dokunma.",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "Keşif kampının batısında, Bloodscalp şefleri {npc:1061} ve {npc:1062} Zul'Kunda harabelerinde birlikte duruyor. Önce muhafızlarını temizle, sonra onları çek.\nZul'Kunda ile {object:3202} arasındaki kıyıda bir {npc:2635} (38. seviye elit) sıradan timsahlarla aynı doğma noktalarını paylaşıyor: doğmuşsa öldür ve derisini {npc:2495} için al.",
 	-- ["Your level 40 training is in the {area:1497}: fly there from {area:340}, train, and take the zeppelin from the towers outside the city to {object:3202}."] = "40. seviye eğitimin {area:1497} şehrinde: {area:340}'tan oraya uç, eğitim al ve şehrin dışındaki kulelerden {object:3202} zeplinine bin.",
 	-- ["Zeppelin to {object:3202}"] = "{object:3202}'a zeplin",

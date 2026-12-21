@@ -161,10 +161,9 @@ return {
 
 	-- Step 32: Un'Goro Soil
 	-- {quest:3764} Un'Goro Soil
-	-- plural, as words: Bloodpetal Threshers = {npc:6511} Bloodpetal Thresher
-	["Pick up {quest:3764} from the Bloodpetal Threshers and the dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
+	["Pick up {quest:3764} from creatures and dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
 	-- {quest:3764} Un'Goro Soil
-	["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}, von den Dreschern und den Erdhaufen",
+	["{quest:3764}, from creatures and dirt piles"] = "",
 
 	-- Step 33: Lakkari Tar Pits
 	-- plural, as words: Tar Lords = {npc:6519} Tar Lord
@@ -299,6 +298,7 @@ return {
 	-- ["{npc:9999} sits on the south-east slope of {area:537}, in the middle of the crater."] = "{npc:9999} sitzt am Südosthang des {area:537}, in der Mitte des Kraters.",
 	-- ["{object:161504}, underwater"] = "{object:161504}, unter Wasser",
 	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444} steht auf dem Hügel direkt südwestlich des Flugmeisters.",
+	-- ["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}, von den Dreschern und den Erdhaufen",
 	-- ["{zone:1446} first ({area:976} hand-ins), then into Un'Goro. For characters of 49 to 50, but most quests here are level 51-53: on purpose, for their experience. This first visit keeps to the crater's eastern half, where the beasts are 48-52, so pull them one at a time; the pylons, the bones and the hive wait for the later Un'Goro visit at about 54."] = "Zuerst {zone:1446} (Abgaben in {area:976}), dann hinein nach Un'Goro. Für Charaktere der Stufe 49 bis 50, aber die meisten Quests hier sind Stufe 51-53: mit Absicht, wegen ihrer Erfahrung. Dieser erste Besuch bleibt in der Osthälfte des Kraters, wo die Bestien 48-52 sind, also zieh sie einzeln; die Pylonen, die Knochen und der Bau warten auf den späteren Un'Goro-Besuch mit etwa 54.",
 	-- ["{zone:1455} flight master"] = "Flugmeister von {zone:1455}",
 }

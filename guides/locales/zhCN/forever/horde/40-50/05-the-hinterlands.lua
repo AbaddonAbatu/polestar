@@ -82,16 +82,16 @@ return {
 	-- {zone:1427} Searing Gorge
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
 	["{zone:1427}: Heavy War Golems (Cauldron rim)"] = "{zone:1427}：大熔炉边缘的重型作战傀儡",
-	-- {npc:8479} Velarok Windblade · {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
+	-- {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
-	["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of {npc:14621}, Dark Iron Sentries, and Scald (rare, 49)."] = "沿这四个点绕一圈，在{npc:8479}下方的大熔炉上沿找巡逻的重型作战傀儡，它们也掉落{item:10511}。这些傀儡有49级，一次只引一个，留意同样在边缘巡逻的{npc:8283}（50级稀有）。如果上面有人抢怪，也可以沿大熔炉的斜坡下到底部多打几个，避开{npc:14621}、黑铁斥候和斯卡尔德（49级稀有）。",
+	["Heavy War Golems patrol the Cauldron rim and floor. They also drop {item:10511}.\nCareful: pull one at a time. Watch for {npc:8283} on the rim and Dark Iron Sentries, {npc:14621} and Scald below."] = "",
 
 	-- Step 18: Searing Gorge: Hearts of Flame
 	-- {zone:1427} Searing Gorge
 	["{zone:1427}: Hearts of Flame"] = "{zone:1427}：烈焰之心",
 	-- {area:1443} Slag Pit
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental · Infernus Siege Giants = {npc:228722} Infernus Siege Giant
-	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "沿这条路线在大熔炉东边开阔的熔岩地带绕一圈，击杀游荡的熔岩元素和炽热元素，收集烈焰之心。避开{area:1443}的精英怪和巡逻的炼狱攻城巨人。",
+	["Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.\nCareful: watch for patrolling Infernus Siege Giants and the elites at the {area:1443}."] = "",
 
 	-- Step 19: Searing Gorge: kill these as you meet them
 	-- {zone:1427} Searing Gorge
@@ -342,7 +342,7 @@ return {
 	-- {npc:10136} Chemist Fuely · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {npc:8390} Chemist Cuely · {zone:1447} Azshara · {zone:1458} Undercity
 	["In the Apothecarium: {npc:10136} wants slime samples from {zone:1449} and {zone:1448}, and {npc:8390} beside him wants tide-pool samples from {zone:1447} — all gathered on the Kalimdor loop before your next {zone:1458} stop."] = "在炼金房里，{npc:10136}需要{zone:1449}的泥浆怪样本和{zone:1448}的软泥怪样本，旁边的{npc:8390}需要{zone:1447}海潮之池的水样。下次回{zone:1458}前，沿卡利姆多的路线就能收齐。",
 	-- {npc:10136} Chemist Fuely
-	["{npc:10136}: ... and a Batch of Ooze (Un'Goro)"] = "找{npc:10136}接取“一大堆软泥怪”（安戈洛环形山）",
+	["{npc:10136}: collect slime samples from oozes in Un'Goro"] = "",
 	-- {npc:8390} Chemist Cuely · {quest:3568} Seeping Corruption · {zone:1447} Azshara
 	["{npc:8390}: {quest:3568} ({zone:1447} tide pools)"] = "找{npc:8390}接取“{quest:3568}”（去{zone:1447}的海潮之池取样）",
 
@@ -452,11 +452,13 @@ return {
 	-- ["From {area:1446}'s flight master."] = "从{area:1446}的飞行管理员处出发。",
 	-- ["Grind to 48"] = "刷到48级",
 	-- ["Heavy War Golems patrol the Cauldron below {npc:8479} and drop the oil; the Magma and Blazing Elementals drifting among them drop the hearts. The Dark Iron Taskmasters and Slavers drive the slaves on the paths; a Slaver may drop the {item:11818}: keep it.\nThe Searing Lava Spiders roam the plateaus and lava pools in the south-west of the gorge.\n{area:1443} opens in the north of the Cauldron. Incendosaurs swim in its lava pools: pull them to the edge. The secret plans lie on the pit's upper ledge.\nCareful: Dark Iron Slavers (level 45-46) call for help from allies within 15 yd when pulled, cast Net from up to 15 yd, and use Rend in melee. The biggest Incendosaurs and Lava Spiders are 49: pull them one at a time."] = "重型作战傀儡在{npc:8479}下方的大熔炉巡逻，掉落油；其间游荡的熔岩元素和炽热元素掉落心脏。黑铁工头和黑铁奴隶贩子在小路上驱赶奴隶；奴隶贩子可能掉落{item:11818}，记得保留。\n巨型熔岩蜘蛛在峡谷西南部的高地和熔岩池一带游荡。\n{area:1443}的入口在大熔炉北部。熏火龙在里面的熔岩池中游动，将它们引到池边。秘密计划在矿坑上方的平台上。\n注意：黑铁奴隶贩子（45-46级）被引到时会向15码内的盟友求援，可在最远15码外施放投网，并在近战中使用撕裂。最大的熏火龙和熔岩蜘蛛为49级，一次只引一只。",
+	-- ["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of {npc:14621}, Dark Iron Sentries, and Scald (rare, 49)."] = "沿这四个点绕一圈，在{npc:8479}下方的大熔炉上沿找巡逻的重型作战傀儡，它们也掉落{item:10511}。这些傀儡有49级，一次只引一个，留意同样在边缘巡逻的{npc:8283}（50级稀有）。如果上面有人抢怪，也可以沿大熔炉的斜坡下到底部多打几个，避开{npc:14621}、黑铁斥候和斯卡尔德（49级稀有）。",
 	-- ["Huntsman Malkhor's skull lies on a pile below the Vilebranch ruins, his bones on a pile at the foot of {area:354}. The Vessels of Tainted Blood sit on the lower terraces, and {npc:14757} is held at the top. Keep to the paths: the trolls inside are elite."] = "猎户莫克霍尔的颅骨在邪枝废墟下方的一堆骨头上，他的骨头在{area:354}脚下的一堆上。污染之血容器放在下层平台上，{npc:14757}被关在最顶上。沿着小路走：里面的巨魔都是精英。",
 	-- ["Huntsman Malkhor's skull lies on a pile below the Vilebranch ruins, his bones on a pile at the foot of {area:354}. The Vessels of {spell:19478} sit on the lower terraces, and {npc:14757} is held at the top. Keep to the paths: the trolls inside are elite."] = "猎户莫克霍尔的颅骨在邪枝废墟下方的一堆骨头上，他的骨头在{area:354}脚下的一堆上。{spell:19478}容器放在下层平台上，{npc:14757}被关在最顶上。沿着小路走：里面的巨魔都是精英。",
 	-- ["If you skipped {quest:7816} or the {area:354} group quests, grind here to level 49.02 to stay on the route's plan."] = "如果跳过了{quest:7816}或{area:354}的组队任务，就在这里刷到49.02级，以跟上路线进度。",
 	-- ["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} before taking the {object:3202} zeppelin."] = "先到{object:36070}，把从{area:16723}带来的锻造书交给{npc:5819}，再搭乘前往{object:3202}的飞艇。",
 	-- ["Level 49.02"] = "等级 49.02",
+	-- ["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "沿这条路线在大熔炉东边开阔的熔岩地带绕一圈，击杀游荡的熔岩元素和炽热元素，收集烈焰之心。避开{area:1443}的精英怪和巡逻的炼狱攻城巨人。",
 	-- ["No flight path to {area:75} yet: the arrow takes the quickest way there (by the {object:3202} flight and the road through {zone:1431} and {zone:1430}). Learn {area:75}'s flight path when you arrive."] = "还没有{area:75}的飞行路线：箭头会带你走最快的路（乘{object:3202}的航班，再沿路穿过{zone:1431}和{zone:1430}）。到达后学习{area:75}的飞行路线。",
 	-- ["North along the coast, {npc:14731}'s picnic basket is on the small island; a {npc:14748} guards it."] = "沿海岸向北，{npc:14731}的午餐篮在小岛上；一个{npc:14748}守着它。",
 	-- ["On the top floor"] = "在最顶层",
@@ -506,6 +508,7 @@ return {
 	-- ["{area:1446} flight master"] = "{area:1446}的飞行管理员",
 	-- ["{area:246}'s slavers and golems"] = "{area:246} 的奴隶贩子和傀儡",
 	-- ["{area:355}: kill these as you meet them"] = "{area:355}：沿途遇到就击杀",
+	-- ["{npc:10136}: ... and a Batch of Ooze (Un'Goro)"] = "找{npc:10136}接取“一大堆软泥怪”（安戈洛环形山）",
 	-- ["{npc:14731}'s lunch"] = "{npc:14731}的午餐",
 	-- ["{npc:2926} on the way"] = "顺路击杀{npc:2926}",
 	-- ["{npc:6741}: for {zone:1456}, around level 50"] = "{npc:6741}：交给{zone:1456}，大约50级时",

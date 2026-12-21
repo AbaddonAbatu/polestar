@@ -341,9 +341,8 @@ return {
 
 	-- Step 56: The Drowned Reef: Elven Gems
 	-- {item:4493} Elven Gems · {npc:2779} Prince Nazjak
-	["Swim west past the wrecks to the outer western sea floor (17.5,88.7 to 17.0,88.5) to gather ten {item:4493} clear of {npc:2779}'s patrol."] = "",
-	-- {npc:2779} Prince Nazjak
-	["Underwater, outer western sea floor clear of {npc:2779}"] = "",
+	["Swim past the wrecks to gather ten {item:4493} on the sea floor.\nCareful: watch for {npc:2779} on patrol."] = "",
+	["Underwater on the sea floor"] = "",
 
 	-- Step 57: Faldir's Cove
 	-- {npc:2487} Fleet Master Seahorn · {area:35} Booty Bay

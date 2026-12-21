@@ -153,7 +153,7 @@ return {
 	["Prowlers: {item:259461}"] = "",
 	-- {area:16678} Evenshade's Overlook · {npc:255385} Liranne · {item:259461} Partially Digested Collar
 	-- plural, as words: Prowlers = {npc:255207} Prowler · Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
-	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills. Keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
+	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills.\nCareful: keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
 	-- {item:259461} Partially Digested Collar
 	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["{item:259461}, from Prowlers"] = "",
@@ -186,7 +186,8 @@ return {
 	["{npc:255486}, inside the temple, has a task for you now that you have met {npc:254656}: the heart of a {npc:252711} (42-43, not elite), a short ride back up the road north."] = "{npc:254656} ile tanıştığına göre tapınağın içindeki {npc:255486}'ın senin için bir işi var: kuzeye giden yolda biraz geri gidince bulacağın bir {npc:252711}'ın kalbi (42-43, elit değil).",
 
 	-- Step 30: A Heart of Crystal
-	["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "Batı pilonunun, tamir edildiği batı yüzü sakin taraftır. Yoldan elit devriyeler geçer, Protector'lar da doğu tarafında gruplar hâlinde durur.",
+	-- was: ["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "Batı pilonunun, tamir edildiği batı yüzü sakin taraftır. Yoldan elit devriyeler geçer, Protector'lar da doğu tarafında gruplar hâlinde durur."
+	["The west face of the western pylon, where it was repaired, is the quiet side.\nCareful: elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "",
 
 	-- Step 32: Mana Mania
 	-- {item:286648} Depleted Crystal Heart · {npc:264149} Unstable Mana Rift · {npc:276401} Nascent Pylon Protector
@@ -207,6 +208,7 @@ return {
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["A Prowler gave up a {quest:93568}: {npc:255385}, north of the temple, knows whose it was."] = "Bir Prowler'dan bir {quest:93568} çıktı: tapınağın kuzeyindeki {npc:255385} onun kime ait olduğunu biliyor.",
 	-- ["The Unstable Mana Rifts are the floating sparks along the road north, and with the {item:255662} in the bags they give Coalesced Mana Crystals. Each pylon takes four, and the repair uses them up."] = "Unstable Mana Rifts, kuzeye giden yol boyunca süzülen kıvılcımlardır; çantanda {item:255662} varken sana Coalesced Mana Crystal verirler. Her pilon dört tane ister ve tamir onları tüketir.",
+	-- ["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "Batı pilonunun, tamir edildiği batı yüzü sakin taraftır. Yoldan elit devriyeler geçer, Protector'lar da doğu tarafında gruplar hâlinde durur.",
 	-- ["The western repair used up the crystals, and the {item:271882} needs four more Coalesced Mana Crystals for the next repair."] = "Batıdaki tamir kristalleri bitirdi; bir sonraki tamir için {item:271882} dört Coalesced Mana Crystal daha ister.",
 	-- ["Walk through the blue sparks that spawn from Unstable Mana Rifts to collect Coalesced Mana Crystals. Keep the {item:255662} in your bags. Gather four more for the eastern repair."] = "Coalesced Mana Crystal toplamak için Unstable Mana Rift'lerden çıkan mavi kıvılcımların içinden geç. {item:255662} çantanda kalsın. Doğudaki tamir için dört tane daha topla.",
 	-- ["{zone:2652} is done. Ride back north through the {area:2657} and west along {area:405}'s southern edge to {area:2408} and fly to {area:1637}: the next guide picks up there, with the {zone:1444} guide's hand-ins. Keep your hearthstone (bound at {area:1099}): the next guide uses it to get from {area:1637} back to {area:1099}."] = "{zone:2652} tamam. {area:2657} üzerinden kuzeye dön, {area:405} bölgesinin güney kenarı boyunca batıya, {area:2408}'e git ve {area:1637}'a uç: sonraki rehber {zone:1444} rehberinin görev teslimleriyle oradan devam eder. Hearthstone'unu kullanmadan sakla ({area:1099} kampına bağlı): sonraki rehber onu {area:1637}'dan {area:1099} kampına dönmek için kullanır.",

@@ -154,7 +154,7 @@ return {
 	["Prowlers: {item:259461}"] = "",
 	-- {area:16678} Evenshade's Overlook · {npc:255385} Liranne · {item:259461} Partially Digested Collar
 	-- plural, as words: Prowlers = {npc:255207} Prowler · Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
-	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills. Keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
+	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills.\nCareful: keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
 	-- {item:259461} Partially Digested Collar
 	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["{item:259461}, from Prowlers"] = "",
@@ -187,7 +187,7 @@ return {
 	["{npc:255486}, inside the temple, has a task for you now that you have met {npc:254656}: the heart of a {npc:252711} (42-43, not elite), a short ride back up the road north."] = "{npc:255486}, dentro do templo, tem uma tarefa para você agora que conheceu {npc:254656}: o coração de um {npc:252711} (42-43, não elite), um pouco de volta pela estrada ao norte.",
 
 	-- Step 30: A Heart of Crystal
-	["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "",
+	["The west face of the western pylon, where it was repaired, is the quiet side.\nCareful: elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "",
 
 	-- Step 32: Mana Mania
 	-- {item:286648} Depleted Crystal Heart · {npc:264149} Unstable Mana Rift · {npc:276401} Nascent Pylon Protector

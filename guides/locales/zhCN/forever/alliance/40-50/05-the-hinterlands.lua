@@ -31,7 +31,7 @@ return {
 	["Witherbark villages: Troll Tribal Necklaces"] = "枯木巨魔村落：巨魔部族项链",
 	-- {area:352} Zun'watha · {npc:270772} Witch Doctor Ti'ik · {area:355} Altar of Zul
 	-- plural, as words: Troll Tribal Necklaces = {item:9259} Troll Tribal Necklace
-	["Finish five Troll Tribal Necklaces from the outer Witherbark trolls around {area:352} along this loop (well clear of {npc:270772} to the south and the elite {area:355} to the east)."] = "沿这条路线绕一圈，击杀{area:352}外围的枯木巨魔，凑齐五条巨魔部族项链。远离南边的{npc:270772}和东边有精英怪的{area:355}。",
+	["Finish gathering Troll Tribal Necklaces from Witherbark trolls around {area:352}.\nCareful: watch for {npc:270772} to the south and the elites at the {area:355} to the east."] = "",
 
 	-- Step 6: Aerie Peak
 	-- {area:348} Aerie Peak · {quest:2989} The Altar of Zul
@@ -254,6 +254,7 @@ return {
 	-- ["Back to {area:38}"] = "返回{area:38}",
 	-- ["Boars and basilisks"] = "野猪和蜥蜴",
 	-- ["Boat to {area:17203}"] = "乘船前往{area:17203}",
+	-- ["Finish five Troll Tribal Necklaces from the outer Witherbark trolls around {area:352} along this loop (well clear of {npc:270772} to the south and the elite {area:355} to the east)."] = "沿这条路线绕一圈，击杀{area:352}外围的枯木巨魔，凑齐五条巨魔部族项链。远离南边的{npc:270772}和东边有精英怪的{area:355}。",
 	-- ["Fly from {area:144} to {area:150}, take the boat to {area:442} and fly to {area:702}."] = "从{area:144}飞往{area:150}，乘船前往{area:442}，再飞往{area:702}。",
 	-- ["Fly from {area:348} to {area:42}."] = "从{area:348}飞往{area:42}。",
 	-- ["Fly to {area:144}"] = "飞往{area:144}",

@@ -55,11 +55,10 @@ return {
 	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze
 	["Muculent Oozes"] = "",
 	-- {npc:10136} Chemist Fuely · {object:174848} Testing Equipment · {zone:1458} Undercity
-	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze · Un'Goro Slime Samples = {item:12235} Un'Goro Slime Sample
-	["Right around the eastern jungle ponds: kill Muculent Oozes (48-49) for fifteen Un'Goro Slime Samples so {npc:10136}'s {object:174848} in {zone:1458} yields five pure samples cleanly."] = "",
+	-- plural, as words: Un'Goro Slime Samples = {item:12235} Un'Goro Slime Sample
+	["Gather fifteen Un'Goro Slime Samples from oozes for {npc:10136}'s {object:174848} in {zone:1458}. Start at the eastern jungle ponds."] = "",
 	-- {item:12235} Un'Goro Slime Sample
-	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze
-	["{item:12235}, from Muculent Oozes"] = "",
+	["{item:12235}, from Un'Goro oozes"] = "",
 
 	-- Step 9: Torwa Pathfinder
 	-- {npc:9619} Torwa Pathfinder
@@ -183,7 +182,7 @@ return {
 	["Bloodpetal Trappers"] = "",
 	-- {npc:6584} King Mosh
 	-- plural, as words: Bloodpetal Trappers = {npc:6512} Bloodpetal Trapper · Elder Diemetradons = {npc:9164} Elder Diemetradon
-	["Along the western ridge north of the pylon, finish the Bloodpetal Trappers (52-53) clear of Elder Diemetradons and {npc:6584}."] = "",
+	["Finish hunting Bloodpetal Trappers north of the pylon.\nCareful: watch for Elder Diemetradons and {npc:6584}."] = "",
 
 	-- Step 35: Krakle
 	-- {npc:10302} Krakle · {area:543} Golakka Hot Springs
