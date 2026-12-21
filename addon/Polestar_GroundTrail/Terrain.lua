@@ -316,14 +316,17 @@ end
 -- Returns z, flags, loaded (loaded == false when the tile is not decoded in cache).
 local function fmt6Height(h, x, y, refZ, wet)
 	local E = h.E
-	if type(E.SurfaceHeight) == "function" then
+	local hasLoaded = type(E.SurfacesLoaded) == "function"
+	if type(E.SurfaceHeight) == "function" and not (wet ~= nil and refZ == nil and hasLoaded) then
 		local ok, z, flags, loaded = pcall(E.SurfaceHeight, h.map, x, y, refZ)
 		if not ok or not loaded then return nil, nil, false end
 		if type(z) ~= "number" then return nil, nil, true end
-		if wet == false and water(flags) then return nil, flags, true end
-		return z, flags, true
+		if wet == nil or water(flags) == wet or not hasLoaded then
+			if wet == false and water(flags) then return nil, flags, true end
+			return z, flags, true
+		end
 	end
-	if type(E.SurfacesLoaded) == "function" then
+	if hasLoaded then
 		local ok, n = pcall(E.SurfacesLoaded, h.map, x, y, surf)
 		if not ok or n == nil then return nil, nil, false end
 		if n == 0 then return nil, nil, true end
@@ -637,65 +640,210 @@ local STRIP_RETRY = 0.25 -- seconds before a strip that came up short is tried a
 local CELL = TILE / 128  -- yards a cell spans
 local strip = {}         -- of (the route), path (the strip, as Trail.BakedPath gives one), first (yards along the route), hint, tried
 
+local function sampleOne(h, fmt6, x, y, ref, wet)
+	if fmt6 then
+		local z, marks, loaded = fmt6Height(h, x, y, ref, wet)
+		if not loaded then return nil, nil, nil, false end
+		return z, marks, floor(x * 0.5) * 65536 + floor(y * 0.5), true
+	end
+	local cell, key = Terrain.Cell(x, y)
+	if cell == nil then return nil, nil, nil, false end
+	if not cell then return nil, nil, key, true end
+	local z, marks
+	if ref then
+		z, marks = closest(cell, ref, wet)
+	elseif cell.n == 1 then
+		z, marks = cell[1], cell[-1]
+	elseif wet ~= nil then
+		-- One surface of the player's kind (e.g. a dock deck over bay water): unambiguous without a seed.
+		local nKind = 0
+		for i = 1, cell.n do
+			if type(cell[i]) == "number" and water(cell[-i]) == wet then
+				nKind, z, marks = nKind + 1, cell[i], cell[-i]
+			end
+		end
+		if nKind ~= 1 then z, marks = nil, nil end
+	end
+	-- A dry walker crossing a narrow water-only gap (a pier edge or smoothed corner over bay
+	-- water, #5887) has no dry ground here: bridge it with STRIP_GAP instead of plunging to
+	-- water level or ending the strip against STRIP_RISE.
+	if z and wet == false and water(marks) then z = nil end
+	return z, marks, key, true
+end
+
+local function dropContaining(drops, pos)
+	if not drops then return nil end
+	for i = 1, #drops do
+		local d = drops[i]
+		if pos > d.lipAt + 0.05 and pos < d.landAt - 0.05 then return d end
+	end
+	return nil
+end
+
+local function dropSteppedOver(drops, prevPos, pos)
+	if not drops then return nil end
+	for i = 1, #drops do
+		local d = drops[i]
+		if prevPos <= d.lipAt + 0.05 and pos >= d.landAt - 0.05 then return d end
+	end
+	return nil
+end
+
+local function dropCrossedBack(drops, pos, nextPos)
+	if not drops then return nil end
+	for i = 1, #drops do
+		local d = drops[i]
+		if pos < d.landAt - 0.05 and nextPos >= d.lipAt + 0.05 then return d end
+	end
+	return nil
+end
+
 -- seed, back: the floor under the player, who stands `back` yards on from `first`; nil where it is not known.
+-- Anchors height selection at the player's fractional progress (`first + back`) and marches forward and
+-- backward separately so steep stacked spirals never lock onto a lower deck 10 yd behind the player.
+-- Across confirmed mesh drops (`route.drops`), skips mid-air points, records `dropGaps`, and re-seeds
+-- on the confirmed lower landing (or ends cleanly at the cliff lip if the landing is not readable).
 local function sampleStrip(route, c, first, last, seed, back, over, wet)
 	local Trail = NS.Trail
-	local xs, ys, cum, zs = {}, {}, {}, {}
-	local m, known = 0, 0
-	local unread = false
-	-- The last height taken, the cell it was taken in and where along the strip that was.
-	local ref, cellOfRef, refAt = seed, nil, seed and back or nil
+	local nMax = floor(last - first)
+	if nMax < 1 then return nil end
 	local h = here
 	local fmt6 = h and h.fmt6 or false
-	for k = 0, floor(last - first) do
-		local x, y = Trail.PointAt(route, first + k)
-		local z, marks, key
-		if fmt6 then
-			local loaded
-			z, marks, loaded = fmt6Height(h, x, y, ref, wet)
-			if not loaded then unread = true break end
-			key = floor(x * 0.5) * 65536 + floor(y * 0.5)
-			if z and ref and key ~= cellOfRef and abs(z - ref) > STRIP_RISE * (1 + max(0, abs(k - refAt) - 1) / CELL) then break end
+	local drops = route.drops
+	local anchorBack = type(back) == "number" and back or 0
+	if anchorBack < 0 then anchorBack = 0 elseif anchorBack > nMax then anchorBack = nMax end
+	local kAnchor = floor(anchorBack + 0.5)
+	if kAnchor < 0 then kAnchor = 0 elseif kAnchor > nMax then kAnchor = nMax end
+
+	-- Seed at the player's exact fractional position so multi-deck spirals lock onto the right deck.
+	local anchorRef, anchorKey = seed, nil
+	do
+		local ax, ay = Trail.PointAt(route, first + anchorBack)
+		local az, _, akey, aloaded = sampleOne(h, fmt6, ax, ay, seed, wet)
+		if not aloaded then return nil end
+		if az then anchorRef, anchorKey = az, akey end
+	end
+
+	local fxs, fys, fzs = {}, {}, {}
+	local knownF, firstKnownF = nil, nil
+	local unread, dropEnd = false, false
+	local rawDropGaps
+	local ref, cellOfRef, refAt = anchorRef, anchorKey, anchorBack
+	local anchorSampleZ, anchorSampleKey = nil, nil
+	local inDrop = nil
+
+	-- Forward pass: k = kAnchor .. nMax
+	for k = kAnchor, nMax do
+		local pos = first + k
+		local x, y = Trail.PointAt(route, pos)
+		local curDrop = dropContaining(drops, pos)
+		if curDrop then
+			inDrop = curDrop
+			fxs[k], fys[k], fzs[k] = x, y, false
 		else
-			local cell
-			cell, key = Terrain.Cell(x, y)
-			if cell == nil then unread = true break end
-			if cell then
-				if ref then
-					z, marks = closest(cell, ref, wet)
-				elseif cell.n == 1 then
-					z, marks = cell[1], cell[-1]
-				elseif wet ~= nil then
-					-- One surface of the player's kind (e.g. a dock deck over bay water): unambiguous without a seed.
-					local nKind = 0
-					for i = 1, cell.n do
-						if type(cell[i]) == "number" and water(cell[-i]) == wet then
-							nKind, z, marks = nKind + 1, cell[i], cell[-i]
-						end
-					end
-					if nKind ~= 1 then z, marks = nil, nil end
+			local landed = nil
+			if inDrop and pos >= inDrop.landAt - 0.05 then
+				landed = inDrop
+				inDrop = nil
+			elseif k > kAnchor then
+				landed = dropSteppedOver(drops, first + k - 1, pos)
+			end
+			if landed then
+				local landSeed = type(landed.landZ) == "number" and landed.landZ or nil
+				local z, _, key, loaded = sampleOne(h, fmt6, x, y, landSeed, wet)
+				if not loaded or not z or (landSeed and abs(z - landSeed) > STRIP_RISE) then
+					-- Lower landing is unreadable or ungrounded: stop cleanly at the cliff lip.
+					dropEnd = true
+					break
 				end
-				-- A dry walker crossing a narrow water-only gap (a pier edge or smoothed corner over bay
-				-- water, #5887) has no dry ground here: bridge it with STRIP_GAP instead of plunging to
-				-- water level or ending the strip against STRIP_RISE.
-				if z and wet == false and water(marks) then z = nil end
-				-- Another cell's surface too far from the last height for the cells between: another floor.
-				if z and ref and key ~= cellOfRef and abs(z - ref) > STRIP_RISE * (1 + max(0, abs(k - refAt) - 1) / CELL) then break end
+				fxs[k], fys[k], fzs[k] = x, y, z
+				if knownF then
+					local prevZ = fzs[knownF]
+					for i = knownF + 1, k - 1 do
+						fzs[i] = prevZ + (z - prevZ) * (i - knownF) / (k - knownF)
+					end
+					rawDropGaps = rawDropGaps or {}
+					rawDropGaps[#rawDropGaps + 1] = { from = landed.lipAt, to = landed.landAt }
+				else
+					firstKnownF = k
+				end
+				knownF, ref, cellOfRef, refAt = k, z, key, k
+			else
+				local z, _, key, loaded = sampleOne(h, fmt6, x, y, ref, wet)
+				if not loaded then unread = true break end
+				if z and ref and cellOfRef and key ~= cellOfRef and abs(z - ref) > STRIP_RISE * (1 + max(0, abs(k - refAt) - 1) / CELL) then
+					break
+				end
+				local gapBase = knownF or (kAnchor - 1)
+				if not z and k - gapBase > STRIP_GAP then break end
+				fxs[k], fys[k], fzs[k] = x, y, z or false
+				if z then
+					if knownF then
+						for i = knownF + 1, k - 1 do
+							fzs[i] = ref + (z - ref) * (i - knownF) / (k - knownF)
+						end
+					else
+						firstKnownF = k
+						for i = kAnchor, k - 1 do fzs[i] = z end
+					end
+					if k == kAnchor then anchorSampleZ, anchorSampleKey = z, key end
+					knownF, ref, cellOfRef, refAt = k, z, key, k
+				end
 			end
-		end
-		if not z and m + 1 - known > STRIP_GAP then break end
-		m = m + 1
-		xs[m], ys[m], cum[m], zs[m] = x, y, k, z or false
-		if z then
-			-- The yards before it with nothing walkable: a straight line from the last ground to this.
-			for i = known + 1, m - 1 do
-				zs[i] = known > 0 and ref + (z - ref) * (i - known) / (m - known) or z
-			end
-			known, ref, cellOfRef, refAt = m, z, key, k
 		end
 	end
+	if not knownF then return nil end
+
+	-- Backward pass: k = kAnchor - 1 down to 0 (marches back from the player's confirmed deck)
+	local bStart = firstKnownF == kAnchor and kAnchor or nil
+	local bRef = anchorSampleZ or (firstKnownF and fzs[firstKnownF]) or anchorRef
+	local bKey = anchorSampleKey or anchorKey
+	local bRefAt = anchorSampleZ and kAnchor or (firstKnownF or anchorBack)
+	local lastBackKnown = bStart
+	local gapFromAnchor = firstKnownF and (firstKnownF - kAnchor) or 0
+	for k = kAnchor - 1, 0, -1 do
+		local pos = first + k
+		if dropCrossedBack(drops, pos, pos + 1) then break end
+		local x, y = Trail.PointAt(route, pos)
+		local z, _, key, loaded = sampleOne(h, fmt6, x, y, bRef, wet)
+		if not loaded then break end
+		if z and bRef and bKey and key ~= bKey and abs(z - bRef) > STRIP_RISE * (1 + max(0, abs(bRefAt - k) - 1) / CELL) then
+			break
+		end
+		local spanGap = (lastBackKnown or (firstKnownF or kAnchor)) - k
+		if not z and (spanGap > STRIP_GAP or (not lastBackKnown and gapFromAnchor + (kAnchor - k) > STRIP_GAP)) then break end
+		fxs[k], fys[k], fzs[k] = x, y, z or false
+		if z then
+			local hi = lastBackKnown or firstKnownF
+			if hi and hi > k + 1 then
+				local hiZ = fzs[hi]
+				for i = k + 1, hi - 1 do
+					fzs[i] = z + (hiZ - z) * (i - k) / (hi - k)
+				end
+			end
+			bStart, lastBackKnown, bRef, bKey, bRefAt = k, k, z, key, k
+		end
+	end
+	local startK = bStart or firstKnownF
+	if not startK then return nil end
+	local known = knownF - startK + 1
 	if known < 2 then return nil end
-	for i = known + 1, m do xs[i], ys[i], cum[i], zs[i] = nil, nil, nil, nil end
+
+	local effFirst = first + startK
+	local xs, ys, cum, zs = {}, {}, {}, {}
+	for i = 1, known do
+		local k = startK + i - 1
+		xs[i], ys[i], cum[i], zs[i] = fxs[k], fys[k], i - 1, fzs[k]
+	end
+	local dropGaps
+	if rawDropGaps then
+		dropGaps = {}
+		for i = 1, #rawDropGaps do
+			local g = rawDropGaps[i]
+			dropGaps[i] = { from = g.from - effFirst, to = g.to - effFirst }
+		end
+	end
+
 	local even
 	if fmt6 then
 		-- Format-6 3D navmesh surfaces are exact continuous planes: no bilinear grid hack or plateau evening.
@@ -717,36 +865,62 @@ local function sampleStrip(route, c, first, last, seed, back, over, wet)
 		end
 		even = {}
 		for i = 1, known do
+			local loJ, hiJ = max(1, i - STRIP_EVEN), min(known, i + STRIP_EVEN)
+			if dropGaps then
+				local pos = i - 1
+				for g = 1, #dropGaps do
+					local d = dropGaps[g]
+					if pos <= d.from + 0.05 then
+						local cap = floor(d.from) + 1
+						if cap < hiJ then hiJ = cap end
+					elseif pos >= d.to - 0.05 then
+						local flr = floor(d.to + 0.9999) + 1
+						if flr > loJ then loJ = flr end
+					else
+						loJ, hiJ = i, i
+						break
+					end
+				end
+			end
 			local sum, weight = 0, 0
-			for j = max(1, i - STRIP_EVEN), min(known, i + STRIP_EVEN) do
+			for j = loJ, hiJ do
 				local w = STRIP_EVEN + 1 - abs(j - i)
 				sum, weight = sum + zs[j] * w, weight + w
 			end
-			even[i] = sum / weight
+			even[i] = weight > 0 and (sum / weight) or zs[i]
 		end
 	end
 	-- Ended at a cell that cannot be read yet (the next map tile is read only once the player is in it):
-	-- the strip carries on at the slope it had, for `over` yards at most. Until that tile is read it is a
-	-- better guess than level ground, and the trail neither ends at the tile's edge nor falls level there
-	-- and jumps back when the tile comes in. The slope is that of the line that fits the last STRIP_FIT
-	-- heights read best; with too few read for one, the strip carries on level. The heights within the
-	-- evening's reach of the end were evened toward the ground behind them only, so they follow that line
-	-- too, from the last height evened over its whole reach.
+	-- the strip carries on at the slope it had, for `over` yards at most. Never extrapolate across a confirmed drop lip.
 	local count = known
-	if unread and over and over >= 1 then
+	if unread and not dropEnd and over and over >= 1 then
+		local fitStart = max(1, known - STRIP_FIT + 1)
+		if dropGaps then
+			local lastLand = floor(dropGaps[#dropGaps].to + 0.9999) + 1
+			if lastLand > fitStart then fitStart = lastLand end
+		end
 		local n, sx, sy, sxx, sxy = 0, 0, 0, 0, 0
-		for i = max(1, known - STRIP_FIT + 1), known do
+		for i = fitStart, known do
 			n, sx, sy, sxx, sxy = n + 1, sx + i, sy + zs[i], sxx + i * i, sxy + i * zs[i]
 		end
 		local spread = n * sxx - sx * sx
 		local slope = n >= 6 and spread > 0 and (n * sxy - sx * sy) / spread or 0
 		if slope > 1 then slope = 1 elseif slope < -1 then slope = -1 end
-		local whole = fmt6 and known or max(1, known - STRIP_EVEN)
+		local whole = fmt6 and known or max(fitStart, known - STRIP_EVEN)
+		local maxPos = route.total
+		if drops then
+			local endPos = effFirst + known - 1
+			for i = 1, #drops do
+				if drops[i].lipAt > endPos and drops[i].lipAt < maxPos then
+					maxPos = drops[i].lipAt
+				end
+			end
+		end
 		for i = whole + 1, known + floor(over) do
 			if i > known then
-				-- Sample i lies i - 1 yards on from `first`: the samples are a yard apart from the strip's first.
-				if first + i - 1 > route.total then break end
-				xs[i], ys[i] = Trail.PointAt(route, first + i - 1)
+				-- Sample i lies i - 1 yards on from `effFirst`: the samples are a yard apart from the strip's first.
+				if effFirst + i - 1 > maxPos then break end
+				xs[i], ys[i] = Trail.PointAt(route, effFirst + i - 1)
 				cum[i], count = i - 1, i
 			end
 			even[i] = even[whole] + slope * (i - whole)
@@ -754,8 +928,12 @@ local function sampleStrip(route, c, first, last, seed, back, over, wet)
 	end
 	local path = Trail.BakedPath({ c = c, n = count, xs = xs, ys = ys, distances = cum, m = count, strip = even, stripYd = 1 })
 	-- real: the yards of it read from the maps; past them it is carried on.
-	if path then path.real = known - 1 end
-	return path
+	if path then
+		path.real = known - 1
+		if dropGaps then path.dropGaps = dropGaps end
+		if dropEnd then path.dropEnd = true end
+	end
+	return path, effFirst
 end
 
 -- The route's next stretch as a path with heights (Trail.BakedPath's shape), how far along it the player
@@ -772,7 +950,7 @@ function Terrain.Strip(route, c, px, py, now, ahead, length, allowed, floorZ, li
 	if not (Trail and type(route) == "table" and route.c == c and route.kind == "walk") then return nil end
 	local wet = wantWater()
 	if strip.of ~= route or strip.wet ~= wet then
-		strip.of, strip.wet, strip.path, strip.first, strip.hint, strip.tried = route, wet, nil, nil, nil, nil
+		strip.of, strip.wet, strip.path, strip.first, strip.hint, strip.tried, strip.conflictZ = route, wet, nil, nil, nil, nil, nil
 	end
 	local along, off
 	if type(liveAlong) == "number" then
@@ -788,31 +966,42 @@ function Terrain.Strip(route, c, px, py, now, ahead, length, allowed, floorZ, li
 	-- How far ahead of the player the strip goes, and how far of that was read from the maps.
 	local have = sp and along >= first and first + sp.coverage - along or 0
 	local read = sp and along >= first and first + sp.real - along or 0
-	if read < min(ahead + length + STRIP_EVEN, route.total - along) - 0.5 and (not strip.tried or now - strip.tried >= STRIP_RETRY)
-		and allowed and allowed(route, off, along) and Terrain.Begin(c, px, py, now, true) then
+	local spZ = sp and along >= first and Trail.BakedHeight(sp, along - first) or nil
+	local hasFloor = type(floorZ) == "number"
+	local floorConflict = hasFloor and spZ ~= nil and abs(spZ - floorZ) > 3.0
+	local need = floorConflict or read < min(ahead + length + STRIP_EVEN, route.total - along) - 0.5
+	local retryReady = not strip.tried or now - strip.tried >= STRIP_RETRY
+		or (floorConflict and (not strip.conflictZ or abs(floorZ - strip.conflictZ) > 1.0))
+	if need and retryReady and allowed and allowed(route, off, along) and Terrain.Begin(c, px, py, now, true) then
 		strip.tried = now
+		strip.conflictZ = floorConflict and floorZ or nil
 		local from = max(0, floor(along - STRIP_BACK))
-		local fresh = sampleStrip(route, c, from, min(route.total, along + ahead + length + STRIP_MORE),
-			type(floorZ) == "number" and floorZ or nil, along - from, ahead + length + STRIP_OVER, wet)
-		-- Taken when more of it is read than of the one in use (not for a longer guess alone).
-		if fresh and from + fresh.real - along > read then
-			-- Where the strip in use has a height already, the new one starts from that and settles onto its
-			-- own over STRIP_SETTLE seconds. The two differ only where the old one was carried on past a cell
-			-- not read (and is now read): there the trail glides to the ground instead of jumping to it.
-			if sp then
-				local final, start, moved = fresh.strip, {}, false
-				for i = 1, fresh.m do
-					local old = Trail.BakedHeight(sp, from + i - 1 - first)
-					start[i] = old or final[i]
-					if old and abs(old - final[i]) > 0.05 then moved = true end
+		local seed = hasFloor and floorZ or (Trail.RouteZ and Trail.RouteZ(route, along) or nil)
+		local fresh, freshFrom = sampleStrip(route, c, from, min(route.total, along + ahead + length + STRIP_MORE),
+			seed, along - from, ahead + length + STRIP_OVER, wet)
+		if fresh then
+			freshFrom = freshFrom or from
+			local freshZ = along >= freshFrom and Trail.BakedHeight(fresh, along - freshFrom) or nil
+			local betterFloor = floorConflict and freshZ ~= nil and (abs(freshZ - floorZ) + 0.5 < abs(spZ - floorZ))
+			-- Taken when fixing a floor-deck conflict, or when more of it is read than of the one in use.
+			if betterFloor or (not floorConflict and freshFrom + fresh.real - along > read) then
+				-- Where the strip in use has a height on the same floor already, the new one starts from that
+				-- and settles onto its own over STRIP_SETTLE seconds. A genuine >3 yd deck change snaps cleanly.
+				if sp and not betterFloor then
+					local final, start, moved = fresh.strip, {}, false
+					for i = 1, fresh.m do
+						local old = Trail.BakedHeight(sp, freshFrom + i - 1 - first)
+						start[i] = old or final[i]
+						if old and abs(old - final[i]) > 0.05 then moved = true end
+					end
+					if moved then
+						fresh.final, fresh.start, fresh.since, fresh.strip = final, start, now, {}
+					end
 				end
-				if moved then
-					fresh.final, fresh.start, fresh.since, fresh.strip = final, start, now, {}
-				end
+				sp, first, have = fresh, freshFrom, freshFrom + fresh.coverage - along
+				sp.origin = freshFrom
+				strip.path, strip.first = sp, first
 			end
-			sp, first, have = fresh, from, from + fresh.coverage - along
-			sp.origin = from
-			strip.path, strip.first = sp, first
 		end
 	end
 	if sp and sp.since then
@@ -825,8 +1014,8 @@ function Terrain.Strip(route, c, px, py, now, ahead, length, allowed, floorZ, li
 			for i = 1, sp.m do heights[i] = final[i] + (start[i] - final[i]) * w end
 		end
 	end
-	-- Enough of it to start the trail on; with less, the trail is the level one.
-	if not sp or have < min(ahead + 2, reach) then return nil end
+	-- Enough of it to start the trail on; with less, the trail is the level one (except a confirmed drop lip).
+	if not sp or along < first or (sp.dropEnd and have <= 0) or (not sp.dropEnd and have < min(ahead + 2, reach)) then return nil end
 	sp.left = route.total - along
 	return sp, along - first, off
 end

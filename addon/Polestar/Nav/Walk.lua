@@ -549,7 +549,7 @@ function Walk.Clear()
 	Walk.trail.warmGen = nil
 	gc, gx, gy, gzFor, gz, count, idx, wanted, failed, hubs, shape = nil, nil, nil, nil, nil, 0, 1, false, false, nil, nil
 	Walk.blockedReason = nil
-	Walk.checkedOnly, ptsX.checkedPolicy, ptsX.swimShare = nil, nil, nil
+	Walk.checkedOnly, ptsX.checkedPolicy, ptsX.swimShare, ptsX.drops = nil, nil, nil, nil
 	city.goal, city.dropped, city.flat, city.blindDrop = nil, nil, nil, nil
 	city.Note(false)
 	landX, landY = nil, nil
@@ -566,12 +566,16 @@ local function took(points, see)
 	Walk.trail.retire()
 	Walk.trail.lostC = nil
 	local n = 0
-	local detail, boarding, covered
+	local detail, boarding, covered, drops
 	for i = 1, #points do
 		local p = points[i]
 		if type(p) == "table" and p.x and p.y then
 			n = n + 1
 			ptsX[n], ptsY[n], ptsZ[n] = p.x, p.y, type(p.z) == "number" and p.z or false
+			if p.cls == 4 and n > 1 and ptsZ[n - 1] and ptsZ[n] and ptsZ[n - 1] - ptsZ[n] > 4 then
+				drops = drops or {}
+				drops[n] = true
+			end
 			if p.boarding and p.rideFrom == points[i-1] then
 				boarding = boarding or {}
 				boarding[n] = p.boarding
@@ -595,7 +599,7 @@ local function took(points, see)
 		end
 	end
 	ptsX.covered = covered
-	ptsX.detail, ptsX.absoluteDry, ptsX.boarding = detail, points.absoluteDry, boarding
+	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.drops = detail, points.absoluteDry, boarding, drops
 	if see and not points.absoluteDry then n = Nav.follow.Smooth(ptsX, ptsY, ptsZ, n, see, not (IsIndoors and IsIndoors())) end
 	-- On the way to a lift two ramps can run back past one another.
 	-- Cutting across the short landing between them leaves the player
@@ -2072,13 +2076,19 @@ local function takeBaked(pc, px, py)
 		T.tMap, T.tX, T.tY, T.tF, T.tZ, T.tStep, T.tGoal = target.map, target.x, target.y, target.f, target.z, target.stepIndex, target.goalIndex
 	end
 	local za, zb = zs[bk], zs[bk + 1]
-	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.covered, ptsX.swimShare = nil, nil, nil, nil, nil
+	local drops
+	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.covered, ptsX.swimShare, ptsX.drops = nil, nil, nil, nil, nil, nil
 	ptsX[1], ptsY[1], ptsZ[1] = xs[bk] + (xs[bk + 1] - xs[bk]) * bt, ys[bk] + (ys[bk + 1] - ys[bk]) * bt, za + (zb - za) * bt
 	local m = 1
 	for k = bk + 1, n do
 		m = m + 1
 		ptsX[m], ptsY[m], ptsZ[m] = xs[k], ys[k], zs[k]
+		if leg.cls and leg.cls[k - 1] == 4 and ptsZ[m - 1] and ptsZ[m] and ptsZ[m - 1] - ptsZ[m] > 4 then
+			drops = drops or {}
+			drops[m] = true
+		end
 	end
+	ptsX.drops = drops
 	-- Smoothed as a searched path is (Follow.Smooth), its jumps, drops, climbs and lifts kept: point j >= 2 is the
 	-- leg's bk + j - 1, its way in the leg's segment bk + j - 2.
 	local P = Nav.Path
@@ -2507,7 +2517,9 @@ function Walk.LiveProgress()
 	p.left = lastLeft or fstate.left or 0
 	p.aimX, p.aimY = aimX, aimY
 	p.sighted = fstate.sighted and true or false
-	p.parLeadX, p.parLeadY, p.parNext = fstate.parLeadX, fstate.parLeadY, fstate.parNext
+	local pNext = fstate.parNext
+	p.parLeadX, p.parLeadY, p.parNext = fstate.parLeadX, fstate.parLeadY, pNext
+	p.parRejoinAlong = (pNext and left[1] and left[pNext]) and (left[1] - left[pNext]) or nil
 	p.body = Nav.follow and Nav.follow.BODY or 24
 	p.at = T.at
 	return p
@@ -4098,14 +4110,23 @@ end
 local KIND = { fly = "flight" }
 local geom, geomBuilt, geomRoute, geomGround = nil, -1, -1, nil
 
-local function pt(list, c, wx, wy)
-	if c and wx and wy then list[#list + 1] = { c, wx, wy } end
+local function pt(list, c, wx, wy, wz, drop)
+	if c and wx and wy then
+		if wz ~= nil or drop then
+			list[#list + 1] = { c, wx, wy, wz ~= nil and wz or false, drop or nil }
+		else
+			list[#list + 1] = { c, wx, wy }
+		end
+	end
 end
 
 -- The engine's path points a..b into `pts` when the path is for the goal (c, wx, wy).
 local function walkPoints(pts, c, wx, wy, a, b)
 	if not isGoal(c, wx, wy) then return false end
-	for i = a or 1, b or count do pt(pts, c, ptsX[i], ptsY[i]) end
+	local drops = ptsX.drops
+	for i = a or 1, b or count do
+		pt(pts, c, ptsX[i], ptsY[i], type(ptsZ[i]) == "number" and ptsZ[i] or nil, drops and drops[i] and true or nil)
+	end
 	return true
 end
 
@@ -4178,16 +4199,22 @@ local function build(ground)
 			if leg.kind == "walk" and P then
 				-- A piece of a split walk: its stretch of the path.
 				local startSeg = prevSeg
-				pt(pts, from.c, from.wx, from.wy)
+				if startSeg > 0 then pt(pts, from.c, from.wx, from.wy) end
 				local hasWalk = walkPoints(pts, P.c, P.wx, P.wy, prevSeg + 1, leg.seg)
+				if not hasWalk and startSeg == 0 then pt(pts, from.c, from.wx, from.wy) end
 				if hasWalk and i == ci then
-					walkLive, walkOffset = true, startSeg - 1
-					if startSeg > 0 and left[1] and left[startSeg + 1] then
-						local dx, dy = ptsX[startSeg + 1] - from.wx, ptsY[startSeg + 1] - from.wy
-						local off = (left[1] - left[startSeg + 1]) - sqrt(dx * dx + dy * dy)
-						walkAlongOffset = off > 0 and off or 0
+					walkLive = true
+					if startSeg > 0 then
+						walkOffset = startSeg - 1
+						if left[1] and left[startSeg + 1] then
+							local dx, dy = ptsX[startSeg + 1] - from.wx, ptsY[startSeg + 1] - from.wy
+							local off = (left[1] - left[startSeg + 1]) - sqrt(dx * dx + dy * dy)
+							walkAlongOffset = off > 0 and off or 0
+						else
+							walkAlongOffset = 0
+						end
 					else
-						walkAlongOffset = 0
+						walkOffset, walkAlongOffset = 0, 0
 					end
 				end
 				if leg.seg then
