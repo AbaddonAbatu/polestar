@@ -8966,7 +8966,7 @@ do
 					note = "Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of {npc:813}) for {npc:218230}'s {item:216616}, pulling one at a time.",
 					when = { { k = "onquest", q = { 97047 } } },
 					goals = {
-						{ t = "collect", quest = 97047, title = "The Cook in the Cage", npc = 978, npcName = "Kurzen Subchief", item = 216616, itemName = "Compound Cage Key", count = 1, oi = 1, map = 1434, x = 48.87, y = 8.56, z = 24.5, f = "e", spotsPacked = "48.87,8.56,,30;49.17,6.34,,30", spread = true, note = "{item:216616}, from Kurzen Subchiefs and Elites" },
+						{ t = "collect", quest = 97047, title = "The Cook in the Cage", item = 216616, itemName = "Compound Cage Key", count = 1, oi = 1, map = 1434, x = 48.87, y = 8.56, z = 24.5, f = "e", spotsPacked = "48.87,8.56,24.5,30;49.17,6.34,18.4,30", spread = true, note = "{item:216616}, from Kurzen Subchiefs and Elites", fromNpcs = { { npc = 939, npcName = "Kurzen Elite" }, { npc = 978, npcName = "Kurzen Subchief" } }, fromNpcsAt = "1;2" },
 					},
 				},
 				{

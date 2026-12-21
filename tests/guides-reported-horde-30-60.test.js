@@ -4016,6 +4016,7 @@ test('Kurzen Compound (#6694) keeps the Horde key loop on the cave floor', { ski
 	const list = goals('forever/horde/40-50/01-stranglethorn-vale.guide');
 	const { goal } = list[at(list, 'Cage Key', is('collect', 97047))];
 	assert.deepEqual([goal.x, goal.y, goal.z], [48.87, 8.56, 24.5]);
+	assert.deepEqual(goal.spots.map((p) => [p.x, p.y, p.z]), [[48.87, 8.56, 24.5], [49.17, 6.34, 18.4]]);
 });
 
 test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {
