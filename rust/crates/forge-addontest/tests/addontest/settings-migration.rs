@@ -554,7 +554,7 @@ local function report(extra)
 		defaultEnabled = Polestar.GetDefault("groupFinder.enabled"),
 		defaultAutoReply = Polestar.GetDefault("groupFinder.autoReply"),
 		loaded = Polestar.GroupFinder.loaded == true,
-		joined = stub.groupfinder.channels.PSGroupFinder ~= nil,
+		joined = Polestar.GroupFinder.Private.Channels.ChannelId() ~= nil,
 		sent = #stub.party.sent,
 		marked = PolestarDB.migrations and PolestarDB.migrations.groupFinderOn or false,
 		storedEnabled = stored(PolestarDB.settings, "enabled") == nil and "none" or stored(PolestarDB.settings, "enabled"),
@@ -614,7 +614,7 @@ fn an_account_saved_before_0_4_6_keeps_group_finder_as_it_had_it_in_every_profil
 		Some(saved),
 		&format!(
 			r#"{GF_REPORT}
-			local joinedAtLogin = stub.groupfinder.channels.PSGroupFinder ~= nil
+			local joinedAtLogin = Polestar.GroupFinder.Private.Channels.ChannelId() ~= nil
 			local kept = {{}}
 			for _, name in ipairs({{ "Untouched", "EnabledOnly", "BothOn", "ExplicitOff" }}) do
 				assert(P.Switch(name))
