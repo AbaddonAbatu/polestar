@@ -100,7 +100,7 @@ return {
 
 	-- Step 18: Ombassa
 	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
-	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "在空地上使用{item:271779}，才能召出{npc:263315}。",
 
 	-- Step 20: Neza Bloodsnout's elites
 	-- {npc:258031} Neza Bloodsnout
@@ -392,8 +392,10 @@ return {
 	-- Step 82: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "腐肉蘑菇",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	["West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从海盗营地向西登上山脊。腐肉蘑菇长在暮光食人魔营地附近的岩石间，山脊上的成年苍牙野猪也掉落内脏。",
+	["West from the pirates' camp, up the ridge: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 83: Finish the Beast Entrails
 	-- {item:268632} Beast Entrails
@@ -550,6 +552,7 @@ return {
 	-- ["The {quest:94964}: Snufflesnout and {npc:257059}"] = "{quest:94964}：嗅嗅鼻和{npc:257059}",
 	-- ["The {zone:2548} lie south of the {area:3}. Ride east from the {area:657} to {area:75} and fly to {area:340}: the way down into the zone starts there."] = "{zone:2548}位于{area:3}以南。从{area:657}向东骑到{area:75}，再飞往{area:340}：进入该地区的下山路就从那里开始。",
 	-- ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从北边那艘船向西爬上山脊：腐肉蘑菇长在岩石间，靠近暮光食人魔的营地。山脊上的成年苍牙野猪也会掉落内脏。",
+	-- ["West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从海盗营地向西登上山脊。腐肉蘑菇长在暮光食人魔营地附近的岩石间，山脊上的成年苍牙野猪也掉落内脏。",
 	-- ["West of Rog'mar the Twilight cult holds the farm town of {area:16723}. {npc:259158}, a kobold who wants out, hides in the middle of the town."] = "罗格玛西边，暮光教派占据着农镇{area:16723}。想要脱身的狗头人{npc:259158}躲在镇子中央。",
 	-- ["West to {area:16723} again: {npc:260931}, a Twilight miner who wants out, waits at the town's eastern edge. Talk him round, then hand {npc:256710}'s quest in; one of the missing ogres stands a few steps west."] = "再次向西前往{area:16723}：想要脱身的暮光矿工{npc:260931}在镇子东缘等着。说服他，然后交还{npc:256710}的任务；一名失踪的食人魔就在西边几步远处。",
 	-- ["on board, at the arrow"] = "在船上，箭头处",

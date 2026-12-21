@@ -87,7 +87,12 @@ function recordedPoint(o, map, override) {
 	const rect = hitRect(o);
 	const px = (x / 100) * CANVAS_W;
 	const py = (y / 100) * CANVAS_H;
-	if (!rect || !Number.isFinite(x) || !Number.isFinite(y) || px <= rect.x0 || px >= rect.x1 || py <= rect.y0 || py >= rect.y1) {
+	const insideHitRect = rect && px > rect.x0 && px < rect.x1 && py > rect.y0 && py < rect.y1;
+	// The hit rect belongs to the map art. A reported discovery can be just beyond it.
+	const tx = num(o.OffsetX), ty = num(o.OffsetY);
+	const insideTexture = px >= tx && px <= tx + num(o.TextureWidth) && py >= ty && py <= ty + num(o.TextureHeight);
+	const observedOutside = override.outsideHitRect === true && override.source && insideTexture;
+	if (!(x > 0 && x < 100 && y > 0 && y < 100) || !(insideHitRect || observedOutside)) {
 		throw new Error(`exploration point for map ${map}, overlay ${o.ID}: ${x},${y} is outside the usable hit rect`);
 	}
 	return { x, y };

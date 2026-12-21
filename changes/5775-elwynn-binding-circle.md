@@ -2,4 +2,4 @@
 section: players
 ---
 - The Elwynn Forest and Westfall guides lead warlocks down from Gakin to the
-  summoning circle for The Binding (#5814, thanks toniles and cjtylr).
+  summoning circle for The Binding (thanks toniles and cjtylr) (#5814).

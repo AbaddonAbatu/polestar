@@ -32,10 +32,9 @@ return {
 
 	-- Step 6: Mountaineer Rockgar
 	-- {npc:1342} Mountaineer Rockgar · {area:925} Algaz Station · {quest:455} The Algaz Gauntlet · {zone:1437} Wetlands · {zone:1440} Ashenvale
-	-- was: ["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} return."] = "{npc:1342}就在{area:925}，先接取{quest:455}，等返回{zone:1437}时再做。"
-	["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} pass after {zone:1440}."] = "",
+	["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} pass after {zone:1440}."] = "{npc:1342}就在{area:925}。接取“{quest:455}”，等走完{zone:1440}的路线，途经{zone:1437}时再做。",
 	-- {npc:1342} Mountaineer Rockgar · {zone:1440} Ashenvale
-	["{npc:1342}: worked on the {zone:1440} guide's Wetlands Dun Algaz pass"] = "",
+	["{npc:1342}: worked on the {zone:1440} guide's Wetlands Dun Algaz pass"] = "{npc:1342}：跟随{zone:1440}指南途经湿地的丹奥加兹时完成",
 
 	-- Step 7: Silver Stream Mine
 	["East along the hills to the mine: the Miners' League crates sit in its tunnels among the Tunnel Rat kobolds."] = "沿山丘向东前往矿洞：矿工联盟的箱子在洞内坑道中，周围有坑道鼠狗头人。",
@@ -408,7 +407,7 @@ return {
 
 	-- Step 72: Fly to Stormwind
 	-- {area:442} Auberdine · {zone:1439} Darkshore · {zone:1453} Stormwind · {quest:92748} Explosive Consultation · {quest:97914} Expanding Horizons · {quest:3765} The Corruption Abroad
-	["Back to {area:442} for {zone:1439}'s southern loops: flying to {zone:1453} hands in {quest:92748} and {quest:97914}, trains your level 20 spells, and picks up {quest:3765} before the boat. If you prefer to use your Auberdine Hearthstone instead, these {zone:1453} steps drop once you are in {zone:1439}."] = "",
+	["Back to {area:442} for {zone:1439}'s southern loops: flying to {zone:1453} hands in {quest:92748} and {quest:97914}, trains your level 20 spells, and picks up {quest:3765} before the boat. If you prefer to use your Auberdine Hearthstone instead, these {zone:1453} steps drop once you are in {zone:1439}."] = "返回{area:442}，继续走{zone:1439}南部的路线。先飞到{zone:1453}交还“{quest:92748}”和“{quest:97914}”，学习20级技能，再接取“{quest:3765}”去坐船。如果想直接用炉石回奥伯丁，抵达{zone:1439}后，指南就会跳过{zone:1453}的这几步。",
 	-- {area:69} Lakeshire
 	["{area:69} flight master"] = "{area:69}的飞行管理员",
 

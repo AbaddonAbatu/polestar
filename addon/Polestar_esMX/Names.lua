@@ -13971,7 +13971,7 @@ R("object", 31, 142179, [[
 142151	Barrica sellada
 142179	Glorieta de Solarsal
 ]])
-R("object", 142181, 180669, [[
+R("object", 142181, 180667, [[
 
 142181	Cargamento robado
 142184	Cofre del Capitán
@@ -14367,6 +14367,7 @@ R("object", 142181, 180669, [[
 178227	Cesta de tótems de Murgut
 178553	Vaina de Colmen'Ashi
 178609	Nieve de Vacaciones
+178746	Pastos de Bosquehumeante
 178784	Suministros de Dentefrío
 178785	Suministros de Ferrohondo
 178907	Estanque Naranja de Maraudon
@@ -14472,10 +14473,10 @@ R("object", 142181, 180669, [[
 180665	Dracónico para torpes
 180666	Dracónico para torpes
 180667	Dracónico para torpes
-180669	Vorágine espiral
 ]])
-R("object", 180682, 701788, [[
+R("object", 180669, 701788, [[
 
+180669	Vorágine espiral
 180682	Banco de bocanegras grasos
 180683	Banco de pargos de fuego
 180684	Banco de sabiolas superior

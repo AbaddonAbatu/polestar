@@ -10,8 +10,8 @@ use serde_json::{json, Value};
 
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
-// An account that saw the 0.4.5 notes, updated to 0.5.0.
-const UPDATED: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1, whatsNewSeen = \"0.4.5\" }";
+// An account that saw the 0.5.0 notes, updated to 0.5.1.
+const UPDATED: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1, whatsNewSeen = \"0.5.0\" }";
 // An account from before the window: no flag at all.
 const OLD_ACCOUNT: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
 const CHAR_SEEN: &str = "PolestarCharDB = { schema = 1, welcomeSeen = 1 }";
@@ -64,8 +64,8 @@ fn after_an_update_it_shows_once_a_few_seconds_after_login_and_got_it_closes_it_
 	);
 	assert_eq!(
 		out,
-		json!({ "atLogin": false, "after": true, "title": "What's new in Polestar 0.5.0", "flag": "0.5.0", "closed": true,
-			"latest": "0.5.0", "welcome": false }),
+		json!({ "atLogin": false, "after": true, "title": "What's new in Polestar 0.5.1", "flag": "0.5.1", "closed": true,
+			"latest": "0.5.1", "welcome": false }),
 		"opening it marks the account, so a reload or logout with it up does not repeat it"
 	);
 	// The next login, with what the first one saved.
@@ -80,11 +80,11 @@ fn after_an_update_it_shows_once_a_few_seconds_after_login_and_got_it_closes_it_
 #[test]
 fn an_account_from_before_the_window_has_updated_so_it_shows() {
 	let out = run_with("stub.advance(4)\nemit({ shown = shown(), flag = PolestarDB.whatsNewSeen })", Some(format!("{OLD_ACCOUNT}\n{CHAR_SEEN}")), "");
-	assert_eq!(out, json!({ "shown": true, "flag": "0.5.0" }));
+	assert_eq!(out, json!({ "shown": true, "flag": "0.5.1" }));
 }
 
 #[test]
-fn the_newest_notes_are_0_5_0_and_an_account_that_saw_0_4_5_gets_them_at_login_not_0_4_5_s_again() {
+fn the_newest_notes_are_0_5_1_and_an_account_that_saw_0_5_0_gets_them_at_login_not_0_5_0_s_again() {
 	let out = run_with(
 		r#"
 		local versions = {}
@@ -96,14 +96,15 @@ fn the_newest_notes_are_0_5_0_and_an_account_that_saw_0_4_5_gets_them_at_login_n
 		updated(),
 		"",
 	);
-	assert_eq!(out["versions"][0], "0.5.0", "0.5.0's notes come first, the newest: {}", out["versions"]);
-	assert_eq!(out["versions"][1], "0.4.5", "0.4.5's stay behind them");
-	assert_eq!(out["versions"][2], "0.4.4");
-	assert_eq!(out["latest"], "0.5.0");
-	assert_eq!(out["atLogin"], json!({ "shown": false, "flag": "0.4.5" }), "not before its few seconds");
-	assert_eq!(out["shown"], true, "an account that read 0.4.5's notes gets 0.5.0's at login");
-	assert_eq!(out["title"], "What's new in Polestar 0.5.0", "not 0.4.5's title and notes again");
-	assert_eq!(out["flag"], "0.5.0", "and is marked as having seen them");
+	assert_eq!(out["versions"][0], "0.5.1", "0.5.1's notes come first, the newest: {}", out["versions"]);
+	assert_eq!(out["versions"][1], "0.5.0", "0.5.0's stay behind them");
+	assert_eq!(out["versions"][2], "0.4.5");
+	assert_eq!(out["versions"][3], "0.4.4");
+	assert_eq!(out["latest"], "0.5.1");
+	assert_eq!(out["atLogin"], json!({ "shown": false, "flag": "0.5.0" }), "not before its few seconds");
+	assert_eq!(out["shown"], true, "an account that read 0.5.0's notes gets 0.5.1's at login");
+	assert_eq!(out["title"], "What's new in Polestar 0.5.1", "not 0.5.0's title and notes again");
+	assert_eq!(out["flag"], "0.5.1", "and is marked as having seen them");
 }
 
 // Fitz on 0.4.4-rc2.4: "there is no Polestar whatsnew for 0.4.4". The release sets every TOC's `## Version`
@@ -163,7 +164,7 @@ fn a_fresh_install_gets_the_welcome_not_whats_new_even_after_the_welcome_closes(
 		None,
 		"",
 	);
-	assert_eq!(out, json!({ "during": { "welcome": true, "shown": false }, "after": false, "flag": "0.5.0" }));
+	assert_eq!(out, json!({ "during": { "welcome": true, "shown": false }, "after": false, "flag": "0.5.1" }));
 }
 
 #[test]
@@ -178,7 +179,7 @@ fn in_combat_it_waits_for_the_fight_to_end() {
 		updated(),
 		"stub.inCombat = true",
 	);
-	assert_eq!(out, json!({ "during": { "shown": false, "flag": "0.4.5" }, "after": true, "flag": "0.5.0" }));
+	assert_eq!(out, json!({ "during": { "shown": false, "flag": "0.5.0" }, "after": true, "flag": "0.5.1" }));
 }
 
 #[test]
@@ -224,7 +225,7 @@ fn polestar_whatsnew_and_about_reopen_it_once_seen() {
 		PolestarWhatsNew:Hide()
 		Polestar.Fire("SHOW_WHATSNEW")
 		emit({ atLogin = atLogin, slash = slash, event = shown() })"#,
-		Some(format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, whatsNewSeen = \"0.5.0\" }}\n{CHAR_SEEN}")),
+		Some(format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, whatsNewSeen = \"0.5.1\" }}\n{CHAR_SEEN}")),
 		"",
 	);
 	assert_eq!(out, json!({ "atLogin": false, "slash": true, "event": true }));
@@ -267,13 +268,9 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 		"",
 	);
 	let heads: Vec<&str> = out["notes"].as_array().unwrap().iter().map(|n| n["head"].as_str().unwrap()).collect();
-	assert_eq!(
-		heads,
-		["Rebuilt 1-60 leveling routes", "Refreshed Settings & Guide Menu", "Super compact window (alpha)", "Faster, lighter, smaller", "Quality-of-life upgrades", "Fixes from your reports",],
-		"0.5.0's six notes, in order"
-	);
-	assert_eq!(out["notes"][0]["text"], "Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing.");
-	assert_eq!(out["notes"][5]["text"], "Routes, steps, trainers, flights and UI fixes. Found something off? Type /polestar report.");
+	assert_eq!(heads, ["3D walking routes", "Group Finder", "Compact mode", "Super compact", "Smoother play", "Fixes from your reports"], "0.5.1's six notes, in order");
+	assert_eq!(out["notes"][0]["text"], "The arrow follows caves under hills, leads you through doors and finds a way back up after a drop.");
+	assert_eq!(out["notes"][5]["text"], "Repeatable reputation quests reset each round. Report a guide problem with /polestar report.");
 	assert_eq!(out["escape"], true, "Escape closes it");
 	let h = out["height"].as_f64().unwrap();
 	assert!(h > 300.0 && h <= 636.0, "the window keeps within one screen: {h}");
@@ -294,7 +291,7 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 			if n.Head:IsShown() then
 				local head = n.Head:GetText()
 				if rawget(n, "Hit") and n.Hit:IsShown() then linked[#linked + 1] = head else plainNotes[#plainNotes + 1] = head end
-				if head == "Super compact window (alpha)" then note = n end
+				if head == "Super compact" then note = n end
 			end
 		end
 		local chevron = { note.Chevron:IsShown(), note.Text:GetWidth() < PolestarWhatsNew.Body:GetWidth() - 28 }
@@ -310,7 +307,7 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 		updated(),
 		"",
 	);
-	assert_eq!(out["linked"], json!(["Super compact window (alpha)", "Quality-of-life upgrades"]), "the notes linked to settings");
+	assert_eq!(out["linked"], json!(["Group Finder", "Super compact"]), "the notes linked to settings");
 	assert_eq!(out["plain"].as_array().unwrap().len(), 4, "the other four stay text");
 	assert_eq!(out["chevron"], json!([true, true]), "a chevron, the text clear of it");
 	assert_eq!(out["stillOpen"], true, "What's new stays open until Got it or X");

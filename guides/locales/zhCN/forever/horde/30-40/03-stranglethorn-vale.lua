@@ -120,7 +120,7 @@ return {
 	-- Step 18: Nesingwary's camp
 	-- {npc:718} Sir S. J. Erlgadin
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["{npc:718} (Shadowmaw Panthers wait for the next Stranglethorn visit at 38-40)"] = "",
+	["{npc:718} (Shadowmaw Panthers wait for the next Stranglethorn visit at 38-40)"] = "{npc:718}（深喉猎豹等38-40级再来荆棘谷时打）",
 
 	-- Step 19: Elder Stranglethorn Tigers
 	-- plural, as words: Elder Stranglethorn Tigers = {npc:1085} Elder Stranglethorn Tiger
@@ -141,7 +141,7 @@ return {
 	-- Step 21: Nesingwary's camp
 	-- {npc:729} Sin'Dall
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["Back north to the camp. {npc:729} (37) and Shadowmaw Panthers (37-38) are picked up on the next Stranglethorn visit at 38-40."] = "",
+	["Back north to the camp. {npc:729} (37) and Shadowmaw Panthers (37-38) are picked up on the next Stranglethorn visit at 38-40."] = "往北返回营地。{npc:729}（37级）和深喉猎豹（37-38级）的任务，等38-40级再来荆棘谷时接。",
 
 	-- Step 22: Thoroughly Scavenged Supplies
 	-- {object:661516} Thoroughly Scavenged Supplies · {quest:97328} Anything of Value · {area:102} Ruins of Zul'Kunda
@@ -154,17 +154,16 @@ return {
 	["{area:301}: Crystal Spine Basilisks"] = "{area:301}：晶背蜥蜴",
 	-- {area:301} The Savage Coast · {area:101} Kurzen's Compound
 	-- plural, as words: Crystal Spine Basilisks = {npc:689} Crystal Spine Basilisk
-	-- was: ["Continue west past the scavengers to the {area:301} rocks for Crystal Spine Basilisks (32-34) — stay along this western strip clear of {area:101} to the east."] = "经过血顶食腐者的营地后继续向西，到{area:301}的岩石旁击杀晶背蜥蜴（32-34级）。沿西侧这条狭长地带活动，远离东边的{area:101}。"
-	["Continue west past the supplies to the {area:301} rocks for Crystal Spine Basilisks (32-34): stay along this western strip clear of {area:101} to the east."] = "",
+	["Continue west past the supplies to the {area:301} rocks for Crystal Spine Basilisks (32-34): stay along this western strip clear of {area:101} to the east."] = "经过补给品后继续向西，到{area:301}的岩石旁击杀晶背蜥蜴（32-34级）。沿西边这条狭长地带走，远离东面的{area:101}。",
 
 	-- Step 24: Zimmix Sputterspark
 	-- {npc:268992} Zimmix Sputterspark · {area:102} Ruins of Zul'Kunda · {quest:189} Bloodscalp Ears · {item:277957} Primitive Key
 	-- plural, as words: Stolen Shipments = {item:277953} Stolen Shipment · Bloodscalp Beastmasters = {npc:699} Bloodscalp Beastmaster
-	["{npc:268992} is held at the east edge of the {area:102}; the southern Stolen Shipments lie around 24.3,12.2. Work the Bloodscalp Beastmasters, Mystics, and Scouts (34-35) east of {npc:268992} around 26.3,13.4 for both {quest:189} and his {item:277957}, staying along the southern and eastern edges clear of the deeper Berserkers and Headhunters (36-37). The key is a low drop (~5%): if it still has not dropped once your ears are done, you can skip {npc:268992} and move on."] = "",
+	["{npc:268992} is held at the east edge of the {area:102}; the southern Stolen Shipments lie around 24.3,12.2. Work the Bloodscalp Beastmasters, Mystics, and Scouts (34-35) east of {npc:268992} around 26.3,13.4 for both {quest:189} and his {item:277957}, staying along the southern and eastern edges clear of the deeper Berserkers and Headhunters (36-37). The key is a low drop (~5%): if it still has not dropped once your ears are done, you can skip {npc:268992} and move on."] = "{npc:268992}被关在{area:102}东缘。南边那批“被盗的货物”在约24.3,12.2处。到{npc:268992}以东约26.3,13.4一带，击杀血顶兽王、血顶秘法师和血顶斥候（34-35级），同时收集“{quest:189}”和开笼子用的“{item:277957}”。留在南缘和东缘，避开深处的狂战士和猎头者（36-37级）。钥匙掉率很低（约5%），收齐耳朵后还没拿到钥匙，可以跳过{npc:268992}，继续往前走。",
 	-- plural, as words: Stolen Shipments = {item:277953} Stolen Shipment
 	["Stolen Shipments, in the southern ruins"] = "被盗的货物，在废墟南部",
 	-- {quest:189} Bloodscalp Ears · {npc:268992} Zimmix Sputterspark
-	["{quest:189}, alongside {npc:268992}'s key"] = "",
+	["{quest:189}, alongside {npc:268992}'s key"] = "{quest:189}，和{npc:268992}的钥匙一起收集",
 	-- {item:277957} Primitive Key · {npc:268992} Zimmix Sputterspark
 	-- plural, as words: Bloodscalp Beastmasters = {npc:699} Bloodscalp Beastmaster
 	["{item:277957}, from the Bloodscalp Beastmasters and Scouts east of {npc:268992}"] = "{item:277957}，由{npc:268992}东边的血顶兽王和血顶斥候掉落",
@@ -179,16 +178,15 @@ return {
 
 	-- Step 26: The Vile Reef
 	-- {area:301} The Savage Coast · {area:104} Vile Reef · {item:4094} Tablet Shard · {object:58} Gri'lek the Wanderer
-	-- was: ["North-west of Grom'gol, swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "在格罗姆高西北方，游到{area:104}西侧最外围（23.5,22.5至24.2,22.4），在海底的{object:58}处拾取{item:4094}。留在西侧外围，远离在东边废墟巡逻的加兹班（40级）。"
-	["Head south from Zul'Kunda along the {area:301} and swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "",
+	["Head south from Zul'Kunda along the {area:301} and swim out to the outer western edge of the {area:104} (23.5,22.5 to 24.2,22.4) to loot the {item:4094} from {object:58} on the sea floor. Stay on the outer western side, well clear of Gazban (40) patrolling the eastern ruins."] = "从祖昆达废墟沿{area:301}向南走，游到{area:104}最西边的外围（23.5,22.5到24.2,22.4），从海底的{object:58}拾取{item:4094}。留在西侧外围，远离在东边废墟巡逻的加兹班（40级）。",
 	["Underwater, outer western reef edge away from Gazban"] = "在水下礁石最西侧的外缘，远离加兹班",
 
 	-- Step 27: Grom'gol
 	-- {object:3202} Grom'gol · {npc:2497} Nimboya · {npc:2519} Kin'weelay · {area:104} Vile Reef · {area:35} Booty Bay
-	["Back south-east to {object:3202} to hand in {npc:2497}'s tusks and {npc:2519}'s {area:104} tablet and clear your bags before flying south to {area:35}."] = "",
+	["Back south-east to {object:3202} to hand in {npc:2497}'s tusks and {npc:2519}'s {area:104} tablet and clear your bags before flying south to {area:35}."] = "往东南回到{object:3202}，交付{npc:2497}要的獠牙和{npc:2519}要的{area:104}石板。清理好背包，再向南飞到{area:35}。",
 	-- {npc:729} Sin'Dall · {zone:1435} Swamp of Sorrows
 	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor · Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk · Bloody Bone Necklaces = {item:3915} Bloody Bone Necklace · Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["Lashtail Raptors, Snapjaw Crocolisks, Mosh'Ogg ogres, Kurzen Compound, Headhunting, Bloody Bone Necklaces, Shadowmaw Panthers, {npc:729} and the {zone:1435} run together on the 38-40 Stranglethorn return."] = "",
+	["Lashtail Raptors, Snapjaw Crocolisks, Mosh'Ogg ogres, Kurzen Compound, Headhunting, Bloody Bone Necklaces, Shadowmaw Panthers, {npc:729} and the {zone:1435} run together on the 38-40 Stranglethorn return."] = "等38-40级重返荆棘谷时，再一起做鞭尾迅猛龙、钳嘴鳄鱼、莫什奥格食人魔、库尔森的营地、猎头行动、染血的白骨项链、深喉猎豹和{npc:729}的任务，并顺路去{zone:1435}。",
 
 	-- Step 28: Fly to Booty Bay
 	-- {area:35} Booty Bay
