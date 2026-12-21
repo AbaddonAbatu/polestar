@@ -6,16 +6,25 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
+const LEGS = `
+local LEGS = {
+	{ kind = "walk", label = "Walk to pier", seconds = 30, rest = 60, yards = 200,
+		from = { c = 0, wx = 0, wy = 0 }, to = { c = 0, wx = 200, wy = 0 } },
+	{ kind = "boat", label = "Take the boat", rideLabel = "Riding", seconds = 60, wait = 30, ride = 30, rest = 0, yards = 1000,
+		transport = { id = "b1" }, side = "a", from = { c = 0, wx = 200, wy = 0 }, to = { c = 1, wx = -200, wy = 0 } },
+}
+Polestar.Nav.GetRoute = function() return LEGS, 1 end
+Polestar.Nav.travel = { Active = function() return true end, Progress = function() return 25, 180 end }
+`;
+
 test('Atlas Journey foot chips never pass a font file path to SetFontObject (#6909)', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
+		saved: {
+			Polestar: 'PolestarDB = { settings = { ui = { skin = "atlas", layout = "atlas", shown = true }, nav = { journeySteps = true, journeyOpen = false }, guideWindow = { journeyStyle = "foot" } } }',
+		},
 		addons: ['Polestar', 'Polestar_Skins'],
-		before: `
-			if GameFontNormalSmall == nil then GameFontNormalSmall = { font = { "Fonts\\\\FRIZQT__.TTF", 10, "" } } end
-		`,
-		script: `Polestar.UI.LoadOptions()
-			uistub.install()
-			stub.login()
+		script: `
 			local badFontObject = {}
 			local Methods = stub.Methods
 			assert(type(Methods) == "table" and type(Methods.SetFontObject) == "function", "expected stub.Methods.SetFontObject")
@@ -27,18 +36,17 @@ test('Atlas Journey foot chips never pass a font file path to SetFontObject (#69
 				end
 				return origSetFontObject(self, obj)
 			end
-			Polestar.Set("nav.journeySteps", true)
-			Polestar.Set("guideWindow.journeyStyle", "foot")
-			Polestar.Set("ui.skin", "atlas")
-			Polestar.Theme.SetLayout("atlas")
-			local UI = Polestar.UI
-			local f = UI.GuideWindowPreview(UIParent)
-			f:SetSize(420, 600)
-			f:Layout(420, 600)
-			stub.advance(1.2)
-			local G = f.Scene.Copy
+			uistub.install()
+			stub.login()
+			if not Polestar.Theme.LayoutId() then Polestar.Theme.SetLayout("atlas") end
+			uistub.setGuide("forever/alliance/human/01-elwynn-forest", 2)
+			${LEGS}
+			Polestar.Fire("ROUTE_CHANGED", LEGS)
+			Polestar.UI.GuideFrame.Render()
+			stub.advance(0.2)
+
 			local function findChips(frame, depth)
-				if not frame or depth > 4 then return nil end
+				if not frame or depth > 5 then return nil end
 				if rawget(frame, "total") and rawget(frame, "chips") then return frame end
 				if frame.GetChildren then
 					for _, child in ipairs({ frame:GetChildren() }) do
@@ -48,7 +56,7 @@ test('Atlas Journey foot chips never pass a font file path to SetFontObject (#69
 				end
 				return nil
 			end
-			local chips = findChips(G, 0)
+			local chips = findChips(Polestar.UI.GuideFrame.frame, 0)
 			local tickOk, tickErr = true, nil
 			if chips and chips:GetScript("OnUpdate") then
 				tickOk, tickErr = pcall(chips:GetScript("OnUpdate"), chips, 1.1)
