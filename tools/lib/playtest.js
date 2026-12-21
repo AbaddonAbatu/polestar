@@ -1280,7 +1280,26 @@ local function act(i, g, r)
 		-- The aura on the player, or gone for a goal with off.
 		w.setAura(r.spell, not r.off)
 	elseif t == "explore" then
-		local id = 900000 + i * 100 + g.index
+		-- The area the goal names in its source text: the engine counts only that area,
+		-- or an area named like that zone, explored there (Engine exploredAt, #6781), and
+		-- no longer the arrival (#6824). {area:N} is that AreaTable ID; {zone:N} is an area
+		-- the client names like map N; a goal naming neither takes any area.
+		local src = Polestar.GuideTexts and Polestar.GuideTexts.ExploreSource and Polestar.GuideTexts.ExploreSource(r)
+		src = type(src) == "string" and src or ""
+		local id = tonumber(src:match("{area:(%d+)}"))
+		if not id then
+			id = 900000 + i * 100 + g.index
+			local zone = tonumber(src:match("{zone:(%d+)}"))
+			local name = zone and Polestar.Compat.GetMapName(zone)
+			if name then
+				if not PLAYTEST_AREA_NAMES then
+					PLAYTEST_AREA_NAMES = {}
+					local base = C_Map.GetAreaInfo
+					C_Map.GetAreaInfo = function(areaID) return PLAYTEST_AREA_NAMES[areaID] or base(areaID) end
+				end
+				PLAYTEST_AREA_NAMES[id] = name
+			end
+		end
 		w.addArea(r.map, r.x - 1, r.y - 1, r.x + 1, r.y + 1, id)
 		w.moveTo(r.map, r.x, r.y, r.z)
 		w.explore(id)
