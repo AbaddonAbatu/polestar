@@ -84,7 +84,7 @@ end
 local closePopup = QoL.ClosePopup
 
 local function inCombat(unit)
-	return UnitAffectingCombat ~= nil and readable(UnitAffectingCombat(unit)) == true
+	return (UnitAffectingCombat and readable(UnitAffectingCombat(unit))) and true or false
 end
 
 local function hardcore()
@@ -190,7 +190,7 @@ end
 
 function Social.OnPartyInvite(_, name, isTank, isHealer, isDamage, _, _, guid)
 	name = readable(name)
-	local roleCheck = readable(isTank) == true or readable(isHealer) == true or readable(isDamage) == true
+	local roleCheck = (readable(isTank) or readable(isHealer) or readable(isDamage)) and true or false
 	local answer = Social.PartyAnswer(name, guid, roleCheck)
 	if answer == "accept" and AcceptGroup then
 		AcceptGroup()
