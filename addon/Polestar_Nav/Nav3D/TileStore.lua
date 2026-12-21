@@ -750,6 +750,16 @@ function TileStore.GetLoaded(st, tx, ty)
 	return t or nil
 end
 
+-- Read-only O(1) check: true only when tile (tx, ty) has not yet been decoded
+-- or marked absent, and its containing chunk exists in packed data.
+function TileStore.NeedsWarmup(st, tx, ty)
+	if not st then return false end
+	local tkey = tileKey(tx, ty)
+	if st.tiles[tkey] ~= nil then return false end
+	local chunks = st.D and st.D.packed and st.D.packed.chunks
+	return chunks ~= nil and chunks[chunkKeyOf(tx, ty)] ~= nil
+end
+
 -- Fetch or decode tile (tx, ty) on demand; enforces LRU budget and increments Path.decodes.
 function TileStore.GetTile(st, tx, ty)
 	local tkey = tileKey(tx, ty)

@@ -4935,6 +4935,48 @@ emit({ summary = summary, skipped = skipped, doneDo = doneDo })"#);
 	assert!(done_do.contains("accept:1098") && done_do.contains("kill:1011") && done_do.contains("accept:1014"), "doing 1011 keeps 1011, 1014, and 1098: {done_do}");
 }
 
+#[test]
+fn quest_mark_and_take_now_ignore_secret_unit_faction_group() {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	let mut i = inputs.clone();
+	c["npcs"]["90710"] = json!({
+		"id": 90710, "name": "Chain Giver", "level": 11, "levelMax": null, "faction": "H", "rare": false, "elite": false, "boss": false,
+		"instance": null, "roles": [], "spawns": [{ "map": 1421, "x": 40, "y": 40, "f": "e" }],
+	});
+	c["quests"]["90705"] = json!({
+		"id": 90705, "title": "Errand 5", "level": 14, "minLevel": 10, "faction": "H", "races": null, "classes": null,
+		"start": { "npc": [90710], "object": [], "item": [] }, "end": { "npc": [90710], "object": [] },
+		"objectives": [], "pre": [], "zone": 1421, "rewards": [], "choices": [], "preAny": [],
+	});
+	c["quests"]["90706"] = json!({
+		"id": 90706, "title": "The Dungeon Quest", "level": 14, "minLevel": 10, "faction": "H", "races": null, "classes": null,
+		"start": { "npc": [90710], "object": [], "item": [] }, "end": { "npc": [90710], "object": [] },
+		"objectives": [], "pre": [90705], "zone": 1421, "rewards": [], "choices": [], "preAny": [],
+	});
+	i["forever"]["quests"]["90706"] = json!({ "area": 209 });
+	let script = r#"
+local D = Polestar.Dungeons
+D.Load()
+local SECRET, asked = {}, false
+local origSecret, origFaction = issecretvalue, UnitFactionGroup
+issecretvalue = function(v)
+	if rawequal(v, SECRET) then asked = true return true end
+	return origSecret and origSecret(v) or false
+end
+UnitFactionGroup = function() return SECRET end
+D.MarksChanged()
+local okMark, m = pcall(D.QuestMark, 90705)
+local okTake, list = pcall(D.TakeNow, 25)
+UnitFactionGroup = origFaction
+issecretvalue = origSecret
+D.MarksChanged()
+local okRestored = D.QuestMark(90705) ~= nil
+emit({ okMark = okMark, mark = m == nil, okTake = okTake, take = #list == 0, asked = asked, restored = okRestored })"#;
+	let out = run(&pack_of(&c, &i), script, Opts { whole: true, ..Default::default() }).remove(0);
+	assert_eq!(out, json!({ "okMark": true, "mark": true, "okTake": true, "take": true, "asked": true, "restored": true }));
+}
+
 // #6704: a prerequisite listed on another dungeon's journal page (Shadowfang Keep's The Horn of Xelthos before
 // Scarlet Monastery's The Eye of Bhossca) is not pulled into this dungeon's pick-up guide, even when its
 // item/object has no instance link on the quest record.

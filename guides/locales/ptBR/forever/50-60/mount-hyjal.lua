@@ -413,16 +413,16 @@ return {
 	-- {npc:260148} Scourge Reanimator
 	["A group choice below level 58: the {npc:260148} that answers the burnt bone pile is level 59-60. Grouping up is advised; alone, this guide comes back past the pile later."] = "",
 
-	-- Step 88: Eluneth and the veteran
+	-- Step 88: Hyjal Silphium
+	-- {npc:244512} Ortak Lomgok · {area:16868} Mourning's Rest · {npc:264089} Eluneth
+	-- plural, as words: Death Wailers = {npc:249226} Death Wailer
+	["Gather {npc:244512}'s silphium in the meadows up the slope north-east of {area:16868}, then ride south-west to {npc:264089}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "",
+
+	-- Step 89: Eluneth and the veteran
 	-- {npc:264089} Eluneth
 	["{npc:264089} and the veteran"] = "",
 	-- {npc:264089} Eluneth · {npc:255009} Veteran of the Third War · {area:16868} Mourning's Rest
 	["Back to {npc:264089}, then the ghostly {npc:255009} on your way west. He doesn't keep to one spot: players have met him anywhere in {area:16868} from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line."] = "",
-
-	-- Step 89: Hyjal Silphium
-	-- {area:16868} Mourning's Rest · {npc:244512} Ortak Lomgok · {area:16848} Elderwild
-	-- plural, as words: Death Wailers = {npc:249226} Death Wailer
-	["North-east up the slope from the veteran, north of {area:16868}: {npc:244512}'s silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to {area:16848}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "",
 
 	-- Step 90: Elderwild
 	["West to the Alliance outpost."] = "",
@@ -580,8 +580,9 @@ return {
 
 	-- Step 127: Deadwood Den
 	["Deadwood Den"] = "",
-	-- {npc:244425} Barkskin Matriarch · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
-	["North-west into Deadwood Den to the caged {npc:244425}: take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	-- {npc:244425} Barkskin Matriarch · {area:17145} Cradle of Tranquility · {area:17144} Malorne's Retreat · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
+	["The caged {npc:244425} is inside Deadwood Den, deep under the {area:17145}: go in at its mouth at the north end of {area:17144} and follow the tunnel north-east to her. Take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	["the mouth of Deadwood Den"] = "",
 	-- {item:272936} Deadwood Key · {npc:259874} Deadwood Warden
 	["{item:272936}, from {npc:259874}"] = "",
 	-- {npc:244425} Barkskin Matriarch

@@ -115,7 +115,7 @@ function GE.Model(info)
 	local G, E = ns.Guides, Engine()
 	local g = info and info.guideId and G and G.Get(info.guideId)
 	if not g then return nil end
-	local m = { id = g.id, label = UI.GuideLabel(g) }
+	local m = { id = g.id, label = UI.GuideLabel(g), external = UI.ExternalPack and UI.ExternalPack(g) or nil }
 	local choice = info.choose and E and E.GetRouteChoice and E.GetRouteChoice(g.id)
 	if choice and #choice.options >= 2 then
 		m.choose = true
@@ -124,6 +124,7 @@ function GE.Model(info)
 		if nextGuide then
 			m.next = nextGuide
 			m.nextLabel = UI.GuideLabel(nextGuide)
+			m.nextExternal = UI.ExternalPack and UI.ExternalPack(nextGuide) or nil
 			m.standing = GE.Standing(nextGuide)
 		end
 	end
@@ -263,9 +264,13 @@ local function layout(m)
 	local y = headH + PAD
 	F.Standing:Hide()
 	if m.next then
-		F.Text:SetText(format(L["Next: %s"], "|c" .. Theme.Hex("text") .. m.nextLabel .. "|r"))
+		local text = format(L["Next: %s"], "|c" .. Theme.Hex("text") .. m.nextLabel .. "|r")
+		if m.nextExternal then text = text .. "\n|c" .. Theme.Hex("textMuted") .. m.nextExternal.line .. "|r" end
+		F.Text:SetText(text)
 	else
-		F.Text:SetText(m.choose and L["Pick where you want to level next."] or L["Nice work. Pick your next guide to keep going."])
+		local text = m.choose and L["Pick where you want to level next."] or L["Nice work. Pick your next guide to keep going."]
+		if m.external then text = text .. "\n|c" .. Theme.Hex("textMuted") .. m.external.line .. "|r" end
+		F.Text:SetText(text)
 	end
 	F.Text:ClearAllPoints()
 	F.Text:SetPoint("TOP", F, "TOP", 0, -y)

@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "먹스가 {item:21938}을(를) 받은 뒤 이미 가진 {item:21939}을(를) 요구하고 {item:22115}을(를) 줍니다. 계시기는 끝까지 간직하세요. {npc:16016}과(와) {npc:16033}을(를) 볼 수 있는 유일한 방법입니다.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel
-	["{quest:84163} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84163}에는 {item:16723}({area:2279} 몹의 희귀 드롭 또는 경매장)과 {item:16724}({area:2279}의 {npc:10808}, 약 13%, 또는 경매장)이(가) 필요합니다.",
+	-- {quest:84163} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel
-	["{quest:84171} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84171}에는 {item:16723}({area:2279} 몹의 희귀 드롭 또는 경매장)과 {item:16724}({area:2279}의 {npc:10808}, 약 13%, 또는 경매장)이(가) 필요합니다.",
+	-- {quest:84171} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -269,4 +271,6 @@ return {
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032}이(가) {item:21986}을(를) 완성합니다. {area:1584}의 법의 심판장에 심으세요.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033}의 유령은 {area:254} 안쪽 높은 곳, {area:1583} 차원문 앞 바위턱에 서 있습니다. 그곳에서 유령 감지기를 사용하세요. {quest:8961}에는 {item:21987}({area:1584}의 {npc:9017}), {item:21988}(검은바위 첨탑 상층의 {npc:9816}), {item:21989}({zone:1451}의 {npc:15206}), {faction:529}의 {item:22014}이(가) 필요합니다.",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: 최고는 마지막에",
+	-- ["{quest:84163} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84163}에는 {item:16723}({area:2279} 몹의 희귀 드롭 또는 경매장)과 {item:16724}({area:2279}의 {npc:10808}, 약 13%, 또는 경매장)이(가) 필요합니다.",
+	-- ["{quest:84171} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84171}에는 {item:16723}({area:2279} 몹의 희귀 드롭 또는 경매장)과 {item:16724}({area:2279}의 {npc:10808}, 약 13%, 또는 경매장)이(가) 필요합니다.",
 }

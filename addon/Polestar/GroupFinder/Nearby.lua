@@ -55,10 +55,38 @@ end
 -- The demo: every step may open the panel again.
 function Nearby.Reset() wipe(opened) end
 
-ns.On("POLESTAR", function()
+-- The look runs every EVERY seconds only while the finder and its openNear option are on. Whatever can change
+-- that (the option, the finder's switch, a profile switched, a reset, the interface mode) calls Nearby.Sync, which
+-- starts or stops the chain; a stopped chain's pending tick ends at once (gen), and a start while one runs changes
+-- nothing.
+local gen, running, started = 0, false, false
+
+function Nearby.Sync()
+	if not started then return end
+	local on = (ns.Get("enabled") and ns.Get("openNear")) and true or false
+	if on == running then return end
+	running = on
+	gen = gen + 1
+	if not on then return end
+	local mine = gen
 	local function tick()
+		if mine ~= gen then return end
 		pcall(Nearby.Check)
 		ns.After(EVERY, tick)
 	end
 	ns.After(EVERY, tick)
+end
+
+ns.On("POLESTAR", function()
+	started = true
+	Nearby.Sync()
+end)
+
+-- The settings that decide it: the two keys, ui.mode (Lite mode turns the finder off), a whole section put
+-- back (a path of "groupFinder" or "ui") and every profile switch or reset ("" or nil).
+ns.P.On("SETTING_CHANGED", function(path)
+	if path == nil or path == "" or path == "groupFinder" or path == "ui" or path == "ui.mode"
+		or path == "groupFinder.enabled" or path == "groupFinder.openNear" then
+		Nearby.Sync()
+	end
 end)
