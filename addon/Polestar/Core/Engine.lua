@@ -3871,17 +3871,59 @@ local function pickFor(goal)
 		return cost[a] + extra[a] + order[a] < cost[b] + extra[b] + order[b]
 	end
 	table.sort(list, better)
+	local altTrip
 	if here and not rough then
+		local nav = ns.Nav
+		local usedHearth, noHearth, hasHearth
 		for k = 1, math.min(Own.PLANNED, #list) do
 			local c = list[k]
 			-- From where the player stands: flights, boats, zeppelins, portals, the Hearthstone; kept for the next step that
 			-- ranks the same places. A water to its best stand (Own.standFor), an area to the way in Guide me takes
 			-- (Own.areaWay): the point the arrow leads to, so its minutes and its Guide me agree.
-			local s
-			if c.stands then s = ns.TravelCost(nil, Own.standFor(c, true) or c)
-			elseif areaGoal and hc then s = select(5, Own.areaWay(goal, c, hc, hx, hy))
-			else s = ns.TravelCost(nil, c, true) end
-			if s then cost[c] = s end
+			local s, target, coarse
+			if c.stands then
+				target, coarse = Own.standFor(c, true) or c, false
+				s = ns.TravelCost(nil, target)
+			elseif areaGoal and hc then
+				s = select(5, Own.areaWay(goal, c, hc, hx, hy))
+			else
+				target, coarse = c, true
+				s = ns.TravelCost(nil, target, coarse)
+			end
+			if s then
+				cost[c] = s
+				if target and nav and nav.EstimateUsesHearth and nav.EstimateUsesHearth(target, coarse) then
+					hasHearth = true
+					usedHearth = usedHearth or {}
+					usedHearth[c] = true
+					noHearth = noHearth or {}
+					noHearth[c] = ns.TravelCost(nil, target, coarse, true) or s
+				end
+			end
+		end
+		if hasHearth then
+			local _, margin, minTrip = Own.hearthCost()
+			local bestNoTier, bestNoCost
+			for k = 1, math.min(Own.PLANNED, #list) do
+				local c = list[k]
+				local total = ((noHearth and noHearth[c]) or cost[c]) + extra[c]
+				local t = tier[c]
+				if not bestNoTier or t < bestNoTier or (t == bestNoTier and total < bestNoCost) then
+					bestNoTier, bestNoCost = t, total
+				end
+			end
+			for c in pairs(usedHearth) do
+				if tier[c] == bestNoTier then
+					local alt = bestNoCost - extra[c]
+					local saved = bestNoCost - (cost[c] + extra[c])
+					if alt < minTrip or saved < margin then
+						cost[c] = noHearth[c]
+					elseif alt < noHearth[c] then
+						altTrip = altTrip or {}
+						altTrip[c] = alt
+					end
+				end
+			end
 		end
 		table.sort(list, better)
 	end
@@ -3928,7 +3970,7 @@ local function pickFor(goal)
 		end
 	end
 	if areaGoal then Own.areaLead[goal] = why == "here" and lead and on or nil end
-	p = { list = list, i = #list > 0 and 1 or 0, gen = contextGen, angler = angler, rank = areaGoal and rank or nil, tier = tier, safeFrom = safeFrom, safeMap = safeMap, skillFrom = skillFrom, cost = cost, extra = extra, best = best1, rough = rough or nil }
+	p = { list = list, i = #list > 0 and 1 or 0, gen = contextGen, angler = angler, rank = areaGoal and rank or nil, tier = tier, safeFrom = safeFrom, safeMap = safeMap, skillFrom = skillFrom, cost = cost, extra = extra, altTrip = altTrip, best = best1, rough = rough or nil }
 	if not rough and here and C.GetPlayerWorldPosition then p.pc, p.px, p.py = C.GetPlayerWorldPosition() end
 	picks[goal] = p
 	if areaGoal then Own.applyArea(goal, list[p.i]) end
@@ -5142,6 +5184,15 @@ local function posOf(goal)
 	end
 	if s then return goal.map, s.x, s.y, goal.f, s.r, s.z or (s.x == goal.x and s.y == goal.y and goal.z) or nil end
 	return goal.map, goal.x, goal.y, goal.f, nil, goal.z
+end
+
+local function altTripOf(goal)
+	local shop = Own.recipeVendor(goal)
+	if shop then return altTripOf(shop) end
+	if not goal.candidates then return nil end
+	local pk = picks[goal]
+	local c = pk and pk.list[pk.i]
+	return c and pk.altTrip and pk.altTrip[c] or nil
 end
 
 -- One of the goal's candidates, and, for a candidate that names the classes
@@ -9192,6 +9243,7 @@ local function waypointOf(g, goal, at, s, held)
 			or walk and (Own.rides() and L["Ride to %s"] or L["Walk to %s"]):format(subject) or (goalText(goal, verb, subject, detail, kind)),
 		stepIndex = s, goalIndex = g, kind = goal.t, quest = goal.quest,
 		r = goal.r or DEFAULT_RADIUS, area = area,
+		altTrip = (not at and not taken and altTripOf(goal)) or nil,
 		placeGoal = (at ~= nil or (goal.t == "goto" and goal.area ~= nil)) or nil,
 		search = area and (goal.spread or exact) or nil,
 		spots = many and goal.spots or nil, spot = many and Spots.index(goal) or nil, exact = many and exact or nil,
@@ -9833,7 +9885,7 @@ local function sameWaypoint(a, b)
 		and a.x == b.x and a.y == b.y and a.f == b.f
 		and a.label == b.label and a.kind == b.kind and a.r == b.r
 		and a.z == b.z and a.area == b.area and a.search == b.search and a.placeGoal == b.placeGoal
-		and a.travel == b.travel and a.keepHearth == b.keepHearth and a.via == b.via and a.rest == b.rest
+		and a.travel == b.travel and a.keepHearth == b.keepHearth and a.altTrip == b.altTrip and a.via == b.via and a.rest == b.rest
 		and a.escort == b.escort and a.warning == b.warning
 end
 
