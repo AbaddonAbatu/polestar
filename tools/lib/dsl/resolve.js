@@ -13,6 +13,7 @@ const SPAWN_CHECK_YARDS = 50;
 const FIND_ID_HINT = 'find the id with `polestar find <name>`, or give its name in quotes';
 
 const { buildCandidates } = require('./candidates');
+const { outsideTowns } = require('./towns');
 const { farmSpots } = require('./farmspots');
 const { applicable, raceSides, characterKeys, whoLabel } = require('./conditions');
 const { objectiveLabel } = require('./data');
@@ -89,12 +90,16 @@ function nameOf(data, kind, id) {
 	return e && e.name ? String(e.name) : null;
 }
 
-// Distance between two points on one map: yards when the map's size is
-// known, else map percent.
-function distance(data, map, ax, ay, bx, by) {
-	const size = data.mapSize(map);
-	const dx = (ax - bx) * (size ? size.w / 100 : 1);
-	const dy = (ay - by) * (size ? size.h / 100 : 1);
+// A live pin can be on a map whose Era bounds have a different size and origin.
+function bounds(data, map, f) {
+	return (f !== 'e' && data.mapFrames.forever?.[map]) || data.frame(map);
+}
+
+function distance(data, map, f, ax, ay, bx, by) {
+	const frame = bounds(data, map, f);
+	const { sx, sy } = frame ? scaleOf(frame) : { sx: 1, sy: 1 };
+	const dx = (ax - bx) * sx;
+	const dy = (ay - by) * sy;
 	return Math.sqrt(dx * dx + dy * dy);
 }
 
@@ -136,7 +141,7 @@ function pickSpawn(data, candidates, zoneMap, prev, opts = {}) {
 			let best = null;
 			for (const { cand, s } of on) {
 				for (const p of s.pts) {
-					const d = distance(data, m, p[0], p[1], prev.x, prev.y);
+					const d = distance(data, m, s.f, p[0], p[1], prev.x, prev.y);
 					if (!best || d < best.d) best = { d, cand, x: p[0], y: p[1], f: s.f };
 				}
 			}
@@ -183,9 +188,11 @@ function onMap(data, all, map, sides, rares = false, qlvl) {
 		on = on.filter((o) => split.normal.includes(o.cand));
 	}
 	const level = levelSplit(data, on.map((o) => o.cand), qlvl);
-	if (level) on = on.filter((o) => level.near.includes(o.cand));
+	if (level) on = on.filter((o) => !level.above.includes(o.cand));
 	if (on.some((o) => typeof o.cand.chance === 'number')) {
-		const best = Math.max(...on.map(chanceOf));
+		// An isolated pet or named mob can drop every time (#7089).
+		const common = on.filter((o) => o.cand.kind === 'npc' && o.s.pts.length + o.s.more.length > (chanceOf(o) === 100 ? 3 : 1) && chanceOf(o) >= COMMON_SOURCE_BAR);
+		const best = Math.max(...(common.length ? common : on).map(chanceOf));
 		const likely = on.filter((o) => chanceOf(o) >= best / 2 && (chanceOf(o) >= 1 || best < 1));
 		if (likely.length) on = likely;
 	}
@@ -241,7 +248,7 @@ function spotNpcs(data, goal, sources, map, f, linked) {
 	const at = spots.map((spot) => {
 		const here = [];
 		mobs.forEach((m, i) => {
-			const n = m.pts.filter((p) => distance(data, map, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length;
+			const n = m.pts.filter((p) => distance(data, map, f, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length;
 			if (n > 0) here.push([i, n]);
 		});
 		return here.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
@@ -250,11 +257,11 @@ function spotNpcs(data, goal, sources, map, f, linked) {
 	const links = mobs.map((m) => !linked || linked.some((s) => s && s.kind === 'npc' && s.id === m.id));
 	const pts = mobs.flatMap((m) => m.pts);
 	const owners = mobs.flatMap((m, i) => m.pts.map(() => i));
-	const areas = spawnAreas(pts, data.frame(map));
+	const areas = spawnAreas(pts, bounds(data, map, f));
 	const expanded = spots.map((spot, si) => {
 		const counts = mobs.map(() => 0);
 		for (const area of areas) {
-			if (!area.some((p) => distance(data, map, pts[p][0], pts[p][1], spot.x, spot.y) <= spot.r + 1)) continue;
+			if (!area.some((p) => distance(data, map, f, pts[p][0], pts[p][1], spot.x, spot.y) <= spot.r + 1)) continue;
 			for (const p of area) counts[owners[p]]++;
 		}
 		const localIds = new Set(at[si].map(([i]) => i));
@@ -308,7 +315,7 @@ function loopNpcs(data, goal, drops, map, f) {
 	const likely = mobsOf(drops.likely);
 	const every = mobsOf(drops.all);
 	const at = (mobs, spot) => mobs
-		.map((m) => ({ m, n: m.pts.filter((p) => distance(data, map, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length }))
+		.map((m) => ({ m, n: m.pts.filter((p) => distance(data, map, f, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length }))
 		.filter((x) => x.n > 0)
 		.sort((a, b) => b.n - a.n)
 		.map((x) => x.m);
@@ -317,9 +324,15 @@ function loopNpcs(data, goal, drops, map, f) {
 		return own.length ? own : at(every, spot);
 	});
 	const list = [];
-	for (const here of per) for (const m of here) if (!list.some((n) => n.npc === m.id)) list.push({ npc: m.id, npcName: m.name });
+	const ids = [];
+	// Empty route stops inherit only route targets. Append alternatives in spot order.
+	for (const alt of [false, true]) {
+		const rows = per.filter((_, i) => !!spots[i].alt === alt);
+		for (const here of rows) for (const m of here) if (!list.some((n) => n.npc === m.id)) list.push({ npc: m.id, npcName: m.name });
+		if (!alt && !list.length) list.push(...(goal.fromNpcs || []));
+		for (const here of rows) ids.push(!alt && !here.length ? list.map((n) => n.npc) : here.map((m) => m.id));
+	}
 	if (!list.length) return;
-	const ids = per.map((here) => (here.length ? here.map((m) => m.id) : list.map((n) => n.npc)));
 	delete goal.fromNpcsAt;
 	if (list.length <= MAX_SOURCE_NPCS && ids.every((l) => l.length === list.length)) {
 		goal.fromNpcs = list.slice(0, MAX_SOURCE_NPCS);
@@ -394,7 +407,7 @@ function pointSources(data, sources, map, f, x, y, near) {
 	const out = [];
 	for (const src of sources) {
 		let d = Infinity;
-		for (const p of spawnPointsOf(data, [src], map, f)) d = Math.min(d, distance(data, map, p[0], p[1], x, y));
+		for (const p of spawnPointsOf(data, [src], map, f)) d = Math.min(d, distance(data, map, f, p[0], p[1], x, y));
 		if (d <= near) out.push({ src, d });
 	}
 	out.sort((a, b) => a.d - b.d);
@@ -578,9 +591,9 @@ function extent90(pts, frame) {
 
 // Up to `cap` clusters spread evenly: start from the one nearest (x, y), then
 // repeatedly the one farthest from every pick (ties: more spawns, then position).
-function evenly(data, map, clusters, cap, x, y) {
+function evenly(data, map, f, clusters, cap, x, y) {
 	if (clusters.length <= cap) return clusters.slice();
-	const dist = (a, b) => distance(data, map, a.x, a.y, b.x, b.y);
+	const dist = (a, b) => distance(data, map, f, a.x, a.y, b.x, b.y);
 	const here = { x, y };
 	const tie = (a, b) => b.n - a.n || a.x - b.x || a.y - b.y;
 	const rest = clusters.slice().sort((a, b) => dist(a, here) - dist(b, here) || tie(a, b));
@@ -600,14 +613,14 @@ function evenly(data, map, clusters, cap, x, y) {
 }
 
 // The spots as a walk from (x, y): each next one the nearest left.
-function walk(data, map, spots, x, y) {
+function walk(data, map, f, spots, x, y) {
 	const left = spots.slice();
 	const out = [];
 	let at = { x, y };
 	while (left.length) {
 		let bi = 0;
 		for (let i = 1; i < left.length; i++) {
-			const d = distance(data, map, left[i].x, left[i].y, at.x, at.y) - distance(data, map, left[bi].x, left[bi].y, at.x, at.y);
+			const d = distance(data, map, f, left[i].x, left[i].y, at.x, at.y) - distance(data, map, f, left[bi].x, left[bi].y, at.x, at.y);
 			if (d < 0 || (d === 0 && (left[i].n > left[bi].n || (left[i].n === left[bi].n && (left[i].x - left[bi].x || left[i].y - left[bi].y) < 0)))) bi = i;
 		}
 		at = left.splice(bi, 1)[0];
@@ -661,7 +674,20 @@ function spawnPointsOf(data, sources, map, f) {
 	const pts = [];
 	for (const src of sources) {
 		for (const s of data.spawns(src.kind, src.id)) {
-			if (s.map === map && (s.f === 'e' ? 'e' : undefined) === f) pts.push(...s.pts, ...s.more);
+			if (s.map !== map) continue;
+			if ((s.f === 'e' ? 'e' : undefined) === f) {
+				pts.push(...s.pts, ...s.more);
+				continue;
+			}
+			const era = data.eraFrame(map);
+			const live = data.mapFrames.forever?.[map];
+			if (!era || !live || era.c !== live.c) continue;
+			const [src, dst] = s.f === 'e' ? [era, live] : [live, era];
+			const project = (n, a, b) => ((src[a] - dst[a]) * 100 + n * (src[b] - src[a])) / (dst[b] - dst[a]);
+			for (const [x, y] of [...s.pts, ...s.more]) {
+				const p = [project(x, 'left', 'right'), project(y, 'top', 'bottom')];
+				if (p.every(Number.isFinite)) pts.push(p);
+			}
 		}
 	}
 	return pts;
@@ -678,7 +704,7 @@ function gatherNode(data, src) {
 function spawnSpots(data, sources, map, f, x, y, elites = []) {
 	const pts = spawnPointsOf(data, sources, map, f);
 	if (pts.length < 2) return undefined;
-	const frame = data.frame(map);
+	const frame = bounds(data, map, f);
 	const spread = extent90(pts, frame) > SPREAD_YARDS;
 	let clusters;
 	if (pts.length <= SPOT_CAP) clusters = clusterPoints(pts, frame, { radius: SPOT_CLUSTER_YARDS, cap: Infinity, minRadius: SPOT_MIN_RADIUS });
@@ -717,14 +743,14 @@ function spawnSpots(data, sources, map, f, x, y, elites = []) {
 		}
 	}
 	const nearestFirst = (spots) => {
-		const d = new Map(spots.map((s) => [s, distance(data, map, s.x, s.y, x, y)]));
+		const d = new Map(spots.map((s) => [s, distance(data, map, f, s.x, s.y, x, y)]));
 		return spots.sort((a, b) => d.get(a) - d.get(b) || b.n - a.n || a.x - b.x || a.y - b.y);
 	};
 	// The clusters the arrow picks from first, then every other one as an alternative.
 	const withRest = (picked) => [...picked, ...nearestFirst(clusters.filter((c) => !picked.includes(c))).map((c) => ({ ...c, alt: true }))];
 	let spots;
-	if (pts.length <= SPOT_CAP) spots = withRest(spread ? walk(data, map, open, x, y) : nearestFirst(open.slice()));
-	else if (spread) spots = withRest(walk(data, map, evenly(data, map, open, SPREAD_CAP, x, y), x, y));
+	if (pts.length <= SPOT_CAP) spots = withRest(spread ? walk(data, map, f, open, x, y) : nearestFirst(open.slice()));
+	else if (spread) spots = withRest(walk(data, map, f, evenly(data, map, f, open, SPREAD_CAP, x, y), x, y));
 	else {
 		const camps = open.some((s) => s.n > 1) ? open.filter((s) => s.n > 1) : open;
 		spots = withRest(nearestFirst(camps.slice()).slice(0, SPOT_CAP));
@@ -745,13 +771,13 @@ function spawnSpots(data, sources, map, f, x, y, elites = []) {
 function handSpots(data, sources, map, f, x, y, near, altSources = sources) {
 	if (!data.mapSize(map)) return undefined;
 	const pts = spawnPointsOf(data, sources, map, f);
-	if (!pts.some((p) => distance(data, map, p[0], p[1], x, y) <= near)) return undefined;
+	if (!pts.some((p) => distance(data, map, f, p[0], p[1], x, y) <= near)) return undefined;
 	const sp = spawnSpots(data, sources, map, f, x, y);
 	if (!sp) return undefined;
 	const own = { x, y, r: SPOT_MIN_RADIUS, n: 0 };
 	const alts = [];
 	for (const s of sp.spots) {
-		const d = distance(data, map, s.x, s.y, x, y);
+		const d = distance(data, map, f, s.x, s.y, x, y);
 		if (d <= s.r + SPOT_MIN_RADIUS) {
 			own.r = Math.max(own.r, Math.ceil(d + s.r));
 			own.n += s.n;
@@ -760,7 +786,7 @@ function handSpots(data, sources, map, f, x, y, near, altSources = sources) {
 	if (altSources !== sources) {
 		const asp = altSources.length ? spawnSpots(data, altSources, map, f, x, y) : null;
 		for (const s of asp ? asp.spots : []) {
-			const d = distance(data, map, s.x, s.y, x, y);
+			const d = distance(data, map, f, s.x, s.y, x, y);
 			if (d > s.r + SPOT_MIN_RADIUS) alts.push({ x: s.x, y: s.y, r: s.r, n: s.n, alt: true, d });
 		}
 	}
@@ -786,6 +812,32 @@ function loopTarget(g) {
 // A step with none of those: the loop is where to look for someone who walks,
 // the NPC of its accept, turnin and talk goals (a quest giver on a patrol).
 const LOOP_NPC_VERBS = new Set(['accept', 'turnin', 'talk']);
+// A summoned target belongs to the event site. Its bait is a separate farm.
+function singleSite(data, goal) {
+	const mechanics = data.mechanics?.[goal.quest];
+	const collect = goal.t === 'collect';
+	if (collect && mechanics?.params?.some((p) => p.kind === 'summon-by-item' && p.item === goal.item)) return false;
+	const kinds = (mechanics?.kinds || []).map((k) => k.kind);
+	return kinds.includes('summon-by-item')
+		|| (kinds.includes('event-start') && !kinds.includes('object-click') && !kinds.includes('use-item-on-mob'))
+		|| (collect && (kinds.includes('vendor-buy') || kinds.includes('item-from-other-quest') || data.quest(goal.quest)?.sourceItem === goal.item));
+}
+
+// Reuse the field when possible. For a different map or frame, cluster in the circuit's frame.
+function loopField(data, goal, first) {
+	if (!goal._field) return [];
+	const { map, f } = first;
+	const { all, sides, rares, level } = goal._field;
+	let { sources } = goal._field;
+	if (goal.map !== map) {
+		const rows = all.map((cand) => ({ cand, spawns: data.spawns(cand.kind, cand.id) }));
+		sources = onMap(data, rows, map, goal.t === 'collect' ? sides : undefined, rares, level).on.map((o) => o.cand);
+		if (goal._drops) goal._drops.likely = sources;
+	} else if (goal.f === f && goal.spots) return goal.spots;
+	return spawnSpots(data, sources, map, f, first.x, first.y)?.spots
+		|| spawnPointsOf(data, sources, map, f).map(([x, y]) => ({ x: round2(x), y: round2(y), r: SPOT_MIN_RADIUS, n: 1 }));
+}
+
 function applyLoop(step, s, data, err) {
 	const ln = s.loop;
 	const gotos = step.goals.filter((g) => g.t === 'goto');
@@ -802,17 +854,28 @@ function applyLoop(step, s, data, err) {
 		return err(ln, '`loop` needs an unpinned kill, collect, interact, skill or `use … quest Q.O` goal, or with none of those an accept, turnin or talk', 'a goal placed with `@x,y` keeps its point; drop `loop` to walk the gotos as a path');
 	}
 	for (const goal of targets) {
+		const field = loopField(data, goal, first);
 		goal.map = first.map;
 		goal.x = first.x;
 		goal.y = first.y;
 		if (first.f) goal.f = first.f;
 		else delete goal.f;
 		goal.spots = gotos.map((g) => ({ x: g.x, y: g.y, r: g.r !== undefined ? g.r : LOOP_RADIUS }));
+		// Count safe spawns under the route before testing whether a town is the only site.
+		const all = goal.spots.concat(field.map(({ x, y, r, n }) => ({ x, y, r, n, alt: true })));
+		const kept = outsideTowns(all, bounds(data, first.map, first.f), goal._field?.sides);
+		goal.spots = kept.filter((s) => !s.alt || !goal.spots.some((p) => distance(data, first.map, first.f, p.x, p.y, s.x, s.y) + s.r <= p.r));
 		goal.spread = true;
 		delete goal.z;
 		setIf(goal, 'z', goalHeight(data, goal));
 		for (const p of goal.spots) setIf(p, 'z', spotHeight(data, goal, p));
-		if (goal.t === 'collect' && goal._drops) loopNpcs(data, goal, goal._drops, first.map, first.f);
+		if (goal.t === 'collect' && goal._drops) {
+			if (goal._field) loopNpcs(data, goal, goal._drops, first.map, first.f);
+			else {
+				// A handover can also drop from a creature elsewhere (Cyrus's hoard).
+				for (const key of ['from', 'fromId', 'fromKind', 'fromRank', 'fromFaction', 'fromAlso', 'fromAlsoId', 'fromMore', 'fromNpcs']) delete goal[key];
+			}
+		}
 	}
 	step.goals = step.goals.filter((g) => g.t !== 'goto');
 }
@@ -2661,16 +2724,16 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 		if (!g.explicitCoords && picked.x !== undefined) {
 			const sp = spawnSpots(data, area ? picked.sources || [c] : [c], picked.map, picked.f, picked.x, picked.y, area ? picked.elites : undefined);
 			if (sp) {
-				// A grind keeps its mob's places the arrow picks, not the alternatives (other places it spawns, walked
-				// by hand for a quest target): any of the mob will do, and a grind's spots cost memory (#1392).
-				const kept = goal.grind !== undefined ? sp.spots.filter((s) => !s.alt) : sp.spots;
-				goal.spots = kept.length ? kept : sp.spots;
+				goal.spots = sp.spots;
 				if (sp.spread && area) goal.spread = true;
 				if (sp.at) {
 					goal.x = sp.at.x;
 					goal.y = sp.at.y;
 				}
 			}
+			if (ctx.loop && area && !singleSite(data, goal)) {
+				hidden(goal, '_field', { sources: picked.sources || [c], all: candidates, sides: ctx.sides, rares: passRares, level: dropLevel });
+			} else if (area && goal.spots) goal.spots = outsideTowns(goal.spots, bounds(data, goal.map, goal.f), ctx.sides);
 			// An authored `npc` already names the one creature to target.
 			if (v === 'collect' && goal.npc === undefined) {
 				setIf(goal, 'fromNpcs', sourceNpcs(data, c, picked.sources));
@@ -2690,22 +2753,25 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			// the droppers that spawn at the author's point, with every place
 			// they spawn; not the other droppers, whose places the author chose
 			// against (the Savannah Lion Hide's Matriarchs by Ratchet, #273).
-			// With known odds (the release data) the point's own spot stays as it
-			// was, and the alternatives are still only the other places of the
-			// droppers at the point.
 			const unknownOdds = area && candidates.length > 0 && candidates.every((s) => s.chance === 0);
 			const known = area ? candidates.filter((s) => s.chance === undefined || s.chance > 0 || unknownOdds || gatherNode(data, s)) : [c];
 			const all = known.map((cand) => ({ cand, spawns: data.spawns(cand.kind, cand.id) }));
 			let sources = onMap(data, all, goal.map, dropSides, passRares, dropLevel).on.map((o) => o.cand);
+			// A quest farm includes verified alternatives beyond the pin's local target radius.
+			const verified = all.filter(({ cand, spawns }) => cand.chance > 0 && spawns.some((s) => s.map === goal.map)).map((o) => o.cand);
+			const farm = v === 'collect' && goal.quest && verified.length > 1 && !singleSite(data, goal)
+				&& !data.item(goal.item)?.vendors?.length && !['dungeon', 'raid'].includes(groupOf(goal, null, ctx.sides, data)?.kind);
+			if (farm) sources = verified;
 			let altSources = sources;
-			if (area) {
+			if (area && !farm) {
 				const atPin = new Set(pointSources(data, sources, goal.map, goal.f, goal.x, goal.y, SPREAD_YARDS));
 				const pinned = sources.filter((s) => gatherNode(data, s) || atPin.has(s));
 				if (unknownOdds) sources = altSources = pinned;
 				else if (atPin.size && pinned.length < sources.length) altSources = pinned;
 			}
 			const near = !area ? SPAWN_CHECK_YARDS : sources.length && sources.every((s) => gatherNode(data, s)) ? Infinity : SPREAD_YARDS;
-			setIf(goal, 'spots', handSpots(data, sources, goal.map, goal.f, goal.x, goal.y, near, altSources));
+			setIf(goal, 'spots', handSpots(data, sources, goal.map, goal.f, goal.x, goal.y, farm ? Infinity : near, altSources));
+			if (area && goal.spots) goal.spots = outsideTowns(goal.spots, bounds(data, goal.map, goal.f), ctx.sides);
 			if (v === 'collect' && goal.npc === undefined) {
 				const own = pointSources(data, sources, goal.map, goal.f, goal.x, goal.y, near);
 				setIf(goal, 'fromNpcs', sourceNpcs(data, own[0], own));
@@ -2778,22 +2844,17 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 function checkNear(data, kinds, map, x, y, frame, ln, warn) {
 	let any = false;
 	let onMap = false;
-	let otherFrame = false;
 	for (const k of kinds) {
-		for (const s of data.spawns(k.kind, k.id)) {
-			any = true;
-			if (s.map !== map) continue;
-			if ((s.f === 'l' ? 'l' : 'e') !== frame) {
-				otherFrame = true;
-				continue;
-			}
-			onMap = true;
-			if (!data.mapSize(map)) return; // cannot measure yards on this map
-			for (const p of [...s.pts, ...s.more]) if (distance(data, map, p[0], p[1], x, y) <= SPAWN_CHECK_YARDS) return;
-		}
+		const rows = data.spawns(k.kind, k.id);
+		any ||= rows.length > 0;
+		onMap ||= rows.some((s) => s.map === map);
 	}
 	if (!any) return;
-	if (!onMap && otherFrame) return; // known spawns on this map are in the other frame: not comparable
+	if (onMap) {
+		const f = frame === 'e' ? 'e' : undefined;
+		const pts = spawnPointsOf(data, kinds, map, f);
+		if (!pts.length || !data.mapSize(map) || pts.some((p) => distance(data, map, f, p[0], p[1], x, y) <= SPAWN_CHECK_YARDS)) return;
+	}
 	const what = kinds.length === 1 ? `${kinds[0].kind} ${kinds[0].id}` : 'the target';
 	const look = kinds.length === 1 ? `\`polestar find ${kinds[0].id} --kind ${kinds[0].kind}\`` : '`polestar find <id>`';
 	const hint = `${look} prints a known spawn: check the coordinates against it, or keep them when the target stands elsewhere in Forever`;

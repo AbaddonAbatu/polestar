@@ -176,7 +176,7 @@ test('forever/40-50/shendralas.guide: the western pylon is repaired from its qui
 	assert.deepEqual(repair.spots.map(({ x, y }) => [x, y]), [[43.97, 35.59], [43.89, 35.64]], 'both repair targets are on the west face');
 	const crystal = steps.flatMap((s) => s.goals).find((g) => g.t === 'collect' && g.quest === 99257);
 	assert.equal(crystal.npc, 252711);
-	assert.deepEqual(crystal.spots.map(({ x, y }) => [x, y]), repair.spots.map(({ x, y }) => [x, y]), 'the heart uses the same west-side pulls');
+	assert.deepEqual(crystal.spots.filter((s) => !s.alt).map(({ x, y }) => [x, y]), repair.spots.map(({ x, y }) => [x, y]), 'the heart uses the same west-side pulls');
 	const tips = approach.note || '';
 	assert.match(tips, /one Decrepit Pylon Protector at a time/, 'the pull');
 	assert.match(tips, /Careful: stay off the pylon's east and north-east side/, 'the side to keep off');
@@ -184,7 +184,7 @@ test('forever/40-50/shendralas.guide: the western pylon is repaired from its qui
 	assert.match(tips, /Necrokhan/, 'names the Necrokhans');
 	const journalStep = steps.find((s) => s.goals.some(is('accept', 93644)));
 	const collect = journalStep.goals.find((g) => g.t === 'collect' && g.item === 260347);
-	assert.deepEqual(collect.spots.map(({ x, y }) => [x, y]), [[27.30, 23.95], [26.59, 27.52]]);
+	assert.deepEqual(collect.spots.filter((s) => !s.alt).map(({ x, y }) => [x, y]), [[27.30, 23.95], [26.59, 27.52]]);
 	assert.equal(collect.npc, 11559, 'target Outcasts, not Magram');
 	assert.match(journalStep.note, /Take it from the Outcast Necromancers and leave the Magram alone/, 'the journal keeps the Magram neutral');
 	const village = steps.find((s) => s.goals.some((g) => g.t === 'collect' && g.item === 255656)).note || '';

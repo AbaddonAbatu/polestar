@@ -19,7 +19,7 @@ const { loadAreas } = require('../data/areas');
 const { checkPinnedTables } = require('../data/pinned');
 
 const FILES = ['quests', 'npcs', 'objects', 'items', 'zones', 'map-frames', 'meta'];
-const OPTIONAL = ['professions', 'factions', 'trainers', 'races', 'travel', 'spawnz'];
+const OPTIONAL = ['professions', 'factions', 'trainers', 'races', 'travel', 'spawnz', 'mechanics'];
 
 // Classic skill lines (game facts), so `skill <Profession> <N>` resolves even
 // without professions.json. Riding (762) is Forever's one riding skill: the
@@ -104,6 +104,7 @@ class Data {
 		this.trainersRaw = raw.trainers || {};
 		this.races = raw.races || {};
 		this.travel = raw.travel || {};
+		this.mechanics = raw.mechanics?.quests || {};
 		// Spawn heights (spawnz.json, CMaNGOS classic-db): { npc, object } ->
 		// id -> [[instance map, x, y, z]], or null without the file (heights.js).
 		this.spawnz = raw.spawnz && typeof raw.spawnz === 'object' && !this.missing.includes('spawnz.json') ? raw.spawnz : null;
