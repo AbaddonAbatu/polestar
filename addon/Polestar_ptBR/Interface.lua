@@ -2450,6 +2450,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Aind
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "O Tomo Negro fica em uma mesa subindo as escadas atrás do Arquimago Arugal."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Mapa %d"
