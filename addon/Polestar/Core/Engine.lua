@@ -18865,10 +18865,13 @@ Own.HERE_INDEX_RETRY = 10 -- seconds before an index with goals of maps not know
 function Own.hereGoalsOn(c)
 	local idx = Own.hereIndex[guide]
 	if not idx or (idx.unplaced and GetTime() - idx.at >= Own.HERE_INDEX_RETRY) then
-		idx = { at = GetTime(), unplaced = false, by = {}, uses = {}, worked = {}, workAt = {} }
+		idx = { at = GetTime(), unplaced = false, by = {}, uses = {}, worked = {}, workAt = {}, gates = {} }
 		local verbs = Own.HERE_VERBS
 		for s, step in ipairs(guide.steps) do
 			for g, goal in ipairs(step.goals) do
+				if (goal.t == "rep" or goal.t == "skill") and blocks(goal) then
+					idx.gates[#idx.gates + 1] = { s = s, g = g }
+				end
 				if goal.t == "use" and goal.quest and goal.item then
 					local items = idx.uses[goal.quest]
 					if not items then
@@ -20257,6 +20260,7 @@ end
 function Own.hereBuild()
 	Own.hereDirty = false
 	Own.hereOwed = false
+	Own.hereRep, Own.hereSkill = false, false
 	local Q, X = ns.QuestDB, ns.Codex
 	Own.hereQdbLoaded = (Q and Q.IsLoaded and Q.IsLoaded()) and true or false
 	Own.hereCodexLoaded = (X and X.IsLoaded and X.IsLoaded()) and true or false
@@ -20404,6 +20408,9 @@ function Own.hereCollect(list, live, pc)
 		-- for an accept that passes the cheap checks), and the level they may
 		-- be: what rules most accepts out before the costly checks.
 		local takes, room = Own.hereTurnins, nil
+		-- Candidates are in route order. Check each required rank once, including
+		-- the live step, before offering a pickup beyond it (#7104).
+		local gates, nextGate = Own.hereIndex[guide].gates, 1
 		local level = player.level or 1
 		local topQ = level + Own.HERE_ABOVE
 		-- Quests an update passed behind the player (Engine.GetBehind): their
@@ -20433,6 +20440,17 @@ function Own.hereCollect(list, live, pc)
 				local on = C.IsOnQuest(q)
 				local take = not on and takes and goal.t == "accept" and (s > live or carried or fresh) and not goal.limit and not goal.optional and not goal.either
 					and (tonumber(goal.qlvl) or 0) <= topQ and (tonumber(goal.minLevel) or 0) <= level and not questDone(q) and not missingPre(goal)
+				while take and gates[nextGate] do
+					local gate = gates[nextGate]
+					local t, j = gate.s, gate.g
+					if t > s or (t == s and j >= g) then break end
+					local rank = steps[t].goals[j]
+					if t >= live and stepApplies(steps[t]) and not isSkipped(t) and goalApplies(rank) and not Own.goalSkipped(t, j) then
+						if rank.t == "rep" then Own.hereRep = true else Own.hereSkill = true end
+						if not goalDone(t, j, rank) then takes, take = false, false end
+					end
+					nextGate = nextGate + 1
+				end
 				if take then
 					if room == nil then room = Own.logRoom() >= 1 end
 					take = room
@@ -21458,6 +21476,10 @@ end
 -- settings, and a spell or recipe learned (a pick-up's step `when !knows`: a
 -- camp item closes its Camping 101, #4613).
 function Own.hereChanged() Own.hereDirty = true end
+-- A rank can unlock a pickup without moving the live step.
+for _, event in ipairs({ "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE" }) do
+	ns.RegisterEvent(event, function() if Own.hereRep then Own.hereDirty = true end end)
+end
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP" }) do
 	ns.RegisterEvent(event, Own.hereChanged)
 end
@@ -24476,6 +24498,7 @@ end
 -- own read skills changed rank or cap.
 for _, event in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL" }) do
 	ns.RegisterEvent(event, function()
+		if Own.hereSkill then Own.hereDirty = true end
 		Own.nonTickDirty = true
 		Own.requestTickUpdate("skill")
 	end)
