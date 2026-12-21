@@ -1441,11 +1441,14 @@ test('#3823 Cooking 1-300: the recipe is bought at its vendor, then used from th
 				stub.login(); stub.advance(0.5)
 				local E = Polestar.Engine
 				E.SetGuide("forever/professions/cooking")
+				local who = { faction = "Horde", race = "Troll", class = "WARLOCK" }
 				local function find(t, key, id)
 					for i, step in ipairs(E.GetGuide().steps) do
-						for j, g in ipairs(step.goals) do
-							if g.t == t and g[key] == id then
-								for _, v in ipairs(E.GetStepView(i).goals) do if v.index == j then return i, v end end
+						if not step.only or Polestar.Guides.Matches(step.only, who) then
+							for j, g in ipairs(step.goals) do
+								if g.t == t and g[key] == id then
+									for _, v in ipairs(E.GetStepView(i).goals) do if v.index == j then return i, v end end
+								end
 							end
 						end
 					end
