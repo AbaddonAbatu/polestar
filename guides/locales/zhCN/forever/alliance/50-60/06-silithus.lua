@@ -37,7 +37,7 @@ return {
 	-- {area:541} Marshal's Refuge
 	["Fly to {area:541}"] = "飞往{area:541}",
 	-- {area:2255} Everlook · {area:541} Marshal's Refuge · {zone:1449} Un'Goro Crater · {zone:1451} Silithus
-	["Fly straight from {area:2255} to {area:541} in {zone:1449}, the way into {zone:1451}."] = "",
+	["Fly straight from {area:2255} to {area:541} in {zone:1449}, the way into {zone:1451}."] = "从{area:2255}直飞{zone:1449}的{area:541}，从这里进入{zone:1451}。",
 	["Maethrya, the Alliance flight master"] = "麦瑟蕾亚，联盟飞行管理员",
 
 	-- Step 7: Fly to Marshal's Refuge

@@ -14,7 +14,7 @@ return {
 	-- {area:35} Booty Bay
 	["Fly to {area:35}"] = "飞往{area:35}",
 	-- {zone:2548} Riverglades · {area:340} Kargath · {area:35} Booty Bay · {npc:3945} Caravaneer Ruzzgot · {object:3202} Grom'gol
-	["Coming from the {zone:2548}: {area:340}'s flight master stands at the foot of the fortress. Fly to {area:35} first to clear carried hand-ins and start {npc:3945}'s chain before heading north to {object:3202}."] = "",
+	["Coming from the {zone:2548}: {area:340}'s flight master stands at the foot of the fortress. Fly to {area:35} first to clear carried hand-ins and start {npc:3945}'s chain before heading north to {object:3202}."] = "从{zone:2548}过来后，在要塞脚下找{area:340}的飞行管理员。先飞到{area:35}交掉手头的任务，接下{npc:3945}的任务链，再往北去{object:3202}。",
 	-- {area:340} Kargath
 	["{area:340} flight master"] = "{area:340}的飞行管理员",
 
@@ -28,11 +28,11 @@ return {
 
 	-- Step 4: Krazek: Dream Dust in the Swamp
 	-- {item:11176} Dream Dust · {zone:1435} Swamp of Sorrows · {npc:773} Krazek · {quest:1117} Rumors for Kravel
-	["Hand the {item:11176} from the {zone:1435} back to {npc:773} upstairs in the inn for {quest:1117}."] = "",
+	["Hand the {item:11176} from the {zone:1435} back to {npc:773} upstairs in the inn for {quest:1117}."] = "到旅店楼上，把从{zone:1435}带回的{item:11176}交给{npc:773}，接取“{quest:1117}”。",
 	-- {npc:773} Krazek
 	["{npc:773}, upstairs in the inn"] = "{npc:773}在旅店楼上",
 	-- {npc:773} Krazek · {quest:1117} Rumors for Kravel · {area:2240} Mirage Raceway
-	["{npc:773}: {quest:1117}, at the {area:2240} later in this guide"] = "",
+	["{npc:773}: {quest:1117}, at the {area:2240} later in this guide"] = "{npc:773}：“{quest:1117}”，稍后按这份指南去{area:2240}时做",
 
 	-- Step 5: Krazek: Rumors for Kravel
 	-- {npc:773} Krazek · {npc:4452} Kravel Koalbeard · {area:2240} Mirage Raceway
@@ -40,12 +40,12 @@ return {
 
 	-- Step 6: Whiskey Slim
 	-- {npc:2491} Whiskey Slim · {zone:1425} Hinterlands
-	["{npc:2491} stands inside the inn: his bottles wash up on the {zone:1425} coast later on the route."] = "",
+	["{npc:2491} stands inside the inn: his bottles wash up on the {zone:1425} coast later on the route."] = "{npc:2491}就在旅店里。稍后沿路线去{zone:1425}时，可以在海岸上找到他被冲上岸的酒瓶。",
 	-- {npc:2491} Whiskey Slim
 	["{npc:2491}, in the inn"] = "{npc:2491}，在旅店里",
 
 	-- Step 7: "Sea Wolf" MacKinley
-	["\"Sea Wolf\" MacKinley"] = "",
+	["\"Sea Wolf\" MacKinley"] = "“海狼”马克基雷",
 	-- {quest:2872} Stoley's Debt · {npc:7881} Stoley · {zone:1446} Tanaris
 	["MacKinley, on the top floor: {quest:2872}, for {npc:7881} in {zone:1446} on this guide"] = "在顶楼找马克基雷接{quest:2872}，按本指南去{zone:1446}时交给{npc:7881}",
 
@@ -74,7 +74,7 @@ return {
 
 	-- Step 13: Caravaneer Ruzzgot: We've Been Robbed!
 	-- {npc:3945} Caravaneer Ruzzgot
-	["{npc:3945}: catch-up if 95322 was handed in earlier"] = "",
+	["{npc:3945}: catch-up if 95322 was handed in earlier"] = "{npc:3945}：如果之前已交还任务95322，就在这里补接后续",
 
 	-- Step 14: Fly to Grom'gol
 	-- {object:3202} Grom'gol
@@ -90,22 +90,20 @@ return {
 	-- Step 16: Lake Nazferiti: The Big Payback
 	-- {area:37} Lake Nazferiti · {object:630887} Venture Co. Ledger (no name in this language: may be words) · {item:268810} Ruzzgot's Shipment
 	-- plural, as words: Venture Co. Agents = {npc:260429} Venture Co. Agent
-	-- was: ["Ride north-east from {object:3202} to the Venture Co. camp by {area:37}: check the {object:630887} and kill Venture Co. Agents (39) until {item:268810} drops."] = "从{object:3202}向东北前往{area:37}边的风险投资公司营地。先查看风险投资公司账目，再击杀风险投资公司密探（39级），直到拿到{item:268810}。"
-	["Ride east to the Venture Co. camp by {area:37}: check the {object:630887} and kill Venture Co. Agents (39) until {item:268810} drops."] = "",
+	["Ride east to the Venture Co. camp by {area:37}: check the {object:630887} and kill Venture Co. Agents (39) until {item:268810} drops."] = "向东骑到{area:37}旁的风险投资公司营地，查看{object:630887}，击杀风险投资公司密探（39级），直到拿到{item:268810}。",
 	-- {item:268810} Ruzzgot's Shipment
 	-- plural, as words: Venture Co. Agents = {npc:260429} Venture Co. Agent
 	["{item:268810}, from Venture Co. Agents"] = "击杀风险投资公司密探，拾取{item:268810}",
 
 	-- Step 17: Grom'gol Base Camp: Bloodscalp Clan Heads
 	-- {object:3202} Grom'gol · {npc:1061} Gan'zulah · {npc:1062} Nezzliok the Dire · {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
-	-- was: ["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside Nimboya. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "返回{object:3202}，把{npc:1061}和{npc:1062}的头颅放进尼姆布亚旁边的{object:2076}。后续任务“{npc:1061}”要对付安纳希克（45级），留到下次回荆棘谷再做。"
-	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "",
+	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "回到{object:3202}，把{npc:1061}和{npc:1062}的头颅放进{npc:2497}旁的{object:2076}。“{npc:1061}”这个任务要对付安纳希克（45级），留到下次来荆棘谷时再做。",
 	-- {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
 	["the {object:2076}, beside {npc:2497}"] = "{object:2076}，在{npc:2497}旁边",
 
 	-- Step 18: Nimboya: Grim Message
 	-- {npc:2497} Nimboya · {quest:2932} Grim Message · {zone:1425} Hinterlands
-	["Take {npc:2497}'s {quest:2932} now for the {zone:1425} later on the route."] = "",
+	["Take {npc:2497}'s {quest:2932} now for the {zone:1425} later on the route."] = "现在就找{npc:2497}接取“{quest:2932}”，留到稍后去{zone:1425}时做。",
 	-- {npc:2497} Nimboya · {quest:2932} Grim Message · {zone:1425} Hinterlands
 	["{npc:2497}: {quest:2932}, for the {zone:1425}, around level 48"] = "找{npc:2497}接{quest:2932}，留到去{zone:1425}时做，大约48级",
 
@@ -120,9 +118,9 @@ return {
 
 	-- Step 21: Zul'Mamwe: Skullsplitter Tusks and Split Bone Necklace
 	-- {quest:209} Skullsplitter Tusks · {quest:598} Split Bone Necklace
-	["Zul'Mamwe: {quest:209} and {quest:598}"] = "",
+	["Zul'Mamwe: {quest:209} and {quest:598}"] = "祖玛维废墟：{quest:209}和{quest:598}",
 	-- {quest:209} Skullsplitter Tusks · {quest:598} Split Bone Necklace
-	["If you passed Zul'Mamwe under level 39 on the earlier Stranglethorn visit, finish {quest:209} and {quest:598} among the Skullsplitters here."] = "",
+	["If you passed Zul'Mamwe under level 39 on the earlier Stranglethorn visit, finish {quest:209} and {quest:598} among the Skullsplitters here."] = "如果上次来荆棘谷经过祖玛维废墟时还不到39级，就在这里击杀劈颅巨魔，完成“{quest:209}”和“{quest:598}”。",
 
 	-- Step 22: Grom'gol Base Camp
 	-- {object:3202} Grom'gol
@@ -175,13 +173,13 @@ return {
 
 	-- Step 37: Caravaneer Ruzzgot: The Big Payback
 	-- {item:268810} Ruzzgot's Shipment · {npc:3945} Caravaneer Ruzzgot · {area:16727} Powderfuse Port · {area:75} Stonard
-	["Hand {item:268810} back to {npc:3945} and take his return errand for Friz in {area:16727} (40-50/05) before flying to {area:75}."] = "",
+	["Hand {item:268810} back to {npc:3945} and take his return errand for Friz in {area:16727} (40-50/05) before flying to {area:75}."] = "把{item:268810}交还给{npc:3945}，接下他让你回{area:16727}找弗里兹的任务（40-50/05），再飞往{area:75}。",
 	-- {quest:95327} All's Well That Ends Well · {npc:255897} Friz Frazzlespark · {area:16727} Powderfuse Port
 	["{quest:95327}, for {npc:255897} in {area:16727}"] = "接取“{quest:95327}”，交给{area:16727}的{npc:255897}",
 
 	-- Step 38: Caravaneer Ruzzgot: All's Well That Ends Well
 	-- {npc:3945} Caravaneer Ruzzgot
-	["{npc:3945}: catch-up if 95326 was handed in earlier"] = "",
+	["{npc:3945}: catch-up if 95326 was handed in earlier"] = "{npc:3945}：如果之前已交还任务95326，就在这里补接后续",
 
 	-- Step 39: Unfinished Wild Shore errands
 	-- {area:43} Wild Shore
@@ -260,12 +258,11 @@ return {
 
 	-- Step 59: Fly to Grom'gol
 	-- {area:75} Stonard · {area:117} Grom'gol Base Camp · {quest:573} Mok'thardin's Enchantment · {zone:1458} Undercity
-	-- was: ["From {area:75}'s flight master, fly west to {area:117} and take the {zone:1458} zeppelin (about six minutes faster than the four-hop flight north)."] = "在{area:75}找飞行管理员，向西飞到{area:117}，再转乘前往{zone:1458}的飞艇。这样比向北连飞4段快约6分钟。"
-	["From {area:75}'s flight master, fly west to {area:117} to hand in {quest:573} and take the {zone:1458} zeppelin (about six minutes faster than the four-hop flight north)."] = "",
+	["From {area:75}'s flight master, fly west to {area:117} to hand in {quest:573} and take the {zone:1458} zeppelin (about six minutes faster than the four-hop flight north)."] = "从{area:75}的飞行管理员处向西飞到{area:117}，交还“{quest:573}”，再坐飞艇去{zone:1458}。这比向北转飞4段航线快约6分钟。",
 
 	-- Step 60: Far Seer Mok'thardin
 	-- {quest:573} Mok'thardin's Enchantment · {object:3202} Grom'gol · {zone:1458} Undercity
-	["Hand {quest:573} in right inside {object:3202} before walking up to the {zone:1458} zeppelin tower."] = "",
+	["Hand {quest:573} in right inside {object:3202} before walking up to the {zone:1458} zeppelin tower."] = "一进{object:3202}就交还“{quest:573}”，再步行到通往{zone:1458}的飞艇塔。",
 
 	-- Step 61: Zeppelin to the Undercity
 	-- {zone:1458} Undercity
@@ -275,11 +272,11 @@ return {
 
 	-- Step 62: Genavie Callow
 	-- {npc:4486} Genavie Callow · {zone:1417} Arathi Highlands
-	["{npc:4486} stands right beside the bat handler: hand in the Dabyrie heads from {zone:1417}."] = "",
+	["{npc:4486} stands right beside the bat handler: hand in the Dabyrie heads from {zone:1417}."] = "{npc:4486}就在蝙蝠管理员旁边。把从{zone:1417}带回的达比雷一家的头颅交给他。",
 
 	-- Step 63: Mirelle Tremayne
 	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne
-	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819}."] = "",
+	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819}."] = "在{object:36070}把从{area:16723}带回的锻造书交给{npc:5819}。",
 
 	-- Step 64: Apothecary Zinge
 	-- {npc:2934} Keeper Bel'dugur
@@ -477,7 +474,7 @@ return {
 
 	-- Step 107: Steamwheedle Port
 	-- {npc:7847} Caliph Scorpidsting · {npc:7883} Andre Firebeard · {zone:1446} Tanaris · {zone:1444} Feralas · {zone:2652} Shen'dralas
-	["Ride north-east to the goblin harbour on the coast. {npc:7847}, {npc:7883} and Dunemaul Dues wait for the next {zone:1446} visit so they do not fill your quest log through {zone:1444} and {zone:2652}."] = "",
+	["Ride north-east to the goblin harbour on the coast. {npc:7847}, {npc:7883} and Dunemaul Dues wait for the next {zone:1446} visit so they do not fill your quest log through {zone:1444} and {zone:2652}."] = "向东北骑到海边的地精港口。{npc:7847}、{npc:7883}和“砂槌欠款”的任务留到下次来{zone:1446}时再接，免得在{zone:1444}和{zone:2652}做任务期间占满任务日志。",
 	-- {npc:7882} Security Chief Bilgewhizzle
 	["{npc:7882}, inside"] = "{npc:7882}：在屋内",
 	-- {npc:7881} Stoley
@@ -599,7 +596,7 @@ return {
 
 	-- Step 131: Camp Mojache
 	-- {npc:7854} Jangdor Swiftstrider · {area:1099} Camp Mojache
-	["{npc:7854}, inside (Improved Quality waits for your next {area:1099} stop right before the Rage Scar yetis)"] = "",
+	["{npc:7854}, inside (Improved Quality waits for your next {area:1099} stop right before the Rage Scar yetis)"] = "{npc:7854}在里面。“更高的品质”留到下次来{area:1099}、准备猎杀怒痕雪人之前再接",
 	-- {zone:1454} Orgrimmar · {zone:2652} Shen'dralas
 	["for {zone:1454}, after {zone:2652}"] = "留到{zone:1454}，在{zone:2652}之后",
 	-- {zone:2652} Shen'dralas · {area:1099} Camp Mojache · {zone:1443} Desolace · {zone:1454} Orgrimmar · {npc:4485} Belgrom Rockmaul · {npc:7311} Uthel'nay · {quest:7730} Zukk'ash Infestation · {quest:7731} Stinglasher

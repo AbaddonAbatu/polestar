@@ -6623,3 +6623,19 @@ fn a_walk_past_its_budget_points_straight_and_is_not_asked_again_for_a_minute() 
 	assert_eq!(out["at50"], 1, "nor after 50 s: {out}");
 	assert_eq!(out["at65"], 2, "asked again once the hold is over and the player has moved: {out}");
 }
+
+#[test]
+fn goldshire_a_heightless_retry_on_another_floor_only_prices_the_approach() {
+	let out = run(r#"
+		local x,y = -9417.70833,117.70833
+		nav.place(x,y)
+		N.walk.Probe(0,x,y,x,y,86.16292,function(d,_,_,line) emit({along=d,checked=line~=nil}) end,true,60.0489)
+		local job = fake.last()
+		job.callback(nil,"no safe walking route",job)
+		job = fake.last()
+		assert(job.to.z == nil)
+		job.walkChecked = true
+		job.callback({{x=x,y=y,z=60.0489},{x=x,y=y,z=59.991}},0,job)
+	"#);
+	assert_eq!(out, json!({"along":0,"checked":false}));
+}

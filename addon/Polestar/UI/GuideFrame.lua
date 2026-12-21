@@ -1936,6 +1936,12 @@ GF.Part(function(GF)
 		local function lineClick(self)
 			local key = self.psKey
 			W.HideTooltip(self)
+			if key == "browse" then
+				local g = self.psSearchGoal
+				local hint = UI.FinderLine(g)
+				if hint and not ns.Dungeons.Browse(self.psTarget, self.psWing, g.party and g.party.kind) then ns.Print(hint) end
+				return
+			end
 			if self.psDungeon then
 				UI.DungeonToast.GrindOpen(self.psDungeon.key)
 				return
@@ -1977,7 +1983,9 @@ GF.Part(function(GF)
 			local tips = {}
 			local d = self.psDungeon
 			local item = self.psOutItem
-			if d then
+			if self.psKey == "browse" then
+				tips[1] = UI.FinderLine(self.psSearchGoal)
+			elseif d then
 				local where = {}
 				local range = UI.LevelRange(d.minLevel, d.maxLevel)
 				if range then where[#where + 1] = string.format(L["Levels %s"], range) end
@@ -2627,7 +2635,7 @@ GF.Part(function(GF)
 			empty.Title:SetText(L["No guides installed"])
 			empty.Text:SetText(L["Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload."])
 		elseif kind == "noguide" then
-			local id = E and E.StartingGuide and E.StartingGuide() or (G and G.Suggest and G.Suggest())
+			local id = G and G.Suggest and G.Suggest() or (E and E.StartingGuide and E.StartingGuide())
 			local suggested = id and G.Get(id)
 			empty.Title:SetText(L["No guide open"])
 			if suggested then
@@ -2901,10 +2909,11 @@ GF.Part(function(GF)
 			end
 			nav.psMeta = UI.GuideMeta(guide)
 			nav.psExperimental = ns.Guides.IsExperimental and ns.Guides.IsExperimental(guide) or nil
+			nav.psExternal = UI.ExternalPack and UI.ExternalPack(guide) or nil
 		else
 			nav.Steps.Count:SetText("")
 			nav.Title:SetText(L["Polestar"])
-			nav.psMeta, nav.psExperimental = nil, nil
+			nav.psMeta, nav.psExperimental, nav.psExternal = nil, nil, nil
 		end
 		W.SetIconState(nav.Prev, false, guide ~= nil)
 		W.SetIconState(nav.Next, false, guide ~= nil and index ~= nil)
@@ -3409,13 +3418,14 @@ GF.Part(function(GF)
 	-- it. The dungeon line (key "dungeon") is a link: its chevron points on.
 	local function paintLine(l, key, icon, iconColor, text, list, title, open)
 		l.psKey, l.psGoals, l.psTitle, l.psDungeon = key, list, title, nil
+		l.psTarget, l.psWing, l.psSearchGoal = nil, nil, nil
 		l.psOut, l.psOutItem, l.psOutFix, l.psRoom, l.psInfo, l.psNear, l.psBack = nil, nil, nil, nil, nil, nil, nil
 		if l.Close then l.Close:Hide() end
 		l.Icon:SetTexture((icon == "check" or icon == "icon-dungeon" or icon == "skip" or icon == "cross") and Theme.Media(icon) or Theme.VerbIcon(icon))
 		W.Color(l.Icon, iconColor)
 		l.Text:SetText(text)
 		if l ~= fold.glow then W.Color(l.Text, "textDim") end
-		l.Chevron:SetTexture(Theme.Media(key == "dungeon" and "chevron-right" or open and "chevron-up" or "chevron-down"))
+		l.Chevron:SetTexture(Theme.Media((key == "dungeon" or key == "browse") and "chevron-right" or open and "chevron-up" or "chevron-down"))
 		l.Chevron:Show()
 		l.psK = nil
 		l:SetAlpha(1)
@@ -3504,6 +3514,14 @@ GF.Part(function(GF)
 			end
 		end
 		local miniFirst, miniAny
+		local function addLine(key, icon, iconColor, text, list, title, open)
+			m = m + 1
+			local l = cardLine(m)
+			paintLine(l, key, icon, iconColor, text, list, title, open)
+			area.n = area.n + 1
+			area.items[area.n], l.psAt = l, area.n
+			return l
+		end
 		local function addRow(goal, who, aside, rec)
 			if mini then
 				local open = miniObj and objective(goal)
@@ -3528,12 +3546,16 @@ GF.Part(function(GF)
 			local party = UI.GroupLine(goal)
 			local escort = UI.EscortLine(goal) ~= nil
 			local finder = UI.FinderLine(goal) ~= nil
+			local target, wing
+			if finder and not finderSaid and GF.live and not mini then
+				target, wing = ns.Dungeons.FinderTarget(goal, guide, step)
+			end
 			local raw = classHex and step and step.goals[goal.index]
 			local hex = raw and CC.Colours(raw) and classHex or nil
 			local reason = goal.unavailable and goal.quest or nil
 			-- The step's title only where its header folds into it (below).
 			if r.psRowInfo then r.psRowInfo.title = nil end
-			paintRow(r, goal, pop and true or false, sameFocus, isCurrent, party and partySaid[party], goal.quest and missingSaid[goal.quest], escort and escortSaid, who, aside, hex, finder and finderSaid, reason and reasonSaid[reason])
+			paintRow(r, goal, pop and true or false, sameFocus, isCurrent, party and partySaid[party], goal.quest and missingSaid[goal.quest], escort and escortSaid, who, aside, hex, finder and (finderSaid or target), reason and reasonSaid[reason])
 			if reason then reasonSaid[reason] = true end
 			if party then partySaid[party] = true end
 			if escort then escortSaid = true end
@@ -3553,14 +3575,14 @@ GF.Part(function(GF)
 			r:Show()
 			area.n = area.n + 1
 			area.items[area.n], r.psAt = r, area.n
-		end
-		local function addLine(key, icon, iconColor, text, list, title, open)
-			m = m + 1
-			local l = cardLine(m)
-			paintLine(l, key, icon, iconColor, text, list, title, open)
-			area.n = area.n + 1
-			area.items[area.n], l.psAt = l, area.n
-			return l
+			if target then
+				local name = goal.party and goal.party.name
+				local side = type(wing) == "string" and ns.Dungeons.WingLabel(wing)
+				if name and side then name = string.format(L["%s (%s)"], name, side) end
+				local label = name and string.format(L["Find a group for %s"], name) or L["Find a group in WoW"]
+				local l = addLine("browse", "icon-dungeon", "dungeon", label, nil, label)
+				l.psTarget, l.psWing, l.psSearchGoal = target, wing, goal
+			end
 		end
 		-- Under an open goal that grinds to a level, on the live window's current
 		-- step: why (#2634, Engine.GrindHint: "You're 30: the quests after this
@@ -4490,6 +4512,7 @@ GF.Part(function(GF)
 				lines[#lines + 1] = string.format(L["Step %s"], nav.psCountPlain)
 			end
 			if nav.psMeta and nav.psMeta ~= "" then lines[#lines + 1] = nav.psMeta end
+			if nav.psExternal then lines[#lines + 1] = nav.psExternal.line end
 			if nav.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
 			W.Tooltip(self, tooltipAnchor(), nav.Title:GetText() or "", lines)
 			GF.HoverIn()

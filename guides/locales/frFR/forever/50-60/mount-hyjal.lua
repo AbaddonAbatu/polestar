@@ -414,16 +414,16 @@ return {
 	-- {npc:260148} Scourge Reanimator
 	["A group choice below level 58: the {npc:260148} that answers the burnt bone pile is level 59-60. Grouping up is advised; alone, this guide comes back past the pile later."] = "Un choix de groupe en dessous du niveau 58 : le {npc:260148} qui répond au tas d'os brûlé est de niveau 59-60. Il est conseillé de se grouper ; seul, ce guide repasse devant le tas plus tard.",
 
-	-- Step 88: Eluneth and the veteran
+	-- Step 88: Hyjal Silphium
+	-- {npc:244512} Ortak Lomgok · {area:16868} Mourning's Rest · {npc:264089} Eluneth
+	-- plural, as words: Death Wailers = {npc:249226} Death Wailer
+	["Gather {npc:244512}'s silphium in the meadows up the slope north-east of {area:16868}, then ride south-west to {npc:264089}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "",
+
+	-- Step 89: Eluneth and the veteran
 	-- {npc:264089} Eluneth
 	["{npc:264089} and the veteran"] = "{npc:264089} et le vétéran",
 	-- {npc:264089} Eluneth · {npc:255009} Veteran of the Third War · {area:16868} Mourning's Rest
 	["Back to {npc:264089}, then the ghostly {npc:255009} on your way west. He doesn't keep to one spot: players have met him anywhere in {area:16868} from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line."] = "",
-
-	-- Step 89: Hyjal Silphium
-	-- {area:16868} Mourning's Rest · {npc:244512} Ortak Lomgok · {area:16848} Elderwild
-	-- plural, as words: Death Wailers = {npc:249226} Death Wailer
-	["North-east up the slope from the veteran, north of {area:16868}: {npc:244512}'s silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to {area:16848}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "Au nord-est, en montant la pente depuis le vétéran, au nord de {area:16868} : le silfium de {npc:244512} pousse dans les prairies là-bas, là où les joueurs de la Horde l'ont cueilli dans nos enregistrements. Puis allez vers l'ouest jusqu'à {area:16848}.\nAttention : les Pleureuses de la mort (61, élites rares) dérivent sur ces pentes : tenez-vous à l'écart d'eux.",
 
 	-- Step 90: Elderwild
 	["West to the Alliance outpost."] = "À l'ouest, vers l'avant-poste de l'Alliance.",
@@ -581,8 +581,9 @@ return {
 
 	-- Step 127: Deadwood Den
 	["Deadwood Den"] = "",
-	-- {npc:244425} Barkskin Matriarch · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
-	["North-west into Deadwood Den to the caged {npc:244425}: take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	-- {npc:244425} Barkskin Matriarch · {area:17145} Cradle of Tranquility · {area:17144} Malorne's Retreat · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
+	["The caged {npc:244425} is inside Deadwood Den, deep under the {area:17145}: go in at its mouth at the north end of {area:17144} and follow the tunnel north-east to her. Take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	["the mouth of Deadwood Den"] = "",
 	-- {item:272936} Deadwood Key · {npc:259874} Deadwood Warden
 	["{item:272936}, from {npc:259874}"] = "",
 	-- {npc:244425} Barkskin Matriarch
@@ -794,6 +795,7 @@ return {
 	-- ["North into the shrub field: the {npc:248395} drop the leaves, and the Scarlet Dart Tubers grow in the open ground, most of them in the field's western half. The ruined ballista stands at the field's north-eastern edge: plant the last seed there. Keep clear of {quest:91923} and {npc:248709}, the field's elites."] = "Au nord, vers le champ d'arbustes : les {npc:248395} laissent tomber les feuilles, et les Tubercules-flèches écarlates poussent sur le sol dégagé, la plupart dans la moitié ouest du champ. La baliste en ruines se tient à la lisière nord-est du champ : plantez la dernière graine là. Restez à l'écart de {quest:91923} et de {npc:248709}, les élites du champ.",
 	-- ["North-east to {npc:263394}. Drain him first: use {npc:263406}'s eye on him, and only then fight him. Undrained, he and {npc:252457} are level 60 elites. {npc:267439}, an elite (level 61), walks this corner of {area:16866}: keep out of his way.\nCareful: Legion Hulks (60, rare elites) stomp through {area:16866}'s camps: give them room."] = "Au nord-est, vers {npc:263394}. Drainez-le d'abord : utilisez l'œil de {npc:263406} sur lui, et alors seulement combattez-le. Sans drainage, lui et {npc:252457} sont des élites de niveau 60. {npc:267439}, un élite (niveau 61), parcourt ce coin de {area:16866} : tenez-vous hors de son chemin.\nAttention : les Mastodontes de la Légion (60, élites rares) foulent le sol des camps de {area:16866} : laissez-leur de la place.",
 	-- ["North-east to {npc:267097}, in the corner of {area:16866} where {npc:263394} stands. His Felhound Spikes come from the Defiling Hounds, and in the first recording about one hound in ten had one: kill the hounds around him while you are here, and leave his quest if the twelve spikes are slow to come.\nCareful: Legion Hulks (60, rare elites) stomp through {area:16866}'s camps, and {npc:267439}, an elite (level 61), walks this corner: give them room."] = "Au nord-est, vers {npc:267097}, dans le coin de {area:16866} où se tient {npc:263394}. Ses Pointes de gangrechien proviennent des Molosses profanateurs, et dans le premier enregistrement un molosse sur dix en avait une environ : tuez les molosses autour de lui pendant que vous êtes ici, et abandonnez sa quête si les douze pointes tardent à arriver.\nAttention : les Mastodontes de la Légion (60, élites rares) foulent le sol des camps de {area:16866}, et {npc:267439}, un élite (niveau 61), parcourt ce coin : laissez-leur de la place.",
+	-- ["North-east up the slope from the veteran, north of {area:16868}: {npc:244512}'s silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to {area:16848}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "Au nord-est, en montant la pente depuis le vétéran, au nord de {area:16868} : le silfium de {npc:244512} pousse dans les prairies là-bas, là où les joueurs de la Horde l'ont cueilli dans nos enregistrements. Puis allez vers l'ouest jusqu'à {area:16848}.\nAttention : les Pleureuses de la mort (61, élites rares) dérivent sur ces pentes : tenez-vous à l'écart d'eux.",
 	-- ["South Bonfire"] = "Feu de joie sud",
 	-- ["South down the west side of the shrub field to the ancients' outpost: kill the {npc:248395} you pass for {npc:249235}. {npc:260626}, the flight mistress, waits by the outpost; {npc:248367} and {npc:265586} stand with the ancient {npc:248366}."] = "Au sud, par le côté ouest du champ d'arbustes, jusqu'à l'avant-poste des ancestraux : tuez les {npc:248395} que vous croisez pour {npc:249235}. {npc:260626}, la maîtresse de vol, attend près de l'avant-poste ; {npc:248367} et {npc:265586} se tiennent avec l'ancestral {npc:248366}.",
 	-- ["Southeast Bonfire"] = "Feu de joie sud-est",

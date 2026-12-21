@@ -100,7 +100,7 @@ emit({ first = list[1].guide.id, open = list[1].open, second = list[2].guide.id,
 	assert.equal(out.open, true);
 	assert.equal(out.second, 'test/early');
 	const text = out.lines.join('\n');
-	assert.match(text, /\|T[^|]*guides[^|]*\|t Later Zone/);
+	assert.match(text, /\|T[^|]*emblem-small[^|]*\|t Later Zone/);
 	assert.doesNotMatch(text, /\|t Early Zone/);
 });
 
@@ -337,8 +337,8 @@ emit({
 })`,
 	}).emitted;
 
-	const sapphire = /\|T[^|]*guides:16:16:0:0:64:64:0:64:0:64:20:76:173\|t$/;
-	const umber = /\|T[^|]*guides:16:16:0:0:64:64:0:64:0:64:73:63:53\|t$/;
+	const sapphire = /\|T[^|]*emblem-small:16:16:0:0:64:64:0:64:0:64:20:76:173\|t$/;
+	const umber = /\|T[^|]*emblem-small:16:16:0:0:64:64:0:64:0:64:73:63:53\|t$/;
 
 	assert.match(out.gossip[0], sapphire, 'open-guide gossip row gets 16px sapphire mark');
 	assert.match(out.gossip[1], umber, 'closed-guide long gossip row keeps 16px umber mark without dropping on wrap');
@@ -359,7 +359,7 @@ emit({
 	assert.equal(out.afterNoTitle, out.detailClosed, 'templates without QuestInfo_ShowTitle leave the title alone');
 	assert.doesNotMatch(out.detailNone, /\|T/, 'non-guide quest detail title stays unmarked');
 	assert.equal(out.hoverShownNone, false, 'detail title hover frame hides for a quest not in any guide');
-	assert.match(out.detailStone, /\|T[^|]*guides:16:16:/, 'stone material still gets 16px mark');
+	assert.match(out.detailStone, /\|T[^|]*emblem-small:16:16:/, 'stone material still gets 16px mark');
 	assert.doesNotMatch(out.detailStone, sapphire, 'stone material uses dark-ground accent colour instead of parchment sapphire');
 	assert.match(out.detailLog, sapphire, 'quest log detail title gets 16px sapphire mark');
 
@@ -409,6 +409,21 @@ emit({ before = before, after = after, tipLines = tipLines })`,
 	}).emitted;
 
 	assert.doesNotMatch(out.before, /\|T/, 'no mark while qol.questGuides is off');
-	assert.match(out.after, /\|T[^|]*guides/, 'quest log row redraws with book mark once enabled and indexed');
+	assert.match(out.after, /\|T[^|]*emblem-small/, 'quest log row redraws with Polestar emblem mark once enabled and indexed');
 	assert.ok(out.tipLines.some((l) => /Early Zone/.test(l)), `quest log tooltip lists the guide: ${JSON.stringify(out.tipLines)}`);
+});
+
+test('emblem-small.tga is shipped as a 64x64 32-bit tintable TGA matching QuestGuides', () => {
+	const fs = require('node:fs');
+	const path = require('node:path');
+	const { decodeTGA } = require('../tools/lib/tga');
+	const file = path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'UI', 'emblem-small.tga');
+	const img = decodeTGA(fs.readFileSync(file));
+	assert.equal(img.width, 64);
+	assert.equal(img.height, 64);
+	let opaque = 0;
+	for (let i = 0; i < img.rgba.length; i += 4) {
+		if (img.rgba[i + 3] > 200) opaque++;
+	}
+	assert.ok(opaque > 200 && opaque < 64 * 64 / 2, `clean silhouette pixel count: ${opaque}`);
 });

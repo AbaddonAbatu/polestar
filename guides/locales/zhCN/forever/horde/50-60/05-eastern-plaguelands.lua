@@ -38,8 +38,7 @@ return {
 
 	-- Step 10: Mulgris Deepriver
 	-- {area:200} Dalson's Tears · {area:202} The Writhing Haunt · {npc:10739} Mulgris Deepriver
-	-- was: ["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it. Leave {npc:11076} (56) until after Andorhal."] = "向东经过{area:200}，前往{area:202}的农舍。{npc:10739}在屋里等你，任务要打的熊在农舍北边和东边的山丘上游荡。{npc:11076}（56级）等去过安多哈尔再打。"
-	["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it."] = "",
+	["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it."] = "向东骑过{area:200}，到{area:202}的农舍里找{npc:10739}。他的熊在农舍北边和东边的山丘上游荡。",
 
 	-- Step 11: Diseased Grizzlies
 	["Diseased Grizzlies"] = "生病的灰熊",
@@ -51,7 +50,7 @@ return {
 
 	-- Step 13: Target: Writhing Haunt
 	-- {area:202} The Writhing Haunt · {npc:11076} Cauldron Lord Razarch
-	["Just outside the {area:202} farmhouse: {npc:11076} (56) guards the cauldron."] = "",
+	["Just outside the {area:202} farmhouse: {npc:11076} (56) guards the cauldron."] = "{npc:11076}（56级）就在{area:202}的农舍外守着大锅。",
 	-- {npc:11055} Shadow Priestess Vandis · {area:152} The Bulwark
 	["from the cauldron, for {npc:11055} at the {area:152}"] = "从大锅处取得，交给{area:152}的{npc:11055}",
 
@@ -212,7 +211,7 @@ return {
 
 	-- Step 42: Augustus the Touched
 	-- {area:2627} Terrordale · {npc:12384} Augustus the Touched · {npc:11140} Egan
-	["Before riding west out of {area:2627}: {npc:12384} sits inside {npc:11140}'s hut, and his receipt book lies upstairs in the inn across the road."] = "",
+	["Before riding west out of {area:2627}: {npc:12384} sits inside {npc:11140}'s hut, and his receipt book lies upstairs in the inn across the road."] = "向西骑出{area:2627}前，先到{npc:11140}的小屋里找{npc:12384}。他的收据册在马路对面的旅店楼上。",
 	-- {npc:12384} Augustus the Touched
 	["{npc:12384}, inside"] = "{npc:12384}，在屋内",
 
@@ -297,7 +296,7 @@ return {
 
 	-- Step 68: Cenarion Emissary Blackhoof
 	-- {zone:1454} Orgrimmar · {area:152} The Bulwark · {npc:15188} Cenarion Emissary Blackhoof · {object:172982} Valley of Strength
-	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop (Mages teleport). {npc:15188} stands in the {object:172982}."] = "",
+	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop (Mages teleport). {npc:15188} stands in the {object:172982}."] = "从{area:152}用炉石回{zone:1454}。上一份指南在{zone:1454}停留时，炉石就已经绑定在那里了（法师可传送）。{npc:15188}在{object:172982}。",
 	-- {npc:15188} Cenarion Emissary Blackhoof · {object:172982} Valley of Strength · {zone:1451} Silithus
 	["{npc:15188}, {object:172982}: keep it for {zone:1451}"] = "找{object:172982}的{npc:15188}接，先留着，去{zone:1451}时再做",
 
