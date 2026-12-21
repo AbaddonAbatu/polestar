@@ -6526,13 +6526,25 @@ function Travel.TransitOwed()
 	end
 	return false
 end
-ns.RegisterEvent("TAXIMAP_OPENED", function()
+-- The client can assign slots after TAXIMAP_OPENED (#5578). Check again
+-- before marking a flight, keeping the live leg's offer when nothing changed.
+function Travel.RefreshTaxiMap()
 	local before = Travel.taxiOffer
 	local added = recordTaxiMap()
-	if added or before or Travel.taxiOffer then
-		Travel.Replan()
+	local after = Travel.taxiOffer
+	if before and after and before.map == after.map and before.node == after.node and before.faction == after.faction then
+		local same = true
+		for id in pairs(before.reachable) do
+			if not after.reachable[id] then same = false; break end
+		end
+		for id in pairs(after.reachable) do
+			if not before.reachable[id] then same = false; break end
+		end
+		if same then Travel.taxiOffer = before end
 	end
-end)
+	if added or before ~= Travel.taxiOffer then Travel.Replan() end
+end
+ns.RegisterEvent("TAXIMAP_OPENED", Travel.RefreshTaxiMap)
 ns.RegisterEvent("TAXIMAP_CLOSED", function()
 	if Travel.taxiOffer then
 		Travel.taxiOffer = nil
