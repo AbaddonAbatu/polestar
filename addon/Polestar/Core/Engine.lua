@@ -962,7 +962,7 @@ end
 -- the quest's level (CharState().levelWaits: quest id -> { level, guide }),
 -- kept by quest id over a reload or a pack update. The same guide comes back
 -- for one on the level-up (computeCurrent: the first open step); when the
--- guide ends first, the guides after it take it where their route passes its
+-- guide ends first, later guides take it when the route passes its
 -- giver (Own.feederPlan's `carry` chains) instead of dropping it with what
 -- follows. Noted as the route moves past the accept (Own.noteWaits), or past
 -- a `when level>=N` step that takes it (Own.waitsOf); forgotten once the
@@ -5241,7 +5241,7 @@ local function skillRank(goal)
 	return rank
 end
 
--- Live-frame percent of an explore goal (Era coordinates converted once).
+-- Live-frame percent of an explore goal (Era coordinates mapped once).
 local livePos = setmetatable({}, { __mode = "k" })
 local function liveXY(goal)
 	if not goal.f then return goal.x, goal.y end
@@ -19280,6 +19280,14 @@ function Own.aheadOk(i, j, a, ready, near)
 	local u = unavailableFor(a)
 	if u then return false, "unavailable (" .. tostring(u.reason) .. ")" end
 	if ready then
+		-- A planned pickup waits for this step's level gate. At an open NPC
+		-- window the offer itself decides whether the quest is available.
+		for n = 1, j - 1 do
+			local gate = guide.steps[i].goals[n]
+			if gate.t == "level" and not gate.optional and goalApplies(gate) and not Own.levelReached(gate.level, gate.frac) then
+				return false, "needs level " .. gate.level
+			end
+		end
 		local function met(p) return questDone(p) or ready[p] end
 		-- Route planning can count a parent still to come. A pickup now needs
 		-- it in the log, and a combined visit must not hand it in first.

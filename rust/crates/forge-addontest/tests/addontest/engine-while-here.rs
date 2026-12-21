@@ -2903,3 +2903,37 @@ fn engine_applies_nil_goal_and_secret_here_unit_dead_do_not_error() {
 	"#);
 	assert_eq!(out, vec![json!({ "whenDead": "none", "whenSecretDead": "10:1 Kill Spider, 1 more 30", "nilGoalApplies": false, "errors": 0 })]);
 }
+
+#[test]
+fn early_cat_form_pickups_wait_for_the_applicable_level_goal_7040() {
+	for (quest, min, race, faction, npc) in [(98340, 18, "Tauren", "Horde", 3033), (98393, 20, "NightElf", "Alliance", 4217)] {
+		for level in [18, 19, 20] {
+			let guide = format!(
+				r#"
+w.level, w.race, w.class, w.faction = {level}, "{race}", "DRUID", "{faction}"
+Polestar.RegisterGuide({{
+	id = "test/here", pack = "test", title = "Cat Form", minLevel = 1, maxLevel = 40,
+	steps = {{
+		{{ title = "Live", goals = {{ {{ t = "kill", quest = 33, oi = 1, npc = 299, target = "Young Wolf", count = 8, map = 1429, x = 60, y = 60 }} }} }},
+		{{ title = "Cat Form", goals = {{
+			{{ t = "level", level = 21, only = {{ classes = {{ "MAGE" }} }} }},
+			{{ t = "level", level = 20 }},
+			{{ t = "accept", quest = {quest}, npc = {npc}, title = "The Great Cat Spirit", minLevel = {min}, qlvl = 20, map = 1429, x = 47.5, y = 45 }},
+		}} }},
+	}},
+}})
+"#
+			);
+			let script = format!(
+				r#"
+emit(cands())
+Polestar.Set("behavior.autoAccept", false)
+w.gossip({npc}, {{ available = {{ {{ questID = {quest} }} }} }})
+emit(E.WantsQuest("accept", {quest}))
+"#
+			);
+			let out = run_guide(&guide, "test/here", &script);
+			assert_eq!(out, vec![json!(if level == 20 { "2:3:take:0" } else { "" }), json!(level >= min)], "quest {quest} at {level}");
+		}
+	}
+}
