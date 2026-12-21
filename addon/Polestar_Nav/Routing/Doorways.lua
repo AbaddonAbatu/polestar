@@ -25,3 +25,8 @@ ns.doorways = {
 		},
 	},
 }
+
+-- Surveyed sign faces on the Ironforge pavement, with the pavement height.
+ns.meshFaces = {
+	[0] = { {-4866.847,-1107.031,502}, {-4864.583,-1106.652,502}, {-4866.632,-1108.366,502} },
+}

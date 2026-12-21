@@ -224,7 +224,6 @@ step Eastern Plaguelands
 step Light's Hope Chapel
   tip Follow the road east across the Eastern Plaguelands to the Argent Dawn's chapel in the far east.
   getfp "Light's Hope Chapel"
-  sethome "Light's Hope Chapel" only Mage
   accept 6021                         -- Caretaker Alen
   turnin 6030                         -- Duke Nicholas Zverenhoff
   turnin 5241                         -- Carlin Redpath

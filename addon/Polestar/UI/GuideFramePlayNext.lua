@@ -134,11 +134,19 @@ ns.UI.GuideFrame.Part(function(GF)
 		local card = PN.card()
 		PN.Style()
 		local fx, fy = focus(nextGuide.id)
+		local C = ns.Compat
 		local level = UnitLevel and UnitLevel("player")
+		if C and C.Readable then level = C.Readable(level) end
+		if type(level) ~= "number" then level = nil end
 		local E = ns.Engine
+		local ext = UI.ExternalPack and UI.ExternalPack(nextGuide) or nil
+		local eyebrow = L["Play next"]
+		if ext then
+			eyebrow = ext.kind == "imported" and L["Play next · Imported"] or string.format(L["Play next · %s"], ext.title)
+		end
 		UI.NextCard.Set(card, {
 			zone = nextGuide.zone, fx = fx, fy = fy,
-			eyebrow = L["Play next"],
+			eyebrow = eyebrow,
 			title = nextGuide.title or nextGuide.id, range = UI.GuideLevels(nextGuide),
 			why = level and level > 0 and string.format(L["Next in your route · your level %d"], level) or L["Next in your route"],
 			facts = facts(nextGuide),

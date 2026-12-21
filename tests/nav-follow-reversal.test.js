@@ -9,7 +9,7 @@ function follow(script) {
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.lua', 'Nav/Follow.lua'] }],
 		script: `
 			local F = Polestar.Nav.follow
-			local function path(xs, ys, zs, reach, hill, sight, join)
+			local function path(xs, ys, zs, reach, hill, sight, join, clearReach)
 				local n, s = #xs, {}
 				local left = { [n] = 0 }
 				for i = n - 1, 1, -1 do
@@ -18,7 +18,7 @@ function follow(script) {
 				F.Reset(s)
 				F.Mark(xs, ys, zs, left, n, s)
 				return function(x, y, stop)
-					return F.Step(xs, ys, zs, left, n, s, x, y, stop, join, sight, hill or false, reach)
+					return F.Step(xs, ys, zs, left, n, s, x, y, stop, join, sight, hill or false, reach, clearReach)
 				end, s, left
 			end
 			${script}
@@ -316,23 +316,60 @@ test('out of radius fallback still stops at a stop chokepoint or a steep floor c
 	assert.deepEqual(floorAim, [10, 0], 'never passes steep floor change');
 });
 
-test('drifting across BODY (15 to 25 yd) without sight fades the parallel offset smoothly instead of snapping at 16 yd', () => {
+test('drifting across BODY (24 to 30 yd) without sight fades the parallel offset smoothly instead of snapping', () => {
 	const angles = follow(`
 		local xs, ys, zs = {0, 40, 80, 120, 160, 200}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}
 		local out = {}
-		for _, off in ipairs({14, 15, 16, 18, 20, 23, 25}) do
+		for _, off in ipairs({23, 24, 25, 26, 27, 29, 30}) do
 			local aim = path(xs, ys, zs, nil, true, nil)
 			local ax, ay = aim(40, off)
 			out[#out + 1] = math.deg(math.atan2(off - ay, ax - 40))
 		end
 		emit(out)
 	`);
-	assert.ok(angles[0] < 0.1 && angles[1] < 0.1, `parallel within BODY (<=15 yd): ${angles}`);
-	assert.ok(angles[2] - angles[1] < 8, `smooth transition from 15 to 16 yd (jump ${(angles[2] - angles[1]).toFixed(1)} deg): ${angles}`);
+	assert.ok(angles[0] < 0.1 && angles[1] < 0.1, `parallel within BODY (<=24 yd): ${angles}`);
+	assert.ok(angles[2] - angles[1] < 8, `smooth transition from 24 to 25 yd (jump ${(angles[2] - angles[1]).toFixed(1)} deg): ${angles}`);
 	for (let i = 1; i < angles.length; i++) {
 		assert.ok(angles[i] >= angles[i - 1] - 0.01, `monotonic fade back toward path: ${angles}`);
 	}
-	assert.ok(angles[angles.length - 1] > 40, `fully pulling back toward path by BODY_FADE (25 yd): ${angles}`);
+	assert.ok(angles[angles.length - 1] > 40, `fully pulling back toward path by BODY_FADE (30 yd): ${angles}`);
+});
+
+test('wide covered corridors carry aim parallel when unobstructed and pull back into narrow doorways', () => {
+	const [openParallel, blockedWall] = follow(`
+		local xs, ys, zs = {0, 20, 40, 60, 80}, {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}
+		xs.covered = {true, true, true, true, true}
+		local clearReach = function() return true end
+		local aimOpen = path(xs, ys, zs, clearReach, true, nil)
+		local ox, oy = aimOpen(10, 6)
+		local wallReach = function(_, _, tx, ty) return math.abs(ty) < 2 end
+		local aimWall = path(xs, ys, zs, wallReach, true, nil)
+		local wx, wy = aimWall(10, 6)
+		emit({ { ox, oy }, { wx, wy } })
+	`);
+	assert.ok(Math.abs(openParallel[1] - 6) < 0.5 && openParallel[0] >= 35, `wide covered corridor aims parallel straight ahead (${openParallel})`);
+	assert.ok(Math.abs(blockedWall[1]) < 0.5, `narrow covered corridor with wall pulls cleanly back onto corridor center (${blockedWall})`);
+});
+
+test('covered straight ramps with small height-sample bends keep looking ahead instead of clamping to nearby vertices', () => {
+	const [aimOnRamp, straightBlocked] = follow(`
+		-- Covered ramp heading east with slight <10-deg micro-bends at height samples, player 5 yd south of center.
+		local xs = {0, 10, 20, 30, 40, 50, 60}
+		local ys = {0, 0.5, 0.2, 0.8, 0.4, 0.9, 0.5}
+		local zs = {0, 2, 4, 6, 8, 10, 12}
+		xs.covered = {true, true, true, true, true, true, true}
+		local aim = path(xs, ys, zs, nil, true, nil)
+		local ax, ay = aim(5, -5)
+		-- Straight outdoor road with reach blocked by a roadside post: must not yank aim back to nearby vertex.
+		local xs2, ys2, zs2 = {0, 10, 20, 30, 40, 50, 60}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}
+		local blockedReach = function() return false end
+		local aim2 = path(xs2, ys2, zs2, nil, true, blockedReach)
+		local bx, by = aim2(5, -6)
+		emit({ { ax, ay }, { bx, by } })
+	`);
+	assert.ok(aimOnRamp[0] >= 30, `covered ramp looks ahead past micro-bends instead of clamping at x=10 (${aimOnRamp})`);
+	assert.ok(Math.abs(aimOnRamp[1]) < 2.5, `covered ramp aims calmly down the tunnel center (${aimOnRamp})`);
+	assert.ok(straightBlocked[0] >= 30, `straight line with blocked reach does not yank aim back to x=10 (${straightBlocked})`);
 });
 
 test('on-path open-ground lookahead reaches up to 70 yd on straights while stopping at a real 90-degree corner', () => {
@@ -348,4 +385,98 @@ test('on-path open-ground lookahead reaches up to 70 yd on straights while stopp
 	`);
 	assert.ok(Math.abs(farAim[0]) < 0.1 && farAim[1] <= -69.9, `aims 70 yd straight to the corner (${farAim})`);
 	assert.ok(Math.abs(cornerAim[0]) < 0.1 && cornerAim[1] <= -69.9 && cornerAim[1] >= -70.1, `stops at the 90-deg corner instead of cutting across (${cornerAim})`);
+});
+
+test('on-path lookahead tapers from 70 yd to 40 yd inside the final 70 yd so a blocked endpoint does not stop short', () => {
+	const [ax, ay] = follow(`
+		-- Straight path of 100 yd where the final 8 yd (x > 92) is inside a blocked cave mouth.
+		local xs, ys, zs = {0, 75, 100}, {0, 0, 0}, {0, 0, 0}
+		local sight = function(_, _, x) return x <= 92 end
+		local aim = path(xs, ys, zs, nil, true, sight)
+		-- At x = 50 (50 yd left, between LOOK_END=40 and LOOK_AHEAD=70), cap must be 50+40=90 (visible!),
+		-- not 50+70=120 overshooting the blocked endpoint x=100 and falling back to vertex x=75.
+		emit({ aim(50, 0) })
+	`);
+	assert.ok(ax >= 89.5 && ax <= 90.5, `aims smoothly to x=90 along the approach instead of stopping at x=75 (${ax}, ${ay})`);
+	assert.ok(Math.abs(ay) < 0.01, `stays on path (${ay})`);
+});
+
+test('unloaded clearReach never authorizes covered curve release or parallel offset, and ramp/terrain marks stay protected', () => {
+	const [nilCurve, nilPar, rampHold, terrainHold] = follow(`
+		local xs = {0, 20, 40, 60}
+		local ys = {0, 0, 9.3, 18.6}
+		local zs = {0, 0, 0, 0}
+		local permissiveWall = function() return true end
+		local coldTile = function() return nil end
+		local clear = function() return true end
+
+		xs.covered = {true, true, true, true}
+		local a1 = path(xs, ys, zs, permissiveWall, true, nil, nil, coldTile)
+		local x1, y1 = a1(10, 0) -- 10 yd before 25 deg curve on cold tile: must hold (20, 0)
+
+		local xsS, ysS, zsS = {0, 20, 40, 60, 80}, {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}
+		xsS.covered = {true, true, true, true, true}
+		local a2 = path(xsS, ysS, zsS, permissiveWall, true, nil, nil, coldTile)
+		local x2, y2 = a2(10, 6) -- cold tile parallel offset must stay on corridor center (y=0)
+
+		xs.covered = {"ramp", "ramp", "ramp", "ramp"}
+		local a3 = path(xs, ys, zs, clear, true, nil, nil, clear)
+		local x3, y3 = a3(10, 0) -- boarding ramp must hold (20, 0)
+
+		xs.covered = {"terrain", "terrain", "terrain", "terrain"}
+		local a4 = path(xs, ys, zs, clear, true, nil, nil, clear)
+		local x4, y4 = a4(10, 0) -- terrain turn must hold (20, 0)
+
+		emit({ {x1, y1}, {x2, y2}, {x3, y3}, {x4, y4} })
+	`);
+	assert.ok(Math.abs(nilCurve[0] - 20) < 0.1 && Math.abs(nilCurve[1]) < 0.1, `cold tile holds covered curve at (20,0), got ${nilCurve}`);
+	assert.ok(Math.abs(nilPar[1]) < 0.1, `cold tile refuses covered parallel shift, got ${nilPar}`);
+	assert.ok(Math.abs(rampHold[0] - 20) < 0.1 && Math.abs(rampHold[1]) < 0.1, `boarding ramp holds (20,0), got ${rampHold}`);
+	assert.ok(Math.abs(terrainHold[0] - 20) < 0.1 && Math.abs(terrainHold[1]) < 0.1, `terrain turn holds (20,0), got ${terrainHold}`);
+});
+
+test('covered parallel offset tapers smoothly into a protected stop without a sudden sideways snap', () => {
+	const [maxStepDeg, atStop] = follow(`
+		local xs, ys, zs = {0, 20, 40, 60, 80}, {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}
+		xs.covered = {true, true, true, true, true}
+		xs.detail = { [2] = true }
+		local clear = function() return true end
+		local aim = path(xs, ys, zs, clear, true, nil, nil, clear)
+		local prevAng, maxStep = nil, 0
+		local lastX, lastY
+		for x = 0, 15 do
+			local ax, ay = aim(x, 6, 2)
+			local ang = math.deg(math.atan2(ay - 6, ax - x))
+			if prevAng then
+				local d = math.abs((ang - prevAng + 540) % 360 - 180)
+				if d > maxStep then maxStep = d end
+			end
+			prevAng = ang
+			lastX, lastY = ax, ay
+		end
+		emit({ maxStep, { lastX, lastY } })
+	`);
+	assert.ok(maxStepDeg < 10, `max 1-yard aim change approaching stop must stay smooth (< 10 deg), got ${maxStepDeg.toFixed(1)} deg`);
+	assert.ok(Math.abs(atStop[0] - 20) < 0.1 && Math.abs(atStop[1]) < 0.1, `by REACH before stop aim converges cleanly to (20,0), got ${atStop}`);
+});
+
+test('parallel lane shift never collapses aim onto the player feet near a corner (#6769)', () => {
+	const minDist = follow(`
+		local xs, ys, zs = {0, 30, 30, 30}, {0, 0, 30, 60}, {0, 0, 0, 0}
+		local clear = function() return true end
+		local minD = 999
+		for _, covered in ipairs({false, true}) do
+			if covered then xs.covered = {true, true, true, true} else xs.covered = nil end
+			local aim = path(xs, ys, zs, covered and clear or nil, true, nil, nil, covered and clear or nil)
+			for x = 10, 30, 2 do
+				local ax, ay = aim(x, -8)
+				if ax then
+					local d = math.sqrt((ax - x) ^ 2 + (ay + 8) ^ 2)
+					if d < minD then minD = d end
+				end
+			end
+		end
+		emit(minD)
+	`);
+	assert.ok(minDist >= 5, `parallel shift never shrinks aim below REACH (5 yd), got minDist=${minDist.toFixed(2)}`);
 });

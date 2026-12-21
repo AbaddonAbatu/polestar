@@ -23,9 +23,19 @@ ns.RegisterDefaults("ui", {
 	barsBottom = false, -- with growUp: tabs and navigator at the bottom, by the pinned edge
 	compact = false,
 	compactParty = false, -- compact mode: the party line always shows (off: only while the group holds the step)
+	-- Compact mode: the parts it leaves out, each back with its "In compact mode" switch on the Parts tab (GF.CompactKeeps)
+	compactTip = false,
+	compactUpNext = false,
+	compactBefore = false,
+	compactJourney = false,
+	compactAlong = false,
+	compactXp = false,
+	compactThen = false, -- the Then: line (who comes next), on the Compact tab: it has no Parts row
 	minimal = false, -- super compact: the step's goal and a gear in one slim bar, no tabs, navigator or progress bar
 	minimalPill = false, -- super compact: the goal's ground over the world rounded into a pill, else square (UI/GuideFramePill.lua)
 	minimalDetailTip = false, -- super compact: the dim line under each goal moved into its tooltip (GuideFrame paint)
+	minimalGoals = false, -- super compact: every open objective of the step's focus, together on the goal's one pill, not only the current one (GuideFrame paint)
+	minimalPanels = false, -- super compact: the Journey and While you're here on the goal's ground too (GF.PanelPill, UI/GuideFramePill.lua)
 	minimalOrder = "otherTab,notice,goal,here,journey", -- super compact: its parts top to bottom (GF.MiniOrder; the Order row in Settings)
 	style = "standard", -- "standard" | "transparent"
 	backing = "soft", -- transparent: "soft" (a light shade behind each line) | "dark" (a dark backing) | "none" (GuideFrame GF.SHADE, GF.VEIL)
@@ -409,13 +419,8 @@ local PICKER_ONLY = { Favorites = true, Lookup = true }
 -- dungeon's do (their `dungeon` field: UI.CategoryIcon).
 local PLANNER_ICON = { free = "icon-freemode", carried = "icon-turnin", pickups = "icon-dungeon", handins = "icon-dungeon" }
 
--- A guide's own glyph (on its tab and in the window's header), or nil: a
--- guide id, a guide, or none for the guide in the window.
+-- A guide's own glyph on its tab, or nil: a guide id or a guide.
 function UI.GuideGlyph(guide)
-	if guide == nil then
-		local E = ns.Engine
-		guide = E and E.GetGuide and E.GetGuide()
-	end
 	local id = type(guide) == "table" and guide.id or guide
 	local Lk = ns.Lookup
 	local kind = Lk and Lk.ParseGuideId and Lk.ParseGuideId(id)
@@ -460,6 +465,34 @@ function UI.GuideMeta(guide)
 	local lv = UI.GuideLevels(guide)
 	if lv then parts[#parts + 1] = L["Levels"] .. " " .. lv end
 	return table.concat(parts, "  \194\183  ")
+end
+
+-- Non-official guide source info (a community guide pack or an imported guide),
+-- or nil for Polestar's own guides, own extra packs, and internal packs.
+function UI.ExternalPack(guide)
+	if not (guide and type(guide.pack) == "string") then return nil end
+	local G = ns.Guides
+	if guide.pack == "guides" or (G and G.OWN_EXTRA and G.OWN_EXTRA[guide.pack]) then return nil end
+	local r = G and G.Pack and G.Pack(guide.pack) or nil
+	if guide.pack == "imported" or (r and r.imported) then
+		return {
+			kind = "imported",
+			chip = L["Imported"],
+			title = L["Imported guide"],
+			line = L["Imported guide"],
+			note = L["Imported guide — not an official Polestar route."],
+		}
+	end
+	if not r or r.official or r.internal then return nil end
+	local title = r.title or r.id or guide.pack
+	return {
+		kind = "community",
+		chip = L["Community"],
+		title = title,
+		author = r.author,
+		line = string.format(L["Community pack: %s"], title),
+		note = L["Community guide pack — not an official Polestar route. Report guide issues to its author."],
+	}
 end
 
 ---------------------------------------------------------------------------
@@ -980,7 +1013,7 @@ function UI.GuideLabel(g)
 end
 
 -- Quest work a later guide hands in (the goal's `carriedTo`, Engine
--- Own.carriedTo: once per step): "Keep this: you hand it in later in
+-- Own.stepView: once per quest and step): "Keep this: you hand it in later in
 -- Badlands & Desolace (37–38)", the guide with its levels so it reads as a
 -- later guide ("Keep this: a later guide hands it in" when that guide is not
 -- installed). Nil once the goal is skipped. UI.GoalSubline puts it on a line
@@ -1036,7 +1069,7 @@ end
 function UI.ReadingGoal(view, goal)
 	local a = goal.starterOf and view.goals[goal.starterOf]
 	if not a then return goal end
-	return setmetatable({ quest = a.quest, startsQuest = a.subject, starterNote = a.note }, { __index = goal })
+	return setmetatable({ quest = a.quest, startsQuest = a.subject, starterNote = a.note, carriedTo = a.carriedTo }, { __index = goal })
 end
 
 -- A material goal's line (the Engine's `materials`; Core/Materials.lua): what

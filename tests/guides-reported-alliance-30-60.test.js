@@ -4145,13 +4145,13 @@ describe('alliance-40-50 route rework', () => {
 		assert.ok(a7733 < c7733 && c7733 < t7733, '7733 accepted at Pratt, collected at Rage Scar Hold, turned in at Feathermoon on 02-felwood');
 	});
 
-	test('04-tanaris: adds 1183/1186/2741/97536/95753/2944/95296 chain and SW Azshara sweep, removes 47.06 grind', { skip }, () => {
+	test('04-tanaris: adds 1183/1186/2741/97536/2944/95296 chain and SW Azshara sweep, removes 47.06 grind', { skip }, () => {
 		const list = goals('forever/alliance/40-50/04-tanaris.guide');
 		assert.ok(!list.some(({ goal }) => goal.t === 'level'), 'no 47.06 Dunemaul grind');
 		at(list, 'turnin 1183', is('turnin', 1183));
 		at(list, 'turnin 2741', is('turnin', 2741));
 		at(list, 'turnin 97536', is('turnin', 97536));
-		at(list, 'turnin 95753', is('turnin', 95753));
+		// 95753 (Challenge of the Desert Wolf) is Shaman-only and was removed in #6560/#6708.
 		at(list, 'accept 2944', is('accept', 2944));
 		at(list, 'turnin 95321', is('turnin', 95321));
 		at(list, 'turnin 1052', is('turnin', 1052));
@@ -4364,4 +4364,80 @@ test('forever/alliance/06-wetlands.guide: the second Krolg visit uses the rod ag
 	assert.equal(rec.issue, 6105);
 	const first = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes.find((f) => f.id === 'use-row-1030-turnin-06-wetlands');
 	assert.deepEqual(rec.rows, first.rows, 'the same use row as the first Krolg step');
+});
+
+// #6589 (A.J. Fasano, 0.5.0.2 Beta): a level 41 Human Warlock who already had the Felsteed was still sent to
+// Demisette Cloyce for Summon Felsteed (4488): quests 3631/4487/4488/4489 lacked breadcrumbFor 4490 in
+// forever-db/corrections/quests.json, and the leveling guides' Felsteed steps lacked !knows 5784.
+test('Felsteed breadcrumbs close with 4490 and gate on !knows 5784 (#6589)', () => {
+	const corrections = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'forever-db', 'corrections', 'quests.json'), 'utf8'));
+	for (const id of ['3631', '4487', '4488', '4489']) {
+		assert.equal(corrections[id]?.set?.breadcrumbFor, 4490, `quest ${id} is a breadcrumb for 4490`);
+	}
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const byId = new Map(fixes.map((f) => [f.id, f]));
+	assert.equal(byId.get('6589-felsteed-4488-when')?.when, '!knows 5784');
+	assert.equal(byId.get('6589-felsteed-4488-way')?.way?.when, '!knows 5784');
+	assert.equal(byId.get('6589-felsteed-3631-split')?.split?.title, 'Orgrimmar: Summon Felsteed');
+	assert.equal(byId.get('6589-felsteed-3631-when')?.when, '!knows 5784');
+	assert.equal(byId.get('6589-felsteed-4490-when')?.when, '!knows 5784');
+});
+
+// #6708 / #6723 (Iced Guardian, Asymptomatix): Challenge of the Desert Wolf (95753) is Shaman-only (classes mask 64);
+// #6577 skipped it in data/route-fixes.json, and this removes the step from the shipped Alliance Tanaris guide too.
+test('forever/alliance/40-50/04-tanaris.guide: does not include Shaman-only Challenge of the Desert Wolf (95753) (#6708)', () => {
+	const g = goals('forever/alliance/40-50/04-tanaris.guide');
+	assert.equal(g.some(({ goal }) => goal.quest === 95753), false, '95753 removed from 04-tanaris.guide');
+});
+
+// #6558 (lordp, Gnome Rogue 48): Searing Gorge (Alliance 40-50) sent the player alone to the Weathered Etching for
+// The Burning Beast (81900), "on the western slope" with the Twilight elites "just north-east of the etching". The
+// etching lies inside the Firewatch Ridge cave: a Twilight Geomancer (49-50, rank 1) spawns 8 yards from it and
+// Highlord Mastrogonde (51, rank 2) 12 yards, on the cave's floor, about 145 yards from the cave mouth. The guide
+// recommends four for similar elites elsewhere on the ridge (#2300). The quest is a group quest of 4 on both routes (Horde
+// 50-60/04-azshara takes it from the same etching) and its step's tip names the cave. Generated guides take both
+// records at the next build.
+test('#6558: The Burning Beast waits for a group, its Weathered Etching inside the Firewatch Ridge cave among elites', () => {
+	const root = path.join(__dirname, '..');
+	const rows = (file) => fs.readFileSync(path.join(root, 'forever-db', 'data', file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+	const spawns = rows('spawn.jsonl');
+	const etching = spawns.find((s) => s.kind === 'object' && s.id === 441061);
+	assert.ok(etching, 'the Weathered Etching has a spawn');
+	const rank = new Map(rows('npc.jsonl').map((n) => [n.id, n.rank]));
+	const nearest = (id) => Math.min(...spawns.filter((s) => s.kind === 'npc' && s.id === id && s.map === etching.map).map((s) => Math.hypot(s.x - etching.x, s.y - etching.y)));
+	assert.equal(rank.get(5862), 1, 'Twilight Geomancers are elite');
+	assert.equal(rank.get(8282), 2, 'Highlord Mastrogonde is a rare elite');
+	assert.ok(nearest(5862) < 10, `a Twilight Geomancer within 10 yards of the etching (${nearest(5862).toFixed(1)})`);
+	assert.ok(nearest(8282) < 15, `Highlord Mastrogonde within 15 yards of the etching (${nearest(8282).toFixed(1)})`);
+
+	const group = JSON.parse(fs.readFileSync(path.join(root, 'data', 'route-fixes.json'), 'utf8')).deliberate.group.find((g) => g.q === 81900);
+	assert.ok(group, 'a deliberate group record for The Burning Beast');
+	assert.equal(group.size, 4, 'a group of 4 for the elite cave');
+
+	const recs = JSON.parse(fs.readFileSync(path.join(root, 'data', 'guide-fixes.json'), 'utf8')).fixes.filter((f) => f.at && f.at.quest === 81900 && f.at.goal === 'accept' && f.tip);
+	assert.equal(recs.length, 1, 'one tip record on the accept');
+	const [rec] = recs;
+	assert.equal(rec.faction, undefined, 'for both factions: both routes take it from the same etching');
+	assert.equal(rec.at.guide, undefined, 'in every guide that takes it');
+	assert.equal(rec.issue, 6558);
+	assert.match(rec.tip, /inside the cave at Firewatch Ridge/, 'the tip names the cave');
+	assert.match(rec.tip, /elite/, 'the tip names the elites');
+	assert.match(rec.tip, /group of 4/, 'the tip names the group');
+	assert.doesNotMatch(rec.tip, /western (slope|ridge)|lava slope|north-east of the etching/, 'not the open slope the old tips described');
+});
+
+test('#3499: Privateer Bloads has one Booty Bay spot by the bank', () => {
+	const spot = loadCorrections().npcs[2494]?.addSpawns?.[1434];
+	assert.deepEqual(spot, { f: 'e', pts: [[26.76, 76.38]] });
+});
+
+test('#3499: both factions meet Privateer Bloads at the bank for Akiris by the Bundle', { skip }, () => {
+	const bank = { map: 1434, x: 26.75, y: 76.40 };
+	for (const guide of ['alliance/40-50/05-the-hinterlands', 'horde/40-50/01-stranglethorn-vale', 'horde/40-50/02-feralas']) {
+		const visits = goals(`forever/${guide}.guide`).filter(({ goal }) => goal.npc === 2494);
+		assert.ok(visits.length, guide);
+		for (const { goal } of visits) {
+			assert.ok(yards(goal, bank) < 5, `${guide}: ${goal.t} ${goal.quest} at the bank`);
+		}
+	}
 });

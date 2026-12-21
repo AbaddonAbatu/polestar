@@ -833,7 +833,18 @@ local function updateRowMeterWidth(row, own)
 	own.meterFill:SetShown(frac > 0)
 end
 
+-- Super compact's pills and Atlas's folded Journey bar as the window (Theme.SkinKit.pillFrame, kit.progressBar):
+-- the rim and the star's badge ring 2 px of steel; off the Pill bar a pill 26 px or taller wears the frame's
+-- corners and rails, slim, on a touch of its grain; the bar is the window's progress, the glyph in its metal.
+local PILL = { metal = { 0.62, 0.66, 0.74 }, corner = CHROME .. "corner", edgeH = CHROME .. "edge-h", edgeV = CHROME .. "edge-v",
+	grain = CHROME .. "slate-tile", grainAlpha = 0.3 }
+local BAR = { groove = { 0.62, 0.66, 0.74, 0.44 }, fill = CHROME .. "bar-fill", glyph = { 0.96, 0.77, 0.28 } }
+local function pillTrim(frame, info) return Theme.SkinKit.pillFrame(frame, info, PILL) end
+local function barTrim(_, info) Theme.SkinKit.progressBar(info, BAR) end
+
 local HOOKS = {
+	guidePill = pillTrim,
+	guideBar = barTrim,
 	guideTitle = function(nav, parts)
 		local kit = Theme.SkinKit
 		local own = kit.store(nav)
@@ -1368,6 +1379,7 @@ ok, msg = Theme.RegisterSkin("tactical", {
 		chipAccent   = "#f0bc422b",
 		padSelect    = "#f0bc4226",
 	},
+	icons = { ["plate-kill"] = ICONS .. "icon-kill", ["plate-collect"] = ICONS .. "icon-collect" },
 	media = {
 		arrow3d = CHROME .. "arrow3d",
 		arrow3dSpec = CHROME .. "arrow3d-spec",

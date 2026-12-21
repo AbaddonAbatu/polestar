@@ -66,11 +66,16 @@ step Deathknell: the next quests
 
 step Around Deathknell
   when done deathknell
-  tip The Equipment Boxes are all around the village. Night Web's Hollow is the mine to the north-west, with the Webbed Forsaken inside. Samuel Fipps is at the ruined camp by the road to the north-east, and Marla's Grave is in the front row of the village graveyard.
+  tip The Equipment Boxes are all around the village. Night Web's Hollow is the mine to the north-west, with the Webbed Forsaken inside. Samuel Fipps is at the ruined camp by the road to the north-east.
   collect 11127 x6 quest 3902.1       -- Scavenged Goods
   kill 1504 x10 quest 380.1           -- Young Night Web Spider
   kill 1505 x8 quest 380.2            -- Night Web Spider
   kill 271961 x6 quest 98389.1        -- Webbed Forsaken freed
+  collect 16333                       -- Samuel's Remains, from Samuel Fipps
+
+step Deathknell: Marla's Grave
+  when done deathknell
+  tip Marla's Grave is in the front row of the Deathknell graveyard.
   use 16333 quest 6395.1 @31.2,65.1 map 1420
   interact 178090 quest 6395.1        -- Marla's Grave, with Samuel's Remains
 

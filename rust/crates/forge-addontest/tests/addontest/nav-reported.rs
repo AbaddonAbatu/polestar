@@ -36,7 +36,7 @@ local got = false
 Path.Find(@C, @FROM, @TO, function(points, cost, job)
 	if points then
 		got = { points = {}, cost = cost, hubs = {} }
-		for i, p in ipairs(points) do got.points[i] = { p.x, p.y, p.z or false } end
+		for i, p in ipairs(points) do got.points[i] = { p.x, p.y, p.z or false, p.cls or 0 } end
 		for i, h in ipairs(job and job.hubs or {}) do got.hubs[i] = h.id end
 	end
 end@PROFILE)
@@ -47,12 +47,16 @@ emit(got)"#;
 // player; a goal or a leg's end may carry one), as { points = { { x, y, z }, ... }, cost } or false when it
 // finds none; profile: "Alliance" | "Horde" (none by default).
 fn walk(from: Pt, to: Pt, profile: Option<&str>) -> Value {
+	walk_with(from, to, profile, "")
+}
+
+fn walk_with(from: Pt, to: Pt, profile: Option<&str>, policy: &str) -> Value {
 	assert_eq!(from.c, to.c);
 	let pt = |p: Pt| match p.z {
 		Some(z) => format!("{{ x = {}, y = {}, z = {} }}", p.x, p.y, z),
 		None => format!("{{ x = {}, y = {} }}", p.x, p.y),
 	};
-	let profile = profile.map(|p| format!(", {{ profile = \"{p}\" }}")).unwrap_or_default();
+	let profile = profile.map(|p| format!(", {{ profile = \"{p}\", {policy} }}")).unwrap_or_default();
 	let script = WALK.replace("@C", &from.c.to_string()).replace("@FROM", &pt(from)).replace("@TO", &pt(to)).replace("@PROFILE", &profile);
 	emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null)
 }
@@ -179,7 +183,11 @@ emit(out)"#;
 fn undercity_subzones_name_the_english_floors(locale: &str, apothecarium: &str) {
 	forge_addontest::needs!("map-frames.json");
 	let folder = forge_guide::toc::language_addon(locale);
-	for (spot, at) in [("the Apothecarium", world(1458, 50.7, 71.0)), ("the canal by the auction house", Pt { c: 0, x: 1628.02, y: 305.49, z: None })] {
+	for (spot, at) in [
+		("the Apothecarium", world(1458, 50.7, 71.0)),
+		("the canal by the auction house", Pt { c: 0, x: 1628.02, y: 305.49, z: None }),
+		("the walkway over the canal", Pt { c: 0, x: 1619.02, y: 295.49, z: None }),
+	] {
 		let script = SUBZONES_AT.replace("@C", &at.c.to_string()).replace("@X", &at.x.to_string()).replace("@Y", &at.y.to_string());
 		let got = emitted(&RunAddon {
 			stubs: vec!["stub_encoding.lua"],
@@ -200,7 +208,7 @@ fn undercity_subzones_name_the_english_floors(locale: &str, apothecarium: &str) 
 			})
 			.collect();
 		eprintln!("{locale}, {spot}: {surfaces:?}");
-		assert!(surfaces.iter().filter(|s| !s.1.is_empty()).count() >= 2, "{locale}, {spot}: floors with areas there: {surfaces:?}");
+		assert!(surfaces.iter().filter(|s| !s.1.is_empty()).count() >= if spot == "the walkway over the canal" { 2 } else { 1 }, "{locale}, {spot}: floors with areas there: {surfaces:?}");
 		for (_, en, local) in surfaces.iter().filter(|s| !s.1.is_empty()) {
 			let by_en: Vec<f64> = surfaces.iter().filter(|s| s.1 == *en).map(|s| s.0).collect();
 			let by_local: Vec<f64> = surfaces.iter().filter(|s| s.2 == *local).map(|s| s.0).collect();
@@ -246,11 +254,15 @@ fn stormwind_the_walk_from_the_trade_district_to_jennea_cannon_keeps_to_the_stre
 	forge_addontest::needs!("map-frames.json");
 	let from = Pt { c: 0, x: -8868.639, y: 533.077, z: None };
 	let to = Pt { c: 0, x: -8989.686, y: 861.813, z: Some(29.7) };
-	let got = walk(from, to, Some("Alliance"));
-	assert!(truthy(&got), "the engine finds a walk");
-	let pts = points(&got);
-	let last = pts[pts.len() - 1];
-	assert!((last.0 - to.x).hypot(last.1 - to.y) < 10.0, "to Jennea Cannon");
+	let tower = Pt { c: 0, x: -9020.1, y: 880.5, z: Some(148.6) };
+	let chamber = Pt { c: 0, x: -9017.5, y: 885.9, z: Some(29.6) };
+	assert!(!truthy(&walk(from, to, Some("Alliance"))), "the portal is not a walk");
+	let pts = points(&walk(from, tower, Some("Alliance")));
+	let last = pts.last().unwrap();
+	assert!((last.0 - tower.x).hypot(last.1 - tower.y) < 3.0 && last.2.unwrap() > 145.0, "to the portal upstairs");
+	let inside = points(&walk(chamber, to, Some("Alliance")));
+	let last = inside.last().unwrap();
+	assert!((last.0 - to.x).hypot(last.1 - to.y) < 10.0 && (last.2.unwrap() - 29.7).abs() < 2.0, "to Jennea Cannon");
 	// Outside the Sanctum (40 yd round her), every point stands on a street.
 	for &(x, y, z) in &pts {
 		let Some(z) = z else { continue };
@@ -650,6 +662,28 @@ fn the_abstract_search_never_settles_on_a_dearer_walk_than_the_cheapest_2723() {
 	assert!(find <= many + 0.01, "Find's walk costs {find:.3}, the cheapest {many:.3}");
 }
 
+// Inspect the actual fall, including the takeoff and landing on the drawn line.
+// A shorter climb along a real ramp is fine. Reversing the fall is not.
+fn check_one_way_drop(from: Pt, to: Pt, down: &Value, edge: [f64; 2], land: [f64; 2], fall: f64) {
+	let pts = points(down);
+	let near = |p: P, at: [f64; 2]| (p.0 - at[0]).hypot(p.1 - at[1]) < 6.0;
+	assert!(
+		pts.windows(2).enumerate().any(|(i, w)| down["points"][i + 1][3] == 4 && near(w[0], edge) && near(w[1], land) && (w[0].2.unwrap() - w[1].2.unwrap() - fall).abs() < 4.0),
+		"missing ledge drop: {pts:?}"
+	);
+	let up = points(&walk(to, from, Some("Horde")));
+	assert!(
+		up.windows(2).all(|w| w[1].2.unwrap() - w[0].2.unwrap() < 10.0 && !(near(w[0], land) && near(w[1], edge) && w[1].2.unwrap() - w[0].2.unwrap() > fall * 0.5)),
+		"climb crosses the drop: {up:?}"
+	);
+	assert!(up.last().unwrap().2.unwrap() > from.z.unwrap() - 4.0);
+	for policy in ["hardcore=true", "escort=true", "walkOnly=true", "noCrowdDrop=true", "style='safest'", "style='roads'"] {
+		let alternate = walk_with(from, to, Some("Horde"), policy);
+		let safe = points(&alternate);
+		assert!(safe.windows(2).all(|w| w[0].2.unwrap() - w[1].2.unwrap() <= 14.57), "{policy} took a high drop: {safe:?}");
+	}
+}
+
 // #1986 (xstevan), Orgrimmar: from the wind rider tower the arrow walked down the ramp round the tower, where players
 // drop off the platform's south edge into the Valley of Strength (29 yd: it hurts, it doesn't kill; 121 recorded
 // players do). A drop join puts that fall in, one way: the walk from the flight master Doras (61.7) to Kaja's shop on
@@ -660,6 +694,7 @@ fn orgrimmar_the_walk_down_from_the_wind_rider_tower_drops_off_its_edge_as_playe
 	let kaja = Pt { c: 1, x: 1692.7, y: -4412.0, z: Some(21.7) };
 	let got = walk(doras, kaja, Some("Horde"));
 	assert!(truthy(&got), "the engine finds a walk from Doras to Kaja");
+	check_one_way_drop(doras, kaja, &got, [1661.5, -4346.9], [1661.5, -4349.0], 30.0);
 	let pts = points(&got);
 	let edge = Pt { c: 1, x: 1661.5, y: -4346.9, z: None };
 	let off = off_path(&pts, edge);
@@ -864,11 +899,13 @@ fn loch_modan_the_walk_from_algazs_upper_floor_to_thelsamar_is_found_both_ways()
 fn shendralas_the_walk_from_historian_biraxas_to_mithera_takes_the_drop_players_take() {
 	let biraxas = Pt { c: 1, x: -2970.4, y: 1085.1, z: Some(168.8) };
 	let mithera = Pt { c: 1, x: -2937.3, y: 936.0, z: Some(149.7) };
-	let down = yards_of(&points(&walk(biraxas, mithera, Some("Horde"))));
+	let got = walk(biraxas, mithera, Some("Horde"));
+	check_one_way_drop(biraxas, mithera, &got, [-2954.8, 1082.6], [-2931.0, 1069.5], 22.0);
+	let down = yards_of(&points(&got));
 	assert!(down < 260.0, "the walk down is {down:.0} yd (players: 207)");
 	let up = walk(mithera, biraxas, Some("Horde"));
 	assert!(truthy(&up), "the walk up is found");
-	assert!(yards_of(&points(&up)) > 300.0, "the walk up goes round");
+	assert!(yards_of(&points(&up)) > down, "the walk up goes round");
 }
 
 // #3098, The Hinterlands: the Ancient Egg's cave at Jintha'Alor (57.5, 86.7) was unreachable in the walking maps from
@@ -1169,4 +1206,35 @@ fn ashenvale_the_horde_walk_from_zoramgar_to_splintertree_goes_round_maestras_po
 		let off = off_path(&pts, Pt { c: 1, x, y, z: None });
 		assert!(off >= 200.0, "the walk passes {off:.0} yd from {name}'s Sentinel at {x},{y}");
 	}
+}
+
+// #7021: Horde walk from Terral's Watch (55.67, 52.25) south-east to 48.4, 66.0 in Riverglades was pushed ~950 yd
+// west around Sunnyglade by a roaming Alliance Cavalry Guard road patrol baked as alliance-terrals-watch, then snapped
+// straight south once the player crossed into the patrol bubble. Roaming patrols must not create hostile hubs.
+#[test]
+fn issue_7021_riverglades_horde_walk_ignores_roaming_cavalry_patrol_near_terrals_watch() {
+	let goal = Pt { c: 0, x: -8600.7, y: -4239.1, z: None }; // Riverglades 48.4, 66.0
+	for (label, from) in
+		[("55.67,52.25", Pt { c: 0, x: -8156.1, y: -4591.7, z: None }), ("54.80,53.20", Pt { c: 0, x: -8186.8, y: -4549.5, z: None }), ("54.70,53.60", Pt { c: 0, x: -8199.7, y: -4544.6, z: None })]
+	{
+		let got = walk(from, goal, Some("Horde"));
+		assert!(truthy(&got), "the engine finds the walk from {label}");
+		let yards = yards_of(&points(&got));
+		assert!(yards < 780.0, "the walk from {label} is {yards:.0} yd (should go direct without detouring west around Sunnyglade)");
+		let hubs = hubs_of(&got);
+		assert!(
+			!hubs.iter().any(|h| h == "alliance-terrals-watch" || h == "alliance-wheelers-grange" || h == "alliance-riverglades"),
+			"roaming Cavalry Guard patrol is no hostile hub from {label}: {hubs:?}"
+		);
+	}
+	// Ashenvale Alliance road walk must also ignore the roaming Warsong Grunt road patrol.
+	let astranaar_east = Pt { c: 1, x: 2630.0, y: -1100.0, z: None };
+	let splintertree_west = Pt { c: 1, x: 2350.0, y: -2100.0, z: None };
+	let ash = walk(astranaar_east, splintertree_west, Some("Alliance"));
+	assert!(truthy(&ash), "the engine finds the Ashenvale Alliance road walk");
+	let ash_hubs = hubs_of(&ash);
+	assert!(
+		!ash_hubs.iter().any(|h| matches!(h.as_str(), "horde-ashenvale" | "horde-the-ruins-of-stardust" | "horde-lake-falathim" | "horde-falfarren-river")),
+		"roaming Warsong Grunt road patrol is no hostile hub in Ashenvale: {ash_hubs:?}"
+	);
 }

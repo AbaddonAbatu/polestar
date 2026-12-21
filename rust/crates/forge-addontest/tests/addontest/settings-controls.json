@@ -1,6 +1,6 @@
 {
  "_about": "Every control of the settings window in a release (its setting key, its binding's action, or the English label of a control without either), with where that release showed it. tests/addontest/settings-coverage.rs fails when one is no longer reachable in the settings window. A release's list is checked once this build is that release or later. Written from each release's own window (every page, tab and section it registered): `_recorded` is the last release written, by the coverage test with SETTINGS_CONTROLS_RECORD=1 (docs/RELEASING.md). `_retired`: the controls a release took out on purpose, each with that release, why, and `to`, the control that took its place: from 0.4.5 on, a settings search for the old label finds that control first and the release's notes name the old label.",
- "_recorded": "0.5.0.3",
+ "_recorded": "0.5.1",
  "_retired": {
   "qol.trainAll": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All); a saved value is ignored and Polestar never buys at a trainer", "to": null },
   "qol.trainAllButton": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All button)", "to": null },
@@ -9,7 +9,9 @@
   "gear.spec.WARRIOR": { "release": "0.5.0", "why": "0.5.0 removed Polestar's built-in stat weights; install ForeverLevelingBiS for automatic gear upgrade advice", "to": "gear.enabled" },
   "gear.useBags": { "release": "0.5.0", "why": "0.5.0 removed Polestar's built-in scoring engine and bag-item weapon pairing; ForeverLevelingBiS handles weapon checks directly", "to": "gear.enabled" },
   "label:Adjust weights": { "release": "0.5.0", "why": "0.5.0 removed Polestar's built-in stat weights and weight adjustment editor; install ForeverLevelingBiS for gear upgrade advice", "to": "gear.enabled" },
-  "label:Manage custom weights": { "release": "0.5.0", "why": "0.5.0 removed Polestar's built-in Pawn scale importer and custom weights editor; install ForeverLevelingBiS for gear upgrade advice", "to": "gear.enabled" }
+  "label:Manage custom weights": { "release": "0.5.0", "why": "0.5.0 removed Polestar's built-in Pawn scale importer and custom weights editor; install ForeverLevelingBiS for gear upgrade advice", "to": "gear.enabled" },
+  "ui.compact": { "release": "0.5.1", "why": "0.5.1 took the Compact mode switch out of the Compact tab: the window mode is picked on the Layout tab's mode cards", "to": "ui.compactBefore" },
+  "ui.minimal": { "release": "0.5.1", "why": "0.5.1 took the Super compact window switch out of the Compact tab: the window mode is picked on the Layout tab's mode cards", "to": "ui.compactParty" }
  },
  "0.3.6": [
   {
@@ -3043,16 +3045,6 @@
    "label": "Polestar sounds",
    "at": [
     "Sounds >  > Sounds"
-   ]
-  }
- ],
- "0.5.1": [
-  {
-   "id": "behavior.dungeons",
-   "kind": "dropdown",
-   "label": "Dungeons in my route",
-   "at": [
-    "Guide > Automation > Quests"
    ]
   }
  ],
@@ -6165,9 +6157,25 @@
    ]
   },
   {
+   "id": "ui.minimalGoals",
+   "kind": "toggle",
+   "label": "All objectives",
+   "at": [
+    "Guide window > Compact > Super compact"
+   ]
+  },
+  {
    "id": "ui.minimalOrder",
    "kind": "order",
    "label": "Order",
+   "at": [
+    "Guide window > Compact > Super compact"
+   ]
+  },
+  {
+   "id": "ui.minimalPanels",
+   "kind": "toggle",
+   "label": "Journey and While you're here on a bar",
    "at": [
     "Guide window > Compact > Super compact"
    ]
@@ -6214,6 +6222,74 @@
    "label": "Auto-resume when leaving a dungeon",
    "at": [
     "Guide > While you play > Pause"
+   ]
+  }
+ ],
+ "0.5.1": [
+  {
+   "id": "ui.compactAlong",
+   "kind": "toggle",
+   "label": "In compact mode",
+   "at": [
+    "Guide window > Parts > Panels & cards"
+   ]
+  },
+  {
+   "id": "ui.compactBefore",
+   "kind": "toggle",
+   "label": "In compact mode",
+   "at": [
+    "Guide window > Parts > Step text"
+   ]
+  },
+  {
+   "id": "ui.compactJourney",
+   "kind": "toggle",
+   "label": "Journey in compact mode",
+   "at": [
+    "Guide window > Parts > Up next"
+   ]
+  },
+  {
+   "id": "ui.compactThen",
+   "kind": "toggle",
+   "label": "Then: line",
+   "at": [
+    "Guide window > Compact > Compact"
+   ]
+  },
+  {
+   "id": "ui.compactTip",
+   "kind": "toggle",
+   "label": "In compact mode",
+   "at": [
+    "Guide window > Parts > Step tips"
+   ]
+  },
+  {
+   "id": "ui.compactUpNext",
+   "kind": "toggle",
+   "label": "In compact mode",
+   "at": [
+    "Guide window > Parts > Up next"
+   ]
+  },
+  {
+   "id": "ui.compactXp",
+   "kind": "toggle",
+   "label": "In compact mode",
+   "at": [
+    "Guide window > Parts > Progress & pace"
+   ]
+  }
+ ],
+ "0.6.0": [
+  {
+   "id": "behavior.dungeons",
+   "kind": "dropdown",
+   "label": "Dungeons in my route",
+   "at": [
+    "Guide > Automation > Quests"
    ]
   }
  ]

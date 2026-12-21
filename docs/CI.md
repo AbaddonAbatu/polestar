@@ -55,6 +55,17 @@ a changelog fragment, or none.
   `main` or `next`: forge built on a cache miss, the whole Node suite and
   every check.
 
+The plan runs small selections directly. For larger selections it assigns
+the longest estimated files first to the lightest shard (up to six for
+partial runs, eight for full runs). Timings affect scheduling only. Tests
+new to the candidate join the base selection. Each shard uses Node 24 and
+Lua 5.1. A single SHA-256 checked archive carries the same forge binary,
+public data and baseline to all jobs in the run. Pushes carry only forge.
+The preview, changelog, translation and guide checks run alongside the
+Node shards. The required `Tests` job checks their status, verifies each
+file completed exactly once and reconciles test counts with Node's summaries
+before applying the baseline. Its summary lists elapsed time by shard.
+
 `forge.yml`'s `Forge lane` job says one of four:
 
 - **run** for Rust, the compiler's fixtures and the documents the Rust tests
@@ -75,12 +86,16 @@ a changelog fragment, or none.
   the cache has none for this code.
 - **skip** for anything else: `Format, lints, tests` passes in seconds.
 
-The addon's Lua tests run in three shards at once (`Addon tests 1/3` to
-`3/3`: addontest's tests dealt out in turn, each in exactly one; the crate's
-unit tests and the scenes in `1/3` as well, a few seconds here since the
-scenes skip without a release build) from one build (`Addon tests
-build`); `Format, lints, tests` waits for every job its lane runs and fails
-when one did not pass. Pushes to `main` and `next` run everything on
+Format and Clippy run alongside workspace tests. The documented commands
+use the CLI Cargo built for integration tests. The addon's Lua tests share
+one build across six runners. Two run the settings timing and allocation
+sessions separately. The other four divide the remaining tests, with the
+unit tests and scenes on the first. `Format, lints, tests` waits for the
+lane, lint, workspace and addon jobs its lane requires. The minimum Rust
+version and wasm32 still report separately. Merge groups and train pushes
+read Rust caches without saving new entries.
+
+Pushes to `main` and `next` run everything on
 `FORGE_PATHS` and save the caches the pull requests after them read, with
 one exception: a push to `next` whose tree is exactly the tree a batch
 pre-test's `forge.yml` run passed on its `train/` branch takes a fifth
@@ -310,12 +325,11 @@ older than the commit the pull request merges into (a run takes over half
 an hour, and a newer push replaces a waiting one), so a test merged to
 `next` in between is missing from it too. `tools/ci-tests.sh` runs those tests
 again in the base checkout on the same data: one that fails there too is
-`next`'s, and passes the job; one that passes there is a new failure. Only a
-failing test the base does not have either (one the pull request adds or
-renames) has nothing to be held to: for this repository's own branches it
-is a warning, since the release data's runs check it (`Release data` when the
-pull request changes the data, the post-merge gates after the merge); for a
-fork it fails.
+`next`'s, and passes the job; one that passes there is a new failure. A
+failure without a matching failure on the base blocks every ready pull
+request and merge group, including new and renamed tests. If no public
+snapshot is available, check the Public data workflow on `next` and retry
+after it has published one.
 
 **Release data.** The release data is built from recordings and private
 sources and is never published: it stays on the maintainers' machine, where
@@ -384,7 +398,7 @@ A finding on this data can be the data's, not the guide's. With `base` (the
 branch the batch started from), each check runs on the base as well (its
 data built by the head's forge from the base's corrections) and fails only
 on findings the base does not have; line and step numbers are left out of
-the comparison, so an inserted step does not make every later finding new.
+the check, so an inserted step does not make every later finding new.
 A guide folder or playtest group that does not compile on this data (on
 `next` today: the class guides, 4 errors) is not played, and that is a
 finding only when the base does play it; its compile errors are compared

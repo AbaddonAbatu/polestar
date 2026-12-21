@@ -41,7 +41,11 @@ const key = (f) => `${f.file}\u0000${f.name}`;
 // the split file itself.
 const SPLIT_GUIDES_REPORTED = /^tests\/guides-reported-[^/]+\.test\.js$/;
 const PRE_SPLIT_GUIDES_REPORTED = 'tests/guides-reported.test.js';
-const lookupFiles = (file) => (SPLIT_GUIDES_REPORTED.test(file) ? [file, PRE_SPLIT_GUIDES_REPORTED] : [file]);
+function lookupFiles(file) {
+	if (SPLIT_GUIDES_REPORTED.test(file)) return [file, PRE_SPLIT_GUIDES_REPORTED];
+	if (/^tests\/playtest-cli-(class|goals|handoff|learn|level|route|stuck)\.test\.js$/.test(file)) return [file, 'tests/playtest.test.js'];
+	return [file];
+}
 const lookupKeys = (f) => lookupFiles(f.file).map((file) => key({ file, name: f.name }));
 const baseFile = (file, baseDir) => lookupFiles(file).find((cand) => fs.existsSync(path.join(baseDir, cand))) || null;
 
@@ -115,11 +119,10 @@ function rerunArgs(unseen, baseDir) {
 	return [...names.map((n) => `--test-name-pattern=${exact(n)}`), ...files];
 }
 
-// --unseen-ok: a failure of a test next has not run only warns (this repository's own branches: their Release
-// data job runs it on the release data). --base <dir>: the base checkout, for a baseline without passing tests.
+// --base <dir>: the base checkout, for a baseline without passing tests.
 // --base-run <file>: `rerun`'s tests in the base checkout.
 function main(argv) {
-	const flags = new Set(['--github', '--unseen-ok']);
+	const flags = new Set(['--github']);
 	const valued = new Set(['--base', '--base-run']);
 	const opt = {};
 	const args = [];
@@ -131,26 +134,27 @@ function main(argv) {
 	const baseDir = opt['--base'] || null;
 	if (args[0] === 'rerun' && args.length === 3 && baseDir) {
 		const { unseen } = compare(read(args[1]), read(args[2]), { baseDir });
-		process.stdout.write(rerunArgs(unseen, baseDir).map((a) => `${a}\0`).join(''));
+		const rerun = rerunArgs(unseen, baseDir);
+		if (unseen.length) console.error(`${unseen.length} failing test(s) absent from the baseline. ${rerun.length ? 'Rerunning matching names on the base.' : 'No matching test files on the base.'}`);
+		process.stdout.write(rerun.map((a) => `${a}\0`).join(''));
 		return 0;
 	}
 	if (args[0] !== 'compare' || args.length !== 3) {
-		console.error('usage: node tools/ci-failures.js compare <baseline.jsonl> <run.jsonl> [--github] [--unseen-ok] [--base <dir>] [--base-run <base-run.jsonl>]');
+		console.error('usage: node tools/ci-failures.js compare <baseline.jsonl> <run.jsonl> [--github] [--base <dir>] [--base-run <base-run.jsonl>]');
 		console.error('       node tools/ci-failures.js rerun <baseline.jsonl> <run.jsonl> --base <dir>');
 		return 2;
 	}
 	const github = !!opt['--github'];
-	const unseenOk = !!opt['--unseen-ok'];
 	const { added, unseen, known } = compare(read(args[1]), read(args[2]), { baseDir, baseRun: opt['--base-run'] ? read(opt['--base-run']) : [] });
 	console.log(`${known.length} failure(s) next has too (the public data's, not this change's); ${added.length} new; ${unseen.length} of tests next has not run`);
 	for (const f of known) console.log(`  known:  ${f.file}: ${f.name}`);
 	for (const f of added) console.log(`  NEW:    ${f.file}: ${f.name}`);
 	for (const f of unseen) console.log(`  UNSEEN: ${f.file}: ${f.name}`);
-	const failing = unseenOk ? added : [...added, ...unseen];
+	const failing = [...added, ...unseen];
 	if (github) {
 		for (const f of added) console.log(`::error file=${f.file}::${f.name.replace(/[\r\n]+/g, ' ')} fails here and passes on next`);
-		for (const f of unseen) console.log(`::${unseenOk ? 'warning' : 'error'} file=${f.file}::${f.name.replace(/[\r\n]+/g, ' ')} fails on the public data and next has no such test${unseenOk ? ': the Release data job runs it on the release data' : ''}`);
-		const rows = ['## Tests on public data', '', `${added.length} new failure(s); ${unseen.length} failure(s) of tests next has not run${unseenOk ? ' (warnings: Release data runs them)' : ''}; ${known.length} failing on next too (left out).`, ''];
+		for (const f of unseen) console.log(`::error file=${f.file}::${f.name.replace(/[\r\n]+/g, ' ')} fails on the public data and no matching failure was recorded on the base`);
+		const rows = ['## Tests on public data', '', `${added.length} new failure(s); ${unseen.length} failure(s) of tests next has not run; ${known.length} failing on next too (left out).`, ''];
 		const list = [...added, ...unseen];
 		if (list.length) rows.push('| file | test |', '|---|---|', ...list.map((f) => `| ${f.file} | ${f.name.replace(/\|/g, '\\|')} |`), '');
 		fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, rows.join('\n'));

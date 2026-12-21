@@ -7040,6 +7040,66 @@
 				}
 			],
 			"issue": 6497
+		},
+		{
+			"id": "6517-supplies-and-studies-dustbowl",
+			"faction": "Horde",
+			"quest": 97663,
+			"objective": 1,
+			"at": {
+				"map": 1418,
+				"x": 30.21,
+				"y": 58.25,
+				"frame": "era"
+			},
+			"note": "Supplies and Studies: the quest asks for ogres in the Dustbowl, where both Etched Stones stand a short walk south of the ogre camp. The step pointed at the ogres' other camp at 62.0,70.2 in the east of the zone, which has the ogres but neither stone.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 97663: the supplies were looted around 30.21,58.25 and the two stones used at 31.68,60.9 and 28.85,60.4 on map 1418 (3 to 4 recorded players)"
+				},
+				{
+					"kind": "questie",
+					"ref": "quests.json objectives of 97663: item 278515 from Dustbelcher Ogres and Brutes (2701, 2715), objects 668003 and 668004 (Etched Stone), which stand only in the Dustbowl"
+				}
+			],
+			"issue": 6517
+		},
+		{
+			"id": "6748-black-shield-venom-sacs",
+			"faction": "Horde",
+			"quest": 1322,
+			"objective": 1,
+			"path": {
+				"map": 1445,
+				"frame": "era",
+				"points": [
+					[
+						42.72,
+						13.85
+					],
+					[
+						40.9,
+						18.71
+					],
+					[
+						43.67,
+						22.46
+					]
+				]
+			},
+			"note": "The Black Shield: every Darkfang kind (4411-4415) drops the Acidic Venom Sacs, but the step's loop had one point, the Darkfang Spider (4413) by Brackenwall Village, which has two spawns in the zone, so a player could find nothing there. The loop now also passes the two nearest Darkfang Lurker camps in the same northern woods (36-37, a level above the Spiders and below the Venomspitters and Creepers), where players looted the sacs.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 1322 objective 1: sacs looted around 40.9,18.71 (6 players) and 43.67,22.46 (6 players) on map 1445; spawn data: 7 Darkfang Lurkers (4411) within 4 map units of the first point, 5 of the second, and one Darkfang Spider plus 4 Lurkers at the step's own 42.72,13.85"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6748 (jvlar, Tauren Druid 34): the step sent the player to one spot at 42.90,14.20 where there were no spiders to kill, while the spiders that drop the sacs are all over the zone"
+				}
+			],
+			"issue": 6748
 		}
 	]
 }

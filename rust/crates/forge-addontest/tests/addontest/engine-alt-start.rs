@@ -305,3 +305,26 @@ fn t_6587_a_tauren_keeps_the_whole_chain() {
 	assert_eq!(out["mull"], json!(["turnin:na", "accept:skipped", "accept:pending"]));
 	assert_eq!(out["elder"], json!(["goto:pending", "turnin:skipped"]));
 }
+
+#[test]
+fn a_shared_stormwind_quest_does_not_send_a_gnome_to_zephras_isle_5340() {
+	for progress in ["w.onQuest(399)", "w.complete({399})"] {
+		let out = run(
+			&format!(
+				r#"w.race, w.raceName, w.raceID = "Gnome", "Gnome", 7
+			w.class, w.className, w.level = "MAGE", "Mage", 13
+			{progress}"#
+			),
+			r#"
+			Polestar.RegisterGuide({ id = "test/zephras", pack = "test", title = "Zephras Isle", faction = "Alliance", races = { "Skyborne" },
+				minLevel = 1, maxLevel = 15, category = "Leveling", zone = 2521, zoneName = "Zephras Isle", steps = {
+				{ title = "Thendal Grove", goals = { { t = "accept", quest = 92460, title = "Coming of Age", npc = 251362, map = 2521, x = 42.76, y = 23.46 } } },
+				{ title = "Baros Alexston", goals = { { t = "accept", quest = 399, title = "Humble Beginnings", npc = 1646, map = 1453, x = 57.73, y = 47.71 } } },
+			} })
+			E.SetGuide("test/zephras"); stub.advance(0.6)
+			emit(shown())"#,
+		);
+		assert_eq!(out["notice"], "Another race's starting zone", "{progress}: {out}");
+		assert_eq!(out["wp"], false);
+	}
+}

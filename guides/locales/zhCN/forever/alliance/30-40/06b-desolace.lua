@@ -35,9 +35,9 @@ return {
 	-- Step 5: Kreldig Ungor: The Karnitol Shipwreck
 	-- {npc:5638} Kreldig Ungor · {area:608} Nijel's Point · {item:6245} Karnitol's Satchel
 	-- plural, as words: Slitherblade Tidehunters = {npc:4716} Slitherblade Tidehunter
-	["{npc:5638} stands in the middle of {area:608}: {item:6245} drops occasionally from Slitherblade Tidehunters and Sea Witches on the north-west coast (optional)."] = "",
+	["{npc:5638} stands in the middle of {area:608}: {item:6245} drops occasionally from Slitherblade Tidehunters and Sea Witches on the north-west coast (optional)."] = "{npc:5638}在{area:608}中央。西北海岸的滑刃潮行者和滑刃海巫偶尔会掉落{item:6245}（可选）。",
 	-- {npc:5638} Kreldig Ungor · {area:598} Sar'theris Strand
-	["{npc:5638}: optional drop on {area:598}"] = "",
+	["{npc:5638}: optional drop on {area:598}"] = "{npc:5638}：可选，去{area:598}击杀怪物获取任务物品",
 
 	-- Step 6: Azore Aldamort
 	-- {npc:11863} Azore Aldamort · {area:2405} Ethel Rethor · {zone:1443} Desolace
@@ -114,8 +114,7 @@ return {
 
 	-- Step 20: Gelkis Village
 	-- {area:606} Gelkis Village · {area:602} Mannoroc Coven · {npc:5397} Uthek the Wise · {quest:1382} Strange Alliance · {zone:1443} Desolace
-	-- was: ["South-west to {area:606} on the way to {area:602}: {npc:5397} takes the Crude Charms from the first {zone:1443} visit."] = "前往{area:602}途中，先向西南去{area:606}，把第一次来{zone:1443}时收集的粗制咒符交给{npc:5397}。"
-	["South-west to {area:606} on the way to {area:602}: {npc:5397} takes {quest:1382} from the first {zone:1443} visit."] = "",
+	["South-west to {area:606} on the way to {area:602}: {npc:5397} takes {quest:1382} from the first {zone:1443} visit."] = "去{area:602}的路上，先往西南到{area:606}，找{npc:5397}交还第一次来{zone:1443}时接的“{quest:1382}”。",
 
 	-- Step 21: Mannoroc Coven
 	-- {area:602} Mannoroc Coven · {item:6252} Doomwarder Blood · {npc:5760} Lord Azrethoc
