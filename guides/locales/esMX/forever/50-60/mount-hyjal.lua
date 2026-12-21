@@ -413,16 +413,16 @@ return {
 	-- {npc:260148} Scourge Reanimator
 	["A group choice below level 58: the {npc:260148} that answers the burnt bone pile is level 59-60. Grouping up is advised; alone, this guide comes back past the pile later."] = "Para ir en grupo por debajo del nivel 58: el {npc:260148} que responde a la pila de huesos quemada es de nivel 59-60. Se recomienda ir en grupo; si vas solo, esta guía vuelve a pasar por la pila más tarde.",
 
-	-- Step 88: Eluneth and the veteran
+	-- Step 88: Hyjal Silphium
+	-- {npc:244512} Ortak Lomgok · {area:16868} Mourning's Rest · {npc:264089} Eluneth
+	-- plural, as words: Death Wailers = {npc:249226} Death Wailer
+	["Gather {npc:244512}'s silphium in the meadows up the slope north-east of {area:16868}, then ride south-west to {npc:264089}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "",
+
+	-- Step 89: Eluneth and the veteran
 	-- {npc:264089} Eluneth
 	["{npc:264089} and the veteran"] = "{npc:264089} y el veterano",
 	-- {npc:264089} Eluneth · {npc:255009} Veteran of the Third War · {area:16868} Mourning's Rest
 	["Back to {npc:264089}, then the ghostly {npc:255009} on your way west. He doesn't keep to one spot: players have met him anywhere in {area:16868} from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line."] = "De vuelta con {npc:264089}, luego el fantasmal {npc:255009}, de camino al oeste. No se queda en un solo lugar: los jugadores lo han encontrado en cualquier parte de {area:16868}, desde su borde oeste (20,60) hacia el noreste hasta cerca de 25,51, así que si no está en la flecha, búscalo a lo largo de esa línea.",
-
-	-- Step 89: Hyjal Silphium
-	-- {area:16868} Mourning's Rest · {npc:244512} Ortak Lomgok · {area:16848} Elderwild
-	-- plural, as words: Death Wailers = {npc:249226} Death Wailer
-	["North-east up the slope from the veteran, north of {area:16868}: {npc:244512}'s silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to {area:16848}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "Al noreste, subiendo la ladera desde el veterano, al norte de {area:16868}: el silfio de Hyjal de {npc:244512} crece en los prados de ahí, donde lo recogieron los jugadores de la Horda de nuestras grabaciones. Luego ve al oeste hasta {area:16848}.\nCuidado: los sollozadores de la muerte (61, élites raros) flotan sobre estas laderas: no te cruces en su camino.",
 
 	-- Step 90: Elderwild
 	["West to the Alliance outpost."] = "Al oeste, hasta el puesto de la Alianza.",
@@ -580,8 +580,9 @@ return {
 
 	-- Step 127: Deadwood Den
 	["Deadwood Den"] = "",
-	-- {npc:244425} Barkskin Matriarch · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
-	["North-west into Deadwood Den to the caged {npc:244425}: take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	-- {npc:244425} Barkskin Matriarch · {area:17145} Cradle of Tranquility · {area:17144} Malorne's Retreat · {quest:91698} Barkskin Breakout · {npc:259874} Deadwood Warden · {npc:265026} Murkborn Elemental
+	["The caged {npc:244425} is inside Deadwood Den, deep under the {area:17145}: go in at its mouth at the north end of {area:17144} and follow the tunnel north-east to her. Take {quest:91698}, kill a {npc:259874} (level 58) nearby for the key, free her and escort her out of the den.\nCareful: stay on the upper path north of the den's bottom pond, where a level 59 elite {npc:265026} patrols."] = "",
+	["the mouth of Deadwood Den"] = "",
 	-- {item:272936} Deadwood Key · {npc:259874} Deadwood Warden
 	["{item:272936}, from {npc:259874}"] = "",
 	-- {npc:244425} Barkskin Matriarch
@@ -793,6 +794,7 @@ return {
 	-- ["Into the burrow for the elders, {npc:260661} and {npc:256660}."] = "Entra en la guarida por los ancianos, {npc:260661} y {npc:256660}.",
 	-- ["New in Forever: this guide follows what players did on {area:616}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{area:616} lies south of {zone:1452}. Fly to {area:2255} (from Theramore on the Alliance route; the Horde route already ends there), bind your Hearthstone at the inn (partway through this guide {npc:256222} sends you to {area:493}, and the way there starts in {area:2255}), then ride south down the road through {area:2249} and on through {area:2256}, which leads up into {area:616}.\nCareful: elites stand along the whole way in. Frostmaul Giants and Preservers (59-60) flank the road through {area:2249}, and Hederine Slayers, Initiates and Manastalkers (57-58) line {area:2256} from its mouth to the zone line, with {npc:10201} (61) on its east side. Follow the arrows' line at full speed, never stop or fight on the way, and don't turn off it."] = "Nuevo en Forever: esta guía sigue lo que hicieron los jugadores en {area:616}. Si un paso está mal, avísanos en el Discord o el GitHub de Polestar e indica el paso.\n{area:616} está al sur de {zone:1452}. Vuela a {area:2255} (desde Theramore en la ruta de la Alianza; la ruta de la Horda ya termina ahí), vincula tu piedra de hogar en la posada (a mitad de esta guía {npc:256222} te manda a {area:493}, y el camino hasta allí empieza en {area:2255}), y luego baja al sur por el camino que cruza {area:2249} y sigue por {area:2256}, que sube hasta {area:616}.\nCuidado: hay élites a lo largo de todo el camino. Gigantes y valedores Machacahielo (59-60) flanquean el camino por {area:2249}, y Destripadores, Iniciados y Acechamaná Hederine (57-58) bordean {area:2256} desde su entrada hasta el límite de la zona, con {npc:10201} (61) en su lado este. Sigue la línea de las flechas a toda velocidad, no te detengas ni pelees en el camino y no te desvíes.",
 	-- ["North-east to {npc:263394}. Drain him first: use {npc:263406}'s eye on him, and only then fight him. Undrained, he and {npc:252457} are level 60 elites. {npc:267439}, an elite (level 61), walks this corner of {area:16866}: keep out of his way.\nCareful: Legion Hulks (60, rare elites) stomp through {area:16866}'s camps: give them room."] = "Al noreste, hasta {npc:263394}. Drénalo primero: usa el ojo de {npc:263406} sobre él, y solo entonces pelea. Sin drenar, él y {npc:252457} son élites de nivel 60. {npc:267439}, un élite (nivel 61), recorre esta esquina de {area:16866}: no te cruces en su camino.\nCuidado: los Legion Hulks (60, élites raros) pisotean los campamentos de {area:16866}: dales espacio.",
+	-- ["North-east up the slope from the veteran, north of {area:16868}: {npc:244512}'s silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to {area:16848}.\nCareful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way."] = "Al noreste, subiendo la ladera desde el veterano, al norte de {area:16868}: el silfio de Hyjal de {npc:244512} crece en los prados de ahí, donde lo recogieron los jugadores de la Horda de nuestras grabaciones. Luego ve al oeste hasta {area:16848}.\nCuidado: los sollozadores de la muerte (61, élites raros) flotan sobre estas laderas: no te cruces en su camino.",
 	-- ["South Bonfire"] = "South Bonfire",
 	-- ["South down the west side of the shrub field to the ancients' outpost: kill the {npc:248395} you pass for {npc:249235}. {npc:260626}, the flight mistress, waits by the outpost; {npc:248367} and {npc:265586} stand with the ancient {npc:248366}."] = "Al sur por el lado oeste del campo de arbustos hasta el puesto de los ancianos: mata los {npc:248395} que encuentres para {npc:249235}. {npc:260626}, la maestra de vuelo, espera junto al puesto; {npc:248367} y {npc:265586} están con el anciano {npc:248366}.",
 	-- ["Southeast Bonfire"] = "Southeast Bonfire",

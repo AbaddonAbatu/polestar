@@ -108,7 +108,6 @@ return {
 
 	-- Step 20: Dreka'Sur
 	-- {area:1997} Bloodvenom Post · {npc:9464} Overlord Ror · {npc:9620} Dreka'Sur · {area:493} Moonglade · {zone:1452} Winterspring
-	-- was: ["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing through {area:1769} to {area:493} and {zone:1452}."] = "向北经过{area:1997}时，先把{npc:9464}的爪子交给{npc:9620}，再继续穿过{area:1769}，前往{area:493}和{zone:1452}。"
 	["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing to {area:493} and {zone:1452}."] = "向北骑过{area:1997}，把{npc:9464}的獠牙交给{npc:9620}，再继续前往{area:493}和{zone:1452}。",
 	-- {npc:9620} Dreka'Sur · {npc:9464} Overlord Ror
 	["{npc:9620}: {npc:9464}'s tusks"] = "找{npc:9620}交付{npc:9464}的爪子",

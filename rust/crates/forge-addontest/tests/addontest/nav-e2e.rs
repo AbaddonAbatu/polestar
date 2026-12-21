@@ -6985,6 +6985,92 @@ fn t_5745_grizzled_den_frosthowl_walks_down_to_cave_mouth_and_inside() {
 	assert!(out["nearMouth"].as_f64().is_some_and(|d| d <= 35.0), "must pass through the Grizzled Den mouth (42.42,54.45): {out}");
 }
 
+/// Undercity multi-floor tracking, covered Trade Quarter ramp arrow stability, and empirical drop
+/// preservation on format 6: Ruins of Lordaeron courtyard stays outdoors (m=0), south elevator
+/// chambers report a single clean floor with no phantom shaft floor beneath, walking 2 yd off-center
+/// up the Trade Quarter ring avoids left-right arrow ping-ponging, and Orgrimmar's flight tower
+/// retains its recorded drop shortcut.
+#[test]
+fn nav3d_undercity_floors_ramp_arrow_and_empirical_drops_stay_clean() {
+	skip_unless_ready!();
+	if !is_format6() {
+		return;
+	}
+	let out = run(
+		r#"
+		local P, F = Polestar_NavEngine, N.follow
+		P.FindSync(0, { x = 1544.8, y = 240.6, z = -41.3 }, { x = 1630, y = 240, z = 62.6, reach = 10 }, { profile = "Horde", walkLevel = 60 })
+		local function surfInfo(c, x, y)
+			local out, areas = {}, {}
+			local n = P.SurfacesAt(c, x, y, out, areas) or 0
+			local maxZ, topM = -1e9, -1
+			for i = 1, n do
+				if out[i] > maxZ then maxZ, topM = out[i], out[-i] or -1 end
+			end
+			return { n = n, maxZ = r1(maxZ), topM = topM }
+		end
+		local botElev = surfInfo(0, 1544.8, 240.6)
+		local topElev = surfInfo(0, 1553.1, 240.6)
+		local ruins = surfInfo(0, 1630.0, 240.0)
+
+		-- Walk 2 yd off-center along Undercity Trade Quarter from Jorah (-62) to South Lift (-41).
+		local line = assert(P.FindSync(0, { x = 1635.4, y = 144.9, z = -62.1 }, { x = 1545.0, y = 240.0, z = -41.3, reach = 8 }, { profile = "Horde", walkLevel = 60 }))
+		local xs, ys, zs, left = { covered = {}, detail = {} }, {}, {}, {}
+		for i, p in ipairs(line) do
+			xs[i], ys[i], zs[i] = p.x, p.y, p.z
+			if p.covered then xs.covered[i] = true end
+			if p.detail or p.terrainTurn then xs.detail[i] = true end
+		end
+		local function sight(x, y, X, Y, Z, z) return P.Sight(0, x, y, z, X, Y, Z, "Horde") end
+		local function reach(x, y, X, Y, z) return P.Sight(0, x, y, z, X, Y, nil, "Horde", true) end
+		local n = F.Smooth(xs, ys, zs, #line, sight, true)
+		left[n] = 0
+		for i = n - 1, 1, -1 do left[i] = left[i + 1] + sqrt((xs[i] - xs[i + 1]) ^ 2 + (ys[i] - ys[i + 1]) ^ 2) end
+		local S = {}
+		F.Reset(S)
+		F.Mark(xs, ys, zs, left, n, S)
+		local prevAng, prevSign, pingPongs = nil, 0, 0
+		for seg = 1, n - 1 do
+			local ax, ay, bx, by = xs[seg], ys[seg], xs[seg + 1], ys[seg + 1]
+			local dx, dy = bx - ax, by - ay
+			local segL = sqrt(dx * dx + dy * dy)
+			local steps = math.max(1, floor(segL))
+			local nx, ny = segL > 0 and (-dy / segL) or 0, segL > 0 and (dx / segL) or 0
+			for s = 0, steps - 1 do
+				local t = s / steps
+				local px, py = ax + dx * t + nx * 2.0, ay + dy * t + ny * 2.0
+				local qx, qy = F.Step(xs, ys, zs, left, n, S, px, py, nil, 50, sight, true, reach)
+				if qx then
+					local ang = math.atan2(qy - py, qx - px)
+					if prevAng then
+						local d = ((ang - prevAng + math.pi) % (2 * math.pi)) - math.pi
+						local sgn = d > 0.25 and 1 or (d < -0.25 and -1 or 0)
+						if sgn ~= 0 and prevSign ~= 0 and sgn ~= prevSign then pingPongs = pingPongs + 1 end
+						if sgn ~= 0 then prevSign = sgn end
+					end
+					prevAng = ang
+				end
+			end
+		end
+
+		-- Orgrimmar Flight Tower -> Valley of Strength keeps its recorded drop shortcut.
+		local ftLine, _, _, ftJob = P.FindSync(1, { x = 1676, y = -4315, z = 61 }, { x = 1629, y = -4373, z = 11, reach = 8 }, { profile = "Horde", walkLevel = 60, allowCrowdDrops = true })
+		emit({
+			botElev = botElev,
+			topElev = topElev,
+			ruins = ruins,
+			ucPingPongs = pingPongs,
+			orgFtYards = ftLine and ftJob and r1(ftJob.yards) or nil,
+		})"#,
+		true,
+	);
+	assert_eq!(out["botElev"]["n"].as_i64(), Some(1), "UC bottom south elevator must expose one clean floor: {out}");
+	assert_eq!(out["topElev"]["n"].as_i64(), Some(1), "UC top south elevator must expose one clean floor: {out}");
+	assert_eq!(out["ruins"]["topM"].as_i64(), Some(0), "Ruins of Lordaeron courtyard top surface must be outdoors (m=0): {out}");
+	assert!(out["ucPingPongs"].as_i64().is_some_and(|p| p <= 18), "UC Trade Quarter off-center ramp walk must stay smooth (<= 18 ping-pongs): {out}");
+	assert!(out["orgFtYards"].as_f64().is_some_and(|y| y <= 135.0), "Orgrimmar Flight Tower -> Valley of Strength must take the recorded drop shortcut (<= 135 yd): {out}");
+}
+
 /// A JSON value as a Lua table constructor.
 fn to_lua(v: &Value) -> String {
 	match v {

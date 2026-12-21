@@ -75,7 +75,6 @@ return {
 	-- Step 18: Caliph Scorpidsting
 	-- {area:985} Waterspring Field · {npc:7847} Caliph Scorpidsting
 	-- plural, as words: Wastewander Rogues = {npc:5615} Wastewander Rogue
-	-- was: ["Ride south-east to the eastern Wastewander camp at {area:985} for {npc:7847} (46), carried from your earlier {zone:1446} visit.\nCareful: Two stealthed Wastewander Rogues travel with him wherever he goes. Pull him out toward the towers away from the shadow mages."] = "向东南前往{area:985}东部的废土营地，击杀{npc:7847}（46级），完成上次来{zone:1446}时接的任务。\n小心！他走到哪里都有两名潜行的废土游荡者跟着。把他往塔楼方向引，远离废土暗法师。"
 	["Ride north-west to the eastern Wastewander camp at {area:985} for {npc:7847} (46).\nCareful: Two stealthed Wastewander Rogues travel with him wherever he goes. Pull him out toward the towers away from the shadow mages."] = "向西北骑到{area:985}东边的废土营地，击杀{npc:7847}（46级）。\n小心！他身边一直跟着两名潜行的废土游荡者。把他往哨塔方向引，远离废土暗法师。",
 
 	-- Step 19: Chief Engineer Bilgewhizzle: Caliph Scorpidsting
@@ -123,7 +122,6 @@ return {
 
 	-- Step 28: Thistleshrub Valley: kill these as you meet them
 	-- {area:980} Thistleshrub Valley
-	-- was: ["{quest:3362}: kill these as you meet them"] = "{quest:3362}：沿途击杀以下目标"
 	["{area:980}: kill these as you meet them"] = "{area:980}：遇到这些怪就杀",
 	-- {zone:1446} Tanaris · {quest:2864} Tran'rek · {area:1938} Broken Pillar
 	-- plural, as words: Gnarled Thistleshrubs = {npc:5490} Gnarled Thistleshrub
@@ -133,7 +131,6 @@ return {
 
 	-- Step 29: Tooga
 	-- {npc:5955} Tooga · {area:980} Thistleshrub Valley
-	-- was: ["{npc:5955}, a little turtle, wanders the west edge of the {quest:3362} between several spots: the arrow goes from one to the next until you find him. Leave the Thistleshrubs (48-50) alone."] = "小海龟{npc:5955}在{quest:3362}西缘的几个地点之间游荡：箭头会从一个点带到下一个点，直到你找到他。别去招惹蓟草（48-50）。"
 	["{npc:5955}, a little turtle, wanders the west edge of the {area:980} between several spots: the arrow goes from one to the next until you find him. Leave the Thistleshrubs (48-50) alone."] = "小海龟{npc:5955}在{area:980}西缘的几处地点间游荡。跟着箭头逐个找过去，直到找到它。别招惹讨厌的灌木怪（48-50级）。",
 
 	-- Step 30: Tooga's escort
@@ -164,7 +161,6 @@ return {
 
 	-- Step 35: Gadgetzan
 	-- {quest:2864} Tran'rek · {area:980} Thistleshrub Valley · {area:1938} Broken Pillar
-	-- was: ["Keep {quest:2864}'s {quest:3362}: its Rootshapers (49-50) come at the {area:1938}, on the way into Un'Goro at about 51."] = "先留着{quest:2864}给的{quest:3362}。任务要打的灌木塑根者（49-50级），留到约51级经{area:1938}前往安戈洛环形山时再打。"
 	["Keep {quest:2864}'s {area:980}: its Rootshapers (49-50) come at the {area:1938}, on the way into Un'Goro at about 51."] = "留着{quest:2864}给的“{area:980}”。等到51级左右去安戈洛环形山时，再到{area:1938}附近击杀灌木塑根者（49-50级）。",
 	-- {item:8526} Violet Tragan · {zone:1425} Hinterlands
 	["the {item:8526} grows in the {zone:1425}, around level 48"] = "{item:8526}生长在{zone:1425}，大约48级时",

@@ -797,9 +797,65 @@ function Path.Prefetch(map, x, y)
 	return prefetching
 end
 
+-- Bounded background route-ahead tile warmup queue (at most WARMUP_MAX active
+-- tiles at a time). Runs strictly as background work, skips loaded/missing tiles,
+-- and never cancels or competes with foreground demand Path.Prefetch.
+local warmups = {}
+local WARMUP_MAX = 2
+
+local function pruneWarmups()
+	local n = 0
+	for i = 1, #warmups do
+		local w = warmups[i]
+		if w and not w.done and not w.cancelled then
+			n = n + 1
+			warmups[n] = w
+		end
+	end
+	for i = n + 1, #warmups do warmups[i] = nil end
+end
+
+---@param map number
+---@param x number
+---@param y number
+---@return SPFPathJob?
+function Path.WarmTile(map, x, y)
+	if InCombatLockdown and InCombatLockdown() then return nil end
+	if not (Backend and Backend.WarmTile and Backend.IsNav3D(map)) then return nil end
+	pruneWarmups()
+	return Backend.WarmTile(map, x, y, function(job)
+		local p = prefetching
+		if p and not p.done and not p.cancelled and p.map == job.map and p.key ~= nil and p.key == job.key then
+			return p
+		end
+		for i = 1, #warmups do
+			local w = warmups[i]
+			if w.map == job.map and w.key ~= nil and w.key == job.key then
+				return w
+			end
+		end
+		if #warmups >= WARMUP_MAX then return nil end
+		local queued = enqueue(job)
+		warmups[#warmups + 1] = queued
+		return queued
+	end)
+end
+
+-- Cancel any queued background route-ahead tile warmups without disturbing foreground Prefetch.
+function Path.CancelWarmup()
+	for i = #warmups, 1, -1 do
+		local w = warmups[i]
+		warmups[i] = nil
+		if w and not w.done and not w.cancelled then
+			Path.Cancel(w)
+		end
+	end
+end
+
 -- The cluster Path.SurfacesAt reads is no longer needed decoded at rest (its reader stopped): a Prefetch queued or
 -- running is cancelled (its decode would land after this and stay), and the reader's cluster may go.
 function Path.ReleaseSurfaces()
+	Path.CancelWarmup()
 	local p = prefetching
 	prefetching = nil
 	if p and not p.done and not p.cancelled then

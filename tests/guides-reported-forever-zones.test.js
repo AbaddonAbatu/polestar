@@ -1589,3 +1589,33 @@ test('Mount Hyjal (#5664, #6368): Shroud of the Winter Wilds prep and Winterspri
 	const expl = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/exploration/kalimdor-45-60.guide'), 'utf8');
 	assert.match(expl, /Shroud of the Winter Wilds/, 'Kalimdor 45-60 exploration mentions Shroud of the Winter Wilds for Darkwhisper Gorge');
 });
+
+test('Horde 01b-riverglades: Da\'grosh sets zone Riverglades so Break Their Chains and follow-up goals stay on map 2548 (#6934, #6823)', { skip }, () => {
+	const list = goals('forever/horde/40-50/01b-riverglades.guide');
+	const dagrosh = list.filter(({ step }) => step.title === "Da'grosh");
+	assert.ok(dagrosh.length > 0, "Da'grosh step exists");
+	for (const { goal } of dagrosh) {
+		if (goal.map != null) {
+			assert.equal(goal.map, 2548, `Da'grosh goal ${goal.t} ${goal.quest || ''} must resolve on Riverglades (2548), got ${goal.map}`);
+		}
+	}
+	const src = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/horde/40-50/01b-riverglades.guide'), 'utf8');
+	assert.match(src, /step Da'grosh\n  when onquest 94744\n  zone Riverglades\b/);
+});
+
+test('Riverglades (both factions): Twilight Hollow cave mouth goto precedes It Takes Guts objectives (#6927)', { skip }, () => {
+	for (const file of ['forever/alliance/40-50/01b-riverglades.guide', 'forever/horde/40-50/01b-riverglades.guide']) {
+		const list = goals(file);
+		const mouth = at(list, `${file}: Twilight Hollow mouth`, (g) => g.t === 'goto' && g.map === 2548 && Math.abs((g.x || 0) - 76.59) < 0.1 && Math.abs((g.y || 0) - 26.77) < 0.1);
+		const guts = at(list, `${file}: It Takes Guts Rotflesh Mushroom`, (g) => g.quest === 95261 && g.t === 'collect' && g.item === 268664);
+		assert.ok(mouth < guts, `${file}: cave mouth (${mouth}) comes before It Takes Guts objective (${guts})`);
+	}
+});
+
+test('Alliance 01b-riverglades: Farmer Elbrim (What We Lost) comes before Claire\'s cave to avoid Sunnyglade backtracking', { skip }, () => {
+	const list = goals('forever/alliance/40-50/01b-riverglades.guide');
+	const elbrim = at(list, 'accept 94829 (What We Lost)', is('accept', 94829));
+	const claire = at(list, 'accept 95642 (Abominable Magics)', is('accept', 95642));
+	const fuzzle = at(list, 'accept 94961 (A Goblin\'s Worth)', is('accept', 94961));
+	assert.ok(elbrim < claire && claire < fuzzle, `Farmer Elbrim (${elbrim}) -> Claire's cave (${claire}) -> Fuzzle (${fuzzle})`);
+});
