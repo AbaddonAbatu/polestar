@@ -83,3 +83,42 @@ test('Valuable Vantages uses all three recorded vial positions (#6636)', { skip 
 		[1, 1416, 38.6, 94.8, 'l'], [2, 1424, 71.6, 30.2, 'l'], [3, 1424, 74.1, 73.4, 'l'],
 	]);
 });
+
+test('Stormwind accepts arrival at the trainer-side anvil and retains the other workshop (#7069)', { skip }, () => {
+	const { runAddon } = require('./helpers/lua');
+	const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
+	for (const guide of ['blacksmithing', 'mining-blacksmithing', 'engineering', 'mining-engineering']) {
+		const stations = route('professions/' + guide).filter(({ goal }) => goal.t === 'goto' && goal.text === 'Anvil');
+		assert.equal(stations.length, guide.endsWith('engineering') ? 29 : 36);
+		for (const { goal } of stations) {
+			const city = goal.candidates.filter((c) => c.map === 1453);
+			for (const [x, y] of [[59.8, 33.9], [63.8, 37.1]]) assert.ok(city.some((c) => c.x === x && c.y === y && c.f === 'l'));
+		}
+	}
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua'],
+		before: `
+local w = stub.world
+w.addMap(1453, { name = "Stormwind City", c = 0, top = -7995.83, bottom = -9154.17, left = 1722.92, right = -14.584 })
+w.race, w.raceName, w.faction, w.class, w.className = "Human", "Human", "Alliance", "WARRIOR", "Warrior"
+w.level = 20
+w.moveTo(1453, 63.83, 37.14)
+w.zone = "Stormwind City"
+`,
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		script: `
+
+Polestar.RegisterGuide({ id = "test/anvil", pack = "test", title = "Blacksmithing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+	{ goals = { { t = "goto", text = "Anvil", candidates = {
+		{ map = 1453, x = 59.8, y = 33.9, f = "l", faction = "A" },
+		{ map = 1453, x = 63.8, y = 37.1, f = "l", faction = "A" },
+	} } } },
+	{ goals = { { t = "level", level = 60 } } },
+} })
+stub.login()
+Polestar.Engine.SetGuide("test/anvil")
+stub.advance(1.2)
+emit({ step = Polestar.Engine.GetStepIndex() })`,
+	});
+	assert.equal(emitted[0].step, 2);
+});
