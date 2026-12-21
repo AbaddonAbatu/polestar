@@ -69,7 +69,7 @@ test('unknown import fields fail without claiming a newer Polestar is needed (#7
 	}).emitted[0];
 
 	assert.equal(out.topUnknown.accepted, false);
-	assert.match(out.topUnknown.why, /field Polestar does not read \(guide\.sections\)/);
+	assert.match(out.topUnknown.why, /field Polestar does not read \(guide\.sections\[1\]\.title\)/);
 	assert.doesNotMatch(out.topUnknown.why, /newer Polestar/);
 
 	assert.equal(out.stepUnknown.accepted, false);
