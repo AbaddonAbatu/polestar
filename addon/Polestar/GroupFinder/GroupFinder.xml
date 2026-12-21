@@ -14,11 +14,8 @@
 	<Script file="Leave.lua"/>
 	<Script file="Announce.lua"/>
 	<Script file="Step.lua"/>
-	<Script file="Here.lua"/>
-	<Script file="HereActions.lua"/>
 	<Script file="UI\Widgets.lua"/>
 	<Script file="UI\Panel.lua"/>
-	<Script file="UI\Here.lua"/>
 	<Script file="UI\PartyBox.lua"/>
 	<Script file="Dock.lua"/>
 	<Script file="Nearby.lua"/>

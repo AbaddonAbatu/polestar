@@ -154,8 +154,8 @@ function Matcher.Clear()
 	ns.Fire("PEERS")
 end
 
--- Forever can give a surname in UnitName's second return. Compare a
--- complete name when available, including for Leave's invite tracking.
+-- Is `name` in your group? Forever can give a surname in UnitName's second
+-- return: compare the complete name when available.
 local function inMyGroup(name)
 	if type(name) ~= "string" then return false end
 	local want = ns.NameKey(name)
@@ -172,7 +172,7 @@ local function inMyGroup(name)
 				if key == want then return true end
 				if first == key then
 					local s = ns.Readable(second)
-					if type(s) ~= "string" or s == "" or ns.NameKey(n .. " " .. s) == wantBase or ns.P.Compat.SenderIsUnit(name, unit) then
+					if type(s) ~= "string" or s == "" or ns.NameKey(n .. " " .. s) == wantBase or (ns.P and ns.P.Compat and ns.P.Compat.SenderIsUnit and ns.P.Compat.SenderIsUnit(name, unit)) then
 						return true
 					end
 				end
