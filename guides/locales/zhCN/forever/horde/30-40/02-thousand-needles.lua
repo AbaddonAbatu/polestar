@@ -210,7 +210,6 @@ return {
 	-- Step 38: Sargeron
 	-- {area:603} Sargeron
 	-- plural, as words: Hatefury Rogues = {npc:4670} Hatefury Rogue
-	-- was: ["North-east along the northern hills to the satyrs' ruins of {area:603}. Stay inside the ruins, away from the higher beasts roaming the hills outside.\nCareful: Hatefury Rogues and Shadowstalkers use stealth, so they can join a fight without warning."] = "沿北部山丘向东北前往萨特盘踞的{area:603}废墟。留在废墟内，避开外面山丘上游荡的高等级野兽。\n小心，怨怒潜行者和怨怒巡影者都会潜行，可能在你战斗时突然偷袭。"
 	["Continue north-east along the northern hills to the satyrs' ruins of {area:603}. Stay inside the ruins, away from the higher beasts roaming the hills outside.\nCareful: Hatefury Rogues and Shadowstalkers use stealth, so they can join a fight without warning."] = "沿北边的山丘继续向东北走，到{area:603}的萨特废墟。留在废墟内，避开外面山坡上游荡的高等级野兽。\n小心！怨怒潜行者和怨怒巡影者会潜行，可能突然加入战斗。",
 
 	-- Step 39: Sargeron: Shadowstalker Scalp

@@ -11335,7 +11335,7 @@ R("object", 31, 142075, [[
 142071	Ei-O-Mat
 142075	Briefkasten
 ]])
-R("object", 142076, 179910, [[
+R("object", 142076, 179908, [[
 
 142076	Claras frische Äpfel
 142088	Schrifttafel des Willens
@@ -11787,6 +11787,7 @@ R("object", 142076, 179910, [[
 178227	Murguts Totemkorb
 178553	Kapsel des Ashischwarms
 178609	Feiertagsschnee
+178746	Kokelwälder
 178784	Coldtooth-Vorräte
 178785	Irondeep-Vorräte
 178864	Briefkasten
@@ -11836,10 +11837,10 @@ R("object", 142076, 179910, [[
 179895	Briefkasten
 179896	Briefkasten
 179908	Slagtrees verlorene Werkzeuge
-179910	Lards Picknickkorb
 ]])
-R("object", 179913, 701788, [[
+R("object", 179910, 701788, [[
 
+179910	Lards Picknickkorb
 179913	Zu den Waffen!
 179914	Knochenhaufen
 179915	Schädelhaufen
