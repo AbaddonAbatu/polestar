@@ -1239,14 +1239,17 @@ end
 -- it (GET_ITEM_INFO_RECEIVED fires with the item ID when it arrives) and
 -- returns false.
 function Compat.RequestItem(itemID)
-	if type(itemID) ~= "number" or not C_Item then return false end
+	if type(itemID) ~= "number" or not C_Item then return false, false end
 	local cached = C_Item.IsItemDataCachedByID
 	if cached then
 		local ok, yes = pcall(cached, itemID)
-		if ok and yes == true then return true end
+		if ok and yes == true then return true, false end
 	end
-	if C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, itemID) end
-	return false
+	if C_Item.RequestLoadItemDataByID then
+		local ok = pcall(C_Item.RequestLoadItemDataByID, itemID)
+		return false, ok
+	end
+	return false, false
 end
 
 -- An item's name from its id in the client's language, or nil while the item

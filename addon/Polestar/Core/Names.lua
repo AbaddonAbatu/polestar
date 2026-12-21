@@ -196,13 +196,21 @@ end
 
 local function ask(kind, id)
 	if asked[kind][id] then return end
-	asked[kind][id] = 1
-	if kind == "item" then
-		itemsWaiting = itemsWaiting + 1
-		hearItems(true)
-	end
 	local C = ns.Compat
-	if kind == "quest" then C.RequestQuest(id) else C.RequestItem(id) end
+	if kind == "quest" then
+		asked[kind][id] = 1
+		C.RequestQuest(id)
+		return
+	end
+	asked[kind][id] = 1
+	itemsWaiting = itemsWaiting + 1
+	hearItems(true)
+	local cached, requested = C.RequestItem(id)
+	if asked[kind][id] == 1 and (cached or requested == false) then
+		asked[kind][id] = 2
+		itemsWaiting = itemsWaiting - 1
+		if itemsWaiting == 0 then hearItems(false) end
+	end
 end
 
 local function valid(id)
