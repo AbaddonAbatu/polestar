@@ -4505,7 +4505,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "%s/ 아래의 가이드는 설치된 커뮤니티 애드온 %s에서 옵니다."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "가이드가 %d단계입니다. 가져오기 문자열은 최대 %d단계까지 담습니다. 더 큰 가이드는 커뮤니티 애드온으로 나옵니다."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "다음 가이드 %s는 Polestar 가이드도, 가져온 가이드도 아닙니다. 그 가이드를 먼저 가져오세요."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "이 가져오기 문자열에 Polestar가 읽지 않는 항목(%s)이 있습니다. 더 새로운 Polestar가 필요할 수 있습니다."
+L["This import string holds a field Polestar does not read (%s)."] = "이 가져오기 문자열에 Polestar가 읽지 않는 항목(%s)이 있습니다."
 L["Paste an import string."] = "가져오기 문자열을 붙여 넣으세요."
 L["This import string is too long: Polestar reads up to %d characters."] = "가져오기 문자열이 너무 깁니다. Polestar는 최대 %d자까지 읽습니다."
 L["This is not a Polestar import string."] = "Polestar 가져오기 문자열이 아닙니다."

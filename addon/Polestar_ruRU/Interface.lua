@@ -4489,7 +4489,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "Гайды с префиксом %s/ поставляет аддон сообщества %s, и он установлен."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "В гайде %d шагов, а строка импорта вмещает не больше %d. Гайд побольше распространяется как аддон сообщества."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Он продолжается в %s, а это не гайд Polestar и не импортированный: сначала импортируйте тот гайд."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "В строке импорта есть поле, которое Polestar не читает (%s). Возможно, нужна более новая версия Polestar."
+L["This import string holds a field Polestar does not read (%s)."] = "В строке импорта есть поле, которое Polestar не читает (%s)."
 L["Paste an import string."] = "Вставьте строку импорта."
 L["This import string is too long: Polestar reads up to %d characters."] = "Строка импорта слишком длинная: Polestar читает не больше %d символов."
 L["This is not a Polestar import string."] = "Это не строка импорта Polestar."
