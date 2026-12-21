@@ -6,7 +6,7 @@ const { runAddon } = require('./helpers/lua');
 
 // #5578: Shadowprey to the Booty Bay wharfmaster. Ratchet is known and
 // reachable, but its slot can arrive after the initial flight-map event.
-function openMap({ auto = false, late = true, close = false, missing = false } = {}) {
+function openMap({ auto = false, late = true, close = false, closeOnRefresh = false, missing = false } = {}) {
 	const { emitted: [result] } = runAddon({
 		stubs: ['stub_world.lua'],
 		addons: ['Polestar'],
@@ -47,6 +47,11 @@ function openMap({ auto = false, late = true, close = false, missing = false } =
 			if ${missing} then table.remove(nodes) end
 			stub.fire("TAXIMAP_OPENED", 1)
 			local offer = N.travel.taxiOffer
+			if ${closeOnRefresh} then
+				Polestar.On("ROUTE_CHANGED", function()
+					if F.open then stub.fire("TAXIMAP_CLOSED") end
+				end)
+			end
 			if ${close} then stub.fire("TAXIMAP_CLOSED") end
 			if ${missing} then table.insert(nodes, ratchet) end
 			if ${late} then nodes[#nodes].slotIndex = #nodes end
@@ -75,4 +80,8 @@ test('a known destination without a selectable slot stays out of the flight offe
 
 test('closing the map before the next frame cancels the deferred flight', () => {
 	assert.deepEqual(openMap({ auto: true, close: true }), { before: 80, route: 80, marked: 0, taken: 0, count: 0 });
+});
+
+test('closing the map during a route refresh leaves no mark or flight', () => {
+	assert.deepEqual(openMap({ auto: true, closeOnRefresh: true }), { before: 80, route: 80, marked: 0, taken: 0, count: 0 });
 });
