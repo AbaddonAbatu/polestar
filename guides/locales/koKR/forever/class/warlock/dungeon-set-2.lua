@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "먹스가 {item:21938}을(를) 받은 뒤 이미 가진 {item:21939}을(를) 요구하고 {item:22115}을(를) 줍니다. 계시기는 끝까지 간직하세요. {npc:16016}과(와) {npc:16033}을(를) 볼 수 있는 유일한 방법입니다.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16702} Dreadmist Belt · {area:2279} Stratholme · {area:2057} Scholomance · {item:16705} Dreadmist Wraps · {npc:10901} Lorekeeper Polkelt
-	["{quest:84163} takes your {item:16702}: a rare drop from the mobs of {area:2279} and {area:2057}, or the auction house, and your {item:16705}: {npc:10901} in {area:2057} (about 8%), or the auction house."] = "{quest:84163}에는 {item:16702}({area:2279}와 {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16705}({area:2057}의 {npc:10901}, 약 8%, 또는 경매장)이(가) 필요합니다.",
+	-- {quest:84163} Just Compensation · {item:16702} Dreadmist Belt · {area:2279} Stratholme · {area:2057} Scholomance · {item:16705} Dreadmist Wraps · {npc:10901} Lorekeeper Polkelt · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16702}: a rare drop from the mobs of {area:2279} and {area:2057}, or the auction house, and your {item:16705}: {npc:10901} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16702} Dreadmist Belt · {area:2279} Stratholme · {area:2057} Scholomance · {item:16705} Dreadmist Wraps · {npc:10901} Lorekeeper Polkelt
-	["{quest:84171} takes your {item:16702}: a rare drop from the mobs of {area:2279} and {area:2057}, or the auction house, and your {item:16705}: {npc:10901} in {area:2057} (about 8%), or the auction house."] = "{quest:84171}에는 {item:16702}({area:2279}와 {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16705}({area:2057}의 {npc:10901}, 약 8%, 또는 경매장)이(가) 필요합니다.",
+	-- {quest:84171} Just Compensation · {item:16702} Dreadmist Belt · {area:2279} Stratholme · {area:2057} Scholomance · {item:16705} Dreadmist Wraps · {npc:10901} Lorekeeper Polkelt · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16702}: a rare drop from the mobs of {area:2279} and {area:2057}, or the auction house, and your {item:16705}: {npc:10901} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -115,9 +117,11 @@ return {
 	["{npc:16031}, in the Baron's room"] = "남작의 방에 있는 {npc:16031}",
 	["she gives you her locket"] = "그녀가 로켓을 줍니다",
 
-	-- Step 21: Lhara
+	-- Step 21: Enchanted Leather
 	-- {quest:8947} Anthion's Strange Request · {item:12810} Enchanted Leather · {npc:14846} Lhara · {zone:1429} Elwynn Forest · {zone:1412} Mulgore
 	["{quest:8947} takes 20 {item:12810}. Enchanters make it and the auction house has it; {npc:14846} sells it at the Darkmoon Faire, which stands in {zone:1429} or {zone:1412} in turn: go to the one where it is now."] = "{quest:8947}에는 {item:12810} 20개가 필요합니다. 마법부여사가 만들 수 있고 경매장에서도 구할 수 있습니다. 다크문 축제의 {npc:14846}가 팔며, 축제는 {zone:1429}와(과) {zone:1412}에서 번갈아 열립니다. 지금 열린 곳으로 가세요.",
+	-- {item:12810} Enchanted Leather · {npc:14846} Lhara
+	["{item:12810} ({npc:14846}, Darkmoon Faire)"] = "",
 
 	-- Step 23: Anthion Harmon: Anthion's Strange Request
 	-- {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:14846} Lhara
@@ -269,4 +273,6 @@ return {
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032}이(가) {item:21986}을(를) 완성합니다. {area:1584}의 법의 심판장에 심으세요.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033}의 유령은 {area:254} 안쪽 높은 곳, {area:1583} 차원문 앞 바위턱에 서 있습니다. 그곳에서 유령 감지기를 사용하세요. {quest:8961}에는 {item:21987}({area:1584}의 {npc:9017}), {item:21988}(검은바위 첨탑 상층의 {npc:9816}), {item:21989}({zone:1451}의 {npc:15206}), {faction:529}의 {item:22014}이(가) 필요합니다.",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}: 최고는 마지막에",
+	-- ["{quest:84163} takes your {item:16702}: a rare drop from the mobs of {area:2279} and {area:2057}, or the auction house, and your {item:16705}: {npc:10901} in {area:2057} (about 8%), or the auction house."] = "{quest:84163}에는 {item:16702}({area:2279}와 {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16705}({area:2057}의 {npc:10901}, 약 8%, 또는 경매장)이(가) 필요합니다.",
+	-- ["{quest:84171} takes your {item:16702}: a rare drop from the mobs of {area:2279} and {area:2057}, or the auction house, and your {item:16705}: {npc:10901} in {area:2057} (about 8%), or the auction house."] = "{quest:84171}에는 {item:16702}({area:2279}와 {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16705}({area:2057}의 {npc:10901}, 약 8%, 또는 경매장)이(가) 필요합니다.",
 }

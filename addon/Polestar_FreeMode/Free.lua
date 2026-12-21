@@ -59,11 +59,12 @@ local GID = Free.GUIDE
 local Order = ns.FreeOrder
 local RUN = Order.RUN
 local LOW_CHANCE = 20 -- a collect whose best source gives it under this percent says so
-local HARD_ABOVE = 3 -- a quest this many levels above the player ranks after the rest
 local HINT_ABOVE = 3 -- a zone hint counts quests up to this many levels above the player
 local HUB_YARDS = 150 -- givers this close to one another make one hub
 local HINT_SLICE = 300 -- Codex quests judged per frame while a hint is worked out
 local PLAN_DELAY = 0.3 -- seconds: a burst of quest-log events makes one plan
+local MOVE_REPLAN_YARDS = 80 -- yards walked from the last plan's spot before replanning
+local MOVE_TICK_SECONDS = 2 -- seconds between position checks while Free mode is open
 
 local function Codex() return ns.Codex end
 local function Engine() return ns.Engine end
@@ -180,13 +181,13 @@ local function direct(a, b)
 	return (dx * dx + dy * dy) ^ 0.5 / RUN
 end
 
--- The walking planner's seconds from the player (Nav.EstimateTravel, budgeted:
--- once this frame's planning time is spent, or with no answer, the straight
--- line's).
+-- The walking planner's seconds from the player (Nav.EstimateTravel, unbudgeted:
+-- every quest in one plan compares full estimates rather than mixing them with
+-- straight-line fallbacks; straight-line only when Nav cannot answer).
 local function walk(from, to)
 	local nav = ns.Nav
 	if nav and nav.EstimateTravel then
-		local ok, s = pcall(nav.EstimateTravel, from, to, true)
+		local ok, s = pcall(nav.EstimateTravel, from, to, false)
 		if ok and type(s) == "number" then return s end
 	end
 	return direct(from, to)
@@ -251,24 +252,42 @@ end
 -- Blackrock Spire's, though its one objective is placed outside it), or an
 -- objective takesGroup reads as a group's.
 local GROUP_KINDS = { dungeon = "dungeon", raid = "raid", ["group-elite"] = "group" }
+
+-- A quest can be on a dungeon's page because it starts inside, even though
+-- everything after accepting it is a placed event and hand-in in another zone.
+local function outdoorEvent(rec, pageQuest)
+	local start, finish = pageQuest and pageQuest.start, pageQuest and pageQuest.finish
+	if not (rec and rec.kind == "solo" and start and start.inside and finish
+		and finish.inside == false and finish.map and finish.x and finish.y) then return false end
+	local objectives = rec.objectives or {}
+	if #objectives == 0 then return false end
+	for _, o in ipairs(objectives) do
+		if o.type ~= "event" or o.map ~= finish.map or not (o.x and o.y) then return false end
+	end
+	return true
+end
+
 local function groupKind(q, rec)
 	local D = ns.Dungeons
 	local mark = D and D.QuestMark and D.QuestMark(q)
 	local d = mark and not mark.quest and not mark.breadcrumb and D.Get and D.Get(mark.key) or nil
 	local k = rec and GROUP_KINDS[rec.kind]
-	if not k and mark and not mark.quest and not mark.breadcrumb then k = (d and d.kind == "raid") and "raid" or "dungeon" end
+	if not k and mark and not mark.quest and not mark.breadcrumb and not outdoorEvent(rec, D.Quest and D.Quest(mark.key, q)) then
+		k = (d and d.kind == "raid") and "raid" or "dungeon"
+	end
 	if not k and takesGroup(q, rec) then k = "group" end
 	if not k then return nil end
 	return k, k ~= "group" and d and d.name or nil
 end
 
 -- Whether a quest that takes a group may come first: with free.group
--- "normal" (Order normally), always; with "party" (the default), only while
--- a party member running Polestar has it too (party sync's members: one
--- without Polestar is not known to have it, so a group forming or breaking
--- moves nothing else). Else it ranks after the quests one player does
--- (Order.lua's last tier), pinned or not: a pin goes first whatever it is.
--- -> may come first, and "party" when that is a party member's doing.
+-- "normal" (Order normally, the default), always; with "party" (Only first
+-- in a group), only while a party member running Polestar has it too (party
+-- sync's members: one without Polestar is not known to have it, so a group
+-- forming or breaking moves nothing else). Else it ranks after the quests one
+-- player does (Order.lua's last tier), pinned or not: a pin goes first
+-- whatever it is. -> may come first, and "party" when that is a party
+-- member's doing.
 local function groupFirst(q)
 	if ns.Get("free.group") == "normal" then return true end
 	local P = ns.Party
@@ -373,16 +392,54 @@ function Free.Reward(row)
 end
 
 -- One held quest -> its row { quest, title, step, ready, xp, gain, effort,
--- qlvl, hard, started, place, travel, open, mobs, ender } (Order.lua's row):
+-- qlvl, started, place, travel, open, mobs, ender } (Order.lua's row):
 -- its step is Lookup's quest step (the giver's accept left out: it is held)
 -- with the open goals' places measured from `from`. Its gain is its XP; at
 -- the level cap (Free.Maxed) its rewards' worth (`worth`: known, money, rep;
 -- Free.Steps fills in the gaps) and no XP.
+-- Quest items sitting in the bank instead of the bags (#6483): item-started
+-- quests (An Old History Book), `bring` items, and item objectives where the
+-- client marks the quest ready even though the NPC cannot complete it until
+-- the item is in the player's bags.
+local hasBanked = false
+local function bankedItems(rec)
+	local K = ns.Compat
+	if not (rec and K and K.GetItemCount) then return nil end
+	local out, seen = nil, nil
+	local function check(id, need)
+		if type(id) ~= "number" or (seen and seen[id]) then return end
+		seen = seen or {}
+		seen[id] = true
+		local inBags = K.GetItemCount(id, false) or 0
+		if inBags >= need then return end
+		local withBank = K.GetItemCount(id, true) or 0
+		if withBank > inBags then
+			out = out or {}
+			out[#out + 1] = { item = id, count = need }
+		end
+	end
+	for _, b in ipairs(type(rec.bring) == "table" and rec.bring or {}) do
+		check(b.item, b.count or 1)
+	end
+	for _, o in ipairs(rec.objectives or {}) do
+		if o.type == "item" then check(o.id, o.count or 1) end
+	end
+	for _, id in ipairs(type(rec.start) == "table" and type(rec.start.item) == "table" and rec.start.item or {}) do
+		check(id, 1)
+	end
+	return out
+end
+
 local function questRow(q, from, p, details)
 	local C, K = Codex(), ns.Compat
 	local rec = C and C.Quest(q)
 	local title = K.GetQuestTitle(q) or (rec and rec.title) or ("#" .. q)
 	local ready = K.IsQuestReadyForTurnIn(q) and true or false
+	local banked = ready and bankedItems(rec) or nil
+	if banked then
+		ready = false
+		hasBanked = true
+	end
 	local lines = not ready and K.GetQuestObjectives(q) or nil
 	local qlvl = K.GetQuestLevel(q) or (rec and rec.level)
 	local row = { quest = q, title = title, ready = ready, qlvl = qlvl, effort = Order.Effort(lines, ready, p.level) }
@@ -393,7 +450,6 @@ local function questRow(q, from, p, details)
 		row.xp = questXP(rec, qlvl, p.level)
 		row.gain = row.xp
 	end
-	row.hard = (qlvl and qlvl >= p.level + HARD_ABOVE) and true or false
 	for _, line in ipairs(lines or {}) do
 		if line.finished or (line.numFulfilled or 0) > 0 then row.started = true end
 	end
@@ -412,7 +468,7 @@ local function questRow(q, from, p, details)
 		end
 		return D.InsideEntrance(kind, id)
 	end
-	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inside = inside, entrances = inside and true or nil })
+	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inLog = true, inside = inside, entrances = inside and true or nil })
 	for _, g in ipairs(built and built.goals or {}) do
 		if g.t ~= "accept" and g.t ~= "note" then
 			g.title = title
@@ -422,7 +478,6 @@ local function questRow(q, from, p, details)
 	local hasEnd = false
 	for _, g in ipairs(goals) do
 		if g.t == "turnin" then hasEnd = true end
-		if g.group and not ready then row.hard = true end
 		if details and g.t == "collect" and g.item then
 			local chance = dropChance(g.item)
 			if chance and chance > 0 and chance < LOW_CHANCE then
@@ -432,6 +487,22 @@ local function questRow(q, from, p, details)
 		end
 		if details and g.t == "turnin" and row.xp then g.rewards = { xp = row.xp } end
 		if details and g.t == "turnin" and row.money and row.money > 0 then g.rewards = { money = row.money } end
+	end
+	if banked then
+		local bank = ns.Materials and ns.Materials.Nearest and ns.Materials.Nearest("bank") or nil
+		for i = #banked, 1, -1 do
+			local b = banked[i]
+			local g = {
+				t = "collect", item = b.item, count = b.count,
+				itemName = (C and C.Name and C.Name("item", b.item)) or (K.GetItemName and K.GetItemName(b.item)) or ("#" .. b.item),
+				title = title, note = L["In your bank"],
+			}
+			if bank and bank.map and bank.x and bank.y then
+				g.map, g.x, g.y, g.f = bank.map, bank.x, bank.y, bank.f
+				g.npc, g.npcName = bank.id, bank.name
+			end
+			table.insert(goals, 1, g)
+		end
 	end
 	if not hasEnd then
 		-- No place for its hand-in (or none of it in the data): the quest's
@@ -478,7 +549,11 @@ local function questRow(q, from, p, details)
 			end
 		end
 		row.open, row.mobs = open, mobs
-		if best then row.place, row.travel = best, walk(from, best) or bestD end
+		if best then
+			local wf, wb = world(from), world(best)
+			row.otherContinent = (wf and wb and wf[1] ~= wb[1]) and true or nil
+			row.place, row.travel = best, walk(from, best) or bestD
+		end
 	end
 	return row
 end
@@ -540,13 +615,13 @@ end
 
 ---------------------------------------------------------------------------
 -- Zone hints: the zone with the most quests this character can take now,
--- worked out over a few frames once per level (Codex quests: its side,
+-- worked out over a few frames once per level and faction (Codex quests: its side,
 -- race, class, a level from just above grey to HINT_ABOVE above, the
 -- prerequisites done, not done or held, a giver with a spawn), and the hub:
 -- the giver with the most others within HUB_YARDS.
 ---------------------------------------------------------------------------
 
-local hint = { level = nil, busy = false, zones = nil }
+local hint = { busy = false }
 
 local function greyLevel(level)
 	local Q = ns.QuestDB
@@ -600,11 +675,10 @@ local function takeable(q, p, grey)
 	return prereqsDone(q)
 end
 
--- Starts the scan for the character's level; on its end, plans again.
-local function scanHints()
+-- The scan spans frames. Only use its result for the level and side it read.
+local function scanHints(p)
 	local C = Codex()
-	local p = Lookup.PlayerInfo()
-	if hint.busy or hint.level == p.level or not (C and C.IsLoaded()) then return end
+	if hint.busy or not (C and C.IsLoaded()) then return end
 	hint.busy = true
 	local ids = {}
 	C.Each("quest", function(id) ids[#ids + 1] = id end)
@@ -628,7 +702,7 @@ local function scanHints()
 		end
 		k = stop + 1
 		if k <= #ids then return ns.After(0, slice) end
-		hint.zones, hint.level, hint.busy = zones, p.level, false
+		hint.zones, hint.level, hint.faction, hint.busy = zones, p.level, p.faction, false
 		Free.Plan(true)
 	end
 	-- Never inside the plan that asked: its end plans again.
@@ -788,6 +862,7 @@ end
 function Free.Steps(from)
 	from = from or ns.PlayerPoint()
 	worldAt = {}
+	hasBanked = false
 	local f, p = saved(), Lookup.PlayerInfo()
 	local details = ns.Get("free.details") and true or false
 	local skip = skippedQuests()
@@ -816,12 +891,13 @@ function Free.Steps(from)
 		if r.place then placed = true break end
 	end
 	if not placed and ns.Get("free.hints") and not Free.Maxed() then
-		local h = hintStep(from)
+		local current = hint.level == p.level and hint.faction == p.faction
+		local h = current and hintStep(from)
 		if h then
 			steps[1] = h
 			info.hint = h.hint
-		elseif not hint.zones or hint.level ~= p.level then
-			scanHints()
+		elseif not current then
+			scanHints(p)
 		end
 	end
 	for i, r in ipairs(rows) do
@@ -878,6 +954,26 @@ local builtAs = setmetatable({}, { __mode = "k" })
 -- Each guide Free.Build made -> its steps' quests ({ [step] = questID }, none for a hint).
 local questsOf = setmetatable({}, { __mode = "k" })
 
+local planned -- the signature of the guide as built last
+local plannedAt -- { c, wx, wy } where the current plan was built
+
+local function playerWorld()
+	local p = ns.PlayerPoint()
+	if not (p and p.map and p.x and p.y) then return nil end
+	local c, wx, wy = ns.Compat.MapToWorld(p.map, p.x, p.y, p.f)
+	if not c then return nil end
+	return { c, wx, wy }
+end
+
+local function movedFar()
+	local cur = playerWorld()
+	if not cur then return false end
+	if not plannedAt then return true end
+	if cur[1] ~= plannedAt[1] then return true end
+	local dx, dy = cur[2] - plannedAt[2], cur[3] - plannedAt[3]
+	return dx * dx + dy * dy >= MOVE_REPLAN_YARDS * MOVE_REPLAN_YARDS
+end
+
 -- The planner's build (the door registers the kind and loads this first).
 function Free.Build()
 	local C = Codex()
@@ -885,6 +981,7 @@ function Free.Build()
 	local steps, info = Free.Steps()
 	lastFirst, lastWhy = info.first, info.why
 	lastRows, lastInfo = info.rows, info
+	plannedAt = playerWorld()
 	-- `reorders`: each plan orders the steps anew and says which are skipped (Engine checkShape).
 	local def = { title = L["Free mode"], steps = steps, category = "Lookup", reorders = true, followsLog = true, skipped = info.skipped }
 	local sk = {}
@@ -922,7 +1019,7 @@ local function signature()
 	local K, f = ns.Compat, saved()
 	local parts = { pick(), tostring(f.pin), tostring(ns.Compat.GetPlayerLevel and K.GetPlayerLevel() or ""),
 		tostring((ns.PlayerPoint() or {}).map), ns.Get("free.hints") and "h" or "", ns.Get("free.details") and "d" or "", tostring(hint.level),
-		tostring(ns.Get("free.group")) }
+		tostring(ns.Get("free.group")), tostring(K.GetPlayerFaction()), tostring(hint.faction) }
 	local P = ns.Party
 	local members = P and P.Members and IsInGroup and IsInGroup() and P.Members() or {}
 	for _, q in ipairs(heldQuests()) do
@@ -1002,8 +1099,6 @@ function Free.HandinTrip()
 	return total, #stops
 end
 
-local planned -- the signature of the guide as built last
-
 -- Builds the guide anew and gives it its tab in place (Engine.ReloadTab:
 -- placed from the quest log, its first open quest live, as Lookup's generated
 -- guides reopen). A build that holds what the guide in the tab holds already
@@ -1019,6 +1114,7 @@ local function rebuild()
 	local def = Lookup.BuildGuide(KIND, ID)
 	if not def then return false end
 	planned = signature()
+	plannedAt = playerWorld()
 	local held = ns.Guides.Get(GID)
 	if held and builtAs[held] ~= nil and builtAs[held] == builtAs[def] then
 		staged = nil
@@ -1060,7 +1156,7 @@ function Free.Plan(force)
 		aloft = true
 		if not force then return end
 	end
-	if not force and planned == signature() then return end
+	if not force and planned == signature() and not movedFar() then return end
 	rebuild()
 end
 
@@ -1090,15 +1186,48 @@ local function later()
 	end)
 end
 
+local function inCombat()
+	local K = ns.Compat
+	return K.InCombat and K.InCombat() or false
+end
+local function isActiveTab()
+	local E = Engine()
+	local g = E and E.GetGuide and E.GetGuide()
+	return g ~= nil and g.id == GID
+end
+
 -- Whether its tab is open, kept from TABS_CHANGED: the quest log's bursts
 -- (50 events a frame) ask nothing more while Free mode is off.
 local open = false
+local moveWatch
+local function syncMoveWatch()
+	if open and not moveWatch and ns.NewTicker then
+		moveWatch = ns.NewTicker(MOVE_TICK_SECONDS, function()
+			if open and isActiveTab() and not inCombat() and not onTaxi() and not pending and movedFar() then
+				Free.Plan()
+			end
+		end)
+	elseif not open and moveWatch then
+		moveWatch:Cancel()
+		moveWatch = nil
+	end
+end
 ns.On("TABS_CHANGED", function(list)
 	open = false
 	for _, t in ipairs(type(list) == "table" and list or {}) do
 		if t.guideId == GID then open = true end
 	end
+	syncMoveWatch()
 end)
+ns.On("GUIDE_CHANGED", function(guideId)
+	if open and guideId == GID and not inCombat() and not onTaxi() and not pending and movedFar() then
+		Free.Plan()
+	end
+end)
+if Free.IsOn() then
+	open = true
+	syncMoveWatch()
+end
 
 local function changed()
 	if open then later() end
@@ -1110,6 +1239,9 @@ end)
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "GROUP_ROSTER_UPDATE" }) do
 	ns.RegisterEvent(event, changed)
 end
+ns.RegisterEvent("BAG_UPDATE_DELAYED", function()
+	if open and hasBanked then later() end
+end)
 -- The flight landed (the control back, off the taxi): plan from the ground.
 -- A flight taken while Free mode had no plan to make still lands where every
 -- walk differs from take-off's, so the taxi's start is noted too.
@@ -1125,6 +1257,7 @@ local function landed()
 end
 ns.RegisterEvent("PLAYER_CONTROL_GAINED", landed)
 -- A party member's quests (party sync): one sharing a group's quest lets it come first.
+ns.On("PLAYER_FACTION_CHANGED", changed)
 ns.On("PARTY_PROGRESS", changed)
 -- The skips (and their Undo) since the last plan, saved for the character
 -- now: a /reload's first plan has nothing else to read them from.
@@ -1166,6 +1299,7 @@ function Free.Start()
 	local ok, err = Lookup.Guide(KIND, ID)
 	if not ok then return nil, err end
 	planned = signature()
+	plannedAt = playerWorld()
 	chime(true)
 	ns.Fire("FREE_MODE", true)
 	return true
@@ -1202,7 +1336,7 @@ function Free.Stop()
 		i = tabIndex()
 	end
 	E.CloseTab(i, true)
-	planned, lastFirst, lastWhy, lastRows, lastInfo = nil, nil, nil, nil, nil
+	planned, plannedAt, lastFirst, lastWhy, lastRows, lastInfo = nil, nil, nil, nil, nil, nil
 	chime(false)
 	ns.Fire("FREE_MODE", false)
 end

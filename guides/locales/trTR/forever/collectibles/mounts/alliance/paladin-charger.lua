@@ -48,7 +48,7 @@ return {
 	-- {object:179747} Terrordale Haunting Spirit · {item:18752} Exorcism Censer · {spell:7713} Wailing Dead · {spell:2878} Turn Undead
 	-- plural, as words: Terrordale Spirits = {npc:14564} Terrordale Spirit
 	-- was: ["{area:2627} lies in the far north-west of the {zone:1423}, west of the {area:2279} gates. Stand inside a green glowing patch on the ground (a {object:179747}; some are inside the ruined houses) and use the {item:18752}: up to three Terrordale Spirits (level 59-60) rise and attack. Their {spell:7713} lowers all your stats by 30%: fight them one at a time and use {spell:2878}. The patches come back quickly; several paladins can work side by side."] = "{area:2627}, {zone:1423} bölgesinin en kuzeybatısında, {area:2279} kapılarının batısında. Yerdeki yeşil parlayan bir lekenin ({object:179747}; bazıları yıkık evlerin içinde) içinde dur ve {item:18752} eşyasını kullan: üç taneye kadar Terrordale Spirit (59-60. seviye) belirip saldırır. {spell:7713} tüm statlarını %30 düşürür: onlarla tek tek dövüş ve {spell:2878} kullan. Lekeler çabuk geri gelir; birkaç Paladin yan yana çalışabilir."
-	["Stand inside a green glowing patch on the ground (a {object:179747}; some are inside the ruined houses) and use the {item:18752}: up to three Terrordale Spirits (level 59-60) rise and attack. Their {spell:7713} lowers all your stats by 30%: fight them one at a time and use {spell:2878}. The patches come back quickly; several paladins can work side by side."] = "",
+	["Stand inside a green glowing patch on the ground (a {object:179747}; some are inside the ruined houses) when activating the {item:18752}: up to three Terrordale Spirits (level 59-60) rise and attack. Their {spell:7713} lowers all your stats by 30%: fight them one at a time and use {spell:2878}. The patches come back quickly; several paladins can work side by side."] = "",
 	-- {item:18752} Exorcism Censer
 	["{item:18752}, inside a green patch"] = "{item:18752}, yeşil bir lekenin içinde",
 	-- plural, as words: Terrordale Spirits = {npc:14564} Terrordale Spirit
@@ -102,8 +102,9 @@ return {
 	["Enriched Manna Biscuits: {npc:10857}, {area:3197}"] = "Enriched Manna Biscuits: {npc:10857}, {area:3197}",
 
 	-- Step 15: Merideth Carlson
-	-- {npc:2357} Merideth Carlson · {area:271} Southshore · {quest:7645} Manna-Enriched Horse Feed
-	["{npc:2357} breeds horses in {area:271}'s stable. She makes the {quest:7645} from the 20 biscuits and 50 gold, taken at the hand-in."] = "{npc:2357}, {area:271}'un ahırında at yetiştiriyor. 20 bisküvi ve 50 altınla {quest:7645} hazırlar; para teslimde alınır.",
+	-- {npc:2357} Merideth Carlson · {area:271} Southshore · {quest:7645} Manna-Enriched Horse Feed · {npc:10857} Argent Quartermaster Lightspark · {area:3197} Chillwind Camp
+	-- plural, as words: Enriched Manna Biscuits = {item:13724} Enriched Manna Biscuit
+	["{npc:2357} breeds horses in {area:271}'s stable. She makes the {quest:7645} from the 20 Enriched Manna Biscuits (buy them from {npc:10857} at {area:3197} if you haven't yet) and 50 gold, taken at the hand-in."] = "",
 
 	-- Step 16: Dire Maul: Tendris Warpwood
 	-- {area:2577} Dire Maul · {zone:1444} Feralas · {item:18249} Crescent Key · {npc:11489} Tendris Warpwood · {npc:11459} Ironbark Protector · {quest:7643} Ancient Equine Spirit · {item:18753} Arcanite Barding
@@ -116,6 +117,10 @@ return {
 	["Two diamonds"] = "İki elmas",
 	-- {item:12800} Azerothian Diamond · {item:18335} Pristine Black Diamond · {npc:14695} Lord Blackwood
 	["An {item:12800} comes from Thorium veins and obsidian, about one vein in a hundred; a {item:18335} drops rarely from elites of level 59 and up (Revanchion and {npc:14695} about one kill in nine and one in a hundred). The Auction House is the usual source of both."] = "{item:12800}, Thorium damarlarından ve obsidyenden çıkar, yaklaşık yüz damarda bir; {item:18335} ise 59. seviye ve üstü elitlerden nadiren düşer (Revanchion'dan yaklaşık dokuz öldürmede bir, {npc:14695}'dan yüzde bir). İkisinin de olağan kaynağı Auction House.",
+	-- {item:12800} Azerothian Diamond
+	["{item:12800}: Trade District Auction House"] = "",
+	-- {item:18335} Pristine Black Diamond
+	["{item:18335}: Trade District Auction House"] = "",
 
 	-- Step 19: Lord Grayson Shadowbreaker
 	-- {item:18804} Lord Grayson's Satchel · {item:18746} Divination Scryer · {item:18792} Blessed Arcanite Barding
@@ -131,4 +136,5 @@ return {
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["{area:2627} lies in the far north-west of the {zone:1423}, west of the {area:2279} gates. Stand inside a green glowing patch on the ground (a {object:179747}; some are inside the ruined houses) and use the {item:18752}: up to three Terrordale Spirits (level 59-60) rise and attack. Their {spell:7713} lowers all your stats by 30%: fight them one at a time and use {spell:2878}. The patches come back quickly; several paladins can work side by side."] = "{area:2627}, {zone:1423} bölgesinin en kuzeybatısında, {area:2279} kapılarının batısında. Yerdeki yeşil parlayan bir lekenin ({object:179747}; bazıları yıkık evlerin içinde) içinde dur ve {item:18752} eşyasını kullan: üç taneye kadar Terrordale Spirit (59-60. seviye) belirip saldırır. {spell:7713} tüm statlarını %30 düşürür: onlarla tek tek dövüş ve {spell:2878} kullan. Lekeler çabuk geri gelir; birkaç Paladin yan yana çalışabilir.",
+	-- ["{npc:2357} breeds horses in {area:271}'s stable. She makes the {quest:7645} from the 20 biscuits and 50 gold, taken at the hand-in."] = "{npc:2357}, {area:271}'un ahırında at yetiştiriyor. 20 bisküvi ve 50 altınla {quest:7645} hazırlar; para teslimde alınır.",
 }

@@ -1,4 +1,62 @@
 {
+	"8746": {
+		"set": {
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 15664,
+					"count": 1,
+					"text": "Metzen the Reindeer"
+				},
+				{
+					"type": "item",
+					"id": 21211,
+					"count": 1,
+					"text": "Pouch of Reindeer Dust"
+				}
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6575"
+			},
+			{
+				"kind": "questie",
+				"ref": "Forever quests 8746 and 8762, and items 21211 and 21315"
+			}
+		],
+		"note": "Metzen is a friendly NPC. Speak to him while carrying the Pouch of Reindeer Dust, then return the pouch. The game stores the conversation as creature credit in objective line 1."
+	},
+	"8762": {
+		"set": {
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 15664,
+					"count": 1,
+					"text": "Metzen the Reindeer"
+				},
+				{
+					"type": "item",
+					"id": 21211,
+					"count": 1,
+					"text": "Pouch of Reindeer Dust"
+				}
+			]
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6575"
+			},
+			{
+				"kind": "questie",
+				"ref": "Forever quests 8746 and 8762, and items 21211 and 21315"
+			}
+		],
+		"note": "Metzen is a friendly NPC. Speak to him while carrying the Pouch of Reindeer Dust, then return the pouch. The game stores the conversation as creature credit in objective line 1."
+	},
 	"26": {
 		"set": {
 			"races": 4294967304
@@ -675,6 +733,16 @@
 		],
 		"note": "Escape Through Force (Darkshore; Volcor gives it) is an escort: you protect Volcor until he reaches the road. Its text never says escort, so the guide compiler's escort rule misses it; CMaNGOS scripts it as an escort with a waypoint path, and QuestieDB flags it PARTY_ACCEPT like the other escorts."
 	},
+	"995": {
+		"set": {
+			"escort": true
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "classic_npc_volcor (3692), OnQuestAccept calls StartEscort for both 994 and 995"
+		},
+		"note": "Escape Through Stealth starts Volcor on his way just as Escape Through Force does. The event credits the group when Volcor leaves the cave."
+	},
 	"996": {
 		"set": {
 			"start": {
@@ -1310,6 +1378,16 @@
 			}
 		],
 		"note": "Questioning Reethe (Dustwallow Marsh; Ogron gives it) is an escort: Ogron walks to Reethe with the player who took it and must survive the fight there. Its text says \"Go with Ogron\", never escort, so the guide compiler's escort rule missed it and the guide window showed no escort line under its accept (#2881)."
+	},
+	"1288": {
+		"set": {
+			"races": 4294967373
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Quest 1288 starts at Captain Garran Vimes (4944) and ends at Lady Jaina Proudmoore (4968). Its return trip, 1289, has race mask 77."
+		},
+		"note": "Vimes's Report has no race limit in the quest record, but both ends of the delivery in Theramore require the Alliance."
 	},
 	"1301": {
 		"set": {
@@ -2214,6 +2292,22 @@
 		],
 		"note": "Corrupted Windblossom: starts with Corrupted Windblossom (object 174603) and ends with Corrupted Windblossom (object 174603); as its giver the merged data also listed Corrupted Windblossom (object 174600); as its ender the merged data also listed Corrupted Windblossom (object 174600)."
 	},
+	"4322": {
+		"set": {
+			"escort": true
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#5767 (imp, Blackrock Depths)"
+			},
+			{
+				"kind": "tdb",
+				"ref": "classic_npc_marshal_windsor (9023), OnQuestAccept starts the escort for quest 4322"
+			}
+		],
+		"note": "Jail Break! starts Marshal Windsor's escort on acceptance. The objective asks the party to help him get his gear and free his friends without using the word escort."
+	},
 	"4343": {
 		"set": {
 			"start": {
@@ -2644,6 +2738,48 @@
 		],
 		"note": "The Art of the Armorsmith for the Horde (Okothos Ironrager, Orgrimmar) is every Horde blacksmith's at Blacksmithing 200 and level 40; the merged data limited it to Warriors and Paladins, so the Armorsmith steps of the Blacksmithing guide hid its accept from every other class."
 	},
+	"5305": {
+		"set": {
+			"reqSpell": 9787,
+			"exclSpells": [
+				17039,
+				17041
+			]
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "players' recordings (#5921): Kilram refuses the sibling weapon mastery quest Snakestone of the Shadow Huntress (5306) without Weaponsmith (9787) or with another weapon mastery"
+		},
+		"note": "Sweet Serenity (5305, Master Hammersmith) requires Weaponsmith (spell 9787) and no competing weapon mastery (Master Swordsmith 17039 or Master Axesmith 17041), not only Blacksmithing 250 (#5921)."
+	},
+	"5306": {
+		"set": {
+			"reqSpell": 9787,
+			"exclSpells": [
+				17039,
+				17040
+			]
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "players' in-game recordings (#5921): Kilram (11192) refuses Snakestone of the Shadow Huntress (5306) for 10 players (8 established) without Weaponsmith (9787) or with another weapon mastery"
+		},
+		"note": "Snakestone of the Shadow Huntress (5306, Master Axesmith) requires Weaponsmith (spell 9787) and no competing weapon mastery (Master Swordsmith 17039 or Master Hammersmith 17040), not only Blacksmithing 250 (#5921)."
+	},
+	"5307": {
+		"set": {
+			"reqSpell": 9787,
+			"exclSpells": [
+				17040,
+				17041
+			]
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "players' recordings (#5921): Kilram refuses the sibling weapon mastery quest Snakestone of the Shadow Huntress (5306) without Weaponsmith (9787) or with another weapon mastery"
+		},
+		"note": "Corruption (5307, Master Swordsmith) requires Weaponsmith (spell 9787) and no competing weapon mastery (Master Hammersmith 17040 or Master Axesmith 17041), not only Blacksmithing 250 (#5921)."
+	},
 	"5321": {
 		"set": {
 			"objectives": [
@@ -2989,6 +3125,16 @@
 		],
 		"note": "The Ashenvale Hunt has no prerequisite on Forever: Senani Thunderheart at Splintertree Post offers it to any Horde player from level 20. The merged data listed Thork's breadcrumb (6382) as a prerequisite beside the two breadcrumbs it already marked, so a player who never took the breadcrumb was told to fetch it first, and Ursangous, Sharptalon and Shadumbra drop their trophies only once 6383 is handed in (#1531)."
 	},
+	"6403": {
+		"set": {
+			"escort": true
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "quest_template 6403, LogDescription and Flags 66 (includes PARTY_ACCEPT)"
+		},
+		"note": "The Great Masquerade asks the player to follow and protect Reginald Windsor through Stormwind. The march is an escort even though the objective does not use that word."
+	},
 	"6564": {
 		"set": {
 			"pre": [],
@@ -3005,6 +3151,16 @@
 			}
 		],
 		"note": "Allegiance to the Old Gods (6564) starts from the Damp Note and needs no earlier quest: anyone holding the note can take it. The merged data made it wait for Trouble in the Deeps (6562)."
+	},
+	"6606": {
+		"set": {
+			"races": 8589934770
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Quest 6606, AllowableRaces 178. Forever’s quest data also lists the Horde."
+		},
+		"note": "A Little Luck is the Horde lead-in to Witch Doctor Mau'ari in Everlook. Both sides can speak to her."
 	},
 	"6622": {
 		"set": {
@@ -3313,6 +3469,16 @@
 		},
 		"note": "Fallen Sky Lords (7302): the quest log's words for its objectives, \"Guse's Location Discovered\", \"Jeztor's Location Discovered\", \"Mulverick's Location Discovered\", as the game's quest objectives give them. They credit the invisible marker NPCs 14026 (\"Trigger Guse\"), 14028 (\"Trigger Jeztor\"), 14027 (\"Trigger Mulverick\"), whose names no player should read (#2614); the data build makes them events in these words. Without this record a build that lacks the game's quest objectives (the public one) names only the marker."
 	},
+	"7402": {
+		"set": {
+			"races": 4294967373
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Quest 7402, AllowableRaces 77, turned in to Corporal Noreg Stormpike (13447)."
+		},
+		"note": "Wanted: ORCS! starts at a notice, so the giver alone cannot identify the Alliance quest."
+	},
 	"7562": {
 		"set": {
 			"start": {
@@ -3331,6 +3497,30 @@
 			"ref": "creature_queststarter/gameobject_queststarter"
 		},
 		"note": "Mor'zul Bloodbringer: starts with Spackle Thornberry (npc 5520), Martha Strain (npc 5753), Kurgul (npc 5815) and Jubahl Corpseseeker (npc 6382); as its giver the merged data also listed Greshka (npc 12807)."
+	},
+	"7641": {
+		"set": {
+			"pre": [
+				7638,
+				7670
+			],
+			"preAny": [
+				7638,
+				7670
+			],
+			"preAll": []
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#5184 (bosse-forever, 0.4.4.2): quest log has Lord Grayson Shadowbreaker (7638) turned in at 19:19:56, Emphasis on Sacrifice (7637) accepted at 19:20:03, and The Work of Grimand Elmore (7641) accepted at 19:20:07 (30 Nov 2026 UTC), before Exorcising Terrordale (7640) was started"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#6690 (anthonypillot, 0.5.0.3): C_QuestLog check shows 7637, 7641, 7642 and 7648 turned in while neither To Show Due Judgment (7639) nor Exorcising Terrordale (7640) is completed or in the quest log"
+			}
+		],
+		"note": "The Work of Grimand Elmore (7641, Lord Grayson Shadowbreaker) opens alongside Emphasis on Sacrifice (7637) once Lord Grayson Shadowbreaker (7638 Human / 7670 Dwarf) is handed in; it does not require Exorcising Terrordale (7640). Having 7640 as its prerequisite caused the engine to mark Exorcising Terrordale as closed once a player took or finished 7641 (#6690, #5184)."
 	},
 	"7643": {
 		"set": {
@@ -3854,6 +4044,26 @@
 		},
 		"note": "Cenarion Aid: starts with Brother Joshua (npc 5489), Ur'kyo (npc 6018) and High Priest Rohan (npc 11406); as its giver the merged data also listed Malakai Cross (npc 3045)."
 	},
+	"8266": {
+		"set": {
+			"races": 4294967373
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Quest 8266, AllowableRaces 77, Silverwing Sentinels reward (890), starts and ends at Sentinel Farsong (14733)."
+		},
+		"note": "The two lower-level Ribbons of Sacrifice quests had their race masks crossed. This is the Silverwing Grove turn-in."
+	},
+	"8268": {
+		"set": {
+			"races": 8589934770
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Quest 8268, AllowableRaces 178, Warsong Outriders reward (889), starts and ends at Captain Shatterskull (14781)."
+		},
+		"note": "This Ribbons of Sacrifice turn-in belongs to the Horde at the Mor’shan Base Camp."
+	},
 	"8286": {
 		"set": {
 			"objectives": [
@@ -3882,6 +4092,16 @@
 			}
 		],
 		"note": "What Tomorrow Brings: Anachronos is found and spoken to in the Caverns of Time, not killed."
+	},
+	"8296": {
+		"set": {
+			"races": 4294967373
+		},
+		"source": {
+			"kind": "tdb",
+			"ref": "Quest 8296, creature_queststarter and creature_questender both name Sentinel Farsong (14733), as does Forever’s quest data."
+		},
+		"note": "Mark of Honor has no race requirement in the world database. Its only giver and recipient is the Alliance sentinel in Silverwing Grove, so Horde players cannot use this turn-in."
 	},
 	"8417": {
 		"set": {
@@ -4575,6 +4795,16 @@
 	"97180": { "set": {"preAny": [97179]},
 		"source": [{"kind": "factoruide", "ref": "Factoruide (QuestieDB and EG Link rows): 97180 Ott's Finest Work comes after 97179 Collection of Goods (pre_any [97179])"}],
 		"note": "Ott's Finest Work 97180, in the Horde Paladin's charger chain, comes after Collection of Goods (97179); without it the Lookup guides read it as open from the start (#4169)." },
+	"97183": {
+		"set": {
+			"races": 8589934770
+		},
+		"source": {
+			"kind": "eg",
+			"ref": "Forever’s quest data for Blessed Arcanite Barding, Horde race mask 8589934770 and Danitha Morr (246378)."
+		},
+		"note": "The Horde paladin quest ends at Bandarion Keep. There is no starter NPC to supply the faction."
+	},
 	"97184": { "set": {"preAny": [97183]},
 		"source": [{"kind": "factoruide", "ref": "Factoruide (QuestieDB and EG Link rows): 97184 The Divination Scryer comes after 97183 Blessed Arcanite Barding (pre_any [97183])"}, {"kind": "tdb", "ref": "Forever server data (world database dump 2026-10-14): the Alliance's The Divination Scryer (7646) follows Blessed Arcanite Barding (7644), the same step of the chain"}],
 		"note": "The Divination Scryer 97184, in the Horde Paladin's charger chain at Danitha Morr, comes after Blessed Arcanite Barding (97183); without it the Lookup guides read it as open from the start (#4169)." },
@@ -5044,7 +5274,8 @@
 				],
 				"object": [],
 				"item": []
-			}
+			},
+			"races": 4294967373
 		},
 		"source": [
 			{
@@ -5054,9 +5285,13 @@
 			{
 				"kind": "in-game-check",
 				"ref": "#4593: a library book gives no quest, the librarian offers it and takes it back; the maintainer confirmed it for every book listed as a giver"
+			},
+			{
+				"kind": "recording",
+				"ref": "Forever’s quest data lists the Alliance librarian for quest 79091. Players recorded the hand-in at Garion Wendell (211033)."
 			}
 		],
-		"note": "Archmage Antonidas: The Unabridged Autobiography is offered by the librarian while its book is in your bags, Owen Thadd (npc 211022) for the Horde and Garion Wendell (npc 211033) for the Alliance, who take it back at once; the Library Book (object 386691) only gives the book (item 203754), but the merged data listed it as a giver too, so a step sent players to the book for the quest (#4593)."
+		"note": "The book gives an item. The librarian offers the quest and takes it back at once (#4593). Both librarians appear in the starter list, but this title belongs to the Alliance librarian, Garion Wendell (211033)."
 	},
 	"79092": {
 		"set": {
@@ -5113,6 +5348,13 @@
 				],
 				"object": [],
 				"item": []
+			},
+			"end": {
+				"npc": [
+					211022,
+					211033
+				],
+				"object": []
 			}
 		},
 		"source": [
@@ -5123,9 +5365,13 @@
 			{
 				"kind": "in-game-check",
 				"ref": "#4593: a library book gives no quest, the librarian offers it and takes it back; the maintainer confirmed it for every book listed as a giver"
+			},
+			{
+				"kind": "recording",
+				"ref": "The Lessons of Ta'zo (79094). Players recorded turn-ins to Owen Thadd (211022) on Horde and Garion Wendell (211033) on Alliance. Both librarians are listed as recipients in the quest data."
 			}
 		],
-		"note": "The Lessons of Ta'zo is offered by the librarian while its book is in your bags, Owen Thadd (npc 211022) for the Horde and Garion Wendell (npc 211033) for the Alliance, who take it back at once; the Mural of Ta'zo (object 405149) only gives the book (item 207972), but the merged data listed it as a giver too, so a step sent players to the book for the quest (#4593)."
+		"note": "The mural gives the book. Each librarian offers the quest and takes the book back at once (#4593). The hand-in list had lost the Alliance librarian."
 	},
 	"79095": {
 		"set": {
@@ -5423,15 +5669,25 @@
 	},
 	"80526": {
 		"set": {
-			"byLetter": true
+			"byLetter": true,
+			"pre": [
+				78699
+			],
+			"preAny": [
+				78699
+			]
 		},
 		"source": [
 			{
 				"kind": "in-game-check",
 				"ref": "#5228 (Besmer, 0.4.4.2): a level 49 Skyborne Rogue with C's jobs (The Horn of Xelthos 78307, The Eye of Bhossca 78699) handed in was not offered Fool Me Twice by Fahrad; after a visit to a capital city a letter arrived in the mailbox, and only then did Fahrad offer it. The minimum level of 45 in the data is right"
+			},
+			{
+				"kind": "recording",
+				"ref": "players' in-game recordings (to 2026-12-08): 8 Rogues accepted Fool Me Twice (80526) and The Talisman of Kazdor (80411) at levels 45 to 51 (three at level 45, confirming minLevel 45); all 5 recorded from below level 30 had completed The Eye of Bhossca (78699) first, while 2 Rogues recorded from below level 26 who skipped 78699 were not offered 80526 at levels 49 to 60 (#6233)"
 			}
 		],
-		"note": "Fool Me Twice (Fahrad, Ravenholdt Manor; it leads to The Talisman of Kazdor 80411 in Zul'Farrak) comes after a letter, like C's jobs before it: once the earlier Rogue class quests are done, the letter arrives in the mailbox on the next visit to a capital city, and only then does Fahrad offer it. No game call tells whether the letter has come, so Zul'Farrak's pick-up guide and the combined dungeon pick-ups sent rogues to Ravenholdt with nothing to take; the flag puts that on the accept."
+		"note": "Fool Me Twice (Fahrad, Ravenholdt Manor; it leads to The Talisman of Kazdor 80411 in Zul'Farrak) requires The Eye of Bhossca (78699) and comes after a letter, like C's jobs before it: once the earlier Rogue class quests are done (minLevel 45, verified in recordings), the letter arrives in the mailbox on the next visit to a capital city, and only then does Fahrad offer it. Without pre 78699, Zul'Farrak's pick-up guide routed Rogues who had not finished the Scarlet Monastery job to Ravenholdt Manor (#6233)."
 	},
 	"78830": {
 		"set": {
@@ -6271,6 +6527,88 @@
 		],
 		"note": "An Earnest Proposition 84162 is the Warrior's version (the Bracers of Valor of 8920) for Mokvar in Orgrimmar, before A Supernatural Device (8923). The data had no class for it, so every Horde class could be sent to take it (#4025)."
 	},
+	"84319": {
+		"set": {
+			"classes": 2,
+			"minLevel": 54,
+			"pre": [],
+			"preAny": [
+				84318
+			]
+		},
+		"source": [
+			{
+				"kind": "factoruide",
+				"ref": "84319 (Oh No Ye Don't!): Paladin (classes 2), min_level 54, prereq 84318 (Oi!)"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#5298"
+			}
+		],
+		"note": "Oh No Ye Don't! (84319) is the Paladin follow-up to Oi! (84318) at Orthas (228619). The merged quest data lacked its class and prerequisite, so Lookup dropped the start of the chain (#5298)."
+	},
+	"84330": {
+		"set": {
+			"pre": [],
+			"preAny": [
+				84319
+			]
+		},
+		"source": [
+			{
+				"kind": "factoruide",
+				"ref": "84330 (A Wee Bit O' Necromancy): prereq 84319 (Oh No Ye Don't!)"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#5298"
+			}
+		],
+		"note": "A Wee Bit O' Necromancy (84330) follows Oh No Ye Don't! (84319) in Orthas's Paladin chain. The merged quest data lacked its prerequisite, so Lookup opened 84330 as a single step without the earlier chain (#5298)."
+	},
+	"84332": {
+		"set": {
+			"classes": 2,
+			"minLevel": 54,
+			"pre": [],
+			"preAny": [
+				84414
+			]
+		},
+		"source": [
+			{
+				"kind": "factoruide",
+				"ref": "84332 (A Thane's Gratitude): Paladin (classes 2), min_level 54, prereq 84414 (Send Me On Me Way)"
+			},
+			{
+				"kind": "recording",
+				"ref": "players' recordings (3 level-60 Paladins): accepted and turned in at object 462236 right after 84414 (#6724)"
+			}
+		],
+		"note": "A Thane's Gratitude (84332) concludes Orthas's Paladin chain after Send Me On Me Way (84414). The merged quest data lacked its prerequisite, so the class rewards table and Lookup disconnected it from Oi! (84318) (#6724)."
+	},
+	"84414": {
+		"set": {
+			"classes": 2,
+			"minLevel": 54,
+			"pre": [],
+			"preAny": [
+				84330
+			]
+		},
+		"source": [
+			{
+				"kind": "factoruide",
+				"ref": "84414 (Send Me On Me Way): Paladin (classes 2), min_level 54, prereq 84330 (A Wee Bit O' Necromancy)"
+			},
+			{
+				"kind": "recording",
+				"ref": "players' recordings (3 level-60 Paladins): accepted at npc 229018 and turned in at object 462236 after 84330 (#6724)"
+			}
+		],
+		"note": "Send Me On Me Way (84414) follows A Wee Bit O' Necromancy (84330) in Orthas's Paladin chain. The merged quest data lacked its prerequisite, disconnecting quests 4-5 from Oi! (84318) (#6724)."
+	},
 	"84395": {
 		"set": {
 			"start": {
@@ -6701,6 +7039,16 @@
 			}
 		],
 		"note": "The Lumina Windsinger chain (Undead Paladins): Into Fenris Keep (91861), from the Charred Remains, follows A Grim Fate (91860), handed in to them. The merged data had no prerequisite."
+	},
+	"91882": {
+		"set": {
+			"races": 4294967373
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "The Grand Alliance, quest 91882. Four established players handed it in to Sefira Everbright (244517). Twenty established Horde players saw her as hostile."
+		},
+		"note": "The giver has no faction tag. Only Alliance players can reach the hand-in with a friendly recipient."
 	},
 	"91899": {
 		"set": {
@@ -7543,6 +7891,23 @@
 			}
 		],
 		"note": "Blood of My Blood (Karana, the Harborage): slay 10 Lost Ones in the Fallow Sanctuary. The data had no objective, so the guide's line for it could not count; any of the sanctuary's Lost Ones counts."
+	},
+	"93459": {
+		"set": {
+			"rewards": {
+				"rep": [
+					{
+						"faction": 2758,
+						"count": 200
+					}
+				]
+			}
+		},
+		"source": {
+			"kind": "in-game-check",
+			"ref": "#6408 (Hevlon, 0.5.0): level 15 Skyborne Druid handing in More Al'Aketh Ears received 200 Nightclaw Druids reputation per 5 Al'Aketh Cultist's Ears"
+		},
+		"note": "More Al'Aketh Ears (93459), Vayn Moongaze's repeatable turn-in of five Al'Aketh Cultist's Ears, pays 200 Nightclaw Druids (2758) reputation, not 1000. Only the initial one-time quest Mercy Falls on Deaf Ears (93165, five ears) pays 1000 (#6408)."
 	},
 	"93461": {
 		"set": {
@@ -11754,16 +12119,26 @@
 				98094
 			],
 			"objectives": [
-				{ "type": "event", "id": null, "count": 1, "text": "Western vial placed", "map": 1416, "f": "l", "x": 38.37, "y": 87.21 },
-				{ "type": "event", "id": null, "count": 1, "text": "Northern vial placed", "map": 1424, "f": "l", "x": 72.3, "y": 31.16 },
-				{ "type": "event", "id": null, "count": 1, "text": "Southern vial placed", "map": 1424, "f": "l", "x": 73.78, "y": 72.73 }
+				{ "type": "event", "id": null, "count": 1, "text": "Western vial placed", "map": 1416, "f": "l", "x": 38.6, "y": 94.8 },
+				{ "type": "event", "id": null, "count": 1, "text": "Northern vial placed", "map": 1424, "f": "l", "x": 71.6, "y": 30.2 },
+				{ "type": "event", "id": null, "count": 1, "text": "Southern vial placed", "map": 1424, "f": "l", "x": 74.1, "y": 73.4 }
 			]
 		},
-		"source": {
-			"kind": "recording",
-			"ref": "players' in-game recordings (20261105T173728Z-2a82cac44db7bb61, 20261107T053108Z-0d2765f9112b8dda): the log lists Western, Northern and Southern vial placed at the accept; each line ticked where the player stood: Southern at Hillsbrad 73.68,72.86 and 73.87,72.59, Northern at 72.6,32.08 and 72.0,30.24, Western in Alterac 38.37,87.21. Both players were offered it right after handing in Scout Support (98094) and took it then (the prerequisite as PR #1161 proposed)"
-		},
-		"note": "Valuable Vantages (Deathstalker Masoj, Hillsbrad) follows Scout Support (98094), handed in to him: place an Apothecary Vial on three peaks, then return to him. The merged data had no objectives and no prerequisite, so the Horde Hillsbrad guide handed the quest in right after taking it (#1150, #1051)."
+		"source": [
+			{
+				"kind": "recording",
+				"ref": "players' in-game recordings (20261105T173728Z-2a82cac44db7bb61, 20261107T053108Z-0d2765f9112b8dda): the log lists Western, Northern and Southern vial placed at the accept; each line ticked where the player stood: Southern at Hillsbrad 73.68,72.86 and 73.87,72.59, Northern at 72.6,32.08 and 72.0,30.24, Western in Alterac 38.37,87.21. Both players were offered it right after handing in Scout Support (98094) and took it then (the prerequisite as PR #1161 proposed)"
+			},
+			{
+				"kind": "recording",
+				"ref": "Players' in-game recordings to 2026-11-09, as in data/places.json (1414-hillsbrad-vial-west/north/south): western 9 ticks by 9 people at 38.60,94.78 median; northern 10 ticks by 10 people at 71.64,30.18; southern 10 ticks by 10 people at 74.11,73.38."
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#1432, #1433 and #1467: western and northern placement spots."
+			}
+		],
+		"note": "Valuable Vantages (Deathstalker Masoj, Hillsbrad) follows Scout Support (98094), handed in to him: place an Apothecary Vial on three peaks, then return to him. The merged data had no objectives and no prerequisite, so the Horde Hillsbrad guide handed the quest in right after taking it (#1150, #1051). The later recorded placements already used by the leveling guide also apply to Lookup, which still pointed to the earlier coordinates (#5687)."
 	},
 	"98096": {
 		"set": {
@@ -11982,6 +12357,7 @@
 	},
 	"98240": {
 		"set": {
+			"breadcrumbFor": 98245,
 			"pre": [
 				98072
 			],
@@ -12001,9 +12377,13 @@
 			{
 				"kind": "in-game-check",
 				"ref": "#1134"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#3782, #3783, #3786"
 			}
 		],
-		"note": "James Halloran offers Crimson Crate Delivery only after his Crocs of the Sky (98072), the last of his three favours (484, 471, 98072). Our data had no prerequisite, so the route took it on the first Menethil stop."
+		"note": "James Halloran offers Crimson Crate Delivery only after his Crocs of the Sky (98072), the last of his three favours (484, 471, 98072). Our data had no prerequisite, so the route took it on the first Menethil stop. The delivery leads to Razormaw Needling (98245) at Howin Kindfeather. Three players who had finished Needling found Halloran no longer offered the delivery."
 	},
 	"515": {
 		"set": {
@@ -12624,24 +13004,28 @@
 	},
 	"2842": {
 		"set": {
+			"minLevel": 25,
 			"pre": [],
-			"preAny": []
+			"preAny": [],
+			"activePre": [
+				2841
+			]
 		},
 		"source": [
 			{
 				"kind": "tdb",
-				"ref": "quest_template_addon PrevQuestID -2841 (taken while Rig Wars is in the log)"
+				"ref": "quest_template_addon PrevQuestID -2841 (taken while Rig Wars, minLevel 25, is in the log)"
 			},
 			{
 				"kind": "cmangos",
-				"ref": "classic-db quest_template PrevQuestId -2841"
+				"ref": "classic-db quest_template PrevQuestId -2841, MinLevel 25"
 			},
 			{
 				"kind": "recording",
-				"ref": "players' in-game recordings (to 2026-11-08): 2 people took Chief Engineer Scooty (2842) with Rig Wars (2841) still in the log, none after handing it in"
+				"ref": "players' in-game recordings (to 2026-11-08): 2 people took Chief Engineer Scooty (2842) with Rig Wars (2841) still in the log, none after handing it in (#6157)"
 			}
 		],
-		"note": "Chief Engineer Scooty is offered while Rig Wars is in the log, not after it is handed in: both world databases give the prerequisite as in the log, and players took it that way. The merged data read it as a hand-in; the corrections cannot name a quest that must be in the log, so the prerequisite is dropped."
+		"note": "Chief Engineer Scooty is offered while Rig Wars (2841, minLevel 25) is in the log, not after it is handed in: both world databases give the prerequisite as in the log, and players took it that way. Setting minLevel 25 and activePre [2841] keeps Gnomeregan's pick-up guide from offering it before Rig Wars is taken or after it is handed in (#6157)."
 	},
 	"79362": {
 		"set": {
@@ -13285,6 +13669,16 @@
 		],
 		"note": "The Magram's Valley of Bones has no race limit: Forever's server sets none (players' caches), as for the rest of the Magram chain. QuestieDB has it for the Alliance races only, which closed it to the Horde."
 	},
+	"92842": {
+		"set": {
+			"races": 4294967373
+		},
+		"source": {
+			"kind": "recording",
+			"ref": "A Cousin Abroad, quest 92842. Alliance players handed it in to Quintus Wainworth (266803). Horde players saw him as hostile."
+		},
+		"note": "Argent Officer Pureheart offers this trip to Mount Hyjal for an Alliance hand-in."
+	},
 	"92844": {
 		"set": {
 			"minLevel": 35,
@@ -13323,7 +13717,21 @@
 	"93044": {
 		"set": {
 			"minLevel": 35,
-			"races": null
+			"races": null,
+			"objectives": [
+				{
+					"type": "talk",
+					"id": 253713,
+					"count": 1,
+					"text": "Speak with Mulara"
+				},
+				{
+					"type": "item",
+					"id": 255878,
+					"count": 3,
+					"text": "Tear of Theradras"
+				}
+			]
 		},
 		"source": [
 			{ "kind": "eg", "ref": "players' caches (EG Link), server quest data on build 1.60.1.70959: minLevel 35" },
@@ -13335,9 +13743,17 @@
 			{
 				"kind": "questie",
 				"ref": "QuestieDB generated Forever base, requiredRaces: 0 (every race, its reviewed assumption reviewed_shared_races) in 1.0.10 to 1.0.13, ALL_HORDE in 1.0.14"
+			},
+			{
+				"kind": "recording",
+				"ref": "data/recorded/quests.json (builds 70938, 70959): quest 93044 lists monster/talk credit on line 1 and Tear of Theradras (255878) x3 on line 2"
+			},
+			{
+				"kind": "eg",
+				"ref": "EG Link live client data, Efficient Games (efficient.games), CC BY 4.0: objective 1 Speak with Mulara (credit 254930 / NPC 253713), objective 2 Tear of Theradras (255878) x3"
 			}
 		],
-		"note": "A Cleansing Cry has no race limit: Forever's server sets no race limit (players' caches). QuestieDB 1.0.14 narrowed it to the Horde races (up to 1.0.13: no race limit), which closed it to the Alliance races. Players can take A Cleansing Cry (93044) only from level 35 on Forever; the data had 30."
+		"note": "A Cleansing Cry has no race limit: Forever's server sets no race limit (players' caches). QuestieDB 1.0.14 narrowed it to the Horde races (up to 1.0.13: no race limit), which closed it to the Alliance races. Players can take A Cleansing Cry (93044) only from level 35 on Forever; the data had 30. Its first objective is speaking with Mulara (253713) and its second is collecting 3 Tears of Theradras (255878); the merged data dropped line 1 and shifted the Tears to line 1."
 	},
 	"93045": {
 		"set": {
@@ -15035,20 +15451,29 @@
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "First Ship Charge planted"
+					"count": 1,
+					"text": "First Ship Charge planted",
+					"map": 2548,
+					"x": 88.4,
+					"y": 25.8
 				},
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "Second Ship Charge planted"
+					"count": 1,
+					"text": "Second Ship Charge planted",
+					"map": 2548,
+					"x": 90.6,
+					"y": 29.5
 				},
 				{
 					"type": "event",
 					"id": null,
-					"count": null,
-					"text": "Third Ship Charge planted"
+					"count": 1,
+					"text": "Third Ship Charge planted",
+					"map": 2548,
+					"x": 90.9,
+					"y": 39.5
 				}
 			],
 			"objectiveText": "Plant a remote explosive charge on each of the Eastsea's three boats.",
@@ -15075,10 +15500,10 @@
 			},
 			{
 				"kind": "recording",
-				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in"
+				"ref": "players' recordings to 2026-11-11: 7 people accepted it, 4 handed it in. The three charge casts also have trusted positions in data/recorded/quests.json"
 			}
 		],
-		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to."
+		"note": "Forever's Riverglades quest 95165, missing from the merged data: created from the game's quest record, the quest log as players recorded it and the NPCs they took it from and handed it to. #5772: each line is placed at its own ship from the trusted cast positions in data/recorded/quests.json, which the build cannot match to these lines on its own (the game lists the lines as objects, our data as events)."
 	},
 	"94963": {
 		"set": {
@@ -22250,6 +22675,13 @@
 		],
 		"note": "Players can take Greater Friend of the Library (82208) only from level 35 on Forever; the data had 30."
 	},
+	"86752": {
+		"set": {
+			"minRep": { "faction": 576, "value": 0 }
+		},
+		"source": [{ "kind": "in-game-check", "ref": "#5737" }],
+		"note": "Ekkal offers Report to Rageroar once the character has reached Neutral with Timbermaw Hold."
+	},
 	"86757": {
 		"set": { "minLevel": 25, "level": 30 },
 		"source": [
@@ -22637,6 +23069,32 @@
 			"ref": "players' in-game recordings (to 2026-11-16, excluded contributors left out): 41 people's objective lists at the accept, each the two lines 'Elune's Light cast' and 'Shadowmeld cast'; 48 completions around Shanda in Aldrassil"
 		},
 		"note": "The Goddess Provides counts two casts, Elune's Light and Shadowmeld; the merged data had no objective, so the guide's accept and hand-in at Shanda stood with nothing between them. The game credits the casts by script, so they are event lines."
+	},
+	"89228": {
+		"set": {
+			"skill": 356,
+			"skillLevel": 1
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6722 (TadusPro, 0.5.0.3): Alliance twin of Horde Winter Frontier Fishery (91610) at Berdun Cliffbrew (240482) in Talrendis Point (same title, level 48 / min 45, prereqs 89001 & 91488, 10x Winter Squid)"
+			}
+		],
+		"note": "Winter Frontier Fishery (89228, Berdun Cliffbrew in Talrendis Point) is the Alliance twin of 91610 and likewise requires Apprentice Fishing (skill 356, rank 1). The quest data lacked a skill gate, so QuestDB and Lookup treated the quest as open to characters without Fishing (#6722)."
+	},
+	"91610": {
+		"set": {
+			"skill": 356,
+			"skillLevel": 1
+		},
+		"source": [
+			{
+				"kind": "in-game-check",
+				"ref": "#6722 (TadusPro, 0.5.0.3): on a level 45+ Horde character with Home on the Range (91488) completed and without Fishing, Kurll (3621) in Valormok did not offer Winter Frontier Fishery (91610)"
+			}
+		],
+		"note": "Winter Frontier Fishery (91610, Kurll in Valormok) requires Apprentice Fishing (skill 356, rank 1). The quest data lacked a skill gate, so QuestDB and Lookup treated the quest as open to characters without Fishing (#6722)."
 	},
 	"91697": {
 		"set": {
@@ -23753,11 +24211,14 @@
 	"86797": {
 		"set": {
 			"pre": [
-				86777
+				86777,
+				86792
 			],
-			"preAny": [
-				86777
-			]
+			"preAll": [
+				86777,
+				86792
+			],
+			"preAny": []
 		},
 		"source": [
 			{
@@ -23767,9 +24228,13 @@
 			{
 				"kind": "factoruide",
 				"ref": "pre_any 86777"
+			},
+			{
+				"kind": "client",
+				"ref": "forever-db quest_prereq.jsonl (mode all, matching reporter's #5998 in-game observation at Korsa with Thinning Their Forces at 0/3): Return to Rageroar (86797) is not offered until Thinning Their Forces (86792) as well as Master Feardred (86777) is handed in"
 			}
 		],
-		"note": "The Blackmaw chain (Ursolan, Azshara): Return to Rageroar (86797) follows Master Feardred (86777). The merged data had no prerequisite for any quest of the chain."
+		"note": "The Blackmaw chain (Ursolan, Azshara): Return to Rageroar (86797) requires both Master Feardred (86777) and Thinning Their Forces (86792) (#5998; forever-db quest_prereq.jsonl mode all). Setting preAny to 86777 alone dropped Thinning Their Forces in Lookup."
 	},
 	"86798": {
 		"set": {
@@ -23994,6 +24459,7 @@
 	},
 	"86796": {
 		"set": {
+			"minRep": { "faction": 576, "value": 0 },
 			"objectives": [
 				{
 					"type": "event",
@@ -24006,14 +24472,18 @@
 		"source": [
 			{
 				"kind": "recording",
-				"ref": "players' in-game recordings (to 2026-11-20; excluded contributors left out): 1 person's quest log listed one event line 'Help Graal break out of Legashi Stronghold' at the accept"
+				"ref": "players' in-game recordings (to 2026-11-20; excluded contributors left out): 1 person's quest log listed one event line 'Help Graal break out of Legashi Stronghold' at the accept; every recorded character below Neutral met the Blackmaw furbolgs hostile"
 			},
 			{
 				"kind": "factoruide",
 				"ref": "requirements: Help Graal break out of Legashi Stronghold"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#6383"
 			}
 		],
-		"note": "The Blackmaw chain (Ursolan, Azshara), quest 86796: Its objective is 'Help Graal break out of Legashi Stronghold' x1, a line the game counts (not a kill of a named NPC); the merged data had none."
+		"note": "The Blackmaw chain (Ursolan, Azshara), quest 86796: Its objective is 'Help Graal break out of Legashi Stronghold' x1, a line the game counts (not a kill of a named NPC); the merged data had none. Graal and the Blackmaw furbolgs require Neutral with Timbermaw Hold."
 	},
 	"81730": { "set": {"unseen": true},
 		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-26; excluded contributors left out): nobody ever met Field Captain Palandar (221471); 81730, 81786, 81852, 81855, 81874 and 82068: 0 runs"}, {"kind": "tdb", "ref": "Forever server data (world database dump 2026-11-10): neither this quest nor Field Captain Palandar (221471)"}],
@@ -24187,6 +24657,10 @@
 	"9339": { "set": {"start": {"npc": [16817], "object": [], "item": []}, "end": {"npc": [16817], "object": []}, "races": 4294967373},
 		"source": {"kind": "tdb", "ref": "creature_queststarter and creature_questender: Festival Loremaster (16817) only; quest_template AllowableRaces 77 (Alliance), as for its prerequisites Stealing Orgrimmar's Flame, Stealing Thunder Bluff's Flame and Stealing the Undercity's Flame (9324-9326)"},
 		"note": "A Thief's Reward (9339) is the Alliance's Midsummer reward for the three Horde capitals' flames: it starts and ends with the Festival Loremaster (npc 16817) and is for the Alliance. The merged data had the Horde's races on it and also listed the Festival Talespinner (npc 16818) as its giver and ender." },
+	"9364": { "set": {"pre": [90789], "preAny": [90789]},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (data/recorded/seen.json): Scalebeard (90789) and Fragmented Magic (9364) each count 4 players; Warlord Krellian (9362) has no entry"},
+			{"kind": "in-game-check", "ref": "#5843 (Rat.exe): the Prismatic Shell quest is now Scalebeard, not Warlord Krellian"}],
+		"note": "Fragmented Magic (9364, the Mage's pig Polymorph) follows Scalebeard (90789) on Forever: Xylem gives Scalebeard where Classic had Warlord Krellian (9362), both asking for the Prismatic Shell (23250), and players' recordings have 9364 and no 9362. That 90789 is the prerequisite is inferred: both quests are Xylem's, 90789 asks for the Prismatic Shell and 9364 hands it back on accepting (sourceItem 23250). The merged data still had 9362 as its prerequisite, so the guide's 9364 waited for a quest the recordings never show." },
 	"9365": { "set": {"start": {"npc": [16818], "object": [], "item": []}, "end": {"npc": [16818], "object": []}, "races": 8589934770},
 		"source": {"kind": "tdb", "ref": "creature_queststarter and creature_questender: Festival Talespinner (16818) only; quest_template AllowableRaces 178 (Horde), as for its prerequisites Stealing Stormwind's Flame, Stealing Ironforge's Flame and Stealing Darnassus's Flame (9330-9332)"},
 		"note": "A Thief's Reward (9365) is the Horde's Midsummer reward for the three Alliance capitals' flames: it starts and ends with the Festival Talespinner (npc 16818) and is for the Horde. The merged data had the Alliance's races on it and also listed the Festival Loremaster (npc 16817) as its giver and ender." },
@@ -24346,5 +24820,154 @@
 		"note": "Mechanical Repair Kits (7897) gives 100 Darkmoon Faire reputation per hand-in on Forever, from the server data's own row and the same-tier turn-ins players recorded; the public database said 250, the Classic amount." },
 	"7938": { "set": {"zone": 1436, "rewards": {"items": [19425], "choices": [], "money": null}},
 		"source": [{"kind": "tdb", "ref": "Forever server data (world database dump 2026-10-14): quest_template 7938 RewardItem1 19425 (Mysterious Lockbox) x1"}, {"kind": "recording", "ref": "players' in-game recordings (to 2026-12-07): the other three fortune quests (7937, 7944, 7945) offered the Mysterious Lockbox (19425) at the accept, 4 people"}, {"kind": "questie", "ref": "QuestieDB: 7938's objective text, \"Travel to the Deadmines in Westfall and seek out your fortune\""}],
-		"note": "Your Fortune Awaits You... (7938, Sayge's fortune #24) rewards a Mysterious Lockbox, like the other three fortune quests, and is done in the Deadmines in Westfall. The data had no reward and no zone for it." }
+		"note": "Your Fortune Awaits You... (7938, Sayge's fortune #24) rewards a Mysterious Lockbox, like the other three fortune quests, and is done in the Deadmines in Westfall. The data had no reward and no zone for it." },
+	"90789": { "set": {"minLevel": 60, "classes": 128, "next": 9364, "xp": 6600},
+		"source": [{"kind": "factoruide", "ref": "Factoruide (eg_link, questie, collector): quest 90789 minLevel 60, classes 128 (Mage), xp observed in game 6600"}, {"kind": "recording", "ref": "players' in-game recordings: Scalebeard (90789) and Fragmented Magic (9364) replace Warlord Krellian (9362) in Xylem's Mage Polymorph: Pig chain (#6036)"}],
+		"note": "Scalebeard (90789) is Archmage Xylem's level 60 Mage quest leading into Fragmented Magic (9364) on Forever (#6036). The merged data left minLevel, classes, next and xp unset." },
+	"92812": { "set": {"races": null, "objectives": [{"type": "item", "id": 254432, "count": 5, "text": "Carved Centaur Totem"}]},
+		"source": [{"kind": "eg", "ref": "EG Link live client data (Factoruide): quest 92812 has no race restriction (raw 0, both factions) and asks for 5 Carved Centaur Totems (254432)"}, {"kind": "factoruide", "ref": "Forever quest data: Economic Warfare (92812) at Molkar (npc 253140) has side 3 (both factions), reqrace 0"}],
+		"note": "Economic Warfare (92812, Gelkis Clan at Molkar) is open to both Alliance and Horde and asks for 5 Carved Centaur Totems, matching the rest of the Gelkis chain (93044, 93045). The merged data had Horde-only races and no item count." },
+	"99199": { "set": {"races": 8589934770, "next": 99200, "objectives": [{"type": "item", "id": 14047, "count": 60, "text": "Runecloth"}], "xp": 6600, "direct": true},
+		"source": [{"kind": "eg", "ref": "EG Link live client data (Factoruide): quest 99199 races 8589934770 (Horde), item 14047 x60, xp observed 6600, at Oura Stormspinner (npc 276171)"}, {"kind": "factoruide", "ref": "Factoruide: Windshapers cloth donation chain 99196-99200 (Horde, faction 2778)"}],
+		"note": "A Donation of Runecloth (99199, Windshapers at Oura Stormspinner in Mulgore) is a Horde one-talk cloth donation for 60 Runecloth leading to Additional Runecloth (99200). The merged data had Alliance races (4294967373), Alliance follow-up 99195, and no item count or direct flag." },
+	"99200": { "set": {"races": 8589934770, "objectives": [{"type": "item", "id": 14047, "count": 20, "text": "Runecloth"}], "direct": true},
+		"source": [{"kind": "eg", "ref": "EG Link live client data (Factoruide): quest 99200 races 8589934770 (Horde), item 14047 x20, at Oura Stormspinner (npc 276171)"}, {"kind": "factoruide", "ref": "Factoruide: Windshapers repeatable Runecloth donation 99200 (Horde, faction 2778)"}],
+		"note": "Additional Runecloth (99200, Windshapers at Oura Stormspinner in Mulgore) is a Horde repeatable one-talk cloth donation for 20 Runecloth. The merged data had Alliance races (4294967373) and no item count or direct flag." },
+	"86799": {
+		"set": {
+			"minRep": { "faction": 576, "value": 0 }
+		},
+		"source": [
+			{ "kind": "in-game-check", "ref": "#6383" },
+			{ "kind": "recording", "ref": "players' in-game recordings: every character below Neutral with Timbermaw Hold met the Blackmaw furbolgs at Ursolan hostile; only Neutral characters were offered Encroaching Corruption by Furze" }
+		],
+		"note": "Furze at Ursolan offers Encroaching Corruption (86799) only once the character has reached Neutral with Timbermaw Hold (#6383)."
+	},
+	"8162": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8162, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 20), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8161": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8161, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 30), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8160": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8160, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 40), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8123": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8123, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"},{"kind": "in-game-check", "ref": "#6652: Deathstalker Mortis did not offer Cut Arathor Supply Lines to a level 60 Undead Warlock standing by them"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 50), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8299": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8299, or any other bracket of Cut Arathor Supply Lines, from Deathstalker Mortis; beside them Deathmaster Dwire's The Battle for Arathi Basin! (8170) was offered to 39 people"}],
+		"note": "Cut Arathor Supply Lines (Horde, from level 60), from Deathstalker Mortis in Hammerfall: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8155": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8155, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 20), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8156": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8156, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 30), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8154": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8154, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 40), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8080": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8080, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 50), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"8297": { "set": {"unseen": true},
+		"source": [{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-20; data/recorded/seen.json): nobody was offered or accepted 8297, or any other bracket of Arathi Basin Resources!, from Sergeant Maclear; beside them Field Marshal Oslight's The Battle for Arathi Basin! (8167) was offered to 38 people"}],
+		"note": "Arathi Basin Resources! (Alliance, from level 60), from Sergeant Maclear in Refuge Pointe: no recording or report shows it offered on Forever. The quest stays in the data, marked \"Not seen on Forever yet\" until a recording shows it; the Arathi Basin reputation guide leaves it out (#6652)." },
+	"96246": {
+		"set": {
+			"objectives": [{ "type": "item", "id": 273050, "count": 5, "text": "Blackmaw Pouch" }],
+			"direct": true
+		},
+		"source": [
+			{ "kind": "eg", "ref": "EG Link live client data, build 1.60.1.71427: the server's quest record for 96246 has questType 0 and one objective, item 273050 x5" }
+		],
+		"note": "The second Blackmaw Pouches (96246, Ekkal at the Ruins of Eldarath in Azshara, after 97327) is handed in at one talk for 5 more Blackmaw Pouches and never enters the log. The merged data had no count (read as 1) and no direct flag, so Blackmaw Hold's hand-in guide had players accept it with the pouches 97327 had just taken (#6631)."
+	},
+	"3631": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 3631 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
+		],
+		"note": "Zevrost's Summon Felsteed (3631) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"4487": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 4487 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
+		],
+		"note": "Briarthorn's Summon Felsteed (4487) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"4488": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 4488 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589 (A.J. Fasano, 0.5.0.2 Beta): a level 41 Human Warlock who already had the Felsteed was still pointed to Accept Summon Felsteed (4488)" }
+		],
+		"note": "Demisette Cloyce's Summon Felsteed (4488) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"4489": {
+		"set": {
+			"breadcrumbFor": 4490
+		},
+		"source": [
+			{ "kind": "tdb", "ref": "forever-db/data/quest_prereq.jsonl: quest 4490 marks 4489 with breadcrumb=true" },
+			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
+		],
+		"note": "Kaal Soulreaper's Summon Felsteed (4489) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"100362": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 4294967373,
+			"start": { "npc": [256390], "object": [], "item": [] },
+			"end": { "npc": [256390], "object": [] },
+			"objectives": [
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1433,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): 7 Alliance accepts and 4 hand-ins of Special Deliveries (100362) at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains (map 1433)" },
+			{ "kind": "in-game-check", "ref": "#6835: Alliance Skyborne Hunter had Special Deliveries (100362) ready to turn in at Three Corners, Redridge Mountains" }
+		],
+		"note": "Special Deliveries (100362) is the Alliance Craftsman's Writs trade quest starting and ending at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains. The data lacked it, so Turn in finished quests listed it under unknown turn-in locations (#6835)."
+	},
+	"100363": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 8589934770,
+			"start": { "npc": [256386], "object": [], "item": [] },
+			"end": { "npc": [256386], "object": [] },
+			"objectives": [
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1413,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): Horde accepts and hand-ins of Special Deliveries (100363) at Dokimi (npc 256386) near the Crossroads in The Barrens (map 1413)" }
+		],
+		"note": "Special Deliveries (100363) is the Horde counterpart to 100362, starting and ending at Dokimi (npc 256386) near the Crossroads in The Barrens (#6835 sweep)."
+	}
 }
