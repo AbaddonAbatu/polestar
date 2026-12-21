@@ -75,3 +75,11 @@ test('Sunnyglade sends outdoor players to the door and keeps the basement book s
 	assert.deepEqual([book.quest, book.oi, book.x, book.y, book.f], [97884, 1, 46.9, 49.9, 'l']);
 	assert.match(book.note, /basement/);
 });
+
+test('Valuable Vantages uses all three recorded vial positions (#6636)', { skip }, () => {
+	const list = route('horde/30-40/01-hillsbrad-foothills');
+	const vials = list.filter(({ goal }) => goal.t === 'use' && goal.quest === 98095);
+	assert.deepEqual(vials.map(({ goal: g }) => [g.oi, g.map, g.x, g.y, g.f]).sort(), [
+		[1, 1416, 38.6, 94.8, 'l'], [2, 1424, 71.6, 30.2, 'l'], [3, 1424, 74.1, 73.4, 'l'],
+	]);
+});

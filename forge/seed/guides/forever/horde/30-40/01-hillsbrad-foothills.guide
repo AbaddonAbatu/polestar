@@ -291,7 +291,7 @@ step Southern vantage
   when onquest 98095
   zone Hillsbrad Foothills
   tip Just east of the Mudsnout gnolls, climb the ridge above Dun Garok and place Masoj's southern vial.
-  use 279395 quest 98095.3 @73.78,72.73 map 1424 live -- Southern vial placed
+  use 279395 quest 98095.3 @74.1,73.4 map 1424 live -- Southern vial placed
 
 step North of Southshore
   zone Hillsbrad Foothills
@@ -442,7 +442,7 @@ step Western vantage
   when onquest 98095
   zone Alterac Mountains
   tip Climb the hill just north-west of the yeti caverns onto the Alterac border ridge, keeping clear of any Mountain Lions on the slope.
-  use 279395 quest 98095.1 @38.37,87.21 map 1416 live -- Western vial placed
+  use 279395 quest 98095.1 @38.6,94.8 map 1416 live -- Western vial placed
 
 step Finish the Turtle Meat
   when onquest 7321
@@ -580,7 +580,7 @@ step Northern vantage
   when onquest 98095
   zone Hillsbrad Foothills
   tip East of Tarren Mill on the ridge above Durnholde Keep, then dip south to Deathstalker Masoj before heading on into Arathi.
-  use 279395 quest 98095.2 @72.3,31.16 map 1424 live -- Northern vial placed
+  use 279395 quest 98095.2 @71.6,30.2 map 1424 live -- Northern vial placed
 
 step Deathstalker Masoj
   when complete 98095
