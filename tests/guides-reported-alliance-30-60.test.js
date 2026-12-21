@@ -3366,7 +3366,7 @@ test('Alliance 50-60: danger warnings at Dreadmaul Rock, Kum\'isha, Irontree Woo
 	assert.ok(use.x >= 80 && use.y < 40, 'the Draco-Incarcinatrix where the broodlings are');
 	const wpl = goals(WPL);
 	const th = wpl[at(wpl, 'collect 5086', (g) => g.t === 'collect' && g.quest === 5086)].goal;
-	assert.deepEqual([th.x, th.y], [50.6, 22.4], 'the Toxic Horror clear of the walkers');
+	assert.ok(th.map === 1448 && th.spots.length > 1 && th.spots.every((s) => s.n > 0), 'Toxic Horrors across Felwood');
 });
 
 

@@ -64,22 +64,14 @@ step Ados
 
 step Crimson Whelps
   zone Wetlands
-  loop
-  tip Work the Crimson Whelps along this northern hill loop away from the elite Dragonmaw patrols to the south and east.
-  goto 61.30,33.87 map 1437 r 25
-  goto 61.99,33.13 map 1437 r 25
-  goto 62.80,34.07 map 1437 r 25
-  goto 62.04,34.76 map 1437 r 25
+  tip Hunt Crimson Whelps on the hills.
+  tip Careful: elite Dragonmaw patrols cross the hills to the south and east.
   collect 279385 quest 98072.1 npc 1069 -- Pristine Crimson Scale
 
 step Maddened Rotclaws
   zone Wetlands
-  loop
-  tip Optional: work the Maddened Rotclaws along this northern ridge beside the whelp area for the Malignant Rotclaw Flesh that calls Carnage out, staying away from the Dragonmaw elites south and east and the Dun Modr elites north. Carnage is elite: grouping up is advised.
-  goto 60.89,33.28 map 1437 r 25
-  goto 60.52,34.59 map 1437 r 25
-  goto 61.39,34.45 map 1437 r 25
-  goto 65.54,36.97 map 1437 r 25
+  tip Optional: Maddened Rotclaws drop the Malignant Rotclaw Flesh that calls Carnage out. Bring a group for Carnage.
+  tip Careful: watch for Dragonmaw elites to the south and east and Dun Modr elites to the north.
   collect 280331 quest 98283.1 optional -- Malignant Rotclaw Flesh, for Carnage
 
 step Dragonmaw Gates: kill these as you meet them

@@ -331,12 +331,8 @@ step Rethiel the Greenwarden
 
 step Crimson Whelps
   zone Wetlands
-  loop
-  tip East from Rethiel: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, Carnage to the north, and Ados at the Dragonmaw Gates.
-  goto 61.30,33.87 map 1437 r 25
-  goto 61.99,33.13 map 1437 r 25
-  goto 62.80,34.07 map 1437 r 25
-  goto 62.04,34.76 map 1437 r 25
+  tip Hunt Crimson Whelps east of Rethiel.
+  tip Careful: watch for elite Dragonmaw patrols to the south and east, Carnage to the north and Ados at the Dragonmaw Gates.
   collect 279385 quest 98072.1 npc 1069   -- Pristine Crimson Scale
 
 step Dragonmaw Gates: kill these as you meet them

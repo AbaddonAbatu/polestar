@@ -210,10 +210,8 @@ step The Vile Reef
 step Enemies in the Water
   when onquest 95773
   zone Stranglethorn Vale
-  tip Just north of the Vile Reef off the Grom'gol shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east.
-  loop
-  goto 23.4,20.2 map 1434 r 30
-  goto 22.0,21.6 map 1434 r 30
+  tip Brinescale Skirmishers off the Grom'gol shore drop Brinescale Tridents.
+  tip Careful: elite Saltscale murlocs patrol the reef further south.
   collect 270305 quest 95773.1 npc 262397 -- Brinescale Trident
 
 step Snapjaw Crocolisks

@@ -321,12 +321,9 @@ step Chillwind Camp
   vendor nearest
 
 step Andorhal: Skeletal Fragments
-  loop
   zone Western Plaguelands
-  tip Work the southern outer edge of Andorhal along this loop (well south of Araj the Summoner and the town-center elites): every skeleton here drops Skeletal Fragments.
-  goto 42.6,74.9 map 1422 r 25
-  goto 44.3,74.9 map 1422 r 25
-  goto 45.7,75.0 map 1422 r 25
+  tip Hunt skeletons around Andorhal for Skeletal Fragments.
+  tip Careful: avoid Araj the Summoner and the elites in the centre of town.
   collect 14619 quest 5537.1          -- Skeletal Fragments, southern outer edge away from Araj the Summoner
 
 step Chromie: Counting Out Time
@@ -774,12 +771,9 @@ step Pristine Yeti Horns
 
 step Winterfall Village
   when onquest 8464
-  loop
   zone Winterspring
-  tip Clear Winterfall Village just east of the yetis for Salfa (55-58), working the western entrance along this loop away from High Chief Winterfall.
-  goto 67.4,35.2 r 15
-  goto 67.6,35.7 r 15
-  goto 67.5,39.8 r 15
+  tip Hunt the furbolgs in Winterfall Village east of the yetis for Salfa.
+  tip Careful: watch for High Chief Winterfall.
   kill 7439 quest 8464.1              -- Winterfall Shaman, western entrance away from High Chief Winterfall
   kill 7440 quest 8464.2              -- Winterfall Den Watcher
   kill 7438 quest 8464.3              -- Winterfall Ursa
@@ -794,12 +788,9 @@ step Jaron's Wagon: Enraged Wildkin
 
 step Mazthoril Owlbeasts: Blue-feathered Amulet
   when onquest 4864
-  loop
   zone Winterspring
-  tip Kill Crazed and Moontouched Owlbeasts (56-58) strictly west of Mazthoril along this loop, clear of Hailspite patrolling east of the ruins.
-  goto 58.65,60.31 r 15
-  goto 58.86,58.63 r 15
-  goto 59.41,59.79 r 15
+  tip Hunt Crazed and Moontouched Owlbeasts near Mazthoril.
+  tip Careful: Hailspite patrols east of the ruins.
   collect 12524 quest 4864.2          -- Blue-feathered Amulet
 
 step Ranshalla
@@ -943,13 +934,9 @@ step Donova Snowden: Toxic Horrors
 
 step Toxic Horrors
   when onquest 5086
-  loop
   zone Felwood
-  tip Head south from Timbermaw Hold to the north-eastern edge of Irontree Woods for three Toxic Horror Droplets.
-  tip Careful: Ancient Irontree Walkers, level 59 elites, stand among the Toxic Horrors: work the Horrors along the north-eastern edge (50.4,22.0 to 50.6,22.4), one at a time, and look for a walker before each pull.
-  goto 50.6,22.4 r 10
-  goto 50.5,22.2 r 10
-  goto 50.4,22.0 r 10
+  tip Head south from Timbermaw Hold to Irontree Woods for three Toxic Horror Droplets.
+  tip Careful: Ancient Irontree Walkers (59, elite) stand among the Toxic Horrors. Pull one Horror at a time.
   collect 12822 quest 5086.1          -- Toxic Horror Droplet
 
 step Donova Snowden: Winterfall Runners

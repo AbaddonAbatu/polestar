@@ -624,10 +624,8 @@ step Go'shek Farm
 step Northfold Manor
   when onquest 671
   zone Arathi Highlands
-  tip Continue north-west across the highlands to the north-western edge of Northfold Manor (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for Tor'gan, clear of the rare mob Singer further south-east.
-  loop
-  goto 29.1,28.4 map 1417 r 30
-  goto 29.3,26.9 map 1417 r 30
+  tip Syndicate Highwaymen in the yards of Northfold Manor drop Bloodstone Amulets for Tor'gan.
+  tip Careful: watch for Singer, a rare enemy at the manor.
   collect 4495 quest 671.1 npc 2586 -- Bloodstone Amulet, north-west Northfold Manor Syndicate
 
 step Hammerfall

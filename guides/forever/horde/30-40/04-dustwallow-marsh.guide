@@ -182,10 +182,8 @@ step Brackenwall Village
 # ---------------------------------------------------------------- Witch Hill and Mirefin
 
 step Mirefin murlocs
-  tip Head north-east past Witch Hill to the southern coast (56.2,20.8 to 57.0,21.2): work the Mirefin Puddlejumpers (35-36) along the southern shore, clear of the higher Mirefin Warriors (37-38) and Burgle Eye further north.
-  loop
-  goto 56.2,20.8 map 1445 r 30
-  goto 57.0,21.2 map 1445 r 30
+  tip Hunt Mirefin Puddlejumpers along the shore past Witch Hill.
+  tip Careful: watch for Burgle Eye and the higher-level Mirefin Warriors.
   collect 5847 quest 1177.1 npc 4358
 
 step Swamp Eye Jarl
@@ -225,10 +223,8 @@ step Brackenwall Village
 
 step Darkmist Spiders
   zone Dustwallow Marsh
-  tip Just north-west of Brackenwall, work the Darkmist Spiders (35-36) on the outer south-east slope outside the cavern, staying strictly on the southern slope away from Darkmist Widow (40, rare) and the deeper Silkspinners (37-39).
-  loop
-  goto 34.4,25.6 map 1445 r 30
-  goto 34.0,26.8 map 1445 r 30
+  tip Hunt Darkmist Spiders north-west of Brackenwall.
+  tip Careful: watch for Darkmist Widow (40, rare) and the higher-level Silkspinners near the cavern.
   collect 5884 quest 1206.1 npc 4376
 
 step Questioning Reethe

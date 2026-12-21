@@ -656,9 +656,6 @@ step Examine the unmarked grave
 step Mourning's Rest: Fleshflay Raveners
   tip The Scourge hold the ruins of Mourning's Rest, east of Elderwild. Pull the Fleshflay Raveners along the western edge of the ruins, staying well clear of the patrolling Scourge Reanimators, Death Wailers and Spectral Frostwyrms further east.
   tip Careful: Death Wailers (61, rare elites) drift over Mourning's Rest and Grimroot (level 60, elite) walks the slopes west of it: give both room.
-  loop
-  goto 21.68,61.34 r 10
-  goto 22.09,53.44 r 10
   kill 249228 x12 quest 92449.2 only Alliance  -- Fleshflay Ravener
   kill 249228 x12 quest 95026.2 only Horde
   collect 273642 quest 90702.1 only Alliance  -- Ring of the Fallen Soldier
@@ -846,9 +843,6 @@ step Bones and stolen life
   when onquest 96957
   tip The sun-bleached bones lie along the western ruins of Mourning's Rest; the Fleshflay Raveners beside them carry the drop of stolen life. Work the western edge to keep clear of the flying level-61 patrols.
   tip Careful: Death Wailers (61, rare elites) drift over Mourning's Rest: keep out of their way. Spectral Frostwyrms (61, elites) circle over the meadows around it: keep out from under them.
-  loop
-  goto 22.90,54.65 r 10
-  goto 22.09,53.44 r 10
   collect 275927 x20 quest 96957.1      -- Sun-Bleached Bone
   collect 272973 quest 92317.1          -- Drop of Stolen Life
 

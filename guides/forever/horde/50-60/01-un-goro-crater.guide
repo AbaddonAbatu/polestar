@@ -222,10 +222,8 @@ step Frenzied Pterrordax: kill these as you meet them
 
 step Bloodpetal Trappers
   zone Un'Goro Crater
-  tip Along the western ridge north of the pylon, finish the Bloodpetal Trappers (52-53) clear of Elder Diemetradons and King Mosh.
-  loop
-  goto 29.85,44.27 map 1449 r 30
-  goto 35.42,40.75 map 1449 r 30
+  tip Finish hunting Bloodpetal Trappers north of the pylon.
+  tip Careful: watch for Elder Diemetradons and King Mosh.
   kill 6512 quest 4145.2
 
 step Krakle

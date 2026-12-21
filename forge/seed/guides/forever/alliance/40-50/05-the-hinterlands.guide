@@ -55,11 +55,8 @@ step Witherbark villages
   interact 144068 quest 2988          -- Third Witherbark Cage
 
 step Witherbark villages: Troll Tribal Necklaces
-  loop
-  tip Finish five Troll Tribal Necklaces from the outer Witherbark trolls around Zun'watha along this loop (well clear of Witch Doctor Ti'ik to the south and the elite Altar of Zul to the east).
-  goto 21.75,57.54 map 1425 r 25
-  goto 22.85,55.16 map 1425 r 25
-  goto 23.69,56.62 map 1425 r 25
+  tip Finish gathering Troll Tribal Necklaces from Witherbark trolls around Zun'watha.
+  tip Careful: watch for Witch Doctor Ti'ik to the south and the elites at the Altar of Zul to the east.
   collect 9259 quest 2880             -- Troll Tribal Necklace
 
 step Aerie Peak

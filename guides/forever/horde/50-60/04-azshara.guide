@@ -641,11 +641,8 @@ step Serpent's Coil: kill these as you meet them
 step Blasted Lands: Ashmane Boars
   when onquest 2581
   zone Blasted Lands
-  tip Work the Ashmane Boars (48-49) across the north-eastern ridge (58.2,27.3 to 62.9,27.8) for Blasted Boar Lungs, staying well north of the level-60 Snickerfang Matriarchs to the south. Watch for rare spawns Grunter (50) and Spiteflayer (52) along this ridge.
-  loop
-  goto 58.25,27.28 map 1419 r 25
-  goto 62.86,27.75 map 1419 r 25
-  goto 61.78,28.99 map 1419 r 25
+  tip Hunt Ashmane Boars for Blasted Boar Lungs.
+  tip Careful: watch for Grunter, Spiteflayer and the level 60 Snickerfang Matriarchs.
   collect 8392 x3 quest 2583.1 npc 5992
   collect 8392 x1 quest 2585.3 npc 5992
   collect 8392 x2 quest 2581.2 npc 5992
@@ -659,11 +656,8 @@ step Shadowsworn Cultists: Chains That Bind
 step Blasted Lands: Scorpok Stingers
   when onquest 2581
   zone Blasted Lands
-  tip Work the Scorpok Stingers (50-51) across the western flats (44.2,19.8 to 48.8,23.8), staying west of the level-60 Snickerfang Matriarchs to the east.
-  loop
-  goto 44.2,19.8 map 1419 r 30
-  goto 46.2,22.6 map 1419 r 30
-  goto 48.8,23.8 map 1419 r 30
+  tip Hunt Scorpok Stingers on the flats.
+  tip Careful: watch for level 60 Snickerfang Matriarchs.
   collect 8393 x1 quest 2581.3 npc 5988
   collect 8393 x2 quest 2583.2 npc 5988
   collect 8393 x3 quest 2585.1 npc 5988
@@ -671,10 +665,8 @@ step Blasted Lands: Scorpok Stingers
 step Blasted Lands: Snickerfang Hyenas
   when onquest 2581
   zone Blasted Lands
-  tip Work the Snickerfang Hyenas (49-50) across the central flats west of the road (49.1,36.6 to 51.0,36.5), staying west of the level-60 Snickerfang Matriarchs to the north-east.
-  loop
-  goto 49.1,36.56 map 1419 r 30
-  goto 51.03,36.46 map 1419 r 30
+  tip Hunt Snickerfang Hyenas on the flats.
+  tip Careful: check for level 60 Snickerfang Matriarchs before pulling.
   collect 8391 x3 quest 2581.1 npc 5985
   collect 8391 x2 quest 2603.2 npc 5985
 

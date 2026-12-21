@@ -129,24 +129,15 @@ step Velarok Windblade
 
 step Searing Gorge: Heavy War Golems (Cauldron rim)
   zone Searing Gorge
-  loop
-  tip Heavy War Golems patrol the upper Cauldron rim below Velarok along this four-point loop and drop Golem Oil too — pull the level 49 golems one at a time and watch for Slave Master Blackheart (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of Overseer Maltorius, Dark Iron Sentries, and Scald (rare, 49).
-  goto 39.86,44.17 map 1427 r 25
-  goto 43.26,44.02 map 1427 r 25
-  goto 47.66,39.48 map 1427 r 25
-  goto 50.90,38.71 map 1427 r 25
+  tip Heavy War Golems patrol the Cauldron rim and floor. They also drop Golem Oil.
+  tip Careful: pull one at a time. Watch for Slave Master Blackheart on the rim and Dark Iron Sentries, Overseer Maltorius and Scald below.
   kill 5854 quest 7723.1
   collect 10511 quest 3442.2 npc 5854
 
 step Searing Gorge: Hearts of Flame
   zone Searing Gorge
-  loop
-  tip Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the Slag Pit elites and patrolling Infernus Siege Giants.
-  goto 45.49,47.81 map 1427 r 25
-  goto 53.78,47.2 map 1427 r 25
-  goto 57.56,46.7 map 1427 r 25
-  goto 57.56,45.02 map 1427 r 25
-  goto 55.57,40.62 map 1427 r 25
+  tip Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.
+  tip Careful: watch for patrolling Infernus Siege Giants and the elites at the Slag Pit.
   collect 10509 quest 3442.1
 
 step Searing Gorge: kill these as you meet them

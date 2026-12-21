@@ -196,9 +196,6 @@ step Evenshade's Overlook
 step Prowlers: Partially Digested Collar
   when !turnedin 93568
   tip Optional: Prowlers (levels 41-43) roam the slopes south-east of Evenshade's Overlook toward Liranne and usually drop a Partially Digested Collar within one or two kills. Keep clear of the elite Nascent Pylon Protectors that wander the road.
-  loop
-  goto 38.44,66.07 r 10
-  goto 50.19,61.76 r 10
   collect 259461 npc 255207 optional  -- Partially Digested Collar, from Prowlers
 
 # Liranne is not there before Mordent's pylons chain is done (#2946: she was missing for a player who had only found
@@ -240,9 +237,6 @@ step Mithera
 
 step A Heart of Crystal
   tip The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side.
-  loop
-  goto 43.97,35.59 r 4
-  goto 43.89,35.64 r 4
   collect 286647 quest 99257.1 npc 252711
 
 step Historian Biraxas

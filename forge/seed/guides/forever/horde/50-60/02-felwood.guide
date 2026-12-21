@@ -226,11 +226,8 @@ step Legashi Blackguards
   when onquest 86792
   when rep "Timbermaw Hold" Neutral
   zone Azshara
-  tip Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of Prince Halanox (55, elite) to the east.
-  loop
-  goto 62.65,17.86 map 1447 r 30
-  goto 63.94,17.16 map 1447 r 30
-  goto 64.14,20.91 map 1447 r 30
+  tip Hunt Legashi Blackguards at the stronghold.
+  tip Careful: watch for Prince Halanox (55, elite) inside.
   kill 236876 quest 86792.3           -- Legashi Blackguard
 
 step Graal: Later, Satyr
