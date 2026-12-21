@@ -12,6 +12,7 @@
 //! 8. `codec` + `emit` + `check`: `VXL2+` `5x5` zlib-9 chunks, deterministic `BTreeMap` Lua addon + `.pmsh` + verifier
 
 pub mod check;
+pub mod clearance;
 pub mod codec;
 pub mod cost;
 pub mod cuts;
@@ -59,6 +60,7 @@ pub struct PackMeshOpts<'a> {
 	pub tier: PruneTier,
 	pub merge: bool,
 	pub synthesize_drops: bool,
+	pub clearance: Option<&'a offmesh::LinkFilter<'a>>,
 	pub date: &'a str,
 	pub log: &'a (dyn Fn(&str) + Sync),
 }
@@ -153,7 +155,7 @@ pub fn compile_continent(opts: &PackMeshOpts, map_id: u32, telemetry_doc: Option
 	let chokes = build_continent_chokepoints(opts.root, opts.grid_dir, area_table_path, map_id);
 
 	// Stage 5: Synthesize 100% Polestar-owned 42-byte off-mesh links.
-	let (offmesh_links, offmesh_stats) = build_offmesh(&mut mesh, opts.root, opts.grid_dir, area_table_path, opts.overrides_path, &chokes, tel, opts.synthesize_drops)?;
+	let (offmesh_links, offmesh_stats) = build_offmesh(&mut mesh, opts.root, opts.grid_dir, area_table_path, opts.overrides_path, &chokes, tel, opts.synthesize_drops, opts.clearance)?;
 	log(&format!(
 		"map {map_id}: off-mesh {} total (lifts={}, overrides={}, dryDrops={}, waterDrops={}, telStitches={}, telDrops={}) [{:.1}s]",
 		offmesh_stats.total,
@@ -583,6 +585,7 @@ mod tests {
 			tier: PruneTier::V5,
 			merge: false,
 			synthesize_drops: true,
+			clearance: None,
 			date: "2026-12-17",
 			log: &log,
 		};

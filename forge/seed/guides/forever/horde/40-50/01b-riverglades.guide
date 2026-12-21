@@ -599,7 +599,8 @@ step Captain Bentcoin
   accept 95294                          -- Captain Haynes: Smuggler's Bargain
 
 step Rotflesh Mushrooms
-  tip West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too.
+  tip West from the pirates' camp, up the ridge: enter Twilight Hollow through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too.
+  goto 76.59,26.77 map 2548 "Twilight Hollow" -- cave mouth
   collect 268664 x8 quest 95261.2       -- Rotflesh Mushroom
 
 step Finish the Beast Entrails
@@ -711,6 +712,7 @@ step Fly to Kargath
 
 step Da'grosh
   when onquest 94744
+  zone Riverglades
   tip West from Rog'mar through Sunnyglade and on up the valley towards Twilight's Shroud: Da'grosh, Krom'rosh's wayward warrior, keeps a camp in the hills below the Twilight cult's fortress.
   turnin 94744                          -- Da'grosh
   accept 95431                          -- Rumblings of Discontent

@@ -16,7 +16,8 @@
 --
 -- The client is read on UNIT_AURA (player, aura only), BAG_UPDATE_COOLDOWN and
 -- BAG_UPDATE_DELAYED (bag and cooldown only), registered only while the setting
--- is on. While a minute count shows, one timer per minute redraws the line from
+-- is on. A cooldown event reads the cooldown alone, and nothing while the bag
+-- was not there at the last look; bag events read whether it is there. While a minute count shows, one timer per minute redraws the line from
 -- the times already read; it asks the client nothing.
 --
 -- Client: C_UnitAuras.GetPlayerAuraBySpellID (AuraData.expirationTime),
@@ -57,9 +58,10 @@ local function readAura()
 	return true
 end
 
-local function readBag()
+-- own: the bag was there at the last look, so only its cooldown is read.
+local function readBag(own)
 	local C = ns.Compat
-	if (C.GetItemCount(Rest.BAG) or 0) <= 0 then return nil end
+	if not own and (C.GetItemCount(Rest.BAG) or 0) <= 0 then return nil end
 	local start, duration = C.GetItemCooldown(Rest.BAG)
 	if duration <= GCD then return 0 end
 	local ends = start + duration
@@ -170,6 +172,13 @@ local function refreshBag()
 	apply(expires, enabled() and readBag() or nil, false)
 end
 
+-- A cooldown event does not move the bag in or out of the bags (bag events
+-- do): with no bag at the last look there is nothing to read.
+local function refreshCooldown()
+	if bagEnds == nil then return end
+	apply(expires, enabled() and readBag(true) or nil, false)
+end
+
 local function refresh(force)
 	local on = enabled()
 	apply(on and readAura() or nil, on and readBag() or nil, force)
@@ -179,7 +188,7 @@ Rest.Refresh = refresh
 QoL.WhileOn("boostedRest", "UNIT_AURA", function(_, unit)
 	if unit == "player" then refreshAura() end
 end, "player")
-QoL.WhileOn("boostedRest", "BAG_UPDATE_COOLDOWN", refreshBag)
+QoL.WhileOn("boostedRest", "BAG_UPDATE_COOLDOWN", refreshCooldown)
 QoL.WhileOn("boostedRest", "BAG_UPDATE_DELAYED", refreshBag)
 ns.OnLogin(function() refresh(true) end)
 ns.On("SETTING_CHANGED", function(path)

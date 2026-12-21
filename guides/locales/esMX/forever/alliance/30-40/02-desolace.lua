@@ -175,7 +175,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} in the graveyard; don't kill it"] = "en un kodo viejo, moribundo o {npc:4702} en el cementerio; no lo mates",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "el kodo domado, en el campamento de {npc:11596}: habla con él, cinco veces",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 32: Kodo Graveyard: hides and venom
 	-- {area:596} Kodo Graveyard
@@ -233,6 +233,7 @@ return {
 	-- ["Use {npc:11596}'s {item:13892} on an Aged, Dying or {npc:4702}: it becomes a tamed kodo that follows you. Walk it back to {npc:11596}'s camp; there, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time; Aged Kodos also drop the hides, and the Scorpashi Lashers that hunt around the graveyard carry the venom. Careful: the Ancient Kodos (36-37) hit hard: tame them, and fight only the Aged Kodos for the hides."] = "Usa el {item:13892} de {npc:11596} en un kodo envejecido, moribundo o {npc:4702}: se convierte en un kodo domado que te sigue. Llévalo caminando hasta el campamento de {npc:11596}; allí, habla con el kodo: eso lo cuenta y te deja domar el siguiente. Cinco kodos, de a uno; los kodos envejecidos también sueltan los pellejos, y los azotadores Scorpashi que cazan alrededor del cementerio llevan el veneno. Cuidado: los kodos ancianos (36-37) pegan fuerte: dómalos, y pelea solo con los kodos envejecidos por los pellejos.",
 	-- ["Use {npc:11596}'s {item:13892} on an {npc:4700} and walk the tamed kodo back to his camp, five times; Aged Kodos also drop the hides."] = "Usa {item:13892} de {npc:11596} en un {npc:4700} y lleva al kodo domado hasta su campamento, cinco veces; los Kodos envejecidos también sueltan las pieles.",
 	-- ["Walk with the caravan south past {area:609}; Kolkar ambushers jump it on the way. Stay close until it stops at {area:2617}. The ambushers are 34-35 and come in waves: skip it if you are below 33."] = "Camina con la caravana hacia el sur pasando por {area:609}; los emboscadores Kolkar la atacan en el camino. Mantente cerca hasta que se detenga en {area:2617}. Los emboscadores son de nivel 34-35 y llegan en oleadas: omítelo si eres de nivel inferior a 33.",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "el kodo domado, en el campamento de {npc:11596}: habla con él, cinco veces",
 	-- ["{item:190309}, north of {area:413}"] = "{item:190309}, al norte de {area:413}",
 	-- ["{npc:3649}: {item:279915}, from Sylessa in Menethil"] = "{npc:3649}: {item:279915}, de Sylessa en Menethil",
 	-- ["{npc:5638}: the satchel lies off the north-west coast, on the south loop at the end of 30-40 (06-badlands): keep it"] = "{npc:5638}: la mochila está frente a la costa noroeste, en el circuito sur al final de 30-40 (06-badlands): consérvala",

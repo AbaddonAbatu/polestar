@@ -156,7 +156,6 @@ return {
 	["{area:2418} sits in the south-east of the Steppes, at the top of the pass up from Redridge. Take {area:249} from {npc:9177}; {quest:4283} is optional if you want to gather fifty Blackrock Medallions from the Ember Worgs and Blackrock orcs across the Steppes."] = "{area:2418}在燃烧平原东南部，从赤脊山沿山路上来就能到达山口顶端。找{npc:9177}接取“{area:249}”。“{quest:4283}”是可选任务，想做的话，击杀燃烧平原各处的灰烬座狼和黑石兽人，收集50枚黑石奖章。",
 	-- {npc:9177} Oralius · {quest:4283} FIFTY! YEP!
 	-- plural, as words: Blackrock Medallions = {item:11467} Blackrock Medallion · Ember Worgs = {npc:9690} Ember Worg
-	-- was: ["{npc:9177}: {quest:4283}, Blackrock Medallions from Ember Worgs and Blackrock orcs across the Steppes"] = "{npc:9177}：接取“{quest:4283}”，燃烧平原各地的灰烬座狼和黑石兽人都会掉落黑石奖章"
 	["{npc:9177}: optional {quest:4283}, Blackrock Medallions from Ember Worgs and Blackrock orcs across the Steppes"] = "{npc:9177}：可选任务“{quest:4283}”，燃烧平原各处的灰烬座狼和黑石兽人都会掉落黑石奖章",
 
 	-- Step 31: Dreadmaul Rock

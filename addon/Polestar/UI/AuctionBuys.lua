@@ -641,6 +641,13 @@ ns.On("AUCTION_BUYS_CHANGED", function(arrived)
 	checkTownSoon()
 end)
 
+-- Quests/AuctionBuys.lua judges again once for a burst of price messages and says so with AUCTION_BUYS_CHANGED. A card
+-- still waiting looks again on every message, from the kept lists: cheap.
+ns.On("MATERIALS_PRICES", function()
+	if AU.startDue then AU.CheckGuide(AU.startDue) end
+	checkTownSoon()
+end)
+
 -- A heads-up dismissed: one of these that waited for the card shows.
 ns.On("HEADS_UP_HIDDEN", function()
 	ns.After(0.5, function()

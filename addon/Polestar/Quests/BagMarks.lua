@@ -60,57 +60,69 @@ function Q.BagMarkShown(itemID)
 	return itemID ~= nil and isOn() and Q.IsItemNeeded(itemID) or false
 end
 
--- Why quest q no longer needs the item (#4272), or nil when it may:
+-- Why quest q no longer needs the item (#4272, #6988), or nil when it may:
 --   "done"    handed in, not repeatable
---   "grey"    grey for you (Q.GreyLevel), in your log or not
---   "dropped" not in your log, not handed in, and the item does not start it
---             (abandoned, or never taken; a guide ahead that takes it again
---             keeps the item through Q.IsItemNeededAhead)
+--   "grey"    grey for you (Q.GreyLevel) while still in your log, not repeatable
+--             (never offered for deletion until abandoned and handled)
 --   "other"   not for this character (faction, race, class) or shut out by
 --             a quest you did instead
+-- Unaccepted, uncompleted eligible quests (even if grey) return nil: only
+-- confirmed completion or permanent ineligibility marks an unaccepted item
+-- safe to delete, protecting pre-looted turn-ins and items for quests the
+-- player may still accept.
+local function isRepeatable(log, q)
+	if log.IsRepeatableQuest(q) ~= false then return true end
+	local C = ns.Codex
+	if C and C.IsLoaded and C.IsLoaded() and C.Quest then
+		local rec = C.Quest(q)
+		if rec and (rec.repeatable or rec.kind == "repeatable") then return true end
+	end
+	return false
+end
+
 local ctx = {}
-local function whyNotNeeded(log, q, starts, plevel)
+local CHECK_OPTS = { lowLevel = true }
+local function whyNotNeeded(log, q, plevel)
+	if isRepeatable(log, q) then return nil end
 	local on = log.IsOnQuest(q)
 	local level = Q.GetQuestLevel(q)
 	local grey = level and plevel and level <= Q.GreyLevel(plevel)
 	if on then return grey and "grey" or nil end
-	if log.IsQuestFlaggedCompleted(q) then
-		return log.IsRepeatableQuest(q) == false and "done" or nil
-	end
+	if log.IsQuestFlaggedCompleted(q) then return "done" end
 	if not plevel then return nil end -- no player info: only handed-in quests let it go
-	local ok, reason = Q.CheckAvailable(q, ctx, log.IsQuestFlaggedCompleted, log.IsOnQuest)
+	local ok, reason = Q.CheckAvailable(q, ctx, log.IsQuestFlaggedCompleted, log.IsOnQuest, CHECK_OPTS)
 	if not ok and (reason == "eligibility" or reason == "exclusive") then return "other" end
-	if grey then return "grey" end
-	if starts and starts[q] then return nil end -- it begins a quest you can still take
-	return "dropped"
+	return nil
 end
 
 -- The quests a leftover quest item was for, each with why it needs the item
--- no more: { { quest = q, why = "done"|"grey"|"dropped"|"other" }, ... }, or
+-- no more: { { quest = q, why = "done"|"grey"|"other" }, ... }, or
 -- nil when the item is not a leftover. A suggestion only: the client cannot
 -- prove an item has no other use.
 function Q.LeftoverQuests(itemID)
 	local client = ns.QoL and ns.QoL.Client
 	if not (itemID and Q.IsRunning() and client and client.ItemClass) then return nil end
 	if client.ItemClass(itemID) ~= client.CLASS_QUEST or Q.IsItemNeededAhead(itemID) or (Q.LogHandsOver and Q.LogHandsOver(itemID)) then return nil end
+	-- Fail closed: require confirmed poor/common quality, loaded item data, and a supported spell lookup
+	-- confirming no Use: spell, so uncached items, uncommon+ tokens/relics, and enchants are never flagged (#6988).
+	local quality = type(client.ItemQuality) == "function" and client.ItemQuality(itemID) or nil
+	if type(quality) ~= "number" or quality >= (client.QUALITY_UNCOMMON or 2) then return nil end
+	if type(client.ItemInfoLoaded) == "function" and not client.ItemInfoLoaded(itemID) then return nil end
+	if type(client.ItemSpell) ~= "function" then return nil end
+	if type(client.ItemSpellSupported) == "function" and not client.ItemSpellSupported() then return nil end
+	if client.ItemSpell(itemID) then return nil end
 	local kept = ns.QoL and ns.QoL.Kept
 	if kept and kept(itemID) then return nil end
 	local log = C_QuestLog
 	if not (log and log.IsOnQuest and log.IsQuestFlaggedCompleted and log.IsRepeatableQuest) then return nil end
 	local quests = Q.ItemQuests(itemID)
 	if not quests or #quests == 0 then return nil end
-	local starts
-	local starters = Q.StartedBy and Q.StartedBy(itemID)
-	for i = 1, starters and #starters or 0 do
-		starts = starts or {}
-		starts[starters[i]] = true
-	end
 	local C = ns.Compat
 	local plevel = C and C.GetPlayerInfo and Q.PlayerContext(nil, ctx).level or nil
 	local out, onGrey = {}, false
 	for i = 1, #quests do
 		local q = quests[i]
-		local why = whyNotNeeded(log, q, starts, plevel)
+		local why = whyNotNeeded(log, q, plevel)
 		if not why then return nil end
 		if why == "grey" and log.IsOnQuest(q) then onGrey = true end
 		out[i] = { quest = q, why = why }
@@ -291,6 +303,7 @@ ns.On("QUESTDB_UPDATED", Q.RedrawBagMarks)
 ns.On("QUESTDB_STARTED", Q.RedrawBagMarks)
 -- The item index the leftover border reads (Q.ItemQuests) is built over a few frames: in, the bags show it.
 ns.On("QUESTDB_ITEM_QUESTS", Q.RedrawBagMarks)
+ns.On("CODEX_LOADED", Q.RedrawBagMarks)
 ns.On("STEP_CHANGED", Q.RedrawBagMarks)
 ns.On("GUIDE_CHANGED", Q.RedrawBagMarks)
 ns.On("SETTING_CHANGED", function(path)

@@ -4436,6 +4436,13 @@ test('#6558: The Burning Beast waits for a group, its Weathered Etching inside t
 	assert.doesNotMatch(rec.tip, /western (slope|ridge)|lava slope|north-east of the etching/, 'not the open slope the old tips described');
 });
 
+test('The Bloodsail Buccaneers (#4934) shares the Voodoo Dues hand-in stop', { skip }, () => {
+	const list = goals('forever/alliance/40-50/05-the-hinterlands.guide');
+	const home = at(list, 'Seahorn', is('turnin', 608));
+	assert.equal(list[home].step, list[at(list, 'MacKinley', is('turnin', 609))].step);
+	assert.ok(at(list, 'last captain', (g) => g.quest === 608 && g.oi === 3) < at(list, 'Akiris', is('collect', 617)));
+});
+
 test('#3499: Privateer Bloads has one Booty Bay spot by the bank', () => {
 	const spot = loadCorrections().npcs[2494]?.addSpawns?.[1434];
 	assert.deepEqual(spot, { f: 'e', pts: [[26.76, 76.38]] });

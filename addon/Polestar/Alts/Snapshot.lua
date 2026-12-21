@@ -336,8 +336,14 @@ local function wanted(field, partial, at)
 	return true
 end
 
+-- A quest turned in: the client's completion flag can still be false when its attunement is read, so attunes stay
+-- stale (every write reads them) until the quest log has refreshed, or TURN_IN_WAIT seconds have passed.
+-- turnIn counts the turn-ins: a timer of an earlier one does nothing.
+local TURN_IN_WAIT = 5
+local waiting, turnIn = false, 0
+
 local function read(field, at)
-	stale[field], readAt[field] = nil, at
+	stale[field], readAt[field] = field == "attunes" and waiting or nil, at
 end
 
 function Alts.Write(silent, touch, loadAttunes, partial)
@@ -626,7 +632,10 @@ function Alts.Forget(key)
 	if key == nil or key == Alts.Key() then return false end
 	local c = chars()
 	if c[key] == nil then return false end
+	local counted = type(c[key]) == "table" and c[key].mats ~= nil
 	c[key] = nil
+	-- The other characters' material counts (Materials.Have) lose its entry.
+	if counted then ns.Fire("MATERIALS_COUNTS") end
 	return true
 end
 
@@ -680,13 +689,43 @@ end
 ---------------------------------------------------------------------------
 
 local EVENTS = { "PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE", "ZONE_CHANGED_NEW_AREA", "PLAYER_MONEY" }
-local EVENTS_FOR = { SKILL_LINES_CHANGED = laterFor("profs"), QUEST_TURNED_IN = laterFor("attunes") }
+-- Ends the wait with one more read.
+local function settled(mine)
+	if mine ~= turnIn or not waiting then return end
+	waiting = false
+	stale.attunes = true
+	later()
+end
+local function questTurnedIn()
+	turnIn = turnIn + 1
+	waiting = true
+	stale.attunes = true
+	later()
+	if C_Timer and C_Timer.After then
+		local mine = turnIn
+		ns.After(TURN_IN_WAIT, function() settled(mine) end)
+	else
+		waiting = false
+	end
+end
+-- The quest log refreshed after a turn-in, in the same frame or later: the flag settles by the next frame.
+local function questLogRefreshed()
+	if not waiting then return end
+	local mine = turnIn
+	ns.After(0, function() settled(mine) end)
+end
+local EVENTS_FOR = { SKILL_LINES_CHANGED = laterFor("profs"), QUEST_TURNED_IN = questTurnedIn, QUEST_LOG_UPDATE = questLogRefreshed }
 local matsLater, codexLater = laterFor("mats"), laterFor("attunes")
 -- A bag change (the materials held, and the keys the attunements count: Dungeons/Attune.lua) and a guide replaced in
 -- place (its materials): read again at the next write, which comes as the other events' do: at once while resting
 -- (the guide evaluation refreshed it there before), else within DELAY.
+-- Only an item count or worn state Polestar has read (Compat.ItemsChanged, which the Engine asks first in the same
+-- event) can change either: a bag change that leaves every one as it was reads none of them again.
+local itemsSeen -- Compat.ItemsVersion() at the last bag event; nil: not known
 local function bagsChanged()
-	stale.mats, stale.attunes = true, true
+	local version = Compat.ItemsVersion and Compat.ItemsVersion()
+	if version == nil or version ~= itemsSeen then stale.mats, stale.attunes = true, true end
+	itemsSeen = version
 	later()
 end
 local function guideReplaced()
@@ -734,6 +773,7 @@ local started, tabsHandle, matsHandle, codexHandle = false, nil, nil, nil
 local function start()
 	if started then return end
 	started = true
+	itemsSeen = nil
 	for _, ev in ipairs(EVENTS) do ns.RegisterEvent(ev, later) end
 	for ev, fn in pairs(EVENTS_FOR) do ns.RegisterEvent(ev, fn) end
 	tabsHandle = ns.On("TABS_CHANGED", tabsChanged)

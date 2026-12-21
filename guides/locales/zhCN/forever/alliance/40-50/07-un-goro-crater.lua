@@ -44,7 +44,6 @@ return {
 
 	-- Step 9: Mirage Raceway
 	-- {area:976} Gadgetzan · {area:439} Shimmering Flats · {npc:4706} Razzeric · {item:5862} Seaforium Booster
-	-- was: ["Ride a minute north out of {area:976} onto the {area:439} to hand in {npc:4452}'s rumors and {npc:4706}'s {item:5862}, then ride straight back to {area:976}."] = "从{area:976}向北骑约一分钟到{area:439}，向{npc:4452}交“地精的谣言”，把{item:5862}交给{npc:4706}，然后直接返回{area:976}。"
 	["Ride a minute north out of {area:976} onto the {area:439} to hand in {npc:4706}'s {item:5862}, then ride straight back to {area:976}."] = "从{area:976}向北骑约1分钟，进入{area:439}，交付{npc:4706}的{item:5862}，再直接骑回{area:976}。",
 	-- {npc:4706} Razzeric · {quest:1188} Safety First · {npc:4708} Shreev · {area:976} Gadgetzan
 	["{npc:4706}: {quest:1188}, for {npc:4708} back in {area:976}"] = "{npc:4706}：接取“{quest:1188}”，回{area:976}交给{npc:4708}",
@@ -60,12 +59,10 @@ return {
 	-- Step 14: Sprinkle
 	["Sprinkle"] = "斯普琳科",
 	-- {item:8526} Violet Tragan · {zone:1425} Hinterlands
-	-- was: ["Hand {npc:7583} the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}湖里采来的{item:8526}交给{npc:7583}。"
 	["Hand Sprinkle the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}的湖里拿到的{item:8526}交给斯普琳科。",
 
 	-- Step 15: Delivery for Marin
 	-- {npc:7564} Marin Noggenfogger
-	-- was: ["Take {npc:7583}'s delivery right beside her to {npc:7564}."] = "把{npc:7583}托你送的东西交给她身旁的{npc:7564}。"
 	["Take Sprinkle's delivery right beside her to {npc:7564}."] = "接下斯普琳科的送货任务，交给就在她旁边的{npc:7564}。",
 
 	-- Step 17: Gadgetzan: desert quests

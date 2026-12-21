@@ -10,7 +10,6 @@ return {
 	-- {area:1638} Thunder Bluff
 	["Fly to {area:1638}"] = "飞往{area:1638}",
 	-- {area:1638} Thunder Bluff · {area:378} Camp Taurajo · {zone:1412} Mulgore
-	-- was: ["Fly to {area:1638} (without its flight path the arrow goes by {area:378} and {zone:1412}): two of its elders give quests worked on this guide's and the next guide's walks, and {npc:3419} takes Lydon's toxin."] = "飞往{area:1638}（如果没有那里的飞行路线，箭头会经由{area:378}和{zone:1412}）：那里的两位长者会给出在本篇和下一篇指南路线中完成的任务，{npc:3419}收取莱登的毒素。"
 	["Fly to {area:1638} (without its flight path the arrow goes by {area:378} and {zone:1412}): two of its elders give quests worked on this guide's and the next guide's walks."] = "飞往{area:1638}。如果还没开通飞行点，箭头会带你途经{area:378}和{zone:1412}。城里有两位长者提供任务，沿着这份指南和下一份指南的路线走，两个任务都能顺路做。",
 
 	-- Step 2: Thunder Bluff
