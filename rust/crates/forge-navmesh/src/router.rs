@@ -2572,7 +2572,12 @@ mod tests {
 	#[test]
 	fn a_wall_inside_one_polygon_still_blocks_the_final_segment() {
 		let tile = RawTile {
-			tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, has_offmesh: false,
+			tx: 0,
+			ty: 0,
+			detour_tile_idx: 0,
+			z_base: 0.0,
+			walkable_climb: 1.0,
+			has_offmesh: false,
 			verts: [(20, 20), (20, 100), (100, 100), (100, 20)].into_iter().map(|(gx, gz)| VoxelVert { gx, gz, gy: 0 }).collect(),
 			polys: vec![RawPoly { raw_idx: 0, verts: vec![0, 1, 2, 3], area: 63, attr: attr::NORMAL, wmo_area: 0, ext_links: Vec::new() }],
 		};
@@ -2582,7 +2587,12 @@ mod tests {
 		let opts = SearchOpts::default();
 		assert!(router.find_path(1, a, b, &opts).is_some());
 		router.continents.get_mut(&1).unwrap().cuts.push(forge_nav::pack::cuts::Cut {
-			id: "wall".into(), map: 1, a: (60.0 * VOXEL, 0.0), b: (60.0 * VOXEL, 100.0 * VOXEL), z: (-1.0, 1.0), wall: true,
+			id: "wall".into(),
+			map: 1,
+			a: (60.0 * VOXEL, 0.0),
+			b: (60.0 * VOXEL, 100.0 * VOXEL),
+			z: (-1.0, 1.0),
+			wall: true,
 		});
 		assert!(router.find_path(1, a, b, &opts).is_none());
 		assert!(router.find_path(1, b, a, &opts).is_none());
