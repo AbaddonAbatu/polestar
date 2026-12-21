@@ -1338,6 +1338,7 @@ N.RegisterCrossings({
 		{ id = "carbonite-desolace--stonetalon-mountains", a = { map = 1443, c = 1, wx = 286.6, wy = 1832.6, r = 30 }, b = { map = 1442, c = 1, wx = 454.6, wy = 1770.6, r = 30 } },
 		{ id = "carbonite-desolace--feralas", a = { map = 1443, c = 1, wx = -2267.6, wy = 2394.1, r = 30 }, b = { map = 1444, c = 1, wx = -2497.3, wy = 2282.9, r = 30 } },
 		{ id = "carbonite-feralas--thousand-needles", a = { map = 1444, c = 1, wx = -4272.8, wy = -750.8, r = 30 }, b = { map = 1441, c = 1, wx = -4287.3, wy = -784.5, r = 30 } },
+		{ id = "feralas--thousand-needles-thalanaar", a = { map = 1444, c = 1, wx = -4492, wy = -775.8, r = 15 }, b = { map = 1441, c = 1, wx = -4491.1, wy = -824.5, r = 15 } },
 		{ id = "carbonite-the-barrens--thousand-needles", a = { map = 1413, c = 1, wx = -4551.2, wy = -1850.9, z = 86, r = 30 }, b = { map = 1441, c = 1, wx = -4677.1, wy = -1837.8, z = -44, r = 30 } },
 		{ id = "carbonite-tanaris--thousand-needles", a = { map = 1446, c = 1, wx = -6992.3, wy = -3715.7, r = 30 }, b = { map = 1441, c = 1, wx = -6712.9, wy = -3699.9, r = 30 } },
 		{ id = "carbonite-tanaris--un-goro-crater", a = { map = 1446, c = 1, wx = -8506.2, wy = -2087.3, r = 30 }, b = { map = 1449, c = 1, wx = -7871.7, wy = -2109.9, r = 30 } },

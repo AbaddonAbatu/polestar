@@ -624,6 +624,22 @@
 			}
 		},
 		{
+			"id": "feralas--thousand-needles-thalanaar",
+			"source": "Thalanaar flight master (taxi node 31) and the path to her from Thousand Needles on the shipped walking maps (#6805, from 33.75,25.91). The northern crossing leads away from the camp.",
+			"a": {
+				"map": 1444,
+				"x": 89.46,
+				"y": 45.87,
+				"radius": 15
+			},
+			"b": {
+				"map": 1441,
+				"x": 8.89,
+				"y": 17.88,
+				"radius": 15
+			}
+		},
+		{
 			"id": "carbonite-the-barrens--thousand-needles",
 			"a": {
 				"map": 1413,
