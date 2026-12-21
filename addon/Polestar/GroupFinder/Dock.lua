@@ -22,9 +22,7 @@ local function attach()
 	if not window or window == hostWindow then return window ~= nil end
 	hostWindow = window
 	window:HookScript("OnShow", function() ns.UI.HostShown(true) end)
-	-- Hide Polestar already hides the whole layer. Closing the panel here
-	-- would discard its quest selection and the open Players here list.
-	window:HookScript("OnHide", function(self) if not self:IsShown() then ns.UI.HostShown(false) end end)
+	window:HookScript("OnHide", function() ns.UI.HostShown(false) end)
 	ns.UI.SetHost(window)
 	return true
 end

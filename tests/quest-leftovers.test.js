@@ -30,7 +30,12 @@ const STUBS = `
 	Polestar.QoL = Polestar.QoL or {}
 	Polestar.QoL.Client = Polestar.QoL.Client or {}
 	Polestar.QoL.Client.CLASS_QUEST = 12
+	Polestar.QoL.Client.QUALITY_POOR, Polestar.QoL.Client.QUALITY_COMMON, Polestar.QoL.Client.QUALITY_UNCOMMON = 0, 1, 2
 	Polestar.QoL.Client.ItemClass = function() return 12 end
+	Polestar.QoL.Client.ItemQuality = function() return 1 end
+	Polestar.QoL.Client.ItemSpell = function() return nil end
+	Polestar.QoL.Client.ItemSpellSupported = function() return true end
+	Polestar.QoL.Client.ItemInfoLoaded = function() return true end
 	Polestar.QoL.Kept = function() return nil end
 	local function why(id)
 		local list = Q.LeftoverQuests(id)
@@ -40,12 +45,12 @@ const STUBS = `
 		return table.concat(out, ",")
 	end`;
 
-test('a quest item is a leftover when its quests are done, grey, or not for you (never merely unaccepted)', () => {
+test('a quest item is a leftover when its quests are done, grey in the log, or permanently ineligible (never merely unaccepted)', () => {
 	const out = runAddon({
 		before: SETUP,
 		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua'] }],
 		script: STUBS + `
-		-- Grey at 30 is 22 or lower (Q.GreyLevel).
+		-- Grey at 30 is 22 or lower (Q.GreyLevel). Never-accepted grey quest (20) is NOT a leftover.
 		s.done[10] = true
 		s.level[20], s.avail[20] = 12, "grey"
 		s.level[30], s.avail[30] = 28, true
@@ -53,7 +58,7 @@ test('a quest item is a leftover when its quests are done, grey, or not for you 
 		s.level[50], s.avail[50] = 28, "level"
 		s.starts[5] = { 50 }
 		emit({ why(1), why(2), why(3), why(4), why(5) })
-		-- A grey quest in the log lets its item go, but not for the delete; a green one keeps it.
+		-- A grey quest in the log lets its item go for the warning border, but not for delete; a green one keeps it.
 		s.log[20], s.objectives[2] = true, {}
 		s.log[30], s.objectives[3] = true, {}
 		emit({ why(2), Q.IsDeletableLeftover(2), why(3), Q.IsDeletableLeftover(1) })
@@ -68,7 +73,7 @@ test('a quest item is a leftover when its quests are done, grey, or not for you 
 		emit(why(6))
 	` }).emitted;
 	assert.deepEqual(out, [
-		['done', 'grey', false, 'other', false],
+		['done', false, false, 'other', false],
 		['grey', false, false, true],
 		false,
 		false,
@@ -111,11 +116,11 @@ test('the bag-space button offers grey junk first, then a leftover no quest in t
 		script: STUBS + `
 		s.done[10] = true
 		s.level[20], s.avail[20] = 12, "grey"
-		-- Bag 0: slot 1 item 2 (grey quest), slot 2 item 1 (handed in), slot 3 a grey-quality junk item worth 5.
-		local bag = { { itemID = 2, stackCount = 1, hasNoValue = true }, { itemID = 1, stackCount = 1, hasNoValue = true }, { itemID = 77, stackCount = 1, quality = 0 } }
+		-- Bag 0: slot 1 item 2 (unaccepted grey quest -> never deletable), slot 2 item 1 (handed in, common quality), slot 3 a grey-quality junk item worth 5.
+		local bag = { { itemID = 2, stackCount = 1, hasNoValue = true, quality = 1 }, { itemID = 1, stackCount = 1, hasNoValue = true, quality = 1 }, { itemID = 77, stackCount = 1, quality = 0 } }
 		local starter = {}
 		local C = Polestar.QoL.Client
-		C.QUALITY_POOR, C.QUALITY_COMMON = 0, 1
+		C.QUALITY_POOR, C.QUALITY_COMMON, C.QUALITY_UNCOMMON = 0, 1, 2
 		C.NumBags = function() return 0 end
 		C.NumSlots = function() return #bag end
 		C.SlotInfo = function(_, slot) return bag[slot] end
@@ -128,13 +133,13 @@ test('the bag-space button offers grey junk first, then a leftover no quest in t
 		-- A leftover has no sell price, so it would always be the cheapest: the grey item goes first.
 		local j = Space.Cheapest()
 		emit({ j.slot, j.id })
-		-- The grey item gone: the leftover is offered.
+		-- The grey item gone: the handed-in leftover (slot 2) is offered, never the unaccepted grey quest item (slot 1).
 		bag[3] = {}
 		j = Space.Cheapest()
 		emit({ j.slot, j.id })
-		-- Abandoning-only: a grey quest still in the log keeps its item out of the delete.
+		-- Quest starter or grey quest in the log keeps its item out of the delete.
 		s.log[20], s.objectives[2] = true, {}
-		bag[2] = { itemID = 1, stackCount = 1, hasNoValue = true }
+		bag[2] = { itemID = 1, stackCount = 1, hasNoValue = true, quality = 1 }
 		starter[2] = 99
 		j = Space.Cheapest()
 		emit(j and { j.slot, j.id } or false)
@@ -143,7 +148,7 @@ test('the bag-space button offers grey junk first, then a leftover no quest in t
 		Q.LogHandsOver = function(id) return id == 1 end
 		emit({ leftover = Q.LeftoverQuests(1) ~= nil, deletable = Q.IsDeletableLeftover(1), space = Space.Cheapest() ~= nil })
 	` }).emitted;
-	assert.deepEqual(out, [[3, 77], [1, 2], false, { leftover: false, deletable: false, space: false }]);
+	assert.deepEqual(out, [[3, 77], [2, 1], false, { leftover: false, deletable: false, space: false }]);
 });
 
 test('the bag-space button never deletes items needed by quests, delivery items, or guide items (#6014)', () => {
@@ -270,5 +275,68 @@ test('repeatable, unaccepted, uncommon+, and useable quest items are never marke
 		del16: false,
 		del17: false,
 		space: false,
+	}]);
+});
+
+test('uncached item quality, missing spell lookup, or uncommon/unknown slot quality fail closed against deletion', () => {
+	const out = runAddon({
+		before: SETUP,
+		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua', 'QoL/QoL.lua', 'QoL/Space.lua'] }],
+		script: STUBS + `
+		local Q, s = Polestar.QuestDB, state
+		local C = Polestar.QoL.Client
+		Q.ItemQuests = function(id) return ({ [21] = { 201 }, [22] = { 202 }, [23] = { 203 }, [24] = { 204 } })[id] end
+		s.done[201], s.done[202], s.done[203], s.done[204] = true, true, true, true
+		C.QUALITY_POOR, C.QUALITY_COMMON, C.QUALITY_UNCOMMON = 0, 1, 2
+
+		-- 1) Uncached item quality (nil) with uncommon slot quality (2): must fail closed.
+		C.ItemQuality = function(id) if id == 21 then return nil end return 1 end
+		C.ItemInfoLoaded = function(id) return id ~= 22 end
+		C.ItemSpellSupported = function() return true end
+		C.ItemSpell = function() return nil end
+		local bag = {
+			{ itemID = 21, stackCount = 1, hasNoValue = true, quality = 2 }, -- lookup quality nil, slot quality 2
+			{ itemID = 22, stackCount = 1, hasNoValue = true, quality = 1 }, -- ItemInfoLoaded false
+			{ itemID = 23, stackCount = 1, hasNoValue = true, quality = 2 }, -- lookup quality 1, conflicting slot quality 2
+			{ itemID = 24, stackCount = 1, hasNoValue = true },              -- unknown slot quality (nil)
+		}
+		C.NumBags = function() return 0 end
+		C.NumSlots = function() return #bag end
+		C.SlotInfo = function(_, slot) return bag[slot] end
+		C.SellPrice = function() return 0 end
+		C.SlotSellPrice = function() return 0 end
+		C.SlotQuest = function() return true end
+		C.SlotStartsQuest = function() return nil end
+		Polestar.QoL.Marks = { Protected = function() return false end, Junk = function() return false end }
+
+		local nilQual = Q.IsDeletableLeftover(21)
+		local uncached = Q.IsDeletableLeftover(22)
+		local spaceWithBadSlots = Polestar.QoL.Space.Cheapest() ~= nil
+
+		-- 2) Unavailable spell lookup API: must fail closed even for common loaded item.
+		C.ItemQuality = function() return 1 end
+		C.ItemInfoLoaded = function() return true end
+		C.ItemSpellSupported = function() return false end
+		local noSpellApi = Q.IsDeletableLeftover(24)
+
+		-- 3) Once loaded, common quality, spell API supported, and slot confirms common quality: allowed.
+		C.ItemSpellSupported = function() return true end
+		bag[2] = {}
+		bag[4].quality = 1
+		local okSpace = Polestar.QoL.Space.Cheapest()
+		emit({
+			nilQual = nilQual,
+			uncached = uncached,
+			spaceWithBadSlots = spaceWithBadSlots,
+			noSpellApi = noSpellApi,
+			okId = okSpace and okSpace.id or false,
+		})
+	` }).emitted;
+	assert.deepEqual(out, [{
+		nilQual: false,
+		uncached: false,
+		spaceWithBadSlots: false,
+		noSpellApi: false,
+		okId: 24,
 	}]);
 });

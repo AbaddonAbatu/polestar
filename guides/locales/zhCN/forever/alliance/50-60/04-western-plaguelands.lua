@@ -376,7 +376,6 @@ return {
 	-- {npc:1855} Tirion Fordring
 	["{npc:1855}: Bats and Carrion Worms"] = "{npc:1855}：蝙蝠和腐肉虫",
 	-- {area:2627} Terrordale · {area:2626} Terrorweb Tunnel · {npc:16184} Nerubian Overseer · {npc:1855} Tirion Fordring · {quest:5543} Blood Tinged Skies · {quest:5544} Carrion Grubbage
-	-- was: ["Cross south-west from {area:2627} past the {area:2626} — watch for the level 60 elite {npc:16184} patrolling the {area:2626} mouth — to {npc:1855}'s hut to turn in {quest:5543} and {quest:5544} before clearing Dumah's {object:177491} at Chillwind and Northridge."] = "从{area:2627}向西南走，途经{area:2626}时，小心在{area:2626}入口巡逻的60级精英{npc:16184}。先到{npc:1855}的小屋交“{quest:5543}”和“{quest:5544}”，再去冰风岗和北山完成杜马的{object:177491}任务。"
 	["Cross south-west from {area:2627} past the {area:2626} — watch for the level 60 elite {npc:16184} patrolling the {area:2626} mouth — to {npc:1855}'s hut to turn in {quest:5543} and {quest:5544} before clearing Dumah's termites at Chillwind."] = "从{area:2627}往西南走，经过{area:2626}时，小心在{area:2626}入口巡逻的60级精英{npc:16184}。到{npc:1855}的小屋交还“{quest:5543}”和“{quest:5544}”，再去寒风营地交杜马的白蚁任务。",
 
 	-- Step 62: Chillwind Camp: Termite Barrel
@@ -446,7 +445,6 @@ return {
 	-- Step 74: Radley and Durgen
 	["Radley and Durgen"] = "猎人莱德雷和骑士杜尔根",
 	-- {npc:11613} Huntsman Radley · {npc:11610} Kirsta Deepshadow · {npc:11611} Cavalier Durgen · {area:190} Hearthglen
-	-- was: ["{npc:11613} (56) walks the Northridge camp east of {npc:11610}; {npc:11611} (57) guards the tower at {area:190}'s southern approach.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "{npc:11613}（56级）在{npc:11610}东边的北山伐木场巡逻。{npc:11611}（57级）守着{area:190}南侧入口的塔楼。\n小心，塔楼下有守卫，另有一名绕塔巡逻。先清掉这些守卫，再打骑士杜尔根，以免他们加入战斗。"
 	["{npc:11613} (56) walks the camp east of {npc:11610} and {npc:11611} (57) guards the tower at {area:190}'s southern approach.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "{npc:11613}（56级）在营地里走动，位置在{npc:11610}以东。{npc:11611}（57级）把守着{area:190}南面入口的哨塔。\n小心！塔下有守卫，还有一个在绕塔巡逻。先清掉他们再打杜尔根，免得他们一起冲过来。",
 
 	-- Step 75: Kirsta Deepshadow
@@ -790,7 +788,6 @@ return {
 	["Fly to {area:702}"] = "飞往{area:702}",
 	-- {area:415} Astranaar · {area:1998} Talonbranch Glade · {area:702} Rut'theran Village · {zone:1457} Darnassus · {npc:7916} Erelas Ambersky · {npc:7907} Daryn Lightwind · {item:9328} Super Snapper FX · {area:2255} Everlook · {zone:2482} Mount Hyjal
 	-- plural, as words: Moontouched Feathers = {item:12383} Moontouched Feather
-	-- was: ["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}), before flying back to {area:415} for {quest:4441} (if you carry it) and returning to {area:2255} for {zone:2482}."] = "向南前往{area:415}（或向北前往{area:1998}），再飞到{area:702}，去{zone:1457}交任务。带着月光羽毛就顺路找{npc:7916}，已用{item:9328}拍好照片就找{npc:7907}。之后飞回{area:415}，若接了{quest:4441}就去交任务，再返回{area:2255}，准备前往{zone:2482}。"
 	["Ride south to {area:415} (or north to {area:1998}) and fly to {area:702} for your {zone:1457} turn-ins (and {npc:7916} / {npc:7907} if you carry Moontouched Feathers or a completed {item:9328}) before hearthing to {area:2255} for {zone:2482}."] = "骑上坐骑，向南到{area:415}（或向北到{area:1998}），再飞到{area:702}，去{zone:1457}交任务。带着月光羽毛就找{npc:7916}，用{item:9328}拍好照片了就找{npc:7907}。最后用炉石回{area:2255}，准备去{zone:2482}。",
 
 	-- Step 143: Fly to Rut'theran Village: The Super Snapper FX
@@ -811,7 +808,6 @@ return {
 
 	-- Step 146: Daryn Lightwind: The Super Snapper FX
 	-- {npc:7907} Daryn Lightwind · {npc:7916} Erelas Ambersky · {zone:1425} Hinterlands · {area:1116} Feathermoon Stronghold · {zone:1444} Feralas
-	-- was: ["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita on the {zone:1428} catch-up, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "{npc:7907}就在{npc:7916}正上方的楼层。进屋上楼，导航箭头无法区分楼层。如果你在{zone:1428}篇补做任务时给加莫里塔拍了照，就在这里交任务。后续任务“向特洛亚斯回复”要返回{zone:1444}的{area:1116}，跳过不接。"
 	["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart. If you photographed Gammerita in the {zone:1425}, hand it in here (his follow-up, Return to Troyas, goes back to {area:1116} in {zone:1444}: skip it)."] = "{npc:7907}在{npc:7916}的正上方。进屋后上楼，箭头无法区分楼层。如果你在{zone:1425}拍了加莫里塔的照片，就在这里交任务。他的后续任务“向特洛亚斯回复”要回{zone:1444}的{area:1116}，跳过。",
 	-- {npc:7907} Daryn Lightwind
 	["{npc:7907}, upstairs"] = "{npc:7907}，在楼上",
