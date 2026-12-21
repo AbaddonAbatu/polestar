@@ -367,7 +367,12 @@ local function previewQuests(mapID)
 	if not mapID then return NONE end
 	if previewCache[mapID] then return previewCache[mapID] end
 	local out, C = {}, ns.Codex
-	local side = UnitFactionGroup("player") == "Alliance" and "A" or "H"
+	local faction = ns.Compat and ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
+	if faction == nil and not (ns.Compat and ns.Compat.GetPlayerFaction) and UnitFactionGroup then
+		faction = UnitFactionGroup("player")
+		if issecretvalue and issecretvalue(faction) then faction = nil end
+	end
+	local side = faction == "Alliance" and "A" or faction == "Horde" and "H" or nil
 	local candidates = {}
 	C.Each("quest", function(id)
 		local q = C.Quest(id)
@@ -380,7 +385,7 @@ local function previewQuests(mapID)
 			if #out >= PREVIEW_MAX then break end
 		end
 	end
-	previewCache[mapID] = out
+	if side then previewCache[mapID] = out end
 	return out
 end
 
@@ -969,12 +974,13 @@ local function drawMinimap()
 				for _, m in ipairs(cg[cellKey(cx, cy)] or NONE) do
 					local dn, dw = m[1] - px, m[2] - py
 					if dn > -radius and dn < radius and dw > -radius and dw < radius and not off(m[7], m[10]) then
-						local x, y, past = Pins.Project(dn, dw, facing, radius, half, facing ~= nil, square, lim)
+						local x, y, past = Pins.Project(dn, dw, facing, radius, half, facing ~= nil, square,
+							lim - Pins.FACE.cropX, lim - Pins.FACE.cropY)
 						if not past then
 							n = n + 1
 							local f = mmDots[n]
 							if not f then
-								f = newDot(Minimap)
+								f = newDot(Pins.MinimapFace())
 								f:SetFrameLevel(Minimap:GetFrameLevel() + 5)
 								mmDots[n] = f
 							end

@@ -12,7 +12,9 @@
 --   Codex.Load() -> loaded, reason   -- Data.Pack("Polestar_Codex"); fires CODEX_LOADED(meta) once
 --   Codex.IsLoaded() ; Codex.Meta()
 --   Codex.Item(id) / Npc(id) / Object(id) / Quest(id) / Instance(key) / Zone(id) / Faction(id)
---       (a quest's `xp`: its full XP reward, nil when not known or the pack predates it;
+--       a quest's `xp`: its full XP reward, nil when not known or the pack predates it;
+--       `reqSpell` (spell needed to take it) and `exclSpells` (spells that bar it),
+--       nil when none or the pack predates it;
 --       a child quest's `parent`: the quest its giver wants in the log, nil when none or
 --       the pack predates it; a quest's `direct`: true when it is handed in at
 --       one talk, never in the log (Bloodpetal Sprouts, #2686); its `repeatable`: true
@@ -59,6 +61,7 @@
 --   Codex.Loot(kind, id) -> { itemId, ... }   -- kind "rare" | "npc" (npc + rare) | "treasure" |
 --       "object" (object + treasure); what rares and treasures drop, best-known first
 --       (capped); empty table when unknown
+--   Codex.ZoneNpcNames(mapID) -> { name, ... }   -- localized NPC/rare names spawning on mapID (cached)
 --   Codex.Each(kind, fn(id, name, quality, status))  -- kinds: item mount pet recipe tabard npc rare
 --       quest zone instance treasure object faction spell; quality and status (item.status:
 --       "retired" | "nosource" | nil) only for item kinds;
@@ -87,6 +90,7 @@ local chunks = {}
 local indexes = {} -- kind -> search blob
 local cache = {} -- group -> { [id] = record | false } (weak values)
 local roleCache = {} -- role -> { npcId, ... }
+local zoneNpcCache, zoneNpcCount = {}, 0 -- mapID -> { localizedNpcName, ... }
 -- "\n" .. questId .. "\t" .. follow-up ids, comma-separated, in pack order .. "\n" .. ...,
 -- lines in questId order (fieldAt finds one); built on the first FollowUps.
 local followIndex
@@ -308,12 +312,18 @@ end
 local function decodeSpawns(t, first, n, heights)
 	local out = {}
 	local zs = heights and split(heights, ",")
+	local p = 0
 	for i = first, n do
-		local g, m = split(t[i], ",")
-		local map, f = tonumber(g[1]), g[2] ~= "" and g[2] or nil
-		for k = 3, m - 1, 2 do
-			local p = #out + 1
-			out[p] = { map = map, x = tonumber(g[k]) / 10, y = tonumber(g[k + 1]) / 10, f = f, z = zs and tonumber(zs[p]) or nil }
+		if t[i] and t[i] ~= "" then
+			local g, m = split(t[i], ",")
+			local map, f = tonumber(g[1]), g[2] ~= "" and g[2] or nil
+			for k = 3, m - 1, 2 do
+				p = p + 1
+				local x, y = tonumber(g[k]), tonumber(g[k + 1])
+				if map and x and y then
+					out[#out + 1] = { map = map, x = x / 10, y = y / 10, f = f, z = zs and tonumber(zs[p]) or nil }
+				end
+			end
 		end
 	end
 	return out
@@ -443,6 +453,11 @@ local function decodeQuest(group, id, s)
 			-- The standing its rewards need: r<faction>,<standing> (1..8, Hated..Exalted).
 			local _, _, fid, standing = find(f, "^r(%d+),(%d+)$")
 			rec.repFaction, rec.repStanding = tonumber(fid), tonumber(standing)
+		elseif lead == "G" then
+			-- The standing to take the quest, with optional points into that standing.
+			local fields = split(sub(f, 2), ",")
+			local faction, standing, points = tonumber(fields[1]), tonumber(fields[2]), tonumber(fields[3])
+			if faction and standing then rec.acceptRep = { faction = faction, standing = standing, points = points } end
 		elseif lead == "x" then
 			-- Its full XP reward: x<xp>.
 			rec.xp = tonumber(sub(f, 2))
@@ -452,6 +467,10 @@ local function decodeQuest(group, id, s)
 		elseif lead == "u" then
 			-- A child quest's parent, which must be in the log: u<quest>.
 			rec.parent = tonumber(sub(f, 2))
+		elseif lead == "A" then
+			-- Active-in-log prerequisites (PrevQuestID < 0, #6157): offered only while held,
+			-- never before taking them and never after handing them in: A<id>,<id>...
+			rec.activePre = numbers(sub(f, 2))
 		elseif lead == "h" then
 			-- How it is done beyond its objectives, in our words (#2714): h<text>.
 			rec.how = unesc(sub(f, 2))
@@ -493,6 +512,10 @@ local function decodeQuest(group, id, s)
 			local n, bring = numbers(sub(f, 2)), {}
 			for k = 1, #n - 1, 2 do bring[#bring + 1] = { item = n[k], count = n[k + 1] } end
 			rec.bring = bring
+		elseif lead == "T" then
+			-- NPCs to speak to before handing the quest in (Stormwind Rendezvous's Squire Rowe, #5836):
+			-- T<npc>,<npc>...
+			rec.talkBefore = numbers(sub(f, 2))
 		elseif lead == "K" then
 			-- What kind of quest it is (the Codex build's questlog.rs): K<code>;
 			-- none: "solo".
@@ -518,6 +541,12 @@ local function decodeQuest(group, id, s)
 			-- Its objective must be done before something wears off (Mother's
 			-- Milk: Mother Smolderweb's poison): the hand-in guide leads it first.
 			rec.timed = true
+		elseif lead == "Q" then
+			-- Spell required to take it (#5921: Weaponsmith 9787): Q<spell>.
+			rec.reqSpell = tonumber(sub(f, 2))
+		elseif lead == "X" then
+			-- Spells that bar taking it (#5921: competing weapon masteries): X<spell>,<spell>...
+			rec.exclSpells = numbers(sub(f, 2))
 		elseif f == "t" then
 			-- The kill objective before it is a beast to tame (Taming the Beast).
 			local o = rec.objectives[#rec.objectives]
@@ -597,9 +626,9 @@ local function decodeInstance(group, id, s)
 		-- The main door's optional height follows the Alliance triplet when present.
 		local z = tonumber(e[e[8] and 9 or 6])
 		rec.entrance = { map = tonumber(e[1]), x = tonumber(e[2]) / 10, y = tonumber(e[3]) / 10, f = e[4] ~= "" and e[4] or nil, approx = e[5] == "a" or nil, z = z }
-		-- The Alliance's own way in (the City of Dalaran): an Alliance character's entrance.
-		if e[8] and ns.Compat.GetPlayerFaction() == "Alliance" then
-			rec.entrance = { map = tonumber(e[6]), x = tonumber(e[7]) / 10, y = tonumber(e[8]) / 10 }
+		-- Cache both doors. The player may pick up or lose the key after decoding.
+		if e[8] then
+			rec.allianceEntrance = { map = tonumber(e[6]), x = tonumber(e[7]) / 10, y = tonumber(e[8]) / 10 }
 		end
 	end
 	if t[6] and t[6] ~= "" then rec.levels = numbers(t[6]) end
@@ -684,6 +713,7 @@ function Codex.Register(group, names, recs, lo, hi)
 	if group == "role" then roleCache = {} end
 	if group == "quest" then followIndex = nil end
 	if group == "recipe" then Codex.recipeIndex = nil end
+	if group == "npc" or group == "rare" then zoneNpcCache, zoneNpcCount = {}, 0 end
 end
 
 function Codex.RegisterIndex(kind, blob)
@@ -847,7 +877,14 @@ end
 
 function Codex.Instance(key)
 	if key == nil or not ready() then return nil end
-	return get("instance", key)
+	local rec = get("instance", key)
+	if rec and rec.allianceEntrance and ns.Compat and ns.Compat.UseAllianceEntrance and ns.Compat.UseAllianceEntrance(key) then
+		local view = {}
+		for k, v in pairs(rec) do view[k] = v end
+		view.entrance = rec.allianceEntrance
+		return view
+	end
+	return rec
 end
 
 function Codex.Zone(id)
@@ -938,12 +975,14 @@ end
 if ns.On then
 	ns.On("NAMES_LOADED", function()
 		for g in pairs(cache) do cache[g] = nil end
+		zoneNpcCache, zoneNpcCount = {}, 0
 	end)
 	ns.On("NAME_LEARNED", function(kind, id)
 		for _, g in ipairs(SPAN[kind] or {}) do
 			local c = cache[g]
 			if c then c[id] = nil end
 		end
+		if kind == "npc" then zoneNpcCache, zoneNpcCount = {}, 0 end
 		cache.instance = nil
 	end)
 end
@@ -957,6 +996,81 @@ function Codex.Loot(kind, id)
 	if not (groups and id and ready()) then return EMPTY end
 	local rec = first(groups, id)
 	return rec and rec.loot or EMPTY
+end
+
+-- Localized names of NPCs and rares with a spawn on mapID, scanned from raw
+-- records without decoding them and cached per mapID (capped to bound memory).
+function Codex.ZoneNpcNames(mapID)
+	mapID = tonumber(mapID)
+	if not (mapID and ready()) then return EMPTY end
+	local hit = zoneNpcCache[mapID]
+	if hit then return hit end
+	local needle = ";" .. mapID .. ","
+	local out, seen = {}, {}
+	for _, g in ipairs(NPC_GROUPS) do
+		local list = chunks[g]
+		if list then
+			for i = 1, #list do
+				local c = list[i]
+				local recs = c.recs
+				if recs then
+					local pos = 1
+					while true do
+						local at = find(recs, needle, pos, true)
+						if not at then break end
+						-- Walk backward in expanding slices to locate the line's leading "\n".
+						local back, ls = 256, nil
+						while not ls do
+							local from = at - back
+							if from < 1 then from = 1 end
+							local p = find(recs, "\n", from, true)
+							while p and p < at do
+								ls = p
+								p = find(recs, "\n", p + 1, true)
+							end
+							if from == 1 then break end
+							back = back * 4
+						end
+						local start = ls and (ls + 1) or 1
+						local tab = find(recs, "\t", start, true)
+						local inSpawns = false
+						if tab and tab < at then
+							-- Spawn groups start at field 8 (after 6 semicolons in fields 1..7).
+							local p, semis = tab + 1, 0
+							while semis < 6 do
+								local s = find(recs, ";", p, true)
+								if not s or s >= at then break end
+								semis = semis + 1
+								p = s + 1
+							end
+							if semis == 6 then
+								inSpawns = true
+								local id = tonumber(sub(recs, start, tab - 1))
+								if id then
+									local english = nameIn(c, id)
+									local name = english and shown("npc", id, english)
+									if name and name ~= "" and not seen[name] then
+										seen[name] = true
+										out[#out + 1] = name
+									end
+								end
+							end
+						end
+						if inSpawns then
+							local le = find(recs, "\n", at + 1, true)
+							pos = le and (le + 1) or (#recs + 1)
+						else
+							pos = at + 1
+						end
+					end
+				end
+			end
+		end
+	end
+	if zoneNpcCount >= 8 then zoneNpcCache, zoneNpcCount = {}, 0 end
+	zoneNpcCache[mapID] = out
+	zoneNpcCount = zoneNpcCount + 1
+	return out
 end
 
 -- The NPCs of the "vendorAfter" index whose quest (npc.vendorAfter) is not

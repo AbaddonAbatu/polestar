@@ -109,7 +109,7 @@ emit({ count = n, wrong = check("after login"), unknown = unknown, profile = Pol
 	let wrong = list(&out["wrong"]);
 	assert!(wrong.is_empty(), "{} settings lost their saved value:\n{}", wrong.len(), wrong.join("\n"));
 	let retired = crate::settings_coverage::retired();
-	let unknown: Vec<String> = list(&out["unknown"]).into_iter().filter(|k| !retired.contains(k)).collect();
+	let unknown: Vec<String> = list(&out["unknown"]).into_iter().filter(|k| !retired.contains(k) && !retired.iter().any(|r| r.starts_with(&format!("{k}.")))).collect();
 	assert!(unknown.is_empty(), "{} settings are no longer settings of this Polestar (retired without a migration):\n{}", unknown.len(), unknown.join("\n"));
 	assert_eq!(out["profile"], "Default", "the settings saved before profiles are the profile Default, where they are");
 	assert_eq!(out["moved"], false, "nothing moved into another profile");
@@ -554,7 +554,7 @@ local function report(extra)
 		defaultEnabled = Polestar.GetDefault("groupFinder.enabled"),
 		defaultAutoReply = Polestar.GetDefault("groupFinder.autoReply"),
 		loaded = Polestar.GroupFinder.loaded == true,
-		joined = stub.groupfinder.channels.PSGroupFinder ~= nil,
+		joined = Polestar.GroupFinder.Private.Channels.ChannelId() ~= nil,
 		sent = #stub.party.sent,
 		marked = PolestarDB.migrations and PolestarDB.migrations.groupFinderOn or false,
 		storedEnabled = stored(PolestarDB.settings, "enabled") == nil and "none" or stored(PolestarDB.settings, "enabled"),
@@ -614,7 +614,7 @@ fn an_account_saved_before_0_4_6_keeps_group_finder_as_it_had_it_in_every_profil
 		Some(saved),
 		&format!(
 			r#"{GF_REPORT}
-			local joinedAtLogin = stub.groupfinder.channels.PSGroupFinder ~= nil
+			local joinedAtLogin = Polestar.GroupFinder.Private.Channels.ChannelId() ~= nil
 			local kept = {{}}
 			for _, name in ipairs({{ "Untouched", "EnabledOnly", "BothOn", "ExplicitOff" }}) do
 				assert(P.Switch(name))

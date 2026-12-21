@@ -358,6 +358,7 @@ G.ACTIONS = {
 	{ action = "POLESTAR_PAUSE", section = "guide", label = L["Pause the guide"], run = "Pause" },
 	{ action = "POLESTAR_REOPEN_TAB", section = "guide", label = L["Reopen closed tab"], run = "ReopenTab" },
 	{ action = "POLESTAR_MENU", section = "windows", label = L["Open the guide menu"], run = "Menu" },
+	{ action = "POLESTAR_FREE_QUESTS", section = "windows", label = L["Free mode: Your quests"], run = "FreeQuests" },
 	{ action = "POLESTAR_OPTIONS", section = "windows", label = L["Open Polestar settings"], run = "Options" },
 	{ action = "POLESTAR_REPORT", section = "windows", label = L["Report a problem"], run = "Report" },
 	{ action = "CLICK PolestarQuestItemButton:LeftButton", section = "buttons", label = L["Use quest item"] },
@@ -1604,14 +1605,25 @@ local function paint(e)
 	local hints = ns.Get("gamepad.hints")
 	local chip = theBadge()
 	local close = hints and closeButton(e)
+	-- The header's tools keep clear of the chip (Widgets' CloseRoom): they
+	-- stand 14 left of the close button, the chip 4 left of it.
+	local room = nil
 	if close then
 		chip:SetParent(close:GetParent())
-		chip:SetKeys("PAD2")
+		local w = chip:SetKeys("PAD2")
 		chip:ClearAllPoints()
 		chip:SetPoint("RIGHT", close, "LEFT", -4, 0)
 		chip:Show()
+		room = max(0, floor((tonumber(w) or chip:GetWidth() or 0) + 4 + 8 - 14 + 0.5))
+		if room == 0 then room = nil end
 	else
 		chip:Hide()
+	end
+	local mine = closeButton(e) or (e.frame and e.frame.Close)
+	if type(mine) == "table" and rawget(mine, "psPadRoom") ~= room then
+		mine.psPadRoom = room
+		local tools = rawget(e.frame, "HeaderTools")
+		if tools and tools.Place then tools.Place() end
 	end
 	local b = theBar()
 	if hints then

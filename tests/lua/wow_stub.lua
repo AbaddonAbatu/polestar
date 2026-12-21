@@ -129,9 +129,30 @@ function Methods.IsObjectType(self, kind) return self.kind == kind end
 function Methods.GetName(self) return self.name end
 function Methods.GetDebugName(self) return self.name or tostring(self) end
 function Methods.GetParent(self) return self.parent end
+-- As in the client, an anchor on a frame that moved to another parent after it was made stops resolving: the
+-- frame anchored there has no size and draws nothing (IsRectValid false) until it is anchored again.
+local function isRegionKind(kind)
+	return kind == "Texture" or kind == "FontString" or kind == "MaskTexture"
+end
+
 function Methods.SetParent(self, p)
+	local old = self.parent
+	if p == old then return end
+	self.moves = (self.moves or 0) + 1
+	local bucket = isRegionKind(self.kind) and "regions" or "children"
+	if old and old[bucket] then
+		for i = #old[bucket], 1, -1 do
+			if old[bucket][i] == self then table.remove(old[bucket], i) end
+		end
+	end
 	self.parent = p
-	if p and p.children then table.insert(p.children, self) end
+	if p and p[bucket] then table.insert(p[bucket], self) end
+end
+function Methods.IsRectValid(self)
+	for _, a in ipairs(self.points) do
+		if type(a.rel) == "table" and (a.rel.moves or 0) ~= a.relMoves then return false end
+	end
+	return true
 end
 function Methods.GetChildren(self) return unpack(self.children) end
 function Methods.GetNumChildren(self) return #self.children end
@@ -264,7 +285,8 @@ function Methods.SetPoint(self, point, rel, relPoint, x, y)
 	if type(rel) == "string" then rel = _G[rel] end
 	if rel ~= nil and type(relPoint) ~= "string" then relPoint, x, y = point, relPoint, x end
 	-- As in the game, setting a point the frame already has moves that anchor.
-	local anchor = { point = point, rel = rel, relPoint = relPoint or point, x = x or 0, y = y or 0 }
+	local anchor = { point = point, rel = rel, relPoint = relPoint or point, x = x or 0, y = y or 0,
+		relMoves = type(rel) == "table" and rel.moves or 0 }
 	for i, p in ipairs(self.points) do
 		if p.point == point then self.points[i] = anchor; return end
 	end
@@ -300,8 +322,11 @@ function Methods.GetDrawLayer(self) return self.layer or "ARTWORK", self.sublaye
 function Methods.EnableMouse(self, v) self.mouse = v and true or false end
 function Methods.SetHitRectInsets(self, l, r, t, b) self.hitInsets = { l, r, t, b } end
 function Methods.GetHitRectInsets(self) local h = self.hitInsets or { 0, 0, 0, 0 } return h[1], h[2], h[3], h[4] end
+function Methods.SetClipsChildren(self, v) self.clips = v and true or false end
+function Methods.DoesClipChildren(self) return self.clips == true end
 function Methods.IsMouseEnabled(self) return self.mouse == true end
 function Methods.EnableMouseWheel(self, v) self.mouseWheel = v and true or false end
+function Methods.IsMouseWheelEnabled(self) return self.mouseWheel == true end
 function Methods.SetMovable(self, v) self.movable = v and true or false end
 function Methods.IsMovable(self) return self.movable == true end
 function Methods.SetResizable(self, v) self.resizable = v and true or false end
@@ -311,7 +336,11 @@ function Methods.StartMoving(self) self.moving = true end
 function Methods.StartSizing(self) self.sizing = true end
 function Methods.StopMovingOrSizing(self) self.moving, self.sizing = false, false end
 function Methods.IsMouseOver() return false end
-function Methods.Click(self, button) RunScript(self, "OnClick", button or "LeftButton", false) end
+function Methods.Click(self, button)
+	local b = button or "LeftButton"
+	RunScript(self, "OnClick", b, false)
+	RunScript(self, "PostClick", b, false)
+end
 
 -- Text
 -- As in the client, a string refuses text before it has a font (SetFont,
@@ -466,7 +495,13 @@ function Methods.GetVertexColor(self)
 	local c = self.vertexColor or { 1, 1, 1, 1 }
 	return c[1], c[2], c[3], c[4]
 end
-function Methods.SetTexCoord(self, ...) self.texCoord = { ... } end
+function Methods.SetTexCoord(self, ...)
+	local tc = self.texCoord
+	if not tc then tc = {}; self.texCoord = tc end
+	local n = select("#", ...)
+	for i = 1, n do tc[i] = select(i, ...) end
+	for i = n + 1, #tc do tc[i] = nil end
+end
 -- A texture drawn tiled at its own size across its region (SetTexture with
 -- "REPEAT" wraps, then these), as the game's backdrop tiles are.
 function Methods.SetHorizTile(self, v) self.horizTile = v and true or false end
@@ -627,6 +662,8 @@ function CreateFrame(kind, name, parent, template, id)
 	local f = NewObject(kind or "Frame", name, parent)
 	f.template = template
 	f.id = id
+	-- In WoW, Button and CheckButton frames default to mouse-enabled.
+	if kind == "Button" or kind == "CheckButton" then f.mouse = true end
 	if kind == "StatusBar" or kind == "Slider" then f.minValue, f.maxValue, f.value = 0, 1, 0 end
 	table.insert(stub.frames, f)
 	return f

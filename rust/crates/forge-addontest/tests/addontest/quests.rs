@@ -688,6 +688,45 @@ emit(sq.hoverUnit(6, true))         -- GUID is a secret value (combat): no lines
 	assert_eq!(out[5], json!(["?"]));
 }
 
+// #5945: a kill in the data whose quest-log line does not name the mob (Kodo Roundup's "Kodos Tamed: 1/5" on an
+// Aged Kodo, tamed and talked to, never killed) reads as the log words it, not "Kill Aged Kodo"; a kill line that
+// names a group keeps its verb ("Gnolls slain"). "Kill <mob>" stays for a line that names the mob and a frFR kill
+// line (its verb a grammar escape). The words are the line the counts were read from, even once the log has moved on.
+#[test]
+fn a_mob_whose_objective_line_does_not_name_it_reads_as_the_quest_log_words_it_not_kill_5945() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local function hover(text)
+	w.accept(7, { { text = text, type = "monster", required = 10 } })
+	w.progress(7, 1, 3)
+	stub.advance(0.3)
+	local t = sq.hoverUnit(6)
+	w.abandon(7)
+	stub.advance(0.3)
+	return t[3]
+end
+emit({
+	hover("Kodos Tamed: 0/10"),
+	hover("Kobold Vermin slain: 0/10"),
+	hover("Gnolls slain: 0/10"),
+	hover("Vermines : 0/10 |4personnage tué:personnages tués;"),
+})
+-- The log's line swaps before the tracker reads it again (same total): the words stay those of the counts' line.
+w.accept(7, { { text = "Kodos Tamed: 0/10", type = "monster", required = 10 } })
+w.progress(7, 1, 3)
+stub.advance(0.3)
+w.log[7].objectives[1] = { text = "Large Candle: 2/10", type = "item", numRequired = 10, numFulfilled = 2, finished = false }
+stub.advance(0.01)
+emit(sq.hoverUnit(6)[3])
+"#,
+		"",
+	);
+	assert_eq!(out[0], json!(["  Kodos Tamed 3/10", "  Kill Kobold Vermin 3/10", "  Gnolls slain 3/10", "  Kill Kobold Vermin 3/10"]));
+	assert_eq!(out[1], json!("  Kodos Tamed 3/10"), "the words of the line the counts came from, not a later one's");
+}
+
 // #4945: a quest's name and its progress side by side on one double line made a mob's tooltip as wide as both
 // together. The progress goes on its own line under the name: no quest line is a double line, on a mob, an item,
 // an object or an NPC's own quests.
@@ -1466,6 +1505,7 @@ sq.addPlate("nameplate1", 299)
 sq.addPlate("nameplate2", 253)
 emit(Q.NameplateIcons())
 emit(sq.hoverUnit(299))
+emit(Polestar.QuestDB.GetObjectiveRaisers(95301, 1))
 w.progress(95301, 1, 15)
 stub.advance(0.3)
 emit(Q.NameplateIcons())
@@ -1474,7 +1514,8 @@ emit(Q.NameplateIcons())
 	let out = run(&with, script, "w.complete({ 783 })");
 	assert_eq!(out[0], json!(["nameplate1"]), "the Young Wolf is marked, William Pestle is not");
 	assert_eq!(out[1], json!(["?", "[5] Spirits Rise:", "  Marshal McBride 3/15"]), "its tooltip names what it raises and the count");
-	assert_eq!(out[2], json!({}), "no mark once the objective is done");
+	assert_eq!(out[2], json!([{ "id": 299, "name": "Young Wolf" }]), "GetObjectiveRaisers reads raisedBy pairs for #6586");
+	assert_eq!(out[3], json!({}), "no mark once the objective is done");
 	let without = build_db_with(data.path(), &forge_data::questdb::Options { mechanics: Some(data.path().join("none.json")), ..Default::default() });
 	let out = run(&without, script, "w.complete({ 783 })");
 	assert_eq!(out[0], json!({}), "without the link nothing marks the Young Wolf");
@@ -1730,6 +1771,47 @@ emit(seen())
 	assert_eq!(out[7], json!({ "icon": "plate-kill", "count": "no count", "at": "LEFT icon RIGHT 2" }));
 	assert_eq!(out[8]["icon"], json!("plate-kill"), "Polestar's sword, Questie or not");
 	assert_eq!(out[9]["icon"], json!("plate-collect"), "Polestar's bag, Questie or not");
+}
+
+// A skin that paints its own task icons maps the plate glyphs to its art (`icons`: plate-kill, plate-collect), as its
+// guide rows draw them: the plate wears that art in its own colours, the icon already on a plate as the skin changes
+// too. Polestar's own skins keep the tinted sword.
+#[test]
+fn nameplate_icons_wear_the_skins_own_task_art() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+Polestar.Set("qol.nameplateIcons", true)
+local T = Polestar.Theme
+local ok, why = T.RegisterSkin("painted", { name = "Painted", addon = "Test", base = "polestar",
+	icons = { ["plate-kill"] = "Interface\\AddOns\\Test\\my-kill", ["plate-collect"] = "Interface\\AddOns\\Test\\my-bag" } })
+emit(ok or why)
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+sq.addPlate("nameplate1", 6)
+stub.advance(0.1)
+local function rgb(r, g, b) return string.format("%.2f,%.2f,%.2f", r, g, b) end
+local function seen()
+	local f = Q.NameplateIcon("nameplate1")
+	return { (f.tex:GetTexture() or "?"):match("([^\\]+)$"), rgb(f.tex:GetVertexColor()) }
+end
+emit(rgb(T.Color("danger")))
+emit(seen())
+Polestar.Set("ui.skin", "painted")
+stub.advance(0.2)
+emit(seen())
+Polestar.Set("ui.skin", "polestar")
+stub.advance(0.2)
+emit(seen())
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!(true), "the skin registers");
+	assert_ne!(out[1], json!("1.00,1.00,1.00"), "the sword's tint differs from the art's own colours");
+	assert_eq!(out[2], json!(["plate-kill", out[1]]), "Polestar's own sword, tinted");
+	assert_eq!(out[3], json!(["my-kill", "1.00,1.00,1.00"]), "the skin's sword in its own colours, on the plate already shown");
+	assert_eq!(out[4], json!(["plate-kill", out[1]]), "back to Polestar's tinted sword");
 }
 
 #[test]
@@ -2394,4 +2476,29 @@ emit(got)
 	assert_eq!(got.len(), 1, "{}", out[0]);
 	assert!(got[0]["text"].as_str().is_some_and(|t| t.starts_with("Talk to Marshal McBride")), "{}", out[0]);
 	assert_eq!(got[0]["map"], 1429, "the arrow leads to him");
+}
+
+#[test]
+fn quest_accepted_two_args_hides_accepted_quest_from_available_quests() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+emit(Q.GetAvailableQuests())
+sq.collapsed[18] = true
+w.onQuest(18)
+stub.fire("QUEST_ACCEPTED", 1, 18)
+stub.advance(0.3)
+emit(Q.GetAvailableQuests())
+sq.collapsed[16] = true
+w.onQuest(16)
+stub.fire("QUEST_ACCEPTED", 16)
+stub.advance(0.3)
+emit(Q.GetAvailableQuests())
+"#,
+		"",
+	);
+	assert_eq!(out[0], json!([14, 15, 16, 18, 33, 783]));
+	assert_eq!(out[1], json!([14, 15, 16, 33, 783]));
+	assert_eq!(out[2], json!([14, 15, 33, 783]));
 }

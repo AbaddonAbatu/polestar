@@ -89,9 +89,9 @@ fn a_walk_is_breadcrumbs_spaced_evenly_along_it_the_spacing_carried_across_its_b
 	// 600 px of walk: dots at 0, 9, ..., 594.
 	assert_eq!(out.len(), (599.999 / SPACING).floor() as usize + 1);
 	assert!(out.iter().any(|s| f(&s["y"]) > 500.0 && f(&s["x"]) == 400.0), "dots run on round the bend");
-	// Each dot's quad: the dot's diameter over the texture's disc share (64 / 42).
-	assert!(near(f(&out[0]["len"]), DOT * 64.0 / 42.0) && near(f(&out[0]["width"]), DOT * 64.0 / 42.0));
-	assert!(near(f(&out[0]["under"]), (DOT + 2.0 * RIM) * 64.0 / 42.0));
+	// Each dot's quad matches its drawn diameter (disc-{16,32,64} fills its quad).
+	assert!(near(f(&out[0]["len"]), DOT) && near(f(&out[0]["width"]), DOT));
+	assert!(near(f(&out[0]["under"]), DOT + 2.0 * RIM));
 }
 
 #[test]
@@ -1204,7 +1204,7 @@ const CHEVRON_SPACING: f64 = 90.0;
 const DASH: f64 = 7.0;
 const DASH_GAP: f64 = 5.0;
 const PLAYER_GAP: f64 = 9.0;
-const DOT_ART: f64 = 64.0 / 42.0;
+const DOT_ART: f64 = 1.0;
 
 fn pieces(v: &Value) -> Vec<&Value> {
 	arr(v).iter().filter(|s| truthy(&s["soft"])).collect()
@@ -1645,7 +1645,12 @@ fn the_dots_style_draws_as_0_3_5_did_on_the_world_map() {
 		end
 		emit({ mm = dump(mm), world = dump(w) })"#,
 	);
-	let same = |a: &Value, b: &Value| (0..6).all(|k| (f(&a[k]) - f(&b[k])).abs() < 1e-5) && a[6] == b[6];
+	let same = |a: &Value, b: &Value| {
+		let k = if b[6] == json!(true) { 42.0 / 64.0 } else { 1.0 };
+		let (mx, my) = ((f(&b[0]) + f(&b[2])) / 2.0, (f(&b[1]) + f(&b[3])) / 2.0);
+		let exp = [mx + (f(&b[0]) - mx) * k, my + (f(&b[1]) - my) * k, mx + (f(&b[2]) - mx) * k, my + (f(&b[3]) - my) * k, f(&b[4]) * k, f(&b[5]) * k];
+		(0..6).all(|i| (f(&a[i]) - exp[i]).abs() < 1e-5) && a[6] == b[6]
+	};
 	let world_old: Value = serde_json::from_str(DOTS_035_WORLD).unwrap();
 	let world = arr(&out["world"]);
 	assert_eq!(world.len(), arr(&world_old).len(), "the world map: as many strokes as 0.3.5");
@@ -2279,10 +2284,12 @@ fn world_map_canvas_scale_override_rescales_pins_and_route_strokes_when_getcanva
 	assert!((f(&clamped["strokeScreen"]) - base_screen).abs() < 1e-4, "6x stroke thickness stays constant: {clamped}");
 }
 
-// When a minimap addon parks Blizzard's Minimap at alpha 0 while keeping Minimap:IsVisible() true, RouteLines must
-// hide/clear its minimap strokes and stop ticking, then redraw cleanly when alpha returns to 1.
+// #6092, #6125: minimap companion addons such as OpenMap - Minimap set Blizzard's Minimap to alpha 0 while keeping
+// Minimap:IsVisible() true so addon route lines render on top of their painted minimap. RouteLines must keep drawing
+// and animating at alpha 0, and pause only when Minimap is genuinely hidden (Minimap:Hide() / IsVisible() == false),
+// resuming immediately on Minimap:Show().
 #[test]
-fn minimap_route_lines_hide_and_stop_drawing_when_minimap_effective_alpha_is_zero_and_resume_at_one() {
+fn minimap_route_lines_keep_drawing_at_alpha_zero_and_pause_only_when_minimap_is_hidden() {
 	let out = painted(
 		r#"
 		Polestar.Set("nav.travel", false)
@@ -2304,15 +2311,16 @@ fn minimap_route_lines_hide_and_stop_drawing_when_minimap_effective_alpha_is_zer
 		S.Minimap = function(...) draws = draws + 1; return layout(...) end
 		S.Flow = function(...) draws = draws + 1; return flow(...) end
 		local r = {
-			before = { mmShown = mm:IsShown(), strokes = R.GetStrokes("minimap").n, lines = shown(mm) },
+			before = { mmShown = mm:IsShown(), mmVisible = mm:IsVisible(), strokes = R.GetStrokes("minimap").n, lines = shown(mm) },
 		}
-		-- Minimap stays shown/visible, but its effective alpha drops to 0.
+		-- OpenMap - Minimap pattern: Minimap stays shown/visible while its effective alpha is 0.
 		Minimap:SetAlpha(0)
 		stub.advance(0.2)
 		r.alphaZero = {
 			minimapVisible = Minimap:IsVisible(),
 			minimapAlpha = Minimap:GetEffectiveAlpha(),
 			mmShown = mm:IsShown(),
+			mmVisible = mm:IsVisible(),
 			strokes = R.GetStrokes("minimap").n,
 			lines = shown(mm),
 		}
@@ -2321,26 +2329,151 @@ fn minimap_route_lines_hide_and_stop_drawing_when_minimap_effective_alpha_is_zer
 			nav.place(0, -i * 2)
 			stub.advance(0.05)
 		end
-		r.whileHidden = { runs = runs, draws = draws, mmShown = mm:IsShown(), strokes = R.GetStrokes("minimap").n }
-		-- Alpha returns to 1 with no further movement: strokes redraw and animation resumes.
-		Minimap:SetAlpha(1)
+		r.walkingAtAlphaZero = {
+			runs = runs,
+			draws = draws,
+			mmShown = mm:IsShown(),
+			strokes = R.GetStrokes("minimap").n,
+			lines = shown(mm),
+		}
+		R.Refresh()
+		r.refreshedAtAlphaZero = { mmShown = mm:IsShown(), strokes = R.GetStrokes("minimap").n, lines = shown(mm) }
+		-- Truly hidden minimap: Minimap:Hide() makes mm non-visible and stops ticking/redraws.
+		Minimap:Hide()
 		stub.advance(0.2)
-		r.resumed = { mmShown = mm:IsShown(), strokes = R.GetStrokes("minimap").n, lines = shown(mm) }
+		r.hiddenState = { minimapVisible = Minimap:IsVisible(), mmVisible = mm:IsVisible() }
+		runs, draws = 0, 0
+		for i = 21, 40 do
+			nav.place(0, -i * 2)
+			stub.advance(0.05)
+		end
+		r.whileHidden = { runs = runs, draws = draws, mmVisible = mm:IsVisible() }
+		-- Showing Minimap again (even at alpha 0) immediately redraws at the new position and resumes animation.
+		runs, draws = 0, 0
+		Minimap:Show()
+		r.resumed = {
+			minimapVisible = Minimap:IsVisible(),
+			mmVisible = mm:IsVisible(),
+			strokes = R.GetStrokes("minimap").n,
+			lines = shown(mm),
+			draws = draws,
+		}
 		runs, draws = 0, 0
 		stub.advance(0.5)
 		r.afterResume = { runs = runs, draws = draws }
 		emit(r)"#,
 	);
 	assert_eq!(out["before"]["mmShown"], true, "baseline minimap route shown: {}", out["before"]);
+	assert_eq!(out["before"]["mmVisible"], true, "baseline minimap route visible: {}", out["before"]);
 	assert!(f(&out["before"]["strokes"]) > 3.0 && out["before"]["lines"] == out["before"]["strokes"], "baseline strokes painted: {}", out["before"]);
 	assert_eq!(out["alphaZero"]["minimapVisible"], true, "Minimap:IsVisible() stays true");
 	assert_eq!(f(&out["alphaZero"]["minimapAlpha"]), 0.0, "Minimap:GetEffectiveAlpha() is 0");
-	assert_eq!(out["alphaZero"]["mmShown"], false, "minimap route frame hides at alpha 0: {}", out["alphaZero"]);
-	assert_eq!(f(&out["alphaZero"]["strokes"]), 0.0, "minimap strokes cleared at alpha 0: {}", out["alphaZero"]);
-	assert_eq!(f(&out["alphaZero"]["lines"]), 0.0, "minimap line textures hidden at alpha 0: {}", out["alphaZero"]);
-	assert_eq!(f(&out["whileHidden"]["runs"]), 0.0, "driver stops ticking at alpha 0: {}", out["whileHidden"]);
-	assert_eq!(f(&out["whileHidden"]["draws"]), 0.0, "no minimap route redraws while alpha is 0: {}", out["whileHidden"]);
-	assert_eq!(out["resumed"]["mmShown"], true, "minimap route frame returns at alpha 1: {}", out["resumed"]);
-	assert!(f(&out["resumed"]["strokes"]) > 3.0 && out["resumed"]["lines"] == out["resumed"]["strokes"], "strokes redraw at alpha 1: {}", out["resumed"]);
-	assert!(f(&out["afterResume"]["runs"]) > 0.0 && f(&out["afterResume"]["draws"]) > 0.0, "flowing animation resumes at alpha 1: {}", out["afterResume"]);
+	assert_eq!(out["alphaZero"]["mmShown"], true, "minimap route frame stays shown at alpha 0: {}", out["alphaZero"]);
+	assert_eq!(out["alphaZero"]["mmVisible"], true, "minimap route frame stays visible at alpha 0: {}", out["alphaZero"]);
+	assert!(f(&out["alphaZero"]["strokes"]) > 3.0 && out["alphaZero"]["lines"] == out["alphaZero"]["strokes"], "minimap strokes stay painted at alpha 0: {}", out["alphaZero"]);
+	assert!(f(&out["walkingAtAlphaZero"]["runs"]) > 0.0, "driver keeps ticking at alpha 0: {}", out["walkingAtAlphaZero"]);
+	assert!(f(&out["walkingAtAlphaZero"]["draws"]) > 0.0, "minimap route redraws while walking at alpha 0: {}", out["walkingAtAlphaZero"]);
+	assert_eq!(out["walkingAtAlphaZero"]["mmShown"], true, "minimap route frame stays shown while walking at alpha 0");
+	assert!(f(&out["walkingAtAlphaZero"]["strokes"]) > 3.0 && out["walkingAtAlphaZero"]["lines"] == out["walkingAtAlphaZero"]["strokes"], "strokes stay painted while walking at alpha 0");
+	assert_eq!(out["refreshedAtAlphaZero"]["mmShown"], true, "Refresh keeps minimap route shown at alpha 0: {}", out["refreshedAtAlphaZero"]);
+	assert!(
+		f(&out["refreshedAtAlphaZero"]["strokes"]) > 3.0 && out["refreshedAtAlphaZero"]["lines"] == out["refreshedAtAlphaZero"]["strokes"],
+		"Refresh keeps strokes painted at alpha 0: {}",
+		out["refreshedAtAlphaZero"]
+	);
+	assert_eq!(out["hiddenState"]["minimapVisible"], false, "Minimap:Hide() clears IsVisible()");
+	assert_eq!(out["hiddenState"]["mmVisible"], false, "mm becomes non-visible when Minimap is hidden");
+	assert_eq!(f(&out["whileHidden"]["runs"]), 0.0, "driver stops ticking when Minimap is hidden: {}", out["whileHidden"]);
+	assert_eq!(f(&out["whileHidden"]["draws"]), 0.0, "no minimap route redraws while Minimap is hidden: {}", out["whileHidden"]);
+	assert_eq!(out["whileHidden"]["mmVisible"], false, "mm stays non-visible while Minimap is hidden");
+	assert_eq!(out["resumed"]["minimapVisible"], true, "Minimap:Show() restores IsVisible()");
+	assert_eq!(out["resumed"]["mmVisible"], true, "mm becomes visible again on Show: {}", out["resumed"]);
+	assert!(f(&out["resumed"]["strokes"]) > 3.0 && out["resumed"]["lines"] == out["resumed"]["strokes"], "strokes stay painted on Show: {}", out["resumed"]);
+	assert!(f(&out["resumed"]["draws"]) >= 1.0, "route redrew immediately on Show: {}", out["resumed"]);
+	assert!(f(&out["afterResume"]["runs"]) > 0.0 && f(&out["afterResume"]["draws"]) > 0.0, "flowing animation resumes on Show: {}", out["afterResume"]);
+}
+
+// #6583: trail and route dots use pre-rendered disc-{16,32,64} textures sized to their physical pixel size via Theme.SharpMedia.
+#[test]
+fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583() {
+	let addon = Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"]);
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		addons: vec![addon],
+		login: true,
+		script: format!(
+			r#"
+			{PAINTED_PRELUDE}
+			{LINE_GEOM}
+			local screenH = 1080
+			function GetPhysicalScreenSize() return screenH * 16 / 9, screenH end
+			Polestar.Set("nav.lineStyle", "dots")
+			Polestar.Set("ui.reduceMotion", true)
+			Polestar.Set("nav.travel", false)
+			Polestar.Set("nav.drawIn", false)
+			nav.viewRadius = 400
+			nav.place(0, 0)
+			target(60, -700)
+			Polestar.Fire("NAV_ROUTE_GEOMETRY")
+			nav.showWorldMap(9000)
+			stub.advance(0.2)
+			local function leaf(tex)
+				local s = tostring(tex or "")
+				return s:match("[^\\/]+$") or s
+			end
+			local function firstRouteTex(owner)
+				for i, line in ipairs(owner and owner.lines or {{}}) do
+					if line:IsShown() and owner.dots[i] then
+						return {{ line = leaf(line:GetTexture()), outline = leaf(owner.outlines[i]:GetTexture()) }}
+					end
+				end
+			end
+			local function routeState()
+				return {{ world = firstRouteTex(R.GetWorldFrame()), minimap = firstRouteTex(R.GetMinimapFrame()) }}
+			end
+			local r = {{}}
+			r.route1080 = routeState()
+			screenH = 3240
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.route3240 = routeState()
+			screenH = 6480
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.route6480 = routeState()
+			screenH = 1080
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			Polestar.Set("nav.routeLines", false)
+			Polestar.Set("nav.trailDotSize", 2)
+			Pins.SetTrail({{ {{ live = true, {{ c = 0, wx = 0, wy = 20 }}, {{ c = 0, wx = 0, wy = 220 }} }} }})
+			nav.place(0, 0)
+			stub.advance(0.2)
+			local function trailState()
+				local wf, mf = Pins.GetTrailFrames("world"), Pins.GetTrailFrames("minimap")
+				return {{
+					world = wf[1] and leaf(wf[1]:GetTexture()),
+					minimap = mf[1] and leaf(mf[1]:GetTexture()),
+				}}
+			end
+			r.trail1080 = trailState()
+			screenH = 3240
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.trail3240 = trailState()
+			screenH = 6480
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.trail6480 = trailState()
+			emit(r)"#
+		),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out["route1080"], json!({ "world": { "line": "disc-16", "outline": "disc-16" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	// Minimap dots default to minimapDotsSize = 0.8 (4.8 UI units vs 6 on world), crossing 16 px later than world.
+	assert_eq!(out["route3240"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	assert_eq!(out["route6480"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
+	assert_eq!(out["trail1080"], json!({ "world": "disc-16", "minimap": "disc-16" }));
+	assert_eq!(out["trail3240"], json!({ "world": "disc-32", "minimap": "disc-32" }));
+	assert_eq!(out["trail6480"], json!({ "world": "disc-64", "minimap": "disc-64" }));
 }

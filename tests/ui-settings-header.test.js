@@ -60,8 +60,8 @@ test('the new page has a breadcrumb line and a search row, and no footer', () =>
 		emit({ crumb = f.Title:GetText(), footer = f.Footer:IsShown(), searchW = f.Search:GetWidth(), mainW = f.psMainW,
 			tools = tools, searchLeftOfSwitch = byRight[G.Switch()] == f.Search or byRight[G.Switch()] == f.Install, scale = f.HeaderTools:IsShown(),
 			crumbG = { G.Crumb() }, close = close })`);
-	assert.equal(out.crumb, 'Quality of Life › Essentials');
-	assert.deepEqual(out.crumbG, ['Quality of Life', 'Essentials']);
+	assert.equal(out.crumb, 'Quality of Life › Vendors');
+	assert.deepEqual(out.crumbG, ['Quality of Life', 'Vendors']);
 	assert.equal(out.footer, false);
 	assert.ok(out.searchW > out.mainW * 0.5, `the wide search (${out.searchW} of ${out.mainW})`);
 	// The header's Install button, where this window is wide enough for it, stands between the switch and the search.
@@ -84,7 +84,7 @@ test('··· holds Move frames and the two resets, each naming its scope', () =>
 		-- "Reset this page…" from ··· names the page on screen.
 		O.Select("questing")
 		modal = nil
-		G.MenuItems()[2].onClick()
+		G.MenuItems()[3].onClick()
 		local menuText = modal and modal.text
 		Polestar.Set("nav.arrowScale", 1.3)
 		O.AskResetAll()
@@ -96,13 +96,13 @@ test('··· holds Move frames and the two resets, each naming its scope', () =>
 		O.frame.HeaderMenu:Click()
 		W.ShowMenu = show
 		emit({ items = items, danger = danger, pageText = pageText, menuText = menuText, allText = allText, opened = opened })`);
-	assert.deepEqual(out.items, ['Move frames', 'Reset this page…', 'Reset all settings…']);
+	assert.deepEqual(out.items, ['Install wizard', 'Move frames', 'Reset this page…', 'Reset all settings…']);
 	assert.deepEqual(out.danger, ['Reset this page…', 'Reset all settings…']);
 	assert.match(out.pageText, /Quality of Life/);
 	assert.match(out.pageText, /Other pages keep theirs/);
 	assert.match(out.menuText, /Questing/, '··· resets the page on screen');
 	assert.match(out.allText, /Default/);
-	assert.equal(out.opened, 3, 'three rows, no scale slider (the header\'s size button has it)');
+	assert.equal(out.opened, 4, 'four rows, no scale slider (the header\'s size button has it)');
 });
 
 test('the header\'s icon tools are one box and one glyph, on one line at one gap from the pad', () => {
@@ -325,6 +325,34 @@ test('a row\'s Undo link stands after its (i), not on it', () => {
 	assert.equal(out.after, true, 'anchored after the (i)');
 });
 
+test('a row\'s Undo link keeps to its label\'s column: whole, its arrow, or in the gutter', () => {
+	const [out] = run(`
+		Polestar.UI.ShowOptions()
+		Polestar.Set("nav.upcomingPins", true)
+		O.Select("mappins", L["Pins"])
+		Polestar.Set("nav.stepFadeTo", 0.6)
+		O.ResetPage(O.page)
+		local w
+		for c, row in pairs(O.view.cache) do
+			if type(c) == "table" and c.key == "nav.stepFadeTo" then w = row end
+		end
+		local seen, over = {}, {}
+		for n = 1, 60 do
+			w.Label:SetText(string.rep("x", n))
+			W.LayoutCompact(w, w:GetWidth())
+			O.UndoAnchor(O.frame)
+			local b = w.UndoB
+			local _, rel, _, x = b:GetPoint(1)
+			if rel == w.Info then x = select(4, w.Info:GetPoint(1)) + w.Info:GetWidth() + 6 end
+			local kind = x < 0 and "gutter" or b.Label:IsShown() and "whole" or "arrow"
+			seen[kind] = true
+			if b:IsShown() and x >= 0 and x + b:GetWidth() > w.psLabelCol then over[#over + 1] = n end
+		end
+		emit({ seen = seen, over = table.concat(over, ",") })`);
+	assert.deepEqual(out.seen, { whole: true, arrow: true, gutter: true });
+	assert.equal(out.over, '', 'never past the label column into the control');
+});
+
 test('the current page keeps its footer and builds no ···', () => {
 	const [out] = run(`
 		Polestar.UI.ShowOptions("guide")
@@ -332,7 +360,7 @@ test('the current page keeps its footer and builds no ···', () => {
 		local foot = {}
 		for _, b in ipairs(f.footerButtons.left) do if b:IsShown() then foot[#foot + 1] = b.Label:GetText() end end
 		emit({ footer = f.Footer:IsShown(), menu = rawget(f, "HeaderMenu") ~= nil, scale = f.HeaderTools:IsShown(),
-			move = f.MoveButton:IsShown(), foot = foot })`, 'PolestarDB = { settings = {} }');
+			move = f.MoveButton:IsShown(), foot = foot })`, 'PolestarDB = { settings = {}, optionsLayout = "classic" }');
 	assert.equal(out.footer, true);
 	assert.equal(out.menu, false);
 	assert.equal(out.scale, true);
@@ -360,10 +388,10 @@ test('in the Changed view, Reset this page… is off and LB / RB step on from th
 		Polestar.UI.ShowOptions()
 		-- The tab by name: another tab may stand first on the page.
 		O.Select("questing", "Quests")
-		local onPage = G.MenuItems()[2].disabled or false
+		local onPage = G.MenuItems()[3].disabled or false
 		Polestar.Set("nav.arrowScale", 1.3)
 		G.Filter("changed")
-		local item = G.MenuItems()[2]
+		local item = G.MenuItems()[3]
 		local inView = { text = item.text, disabled = item.disabled or false }
 		G.StepTab(1)
 		local p, t = G.Current()

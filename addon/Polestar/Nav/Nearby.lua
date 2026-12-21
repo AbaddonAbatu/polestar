@@ -7,7 +7,7 @@
 -- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
 --
 --   /polestar near <kind> [profession]   kinds: trainer, class, riding, repair, reagents, vendor,
---                                        innkeeper, bank, mailbox, auction, flight, stable, battlemaster, transmog;
+--                                        innkeeper, bank, mailbox, anvil, auction, flight, stable, battlemaster, transmog;
 --                                        `/polestar near mining` = trainer mining
 --   Nearby.Find(kind, line) -> place, seconds, rank | nil, reason, rank
 --       reason "kind" | "combat" | "none" | "rank" (no trainer on the player's side teaches the
@@ -35,8 +35,10 @@
 -- Ranking: the nearest spawn of each NPC by straight line, the player's
 -- continent first (of one spawn listed on a city's and its zone's map, the
 -- city's); the RANKED nearest of those get the route planner's
--- estimate (Journey.Estimate: flights, boats, the Hearthstone) and the
--- quickest wins.
+-- estimate (Journey.Estimate: walks, flights, boats, teleports). A route
+-- that spends the Hearthstone only beats the nearest non-hearth service
+-- when that service is at least Nav.HEARTH_MIN_TRIP away and hearthing
+-- saves at least Nav.HEARTH_MARGIN (#6503).
 --
 -- The world map's and the minimap's tracking menus carry a "Nearby services"
 -- submenu (nav.nearbyMenu).
@@ -59,12 +61,41 @@ local SAME_PLACE = 50 -- yards: one spawn on two maps (the Codex's SAME_PLACE)
 local RIDING = 762 -- Riding has its own service, outside the profession list.
 local FACTION = { Alliance = "A", Horde = "H" }
 
+-- Mount vendors whose merchant window is gated on Riding, reputation or
+-- PvP rank: keep their `vendor` role in the Codex for item-seller lookups
+-- (Nearby.Sellers, Lookup), but leave them out of general vendor suggestions
+-- ("Sell before heading out", `/polestar near vendor`, Go to).
+local MOUNT_VENDORS = {
+	[384] = true,   -- Katie Hunter (Horse Breeder, Elwynn Forest)
+	[1261] = true,  -- Veron Amberstill (Ram Breeder, Dun Morogh)
+	[1460] = true,  -- Unger Statforth (Horse Breeder, Wetlands)
+	[2357] = true,  -- Merideth Carlson (Horse Breeder, Hillsbrad Foothills)
+	[3362] = true,  -- Ogunaro Wolfrunner (Kennel Master, Orgrimmar)
+	[3685] = true,  -- Harb Clawhoof (Kodo Mounts, Mulgore)
+	[4730] = true,  -- Lelanai (Saber Handler, Darnassus)
+	[4731] = true,  -- Zachariah Post (Undead Horse Merchant, Tirisfal Glades)
+	[4885] = true,  -- Gregor MacVince (Horse Breeder, Dustwallow Marsh)
+	[7747] = true,  -- World Mount Vendor
+	[7748] = true,  -- World Horse Vendor
+	[7952] = true,  -- Zjolnir (Raptor Handler, Durotar)
+	[7955] = true,  -- Milli Featherwhistle (Mechanostrider Merchant, Dun Morogh)
+	[10618] = true, -- Rivern Frostwind (Wintersaber Trainers, Winterspring)
+	[12783] = true, -- Lieutenant Karter (Mount Vendor, Stormwind)
+	[12796] = true, -- Raider Bork (Mount Quartermaster, Orgrimmar)
+}
+Nearby.MOUNT_VENDORS = MOUNT_VENDORS
+
 -- `stop`: the stop kind the target carries (Nav.SetTarget), for Shortest Path Forever's badge.
 -- `without`: NPCs with that role too are left out (a profession trainer the
 -- data also lists as a vendor sells only its trade's goods, if anything).
+-- `skip`: table of NPC IDs to leave out of this kind (MOUNT_VENDORS above).
 -- `titled`: the target and the chat line name the NPC's title ("Keina
--- (Bowyer)"). `under`: a kind on the vendor's page, not in the list itself.
+-- (Bowyer)"). `under`: a kind on that kind's page (the vendor's, the auction
+-- house's), not in the list itself.
 -- `uses`: shown only to a class that can use one of these weapon subclasses.
+-- `side`: only NPCs of the character's own side ("own": the Codex's "A" or
+-- "H") or of both ("both": "AH", the goblin towns'); `page`: its label on the
+-- page it is under ("Friendly" on the auction house's).
 -- `object`: the Codex objects with that flag, not NPCs (the mailbox).
 -- (Gear.PROFICIENCY: 2 bows, 3 guns, 18 crossbows).
 local KINDS = {
@@ -74,7 +105,7 @@ local KINDS = {
 	{ key = "riding", label = L["Riding trainer"], stop = "trainer" },
 	{ key = "repair", role = "repair", label = L["Repair"] },
 	{ key = "reagents", role = "vendor", only = "reagentVendors", label = L["Reagents"] },
-	{ key = "vendor", role = "vendor", without = "trainer", titled = true, label = L["Vendor"] },
+	{ key = "vendor", role = "vendor", without = "trainer", skip = MOUNT_VENDORS, titled = true, label = L["Vendor"] },
 	-- By what they sell (the Codex's "sells:" roles, from the item's class;
 	-- general goods from the NPC's title).
 	{ key = "food", role = "sells:food", without = "trainer", titled = true, under = "vendor", label = L["Food & drink"] },
@@ -85,7 +116,10 @@ local KINDS = {
 	{ key = "innkeeper", role = "innkeeper", label = L["Innkeeper"], stop = "innkeeper" },
 	{ key = "bank", role = "banker", label = L["Bank"] },
 	{ key = "mailbox", object = "mailbox", label = L["Mailbox"] },
+	{ key = "anvil", object = "anvil", label = L["Anvil"] },
 	{ key = "auction", role = "auctioneer", label = L["Auction house"] },
+	{ key = "auction-friendly", role = "auctioneer", side = "own", under = "auction", label = L["Friendly auction house"], page = L["Friendly"] },
+	{ key = "auction-neutral", role = "auctioneer", side = "both", under = "auction", label = L["Neutral auction house"], page = L["Neutral"] },
 	{ key = "flight", role = "flightmaster", label = L["Flight master"], stop = "flightmaster" },
 	{ key = "stable", role = "stablemaster", label = L["Stable master"] },
 	{ key = "battlemaster", role = "battlemaster", label = L["Battlemaster"] },
@@ -200,15 +234,18 @@ function Nearby.Fits(k)
 	return false
 end
 
--- The vendor's page: the nearest vendor, then each kind under it this
--- character fits ({ key, label } each).
-function Nearby.VendorPage()
-	local out = { { key = "vendor", label = L["Nearest"] } }
+-- A kind's page ({ key, label } each): the kind itself first (the nearest
+-- vendor; the auction house on any side), then each kind under it this
+-- character fits.
+function Nearby.Page(key)
+	local out = { { key = key, label = key == "auction" and L["Any"] or L["Nearest"] } }
 	for _, k in ipairs(KINDS) do
-		if k.under == "vendor" and Nearby.Fits(k) then out[#out + 1] = { key = k.key, label = k.label } end
+		if k.under == key and Nearby.Fits(k) then out[#out + 1] = { key = k.key, label = k.page or k.label } end
 	end
 	return out
 end
+
+function Nearby.VendorPage() return Nearby.Page("vendor") end
 
 ---------------------------------------------------------------------------
 -- Professions
@@ -275,6 +312,20 @@ local function friendly(faction, code)
 	return faction == nil or faction == "AH" or (code ~= nil and faction:find(code, 1, true) ~= nil)
 end
 
+-- A shared service (a vendor or mailbox marked "AH") on the
+-- other side's ground is no place to send the player: one in the other side's
+-- capital (the spawn's map), or, with the ground data loaded (Nav.danger), in
+-- one of its towns or guard posts (#5445: an Alliance paladin at Talrendis
+-- Point was sent to a mailbox in Orgrimmar, #6073: a Horde player was
+-- sent to sell at Refuge Pointe).
+local CAPITAL_SIDE = { [1453] = "A", [1455] = "A", [1457] = "A", [1454] = "H", [1456] = "H", [1458] = "H" }
+local function enemyGround(s, c, wx, wy, info, code)
+	local own = CAPITAL_SIDE[s.map]
+	if own and own ~= code then return true end
+	local D = Nav.danger
+	return (D and D.NearEnemyGround and info and D.NearEnemyGround(c, wx, wy, info.faction)) and true or false
+end
+
 -- The spawns of the Codex NPCs with `role` on the player's side, outside
 -- instances. A class's own flight master (Nav.TaxiNpcClass: Nighthaven's fly
 -- Druids only, from their gossip) is a flight master for that class alone,
@@ -291,6 +342,8 @@ end
 -- NPC on a player's side a rare (#2929), only a rare spawn (#4388: Pexmit).
 local WANDER = 100
 local function wanders(npc, C)
+	-- Desolace's Gizelton Caravan vendors (Vendor-Tron 1000, Super-Seller 680) travel and despawn (#5213).
+	if npc.id == 12245 or npc.id == 12246 then return true end
 	if not (npc.rare or npc.rareSpawn) then return false end
 	local c0, pts = nil, {}
 	local sx, sy = 0, 0
@@ -329,27 +382,14 @@ local function rolePlaces(role)
 			and not (flies and flies ~= 3 and flies ~= mask) and not wanders(npc, C) then
 			for _, s in ipairs(npc.spawns or {}) do
 				local c, wx, wy = C.MapToWorld(s.map, s.x, s.y, s.f)
-				if c then
-					list[#list + 1] = { id = id, name = npc.name, sub = npc.subName, map = s.map, x = s.x, y = s.y, f = s.f, z = s.z, c = c, wx = wx, wy = wy }
+				if c and not (npc.faction == "AH" and enemyGround(s, c, wx, wy, info, code)) then
+					list[#list + 1] = { id = id, name = npc.name, sub = npc.subName, faction = npc.faction, map = s.map, x = s.x, y = s.y, f = s.f, z = s.z, c = c, wx = wx, wy = wy }
 				end
 			end
 		end
 	end
 	index[role] = list
 	return list
-end
-
--- A neutral object (Forever's mailboxes are "AH": anyone may use them) on the
--- other side's ground is no place to send the player: one in the other side's
--- capital (the spawn's map), or, with the ground data loaded (Nav.danger), in
--- one of its towns or guard posts (#5445: an Alliance paladin at Talrendis
--- Point was sent to a mailbox in Orgrimmar).
-local CAPITAL_SIDE = { [1453] = "A", [1455] = "A", [1457] = "A", [1454] = "H", [1456] = "H", [1458] = "H" }
-local function enemyGround(s, c, wx, wy, info, code)
-	local own = CAPITAL_SIDE[s.map]
-	if own and own ~= code then return true end
-	local D = Nav.danger
-	return (D and D.NearEnemyGround and info and D.NearEnemyGround(c, wx, wy, info.faction)) and true or false
 end
 
 -- The spawns of the Codex objects carrying `flag` (the mailbox) on the
@@ -381,13 +421,43 @@ local function objectPlaces(flag)
 	return list
 end
 
--- Places carry the NPC's name as read: drop them when the names pack lands
--- late, or when an NPC's learned name changes.
+-- Places depend on faction and names. Drop them when either changes.
+ns.On("PLAYER_FACTION_CHANGED", function() index = {} end)
 ns.On("NAMES_LOADED", function() index = {} end)
 ns.On("NAME_LEARNED", function(kind) if kind == "npc" then index = {} end end)
 
+-- The Blacksmithing guide already groups usable anvils by town and side.
+-- Read one station step without opening the guide or retaining its steps.
+function Nearby.Anvils()
+	if index.anvil then return index.anvil end
+	local G, C = ns.Guides, ns.Compat
+	local def = G.Get("forever/professions/blacksmithing")
+	if not def then return {} end
+	local code = FACTION[C.GetPlayerInfo().faction]
+	local list = {}
+	for _, step in ipairs(G.ReadSteps(def) or {}) do
+		for _, g in ipairs(step.goals or {}) do
+			if g.t == "goto" and g.text == "Anvil" and g.candidates then
+				for _, s in ipairs(g.candidates) do
+					if friendly(s.faction, code) then
+						local c, wx, wy = C.MapToWorld(s.map, s.x, s.y, s.f)
+						if c then
+							list[#list + 1] = { kind = "object", id = "anvil:" .. s.map .. ":" .. s.x .. ":" .. s.y, bySpot = true, name = L["Anvil"],
+								map = s.map, x = s.x, y = s.y, f = s.f, z = s.z, c = c, wx = wx, wy = wy }
+						end
+					end
+				end
+				index.anvil = list
+				return list
+			end
+		end
+	end
+	return list
+end
+
 -- The candidate places of a kind: list | nil, reason.
 local function candidates(kind, line)
+	if kind.key == "anvil" then return Nearby.Anvils() end
 	if kind.key == "riding" then
 		local C, Q, N = ns.Compat, ns.QoL, ns.Names
 		local info = C.GetPlayerInfo and C.GetPlayerInfo()
@@ -452,12 +522,27 @@ local function candidates(kind, line)
 	end
 	if kind.object then return objectPlaces(kind.object) end
 	local list = rolePlaces(kind.role)
-	if kind.without then
+	if kind.without or kind.skip then
 		local skip = {}
-		for _, id in ipairs(ns.Codex.WithRole(kind.without)) do skip[id] = true end
+		if kind.without then
+			for _, id in ipairs(ns.Codex.WithRole(kind.without)) do skip[id] = true end
+		end
+		if kind.skip then
+			for id in pairs(kind.skip) do skip[id] = true end
+		end
 		local out = {}
 		for _, p in ipairs(list) do
 			if not skip[p.id] then out[#out + 1] = p end
+		end
+		list = out
+	end
+	if kind.side then
+		-- The side's own ("A" or "H") or both sides' ("AH"); one of no known side is neither.
+		local info = ns.Compat.GetPlayerInfo and ns.Compat.GetPlayerInfo()
+		local want = kind.side == "both" and "AH" or (info and FACTION[info.faction])
+		local out = {}
+		for _, p in ipairs(list) do
+			if want and p.faction == want then out[#out + 1] = p end
 		end
 		list = out
 	end
@@ -524,6 +609,10 @@ local function estimate(p)
 	return Nav.journey.Estimate(nil, p)
 end
 
+local function estimateNoHearth(p)
+	return Nav.journey.Estimate(nil, p, nil, true)
+end
+
 function Nearby.Find(key, line)
 	key = ALIAS[key] or key
 	local kind = BY_KEY[key]
@@ -542,7 +631,20 @@ function Nearby.Find(key, line)
 	local here
 	local pc, px, py = C.GetPlayerWorldPosition()
 	if pc then here = { c = pc, wx = px, wy = py } end
-	local place, seconds = Nearby.Rank(places, here, estimate)
+	local place, seconds
+	if Nav.EstimateTravel then
+		place, seconds = Nearby.Rank(places, here, estimateNoHearth)
+		local minTrip = Nav.HEARTH_MIN_TRIP or 180
+		local margin = Nav.HEARTH_MARGIN or 120
+		if not seconds or seconds >= minTrip then
+			local hp, hs = Nearby.Rank(places, here, estimate)
+			if hp and hs and (not seconds or seconds - hs >= margin) then
+				place, seconds = hp, hs
+			end
+		end
+	else
+		place, seconds = Nearby.Rank(places, here, estimate)
+	end
 	if not place then return nil, rank and "rank" or "none", rank end
 	return place, seconds, rank
 end
@@ -612,7 +714,7 @@ function Nearby.Go(key, line)
 	if not place then
 		local why = seconds
 		if why == "kind" then
-			ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster")
+			ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster | anvil")
 		elseif why == "combat" then
 			ns.Print(L["Nearby services can be looked up after combat."])
 		elseif why == "missing" then
@@ -676,7 +778,7 @@ function Nearby.Command(rest)
 	local text = lower((rest or ""):match("^%s*(.-)%s*$"))
 	local word, more = text:match("^(%S+)%s*(.-)$")
 	if not word then
-		ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster")
+		ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding | battlemaster | anvil")
 		return
 	end
 	local key = ALIAS[word] or word
@@ -722,14 +824,14 @@ local function addMenu(_, root)
 				local line = w.line
 				masters:CreateButton(w.label, function() Nearby.Go("weapon", line) end)
 			end
-		elseif k.key == "vendor" then
-			local vendors = sub:CreateButton(k.label)
-			for _, v in ipairs(Nearby.VendorPage()) do
+		elseif k.key == "vendor" or k.key == "auction" then
+			local page = sub:CreateButton(k.label)
+			for _, v in ipairs(Nearby.Page(k.key)) do
 				local key = v.key
-				vendors:CreateButton(v.label, function() Nearby.Go(key) end)
+				page:CreateButton(v.label, function() Nearby.Go(key) end)
 			end
 		elseif k.under then
-			-- On the vendor's page.
+			-- On its page (the vendor's, the auction house's).
 		else
 			local key = k.key
 			sub:CreateButton(k.label, function() Nearby.Go(key) end)
@@ -743,7 +845,7 @@ Nearby.AddMenu = addMenu
 -- profession trainer when it has none), then the rest. Each entry is
 -- { key, line, label, icon }, for Nearby.Go(key, line); the vendor and the
 -- weapon master are pages of their own (`page`, `weapons`).
-local BUTTON_ORDER = { "vendor", "repair", "innkeeper", "flight", "class", "trainer", "riding", "weapon", "-", "reagents", "bank", "mailbox", "auction", "stable", "battlemaster", "transmogrifier" }
+local BUTTON_ORDER = { "vendor", "repair", "innkeeper", "flight", "class", "trainer", "riding", "weapon", "-", "reagents", "bank", "mailbox", "anvil", "auction", "stable", "battlemaster", "transmogrifier" }
 local ICONS = { vendor = "icon-vendor", repair = "icon-buy", innkeeper = "icon-sethome", flight = "icon-fly",
 	class = "icon-train", trainer = "icon-skill", riding = "icon-train", weapon = "icon-train" }
 
@@ -762,9 +864,9 @@ function Nearby.MenuItems()
 				end
 			end
 			if known == 0 then items[#items + 1] = { key = key, label = BY_KEY[key].label, icon = ICONS.trainer } end
-		elseif key == "vendor" then
-			-- What to buy, to pick from: { key, label } each.
-			items[#items + 1] = { key = key, label = BY_KEY[key].label, icon = ICONS.vendor, page = Nearby.VendorPage() }
+		elseif key == "vendor" or key == "auction" then
+			-- What to buy, or which side's auction house, to pick from: { key, label } each.
+			items[#items + 1] = { key = key, label = BY_KEY[key].label, icon = ICONS[key], page = Nearby.Page(key) }
 		elseif key == "weapon" then
 			-- Its weapons, to pick from: { key, line, label, known, level } each.
 			local weapons = {}
@@ -780,7 +882,7 @@ function Nearby.MenuItems()
 end
 
 -- Nearby services in Polestar's own popover menu (Nav/Prompts.lua's arrow
--- menu, etc.), with vendor and weapon-master sub-pages. `opts`: optional
+-- menu, etc.), with vendor, auction house and weapon-master sub-pages. `opts`: optional
 -- `{ onBack = fn, menuOpts = table }` where `onBack` adds a leading Back row
 -- returning to the caller's menu.
 local function openWeaponPage(anchor, entry, opts)
@@ -804,7 +906,7 @@ local function openWeaponPage(anchor, entry, opts)
 	W.ShowMenu(anchor, items, opts and opts.menuOpts)
 end
 
-local function openVendorPage(anchor, entry, opts)
+local function openPage(anchor, entry, opts)
 	local W = ns.Widgets
 	if not (W and W.ShowMenu) then return end
 	local fight = InCombatLockdown and InCombatLockdown()
@@ -838,7 +940,7 @@ function Nearby.ShowMenu(anchor, opts)
 			items[#items + 1] = e
 		elseif e.page then
 			items[#items + 1] = { text = e.label .. "  \226\128\186", icon = e.icon, disabled = fight,
-				onClick = function() openVendorPage(anchor, e, opts) end }
+				onClick = function() openPage(anchor, e, opts) end }
 		elseif e.weapons then
 			items[#items + 1] = { text = e.label .. "  \226\128\186", icon = e.icon, disabled = fight,
 				onClick = function() openWeaponPage(anchor, e, opts) end }
@@ -860,4 +962,4 @@ ns.OnLogin(function()
 end)
 
 ns.RegisterCommand("near", Nearby.Command,
-	L["Point the arrow at the nearest trainer, class trainer, repair, reagents, vendor, innkeeper, bank, mailbox, auction house, flight master, stable master or battlemaster"], true)
+	L["Point the arrow at the nearest trainer, class trainer, repair, reagents, vendor, innkeeper, bank, mailbox, auction house, flight master, stable master or battlemaster"] .. " | " .. L["Anvil"], true)

@@ -191,6 +191,10 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		local tm = taxiMapNotice()
 		if tm then return "taxiMap", tm end
+		-- A heads-up card on super compact's window is a line here, not a frame (UI/ClassToast.lua).
+		local CT = UI.ClassToast
+		local card = CT and CT.Line and CT.Line()
+		if card then return "headsup", card end
 		if not lite then
 			local Q = ns.QoL
 			local bags = Q and Q.Space and Q.Space.Banner and Q.Space.Banner()
@@ -475,6 +479,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	local function layoutBanner(width, known, kind, n)
 		if not known then kind, n = bannerNotice() end
 		banner.psKind = kind
+		banner.psTip = nil
 		banner.psRole = GF.BANNER_ROLE[kind] or "textDim"
 		ns.Widgets.Color(banner.Icon, banner.psRole)
 		if banner.Fill.psPaint then banner.Fill.psPaint(banner.Fill) end
@@ -519,6 +524,23 @@ ns.UI.GuideFrame.Part(function(GF)
 			banner.Text:SetText(string.format(L["This guide is for %s characters. Polestar won't guide you through it."], ns.FactionName(n) or n))
 			banner.Jump:Hide()
 			banner.Close:Hide()
+			local h = floor(9 + banner.Text:GetStringHeight() + 9 + 0.5)
+			banner:SetHeight(h)
+			return h
+		elseif kind == "headsup" then
+			-- A heads-up card on super compact's window (UI/ClassToast.lua, CT.Line): a plain line, its icon the action.
+			local m = n
+			banner.Icon:SetTexture(m.icon or Theme.Media("icon-use"))
+			if m.iconColor then ns.Widgets.Color(banner.Icon, m.iconColor) end
+			banner.Text:SetText(m.title or "")
+			local tip = {}
+			if m.head then tip[#tip + 1] = m.head end
+			if m.giver then tip[#tip + 1] = m.giver end
+			if m.route then tip[#tip + 1] = m.route end
+			if m.act and m.act.label then tip[#tip + 1] = { m.act.label, Theme.Accent() } end
+			banner.psTip = tip
+			banner.Jump:Hide()
+			banner.Close:Show()
 			local h = floor(9 + banner.Text:GetStringHeight() + 9 + 0.5)
 			banner:SetHeight(h)
 			return h
@@ -716,7 +738,15 @@ ns.UI.GuideFrame.Part(function(GF)
 					bodyParts[#bodyParts + 1] = L["10% off at Honored"]
 				end
 				-- Balance: in gold, as the prices are.
-				bodyParts[#bodyParts + 1] = string.format(L["You have %s."], gold(floor(copper / 10000)))
+				-- Short of the price: say how much more it takes, so the banner
+				-- does not read "you can learn to ride" over a purse that cannot.
+				local have = floor(copper / 10000)
+				local price = n.cost and floor(n.cost / 10000) or (n.tier == 1 and 100 or 1000)
+				if canAfford then
+					bodyParts[#bodyParts + 1] = string.format(L["You have %s."], gold(have))
+				else
+					bodyParts[#bodyParts + 1] = string.format(L["You have %s: %s more to go."], gold(have), gold(price - have))
+				end
 				body = table.concat(bodyParts, DOT)
 			end
 			banner.Text:SetText(title .. "\n" .. body)
@@ -804,10 +834,115 @@ ns.UI.GuideFrame.Part(function(GF)
 		return h
 	end
 
+	-- Super compact (GF.Minimal): the notice on one line of text, as the compact heads-up card is
+	-- (UI/ClassToast.lua): its glyph, its first line cut short (the whole text in the tooltip), its main action
+	-- the accent link on the right, a second one in the ⋯ menu, the × last. ONE_PAD: the room over and under it.
+	local ONE_PAD, ONE_SHARE = 6, 0.45
+	local function fullBanner()
+		banner.psOneLine = nil
+		banner.Icon:ClearAllPoints()
+		banner.Icon:SetPoint("TOPLEFT", banner, "TOPLEFT", PAD, -10)
+		banner.Text:ClearAllPoints()
+		banner.Text:SetPoint("TOPLEFT", banner, "TOPLEFT", PAD + 21, -9)
+		banner.Text:SetWordWrap(true)
+		banner.Close:ClearAllPoints()
+		banner.Close:SetPoint("TOPRIGHT", banner, "TOPRIGHT", -5, -3)
+		banner.OneMore:Hide()
+		banner.OneTip:Hide()
+		banner.OneAct:Hide()
+	end
+	local function oneLine(width)
+		local W = ns.Widgets
+		if not rawget(banner, "OneMore") then
+			banner.OneMore = W.IconButton(banner, "menu", 24, L["More"], function(self)
+				W.ShowMenu(self, { { text = banner.Later.Label:GetText(), onClick = function() GF.LaterBanner() end } })
+			end)
+			-- The whole text on hover; a press there moves the window, as the goal's row does (GuideFrame.lua).
+			banner.OneTip = CreateFrame("Button", nil, banner)
+			banner.OneTip:SetAllPoints(banner.Text)
+			banner.OneTip:SetScript("OnEnter", function(self)
+				local first, rest = (banner.psFull or ""):match("^([^\n]*)\n?(.*)$")
+				local lines = {}
+				if rest ~= "" then lines[#lines + 1] = rest end
+				for _, l in ipairs(banner.psTip or {}) do lines[#lines + 1] = l end
+				W.Tooltip(self, "ANCHOR_TOP", first, #lines > 0 and lines or nil)
+				GF.HoverIn()
+			end)
+			-- A heads-up card's line (kind "headsup"): its icon runs the card's action.
+			banner.OneAct = CreateFrame("Button", nil, banner)
+			banner.OneAct:SetSize(22, 22)
+			banner.OneAct:SetScript("OnClick", ns.Hook("click GuideFrameBanner OneAct", function() GF.TakeBanner() end))
+			banner.OneAct:SetScript("OnEnter", function(self)
+				local m = UI.ClassToast.Line()
+				if not m then return end
+				W.Tooltip(self, "ANCHOR_TOP", m.act and m.act.label or m.title or "")
+				GF.HoverIn()
+			end)
+			banner.OneAct:SetScript("OnLeave", function(self) W.HideTooltip(self) end)
+			banner.OneTip:SetScript("OnLeave", function(self) W.HideTooltip(self) end)
+			ns.DragWindow(banner.OneTip, F, { locked = function() return ns.Get("ui.locked") or not GF.Minimal() end,
+				onStart = function() GF.DragStart() end, onStop = function() GF.DragStop() end })
+		end
+		banner.psOneLine = true
+		local headsup = banner.psKind == "headsup"
+		banner.OneAct:SetShown(headsup)
+		if headsup then
+			banner.OneAct:ClearAllPoints()
+			banner.OneAct:SetPoint("CENTER", banner.Icon, "CENTER", 0, 0)
+		end
+		local full = banner.Text:GetText() or ""
+		banner.psFull = full
+		local jump = banner.Jump:IsShown() and banner.Jump or nil
+		local more = banner.Later:IsShown()
+		banner.Later:Hide()
+		local h = banner.Text:GetLineHeight() or 12
+		local right = 5
+		if banner.Close:IsShown() then right = right + banner.Close:GetWidth() + 2 end
+		local moreAt = right
+		banner.OneMore:SetShown(more)
+		if more then right = right + banner.OneMore:GetWidth() + 2 end
+		if jump then
+			-- A long label ("Choose where to level next") is cut short: the notice's own words keep most of the line.
+			local label = jump.Label
+			label:SetWidth(0)
+			local textW, cap = label:GetStringWidth(), floor(width * ONE_SHARE) - 16
+			if textW > cap then
+				label:SetWidth(math.max(1, cap))
+				textW = cap
+			end
+			jump:SetWidth(floor(textW + 16 + 0.5))
+			h = math.max(h, jump:GetHeight())
+		end
+		if banner.Close:IsShown() or more then h = math.max(h, 24) end
+		local mid = -(ONE_PAD + h / 2)
+		banner.Icon:ClearAllPoints()
+		banner.Icon:SetPoint("LEFT", banner, "TOPLEFT", PAD, mid)
+		banner.Close:ClearAllPoints()
+		banner.Close:SetPoint("RIGHT", banner, "TOPRIGHT", -5, mid)
+		banner.OneMore:ClearAllPoints()
+		banner.OneMore:SetPoint("RIGHT", banner, "TOPRIGHT", -moreAt, mid)
+		if jump then
+			jump:ClearAllPoints()
+			jump:SetPoint("RIGHT", banner, "TOPRIGHT", -(right + 4), mid)
+			right = right + 4 + jump:GetWidth()
+		end
+		banner.Text:SetWordWrap(false)
+		banner.Text:SetText(full:match("^[^\n]*"))
+		banner.Text:SetWidth(math.max(1, width - (PAD + 21) - right - 8))
+		banner.Text:ClearAllPoints()
+		banner.Text:SetPoint("LEFT", banner, "TOPLEFT", PAD + 21, mid)
+		banner.OneTip:SetShown(not banner.Item:IsShown())
+		local height = floor(ONE_PAD * 2 + h + 0.5)
+		banner:SetHeight(height)
+		return height
+	end
+
 	function GF.LayoutBanner(width, known, kind, n)
 		laterPlaced = false
+		if banner.psOneLine then fullBanner() end
 		local h = layoutBanner(width, known, kind, n)
 		if not laterPlaced then banner.Later:Hide() end
+		if GF.Minimal() then h = oneLine(width) end
 		return h
 	end
 
@@ -900,6 +1035,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			ns.QoL.Space.Press()
 		elseif kind == "wear" then
 			ns.QoL.Wear.Take()
+		elseif kind == "headsup" then
+			UI.ClassToast.Act()
 		elseif kind == "update" then
 			UI.UpdateCard.Show(true)
 		end
@@ -967,6 +1104,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			ns.QoL.Space.Dismiss()
 		elseif kind == "wear" then
 			ns.QoL.Wear.Dismiss()
+		elseif kind == "headsup" then
+			UI.ClassToast.Later()
 		elseif kind == "update" then
 			UI.UpdateCard.DismissBanner()
 		elseif kind then
@@ -1117,7 +1256,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		ns.On("WAYPOINT_CHANGED", function() ns.After(0, ownChanged) end)
 		-- The bags' free slots or their cheapest junk changed (QoL/Space.lua), or
 		-- the gear offer did (QoL/Wear.lua): their banners come, change or go.
-		ns.On("BAG_SPACE", function()
+		-- quiet: only the free count changed while the bags are not low: no bags banner is or was up.
+		ns.On("BAG_SPACE", function(quiet)
+			if quiet then return end
 			if F and ns.IsLoggedIn() then GF.Layout() end
 		end)
 		ns.On("WEAR_OFFER", function()
