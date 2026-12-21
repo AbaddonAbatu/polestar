@@ -84,8 +84,8 @@ step Chimaera Fur and Owl Feathers
   when onquest 92859
   zone Winterspring
   tip Collect five Chillwind Chimaera Fur from Chillwind Chimaeras around Everlook and five Winterspring Owl Feathers from Winterspring Owls just west of town.
-  collect 281241 x5 quest 92859.1 @59.67,41.96 map 1452 -- Chillwind Chimaera Fur
-  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
 
 step Evie Whirlbrew: Shroud of the Winter Wilds
   when !zone "Mount Hyjal"

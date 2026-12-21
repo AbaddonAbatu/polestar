@@ -202,7 +202,7 @@ step Skeletal Fragments
   when onquest 964
   zone Western Plaguelands
   tip The skeletons on the fields east of the Bulwark drop the fragments: take them on the ride east.
-  collect 14619 quest 964.1 @37.4,55.1 map 1422
+  collect 14619 quest 964.1
 
 # ---------------------------------------------------------------- Eastern Plaguelands (Phase 1)
 
@@ -456,7 +456,7 @@ step Skeletal Fragments
   when onquest 964
   zone Western Plaguelands
   tip On the ride back west, the skeletons on the fields around Dalson's Tears and Felstone Field (50-53) drop the fragments.
-  collect 14619 quest 964.1 @37.4,55.1 map 1422
+  collect 14619 quest 964.1
 
 step The Bulwark: Gahrron's Withering
   when onquest 5236
@@ -645,7 +645,7 @@ step Chillwind chimaeras
   zone Winterspring
   tip The Fledgling Chillwinds (53-55) roam the hills beside Lake Kel'Theril, just east of Donova, and drop both Felnok's Chillwind Horns and Evie's Chillwind Chimaera Fur. Stay clear of Mazthoril's cave: its blue dragonkin are elite.
   collect 12444 quest 4809 npc 7447 @33.8,44.6 map 1452
-  collect 281241 x5 quest 92859.1 npc 7447 @33.8,44.6 map 1452 -- Chillwind Chimaera Fur
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
 
 step Rilan Howard
   zone Winterspring
@@ -671,7 +671,7 @@ step Winterspring Owls
   when onquest 92859
   zone Winterspring
   tip On the ride back north toward Everlook, kill Winterspring Owls west of town for Evie Whirlbrew's five Winterspring Owl Feathers.
-  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
 
 step Everlook
   zone Winterspring

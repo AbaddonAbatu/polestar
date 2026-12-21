@@ -25744,6 +25744,239 @@
 				}
 			],
 			"issue": 7043
+		},
+		{
+			"id": "7106-forever-horde-40-50-01-stranglethorn-vale-209-1",
+			"at": {
+				"quest": 209,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/01-stranglethorn-vale",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 209."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-40-50-01-stranglethorn-vale-598-1",
+			"at": {
+				"quest": 598,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/01-stranglethorn-vale",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 598."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-40-50-02-feralas-209-1",
+			"at": {
+				"quest": 209,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/02-feralas",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 209."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-40-50-02-feralas-598-1",
+			"at": {
+				"quest": 598,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/02-feralas",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 598."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-50-60-01-un-goro-crater-4294-1",
+			"at": {
+				"quest": 4294,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/01-un-goro-crater",
+				"objective": 1
+			},
+			"goalNote": "Test the slime samples in Undercity",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 4294."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-50-60-02-felwood-86577-2",
+			"at": {
+				"quest": 86577,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/02-felwood",
+				"objective": 2
+			},
+			"goalNote": "Putrescent Wolf Organs, from Felpaw wolves",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 86577."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-50-60-05-eastern-plaguelands-964-1",
+			"at": {
+				"quest": 964,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"objective": 1
+			},
+			"goalNote": "Skeletal Fragments from the skeletons in Western Plaguelands",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 964."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-50-60-05-eastern-plaguelands-92859-1",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"objective": 1
+			},
+			"goalNote": "Chillwind Chimaera Fur",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-horde-50-60-05-eastern-plaguelands-92859-2",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"objective": 2
+			},
+			"goalNote": "Winterspring Owl Feather",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-alliance-40-50-07-un-goro-crater-3764-1",
+			"at": {
+				"quest": 3764,
+				"goal": "objective",
+				"guide": "forever/alliance/40-50/07-un-goro-crater",
+				"objective": 1
+			},
+			"goalNote": "Un'Goro Soil, from creatures and dirt piles",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 3764."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-alliance-50-60-04-western-plaguelands-92859-1",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/04-western-plaguelands",
+				"objective": 1
+			},
+			"goalNote": "Chillwind Chimaera Fur",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-forever-alliance-50-60-04-western-plaguelands-92859-2",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/04-western-plaguelands",
+				"objective": 2
+			},
+			"goalNote": "Winterspring Owl Feather",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7106-dun-morogh-elementals",
+			"at": {
+				"quest": 99160,
+				"goal": "objective",
+				"objective": 1
+			},
+			"goalNote": "Minor Ice Elemental, around the small lake",
+			"note": "Use the elemental spawns around the frozen lake on both starts.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Minor Ice Elemental (276003) in Dun Morogh."
+				}
+			],
+			"issue": 7041
 		}
 	]
 }

@@ -176,8 +176,8 @@ step Zul'Mamwe: Skullsplitter Tusks and Split Bone Necklace
   when onquest 209,598
   zone Stranglethorn Vale
   tip If you passed Zul'Mamwe under level 39 on the earlier Stranglethorn visit, finish Skullsplitter Tusks and Split Bone Necklace among the Skullsplitters here.
-  collect 1524 quest 209.1 npc 667 @45.06,34.07 map 1434 era
-  collect 3916 quest 598.1 npc 667 @45.06,34.07 map 1434 era
+  collect 1524 quest 209.1
+  collect 3916 quest 598.1
 
 step Grom'gol Base Camp
   label cauldron

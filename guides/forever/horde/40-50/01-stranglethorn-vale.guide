@@ -541,9 +541,10 @@ step Zul'Mamwe
   zone Stranglethorn Vale
   when level>=39
   when onquest 209,598
-  tip The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone.
-  collect 1524 quest 209.1 npc 667 @45.06,34.07 map 1434 era
-  collect 3916 quest 598.1 npc 667 @45.06,34.07 map 1434 era
+  tip Skullsplitter trolls in the ruins drop both tusks and necklaces.
+  tip Careful: pull from the edge and avoid the chief and his two guards to the south.
+  collect 1524 quest 209.1
+  collect 3916 quest 598.1
 
 step Kin'weelay
   when complete 598

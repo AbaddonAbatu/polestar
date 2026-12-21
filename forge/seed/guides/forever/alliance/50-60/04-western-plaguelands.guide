@@ -761,7 +761,7 @@ step Chillwind Horns and Chimaera Fur
   zone Winterspring
   tip Kill Chillwind Chimaeras around Everlook for Felnok's eight Uncracked Chillwind Horns and Evie's five Chillwind Chimaera Fur.
   collect 12444 quest 4809.1          -- Uncracked Chillwind Horn
-  collect 281241 x5 quest 92859.1 @59.67,41.96 map 1452 -- Chillwind Chimaera Fur
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
 
 step Pristine Yeti Horns
   when onquest 977
@@ -816,7 +816,7 @@ step Winterspring Owls
   when onquest 92859
   zone Winterspring
   tip On the ride back north toward Everlook, kill Winterspring Owls west of town for five Winterspring Owl Feathers.
-  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
 
 step Everlook hand-ins
   zone Winterspring

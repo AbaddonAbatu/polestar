@@ -27,3 +27,16 @@ test('Burning Steppes shows all War Reavers and Black Broodlings without a two-s
 		}
 	}
 });
+
+test('both Horde visits to Zul\'Mamwe target common Skullsplitters for both drops (#7089)', { skip }, () => {
+	for (const guide of ['01-stranglethorn-vale', '02-feralas']) {
+		const list = route('horde/40-50/' + guide);
+		for (const item of [1524, 3916]) {
+			const { goal } = list.find(({ goal }) => goal.t === 'collect' && goal.item === item);
+			assert.equal(goal.map, 1434);
+			for (const npc of [667, 669, 670, 672, 696, 780, 781, 782, 783, 784]) {
+				assert.ok(goal.fromNpcs.some((n) => n.npc === npc), guide + ' ' + item + ' from ' + npc);
+			}
+		}
+	}
+});

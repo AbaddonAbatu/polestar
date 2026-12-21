@@ -67,8 +67,8 @@ step Un'Goro Crater: kill these as you meet them
 step Muculent Oozes
   when onquest 4294
   zone Un'Goro Crater
-  tip Right around the eastern jungle ponds: kill Muculent Oozes (48-49) for fifteen Un'Goro Slime Samples so Chemist Fuely's Testing Equipment in Undercity yields five pure samples cleanly.
-  collect 12235 x15 npc 6556 @67.9,36.4 map 1449 -- Un'Goro Slime Sample, from Muculent Oozes
+  tip Gather fifteen Un'Goro Slime Samples from oozes for Chemist Fuely's Testing Equipment in Undercity. Start at the eastern jungle ponds.
+  collect 12235 x15 -- Un'Goro Slime Sample, from Un'Goro oozes
 
 step Torwa Pathfinder
   tip Torwa camps in the south-east corner of the crater.

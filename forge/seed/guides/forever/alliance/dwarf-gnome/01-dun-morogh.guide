@@ -492,7 +492,7 @@ step Treacherous Cold
 
 step Rime's Wrath
   tip Finish off the Minor Ice Elementals around the small lake just west of the refuge if you are still short.
-  kill 276003 quest 99160 @56.37,44.73 live   -- Minor Ice Elemental, around the small lake
+  kill 276003 quest 99160   -- Minor Ice Elemental, around the small lake
 
 step Father Gavin
   turnin 99162

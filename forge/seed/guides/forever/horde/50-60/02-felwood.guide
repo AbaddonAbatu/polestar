@@ -390,7 +390,7 @@ step Irontree Woods
   kill 8957 quest 4120.1
   kill 8961 quest 4120.2
   collect 277958 quest 86577.1        -- Putrescent Bear Organs, from the Angerclaw bears
-  collect 277959 quest 86577.2 npc 8961 @52.7,27.5 map 1448 -- Putrescent Wolf Organs, from the Felpaw Ravagers in Irontree Woods
+  collect 277959 quest 86577.2 -- Putrescent Wolf Organs, from Felpaw wolves
 
 step Irontree Woods
   collect 11503 quest 4102 -- Below ground: from the Warpwood elementals inside Irontree Cavern
