@@ -90,7 +90,6 @@ return {
 	-- Step 16: Lake Nazferiti: The Big Payback
 	-- {area:37} Lake Nazferiti · {object:630887} Venture Co. Ledger (no name in this language: may be words) · {item:268810} Ruzzgot's Shipment
 	-- plural, as words: Venture Co. Agents = {npc:260429} Venture Co. Agent
-	-- was: ["Ride north-east from {object:3202} to the Venture Co. camp by {area:37}: check the {object:630887} and kill Venture Co. Agents (39) until {item:268810} drops."] = "从{object:3202}向东北前往{area:37}边的风险投资公司营地。先查看风险投资公司账目，再击杀风险投资公司密探（39级），直到拿到{item:268810}。"
 	["Ride east to the Venture Co. camp by {area:37}: check the {object:630887} and kill Venture Co. Agents (39) until {item:268810} drops."] = "向东骑到{area:37}旁的风险投资公司营地，查看{object:630887}，击杀风险投资公司密探（39级），直到拿到{item:268810}。",
 	-- {item:268810} Ruzzgot's Shipment
 	-- plural, as words: Venture Co. Agents = {npc:260429} Venture Co. Agent
@@ -98,7 +97,6 @@ return {
 
 	-- Step 17: Grom'gol Base Camp: Bloodscalp Clan Heads
 	-- {object:3202} Grom'gol · {npc:1061} Gan'zulah · {npc:1062} Nezzliok the Dire · {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
-	-- was: ["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside Nimboya. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "返回{object:3202}，把{npc:1061}和{npc:1062}的头颅放进尼姆布亚旁边的{object:2076}。后续任务“{npc:1061}”要对付安纳希克（45级），留到下次回荆棘谷再做。"
 	["Back to {object:3202}: hand {npc:1061} and {npc:1062}'s heads to the {object:2076} beside {npc:2497}. Leave Speaking with {npc:1061} (Ana'thek, 45) for your later Stranglethorn return."] = "回到{object:3202}，把{npc:1061}和{npc:1062}的头颅放进{npc:2497}旁的{object:2076}。“{npc:1061}”这个任务要对付安纳希克（45级），留到下次来荆棘谷时再做。",
 	-- {object:2076} Bubbling Cauldron · {npc:2497} Nimboya
 	["the {object:2076}, beside {npc:2497}"] = "{object:2076}，在{npc:2497}旁边",
@@ -260,7 +258,6 @@ return {
 
 	-- Step 59: Fly to Grom'gol
 	-- {area:75} Stonard · {area:117} Grom'gol Base Camp · {quest:573} Mok'thardin's Enchantment · {zone:1458} Undercity
-	-- was: ["From {area:75}'s flight master, fly west to {area:117} and take the {zone:1458} zeppelin (about six minutes faster than the four-hop flight north)."] = "在{area:75}找飞行管理员，向西飞到{area:117}，再转乘前往{zone:1458}的飞艇。这样比向北连飞4段快约6分钟。"
 	["From {area:75}'s flight master, fly west to {area:117} to hand in {quest:573} and take the {zone:1458} zeppelin (about six minutes faster than the four-hop flight north)."] = "从{area:75}的飞行管理员处向西飞到{area:117}，交还“{quest:573}”，再坐飞艇去{zone:1458}。这比向北转飞4段航线快约6分钟。",
 
 	-- Step 60: Far Seer Mok'thardin

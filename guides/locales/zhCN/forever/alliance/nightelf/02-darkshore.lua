@@ -171,7 +171,6 @@ return {
 
 	-- Step 30: Thundris Windweaver
 	-- {npc:3649} Thundris Windweaver · {quest:4763} The Blackwood Corrupted · {zone:1439} Darkshore
-	-- was: ["From level 15 {npc:3649} also has {quest:4763}: its samples come from the northern Blackwood camp on your next {zone:1439} visit. Fill its bowl at the moonwell in the middle of the village now."] = "15级起，{npc:3649}还会给{quest:4763}。下次来{zone:1439}时，到北边的黑木营地采集样本。现在先在村子中央的月亮井把任务用的碗装满。"
 	["From level 15 {npc:3649} also has {quest:4763}: its samples come from the northern Blackwood camp on your next {zone:1439} visit. Fill its bowl at the moonwell as you walk south through the village."] = "15级起，{npc:3649}还会提供“{quest:4763}”。下次来{zone:1439}时，去北边的黑木营地收集样本。现在穿过村子往南走时，顺路在月亮井里把任务给的碗盛满水。",
 
 	-- Step 31: Elisa Steelhand

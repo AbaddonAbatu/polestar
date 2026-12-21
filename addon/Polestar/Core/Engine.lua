@@ -15111,10 +15111,14 @@ function Own.backgroundNext()
 	end
 	if not more then Own.backgroundDue = {} end
 	if not tab then return end
-	Own.evaluateTab(tab)
 	if more and not Own.backgroundQueued then
 		Own.backgroundQueued = true
 		ns.After(0, Own.backgroundNext)
+	end
+	if ns.SafeCall then
+		ns.SafeCall(Own.evaluateTab, tab)
+	else
+		Own.evaluateTab(tab)
 	end
 end
 

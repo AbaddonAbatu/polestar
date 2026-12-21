@@ -116,7 +116,6 @@ return {
 	-- {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {npc:246344} Alodan the Hopeful
 	["{npc:3033} on {area:1639}; {npc:246344}"] = "{area:1639}的{npc:3033}；{npc:246344}",
 	-- {quest:1123} Rabine Saturna · {area:493} Moonglade
-	-- was: ["{quest:1123} waits in {zone:1450}: keep it for later."] = "{quest:1123}在{zone:1450}等候：留到之后。"
 	["{quest:1123} waits in {area:493}: keep it for later."] = "“{quest:1123}”要去{area:493}做，先留着。",
 
 	-- Step 25: Nara Wildmane

@@ -929,7 +929,7 @@ test("The Drowned City's follow-ups come with the dungeon quests' hand-ins, so t
 
 // Strange Pylons (Shen'dralas, QuestieDB 1.0.16): the quest log lists one line per pylon, the western one first;
 // the merged data had only the temple's, as line 1, so a goal tied to line 1 would count the western pylon.
-test("Strange Pylons keeps the quest log's three pylon lines in their order (Shen'dralas)", () => {
+test("Strange Pylons keeps the three pylon lines in quest log order (Shen'dralas)", () => {
 	const entry = corrections.quests[92914];
 	assert.ok(entry, 'a correction for 92914');
 	const lines = entry.set.objectives;
