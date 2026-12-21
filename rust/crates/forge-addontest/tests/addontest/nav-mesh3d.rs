@@ -987,6 +987,17 @@ departure(0,-9386.4583,-3067.7083,149.497,-9439.1,-3080.3,136.7)
 departure(0,1572.8,206.2,-40.8,1590.4,206.8,-54.3)
 departure(1,-2882.29167,-282.29167,53.91636,-2882.29167,-292.70833,54.01815)
 departure(1,2230.20833,-2530.20833,89.81557,2236.45833,-2530.20833,89.44606)
+-- The straight chord climbs the east face of Ghost Walker Post. The
+-- original corridor has room to go round the end of the boundary.
+local bend = assert(P.FindSync(1,{x=-1386.6653645833,y=1670.8392961949,z=64.892353327859},
+	{x=-1346.48374511,y=1654.3712549145,z=66.489051069677},{style="balanced"}))
+assert(#bend>=3)
+for i=2,#bend do
+	local a,b=bend[i-1],bend[i]
+	if a.y>=1657.2 and b.y<1657.2 then
+		assert(a.x+(b.x-a.x)*(1657.2-a.y)/(b.y-a.y)<-1355.7,"Desolace cliff")
+	end
+end
 local shop = assert(walk(0,-5027.2,-807,496.5,-4916.6689,-1000.9832,502.1))
 for i=2,#shop do
 	local a,b = shop[i-1],shop[i]
