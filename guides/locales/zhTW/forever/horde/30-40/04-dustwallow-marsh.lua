@@ -279,7 +279,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} at the graveyard's northern edge; don't kill it"] = "",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "被馴服的科多獸，在{npc:11596}的營地：和它對話，五次",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 51: Kormek's Hut
 	-- {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
@@ -417,6 +417,7 @@ return {
 	-- ["Zeppelin to {zone:1454}"] = "搭飛艇前往{zone:1454}",
 	-- ["for {npc:4485} in {zone:1454}, at the end of this guide"] = "交給{zone:1454}的{npc:4485}，在本指南末尾",
 	-- ["grind on {npc:4341}"] = "打{npc:4341}練等",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "被馴服的科多獸，在{npc:11596}的營地：和它對話，五次",
 	-- ["{area:496}: kill these as you meet them"] = "{area:496}：遇到這些就殺",
 	-- ["{item:14523}, on the {object:176581}"] = "{item:14523}，對{object:176581}使用",
 	-- ["{npc:11624} and {npc:12340} stand in the village."] = "{npc:11624}和{npc:12340}在村子裡。",

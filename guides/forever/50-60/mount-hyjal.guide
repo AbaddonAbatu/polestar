@@ -329,7 +329,7 @@ step The warlocks
 step The Ashen workstations: Slime Workstation
   when onquest 95316
   when !complete 95316
-  tip While you are in the Ashen camp, use the Slimy Pinecone at each of the four workstations before heading back south to Felflick.
+  tip All four workstations in the Ashen camp need a Slimy Pinecone before you head back south to Felflick.
   use 273323 @42.5,73.1 "Slime Workstation"
 
 step The Ashen workstations: Alchemy Workstation

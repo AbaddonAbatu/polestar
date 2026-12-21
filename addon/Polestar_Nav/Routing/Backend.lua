@@ -352,6 +352,23 @@ function Backend.Prefetch(map, x, y, enqueueFn)
 	return B.Prefetch and enqueueFn({ map = map, prefetch = true, _nav3d = true, x = x, y = y }) or nil
 end
 
+-- Background route-ahead warmup for format-6 navmesh tiles: skips already-loaded,
+-- known-missing, or out-of-bounds tiles in O(1) without touching foreground demand Prefetch.
+function Backend.WarmTile(map, x, y, enqueueFn)
+	local B = ns.Nav3DBackend
+	if not (isNav3D(map) and B and enqueueFn) then return nil end
+	local TS = ns.Nav3DTileStore
+	if not (type(TS) == "table" and TS.State and TS.WorldToTile and TS.NeedsWarmup) then return nil end
+	local st = TS.State(map)
+	if not st then return nil end
+	local tx, ty = TS.WorldToTile(st, x, y)
+	if not TS.NeedsWarmup(st, tx, ty) then return nil end
+	return enqueueFn({
+		map = map, prefetch = true, warmup = true, background = true, _nav3d = true,
+		x = x, y = y, key = (tx + 32768) * 65536 + (ty + 32768),
+	})
+end
+
 -- Public Path.* map-dispatched wrappers (single shared closure factory keeps memory well under 50 KiB).
 -- Path.IsLoaded and Path.FindSync remain on their original closures in PathGrid.lua / Path.lua so
 -- debug.getupvalue probes ("states", "start" -> "Safe") stay intact.

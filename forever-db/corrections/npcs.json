@@ -6158,5 +6158,16 @@
 			{ "kind": "in-game-check", "ref": "#6267 (Ceaser, Horde Mage 57 in Western Plaguelands): While you're here offered 'Sell at Chromie · 1 yd', and Chromie only opens a merchant window after completing her opening quests" }
 		],
 		"note": "Chromie (npc 10667) upstairs in Andorhal's ruined inn only trades after her opening quests are completed; pfQuest and QuestieDB listed her as an unconditional vendor, so While you're here offered sell stops to characters who cannot trade with her yet (#6267)."
+	},
+	"547": {
+		"set": {
+			"level": 16,
+			"levelMax": 17
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): 2,165 of 2,166 sampled Great Goretusk (npc 547) kills were level 16-17 (1,052 at 16, 1,113 at 17)" },
+			{ "kind": "in-game-check", "ref": "#6867: Great Goretusks in Redridge Mountains are level 16-17 and require at least Skinning 60" }
+		],
+		"note": "Great Goretusk (npc 547) spawns at level 16-17 in Forever, requiring Skinning 60-70. The merged data had level 15, which placed Redridge's Great Goretusks into the level 1-15 (Skinning 1-75) step where players at Skinning 50 could not skin them (#6867)."
 	}
 }
