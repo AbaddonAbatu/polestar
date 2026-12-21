@@ -87,6 +87,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	local function tabTip(self, anchor)
 		local lines = {}
 		if self.psMeta and self.psMeta ~= "" then lines[#lines + 1] = self.psMeta end
+		if self.psExternal then lines[#lines + 1] = self.psExternal.line end
 		-- One of Polestar's experimental guides: in the chip's purple.
 		if self.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
 		local t = (tabsOf(Engine(), true) or {})[self.psIndex]
@@ -212,6 +213,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		local G = ns.Guides
 		local guide = G and G.Get and G.Get(t.guideId) or (t.minLevel and t) or nil
 		b.psMeta = guide and UI.GuideMeta(guide) or nil
+		b.psExternal = guide and UI.ExternalPack and UI.ExternalPack(guide) or nil
 		b.psExperimental = G and G.IsExperimental and G.IsExperimental(guide) or nil
 		local lv = guide and UI.GuideRange(guide)
 		b.psRange = lv and ("(" .. lv .. ")") or nil

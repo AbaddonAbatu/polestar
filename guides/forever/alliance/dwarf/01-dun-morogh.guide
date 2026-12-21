@@ -111,26 +111,33 @@ step Grelin Whitebeard
   accept 282
 
 step Grund and Gozwin
-  tip Back north to Anvilmar on the way to the tunnel: Grund Drokda stands by Felix at its door. Gozwin's camp is in the hills just north-west; the Snow Leopard Prowler (level 6) prowls around it.
+  tip Head north to Anvilmar. Grund Drokda stands by Felix at the door.
   accept 97277                                -- Grund Drokda, inside
-  collect 277976 quest 97277                  -- Gozwin's Mechanic's Log, in the camp
-  kill 269075 quest 97277                     -- Snow Leopard Prowler
-  turnin 97277                                -- Grund Drokda
-
-step Branstock Khalder
-  only Priest
-  tip Anvilmar is on the way north from Grelin's camp to the tunnel: Branstock Khalder, the priest trainer inside, sends priests of level 5 to Maxan Anvol in Kharanos.
-  accept 5626                                 -- Branstock Khalder, inside Anvilmar
 
 step Call of Earth
   only Shaman
-  tip Back to Teo Hammerstorm in Anvilmar. He gives you the Earth Sapta: take the rubble-marked path that climbs west from the south of the valley to the Spirit Stone on the ridge, drink the Sapta beside it and speak to the Minor Manifestation of Earth, then bring its Rough Quartz back to Teo.
+  tip Give Teo Hammerstorm the Iceclaw Bear Pendants inside Anvilmar. Take the rubble-marked path that climbs west from the south of the valley to the Spirit Stone on the ridge. The Earth Sapta reveals the Minor Manifestation of Earth beside the stone.
   turnin 94373                                -- Teo Hammerstorm
   accept 94374
   use 6635 @25.0,62.4                         -- Earth Sapta, beside the Spirit Stone
   turnin 94374                                -- Minor Manifestation of Earth
   accept 94375
+
+step Gozwin's camp
+  tip Gozwin's camp is in the hills north-west of Anvilmar. The Snow Leopard Prowler (level 6) prowls around it. Take the log and kill the prowler before returning to Grund.
+  collect 277976 quest 97277                  -- Gozwin's Mechanic's Log, in the camp
+  kill 269075 quest 97277                     -- Snow Leopard Prowler
+  turnin 97277                                -- Grund Drokda
+
+step Teo Hammerstorm
+  only Shaman
+  tip Bring the Rough Quartz to Teo Hammerstorm inside Anvilmar.
   turnin 94375                                -- Teo Hammerstorm: Stoneskin Totem and your Earth Totem
+
+step Branstock Khalder
+  only Priest
+  tip Anvilmar is on the way north from Grelin's camp to the tunnel: Branstock Khalder, the priest trainer inside, sends priests of level 5 to Maxan Anvol in Kharanos.
+  accept 5626                                 -- Branstock Khalder, inside Anvilmar
 
 step The tunnel
   tip Mountaineer Thalos guards the tunnel out of the valley, east of Anvilmar; Hands Springsprocket stands beside him at its mouth.

@@ -4032,3 +4032,10 @@ test('Dun Morogh (#6683): Frostmane Hold complete 287 carries explicit cave-inte
 	);
 	assert.match(seedText, /complete 287 @21\.3,54\.2/, 'seed 01-dun-morogh.guide should pin complete 287 to @21.3,54.2');
 });
+
+test('Dwarf Shaman (#4677) visits Gozwin between the Spirit Stone and Teo', { skip }, () => {
+	const list = goals('forever/alliance/dwarf/01-dun-morogh.guide').filter(forClass('SHAMAN'));
+	const camp = at(list, 'Gozwin', is('collect', 97277));
+	assert.ok(at(list, 'Spirit Stone', is('turnin', 94374)) < camp);
+	assert.ok(camp < at(list, 'Teo', is('turnin', 94375)));
+});

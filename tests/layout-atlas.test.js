@@ -1980,3 +1980,30 @@ emit(out)`,
 	assert.ok(out.skip && out.count, `Skip and the count both show (${JSON.stringify(out)})`);
 	assert.ok(out.skipRight >= out.countLeft, `Skip ends at ${out.skipRight} from the edge, left of the count at ${out.countLeft}`);
 });
+
+test('Theme.SetLayout returns false with the failure reason when a layout throws in onApply (#6909)', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		script: `
+stub.fire("PLAYER_LOGIN"); stub.advance(0.1)
+local T = Polestar.Theme
+local rok, rerr = T.RegisterLayout("broken-layout-6909", {
+	name = "Broken",
+	addon = "Polestar",
+	api = T.API_VERSION,
+	onApply = function() error("boom in onApply") end,
+	hooks = { guideTakes = function() return false end },
+})
+assert(rok, tostring(rerr))
+local ok1, err1 = T.SetLayout("broken-layout-6909")
+local id1 = T.LayoutId()
+local ok2, err2 = T.SetLayout("broken-layout-6909")
+emit({ ok1 = ok1, err1 = err1, id1 = id1, ok2 = ok2, err2 = err2 })`,
+	}).emitted;
+	assert.equal(out.ok1, false);
+	assert.match(String(out.err1), /boom in onApply/);
+	assert.equal(out.id1 ?? null, null);
+	assert.equal(out.ok2, false);
+	assert.match(String(out.err2), /boom in onApply/);
+});

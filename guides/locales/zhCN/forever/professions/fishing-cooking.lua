@@ -133,7 +133,6 @@ return {
 	-- {npc:2626} Old Man Heming
 	["{npc:2626} sells it; it needs level 20."] = "可向{npc:2626}购买，阅读需要角色 20 级。",
 	-- {item:16083} Expert Fishing - The Bass and You · {skill:356} Fishing
-	-- was: ["Buy and read {item:16083} (Expert {skill:356})"] = "购买并阅读{item:16083}（高级{skill:356}）"
 	["Read {item:16083} (Expert {skill:356})"] = "阅读{item:16083}，学习高级{skill:356}",
 
 	-- Step 30: Buy 2 Shiny Baubles
@@ -184,7 +183,6 @@ return {
 	-- {npc:3955} Shandrina · {npc:12033} Wulan
 	["{npc:3955} and {npc:12033} sell it."] = "{npc:3955}和{npc:12033}都出售这本书。",
 	-- {item:16072} Expert Cookbook · {skill:185} Cooking
-	-- was: ["Buy and read {item:16072} (Expert {skill:185})"] = "购买并阅读{item:16072}（高级{skill:185}）"
 	["Read {item:16072} (Expert {skill:185})"] = "阅读{item:16072}，学习高级{skill:185}",
 
 	-- Step 43: Fish until Fishing 205 · Fishing: Professions tab (K by default)

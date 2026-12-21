@@ -296,7 +296,30 @@ fn searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475
 fn dwarf_shamans_visit_the_spirit_stone_and_gozwins_camp_in_one_trip_4677() {
 	let all = document("data/guide-fixes.json");
 	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4677).collect::<Vec<_>>() });
-	let seed = include_str!("../../../../forge/seed/guides/forever/alliance/dwarf-gnome/01-dun-morogh.guide");
+	// Exercise the original route as well as the seed that already carries the fix.
+	let seed = r"guide forever/alliance/dwarf-gnome/01-dun-morogh
+
+step Grelin Whitebeard
+  collect 264356 quest 94373.1 only Shaman
+
+step Grund and Gozwin
+  accept 97277
+  collect 277976 quest 97277
+  kill 269075 quest 97277
+  turnin 97277
+
+step Call of Earth
+  only Shaman
+  turnin 94373
+  accept 94374
+  use 6635 @25.0,62.4
+  turnin 94374
+  accept 94375
+  turnin 94375
+
+step The tunnel
+  turnin 282
+";
 	let file = "forever/alliance/dwarf/01-dun-morogh.guide";
 	let gnome_file = "forever/alliance/gnome/01-dun-morogh.guide";
 	let gnome = seed.replace("dwarf-gnome/", "gnome/");
@@ -324,6 +347,10 @@ fn dwarf_shamans_visit_the_spirit_stone_and_gozwins_camp_in_one_trip_4677() {
 	}
 	write(&mut tree);
 	assert_eq!(tree[file], out);
+	let shipped = include_str!("../../../../forge/seed/guides/forever/alliance/dwarf-gnome/01-dun-morogh.guide").replace("dwarf-gnome/", "dwarf/");
+	tree.insert(file.to_string(), shipped.to_string());
+	write(&mut tree);
+	assert_eq!(tree[file], shipped);
 }
 
 // jvlar (#6748): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider (4413) by
