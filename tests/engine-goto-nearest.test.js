@@ -194,12 +194,12 @@ stub.advance(0.6)
 local farWp = E.GetWaypoint()
 emit({
 	nearMap = nearWp and nearWp.map,
-	nearAlt = nearWp and nearWp.altTrip,
+	nearAlt = (nearWp and nearWp.altTrip) or false,
 	farMap = farWp and farWp.map,
 	farAlt = farWp and farWp.altTrip,
 })`,
 	});
-	assert.deepEqual(emitted[0], { nearMap: 1453, nearAlt: undefined, farMap: 1429, farAlt: 300 });
+	assert.deepEqual(emitted[0], { nearMap: 1453, nearAlt: false, farMap: 1429, farAlt: 300 });
 });
 
 test('Travel.PlanRoute uses p.altTrip to measure and gate Hearthstone savings (#7048)', () => {
