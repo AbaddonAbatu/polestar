@@ -262,6 +262,7 @@ end
 -- made Ishamuhale look handed in at 0/1, #2681).
 Own.logStamp, Own.pastGen, Own.pastVal = 0, {}, {}
 function Own.chainPast(q)
+	if type(q) ~= "number" then return nil end
 	local Q = ns.QuestDB
 	if not (Q and Q.IsLoaded and Q.IsLoaded()) then return nil end
 	local C = Compat()
@@ -1010,6 +1011,7 @@ end
 Own.skipMarks = {}
 function Own.skipMark(goal)
 	local q = goal.quest
+	if type(q) ~= "number" then return nil end
 	local m = Own.skipMarks[q]
 	if not m then
 		m = { reason = "skipped" }
@@ -1028,6 +1030,7 @@ end
 -- Quest q's "closed" mark for accept a, closed for good by quest `by`; the
 -- same table while that holds.
 function Own.closedMark(q, a, by)
+	if type(q) ~= "number" then return nil end
 	local u = unavailable[q]
 	if not (u and u.reason == "closed" and u.accept == a and u.by == by) then
 		u = { reason = "closed", accept = a, by = by }
@@ -9803,6 +9806,7 @@ end
 -- Kept per quest once the database has answered.
 Own.escortEnds = {}
 function Own.escortEnd(q)
+	if type(q) ~= "number" then return nil end
 	local e = Own.escortEnds[q]
 	if e ~= nil then return e or nil end
 	local Q = ns.QuestDB
@@ -12093,6 +12097,7 @@ end
 
 -- The row's Skip: the quest is skipped (Engine.SkipQuest) and the row goes.
 function Engine.SkipBehind(q)
+	if type(q) ~= "number" then return false end
 	local b = guide and ns.CharState().behind
 	if type(b) == "table" and b[guide.id] then b[guide.id][q] = nil end
 	return Engine.SkipQuest(q, true)
@@ -19867,6 +19872,7 @@ end
 -- middle (Lookup.Walk: Nikova Raskol's round of Old Town, #3019), so the
 -- line measures to it, the maps circle it and the line says she walks.
 function Own.strandGoal(q, map)
+	if type(q) ~= "number" then return nil end
 	if Own.strandMap ~= map then Own.strandGoals, Own.strandMap = {}, map end
 	local goal = Own.strandGoals[q]
 	if goal ~= nil then return goal or nil end
@@ -22564,6 +22570,7 @@ end
 -- objective's own words, by the line's type, when the database has nothing
 -- to name. Kept for the pinned quest (Own.pinBuilt).
 function Own.pinBuild(q, line, o)
+	if type(q) ~= "number" then return nil end
 	local built = Own.pinBuilt[q]
 	if not built then
 		built = {}
@@ -24759,6 +24766,7 @@ ns.RegisterEvent("UNIT_QUEST_LOG_CHANGED", function(_, unit)
 end)
 
 ns.RegisterEvent("QUEST_TURNED_IN", function(_, questID)
+	if type(questID) ~= "number" then questID = nil end
 	if questID then turnedIn[questID] = true end
 	if questID and player then
 		for i = 1, #tabs do
@@ -25026,6 +25034,7 @@ function Own.clearMarks()
 end
 
 function Own.listed(q)
+	if type(q) ~= "number" then return end
 	unavailable[q] = nil
 	Own.notListed[q] = nil
 end
