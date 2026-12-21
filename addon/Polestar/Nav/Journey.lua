@@ -1078,7 +1078,7 @@ end
 ---------------------------------------------------------------------------
 
 ns.On("SETTING_CHANGED", function(path)
-	if path == "" or path == "nav" or path == "nav.answerTomTom" or path == "nav.spfHandoff" then
+	if path == "" or path == "nav" or path == "nav.answerTomTom" or path == "nav.spfHandoff" or path == "nav.spfYield" then
 		Journey.RefreshTomTom()
 		if ns.IsLoggedIn() then claimWay() end
 	end

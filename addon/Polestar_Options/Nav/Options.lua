@@ -111,6 +111,10 @@ if Nav.handoff then
 			{ kind = "toggle", key = "nav.spfHandoff", label = L["Hand guiding to Shortest Path Forever"],
 				help = L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."],
 				needs = Nav.handoff.Available },
+			{ kind = "toggle", key = "nav.spfYield", label = L["Step aside for Shortest Path Forever journeys"],
+				help = L["Hide Polestar's arrow, route lines and travel guidance while a journey you started in Shortest Path Forever runs. Off: keep Polestar's arrow visible alongside Shortest Path Forever's own journey."],
+				needs = Nav.handoff.Available,
+				disabled = function() return ns.Get("nav.spfHandoff") end },
 		},
 	})
 end

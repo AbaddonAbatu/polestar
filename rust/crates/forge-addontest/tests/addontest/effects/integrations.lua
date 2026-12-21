@@ -114,6 +114,15 @@ return {
 			stub.advance(0.3)
 			return { handed = N.HandedOff(), journey = spf.owner or false, arrow = N.arrow.frame and N.arrow.frame:IsShown() or false }
 		end },
+		["nav.spfYield"] = {
+			reload = false,
+			prepare = function() spf.owner = "ShortestPathForever" end,
+			probe = function()
+				stub.advance(1.5)
+				return { handed = N.HandedOff(), yielding = N.handoff.Yielding(), arrow = N.arrow.frame and N.arrow.frame:IsShown() or false }
+			end,
+			cleanup = function() spf.owner = nil; stub.advance(1.5) end,
+		},
 		["routePlan.questie"] = function() return row.label:GetText() end,
 	},
 }

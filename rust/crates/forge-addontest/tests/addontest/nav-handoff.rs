@@ -1626,3 +1626,37 @@ fn d23_the_game_s_pin_is_left_to_its_guide_when_polestar_steps_aside_and_a_pin_s
 	assert_eq!(other["ours"], json!([true, 0]), "Polestar guides with its pin");
 	assert_eq!(other["other"], json!([true, 0]), "the pin set over it is not Polestar's to clear");
 }
+
+#[test]
+fn spf_yield_off_keeps_polestar_s_arrow_and_route_visible_during_shortest_path_forever_journeys() {
+	let out = at_docks(
+		r#"
+		nav.setWaypoint(copy(FARLAND))
+		local r = {}
+		spf.replace("ShortestPathForever")
+		stub.runTimers()
+		local s = surfaces()
+		r.yieldOn = { N.HandedOff(), N.handoff.Yielding(), s.arrow, s.route, s.lines, s.journey }
+		Polestar.Set("nav.spfYield", false)
+		stub.runTimers()
+		s = surfaces()
+		r.yieldOff = { N.HandedOff(), N.handoff.Yielding(), s.arrow, s.route, s.lines, s.journey }
+		spf.arrive()
+		stub.runTimers()
+		spf.replace("ShortestPathForever")
+		stub.runTimers()
+		s = surfaces()
+		r.newJourney = { N.HandedOff(), N.handoff.Yielding(), s.arrow, s.route, s.lines, s.journey }
+		Polestar.Set("nav.spfYield", true)
+		stub.runTimers()
+		s = surfaces()
+		r.reEnabled = { N.HandedOff(), N.handoff.Yielding(), s.arrow, s.route, s.lines, s.journey }
+		emit(r)
+	"#,
+		Opts { saved: FRESH, ..Default::default() },
+	);
+	assert_eq!(out["yieldOn"], json!([true, true, false, 0, 0, false]), "default yields while SPF journey runs");
+	assert_eq!(out["yieldOff"], json!([false, false, true, 3, 3, true]), "turning nav.spfYield off brings Polestar guidance back");
+	assert_eq!(out["newJourney"], json!([false, false, true, 3, 3, true]), "a new SPF journey does not hide Polestar while nav.spfYield is off");
+	assert_eq!(out["reEnabled"], json!([true, true, false, 0, 0, false]), "turning nav.spfYield back on yields again");
+}

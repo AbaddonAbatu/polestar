@@ -57,7 +57,7 @@ local format, concat = string.format, table.concat
 local Handoff = {}
 Nav.handoff = Handoff
 
-ns.RegisterDefaults("nav", { spfHandoff = false })
+ns.RegisterDefaults("nav", { spfHandoff = false, spfYield = true })
 
 local OWNER = "Polestar"
 local PLACE = 15 -- yards: a target this close to a flight master, inn or portal stands at it
@@ -151,6 +151,11 @@ local function look()
 	if leftoverOwed or (live and pending and not unguided) then
 		lookOwed = true
 		setYielding(true)
+		return
+	end
+	if not ns.Get("nav.spfYield") then
+		lookOwed = false
+		setYielding(false)
 		return
 	end
 	if inCombat() then
@@ -575,7 +580,10 @@ end
 function Handoff:OnSettings()
 	local now = engaged()
 	if wasEngaged == nil then wasEngaged = now end
-	if now == wasEngaged then return end
+	if now == wasEngaged then
+		if not now and worldUp then look() end
+		return
+	end
 	wasEngaged = now
 	if now then
 		sentKey, refusedKey, refused = nil, nil, false

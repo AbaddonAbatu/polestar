@@ -6227,6 +6227,14 @@
    ]
   },
   {
+   "id": "nav.spfYield",
+   "kind": "toggle",
+   "label": "Step aside for Shortest Path Forever journeys",
+   "at": [
+    "Integrations >  > Shortest Path Forever"
+   ]
+  },
+  {
    "id": "pause.resumeOnLeave",
    "kind": "toggle",
    "label": "Auto-resume when leaving a dungeon",
