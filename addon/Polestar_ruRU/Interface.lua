@@ -3054,6 +3054,7 @@ L["The guides window only: its scale and its text size. Right-click resets the s
 -- L["about %s"] = ""
 -- L["about %s (%d of %d priced)"] = ""
 L["Materials"] = "Материалы"
+-- L["Events"] = ""
 
 -- UI/Lookup.lua
 L["Companion"] = "Питомец"
@@ -7031,12 +7032,6 @@ L["Same zone only"] = "Только в той же зоне"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
--- L["{zone} shows your current zone."] = ""
--- L["Whisper when I click Ask"] = ""
--- L["Players here message"] = ""
--- L["Ask whispers this message to a solo player in your zone. For a group it uses the Ask to join message. Turn this off to disable both in Players here."] = ""
--- L["Invite when they reply yes"] = ""
--- L["Off by default. After you click Ask, short replies like 'yes please' or 'inv me' can trigger an invitation. Players can reply in any supported language. A reply like 'no thanks' cancels the request. If the party is full, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."] = ""
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex не установлен: показаны только города и транспортные узлы."
@@ -7228,10 +7223,6 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Динамические за
 -- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
 -- L["Current step: %s"] = ""
 -- L["No one found yet. Players who search for your current quest later show up here."] = ""
--- L["Retry quest search"] = ""
--- L["Selected quest: %s"] = ""
--- L["No quest to group for on your current step. Right-click an open quest in your quest log to find a group for it."] = ""
--- L["The %s channel is unavailable, so Polestar can't search by quest."] = ""
 
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Клавиши и геймпад"
@@ -7244,28 +7235,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
-
--- GroupFinder/Messages.lua
--- L["your zone"] = ""
-
--- GroupFinder/UI/Here.lua
--- L["requested"] = ""
--- L["accepted"] = ""
--- L["declined"] = ""
--- L["waiting for room"] = ""
--- L["Ask"] = ""
--- L["Solo"] = ""
--- L["Search unavailable."] = ""
--- L["Select an open quest to ask or invite."] = ""
--- L["%d found"] = ""
--- L["%d found (partial)"] = ""
--- L["Search incomplete."] = ""
--- L["  ·  needs level %d"] = ""
--- L["Search again (%d s)"] = ""
--- L["Players here"] = ""
--- L["Search the game's Group Finder and /who for players in your zone. Hover over Ask to preview the whisper."] = ""
--- L["Find players in this zone"] = ""
--- L["Players found through the game's Group Finder and /who may be on different quests."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Назад к %s"
