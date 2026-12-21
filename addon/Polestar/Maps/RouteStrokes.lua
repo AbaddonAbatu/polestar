@@ -46,8 +46,8 @@ local LATER_ALPHA = 0.4
 -- Breadcrumbs stop short of each stop's mark: a dot is left out when its rim
 -- would come within STOP_GAP pixels of the mark.
 local STOP_GAP = 2
--- Media/Nav/pin-fill's disc covers 42 of its 64 pixels: a dot's quad is this much wider than the dot.
-local DOT_ART = 64 / 42
+-- Media/UI/disc-{16,32,64} fills its quad: a dot's quad matches its drawn diameter.
+local DOT_ART = 1
 -- Client regions cannot be destroyed: every buffer, and so every painter's pool, is bounded.
 local LIMIT = 4096
 -- A sea crossing with only its two docks bows this share of its length out of the straight line.
@@ -583,8 +583,15 @@ function Strokes.Map(buffer, paths, view)
 			if p == 1 and view.from then
 				first, pc, px, py = view.fromIndex, view.fromC, position(view.fromC, view.fromX, view.fromY)
 				if mode == "line" and px and tailOn then
-					Tail(path, first, px, py, mapPoint, width * scale, height * scale, Line, color)
+					Tail(path, view.tailIndex or first, px, py, mapPoint, width * scale, height * scale, Line, color)
 					fade, walked, jointX = strength, 0, nil
+				end
+				if view.leadX and view.leadY and px then
+					local lx, ly = position(view.fromC, view.leadX, view.leadY)
+					if lx then
+						Line(px, py, lx, ly, color, mode)
+						px, py = lx, ly
+					end
 				end
 			end
 			if bows(path) then
@@ -760,7 +767,7 @@ function Strokes.Minimap(buffer, paths, view)
 					first, pc = view.fromIndex, view.fromC
 					if pc == c then px, py = Project(view.fromX, view.fromY, x, y, radius, cosine, sine) end
 					if mode == "line" and px and tailOn then
-						Tail(path, first, px, py, minimapPoint, mmHalf * scale, mmHalf * scale, MinimapSegment, color)
+						Tail(path, view.tailIndex or first, px, py, minimapPoint, mmHalf * scale, mmHalf * scale, MinimapSegment, color)
 						fade, walked, jointX = strength, 0, nil
 					end
 				elseif pc == c then
@@ -769,7 +776,13 @@ function Strokes.Minimap(buffer, paths, view)
 				if mode == "dots" then
 					-- Counted back from the walk's end, flowing by the phase.
 					local left, ax, ay = 0, nil, nil
-					if p == 1 and view.from and pc == c then ax, ay = view.fromX, view.fromY end
+					if p == 1 and view.from and pc == c then
+						ax, ay = view.fromX, view.fromY
+						if view.leadX and view.leadY then
+							left = left + sqrt((view.leadX - ax) ^ 2 + (view.leadY - ay) ^ 2)
+							ax, ay = view.leadX, view.leadY
+						end
+					end
 					for i = ax and first or first - 1, path.n do
 						if i >= 1 and cs[i] == c then
 							if ax then left = left + sqrt((xs[i] - ax) ^ 2 + (ys[i] - ay) ^ 2) end
@@ -777,6 +790,11 @@ function Strokes.Minimap(buffer, paths, view)
 						end
 					end
 					walked = (-(left * mmHalf / radius * scale) - (view.phase or 0) * spacing) % spacing
+				end
+				if p == 1 and view.from and view.leadX and view.leadY and pc == c and px then
+					local lx, ly = Project(view.leadX, view.leadY, x, y, radius, cosine, sine)
+					MinimapSegment(px, py, lx, ly, color, mode)
+					px, py = lx, ly
 				end
 				-- The line's pieces at least LINE_MIN long, as on the world map.
 				local merges, n = mode == "line" or mode == "guess", path.n

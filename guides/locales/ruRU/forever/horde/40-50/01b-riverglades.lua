@@ -98,6 +98,10 @@ return {
 	-- {area:16743} Rog'mar · {npc:263315} Ombassa · {npc:263380} Ghostmaw · {npc:257079} Cavalry Scout Alturin
 	["The Wildplains lions roam the plains south-east of {area:16743}. Stay along this eastern loop away from {npc:263315} (41, elite) around 59.6,53.2, {npc:263380} along the river, and {npc:257079} to the north-west."] = "",
 
+	-- Step 18: Ombassa
+	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
+
 	-- Step 20: Neza Bloodsnout's elites
 	-- {npc:258031} Neza Bloodsnout
 	["{npc:258031}'s elites"] = "Элита: {npc:258031}",
@@ -128,8 +132,8 @@ return {
 	["East to {area:16735}, the Alliance farm by the river: the farmhands work the fields and the feed satchels lie by the barns. {area:16744}, the Alliance outpost on the road, has guards: pass south of it.\nCareful: {npc:263380}, an elite (level 42), hunts along the river by the farm: keep an eye on the riverbank."] = "На восток, в место {area:16735}, ферму Альянса у реки: батраки работают в полях, мешки с кормом лежат у амбаров. В месте {area:16744}, заставе Альянса на дороге, есть стража: обойдите ее с юга.\nОсторожно: {npc:263380}, элита (42-й уровень), охотится вдоль реки у фермы: следите за берегом.",
 
 	-- Step 27: Rog'mar
-	-- {area:16743} Rog'mar · {npc:263190} Tan'jani · {npc:256418} Krom'rosh · {npc:256655} Gorg · {npc:256657} Kreza Darkthorn · {npc:258031} Neza Bloodsnout
-	["Back to {area:16743}, where your Hearthstone is set: {npc:263190} on the fort's west side first, then {npc:256418}, {npc:256655} by the cook fire, {npc:256657} and {npc:258031} on your way east through the fort."] = "Вернитесь в место {area:16743}, где привязан ваш Камень возвращения: сначала {npc:263190} в западной части форта, затем {npc:256418}, {npc:256655} у костра, {npc:256657} и {npc:258031} по пути на восток через форт.",
+	-- {area:16743} Rog'mar · {area:117} Grom'gol Base Camp · {zone:1444} Feralas · {npc:263190} Tan'jani · {npc:256418} Krom'rosh · {npc:256655} Gorg · {npc:256657} Kreza Darkthorn · {npc:258031} Neza Bloodsnout
+	["Ride back to {area:16743} (keep your Hearthstone at {area:117} for the {zone:1444} guide): {npc:263190} on the fort's west side first, then {npc:256418}, {npc:256655} by the cook fire, {npc:256657} and {npc:258031} on your way east through the fort."] = "",
 	-- {npc:263190} Tan'jani · {quest:95033} On the Other Side · {npc:8115} Witch Doctor Uzer'i · {area:1099} Camp Mojache · {zone:1444} Feralas
 	-- was: ["{npc:263190}: {quest:95033}, for {npc:8115} at {area:1099} in the {zone:1444} guide"] = "{npc:263190}: {quest:95033}, для NPC {npc:8115} ({area:1099}) в гайде по зоне {zone:1444}"
 	["{npc:263190}: {quest:95033} (min level 40), for {npc:8115} at {area:1099} in the {zone:1444} guide"] = "",
@@ -391,9 +395,10 @@ return {
 	-- Step 82: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "Гнилогрибы",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	-- was: ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "На запад от северного корабля, вверх по гребню: гнилогрибы растут среди камней, рядом с лагерем огров из Сумеречного Молота. Взрослые бледноклыки на гребне тоже дают внутренности."
-	["West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "",
+	["West from the pirates' camp, up the ridge: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 83: Finish the Beast Entrails
 	-- {item:268632} Beast Entrails
@@ -445,14 +450,13 @@ return {
 
 	-- Step 92: Rog'mar
 	-- {area:16743} Rog'mar · {area:16726} Bolder'ok · {npc:256418} Krom'rosh · {npc:255829} Clugfist · {npc:258570} Da'grosh
-	-- was: ["Back to {area:16743} from the port, where your Hearthstone is set. {npc:256418} in the middle of the fort: {npc:255829}'s word sends him looking for {npc:258570}, his warrior in the west."] = "Из порта обратно в {area:16743}, где привязан ваш Камень возвращения. {npc:256418} в центре форта: по слову персонажа {npc:255829} он отправит вас искать персонажа {npc:258570}, своего воина на западе."
-	["Back to {area:16743}: from {area:16726} south-west down the river, or from the port, where your Hearthstone is set. {npc:256418} in the middle of the fort: {npc:255829}'s word sends him looking for {npc:258570}, his warrior in the west."] = "",
+	["Back to {area:16743}: from {area:16726} south-west down the river, or west from the port. {npc:256418} in the middle of the fort: {npc:255829}'s word sends him looking for {npc:258570}, his warrior in the west."] = "",
 	-- {quest:94744} The Wayward Warrior · {npc:258570} Da'grosh · {area:16723} Sunnyglade
 	["{quest:94744}: for {npc:258570}, west of {area:16723}"] = "{quest:94744}: для персонажа {npc:258570}, к западу от {area:16723}",
 
 	-- Step 94: Fly to Kargath
 	-- {npc:258570} Da'grosh · {npc:256899} Chogg'Zac · {zone:2548} Riverglades · {area:16743} Rog'mar · {npc:255993} Grakna · {area:340} Kargath · {area:3} Badlands
-	["The rest of this guide is {npc:258570}'s camp in the west, which waits on {npc:256899}: without him the {zone:2548} end here. Back to {area:16743} from the port, where your Hearthstone is set: {npc:255993}, the wind rider master in the middle of the fort, flies to {area:340} in the {area:3}, where the next guide starts."] = "",
+	["The rest of this guide is {npc:258570}'s camp in the west, which waits on {npc:256899}: without him the {zone:2548} end here. Ride back to {area:16743} from the port: {npc:255993}, the wind rider master in the middle of the fort, flies to {area:340} in the {area:3}, where the next guide starts."] = "",
 
 	-- Step 95: Da'grosh
 	-- {area:16743} Rog'mar · {area:16723} Sunnyglade · {area:16685} Twilight's Shroud · {npc:258570} Da'grosh · {npc:256418} Krom'rosh
@@ -522,6 +526,7 @@ return {
 	-- ["Back to the port, from the north pier west through the docks."] = "Возвращайтесь в порт: от северного пирса на запад через доки.",
 	-- ["Back to the port."] = "Возвращайтесь в порт.",
 	-- ["Back to {area:16743} from the port, where your Hearthstone is set. {npc:256418} in the middle of the fort: {npc:255829}'s word sends him looking for {npc:258570}, his warrior in the west."] = "Из порта обратно в {area:16743}, где привязан ваш Камень возвращения. {npc:256418} в центре форта: по слову персонажа {npc:255829} он отправит вас искать персонажа {npc:258570}, своего воина на западе.",
+	-- ["Back to {area:16743}, where your Hearthstone is set: {npc:263190} on the fort's west side first, then {npc:256418}, {npc:256655} by the cook fire, {npc:256657} and {npc:258031} on your way east through the fort."] = "Вернитесь в место {area:16743}, где привязан ваш Камень возвращения: сначала {npc:263190} в западной части форта, затем {npc:256418}, {npc:256655} у костра, {npc:256657} и {npc:258031} по пути на восток через форт.",
 	-- ["Careful: {npc:256899}, the two-headed ogre at the western edge of {area:16723}, is an elite (level 41): grouping up is advised under 43. Clear the cultists around him first and come in with full health and mana: recorded players of 42-43 killed him alone. {npc:255829}'s quests in {area:16726} wait on this one: skip him and {quest:95420}, the {area:16726} quests and {npc:258570}'s camp in the west go with him (about 21,000 XP); the guide then leaves them out."] = "Осторожно: {npc:256899}, двухголовый огр на западной окраине места {area:16723}, – элита (41-й уровень): до 43-го уровня советуем собрать группу. Сначала зачистите культистов вокруг него и вступайте в бой с полным здоровьем и маной: игроки 42-43-го уровня убивали его в одиночку. От него зависят задания NPC {npc:255829} ({area:16726}): если пропустите его, вместе с ним отпадут {quest:95420}, задания в месте {area:16726} и лагерь NPC {npc:258570} на западе (около 21 000 опыта); гайд их тогда пропустит.",
 	-- ["Down to the port."] = "Спускайтесь в порт.",
 	-- ["East along the cliffs to the far end of the pirates' camp: {npc:260390} waits by the water, {npc:260391} beside him."] = "На восток вдоль утесов к дальнему краю лагеря пиратов: {npc:260390} ждет у воды, рядом – {npc:260391}.",

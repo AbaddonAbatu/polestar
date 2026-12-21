@@ -245,19 +245,17 @@ local CURATED = {
 		class_shaman = "class", class_mage = "class", class_warlock = "class",
 		forever = "game", blizzard = "game", classic = "game",
 	},
+	legacy = {
+		"polestar", "halo", "hearth",
+		"vellum", "lumen", "beacon", "aurora", "hairline",
+		"umbra", "waymark", "lanterns", "sheen", "atlas",
+	},
 	upgrade = {
-		polestar = "celestial",
-		halo = "halo_craft",
-		hearth = "folio",
 		forever_craft = "forever",
 		blizzard_craft = "blizzard",
 		classic_craft = "classic",
 	},
-	retired = {
-		vellum = true, lumen = true, beacon = true, aurora = true, hairline = true,
-		umbra = true, waymark = true, lanterns = true, sheen = true, atlas = true,
-		forever_craft = true, blizzard_craft = true, classic_craft = true,
-	},
+	retired = {},
 }
 Theme.SKIN_UPGRADE = CURATED.upgrade
 -- Skins hidden from the picker while their issues are fixed. A saved value
@@ -561,6 +559,12 @@ local function classColor(file)
 		if not UnitClass then return nil end
 		local _
 		_, file = UnitClass("player")
+		local C = ns.Compat
+		if C and C.Readable then
+			file = C.Readable(file)
+		elseif issecretvalue and issecretvalue(file) then
+			file = nil
+		end
 		if not file then return nil end
 	end
 	local c = C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(file)
@@ -743,43 +747,55 @@ end
 
 
 -- The skin choices for the options: curated looks in order (Polestar looks,
--- then Game looks), followed by any remaining built-ins not superseded by an
--- upgraded skin addon, and then any third-party community skins.
+-- Class looks, then Game looks), followed by the older Polestar looks
+-- ("legacy") and any third-party community skins. When Polestar_Skins is not
+-- loaded, the built-in looks stay in the primary order.
 -- -> { { value, text, addon?, desc?, author?, group? } }
 function Theme.SkinChoices()
 	if Theme.LoadInstalledSkins then Theme.LoadInstalledSkins() end
 	local out, added = {}, {}
-	local function addChoice(id)
+	local function addChoice(id, groupOverride)
 		if added[id] then return end
 		local s = SKINS[id]
 		if not (s and (Theme._testShowHidden or not HIDDEN_SKINS[id])) then return end
 		added[id] = true
 		local own = s.builtin or s.addon == "Polestar"
+		local grp = groupOverride or (own and CURATED.group[id]) or nil
 		if s.builtin then
-			out[#out + 1] = { value = id, text = s.label(), group = CURATED.group[id] }
+			out[#out + 1] = { value = id, text = s.label(), group = grp }
 		else
 			out[#out + 1] = {
 				value = id, text = s.name, addon = s.addon,
-				desc = s.desc, author = s.author, group = own and CURATED.group[id] or nil,
+				desc = s.desc, author = s.author, group = grp,
 			}
 		end
 	end
+	local hasCurated = false
 	for _, id in ipairs(CURATED.order) do
 		if CURATED.group[id] ~= "game" then
 			local s = SKINS[id]
-			if s and (s.builtin or s.addon == "Polestar") then addChoice(id) end
+			if s and (s.builtin or s.addon == "Polestar") then
+				hasCurated = true
+				addChoice(id)
+			end
 		end
 	end
-	for _, id in ipairs(Theme.SKIN_ORDER) do
-		local s = SKINS[id]
-		if s and s.builtin and not GAME_SKINS[id] then
-			local up = CURATED.upgrade[id]
-			local superseded = up and SKINS[up] and not FAILED[up] and not Theme._testShowHidden
-			if not superseded then addChoice(id) end
+	if not hasCurated then
+		for _, id in ipairs(Theme.SKIN_ORDER) do
+			local s = SKINS[id]
+			if s and s.builtin and not GAME_SKINS[id] then
+				addChoice(id)
+			end
 		end
 	end
 	for _, id in ipairs(CURATED.order) do
 		if CURATED.group[id] == "game" then addChoice(id) end
+	end
+	for _, id in ipairs(CURATED.legacy) do
+		local s = SKINS[id]
+		if s and ((hasCurated and s.builtin) or s.addon == "Polestar") then
+			addChoice(id, "legacy")
+		end
 	end
 	for _, id in ipairs(Theme.SKIN_ORDER) do
 		local up = CURATED.upgrade[id]
@@ -879,6 +895,11 @@ local function readContext()
 	CTX.faction = C.GetPlayerFaction and C.GetPlayerFaction() or nil
 	if UnitClass then
 		local _, class = UnitClass("player")
+		if C.Readable then
+			class = C.Readable(class)
+		elseif issecretvalue and issecretvalue(class) then
+			class = nil
+		end
 		CTX.class = class
 	end
 	local zone = C.GetUnitZone and C.GetUnitZone("player") or nil
@@ -1432,6 +1453,28 @@ function Theme.Media(name)
 	return MEDIA .. "UI\\" .. name
 end
 
+-- True during Feast of Winter Veil (Dec 15 through Jan 2), using the client's
+-- local calendar date. Cached once per session; tests may pass a `{ month, day }`
+-- table or set Theme._winterVeil.
+do
+	local cached
+	local function inWindow(t)
+		return type(t) == "table" and ((t.month == 12 and t.day >= 15) or (t.month == 1 and t.day <= 2)) or false
+	end
+	function Theme.WinterVeil(now)
+		if now ~= nil then return inWindow(now) end
+		if Theme._winterVeil ~= nil then return Theme._winterVeil and true or false end
+		if cached ~= nil then return cached end
+		local fn = date or (os and os.date)
+		if not fn then
+			cached = false
+			return false
+		end
+		cached = inWindow(fn("*t"))
+		return cached
+	end
+end
+
 -- Physical pixels per unit of a region's coordinate space (the screen's
 -- height in pixels over UIParent's in units, times the region's own scale
 -- over UIParent's). -> a number (1 where the client can't say)
@@ -1959,14 +2002,43 @@ local Dot = {
 	SIDES = { "TextLeft", "TextRight" },
 	-- Theme.Font's strings drawn in a face without it (Dot.undo).
 	less = setmetatable({}, { __mode = "k" }),
+	-- Turkish fallback for game tooltips (client FRIZQT__ lacks ğ, Ğ, ı, İ, ş, Ş).
+	TURKISH = MEDIA .. "Fonts\\FiraSans-Regular.ttf",
+	TR_FACES = {},
+	saved = setmetatable({}, { __mode = "k" }),
+	tipLines = setmetatable({}, { __mode = "k" }),
+	hooked = setmetatable({}, { __mode = "k" }),
 }
 for _, file in ipairs({
 	"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
 	"firasans-regular.ttf", "firasans-medium.ttf", "firasans-semibold.ttf",
 	"opensans-regular.ttf", "opensans-bold.ttf",
 	"barlowsemicondensed-light.ttf", "barlowsemicondensed-regular.ttf", "barlowsemicondensed-medium.ttf",
+}) do
+	Dot.FACES[file] = true
+	Dot.TR_FACES[file] = true
+end
+for _, file in ipairs({
 	"frizqt__.ttf", "arkai_t.ttf", "arkai_c.ttf", "arhei.ttf", "2002.ttf",
 }) do Dot.FACES[file] = true end
+function Dot.hasTurkish(text)
+	return type(text) == "string" and (text:find("\196[\158\159\176\177]") ~= nil or text:find("\197[\158\159]") ~= nil)
+end
+function Dot.trSafeFace(face)
+	local file = type(face) == "string" and face:match("([^\\/]+)$")
+	return file and Dot.TR_FACES[file:lower()] or false
+end
+function Dot.restoreTip(tip)
+	local lines = Dot.tipLines[tip]
+	if not lines then return end
+	for fs in pairs(lines) do
+		local orig = Dot.saved[fs]
+		if orig and fs.SetFont then
+			fs:SetFont(orig[1], orig[2], orig[3])
+			Dot.saved[fs] = nil
+		end
+	end
+end
 Theme.DOT_FACES = Dot.FACES
 
 -- Whether the font file `face` (a path; nil: the face Polestar's text is
@@ -2001,19 +2073,44 @@ end
 
 -- The game tooltip's lines (or another tooltip of the game's kind) as their
 -- face draws them (Theme.DotText): Polestar's tooltips take it before they
--- show. The game's tooltip font on a Russian client has no "·".
+-- show. The game's tooltip font on a Russian client has no "·", and the
+-- Latin client font has no Turkish ğ/Ğ/ı/İ/ş/Ş (#6542).
 function Theme.TipDots(tip)
 	local name = tip and tip.NumLines and tip.GetName and tip:GetName()
 	if not name then return end
+	if tip.HookScript and not Dot.hooked[tip] then
+		Dot.hooked[tip] = true
+		tip:HookScript("OnTooltipCleared", function(self) Dot.restoreTip(self) end)
+		tip:HookScript("OnHide", function(self) Dot.restoreTip(self) end)
+	end
 	local n = tip:NumLines()
 	if type(n) ~= "number" then return end
 	for i = 1, n do
 		for _, side in ipairs(Dot.SIDES) do
 			local fs = _G[name .. side .. i]
 			local text = fs and fs.GetText and fs:GetText()
-			if text and text:find(Dot.CHAR, 1, true) and fs.GetFont then
-				local shown = Theme.DotText(text, (fs:GetFont()))
-				if shown ~= text then fs:SetText(shown) end
+			if text then
+				local face = fs.GetFont and (fs:GetFont()) or nil
+				if fs.SetFont and Dot.hasTurkish(text) and not Theme.ScriptFont(text) and not Dot.trSafeFace(face) then
+					local curFace, size, flags = fs:GetFont()
+					if not Dot.saved[fs] and curFace then
+						Dot.saved[fs] = { curFace, size or 12, flags or "" }
+						local list = Dot.tipLines[tip]
+						if not list then list = setmetatable({}, { __mode = "k" }); Dot.tipLines[tip] = list end
+						list[fs] = true
+					end
+					fs:SetFont(Dot.TURKISH, size or 12, flags or "")
+					face = Dot.TURKISH
+				elseif Dot.saved[fs] and fs.SetFont then
+					local orig = Dot.saved[fs]
+					fs:SetFont(orig[1], orig[2], orig[3])
+					Dot.saved[fs] = nil
+					face = orig[1]
+				end
+				if text:find(Dot.CHAR, 1, true) and face then
+					local shown = Theme.DotText(text, face)
+					if shown ~= text then fs:SetText(shown) end
+				end
 			end
 		end
 	end
@@ -2056,6 +2153,8 @@ local function textAgain(fs)
 	end
 end
 
+local fonted = setmetatable({}, { __mode = "k" }) -- fontString -> role
+
 -- A face shipped in an addon's folder (Polestar's own, a skin's, EllesmereUI's)
 -- may not be loaded yet where the first string takes it, at the first login
 -- of a session: the text set in it stays blank until it is set again (#4560).
@@ -2066,71 +2165,252 @@ end
 -- would run its search.
 -- Behind the loading screen of a login or reload that frame is not always
 -- enough: the faces load while it shows, and at a first login most of the
--- guide window's text stayed blank until a tab switch set it again (#5293).
--- So every string that takes an addon's face before the loading screen goes
--- (LOADING_SCREEN_DISABLED, the first after the addon loads) is set again
--- once it has gone: a frame later, and once more Fonts.SETTLE seconds on.
-Fonts.ready = {} -- addon font file -> true: its first frame has passed
-Fonts.waiting = {} -- addon font file -> true: strings wait for it
-Fonts.strings = setmetatable({}, { __mode = "k" }) -- fontString -> true: its text to set again
+-- guide window's text stayed blank until a tab switch set it again (#5293,
+-- #6380). So no addon face is marked ready while the loading screen is up,
+-- and once it has gone (LOADING_SCREEN_DISABLED, the first after the addon
+-- loads) every early string and every visible FontString in an addon face is
+-- set again: a frame later, Fonts.SETTLE seconds on, and once more at
+-- Fonts.SETTLE_FINAL (in case the first frame after login hitched past
+-- Fonts.SETTLE).
+Fonts.WEAK_K = { __mode = "k" }
+Fonts.ready = {} -- path -> size -> flags -> true: a visible string has drawn in that face after loading
+Fonts.strings = setmetatable({}, Fonts.WEAK_K) -- fontString -> { path, size, flags } (reused face descriptor)
+Fonts.stringsBuf = setmetatable({}, Fonts.WEAK_K)
+Fonts.faces = {} -- path -> size -> flags -> descriptor table (zero per-call string/table alloc once cached)
 Fonts.queued = false
 Fonts.loading = true -- the loading screen the addon loaded behind has not gone yet
-Fonts.early = setmetatable({}, { __mode = "k" }) -- fontString -> true: took an addon face behind it
+Fonts.early = setmetatable({}, Fonts.WEAK_K) -- fontString -> true: took an addon face behind it
 Fonts.SETTLE = 1
+Fonts.SETTLE_FINAL = 3
+Fonts.WINDOW_SETTLE = 0.25
+Fonts.retextFrames = setmetatable({}, Fonts.WEAK_K)
+Fonts.retextBuf = setmetatable({}, Fonts.WEAK_K)
+Fonts.settleFrames = setmetatable({}, Fonts.WEAK_K)
+Fonts.settleBuf = setmetatable({}, Fonts.WEAK_K)
+Fonts.retextHooked = setmetatable({}, Fonts.WEAK_K)
+Fonts.retextShown = setmetatable({}, Fonts.WEAK_K)
+Fonts.retextSettled = setmetatable({}, Fonts.WEAK_K)
+Fonts.retextQueued = false
+Fonts.settleQueued = false
+Fonts.gen = 0
+function Fonts.faceReady(path, size, flags)
+	local byPath = Fonts.ready[path]
+	local bySize = byPath and byPath[size or false]
+	return bySize and bySize[flags or ""] or false
+end
+function Fonts.markFaceReady(face)
+	if type(face) ~= "table" then return end
+	local path, size, flags = face[1], face[2], face[3]
+	local byPath = Fonts.ready[path]
+	if not byPath then byPath = {}; Fonts.ready[path] = byPath end
+	local bySize = byPath[size]
+	if not bySize then bySize = {}; byPath[size] = bySize end
+	bySize[flags] = true
+end
+function Fonts.faceDesc(path, size, flags)
+	local sz, fl = size or false, flags or ""
+	local byPath = Fonts.faces[path]
+	if not byPath then byPath = {}; Fonts.faces[path] = byPath end
+	local bySize = byPath[sz]
+	if not bySize then bySize = {}; byPath[sz] = bySize end
+	local d = bySize[fl]
+	if not d then d = { path, sz, fl }; bySize[fl] = d end
+	return d
+end
 function Fonts.again()
 	Fonts.queued = false
-	for path in pairs(Fonts.waiting) do
-		Fonts.ready[path] = true
-		Fonts.waiting[path] = nil
-	end
 	local waiting = Fonts.strings
-	Fonts.strings = setmetatable({}, { __mode = "k" })
-	for fs in pairs(waiting) do
-		if fs.GetObjectType and fs:GetObjectType() == "FontString" then textAgain(fs) end
+	Fonts.strings, Fonts.stringsBuf = Fonts.stringsBuf, waiting
+	for fs, face in pairs(waiting) do
+		waiting[fs] = nil
+		if fs.GetObjectType and fs:GetObjectType() == "FontString" then
+			local visible = not fs.IsVisible or fs:IsVisible()
+			local text = fs.GetText and fs:GetText()
+			if visible and text and text ~= "" then
+				textAgain(fs)
+				if not Fonts.loading then Fonts.markFaceReady(face) end
+			elseif Fonts.loading then
+				Fonts.early[fs] = true
+			end
+		end
 	end
 end
-function Fonts.later(fs, path)
+function Fonts.later(fs, path, size, flags)
 	if type(path) ~= "string" or not path:find("^Interface\\AddOns\\") then return end
 	if Fonts.loading then Fonts.early[fs] = true end
-	if Fonts.ready[path] then return end
+	if Fonts.faceReady(path, size, flags) then return end
 	if not Fonts.queued then
 		if not (C_Timer and C_Timer.After) then return end
 		Fonts.queued = true
 		ns.After(0, Fonts.again)
 	end
-	Fonts.waiting[path] = true
-	Fonts.strings[fs] = true
+	Fonts.strings[fs] = Fonts.faceDesc(path, size, flags)
 end
--- The strings that took an addon face behind the loading screen, set again.
+-- A window's strings, set again a frame after it shows or changes scale. On a
+-- fresh client start (never after /reload) Forever drew some of a window's
+-- first strings blank, in a font another addon handed over too (the hub's
+-- rail labels, a guide's faction chip, or lazily built windows like What's
+-- New), and kept them blank: setting the same text again changes nothing, so
+-- only new text brought them back. Batched in one next-frame flush (zero
+-- per-call closures, single pass over fonted); every window skinned with
+-- Theme.Skin(frame, "window") watches its Show/Hide transitions automatically
+-- (via hooksecurefunc so a later SetScript("OnShow") never drops it) and runs
+-- one post-fade settle pass on its first showing.
+function Fonts.retextRegion(r)
+	if not (fonted[r] and r.GetObjectType and r:GetObjectType() == "FontString") then return end
+	if r.IsVisible and not r:IsVisible() then return end
+	local text = r.GetText and r:GetText()
+	if not (text and text ~= "") then return end
+	local face = Fonts.strings[r]
+	if face then
+		Fonts.strings[r] = nil
+		if not Fonts.loading then Fonts.markFaceReady(face) end
+	end
+	textAgain(r)
+end
+function Fonts.retextRegions(...)
+	for i = 1, select("#", ...) do
+		local r = select(i, ...)
+		if r then Fonts.retextRegion(r) end
+	end
+end
+function Fonts.retextChildren(...)
+	for i = 1, select("#", ...) do
+		local c = select(i, ...)
+		if c then Fonts.retextTree(c) end
+	end
+end
+function Fonts.retextTree(obj)
+	if type(obj) ~= "table" or (obj.IsVisible and not obj:IsVisible()) then return end
+	if obj.GetRegions then Fonts.retextRegions(obj:GetRegions()) end
+	if obj.GetChildren then Fonts.retextChildren(obj:GetChildren()) end
+end
+function Fonts.retextFlush()
+	Fonts.retextQueued = false
+	local targets = Fonts.retextFrames
+	Fonts.retextFrames, Fonts.retextBuf = Fonts.retextBuf, targets
+	local fallback
+	for frame in pairs(targets) do
+		if frame.IsVisible and not frame:IsVisible() then
+			targets[frame] = nil
+		elseif frame.GetRegions or frame.GetChildren then
+			targets[frame] = nil
+			Fonts.retextTree(frame)
+		else
+			fallback = true
+		end
+	end
+	if not fallback then return end
+	for fs in pairs(fonted) do
+		if fs.GetObjectType and fs:GetObjectType() == "FontString" and (not fs.IsVisible or fs:IsVisible()) then
+			local p = fs.GetParent and fs:GetParent()
+			while p do
+				if targets[p] then
+					Fonts.retextRegion(fs)
+					break
+				end
+				p = p.GetParent and p:GetParent()
+			end
+		end
+	end
+	for frame in pairs(targets) do targets[frame] = nil end
+end
+function Fonts.settleFlush()
+	Fonts.settleQueued = false
+	local targets = Fonts.settleFrames
+	Fonts.settleFrames, Fonts.settleBuf = Fonts.settleBuf, targets
+	for frame in pairs(targets) do
+		targets[frame] = nil
+		if frame.IsVisible and frame:IsVisible() then Theme.RetextLater(frame) end
+	end
+end
+function Theme.RetextLater(frame)
+	if type(frame) ~= "table" or not (C_Timer and C_Timer.After) then return end
+	Fonts.retextFrames[frame] = true
+	if not Fonts.retextQueued then
+		Fonts.retextQueued = true
+		ns.After(0, Fonts.retextFlush)
+	end
+end
+function Theme.RetextOnce(frame)
+	if type(frame) ~= "table" then return end
+	if Fonts.retextSettled[frame] == Fonts.gen and next(Fonts.strings) == nil then return end
+	Fonts.retextSettled[frame] = Fonts.gen
+	Theme.RetextLater(frame)
+end
+function Fonts.onWindowShow(self)
+	if Fonts.retextShown[self] then return end
+	Fonts.retextShown[self] = true
+	if Fonts.retextSettled[self] == Fonts.gen and next(Fonts.strings) == nil then return end
+	Theme.RetextLater(self)
+	if Fonts.retextSettled[self] ~= Fonts.gen and C_Timer and C_Timer.After then
+		Fonts.retextSettled[self] = Fonts.gen
+		Fonts.settleFrames[self] = true
+		if not Fonts.settleQueued then
+			Fonts.settleQueued = true
+			ns.After(Fonts.WINDOW_SETTLE, Fonts.settleFlush)
+		end
+	end
+end
+function Fonts.onWindowHide(self)
+	Fonts.retextShown[self] = nil
+end
+function Fonts.watchWindow(frame)
+	if Fonts.retextHooked[frame] or not (hooksecurefunc and frame.Show) then return end
+	Fonts.retextHooked[frame] = true
+	if frame.IsShown and frame:IsShown() then
+		Fonts.retextShown[frame] = true
+		Fonts.retextSettled[frame] = Fonts.gen
+		Theme.RetextLater(frame)
+	end
+	hooksecurefunc(frame, "Show", Fonts.onWindowShow)
+	if frame.Hide then hooksecurefunc(frame, "Hide", Fonts.onWindowHide) end
+end
+-- The strings that took an addon face behind the loading screen, plus every
+-- visible Theme.Font string in an addon face (deferred hidden windows shown
+-- after loading, or rows built on first render), set again once each.
 function Fonts.afterLoading()
-	for fs in pairs(Fonts.early) do
+	local early = Fonts.early
+	for fs in pairs(early) do
 		if fs.GetObjectType and fs:GetObjectType() == "FontString" then textAgain(fs) end
 	end
+	for fs in pairs(fonted) do
+		if not early[fs] and fs.GetObjectType and fs:GetObjectType() == "FontString"
+			and (not fs.IsVisible or fs:IsVisible()) and fs.GetFont then
+			local path = fs:GetFont()
+			if type(path) == "string" and path:find("^Interface\\AddOns\\") then textAgain(fs) end
+		end
+	end
+end
+function Fonts.finishLoading()
+	Fonts.afterLoading()
+	for fs in pairs(Fonts.early) do Fonts.early[fs] = nil end
 end
 function Fonts.loaded()
 	if not Fonts.loading then return end
 	Fonts.loading = false
+	Fonts.gen = Fonts.gen + 1
 	if not (C_Timer and C_Timer.After) then return end
 	ns.After(0, Fonts.afterLoading)
-	ns.After(Fonts.SETTLE, function()
-		Fonts.afterLoading()
-		Fonts.early = setmetatable({}, { __mode = "k" })
-	end)
+	ns.After(Fonts.SETTLE, Fonts.afterLoading)
+	ns.After(Fonts.SETTLE_FINAL, Fonts.finishLoading)
 end
 if ns.RegisterEvent then ns.RegisterEvent("LOADING_SCREEN_DISABLED", Fonts.loaded) end
 
 -- Keep a widget's typography when the face already matches (e.g. a colour
 -- refresh or a reused map pin). A missing font may return false or raise.
 -- -> true when the string took a new font
-function Theme.SetFace(fs, path, size, flags)
+function Theme.SetFace(fs, path, size, flags, force)
 	Theme.OwnFont(fs)
-	local current, height, outline = fs:GetFont()
-	if current == path and height == size and (outline or "") == (flags or "") then return false end
+	if not force then
+		local current, height, outline = fs:GetFont()
+		if current == path and height == size and (outline or "") == (flags or "") then return false end
+	end
 	local fallback = gameFont()
 	if path ~= fallback then
 		local ok, loaded = pcall(fs.SetFont, fs, path, size, flags)
 		if ok and loaded then
-			Fonts.later(fs, path)
+			Fonts.later(fs, path, size, flags)
 			return true
 		end
 	end
@@ -2138,7 +2418,6 @@ function Theme.SetFace(fs, path, size, flags)
 	return true
 end
 
-local fonted = setmetatable({}, { __mode = "k" }) -- fontString -> role
 local outlined = setmetatable({}, { __mode = "k" }) -- fontString -> true | "thick"
 local scaled = setmetatable({}, { __mode = "k" }) -- fontString -> its own size against its role's
 local flat = setmetatable({}, { __mode = "k" }) -- fontString -> true: no drop shadow
@@ -2263,7 +2542,7 @@ function Dot.undo(fs)
 	if type(text) == "string" and text:find(Dot.CHAR, 1, true) then fs:SetText((text:gsub(Dot.CHAR, "-"))) end
 end
 
-local function paintFont(fs, role)
+local function paintFont(fs, role, force)
 	local scope = Fonts.scopeOf(fs)
 	local path, size, flags
 	if scope then path, size, flags = Theme.FontSpec(role, Theme.TextScale(scope)) else path, size, flags = fontSpec(role) end
@@ -2277,12 +2556,13 @@ local function paintFont(fs, role)
 	-- EllesmereUI's brings its OUTLINE, and black round dark glyphs on a
 	-- bright accent smears them (#521). MONOCHROME and the like stay.
 	if flat[fs] and flags then flags = flags:gsub("THICKOUTLINE", ""):gsub("OUTLINE", ""):gsub("^,+", ""):gsub(",+$", ""):gsub(",,+", ",") end
-	local changed = Theme.SetFace(fs, path, size, flags)
+	local changed = Theme.SetFace(fs, path, size, flags, force)
 	paintShadow(fs)
 	Dot.less[fs] = (not (fs.GetObjectType and fs:GetObjectType() == "EditBox") and not Theme.HasDot(path)) or nil
 	-- Its text again only after a new font (the string it drew stays as it was otherwise).
 	if changed then textAgain(fs) end
 	Dot.undo(fs)
+	if Fonts.clearStale then Fonts.clearStale(fs) end
 end
 
 -- New text in another script than the font drawn (a name in Chinese, #353):
@@ -2296,12 +2576,13 @@ end
 function Theme.Font(fs, role)
 	if type(fs) ~= "table" or not fs.SetFont then return fs end
 	role = ROLES[role] and role or "body"
-	if fonted[fs] == nil and hooksecurefunc and fs.GetText then
+	local fresh = fonted[fs] == nil
+	if fresh and hooksecurefunc and fs.GetText then
 		hooksecurefunc(fs, "SetText", ns.Hook("hook SetText Theme", retext))
 		if fs.SetFormattedText then hooksecurefunc(fs, "SetFormattedText", ns.Hook("hook SetFormattedText Theme", retext)) end
 	end
 	fonted[fs] = role
-	paintFont(fs, role)
+	paintFont(fs, role, fresh)
 	return fs
 end
 
@@ -2832,6 +3113,7 @@ local SKIN_PAINT = {
 			HOUSE_PAINT.checkbox(f)
 			local d = f.psSkin
 			d.box:SetSize(16, 16)
+			if f.psOnWorld then return end
 			fill(d.box):SetVertexColor(Theme.Color("inputBg"))
 			Theme.Border(d.box, Theme.Color("box"))
 		end,
@@ -3089,6 +3371,88 @@ local function kitTintArt(f, o)
 	if d.kitFill and d.bg then each(d.bg, 0) end
 end
 
+-- kit.pillFrame: a skin's guidePill answer from its window frame's art (hooks.guidePill, UI/GuideFramePill.lua).
+-- The rim and the star's badge ring 2 px of opts.metal ({ r, g, b }). Off the Pill bar (info.round false) a pill
+-- 26 px or taller (a thin edge below, as the skins' window rule) wears opts.corner's corners (opts.cornerSize, 12)
+-- and opts.edgeH / opts.edgeV rails (opts.edge thick, 3), slim, on opts.grain tiled at opts.grainAlpha (0.30), in
+-- place of the rim; lit at full strength. -> the hook's answer: true while it draws the frame.
+-- PILL.tc: each corner's texcoords (the art is the top-left corner); PILL.sides: the rails.
+local PILL = { tc = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } },
+	sides = { "top", "bot", "left", "right" } }
+local function kitPillFrame(frame, info, o)
+	local own = skinStore(frame)
+	local set = own.pillFrame
+	info.edge, info.wide = o.metal, true
+	if not info.on or info.badge or info.round or (tonumber(info.height) or 0) < 26 or not o.corner then
+		if set then
+			for _, t in pairs(set) do t:Hide() end
+		end
+		return false
+	end
+	if not set then
+		set = {}
+		for corner, tc in pairs(PILL.tc) do
+			local c = frame:CreateTexture(nil, "BORDER", nil, 6)
+			c:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+			set[corner] = c
+		end
+		for _, side in ipairs(PILL.sides) do set[side] = frame:CreateTexture(nil, "BORDER", nil, 5) end
+		set.bot:SetTexCoord(0, 1, 1, 0)
+		set.right:SetTexCoord(1, 0, 0, 1)
+		local g = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
+		if g.SetHorizTile then g:SetHorizTile(true) end
+		if g.SetVertTile then g:SetVertTile(true) end
+		set.grain = g
+		own.pillFrame = set
+	end
+	local cs, et = o.cornerSize or 12, o.edge or 3
+	local a = info.lit and 1 or 0.7
+	for corner in pairs(PILL.tc) do
+		local c = set[corner]
+		c:SetTexture(o.corner)
+		c:ClearAllPoints()
+		c:SetPoint(corner, frame, corner, 0, 0)
+		c:SetSize(cs, cs)
+		c:SetVertexColor(1, 1, 1, a)
+		c:Show()
+	end
+	set.top:SetTexture(o.edgeH)
+	set.bot:SetTexture(o.edgeH)
+	set.left:SetTexture(o.edgeV)
+	set.right:SetTexture(o.edgeV)
+	set.top:ClearAllPoints()
+	set.top:SetPoint("TOPLEFT", frame, "TOPLEFT", cs, 0)
+	set.top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -cs, 0)
+	set.top:SetHeight(et)
+	set.bot:ClearAllPoints()
+	set.bot:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", cs, 0)
+	set.bot:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -cs, 0)
+	set.bot:SetHeight(et)
+	set.left:ClearAllPoints()
+	set.left:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -cs)
+	set.left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, cs)
+	set.left:SetWidth(et)
+	set.right:ClearAllPoints()
+	set.right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -cs)
+	set.right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, cs)
+	set.right:SetWidth(et)
+	local rails = o.edgeH ~= nil and o.edgeV ~= nil
+	for _, side in ipairs(PILL.sides) do
+		set[side]:SetVertexColor(1, 1, 1, a)
+		set[side]:SetShown(rails)
+	end
+	local g = set.grain
+	if o.grain then
+		g:SetTexture(o.grain, "REPEAT", "REPEAT")
+		g:ClearAllPoints()
+		g:SetPoint("TOPLEFT", frame, "TOPLEFT", et, -et)
+		g:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -et, et)
+		g:SetVertexColor(1, 1, 1, (o.grainAlpha or 0.30) * math.min(1, Theme.GroundAlpha()))
+	end
+	g:SetShown(o.grain ~= nil)
+	return true
+end
+
 local KIT = {
 	fill = fill, hoverWash = hoverWash, hideBorder = hideBorder, store = skinStore,
 	-- (frame, from, to, layer, sub, orient): from is the top (vertical) or the left ("HORIZONTAL").
@@ -3099,7 +3463,17 @@ local KIT = {
 		hideAll(skinStore(f))
 	end,
 	glow = kitGlow, gameArt = kitGameArt, crossfade = kitCrossfade, tintArt = kitTintArt,
-	color = kitColor,
+	color = kitColor, pillFrame = kitPillFrame,
+	-- kit.progressBar: a layout's thin progress bar (hooks.guideBar's info: track, fill, icon) as the skin's own
+	-- progress: the track in opts.groove ({ r, g, b, a }), the fill opts.fill's art (untinted), the glyph opts.glyph.
+	progressBar = function(info, o)
+		if info.track and o.groove then info.track:SetVertexColor(o.groove[1], o.groove[2], o.groove[3], o.groove[4] or 1) end
+		if info.fill and o.fill then
+			info.fill:SetTexture(o.fill)
+			info.fill:SetVertexColor(1, 1, 1, 1)
+		end
+		if info.icon and o.glyph then info.icon:SetVertexColor(o.glyph[1], o.glyph[2], o.glyph[3], 1) end
+	end,
 }
 Theme.SkinKit = KIT
 
@@ -3241,6 +3615,7 @@ function Theme.Skin(frame, kind)
 	if type(frame) ~= "table" then return frame end
 	kind = kind or "panel"
 	skinned[frame] = kind
+	if kind == "window" then Fonts.watchWindow(frame) end
 	paint(frame, kind)
 	return frame
 end
@@ -3314,82 +3689,184 @@ end
 local livePending, liveFrame, liveRun = false, nil, nil
 local liveChanged -- the palette names the live repaint running changed
 
--- A full refresh paints the skinned frames that show; one hidden by a frame
--- above it (another page of the settings, a closed window), shown itself or
--- not, is painted when that frame next shows (its OnShow), as Widgets' full
--- pass waits with its colours and painters. One hidden itself under frames
--- that show is painted at once: its paint may be what a later Show relies on.
+-- A full refresh paints the skinned frames, bands and font strings that show;
+-- one hidden by a frame above it (another page of the settings, a closed
+-- window), shown itself or not, is painted when that frame next shows (its
+-- OnShow), as Widgets' full pass waits with its colours and painters. One
+-- hidden itself under frames that show (and its own bands and font strings)
+-- is painted at once: its paint may be what a later Show relies on.
 local repaintAll
 do
-	local paintWhenShown
 	local weak = { __mode = "k" }
-	local stale = setmetatable({}, weak) -- hiding frame -> { [skinned frame] = true }
-	local hooked = setmetatable({}, weak)
-	local walked -- while a refresh runs: frame -> its hider (false: none)
-	local function hider(o)
+	-- Grouped in one table to stay well below Lua 5.1's 190 main-chunk local cap.
+	local D = {
+		stale = setmetatable({}, weak), -- hiding frame -> { [skinned frame] = true }
+		staleBand = setmetatable({}, weak), -- hiding frame -> { [band sky] = true }
+		staleFont = setmetatable({}, weak), -- hiding frame -> { [font string] = true }
+		hooked = setmetatable({}, weak),
+		walkMemo = {},
+		fontWalkMemo = {},
+		-- What a waiting object waits on, and its watched parent then (skipped by
+		-- the next refresh while that frame is still hidden and the parent the same).
+		waitOn = setmetatable({}, weak),
+		waitParent = setmetatable({}, weak),
+		waitBand = setmetatable({}, weak),
+		waitBandParent = setmetatable({}, weak),
+		waitFont = setmetatable({}, weak),
+		waitFontParent = setmetatable({}, weak),
+	}
+	local fontWhenShown, paintShownAll
+	function D.hider(o)
 		local up = o.GetParent
 		local p = up and up(o)
 		if not p then return false end
+		local walked = D.walked
 		local r = walked and walked[p]
 		if r == nil then
 			local shown = p.IsShown
 			if shown and not shown(p) then
 				r = p.HookScript and p or true
 			else
-				r = hider(p)
+				r = D.hider(p)
 			end
 			if walked then walked[p] = r end
 		end
 		return r
 	end
-	-- What a waiting frame waits on, and its parent then (skipped by the next
-	-- refresh while that frame is still hidden and the parent the same).
-	local waitOn, waitParent = setmetatable({}, weak), setmetatable({}, weak)
-	local function showStale(h)
-		local set = stale[h]
-		if not set then return end
-		stale[h] = nil
-		for frame in pairs(set) do
-			waitOn[frame] = nil
-			local kind = skinned[frame]
-			if kind then paintWhenShown(frame, kind) end
+	-- FontStrings only defer on hidden tab/page containers or closed top-level
+	-- windows: a hidden sub-widget inside an open window (ClassCard, GuideFrame
+	-- parts) still repaints its fonts at once so GetFont/GetStringHeight stay
+	-- current before Show.
+	function D.fontHider(o)
+		local up = o.GetParent
+		local p = up and up(o)
+		if not p then return false end
+		local walked = D.fontWalked
+		local r = walked and walked[p]
+		if r == nil then
+			local shown = p.IsShown
+			local gp = p.GetParent and p:GetParent()
+			local isContainer = p.psTab ~= nil or p.psIsHost ~= nil or p.psDefer == true
+				or gp == nil or gp == UIParent or gp == _G.PolestarUIParent or gp == WorldMapFrame
+			if isContainer and shown and not shown(p) then
+				r = p.HookScript and p or true
+			else
+				r = D.fontHider(p)
+			end
+			if walked then walked[p] = r end
+		end
+		return r
+	end
+	function Fonts.clearStale(fs)
+		local h = D.waitFont[fs]
+		if h then
+			D.waitFont[fs], D.waitFontParent[fs] = nil, nil
+			local set = D.staleFont[h]
+			if set then set[fs] = nil end
 		end
 	end
-	function paintWhenShown(frame, kind)
-		if not frame.IsShown then return paint(frame, kind) end
-		local h = hider(frame)
-		if not h or h == true then return paint(frame, kind) end
-		local set = stale[h]
+	function D.queue(bucket, wOn, wPar, h, obj, par)
+		local set = bucket[h]
 		if not set then
 			set = setmetatable({}, weak)
-			stale[h] = set
-			if not hooked[h] then
-				hooked[h] = true
-				h:HookScript("OnShow", showStale)
+			bucket[h] = set
+			if not D.hooked[h] then
+				D.hooked[h] = true
+				h:HookScript("OnShow", D.showStale)
 			end
 		end
-		set[frame] = true
-		waitOn[frame], waitParent[frame] = h, frame:GetParent()
+		set[obj] = true
+		wOn[obj], wPar[obj] = h, par
 	end
-	local function paintSkinned()
+	function D.showStaleBody(h)
+		local set = D.stale[h]
+		if set then
+			D.stale[h] = nil
+			for frame in pairs(set) do
+				D.waitOn[frame] = nil
+				local kind = skinned[frame]
+				if kind then D.paintWhenShown(frame, kind) end
+			end
+		end
+		local bset = D.staleBand[h]
+		if bset then
+			D.staleBand[h] = nil
+			for sky in pairs(bset) do
+				D.waitBand[sky] = nil
+				if bands[sky] then D.bandWhenShown(sky) end
+			end
+		end
+		local fset = D.staleFont[h]
+		if fset then
+			D.staleFont[h] = nil
+			for fs in pairs(fset) do
+				D.waitFont[fs] = nil
+				local role = fonted[fs]
+				if role then fontWhenShown(fs, role) end
+			end
+		end
+	end
+	function D.showStale(h)
+		if not (D.stale[h] or D.staleBand[h] or D.staleFont[h]) then return end
+		local ownWalk = not D.walked
+		if ownWalk then D.walked, D.fontWalked = D.walkMemo, D.fontWalkMemo end
+		local ok, err = pcall(D.showStaleBody, h)
+		if ownWalk then
+			D.walked, D.fontWalked = nil, nil
+			for k in pairs(D.walkMemo) do D.walkMemo[k] = nil end
+			for k in pairs(D.fontWalkMemo) do D.fontWalkMemo[k] = nil end
+		end
+		if not ok then error(err, 0) end
+	end
+	function D.paintWhenShown(frame, kind)
+		if not frame.IsShown then return paint(frame, kind) end
+		local h = D.hider(frame)
+		if not h or h == true then return paint(frame, kind) end
+		D.queue(D.stale, D.waitOn, D.waitParent, h, frame, frame:GetParent())
+	end
+	function D.bandWhenShown(sky)
+		if not sky.IsShown then return paintBand(sky) end
+		local h = D.fontHider(sky)
+		if not h or h == true then return paintBand(sky) end
+		D.queue(D.staleBand, D.waitBand, D.waitBandParent, h, sky, sky:GetParent())
+	end
+	function fontWhenShown(fs, role)
+		if not fs.IsShown or (fs.GetObjectType and fs:GetObjectType() == "EditBox") then return paintFont(fs, role) end
+		local h = D.fontHider(fs)
+		if not h or h == true then return paintFont(fs, role) end
+		D.queue(D.staleFont, D.waitFont, D.waitFontParent, h, fs, fs:GetParent())
+	end
+	function paintShownAll(fontsMoved)
+		for sky in pairs(bands) do
+			local h = D.waitBand[sky]
+			if not (h and not h:IsShown() and D.waitBandParent[sky] == sky:GetParent()) then D.bandWhenShown(sky) end
+		end
 		for frame, kind in pairs(skinned) do
-			local h = waitOn[frame]
-			if not (h and not h:IsShown() and waitParent[frame] == frame:GetParent()) then paintWhenShown(frame, kind) end
+			local h = D.waitOn[frame]
+			if not (h and not h:IsShown() and D.waitParent[frame] == frame:GetParent()) then D.paintWhenShown(frame, kind) end
+		end
+		if fontsMoved then
+			Fonts.pass = false
+			local ok2, err2 = pcall(function()
+				for fs, role in pairs(fonted) do
+					local h = D.waitFont[fs]
+					if not (h and not h:IsShown() and D.waitFontParent[fs] == fs:GetParent()) then fontWhenShown(fs, role) end
+				end
+			end)
+			Fonts.pass = nil
+			if not ok2 then error(err2, 0) end
 		end
 	end
 	function repaintAll()
 		switchSkin()
-		for sky in pairs(bands) do paintBand(sky) end
-		walked = {}
-		local ok, err = pcall(paintSkinned)
-		walked = nil
+		local fontsMoved = Fonts.moved()
+		if ns.ThemeInternal then ns.ThemeInternal.fontsMoved = fontsMoved end
+		D.walked, D.fontWalked = D.walkMemo, D.fontWalkMemo
+		local ok, err = pcall(paintShownAll, fontsMoved)
+		D.walked, D.fontWalked = nil, nil
+		for k in pairs(D.walkMemo) do D.walkMemo[k] = nil end
+		for k in pairs(D.fontWalkMemo) do D.fontWalkMemo[k] = nil end
 		if not ok then error(err, 0) end
-		if Fonts.moved() then
-			Fonts.pass = false
-			local ok2, err2 = pcall(function() for fs, role in pairs(fonted) do paintFont(fs, role) end end)
-			Fonts.pass = nil
-			if not ok2 then error(err2, 0) end
-		end
 	end
 end
 
@@ -3404,12 +3881,14 @@ function Theme.Refresh()
 	refreshing = false
 	if not ok then
 		memo, skinMemo = nil, nil
+		if ns.ThemeInternal then ns.ThemeInternal.skinOnly, ns.ThemeInternal.fontsMoved = false, nil end
 		error(err, 0)
 	end
 	-- A registered skin failed while painting: everything again in the house style.
 	if refreshAgain then
 		refreshAgain = false
 		memo, skinMemo = nil, nil
+		if ns.ThemeInternal then ns.ThemeInternal.skinOnly, ns.ThemeInternal.fontsMoved = false, nil end
 		return Theme.Refresh()
 	end
 	-- EllesmereUI's font is handed over at login, in the frame the window is
@@ -3419,11 +3898,14 @@ function Theme.Refresh()
 		retextQueued = true
 		ns.After(0, function()
 			retextQueued = false
-			for fs in pairs(fonted) do textAgain(fs) end
+			for fs in pairs(fonted) do
+				if not fs.IsVisible or fs:IsVisible() then textAgain(fs) end
+			end
 		end)
 	end
 	tell(false)
 	memo, skinMemo = nil, nil
+	if ns.ThemeInternal then ns.ThemeInternal.skinOnly, ns.ThemeInternal.fontsMoved = false, nil end
 end
 
 -- Whether two palette entries hold the same colour (or value).
@@ -3509,35 +3991,6 @@ local function queueLive()
 		liveRun = ns.Safe and ns.Safe(runLive) or runLive
 	end
 	liveFrame:SetScript("OnUpdate", liveRun)
-end
-
--- A window's strings, set again a frame after it shows or changes scale. On a
--- fresh client start (never after /reload) Forever drew some of a window's
--- first strings blank, in a font another addon handed over too (the hub's
--- rail labels and a guide's faction chip in EllesmereUI's font), and kept
--- them blank: setting the same text again changes nothing, so only new text
--- brought them back. The set in a later frame does (as the hand-over's above).
-local retextFrames = {}
-local function within(region, frame)
-	local p = region:GetParent()
-	while p do
-		if p == frame then return true end
-		p = p:GetParent()
-	end
-	return false
-end
-function Theme.RetextLater(frame)
-	if type(frame) ~= "table" or not (C_Timer and C_Timer.After) then return end
-	if retextFrames[frame] then return end
-	retextFrames[frame] = true
-	ns.After(0, function()
-		retextFrames[frame] = nil
-		if not frame:IsVisible() then return end
-		for fs in pairs(fonted) do
-			-- Font strings only: an edit box's text set again would run its search.
-			if fs:GetObjectType() == "FontString" and fs:IsVisible() and within(fs, frame) then textAgain(fs) end
-		end
-	end)
 end
 
 local LOOKS = {
@@ -3630,7 +4083,10 @@ local RIVALS = {
 -- the palette is repainted once at its end, not once per setting.
 local Batch = { active = false, refresh = false, ends = {} }
 if ns.On then
-	ns.On("SETTING_CHANGED", function(path, value)
+	ns.On("SETTING_CHANGED", function(path, value, reason)
+		-- Switching Full <-> Lite mode broadcasts SETTING_CHANGED("", nil, "mode")
+		-- so modules re-check LiteMode(); it never changes skin, palette or fonts.
+		if path == "" and reason == "mode" then return end
 		local rivals = RIVALS[path]
 		if rivals and (COLOURS[path] and isColor(value) or not COLOURS[path] and value) then
 			local changed = false
@@ -3653,6 +4109,7 @@ if ns.On then
 					pcall(internal.ensureSaved)
 					Batch.active, Batch.refresh = false, false
 				end
+				if internal then internal.skinOnly = (path == "ui.skin") end
 				Theme.Refresh()
 			end
 		end

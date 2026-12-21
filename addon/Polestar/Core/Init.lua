@@ -50,7 +50,7 @@ end
 -- The Polestar Discord's invite: where players report problems (UI/Report.lua).
 ns.DiscordURL = "https://discord.gg/polestar"
 -- A new issue on Polestar's GitHub: the report window fills one in (UI/Report.lua).
-ns.IssueURL = "https://github.com/fitzforge/polestar/issues/new"
+ns.IssueURL = "https://github.com/Polestar-Guides/polestar/issues/new"
 
 local pcall, type, pairs, select, tostring = pcall, type, pairs, select, tostring
 
@@ -205,7 +205,7 @@ end
 -- The interface's translations made with AI (rust/crates/forge-guide/src/locales.rs,
 -- status "ai"; the forge-i18n test the_lua_list_of_ai_made_locales_is_locales_rs
 -- keeps the two lists equal).
-ns.AI_LOCALES = { koKR = true, ptBR = true, ruRU = true, trTR = true, zhCN = true, zhTW = true }
+ns.AI_LOCALES = { koKR = true, ruRU = true, trTR = true, zhCN = true, zhTW = true }
 
 -- True when Polestar shows an AI-made translation: the language it shows
 -- (Polestar.Names.Language) is one of AI_LOCALES and its file filled L.
@@ -222,7 +222,10 @@ function ns.StandingName(n)
 	if type(n) ~= "number" then return nil end
 	local tag = "FACTION_STANDING_LABEL" .. n
 	if type(_G[tag]) ~= "string" then return nil end
-	return GetText and GetText(tag, UnitSex and UnitSex("player")) or _G[tag]
+	local sex = UnitSex and UnitSex("player")
+	local R = ns.Compat and ns.Compat.Readable
+	if R then sex = R(sex) elseif issecretvalue and issecretvalue(sex) then sex = nil end
+	return GetText and GetText(tag, sex) or _G[tag]
 end
 
 -- An item quality, 0 (Poor) to 6 (Artifact).
@@ -725,9 +728,10 @@ end
 
 -- Pause (true) or resume. Paused inside an instance that counts it is
 -- "inside" there, elsewhere "armed" (an armed pause keeps the time it was
--- armed). Paused again as it is, nothing changes; "armed" to "inside", or into another
--- instance, fires POLESTAR_PAUSED again. `why`: what paused or resumed it
--- ("hand", "entered", "left", "expired", "window"), passed on with
+-- armed). Paused again as it is, nothing changes; "armed" to "inside", into
+-- another instance, or back to "armed" on leaving with auto-resume off
+-- ("stayed"), fires POLESTAR_PAUSED again. `why`: what paused or resumed it
+-- ("hand", "entered", "left", "stayed", "expired", "window"), passed on with
 -- POLESTAR_PAUSED for Core/Pause.lua's chat lines.
 function ns.SetPaused(on, why)
 	local new
@@ -735,8 +739,8 @@ function ns.SetPaused(on, why)
 		local inside, map = ns.PauseInside()
 		if inside then
 			new = { state = "inside", map = map, at = pauseState and pauseState.at or ns.Now() }
-		elseif pauseState then
-			new = pauseState -- outside while paused: as it is ("inside" ends only through the watcher, by `on` false)
+		elseif pauseState and why ~= "stayed" then
+			new = pauseState -- outside while paused: as it is ("inside" ends only through the watcher)
 		else
 			new = { state = "armed", at = ns.Now() }
 		end
@@ -825,6 +829,17 @@ function ns.Fire(msg, ...)
 		if h.live then call(h.fn, ...) end
 	end
 	busDone()
+end
+
+-- Whether anything listens to msg now (a handler not yet removed). Read at the moment of asking: an addon
+-- may subscribe at any time.
+function ns.HasListener(msg)
+	local list = listeners[msg]
+	if not list then return false end
+	for i = 1, #list do
+		if list[i].live then return true end
+	end
+	return false
 end
 
 -- Whether a message is being handed out now (one of its handlers runs):
@@ -1111,8 +1126,28 @@ end
 -- Values are shared, not copied: treat returned tables as read-only and Set a
 -- new table to change one.
 function ns.Get(path)
-	local keys = keysOf(path)
-	local v = lookup(DB().settings, keys)
+	local keys = pathKeys[path] or keysOf(path)
+	local db = PolestarDB
+	if db == nil or db ~= checkedDB then db = DB() end
+	-- (A path of two keys, nearly every setting read: lookup and defaultOf in place.)
+	local k2 = keys[2]
+	if k2 ~= nil and keys[3] == nil then
+		local k1, v = keys[1], nil
+		local root = db.settings
+		if type(root) == "table" then
+			local node = root[k1]
+			if type(node) == "table" then v = node[k2] end
+		end
+		if v == nil then
+			v = layered[path]
+			if v == nil then
+				local node = defaults[k1]
+				if type(node) == "table" then v = node[k2] end
+			end
+		end
+		return v
+	end
+	local v = lookup(db.settings, keys)
 	if v == nil then v = defaultOf(path, keys) end
 	return v
 end
@@ -1719,7 +1754,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if now == lastLite then return end
 	lastLite = now
 	ns.Fire("MODE_CHANGED", now)
-	if path ~= "" then ns.Fire("SETTING_CHANGED", "", nil) end
+	if path ~= "" then ns.Fire("SETTING_CHANGED", "", nil, "mode") end
 end)
 function ns.Notice(...)
 	if ns.Get("ui.chatMessages") == false then return end

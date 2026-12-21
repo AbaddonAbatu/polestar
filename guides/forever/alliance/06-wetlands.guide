@@ -116,40 +116,8 @@ step Mathrengyl Bearwalker
   turnin 5061                                 -- Mathrengyl Bearwalker: Aquatic Form
   fly "Auberdine"
 
-step Boat to Auberdine
-  only NightElf,Priest
-  when onquest 5673
-  zone Stormwind City
-  goto 22.71,56.69 "Boat to Auberdine" live
-
-step Fly to Rut'theran Village
-  only NightElf,Priest
-  when onquest 5673
-  zone Darkshore
-  goto 36.4,45.6 "Auberdine flight master"
-  fly "Rut'theran Village"
-
-step Into Darnassus
-  only NightElf,Priest
-  when onquest 5673
-  zone Darnassus
-  goto 85.7,35.9 "Into Darnassus"
-
-step Darnassus
-  only NightElf,Priest
-  when onquest 5673
-  zone Darnassus
-  goto 39.5,81.2 "Priestess Alathea"
-
-step Elune's Grace
-  only NightElf,Priest
-  when onquest 5673
-  zone Darnassus
-  turnin 5673 only NightElf -- Priestess Alathea: Elune's Grace
-  fly "Auberdine"
-
 step Boat to Menethil Harbor
-  only NightElf,Skyborne,Druid,Priest
+  only NightElf,Skyborne,Druid
   when zone "Darkshore"
   zone Darkshore
   tip Take the boat from Auberdine's dock to Menethil Harbor.
@@ -158,6 +126,7 @@ step Boat to Menethil Harbor
 # ---------------------------------------------------------------- Menethil Harbor
 
 step Fly to Menethil Harbor
+  when !zone "Wetlands"
   zone Stormwind City
   goto 66.3,62.7 "Stormwind flight master"
   fly "Menethil Harbor"
@@ -203,6 +172,7 @@ step Glorin Steelbrow
 
 step James Halloran
   when dungeon "Excavation Site: Wetlands"
+  when level>=27
   when turnedin 484
   zone Wetlands
   tip For your Excavation Site: Wetlands run, later in this guide: James Halloran, by the docks, wants hides from the raptors inside.
@@ -376,15 +346,6 @@ step Dragonmaw Gates: kill these as you meet them
   collect 280103 quest 98245.1            -- Razormaw Incisor
   collect 280132 quest 98246.1 @69.2,32.7 -- Perfect Razormaw Egg
 
-step The Algaz Gauntlet
-  when onquest 455
-  zone Wetlands
-  tip Before heading north to Dun Modr, swing south-west to the Dun Algaz pass for Dragonmaw Scouts and Grunts (19-21), then hand in to Valstag Ironjaw along the road.
-  kill 2103 quest 455.1 @47.8,75.8 map 1437 -- Dragonmaw Scout
-  kill 2102 quest 455.2 @47.5,75.5 map 1437 -- Dragonmaw Grunt
-  complete 455 @53.7,70.3 map 1437        -- Traverse Dun Algaz
-  turnin 455                              -- Valstag Ironjaw
-
 step Longbraid the Grim
   when onquest 472
   tip North-west to the road and north along it to Dun Modr. Longbraid the Grim and Rhag Garmason stand together in the dwarves' camp on the east side of the road; the Dark Iron ruins west of it are full of elites: keep to the road.
@@ -392,8 +353,7 @@ step Longbraid the Grim
   turnin 472                              -- Longbraid the Grim
 
 step Dun Modr
-  tip Rhag Garmason and Ashlan Stonesmirk stand beside Longbraid in the dwarves' camp at Dun Modr, east of the road; keep out of the Dark Iron ruins west of it, where Modr (32, elite) walks.
-  turnin 161                              -- Ashlan Stonesmirk, from Chief Engineer Hinderweir VII in Loch Modan
+  tip Rhag Garmason stands beside Longbraid in the dwarves' camp at Dun Modr, east of the road; keep out of the Dark Iron ruins west of it, where Modr (32, elite) walks.
   accept 631                              -- Rhag Garmason
 
 step Ebenezer Rustlocke
@@ -433,22 +393,25 @@ step Howin Kindfeather
 
 step Rethiel the Greenwarden
   when dungeon "Excavation Site: Wetlands"
+  when level>=28.1
   zone Wetlands
   tip For your Excavation Site: Wetlands run, on the way back west: Rethiel wants the root core of a Highland Horror inside.
   accept 95646                        -- Rethiel the Greenwarden
 
 step Excavation Site: Wetlands
   when dungeon "Excavation Site: Wetlands"
+  when level>=28.1
   when onquest 98815,95646
   zone Wetlands
   tip Excavation Site: Wetlands is a dungeon for a group of five at about level 28 to 31. Its entrance lies just south of the road west, east of Whelgar's dig.
   tip Inside: the Thicket raptors and Shadetooth drop the hides for Halloran, a Highland Horror the root core for Rethiel. Saltspine, Shadetooth and the Relic Guardian are the bosses; the Relic Guardian drops a Titan Relic, which starts a quest for Prospector Whelgar.
-  enter "Excavation Site: Wetlands" @48.0,56.5 live
-  complete 98815 @48.0,56.5 live      -- Highland Hides: the hides, inside
-  complete 95646 @48.0,56.5 live      -- Horrors in the Highland: the root core, inside
+  enter "Excavation Site: Wetlands" @50.7,61.1 live
+  complete 98815 @50.7,61.1 live      -- Highland Hides: the hides, inside
+  complete 95646 @50.7,61.1 live      -- Horrors in the Highland: the root core, inside
 
 step Prospector Whelgar
   when dungeon "Excavation Site: Wetlands"
+  when level>=24
   when onquest 95810
   zone Wetlands
   tip The Titan Relic from your Excavation Site: Wetlands run: Prospector Whelgar is below ground in his dig, west of the entrance on the way back west.
@@ -457,6 +420,7 @@ step Prospector Whelgar
 
 step Prospector Whelgar
   when dungeon "Excavation Site: Wetlands"
+  when level>=24
   when turnedin 95810
   when available 98824
   zone Wetlands
@@ -537,6 +501,32 @@ step Gershala Nightwhisper
   tip Your Blackfathom Deeps brain stems: Gershala Nightwhisper stands a short walk west of Terenthis.
   turnin 1275                         -- Gershala Nightwhisper
 
+step Fly to Rut'theran Village
+  only NightElf,Priest
+  when onquest 5673
+  zone Darkshore
+  goto 36.4,45.6 "Auberdine flight master"
+  fly "Rut'theran Village"
+
+step Into Darnassus
+  only NightElf,Priest
+  when onquest 5673
+  zone Darnassus
+  goto 85.7,35.9 "Into Darnassus"
+
+step Darnassus
+  only NightElf,Priest
+  when onquest 5673
+  zone Darnassus
+  goto 39.5,81.2 "Priestess Alathea"
+
+step Elune's Grace
+  only NightElf,Priest
+  when onquest 5673
+  zone Darnassus
+  turnin 5673 only NightElf -- Priestess Alathea: Elune's Grace
+  fly "Auberdine"
+
 step Fly to Astranaar
   zone Darkshore
   goto 36.4,45.6 "Auberdine flight master"
@@ -616,7 +606,7 @@ step Shael'dryn
 step Anilia
   tip Follow the road east to the satyr camps of Xavian; Anilia hides at their edge.
   turnin 1021
-  accept 1031 optional                -- Anilia: The Branch of Cenarius, from Geltharis (level 32): a fight for a group at this level
+  accept 1031 optional                -- Anilia: The Branch of Cenarius, from Geltharis (level 32): group here, or solo later on the Desolace guide's Ashenvale pass
 
 step Geltharis
   when group 1031
@@ -629,6 +619,12 @@ step Forest Song
   turnin 4581                         -- Kayneth Stillwind
   accept 1011
   accept 98417                        -- Maseara Autumnmoon: her husband's trail in Satyrnaar, on the way back from the lake
+
+step Talrendis Point
+  when !taxi "Talrendis Point"
+  zone Azshara
+  tip Follow the road east past the bridge into Azshara for the Talrendis Point flight path before heading south: it lets later Ashenvale and Azshara guides fly straight here instead of walking from Ratchet or running across Ashenvale.
+  getfp "Talrendis Point"
 
 # ---------------------------------------------------------------- The south-east
 
@@ -654,7 +650,7 @@ step Satyrnaar
 
 step Kayneth Stillwind
   turnin 1011
-  tip Optional: Kayneth also offers Insane Druids, three level 32 druids deep in The Dor'Danil Barrow Den, a cave of quickly respawning, stealthed mobs, and back to her afterwards. It is above your level here: take it only if you are grouped or want the extra XP; the guide doesn't need it.
+  tip Optional: Kayneth also offers Insane Druids, three level 32 druids deep in The Dor'Danil Barrow Den, a cave of quickly respawning, stealthed mobs, and back to her afterwards. It is above your level here: take it with a group, or leave it for the Desolace guide's Ashenvale pass at level 35.
   accept 1012 optional
   turnin 98417                        -- Maseara Autumnmoon, a few steps east
 
@@ -763,6 +759,7 @@ step Warsong border camp
   collect 279507 quest 86757.2 -- Curved Orcish Dagger, from Horde Scouts
 
 step Krolg
+  use 5462 @50.8,75.0 map 1440
   turnin 1045
   accept 1046
   complete 1046
@@ -786,13 +783,13 @@ step Illiyana
 step The Branch of Cenarius, taken alone
   when !group 1031
   when onquest 1031
-  tip Not grouped? The Branch of Cenarius (Geltharis, 32) is a fight for a group at this level: abandon it, the route doesn't come back for it.
+  tip Not grouped? The Branch of Cenarius (Geltharis, 32) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to Ashenvale at level 35 in the Desolace guide.
   abandon 1031 optional
 
 step Insane Druids, taken alone
   when !group 1012
   when onquest 1012
-  tip Not grouped? Insane Druids (the Dor'Danil Barrow Den) is a fight for a group at this level: abandon it, the route doesn't come back for it.
+  tip Not grouped? Insane Druids (the Dor'Danil Barrow Den) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to Ashenvale at level 35 in the Desolace guide.
   abandon 1012 optional
 
 step Delgren the Purifier
@@ -894,9 +891,8 @@ step King Magni Bronzebeard
 step Grand Mason Marblesten
   zone Ironforge
   when onquest 686
-  tip Grand Mason Marblesten stands in the Commons, near the Mystic Ward entrance: his Alterac Granite lies on the road out of Southshore in the Arathi Highlands guide.
+  tip Grand Mason Marblesten stands in the Commons, near the Mystic Ward entrance. You will pick up his Alterac Granite follow-up on your next pass through Ironforge before Southshore.
   turnin 686
-  accept 689                          -- Grand Mason Marblesten: keep it for the Alterac Mountains trip in 30-40/05
 
 step Tram to Stormwind
   zone Ironforge
@@ -941,6 +937,7 @@ step Lord Grayson Shadowbreaker
 
 step Warden Thelwater
   when dungeon "The Stockade"
+  when level>=26.1
   zone Stormwind City
   tip For your Stockade run: Warden Thelwater keeps the Stockade's gate, south of the Cathedral Square.
   accept 387                              -- Warden Thelwater
@@ -953,12 +950,14 @@ step Warden Thelwater
 
 step Warden Thelwater
   when dungeon "The Stockade"
+  when level>=26.1
   when turnedin 389
   zone Stormwind City
   accept 391                              -- Warden Thelwater: The Stockade Riots
 
 step The Stockade
   when dungeon "The Stockade"
+  when level>=26.1
   when onquest 387,377,391
   zone Stormwind City
   tip The Stockade is a dungeon for a group of five, about levels 23 to 29, and a run takes under an hour. Its gate is Warden Thelwater's, south of the Cathedral Square.

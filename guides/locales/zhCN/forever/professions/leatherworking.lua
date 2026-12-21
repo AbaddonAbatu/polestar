@@ -110,15 +110,15 @@ return {
 
 	-- Step 24: Get 10 Light Hides
 	-- plural, as words: Cured Light Hides = {spell:3816} Cured Light Hide
-	["For 10 Cured Light Hides, if yours are gone."] = "",
+	["For 10 Cured Light Hides, if yours are gone."] = "如果之前做的已用完，用这些材料再制作熟化轻毛皮 ×10。",
 
 	-- Step 26: Learn Cured Light Hide
-	["Taught at 30, earlier in the guide."] = "",
+	["Taught at 30, earlier in the guide."] = "指南前面已安排在 30 点时学习。",
 
 	-- Step 27: Craft 10 Cured Light Hides
 	-- plural, as words: Cured Light Hides = {spell:3816} Cured Light Hide
-	["Craft 10 Cured Light Hides"] = "",
-	["Only if the ones made earlier are gone."] = "",
+	["Craft 10 Cured Light Hides"] = "制作熟化轻毛皮 ×10",
+	["Only if the ones made earlier are gone."] = "之前做的用完了才需要再做。",
 
 	-- Step 28: Craft 10 Embossed Leather Pants until 80
 	-- {spell:3759} Embossed Leather Pants
@@ -126,7 +126,7 @@ return {
 	["No points past 75 until Journeyman is trained."] = "学会中级炼金术后，技能才能超过 75 点。",
 
 	-- Step 29: Buy 20 Salt
-	["Buy 20 Salt"] = "",
+	["Buy 20 Salt"] = "购买盐 ×20",
 	-- plural, as words: Cured Medium Hides = {spell:3817} Cured Medium Hide
 	["For 20 Cured Medium Hides."] = "用于制作 20 张熟化中毛皮。",
 
@@ -146,7 +146,7 @@ return {
 
 	-- Step 33: Buy 44 Coarse Thread
 	-- {item:2320} Coarse Thread
-	["Buy 44 {item:2320}"] = "",
+	["Buy 44 {item:2320}"] = "购买{item:2320} ×44",
 	-- plural, as words: Fine Leather Belts = {spell:3763} Fine Leather Belt
 	["For 22 Fine Leather Belts."] = "用于制作 22 条优质皮带。",
 
@@ -169,24 +169,24 @@ return {
 
 	-- Step 39: Get 20 Medium Hides
 	-- plural, as words: Cured Medium Hides = {spell:3817} Cured Medium Hide
-	["For 20 Cured Medium Hides, if yours are gone."] = "",
+	["For 20 Cured Medium Hides, if yours are gone."] = "如果之前做的已用完，用这些材料再制作熟化中毛皮 ×20。",
 
 	-- Step 41: Learn Cured Medium Hide
-	["Taught at 80, earlier in the guide."] = "",
+	["Taught at 80, earlier in the guide."] = "指南前面已安排在 80 点时学习。",
 
 	-- Step 42: Craft 20 Cured Medium Hides
 	-- plural, as words: Cured Medium Hides = {spell:3817} Cured Medium Hide
-	["Craft 20 Cured Medium Hides"] = "",
+	["Craft 20 Cured Medium Hides"] = "制作熟化中毛皮 ×20",
 
 	-- Step 43: Get 120 Light Leather
 	-- {item:2318} Light Leather
-	["Get 120 {item:2318}"] = "",
+	["Get 120 {item:2318}"] = "获取{item:2318} ×120",
 	-- plural, as words: Fine Leather Belts = {spell:3763} Fine Leather Belt
-	["For 20 Fine Leather Belts, if yours are gone."] = "",
+	["For 20 Fine Leather Belts, if yours are gone."] = "如果之前做的已用完，用这些材料再制作优质皮带 ×20。",
 
 	-- Step 46: Craft 20 Fine Leather Belts
 	-- plural, as words: Fine Leather Belts = {spell:3763} Fine Leather Belt
-	["Craft 20 Fine Leather Belts"] = "",
+	["Craft 20 Fine Leather Belts"] = "制作优质皮带 ×20",
 
 	-- Step 47: Learn Dark Leather Belt
 	-- {spell:3766} Dark Leather Belt
@@ -223,7 +223,7 @@ return {
 	["They take {skill:165} to about 130."] = "这一批可把{skill:165}练到约 130 点。",
 
 	-- Step 54: Buy 75 Salt
-	["Buy 75 Salt"] = "",
+	["Buy 75 Salt"] = "购买盐 ×75",
 	-- plural, as words: Cured Heavy Hides = {spell:3818} Cured Heavy Hide
 	["For 25 Cured Heavy Hides."] = "用于制作 25 张熟化重毛皮。",
 
@@ -242,7 +242,7 @@ return {
 
 	-- Step 58: Buy 32 Fine Thread
 	-- {item:2321} Fine Thread
-	["Buy 32 {item:2321}"] = "",
+	["Buy 32 {item:2321}"] = "购买{item:2321} ×32",
 	-- {spell:3764} Hillman's Leather Gloves
 	["For 8 {spell:3764}."] = "用于制作{spell:3764} ×8。",
 
@@ -283,16 +283,16 @@ return {
 
 	-- Step 67: Get 15 Heavy Hides
 	-- plural, as words: Heavy Hides = {item:4235} Heavy Hide
-	["Get 15 Heavy Hides"] = "",
+	["Get 15 Heavy Hides"] = "获取重毛皮 ×15",
 	-- plural, as words: Cured Heavy Hides = {spell:3818} Cured Heavy Hide
-	["For 15 Cured Heavy Hides, if yours are gone."] = "",
+	["For 15 Cured Heavy Hides, if yours are gone."] = "如果之前做的已用完，用这些材料再制作熟化重毛皮 ×15。",
 
 	-- Step 68: Buy 45 Salt
-	["Buy 45 Salt"] = "",
+	["Buy 45 Salt"] = "购买盐 ×45",
 
 	-- Step 70: Craft 15 Cured Heavy Hides
 	-- plural, as words: Cured Heavy Hides = {spell:3818} Cured Heavy Hide
-	["Craft 15 Cured Heavy Hides"] = "",
+	["Craft 15 Cured Heavy Hides"] = "制作熟化重毛皮 ×15",
 
 	-- Step 71: Craft 15 Barbaric Shoulders until 165
 	-- {item:5964} Barbaric Shoulders
@@ -300,16 +300,16 @@ return {
 
 	-- Step 72: Get 10 Heavy Hides
 	-- plural, as words: Heavy Hides = {item:4235} Heavy Hide
-	["Get 10 Heavy Hides"] = "",
+	["Get 10 Heavy Hides"] = "获取重毛皮 ×10",
 	-- plural, as words: Cured Heavy Hides = {spell:3818} Cured Heavy Hide
-	["For 10 Cured Heavy Hides, if yours are gone."] = "",
+	["For 10 Cured Heavy Hides, if yours are gone."] = "如果之前做的已用完，用这些材料再制作熟化重毛皮 ×10。",
 
 	-- Step 73: Buy 30 Salt
-	["Buy 30 Salt"] = "",
+	["Buy 30 Salt"] = "购买盐 ×30",
 
 	-- Step 75: Craft 10 Cured Heavy Hides
 	-- plural, as words: Cured Heavy Hides = {spell:3818} Cured Heavy Hide
-	["Craft 10 Cured Heavy Hides"] = "",
+	["Craft 10 Cured Heavy Hides"] = "制作熟化重毛皮 ×10",
 
 	-- Step 76: Learn Guardian Gloves
 	-- {spell:7156} Guardian Gloves
@@ -327,7 +327,7 @@ return {
 
 	-- Step 79: Buy 20 Fine Thread
 	-- {item:2321} Fine Thread
-	["Buy 20 {item:2321}"] = "",
+	["Buy 20 {item:2321}"] = "购买{item:2321} ×20",
 	-- {item:5739} Barbaric Harness
 	["For 10 {item:5739}."] = "用于制作{item:5739} ×10。",
 
@@ -348,7 +348,7 @@ return {
 
 	-- Step 84: Buy 44 Silken Thread
 	-- {item:4291} Silken Thread
-	["Buy 44 {item:4291}"] = "",
+	["Buy 44 {item:4291}"] = "购买{item:4291} ×44",
 	-- plural, as words: Nightscape Headbands = {item:8176} Nightscape Headband
 	["For 22 Nightscape Headbands."] = "用于制作 22 条夜色头带。",
 
@@ -574,288 +574,288 @@ return {
 	-- {item:8385} Pattern: Turtle Scale Gloves · {npc:7852} Pratt McGrubben
 	["Buy {item:8385} · {npc:7852}"] = "购买{item:8385} · {npc:7852}",
 
-	-- Step 136: Buy Pattern: Turtle Scale Gloves · Jangdor Swiftstrider
-	-- {item:8385} Pattern: Turtle Scale Gloves · {npc:7854} Jangdor Swiftstrider
-	["Buy {item:8385} · {npc:7854}"] = "购买{item:8385} · {npc:7854}",
-
-	-- Step 137: Use Pattern: Turtle Scale Gloves
+	-- Step 136: Use Pattern: Turtle Scale Gloves
 	-- {item:8385} Pattern: Turtle Scale Gloves
 	["Use {item:8385}"] = "使用{item:8385}",
 
-	-- Step 138: Craft 2 Turtle Scale Gloves
+	-- Step 137: Craft 2 Turtle Scale Gloves
 	-- {item:8187} Turtle Scale Gloves
 	["Craft 2 {item:8187}"] = "制作{item:8187} ×2",
 
-	-- Step 139: Learn Nightscape Tunic
+	-- Step 138: Learn Nightscape Tunic
 	-- {spell:10499} Nightscape Tunic
 	["Learn {spell:10499}"] = "学习{spell:10499}",
 
-	-- Step 140: Craft 2 Nightscape Tunics
+	-- Step 139: Craft 2 Nightscape Tunics
 	-- plural, as words: Nightscape Tunics = {item:8175} Nightscape Tunic
 	["Craft 2 Nightscape Tunics"] = "制作 2 件夜色外套",
 
-	-- Step 142: Craft 2 Nightscape Headbands
+	-- Step 141: Craft 2 Nightscape Headbands
 	-- plural, as words: Nightscape Headbands = {item:8176} Nightscape Headband
 	["Craft 2 Nightscape Headbands"] = "制作 2 条夜色头带",
 
-	-- Step 143: Hand in Wild Leather Shoulders
+	-- Step 142: Hand in Wild Leather Shoulders
 	-- {quest:2848} Wild Leather Shoulders
 	["Hand in {quest:2848}"] = "交还{quest:2848}",
 
-	-- Step 144: Hand in Wild Leather Vest
+	-- Step 143: Hand in Wild Leather Vest
 	-- {quest:2849} Wild Leather Vest
 	["Hand in {quest:2849}"] = "交还{quest:2849}",
 
-	-- Step 145: Hand in Wild Leather Helmet
+	-- Step 144: Hand in Wild Leather Helmet
 	-- {quest:2850} Wild Leather Helmet
 	["Hand in {quest:2850}"] = "交还{quest:2850}",
 
-	-- Step 146: Accept Wild Leather Boots
+	-- Step 145: Accept Wild Leather Boots
 	-- {quest:2851} Wild Leather Boots
 	["Accept {quest:2851}"] = "接取{quest:2851}",
 
-	-- Step 147: Accept Wild Leather Leggings
+	-- Step 146: Accept Wild Leather Leggings
 	-- {quest:2852} Wild Leather Leggings
 	["Accept {quest:2852}"] = "接取{quest:2852}",
 
-	-- Step 148: Get 104 Thick Leather
+	-- Step 147: Get 104 Thick Leather
 	-- {item:4304} Thick Leather
 	["Get 104 {item:4304}"] = "获取{item:4304} ×104",
 	-- {item:8193} Nightscape Pants
 	["For 2 {item:8193}."] = "用于制作{item:8193} ×2。",
 
-	-- Step 149: Get 8 Silken Thread
+	-- Step 148: Get 8 Silken Thread
 	-- {item:4291} Silken Thread
 	["Get 8 {item:4291}"] = "获取{item:4291} ×8",
 
-	-- Step 150: Get 8 Heavy Silken Thread
+	-- Step 149: Get 8 Heavy Silken Thread
 	-- {item:8343} Heavy Silken Thread
 	["Get 8 {item:8343}"] = "获取{item:8343} ×8",
 	-- {item:8197} Nightscape Boots
 	["For 2 {item:8197}."] = "用于制作{item:8197} ×2。",
 
-	-- Step 151: Get 72 Turtle Scales
+	-- Step 150: Get 72 Turtle Scales
 	-- plural, as words: Turtle Scales = {item:8167} Turtle Scale
 	["Get 72 Turtle Scales"] = "获取 72 个龟壳",
 	-- plural, as words: Turtle Scale Helms = {item:8191} Turtle Scale Helm
 	["For 2 Turtle Scale Helms."] = "用于制作 2 个龟壳头盔。",
 
-	-- Step 152: Get 4 Wildvine
+	-- Step 151: Get 4 Wildvine
 	-- {item:8153} Wildvine
 	["Get 4 {item:8153}"] = "获取{item:8153} ×4",
 	-- {quest:2851} Wild Leather Boots
 	["For {quest:2851}."] = "用于任务{quest:2851}。",
 
-	-- Step 154: Craft 2 Nightscape Pants
+	-- Step 153: Craft 2 Nightscape Pants
 	-- {item:8193} Nightscape Pants
 	["Craft 2 {item:8193}"] = "制作{item:8193} ×2",
 
-	-- Step 155: Learn Nightscape Boots
+	-- Step 154: Learn Nightscape Boots
 	-- {spell:10558} Nightscape Boots
 	["Learn {spell:10558}"] = "学习{spell:10558}",
 
-	-- Step 156: Craft 2 Nightscape Boots
+	-- Step 155: Craft 2 Nightscape Boots
 	-- {item:8197} Nightscape Boots
 	["Craft 2 {item:8197}"] = "制作{item:8197} ×2",
 
-	-- Step 157: Learn Turtle Scale Helm
+	-- Step 156: Learn Turtle Scale Helm
 	-- {spell:10552} Turtle Scale Helm
 	["Learn {spell:10552}"] = "学习{spell:10552}",
 
-	-- Step 158: Craft 2 Turtle Scale Helms
+	-- Step 157: Craft 2 Turtle Scale Helms
 	-- plural, as words: Turtle Scale Helms = {item:8191} Turtle Scale Helm
 	["Craft 2 Turtle Scale Helms"] = "制作 2 个龟壳头盔",
 
-	-- Step 159: Learn Turtle Scale Bracers
+	-- Step 158: Learn Turtle Scale Bracers
 	-- {spell:10518} Turtle Scale Bracers
 	["Learn {spell:10518}"] = "学习{spell:10518}",
 
-	-- Step 160: Craft 2 Turtle Scale Bracers
+	-- Step 159: Craft 2 Turtle Scale Bracers
 	-- {item:8198} Turtle Scale Bracers
 	["Craft 2 {item:8198}"] = "制作{item:8198} ×2",
 
-	-- Step 161: Hand in Wild Leather Boots
+	-- Step 160: Hand in Wild Leather Boots
 	-- {quest:2851} Wild Leather Boots
 	["Hand in {quest:2851}"] = "交还{quest:2851}",
 
-	-- Step 162: Hand in Wild Leather Leggings
+	-- Step 161: Hand in Wild Leather Leggings
 	-- {quest:2852} Wild Leather Leggings
 	["Hand in {quest:2852}"] = "交还{quest:2852}",
 
-	-- Step 163: Accept Master of the Wild Leather
+	-- Step 162: Accept Master of the Wild Leather
 	-- {quest:2853} Master of the Wild Leather
 	["Accept {quest:2853}"] = "接取{quest:2853}",
 
-	-- Step 164: Hand in Master of the Wild Leather
+	-- Step 163: Hand in Master of the Wild Leather
 	-- {quest:2853} Master of the Wild Leather
 	["Hand in {quest:2853}"] = "交还{quest:2853}",
 
-	-- Step 166: Accept Tribal Leatherworking
+	-- Step 165: Accept Tribal Leatherworking
 	-- {quest:5143} Tribal Leatherworking
 	["Accept {quest:5143}"] = "接取{quest:5143}",
 
-	-- Step 167: Get 22 Thick Leather
+	-- Step 166: Get 22 Thick Leather
 	-- {item:4304} Thick Leather
 	["Get 22 {item:4304}"] = "获取{item:4304} ×22",
 	-- {quest:2849} Wild Leather Vest
 	["For 1 {quest:2849}."] = "用于制作{quest:2849} ×1。",
 
-	-- Step 169: Get 2 Thick Hides
+	-- Step 168: Get 2 Thick Hides
 	-- plural, as words: Thick Hides = {item:8169} Thick Hide
 	["Get 2 Thick Hides"] = "获取 2 张厚毛皮",
 	-- plural, as words: Cured Thick Hides = {item:8172} Cured Thick Hide
 	["For 2 Cured Thick Hides."] = "用于制作 2 张熟化厚毛皮。",
 
-	-- Step 170: Get 2 Deeprock Salt
+	-- Step 169: Get 2 Deeprock Salt
 	-- {item:8150} Deeprock Salt
 	["Get 2 {item:8150}"] = "获取{item:8150} ×2",
 
-	-- Step 171: Learn Cured Thick Hide
+	-- Step 170: Learn Cured Thick Hide
 	-- {spell:10482} Cured Thick Hide
 	["Learn {spell:10482}"] = "学习{spell:10482}",
 
-	-- Step 172: Craft 2 Cured Thick Hides
+	-- Step 171: Craft 2 Cured Thick Hides
 	-- plural, as words: Cured Thick Hides = {item:8172} Cured Thick Hide
 	["Craft 2 Cured Thick Hides"] = "制作 2 张熟化厚毛皮",
 
-	-- Step 173: Use Pattern: Wild Leather Vest
+	-- Step 172: Use Pattern: Wild Leather Vest
 	-- {item:8404} Pattern: Wild Leather Vest
 	["Use {item:8404}"] = "使用{item:8404}",
 
-	-- Step 174: Craft 1 Wild Leather Vest
+	-- Step 173: Craft 1 Wild Leather Vest
 	-- {item:8211} Wild Leather Vest
 	["Craft 1 {item:8211}"] = "制作{item:8211} ×1",
 
-	-- Step 175: Use Pattern: Wild Leather Helmet
+	-- Step 174: Use Pattern: Wild Leather Helmet
 	-- {item:8405} Pattern: Wild Leather Helmet
 	["Use {item:8405}"] = "使用{item:8405}",
 
-	-- Step 176: Craft 1 Wild Leather Helmet
+	-- Step 175: Craft 1 Wild Leather Helmet
 	-- {item:8214} Wild Leather Helmet
 	["Craft 1 {item:8214}"] = "制作{item:8214} ×1",
 
-	-- Step 177: Hand in Tribal Leatherworking
+	-- Step 176: Hand in Tribal Leatherworking
 	-- {quest:5143} Tribal Leatherworking
 	["Hand in {quest:5143}"] = "交还{quest:5143}",
 
-	-- Step 178: Accept Wild Leather Armor
+	-- Step 177: Accept Wild Leather Armor
 	-- {quest:2854} Wild Leather Armor
 	["Accept {quest:2854}"] = "接取{quest:2854}",
 
-	-- Step 180: Hand in Wild Leather Armor
+	-- Step 179: Hand in Wild Leather Armor
 	-- {quest:2854} Wild Leather Armor
 	["Hand in {quest:2854}"] = "交还{quest:2854}",
 
-	-- Step 181: Accept Wild Leather Shoulders
+	-- Step 180: Accept Wild Leather Shoulders
 	-- {quest:2855} Wild Leather Shoulders
 	["Accept {quest:2855}"] = "接取{quest:2855}",
 
-	-- Step 182: Accept Wild Leather Vest
+	-- Step 181: Accept Wild Leather Vest
 	-- {quest:2856} Wild Leather Vest
 	["Accept {quest:2856}"] = "接取{quest:2856}",
 
-	-- Step 183: Accept Wild Leather Helmet
+	-- Step 182: Accept Wild Leather Helmet
 	-- {quest:2857} Wild Leather Helmet
 	["Accept {quest:2857}"] = "接取{quest:2857}",
 
-	-- Step 201: Hand in Wild Leather Shoulders
+	-- Step 192: Buy Pattern: Turtle Scale Gloves · Jangdor Swiftstrider
+	-- {item:8385} Pattern: Turtle Scale Gloves · {npc:7854} Jangdor Swiftstrider
+	["Buy {item:8385} · {npc:7854}"] = "购买{item:8385} · {npc:7854}",
+
+	-- Step 199: Hand in Wild Leather Shoulders
 	-- {quest:2855} Wild Leather Shoulders
 	["Hand in {quest:2855}"] = "交还{quest:2855}",
 
-	-- Step 202: Hand in Wild Leather Vest
+	-- Step 200: Hand in Wild Leather Vest
 	-- {quest:2856} Wild Leather Vest
 	["Hand in {quest:2856}"] = "交还{quest:2856}",
 
-	-- Step 203: Hand in Wild Leather Helmet
+	-- Step 201: Hand in Wild Leather Helmet
 	-- {quest:2857} Wild Leather Helmet
 	["Hand in {quest:2857}"] = "交还{quest:2857}",
 
-	-- Step 204: Accept Wild Leather Boots
+	-- Step 202: Accept Wild Leather Boots
 	-- {quest:2858} Wild Leather Boots
 	["Accept {quest:2858}"] = "接取{quest:2858}",
 
-	-- Step 205: Accept Wild Leather Leggings
+	-- Step 203: Accept Wild Leather Leggings
 	-- {quest:2859} Wild Leather Leggings
 	["Accept {quest:2859}"] = "接取{quest:2859}",
 
-	-- Step 219: Hand in Wild Leather Boots
+	-- Step 217: Hand in Wild Leather Boots
 	-- {quest:2858} Wild Leather Boots
 	["Hand in {quest:2858}"] = "交还{quest:2858}",
 
-	-- Step 220: Hand in Wild Leather Leggings
+	-- Step 218: Hand in Wild Leather Leggings
 	-- {quest:2859} Wild Leather Leggings
 	["Hand in {quest:2859}"] = "交还{quest:2859}",
 
-	-- Step 221: Accept Master of the Wild Leather
+	-- Step 219: Accept Master of the Wild Leather
 	-- {quest:2860} Master of the Wild Leather
 	["Accept {quest:2860}"] = "接取{quest:2860}",
 
-	-- Step 222: Hand in Master of the Wild Leather
+	-- Step 220: Hand in Master of the Wild Leather
 	-- {quest:2860} Master of the Wild Leather
 	["Hand in {quest:2860}"] = "交还{quest:2860}",
 
-	-- Step 223: Accept Tribal Leatherworking
+	-- Step 221: Accept Tribal Leatherworking
 	-- {quest:5148} Tribal Leatherworking
 	["Accept {quest:5148}"] = "接取{quest:5148}",
 
-	-- Step 234: Hand in Tribal Leatherworking
+	-- Step 232: Hand in Tribal Leatherworking
 	-- {quest:5148} Tribal Leatherworking
 	["Hand in {quest:5148}"] = "交还{quest:5148}",
 
-	-- Step 236: Buy 36 Rune Thread
+	-- Step 234: Buy 36 Rune Thread
 	-- {item:14341} Rune Thread
-	["Buy 36 {item:14341}"] = "",
+	["Buy 36 {item:14341}"] = "购买{item:14341} ×36",
 
-	-- Step 237: Get 288 Rugged Leather
+	-- Step 235: Get 288 Rugged Leather
 	-- {item:8170} Rugged Leather
 	["Get 288 {item:8170}"] = "获取{item:8170} ×288",
 
-	-- Step 238: Buy Pattern: Wicked Leather Gauntlets · Leonard Porter
+	-- Step 236: Buy Pattern: Wicked Leather Gauntlets · Leonard Porter
 	-- {item:15725} Pattern: Wicked Leather Gauntlets · {npc:12942} Leonard Porter
 	["Buy {item:15725} · {npc:12942}"] = "购买{item:15725} · {npc:12942}",
 	["It binds when picked up."] = "拾取后绑定。",
 
-	-- Step 239: Buy Pattern: Wicked Leather Gauntlets · Werg Thickblade
+	-- Step 237: Buy Pattern: Wicked Leather Gauntlets · Werg Thickblade
 	-- {item:15725} Pattern: Wicked Leather Gauntlets · {npc:12943} Werg Thickblade
 	["Buy {item:15725} · {npc:12943}"] = "购买{item:15725} · {npc:12943}",
 
-	-- Step 240: Use Pattern: Wicked Leather Gauntlets
+	-- Step 238: Use Pattern: Wicked Leather Gauntlets
 	-- {item:15725} Pattern: Wicked Leather Gauntlets
 	["Use {item:15725}"] = "使用{item:15725}",
 	-- {item:15083} Wicked Leather Gauntlets
 	["It teaches {item:15083}."] = "使用后学会制作{item:15083}。",
 
-	-- Step 241: Craft 36 Wicked Leather Gauntlets until 265
+	-- Step 239: Craft 36 Wicked Leather Gauntlets until 265
 	-- {item:15083} Wicked Leather Gauntlets
 	["Craft 36 {item:15083} until 265"] = "制作{item:15083} ×36 至 265",
 
-	-- Step 242: Buy 49 Rune Thread
+	-- Step 240: Buy 49 Rune Thread
 	-- {item:14341} Rune Thread
-	["Buy 49 {item:14341}"] = "",
+	["Buy 49 {item:14341}"] = "购买{item:14341} ×49",
 	-- plural, as words: Runic Leather Headbands = {item:15094} Runic Leather Headband
 	["For 49 Runic Leather Headbands."] = "用于制作 49 个符文皮甲头环。",
 
-	-- Step 243: Get 686 Rugged Leather
+	-- Step 241: Get 686 Rugged Leather
 	-- {item:8170} Rugged Leather
 	["Get 686 {item:8170}"] = "获取{item:8170} ×686",
 
-	-- Step 244: Get 490 Runecloths
+	-- Step 242: Get 490 Runecloths
 	-- plural, as words: Runecloths = {item:14047} Runecloth
 	["Get 490 Runecloths"] = "获取 490 块符文布",
 
-	-- Step 245: Buy Pattern: Runic Leather Headband · Jase Farlane
+	-- Step 243: Buy Pattern: Runic Leather Headband · Jase Farlane
 	-- {item:15756} Pattern: Runic Leather Headband · {npc:12941} Jase Farlane
 	["Buy {item:15756} · {npc:12941}"] = "购买{item:15756} · {npc:12941}",
 	-- {area:2268} Light's Hope Chapel
 	["At {area:2268}. It binds when picked up."] = "在{area:2268}获取，拾取后绑定。",
 
-	-- Step 246: Use Pattern: Runic Leather Headband
+	-- Step 244: Use Pattern: Runic Leather Headband
 	-- {item:15756} Pattern: Runic Leather Headband
 	["Use {item:15756}"] = "使用{item:15756}",
 	-- {item:15094} Runic Leather Headband
 	["It teaches {item:15094}."] = "使用后学会制作{item:15094}。",
 
-	-- Step 247: Craft 49 Runic Leather Headbands until 300
+	-- Step 245: Craft 49 Runic Leather Headbands until 300
 	-- plural, as words: Runic Leather Headbands = {item:15094} Runic Leather Headband
 	["Craft 49 Runic Leather Headbands until 300"] = "制作 49 个符文皮甲头环 至 300",
 	["Yellow from 285, green from 295."] = "配方从 285 点起变黄，295 点起变绿。",

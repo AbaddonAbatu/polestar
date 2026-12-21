@@ -669,6 +669,10 @@ fn a_face_not_loaded_at_first_paint_draws_its_strings_once_set_again_a_frame_lat
 			fs:SetText("Innkeeper Heather")
 			return fs
 		end
+		-- Already in the world past the login loading screen (behind the loading
+		-- screen, Fonts.ready waits until LOADING_SCREEN_DISABLED; see #6380).
+		stub.fire("LOADING_SCREEN_DISABLED")
+		stub.advance(3.5)
 		-- Aurora: its Inter, through the theme.
 		Polestar.Set("ui.skin", "aurora")
 		local aurora = watch(UIParent:CreateFontString())
@@ -836,9 +840,20 @@ fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 	let (paths, card_art) = (list("seen"), list("cardArt"));
 	let paths: Vec<&str> = paths.iter().map(|p| p.as_str()).collect();
 	let prefix = "Interface\\AddOns\\Polestar\\Media\\UI\\";
+	let zones_prefix = "Interface\\AddOns\\Polestar\\Media\\Zones\\";
 	let ours: Vec<&str> = paths.iter().filter_map(|p| p.strip_prefix(prefix)).collect();
-	let others: Vec<&str> = paths.iter().copied().filter(|p| !p.starts_with(prefix)).collect();
+	let zones: Vec<&str> = paths.iter().filter_map(|p| p.strip_prefix(zones_prefix)).collect();
+	let others: Vec<&str> = paths.iter().copied().filter(|p| !p.starts_with(prefix) && !p.starts_with(zones_prefix)).collect();
 	assert_eq!(others, Vec::<&str>::new(), "the UI only uses its own textures");
+	for z in &zones {
+		let file = addons_dir().join("Polestar").join("Media").join("Zones").join(format!("{z}.blp"));
+		assert!(file.exists(), "zone banner {z}.blp exists");
+		let b = std::fs::read(&file).unwrap();
+		assert!(b.len() >= 1172 && &b[..4] == b"BLP2", "{z}: valid BLP2 header");
+		let w = u32::from_le_bytes([b[12], b[13], b[14], b[15]]) as usize;
+		let h = u32::from_le_bytes([b[16], b[17], b[18], b[19]]) as usize;
+		assert!(w > 0 && h > 0 && (w & w.wrapping_sub(1)) == 0 && (h & h.wrapping_sub(1)) == 0, "{z} is {w}x{h}");
+	}
 	assert!(!card_art.is_empty(), "the game looks' picker cards draw the client's art");
 	for p in &card_art {
 		assert!(p.starts_with("Interface\\") && !p.starts_with("Interface\\AddOns\\"), "a picker card draws the client's own files, never another addon's: {p}");
@@ -857,11 +872,39 @@ fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 			continue;
 		}
 		let b = std::fs::read(&file).unwrap();
-		let w = u16::from_le_bytes([b[12], b[13]]);
-		let h = u16::from_le_bytes([b[14], b[15]]);
-		assert_eq!(b[2], 2, "{n}: uncompressed true-colour");
+		let w = u16::from_le_bytes([b[12], b[13]]) as usize;
+		let h = u16::from_le_bytes([b[14], b[15]]) as usize;
+		assert!(b[2] == 2 || b[2] == 10, "{n}: true-colour TGA (type 2 or 10), got {}", b[2]);
+		assert_eq!(b[16], 32, "{n}: 32-bit TGA");
 		assert!((w & w.wrapping_sub(1)) == 0 && (h & h.wrapping_sub(1)) == 0, "{n} is {w}x{h}");
-		let opaque = b.iter().skip(18 + 3).step_by(4).filter(|&&x| x > 0).count();
+		let total = w * h;
+		let opaque = if b[2] == 2 {
+			assert_eq!(b.len(), 18 + total * 4, "{n}: uncompressed pixel count");
+			b.iter().skip(18 + 3).step_by(4).filter(|&&x| x > 0).count()
+		} else {
+			let (mut i, mut pix, mut non_zero) = (18usize, 0usize, 0usize);
+			while pix < total {
+				let hdr = b[i];
+				i += 1;
+				let count = (hdr & 0x7f) as usize + 1;
+				if hdr & 0x80 != 0 {
+					if b[i + 3] > 0 {
+						non_zero += count;
+					}
+					i += 4;
+				} else {
+					for k in 0..count {
+						if b[i + k * 4 + 3] > 0 {
+							non_zero += 1;
+						}
+					}
+					i += count * 4;
+				}
+				pix += count;
+			}
+			assert_eq!(pix, total, "{n}: RLE pixel count");
+			non_zero
+		};
 		assert!(opaque > 0, "{n} is empty");
 	}
 	assert_eq!(missing, Vec::<&str>::new());

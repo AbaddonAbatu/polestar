@@ -612,7 +612,7 @@ local PAINT = {
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
 			if frame.psOnWorld then
-				kit.fill(box):SetVertexColor(0.03, 0.04, 0.08, 0.26)
+				kit.fill(box):SetVertexColor(0.03, 0.04, 0.08, 0.60)
 				kit.border(box, 0.86, 0.70, 0.36, 0.72)
 			else
 				kit.fill(box):SetVertexColor(0.038, 0.056, 0.105, 0.92)
@@ -771,10 +771,6 @@ local function syncGuideWindow(parts)
 	if parts.band then
 		parts.band:SetAlpha(floating and 0 or 1)
 	end
-	-- Keep edge-tab '+' button clean & borderless just like Standard/Atlas strip
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
-	end
 	-- Live Transparent toggle sync: hide all opaque boxes/rules immediately!
 	if parts.nav then
 		local nown = kit.store(parts.nav)
@@ -825,7 +821,18 @@ local function syncGuideWindow(parts)
 	end
 end
 
+-- Super compact's pills and Atlas's folded Journey bar as the window (Theme.SkinKit.pillFrame, kit.progressBar):
+-- the rim and the star's badge ring 2 px of brass; off the Pill bar a pill 26 px or taller wears the frame's
+-- corners and rails, slim, on a touch of its grain; the bar is the window's progress, the glyph in its metal.
+local PILL = { metal = { 0.76, 0.60, 0.32 }, corner = CHROME .. "corner", edgeH = CHROME .. "edge-h", edgeV = CHROME .. "edge-v",
+	grain = CHROME .. "slate-tile", grainAlpha = 0.3 }
+local BAR = { groove = { 0.68, 0.54, 0.28, 0.42 }, fill = CHROME .. "bar-gold", glyph = { 0.96, 0.78, 0.36 } }
+local function pillTrim(frame, info) return Theme.SkinKit.pillFrame(frame, info, PILL) end
+local function barTrim(_, info) Theme.SkinKit.progressBar(info, BAR) end
+
 local HOOKS = {
+	guidePill = pillTrim,
+	guideBar = barTrim,
 	guideTitle = function(nav, parts)
 		local kit = Theme.SkinKit
 		local own = kit.store(nav)
@@ -1307,8 +1314,8 @@ ok, msg = Theme.RegisterSkin("celestial", {
 		chipAccent   = "#e5b8582b",
 		padSelect    = "#e5b85826",
 	},
+	icons = { ["plate-kill"] = ICONS .. "icon-kill", ["plate-collect"] = ICONS .. "icon-collect" },
 	media = {
-		medallion = CHROME .. "emblem-compass",
 		arrow3d = CHROME .. "arrow3d",
 		arrow3dSpec = CHROME .. "arrow3d-spec",
 		arrowParticle = CHROME .. "arrow-particle",

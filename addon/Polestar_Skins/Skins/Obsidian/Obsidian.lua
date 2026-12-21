@@ -623,7 +623,7 @@ local PAINT = {
 		local box = frame.psSkin and frame.psSkin.box
 		if box then
 			if frame.psOnWorld then
-				kit.fill(box):SetVertexColor(0.02, 0.03, 0.06, 0.24)
+				kit.fill(box):SetVertexColor(0.02, 0.03, 0.06, 0.60)
 				kit.border(box, 0.80, 0.85, 0.94, 0.68)
 			else
 				kit.fill(box):SetVertexColor(0.028, 0.042, 0.078, 0.92)
@@ -776,9 +776,6 @@ local function syncGuideWindow(parts)
 	if parts.band then
 		parts.band:SetAlpha(floating and 0 or 1)
 	end
-	if parts.tabEdge and parts.tabEdge.Add and parts.tabEdge.Add.Edges then
-		for _, t in ipairs(parts.tabEdge.Add.Edges) do t:SetAlpha(0); t:Hide() end
-	end
 	-- Live Transparent toggle sync
 	if parts.nav then
 		local nown = kit.store(parts.nav)
@@ -822,7 +819,18 @@ local function syncGuideWindow(parts)
 	end
 end
 
+-- Super compact's pills and Atlas's folded Journey bar as the window (Theme.SkinKit.pillFrame, kit.progressBar):
+-- the rim and the star's badge ring 2 px of titanium; off the Pill bar a pill 26 px or taller wears the frame's
+-- corners and rails, slim, on a touch of its grain; the bar is the window's progress, the glyph in its metal.
+local PILL = { metal = { 0.68, 0.74, 0.84 }, corner = CHROME .. "corner", edgeH = CHROME .. "edge-h", edgeV = CHROME .. "edge-v",
+	grain = CHROME .. "slate-tile", grainAlpha = 0.22 }
+local BAR = { groove = { 0.68, 0.74, 0.84, 0.34 }, fill = CHROME .. "bar-fill", glyph = { 0.94, 0.80, 0.44 } }
+local function pillTrim(frame, info) return Theme.SkinKit.pillFrame(frame, info, PILL) end
+local function barTrim(_, info) Theme.SkinKit.progressBar(info, BAR) end
+
 local HOOKS = {
+	guidePill = pillTrim,
+	guideBar = barTrim,
 	guideTitle = function(nav, parts)
 		local kit = Theme.SkinKit
 		local own = kit.store(nav)
@@ -1251,7 +1259,6 @@ ok, msg = Theme.RegisterSkin("obsidian", {
 		padSelect    = "#e6c36c22",
 	},
 	media = {
-		medallion = CHROME .. "emblem-compass",
 		arrow3d = CHROME .. "arrow3d",
 		arrow3dSpec = CHROME .. "arrow3d-spec",
 		arrowParticle = CHROME .. "arrow-particle",

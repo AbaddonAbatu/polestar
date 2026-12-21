@@ -6,7 +6,7 @@
 -- Left: the hub rail (sections, Options at its foot; below), then the
 -- sidebar: the search under the wordmark, then the categories with their
 -- icons and counts (All, Leveling, Professions, Reputation, Exploration,
--- Legacy, Collectibles, Miscellaneous, Favorites). A category with no guide at all
+-- Legacy, Collectibles, Events, Miscellaneous, Favorites). A category with no guide at all
 -- is left out; one with none for this character fades. Dungeons have their own
 -- hub section, not a category.
 -- Middle: tabs (Home, "resume first": the active tab as a wide card over its
@@ -134,7 +134,7 @@ local VIEWS = { "home", "browse", "current", "recent" }
 local VIEW_LABEL = { home = L["Home"], browse = L["Browse"], current = L["Current"], recent = L["Recent"] }
 
 -- The guide format's categories, in the order players look for them.
-local CATEGORIES = { "Leveling", "Class", "Professions", "Reputation", "Exploration", "Legacy", "Collectibles", "Miscellaneous" }
+local CATEGORIES = { "Leveling", "Class", "Professions", "Reputation", "Exploration", "Legacy", "Collectibles", "Events", "Miscellaneous" }
 P.CATEGORIES = CATEGORIES
 local CATEGORY_RANK = {}
 for i, c in ipairs(CATEGORIES) do CATEGORY_RANK[c] = i end
@@ -963,7 +963,9 @@ local function suggestions(byId, tabs, openIndex)
 end
 
 -- Play next: the top suggestion when it fits the player's level (it has a
--- reason) and is not open in a tab; nothing otherwise (no card, no mark).
+-- reason), is not open in a tab, and the active tab is not already an
+-- unfinished leveling guide whose level range still fits; nothing otherwise
+-- (no card, no mark).
 -- -> { guide, why } | nil
 local playNext
 -- The suggestions on show ({ sugg, why }): P.Render works them out again (on
@@ -972,7 +974,20 @@ local playNext
 -- them (P.Redraw), as ranking every guide each time made garbage.
 local shownSugg
 
-local function playNextOf(sugg, why, openIndex)
+local function playNextOf(sugg, why, openIndex, tabs, active, byId)
+	local cur = tabs and active and tabs[active]
+	local cg = cur and byId and byId[cur.guideId]
+	if cg and categoryOf(cg) == "Leveling" then
+		local st = guideState(cg.id)
+		if st ~= "done" and st ~= "passed" then
+			local G = ns.Guides
+			local player = playerInfo()
+			local level = player and player.level
+			local lo, hi
+			if G and G.Levels then lo, hi = G.Levels(cg, player and player.faction) end
+			if level and lo and level >= lo and level <= (hi or lo) then return nil end
+		end
+	end
 	local g = sugg[1]
 	if g and why[g] and not openIndex[g.id] then return { guide = g, why = why[g] } end
 end
@@ -2096,6 +2111,7 @@ local function renderDetails(byId, tabs, active)
 	local E = ns.Engine
 	local parts = { d.Star, d.Title, d.ProgLabel, d.ProgPct, d.Prog, d.FactRule, d.Scroll, d.Load, d.NewTab, d.Credits, d.Source, d.Mark, d.Tally }
 	if not g then
+		d.Art.psDesat = nil
 		d.psArt = ZoneArt.Paint(d.Art, nil, nil, nil, 1)
 		for _, p in ipairs(parts) do p:Hide() end
 		d.LeadHead:Hide()
@@ -2118,9 +2134,16 @@ local function renderDetails(byId, tabs, active)
 	d.EmptyTitle:Hide()
 	d.EmptyNote:Hide()
 	for _, p in ipairs(parts) do p:Show() end
-	local fx, fy
-	if E and E.GuideFocus then fx, fy = E.GuideFocus(g.id) end
-	d.psArt = ZoneArt.Paint(d.Art, g.zone, fx, fy, skyIndex(g.id))
+	local banner = ZoneArt.Banner and ZoneArt.Banner(g.zone)
+	if banner then
+		d.Art.psDesat = 0
+		d.psArt = ZoneArt.Picture(d.Art, banner)
+	else
+		d.Art.psDesat = nil
+		local fx, fy
+		if E and E.GuideFocus then fx, fy = E.GuideFocus(g.id) end
+		d.psArt = ZoneArt.Paint(d.Art, g.zone, fx, fy, skyIndex(g.id))
+	end
 	local fav = P.IsFavorite(g.id)
 	W.SetIconState(d.Star, fav)
 	d.Star.psTip = fav and L["Remove from favourites"] or L["Add to favourites"]
@@ -3037,7 +3060,7 @@ local function render()
 		shownSugg = { sugg = sugg, why = why }
 	end
 	local sugg, why = shownSugg.sugg, shownSugg.why
-	playNext = playNextOf(sugg, why, openIndex)
+	playNext = playNextOf(sugg, why, openIndex, tabs, active, byId)
 	playDrawn = false
 	local y, nf, ng, nc = 8, 0, 0, 0
 	visibleIds = {}

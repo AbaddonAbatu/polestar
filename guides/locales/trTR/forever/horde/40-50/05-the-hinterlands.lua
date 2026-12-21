@@ -227,11 +227,13 @@ return {
 
 	-- Step 45: Skulk Rock
 	-- {item:8684} Hinterlands Honey Ripple · {area:351} Skulk Rock
-	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "{item:8684} sandıkları, {area:351}'taki terk edilmiş Horde kampının çevresinde, ooze'ların arasında duruyor.",
+	-- was: ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "{item:8684} sandıkları, {area:351}'taki terk edilmiş Horde kampının çevresinde, ooze'ların arasında duruyor."
+	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351} and inside the cave behind it, among the oozes."] = "",
 
 	-- Step 46: Wildkin Muisek
-	-- {area:1883} Valorwind Lake
-	["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "Dikkat: {area:1883} çevresinde gizlenmiş kurtlar ve grifonlar dolaşır.",
+	-- {area:1883} Valorwind Lake · {npc:14738} Otho Moji'ko · {area:3317} Revantusk Village
+	-- plural, as words: Long Elegant Feathers = {item:4589} Long Elegant Feather · Razorbeak Gryphons = {npc:2658} Razorbeak Gryphon · Trained Razorbeaks = {npc:2657} Trained Razorbeak · Razorbeak Skylords = {npc:2659} Razorbeak Skylord
+	["Careful: Stealthed wolves and griffons roam the {area:1883} area. Long Elegant Feathers drop from Razorbeak Gryphons, Trained Razorbeaks and Razorbeak Skylords (ignore the feathers on the ground) — gather 10 now for {npc:14738}'s next quest at {area:3317}."] = "",
 
 	-- Step 47: Agol'watha: finish Vilebranch trolls
 	-- {area:1884} Agol'watha
@@ -323,10 +325,24 @@ return {
 	["{area:272} flight master"] = "{area:272} uçuş ustası",
 
 	-- Step 67: Mirelle Tremayne
-	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne · {object:3202} Grom'gol
-	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} before taking the {object:3202} zeppelin."] = "",
+	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne
+	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} if you still carry it."] = "",
 
-	-- Step 68: Chemist Fuely
+	-- Step 68: Oran Snakewrithe
+	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2782} Rin'ji's Secret
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2782} while it pays full experience."] = "",
+
+	-- Step 69: Oran Snakewrithe: Lines of Communication
+	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2995} Lines of Communication
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2995} from Highvale."] = "",
+
+	-- Step 70: Apothecary Zinge
+	-- {quest:864} Return to Apothecary Zinge
+	["In the Apothecarium, right beside Chemists Fuely and Cuely: hand in {quest:864} from Tanaris Field Sampling."] = "",
+	-- {npc:5204} Apothecary Zinge
+	["{npc:5204}, the Apothecarium"] = "",
+
+	-- Step 71: Chemist Fuely
 	-- {npc:10136} Chemist Fuely · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {npc:8390} Chemist Cuely · {zone:1447} Azshara · {zone:1458} Undercity
 	["In the Apothecarium: {npc:10136} wants slime samples from {zone:1449} and {zone:1448}, and {npc:8390} beside him wants tide-pool samples from {zone:1447} — all gathered on the Kalimdor loop before your next {zone:1458} stop."] = "",
 	-- {npc:10136} Chemist Fuely
@@ -334,24 +350,24 @@ return {
 	-- {npc:8390} Chemist Cuely · {quest:3568} Seeping Corruption · {zone:1447} Azshara
 	["{npc:8390}: {quest:3568} ({zone:1447} tide pools)"] = "",
 
-	-- Step 69: Zeppelin to Grom'gol
+	-- Step 72: Zeppelin to Grom'gol
 	-- {object:3202} Grom'gol
 	["Zeppelin to {object:3202}"] = "{object:3202}'a zeplin",
 
-	-- Step 70: Grom'gol Base Camp
+	-- Step 73: Grom'gol Base Camp
 	-- {area:117} Grom'gol Base Camp · {npc:2497} Nimboya · {object:2076} Bubbling Cauldron
 	["The zeppelin lands at {area:117}; {npc:2497} stands by the {object:2076}."] = "",
 
-	-- Step 71: Speaking with Gan'zulah
+	-- Step 74: Speaking with Gan'zulah
 	-- {object:2076} Bubbling Cauldron · {quest:586} Speaking with Gan'zulah · {npc:1059} Ana'thek the Cruel
 	["the {object:2076}: {quest:586} ({npc:1059} 45)"] = "",
 
-	-- Step 72: Zul'Mamwe
+	-- Step 75: Zul'Mamwe
 	["Zul'Mamwe"] = "Zul'Mamwe",
 	-- {npc:1059} Ana'thek the Cruel · {npc:1060} Mogh the Undying
 	["Ride east to the Skullsplitter ruins east of the Venture Co. mine. {npc:1059} (45) walks the south-western ruins with two guards; pull the guards first. Watch for {npc:1060} (elite, 44) around 47.7,44.3."] = "",
 
-	-- Step 73: Grom'gol Base Camp: Speaking with Gan'zulah
+	-- Step 76: Grom'gol Base Camp: Speaking with Gan'zulah
 	-- {object:3202} Grom'gol
 	["Back west to {object:3202}."] = "Batıya, {object:3202}'a geri dön.",
 	-- {object:2076} Bubbling Cauldron
@@ -361,20 +377,30 @@ return {
 	-- {npc:2519} Kin'weelay · {area:35} Booty Bay
 	["{npc:2519}: the basilisks bask beside the road south, on the ride to {area:35}"] = "{npc:2519}: baziliskler güneydeki yolun kenarında güneşleniyor, {area:35}'e giderken",
 
-	-- Step 74: Ironjaw Basilisks
+	-- Step 77: Ironjaw Basilisks
 	-- plural, as words: Ironjaw Basilisks = {npc:1551} Ironjaw Basilisk
 	["Ironjaw Basilisks"] = "Ironjaw Basilisk'ler",
 	-- {area:35} Booty Bay
 	-- plural, as words: Ironjaw Basilisks = {npc:1551} Ironjaw Basilisk
 	["Ride south along the road towards {area:35}; the Ironjaw Basilisks bask on the rocks east of it in the middle of the jungle."] = "",
 
-	-- Step 75: Booty Bay
-	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
-	["Continue south into {area:35}. {npc:7406} has his workshop on the upper ring of the bay; {npc:2491} and {npc:2498} sit in the inn."] = "",
+	-- Step 78: Oglethorpe Obnoticus
+	-- {zone:1444} Feralas · {npc:7406} Oglethorpe Obnoticus · {area:35} Booty Bay
+	["Only if you escorted the {zone:1444} robot: {npc:7406} has his workshop on the upper ring of {area:35}."] = "",
 	-- {npc:7406} Oglethorpe Obnoticus
 	["{npc:7406}, inside"] = "İçeride {npc:7406}",
-	-- {npc:7406} Oglethorpe Obnoticus
-	["{npc:7406}: OOX-09/HL"] = "",
+
+	-- Step 79: Oglethorpe Obnoticus
+	-- {zone:1446} Tanaris · {npc:7406} Oglethorpe Obnoticus
+	["Only if you escorted the {zone:1446} robot: {npc:7406} takes it too."] = "",
+
+	-- Step 80: Oglethorpe Obnoticus
+	-- {zone:1425} The Hinterlands · {npc:7406} Oglethorpe Obnoticus
+	["Only if you escorted the {zone:1425} robot: {npc:7406} takes OOX-09/HL as well."] = "",
+
+	-- Step 81: Booty Bay
+	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
+	["Continue south into {area:35}. {npc:7406} has his workshop on the upper ring of the bay; {npc:2491} and {npc:2498} sit in the inn."] = "",
 	-- {zone:1446} Tanaris
 	["\"Sea Wolf\" MacKinley, on the top floor: Stoley's shipment from {zone:1446}"] = "En üst katta \"Sea Wolf\" MacKinley: {zone:1446} bölgesinden Stoley'nin sevkiyatı",
 	-- {npc:2487} Fleet Master Seahorn
@@ -382,45 +408,46 @@ return {
 	-- {npc:2491} Whiskey Slim
 	["{npc:2491}, in the inn"] = "Handa {npc:2491}",
 
-	-- Step 76: Booty Bay: carried errands
+	-- Step 82: Booty Bay: carried errands
 	-- {area:35} Booty Bay
 	["{area:35}: carried errands"] = "",
 	-- {npc:2498} Crank Fizzlebub · {quest:1118} Back to Booty Bay
 	["{npc:2498}, inside the inn: {quest:1118}"] = "",
 
-	-- Step 77: The Bloodsail ships
+	-- Step 83: The Bloodsail ships
 	["The Bloodsail ships"] = "Bloodsail gemileri",
 	-- {area:43} Wild Shore · {npc:2550} Captain Stillwater · {npc:2548} Captain Keelhaul · {npc:2546} Fleet Master Firallon
 	["South of Booty Bay, three Bloodsail ships lie off the {area:43}: {npc:2550}, {npc:2548} and {npc:2546} each stand on a deck with their crews. Swim out and work from ship to ship."] = "Booty Bay'in güneyinde, {area:43} açıklarında üç Bloodsail gemisi duruyor: {npc:2550}, {npc:2548} ve {npc:2546} her biri tayfalarıyla birlikte bir güvertede. Yüzerek açıl ve gemiden gemiye ilerle.",
 
-	-- Step 79: Monogrammed Sash
+	-- Step 85: Monogrammed Sash
 	-- {quest:8552} The Monogrammed Sash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {quest:8552} needs a group of 2. Skip it if you are alone."] = "",
 
-	-- Step 84: King Mukla
+	-- Step 90: King Mukla
 	-- {npc:1559} King Mukla · {area:297} Jaguero Isle · {npc:2634} Princess Poobah · {item:4103} Shackle Key
 	["{npc:1559} (level 51, elite) sits on {area:297} a short walk south-east of {npc:2634}, with his gorillas around him: grouping up is advised. Clear the gorillas first, then pull him: he carries the {item:4103}."] = "",
 
-	-- Step 85: Fly to Grom'gol
+	-- Step 91: Fly to Grom'gol
 	-- {object:3202} Grom'gol
 	["Fly to {object:3202}"] = "{object:3202}'a uç",
 	-- {area:35} Booty Bay
 	["{area:35} flight master"] = "{area:35} uçuş ustası",
 
-	-- Step 87: Back to Grom'gol
+	-- Step 93: Back to Grom'gol
 	-- {object:3202} Grom'gol
 	["Back to {object:3202}"] = "{object:3202}'a dön",
 
-	-- Step 88: The Mind's Eye
+	-- Step 94: The Mind's Eye
 	-- {npc:818} Mai'Zoth
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:818} (level 47 elite) needs a group of 2. Skip it if you are alone.\nCareful: Two elite caster guards, around level 45, stand with {npc:818} and join the fight together with him."] = "",
 
-	-- Step 90: Saving Yenniku
+	-- Step 96: Saving Yenniku
 	["while he is alive: the gem fills; don't kill him"] = "o hayattayken: taş dolar; onu öldürme",
 	-- {item:3912} Soul Gem
 	["Use the {item:3912} on Yenniku"] = "Yenniku üzerinde {item:3912} kullan",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "Dikkat: {area:1883} çevresinde gizlenmiş kurtlar ve grifonlar dolaşır.",
 	-- ["Fly to {area:75}"] = "{area:75}'a uç",
 	-- ["Heavy War Golems patrol the Cauldron below {npc:8479} and drop the oil; the Magma and Blazing Elementals drifting among them drop the hearts. The Dark Iron Taskmasters and Slavers drive the slaves on the paths; a Slaver may drop the {item:11818}: keep it.\nThe Searing Lava Spiders roam the plateaus and lava pools in the south-west of the gorge.\n{area:1443} opens in the north of the Cauldron. Incendosaurs swim in its lava pools: pull them to the edge. The secret plans lie on the pit's upper ledge.\nCareful: Dark Iron Slavers (level 45-46) call for help from allies within 15 yd when pulled, cast Net from up to 15 yd, and use Rend in melee. The biggest Incendosaurs and Lava Spiders are 49: pull them one at a time."] = "Heavy War Golem'ler {npc:8479}'in aşağısındaki Cauldron'da devriye gezer ve yağı düşürür; aralarında süzülen Magma ve Blazing Elemental'ler kalpleri düşürür. Dark Iron Taskmaster'lar ve Slaver'lar patikalarda köleleri çalıştırır; bir Slaver {item:11818} düşürebilir: sakla.\nSearing Lava Spider'lar kanyonun güneybatısındaki platolarda ve lav havuzlarında dolaşır.\n{area:1443}, Cauldron'un kuzeyinde açılır. Incendosaur'lar lav havuzlarında yüzer: onları kenara çek. Gizli planlar çukurun üst çıkıntısında duruyor.\nDikkat: Dark Iron Slaver'lar (45-46. seviye) çekildiklerinde 15 yard içindeki müttefiklerinden yardım çağırır, 15 yarda kadar uzaktan Net atar ve yakın dövüşte Rend kullanır. En büyük Incendosaur'lar ve Lava Spider'lar 49: onları birer birer çek.",
 	-- ["If you skipped {quest:7816} or the {area:354} group quests, grind here to level 49.02 to stay on the route's plan."] = "{quest:7816} görevini ya da {area:354} grup görevlerini atladıysan, rotanın planında kalmak için burada 49.02. seviyeye kadar yaratık kes.",
@@ -436,6 +463,7 @@ return {
 	-- ["The Highvale elves camp around {area:350}. Burn the report, the notes and the records in their camps. {npc:7780} is held inside the lodge: lead him out and fight off the ambush on the way.\nCareful: Groups of about three elves ambush the escort, usually twice."] = "Highvale elfleri {area:350} köşkünün çevresinde kamp kurmuş. Kamplarındaki raporu, notları ve kayıtları yak. {npc:7780} köşkün içinde tutuluyor: onu dışarı çıkar ve yoldaki pusuyu püskürt.\nDikkat: Eskorta yaklaşık üçer elften oluşan gruplar, genelde iki kez pusu kurar.",
 	-- ["The big turtles crawl along the beaches north of the village, and {npc:2491}'s bottles of port lie on the same beaches, from the village up to the {area:307}: pick them up as you go. A snapjaw can drop OOX-09/HL's distress beacon, rarely: keep it.\nCareful: the biggest Saltwater Snapjaws are 50: pull them one at a time."] = "Büyük kaplumbağalar köyün kuzeyindeki sahillerde sürünür; {npc:2491}'in porto şarabı şişeleri de aynı sahillerde, köyden {area:307}'e kadar dağılmış: geçerken topla. Bir snapjaw nadiren OOX-09/HL imdat işaretini düşürebilir: sakla.\nDikkat: en büyük Saltwater Snapjaw'lar 50: onları birer birer çek.",
 	-- ["The bloodmages"] = "Bloodmage'ler",
+	-- ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "{item:8684} sandıkları, {area:351}'taki terk edilmiş Horde kampının çevresinde, ooze'ların arasında duruyor.",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills.\nEast of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south.\nCareful: Scorpok Stingers (50-51) use {spell:5416}; {npc:8301} adds Knockdown. Pull the Stingers one at a time."] = "Beş görev aynı parçaları ister: hepsini tek turda topla. Yolun batısında {npc:5982} akbabaları, Starving Snickerfang'ler, Scorpok Stinger'lar ve Deatheye baziliskleri tepeleri paylaşır.\nYolun doğusunda Ashmane yaban domuzları ve Grunter'lar Redstone bazilisklerinin yanındaki yamaçlarda eşelenir. Daha güneydeki 52. seviye Helboar'lardan uzak dur.\nDikkat: Scorpok Stinger'lar (50-51) {spell:5416} kullanır; {npc:8301} buna Knockdown'ı da ekler. Stinger'ları birer birer çek.",
 	-- ["The ghostly orc stands by the road where the swamp meets the canyon into the {zone:1419}. Listen to his story."] = "Hayalet ork, bataklığın {zone:1419} bölgesine açılan kanyonla birleştiği yerde, yolun kenarında duruyor. Hikâyesini dinle.",
 	-- ["Their follow-ups ask for the same parts again for a buff item and pay no experience: leave them."] = "Devam görevleri bir buff eşyası için aynı parçaları yeniden ister ve XP vermez: bunları alma.",

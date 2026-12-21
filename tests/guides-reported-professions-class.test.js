@@ -482,11 +482,18 @@ test('class guides: every step waits on its own level for mobs and quests at mos
 			for (const goal of step.goals) if (goal.quest && timedAt[goal.quest] && goal.t !== 'accept') own = Math.max(own, timedAt[goal.quest]);
 			for (const goal of step.goals) {
 				const q = goal.quest && refData().quests[goal.quest];
-				if (goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
-				if (q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				// Dungeon Set 2 (#6345): every Tier 0.5 quest is stamped level 60 with minLevel 58,
+				// but the opening solo chain (samples, ash, Ectoplasm ghosts 54-59) is genuinely
+				// playable at 58; line 494 still checks actual outdoor mobs are <= own + 1 (so
+				// Magma Lord Bokk, level 60, still requires 59).
+				const t05Solo58 = G.endsWith('/dungeon-set-2.guide') && q && q.level === 60 && (q.minLevel || 60) <= own && own >= 58;
+				if (!t05Solo58 && goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
+				if (!t05Solo58 && q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
 				const item = goal.t === 'collect' ? refData().items[goal.item] : null;
+				// Capital trade-in of a BoE Dungeon Set 1 bracer at Deliana/Mokvar is not an outdoor mob fight.
+				const t0TradeIn = t05Solo58 && goal.t === 'collect' && step.title.includes('A Supernatural Device');
 				// Droppers with a real chance (1% or more): a quest giver "drops" the item he hands out.
-				const droppers = item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
+				const droppers = !t0TradeIn && item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
 				// A kill objective on a side's own NPC is a heal or a talk (the priest robes' wounded guards); raid bosses
 				// (63, the game's boss sentinel) and anything at the level cap are past what a hold can wait for.
 				const friend = goal.t === 'kill' && refData().npcs[goal.npc] && refData().npcs[goal.npc].faction;
@@ -549,6 +556,7 @@ test('side guides: no step sends a character to an NPC of the other faction (#24
 			for (const goal of step.goals) {
 				const n = goal.npc && goal.t !== 'kill' && refData().npcs[goal.npc];
 				if (!n || (n.faction !== 'A' && n.faction !== 'H')) continue;
+				if (goal.t === 'talk' && goal.quest && (refData().quests[goal.quest]?.objectives || []).some((o) => o.type === 'talk' && o.id === goal.npc)) continue;
 				const own = n.faction === 'A' ? 'Alliance' : 'Horde';
 				const set = applicable([head, step.only, goal.only]);
 				const others = set.factions.includes(own === 'Alliance' ? 'Horde' : 'Alliance') ? set.races.filter((r) => (SIDE[r] ? SIDE[r] !== own : r === 'Skyborne')) : [];
@@ -897,6 +905,7 @@ test('Bear Form approaches follow completed visits without dropping carried work
 	const zones = new Data({ zones: {
 		1450: { id: 1450, name: 'Moonglade' }, 1457: { id: 1457, name: 'Darnassus' },
 		1416: { id: 1416, name: 'Alterac Mountains' }, 1412: { id: 1412, name: 'Mulgore' },
+		2521: { id: 2521, name: 'Zephras Isle' },
 	} });
 	const islandStates = [
 		['chain untaken', [], [], false],
@@ -1013,6 +1022,22 @@ test('Bear Form approaches follow completed visits without dropping carried work
 
 
 // --- Class guide audit (0.3.7) ----------------------------------------------------------------------
+
+test('Aquatic Form lets the planner reach the Barrens lockbox directly after a hearth (#6838)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/druid/aquatic-form.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const steps = ast.steps.filter((s) => s.only?.factions?.includes('Horde'));
+	const trial = steps.findIndex((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 30));
+	const box = steps.findIndex((s) => s.goals.some((g) => g.verb === 'collect' && g.item === 15883));
+	assert.ok(trial >= 0 && box > trial, 'the lockbox still needs Trial of the Sea Lion');
+	assert.deepEqual(steps[box].only.races.slice().sort(), ['Skyborne', 'Tauren']);
+	const trip = steps.slice(trial, box + 1).flatMap((s) => s.goals);
+	const start = trip.findIndex((g) => g.verb === 'accept' && g.quest === 30);
+	assert.equal(trip[start + 1].verb, 'collect', 'no compulsory flight from the Crossroads');
+	assert.equal(trip[start + 1].item, 15883);
+});
 
 // Aquatic Form (Tauren, Horde Skyborne): the Barrens half (Sludge Fen, outside Orgrimmar) on the way to the zeppelin,
 // then Silverpine, then Moonglade: one sea crossing instead of Silverpine first and back to the Barrens.
@@ -1416,11 +1441,14 @@ test('#3823 Cooking 1-300: the recipe is bought at its vendor, then used from th
 				stub.login(); stub.advance(0.5)
 				local E = Polestar.Engine
 				E.SetGuide("forever/professions/cooking")
+				local who = { faction = "Horde", race = "Troll", class = "WARLOCK" }
 				local function find(t, key, id)
 					for i, step in ipairs(E.GetGuide().steps) do
-						for j, g in ipairs(step.goals) do
-							if g.t == t and g[key] == id then
-								for _, v in ipairs(E.GetStepView(i).goals) do if v.index == j then return i, v end end
+						if not step.only or Polestar.Guides.Matches(step.only, who) then
+							for j, g in ipairs(step.goals) do
+								if g.t == t and g[key] == id then
+									for _, v in ipairs(E.GetStepView(i).goals) do if v.index == j then return i, v end end
+								end
 							end
 						end
 					end
@@ -1531,5 +1559,155 @@ test("forever/class/rogue/poisons-alliance.guide: both ways through Klaven's Tow
 		const text = [step.note, step.tip].flat().filter(Boolean).join(' ');
 		assert.match(text, /80 Lockpicking/, `${step.title} names the 80 Lockpicking`);
 		assert.doesNotMatch(text, /70-75/, `${step.title} no longer says 70-75`);
+	}
+});
+
+// #5213 (Synn, #5662): Vendor-Tron 1000 (12245) and Super-Seller 680 (12246) travel with Desolace's Gizelton Caravan
+// and despawn, so Fishing and Cooking guides must route to permanent town vendors instead.
+test('#5213: Fishing and Cooking guides do not route to Gizelton Caravan vendors (Vendor-Tron 1000 / Super-Seller 680)', { skip }, () => {
+	const caravan = new Set([12245, 12246]);
+	for (const file of [
+		'forever/professions/fishing.guide',
+		'forever/professions/fishing-cooking.guide',
+		'forever/professions/cooking.guide',
+		'forever/professions/skinning-cooking.guide',
+	]) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, file), 'utf8');
+		assert.doesNotMatch(text, /Vendor-Tron 1000|Super-Seller 680/, `${file} should not name caravan vendors`);
+		for (const { goal } of goals(file)) {
+			if (goal.t !== 'buy') continue;
+			assert.ok(!caravan.has(goal.npc), `${file}: buy ${goal.item} targets caravan npc ${goal.npc}`);
+			for (const c of goal.candidates || []) {
+				assert.ok(!caravan.has(c.npc), `${file}: buy ${goal.item} candidate includes caravan npc ${c.npc}`);
+			}
+		}
+	}
+	const route = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'lib', 'professions', 'routes', 'cooking.json'), 'utf8'));
+	for (const [id, bySide] of Object.entries(route.recipes || {})) {
+		for (const [side, ids] of Object.entries(bySide)) {
+			assert.ok(!ids.some((n) => caravan.has(n)), `cooking.json recipe ${id} (${side}) includes caravan vendor: ${ids}`);
+		}
+	}
+});
+
+test('#6315: Dungeon Set 2 points missing armor pieces to their dungeon and finished exchanges to the quest giver', { skip }, () => {
+	const entrances = require('../data/codex/entrances.json').entrances;
+	const door = (key) => entrances.find((e) => e.key === key);
+	const stratholme = door('stratholme');
+	// The item droppers are in forever-db/data/item_source.jsonl. Where several dungeons
+	// drop a tradeable piece, the guide tip's first dungeon is the farming destination.
+	// For Stratholme, entrances.json assigns the dropper to the live or undead wing.
+	const destinations = new Map();
+	const groups = [
+		[door('scholomance'), [16667, 16677, 16684, 16686, 16689, 16693, 16698, 16701, 16705, 16707, 16710, 16711, 16716, 16720, 16722, 16727, 16731, 16734]],
+		[door('blackrock-spire'), [16666, 16669, 16670, 16672, 16673, 16674, 16676, 16679, 16680, 16681, 16683, 16688, 16690, 16695, 16696, 16700, 16703, 16706, 16712, 16713, 16715, 16718, 16721, 16726, 16729, 16730, 16733, 16735]],
+		[stratholme.doors.find((d) => d.wing === 'live'), [16682, 16685, 16692, 16697, 16708, 16717, 16724, 16725, 16736]],
+		[stratholme.doors.find((d) => d.wing === 'undead'), [16668, 16671, 16675, 16678, 16687, 16691, 16694, 16699, 16702, 16704, 16709, 16714, 16719, 16723, 16728, 16732, 16737]],
+	];
+	for (const [entrance, items] of groups) {
+		for (const item of items) destinations.set(item, entrance);
+	}
+	const atDoor = (g, e) => g.map === e.map && g.x === e.x && g.y === e.y && g.f !== 'e';
+	const guides = allGuides().filter((file) => file.endsWith('/dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const pieces = goals(file).filter(({ goal }) => goal.t === 'collect' && destinations.has(goal.item));
+		assert.equal(pieces.length, 16, file + ' has eight pieces on each side');
+		for (const { goal, step } of pieces) {
+			const msg = file + ': ' + goal.itemName + ' for ' + goal.quest;
+			assert.ok(atDoor(goal, destinations.get(goal.item)), msg);
+			const handin = step.goals.find((g) => g.t === 'turnin' && g.quest === goal.quest);
+			const alliance = step.only.factions.includes('Alliance');
+			assert.ok(handin, msg + ' has a hand-in');
+			assert.deepEqual([handin.map, handin.npc, handin.x, handin.y],
+				alliance ? [1455, 230319, 43.6, 52.7] : [1454, 230317, 34.7, 38.1], msg + ' returns to its quest giver');
+		}
+	}
+});
+
+// #6299 (Dr3amlezz, 4.5.2 Beta): Conjure Water (Arcane Refreshment) sent every step to the outdoor Dire Maul
+// Meeting Stone (58.0, 44.5), pulling players standing inside the Eldre'Thalas courtyard back out through the
+// gate. Point Lorekeeper Lydros at the Dire Maul North portal (62.5, 24.9) and Hydrospawn at the East portal (64.8, 30.0).
+test('forever/class/mage/arcane-refreshment.guide: points to the Dire Maul courtyard portals instead of the Meeting Stone (#6299)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/mage/arcane-refreshment.guide');
+	const text = fs.readFileSync(file, 'utf8');
+	const diag = new Diagnostics();
+	const ast = parseGuide(text, file, diag);
+	assert.deepEqual(diag.errors, []);
+	const allGoals = ast.steps.flatMap((s) => s.goals);
+	const accept = allGoals.find((g) => g.verb === 'accept' && g.quest === 7463);
+	const collect = allGoals.find((g) => g.verb === 'collect' && g.item === 18299);
+	const turnin = allGoals.find((g) => g.verb === 'turnin' && g.quest === 7463);
+	assert.deepEqual([accept.x, accept.y], [62.5, 24.9]);
+	assert.deepEqual([collect.x, collect.y], [64.8, 30.0]);
+	assert.deepEqual([turnin.x, turnin.y], [62.5, 24.9]);
+});
+
+test('#6598: all Dungeon Set 2 guides offer the Ghost Revealer before returning Proof of Life to Anthion', { skip }, () => {
+	const guides = allGuides().filter((file) => file.endsWith('/dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const handin = goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === 8946);
+		assert.ok(handin, file);
+		const step = handin.step.goals;
+		const reveal = step.find((goal) => goal.t === 'use' && goal.item === 22115);
+		assert.ok(reveal && step.indexOf(reveal) < step.indexOf(handin.goal), file);
+		assert.deepEqual([reveal.map, reveal.x, reveal.y, reveal.f !== 'e'], [1423, 26.1, 11.3, true], file);
+		// The later return (The Challenge's hand-in) needs the Revealer too.
+		const later = goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === 9015);
+		assert.ok(later && later.step.goals.some((goal) => goal.t === 'use' && goal.item === 22115), file);
+		// The materials reminder comes while the player is still in a capital, where the bank is.
+		const leave = [8977, 8978].map((quest) => goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === quest));
+		for (const found of leave) assert.match([found.step.note, found.step.tip].flat().join(' '), /4 Cured Rugged Hides/, file);
+	}
+});
+
+// #6536 (Ceaser, 5.0.1 Beta): "doesn't say which dire maul to go into". The arrow leads to the North portal
+// (#6299); the tip must name that wing first and not offer the West wing as a way in without the Crescent Key.
+test('forever/class/mage/arcane-refreshment.guide: says which Dire Maul wing to enter for Lydros (#6536)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/class/mage/arcane-refreshment.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const step = ast.steps.find((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 7463));
+	const tip = [step.note, step.tip].flat().filter(Boolean).join(' ');
+	assert.match(tip, /Go in by the North wing/);
+	assert.match(tip, /West wing[^.]*needs the key/);
+});
+
+// #6874 (imp, 5.0.3 Beta): Falrin Treeshaper's step "doesn't lead to an entrance". Every Dungeon Set 2 guide put
+// its Dire Maul goals at the gate in the High Wilderness (59.2, 45.1), outside the courtyard and far from any portal.
+// Each goal goes to its wing's portal (data/codex/entrances.json): Falrin's hand-ins and the Jeering Spectre's
+// Essence to the West portal (Falrin is in the Athenaeum), the Gordok ogres' Ogre Warbeads to the North portal,
+// and Isalien and her brazier to the East portal.
+test('#6874: Dungeon Set 2 points each Dire Maul goal at its wing\'s portal, not the outer gate', () => {
+	const dm = require('../data/codex/entrances.json').entrances.find((e) => e.key === 'dire-maul');
+	const wing = (w) => dm.doors.find((d) => d.wing === w);
+	const falrin = new Set([8948, 8949, 8950, 9015]);
+	const target = (g) => {
+		if (g.verb === 'collect' && g.item === 21982) return wing('north');
+		if ((g.verb === 'kill' && g.npc === 16097) || (g.verb === 'use' && g.item === 22050)) return wing('east');
+		if (g.verb === 'collect' && g.item === 22224) return wing('west');
+		if ((g.verb === 'accept' || g.verb === 'turnin') && falrin.has(g.quest)) return wing('west');
+		return null;
+	};
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const all = ast.steps.flatMap((s) => s.goals);
+		const name = path.relative(OFFICIAL_DIR, file);
+		for (const g of all) {
+			assert.ok(!(g.x === dm.x && g.y === dm.y), `${name}:${g.line} points at the Dire Maul gate, not a portal`);
+		}
+		const pinned = all.filter((g) => target(g) && g.zone && g.zone.name === 'Feralas');
+		assert.ok(pinned.filter((g) => g.verb === 'turnin' && falrin.has(g.quest)).length >= 3, `${name}: Falrin's hand-ins`);
+		for (const g of pinned) {
+			const d = target(g);
+			assert.deepEqual([g.x, g.y], [d.x, d.y], `${name}:${g.line} ${g.verb} goes to the ${d.wing} portal`);
+		}
 	}
 });
