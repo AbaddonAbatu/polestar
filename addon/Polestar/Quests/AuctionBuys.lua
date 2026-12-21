@@ -410,6 +410,17 @@ local function judge(scope)
 	return cands, pending
 end
 
+-- Return the cached list for `scope` without running judge() (nil when cold).
+function AB.CachedList(scope)
+	scope = scope == "guide" and "guide" or "all"
+	local hit = cache[scope]
+	if hit then
+		hit.probe = nil
+		return hit.list, hit.pending
+	end
+	return nil, nil
+end
+
 function AB.List(scope)
 	scope = scope == "guide" and "guide" or "all"
 	local hit = cache[scope]
