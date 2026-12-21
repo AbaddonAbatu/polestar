@@ -13,7 +13,7 @@ return {
 
 	-- Step 1: Lorekeeper Lydros
 	-- {area:1099} Camp Mojache · {area:2577} Dire Maul · {zone:1444} Feralas · {npc:14368} Lorekeeper Lydros · {item:18249} Crescent Key · {item:18594} Powerful Seaforium Charge
-	["Fly to Feathermoon (Alliance) or {area:1099} (Horde) and ride to {area:2577} in central {zone:1444}. {npc:14368} waits in the Athenaeum, the library. Go in by the North wing, at the north end of the courtyard: its doors need a {item:18249} (it drops from the imp Pusillin in the East wing; a {item:18594} also opens them; Blink no longer gets past). The West wing reaches the library too, but its door needs the key as well. Other mages in your group can take it too: share it."] = "",
+	["Fly to Feathermoon (Alliance) or {area:1099} (Horde) and ride to {area:2577} in central {zone:1444}. {npc:14368} waits in the Athenaeum, the library. Go in by the North wing, at the north end of the courtyard: its doors need a {item:18249} (it drops from the imp Pusillin in the East wing; a {item:18594} also opens them; Blink no longer gets past). The West wing reaches the library too, but its door needs the key as well. Other mages in your group can take it too: share it."] = "联盟飞往羽月要塞，部落飞往{area:1099}，再骑往{zone:1444}中部的{area:2577}。{npc:14368}在图书馆里。从庭院北端的北区入口进去。开门需要东区小鬼普希林掉落的{item:18249}，也可以用{item:18594}炸开。现在已经无法用闪现术穿门了。西区也能通往图书馆，但那边的门同样需要钥匙。队里的其他法师也能接这个任务，记得共享给他们。",
 
 	-- Step 2: Hydrospawn
 	["Hydrospawn"] = "海多斯博恩",

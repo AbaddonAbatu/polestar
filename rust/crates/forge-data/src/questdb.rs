@@ -20,7 +20,7 @@
 //!               (Era) mask, which never excludes Skyborne; nil when races is nil
 //!     faction   1 Alliance, 2 Horde, nil either (from the race mask, else the givers)
 //!     start/finish  one ref or a list of refs: NPC id > 0, object id < 0
-//!     startItem one item id or a list; excl: one id or a list
+//!     startItem one item id or a list; excl: quests that close this one, including breadcrumb targets
 //!     items     the items the quest hands over (QuestieDB's sourceItemId and
 //!               requiredSourceItems: Bethor's Scroll for Thule Ravenclaw), with
 //!               what comes out of a box it hands over (items.json `containers`:
@@ -58,7 +58,7 @@ use std::path::{Path, PathBuf};
 
 use forge_guide::cluster::cluster_points;
 use forge_guide::js::{num_str, parse_json, V};
-use forge_guide::prereqs::codex_prereqs;
+use forge_guide::prereqs::{closed_by_of, codex_prereqs};
 
 pub const ADDON: &str = "Polestar_QuestDB";
 pub const SCHEMA: u32 = 2;
@@ -436,6 +436,8 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 
 		// The pack keeps a prerequisite no NPC gives, as the Codex does (Somber News, #4492), so FollowUps lead back to it.
 		let pre = codex_prereqs(&q, &quest_of);
+		// The tracker checks this field both on acceptance and on completion (#2838).
+		let closed: Vec<f64> = closed_by_of(&V::Num(id as f64), &quests).into_iter().filter(|p| has_quest(*p)).collect();
 		let pre_all: Vec<f64> = list(&pre.get("all")).into_iter().filter(|p| has_quest(*p)).collect();
 		let pre_any: Vec<f64> = list(&pre.get("any")).into_iter().filter(|p| has_quest(*p)).collect();
 		// Only QuestieDB's Forever store carries the Skyborne bits; a pfQuest mask is an Era mask.
@@ -474,7 +476,7 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 				one_or_list(&finish),
 				one_or_list(&start_items),
 				one_or_list(&pre_any),
-				one_or_list(&list(&q.get("excl")).into_iter().filter(|p| has_quest(*p)).collect::<Vec<f64>>()),
+				one_or_list(&closed),
 				if objectives.is_empty() { Val::Nil } else { Val::List(objectives) },
 				num_or_nil(&q.get("zone")),
 				if events.is_empty() { Val::Nil } else { Val::List(events) },

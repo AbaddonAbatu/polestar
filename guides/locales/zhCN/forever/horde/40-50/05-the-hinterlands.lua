@@ -225,11 +225,12 @@ return {
 
 	-- Step 45: Skulk Rock
 	-- {item:8684} Hinterlands Honey Ripple · {area:351} Skulk Rock
-	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "一箱箱{item:8684}散落在{area:351}被遗弃的部落营地周围，混在软泥怪中间。",
+	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351} and inside the cave behind it, among the oozes."] = "装着{item:8684}的箱子散落在{area:351}废弃的部落营地周围和营地后面的洞里，附近有软泥怪。",
 
 	-- Step 46: Wildkin Muisek
-	-- {area:1883} Valorwind Lake
-	["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "小心：{area:1883}一带有潜行的狼和狮鹫游荡。",
+	-- {area:1883} Valorwind Lake · {npc:14738} Otho Moji'ko · {area:3317} Revantusk Village
+	-- plural, as words: Long Elegant Feathers = {item:4589} Long Elegant Feather · Razorbeak Gryphons = {npc:2658} Razorbeak Gryphon · Trained Razorbeaks = {npc:2657} Trained Razorbeak · Razorbeak Skylords = {npc:2659} Razorbeak Skylord
+	["Careful: Stealthed wolves and griffons roam the {area:1883} area. Long Elegant Feathers drop from Razorbeak Gryphons, Trained Razorbeaks and Razorbeak Skylords (ignore the feathers on the ground) — gather 10 now for {npc:14738}'s next quest at {area:3317}."] = "小心！{area:1883}一带有潜行的狼和狮鹫出没。锋喙狮鹫、训练有素的锋喙狮鹫和翱翔的锋喙狮鹫都会掉落细长的狮鹫羽毛（不用捡地上的羽毛）。现在就收集10根，等到{area:3317}接下{npc:14738}的下一个任务时用。",
 
 	-- Step 47: Agol'watha: finish Vilebranch trolls
 	-- {area:1884} Agol'watha
@@ -321,19 +322,19 @@ return {
 
 	-- Step 67: Mirelle Tremayne
 	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne
-	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} if you still carry it."] = "",
+	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} if you still carry it."] = "进入{object:36070}。如果还带着从{area:16723}拿到的锻造书，就把它交给{npc:5819}。",
 
 	-- Step 68: Oran Snakewrithe
 	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2782} Rin'ji's Secret
-	["{npc:7825} stands in the {object:36082}: hand in {quest:2782} while it pays full experience."] = "",
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2782} while it pays full experience."] = "{npc:7825}就在{object:36082}。趁还能拿到全额经验，交还“{quest:2782}”。",
 
 	-- Step 69: Oran Snakewrithe: Lines of Communication
 	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2995} Lines of Communication
-	["{npc:7825} stands in the {object:36082}: hand in {quest:2995} from Highvale."] = "",
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2995} from Highvale."] = "{npc:7825}就在{object:36082}，向他交还在高原精灵营地完成的“{quest:2995}”。",
 
 	-- Step 70: Apothecary Zinge
 	-- {quest:864} Return to Apothecary Zinge
-	["In the Apothecarium, right beside Chemists Fuely and Cuely: hand in {quest:864} from Tanaris Field Sampling."] = "",
+	["In the Apothecarium, right beside Chemists Fuely and Cuely: hand in {quest:864} from Tanaris Field Sampling."] = "在炼金房里，就在化学家弗雷和药剂师科雷旁边，交还“塔纳利斯的样本”的后续任务“{quest:864}”。",
 	-- {npc:5204} Apothecary Zinge
 	["{npc:5204}, the Apothecarium"] = "{npc:5204}在炼金房",
 
@@ -381,17 +382,17 @@ return {
 
 	-- Step 78: Oglethorpe Obnoticus
 	-- {zone:1444} Feralas · {npc:7406} Oglethorpe Obnoticus · {area:35} Booty Bay
-	["Only if you escorted the {zone:1444} robot: {npc:7406} has his workshop on the upper ring of {area:35}."] = "",
+	["Only if you escorted the {zone:1444} robot: {npc:7406} has his workshop on the upper ring of {area:35}."] = "仅限护送过{zone:1444}机器人的玩家。{npc:7406}的工坊在{area:35}上层环道上。",
 	-- {npc:7406} Oglethorpe Obnoticus
 	["{npc:7406}, inside"] = "{npc:7406}：在屋内",
 
 	-- Step 79: Oglethorpe Obnoticus
 	-- {zone:1446} Tanaris · {npc:7406} Oglethorpe Obnoticus
-	["Only if you escorted the {zone:1446} robot: {npc:7406} takes it too."] = "",
+	["Only if you escorted the {zone:1446} robot: {npc:7406} takes it too."] = "仅限护送过{zone:1446}机器人的玩家。这个任务也交给{npc:7406}。",
 
 	-- Step 80: Oglethorpe Obnoticus
 	-- {zone:1425} The Hinterlands · {npc:7406} Oglethorpe Obnoticus
-	["Only if you escorted the {zone:1425} robot: {npc:7406} takes OOX-09/HL as well."] = "",
+	["Only if you escorted the {zone:1425} robot: {npc:7406} takes OOX-09/HL as well."] = "仅限护送过{zone:1425}机器人的玩家。OOX-09/HL的任务也交给{npc:7406}。",
 
 	-- Step 81: Booty Bay
 	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
@@ -442,6 +443,7 @@ return {
 	["Use the {item:3912} on Yenniku"] = "对耶尼库使用{item:3912}",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "小心：{area:1883}一带有潜行的狼和狮鹫游荡。",
 	-- ["East of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south."] = "在道路东边，灰鬃野猪和格朗特在红石蜥蜴旁的山坡上拱土。远离更南边52级的地狱野猪。",
 	-- ["Fly to the {area:1497}"] = "飞往{area:1497}",
 	-- ["Fly to {area:75}"] = "飞往{area:75}",
@@ -481,6 +483,7 @@ return {
 	-- ["The big turtles crawl along the beaches north of the village. {npc:2491}'s port bottles lie on these beaches too, but his quest is not on this route. A snapjaw can drop OOX-09/HL's distress beacon, rarely: keep it."] = "大海龟沿着村庄北边的海滩爬行。{npc:2491}的酒瓶也在这些海滩上，但他的任务不在本路线上。钳嘴龟可能掉落OOX-09/HL定位器，但很少见：留着它。",
 	-- ["The bloodmages"] = "血法师",
 	-- ["The central hills"] = "中部山丘",
+	-- ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "一箱箱{item:8684}散落在{area:351}被遗弃的部落营地周围，混在软泥怪中间。",
 	-- ["The eastern slopes"] = "东部山坡",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills."] = "这五个任务需要的是同样的部件：一趟全部收集齐。在道路西边，{npc:5982}秃鹫、饥饿的弯牙土狼、厚甲毒刺蝎和死眼蜥蜴共处于山丘上。",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills.\nEast of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south.\nCareful: Scorpok Stingers (50-51) use {spell:5416}; {npc:8301} adds Knockdown. Pull the Stingers one at a time."] = "这五个任务需要同一批怪物的身体部件：一次扫荡全部收齐。道路西侧的丘陵中，{npc:5982}秃鹫、饥饿的弯牙土狼、厚甲毒刺蝎和死眼蜥蜴共同出没。\n道路东侧的斜坡上，灰鬃野猪和格朗特与石化蜥蜴一起活动。避开更南侧52级的地狱野猪。\n小心：厚甲毒刺蝎（50-51级）会使用{spell:5416}；{npc:8301}还会使用击倒。一次只引一只毒刺蝎。",

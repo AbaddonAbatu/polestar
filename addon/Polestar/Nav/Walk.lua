@@ -239,15 +239,20 @@ Nav.walk = Walk
 
 ns.RegisterDefaults("nav", { navRouting = true, routeStyle = "balanced" })
 
-local PACK = "Polestar_Nav"
 local STRAY = 25            -- yards off the path: ask again
-local JOIN = 50             -- yards from a path's start: its first turn there, outdoors, is joining a road (Nav/Follow.lua)
-local ASK_EVERY = 2         -- seconds between asks for the same goal
-local ASK_FAR, ASK_FAR_EVERY = 2000, 10 -- yards left along the path past which a stray is asked again at most this often
-local GOAL_MOVED = 1        -- yards: the goal is another one
-local FAIL_RETRY, FAIL_MOVED, FAIL_AGAIN = 15, 5, 2 -- a failed search is asked again this late, this far away; a refusal for no policy reason once this soon
+local WK = {
+	PACK = "Polestar_Nav",
+	JOIN = 50,              -- yards from a path's start: its first turn there, outdoors, is joining a road (Nav/Follow.lua)
+	ASK_EVERY = 2,          -- seconds between asks for the same goal
+	ASK_FAR = 2000,         -- yards left along the path past which a stray is asked again at most ASK_FAR_EVERY
+	ASK_FAR_EVERY = 10,
+	GOAL_MOVED = 1,         -- yards: the goal is another one
+	FAIL_RETRY = 15,        -- a failed search is asked again this late, FAIL_MOVED away; FAIL_AGAIN for a quick re-ask
+	FAIL_MOVED = 5,
+	FAIL_AGAIN = 2,
+	Z_OFF = 30,             -- yards: a path ending this far above or below the goal's height missed its floor
+}
 Walk.budgetHold = 60       -- seconds a search that spent its whole budget (Path.jobBudget) holds its goal unasked
-local Z_OFF = 30            -- yards: a path ending this far above or below the goal's height missed its floor
 
 ---------------------------------------------------------------------------
 -- The engine (Polestar_Nav's API.lua hands it over as Polestar_NavEngine)
@@ -274,7 +279,7 @@ local function load()
 	if Nav.Path or loadTried then return end
 	if inCombat() or Nav.HandedOff() then return end
 	loadTried = true
-	if ns.Data and ns.Data.Pack then pcall(ns.Data.Pack, PACK) end
+	if ns.Data and ns.Data.Pack then pcall(ns.Data.Pack, WK.PACK) end
 	local P = _G.Polestar_NavEngine
 	if type(P) == "table" and type(P.Find) == "function" and type(P.Cancel) == "function" then
 		Nav.Path = P
@@ -306,6 +311,17 @@ function Walk.Searches(c)
 	return P ~= nil and c ~= nil and canSearch(P, c)
 end
 
+-- Travel samples the character's movement options outside the frame loop.
+-- Keep water walking separate from the cost of a swimming segment, and only
+-- supply player-calibrated swim ratios to format-6 3D navmesh maps (format-5
+-- grid maps keep their calibrated style swim weights).
+function Walk.SwimFactor(water, map)
+	local P = engine()
+	if map ~= nil and not (P and P.IsNav3D and P.IsNav3D(map)) then return nil end
+	local T = Nav.travel
+	if not water and T and T.swimSeen then return T.swimSeen end
+end
+
 -- The router's options (Routing/Path.lua): water walking (a ghost), the
 -- player's faction (Compat.GetPlayerFaction: nil when neutral or unread),
 -- the route style (nav.routeStyle, as saved: the router reads an unknown one
@@ -321,7 +337,7 @@ end
 -- so it goes by the town's own streets and gate, not round its buildings at
 -- twenty times the cost or over its walls; the towns its line enters are
 -- still named ("Hostile town"), and the walk's policy is still the faction's.
-local function opts(water, map, sx, sy, tx, ty, hx, hy)
+local function opts(water, map, sx, sy, tx, ty, hx, hy, crossing)
 	local C = ns.Compat
 	local profile = C and C.GetPlayerFaction and C.GetPlayerFaction() or nil
 	local D = Nav.danger
@@ -330,9 +346,15 @@ local function opts(water, map, sx, sy, tx, ty, hx, hy)
 	local P = engine()
 	local home
 	if profile and P and P.HubAt then
-		home = (sx and P.HubAt(map, sx, sy, profile)) or (tx and P.HubAt(map, tx, ty, profile)) or (hx and P.HubAt(map, hx, hy, profile)) or nil
+		home = (sx and P.HubAt(map, sx, sy, profile)) or (tx and P.HubAt(map, tx, ty, profile)) or (hx and P.HubAt(map, hx, hy, profile))
+			or (crossing and sx and tx and P.HubAt(map, (sx + tx) * 0.5, (sy + ty) * 0.5, profile)) or nil
 	end
-	return { waterWalking = water and true or false, profile = profile, style = ns.Get("nav.routeStyle"), danger = danger, walkLevel = level or 0, homeHub = home and true or nil }
+	local nav3d = P and P.IsNav3D and P.IsNav3D(map) or nil
+	local E = ns.Engine
+	local escort = E and E.EscortRunning and E.EscortRunning() or nil
+	return { waterWalking = water and true or false, profile = profile, style = ns.Get("nav.routeStyle"), danger = danger, walkLevel = level or 0,
+		homeHub = home and true or nil, priceTerrain = nav3d or nil, swimFactor = nav3d and Walk.SwimFactor(water, map) or nil,
+		escort = escort and true or nil }
 end
 
 ---------------------------------------------------------------------------
@@ -393,7 +415,7 @@ local geomVersion = 0
 -- generation, at (the last Aim), and its two functions, retire and rebind.
 -- lostC, lostX, lostY: the goal the last search found no way to (noWay, below).
 -- A take writes a few fields and allocates nothing: with the trail off, nothing more.
-Walk.trail = { generation = 0 }
+Walk.trail = { generation = 0, liveGen = 0 }
 local pumpLegs              -- searches the route's later walks (below)
 local pumpShapes            -- draws the route's later walks' abstract routes at once (below)
 local release               -- lets the router drop the floor's cluster (below, "The walking floor")
@@ -433,6 +455,7 @@ function Walk.trail.retire()
 	local T = Walk.trail
 	T.taken, T.baked, T.guide, T.target, T.walk, T.at, T.policy = false, nil, nil, nil, nil, nil, nil
 	T.generation = T.generation + 1
+	T.liveGen = (T.liveGen or 0) + 1
 end
 
 local function cancel()
@@ -486,11 +509,13 @@ end
 -- way) to the router.
 function walked.Use(P, pc)
 	if not (P and P.SetTrail) or walked.c ~= pc then return end
-	local s, x, y = {}, walked.x, walked.y
+	local s, x, y, since = {}, walked.x, walked.y, GetTime() - walked.SECONDS
 	for i = 1, walked.n do
-		s[#s + 1], s[#s + 2], s[#s + 3] = x[i], y[i], false
+		if walked.t[i] >= since then
+			s[#s + 1], s[#s + 2], s[#s + 3] = x[i], y[i], false
+		end
 	end
-	if #s < 6 then return end
+	if #s < 6 then walked.Drop(P) return end
 	local ok, n, gx, gy = pcall(P.SetTrail, pc, s)
 	walked.set = pc
 	walked.open[pc] = ok and type(n) == "number" and n > 0 or nil
@@ -518,10 +543,13 @@ function Walk.WalkedGaps() return walked.gaps end
 function Walk.Clear()
 	local had, c, x, y = gc ~= nil, gc, gx, gy
 	cancel()
-	walked.Drop(engine())
+	local P = engine()
+	walked.Drop(P)
+	if P and P.CancelWarmup then P.CancelWarmup() end
+	Walk.trail.warmGen = nil
 	gc, gx, gy, gzFor, gz, count, idx, wanted, failed, hubs, shape = nil, nil, nil, nil, nil, 0, 1, false, false, nil, nil
 	Walk.blockedReason = nil
-	Walk.checkedOnly, ptsX.checkedPolicy = nil, nil
+	Walk.checkedOnly, ptsX.checkedPolicy, ptsX.swimShare, ptsX.drops = nil, nil, nil, nil
 	city.goal, city.dropped, city.flat, city.blindDrop = nil, nil, nil, nil
 	city.Note(false)
 	landX, landY = nil, nil
@@ -538,12 +566,16 @@ local function took(points, see)
 	Walk.trail.retire()
 	Walk.trail.lostC = nil
 	local n = 0
-	local detail, boarding, covered
+	local detail, boarding, covered, drops
 	for i = 1, #points do
 		local p = points[i]
 		if type(p) == "table" and p.x and p.y then
 			n = n + 1
 			ptsX[n], ptsY[n], ptsZ[n] = p.x, p.y, type(p.z) == "number" and p.z or false
+			if p.cls == 4 and n > 1 and ptsZ[n - 1] and ptsZ[n] and ptsZ[n - 1] - ptsZ[n] > 4 then
+				drops = drops or {}
+				drops[n] = true
+			end
 			if p.boarding and p.rideFrom == points[i-1] then
 				boarding = boarding or {}
 				boarding[n] = p.boarding
@@ -567,7 +599,7 @@ local function took(points, see)
 		end
 	end
 	ptsX.covered = covered
-	ptsX.detail, ptsX.absoluteDry, ptsX.boarding = detail, points.absoluteDry, boarding
+	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.drops = detail, points.absoluteDry, boarding, drops
 	if see and not points.absoluteDry then n = Nav.follow.Smooth(ptsX, ptsY, ptsZ, n, see, not (IsIndoors and IsIndoors())) end
 	-- On the way to a lift two ramps can run back past one another.
 	-- Cutting across the short landing between them leaves the player
@@ -788,11 +820,14 @@ end
 -- stays on what it reads, the search starts where the walk goes. Read again after MOVE_HINT yd or EVERY s.
 city.SETTLE = 5
 function city.Settle(c, x, y, z)
+	local P = Nav.Path
+	-- On format-6 3D navmeshes, lower decks (e.g. Undercity Trade Quarter bank at -47/-50 under the -43 ring)
+	-- are real walkable floors rather than legacy grid pockets; never yank them back up to a busier floor above.
+	if P and P.IsNav3D and P.IsNav3D(c) then return z end
 	local now = GetTime()
 	local dx, dy = x - (city.tx or huge), y - (city.ty or huge)
 	if c ~= city.tc or z ~= city.tz or now - (city.tAt or -huge) > EVERY or not (dx * dx + dy * dy <= city.MOVE_HINT * city.MOVE_HINT) then
 		city.tc, city.tx, city.ty, city.tz, city.tAt, city.tOut = c, x, y, z, now, z
-		local P = Nav.Path
 		if P and P.TrailFloor and city.Here(c, x, y) then
 			local ok, tz = pcall(P.TrailFloor, c, x, y, city.TRAIL, z)
 			if ok and type(tz) == "number" and abs(tz - z) <= city.SETTLE then city.tOut = tz end
@@ -1231,6 +1266,16 @@ end
 --   Ginro climbs the stairs at the building's west end, and the follow stayed on the ground read under them, 14,
 --   all the way up to his floor at 24, the ground being nearer the floor followed than each step).
 function city.Drop(pc, px, py, n)
+	if floorZ and city.fellAt and (GetTime() - city.fellAt) <= 3.0 then
+		local best = nil
+		for i = 1, n do
+			local z = surf[i]
+			if z < floorZ - RISE and z >= floorZ - 60 and (not best or z > best) then
+				best = z
+			end
+		end
+		if best ~= nil then city.fellAt = nil; return best end
+	end
 	local pz, steep = nil, false
 	if floorZ then pz, steep = city.PathZ(pc, px, py) end
 	if not (pz and ((steep and pz < floorZ - RISE) or pz > floorZ + RISE)) then return nil end
@@ -1266,6 +1311,10 @@ local function track(P, pc, px, py)
 	aimAt = now
 	local C = ns.Compat
 	local inside = C and C.IsIndoors and C.IsIndoors() or false
+	if IsFalling then
+		local okf, vf = pcall(IsFalling)
+		if okf and vf then city.fellAt = now end
+	end
 	local readAt = city.readAt or -huge
 	if pc == fC and now - readAt < EVERY then
 		if playerZ(pc) == nil then
@@ -1286,6 +1335,8 @@ local function track(P, pc, px, py)
 	if held or pc ~= fC or ghost ~= fGhost or d2 > JUMP * JUMP or (d2 >= NEAR * NEAR and now - fAt > FRESH) then
 		floorZ = nil
 		dropCandidates()
+		city.hmmReset = true
+		if P.FloorReset then P.FloorReset() end
 	elseif not city.floorRetry and inside == city.fIn and d2 < MOVE * MOVE and city.nodeZ == nil and not (floorZ ~= nil and city.TalkNew(pc, px, py)) then
 		fAt = now
 		return
@@ -1407,6 +1458,26 @@ function Walk.SurfaceSideZ(c, x, y, middle)
 		end
 	end
 	if above ~= below then return sample end
+	-- Surfaces span both sides of `middle` (e.g. Ruins of Lordaeron above Undercity):
+	-- if the client's current localized subzone narrows to surfaces strictly on one side, use that side.
+	if above and below then
+		local nz, multi = named(P, c, n)
+		if nz ~= nil or multi then
+			local na, nb, nsmp = false, false, nil
+			for i = 1, n do
+				if isNamed[i] then
+					local z = surf[i]
+					if type(z) == "number" then
+						if z > middle then na = true
+						elseif z < middle then nb = true
+						else return nil end
+						nsmp = z
+					end
+				end
+			end
+			if na ~= nb then return nsmp end
+		end
+	end
 	return nil
 end
 
@@ -1489,6 +1560,19 @@ function city.Walls(x1, y1, x2, y2, z1)
 	return not Nav.danger.Blocked(sightC,x1,y1,x2,y2,profile)
 end
 
+-- Strict loaded-only positive clearance for optional covered steering (curve release and
+-- parallel lane padding). Unlike city.Walls (which stays permissive on unloaded tiles so
+-- defensive pullback never stalls), optional maneuvers require explicit `true` with heights.
+function city.Clear(x1, y1, x2, y2, z1, z2)
+	local P = Nav.Path
+	if not P or not P.Sight then return false end
+	local C = ns.Compat
+	local profile = C and C.GetPlayerFaction and C.GetPlayerFaction() or nil
+	local ok, clear = pcall(P.Sight, sightC, x1, y1, z1 or sightZ, x2, y2, z2 or nil, profile, true)
+	if not (ok and clear == true) then return false end
+	return not Nav.danger.Blocked(sightC, x1, y1, x2, y2, profile)
+end
+
 -- While the floor is unknown indoors: the candidate floors (a new list) the player stands on one of, checked within
 -- FRESH seconds and read within NEAR yards; nil otherwise. A search from the player starts only on surfaces near them
 -- (Path.Find's from.floors): in the Undercity its canals and streets, never the roofs or the Ruins over them.
@@ -1513,12 +1597,21 @@ function Walk.Floor(pc, px, py)
 	return (startZ(pc, px, py))
 end
 
+-- Only a directly observed client height or freshly tracked floor (never static
+-- trail guesses from city.Start): safe for lift deck caption/exit checks.
+function Walk.TrackedFloor(pc, px, py)
+	local z = playerZ(pc)
+	if z ~= nil then return z end
+	if city.Lift(pc, px, py) then return nil end
+	return trackedZ(pc, px, py)
+end
+
 -- The target's height when the goal (c, x, y) is the target's own point.
 local function targetZ(c, x, y)
 	local tc, tx, ty, tz = Nav.GetTargetWorld()
 	if tz == nil or tc ~= c then return nil end
 	local dx, dy = x - tx, y - ty
-	if dx * dx + dy * dy > GOAL_MOVED * GOAL_MOVED then return nil end
+	if dx * dx + dy * dy > WK.GOAL_MOVED * WK.GOAL_MOVED then return nil end
 	return tz
 end
 
@@ -1541,7 +1634,7 @@ end
 function Walk.GroundStatus(c, x, y, z)
 	if not ns.Get("nav.navRouting") or Nav.HandedOff() then return nil end
 	if not Nav.Path then return loadTried and "unmapped" or "routing" end
-	if gc == c and gx and gzFor == (z or false) and (x-gx)^2 + (y-gy)^2 <= GOAL_MOVED^2 then
+	if gc == c and gx and gzFor == (z or false) and (x-gx)^2 + (y-gy)^2 <= WK.GOAL_MOVED^2 then
 		if count > 0 then return nil end
 		if Walk.blockedReason then return "unmapped" end
 		if failed then return "unmapped" end
@@ -1556,7 +1649,7 @@ local function offFloor(points, z, answer)
 	if type(answer) == "table" and answer.reached then return false end
 	for i = #points - 1, 2, -1 do
 		local pz = type(points[i]) == "table" and points[i].z
-		if type(pz) == "number" then return abs(pz - z) > Z_OFF end
+		if type(pz) == "number" then return abs(pz - z) > WK.Z_OFF end
 	end
 	return false
 end
@@ -1592,7 +1685,7 @@ local function ask(P, pc, px, py, flat, terminal)
 	-- again. A stale start in the Apothecarium otherwise keeps aiming
 	-- under the bat handler even after the player reaches the ramp (#2244).
 	if city.flat and city.dropped and type(gzFor) == "number" and Walk.askX and not flat and not terminal
-		and (Walk.askX - px)^2 + (Walk.askY - py)^2 > FAIL_MOVED^2 then
+		and (Walk.askX - px)^2 + (Walk.askY - py)^2 > WK.FAIL_MOVED^2 then
 		gz, city.dropped, city.flat = gzFor, nil, nil
 	end
 	Walk.askX, Walk.askY = px, py
@@ -1635,7 +1728,9 @@ local function ask(P, pc, px, py, flat, terminal)
 	local inCity = z ~= nil and city.goal
 	-- For a priced crossing, steer under the same journey policy as the verified
 	-- approach. Its intermediate zone is not the destination's zone exemption.
-	local o = type(Walk.checkedOnly) == "table" and Walk.checkedOnly or opts(ghost, pc, px, py, gx, gy)
+	local curLeg = Nav.travel and Nav.travel.CurrentLeg and Nav.travel.CurrentLeg()
+	local isCrossing = Walk.checkedOnly == "crossing" or (curLeg ~= nil and (curLeg.crossing ~= nil or (curLeg.parent and curLeg.parent.leg and curLeg.parent.leg.crossing ~= nil)))
+	local o = type(Walk.checkedOnly) == "table" and Walk.checkedOnly or opts(ghost, pc, px, py, gx, gy, nil, nil, isCrossing)
 	local to = { x = gx, y = gy, z = z, reach = z ~= nil and city.GOAL or nil }
 	local ok, handle = pcall(P.Find, pc, { x = px, y = py, z = sz, floors = floors }, to, function(points, reason, answer)
 		if token ~= mine then return end
@@ -1709,7 +1804,7 @@ local function ask(P, pc, px, py, flat, terminal)
 		-- leg's way being on it (the Undercity's lower lift landing, nav-e2e).
 		local tc, tx, ty = Nav.GetTargetWorld()
 		if not got and z and inCity and not city.flat and not terminal and not Walk.checkedOnly
-			and tc == gc and tx and (tx - gx) ^ 2 + (ty - gy) ^ 2 <= GOAL_MOVED * GOAL_MOVED
+			and tc == gc and tx and (tx - gx) ^ 2 + (ty - gy) ^ 2 <= WK.GOAL_MOVED * WK.GOAL_MOVED
 			and (reason == "no safe walking route" or not tracked) and not (type(answer) == "table" and answer.blockedReason) then
 			city.flat = sqrt((gx - px) * (gx - px) + (gy - py) * (gy - py))
 			gz, city.dropped = nil, true
@@ -1764,6 +1859,11 @@ local function ask(P, pc, px, py, flat, terminal)
 			ptsX.checkedPolicy = Walk.checkedOnly and o or nil
 			aimC, aimX, aimY, lastLeft = nil, nil, nil, nil
 			took(points, P.Sight and sight or nil)
+			ptsX.swimShare = nil
+			if not approach and not points.coarse and type(answer) == "table" and answer.walkChecked
+				and type(points.wet) == "number" and points.wet > 0 and count > 1 and left[1] > 0 then
+				ptsX.swimShare = math.min(1, points.wet / left[1])
+			end
 			if not flat and not approach and not points.coarse and type(answer) == "table" and answer.walkChecked then
 				Walk.trail.policy = o
 			end
@@ -1839,7 +1939,7 @@ end
 -- engine, the continent's maps not searchable, in combat).
 -- strict: an interior shortcut needs both floors. Never retry without
 -- either height. The tracked set of indoor floors can bound the start.
-function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
+function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict, priceTail)
 	local P = engine()
 	if not (P and pc and canSearch(P, pc)) or inCombat() or Walk.OnTaxi() or Nav.Idle() then return nil end
 	local ghost = Nav.travel and Nav.travel.IsGhost and Nav.travel.IsGhost() or false
@@ -1868,15 +1968,20 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
 				return callback(false)
 			end
 			local water = Nav.travel and Nav.travel.IsGhost and Nav.travel.IsGhost() or false
-			if water ~= ghost or o.style ~= ns.Get("nav.routeStyle") or o.profile ~= ns.Compat.GetPlayerFaction()
+			if water ~= ghost or o.swimFactor ~= Walk.SwimFactor(water, pc) or o.style ~= ns.Get("nav.routeStyle") or o.profile ~= ns.Compat.GetPlayerFaction()
 				or o.walkLevel ~= (Nav.danger.Level() or 0) then return callback(false) end
 			local n = type(points) == "table" and #points or 0
 			if again and n == 0 then return find({ x = px, y = py }) end
 			local first, last = n > 0 and points[1], n > 0 and points[n]
 			-- The same one-yard floor tolerance as a checked router transfer. A
 			-- measure prices this walk; only a live XYZ reading can mark a visit.
+			-- A crossing can end just outside the mesh. Its remaining cost
+			-- starts at the snapped point. Never hand this line to the arrow.
+			local tail = priceTail and not strict and place and type(first) == "table" and first.x and first.y
+				and (px - first.x)^2 + (py - first.y)^2 <= 2^2
+				and (not sz or (first.z and abs(first.z - sz) <= 6.5))
 			if type(first) ~= "table" or type(last) ~= "table"
-				or (sz and (type(first.z) ~= "number" or not (abs(first.z - sz) <= 1)))
+				or (not tail and sz and (type(first.z) ~= "number" or not (abs(first.z - sz) <= 1)))
 				or (to.z and (type(last.z) ~= "number" or not (abs(last.z - to.z) <= 1))) then return callback(false) end
 			if floors then
 				local matches = false
@@ -1898,12 +2003,19 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict)
 			end
 			-- Neither a connector from another start nor a straight tail to the
 			-- requested end is part of the measured walk.
-			if (px - first.x)^2 + (py - first.y)^2 > .02^2 or (gx - x)^2 + (gy - y)^2 > .02^2 then return callback(false) end
+			if (not tail and (px - first.x)^2 + (py - first.y)^2 > .02^2) or (gx - x)^2 + (gy - y)^2 > .02^2 then return callback(false) end
 			-- The planner can compare this path with a crossing only if the
 			-- original start floor survived the search, not a heightless retry.
 			local original = sz ~= nil and from.z == sz or strict and floors and from.floors == floors
-			local complete = checked and original and first.x == px and first.y == py and x == gx and y == gy
-			callback(along, first.x, first.y, complete and points or nil)
+			-- A heightless retry can price an approach. Only the original
+			-- destination floor can certify a complete walk.
+			local goalFloor = gz == nil or (type(last.z) == "number" and abs(last.z - gz) <= 1)
+			local complete = not tail and checked and original and goalFloor and first.x == px and first.y == py and x == gx and y == gy
+			local timed
+			if checked and o.swimFactor and type(points.wet) == "number" and points.wet > 0 then
+				timed = along + math.min(along, points.wet) * (o.swimFactor - 1)
+			end
+			callback(along, first.x, first.y, complete and points or nil, timed)
 		end, o)
 		if not ok then
 			if again then return find({ x = px, y = py }) end
@@ -1965,19 +2077,26 @@ local function takeBaked(pc, px, py)
 	local T = Walk.trail
 	local legs, ci = Nav.GetRoute()
 	local target = Nav.GetTarget()
+	T.liveGen = (T.liveGen or 0) + 1
 	T.taken, T.baked, T.step, T.c, T.guideId, T.bk, T.bt, T.goalX, T.goalY = true, nil, step, leg.c, leg.guide, bk, bt, gx, gy
 	T.guide, T.target, T.walk = E.GetGuide and E.GetGuide(), target, legs and ci and legs[ci]
 	if target then
 		T.tMap, T.tX, T.tY, T.tF, T.tZ, T.tStep, T.tGoal = target.map, target.x, target.y, target.f, target.z, target.stepIndex, target.goalIndex
 	end
 	local za, zb = zs[bk], zs[bk + 1]
-	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.covered = nil, nil, nil, nil
+	local drops
+	ptsX.detail, ptsX.absoluteDry, ptsX.boarding, ptsX.covered, ptsX.swimShare, ptsX.drops = nil, nil, nil, nil, nil, nil
 	ptsX[1], ptsY[1], ptsZ[1] = xs[bk] + (xs[bk + 1] - xs[bk]) * bt, ys[bk] + (ys[bk + 1] - ys[bk]) * bt, za + (zb - za) * bt
 	local m = 1
 	for k = bk + 1, n do
 		m = m + 1
 		ptsX[m], ptsY[m], ptsZ[m] = xs[k], ys[k], zs[k]
+		if leg.cls and leg.cls[k - 1] == 4 and ptsZ[m - 1] and ptsZ[m] and ptsZ[m - 1] - ptsZ[m] > 4 then
+			drops = drops or {}
+			drops[m] = true
+		end
 	end
+	ptsX.drops = drops
 	-- Smoothed as a searched path is (Follow.Smooth), its jumps, drops, climbs and lifts kept: point j >= 2 is the
 	-- leg's bk + j - 1, its way in the leg's segment bk + j - 2.
 	local P = Nav.Path
@@ -2014,7 +2133,7 @@ function Walk.trail.noWay(c, x, y)
 	if count > 0 or c == nil or T.lostC ~= c or gc ~= c or not gx then return false end
 	local dx, dy = x - T.lostX, y - T.lostY
 	local gdx, gdy = x - gx, y - gy
-	return dx * dx + dy * dy <= GOAL_MOVED * GOAL_MOVED and gdx * gdx + gdy * gdy <= GOAL_MOVED * GOAL_MOVED
+	return dx * dx + dy * dy <= WK.GOAL_MOVED * WK.GOAL_MOVED and gdx * gdx + gdy * gdy <= WK.GOAL_MOVED * WK.GOAL_MOVED
 end
 
 -- Whether the baked leg taken for this goal still holds: the same guide,
@@ -2066,7 +2185,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	local tz = (type(goalZ) == "number" and goalZ) or targetZ(goalC, goalX, goalY) or false
 	if gc ~= goalC or gx == nil or tz ~= gzFor or Walk.checkedOnly ~= checkedOnly
 		or (checkedOnly and (gx ~= goalX or gy ~= goalY))
-		or (goalX - gx) * (goalX - gx) + (goalY - gy) * (goalY - gy) > GOAL_MOVED * GOAL_MOVED then
+		or (goalX - gx) * (goalX - gx) + (goalY - gy) * (goalY - gy) > WK.GOAL_MOVED * WK.GOAL_MOVED then
 		local had = count > 0 or shape ~= nil
 		cancel()
 		gc, gx, gy, count, idx, failed, hubs, shape = goalC, goalX, goalY, 0, 1, false, nil, nil
@@ -2086,7 +2205,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		Walk.away.n, Walk.away.len, Walk.away.worst = 0, nil, nil
 		Walk.away.cost, Walk.away.stray = nil, nil
 		if had then changed() end
-		if checkedOnly or not takeBaked(pc, px, py) then
+		if checkedOnly or (not takeBaked(pc, px, py) and not (Walk.trail.takeNext and Walk.trail.takeNext(P, pc, px, py))) then
 			if P.Rush then P.Rush(true) end
 			ask(P, pc, px, py)
 		end
@@ -2101,10 +2220,10 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	elseif failed then
 		local dx, dy = px - failX, py - failY
 		local wait = GetTime() - failAt
-		if failAgain and wait >= FAIL_AGAIN then
+		if failAgain and wait >= WK.FAIL_AGAIN then
 			failAgain = nil
 			ask(P, pc, px, py)
-		elseif wait >= (Walk.failHold or FAIL_RETRY) and dx * dx + dy * dy > FAIL_MOVED * FAIL_MOVED then ask(P, pc, px, py) end
+		elseif wait >= (Walk.failHold or WK.FAIL_RETRY) and dx * dx + dy * dy > WK.FAIL_MOVED * WK.FAIL_MOVED then ask(P, pc, px, py) end
 	elseif wanted then
 		ask(P, pc, px, py)
 	elseif token ~= nil and (Walk.OnTaxi() or (ns.Transit and ns.Transit.Carried and ns.Transit.Carried())) then
@@ -2143,10 +2262,10 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	-- Indoors or out, the corridor's aim past the next point is one the player
 	-- can walk to straight (Follow.lua `reach`).
 	local outdoors = not (IsIndoors and IsIndoors())
-	local join = outdoors and JOIN or nil
-	local look, reach
+	local join = outdoors and WK.JOIN or nil
+	local look, reach, clearReach
 	if P.Sight then
-		sightC, sightZ, reach = pc, startZ(pc, px, py), city.Walls
+		sightC, sightZ, reach, clearReach = pc, startZ(pc, px, py), city.Walls, city.Clear
 		if outdoors and sightZ ~= nil then look = sight end
 	end
 	-- A path just in was searched from where the player stood when it was asked, seconds ago: walking on, they
@@ -2157,7 +2276,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		Nav.follow.Catch(ptsX, ptsY, ptsZ, left, count, fstate, px, py, sqrt(mx * mx + my * my), STRAY, stop, (startZ(pc, px, py)))
 		landX, landY = nil, nil
 	end
-	local ax, ay = Nav.follow.Step(ptsX, ptsY, ptsZ, left, count, fstate, px, py, stop, join, look, outdoors, reach)
+	local ax, ay = Nav.follow.Step(ptsX, ptsY, ptsZ, left, count, fstate, px, py, stop, join, look, outdoors, reach, clearReach)
 	idx = fstate.idx
 	aimC, aimX, aimY = ax and pc, ax, ay
 	Walk.trail.at, Walk.trail.px, Walk.trail.py = GetTime(), px, py
@@ -2168,7 +2287,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 			-- through to a direct bearing through the unmapped wall or between floors.
 			local dx, dy = px - ptsX[count], py - ptsY[count]
 			if dx * dx + dy * dy > Nav.follow.REACH^2 and not token and not wanted
-				and GetTime() - askedAt >= ASK_EVERY and (not city.partialAskX
+				and GetTime() - askedAt >= WK.ASK_EVERY and (not city.partialAskX
 					or (px - city.partialAskX)^2 + (py - city.partialAskY)^2 > Nav.follow.REACH^2) then
 				city.partialAskX, city.partialAskY = px, py
 				Walk.away.stray = nil
@@ -2215,12 +2334,12 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	local away = Walk.away
 	if away.len ~= left[1] then away.len, away.worst = left[1], lastLeft end
 	if lastLeft > away.worst then away.worst = lastLeft end
-	if lastLeft < away.worst - FAIL_MOVED then
+	if lastLeft < away.worst - WK.FAIL_MOVED then
 		if away.n > 0 then away.cost, away.stray = nil, nil end
 		away.n = 0
 	end
-	local every = lastLeft > ASK_FAR and ASK_FAR_EVERY or ASK_EVERY
-	if away.n > 0 then every = math.min(math.max(every, ASK_EVERY * 2 ^ away.n), ASK_FAR_EVERY) end
+	local every = lastLeft > WK.ASK_FAR and WK.ASK_FAR_EVERY or WK.ASK_EVERY
+	if away.n > 0 then every = math.min(math.max(every, WK.ASK_EVERY * 2 ^ away.n), WK.ASK_FAR_EVERY) end
 	-- A stray also waits Walk.costWait times as long as the last stray's search took (the router milliseconds it spent, job.cpu,
 	-- as seconds), up to Walk.costMax: each ask searches the whole walk again (13,000-130,000 expansions, 55-660 ms), and
 	-- one every few seconds kept the router at several percent of every frame for as long as a player rode straight at the
@@ -2235,13 +2354,14 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 		every = math.max(every, math.min(cost * Walk.costWait / 1000, Walk.costMax))
 	end
 	local ax0, ay0 = Walk.askX, Walk.askY
-	local moved = not ax0 or (px - ax0) * (px - ax0) + (py - ay0) * (py - ay0) > FAIL_MOVED * FAIL_MOVED
+	local moved = not ax0 or (px - ax0) * (px - ax0) + (py - ay0) * (py - ay0) > WK.FAIL_MOVED * WK.FAIL_MOVED
 	if moved and fstate.off > STRAY and not fstate.sighted and token == nil and not wanted and GetTime() - askedAt >= every then
 		away.n = lastLeft >= left[1] and away.n + 1 or 0
 		away.stray = { 0 }
 		ask(P, pc, px, py)
 	end
 	Walk.trail.rebind()
+	if Walk.trail.warmAhead then Walk.trail.warmAhead(P, pc, px, py) end
 	return pc, ax, ay, lastLeft
 end
 
@@ -2251,12 +2371,13 @@ function Walk.CheckedAt(c, x, y, z)
 	local o = ptsX.checkedPolicy
 	return count > 0 and o and gc == c and gx == x and gy == y and gzFor == (z or false)
 		and (type(Walk.checkedOnly) ~= "table" or Walk.checkedOnly == o)
-		and o.waterWalking == (not not Nav.travel.IsGhost()) and o.profile == ns.Compat.GetPlayerFaction()
+		and o.waterWalking == (not not Nav.travel.IsGhost()) and o.swimFactor == Walk.SwimFactor(o.waterWalking, c)
+		and o.profile == ns.Compat.GetPlayerFaction()
 		and o.walkLevel == (Nav.danger.Level() or 0) and o.style == ns.Get("nav.routeStyle")
 end
 
 local function isGoal(c, x, y)
-	return count > 0 and gc == c and (x - gx) * (x - gx) + (y - gy) * (y - gy) <= GOAL_MOVED * GOAL_MOVED
+	return count > 0 and gc == c and (x - gx) * (x - gx) + (y - gy) * (y - gy) <= WK.GOAL_MOVED * WK.GOAL_MOVED
 end
 
 -- Follow.Step finishes in XY. Only identify the exact mapped endpoint it
@@ -2382,12 +2503,42 @@ function Walk.LastAim()
 	return aimC, aimX, aimY
 end
 
+-- Zero-allocation snapshot of the follower's last live walk progress, shared
+-- by Maps/RouteLines.lua and Polestar_GroundTrail so the arrow, minimap,
+-- world map, sparkles and ground trail stay on the same segment even on
+-- stacked ramps or doubled-back geometry. Returns nil when no live walk is
+-- active or Aim progress is absent, stale (> FRESH) or finished.
+function Walk.LiveProgress()
+	if count < 2 or not gc or fstate.off == nil or fstate.idx > count then return nil end
+	local T = Walk.trail
+	if not T.at or GetTime() - T.at > FRESH then return nil end
+	local p = T.live
+	if not p then
+		p = {}
+		T.live = p
+	end
+	p.generation = T.liveGen or 0
+	p.c = gc
+	p.idx = fstate.idx
+	p.along = fstate.along or 0
+	p.off = fstate.off
+	p.left = lastLeft or fstate.left or 0
+	p.aimX, p.aimY = aimX, aimY
+	p.sighted = fstate.sighted and true or false
+	local pNext = fstate.parNext
+	p.parLeadX, p.parLeadY, p.parNext = fstate.parLeadX, fstate.parLeadY, pNext
+	p.parRejoinAlong = (pNext and left[1] and left[pNext]) and (left[1] - left[pNext]) or nil
+	p.body = Nav.follow and Nav.follow.BODY or 24
+	p.at = T.at
+	return p
+end
+
 -- The yards left along the arrow's live walk to the goal (c, x, y) while the player follows it, else nil (Nav/Travel.lua:
 -- a start inside an approach chain keeps that walk where no measure prices it, a target nearer than MEASURE_NEAR, #3449).
 function Walk.LiveLeft(c, x, y, z)
 	if gzFor ~= (z or false) or (z and gz ~= z) then return nil end
 	if type(Walk.checkedOnly) == "number" and not Walk.CheckedAt(c, x, y, z) then return nil end
-	if count == 0 or not aimC or gc ~= c or gx == nil or (x - gx) * (x - gx) + (y - gy) * (y - gy) > GOAL_MOVED * GOAL_MOVED then return nil end
+	if count == 0 or not aimC or gc ~= c or gx == nil or (x - gx) * (x - gx) + (y - gy) * (y - gy) > WK.GOAL_MOVED * WK.GOAL_MOVED then return nil end
 	return lastLeft
 end
 
@@ -2514,7 +2665,7 @@ local measureOwed           -- { c, x, y, goalZ, places } put off by combat
 
 local function sameTarget(e, c, x, y, water, goalZ)
 	return e.c == c and e.water == water and e.x == x and e.y == y and e.goalZ == goalZ and e.o
-		and e.o.profile == ns.Compat.GetPlayerFaction() and e.o.walkLevel == (Nav.danger.Level() or 0) and e.o.style == ns.Get("nav.routeStyle")
+		and e.o.swimFactor == Walk.SwimFactor(water, c) and e.o.profile == ns.Compat.GetPlayerFaction() and e.o.walkLevel == (Nav.danger.Level() or 0) and e.o.style == ns.Get("nav.routeStyle")
 end
 
 local function findMeasure(c, x, y, water, goalZ)
@@ -2632,13 +2783,46 @@ local function measuredCost(e, c, wx, wy, start, z)
 	local costs, yards = e.costs or e.partial, e.yards
 	if not costs then return nil end
 	local checked = e.checked or (not e.costs and e.partial ~= nil)
-	local i
+	local i, moved
 	if start then
 		i = e.si
 		if not i then return nil end
 		-- A start inside an approach chain (Travel's "inside": sealed but for this walk) keeps the player's last measure
 		-- until the next one lands: without it each plan in between led out by the chain (#3449).
-		if start ~= "inside" and (wx ~= e.sx or wy ~= e.sy or e.pts[i].z ~= z) then return nil end
+		-- When a moving player steps slightly away from the measured start on the same floor with clear dry sight
+		-- back to it (within START_NEAR, e.g. while an async measure ran), reuse the checked measure with the extra
+		-- distance added as a safe upper bound (#6868).
+		if start ~= "inside" and (wx ~= e.sx or wy ~= e.sy or e.pts[i].z ~= z) then
+			local ez = e.pts[i].z
+			local dx, dy = wx - e.sx, wy - e.sy
+			local d2 = dx * dx + dy * dy
+			local P = Nav.Path
+			local bridge = false
+			if ez == nil and type(z) == "number" and P and P.SurfacesLoaded then
+				local h = city.levels or {}
+				city.levels = h
+				local n0 = P.SurfacesLoaded(c, e.sx, e.sy, h)
+				if n0 == 1 and abs(h[1] - z) <= 6.5 then
+					ez = h[1]
+				elseif n0 == 0 and not e.city and d2 <= 15 * 15 and P.SurfacesLoaded(c, wx, wy, h) == 1 then
+					-- Stepping off an unmeshed spawn plinth (e.g. graveyard statue) onto open ground
+					-- while remeasureStart refreshes the new floor: bridge the brief gap instead of
+					-- dropping back to straight estimates and flipping to a far detour (#6868).
+					bridge = true
+				end
+			end
+			local sameFloor = type(z) == "number" and type(ez) == "number" and abs(ez - z) <= 6.5
+			if not (checked and type(costs[i]) == "number" and (bridge
+				or (sameFloor and d2 <= START_NEAR * START_NEAR
+					and P and P.FinalDrySight and P.FinalDrySight(c, wx, wy, z, e.sx, e.sy, ez)))) then
+				return nil
+			end
+			local D = Nav.danger
+			if D and D.Blocked and e.o and D.Blocked(c, wx, wy, e.sx, e.sy, e.o.profile, e.o.walkLevel) then
+				return nil
+			end
+			moved = sqrt(d2)
+		end
 	else
 		i = placeIndex(e, wx, wy, z)
 	end
@@ -2648,7 +2832,10 @@ local function measuredCost(e, c, wx, wy, start, z)
 	if type(m) ~= "number" then return nil end
 	local y = yards and yards[i]
 	if type(y) ~= "number" then y = m end
-	if checked then return m, y, e.o end
+	if checked then
+		if moved then return m + moved, y + moved, e.o end
+		return m, y, e.o
+	end
 end
 
 -- The costs from the measured origins into this target, or nil when none were measured for its floor.
@@ -2767,7 +2954,8 @@ end
 
 -- Two batches' opts alike (Walk's opts: the danger table compared by its entries).
 local function sameOpts(a, b)
-	if not (a and b) or a.waterWalking ~= b.waterWalking or a.profile ~= b.profile or a.style ~= b.style or a.walkLevel ~= b.walkLevel or a.homeHub ~= b.homeHub then return false end
+	if not (a and b) or a.waterWalking ~= b.waterWalking or a.profile ~= b.profile or a.style ~= b.style or a.walkLevel ~= b.walkLevel
+		or a.swimFactor ~= b.swimFactor or a.homeHub ~= b.homeHub or a.priceTerrain ~= b.priceTerrain then return false end
 	local da, db = a.danger, b.danger
 	if da == db then return true end
 	if type(da) ~= "table" or type(db) ~= "table" then return false end
@@ -3012,10 +3200,12 @@ function Walk.Measure(c, x, y, water, places, goalZ, news)
 		for _, p in ipairs(pick) do
 			if p.start then
 				from = p
-				-- The player was out of reach, changed to another known floor at the same spot, or walked away.
+				-- The player was out of reach, acquired/changed to a different known floor, or walked away.
 				-- Never discard a known-floor measurement at the exact same spot merely because trackedZ went nil.
 				local dx, dy = p.wx - (e.sx or p.wx), p.wy - (e.sy or p.wy)
-				if not e.si or (dx == 0 and dy == 0 and p.z ~= nil and e.pts[e.si].z ~= p.z) or dx * dx + dy * dy > START_NEAR * START_NEAR then start = p end
+				local ez = e.si and e.pts[e.si] and e.pts[e.si].z or nil
+				local floorDiff = p.z ~= nil and (ez == nil or abs(ez - p.z) > 6.5)
+				if not e.si or floorDiff or dx * dx + dy * dy > START_NEAR * START_NEAR then start = p end
 			else
 				local i = placeIndex(e, p.wx, p.wy, p.z)
 				if not i then other = true end
@@ -3228,7 +3418,7 @@ local function arrowPending(legs, ci)
 	local goal = leg.parent or leg.to
 	if gc ~= goal.c or not gx then return true end
 	local dx, dy = goal.wx - gx, goal.wy - gy
-	if dx * dx + dy * dy > GOAL_MOVED * GOAL_MOVED then return true end
+	if dx * dx + dy * dy > WK.GOAL_MOVED * WK.GOAL_MOVED then return true end
 	return count == 0 and not failed
 end
 
@@ -3238,13 +3428,110 @@ function LEG.complete(points, answer, from, to, z)
 	if from.z == nil and z == nil then return true end
 	if not (type(answer) == "table" and answer.walkChecked == true) then return false end
 	local a, b = points[1], points[#points]
-	return type(a) == "table" and type(b) == "table" and a.x == from.wx and a.y == from.wy and b.x == to.wx and b.y == to.wy
+	-- A heightless goal can be millimetres off the mesh edge. Price
+	-- the snapped leg within the probe tolerance without extending it.
+	return type(a) == "table" and type(b) == "table" and a.x == from.wx and a.y == from.wy
+		and ((b.x == to.wx and b.y == to.wy) or (not z and (b.x-to.wx)^2 + (b.y-to.wy)^2 <= .02^2))
 		and (not from.z or (type(a.z) == "number" and abs(a.z - from.z) <= 1))
 		and (not z or (type(b.z) == "number" and abs(b.z - z) <= 1))
 end
 
-local function searchLeg(P, mine, key, from, to, z, ghost)
+-- Promote a verified upcoming leg's full XYZ walk when the player crosses into
+-- that leg (e.g. exiting a crossing, landing from a flight, or leaving a lift),
+-- validating exact goal, policy, floor agreement, and short dry sight so the
+-- transition is immediate without waiting on a fresh search or coarse preview.
+function Walk.trail.takeNext(P, pc, px, py)
+	local T = Walk.trail
+	local nw = T.nextWalk
+	if not nw or inCombat() or Walk.OnTaxi() or (ns.Transit and ns.Transit.Carried and ns.Transit.Carried()) then return false end
+	if not nw.at or GetTime() - nw.at > 180 then T.nextWalk = nil; return false end
+	if nw.c ~= pc or walked.open[pc] then return false end
+	if (gx - nw.toX) ^ 2 + (gy - nw.toY) ^ 2 > WK.GOAL_MOVED * WK.GOAL_MOVED then return false end
+	if nw.toZ ~= (gz or false) then return false end
+	if city.goal and gz == nil then return false end
+	local curO = opts(ghostNow(), pc, px, py, gx, gy)
+	if not sameOpts(curO, nw.o) then return false end
+	local pts = nw.pts
+	if type(pts) ~= "table" or #pts < 2 then T.nextWalk = nil; return false end
+	local sz = startZ(pc, px, py)
+	local bestD2, bestQ, span = huge, nil, 0
+	local maxCheck = #pts < 24 and #pts or 24
+	for i = 1, maxCheck do
+		local q = pts[i]
+		if i > 1 then
+			local p0 = pts[i - 1]
+			span = span + sqrt((q.x - p0.x) ^ 2 + (q.y - p0.y) ^ 2)
+			if span > 45 then break end
+		end
+		local d2 = (px - q.x) ^ 2 + (py - q.y) ^ 2
+		if d2 < bestD2 then bestD2, bestQ = d2, q end
+	end
+	if not bestQ or bestD2 > STRAY * STRAY then return false end
+	local qz = type(bestQ.z) == "number" and bestQ.z or nw.fromZ
+	if qz ~= nil then
+		if sz ~= nil then
+			if abs(sz - qz) > 6.5 then return false end
+		else
+			if bestD2 > 10 * 10 then return false end
+			if P.SurfacesLoaded then
+				local h = city.levels or {}
+				city.levels = h
+				if (P.SurfacesLoaded(pc, px, py, h) or 0) > 1 then return false end
+			end
+		end
+	end
+	if bestD2 > 4 then
+		local clear = false
+		if P.FinalDrySight and (sz or qz) then
+			local ok, s = pcall(P.FinalDrySight, pc, px, py, sz or qz, bestQ.x, bestQ.y, qz or sz)
+			clear = ok and s == true
+		elseif P.Sight then
+			local ok, s = pcall(P.Sight, pc, px, py, sz or qz, bestQ.x, bestQ.y, qz, curO.profile, true)
+			clear = ok and s == true
+		end
+		if not clear then return false end
+		local D = Nav.danger
+		if D and D.Blocked and D.Blocked(pc, px, py, bestQ.x, bestQ.y, curO.profile, curO.walkLevel) then return false end
+	end
+	T.nextWalk = nil
+	sightC = gc
+	aimC, aimX, aimY, lastLeft = nil, nil, nil, nil
+	took(pts, P.Sight and sight or nil)
+	if count < 2 then return false end
+	landX, landY = nw.fromX, nw.fromY
+	hubs, failed, wanted = nw.hubs, false, false
+	Walk.blockedReason = nil
+	Walk.trail.policy = nw.o
+	if P.Rush then P.Rush(false) end
+	if Walk.Split then Walk.Split() end
+	changed()
+	pumpLegs()
+	return true
+end
+
+-- Queue up to two bounded background tile warmups ahead along the confirmed active
+-- walk so crossing tile boundaries stays seamless without starving foreground work.
+function Walk.trail.warmAhead(P, pc, px, py)
+	if count < 2 or not (P and P.WarmTile) or token or wanted or measuring
+		or inCombat() or Walk.OnTaxi() or Nav.Idle() then return end
+	local T = Walk.trail
+	if T.warmGen == T.liveGen and T.warmX and (px - T.warmX) ^ 2 + (py - T.warmY) ^ 2 < 20 * 20 then return end
+	T.warmGen, T.warmX, T.warmY = T.liveGen, px, py
+	local startLeft = left[idx] or left[count] or 0
+	local lastStep = 0
+	for k = idx, count do
+		local ahead = startLeft - (left[k] or 0)
+		if ahead > 240 then break end
+		if ahead >= 35 and ahead - lastStep >= 40 then
+			lastStep = ahead
+			P.WarmTile(pc, ptsX[k], ptsY[k])
+		end
+	end
+end
+
+local function searchLeg(P, mine, key, from, to, z, ghost, crossing, cacheNext)
 	local T = Nav.travel
+	local o = opts(ghost, from.c, from.wx, from.wy, to.wx, to.wy, nil, nil, crossing)
 	local ok, handle = pcall(P.Find, from.c, { x = from.wx, y = from.wy, z = from.z }, { x = to.wx, y = to.wy, z = z, reach = z ~= nil and city.GOAL or nil }, function(points, _, answer)
 		if legToken ~= mine then return end
 		legJob = nil
@@ -3257,13 +3544,20 @@ local function searchLeg(P, mine, key, from, to, z, ghost)
 				if a and type(a.yards) == "number" then yards = a.yards end
 				e = { xs = xs, ys = ys, n = n, yards = yards, hubs = hubsOf(a) }
 				e.checked = Walk.CrossingLine(points, a, from.wx, from.wy, to.wx, to.wy)
+				if cacheNext and not points.coarse and a and a.walkChecked == true and #points >= 2 and #points <= 600 then
+					Walk.trail.nextWalk = {
+						c = from.c, fromX = from.wx, fromY = from.wy, fromZ = from.z,
+						toX = to.wx, toY = to.wy, toZ = z or false,
+						pts = points, o = o, hubs = e.hubs, at = GetTime(),
+					}
+				end
 			end
 		end
 		keepLeg(key, e)
 		-- Priced: ROUTE_CHANGED redraws; a failure keeps the straight line.
 		if not (e and T and T.PricePaths and T.PricePaths()) then changed() end
 		pumpLegs()
-	end, opts(ghost, from.c, from.wx, from.wy, to.wx, to.wy))
+	end, o)
 	if not ok then
 		legToken, legKey = nil, nil
 		keepLeg(key, false)
@@ -3285,10 +3579,11 @@ pumpLegs = function()
 		return
 	end
 	local ghost = ghostNow()
-	local nextLeg, nextKey, nextAt, kept = nil, nil, nil, false
+	local nextLeg, nextKey, nextAt, firstUpcoming, kept = nil, nil, nil, nil, false
 	for i = firstOwn(legs, ci), #legs do
 		local leg = legs[i]
 		if searchable(legs, i, P) then
+			if not firstUpcoming and i > ci then firstUpcoming = i end
 			local key = legKeyOf(leg.from, leg.to, ghost)
 			local e = legPaths[key]
 			if key == legKey then
@@ -3313,7 +3608,7 @@ pumpLegs = function()
 	local mine, to = {}, nextLeg.to
 	legToken, legKey = mine, nextKey
 	local z = nextAt == #legs and city.MeasureZ(P, to.c, to.wx, to.wy, targetZ(to.c, to.wx, to.wy))
-	searchLeg(P, mine, nextKey, nextLeg.from, to, z or to.z, ghost)
+	searchLeg(P, mine, nextKey, nextLeg.from, to, z or to.z, ghost, nextLeg.crossing ~= nil, nextAt == firstUpcoming)
 end
 
 -- The shape of the next later walk with no line yet (Path.FindCoarse),
@@ -3601,7 +3896,12 @@ function Walk.Stops(pc, px, py)
 					local a, r = i-1, tonumber(e.r) or SNAP
 					local along = left[1] - left[a] - here
 					if along >= -r then
-						found[#found+1] = { kind = "lift", entry = e, wx = e.wx, wy = e.wy, r = math.max(5, math.min(20, r)),
+						local br = math.max(5, math.min(20, r))
+						if ptsX[a] and ptsY[a] then
+							local bd = sqrt((ptsX[a] - e.wx)^2 + (ptsY[a] - e.wy)^2)
+							if bd <= 15 and bd + 2 > br then br = math.min(20, bd + 2) end
+						end
+						found[#found+1] = { kind = "lift", entry = e, wx = e.wx, wy = e.wy, r = br,
 							along = math.max(0, along), seg = a, stop = a, ridden = true, boarding = true }
 					end
 				end
@@ -3688,7 +3988,11 @@ function Walk.Split()
 		end
 	end
 	local stops, total = Walk.Stops(pc, px, py)
-	if stops then T.SplitWalk(gc, gx, gy, stops, total, hubs) end
+	if stops then
+		local factor = ptsX.swimShare and Walk.SwimFactor(T.IsGhost and T.IsGhost(), gc)
+		local pace = factor and 1 + ptsX.swimShare * (factor - 1) or nil
+		T.SplitWalk(gc, gx, gy, stops, total, hubs, pace)
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -3817,14 +4121,23 @@ end
 local KIND = { fly = "flight" }
 local geom, geomBuilt, geomRoute, geomGround = nil, -1, -1, nil
 
-local function pt(list, c, wx, wy)
-	if c and wx and wy then list[#list + 1] = { c, wx, wy } end
+local function pt(list, c, wx, wy, wz, drop)
+	if c and wx and wy then
+		if wz ~= nil or drop then
+			list[#list + 1] = { c, wx, wy, wz ~= nil and wz or false, drop or nil }
+		else
+			list[#list + 1] = { c, wx, wy }
+		end
+	end
 end
 
 -- The engine's path points a..b into `pts` when the path is for the goal (c, wx, wy).
 local function walkPoints(pts, c, wx, wy, a, b)
 	if not isGoal(c, wx, wy) then return false end
-	for i = a or 1, b or count do pt(pts, c, ptsX[i], ptsY[i]) end
+	local drops = ptsX.drops
+	for i = a or 1, b or count do
+		pt(pts, c, ptsX[i], ptsY[i], type(ptsZ[i]) == "number" and ptsZ[i] or nil, drops and drops[i] and true or nil)
+	end
 	return true
 end
 
@@ -3832,7 +4145,7 @@ end
 -- come, when that search is for the goal (c, wx, wy).
 local function shapePoints(pts, c, wx, wy)
 	local s = shape
-	if not s or count > 0 or gc ~= c or (wx - gx) * (wx - gx) + (wy - gy) * (wy - gy) > GOAL_MOVED * GOAL_MOVED then return false end
+	if not s or count > 0 or gc ~= c or (wx - gx) * (wx - gx) + (wy - gy) * (wy - gy) > WK.GOAL_MOVED * WK.GOAL_MOVED then return false end
 	for i = 1, s.n do pt(pts, c, s.xs[i], s.ys[i]) end
 	return true
 end
@@ -3880,7 +4193,8 @@ local function build(ground)
 		for i = ci, #legs do
 			local leg = legs[i]
 			local from, to = leg.from, leg.to
-			local pts, straight = {}, nil
+			local pts, straight, preview = {}, nil, nil
+			local walkLive, walkOffset, walkAlongOffset
 			local P = leg.parent
 			if P ~= lastParent then
 				lastParent, prevSeg = P, 0
@@ -3895,8 +4209,25 @@ local function build(ground)
 			end
 			if leg.kind == "walk" and P then
 				-- A piece of a split walk: its stretch of the path.
-				pt(pts, from.c, from.wx, from.wy)
-				walkPoints(pts, P.c, P.wx, P.wy, prevSeg + 1, leg.seg)
+				local startSeg = prevSeg
+				if startSeg > 0 then pt(pts, from.c, from.wx, from.wy) end
+				local hasWalk = walkPoints(pts, P.c, P.wx, P.wy, prevSeg + 1, leg.seg)
+				if not hasWalk and startSeg == 0 then pt(pts, from.c, from.wx, from.wy) end
+				if hasWalk and i == ci then
+					walkLive = true
+					if startSeg > 0 then
+						walkOffset = startSeg - 1
+						if left[1] and left[startSeg + 1] then
+							local dx, dy = ptsX[startSeg + 1] - from.wx, ptsY[startSeg + 1] - from.wy
+							local off = (left[1] - left[startSeg + 1]) - sqrt(dx * dx + dy * dy)
+							walkAlongOffset = off > 0 and off or 0
+						else
+							walkAlongOffset = 0
+						end
+					else
+						walkOffset, walkAlongOffset = 0, 0
+					end
+				end
 				if leg.seg then
 					pt(pts, to.c, to.wx, to.wy)
 					prevSeg = leg.seg
@@ -3911,14 +4242,21 @@ local function build(ground)
 				local lp = ownLine(legs, i, ci, E)
 				if lp then
 					for k = 1, lp.n do pt(pts, from.c, lp.xs[k], lp.ys[k]) end
-				elseif not walkPoints(pts, to.c, to.wx, to.wy) and not (i == ci and shapePoints(pts, to.c, to.wx, to.wy)) and (i ~= ci or ground) then
+					if lp.coarse then preview = true end
+				elseif walkPoints(pts, to.c, to.wx, to.wy) then
+					if i == ci then walkLive, walkOffset, walkAlongOffset = true, 0, 0 end
+				elseif i == ci and shapePoints(pts, to.c, to.wx, to.wy) then
+					preview = true
+				elseif i ~= ci or ground then
 					local c, x, y = from.c, from.wx, from.wy
 					if i == ci and pc == c then x, y = px, py end
 					-- A later leg's own evidence is independent of a refusal here.
 					if c == to.c then
 						pt(pts, c, x, y)
 						pt(pts, to.c, to.wx, to.wy)
-						straight = true
+						-- Authored crossings and chains (leg.handmade) are known walkable paths, not unrouted
+						-- guesses: draw them as normal continuous dots/lines instead of dashed placeholders.
+						if not leg.handmade then straight = true end
 					end
 				end
 			elseif leg.kind == "fly" and leg.stops then
@@ -3933,19 +4271,34 @@ local function build(ground)
 			-- straight: a walk drawn straight, no walking path known for it (the route lines draw it paler; display only).
 			-- unrouted: the arrow's own walk, straight because its search found no way to the goal (the ground trail
 			-- draws only what of that line can be walked; display only).
+			local nextLeg = legs[i + 1]
+			local hideMark = leg.kind == "walk" and nextLeg and nextLeg.kind == "walk" and not leg.choke
+				and (leg.step == "chain" or leg.step == "crossing" or leg.crossing ~= nil) or nil
 			out[#out + 1] = { kind = KIND[leg.kind] or leg.kind, pts = pts, current = i == ci, choke = leg.choke, straight = straight,
-				danger = dangerOf(leg, from.c), unrouted = straight and i == ci and Walk.trail.noWay(to.c, to.wx, to.wy) or nil }
+				preview = preview, hideMark = hideMark, danger = dangerOf(leg, from.c),
+				walkLive = walkLive, walkGen = walkLive and (Walk.trail.liveGen or 0) or nil,
+				walkOffset = walkOffset, walkAlongOffset = walkAlongOffset,
+				unrouted = straight and i == ci and Walk.trail.noWay(to.c, to.wx, to.wy) or nil }
 		end
 	else
 		local tc, tx, ty = Nav.GetTargetWorld()
 		if tc then
 			local pts = {}
-			if not walkPoints(pts, tc, tx, ty) and not shapePoints(pts, tc, tx, ty) and ground and pc == tc and Nav.CanDrawGroundApproach(pc, px, py, tx, ty) then
+			local hasWalk = walkPoints(pts, tc, tx, ty)
+			local hasShape = not hasWalk and shapePoints(pts, tc, tx, ty) or false
+			if not hasWalk and not hasShape and ground and pc == tc and Nav.CanDrawGroundApproach(pc, px, py, tx, ty) then
 				pt(pts, pc, px, py)
 				pt(pts, tc, tx, ty)
 				out[1] = { kind = "walk", pts = pts, current = true, straight = true, unrouted = Walk.trail.noWay(tc, tx, ty) or nil }
 			elseif #pts > 0 then
-				out[1] = { kind = "walk", pts = pts, current = true }
+				out[1] = {
+					kind = "walk", pts = pts, current = true,
+					preview = hasShape or nil,
+					walkLive = hasWalk or nil,
+					walkGen = hasWalk and (Walk.trail.liveGen or 0) or nil,
+					walkOffset = hasWalk and 0 or nil,
+					walkAlongOffset = hasWalk and 0 or nil,
+				}
 			end
 		end
 	end
@@ -3994,6 +4347,7 @@ function Walk:OnTarget(target)
 	-- during notification. Retire the previous target, not that fresh path.
 	local held = Walk.trail.binding
 	if held and held.target ~= target then Walk.trail.retire() end
+	Walk.trail.nextWalk = nil
 	if not target then
 		Walk.Clear()
 		release()
@@ -4013,6 +4367,7 @@ end
 -- later paths; then the route is planned again at once, so each is measured
 -- and searched again under the new ones.
 local function searchAgain()
+	Walk.trail.nextWalk = nil
 	Walk.Clear()
 	cancelMeasure()
 	for i = #measures, 1, -1 do measures[i] = nil end
@@ -4022,6 +4377,8 @@ local function searchAgain()
 	local T = Nav.travel
 	if T and T.Replan then T.Replan() end
 end
+
+Walk.SwimChanged = searchAgain
 
 function Walk:OnSettings()
 	if ns.Get("nav.navRouting") then

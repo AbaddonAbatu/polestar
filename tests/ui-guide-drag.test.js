@@ -103,3 +103,53 @@ test('a readable floor: ui.scale is held inside UI.MIN_SCALE..UI.MAX_SCALE, and 
 	assert.equal(out.high, out.max);
 	assert.equal(out.cap, out.minH, 'a tiny share of the screen still leaves MIN_HEIGHT');
 });
+
+for (const growUp of [false, true]) {
+	test(`#4428: the default guide clears right action bars and respects a saved position (growUp=${growUp})`, () => {
+		const [out] = runAddon({
+			stubs: ['stub_ui.lua'],
+			addons: [{ name: 'Polestar', files: FILES }],
+			script: `
+uistub.install()
+local width, changed = ${growUp ? 0 : 84}
+EditModeUtil = { GetRightActionBarWidth = function() return width end }
+EventRegistry = { RegisterCallback = function(_, event, callback, owner)
+	if event == "ActionBarShownSettingUpdated" then changed = function() callback(owner) end end
+end }
+stub.login()
+local F = PolestarGuideFrame
+local function point()
+	local p, _, _, x, y = F:GetPoint(1)
+	return { p, x, y }
+end
+width = 84
+stub.fire("PLAYER_ENTERING_WORLD")
+stub.advance(0.1)
+local initial = point()
+Polestar.Set("ui.growUp", ${growUp})
+Polestar.Set("ui.pos", nil)
+Polestar.Set("ui.scale", 0.8)
+local scaled = point()
+local function bars(w)
+	width = w
+	changed()
+	stub.advance(0.1)
+	return point()
+end
+local none, one, both = bars(0), bars(41), bars(84)
+local automatic = Polestar.Get("ui.pos") == nil
+Polestar.Set("ui.pos", { 500, 400 })
+emit({ initial, scaled, none, one, both, automatic, bars(0), bars(84) })`,
+		}).emitted;
+		const right = growUp ? 'BOTTOMRIGHT' : 'TOPRIGHT';
+		const y = growUp ? 240 : -240;
+		assert.ok(-out[0][1] > 84, 'bars already visible at login');
+		assert.ok(-out[1][1] * 0.8 > 84, 'clearance survives a guide scale change');
+		assert.deepEqual(out[2], [right, -64, y]);
+		assert.deepEqual(out[3], out[2], 'a single bar fits in the usual margin');
+		assert.deepEqual(out[4], out[1], 'the second bar moves the guide back out');
+		assert.equal(out[5], true);
+		assert.deepEqual(out[6], [growUp ? 'BOTTOMLEFT' : 'TOPLEFT', 500, 400]);
+		assert.deepEqual(out[7], out[6]);
+	});
+}
