@@ -1681,3 +1681,12 @@ test('Great Goretusk (547) is level 16-17 so Skinning 1-75 does not send players
 	assert.equal(corrections.npcs[547]?.set?.level, 16);
 	assert.equal(corrections.npcs[547]?.set?.levelMax, 17);
 });
+
+// #7046: End of the Dark Horde (84377) hands in to Master Mathias Shaw (332) in Stormwind Old Town SI:7,
+// not General Marcus Jonathan (466) at the Stormwind gates.
+test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (#7046)', () => {
+	const set = corrections.quests[84377]?.set;
+	assert.ok(set, '84377 correction present');
+	assert.equal(set.races, 4294967373);
+	assert.deepEqual(set.end, { npc: [332], object: [] });
+});

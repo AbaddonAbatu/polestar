@@ -24173,19 +24173,29 @@
 	},
 	"84377": {
 		"set": {
-			"races": 4294967373
+			"races": 4294967373,
+			"end": {
+				"npc": [
+					332
+				],
+				"object": []
+			}
 		},
 		"source": [
 			{
 				"kind": "questie",
-				"ref": "QuestieDB 1.1.5: finishedBy Master Mathias Shaw (332) and General Marcus Jonathan (466), both in Stormwind (1.1.2: no ender); its follow-up of the same name (97883) is Alliance only (requiredRaces 4294967373)"
+				"ref": "QuestieDB 1.1.5: finishedBy Master Mathias Shaw (332) and General Marcus Jonathan (466), both in Stormwind (1.1.2: no ender); its follow-up of the same name (97883) is Alliance only (requiredRaces 4294967373) and starts at Master Mathias Shaw (332)"
 			},
 			{
 				"kind": "recording",
 				"ref": "players' in-game recordings (to 2026-11-20): nobody took or handed in the quest; the starting item (227911) was seen by one Alliance player"
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7046 (0.5.0.2): General Marcus Jonathan (466) does not take End of the Dark Horde; the quest hands in to Master Mathias Shaw (332) at Stormwind Old Town SI:7 (78.39, 70.64)"
 			}
 		],
-		"note": "End of the Dark Horde is the Alliance's: it is handed in to Stormwind's Master Mathias Shaw or General Marcus Jonathan and goes on to an Alliance-only follow-up. With no race limit, the Horde's Blackrock Spire hand-in guide sent Horde players to Stormwind."
+		"note": "End of the Dark Horde is the Alliance's and hands in to Master Mathias Shaw (332) in Stormwind's SI:7, who also offers its Alliance-only follow-up (97883). QuestieDB 1.1.5 also listed General Marcus Jonathan (466), sending players to the Stormwind gates (#7046); keeping only Shaw fixes both the hand-in and the Horde Blackrock Spire race gate."
 	},
 	"86791": {
 		"set": {
