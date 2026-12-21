@@ -253,7 +253,7 @@ function AU.CheckTown()
 	if #list == 0 then return false end
 	place = place or AU.AuctioneerHere(true)
 	if not place or st.auctionVisit == place.map then return false end
-	local town = C.GetMapName(place.map) or (GetRealZoneText and GetRealZoneText()) or ""
+	local town = C.GetMapName(place.map) or (GetRealZoneText and C.Readable(GetRealZoneText())) or ""
 	if showCard(AU.CardModel("town", list, town), AU.CheckTown) then
 		st.auctionVisit = place.map
 		return true
@@ -638,6 +638,13 @@ ns.On("AUCTION_BUYS_CHANGED", function(arrived)
 	AU.Layout()
 	refreshCard()
 	if arrived and AU.startDue then AU.CheckGuide(AU.startDue) end
+	checkTownSoon()
+end)
+
+-- Quests/AuctionBuys.lua judges again once for a burst of price messages and says so with AUCTION_BUYS_CHANGED. A card
+-- still waiting looks again on every message, from the kept lists: cheap.
+ns.On("MATERIALS_PRICES", function()
+	if AU.startDue then AU.CheckGuide(AU.startDue) end
 	checkTownSoon()
 end)
 

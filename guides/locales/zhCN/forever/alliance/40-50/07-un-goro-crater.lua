@@ -44,8 +44,7 @@ return {
 
 	-- Step 9: Mirage Raceway
 	-- {area:976} Gadgetzan · {area:439} Shimmering Flats · {npc:4706} Razzeric · {item:5862} Seaforium Booster
-	-- was: ["Ride a minute north out of {area:976} onto the {area:439} to hand in {npc:4452}'s rumors and {npc:4706}'s {item:5862}, then ride straight back to {area:976}."] = "从{area:976}向北骑约一分钟到{area:439}，向{npc:4452}交“地精的谣言”，把{item:5862}交给{npc:4706}，然后直接返回{area:976}。"
-	["Ride a minute north out of {area:976} onto the {area:439} to hand in {npc:4706}'s {item:5862}, then ride straight back to {area:976}."] = "",
+	["Ride a minute north out of {area:976} onto the {area:439} to hand in {npc:4706}'s {item:5862}, then ride straight back to {area:976}."] = "从{area:976}向北骑约1分钟，进入{area:439}，交付{npc:4706}的{item:5862}，再直接骑回{area:976}。",
 	-- {npc:4706} Razzeric · {quest:1188} Safety First · {npc:4708} Shreev · {area:976} Gadgetzan
 	["{npc:4706}: {quest:1188}, for {npc:4708} back in {area:976}"] = "{npc:4706}：接取“{quest:1188}”，回{area:976}交给{npc:4708}",
 
@@ -58,23 +57,21 @@ return {
 	["The flight lands in {area:976}."] = "在{area:976}降落。",
 
 	-- Step 14: Sprinkle
-	["Sprinkle"] = "",
+	["Sprinkle"] = "斯普琳科",
 	-- {item:8526} Violet Tragan · {zone:1425} Hinterlands
-	-- was: ["Hand {npc:7583} the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}湖里采来的{item:8526}交给{npc:7583}。"
-	["Hand Sprinkle the {item:8526} from the {zone:1425} lake."] = "",
+	["Hand Sprinkle the {item:8526} from the {zone:1425} lake."] = "把从{zone:1425}的湖里拿到的{item:8526}交给斯普琳科。",
 
 	-- Step 15: Delivery for Marin
 	-- {npc:7564} Marin Noggenfogger
-	-- was: ["Take {npc:7583}'s delivery right beside her to {npc:7564}."] = "把{npc:7583}托你送的东西交给她身旁的{npc:7564}。"
-	["Take Sprinkle's delivery right beside her to {npc:7564}."] = "",
+	["Take Sprinkle's delivery right beside her to {npc:7564}."] = "接下斯普琳科的送货任务，交给就在她旁边的{npc:7564}。",
 
 	-- Step 17: Gadgetzan: desert quests
 	-- {area:976} Gadgetzan
-	["{area:976}: desert quests"] = "",
+	["{area:976}: desert quests"] = "{area:976}：沙漠任务",
 	-- {area:976} Gadgetzan · {npc:7876} Tran'rek · {npc:11758} Andi Lynn · {npc:7763} Curgle Cranklehop
-	["Before riding out into the desert, grab the remaining {area:976} quests from {npc:7876}, {npc:11758} and {npc:7763}."] = "",
+	["Before riding out into the desert, grab the remaining {area:976} quests from {npc:7876}, {npc:11758} and {npc:7763}."] = "骑上坐骑前往沙漠之前，先找{npc:7876}、{npc:11758}和{npc:7763}接齐{area:976}剩下的任务。",
 	-- {npc:7763} Curgle Cranklehop · {quest:3022} Handle With Care · {area:702} Rut'theran Village · {zone:1448} Felwood
-	["{npc:7763}: {quest:3022}, for {area:702} on the {zone:1448} guide"] = "",
+	["{npc:7763}: {quest:3022}, for {area:702} on the {zone:1448} guide"] = "{npc:7763}：“{quest:3022}”等按{zone:1448}指南去{area:702}时再交",
 
 	-- Step 18: The Noxious Lair
 	-- {npc:4196} Silithid Swarm

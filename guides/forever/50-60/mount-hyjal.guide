@@ -692,15 +692,10 @@ step Final Death
   goto 27.95,57.65 r 6
   collect 268573 quest 92591.1          -- Reanimator's Amulet
 
-step Eluneth and the veteran
-  tip Back to Eluneth, then the ghostly Veteran of the Third War on your way west. He doesn't keep to one spot: players have met him anywhere in Mourning's Rest from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line.
-  turnin 90865
-  accept 92100 @21.6,57.5               -- Veteran of the Third War: Anywhere But Here
-
 step Hyjal Silphium
   only Horde
   when onquest 96616
-  tip North-east up the slope from the veteran, north of Mourning's Rest: Ortak's silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to Elderwild.
+  tip Gather Ortak's silphium in the meadows up the slope north-east of Mourning's Rest, then ride south-west to Eluneth.
   tip Careful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way.
   loop
   goto 27.4,43.8
@@ -708,6 +703,11 @@ step Hyjal Silphium
   goto 30.0,42.5
   goto 29.7,43.8
   collect 274979 x12 quest 96616.1      -- Hyjal Silphium
+
+step Eluneth and the veteran
+  tip Back to Eluneth, then the ghostly Veteran of the Third War on your way west. He doesn't keep to one spot: players have met him anywhere in Mourning's Rest from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line.
+  turnin 90865
+  accept 92100 @21.6,57.5               -- Veteran of the Third War: Anywhere But Here
 
 step Elderwild
   only Alliance
@@ -931,7 +931,9 @@ step Shalla'kal and Galvinquam
 # Added from recordings (2026-12):
 # - Barkskin Breakout (91698) and Open Season (91696): 23 and 22 recorded players completed them solo around levels
 #   57.7-59.5 (0 abandons on Open Season; Deadwood Warden is level 58 non-elite, Brerufa takes the hand-in at Barkskin
-#   Burrow right after the Deadwood camps).
+#   Burrow right after the Deadwood camps). The Barkskin Matriarch stands on Deadwood Den's floor, about 260 yards
+#   under the Cradle of Tranquility; the den's step goes by its mouth at the north end of Malorne's Retreat (24.1,63.7,
+#   where the walking grid's valley floor runs in under the den's roof) first (#6813, #6837).
 # - Blind Vengeance (97010): 57 recorded players completed it solo around levels 58.5-59.8 (1 abandon) after Maerion's
 #   Misery; throws an Explosive Runeshard from the top of the Horde Mage Tower (53.5,33.4) on the way to Mazzogore.
 # - Cleansing Winds (92017, 51 recorded turn-ins) moved out of the Blackthorne group choice: Mountain Squallclimbers and
@@ -1006,8 +1008,9 @@ step Head Scratcher
   collect 251781 quest 92446.1 @35.4,71.3  -- Head Scratcher's Scratchers
 
 step Deadwood Den
-  tip North-west into Deadwood Den to the caged Barkskin Matriarch: take Barkskin Breakout, kill a Deadwood Warden (level 58) nearby for the key, free her and escort her out of the den.
+  tip The caged Barkskin Matriarch is inside Deadwood Den, deep under the Cradle of Tranquility: go in at its mouth at the north end of Malorne's Retreat and follow the tunnel north-east to her. Take Barkskin Breakout, kill a Deadwood Warden (level 58) nearby for the key, free her and escort her out of the den.
   tip Careful: stay on the upper path north of the den's bottom pond, where a level 59 elite Murkborn Elemental patrols.
+  goto 24.1,63.7 "the mouth of Deadwood Den"
   accept 91698                          -- Barkskin Matriarch: Barkskin Breakout
   collect 272936 quest 91698.1 @31.1,57.4  -- Deadwood Key, from Deadwood Warden
   turnin 91698                          -- Barkskin Matriarch

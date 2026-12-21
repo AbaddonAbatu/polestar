@@ -64,9 +64,10 @@ end
 local rib = {
 	cx = {}, cy = {}, cz = {}, sz = {},
 	nx = {}, ny = {}, nz = {}, snz = {},
-	hw = {}, a = {}, f = {},
-	scx = {}, scy = {}, sd = {}, sa = {}, sf = {},
+	hw = {}, a = {}, f = {}, brk = {},
+	scx = {}, scy = {}, sd = {}, sa = {}, sf = {}, pBrk = {},
 	slx = {}, sly = {}, srx = {}, sry = {},
+	merge = { along = 0, offX = 0, offY = 0, par = false },
 }
 function rib.unsnap(tex)
 	if tex.SetSnapToPixelGrid then tex:SetSnapToPixelGrid(false) end
@@ -1794,6 +1795,91 @@ local function fading()
 	return #fades > 0 or (shown ~= nil and shown.n > 0 and lastDraw ~= nil and shown.seen == lastDraw)
 end
 
+-- Parallel steering and confirmed cliff-drop helpers shared by sparkles, chevrons, and ribbon.
+function rib.mergeOffset(a)
+	local m = rib.merge
+	if m.par then
+		if a >= m.mergeEnd then return 0, 0 end
+		if a <= m.along then return m.offX, m.offY end
+		local u = (a - m.along) / m.leadSpan
+		if u > 1 then u = 1 end
+		local ox = m.offX + (m.leadOffX - m.offX) * u
+		local oy = m.offY + (m.leadOffY - m.offY) * u
+		if a > m.holdEnd then
+			local t = (m.mergeEnd - a) / (m.mergeEnd - m.holdEnd)
+			if t < 0 then t = 0 elseif t > 1 then t = 1 end
+			local w = t * t * (3 - 2 * t)
+			ox, oy = ox * w, oy * w
+		end
+		return ox, oy
+	end
+	local k = 1 - (a - m.along) / MERGE
+	if k <= 0 then return 0, 0 end
+	k = k * k * (3 - 2 * k)
+	return m.offX * k, m.offY * k
+end
+function rib.inDropGap(path, a)
+	local gaps = path and path.dropGaps
+	if not gaps then return false end
+	for i = 1, #gaps do
+		local g = gaps[i]
+		if a > g.from + 0.05 and a < g.to - 0.05 then return true end
+	end
+	return false
+end
+function rib.crossesDropGap(path, a0, a1)
+	local gaps = path and path.dropGaps
+	if not gaps then return false end
+	for i = 1, #gaps do
+		local g = gaps[i]
+		if a0 < g.to - 0.05 and a1 > g.from + 0.05 then return true end
+	end
+	return false
+end
+function rib.shiftedZ(wx, wy, ox, oy, pz)
+	if pz and (ox * ox + oy * oy) > 2.25 and Terrain and Terrain.HeightBilinear then
+		local sz = Terrain.HeightBilinear(wx, wy, pz, nil, true)
+		if sz and math.abs(sz - pz) <= 6.0 then return sz end
+	end
+	return pz
+end
+function rib.setupMerge(path, rawSmooth, liveProg, along, dist, px, py, offX, offY)
+	local m = rib.merge
+	m.along, m.offX, m.offY, m.par = along, offX, offY, false
+	if not (liveProg and liveProg.parLeadX and liveProg.parLeadY and liveProg.parRejoinAlong and rawSmooth and dist and dist > 0.5) then return end
+	local rejoinSmooth = Trail.MapAlong(rawSmooth, liveProg.parRejoinAlong - (rawSmooth.walkAlongOffset or 0))
+	local rejoinAt = rejoinSmooth and (rejoinSmooth - (path.origin or 0)) or nil
+	local maxCap = path.coverage or path.total
+	if rejoinAt and rejoinAt > maxCap then rejoinAt = maxCap end
+	if rejoinAt and path.dropGaps then
+		for i = 1, #path.dropGaps do
+			local lip = path.dropGaps[i].from
+			if lip > along and lip < rejoinAt then rejoinAt = lip end
+		end
+	elseif rejoinAt and path.drops then
+		for i = 1, #path.drops do
+			local lip = path.drops[i].lipAt
+			if lip > along and lip < rejoinAt then rejoinAt = lip end
+		end
+	end
+	local span = rejoinAt and (rejoinAt - along) or 0
+	local ldx, ldy = liveProg.parLeadX - px, liveProg.parLeadY - py
+	local leadDist = math.sqrt(ldx * ldx + ldy * ldy)
+	if span < 4 or leadDist < 3 then return end
+	local leadSpan = math.min(leadDist, span)
+	local lx, ly = Trail.PointAt(path, along + leadSpan)
+	local holdEnd = math.min(along + leadSpan, along + span - math.min(MERGE, span * 0.35))
+	local mergeEnd = math.min(along + span, holdEnd + math.max(MERGE, 15))
+	if holdEnd >= mergeEnd - 0.1 then
+		holdEnd = along + span * 0.65
+		mergeEnd = along + span
+	end
+	m.par = true
+	m.leadSpan = leadSpan
+	m.leadOffX, m.leadOffY = liveProg.parLeadX - lx, liveProg.parLeadY - ly
+	m.holdEnd, m.mergeEnd = holdEnd, mergeEnd
+end
+
 -- Calm, flicker-free sparkle modulation for the world trail: replaces harsh 1 Hz cubic strobing
 -- with a slow organic breathing glow while honoring any custom Trail.Sparkle override (e.g. tests).
 function rib.sparkle(id, t, st, fade)
@@ -1910,63 +1996,65 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 		for n = 0, 27 do
 			local a = (k0 + n) * step - origin
 			if a > stop then break end
-			local pz = baseZ and profileAt(a)
-			if heights.path and not pz then break end
-			local wx, wy, nx, ny = Trail.SmoothPointAt(path, a, 1.2)
-			local m = 1 - (a - along) / MERGE
-			if m > 0 then
-				m = m * m * (3 - 2 * m)
-				wx, wy = wx + offX * m, wy + offY * m
-			end
-			local fade = 1
-			local head = (a - start) / FADE_IN
-			if head < fade then fade = head end
-			local tail = (stop - a) / farDissolve
-			if tail < fade then fade = tail end
-			fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
-			if loose > 0.001 then
-				local far = 2 * (stop - a) / length
-				if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
-			end
-			if fade > 0.02 then
-				local tx, ty = ny, -nx
-				local bX, bY = wx - tx * hl, wy - ty * hl
-				local fX, fY = wx + tx * hl, wy + ty * hl
-				local nlxW, nlyW = bX + nx * hw, bY + ny * hw
-				local nrxW, nryW = bX - nx * hw, bY - ny * hw
-				local flxW, flyW = fX + nx * hw, fY + ny * hw
-				local frxW, fryW = fX - nx * hw, fY - ny * hw
-				local nlz, nrz, flz, frz
-				if pz then
-					local pzB = profileAt(math.max(0, a - hl)) or pz
-					local pzF = profileAt(math.min(path.coverage or path.total, a + hl)) or pz
-					local maxD = hw * 0.75
-					nlz = (cross and cross(nlxW, nlyW, pzB, maxD) or pzB) - baseZ + lift
-					nrz = (cross and cross(nrxW, nryW, pzB, maxD) or pzB) - baseZ + lift
-					flz = (cross and cross(flxW, flyW, pzF, maxD) or pzF) - baseZ + lift
-					frz = (cross and cross(frxW, fryW, pzF, maxD) or pzF) - baseZ + lift
-				else
-					local ox, oy = wx - px, wy - py
-					local way = math.sqrt(ox * ox + oy * oy) / d2
-					local hz = slope * (way < 1 and way or 1) - up + lift
-					nlz, nrz, flz, frz = hz, hz, hz, hz
+			if not rib.inDropGap(path, a) and not rib.crossesDropGap(path, a - hl, a + hl) then
+				local pz = baseZ and profileAt(a)
+				if heights.path and not pz then break end
+				local wx, wy, nx, ny = Trail.SmoothPointAt(path, a, 1.2)
+				local oxM, oyM = rib.mergeOffset(a)
+				if oxM ~= 0 or oyM ~= 0 then
+					wx, wy = wx + oxM, wy + oyM
+					pz = rib.shiftedZ(wx, wy, oxM, oyM, pz)
 				end
-				local ulx, uly, llx, lly, urx, ury, lrx, lry, midD = Trail.ProjectQuad(
-					cam,
-					nlxW - px, nlyW - py, nlz,
-					nrxW - px, nryW - py, nrz,
-					flxW - px, flyW - py, flz,
-					frxW - px, fryW - py, frz
-				)
-				if ulx then
-					local dim = (NEAR_DEPTH / midD) * (zoom > 2 and zoom + 3 or 5) / NEAR_DEPTH
-					if dim > 1 then dim = 1 end
-					local pulse = camState.animated and (0.82 + 0.18 * math.sin((a + origin) * 0.35 - groundPhase * 2.2)) or 1
-					local alpha = baseAlpha * 0.92 * fade * pulse * (0.55 + 0.45 * dim)
-					if alpha > 0.01 then
-						local tex = rib.chev(owner, chevUsed + 1)
-						if rib.placeQuad(tex, owner, ulx, uly, llx, lly, urx, ury, lrx, lry, fr, fg, fb, alpha) then
-							chevUsed = chevUsed + 1
+				local fade = 1
+				local head = (a - start) / FADE_IN
+				if head < fade then fade = head end
+				local tail = (stop - a) / farDissolve
+				if tail < fade then fade = tail end
+				fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
+				if loose > 0.001 then
+					local far = 2 * (stop - a) / length
+					if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
+				end
+				if fade > 0.02 then
+					local tx, ty = ny, -nx
+					local bX, bY = wx - tx * hl, wy - ty * hl
+					local fX, fY = wx + tx * hl, wy + ty * hl
+					local nlxW, nlyW = bX + nx * hw, bY + ny * hw
+					local nrxW, nryW = bX - nx * hw, bY - ny * hw
+					local flxW, flyW = fX + nx * hw, fY + ny * hw
+					local frxW, fryW = fX - nx * hw, fY - ny * hw
+					local nlz, nrz, flz, frz
+					if pz then
+						local pzB = rib.shiftedZ(bX, bY, oxM, oyM, profileAt(math.max(0, a - hl)) or pz)
+						local pzF = rib.shiftedZ(fX, fY, oxM, oyM, profileAt(math.min(path.coverage or path.total, a + hl)) or pz)
+						local maxD = hw * 0.75
+						nlz = (cross and cross(nlxW, nlyW, pzB, maxD) or pzB) - baseZ + lift
+						nrz = (cross and cross(nrxW, nryW, pzB, maxD) or pzB) - baseZ + lift
+						flz = (cross and cross(flxW, flyW, pzF, maxD) or pzF) - baseZ + lift
+						frz = (cross and cross(frxW, fryW, pzF, maxD) or pzF) - baseZ + lift
+					else
+						local ox, oy = wx - px, wy - py
+						local way = math.sqrt(ox * ox + oy * oy) / d2
+						local hz = slope * (way < 1 and way or 1) - up + lift
+						nlz, nrz, flz, frz = hz, hz, hz, hz
+					end
+					local ulx, uly, llx, lly, urx, ury, lrx, lry, midD = Trail.ProjectQuad(
+						cam,
+						nlxW - px, nlyW - py, nlz,
+						nrxW - px, nryW - py, nrz,
+						flxW - px, flyW - py, flz,
+						frxW - px, fryW - py, frz
+					)
+					if ulx then
+						local dim = (NEAR_DEPTH / midD) * (zoom > 2 and zoom + 3 or 5) / NEAR_DEPTH
+						if dim > 1 then dim = 1 end
+						local pulse = camState.animated and (0.82 + 0.18 * math.sin((a + origin) * 0.35 - groundPhase * 2.2)) or 1
+						local alpha = baseAlpha * 0.92 * fade * pulse * (0.55 + 0.45 * dim)
+						if alpha > 0.01 then
+							local tex = rib.chev(owner, chevUsed + 1)
+							if rib.placeQuad(tex, owner, ulx, uly, llx, lly, urx, ury, lrx, lry, fr, fg, fb, alpha) then
+								chevUsed = chevUsed + 1
+							end
 						end
 					end
 				end
@@ -1984,7 +2072,7 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	local widthBase = 0.36 + 0.28 * math.min(3, db.groundWidth)
 	local cxA, cyA, czA, szA = rib.cx, rib.cy, rib.cz, rib.sz
 	local nxA, nyA, nzA, snzA = rib.nx, rib.ny, rib.nz, rib.snz
-	local hwA, aa, ff = rib.hw, rib.a, rib.f
+	local hwA, aa, ff, brkA = rib.hw, rib.a, rib.f, rib.brk
 	local maxStations = 44
 	local k0 = math.floor((start + origin) / step) + 1
 	local k1 = math.ceil((stop + origin) / step) - 1
@@ -2005,42 +2093,45 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 		count = count + 1
 		aa[count] = stop
 	end
-	-- Populate merged 3D centerline positions & fade; stop cleanly at strip coverage if known.
+	-- Populate merged 3D centerline positions & fade; skip drop air gaps and stop cleanly at strip coverage if known.
 	local validCount = 0
 	for i = 1, count do
 		local a = aa[i]
-		local pz = baseZ and profileAt(a)
-		if heights.path and not pz then break end
-		local wx, wy = Trail.PointAt(path, a)
-		local m = 1 - (a - along) / MERGE
-		if m > 0 then
-			m = m * m * (3 - 2 * m)
-			wx, wy = wx + offX * m, wy + offY * m
+		if not rib.inDropGap(path, a) then
+			local pz = baseZ and profileAt(a)
+			if heights.path and not pz then break end
+			local wx, wy = Trail.PointAt(path, a)
+			local oxM, oyM = rib.mergeOffset(a)
+			if oxM ~= 0 or oyM ~= 0 then
+				wx, wy = wx + oxM, wy + oyM
+				pz = rib.shiftedZ(wx, wy, oxM, oyM, pz)
+			end
+			local u = (a - along) / length
+			if u < 0 then u = 0 elseif u > 1 then u = 1 end
+			local hw = widthBase * (0.46 + 0.54 * ((1 - u) ^ 1.25))
+			local fade = 1
+			local head = (a - start) / FADE_IN
+			if head < fade then fade = head end
+			local tail = (stop - a) / farDissolve
+			if tail < fade then fade = tail end
+			fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
+			if loose > 0.001 then
+				local far = 2 * (stop - a) / length
+				if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
+			end
+			local hz
+			if pz then
+				hz = pz - baseZ + lift
+			else
+				local ox, oy = wx - px, wy - py
+				local way = math.sqrt(ox * ox + oy * oy) / d2
+				hz = slope * (way < 1 and way or 1) - up + lift
+			end
+			local isBrk = validCount > 0 and rib.crossesDropGap(path, aa[validCount], a)
+			validCount = validCount + 1
+			cxA[validCount], cyA[validCount], czA[validCount] = wx - px, wy - py, hz
+			hwA[validCount], aa[validCount], ff[validCount], brkA[validCount] = hw, a, fade, isBrk
 		end
-		local u = (a - along) / length
-		if u < 0 then u = 0 elseif u > 1 then u = 1 end
-		local hw = widthBase * (0.46 + 0.54 * ((1 - u) ^ 1.25))
-		local fade = 1
-		local head = (a - start) / FADE_IN
-		if head < fade then fade = head end
-		local tail = (stop - a) / farDissolve
-		if tail < fade then fade = tail end
-		fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
-		if loose > 0.001 then
-			local far = 2 * (stop - a) / length
-			if far < 1 then fade = fade * (1 - loose + loose * (far > 0 and far or 0)) end
-		end
-		local hz
-		if pz then
-			hz = pz - baseZ + lift
-		else
-			local ox, oy = wx - px, wy - py
-			local way = math.sqrt(ox * ox + oy * oy) / d2
-			hz = slope * (way < 1 and way or 1) - up + lift
-		end
-		validCount = validCount + 1
-		cxA[validCount], cyA[validCount], czA[validCount] = wx - px, wy - py, hz
-		hwA[validCount], aa[validCount], ff[validCount] = hw, a, fade
 	end
 	count = validCount
 	if count < 2 then return 0, 0 end
@@ -2048,8 +2139,8 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	-- Compute smooth centered-difference horizontal normals AFTER off-route merge so the ribbon
 	-- is always strictly perpendicular to the actual drawn curve (never sheared near player feet).
 	for i = 1, count do
-		local i0 = i > 1 and i - 1 or 1
-		local i1 = i < count and i + 1 or count
+		local i0 = (i > 1 and not brkA[i]) and i - 1 or i
+		local i1 = (i < count and not brkA[i + 1]) and i + 1 or i
 		local dx, dy = cxA[i1] - cxA[i0], cyA[i1] - cyA[i0]
 		local dLen = math.sqrt(dx * dx + dy * dy)
 		local nx, ny
@@ -2084,25 +2175,31 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	szA[1], snzA[1] = czA[1], nzA[1]
 	szA[count], snzA[count] = czA[count], nzA[count]
 	for i = 2, count - 1 do
-		local avg = (czA[i - 1] + czA[i + 1]) * 0.5
-		if math.abs(czA[i] - avg) <= 1.2 then
-			szA[i] = czA[i] * 0.60 + avg * 0.40
+		if brkA[i] or brkA[i + 1] then
+			szA[i], snzA[i] = czA[i], nzA[i]
 		else
-			szA[i] = czA[i]
+			local avg = (czA[i - 1] + czA[i + 1]) * 0.5
+			if math.abs(czA[i] - avg) <= 1.2 then
+				szA[i] = czA[i] * 0.60 + avg * 0.40
+			else
+				szA[i] = czA[i]
+			end
+			snzA[i] = nzA[i] * 0.50 + (nzA[i - 1] + nzA[i + 1]) * 0.25
 		end
-		snzA[i] = nzA[i] * 0.50 + (nzA[i - 1] + nzA[i + 1]) * 0.25
 	end
 
 	-- Project stations into a connected screen-space strip, clipping smoothly at the near plane.
-	local scx, scy, sd, sa, sf = rib.scx, rib.scy, rib.sd, rib.sa, rib.sf
+	local scx, scy, sd, sa, sf, pBrk = rib.scx, rib.scy, rib.sd, rib.sa, rib.sf, rib.pBrk
 	local slx, sly, srx, sry = rib.slx, rib.sly, rib.srx, rib.sry
 	local pCount = 0
 	local prevIn, prevD = false, 0
 	local nearClip = 0.65
 	for i = 1, count do
+		local broke = brkA[i]
+		if broke then prevIn, prevD = false, 0 end
 		local sx, sy, depth, wx, wy = Trail.ProjectStation(cam, cxA[i], cyA[i], szA[i], nxA[i], nyA[i], snzA[i], hwA[i])
 		if sx then
-			if not prevIn and i > 1 and prevD < nearClip and depth > prevD + 1e-4 then
+			if not prevIn and not broke and i > 1 and prevD < nearClip and depth > prevD + 1e-4 then
 				local t = (nearClip - prevD) / (depth - prevD)
 				if t > 0 and t < 0.96 then
 					local ix = cxA[i - 1] + (cxA[i] - cxA[i - 1]) * t
@@ -2120,6 +2217,7 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 						srx[pCount], sry[pCount] = csx - cwx, csy - cwy
 						sa[pCount] = aa[i - 1] + (aa[i] - aa[i - 1]) * t
 						sf[pCount] = ff[i - 1] + (ff[i] - ff[i - 1]) * t
+						pBrk[pCount] = false
 					end
 				end
 			end
@@ -2127,7 +2225,7 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 			scx[pCount], scy[pCount], sd[pCount] = sx, sy, depth
 			slx[pCount], sly[pCount] = sx + wx, sy + wy
 			srx[pCount], sry[pCount] = sx - wx, sy - wy
-			sa[pCount], sf[pCount] = aa[i], ff[i]
+			sa[pCount], sf[pCount], pBrk[pCount] = aa[i], ff[i], broke or (pCount > 1 and not prevIn)
 			prevIn, prevD = true, depth
 		else
 			prevIn, prevD = false, depth or 0
@@ -2140,8 +2238,8 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	-- never collapses into a thin razor line.
 	local aspect = camState.haloAspect or 0.42
 	for i = 1, pCount do
-		local i0 = i > 1 and i - 1 or 1
-		local i1 = i < pCount and i + 1 or pCount
+		local i0 = (i > 1 and not pBrk[i]) and i - 1 or i
+		local i1 = (i < pCount and not pBrk[i + 1]) and i + 1 or i
 		local stx, sty = scx[i1] - scx[i0], scy[i1] - scy[i0]
 		local sLen = math.sqrt(stx * stx + sty * sty)
 		if sLen > 0.5 then
@@ -2163,21 +2261,23 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	-- Shared-vertex inside-corner miter clamp: prevents inner curve edges from folding backward
 	-- into bow-ties on sharp bends or hill crests while keeping adjacent quads 100% stitched.
 	for i = 1, pCount - 1 do
-		local tx, ty = scx[i + 1] - scx[i], scy[i + 1] - scy[i]
-		local len = math.sqrt(tx * tx + ty * ty)
-		if len > 0.25 then
-			local ux, uy = tx / len, ty / len
-			local pL = (slx[i + 1] - slx[i]) * ux + (sly[i + 1] - sly[i]) * uy
-			if pL < 0.25 then
-				local mx, my = (slx[i] + slx[i + 1]) * 0.5, (sly[i] + sly[i + 1]) * 0.5
-				slx[i], sly[i] = mx - ux * 0.15, my - uy * 0.15
-				slx[i + 1], sly[i + 1] = mx + ux * 0.15, my + uy * 0.15
-			end
-			local pR = (srx[i + 1] - srx[i]) * ux + (sry[i + 1] - sry[i]) * uy
-			if pR < 0.25 then
-				local mx, my = (srx[i] + srx[i + 1]) * 0.5, (sry[i] + sry[i + 1]) * 0.5
-				srx[i], sry[i] = mx - ux * 0.15, my - uy * 0.15
-				srx[i + 1], sry[i + 1] = mx + ux * 0.15, my + uy * 0.15
+		if not pBrk[i + 1] then
+			local tx, ty = scx[i + 1] - scx[i], scy[i + 1] - scy[i]
+			local len = math.sqrt(tx * tx + ty * ty)
+			if len > 0.25 then
+				local ux, uy = tx / len, ty / len
+				local pL = (slx[i + 1] - slx[i]) * ux + (sly[i + 1] - sly[i]) * uy
+				if pL < 0.25 then
+					local mx, my = (slx[i] + slx[i + 1]) * 0.5, (sly[i] + sly[i + 1]) * 0.5
+					slx[i], sly[i] = mx - ux * 0.15, my - uy * 0.15
+					slx[i + 1], sly[i + 1] = mx + ux * 0.15, my + uy * 0.15
+				end
+				local pR = (srx[i + 1] - srx[i]) * ux + (sry[i + 1] - sry[i]) * uy
+				if pR < 0.25 then
+					local mx, my = (srx[i] + srx[i + 1]) * 0.5, (sry[i] + sry[i + 1]) * 0.5
+					srx[i], sry[i] = mx - ux * 0.15, my - uy * 0.15
+					srx[i + 1], sry[i + 1] = mx + ux * 0.15, my + uy * 0.15
+				end
 			end
 		end
 	end
@@ -2190,7 +2290,7 @@ function rib.draw(owner, cam, path, along, start, stop, length, loose, offX, off
 	local vw, vh = cam.w, cam.h
 	local ribUsed = 0
 	for i = 1, pCount - 1 do
-		local segFade = (sf[i] + sf[i + 1]) * 0.5
+		local segFade = not pBrk[i + 1] and ((sf[i] + sf[i + 1]) * 0.5) or 0
 		if segFade > 0.015 then
 			local llx, lly, lrx, lry = slx[i], sly[i], srx[i], sry[i]
 			local ulx, uly, urx, ury = slx[i + 1], sly[i + 1], srx[i + 1], sry[i + 1]
@@ -2295,14 +2395,12 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 	local rec, reveal, zoom, db, used, kept = e.rec, e.reveal, e.zoom, e.db, e.used, e.kept
 	local a = (k + phase) * spacing
 	if e.stride > 1 and (k % e.stride) ~= 0 then return end
+	if a > stop then return false end
+	if rib.inDropGap(e.path, a) then return end
 	local head = (a - start) / FADE_IN
 	if head < fade then fade = head end
-	local m = 1 - (a - along) / MERGE
-	if m > 0 then
-		m = m * m * (3 - 2 * m)
-		wx, wy = wx + offX * m, wy + offY * m
-	end
-	if a > stop then return false end
+	local oxM, oyM = rib.mergeOffset(a)
+	if oxM ~= 0 or oyM ~= 0 then wx, wy = wx + oxM, wy + oyM end
 	local tail = (stop - a) / (3 * spacing)
 	if tail < fade then fade = tail end
 	fade = fade * Trail.DistanceFade(a - along, length, db.groundFade)
@@ -2315,6 +2413,7 @@ local function emitOne(wx, wy, k, nx, ny, fade)
 	-- XY merge and lateral scatter remain best-effort visuals, not sampled
 	-- ground away from the route. Do not extrapolate Z beyond strip coverage.
 	if heights.path and not pz then return false end
+	if oxM ~= 0 or oyM ~= 0 then pz = rib.shiftedZ(wx, wy, oxM, oyM, pz) end
 	-- Near the character the trail is a wide volumetric stream of floating sparkles and
 	-- fairy dust; ahead it gently tapers into a luminous thread and fades away.
 	local u = (a - along) / length
@@ -2429,7 +2528,7 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 	local walk = P.Nav and P.Nav.walk
 	local snapshot, progress = call(walk and walk.WorldTrail)
 	if snapshot ~= bakedOf then bakedOf, bakedPath = snapshot, Trail.BakedPath(snapshot) end
-	local path, along, dist
+	local path, along, dist, rawSmooth, liveProg
 	-- The walking router found no way to the goal: the route is the straight line at it (Terrain.Clear).
 	local unrouted = false
 	wipe(heights)
@@ -2470,15 +2569,29 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 		heights.path, heights.along, heights.source = path, along, "baked-strip"
 	else
 		path = paths[1] and smoothPath(paths[1])
+		rawSmooth = path
 		unrouted = path and path.unrouted or false
+		local liveAlong, liveOff
+		if path and path.walkLive and walk and walk.LiveProgress then
+			local prog = call(walk.LiveProgress)
+			if prog and prog.c == c and prog.generation == path.walkGen then
+				liveProg = prog
+				local rawAlong = (prog.along or 0) - (path.walkAlongOffset or 0)
+				liveAlong = Trail.MapAlong(path, rawAlong)
+				liveOff = prog.off
+			end
+		end
 		-- No baked strip: the ground along the next stretch, sampled from the walking maps where they may be read.
 		local strip, at, off
 		if path and Terrain then
-			strip, at, off = Terrain.Strip(path, c, px, py, clock, db.groundAhead, db.groundLength, readsAllowed, call(walk and walk.Floor, c, px, py))
+			strip, at, off = Terrain.Strip(path, c, px, py, clock, db.groundAhead, db.groundLength, readsAllowed, call(walk and walk.Floor, c, px, py), liveAlong, liveOff)
 		end
 		if strip then
 			path, along, dist = strip, at, off
 			heights.path, heights.along, heights.source = path, along, "walking-map samples"
+		elseif liveAlong then
+			along, dist = Trail.NearestLocal(path, px, py, liveAlong, 15)
+			if not along or dist > NEAR_PATH then along, dist = 0, nil end
 		end
 	end
 	local elsewhere = path and path.c ~= c
@@ -2677,18 +2790,28 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 		local u = (clock - inAt) / FADE
 		if u >= 1 then inAt = nil else reveal = reveal * eased(u) end
 	end
-	-- Off the route's line (it runs a few yards beside you): the trail leaves
-	-- from your feet and joins the route over MERGE yards.
+	-- Off the route's line (it runs a few yards beside you): follow the arrow's
+	-- parallel lead while approved by Follow, else leave from your feet and join
+	-- the route over MERGE yards.
 	local offX, offY = 0, 0
 	if dist then
 		local qx, qy = Trail.PointAt(path, along)
 		offX, offY = px - qx, py - qy
 	end
+	rib.setupMerge(path, rawSmooth, liveProg, along, dist, px, py, offX, offY)
 	local spacing = db.groundGap
 	local sightAllowed = db.groundSight and camState.reads
 	local sightReady = sightAllowed and Terrain.Begin(c, px, py, clock, true)
 	local length = drawnLength(path, px, py, along, cam, dt, sightAllowed, sightReady)
-	if heights.path then length = math.min(length, path.coverage - along) end
+	if heights.path then
+		length = math.min(length, path.coverage - along)
+	elseif path.drops then
+		-- Without a grounded height strip, never project flat beads past a confirmed cliff drop lip.
+		for i = 1, #path.drops do
+			local lip = path.drops[i].lipAt
+			if lip > along and lip - along < length then length = lip - along end
+		end
+	end
 	if unrouted then
 		-- No way was found to the goal: the straight line at it is drawn as far as it can be walked, and no further.
 		heights.noWay = true
@@ -2753,6 +2876,7 @@ local function drawCamera(width, height, ax, ay, d3, used, markerWhy)
 		extraCap, extraSpan = 1, spare * 0.88
 	end
 	local e = emitting
+	e.path = path
 	e.phase, e.spacing, e.start, e.along, e.stop, e.length, e.loose = phase, spacing, start, along, stop, length, loose
 	e.offX, e.offY, e.baseZ, e.px, e.py, e.d2, e.slope, e.up = offX, offY, baseZ, px, py, d2, slope, up
 	e.cam, e.lift, e.width, e.height, e.near, e.size, e.limit = cam, lift, width, height, near, size, limit
@@ -2793,16 +2917,18 @@ function Render.Probe()
 	local scale
 	if seen and pinned.own and camState.behind and facing and type(camState.gx) == "number" and camState.seenAt == lastDraw and gr then
 		local c, px, py = playerPosition()
-		local zoom = GetCameraZoom and GetCameraZoom() or 0
-		local back, camZ = zoom * math.cos(camState.pitch), Trail.PivotHeight() + zoom * math.sin(camState.pitch)
-		local cx, cy = px - back * math.cos(facing), py - back * math.sin(facing)
-		local rx, ry = camState.gx - cx, camState.gy - cy
-		local round = (facing - math.atan2(ry, rx) + math.pi) % (2 * math.pi) - math.pi
-		local side = math.cos(math.atan2((camState.markZ or 0) - camZ, math.sqrt(rx * rx + ry * ry))) * math.sin(round)
-		local dx, dy = camState.ax - gr:GetWidth() / 2, camState.ay - gr:GetHeight() / 2
-		if c and math.abs(side) >= 0.15 then
-			local f2 = dx * dx * (1 / (side * side) - 1) - dy * dy
-			if f2 > 0 then scale = math.sqrt(f2) end
+		if c and px and py then
+			local zoom = GetCameraZoom and GetCameraZoom() or 0
+			local back, camZ = zoom * math.cos(camState.pitch), Trail.PivotHeight() + zoom * math.sin(camState.pitch)
+			local cx, cy = px - back * math.cos(facing), py - back * math.sin(facing)
+			local rx, ry = camState.gx - cx, camState.gy - cy
+			local round = (facing - math.atan2(ry, rx) + math.pi) % (2 * math.pi) - math.pi
+			local side = math.cos(math.atan2((camState.markZ or 0) - camZ, math.sqrt(rx * rx + ry * ry))) * math.sin(round)
+			local dx, dy = camState.ax - gr:GetWidth() / 2, camState.ay - gr:GetHeight() / 2
+			if math.abs(side) >= 0.15 then
+				local f2 = dx * dx * (1 / (side * side) - 1) - dy * dy
+				if f2 > 0 then scale = math.sqrt(f2) end
+			end
 		end
 	end
 	return {

@@ -270,7 +270,7 @@ fn a_dropper_no_spawn_or_instance_places_comes_after_the_ones_in_the_world_4842(
 	assert_eq!(all.db.items[&772][1..12], vals(json!([5, 6, 40, 3636, 30, 40, 20.5, 4704, 100, 10236, 100])), "the unplaced ones fill the rest");
 }
 
-// Metallic Fragments (9592, #6865) drops only while Natural Materials is in the log, from fourteen creatures in the
+// Metallic Fragments (9592, #6865) drops from more than eight creatures in the
 // world. Best chance first, the eight places went to others and the Frayfeather Hippogryph (5300), killed for the
 // quest beside the Stagwings, had no tooltip line, drop chance or marker. A quest item keeps up to 24 placed droppers;
 // one the world does not place still only fills what the cap leaves, and any other item keeps the cap.
@@ -415,6 +415,24 @@ fn a_prerequisite_no_one_starts_stays_in_the_pack_s_pre_4492() {
 	let out = build(&dir, &root(), &Options::default()).unwrap();
 	assert_eq!(out.db.quests[&95264][9], Val::Num(95263.0), "Shaw Needs To Know follows Somber News");
 	assert_eq!(out.db.quests[&95266][9], Val::Nil, "a prerequisite exclusive with the quest never blocks");
+}
+
+#[test]
+fn razormaw_needling_closes_crimson_crate_delivery_for_map_markers_2838() {
+	let dir = data_with("marker-breadcrumb", |raw| {
+		let q = raw.get_mut("quests.json").unwrap();
+		q["98072"] = json!({ "id": 98072, "title": "Crocs of the Sky", "start": { "npc": [2094] } });
+		let corrections: Value = serde_json::from_reader(std::fs::File::open(root().join("forever-db/corrections/quests.json")).unwrap()).unwrap();
+		q["98240"] = json!({ "id": 98240, "title": "Crimson Crate Delivery", "start": { "npc": [2094] } });
+		for (key, value) in corrections["98240"]["set"].as_object().unwrap() {
+			q["98240"][key] = value.clone();
+		}
+		q["98245"] = json!({ "id": 98245, "title": "Razormaw Needling", "start": { "npc": [270637] } });
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	assert_eq!(out.db.quests[&98240][9], Val::Num(98072.0), "Crocs of the Sky still unlocks the delivery");
+	assert_eq!(out.db.quests[&98240][10], Val::Num(98245.0), "taking or finishing Needling hides the delivery");
+	assert_eq!(out.db.quests[&98245][10], Val::Nil, "the closure is one-way");
 }
 
 // #4745: Defenders of Darrowshire's spirits are freed by talking to them, and each rises where a ghoul or flayer

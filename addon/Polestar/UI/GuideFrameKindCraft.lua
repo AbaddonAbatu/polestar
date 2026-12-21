@@ -2299,7 +2299,16 @@ ns.UI.GuideFrame.Part(function(GF)
 	if GF.live then
 		local function again() if GF.Render then GF.Render() end end
 		ns.On("MATERIALS_CHANGED", again)
-		ns.On("MATERIALS_PRICES", again)
+		-- A price shows only on a guide with materials, and a hidden window renders when it is shown. Auctionator's
+		-- update comes thousands of times a session. The quest buys card is not redrawn here: Quests/AuctionBuys.lua
+		-- judges again once for a burst of them and AUCTION_BUYS_CHANGED refills it. A skin's hooks restyle what the render drew and get no price from
+		-- it on a guide without materials; one that shows a price of its own hears MATERIALS_PRICES itself (it still fires).
+		ns.On("MATERIALS_PRICES", function()
+			local F = GF.frame
+			if not (F and F:IsShown()) then return end
+			local mats = M()
+			if not (mats and mats.AnyOpen) or mats.AnyOpen() then again() end
+		end)
 		ns.On("KIND_CRAFT_MADE", again)
 		-- The bags' greens and the way picked on a disenchanting step (QoL/DisenchantBag.lua).
 		ns.On("DISENCHANT_BAG_CHANGED", function() if GF.RegionShown("disenchant") then again() end end)

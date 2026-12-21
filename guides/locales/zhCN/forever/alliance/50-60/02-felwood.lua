@@ -186,7 +186,7 @@ return {
 	-- Step 37: Pratt McGrubben: Improved Quality
 	-- {npc:7852} Pratt McGrubben · {npc:7775} Gregan Brewspewer
 	-- plural, as words: Rage Scar Yetis = {npc:5296} Rage Scar Yeti
-	["{npc:7852}: Rage Scar Yetis (46-47) on your ride back south from {npc:7775}"] = "",
+	["{npc:7852}: Rage Scar Yetis (46-47) on your ride back south from {npc:7775}"] = "{npc:7852}：从{npc:7775}那里往南返回时，沿途击杀狂暴的怒痕雪人（46-47级）",
 
 	-- Step 38: Feathermoon Stronghold
 	-- {quest:2879} The Stave of Equinex · {area:1114} Ruins of Ravenwind · {npc:7774} Shay Leafrunner
@@ -269,7 +269,7 @@ return {
 	-- Step 51: Rage Scar Hold: Improved Quality
 	-- {npc:7775} Gregan Brewspewer · {area:1115} Rage Scar Hold
 	-- plural, as words: Rage Scar Yeti Hides = {item:18947} Rage Scar Yeti Hide · Rage Scar Yetis = {npc:5296} Rage Scar Yeti
-	["Ride south-east from {npc:7775}'s camp to {area:1115} (52.4,29.7) for ten Rage Scar Yeti Hides from the Rage Scar Yetis (46-47)."] = "",
+	["Ride south-east from {npc:7775}'s camp to {area:1115} (52.4,29.7) for ten Rage Scar Yeti Hides from the Rage Scar Yetis (46-47)."] = "从{npc:7775}的营地向东南骑到{area:1115}（52.4,29.7），击杀狂暴的怒痕雪人（46-47级），收集10张怒痕雪人的毛皮。",
 
 	-- Step 52: Vale Screechers: Screecher Spirits
 	-- {quest:3520} Screecher Spirits
@@ -283,8 +283,7 @@ return {
 	-- {area:1116} Feathermoon Stronghold
 	["Boat to {area:1116}"] = "乘船前往{area:1116}",
 	-- {area:1108} The Forgotten Coast · {area:1116} Feathermoon Stronghold · {quest:2942} The Morrow Stone · {quest:7733} Improved Quality
-	-- was: ["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942}; the next guide flies straight out from Feathermoon."] = "向西南返回{area:1108}码头，乘船前往{area:1116}交{quest:2942}。下一篇直接从羽月要塞起飞。"
-	["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942} and {quest:7733}; the next guide flies straight out from Feathermoon."] = "",
+	["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942} and {quest:7733}; the next guide flies straight out from Feathermoon."] = "骑上坐骑，向西南回到{area:1108}的码头，坐船去{area:1116}交还“{quest:2942}”和“{quest:7733}”。下一份指南会让你直接从羽月要塞起飞。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Below ground"] = "在地下",

@@ -3,6 +3,24 @@
 	"about": "Reviewed 3D navigation mesh off-mesh overrides for Polestar (format 6). Portals belong strictly in TravelData and are never listed here.",
 	"overrides": [
 		{
+			"id": "blackfathom-sunken-ruins-dive",
+			"map": 1,
+			"kind": "dive",
+			"bidir": true,
+			"from": [4138, 901, -6.571],
+			"to": [4144, 896, -18.453],
+			"note": "Dive from the edge of the sunken ruins into the pool below."
+		},
+		{
+			"id": "blackfathom-tunnel-dive",
+			"map": 1,
+			"kind": "dive",
+			"bidir": true,
+			"from": [4141, 897, -20],
+			"to": [4146, 907, -20],
+			"note": "Swim below the stone sill between the two pools. The surface on either side is too high to swim across."
+		},
+		{
 			"id": "stormwind-north-coast-swim",
 			"map": 0,
 			"kind": "swim",

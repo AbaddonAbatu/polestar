@@ -49,13 +49,14 @@ function run(script, opts = {}) {
 test('on by default: loaded at login, joins hidden channel, sends nothing on its own, shows guide menu row; turned off, hides row and leaves channel', () => {
 	const [loaded, joined, sentAny, row, offJoined, offRows, explicitOffLoaded] = run(`
 stub.advance(8)
+local ch = GF.Private.Channels.NAME
 emit(GF.loaded == true)
-emit(g.channels.PSGroupFinder ~= nil)
+emit(g.channels[ch] ~= nil)
 emit(#p.sent)
 emit(GF.MenuItems()[1].text)
 Polestar.Set("groupFinder.enabled", false)
 stub.advance(1)
-emit(g.channels.PSGroupFinder ~= nil)
+emit(g.channels[ch] ~= nil)
 emit(#GF.MenuItems())
 emit(Polestar.Get("groupFinder.enabled"))
 `);
@@ -72,7 +73,7 @@ test('off at login when saved false: nothing joined or sent, menu and row button
 	const [loaded, joined, sentAny, rows, rowWanted] = run(`
 stub.advance(8)
 emit(GF.loaded == true)
-emit(g.channels.PSGroupFinder ~= nil)
+emit(GF.Private.Channels.ChannelId() ~= nil)
 emit(#p.sent)
 emit(#GF.MenuItems())
 emit(GF.RowWanted({ t = "kill", quest = 7 }))
@@ -105,7 +106,7 @@ test('turned on: joins its hidden channel, and still sends nothing on its own', 
 Polestar.Set("groupFinder.enabled", true)
 stub.advance(8)
 emit(GF.loaded == true)
-emit(g.channels.PSGroupFinder ~= nil)
+emit(GF.Private.Channels.ChannelId() ~= nil)
 emit(#p.sent)
 `);
 	assert.equal(loaded, true);
@@ -516,26 +517,31 @@ emit(accepted)
 	assert.equal(accepted, 0, 'no accept');
 });
 
-test('the channel\'s notices other than our own join and leave are said in the chat by the finder, once each', () => {
-	const lines = run(`
+test('the channel\'s notices other than our own join and leave are said in the chat by the finder, once each; password triggers automatic slot fallback', () => {
+	const [lines, switchedFrom, switchedTo] = run(`
 Polestar.Set("groupFinder.enabled", true)
 stub.advance(8)
+local Ch = GF.Private.Channels
+local first = Ch.NAME
 local printed = {}
 local P = Polestar.Print
 Polestar.Print = function(fmt, ...) printed[#printed + 1] = select("#", ...) > 0 and fmt:format(...) or fmt end
-stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "5. PSGroupFinder")
-stub.fire("CHAT_MSG_CHANNEL_NOTICE", "WRONG_PASSWORD", "", "", "5. PSGroupFinder")
-stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "PLAYER_BANNED", "Mallory", "", "5. PSGroupFinder")
-stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "PLAYER_BANNED", "Mallory", "", "5. PSGroupFinder")
-stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "OWNER_CHANGED", "Mallory", "", "5. PSGroupFinder")
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "5. " .. first)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "PLAYER_BANNED", "Mallory", "", "5. " .. first)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "PLAYER_BANNED", "Mallory", "", "5. " .. first)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "OWNER_CHANGED", "Mallory", "", "5. " .. first)
 stub.fire("CHAT_MSG_CHANNEL_NOTICE_USER", "OWNER_CHANGED", "Mallory", "", "4. Trade")
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "WRONG_PASSWORD", "", "", "5. " .. first)
 Polestar.Print = P
 emit(printed)
-`)[0];
-	assert.equal(lines.length, 3, JSON.stringify(lines));
-	assert.match(lines[0], /PSGroupFinder: it has a password/);
-	assert.match(lines[1], /a player was banned \(Mallory\)/);
-	assert.match(lines[2], /a new owner \(Mallory\)/);
+emit(first)
+emit(Ch.NAME)
+`);
+	assert.equal(lines.length, 2, JSON.stringify(lines));
+	assert.match(lines[0], /a player was banned \(Mallory\)/);
+	assert.match(lines[1], /a new owner \(Mallory\)/);
+	assert.notEqual(switchedFrom, switchedTo, 'WRONG_PASSWORD automatically advances to fallback slot');
+	assert.equal(switchedTo, `${switchedFrom}2`);
 });
 
 test('a group request is followed only from the player listed, under their session id, for a quest of the search', () => {
@@ -613,16 +619,19 @@ emit(z and z.counts and z.counts[7] or false)
 });
 
 test('channel notices: our own join and leave stay quiet, a password, ban, kick or owner change shows', () => {
-	const [joined, password, banned, owner] = run(`
+	const [joined, joinedLegacy, password, banned, owner] = run(`
 Polestar.Set("groupFinder.enabled", true)
 stub.advance(8)
+local ch = GF.Private.Channels.NAME
 local F = GF.Private.ChatFilter.OnChannelNotice
+emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "5. " .. ch))
 emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "5. PSGroupFinder"))
-emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE", "WRONG_PASSWORD", "", "", "5. PSGroupFinder"))
-emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE_USER", "PLAYER_BANNED", "Mallory", "", "5. PSGroupFinder"))
-emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE_USER", "OWNER_CHANGED", "Mallory", "", "5. PSGroupFinder"))
+emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE", "WRONG_PASSWORD", "", "", "5. " .. ch))
+emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE_USER", "PLAYER_BANNED", "Mallory", "", "5. " .. ch))
+emit(F(nil, "CHAT_MSG_CHANNEL_NOTICE_USER", "OWNER_CHANGED", "Mallory", "", "5. " .. ch))
 `);
 	assert.equal(joined, true);
+	assert.equal(joinedLegacy, true);
 	assert.equal(password, false);
 	assert.equal(banned, false);
 	assert.equal(owner, false);
@@ -632,8 +641,9 @@ test('Announce speaks only in a channel found by its name: never the finder\'s c
 	const [chatType, why] = run(`
 Polestar.Set("groupFinder.enabled", true)
 stub.advance(8)
-GetChannelList = function() return 1, "PSGroupFinder", false end
-GetChannelName = function(id) if id == 1 or id == "PSGroupFinder" then return 1, "PSGroupFinder" end return 0 end
+local ch = GF.Private.Channels.NAME
+GetChannelList = function() return 1, ch, false end
+GetChannelName = function(id) if id == 1 or id == ch then return 1, ch end return 0 end
 local t, w = GF.Private.Announce.Resolve("GENERAL")
 emit(t or false)
 emit(w or false)
@@ -665,7 +675,7 @@ emit(out)`,
 	assert.deepEqual(exported, ['groupFinder.openNear']);
 });
 
-test('joining PSGroupFinder never renumbers existing custom channels, and handles all 10 channels full gracefully', () => {
+test('joining the finder channel never renumbers existing custom channels, and handles all 10 channels full gracefully', () => {
 	const [beforeSlots, afterSlots, gfSlot, fullLines, fullJoined, fullStatus, preserved] = run(`
 -- Start with custom channels in slots 1, 2, 4, 5 (gap at 3): joining takes slot 3 and keeps every existing slot intact.
 g.channels = { General = 1, Trade = 2, GuildChat = 4, World = 5 }
@@ -675,8 +685,8 @@ end
 emit(snap())
 stub.advance(8)
 emit(snap())
-emit(g.channels.PSGroupFinder)
--- Now leave PSGroupFinder and fill all 10 slots: re-enabling must skip cleanly with one clear message and keep all 10 untouched.
+emit(g.channels[GF.Private.Channels.NAME])
+-- Now leave the finder channel and fill all 10 slots: re-enabling must skip cleanly with one clear message and keep all 10 untouched.
 Polestar.Set("groupFinder.enabled", false)
 g.channels = {}
 for i = 1, 10 do g.channels["Chan" .. i] = i end
@@ -689,7 +699,7 @@ Polestar.Print = origPrint
 local allTen = true
 for i = 1, 10 do if g.channels["Chan" .. i] ~= i then allTen = false end end
 emit(printed)
-emit(g.channels.PSGroupFinder ~= nil)
+emit(GF.Private.Channels.ChannelId() ~= nil)
 emit(GF.Private.Channels.status.CHANNEL)
 emit(allTen)
 `);
@@ -726,6 +736,17 @@ JoinTemporaryChannel = function(name)
 		end)
 	end
 end
+-- Echo back our own probe in the "test" case so the test checks a healthy channel join rather than silent-drop failover.
+local origSend = C_ChatInfo.SendAddonMessage
+if action == "test" then
+	C_ChatInfo.SendAddonMessage = function(prefix, msg, chatType, target)
+		local r = origSend(prefix, msg, chatType, target)
+		if prefix == "PSGF" and chatType == "CHANNEL" and msg:sub(1, 1) == "T" then
+			C_Timer.After(0.1, function() g.search("Player-TestRealm", msg) end)
+		end
+		return r
+	end
+end
 if action == "test" then
 	C.Test(); C.Test()
 else
@@ -736,7 +757,7 @@ if action == "disable" then Polestar.Set("groupFinder.enabled", false) end
 stub.advance(1)
 if action == "search" then assert(sent("CHANNEL", "S") == 1, "a join notice releases the search") end
 stub.advance(7)
-emit(g.channels.PSGroupFinder or false)
+emit(g.channels[C.NAME] or false)
 emit(sent("CHANNEL", "S"))
 emit(sent("CHANNEL", "T"))
 emit(C.Best() or false)
@@ -1900,69 +1921,70 @@ stub.advance(1)
 g.channels = {}
 Polestar.Set("groupFinder.enabled", true)
 stub.advance(8)
-emit(g.channels.PSGroupFinder or false)
--- General arrives on a heavy login: PSGroupFinder must join after it in slot 2, never slot 1.
+emit(g.channels[GF.Private.Channels.NAME] or false)
+-- General arrives on a heavy login: finder channel must join after it in slot 2, never slot 1.
 g.channels.General = 1
 stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "", "", "1. General - Elwynn Forest")
 stub.advance(2)
 emit(g.channels.General or false)
-emit(g.channels.PSGroupFinder or false)
+emit(g.channels[GF.Private.Channels.NAME] or false)
 -- If a player has left all default channels, the 30s fallback cap still joins cleanly.
 Polestar.Set("groupFinder.enabled", false)
 stub.advance(1)
 g.channels = {}
 Polestar.Set("groupFinder.enabled", true)
 stub.advance(32)
-emit(g.channels.PSGroupFinder or false)
+emit(g.channels[GF.Private.Channels.NAME] or false)
 `);
 	assert.equal(at8s, false, 'does not steal slot /1 while no other channel has joined yet');
 	assert.equal(genSlot, 1, 'General keeps slot /1');
-	assert.equal(gfSlot, 2, 'PSGroupFinder joins in slot /2 after General');
+	assert.equal(gfSlot, 2, 'finder channel joins in slot /2 after General');
 	assert.equal(capJoined, 1, 'still joins after the 30s cap when the player has no other channels');
 });
 
-test('#6447: disabled channel is ignored by ChannelId, Leave still leaves it, and InvalidChannel repairs once with cooldown', () => {
-	const [disabledFlag, chanIdWhileDisabled, leftDisabled, repairedSlot, leavesAfterFirst, leavesAfterSecond, statusCode] = run(`
+test('#6447: disabled channel is ignored by ChannelId, Leave still leaves it, and InvalidChannel repairs once with cooldown then advances slot', () => {
+	const [disabledFlag, chanIdWhileDisabled, leftDisabled, repairedSlot, leavesAfterFirst, slotAfterSecond, statusCode] = run(`
 local Ch = GF.Private.Channels
 stub.advance(8)
+local first = Ch.NAME
 local leaves, joins = 0, 0
 local origLeave, origJoin = LeaveChannelByName, JoinTemporaryChannel
 LeaveChannelByName = function(name)
-	if name == "PSGroupFinder" then leaves = leaves + 1 end
+	if name == first then leaves = leaves + 1 end
 	return origLeave(name)
 end
 JoinTemporaryChannel = function(name)
-	if name == "PSGroupFinder" then joins = joins + 1 end
+	if name == first then joins = joins + 1 end
 	return origJoin(name)
 end
 JoinChannelByName = JoinTemporaryChannel
 
--- Simulate PSGroupFinder stuck disabled in slot 1 (GetChannelName returns 1, GetChannelList triple has disabled = true).
+-- Simulate finder channel stuck disabled in slot 1 (GetChannelName returns 1, GetChannelList triple has disabled = true).
 local disabledMode = true
 local origList = GetChannelList
 GetChannelList = function()
-	if disabledMode then return 1, "PSGroupFinder", true, 4, "General", false end
+	if disabledMode then return 1, first, true, 4, "General", false end
 	return origList()
 end
-g.channels = { PSGroupFinder = 1, General = 4 }
+g.channels = { [first] = 1, General = 4 }
 emit(Ch.IsDisabled())
 emit(Ch.ChannelId() or false)
 Ch.Leave()
-emit(g.channels.PSGroupFinder == nil)
+emit(g.channels[first] == nil)
 
 -- Re-stuck disabled and call Join(): should leave and rejoin once cleanly.
-g.channels = { PSGroupFinder = 1, General = 4 }
+g.channels = { [first] = 1, General = 4 }
 disabledMode = true
 local origLeave2 = LeaveChannelByName
 LeaveChannelByName = function(name)
-	if name == "PSGroupFinder" then disabledMode = false end
+	if name == first then disabledMode = false end
 	return origLeave2(name)
 end
-Ch.Join()
+Ch.Join(true)
 stub.advance(1)
-emit(g.channels.PSGroupFinder or false)
+emit(g.channels[first] or false)
 
--- Now simulate SendAddonMessage returning InvalidChannel (7): triggers one guarded leave+rejoin, cooldown blocks loop.
+-- Now simulate SendAddonMessage returning InvalidChannel (7): first repairs in place, second within cooldown advances to fallback slot 2.
 stub.advance(35)
 leaves = 0
 local origSend = C_ChatInfo.SendAddonMessage
@@ -1975,7 +1997,7 @@ stub.advance(1)
 emit(leaves)
 Ch.SendPublic("S|a1b2c3|1429|||5|MAGE|0|A|e|7:k@0/10")
 stub.advance(1)
-emit(leaves)
+emit(Ch.NAME)
 emit(Ch.status.CHANNEL and Ch.status.CHANNEL.code or "")
 C_ChatInfo.SendAddonMessage = origSend
 `);
@@ -1984,6 +2006,398 @@ C_ChatInfo.SendAddonMessage = origSend
 	assert.equal(leftDisabled, true, 'Channels.Leave still leaves a disabled channel');
 	assert.equal(repairedSlot, 1, 'disabled channel is left and rejoined');
 	assert.equal(leavesAfterFirst, 1, 'InvalidChannel triggers one leave-and-rejoin repair');
-	assert.equal(leavesAfterSecond, 1, 'cooldown prevents repeated leave/rejoin loops');
-	assert.equal(statusCode, 'InvalidChannel');
+	assert.match(slotAfterSecond, /2$/, 'second InvalidChannel within cooldown advances to fallback slot 2');
+	assert.equal(statusCode, '');
+});
+
+test('Protocol.Flags and header treat secret unit values as unavailable', () => {
+	const [flagsOk, hasDecoded, decodedLevel, decodedClass, decodedSize, decodedFlags] = run(`
+local Proto = GF.Private.Protocol
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+local origFaction, origLevel, origClass, origMembers = UnitFactionGroup, UnitLevel, UnitClass, GetNumGroupMembers
+UnitFactionGroup = function() return SECRET end
+UnitLevel = function() return SECRET end
+UnitClass = function() return "Warrior", SECRET, 1 end
+GetNumGroupMembers = function() return SECRET end
+
+local flags = Proto.Flags()
+local msg = Proto.Search({ { id = 7, kind = "k" } }, false)
+local decoded = msg and Proto.Decode(msg)
+
+issecretvalue = baseIsSecret
+UnitFactionGroup, UnitLevel, UnitClass, GetNumGroupMembers = origFaction, origLevel, origClass, origMembers
+
+emit(flags)
+emit(decoded ~= nil)
+emit(decoded and decoded.level or -1)
+emit(decoded and decoded.class or "ERR")
+emit(decoded and decoded.size or -1)
+emit(decoded and decoded.flags or "ERR")
+`);
+	assert.equal(flagsOk.includes('A'), false, 'secret faction does not append A');
+	assert.equal(flagsOk.includes('H'), false, 'secret faction does not append H');
+	assert.equal(hasDecoded, true, 'secret unit fields still encode a valid wire message');
+	assert.equal(decodedLevel, 1, 'secret level falls back to 0 in wire header (decoded min 1)');
+	assert.equal(decodedClass, '', 'secret class falls back to empty string');
+	assert.equal(decodedSize, 0, 'secret group size falls back to 0');
+	assert.equal(decodedFlags, flagsOk);
+});
+
+test('Group helpers treat secret GetNumGroupMembers, IsInGroup, and UnitIsGroupLeader values as unavailable', () => {
+	const [inGroupSecret, inInstanceSecret, errors] = run(`
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+local origMembers, origInGroup, origInInstance, origLeader, origCanInvite =
+	GetNumGroupMembers, IsInGroup, IsInInstance, UnitIsGroupLeader, C_PartyInfo and C_PartyInfo.CanInvite
+GetNumGroupMembers = function() return SECRET end
+IsInGroup = function() return SECRET end
+IsInInstance = function() return SECRET end
+UnitIsGroupLeader = function() return SECRET end
+if C_PartyInfo then C_PartyInfo.CanInvite = function() return SECRET end end
+
+local ig = GF.Private.InGroup()
+local ii = GF.Private.InInstance()
+stub.fire("GROUP_ROSTER_UPDATE")
+stub.advance(0.5)
+
+issecretvalue = baseIsSecret
+GetNumGroupMembers, IsInGroup, IsInInstance, UnitIsGroupLeader = origMembers, origInGroup, origInInstance, origLeader
+if C_PartyInfo then C_PartyInfo.CanInvite = origCanInvite end
+
+emit(ig)
+emit(ii)
+emit(#Polestar.Errors())
+`);
+	assert.equal(inGroupSecret, false);
+	assert.equal(inInstanceSecret, false);
+	assert.equal(errors, 0);
+});
+
+test('Matcher.InGroup treats secret IsInRaid and UnitExists values as unavailable', () => {
+	const [inSecretRaid, errors] = run(`
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local origSecret = issecretvalue
+issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+
+local origRaid, origExists = IsInRaid, UnitExists
+IsInRaid = function() return SECRET end
+UnitExists = function(u) return u == "party1" and SECRET or false end
+local res = GF.Private.Matcher.InGroup("Mate")
+
+issecretvalue = origSecret
+IsInRaid, UnitExists = origRaid, origExists
+emit(res)
+emit(#Polestar.Errors())
+`);
+	assert.equal(inSecretRaid, false);
+	assert.equal(errors, 0);
+});
+
+// A channel the game keeps greyed out and refuses to this character (#6576): GetChannelList says
+// disabled, leaving does nothing, a join is answered NOT_ALLOWED_IN_CHANNEL.
+const CAPTURE = `
+printed = {}
+Polestar.Print = function(fmt, ...) printed[#printed + 1] = select("#", ...) > 0 and fmt:format(...) or fmt end
+function stuck(name, id)
+	local origList = GetChannelList
+	g.channels[name] = id
+	GetChannelList = function()
+		local out = { origList() }
+		for i = 1, #out, 3 do if out[i + 1] == name then out[i + 2] = true end end
+		return unpack(out)
+	end
+	return origList
+end
+`;
+
+test('#6576: a greyed-out slot that refuses to drop automatically steps to the next fallback slot, and locks cleanly only when all 8 slots fail', () => {
+	const [first, second, joinedSecond, lockedAfterFailover, allLines, lockedAll] = run(`
+stub.advance(8)
+${CAPTURE}
+local Ch = GF.Private.Channels
+local first = Ch.NAME
+stuck(first, g.channels[first])
+local origLeave = LeaveChannelByName
+LeaveChannelByName = function(name)
+	if name == first then return end -- game refuses to drop stuck slot 1
+	return origLeave(name)
+end
+GF.Search()
+stub.advance(6)
+emit(first)
+emit(Ch.NAME)
+emit(Ch.ChannelId() ~= nil)
+emit(Ch.Locked())
+-- Now block every remaining slot (2..8) via NOT_ALLOWED_IN_CHANNEL: should exhaust all 8 and lock cleanly once.
+printed = {}
+for _ = 1, 10 do
+	stub.fire("CHAT_MSG_CHANNEL_NOTICE", "NOT_ALLOWED_IN_CHANNEL", "", "", "5. " .. Ch.NAME)
+end
+emit(printed)
+emit(Ch.Locked())
+`);
+	assert.notEqual(first, second, 'stuck disabled slot 1 advances to slot 2');
+	assert.equal(second, `${first}2`);
+	assert.equal(joinedSecond, true, 'fallback slot 2 joins cleanly');
+	assert.equal(lockedAfterFailover, false, 'finder is not locked when slot 2 works');
+	assert.equal(allLines.length, 1, `exactly one lock line once all 8 slots fail: ${JSON.stringify(allLines)}`);
+	assert.match(allLines[0], /does not allow the group finder's channel .* for this character/);
+	assert.equal(lockedAll, true);
+});
+
+test('#6576: NOT_ALLOWED_IN_CHANNEL, BANNED, MUTED, PASSWORD_CHANGED step to fallback slots automatically while ignoring unrelated channels and legacy PSGroupFinder', () => {
+	const [slot1, slot2, slot3, slot4, slot5, printedCount] = run(`
+stub.advance(8)
+${CAPTURE}
+local Ch = GF.Private.Channels
+local s1 = Ch.NAME
+-- Stray legacy PSGroupFinder and unrelated World notices are ignored cleanly.
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "NOT_ALLOWED_IN_CHANNEL", "", "", "2. PSGroupFinder")
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "NOT_ALLOWED_IN_CHANNEL", "", "", "4. World")
+emit(Ch.NAME)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "NOT_ALLOWED_IN_CHANNEL", "", "", "5. " .. Ch.NAME)
+emit(Ch.NAME)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "BANNED", "", "", "5. " .. Ch.NAME)
+emit(Ch.NAME)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "MUTED", "", "", "5. " .. Ch.NAME)
+emit(Ch.NAME)
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "PASSWORD_CHANGED", "", "", "5. " .. Ch.NAME)
+emit(Ch.NAME)
+emit(#printed)
+`);
+	assert.equal(slot2, `${slot1}2`);
+	assert.equal(slot3, `${slot1}3`);
+	assert.equal(slot4, `${slot1}4`);
+	assert.equal(slot5, `${slot1}5`);
+	assert.equal(printedCount, 0, 'automatic slot failover stays silent while recovery succeeds');
+});
+
+test('#6576: the repair waits for the game to drop a greyed-out channel before joining again', () => {
+	const [slot, joins, locked, lines] = run(`
+stub.advance(8)
+${CAPTURE}
+local Ch = GF.Private.Channels
+local first = Ch.NAME
+local origList = stuck(first, g.channels[first])
+local joins, origJoin = 0, JoinTemporaryChannel
+JoinTemporaryChannel = function(name) if name == first then joins = joins + 1 end return origJoin(name) end
+-- Leaving takes the game 1.5 s.
+LeaveChannelByName = function(name)
+	C_Timer.After(1.5, function() g.channels[name] = nil; GetChannelList = origList end)
+end
+Ch.Join(true)
+stub.advance(4)
+emit(g.channels[first] or false)
+emit(joins)
+emit(Ch.Locked())
+emit(#printed)
+`);
+	assert.equal(typeof slot, 'number', 'joined again once the leave landed');
+	assert.equal(joins, 1);
+	assert.equal(locked, false);
+	assert.equal(lines, 0, 'nothing said: the repair worked');
+});
+
+test('the channel cap is the client\'s own (Forever: 20), and the full message names it', () => {
+	const [slot, lines, status] = run(`
+Constants = { ChatFrameConstants = { MaxChatChannels = 20 } }
+Polestar.Set("groupFinder.enabled", false)
+g.channels = {}
+for i = 1, 10 do g.channels["Chan" .. i] = i end
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(10)
+emit(g.channels[GF.Private.Channels.NAME] or false)
+${CAPTURE}
+Polestar.Set("groupFinder.enabled", false)
+g.channels = {}
+for i = 1, 20 do g.channels["Chan" .. i] = i end
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(10)
+emit(printed)
+emit(GF.Private.Channels.status.CHANNEL)
+`);
+	assert.equal(slot, 11, 'joins past 10 channels when the client allows 20');
+	assert.equal(lines.length, 1, JSON.stringify(lines));
+	assert.match(lines[0], /all 20 chat channels are full/);
+	assert.equal(status.code, 'all 20 chat channels are full');
+});
+
+test('the login join also takes Forever\'s YOU_CHANGED as a default channel arriving', () => {
+	const [before, after] = run(`
+Polestar.Set("groupFinder.enabled", false)
+stub.advance(1)
+g.channels = {}
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(6.5)
+emit(g.channels[GF.Private.Channels.NAME] or false)
+g.channels.General = 1
+stub.fire("CHAT_MSG_CHANNEL_NOTICE", "YOU_CHANGED", "", "", "1. General - Elwynn Forest")
+stub.advance(1.2)
+emit(g.channels[GF.Private.Channels.NAME] or false)
+`);
+	assert.equal(before, false);
+	assert.equal(after, 2, 'joins a second after General, not at the next 2 s poll');
+});
+
+test('Matcher.InGroup matches a Forever first+surname party member even when UnitIsUnit returns false', () => {
+	const [same, diff] = run(`
+UnitExists = function(u) return u == "party1" and 1 or nil end
+UnitName = function(u) if u == "party1" then return "Alice", "Brightwood" end end
+UnitIsUnit = function() return false end
+emit(GF.Private.Matcher.InGroup("Alice Brightwood-Realm"))
+emit(GF.Private.Matcher.InGroup("Alice Othername-Realm"))
+`);
+	assert.equal(same, true, 'exact first + surname matches without relying on UnitIsUnit');
+	assert.equal(diff, false, 'same first name with different surname must not match');
+});
+
+test('per-zone channels roll caves up to parent zone, rotate daily by server UTC day, and switch after zone dwell without taxi churn', () => {
+	const [elwynnName, caveName, stvName, leftElwynn, day2Name, leftDay1, taxiChanged] = run(`
+local serverSec = 1797800000
+GetServerTime = function() return serverSec end
+local Ch = GF.Private.Channels
+Polestar.Set("groupFinder.enabled", false)
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(8)
+local elwynn = Ch.NAME
+emit(elwynn)
+
+-- Sub-map / cave (mapType 5) inside Elwynn (1429) resolves to the same parent zone channel.
+w.addMap(9999, { name = "Fargodeep Mine", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+local origMapInfo = C_Map and C_Map.GetMapInfo
+C_Map = C_Map or {}
+C_Map.GetMapInfo = function(id)
+	if id == 9999 then return { mapID = 9999, mapType = 5, parentMapID = 1429 } end
+	if id == 1429 then return { mapID = 1429, mapType = 3, parentMapID = 1415 } end
+	return origMapInfo and origMapInfo(id) or nil
+end
+w.moveTo(9999, 50, 50)
+stub.fire("ZONE_CHANGED_NEW_AREA")
+stub.advance(5)
+emit(Ch.NAME)
+
+-- Move to Stranglethorn Vale (1434): switches cleanly after 4s dwell and leaves Elwynn's channel.
+w.addMap(1434, { name = "Stranglethorn Vale", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.moveTo(1434, 40, 40)
+stub.fire("ZONE_CHANGED_NEW_AREA")
+stub.advance(5)
+local stv = Ch.NAME
+emit(stv)
+emit(g.channels[elwynn] == nil)
+
+-- Advance server clock by 1 full UTC day: rotates to a new daily channel and leaves yesterday's.
+serverSec = serverSec + 86400
+stub.fire("PLAYER_ENTERING_WORLD")
+stub.advance(5)
+local day2 = Ch.NAME
+emit(day2)
+emit(g.channels[stv] == nil)
+
+-- While on a flight path, zone changes do not churn channels.
+local onTaxi = true
+UnitOnTaxi = function() return onTaxi end
+w.moveTo(1429, 48, 42)
+stub.fire("ZONE_CHANGED_NEW_AREA")
+stub.advance(6)
+emit(Ch.NAME ~= day2)
+`);
+	assert.match(elwynnName, /^PSZ1429[0-9a-z]{3}$/);
+	assert.equal(caveName, elwynnName, 'cave micro-map shares parent zone channel');
+	assert.match(stvName, /^PSZ1434[0-9a-z]{3}$/);
+	assert.equal(leftElwynn, true, 'leaves old zone channel on move');
+	assert.match(day2Name, /^PSZ1434[0-9a-z]{3}$/);
+	assert.notEqual(day2Name, stvName, 'channel tag rotates on next UTC day');
+	assert.equal(leftDay1, true, 'leaves previous day channel on rollover');
+	assert.equal(taxiChanged, false, 'no channel switch while flying on a taxi');
+});
+
+test('capital cities and instances stay out of channels passively; opening panel in a capital joins on demand without showing broken warning', () => {
+	const [idleInOrg, brokenWhileIdle, joinedOnOpen, brokenAfterOpen, leftInInstance] = run(`
+local Ch = GF.Private.Channels
+w.addMap(1454, { name = "Orgrimmar", c = 1, left = 1500, right = -1500, top = 500, bottom = -1500 })
+Polestar.Set("groupFinder.enabled", false)
+w.moveTo(1454, 50, 50)
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(10)
+emit(Ch.ChannelId() ~= nil)
+emit(Ch.Broken())
+GF.Show()
+stub.advance(1)
+emit(Ch.ChannelId() ~= nil)
+emit(Ch.Broken())
+-- Entering an instance leaves the active finder channel cleanly.
+IsInInstance = function() return true, "party" end
+stub.fire("PLAYER_ENTERING_WORLD")
+stub.advance(5)
+emit(Ch.ChannelId() == nil)
+`);
+	assert.equal(idleInOrg, false, 'does not passively join a channel while idle in Orgrimmar');
+	assert.equal(brokenWhileIdle, false, 'capital idle state does not show a broken channel warning');
+	assert.equal(joinedOnOpen, true, 'opening the panel in a capital joins on demand');
+	assert.equal(brokenAfterOpen, false);
+	assert.equal(leftInInstance, true, 'entering an instance leaves the finder channel');
+});
+
+test('Test automatically hops to fallback slot 2 when slot 1 silently drops probes without echoing', () => {
+	const [slotBefore, slotAfter, bestAfter, statusAfter] = run(`
+stub.advance(8)
+local Ch = GF.Private.Channels
+local slot1 = Ch.NAME
+local origSend = C_ChatInfo.SendAddonMessage
+C_ChatInfo.SendAddonMessage = function(prefix, msg, chatType, target)
+	local r = origSend(prefix, msg, chatType, target)
+	-- Slot 1 silently drops (moderated +m); slot 2 echoes back cleanly.
+	if prefix == "PSGF" and chatType == "CHANNEL" and msg:sub(1, 1) == "T" and Ch.NAME ~= slot1 then
+		C_Timer.After(0.1, function() g.search("Player-TestRealm", msg) end)
+	end
+	return r
+end
+emit(slot1)
+Ch.Test()
+stub.advance(10)
+emit(Ch.NAME)
+emit(Ch.Best() or false)
+emit(Ch.status.CHANNEL and Ch.status.CHANNEL.state or "")
+`);
+	assert.equal(slotAfter, `${slotBefore}2`, 'Test hopped to fallback slot 2 after silent drop');
+	assert.equal(bestAfter, 'CHANNEL');
+	assert.equal(statusAfter, 'ok');
+});
+
+test('legacy PSGroupFinder is left if active and left untouched without spam if stuck disabled', () => {
+	const [activeLeft, disabledUntouched] = run(`
+${CAPTURE}
+local Ch = GF.Private.Channels
+-- Case 1: active non-disabled legacy PSGroupFinder is cleaned up on join.
+g.channels.PSGroupFinder = 5
+Polestar.Set("groupFinder.enabled", false)
+Polestar.Set("groupFinder.enabled", true)
+stub.advance(8)
+local activeLeft = g.channels.PSGroupFinder == nil
+-- Case 2: stuck disabled legacy PSGroupFinder is never spammed with LeaveChannelByName.
+local leaveCalls = 0
+local origLeave = LeaveChannelByName
+LeaveChannelByName = function(name)
+	if name == "PSGroupFinder" then leaveCalls = leaveCalls + 1 end
+	return origLeave(name)
+end
+stuck("PSGroupFinder", 2)
+Ch.Join(true)
+stub.advance(2)
+emit(activeLeft)
+emit(leaveCalls == 0)
+`);
+	assert.equal(activeLeft, true, 'active legacy PSGroupFinder channel is cleaned up');
+	assert.equal(disabledUntouched, true, 'stuck disabled legacy PSGroupFinder is not spammed');
 });
