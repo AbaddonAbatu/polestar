@@ -291,6 +291,5 @@ ns.Credits = {
 		{ name = "Swiftfyre", ref = 4248 },
 		{ name = "uNBEx", ref = 4503 },
 		{ name = "AreChen", ref = 4104 },
-		{ name = "hgiacoman", ref = 6888 },
 	},
 }

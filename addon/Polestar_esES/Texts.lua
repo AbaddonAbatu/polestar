@@ -10305,6 +10305,7 @@ t.guides["forever/reputation/undercity"] = (function() return {
 		["{item:14047}: the Scarlet at {area:2266} in the {zone:1423}, the Gordok ogres outside {area:2577} in {zone:1444} and the Twilight camps of {zone:1451} drop it about one kill in three. The Auction House is faster if you have gold."] = "{item:14047}: los Escarlata en {area:2266}, en {zone:1423}; los ogros Gordok fuera de {area:2577}, en {zone:1444}; y los campamentos Crepusculares de {zone:1451} lo sueltan más o menos una de cada tres muertes. La casa de subastas es más rápida si tienes oro.",
 		["{item:14047}: the Scarlet outside {area:2266}"] = "{item:14047}: los Escarlata fuera de {area:2266}",
 		["{item:15448}: 7 {item:15447} and the {item:15454}"] = "{item:15448}: 7 {item:15447} y el {item:15454}",
+		["{item:16333}, from {npc:1919}"] = "{item:16333}, de {npc:1919}",
 		["{item:2592}: the Thistlefur furbolgs drop it about one kill in four"] = "{item:2592}: los fúrbolgs Piel de Cardo la sueltan más o menos una de cada cuatro muertes",
 		["{item:2885}, from {npc:1667}"] = "{item:2885}, de {npc:1667}",
 		["{item:4306}: the Syndicate"] = "{item:4306}: el Sindicato",

@@ -8363,6 +8363,7 @@ t.guides["forever/reputation/undercity"] = (function() return {
 		["{item:14047}: the Scarlet at {area:2266} in the {zone:1423}, the Gordok ogres outside {area:2577} in {zone:1444} and the Twilight camps of {zone:1451} drop it about one kill in three. The Auction House is faster if you have gold."] = "{item:14047}: {zone:1423}의 {area:2266}에 있는 스칼렛, {zone:1444}의 {area:2577} 밖 고르독 오우거, {zone:1451}의 황혼 야영지가 3킬에 한 번꼴로 떨어뜨립니다. 골드가 있다면 경매장이 더 빠릅니다.",
 		["{item:14047}: the Scarlet outside {area:2266}"] = "{item:14047}: {area:2266} 바깥의 스칼렛",
 		["{item:15448}: 7 {item:15447} and the {item:15454}"] = "{item:15448}: {item:15447} 7개와 {item:15454}",
+		["{item:16333}, from {npc:1919}"] = "{npc:1919}에게서 {item:16333}",
 		["{item:2592}: the Thistlefur furbolgs drop it about one kill in four"] = "{item:2592}: 가시털일족 퓨볼그가 4킬에 한 번꼴로 떨어뜨립니다",
 		["{item:2885}, from {npc:1667}"] = "{item:2885}, {npc:1667}에게서",
 		["{item:4306}: the Syndicate"] = "{item:4306}: 신디케이트",

@@ -15352,6 +15352,7 @@ t.guides["forever/reputation/undercity"] = (function() return {
 		["{item:14047}: the Scarlet at {area:2266} in the {zone:1423}, the Gordok ogres outside {area:2577} in {zone:1444} and the Twilight camps of {zone:1451} drop it about one kill in three. The Auction House is faster if you have gold."] = "{item:14047}: die Scharlachroten bei {area:2266} im {zone:1423}, die Gordok-Oger vor {area:2577} in {zone:1444} und die Lager der Twilight in {zone:1451} lassen ihn bei etwa jedem dritten Kill fallen. Das Auktionshaus geht schneller, wenn du Gold hast.",
 		["{item:14047}: the Scarlet outside {area:2266}"] = "{item:14047}: die Scharlachroten vor {area:2266}",
 		["{item:15448}: 7 {item:15447} and the {item:15454}"] = "{item:15448}: 7 {item:15447} und der {item:15454}",
+		["{item:16333}, from {npc:1919}"] = "{item:16333}, von {npc:1919}",
 		["{item:2592}: the Thistlefur furbolgs drop it about one kill in four"] = "{item:2592}: die Thistlefur-Furbolgs lassen ihn bei etwa jedem vierten Kill fallen",
 		["{item:2885}, from {npc:1667}"] = "{item:2885}, von {npc:1667}",
 		["{item:4306}: the Syndicate"] = "{item:4306}: die Syndicate",

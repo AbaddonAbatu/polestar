@@ -17754,6 +17754,7 @@ t.guides["forever/reputation/undercity"] = (function() return {
 		["{item:14047}: the Scarlet at {area:2266} in the {zone:1423}, the Gordok ogres outside {area:2577} in {zone:1444} and the Twilight camps of {zone:1451} drop it about one kill in three. The Auction House is faster if you have gold."] = "{item:14047}：{zone:1423}的{area:2266}血色成员、{zone:1444}的{area:2577}外戈多克食人魔，以及{zone:1451}的暮光营地敌人，约每击杀3个掉落一次。若有金币，拍卖行更快。",
 		["{item:14047}: the Scarlet outside {area:2266}"] = "{item:14047}：{area:2266} 外的血色十字军",
 		["{item:15448}: 7 {item:15447} and the {item:15454}"] = "{item:15448}：7个 {item:15447} 和 {item:15454}",
+		["{item:16333}, from {npc:1919}"] = "{item:16333}，来自{npc:1919}",
 		["{item:2592}: the Thistlefur furbolgs drop it about one kill in four"] = "{item:2592}：蓟皮熊怪约每击杀四只掉落一个",
 		["{item:2885}, from {npc:1667}"] = "{item:2885}，由{npc:1667}掉落",
 		["{item:4306}: the Syndicate"] = "{item:4306}：辛迪加",

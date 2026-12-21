@@ -39,7 +39,7 @@ return {
 	-- {npc:271961} Webbed Forsaken
 	["{npc:271961} freed"] = "解救{npc:271961}",
 	-- {item:16333} Samuel's Remains · {npc:1919} Samuel Fipps
-	["{item:16333}, from {npc:1919}"] = "",
+	["{item:16333}, from {npc:1919}"] = "{item:16333}，来自{npc:1919}",
 
 	-- Step 5: Deathknell: Marla's Grave
 	-- {object:178090} Marla's Grave · {area:154} Deathknell
