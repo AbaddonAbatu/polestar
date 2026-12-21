@@ -814,7 +814,8 @@ local function sample()
 				track.candId, track.candN = nil, 0
 				if track.active then
 					local curRoute = routes[track.active.id]
-					local curD2, _, hasSeg = curRoute and distToTrackSq(curRoute, map, x, y, z)
+					local curD2, _, hasSeg
+					if curRoute then curD2, _, hasSeg = distToTrackSq(curRoute, map, x, y, z) end
 					if not curRoute or not hasSeg or curD2 > offR2 then
 						clearTrack(true)
 					else
@@ -837,7 +838,8 @@ local function sample()
 				end
 			elseif track.active then
 				local curRoute = routes[track.active.id]
-				local curD2, curPhase, hasSeg = curRoute and distToTrackSq(curRoute, map, x, y, z)
+				local curD2, curPhase, hasSeg
+				if curRoute then curD2, curPhase, hasSeg = distToTrackSq(curRoute, map, x, y, z) end
 				if not curRoute or not hasSeg or curD2 > offR2 then
 					clearTrack(true)
 				else
