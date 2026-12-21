@@ -963,6 +963,46 @@ fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_a
 	assert_eq!(out[4], true);
 }
 
+#[test]
+fn follow_tomtom_tracks_arrow_clears_in_place_updates_toggles_continent_points_and_hold_removals_6775() {
+	let out = run_with(
+		r#"
+		stub.runTimers()
+		local uid = TomTom:AddWaypoint(9000, 0.25, 0.75, { title = "Step one", from = "PathLabs" })
+		emit(label())
+		-- Mutating the same uid table in place must update Polestar's target.
+		uid[2], uid[3], uid.title = 0.4, 0.6, "Step two"
+		TomTom:SetCrazyArrow(uid)
+		local t = N.GetTarget()
+		emit({ label = label(), x = t.x, y = t.y })
+		-- Clearing the crazy arrow directly drops the followed target.
+		TomTom:SetCrazyArrow(nil)
+		emit(N.GetTarget() == nil)
+		-- Turning nav.followTomTom on picks up the arrow TomTom already points to.
+		Polestar.Set("nav.followTomTom", false)
+		local existing = TomTom:AddWaypoint(9100, 0.5, 0.5, { title = "Continent hop", from = "PathLabs" })
+		emit(N.GetTarget() == nil)
+		Polestar.Set("nav.followTomTom", true)
+		t = N.GetTarget()
+		emit({ label = label(), map = t and t.map or false, x = t and t.x or false, y = t and t.y or false })
+		-- Removing the followed waypoint during a corpse hold must not return after Unhold.
+		N.Hold(9000, 70, 50, "Your corpse")
+		TomTom:RemoveWaypoint(existing)
+		N.Unhold()
+		emit(N.GetTarget() == nil)
+	"#,
+		REAL_TOMTOM,
+		FOLLOW,
+		true,
+	);
+	assert_eq!(out[0], "Step one");
+	assert_eq!(out[1], json!({ "label": "Step two", "x": 40, "y": 60 }));
+	assert_eq!(out[2], true);
+	assert_eq!(out[3], true);
+	assert_eq!(out[4], json!({ "label": "Continent hop", "map": 9000, "x": 50, "y": 50 }));
+	assert_eq!(out[5], true);
+}
+
 // ---------------------------------------------------------------------------
 // /way
 // ---------------------------------------------------------------------------
@@ -1903,4 +1943,25 @@ fn hold_on_nothing_takes_the_arrow_away_until_unhold_then_the_step_s_target_show
 	assert_eq!(out[0], json!({ "before": "Step one", "target": false, "held": true }));
 	assert_eq!(out[1], json!(false), "the guide's next goal waits under the hold");
 	assert_eq!(out[2], json!({ "label": "Goal two", "held": false }));
+}
+
+#[test]
+fn parse_way_zone_lookup_treats_secret_map_values_as_unavailable() {
+	let out = run(r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		local best = SECRET
+		C_Map.GetBestMapForUnit = function() return best end
+		local m1, err1 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		best = 9000
+		C_Map.GetMapInfo = function() return { parentMapID = SECRET } end
+		C_Map.GetMapChildrenInfo = function() return { { mapID = 9000, name = SECRET, mapType = SECRET } } end
+		local m2, err2 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		emit({ m1 = m1 or false, hasErr1 = type(err1) == "string", m2 = m2 or false, hasErr2 = type(err2) == "string", errors = #Polestar.Errors() })
+	"#);
+	assert_eq!(out[0], json!({ "m1": false, "hasErr1": true, "m2": false, "hasErr2": true, "errors": 0 }));
 }

@@ -6695,7 +6695,7 @@ L["%s: refused (%s)."] = "%s: abgelehnt (%s)."
 L["%s: not available (%s)."] = "%s: nicht verfügbar (%s)."
 L["Search channel in use: %s."] = "Verwendeter Suchkanal: %s."
 L["No channel answered. Only whisper replies will work."] = "Kein Kanal hat geantwortet. Nur Flüsterantworten funktionieren."
-L["all 10 chat channels are full"] = "alle 10 Chatkanäle sind belegt"
+L["all %d chat channels are full"] = "alle %d Chatkanäle sind belegt"
 L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "Die Gruppensuche konnte ihrem Kanal %s nicht beitreten: Alle %d Chatkanäle sind belegt. Verlasse einen eigenen Kanal und versuche es dann erneut mit „Gruppe finden“ oder „Test“."
 
 -- Comm.lua
@@ -7641,15 +7641,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Dynamic Questing, Lookup, Dungeons and Group Finder"] = "Dynamisches Questen, Nachschlagen, Dungeons und Gruppensuche"
 -- L["Just the routes, the guide window and the arrow."] = "Nur die Routen, das Guide-Fenster und der Pfeil."
 -- L["Guide pins on the world map and minimap"] = "Guide-Markierungen auf Weltkarte und Minikarte"
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "nicht angenommen"
-L["LFG {quests}, whisper me!"] = "Suche Gruppe für {quests}, flüstert mir!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "Hallo! Ich bin auch bei {quests}, habe dir eine Einladung geschickt."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "Hallo! Ich bin auch bei {quests}, könntest du mich in deine Gruppe einladen?"
-L["Hi all! I'm on {progress}."] = "Hallo zusammen! Ich bin bei {progress}."
-L["Thanks for the group, have fun!"] = "Danke für die Gruppe, viel Spaß noch!"
 -- L["These are %d quests; your quest log has room for %d."] = "Das sind %d Quests; dein Questlog hat Platz für %d."
 -- L["Turning"] = "Drehung"
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. The Alliance walks in through the sewer pipe in Cantrips & Crows."] = "Öffnet das Tor des Weges der Horde in die Stadt Dalaran; ein Schlüssel öffnet es für die Gruppe. Das Abbild der Erzmagierin Modera gibt ihn mit „Das Herz der Störung“: Behalte diese Quest im Questlog, bis du drinnen bist. Die Allianz geht durch das Abwasserrohr in Cantrips & Crows hinein."

@@ -525,7 +525,7 @@ return {
 
 	-- Step 103: Booty Bay: Sunken Treasure
 	-- {area:35} Booty Bay · {quest:669} Sunken Treasure · {area:327} Faldir's Cove · {zone:1453} Stormwind
-	["Hearth back to {area:35} (your Hearthstone is still bound here), hand in Seahorn's {quest:669} upstairs (leave his follow-up back to {area:327}), then fly to {zone:1453}."] = "",
+	["Hearth back to {area:35} (your Hearthstone is still bound here), hand in Seahorn's {quest:669} upstairs (leave his follow-up back to {area:327}), then fly to {zone:1453}."] = "用炉石回{area:35}（炉石还绑在这里），上楼向舰队指挥官海角交还“{quest:669}”。跳过让你返回{area:327}的后续任务，然后飞往{zone:1453}。",
 	-- {npc:2487} Fleet Master Seahorn
 	["{npc:2487}, top floor"] = "{npc:2487}，顶楼",
 

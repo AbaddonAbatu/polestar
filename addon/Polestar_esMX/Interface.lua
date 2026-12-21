@@ -6831,6 +6831,24 @@ L["%s: not available (%s)."] = "%s: no disponible (%s)."
 L["Search channel in use: %s."] = "Canal de búsqueda en uso: %s."
 L["No channel answered. Only whisper replies will work."] = "Ningún canal respondió. Solo funcionarán las respuestas por susurro."
 L["all 10 chat channels are full"] = "los 10 canales de chat están llenos"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = ""
+-- L["it has a password: the finder can't join it"] = ""
+-- L["a password was set on it"] = ""
+-- L["you are banned from it: the finder can't search there"] = ""
+-- L["a player was banned"] = ""
+-- L["a player was kicked"] = ""
+-- L["it has a new owner"] = ""
+-- L["The group finder's channel %s: %s."] = ""
+-- L["channel not joined"] = ""
+-- L["The group finder is off. Turn it on in its panel or in Polestar's settings."] = ""
+-- L["Testing the channels, results in %d s..."] = ""
+-- L["%s: works (message came back)."] = ""
+-- L["%s: accepted, no echo (unsure)."] = ""
+-- L["%s: refused (%s)."] = ""
+-- L["%s: not available (%s)."] = ""
+-- L["Search channel in use: %s."] = ""
+-- L["No channel answered. Only whisper replies will work."] = ""
+-- L["all %d chat channels are full"] = ""
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
@@ -6854,11 +6872,6 @@ L["Group full: search stopped."] = "Grupo lleno: búsqueda detenida."
 
 -- Messages.lua
 L["this quest"] = "esta misión"
-L["LFG {quests}, whisper me!"] = "Busco grupo para {quests}, ¡susúrrame!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "¡Hola! También estoy con {quests}, te he enviado una invitación."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "¡Hola! También estoy con {quests}, ¿me puedes invitar a tu grupo?"
-L["Hi all! I'm on {progress}."] = "¡Hola a todos! Voy por {progress}."
-L["Thanks for the group, have fun!"] = "¡Gracias por el grupo, pásenla bien!"
 
 -- Leave.lua
 L["You left the group."] = "Dejaste el grupo."
@@ -7749,10 +7762,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Put back %d weights."] = "Se restablecieron %d pesos."
 -- L["Starts the search for your quests."] = "Inicia la búsqueda para tus misiones."
 -- L["When another player searches for a quest you also have.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = "Cuando otro jugador busca una misión que también tienes.\n\nActivado: el buscador les responde con un susurro oculto (nombre, nivel, clase, idioma, tamaño del grupo y misiones compartidas con conteos de progreso, nunca tu posición), sin un clic, para que aparezcas en su lista.\nDesactivado: solo conoces a los jugadores que buscan al mismo tiempo que tú.\n\nPredeterminado: activado."
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "sin aceptar"
 -- L["Rewards, buttons and tracker"] = "Recompensas, botones y rastreador"
 -- L["Offer to buy back quest items"] = "Ofrecer recomprar objetos de misión"
 -- L["Once per rare every"] = "Una vez por raro cada"

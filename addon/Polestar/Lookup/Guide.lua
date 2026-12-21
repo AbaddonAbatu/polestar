@@ -902,7 +902,7 @@ local function questStep(q, from, isTarget, opts)
 	end
 	local function insideGroup(p)
 		if not (p and p.name) then return nil end
-		local g = { kind = p.kind or "dungeon", name = p.name, finder = true }
+		local g = { kind = p.kind or "dungeon", name = p.name, finder = true, wing = p.wing }
 		if type(p.instanceMap) == "number" then g.map = p.instanceMap end
 		return g
 	end
@@ -1646,7 +1646,7 @@ builders.drop = function(ctx, row)
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	if inst then
 		if located(row) then
-			steps[#steps + 1] = { title = inst.name, goals = { at({ t = "goto", text = inst.name, entrance = true }, row) } }
+			steps[#steps + 1] = { title = inst.name, goals = { at({ t = "goto", text = inst.name, entrance = true, instance = row.instance, wing = npc.wing }, row) } }
 		end
 		step.goals[1], step.goals[2] = kill, collect
 	else
@@ -1664,11 +1664,13 @@ builders.object = function(ctx, row)
 	if not (obj and located(row)) then return nil, "nolocation" end
 	local steps, err = dropSteps(ctx, row)
 	if not steps then return nil, err end
-	local step = { title = obj.name, goals = {
-		at({ t = "goto" }, row),
-		at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row),
-		at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row),
-	} }
+	local interact = spawnSpots(at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row), obj.spawns)
+	local collect = spawnSpots(at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row), obj.spawns)
+	local goals = {}
+	if not interact.spots then goals[#goals + 1] = at({ t = "goto" }, row) end
+	goals[#goals + 1] = interact
+	goals[#goals + 1] = collect
+	local step = { title = obj.name, goals = goals }
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	steps[#steps + 1] = step
 	return steps
@@ -1768,7 +1770,7 @@ end
 builders.spawn = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
 	if row.instance then
-		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true, instance = row.instance, wing = ctx.entity.wing }, row) } } }
 	end
 	local goals = { at({ t = "goto", text = ctx.name }, row) }
 	local e = ctx.entity
@@ -1790,7 +1792,7 @@ builders["end"] = builders.start
 
 builders.entrance = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
-	return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+	return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true, instance = ctx.id }, row) } } }
 end
 
 -- A zone's flight master, inn or middle (Sources' zone rows, #1743): one

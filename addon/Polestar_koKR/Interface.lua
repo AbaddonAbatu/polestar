@@ -6952,6 +6952,7 @@ L["%s: not available (%s)."] = "%s: 사용할 수 없음 (%s)."
 L["Search channel in use: %s."] = "사용 중인 검색 채널: %s."
 L["No channel answered. Only whisper replies will work."] = "응답한 채널이 없습니다. 귓속말 응답만 작동합니다."
 L["all 10 chat channels are full"] = "10개의 대화 채널이 모두 가득 찼습니다"
+-- L["all %d chat channels are full"] = ""
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
@@ -7791,15 +7792,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Starts the search for your quests."] = "퀘스트 검색을 시작합니다."
 -- L["No quest to search for: kill, named, loot or group quests in progress."] = "검색할 퀘스트가 없습니다: 진행 중인 처치, 네임드, 획득 또는 파티 퀘스트가 없습니다."
 -- L["No one found yet. Players who search for your quests later show up here."] = "아직 아무도 찾지 못했습니다. 나중에 내 퀘스트로 파티를 찾는 플레이어가 여기에 표시됩니다."
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "미수락"
-L["LFG {quests}, whisper me!"] = "{quests} 파티 구해요, 귓속말 주세요!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "안녕하세요! 저도 {quests} 진행 중이라 초대 보냈습니다."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "안녕하세요! 저도 {quests} 진행 중인데 파티 초대 가능할까요?"
-L["Hi all! I'm on {progress}."] = "안녕하세요! 저는 {progress} 진행 중입니다."
-L["Thanks for the group, have fun!"] = "파티 감사합니다, 즐겜하세요!"
 -- L["These are %d quests; your quest log has room for %d."] = "퀘스트가 %d개입니다. 퀘스트 목록에는 %d개의 자리가 있습니다."
 -- L["Offer to buy back quest items"] = "퀘스트 아이템 재구매 제안"
 -- L["Rewards, buttons and tracker"] = "보상, 버튼, 추적기"

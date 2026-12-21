@@ -7004,6 +7004,8 @@ L["No channel answered. Only whisper replies will work."] = "Nenhum canal respon
 L["all 10 chat channels are full"] = "todos os 10 canais de bate-papo estão cheios"
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 -- L["all 10 chat channels are full"] = ""
+-- L["all %d chat channels are full"] = ""
+-- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "A busca fica desativada dentro de uma instância."
@@ -7860,15 +7862,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Starts the search for your quests."] = "Inicia a busca para as suas missões."
 -- L["No quest to search for: kill, named, loot or group quests in progress."] = "Nenhuma missão para buscar: não há missões de matar, de alvo nomeado, de saque ou de grupo em andamento."
 -- L["No one found yet. Players who search for your quests later show up here."] = "Ninguém encontrado ainda. Jogadores que buscarem suas missões depois aparecerão aqui."
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "não aceita"
-L["LFG {quests}, whisper me!"] = "Procurando grupo para {quests}, me sussurre!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "Oi! Também estou em {quests}, enviei um convite."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "Oi! Também estou em {quests}, pode me convidar para o seu grupo?"
-L["Hi all! I'm on {progress}."] = "Oi pessoal! Estou em {progress}."
-L["Thanks for the group, have fun!"] = "Obrigado pelo grupo, bom jogo!"
 -- L["These are %d quests; your quest log has room for %d."] = "São %d missões; seu Registro de Missões tem espaço para %d."
 -- L["Offer to buy back quest items"] = "Oferecer recompra de itens de missão"
 -- L["Rewards, buttons and tracker"] = "Recompensas, botões e rastreador"

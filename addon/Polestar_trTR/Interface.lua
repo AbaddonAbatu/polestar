@@ -6029,6 +6029,7 @@ L["%s: not available (%s)."] = "%s: kullanılamıyor (%s)."
 L["Search channel in use: %s."] = "Kullanılan arama kanalı: %s."
 L["No channel answered. Only whisper replies will work."] = "Hiçbir kanal yanıt vermedi. Yalnızca fısıltı yanıtları çalışacak."
 L["all 10 chat channels are full"] = "10 sohbet kanalının tamamı dolu"
+-- L["all %d chat channels are full"] = ""
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
@@ -6429,15 +6430,6 @@ L["No one found yet. Players who search for your current quest later show up her
 -- L["Starts the search for your quests."] = "Görevlerin için aramayı başlatır."
 -- L["No quest to search for: kill, named, loot or group quests in progress."] = "Aranacak görev yok: devam eden öldürme, isimli yaratık, ganimet veya grup görevi yok."
 -- L["No one found yet. Players who search for your quests later show up here."] = "Henüz kimse bulunamadı. Daha sonra senin görevlerini arayan oyuncular burada görünür."
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "alınmadı"
-L["LFG {quests}, whisper me!"] = "{quests} için grup arıyorum, fısıltı at!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "Selam! Ben de {quests} görevindeyim, davet gönderdim."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "Selam! Ben de {quests} görevindeyim, beni grubuna davet edebilir misin?"
-L["Hi all! I'm on {progress}."] = "Herkese selam! Bende durum: {progress}."
-L["Thanks for the group, have fun!"] = "Grup için teşekkürler, iyi oyunlar!"
 -- L["These are %d quests; your quest log has room for %d."] = "Bunlar %d görev; görev günlüğünde %d görevlik yer var."
 -- L["Close offers the guide skips"] = "Rehberin atladığı görev tekliflerini kapat"
 -- L["Step key targets their mobs"] = "Adım tuşu önerilerin yaratıklarını da hedefler"

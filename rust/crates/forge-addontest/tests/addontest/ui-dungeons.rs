@@ -2761,6 +2761,28 @@ fn chosen_dungeons_show_a_bar_from_two_on_in_level_order_kept_per_character_and_
 }
 
 #[test]
+fn grind_line_ignores_secret_unit_level_without_error() {
+	let out = run(&format!(
+		r#"{GRIND}
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({{}}, {{ __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end }})
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+		Polestar.Codex.Load()
+		grindGuide("t/grind")
+		show("t/grind")
+		function UnitLevel() return SECRET end
+		local E = Polestar.Engine
+		local v, g = E.GetStepView(1), E.GetGuide()
+		local first = DT.GrindLine(g, v, v.goals[2])
+		local second = DT.GrindLine(g, v, v.goals[2])
+		emit({{ first = first and first.text or false, second = second and second.text or false, errors = #Polestar.Errors() }})"#
+	));
+	assert_eq!(out[0], json!({ "first": WC_LINE, "second": WC_LINE, "errors": 0 }));
+}
+
+#[test]
 fn dungeon_cards_skin_as_panels_without_pill_borders_in_lanterns_6476() {
 	let p = pack();
 	let out = emitted(&RunAddon {

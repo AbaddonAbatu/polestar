@@ -393,9 +393,10 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 			-- eroded edge keep the actual floor point within interaction range.
 			local d2 = dx*dx + dy*dy
 			local z = to.z and abs(gz - to.z) <= 6.5 and to.z or last.z
+			local reach = to.reach or (to.z == nil and 10 or 5)
 			if d2 <= .01 or Raycast.FinalDrySight(st.map, prev.x, prev.y, prev.z, to.x, to.y, z) then
 				last.x, last.y, last.z = to.x, to.y, z
-			elseif d2 > (to.reach or 5)^2 then
+			elseif d2 > reach * reach then
 				return "unsafe", nil, "no safe walking route"
 			end
 		end
@@ -547,13 +548,21 @@ local function runFind(state)
 	-- When `from.z` is known, cap retries to `<= 15 yd` vertically so heighted queries never
 	-- teleport through solid ceilings or mountains onto unrelated floors.
 	if status == "unreachable" or status == "disconnected" then
-		if not from.strictZ and from.z == nil then
-			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, nil)
+		if not from.strictZ then
+			local altS = Spatial.OtherSurfaces(st, from.x, from.y, sTile, sPoly, from, from.z)
 			if altS then
 				for i = 1, #altS do
 					local c = altS[i]
-					status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
-					if status == "ok" or status == "budget" then break end
+					if from.z == nil or abs(c.z - from.z) <= 15.0 then
+						local altFrom = from
+						if from.z ~= nil then
+							altFrom = {}
+							for k, v in pairs(from) do altFrom[k] = v end
+							altFrom.z = c.z
+						end
+						status, res, cost = solvePair(st, c.tile, c.poly, c.x, c.y, c.z, c.rescued, gTile, gPoly, gx, gy, gz, altFrom, to, opts, state, strict, directOnly)
+						if status == "ok" or status == "budget" then break end
+					end
 				end
 			end
 		end

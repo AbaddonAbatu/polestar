@@ -6952,6 +6952,7 @@ L["%s: not available (%s)."] = "%s: no disponible (%s)."
 L["Search channel in use: %s."] = "Canal de búsqueda en uso: %s."
 L["No channel answered. Only whisper replies will work."] = "Ningún canal ha respondido. Solo funcionarán las respuestas por susurro."
 L["all 10 chat channels are full"] = "los 10 canales de chat están llenos"
+-- L["all %d chat channels are full"] = ""
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
@@ -6975,11 +6976,6 @@ L["Group full: search stopped."] = "Grupo completo: búsqueda detenida."
 
 -- Messages.lua
 L["this quest"] = "esta misión"
-L["LFG {quests}, whisper me!"] = "Busco grupo para {quests}, ¡susúrrame!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "¡Hola! También estoy con {quests}, te he enviado una invitación."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "¡Hola! También estoy con {quests}, ¿me puedes invitar a tu grupo?"
-L["Hi all! I'm on {progress}."] = "¡Hola a todos! Voy por {progress}."
-L["Thanks for the group, have fun!"] = "¡Gracias por el grupo, pasadlo bien!"
 
 -- Leave.lua
 L["You left the group."] = "Has abandonado el grupo."
@@ -7791,10 +7787,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Starts the search for your quests."] = "Inicia la búsqueda para tus misiones."
 -- L["No quest to search for: kill, named, loot or group quests in progress."] = "No hay misiones que buscar: no tienes en curso misiones de matar, de objetivo con nombre, de botín ni de grupo."
 -- L["No one found yet. Players who search for your quests later show up here."] = "Aún no se ha encontrado a nadie. Los jugadores que busquen tus misiones más tarde aparecerán aquí."
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "sin aceptar"
 -- L["These are %d quests; your quest log has room for %d."] = "Son %d misiones; tu registro de misiones tiene espacio para %d."
 -- L["Offer to buy back quest items"] = "Ofrecer recomprar objetos de misión"
 -- L["Rewards, buttons and tracker"] = "Recompensas, botones y rastreador"

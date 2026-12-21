@@ -6,19 +6,21 @@
 --   invite   whispered when you click Invite on a player (solo)
 --   ask      whispered when you click Ask on a player already in a group
 --            (you cannot invite them: you ask them to invite you)
+--   here     whispered when you click Ask on a solo player in Players here
 --   hello    said in the party from the party box's Say hello button (or its
 --            key binding), offered for a few seconds when a group formed
 --            through the finder gets together
 --   goodbye  said in the party just before leaving a group formed through
 --            the finder: the party box's Goodbye & leave, the panel's Leave
 --            button, the key binding
--- The defaults are localized through L (English when untranslated); the
--- player edits them freely. In a text:
+-- The defaults are in English for every client (the other players may read
+-- any language); the player edits them freely. In a text:
 --   {quests}   the quests concerned, as the client's quest links when they
 --              name the right quest, else their titles
 --   {progress} the same quests, each followed by what is left of it, as
 --              counts: "[The Defias Brotherhood] 4/12 Defias Pillager slain",
 --              "(done)" once nothing is left
+--   {zone}     your current zone
 -- Texts are kept without escape sequences; an empty text ("") turns the
 -- message off. They are settings (groupFinder.helloMsg, ...): Options'
 -- Group Finder page edits them, a reset puts the default back.
@@ -38,33 +40,28 @@ Messages.KINDS = {
 	announce = { text = "announceMsg", on = "announceOn" },
 	invite = { text = "inviteMsg", on = "inviteOn" },
 	ask = { text = "askMsg", on = "askOn" },
+	here = { text = "hereMsg", on = "hereOn" },
 	hello = { text = "helloMsg", on = "helloOn" },
 	goodbye = { text = "leaveMsg", on = "goodbyeOn" },
 }
-Messages.ORDER = { "announce", "invite", "ask", "hello", "goodbye" }
-
-local EN_DEFAULTS = {
-	announce = "LFG {quests}, whisper me!",
-	invite = "Hi! I'm on {quests} too, I've sent you an invite.",
-	ask = "Hi! I'm on {quests} too, could you invite me to your group?",
-	hello = "Hi all! I'm on {progress}.",
-	goodbye = "Thanks for the group, have fun!",
-}
+Messages.ORDER = { "announce", "invite", "ask", "here", "hello", "goodbye" }
 
 function Messages.Default(kind)
-	local d = ns.P.GetDefault(ns.SECTION .. "." .. Messages.KINDS[kind].text)
-	return type(d) == "string" and L[d] or d
+	return ns.P.GetDefault(ns.SECTION .. "." .. Messages.KINDS[kind].text)
+end
+
+-- Only the default line promises an automatic invitation. Leave edits intact.
+function Messages.HereText(text)
+	if ns.Get("hereAutoInvite") and text == Messages.Default("here") then
+		return text .. " Reply yes in your language or type inv for an invite."
+	end
+	return text
 end
 
 -- The text to use: the player's own ("" when turned off), else the default.
 function Messages.Template(kind)
-	local k = Messages.KINDS[kind].text
-	local m = ns.Get(k)
-	if type(m) == "string" then
-		local def = ns.P.GetDefault(ns.SECTION .. "." .. k)
-		if m == def or m == EN_DEFAULTS[kind] then return L[m] end
-		return m
-	end
+	local m = ns.Get(Messages.KINDS[kind].text)
+	if type(m) == "string" then return m end
 	return Messages.Default(kind)
 end
 
@@ -127,8 +124,8 @@ end
 -- once nothing is left; "" when unknown.
 function Messages.Progress(id)
 	local q = ns.Quests.Log()[id]
-	if not q then return ns.Quests.PreAccept(id) and "(" .. L["not accepted"] .. ")" or "" end
-	if not ns.Quests.Pending(id) then return "(" .. L["done"] .. ")" end
+	if not q then return ns.Quests.PreAccept(id) and "(not accepted)" or "" end
+	if not ns.Quests.Pending(id) then return "(done)" end
 	local parts = {}
 	for _, o in ipairs(q.objectives or {}) do
 		if not o.done then parts[#parts + 1] = Messages.ObjectiveText(o) end
@@ -152,16 +149,19 @@ local function list(ids, count, withProgress)
 	return table.concat(names, withProgress and " / " or ", ")
 end
 
--- `kind`'s text with {quests} and {progress} filled from `ids`, at most 255
+-- `kind`'s text with the variables filled from `ids`, at most 255
 -- bytes (quests dropped from the end until it fits). "" when the message is
 -- turned off.
 function Messages.Expand(kind, ids)
-	return Messages.Fill(Messages.Template(kind), ids)
+	local text = Messages.Template(kind)
+	return Messages.Fill(kind == "here" and Messages.HereText(text) or text, ids)
 end
 
--- Any text `tpl` with {quests} and {progress} filled (the live preview).
+local function zone() return ns.Here.Zone() or L["your zone"] end
+
+-- Any text `tpl` with {quests}, {progress} and {zone} filled (the live preview).
 function Messages.Fill(tpl, ids)
-	tpl = tostring(tpl or ""):gsub("|", "")
+	tpl = tostring(tpl or ""):gsub("|", ""):gsub("{zone}", zone)
 	if tpl == "" then return "" end
 	for count = math.min(#(ids or {}), MAX_QUESTS), 0, -1 do
 		local text = tpl:gsub("{quests}", function() return list(ids, math.max(count, 1), false) end)
@@ -191,7 +191,7 @@ end
 function Messages.Preview(tpl)
 	local ids = Messages.SampleIds()
 	if #ids > 0 then return Messages.Fill(tpl, ids) end
-	tpl = tostring(tpl or ""):gsub("|", "")
+	tpl = tostring(tpl or ""):gsub("|", ""):gsub("{zone}", zone)
 	local q = "[" .. Messages.EXAMPLE.quest .. "]"
 	return (tpl:gsub("{progress}", function() return q .. " " .. Messages.EXAMPLE.left end):gsub("{quests}", function() return q end))
 end

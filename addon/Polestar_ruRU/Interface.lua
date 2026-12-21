@@ -6936,6 +6936,7 @@ L["%s: not available (%s)."] = "%s: недоступно (%s)."
 L["Search channel in use: %s."] = "Канал поиска: %s."
 L["No channel answered. Only whisper replies will work."] = "Ни один канал не ответил. Будут работать только ответы шепотом."
 L["all 10 chat channels are full"] = "все 10 каналов чата заняты"
+-- L["all %d chat channels are full"] = ""
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then turn the finder off and back on (or /reload)."] = ""
 
 -- Comm.lua
@@ -7783,15 +7784,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Starts the search for your quests."] = "Начинает поиск по вашим заданиям."
 -- L["No quest to search for: kill, named, loot or group quests in progress."] = "Нет заданий для поиска: нет текущих заданий на убийство, именных, на добычу или групповых."
 -- L["No one found yet. Players who search for your quests later show up here."] = "Пока никого не найдено. Игроки, которые позже будут искать ваши задания, появятся здесь."
-
-
--- GroupFinder/Messages.lua
-L["not accepted"] = "не взято"
-L["LFG {quests}, whisper me!"] = "Ищу группу на {quests}, пишите в лс!"
-L["Hi! I'm on {quests} too, I've sent you an invite."] = "Привет! Я тоже делаю {quests}, отправил тебе приглашение."
-L["Hi! I'm on {quests} too, could you invite me to your group?"] = "Привет! Я тоже делаю {quests}, можешь пригласить меня в группу?"
-L["Hi all! I'm on {progress}."] = "Всем привет! У меня {progress}."
-L["Thanks for the group, have fun!"] = "Спасибо за группу, удачной игры!"
 -- L["These are %d quests; your quest log has room for %d."] = "Это %d заданий; в журнале заданий есть место для %d."
 -- L["Offer to buy back quest items"] = "Предлагать выкуп предметов для заданий"
 -- L["Rewards, buttons and tracker"] = "Награды, кнопки и трекер"
