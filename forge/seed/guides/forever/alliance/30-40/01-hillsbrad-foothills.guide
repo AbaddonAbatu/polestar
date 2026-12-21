@@ -280,14 +280,14 @@ step Boat to Southshore
 
 step Southshore
   zone Hillsbrad Foothills
-  tip Off the boat, walk up the pier into town: Lieutenant Farren, Brewmeister Bilger and Barkeep Kelly stand in the inn, Chef Jessen upstairs; Micha Yance and the flight master stand at the north end.
+  tip Off the boat, walk up the pier into town: Lieutenant Farren, Brewmeister Bilger, Barkeep Kelly and Chef Jessen are on the ground floor of the inn. Micha Yance and the flight master stand at the north end.
   tip Barkeep Kelly may not offer Talk of the Town on Forever: if she doesn't, skip it.
   turnin 98219 npc 2228               -- Lieutenant Farren Orinelle, inside
   accept 536                          -- Lieutenant Farren Orinelle
   sethome "Southshore" npc 2352       -- Innkeeper Anderson
   accept 98071                        -- Brewmeister Bilger, in the inn: Dun Garok lies just east of the naga shore
   accept 98463 optional               -- Barkeep Kelly, in the inn: for Booty Bay (the Stranglethorn Vale guide)
-  accept 555                          -- Chef Jessen, upstairs
+  accept 555                          -- Chef Jessen, on the ground floor of the inn
   getfp "Southshore" npc 2432         -- Darla Harris
 
 step Bartolo Ginsetti
@@ -370,7 +370,7 @@ step Snapjaws
 
 step Southshore
   buy 3713 x1 npc 2381                -- Soothing Spices, from Micha Yance
-  turnin 555                          -- Chef Jessen, upstairs
+  turnin 555                          -- Chef Jessen, on the ground floor of the inn
   turnin 98059                        -- Captain McManus
 
 step Fly to Ironforge

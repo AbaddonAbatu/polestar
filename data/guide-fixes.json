@@ -26011,6 +26011,40 @@
 				}
 			],
 			"issue": 7083
+		},
+		{
+			"id": "7079-chef-jessen-accept",
+			"at": {
+				"quest": 555,
+				"goal": "accept",
+				"guide": "forever/alliance/30-40/01-hillsbrad-foothills"
+			},
+			"goalNote": "Chef Jessen, on the ground floor of the inn",
+			"note": "Chef Jessen stands on the same floor as Barkeep Kelly.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "NPCs 2430 and 2366 stand at heights 11.67 and 11.69 in Southshore."
+				}
+			],
+			"issue": 7079
+		},
+		{
+			"id": "7079-chef-jessen-turnin",
+			"at": {
+				"quest": 555,
+				"goal": "turnin",
+				"guide": "forever/alliance/30-40/01-hillsbrad-foothills"
+			},
+			"goalNote": "Chef Jessen, on the ground floor of the inn",
+			"note": "Chef Jessen stands on the same floor as Barkeep Kelly.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "NPCs 2430 and 2366 stand at heights 11.67 and 11.69 in Southshore."
+				}
+			],
+			"issue": 7079
 		}
 	]
 }

@@ -55,3 +55,12 @@ test('Commission pickups are alternatives and optional Scourgestones never requi
 		for (const { step } of farms) assert.ok(step.goals.some((g) => g.t === 'equip' && g.item === 12846 && g.optional));
 	}
 });
+
+test('Chef Jessen is on the inn floor with Kelly at both visits (#7079)', { skip }, () => {
+	const visits = route('alliance/30-40/01-hillsbrad-foothills').filter(({ goal }) => goal.quest === 555 && goal.npc === 2430);
+	assert.deepEqual(visits.map(({ goal }) => goal.t), ['accept', 'turnin']);
+	for (const { step, goal } of visits) {
+		assert.match(goal.note, /ground floor/);
+		assert.doesNotMatch(step.note || '', /Jessen upstairs/);
+	}
+});
