@@ -728,13 +728,18 @@ end
 -- it is installed and not loaded. -> ok, why
 function Theme.SetLayout(id)
 	if id ~= nil and id ~= false then
+		if LAYOUT_FAILED[id] then return false, LAYOUT_FAILED[id] end
 		local ok, why = Theme.LoadLayoutAddon(id)
 		if not ok then return false, why end
+		if LAYOUT_FAILED[id] then return false, LAYOUT_FAILED[id] end
 	end
 	local ok, err = I.batch(function()
 		ns.Set("ui.layout", id or nil)
 	end)
 	if not ok then error(err, 0) end
+	if id ~= nil and id ~= false and LAYOUT_FAILED[id] then
+		return false, LAYOUT_FAILED[id]
+	end
 	return true
 end
 

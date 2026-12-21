@@ -518,26 +518,28 @@ fn is_vetoed(vetos: &[VetoDrop], s: [f64; 3], e: [f64; 3]) -> bool {
 
 /// Verify no intervening polygon blocks the parabolic drop shaft from `s` to `e`.
 fn drop_shaft_clear(mesh: &WrngContinent, s: [f64; 3], e: [f64; 3], src_ti: usize, src_pi: usize, dst_ti: usize, dst_pi: usize) -> bool {
-	for step in 1..=5 {
-		let t = step as f64 / 6.0;
-		let px = s[0] + (e[0] - s[0]) * t;
-		let py = s[1] + (e[1] - s[1]) * t;
-		// Parabolic trajectory Z (approximate downward fall curve).
-		let pz = s[2] + (e[2] - s[2]) * (t * t);
-		let (tx, ty) = world_to_tile(mesh.orig_wx, mesh.orig_wy, px, py);
-		let Some(&ti) = mesh.by_key.get(&tile_key(tx, ty)) else { continue };
-		let tile = &mesh.tiles[ti];
-		for pi in 0..tile.polys.len() {
-			if (ti == src_ti && pi == src_pi) || (ti == dst_ti && pi == dst_pi) {
-				continue;
-			}
-			if !point_in_poly_2d(tile, mesh.orig_wx, mesh.orig_wy, pi, px, py) {
-				continue;
-			}
-			let cz = floor_z(mesh, tile, pi, px, py).unwrap_or_else(|| tile.poly_centroid(mesh.orig_wx, mesh.orig_wy, pi)[2]);
-			// Obstructing floor/ceiling intersecting the 1.6 yd player height along the drop shaft.
-			if cz > e[2] + 1.2 && cz < s[2] + 1.6 && (cz - pz).abs() < 2.2 {
-				return false;
+	let sweep = crate::clearance::Sweep::new(s, e, true);
+	let (x, y) = world_to_tile(mesh.orig_wx, mesh.orig_wy, s[0], s[1]);
+	let (u, v) = world_to_tile(mesh.orig_wx, mesh.orig_wy, e[0], e[1]);
+	for tx in x.min(u)..=x.max(u) {
+		for ty in y.min(v)..=y.max(v) {
+			let Some(&ti) = mesh.by_key.get(&tile_key(tx, ty)) else { continue };
+			let tile = &mesh.tiles[ti];
+			let vert = |i| tile.vert_world(mesh.orig_wx, mesh.orig_wy, i);
+			for (pi, poly) in tile.polys.iter().enumerate() {
+				if (ti, pi) == (src_ti, src_pi) || (ti, pi) == (dst_ti, dst_pi) {
+					continue;
+				}
+				let a = vert(poly.verts[0]);
+				for pair in poly.verts[1..].windows(2) {
+					let face = [a, vert(pair[0]), vert(pair[1])];
+					if (0..2).any(|k| face.iter().all(|p| p[k] < s[k].min(e[k])) || face.iter().all(|p| p[k] > s[k].max(e[k]))) {
+						continue;
+					}
+					if sweep.blocked(face, 0.) & 1 != 0 {
+						return false;
+					}
+				}
 			}
 		}
 	}
@@ -689,6 +691,11 @@ fn ledge_area_under_100(mesh: &WrngContinent, internal_adj: &[Vec<Vec<u16>>], ti
 	area < 100.0
 }
 
+/// A local packer may check the final endpoints against collision geometry.
+/// The leading links are authored lifts and overrides. Return one decision
+/// per link, in input order, before any rejected links are removed.
+pub type LinkFilter<'a> = dyn Fn(u32, &[OffMeshLink], usize) -> Result<Vec<bool>, String> + Sync + 'a;
+
 /// Synthesize all 100% Polestar-owned off-mesh links for `mesh` (which must already be in final BFS poly order!).
 pub fn build_offmesh(
 	mesh: &mut WrngContinent,
@@ -699,6 +706,7 @@ pub fn build_offmesh(
 	chokepoints: &[Choke],
 	telemetry: Option<&MapTelemetry>,
 	synthesize_drops: bool,
+	clearance: Option<&LinkFilter>,
 ) -> Result<(Vec<OffMeshLink>, OffMeshStats), String> {
 	let map_id = mesh.map_id;
 	let portals = load_portal_pairs(root, map_id);
@@ -766,6 +774,20 @@ pub fn build_offmesh(
 			let (sa, sb) = if e.kind == "swim" {
 				let water = &[wrng_area::WASSER];
 				(project(mesh, e.from, 2., 2., water), project(mesh, e.to, 2., 2., water))
+			} else if e.kind == "dive" {
+				// Water polygons mark the surface. Keep a reviewed dive's
+				// depth below it, otherwise the swimmer hits the lintel.
+				let dive = |p: [f64; 3]| {
+					project(mesh, p, 2., 2., &[wrng_area::WASSER, wrng_area::BODEN, wrng_area::HANG])
+						.map(|(ti, pi, mut q)| {
+							if mesh.tiles[ti].polys[pi].area == wrng_area::WASSER {
+								q[2] = q[2].min(p[2]);
+							}
+							(ti, pi, q)
+						})
+						.or_else(|| snap_mesh_3d(mesh, p[0], p[1], p[2], 12., 6., None))
+				};
+				(dive(e.from), dive(e.to))
 			} else if e.kind.starts_with("drop") || reviewed_step {
 				let landing: &[u8] = if e.kind == "drop_water" {
 					&[wrng_area::WASSER]
@@ -1201,6 +1223,11 @@ pub fn build_offmesh(
 	// particular, a verified safe fall cannot become a crowd fall by snapping.
 	let cuts = crate::cuts::for_map(map_id);
 	let counts = [stats.lifts, stats.overrides, stats.telemetry_stitches, stats.telemetry_drops, stats.dry_drops + stats.water_drops];
+	let clear = clearance.map(|check| check(map_id, &links, stats.lifts + stats.overrides)).transpose()?;
+	if clear.as_ref().is_some_and(|ok| ok.len() != links.len()) {
+		return Err("collision pass returned the wrong number of links".into());
+	}
+	let mut decisions = clear.into_iter().flatten();
 	let mut kept = [0; 5];
 	let (mut index, mut group) = (0, 0);
 	let validate = |l: &mut OffMeshLink| {
@@ -1258,7 +1285,7 @@ pub fn build_offmesh(
 		}
 		if !matches!(mesh.tiles[ta].polys[pa].area, wrng_area::BODEN | wrng_area::HANG)
 			|| mesh.tiles[tb].polys[pb].area != if water { wrng_area::WASSER } else { wrng_area::BODEN }
-			|| !drop_shaft_clear(mesh, a, b, ta, pa, tb, pb)
+			|| (!empirical && !drop_shaft_clear(mesh, a, b, ta, pa, tb, pb))
 		{
 			return false;
 		}
@@ -1276,7 +1303,7 @@ pub fn build_offmesh(
 			index = 0;
 		}
 		index += 1;
-		if !validate(l) {
+		if decisions.next() == Some(false) || !validate(l) {
 			return false;
 		}
 		kept[group] += 1;
@@ -1327,6 +1354,23 @@ mod tests {
 	}
 
 	#[test]
+	fn blackfathom_last_sixth_of_a_fall_hits_a_slab_above_water_or_dry_land() {
+		let mut tile = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: -20., walkable_climb: 1., verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		make_rect_poly(&mut tile, 0, 10, 30, 10, 40, 112, attr::NORMAL);
+		make_rect_poly(&mut tile, 1, 31, 70, 10, 40, 6, attr::NORMAL);
+		let mut by_key = FxHashMap::default();
+		by_key.insert(tile.key(), 0);
+		let mut mesh = WrngContinent { map_id: 1, orig_wx: 0., orig_wy: 0., orig_wz: 0., tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![tile], by_key, stats: IngestStats::default() };
+		let clear = |mesh: &WrngContinent| drop_shaft_clear(mesh, [6., 8., 9.814], [6., 9.8, -18.453], 0, 0, 0, 1);
+		assert!(clear(&mesh));
+		make_rect_poly(&mut mesh.tiles[0], 2, 33, 70, 10, 40, 16, attr::NORMAL);
+		for area in [wrng_area::WASSER, wrng_area::BODEN] {
+			mesh.tiles[0].polys[1].area = area;
+			assert!(!clear(&mesh));
+		}
+	}
+
+	#[test]
 	fn geometric_drops_emit_safe_city_ledge_and_respect_veto_indoor_and_catch_ledge() {
 		let z_gy = |z: f64| -> u16 { (z / VOXEL).round() as u16 };
 		let mut t0 = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
@@ -1357,7 +1401,7 @@ mod tests {
 		let empty_root = std::env::temp_dir().join("forge-navmesh-empty-offmesh-root");
 		let _ = std::fs::create_dir_all(&empty_root);
 
-		let (links, _stats) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], None, true).expect("build_offmesh");
+		let (links, _stats) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], None, true, None).expect("build_offmesh");
 		// Case 1 emits drop from poly 1 (raw 0) -> poly 2 (raw 1).
 		assert!(links.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP), "expected open-sky city ledge drop 1->2, got {links:?}");
 		// Case 2 (indoor COVERED_ROOF) must NOT emit any drop from poly 3 (raw 2).
@@ -1372,7 +1416,7 @@ mod tests {
 			veto_drops: vec![VetoDrop { sx: drop12.sx as f64, sy: drop12.sy as f64, sz: drop12.sz as f64, ex: drop12.ex as f64, ey: drop12.ey as f64, ez: drop12.ez as f64, radius: 5.0 }],
 			..Default::default()
 		};
-		let (links_vetoed, _) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel), true).expect("build_offmesh vetoed");
+		let (links_vetoed, _) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel), true, None).expect("build_offmesh vetoed");
 		assert!(!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 2), "C0 veto must suppress matched geometric drop 1->2");
 
 		// Case 5: High non-lethal 32 yd city tower bridge drop (z=62 -> z=30) emits DROP_CROWD (not DROP),
@@ -1385,7 +1429,7 @@ mod tests {
 		let mut by_key1 = FxHashMap::default();
 		by_key1.insert(t1.key(), 0);
 		let mut mesh1 = WrngContinent { map_id: 9998, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t1], by_key: by_key1, stats: IngestStats::default() };
-		let (links_hi, _) = build_offmesh(&mut mesh1, &empty_root, None, None, None, &[], None, true).expect("build_offmesh high");
+		let (links_hi, _) = build_offmesh(&mut mesh1, &empty_root, None, None, None, &[], None, true, None).expect("build_offmesh high");
 		assert!(links_hi.iter().any(|l| l.from_poly == 1 && l.to_poly == 2 && l.move_type == move_type::DROP_CROWD), "32 yd open-sky tower drop must emit DROP_CROWD: {links_hi:?}");
 		assert!(!links_hi.iter().any(|l| l.from_poly == 3 && l.to_poly == 4), "65 yd lethal cliff must NEVER emit a drop: {links_hi:?}");
 
@@ -1401,9 +1445,49 @@ mod tests {
 		let mut by_key2 = FxHashMap::default();
 		by_key2.insert(t2.key(), 0);
 		let mut mesh2 = WrngContinent { map_id: 9997, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t2], by_key: by_key2, stats: IngestStats::default() };
-		let (links_roof, _) = build_offmesh(&mut mesh2, &empty_root, None, None, None, &[], None, true).expect("build_offmesh roof");
+		let (links_roof, _) = build_offmesh(&mut mesh2, &empty_root, None, None, None, &[], None, true, None).expect("build_offmesh roof");
 		assert!(!links_roof.iter().any(|l| l.from_poly == 1 && l.to_poly == 2), "city street must not drop onto buried non-city ADT terrain: {links_roof:?}");
 		assert!(!links_roof.iter().any(|l| l.from_poly == 3 && l.to_poly == 4), "open-sky ledge must not drop into a COVERED_ROOF chamber: {links_roof:?}");
+		let _ = std::fs::remove_dir_all(&empty_root);
+	}
+
+	#[test]
+	fn empirical_verified_drops_survive_parabolic_overhang_while_respecting_vetoes() {
+		let z_gy = |z: f64| -> u16 { (z / VOXEL).round() as u16 };
+		let mut t = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, verts: Vec::new(), polys: Vec::new(), has_offmesh: false };
+		// Tower deck (z=60, gx=10..30) -> intermediate railing/roof (z=45, gx=32..46) -> plaza (z=30, gx=48..100).
+		// A straight chord from tower to plaza intersects the intermediate deck, so geometric drops reject it,
+		// while a player-recorded empirical drop jumping outward in an arc must survive validation unless vetoed.
+		make_rect_poly(&mut t, 0, 10, 30, 10, 40, z_gy(60.0), attr::CITY);
+		make_rect_poly(&mut t, 1, 32, 46, 5, 45, z_gy(45.0), attr::CITY);
+		make_rect_poly(&mut t, 2, 48, 100, 5, 45, z_gy(30.0), attr::CITY);
+
+		let wx = |gz: f64| gz * VOXEL;
+		let wy = |gx: f64| gx * VOXEL;
+		let mut by_key = FxHashMap::default();
+		by_key.insert(t.key(), 0);
+		let mut mesh = WrngContinent { map_id: 9996, orig_wx: 0.0, orig_wy: 0.0, orig_wz: 0.0, tile_w: TILE_SIDE, tile_h: TILE_SIDE, tiles: vec![t], by_key, stats: IngestStats::default() };
+
+		let empty_root = std::env::temp_dir().join("forge-navmesh-empirical-drop-test");
+		let _ = std::fs::create_dir_all(&empty_root);
+
+		let tel = MapTelemetry {
+			verified_drops: vec![crate::telemetry::VerifiedDrop { sx: wx(25.0), sy: wy(20.0), sz: 60.0, ex: wx(25.0), ey: wy(70.0), ez: 30.0, kind: "crowd".into() }],
+			..Default::default()
+		};
+		let (links, stats) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel), true, None).expect("build_offmesh empirical");
+		assert!(
+			links.iter().any(|l| l.from_poly == 1 && l.to_poly == 3 && l.move_type == move_type::DROP_CROWD && (l.flags & offmesh_flags::EMPIRICAL_VERIFIED) != 0),
+			"empirical player drop must survive intermediate deck chord check: stats={stats:?} links={links:?}"
+		);
+
+		let tel_veto = MapTelemetry {
+			verified_drops: tel.verified_drops.clone(),
+			veto_drops: vec![VetoDrop { sx: wx(25.0), sy: wy(20.0), sz: 60.0, ex: wx(25.0), ey: wy(70.0), ez: 30.0, radius: 8.0 }],
+			..Default::default()
+		};
+		let (links_vetoed, _) = build_offmesh(&mut mesh, &empty_root, None, None, None, &[], Some(&tel_veto), true, None).expect("build_offmesh empirical veto");
+		assert!(!links_vetoed.iter().any(|l| l.from_poly == 1 && l.to_poly == 3), "veto must still block empirical drop 1->3");
 		let _ = std::fs::remove_dir_all(&empty_root);
 	}
 }

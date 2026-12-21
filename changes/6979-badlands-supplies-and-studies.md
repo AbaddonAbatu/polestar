@@ -1,4 +1,4 @@
 ---
 section: players
 ---
-- Badlands (Horde): Supplies and Studies now points to Mirage Flats and Camp Cagg (29.9, 61.4) where the stone etchings and western Dustbelcher Ogres sit, instead of the eastern camp (thanks Cenden, #6979).
+- Supplies and Studies now leads Horde players to the Dustbelchers in the Badlands and shows where to take each rubbing (thanks Cenden, Meta and kaeldrin-gh) (#7028).

@@ -14,7 +14,6 @@ return {
 	-- {zone:2482} Mount Hyjal
 	["Back from {zone:2482}"] = "从{zone:2482}返回",
 	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {area:541} Marshal's Refuge · {zone:1451} Silithus
-	-- was: ["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果你是从{zone:2482}直接过来的，就从{area:2255}飞往{area:976}，找{npc:9299}、{npc:7583}和匹斯特苏格，然后前往{area:541}和{zone:1451}。"
 	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, Sprinkle and Pestlezugg, then on to {area:541} and {zone:1451}."] = "如果刚从{zone:2482}过来，先从{area:2255}飞到{area:976}，找{npc:9299}、斯普琳科和炼金师匹斯特苏格，再去{area:541}和{zone:1451}。",
 	["Yugrek, the Horde flight master"] = "部落飞行管理员尤格雷克",
 
@@ -35,10 +34,8 @@ return {
 	-- Step 5: Sprinkle
 	["Sprinkle"] = "斯普琳科",
 	-- {area:976} Gadgetzan
-	-- was: ["Only if you carry Umi's third prank: {npc:7583} stands in {area:976}."] = "仅限已接乌米“雪怪计划！”第三步的玩家。{npc:7583}在{area:976}。"
 	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "仅在接了乌米的第三个恶作剧任务时做。斯普琳科就在{area:976}。",
 	-- {item:12928} Umi's Mechanical Yeti
-	-- was: ["Scare {npc:7583} with {item:12928}"] = "用{item:12928}吓唬{npc:7583}"
 	["Scare Sprinkle with {item:12928}"] = "用{item:12928}吓唬斯普琳科",
 
 	-- Step 6: Alchemist Pestlezugg

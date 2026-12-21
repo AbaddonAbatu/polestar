@@ -410,7 +410,7 @@ step Kodo Graveyard: Kodo Roundup
   zone Desolace
   tip Tame an Aged, Dying or Ancient Kodo along the graveyard's northern edge (away from the level 35-37 Carrion Horrors further south) with Smeed's Kodo Kombobulator and walk the tamed kodo back to Smeed. At his camp, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time. Careful: leave the kodo skulls on the ground alone: opening one raises a Kodo Apparition (37-38) that hits hard.
   use 13892 quest 5561.1 @50.0,54.0 map 1443 "Kodo Kombobulator" -- on an Aged, Dying or Ancient Kodo at the graveyard's northern edge; don't kill it
-  talk 4700 quest 5561.1 @60.6,61.6   -- the tamed kodo, at Smeed's camp: talk to it, five times
+  talk 4700 quest 5561.1 @60.6,61.6   -- talk to each tamed kodo at Smeed's camp (5 kodos, one at a time)
 
 step Scrabblescrew's Camp
   when complete 5561

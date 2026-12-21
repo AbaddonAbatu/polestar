@@ -1303,15 +1303,13 @@ test('forever/horde/50-60/03-winterspring.guide: no Everlook bind, Orgrimmar sta
 
 // Horde 50-60 audit (0.4.0), travel sweep: after the Plaguelands loop the guide flew Light's Hope Chapel -> the Undercity
 // and took the zeppelin to Orgrimmar. With the Orgrimmar bind from the Azshara guide kept (no chapel bind), the
-// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less for every class but Mage. A Mage
-// teleports to Orgrimmar anyway and would lose the chapel's two hearths, so only Mages bind at the chapel.
-test('forever/horde/50-60/05-eastern-plaguelands.guide: only Mages bind at Light\'s Hope, the rest hearth to Orgrimmar after Carlin', { skip }, () => {
+// Hearthstone lands at the Orgrimmar flight master instead: about 4 minutes less. Earlier revisions bound Mages at
+// Light's Hope Chapel, but Jessica Chambers (16256) is absent in Forever (0 sightings/binds across recordings, #6925),
+// so nobody binds at the chapel.
+test('forever/horde/50-60/05-eastern-plaguelands.guide: nobody binds at Light\'s Hope (no innkeeper, #6925) and the rest hearth to Orgrimmar after Carlin', { skip }, () => {
 	const list = goals('forever/horde/50-60/05-eastern-plaguelands.guide');
 	const binds = list.filter(({ goal }) => goal.t === 'sethome');
-	assert.equal(binds.length, 1, 'one bind line');
-	assert.equal(binds[0].goal.location, "Light's Hope Chapel");
-	for (const cls of ['WARRIOR', 'DRUID', 'PALADIN', 'ROGUE']) assert.ok(!forClass(cls)(binds[0]), `no chapel bind for ${cls}`);
-	assert.ok(forClass('MAGE')(binds[0]), 'Mages bind at the chapel');
+	assert.equal(binds.length, 0, 'no Light\'s Hope Chapel bind in Horde EPL (#6925)');
 	const carlin = at(list, 'turnin 5211', is('turnin', 5211));
 	const flight = list.findIndex((e, i) => i > carlin && e.goal.t === 'fly');
 	assert.ok(['Bloodvenom Post', 'Thunder Bluff'].includes(list[flight].goal.location), 'the next flight leaves from Orgrimmar');
@@ -3995,6 +3993,15 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 	}
 });
 
+test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {
+	for (const file of ['forever/alliance/30-40/02-desolace.guide', 'forever/horde/30-40/04-dustwallow-marsh.guide']) {
+		const src = fs.readFileSync(path.join(__dirname, '..', 'guides', file), 'utf8');
+		const line = src.split('\n').find((l) => /^\s*talk 4700 quest 5561\.1\b/.test(l));
+		assert.ok(line, `${file}: has talk 4700 quest 5561.1`);
+		assert.match(line, /talk to each tamed kodo/i, `${file}: explains talking to each tamed kodo at Smeed's camp`);
+	}
+});
+
 // #6748 (jvlar, 0.5.0.3 Beta): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider
 // (4413) by Brackenwall, which has two spawns in the zone, and the player found nothing to kill there. Every Darkfang
 // kind drops the sacs; the loop now also passes the two nearest Darkfang Lurker camps in the same woods, where players
@@ -4019,7 +4026,16 @@ test('Badlands (#6979): data/places.json and data/guide-fixes.json move Supplies
 	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 'complete' && p.issue === 6979);
 	assert.ok(place && place.at, 'the place record exists');
 	assert.equal(place.faction, 'Horde');
-	assert.deepEqual(place.at, { map: 1418, x: 29.94, y: 61.44, frame: 'live' });
+	assert.deepEqual(place.at, { map: 1418, x: 28.85, y: 60.4, frame: 'live' });
 	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6979 && f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
 	assert.match((tip && tip.tip) || '', /Mirage Flats/);
+});
+
+test('Badlands (#6836, #6979) tracks the supplies and both rubbings separately', { skip }, () => {
+	const list = goals('forever/horde/30-40/06-badlands.guide').map(({ goal }) => goal).filter((g) => g.quest === 97663 && g.item === 278515);
+	assert.deepEqual(list.map((g) => [g.t, g.oi, g.map, g.x, g.y]), [
+		['collect', 1, 1418, 30.21, 58.25],
+		['use', 2, 1418, 31.68, 60.9],
+		['use', 3, 1418, 28.85, 60.4],
+	]);
 });

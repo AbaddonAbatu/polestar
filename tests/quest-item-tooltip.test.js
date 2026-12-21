@@ -45,7 +45,18 @@ test('quest tooltips name the quest with its level, difficulty colour and state'
 			IsQuestCompleted = function(id) return s.done[id] == true end,
 			IsQuestReadyForTurnIn = function(id) return s.ready[id] == true end,
 		}
-		Polestar.QoL = { Client = { CLASS_QUEST = 12, ItemClass = function() return 12 end }, Kept = function() return nil end }
+		Polestar.QoL = {
+			Client = {
+				CLASS_QUEST = 12,
+				QUALITY_UNCOMMON = 2,
+				ItemClass = function() return 12 end,
+				ItemQuality = function() return 1 end,
+				ItemSpell = function() return nil end,
+				ItemSpellSupported = function() return true end,
+				ItemInfoLoaded = function() return true end,
+			},
+			Kept = function() return nil end,
+		}
 		local lines
 		local function round(x) return x and math.floor(x * 100 + 0.5) / 100 end
 		Polestar.Hooks = {

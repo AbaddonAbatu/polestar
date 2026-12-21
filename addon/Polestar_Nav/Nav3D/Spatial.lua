@@ -297,8 +297,13 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 		end
 	end
 	-- Recast erodes walkable indoor/city decks and narrow ramps inward by agent_radius (~0.6-1.0 yd)
-	-- from walls and ledges. Include distinct-height indoor/city/covered floors within ERODE_R (1.5 yd)
-	-- so hugging a cave ledge or narrow Undercity ramp never drops floor tracking onto a floor 12 yd below.
+	-- from walls and ledges. Include eroded indoor/city/covered ledges except when a single exact
+	-- city WMO floor covers (wx, wy) and the eroded polygon lies beneath it — preventing elevator
+	-- chambers (e.g. Undercity bottom/top lifts) from picking up phantom shaft floors 20-96 yd below
+	-- while preserving eroded upper balconies and multi-level ramps (e.g. Ironforge, Booty Bay, Ban'ethil).
+	local exactN = n
+	local hasExactCityWmo = hasCityWmo
+	local maxExactCityZ = topCityZ
 	local sx0 = floor((wx - ERODE_R - tile.wx0) * INV_CELL)
 	local sx1 = floor((wx + ERODE_R - tile.wx0) * INV_CELL)
 	local sy0 = floor((wy - ERODE_R - tile.wy0) * INV_CELL)
@@ -317,7 +322,7 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 				local bc = attr % 8
 				if bc == 4 or bc == 5 or floor(attr / 32) % 2 == 1 then
 					local _, _, cz, d2 = closestPointOnPoly(tile, pid, wx, wy)
-					if d2 > 0 and d2 <= ERODE_R2 then
+					if d2 > 0 and d2 <= ERODE_R2 and (not (exactN == 1 and hasExactCityWmo) or cz > maxExactCityZ + 2.0) then
 						local dup = false
 						for k = 1, n do
 							if abs(cz - out[k]) < 2.0 then
@@ -346,8 +351,13 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 	end
 	-- Suppress buried underground terrain (cls==0, area==0) lying > 3 yd beneath an open city WMO floor
 	-- (e.g. Durotar terrain beneath Orgrimmar's Valley of Strength), and clear SURFACE_INDOOR on the
-	-- exposed top street of a city WMO when no upper floor sits above it.
+	-- exposed top street of a stacked city WMO (e.g. Ruins of Lordaeron courtyard above Undercity)
+	-- when no higher floor sits above it, while preserving single-floor roofed interiors (e.g. tunnels).
 	if hasCityWmo and n > 0 then
+		local maxZ = -huge
+		for i = 1, n do
+			if out[i] > maxZ then maxZ = out[i] end
+		end
 		local write = 0
 		for i = 1, n do
 			local pid = scanPid[i]
@@ -359,7 +369,11 @@ local function scanTileSurfaces(tile, wx, wy, out, areas)
 			if not buriedUnderCity then
 				write = write + 1
 				out[write] = z
-				out[-write] = out[-i]
+				local m = out[-i]
+				if n >= 2 and bc == 5 and area > 0 and m == SURFACE_INDOOR and z >= maxZ - 0.5 then
+					m = 0
+				end
+				out[-write] = m
 				if areas then
 					areas[write] = areas[i]
 				end
