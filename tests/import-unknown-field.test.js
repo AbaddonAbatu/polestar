@@ -15,8 +15,10 @@ function basePayload() {
 			id: 'yendi/northshire',
 			title: 'Northshire Valley',
 			faction: 'Alliance',
-			levels: [1, 6],
-			zone: 'Elwynn Forest',
+			minLevel: 1,
+			maxLevel: 6,
+			zone: 1429,
+			author: 'Yendi',
 			version: 1,
 			steps: [
 				{
