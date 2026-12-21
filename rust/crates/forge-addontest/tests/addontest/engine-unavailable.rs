@@ -1602,3 +1602,27 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Curio-Adorned N
 	assert!(goals[0].as_str().unwrap().contains(":pre:"), "the accept waits for its prerequisite: {out}");
 	assert!(goals[2].as_str().unwrap().contains(":pre:"), "the reward waits with it, for the same reason: {out}");
 }
+
+#[test]
+fn quest_accepted_two_args_clears_not_listed_mark() {
+	let out = run(
+		"",
+		GUIDE,
+		r#"
+			local w = stub.world
+			w.gossip(3429, { available = {} }); w.close(); flush()
+			local marked = E.GetStepView(1).goals[3].noticeText or false
+			stub.fire("QUEST_ACCEPTED", 3, 870); flush()
+			local clearedTwoArg = E.GetStepView(1).goals[3].noticeText or false
+			w.gossip(3429, { available = {} }); w.close(); flush()
+			local reMarked = E.GetStepView(1).goals[3].noticeText or false
+			stub.fire("QUEST_ACCEPTED", 870); flush()
+			local clearedOneArg = E.GetStepView(1).goals[3].noticeText or false
+			emit({ marked = marked, clearedTwoArg = clearedTwoArg, reMarked = reMarked, clearedOneArg = clearedOneArg })
+		"#,
+	);
+	assert_eq!(out["marked"], "Not offered by Thork? Report it with /polestar");
+	assert_eq!(out["clearedTwoArg"], false);
+	assert_eq!(out["reMarked"], "Not offered by Thork? Report it with /polestar");
+	assert_eq!(out["clearedOneArg"], false);
+}

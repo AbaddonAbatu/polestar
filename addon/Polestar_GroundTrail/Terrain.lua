@@ -767,14 +767,20 @@ end
 -- route, not along the strip, so it keeps its number and its place when the strip is sampled again.
 -- The strip is sampled again while the trail's end is still STRIP_EVEN yards short of the strip's, so
 -- nothing drawn lies where a height is evened over less than its whole reach.
-function Terrain.Strip(route, c, px, py, now, ahead, length, allowed, floorZ)
+function Terrain.Strip(route, c, px, py, now, ahead, length, allowed, floorZ, liveAlong, liveOff)
 	local Trail = NS.Trail
 	if not (Trail and type(route) == "table" and route.c == c and route.kind == "walk") then return nil end
 	local wet = wantWater()
 	if strip.of ~= route or strip.wet ~= wet then
 		strip.of, strip.wet, strip.path, strip.first, strip.hint, strip.tried = route, wet, nil, nil, nil, nil
 	end
-	local along, off = Trail.Nearest(route, c, px, py, strip.hint)
+	local along, off
+	if type(liveAlong) == "number" then
+		along, off = Trail.NearestLocal(route, px, py, liveAlong, 15)
+		if not along then along, off = liveAlong, liveOff or 0 end
+	else
+		along, off = Trail.Nearest(route, c, px, py, strip.hint)
+	end
 	if not along then return nil end
 	strip.hint = along
 	local reach = min(ahead + length, route.total - along)

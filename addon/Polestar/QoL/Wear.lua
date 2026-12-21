@@ -21,7 +21,7 @@
 --
 -- Client: C_Item.GetItemInfoInstant (itemEquipLoc), C_Item.EquipItemByName
 -- (ItemDocumentation); GetInventoryItemID; BAG_UPDATE_DELAYED,
--- PLAYER_EQUIPMENT_CHANGED, QUEST_ACCEPTED.
+-- PLAYER_EQUIPMENT_CHANGED, GET_ITEM_INFO_RECEIVED, QUEST_ACCEPTED.
 
 local ADDON, ns = ...
 local L = ns.L
@@ -37,7 +37,10 @@ QoL.Wear = Wear
 local SLOTS = 19 -- inventory slots 1..19: everything worn
 
 local counts           -- itemID -> copies in the bags at the last look; nil before the first
-local links = {}       -- itemID -> a link of it in the bags (random suffixes differ per copy)
+local links = {}       -- full link -> copies, since random suffixes can differ (#6849)
+local arrivals = {}    -- links that gained a copy in this scan -> itemID
+local waiting = {}     -- itemID -> copies still missing a link (#6848)
+local unlinked, spareUnlinked = {}, {} -- slots still missing their original login link
 local spareCounts, spareLinks = {}, {} -- the look before last, reused for the next
 local worn = {}        -- itemID -> true: worn at the last look
 local offers = {}      -- { id, link, slot, pct }, oldest first
@@ -84,7 +87,7 @@ local function placed(G, link)
 end
 
 local function announce()
-	local head = on() and offers[1] or nil
+	local head = Wear.Offer()
 	if head ~= shown then
 		shown = head
 		ns.Fire("WEAR_OFFER")
@@ -98,43 +101,67 @@ function Wear.Scan()
 	if not on() then
 		-- Off: forget the last look, so turning it on offers nothing that came meanwhile.
 		counts = nil
+		wipe(waiting)
 		wipe(offers)
 		announce()
 		return
 	end
 	local now, nowLinks = wipe(spareCounts), wipe(spareLinks)
+	local stillUnlinked = wipe(spareUnlinked)
+	local checkLogin = next(unlinked) ~= nil
+	wipe(arrivals)
+	wipe(waiting)
 	for bag = 0, Client.NumBags() do
 		for slot = 1, Client.NumSlots(bag) do
 			local info = Client.SlotInfo(bag, slot)
 			local id = info and info.itemID
 			if id then
-				now[id] = (now[id] or 0) + (info.stackCount or 1)
-				if not nowLinks[id] then nowLinks[id] = info.hyperlink end
+				local n, link = info.stackCount or 1, info.hyperlink
+				now[id] = (now[id] or 0) + n
+				-- Only follow a missing login link while the same item ID stays
+				-- in that slot. An explicit bag review starts with empty counts.
+				local key = (checkLogin or not link) and (bag .. ":" .. slot)
+				local baseline = checkLogin and unlinked[key] == id and counts and counts[id]
+				if link then
+					nowLinks[link] = (nowLinks[link] or 0) + n
+					if not baseline and nowLinks[link] > (links[link] or 0) then arrivals[link] = id end
+				elseif not counts or baseline then
+					stillUnlinked[key] = id
+				else
+					waiting[id] = (waiting[id] or 0) + n
+				end
 			end
 		end
 	end
 	local before = counts
+	unlinked, spareUnlinked = stillUnlinked, unlinked
+	-- Count the login baseline even without links. For a new arrival only,
+	-- leave the increase outstanding until we have a link to score.
+	for id, missing in pairs(waiting) do
+		if before and now[id] > (before[id] or 0) and not worn[id] then
+			now[id] = math.max(before[id] or 0, now[id] - missing)
+		else
+			waiting[id] = nil
+		end
+	end
 	spareCounts, spareLinks = before or {}, links
 	counts, links = now, nowLinks
 	local G = gear()
 	if before and G then
-		for id, n in pairs(now) do
-			if n > (before[id] or 0) and not worn[id] and equippable(id) and not leftAlone(id) then
-				local link = nowLinks[id]
-				local slot, pct
-				if link then slot, pct = placed(G, link) end
+		for link, id in pairs(arrivals) do
+			if now[id] > (before[id] or 0) and not worn[id] and equippable(id) then
 				local dup = false
 				for _, o in ipairs(offers) do
-					if o.id == id then dup = true break end
+					if o.link == link then dup = true break end
 				end
-				if slot and not dup then offers[#offers + 1] = { id = id, link = link, slot = slot, pct = pct } end
+				if not dup then offers[#offers + 1] = { id = id, link = link } end
 			end
 		end
 	end
 	local keep = {}
 	for _, o in ipairs(offers) do
-		if G and now[o.id] and not leftAlone(o.id) then
-			local slot, pct = placed(G, links[o.id] or o.link)
+		if G and links[o.link] and not leftAlone(o.id) then
+			local slot, pct = placed(G, o.link)
 			if slot then
 				o.slot, o.pct = slot, pct
 				keep[#keep + 1] = o
@@ -153,7 +180,9 @@ local scanSoon = QoL.Coalesce(Wear.Scan)
 
 -- The offer the banner shows: { id, link, slot, pct } or nil.
 function Wear.Offer()
-	return on() and offers[1] or nil
+	-- QoL.Secure keeps only the last request per key. Leave the next
+	-- item in the list until the first press runs after combat (#6847).
+	return on() and not QoL.HasQueued("wearOffer") and offers[1] or nil
 end
 
 -- Wear it: the offer goes on (once combat ends, if it has to wait).
@@ -162,7 +191,11 @@ function Wear.Take()
 	if not o then return end
 	tremove(offers, 1)
 	putting = o
+	local deferred = QoL.InLockdown()
 	QoL.Secure("wearOffer", function()
+		-- Recheck the next offer even when the first equip is declined
+		-- and there is no PLAYER_EQUIPMENT_CHANGED.
+		if deferred then scanSoon() end
 		if C_Item and C_Item.EquipItemByName then C_Item.EquipItemByName(o.link, o.slot) end
 	end)
 	announce()
@@ -175,7 +208,9 @@ function Wear.Decline()
 	local s = QoL.State()
 	if type(s.wearDeclined) ~= "table" then s.wearDeclined = {} end
 	s.wearDeclined[o.id] = true
-	tremove(offers, 1)
+	for i = #offers, 1, -1 do
+		if offers[i].id == o.id then tremove(offers, i) end
+	end
 	announce()
 end
 
@@ -199,6 +234,9 @@ end
 
 ns.OnLogin(Wear.Scan)
 ns.RegisterEvent("BAG_UPDATE_DELAYED", scanSoon)
+ns.RegisterEvent("GET_ITEM_INFO_RECEIVED", function(_, id, success)
+	if success ~= false and waiting[id] then scanSoon() end
+end)
 ns.RegisterEvent("PLAYER_EQUIPMENT_CHANGED", onEquipment)
 ns.On("ITEM_MARKS", scanSoon)
 -- An item a quest hands over can reach the bags before the quest is in the

@@ -279,7 +279,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} at the graveyard's northern edge; don't kill it"] = "",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "el kodo domado, en el campamento de {npc:11596}: habla con él, cinco veces",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 51: Kormek's Hut
 	-- {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
@@ -411,6 +411,7 @@ return {
 	-- ["West to Shadowprey."] = "Ve al oeste a la Aldea Cazasombras.",
 	-- ["Zeppelin to {zone:1454}"] = "Zepelín a {zone:1454}",
 	-- ["grind on {npc:4341}"] = "mata {npc:4341} para subir de nivel",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "el kodo domado, en el campamento de {npc:11596}: habla con él, cinco veces",
 	-- ["{area:496}: kill these as you meet them"] = "{area:496}: mátalos según te los encuentres",
 	-- ["{item:14523}, on the {object:176581}"] = "{item:14523}, en la {object:176581}",
 	-- ["{npc:11624} and {npc:12340} stand in the village."] = "{npc:11624} y {npc:12340} están en el poblado.",

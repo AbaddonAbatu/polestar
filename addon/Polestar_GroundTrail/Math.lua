@@ -43,7 +43,7 @@ function Trail.BuildPaths(geometry, wholeRoute)
 		local leg = legs[i]
 		local isCurrent = type(leg) == "table" and (leg.current or (not anyCurrent and i == 1)) or false
 		if type(leg) == "table" and type(leg.pts) == "table" and not Trail.JUMP[leg.kind]
-			and (wholeRoute or isCurrent) then
+			and not leg.preview and (wholeRoute or isCurrent) then
 			local path
 			for _, p in ipairs(leg.pts) do
 				local c, x, y
@@ -54,6 +54,9 @@ function Trail.BuildPaths(geometry, wholeRoute)
 						if path and path.n >= 2 then out[#out + 1] = path end
 						path = newPath(c, leg.kind, isCurrent)
 						path.unrouted = leg.unrouted == true or nil
+						if leg.walkLive then
+							path.walkLive, path.walkGen, path.walkAlongOffset = true, leg.walkGen, leg.walkAlongOffset or 0
+						end
 					end
 					add(path, x, y)
 				end
@@ -638,6 +641,7 @@ function Trail.Smooth(path, rounds)
 	end
 	local out = newPath(path.c, path.kind, path.current)
 	out.unrouted = path.unrouted
+	out.walkLive, out.walkGen, out.walkAlongOffset = path.walkLive, path.walkGen, path.walkAlongOffset
 	for i = 1, #xs do add(out, xs[i], ys[i]) end
 	return out
 end

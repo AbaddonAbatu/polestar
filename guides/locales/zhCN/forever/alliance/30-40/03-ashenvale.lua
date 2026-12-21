@@ -105,7 +105,7 @@ return {
 
 	-- Step 18: Falfindel Waywarder
 	-- {npc:4048} Falfindel Waywarder · {npc:11826} Kristy Grant · {npc:4319} Thyssiana · {area:482} Highperch · {zone:1444} Feralas · {area:489} Thalanaar · {area:1717} Razorfen Kraul
-	["{npc:4048}, {npc:11826} and {npc:4319} the hippogryph master camp together north of {area:482}, just over the border into {zone:1444} at {area:489}: learn the flight path, hand {npc:4048} the journal (leave his {area:1717} follow-up) and take {npc:11826}'s Pesterhide pelt hunt."] = "",
+	["{npc:4048}, {npc:11826} and {npc:4319} the hippogryph master camp together north of {area:482}, just over the border into {zone:1444} at {area:489}: learn the flight path, hand {npc:4048} the journal (leave his {area:1717} follow-up) and take {npc:11826}'s Pesterhide pelt hunt."] = "从{area:482}往北，刚越过边界进入{zone:1444}就到{area:489}。{npc:4048}、{npc:11826}和角鹰兽管理员{npc:4319}都在这里扎营。开通飞行点，把日记交给{npc:4048}，跳过他让你去{area:1717}的后续任务，再找{npc:11826}接收集杂毛兽皮的任务。",
 
 	-- Step 19: Pesterhide Snarlers
 	-- plural, as words: Pesterhide Snarlers = {npc:4249} Pesterhide Snarler
@@ -138,7 +138,7 @@ return {
 	["{object:19868} lies all over the flats. Scorpid Reavers, Salt Flats Scavengers and Saltstone Basilisks (30-31) roam the north half, Sparkleshell Tortoises (30-31) and Saltstone Crystalhides (32-33) the middle, and Saltstone Gazers (34-35) the southern flats.\nCareful: {npc:5935} (37, rare) roams the south-east of the flats, around 83-88,71-84: leave it be."] = "盐沼上到处都有{object:19868}。北半部有恐蝎劫掠者、盐湖食腐鹫和盐石蜥蜴（30-31级），中部有盐壳龟（30-31级）和盐石水晶蜥蜴（32-33级），南部有盐石凝视者（34-35级）。\n注意：{npc:5935}（37级稀有）在盐沼东南部巡逻，范围约为（83-88,71-84），别招惹它。",
 	-- {item:5795} Hardened Tortoise Shell
 	-- plural, as words: Sparkleshell Tortoises = {npc:4142} Sparkleshell Tortoise
-	["{item:5795}, from the Sparkleshell Tortoises (Snappers and Borers drop them too)"] = "",
+	["{item:5795}, from the Sparkleshell Tortoises (Snappers and Borers drop them too)"] = "{item:5795}：盐壳龟掉落，盐壳钳嘴龟和盐壳掘地龟也会掉落",
 	-- {npc:4078} Collin Mauren · {zone:1453} Stormwind
 	-- plural, as words: Saltstone Basilisks = {npc:4147} Saltstone Basilisk
 	["Crystalized Scale, from the Saltstone Basilisks: eight for {npc:4078} in {zone:1453}"] = "水晶鳞片，盐石蜥蜴掉落：为{zone:1453}的{npc:4078}收集八片",
@@ -182,7 +182,7 @@ return {
 	-- {area:3137} Talrendis Point
 	["Fly to {area:3137}"] = "飞往{area:3137}",
 	-- {area:3137} Talrendis Point · {area:392} Ratchet · {zone:1447} Azshara · {area:2358} Forest Song · {zone:1413} Barrens
-	["You have the {area:3137} flight path: fly straight north from {area:392} to {zone:1447}'s border, just east of {area:2358}, instead of walking through the {zone:1413}."] = "",
+	["You have the {area:3137} flight path: fly straight north from {area:392} to {zone:1447}'s border, just east of {area:2358}, instead of walking through the {zone:1413}."] = "已开通{area:3137}的飞行点。从{area:392}直接向北飞到{zone:1447}边界，就在{area:2358}东边，不用徒步穿过{zone:1413}。",
 
 	-- Step 32: To Ashenvale
 	-- {zone:1440} Ashenvale

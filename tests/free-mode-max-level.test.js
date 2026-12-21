@@ -164,3 +164,37 @@ emit({ money = by[7002], rep = by[7003], unknown = by[7001], gold = Polestar.Mon
 	assert.deepEqual(out.rep, { text: '+250 rep', tip: '+250 reputation with Argent Dawn' });
 	assert.deepEqual(out.unknown, { text: '\u2014', tip: 'Reward not known yet' });
 });
+
+test('secret UnitLevel values fall back safely in Free.Maxed and KindDungeon player fallback', () => {
+	const [out] = run(`
+local SECRET = {}
+local origSecret, origUnitLevel = issecretvalue, UnitLevel
+issecretvalue = function(v) return v == SECRET end
+UnitLevel = function(unit) return unit == "player" and SECRET or origUnitLevel(unit) end
+local okMaxed, maxed = pcall(F.Maxed)
+local okLabel, label = pcall(F.PickLabel, "xp")
+local origPlayerInfo = Polestar.Lookup.PlayerInfo
+Polestar.Lookup.PlayerInfo = nil
+Polestar.Dungeons = Polestar.Dungeons or {}
+Polestar.Dungeons.IsEnabled = function() return true end
+Polestar.Dungeons.Load = function() return true end
+Polestar.Dungeons.Get = function(k) return k == "wc" and { key = "wc", floor = 17 } or nil end
+local okReady, ready = pcall(E.KindModel, "ready", { guide = { dungeon = "wc" } })
+Polestar.Lookup.PlayerInfo = origPlayerInfo
+issecretvalue = origSecret
+UnitLevel = origUnitLevel
+emit({
+	okMaxed = okMaxed,
+	maxed = maxed,
+	okLabel = okLabel,
+	label = label,
+	okReady = okReady,
+	ready = ready,
+})`, { level: 60 });
+	assert.equal(out.okMaxed, true);
+	assert.equal(out.maxed, false);
+	assert.equal(out.okLabel, true);
+	assert.equal(out.label, 'Most XP a minute first');
+	assert.equal(out.okReady, true);
+	assert.deepEqual(out.ready, { level: 1, floor: 17 });
+});
