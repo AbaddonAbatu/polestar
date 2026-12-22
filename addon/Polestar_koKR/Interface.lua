@@ -7093,6 +7093,8 @@ L["Same zone only"] = "같은 지역만"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "선택한 파티 퀘스트 추천 포함"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "화살표가 ‘이곳에 온 김에’에서 선택한 파티 퀘스트를 가리키면 근처에 갔을 때 파티 찾기 창이 열리고 ‘파티 찾기’에 해당 퀘스트가 포함됩니다. 창을 열 때는 아무것도 전송하지 않습니다.\n\n추천 항목의 파티 버튼은 항상 해당 퀘스트만 검색합니다.\n\n기본값: 켜짐."
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex가 설치되지 않았습니다: 마을과 이동 거점만 표시합니다."

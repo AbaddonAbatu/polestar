@@ -1,8 +1,7 @@
 ---
 section: players
 ---
-- A While you're here suggestion whose quest needs a group (an elite, a
-  group quest, a dungeon) gets the group finder's button, as the step's own
-  rows have, and clicking the suggestion opens the finder near it as it does
-  for your current step (#6839). The Codex's group-elite, dungeon and raid
-  quests count too.
+- In Free mode and levelling guides, use the group button on a While you're
+  here suggestion to find players for that quest. If you have enabled
+  Open the finder near my quest, following the suggestion also opens the
+  finder nearby. Thanks to hgiacoman (#6839, #7090).

@@ -23,13 +23,9 @@ local opened = {}  -- step key -> true: already opened for that step
 -- The live step's quests worth a group, and a key naming that step.
 local function stepQuests()
 	local ids, out = ns.PolestarStepQuests and ns.PolestarStepQuests() or {}, {}
-	local seen = {}
 	for _, id in ipairs(ids) do
-		if ns.Quests.Kind(id) then out[#out + 1], seen[id] = id, true end
+		if ns.Quests.Kind(id) then out[#out + 1] = id end
 	end
-	-- A suggestion the player clicked whose quest wants a group (Step.lua): the arrow leads there.
-	local picked = ns.PickedSuggestionQuest and ns.PickedSuggestionQuest()
-	if picked and not seen[picked] then out[#out + 1] = picked end
 	return out, table.concat(out, ",")
 end
 
@@ -40,36 +36,44 @@ local function distance()
 	return ok and tonumber(d) or nil
 end
 
--- The finder's debug says, once each time it changes, why a clicked
--- suggestion's panel did not open (Step.lua's ns.pickedWhy, then this look's).
+-- Report a change once, only while debugging a clicked suggestion.
 local lastWhy
 local function why(text)
-	if text ~= lastWhy then
-		lastWhy = text
-		ns.Debug("Suggestion: %s", text)
-	end
+	if text and text ~= lastWhy then ns.Debug("Suggestion: %s", text) end
+	lastWhy = text
 	return false
 end
 
--- One look: opens the panel when it should; returns true when it did.
 function Nearby.Check()
-	if not ns.Get("enabled") then return why("the finder is off") end
-	if not ns.Get("openNear") then return why("Open the finder near my quest is off") end
-	if ns.P.Hidden and ns.P.Hidden() then return why("Polestar is hidden") end
-	if InCombatLockdown and InCombatLockdown() then return why("in combat") end
-	if (IsInInstance and IsInInstance()) or (ns.OnTaxi and ns.OnTaxi()) then return why("in an instance or on a taxi") end
-	if ns.UI.IsShown() or (ns.QuestUI and ns.QuestUI.IsShown()) then return why("the panel is already open") end
-	local quests, key = stepQuests()
-	local picked = ns.pickedWhy
-	if #quests == 0 then return why(picked or "no quest") end
-	-- With the step's quests already handled, still say why a clicked suggestion did not join them.
-	if opened[key] then return why("already opened for " .. key .. (picked and ("; the clicked suggestion: " .. picked) or "")) end
+	if not (ns.Get("enabled") and ns.Get("openNear")) then return false end
+	if ns.P.Hidden and ns.P.Hidden() then return false end
+	if (InCombatLockdown and InCombatLockdown()) or (IsInInstance and IsInInstance()) or (ns.OnTaxi and ns.OnTaxi()) then return false end
+	if ns.UI.IsShown() or (ns.QuestUI and ns.QuestUI.IsShown()) then return false end
+	local picked, view, reason = ns.PickedSuggestionQuest()
+	local key, first
+	if picked then
+		key = string.format("here:%d:%s:%s", picked, tostring(view.step), tostring(view.index))
+		first = picked
+	else
+		local quests, step = stepQuests()
+		if view then
+			if not ns.Get("debug") then return false end
+			return why((opened[step] and ("already opened for " .. step .. "; the clicked suggestion: ") or "") .. reason)
+		end
+		lastWhy = nil
+		key, first = step, quests[1]
+	end
+	if not first or opened[key] then return false end
 	local d = distance()
-	if not d then return why((picked or "") .. "; no distance from the arrow") end
-	if d > NEAR then return why(string.format("%s; %d yd from the arrow's target (opens within %d)", picked or "", d, NEAR)) end
-	opened[key] = true
+	if not (d and d <= NEAR) then
+		if picked and ns.Get("debug") then
+			return why(d and string.format("%d yd from the arrow's target (opens within %d)", d, NEAR) or "no distance from the arrow")
+		end
+		return false
+	end
+	opened[key], lastWhy = true, nil
 	ns.UI.Show()
-	ns.Debug(L["Near %s: the finder is open, Find a group is one click away."], ns.Quests.Title(quests[1]))
+	ns.Debug(L["Near %s: the finder is open, Find a group is one click away."], ns.Quests.Title(first))
 	return true
 end
 
@@ -90,7 +94,6 @@ function Nearby.Sync()
 	gen = gen + 1
 	if not on then return end
 	local mine = gen
-	ns.Debug("Suggestion: the nearby look runs")
 	local function tick()
 		if mine ~= gen then return end
 		pcall(Nearby.Check)

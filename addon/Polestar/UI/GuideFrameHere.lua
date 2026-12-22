@@ -221,7 +221,10 @@ ns.UI.GuideFrame.Part(function(GF)
 		if mini and GF.MiniHidden("here") or not ((list and list[1]) or nOff > 0) then
 			local was = here.psKey
 			here.psKey = nil
-			for _, r in ipairs(here.Rows) do r.psView, r.psOff = nil, nil end
+			for _, r in ipairs(here.Rows) do
+				r.psView, r.psOff = nil, nil
+				if r.psFinder then r.psFinder:Hide() end
+			end
 			if was and here:IsShown() and F:IsVisible() and not GF.catchingUp then
 				Anim.To(body, "offsetX", 0, -6, Anim.FAST, "out")
 				Anim.To(body, "alpha", body:GetAlpha(), 0, Anim.FAST, "out", function()
@@ -272,7 +275,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				r.psChip:Hide()
 			end
 			r.Dist:SetText(v.yards and ns.FormatDistance(v.yards, GF.HERE_DIST) or "")
-			GF.HereFinder(r, v)
+			GF.HereFinder(r, v, E)
 			r:Show()
 		end
 		for i = nOff + #list + 1, #here.Rows do
@@ -425,28 +428,13 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- A suggestion whose quest wants a group gets the group finder's button, as a step goal's row does
 	-- (GroupFinder.SuggestionWanted, #6839): one click opens the finder and searches that quest, wherever the
 	-- player is. Made the first time a row wants it.
-	function GF.HereFinder(r, v)
-		local G = ns.GroupFinder
-		local E = Engine()
-		local goal = E and E.WhileHereGoal and r.psAt and E.WhileHereGoal(r.psAt)
-		local want = G and G.SuggestionWanted and v and v.quest and G.SuggestionWanted(tonumber(v.quest), goal)
-		if not want then
-			if r.psFinder then r.psFinder:Hide() end
-			return
+	function GF.HereFinder(r, v, E)
+		local G, id = ns.GroupFinder, tonumber(v.quest)
+		if id and G and G.SuggestionWanted and G.SuggestionWanted(id, E.WhileHereGoal and E.WhileHereGoal(r.psAt), v) then
+			GF.FinderButton(r):Show()
+		elseif r.psFinder then
+			r.psFinder:Hide()
 		end
-		if not r.psFinder then
-			r.psFinder = W.IconButton(r, "icon-group", 20, nil, function()
-				local q = r.psView and tonumber(r.psView.quest)
-				if q and ns.GroupFinder then ns.GroupFinder.FindFor(q) end
-			end, 11)
-			r.psFinder.psOnEnter = function(b)
-				W.Tooltip(b, "ANCHOR_TOP", L["Find a group for this quest"], {
-					L["This quest needs a group. Opens the group finder and searches for players on it."],
-				})
-				GF.HoverIn()
-			end
-		end
-		r.psFinder:Show()
 	end
 
 	-- An off-route timer's row clicked (GF.FillHere): the arrow to its ender, or

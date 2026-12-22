@@ -1084,11 +1084,11 @@ GF.Part(function(GF)
 	-- The group finder's "players on this quest" (Quests/GroupFinder.lua, RowWanted): while it is loaded and on,
 	-- on an open kill, collect or complete goal of a quest; it opens its panel and searches. Made the first time a
 	-- row wants it: nothing of it is built while the finder is off.
-	local function finderButton(r)
+	function GF.FinderButton(r)
 		if r.psFinder then return r.psFinder end
 		r.psFinder = W.IconButton(r, "icon-group", 20, nil, function()
-			local G, goal = ns.GroupFinder, r.psGoal
-			if G and goal and goal.quest then G.FindFor(goal.quest) end
+			local G, goal = ns.GroupFinder, r.psGoal or r.psView
+			if G and goal and tonumber(goal.quest) then G.FindFor(tonumber(goal.quest)) end
 		end, 11)
 		r.psFinder.psOnEnter = function(b)
 			W.Tooltip(b, "ANCHOR_TOP", L["Find players on this quest"], { L["Opens the group finder and searches for players on this quest."] })
@@ -1303,7 +1303,7 @@ GF.Part(function(GF)
 		end
 		r.Alt:SetShown((alts or spots) and not done and not skipped and true or false)
 		if ns.GroupFinder ~= nil and ns.GroupFinder.RowWanted(goal) then
-			finderButton(r):Show()
+			GF.FinderButton(r):Show()
 		elseif r.psFinder then
 			r.psFinder:Hide()
 		end

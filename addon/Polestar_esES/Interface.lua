@@ -7093,6 +7093,8 @@ L["Same zone only"] = "Solo en la misma zona"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "Incluir las sugerencias de grupo que elija"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "Si la flecha señala una misión de grupo que has elegido en «Mientras estás aquí», el buscador se abre al acercarte y «Buscar grupo» incluye esa misión. Al abrir el panel no se envía nada.\n\nEl botón de grupo de la sugerencia siempre busca solo para esa misión.\n\nPor defecto: activado."
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex no está instalado: solo se muestran ciudades y núcleos de viaje."

@@ -132,7 +132,7 @@ return {
 			local E = Polestar.Engine
 			local step, aimed = ns.PolestarStepQuests, E.AimedWhileHere
 			ns.PolestarStepQuests = function() return {} end
-			E.AimedWhileHere = function() return { quest = 7 }, { party = { kind = "elite" } } end
+			E.AimedWhileHere = function() return { quest = 7 }, { group = { kind = "elite" } } end
 			ns.UI.Hide()
 			ns.Nearby.Reset()
 			ns.Nearby.Check()
