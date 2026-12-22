@@ -4494,6 +4494,8 @@ L["Boats"] = "Gemiler"
 L["Zeppelins"] = "Zeplinler"
 L["Trams & lifts"] = "Tramlar ve asansörler"
 L["Sparkle subtlety"] = "Işıltı sadeliği"
+L["Route markers"] = "Rota işaretleri"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Atlayışları, düşüşleri, asansörleri ve girişleri gösterir. Kırmızı çift ok düşme hasarına karşı uyarır. Kapalı alanlar içeri girene kadar soluk görünür."
 L["Danger lines"] = "Tehlike çizgileri"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "Dünya haritasında ve mini haritada, bir yürüyüşün çevresinden dolaştığı karşı taraf kasabasının içinden geçen düz yolu, ortasında bir çarpı olan kırmızı noktalı bir çizgi olarak çiz ve dünya haritasında adını yaz: \"Tehlike: Southshore\". Yalnızca gösterir: rota ve ok olduğu gibi kalır. Rota çizgileri gerekir."
 
