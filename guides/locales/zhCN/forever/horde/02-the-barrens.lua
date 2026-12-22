@@ -516,7 +516,6 @@ return {
 
 	-- Step 110: The Great Cat Spirit
 	-- {area:1638} Thunder Bluff · {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {spell:499} Cat Form · {spell:526} Cure Poison · {zone:1450} Moonglade · {npc:11798} Bunthen Plainswind · {area:392} Ratchet
-	-- was: ["Fly from the Crossroads to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and on to {area:392}."] = "从十字路口飞往{area:1638}，学习20级技能：{npc:3033}在{area:1639}。{spell:499}和{spell:526}随后在同一趟行程中于{zone:1450}学习，然后{npc:11798}会载你飞回这里，再飞往{area:392}。"
 	["Fly from the Crossroads to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and you fly on to {area:392}."] = "从十字路口飞到{area:1638}学习20级技能。{npc:3033}在{area:1639}。这一趟还要去{zone:1450}学习{spell:499}和{spell:526}，再让{npc:11798}把你送回这里，然后飞往{area:392}。",
 
 	-- Step 111: Moonglade
@@ -574,7 +573,6 @@ return {
 
 	-- Step 127: Ishamuhale
 	-- {area:392} Ratchet · {quest:882} Ishamuhale · {item:10338} Fresh Zhevra Carcass · {object:147538} Dead Tree (no name in this language: may be words)
-	-- was: ["Head east from the Crossroads toward {area:392}. {quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, lay it at the {object:147538} north-west of {area:392}, north of the road, and be ready when he arrives."] = "从十字路口向东前往{area:392}。大型赤鳞迅猛龙{quest:882}只会被刚杀死的猎物引来。击杀斑马拾取{item:10338}，放在{area:392}西北方、大路北侧的枯树旁，准备迎战。"
 	["Head west from {area:392} toward the Crossroads. {quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, lay it at the {object:147538} north-west of {area:392}, north of the road, and be ready when he arrives."] = "从{area:392}往西朝十字路口走。{quest:882}是一头大型赤鳞迅猛龙，只有新鲜的猎物才能引它出来。击杀斑马，拾取{item:10338}，把肉放在{area:392}西北方、道路北侧的{object:147538}旁，准备迎战。",
 	-- {item:10338} Fresh Zhevra Carcass
 	-- plural, as words: Zhevra Chargers = {npc:3426} Zhevra Charger
@@ -674,7 +672,6 @@ return {
 
 	-- Step 151: The Crossroads
 	-- {area:458} Gold Road · {npc:3448} Tonga Runetotem · {npc:3432} Mankrik · {npc:3429} Thork · {npc:3428} Korran
-	-- was: ["North up the {area:458} to the Crossroads: {npc:3448} at the south gate, {npc:3432} by the inn, {npc:3428} west of the north gate."] = "沿{area:458}向北到十字路口：{npc:3448}在南门，{npc:3432}在旅店旁，{npc:3428}在北门西边。"
 	["North up the {area:458} to the Crossroads: {npc:3448} at the south gate, {npc:3432} by the inn, {npc:3429} on the tower platform, {npc:3428} west of the north gate."] = "沿{area:458}向北到十字路口。{npc:3448}在南门，{npc:3432}在旅店旁，{npc:3429}在哨塔平台上，{npc:3428}在北门西边。",
 	-- {npc:3429} Thork · {area:1703} Mor'shan Rampart
 	["{npc:3429}, on the tower: Kadrak at the {area:1703}, next guide"] = "{npc:3429}，在哨塔上。下一份指南会带你去{area:1703}找卡德拉克",

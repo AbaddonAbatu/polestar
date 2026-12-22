@@ -383,16 +383,12 @@ function W.PlayerRow(parent)
 	return r
 end
 
-function W.PlayerName(r, e)
+-- Shows entry `e` on row `r`, with `info` as the second line.
+function W.FillRow(r, e, info)
 	r.entry = e
 	local lang = e.langTag and e.langTag ~= "?" and ("  " .. W.Dim() .. e.langTag .. "|r") or ""
 	local level = e.level and e.level > 0 and (W.Dim() .. e.level .. "|r") or ""
 	r.name:SetText(string.format("|c%s%s|r  %s%s", classColor(e.class), ns.ShortName(e.name), level, lang))
-end
-
--- Shows entry `e` on row `r`, with `info` as the second line.
-function W.FillRow(r, e, info)
-	W.PlayerName(r, e)
 	r.dist:SetText(stateText(e))
 	r.info:SetText(info)
 	local why = W.InviteBlocked(e)

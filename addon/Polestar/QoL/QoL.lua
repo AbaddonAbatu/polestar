@@ -642,9 +642,9 @@ end
 
 -- true / false, or nil when range does not apply (no target, no range, in combat).
 function Client.ItemInRange(itemID)
-	if not (C_Item and C_Item.IsItemInRange and UnitExists and UnitExists("target")) then return nil end
 	-- The client blocks addons' range checks in combat, on friendly targets too (#871, #1198).
 	if inLockdown() then return nil end
+	if not (C_Item and C_Item.IsItemInRange and UnitExists and readable(UnitExists("target"))) then return nil end
 	return readable(C_Item.IsItemInRange(itemID, "target"))
 end
 
@@ -653,9 +653,22 @@ function Client.ItemUsable(itemID)
 	return true
 end
 
+function Client.ItemSpellSupported()
+	return (C_Item and type(C_Item.GetItemSpell) == "function") or type(GetItemSpell) == "function"
+end
+
 function Client.ItemSpell(itemID)
 	if C_Item and C_Item.GetItemSpell then return C_Item.GetItemSpell(itemID) end
+	if GetItemSpell then return GetItemSpell(itemID) end
 	return nil
+end
+
+function Client.ItemInfoLoaded(itemID)
+	if not itemID then return false end
+	if C_Item and C_Item.IsItemDataCachedByID then return C_Item.IsItemDataCachedByID(itemID) == true end
+	if C_Item and C_Item.GetItemInfo then return C_Item.GetItemInfo(itemID) ~= nil end
+	if GetItemInfo then return GetItemInfo(itemID) ~= nil end
+	return false
 end
 
 function Client.ItemQuality(itemID)

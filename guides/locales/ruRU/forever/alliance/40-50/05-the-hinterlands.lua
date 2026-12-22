@@ -31,7 +31,7 @@ return {
 	["Witherbark villages: Troll Tribal Necklaces"] = "",
 	-- {area:352} Zun'watha · {npc:270772} Witch Doctor Ti'ik · {area:355} Altar of Zul
 	-- plural, as words: Troll Tribal Necklaces = {item:9259} Troll Tribal Necklace
-	["Finish five Troll Tribal Necklaces from the outer Witherbark trolls around {area:352} along this loop (well clear of {npc:270772} to the south and the elite {area:355} to the east)."] = "",
+	["Finish gathering Troll Tribal Necklaces from Witherbark trolls around {area:352}.\nCareful: watch for {npc:270772} to the south and the elites at the {area:355} to the east."] = "",
 
 	-- Step 6: Aerie Peak
 	-- {area:348} Aerie Peak · {quest:2989} The Altar of Zul
@@ -173,6 +173,10 @@ return {
 	-- {area:297} Jaguero Isle · {npc:2634} Princess Poobah · {npc:1559} King Mukla
 	["Swim east across the channel to {area:297} and hand the note to {npc:2634} (skip her follow-up for {npc:1559}, a level 51 elite)."] = "",
 
+	-- Step 30: Booty Bay
+	-- {npc:2487} Fleet Master Seahorn
+	["Turn in the charts and orders to {npc:2487}. To skip the three ships and their hand-in, right-click the follow-up quest in the guide and choose Skip this quest."] = "",
+
 	-- Step 32: The Bloodsail captains
 	["The Bloodsail captains"] = "Капитаны шайки Кровавого Паруса",
 	-- {area:35} Booty Bay · {npc:2550} Captain Stillwater · {npc:2548} Captain Keelhaul · {npc:2546} Fleet Master Firallon · {quest:624} Cortello's Riddle
@@ -180,22 +184,23 @@ return {
 	-- {quest:624} Cortello's Riddle
 	["{quest:624}, shared scroll on a lower deck of one of the three ships (optional)"] = "",
 
-	-- Step 34: Bloodsail Trunk
+	-- Step 33: Bloodsail Trunk
 	["Bloodsail Trunk"] = "",
 	-- {area:35} Booty Bay
 	["Just outside {area:35}'s tunnel along the cliff path, check the Bloodsail Trunk before heading up the coast to the naga."] = "",
 
-	-- Step 35: Naga Explorers
+	-- Step 34: Naga Explorers
 	-- plural, as words: Naga Explorers = {npc:1907} Naga Explorer
 	["Naga Explorers"] = "Наги-исследователи",
-	["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "Выйдите из города через туннель и езжайте на север вдоль побережья мимо лагеря Кровавого Паруса: дальше по пляжам бродят наги, с них падают тростники.",
+	-- plural, as words: Naga Explorers = {npc:1907} Naga Explorer · Akiris Reeds = {item:4029} Akiris Reed
+	["Follow the coast north past the Bloodsail camp. Kill Naga Explorers on the beaches for Akiris Reeds."] = "",
 
-	-- Step 36: Zanzil's village
+	-- Step 35: Zanzil's village
 	["Zanzil's village"] = "Деревня Занзила",
 	-- {npc:2537} Chucky "Ten Thumbs"
 	["Ride on north along the coast to Zanzil's village. Every Zanzil follower can drop the mixture; {npc:2537} walks the south of the camp."] = "Езжайте дальше на север вдоль побережья к деревне Занзила. Мешанина может выпасть с любого последователя Занзила; {npc:2537} ходит в южной части лагеря.",
 
-	-- Step 37: Maury "Club Foot" Wilkins and Jon-Jon
+	-- Step 36: Maury "Club Foot" Wilkins and Jon-Jon
 	-- {npc:2535} Maury "Club Foot" Wilkins
 	-- was: ["{npc:2535} and {npc:2536}"] = "{npc:2535} и {npc:2536}"
 	["{npc:2535} and Jon-Jon"] = "",
@@ -204,20 +209,20 @@ return {
 	-- {item:3925} Jon-Jon's Golden Spyglass · {npc:2536} Jon-Jon the Crow
 	["{item:3925}, from {npc:2536}"] = "",
 
-	-- Step 38: Gorilla hills
+	-- Step 37: Gorilla hills
 	["Gorilla hills"] = "Холмы горилл",
 	-- {area:35} Booty Bay · {npc:1449} Witch Doctor Unbagwa
 	-- plural, as words: Gorilla Fangs = {item:2799} Gorilla Fang · Elder Mistvale Gorillas = {npc:1557} Elder Mistvale Gorilla
 	["Ride back south-east to the Mistvale gorilla hills above {area:35}. {npc:1449} sits among the gorillas: take ten Gorilla Fangs from the Elder Mistvale Gorillas first."] = "Езжайте обратно на юго-восток к холмам горилл из Мглистой долины над местом {area:35}. {npc:1449} сидит среди горилл: сначала добудьте десять клыков гориллы со старых горилл из Мглистой долины.",
 
-	-- Step 39: Unbagwa's ritual
+	-- Step 38: Unbagwa's ritual
 	["Unbagwa's ritual"] = "Ритуал Унбагвы",
 	-- {npc:1514} Mokk the Savage
 	["Hand in the fangs and stay: three waves of gorillas come, {npc:1514} last.\nCareful: three waves of gorillas come one after another with little rest between, then {npc:1514}. Start at full health and mana, and stay near Unbagwa. Some classes find it hard alone: a friend makes it easy."] = "Сдайте клыки и оставайтесь на месте: придут три волны горилл, последним – {npc:1514}.\nОсторожно: три волны горилл идут одна за другой почти без передышки, затем {npc:1514}. Начинайте с полным здоровьем и маной и держитесь рядом с Унбагвой. Некоторым классам трудно в одиночку: с другом будет легко.",
 	-- {npc:1449} Witch Doctor Unbagwa · {area:1742} Spirit Den
 	["{npc:1449}, inside {area:1742}"] = "{npc:1449}, внутри: {area:1742}",
 
-	-- Step 41: Booty Bay
+	-- Step 40: Booty Bay
 	["Ride back down to town."] = "Езжайте обратно вниз, в город.",
 	-- {npc:2616} Privateer Groy
 	["for {npc:2616} in Theramore: keep it, the Un'Goro guide lands there"] = "для NPC {npc:2616} в Тераморе: сохраните, гайд по Ун'Горо начинается там",
@@ -225,15 +230,15 @@ return {
 	["{npc:2498}'s next Zanzil errand starts in {zone:1441}: skip it."] = "Следующее поручение {npc:2498} про Занзила начинается в зоне {zone:1441}: пропустите его.",
 	["MacKinley's next task sends you after elite ogres: skip it."] = "Следующее задание Маккинли отправляет вас к элитным ограм: пропустите его.",
 
-	-- Step 42: Fin Fizracket
+	-- Step 41: Fin Fizracket
 	-- {npc:2486} Fin Fizracket
 	["{npc:2486}, by the inn"] = "",
 
-	-- Step 44: Monogrammed Sash
+	-- Step 43: Monogrammed Sash
 	-- {quest:8552} The Monogrammed Sash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {quest:8552} needs a group of 2. Skip it if you are alone: the route has you grind the XP back."] = "",
 
-	-- Step 48: Negolash's bait
+	-- Step 47: Negolash's bait
 	-- {npc:1494} Negolash
 	["{npc:1494}'s bait"] = "",
 	-- {npc:1494} Negolash · {quest:619} Enticing Negolash · {area:35} Booty Bay · {item:4595} Junglevine Wine · {npc:2832} Nixxrax Fillamug
@@ -244,7 +249,7 @@ return {
 	-- {object:2289} Ruined Lifeboat · {npc:1494} Negolash
 	["{object:2289}: the food goes in, {npc:1494} comes"] = "",
 
-	-- Step 49: Facing Negolash
+	-- Step 48: Facing Negolash
 	-- {npc:1494} Negolash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:1494} (level 52 elite) needs a group of 2. Skip it if you are alone: the route has you grind the XP back."] = "",
 
@@ -259,6 +264,7 @@ return {
 	-- ["Hearth to {area:144}. The {zone:1427} guide starts at {area:1446}: from here, ride south into the {zone:1418}, west past the Horde town of {area:340} and up the trail into the gorge."] = "Используйте Камень возвращения: {area:144}. Гайд по зоне {zone:1427} начинается здесь: {area:1446}. Отсюда езжайте на юг в {zone:1418}, на запад мимо ордынского городка {area:340} и вверх по тропе в ущелье.",
 	-- ["Hearth to {area:348}."] = "Используйте Камень возвращения: {area:348}.",
 	-- ["Hearthstone on cooldown? Ride back north-west."] = "Камень возвращения на перезарядке? Езжайте обратно на северо-запад.",
+	-- ["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "Выйдите из города через туннель и езжайте на север вдоль побережья мимо лагеря Кровавого Паруса: дальше по пляжам бродят наги, с них падают тростники.",
 	-- ["On the way back to {area:348}: the lost gryphon eggs lie in the hills just east of the aviary."] = "По пути обратно к месту {area:348}: потерянные яйца грифона лежат в холмах чуть восточнее гнездовья.",
 	-- ["Portal to {zone:1438}"] = "Портал: {zone:1438}",
 	-- ["Ride back east to {area:1438} and fly to {area:144}."] = "Езжайте обратно на восток в {area:1438} и летите в {area:144}.",

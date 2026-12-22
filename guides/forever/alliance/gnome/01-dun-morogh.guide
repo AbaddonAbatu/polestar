@@ -411,7 +411,7 @@ step Misty Pine Refuge: kill these as you meet them
   collect 286359 quest 99162.2                -- Sunhammer's Rifle
   collect 286358 quest 99162.3                -- Coalbeard's Rifle
   collect 286360 quest 99162.1                -- Stoneanvil's Rifle
-  kill 276003 quest 99160 @56.37,44.73 live   -- Minor Ice Elemental, around the small lake
+  kill 276003 quest 99160   -- Minor Ice Elemental, around the small lake
 
 step Father Gavin
   label q99160

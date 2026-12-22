@@ -1,7 +1,6 @@
 -- Polestar Group Finder: the main panel.
 --
--- The panel: zone search first when the finder's channel is unavailable,
--- Find a group (and Stop during a search), Announce under it,
+-- The panel: Find a group (and Stop during a search), Announce under it,
 -- their waits draining their accent fill; Leave the group while in a party;
 -- the players found, each with Whisper and Invite (only ever on your
 -- click). The quest(s) on the current live step (or being searched) are named
@@ -76,13 +75,10 @@ local function layoutMain(on)
 	local y = 34
 	widgets.offText:SetShown(not on)
 	widgets.turnOn:SetShown(not on)
-	local unavailable = on and not ns.Channels.Best()
-	widgets.warn:SetShown(unavailable)
-	widgets.zone:SetShown(unavailable)
-	widgets.search:SetShown(on)
+	for _, w in ipairs({ widgets.search, widgets.stop, widgets.announce, widgets.leaveGroup, widgets.leaveQuiet, widgets.warn }) do w:SetShown(on) end
+	if not on then widgets.groupNote:Hide() widgets.fold:Hide() widgets.forQuest:Hide() end
 	if not on then
-		for _, w in ipairs({ widgets.stop, widgets.announce, widgets.leaveGroup, widgets.leaveQuiet,
-			widgets.groupNote, widgets.fold, widgets.forQuest, widgets.empty }) do w:Hide() end
+		widgets.empty:Hide()
 		for _, r in ipairs(rows) do r.entry = nil r:Hide() end
 		at(widgets.offText, y)
 		at(widgets.turnOn, y + 38)
@@ -95,32 +91,22 @@ local function layoutMain(on)
 	-- again), though it keeps telling the players who listed you what is
 	-- left of your quests until they are done.
 	local found = playersFound()
-	local selected = ns.Comm.Selected()
-	local stepQuests = selected and { { id = selected } } or ns.Quests.Relevant()
+	local stepQuests = ns.Quests.Relevant()
 	local cd = ns.Comm.SearchCooldown()
 	local asking = ns.Comm.Searching()
 	local onTaxi = ns.OnTaxi and ns.OnTaxi()
 	local active = asking or (ns.Session.Active() and #found > 0)
 	widgets.search:SetEnabled(not onTaxi and cd == 0 and not asking and #stepQuests > 0)
-	local label = (asking or cd > 0) and L["Searching…"] or (active and L["Search again"] or L["Find a group"])
-	widgets.search:SetText(unavailable and L["Retry quest search"] or label)
+	widgets.search:SetText((asking or cd > 0) and L["Searching…"] or (active and L["Search again"] or L["Find a group"]))
 	local inner = panel:GetWidth() - 2 * PAD
 	for _, w in ipairs({ widgets.announce, widgets.fold }) do w:SetWidth(inner) end
 	for _, fs in ipairs({ widgets.offText, widgets.warn, widgets.groupNote, widgets.empty }) do fs:SetWidth(inner - 4) end
-	-- Keep the regular search available to retry the channel on a click.
-	if unavailable then
-		at(widgets.warn, y, PAD + 2)
-		y = y + widgets.warn:GetStringHeight() + 6
-		widgets.zone:SetWidth(inner)
-		at(widgets.zone, y)
-		y = y + 28
-	end
 	widgets.search:SetWidth(inner - (active and 76 or 0))
 	at(widgets.search, y)
 	widgets.stop:SetShown(active)
 	y = y + 28
 	-- Name the quest(s) being searched, or the open quest(s) on the current live step.
-	local searched = active and (selected and stepQuests or ns.Session.List())
+	local searched = active and ns.Session.List()
 	local showLine = (searched and #searched > 0) or #stepQuests > 0
 	widgets.forQuest:SetShown(showLine)
 	if showLine then
@@ -128,7 +114,7 @@ local function layoutMain(on)
 		if searched and #searched > 0 then
 			widgets.forQuest:SetText(W.Dim() .. string.format(L["Searching for %s"], "|cffffd100" .. questNames(searched) .. "|r") .. "|r")
 		else
-			widgets.forQuest:SetText(W.Dim() .. string.format(selected and L["Selected quest: %s"] or L["Current step: %s"], "|cffffd100" .. questNames(stepQuests) .. "|r") .. "|r")
+			widgets.forQuest:SetText(W.Dim() .. string.format(L["Current step: %s"], "|cffffd100" .. questNames(stepQuests) .. "|r") .. "|r")
 		end
 		at(widgets.forQuest, y - 2, PAD + 2)
 		y = y + 18
@@ -151,6 +137,13 @@ local function layoutMain(on)
 		widgets.leaveGroup:SetWidth(inner - (speaks and 106 or 0))
 		at(widgets.leaveGroup, y)
 		y = y + 28
+	end
+	-- The channel, only when it is genuinely unavailable (not while idle in a capital/instance or joining).
+	local broken = ns.Channels.Broken and ns.Channels.Broken() or (ns.Channels.Best() == nil)
+	widgets.warn:SetShown(broken)
+	if broken then
+		at(widgets.warn, y + 2)
+		y = y + 20
 	end
 	-- In a group: a line says what you can do. Leader with room: the list
 	-- stays (invite more). Otherwise it folds to one button that opens it.
@@ -176,16 +169,15 @@ local function layoutMain(on)
 			return y + PAD - 2
 		end
 	end
-	local empty = #found == 0 and (not unavailable or not showLine)
-	widgets.empty:SetShown(empty)
-	if empty then
+	widgets.empty:SetShown(#found == 0)
+	if #found == 0 then
 		local recent = ns.Session.Active() or (ns.searchedAt and ns.Now() - ns.searchedAt < 300)
 		local searching = ns.Get("autoRetry") and L["Searching… asked again every 10 s until someone is found, for up to 5 minutes."] or L["Searching…"]
 		local emptyText
 		if active then
 			emptyText = (asking or cd > 0) and searching or L["No one found yet. Players who search for your current quest later show up here."]
 		elseif #stepQuests == 0 then
-			emptyText = L["No quest to group for on your current step. Right-click an open quest in your quest log to find a group for it."]
+			emptyText = L["No quest to group for on your current step."]
 		elseif recent then
 			emptyText = L["No one found yet. Players who search for your current quest later show up here."]
 		else
@@ -193,7 +185,7 @@ local function layoutMain(on)
 		end
 		widgets.empty:SetText(emptyText)
 		at(widgets.empty, y + 4, PAD + 2)
-		y = y + math.max(34, widgets.empty:GetStringHeight() + 8)
+		y = y + 34
 	end
 	y = W.LayoutRows(panel, rows, found, y + 2, playerInfo)
 	return y + PAD - 2
@@ -359,6 +351,7 @@ local function build()
 	widgets.grip = grip
 	widgets.title = W.Title(panel, L["Group Finder"])
 	W.CloseButton(panel)
+	-- The cog, left of the close button.
 	-- The cog, left of the close button: Polestar's own glyph button, no frame.
 	widgets.gear = ns.P.Widgets.IconButton(panel, "gear", 20, L["Quick settings"], UI.ToggleSettings, 13)
 	widgets.gear:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -34, -8)
@@ -367,7 +360,7 @@ local function build()
 	widgets.offText:SetWidth(WIDTH - 2 * PAD)
 	widgets.offText:SetText(W.Dim() .. L["The finder is off: it sends nothing and listens to nothing."] .. "|r")
 	widgets.turnOn = (W.Button(panel, L["Turn on"], 120, function() ns.SetEnabled(true) end))
-	widgets.search = (W.Button(panel, L["Find a group"], WIDTH - 2 * PAD, function() ns.Search(ns.Comm.Selected()) UI.Refresh() end))
+	widgets.search = (W.Button(panel, L["Find a group"], WIDTH - 2 * PAD, function() ns.Search() UI.Refresh() end))
 	-- While it asks again on its own, the fill drains to the next try.
 	W.Drain(widgets.search, function()
 		if ns.Comm.Searching() then return ns.Comm.RetryLeft() / ns.Comm.RETRY_EVERY end
@@ -386,7 +379,7 @@ local function build()
 	W.Tip(widgets.leaveQuiet, L["Leave"], L["Leaves the group without a word."])
 	widgets.warn = (text("small", GameFontHighlightSmall, "LEFT"))
 	widgets.warn:SetWidth(WIDTH - 2 * PAD)
-	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The %s channel is unavailable, so Polestar can't search by quest."]:format(ns.Channels.NAME) .. "|r")
+	widgets.warn:SetText(W.Hex("warning", "fffabf4d") .. L["The finder's channel is not working: type /polestar finder test to check it."] .. "|r")
 	widgets.forQuest = text("small", GameFontHighlightSmall, "LEFT")
 	widgets.forQuest:SetWordWrap(false)
 	widgets.groupNote = (text("small", GameFontHighlightSmall, "LEFT"))
@@ -398,14 +391,7 @@ local function build()
 
 	W.EverySecond(panel, UI.Refresh)
 	panel:SetScript("OnShow", function() UI.Place() UI.Refresh() end)
-	-- Hiding Polestar temporarily also fires OnHide on the open panel.
-	panel:SetScript("OnHide", function(self) if not self:IsShown() then ns.searchOnly = nil end end)
 	panel:Hide()
-	widgets.zone = ns.HereUI.Attach(panel, function(f)
-		return overlaps(f, panel) or (host and host:IsVisible() and overlaps(f, host))
-			or (LFGListFrame and LFGListFrame:IsVisible() and overlaps(f, LFGListFrame))
-			or (PolestarTargetButton and PolestarTargetButton:IsVisible() and overlaps(f, PolestarTargetButton))
-	end)
 	local T = W.Theme()
 	if T and T.OnChanged then pcall(T.OnChanged, UI.Refresh) end
 	UI.Dockable(panel)
@@ -414,6 +400,7 @@ end
 function UI.Show()
 	if ns.P.LiteMode and ns.P.LiteMode() then return end
 	if not panel then build() end
+	if ns.Get("enabled") and ns.Channels and ns.Channels.EnsureJoined then ns.Channels.EnsureJoined() end
 	UI.Place()
 	panel:Show()
 	panel:Raise()
@@ -447,7 +434,7 @@ ns.On("ENABLED", function(on)
 	if not on and ns.P.LiteMode and ns.P.LiteMode() then UI.Hide() end
 end)
 
-for _, msg in ipairs({ "PEERS", "CHANNELS", "SETTING", "ENABLED", "SELECTION", "SEARCHED", "SEARCH_RETRY", "SESSION", "ANNOUNCED" }) do
+for _, msg in ipairs({ "PEERS", "CHANNELS", "SETTING", "ENABLED", "SEARCHED", "SEARCH_RETRY", "SESSION", "ANNOUNCED" }) do
 	ns.On(msg, UI.Refresh)
 end
 

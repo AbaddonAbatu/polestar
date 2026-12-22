@@ -212,7 +212,7 @@ return {
 	["Crimson Whelps"] = "",
 	-- {npc:1244} Rethiel the Greenwarden · {quest:98283} Carnage · {area:1038} Dragonmaw Gates
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "",
+	["Hunt Crimson Whelps east of {npc:1244}.\nCareful: watch for elite Dragonmaw patrols to the south and east, {quest:98283} to the north and Ados at the {area:1038}."] = "",
 
 	-- Step 36: Dragonmaw Gates: kill these as you meet them
 	-- {area:1038} Dragonmaw Gates
