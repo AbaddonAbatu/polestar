@@ -32,25 +32,25 @@ local function setView(z, s, ps)
 	map.ScrollContainer.zoomPercent, map.ScrollContainer.currentScale, map.globalPinScale = z, s, ps
 	stub.runMapFrame(map, 0)
 end
--- What every pin shows: centre, size and mouse box in screen pixels, from the frame's own state.
+-- What every pin shows: centre, size and mouse box in canvas units, from the frame's own state.
 local function geometry()
 	local out = {}
 	for i, f in ipairs(P.GetWorldFrames("pins")) do
 		local s = f:GetScale()
 		local p = f.points[1]
-		local l, r = f:GetHitRectInsets()
-		out[i] = { n = #f.points, cx = p.x * s, cy = p.y * s, size = f.sizePx * s, hit = (f.sizePx + l + r) * s,
+		local l, r, t, b = f:GetHitRectInsets()
+		assert(l == r and r == t and t == b, "symmetric hit box")
+		out[i] = { n = #f.points, cx = p.x * s, cy = p.y * s, size = f:GetWidth() * s, hit = (f:GetWidth() - l - r) * s,
 			scale = s, x = f.data.x, y = f.data.y, foot = f.footPx, sizePx = f.sizePx, grow = f.grow }
 	end
 	return out
 end
 local function expected(g, z, s, ps)
-	local k = P.WorldScale({ footPx = g.foot, grow = g.grow }, z)
+	local k = math.min(0.7 + 0.2 * z, 28 * Polestar.Get("nav.worldIconSize") * g.grow / g.foot)
 	local sc = k * ps / s
-	local inset = (g.sizePx - math.max(20 / k, g.foot)) / 2
-	if inset > 0 then inset = 0 end
+	local hit = math.max(g.sizePx, g.foot, 20 / k)
 	return { scale = sc, cx = map.Child.width * g.x / 100, cy = -map.Child.height * g.y / 100,
-		size = g.sizePx * sc, hit = (g.sizePx + 2 * inset) * sc }
+		size = g.sizePx * sc, hit = hit * sc }
 end
 ${script}`,
 	}).emitted[0];
@@ -79,6 +79,25 @@ test('every pin keeps its centre, size and mouse box over many zoom positions', 
 	assert.ok(out.kinds >= 8, 'several distinct sizes, caps and focus');
 	assert.equal(out.checked, 90 * 61);
 	for (const k of ['cx', 'cy', 'size', 'hit', 'scale']) assert.ok(out.worst[k] < 1e-6, `${k} drifts by ${out.worst[k]}`);
+});
+
+test('direct canvas zoom and global pin scale changes each refresh the mouse box', () => {
+	const out = run(`
+		local sc = map.ScrollContainer
+		sc.GetScaleForMinZoom = function() return 1 end
+		sc.GetScaleForMaxZoom = function() return 3 end
+		map.Child:SetScale(2)
+		for _, ps in ipairs({ 1, 1.4, 0.8 }) do
+			setView(0, 1, ps) -- the scroll container still reports the old zoom
+			local pins = geometry()
+			assert(#pins == 90)
+			for _, g in ipairs(pins) do
+				local e = expected(g, 0.5, 2, ps)
+				assert(math.abs(g.hit - e.hit) < 1e-6 and math.abs(g.size - e.size) < 1e-6)
+			end
+		end
+		emit(#stub.mapWrites)`);
+	assert.equal(out, 0);
 });
 
 test('a changed icon size is read again at the next zoom frame', () => {

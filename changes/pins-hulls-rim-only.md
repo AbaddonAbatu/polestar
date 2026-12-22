@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- Performance: zooming the world map with area outlines on screen costs
-  much less. When only the outline width needs to change, each area keeps
-  its worked-out shape and recomputes just the edge; an unchanged area is
-  not drawn again. What you see is unchanged.
+- Zooming the world map takes less work when many pins or area outlines are
+  visible. Pins of the same size share their scaling calculations and areas
+  reuse their shape as the outline width changes. An area that shrinks to a
+  point no longer takes clicks elsewhere on the map (thanks Endecs, #6995).

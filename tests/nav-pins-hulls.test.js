@@ -64,7 +64,7 @@ local function snap()
 	for i, f in ipairs(P.GetWorldFrames("hulls")) do
 		local texs = {}
 		for k, t in ipairs(f.texs) do
-			texs[k] = { shown = t:IsShown(), off = t.vertexOffset, col = t.vertexColor }
+			texs[k] = { shown = t:IsShown(), off = { unpack(t.vertexOffset) }, col = t.vertexColor }
 		end
 		out[i] = { used = f.used, w = f.width, h = f.height, pts = f.points[1] and { f.points[1].x, f.points[1].y, f.scale },
 			level = f:GetFrameLevel(), rim = f.rim, texs = texs, outline = { unpack(f.outline) }, shown = f:IsShown() }
@@ -99,6 +99,9 @@ const SCENARIO = `
 	Polestar.Set("nav.areaAlpha", 0.5); step("area alpha")
 	Polestar.Set("nav.areaAlpha", 1); step("area alpha back")
 	hullAt(5)[3] = hullAt(5)[3] + 120; P.Restyle(); step("hull edited in place")
+	local saved = pinsA[5].hull
+	pinsA[5].hull = { 0, 0, 0, 0, 0, 0 }; P.Restyle(); step("collapsed")
+	pinsA[5].hull = saved; P.Restyle(); step("restored")
 	local b = layerA()
 	P.SetLayer("hull.b", b, {}); step("second layer")
 	P.SetLayerVisible("hull.a", false); step("first hidden")
@@ -131,7 +134,8 @@ test('hulls laid out step by step equal a from-scratch layout (rim within the to
 				assert.equal(a.texs[k].shown, b.texs[k].shown, `${at}: texture ${k} shown`);
 				assert.deepEqual(a.texs[k].col, b.texs[k].col, `${at}: texture ${k} colour`);
 				if (same) {
-					const x = a.texs[k].off || [], y = b.texs[k].off || [];
+					const x = a.texs[k].off, y = b.texs[k].off;
+					assert.equal(x.length, 8);
 					assert.equal(x.length, y.length);
 					for (let j = 0; j < x.length; j++) assert.ok(Math.abs(x[j] - y[j]) < 1e-9, `${at}: texture ${k} offset ${j}`);
 				}
@@ -144,14 +148,51 @@ test('hulls laid out step by step equal a from-scratch layout (rim within the to
 test('a zoom sweep sets no colours again and a same-size redraw lays nothing out again', () => {
 	const out = run(`
 		setView(0, 0.6); step("start")
+		local shows = 0
+		for _, f in ipairs(P.GetWorldFrames("hulls")) do
+			for _, t in ipairs(f.texs) do
+				local show = t.Show
+				t.Show = function(...) shows = shows + 1; return show(...) end
+			end
+		end
 		local c0, o0 = ncalls.color, ncalls.offset
 		for i = 1, 60 do setView(i / 60, 0.6 + 1.2 * i / 60) end
 		local zoomColor, zoomOffset = ncalls.color - c0, ncalls.offset - o0
 		P.Restyle(); step("rim as the zoom is now")
 		local o1 = ncalls.offset
 		P.Restyle(); step("same")
-		emit({ zoomColor = zoomColor, zoomOffset = zoomOffset, redrawOffset = ncalls.offset - o1 })`);
+		emit({ shows = shows, zoomColor = zoomColor, zoomOffset = zoomOffset, redrawOffset = ncalls.offset - o1 })`);
+	assert.equal(out.shows, 0, 'visible pieces stay shown across rim changes and redraws');
 	assert.equal(out.zoomColor, 0, 'colours stay while only the rim changes');
 	assert.ok(out.zoomOffset > 0, 'the rim is laid out again');
 	assert.equal(out.redrawOffset, 0, 'the same hulls at the same rim are not laid out again');
+});
+
+test('a reused hull frame takes clicks only inside the area it still draws', () => {
+	const out = run(`
+		local clicks = {}
+		local function pin(name, hull)
+			return { c = 0, wx = 0, wy = 0, areaOnly = true, hull = hull,
+				onClick = function() clicks[#clicks + 1] = name end }
+		end
+		local shape = { -100, -100, -100, 100, 100, 100, 100, -100 }
+		map.ScrollContainer.IsMouseOver = function() return true end
+		local function drawAndClick(p)
+			P.SetLayer("hull.a", { p }, {})
+			assert(#P.GetWorldFrames("hulls") == 1)
+			local c = map.Child
+			local s = c:GetEffectiveScale()
+			for _, x in ipairs({ 500, 800 }) do
+				stub.cursor = { (c:GetLeft() + x) * s, (c:GetTop() - 500) * s }
+				stub.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+				stub.fire("GLOBAL_MOUSE_UP", "LeftButton")
+			end
+		end
+		drawAndClick(pin("first", shape))
+		setView(1, 2)
+		drawAndClick(pin("replacement", shape))
+		drawAndClick(pin("collapsed", { 0, 0, 0, 0, 0, 0 }))
+		drawAndClick(pin("restored", shape))
+		emit(clicks)`);
+	assert.deepEqual(out, ['first', 'replacement', 'restored']);
 });

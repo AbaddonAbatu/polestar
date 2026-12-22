@@ -54,10 +54,9 @@
 --   Pins.FACE.cropX, .cropY           px a square minimap's shown part leaves off its sides and its top/bottom
 --   Pins.MinimapCover(above) -> frame  a frame on the face over the whole minimap, above levels over it
 --
--- Positions are converted to world yards once per SetLayer (Era-frame `f = "e"`
--- included), then to map percent of whatever map the world map shows, and
--- projected onto the minimap honouring its zoom, indoor scale, rotation and
--- shape. Frames are pooled on both surfaces.
+-- SetLayer works out world yards once per position (Era-frame `f = "e"`
+-- included). Each surface projects those yards onto its map, honouring the
+-- minimap's zoom, indoor scale, rotation and shape. Both surfaces pool frames.
 --
 -- Cost model: the minimap is only touched when something it depends on
 -- changed (position, facing on a rotating minimap, zoom, size, layers). A
@@ -839,8 +838,7 @@ local function hitInsetOf(sizePx, footPx, hit)
 	return inset
 end
 
-local function setHit(f, hit)
-	local inset = hitInsetOf(f.sizePx, f.footPx, hit)
+local function setHitInset(f, inset)
 	if inset ~= f.hitInset then
 		f.hitInset = inset
 		f:SetHitRectInsets(inset, inset, inset, inset)
@@ -909,7 +907,13 @@ end
 -- its centre), so moving that rectangle moves the whole hull.
 ---------------------------------------------------------------------------
 
-local hx, hy, inX, inY = {}, {}, {}, {} -- a polygon in local units (y up), and its inset
+-- Keep the cleaned points and outward edge normals together. World frames
+-- each keep one polygon. The minimap only needs scratch space during layout.
+local Hull = {}
+function Hull.new()
+	return { xs = {}, ys = {}, nx = {}, ny = {} }
+end
+local inX, inY = {}, {} -- inset scratch shared by both surfaces
 local HULL_EPSILON = 0.01                -- local units: closer points are one
 
 local function hullTexture(parent)
@@ -931,14 +935,11 @@ local function bend(t, hw, hh, ax, ay, bx, by, cx, cy, dx, dy)
 	t:SetVertexOffset(2, dx + hw, dy + hh) -- lower left
 end
 
-local nX, nY = {}, {} -- the polygon's outward edge normals
-
--- Clean the n points in hx/hy (local units around the rectangle's centre, y
--- up, convex, either winding): points closer than HULL_EPSILON are one, and
--- the polygon ends up clockwise. Fills nX/nY with the edges' outward normals.
--- Returns the point count, the rectangle's half extents and how far the
--- centre is from the nearest edge.
-local function hullPrep(n)
+-- Clean the convex polygon in local units (y up) in place, keeping one of
+-- any adjacent points closer than HULL_EPSILON. Store the clockwise points,
+-- normals, half extents and distance from the centre to the nearest edge.
+function Hull.prepare(c, n)
+	local hx, hy, nX, nY = c.xs, c.ys, c.nx, c.ny
 	local m = 0
 	for i = 1, n do
 		local x, y = hx[i], hy[i]
@@ -949,7 +950,11 @@ local function hullPrep(n)
 	end
 	if m > 1 and abs(hx[m] - hx[1]) <= HULL_EPSILON and abs(hy[m] - hy[1]) <= HULL_EPSILON then m = m - 1 end
 	n = m
-	if n < 3 then return n, 0, 0, 0 end
+	c.n = n
+	if n < 3 then
+		c.hw, c.hh = 0, 0
+		return
+	end
 	local area2, hw, hh, mx, my = 0, 0, 0, 0, 0
 	for i = 1, n do
 		local j = i % n + 1
@@ -975,60 +980,49 @@ local function hullPrep(n)
 		local d = (hx[i] - mx) * nx + (hy[i] - my) * ny
 		if d < inner then inner = d end
 	end
-	return n, hw, hh, inner
+	c.hw, c.hh, c.inner = hw, hh, inner
 end
 
--- Lay a cleaned clockwise polygon (n points in X/Y with their normals in
--- NX/NY, the rectangle's half extents hw, hh and the centre's distance inner
--- to the nearest edge, from hullPrep) on textures get(1), get(2), ...: the rim
--- `rim` units wide (at most 0.4 of the way to the centre), in r, g, b at
--- alpha a (colored: the pieces already have that colour). Returns the
--- textures used.
-local function hullFinish(X, Y, NX, NY, n, rim, inner, hw, hh, get, r, g, b, a, colored)
+-- Inset the prepared polygon and bend the textures to fit. When only the
+-- rim changes, reuse the visible pieces with their colours intact.
+function Hull.finish(c, rim, get, r, g, b, a, pieces)
+	local n, hw, hh, inner = c.n, c.hw, c.hh, c.inner
+	if n < 3 then return 0 end
+	local hx, hy, nX, nY = c.xs, c.ys, c.nx, c.ny
 	local w = rim
 	if w > inner * 0.4 then w = inner * 0.4 end
 	if w < 0 then w = 0 end
 	-- The inset: each point moved in along the bisector of its two edges'
 	-- normals, w from both edges.
-	local px, py = NX[n], NY[n]
+	local px, py = nX[n], nY[n]
 	for i = 1, n do
-		local nx, ny = NX[i], NY[i]
+		local nx, ny = nX[i], nY[i]
 		local k = w / (1 + px * nx + py * ny)
-		inX[i], inY[i] = X[i] - (px + nx) * k, Y[i] - (py + ny) * k
+		inX[i], inY[i] = hx[i] - (px + nx) * k, hy[i] - (py + ny) * k
 		px, py = nx, ny
 	end
 	local used = 0
 	for k = 2, n - 1, 2 do
 		local k2 = k + 2 > n and n or k + 2
 		used = used + 1
-		local t = get(used)
+		local t = pieces and pieces[used] or get(used)
 		bend(t, hw, hh, inX[1], inY[1], inX[k], inY[k], inX[k + 1], inY[k + 1], inX[k2], inY[k2])
-		if not colored then t:SetVertexColor(r, g, b, a * HULL_FILL) end
+		if not pieces then t:SetVertexColor(r, g, b, a * HULL_FILL) end
 	end
 	for i = 1, n do
 		local j = i % n + 1
 		used = used + 1
-		local t = get(used)
-		bend(t, hw, hh, X[i], Y[i], X[j], Y[j], inX[j], inY[j], inX[i], inY[i])
-		if not colored then t:SetVertexColor(r, g, b, a * HULL_RIM) end
+		local t = pieces and pieces[used] or get(used)
+		bend(t, hw, hh, hx[i], hy[i], hx[j], hy[j], inX[j], inY[j], inX[i], inY[i])
+		if not pieces then t:SetVertexColor(r, g, b, a * HULL_RIM) end
 	end
 	return used
 end
 
--- Lay out the n points in hx/hy (local units around the rectangle's centre,
--- y up, convex, either winding): see hullPrep and hullFinish. Leaves the
--- polygon clockwise in hx/hy. Returns the textures used, the rectangle's half
--- extents and the point count.
-local function layHull(n, rim, get, r, g, b, a)
-	local hw, hh, inner
-	n, hw, hh, inner = hullPrep(n)
-	if n < 3 then return 0, 0, 0, n end
-	return hullFinish(hx, hy, nX, nY, n, rim, inner, hw, hh, get, r, g, b, a, false), hw, hh, n
-end
-
--- Copy the polygon in hx/hy into out (diagnostics and tests).
-local function outline(out, n)
-	for i = 1, n do out[2 * i - 1], out[2 * i] = hx[i], hy[i] end
+-- Copy the prepared polygon into out (diagnostics and tests).
+function Hull.outline(c, out)
+	local n = c.n >= 3 and c.n or 0
+	for i = 1, n do out[2 * i - 1], out[2 * i] = c.xs[i], c.ys[i] end
 	for i = #out, 2 * n + 1, -1 do out[i] = nil end
 	return out
 end
@@ -1346,7 +1340,7 @@ do
 	-- the mouse taking it over the hit size at least.
 	local function placePin(f, v)
 		local k = Pins.WorldScale(f, v.zoom)
-		setHit(f, PIN_ZOOM.world.hit / k)
+		setHitInset(f, hitInsetOf(f.sizePx, f.footPx, PIN_ZOOM.world.hit / k))
 		local d = f.data
 		placeAt(f, d.x, d.y, v:PinScale(k, k))
 	end
@@ -1358,6 +1352,7 @@ do
 	world.shared = { n = 0, byFoot = {} }
 	local function placePins(list, n, v)
 		local sh = world.shared
+		-- A NaN from a layer cannot be a table key. Leave that pin ungrouped.
 		local byFoot = sh.byFoot
 		for i = 1, sh.n do
 			local foot = sh[i].foot
@@ -1385,11 +1380,7 @@ do
 					byFoot[foot] = g
 				end
 			end
-			local inset = g.inset
-			if inset ~= f.hitInset then
-				f.hitInset = inset
-				f:SetHitRectInsets(inset, inset, inset, inset)
-			end
+			setHitInset(f, g.inset)
 			local d = f.data
 			placeAt(f, d.x, d.y, g.scale)
 		end
@@ -1459,7 +1450,8 @@ do
 		for i = 1, wHulls.n or 0 do
 			local f = wHulls[i]
 			local d = f:IsShown() and f.data
-			if d and d.pin and d.pin.onClick and d.n and d.n >= 3 then
+			-- Duplicate points can collapse to fewer than three corners.
+			if d and d.pin and d.pin.onClick and f.used > 0 then
 				-- Inside a convex polygon: the point is on one side of every edge.
 				local side, inside = 0, true
 				for k = 1, d.n do
@@ -1583,59 +1575,34 @@ do
 		return HULL_RIM_WIDTH / (wView.scale or 1)
 	end
 
-	-- f.hc keeps what the frame was last laid out from: its points (kx, ky),
-	-- canvas size, place and colour, and the cleaned polygon with its normals.
-	-- The same hull at the same size, colour and rim is not laid out again,
-	-- and when only the rim changed, only the inset and the vertex offsets
-	-- are worked out. The
-	-- numbers are compared, so a hull changed in place is laid out again.
-	local function layoutHull(f)
-		local d, v = f.data, wView
-		local w, h = v.width, v.height
-		local xs, ys, x, y, nPts = d.xs, d.ys, d.x, d.y, d.n
+	-- hullOn checks the projected points and centre while updating the
+	-- click target. A resize also changes the polygon in canvas units.
+	local function layoutHull(f, same)
+		local d, c = f.data, f.hc
+		local w, h = wView.width, wView.height
 		local rim = rimWidth()
 		local r, g, b, a = Pins.AreaColor(d.pin, true)
-		local c = f.hc
-		if not c then
-			c = { kx = {}, ky = {}, px = {}, py = {}, qx = {}, qy = {} }
-			f.hc = c
-		end
-		local same = c.ok and c.nPts == nPts and c.w == w and c.h == h and c.x == x and c.y == y
-		if same then
-			local kx, ky = c.kx, c.ky
-			for i = 1, nPts do
-				if kx[i] ~= xs[i] or ky[i] ~= ys[i] then
-					same = false
-					break
-				end
+		same = same and c and c.w == w and c.h == h
+		local colored = same and c.r == r and c.g == g and c.b == b and c.a == a
+		if colored and rim == f.rim then return end
+		if not same then
+			if not c then
+				c = Hull.new()
+				f.hc = c
 			end
+			local xs, ys, x, y = d.xs, d.ys, d.x, d.y
+			local px, py = c.xs, c.ys
+			for i = 1, d.n do px[i], py[i] = (xs[i] - x) / 100 * w, (y - ys[i]) / 100 * h end
+			Hull.prepare(c, d.n)
+			c.w, c.h = w, h
+			f:SetSize(max(2 * c.hw, 1), max(2 * c.hh, 1))
+			Hull.outline(c, f.outline)
+			placeAt(f, x, y, 1)
 		end
-		if same then
-			local colored = c.r == r and c.g == g and c.b == b and c.a == a
-			if colored and rim == f.rim then return end
-			f.rim = rim
-			c.r, c.g, c.b, c.a = r, g, b, a
-			hullFinish(c.px, c.py, c.qx, c.qy, c.n, rim, c.inner, c.hw, c.hh, f.get, r, g, b, a, colored)
-			return
-		end
-		for i = 1, nPts do hx[i], hy[i] = (xs[i] - x) / 100 * w, (y - ys[i]) / 100 * h end
-		f.rim = rim
-		local n, hw, hh, inner = hullPrep(nPts)
-		local used = 0
-		c.ok = false
-		if n >= 3 then
-			local kx, ky, px, py, qx, qy = c.kx, c.ky, c.px, c.py, c.qx, c.qy
-			for i = 1, nPts do kx[i], ky[i] = xs[i], ys[i] end
-			for i = 1, n do px[i], py[i], qx[i], qy[i] = hx[i], hy[i], nX[i], nY[i] end
-			used = hullFinish(hx, hy, nX, nY, n, rim, inner, hw, hh, f.get, r, g, b, a, false)
-			c.ok, c.nPts, c.w, c.h, c.x, c.y = true, nPts, w, h, x, y
-			c.n, c.inner, c.hw, c.hh, c.r, c.g, c.b, c.a = n, inner, hw, hh, r, g, b, a
-		end
+		local used = Hull.finish(c, rim, f.get, r, g, b, a, colored and f.texs)
 		for k = used + 1, f.used do f.texs[k]:Hide() end
-		f.used = used
-		f:SetSize(max(2 * hw, 1), max(2 * hh, 1))
-		outline(f.outline, used > 0 and n or 0)
-		placeAt(f, x, y, 1)
+		f.used, f.rim = used, rim
+		c.r, c.g, c.b, c.a = r, g, b, a
 	end
 
 	-- Hide a kind's frames from index `from` on; they keep no pin.
@@ -1686,11 +1653,17 @@ do
 		local f = worldHull(count + 1)
 		local d = f.data
 		local xs, ys = d.xs, d.ys
-		for k = 1, n do xs[k], ys[k] = sx[k], sy[k] end
-		d.pin, d.layer, d.n = p, layer, n
-		d.x, d.y = (layer.wy[i] - wLeft) * wKx, (layer.wx[i] - wTop) * wKy
+		local x, y = (layer.wy[i] - wLeft) * wKx, (layer.wx[i] - wTop) * wKy
+		local same = d.n == n and d.x == x and d.y == y
+		for k = 1, n do
+			if xs[k] ~= sx[k] or ys[k] ~= sy[k] then
+				xs[k], ys[k] = sx[k], sy[k]
+				same = false
+			end
+		end
+		d.pin, d.layer, d.n, d.x, d.y = p, layer, n, x, y
 		f:SetFrameLevel(level)
-		layoutHull(f)
+		layoutHull(f, same)
 		f:Show()
 		return count + 1
 	end
@@ -2775,6 +2748,7 @@ local mmArea, mmMask, mmMaskSquare, mmMaskHalf
 local mmAreas, mmAreaCount = {}, 0
 -- Hulls: one record per hull drawn, { pin, texs, used, outline, ... }.
 local mmHulls, mmHullCount = {}, 0
+local mmPolygon = Hull.new()
 
 -- The mask follows the minimap's shape and size.
 local function shapeMask(square, half)
@@ -2880,17 +2854,18 @@ local function placeHull(count, p, layer, i, dn, dw)
 	if rec.pin ~= p or rec.version ~= layer.version or rec.radius ~= sRadius or rec.half ~= sHalf or rec.facing ~= facing then
 		local hull, cx, cy, n = p.hull, layer.wx[i], layer.wy[i], 0
 		local project = Pins.Project
+		local hx, hy = mmPolygon.xs, mmPolygon.ys
 		for k = 1, #hull - 1, 2 do
 			n = n + 1
 			hx[n], hy[n] = project(hull[k] - cx, hull[k + 1] - cy, sFacing, sRadius, sHalf, sRotate, sSquare, nil)
 		end
 		local r, g, b, a = Pins.AreaColor(p, true)
-		local used, hw, hh
-		used, hw, hh, n = layHull(n, HULL_RIM_WIDTH, rec.get, r, g, b, a)
+		Hull.prepare(mmPolygon, n)
+		local used = Hull.finish(mmPolygon, HULL_RIM_WIDTH, rec.get, r, g, b, a)
 		for k = used + 1, rec.used do rec.texs[k]:Hide() end
 		rec.used = used
-		if used > 0 then rec.texs[1]:SetSize(2 * hw, 2 * hh) end
-		outline(rec.outline, used > 0 and n or 0)
+		if used > 0 then rec.texs[1]:SetSize(2 * mmPolygon.hw, 2 * mmPolygon.hh) end
+		Hull.outline(mmPolygon, rec.outline)
 		rec.pin, rec.layer, rec.version, rec.radius, rec.half, rec.facing = p, layer, layer.version, sRadius, sHalf, facing
 	end
 	if rec.used > 0 then
@@ -2991,7 +2966,7 @@ local function drawMinimap()
 								end
 								f.pin, f.layer, f.version, f.zoomK, f.sizeK, f.size = p, layer, layer.version, sZoomK, sSizeK, size
 								applyLook(f, p, size)
-								setHit(f, PIN_ZOOM.minimap.hit)
+								setHitInset(f, hitInsetOf(f.sizePx, f.footPx, PIN_ZOOM.minimap.hit))
 								f:SetFrameLevel(base + max(0, tonumber(p.priority) or 0))
 								f:EnableMouse(p.tooltip ~= nil or p.onClick ~= nil or p.onMinimapClick ~= nil)
 								f:Show()
