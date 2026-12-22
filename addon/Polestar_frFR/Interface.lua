@@ -1290,6 +1290,11 @@ L["Show Polestar's memory before and after a full garbage collection"] = "Affich
 -- L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = ""
 -- L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = ""
 L["Free mode: Your quests"] = "Mode libre : Vos quêtes"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "Utilisation : /polestar toggle <option> ou /polestar set <option> [on/off]. Utilise la clé d’un interrupteur indiquée par /polestar report. Modification hors combat uniquement."
+L["No setting '%s'."] = "L’option « %s » n’existe pas."
+L["%s is not a switch: set it in the settings window."] = "« %s » n’est pas un interrupteur. Modifie cette option dans les paramètres."
+L["<setting> Switch a setting on or off by key outside combat."] = "<option> Active ou désactive une option avec sa clé hors combat."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<option> [on/off] Affiche l’état d’un interrupteur ou modifie-le hors combat."
 
 -- Theme/Theme.lua
 L["Dusk"] = "Crépuscule"

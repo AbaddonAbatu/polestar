@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const USAGE = 'Usage: /polestar toggle <setting>, or /polestar set <setting> on or off. A switch, by the key /polestar report lists among the settings you changed.';
+const USAGE = 'Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat.';
 const KEY = 'behavior.autoAccept'; // a switch Core registers, on by default
 
 // Core on the stub world. `said`: what the commands printed, in order; `value`: the switch's value; `stored`:
@@ -63,7 +63,7 @@ test('a key that is no setting, or not a switch, is refused with a line and noth
 		Polestar.RunCommand("set behavior.routeChoice off")
 		Polestar.RunCommand("toggle behavior")
 		Polestar.RunCommand("toggle ui")
-		local stored = (PolestarCharDB.settings or {}).no == nil and "none" or "a table"
+		local stored = Polestar.DB().settings.no == nil and "none" or "a table"
 		-- A value under a key Polestar never registered is not a setting either.
 		Polestar.Set("no.junk", true)
 		Polestar.RunCommand("toggle no.junk")
@@ -85,9 +85,111 @@ test('a word that is not on or off, or no setting at all, prints the usage and c
 	const [out] = run(`
 		Polestar.RunCommand("toggle")
 		Polestar.RunCommand("set ${KEY} maybe")
+		Polestar.RunCommand("set ${KEY} 1")
+		Polestar.RunCommand("set ${KEY} false")
 		Polestar.RunCommand("set ${KEY} off now")
 		Polestar.RunCommand("toggle ${KEY} please")
 		emit({ said = said, value = Polestar.Get("${KEY}") })`);
-	assert.deepEqual(out.said, [USAGE, USAGE, USAGE, USAGE]);
+	assert.deepEqual(out.said, Array(6).fill(USAGE));
 	assert.equal(out.value, true);
+});
+
+test('only canonical keys reach the saved settings and their listeners', () => {
+	const [out] = run(`
+		local changes = {}
+		Polestar.On("SETTING_CHANGED", function(path) changes[#changes + 1] = path end)
+		for _, path in ipairs({ ".${KEY}", "behavior..autoAccept", "${KEY}.", ".", "${KEY}|r" }) do
+			Polestar.RunCommand("toggle " .. path)
+			Polestar.RunCommand("set " .. path .. " off")
+		end
+		emit({ changes = #changes, unchanged = Polestar.GetStored("${KEY}") == nil, replies = #said })`);
+	assert.deepEqual(out, { changes: 0, unchanged: true, replies: 10 });
+});
+
+test('saved values and layout overrides cannot turn other settings into switches', () => {
+	const [out] = run(`
+		Polestar.RegisterDefaults("test", { scale = 1, check = true, layered = false, nested = { flag = false } })
+		Polestar.Set("behavior.routeChoice", true)
+		Polestar.Set("test.scale", false)
+		Polestar.Set("test.check", "on")
+		Polestar.Set("test.nested", "bad")
+		Polestar.SetLayoutDefaults({ ["test.unknown"] = true, ["test.scale"] = true, ["test.layered"] = 1 })
+		local changes = 0
+		Polestar.On("SETTING_CHANGED", function() changes = changes + 1 end)
+		for _, path in ipairs({ "behavior.routeChoice", "test.scale", "test.check", "test.layered", "test.unknown", "test.nested.flag" }) do
+			Polestar.RunCommand("toggle " .. path)
+			Polestar.RunCommand("set " .. path .. " on")
+		end
+		emit({ changes = changes, replies = #said, parent = Polestar.GetStored("test.nested") })`);
+	assert.deepEqual(out, { changes: 0, replies: 12, parent: 'bad' });
+});
+
+test('combat permits a query but neither command writes or queues a change', () => {
+	const [out] = run(`
+		local changes = 0
+		Polestar.On("SETTING_CHANGED", function() changes = changes + 1 end)
+		InCombatLockdown = function() return true end
+		Polestar.RunCommand("toggle ${KEY}")
+		Polestar.RunCommand("set ${KEY} off")
+		Polestar.RunCommand("set ${KEY}")
+		InCombatLockdown = function() return false end
+		stub.fire("PLAYER_REGEN_ENABLED")
+		emit({ changes = changes, said = said, value = Polestar.Get("${KEY}") })`);
+	assert.equal(out.changes, 0);
+	assert.equal(out.value, true);
+	assert.match(out.said[0], /combat/i);
+	assert.match(out.said[1], /combat/i);
+	assert.equal(out.said[2], `${KEY}: on`);
+});
+
+test('nested switches respect layout defaults and report each change once', () => {
+	const [out] = run(`
+		Polestar.RegisterDefaults("test", { nested = { flag = false } })
+		local key = "test.nested.flag"
+		Polestar.SetLayoutDefaults({ [key] = true })
+		local changes = {}
+		Polestar.On("SETTING_CHANGED", function(path, value) changes[#changes + 1] = path .. "=" .. tostring(value) end)
+		SlashCmdList.POLESTAR("set " .. key .. " OFF")
+		SlashCmdList.POLESTAR("set " .. key .. " off")
+		SlashCmdList.POLESTAR("set " .. key)
+		SlashCmdList.POLESTAR("toggle " .. key)
+		emit({ changes = changes, reset = Polestar.GetStored(key) == nil })`);
+	assert.deepEqual(out, { changes: ['test.nested.flag=false', 'test.nested.flag=true'], reset: true });
+});
+
+test('only switches accept changes, including when colours, positions, sizes and lists default to false', () => {
+	const [out] = runAddon({
+		stubs: ['stub_ui.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.xml',
+			'Gear/Gear.xml', 'Maps/Maps.xml', 'QoL/QoL.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml', 'Rares/Rares.xml'] }],
+		script: `uistub.install()
+			stub.login()
+			Polestar.UI.LoadOptions()
+			local switches = {}
+			local paths = { "groupFinder.panelWidth", "guideWindow.tipPadding", "maps.timerPos", "ui.optionsSize",
+				"rares.ignored", "toasts.transport.point", "toasts.headsup.pos" }
+			for _, c in ipairs(Polestar.UI.Options.AllControls()) do
+				if c.key and c.kind == "toggle" and type(Polestar.GetBaseDefault(c.key)) == "boolean" then
+					switches[#switches + 1] = c.key
+				elseif c.key and Polestar.GetBaseDefault(c.key) == false then
+					paths[#paths + 1] = c.key
+				end
+			end
+			local writes = {}
+			Polestar.Set = function(path) writes[#writes + 1] = path end
+			for _, path in ipairs(paths) do
+				Polestar.RunCommand("toggle " .. path)
+				Polestar.RunCommand("set " .. path .. " on")
+			end
+			local refused = table.concat(writes, ", ")
+			for _, path in ipairs(switches) do
+				writes = {}
+				Polestar.RunCommand("toggle " .. path)
+				assert(#writes == 1 and writes[1] == path, path)
+			end
+			emit({ count = #paths, switches = #switches, writes = refused })`,
+	}).emitted;
+	assert.ok(out.count > 30);
+	assert.ok(out.switches > 200);
+	assert.equal(out.writes, '');
 });

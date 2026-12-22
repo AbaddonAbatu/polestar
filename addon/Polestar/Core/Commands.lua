@@ -100,41 +100,58 @@ ns.RegisterCommand("options", function(rest) ns.Fire("SHOW_OPTIONS", rest ~= "" 
 -- A question in the player's own words: the settings open with it in their
 -- search box and its dropdown on the settings it finds (/ps ask too).
 ns.RegisterCommand("ask", function(rest) ns.Fire("SHOW_OPTIONS", nil, rest or "") end, L["Find a setting by asking, such as: how do I hide the arrow?"])
--- `/polestar toggle <setting>` and `/polestar set <setting> on|off`: any
--- switch of Polestar's, by its key, for a macro or a key bind. Switches only:
--- a slider's range and a choice's values are the settings window's to check.
--- The keys are those the report lists among the settings you changed
--- (UI/Report.lua). Quiet: they set, and say what they did.
-local ON = { on = true, ["true"] = true, ["1"] = true, yes = true }
-local OFF = { off = true, ["false"] = true, ["0"] = true, no = true }
-local SET_USAGE = L["Usage: /polestar toggle <setting>, or /polestar set <setting> on or off. A switch, by the key /polestar report lists among the settings you changed."]
-local function isSwitch(key)
-	return type(ns.Get(key)) == "boolean" and ns.GetDefault(key) ~= nil
+-- Only switches, by the key in /polestar report. The settings window is
+-- loaded on demand, so a macro must work without its controls in memory.
+local SET_USAGE = L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."]
+
+-- Some settings use false for an unset colour, position, size or list.
+local function unsetValue(key)
+	if key:find("Color$") or key:find("Pos$") or key:find("Point$") or key:find("^ui%.colors%.") then return true end
+	if key:find("^toasts%.") or key:find("^trackers%.") then
+		local leaf = key:match("[^.]+$")
+		return leaf == "bg" or leaf == "border" or leaf == "pos" or leaf == "point"
+	end
+	if key:find("^guideWindow%.") then
+		return key == "guideWindow.bgOpacity" or key == "guideWindow.tipPadding" or key:find("Space$") or key:find("RowHeight$")
+	end
+	return key == "ui.accent" or key == "ui.optionsSize" or key == "nav.pinBacking"
+		or key == "groupFinder.panelWidth" or key == "rares.ignored"
 end
-local function saySwitch(key)
+
+local function isSwitch(key, base)
+	if type(base) ~= "boolean" or (not base and unsetValue(key)) or type(ns.GetDefault(key)) ~= "boolean" then return false end
+	-- Set would replace a malformed parent with a table. Leave it alone.
+	local parent = key:match("^(.+)%.[^.]+$")
+	while parent do
+		local stored = ns.GetStored(parent)
+		if stored ~= nil and type(stored) ~= "table" then return false end
+		parent = parent:match("^(.+)%.[^.]+$")
+	end
+	return type(ns.Get(key)) == "boolean"
+end
+
+local function switchCommand(rest, toggle)
+	local key, value = rest:match("^([%w_.%-]+)%s*(%S*)$")
+	-- The settings reader skips empty path components. Never write an
+	-- alias that the listeners for the real key would miss.
+	if not key or key:find("^%.") or key:find("%.$") or key:find("..", 1, true) then return ns.Print(SET_USAGE) end
+	value = value:lower()
+	if value ~= "" and (toggle or (value ~= "on" and value ~= "off")) then return ns.Print(SET_USAGE) end
+	local base = ns.GetBaseDefault(key)
+	if base == nil then return ns.Print((L["No setting '%s'."]):format(key)) end
+	if not isSwitch(key, base) then return ns.Print((L["%s is not a switch: set it in the settings window."]):format(key)) end
+	local on = value == "on"
+	if toggle then on = not ns.Get(key) end
+	if (toggle or value ~= "") and on ~= ns.Get(key) then
+		-- A listener may need to change a protected button or binding.
+		if InCombatLockdown and InCombatLockdown() then return ns.Print(SET_USAGE) end
+		ns.Set(key, on)
+	end
 	ns.Print((L["%s: %s"]):format(key, ns.Get(key) and L["on"] or L["off"]))
 end
-local function refuse(key)
-	if ns.GetDefault(key) == nil then ns.Print((L["No setting '%s'."]):format(key))
-	else ns.Print((L["%s is not a switch: set it in the settings window."]):format(key)) end
-end
-ns.RegisterCommand("toggle", function(rest)
-	local key = (rest or ""):match("^%s*([%w_%.%-]+)%s*$")
-	if not key then return ns.Print(SET_USAGE) end
-	if not isSwitch(key) then return refuse(key) end
-	ns.Set(key, not ns.Get(key))
-	saySwitch(key)
-end, L["Switch a setting off or on by its key (a macro, a key bind)"], true)
-ns.RegisterCommand("set", function(rest)
-	local key, value = (rest or ""):match("^%s*([%w_%.%-]+)%s*(%S*)%s*$")
-	if not key then return ns.Print(SET_USAGE) end
-	if not isSwitch(key) then return refuse(key) end
-	if value == "" then return saySwitch(key) end
-	value = value:lower()
-	if not (ON[value] or OFF[value]) then return ns.Print(SET_USAGE) end
-	ns.Set(key, ON[value] and true or false)
-	saySwitch(key)
-end, L["Set a switch on or off by its key; with no value, say how it is"], true)
+
+ns.RegisterCommand("toggle", function(rest) switchCommand(rest, true) end, L["<setting> Switch a setting on or off by key outside combat."], true)
+ns.RegisterCommand("set", function(rest) switchCommand(rest, false) end, L["<setting> [on/off] Show a switch or change it outside combat."], true)
 ns.RegisterCommand("debug", function()
 	ns.debug = not ns.debug
 	ns.Print(L["Debug output"], ns.debug and L["on"] or L["off"])
