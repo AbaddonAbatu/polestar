@@ -100,3 +100,46 @@ emit(r)`, true);
 	assert.ok(out.laid >= 1, 'the panel lays out');
 	assert.ok(out.hooked >= 1, 'and the hook hears of it');
 });
+
+test('compact mode uses the measured width and keeps the fold live', () => {
+	const out = run(`
+Polestar.Set("ui.minimal", false)
+Polestar.Set("ui.compact", true)
+stub.advance(1)
+GF.Layout()
+local same = moved(35)
+here.psFolded = true
+local folded = moved(30)
+local hidden = not row:IsShown()
+here.psFolded = nil
+local opened = moved(25)
+emit({ same = same, folded = folded, hidden = hidden, opened = opened, shown = row:IsShown() })`);
+	assert.equal(out.same, 0);
+	assert.ok(out.folded > 0 && out.hidden);
+	assert.ok(out.opened > 0 && out.shown);
+});
+
+test('a change to the close button width leaves the same space as a full layout', () => {
+	const out = run(`
+row.Close:SetWidth(row.Close:GetWidth() + 8)
+moved(35)
+local before = shape()
+GF.LayoutHere(GF.here.Body:GetWidth())
+emit({ before = before, full = shape() })`);
+	assert.deepEqual(out.before, out.full);
+});
+
+test('a pill hook still dresses the panel on every super compact move', () => {
+	const out = run(`
+Polestar.Set("ui.minimal", true)
+local calls = 0
+assert(T.RegisterSkin("pills", { base = "polestar", api = 2, name = "Pills", addon = "Polestar_Test", hooks = {
+	guidePill = function(f) if f == here then calls = calls + 1 end end } }))
+Polestar.Set("ui.skin", "pills")
+stub.advance(1)
+GF.Layout()
+calls = 0
+local count = moved(35)
+emit({ count = count, calls = calls })`);
+	assert.ok(out.count > 0 && out.calls > 0, JSON.stringify(out));
+});
