@@ -10571,7 +10571,11 @@ is picked up or handed in inside at someone the data has not placed (Alcaz
 Prison's prisoner and Kor'kron, whom players' recordings meet only as a window
 inside): the page's giver or ender is then an unnamed point inside, which the
 card names "inside the dungeon", and a start inside makes the quest one
-picked up inside. A row's `exclude: true` takes off the page a quest a rule
+picked up inside. A row's `viaEntrance: true` marks work in the tunnels
+before the instance portal (#5721). The pick-up guide uses the dungeon's
+entrance as a waypoint before consecutive marked objectives, leaving the
+actual run step at the end. When starting indoors closer to the target
+than the entrance is, it omits that waypoint. A row's `exclude: true` takes off the page a quest a rule
 put there wrongly (A Taste of Home and two more Dalaran city quests, filed
 under the city's area, which the client puts on the City of Dalaran
 dungeon's map). Each quest has giver and ender and their positions, its objective
