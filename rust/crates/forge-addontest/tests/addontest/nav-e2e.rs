@@ -587,7 +587,7 @@ fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coo
 
 // The Jasperlode Mine's lower mouth in Polestar_Nav's Chokepoints.lua (a doorway: its indoor floor with outdoor
 // ground at its height beside it): the walk from Goldshire into the mine (the Kobold Geomancer chain's last stop,
-// Era 61.13,49.28) is split there (a named cave step), the walk to the mouth first, then the mine itself (Ruling 26
+// Era 61.13,49.28) is split there (a named mine step), the walk to the mouth first, then the mine itself (Ruling 26
 // of pathing v2: the format 2 path passes within the mouth's radius). This was the Fargodeep Mine's walk until maps
 // format 3: its "mouth" at -9842.4,135.3 lay 30 yd inside the mine on its bottom floor (Bernice's Necklace's chain
 // starts there, indoors, and gives no mouth since 8006432ed), and the guide's 39.5,82.4 (no height) now ends at the
@@ -675,7 +675,7 @@ fn b_e_f_the_arrow_aims_along_the_engine_path_ahead_of_the_player_the_route_line
 	assert!(f(&aim["off"]) < 2.0, "and on the path, a road's zigzag smoothed ({:.2} yd off)", f(&aim["off"]));
 	assert!(f(&path["endGap"]) < 10.0, "the path ends {:.1} yd from the target", f(&path["endGap"]));
 	// The walk is split at the mine's mouth: the first piece ends there.
-	assert_eq!(first["step"], "cave");
+	assert_eq!(first["step"], "mine");
 	assert_eq!(first["choke"], "Jasperlode Mine");
 	assert!(f(&first["mouth"]) <= MINE_MOUTH[2], "the first piece ends {:.1} yd from the mine's mouth", f(&first["mouth"]));
 	// The arrow's walk is the engine's path straightened once (Follow.Smooth): never longer, and what it measures and
@@ -1345,7 +1345,7 @@ fn k1_a_walk_into_a_cave_is_split_at_its_mouth_from_polestar_navs_chokepoints_lu
 		emit({ legs = list, caves = caves, points = finds[#finds] and finds[#finds].points and #finds[#finds].points })"#,
 		false,
 	);
-	assert!(f(&out["caves"]) > 50.0, "Chokepoints.lua loads with Polestar_Nav ({} caves on map 0)", out["caves"]);
+	assert_eq!(f(&out["caves"]), 29.0, "map 0 counts only caves after separating mines, crypts and other entrances");
 	let legs = out["legs"].as_array().unwrap();
 	let cave = legs.iter().find(|l| l["step"] == "cave").unwrap_or_else(|| panic!("a cave step: {}", out["legs"]));
 	assert_eq!(cave["choke"], "The Grizzled Den");
