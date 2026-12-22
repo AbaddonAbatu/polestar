@@ -1182,3 +1182,35 @@ test('Undercity Reputation collects Samuel\'s Remains before sending the player 
 	assert.ok(grave > gather, 'Marla\'s Grave comes in a later step after collecting Samuel\'s Remains');
 	assert.ok(ast.steps[grave].goals.some((goal) => goal.verb === 'use' && goal.item === 16333 && goal.quest === 6395));
 });
+
+// Found while fixing #4863: Exorcising Terrordale's censer point was the game map's numbers (14.5,25.5, among the
+// Terrordale Haunting Spirits) typed with no frame, so the guide read it in the Era frame, 77 yd from the nearest green
+// patch. It is now read as live, and the guide walks there from Stormwind: a step to Terrordale's western edge, where
+// the ride from the river arrives (the fly to Chillwind Camp before it is only for a character who knows that flight path).
+test("forever/collectibles/mounts/alliance/paladin-charger.guide: Exorcising Terrordale's censer point is among the Terrordale Haunting Spirits, with a way there (#4863's sweep)", { skip }, () => {
+	const { makeProjector, dist } = require('../tools/lib/route/geo');
+	const data = refData();
+	const list = goals('forever/collectibles/mounts/alliance/paladin-charger.guide');
+	const censer = list[at(list, 'use 18752 (Exorcism Censer)', (g) => g.t === 'use' && g.item === 18752)];
+	const { point } = makeProjector(data.mapFrames);
+	// A compiled goal's point is in the Era frame with `f: "e"` (typed in the guide), else in the live frame.
+	const where = (g) => point(g.map, g.x, g.y, g.f === 'e' ? null : 'l');
+	const way = list.find(({ goal, s }) => goal.t === 'goto' && s === censer.s - 1);
+	assert.ok(way && way.goal.map === 1423, 'the step before walks into the Eastern Plaguelands');
+	const patches = data.objects[179747].spawns[censer.goal.map];
+	const yd = Math.min(...patches.pts.map(([x, y]) => dist(where(censer.goal), point(censer.goal.map, x, y, patches.f === 'e' ? null : 'l'))));
+	assert.ok(yd <= 15, `within 15 yd of a Terrordale Haunting Spirit (${yd.toFixed(0)} yd)`);
+	const fly = list.find(({ goal, s }) => goal.t === 'fly' && s === censer.s - 2);
+	assert.ok(fly && fly.step.when.some((p) => p.k === 'taxi' && !p.neg), 'the flight to Chillwind Camp only with its flight path');
+});
+
+test('The Forsaken Charger censer also points to a green patch in Terrordale (#4907)', { skip }, () => {
+	const { makeProjector, dist } = require('../tools/lib/route/geo');
+	const data = refData();
+	const list = goals('forever/collectibles/mounts/horde/paladin-charger.guide');
+	const { goal } = list[at(list, 'Exorcism Censer', (g) => g.t === 'use' && g.item === 18752)];
+	const { point } = makeProjector(data.mapFrames);
+	const target = point(goal.map, goal.x, goal.y, goal.f === 'e' ? null : 'l');
+	const patches = data.objects[179747].spawns[goal.map];
+	assert.ok(patches.pts.some(([x, y]) => dist(target, point(goal.map, x, y, patches.f === 'e' ? null : 'l')) <= 15));
+});

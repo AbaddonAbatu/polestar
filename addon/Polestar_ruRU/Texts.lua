@@ -4232,6 +4232,7 @@ t.guides["forever/collectibles/mounts/alliance/paladin-charger"] = (function() r
 		["Back to Lord Grayson"] = "Обратно к лорду Грейсону",
 		["Enriched Manna Biscuits"] = "Витаминизированное печенье из манны",
 		["Enriched Manna Biscuits: {npc:10857}, {area:3197}"] = "Витаминизированное печенье из манны: {npc:10857}, {area:3197}",
+		["Fly to {area:3197}"] = "Летите сюда: {area:3197}",
 		["Paladin Charger"] = "Скакун паладина",
 		["Terrordale Spirits x25"] = "Духи долины Ужаса x25",
 		["Two diamonds"] = "Два алмаза",
@@ -4245,6 +4246,7 @@ t.guides["forever/collectibles/mounts/alliance/paladin-charger"] = (function() r
 		["{npc:6171}, Cathedral of Light"] = "{npc:6171}, Собор Света",
 		["{npc:928}: the {item:18753}"] = "{npc:928}: {item:18753}",
 		["{object:2160} quartermasters sell Enriched Manna Biscuits, five for 60 silver, once the {object:92525} is Friendly with you: {npc:10857} at {area:3197} or {npc:11536} at {area:2268}. Scourgestones and the Plaguelands quests raise the standing."] = "Интенданты ({object:2160}) продают обогащенное манное печенье по пять штук за 60 серебра, когда ваше отношение с фракцией {object:92525} – дружелюбие: {npc:10857} ({area:3197}) или {npc:11536} ({area:2268}). Репутацию повышают камни Плети и задания Чумных земель.",
+		["{zone:1453} flight master"] = "Распорядитель полетов: {zone:1453}",
 } end)()
 t.guides["forever/collectibles/mounts/alliance/paladin-warhorse"] = (function() return {
 		["Paladin Warhorse"] = "Боевой конь паладина",

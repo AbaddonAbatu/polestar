@@ -4175,6 +4175,7 @@ t.guides["forever/collectibles/mounts/alliance/paladin-charger"] = (function() r
 		["Back to Lord Grayson"] = "그레이슨 경에게 돌아가기",
 		["Enriched Manna Biscuits"] = "맛 좋은 만나빵",
 		["Enriched Manna Biscuits: {npc:10857}, {area:3197}"] = "맛 좋은 만나빵: {npc:10857}, {area:3197}",
+		["Fly to {area:3197}"] = "{area:3197}(으)로 비행",
 		["Paladin Charger"] = "성기사 군마",
 		["Terrordale Spirits x25"] = "Terrordale Spirit x25",
 		["Two diamonds"] = "다이아몬드 두 개",
@@ -4188,6 +4189,7 @@ t.guides["forever/collectibles/mounts/alliance/paladin-charger"] = (function() r
 		["{npc:6171}, Cathedral of Light"] = "{npc:6171}, 빛의 대성당",
 		["{npc:928}: the {item:18753}"] = "{npc:928}: {item:18753}",
 		["{object:2160} quartermasters sell Enriched Manna Biscuits, five for 60 silver, once the {object:92525} is Friendly with you: {npc:10857} at {area:3197} or {npc:11536} at {area:2268}. Scourgestones and the Plaguelands quests raise the standing."] = "{object:92525} 평판이 우호적이 되면 {object:2160} 병참장교가 맛 좋은 만나빵을 5개에 60실버로 팝니다. {area:3197}의 {npc:10857} 또는 {area:2268}의 {npc:11536}. 스컬지석과 역병지대 퀘스트로 평판이 오릅니다.",
+		["{zone:1453} flight master"] = "{zone:1453} 비행 조련사",
 } end)()
 t.guides["forever/collectibles/mounts/alliance/paladin-warhorse"] = (function() return {
 		["At 40 {npc:6179}, upstairs in the {object:32386}, sends you to {npc:6171} in {zone:1453} ({npc:5149} downstairs gives the same errand; take one). Take the {area:2257} to {zone:1453}."] = "40레벨에 {object:32386} 위층의 {npc:6179}이(가) {zone:1453}의 {npc:6171}에게 보냅니다(아래층 {npc:5149}도 같은 심부름을 주니 하나만 받으세요). {area:2257}을(를) 타고 {zone:1453}으로 가세요.",
