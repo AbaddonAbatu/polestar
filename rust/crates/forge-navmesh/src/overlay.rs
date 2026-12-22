@@ -519,6 +519,10 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 						// 4. Base class precedence matching Costs.lua.
 						let base = if p.area == wrng_area::WASSER {
 							attr::WATER
+						} else if p.area == wrng_area::RUTSCH && is_city && !is_indoor {
+							// Mark outdoor capital slopes for pruning. The terrain
+							// between stacked streets is not a ramp between them.
+							attr::CITY
 						} else if matches!(p.area, wrng_area::HANG | wrng_area::RUTSCH) {
 							attr::STEEP
 						} else if is_city_wmo {
@@ -545,12 +549,9 @@ pub fn apply_overlays(mesh: &mut WrngContinent, inputs: &OverlayInputs) -> Resul
 							} else {
 								for (qi, &(qz, x0, x1, y0, y1)) in poly_bounds.iter().enumerate() {
 									if qi != pi
-										&& qz > c[2] + 2.5
-										&& c[0] >= x0 - 0.1
-										&& c[0] <= x1 + 0.1
-										&& c[1] >= y0 - 0.1
-										&& c[1] <= y1 + 0.1
-										&& point_in_poly_2d(t, orig_wx, orig_wy, qi, c[0], c[1])
+										&& qz > c[2] + 2.5 && c[0] >= x0 - 0.1
+										&& c[0] <= x1 + 0.1 && c[1] >= y0 - 0.1
+										&& c[1] <= y1 + 0.1 && point_in_poly_2d(t, orig_wx, orig_wy, qi, c[0], c[1])
 									{
 										covered = true;
 										break;
