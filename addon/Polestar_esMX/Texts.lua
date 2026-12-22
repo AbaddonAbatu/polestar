@@ -160,7 +160,6 @@ t.guides["forever/50-60/mount-hyjal"] = (function() return {
 		["Still under 58 after the second pass through {area:16868}? Abandon {quest:92592}: the route doesn't come back for it."] = "¿Sigues por debajo del nivel 58 después de la segunda pasada por {area:16868}? Abandona {quest:92592}: la ruta no vuelve por ella.",
 		["The Ashen Acolytes hold the camp at the north of the scar. Not every Acolyte carries notes: keep killing them after the twelve kills until you have all twelve notes.\nCareful: Awakened Fel Ash Slimes (58, elite) ooze about the scar: pull the Acolytes away from them."] = "Los Ashen Acolytes ocupan el campamento al norte de la cicatriz. No todos llevan notas: sigue matándolos después de las doce muertes hasta tener las doce notas.\nCuidado: los Awakened Fel Ash Slimes (58, élite) se arrastran por la cicatriz: aleja a los acólitos de ellos.",
 		["The Ashen camp"] = "El campamento Ashen",
-		["The Ashen workstations"] = "Las estaciones de trabajo Ashen",
 		["The Blackthorne camps"] = "Los campamentos Puanegra",
 		["The Crow is just south of the pristine crystal."] = "El cuervo está justo al sur del cristal inmaculado.",
 		["The Deadwood camps"] = "Los campamentos Muertobosque",

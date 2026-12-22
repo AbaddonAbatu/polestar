@@ -164,7 +164,6 @@ t.guides["forever/50-60/mount-hyjal"] = (function() return {
 		["Still under 58 after the second pass through {area:16868}? Abandon {quest:92592}: the route doesn't come back for it."] = "{area:16868}'ten ikinci kez geçtikten sonra hâlâ 58. seviyenin altında mısın? {quest:92592} görevini iptal et: rota onun için geri dönmüyor.",
 		["The Ashen Acolytes hold the camp at the north of the scar. Not every Acolyte carries notes: keep killing them after the twelve kills until you have all twelve notes.\nCareful: Awakened Fel Ash Slimes (58, elite) ooze about the scar: pull the Acolytes away from them."] = "Yarığın kuzeyindeki kampı Ashen Acolytes tutar. Her Acolyte not taşımaz: on iki öldürmeyi tamamladıktan sonra da on iki notun hepsini toplayana kadar onları öldürmeye devam et.\nDikkat: yarıkta Awakened Fel Ash Slimes (58, elit) sürünerek dolaşır: Acolytes'ı onlardan uzağa çek.",
 		["The Ashen camp"] = "Ashen kampı",
-		["The Ashen workstations"] = "Ashen çalışma tezgâhları",
 		["The Blackthorne camps"] = "Blackthorne kampları",
 		["The Crow is just south of the pristine crystal."] = "Crow, kusursuz kristalin hemen güneyinde.",
 		["The Deadwood camps"] = "Deadwood kampları",

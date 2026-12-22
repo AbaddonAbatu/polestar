@@ -164,7 +164,6 @@ t.guides["forever/50-60/mount-hyjal"] = (function() return {
 		["Still under 58 after the second pass through {area:16868}? Abandon {quest:92592}: the route doesn't come back for it."] = "Nach dem zweiten Durchgang durch {area:16868} immer noch unter 58? Gib {quest:92592} auf: Die Route kommt nicht mehr für ihn zurück.",
 		["The Ashen Acolytes hold the camp at the north of the scar. Not every Acolyte carries notes: keep killing them after the twelve kills until you have all twelve notes.\nCareful: Awakened Fel Ash Slimes (58, elite) ooze about the scar: pull the Acolytes away from them."] = "Die Aschenakolythen halten das Camp im Norden der Narbe. Nicht jeder Akolyth trägt Notizen: Töte nach den zwölf Löschungen weiter welche, bis du alle zwölf Notizen hast.\nVorsicht: Erwachte Teufelsaschschleime (58, Elite) schleimen durch die Narbe: Zieh die Akolythten von ihnen weg.",
 		["The Ashen camp"] = "Das Aschcamp",
-		["The Ashen workstations"] = "Die Aschwerkstationen",
 		["The Blackthorne camps"] = "Die Blackthorne-Lager",
 		["The Crow is just south of the pristine crystal."] = "Der Rabe liegt knapp südlich des unberührten Kristalls.",
 		["The Deadwood camps"] = "Die Deadwood-Lager",

@@ -140,7 +140,6 @@ t.guides["forever/50-60/mount-hyjal"] = (function() return {
 		["Still under 58 after the second pass through {area:16868}? Abandon {quest:92592}: the route doesn't come back for it."] = "Encore en dessous de 58 après le deuxième passage par {area:16868} ? Abandonnez {quest:92592} : l'itinéraire n'y revient pas.",
 		["The Ashen Acolytes hold the camp at the north of the scar. Not every Acolyte carries notes: keep killing them after the twelve kills until you have all twelve notes.\nCareful: Awakened Fel Ash Slimes (58, elite) ooze about the scar: pull the Acolytes away from them."] = "Les Acolytes cendrés Cendrés tiennent le camp au nord de la balafre. Chaque acôtrel ne porte pas de notes : continuez à les tuer après les douze premières jusqu'à ce que vous ayez les douze notes.\nAttention : les Limons de cendre vil éveillés (58, élite) suintent sur la balafre : éloignez les acôtres d'eux.",
 		["The Ashen camp"] = "Le camp des Cendrés",
-		["The Ashen workstations"] = "Les postes de travail cendrés",
 		["The Blackthorne camps"] = "Les camps de Blackthorne",
 		["The Crow is just south of the pristine crystal."] = "Le Corbeau est juste au sud du cristal intact.",
 		["The Deadwood camps"] = "Les camps Deadwood",

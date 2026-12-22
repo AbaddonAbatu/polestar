@@ -140,7 +140,6 @@ t.guides["forever/50-60/mount-hyjal"] = (function() return {
 		["Still under 58 after the second pass through {area:16868}? Abandon {quest:92592}: the route doesn't come back for it."] = "¿Sigues por debajo de 58 después del segundo paso por {area:16868}? Abandona {quest:92592}: la ruta no vuelve para él.",
 		["The Ashen Acolytes hold the camp at the north of the scar. Not every Acolyte carries notes: keep killing them after the twelve kills until you have all twelve notes.\nCareful: Awakened Fel Ash Slimes (58, elite) ooze about the scar: pull the Acolytes away from them."] = "Los Acólitos Cenicientos controlan el campamento del norte de la cicatriz. No todos los acólitos llevan notas: sigue matándolos después de las doce bajas hasta que tengas las doce notas.\nCuidado: los Limos de ceniza vil despertados (58, élite) brotan por la cicatriz: atrae a los acólitos lejos de ellos.",
 		["The Ashen camp"] = "El campamento de los Cenicientos",
-		["The Ashen workstations"] = "Las estaciones de trabajo cenicientas",
 		["The Blackthorne camps"] = "Los campamentos de Blackthorne",
 		["The Crow is just south of the pristine crystal."] = "El Cuervo está justo al sur del cristal prístino.",
 		["The Deadwood camps"] = "Los campamentos Deadwood",
