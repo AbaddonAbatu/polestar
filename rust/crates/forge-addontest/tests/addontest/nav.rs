@@ -3182,3 +3182,52 @@ fn hide_only_the_number_of_an_upcoming_pin_near_the_target_4282() {
 	assert_eq!(out["unknownHeight"], false, "use the map distance when only one height is known");
 	assert_eq!(out["restored"], false, "the layer redraws when the guide's nearby waypoint returns");
 }
+
+#[test]
+fn a_grouped_pin_keeps_its_tooltip_and_regains_its_number_on_both_maps_4282() {
+	let out = run(r#"
+		local m, x, y = nav.mapPoint(40, 0)
+		local views = {}
+		for i = 2, 3 do
+			views[i] = { title = "S" .. i, status = "upcoming", goals = { { map = m, x = x, y = y, status = "pending" } } }
+		end
+		Polestar.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 3 end, GetStepView = function(i) return views[i] end }
+		Polestar.Set("nav.upcomingPins", true)
+		N.SetTarget(m, x, y, "Target")
+		nav.showWorldMap(m)
+		local function snap()
+			stub.advance(0.3)
+			stub.runMapFrame(WorldMapFrame, 0)
+			local w
+			for _, f in ipairs(Pins.GetWorldFrames()) do
+				if f.data.layer.name == "nav.upcoming" then w = f end
+			end
+			local mm = Pins.GetMinimapFrames("nav.upcoming")[1]
+			return { w.text:IsShown() and w.text:GetText() or false, mm.text:IsShown() and mm.text:GetText() or false,
+				w.fill:IsShown(), mm.fill:IsShown(), w.data.pin.tooltip, mm.pin.tooltip }
+		end
+		local before = snap()
+		Polestar.Set("nav.hideTargetOverlapNumber", true)
+		local hidden = snap()
+		local scroll = WorldMapFrame.ScrollContainer
+		scroll.currentScale, scroll.zoomPercent, stub.minimapZoom = 4, 1, 5
+		local zoomed = snap()
+		N.ClearTarget()
+		local clear = snap()
+		Polestar.Set("nav.stepNumbers", false)
+		snap()
+		local builds, build = 0, N.upcoming.Build
+		N.upcoming.Build = function() builds = builds + 1; return build() end
+		N.SetTarget(m, x, y, "Target")
+		local off = snap()
+		emit({ before = before, hidden = hidden, zoomed = zoomed, clear = clear, off = off, builds = builds })"#);
+	let tip = "Step 2: S2\nStep 3: S3";
+	let shown = json!(["2+", "2+", true, true, tip, tip]);
+	let plain = json!([false, false, true, true, tip, tip]);
+	assert_eq!(out["before"], shown);
+	assert_eq!(out["hidden"], plain);
+	assert_eq!(out["zoomed"], plain);
+	assert_eq!(out["clear"], shown);
+	assert_eq!(out["off"], plain);
+	assert_eq!(out["builds"], 0, "a moving target needs no new step views with numbers off");
+}

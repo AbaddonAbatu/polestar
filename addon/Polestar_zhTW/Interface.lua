@@ -5405,6 +5405,8 @@ L["Quest colours"] = "任務顏色"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "依任務日誌順序分配給任務的顏色：即骷髏的顏色。第一個任務保留骷髏本身的顏色。"
 L["Mob colours"] = "怪物顏色"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "用於區分同一任務中不同怪物的圓環顏色。只有一種怪物的任務沒有圓環。"
+L["Hide number near the target"] = "隱藏目標附近的編號"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "當步驟標記與箭頭指向的目標位於同一張地圖的同一樓層且相距很近時，隱藏步驟編號。標記和提示資訊仍會保留。"
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "主題"

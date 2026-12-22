@@ -404,7 +404,7 @@ fn in_the_window_the_numbered_pins_switch_heads_its_section_and_extras_and_cogs_
 		r.numbersOff = { Polestar.Get("nav.stepNumbers"), W.Enabled(m["nav.stepNumberSize"]), W.Enabled(m["nav.stepNumbers"]) }
 		m["nav.stepNumbers"]:Click("RightButton")
 		r.numbersReset = Polestar.Get("nav.stepNumbers")
-		r.cogs = { cog(m["nav.stepNumberSize"], "nav.stepNumberOutline"), cog(m["nav.stepPinSize"], "nav.stepRingColor"),
+		r.cogs = { cog(m["nav.stepNumberSize"], "nav.stepNumberOutline", "nav.hideTargetOverlapNumber"), cog(m["nav.stepPinSize"], "nav.stepRingColor"),
 			cog(m["nav.targetGlow"], "nav.targetPulse", "nav.pulseSeconds") }
 		-- The own colour swatch waits for "Own colour".
 		r.ownBefore = W.Enabled(m["nav.stepColor"])
