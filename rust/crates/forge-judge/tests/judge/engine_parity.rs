@@ -501,3 +501,16 @@ fn a_vendor_beside_other_work_never_holds_the_step() {
 	)];
 	assert_eq!(played(&guides, "WARRIOR"), ["t/v 1:1 accept", "t/v 1:2 accept", "t/v 2:1 turnin", "t/v 3:1 vendor", "t/v 4:2 turnin"]);
 }
+
+#[test]
+fn currency_and_rank_unlock_a_purchase_and_ownership_finishes_the_linked_goal() {
+	let guide = compiled(
+		r#"{ "id": "t/pvp", "steps": [
+			{ "when": [{ "k": "currency", "currency": 1792, "op": "<", "n": 1 }], "goals": [{ "t": "task" }] },
+			{ "goals": [{ "t": "currency", "currency": 1792, "amount": 500 }, { "t": "pvprank", "pvpRank": 2 }] },
+			{ "when": [{ "k": "currency", "currency": 1792, "op": ">=", "n": 500 }, { "k": "pvprank", "op": ">=", "n": 2 }], "goals": [{ "t": "buy", "item": 123, "count": 1 }] },
+			{ "goals": [{ "t": "currency", "currency": 1792, "amount": 800, "forItem": 123 }, { "t": "task" }] }
+		] }"#,
+	);
+	assert_eq!(played(&[guide], "WARRIOR"), ["t/pvp 2:1 currency", "t/pvp 2:2 pvprank", "t/pvp 3:1 buy", "t/pvp 4:2 task"]);
+}

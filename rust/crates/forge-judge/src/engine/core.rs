@@ -340,7 +340,7 @@ pub(crate) fn is_bag_count(goal: &Goal) -> bool {
 }
 
 fn latchable(goal: &Goal) -> bool {
-	matches!(goal.t, T::Goto | T::Explore | T::Die | T::Sethome | T::Hearth | T::Fly | T::Getfp | T::Enter | T::Buy | T::Money | T::Destroy)
+	matches!(goal.t, T::Goto | T::Explore | T::Die | T::Sethome | T::Hearth | T::Fly | T::Getfp | T::Enter | T::Buy | T::Money | T::Currency | T::PvpRank | T::Destroy)
 		|| (goal.t == T::Collect && goal.quest.is_none())
 		|| (goal.t == T::Craft && craft_mode(goal) == 1)
 		|| (goal.t == T::Train && goal.class)
@@ -595,6 +595,8 @@ impl<'a> Sim<'a> {
 				return cmp(p.op.as_deref(), level, n);
 			}
 			"money" => return cmp(p.op.as_deref(), self.w.money, p.n.unwrap_or(0.0)),
+			"currency" => return p.currency.and_then(|id| self.w.currencies.get(&id)).is_some_and(|&n| cmp(p.op.as_deref(), n, p.n.unwrap_or(0.0))),
+			"pvprank" => return cmp(p.op.as_deref(), self.w.pvp_rank, p.n.unwrap_or(0.0)),
 			"onquest" => p.q.iter().any(|&q| self.w.on_quest(q)),
 			"complete" => q0.is_some_and(|q| self.w.ready(q)),
 			"turnedin" => q0.is_some_and(|q| self.quest_done(q)),
@@ -1211,6 +1213,12 @@ impl<'a> Sim<'a> {
 			T::Abandon => Done::of(!self.w.on_quest(q.unwrap_or(0))),
 			T::Destroy => Done::of(goal.item.map_or(0.0, |i| self.w.item_count(i)) == 0.0),
 			T::Money => Done::of(self.w.money >= goal.money.unwrap_or(0.0)),
+			T::Currency if goal.for_item.is_some_and(|id| self.w.item_count(id) > 0.0) => Done::yes(),
+			T::Currency | T::PvpRank => {
+				let (cur, max) = if goal.t == T::Currency { (goal.currency.and_then(|id| self.w.currencies.get(&id).copied()), goal.amount) } else { (Some(self.w.pvp_rank), goal.pvp_rank) };
+				let (Some(cur), Some(max)) = (cur, max) else { return Done::no() };
+				Done { done: cur >= max, cur: Some(cur.min(max)), max: Some(max) }
+			}
 			T::Sethome => {
 				let Some(loc) = &goal.location else { return Done::no() };
 				let want = self.find_inn(goal.npc, Some(loc));
@@ -1643,7 +1651,8 @@ impl<'a> Sim<'a> {
 		for g in 1..=self.gd().step(s).goals.len() {
 			let goal = self.gd().goal(s, g);
 			let t = goal.t;
-			if ((is_bag_count(goal) && (live || t != T::Abandon)) || (live && matches!(t, T::Fly | T::Hearth | T::Enter)))
+			let purchased = t == T::Currency && goal.for_item.is_some_and(|id| self.w.item_count(id) > 0.0);
+			if ((is_bag_count(goal) && (live || t != T::Abandon)) || (live && (matches!(t, T::Fly | T::Hearth | T::Enter) || purchased)))
 				&& self.goal_applies(s, g)
 				&& !self.checked(s, g)
 				&& self.goal_done(s, g).done
