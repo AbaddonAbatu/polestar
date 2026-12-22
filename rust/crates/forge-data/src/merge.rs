@@ -423,8 +423,16 @@ fn sorted_obj(m: &IndexMap<i64, V>) -> Obj {
 fn item_name(pf: Option<&V>, incoming: V) -> V {
 	let base = pf.map(|p| p.get("name")).unwrap_or(V::Null);
 	let Some(name) = incoming.as_str().filter(|s| !s.is_empty()) else { return base };
-	let Some(prefix) = base.as_str().filter(|s| !s.is_empty()) else { return incoming };
-	let Some(suffix) = name.strip_prefix(prefix).and_then(|s| s.strip_prefix(" of ")) else { return incoming };
+	if base.as_str().is_some_and(|b| enchanted_name(name, b)) {
+		base
+	} else {
+		incoming
+	}
+}
+
+/// The whole base must be independently known for this item. Fixed names can end in "of Power" too.
+pub(crate) fn enchanted_name(name: &str, base: &str) -> bool {
+	let Some(suffix) = name.strip_prefix(base).and_then(|s| s.strip_prefix(" of ")) else { return false };
 	const ENCHANTS: &[&str] = &[
 		"the Bear",
 		"the Boar",
@@ -478,11 +486,7 @@ fn item_name(pf: Option<&V>, incoming: V) -> V {
 		"Nature's Wrath",
 		"Shadow Wrath",
 	];
-	if ENCHANTS.contains(&suffix) {
-		base
-	} else {
-		incoming
-	}
+	!base.is_empty() && ENCHANTS.contains(&suffix)
 }
 
 fn merge_item(pf: Option<&V>, r: &Obj, drops: &Drops, added: &mut usize) -> Obj {
@@ -1335,6 +1339,8 @@ mod tests {
 			(727, Some("Notched Shortsword"), "Notched Shortsword of the Boar", "Notched Shortsword"),
 			(2072, Some("Dwarven Magestaff"), "Dwarven Magestaff of Nature's Wrath", "Dwarven Magestaff"),
 			(3206, Some("Cavalier Two-hander"), "Cavalier Two-hander of Strength", "Cavalier Two-hander"),
+			(954, None, "Scroll of Strength", "Scroll of Strength"),
+			(12952, Some("Skull of Gyth"), "Skull of Gyth", "Skull of Gyth"),
 			(1319, None, "Ring of Iron Will", "Ring of Iron Will"),
 			(2042, Some("Staff"), "Staff of Westfall", "Staff of Westfall"),
 			(727, Some("Old Sword"), "Notched Shortsword", "Notched Shortsword"),
