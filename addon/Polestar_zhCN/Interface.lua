@@ -2391,6 +2391,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Fore
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "黑色魔典放在大法师阿鲁高身后楼梯上方的桌子上。"
 L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = "这把钥匙能打开部落通往达拉然城的大门，每个小队只需一把。向大法师茉德拉的影像接取“动乱之源”时即可获得，进本前请保留该任务。联盟玩家可从“咒语和乌鸦”的下水道管道直接进本，无需钥匙。也可以用“动乱之源”提供的钥匙打开下水道格栅。"
 L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = "允许进入深穴内的沃达纳尔牢狱。"
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "地图 %d"
