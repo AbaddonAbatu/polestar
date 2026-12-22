@@ -280,7 +280,7 @@ end
 local NAMES = { flight = L["Flight timer"], instances = L["Instance tracker"], party = L["Party panel"], dungeon = L["Dungeon tracker"] }
 local WATCH = { "trackers.", "maps.flightTimer", "maps.instances", "party.panel", "nav.journeySteps", "qol.xpTargetMark", "ui." }
 -- The choice a setting draws, where its key does not say (trackers.<kind>.*).
-local OWNER = { ["nav.journeySteps"] = "journey", ["qol.xpTargetMark"] = "xp", ["maps.flightTimer"] = "flight",
+local OWNER = { ["trackers.hideWithGuide"] = "flight", ["nav.journeySteps"] = "journey", ["qol.xpTargetMark"] = "xp", ["maps.flightTimer"] = "flight",
 	["maps.instances"] = "instances", ["maps.instanceDisplay"] = "instances", ["party.panel"] = "party" }
 
 local function trackerBand(view, kinds, opts)
@@ -662,7 +662,7 @@ if O and O.PresetCards and O.Ref then
 		controls = {
 			O.PresetCards({ presets = PRESETS }),
 			{ kind = "toggle", key = "trackers.hideWithGuide", label = L["Hide with guide"],
-				help = L["When the guide window is hidden, hide the flight timer, instance tracker, dungeon tracker and XP level mark too. Off, they stay on screen while the guide window is closed. Hiding Polestar hides them either way."],
-				search = "hide with guide, guide hidden, window closed, keybind, toggle, trackers, flight timer, instance tracker, dungeon tracker, xp mark, show, hide" },
+				help = L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."],
+				search = "hide with guide, guide hidden, window closed, keybind, toggle, trackers, flight timer, instance tracker, dungeon tracker, party panel, xp mark" },
 		} })
 end

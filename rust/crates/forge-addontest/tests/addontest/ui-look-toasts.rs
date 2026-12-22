@@ -480,6 +480,7 @@ fn the_look_pages_put_switches_in_section_headers_colours_beside_their_sliders_a
 		"toasts.max",
 		"trackers.flight.barHeight",
 		"trackers.flight.format",
+		"trackers.hideWithGuide",
 		"maps.instanceDisplay",
 		"trackers.xp.label",
 		"trackers.journey.rows",
@@ -541,7 +542,7 @@ fn hide_with_guide_hides_trackers_when_guide_window_is_hidden_issue_6471() {
 		local f = CreateFrame("Frame", nil, UIParent)
 		TR.Attach("instances", f, { refresh = function() refreshes = refreshes + 1 end })
 		Polestar.Set("ui.shown", true)
-		Polestar.Set("trackers.hideWithGuide", false)
+		assert(Polestar.Get("trackers.hideWithGuide") == false)
 		local shownOff = TR.Allowed("instances")
 		Polestar.Set("ui.shown", false)
 		local hiddenOff = TR.Allowed("instances")

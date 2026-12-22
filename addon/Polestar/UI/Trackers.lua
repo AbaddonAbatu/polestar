@@ -9,7 +9,8 @@
 -- frame and hands it here (TR.Attach) with its strings and progress bar;
 -- from then on its scale, width, opacity, type sizes and outline, bar and
 -- ground follow trackers.<kind>.* live. TR.Allowed says whether it may show
--- now (trackers.<kind>.combat: show, fade or hide in a fight;
+-- now (trackers.hideWithGuide: follow the window, including automatic hides;
+-- trackers.<kind>.combat: show, fade or hide in a fight;
 -- trackers.<kind>.instance: show or hide inside an instance); a fight
 -- starting or ending, or entering or leaving an instance, asks each again
 -- (its `refresh`). The flight timer has neither: it shows only on a flight
@@ -90,8 +91,16 @@ local function inInstance()
 	return C and C.IsInInstance and C.IsInInstance() and true or false
 end
 
+-- GuideShown covers the switch, pause and instance wait. The window's own
+-- rules also cover combat and flights, without writing the player's switch.
+function TR.HiddenWithGuide()
+	if not ns.Get("trackers.hideWithGuide") then return false end
+	local GF = UI.GuideFrame
+	return not ns.GuideShown() or (GF and GF.RulesHide and GF.RulesHide()) or false
+end
+
 function TR.Allowed(kind)
-	if ns.Get("trackers.hideWithGuide") and ns.GuideShown and not ns.GuideShown() then return false end
+	if TR.HiddenWithGuide() then return false end
 	if TR.Get(kind, "instance") == "hide" and inInstance() then return false end
 	local rule = TR.Get(kind, "combat")
 	if fighting and rule == "hide" then return false end
@@ -211,11 +220,21 @@ local function wake()
 	end
 end
 
+-- A single change can fire both guide events. Ask again only when the
+-- result changes, including trackers that have no frame to wake yet.
+local hiddenWithGuide = false
+local function guideChanged()
+	local hidden = TR.HiddenWithGuide()
+	if hidden == hiddenWithGuide then return end
+	hiddenWithGuide = hidden
+	wake()
+	ns.Fire("TRACKER_VISIBILITY")
+end
+ns.On("GUIDE_SHOWN", guideChanged)
+ns.On("GUIDE_VISIBILITY", guideChanged)
+
 ns.On("SETTING_CHANGED", function(path)
-	if path == "trackers.hideWithGuide" or path == "ui.shown" then
-		wake()
-		return
-	end
+	if path == "trackers.hideWithGuide" or path == "trackers" or path == "" then guideChanged() end
 	if path ~= "" and path ~= "trackers" and path:sub(1, 9) ~= "trackers." then return end
 	local kind = path:match("^trackers%.([^.]+)")
 	local prop = path:match("^trackers%.[^.]+%.(.+)$")
@@ -242,7 +261,6 @@ ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	wake()
 end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", wake)
-ns.On("GUIDE_SHOWN", wake)
 
 Theme.OnChanged(function()
 	for frame in pairs(attached) do

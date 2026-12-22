@@ -121,7 +121,6 @@ return {
 		["trackers.xp.outline"] = function() return flags(mark().Label) end,
 		["trackers.hideWithGuide"] = {
 			with = { ["ui.shown"] = false, ["maps.instanceDisplay"] = true },
-			cleanup = function() Polestar.Set("ui.shown", nil) end,
 			probe = function() return inside(function(f) return f:IsShown() end) end,
 		},
 	},

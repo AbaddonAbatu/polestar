@@ -189,7 +189,7 @@ end
 local function render()
 	if not frame then return end
 	local TR = trackers()
-	if not (flight and not (ns.LiteMode and ns.LiteMode()) and ns.Get("maps.flightTimer") and (not TR or TR.Allowed("flight") ~= false)) then
+	if not flight or (ns.LiteMode and ns.LiteMode()) or not ns.Get("maps.flightTimer") or (TR and TR.HiddenWithGuide()) then
 		frame:Hide()
 		return
 	end

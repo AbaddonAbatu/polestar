@@ -2,4 +2,4 @@
 section: players
 ---
 
-- Trackers: added a **Hide with guide** option (Settings > Look > Trackers) so hiding the guide window with its keybind also hides the flight timer, instance tracker, dungeon tracker and XP level mark (thanks imp, #6471).
+- Under Settings > Look > Trackers > Presets, turn on **Hide with guide** to hide the trackers and XP level mark whenever the guide window hides. It starts off (thanks imp for the suggestion and kaeldrin-gh for #6565).
