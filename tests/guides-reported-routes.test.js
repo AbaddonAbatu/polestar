@@ -1071,12 +1071,17 @@ test("#289: a quest item picked up from objects is collected at one of the objec
 			if (!item || !item.questItem || !item.drops) continue;
 			const objects = Object.keys(item.drops.object || {});
 			if (!objects.length || Object.keys(item.drops.npc || {}).length) continue;
-			const pts = objects.flatMap((id) => refData().spawns('object', Number(id)).filter((s) => s.map === goal.map).flatMap((s) => s.pts.map((p) => point(s.map, p[0], p[1], s.f))));
+			const pts = objects.flatMap((id) => refData().spawns('object', Number(id))
+				.filter((s) => s.map === goal.map)
+				.flatMap((s) => [...s.pts, ...s.more].map(([x, y]) => point(s.map, x, y, s.f))));
 			if (!pts.length) continue;
-			const near = Math.min(...[goal, ...(goal.spots || [])].flatMap((g) => {
+			// A full farm can have more pairs than a single Math.min call can take.
+			let near = Infinity;
+			for (const g of [goal, ...(goal.spots || [])]) {
 				const q = point(goal.map, g.x, g.y, goal.f || 'l');
-				return pts.map((p) => Math.hypot(p.x - q.x, p.y - q.y));
-			}));
+				for (const p of pts) near = Math.min(near, Math.hypot(p.x - q.x, p.y - q.y));
+				if (near <= 1) break;
+			}
 			if (near > 1 && !AWAY_FROM_ITS_OBJECTS.has(`${guide} ${goal.item}`)) offenders.push(`${guide} collect ${goal.item} @${goal.x},${goal.y} (step ${step.title}) is ${near.toFixed(2)} from its objects`);
 		}
 	}
@@ -3603,7 +3608,9 @@ test('#3917: every Scourgestone farm and Argent Dawn Commission hand-in asks for
 			const where = `${guide} "${st.title}"`;
 			const equip = st.goals.find((g) => g.t === 'equip' && g.item === COMMISSION && !g.off);
 			assert.ok(equip, `${where}: asks for the Argent Dawn Commission worn`);
-			if ([...farms, ...hands].some((g) => !g.optional)) assert.ok(!equip.optional, `${where}: the Commission holds the step beside its required work`);
+			const fallback = guide === 'forever/horde/50-60/05-eastern-plaguelands.guide' && hands.length;
+			if (fallback) assert.ok(equip.optional, where + ': a fallback pickup never requires wearing the trinket');
+			else if ([...farms, ...hands].some((g) => !g.optional)) assert.ok(!equip.optional, `${where}: the Commission holds the step beside its required work`);
 			for (const h of hands) assert.ok(st.goals.indexOf(equip) > st.goals.indexOf(h), `${where}: put on after the hand-in that gives it`);
 			assert.ok(!(st.when || []).some((p) => p.k === 'has' && p.neg && p.item === COMMISSION), `${where}: not dropped once the trinket is in the bags`);
 		}

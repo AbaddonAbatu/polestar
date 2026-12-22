@@ -17,7 +17,7 @@ return {
 
 	-- Step 2: Witch Doctor Mau'ari
 	-- {area:2255} Everlook · {npc:11755} Harlo Wigglesworth · {npc:10307} Witch Doctor Mau'ari · {item:12334} Frostmaul Shards · {zone:1452} Winterspring
-	["While you are already in {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in town, for {item:12334} on this guide's {zone:1452} loop."] = "",
+	["While you are already in {area:2255}: {npc:11755} sends you to {npc:10307}, who stands in town, for {item:12334} on this guide's {zone:1452} loop."] = "趁你还在{area:2255}，找{npc:11755}接任务。他会让你去找镇里的{npc:10307}，这趟在{zone:1452}绕行时就能顺路收集{item:12334}。",
 
 	-- Step 3: Fly to Bloodvenom Post
 	-- {area:1997} Bloodvenom Post
@@ -52,9 +52,9 @@ return {
 
 	-- Step 12: Donova Snowden: Meet at the Grave
 	-- {quest:3912} Meet at the Grave · {npc:9298} Donova Snowden · {area:976} Gadgetzan
-	["Take {quest:3912} from {npc:9298} now for Gaeriyan at the {area:976} graveyard in the next guide."] = "",
+	["Take {quest:3912} from {npc:9298} now for Gaeriyan at the {area:976} graveyard in the next guide."] = "现在找{npc:9298}接下“{quest:3912}”，下一份指南会带你去{area:976}的墓地找加里杨。",
 	-- {npc:9298} Donova Snowden · {quest:3912} Meet at the Grave · {area:976} Gadgetzan
-	["{npc:9298}: {quest:3912}, in {area:976} next guide"] = "",
+	["{npc:9298}: {quest:3912}, in {area:976} next guide"] = "{npc:9298}：“{quest:3912}”，下一份指南去{area:976}时做",
 
 	-- Step 13: Donova Snowden: Strange Sources
 	-- {quest:4842} Strange Sources · {area:2256} Darkwhisper Gorge

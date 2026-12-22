@@ -161,10 +161,9 @@ return {
 
 	-- Step 32: Un'Goro Soil
 	-- {quest:3764} Un'Goro Soil
-	-- plural, as words: Bloodpetal Threshers = {npc:6511} Bloodpetal Thresher
-	["Pick up {quest:3764} from the Bloodpetal Threshers and the dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
+	["Pick up {quest:3764} from creatures and dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
 	-- {quest:3764} Un'Goro Soil
-	["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}, Thresher'lardan ve toprak yığınlarından",
+	["{quest:3764}, from creatures and dirt piles"] = "",
 
 	-- Step 33: Lakkari Tar Pits
 	-- plural, as words: Tar Lords = {npc:6519} Tar Lord
@@ -208,5 +207,6 @@ return {
 	-- ["{npc:7771}'s next task, Into the Depths, is inside the {area:1417}: skip it."] = "{npc:7771}'ın sonraki görevi Into the Depths, {area:1417} içinde: atla.",
 	-- ["{npc:7771}'s {item:10556} stands in {area:392}: fly there first, then on to {area:976}."] = "{npc:7771}'ın istediği {item:10556} {area:392}'ta duruyor: önce oraya uç, sonra {area:976}'a devam et.",
 	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}, uçuş ustasının hemen güneybatısındaki tepede duruyor.",
+	-- ["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}, Thresher'lardan ve toprak yığınlarından",
 	-- ["{zone:1446} first ({area:976} hand-ins), then into Un'Goro. For characters of 49 to 50, but most quests here are level 51-53: on purpose, for their experience. This first visit keeps to the crater's eastern half, where the beasts are 48-52, so pull them one at a time; the pylons, the bones and the hive wait for the later Un'Goro visit at about 54."] = "Önce {zone:1446} ({area:976} teslimleri), sonra Un'Goro. 49-50. seviye karakterler için, ama buradaki görevlerin çoğu 51-53. seviye: bu kasıtlı, verdikleri XP için. Bu ilk ziyaret kraterin doğu yarısında kalır; oradaki hayvanlar 48-52 seviyesinde, o yüzden onları tek tek çek; pylon'lar, kemikler ve kovan yaklaşık 54. seviyedeki sonraki Un'Goro ziyaretine kalıyor.",
 }
