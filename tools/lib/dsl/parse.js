@@ -1323,6 +1323,7 @@ function parseGoal(verb, line, lex, ln, err, warn) {
 				if (goal.forItem !== undefined) return err(ln, 'duplicate `for item`'), null;
 				const v = intArg(i + 2, 'item id');
 				if (v === null) return null;
+				if (v > 0xffffffff) return err(ln, 'item id out of range (1-4294967295)'), null;
 				goal.forItem = v;
 				i += 3;
 				continue;

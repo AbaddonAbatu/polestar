@@ -55,7 +55,7 @@ pub const SPEC_FORMAT: u32 = 12;
 pub const WAY_FORMAT: u32 = 13;
 /// Format 14: spendable currency and current PvP-rank goals and predicates.
 pub const CURRENCY_PVPRANK_FORMAT: u32 = 14;
-pub const CURRENCY_PVPRANK_NEEDS: &str = "0.5.1";
+pub const CURRENCY_PVPRANK_NEEDS: &str = "0.5.2";
 
 /// NEEDS[format]: the first Polestar version that reads it (`undefined` -> None).
 pub fn needs(format: u32) -> Option<&'static str> {
@@ -204,7 +204,8 @@ fn has_keys(v: &V) -> bool {
 	v.truthy() && !v.keys().is_empty()
 }
 
-/// The format a pack's compiled guides need: format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
+/// The format a pack's compiled guides need: format 14 for currency or PvP rank,
+/// format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
 /// format 12 (GOTO_NEAREST_FORMAT, SPEC_FORMAT) when a guide uses a
 /// `goto … nearest` goal or a `spec` goal or predicate,
 /// format 11 (EITHER_FORMAT, UPTO_FORMAT, BUFF_REP_FORMAT,

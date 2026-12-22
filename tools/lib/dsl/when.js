@@ -78,7 +78,7 @@ const LABEL_RE = /^[A-Za-z0-9_-]+$/;
 const WAY_RE = /^[a-z][a-z0-9-]*$/;
 const QUEST_ONE = new Set(['complete', 'turnedin', 'available', 'group']);
 const PLACE = new Set(['zone', 'subzone', 'bound']);
-const USAGE = `predicates: level<N, level>=N, money>=1s, [!]onquest <quest>, [!]complete <quest>, [!]turnedin <quest>, [!]available <quest>, [!]has <item> [xN], [!]upgrade <item>, [!]zone "<Name>", [!]subzone "<Name>", [!]bound "<Location>", [!]dungeon "<Name>", [!]done <label>, [!]skill <Profession> <N>, [!]cooldown item <item>, [!]cooldown spell <spell>, [!]group <quest>, [!]knows <spell>, [!]taxi "<Flight point>", [!]rep <Faction> <Standing>[+<points>], [!]buff <spell>, [!]equipped <item>, [!]indoors, [!]spec <spell>, [!]way <key>`;
+const USAGE = `predicates: level<N, level>=N, money>=1s, currency <id> >= <amount>, pvprank>=<rank>, [!]onquest <quest>, [!]complete <quest>, [!]turnedin <quest>, [!]available <quest>, [!]has <item> [xN], [!]upgrade <item>, [!]zone "<Name>", [!]subzone "<Name>", [!]bound "<Location>", [!]dungeon "<Name>", [!]done <label>, [!]skill <Profession> <N>, [!]cooldown item <item>, [!]cooldown spell <spell>, [!]group <quest>, [!]knows <spell>, [!]taxi "<Flight point>", [!]rep <Faction> <Standing>[+<points>], [!]buff <spell>, [!]equipped <item>, [!]indoors, [!]spec <spell>, [!]way <key>`;
 
 // A name written quoted or bare: `"Razor Hill"` or `Razor Hill`.
 function nameOf(text) {
@@ -110,7 +110,7 @@ function parseWhen(rest) {
 	}
 	const cu = /^(!?)currency\s+(\d+)\s*(<=|>=|<|>)\s*(\d+)$/i.exec(text);
 	if (cu) {
-		if (cu[1]) return { error: '`currency` takes no `!`: turn the comparison around (`currency <id> <amount` for "not <amount> or more")' };
+		if (cu[1]) return { error: '`currency` takes no `!`: reverse the operator (`currency 1792 < 7000` for "below 7000")' };
 		const currency = Number(cu[2]);
 		const n = Number(cu[4]);
 		if (!Number.isSafeInteger(currency) || currency < 1 || currency > 0xffffffff) return { error: `currency id ${cu[2]} is out of range (1-4294967295)` };
@@ -119,7 +119,7 @@ function parseWhen(rest) {
 	}
 	const rank = /^(!?)pvprank\s*(<=|>=|<|>)\s*(\d+)$/i.exec(text);
 	if (rank) {
-		if (rank[1]) return { error: '`pvprank` takes no `!`: turn the comparison around (`pvprank<4` for "below rank 4")' };
+		if (rank[1]) return { error: '`pvprank` takes no `!`: reverse the operator (`pvprank<4` for "below rank 4")' };
 		const n = Number(rank[3]);
 		if (!Number.isInteger(n) || n < 0 || n > 14) return { error: `PvP rank ${rank[3]} is out of range (0-14)` };
 		return { value: { k: 'pvprank', op: rank[2], n } };

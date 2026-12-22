@@ -55,7 +55,10 @@ fn currency_and_pvp_rank_goals_compile_with_item_finality_and_format_14() {
 		])
 	);
 	assert_eq!(format_for(&r.guides), 14);
-	assert_eq!(needs(14), Some("0.5.1"));
+	assert_eq!(needs(14), Some("0.5.2"));
+	let model = forge_guide::model::Guide::from_compiled(&r.guides[0]);
+	assert_eq!(model.steps[0].goals[0].to_line(), r#"currency 1792 7000 "Honor Points" for item 123"#);
+	assert_eq!(model.steps[0].goals[1].to_line(), "pvprank 4");
 	let out = emit(&r.guides);
 	assert!(out.contains("{ t = \"currency\", currency = 1792, amount = 7000, currencyName = \"Honor Points\", forItem = 123 },\n"), "{out}");
 	assert!(out.contains("{ t = \"pvprank\", pvpRank = 4 },\n"), "{out}");
@@ -63,7 +66,8 @@ fn currency_and_pvp_rank_goals_compile_with_item_finality_and_format_14() {
 
 #[test]
 fn malformed_currency_and_rank_goals_are_errors() {
-	for line in ["currency 0 1 \"Honor\"", "currency 1792 0 \"Honor\"", "currency 1792 1 Honor", "currency 1792 1 \"Honor\" for item 0", "pvprank 15"] {
+	for line in ["currency 0 1 \"Honor\"", "currency 1792 0 \"Honor\"", "currency 1792 1 Honor", "currency 1792 1 \"Honor\" for item 0", "currency 1792 1 \"Honor\" for item 4294967296", "pvprank 15"]
+	{
 		assert!(!compile(&guide_text(&["step One", &format!("  {line}")])).errors.is_empty(), "{line}");
 	}
 }
@@ -73,4 +77,6 @@ fn format_14_is_required_for_goals_and_predicates_anywhere() {
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "currency", "currency": 1792, "amount": 1 }] }] }))), 14);
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "task" }], "when": [{ "k": "pvprank", "op": ">=", "n": 1 }] }] }))), 14);
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "task" }], "skipto": [{ "to": "end", "when": { "k": "currency", "currency": 1792, "op": ">=", "n": 1 } }] }] }))), 14);
+	assert_eq!(format_for(&guides(json!({ "nextWhen": { "t/end": [{ "k": "pvprank", "op": ">", "n": 0 }] } }))), 14);
+	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "task" }] }] }))), 5);
 }

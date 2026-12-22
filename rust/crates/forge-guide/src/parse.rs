@@ -1799,6 +1799,9 @@ fn parse_goal(verb: &str, line: &[u16], lex: &Lex, ln: f64, cx: &mut Cx) -> Opti
 					fail!("`for` needs an item id: for item <id>");
 				}
 				let v = int_arg(i + 2, "item id", cx)?;
+				if v > f64::from(u32::MAX) {
+					fail!("item id out of range (1-4294967295)");
+				}
 				goal.set("forItem", v);
 				i += 3;
 				continue;

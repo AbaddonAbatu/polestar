@@ -10,7 +10,7 @@ const { formatFor, NEEDS } = require('../tools/lib/pack/format');
 
 const emit = (r) => emitGuides(r.guides.map((guide) => ({ guide, source: null })), false);
 
-test('currency and PvP-rank conditions parse numeric comparisons and reject negation or invalid bounds', () => {
+test('currency and PvP-rank conditions parse numeric thresholds and reject negation or invalid bounds', () => {
 	assert.deepEqual(parseWhen('currency 1792 >= 7000').value, { k: 'currency', currency: 1792, op: '>=', n: 7000 });
 	assert.deepEqual(parseWhen('pvprank<4').value, { k: 'pvprank', op: '<', n: 4 });
 	for (const bad of ['currency 0 >= 1', 'currency 1792 >= nope', '!currency 1792 >= 1', 'pvprank 15', 'pvprank>=15', '!pvprank>=2']) {
@@ -42,7 +42,7 @@ test('currency and PvP-rank goals compile with their IDs, live labels, and item-
 		{ k: 'pvprank', op: '>=', n: 4 },
 	]);
 	assert.equal(formatFor(r.guides), 14);
-	assert.equal(NEEDS[14], '0.5.1');
+	assert.equal(NEEDS[14], '0.5.2');
 	const out = emit(r);
 	assert.ok(out.includes('{ t = "currency", currency = 1792, amount = 7000, currencyName = "Honor Points", forItem = 123 },\n'), out);
 	assert.ok(out.includes('{ t = "pvprank", pvpRank = 4 },\n'), out);
@@ -50,7 +50,7 @@ test('currency and PvP-rank goals compile with their IDs, live labels, and item-
 });
 
 test('malformed currency and rank goals are errors', () => {
-	for (const line of ['currency 0 1 "Honor"', 'currency 1792 0 "Honor"', 'currency 1792 1 Honor', 'currency 1792 1 "Honor" for item 0', 'pvprank 15']) {
+	for (const line of ['currency 0 1 "Honor"', 'currency 1792 0 "Honor"', 'currency 1792 1 Honor', 'currency 1792 1 "Honor" for item 0', 'currency 1792 1 "Honor" for item 4294967296', 'pvprank 15']) {
 		assert.ok(compile(guideText(['step One', `  ${line}`])).errors.length, line);
 	}
 });
@@ -61,5 +61,16 @@ test('the planner preserves currency and PvP-rank goals', () => {
 		const parsed = parseGoalLine(line);
 		assert.deepEqual(parsed.errors, [], line);
 		assert.equal(formatGoal(parsed.goal), line);
+	}
+});
+
+test('only packs using the new goals or predicates need format 14', () => {
+	const step = { goals: [{ t: 'task', text: 'Start' }] };
+	assert.equal(formatFor([{ steps: [step] }]), 5);
+	for (const text of ['currency 1792 <= 0', 'pvprank>0']) {
+		const when = parseWhen(text).value;
+		assert.equal(formatFor([{ steps: [{ ...step, when: [when] }] }]), 14);
+		assert.equal(formatFor([{ steps: [{ ...step, skipto: [{ to: 'end', when }] }] }]), 14);
+		assert.equal(formatFor([{ steps: [step], nextWhen: { 't/end': [when] } }]), 14);
 	}
 });

@@ -25,7 +25,7 @@ const MATERIALS_FORMAT = 10;
 // Format 11, read by Polestar 0.4.1: a goal's `either` (one of a set in its step). An older Polestar would wait for
 // every goal of the set, so a pack that uses it is written in a format of its own.
 const EITHER_FORMAT = 11;
-const NEEDS = { 1: '0.1.0', 2: '0.2.4', 3: '0.2.5', 4: '0.2.6', 5: '0.3.0', 6: '0.3.0', 7: '0.3.0', 10: '0.4.0', 11: '0.4.1', 12: '0.4.4', 13: '0.4.5' };
+const NEEDS = { 1: '0.1.0', 2: '0.2.4', 3: '0.2.5', 4: '0.2.6', 5: '0.3.0', 6: '0.3.0', 7: '0.3.0', 10: '0.4.0', 11: '0.4.1', 12: '0.4.4', 13: '0.4.5', 14: '0.5.2' };
 // Format 11 also: the `buff` goal, a `rep` goal's `points` and the `rep` and `buff` when predicates. An
 // older Polestar refuses the pack as too new instead of refusing each guide with "unknown verb"
 // or "bad when", or counting a `rep` goal done at the start of its standing.
@@ -48,8 +48,6 @@ const SPEC_FORMAT = 12;
 const WAY_FORMAT = 13;
 // Format 14: spendable currency and current PvP-rank goals and predicates.
 const CURRENCY_PVPRANK_FORMAT = 14;
-const CURRENCY_PVPRANK_NEEDS = '0.5.1';
-NEEDS[CURRENCY_PVPRANK_FORMAT] = CURRENCY_PVPRANK_NEEDS;
 
 // A step with `label` or `along` (an older Polestar would stop at an along step).
 const usesAlong = (s) => s.label !== undefined || s.along !== undefined;
@@ -115,7 +113,8 @@ const usesCurrencyPvprank = (g) => (g.steps || []).some((s) =>
 	(s.when || []).some(isCurrencyPvprank) || (s.skipto || []).some((k) => isCurrencyPvprank(k.when))) ||
 	Object.values(g.nextWhen || {}).some((list) => (list || []).some(isCurrencyPvprank));
 
-// The format a pack's compiled guides need: format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
+// The format a pack's compiled guides need: format 14 for currency or PvP rank,
+// format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
 // format 12 (SPEC_FORMAT) when a guide uses a `spec` goal or predicate,
 // format 11 (EITHER_FORMAT, UPTO_FORMAT, BUFF_REP_FORMAT,
 // DEPOSIT_EQUIP_FORMAT) when a goal is one of an `either` set or has `upto`, or a guide uses a `buff`, `deposit` or

@@ -201,7 +201,7 @@ a `when taxi` predicate, Polestar 0.4.0; with `either`, `upto`, a `buff`,
 buff`, `when equipped` or `when indoors` predicate, Polestar 0.4.1; with a
 `spec` goal, a `when spec` predicate or `goto … nearest`, Polestar 0.4.4; with a
 `way` goal or a `when way` predicate, Polestar 0.4.5; with a `currency` or
-`pvprank` goal or a `when currency` or `when pvprank` predicate, pack format 14.
+`pvprank` goal or a `when currency` or `when pvprank` predicate, Polestar 0.5.2 (pack format 14).
 
 ## How guides read (Polestar 0.4.4)
 

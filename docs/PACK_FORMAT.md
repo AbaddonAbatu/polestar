@@ -1067,10 +1067,7 @@ a string `way` or `text` refuses the guide.
 ## Format 14
 
 Format 13 with **spendable currency** and **current PvP-rank** goals and
-predicates. The import reader accepts these format-14 fields as well. This
-compiler currently marks format 14 as requiring Polestar 0.5.1; the
-maintainers must confirm the release version before this minimum is treated
-as final.
+predicates. The import reader accepts these format-14 fields as well. Format 14 requires Polestar 0.5.2.
 
 `currency` goal: `{ t = "currency", currency = <id>, amount = <number>,
 currencyName = "<name>", forItem = <itemId> }`. `forItem` is optional. The
@@ -1096,13 +1093,13 @@ does not satisfy the predicate. They are supported on steps, `skipto` and
 `next` conditions.
 
 ```lua
-{ title = "Save Honor for the mount", when = {
-	{ k = "currency", currency = 1792, op = ">=", n = 7000 } },
-	goals = {
+steps = {
+	{ title = "Save Honor", goals = {
 		{ t = "currency", currency = 1792, amount = 7000,
-			currencyName = "Honor Points" } } }
-{ title = "Reach rank 4", goals = {
-	{ t = "pvprank", pvpRank = 4 } } }
+			currencyName = "Honor Points" } } },
+	{ title = "Reach rank 4", goals = {
+		{ t = "pvprank", pvpRank = 4 } } },
+}
 ```
 
 ## Import strings
@@ -1132,7 +1129,7 @@ wrap it). The payload is JSON:
 
 | Key | Required | Value |
 |---|---|---|
-| `format` | yes | the guide data's format (above): 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
+| `format` | yes | the guide data's format (above): 14 for currency or PvP rank goals or predicates, 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
 | `license` | yes | the licence of the guide, from the pack's `pack.json` |
 | `guide` | yes | one guide exactly as `RegisterGuide(def)` takes it, without `pack`: the keys above, numbers rounded as `Guides.lua` writes them, `preTitles` with the quest ids as the object's keys |
 | `frames` | no | `RegisterMapFrames`'s `era` table for the maps its goals use, by uiMapID. Polestar takes a frame only for a map the guide's goals or their smart targets stand on, and only where no one (Polestar, a community addon, an earlier import) has registered one |
@@ -1191,8 +1188,7 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   `equipped` and `indoors` when predicates) by 0.4.1 and later, format 12
   (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, format 13
   (the `way` goal and when predicate) by 0.4.5 and later, and format 14
-  (the currency and PvP-rank goals and predicates), currently marked as requiring
-  0.5.1 pending maintainer confirmation.
+  (the currency and PvP-rank goals and predicates) by 0.5.2 and later.
 - A pack in a format this Polestar does not read registers nothing; the
   Community guides page shows it as `too-new` with "Needs Polestar <version> or
   newer." (rule 5).

@@ -186,7 +186,7 @@ pub fn parse_when(rest: &str) -> Result<V, WhenError> {
 	}
 	if let Some(cu) = re!(r"^(!?)(?i:currency){RE_WS}+([0-9]+){RE_WS}*(<=|>=|<|>){RE_WS}*([0-9]+)$").captures(text) {
 		if !cu[1].is_empty() {
-			return fail("`currency` takes no `!`: turn the comparison around (`currency <id> <amount` for \"not <amount> or more\")");
+			return fail("`currency` takes no `!`: reverse the operator (`currency 1792 < 7000` for \"below 7000\")");
 		}
 		let currency = str_to_num(&cu[2]);
 		let n = str_to_num(&cu[4]);
@@ -200,7 +200,7 @@ pub fn parse_when(rest: &str) -> Result<V, WhenError> {
 	}
 	if let Some(rank) = re!(r"^(!?)(?i:pvprank){RE_WS}*(<=|>=|<|>){RE_WS}*([0-9]+)$").captures(text) {
 		if !rank[1].is_empty() {
-			return fail("`pvprank` takes no `!`: turn the comparison around (`pvprank<4` for \"below rank 4\")");
+			return fail("`pvprank` takes no `!`: reverse the operator (`pvprank<4` for \"below rank 4\")");
 		}
 		let n = str_to_num(&rank[3]);
 		if n > 14.0 {
