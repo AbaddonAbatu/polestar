@@ -82,16 +82,16 @@ return {
 	-- {zone:1427} Searing Gorge
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
 	["{zone:1427}: Heavy War Golems (Cauldron rim)"] = "",
-	-- {npc:8479} Velarok Windblade · {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
+	-- {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
-	["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of {npc:14621}, Dark Iron Sentries, and Scald (rare, 49)."] = "",
+	["Heavy War Golems patrol the Cauldron rim and floor. They also drop {item:10511}.\nCareful: pull one at a time. Watch for {npc:8283} on the rim and Dark Iron Sentries, {npc:14621} and Scald below."] = "",
 
 	-- Step 18: Searing Gorge: Hearts of Flame
 	-- {zone:1427} Searing Gorge
 	["{zone:1427}: Hearts of Flame"] = "",
 	-- {area:1443} Slag Pit
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental · Infernus Siege Giants = {npc:228722} Infernus Siege Giant
-	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "",
+	["Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.\nCareful: watch for patrolling Infernus Siege Giants and the elites at the {area:1443}."] = "",
 
 	-- Step 19: Searing Gorge: kill these as you meet them
 	-- {zone:1427} Searing Gorge
@@ -344,7 +344,7 @@ return {
 	-- {npc:10136} Chemist Fuely · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {npc:8390} Chemist Cuely · {zone:1447} Azshara · {zone:1458} Undercity
 	["In the Apothecarium: {npc:10136} wants slime samples from {zone:1449} and {zone:1448}, and {npc:8390} beside him wants tide-pool samples from {zone:1447} — all gathered on the Kalimdor loop before your next {zone:1458} stop."] = "",
 	-- {npc:10136} Chemist Fuely
-	["{npc:10136}: ... and a Batch of Ooze (Un'Goro)"] = "",
+	["{npc:10136}: collect slime samples from oozes in Un'Goro"] = "",
 	-- {npc:8390} Chemist Cuely · {quest:3568} Seeping Corruption · {zone:1447} Azshara
 	["{npc:8390}: {quest:3568} ({zone:1447} tide pools)"] = "",
 

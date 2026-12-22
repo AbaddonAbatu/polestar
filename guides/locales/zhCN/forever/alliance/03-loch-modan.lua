@@ -32,7 +32,6 @@ return {
 
 	-- Step 6: Mountaineer Rockgar
 	-- {npc:1342} Mountaineer Rockgar · {area:925} Algaz Station · {quest:455} The Algaz Gauntlet · {zone:1437} Wetlands · {zone:1440} Ashenvale
-	-- was: ["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} return."] = "{npc:1342}就在{area:925}，先接取{quest:455}，等返回{zone:1437}时再做。"
 	["{npc:1342} stands right at {area:925}: take {quest:455} for your {zone:1437} pass after {zone:1440}."] = "{npc:1342}就在{area:925}。接取“{quest:455}”，等走完{zone:1440}的路线，途经{zone:1437}时再做。",
 	-- {npc:1342} Mountaineer Rockgar · {zone:1440} Ashenvale
 	["{npc:1342}: worked on the {zone:1440} guide's Wetlands Dun Algaz pass"] = "{npc:1342}：跟随{zone:1440}指南途经湿地的丹奥加兹时完成",

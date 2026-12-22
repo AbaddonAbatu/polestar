@@ -11399,7 +11399,7 @@ R("object", 31, 140911, [[
 140908	Boîte aux lettres
 140911	Bobine de fil de soie chartreuse
 ]])
-R("object", 140971, 179644, [[
+R("object", 140971, 179565, [[
 
 140971	Gahz'ridienne
 141596	Coffre du sorcier-docteur
@@ -11864,6 +11864,7 @@ R("object", 140971, 179644, [[
 178227	Panier à Totems de Murgut
 178553	Alvéole de la Ruche'Ashi
 178609	Neige d'hiver
+178746	Gourmandises Fumebois
 178784	Fournitures de Froide-dent
 178785	Fournitures de Gouffrefer
 178864	Boîte aux lettres
@@ -11900,10 +11901,10 @@ R("object", 140971, 179644, [[
 179562	Ancienne épée chauffée
 179564	Tribut des Gordok
 179565	Reliquaire poussiéreux
-179644	Garde funeste emprisonné
 ]])
-R("object", 179697, 701788, [[
+R("object", 179644, 701788, [[
 
+179644	Garde funeste emprisonné
 179697	Coffre au trésor de l'arène
 179703	Cachette du Seigneur du feu
 179747	Esprit malin de Val-terreur

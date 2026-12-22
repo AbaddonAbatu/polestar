@@ -98,9 +98,9 @@ describe('Alliance 52-60 (Band A4) route v2', () => {
 		assert.ok(list.some(({ goal }) => goal.verb === 'accept' && goal.quest === 88813 && goal.optional), '88813 stays optional');
 		assert.match(ws.text, /goto 58\.10,27\.77 r 12[\s\S]*collect 10717 quest 3601\.1/, '3601 pinned to eastern crates loop');
 		assert.match(ws.text, /goto 56\.2,20\.1 r 15[\s\S]*collect 235470 quest 86926\.1/, '86926.1 pinned away from Blackmaw Thrall');
-		assert.match(ws.text, /goto 64\.0,17\.2 r 15[\s\S]*kill 236876 quest 86792\.3/, '86792.3 pinned away from Prince Halanox');
-		assert.match(ws.text, /goto 49\.5,18\.0 r 15[\s\S]*collect 11173 quest 4084\.2/, '4084.2 pinned to northern Irontree rim');
-		assert.match(ws.text, /goto 54\.75,82\.4 r 15[\s\S]*collect 11837 quest 4496\.1/, '4496.1 pinned to south-eastern Slithering Scar');
+		assert.match(ws.text, /Careful:.*Prince Halanox.*\n  kill 236876 quest 86792\.3/, '86792 warns about Prince Halanox at the hunt');
+		assert.match(ws.text, /Careful:.*Ancient Irontree Walkers.*\n  collect 11173 quest 4084\.2/, '4084 warns about Ancient Irontree Walkers at the hunt');
+		assert.match(ws.text, /Careful:.*level 60 demon.*\n  collect 11837 quest 4496\.1/, '4496 warns about the roaming demon at the hive');
 		assert.match(ws.text, /goto 58\.9,48\.4 r 15[\s\S]*collect 11018 quest 4496\.2/, '4496.2 pinned to eastern crater dirt piles');
 	});
 
@@ -125,7 +125,7 @@ describe('Alliance 52-60 (Band A4) route v2', () => {
 		assert.ok(idx3825 >= 0 && idx4283Loop === idx3825 + 1 && idx4283Turn === idx4283Loop + 1, 'optional 4283 worg loop sits right between Morgan\'s Vigil 3825 and 4283 turn-ins');
 		const turnin4283Step = bs.ast.steps[idx4283Turn];
 		assert.ok(turnin4283Step && turnin4283Step.goals.every((g) => g.quest === 4283) && (turnin4283Step.when || []).some((p) => p.k === 'complete' && !p.neg && p.q === 4283), '4283 turn-in sits in its own when complete 4283 step at Oralius');
-		assert.match(bs.text, /goto 57\.32,41\.66 r 15[\s\S]*interact 153556 quest 3701\.1/, '3701.1 pinned to southern Ruins of Thaurissan');
+		assert.match(bs.text, /Careful:.*Thauris Balgarr.*\n  interact 153556 quest 3701\.1/, '3701 warns about Thauris Balgarr at the hunt');
 		assert.ok(!bs.ast.steps.some((s) => (s.when || []).some((p) => p.k === 'group' && [].concat(p.q).includes(2944))), 'dead group 2944 Aerie Peak branches removed');
 		const nethFlights = bs.ast.steps.filter((s) => s.title === 'Fly to Nethergarde Keep');
 		assert.equal(nethFlights.length, 1, 'single clean Ironforge -> Nethergarde Keep flight');
@@ -145,9 +145,9 @@ describe('Alliance 52-60 (Band A4) route v2', () => {
 			assert.ok(!list.some(({ goal }) => goal.quest === qid), `04-wpl drops multi-flight bounce quest ${qid}`);
 		}
 		assert.ok(list.some(({ goal }) => goal.verb === 'accept' && goal.quest === 4901 && goal.optional), '4901 escort stays optional');
-		assert.match(wpl.text, /goto 67\.4,35\.2 r 15[\s\S]*kill 7439 quest 8464\.1/, '8464.1 pinned to western Winterfall entrance');
-		assert.match(wpl.text, /goto 58\.65,60\.31 r 15[\s\S]*collect 12524 quest 4864\.2/, '4864.2 pinned west of Mazthoril');
-		assert.match(wpl.text, /goto 50\.4,22\.0 r 10[\s\S]*collect 12822 quest 5086\.1/, '5086.1 pinned to north-eastern Irontree edge');
+		assert.match(wpl.text, /Careful:.*High Chief Winterfall.*\n  kill 7439 quest 8464\.1/, '8464 warns about High Chief Winterfall at the hunt');
+		assert.match(wpl.text, /Careful:.*Hailspite.*\n  collect 12524 quest 4864\.2/, '4864 warns about Hailspite at the hunt');
+		assert.match(wpl.text, /Careful:.*Ancient Irontree Walkers.*\n  collect 12822 quest 5086\.1/, '5086 warns about Ancient Irontree Walkers at the hunt');
 		const idx5142 = wpl.ast.steps.findIndex((s) => s.goals.some((g) => g.verb === 'turnin' && g.quest === 5142));
 		const idx5149 = wpl.ast.steps.findIndex((s) => s.goals.some((g) => g.verb === 'accept' && g.quest === 5149));
 		assert.ok(idx5142 >= 0 && idx5149 >= idx5142, '5142 Little Pamela turned in before accepting 5149');
@@ -164,7 +164,7 @@ describe('Alliance 52-60 (Band A4) route v2', () => {
 		const g5225 = list.filter(({ goal }) => goal.quest === 5225);
 		assert.ok(g5225.length > 0 && g5225.every(({ goal }) => goal.optional), '5225 Soulwrath cauldron stays optional');
 		assert.match(wpl.text, /use 11833 quest 4507\.1 @43\.5,81\.0 map 1449/, '4507.1 lure uses crystal spell-focus location');
-		assert.match(wpl.text, /step Andorhal: Skeletal Fragments[\s\S]*loop[\s\S]*goto 42\.6,74\.9 map 1422 r 25[\s\S]*collect 14619 quest 5537\.1/, '5537 restricted to safe southern-edge loop of Andorhal away from Araj');
+		assert.match(wpl.text, /Careful:.*Araj.*\n  collect 14619 quest 5537\.1/, '5537 warns about Araj at the hunt');
 		assert.match(wpl.text, /collect 12771 @30\.9,36\.3 map 1452/, '12771 Empty Firewater Flask points to Frostfire Hot Springs furbolgs, not Donova');
 		assert.match(wpl.text, /step Erelas Ambersky: Moontouched Wildkin[\s\S]*turnin 978[\s\S]*accept 979/, 'late 978 pickup turns in at Rut\'theran Village and chains into 979');
 		assert.match(wpl.text, /step Ranshalla \(late catch-up\)[\s\S]*when onquest 979[\s\S]*turnin 979/, 'late 979 pickup can hand in to Ranshalla before Mount Hyjal');

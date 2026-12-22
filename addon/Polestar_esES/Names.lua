@@ -12326,7 +12326,7 @@ R("object", 31, 142075, [[
 142071	Huevomático
 142075	Buzón
 ]])
-R("object", 142076, 179922, [[
+R("object", 142076, 179915, [[
 
 142076	Manzanas Frescas de Clara
 142088	Tablilla de Voluntad
@@ -12774,6 +12774,7 @@ R("object", 142076, 179922, [[
 178227	Cesta de tótems de Murgut
 178553	Vaina de Colmen'Ashi
 178609	Nieve de Vacaciones
+178746	Pastos de Bosquehumeante
 178784	Suministros Dentefrío
 178785	Suministros Ferrohondo
 178864	Buzón
@@ -12827,10 +12828,10 @@ R("object", 142076, 179922, [[
 179913	¡A las armas!
 179914	Montón de huesos
 179915	Montón de cráneos
-179922	Vasija de sangre contaminada
 ]])
-R("object", 180024, 701788, [[
+R("object", 179922, 701788, [[
 
+179922	Vasija de sangre contaminada
 180024	Cofre misterioso de Las Minas de la Muerte
 180025	Misterioso fardo de heno de la Vega del Este
 180055	Cofre misterioso de las Cuevas de los Lamentos
