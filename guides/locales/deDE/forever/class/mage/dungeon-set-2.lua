@@ -88,12 +88,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "Mux nimmt {item:21938}, verlangt dann {item:21939}, das du schon hast, und gibt dir {item:22115}. Behalte den Geisterenthüller bis zum Ende: Nur damit siehst du {npc:16016} und {npc:16033}.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov
-	["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84163} nimmt dein {item:16685}: ein seltener Drop der Gegner in {area:2279}, {area:1583} und {area:2057} oder das Auktionshaus, und dein {item:16684}: {npc:11261} in {area:2057} (etwa 8 %) oder das Auktionshaus.",
+	-- {quest:84163} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov
-	["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84171} nimmt dein {item:16685}: ein seltener Drop der Gegner in {area:2279}, {area:1583} und {area:2057} oder das Auktionshaus, und dein {item:16684}: {npc:11261} in {area:2057} (etwa 8 %) oder das Auktionshaus.",
+	-- {quest:84171} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -272,4 +274,6 @@ return {
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}: Das Beste zum Schluss",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: Das Beste zum Schluss",
 	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Rüstmeister von {object:2160} ({area:2268}, {area:3197}, das Bollwerk) verkaufen es: 133 Gold 33 Silber, weniger mit deinem Rufrabatt.",
+	-- ["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84163} nimmt dein {item:16685}: ein seltener Drop der Gegner in {area:2279}, {area:1583} und {area:2057} oder das Auktionshaus, und dein {item:16684}: {npc:11261} in {area:2057} (etwa 8 %) oder das Auktionshaus.",
+	-- ["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84171} nimmt dein {item:16685}: ein seltener Drop der Gegner in {area:2279}, {area:1583} und {area:2057} oder das Auktionshaus, und dein {item:16684}: {npc:11261} in {area:2057} (etwa 8 %) oder das Auktionshaus.",
 }

@@ -172,7 +172,7 @@ step Sorrow Hill: kill these as you meet them
   tip Skeletal Flayers and Slavering Ghouls roam the fields north of the camp; all the Scourge here drop Scourgestones while you wear the Argent Dawn Commission (equip it as a trinket first).
   tip Careful: These undead notice you from far away, and other undead nearby join the fight when one is pulled.
   tip Careful: The Eye of Naxxramas (3 spawns, 15 min respawn) turns invisible when out of combat and calls in Rockwing Gargoyles once a fight starts.
-  equip 12846 -- Scourgestones drop only while you wear it
+  equip 12846 optional -- Scourgestones drop only while you wear it
   collect 12840 x20 optional -- Minion's Scourgestone (optional Argent Dawn rep while wearing the Commission)
 
 step Marlene Redpath
@@ -233,7 +233,7 @@ step Mulgris Deepriver
 
 step The Writhing Haunt: kill these as you meet them
   zone Western Plaguelands
-  equip 12846 -- Scourgestones drop only while you wear it
+  equip 12846 optional -- Scourgestones drop only while you wear it
   collect 12841 x10 optional -- Invader's Scourgestone: wear the Argent Dawn Commission while you kill (optional)
   kill 1817 quest 4984.1              -- Diseased Wolf
 
@@ -321,13 +321,10 @@ step Chillwind Camp
   vendor nearest
 
 step Andorhal: Skeletal Fragments
-  loop
   zone Western Plaguelands
-  tip Work the southern outer edge of Andorhal along this loop (well south of Araj the Summoner and the town-center elites): every skeleton here drops Skeletal Fragments.
-  goto 42.6,74.9 map 1422 r 25
-  goto 44.3,74.9 map 1422 r 25
-  goto 45.7,75.0 map 1422 r 25
-  collect 14619 quest 5537.1          -- Skeletal Fragments, southern outer edge away from Araj the Summoner
+  tip Hunt skeletons around Andorhal for Skeletal Fragments.
+  tip Careful: avoid Araj the Summoner and the elites in the centre of town.
+  collect 14619 quest 5537.1 @42.64,74.93 map 1422 era -- Skeletal Fragments
 
 step Chromie: Counting Out Time
   zone Western Plaguelands
@@ -764,7 +761,7 @@ step Chillwind Horns and Chimaera Fur
   zone Winterspring
   tip Kill Chillwind Chimaeras around Everlook for Felnok's eight Uncracked Chillwind Horns and Evie's five Chillwind Chimaera Fur.
   collect 12444 quest 4809.1          -- Uncracked Chillwind Horn
-  collect 281241 x5 quest 92859.1 @59.67,41.96 map 1452 -- Chillwind Chimaera Fur
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
 
 step Pristine Yeti Horns
   when onquest 977
@@ -774,13 +771,10 @@ step Pristine Yeti Horns
 
 step Winterfall Village
   when onquest 8464
-  loop
   zone Winterspring
-  tip Clear Winterfall Village just east of the yetis for Salfa (55-58), working the western entrance along this loop away from High Chief Winterfall.
-  goto 67.4,35.2 r 15
-  goto 67.6,35.7 r 15
-  goto 67.5,39.8 r 15
-  kill 7439 quest 8464.1              -- Winterfall Shaman, western entrance away from High Chief Winterfall
+  tip Hunt the furbolgs in Winterfall Village east of the yetis for Salfa.
+  tip Careful: watch for High Chief Winterfall.
+  kill 7439 quest 8464.1              -- Winterfall Shaman
   kill 7440 quest 8464.2              -- Winterfall Den Watcher
   kill 7438 quest 8464.3              -- Winterfall Ursa
 
@@ -794,12 +788,9 @@ step Jaron's Wagon: Enraged Wildkin
 
 step Mazthoril Owlbeasts: Blue-feathered Amulet
   when onquest 4864
-  loop
   zone Winterspring
-  tip Kill Crazed and Moontouched Owlbeasts (56-58) strictly west of Mazthoril along this loop, clear of Hailspite patrolling east of the ruins.
-  goto 58.65,60.31 r 15
-  goto 58.86,58.63 r 15
-  goto 59.41,59.79 r 15
+  tip Hunt Crazed and Moontouched Owlbeasts near Mazthoril.
+  tip Careful: Hailspite patrols east of the ruins.
   collect 12524 quest 4864.2          -- Blue-feathered Amulet
 
 step Ranshalla
@@ -825,7 +816,7 @@ step Winterspring Owls
   when onquest 92859
   zone Winterspring
   tip On the ride back north toward Everlook, kill Winterspring Owls west of town for five Winterspring Owl Feathers.
-  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
 
 step Everlook hand-ins
   zone Winterspring
@@ -943,13 +934,9 @@ step Donova Snowden: Toxic Horrors
 
 step Toxic Horrors
   when onquest 5086
-  loop
   zone Felwood
-  tip Head south from Timbermaw Hold to the north-eastern edge of Irontree Woods for three Toxic Horror Droplets.
-  tip Careful: Ancient Irontree Walkers, level 59 elites, stand among the Toxic Horrors: work the Horrors along the north-eastern edge (50.4,22.0 to 50.6,22.4), one at a time, and look for a walker before each pull.
-  goto 50.6,22.4 r 10
-  goto 50.5,22.2 r 10
-  goto 50.4,22.0 r 10
+  tip Head south from Timbermaw Hold to Irontree Woods for three Toxic Horror Droplets.
+  tip Careful: Ancient Irontree Walkers (59, elite) stand among the Toxic Horrors. Pull one Horror at a time.
   collect 12822 quest 5086.1          -- Toxic Horror Droplet
 
 step Donova Snowden: Winterfall Runners

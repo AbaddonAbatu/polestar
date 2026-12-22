@@ -1121,7 +1121,7 @@ guide, a warning. For Polestar's own guides the `keep` comes from a
 | group content `group` | elite work, dungeon and raid quests and goals on an instance map: see "Group content" below |
 | escort `escort` | the accept, `complete` and objective goals of an escort quest: see "Escort quests" below |
 | repeatable hand-in `repeatable` | a `turnin` (not `direct`) of a quest `quests.json` marks repeatable: the game never marks it completed, so Polestar stores the hand-in, one per goal, and counts the accept and work of the same quest before it, back to the previous turn-in of it, done with it (Zorbin's Ultra-Shrinker quests, #3334); with no stored hand-in, it also counts as handed in while the quest is out of the log and a later `collect <item> quest Q.O` of its step, for another quest and one of its `rewards` items, has its objective counted or its quest done in the game (a tick on the collect does not count: Bailor's Ore Shipment and Jordan's Refined Ore Shipment, #5197) |
-| later hand-in `carriedTo` | `complete` and objective goals of a quest only a later guide of the chain hands in: see "Quests carried to a later guide" below |
+| later hand-in `carriedTo` | `accept`, `complete` and objective goals of a quest only a later guide of the chain hands in: see "Quests carried to a later guide" below |
 | placeholder target `logLine` | a `kill` or `talk` on one of the game's placeholder targets (a "[DNT] Kill Credit", "PvP Graveyard Credit Marker", "Trigger Ichman", #2614): its `npc` is dropped, `target` (`npcName`) is the name the placeholder carries ("[DNT] Kill Credit: Twilight Thrall" -> "Twilight Thrall"), else the objective's own text, else the goal's note, and the guide window reads it by its quest-log line. None of the three is an error. A `complete`'s `objs` leave out a placeholder's text the same way |
 | fresh start `fresh` | a leveling guide that other leveling guides lead to: how much of its quest XP follows on from their quests: see "Fresh starts" below |
 | height `z` | a goal at an NPC or object: the height of that NPC's or object's spawn (`spawnz.json`), so the walk ends on its floor: see "Heights" below |
@@ -1640,7 +1640,7 @@ an `optional` accept asks nothing.
 A quest worked in one guide and handed in only in a later guide of its chain
 (the Sceptre of Light, looted in Desolace and handed in at Azore's tower in
 the Badlands guide) must stay in the log in between. The compiler writes
-`carriedTo = "<guide id>"` on each `complete` and objective goal of a quest
+`carriedTo = "<guide id>"` on each `accept`, `complete` and objective goal of a quest
 the guide does not turn in (or abandon) after that goal, when every route
 after the guide (`next` and every route choice, each character following
 only the guides its race, class and faction can) first hands the quest in
@@ -1648,11 +1648,14 @@ in that one guide, for every character the goal applies to. A route that
 never hands it in, drops it with an `abandon`, or two routes handing it in
 in different guides: no `carriedTo`. There is nothing to write in the guide.
 
-In the game the guide window says under the quest's last such goal in the
-step, on a line of its own after the goal's other line: "Keep this: you hand
-it in later in <guide title> (<levels>)", the guide named with its levels as
-the guide list does ("Keep this: a later guide hands it in" when that guide
-is not installed). When the player finishes the guide, the guide-end window
+The guide window shows one reminder per quest and step, under the last
+marked goal that applies to the character and wasn't skipped. The line
+reads "Keep this: you hand it in later in <guide title> (<levels>)" or
+"Keep this: a later guide hands it in" if that guide isn't installed.
+Skipping an optional goal moves the reminder to the previous eligible
+goal, if any. Undoing the skip restores it.
+
+When the player finishes the guide, the guide-end window
 lists the quests still in the log that a later guide hands in, under
 "Carried to later guides", each with that guide and its levels; with
 "Continue automatically" the chat says them. "Clean up quest log" never
