@@ -1432,14 +1432,18 @@ while guard < 4000 do
 end
 local missing = {}
 for si, s in ipairs(G.steps) do
-	local dungeon, entered = false, false
-	for _, w in ipairs(s.when or {}) do
-		if w.k == "dungeon" and not w.neg then dungeon = true; break end
-	end
+	local insideDungeon = false
 	for gi, g in ipairs(s.goals) do
-		if g.t == "enter" and g.map and g.x and g.y then
-			entered = true
-		elseif (g.t == "accept" and not g.item or g.t == "turnin") and not (g.map and g.x and g.y) and not (dungeon and entered) then
+		local located = g.map and g.x and g.y
+		if g.t == "enter" then
+			-- A dungeon choice can also gate outdoor steps. Match the entrance on this step.
+			insideDungeon = false
+			if located and g.location then
+				for _, w in ipairs(s.when or {}) do
+					if w.k == "dungeon" and not w.neg and w.name == g.location then insideDungeon = true; break end
+				end
+			end
+		elseif (g.t == "accept" and not g.item or g.t == "turnin") and not located and not insideDungeon then
 			missing[#missing + 1] = ("step %d goal %d: %s %s"):format(si, gi, g.t, tostring(g.title or g.quest))
 		end
 	end
