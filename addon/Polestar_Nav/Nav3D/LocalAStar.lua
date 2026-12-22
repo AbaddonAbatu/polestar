@@ -647,9 +647,9 @@ local function expandOffMesh(a, ctx)
 						end
 					end
 
-					-- Roads/safest drop safety check for DROP (2) > 14.57 yd without COMFORT_FREE.
+					-- Keep the same fall limit when a protected walk changes terrain weights.
 					local dropH = fsz - fez
-					if moveType == 2 and (ctx.style == "roads" or ctx.style == "safest")
+					if moveType == 2 and ctx.noCrowdDrop
 						and (floor(flags / 4) % 2 == 0) and dropH > SAFE_FALL then
 						allowed = false
 					end
@@ -1073,7 +1073,7 @@ function Local.Find(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts
 				end
 				return "unsafe", nil, nil, exp, nil
 			end
-			cost, yards, reached = c2, y2, r2
+			cost, yards, reached, clen = c2, y2, r2, cl2
 			gxEnd = reached and reached.x or gx
 			gyEnd = reached and reached.y or gy
 			gzEnd = reached and reached.z or gz
@@ -1101,6 +1101,16 @@ function Local.Find(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts
 		job.walkChecked = true
 	end
 
+	-- A long climb or winding cave with no road cannot be a road detour.
+	-- Macro refinement appends each corridor to the same point list.
+	if points and not points.hasRoad and type(opts) == "table" and opts.style == "roads" then
+		for i = 1, clen do
+			if a.tbTile[i].pa[a.tbPoly[i]] % 8 == 1 then
+				points.hasRoad = true
+				break
+			end
+		end
+	end
 	if job then
 		if reached then job.reached = reached end
 		job.yards = yards
