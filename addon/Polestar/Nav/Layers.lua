@@ -138,31 +138,39 @@ end
 local CHOKE_ICON = {
 	lift = "map:elevator", gate = "map:portal", building = "map:portal", bridge = "map:bridge",
 	cave = "map:cave", tunnel = "map:cave", pass = "map:pass",
+	mine = "map:cave", barrow = "map:cave", crypt = "map:portal", tomb = "map:portal",
+	tower = "map:portal", keep = "map:portal",
 }
 
 local function updateRoute(world)
 	local legs, ci
-	if Nav.GetRoute then legs, ci = Nav.GetRoute() end
+	local T = Nav.travel
+	if Nav.GetRoute and not (T and T.CheckingBorder and T.CheckingBorder()) then legs, ci = Nav.GetRoute() end
 	if not (world and legs and #legs > 1) then
 		Pins.ClearLayer(ROUTE)
 		return
 	end
 	local pins = {}
 	for i = ci, #legs - 1 do
-		local to, nextLeg, choke = legs[i].to, legs[i + 1], legs[i].choke
+		local leg, to, nextLeg, choke = legs[i], legs[i].to, legs[i + 1], legs[i].choke
 		local icon = type(choke) == "table" and CHOKE_ICON[choke.kind] or nil
-		local place = icon and choke.name
-		local step = format(L["Travel route, step %s"], i .. "/" .. #legs)
-		pins[#pins + 1] = {
-			c = to.c, wx = to.wx, wy = to.wy, color = color("arrow"), priority = 50,
-			icon = icon or "map:stop", size = not icon and 15 or nil,
-			label = nextLeg.label, step = i,
-			tooltip = function(tip)
-				tip:SetText(nextLeg.label or "")
-				if place then tip:AddLine(place, 1, 1, 1) end
-				tip:AddLine(step, 0.7, 0.7, 0.7)
-			end,
-		}
+		-- Skip cluttered intermediate stop pins on seamless walk-to-walk approach chains
+		-- (keep pins on crossings, lifts, caves, tunnels, passes, docks, flight masters, portals, hearth, and the goal).
+		local quiet = leg.kind == "walk" and nextLeg.kind == "walk" and not icon and leg.step == "chain"
+		if not quiet then
+			local place = icon and choke.name
+			local step = format(L["Travel route, step %s"], i .. "/" .. #legs)
+			pins[#pins + 1] = {
+				c = to.c, wx = to.wx, wy = to.wy, color = color("arrow"), priority = 50,
+				icon = icon or "map:stop", size = not icon and 15 or nil,
+				label = nextLeg.label, step = i,
+				tooltip = function(tip)
+					tip:SetText(nextLeg.label or "")
+					if place then tip:AddLine(place, 1, 1, 1) end
+					tip:AddLine(step, 0.7, 0.7, 0.7)
+				end,
+			}
+		end
 	end
 	Pins.SetLayer(ROUTE, pins, { world = true, minimap = false, scale = 0.9 })
 end
@@ -482,10 +490,12 @@ end
 -- own line does while the target is handed to it (Nav/Handoff.lua).
 local function updateTrail(world, minimap)
 	local target = Nav.GetTarget()
+	local T = Nav.travel
 	local lines = ns.RouteLines and ns.RouteLines.Active()
 	-- "Route line on the minimap" off takes the trail off it too; the pin stays.
 	minimap = minimap and ns.Get("nav.minimapRoute") ~= false
-	if lines or Nav.HandedOff() or not (target and ns.Get("nav.trailDots") and (world or minimap)) then
+	if lines or Nav.HandedOff() or (T and T.CheckingBorder and T.CheckingBorder())
+		or not (target and ns.Get("nav.trailDots") and (world or minimap)) then
 		Pins.ClearTrail()
 		return
 	end

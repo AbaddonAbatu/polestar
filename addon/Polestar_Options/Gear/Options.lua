@@ -19,6 +19,9 @@ end
 local function flbisNote()
 	if Gear.FLB and Gear.FLB.Installed and Gear.FLB.Installed() then
 		if ns.Get("gear.useFlbis") then
+			if not Gear.CanScore() then
+				return L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."]
+			end
 			return L["ForeverLevelingBiS is installed and connected automatically."]
 		end
 		return L["ForeverLevelingBiS is installed. Turn on Use Forever Leveling BiS below to connect it."]

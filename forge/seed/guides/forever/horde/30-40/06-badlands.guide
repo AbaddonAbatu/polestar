@@ -78,15 +78,20 @@ step Lucien Tosselwrench: Liquid Stone
   collect 3823 quest 715.2 optional @25.8,44.3 -- Lesser Invisibility Potion, in your bags
   turnin 715 optional
 
+step Neeka Bloodscar: message from Stonard
+  when onquest 1418
+  zone Badlands
+  tip If you carry Helgrum's message from Stonard, hand it in to Neeka Bloodscar on Kargath's upper level.
+  turnin 1418                         -- Neeka Bloodscar: from Helgrum in Stonard
+
 step Kargath
   zone Badlands
   tip Kargath is the Horde fortress built into the cliffs at the zone's western edge. Neeka Bloodscar stands on Kargath's upper level, high above the flight master: take the ramps up, the arrow cannot tell the levels apart.
   getfp "Kargath"
-  turnin 1418                         -- Neeka Bloodscar: from Helgrum in Stonard
   accept 1419                         -- Neeka Bloodscar
   accept 1420                         -- for Helgrum in Stonard, around level 42
   accept 2258                         -- Jarkal Mossmeld, inside
-  accept 97663                        -- Mus'hale: Dustbelcher ogres east of Agmond's End
+  accept 97663                        -- Mus'hale: Dustbelcher ogres in the Dustbowl
   vendor nearest
 
 # ---------------------------------------------------------------- Around the Dustbowl
@@ -114,8 +119,11 @@ step Badlands: kill these as you meet them
 
 step Supplies and Studies
   zone Badlands
-  tip South-east of the Valley of Fangs, Dustbelcher Ogres (38-39) camp in the canyon: kill them for Mus'hale's Stolen Supplies and take rubbings from the stone etchings nearby.
-  complete 97663 @62.0,70.2 map 1418
+  tip In the Dustbowl near Mirage Flats, kill Dustbelcher Ogres and Brutes for Mus'hale's Stolen Supplies. Both Etched Stones lie south of the camp, the small one to the east and the large one to the west.
+  collect 278515 quest 97663.1 @30.21,58.25 map 1418 live
+  use 278515 quest 97663.2 @31.68,60.9 map 1418 live -- Small rock rubbing
+  use 278515 quest 97663.3 @28.85,60.4 map 1418 live -- Large rock rubbing
+  complete 97663 @28.85,60.4 map 1418 live
 
 step Valley of Fangs: Barbecued Buzzard Wings
   zone Badlands
@@ -124,7 +132,7 @@ step Valley of Fangs: Barbecued Buzzard Wings
 
 step Kargath: coyotes and ogres
   zone Badlands
-  tip Head west back to Kargath for Neeka Bloodscar (upstairs on Kargath's upper level), Jarkal Mossmeld and Mus'hale so you reach level 38+ before tackling the Rock Elementals and Stonevault troggs.
+  tip Head west back to Kargath for Neeka Bloodscar (upstairs on Kargath's upper level), Jarkal Mossmeld and Mus'hale before tackling the Rock Elementals and Stonevault troggs.
   turnin 1419                         -- Neeka Bloodscar, upstairs
   turnin 2258                         -- Jarkal Mossmeld, inside
   turnin 97663                        -- Mus'hale

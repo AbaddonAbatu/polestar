@@ -112,6 +112,7 @@ local openKey, openPage
 local attunementCache = {} -- the one decoded page
 local bestAt = {} -- key -> level | false (Dungeons.BestAt)
 local attuneFacts = {} -- key -> its page's attunements, names as the data has them (Dungeons.AttunementFacts)
+local questPages -- [questId] = { [key] = true }: dungeons whose page lists the quest (Dungeons.OnOtherPage)
 
 ---------------------------------------------------------------------------
 -- Registration and loading
@@ -123,7 +124,7 @@ function Dungeons.Register(group, a, b)
 	elseif group == "dungeon" then
 		if type(a) == "table" then for k, v in pairs(a) do summaries[k] = v end end
 		if type(b) == "table" then for k, v in pairs(b) do sources[k] = v end end
-		openKey, openPage, bestAt, attuneFacts = nil, nil, {}, {}
+		openKey, openPage, bestAt, attuneFacts, questPages = nil, nil, {}, {}, nil
 	elseif group == "marks" then
 		-- The dungeon marks per side, as the Codex build wrote them (Dungeons/Mark.lua reads them).
 		if type(a) == "table" then Dungeons.marks = a end
@@ -271,6 +272,8 @@ end
 -- Wing doors locked by a key item until the character holds it (#6129:
 -- Stratholme's Service Entrance / Eastwall Gate needs Key to the City,
 -- which drops inside from Magistrate Barthilas, reached through the Main Gate).
+-- Only a key on the character opens the door: one left in the bank does not
+-- (the keyring counts as the bags, see Compat.GetItemCount).
 local WING_KEY = {
 	stratholme = { undead = 12382 },
 }
@@ -278,7 +281,7 @@ local WING_KEY = {
 local function doorLocked(key, d)
 	local map = key and d and d.wing and WING_KEY[key]
 	local item = map and map[d.wing]
-	return item ~= nil and (tonumber(ns.Compat.GetItemCount(item, true)) or 0) <= 0
+	return item ~= nil and (tonumber(ns.Compat.GetItemCount(item)) or 0) <= 0
 end
 
 local function entranceOf(key, s, wings, openOnly)
@@ -475,6 +478,16 @@ function Dungeons.WingOf(kind, id)
 	return rec and rec.wing or nil
 end
 
+-- A wing's name as players read it, for "inside Dire Maul (West)" (#6628); nil for a wing with no name here.
+local wingLabels
+function Dungeons.WingLabel(wing)
+	wingLabels = wingLabels or {
+		east = L["East"], west = L["West"], north = L["North"],
+		graveyard = L["Graveyard"], library = L["Library"], armory = L["Armory"], cathedral = L["Cathedral"],
+	}
+	return wing and wingLabels[wing] or nil
+end
+
 function Dungeons.Quests(key, faction)
 	local p = page(key)
 	if not p then return {} end
@@ -490,6 +503,38 @@ function Dungeons.Quest(key, id)
 	if not (p and id) then return nil end
 	for _, q in ipairs(p.quests) do if q.id == id then return q end end
 	return p.chain[id]
+end
+
+-- Whether quest id belongs to another dungeon's journal page (outside `key`):
+-- follow-ups in another dungeon's pickup guide cannot take it on the way (#6704).
+function Dungeons.OnOtherPage(key, id)
+	if not (id and ready()) then return false end
+	if not questPages then
+		-- Pickup asks about prerequisites outside its page. The Codex
+		-- marks already tell us whether any other page lists them, without
+		-- compiling the whole journal on the first nearby quest scan.
+		-- A mark for this very page cannot rule out a second owner.
+		local owner = Dungeons.MarkedPage and Dungeons.MarkedPage(id)
+		if owner == false then return false end
+		if owner and owner ~= key then return true end
+		questPages = {}
+		for k in pairs(sources) do
+			local p = pageFacts(k)
+			for _, q in ipairs(p and p.quests or {}) do
+				if q.id then
+					local set = questPages[q.id]
+					if not set then set = {}; questPages[q.id] = set end
+					set[k] = true
+				end
+			end
+		end
+	end
+	local set = questPages[id]
+	if not set then return false end
+	for k in pairs(set) do
+		if k ~= key then return true end
+	end
+	return false
 end
 
 local WHO_WHY = { class = true, race = true }
@@ -571,10 +616,19 @@ local OBJECTIVE = {
 -- The quest text tokens a summary keeps: $B a line break (a space here),
 -- $N name, $C class, $R race, $G male:female;
 local function fill(s)
-	local name = UnitName and UnitName("player") or ""
-	local class = UnitClass and UnitClass("player") or ""
-	local race = UnitRace and UnitRace("player") or ""
-	local female = UnitSex and UnitSex("player") == 3
+	local R = ns.Compat and ns.Compat.Readable
+	local name = UnitName and UnitName("player")
+	if R then name = R(name) end
+	name = type(name) == "string" and name or ""
+	local class = UnitClass and UnitClass("player")
+	if R then class = R(class) end
+	class = type(class) == "string" and class or ""
+	local race = UnitRace and UnitRace("player")
+	if R then race = R(race) end
+	race = type(race) == "string" and race or ""
+	local sex = UnitSex and UnitSex("player")
+	if R then sex = R(sex) end
+	local female = sex == 3
 	s = gsub(gsub(s, "%s*%$[Bb]%s*", " "), "  +", " ")
 	s = gsub(s, "%$[Gg]%s*([^:;]*):([^;]*);", function(m, f) return female and f or m end)
 	s = gsub(s, "%$([NnCcRr])", function(t)

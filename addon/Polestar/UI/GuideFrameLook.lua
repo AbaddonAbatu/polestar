@@ -203,7 +203,21 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- Bare: the transparent style, and the pill bar while it stands on the world (GF.PillBare).
 		F.psBare = clear or GF.PillBare()
 		-- Super compact and the transparent style: its buttons are their glyph alone, every look's art off (W.PlainIcons).
-		W.PlainIcons(F, clear or GF.Minimal())
+		local mini = GF.Minimal()
+		W.PlainIcons(F, clear or mini)
+		local bv, goals = GF.bodyView, GF.parts and GF.parts.goals
+		if bv then
+			bv.psNoBar = mini or nil
+			if mini then bv.Bar:Hide() end
+		end
+		if goals then
+			goals.psNoBar = mini or nil
+			if mini then
+				Anim.Stop(goals.Bar, "alpha")
+				goals.Bar:SetAlpha(0)
+				goals.Bar:Hide()
+			end
+		end
 		-- This window's own ground and border (guideWindow.border).
 		F.psNoBorder = not GF.On("border") or nil
 		GF.ApplyGround()
@@ -330,7 +344,8 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- middle of their tab's art.
 		b.Close:ClearAllPoints()
 		b.Close:SetPoint("RIGHT", b, "RIGHT", -3 - Theme.Metric("guideTabInset", 0), 0)
-		local kit, mid = Theme.KitTab(b, b.psActive, nil, true, b.Close)
+		b.psBare = F.psBare or nil
+		local kit, mid = Theme.KitTab(b, b.psActive, nil, true, b.Close, GF.BarsBottom())
 		-- The close at the skin's rest strength (a skin change while it rests).
 		if not b:IsMouseOver() then b.Close:SetAlpha(GF.TabCloseRest()) end
 		b.Icon:SetPoint("LEFT", b, "LEFT", 9, kit and mid or 0)

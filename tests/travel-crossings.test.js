@@ -580,6 +580,9 @@ test('Azshara ground routes cannot walk up the cliff to Nyrill on Xylem\'s Tower
 		local xylem = { c = 1, map = 1447, wx = 3982, wy = -4760.5, z = 304.8, label = "Archmage Xylem" }
 		local southGround = { wx = 2954.8, wy = -4234.8, z = 94 }
 		local onTower = { wx = 3982, wy = -4760.5, z = 304.8 }
+		local down = assert(N.PlanRoute({ c = 1, map = 1447, wx = onTower.wx, wy = onTower.wy, z = onTower.z,
+			target = uneLe, faction = 1, speed = 11.2 }))
+		assert(not down[1].handmade and down[1].to.z > 215, "walk the plateau to Nyrill on the walking map")
 		emit({
 			groundToGround = route(southGround, uneLe),
 			groundToTower = route(southGround, xylem),
@@ -611,6 +614,10 @@ test('Blasted Lands coastal strip area matches TravelData.lua and overland route
 		{ ...readFix('map-frames.json').era, 1419: blasted, 1435: swamp },
 		{ ...readFix('zones.json'), 1419: { name: 'Blasted Lands', type: 3 }, 1435: { name: 'Swamp of Sorrows', type: 3 } },
 	);
+	for (const override of [{ openTo: 1419 }, { openTo: -1 }, { z: { min: 1, max: 10 } }]) {
+		const invalid = validateCrossings({ schema: 1, areas: [{ ...coast, ...override }] }, f);
+		assert.ok(invalid.errors.some((s) => s.includes('openTo')));
+	}
 	const set = validateCrossings({ schema: 1, areas: [coast] }, f);
 	assert.deepEqual(set.errors, []);
 	const generated = crossingsLua(set, f, { complete: true, live: {} }).find((line) => line.includes('id = "misty-reed-strand-coast"'));
@@ -639,6 +646,8 @@ test('Blasted Lands coastal strip area matches TravelData.lua and overland route
 		emit({
 			serpent = legs({ map = 1419, wx = -11417.1, wy = -3455.7 }, swampTarget),
 			nethergarde = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, swampTarget),
+			toSwamp = legs({ map = 1419, wx = -10894.6, wy = -3645.0 }, swampTarget),
+			coastFromKeep = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, marshCoast),
 			fromSwamp = legs({ map = 1435, wx = -10457, wy = -3279.2 }, marshCoast),
 			coastZone = N.travel.ZoneOf(1419, 0, -10894.5, -3639.9),
 			nethergardeZone = N.travel.ZoneOf(1419, 0, -11112.2, -3435.7),
@@ -646,7 +655,53 @@ test('Blasted Lands coastal strip area matches TravelData.lua and overland route
 	` });
 	assert.deepEqual(out.serpent, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
 	assert.deepEqual(out.nethergarde, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
-	assert.deepEqual(out.fromSwamp, ['walk', 'swamp-of-sorrows--blasted-lands-misty-reed-strand', 'walk']);
+	assert.deepEqual(out.fromSwamp, ['walk']);
+	assert.deepEqual(out.toSwamp, ['walk']);
+	assert.deepEqual(out.coastFromKeep, ['walk', 'carbonite-blasted-lands--swamp-of-sorrows', 'walk']);
 	assert.equal(out.coastZone, 'misty-reed-strand-coast');
 	assert.equal(out.nethergardeZone, 1419);
+});
+
+test('Feathermoon Stronghold islands area matches TravelData.lua and routes across the bay by boat instead of swimming (#6951)', () => {
+	const feralas = { c: 1, top: -2366.667, bottom: -7000, left: 5441.667, right: -1508.333 };
+	const areas = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'crossings.json'), 'utf8')).areas;
+	const island = areas.find((a) => a.id === 'feathermoon-islands');
+	assert.ok(island, 'feathermoon-islands area entry exists in data/crossings.json');
+	const f = new Frames(
+		{ ...readFix('map-frames.json').era, 1444: feralas },
+		{ ...readFix('zones.json'), 1444: { name: 'Feralas', type: 3 } },
+	);
+	const set = validateCrossings({ schema: 1, areas: [island] }, f);
+	assert.deepEqual(set.errors, []);
+	const generated = crossingsLua(set, f, { complete: true, live: {} }).find((line) => line.includes('id = "feathermoon-islands"'));
+	assert.ok(generated, 'crossingsLua generates the feathermoon-islands line');
+	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
+
+	const { emitted: [out] } = runAddon({ script: plannerLua() + `
+		local N = Polestar.Nav
+		local function route(from, to)
+			local res = {}
+			for _, l in ipairs(N.PlanRoute({
+				c = 1, map = from.map, wx = from.wx, wy = from.wy,
+				target = to, faction = 1, level = 46, speed = 7,
+			}) or {}) do
+				res[#res + 1] = l.transport and l.transport.id or l.kind
+			end
+			return res
+		end
+		local courierBoat = { c = 1, map = 1444, wx = -5384.4, wy = 2285.7, label = "Wrecked Row Boat" }
+		local shalzarusCave = { c = 1, map = 1444, wx = -5634.5, wy = 3457.5, label = "Mysterious Relic" }
+		emit({
+			toMainland = route({ map = 1444, wx = -4500.3, wy = 3135.0 }, courierBoat),
+			toIsleOfDread = route({ map = 1444, wx = -4381.7, wy = 3289.3 }, shalzarusCave),
+			islandZone = N.travel.ZoneOf(1444, 1, -4500.3, 3135.0),
+			zorbinBeach = N.travel.ZoneOf(1444, 1, -4023.4, 2897.9),
+			courierZone = N.travel.ZoneOf(1444, 1, -5384.4, 2285.7),
+		})
+	` });
+	assert.deepEqual(out.toMainland, ['walk', 'boat-feathermoon', 'walk']);
+	assert.deepEqual(out.toIsleOfDread, ['walk']);
+	assert.equal(out.islandZone, 'feathermoon-islands');
+	assert.equal(out.zorbinBeach, 1444);
+	assert.equal(out.courierZone, 1444);
 });

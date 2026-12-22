@@ -86,6 +86,11 @@ local planners = {} -- kind -> build(id): guide kinds other modules build
 local ITEM_KINDS = Lookup.ITEM_KINDS
 local PREFIX = "lookup/"
 local INSIDE_CHANCE = 10 -- percent: an inside source rarer than this is no place to send the player (itemSpot)
+local DEFAULT_DROP_CHANCE = 10 -- percent when a drop source omits chance (Sources.lua DEFAULT_DROP_CHANCE)
+local DEFAULT_OBJECT_CHANCE = 50
+local NPC_RESPAWN = 300 -- seconds before a depleted single spawn respawns
+local OBJECT_SEARCH = 120
+local OBJECT_SEC = 15
 
 local function Codex() return ns.Codex end
 
@@ -309,24 +314,37 @@ local function rareGivesWay(item)
 	return topRare and common
 end
 
--- Where to collect a quest item: the nearest spawn of its best drop or object
--- source (of those that need no group, when there are any: soloSource); else,
--- with `inside` (see questStep), where its best source without
--- a known spawn is, unless that source rarely gives it (under INSIDE_CHANCE
--- percent: Razorgore's 1.5% Nexus Crystal is no errand) -> point, its name
--- (an inside source only), the best source's spawns (a placed source only),
--- the best placed source's NPC record (a drop only). The best placed source
--- is the one whose spawns give the most of the `need` items still wanted: its
--- chance times as many of its spawns as items are wanted (#5229: ten Rage Scar
--- Yeti Hides come from the eight yetis of the Rage Scar cave at 26%, not from
--- the one Lurking Feral Scar at 37%; one item still goes to the best chance).
+-- Expected travel + farm seconds for a placed item source when a travel estimate
+-- `travel` exists, keeping single-spawn bottlenecks costly when `need` exceeds
+-- the source's spawn count (#5229, #6446).
+local function sourceCost(kind, rec, srcChance, need, pLevel, travel, spawns)
+	if not travel then return nil end
+	local chance = srcChance and srcChance > 0 and srcChance or (kind == "object" and DEFAULT_OBJECT_CHANCE or DEFAULT_DROP_CHANCE)
+	local per = kind == "npc" and (Lookup.KillSeconds and Lookup.KillSeconds(rec.level, pLevel, rec.elite) or 40) or OBJECT_SEC
+	if need > spawns then
+		local respawn = (kind == "object" and OBJECT_SEARCH or NPC_RESPAWN) / spawns
+		if respawn > per then per = respawn end
+	end
+	return travel + (100 * need / chance) * per
+end
+
+-- Where to collect a quest item: the nearest spawn of its fastest placed drop
+-- or object source (travel plus expected farm time when `from` can be priced,
+-- falling back to yield = chance * min(#spawns, need) without travel; #5229,
+-- #6446), preferring sources that need no group (soloSource); else, with
+-- `inside` (see questStep), where its best source without a known spawn is,
+-- unless that source rarely gives it (under INSIDE_CHANCE percent: Razorgore's
+-- 1.5% Nexus Crystal is no errand) -> point, its name (an inside source only),
+-- the best source's spawns (a placed source only), the best placed source's NPC
+-- record (a drop only), and the best placed source's id and kind.
 local function itemSpot(itemId, from, inside, direct, need)
 	local C = Codex()
 	local item = C.Item(itemId)
 	if not item then return nil end
 	need = math.max(1, tonumber(need) or 1)
+	local pLevel = Lookup.PlayerInfo and Lookup.PlayerInfo().level or 1
 	-- best[1]: the best placed source that needs no group; best[2]: the best of all.
-	local best, placed, placedChance, placedName = {}, nil, nil, nil
+	local best, placed, placedChance, placedName, placedId, placedKind = {}, nil, nil, nil, nil, nil
 	local noRare = rareGivesWay(item)
 	for _, src in ipairs(item.sources or {}) do
 		local rec, kind, id
@@ -339,18 +357,32 @@ local function itemSpot(itemId, from, inside, direct, need)
 		if noRare and kind == "npc" and rec and rec.rare then rec, kind = nil, nil end
 		local chance = src.chance or 0
 		if rec and rec.spawns and #rec.spawns > 0 then
-			local yield = chance * math.min(#rec.spawns, need)
+			local s, travel = Lookup.Nearest(rec.spawns, from, true)
+			-- The count covers the whole NPC record. Only credit it to one point when there is no second camp (#5604).
+			local spawns = #rec.spawns == 1 and rec.spawnCount and rec.spawnCount > 0 and rec.spawnCount or #rec.spawns
+			local cost = sourceCost(kind, rec, src.chance, need, pLevel, travel, spawns)
+			local yield = chance * math.min(spawns, need)
 			for i = soloSource(kind, rec, src.chance) and 1 or 2, 2 do
-				if not best[i] or yield > best[i].yield then best[i] = { rec = rec, kind = kind, yield = yield } end
+				local cur = best[i]
+				if not cur
+					or (cost and not cur.cost)
+					or (cost and cur.cost and cost < cur.cost)
+					or (not cost and not cur.cost and yield > cur.yield) then
+					best[i] = { rec = rec, kind = kind, id = id, spawn = s, cost = cost, yield = yield }
+				end
 			end
 		elseif kind and inside and not best[2] and (src.chance == nil or chance >= INSIDE_CHANCE) and (not placed or chance > placedChance) then
 			local p = inside(kind, id)
-			if p then placed, placedChance, placedName = p, chance, (rec and rec.name) or (C.Name(kind, id)) end
+			if p then placed, placedChance, placedName, placedId, placedKind = p, chance, (rec and rec.name) or (C.Name(kind, id)), id, kind end
 		end
 	end
 	local b = best[1] or best[2]
-	if b then return Lookup.Nearest(b.rec.spawns, from, direct), nil, b.rec.spawns, b.kind == "npc" and b.rec or nil end
-	return placed, placedName
+	if b then
+		local s = direct and b.spawn or Lookup.Nearest(b.rec.spawns, from, direct)
+		return s, nil, b.rec.spawns, b.kind == "npc" and b.rec or nil, b.id, b.kind
+	end
+	if placed then return placed, placedName, nil, nil, placedId, placedKind end
+	return nil
 end
 
 -- The nearest seller of an item, of those this character may deal with
@@ -391,7 +423,7 @@ end
 -- more, with a second of the same kind that does too. -> goal
 local NAMED_CHANCE = 50
 
-local function itemFrom(goal, itemId)
+local function itemFrom(goal, itemId, chosenId, chosenKind)
 	local C = Codex()
 	local item = C.Item(itemId)
 	if not item then return goal end
@@ -411,6 +443,16 @@ local function itemFrom(goal, itemId)
 		end
 	end
 	if #solo > 0 then located = solo end
+	-- An item dropped only inside an instance has no outdoor spawns, so keep the
+	-- instance dropper or object chosen by itemSpot (#5764).
+	if #located == 0 and chosenId and chosenKind then
+		local r = chosenKind == "npc" and C.Npc(chosenId) or chosenKind == "object" and C.Object(chosenId)
+		local name = (r and r.name) or (C.Name and C.Name(chosenKind, chosenId))
+		if name then
+			local rec = r and r.name and r or { name = name, rare = r and r.rare, elite = r and r.elite, boss = r and r.boss, faction = r and r.faction }
+			located[1] = { kind = chosenKind, id = chosenId, rec = rec, chance = 0 }
+		end
+	end
 	if #located == 0 then return goal end
 	table.sort(located, function(a, b)
 		if a.chance ~= b.chance then return a.chance > b.chance end
@@ -419,6 +461,14 @@ local function itemFrom(goal, itemId)
 	local few = #located <= 2
 	local top, second = located[1], located[2]
 	if not (few or top.chance >= NAMED_CHANCE) then return goal end
+	if chosenId and not (top.id == chosenId and top.kind == chosenKind) then
+		for i = 2, #located do
+			if located[i].id == chosenId and located[i].kind == chosenKind and top.chance > located[i].chance then
+				top, second = located[i], few and located[1] or nil
+				break
+			end
+		end
+	end
 	-- An object with the item's own name is the item lying there (#4929, the
 	-- Bundle of Hay): the line names no source. Engine's goalText leaves it
 	-- out when `from` is the item's name, as in a compiled guide; the names
@@ -440,6 +490,24 @@ local function itemFrom(goal, itemId)
 		goal.fromAlso, goal.fromAlsoId = second.rec.name, second.id
 	end
 	return goal
+end
+
+-- A quest can record the auction house where players acquired a material
+-- (#5427). The pickup can be by the mailbox across the square from the
+-- auctioneer. Keep the ordinary sources for Self-Found and other items.
+local function materialPickup(o)
+	if not (o.map and o.x and o.y and ns.AuctionBuys and ns.AuctionBuys.AtAuctioneer) then return false end
+	if ns.Materials and ns.Materials.SelfFound() then return false end
+	local C = Codex()
+	local material = ns.Compat.ItemKind(o.id) == 7
+	if not material then
+		local item = C.Item(o.id)
+		for _, src in ipairs(item and item.sources or {}) do
+			if src.type == "craft" and src.skillLine then material = true; break end
+		end
+	end
+	local side = material and Lookup.PlayerInfo().code
+	return side and ns.AuctionBuys.AtAuctioneer(o, C, side, 80)
 end
 
 -- The step's line for an item no mob or object gives where the data places
@@ -516,7 +584,7 @@ local function spawnSpots(goal, spawns)
 		if s.map == map and frame(s.f) == f and s.x and s.y then
 			local c, wx, wy = toWorld(map, s.x, s.y, f)
 			if c ~= c0 then return goal end
-			pts[#pts + 1] = { x = s.x, y = s.y, wx = wx, wy = wy }
+			pts[#pts + 1] = { x = s.x, y = s.y, z = s.z, wx = wx, wy = wy }
 			sx, sy = sx + s.x, sy + s.y
 		end
 	end
@@ -559,7 +627,7 @@ local function spawnSpots(goal, spawns)
 	local cap = spread and SPOTS.SPREAD_CAP or SPOTS.CAMP_CAP
 	local spots = {}
 	for i, p in ipairs(order) do
-		spots[i] = { x = p.x, y = p.y, r = r, n = 1, alt = i > cap or nil }
+		spots[i] = { x = p.x, y = p.y, z = p.z, r = r, n = 1, alt = i > cap or nil }
 	end
 	goal.spots = spots
 	if spread then goal.spread = true end
@@ -838,11 +906,13 @@ local function questStep(q, from, isTarget, opts)
 	local within, order = {}, {}
 	local function mark(p, name)
 		if not (p and p.name and name) then return end
-		local list = within[p.name]
+		-- The wing its door leads into, where the instance has one per wing (#6628: Dire Maul's three).
+		local where = p.wingName and format(L["%s (%s)"], p.name, p.wingName) or p.name
+		local list = within[where]
 		if not list then
 			list = {}
-			within[p.name] = list
-			order[#order + 1] = p.name
+			within[where] = list
+			order[#order + 1] = where
 		end
 		for _, n in ipairs(list) do
 			if n == name then return end
@@ -851,7 +921,7 @@ local function questStep(q, from, isTarget, opts)
 	end
 	local function insideGroup(p)
 		if not (p and p.name) then return nil end
-		local g = { kind = p.kind or "dungeon", name = p.name, finder = true }
+		local g = { kind = p.kind or "dungeon", name = p.name, finder = true, wing = p.wing }
 		if type(p.instanceMap) == "number" then g.map = p.instanceMap end
 		return g
 	end
@@ -985,9 +1055,12 @@ local function questStep(q, from, isTarget, opts)
 				end
 				goals[#goals + 1] = spawnSpots(at(goal, s), npc and npc.spawns)
 			end
+		elseif o.type == "item" and o.id and not handIn and materialPickup(o) then
+			goals[#goals + 1] = at({ t = "collect", item = o.id, itemName = C.Name("item", o.id) or o.text or itemName(o.id),
+				quest = q.id, oi = oi, count = count, title = q.title }, o)
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
-			local s, source, spawns, dropper = itemSpot(o.id, here, inside, direct, count)
+			local s, source, spawns, dropper, spotId, spotKind = itemSpot(o.id, here, inside, direct, count)
 			if source then mark(s, name) end
 			-- Made from an item the quest needs (the Codex's madeFrom), with no
 			-- place of its own: where that one comes from, so the arrow leaves
@@ -995,7 +1068,8 @@ local function questStep(q, from, isTarget, opts)
 			-- of Hakkar from inside the Sunken Temple).
 			for _, from in ipairs(not s and not (o.map and o.x and o.y) and o.madeFrom or {}) do
 				local fromName = (C.Name("item", from)) or itemName(from)
-				s, source, spawns, dropper = itemSpot(from, here, inside, direct, count)
+				s, source, spawns, dropper, spotId, spotKind = itemSpot(from, here, inside, direct, count)
+				if s then spotId, spotKind = nil, nil end
 				if source then mark(s, fromName) end
 				if s then break end
 			end
@@ -1017,7 +1091,7 @@ local function questStep(q, from, isTarget, opts)
 				end
 				local goal = spawnSpots(at(itemFrom({ t = "collect", item = o.id, itemName = name,
 					quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title,
-					group = eliteGroup(dropper) or eliteMark(o) or (source and insideGroup(s)) or nil }, o.id), s), spawns)
+					group = eliteGroup(dropper) or eliteMark(o) or (source and insideGroup(s)) or nil }, o.id, spotId, spotKind), s), spawns)
 				if source then goal.inside = true end
 				goals[#goals + 1] = goal
 			end
@@ -1125,9 +1199,9 @@ local function startItemGoal(q, from)
 	local K = ns.Compat
 	local item = q.start and q.start.item and q.start.item[1]
 	if not item or K.IsOnQuest(q.id) or (K.GetItemCount(item, true) or 0) > 0 then return nil end
-	local s, _, spawns, dropper = itemSpot(item, from)
+	local s, _, spawns, dropper, spotId, spotKind = itemSpot(item, from)
 	if not s then return nil end
-	return spawnSpots(at(itemFrom({ t = "collect", item = item, itemName = itemName(item), count = 1, group = eliteGroup(dropper) }, item), s), spawns)
+	return spawnSpots(at(itemFrom({ t = "collect", item = item, itemName = itemName(item), count = 1, group = eliteGroup(dropper) }, item, spotId, spotKind), s), spawns)
 end
 
 -- The quest whose reward is item `itemId`, for an item objective of quest
@@ -1594,7 +1668,7 @@ builders.drop = function(ctx, row)
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	if inst then
 		if located(row) then
-			steps[#steps + 1] = { title = inst.name, goals = { at({ t = "goto", text = inst.name, entrance = true }, row) } }
+			steps[#steps + 1] = { title = inst.name, goals = { at({ t = "goto", text = inst.name, entrance = true, instance = row.instance, wing = npc.wing }, row) } }
 		end
 		step.goals[1], step.goals[2] = kill, collect
 	else
@@ -1612,11 +1686,13 @@ builders.object = function(ctx, row)
 	if not (obj and located(row)) then return nil, "nolocation" end
 	local steps, err = dropSteps(ctx, row)
 	if not steps then return nil, err end
-	local step = { title = obj.name, goals = {
-		at({ t = "goto" }, row),
-		at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row),
-		at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row),
-	} }
+	local interact = spawnSpots(at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row), obj.spawns)
+	local collect = spawnSpots(at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row), obj.spawns)
+	local goals = {}
+	if not interact.spots then goals[#goals + 1] = at({ t = "goto" }, row) end
+	goals[#goals + 1] = interact
+	goals[#goals + 1] = collect
+	local step = { title = obj.name, goals = goals }
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	steps[#steps + 1] = step
 	return steps
@@ -1716,7 +1792,7 @@ end
 builders.spawn = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
 	if row.instance then
-		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true, instance = row.instance, wing = ctx.entity.wing }, row) } } }
 	end
 	local goals = { at({ t = "goto", text = ctx.name }, row) }
 	local e = ctx.entity
@@ -1738,7 +1814,7 @@ builders["end"] = builders.start
 
 builders.entrance = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
-	return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+	return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true, instance = ctx.id }, row) } } }
 end
 
 -- A zone's flight master, inn or middle (Sources' zone rows, #1743): one

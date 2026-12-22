@@ -559,6 +559,12 @@ local function classColor(file)
 		if not UnitClass then return nil end
 		local _
 		_, file = UnitClass("player")
+		local C = ns.Compat
+		if C and C.Readable then
+			file = C.Readable(file)
+		elseif issecretvalue and issecretvalue(file) then
+			file = nil
+		end
 		if not file then return nil end
 	end
 	local c = C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(file)
@@ -889,6 +895,11 @@ local function readContext()
 	CTX.faction = C.GetPlayerFaction and C.GetPlayerFaction() or nil
 	if UnitClass then
 		local _, class = UnitClass("player")
+		if C.Readable then
+			class = C.Readable(class)
+		elseif issecretvalue and issecretvalue(class) then
+			class = nil
+		end
 		CTX.class = class
 	end
 	local zone = C.GetUnitZone and C.GetUnitZone("player") or nil
@@ -1442,6 +1453,28 @@ function Theme.Media(name)
 	return MEDIA .. "UI\\" .. name
 end
 
+-- True during Feast of Winter Veil (Dec 15 through Jan 2), using the client's
+-- local calendar date. Cached once per session; tests may pass a `{ month, day }`
+-- table or set Theme._winterVeil.
+do
+	local cached
+	local function inWindow(t)
+		return type(t) == "table" and ((t.month == 12 and t.day >= 15) or (t.month == 1 and t.day <= 2)) or false
+	end
+	function Theme.WinterVeil(now)
+		if now ~= nil then return inWindow(now) end
+		if Theme._winterVeil ~= nil then return Theme._winterVeil and true or false end
+		if cached ~= nil then return cached end
+		local fn = date or (os and os.date)
+		if not fn then
+			cached = false
+			return false
+		end
+		cached = inWindow(fn("*t"))
+		return cached
+	end
+end
+
 -- Physical pixels per unit of a region's coordinate space (the screen's
 -- height in pixels over UIParent's in units, times the region's own scale
 -- over UIParent's). -> a number (1 where the client can't say)
@@ -1969,14 +2002,43 @@ local Dot = {
 	SIDES = { "TextLeft", "TextRight" },
 	-- Theme.Font's strings drawn in a face without it (Dot.undo).
 	less = setmetatable({}, { __mode = "k" }),
+	-- Turkish fallback for game tooltips (client FRIZQT__ lacks ğ, Ğ, ı, İ, ş, Ş).
+	TURKISH = MEDIA .. "Fonts\\FiraSans-Regular.ttf",
+	TR_FACES = {},
+	saved = setmetatable({}, { __mode = "k" }),
+	tipLines = setmetatable({}, { __mode = "k" }),
+	hooked = setmetatable({}, { __mode = "k" }),
 }
 for _, file in ipairs({
 	"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
 	"firasans-regular.ttf", "firasans-medium.ttf", "firasans-semibold.ttf",
 	"opensans-regular.ttf", "opensans-bold.ttf",
 	"barlowsemicondensed-light.ttf", "barlowsemicondensed-regular.ttf", "barlowsemicondensed-medium.ttf",
+}) do
+	Dot.FACES[file] = true
+	Dot.TR_FACES[file] = true
+end
+for _, file in ipairs({
 	"frizqt__.ttf", "arkai_t.ttf", "arkai_c.ttf", "arhei.ttf", "2002.ttf",
 }) do Dot.FACES[file] = true end
+function Dot.hasTurkish(text)
+	return type(text) == "string" and (text:find("\196[\158\159\176\177]") ~= nil or text:find("\197[\158\159]") ~= nil)
+end
+function Dot.trSafeFace(face)
+	local file = type(face) == "string" and face:match("([^\\/]+)$")
+	return file and Dot.TR_FACES[file:lower()] or false
+end
+function Dot.restoreTip(tip)
+	local lines = Dot.tipLines[tip]
+	if not lines then return end
+	for fs in pairs(lines) do
+		local orig = Dot.saved[fs]
+		if orig and fs.SetFont then
+			fs:SetFont(orig[1], orig[2], orig[3])
+			Dot.saved[fs] = nil
+		end
+	end
+end
 Theme.DOT_FACES = Dot.FACES
 
 -- Whether the font file `face` (a path; nil: the face Polestar's text is
@@ -2011,19 +2073,44 @@ end
 
 -- The game tooltip's lines (or another tooltip of the game's kind) as their
 -- face draws them (Theme.DotText): Polestar's tooltips take it before they
--- show. The game's tooltip font on a Russian client has no "·".
+-- show. The game's tooltip font on a Russian client has no "·", and the
+-- Latin client font has no Turkish ğ/Ğ/ı/İ/ş/Ş (#6542).
 function Theme.TipDots(tip)
 	local name = tip and tip.NumLines and tip.GetName and tip:GetName()
 	if not name then return end
+	if tip.HookScript and not Dot.hooked[tip] then
+		Dot.hooked[tip] = true
+		tip:HookScript("OnTooltipCleared", function(self) Dot.restoreTip(self) end)
+		tip:HookScript("OnHide", function(self) Dot.restoreTip(self) end)
+	end
 	local n = tip:NumLines()
 	if type(n) ~= "number" then return end
 	for i = 1, n do
 		for _, side in ipairs(Dot.SIDES) do
 			local fs = _G[name .. side .. i]
 			local text = fs and fs.GetText and fs:GetText()
-			if text and text:find(Dot.CHAR, 1, true) and fs.GetFont then
-				local shown = Theme.DotText(text, (fs:GetFont()))
-				if shown ~= text then fs:SetText(shown) end
+			if text then
+				local face = fs.GetFont and (fs:GetFont()) or nil
+				if fs.SetFont and Dot.hasTurkish(text) and not Theme.ScriptFont(text) and not Dot.trSafeFace(face) then
+					local curFace, size, flags = fs:GetFont()
+					if not Dot.saved[fs] and curFace then
+						Dot.saved[fs] = { curFace, size or 12, flags or "" }
+						local list = Dot.tipLines[tip]
+						if not list then list = setmetatable({}, { __mode = "k" }); Dot.tipLines[tip] = list end
+						list[fs] = true
+					end
+					fs:SetFont(Dot.TURKISH, size or 12, flags or "")
+					face = Dot.TURKISH
+				elseif Dot.saved[fs] and fs.SetFont then
+					local orig = Dot.saved[fs]
+					fs:SetFont(orig[1], orig[2], orig[3])
+					Dot.saved[fs] = nil
+					face = orig[1]
+				end
+				if text:find(Dot.CHAR, 1, true) and face then
+					local shown = Theme.DotText(text, face)
+					if shown ~= text then fs:SetText(shown) end
+				end
 			end
 		end
 	end
@@ -3284,6 +3371,88 @@ local function kitTintArt(f, o)
 	if d.kitFill and d.bg then each(d.bg, 0) end
 end
 
+-- kit.pillFrame: a skin's guidePill answer from its window frame's art (hooks.guidePill, UI/GuideFramePill.lua).
+-- The rim and the star's badge ring 2 px of opts.metal ({ r, g, b }). Off the Pill bar (info.round false) a pill
+-- 26 px or taller (a thin edge below, as the skins' window rule) wears opts.corner's corners (opts.cornerSize, 12)
+-- and opts.edgeH / opts.edgeV rails (opts.edge thick, 3), slim, on opts.grain tiled at opts.grainAlpha (0.30), in
+-- place of the rim; lit at full strength. -> the hook's answer: true while it draws the frame.
+-- PILL.tc: each corner's texcoords (the art is the top-left corner); PILL.sides: the rails.
+local PILL = { tc = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } },
+	sides = { "top", "bot", "left", "right" } }
+local function kitPillFrame(frame, info, o)
+	local own = skinStore(frame)
+	local set = own.pillFrame
+	info.edge, info.wide = o.metal, true
+	if not info.on or info.badge or info.round or (tonumber(info.height) or 0) < 26 or not o.corner then
+		if set then
+			for _, t in pairs(set) do t:Hide() end
+		end
+		return false
+	end
+	if not set then
+		set = {}
+		for corner, tc in pairs(PILL.tc) do
+			local c = frame:CreateTexture(nil, "BORDER", nil, 6)
+			c:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+			set[corner] = c
+		end
+		for _, side in ipairs(PILL.sides) do set[side] = frame:CreateTexture(nil, "BORDER", nil, 5) end
+		set.bot:SetTexCoord(0, 1, 1, 0)
+		set.right:SetTexCoord(1, 0, 0, 1)
+		local g = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
+		if g.SetHorizTile then g:SetHorizTile(true) end
+		if g.SetVertTile then g:SetVertTile(true) end
+		set.grain = g
+		own.pillFrame = set
+	end
+	local cs, et = o.cornerSize or 12, o.edge or 3
+	local a = info.lit and 1 or 0.7
+	for corner in pairs(PILL.tc) do
+		local c = set[corner]
+		c:SetTexture(o.corner)
+		c:ClearAllPoints()
+		c:SetPoint(corner, frame, corner, 0, 0)
+		c:SetSize(cs, cs)
+		c:SetVertexColor(1, 1, 1, a)
+		c:Show()
+	end
+	set.top:SetTexture(o.edgeH)
+	set.bot:SetTexture(o.edgeH)
+	set.left:SetTexture(o.edgeV)
+	set.right:SetTexture(o.edgeV)
+	set.top:ClearAllPoints()
+	set.top:SetPoint("TOPLEFT", frame, "TOPLEFT", cs, 0)
+	set.top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -cs, 0)
+	set.top:SetHeight(et)
+	set.bot:ClearAllPoints()
+	set.bot:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", cs, 0)
+	set.bot:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -cs, 0)
+	set.bot:SetHeight(et)
+	set.left:ClearAllPoints()
+	set.left:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -cs)
+	set.left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, cs)
+	set.left:SetWidth(et)
+	set.right:ClearAllPoints()
+	set.right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -cs)
+	set.right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, cs)
+	set.right:SetWidth(et)
+	local rails = o.edgeH ~= nil and o.edgeV ~= nil
+	for _, side in ipairs(PILL.sides) do
+		set[side]:SetVertexColor(1, 1, 1, a)
+		set[side]:SetShown(rails)
+	end
+	local g = set.grain
+	if o.grain then
+		g:SetTexture(o.grain, "REPEAT", "REPEAT")
+		g:ClearAllPoints()
+		g:SetPoint("TOPLEFT", frame, "TOPLEFT", et, -et)
+		g:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -et, et)
+		g:SetVertexColor(1, 1, 1, (o.grainAlpha or 0.30) * math.min(1, Theme.GroundAlpha()))
+	end
+	g:SetShown(o.grain ~= nil)
+	return true
+end
+
 local KIT = {
 	fill = fill, hoverWash = hoverWash, hideBorder = hideBorder, store = skinStore,
 	-- (frame, from, to, layer, sub, orient): from is the top (vertical) or the left ("HORIZONTAL").
@@ -3294,7 +3463,17 @@ local KIT = {
 		hideAll(skinStore(f))
 	end,
 	glow = kitGlow, gameArt = kitGameArt, crossfade = kitCrossfade, tintArt = kitTintArt,
-	color = kitColor,
+	color = kitColor, pillFrame = kitPillFrame,
+	-- kit.progressBar: a layout's thin progress bar (hooks.guideBar's info: track, fill, icon) as the skin's own
+	-- progress: the track in opts.groove ({ r, g, b, a }), the fill opts.fill's art (untinted), the glyph opts.glyph.
+	progressBar = function(info, o)
+		if info.track and o.groove then info.track:SetVertexColor(o.groove[1], o.groove[2], o.groove[3], o.groove[4] or 1) end
+		if info.fill and o.fill then
+			info.fill:SetTexture(o.fill)
+			info.fill:SetVertexColor(1, 1, 1, 1)
+		end
+		if info.icon and o.glyph then info.icon:SetVertexColor(o.glyph[1], o.glyph[2], o.glyph[3], 1) end
+	end,
 }
 Theme.SkinKit = KIT
 

@@ -1474,11 +1474,14 @@ function Q.SetTracked(set)
 end
 function Q.Tracked() return tracked end
 
-local function onLogEvent(event, arg)
+local function onLogEvent(event, arg, arg2)
 	if event == "UNIT_QUEST_LOG_CHANGED" and arg ~= "player" then return end
-	if event == "QUEST_ACCEPTED" and type(arg) == "number" then
-		hidden[arg] = true
-		turnedIn[arg] = nil
+	if event == "QUEST_ACCEPTED" then
+		local q = type(arg2) == "number" and arg2 > 0 and arg2 or arg
+		if type(q) == "number" then
+			hidden[q] = true
+			turnedIn[q] = nil
+		end
 	elseif event == "QUEST_TURNED_IN" and type(arg) == "number" then
 		turnedIn[arg] = GetTime() + TURNIN_BRIDGE
 		-- Recheck once the window has passed, in case the client never lists it.

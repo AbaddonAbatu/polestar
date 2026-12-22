@@ -686,7 +686,7 @@ fn skipping_a_crossing_s_near_end_walks_on_later_plans_near_the_crossing_walk_on
 fn thunder_bluff_to_camp_taurajo_walks_to_the_nearby_flight_master_without_leaving_the_city_347() {
 	let legs = run_raw(
 		r#"
-			-- The report's map positions, converted through the shipped frames.
+			-- The report's map positions in the shipped frames.
 			local legs = Polestar.Nav.PlanRoute({
 				c = 1, map = 1456,
 				wx = -850 + (-1545.833 + 850) * 0.5434,
@@ -1181,8 +1181,7 @@ fn azshara_ground_routes_never_walk_up_the_cliff_to_nyrill_on_xylems_tower_5879(
 	assert_eq!(out["plateauTargetNoZ"], "xylems-tower");
 }
 
-// #6481, #6444: Blasted Lands' eastern Swamp-coast strip (including swamp-of-sorrows--blasted-lands-misty-reed-strand's
-// Blasted Lands end at 71.59,14.68) sits behind coastal cliffs from Nethergarde Keep and Serpent's Coil, so overland
+// #6481, #6444: the coast is cut off from Nethergarde Keep and Serpent's Coil by cliffs, so overland
 // routes into Swamp of Sorrows must use the road pass near Stonard while Swamp routes to the coast still cross the beach.
 #[test]
 fn blasted_lands_overland_routes_to_swamp_of_sorrows_take_the_road_pass_not_misty_reed_cliffs_6481() {
@@ -1207,6 +1206,8 @@ fn blasted_lands_overland_routes_to_swamp_of_sorrows_take_the_road_pass_not_mist
 		emit({
 			serpent = legs({ map = 1419, wx = -11417.1, wy = -3455.7 }, swampTarget),
 			nethergarde = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, swampTarget),
+			toSwamp = legs({ map = 1419, wx = -10894.6, wy = -3645.0 }, swampTarget),
+			coastFromKeep = legs({ map = 1419, wx = -11112.2, wy = -3435.7 }, marshCoast),
 			fromSwamp = legs({ map = 1435, wx = -10457, wy = -3279.2 }, marshCoast),
 			coastZone = N.travel.ZoneOf(1419, 0, -10894.5, -3639.9),
 			nethergardeZone = N.travel.ZoneOf(1419, 0, -11112.2, -3435.7),
@@ -1214,9 +1215,99 @@ fn blasted_lands_overland_routes_to_swamp_of_sorrows_take_the_road_pass_not_mist
 	);
 	assert_eq!(out["serpent"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
 	assert_eq!(out["nethergarde"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
-	assert_eq!(out["fromSwamp"], json!(["walk", "swamp-of-sorrows--blasted-lands-misty-reed-strand", "walk"]));
+	assert_eq!(out["fromSwamp"], json!(["walk"]));
+	assert_eq!(out["toSwamp"], json!(["walk"]));
+	assert_eq!(out["coastFromKeep"], json!(["walk", "carbonite-blasted-lands--swamp-of-sorrows", "walk"]));
 	assert_eq!(out["coastZone"], "misty-reed-strand-coast");
 	assert_eq!(out["nethergardeZone"], 1419);
+}
+
+// #6951: Sardor Isle (Feathermoon Stronghold) and Isle of Dread share uiMap 1444 with mainland Feralas, so without
+// isolating the islands in areas, straight-line distance from Feathermoon to The Forgotten Coast beats waiting for
+// the ferry and plots a swim across the bay. Isolating the islands keeps the Isle of Dread swim direct while routing
+// mainland travel through the Feathermoon ferry.
+#[test]
+fn feralas_feathermoon_stronghold_routes_by_boat_not_swimming_6951() {
+	let out = run_raw(
+		r#"
+		local N = Polestar.Nav
+		local function route(from, to)
+			local res = {}
+			for _, l in ipairs(N.PlanRoute({
+				c = 1, map = from.map, wx = from.wx, wy = from.wy,
+				target = to, faction = 1, level = 46, speed = 7,
+			}) or {}) do
+				res[#res + 1] = l.transport and l.transport.id or l.kind
+			end
+			return res
+		end
+		local courierBoat = { c = 1, map = 1444, wx = -5384.4, wy = 2285.7, label = "Wrecked Row Boat" }
+		local shalzarusCave = { c = 1, map = 1444, wx = -5634.5, wy = 3457.5, label = "Mysterious Relic" }
+		emit({
+			toMainland = route({ map = 1444, wx = -4500.3, wy = 3135.0 }, courierBoat),
+			toIsleOfDread = route({ map = 1444, wx = -4381.7, wy = 3289.3 }, shalzarusCave),
+			islandZone = N.travel.ZoneOf(1444, 1, -4500.3, 3135.0),
+			zorbinBeach = N.travel.ZoneOf(1444, 1, -4023.4, 2897.9),
+			courierZone = N.travel.ZoneOf(1444, 1, -5384.4, 2285.7),
+		})"#,
+	);
+	assert_eq!(out["toMainland"], json!(["walk", "boat-feathermoon", "walk"]));
+	assert_eq!(out["toIsleOfDread"], json!(["walk"]));
+	assert_eq!(out["islandZone"], "feathermoon-islands");
+	assert_eq!(out["zorbinBeach"], 1444);
+	assert_eq!(out["courierZone"], 1444);
+}
+
+// #6004 (Giribaldi_TTV): when the walking engine measures a direct swim/walk from the player to the target across a
+// closed zone border (e.g. from Lordamere Lake or the Dawning Isles straight across to Tirisfal Glades), it must beat
+// an all-foot detour through the zone crossings even when swimming inflates the direct router cost above the unmeasured
+// straight-line estimate to the crossing. Estimates (no walkCost), portal-only areas, lift crossings and cheaper
+// flights keep the existing routes.
+#[test]
+fn a_measured_swim_across_a_closed_border_beats_a_long_crossing_detour_6004() {
+	let out = run(r#"
+		crossings()
+		local function labels(legs)
+			if not legs then return "no route" end
+			local out = {}
+			for i, l in ipairs(legs) do out[i] = l.kind .. "|" .. l.label end
+			return out
+		end
+		local function walkCost(_, wx, wy, start)
+			if start then return 1800, 600 end
+			return 1200, 1200
+		end
+		local r = {}
+		r.swim = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			walkCost = walkCost, target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
+		r.estimate = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
+		r.unpriced = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			walkLeft = 600, walkCost = function(_, _, _, start) if not start then return 1200, 1200 end end,
+			target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
+		r.longDirect = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			walkCost = function(_, _, _, start) if start then return 2400, 2400 end return 1200, 1200 end,
+			target = { c = 0, wx = -500, wy = -300, label = "Across Lake", map = 9003 } }))
+		r.onTheWay = labels(N.PlanRoute({ c = 0, wx = 600, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			walkCost = function(_, _, _, start) if start then return 595, 595 end return 280, 280 end,
+			target = { c = 0, wx = 600, wy = -300, label = "Past Gate", map = 9003 } }))
+		N.RegisterTravelData({}, true)
+		nav.useTravelWorld()
+		crossings({ areas = { { id = "island-vault", name = "Vault", map = 9003, c = 0, top = -400, bottom = -600, left = -250, right = -350 } } })
+		r.area = labels(N.PlanRoute({ c = 0, wx = -500, wy = 300, map = 9002, faction = 1, level = nav.level, known = {},
+			walkCost = function(_, _, _, start) if start then return 1800, 600 end return nil end,
+			target = { c = 0, wx = -500, wy = -300, label = "Vault", map = 9003 } }))
+		emit(r)"#);
+	assert_eq!(out["swim"], json!(["walk|Across Lake"]), "short direct swim beats the long crossing detour: {out}");
+	assert_eq!(out["estimate"], json!(["walk|Through the gate to East Vale", "walk|Through the gate to East Vale", "walk|Across Lake"]), "without a measure the crossing stays");
+	assert_eq!(out["unpriced"], out["estimate"], "a previous walking distance alone cannot open a closed border");
+	assert_eq!(
+		out["longDirect"],
+		json!(["walk|Through the gate to East Vale", "walk|Through the gate to East Vale", "walk|Across Lake"]),
+		"when the direct walk is no shorter than the raw crossing yards, the crossing stays"
+	);
+	assert_eq!(out["onTheWay"], json!(["walk|Through the gate to East Vale", "walk|Through the gate to East Vale", "walk|Past Gate"]), "an on-the-way crossing is never bypassed");
+	assert_eq!(out["area"], "no route", "portal-only area is never bypassed");
 }
 
 // KEPT IN JS:

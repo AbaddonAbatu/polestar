@@ -175,14 +175,14 @@ emit({ titles = titles() })
 }
 
 #[test]
-fn a_quest_well_above_the_player_comes_after_the_rest_however_near() {
+fn a_higher_level_quest_is_not_withheld_from_the_order() {
 	let out = run(r#"
 take(7004, 7002)
 assert(F.Start())
 stub.advance(1)
 emit({ titles = titles() })
 "#);
-	assert_eq!(strs(&out[0]["titles"]), ["Boar Hunt", "Ogre Menace"]);
+	assert_eq!(strs(&out[0]["titles"]), ["Ogre Menace", "Boar Hunt"]);
 }
 
 #[test]
@@ -793,4 +793,46 @@ emit({ first = first, small = small, why = why, there = titles()[1] })
 	assert_eq!(text(&out[0]["small"]), "Rat Problem");
 	assert_eq!(text(&out[0]["why"]), "Why Rat Problem first: kept while you walk");
 	assert_eq!(text(&out[0]["there"]), "Gnoll Trouble");
+}
+
+#[test]
+fn banked_quest_item_guides_to_bank_before_turnin_6483() {
+	let out = run(r#"
+local inBags, inBank = 0, 1
+local origCount = Polestar.Compat.GetItemCount
+Polestar.Compat.GetItemCount = function(id, includeBank)
+	if id == 8003 then return includeBank and (inBags + inBank) or inBags end
+	return origCount(id, includeBank)
+end
+Polestar.Materials = Polestar.Materials or {}
+Polestar.Materials.Nearest = function(kind)
+	if kind == "bank" then return { id = 9901, name = "Banker Todd", map = 9001, x = 40, y = 40 } end
+end
+take(7006)
+w.progress(7006, 1, 5)
+stub.advance(1)
+assert(F.Start())
+stub.advance(1)
+local stepsBank = F.Steps()
+local g1 = stepsBank[1].goals[1]
+-- Withdraw the item from the bank into bags: now the turn-in leads directly.
+inBags, inBank = 1, 0
+stub.fire("BAG_UPDATE_DELAYED")
+stub.advance(1)
+local stepsBags = F.Steps()
+emit({
+	bankGoal = g1.t,
+	bankItem = g1.item,
+	bankNote = g1.note,
+	bankNpc = g1.npcName,
+	bagsGoal = stepsBags[1].goals[#stepsBags[1].goals].t,
+	bagsHasBankGoal = stepsBags[1].goals[1].note == "In your bank",
+})
+"#);
+	assert_eq!(text(&out[0]["bankGoal"]), "collect");
+	assert_eq!(out[0]["bankItem"], 8003);
+	assert_eq!(text(&out[0]["bankNote"]), "In your bank");
+	assert_eq!(text(&out[0]["bankNpc"]), "Banker Todd");
+	assert_eq!(text(&out[0]["bagsGoal"]), "turnin");
+	assert_eq!(out[0]["bagsHasBankGoal"], false);
 }
