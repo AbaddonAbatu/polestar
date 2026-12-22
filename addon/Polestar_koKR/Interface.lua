@@ -1188,6 +1188,7 @@ L["%s, %s or %d more"] = "%s, %s 외 %d개"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "PvP 계급 달성"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "보상을 선택해 제출을 마치십시오."
@@ -2674,6 +2675,7 @@ L["Paired guides"] = "연계 가이드"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d 계급 점수"
 
 -- UI/GuideFrame.lua
 L["Location"] = "위치"
@@ -2963,6 +2965,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d 계급 점수"
+L["%d/%d RP (%d remaining)"] = "%d/%d 계급 점수 (%d 남음)"
+L["Rank Points"] = "계급 점수"
+L["Total Rank Points"] = "총 계급 점수"
+L["Weekly rank ceiling"] = "이번 주 최고 계급"
+L["Weekly cap"] = "주간 상한"
+L["Reached"] = "도달"
+L["Not reached"] = "미도달"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "%s행 승강기"

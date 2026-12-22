@@ -1,8 +1,7 @@
 ---
 section: players
 ---
-- Community guide goals can track live spendable currency and current PvP
-  rank. Rank goals also show progress toward the next rank and weekly cap
-  information without making Rank Points a completion condition; if the
-  client cannot read a value, the player can tick the goal manually. Spending
-  the currency later does not send the route back to a step it has passed.
+- Community guides can show how much Honor or other currency you have
+  and track your PvP rank. The tooltip shows Rank Points and weekly limits.
+  If the game cannot report your balance or rank, you can tick the goal
+  yourself (thanks ashergarland, #6676).

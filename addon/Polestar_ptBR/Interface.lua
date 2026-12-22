@@ -1106,6 +1106,7 @@ L["%s, %s or %d more"] = "%s, %s ou mais %d"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Alcance o ranque JxJ"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Escolha uma recompensa para concluir a entrega."
@@ -2592,6 +2593,7 @@ L["Paired guides"] = "Guias emparelhados"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d PR"
 
 -- UI/GuideFrame.lua
 L["Location"] = "Local"
@@ -2881,6 +2883,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
+L["%d RP"] = "%d PR"
+L["%d/%d RP (%d remaining)"] = "%d/%d PR (faltam %d)"
+L["Rank Points"] = "Pontos de ranque"
+L["Total Rank Points"] = "Total de pontos de ranque"
+L["Weekly rank ceiling"] = "Ranque máximo da semana"
+L["Weekly cap"] = "Limite semanal"
+L["Reached"] = "Atingido"
+L["Not reached"] = "Não atingido"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Elevador para %s"

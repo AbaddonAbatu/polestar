@@ -1451,7 +1451,7 @@ function UI.GoalBar(goal)
 	if kind == "pvprank" then
 		local label = L["PvP rank"] .. " " .. format("%d/%d", p.cur or 0, p.max)
 		if type(p.rankPoints) == "number" and type(p.rankPointsThreshold) == "number" then
-			label = label .. "  \194\183  " .. format("%d/%d RP", p.rankPoints, p.rankPointsThreshold)
+			label = label .. "  \194\183  " .. format(L["%d/%d RP"], p.rankPoints, p.rankPointsThreshold)
 		end
 		return frac, label
 	end

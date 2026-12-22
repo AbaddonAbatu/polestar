@@ -259,7 +259,7 @@ end
 -- chunk stays well inside Lua 5.1's cap on locals.
 local KEYS = {
 	only = { "classes", "races", "factions" },
-	goalNumbers = { "skillLine", "untilSkill", "yellow", "grey", "criteria", "level", "profLine", "profRank", "lvl", "grind", "limit", "xp", "upto", "currency", "amount", "forItem", "pvpRank" },
+	goalNumbers = { "skillLine", "untilSkill", "yellow", "grey", "criteria", "level", "profLine", "profRank", "lvl", "grind", "limit", "xp", "upto" },
 	goalRanks = { "rank", "qlvl" },
 	rewardLists = { "items", "choices" },
 	guideMaps = { "names", "written" },
@@ -301,7 +301,8 @@ local function checkWhen(list)
 		elseif k == "money" then
 			if not (WHEN_OPS[p.op] and isNum(p.n)) then return false end
 		elseif k == "currency" then
-			if not (not p.neg and WHEN_OPS[p.op] and isNum(p.currency) and p.currency >= 1 and p.currency <= 4294967295 and p.currency % 1 == 0 and isNum(p.n) and p.n >= 0 and p.n % 1 == 0) then return false end
+			if not (not p.neg and WHEN_OPS[p.op] and isNum(p.currency) and p.currency >= 1 and p.currency <= 4294967295 and p.currency % 1 == 0
+				and isNum(p.n) and p.n >= 0 and p.n <= 9007199254740991 and p.n % 1 == 0) then return false end
 		elseif k == "pvprank" then
 			if not (not p.neg and WHEN_OPS[p.op] and isNum(p.n) and p.n >= 0 and p.n <= 14 and p.n % 1 == 0) then return false end
 		elseif k == "onquest" then
@@ -554,7 +555,7 @@ local function checkGoal(goal)
 	if goal.currentLog ~= nil and (goal.currentLog ~= true or goal.t ~= "turnin") then return "bad currentLog" end
 	if goal.t == "rep" and (goal.standing < 1 or goal.standing > 8) then return "standing outside 1-8" end
 	if goal.t == "currency" and not (goal.currency >= 1 and goal.currency <= 4294967295 and goal.currency % 1 == 0
-		and goal.amount >= 1 and goal.amount <= 9007199254740991 and goal.amount % 1 == 0 and goal.currencyName ~= "") then return "bad currency" end
+		and goal.amount >= 1 and goal.amount <= 9007199254740991 and goal.amount % 1 == 0 and goal.currencyName:find("%S")) then return "bad currency" end
 	if goal.t == "pvprank" and not (goal.pvpRank >= 1 and goal.pvpRank <= 14 and goal.pvpRank % 1 == 0) then return "bad PvP rank" end
 	if goal.forItem ~= nil and not (goal.t == "currency" and isNum(goal.forItem) and goal.forItem >= 1 and goal.forItem <= 4294967295 and goal.forItem % 1 == 0) then return "bad forItem" end
 	-- `either` (format 11): one of its step's set.

@@ -1188,6 +1188,7 @@ L["%s, %s or %d more"] = "%s、%s 或另外 %d 個"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "達到 PvP 軍階"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "選擇一項獎勵以完成繳交。"
@@ -2674,6 +2675,7 @@ L["Paired guides"] = "配對指南"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d 軍階點數"
 
 -- UI/GuideFrame.lua
 L["Location"] = "位置"
@@ -2963,6 +2965,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d 軍階點數"
+L["%d/%d RP (%d remaining)"] = "%d/%d 軍階點數 (還差 %d)"
+L["Rank Points"] = "軍階點數"
+L["Total Rank Points"] = "軍階總點數"
+L["Weekly rank ceiling"] = "本週軍階上限"
+L["Weekly cap"] = "每週上限"
+L["Reached"] = "已達到"
+L["Not reached"] = "未達到"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "前往 %s 的升降梯"

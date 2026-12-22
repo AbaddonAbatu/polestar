@@ -3,7 +3,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { playGuide, statuses } = require('./helpers/play-guide');
+const { playGuide, statuses, SAVED_ID } = require('./helpers/play-guide');
 
 test('currency shortfall updates until the linked item is acquired, then stays complete', () => {
 	const [below, reached, shortfall, acquired, continued] = playGuide(
@@ -99,6 +99,7 @@ test('rank goals show RP and weekly progress without making RP a completion cond
 		threshold: 900, remaining: 900, total: 750, weeklyCeiling: 11, weeklyCapped: false,
 	});
 	assert.equal(capped.weeklyCapped, true);
+	assert.equal(capped.remaining, undefined);
 	assert.equal(capped.status, 'active');
 	assert.deepEqual(rankOnly, { status: 'active', manual: false, cur: 1, max: 4 });
 });
@@ -174,6 +175,8 @@ test('Guides.Validate accepts the new schema and rejects malformed ranks, curren
 			item = V(guide({ t = "currency", currency = 1792, amount = 7000, currencyName = "Honor Points", forItem = 0 })) or "",
 			rank = V(guide({ t = "pvprank", pvpRank = 15 })) or "",
 			negCurrency = V(guide({ t = "pvprank", pvpRank = 4 }, { { k = "currency", currency = 1792, op = ">=", n = 1, neg = true } })) or "",
+			huge = V(guide({ t = "pvprank", pvpRank = 4 }, { { k = "currency", currency = 1792, op = ">=", n = 9007199254740992 } })) or "",
+			blank = V(guide({ t = "currency", currency = 1792, amount = 1, currencyName = "   " })) or "",
 			highRank = V(guide({ t = "pvprank", pvpRank = 4 }, { { k = "pvprank", op = ">=", n = 15 } })) or "",
 		})`);
 	assert.equal(out.good, true);
@@ -181,5 +184,83 @@ test('Guides.Validate accepts the new schema and rejects malformed ranks, curren
 	assert.match(out.item, /bad forItem/);
 	assert.match(out.rank, /bad PvP rank/);
 	assert.match(out.negCurrency, /bad when/);
+	assert.match(out.huge, /bad when/);
+	assert.match(out.blank, /bad currency/);
 	assert.match(out.highRank, /bad when/);
+});
+
+test('the PvP rank event alone advances the guide', () => {
+	const [step] = playGuide(['step Rank', '  pvprank 1', 'step After', '  task "Continue"'],
+		`w.pvpRank = 1
+		stub.fire("PLAYER_PVP_RANK_CHANGED")
+		stub.advance(0.5)
+		emit(E.GetLiveStep())`);
+	assert.equal(step, 2);
+});
+
+test('secret values stay unknown even for less-than gates and readable rank needs no RP', () => {
+	const [hidden, rank] = playGuide([
+		'step Goals', '  currency 1792 7000 "Honor Points"', '  pvprank 4',
+		'step Currency', '  when currency 1792 < 1', '  task "Currency"',
+		'step Rank', '  when pvprank<1', '  task "Rank"',
+	], `snap()
+		w.setPvpProgression({ rank = 0, rankPoints = 777, rankPointsThreshold = 777, weeklyRankCeiling = 777 })
+		snap()`, `function issecretvalue(value) return value == 777 or value == 3 end
+		w.setCurrency(1792, 777, "Honor")
+		w.pvpRank = 3`);
+	assert.deepEqual(hidden.steps[0].goals.map((goal) => goal.manual), [true, true]);
+	assert.deepEqual(hidden.steps.map((step) => step.applies), [true, false, false]);
+	assert.equal(rank.steps[0].goals[1].cur, 0);
+	assert.equal(rank.steps[2].applies, true);
+});
+
+test('linked purchases survive either event order, losing the item and a reload on that character', () => {
+	const lines = ['step Buy', '  currency 1792 7000 "Honor" for item 123', '  task "Continue"'];
+	for (const buy of ['w.addItem(123, 1)', 'w.equip(123, true)', 'w.bank[123] = 1; stub.fire("PLAYERBANKSLOTS_CHANGED", 1)']) {
+		for (const actions of [[buy, 'w.setCurrency(1792, 0)'], ['w.setCurrency(1792, 0)', buy]]) {
+			const [mark, after] = playGuide(lines, `${actions.join('\nstub.advance(0.5)\n')}
+				stub.advance(0.5)
+				emit((PolestarCharDB.manual["${SAVED_ID}"] or {})["1:1"] or false)
+				w.bank[123] = nil
+				w.removeItem(123)
+				w.equip(123, false)
+				snap()`, 'w.setCurrency(1792, 7000)');
+			assert.equal(mark, true, buy);
+			assert.equal(statuses(after, 1)[0], 'done');
+		}
+	}
+	const [reload] = playGuide(lines, 'snap()', 'w.setCurrency(1792, 0)', `PolestarCharDB = { manual = { ["${SAVED_ID}"] = { ["1:1"] = true } } }`);
+	const [alt] = playGuide(lines, 'snap()', 'w.setCurrency(1792, 0)');
+	assert.equal(statuses(reload, 1)[0], 'done');
+	assert.equal(statuses(alt, 1)[0], 'active');
+});
+
+test('denied client reads fall back independently and a secret name uses the author label', () => {
+	const [before, after] = playGuide(['step Goals', '  currency 1792 7000 "Honor"', '  pvprank 4'],
+		`local goals = E.GetStepView(1).goals
+		emit({ text = goals[1].text, rank = goals[2].progress.cur, capped = goals[2].progress.weeklyCapped })
+		C_CurrencyInfo.GetCurrencyInfo = error
+		C_MajorFactions.GetMajorFactionProgressionInfo = error
+		stub.fire("CURRENCY_DISPLAY_UPDATE")
+		stub.fire("UPDATE_FACTION")
+		snap()`,
+		`function issecretvalue(v) return v == "Hidden" end
+		w.setCurrency(1792, 1, "Hidden")
+		C_MajorFactions.IsWeeklyRenownCapped = error
+		C_MajorFactions.GetTotalReputationForRenownLevel = error`);
+	assert.deepEqual(before, { text: 'Have at least 7000 Honor', rank: 0 });
+	assert.deepEqual(after.steps[0].goals.map((goal) => goal.manual), [true, true]);
+});
+
+test('the currency event alone advances the live step and a readable name wins', () => {
+	const [out] = playGuide(['step Earn', '  currency 1792 7000 "Fallback"', 'step Continue', '  task "Continue"'],
+		`local text = E.GetStepView(1).goals[1].text
+		w.currencies[1792].quantity = 7000
+		stub.advance(0.5)
+		local before = E.GetLiveStep()
+		stub.fire("CURRENCY_DISPLAY_UPDATE", 1792)
+		stub.advance(0.5)
+		emit({ text = text, before = before, after = E.GetLiveStep() })`,
+		'w.setCurrency(1792, 6946, "Honor Points")');
+	assert.deepEqual(out, { text: 'Have at least 7000 Honor Points', before: 1, after: 2 });
 });

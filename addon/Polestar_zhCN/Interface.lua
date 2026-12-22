@@ -1046,6 +1046,7 @@ L["Your %s guide asks for it: what you loot counts there."] = "你的%s指南需
 L["Back into"] = "返回"
 L["%s, %s or %d more"] = "%s、%s或另外%d个"
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "达到PvP军衔"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "选择一个奖励以完成交还。"
@@ -2533,6 +2534,7 @@ L["Paired guides"] = "配对指南"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d 军衔点数"
 
 -- UI/GuideFrame.lua
 L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = "你跳过了“%s”这一步。请撤销跳过并选择一种方式，才能继续后面的步骤。"
@@ -2822,6 +2824,14 @@ L["Every step you skipped in this guide comes back, where it still applies."] = 
 L["Hides this line until another finished quest is off your route."] = "隐藏此行，直到又有已完成的任务不在当前路线中。"
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
+L["%d RP"] = "%d 军衔点数"
+L["%d/%d RP (%d remaining)"] = "%d/%d 军衔点数 (还差%d)"
+L["Rank Points"] = "军衔点数"
+L["Total Rank Points"] = "军衔总点数"
+L["Weekly rank ceiling"] = "本周军衔上限"
+L["Weekly cap"] = "每周上限"
+L["Reached"] = "已达到"
+L["Not reached"] = "未达到"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "乘升降梯前往%s"

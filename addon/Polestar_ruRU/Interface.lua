@@ -1171,6 +1171,7 @@ L["%s, %s or %d more"] = "%s, %s или еще %d"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Получить PvP-звание"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Выберите награду, чтобы сдать задание."
@@ -2658,6 +2659,7 @@ L["Paired guides"] = "Связанные гайды"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d очк."
 
 -- UI/GuideFrame.lua
 L["Location"] = "Место"
@@ -2947,6 +2949,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d очк."
+L["%d/%d RP (%d remaining)"] = "%d/%d очк. (осталось %d)"
+L["Rank Points"] = "Очки звания"
+L["Total Rank Points"] = "Всего очков звания"
+L["Weekly rank ceiling"] = "Максимальное звание на неделе"
+L["Weekly cap"] = "Недельный лимит"
+L["Reached"] = "Достигнут"
+L["Not reached"] = "Не достигнут"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Подъемник до %s"

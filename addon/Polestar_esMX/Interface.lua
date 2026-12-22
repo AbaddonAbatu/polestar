@@ -1107,6 +1107,7 @@ L["Back into"] = "Vuelve a entrar a"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Alcanza el rango JcJ"
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Requiere Polestar %s o posterior."
@@ -2831,6 +2832,14 @@ L["%s · %d/%d"] = "%s · %d/%d"
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d PR"
+L["%d/%d RP (%d remaining)"] = "%d/%d PR (faltan %d)"
+L["Rank Points"] = "Puntos de rango"
+L["Total Rank Points"] = "Puntos de rango totales"
+L["Weekly rank ceiling"] = "Rango máximo semanal"
+L["Weekly cap"] = "Límite semanal"
+L["Reached"] = "Alcanzado"
+L["Not reached"] = "Sin alcanzar"
 
 -- UI/Lookup.lua
 L["Loading the Codex\226\128\166"] = "Cargando el Codex…"
@@ -3695,6 +3704,7 @@ L["Starts the quest %s"] = "Inicia la misión %s"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d PR"
 
 -- UI/Welcome.lua
 L["level %d %s"] = "personaje de nivel %d (%s)"

@@ -1194,6 +1194,7 @@ L["Back into"] = "Retourner dans"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Atteindre le rang JcJ"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Choisissez une récompense pour rendre la quête."
@@ -2680,6 +2681,7 @@ L["Expected from our route model: start around %s, finish around %s."] = "Prévu
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d PR"
 
 -- UI/GuideFrame.lua
 L["Location"] = "Lieu"
@@ -2969,6 +2971,14 @@ L["Hides this line until another finished quest is off your route."] = "Masque c
 -- L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = ""
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
+L["%d RP"] = "%d PR"
+L["%d/%d RP (%d remaining)"] = "%d/%d PR (%d restants)"
+L["Rank Points"] = "Points de rang"
+L["Total Rank Points"] = "Total des points de rang"
+L["Weekly rank ceiling"] = "Rang maximal de la semaine"
+L["Weekly cap"] = "Plafond hebdomadaire"
+L["Reached"] = "Atteint"
+L["Not reached"] = "Non atteint"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Ascenseur vers %s"

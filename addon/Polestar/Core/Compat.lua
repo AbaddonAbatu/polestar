@@ -215,14 +215,22 @@ function Compat.GetMoney()
 	return readable(GetMoney and GetMoney()) or 0
 end
 
+-- Optional client APIs can also reject a read. Never use a secret result
+-- as a table or include it in arithmetic.
+local function progressionRead(fn, ...)
+	if type(fn) ~= "function" then return nil end
+	local ok, value = pcall(fn, ...)
+	if ok then return readable(value) end
+end
+
 -- A spendable currency balance and its client-localized name; nil when this
 -- currency is unavailable or the client cannot expose its quantity.
 function Compat.GetCurrencyInfo(currencyID)
 	reads.currency = true
 	local currencies = C_CurrencyInfo
 	if not (type(currencyID) == "number" and currencyID > 0 and currencyID % 1 == 0
-		and currencies and currencies.GetCurrencyInfo) then return nil end
-	local info = readable(currencies.GetCurrencyInfo(currencyID))
+		and currencies) then return nil end
+	local info = progressionRead(currencies.GetCurrencyInfo, currencyID)
 	if type(info) ~= "table" then return nil end
 	local quantity = readable(info.quantity)
 	if type(quantity) ~= "number" or quantity < 0 or quantity % 1 ~= 0 then return nil end
@@ -231,22 +239,24 @@ function Compat.GetCurrencyInfo(currencyID)
 end
 
 -- Current PvP renown progression (Forever faction 2800); rank zero is valid.
-function Compat.GetPvPProgression()
+-- Only a displayed goal needs the extra RP and weekly reads.
+function Compat.GetPvPRank(progression)
 	reads.pvpRank = true
 	local factions = C_MajorFactions
-	if not (factions and type(factions.GetMajorFactionProgressionInfo) == "function") then return nil end
-	local info = readable(factions.GetMajorFactionProgressionInfo(2800))
+	local info = factions and progressionRead(factions.GetMajorFactionProgressionInfo, 2800)
 	if type(info) ~= "table" then return nil end
 	local rank = readable(info.renownLevel)
 	if type(rank) ~= "number" or rank < 0 or rank > 14 or rank % 1 ~= 0 then return nil end
-	local progression = { rank = rank }
+	if not progression then return rank end
 	local points = readable(info.renownReputationEarned)
 	if type(points) ~= "number" or points < 0 or points % 1 ~= 0 then points = nil end
 	local maxRank = readable(info.maxLevel)
 	if type(maxRank) ~= "number" or maxRank < rank or maxRank > 14 or maxRank % 1 ~= 0 then maxRank = 14 end
+	local capped = progressionRead(factions.IsWeeklyRenownCapped, 2800)
+	if type(capped) == "boolean" then progression.weeklyCapped = capped end
 	local threshold = readable(info.renownLevelThreshold)
 	if rank < maxRank and type(points) == "number" then progression.rankPoints = points end
-	if rank < maxRank and type(threshold) == "number" and threshold > 0 and threshold % 1 == 0 then
+	if rank < maxRank and not progression.weeklyCapped and type(threshold) == "number" and threshold > 0 and threshold % 1 == 0 then
 		progression.rankPointsThreshold = threshold
 		if progression.rankPoints then progression.rankPointsRemaining = math.max(0, threshold - progression.rankPoints) end
 	end
@@ -254,21 +264,13 @@ function Compat.GetPvPProgression()
 	if type(weeklyCeiling) == "number" and weeklyCeiling >= 0 and weeklyCeiling <= 14 and weeklyCeiling % 1 == 0 then
 		progression.weeklyRankCeiling = weeklyCeiling
 	end
-	local capped
-	if type(factions.IsWeeklyRenownCapped) == "function" then capped = readable(factions.IsWeeklyRenownCapped(2800)) end
-	if type(capped) == "boolean" then progression.weeklyCapped = capped end
-	if type(points) == "number" and type(factions.GetTotalReputationForRenownLevel) == "function" then
-		local base = readable(factions.GetTotalReputationForRenownLevel(2800, rank))
+	if points then
+		local base = progressionRead(factions.GetTotalReputationForRenownLevel, 2800, rank)
 		if type(base) == "number" and base >= 0 and base % 1 == 0 then
 			progression.totalRankPoints = base + points
 		end
 	end
-	return progression
-end
-
-function Compat.GetPvPRank()
-	local progression = Compat.GetPvPProgression()
-	return progression and progression.rank
+	return rank
 end
 
 -- Whether the open merchant repairs (false with no merchant window, or a

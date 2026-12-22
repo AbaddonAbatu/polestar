@@ -765,9 +765,9 @@ GF.Part(function(GF)
 			lines[#lines + 1] = { left = L["Reputation"], right = right }
 		elseif type(p) == "table" and p.kind == "pvprank" then
 			if type(p.rankPoints) == "number" then
-				local right = tostring(p.rankPoints) .. " RP"
+				local right = string.format(L["%d RP"], p.rankPoints)
 				if type(p.rankPointsThreshold) == "number" then
-					right = string.format("%d/%d RP (%d remaining)", p.rankPoints, p.rankPointsThreshold, p.rankPointsRemaining or 0)
+					right = string.format(L["%d/%d RP (%d remaining)"], p.rankPoints, p.rankPointsThreshold, p.rankPointsRemaining or 0)
 				end
 				lines[#lines + 1] = { left = L["Rank Points"], right = right }
 			end

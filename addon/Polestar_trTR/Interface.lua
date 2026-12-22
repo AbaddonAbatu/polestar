@@ -312,6 +312,7 @@ L["%s, %s or %d more"] = "%s, %s veya %d tane daha"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Şu PvP rütbesine ulaş"
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Polestar %s veya daha yeni bir sürüm gerekir."
@@ -1016,6 +1017,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d RP"
+L["%d/%d RP (%d remaining)"] = "%d/%d RP (%d kaldı)"
+L["Rank Points"] = "Rütbe puanı"
+L["Total Rank Points"] = "Toplam rütbe puanı"
+L["Weekly rank ceiling"] = "Haftalık en yüksek rütbe"
+L["Weekly cap"] = "Haftalık sınır"
+L["Reached"] = "Ulaşıldı"
+L["Not reached"] = "Ulaşılmadı"
 
 -- UI/Lookup.lua
 L["Both factions"] = "Her iki taraf"
@@ -1254,6 +1263,7 @@ L["Paired guides"] = "Eşleştirilmiş rehberler"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d RP"
 
 -- UI/Welcome.lua
 L["level %d %s"] = "%d. seviye %s"
