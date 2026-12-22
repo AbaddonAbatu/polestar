@@ -151,6 +151,14 @@ for (const DUN_MOROGH of DUN_MOROGHS) test(`${DUN_MOROGH}: thmastin's report: Gr
 });
 
 
+// The writer test in guide_fixes.rs applies the split and checks the resulting trip before regeneration.
+test('Dwarf Shaman (#4677): the pendants and Grelin hand-in precede the combined trip from Anvilmar', { skip }, () => {
+	const list = goals(DWARF_DUN_MOROGH).filter(forClass('SHAMAN'));
+	const grund = at(list, 'Grund and Gozwin', is('accept', 97277));
+	assert.ok(at(list, 'Iceclaw Bear Pendants', (g) => g.t === 'collect' && g.item === 264356) < grund);
+	assert.ok(at(list, 'The Stolen Journal', is('turnin', 218)) < grund);
+});
+
 for (const DUN_MOROGH of DUN_MOROGHS) test(`${DUN_MOROGH}: thmastin's report: The Adventurer is taken from Thalos at the tunnel and turned in at Eric before The Great Outdoors`, { skip }, () => {
 	const list = goals(DUN_MOROGH);
 	const take = at(list, 'accept 96628 (The Adventurer)', is('accept', 96628));
@@ -1036,7 +1044,7 @@ test('Fire Taboo (Alliance): the flint is hunted west of the Maddened Rotclaws, 
 		const list = goals(guide);
 		const { step, goal } = list[at(list, 'collect 2611', (g) => g.t === 'collect' && g.item === 2611)];
 		assert.ok(goal.x >= 42 && goal.x <= 47 && goal.y >= 31 && goal.y <= 36, `${guide}: the flint at the river camp, not ${goal.x},${goal.y}`);
-		assert.ok(goal.spots?.length >= 2 && goal.spots.every(({ x, y }) => x >= 43 && x <= 46 && y >= 32 && y <= 35), 'no Rotclaw or high-level gnoll camps among the map markers');
+		assert.ok(goal.spots.filter((s) => !s.alt).length >= 2 && goal.spots.every(({ x, y, alt }) => alt || x >= 43 && x <= 46 && y >= 32 && y <= 35), 'no Rotclaw or high-level gnoll camps on the route');
 		assert.match([step.note, step.tip].flat().filter(Boolean).join(' '), /Careful: Maddened Rotclaws/, `${guide}: the Rotclaws named`);
 	}
 });
@@ -2221,7 +2229,7 @@ test(`${DARKSHORE}: flow re-order: Fruit of the Sea handed in on the Auberdine v
 	const list = goals(DARKSHORE);
 	const idx = (t, q) => at(list, `${t} ${q}`, is(t, q));
 	assert.equal(list[idx('turnin', 1138)].s, list[idx('turnin', 4762)].s, 'with the Cliffspring River sample');
-	assert.ok(idx('turnin', 1138) < idx('turnin', 1001), 'before the north loop');
+	assert.ok(idx('turnin', 1138) < at(list, 'The Tower of Althalaxx', (g) => g.t === 'collect' && g.quest === 966), 'before the north loop');
 });
 
 
@@ -2236,8 +2244,8 @@ test('Redridge level gap (PR #1052): Duskwood\'s first loop comes before Redridg
 	const list = goals('forever/alliance/04-redridge-mountains.guide');
 	const loop = at(list, 'turnin 148 (Darkshire, end of the first loop)', is('turnin', 148));
 	assert.ok(loop < at(list, 'accept 128 (Guard Howe, by the Lakeshire gryphons)', is('accept', 128)), 'Duskwood\'s first loop before Redridge\'s first pass');
-	const worgen = at(list, 'accept 173', is('accept', 173));
-	assert.ok(list.slice(0, worgen).some(({ goal }) => goal.t === 'level' && goal.level >= 23), 'a level 23 gate comes before Worgen in the Woods');
+	assert.ok(!list.some(({ goal }) => is('accept', 173)(goal)), 'Worgen in the Woods (173) deferred to 07-thousand-needles instead of holding a level 23 gate here');
+	assert.ok(goals('forever/alliance/07-thousand-needles.guide').some(({ goal }) => is('accept', 173)(goal)), 'Worgen in the Woods (173) accepted in 07-thousand-needles');
 	assert.ok(!list.some(({ goal }, i) => goal.t === 'level' && i > loop), 'no written top-up on Redridge\'s first pass');
 	for (const q of [91, 94, 248, 34, 98387]) assert.ok(list.some(({ goal }) => goal.t === 'turnin' && goal.quest === q), `${q} is handed in`);
 });
@@ -3824,11 +3832,11 @@ test('Ashenvale: one sweep up the west on the first visit, Shael\'dryn on the se
 });
 
 
-for (const guide of DUN_MOROGHS) test(`${guide}: the Trogg Threat only marks the north valley camps`, { skip }, () => {
+for (const guide of DUN_MOROGHS) test(`${guide}: the Trogg Threat leads to the north valley camps`, { skip }, () => {
 	const list = goals(guide);
 	const { goal } = list[at(list, 'the Trogg Stone Tooth', (g) => g.t === 'collect' && g.item === 2536)];
-	assert.ok(goal.spots?.length >= 2, 'more than one camp to search');
-	assert.ok(goal.spots.every(({ x, y }) => x >= 29 && x <= 34 && y >= 70 && y <= 75), 'no high-level camps among the alternatives');
+	assert.ok(goal.spots.filter((s) => !s.alt).length >= 2, 'more than one camp to search');
+	assert.ok(goal.spots.every(({ x, y, alt }) => alt || x >= 29 && x <= 34 && y >= 70 && y <= 75), 'no high-level camps on the route');
 });
 
 
@@ -4009,4 +4017,25 @@ test('Elwynn Forest (Human): McBride\'s follow-ups come before the optional walk
 	assert.deepEqual(follows(96627), { quest: 54, goal: 'accept' }, 'The Adventurer right after Report to Goldshire');
 	const pairs = read('route-fixes.json').deliberate.pairs.filter((p) => `${p.b}` === 'turnin,91741');
 	assert.deepEqual(pairs, [], 'no route pair on the book\'s hand-in: its first hand-in is two Abbey stops earlier');
+});
+
+// #6683: Frostmane Hold (287) had a bare `complete 287` after `goto 21.3,54.2`, so once the goto ticked done
+// the arrow fell back to the Headhunter camp outside instead of leading to the back of the cave.
+test('Dun Morogh (#6683): Frostmane Hold complete 287 carries explicit cave-interior coordinates', () => {
+	for (const rel of DUN_MOROGHS) {
+		const text = fs.readFileSync(path.join(OFFICIAL_DIR, rel), 'utf8');
+		assert.match(text, /complete 287 @21\.3,54\.2/, `${rel} should pin complete 287 to @21.3,54.2`);
+	}
+	const seedText = fs.readFileSync(
+		path.join(__dirname, '..', 'forge', 'seed', 'guides', 'forever', 'alliance', 'dwarf-gnome', '01-dun-morogh.guide'),
+		'utf8',
+	);
+	assert.match(seedText, /complete 287 @21\.3,54\.2/, 'seed 01-dun-morogh.guide should pin complete 287 to @21.3,54.2');
+});
+
+test('Dwarf Shaman (#4677) visits Gozwin between the Spirit Stone and Teo', { skip }, () => {
+	const list = goals('forever/alliance/dwarf/01-dun-morogh.guide').filter(forClass('SHAMAN'));
+	const camp = at(list, 'Gozwin', is('collect', 97277));
+	assert.ok(at(list, 'Spirit Stone', is('turnin', 94374)) < camp);
+	assert.ok(camp < at(list, 'Teo', is('turnin', 94375)));
 });

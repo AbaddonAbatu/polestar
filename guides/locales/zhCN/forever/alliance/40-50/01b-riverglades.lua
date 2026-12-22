@@ -49,45 +49,45 @@ return {
 	-- {area:16737} Bristle Hills · {npc:255906} Snargl
 	["West into the {area:16737}: the Redridge gnolls camp on the slopes all the way from the hills west of the lumber camp to the pass you came in by. The stolen saw blades lie only in the western camps, near the pass.\nCareful: {npc:255906}, an elite gnoll (level 40), roams the south-western camps: pull the gnolls away from him."] = "向西进入{area:16737}：赤脊山豺狼人的营地遍布山坡，从伐木营西边的山丘一直到你进来的山口。被偷的锯片只在靠近山口的西部营地里。\n小心：精英豺狼人{npc:255906}（40级）在西南部营地游荡：把豺狼人拉离他身边再打。",
 
-	-- Step 9: Southern Watch
+	-- Step 9: Gelinda Coppergleam
+	-- {area:16737} Bristle Hills · {area:16744} Southern Watch · {npc:262399} Gelinda Coppergleam
+	["East from the {area:16737} on the way back to {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "从{area:16737}向东返回{area:16744}。勘察员{npc:262399}就在沿途烬鳞龙人栖息的山坳旁扎营。",
+
+	-- Step 10: The Cinderscale hollow
+	["The Cinderscale hollow"] = "烬鳞洼地",
+	-- {item:271611} Cubic Draconia
+	["The whelps nest all over the hollow; the warriors (level 41-42) guard its back, by the {item:271611}. Scaldaron, a rare elite drake, can be up here too: leave him be unless you have a group."] = "雏龙遍布整个洼地；战士（41-42级）守在洼地后部的{item:271611}旁。稀有精英幼龙斯卡尔达隆也可能在这里：除非有小队，否则别惹他。",
+
+	-- Step 12: Southern Watch
 	-- {area:16744} Southern Watch
 	["Back east along the road to {area:16744}."] = "沿路向东返回{area:16744}。",
 
-	-- Step 11: Holmsby farm
+	-- Step 14: Holmsby farm
 	["Holmsby farm"] = "霍姆斯比农场",
 	-- {area:16744} Southern Watch
 	["Back past {area:16744} and south to the Holmsbys' farm by the river."] = "经过{area:16744}返回，向南前往河边的霍姆斯比农场。",
 
-	-- Step 12: Benjy Wheeler
+	-- Step 15: Benjy Wheeler
 	-- {area:16725} Wheeler's Grange · {npc:258317} Benjy Wheeler · {npc:256438} Halligan Turner
 	["North-east across the fields to {area:16725}: {npc:258317} wants the Mudfin murlocs on the river thinned out, the same murlocs whose heads {npc:256438} needs, so one pass along the river does both."] = "向东北穿过田野前往{area:16725}：{npc:258317}要你清理河边的泥鳍鱼人，{npc:256438}要的鱼人头也来自它们，所以沿河走一趟就能两个都完成。",
 
-	-- Step 13: Meadowsbrook and the river
+	-- Step 16: Meadowsbrook and the river
 	-- {area:16735} Meadowsbrook
 	["{area:16735} and the river"] = "{area:16735}和河流",
 	-- {npc:258317} Benjy Wheeler · {npc:256438} Halligan Turner · {npc:258588} Jumbo Crawfish · {npc:258935} Curly · {npc:259049} Robbie Holmsby · {area:16735} Meadowsbrook · {npc:263380} Ghostmaw
 	-- plural, as words: Mudfin Warriors = {npc:258574} Mudfin Warrior
 	["Back south-west along the river: kill the Mudfin Warriors and Oracles on the banks for {npc:258317} (they drop {npc:256438}'s heads) and the {npc:258588} in the shallows for the shells. {npc:258935}, one of {npc:256438}'s lumberjacks, is stuck on the bank just north-west of the murlocs; {npc:259049}'s hat lies on the riverbank among them; the fresh manure is in the fields of {area:16735}, between the river and the farm. {npc:263380}, an elite (level 42), prowls the river: if he comes your way, back off and let him pass."] = "沿河向西南返回：为{npc:258317}击杀河岸上的泥鳍战士和泥鳍先知（它们掉落{npc:256438}要的头），并击杀浅水中的{npc:258588}获取贝壳。{npc:256438}的伐木工之一{npc:258935}被困在鱼人西北方的河岸上；{npc:259049}的帽子就在鱼人中间的河岸上；新鲜粪肥在{area:16735}的田地里，位于河流和农场之间。精英{npc:263380}（42级）在河中游荡：如果他朝你过来，就后退让他过去。",
 
-	-- Step 14: Meadowsbrook: Jumbo Crawfish Shells
+	-- Step 17: Meadowsbrook: Jumbo Crawfish Shells
 	-- {area:16735} Meadowsbrook
 	-- plural, as words: Jumbo Crawfish Shells = {item:266157} Jumbo Crawfish Shell
 	["{area:16735}: Jumbo Crawfish Shells"] = "{area:16735}的巨型小龙虾壳",
-	-- {npc:263380} Ghostmaw
-	["Work the crawfish along the southern riverbanks along this loop. Careful: {npc:263380} (elite, 42) patrols the river here — watch the water and let him pass before pulling."] = "沿这条路线绕一圈，击杀南部河岸的小龙虾。小心！{npc:263380}（42级精英）在这段河里巡逻，留意水面，等它游过去再拉怪。",
+	-- {npc:258588} Jumbo Crawfish · {npc:263380} Ghostmaw
+	["Look for {npc:258588} along the riverbanks.\nCareful: {npc:263380} (42, elite) patrols the river. Wait for him to pass before pulling."] = "",
 
-	-- Step 16: Watcher Fredericks
+	-- Step 19: Watcher Fredericks
 	-- {npc:259051} Watcher Fredericks · {area:16744} Southern Watch
 	["{npc:259051} keeps the west end of {area:16744}."] = "{npc:259051}在{area:16744}的西端。",
-
-	-- Step 17: Gelinda Coppergleam
-	-- {area:16744} Southern Watch · {npc:262399} Gelinda Coppergleam
-	["South-west past {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "经过{area:16744}向西南走：勘探者{npc:262399}在烬鳞龙人的洼地旁扎营。",
-
-	-- Step 18: The Cinderscale hollow
-	["The Cinderscale hollow"] = "烬鳞洼地",
-	-- {item:271611} Cubic Draconia
-	["The whelps nest all over the hollow; the warriors (level 41-42) guard its back, by the {item:271611}. Scaldaron, a rare elite drake, can be up here too: leave him be unless you have a group."] = "雏龙遍布整个洼地；战士（41-42级）守在洼地后部的{item:271611}旁。稀有精英幼龙斯卡尔达隆也可能在这里：除非有小队，否则别惹他。",
 
 	-- Step 20: Turner's Logging Camp
 	["North up the road to the lumber camp."] = "沿路向北前往伐木营地。",
@@ -205,12 +205,12 @@ return {
 	["{npc:263380}, the elite, hunts along the river between {area:16725} and {area:16729}, on your way north."] = "精英{npc:263380}在{area:16725}和{area:16729}之间的河边游荡，就在你北上的路上。",
 
 	-- Step 41: Sunnyglade
-	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:259158} Fuzzle · {npc:256831} Apprentice Claire · {npc:258697} Farmer Elbrim
-	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "从{area:16724}向北，经过{area:16729}后过河，前往被暮光教派占据的农庄小镇{area:16723}。避开镇东的部落要塞{area:16743}。狗头人{npc:259158}在箭头指向的笼子里。{npc:256831}在镇子东侧边缘的地下洞穴里（入口坐标为50.0,46.0）。{npc:258697}在镇子东北边缘自己的农场里等你。",
-	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
-	["{npc:259158}: {quest:94961}, in his cage"] = "在笼子里找{npc:259158}接{quest:94961}",
+	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:258697} Farmer Elbrim · {npc:256831} Apprentice Claire · {npc:259158} Fuzzle
+	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. Stop at {npc:258697}'s farm on the north-eastern edge first, then drop into {npc:256831}'s cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab {npc:259158} from his cage on the way into the cultists."] = "",
 	["the way in: she is below the town"] = "入口：她在镇子下方",
 	["Claire's cave"] = "克莱尔的洞穴",
+	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
+	["{npc:259158}: {quest:94961}, in his cage"] = "在笼子里找{npc:259158}接{quest:94961}",
 
 	-- Step 42: The Twilight cult
 	["The Twilight cult"] = "暮光教派",
@@ -315,7 +315,7 @@ return {
 
 	-- Step 58: Ombassa
 	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
-	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "在空地上使用{item:271779}，才能召出{npc:263315}。",
 
 	-- Step 59: Sleebo Fizzlespout
 	-- {npc:263367} Sleebo Fizzlespout
@@ -373,7 +373,7 @@ return {
 	["{item:268632} as you go"] = "顺路收集{item:268632}",
 	-- {zone:2548} Riverglades · {item:268632} Beast Entrails · {npc:260231} Argo Brinewhistle · {npc:257001} Old Rot-Chum · {npc:263380} Ghostmaw
 	-- plural, as words: Shore Crawlers = {npc:256807} Shore Crawler · Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: the Shore Crawlers east of the docks and the Young Paletusks and Plains Prowlers on the ridge west of the pirates (72.4,39.9 to 73.0,41.0).\nCareful: {npc:257001} (elite, 42), Komuk (a Horde elite, 45) and {npc:263380} (elite, 42) range over the zone's wilds: take your beasts away from them."] = "{zone:2548}的大多数野兽都会掉落{npc:260231}要的{item:268632}。可以打码头东边的滩行蟹，也可以打海盗营地以西山脊上的幼年苍牙野猪和原野徘徊狮（72.4,39.9至73.0,41.0）。\n小心！{npc:257001}（42级精英）、科穆克（45级部落精英）和{npc:263380}（42级精英）会在这一带的野外游荡，打野兽时要远离它们。",
+	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}, including Shore Crawlers, Young Paletusks and Plains Prowlers.\nCareful: watch for {npc:257001}, Komuk and {npc:263380} while hunting."] = "",
 
 	-- Step 68: Shore Crawlers: Crawler Spittle
 	-- {item:271650} Crawler Spittle
@@ -381,7 +381,7 @@ return {
 	["Shore Crawlers: {item:271650}"] = "滩行蟹掉落的{item:271650}",
 	-- {item:271650} Crawler Spittle · {npc:255894} Innkeeper Zizplink · {npc:260231} Argo Brinewhistle · {npc:259758} Gul'gash
 	-- plural, as words: Shore Crawlers = {npc:256807} Shore Crawler
-	["East of the docks along the outer shore rocks: only the Shore Crawlers here drop {item:271650} for {npc:255894} (and their entrails count for {npc:260231}). Careful: {npc:259758} (49, rare elite) roams further north along the coast."] = "往码头东边走，沿外海一侧的礁石找滩行蟹。只有这里的滩行蟹才掉落{npc:255894}要的{item:271650}，它们的内脏也能交给{npc:260231}。小心！再往北的海岸上有{npc:259758}（49级稀有精英）游荡。",
+	["Shore Crawlers along the coast drop {item:271650} for {npc:255894}. Their entrails count for {npc:260231} too.\nCareful: {npc:259758} (49, rare elite) roams the coast north of the docks."] = "",
 
 	-- Step 69: Trapclaw
 	-- {npc:260235} Trapclaw · {npc:259758} Gul'gash
@@ -406,8 +406,10 @@ return {
 	-- Step 73: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "腐肉蘑菇",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从港口向西北爬上山脊，腐肉蘑菇就长在暮光食人魔营地附近的岩石间。山脊上的成年苍牙野猪也掉落内脏。",
+	["North-west up the ridge from the port: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 74: Bolder'ok
 	-- {area:16726} Bolder'ok · {npc:259057} Dunston Willis
@@ -428,7 +430,7 @@ return {
 	["Finish the {item:268632}"] = "收集完{item:268632}",
 	-- {item:268632} Beast Entrails · {npc:259758} Gul'gash
 	-- plural, as words: Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["South-east back over the mushroom ridge towards the port: work the Young Paletusks and Plains Prowlers along this loop (72.4,39.9 to 73.0,41.0) to finish {item:268632} away from Komuk, the port bruisers, and {npc:259758}."] = "向东南翻过长有蘑菇的山脊，往港口方向走。沿这条路线（72.4,39.9至73.0,41.0）绕一圈，击杀幼年苍牙野猪和原野徘徊狮，收齐{item:268632}。避开科穆克、港口的卫兵和{npc:259758}。",
+	["Finish gathering {item:268632} on the way back to port. Young Paletusks and Plains Prowlers roam the mushroom ridge.\nCareful: give Komuk, the port bruisers and {npc:259758} room."] = "",
 
 	-- Step 78: Powderfuse Port
 	["Down to the port."] = "下到港口。",
@@ -617,18 +619,24 @@ return {
 	-- ["Before the second wave: its raiders (44-45), bombardiers (43-44) and {quest:95124}'s ships after them (45) are more than a level over you below 44. Top up on the first camp's buccaneers and musketeers (41-43) at its south-west end, away from the port. {npc:259758}, a rare elite of level 49, roams these cliffs: if you see him, keep well away. Or, with a group, run the {area:1517} dungeon instead."] = "先补经验，再打第二波。未满44级时，第二波的袭击者（44-45级）、投弹手（43-44级）和之后{quest:95124}的船只（45级）中，有目标会比你高出一级以上。去第一个营地远离港口的西南端，击杀东海冒险家和火枪手（41-43级）补经验。{npc:259758}是49级稀有精英，在这片悬崖上游荡，看到他就绕远些。组队的话，也可以改打{area:1517}地下城。",
 	-- ["Before the second wave: its raiders and bombardiers (43-45) and the pirates' ships after them are a level over you below 44.4. Top up on the first camp's buccaneers and musketeers (41-43) at its south-west end, away from the port. {npc:259758}, a rare elite of level 49, roams these cliffs: if you see him, keep well away. Or, with a group, run the {area:1517} dungeon instead."] = "在打第二波之前：低于44.4级时，第二波的袭击者和投弹手（43-45级）以及之后的海盗船都比你高一级。在第一个营地西南端、远离港口的地方刷海盗和火枪手（41-43级）补经验。{npc:259758}是49级的稀有精英，在这片悬崖游荡：如果看到他，尽量远离。或者，有小队的话改刷{area:1517}地下城。",
 	-- ["East down the road to {area:16727}, the goblins' harbour. {npc:255897} keeps a stall at the west end of the docks; {npc:263120}, {npc:255894} and {npc:259962} are at the inn, and {npc:259961} works the north pier. Zizplink's drink needs three things the port's traders sell: the chum from {npc:260487}, the degreaser and the old poison from {npc:260565} and {npc:260560}, by {npc:255897}'s stall."] = "沿路向东前往地精的港口{area:16727}。{npc:255897}在码头西端摆摊；{npc:263120}、{npc:255894}和{npc:259962}在旅店，{npc:259961}在北边的栈桥工作。齐兹普林克的饮料需要三样港口商人出售的东西：{npc:260487}的鱼饵，以及{npc:255897}摊位旁{npc:260565}和{npc:260560}的去污剂和陈年毒药。",
+	-- ["East of the docks along the outer shore rocks: only the Shore Crawlers here drop {item:271650} for {npc:255894} (and their entrails count for {npc:260231}). Careful: {npc:259758} (49, rare elite) roams further north along the coast."] = "往码头东边走，沿外海一侧的礁石找滩行蟹。只有这里的滩行蟹才掉落{npc:255894}要的{item:271650}，它们的内脏也能交给{npc:260231}。小心！再往北的海岸上有{npc:259758}（49级稀有精英）游荡。",
 	-- ["From the inn: {npc:260070} on the way in, then {npc:257558} and {npc:257591} in the keep."] = "从旅店出发：进去路上找{npc:260070}，然后是要塞里的{npc:257558}和{npc:257591}。",
 	-- ["Level 44 on the Eastsea pirates"] = "打东海海盗升到44级",
 	-- ["Level 44.4 on the Eastsea pirates"] = "在东海海盗身上升到44.4级",
+	-- ["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: the Shore Crawlers east of the docks and the Young Paletusks and Plains Prowlers on the ridge west of the pirates (72.4,39.9 to 73.0,41.0).\nCareful: {npc:257001} (elite, 42), Komuk (a Horde elite, 45) and {npc:263380} (elite, 42) range over the zone's wilds: take your beasts away from them."] = "{zone:2548}的大多数野兽都会掉落{npc:260231}要的{item:268632}。可以打码头东边的滩行蟹，也可以打海盗营地以西山脊上的幼年苍牙野猪和原野徘徊狮（72.4,39.9至73.0,41.0）。\n小心！{npc:257001}（42级精英）、科穆克（45级部落精英）和{npc:263380}（42级精英）会在这一带的野外游荡，打野兽时要远离它们。",
 	-- ["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: the shore crawlers on this coast and the boars on the ridge west of the pirates.\nCareful: {npc:257001} (elite, 42), Komuk (a Horde elite, 45) and {npc:263380} (elite, 42) range over the zone's wilds: take your beasts away from them."] = "{zone:2548}的大多数野兽都会掉落{item:268632}，交给{npc:260231}：这片海岸的海滨爬行者和海盗西边山脊上的野猪都行。\n注意：{npc:257001}（精英，42级）、科穆克（部落精英，45级）和{npc:263380}（精英，42级）在该地区野外游荡：把野兽拉离它们再打。",
 	-- ["North along the beach from the docks: the crawlers drop the meat for {npc:259962} and the spittle for Zizplink, and their entrails count for {npc:260231}. {npc:260235}, a big crab, scuttles along the rocks east of the docks. {npc:259758}, a rare elite of level 49, roams this coast from the docks up to the pirates' camp: if you see him, keep well away."] = "从码头沿海滩向北：爬行者掉落给{npc:259962}的肉和给齐兹普林克的唾液，它们的内脏也算{npc:260231}的任务。{npc:260235}是一只大螃蟹，在码头东边的岩石上爬行。{npc:259758}是49级稀有精英，在从码头到海盗营地的海岸上游荡：如果看到他，离远点。",
 	-- ["North along the coast from the port: the Eastsea raiders and bombardiers have dug in on the slopes west of the buccaneers' camp, among their powder kegs. They stand close together: pull them one at a time. {npc:259758}, a rare elite of level 49, roams these cliffs and the beach below: if you see him, keep well away."] = "从港口沿海岸向北：东海袭击者和投弹手据守在海盗营地西边的山坡上，周围都是火药桶。它们站得很近：一次拉一个。{npc:259758}是49级的稀有精英，在这片悬崖和下方海滩游荡：如果看到他，尽量远离。",
 	-- ["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold hides in the middle of the town, {npc:256831} at its eastern edge, and {npc:258697} waits at his farm on the north-eastern edge."] = "从{area:16724}向北，经过{area:16729}并过河，前往被暮光教派占据的农庄小镇{area:16723}；避开镇子东边的部落要塞{area:16743}。狗头人{npc:259158}躲在镇子中央，{npc:256831}在镇子东边，{npc:258697}在东北边缘的农场等你。",
+	-- ["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "从{area:16724}向北，经过{area:16729}后过河，前往被暮光教派占据的农庄小镇{area:16723}。避开镇东的部落要塞{area:16743}。狗头人{npc:259158}在箭头指向的笼子里。{npc:256831}在镇子东侧边缘的地下洞穴里（入口坐标为50.0,46.0）。{npc:258697}在镇子东北边缘自己的农场里等你。",
 	-- ["North of the camps the cult works ogre miners in a mine, driven by the Twilight Subjugators.\nCareful: Twilight Enforcers (elites, level 45) walk past the mine's mouth on their way through the camps. Wait for one to pass before you go in, and pull the miners and Subjugators back out to you."] = "营地北边，教派在一座矿洞里驱使食人魔矿工干活，由暮光制服者监工。\n小心：暮光执行者（精英，45级）穿行营地时会经过矿洞口。等它走过再进去，把矿工和暮光制服者拉到外面打。",
+	-- ["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从港口向西北爬上山脊，腐肉蘑菇就长在暮光食人魔营地附近的岩石间。山脊上的成年苍牙野猪也掉落内脏。",
 	-- ["One of Benjy's horses ran north up the river, past the farm. Give it the feed, then lead it home."] = "本吉的一匹马沿河向北跑过了农场。给它喂饲料，然后把它领回家。",
 	-- ["Out to the pirates' cliffs once more. Plant Whizzbuzz's charges on the three ships moored below the camp, south to north; {quest:95124} (level 45) stands by the middle one, with her loot chest beside her. Keep an eye out for {npc:259758} on the way."] = "再次前往海盗悬崖。从南到北，在营地下方停泊的三艘船上安放威兹巴兹的炸药；{quest:95124}（45级）站在中间那艘船旁，她的战利品箱就在旁边。途中留意{npc:259758}。",
+	-- ["South-east back over the mushroom ridge towards the port: work the Young Paletusks and Plains Prowlers along this loop (72.4,39.9 to 73.0,41.0) to finish {item:268632} away from Komuk, the port bruisers, and {npc:259758}."] = "向东南翻过长有蘑菇的山脊，往港口方向走。沿这条路线（72.4,39.9至73.0,41.0）绕一圈，击杀幼年苍牙野猪和原野徘徊狮，收齐{item:268632}。避开科穆克、港口的卫兵和{npc:259758}。",
 	-- ["South-east out of the hills towards the port: the shore crawlers on the beach north of the docks are the quickest entrails. {npc:259758} wanders down to this beach too."] = "向东南离开丘陵前往港口：码头北边海滩上的海岸爬行者是最快的内脏来源。{npc:259758}也会游荡到这片海滩。",
 	-- ["South-west along the shore from the port: the saltwater murlocs camp on the beaches. On the way, a painted hide is stretched beside the path: it starts {quest:95260} for {npc:260231} at the docks."] = "从港口沿海岸向西南走：咸水鱼人在海滩上扎营。路上小路旁撑着一张彩绘兽皮：它会开始{quest:95260}，交给码头的{npc:260231}。",
+	-- ["South-west past {area:16744}: {npc:262399}, a prospector, has camped by the Cinderscale dragonkin's hollow."] = "经过{area:16744}向西南走：勘探者{npc:262399}在烬鳞龙人的洼地旁扎营。",
 	-- ["The crawlers and {npc:260235}"] = "爬行者和{npc:260235}",
 	-- ["The cult's camps fill the valley north and west of Riftan. Free the captive Farholde Scouts as you find them, and kill a {npc:258652} for {npc:257591}: her soulstone takes it. Twilight Enforcers (elites, level 45) patrol through the camps: watch where they walk before each pull. {npc:256881} and {npc:256891} (elites, 46) hold the fortress at the valley's head: pull the cultists away from them."] = "教派的营地遍布里夫坦北边和西边的山谷。沿途解救被俘的法霍德斥候，并为{npc:257591}击杀一个{npc:258652}：她的灵魂石会收取它。暮光执行者（精英，45级）在营地间巡逻：每次拉怪前先看清它们的路线。{npc:256881}和{npc:256891}（精英，46级）据守山谷尽头的要塞：把教徒从他们身边拉开。",
 	-- ["The cultists fill the streets and fields of {area:16723}. Start at the ritual circles in the middle (fill Claire's catalyst there), then work west through the burnt houses to the edge of town. The charms, pages and finger bones drop from the cultists; keep the {item:266148} the Twilight Raiders drop: five, one for each grave west of Elbrim's farm.\nKeep the {item:4338} they drop: {npc:263613} in {area:16724} asks for twenty when you are back there. Now and then a cultist drops the {quest:94885}: right-click it to start the quest.\nCareful: {npc:256899}, an elite ogre (level 41), walks the western streets of {area:16723}, around 44-47,47-52. Pull the cultists out towards you and let him pass; players died here more than anywhere else in the zone.\n{npc:263380}, the river's elite (level 42), can wander up from the south-western fields: let him pass."] = "邪教徒遍布{area:16723}的街道和田野。从中间的仪式法阵开始（在那里装满克莱尔的催化剂），然后向西穿过烧毁的房屋到镇子边缘。护符、书页和指骨从邪教徒身上掉落；留着暮光袭击者掉落的{item:266148}：五个，埃尔布里姆农场以西每个坟墓一个。\n留着他们掉落的{item:4338}：回到{area:16724}时，{npc:263613}会要二十个。邪教徒偶尔会掉落{quest:94885}：右键点击它开始任务。\n小心：精英食人魔{npc:256899}（41级）在{area:16723}西边的街道上走动，大约在44-47,47-52。把邪教徒拉到你这边，让他过去；这里死亡的玩家比本地区其他任何地方都多。\n河里的精英{npc:263380}（42级）可能会从西南的田野游荡过来：让他过去。",
@@ -637,6 +645,7 @@ return {
 	-- ["The {npc:260244} comes up when you call him: right-click the thing floating in the water at the arrow, in the shallows south-west of the port, and he surfaces there. {npc:257001}, an elite, walks the shore close by: give him room."] = "你召唤时{npc:260244}会浮上来：右键点击箭头处漂在水里的东西，在港口西南的浅水区，它就会在那里浮出水面。精英{npc:257001}在附近的岸边走动：离他远点。",
 	-- ["The {npc:260244} prowls the shallows south-west of the port, below the murlocs' beaches. {npc:257001}, an elite, walks the shore close by: give him room."] = "{npc:260244}在港口西南、鱼人海滩下方的浅水中游荡。精英{npc:257001}在附近岸边走动：离他远一点。",
 	-- ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "从北边那艘船向西爬上山脊：腐肉蘑菇长在岩石间，靠近暮光食人魔的营地。山脊上的成年苍牙野猪也会掉落内脏。",
+	-- ["Work the crawfish along the southern riverbanks along this loop. Careful: {npc:263380} (elite, 42) patrols the river here — watch the water and let him pass before pulling."] = "沿这条路线绕一圈，击杀南部河岸的小龙虾。小心！{npc:263380}（42级精英）在这段河里巡逻，留意水面，等它游过去再拉怪。",
 	-- ["Your hearthstone is bound at {area:16724}'s inn: use it, or ride back south to the keep."] = "你的炉石绑定在{area:16724}的旅店：使用炉石，或向南骑回要塞。",
 	-- ["free five captive Farholde Scouts"] = "解救五名被俘的法霍德斥候",
 	-- ["grind on {npc:257901}"] = "刷{npc:257901}",

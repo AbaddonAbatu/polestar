@@ -17,7 +17,7 @@ pitch One full Azshara sweep first, then Felwood and Everlook's yetis at 52.5+.
 # danger and ends right in Everlook where 50-60/03 begins (no Everlook -> Bloodvenom -> Azshara -> Everlook bounce).
 # Magus Rimtori (91500, level 55) is accepted from the Sin'dorei Tome here and finished on 50-60/04's Valormok stop at 54+.
 # Satyrweed (86926.1) pins around the Legashi Cauldron (@57.94,22.11) clear of Blackmaw Thrall, and Legashi Blackguards
-# (86792.3) pin along the western stronghold edge (@64.14,20.91) clear of Prince Halanox.
+# (86792.3) use the stronghold spawns with a warning about Prince Halanox.
 # Orgrimmar's hearthstone is bound at the start of the guide and kept through 50-60/03 so 50-60/04 hearths straight back
 # from Thunder Bluff for Zevrost (91547), Jes'rimon (3541) and the Grom'gol zeppelin.
 
@@ -226,11 +226,8 @@ step Legashi Blackguards
   when onquest 86792
   when rep "Timbermaw Hold" Neutral
   zone Azshara
-  tip Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of Prince Halanox (55, elite) to the east.
-  loop
-  goto 62.65,17.86 map 1447 r 30
-  goto 63.94,17.16 map 1447 r 30
-  goto 64.14,20.91 map 1447 r 30
+  tip Hunt Legashi Blackguards at the stronghold.
+  tip Careful: watch for Prince Halanox (55, elite) inside.
   kill 236876 quest 86792.3           -- Legashi Blackguard
 
 step Graal: Later, Satyr
@@ -393,7 +390,7 @@ step Irontree Woods
   kill 8957 quest 4120.1
   kill 8961 quest 4120.2
   collect 277958 quest 86577.1        -- Putrescent Bear Organs, from the Angerclaw bears
-  collect 277959 quest 86577.2 npc 8961 @52.7,27.5 map 1448 -- Putrescent Wolf Organs, from the Felpaw Ravagers in Irontree Woods
+  collect 277959 quest 86577.2 -- Putrescent Wolf Organs, from Felpaw wolves
 
 step Irontree Woods
   collect 11503 quest 4102 -- Below ground: from the Warpwood elementals inside Irontree Cavern
@@ -404,14 +401,51 @@ step Meilosh
   accept 6031 optional                -- Meilosh: keep 30 Runecloth for him; below ground
 
 step Nafien
-  tip The road ends at Nafien, outside the Timbermaw Hold tunnel in the far north-east. Leave Deadwood of the North until the next guide.
+  tip The road ends at Nafien, outside the Timbermaw Hold tunnel in the far north-east. Take Deadwood of the North while you stand right beside Felpaw Village.
   turnin 8462
+  accept 8461
+
+step Felpaw Village: Deadwood furbolgs
+  zone Felwood
+  tip Work the Deadwood Gardeners, Warriors and Pathfinders along the western edge of Felpaw Village (60.9,8.4 to 61.2,7.8), clear of denser packs. If a Deadwood Ritual Totem drops, right-click it; don't stay to farm one.
+  loop
+  goto 60.9,8.42 map 1448 r 30
+  goto 61.18,7.75 map 1448 r 30
+  kill 7156 quest 8461.1
+  kill 7157 quest 8461.2
+  kill 7158 quest 8461.3
+  collect 20741 optional              -- Deadwood Ritual Totem, a rare drop from the Deadwood furbolgs
+  accept 8470 optional
+
+step Nafien
+  zone Felwood
+  turnin 8461
+  accept 8465
+  turnin 8467 direct optional
+
+step Kernda
+  when onquest 8470
+  when rep "Timbermaw Hold" Neutral
+  zone Felwood
+  turnin 8470                         -- Kernda walks around here: look inside the circle on the map
+
+step Moonglade flight path
+  when rep "Timbermaw Hold" Neutral
+  when !taxi "Moonglade"
+  zone Moonglade
+  tip Inside Timbermaw Hold, dip through its north-west branch into Moonglade and learn the flight path from Faustron beside Lake Elune'ara before heading out the Winterspring exit.
+  getfp "Moonglade" npc 12740         -- Faustron
 
 # ---------------------------------------------------------------- Winterspring Opener: Everlook Yetis
 
 step Into Winterspring
   zone Winterspring
   goto 28.0,34.6 "Into Winterspring"
+
+step Salfa
+  zone Winterspring
+  tip Salfa stands right outside the Winterspring mouth of the Timbermaw tunnel.
+  turnin 8465
 
 step Donova Snowden
   tip Ride south from the tunnel: Donova camps among the steaming pools of Frostfire Hot Springs, in the west of the valley. Take Threat of the Winterfall now and leave the Frostfire camps until 50-60/05 at 56+.

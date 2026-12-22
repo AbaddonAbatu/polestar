@@ -195,14 +195,20 @@ local WINDOW = 60      -- yards along the path the projection may look ahead
 local HYST = 4         -- yards: a later segment must be this much nearer to take over
 local ON = 1           -- yards: a player this near the point before a stop's spot stands on it (past it, for the stop rule)
 local LANDING = 0.1    -- yards: close enough to leave two coincident samples of the same landing
-local PASS_TURN = 0.05 -- yards: standing on a turn in a narrow passage
+local PASS_TURN = 0.5  -- yards: standing on a turn in a narrow passage (clears WorldToMap quantization)
 local RADIUS = 35      -- yards from the player the aim may lie
 local AHEAD = 45       -- yards along the path the aim may lie past the projection
 local PAD = 20         -- yards: path points this close to the line to the aim lie on the way (a road's wiggles)
 local CORNER_PAD = 10  -- yards: how far the aim may cut inside a real corner
 local TURN = math.cos(math.rad(60)) -- a piece of SHORT yards or more turning further from the line to the aim is a real corner (a wiggle's way back is less)
-local BODY = 15        -- yards beside the path the player may walk with the arrow pointing along it, not back to it
-local LEAD = 10        -- yards along the path past the projection: the aim when the path is out of RADIUS
+local BODY = 24        -- yards beside the path the player may walk with the arrow pointing along it, not back to it
+local BODY_FADE = 30   -- yards beside the path where the parallel offset finishes fading to zero
+local COVERED_BODY = 9 -- yards beside a wide covered walkway the player may walk parallel when sight ahead is clear
+local COVERED_FADE = 14 -- yards beside a covered walkway where the parallel offset finishes fading to zero
+local COVERED_RELEASE = 14 -- yards ahead to look past gentle covered curves (<= 35 deg) when `reach` to the next point is clear
+local PASSAGE_TURN_COS2 = 0.933 -- cos^2(15 deg): ignore ramp/height micro-bends along covered corridors while keeping real sheltered bends
+local LEAD = 10        -- yards along the path past the projection: indoors fallback when the path is out of RADIUS
+local LEAD_OUT = 35    -- yards along the path past the projection: outdoors fallback when the path is out of RADIUS
 local FLOOR_STEP = 6   -- yards above or below: another floor (with `hill`, only when also steeper than FLOOR_GRADE)
 local FLOOR_GRADE = 1  -- yards up or down per yard across (45°): steeper is another floor (a drop, a lift, a deck overhead), gentler a hillside
 local CATCH_DZ = 10    -- yards: Follow.Catch's place on a late path lies this near the player's floor (the router's ZTOL)
@@ -218,22 +224,26 @@ local REACH_RELEASE = 6.5 -- yards: release a wall-clamped aim ~0.9 s before rea
 local SHUT_LOOKS = 4   -- looks running (REACH_MOVE yards apart) a point held in reach may be shut before the aim comes back from it (2 let posts in Goldshire swing it back)
 local SIGHT_HOLD = 12  -- yards the player may move with the point last seen in sight held while it is not seen again
 local SIGHT_NEAR = BODY - 5 -- yards beside the path: a point held in sight stays the sight aim until the player comes this near
-local LOOK_AHEAD = 40  -- yards along the path the aim may lie ahead on it, at a point the player can walk to straight (open ground)
+local LOOK_AHEAD = 70  -- yards along the path the aim may lie ahead on it, up to the next real corner, at a point the player can walk to straight (open ground)
+local LOOK_END = 40    -- yards before the path's end where the corridor's aim takes over into the goal
 local SMOOTH_SPAN = 150 -- yards: the longest straightened line
 local SMOOTH_STEP = 0.6 -- each next candidate lies this share of the way from the point kept to the last one tried
 local SMOOTH_READS = 64 -- line reads one path's smoothing may make
 local KEEP_MOVE = { [3] = true, [4] = true, [6] = true, [7] = true } -- a baked leg's jump, drop, climb, lift (Nav/Baked.lua)
 
-Follow.RADIUS, Follow.AHEAD, Follow.PAD, Follow.REACH, Follow.OPEN = RADIUS, AHEAD, PAD, REACH, OPEN
+Follow.RADIUS, Follow.AHEAD, Follow.PAD, Follow.REACH, Follow.OPEN, Follow.BODY = RADIUS, AHEAD, PAD, REACH, OPEN, BODY
 
 function Follow.Reset(S)
 	S.idx, S.along, S.left, S.off, S.sighted, S.aimAlong = 2, 0, nil, nil, false, nil
+	S.parLeadX, S.parLeadY, S.parNext = nil, nil, nil
 	S.sightAt, S.sightX, S.sightY, S.heldX, S.heldY = nil, nil, nil, nil, nil
 	S.marked = false -- S.dbl is the last path's until Follow.Mark
 	S.reached = 0 -- the furthest floor change come within REACH of, outdoors (blocked)
 	S.bend = nil -- the next turn held after a return directly over the player
 	S.aimSeg = nil -- the corridor's last aim's segment (Step)
 	S.reachPX, S.reachHeld, S.reachShut = nil, nil, 0 -- reachBack's last look; the aim in reach held; looks it has been shut (Step)
+	S.relIdx, S.relPX, S.relPY, S.relZ, S.relOk = nil, nil, nil, nil, nil -- cached covered-curve release check (Step)
+	S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY, S.covParZ = 0, nil, nil, nil, nil, nil -- cached covered parallel shift factor (Step)
 end
 
 -- Marks, into S.dbl (reused; true or false per point), the points where the
@@ -366,7 +376,9 @@ local function passageTurn(xs, ys, zs, i, n)
 	if i > 2 and not xs.covered[i] and xs.covered[i + 1] and x == xs[i - 2] and y == ys[i - 2]
 		and ax * ax + ay * ay <= REACH * REACH and zs[i] and zs[i - 2] and abs(zs[i] - zs[i - 2]) <= REACH
 		and not floorChange(xs, ys, zs, i - 1) then return false end
-	return ax * bx + ay * by <= 0 or abs(ax * by - ay * bx) > 1e-5
+	local dot = ax * bx + ay * by
+	if dot <= 0 then return true end
+	return dot * dot < PASSAGE_TURN_COS2 * (ax * ax + ay * ay) * (bx * bx + by * by)
 end
 
 -- Point j of a path being smoothed must stay (Follow.Smooth).
@@ -415,6 +427,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 				local cover = xs.covered
 				if (cover and (cover[j] or (cover[j+1] and cover[j+1] ~= "ramp" and cover[j+2]) or (cover[i] and cover[out-1])))
 					or (xs.boarding and (xs.boarding[j] or xs.boarding[j+1]))
+					or (xs.actions and (xs.actions[j] or xs.actions[j+1]))
+					or (xs.drops and (xs.drops[j] or xs.drops[j+1]))
 					or (xs.detail and xs.detail[j]) or mustStay(xs, ys, zs, n, j, moves, at) then break end
 			end
 		end
@@ -431,6 +445,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 		if xs.detail then xs.detail[out] = xs.detail[best] end
 		if xs.boarding then xs.boarding[out] = xs.boarding[best] end
 		if xs.covered then xs.covered[out] = xs.covered[best] end
+		if xs.actions then xs.actions[out] = xs.actions[best] end
+		if xs.drops then xs.drops[out] = xs.drops[best] end
 		i = best
 	end
 	for k = out + 1, n do
@@ -438,6 +454,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 		if xs.covered then xs.covered[k] = nil end
 		if xs.detail then xs.detail[k] = nil end
 		if xs.boarding then xs.boarding[k] = nil end
+		if xs.actions then xs.actions[k] = nil end
+		if xs.drops then xs.drops[k] = nil end
 	end
 	return out
 end
@@ -501,6 +519,15 @@ local function inSight(xs, ys, zs, left, idx, along, limit, zRef, px, py, sight,
 		if zRef and zj and (apart(zj - zRef, xs[j] - xs[idx], ys[j] - ys[idx], marks and (marks[j] or marks[idx])) or (j > idx and floorChange(xs, ys, zs, j))) then break end
 		if start - left[j] > cap then capped = true break end
 		last = j
+		-- On-path look-ahead (`ahead` set) stops at a real corner (> TURN from the incoming piece, both >= SHORT)
+		-- so long straights aim calmly toward the next bend without cutting diagonally across 90° turns.
+		if ahead and j < limit and j > 1 then
+			local l1, l2 = left[j - 1] - left[j], left[j] - left[j + 1]
+			if l1 >= SHORT and l2 >= SHORT then
+				local dot = (xs[j] - xs[j - 1]) * (xs[j + 1] - xs[j]) + (ys[j] - ys[j - 1]) * (ys[j + 1] - ys[j])
+				if dot < TURN * l1 * l2 then break end
+			end
+		end
 	end
 	local tried -- yards along of the last candidate tried (nil: none yet)
 	if capped then
@@ -569,8 +596,9 @@ local function reachBack(S, reach, xs, ys, left, a, n, px, py, z, along, lo, hi,
 	return at
 end
 
-function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, reach)
-	S.sighted, S.aimAlong = false, nil
+function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, reach, clearReach)
+	local optReach = clearReach or reach
+	S.sighted, S.aimAlong, S.parLeadX, S.parLeadY, S.parNext = false, nil, nil, nil, nil
 	marks = not hill and S.marked and S.dbl or nil
 	grade = (hill or marks) and FLOOR_GRADE or 0
 	if n == 0 then return nil end
@@ -671,10 +699,47 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		for j = idx, limit do
 			local at = start - left[j]
 			if at - S.along > SIGHT_AHEAD then break end
-			if (xs.detail and xs.detail[j]) or (passage(xs, j, n) and passageTurn(xs, ys, zs, j, n)) then
-				limit = j
-				if S.sightAt and S.sightAt > at then S.sightAt = nil end
-				break
+			local isDetail = xs.detail and xs.detail[j]
+			if isDetail or (passage(xs, j, n) and passageTurn(xs, ys, zs, j, n)) then
+				-- On a gentle curve inside an ordinary covered space (strictly `== true`, never
+				-- `"ramp"` boarding approaches, `"terrain"` turns, tunnel mouths, stops, detail pins,
+				-- or floor changes), release lookahead past `j` only on explicit positive clearance
+				-- (`optReach == true`) with both heights supplied.
+				local releaseNear = false
+				if not isDetail and j < n and not (stop and j >= stop) and optReach
+					and not floorChange(xs, ys, zs, j) and not floorChange(xs, ys, zs, j + 1) then
+					local cov = xs.covered
+					local insideCovered = cov and cov[j - 1] == true and cov[j] == true and cov[j + 1] == true
+					local ordinaryHere = cov and cov[j] == true
+					if ordinaryHere then
+						local dxp, dyp = xs[j] - px, ys[j] - py
+						local d2p = dxp * dxp + dyp * dyp
+						local maxR = insideCovered and COVERED_RELEASE or REACH
+						if d2p <= maxR * maxR then
+							local ax1, ay1 = xs[j] - xs[j - 1], ys[j] - ys[j - 1]
+							local bx1, by1 = xs[j + 1] - xs[j], ys[j + 1] - ys[j]
+							local dot = ax1 * bx1 + ay1 * by1
+							local l2p = (ax1 * ax1 + ay1 * ay1) * (bx1 * bx1 + by1 * by1)
+							local minCos2 = d2p <= REACH * REACH and 0.5 or 0.67 -- <= 45 deg within REACH, <= 35 deg up to 14 yd inside
+							if dot > 0 and dot * dot >= minCos2 * l2p then
+								local m2 = REACH_MOVE * REACH_MOVE
+								local ok
+								if S.relIdx == j and S.relZ == zs[j] and S.relPX and (px - S.relPX) ^ 2 + (py - S.relPY) ^ 2 < m2 then
+									ok = S.relOk
+								else
+									ok = optReach(px, py, xs[j + 1], ys[j + 1], zs[j], zs[j + 1]) == true
+									S.relIdx, S.relPX, S.relPY, S.relZ, S.relOk = j, px, py, zs[j], ok
+								end
+								if ok then releaseNear = true end
+							end
+						end
+					end
+				end
+				if not releaseNear then
+					limit = j
+					if S.sightAt and S.sightAt > at then S.sightAt = nil end
+					break
+				end
 			end
 		end
 	end
@@ -696,18 +761,19 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- yard across BODY.
 	local sat
 	local holding = S.sightAt and S.sightAt > S.along or false -- (sightAt is false when the last look found none)
-	-- On the path (not beside it, holding a point found there, or on its way onto the road), the same look up to
-	-- LOOK_AHEAD yards along, except in the path's last LOOK_AHEAD yards. There a point held further along stays until
-	-- it is passed or a further one is found, as it did before the look ran on the path: a look up to LOOK_AHEAD cannot
-	-- see a point beyond it again, so not seeing it is no reason to drop it (dropping it swung the arrow back and
-	-- counted the yards up).
+	-- On the path (not beside it, holding a point found there, or on its way onto the road), look up to LOOK_AHEAD
+	-- yards along (tapering to LOOK_END inside the final LOOK_AHEAD yards, and stopping in the last LOOK_END yards).
+	-- A point held further along stays until it is passed or a further one is found, as it did before the look ran
+	-- on the path: a bounded look cannot see a point beyond its cap again, so not seeing it is no reason to drop it
+	-- (dropping it swung the arrow back and counted the yards up).
 	local beside = bestD > BODY or (holding and bestD > SIGHT_NEAR) or (join and S.along <= join)
-	local onPath = not beside and S.left > LOOK_AHEAD
+	local onPath = not beside and S.left > LOOK_END
 	if sight and bestD <= OPEN and (beside or onPath) then
 		local at = S.sightAt
 		local mx, my = px - (S.sightX or huge), py - (S.sightY or huge)
 		if mx * mx + my * my >= SIGHT_MOVE * SIGHT_MOVE or (at and at <= S.along) then
-			local found = inSight(xs, ys, zs, left, idx, S.along, limit, zRef, px, py, sight, onPath and LOOK_AHEAD or nil)
+			local capAhead = onPath and (S.left > LOOK_AHEAD and LOOK_AHEAD or LOOK_END) or nil
+			local found = inSight(xs, ys, zs, left, idx, S.along, limit, zRef, px, py, sight, capAhead)
 			S.sightX, S.sightY = px, py
 			local hx, hy = px - (S.heldX or huge), py - (S.heldY or huge)
 			local held = at and at > S.along and (onPath or hx * hx + hy * hy < SIGHT_HOLD * SIGHT_HOLD)
@@ -841,11 +907,25 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 	-- looks (reachBack). Beside the path the point in sight, below, is the aim:
 	-- checked already.
 	local takeX, takeY -- (reach) the next point, the player on it: the piece after it takes over (S.aimSeg)
+	local clamped = false
+	-- Only clamp back via `reach` when the corridor aim actually cuts across a real bend, hairpin, or floor drop;
+	-- dragging a straight level aim back onto a vertex beside the player never avoids a wall and swings the arrow sideways.
+	local reachZ, level = nil, true
 	if reach and qSeg and qSeg > a and not (sat and bestD > BODY) then
+		local za, zb = zs[a], zs[a + 1]
+		reachZ = za and zb and za + (zb - za) * bestT or za or zb or nil
+		if reachZ or marks then
+			for j = idx, qSeg + 1 do
+				local zj = zs[j]
+				if (reachZ and zj and abs(zj - reachZ) >= FLOOR_STEP) or (marks and marks[j]) then level = false break end
+			end
+		end
+	end
+	local bent = hairpin or (not level) or (qSeg and qSeg > a and not inCorridor(xs, ys, idx, qSeg, p0x, p0y, qx, qy, (start - (S.along + qAlong) <= REACH) and 0.6 or 2.5))
+	if reach and bent and qSeg and qSeg > a and not (sat and bestD > BODY) then
 		local nx, ny = xs[idx] - p0x, ys[idx] - p0y
 		local next = S.along + sqrt(nx * nx + ny * ny)
-		local za, zb = zs[a], zs[a + 1]
-		local z = za and zb and za + (zb - za) * bestT or za or zb or nil
+		local z = reachZ
 		local at = reachBack(S, reach, xs, ys, left, a, n, px, py, z, S.along, next - S.along, qAlong, qx, qy)
 		local far = S.along + qAlong
 		local want = at and (at < next and next or at > far and far or at)
@@ -864,14 +944,8 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		-- hairpin), release REACH_RELEASE yards early so corners ease smoothly;
 		-- never cut early across stairs or a floor change (Undercity's Magic
 		-- Quarter ramp).
-		local level = true
-		if z or marks then
-			for j = idx, qSeg + 1 do
-				local zj = zs[j]
-				if (z and zj and abs(zj - z) >= FLOOR_STEP) or (marks and marks[j]) then level = false break end
-			end
-		end
-		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE or REACH
+		local rel = level and start - far > REACH and want and want > next + 0.5 and REACH_RELEASE
+			or (start - far <= REACH and 2.0 or REACH)
 		if hairpin then rel = 0 end
 		local w2 = want and (wx - px) ^ 2 + (wy - py) ^ 2
 		-- A wall can turn the walk back around a corner in several
@@ -882,6 +956,7 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			if (wx - px) * dx + (wy - py) * dy < -TURN * sqrt(w2 * (dx * dx + dy * dy)) then rel = 0 end
 		end
 		if w2 and w2 > rel * rel then
+			clamped = true
 			S.reachHeld = want
 			qx, qy = wx, wy
 			qAlong, open, joined = want - S.along, false, false
@@ -908,10 +983,96 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		elseif qSeg and qSeg > a then S.aimSeg, S.aimQX, S.aimQY = qSeg, qx, qy end
 		-- The body: walking beside the path within BODY yards, the arrow points
 		-- along it from where the player is (the aim carried sideways by the
-		-- player's offset) instead of pulling back to the line. At a corner, a
-		-- floor change, `stop` or the end, it points at the path itself.
+		-- player's offset) instead of pulling back to the line; between BODY
+		-- and BODY_FADE (when sight is unavailable or blocked), fade that
+		-- offset smoothly to zero instead of snapping sideways at BODY + 1 yd.
+		-- At a corner, a floor change, `stop` or the end, it points at the path itself.
 		local off = S.off
-		if open and not joined and not covered and off > 0 and off <= BODY then qx, qy = qx + (px - p0x), qy + (py - p0y) end
+		if open and not joined and not covered and off > 0 and off < BODY_FADE then
+			local w = 1
+			if off > BODY then
+				local t = (BODY_FADE - off) / (BODY_FADE - BODY)
+				w = t * t * (3 - 2 * t)
+			end
+			local sx, sy = qx + (px - p0x) * w, qy + (py - p0y) * w
+			if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
+				qx, qy = sx, sy
+				local pNext = qSeg and (qSeg + 1) or idx
+				S.parLeadX, S.parLeadY, S.parNext = sx, sy, pNext > n and n or pNext
+			end
+		elseif covered and not clamped and not joined and not hairpin and optReach
+			and xs.covered and xs.covered[idx] == true and off > 0 and off < COVERED_FADE then
+			-- Taper parallel offset smoothly to zero approaching the earliest protected constraint
+			-- (stop, surveyed detail pin, boarding ramp, terrain turn, floor change, or route end).
+			local pinAlong = start
+			if stop then
+				local sIdx = math.floor(stop)
+				if sIdx >= 1 and sIdx <= n then
+					local sAlong = start - left[sIdx]
+					if sAlong < pinAlong then pinAlong = sAlong end
+				end
+			end
+			local maxCheck = limit and math.floor(limit) or n
+			if maxCheck > n then maxCheck = n end
+			for j = idx, maxCheck do
+				if (xs.detail and xs.detail[j]) or (xs.covered and xs.covered[j] and xs.covered[j] ~= true)
+					or floorChange(xs, ys, zs, j) then
+					local jAlong = start - left[j]
+					if jAlong < pinAlong then pinAlong = jAlong end
+					break
+				end
+			end
+			local remPin = pinAlong - S.along
+			local pinW = 0
+			if remPin > REACH then
+				if remPin >= 20 then
+					pinW = 1
+				else
+					local t = (remPin - REACH) / (20 - REACH)
+					pinW = t * t * (3 - 2 * t)
+				end
+			end
+			if pinW > 0 and (qx - px) ^ 2 + (qy - py) ^ 2 >= REACH * REACH then
+				local w = pinW
+				if off > COVERED_BODY then
+					local t = (COVERED_FADE - off) / (COVERED_FADE - COVERED_BODY)
+					w = w * t * t * (3 - 2 * t)
+				end
+				local ox, oy = (px - p0x) * w, (py - p0y) * w
+				local rz = reachZ or zs[idx]
+				local qz = (qSeg and zs[qSeg + 1]) or zs[idx] or rz
+				local m2 = REACH_MOVE * REACH_MOVE
+				local scale
+				if S.covParPX and S.covParZ == rz
+					and (px - S.covParPX) ^ 2 + (py - S.covParPY) ^ 2 < m2
+					and (qx - S.covParQX) ^ 2 + (qy - S.covParQY) ^ 2 < m2 then
+					scale = S.covParW
+				else
+					local tx, ty = qx + ox, qy + oy
+					if (tx - px) ^ 2 + (ty - py) ^ 2 >= REACH * REACH
+						and optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
+						scale = 1
+					else
+						tx, ty = qx + ox * 0.5, qy + oy * 0.5
+						if (tx - px) ^ 2 + (ty - py) ^ 2 >= REACH * REACH
+							and optReach(px, py, tx, ty, rz, qz) == true and optReach(tx, ty, qx, qy, qz, qz) == true then
+							scale = 0.5
+						else
+							scale = 0
+						end
+					end
+					S.covParW, S.covParPX, S.covParPY, S.covParQX, S.covParQY, S.covParZ = scale, px, py, qx, qy, rz
+				end
+				if scale > 0 then
+					local sx, sy = qx + ox * scale, qy + oy * scale
+					if (sx - px) ^ 2 + (sy - py) ^ 2 >= REACH * REACH then
+						qx, qy = sx, sy
+						local pNext = qSeg and (qSeg + 1) or idx
+						S.parLeadX, S.parLeadY, S.parNext = sx, sy, pNext > n and n or pNext
+					end
+				end
+			end
+		end
 	end
 	if qx then
 		-- A folded climb or descent can lead back to the start of this
@@ -928,10 +1089,25 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 		return qx, qy
 	end
 
-	-- Out of RADIUS: back to the path, LEAD yards ahead of the projection.
-	local bx, by = xs[idx], ys[idx]
-	local dx, dy = bx - p0x, by - p0y
-	local L = sqrt(dx * dx + dy * dy)
-	if L > LEAD then return p0x + dx * LEAD / L, p0y + dy * LEAD / L end
-	return bx, by
+	-- Out of RADIUS: back to the path, walking LEAD_OUT (outdoors) or LEAD (indoors)
+	-- yards ahead of the projection without crossing `limit` or a floor change, so
+	-- dense vertices never leave the arrow pointing 90° sideways at a point 2 yd on.
+	local maxAlong = start - left[idx]
+	for j = idx, last do
+		local zj = zs[j]
+		if j > limit then
+			local za = zs[j - 1]
+			zj = za and zj and za + (zj - za) * frac
+		end
+		if zRef and zj and (apart(zj - zRef, xs[j] - xs[idx], ys[j] - ys[idx], marks and (marks[j] or marks[idx])) or (j > idx and floorChange(xs, ys, zs, j))) then break end
+		if j > limit then
+			maxAlong = (start - left[j - 1]) + (left[j - 1] - left[j]) * frac
+		else
+			maxAlong = start - left[j]
+		end
+	end
+	local want = S.along + (hill and LEAD_OUT or LEAD)
+	if want > maxAlong then want = maxAlong end
+	if want > S.along then return pointAlong(xs, ys, left, a, n, want) end
+	return xs[idx], ys[idx]
 end

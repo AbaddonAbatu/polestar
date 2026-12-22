@@ -299,3 +299,41 @@ emit({ first = first, later = later, reopened = along:IsVisible(), stripAfter = 
 	assert.equal(out.reopened, true, 'a click on the strip opens it');
 	assert.equal(out.stripAfter, false);
 });
+
+// The header's mark is the Polestar emblem for every guide; Free mode's running figure is its tab's (#6666).
+test('Free mode in front keeps the Polestar emblem in the header', () => {
+	const out = run(`
+local guide = E.GetGuide()
+E.GetGuide = function() return { id = "lookup/free/log", title = "Free mode", steps = guide.steps } end
+GF.Layout()
+local marks = {}
+for _, t in ipairs({ parts.nav.Menu:GetRegions() }) do
+	if t:GetObjectType() == "Texture" and t:IsShown() then marks[#marks + 1] = tostring(t:GetTexture()) end
+end
+emit({ glyph = Polestar.UI.GuideGlyph("lookup/free/log"), marks = marks })`);
+	assert.equal(out.glyph, 'icon-freemode', 'the tab still wears the running figure');
+	assert.ok(out.marks.some((m) => /emblem$/.test(m)), `the emblem: ${JSON.stringify(out.marks)}`);
+	assert.ok(!out.marks.some((m) => /icon-freemode$/.test(m)), `no running figure in the header: ${JSON.stringify(out.marks)}`);
+});
+
+// Santa hat on the header emblem during Feast of Winter Veil, like every other Polestar mark.
+test('the Atlas header emblem wears the Winter Veil hat only during the event', () => {
+	const out = run(`
+local T = Polestar.Theme
+local function hat()
+	GF.Layout()
+	local h = rawget(parts.nav.Menu, "Hat")
+	local found
+	for _, t in ipairs({ parts.nav.Menu:GetRegions() }) do
+		if tostring(t:GetTexture()):find("santa%-hat") then found = t end
+	end
+	return found ~= nil and found:IsShown() == true
+end
+T._winterVeil = true
+local on = hat()
+T._winterVeil = false
+local off = hat()
+emit({ on = on, off = off })`);
+	assert.equal(out.on, true, 'hat shown in Winter Veil');
+	assert.equal(out.off, false, 'no shown hat outside it');
+});

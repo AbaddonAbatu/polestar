@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "Mux pega {item:21938}, depois pede {item:21939}, que você já tem, e dá a você {item:22115}. Guarde o Revelador até o fim: é a única forma de ver {npc:16016} e {npc:16033}.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov
-	["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84163} pega seu {item:16685}: saque raro dos monstros de {area:2279}, {area:1583} e {area:2057}, ou a Casa de Leilões, e seu {item:16684}: {npc:11261} em {area:2057} (cerca de 8%), ou a Casa de Leilões.",
+	-- {quest:84163} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov
-	["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84171} pega seu {item:16685}: saque raro dos monstros de {area:2279}, {area:1583} e {area:2057}, ou a Casa de Leilões, e seu {item:16684}: {npc:11261} em {area:2057} (cerca de 8%), ou a Casa de Leilões.",
+	-- {quest:84171} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -274,4 +276,6 @@ return {
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}: O Melhor Fica para o Final",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: O Melhor Fica para o Final",
 	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, o Baluarte) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
+	-- ["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84163} pega seu {item:16685}: saque raro dos monstros de {area:2279}, {area:1583} e {area:2057}, ou a Casa de Leilões, e seu {item:16684}: {npc:11261} em {area:2057} (cerca de 8%), ou a Casa de Leilões.",
+	-- ["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84171} pega seu {item:16685}: saque raro dos monstros de {area:2279}, {area:1583} e {area:2057}, ou a Casa de Leilões, e seu {item:16684}: {npc:11261} em {area:2057} (cerca de 8%), ou a Casa de Leilões.",
 }

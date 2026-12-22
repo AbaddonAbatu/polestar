@@ -312,6 +312,10 @@ GF.Part(function(GF)
 	-- slim bar (GuideFrameLayout.lua placeMini); every compact mode trim holds in it too, so it counts as compact.
 	local function minimal() return ns.Get("ui.minimal") and true or false end
 	local function compact() return (ns.Get("ui.compact") or minimal()) and true or false end
+	-- A part compact mode leaves out unless its "In compact mode" switch under its row on the Parts tab
+	-- (ui.compactTip, ui.compactJourney, ...) brings it back; super compact keeps to its own parts.
+	-- -> whether the window shows the part
+	local function compactKeeps(key) return not compact() or (not minimal() and ns.Get(key) and true or false) end
 	-- Super compact on a dungeon's step, or with "Hide details" (ui.minimalDetailTip): the goal alone on its
 	-- line, the detail under it in its tooltip (paintRow, goalTooltip). A layout adding lines under the goal
 	-- (Atlas: the objective's quest) leaves them out too.
@@ -1068,9 +1072,9 @@ GF.Part(function(GF)
 		end
 		r.Alt:Hide()
 		r:SetScript("OnClick", ns.Hook("click GuideFrame r", rowClick))
-		-- Super compact: the goal's row is the window, so a press and drag on it moves the window (the click skipped).
+		-- Compact and super compact: a press and drag on a goal's row moves the window (the click skipped).
 		if GF.live then
-			ns.DragWindow(r, F, { locked = function() return ns.Get("ui.locked") or not minimal() end,
+			ns.DragWindow(r, F, { locked = function() return ns.Get("ui.locked") or not compact() end,
 				onStart = function() GF.DragStart() end, onStop = function() GF.DragStop() end })
 		end
 		r:SetScript("OnEnter", ns.Hook("enter GuideFrame r", rowEnter))
@@ -1420,9 +1424,11 @@ GF.Part(function(GF)
 
 	-- Measure a row at a width; returns its height.
 	local function measureRow(r, width)
-		-- The pill bar (r.psPillIcon, GuideFrameLayout): the glyph on the pill's middle, not its first line; back on
-		-- the first line when it goes. Super compact (r.psCheckMid, either bar): the tick box on the row's middle too.
+		-- The pill bar (r.psPillIcon, GuideFrameLayout): the glyph on the pill's middle, not its first line, and
+		-- PILL_PAD more room over and under the text, so it clears the rims; all back when it goes. Super compact
+		-- (r.psCheckMid, either bar): the tick box on the row's middle too.
 		local mid = r.psPillIcon
+		local pad = mid and GF.PILL_PAD or 0
 		if mid or r.psPillMid then
 			r.Icon:ClearAllPoints()
 			if mid then
@@ -1430,27 +1436,24 @@ GF.Part(function(GF)
 			else
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -GF.GlyphY())
 			end
+			r.Text:SetPoint("TOPLEFT", r, "TOPLEFT", TEXT_X, -4 - ROW_PAD - pad)
 			r.psPillMid = mid
 		end
-		-- Super compact's goal with the star in it (r.psMiniRoom: the room from the row's right edge to its tick box,
-		-- GuideFrameLayout): the tick box there, the row's other buttons GF.MINI_GAP left of it.
-		local star = r.psMiniRoom
 		local checkMid = mid or r.psCheckMid
 		if checkMid or r.psCheckMidOn then
 			r.Check:ClearAllPoints()
 			if checkMid then
-				r.Check:SetPoint("RIGHT", r, "RIGHT", -(star or (PAD - 3 + CHECK_IN)), 0)
+				r.Check:SetPoint("RIGHT", r, "RIGHT", -(PAD - 3 + CHECK_IN), 0)
 			else
 				placeCheck(r)
 			end
 			r.psCheckMidOn = checkMid
 		end
-		-- Right edge, outside in: the tick, an optional goal's Skip, "Other", the group finder's button.
+		-- Right edge, outside in: the tick, an optional goal's Skip, "Other", the group finder's button. Super compact
+		-- (checkMid): those a glyph gap (8) left of the tick box.
 		local right = PAD
-		if star then
-			right = star + (r.Check:IsShown() and CHECK + GF.MINI_GAP or 4)
-		elseif r.Check:IsShown() then
-			right = right + CHECK + 4 + CHECK_IN
+		if r.Check:IsShown() then
+			right = checkMid and PAD - 3 + CHECK_IN + CHECK + 8 or right + CHECK + 4 + CHECK_IN
 		end
 		local finder = r.psFinder and r.psFinder:IsShown()
 		local buttons = r.Skip:IsShown() or r.Share:IsShown() or r.Alt:IsShown() or finder
@@ -1527,7 +1530,7 @@ GF.Part(function(GF)
 			r.Sub:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -3 - (above == r.Text and extra or 0))
 			h = h + 3 + r.Sub:GetStringHeight()
 		end
-		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5))
+		return max(ROW_MIN, floor(h + 6 + ROW_PAD * 2 + 0.5)) + pad * 2
 	end
 
 	---------------------------------------------------------------------------
@@ -1933,6 +1936,12 @@ GF.Part(function(GF)
 		local function lineClick(self)
 			local key = self.psKey
 			W.HideTooltip(self)
+			if key == "browse" then
+				local g = self.psSearchGoal
+				local hint = UI.FinderLine(g)
+				if hint and not ns.Dungeons.Browse(self.psTarget, self.psWing, g.party and g.party.kind) then ns.Print(hint) end
+				return
+			end
 			if self.psDungeon then
 				UI.DungeonToast.GrindOpen(self.psDungeon.key)
 				return
@@ -1974,7 +1983,9 @@ GF.Part(function(GF)
 			local tips = {}
 			local d = self.psDungeon
 			local item = self.psOutItem
-			if d then
+			if self.psKey == "browse" then
+				tips[1] = UI.FinderLine(self.psSearchGoal)
+			elseif d then
 				local where = {}
 				local range = UI.LevelRange(d.minLevel, d.maxLevel)
 				if range then where[#where + 1] = string.format(L["Levels %s"], range) end
@@ -2624,7 +2635,7 @@ GF.Part(function(GF)
 			empty.Title:SetText(L["No guides installed"])
 			empty.Text:SetText(L["Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload."])
 		elseif kind == "noguide" then
-			local id = E and E.StartingGuide and E.StartingGuide() or (G and G.Suggest and G.Suggest())
+			local id = G and G.Suggest and G.Suggest() or (E and E.StartingGuide and E.StartingGuide())
 			local suggested = id and G.Get(id)
 			empty.Title:SetText(L["No guide open"])
 			if suggested then
@@ -2700,7 +2711,9 @@ GF.Part(function(GF)
 				empty.Text:SetText(reward.title .. "\n" .. reward.text)
 			else
 				empty.Title:SetText(L["The rest of this guide follows from a skipped step"])
-				empty.Text:SetText(string.format(L["You skipped %s, and the steps after it need its quests. Undo the skip to carry on, or do that step yourself: the guide picks up from there."],
+				empty.Text:SetText(string.format(
+					skipped.way and L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."]
+						or L["You skipped %s, and the steps after it need its quests. Undo the skip to carry on, or do that step yourself: the guide picks up from there."],
 					"|c" .. Theme.Hex("text") .. (skipped.title or "") .. "|r"))
 			end
 			local fix = reward and reward.fix
@@ -2896,10 +2909,11 @@ GF.Part(function(GF)
 			end
 			nav.psMeta = UI.GuideMeta(guide)
 			nav.psExperimental = ns.Guides.IsExperimental and ns.Guides.IsExperimental(guide) or nil
+			nav.psExternal = UI.ExternalPack and UI.ExternalPack(guide) or nil
 		else
 			nav.Steps.Count:SetText("")
 			nav.Title:SetText(L["Polestar"])
-			nav.psMeta, nav.psExperimental = nil, nil
+			nav.psMeta, nav.psExperimental, nav.psExternal = nil, nil, nil
 		end
 		W.SetIconState(nav.Prev, false, guide ~= nil)
 		W.SetIconState(nav.Next, false, guide ~= nil and index ~= nil)
@@ -2975,7 +2989,7 @@ GF.Part(function(GF)
 
 	function GF.FillLast(E, index)
 		local last = card.Last
-		local want = compact() and 0 or floor(tonumber(ns.Get("guideWindow.lastSteps")) or 0)
+		local want = compactKeeps("ui.compactBefore") and floor(tonumber(ns.Get("guideWindow.lastSteps")) or 0) or 0
 		want = max(0, min(5, want))
 		-- The steps, newest first, then drawn oldest first.
 		local found, views = {}, {}
@@ -3018,7 +3032,7 @@ GF.Part(function(GF)
 
 	local function fillUpcoming(E, index)
 		for i = 1, #upRows do upRows[i]:Hide() end
-		local want = compact() and 0 or (ns.Get("ui.upcoming") or 0)
+		local want = compactKeeps("ui.compactUpNext") and (ns.Get("ui.upcoming") or 0) or 0
 		-- Without its heading (GF.Shows "upnextHead"), Up next's rows always show.
 		local rowsShown = upcomingOpen() or not GF.Shows("upnextHead", true)
 		local n, count = 0, E.GetStepCount and E.GetStepCount() or 0
@@ -3139,7 +3153,7 @@ GF.Part(function(GF)
 			if r.Close then r.Close:Hide() end
 			r.psPadLabel, r.psPadXLabel, r.psPadX = nil, nil, nil
 		end
-		if not GF.Shows("along", not compact()) or not E.GetAlong then
+		if not GF.Shows("along", compactKeeps("ui.compactAlong")) or not E.GetAlong then
 			along:Hide()
 			return
 		end
@@ -3242,7 +3256,7 @@ GF.Part(function(GF)
 	-- the whole step" it names the next person of this step too, and "Person 2
 	-- of 8" counts them.
 	local function fillAfter(E, index, groups, focus)
-		if compact() then
+		if not compactKeeps("ui.compactThen") then
 			after:Hide()
 			return
 		end
@@ -3404,13 +3418,14 @@ GF.Part(function(GF)
 	-- it. The dungeon line (key "dungeon") is a link: its chevron points on.
 	local function paintLine(l, key, icon, iconColor, text, list, title, open)
 		l.psKey, l.psGoals, l.psTitle, l.psDungeon = key, list, title, nil
+		l.psTarget, l.psWing, l.psSearchGoal = nil, nil, nil
 		l.psOut, l.psOutItem, l.psOutFix, l.psRoom, l.psInfo, l.psNear, l.psBack = nil, nil, nil, nil, nil, nil, nil
 		if l.Close then l.Close:Hide() end
 		l.Icon:SetTexture((icon == "check" or icon == "icon-dungeon" or icon == "skip" or icon == "cross") and Theme.Media(icon) or Theme.VerbIcon(icon))
 		W.Color(l.Icon, iconColor)
 		l.Text:SetText(text)
 		if l ~= fold.glow then W.Color(l.Text, "textDim") end
-		l.Chevron:SetTexture(Theme.Media(key == "dungeon" and "chevron-right" or open and "chevron-up" or "chevron-down"))
+		l.Chevron:SetTexture(Theme.Media((key == "dungeon" or key == "browse") and "chevron-right" or open and "chevron-up" or "chevron-down"))
 		l.Chevron:Show()
 		l.psK = nil
 		l:SetAlpha(1)
@@ -3482,12 +3497,42 @@ GF.Part(function(GF)
 		-- `rec`: the goal's fold, while it folds.
 		-- Super compact: one goal, the one in front of the player (the current goal); when the current goal has no
 		-- row here (a class card's accept, a goal a skin takes), the first goal shown (miniFirst, added after).
+		-- All objectives (ui.minimalGoals, #6660): every open objective of the focus, its notes and Go to waypoints
+		-- left out (a guide pack's "Kill Timberlings. Loot them for their Seeds" over the collect goals), on one pill,
+		-- the current one lit. With no open objective, the one goal in front of the player as without it.
 		local mini = minimal()
+		local function objective(goal)
+			return goal.t ~= "note" and goal.t ~= "goto" and goal.status ~= "done" and goal.status ~= "skipped" and goal.status ~= "na"
+		end
+		local miniObj = false
+		if mini and ns.Get("ui.minimalGoals") then
+			for _, goal in ipairs(view.goals or {}) do
+				if objective(goal) and not goal.folded and (not focus or goal.group == focus) then
+					miniObj = true
+					break
+				end
+			end
+		end
 		local miniFirst, miniAny
+		local function addLine(key, icon, iconColor, text, list, title, open)
+			m = m + 1
+			local l = cardLine(m)
+			paintLine(l, key, icon, iconColor, text, list, title, open)
+			area.n = area.n + 1
+			area.items[area.n], l.psAt = l, area.n
+			return l
+		end
 		local function addRow(goal, who, aside, rec)
 			if mini then
-				if n > 0 then return end
-				if not miniAny and view.current and goal.index ~= view.current then
+				local open = miniObj and objective(goal)
+				-- Left out; the current goal kept as the fallback should no objective get a row (a skin takes it).
+				if not miniAny and (miniObj or n > 0) and not open then
+					if miniObj and goal.index == view.current then
+						miniFirst = miniFirst or { goal = goal, who = who, aside = aside, rec = rec }
+					end
+					return
+				end
+				if not open and not miniAny and view.current and goal.index ~= view.current then
 					miniFirst = miniFirst or { goal = goal, who = who, aside = aside, rec = rec }
 					return
 				end
@@ -3501,12 +3546,16 @@ GF.Part(function(GF)
 			local party = UI.GroupLine(goal)
 			local escort = UI.EscortLine(goal) ~= nil
 			local finder = UI.FinderLine(goal) ~= nil
+			local target, wing
+			if finder and not finderSaid and GF.live and not mini then
+				target, wing = ns.Dungeons.FinderTarget(goal, guide, step)
+			end
 			local raw = classHex and step and step.goals[goal.index]
 			local hex = raw and CC.Colours(raw) and classHex or nil
 			local reason = goal.unavailable and goal.quest or nil
 			-- The step's title only where its header folds into it (below).
 			if r.psRowInfo then r.psRowInfo.title = nil end
-			paintRow(r, goal, pop and true or false, sameFocus, isCurrent, party and partySaid[party], goal.quest and missingSaid[goal.quest], escort and escortSaid, who, aside, hex, finder and finderSaid, reason and reasonSaid[reason])
+			paintRow(r, goal, pop and true or false, sameFocus, isCurrent, party and partySaid[party], goal.quest and missingSaid[goal.quest], escort and escortSaid, who, aside, hex, finder and (finderSaid or target), reason and reasonSaid[reason])
 			if reason then reasonSaid[reason] = true end
 			if party then partySaid[party] = true end
 			if escort then escortSaid = true end
@@ -3526,14 +3575,14 @@ GF.Part(function(GF)
 			r:Show()
 			area.n = area.n + 1
 			area.items[area.n], r.psAt = r, area.n
-		end
-		local function addLine(key, icon, iconColor, text, list, title, open)
-			m = m + 1
-			local l = cardLine(m)
-			paintLine(l, key, icon, iconColor, text, list, title, open)
-			area.n = area.n + 1
-			area.items[area.n], l.psAt = l, area.n
-			return l
+			if target then
+				local name = goal.party and goal.party.name
+				local side = type(wing) == "string" and ns.Dungeons.WingLabel(wing)
+				if name and side then name = string.format(L["%s (%s)"], name, side) end
+				local label = name and string.format(L["Find a group for %s"], name) or L["Find a group in WoW"]
+				local l = addLine("browse", "icon-dungeon", "dungeon", label, nil, label)
+				l.psTarget, l.psWing, l.psSearchGoal = target, wing, goal
+			end
 		end
 		-- Under an open goal that grinds to a level, on the live window's current
 		-- step: why (#2634, Engine.GrindHint: "You're 30: the quests after this
@@ -3965,6 +4014,18 @@ GF.Part(function(GF)
 		end
 		-- Super compact: only what to do now, the goals; the header stays on a step with none.
 		if minimal() and (n > 0 or m > 0) then person:Hide() end
+		-- Compact: a field step's header that only repeats one of its goals (the step has no title of its own,
+		-- UI.GroupName) goes; the place it named moves into that goal's tooltip.
+		if compact() and not minimal() and not person.psPerson and person:IsShown() then
+			for i = 1, n do
+				local r = rows[i]
+				if r.psGoal and UI.PlainGoalText(r.psGoal) == person.psLabel then
+					if person.Where:IsShown() and not r.psWhereTip then r.psWhereTip = person.Where:GetText() end
+					person:Hide()
+					break
+				end
+			end
+		end
 		for gi, goal in ipairs(view.goals) do model.last[gi] = goal.status end
 		for i = n + 1, #rows do
 			local r = rows[i]
@@ -3977,7 +4038,7 @@ GF.Part(function(GF)
 			area.items[i] = nil
 			i = i + 1
 		end
-		local shown = ns.Get("ui.showNotes") and GF.Shows("tip", not compact()) or false
+		local shown = ns.Get("ui.showNotes") and GF.Shows("tip", compactKeeps("ui.compactTip")) or false
 		local note = shown and view.note or nil
 		-- A folded train step's "Needs level 10." is its row's to say (above), and nothing once trained.
 		if note and foldedTrain then note = note:gsub("^Needs level %d+%.%s*", "") end
@@ -4451,6 +4512,7 @@ GF.Part(function(GF)
 				lines[#lines + 1] = string.format(L["Step %s"], nav.psCountPlain)
 			end
 			if nav.psMeta and nav.psMeta ~= "" then lines[#lines + 1] = nav.psMeta end
+			if nav.psExternal then lines[#lines + 1] = nav.psExternal.line end
 			if nav.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
 			W.Tooltip(self, tooltipAnchor(), nav.Title:GetText() or "", lines)
 			GF.HoverIn()
@@ -4853,9 +4915,9 @@ GF.Part(function(GF)
 		grip:SetScript("OnHide", GF.ResizeStop)
 		GF.grip = grip
 		chrome[#chrome + 1] = grip
-		-- Super compact (ui.minimal, placed by GuideFrameLayout.lua placeMini): no bars, so the window's menu sits behind
-		-- Polestar's star (in the accent, a size over the gear's glyph) right of the step's goal and its tick box; the
-		-- window itself moves the window then, with no bar left to drag.
+		-- Super compact (ui.minimal, placed and sized by GuideFrameLayout.lua placeMini): no bars, so the window's menu
+		-- sits behind Polestar's star (in the accent), on a step a small badge over the card's corner on its disc (Ring,
+		-- Disc). In compact and super compact the window itself moves the window too: a press and drag anywhere on it.
 		local mini = CreateFrame("Frame", nil, F)
 		mini:SetAllPoints(F)
 		mini:SetFrameLevel(F:GetFrameLevel() + 10)
@@ -4863,11 +4925,21 @@ GF.Part(function(GF)
 		W.SetIconState(mini.Menu, true)
 		mini.Menu.Icon:SetSize(20, 20)
 		if W.SeasonalHat then mini.Menu.Hat = W.SeasonalHat(mini.Menu, mini.Menu.Icon, 20) end
+		local ring = mini.Menu:CreateTexture(nil, "BACKGROUND", nil, 1)
+		ring:SetTexture(Theme.Media("disc-32"))
+		ring:SetAllPoints(mini.Menu)
+		ring:Hide()
+		local disc = mini.Menu:CreateTexture(nil, "BACKGROUND", nil, 2)
+		disc:SetTexture(Theme.Media("disc-32"))
+		disc:SetPoint("TOPLEFT", mini.Menu, "TOPLEFT", 1, -1)
+		disc:SetPoint("BOTTOMRIGHT", mini.Menu, "BOTTOMRIGHT", -1, 1)
+		disc:Hide()
+		mini.Menu.Ring, mini.Menu.Disc = ring, disc
 		mini:Hide()
 		GF.mini = mini
 		chrome[#chrome + 1] = mini
 		if GF.live then
-			ns.DragWindow(F, F, { locked = function() return ns.Get("ui.locked") or not minimal() end,
+			ns.DragWindow(F, F, { locked = function() return ns.Get("ui.locked") or not compact() end,
 				onStart = function() GF.DragStart() end, onStop = function() GF.DragStop() end })
 		end
 
@@ -5157,6 +5229,7 @@ GF.Part(function(GF)
 	-- For the other GuideFrame*.lua files, which take these as their own locals
 	-- when they load (GF.Bind hands over the parts and sizes).
 	GF.Engine, GF.Derived, GF.Compact, GF.Minimal, GF.Transparent, GF.PlaceCheck = Engine, Derived, compact, minimal, transparent, placeCheck
+	GF.CompactKeeps = compactKeeps
 	GF.TwoLines, GF.MeasureRow, GF.UpcomingOpen = twoLines, measureRow, upcomingOpen
 	GF.ContentHeight, GF.FitGoals, GF.SizeWindow, GF.ResetModel = contentHeight, fitGoals, sizeWindow, resetModel
 	GF.AnchorSkip, GF.WhenReady = anchorSkip, whenReady

@@ -31,7 +31,6 @@ return {
 
 	-- Step 4: Pterrordax
 	-- {npc:9166} Pterrordax · {npc:9165} Fledgling Pterrordax · {npc:9998} Shizzle · {npc:9997} Spraggle Frock · {npc:9167} Frenzied Pterrordax
-	-- was: ["{npc:9166} (50-52) fly over the east of the crater, from the slopes below the refuge southward; their webbed scales are for {npc:9998}, and {npc:9997}'s sign wants ten of them. Leave the {npc:9167} over the west for the pylon loop."] = "{npc:9166}（50-52）在环形山东部飞行，从避难所下方的山坡一直分布到南边；它们的翼膜鳞片要交给{npc:9998}，{npc:9997}的木牌要十只。西边的{npc:9167}留到水晶塔路线再打。"
 	["{npc:9166} (50-52) and {npc:9165} (48-50) fly over the east of the crater, from the slopes below the refuge southward; their webbed scales are for {npc:9998}, and {npc:9997}'s sign wants ten {npc:9166}. Leave the {npc:9167} over the west for the pylon loop."] = "从避难所下方的山坡往南，环形山东部上空有{npc:9166}（50-52级）和{npc:9165}（48-50级）。击杀它们，给{npc:9998}收集精细的翼手龙鳞片。{npc:9997}的告示还要求击杀10只{npc:9166}。西边的{npc:9167}留到绕行水晶塔时再打。",
 
 	-- Step 5: Power Crystals and soil
@@ -43,7 +42,6 @@ return {
 	-- Step 6: Lashers and Threshers
 	["Lashers and Threshers"] = "鞭笞者和猛击者",
 	-- plural, as words: Bloodpetal Lashers = {npc:6509} Bloodpetal Lasher
-	-- was: ["Ride north along the east side. Bloodpetal Lashers and Threshers fill the jungle."] = "沿东侧向北骑行。血瓣花鞭笞者和血瓣花猛击者占满了丛林。"
 	["Ride south along the east side. Bloodpetal Lashers and Threshers fill the jungle."] = "沿环形山东侧向南走，丛林里到处都是血瓣花鞭笞者和血瓣花猛击者。",
 
 	-- Step 7: Un'Goro Crater: kill these as you meet them
@@ -55,11 +53,10 @@ return {
 	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze
 	["Muculent Oozes"] = "胶质软泥怪",
 	-- {npc:10136} Chemist Fuely · {object:174848} Testing Equipment · {zone:1458} Undercity
-	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze · Un'Goro Slime Samples = {item:12235} Un'Goro Slime Sample
-	["Right around the eastern jungle ponds: kill Muculent Oozes (48-49) for fifteen Un'Goro Slime Samples so {npc:10136}'s {object:174848} in {zone:1458} yields five pure samples cleanly."] = "在东部丛林的池塘边击杀胶质软泥怪（48-49级），收集15份安戈洛泥浆怪样本。之后在{zone:1458}用{npc:10136}的{object:174848}取得5份纯净的安戈洛样本。",
+	-- plural, as words: Un'Goro Slime Samples = {item:12235} Un'Goro Slime Sample
+	["Gather fifteen Un'Goro Slime Samples from oozes for {npc:10136}'s {object:174848} in {zone:1458}. Start at the eastern jungle ponds."] = "",
 	-- {item:12235} Un'Goro Slime Sample
-	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze
-	["{item:12235}, from Muculent Oozes"] = "{item:12235}，由胶质软泥怪掉落",
+	["{item:12235}, from Un'Goro oozes"] = "",
 
 	-- Step 9: Torwa Pathfinder
 	-- {npc:9619} Torwa Pathfinder
@@ -106,7 +103,8 @@ return {
 	["Work the Gorishi Wasps along the northern outer edge of the {area:540}, clear of the denser hive center. Careful: Gorishi Workers that drop below 45% health can call nearby allies within 25 yd."] = "沿{area:540}北侧外围击杀格里什异种蝎，避开虫群密集的巢穴中心。小心，格里什工蝎的生命值低于45%时，可能会向25码内的同伴求援。",
 
 	-- Step 19: Research Equipment
-	["The expedition's lost equipment lies in the south-west jungle."] = "考察队丢失的研究设备在西南丛林里。",
+	-- plural, as words: Plated Stegodons = {npc:6502} Plated Stegodon · Elder Diemetradons = {npc:9164} Elder Diemetradon
+	["Watch for elite Plated Stegodons (52-54) near the equipment in the south-west jungle. Wait for a gap between them and the level 53-55 Elder Diemetradons."] = "",
 
 	-- Step 20: Western jungle and hot springs: kill these as you meet them
 	["Western jungle and hot springs: kill these as you meet them"] = "西部丛林和温泉：沿途击杀以下目标",
@@ -183,7 +181,7 @@ return {
 	["Bloodpetal Trappers"] = "血瓣花捕兽者",
 	-- {npc:6584} King Mosh
 	-- plural, as words: Bloodpetal Trappers = {npc:6512} Bloodpetal Trapper · Elder Diemetradons = {npc:9164} Elder Diemetradon
-	["Along the western ridge north of the pylon, finish the Bloodpetal Trappers (52-53) clear of Elder Diemetradons and {npc:6584}."] = "沿水晶塔以北的西侧山脊，杀够剩下的血瓣花捕兽者（52-53级），避开老双帆龙和{npc:6584}。",
+	["Finish hunting Bloodpetal Trappers north of the pylon.\nCareful: watch for Elder Diemetradons and {npc:6584}."] = "",
 
 	-- Step 35: Krakle
 	-- {npc:10302} Krakle · {area:543} Golakka Hot Springs
@@ -192,7 +190,6 @@ return {
 	-- Step 36: Krakle's Thermometer
 	-- {area:537} Fire Plume Ridge
 	-- plural, as words: Living Blazes = {npc:6521} Living Blaze · Scorching Elementals = {npc:6520} Scorching Elemental
-	-- was: ["Living Blazes (54-55) and Scorching Elementals (53-54) roam the slopes of {area:537}, and the path up has the fewest."] = "有生烈焰（54-55级）和灼热元素（53-54级）在 {area:537} 的山坡上游荡，上山的小路上怪物最少。"
 	["Living Blazes (54-55) and Scorching Elementals (53-54) roam the slopes of {area:537}, and the northern rim of the peak has the fewest."] = "有生烈焰（54-55级）和灼热元素（53-54级）在{area:537}的山坡上游荡，山顶北缘的怪最少。",
 
 	-- Step 37: Krakle
@@ -244,6 +241,7 @@ return {
 	["Class trainer"] = "职业训练师",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Along the western ridge north of the pylon, finish the Bloodpetal Trappers (52-53) clear of Elder Diemetradons and {npc:6584}."] = "沿水晶塔以北的西侧山脊，杀够剩下的血瓣花捕兽者（52-53级），避开老双帆龙和{npc:6584}。",
 	-- ["Back a few steps west to Felstone Farm, the first farm along the road; {npc:10778} waits in the house."] = "向西退回几步到费尔斯通农场，沿途第一座农场；{npc:10778}在房子里等候。",
 	-- ["Back north to {npc:8509} beside {npc:8479}."] = "向北回去找{npc:8509}，他在{npc:8479}旁边。",
 	-- ["Back north-east to {area:251}."] = "向东北回到{area:251}。",
@@ -327,6 +325,7 @@ return {
 	-- ["Ride west to the dig site. The {quest:4296} stands in its middle among the Thaurissan dwarves. Copy it.\nBlack Broodlings nest in the hills just east of {area:251}. Use {npc:10267}'s {item:12284} on a broodling when it is almost dead to capture its essence.\nCareful: a {npc:7040} and a {npc:7044}, elites of 50-53, wander the same hills: pull the broodlings away from them, or bring a group."] = "向西骑往挖掘场。{quest:4296}矗立在挖掘场中央的索瑞森矮人之间。拓印它。\n黑色小龙在{area:251}正东的山丘中筑巢。将小龙打到濒死后，对它使用{npc:10267}的{item:12284}，捕获其精华。\n小心：一只{npc:7040}和一只{npc:7044}（50-53级精英）在同一片山丘游荡：把小龙拉离它们，或者组队前来。",
 	-- ["Ride west to the dig site. {npc:7039} golems (53) stomp around it and drop the shards often; the {quest:4296} stands in its middle among the Thaurissan dwarves. Copy it."] = "向西骑往挖掘场。{npc:7039}傀儡（53级）在周围走动，经常掉落碎片；{quest:4296}立在挖掘场中央的索瑞森矮人中间。抄录它。",
 	-- ["Ride west to the dig site. {npc:7039} golems (53) stomp around it and drop the shards often; the {quest:4296} stands in its middle among the Thaurissan dwarves. Copy it.\nBlack Broodlings nest in the hills just east of {area:251}. Use {npc:10267}'s {item:12284} on a broodling when it is almost dead to capture its essence."] = "骑马向西前往挖掘场。{npc:7039} 傀儡（53级）在周围踏步巡逻，经常掉落碎片；{quest:4296} 矗立在挖掘场中央的索瑞森矮人之间。拓印它。\n黑色小龙在 {area:251} 正东的山丘中筑巢。将小龙打到濒死后，对它使用 {npc:10267} 的 {item:12284}，捕获其精华。",
+	-- ["Right around the eastern jungle ponds: kill Muculent Oozes (48-49) for fifteen Un'Goro Slime Samples so {npc:10136}'s {object:174848} in {zone:1458} yields five pure samples cleanly."] = "在东部丛林的池塘边击杀胶质软泥怪（48-49级），收集15份安戈洛泥浆怪样本。之后在{zone:1458}用{npc:10136}的{object:174848}取得5份纯净的安戈洛样本。",
 	-- ["Scarlet forward camp"] = "血色十字军前线营地",
 	-- ["Sentry Braziers"] = "哨兵火盆",
 	-- ["South of the hot springs, Stegodons graze and Dinosaur Bones drop from them or lie on the ground; Diemetradons nearby carry the scales {npc:9998} wants. Ravasaurs hunt in packs in the south-west: their claws are for {npc:8659}, and now and then one carries a Mangled Journal (a rare drop: take its quest only if you get one). Avoid Gruff, a level 57 Stegodon."] = "在温泉南边，剑龙在吃草，恐龙骨头从它们身上掉落或散落在地上；附近的双帆龙携带{npc:9998}想要的鳞片。暴掠龙在西南成群捕猎：它们的爪子是给{npc:8659}的，偶尔会有一只携带被撕破的日记（稀有掉落：只有拿到了才接它的任务）。避开57级的剑龙格鲁夫。",
@@ -348,6 +347,7 @@ return {
 	-- ["The book lies in the ruined inn of {area:2627}.\nThe Large Termite Mounds stand all over the hills east of {area:2627}. Use the {item:15042} on each mound you pass."] = "书在 {area:2627} 被毁的旅店里。\n大白蚁丘遍布 {area:2627} 东侧的丘陵。对沿途经过的每个蚁丘使用 {item:15042}。",
 	-- ["The doll's head and its two sides lie in the houses around {npc:10926}; join them from your bags."] = "洋娃娃的脑袋和两半身体在{npc:10926}周围的房子里；在背包里把它们拼起来。",
 	-- ["The expedition's crate sits at an abandoned camp in the eastern jungle."] = "考察队的食物箱在东部丛林一个废弃的营地里。",
+	-- ["The expedition's lost equipment lies in the south-west jungle."] = "考察队丢失的研究设备在西南丛林里。",
 	-- ["The gorillas live on the north-east plateau. Stay out of the deepest cave: {npc:9622} lives there."] = "猩猩住在东北的高地上。别进入最深的洞穴：{npc:9622}住在那里。",
 	-- ["The hearth lands in {area:976}: {npc:11758} takes the {area:983} and Tran'rek Thistleshrub Valley, both done on the way into the crater."] = "炉石落在{area:976}：{npc:11758}接收{area:983}和特兰雷克·蓟丛谷的任务，两者都在进入环形山的路上完成了。",
 	-- ["The mountain lets you out beside {area:252}, full of 55-57 orcs. Follow the road east along the northern cliffs to the Horde camp at {area:251}."] = "从山里出来就在{area:252}旁边，那里满是55-57级的兽人。沿北边悬崖的道路向东，前往部落营地{area:251}。",
@@ -389,6 +389,7 @@ return {
 	-- ["{area:538}: kill these as you meet them"] = "{area:538}：沿途击杀以下目标",
 	-- ["{area:541}: {npc:9997} beside the flight master, {npc:9117} below ground."] = "{area:541}：{npc:9997}在飞行管理员旁边，{npc:9117}在地下。",
 	-- ["{item:10575}, from the hoard"] = "{item:10575}：从宝藏中获取",
+	-- ["{item:12235}, from Muculent Oozes"] = "{item:12235}，由胶质软泥怪掉落",
 	-- ["{item:12814}, from the {object:176092} next to Derrington: {quest:5096}, done on the way back"] = "{item:12814}，来自德灵顿旁边的{object:176092}：{quest:5096}，在回程路上完成",
 	-- ["{npc:10879}, the {object:36078}, beside the bat master"] = "{npc:10879}，在{object:36078}的蝙蝠管理员旁边",
 	-- ["{npc:10926}'s ghost stands in the ruins of {area:2262}, in the south-west."] = "{npc:10926}的鬼魂站在西南边{area:2262}的废墟里。",

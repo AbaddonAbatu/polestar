@@ -15,6 +15,7 @@ next forever/horde/40-50/02-feralas
 # Order: the way in on foot from Kargath through Twilight's Shroud (after the Stranglethorn Vale & Swamp of Sorrows
 # guide, about level 42: a flight from Stonard to Kargath, then Rog'mar first and Sleebo's workshop), or by the goblin
 # boat from Tanaris for a character without Kargath's flight path (Powderfuse Port, Sleebo's workshop, then Rog'mar);
+# Hearthstone: stays at Grom'gol Base Camp for 40-50/02-feralas.
 # Rog'mar (flight path; Hearthstone stays at Grom'gol for the Feralas guide), Neza Bloodsnout's three hunts on the plains with Sleebo's marsh on the first one, a western loop
 # (Turner's Logging Camp, the Bristle Hills, Gelinda Coppergleam's Cinderscale hollow, Meadowsbrook) and back to
 # Rog'mar, the training grounds, then the river and the Farholde training camp.
@@ -154,12 +155,8 @@ step King of the Wild Plains
   accept 96105                          -- Neza Bloodsnout
 
 step The lions
-  loop
-  tip The Wildplains lions roam the plains south-east of Rog'mar. Stay along this eastern loop away from Ombassa (41, elite) around 59.6,53.2, Ghostmaw along the river, and Cavalry Scout Alturin to the north-west.
-  goto 63.71,49.94 map 2548 r 25
-  goto 64.08,51.85 map 2548 r 25
-  goto 63.82,54.10 map 2548 r 25
-  goto 63.21,56.25 map 2548 r 25
+  tip Hunt Wildplains lions south-east of Rog'mar.
+  tip Careful: watch for Ombassa (41, elite), Ghostmaw along the river and Cavalry Scout Alturin to the north-west.
   collect 266888 x6 quest 96109.1       -- Prized Lion Hide
 
 step Ombassa
@@ -335,10 +332,17 @@ step The ritual grounds
   kill 262169 x10 quest 95601.2         -- Twilight Ritualist
   complete 95602 @47.7,49.9             -- destroy 5 Twilight Ritual Circles
 
+step Sunnyglade forge entrance
+  when onquest 97884
+  when !complete 97884
+  when !indoors
+  keep door Enter the forge before heading down to the basement.
+  goto 45.68,51.19 "Sunnyglade forge entrance" map 2548 live
+
 step Armory of Sunnyglade
   when onquest 97884
-  tip Just west of the ritual circles in Sunnyglade's forge: recover the Tremayne Family Blacksmithing Techniques for Mirelle Tremayne in Undercity.
-  collect 278868 quest 97884.1 @46.9,49.9 live -- Tremayne Family Blacksmithing Techniques
+  tip Go downstairs in Sunnyglade's forge to recover the Tremayne Family Blacksmithing Techniques for Mirelle Tremayne in Undercity.
+  collect 278868 quest 97884.1 @46.9,49.9 live -- In the basement of Sunnyglade's forge. Take the stairs down from the entrance.
 
 step Clubtoe
   turnin 95601
@@ -551,13 +555,8 @@ step Back through the port
 step Beast Entrails as you go
   along until argo
   background
-  loop
-  tip Most beasts in the Riverglades drop Beast Entrails for Argo: work the Young Paletusks and Plains Prowlers along the ridge west of the pirates (72.4,39.9 to 73.0,41.0).
-  tip Careful: Old Rot-Chum (elite, 42) wanders the south shore and Ghostmaw (elite, 42) the river: take your beasts away from them.
-  goto 72.40,39.91 map 2548 r 25
-  goto 72.70,40.50 map 2548 r 25
-  goto 73.00,40.45 map 2548 r 25
-  goto 73.00,41.00 map 2548 r 25
+  tip Most beasts in the Riverglades drop Beast Entrails for Argo, including Young Paletusks and Plains Prowlers.
+  tip Careful: Old Rot-Chum wanders the south shore and Ghostmaw patrols the river.
   collect 268632 x15 quest 95261.1      -- Beast Entrails
 
 step Trapclaw
@@ -598,17 +597,14 @@ step Captain Bentcoin
   accept 95294                          -- Captain Haynes: Smuggler's Bargain
 
 step Rotflesh Mushrooms
-  tip West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too.
+  tip West from the pirates' camp, up the ridge: enter Twilight Hollow through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too.
+  goto 76.59,26.77 map 2548 "Twilight Hollow" -- cave mouth
   collect 268664 x8 quest 95261.2       -- Rotflesh Mushroom
 
 step Finish the Beast Entrails
   when !has 268632 x15
-  loop
-  tip Work the Young Paletusks and Plains Prowlers on this ridge south-east of the mushroom camp to finish Beast Entrails safely away from the port bruisers and Gul'gash.
-  goto 72.40,39.91 map 2548 r 25
-  goto 72.70,40.50 map 2548 r 25
-  goto 73.00,40.45 map 2548 r 25
-  goto 73.00,41.00 map 2548 r 25
+  tip Finish gathering Beast Entrails near the mushroom camp. Young Paletusks and Plains Prowlers roam the ridge.
+  tip Careful: watch for Gul'gash and the port bruisers.
   collect 268632 x15 quest 95261.1      -- Beast Entrails
 
 step Powderfuse Port
@@ -706,9 +702,11 @@ step Fly to Kargath
   when taxi "Kargath"
   tip The rest of this guide is Da'grosh's camp in the west, which waits on Chogg'Zac: without him the Riverglades end here. Ride back to Rog'mar from the port: Grakna, the wind rider master in the middle of the fort, flies to Kargath in the Badlands, where the next guide starts.
   fly "Kargath"
+  zone Badlands
 
 step Da'grosh
   when onquest 94744
+  zone Riverglades
   tip West from Rog'mar through Sunnyglade and on up the valley towards Twilight's Shroud: Da'grosh, Krom'rosh's wayward warrior, keeps a camp in the hills below the Twilight cult's fortress.
   turnin 94744                          -- Da'grosh
   accept 95431                          -- Rumblings of Discontent

@@ -55,11 +55,10 @@ return {
 	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze
 	["Muculent Oozes"] = "",
 	-- {npc:10136} Chemist Fuely · {object:174848} Testing Equipment · {zone:1458} Undercity
-	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze · Un'Goro Slime Samples = {item:12235} Un'Goro Slime Sample
-	["Right around the eastern jungle ponds: kill Muculent Oozes (48-49) for fifteen Un'Goro Slime Samples so {npc:10136}'s {object:174848} in {zone:1458} yields five pure samples cleanly."] = "",
+	-- plural, as words: Un'Goro Slime Samples = {item:12235} Un'Goro Slime Sample
+	["Gather fifteen Un'Goro Slime Samples from oozes for {npc:10136}'s {object:174848} in {zone:1458}. Start at the eastern jungle ponds."] = "",
 	-- {item:12235} Un'Goro Slime Sample
-	-- plural, as words: Muculent Oozes = {npc:6556} Muculent Ooze
-	["{item:12235}, from Muculent Oozes"] = "",
+	["{item:12235}, from Un'Goro oozes"] = "",
 
 	-- Step 9: Torwa Pathfinder
 	-- {npc:9619} Torwa Pathfinder
@@ -106,7 +105,8 @@ return {
 	["Work the Gorishi Wasps along the northern outer edge of the {area:540}, clear of the denser hive center. Careful: Gorishi Workers that drop below 45% health can call nearby allies within 25 yd."] = "",
 
 	-- Step 19: Research Equipment
-	["The expedition's lost equipment lies in the south-west jungle."] = "Keşif heyetinin kayıp ekipmanı güneybatıdaki ormanda duruyor.",
+	-- plural, as words: Plated Stegodons = {npc:6502} Plated Stegodon · Elder Diemetradons = {npc:9164} Elder Diemetradon
+	["Watch for elite Plated Stegodons (52-54) near the equipment in the south-west jungle. Wait for a gap between them and the level 53-55 Elder Diemetradons."] = "",
 
 	-- Step 20: Western jungle and hot springs: kill these as you meet them
 	["Western jungle and hot springs: kill these as you meet them"] = "",
@@ -183,7 +183,7 @@ return {
 	["Bloodpetal Trappers"] = "",
 	-- {npc:6584} King Mosh
 	-- plural, as words: Bloodpetal Trappers = {npc:6512} Bloodpetal Trapper · Elder Diemetradons = {npc:9164} Elder Diemetradon
-	["Along the western ridge north of the pylon, finish the Bloodpetal Trappers (52-53) clear of Elder Diemetradons and {npc:6584}."] = "",
+	["Finish hunting Bloodpetal Trappers north of the pylon.\nCareful: watch for Elder Diemetradons and {npc:6584}."] = "",
 
 	-- Step 35: Krakle
 	-- {npc:10302} Krakle · {area:543} Golakka Hot Springs
@@ -279,6 +279,7 @@ return {
 	-- ["The Lar'korwi Mates prowl the jungle north-west of {npc:9619}."] = "Lar'korwi Mate'ler {npc:9619}'ın kuzeybatısındaki ormanda sinsice dolaşır.",
 	-- ["The Scarlets around the tents reach level 54, and the Invokers are casters."] = "Çadırların çevresindeki Scarlet'ler 54. seviyeye kadar çıkar; Invoker'lar büyü yapan yaratıklardır (caster).",
 	-- ["The Twilight's Hammer cultists camp in the hills west of {npc:8479}. The {item:10552} drops from their Dark Shamans (47-48), Fire Guards (48-49) and Geomancers (49-50): elites, but two to five levels under you now, so one at a time is fine. The Idolaters (49-51) at the altar further north drop it too, more rarely: leave them alone."] = "Twilight's Hammer tarikatçıları {npc:8479}'in batısındaki tepelerde kamp kurmuş. {item:10552} onların Dark Shaman'larından (47-48), Fire Guard'larından (48-49) ve Geomancer'larından (49-50) düşer: elitler ama artık senden iki ila beş seviye düşük, bu yüzden birer birer çekmek sorun değil. Daha kuzeydeki sunağın yanındaki Idolater'lar (49-51) da daha nadir düşürür: onlara dokunma.",
+	-- ["The expedition's lost equipment lies in the south-west jungle."] = "Keşif heyetinin kayıp ekipmanı güneybatıdaki ormanda duruyor.",
 	-- ["The mountain lets you out beside {area:252}, full of 55-57 orcs. Follow the road east along the northern cliffs to the Horde camp at {area:251}."] = "Dağdan, 55-57 seviye Orc'larla dolu {area:252}'un yanında çıkarsın. Kuzey uçurumları boyunca yolu doğuya, {area:251}'teki Horde kampına kadar takip et.",
 	-- ["The tar pits lie just south of the refuge. Tar Beasts, Lurkers and Creepers drop the {item:11834}. Careful: the Lurkers reach 54 and the Tar Lords stand among them: take the Tar Beasts (50-51) and Creepers (51-52)."] = "Katran çukurları sığınağın hemen güneyinde. Tar Beast'ler, Lurker'lar ve Creeper'lar {item:11834} düşürür. Dikkat: Lurker'lar 54'e kadar çıkar ve aralarında Tar Lord'lar durur: Tar Beast'leri (50-51) ve Creeper'ları (51-52) kes.",
 	-- ["The {npc:9167} fly over the western cliffs around the pylon. Careful: the biggest are 54: pull them one at a time."] = "{npc:9167} yaratıkları pylon'un çevresinde, batı uçurumlarının üzerinde uçar. Dikkat: en büyükleri 54: onları birer birer çek.",

@@ -28,7 +28,8 @@ return {
 	["{quest:377}, from your {area:717} run: {npc:270} is in the town hall, beside Commander Althea."] = "{area:717}之行得到的{quest:377}：{npc:270}在市政厅，指挥官阿尔泰娅旁边。",
 
 	-- Step 7: Calor
-	["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。",
+	-- {npc:663} Calor · {area:42} Darkshire · {quest:173} Worgen in the Woods
+	["{npc:663} stands by the town hall in {area:42}; take {quest:173} before heading into Brightwood."] = "{npc:663}就在{area:42}的市政厅旁。进阳光树林前，接取“{quest:173}”。",
 	-- {npc:663} Calor
 	["{npc:663}, by the town hall"] = "{npc:663}，在市政厅旁",
 
@@ -185,6 +186,7 @@ return {
 	-- ["The strongest worgen roam the woods south of {area:42}, west and south of the {area:121}. The {npc:511} hides in the small crypt by the cemetery.\nCareful: {spell:8282} lasts 10 minutes and adds 13 to each hit of physical damage you take.\nCareful: Some worgen outside the cave stand in groups, including one camp of four. To avoid adds, pull them one at a time from the raised ground next to the cave entrance."] = "最强的狼人出没于{area:42}南侧、{area:121}以西和以南的树林。{npc:511}藏在墓地旁的小墓穴内。\n注意：{spell:8282}持续 10 分钟，使你每次受到的物理伤害增加 13 点。\n注意：洞外部分狼人会成群站立，其中一个营地有四只。可在洞口旁高地逐个拉怪，避免引来额外敌人。",
 	-- ["The wreck of the Third Fleet"] = "第三舰队的残骸",
 	-- ["To Theramore"] = "前往塞拉摩",
+	-- ["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。",
 	-- ["{area:492}, west"] = "{area:492}，西部",
 	-- ["{item:2594}, from {npc:1464}"] = "{item:2594}，向{npc:1464}购买",
 	-- ["{item:2661}: the {object:331}"] = "{item:2661}：{object:331}",
