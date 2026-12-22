@@ -14,6 +14,7 @@
 --   NpcFloor.Talked(c, x, y) -> z, at | nil: the same from the NPC whose window the player opened only, and when
 --     (GetTime: Nav/Walk.lua corrects a followed floor once per window, as it opens)
 --
+--   NpcFloor.NarrowFloors(c, x, y, levels) -> surviving levels and an optional height for ranking ties.
 --   NpcFloor.Range(c, x, y, levels) -> z | nil: the one floor compatible with live range readings.
 --
 -- Events keep sightings and live nameplate tokens. Only a stacked start with a usable friendly unit can request
@@ -193,6 +194,19 @@ end
 -- and position/range error (1.5 yd) on either side. Testing squared 3D
 -- distance is equivalent to bounding dz by sqrt(radius^2 - horizontal^2).
 local INNER, OUTER = (9.9 - 4.5)^2, (9.9 + 4.5)^2
+local INNER_28, OUTER_28 = 23.5^2, 32.5^2
+local closeCount, closeLow, closeHigh
+local function band(unit, index, xy, z, levels, inner, outer)
+	local near = read(CheckInteractDistance, unit, index)
+	if near == 1 then near = true end
+	if type(near) ~= "boolean" then return end
+	for i = 1, #levels do
+		local d = xy + (levels[i] - z)^2
+		if (near and d > outer) or (not near and d < inner) then excluded[i] = true end
+	end
+	return near
+end
+
 local function observe(unit, c, x, y, levels)
 	local id, guid = creature(unit)
 	if not id or seen[guid] then return end
@@ -212,19 +226,23 @@ local function observe(unit, c, x, y, levels)
 	local w = spawnsOf(id)
 	if not w or not w.unique or w[1] ~= c then return end
 	local xy = (w[2] - x)^2 + (w[3] - y)^2
-	if xy > OUTER then return end
-	local near = read(CheckInteractDistance, unit, 3)
-	if near == 1 then near = true end
-	if type(near) ~= "boolean" then return end
+	if xy > OUTER_28 then return end
+	if xy <= OUTER and band(unit, 3, xy, w[4], levels, INNER, OUTER) then
+		closeCount = closeCount + 1
+		closeLow, closeHigh = math.min(closeLow, w[4]), math.max(closeHigh, w[4])
+	end
+	-- Skip Follow if all floors are inside even its conservative inner radius.
 	for i = 1, #levels do
-		local d = xy + (levels[i] - w[4])^2
-		if (near and d > OUTER) or (not near and d < INNER) then excluded[i] = true end
+		if xy + (levels[i] - w[4])^2 >= INNER_28 then
+			band(unit, 4, xy, w[4], levels, INNER_28, OUTER_28)
+			break
+		end
 	end
 end
 
--- Return only a unique survivor. Never mutate the tracker's candidates:
--- a conflicting scan, or one that leaves several floors, proves no height.
-function NpcFloor.Range(c, x, y, levels)
+-- Intersect all readings against the original surfaces. An empty intersection
+-- invalidates the whole scan, independent of the order the plates arrived in.
+function NpcFloor.NarrowFloors(c, x, y, levels)
 	if not CheckInteractDistance or not (ns.Codex and ns.Codex.IsLoaded and ns.Codex.Npc)
 		or read(IsFalling) ~= false or read(UnitAffectingCombat, "player") ~= false then return nil end
 	if InCombatLockdown then
@@ -234,6 +252,7 @@ function NpcFloor.Range(c, x, y, levels)
 	NpcFloor.live = nil
 	clear(seen)
 	clear(excluded)
+	closeCount, closeLow, closeHigh = 0, huge, -huge
 	local now = GetTime()
 	for guid, at in pairs(moved) do
 		if now - at > SECONDS then moved[guid] = nil end
@@ -241,14 +260,21 @@ function NpcFloor.Range(c, x, y, levels)
 	observe("target", c, x, y, levels)
 	observe("mouseover", c, x, y, levels)
 	for unit in pairs(plates) do observe(unit, c, x, y, levels) end
-	local result
+	-- Two nearby NPCs on the same deck can rank close survivors without
+	-- certifying a floor. A single sighting never breaks a tie.
+	local hint
+	if closeCount >= 2 and closeHigh - closeLow <= 1 then hint = (closeLow + closeHigh) / 2 end
+	if not next(excluded) then return nil, hint end
+	local result = {}
 	for i = 1, #levels do
-		if not excluded[i] then
-			if result then return nil end
-			result = levels[i]
-		end
+		if not excluded[i] then result[#result+1] = levels[i] end
 	end
-	return result
+	if #result > 0 then return result, hint end
+end
+
+function NpcFloor.Range(c, x, y, levels)
+	local kept = NpcFloor.NarrowFloors(c, x, y, levels)
+	if kept and #kept == 1 then return kept[1] end
 end
 
 -- Forget every sighting (a loading screen: the NPCs seen are elsewhere now).

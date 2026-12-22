@@ -882,7 +882,8 @@ local function carried(pc, px, py)
 	local C, X = ns.Compat, ns.Transit
 	if C and C.IsOnTaxi and C.IsOnTaxi() then return true end
 	if X and ((X.Riding and X.Riding()) or (X.Carried and X.Carried())) then return true end
-	return X and X.LiftNear and X.LiftNear(pc, px, py, LIFT) ~= nil or false
+	local lift = X and X.LiftNear and X.LiftNear(pc, px, py, LIFT)
+	return lift ~= nil, lift
 end
 
 -- Water is a floor only to a swimmer (#2215, Booty Bay): the docks' deck (8) lies 8 yd over the bay's water surface
@@ -1107,24 +1108,29 @@ end
 -- A row's name in the client's language (#2244): the language folder's (Names kind "subzone": Subzones.lua, the rows
 -- not named as in English), else its English one (Path.AreaName). Read once each, but not while the language folder
 -- is still to load (refused in combat: Names.Ready), whose name would be the English one until it does.
+function city.AreaName(pc, id)
+	local name = areaNames[id]
+	if name == nil then
+		local N, P = ns.Names, Nav.Path
+		name = N and N.Get("subzone", id) or P and P.AreaName and P.AreaName(pc, id) or false
+		if not (N and N.Localised() and not N.Ready()) then areaNames[id] = name end
+	end
+	return name
+end
+
 local function named(P, pc, n, inside)
 	if not (P.AreaFormat and P.AreaFormat(pc)) then return nil end
 	local C = ns.Compat
 	local sub = C and C.GetZoneText and select(2, C.GetZoneText())
 	if not sub then return nil end
-	local lo, hi = huge, -huge
+	local lo, hi, area = huge, -huge, nil
 	for i = 1, n do
 		local id = surfArea[i]
 		isNamed[i] = false
 		if id and id ~= 0 then
-			local name = areaNames[id]
-			if name == nil then
-				local N = ns.Names
-				name = N and N.Get("subzone", id) or P.AreaName and P.AreaName(pc, id) or false
-				if not (N and N.Localised() and not N.Ready()) then areaNames[id] = name end
-			end
-			if name == sub then
+			if city.AreaName(pc, id) == sub then
 				isNamed[i] = true
+				if not area then area = id elseif area ~= id then area = 0 end
 				local z = surf[i]
 				if z < lo then lo = z end
 				if z > hi then hi = z end
@@ -1132,8 +1138,9 @@ local function named(P, pc, n, inside)
 		end
 	end
 	if lo == huge then return nil end
-	if hi - lo > (inside and RISE or ZTOL) then return nil, true end
-	return lo
+	if area == 0 then area = nil end
+	if hi - lo > (inside and RISE or ZTOL) then return nil, true, area end
+	return lo, false, area
 end
 
 -- The subzone names surfaces on several levels (the Undercity's hall at 62 and its gallery at 74, both "Ruins of
@@ -1343,16 +1350,18 @@ function city.Levels(n, inside, several)
 		if (not marked or fits(i, inside)) and (not several or isNamed[i]) then
 			local z, distinct = surf[i], true
 			for j = 1, #levels do
-				if abs(z - levels[j]) <= RISE then distinct = false; break end
+				-- Keep every deck that SnapPoly treats as distinct, including
+				-- the bank level just under four yards above the canal.
+				if abs(z - levels[j]) <= 2.5 then distinct = false; break end
 			end
 			if distinct then levels[#levels+1] = z end
 		end
 	end
 end
 
-function city.Range(P, pc, px, py, now)
+function city.Range(P, pc, px, py, now, stationary)
 	local F = Nav.npcFloor
-	if #city.levels < 2 or not (F and F.Range) or now < (city.rangeAfter or 0) then return end
+	if #city.levels < 2 or not (F and F.NarrowFloors) or now < (city.rangeAfter or 0) then return end
 	local due = city.rangeAfter or 0
 	F.changed = nil
 	city.rangeAfter = now + city.RANGE_PERIOD
@@ -1360,7 +1369,22 @@ function city.Range(P, pc, px, py, now)
 		city.pendingZ = nil
 		return
 	end
-	local z = F.Range(pc, px, py, city.levels)
+	local kept, hint = F.NarrowFloors(pc, px, py, city.levels)
+	local z = kept and #kept == 1 and kept[1]
+	if not floorZ and not z then
+		local old = city.rangeFloors
+		if hint and not kept then kept = city.levels end
+		if stationary and gc and kept then
+			if not old or #old ~= #kept or hint ~= city.npcZ then
+				floorAsk = true
+			else
+				for i = 1, #kept do
+					if kept[i] ~= old[i] then floorAsk = true; break end
+				end
+			end
+		end
+		city.rangeFloors, city.npcZ = kept, hint
+	end
 	local previous = city.pendingZ
 	city.pendingZ = nil
 	if not z or (floorZ and abs(floorZ - z) <= RISE) then return end
@@ -1383,6 +1407,22 @@ function city.Range(P, pc, px, py, now)
 	dropCandidates()
 	if P.FloorAnchor then P.FloorAnchor(z) end
 	if gc then floorAsk = true end
+end
+
+-- Only a measured landing or a reached node can anchor a shaft. Being
+-- near the boarding point (Travel.OnLift) alone doesn't prove a ride.
+function city.Deck(pc, px, py, now, leg)
+	local z = playerZ(pc)
+	if not z and leg and leg.landingSeen and leg.to then z = leg.to.z end
+	if not z and city.nodeC == pc and city.nodeZ and (px - city.nodeX)^2 + (py - city.nodeY)^2 <= LIFT^2 then
+		z, city.nodeZ = city.nodeZ, nil
+	end
+	if z then
+		city.deckZ, city.deckAt, city.deckX, city.deckY = z, now, px, py
+	elseif city.deckZ and (now - city.deckAt > FRESH or (px - city.deckX)^2 + (py - city.deckY)^2 > LIFT^2) then
+		city.deckZ = nil
+	end
+	return city.deckZ
 end
 
 local function track(P, pc, px, py)
@@ -1410,7 +1450,15 @@ local function track(P, pc, px, py)
 	local T = Nav.travel
 	local ghost = T and T.IsGhost and T.IsGhost() or false
 	city.Landed(pc, px, py)
-	local held = carried(pc, px, py)
+	local held, lift = carried(pc, px, py)
+	local shaft = lift and city.Here(pc, px, py)
+	local riding = shaft and T and T.OnLift and T.OnLift()
+	local leg = riding and T.CurrentLeg and T.CurrentLeg()
+	if not shaft or lift ~= city.lastLift or pc ~= fC or ghost ~= fGhost or (leg and leg ~= city.ride) then
+		city.deckZ = nil
+	end
+	city.lastLift, city.ride = lift, leg
+	local deck = shaft and city.Deck(pc, px, py, now, leg)
 	if held or pc ~= fC or ghost ~= fGhost or d2 > JUMP * JUMP or (d2 >= NEAR * NEAR and now - fAt > FRESH) then
 		floorZ = nil
 		dropCandidates()
@@ -1419,12 +1467,13 @@ local function track(P, pc, px, py)
 		if P.FloorReset then P.FloorReset() end
 	elseif not city.floorRetry and inside == city.fIn and d2 < MOVE * MOVE and city.nodeZ == nil and not city.TalkNew(pc, px, py) then
 		fAt = now
-		city.Range(P, pc, px, py, now)
+		city.Range(P, pc, px, py, now, true)
 		return
 	end
 	city.pendingZ = nil
 	city.Levels(0)
-	if held then
+	city.rangeFloors, city.npcZ, city.subzoneId = nil, nil, nil
+	if held and (not shaft or (riding and not deck)) then
 		fC, fX, fY, fAt, fGhost, city.readAt, city.fIn, city.floorRetry = pc, px, py, now, ghost, now, inside, nil
 		return
 	end
@@ -1450,7 +1499,15 @@ local function track(P, pc, px, py)
 		-- Candidates being followed decide (a cell whose one level is the hall above, the street missing under it,
 		-- is no seed for a player followed on the street); else seed, and the candidates start where it cannot tell.
 		-- The client's subzone first, where the map names each floor's area; else movement.
-		local z, several = named(P, pc, n, inside)
+		local z, several, area = named(P, pc, n, inside)
+		city.subzoneId = area
+		if deck then
+			local gap = RISE
+			for i = 1, n do
+				local d = abs(surf[i] - deck)
+				if d <= gap then z, gap = surf[i], d end
+			end
+		end
 		if several then restrict(n, inside) end
 		if z ~= nil then
 			floorZ = z
@@ -1460,12 +1517,14 @@ local function track(P, pc, px, py)
 			-- takes the lowest surface within ZTOL, the ground a street was built 2 yd over (Stormwind's Dwarven District).
 			city.Levels(n, inside, several)
 			local stacked = #city.levels > 1
-			floorZ = city.Node(pc, px, py, n) or city.Pick(P, pc, px, py, n, stacked)
+			floorZ = city.Node(pc, px, py, n) or city.Pick(P, pc, px, py, n, stacked or shaft)
 			if not floorZ and stacked then
 				city.Range(P, pc, px, py, now)
-				if not floorZ and not inside then floorZ = city.Pick(P, pc, px, py, n) end
+				if not floorZ and not inside and not city.rangeFloors and not several and not shaft then
+					floorZ = city.Pick(P, pc, px, py, n)
+				end
 			end
-			if floorZ ~= nil then
+			if floorZ ~= nil or city.rangeFloors or shaft then
 				dropCandidates()
 			elseif candN > 0 or (inside and stacked) then
 				floorZ = candidates(n)
@@ -1600,11 +1659,12 @@ end
 
 -- The tracked floor under (px, py) on pc: known, checked within FRESH
 -- seconds and read within NEAR yards of it; else nil.
+function city.Fresh(pc, px, py)
+	return fC == pc and GetTime() - fAt <= FRESH and (px - fX)^2 + (py - fY)^2 <= NEAR^2
+end
+
 local function trackedZ(pc, px, py)
-	if floorZ == nil or fC ~= pc or GetTime() - fAt > FRESH then return nil end
-	local dx, dy = px - fX, py - fY
-	if dx * dx + dy * dy > NEAR * NEAR then return nil end
-	return floorZ
+	if floorZ ~= nil and city.Fresh(pc, px, py) then return floorZ end
 end
 
 -- The height a walk from the player at (px, py) starts from: the client's,
@@ -1617,10 +1677,20 @@ local function startZ(pc, px, py)
 	local z = playerZ(pc)
 	if z ~= nil then return z, false, false end
 	-- A trail describes a fixed floor, not the deck currently at this lift.
-	if city.Lift(pc, px, py) then return nil, false, false end
 	z = trackedZ(pc, px, py)
 	if z ~= nil then return city.Settle(pc, px, py, z), true, false end
-	if candN == 0 or not candIndoor then z = city.Start(pc, px, py) end
+	if city.Lift(pc, px, py) or (city.rangeFloors and city.Fresh(pc, px, py)) then return nil, false, false end
+	if candN == 0 or not candIndoor then
+		local C, P = ns.Compat, Nav.Path
+		if city.Here(pc, px, py) and P and P.IsNav3D and P.IsNav3D(pc)
+			and C and C.GetZoneText and select(2, C.GetZoneText()) then
+			-- A cold tile can only match the subzone once the search decodes it.
+			local F = Nav.npcFloor
+			z = city.LandZ(pc, px, py) or (F and F.Talked and F.Talked(pc, px, py))
+		else
+			z = city.Start(pc, px, py)
+		end
+	end
 	return z, z ~= nil, z ~= nil
 end
 
@@ -1668,19 +1738,33 @@ function city.Clear(x1, y1, x2, y2, z1, z2)
 	return not Nav.danger.Blocked(sightC, x1, y1, x2, y2, profile)
 end
 
--- While the floor is unknown indoors: the candidate floors (a new list) the player stands on one of, checked within
+-- The floors left by a range scan or indoor tracking (a new list), checked within
 -- FRESH seconds and read within NEAR yards; nil otherwise. A search from the player starts only on surfaces near them
 -- (Path.Find's from.floors): in the Undercity its canals and streets, never the roofs or the Ruins over them.
 local function startFloors(pc, px, py)
-	if floorZ ~= nil or candN == 0 or not candIndoor or fC ~= pc or GetTime() - fAt > FRESH then return nil end
-	local dx, dy = px - fX, py - fY
-	if dx * dx + dy * dy > NEAR * NEAR then return nil end
+	if floorZ ~= nil or not city.Fresh(pc, px, py) then return nil end
+	local levels = city.rangeFloors or (candIndoor and cand)
+	if not levels or #levels == 0 then return nil end
 	local out = {}
-	for j = 1, candN do out[j] = cand[j] end
+	for j = 1, #levels do out[j] = levels[j] end
 	return out
 end
 
--- While the floor is unknown indoors: the floors the player may be on (a new list, Nav/Travel.lua: a chain node with
+-- Capture the localised name even before the tile loads. More than one
+-- WMO group can share it, so only forward an unambiguous row id.
+function city.StartHints(from, pc, px, py)
+	from.indoors = city.Inside(pc, px, py)
+	if from.floors and city.Fresh(pc, px, py) then from.npcZ = city.npcZ end
+	if not city.Here(pc, px, py) then return end
+	local C = ns.Compat
+	from.subzone = C and C.GetZoneText and select(2, C.GetZoneText())
+	if from.subzone then from.areaName = city.AreaName end
+	if from.floors and from.subzone and city.subzoneId and city.AreaName(pc, city.subzoneId) == from.subzone then
+		from.subzoneId = city.subzoneId
+	end
+end
+
+-- While the floor is unknown: the floors the player may be on (a new list, Nav/Travel.lua: a chain node with
 -- a height holds the start when every one of them lies on its floor), or nil.
 function Walk.Floors(pc, px, py)
 	return startFloors(pc, px, py)
@@ -1697,7 +1781,6 @@ end
 function Walk.TrackedFloor(pc, px, py)
 	local z = playerZ(pc)
 	if z ~= nil then return z end
-	if city.Lift(pc, px, py) then return nil end
 	return trackedZ(pc, px, py)
 end
 
@@ -1808,10 +1891,10 @@ local function ask(P, pc, px, py, flat, terminal)
 	elseif flat and tracked then
 		sz, tracked, hinted = nil, false, false
 	end
-	-- The floor unknown indoors: from the candidate floors; a search with them that finds nothing is asked flat.
+	-- A failed search may drop a movement guess. Keep live range exclusions on retries.
 	if not floors then
 		floors = sz == nil and not flat and startFloors(pc, px, py) or nil
-		if floors then tracked = true end
+		if floors then tracked = not city.rangeFloors end
 	end
 	-- The tracked start's retry: in a capital, from the surfaces near its height first.
 	local retry = (not flat and sz ~= nil and city.Here(pc, px, py)) and "floors" or true
@@ -1828,7 +1911,7 @@ local function ask(P, pc, px, py, flat, terminal)
 	local o = type(Walk.checkedOnly) == "table" and Walk.checkedOnly or opts(ghost, pc, px, py, gx, gy, nil, nil, isCrossing)
 	local to = { x = gx, y = gy, z = z, reach = z ~= nil and city.GOAL or nil }
 	local from = { x = px, y = py, z = sz, floors = floors }
-	if not sz then from.indoors = city.Inside(pc, px, py) end
+	if not sz then city.StartHints(from, pc, px, py) end
 	local ok, handle = pcall(P.Find, pc, from, to, function(points, reason, answer)
 		if token ~= mine then return end
 		token, job = nil, nil
@@ -2049,7 +2132,7 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict, pr
 	local job = {}
 	local to = { x = gx, y = gy, z = gz, reach = gz ~= nil and city.GOAL or nil }
 	local function find(from, again)
-		if not place and not from.z then from.indoors = city.Inside(pc, px, py) end
+		if not place and not from.z then city.StartHints(from, pc, px, py) end
 		local ok, handle = pcall(P.Find, pc, from, to, function(points, reason, answer)
 			if job.cancelled then return end
 			job.handle = nil
@@ -2121,7 +2204,7 @@ function Walk.Probe(pc, px, py, gx, gy, gz, callback, place, originZ, strict, pr
 		end
 		job.handle = handle
 	end
-	find({ x = px, y = py, z = sz, floors = floors }, not strict and (tracked or floors ~= nil))
+	find({ x = px, y = py, z = sz, floors = floors }, not strict and (tracked or (floors ~= nil and not city.rangeFloors)))
 	return job
 end
 
@@ -2269,7 +2352,7 @@ function Walk.Aim(pc, px, py, goalC, goalX, goalY, handmade, goalZ, stop, checke
 	if pc then walked.Note(pc, px, py) end
 	-- With no observed deck, a flat search can start on any floor under the
 	-- shaft. Drop even an old walk; Travel owns the separate ride instruction.
-	if P and pc and pc == goalC and city.Lift(pc, px, py) and playerZ(pc) == nil then
+	if P and pc and pc == goalC and city.Lift(pc, px, py) and Walk.TrackedFloor(pc, px, py) == nil then
 		if gc then Walk.Clear() end
 		return nil, nil, nil, nil, "unmapped"
 	end
