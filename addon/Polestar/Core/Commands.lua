@@ -55,6 +55,9 @@ local function unhide()
 	ns.SetHidden(false)
 	return true
 end
+local function cycleWaypoint(dir)
+	if Engine.CycleWaypoint(dir) and ns.Nav and ns.Nav.ReleaseTarget then ns.Nav.ReleaseTarget() end
+end
 ns.Bindings = {
 	Toggle = function() ns.Fire("TOGGLE_FRAME") end,
 	Hide = function() ns.ToggleHidden() end,
@@ -68,8 +71,8 @@ ns.Bindings = {
 	Options = function() ns.Fire(unhide() and "SHOW_OPTIONS" or "TOGGLE_OPTIONS") end,
 	Report = function() unhide(); ns.Fire("SHOW_REPORT") end,
 	-- The arrow to the step's next or previous place: spawn spot, else goal.
-	NextWaypoint = function() Engine.CycleWaypoint(1) end,
-	PrevWaypoint = function() Engine.CycleWaypoint(-1) end,
+	NextWaypoint = function() cycleWaypoint(1) end,
+	PrevWaypoint = function() cycleWaypoint(-1) end,
 	ReopenTab = function() ns.RunCommand("reopen") end,
 	-- Pause or resume (Core/Pause.lua); it leaves hiding as it is.
 	Pause = function() ns.TogglePaused() end,

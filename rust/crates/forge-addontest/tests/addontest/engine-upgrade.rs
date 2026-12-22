@@ -144,8 +144,10 @@ local b = E.GetBehind()[1]
 local cands = {{}}
 for _, c in ipairs(E.GetWhileHereCandidates()) do cands[#cands + 1] = c.step .. ":" .. c.index end
 local row = GF.alongRows[1]
+assert(Polestar.Nav.SetTarget(1429, 25, 75, "Picked"))
 row:GetScript("OnClick")(row, "LeftButton")
 local wp = E.GetWaypoint()
+assert(Polestar.Nav.GetTarget() == wp, "the arrow must leave the picked point for the Still to do goal")
 emit({{ behind = b and {{ quest = b.quest, zone = b.zone, yards = b.yards }} or false, rows = rows,
 	header = plain(GF.parts.along.Label:GetText()), cands = cands, wp = wp and (wp.stepIndex .. ":" .. wp.goalIndex) or false }})
 E.SkipBehind(108)
