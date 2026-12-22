@@ -110,7 +110,7 @@ function QuestLoot.Scan()
 			if type(id) == "number" and found[id] == nil and plain[id] then
 				found[id] = false
 			elseif type(id) == "number" and found[id] == nil then
-				local min = Client.ItemMinLevel(id)
+				local min = ns.Compat.Readable(Client.ItemMinLevel(id))
 				local q, none
 				if not (type(min) == "number" and min > level) then q, none = startsFor(Q, bag, slot, id) end
 				if none and plainOf and type(min) == "number" then plain[id] = true end

@@ -7,48 +7,23 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const FILES = { name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] };
+const FILES = { name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Quests/QuestDB.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] };
 
-// A quest database holding records, answering HandsOver and Asks as Quests/QuestDB.lua does (the same code),
-// and the old picker (ChooseQuestItem and bagQuestItem as they were: every slot's info table, a spell lookup for
-// every item) over the same client calls. `reads` counts the bag reads of one pick.
+// Run both pickers against the same quest records and count their client calls.
 const SETUP = `
 local q, P, B = stub.qol, Polestar, Polestar.QoL.Buttons
 local Client, C = P.QoL.Client, P.Compat
-local recs = {}
-local F = { ITEMS = 19, OBJ = 12 }
-local function Each(v)
-	if type(v) == "table" then return function(t, i) i = i + 1; if t[i] ~= nil then return i, t[i] end end, v, 0 end
-	if v == nil then return function(t, i) if t[i + 1] ~= nil then return i + 1, t[i + 1] end end, {}, 0 end
-	return function(v, i) if i == 0 then return 1, v end end, v, 0
-end
-local QDB
-QDB = {
-	F = F, Each = Each,
-	IsLoaded = function() return true end,
-	QuestRecord = function(id) return recs[id] end,
-	HandsOver = function(questID, itemID)
-		local r = recs[questID]
-		local v = r and r[F.ITEMS]
-		if v == itemID then return true end
-		if type(v) == "table" then for i = 1, #v do if v[i] == itemID then return true end end end
-		return false
-	end,
-	Asks = function(questID, itemID)
-		local r = recs[questID]
-		local obj = r and r[F.OBJ]
-		if obj then for i = 1, #obj, 3 do if obj[i] == 2 and obj[i + 1] == itemID then return true end end end
-		return false
-	end,
-}
-P.QuestDB = QDB
+local QDB = P.QuestDB
+local recs, F = {}, QDB.F
+QDB._data.quests = recs
+QDB.SetMeta({})
 P.Engine.GetWhileHere = nil
 q.ready = {}
 C_QuestLog.ReadyForTurnIn = function(id) return q.ready[id] end
 
 local reads = { info = 0, id = 0, spell = 0 }
 do
-	local info, id, spell = C_Container.GetContainerItemInfo, C_Container.GetContainerItemID, C_Item.GetItemSpell
+	local info, spell = C_Container.GetContainerItemInfo, C_Item.GetItemSpell
 	C_Container.GetContainerItemInfo = function(...) reads.info = reads.info + 1; return info(...) end
 	C_Container.GetContainerItemID = function(bag, slot)
 		reads.id = reads.id + 1
@@ -132,7 +107,7 @@ function run(body) {
 test('the pick is what it was over many bags, quests and priorities; the bag reads drop', () => {
 	const [out] = run(`
 local seed = 12345
-local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n + 1 end
+local function rnd(n) seed = seed * 16807 % 2147483647; return seed % n + 1 end
 local cases, same, diff = 0, 0, {}
 local total = { newInfo = 0, newId = 0, newSpell = 0, oldInfo = 0, oldId = 0, oldSpell = 0 }
 local picked = {}
@@ -153,7 +128,8 @@ for case = 1, 400 do
 	for i = 1, nq do
 		local qid = 100 + i
 		local kind = rnd(4)
-		local items = kind == 1 and nil or (kind == 2 and rnd(14) or { rnd(14), rnd(14), rnd(14) })
+		local items
+		if kind == 2 then items = rnd(14) elseif kind > 2 then items = { rnd(14), rnd(14), rnd(14) } end
 		recs[qid] = { [F.ITEMS] = items }
 		if rnd(4) == 1 then recs[qid][F.OBJ] = { 2, rnd(14), 1 } end
 		if rnd(6) == 1 then recs[qid] = nil end
@@ -212,7 +188,7 @@ emit({ new = new or false, old = old or false, n = n, o = { reads.info, reads.id
 test('only an item a record hands over is looked at: the first in bag order that has a spell and is offerable', () => {
 	const [out] = run(`
 for id = 1, 8 do q.items[id] = { name = "Item" .. id, spell = id ~= 3 and 900 + id or nil } end
--- 7 is in a later bag than 5; 3 has no spell; 6 is asked for by the quest (not offered); 9 is not in any record.
+-- 7 is in a later bag than 5; 3 has no spell; 6 is asked for by the quest (not offered); 8 is not in any record.
 q.bags[1].size = 16
 q.addItem(0, 1, 1); q.addItem(0, 3, 3); q.addItem(0, 4, 6); q.addItem(1, 1, 7); q.addItem(0, 6, 5); q.addItem(0, 8, 8)
 recs[101] = { [F.ITEMS] = { 3, 6, 7 }, [F.OBJ] = { 2, 6, 1 } }
@@ -246,8 +222,8 @@ emit({ a = a, ao = ao, an = an, b = b, bo = bo, bn = bn, c = c, co = co, cn = cn
 	assert.equal(out.d0, false);
 	assert.equal(out.e, 7);
 	assert.equal(out.eo, 7);
-	// Only the candidates (3, 6, 5, then 5 again in offerable) were asked for a spell, not all six items.
-	assert.ok(out.an[2] <= 5, JSON.stringify(out.an));
+	// Only the three candidates need a spell lookup, once each.
+	assert.equal(out.an[2], 3);
 	assert.equal(out.an[0], 0);
 });
 
@@ -256,22 +232,23 @@ test('the priorities hold: use items, then accept starters, then the log item, t
 for id = 1, 6 do q.items[id] = { name = "Item" .. id, spell = 900 + id } end
 q.addItem(0, 1, 1); q.addItem(0, 2, 2); q.addItem(0, 3, 3); q.addItem(0, 4, 4)
 recs[101] = { [F.ITEMS] = 1 }
-q.specialItems[101] = 2
 local function both(goals, raw)
 	local view = { goals = goals }
 	return { B.ChooseQuestItem(view, raw) or false, oldChoose(view, raw) or false }
 end
 local open = { t = "kill", quest = 101, status = "active" }
+local bag = both({ open })
+q.specialItems[101], q.log[101] = 2, true
 emit({
-	bag = both({ open }),
-	log = (function() q.log[101] = true; return both({ open }) end)(),
+	bag = bag,
+	log = both({ open }),
 	starter = both({ open, { t = "accept", quest = 102, status = "pending" } }, { false, { item = 3 } }),
 	use = both({ open, { t = "accept", quest = 102, status = "pending" }, { t = "use", quest = 103, status = "active", item = 4 } }, { false, { item = 3 } }),
 })`);
 	assert.deepEqual(out.log, [2, 2]);
 	assert.deepEqual(out.starter, [3, 3]);
 	assert.deepEqual(out.use, [4, 4]);
-	assert.equal(out.bag[0], out.bag[1]);
+	assert.deepEqual(out.bag, [1, 1]);
 });
 
 test('a database that cannot list records still gets the full walk with the same answer', () => {
@@ -292,4 +269,52 @@ local a, b = Client.SlotID(0, 1), Client.SlotID(0, 2)
 C_Container.GetContainerItemID = nil
 emit({ a = a or false, b = b or false, c = Client.SlotID(0, 1) or false, d = Client.SlotID(0, 2) or false })`);
 	assert.deepEqual(out, { a: 77, b: false, c: 77, d: false });
+});
+
+test('the button waits for combat to end while the glow follows the usable vial from the box', () => {
+	const [out] = run(`
+q.items[10695] = { name = "Box of Empty Vials", classID = 15 }
+q.items[10687] = { name = "Empty Vial Labeled #1", classID = 0, spell = 16 }
+recs[3568] = { [F.ITEMS] = { 10695, 10687 } }
+q.addItem(0, 1, 10695)
+local b = PolestarQuestItemButton
+local goals = { { t = "collect", item = 10691, quest = 3568, oi = 1, status = "active" } }
+q.step(goals)
+q.combat(true)
+q.addItem(0, 2, 10687)
+stub.fire("BAG_UPDATE_DELAYED")
+stub.runTimers()
+local during = b:GetAttribute("item") or false
+local glow = P.QoL.BagGlow.Items({ goals = goals })
+q.combat(false)
+stub.runTimers()
+emit({ during, glow[10695] or false, glow[10687] or false, b:GetAttribute("item") or false })`);
+	assert.deepEqual(out, [false, false, true, 'item:10687']);
+});
+
+test('the picker scans equipped bags only and skips unreadable items and spells', () => {
+	const [out] = run(`
+local view = { goals = { { t = "kill", quest = 101, status = "active" } } }
+recs[101] = { [F.ITEMS] = { 71, 72, 73, 74 } }
+for id = 71, 74 do q.items[id] = { name = "Item" .. id, spell = id, spellName = "Use" .. id } end
+for _, bag in ipairs({ -2, -1, 6 }) do
+	q.bags[bag] = { size = 1, slots = {} }
+	q.addItem(bag, 1, 71)
+end
+q.addItem(0, 1, 72)
+q.addItem(0, 2, 73)
+q.bags[5].size = 1
+q.addItem(5, 1, 74)
+issecretvalue = function(v) return v == 72 or v == "Use73" end
+local id = C_Container.GetContainerItemID
+C_Container.GetContainerItemID = function(bag, slot)
+	assert(bag >= 0 and bag <= (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS))
+	return id(bag, slot)
+end
+local withReagents = B.ChooseQuestItem(view)
+NUM_TOTAL_EQUIPPED_BAG_SLOTS = nil
+local regular = B.ChooseQuestItem(view)
+issecretvalue = nil
+emit({ withReagents, regular or false, B.ChooseQuestItem(view) })`);
+	assert.deepEqual(out, [74, false, 72]);
 });

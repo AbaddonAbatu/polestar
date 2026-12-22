@@ -54,7 +54,7 @@ local function trace(mode, seed)
 	q.bags[1].size = 16
 	QL.Scan()
 	reads.info, reads.id = 0, 0
-	local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n + 1 end
+	local function rnd(n) seed = seed * 16807 % 2147483647; return seed % n + 1 end
 	local log = {}
 	for step = 1, 300 do
 		-- A bag change: a few slots filled with some of the 14 items (stacks repeat), some emptied; quests come
@@ -106,4 +106,44 @@ emit({ withCall = withCall or false, without = without or false, infoReads = inf
 	assert.equal(out.withCall, 1);
 	assert.equal(out.without, 1);
 	assert.ok(out.infoReads > 0);
+});
+
+test('unreadable and empty slots never reach item lookups, including on the info fallback', () => {
+	const [out] = run(`
+local secret = setmetatable({}, { __index = function() error("read secret info") end })
+issecretvalue = function(v) return v == secret or v == 77 end
+local ids = { [2] = 77, [3] = 0, [4] = "bad", [5] = 1 }
+local seen = {}
+Client.ItemMinLevel = function(id) seen[#seen + 1] = id; return 1 end
+allowed[1001] = true
+starts[1] = { 1001 }
+C_Container.GetContainerItemID = function(_, slot) return ids[slot] end
+C_Container.GetContainerItemInfo = function() error("unexpected info read") end
+QL.Scan()
+local first = QL.Current()
+C_Container.GetContainerItemID = nil
+C_Container.GetContainerItemInfo = function(_, slot)
+	if slot == 1 then return secret end
+	return { itemID = ids[slot] }
+end
+QL.Scan()
+emit({ first, QL.Current(), seen })`);
+	assert.deepEqual(out, [1, 1, [1, 1]]);
+});
+
+test('a hidden level cannot mark a slot as plain before its starter data arrives', () => {
+	const [out] = run(`
+local ids = {}
+P.QuestDB.QuestIds = function() return ids end
+q.items[1] = { name = "Note", minLevel = 7 }
+q.addItem(0, 1, 1)
+issecretvalue = function(v) return v == 7 end
+QL.Scan()
+local before = QL.Current()
+issecretvalue = nil
+q.items[1].questID = 1001
+allowed[1001] = true
+QL.Scan()
+emit({ before or false, QL.Current() or false, reads.info })`);
+	assert.deepEqual(out, [false, 1, 0]);
 });

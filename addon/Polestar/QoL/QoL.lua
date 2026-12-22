@@ -516,9 +516,14 @@ end
 -- C_Container.GetContainerItemID, which builds no info table; the info table's itemID on a client without it.
 function Client.SlotID(bag, slot)
 	local C = C_Container
-	if C and C.GetContainerItemID then return readable(C.GetContainerItemID(bag, slot)) end
-	local info = Client.SlotInfo(bag, slot)
-	return info and readable(info.itemID) or nil
+	local id
+	if C and C.GetContainerItemID then
+		id = readable(C.GetContainerItemID(bag, slot))
+	else
+		local info = readable(Client.SlotInfo(bag, slot))
+		id = info and readable(info.itemID)
+	end
+	return type(id) == "number" and id > 0 and id or nil
 end
 
 -- Whether the slot holds a quest's item or one that begins a quest (#1557: a grey quest starter,

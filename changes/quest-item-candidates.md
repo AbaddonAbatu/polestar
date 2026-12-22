@@ -1,6 +1,6 @@
 ---
 section: players
 ---
-- The quest item button and the bag glow no longer read every bag slot to
-  look for a quest's item when the open quests hand over nothing, and read
-  fewer slots when they do. Which item they pick is unchanged.
+- The quest item button and bag glow skip the bag search when the step's
+  quests have no items to use. Otherwise they check use spells only for
+  items those quests can give you. Thanks to Endecs (#6998).
