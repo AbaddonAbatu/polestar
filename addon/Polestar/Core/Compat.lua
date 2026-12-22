@@ -1225,14 +1225,14 @@ function Compat.ItemLevel(item)
 end
 
 -- How an item binds (C_Item.GetItemInfo's bindType: 0 not at all, 1 when
--- picked up, 2 when equipped, 3 when used, 4 as a quest item), or nil while
--- the item is not cached (RequestItem asks for it).
+-- picked up, 2 when equipped, 3 when used, 4 as a quest item), or nil when
+-- the item is not cached or the client did not report a binding.
 function Compat.ItemBinding(itemID)
 	local fn = type(itemID) == "number" and ((C_Item and C_Item.GetItemInfo) or GetItemInfo)
 	if not fn then return nil end
 	local ok, name, _, _, _, _, _, _, _, _, _, _, _, _, bind = pcall(fn, itemID)
 	if not (ok and name) then return nil end
-	return tonumber(bind) or 0
+	return tonumber(bind)
 end
 
 -- true when the item is in the client's cache; otherwise asks the server for
