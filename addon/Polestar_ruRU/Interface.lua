@@ -2516,6 +2516,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "На
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Черный фолиант лежит на столе вверх по лестнице за верховным магом Аругалом."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Карта %d"
@@ -5402,6 +5403,8 @@ L["Boats"] = "Корабли"
 L["Zeppelins"] = "Дирижабли"
 L["Trams & lifts"] = "Поезд и подъемники"
 L["Sparkle subtlety"] = "Мягкость искр"
+L["Route markers"] = "Метки маршрута"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Показывает прыжки, спуски, лифты и входы. Красная двойная стрелка предупреждает об уроне от падения. Участки внутри помещений приглушены до входа."
 L["Danger lines"] = "Линии опасности"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "На карте мира и мини-карте рисовать прямой путь через город другой фракции, который пеший маршрут обходит, красной пунктирной линией с крестом посередине, а на карте мира подписывать: «Опасность: Южнобережье». Это только отображение: маршрут и стрелка не меняются. Требуются линии маршрута."
 

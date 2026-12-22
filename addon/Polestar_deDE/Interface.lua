@@ -4124,6 +4124,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Auf 
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Der Schwarze Foliant liegt auf einem Tisch die Treppe hinauf, hinter Erzmagier Arugal."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Führung an Shortest Path Forever abgeben"
@@ -5162,6 +5163,8 @@ L["Boats"] = "Boote"
 L["Zeppelins"] = "Zeppeline"
 L["Trams & lifts"] = "Bahn & Aufzüge"
 L["Sparkle subtlety"] = "Funken-Dezenz"
+L["Route markers"] = "Routenmarken"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Zeigt Sprünge, Absätze, Aufzüge und Eingänge. Ein roter Doppelpfeil warnt vor Fallschaden. Innenbereiche sind bis zum Betreten gedimmt."
 L["Danger lines"] = "Gefahrenlinien"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "Zeichnet auf der Weltkarte und der Minikarte den geraden Weg durch die Stadt der anderen Fraktion, den ein Fußweg umgeht, als rote gepunktete Linie mit einem Kreuz in der Mitte und benennt ihn auf der Weltkarte: „Gefahr: Süderstade“. Sie zeigt ihn nur an: Route und Pfeil bleiben, wie sie sind. Braucht Routenlinien."
 

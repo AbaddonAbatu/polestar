@@ -3457,6 +3457,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Fore
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Black Tome, Archmage Arugal'ın arkasındaki merdivenlerin yukarısında bir masanın üzerinde durur."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Yol göstermeyi Shortest Path Forever'a bırak"
@@ -4493,6 +4494,8 @@ L["Boats"] = "Gemiler"
 L["Zeppelins"] = "Zeplinler"
 L["Trams & lifts"] = "Tramlar ve asansörler"
 L["Sparkle subtlety"] = "Işıltı sadeliği"
+L["Route markers"] = "Rota işaretleri"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Atlayışları, düşüşleri, asansörleri ve girişleri gösterir. Kırmızı çift ok düşme hasarına karşı uyarır. Kapalı alanlar içeri girene kadar soluk görünür."
 L["Danger lines"] = "Tehlike çizgileri"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "Dünya haritasında ve mini haritada, bir yürüyüşün çevresinden dolaştığı karşı taraf kasabasının içinden geçen düz yolu, ortasında bir çarpı olan kırmızı noktalı bir çizgi olarak çiz ve dünya haritasında adını yaz: \"Tehlike: Southshore\". Yalnızca gösterir: rota ve ok olduğu gibi kalır. Rota çizgileri gerekir."
 
