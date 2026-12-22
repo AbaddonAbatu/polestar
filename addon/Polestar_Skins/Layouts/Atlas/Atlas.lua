@@ -1324,6 +1324,13 @@ local function hereRows(here, height)
 				local w = r.Text:GetWidth() or 0
 				if w > 0 then r.Text:SetWidth(math.max(40, w - math.ceil(c:GetStringWidth()) - 4)) end
 			end
+			-- The group finder's button (GF.HereFinder) left of them, as on a step's rows: Polestar's own layout hangs
+			-- it from the ×, on top of the distance here. The text's width leaves it its room.
+			local finder = rawget(r, "psFinder")
+			if type(finder) == "table" and finder:IsShown() then
+				finder:ClearAllPoints()
+				finder:SetPoint("RIGHT", count and own.count or r.Dist, "LEFT", -4, 0)
+			end
 			-- As tall as its text wraps to, a line a row (OPT_ROW).
 			local h = rowHeight(math.floor(r.Text:GetStringHeight() + 0.5), lineH)
 			local chip = rawget(r, "psChip")
