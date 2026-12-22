@@ -7160,7 +7160,8 @@ fn bag_button_follows_the_real_guide_window_and_hide_command_in_dungeons_4290() 
 			P.Set("ui.shown", true)
 			stub.advance(0.5)
 			emit(P.QoL.Buttons.bag:IsShown())
-		"#.into(),
+		"#
+		.into(),
 		..Default::default()
 	});
 	assert_eq!(out[0], true, "the button comes back with the guide");
