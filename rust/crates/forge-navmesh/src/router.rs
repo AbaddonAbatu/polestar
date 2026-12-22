@@ -402,6 +402,15 @@ fn hazard_style_mult(style: Style, severity: u8, elite: bool) -> f64 {
 	}
 }
 
+// Match LocalAStar's portal tolerance on continuous slide contours.
+fn slide_portal(next_area: u8, dz: f64) -> bool {
+	if next_area == area_code::RUTSCH {
+		dz <= 1.1
+	} else {
+		crate::cost::slide_step(dz)
+	}
+}
+
 impl MeshRouter {
 	pub fn new() -> Self {
 		Self::default()
@@ -1148,7 +1157,12 @@ impl LoadedContinent {
 			let dst = &self.tiles[&v.tile_key];
 			let vi = v.poly1 as usize - 1;
 			let b = dst.poly_centroids[vi];
-			if (p.area_code == area_code::RUTSCH || dst.tile.polys[vi].area_code == area_code::RUTSCH) && !crate::cost::slide_step(if reverse { a[2] - b[2] } else { b[2] - a[2] }) {
+			// Only entry from dry ground needs the centroid guard. On a
+			// slide the search checks actual entry and exit portal heights.
+			let from_slide = p.area_code == area_code::RUTSCH;
+			let to_slide = dst.tile.polys[vi].area_code == area_code::RUTSCH;
+			let entering = if reverse { from_slide && !to_slide } else { !from_slide && to_slide };
+			if entering && !crate::cost::slide_step(if reverse { a[2] - b[2] } else { b[2] - a[2] }) {
 				return false;
 			}
 			if reverse {
@@ -1317,7 +1331,7 @@ impl LoadedContinent {
 					let dz = ev[2] - eu[2];
 					let flat = (dx * dx + dy * dy).sqrt();
 					let d3 = (dx * dx + dy * dy + dz * dz).sqrt();
-					if u_poly.area_code == area_code::RUTSCH && !crate::cost::slide_step(dz) {
+					if u_poly.area_code == area_code::RUTSCH && !slide_portal(v_poly.area_code, dz) {
 						continue;
 					}
 					let mut m = w_u;
@@ -1470,7 +1484,7 @@ impl LoadedContinent {
 					let dz = ev[2] - eu[2];
 					let flat = (dx * dx + dy * dy).sqrt();
 					let d3 = (dx * dx + dy * dy + dz * dz).sqrt();
-					if u_poly.area_code == area_code::RUTSCH && !crate::cost::slide_step(if reverse { -dz } else { dz }) {
+					if u_poly.area_code == area_code::RUTSCH && !slide_portal(v_poly.area_code, if reverse { -dz } else { dz }) {
 						continue;
 					}
 					let mut m = w_u;
@@ -2674,8 +2688,14 @@ mod tests {
 			extra_cost_half_yd: 0,
 			chokepoint_idx: 0,
 		};
-		for (fall, flag) in [(16, 0), (20, STEEP_SLIDE)] {
+		for (fall, flag) in [(16, 0), (20, STEEP_SLIDE), (120, 0)] {
 			let mut tile = slide_tile(1, fall, true);
+			if fall == 120 {
+				// The centroids on a smooth 32-yard face are 16 yards from each landing.
+				for v in &mut tile.verts[4..] {
+					v.gz += 70;
+				}
+			}
 			tile.polys[1].attr = attr::STEEP;
 			let mesh = WrngContinent {
 				map_id: 1,
@@ -2716,17 +2736,28 @@ mod tests {
 			prune_continent(&mut mesh, &[PruneSeed::RawPoly { tx: 0, ty: 0, raw_idx: 0 }], &[], PruneTier::V5).kept_polys
 		};
 		assert_eq!(kept(slide_tile(1, 16, false)), 1);
-		let mut tall = slide_tile(1, 31, true);
+		let mut tall = slide_tile(1, 75, true);
 		for v in &mut tall.verts[4..] {
-			v.gz += 10;
+			v.gz += 40;
 		}
-		assert_eq!(kept(tall), 1); // 57 degrees, but more than eight yards of span
+		tall.polys[0].area = crate::cost::wrng_area::HANG;
+		tall.polys[2].attr = attr::GENTLE;
+		assert_eq!(kept(tall), 3); // 20-yard face between sloping shelves
+		let mut oversize = slide_tile(1, 136, true);
+		for v in &mut oversize.verts[4..] {
+			v.gz += 80;
+		}
+		assert_eq!(kept(oversize), 1); // smooth but spans more than 36 yards
 		let mut wall = slide_tile(1, 16, true);
 		for v in &mut wall.verts[4..] {
 			v.gz -= 6;
 		}
 		assert_eq!(kept(wall), 1); // 76 degrees
-		assert_eq!(kept(slide_tile(9, 16, true)), 1); // 38.4 yd
+		assert_eq!(kept(slide_tile(20, 15, true)), 22); // 80 yards
+		assert_eq!(kept(slide_tile(21, 15, true)), 1);
+		assert_eq!(kept(slide_tile(10, 18, true)), 12); // 48 yards above 60 degrees
+		assert_eq!(kept(slide_tile(11, 18, true)), 1);
+		assert_eq!(kept(slide_tile(9, 16, true)), 11);
 		assert_eq!(kept(slide_tile(8, 16, true)), 10);
 		let mut mine = slide_tile(1, 2, true);
 		mine.polys[0].attr = attr::COVERED_ROOF | attr::INDOOR;

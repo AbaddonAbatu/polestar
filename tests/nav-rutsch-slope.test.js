@@ -11,13 +11,14 @@ for _, name in ipairs({"TileStore", "Scratch", "Spatial", "LocalAStar"}) do
 end
 local v = 4/15
 -- Three adjacent quads, ten voxels wide. Only the middle one slopes.
-local function search(rise, style, hc, uphill, area, reverse, reach)
+local function search(rise, style, hc, uphill, area, reverse, reach, width)
+	width = width or 10
 	local t = { key=1, np=3, tx=0, ty=0, wx0=0, wy0=0, zBase=0, bSide={}, hazards=false,
 		offFwd=false, offRev=false, pa={0,3,0}, p={1,129+8*area,257}, v={}, c={} }
 	for i=0,3 do
 		local h = i < 2 and rise or 0
 		for y=0,10,10 do
-			t.v[#t.v+1] = y + i*10*256 + h*65536
+			t.v[#t.v+1] = y + (i*10 + (i >= 2 and width-10 or 0))*256 + h*65536
 		end
 	end
 	for i=1,3 do
@@ -25,7 +26,7 @@ local function search(rise, style, hc, uphill, area, reverse, reach)
 		local n = i < 3 and i+1 or 0
 		for _,c in ipairs({a,a+2+n*65536,a+3,a+1+(i-1)*65536}) do t.c[#t.c+1]=c end
 	end
-	local s, g, x, X, z, Z = 1,3,5*v,25*v,rise*v,0
+	local s, g, x, X, z, Z = 1,3,5*v,(15+width)*v,rise*v,0
 	if uphill then s,g,x,X,z,Z = g,s,X,x,Z,z end
 	local opts = {style=style,hardcore=hc}
 	if reach then
@@ -53,6 +54,10 @@ for style,mult in pairs({fastest=1.15, balanced=1.4, roads=3.5, safest=3.5}) do
 	assert(search(16,style,false,true,3,true)=="unreachable")
 	assert(search(16,style,true,false,3)=="ok")
 	assert(search(20,style,true,false,3)=="unreachable")
+	-- A 20-yard continuous descent, including reverse target pricing.
+	assert(search(75,style,true,false,3,false,false,50)=="ok")
+	assert(search(75,style,true,false,3,true,false,50)=="ok")
+	assert(search(75,style,false,true,3,false,false,50)=="unreachable")
 	assert(search(20,style,true,true,0)=="ok")
 	assert(search(4,style,false,true,3)=="ok")
 	assert(search(5,style,false,true,3)=="unreachable")

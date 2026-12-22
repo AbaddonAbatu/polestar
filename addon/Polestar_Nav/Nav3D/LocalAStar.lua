@@ -44,8 +44,8 @@ local function steepSlide(tile, pid)
 	return nx * nx + ny * ny > 3 * nz * nz -- tan(60 degrees) squared
 end
 
-local function slideStep(dz)
-	return dz <= 1.1 and dz >= -14.5
+local function slideStep(dz, contour)
+	return dz <= (contour and 1.1 or 4 * (4 / 15) + 1e-6)
 end
 
 local DESIRE_MULT = { [0] = 1.00, [1] = 0.96, [2] = 0.90, [3] = 0.84 }
@@ -440,11 +440,16 @@ end
 local function relaxNode(a, ctx, vTile, vPoly, vx, vy, vz, linkCode, stepLen, stepCost)
 	-- Area 3 occupies values 24..31 in the low five bits of a decoded poly.
 	-- Test both ends, including entry through a level portal from below.
-	if ctx.uArea == 3 or vTile.p[vPoly] % 32 >= 24 then
-		local _, _, aZ = Spatial.PolyCentroid(ctx.uTile, ctx.uPoly)
-		local _, _, bZ = Spatial.PolyCentroid(vTile, vPoly)
-		if not slideStep(ctx.reverse and aZ - bZ or bZ - aZ) then return end
-		if ctx.uArea == 3 and not slideStep(ctx.reverse and ctx.uz - vz or vz - ctx.uz) then return end
+	local fromSlide, toSlide = ctx.uArea == 3, vTile.p[vPoly] % 32 >= 24
+	if fromSlide or toSlide then
+		-- Guard entry in the direction of travel. On the slide itself use
+		-- the portals, since an adjacent face can extend far uphill.
+		if (ctx.reverse and fromSlide and not toSlide) or (not ctx.reverse and not fromSlide) then
+			local _, _, aZ = Spatial.PolyCentroid(ctx.uTile, ctx.uPoly)
+			local _, _, bZ = Spatial.PolyCentroid(vTile, vPoly)
+			if not slideStep(ctx.reverse and aZ - bZ or bZ - aZ) then return end
+		end
+		if fromSlide and not slideStep(ctx.reverse and ctx.uz - vz or vz - ctx.uz, toSlide) then return end
 		if ctx.hardcore and ((ctx.uArea == 3 and steepSlide(ctx.uTile, ctx.uPoly))
 			or (vTile.p[vPoly] % 32 >= 24 and steepSlide(vTile, vPoly))) then return end
 	end

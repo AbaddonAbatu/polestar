@@ -2,6 +2,6 @@
 section: players
 ---
 
-- Walking routes can use short downhill slides and the stairs at Stoutlager
-  Inn once the walking maps are updated. Hardcore skips slides steeper
-  than 60 degrees.
+- Updated walking maps can take downhill shortcuts, cross gaps in cave
+  floors and use the stairs at Stoutlager Inn. Hardcore skips slides
+  steeper than 60 degrees.

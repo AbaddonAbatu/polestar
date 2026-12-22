@@ -33,7 +33,7 @@ use crate::macro_graph::build_macro_graph;
 use crate::merge::{merge_continent, DEFAULT_Z_TOL, MAX_MERGED_VERTS};
 use crate::offmesh::{build_offmesh, collect_prune_bridges};
 use crate::overlay::{apply_overlays, newest_area_table, recount_overlay_stats, OverlayInputs};
-use crate::prune::{collect_seeds, prune_continent, strip_buried_under_city, PruneTier};
+use crate::prune::{collect_seeds, prune_continent_indexed, strip_buried_under_city_indexed, Islands, PruneTier};
 use crate::telemetry::{encode_floor_priors, encode_hazards, TelemetryOverlayFile};
 use crate::verify::verify_mesh_file;
 use crate::wrng::read_wrng;
@@ -96,14 +96,17 @@ pub fn compile_continent(opts: &PackMeshOpts, map_id: u32, telemetry_doc: Option
 	let mut overlays = apply_overlays(&mut mesh, &OverlayInputs { root: opts.root, layers_dir: opts.layers_dir, grid_dir: opts.grid_dir, area_table: area_table_path, telemetry: tel })?;
 
 	// Stage 3: Prune unsafe slides and unreachable components.
-	let prune_stats = prune_continent(&mut mesh, &seeds, &bridges, opts.tier);
+	let mut islands = Islands::default();
+	let grid = opts.grid_dir.map(|dir| Grid::open(dir, 8)).transpose().map_err(|e| e.to_string())?;
+	let prune_stats = prune_continent_indexed(&mut mesh, &seeds, &bridges, opts.tier, &mut islands, grid.as_ref());
 	log(&format!(
-		"map {map_id}: prune ({:?}) kept {} polys in {} tiles (dropped {} rutsch, {} unseeded; {}/{} comps kept, {} seeds, {} bridges) [{:.1}s]",
+		"map {map_id}: prune ({:?}) kept {} polys in {} tiles (dropped {} rutsch, {} unseeded, {} buried shells; {}/{} comps kept, {} seeds, {} bridges) [{:.1}s]",
 		opts.tier,
 		prune_stats.kept_polys,
 		prune_stats.kept_tiles,
 		prune_stats.dropped_rutsch,
 		prune_stats.dropped_unseeded,
+		prune_stats.buried_shells,
 		prune_stats.kept_components,
 		prune_stats.total_components,
 		prune_stats.seeds_matched,
@@ -112,7 +115,7 @@ pub fn compile_continent(opts: &PackMeshOpts, map_id: u32, telemetry_doc: Option
 	));
 
 	// Stage 3.5: Strip buried ADT terrain slabs underneath capital city WMOs + re-prune orphaned fragments.
-	let strip_stats = strip_buried_under_city(&mut mesh, &seeds, &bridges, opts.tier);
+	let strip_stats = strip_buried_under_city_indexed(&mut mesh, &seeds, &bridges, opts.tier, &mut islands, grid.as_ref());
 	recount_overlay_stats(&mesh, &mut overlays);
 	if strip_stats.stripped_buried > 0 || strip_stats.stripped_orphans > 0 {
 		log(&format!(
@@ -156,15 +159,16 @@ pub fn compile_continent(opts: &PackMeshOpts, map_id: u32, telemetry_doc: Option
 	let chokes = build_continent_chokepoints(opts.root, opts.grid_dir, area_table_path, map_id);
 
 	// Stage 5: Synthesize 100% Polestar-owned 42-byte off-mesh links.
-	let (offmesh_links, offmesh_stats) = build_offmesh(&mut mesh, opts.root, opts.grid_dir, area_table_path, opts.overrides_path, &chokes, tel, opts.synthesize_drops, opts.clearance)?;
+	let (offmesh_links, offmesh_stats) = build_offmesh(&mut mesh, opts.root, opts.grid_dir, area_table_path, opts.overrides_path, &chokes, tel, opts.synthesize_drops, opts.clearance, &islands)?;
 	log(&format!(
-		"map {map_id}: off-mesh {} total (lifts={}, overrides={}, dryDrops={}, waterDrops={}, telStitches={}, telDrops={}) [{:.1}s]",
+		"map {map_id}: off-mesh {} total (lifts={}, overrides={}, dryDrops={}, waterDrops={}, telStitches={}, indoorStitches={}, telDrops={}) [{:.1}s]",
 		offmesh_stats.total,
 		offmesh_stats.lifts,
 		offmesh_stats.overrides,
 		offmesh_stats.dry_drops,
 		offmesh_stats.water_drops,
 		offmesh_stats.telemetry_stitches,
+		offmesh_stats.indoor_stitches,
 		offmesh_stats.telemetry_drops,
 		t0.elapsed().as_secs_f64()
 	));
@@ -367,7 +371,7 @@ mod tests {
 			return;
 		}
 		let mut mesh = read_wrng(&sefu.join("karte_2991_alle.wrng"), 2991).unwrap();
-		prune_continent(&mut mesh, &[], &[], PruneTier::V4);
+		prune::prune_continent(&mut mesh, &[], &[], PruneTier::V4);
 		let ms = merge::merge_continent(&mut mesh, merge::DEFAULT_Z_TOL, merge::MAX_MERGED_VERTS);
 		assert!(ms.merges > 1000, "expected coplanar merges on Zephras, got {}", ms.merges);
 		assert!(ms.after_polys < ms.before_polys);

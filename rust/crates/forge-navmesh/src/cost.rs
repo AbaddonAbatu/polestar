@@ -47,7 +47,7 @@ pub const RUTSCH_DOWN_MULT: [f64; 4] = [1.15, 1.4, 3.5, 3.5];
 
 #[inline]
 pub fn slide_step(dz: f64) -> bool {
-	(-14.5..=WALKABLE_CLIMB + 1e-6).contains(&dz)
+	dz <= WALKABLE_CLIMB + 1e-6
 }
 
 /// Raw WRNG polygon area codes.
