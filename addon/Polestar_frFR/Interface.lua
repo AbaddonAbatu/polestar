@@ -2457,6 +2457,7 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "Provenance"
@@ -4570,6 +4571,7 @@ L["Removed imported guide %s."] = "Guide importé %s supprimé."
 L["No imported guide with id %s."] = "Aucun guide importé avec l'identifiant %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "Son guide a %d entrées dans %s ; un texte d'import en contient %d au plus à cet endroit."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Ouvre Réglages, Guides de la communauté, Importer un guide ; import clear / import delete <id> : supprime les imports"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Un itinéraire importé en boucle doit comporter au moins deux étapes simples, avec un seul point de passage fixe par étape, et ne doit pas mener à un autre guide."
 
 -- UI/Import.lua
 L["by %s"] = "par %s"
@@ -6124,6 +6126,7 @@ L["Open tabs (%d)"] = "Onglets ouverts (%d)"
 -- L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = ""
 L["Super compact"] = "Ultracompact"
 L["Both modes"] = "Les deux modes"
+L["Continue route"] = "Poursuivre l’itinéraire"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Accepte les quêtes du guide quand vous parlez à leurs donneurs de quête."

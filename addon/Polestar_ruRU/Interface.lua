@@ -2435,6 +2435,7 @@ L["Chain: this part finished"] = "Цепочка: эта часть выполн
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "Источник:"
@@ -4548,6 +4549,7 @@ L["Removed imported guide %s."] = "Импортированный гайд %s у
 L["No imported guide with id %s."] = "Нет импортированного гайда с id %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "В гайде %d записей в разделе %s, а строка импорта вмещает там не больше %d."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Открыть Настройки, Гайды сообщества, Импортировать гайд; import clear / import delete <id>: удалить импортированное"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Для импорта циклического маршрута нужно хотя бы два простых шага с одной фиксированной точкой на каждом. Перехода к другому гайду быть не должно."
 
 -- UI/Import.lua
 L["by %s"] = "автор: %s"
@@ -6102,6 +6104,7 @@ L["Reset everything"] = "Сбросить все"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Снимает все отметки, пропущенные шаги и сохраненный шаг в этом гайде, включая те, что до вашего последнего прогресса заданий. Гайд начнется с первого задания, которое вы можете взять."
 L["Super compact"] = "Сверхкомпактно"
 L["Both modes"] = "Оба режима"
+L["Continue route"] = "Продолжить маршрут"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Принимает задания гайда, когда вы говорите с дающими их NPC."

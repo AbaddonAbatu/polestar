@@ -1158,6 +1158,7 @@ L["Chain: this part finished"] = "Questreihe: dieser Teil abgeschlossen"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Sources.lua
 L["Reputation"] = "Ruf"
@@ -4244,6 +4245,7 @@ L["Removed imported guide %s."] = "Importierter Guide %s entfernt."
 L["No imported guide with id %s."] = "Kein importierter Guide mit der ID %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "Der Guide hat %d Einträge in %s; ein Importtext fasst dort höchstens %d."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Einstellungen, Community-Guides, Guide importieren öffnen; import clear / import delete <id>: Importe entfernen"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Eine importierte Rundroute braucht mindestens zwei einfache Schritte mit je einem festen Wegpunkt und darf nicht zu einem weiteren Guide führen."
 
 -- UI/Import.lua
 L["by %s"] = "von %s"
@@ -5862,6 +5864,7 @@ L["Reset everything"] = "Alles zurücksetzen"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Löscht jedes Häkchen, jeden übersprungenen und jeden gespeicherten Schritt in diesem Guide, auch die vor deinem letzten Questfortschritt. Der Guide beginnt bei der ersten Quest, die du annehmen kannst."
 L["Super compact"] = "Ultrakompakt"
 L["Both modes"] = "Beide Modi"
+L["Continue route"] = "Route fortsetzen"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Nimmt die Quests des Guides an, wenn du mit ihren Questgebern sprichst."
