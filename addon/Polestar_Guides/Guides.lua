@@ -573,7 +573,8 @@ do
 					note = "{npc:248709} is elite: grouping up is advised.",
 					when = { { k = "group", q = 92959 } },
 					goals = {
-						{ t = "kill", target = "Sunderbark", npc = 248709, map = 2482, x = 58.08, y = 78.47, spotsPacked = "59.1,78.6,,67,13;61.5,81.9,,79,13;62.5,76.1,,62,16;60.7,72.5,,57,5;64.1,78.8,,58,9;60.6,70.2,,15,2;64.2,73.7,,55,13,1;66.4,77.5,,61,7,1;63.7,69.2,,49,8,1;66.6,80.7,,46,3,1;65.5,71,,40,7,1;64.5,65,,15,1,1;69.1,81.2,,15,1,1", lvl = 56, group = { kind = "elite", lvl = 56, rank = 1 } },
+						{ t = "interact", object = 659742, objName = "Corrupted Tree", map = 2482, x = 63.5, y = 73.9, spotsPacked = "63,73.6,,0;63.4,74.5,,0;63.5,73.9,,0" },
+						{ t = "kill", target = "Sunderbark", npc = 248709, map = 2482, x = 63.5, y = 73.9, spotsPacked = "63.5,73.9,,124,29;65.5,71,,40,7,1;60.7,72.5,,57,5,1;63.7,69.2,,49,8,1;64.1,78.8,,58,9,1;66.4,77.5,,61,7,1;60.6,70.2,,15,2,1;59.1,78.6,,67,13,1;66.6,80.7,,46,3,1;61.5,81.9,,79,13,1;64.5,65,,15,1,1;69.1,81.2,,15,1,1", lvl = 56, group = { kind = "elite", lvl = 56, rank = 1 } },
 						{ t = "complete", quest = 92959, title = "The Dying Ancients", map = 2482, x = 63.1, y = 73.8, note = "plant the seed in his remains", objs = { { text = "Seed planted in Sunderbark's remains", count = 1 } }, startItem = 248975, startItemName = "Seed of the Ancients" },
 					},
 				},

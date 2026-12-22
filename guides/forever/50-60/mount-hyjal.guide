@@ -245,7 +245,8 @@ step The Dying Ancients
 step Sunderbark
   when group 92959
   tip Sunderbark is elite: grouping up is advised.
-  kill 248709                           -- Sunderbark
+  interact 659742 @63.5,73.9            -- Corrupted Tree
+  kill 248709 @63.5,73.9                -- Sunderbark
   complete 92959 @63.1,73.8             -- plant the seed in his remains
 
 step Fraxinus
