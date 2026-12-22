@@ -21,7 +21,7 @@ return {
 	-- Step 3: The bridge
 	["The bridge"] = "桥",
 	-- {npc:261} Guard Thomas · {npc:248265} Ormin Pelford
-	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "{npc:261}守着向东路上的桥，{npc:248265}就站在桥那头。他的工具，还有托马斯提到的{npc:118}和熊，都在桥南边，回程再顺路打。",
+	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "{npc:261}守着向东路上的桥，{npc:248265}就站在桥那头。他的工具，还有托马斯提到的觅食的灰狼和熊，都在桥南边，回程再顺路打。",
 
 	-- Step 4: The Eastvale Logging Camp
 	-- {area:88} Eastvale Logging Camp
@@ -51,7 +51,7 @@ return {
 	-- Step 9: Downstream
 	-- {item:247813} Waterlogged Saw
 	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
-	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "沿路向东，然后下到桥南边的河里：{item:247813}、斧头和工具箱都在河里。{npc:118}和{npc:822}在两岸游荡。",
+	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "沿路向东，然后下到桥南边的河里：{item:247813}、斧头和工具箱都在河里。觅食的灰狼和森林熊幼崽在两岸游荡。",
 
 	-- Step 10: Surena Caledon
 	-- {npc:6122} Gakin the Darkbinder · {quest:1689} The Binding · {item:6810} Surena's Choker · {npc:881} Surena Caledon · {area:62} Brackwell Pumpkin Patch

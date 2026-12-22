@@ -304,7 +304,7 @@
 			{ "node": "tests/guides-reported-horde-30-60.test.js", "test": "Horde Dustwallow (#3656): Mudsprocket's three Wyrmbog quests ride with the Dragonmurk" }
 		] },
 		"3722": { "tests": [
-			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "Culling the Competition: Slag Pit is the Taskmasters' last stop (#3722); solo daggers come from the furnaces" }
+			{ "node": "tests/guides-reported-alliance-30-60.test.js", "test": "Culling the Competition covers Taskmasters, Slavers and solo dagger sources (#3722)" }
 		] },
 		"3676": { "tests": [
 			{ "node": "tests/data-corrections.test.js", "test": "Biting the Hand (94963) is an escort (#3676)" }
