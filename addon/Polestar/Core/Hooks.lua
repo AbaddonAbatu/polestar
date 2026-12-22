@@ -23,6 +23,8 @@
 --       Other layer names, every other pin field and anything else in refs are Polestar's own and
 --       may change. Pins are reused between rebuilds: read them in the callback, never keep or
 --       write to them.
+--   Hooks.TrainerLines(owner, fn(tooltip, link, itemID)) -- a trainer's recipe tooltip (GameTooltip): the
+--       item the recipe makes, read before it is bought (#5145); a rank or spell, which makes none, gets none
 --   Hooks.ItemClick(owner, fn(link, itemID))            -- modified clicks on item links, bag and loot items
 --   Hooks.HoveredItem() -> link, itemID | nil            -- the item GameTooltip shows (under the cursor)
 --   Hooks.RefreshItem(itemID)                            -- GameTooltip again, when it shows that item
@@ -47,6 +49,11 @@
 --     .QuestObjective / .QuestPlayer, fn(tooltip, lineData)) (TooltipDataHandler.lua: a pre-call
 --     returning true leaves the line out); the tooltip's data is tooltip.processingInfo.tooltipData
 --     while its lines are processed. Clients without it draw their rows as before.
+--   * Trainer recipes: Blizzard_TrainerUI/Mainline (Blizzard_TrainerUI.xml, the skill
+--     button's OnEnter; Blizzard_TrainerUI.lua, a refresh while it shows) calls
+--     GameTooltip:SetTrainerService(index), a Spell tooltip. It is post-hooked with
+--     hooksecurefunc; GetTrainerServiceItemLink(index) is the item the row makes
+--     (checked in game: a recipe's item link, nil for a rank).
 --   * Item clicks: bag buttons (Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua,
 --     ContainerFrameItemButtonMixin:OnModifiedClick), loot buttons (LootFrame.lua)
 --     and chat links (ItemRef.lua SetItemRef: the item link handler in
@@ -73,7 +80,7 @@ local function report(err)
 end
 
 -- owner -> fn lists, in registration order: { { owner = ..., fn = ... }, ... }
-local lists = { item = {}, unit = {}, object = {}, click = {}, row = {}, pin = {} }
+local lists = { item = {}, unit = {}, object = {}, click = {}, row = {}, pin = {}, trainer = {} }
 
 local installers = {}
 
@@ -106,6 +113,7 @@ function Hooks.ObjectLines(owner, fn) return register("object", owner, fn) end
 function Hooks.ItemClick(owner, fn) return register("click", owner, fn) end
 function Hooks.QuestRows(owner, fn) return register("row", owner, fn) end
 function Hooks.PinLines(owner, fn) return register("pin", owner, fn) end
+function Hooks.TrainerLines(owner, fn) return register("trainer", owner, fn) end
 
 -- Runs every callback of a kind; returns how many ran without error.
 local function run(kind, ...)
@@ -382,6 +390,39 @@ installers.item = function()
 		if tooltip and tooltip.HookScript then
 			tooltip:HookScript("OnTooltipSetItem", ns.Hook("tooltip item", function(tt) showIfAdded(tt, itemTooltip(tt, nil)) end))
 		end
+	end
+end
+
+-- A trainer row's tooltip: the item the row's recipe makes.
+local function trainerTooltip(tooltip, index)
+	if ns.Hidden() or (ns.LiteMode and ns.LiteMode()) then return 0 end
+	if tooltip ~= GameTooltip or forbidden(tooltip) or #lists.trainer == 0 then return 0 end
+	if type(index) ~= "number" or secret(index) or index < 1 or index % 1 ~= 0 then return 0 end
+	if type(GetTrainerServiceItemLink) ~= "function" then return 0 end
+	if type(IsTradeskillTrainer) == "function" then
+		local ok, profession = pcall(IsTradeskillTrainer)
+		if not ok or secret(profession) or not profession then return 0 end
+	end
+	-- A failed service must not reopen an empty tooltip. If the client already
+	-- drew the item itself, its Item post-call supplied the gear lines.
+	local lines = numLines(tooltip)
+	if lines == 0 then return 0 end
+	local ok, link = pcall(GetTrainerServiceItemLink, index)
+	if not ok or type(link) ~= "string" or secret(link) then return 0 end
+	local id = idOfLink(link)
+	if not id or id < 1 then return 0 end
+	local last = added[tooltip]
+	if last and last.kind == "item" and lines and lines >= last.lines
+		and (last.key == id or idOfLink(last.key) == id) then return 0 end
+	return decorate("trainer", tooltip, link, link, id)
+end
+Hooks.OnTrainerTooltip = trainerTooltip
+
+installers.trainer = function()
+	if hooksecurefunc and GameTooltip and type(GameTooltip.SetTrainerService) == "function" then
+		hooksecurefunc(GameTooltip, "SetTrainerService", ns.Hook("tooltip trainer", function(tooltip, index)
+			showIfAdded(tooltip, trainerTooltip(tooltip, index))
+		end))
 	end
 end
 
