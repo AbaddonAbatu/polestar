@@ -27,9 +27,9 @@
 --   3. Not obtained on the way: the whole count takes LONG_FARM kills or loots
 --      or more on average (count / drop chance), or nothing drops it. The chance
 --      is the best of the goal's own sources (`fromNpcs`, else `fromId`) in
---      the quest database's drop table, which keeps an item's MAX_DROPPERS
---      best droppers: a creature past them drops it at most at the last one's
---      chance. A goal naming no source counts every source the data knows:
+--      the quest database's drop table. Once the list reaches MAX_DROPPERS,
+--      use its last chance as an estimate for a missing creature. Quest items
+--      can list more sources. A goal naming no source counts all known sources:
 --      the droppers, and objects yielding the item at NODE_CHANCE or more
 --      (herb and ore nodes only for a character with Herbalism or Mining:
 --      without the skill, an item only nodes give is listed); chests and
@@ -69,7 +69,7 @@ ns.RegisterDefaults("qol", { auctionBuys = true })
 AB.LONG_FARM = 20 -- kills or loots on average: a farm this long is worth a trip to the auction house
 AB.NODE_CHANCE = 50 -- percent: an object yielding the item this often is a node or the quest's own object
 AB.AT_AUCTIONEER = 40 -- yards: a goal this close to an auctioneer sends the player to the auction house
-local MAX_DROPPERS = 8 -- forge data questdb keeps an item's 8 best droppers
+local MAX_DROPPERS = 8 -- forge data questdb keeps an item's 8 best droppers (a quest item: up to 24 placed droppers)
 local LOOKAHEAD = 40 -- steps searched for the quest a quest-less collect serves
 local QUEST_CLASS = 12
 -- Unbound (0), bind on equip (2), bind on use (3). Excludes bind on pickup (1),
