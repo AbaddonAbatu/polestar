@@ -7313,6 +7313,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Quêtes dynamiques, Donjons e
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Raccourcis et manette"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Raccourcis clavier, touches d'action et commandes à la manette pour Polestar."
+L["Questie tracker click"] = "Clic dans le suivi de Questie"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Cliquez sur une quête ou un objectif dans le suivi de Questie pour aller à la prochaine étape de cette quête dans votre guide. Si le guide n’en a pas, le mode libre épingle la quête en tête de liste. Le clic de Questie fonctionne toujours."
+L["Left-click"] = "Clic gauche"
+L["Ctrl+Left-click"] = "Ctrl+clic gauche"
+L["Alt+Left-click"] = "Alt+clic gauche"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""

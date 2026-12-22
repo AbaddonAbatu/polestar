@@ -7165,6 +7165,11 @@ L["%d kills · %d quests"] = "击杀 %d 个 · 完成 %d 个任务"
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "快捷键与手柄"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Polestar 的键盘快捷键、动作按键绑定和手柄控制。"
+L["Questie tracker click"] = "点击 Questie 追踪栏"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "点击 Questie 追踪栏中的任务或目标，跳到指南中该任务的下一个步骤。如果没有下一步，自由模式会将该任务置顶。Questie 原有的点击功能仍然有效。"
+L["Left-click"] = "左键点击"
+L["Ctrl+Left-click"] = "Ctrl+左键点击"
+L["Alt+Left-click"] = "Alt+左键点击"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""

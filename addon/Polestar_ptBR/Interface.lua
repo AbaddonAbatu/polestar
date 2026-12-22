@@ -7225,6 +7225,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Missões dinâmicas, Masmorra
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Atalhos e controle"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Atalhos de teclado, teclas de ação e controles de gamepad para o Polestar."
+L["Questie tracker click"] = "Clique no rastreador do Questie"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Clique em uma missão ou objetivo no rastreador do Questie para ir à próxima etapa dessa missão no guia. Se não houver outra etapa, o modo livre fixa a missão no topo da lista. O clique do Questie continua funcionando."
+L["Left-click"] = "Clique esquerdo"
+L["Ctrl+Left-click"] = "Ctrl+clique esquerdo"
+L["Alt+Left-click"] = "Alt+clique esquerdo"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""

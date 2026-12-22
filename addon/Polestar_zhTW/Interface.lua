@@ -7307,6 +7307,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "動態解任務、地城和�
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "快捷鍵與控制器"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Polestar 的鍵盤快捷鍵、動作按鍵綁定與控制器操作。"
+L["Questie tracker click"] = "點擊 Questie 追蹤欄"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "點擊 Questie 追蹤欄中的任務或目標，跳到指南中該任務的下一步。若沒有下一步，自由模式會將該任務置頂。Questie 原有的點擊功能仍然有效。"
+L["Left-click"] = "左鍵點擊"
+L["Ctrl+Left-click"] = "Ctrl+左鍵點擊"
+L["Alt+Left-click"] = "Alt+左鍵點擊"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""

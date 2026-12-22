@@ -6409,6 +6409,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- UI/GuideOptions.lua
 -- L["Keybinds & Gamepad"] = ""
 -- L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = ""
+L["Questie tracker click"] = "Questie takipçisinde tıklama"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Rehberde görevin bir sonraki adımına gitmek için Questie takipçisinde göreve veya bir hedefe tıkla. Böyle bir adım yoksa Serbest mod görevi en başa sabitler. Questie’nin kendi tıklama işlevi de çalışır."
+L["Left-click"] = "Sol tık"
+L["Ctrl+Left-click"] = "Ctrl+Sol tık"
+L["Alt+Left-click"] = "Alt+Sol tık"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""
