@@ -4453,7 +4453,6 @@ t.guides["forever/collectibles/mounts/neutral/warlock-dreadsteed"] = (function()
 		["he gives you the {item:18591}"] = "그가 {item:18591}을(를) 줍니다",
 		["{item:18687}, from {npc:14522}"] = "{item:18687}, {npc:14522}에게서",
 		["{item:18802}, from {npc:14437}"] = "{item:18802}, {npc:14437}에게서",
-		["{npc:14522}, beside {quest:7623}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "{quest:7623} 옆의 {npc:14522}이(가) {item:18687}을(를) 150골드에 팝니다. {item:18802} 효과가 있는 동안에만 거래합니다.",
 } end)()
 t.guides["forever/collectibles/mounts/neutral/warlock-felsteed"] = (function() return {
 		["At 40 {npc:3326}, in the {object:172960}, sends you to {npc:6251} in {area:392}. No quest offered? Finish the felhunter chain first: players report the mount comes after it."] = "40레벨이 되면 {object:172960}의 {npc:3326}이(가) {area:392}의 {npc:6251}에게 보냅니다. 퀘스트가 없나요? 먼저 지옥사냥개 연계 퀘스트를 마치세요. 플레이어들에 따르면 탈것은 그 뒤에 나옵니다.",

@@ -4463,7 +4463,6 @@ t.guides["forever/collectibles/mounts/neutral/warlock-dreadsteed"] = (function()
 		["he gives you the {item:18591}"] = "он дает вам {item:18591}",
 		["{item:18687}, from {npc:14522}"] = "{item:18687}: {npc:14522}",
 		["{item:18802}, from {npc:14437}"] = "{item:18802}, у {npc:14437}",
-		["{npc:14522}, beside {quest:7623}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "{npc:14522}, рядом с NPC {quest:7623}, продает {item:18687} за 150 золотых. Он имеет с вами дело, только пока действует {item:18802}.",
 } end)()
 t.guides["forever/collectibles/mounts/neutral/warlock-felsteed"] = (function() return {
 		["At 40 {npc:3326}, in the {object:172960}, sends you to {npc:6251} in {area:392}. No quest offered? Finish the felhunter chain first: players report the mount comes after it."] = "На 40-м уровне {npc:3326} ({object:172960}) отправит вас сюда: {npc:6251} ({area:392}). Задание не предлагают? Сначала завершите цепочку охотника Скверны: по словам игроков, транспорт идет после нее.",
