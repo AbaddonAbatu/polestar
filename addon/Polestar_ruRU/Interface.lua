@@ -7113,7 +7113,6 @@ L["Every objective is done: search stopped."] = "Все задачи выпол�
 L["Objective done: %s. Still searching for %d quest(s)."] = "Задача выполнена: %s. Ещё ищем заданий: %d."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Поиск группы не смог войти в канал %s. Если строкой выше указана причина (пароль, бан), поиск невозможен, пока она не устранена."
 L["it has a password: the finder can't join it"] = "на нём пароль: поиск не может в него войти"
 L["a password was set on it"] = "на него установлен пароль"
 L["you are banned from it: the finder can't search there"] = "вы в нём забанены: поиск там невозможен"
@@ -8077,3 +8076,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Restoration (healer)"] = "Исцеление (лекарь)"
 -- L["Feral"] = "Сила зверя"
 -- L["Also in 0.5.0"] = "Также в 0.5.0"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Поиск группы не смог войти в канал %s. Если строкой выше указана причина (пароль, бан), поиск невозможен, пока она не устранена."

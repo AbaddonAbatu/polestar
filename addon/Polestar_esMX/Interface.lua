@@ -7012,7 +7012,6 @@ L["Same zone only"] = "Solo misma zona"
 -- L["Objective done: %s. Still searching for %d quest(s)."] = ""
 
 -- Channels.lua
--- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = ""
 -- L["it has a password: the finder can't join it"] = ""
 -- L["a password was set on it"] = ""
 -- L["you are banned from it: the finder can't search there"] = ""

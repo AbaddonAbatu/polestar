@@ -7047,7 +7047,6 @@ L["Every objective is done: search stopped."] = "Todos os Objetivos foram conclu
 L["Objective done: %s. Still searching for %d quest(s)."] = "Objetivo concluído: %s. Ainda buscando para %d missão(ões)."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "O localizador de Grupo não conseguiu entrar no canal %s. Se uma linha acima disser o motivo (uma senha, um banimento), o localizador não poderá buscar até que isso seja resolvido."
 L["it has a password: the finder can't join it"] = "tem senha: o localizador não pode entrar"
 L["a password was set on it"] = "uma senha foi definida nele"
 L["you are banned from it: the finder can't search there"] = "você foi banido dele: o localizador não pode buscar lá"
@@ -8022,3 +8021,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Party line in compact mode"] = "Linha do grupo em modo compacto"
 -- L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."] = "No modo compacto, a linha de grupo fica abaixo da etapa. Desligado: aparece apenas quando seu grupo está na etapa."
 -- L["Also in 0.5.0"] = "Também na 0.5.0"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "O localizador de Grupo não conseguiu entrar no canal %s. Se uma linha acima disser o motivo (uma senha, um banimento), o localizador não poderá buscar até que isso seja resolvido."

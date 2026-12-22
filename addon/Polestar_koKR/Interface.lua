@@ -7129,7 +7129,6 @@ L["Every objective is done: search stopped."] = "모든 임무를 마쳤습니�
 L["Objective done: %s. Still searching for %d quest(s)."] = "임무 완료: %s. 퀘스트 %d개를 계속 검색합니다."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."
 L["it has a password: the finder can't join it"] = "비밀번호가 있어 파티 찾기가 참여할 수 없습니다"
 L["a password was set on it"] = "비밀번호가 설정되었습니다"
 L["you are banned from it: the finder can't search there"] = "채널에서 차단되어 파티 찾기가 검색할 수 없습니다"
@@ -8085,3 +8084,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Restoration (healer)"] = "복원/회복 (치유 전담)"
 -- L["Feral"] = "야성"
 -- L["Also in 0.5.0"] = "0.5.0의 다른 변경점"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."
