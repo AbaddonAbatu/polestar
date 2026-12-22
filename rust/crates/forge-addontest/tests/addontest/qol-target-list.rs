@@ -1888,6 +1888,37 @@ fn target_list_preview_faces_are_plain_frames_drawn_and_laid_out_by_the_live_lis
 	assert_eq!(out[3], json!(["TOPLEFT", true, "TOPRIGHT", 8, 0]), "beside the face as the live rows are beside the target button");
 }
 
+#[test]
+fn target_list_zero_opacity_hides_even_models_loaded_during_combat_7033() {
+	let out = run(r#"
+		q.creatures[6] = "Kobold Vermin"
+		Polestar.Set("buttons.alpha", 0)
+		kobolds()
+		local first = B.rows[1]
+		local function portraits()
+			emit({ face(1)[1], face(2)[1] })
+		end
+		portraits()
+		q.combat(true)
+		portraits()
+		stub.advance(1.5)
+		assert(B.rows[2].Model.creature == 257, "the second portrait loaded during combat")
+		portraits()
+		first:GetScript("OnEnter")(first)
+		portraits()
+		first:GetScript("OnLeave")(first)
+		portraits()
+		q.combat(false)
+		portraits()
+	"#);
+	assert_eq!(out[0], json!([6, false]), "only the first portrait is cached");
+	assert_eq!(out[1], json!([false, false]), "combat hides the model itself, not just its alpha");
+	assert_eq!(out[2], json!([false, false]), "the cache refresh must not reveal either model");
+	assert_eq!(out[3], json!([6, false]), "hover reveals only its own portrait");
+	assert_eq!(out[4], json!([false, false]), "leaving hides the portrait again");
+	assert_eq!(out[5], json!([6, 257]), "both portraits return after combat");
+}
+
 // #5753: a live row's 3D model takes the buttons' opacity; a preview's rows (the Install's Targeting page) keep the
 // opacity the page gives them, and their models stay at full, whatever the buttons' opacity.
 #[test]
@@ -2719,4 +2750,123 @@ fn target_list_and_button_target_mobs_that_raise_a_talk_objective_6586() {
 	assert_eq!(out[0]["gKind"], json!("mob"));
 	assert_eq!(out[0]["gKill"], json!(true));
 	assert_eq!(out[0]["noDbNames"], json!(["Cannibal Ghoul", "Gibbering Ghoul"]), "even without QuestDB, optional kills for the same quest lead");
+}
+
+#[test]
+fn target_list_prefers_required_and_aimed_goal_progress_over_optional_collect() {
+	let out = run(r#"
+		set("targetRows", 6)
+		local function rowMap()
+			local out = {}
+			for _, r in ipairs(B.rows) do
+				if r:IsShown() then
+					out[r.Name:GetText()] = { note = r.Note:GetText(), count = r.Count:GetText() }
+				end
+			end
+			return out
+		end
+
+		-- Optional collect (0/5) listed before a required kill (5/6) on the same mob.
+		local killCount = 5
+		local killGoal = { t = "kill", target = "Deadwood Pathfinder", npc = 7155, quest = 8460, oi = 2,
+			progress = { cur = killCount, max = 6, kind = "count" } }
+		q.step({
+			{ t = "collect", item = 21377, itemName = "Deadwood Headdress Feather", optional = true,
+				progress = { cur = 0, max = 5, kind = "count" },
+				fromNpcs = {
+					{ npc = 7153, npcName = "Deadwood Warrior" },
+					{ npc = 7155, npcName = "Deadwood Pathfinder" },
+				} },
+			killGoal,
+		})
+		local optFirst = rowMap()
+
+		-- Fast count refresh continues tracking the required kill goal (5/6 -> 4/6).
+		q.engine.view.goals[2].progress.cur = 4
+		stub.fire("QUEST_LOG_UPDATE")
+		stub.runTimers()
+		local refreshed = rowMap()
+
+		-- When the arrow aims at an optional or later goal on a shared mob, its progress leads.
+		q.Engine.GetWaypoint = function() return { stepIndex = q.engine.step, goalIndex = 2 } end
+		q.step({
+			{ t = "kill", target = "Deadwood Pathfinder", npc = 7155, quest = 8460, oi = 2,
+				progress = { cur = 5, max = 6, kind = "count" } },
+			{ t = "collect", item = 21377, itemName = "Deadwood Headdress Feather", optional = true,
+				progress = { cur = 2, max = 5, kind = "count" },
+				fromNpcs = { { npc = 7155, npcName = "Deadwood Pathfinder" } } },
+		})
+		local aimedLater = rowMap()
+
+		emit({ optFirst = optFirst, refreshed = refreshed, aimedLater = aimedLater })
+	"#);
+	assert_eq!(out[0]["optFirst"]["Deadwood Pathfinder"], json!({ "note": "×2 · Deadwood Headdress Feather", "count": "5/6" }));
+	assert_eq!(out[0]["optFirst"]["Deadwood Warrior"], json!({ "note": "Deadwood Headdress Feather", "count": "0/5" }));
+	assert_eq!(out[0]["refreshed"]["Deadwood Pathfinder"]["count"], json!("4/6"));
+	assert_eq!(out[0]["aimedLater"]["Deadwood Pathfinder"]["count"], json!("2/5"));
+}
+
+#[test]
+fn target_and_action_buttons_follow_theme_window_border_and_reset_mark_icon_6377() {
+	let out = run(r#"
+		local T = Polestar.Theme
+		local function edge(f) local r, g, b, a = f.psBorder[1]:GetVertexColor(); return { r, g, b, a } end
+		kobolds()
+		local r, a = B.rows[1], B.anchor
+		Polestar.Set("ui.borderColor", { 0.25, 0.5, 0.75 })
+		local rowEdge = edge(r)
+		local markEdge = edge(a)
+		local btnEdge = edge(t)
+		-- Switching away from a skin that replaced the mark's icon restores Polestar's logo.
+		a.Icon:SetTexture("Interface\\AddOns\\CustomSkin\\emblem")
+		T.Refresh()
+		local restored = tostring(a.Icon:GetTexture() or ""):find("logo", 1, true) ~= nil
+		emit({ rowEdge = rowEdge, markEdge = markEdge, btnEdge = btnEdge, restored = restored })
+	"#);
+	assert_eq!(
+		out[0],
+		json!({
+			"rowEdge": [0.25, 0.5, 0.75, 1],
+			"markEdge": [0.25, 0.5, 0.75, 1],
+			"btnEdge": [0.25, 0.5, 0.75, 1],
+			"restored": true,
+		})
+	);
+}
+
+#[test]
+fn target_button_cycle_and_interact_ignore_secret_target_flags() {
+	let out = run(r#"
+		local origSecret = issecretvalue
+		local origExists, origDead, origPlayer, origAttack = UnitExists, UnitIsDead, UnitIsPlayer, UnitCanAttack
+		local SECRET = {}
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		kobolds()
+		q.target = { name = "Kobold Vermin", id = 6 }
+		UnitIsDead = function(u) return u == "target" and SECRET or (origDead and origDead(u)) end
+		local cycSecretDead = B.CycleIndex({ "Kobold Vermin", "Kobold Worker" })
+		UnitIsPlayer = function(u) return u == "target" and SECRET or (origPlayer and origPlayer(u)) end
+		UnitCanAttack = function(a, b) return b == "target" and SECRET or (origAttack and origAttack(a, b)) end
+		BINDING_NAME_INTERACTTARGET = "Interact With Target"
+		set("stepInteract", true)
+		local view = {
+			index = 1,
+			goals = { { t = "turnin", quest = 33, status = "active", npc = 6, npcName = "Kobold Vermin" } },
+		}
+		local raw = { { t = "turnin", quest = 33, npc = 6, npcName = "Kobold Vermin" } }
+		local stageSecretFlags = B.InteractStage(view, raw)
+		UnitExists = function(u) return u == "target" and SECRET or (origExists and origExists(u)) end
+		local cycSecretExists = B.CycleIndex({ "Kobold Vermin" })
+		local stageSecretExists = B.InteractStage(view, raw)
+		issecretvalue = origSecret
+		UnitExists, UnitIsDead, UnitIsPlayer, UnitCanAttack = origExists, origDead, origPlayer, origAttack
+		emit({
+			cycSecretDead = cycSecretDead,
+			stageSecretFlags = stageSecretFlags,
+			cycSecretExists = cycSecretExists == nil,
+			stageSecretExists = stageSecretExists == nil,
+			errors = #Polestar.Errors(),
+		})
+	"#);
+	assert_eq!(out[0], json!({ "cycSecretDead": 1, "stageSecretFlags": "interact", "cycSecretExists": true, "stageSecretExists": true, "errors": 0 }));
 }

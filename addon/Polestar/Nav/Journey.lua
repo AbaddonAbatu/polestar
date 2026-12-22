@@ -748,30 +748,73 @@ end
 
 local hooked      -- the TomTom table hooked
 local following   -- the TomTom waypoint the arrow follows
+local followMap, followX, followY, followTitle -- snapshot of `following`
 local restored    -- the arrow's waypoint before the world was up
+local crazyUid    -- TomTom's current non-Polestar CrazyArrow waypoint
 local live = false
 local fromTomTom = false -- true while a followed waypoint is being set as the target
 
+local function releaseFollowed()
+	if owned and owned.owner == OWNER and Nav.GetOverride() == owned.target then
+		owned = nil
+		Nav.ReleaseTarget()
+		return
+	end
+	API.Cancel(OWNER)
+end
+
+local function clearFollowedState()
+	following, followMap, followX, followY, followTitle = nil, nil, nil, nil, nil
+end
+
+local function unfollow(uid, all)
+	if all then
+		restored, crazyUid = nil, nil
+		if following ~= nil then
+			clearFollowedState()
+			releaseFollowed()
+		end
+		return
+	end
+	if uid == nil then return end
+	if uid == restored then restored = nil end
+	if uid == crazyUid then crazyUid = nil end
+	if uid == following then
+		clearFollowedState()
+		releaseFollowed()
+	end
+end
+
 local function follow(uid)
+	if uid == nil then
+		unfollow(nil, true)
+		return
+	end
 	if type(uid) ~= "table" or uid.corpse or uid.from == "Polestar" then return end
+	crazyUid = uid
 	if not live then
 		restored = uid
 		return
 	end
 	if not ns.Get("nav.followTomTom") then return end
+	local rawMap, rawX, rawY = uid[1], uid[2], uid[3]
+	local title = type(uid.title) == "string" and uid.title or nil
 	local _, owner = API.Active()
-	if uid == following and owner == OWNER then return end
+	local ours = owner == OWNER or (owned ~= nil and owned.owner == OWNER and Nav.GetOverride() == owned.target)
+	if uid == following and ours and followMap == rawMap and followX == rawX and followY == rawY and followTitle == title then
+		return
+	end
+	local map, x, y = rawMap, rawX, rawY
+	if mapID(rawMap) and fraction(rawX) and fraction(rawY) then
+		local zm, zx, zy = Journey.ZonePoint(rawMap, rawX * 100, rawY * 100)
+		if zm and zm ~= rawMap then map, x, y = zm, zx / 100, zy / 100 end
+	end
 	fromTomTom = true
-	local ok = API.Navigate(OWNER, uid[1], uid[2], uid[3], type(uid.title) == "string" and uid.title or nil)
+	local ok = API.Navigate(OWNER, map, x, y, title)
 	fromTomTom = false
-	if ok then following = uid end
-end
-
-local function unfollow(uid)
-	if uid == restored then restored = nil end
-	if uid ~= nil and uid == following then
-		following = nil
-		API.Cancel(OWNER)
+	if ok then
+		following, followMap, followX, followY, followTitle = uid, rawMap, rawX, rawY, title
+		restored = nil
 	end
 end
 
@@ -784,7 +827,7 @@ end
 
 function Journey.RefreshTomTomFollow()
 	local T = TomTom
-	if not hooked and type(T) == "table" and T ~= shim and type(T.SetCrazyArrow) == "function"
+	if hooked ~= T and type(T) == "table" and T ~= shim and type(T.SetCrazyArrow) == "function"
 		and type(T.RemoveWaypoint) == "function" then
 		hooked = T
 		hooksecurefunc(T, "SetCrazyArrow", ns.Hook("hook SetCrazyArrow Journey", function(_, uid) follow(uid) end))
@@ -792,8 +835,24 @@ function Journey.RefreshTomTomFollow()
 		if type(T.ClearWaypoint) == "function" then
 			hooksecurefunc(T, "ClearWaypoint", ns.Hook("hook ClearWaypoint Journey", function(_, uid) unfollow(uid) end))
 		end
+		if type(T.ClearAllWaypoints) == "function" then
+			hooksecurefunc(T, "ClearAllWaypoints", ns.Hook("hook ClearAllWaypoints Journey", function() unfollow(nil, true) end))
+		end
 	end
-	if not ns.Get("nav.followTomTom") then unfollow(following) end
+	if not ns.Get("nav.followTomTom") then
+		if following ~= nil then
+			clearFollowedState()
+			releaseFollowed()
+		end
+		return
+	end
+	if live and type(T) == "table" and T ~= shim and not Nav.IsOverride() then
+		local uid = crazyUid or (type(T.GetCurrentWaypoint) == "function" and T:GetCurrentWaypoint())
+		if type(uid) == "table" and not uid.corpse and uid.from ~= "Polestar" then
+			local valid = T.IsValidWaypoint
+			if type(valid) ~= "function" or valid(T, uid) then follow(uid) end
+		end
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -873,10 +932,10 @@ local function worldUp()
 	ns.UnregisterEvent("PLAYER_ENTERING_WORLD", worldUp)
 	ns.After(0, function()
 		live = true
-		local uid = restored
+		local uid = restored or crazyUid or (hooked and type(hooked.GetCurrentWaypoint) == "function" and hooked:GetCurrentWaypoint())
 		restored = nil
 		local T = hooked
-		if uid and T and not Nav.IsOverride() then
+		if type(uid) == "table" and T and not Nav.IsOverride() then
 			local valid = T.IsValidWaypoint
 			if type(valid) ~= "function" or valid(T, uid) then follow(uid) end
 		end
@@ -901,18 +960,26 @@ local function zoneList()
 	if zones then return zones end
 	local found = {}
 	if C_Map and C_Map.GetBestMapForUnit and C_Map.GetMapInfo and C_Map.GetMapChildrenInfo then
-		local root = C_Map.GetBestMapForUnit("player")
-		local info = root and C_Map.GetMapInfo(root)
-		while info and info.parentMapID and info.parentMapID ~= 0 do
-			local parent = C_Map.GetMapInfo(info.parentMapID)
+		local r = ns.Compat and ns.Compat.Readable
+		local function read(v) if r then return r(v) end return v end
+		local root = read(C_Map.GetBestMapForUnit("player"))
+		if type(root) ~= "number" or root == 0 then root = nil end
+		local info = root and read(C_Map.GetMapInfo(root))
+		while info do
+			local pid = read(info.parentMapID)
+			if type(pid) ~= "number" or pid == 0 then break end
+			local parent = read(C_Map.GetMapInfo(pid))
 			if not parent then break end
-			root, info = info.parentMapID, parent
+			root, info = pid, parent
 		end
-		for _, child in ipairs(root and C_Map.GetMapChildrenInfo(root, nil, true) or {}) do
-			local key = fold(child.name or "")
+		local children = root and read(C_Map.GetMapChildrenInfo(root, nil, true)) or {}
+		for _, child in ipairs(type(children) == "table" and children or {}) do
+			local cname = read(child.name)
+			local key = fold(type(cname) == "string" and cname or "")
 			local held = found[key]
+			local ctype = read(child.mapType)
 			-- A city and a micro map can share a name; the zone is the one meant.
-			if key ~= "" and (not held or held.mapType ~= 3 and child.mapType == 3) then found[key] = child end
+			if key ~= "" and (not held or read(held.mapType) ~= 3 and ctype == 3) then found[key] = child end
 		end
 	end
 	if next(found) then zones = found end

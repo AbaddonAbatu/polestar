@@ -33,8 +33,8 @@ ns.UI.GuideFrame.Part(function(GF)
 	GF.HERE_CLEAR = 0.18
 	function GF.PaintHerePanel(t)
 		local raised, clear = Theme.House("raised"), transparent()
-		-- Super compact (either bar): no panel; the heading is a dim line and the rows plain text (GF.LayoutHere).
-		local plain = GF.Minimal and GF.Minimal()
+		-- Compact and super compact: no panel; the heading is a dim line and the rows plain text (GF.LayoutHere).
+		local plain = GF.Compact and GF.Compact()
 		if plain then raised, clear = false, true end
 		if clear and raised then
 			local r, g, b = Theme.Color("scrim")
@@ -66,22 +66,22 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 	-- While you're here as Polestar paints it: the panel and its edge (a texture's alpha is its colour's, so a layout
 	-- that faded them and gives them back leaves them solid), the heading's words (here.psLabel, GF.FillHere) and
-	-- colour, dim in super compact, else the accent. For a layout that dressed it (Atlas in super compact).
+	-- colour, dim in compact and super compact, else the accent. For a layout that dressed it (Atlas in super compact).
 	function GF.HereLook()
 		local here = GF.here
 		GF.PaintHerePanel(here.Panel)
 		W.Color(here.Edge, "accent", 0.9)
 		if here.psLabel then here.Label:SetText(here.psLabel) end
-		W.Color(here.Label, GF.Minimal() and "textMuted" or "accent")
+		W.Color(here.Label, compact() and "textMuted" or "accent")
 	end
 	function GF.LayoutHere(width)
 		local here = GF.here
 		local hb = here.Body
 		local top = 3 + 6
-		-- Super compact (UI/GuideFramePill.lua's bar or the slim one): plain text by the goal, no panel and no
-		-- pill: a dim heading by a ring where the glyphs stand, then the rows, which a click on the heading folds
-		-- away and brings back (here.psFolded, for the session).
-		local plain = GF.Minimal()
+		-- Compact and super compact (UI/GuideFramePill.lua's bar or the slim one): plain text by the goal, no panel
+		-- and no pill: a dim heading by a ring where the glyphs stand, then the rows, which a click on the heading
+		-- folds away and brings back (here.psFolded, for the session).
+		local plain = compact()
 		if here.psPlain ~= plain then
 			here.psPlain = plain
 			GF.PaintHerePanel(here.Panel)
@@ -93,6 +93,18 @@ ns.UI.GuideFrame.Part(function(GF)
 			end
 			if here.psRing then here.psRing:SetShown(plain) end
 		end
+		-- The skin's metal (its guidePill edge, GF.PillDress) on the ring and the rows' glyphs in super compact, as on
+		-- the goal's rim and the badge; else their dim colours.
+		local metal = plain and GF.PillDress(here, false, false, GF.PillRound(), 0) or nil
+		local function tint(t, token)
+			if metal then
+				W.Uncolor(t)
+				t:SetVertexColor(metal[1], metal[2], metal[3], 1)
+			else
+				W.Color(t, token)
+			end
+		end
+		if here.psRing then tint(here.psRing, "textMuted") end
 		here.Label:ClearAllPoints()
 		here.Label:SetPoint("TOPLEFT", hb, "TOPLEFT", plain and TEXT_X or PAD, -top)
 		local y = top + floor(here.Label:GetStringHeight() + 0.5) + ROW_PAD
@@ -107,6 +119,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				local closeW = r.Close:GetWidth()
 				local right = PAD - 4 + closeW + 4 + floor(r.Dist:GetStringWidth() + 1) + 8
 				r.Icon:ClearAllPoints()
+				tint(r.Icon, "textDim")
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -16)
 				r.Close:ClearAllPoints()
 				r.Close:SetPoint("CENTER", r, "TOPRIGHT", -(PAD - 4 + closeW / 2), -16)
@@ -137,6 +150,8 @@ ns.UI.GuideFrame.Part(function(GF)
 		local h = max(GF.HERE_H, y + 3 + 3)
 		hb:SetSize(width, h)
 		here:SetHeight(h)
+		-- Super compact with ui.minimalPanels: on the goal's ground, unlit (UI/GuideFramePill.lua).
+		GF.Pill(here, GF.PanelPill(), false)
 		-- The layout's and the skin's turn (hooks.guideHere(here, width)): the heading and the rows stand where
 		-- Polestar puts them. Also when the panel lays itself out alone (GF.HereChanged, GF.HereMoved: a distance
 		-- changed and the height held), where no guideLayout follows.
@@ -254,7 +269,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			here.Rows[i].psView, here.Rows[i].psOff = nil, nil
 			here.Rows[i]:Hide()
 		end
-		if mini then
+		if compact() then
 			here.psLabel = (list[1] and L["While you're here (%d)"] or L["Timed quest (%d)"]):format(nOff + #list)
 		else
 			here.psLabel = list[1] and L["While you're here"] or L["Timed quest"]

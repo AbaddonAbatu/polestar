@@ -21,7 +21,6 @@ return {
 	-- Step 3: The bridge
 	["The bridge"] = "Die Brücke",
 	-- {npc:261} Guard Thomas · {npc:248265} Ormin Pelford
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "{npc:261} bewacht die Brücke an der Straße nach Osten; {npc:248265} steht direkt dahinter. Sein Werkzeug und Thomas' Streuner und Bären findest du südlich der Brücke, auf dem Rückweg.",
 
 	-- Step 4: The Eastvale Logging Camp
@@ -51,7 +50,7 @@ return {
 
 	-- Step 9: Downstream
 	-- {item:247813} Waterlogged Saw
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "Folge der Straße nach Osten und geh dann südlich der Brücke in den Fluss: Dort liegen {item:247813}, Axt und Werkzeugkasten. An den Ufern streifen Streuner und Junge Waldbären umher.",
 
 	-- Step 10: Surena Caledon
@@ -64,7 +63,7 @@ return {
 
 	-- Step 14: The Binding
 	-- {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {zone:1453} Stormwind · {object:2101} Mage Quarter
-	["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}."] = "{npc:6122} wartet im Keller des {object:2164}, im {object:2101} von {zone:1453}.",
+	["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}. Take the stairs behind {npc:6122} down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle."] = "",
 	-- {npc:5676} Summoned Voidwalker · {item:6928} Bloodstone Choker
 	["{npc:5676}: use the {item:6928} at the circle"] = "{npc:5676}: Benutze {item:6928} am Kreis",
 
@@ -444,5 +443,6 @@ return {
 	-- ["{npc:476} walks around {area:54}: look inside the circle on the map"] = "{npc:476} läuft um {area:54} herum: Schau auf der Karte in den Kreis",
 	-- ["{npc:523}; skip the free flight it offers"] = "{npc:523}; überspring den kostenlosen Flug, den er anbietet",
 	-- ["{npc:6089}: Defensive Stance"] = "{npc:6089}: Verteidigungshaltung",
+	-- ["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}."] = "{npc:6122} wartet im Keller des {object:2164}, im {object:2101} von {zone:1453}.",
 	-- ["{quest:153}: every Defias drops them"] = "{quest:153}: Jeder Defias lässt sie fallen",
 }

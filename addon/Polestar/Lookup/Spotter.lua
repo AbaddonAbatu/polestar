@@ -4,7 +4,8 @@
 --   Lookup.UnitMount(unit) -> { spell, item|nil, name, icon|nil, class|nil } | nil
 --   /polestar mount            -- the target's mount (else the mouseover's) in Lookup
 --   /polestar lookup [text]    -- open Lookup, searching text
---   MOUNT_SPOTTED(unit, info)  -- on target change and mouseover of a mounted player
+--   MOUNT_SPOTTED(unit, info)  -- on target change and mouseover of a mounted player (the mouseover scan runs
+--                                 only while something listens to it)
 --
 -- Reading another player's auras on Forever (Blizzard_APIDocumentationGenerated):
 --   * C_UnitAuras.GetAuraDataByIndex(unit, index, filter) -> AuraData
@@ -238,7 +239,12 @@ local function spot(unit)
 end
 
 ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() spot("target") end)
-ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function() spot("mouseover") end)
+-- Mouseover comes many times a second and the scan reads the unit's auras: only while something listens, asked at
+-- each event (a community addon can subscribe with Polestar.On at any time). The unit tooltip and /polestar mount
+-- read the mount on their own.
+ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function()
+	if ns.HasListener("MOUNT_SPOTTED") then spot("mouseover") end
+end)
 
 local function isPlayer(unit)
 	if not (UnitExists and UnitIsPlayer) then return false end

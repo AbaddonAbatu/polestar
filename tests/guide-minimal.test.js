@@ -36,7 +36,7 @@ local function snap()
 	return {
 		nav = P.nav:IsShown(), strip = P.strip:IsShown(), foot = P.foot:IsShown(), person = P.person:IsShown(),
 		grip = GF.grip:IsShown(), mini = GF.mini:IsShown(), compact = GF.Compact(),
-		height = px(F:GetHeight()), width = px(F:GetWidth()), starRoom = GF.rows[1].psMiniRoom or 0,
+		height = px(F:GetHeight()), width = px(F:GetWidth()), badge = select(2, GF.mini.Menu:GetPoint(1)) == P.card,
 		here = here:IsShown(), rows = rows, hereH = px(here:GetHeight()), label = here.Label:GetText() or "",
 		panel = select(4, here.Panel:GetVertexColor()), ring = here.psRing and here.psRing:IsShown() or false,
 		hereY = select(5, here:GetPoint(1)), cardY = select(5, P.card:GetPoint(1)),
@@ -91,7 +91,7 @@ test('super compact keeps the goal, the gear and a While you are here line, and 
 	assert.deepEqual([mini.nav, mini.strip, mini.foot, mini.person, mini.grip], [false, false, false, false, false],
 		'no navigator, tabs, progress bar, step header or grip');
 	assert.deepEqual([mini.mini, mini.compact], [true, true], 'the gear shows; compact trims hold');
-	assert.ok(mini.starRoom >= 24, `the goal leaves room for the gear (${mini.starRoom} px)`);
+	assert.equal(mini.badge, true, "the gear a badge on the card's corner");
 	assert.ok(mini.height < full.height, `the window shrinks (${mini.height} < ${full.height})`);
 	assert.deepEqual([mini.here, mini.rows], [true, full.rows], 'While you are here and every row of it');
 	assert.match(mini.label, new RegExp(`\\(${full.rows}\\)`), 'the heading counts the rows');
@@ -196,12 +196,15 @@ local function look()
 	stub.advance(1)
 	local p = rawget(B, "psPill")
 	local jf = Polestar.UI.JourneyPanel.frame
+	local jp, hp = rawget(jf, "psPill"), rawget(GF.here, "psPill")
 	local onLine = B.Jump:IsShown() and select(1, B.Jump:GetPoint(1)) == "RIGHT"
 	return { text = B.Text:GetText(), wrap = B.Text.wordWrap, act = onLine and B.Jump.Label:GetText() or false,
 		jump = B.Jump:IsShown(), close = B.Close:IsShown(), h = px(B:GetHeight()), pill = p and p.rim.top:IsShown() or false,
 		fill = B.Fill:IsShown(), y = select(5, B:GetPoint(1)), cardY = select(5, P.card:GetPoint(1)),
 		journey = jf:IsShown(), journeyY = jf:IsShown() and select(5, jf:GetPoint(1)) or false, rule = jf.Head.Rule:IsShown(),
-		hereY = GF.here:IsShown() and select(5, GF.here:GetPoint(1)) or false }
+		hereY = GF.here:IsShown() and select(5, GF.here:GetPoint(1)) or false,
+		jpill = jp and jp.rim.top:IsShown() or false, jlit = jp and jp.lit or false, hpill = hp and hp.rim.top:IsShown() or false,
+		jbar = Polestar.UI.JourneyPanel.rows[1].Bar:IsShown() }
 end
 Polestar.Fire("TAB_CLOSED", "test/gone")
 local res = { full = look() }
@@ -209,6 +212,13 @@ Polestar.Set("ui.minimal", true)
 res.slim = look()
 Polestar.Set("ui.minimalPill", true)
 res.pill = look()
+-- Journey and While you're here on a bar (ui.minimalPanels, #6661): both on the goal's ground, unlit; none in the
+-- Transparent style.
+Polestar.Set("ui.minimalPanels", true)
+res.panels = look()
+Polestar.Set("ui.style", "transparent")
+res.clear = look()
+Polestar.Set("ui.style", "standard")
 Polestar.Set("ui.growUp", true)
 res.up = look()
 Polestar.Set("ui.growUp", false)
@@ -219,7 +229,7 @@ Polestar.Set("ui.minimalPill", false)
 Polestar.Set("ui.minimal", false)
 res.back = look()
 emit(res)`) }).emitted.at(-1);
-	const { full, slim, pill, up, off, back } = out;
+	const { full, slim, pill, panels, clear, up, off, back } = out;
 	assert.deepEqual([full.act, full.jump, full.wrap], [false, true, true], 'the full window: its Reopen link under the text');
 	assert.deepEqual([slim.act, slim.jump, slim.close, slim.wrap], ['Reopen', true, true, false], 'super compact: one line, the Reopen link at its end, the × kept');
 	assert.equal(slim.text, full.text, 'the same words');
@@ -231,6 +241,103 @@ emit(res)`) }).emitted.at(-1);
 	assert.deepEqual([slim.journey, slim.rule, pill.journey], [true, false, true], 'the journey under the goal, plain, no rule');
 	assert.equal(off.journey, false, 'Show the journey off: none');
 	assert.deepEqual([back.act, back.jump, back.wrap, back.h, back.journey, back.rule], [false, true, true, full.h, true, true], 'back in the full window: as it was');
+	assert.deepEqual([slim.jpill, slim.hpill, pill.jpill, pill.hpill], [false, false, false, false], 'off by default: the journey and While you are here are plain text');
+	assert.deepEqual([panels.jpill, panels.jlit, panels.hpill], [true, false, true], 'Journey and While you are here on a bar: both on the ground, unlit');
+	assert.deepEqual([pill.jbar, panels.jbar, back.jbar], [true, false, true], 'the live leg\'s edge bar: none on the ground, where it would stand on the rim');
+	assert.deepEqual([panels.hereY, panels.journeyY], [pill.hereY, pill.journeyY], 'on its ground or plain, the parts a pill gap (4 px) off the goal, flush with each other');
+	assert.deepEqual([clear.jpill, clear.hpill, clear.jbar], [false, false, true], 'the Transparent style draws no ground: plain lines as without the setting');
+	assert.equal(clear.journeyY - pill.journeyY, 8, 'the Transparent style stacks flush: no pill gap after the notice or the goal');
+	assert.deepEqual([back.jpill, back.hpill], [false, false], 'out of super compact the setting does nothing');
+});
+
+// Journey and While you're here on a bar (ui.minimalPanels, #6661) in every skin, the registry read at run time: both
+// on the goal's ground, the theme's window colour, on either bar; none in the Transparent style.
+test('super compact puts the Journey and While you are here on the theme\'s ground in every skin', () => {
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', 'Polestar_Skins'], script: SCRIPT.replace('emit(out)', `
+local Theme = Polestar.Theme
+Theme._testShowHidden = true
+Theme.LoadInstalledSkins()
+local route = {
+	{ kind = "walk", label = "Walk to the pier", seconds = 30, rest = 60, yards = 200, from = { c = 0, wx = 0, wy = 0 }, to = { c = 0, wx = 200, wy = 0 } },
+	{ kind = "boat", label = "Take the boat", rideLabel = "Riding", seconds = 60, wait = 30, ride = 30, rest = 0, yards = 1000,
+		transport = { id = "b1" }, side = "a", from = { c = 0, wx = 200, wy = 0 }, to = { c = 1, wx = -200, wy = 0 } },
+}
+Polestar.Nav.GetRoute = function() return route, 1 end
+Polestar.Nav.travel.Active = function() return true end
+Polestar.Fire("ROUTE_CHANGED", route)
+local function rgba(t) local r, g, b, a = t:GetVertexColor(); return string.format("%.3f %.3f %.3f %.3f", r, g, b, a or 1) end
+local function grounds()
+	GF.Layout(); stub.advance(1)
+	local jp, hp = rawget(Polestar.UI.JourneyPanel.frame, "psPill"), rawget(GF.here, "psPill")
+	local r, g, b = Theme.Color("bg")
+	return { journey = jp and jp.ground.top:IsShown() or false, here = hp and hp.ground.top:IsShown() or false,
+		jColor = jp and rgba(jp.ground.c.TOPRIGHT) or "", hColor = hp and rgba(hp.ground.c.TOPRIGHT) or "",
+		bg = string.format("%.3f %.3f %.3f %.3f", r, g, b, Theme.GroundAlpha()) }
+end
+Polestar.Set("ui.minimal", true)
+Polestar.Set("ui.minimalPanels", true)
+local res = { skins = {}, cases = {} }
+for _, id in ipairs(Theme.SKIN_ORDER) do
+	res.skins[#res.skins + 1] = id
+	Polestar.Set("ui.skin", id)
+	stub.advance(0.5)
+	for _, pill in ipairs({ false, true }) do
+		Polestar.Set("ui.minimalPill", pill)
+		for _, style in ipairs({ "standard", "transparent" }) do
+			Polestar.Set("ui.style", style)
+			local c = grounds()
+			c.id, c.pill, c.style = id, pill, style
+			res.cases[#res.cases + 1] = c
+		end
+		Polestar.Set("ui.style", "standard")
+	end
+end
+emit(res)`) }).emitted.at(-1);
+	assert.ok(out.skins.length >= 20, `the registry lists the skins (${out.skins.length})`);
+	const broken = [];
+	for (const c of out.cases) {
+		const at = `${c.id}/${c.pill ? 'pill' : 'slim'}/${c.style}`;
+		if (c.style === 'transparent') {
+			if (c.journey || c.here) broken.push(`${at}: a ground in the Transparent style`);
+		} else if (!c.journey || !c.here) {
+			broken.push(`${at}: no ground (journey ${c.journey}, here ${c.here})`);
+		} else if (c.jColor !== c.bg || c.hColor !== c.bg) {
+			broken.push(`${at}: ground ${c.jColor} / ${c.hColor}, the theme's ${c.bg}`);
+		}
+	}
+	assert.deepEqual(broken, [], 'every skin, both bars, both styles');
+});
+
+// While you're here in super compact wears the skin's metal (its guidePill edge) on its ring and its rows' glyphs,
+// as the goal's rim and the badge do (Jandro: the Journey had the skin's colour, While you're here none); a skin
+// without one keeps the dim colours, and the full window its own.
+test('super compact puts the skin\'s metal on While you are here\'s ring and glyphs', () => {
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', 'Polestar_Skins'], script: SCRIPT.replace('emit(out)', `
+local Theme = Polestar.Theme
+Theme._testShowHidden = true
+Theme.LoadInstalledSkins()
+local function rgb(t) local r, g, b = t:GetVertexColor(); return string.format("%.2f %.2f %.2f", r, g, b) end
+local function look()
+	GF.Layout(); stub.advance(1); GF.Layout()
+	local icon
+	for _, r in ipairs(GF.here.Rows) do if r:IsShown() then icon = rgb(r.Icon); break end end
+	return { ring = GF.here.psRing and rgb(GF.here.psRing) or false, icon = icon or false }
+end
+local res = {}
+Polestar.Set("ui.minimal", true)
+for _, id in ipairs({ "celestial", "class_mage", "polestar" }) do
+	Polestar.Set("ui.skin", id)
+	stub.advance(0.5)
+	res[id] = look()
+end
+res.dim = string.format("%.2f %.2f %.2f", Theme.Color("textMuted")) .. "/" .. string.format("%.2f %.2f %.2f", Theme.Color("textDim"))
+Polestar.Set("ui.minimal", false)
+res.back = look()
+emit(res)`) }).emitted.at(-1);
+	assert.deepEqual([out.celestial.ring, out.celestial.icon], ['0.76 0.60 0.32', '0.76 0.60 0.32'], "Celestial: its brass");
+	assert.deepEqual([out.class_mage.ring, out.class_mage.icon], ['0.48 0.56 0.74', '0.48 0.56 0.74'], "Mage: its sapphire steel");
+	assert.equal(`${out.polestar.ring}/${out.polestar.icon}`, out.dim, "Polestar's own: the dim colours");
+	assert.equal(out.back.icon, out.dim.split('/')[1], 'the full window: the dim glyph');
 });
 
 // Settings > Super compact > Order (ui.minimalOrder): the parts around the goal in the player's order, all of them
@@ -305,15 +412,15 @@ emit(res)`) }).emitted.at(-1);
 	assert.deepEqual([back.inCard, back.plain, back.wash], [true, false, true], 'back in the full window: as it was');
 });
 
-// The bar: the star on the first goal's middle, with its tick box, and no room
+// The bar: the star a badge over the card's top-left corner, and no room
 // under the last row (the card's 6px under it read as the text sitting high).
-test("super compact puts the star on the goal's middle and leaves no room under the goals", () => {
+test("super compact puts the star on the card's corner as a badge and leaves no room under the goals", () => {
 	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: SCRIPT.replace('emit(out)', `
 local function bar()
 	GF.Layout()
 	local r = GF.rows[1]
-	local _, rel, _, _, gearY = GF.mini.Menu:GetPoint(1)
-	return { onMid = rel == r and gearY == 0, under = math.floor(P.card:GetHeight() - r:GetHeight() + 0.5) }
+	local p, rel, rp = GF.mini.Menu:GetPoint(1)
+	return { corner = rel == P.card and p .. " " .. rp, badge = GF.mini.Menu:GetWidth() == 25, under = math.floor(P.card:GetHeight() - r:GetHeight() + 0.5) }
 end
 Polestar.Set("ui.minimal", true)
 local mini = bar()
@@ -321,8 +428,8 @@ Polestar.Set("ui.guideTextSize", 1.5)
 Polestar.Set("guideWindow.goalSize", 1.4)
 local big = bar()
 emit({ mini = mini, big = big })`) }).emitted.at(-1);
-	assert.equal(out.mini.onMid, true, "the star on the goal's middle");
-	assert.equal(out.big.onMid, true, 'and still there with bigger goals');
+	assert.deepEqual([out.mini.corner, out.mini.badge], ['CENTER TOPLEFT', true], "the star a badge on the card's corner");
+	assert.deepEqual([out.big.corner, out.big.badge], ['CENTER TOPLEFT', true], 'and still there with bigger goals');
 	assert.equal(out.mini.under, 0, 'no room under the last row in super compact');
 });
 
@@ -372,10 +479,10 @@ emit(res)`) }).emitted.at(-1);
 });
 
 // Super compact's goal bar (UI/GuideFramePill.lua): the window bare, the goal on a ground of its own and While
-// you're here plain text, the menu button (Polestar's star) at the goal's right edge, its tick box before it. The
-// Pill bar (ui.minimalPill) rounds the ground's corners; off, they are square. With no step on screen, the
-// window's ground again.
-test('super compact puts each goal on a ground over a bare window, rounded with the pill bar, the star at its right edge', () => {
+// you're here plain text, the menu button (Polestar's star) a small badge over the ground's top-left corner on a
+// disc, the tick box at the goal's right edge. The Pill bar (ui.minimalPill) rounds the ground's corners; off,
+// they are square. With no step on screen, the window's ground again.
+test('super compact puts each goal on a ground over a bare window, rounded with the pill bar, the star on its corner', () => {
 	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: SCRIPT.replace('emit(out)', `
 local function pills()
 	GF.Layout()
@@ -394,10 +501,9 @@ local function pills()
 	local m = GF.Metrics()
 	local checkX = select(4, r.Check:GetPoint(1))
 	local checkLeft = F:GetWidth() + checkX - m.check
-	-- The gaps between the glyphs: the star's to the tick box, the tick box to the row's other buttons (the other
-	-- giver's ↻), which stand with it; nothing drawn by the star but the star.
-	local starIcon = GF.mini.Menu.Icon:GetWidth()
-	local starGap = -checkX - (-menuX + GF.mini.Menu:GetWidth() - (GF.mini.Menu:GetWidth() - starIcon) / 2)
+	-- The badge: a disc in the theme's ground ringed in the accent, its glyph small.
+	local b = GF.mini.Menu
+	local badgeDrawn = b.Ring:IsShown() and b.Disc:IsShown()
 	r.Alt:Show()
 	GF.Layout()
 	local alt, _, _, altX = r.Alt:GetPoint(1)
@@ -407,13 +513,13 @@ local function pills()
 	local drawn = 0
 	for _, t in ipairs({ GF.mini:GetRegions() }) do if t:IsShown() then drawn = drawn + 1 end end
 	return { bare = F.psBare or false, pill = p and p.rim.top:IsShown() or false, round = p and p.rim.c.TOPLEFT:GetTexture() ~= p.rim.top:GetTexture() or false, lit = p and p.lit or false, alt = alt, drawn = drawn,
-		starGap = starGap, altGap = altGap,
-		menuAtEdge = rel == r and menuX == -(m.pad - 3), tickLeft = px(checkLeft + m.check + 4) <= px(F:GetWidth() - (m.pad - 3) - 24),
+		badgeDrawn = badgeDrawn, altGap = altGap,
+		menuAtCorner = rel == P.card and menuX, tickEdge = -checkX <= m.pad,
 		fullW = px(P.card:GetWidth()) == px(F:GetWidth()), icon = GF.mini.Menu.psIconName,
 		textW = px(r.Text:GetWidth()), clear = px(checkLeft - 4 - (m.textX + r.Text:GetWidth())), hereRows = hereRows, herePills = herePills,
 		panel = select(4, P.here.Panel:GetVertexColor()), ring = P.here.psRing and P.here.psRing:IsShown() or false,
 		mark = r.Mark:IsShown() and select(4, r.Mark:GetPoint(1)) .. "/" .. select(5, r.Mark:GetPoint(1)) or false,
-		starMid = rel == r and menuY == 0 and select(5, r.Check:GetPoint(1)) == 0, starSize = starIcon,
+		starSize = b.Icon:GetWidth(),
 		mid = select(3, r.Icon:GetPoint(1)) .. "/" .. select(3, r.Check:GetPoint(1)) }
 end
 Polestar.Set("ui.minimal", true)
@@ -439,16 +545,14 @@ Polestar.Set("ui.minimalPill", false)
 res.back = pills()
 emit(res)`) }).emitted.at(-1);
 	const { slim, pill, back } = out;
-	assert.deepEqual([slim.bare, slim.pill, slim.round, slim.lit, slim.menuAtEdge, slim.fullW], [true, true, false, true, true, true], 'the slim bar: a bare window, the live goal on a lit square ground, the star at its edge');
-	assert.deepEqual([pill.bare, pill.pill, pill.round, pill.lit], [true, true, true, true], 'the pill bar: a bare window, the live goal on a lit pill');
-	assert.deepEqual([pill.menuAtEdge, pill.tickLeft, pill.fullW], [true, true, true], 'the menu button at the edge, the tick box left of it, the goal full width');
-	assert.deepEqual([slim.icon, pill.icon], ['emblem', 'emblem'], "the menu button is Polestar's star on both bars");
+	assert.deepEqual([slim.bare, slim.pill, slim.round, slim.lit, slim.fullW], [true, true, false, true, true], 'the slim bar: a bare window, the live goal on a lit square ground');
+	assert.deepEqual([pill.tickEdge, pill.fullW], [true, true], 'the tick box at the right edge, the goal full width');
+	for (const g of [slim, pill]) assert.ok(g.menuAtCorner >= 0 && g.menuAtCorner <= 3, `the star on the card's corner, at most 3 px in (${g.menuAtCorner})`);
 	assert.deepEqual([slim.mid, pill.mid, back.mid], ['LEFT/RIGHT', 'LEFT/RIGHT', 'LEFT/RIGHT'], "the glyph and the tick box on the goal's middle on both bars");
-	assert.deepEqual([slim.starMid, back.starMid, slim.starSize], [true, true, 20], "the slim bar's star on the goal's middle, with the tick box, and a size up");
+	assert.deepEqual([slim.badgeDrawn, pill.badgeDrawn, slim.starSize], [true, true, 19], 'the star on its disc on both bars');
 	assert.deepEqual([slim.alt, pill.alt, out.fullAlt], ['RIGHT', 'RIGHT', 'TOPRIGHT'], "the row's other buttons on the goal's middle with the tick box in super compact, on the first line in the full window");
 	assert.deepEqual([slim.drawn, pill.drawn], [0, 0], 'no hairline by the star on either bar');
 	for (const [bar, g] of [['slim', slim], ['pill', pill]]) {
-		assert.equal(g.starGap, 8, `${bar}: the star's glyph 8 px from the tick box`);
 		assert.ok(Math.abs(g.altGap - 8) <= 0.5, `${bar}: the ↻ glyph 8 px from the tick box (${g.altGap})`);
 	}
 	assert.ok(pill.clear >= 0, `the goal's text stops short of the tick box (${pill.clear} px)`);
@@ -562,6 +666,78 @@ emit(out)` }).emitted;
 	assert.doesNotMatch(out.taken[0], /The mouth/);
 });
 
+// One quest, two kinds to kill (#6660): super compact shows the one in front of you; with All objectives
+// (ui.minimalGoals) every open one but the step's notes, all on one lit pill (the card's), none on its own; a
+// finished one leaves.
+test('super compact with All objectives lists every open goal of the step on one pill', () => {
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
+w = stub.world
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.setLevel(5)
+w.setZone("Elwynn Forest", "")
+w.moveTo(1429, 47.6, 70.0)
+w.onQuest(900, { { required = 20, fulfilled = 4 }, { required = 20, fulfilled = 15 } }, "Two Kinds")
+Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+Polestar.RegisterGuide({ id = "test/both", pack = "test", title = "Both", minLevel = 1, maxLevel = 10, steps = {
+	{ title = "Two kinds", goals = {
+		{ t = "note", text = "Kill wolves and kobolds for their pelts" },
+		{ t = "goto", map = 1429, x = 40, y = 40, text = "The kobold camp" },
+		{ t = "kill", target = "Young Wolf", npc = 299, count = 20, quest = 900, oi = 1, map = 1429, x = 60, y = 60 },
+		{ t = "kill", target = "Kobold Vermin", npc = 6, count = 20, quest = 900, oi = 2, map = 1429, x = 47.6, y = 35.1 },
+	} },
+	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
+} })
+Polestar.CharState().welcomeSeen = 1
+stub.login()
+Polestar.Engine.SetGuide("test/both")
+stub.fire("QUEST_LOG_UPDATE")
+stub.advance(0.6)
+Polestar.Set("ui.shown", true)
+local GF = Polestar.UI.GuideFrame
+local function rows()
+	GF.Render(); GF.Layout(); stub.advance(1)
+	local t, lit, pills, rowsH = {}, 0, 0, 0
+	for _, r in ipairs(GF.rows) do
+		if r:IsShown() and r.psGoal then
+			t[#t + 1] = r.Text:GetText()
+			rowsH = rowsH + r:GetHeight()
+			local p = rawget(r, "psPill")
+			if p and p.rim.top:IsShown() then pills = pills + 1 end
+			if p and p.rim.top:IsShown() and p.lit then lit = lit + 1 end
+		end
+	end
+	local card = GF.parts.card
+	local cp = rawget(card, "psPill")
+	return { texts = t, lit = lit, pills = pills, card = cp and cp.rim.top:IsShown() or false, cardLit = cp and cp.lit or false,
+		covers = card:GetHeight() + 0.5 >= rowsH }
+end
+local out = { full = rows() }
+Polestar.Set("ui.minimal", true)
+out.mini = rows()
+Polestar.Set("ui.minimalGoals", true)
+out.all = rows()
+Polestar.Set("ui.minimal", false)
+out.back = rows()
+Polestar.Set("ui.minimal", true)
+w.progress(900, 2, 20)
+stub.advance(1)
+out.oneLeft = rows()
+emit(out)` }).emitted;
+	const names = (r) => r.texts.join(' | ');
+	assert.equal(out.full.texts.length, 4, `the full window lists the note, the waypoint and both (${names(out.full)})`);
+	assert.equal(out.mini.texts.length, 1, `super compact, off by default: one goal (${names(out.mini)})`);
+	assert.equal(out.all.texts.length, 2, `All objectives: both kinds (${names(out.all)})`);
+	assert.match(names(out.all), /Young Wolf/);
+	assert.match(names(out.all), /Kobold Vermin/);
+	assert.doesNotMatch(names(out.all), /pelts|kobold camp/, 'no note or Go to line');
+	assert.deepEqual([out.all.pills, out.all.card, out.all.cardLit, out.all.covers], [0, true, true, true], 'one lit pill round both, none of their own');
+	assert.deepEqual([out.mini.pills, out.mini.lit, out.mini.card], [1, 1, false], 'one goal: its own lit pill');
+	assert.deepEqual([out.oneLeft.pills, out.oneLeft.lit, out.oneLeft.card], [1, 1, false], 'one left: back on its own pill');
+	assert.equal(out.oneLeft.texts.length, 1, `a finished kind leaves (${names(out.oneLeft)})`);
+	assert.match(names(out.oneLeft), /Young Wolf/);
+	assert.equal(out.back.texts.length, out.full.texts.length, 'out of super compact the setting does nothing');
+});
+
 // Atlas dresses While you're here as a card of its own; in super compact it leaves it to Polestar: the count on
 // the heading, every row, the heading where Polestar puts it, and no panel behind it (Atlas gives its faded panel
 // back solid; Polestar paints it again).
@@ -586,7 +762,7 @@ emit({ full = full, mini = mini, pill = pill, labelOnBody = rel == P.here.Body, 
 });
 
 // Atlas in super compact: an optional goal stays in the window, under its one-goal rule (no Optional card over
-// it), and on a step with no goal the header's title keeps clear of the pill's star.
+// it), and on a step with no goal the header's title keeps clear of the star's badge on the card's corner.
 test('under Atlas, super compact keeps optional goals in the window and the title clear of the star', () => {
 	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] }], script: `
 w = stub.world
@@ -629,11 +805,12 @@ Polestar.Engine.Goto(2)
 draw()
 local name, star = GF.parts.person.Name, GF.mini.Menu
 out.person = GF.parts.person:IsShown()
--- Offsets in the card: the star right of it (TOPLEFT at its TOPRIGHT), or on the header's right edge (RIGHT).
-local _, _, _, nx = name:GetPoint(1)
-local sp, _, _, sx = star:GetPoint(1)
-local cw = GF.parts.card:GetWidth()
-out.cw, out.nameRight, out.starLeft = cw, nx + name:GetWidth(), cw + sx - (sp:find("LEFT") and 0 or star:GetWidth())
+-- The title's top-left corner, in the card, out of the badge's disc (centred on its point, star:GetPoint).
+local _, _, _, nx, ny = name:GetPoint(1)
+local _, _, _, px, py = GF.parts.person:GetPoint(1)
+local sp, srel, srp, sx, sy = star:GetPoint(1)
+local dx, dy = px + nx - sx, py + ny - sy
+out.cw, out.starAt, out.clear = GF.parts.card:GetWidth(), srel == GF.parts.card and sp .. " " .. srp, math.sqrt(dx * dx + dy * dy) >= star:GetWidth() / 2
 out.failed = Polestar.Theme.LayoutInfo("atlas").failed or false
 out.n, out.rows, out.cards = #out.rows, table.concat(out.rows, " | "), table.concat(out.cards, " | ")
 emit(out)` }).emitted;
@@ -643,7 +820,8 @@ emit(out)` }).emitted;
 	assert.doesNotMatch(out.cards, /side path/i, "no card over the window repeats it");
 	assert.equal(out.person, true, 'a step with no goal shows its header');
 	assert.ok(out.cw > 200, `the card has its width (${out.cw})`);
-	assert.ok(out.nameRight <= out.starLeft, `the title ends before the star (${out.nameRight} <= ${out.starLeft})`);
+	assert.equal(out.starAt, 'CENTER TOPLEFT', "the star's badge on the card's corner");
+	assert.equal(out.clear, true, 'the title clear of the badge');
 });
 
 // Super compact has no tabs, navigator or goal highlight to dress: a game look's art for them (Blizzard's damage meter
@@ -826,4 +1004,51 @@ emit(res)`) }).emitted[0];
 	assert.deepEqual([out.noguideBare, out.noguide], [false, true], 'no guide open: the window has its ground and its curtain back');
 	assert.equal(out.again, false, 'a step again: the curtain goes');
 	assert.equal(out.failed, false, 'no hook failed');
+});
+
+// A heads-up card (UI/ClassToast.lua: "Buy scrolls", "Show me the auctioneer") on super compact's window is not a
+// framed card over the window: it is a plain line in the notices stack, its icon runs the card's action, × drops it.
+test("super compact draws a heads-up card as a plain notice line, its icon the action and × the dismissal", () => {
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: SCRIPT.replace('emit(out)', `
+local CT, B = Polestar.UI.ClassToast, P.banner
+local ran, later = 0, 0
+local function card()
+	return { kind = "test", icon = "Interface\\\\Icons\\\\INV_Misc_Note_01", iconColor = "accent", head = "AUCTION HOUSE", title = "Buy Scrolls",
+		act = { label = "Show me the auctioneer", run = function() ran = ran + 1 return true end }, later = { label = "Got it", run = function() later = later + 1 end } }
+end
+local res = {}
+Polestar.Set("ui.minimal", true)
+GF.Render(); GF.Layout(); stub.advance(1)
+Polestar.Set("ui.classCardSound", true)
+local sounds = #stub.sounds
+CT.ShowCard(card())
+CT.ShowCard(card())
+res.sounds = #stub.sounds - sounds
+stub.advance(1)
+local frame = CT.frame
+res.frameShown = frame and frame:IsShown() or false
+res.banner, res.text, res.close, res.act = B:IsShown(), B.Text:GetText(), B.Close:IsShown(), B.OneAct and B.OneAct:IsShown() or false
+res.fill = B.Fill:IsShown()
+res.jump = B.Jump:IsShown()
+B.OneAct:Click()
+res.ran = ran
+B.Close:Click()
+stub.advance(1)
+res.later, res.current, res.bannerAfter = later, CT.current ~= nil, B:IsShown() and B.psKind or false
+-- Out of super compact the same card is a frame again.
+CT.ShowCard(card())
+stub.advance(1)
+Polestar.Set("ui.minimal", false)
+GF.Render(); GF.Layout(); stub.advance(1)
+res.fullFrame = CT.frame:IsShown()
+res.fullKind = B:IsShown() and B.psKind or false
+emit(res)`) }).emitted[0];
+	assert.equal(out.frameShown, false, 'no framed card over the window');
+	assert.equal(out.sounds, 1, 'the line plays the card sound once, as the card does');
+	assert.deepEqual([out.banner, out.text, out.close, out.act], [true, 'Buy Scrolls', true, true], 'one notice line with its icon as a button and a ×');
+	assert.deepEqual([out.fill, out.jump], [false, false], 'plain: no tint, no big action button');
+	assert.equal(out.ran, 1, 'the icon runs the card action');
+	assert.deepEqual([out.later, out.current, out.bannerAfter], [1, false, false], '× dismisses the card and the line goes');
+	assert.equal(out.fullFrame, true, 'the full window shows the card as a frame again');
+	assert.notEqual(out.fullKind, 'headsup', 'no line in the full window');
 });

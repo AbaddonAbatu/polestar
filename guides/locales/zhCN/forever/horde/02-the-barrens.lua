@@ -206,7 +206,7 @@ return {
 	-- plural, as words: Razormane Flesheaters = {npc:267308} Razormane Flesheater
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:267307} (level 20 elite) needs a group of 3 and sits deep in the cave under {area:1699}, past the Razormane Flesheaters and Berserkers (18-19, elite). Skip it if you are alone."] = "这些是精英敌人，建议寻找其他玩家组队完成。{npc:267307}（20级精英）需要3人小队，它待在{area:1699}下方洞穴深处，要经过钢鬃食肉者和钢鬃狂暴者（18-19级，精英）。如果你是单人，就跳过。",
 	-- {area:1699} Thorn Hill
-	["{area:1699} cave"] = "",
+	["{area:1699} cave"] = "{area:1699}的洞穴",
 
 	-- Step 45: The Crossroads
 	-- {npc:3338} Sergra Darkthorn · {npc:3429} Thork · {npc:3449} Darsok Swiftdagger · {npc:3432} Mankrik · {npc:3448} Tonga Runetotem · {npc:3395} Verog the Dervish · {area:388} Stagnant Oasis · {area:383} Dry Hills · {quest:853} Apothecary Zamah · {zone:1456} Thunder Bluff
@@ -466,7 +466,7 @@ return {
 	-- {area:1637} Orgrimmar
 	["Fly to {area:1637}"] = "飞往{area:1637}",
 	-- {area:1637} Orgrimmar · {area:385} Northwatch Hold · {area:392} Ratchet
-	["Train your level 20 ranks in {area:1637} before {area:385}: fly from the Crossroads flight master, then fly on to {area:392}."] = "",
+	["Train your level 20 ranks in {area:1637} before {area:385}: fly from the Crossroads flight master, then fly on to {area:392}."] = "去{area:385}前，先从十字路口的飞行管理员那里飞到{area:1637}，学习20级技能，再飞往{area:392}。",
 
 	-- Step 99: Orgrimmar
 	-- {npc:3354} Sorek · {object:172958} Valley of Honor · {npc:5892} Searn Firewarder · {object:172957} Valley of Wisdom
@@ -500,7 +500,7 @@ return {
 
 	-- Step 105: Fly to Ratchet
 	-- {area:392} Ratchet · {area:385} Northwatch Hold
-	["Fly to {area:392} for your hand-ins and {area:385}."] = "",
+	["Fly to {area:392} for your hand-ins and {area:385}."] = "飞到{area:392}交任务，再去{area:385}。",
 	-- {zone:1454} Orgrimmar
 	["{zone:1454} flight master"] = "{zone:1454}飞行管理员",
 
@@ -510,14 +510,13 @@ return {
 
 	-- Step 108: Fly to Ratchet
 	-- {npc:2995} Tal · {area:392} Ratchet · {area:385} Northwatch Hold
-	["Fly from {npc:2995} on the central rise to {area:392} for your hand-ins and {area:385}."] = "",
+	["Fly from {npc:2995} on the central rise to {area:392} for your hand-ins and {area:385}."] = "找中央高地的{npc:2995}，飞到{area:392}交任务，再去{area:385}。",
 	-- {zone:1456} Thunder Bluff
 	["{zone:1456} flight master"] = "{zone:1456}飞行管理员",
 
 	-- Step 110: The Great Cat Spirit
 	-- {area:1638} Thunder Bluff · {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {spell:499} Cat Form · {spell:526} Cure Poison · {zone:1450} Moonglade · {npc:11798} Bunthen Plainswind · {area:392} Ratchet
-	-- was: ["Fly from the Crossroads to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and on to {area:392}."] = "从十字路口飞往{area:1638}，学习20级技能：{npc:3033}在{area:1639}。{spell:499}和{spell:526}随后在同一趟行程中于{zone:1450}学习，然后{npc:11798}会载你飞回这里，再飞往{area:392}。"
-	["Fly from the Crossroads to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and you fly on to {area:392}."] = "",
+	["Fly from the Crossroads to {area:1638} and train your level 20 ranks: {npc:3033} is on {area:1639}. {spell:499} and {spell:526} follow in {zone:1450} on the same trip, then {npc:11798} flies you back here and you fly on to {area:392}."] = "从十字路口飞到{area:1638}学习20级技能。{npc:3033}在{area:1639}。这一趟还要去{zone:1450}学习{spell:499}和{spell:526}，再让{npc:11798}把你送回这里，然后飞往{area:392}。",
 
 	-- Step 111: Moonglade
 	-- {spell:18960} Teleport: Moonglade · {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven
@@ -551,7 +550,7 @@ return {
 
 	-- Step 121: Islen Waterseer
 	-- {npc:5901} Islen Waterseer · {area:392} Ratchet · {area:385} Northwatch Hold
-	["{npc:5901} waits on the hill south of {area:392}, on the way down to {area:385}."] = "",
+	["{npc:5901} waits on the hill south of {area:392}, on the way down to {area:385}."] = "从{area:392}往南去{area:385}，{npc:5901}就在沿途的山坡上等你。",
 
 	-- Step 122: Northwatch Hold: kill these as you meet them
 	-- {area:385} Northwatch Hold
@@ -574,8 +573,7 @@ return {
 
 	-- Step 127: Ishamuhale
 	-- {area:392} Ratchet · {quest:882} Ishamuhale · {item:10338} Fresh Zhevra Carcass · {object:147538} Dead Tree (no name in this language: may be words)
-	-- was: ["Head east from the Crossroads toward {area:392}. {quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, lay it at the {object:147538} north-west of {area:392}, north of the road, and be ready when he arrives."] = "从十字路口向东前往{area:392}。大型赤鳞迅猛龙{quest:882}只会被刚杀死的猎物引来。击杀斑马拾取{item:10338}，放在{area:392}西北方、大路北侧的枯树旁，准备迎战。"
-	["Head west from {area:392} toward the Crossroads. {quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, lay it at the {object:147538} north-west of {area:392}, north of the road, and be ready when he arrives."] = "",
+	["Head west from {area:392} toward the Crossroads. {quest:882}, a big Sunscale raptor, only comes to a fresh kill: loot a {item:10338} from a zhevra, lay it at the {object:147538} north-west of {area:392}, north of the road, and be ready when he arrives."] = "从{area:392}往西朝十字路口走。{quest:882}是一头大型赤鳞迅猛龙，只有新鲜的猎物才能引它出来。击杀斑马，拾取{item:10338}，把肉放在{area:392}西北方、道路北侧的{object:147538}旁，准备迎战。",
 	-- {item:10338} Fresh Zhevra Carcass
 	-- plural, as words: Zhevra Chargers = {npc:3426} Zhevra Charger
 	["{item:10338}, from any zhevra; Zhevra Chargers graze around the tree"] = "{item:10338}，任何斑马都可能掉落；冲锋斑马在树周围吃草",
@@ -584,7 +582,7 @@ return {
 
 	-- Step 128: The Crossroads
 	-- {object:147538} Dead Tree (no name in this language: may be words)
-	["Continue west from the {object:147538} into the Crossroads (or use your hearthstone if it is ready)."] = "",
+	["Continue west from the {object:147538} into the Crossroads (or use your hearthstone if it is ready)."] = "从{object:147538}继续往西走到十字路口。炉石冷却好了也可以直接用。",
 
 	-- Step 129: Gazrog
 	-- {npc:3464} Gazrog
@@ -674,10 +672,9 @@ return {
 
 	-- Step 151: The Crossroads
 	-- {area:458} Gold Road · {npc:3448} Tonga Runetotem · {npc:3432} Mankrik · {npc:3429} Thork · {npc:3428} Korran
-	-- was: ["North up the {area:458} to the Crossroads: {npc:3448} at the south gate, {npc:3432} by the inn, {npc:3428} west of the north gate."] = "沿{area:458}向北到十字路口：{npc:3448}在南门，{npc:3432}在旅店旁，{npc:3428}在北门西边。"
-	["North up the {area:458} to the Crossroads: {npc:3448} at the south gate, {npc:3432} by the inn, {npc:3429} on the tower platform, {npc:3428} west of the north gate."] = "",
+	["North up the {area:458} to the Crossroads: {npc:3448} at the south gate, {npc:3432} by the inn, {npc:3429} on the tower platform, {npc:3428} west of the north gate."] = "沿{area:458}向北到十字路口。{npc:3448}在南门，{npc:3432}在旅店旁，{npc:3429}在哨塔平台上，{npc:3428}在北门西边。",
 	-- {npc:3429} Thork · {area:1703} Mor'shan Rampart
-	["{npc:3429}, on the tower: Kadrak at the {area:1703}, next guide"] = "",
+	["{npc:3429}, on the tower: Kadrak at the {area:1703}, next guide"] = "{npc:3429}，在哨塔上。下一份指南会带你去{area:1703}找卡德拉克",
 	-- {npc:3428} Korran · {quest:868} Egg Hunt · {zone:1413} The Barrens · {area:378} Camp Taurajo
 	["{npc:3428}, west of the north gate: keep {quest:868}, its eggs lie on the next {zone:1413} guide's walk south from {area:378}, at about 25"] = "北门西边的{npc:3428}：保留{quest:868}，蝎卵在下一篇{zone:1413}指南中从{area:378}向南的路上，约25级时",
 

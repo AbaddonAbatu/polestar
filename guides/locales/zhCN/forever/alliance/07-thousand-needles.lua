@@ -29,7 +29,7 @@ return {
 
 	-- Step 7: Calor
 	-- {npc:663} Calor · {area:42} Darkshire · {quest:173} Worgen in the Woods
-	["{npc:663} stands by the town hall in {area:42}; take {quest:173} before heading into Brightwood."] = "",
+	["{npc:663} stands by the town hall in {area:42}; take {quest:173} before heading into Brightwood."] = "{npc:663}就在{area:42}的市政厅旁。进阳光树林前，接取“{quest:173}”。",
 	-- {npc:663} Calor
 	["{npc:663}, by the town hall"] = "{npc:663}，在市政厅旁",
 

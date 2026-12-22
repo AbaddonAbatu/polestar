@@ -393,16 +393,20 @@ function Death.Update()
 	local C = ns.Compat
 	local pc, px, py = C.GetPlayerWorldPosition()
 	if not pc then return nil end
-	local cc, cwx, cwy, cmap, cx, cy = corpse()
 	-- Released outside the dungeon or raid the character died in: its
 	-- entrance stands for the corpse; with none known, the run back into it.
+	-- Check diedIn before corpse() because clients can return a non-nil
+	-- corpse position inside or behind an adjacent zone border (#6868).
 	local died, via, ez = QoL.State().diedIn, nil, nil
-	if not cc and type(died) == "table" and not C.IsInInstance() then
+	local cc, cwx, cwy, cmap, cx, cy
+	if type(died) == "table" and not C.IsInInstance() then
 		local em, ex, ey, name, entranceZ = Death.EntranceOf(died.map)
 		local ec, ewx, ewy
 		if em then ec, ewx, ewy = C.MapToWorld(em, ex, ey) end
 		if not ec then return insideAdvice(died.name or name or L["the dungeon"]) end
 		cc, cwx, cwy, cmap, cx, cy, via, ez = ec, ewx, ewy, em, ex, ey, name or L["the dungeon"], entranceZ
+	else
+		cc, cwx, cwy, cmap, cx, cy = corpse()
 	end
 	local corpseYards
 	if cc == pc then corpseYards = sqrt((cwx - px) ^ 2 + (cwy - py) ^ 2) end

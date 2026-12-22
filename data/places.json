@@ -21,108 +21,6 @@
 			"issue": 3036
 		},
 		{
-			"id": "searing-surface-taskmasters",
-			"faction": "Alliance",
-			"quest": 7729,
-			"objective": 1,
-			"path": {
-				"map": 1427,
-				"frame": "era",
-				"points": [
-					[
-						43.12,
-						40.38
-					],
-					[
-						44.79,
-						51.93
-					],
-					[
-						34.28,
-						46.33
-					],
-					[
-						40.52,
-						51.14
-					],
-					[
-						40.6,
-						53.6
-					]
-				]
-			},
-			"note": "Culling the Competition Taskmaster places: clean exterior ledges first, then the Slag Pit below as the last stop (#3722, Fitz's pick: four Taskmasters stand in the Slag Pit), avoiding the northern rim where high-level mobs spawn.",
-			"source": {
-				"kind": "client",
-				"ref": "Dark Iron Taskmaster 5846: clean surface ledges (43.12,40.38; 44.79,51.93; 34.28,46.33) and Slag Pit (40.52,51.14; 40.6,53.6), each with 0 level-50+ spawns within 40 yd."
-			},
-			"issue": 3722
-		},
-		{
-			"id": "searing-surface-slavers",
-			"faction": "Alliance",
-			"quest": 7729,
-			"objective": 2,
-			"path": {
-				"map": 1427,
-				"frame": "era",
-				"points": [
-					[
-						42.81,
-						40.54
-					],
-					[
-						43.2,
-						51.97
-					],
-					[
-						35.32,
-						58.47
-					]
-				]
-			},
-			"note": "The three outdoor camps are group targets. Nearby dwarves can assist; these marks do not identify solitary pulls.",
-			"source": {
-				"kind": "client",
-				"ref": "Dark Iron Slaver 5844: surface spawn heights 241.1, 243.0 and 238.0."
-			},
-			"issue": 3144
-		},
-		{
-			"id": "searing-furnace-daggers",
-			"faction": "Alliance",
-			"quest": 3443,
-			"objective": 1,
-			"path": {
-				"map": 1427,
-				"frame": "era",
-				"points": [
-					[
-						38.15,
-						51.36
-					],
-					[
-						37.69,
-						49.65
-					],
-					[
-						40.58,
-						49.48
-					],
-					[
-						40.01,
-						48.33
-					]
-				]
-			},
-			"note": "Steamsmiths at the surface furnaces can supply all eight daggers even if the player passed on the group bounty.",
-			"source": {
-				"kind": "client",
-				"ref": "Thorium Plated Dagger 10551 drops from Dark Iron Steamsmith 5840; surface spawn heights 240.3, 241.2, 240.3 and 240.0."
-			},
-			"issue": 3144
-		},
-		{
 			"id": "pristine-horns-western-matriarchs",
 			"faction": "Alliance",
 			"quest": 977,
@@ -2224,7 +2122,7 @@
 				"y": 94.8,
 				"frame": "live"
 			},
-			"note": "Valuable Vantages, the western peak: the vial is placed at the top of the mountain north of Hillsbrad town, on the Alterac border, about 160 yd further up than the old point 38.4,87.2 (issue #1432: 'further up the mountain is correct', at 38.60,94.82).",
+			"note": "Valuable Vantages, the western peak (confirmed again in #6636): the vial is placed at the top of the mountain north of Hillsbrad town, on the Alterac border, about 160 yd further up than the old point 38.4,87.2 (issue #1432: 'further up the mountain is correct', at 38.60,94.82).",
 			"source": [
 				{
 					"kind": "recording",
@@ -3132,31 +3030,6 @@
 			"issue": 3144
 		},
 		{
-			"id": "shendralas-crystal-heart-west-face",
-			"quest": 99257,
-			"objective": 1,
-			"path": {
-				"map": 2652,
-				"frame": "live",
-				"points": [
-					[
-						43.97,
-						35.59
-					],
-					[
-						43.89,
-						35.64
-					]
-				]
-			},
-			"note": "Use the same two west-side pulls as the pylon repair. The Necrokhans and a Corpsefeeder patrol the opposite side.",
-			"source": {
-				"kind": "recording",
-				"ref": "Western pylon repairs from the west face and deaths on the east side."
-			},
-			"issue": 3145
-		},
-		{
 			"id": "horde-needles-agave-northwest-nodes",
 			"faction": "Horde",
 			"quest": 5062,
@@ -3860,91 +3733,6 @@
 					"ref": "npcs.json map 1431: Skeletal Horror (202, level 23-24) at 81.0,61.7 with Skeletal Warriors (48) and Skeletal Mages (203); zero hostile 29+ spawns within 220 yd"
 				}
 			]
-		},
-		{
-			"id": "alliance-1-40-duskwood-proving-worth-raider",
-			"faction": "Alliance",
-			"quest": 323,
-			"objective": 1,
-			"note": "Proving Your Worth: keep Skeletal Raiders on the northern graves of Raven Hill Cemetery (16.8,29.85 to 16.8,28.6), well clear of Mor'Ladim (35 elite), Morbent Fel (32 elite), and Commander Felstrom (32 rare).",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "npcs.json map 1431: Skeletal Raider (1110, level 27-28) at 16.89,31.34; Mor'Ladim (522, level 35 elite) at 16.67,37.35"
-				},
-				{
-					"kind": "recording",
-					"ref": "players' recordings: 16 deaths to Mor'Ladim on Proving Your Worth before pinning to the northern graves"
-				}
-			],
-			"path": {
-				"map": 1431,
-				"frame": "era",
-				"points": [
-					[
-						16.8,
-						29.85
-					],
-					[
-						16.8,
-						28.6
-					]
-				]
-			}
-		},
-		{
-			"id": "alliance-1-40-duskwood-proving-worth-healer",
-			"faction": "Alliance",
-			"quest": 323,
-			"objective": 2,
-			"note": "Proving Your Worth: keep Skeletal Healers on the northern graves of Raven Hill Cemetery (16.8,29.85 to 16.8,28.6), well clear of Mor'Ladim, Morbent Fel, and Commander Felstrom.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "npcs.json map 1431: Skeletal Healer (787, level 26-27) at 16.84,28.99"
-				}
-			],
-			"path": {
-				"map": 1431,
-				"frame": "era",
-				"points": [
-					[
-						16.8,
-						29.85
-					],
-					[
-						16.8,
-						28.6
-					]
-				]
-			}
-		},
-		{
-			"id": "alliance-1-40-duskwood-proving-worth-warder",
-			"faction": "Alliance",
-			"quest": 323,
-			"objective": 3,
-			"note": "Proving Your Worth: keep Skeletal Warders on the northern graves of Raven Hill Cemetery (16.8,29.85 to 16.8,28.6), well clear of Mor'Ladim, Morbent Fel, and Commander Felstrom.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "npcs.json map 1431: Skeletal Warder (785, level 28-29) at 16.8,30.12"
-				}
-			],
-			"path": {
-				"map": 1431,
-				"frame": "era",
-				"points": [
-					[
-						16.8,
-						29.85
-					],
-					[
-						16.8,
-						28.6
-					]
-				]
-			}
 		},
 		{
 			"id": "alliance-1-40-stv-bad-medicine-west",
@@ -4777,33 +4565,6 @@
 			}
 		},
 		{
-			"faction": "Horde",
-			"quest": 1206,
-			"objective": 1,
-			"path": {
-				"map": 1445,
-				"frame": "live",
-				"points": [
-					[
-						34.4,
-						25.6
-					],
-					[
-						35,
-						20.4
-					]
-				]
-			},
-			"note": "Jarl Needs Eyes: outer south-east slope outside Darkmist Cavern for Darkmist Spiders (4376, level 35-36), clear of Darkmist Widow (40, rare) and deeper Silkspinners.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Darkmist Spider (4376) spawns at 34.4,25.6 and 35.0,20.4 sit clear of Darkmist Widow (4380) and dense cavern packs in the game data."
-				}
-			],
-			"id": "dustwallow-darkmist-1206"
-		},
-		{
 			"id": "desolace-magram-1366",
 			"faction": "Horde",
 			"quest": 1366,
@@ -5069,33 +4830,6 @@
 			}
 		},
 		{
-			"faction": "Horde",
-			"quest": 671,
-			"objective": 1,
-			"path": {
-				"map": 1417,
-				"frame": "live",
-				"points": [
-					[
-						29.1,
-						28.4
-					],
-					[
-						29.3,
-						26.9
-					]
-				]
-			},
-			"note": "Foul Magics: north-west Northfold Manor Syndicate Highwaymen (2586, level 30-31), over 130 yd away from rare mob Singer (34) to the south-east.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Syndicate Highwayman (2586) spawns at 29.1,28.4 and 29.3,26.9 sit 133-146 yd from Singer (2600) in the game data."
-				}
-			],
-			"id": "arathi-northfold-671"
-		},
-		{
 			"id": "horde-40-50-marsh-oracle-strand",
 			"faction": "Horde",
 			"quest": 1428,
@@ -5208,87 +4942,6 @@
 					"ref": "Dark Iron Steamsmith (5840) spawns at 40.0,48.3 on map 1427 (era frame)"
 				}
 			]
-		},
-		{
-			"id": "horde-40-50-blasted-lands-ashmane-boar-lungs",
-			"faction": "Horde",
-			"quest": 2583,
-			"objective": 1,
-			"note": "Snickerfang Jowls (2581/2583/2585): central Blasted Lands flats loop west of the road (49.1,36.56 to 51.03,36.46), well clear of level 60 Snickerfang Matriarchs.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Snickerfang Hyena (5985) loop points 49.1,36.56 and 51.03,36.46 have 0 Snickerfang Matriarch spawns within 40 yd in the game data."
-				}
-			],
-			"path": {
-				"map": 1419,
-				"frame": "era",
-				"points": [
-					[
-						49.1,
-						36.56
-					],
-					[
-						51.03,
-						36.46
-					]
-				]
-			}
-		},
-		{
-			"id": "horde-40-50-blasted-lands-ashmane-boar-jowls",
-			"faction": "Horde",
-			"quest": 2581,
-			"objective": 2,
-			"note": "Snickerfang Jowls (2581/2583/2585): central Blasted Lands flats loop west of the road (49.1,36.56 to 51.03,36.46), well clear of level 60 Snickerfang Matriarchs.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Snickerfang Hyena (5985) loop points 49.1,36.56 and 51.03,36.46 have 0 Snickerfang Matriarch spawns within 40 yd in the game data."
-				}
-			],
-			"path": {
-				"map": 1419,
-				"frame": "era",
-				"points": [
-					[
-						49.1,
-						36.56
-					],
-					[
-						51.03,
-						36.46
-					]
-				]
-			}
-		},
-		{
-			"id": "horde-40-50-blasted-lands-ashmane-boar-striker",
-			"faction": "Horde",
-			"quest": 2585,
-			"objective": 3,
-			"note": "Snickerfang Jowls (2581/2583/2585): central Blasted Lands flats loop west of the road (49.1,36.56 to 51.03,36.46), well clear of level 60 Snickerfang Matriarchs.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Snickerfang Hyena (5985) loop points 49.1,36.56 and 51.03,36.46 have 0 Snickerfang Matriarch spawns within 40 yd in the game data."
-				}
-			],
-			"path": {
-				"map": 1419,
-				"frame": "era",
-				"points": [
-					[
-						49.1,
-						36.56
-					],
-					[
-						51.03,
-						36.46
-					]
-				]
-			}
 		},
 		{
 			"id": "horde-50-60-ungoro-diemetradons",
@@ -5519,91 +5172,6 @@
 			]
 		},
 		{
-			"id": "al4050-4450-glassweb-se",
-			"faction": "Alliance",
-			"quest": 4450,
-			"objective": 2,
-			"path": {
-				"map": 1427,
-				"frame": "era",
-				"points": [
-					[
-						60.58,
-						68.75
-					],
-					[
-						62.43,
-						71.03
-					],
-					[
-						64.01,
-						67.98
-					]
-				]
-			},
-			"note": "Searing Gorge Ledger from Tanaris: sweep the clean south-eastern Glassweb Spider (5856, level 43-45) hills right outside Grimesilt Dig Site.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Glassweb Spider (5856) spawns at 60.58,68.75, 62.43,71.03 and 64.01,67.98 each have 0 level-50+ or elite spawns within 40 yd in data/forever/npcs.json."
-				}
-			]
-		},
-		{
-			"id": "v2-S-hyjal-92449-2-raveners",
-			"faction": "Alliance",
-			"quest": 92449,
-			"objective": 2,
-			"path": {
-				"map": 2482,
-				"frame": "live",
-				"points": [
-					[
-						21.68,
-						61.34
-					],
-					[
-						22.09,
-						53.44
-					]
-				]
-			},
-			"note": "Mount Hyjal Blight No More (Alliance): pin Fleshflay Raveners (249228, level 57-58) along the clean western edge of Mourning's Rest, well clear of patrolling level-61 Death Wailers, Spectral Frostwyrms, and level 59-60 Scourge Reanimators.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Fleshflay Ravener (249228) spawns at 21.68,61.34 and 22.09,53.44 on map 2482 (live) each have 0 Death Wailer, Spectral Frostwyrm, Scourge Reanimator, or Grimroot spawns within 40 yd in Forever's quest data."
-				}
-			]
-		},
-		{
-			"id": "v2-S-hyjal-95026-2-raveners",
-			"faction": "Horde",
-			"quest": 95026,
-			"objective": 2,
-			"path": {
-				"map": 2482,
-				"frame": "live",
-				"points": [
-					[
-						21.68,
-						61.34
-					],
-					[
-						22.09,
-						53.44
-					]
-				]
-			},
-			"note": "Mount Hyjal Blight No More (Horde): pin Fleshflay Raveners (249228, level 57-58) along the clean western edge of Mourning's Rest, well clear of patrolling level-61 Death Wailers, Spectral Frostwyrms, and level 59-60 Scourge Reanimators.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Fleshflay Ravener (249228) spawns at 21.68,61.34 and 22.09,53.44 on map 2482 (live) each have 0 Death Wailer, Spectral Frostwyrm, Scourge Reanimator, or Grimroot spawns within 40 yd in Forever's quest data."
-				}
-			]
-		},
-		{
 			"id": "v2-S-hyjal-96957-1-bones",
 			"quest": 96957,
 			"objective": 1,
@@ -5692,64 +5260,6 @@
 				{
 					"kind": "recording",
 					"ref": "Recorded detonations center at 53.46,33.38 on map 2482 (live); 53.45,33.34 is >40 yd from all Doomguard (249236) spawns in Forever's quest data."
-				}
-			]
-		},
-		{
-			"id": "routes-v2-a1-duskwood-ghoul-ribs-plague-spreader",
-			"faction": "Alliance",
-			"quest": 58,
-			"objective": 1,
-			"path": {
-				"map": 1431,
-				"frame": "era",
-				"points": [
-					[
-						23.6,
-						36.7
-					],
-					[
-						24.1,
-						36.1
-					]
-				]
-			},
-			"note": "The Night Watch (Plague Spreaders): search the north-eastern edge of Raven Hill Cemetery (23.6,36.7 to 24.1,36.1), clear of Commander Felstrom (32), Morbent Fel (32 elite), and Lord Malathrom (31).",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "npcs.json map 1431: Plague Spreader (604, level 27-28) spawns at 23.61,36.73 and 24.14,36.05 with zero level 30+ spawns within 40 yd"
-				},
-				{
-					"kind": "recording",
-					"ref": "players' recordings (v0.4+): 26 deaths within 60 yd when searching the deeper western graves"
-				}
-			]
-		},
-		{
-			"id": "routes-v2-a1-duskwood-ghoul-ribs-133",
-			"faction": "Alliance",
-			"quest": 133,
-			"objective": 1,
-			"path": {
-				"map": 1431,
-				"frame": "era",
-				"points": [
-					[
-						23.6,
-						36.7
-					],
-					[
-						24.1,
-						36.1
-					]
-				]
-			},
-			"note": "Ghoulish Effigy (Ghoul Ribs): search the north-eastern edge of Raven Hill Cemetery (23.6,36.7 to 24.1,36.1) alongside Plague Spreaders, clear of Lord Malathrom (31) and Commander Felstrom (32).",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "npcs.json map 1431: Flesh Eaters, Bone Chewers, and Plague Spreaders at 23.6,36.7 to 24.1,36.1, clear of Lord Malathrom (31) and Commander Felstrom (32)"
 				}
 			]
 		},
@@ -5979,49 +5489,31 @@
 				"frame": "era",
 				"points": [
 					[
-						48.5,
-						4
+						48.87,
+						8.56
 					],
 					[
-						48.5,
-						6.5
+						49.17,
+						6.34
 					]
 				]
 			},
-			"note": "The Cook in the Cage: outer eastern Kurzen Compound edge for Kurzen Subchiefs (978, level 35-38), keeping pack density low and clear of the deeper cave.",
+			"note": "The Cook in the Cage (97047): Kurzen Subchiefs (978, 35-38) only spawn inside the eastern Kurzen Compound cave (mouth at 46.1,8.0); the previous 48.5,4.0 stop sat above the cave by the Duskwood ridge without a floor height, sending the arrow round another zone and onto the hill. Point inside the cave hall (48.87,8.56, Kurzen Elite 939) and front Subchief chamber (49.17,6.34, Kurzen Subchief 978), clear of Colonel Kurzen (49.94,3.95).",
 			"source": [
 				{
-					"kind": "client",
-					"ref": "Kurzen Subchief (978) outer eastern points 48.5,4.0 and 48.5,6.5 keep hostile 36+ spawns under pack threshold in the game data."
-				}
-			]
-		},
-		{
-			"id": "horde-stv-brinescale-outer-reef",
-			"faction": "Horde",
-			"quest": 95773,
-			"objective": 1,
-			"path": {
-				"map": 1434,
-				"frame": "era",
-				"points": [
-					[
-						23.4,
-						20.2
-					],
-					[
-						22,
-						21.6
-					]
-				]
-			},
-			"note": "Enemies in the Water: outer northern and western reef water for Brinescale Skirmishers (262397, level 36-38), clear of the elite Saltscale murlocs further south-east.",
-			"source": [
+					"kind": "in-game-check",
+					"ref": "#6694 (Zwacky, 5.0.3 Beta): 48.5,4.0 led above the cave and through Duskwood with travel 3:47 from 42.15,8.18"
+				},
 				{
 					"kind": "client",
-					"ref": "Brinescale Skirmisher (262397) spawns at 23.4,20.2 and 22.0,21.6 have 0 elite Saltscale spawns within 40 yd in the game data."
+					"ref": "forever-db spawn.jsonl: Kurzen Elite 939 at 48.87,8.56 (z 24.5) and Kurzen Subchief 978 at 49.17,6.34 (z 18.4); Chokepoints.lua cave mouth at 46.07,7.95 (z 32.3)"
+				},
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json quest 97047.1: 45/49 counted around 1434 48.81,8.23"
 				}
-			]
+			],
+			"issue": 6694
 		},
 		{
 			"id": "horde-swamp-lost-ones-north",
@@ -6283,95 +5775,6 @@
 			]
 		},
 		{
-			"id": "alliance-azshara-86792-blackguards-north",
-			"faction": "Alliance",
-			"quest": 86792,
-			"objective": 3,
-			"path": {
-				"map": 1447,
-				"frame": "era",
-				"points": [
-					[
-						64.0,
-						17.2
-					],
-					[
-						64.5,
-						14.4
-					],
-					[
-						65.1,
-						15.5
-					]
-				]
-			},
-			"note": "Legashi Stronghold Blackguards: northern rim of the stronghold, clear of Prince Halanox (55, elite) deeper inside.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Legashi Blackguard (236876) points 64.0,17.2, 64.5,14.4 and 65.1,15.5 are clear of Prince Halanox in the game data."
-				}
-			]
-		},
-		{
-			"id": "alliance-felwood-4084-irontree-heart-north",
-			"faction": "Alliance",
-			"quest": 4084,
-			"objective": 2,
-			"path": {
-				"map": 1448,
-				"frame": "era",
-				"points": [
-					[
-						49.5,
-						18.0
-					],
-					[
-						50.3,
-						18.6
-					],
-					[
-						51.0,
-						19.3
-					]
-				]
-			},
-			"note": "Silver Heart (Irontree Heart): northern rim of Irontree Woods for Irontree Stompers (52-53), clear of the Ancient Irontree Walkers (59, elite) deeper in the woods.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Irontree Stomper northern rim points 49.5,18.0, 50.3,18.6 and 51.0,19.3 have 0 Ancient Irontree Walker spawns nearby in the game data."
-				}
-			]
-		},
-		{
-			"id": "alliance-ungoro-4496-gorishi-southeast",
-			"faction": "Alliance",
-			"quest": 4496,
-			"objective": 1,
-			"path": {
-				"map": 1449,
-				"frame": "era",
-				"points": [
-					[
-						54.75,
-						82.4
-					],
-					[
-						54.15,
-						84.62
-					]
-				]
-			},
-			"note": "Bungle in the Jungle (Gorishi Scent Gland): south-eastern edge of the Slithering Scar, clear of the level 60 roaming elite demon to the north-west and Clutchmother Zavas to the west.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Gorishi Wasp/Worker points 54.75,82.4 and 54.15,84.62 have 0 elite or rare spawns within 40 yd in the game data."
-				}
-			]
-		},
-		{
 			"id": "alliance-ungoro-4496-soil-east",
 			"faction": "Alliance",
 			"quest": 4496,
@@ -6403,37 +5806,6 @@
 			]
 		},
 		{
-			"id": "alliance-steppes-3701-relics-south",
-			"faction": "Alliance",
-			"quest": 3701,
-			"objective": 1,
-			"path": {
-				"map": 1428,
-				"frame": "era",
-				"points": [
-					[
-						57.32,
-						41.66
-					],
-					[
-						59.32,
-						43.93
-					],
-					[
-						61.5,
-						41.21
-					]
-				]
-			},
-			"note": "The Smoldering Ruins of Thaurissan: southern edge of the ruins below Flame Crest, clear of the higher packs inside the northern ruin.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Thaurissan Relic (153556) southern edge points 57.32,41.66, 59.32,43.93 and 61.50,41.21 in the game data."
-				}
-			]
-		},
-		{
 			"id": "alliance-steppes-4283-medallions-east-ridge",
 			"faction": "Alliance",
 			"quest": 4283,
@@ -6457,68 +5829,6 @@
 				{
 					"kind": "client",
 					"ref": "Slavering Ember Worg eastern ridge points 68.16,60.96 and 72.44,46.88 have 0 Blackrock Battlemaster or elite spawns nearby in the game data."
-				}
-			]
-		},
-		{
-			"id": "alliance-winterspring-4864-owlbeasts-west-mazthoril",
-			"faction": "Alliance",
-			"quest": 4864,
-			"objective": 2,
-			"path": {
-				"map": 1452,
-				"frame": "era",
-				"points": [
-					[
-						58.65,
-						60.31
-					],
-					[
-						58.86,
-						58.63
-					],
-					[
-						59.41,
-						59.79
-					]
-				]
-			},
-			"note": "Enraged Wildkin (Blue-feathered Amulet): Crazed and Moontouched Owlbeasts strictly west of Mazthoril, clear of Hailspite patrolling east of the ruins.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "West-of-Mazthoril owlbeast points 58.65,60.31, 58.86,58.63 and 59.41,59.79 are clear of Hailspite (elite) in the game data."
-				}
-			]
-		},
-		{
-			"id": "alliance-winterspring-8464-winterfall-west",
-			"faction": "Alliance",
-			"quest": 8464,
-			"objective": 1,
-			"path": {
-				"map": 1452,
-				"frame": "era",
-				"points": [
-					[
-						67.4,
-						35.2
-					],
-					[
-						67.6,
-						35.7
-					],
-					[
-						67.5,
-						39.8
-					]
-				]
-			},
-			"note": "Winterfall Activity: western entrance of Winterfall Village, clear of High Chief Winterfall deeper inside the village.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Winterfall Village western entrance points 67.4,35.2, 67.6,35.7 and 67.5,39.8 are clear of High Chief Winterfall in the game data."
 				}
 			]
 		},
@@ -6630,33 +5940,6 @@
 			]
 		},
 		{
-			"id": "horde-ungoro-bloodpetal-trappers",
-			"faction": "Horde",
-			"quest": 4145,
-			"objective": 2,
-			"path": {
-				"map": 1449,
-				"frame": "era",
-				"points": [
-					[
-						29.85,
-						44.27
-					],
-					[
-						35.42,
-						40.75
-					]
-				]
-			},
-			"note": "The Bait for Lar'korwi / Bloodpetal Trappers: western ridge loop (29.85,44.27 to 35.42,40.75) in Loop 2, clear of Elder Diemetradons and King Mosh.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Bloodpetal Trapper (6512) loop points 29.85,44.27 and 35.42,40.75 have 0 King Mosh or over-level spawns nearby in the game data."
-				}
-			]
-		},
-		{
 			"id": "horde-ungoro-slithering-scar-north",
 			"faction": "Horde",
 			"quest": 4496,
@@ -6733,37 +6016,6 @@
 			]
 		},
 		{
-			"id": "horde-azshara-legashi-blackguard-west",
-			"faction": "Horde",
-			"quest": 86792,
-			"objective": 3,
-			"path": {
-				"map": 1447,
-				"frame": "era",
-				"points": [
-					[
-						62.65,
-						17.86
-					],
-					[
-						63.94,
-						17.16
-					],
-					[
-						64.14,
-						20.91
-					]
-				]
-			},
-			"note": "Thinning Their Forces: western Legashi Stronghold ridge loop for Legashi Blackguards, >40 yd clear of Prince Halanox (55, elite).",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Legashi Blackguard (236876) loop points 62.65,17.86, 63.94,17.16 and 64.14,20.91 have 0 elite spawns within 40 yd in the game data."
-				}
-			]
-		},
-		{
 			"id": "horde-winterspring-raging-owlbeasts",
 			"faction": "Horde",
 			"quest": 4521,
@@ -6833,60 +6085,6 @@
 				{
 					"kind": "client",
 					"ref": "Twilight Fire Guard (5861) and Geomancer (5862) around 29.6,26.2 have 0 Flamebringer elites within 40 yd in the game data."
-				}
-			]
-		},
-		{
-			"id": "horde-burning-steppes-broodlings-east",
-			"faction": "Horde",
-			"quest": 4726,
-			"objective": 1,
-			"path": {
-				"map": 1428,
-				"frame": "era",
-				"points": [
-					[
-						89.47,
-						43.89
-					],
-					[
-						90.57,
-						47.39
-					]
-				]
-			},
-			"note": "Broodling Essence: southern eastern hills loop (89.47,43.89 to 90.57,47.39) for Black Broodlings, >80 yd clear of Volchan and Malfunctioning Reaver.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "Black Broodling (7047) loop points 89.47,43.89 and 90.57,47.39 have 0 rare or elite spawns nearby in the game data."
-				}
-			]
-		},
-		{
-			"id": "horde-burning-steppes-war-reavers",
-			"faction": "Horde",
-			"quest": 4061,
-			"objective": 1,
-			"path": {
-				"map": 1428,
-				"frame": "era",
-				"points": [
-					[
-						65.87,
-						36.55
-					],
-					[
-						66.68,
-						36.27
-					]
-				]
-			},
-			"note": "The Rise of the Machines: eastern flats loop (65.87,36.55 to 66.68,36.27) for War Reavers, >80 yd clear of Thauris Balgarr.",
-			"source": [
-				{
-					"kind": "client",
-					"ref": "War Reaver (7039) loop points 65.87,36.55 and 66.68,36.27 have 0 Thauris Balgarr spawns within 80 yd in the game data."
 				}
 			]
 		},
@@ -7040,6 +6238,153 @@
 				}
 			],
 			"issue": 6497
+		},
+		{
+			"id": "6517-supplies-and-studies-dustbowl",
+			"faction": "Horde",
+			"quest": 97663,
+			"objective": 1,
+			"at": {
+				"map": 1418,
+				"x": 30.21,
+				"y": 58.25,
+				"frame": "era"
+			},
+			"note": "Supplies and Studies: the quest asks for ogres in the Dustbowl, where both Etched Stones stand a short walk south of the ogre camp. The step pointed at the ogres' other camp at 62.0,70.2 in the east of the zone, which has the ogres but neither stone.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 97663: the supplies were looted around 30.21,58.25 and the two stones used at 31.68,60.9 and 28.85,60.4 on map 1418 (3 to 4 recorded players)"
+				},
+				{
+					"kind": "questie",
+					"ref": "quests.json objectives of 97663: item 278515 from Dustbelcher Ogres and Brutes (2701, 2715), objects 668003 and 668004 (Etched Stone), which stand only in the Dustbowl"
+				}
+			],
+			"issue": 6517
+		},
+		{
+			"id": "6748-black-shield-venom-sacs",
+			"faction": "Horde",
+			"quest": 1322,
+			"objective": 1,
+			"path": {
+				"map": 1445,
+				"frame": "era",
+				"points": [
+					[
+						42.72,
+						13.85
+					],
+					[
+						40.9,
+						18.71
+					],
+					[
+						43.67,
+						22.46
+					]
+				]
+			},
+			"note": "The Black Shield: every Darkfang kind (4411-4415) drops the Acidic Venom Sacs, but the step's loop had one point, the Darkfang Spider (4413) by Brackenwall Village, which has two spawns in the zone, so a player could find nothing there. The loop now also passes the two nearest Darkfang Lurker camps in the same northern woods (36-37, a level above the Spiders and below the Venomspitters and Creepers), where players looted the sacs.",
+			"source": [
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json, quest 1322 objective 1: sacs looted around 40.9,18.71 (6 players) and 43.67,22.46 (6 players) on map 1445; spawn data: 7 Darkfang Lurkers (4411) within 4 map units of the first point, 5 of the second, and one Darkfang Spider plus 4 Lurkers at the step's own 42.72,13.85"
+				},
+				{
+					"kind": "in-game-check",
+					"ref": "#6748 (jvlar, Tauren Druid 34): the step sent the player to one spot at 42.90,14.20 where there were no spiders to kill, while the spiders that drop the sacs are all over the zone"
+				}
+			],
+			"issue": 6748
+		},
+		{
+			"id": "6979-badlands-supplies-and-studies",
+			"faction": "Horde",
+			"quest": 97663,
+			"objective": "complete",
+			"at": {
+				"map": 1418,
+				"x": 28.85,
+				"y": 60.4,
+				"frame": "live"
+			},
+			"note": "Supplies and Studies: the step sent players to the eastern Dustbelcher camp at 62.0,70.2, while the stone etchings and Dustbelcher Ogres (2701 and 2715 at 29.4,56.8 to 29.8,56.4) sit around Mirage Flats and Camp Cagg on the west side of the Badlands.",
+			"source": [
+				{ "kind": "recording", "ref": "Quest 97663 finishes at the western Etched Stone, near 28.85,60.4 on map 1418." },
+				{
+					"kind": "in-game-check",
+					"ref": "#6979 (Cenden, Troll Shaman 39): arrow led to 62.0,70.2 while the rocks are near map 1418 29.94,61.44 live (character at 33.83,64.99 Mirage Flats with 1/3 progress)"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db/data/spawn.jsonl: Dustbelcher Ogres (2701) and Dustbelcher Brutes (2715) spawn just north of Mirage Flats at 29.38,56.80, 29.84,56.44, and 29.64,57.43 on map 1418"
+				}
+			],
+			"issue": 6979
+		},
+		{
+			"id": "7078-sunnyglade-basement",
+			"quest": 97884,
+			"objective": 1,
+			"faction": "Horde",
+			"at": {
+				"map": 2548,
+				"x": 46.9,
+				"y": 49.9,
+				"frame": "live"
+			},
+			"note": "In the basement of Sunnyglade's forge. Take the stairs down from the entrance.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "Report #7078 places the entrance at 45.68,51.19 and the basement book at 46.94,49.84."
+				},
+				{
+					"kind": "client",
+					"ref": "Object 668295 contains item 278868."
+				}
+			],
+			"issue": 7078
+		},
+		{
+			"id": "5891-net-specimen",
+			"quest": 93176,
+			"objective": 1,
+			"at": {
+				"map": 1434,
+				"x": 43.77,
+				"y": 18.54,
+				"frame": "era"
+			},
+			"note": "Catch the specimen with the net at the spawn nearest the reported catch.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Spawn of creature 217588 within five yards of the catch."
+				}
+			],
+			"issue": 5891
+		},
+		{
+			"id": "5893-net-specimen",
+			"quest": 93176,
+			"objective": 2,
+			"at": {
+				"map": 1417,
+				"x": 30.68,
+				"y": 28.42,
+				"frame": "era"
+			},
+			"note": "Catch the specimen with the net at the spawn nearest the reported catch.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Spawn of creature 217589 within five yards of the catch."
+				}
+			],
+			"issue": 5893
 		}
 	]
 }

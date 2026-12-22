@@ -124,11 +124,8 @@ step Meadowsbrook and the river
   collect 266156 x4 quest 94842.2       -- Fresh Manure
 
 step Meadowsbrook: Jumbo Crawfish Shells
-  loop
-  tip Work the crawfish along the southern riverbanks along this loop. Careful: Ghostmaw (elite, 42) patrols the river here — watch the water and let him pass before pulling.
-  goto 51.1,75.8 map 2548 r 25
-  goto 48.9,69.4 map 2548 r 25
-  goto 53.7,66.1 map 2548 r 25
+  tip Look for Jumbo Crawfish along the riverbanks.
+  tip Careful: Ghostmaw (42, elite) patrols the river. Wait for him to pass before pulling.
   collect 266157 x4 quest 94842.1       -- Jumbo Crawfish Shell
 
 step Robbie Holmsby
@@ -284,12 +281,12 @@ step Ghostmaw
   collect 271828 quest 95991.1 @52.9,57.8  -- Ghostmaw's Fang
 
 step Sunnyglade
-  tip North from Farholde Keep, past Terral's Watch and across the river, to Sunnyglade, the farm town the Twilight cult holds; keep clear of Rog'mar, the Horde's fort east of the town. Fuzzle the kobold waits in a cage at the arrow, Apprentice Claire below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and Farmer Elbrim waits at his farm on the north-eastern edge.
-  accept 94961 @47.2,51.2               -- Fuzzle: Biting the Hand, in his cage
+  tip North from Farholde Keep, past Terral's Watch and across the river, to Sunnyglade, the farm town the Twilight cult holds; keep clear of Rog'mar, the Horde's fort east of the town. Stop at Farmer Elbrim's farm on the north-eastern edge first, then drop into Apprentice Claire's cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab Fuzzle from his cage on the way into the cultists.
+  accept 94829                          -- Farmer Elbrim: What We Lost
   goto 50.0,46.0 "Claire's cave"         -- the way in: she is below the town
   accept 95642                          -- Apprentice Claire: Abominable Magics
   accept 95643                          -- Indiscriminate Purge
-  accept 94829                          -- Farmer Elbrim: What We Lost
+  accept 94961 @47.2,51.2               -- Fuzzle: Biting the Hand, in his cage
 
 step The Twilight cult
   tip The cultists fill the streets and fields of Sunnyglade, and any of them can drop the charms, pages and finger bones.
@@ -480,22 +477,13 @@ step Back through the port
 step Beast Entrails as you go
   along until argo
   background
-  loop
-  tip Most beasts in the Riverglades drop Beast Entrails for Argo: the Shore Crawlers east of the docks and the Young Paletusks and Plains Prowlers on the ridge west of the pirates (72.4,39.9 to 73.0,41.0).
-  tip Careful: Old Rot-Chum (elite, 42), Komuk (a Horde elite, 45) and Ghostmaw (elite, 42) range over the zone's wilds: take your beasts away from them.
-  goto 72.40,39.91 map 2548 r 25
-  goto 72.70,40.50 map 2548 r 25
-  goto 73.00,40.45 map 2548 r 25
-  goto 73.00,41.00 map 2548 r 25
+  tip Most beasts in the Riverglades drop Beast Entrails for Argo, including Shore Crawlers, Young Paletusks and Plains Prowlers.
+  tip Careful: watch for Old Rot-Chum, Komuk and Ghostmaw while hunting.
   collect 268632 x15 quest 95261.1      -- Beast Entrails
 
 step Shore Crawlers: Crawler Spittle
-  loop
-  tip East of the docks along the outer shore rocks: only the Shore Crawlers here drop Crawler Spittle for Innkeeper Zizplink (and their entrails count for Argo). Careful: Gul'gash (49, rare elite) roams further north along the coast.
-  goto 84.44,50.33 map 2548 r 25
-  goto 84.45,49.32 map 2548 r 25
-  goto 85.5,47.89 map 2548 r 25
-  goto 86.31,47.27 map 2548 r 25
+  tip Shore Crawlers along the coast drop Crawler Spittle for Innkeeper Zizplink. Their entrails count for Argo too.
+  tip Careful: Gul'gash (49, rare elite) roams the coast north of the docks.
   collect 271650 x3 quest 95988.1       -- Crawler Spittle
 
 step Trapclaw
@@ -548,7 +536,8 @@ step Wharfmaster Whizzbuzz
 # (95472) is left out.
 
 step Rotflesh Mushrooms
-  tip North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too.
+  tip North-west up the ridge from the port: enter Twilight Hollow through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too.
+  goto 76.59,26.77 map 2548 "Twilight Hollow" -- cave mouth
   collect 268664 x8 quest 95261.2       -- Rotflesh Mushroom
 
 step Bolder'ok
@@ -569,12 +558,8 @@ step Dunston Willis
 
 step Finish the Beast Entrails
   when !has 268632 x15
-  loop
-  tip South-east back over the mushroom ridge towards the port: work the Young Paletusks and Plains Prowlers along this loop (72.4,39.9 to 73.0,41.0) to finish Beast Entrails away from Komuk, the port bruisers, and Gul'gash.
-  goto 72.40,39.91 map 2548 r 25
-  goto 72.70,40.50 map 2548 r 25
-  goto 73.00,40.45 map 2548 r 25
-  goto 73.00,41.00 map 2548 r 25
+  tip Finish gathering Beast Entrails on the way back to port. Young Paletusks and Plains Prowlers roam the mushroom ridge.
+  tip Careful: give Komuk, the port bruisers and Gul'gash room.
   collect 268632 x15 quest 95261.1      -- Beast Entrails
 
 step Powderfuse Port
