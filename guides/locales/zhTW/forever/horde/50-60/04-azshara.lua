@@ -300,7 +300,7 @@ return {
 
 	-- Step 62: Krom'Grul
 	-- {quest:3822} Krom'Grul · {quest:3821} Dreadmaul Rock
-	["{quest:3822} (54) walks the caves and mine tunnels of {quest:3821}, not the hill above them: go in at the cave mouth on its north side. If he isn't home, clear the ogres around the entrances until he comes back."] = "",
+	["{quest:3822} (54) walks the caves and mine tunnels of {quest:3821}, not the hill above them: enter through the north-east cave mouth (82.7, 38.9) or the south-west mouth (75.5, 48.0), which lead into the same tunnels. If he isn't home, clear the ogres around the entrances until he comes back."] = "",
 	-- {quest:3821} Dreadmaul Rock
 	["{quest:3821} cave"] = "",
 
@@ -315,16 +315,15 @@ return {
 	-- Step 64: Black Broodlings
 	-- plural, as words: Black Broodlings = {npc:7047} Black Broodling
 	["Black Broodlings"] = "黑色小龍",
-	-- {npc:9459} Cyrus Therepentous · {npc:10267} Tinkee Steamboil · {npc:7040} Black Dragonspawn · {npc:7044} Black Drake
-	-- plural, as words: Black Broodlings = {npc:7047} Black Broodling
-	["Black Broodlings nest along the eastern hills south of {npc:9459}'s cave (89.5,43.9 to 90.6,47.4), clear of Volchan's northern route. Bring each broodling low before capturing its essence with {npc:10267}'s device.\nCareful: a {npc:7040} and a {npc:7044} (elites 50-53) wander the hills: pull the broodlings away from them."] = "",
+	-- {npc:7047} Black Broodling · {npc:10267} Tinkee Steamboil · {npc:7040} Black Dragonspawn · {npc:7044} Black Drake
+	["Bring each {npc:7047} low before capturing its essence with {npc:10267}'s device.\nCareful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite {npc:7040} and {npc:7044}."] = "",
 
 	-- Step 65: War Reavers
 	-- plural, as words: War Reavers = {npc:7039} War Reaver
 	["War Reavers"] = "",
 	-- {area:250} Ruins of Thaurissan · {npc:8978} Thauris Balgarr
 	-- plural, as words: War Reavers = {npc:7039} War Reaver
-	["Ride west to the flats east of the {area:250} (65.9,36.6 to 66.7,36.3): work the War Reavers (53-55) here clear of {npc:8978} to the west."] = "",
+	["Hunt War Reavers on the flats east of the {area:250}.\nCareful: watch for {npc:8978} near the ruins. Give him room when pulling a reaver."] = "",
 
 	-- Step 66: Tablet of the Seven
 	-- {area:250} Ruins of Thaurissan · {quest:4296} Tablet of the Seven
@@ -405,7 +404,7 @@ return {
 	-- plural, as words: Ashmane Boars = {npc:5992} Ashmane Boar
 	["{zone:1419}: Ashmane Boars"] = "",
 	-- plural, as words: Ashmane Boars = {npc:5992} Ashmane Boar · Blasted Boar Lungs = {item:8392} Blasted Boar Lung · Snickerfang Matriarchs = {npc:272386} Snickerfang Matriarch
-	["Work the Ashmane Boars (48-49) across the north-eastern ridge (58.2,27.3 to 62.9,27.8) for Blasted Boar Lungs, staying well north of the level-60 Snickerfang Matriarchs to the south. Watch for rare spawns Grunter (50) and Spiteflayer (52) along this ridge."] = "",
+	["Hunt Ashmane Boars for Blasted Boar Lungs.\nCareful: watch for Grunter, Spiteflayer and the level 60 Snickerfang Matriarchs."] = "",
 
 	-- Step 88: Shadowsworn Cultists: Chains That Bind
 	-- {quest:81917} Chains That Bind
@@ -419,14 +418,14 @@ return {
 	-- plural, as words: Scorpok Stingers = {npc:5988} Scorpok Stinger
 	["{zone:1419}: Scorpok Stingers"] = "",
 	-- plural, as words: Scorpok Stingers = {npc:5988} Scorpok Stinger · Snickerfang Matriarchs = {npc:272386} Snickerfang Matriarch
-	["Work the Scorpok Stingers (50-51) across the western flats (44.2,19.8 to 48.8,23.8), staying west of the level-60 Snickerfang Matriarchs to the east."] = "",
+	["Hunt Scorpok Stingers on the flats.\nCareful: watch for level 60 Snickerfang Matriarchs."] = "",
 
 	-- Step 90: Blasted Lands: Snickerfang Hyenas
 	-- {zone:1419} Blasted Lands
 	-- plural, as words: Snickerfang Hyenas = {npc:5985} Snickerfang Hyena
 	["{zone:1419}: Snickerfang Hyenas"] = "",
 	-- plural, as words: Snickerfang Hyenas = {npc:5985} Snickerfang Hyena · Snickerfang Matriarchs = {npc:272386} Snickerfang Matriarch
-	["Work the Snickerfang Hyenas (49-50) across the central flats west of the road (49.1,36.6 to 51.0,36.5), staying west of the level-60 Snickerfang Matriarchs to the north-east."] = "",
+	["Hunt Snickerfang Hyenas on the flats.\nCareful: check for level 60 Snickerfang Matriarchs before pulling."] = "",
 
 	-- Step 92: Bloodmage Lynnore: Chains That Bind hand-in
 	-- {npc:7506} Bloodmage Lynnore · {quest:81917} Chains That Bind

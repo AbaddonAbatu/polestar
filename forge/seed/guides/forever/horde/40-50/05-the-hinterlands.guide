@@ -129,24 +129,15 @@ step Velarok Windblade
 
 step Searing Gorge: Heavy War Golems (Cauldron rim)
   zone Searing Gorge
-  loop
-  tip Heavy War Golems patrol the upper Cauldron rim below Velarok along this four-point loop and drop Golem Oil too — pull the level 49 golems one at a time and watch for Slave Master Blackheart (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of Overseer Maltorius, Dark Iron Sentries, and Scald (rare, 49).
-  goto 39.86,44.17 map 1427 r 25
-  goto 43.26,44.02 map 1427 r 25
-  goto 47.66,39.48 map 1427 r 25
-  goto 50.90,38.71 map 1427 r 25
+  tip Heavy War Golems patrol the Cauldron rim and floor. They also drop Golem Oil.
+  tip Careful: pull one at a time. Watch for Slave Master Blackheart on the rim and Dark Iron Sentries, Overseer Maltorius and Scald below.
   kill 5854 quest 7723.1
   collect 10511 quest 3442.2 npc 5854
 
 step Searing Gorge: Hearts of Flame
   zone Searing Gorge
-  loop
-  tip Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the Slag Pit elites and patrolling Infernus Siege Giants.
-  goto 45.49,47.81 map 1427 r 25
-  goto 53.78,47.2 map 1427 r 25
-  goto 57.56,46.7 map 1427 r 25
-  goto 57.56,45.02 map 1427 r 25
-  goto 55.57,40.62 map 1427 r 25
+  tip Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.
+  tip Careful: watch for patrolling Infernus Siege Giants and the elites at the Slag Pit.
   collect 10509 quest 3442.1
 
 step Searing Gorge: kill these as you meet them
@@ -324,11 +315,11 @@ step Shaol'watha: Vilebranch trolls
   kill 4467 quest 7844.2 upto 8
 
 step Skulk Rock
-  tip The crates of Hinterlands Honey Ripple lie around the abandoned Horde camp at Skulk Rock, among the oozes.
+  tip The crates of Hinterlands Honey Ripple lie around the abandoned Horde camp at Skulk Rock and inside the cave behind it, among the oozes.
   collect 8684 quest 77.1
 
 step Wildkin Muisek
-  tip Careful: Stealthed wolves and griffons roam the Valorwind Lake area.
+  tip Careful: Stealthed wolves and griffons roam the Valorwind Lake area. Long Elegant Feathers drop from Razorbeak Gryphons, Trained Razorbeaks and Razorbeak Skylords (ignore the feathers on the ground) — gather 10 now for Otho's next quest at Revantusk Village.
   collect 9594 quest 3123.1
   use 9618 quest 3123.1 @61.0,42.8 map 1425
   collect 4589 x10 "Long Elegant Feather"
@@ -501,7 +492,7 @@ step Chemist Fuely
   zone Undercity
   tip In the Apothecarium: Chemist Fuely wants slime samples from Un'Goro Crater and Felwood, and Chemist Cuely beside him wants tide-pool samples from Azshara — all gathered on the Kalimdor loop before your next Undercity stop.
   accept 4293                           -- Chemist Fuely: A Sample of Slime... (Felwood)
-  accept 4294                           -- Chemist Fuely: ... and a Batch of Ooze (Un'Goro)
+  accept 4294                           -- Chemist Fuely: collect slime samples from oozes in Un'Goro
   accept 3568                           -- Chemist Cuely: Seeping Corruption (Azshara tide pools)
 
 step Zeppelin to Grom'gol

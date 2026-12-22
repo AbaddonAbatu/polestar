@@ -144,7 +144,7 @@ return {
 	-- Step 23: Eastvale: the work
 	["Eastvale: the work"] = "Восточная Долина: работа",
 	-- {area:91} Tower of Azora · {area:54} Jasperlode Mine
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear · Kobold Geomancers = {npc:476} Kobold Geomancer
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear · Kobold Geomancers = {npc:476} Kobold Geomancer
 	["The murlocs along the river south of the bridge drop the fins; Prowlers and Young Forest Bears roam the woods; the Defias around the Brackwell farm and the {area:91} carry the bandanas; the enchanting supplies lie in their camps north of the tower; the Kobold Geomancers dig at {area:54}; the tools and the river finds lie along the river north of the logging camp."] = "Мурлоки вдоль реки южнее моста роняют плавники; лесные хищники и молодые лесные медведи бродят по лесам; Братство Справедливости вокруг фермы Бреквеллов и {area:91} несёт банданы; зачарованные припасы лежат в их лагерях севернее башни; кобольды-геоманты роют в {area:54}; инструменты и находки у реки лежат вдоль реки севернее лесопилки.",
 
 	-- Step 24: Eastvale: hand in

@@ -264,10 +264,8 @@ return {
 	-- Step 42: Andorhal: Skeletal Fragments
 	-- {quest:5537} Skeletal Fragments
 	["Andorhal: {quest:5537}"] = "",
-	-- {npc:1852} Araj the Summoner · {quest:5537} Skeletal Fragments
-	["Work the southern outer edge of Andorhal along this loop (well south of {npc:1852} and the town-center elites): every skeleton here drops {quest:5537}."] = "",
 	-- {quest:5537} Skeletal Fragments · {npc:1852} Araj the Summoner
-	["{quest:5537}, southern outer edge away from {npc:1852}"] = "",
+	["Hunt skeletons around Andorhal for {quest:5537}.\nCareful: avoid {npc:1852} and the elites in the centre of town."] = "",
 
 	-- Step 43: Chromie: Counting Out Time
 	-- {quest:4972} Counting Out Time
@@ -606,9 +604,7 @@ return {
 
 	-- Step 108: Winterfall Village
 	-- {area:2244} Winterfall Village · {npc:11556} Salfa · {npc:10738} High Chief Winterfall
-	["Clear {area:2244} just east of the yetis for {npc:11556} (55-58), working the western entrance along this loop away from {npc:10738}."] = "",
-	-- {npc:7439} Winterfall Shaman · {npc:10738} High Chief Winterfall
-	["{npc:7439}, western entrance away from {npc:10738}"] = "",
+	["Hunt the furbolgs in {area:2244} east of the yetis for {npc:11556}.\nCareful: watch for {npc:10738}."] = "",
 
 	-- Step 109: Jaron's Wagon: Enraged Wildkin
 	-- {area:2244} Winterfall Village · {object:175586} Jaron's Wagon · {area:2245} Mazthoril · {quest:4863} Enraged Wildkin · {item:12525} Jaron's Supplies
@@ -619,7 +615,7 @@ return {
 	["Mazthoril Owlbeasts: {item:12524}"] = "",
 	-- {area:2245} Mazthoril
 	-- plural, as words: Moontouched Owlbeasts = {npc:7453} Moontouched Owlbeast
-	["Kill Crazed and Moontouched Owlbeasts (56-58) strictly west of {area:2245} along this loop, clear of Hailspite patrolling east of the ruins."] = "",
+	["Hunt Crazed and Moontouched Owlbeasts near {area:2245}.\nCareful: Hailspite patrols east of the ruins."] = "",
 
 	-- Step 111: Ranshalla
 	-- {area:2244} Winterfall Village · {area:2245} Mazthoril · {npc:10300} Ranshalla · {quest:4901} Guardians of the Altar · {area:2250} Owl Wing Thicket
@@ -732,7 +728,7 @@ return {
 	-- Step 132: Toxic Horrors
 	-- {area:1769} Timbermaw Hold · {area:1767} Irontree Woods · {quest:5086} Toxic Horrors
 	-- plural, as words: Toxic Horror Droplets = {item:12822} Toxic Horror Droplet · Ancient Irontree Walkers = {npc:235912} Ancient Irontree Walker
-	["Head south from {area:1769} to the north-eastern edge of {area:1767} for three Toxic Horror Droplets.\nCareful: Ancient Irontree Walkers, level 59 elites, stand among the {quest:5086}: work the Horrors along the north-eastern edge (50.4,22.0 to 50.6,22.4), one at a time, and look for a walker before each pull."] = "",
+	["Head south from {area:1769} to {area:1767} for three Toxic Horror Droplets.\nCareful: Ancient Irontree Walkers (59, elite) stand among the {quest:5086}. Pull one Horror at a time."] = "",
 
 	-- Step 133: Donova Snowden: Winterfall Runners
 	-- {npc:9298} Donova Snowden · {quest:5087} Winterfall Runners

@@ -30,14 +30,14 @@ return {
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
 	["Crimson Whelps"] = "",
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["Work the Crimson Whelps along this northern hill loop away from the elite Dragonmaw patrols to the south and east."] = "",
+	["Hunt Crimson Whelps on the hills.\nCareful: elite Dragonmaw patrols cross the hills to the south and east."] = "",
 
 	-- Step 8: Maddened Rotclaws
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
 	["Maddened Rotclaws"] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage · {area:205} Dun Modr
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
-	["Optional: work the Maddened Rotclaws along this northern ridge beside the whelp area for the {item:280331} that calls {quest:98283} out, staying away from the Dragonmaw elites south and east and the {area:205} elites north. {quest:98283} is elite: grouping up is advised."] = "",
+	["Optional: Maddened Rotclaws drop the {item:280331} that calls {quest:98283} out. Bring a group for {quest:98283}.\nCareful: watch for Dragonmaw elites to the south and east and {area:205} elites to the north."] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage
 	["{item:280331}, for {quest:98283}"] = "{item:280331}, für {quest:98283}",
 
@@ -222,7 +222,7 @@ return {
 
 	-- Step 45: Southshore
 	-- {npc:2705} Brewmeister Bilger · {npc:2366} Barkeep Kelly · {npc:2430} Chef Jessen · {npc:2381} Micha Yance · {quest:98463} Talk of the Town
-	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705} and {npc:2366} stand in the inn, {npc:2430} upstairs; {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "",
+	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705}, {npc:2366} and {npc:2430} are on the ground floor of the inn. {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "Geh vom Schiff über den Steg in die Stadt. Leutnant Farren, {npc:2705}, {npc:2366} und {npc:2430} sind im Erdgeschoss des Gasthauses. {npc:2381} und der Flugmeister stehen am Nordende der Stadt.\nFalls {npc:2366} auf Forever {quest:98463} nicht anbietet, überspringe die Quest.",
 	-- {npc:2228} Lieutenant Farren Orinelle
 	["{npc:2228}, inside"] = "{npc:2228}, drinnen",
 	-- {npc:2705} Brewmeister Bilger · {area:290} Dun Garok
@@ -230,7 +230,7 @@ return {
 	-- {npc:2366} Barkeep Kelly · {area:35} Booty Bay · {zone:1434} Stranglethorn Vale
 	["{npc:2366}, in the inn: for {area:35} (the {zone:1434} guide)"] = "{npc:2366}, im Gasthaus: für {area:35} (der {zone:1434}-Guide)",
 	-- {npc:2430} Chef Jessen
-	["{npc:2430}, upstairs"] = "{npc:2430}, oben",
+	["{npc:2430}, on the ground floor of the inn"] = "{npc:2430}, im Erdgeschoss des Gasthauses",
 
 	-- Step 46: Bartolo Ginsetti
 	-- {npc:2438} Bartolo Ginsetti · {item:3719} Hillman's Cloak · {skill:165} Leatherworking · {item:2997} Bolt of Woolen Cloth · {skill:197} Tailoring
@@ -363,7 +363,6 @@ return {
 	-- ["North along the road to {area:205}. {npc:1071} and {npc:1075} stand together in the dwarves' camp on the east side of the road; the {object:147516} ruins west of it are full of elites."] = "Nach Norden entlang der Straße nach {area:205}. {npc:1071} und {npc:1075} stehen zusammen im Lager der Zwerge an der Ostseite der Straße; die Ruinen von {object:147516} westlich davon sind voller Elites.",
 	-- ["North along the road to {area:205}. {npc:271460} stands in the ruins (use the {item:279996}); the {npc:271481} is held on the west side: lead it out to {npc:1072}."] = "Nach Norden die Straße entlang nach {area:205}. {npc:271460} steht in den Ruinen (benutze {item:279996}); {npc:271481} wird auf der Westseite festgehalten: Führ ihn hinaus zu {npc:1072}.",
 	-- ["North-east to the {area:1038}: the {npc:271373} are held there, and {npc:271338} stands at the gates (use the {item:279996})."] = "Nach Nordosten zu {area:1038}: {npc:271373} werden dort festgehalten, und {npc:271338} steht an den Toren (benutze {item:279996}).",
-	-- ["Off the boat, walk up the pier into town: {npc:2711} and Lieutenant Farren stand by the inn, {npc:2430} upstairs, {npc:2382} east of it; the flight master is at the north end, {npc:2381} and {npc:2438} between her and the inn, Maleb in the town hall at the west side.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "Geh vom Boot aus den Pier hinauf in die Stadt: {npc:2711} und Lieutenant Farren stehen beim Gasthaus, {npc:2430} oben, {npc:2382} östlich davon; der Flugmeister ist am Nordende, {npc:2381} und {npc:2438} zwischen ihr und dem Gasthaus, Maleb im Rathaus an der Westseite.\n{npc:2366} bietet {quest:98463} auf Forever vielleicht nicht an: Falls nicht, überspring sie.",
 	-- ["Pick up everything in town before heading out. Off the boat, {npc:251493} is the first you meet, north-west of the flight master; {npc:2381} and {npc:2438} stand between the flight master and the inn, Farren and {npc:2366} at the inn, Maleb in the town hall."] = "Nimm im Ort alles mit, bevor du aufbrichst. Vom Schiff aus triffst du zuerst {npc:251493}, nordwestlich des Flugmeisters; {npc:2381} und {npc:2438} stehen zwischen Flugmeister und Gasthaus, Farren und {npc:2366} im Gasthaus, Maleb im Rathaus.",
 	-- ["Red whelps fill the hills west of the gates, Maddened Rotclaws the {area:1025}, Razormaws the northern slopes; Neru stands in the north-east (use the {item:279996}).\n{quest:98283} is elite: grouping up is advised."] = "Rote Welpen füllen die Hügel westlich der Tore, Wahnsinnige Faulklauen ({npc:271334}) {area:1025}, Scharfzähne die nördlichen Hänge; Neru steht im Nordosten (benutze {item:279996}).\n{quest:98283} ist Elite: Such dir am besten eine Gruppe.",
 	-- ["Red whelps fill the hills west of the gates, Maddened Rotclaws the {area:1025}, Razormaws the northern slopes; {npc:271458} stands in the north-east (use the {item:279996}).\n{quest:98283} is elite: grouping up is advised."] = "Rote Welpen füllen die Hügel westlich der Tore, Wahnsinnige Faulklauen ({npc:271334}) {area:1025}, Scharfzähne die nördlichen Hänge; {npc:271458} steht im Nordosten (benutze {item:279996}).\n{quest:98283} ist Elite: Eine Gruppe wird empfohlen.",

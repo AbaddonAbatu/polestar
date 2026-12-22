@@ -1111,6 +1111,7 @@
 		"data/route-fixes.json overrides.skip q=78132": "no guide has quest 78132 (0.4.0)",
 		"data/route-fixes.json overrides.skip q=78133": "no guide has quest 78133 (0.4.0)",
 		"data/route-fixes.json overrides.skip q=78134": "no guide has quest 78134 (0.4.0)",
+		"data/route-fixes.json overrides.skip q=95753 Alliance": "no guide has quest 95753 (2026-12-17, #6708: Challenge of the Desert Wolf is Shaman-only and was removed from Alliance 40-50/04-tanaris; the skip keeps a build from taking it back)",
 		"data/route-fixes.json overrides.skip q=98240 Alliance": "no guide has quest 98240 (2026-11-23, #3782: Crimson Crate Delivery left out, Halloran stops offering it once Razormaw Needling is done; the skip keeps a build from taking it back)",
 		"data/route-fixes.json overrides.skip q=98297": "no guide has quest 98297 (0.4.0)",
 		"data/route-fixes.json overrides.skip q=98298": "no guide has quest 98298 (0.4.0)",

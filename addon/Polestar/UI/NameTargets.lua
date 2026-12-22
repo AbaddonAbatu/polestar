@@ -75,7 +75,13 @@ local function createButton(i)
 		local ran = mouse == "LeftButton" and not (IsModifierKeyDown and IsModifierKeyDown())
 		-- The secure macro clears absent or dead targets. Report that result
 		-- before navigation can repaint the row and reuse this button.
-		if ran and UnitExists and not UnitExists("target") then
+		local secret = ns.Compat and ns.Compat.IsSecret
+		local missing = false
+		if ran and UnitExists then
+			local exists = UnitExists("target")
+			missing = not (secret and secret(exists)) and not exists
+		end
+		if missing then
 			local message = string.format(L["%s not found nearby."], self.psName or "")
 			if UIErrorsFrame and UIErrorsFrame.AddMessage then
 				UIErrorsFrame:AddMessage(message, 1, 0.2, 0.2)

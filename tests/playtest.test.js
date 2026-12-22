@@ -10,25 +10,62 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { quiet, polestar } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
-const { needs } = require('./helpers/data');
-const { DATA_DIR } = require('./helpers/dsl');
-const { findLua } = require('../tools/lib/lua');
+const { DATA_DIR, escortData, guideText } = require('./helpers/dsl');
+const { loadData } = require('../tools/lib/dsl/data');
 const cmd = require('../tools/commands/playtest');
 const { playtest, playGuide, buildSimPack, SIMULATE, luaValue, chainDone, dungeonPicker } = require('../tools/lib/playtest');
+const { playChain } = require('../tools/lib/playtest-honest');
 const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
-const { commandPack } = require('../tools/lib/pack/locate');
+const { PACKS, hasLua } = require('./helpers/playtest');
 
-const PACKS = path.join(__dirname, 'fixtures', 'packs');
-const hasLua = (() => {
-	try {
-		return !!findLua();
-	} catch {
-		return false;
+test('release data picks up optional lines only at the corrected position and target (#7097)', () => {
+	const root = tmpdir();
+	const dir = path.join(root, 'data', 'forever');
+	const fixes = path.join(root, 'forever-db', 'corrections');
+	fs.mkdirSync(dir, { recursive: true });
+	fs.mkdirSync(fixes, { recursive: true });
+	const { 92679: blood, 96101: camp } = require('../forever-db/corrections/quests.json');
+	fs.writeFileSync(path.join(fixes, 'quests.json'), JSON.stringify({ 92679: blood, 96101: camp }));
+	const quests = {
+		92679: { objectives: [{ type: 'talk', id: 252800 }, { type: 'talk', id: 252448 }] },
+		96101: { objectives: [{ type: 'event', id: null, text: 'Sit near the campfire (Optional)' }, { type: 'event', id: null, text: 'Gain the Boosted Rest buff' }] },
+	};
+	const flags = () => {
+		fs.writeFileSync(path.join(dir, 'quests.json'), JSON.stringify(quests));
+		const { quests: loaded } = loadData(dir);
+		return [92679, 96101].map((id) => loaded[id].objectives.map((o) => o.optional));
+	};
+	assert.deepEqual(flags(), [[undefined, true], [true, undefined]]);
+	quests[92679].objectives.reverse();
+	quests[96101].objectives.reverse();
+	assert.deepEqual(flags(), [[undefined, undefined], [undefined, undefined]]);
+});
+
+test('a hand-in skips an optional data objective and still checks the next line (#7097)', { skip: !hasLua }, (t) => {
+	const data = escortData();
+	const quest = data.quests[9700];
+	quest.escort = false;
+	quest.objectives[0] = { type: 'talk', id: 196, count: 1, optional: true };
+	const who = { race: 'Human', faction: 'Alliance', cls: 'WARRIOR' };
+	for (const worked of [false, true]) {
+		const text = guideText(['guide forever/test/optional', 'title Optional', 'levels 1-10', 'zone Elwynn Forest',
+			'step Take', '  accept 9700',
+			...(worked ? ['step Hunt', '  kill 6 x3 quest 9700.2'] : []), 'step Return', '  turnin 9700']);
+		const pack = buildSimPack([{ file: 'optional.guide', text }], data);
+		t.after(pack.dispose);
+		assert.ok(!pack.diag.hasErrors(), JSON.stringify(pack.diag.list));
+		const [play] = playGuide(pack, pack.guides[0], who);
+		const missing = playChain(pack.guides, data, who).filter((f) => f.rule === 'R5');
+		if (worked) {
+			assert.ok(play.done, JSON.stringify(play.stuck));
+			assert.deepEqual(missing, []);
+		} else {
+			assert.match(play.stuck.why, /line 2 \(kill 6\),/);
+			assert.equal(missing.length, 1);
+			assert.match(missing[0].reason, /objective 2/);
+		}
 	}
-})();
-const skip = needs('quests.json') || (!hasLua && 'no Lua 5.1');
-
-const lines = (out) => out.split('\n').filter(Boolean);
+});
 
 test('looting a quest item puts it in bags and credits every held quest asking for it', { skip: !hasLua }, () => {
 	const collect = (quest, count) => ({ t: 'collect', item: 8392, itemName: 'Blasted Boar Lung', quest, oi: 1, count, map: 1429, x: 50, y: 50 });
@@ -162,43 +199,6 @@ test('--learn takes profession names separated by commas, and not with --honest'
 	assert.match(honest.out, /--learn plays in the addon: it does not go with --honest/);
 });
 
-test('--learn plays a player who chose the profession: the optional train is taken and the step behind `when skill` is played; without it neither is', { skip }, async () => {
-	const pack = path.join(PACKS, 'skill');
-	const without = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior']));
-	assert.equal(without.result, 0, without.out);
-	assert.deepEqual(lines(without.out).filter((l) => /^(ok|stuck) /.test(l)), ['ok  skill/northshire (Human Warrior)']);
-	const chose = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior', '--learn', 'Herbalism']));
-	assert.equal(chose.result, 1, chose.out);
-	assert.deepEqual(lines(chose.out).filter((l) => /^(ok|stuck) /.test(l)), ['stuck skill/northshire (Human Warrior) at step 3 "Herbs": goal 1 (goto "Go to Nowhere") stays active']);
-	// Another profession's choice leaves Herbalism's train alone.
-	const other = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior', '--learn', 'Mining']));
-	assert.equal(other.result, 0, other.out);
-	const unknown = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior', '--learn', 'Basketweaving']));
-	assert.equal(unknown.result, 1);
-	assert.match(unknown.out, /profession "Basketweaving" is not in the reference data/);
-});
-
-// --level-offset: the simulated player starts a level-1 guide at level 1 + n. The fixture's `when level>=2` step
-// leads nowhere: a character one level ahead plays it and is stuck there; one at the guide's level (or behind it,
-// never below 1) skips it.
-test('--level-offset plays a character n levels ahead: a step behind `when level>=2` in a level-1 guide is visited only one level ahead', { skip }, async () => {
-	const pack = path.join(PACKS, 'ahead');
-	const plain = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior']));
-	assert.equal(plain.result, 0, plain.out);
-	assert.deepEqual(lines(plain.out).filter((l) => /^(ok|stuck) /.test(l)), ['ok  ahead/northshire (Human Warrior)']);
-	const ahead = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior', '--level-offset', '1']));
-	assert.equal(ahead.result, 1, ahead.out);
-	assert.deepEqual(lines(ahead.out).filter((l) => /^(ok|stuck) /.test(l)), ['stuck ahead/northshire (Human Warrior) at step 2 "Ahead": goal 1 (goto "Go to Nowhere") stays active']);
-	const behind = await quiet(() => cmd.run(['--pack', pack, '--class', 'Warrior', '--level-offset', '-3']));
-	assert.equal(behind.result, 0, behind.out);
-	const bad = await quiet(() => cmd.run(['--pack', pack, '--level-offset', '1.5']));
-	assert.equal(bad.result, 2);
-	assert.match(bad.out, /--level-offset takes a whole number/);
-	const honest = await quiet(() => cmd.run(['--honest', '--level-offset', '1']));
-	assert.equal(honest.result, 2);
-	assert.match(honest.out, /--level-offset plays the simulated player: it does not go with --honest/);
-});
-
 test('a skipped quest collect does not block the active collect beside it', { skip: !hasLua }, async (t) => {
 	const guide = { id: 'test/collects', pack: 'test', title: 'Two errands', minLevel: 1, maxLevel: 5, steps: [
 		{ goals: [{ t: 'accept', quest: 1, title: 'The Sceptre' }] },
@@ -214,133 +214,6 @@ test('a skipped quest collect does not block the active collect beside it', { sk
 			assert.equal(paid, true);
 		});
 	}
-});
-
-test('the CLI opens and reports a class start prerequisite unless strict start gates are requested', { skip }, async () => {
-	const args = ['--filter', 'forever/class/shaman/call-of-earth-alliance', '--class', 'Shaman'];
-	const plain = await quiet(() => cmd.run(args));
-	assert.equal(plain.result, 0, plain.out);
-	assert.match(plain.out, /start gate opened: quest 179 \(Dwarven Outfitters\) completed outside the guide/);
-	const strict = await quiet(() => cmd.run([...args, '--strict-start-gates']));
-	assert.equal(strict.result, 1, strict.out);
-	assert.match(strict.out, /stuck .* at step 1 "Archaic Rune"/);
-	assert.doesNotMatch(strict.out, /start gate opened/);
-});
-
-test('a stuck step is reported with guide, step, title and class; exit 1', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run(['--pack', path.join(PACKS, 'stuck')]));
-	assert.equal(result, 1);
-	const stuck = lines(out).filter((l) => l.startsWith('stuck '));
-	assert.deepEqual(stuck, ['stuck stuck/northshire (Human Warrior) at step 2 "Never finished": goal 1 (goto "Go to Nowhere") stays active']);
-	assert.match(out, /playtest failed: 1 guide, 1 play: 1 stuck/);
-});
-
-// The simulated player used to finish a quest at its hand-in, so a guide with no goal for an escort (Kerlonian's,
-// 5321, 2026-11-16) played clean while players were sent to the hand-in with the escort undone. The game takes no
-// hand-in with a line open: a kill, talk, object or event line no goal works holds the play there. An escort is the
-// player's choice (#3439) and the default play skips it with the group quests, so this plays one who does it.
-test('a hand-in whose quest has a line no goal works is stuck there; with the goal it plays through', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run(['--pack', path.join(PACKS, 'handin'), '--class', 'Warrior', '--group', 'do']));
-	assert.equal(result, 1, out);
-	const stuck = lines(out).filter((l) => l.startsWith('stuck '));
-	assert.equal(stuck.length, 1, out);
-	assert.match(stuck[0], /^stuck handin\/bare \(Night Elf Warrior\) at step 2 "Maestra's Post": the game takes no hand-in of quest 5321: line \d \(event\), which no goal of the guide works, is not done$/);
-	assert.ok(lines(out).includes('ok  handin/worked (Night Elf Warrior)'), out);
-});
-
-test('a guide that plays through, handing over to one of ours, prints ok with race and class for each class it branches on that the race can be, plus one it never names; exit 0', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run(['--filter', 'northshire', '--pack', path.join(PACKS, 'plays')]));
-	assert.equal(result, 0, out);
-	// Its Shaman and Druid step is not played: no Human is either.
-	assert.deepEqual(lines(out).filter((l) => l.startsWith('ok ')), ['ok  plays/northshire (Human Warrior)', 'ok  plays/northshire (Human Paladin)']);
-	assert.match(out, /playtest ok: 1 guide, 2 plays: 0 stuck, 0 failed/);
-});
-
-test('a hand-over to one of ours that does not land is stuck at the hand-over; exit 1', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run(['--pack', path.join(PACKS, 'plays')]));
-	assert.equal(result, 1, out);
-	assert.deepEqual(lines(out).filter((l) => l.startsWith('stuck ')), [
-		'stuck plays/done-on-arrival (Human Warrior) at hand-over to forever/alliance/human/01-elwynn-forest: Polestar did not open it (plays/done-on-arrival stayed open)',
-	]);
-	assert.match(out, /playtest failed: 2 guides, 3 plays: 1 stuck, 0 failed/);
-});
-
-test('a hand-over in the middle of the last act stops the simulator on the pack guide and lands on ours', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run(['--filter', 'northshire', path.join(PACKS, 'handover')]));
-	assert.equal(result, 0, out);
-	assert.deepEqual(lines(out), ['ok  handover/northshire (Human Warrior)', 'playtest ok: 1 guide, 1 play: 0 stuck, 0 failed']);
-});
-
-test('a hand-over must land on a guide the character can follow: a Human handed to the Dwarf guide is stuck', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run(['--pack', path.join(PACKS, 'misfit')]));
-	assert.equal(result, 1, out);
-	assert.deepEqual(lines(out).filter((l) => /^(ok|stuck) /.test(l)), [
-		'stuck misfit/northshire (Human Warrior) at hand-over to forever/alliance/dwarf/01-dun-morogh: no Human can follow it',
-		'ok  misfit/northshire (Dwarf Warrior)',
-	]);
-});
-
-// The recommendation ranks the options by the travel time to each guide's start. The fixture ends in Brill: The
-// Barrens across the sea, Silverpine Forest a ride south, whose start for an Undead is its first goal for them, not
-// the Orgrimmar flight master of its Orc, Troll and Tauren steps (#3344).
-test('a route choice lands on whichever option the engine recommends, not only the first', { skip }, async () => {
-	const pack = commandPack({ pack: path.join(PACKS, 'handover') });
-	const { results } = await playtest({ dir: pack.dir, manifest: pack.manifest, filter: 'route-choice', contextDir: pack.contextDir, contextDataDir: pack.contextDataDir });
-	assert.equal(results.length, 1);
-	assert.equal(results[0].ok, true, JSON.stringify(results[0]));
-	assert.equal(results[0].landed, 'forever/horde/03-silverpine-forest', 'the recommended option here is the second one, a ride away');
-});
-
-// #3344: a guide starts at its first goal for the character (`only`): Silverpine's is the Orgrimmar flight master for
-// an Orc, not for an Undead, in the engine (Guides.Start, the route choice's travel times) and where a play sets the
-// character down. And a play prices a journey over the sea (Brill to the Barrens' start) with the travel planner,
-// not as the flat hour it fell back to while the planner refused walks on the stub's client build.
-test('a guide starts at its first goal for the character, and a play prices a journey over the sea', { skip }, () => {
-	const pack = buildSimPack(['forever/horde/03-silverpine-forest.guide', 'forever/horde/02-the-barrens.guide']);
-	try {
-		const g = pack.guides.find((x) => x.id === 'forever/horde/03-silverpine-forest');
-		const script = `
-			local P = Polestar
-			local G = P.Guides
-			local here = P.PlayerPoint()
-			local sp, bar = G.Get("forever/horde/03-silverpine-forest"), G.Get("forever/horde/02-the-barrens")
-			local undead, orc = G.Start(sp), G.Start(sp, { race = "Orc", class = "WARRIOR", faction = "Horde" })
-			w.moveTo(1420, 61, 52)
-			emit({ undead = undead.map, orc = orc.map, set = here and here.map or false, cost = P.TravelCost(P.PlayerPoint(), G.Start(bar)) or false })`;
-		const [out] = playGuide(pack, g, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR', script: `local w = stub.world\n${script}` });
-		assert.equal(out.orc, 1454, 'an Orc starts at the Orgrimmar flight master');
-		assert.notEqual(out.undead, 1454, 'an Undead does not');
-		assert.equal(out.set, out.undead, 'the play sets the Undead down at their own start');
-		assert.equal(typeof out.cost, 'number');
-		assert.ok(out.cost > 0 && out.cost < 3600, `a priced journey: ${out.cost}`);
-	} finally {
-		pack.dispose();
-	}
-});
-
-test('a `next` option whose `when` does not hold is no hand-over: the engine goes on to one offered, or the guide ends there', { skip }, async () => {
-	const pack = commandPack({ pack: path.join(PACKS, 'handover') });
-	const play = async (filter) => (await playtest({ dir: pack.dir, manifest: pack.manifest, filter, contextDir: pack.contextDir, contextDataDir: pack.contextDataDir })).results;
-	const [one] = await play('conditional');
-	assert.equal(one.ok, true, JSON.stringify(one));
-	assert.equal(one.landed, 'forever/horde/02-the-barrens', 'Silverpine, recommended otherwise, is not offered below level 40');
-	const [ends] = await play('ends');
-	assert.equal(ends.ok, true, JSON.stringify(ends));
-	assert.equal(ends.landed, 'handover/ends');
-});
-
-test('--class plays only that class; a filter matching nothing exits 1; a class no race can be plays nothing, exit 1', { skip }, async () => {
-	const one = await quiet(() => cmd.run(['--filter', 'northshire', '--pack', path.join(PACKS, 'plays'), '--class', 'mage']));
-	assert.equal(one.result, 0, one.out);
-	assert.deepEqual(lines(one.out).filter((l) => l.startsWith('ok ')), ['ok  plays/northshire (Human Mage)']);
-	const none = await quiet(() => cmd.run(['--pack', path.join(PACKS, 'plays'), '--filter', 'nothing-here']));
-	assert.equal(none.result, 1);
-	assert.match(none.out, /no guide matches "nothing-here"/);
-	const shaman = await quiet(() => cmd.run(['--filter', 'northshire', '--pack', path.join(PACKS, 'plays'), '--class', 'shaman']));
-	assert.equal(shaman.result, 1, shaman.out);
-	assert.match(shaman.out, /playtest failed: nothing played: 1 guide, but no race can play a Shaman/);
-	const bad = await quiet(() => cmd.run(['--class', 'Monk']));
-	assert.equal(bad.result, 2);
 });
 
 // Honest mode needs no Lua or private reference data. Leave out the kill to
@@ -442,33 +315,34 @@ test('the pack folder is the one argument; two folders, or a folder and --pack, 
 	assert.match(none.out, /no pack\.json in /);
 });
 
-test('a class no persona\'s race can be is played as the first race of the guide\'s side that can be it: an `only Druid` step in a Horde guide and a `class Druid` guide play as Tauren; `class Shaman, Druid` plays each', { skip }, async () => {
-	const { result, out } = await quiet(() => cmd.run([path.join(PACKS, 'classes')]));
-	assert.equal(result, 0, out);
-	const ok = lines(out).filter((l) => l.startsWith('ok '));
-	assert.ok(ok.includes('ok  classes/mulgore (Tauren Druid)'), out);
-	assert.ok(ok.includes('ok  classes/mulgore (Orc Warrior)'), out);
-	assert.ok(ok.includes('ok  classes/druid (Tauren Druid)'), out);
-	assert.deepEqual(ok.filter((l) => l.includes('classes/totems')), ['ok  classes/totems (Orc Shaman)', 'ok  classes/totems (Tauren Shaman)', 'ok  classes/totems (Tauren Druid)']);
-});
+test('inside-dungeon turn-ins after enter need no outdoor coordinates, while unlocated goals elsewhere still fail', { skip: !hasLua }, () => {
+	const dungeon = { k: 'dungeon', name: 'Shadowfang Keep', map: 33 };
+	const enter = { t: 'enter', location: dungeon.name, map: 1421, x: 44.8, y: 67.8 };
+	const turnin = { t: 'turnin', quest: 1098, title: 'Deathstalkers in Shadowfang' };
+	const dungeonGuide = { id: 'test/sfk', pack: 'test', title: 'SFK', minLevel: 20, maxLevel: 25, steps: [
+		{ when: [dungeon], goals: [enter, turnin] },
+	] };
+	const dungeonPack = {
+		maps: 'w.addMap(1421, { c=0, left=100, right=0, top=100, bottom=0 })',
+		loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(dungeonGuide)}))`,
+	};
+	const [ok] = playGuide(dungeonPack, dungeonGuide, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR', dungeonMaps: [33] });
+	assert.deepEqual(Object.values(ok.missing), [], 'dungeon turn-in after enter needs no outdoor map coordinates');
 
-test('a `buff` goal, a `buff … off` goal and a `rep` goal with points play through: the player gains and loses the aura and earns the points', { skip }, async () => {
-	const pack = commandPack({ pack: path.join(PACKS, 'blessed') });
-	const { results } = await playtest({ dir: pack.dir, manifest: pack.manifest, classes: ['WARRIOR'], contextDir: pack.contextDir, contextDataDir: pack.contextDataDir });
-	assert.ok(results.length > 0);
-	for (const r of results) assert.equal(r.ok, true, JSON.stringify(r));
-});
-
-test('a `deposit` goal, with and without a count, and an `equip` goal on and off play through: the player banks the item and wears the other', { skip }, async () => {
-	const pack = commandPack({ pack: path.join(PACKS, 'banked') });
-	const { results } = await playtest({ dir: pack.dir, manifest: pack.manifest, classes: ['WARRIOR'], contextDir: pack.contextDir, contextDataDir: pack.contextDataDir });
-	assert.ok(results.length > 0);
-	for (const r of results) assert.equal(r.ok, true, JSON.stringify(r));
-});
-
-test('level goals inside a level play through: the player gets that share of the level\'s XP', { skip }, async () => {
-	const pack = commandPack({ pack: path.join(PACKS, 'halflevel') });
-	const { results } = await playtest({ dir: pack.dir, manifest: pack.manifest, classes: ['WARRIOR'], contextDir: pack.contextDir, contextDataDir: pack.contextDataDir });
-	assert.ok(results.length > 0);
-	for (const r of results) assert.equal(r.ok, true, JSON.stringify(r));
+	const bareGuide = { id: 'test/bare-loc', pack: 'test', title: 'Bare', minLevel: 1, maxLevel: 10, steps: [
+		{ goals: [turnin] },
+		{ goals: [enter, turnin] },
+		{ when: [dungeon], goals: [turnin, enter] },
+		{ when: [dungeon], goals: [turnin] },
+		{ when: [dungeon], goals: [{ t: 'enter', location: dungeon.name }, turnin] },
+		{ when: [{ ...dungeon, neg: true }], goals: [enter, turnin] },
+		{ when: [dungeon], goals: [{ ...enter, location: 'Silverpine Forest' }, turnin] },
+	] };
+	const barePack = {
+		maps: dungeonPack.maps,
+		loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(bareGuide)}))`,
+	};
+	const [miss] = playGuide(barePack, bareGuide, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR' });
+	assert.deepEqual(miss.missing, bareGuide.steps.map(({ goals }, i) =>
+		`step ${i + 1} goal ${goals.indexOf(turnin) + 1}: turnin ${turnin.title}`));
 });

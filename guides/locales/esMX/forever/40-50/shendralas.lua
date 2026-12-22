@@ -148,18 +148,16 @@ return {
 
 	-- Step 23: Prowlers: Partially Digested Collar
 	-- {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["Prowlers: {item:259461}"] = "",
 	-- {area:16678} Evenshade's Overlook · {npc:255385} Liranne · {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler · Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
-	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills. Keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
+	-- plural, as words: Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
+	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills.\nCareful: keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
 	-- {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["{item:259461}, from Prowlers"] = "",
 
 	-- Step 24: Liranne
-	-- {npc:255385} Liranne · {npc:255207} Prowler
-	["{npc:255385}, north of the temple, knows whose collar the {npc:255207} carried."] = "",
+	-- {npc:255385} Liranne
+	["{npc:255385}, north of the temple, knows whose collar the Prowler carried."] = "",
 
 	-- Step 25: The temple: Magister Kirandis
 	-- {npc:254656} Magister Kirandis
@@ -185,7 +183,8 @@ return {
 	["{npc:255486}, inside the temple, has a task for you now that you have met {npc:254656}: the heart of a {npc:252711} (42-43, not elite), a short ride back up the road north."] = "{npc:255486}, dentro del templo, tiene una tarea para ti ahora que conociste a {npc:254656}: el corazón de un {npc:252711} (42-43, no élite), a poca distancia de vuelta por el camino al norte.",
 
 	-- Step 30: A Heart of Crystal
-	["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "La cara oeste del pilón del oeste, donde se reparó, es el lado tranquilo. Las patrullas élite pasan por el camino, y los Protectors están en grupos alrededor del lado este.",
+	-- was: ["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "La cara oeste del pilón del oeste, donde se reparó, es el lado tranquilo. Las patrullas élite pasan por el camino, y los Protectors están en grupos alrededor del lado este."
+	["The west face of the western pylon, where it was repaired, is the quiet side.\nCareful: elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "",
 
 	-- Step 32: Mana Mania
 	-- {item:286648} Depleted Crystal Heart · {npc:264149} Unstable Mana Rift · {npc:276401} Nascent Pylon Protector
@@ -214,6 +213,7 @@ return {
 	-- ["Take the {item:286647} to an {npc:264149} on the road north of the temple and throw it into the rift. The {npc:276401} is elite: grouping up is advised."] = "Lleva el {item:286647} a una {npc:264149} en el camino al norte del templo y tíralo dentro de la grieta. El {npc:276401} es élite: se recomienda ir en grupo.",
 	-- ["The Unstable Mana Rifts are the floating sparks along the road north, and with the {item:255662} in the bags they give Coalesced Mana Crystals. Each pylon takes four, and the repair uses them up."] = "Los Unstable Mana Rifts son las chispas flotantes a lo largo del camino al norte, y con el {item:255662} en las bolsas dan cristales de maná fusionados. Cada pilón lleva cuatro, y la reparación los consume.",
 	-- ["The nearest Decrepit Pylon Protectors stand by the road north, from the middle of the zone up to the western pylon, and around {npc:253471}'s overlook: one of them carries the heart Biraxas wants."] = "Los protectores de pilar decrépitos más cercanos están junto al camino del norte, desde el centro de la zona hasta el pilar del oeste, y alrededor del mirador de {npc:253471}: uno de ellos lleva el corazón que quiere Biraxas.",
+	-- ["The west face of the western pylon, where it was repaired, is the quiet side. Elite patrols pass on the road, and the Protectors stand in groups around the east side."] = "La cara oeste del pilón del oeste, donde se reparó, es el lado tranquilo. Las patrullas élite pasan por el camino, y los Protectors están en grupos alrededor del lado este.",
 	-- ["The western repair used up the crystals, and the {item:271882} needs four more Coalesced Mana Crystals for the next repair."] = "La reparación del oeste consumió los cristales, y el {item:271882} necesita cuatro cristales de maná fusionados más para la siguiente reparación.",
 	-- ["The western repair used up your crystals: on the way east, use the {item:255662} on the Unstable Mana Rifts again for four more Coalesced Mana Crystals."] = "La reparación del oeste consumió tus cristales: de camino al este, vuelve a usar el {item:255662} en los Unstable Mana Rifts para conseguir cuatro cristales de maná fusionados más.",
 	-- ["The {item:255656} lies at the western edge of the village; Magram Guardians (levels 39-41) watch over it."] = "El {item:255656} está en el extremo oeste de la aldea; lo vigilan Guardianes Magram (niveles 39-41).",

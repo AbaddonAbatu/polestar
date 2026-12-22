@@ -34,7 +34,7 @@ next forever/horde/30-40/05-arathi-highlands
 # to the Crossroads (Regthar Deathgate 1361 -> 1362) -> fly to Gadgetzan -> Southern Shimmering
 # Flats (1175.2/3, 1147, 1148) & Mirage Raceway (1112 -> 1114) -> Gadgetzan -> fly to Camp Taurajo
 # -> the Shady Rest Inn -> Brackenwall Village (flight path) -> Mirefin murlocs -> Swamplight Manor
-# -> Darkfang and Darkmist spiders (outer southern slope 34.4,25.6, clear of Darkmist Widow) and
+# -> Darkfang and Darkmist spiders and
 # Infiltrators -> Brackenwall (1202, 1276) -> Witch Hill (Stinky's Escape 1270) -> Reethe ->
 # Swamplight Manor -> Theramore Docks (1202, outer east pilings 71.8,51.2) -> Brackenwall -> fly
 # straight to Shadowprey Village -> bind Shadowprey (Taiga, Drulzegar, Aka'rai) -> northern loop:
@@ -182,10 +182,8 @@ step Brackenwall Village
 # ---------------------------------------------------------------- Witch Hill and Mirefin
 
 step Mirefin murlocs
-  tip Head north-east past Witch Hill to the southern coast (56.2,20.8 to 57.0,21.2): work the Mirefin Puddlejumpers (35-36) along the southern shore, clear of the higher Mirefin Warriors (37-38) and Burgle Eye further north.
-  loop
-  goto 56.2,20.8 map 1445 r 30
-  goto 57.0,21.2 map 1445 r 30
+  tip Hunt Mirefin Puddlejumpers along the shore past Witch Hill.
+  tip Careful: watch for Burgle Eye and the higher-level Mirefin Warriors.
   collect 5847 quest 1177.1 npc 4358
 
 step Swamp Eye Jarl
@@ -225,10 +223,8 @@ step Brackenwall Village
 
 step Darkmist Spiders
   zone Dustwallow Marsh
-  tip Just north-west of Brackenwall, work the Darkmist Spiders (35-36) on the outer south-east slope outside the cavern, staying strictly on the southern slope away from Darkmist Widow (40, rare) and the deeper Silkspinners (37-39).
-  loop
-  goto 34.4,25.6 map 1445 r 30
-  goto 34.0,26.8 map 1445 r 30
+  tip Hunt Darkmist Spiders north-west of Brackenwall.
+  tip Careful: watch for Darkmist Widow (40, rare) and the higher-level Silkspinners near the cavern.
   collect 5884 quest 1206.1 npc 4376
 
 step Questioning Reethe
@@ -410,7 +406,7 @@ step Kodo Graveyard: Kodo Roundup
   zone Desolace
   tip Tame an Aged, Dying or Ancient Kodo along the graveyard's northern edge (away from the level 35-37 Carrion Horrors further south) with Smeed's Kodo Kombobulator and walk the tamed kodo back to Smeed. At his camp, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time. Careful: leave the kodo skulls on the ground alone: opening one raises a Kodo Apparition (37-38) that hits hard.
   use 13892 quest 5561.1 @50.0,54.0 map 1443 "Kodo Kombobulator" -- on an Aged, Dying or Ancient Kodo at the graveyard's northern edge; don't kill it
-  talk 4700 quest 5561.1 @60.6,61.6   -- the tamed kodo, at Smeed's camp: talk to it, five times
+  talk 4700 quest 5561.1 @60.6,61.6   -- talk to each tamed kodo at Smeed's camp (5 kodos, one at a time)
 
 step Scrabblescrew's Camp
   when complete 5561

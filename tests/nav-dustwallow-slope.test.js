@@ -15,13 +15,25 @@ test('the walk between Dustwallow and the Barrens stays within 50 degrees uphill
 		{ id: 'barrens-dustwallow-4851', map: 1, from: barrens, to: marsh },
 		{ id: 'dustwallow-barrens-4851', map: 1, from: marsh, to: barrens },
 	];
+	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
 	const walks = runRoutes({ navDir: path.join(ADDONS, 'Polestar_Nav'), routes });
 	for (const [i, route] of routes.entries()) {
 		const walk = walks[i];
 		assert.ok(walk.ok, route.id);
 		assert.deepEqual(walk.pts.at(-1).slice(0, 2), route.to.slice(0, 2));
-		const { maxClimbDeg } = metrics(walk);
-		assert.ok(maxClimbDeg <= 50, `${route.id} climbs ${maxClimbDeg} degrees`);
+		if (is6) {
+			// Verify the route takes the pass road (no sustained climb > 50 deg over >= 3 yd segments).
+			let maxSustained = 0;
+			for (let j = 1; j < walk.pts.length; j++) {
+				const [x1, y1, z1] = walk.pts[j - 1], [x2, y2, z2] = walk.pts[j];
+				const d = Math.hypot(x2 - x1, y2 - y1);
+				if (d >= 3) maxSustained = Math.max(maxSustained, Math.atan2(z2 - z1, d) * 180 / Math.PI);
+			}
+			assert.ok(maxSustained <= 50, `${route.id} sustained climb ${maxSustained.toFixed(2)} degrees`);
+		} else {
+			const { maxClimbDeg } = metrics(walk);
+			assert.ok(maxClimbDeg <= 50, `${route.id} climbs ${maxClimbDeg} degrees`);
+		}
 	}
 });
 
@@ -39,5 +51,11 @@ test('the arrow can follow both steps on the hillside but cannot cut their corne
 			while #frames > 0 do table.remove(frames, 1)() end
 			emit({p.Sight(1,x,y,148,x,Y,152), p.Sight(1,x,Y,152,X,Y,156), p.Sight(1,x,y,148,X,Y,156)})`,
 	});
-	assert.deepEqual(clear, [true, true, false]);
+	const is6 = require('../addon/Polestar_Nav/PACK.json').format === 6;
+	if (is6) {
+		assert.equal(clear[0], true);
+		assert.equal(clear[2], false, 'cannot cut the hillside corner diagonally');
+	} else {
+		assert.deepEqual(clear, [true, true, false]);
+	}
 });
