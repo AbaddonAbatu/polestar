@@ -126,15 +126,20 @@ on it carry over to the steps it kept, as for any guide that changed.
 
 `Polestar.API.GetProgressSnapshot()` returns a fresh copy of the active
 tab's progress from the engine's last settled evaluation. It works with the
-guide window closed and without the navigation UI. The first read of a
-settled evaluation prepares the snapshot. Further reads reuse that snapshot
-and each caller receives its own copy. The quest and character events that
+guide window closed, in Lite mode and with community packs. In Free mode
+the snapshot follows the current plan. A new plan can replace steps while
+keeping the same guide ID, so read again after a guide change.
+
+The first read after an evaluation prepares the snapshot. Further reads
+reuse it and each caller receives its own copy. Quest and character events that
 schedule an evaluation invalidate access while it is pending. A newly
 settled evaluation replaces the cache, including after a guide or tab
 change, browsing another step, or changing the character's context.
 Call outside event handlers and defer a read prompted by a game event until
 the other handlers have run. A read neither schedules nor runs a guide
-evaluation.
+evaluation. Reading a snapshot does not change saved progress, move the
+arrow, open a tab, start a timer or fire a message. Callers may change any
+part of their copy, including nested goal counts and locations.
 
 | Field | Meaning |
 | --- | --- |
@@ -147,7 +152,8 @@ evaluation.
 
 When `upcomingComplete` is false, `upcomingStop` is `scan_limit` if the
 32-position scan ended first, `budget` if the work allowance ran out, or
-`unavailable` if a candidate could not be evaluated without side effects.
+`unavailable` if a candidate could not be evaluated safely, for example
+when it would need to start a cooldown watch or build a quest index.
 A work unit covers a step, goal, predicate or quest check, or an iteration
 of a traversal needed by those checks. The live step and the upcoming scan
 each have 256 units and a cooperative 1.5 ms elapsed-time limit when the
@@ -167,7 +173,8 @@ engine's view of the guide. Use the quest state API below for game facts.
 Where present, `text` is a guide-provided label, `questID` and `npcID`
 identify the goal's quest and NPC, and `location = { uiMapID, x, y }`
 is the written point mapped to Forever coordinates (0–1 fractions).
-Missing optional fields are omitted. False and zero are returned as values. Display a verb and ID if the guide provides no label.
+Missing optional fields are omitted. False and zero are returned as values.
+Display a verb and ID if the guide provides no label.
 
 ```lua
 local api = Polestar and Polestar.API

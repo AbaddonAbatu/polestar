@@ -134,6 +134,7 @@ local player -- Compat.GetPlayerInfo() of the last evaluation
 local levelSeen = 0 -- PLAYER_LEVEL_UP payload; UnitLevel can lag the event
 local turnedIn = {} -- QUEST_TURNED_IN this session; the completed flag can lag
 local openNpc, openKind -- NPC and kind ("talk"/"train"/"vendor") of the open NPC frame
+local lastEval = -math.huge
 local generation = 0 -- evaluations (and active-tab announcements) so far
 local logReady = false -- QUEST_LOG_UPDATE seen this session: the quest log can be read
 
@@ -305,12 +306,14 @@ end
 local function missingPre(goal)
 	if type(goal.preAll) == "table" then
 		for _, q in ipairs(goal.preAll) do
+			if Own.readingProgress then Own.spendProgressWork() end
 			if not questDone(q) then return q end
 		end
 	end
 	if type(goal.pre) == "table" and #goal.pre > 0 then
 		local met = false
 		for _, q in ipairs(goal.pre) do
+			if Own.readingProgress then Own.spendProgressWork() end
 			if questDone(q) then
 				met = true
 				break
@@ -321,6 +324,7 @@ local function missingPre(goal)
 	if type(goal.crumbs) == "table" then
 		local C = Compat()
 		for _, q in ipairs(goal.crumbs) do
+			if Own.readingProgress then Own.spendProgressWork() end
 			if C.IsOnQuest(q) then return q end
 		end
 	end
@@ -576,6 +580,7 @@ Own.escortsCache = setmetatable({}, { __mode = "k" })
 local function escortsOf(steps)
 	local escorts = Own.escortsCache[steps]
 	if escorts then return escorts end
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	escorts = {}
 	for _, step in ipairs(steps) do
 		for _, goal in ipairs(step.goals) do
@@ -594,14 +599,13 @@ end
 local function layoutOf(g)
 	local l = Own.layoutCache[g.steps]
 	if l then return l end
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	l = { stepOf = {}, accepts = {}, turnins = {}, abandons = {}, drops = {}, starters = {}, tools = {}, at = {}, needs = {} }
 	local firstCollect = {}
 	-- Item -> the one quest goal that uses it, false when several quests do.
 	local usedIn, untied = {}, {}
 	for s, step in ipairs(g.steps) do
-		if Own.readingProgress then Own.spendProgressWork() end
 		for gi, goal in ipairs(step.goals) do
-			if Own.readingProgress then Own.spendProgressWork() end
 			l.stepOf[goal] = s
 			local by = goal.quest and (goal.t == "accept" and l.accepts or goal.t == "turnin" and l.turnins or goal.t == "abandon" and l.abandons)
 			if by then
@@ -616,7 +620,6 @@ local function layoutOf(g)
 			if goal.t == "accept" and goal.quest then
 				local pre, all = type(goal.pre) == "table" and goal.pre or NONE, type(goal.preAll) == "table" and goal.preAll or NONE
 				for i = #pre == 1 and 0 or 1, #all do
-					if Own.readingProgress then Own.spendProgressWork() end
 					local p = i == 0 and pre[1] or all[i]
 					local list = l.needs[p]
 					if not list then
@@ -654,7 +657,6 @@ local function layoutOf(g)
 			if goal.t == "collect" and not goal.quest and goal.item then untied[#untied + 1] = goal end
 			if goal.t == "collect" and not goal.quest and goal.item and (goal.count or 1) == 1 then
 				for j = gi + 1, #step.goals do
-					if Own.readingProgress then Own.spendProgressWork() end
 					local a = step.goals[j]
 					if a.item == goal.item then
 						if a.t == "accept" and a.quest and not a.npc and not a.object then l.starters[goal] = a end
@@ -721,7 +723,7 @@ function Own.usedBy(goal)
 			end
 		end
 	end
-	Own.usedFor[goal] = hit
+	if not Own.readingProgress then Own.usedFor[goal] = hit end
 	return hit or nil
 end
 
@@ -777,9 +779,9 @@ function Own.boughtFor(goal)
 	if hit ~= nil then return hit or nil end
 	local Q, l = ns.QuestDB, layoutOf(guide)
 	if not (l.stepOf[goal] and Q and Q.IsLoaded() and Q.Asks) then return nil end
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	hit = false
 	for q, list in pairs(l.accepts) do
-		if Own.readingProgress then Own.spendProgressWork() end
 		if Q.Asks(q, goal.item) then
 			hit = hit or {}
 			for _, a in ipairs(list) do hit[#hit + 1] = a.goal end
@@ -1234,7 +1236,7 @@ end
 -- the end of the file weighs it again from now on).
 function Own.readsXP()
 	local reads = Compat().reads
-	if reads then reads.xp = true end
+	if reads and not Own.readingProgress then reads.xp = true end
 end
 
 -- Whether the character has reached `level`, and with `frac` (0-1) that
@@ -1282,7 +1284,7 @@ end
 -- (Own.upgradeAsked): once a guide has asked for it, every bag change and
 -- every new verdict (GEAR_UPDATED) is weighed.
 function Own.isUpgrade(item)
-	Own.upgradeAsked = true
+	if not Own.readingProgress then Own.upgradeAsked = true end
 	local G, link = ns.Gear, "item:" .. item
 	if not (G and G.IsEnabled and G.IsEnabled()) then return true end
 	if Own.readingProgress then error(Own.progressUnreadable, 0) end
@@ -1370,14 +1372,18 @@ function Own.groupAskedLater(step, q)
 	if not steps then return false end
 	local s
 	for i = 1, #steps do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if steps[i] == step then s = i break end
 	end
 	if not s or not Own.goalsDone(s) then return false end
 	for t = s + 1, #steps do
+		if Own.readingProgress then Own.spendProgressWork() end
 		for _, goal in ipairs(steps[t].goals) do
+			if Own.readingProgress then Own.spendProgressWork() end
 			if goal.quest == q then
 				local asks = false
 				for _, p in ipairs(steps[t].when or NONE) do
+					if Own.readingProgress then Own.spendProgressWork() end
 					if p.k == "group" and p.q == q and not p.neg then asks = true break end
 				end
 				if not asks then return false end
@@ -1402,6 +1408,7 @@ function Own.groupOpen(step, q)
 	if C.IsOnQuest(q) then return not C.IsQuestReadyForTurnIn(q) end
 	local takes = false
 	for _, goal in ipairs(step.goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if goal.t == "accept" and goal.quest == q then
 			takes = true
 			local lvl = tonumber(goal.minLevel)
@@ -1414,6 +1421,7 @@ function Own.groupOpen(step, q)
 		local accs = layoutOf(guide).accepts[q]
 		if accs and #accs > 0 then
 			for _, entry in ipairs(accs) do
+				if Own.readingProgress then Own.spendProgressWork() end
 				local g = entry.goal
 				local lvl = tonumber(g.minLevel)
 				if goalApplies(g) and greyNeed(g) ~= false and not unavailableFor(g) and not (lvl and (player.level or 1) < lvl) and not missingPre(g) then
@@ -1497,14 +1505,17 @@ end
 
 function Own.dungeonOpenNow(step)
 	for _, p in ipairs(step.when or NONE) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if p.k ~= "dungeon" and not Own.predicateHolds(p) then return false end
 	end
 	local C = Compat()
 	for _, goal in ipairs(step.goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if goal.t == "accept" and goal.quest then
 			local q, lvl, pre = goal.quest, tonumber(goal.minLevel), missingPre(goal)
 			if pre then
 				for _, t in ipairs(step.goals) do
+					if Own.readingProgress then Own.spendProgressWork() end
 					if t.t == "turnin" and t.quest == pre and C.IsQuestReadyForTurnIn(pre) then
 						pre = nil
 						break
@@ -1518,6 +1529,7 @@ function Own.dungeonOpenNow(step)
 		end
 	end
 	for _, goal in ipairs(step.goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if goal.t == "accept" and goal.quest then return false end
 	end
 	return true
@@ -1529,6 +1541,7 @@ end
 -- solo route, as for Skip.
 function Own.dungeonAsks(step)
 	for _, goal in ipairs(step.goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if goal.t == "accept" or goal.t == "enter" then return true end
 	end
 	return false
@@ -1802,7 +1815,7 @@ function Own.stepNumber(step)
 			if Own.readingProgress then Own.spendProgressWork() end
 			map[st] = s
 		end
-		Own.stepNumbers[guide.steps] = map
+		if not Own.readingProgress then Own.stepNumbers[guide.steps] = map end
 	end
 	return map[step]
 end
@@ -1985,7 +1998,10 @@ end
 -- Discovered flight paths, CharState().flags.fp; recreated if lost.
 local function fpTable()
 	local flags = ns.CharState().flags
-	if type(flags.fp) ~= "table" then flags.fp = {} end
+	if type(flags.fp) ~= "table" then
+		if Own.readingProgress then return NONE end
+		flags.fp = {}
+	end
 	return flags.fp
 end
 
@@ -2002,9 +2018,7 @@ function Own.fpKnown(goal)
 	end
 	local want = (goal.location or goal.name):lower()
 	local words = want .. " "
-	local paths = ns.CharState().flags.fp
-	if not Own.readingProgress then paths = fpTable() end
-	for name in pairs(type(paths) == "table" and paths or NONE) do
+	for name in pairs(fpTable()) do
 		if Own.readingProgress then Own.spendProgressWork() end
 		local n = name:lower()
 		local town = n:match("^([^,]+)") or n
@@ -2075,7 +2089,7 @@ function Own.marksOf()
 			if type(st.label) == "string" then m.labels[st.label] = s end
 			if st.along then m.along[#m.along + 1] = s end
 		end
-		Own.marks[guide] = m
+		if not Own.readingProgress then Own.marks[guide] = m end
 	end
 	return m
 end
@@ -2194,6 +2208,7 @@ function Own.crumbHeld(a, depth)
 	if not (guide and type(a.crumbs) == "table") then return nil end
 	local C = Compat()
 	for _, c in ipairs(a.crumbs) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if C.IsOnQuest(c) and not Own.questSkipped(c) and not Own.coming(c, depth) then return c end
 	end
 	return nil
@@ -2204,6 +2219,7 @@ end
 function Own.heldOf(list)
 	local C = Compat()
 	for _, p in ipairs(list) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if C.IsOnQuest(p) and not Own.questSkipped(p) then return p end
 	end
 	return nil
@@ -3311,6 +3327,7 @@ end
 -- up for every goal on every evaluation.
 Own.keys = {}
 function Own.key(s, g)
+	if Own.readingProgress then return s .. ":" .. g end
 	local row = Own.keys[s]
 	if not row then
 		row = {}
@@ -3370,7 +3387,7 @@ function Own.otherStart(g)
 	local c = Own.otherCache[g]
 	if not (c and c.race == player.race and c.class == player.class) then
 		c = { race = player.race, class = player.class, v = Guides.OtherStart(g, player) }
-		Own.otherCache[g] = c
+		if not Own.readingProgress then Own.otherCache[g] = c end
 	end
 	return c.v
 end
@@ -3648,6 +3665,7 @@ Own.areaMateOf = setmetatable({}, { __mode = "k" })
 function Own.areaMates(goal)
 	local m = Own.areaMateOf[goal]
 	if m ~= nil then return m or nil end
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	m = false
 	local list = goal.t == "skill" and goal.candidates
 	for _, step in ipairs(list and guide and guide.steps or {}) do
@@ -4714,6 +4732,7 @@ end
 -- Nav.AreaLandings), so a landing there is an arrival; on another continent, its middle (the planner rides there
 -- and the way in is looked for on arrival). Looked for again each AREA_ENTRY_MOVE yards. -> map, x, y, f
 function Own.areaEntry(goal, c)
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	local C = Compat()
 	local w = Own.areaWorld(c)
 	local pc, px, py = C.GetPlayerWorldPosition()
@@ -5195,12 +5214,11 @@ function Own.recipeVendor(goal)
 	if goal.t ~= "learn" or not goal.item or goal.map then return nil end
 	local found = Own.recipeBuy[goal]
 	if found == nil then
+		if Own.readingProgress then error(Own.progressUnreadable, 0) end
 		if not guide then return nil end
 		local mine = false
 		for _, step in ipairs(guide.steps) do
-			if Own.readingProgress then Own.spendProgressWork() end
 			for _, g in ipairs(step.goals) do
-				if Own.readingProgress then Own.spendProgressWork() end
 				if g == goal then
 					mine = true
 				elseif not found and g.t == "buy" and g.item == goal.item and g.candidates then
@@ -5632,6 +5650,7 @@ function Own.sectionPassed(s)
 	local rank = skillRank(sec)
 	if not rank or rank < sec.to then return false end
 	for g, goal in ipairs(guide.steps[s].goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if goal.t == "train" and isProfessionTrain(goal) and goalApplies(goal) and not goalDone(s, g, goal) then return false end
 		if goal.t == "skill" and goal.candidates and Own.areaMates(goal) then return false end
 		if goal.t == "skill" and not (goal.skillLine and sec.skillLine and goal.skillLine == sec.skillLine or goal.skill == sec.skill) then
@@ -5691,20 +5710,16 @@ end
 function Own.sectionDemand(n, k, untilOnly, minStep)
 	local plan = Own.sectionPlan()
 	minStep = minStep or 1
-	if Own.readingProgress then
-		local key = (untilOnly and "u" or "") .. n .. ":" .. k .. ":" .. minStep
-		local memo = plan.memoGen == generation and plan.memo[key]
-		if memo then return memo end
-		error(Own.progressUnreadable, 0)
-	end
 	-- The memo lives for one evaluation pass (generation), recalculated when step outcomes change.
 	if plan.memoGen ~= generation then
+		if Own.readingProgress then error(Own.progressUnreadable, 0) end
 		plan.memo = {}
 		plan.memoGen = generation
 	end
 	local key = (untilOnly and "u" or "") .. n .. ":" .. k .. ":" .. minStep
 	local memo = plan.memo[key]
 	if memo then return memo end
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	local d, start = {}, guide.sections[n].from
 	local counted = {}
 	for _, c in ipairs(plan.crafts[n] or {}) do
@@ -5740,7 +5755,7 @@ function Own.needOf(goal)
 	local count = goal.count or 1
 	if not guide or not guide.sections or (goal.t ~= "collect" and goal.t ~= "buy" and goal.t ~= "auction") then return count end
 	if not player then refreshPlayer() end
-	if Own.readingProgress and not Own.sectionPlans[guide] then error(Own.progressUnreadable, 0) end
+	if Own.readingProgress and not Own.sectionPlans[guide.steps] then error(Own.progressUnreadable, 0) end
 	local plan = Own.sectionPlan()
 	local n, s = plan.goals[goal], plan.goalSteps[goal] or 1
 	local sec = n and guide.sections[n]
@@ -6081,6 +6096,7 @@ function Own.starterTaken(s, g, goal)
 	if (goal.count or 1) ~= 1 then return false end
 	local goals = guide.steps[s].goals
 	for j = g + 1, #goals do
+		if Own.readingProgress then Own.spendProgressWork() end
 		local a = goals[j]
 		if a.item == goal.item then
 			if a.t == "collect" and not a.quest then return false end
@@ -6156,7 +6172,7 @@ end
 Own.wasFailed, Own.escortFailed = {}, {}
 function Own.failedQuest(q)
 	if not Compat().IsQuestFailed(q) then return false end
-	Own.wasFailed[q], Own.escortFailed[q] = true, true
+	if not Own.readingProgress then Own.wasFailed[q], Own.escortFailed[q] = true, true end
 	return true
 end
 
@@ -6171,6 +6187,7 @@ function Own.laterQuestDone(s, g, all)
 	local goals = step.goals
 	local any = false
 	for j = g + 1, #goals do
+		if Own.readingProgress then Own.spendProgressWork() end
 		local later = goals[j]
 		local lt = later.t
 		-- A quest goal (isQuestGoal, declared further down).
@@ -6318,6 +6335,7 @@ Own.useGoals = setmetatable({}, { __mode = "k" })
 function Own.useGoalsOf(item)
 	local byItem = Own.useGoals[guide.steps]
 	if not byItem then
+		if Own.readingProgress then error(Own.progressUnreadable, 0) end
 		byItem = {}
 		for k, step in ipairs(guide.steps) do
 			for j, later in ipairs(step.goals) do
@@ -6383,6 +6401,7 @@ function Own.usedQuestDone(s, g, goal)
 	local C = Compat()
 	local goals = guide.steps[s].goals
 	for j = g + 1, #goals do
+		if Own.readingProgress then Own.spendProgressWork() end
 		local later = goals[j]
 		local q = later.quest
 		if q and later.t ~= "accept" and goalApplies(later) and Q.UsesOnly(q, goal.item) then
@@ -6392,6 +6411,7 @@ function Own.usedQuestDone(s, g, goal)
 	end
 	local uses = Own.usesFor[goal]
 	if uses == nil then
+		if Own.readingProgress then error(Own.progressUnreadable, 0) end
 		uses = {}
 		for t = s + 1, #guide.steps do
 			for _, later in ipairs(guide.steps[t].goals) do
@@ -6402,6 +6422,7 @@ function Own.usedQuestDone(s, g, goal)
 		Own.usesFor[goal] = uses
 	end
 	for _, later in ipairs(uses) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		local q = later.quest
 		if goalApplies(later) and (questDone(q) or C.IsQuestReadyForTurnIn(q)) then return true end
 	end
@@ -6425,19 +6446,17 @@ function Own.handInsOf(s, g, goal)
 	if hit ~= nil then return hit or nil end
 	local Q = ns.QuestDB
 	if not (Q and Q.IsLoaded()) then return nil end
+	if Own.readingProgress then error(Own.progressUnreadable, 0) end
 	hit = false
 	for t = s, #guide.steps do
-		if Own.readingProgress then Own.spendProgressWork() end
 		local goals = guide.steps[t].goals
 		for j = t == s and g + 1 or 1, #goals do
-			if Own.readingProgress then Own.spendProgressWork() end
 			local later = goals[j]
 			local q = later.quest
 			if later.t == "turnin" and q and not later.direct and not later.repeatable and Q.Asks(q, goal.item) then
 				hit = hit or {}
 				local seen = false
 				for _, h in ipairs(hit) do
-					if Own.readingProgress then Own.spendProgressWork() end
 					if h == q then seen = true end
 				end
 				if not seen then hit[#hit + 1] = q end
@@ -6462,6 +6481,7 @@ function Own.directHandInDone(s, g, goal)
 	if list == nil then
 		local Q = ns.QuestDB
 		if not (Q and Q.IsLoaded()) then return false end
+		if Own.readingProgress then error(Own.progressUnreadable, 0) end
 		list = false
 		local seenRep
 		for t = s, #steps do
@@ -6507,6 +6527,10 @@ function Own.handInGoals(s, g, goal)
 	local hit = bySteps and bySteps[goal]
 	if hit ~= nil then return hit or nil end
 	local qs = Own.handInsOf(s, g, goal)
+	if Own.readingProgress then
+		if not qs then return nil end
+		error(Own.progressUnreadable, 0)
+	end
 	if not qs then
 		if Own.handInsFor[goal] == false then
 			if not bySteps then
@@ -7019,6 +7043,7 @@ end
 function Own.sideVendor(s, goal)
 	if goal.t ~= "vendor" then return false end
 	for _, other in ipairs(guide.steps[s].goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if other.t ~= "vendor" and blocks(other) and goalApplies(other) then return true end
 	end
 	return false
@@ -12264,7 +12289,7 @@ function Own.goneOf()
 			end
 		end
 		c = { gen = Own.goneGen, set = set }
-		Own.goneCache[guide] = c
+		if not Own.readingProgress then Own.goneCache[guide] = c end
 	end
 	return c.set
 end
@@ -13283,6 +13308,7 @@ function Own.nextRepeatable(s, q)
 	local list = layoutOf(guide).turnins[q]
 	if not list then return nil end
 	for i = 1, #list do
+		if Own.readingProgress then Own.spendProgressWork() end
 		local e = list[i]
 		if e.s >= s and e.goal.repeatable and goalApplies(e.goal) then return e end
 	end
@@ -13452,7 +13478,6 @@ function Own.latchCast(spellID)
 	return hit
 end
 
-local lastEval = -math.huge
 local pendingCompleted = {} -- background tabs' GUIDE_COMPLETED, fired once the active tab is loaded again
 local pendingChoices = {} -- ROUTE_CHOICE from-guide ids, fired at the end of the evaluation
 
@@ -15612,7 +15637,7 @@ local function evaluate(now, fromFlush)
 	updateTicker()
 	Own.announce()
 	-- Record the settled context without preparing or allocating a snapshot.
-	Own.progressSettled, Own.progressCharacter = generation, PolestarCharDB
+	Own.progressSettled, Own.progressCharacter, Own.progressAccount = generation, PolestarCharDB, PolestarDB
 	Own.progressGuide, Own.progressSteps = guide, guide and guide.steps
 	Own.progressLive, Own.progressViewed = computed, current
 	Own.progressSnapshot, Own.progressGeneration = nil, nil
@@ -16918,12 +16943,13 @@ function Own.hasTravel(step)
 	if has == nil then
 		has = false
 		for _, goal in ipairs(step.goals) do
+			if Own.readingProgress then Own.spendProgressWork() end
 			if goal.t == "fly" or goal.t == "goto" then
 				has = true
 				break
 			end
 		end
-		Own.travelSteps[step] = has
+		if not Own.readingProgress then Own.travelSteps[step] = has end
 	end
 	return has
 end
@@ -17125,6 +17151,7 @@ end
 -- a vendor): a stop made for it, which a walk there keeps.
 function Own.optionalOpen(n)
 	for g, goal in ipairs(guide.steps[n].goals) do
+		if Own.readingProgress then Own.spendProgressWork() end
 		if goal.optional and goal.t ~= "note" and goalApplies(goal) and not unavailableFor(goal)
 			and not Own.goalSkipped(n, g) and not goalDone(n, g, goal) then
 			return true
@@ -17984,7 +18011,7 @@ function Own.numbersOf(g)
 			n.of[s] = n.total
 		end
 	end
-	Own.numbering[g] = n
+	if not Own.readingProgress then Own.numbering[g] = n end
 	return n
 end
 
@@ -23301,7 +23328,7 @@ function Own.progressGoal(s, g, goal, marks)
 	if status == "na" then status = "not_applicable" end
 	local mark = marks and marks[Own.key(s, g)]
 	local result = {
-		index = g, action = goal.t, status = status or "unknown",
+		index = g, action = Own.progressValue(goal.t, "string"), status = status or "unknown",
 		text = Own.progressValue(goal.text, "string") or Own.progressValue(goal.title, "string")
 			or Own.progressValue(goal.target, "string") or Own.progressValue(goal.location, "string"),
 		questID = Own.progressValue(goal.quest, "number"), npcID = Own.progressValue(goal.npc, "number"),
@@ -23328,9 +23355,10 @@ function Own.projectProgress()
 	local low, high = Guides.Levels(guide, player.faction)
 	local out = {
 		schemaVersion = Own.progressSchema, state = computed and "active" or "no_live_step",
-		guide = { id = guide.id, title = guide.title, zoneMapID = Own.progressValue(guide.zone, "number"),
+		guide = { id = Own.progressValue(guide.id, "string"), title = Own.progressValue(guide.title, "string"),
+			zoneMapID = Own.progressValue(guide.zone, "number"),
 			zoneName = Own.progressValue(guide.zoneName, "string"),
-			minLevel = low, maxLevel = high, stepTotal = numbers.total },
+			minLevel = Own.progressValue(low, "number"), maxLevel = Own.progressValue(high, "number"), stepTotal = numbers.total },
 	}
 	if current and current ~= computed then out.viewed = Own.progressStep(current, numbers) end
 	if not computed then return out end
@@ -23368,10 +23396,14 @@ end
 function Own.captureProgress()
 	local done, pass, coming, asking = Own.doneMemo, Own.passMemo, Own.comingSeen, Own.asking
 	Own.doneMemo, Own.passMemo, Own.comingSeen, Own.asking = {}, { done = {}, transit = {} }, {}, {}
+	-- A budget stop can unwind dungeonOpen before it clears its recursion guard.
+	local opening, ctx = Own.dungeonOpening, Own.questCtx
+	Own.dungeonOpening, Own.questCtx = {}, {}
 	Own.progressLaterCache = { lists = {} }
 	Own.readingProgress = true
-	local ok, snapshot = pcall(Own.projectProgress)
+	local ok, snapshot = Compat().Untracked(Own.projectProgress)
 	Own.readingProgress, Own.progressLaterCache, Own.progressWork, Own.progressDeadline = nil, nil, nil, nil
+	Own.dungeonOpening, Own.questCtx = opening, ctx
 	Own.doneMemo, Own.passMemo, Own.comingSeen, Own.asking = done, pass, coming, asking
 	return ok and snapshot or false
 end
@@ -23385,8 +23417,9 @@ function Own.copyProgress(value)
 end
 
 function Own.progressReady()
-	return logReady and not placing and not scheduled and Own.progressSettled == generation
-		and Own.progressCharacter == PolestarCharDB and Own.progressGuide == guide and Own.progressSteps == guide.steps
+	return guide and loaded == tabs[activeIndex] and logReady and not placing and not scheduled and Own.progressSettled == generation
+		and Own.progressCharacter == PolestarCharDB and Own.progressAccount == PolestarDB
+		and Own.progressGuide == guide and Own.progressSteps == guide.steps
 		and Own.progressLive == computed and Own.progressViewed == current
 end
 
