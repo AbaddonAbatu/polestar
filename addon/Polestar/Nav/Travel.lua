@@ -2260,16 +2260,16 @@ local function planBody(p, S)
 				end
 				local cost = secs
 				if secs and t.kind ~= "portal" then
-					local avgWait = dockSide[u] == "a" and t.waitA or t.waitB
 					if departure then
-						local wait, ride = departure(t, dockSide[u], tu)
+						local wait, ride, timed = departure(t, dockSide[u], tu)
 						if wait and ride then
 							secs = wait + ride
 							-- A timetable wait evaluated minutes into the future (after prior flights/walks/rides)
-							-- is fragile: a small delay misses the departure and pays a full cycle. Blend short
-							-- future waits partway toward the average in search cost only (never ETA).
+							-- is fragile: a small delay misses the departure and pays a full cycle. Keep the
+							-- half-cycle margin for timed connections only, never for untimed waits or ETA.
 							local wCost = wait
-							if tu > 60 and avgWait and wait < avgWait then
+							local avgWait = dockSide[u] == "a" and t.waitA or t.waitB
+							if timed ~= false and tu > 60 and avgWait and wait < avgWait then
 								local blend = math.min(0.5, (tu - 60) / 300)
 								wCost = wait + (avgWait - wait) * blend
 							end
@@ -3343,10 +3343,10 @@ local function departureFn()
 	local now = transitNow()
 	local next = X.NextDeparture
 	return function(t, side, after)
-		local ok, wait, ride = pcall(next, t.kind, t.id, now + after, side)
+		local ok, wait, ride, timed = pcall(next, t.kind, t.id, now + after, side)
 		if ok and type(wait) == "number" and type(ride) == "number" and wait >= 0 and ride >= 0
 			and wait < huge and ride < huge then
-			return wait, ride
+			return wait, ride, timed
 		end
 		return nil
 	end

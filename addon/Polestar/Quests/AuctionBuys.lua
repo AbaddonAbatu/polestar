@@ -18,9 +18,9 @@
 -- where it runs); only items still short are listed.
 --
 -- An item is an auction house buy when it is all of:
---   1. Tradeable: the client says it is no Quest item (class 12) and binds
---      only on equip or use, if at all. An item the client has not loaded
---      yet is asked for and judged when it comes.
+--   1. Tradeable: the client says it is unbound or, outside the Quest class,
+--      binds only on equip or use. An item the client has not loaded yet is
+--      asked for and judged when it comes.
 --   2. Sold by no merchant: the guide has no `buy` goal for it (the route
 --      buys it there: QoL/Buy.lua, QoL/Restock.lua) and the quest database
 --      names no vendor for it, whoever's side or stock.
@@ -160,13 +160,13 @@ local codexWanted = false -- a judgement waits for the Codex (combat)
 -- true | false | nil (the client has not loaded it: asked for).
 local function tradeable(id)
 	local Cp = C()
-	if Cp.ItemKind(id) == QUEST_CLASS then return false end
 	local bind = Cp.ItemBinding(id)
 	if bind == nil then
+		if Cp.RequestItem(id) then return false end -- already cached, binding unknown
 		waiting[id] = true
-		Cp.RequestItem(id)
 		return nil
 	end
+	if Cp.ItemKind(id) == QUEST_CLASS then return bind == 0 end
 	return TRADEABLE_BIND[bind] == true
 end
 
