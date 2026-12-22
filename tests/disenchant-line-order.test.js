@@ -88,3 +88,16 @@ emit({ r = r, none = none, noneLookups = lookups })`);
 	assert.equal(out.none, false);
 	assert.equal(out.noneLookups, 1);
 });
+
+test('unreadable item details do not trigger a skill lookup or a tooltip line', () => {
+	const [out] = run(`
+q.items[77] = { name = "Green", quality = 2, classID = 4, equipLoc = "INVTYPE_CHEST", level = 40 }
+ranks[333] = 50
+local lines = {}
+for _, hidden in ipairs({ 77, 4, 2 }) do
+	issecretvalue = function(v) return v == hidden end
+	lines[#lines + 1] = QoL.DisenchantLine(77) or false
+end
+emit({ lines, lookups })`);
+	assert.deepEqual(out, [[false, false, false], 0]);
+});
