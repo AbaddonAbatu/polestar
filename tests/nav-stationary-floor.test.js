@@ -248,3 +248,18 @@ test('the idle arrow wakes on a new unit, then rests again when no tokens remain
 		emit(W.FloorDue() ~= nil)`);
 	assert.deepEqual([rows[1],rows[2],rows[3][0],rows[5]],[false,true,28,false]);
 });
+
+test('nameplate events still work when Compat.Readable is absent and still ignore secret tokens', () => {
+	const rows = track(`
+		C.Readable=nil
+		units.target=nil
+		stub.fire("NAME_PLATE_UNIT_ADDED",secret)
+		stub.fire("NAME_PLATE_UNIT_REMOVED",secret)
+		units.nameplate1=1
+		stub.fire("NAME_PLATE_UNIT_ADDED","nameplate1")
+		tick()
+		units.nameplate1=nil
+		stub.fire("NAME_PLATE_UNIT_REMOVED","nameplate1")
+		emit(W.TrackedFloor(0,50,50))`);
+	assert.deepEqual([rows[0][0], rows[1]], [28, 28]);
+});

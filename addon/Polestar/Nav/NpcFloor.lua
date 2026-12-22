@@ -40,18 +40,21 @@ local aimId, aimAt = nil, -huge            -- targeted
 local ringId, ringAt, head = {}, {}, 0      -- nameplates, newest at head
 local worlds, worldsN = {}, 0               -- [npc id] = { c, wx, wy, z, ... } | false (no spawn with a height)
 
+local function readable(value)
+	local C = ns.Compat
+	if C and C.Readable then return C.Readable(value) end
+	if not (issecretvalue and issecretvalue(value)) then return value end
+	return nil
+end
+
 -- Some clients return nil outside lockdown. Distinguish that from an
 -- unreadable result or an API error before probing any units.
 local function read(fn, ...)
 	if not fn then return nil end
 	local ok, value = pcall(fn, ...)
 	if not ok then return nil end
-	local C = ns.Compat
-	if C and C.Readable then
-		local v = C.Readable(value)
-		return v, type(value) == "nil" or v ~= nil
-	end
-	if not (issecretvalue and issecretvalue(value)) then return value, true end
+	local v = readable(value)
+	if type(value) == "nil" or v ~= nil then return v, true end
 end
 
 local function creature(unit)
@@ -262,14 +265,16 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", wake)
 ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() targeted("target") end)
 ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function() plate("mouseover") end)
 ns.RegisterEvent("NAME_PLATE_UNIT_ADDED", function(_, unit)
-	if ns.Compat.Readable(unit) then
-		plates[unit] = true
-		plate(unit)
+	local u = readable(unit)
+	if type(u) == "string" then
+		plates[u] = true
+		plate(u)
 	end
 end)
 ns.RegisterEvent("NAME_PLATE_UNIT_REMOVED", function(_, unit)
-	if ns.Compat.Readable(unit) then
-		plates[unit] = nil
+	local u = readable(unit)
+	if type(u) == "string" then
+		plates[u] = nil
 		wake()
 	end
 end)
