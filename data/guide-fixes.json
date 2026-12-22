@@ -60,6 +60,25 @@
 			"issue": 4934
 		},
 		{
+			"id": "7009-research-equipment-elites",
+			"faction": "Horde",
+			"at": {
+				"quest": 3881,
+				"goal": "objective",
+				"objective": 2,
+				"guide": "forever/horde/50-60/01-un-goro-crater"
+			},
+			"tip": "Watch for elite Plated Stegodons (52-54) near the equipment in the south-west jungle. Wait for a gap between them and the level 53-55 Elder Diemetradons.",
+			"note": "The warning at the Dinosaur Bones comes a step late. The equipment is near Plated Stegodons (52-54, elite) and Elder Diemetradons (53-55).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#7009: bron reported elites near the Research Equipment at level 51. ForeverDB spawn and NPC records place 6502 and 9164 near object 161521."
+				}
+			],
+			"issue": 7009
+		},
+		{
 			"id": "4456-booty-bay-hearth",
 			"faction": "Horde",
 			"at": {

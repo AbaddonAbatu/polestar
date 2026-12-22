@@ -4452,7 +4452,6 @@ t.guides["forever/collectibles/mounts/neutral/warlock-dreadsteed"] = (function()
 		["he gives you the {item:18591}"] = "그가 {item:18591}을(를) 줍니다",
 		["{item:18687}, from {npc:14522}"] = "{item:18687}, {npc:14522}에게서",
 		["{item:18802}, from {npc:14437}"] = "{item:18802}, {npc:14437}에게서",
-		["{npc:14522}, beside {quest:7623}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "{quest:7623} 옆의 {npc:14522}이(가) {item:18687}을(를) 150골드에 팝니다. {item:18802} 효과가 있는 동안에만 거래합니다.",
 } end)()
 t.guides["forever/collectibles/mounts/neutral/warlock-felsteed"] = (function() return {
 		["At 40 {npc:3326}, in the {object:172960}, sends you to {npc:6251} in {area:392}. No quest offered? Finish the felhunter chain first: players report the mount comes after it."] = "40레벨이 되면 {object:172960}의 {npc:3326}이(가) {area:392}의 {npc:6251}에게 보냅니다. 퀘스트가 없나요? 먼저 지옥사냥개 연계 퀘스트를 마치세요. 플레이어들에 따르면 탈것은 그 뒤에 나옵니다.",
@@ -6077,7 +6076,6 @@ t.guides["forever/horde/50-60/01-un-goro-crater"] = (function() return {
 		["Stegodons and ravasaurs"] = "스테고돈과 라바사우루스",
 		["The crystal clusters stand all over the crater, many around {area:537}. Take a few extra of each colour for the pylons."] = "수정 무더기는 분화구 곳곳에 있으며 {area:537} 주변에 많습니다. 수정탑용으로 색깔별로 몇 개씩 더 챙기세요.",
 		["The expedition's crate sits at an abandoned camp in the eastern jungle."] = "원정대의 상자는 동쪽 정글의 버려진 야영지에 있습니다.",
-		["The expedition's lost equipment lies in the south-west jungle."] = "원정대의 잃어버린 장비는 남서쪽 정글에 있습니다.",
 		["The gorillas live on the north-east plateau: {npc:9619} wants two pelts of each kind, and the Thunderers (52-53) are the biggest. Stay out of the deepest cave: {npc:9622} lives there."] = "고릴라는 북동쪽 고원에 삽니다. {npc:9619}은(는) 종류별로 가죽 2개씩을 원하며, 천둥고릴라(52-53)가 가장 셉니다. 가장 깊은 동굴에는 들어가지 마세요. {npc:9622}이(가) 삽니다.",
 		["The hearth lands in {area:976}: {npc:11758} takes the {area:983}."] = "귀환석은 {area:976}에 도착합니다: {npc:11758}이(가) {area:983}을(를) 받습니다.",
 		["The pylon stands on the slope east of the refuge."] = "수정탑은 야영지 동쪽 비탈에 있습니다.",

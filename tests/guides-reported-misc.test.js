@@ -194,6 +194,32 @@ test('TadusPro\'s report (#5208): the city reputation guides drop The New Horde 
 	}
 });
 
+test('Argent Dawn: nearby mantle pickups wait for Revered and Exalted (#7104)', { skip }, () => {
+	const guide = 'forever/reputation/argent-dawn.guide';
+	const who = { race: 'Tauren', raceName: 'Tauren', faction: 'Horde', cls: 'DRUID', className: 'Druid', level: 60 };
+	const list = goals(guide);
+	const { c, left, right, top, bottom } = refData().eraFrame(1423);
+	for (const [quest, rank] of [[5513, 7], [5517, 8]]) {
+		const grind = list[at(list, `standing ${rank}`, (g) => g.t === 'rep' && g.faction === 529 && g.standing === rank)].s;
+		const result = engineRun(guide, who, {
+			before: `w.addMap(1423, { name = "Eastern Plaguelands", c = ${c}, left = ${left}, right = ${right}, top = ${top}, bottom = ${bottom} })
+				w.setRep(529, "Argent Dawn", ${rank - 1}, 172, 0, ${rank === 8 ? 21000 : 12000})
+				w.moveTo(1423, 71.32, 49.37, 88)`,
+			after: `stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6); E.SkipUpTo(${grind})`,
+			script: `stub.advance(0.6)
+				local out = { live = E.GetLiveStep(), early = false }
+				for _, row in ipairs(E.GetWhileHereList()) do
+					if row.quest == ${quest} then out.early = true end
+				end
+				stub.world.setRep(529, "Argent Dawn", ${rank})
+				stub.advance(0.6)
+				out.available = E.WantsQuest("accept", ${quest})
+				emit(out)`,
+		});
+		assert.deepEqual(result, { live: grind, early: false, available: true }, `quest ${quest} at standing ${rank}`);
+	}
+});
+
 // The Archivist (5251) has two lines, both in Stratholme: kill Archivist Galford and burn the Scarlet Archive
 // (players' recordings list "monster x1 slain; object x1 Archive Burned" at the accept). The guide worked only the
 // kill, so its window went from Galford to the hand-in with the archive still to burn (lint `handin-unworked`).

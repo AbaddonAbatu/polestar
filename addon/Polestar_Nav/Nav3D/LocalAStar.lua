@@ -613,6 +613,13 @@ local function expandOffMesh(a, ctx)
 						and (floor(flags / 4) % 2 == 0) and dropH > SAFE_FALL then
 						allowed = false
 					end
+					-- Stonesplinter Valley (#5790): the pool is under continuous terrain
+					-- (Forever 1.60.1.69893, Azeroth_37_43, MCNK 7,7 and 7,8).
+					-- Reject surface-to-pool DROP_WATER links, not descents inside the cave.
+					if moveType == 3 and st.map == 0 and fsz >= 425 and fez >= 398 and fez <= 400
+						and fex >= -6147 and fex <= -6134 and fey >= -2924 and fey <= -2911 then
+						allowed = false
+					end
 					-- DROP_CROWD forbidden when landing in a dangerous zone.
 					if allowed and moveType == 4 and ctx.danger and st.zoned then
 						local lz = TileStore.ZoneAt(st, fex, fey)
