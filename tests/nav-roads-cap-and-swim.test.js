@@ -32,12 +32,12 @@ test('3D walks use riding and swim abilities before the first sample, then keep 
 	assert.deepEqual(factors.map(f => Math.round(f * 100)), [148, 237, 296, 198, 177]);
 });
 
-test('untimed ships count time in port, including stops spanning the cycle boundary', () => {
+test('untimed ships keep their full expected wait to departure, without blending as a timed connection', () => {
 	const { emitted: [times] } = runAddon({
 		stubs: ['stub_world.lua'], addons: [core],
 		script: `
 			local X, N = Polestar.Transit, Polestar.Nav
-			local ferry = X.NextDeparture("boat", "boat-feathermoon", 0, "a")
+			local ferry, ride, timed = X.NextDeparture("boat", "boat-feathermoon", 0, "a")
 			X.Register({
 				routes = { loop = { period = 317000, stops = {{287000,30000},{90000,90000}} } },
 				services = { ship = {kind="zeppelin", board=10, routes={{route="loop",a={1},b={2}}},
@@ -47,18 +47,14 @@ test('untimed ships count time in port, including stops spanning the cycle bound
 				id="ship", kind="zeppelin", faction=3, ab=30, ba=30, waitA=168.5, waitB=168.5,
 				a={"A",0,0,0,1429,10,10}, b={"B",1,0,0,1438,10,10}
 			}}}, true)
-			local function ride(dep)
+			local function trip(dep)
 				local legs = N.PlanRoute({c=0,wx=0,wy=0,map=1429,faction=1,level=46,speed=7,
 					target={c=1,wx=10,wy=0,map=1438,label="Goal"},departure=dep})
 				for _,leg in ipairs(legs) do if leg.kind=="zeppelin" then return leg.seconds end end
 			end
-			local a = X.NextDeparture("zeppelin","ship",0,"a")
-			local b = X.NextDeparture("zeppelin","ship",0,"b")
-			emit({ferry,a,b,ride(nil),ride(function() return 7,30 end)})`,
+			emit({ferry, ride, timed, trip(nil), trip(function() return 7, 30, true end)})`,
 	});
-	assert.ok(Math.abs(times[0] - 114.2) < 0.1);
-	assert.ok(Math.abs(times[1] - (257 ** 2 / 634 + 10)) < 1e-6);
-	assert.deepEqual(times.slice(2), [168.5, 144, 37]);
+	assert.deepEqual(times, [168.5, 60.1, false, 199, 37]);
 });
 
 test('Roads limits detours without extra drops or swimming, and Balanced swims the bay on foot', () => {

@@ -1315,9 +1315,7 @@ local function planBody(p, S)
 				local va = add(DOCK, da.c, da.wx, da.wy, t, da.map, da)
 				local vb = add(DOCK, db.c, db.wx, db.wy, t, db.map, db)
 				rideTo[va], rideTo[vb] = vb, va
-				local wait = ns.Transit and ns.Transit.DockWait
-				rideCost[va] = (wait and wait(t, "a", t.waitA) or t.waitA) + t.ab
-				rideCost[vb] = (wait and wait(t, "b", t.waitB) or t.waitB) + t.ba
+				rideCost[va], rideCost[vb] = t.waitA + t.ab, t.waitB + t.ba
 				dockEnd[va], dockEnd[vb] = da, db
 				dockOf[va], dockOf[vb] = t, t
 				dockSide[va], dockSide[vb] = "a", "b"
