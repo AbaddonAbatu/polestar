@@ -138,6 +138,122 @@ ${body}`;
 
 const run = (body, saved, who) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], saved: saved ? { Polestar: saved } : undefined, script: script(body, who) }).emitted[0];
 
+const SPAWN_MENU = `
+local GF = Polestar.UI.GuideFrame
+Polestar.Set("ui.shown", true)
+Polestar.Set("ui.compact", true)
+local function spawnRow()
+	Polestar.Widgets.HideMenu()
+	GF.OpenMenu(GF.menuButton)
+	for _, row in ipairs(PolestarMenu.rows) do
+		if row:IsShown() and row.Text:GetText() == "Show this guide's node spawns" then return row end
+	end
+end
+`;
+
+test('Compact gathering menu and full switch share the same pins on both maps', () => {
+	const out = run(`${SPAWN_MENU}
+open({ "test/mining" }, "test/mining")
+local function pins()
+	stub.advance(0.05)
+	stub.runMapFrame(WorldMapFrame, 0.05)
+	local rings = 0
+	for _, cover in ipairs(Polestar.Pins.FACE.covers) do
+		for _, t in ipairs({ cover:GetRegions() }) do
+			if t:IsShown() and tostring(t:GetTexture()):find("node%-ring") then rings = rings + 1 end
+		end
+	end
+	return { world = Nodes.stats.worldShown, rings = rings }
+end
+mapOn(1412, 1)
+local row = assert(spawnRow(), "missing Compact spawn switch")
+local r = { checked = row.Check:IsShown(), before = pins() }
+row:Click()
+r.hidden = pins()
+r.unchecked = not spawnRow().Check:IsShown()
+Polestar.Widgets.HideMenu()
+Polestar.Set("ui.compact", false); stub.advance(0.5)
+local full = GF.RegionFrame("get").psSpawns
+r.full = full.Text:GetText()
+r.duplicate = spawnRow() ~= nil
+Polestar.Widgets.HideMenu()
+full.psButton:Click()
+r.restored = pins()
+Polestar.Set("ui.compact", true); stub.advance(0.5)
+r.synced = spawnRow().Check:IsShown()
+Polestar.Set("nav.gatherNodes", false); stub.advance(0.1)
+row = spawnRow()
+r.disabled = row.psItem.disabled and not row.Check:IsShown() and row.psItem.tip
+row:Click()
+Polestar.Set("nav.gatherNodes", true); stub.advance(0.1)
+r.kept = spawnRow().Check:IsShown()
+emit(r)`);
+	assert.ok(out.checked && out.unchecked && out.synced);
+	assert.ok(out.before.world > 0 && out.before.rings > 0);
+	assert.deepEqual(out.hidden, { world: 0, rings: 0 });
+	assert.equal(out.full, 'Copper spawns hidden');
+	assert.equal(out.duplicate, false);
+	assert.deepEqual(out.restored, out.before);
+	assert.equal(out.disabled, 'Off in Settings');
+	assert.equal(out.kept, true);
+});
+
+test('the Compact menu offers spawns only for the active gathering step', () => {
+	const out = run(`${SPAWN_MENU}
+open({ "test/herbs", "test/level" }, "test/level")
+local r = { leveling = spawnRow() ~= nil }
+open({ "test/smithing" }, "test/smithing")
+r.gather = spawnRow() ~= nil
+Polestar.Materials.SetWay("test/smithing", 2835, "buy"); stub.advance(0.5)
+r.buy = spawnRow() ~= nil
+Polestar.Set("ui.minimal", true)
+open({ "test/skinning" }, "test/skinning")
+r.skin = spawnRow() ~= nil
+emit(r)`);
+	assert.deepEqual(out, { leveling: false, gather: true, buy: false, skin: true });
+});
+
+test('Compact spawn row fits between its pin and check in every look, style and UI scale', () => {
+	const [count] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', 'Polestar_Skins'], script: script(`${SPAWN_MENU}
+open({ "test/mining" }, "test/mining")
+local theme = Polestar.Theme
+theme._testShowHidden = true
+theme.LoadInstalledSkins()
+local function check(id, style, scale)
+	local label = id .. " " .. style .. " " .. scale
+	UIParent:SetScale(scale)
+	Polestar.Set("ui.skin", id)
+	Polestar.Set("ui.style", style)
+	stub.advance(0.5)
+	local row = assert(spawnRow(), label)
+	assert(theme.SkinId() == id and row.Check:IsShown() and row.Icon:IsShown(), label)
+	local _, _, _, left = row:GetPoint(1)
+	local _, _, _, right = row:GetPoint(2)
+	local width = PolestarMenu:GetWidth() + right - left
+	local x = select(4, row.Text:GetPoint(1))
+	assert(select(4, row.Icon:GetPoint(1)) + row.Icon:GetWidth() <= x, label)
+	assert(x + row.Text:GetUnboundedStringWidth() <= width + select(4, row.Check:GetPoint(1)) - row.Check:GetWidth(), label)
+	assert(not row.Text:IsTruncated() and row.Text:GetStringHeight() <= row:GetHeight(), label)
+	local bottom = 0
+	for _, r in ipairs(PolestarMenu.rows) do
+		if r:IsShown() then
+			local top = -select(5, r:GetPoint(1))
+			assert(top >= bottom, label)
+			bottom = top + r:GetHeight()
+		end
+	end
+	assert(bottom <= PolestarMenu:GetHeight(), label)
+	Polestar.Widgets.HideMenu()
+end
+for _, id in ipairs(theme.SKIN_ORDER) do
+	for _, style in ipairs({ "standard", "transparent" }) do
+		for _, scale in ipairs({ 0.64, 1, 1.5 }) do check(id, style, scale) end
+	end
+end
+emit(#theme.SKIN_ORDER)`) }).emitted;
+	assert.ok(count >= 34);
+});
+
 test('an open Mining tab in the background shows its Copper step\'s veins on the zone map and the minimap, none on the continent', () => {
 	const out = run(`open({ "test/mining", "test/level" }, "test/level")
 local kinds = shown()
