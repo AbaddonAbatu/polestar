@@ -3314,13 +3314,13 @@ function Own.untouched(g, zone)
 end
 
 -- Another race's starting zone on the character's side (Guides.OtherStart),
--- per guide for the character's race and class.
+-- per guide for the character's race, class and faction.
 Own.otherCache = setmetatable({}, { __mode = "k" })
 function Own.otherStart(g)
 	if not (g and player) then return false end
 	local c = Own.otherCache[g]
-	if not (c and c.race == player.race and c.class == player.class) then
-		c = { race = player.race, class = player.class, v = Guides.OtherStart(g, player) }
+	if not (c and c.race == player.race and c.class == player.class and c.faction == player.faction) then
+		c = { race = player.race, class = player.class, faction = player.faction, v = Guides.OtherStart(g, player) }
 		Own.otherCache[g] = c
 	end
 	return c.v
@@ -20342,6 +20342,8 @@ function Own.hereBuild()
 	end
 	local list, n = {}, 0
 	Own.hereAll, Own.hereEscort = list, false
+	-- Release the old shortlist even when the new guide needs no shortlist.
+	for i = #Own.herePicked, 1, -1 do Own.herePicked[i] = nil end
 	local live = computed
 	local active = guide and live and logReady and ns.Get("behavior.whileHere")
 	local fullPc = active and not (ns.LiteMode and ns.LiteMode()) and pc or nil
@@ -20361,8 +20363,14 @@ function Own.hereBuild()
 	local hq = Own.hereQuests
 	for k in pairs(hq) do hq[k] = nil end
 	for i = 1, n do
-		local q = list[i].goal and list[i].goal.quest
+		local e = list[i]
+		local q = e.goal and e.goal.quest
 		if q then hq[q] = true end
+		-- Reserve the measurement at build time. Adding eight keys directly to
+		-- the candidate would double its table on the first poll.
+		if e.kind == "work" and e.goal.spots then
+			e.measure = { c = false, x = false, y = false, top = false, lvl = false, spots = false, best = false, spot = false }
+		end
 	end
 	-- The poll measures them all, or the nearest HERE_MAX (picked at its next
 	-- run, from where the player stands).
@@ -20693,19 +20701,19 @@ function Own.hereDistance(e, c, px, py)
 		if led then
 			best, e.spot = Spots.dist(goal, led, c, px, py), led
 		elseif spots then
-			local top = Own.hereTop
-			if e.mC == c and e.mX == px and e.mY == py and e.mTop == top and e.mSpots == spots then
-				-- Measured from this very point before: the same nearest spot (the spots, their levels
-				-- and their resolved places do not change under one list).
-				best = e.mBest or nil
-				if best then e.spot = e.mSpot end
+			-- A candidate belongs to one build. Spot records are fixed within a list.
+			-- Cache only the geometric result, before the live wait and sight checks.
+			local top, lvl, m = Own.hereTop, goal.lvl, e.measure
+			if m and m.c == c and m.x == px and m.y == py and m.top == top and m.lvl == lvl and m.spots == spots then
+				best = m.best
+				if best then e.spot = m.spot end
 			else
-				local lvl, world, at = goal.lvl, Spots.world, nil
+				local world, at = Spots.world, nil
 				for i = 1, #spots do
 					local s = spots[i]
 					local l = s.lvl or lvl
 					if not (l and top and l > top) then
-						-- The resolved place is read here; Spots.dist resolves it the first time.
+						-- Spots.dist resolves a place on its first use.
 						local w, d = world[s], nil
 						if w == nil then
 							d = Spots.dist(goal, s, c, px, py)
@@ -20716,7 +20724,9 @@ function Own.hereDistance(e, c, px, py)
 					end
 				end
 				if best then e.spot = at end
-				e.mC, e.mX, e.mY, e.mTop, e.mSpots, e.mBest, e.mSpot = c, px, py, top, spots, best or false, at
+				if m then
+					m.c, m.x, m.y, m.top, m.lvl, m.spots, m.best, m.spot = c, px, py, top, lvl, spots, best, at
+				end
 			end
 		else
 			local gc, gx, gy = goalWorld(goal)
@@ -24971,6 +24981,8 @@ ns.RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, cast, spellID)
 end, "player")
 
 ns.On("PLAYER_FACTION_CHANGED", function()
+	-- refreshPlayer runs before the next evaluation can observe the change.
+	Own.hereDirty = true
 	Own.laterCache.ids = nil
 	refreshPlayer()
 	requestUpdate()

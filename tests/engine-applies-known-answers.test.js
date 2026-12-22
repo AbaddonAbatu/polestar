@@ -88,3 +88,14 @@ test('an `only` still turns a goal away, a race list is still asked, and a passe
 	assert.equal(r.otherStep, true, 'a goal of another step is not');
 	assert.equal(r.back, true, 'the set replaced, the goal is back');
 });
+
+test('a late faction choice rechecks another race’s starting zone without a class or level change', () => {
+	const [r] = playGuide(GOALS, `${FIND_OWN}
+		local start = { races = { "Night Elf" }, minLevel = 1, faction = "Alliance" }
+		local before = Own.otherStart(start)
+		w.faction = "Alliance"
+		stub.fire("NEUTRAL_FACTION_SELECT_RESULT")
+		stub.advance(1)
+		emit({ before = before, after = Own.otherStart(start), missing = KA.goalApplies(nil) })`, 'w.faction = "Neutral"');
+	assert.deepEqual(r, { before: false, after: true, missing: false });
+});

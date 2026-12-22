@@ -7,7 +7,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-// Map 1429 is 3000 yd wide: 1 of x is 30 yd. The goal's spots sit at x 40 (west) and x 60 (east), y 50.
+// The simulated map is 3000 yd wide: 1 of x is 30 yd. The goal's spots sit at x 40 (west) and x 60 (east), y 50.
 const SCRIPT = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
@@ -19,16 +19,21 @@ local west, east, high = { x = 40, y = 50, r = 5 }, { x = 60, y = 50, r = 5 }, {
 Polestar.RegisterGuide({ id = "test/lvl", pack = "test", title = "Leveling", category = "Leveling", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ goals = { { t = "task", text = "Wait for the boat" } } },
-		{ goals = { { t = "kill", quest = 1452, target = "Boar", npc = 5260, count = 1, map = 1429, x = 40, y = 50,
-			spots = { west, east, high } } } },
+		{ goals = { { t = "kill", quest = 7, target = "Kobold Vermin", npc = 6, oi = 1, count = 10, map = 1429, x = 40, y = 50,
+			only = { factions = { "Alliance" } }, spots = { west, east, high } } } },
 	} })
 stub.login()
-w.accept(1452, { 1 }, "Boars")
+w.accept(7, { 10 }, "Kobold Camp Cleanup")
 Polestar.Set("behavior.whileHereTurnins", true); Polestar.Set("ui.shown", true)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 E = Polestar.Engine
 E.OpenTab("test/lvl", true)
 stub.advance(0.6); stub.advance(0.6)
+local own
+for i = 1, 255 do
+	local k, v = debug.getupvalue(E.AimWhileHere, i)
+	if k == "Own" then own = v; break end
+end
 reads = 0
 -- Only the reads made by Own.hereDistance count (other readers of the spots poll too).
 local probe = { __index = function(_, k)
@@ -47,11 +52,11 @@ function poll(x, n)
 end
 -- The yards the line shows to its nearest spot.
 function yards()
-	for _, v in ipairs(E.GetWhileHereList()) do if v.quest == 1452 then return v.yards end end
+	for _, v in ipairs(E.GetWhileHereList()) do if v.quest == 7 then return v.yards end end
 end
 `;
 
-const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `${SCRIPT}\n${script}` }).emitted[0];
+const run = (script, before) => runAddon({ before, stubs: ['stub_world.lua'], addons: ['Polestar'], script: `${SCRIPT}\n${script}` }).emitted[0];
 
 test('a standing player measures the goal\'s spots once, not on every poll', () => {
 	const out = run(`
@@ -84,4 +89,135 @@ poll(45.2, 4)
 emit({ capped = capped, risen = yards() })`);
 	assert.ok(out.capped > 100, `the spot at 45 (level 30) is left out at level 8: ${out.capped} yd to the west spot`);
 	assert.ok(out.risen < 10, `at level 29 it is in: ${out.risen} yd`);
+});
+
+test('a changed default level or replacement list at the same point remeasures the eligible spots', () => {
+	const out = run(`
+local e = assert(own.hereAll[1])
+local goal = e.goal
+local c, x, y = Polestar.Compat.GetPlayerWorldPosition()
+local function distance(continent)
+	return own.hereDistance(e, continent or c, x, y) or false
+end
+local r = { first = distance(), other = distance(c + 1) }
+r.back = distance()
+goal.lvl = 30
+r.capped = distance()
+goal.lvl = nil
+goal.spots = { east }
+r.east = distance()
+e.wait = { [east] = true }
+r.waiting = distance()
+e.wait = nil
+r.ready = distance()
+emit(r)`);
+	assert.deepEqual(out, { first: 30, other: false, back: 30, capped: false, east: 570, waiting: false, ready: 570 });
+});
+
+test('the same point follows the active guide, replaced steps and the live step', () => {
+	const out = run(`
+local function check()
+	poll(41, 4)
+	return yards() or false
+end
+local function steps(x)
+	return {
+		{ goals = { { t = "task", text = "Wait for the boat" } } },
+		{ goals = { { t = "kill", quest = 7, target = "Kobold Vermin", npc = 6, oi = 1, count = 10, map = 1429, x = x, y = 50,
+			spots = { { x = x, y = 50, r = 5 } } } } },
+	}
+end
+local r = { first = check() }
+assert(Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", category = "Leveling", minLevel = 1,
+	maxLevel = 60, steps = steps(44) }))
+assert(E.OpenTab("test/other", true))
+r.other = check()
+assert(Polestar.Guides.ReplaceSteps("test/other", steps(43)))
+assert(E.ReloadTab("test/other"))
+r.replaced = check()
+assert(E.OpenTab("test/lvl", true))
+r.back = check()
+E.ToggleGoal(1, 1)
+r.live = check()
+r.step = E.GetLiveStep()
+emit(r)`);
+	assert.deepEqual(out, { first: 30, other: 90, replaced: 60, back: 30, live: false, step: 2 });
+});
+
+test('the work line follows settings, instance holds and quest log changes at rest', () => {
+	const out = run(`
+local function check()
+	poll(45, 4)
+	return yards() or false
+end
+local r = { first = check() }
+Polestar.Set("behavior.whileHereRadius", 60)
+r.small = check()
+Polestar.Set("behavior.whileHereRadius", 180)
+r.wide = check()
+Polestar.Set("behavior.whileHere", false)
+r.off = check()
+Polestar.Set("behavior.whileHere", true)
+r.on = check()
+w.inInstance = true
+stub.fire("PLAYER_ENTERING_WORLD")
+r.inside = check()
+w.inInstance = false
+stub.fire("PLAYER_ENTERING_WORLD")
+r.outside = check()
+w.abandon(7)
+r.abandoned = check()
+w.accept(7, { 10 }, "Kobold Camp Cleanup")
+r.accepted = check()
+w.progress(7, 1, 4)
+r.partial = check()
+r.left = E.GetWhileHere().left
+w.progress(7, 1, 10)
+r.finished = check()
+w.turnIn(7)
+r.handed = check()
+emit(r)`);
+	assert.deepEqual(out, { first: 150, small: false, wide: 150, off: false, on: 150, inside: false, outside: 150,
+		abandoned: false, accepted: 150, partial: 150, left: 6, finished: false, handed: false });
+});
+
+test('crossing a zone border keeps nearby work and changing continents clears it', () => {
+	const out = run(`
+local function change(map, name, continent)
+	w.addMap(map, { name = name, c = continent, left = 1500, right = -1500, top = 500, bottom = -1500 })
+	w.moveTo(map, 41, 50)
+	w.setZone(name)
+	for _ = 1, 4 do stub.advance(1.1) end
+	return yards() or false
+end
+poll(41, 4)
+local r = { first = yards() }
+r.city = change(1453, "Stormwind City", 0)
+r.away = change(1454, "Orgrimmar", 1)
+r.back = change(1429, "Elwynn Forest", 0)
+emit(r)`);
+	assert.deepEqual(out, { first: 30, city: 30, away: false, back: 30 });
+});
+
+test('picking a faction reveals its nearby work without moving or changing level', () => {
+	const out = run(`
+poll(41, 4)
+local before = yards() or false
+w.faction = "Alliance"
+stub.fire("NEUTRAL_FACTION_SELECT_RESULT")
+poll(41, 4)
+emit({ before = before, after = yards() or false })`, 'stub.world.faction = "Neutral"');
+	assert.deepEqual(out, { before: false, after: 30 });
+});
+
+test('the shortlist releases measured work when Dynamic Questing is switched off', () => {
+	const out = run(`
+poll(41, 4)
+own.herePick(Polestar.Compat.GetPlayerWorldPosition())
+local old = setmetatable({ assert(own.herePicked[1]) }, { __mode = "v" })
+Polestar.Set("behavior.whileHere", false)
+poll(41, 4)
+collectgarbage("collect")
+emit({ released = old[1] == nil })`);
+	assert.equal(out.released, true);
 });
