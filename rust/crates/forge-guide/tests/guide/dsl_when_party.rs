@@ -73,7 +73,7 @@ fn the_predicate_keeps_its_size_through_the_compiler_on_a_step_a_skipto_or_a_nex
 	assert_eq!(whens(&r), [json!([{ "k": "party", "n": 3 }]), json!([{ "k": "party", "neg": true }])]);
 	assert_match(&emit(&r.guides), r#"\n\t\t\t\t\twhen = \{ \{ k = "party", n = 3 \} \},\n"#);
 	assert_eq!(format_for(&r.guides), PARTY_FORMAT);
-	assert_eq!((PARTY_FORMAT, needs(PARTY_FORMAT)), (14, Some("0.5.0")));
+	assert_eq!((PARTY_FORMAT, needs(PARTY_FORMAT)), (14, Some("0.5.2")));
 	let jump = compile(&guide_text(&["step One", "  skipto grouped when !party", "  accept 783", "step Walk", "  turnin 783", "step Grouped", "  label grouped", "  note Together."]));
 	assert!(jump.errors.is_empty(), "{}", jump.text);
 	assert_eq!(jump.steps()[0]["skipto"], json!([{ "to": "grouped", "when": { "k": "party", "neg": true } }]));
@@ -90,7 +90,7 @@ fn the_predicate_keeps_its_size_through_the_compiler_on_a_step_a_skipto_or_a_nex
 fn a_step_that_asks_for_a_party_and_for_no_party_warns_that_no_character_sees_it() {
 	let warning = "the step asks for `party` and `!party` of the same party: no character sees it";
 	// The same both ways: never both.
-	for (first, second) in [("when party", "when !party"), ("when party 3", "when !party 3")] {
+	for (first, second) in [("when party", "when !party"), ("when party 3", "when !party 3"), ("when party 2", "when !party"), ("when !party 3", "when party 4")] {
 		let text = guide_text(&["step One", &format!("  {first}"), &format!("  {second}"), "  note Go on."]);
 		let r = compile(&text);
 		let want = format!("test.guide:{}: {warning}", line_of(&text, first));

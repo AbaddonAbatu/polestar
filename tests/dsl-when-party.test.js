@@ -51,7 +51,7 @@ test('the predicate keeps its size through the compiler, on a step, a skipto or 
 	assert.deepEqual(whens(r), [[{ k: 'party', n: 3 }], [{ k: 'party', neg: true }]]);
 	assert.match(emitGuides(r.guides.map((guide) => ({ guide }))), /\n\t\t\t\t\twhen = \{ \{ k = "party", n = 3 \} \},\n/);
 	assert.equal(formatFor(r.guides), PARTY_FORMAT);
-	assert.deepEqual([PARTY_FORMAT, NEEDS[PARTY_FORMAT]], [14, '0.5.0']);
+	assert.deepEqual([PARTY_FORMAT, NEEDS[PARTY_FORMAT]], [14, '0.5.2']);
 	const jump = compile(guideText(['step One', '  skipto grouped when !party', '  accept 783', 'step Walk', '  turnin 783', 'step Grouped', '  label grouped', '  note Together.']));
 	assert.deepEqual([jump.errors, jump.warnings], [[], []], jump.text);
 	assert.deepEqual(plain(jump.guides[0].steps)[0].skipto, [{ to: 'grouped', when: { k: 'party', neg: true } }]);
@@ -72,4 +72,21 @@ test('a step that asks for a party and for no party warns that no character sees
 	assert.ok(compile(sized).warnings.includes(`test.guide:${lineOf(sized, 'when party 3')}: the step asks for \`party\` and \`!party\` of the same party: no character sees it`), sized);
 	const mixed = guideText(['step One', '  when party 3', '  when !party 4', '  note Go on.']);
 	assert.deepEqual(compile(mixed).warnings, []);
+});
+
+test('a party-only goal does not mark the whole guide as needing a group', () => {
+	const elite = (when) => compile(guideText(['step One', '  when ' + when, '  kill 95003']));
+	const party = elite('party 3');
+	assert.deepEqual(party.errors, []);
+	assert.equal(party.guides[0].group, undefined);
+	const solo = elite('!party');
+	assert.match(solo.errors.join(' '), /is elite/);
+	assert.equal(solo.guides[0].group, true);
+});
+
+test('party sizes warn only for an empty range, including the default minimum of two', () => {
+	for (const [a, b] of [['party 2', '!party'], ['!party 3', 'party 4'], ['party', '!party 2']]) {
+		const r = compile(guideText(['step One', '  when ' + a, '  when ' + b, '  note Go on.']));
+		assert.match(r.warnings.join(' '), /no character sees it/);
+	}
 });

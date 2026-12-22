@@ -310,12 +310,17 @@ step Back to Gornek
 | `buff <spell>` | the character has the aura of that spell id, a buff or a debuff (`when !buff 1126` while the blessing is not on) |
 | `equipped <item>` | the character wears the item (`when !equipped 6256` for the step that says to take the Fishing Pole in hand). While the client cannot say, neither `equipped` nor `!equipped` holds |
 | `indoors` | the character is indoors, as the game says it: in a cave, a mine or a building (`when indoors` for the step that leads back out). While the client cannot say, neither holds |
-| `party [N]` | the character is in a party, of N or more players when N is written (2 to 5, the character among them): a raid is no party, where quest kills do not count. `when party 3` is for a step that needs two more players, `when !party` for the way alone. Alone, `party` fails and the route passes the step as for any other state; for a group quest the player should decide on, `group <quest>` waits and asks |
+| `party [N]` | the character is in a party of at least N players, including the character. N is a whole number from 2 to 5 and defaults to 2. `when !party` holds alone or in a raid. `when !party 3` also holds in a party of two. If the game hides the roster, neither form holds |
 | `group <quest>` | the player chose to do that group quest; `!group` holds when they chose to skip it. Until they answer, the route waits at the step and asks (see "Group quests" below); not on a `next` line or a `skipto` |
 
 `!` in front of any predicate but `level` turns it around: `!onquest 788`
 holds while the quest is not in the log, `!has 159 x5` while the bags hold
 fewer than five. Names can be quoted or bare.
+
+`when party` works on a step, a `skipto` jump or a `next` option. Polestar
+checks again when the roster changes. Joining a party later does not reopen a
+step passed while alone. Use `when group <quest>` to ask the player whether
+to take a group quest. A pack that uses `party` needs Polestar 0.5.2.
 
 **Once the route moves past a step, its outcome stays.** Polestar stores
 whether the step's `when` held at that moment (once the quest log can be
@@ -325,8 +330,8 @@ the water runs out, and a step that applied stays done. The player can
 unskip such a step like any other; it then applies whatever its `when`,
 except a `complete <quest>`: a hand-in can't be done before its quest is, so
 an unskipped step whose `when` fails only on `complete` comes back once the
-quest is ready. One failure is never stored: a `complete <quest>` that fails while the
-player carries the quest (a Wanted hand-in passed before the elite is dead)
+quest is ready. Polestar saves no party decision while the game hides the
+roster. A `complete <quest>` that fails while the player carries the quest (a Wanted hand-in passed before the elite is dead)
 is checked again, and the step comes back once the quest is done. Nor, while
 the guide lasts, is a failure that can still turn as the player plays it: a
 `level>=N` or `level>N` not reached yet, a `skill <Profession> N` not

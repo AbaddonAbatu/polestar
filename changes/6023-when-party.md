@@ -1,8 +1,7 @@
 ---
 section: authors
 ---
-- Guide format: the `when party` predicate, with an optional size (`when party
-  3`): the step applies only while the character is in a party (2 to 5
-  players, never a raid); `when !party` is the way alone
-  (docs/GUIDE_FORMAT.md, "Conditions checked during play"). A pack with it
-  needs Polestar 0.5.0 (pack format 14) (thanks diegopzz).
+- Use `when party` on a step, `skipto` or `next` to follow the current party.
+  `when party 3` needs at least three players including you. `when !party`
+  applies alone or in a raid. Packs using this condition need Polestar 0.5.2
+  (format 14). Thanks to diegopzz (#6027).

@@ -25,7 +25,7 @@ const MATERIALS_FORMAT = 10;
 // Format 11, read by Polestar 0.4.1: a goal's `either` (one of a set in its step). An older Polestar would wait for
 // every goal of the set, so a pack that uses it is written in a format of its own.
 const EITHER_FORMAT = 11;
-const NEEDS = { 1: '0.1.0', 2: '0.2.4', 3: '0.2.5', 4: '0.2.6', 5: '0.3.0', 6: '0.3.0', 7: '0.3.0', 10: '0.4.0', 11: '0.4.1', 12: '0.4.4', 13: '0.4.5', 14: '0.5.0' };
+const NEEDS = { 1: '0.1.0', 2: '0.2.4', 3: '0.2.5', 4: '0.2.6', 5: '0.3.0', 6: '0.3.0', 7: '0.3.0', 10: '0.4.0', 11: '0.4.1', 12: '0.4.4', 13: '0.4.5', 14: '0.5.2' };
 // Format 11 also: the `buff` goal, a `rep` goal's `points` and the `rep` and `buff` when predicates. An
 // older Polestar refuses the pack as too new instead of refusing each guide with "unknown verb"
 // or "bad when", or counting a `rep` goal done at the start of its standing.
@@ -46,7 +46,7 @@ const SPEC_FORMAT = 12;
 // Format 13, read by Polestar 0.4.5: the `way` goal and when predicate (a guide's choice of ways the player picks).
 // An older Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when".
 const WAY_FORMAT = 13;
-// Format 14, read by Polestar 0.5.0: the `party` when predicate (the character is in a party, of a size or more). An
+// Format 14, read by Polestar 0.5.2: the `party` when predicate (the character is in a party, of a size or more). An
 // older Polestar refuses the pack as too new instead of refusing each guide with "bad when".
 const PARTY_FORMAT = 14;
 

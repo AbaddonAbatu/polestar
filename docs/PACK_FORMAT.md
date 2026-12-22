@@ -444,7 +444,7 @@ without its keys, refuses the guide. Polestar 0.2.6 reads every kind above
 but `"money"`, `"dungeon"`, `"upgrade"`, `"done"`, `"skill"`, `"cooldown"`, `"group"` and `"knows"`, which came after it: a guide with one, on a
 step or a `next` option, is written in format 5, so 0.2.6 says the pack needs
 Polestar 0.3.0 instead of refusing the guide ("bad when"). `"taxi"` came with
-Polestar 0.4.0 the same way (format 10), `"party"` with 0.5.0 (format 14).
+Polestar 0.4.0 the same way (format 10), `"party"` with 0.5.2 (format 14).
 Once the route has moved past a step,
 Polestar stores whether its `when` held (per character, guide and step) and
 reads that from then on.
@@ -1067,18 +1067,18 @@ a string `way` or `text` refuses the guide.
 ## Format 14
 
 Format 13 with the **`party` `when` predicate** (the character is in a
-party), on a step, a `skipto` or a `next` option. Polestar 0.5.0 and later
+party), on a step, a `skipto` or a `next` option. Polestar 0.5.2 and later
 read it; an older Polestar refuses the pack as too new.
 
-`party` predicate: `{ k = "party" }`, or `{ k = "party", n = <N> }` with the
-least size of the party (2 to 5); `neg = true` as for any predicate. It holds
-while the player is in a party of `n` or more players (2 without `n`), the
-player among them (`Compat.PartySize`: `IsInGroup` and never `IsInRaid`,
-`GetNumGroupMembers`). A raid is no party, where quest kills do not count. As
-the other states, it is read when the route reaches the step and the outcome
-stored: a step passed while alone stays passed. A roster change makes a guide
-that asks for it look again (`GROUP_ROSTER_UPDATE`, `GROUP_LEFT`). A size that
-is not a whole number from 2 to 5 refuses the guide.
+Write `{ k = "party" }` for any party or `{ k = "party", n = 3 }` for a
+party of at least three, counting the player. The default is two. Polestar
+refuses a guide unless each supplied `n` is a whole number from 2 to 5.
+
+`Compat.PartySize` reads `IsInGroup`, `IsInRaid` and `GetNumGroupMembers`.
+Alone or in a raid, the size is zero and `neg = true` holds. If the game
+hides the roster, neither form holds and the result is not saved. Guides
+using this condition check again on `GROUP_ROSTER_UPDATE` and `GROUP_LEFT`.
+A step passed while alone stays passed when a party forms later.
 
 ```lua
 { title = "Take the elite quest", when = { { k = "party", n = 3 } }, goals = { ... } }
@@ -1170,7 +1170,7 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   `equipped` and `indoors` when predicates) by 0.4.1 and later, format 12
   (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, and format 13
   (the `way` goal and when predicate) by 0.4.5 and later, and format 14
-  (the `party` when predicate) by 0.5.0 and later.
+  (the `party` when predicate) by 0.5.2 and later.
 - A pack in a format this Polestar does not read registers nothing; the
   Community guides page shows it as `too-new` with "Needs Polestar <version> or
   newer." (rule 5).

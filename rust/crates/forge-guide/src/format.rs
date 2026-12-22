@@ -53,7 +53,7 @@ pub const SPEC_FORMAT: u32 = 12;
 /// picks). An older Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad
 /// when".
 pub const WAY_FORMAT: u32 = 13;
-/// Format 14, read by Polestar 0.5.0: the `party` when predicate (the character is in a party, of a size or more). An
+/// Format 14, read by Polestar 0.5.2: the `party` when predicate (the character is in a party, of a size or more). An
 /// older Polestar refuses the pack as too new instead of refusing each guide with "bad when".
 pub const PARTY_FORMAT: u32 = 14;
 
@@ -69,7 +69,7 @@ pub fn needs(format: u32) -> Option<&'static str> {
 		11 => "0.4.1",
 		12 => "0.4.4",
 		13 => "0.4.5",
-		14 => "0.5.0",
+		14 => "0.5.2",
 		_ => return None,
 	})
 }

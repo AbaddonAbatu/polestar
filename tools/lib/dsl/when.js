@@ -187,11 +187,10 @@ function parseWhen(rest) {
 	}
 	if (kind === 'party') {
 		// Nothing after it: any party. A size: a party of that many players or more.
-		const s = /^(\d+)?$/.exec(args);
-		if (!s) return { error: '`party` takes nothing or the least size of the party: party [N]' };
-		if (s[1] !== undefined) {
-			const n = Number(s[1]);
-			if (n < PARTY_MIN || n > PARTY_MAX) return { error: `malformed party size "${s[1]}" (${PARTY_MIN} to ${PARTY_MAX} players)` };
+		if (args) {
+			if (!INT_RE.test(args)) return { error: '`party` takes nothing or the least size of the party: party [N]' };
+			const n = Number(args);
+			if (n < PARTY_MIN || n > PARTY_MAX) return { error: `malformed party size "${args}" (${PARTY_MIN} to ${PARTY_MAX} players)` };
 			value.n = n;
 		}
 		return { value };
@@ -238,4 +237,9 @@ function levelRange(p) {
 	return [p.n, 60];
 }
 
-module.exports = { STANDINGS, readStandingText, parseWhen, levelRange, PLACE, KINDS, SPECS, specList, WAY_RE };
+// Solo simulations may choose group quests, but never have a live party.
+function requiresParty(when) {
+	return (when || []).some((p) => p.k === 'party' && !p.neg);
+}
+
+module.exports = { requiresParty, STANDINGS, readStandingText, parseWhen, levelRange, PLACE, KINDS, SPECS, specList, WAY_RE };
