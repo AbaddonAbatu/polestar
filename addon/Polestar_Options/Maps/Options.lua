@@ -95,6 +95,7 @@ register({
 			help = L["Clears this character's recorded flight durations; estimates are used until they are flown again."],
 			onClick = function()
 				ns.CharState().flightTimes = {}
+				ns.CharState().flightScale = nil
 				ns.Print(L["Learned flight times cleared."])
 			end },
 	},
@@ -150,6 +151,12 @@ if CATEGORIES then
 			search = SERVICE_SEARCH[category.key] or "npc service, map pin, city, town",
 			help = category.key == "class" and L["Shows trainers for your character's class."] or L["Shows this service category on the map."],
 			disabled = servicesOff }
+		if category.key == "trainer" then
+			controls[#controls + 1] = { kind = "toggle", key = "maps.serviceKnownProfessions", label = L["Only learned professions"],
+				search = "profession trainer, learned professions, known professions, character, filter, map pin",
+				help = L["Shows profession trainers only for professions this character has learned."],
+				disabled = function() return servicesOff() or not ns.Get("maps.serviceFilters.trainer") end }
+		end
 	end
 	register({ page = MAP, tab = PLACES, section = L["NPC services"],
 		toggle = { kind = "toggle", key = "maps.servicePins", label = L["Show NPC services"],

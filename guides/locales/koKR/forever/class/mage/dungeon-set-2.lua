@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "먹스가 {item:21938}을(를) 받은 뒤 이미 가진 {item:21939}을(를) 요구하고 {item:22115}을(를) 줍니다. 계시기는 끝까지 간직하세요. {npc:16016}과(와) {npc:16033}을(를) 볼 수 있는 유일한 방법입니다.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov
-	["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84163}에는 {item:16685}({area:2279}, {area:1583}, {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16684}({area:2057}의 {npc:11261}, 약 8%, 또는 경매장)이(가) 필요합니다.",
+	-- {quest:84163} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov
-	["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84171}에는 {item:16685}({area:2279}, {area:1583}, {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16684}({area:2057}의 {npc:11261}, 약 8%, 또는 경매장)이(가) 필요합니다.",
+	-- {quest:84171} Just Compensation · {item:16685} Magister's Belt · {area:2279} Stratholme · {area:1583} Blackrock Spire · {area:2057} Scholomance · {item:16684} Magister's Gloves · {npc:11261} Doctor Theolen Krastinov · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -177,8 +179,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 병참장교({area:2268}, {area:3197}, 보루)가 판매합니다. 133골드 33실버이며 평판 할인으로 더 저렴해집니다.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 병참장교({area:2268}, {area:3197}, {area:813})가 판매합니다. 133골드 33실버이며 평판 할인으로 더 저렴해집니다.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -273,4 +275,7 @@ return {
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033}의 유령은 {area:254} 안쪽 높은 곳, {area:1583} 차원문 앞 바위턱에 서 있습니다. 그곳에서 유령 감지기를 사용하세요. {quest:8961}에는 {item:21987}({area:1584}의 {npc:9017}), {item:21988}(검은바위 첨탑 상층의 {npc:9816}), {item:21989}({zone:1451}의 {npc:15206}), {faction:529}의 {item:22014}이(가) 필요합니다.",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}: 최고는 마지막에",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: 최고는 마지막에",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 병참장교({area:2268}, {area:3197}, 보루)가 판매합니다. 133골드 33실버이며 평판 할인으로 더 저렴해집니다.",
+	-- ["{quest:84163} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84163}에는 {item:16685}({area:2279}, {area:1583}, {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16684}({area:2057}의 {npc:11261}, 약 8%, 또는 경매장)이(가) 필요합니다.",
+	-- ["{quest:84171} takes your {item:16685}: a rare drop from the mobs of {area:2279}, {area:1583} and {area:2057}, or the auction house, and your {item:16684}: {npc:11261} in {area:2057} (about 8%), or the auction house."] = "{quest:84171}에는 {item:16685}({area:2279}, {area:1583}, {area:2057} 몹의 희귀 드롭 또는 경매장)과 {item:16684}({area:2057}의 {npc:11261}, 약 8%, 또는 경매장)이(가) 필요합니다.",
 }

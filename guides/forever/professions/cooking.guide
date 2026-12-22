@@ -365,7 +365,7 @@ step Buy Recipe: Big Bear Steak · Ulthaan
   when way meat
   when !knows 3397
   only Alliance
-  buy 3734 x1 nearest
+  buy 3734 x1 npc 3960
 
 step Use Recipe: Big Bear Steak
   when way meat
@@ -705,7 +705,7 @@ step Buy Recipe: Hot Lion Chops · Zargh
   when way meat
   when !knows 3398
   only Horde
-  buy 3735 x1 nearest
+  buy 3735 x1 npc 3489
 
 step Use Recipe: Hot Lion Chops
   when way meat
@@ -897,6 +897,10 @@ step Cook 55 Roast Raptors until 225
 
 section Cooking 225-275
 
+step Reach level 35
+  tip Clamlette Surprise asks for level 35.
+  level 35
+
 step Get 12 Giant Eggs
   tip For Clamlette Surprise, which teaches Artisan Cooking.
   collect 12207 x12 nearest gather levels 41-58
@@ -909,10 +913,6 @@ step Get 10 Zesty Clam Meat
 step Get 20 Alterac Swiss
   tip For Clamlette Surprise, which teaches Artisan Cooking.
   buy 8932 x20 nearest
-
-step Reach level 35
-  tip Clamlette Surprise asks for level 35.
-  level 35
 
 step Accept Clamlette Surprise
   accept 6610

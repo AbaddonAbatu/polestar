@@ -423,10 +423,10 @@ local function hasClass(list, class)
 	return false
 end
 
--- Profession: a quest for a profession the character has not learned (The
--- Demon Forge, Sweet Serenity: blacksmiths; The Spectral Chalice: miners)
--- is offered only to one who has it (Lookup.QuestBlock, as #2118's follow-ups).
-local NOT_YOURS = { faction = true, race = true, class = true, profession = true }
+-- Profession / spell: a quest for a profession or specialization the character
+-- lacks (The Demon Forge, Sweet Serenity: blacksmiths / Weaponsmith; The
+-- Spectral Chalice: miners) is offered only to one who holds it.
+local NOT_YOURS = { faction = true, race = true, class = true, profession = true, spell = true }
 
 -- Whether a chain quest is an errand: nothing to do but talk (no
 -- objectives, and any standing it names already held), given (not by an
@@ -1171,9 +1171,10 @@ function Dungeons.PickupPlan(key, offer)
 						if not inLog(r.id) and not startable(r, pre, from, p)
 							and not (preDone(r) and Dungeons.DropPoint(key, r, from, r)) then ok = false end
 						-- One done inside an instance (another dungeon's boss, its
-						-- drops) is no pick-up: Kirtonos the Herald before
-						-- Menethil's Gift.
-						if not inLog(r.id) and insideOnly(r) then ok = false end
+						-- drops, or a quest on another dungeon's own page such as
+						-- Shadowfang Keep's The Horn of Xelthos before Scarlet
+						-- Monastery's The Eye of Bhossca, #6704) is no pick-up.
+						if (not inLog(r.id) and insideOnly(r)) or (not onPage[r.id] and Dungeons.OnOtherPage and Dungeons.OnOtherPage(key, r.id)) then ok = false end
 						pre[#pre + 1] = r
 					end
 				end
@@ -1239,7 +1240,8 @@ function Dungeons.PickupPlan(key, offer)
 	end
 	for _, t in ipairs(plan.take) do addWings(t.quest) end
 	for _, pq in ipairs(plan.carried) do addWings(pq) end
-	if wings then plan.dungeon.entrance = Dungeons.EntranceFor(key, wings) or plan.dungeon.entrance end
+	plan.wings = wings -- the run can span several wings or start at a different, unlocked door
+	if wings then plan.dungeon.entrance = Dungeons.EntranceFor(key, wings, true) or plan.dungeon.entrance end
 	-- A quest in the log whose items come from objects at its giver, missing
 	-- from the bags, still takes the guide to that giver (#4042: Blueleaf
 	-- Tubers carried, and the crate, manual and stick left in Ratchet). Not
@@ -2326,7 +2328,7 @@ function Dungeons.OutsideWork(plan)
 	local seen = {}
 	-- giver: where the quest is taken (the take's, the page's for a carried one): an item collected right
 	-- there (atGiver, #4042: Blueleaf Tubers' crate, manual and stick) is that stop's, not work of its own.
-	local function work(r, take, giver)
+	local function work(r, take, giver, pageQuest)
 		if not r or seen[r.id] then return end
 		seen[r.id] = true
 		local goals = Dungeons.WorkLeft(r, here)
@@ -2343,7 +2345,8 @@ function Dungeons.OutsideWork(plan)
 		-- note: how the quest is done beyond its rows (the Codex's `how`: the amulet on each Khan's spirit,
 		-- the gems from inside, the combining), on the step.
 		local how = type(r.how) == "string" and r.how ~= "" and L[r.how] or nil
-		out[#out + 1] = { quest = r.id, title = ns.Compat.GetQuestTitle(r.id) or r.title, rec = r, goals = goals, take = take, optional = far, note = how }
+		out[#out + 1] = { quest = r.id, title = ns.Compat.GetQuestTitle(r.id) or r.title, rec = r, goals = goals, take = take, optional = far, note = how,
+			via = pageQuest.viaEntrance and located(e) and e or nil, dungeon = plan.dungeon.name }
 	end
 	for _, t in ipairs(plan.take or {}) do
 		-- The chain's quests open now (none of the take's other prerequisites before them).
@@ -2365,12 +2368,12 @@ function Dungeons.OutsideWork(plan)
 					chain = { n = n, of = math.max(n, of) }, opens = t.quest.id }
 			end
 		end
-		if not t.way then work(t.rec or C.Quest(t.quest.id), true, t.giver) end
+		if not t.way then work(t.rec or C.Quest(t.quest.id), true, t.giver, t.quest) end
 	end
 	for _, pq in ipairs(plan.carried or {}) do
 		if not (ns.Compat.IsQuestReadyForTurnIn and ns.Compat.IsQuestReadyForTurnIn(pq.id)) then
 			local r = C.Quest(pq.id)
-			work(r, false, r and Dungeons.Giver(pq, here, r))
+			work(r, false, r and Dungeons.Giver(pq, here, r), pq)
 		end
 	end
 	return out
@@ -2992,6 +2995,7 @@ local function route(key, plan, outside, open, start)
 	local ways = {}
 	for _, t in ipairs(plan.take) do if t.way then ways[t.quest.id] = t.way end end
 	-- The quests with a work step: that step's note says how they are done.
+	local previousMouth
 	local worked = {}
 	for _, w in ipairs(outside or {}) do if not w.chain then worked[w.quest] = true end end
 	for _, i in ipairs(order) do
@@ -3035,6 +3039,17 @@ local function route(key, plan, outside, open, start)
 		elseif s.kind == "work" then
 			-- The quest's work out in the world: its goals as a step of their own.
 			local goals = {}
+			-- The outer mine is still in the world. Lead through its mouth once
+			-- for consecutive objectives, without starting the dungeon run (#5721).
+			local mouth = s.work.via
+			if mouth and mouth ~= previousMouth then
+				local target = workEnds(s.work.goals)
+				local inside = #units == 0 and from and target and ns.Compat.IsIndoors()
+					and (yards(from, target) or math.huge) < (yards(mouth, target) or 0)
+				if not inside then
+					goals[1] = { t = "goto", text = s.work.dungeon, map = mouth.map, x = mouth.x, y = mouth.y, f = mouth.f, z = mouth.z }
+				end
+			end
 			for _, g in ipairs(s.work.goals) do goals[#goals + 1] = g end
 			local gl = gates[s.rec.id]
 			units[#units + 1] = { quest = s.rec.id, title = s.work.title, goals = goals, note = s.work.note,
@@ -3096,6 +3111,7 @@ local function route(key, plan, outside, open, start)
 			end
 			last = s.kind ~= "whole" and u or nil
 		end
+		previousMouth = s.work and s.work.via
 		pos = s.outP or pos
 	end
 	-- Steps: lone stops at the same NPC, or at one place (SAME_STOP), in a row are one step; and a lone stop
@@ -3303,7 +3319,7 @@ function Dungeons.PickupGuide(key)
 		local enemy = Dungeons.EnemyEntrance and Dungeons.EnemyEntrance(key)
 		if enemy then table.insert(notes, 1, enemy) end
 		-- `run`: out of the dungeon before the run is over, the way leads back in (Dungeons.Run.BackIn, #4869).
-		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, z = type(e.z) == "number" and e.z or nil, entrance = true, run = key }
+		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, z = type(e.z) == "number" and e.z or nil, entrance = true, run = key, wing = plan.wings }
 	end
 	if #notes > 0 then last.note = table.concat(notes, " ") end
 	-- The hand-in half (Dungeons/Handin.lua) is built after the run, from the

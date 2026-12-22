@@ -104,7 +104,9 @@ local function context(e)
 	local log = C and C.GetLogQuests and C.GetLogQuests()
 	e.log = type(log) == "table" and #log or nil
 	e.combat = InCombatLockdown and InCombatLockdown() or nil
-	e.map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+	local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+	if C and C.Readable then map = C.Readable(map) end
+	e.map = type(map) == "number" and map or nil
 end
 
 local function frameName(x)
