@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- Quality of Life: a new **Keep in dungeons** option under *Vendors > Bags*
-  (`qol.bagInDungeons`, off by default) keeps the low-bag-space junk button on
-  screen inside dungeons even when the guide window hides in instances
-  (thanks Mev, #4290).
+- Turn on **Keep in dungeons** under *Quality of Life > Vendors > Bags* to
+  keep the junk button when your bags are nearly full and the guide hides
+  automatically in a dungeon. It’s off by default (thanks Mev for the
+  suggestion, #4290, and kaeldrin-gh for #5703).

@@ -1450,17 +1450,17 @@ function ns.GuideWindowOn()
 	return ns.Get("ui.shown") ~= false and not awayInside
 end
 
--- UI/GuideFrame.lua: whether the window is waiting out an instance. A change
--- fires GUIDE_SHOWN, for what goes and comes back with the guide.
-function ns.SetGuideAwayInside(away)
-	away = away and true or false
-	if away == awayInside then return end
-	awayInside = away
+-- The instance kind the guide is waiting out, or false. A direct move from
+-- a dungeon to another kind also refreshes the bag button (#4290).
+function ns.SetGuideAwayInside(kind)
+	kind = kind or false
+	if kind == awayInside then return end
+	awayInside = kind
 	ns.Fire("GUIDE_SHOWN", ns.GuideShown())
 end
 
-function ns.GuideAwayInside()
-	return awayInside
+function ns.GuideAwayInDungeon()
+	return awayInside == "party"
 end
 
 ---------------------------------------------------------------------------

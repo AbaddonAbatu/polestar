@@ -227,8 +227,8 @@ end
 -- plus inside dungeons when qol.bagInDungeons is on (#4290).
 function Buttons.BagShown()
 	if Buttons.Shown() then return true end
-	return QoL.On("bagInDungeons") and not ns.Hidden() and not ns.PauseHides("window")
-		and ns.Get("ui.shown") ~= false and ns.GuideAwayInside and ns.GuideAwayInside() and true or false
+	return ns.GuideAwayInDungeon() and QoL.On("bagInDungeons") and ns.Get("ui.shown") ~= false
+		and not ns.Hidden() and not ns.PauseHides("window")
 end
 
 -- The holder's spot (it sits where the quest item button does) and each

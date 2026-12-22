@@ -2369,6 +2369,8 @@ L["Shows XP from completed quests you can turn in on the game's XP bar and in it
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "Zindanlarda göster"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Zindanda rehber otomatik olarak gizlense bile çantaların neredeyse doluysa çanta düğmesi görünür."
 
 -- Rares/View.lua, Rares/Options.lua
 L["Seen"] = "Görülenler"

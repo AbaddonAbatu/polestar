@@ -59,7 +59,7 @@ return {
 			probe = function() return item:IsShown() and true or false end },
 		-- Inside a dungeon (guide window waiting out an instance): the bag button hides, or stays when qol.bagInDungeons is on (#4290).
 		["qol.bagInDungeons"] = {
-			prepare = function() Polestar.SetGuideAwayInside(true); stub.advance(0.2) end,
+			prepare = function() Polestar.SetGuideAwayInside("party"); stub.advance(0.2) end,
 			cleanup = function() Polestar.SetGuideAwayInside(false); stub.advance(0.2) end,
 			probe = function() return bag:IsShown() and true or false end },
 		-- The target button, or beside its list the Polestar mark in its slot.
