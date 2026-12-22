@@ -8,7 +8,7 @@
 return {
 	-- Guide
 	-- {zone:1446} Tanaris
-	["{zone:1446} & South-west Azshara"] = "",
+	["{zone:1446} & South-west Azshara"] = "{zone:1446} e sudoeste de Azshara",
 
 	-- Step 2: Mirage Raceway
 	-- {area:2240} Mirage Raceway · {area:439} Shimmering Flats · {zone:1441} Thousand Needles · {npc:4454} Fizzle Brassbolts · {npc:4630} Pozzik · {npc:4709} Zamek · {quest:1137} News for Fizzle
@@ -27,22 +27,16 @@ return {
 	["Ride south-east off the {area:439} into {zone:1446}. {area:976} is just inside the border."] = "Saia de {area:439} para o sudeste, rumo a {zone:1446}. {area:976} fica logo depois da fronteira.",
 	-- {quest:2864} Tran'rek
 	["{quest:2864}, north side of town"] = "{quest:2864}, no lado norte da cidade",
-	-- {quest:2864} Tran'rek · {quest:3362} Thistleshrub Valley · {area:976} Gadgetzan
-	["{quest:2864}: keep it, the {quest:3362} waits for the Un'Goro guide's {area:976} landing"] = "{quest:2864}: guarde-a, o {quest:3362} fica para a chegada a {area:976} no guia de Un'Goro",
-	-- {npc:7564} Marin Noggenfogger · {quest:3362} Thistleshrub Valley · {npc:5955} Tooga
-	["{npc:7564}: Dew Collectors (47-48) on the northern rim of {quest:3362} right beside {npc:5955}"] = "",
+	-- {npc:7564} Marin Noggenfogger · {area:980} Thistleshrub Valley · {npc:5955} Tooga
+	["{npc:7564}: Dew Collectors (47-48) on the northern rim of {area:980} right beside {npc:5955}"] = "",
 	-- {npc:7407} Chief Engineer Bilgewhizzle
 	["{npc:7407}, by the water tower"] = "{npc:7407}, junto à torre d'água",
 	-- {npc:7408} Spigot Operator Luglunket
 	["{npc:7408}, next to him"] = "{npc:7408}, ao lado dele",
-	-- {npc:11758} Andi Lynn · {area:983} Dunemaul Compound
-	["{npc:11758}: keep it, the {area:983} waits for the same landing"] = "{npc:11758}: guarde-a, {area:983} fica para essa mesma chegada",
 	-- {npc:14743} Jhordy Lapforge · {quest:97536} Gnomish Garbage
 	["{npc:14743}: {quest:97536}, dump the crate five times across the desert"] = "",
 	-- {npc:7763} Curgle Cranklehop · {quest:2944} The Super Snapper FX · {zone:1425} Hinterlands
 	["{npc:7763}: {quest:2944}, take Gammerita's photo on the {zone:1425} coast"] = "",
-	-- {npc:7763} Curgle Cranklehop · {area:702} Rut'theran Village
-	["{npc:7763}: his crate goes to {area:702}, later"] = "{npc:7763}: o caixote dele vai para {area:702}, depois",
 
 	-- Step 5: The Super Egg-O-Matic
 	-- {item:8564} Hippogryph Egg · {zone:1444} Feralas · {object:142071} Egg-O-Matic · {area:976} Gadgetzan
@@ -136,10 +130,6 @@ return {
 	-- {quest:2768} Divino-matic Rod · {npc:7604} Sergeant Bly
 	["{quest:2768}: {npc:7604}, inside"] = "{quest:2768}: {npc:7604}, lá dentro",
 
-	-- Step 21: Gadgetzan
-	-- {area:982} Noxious Lair · {area:976} Gadgetzan
-	["keep it: the {area:982}'s Centipaar (48-50) wait for the Un'Goro guide's {area:976} landing at about 49.5"] = "guarde-a: os Centipaar (48-50) de {area:982} ficam para a chegada a {area:976} no guia de Un'Goro, por volta do 49,5",
-
 	-- Step 22: Tran'rek
 	-- {area:978} Zul'Farrak · {npc:7876} Tran'rek
 	["Your {area:978} scarab shells: {npc:7876}, on the north side of town."] = "As carapaças de escaravelho de {area:978}: {npc:7876}, no lado norte da cidade.",
@@ -152,40 +142,35 @@ return {
 	-- {quest:3042} Troll Temper · {npc:7804} Trenton Lighthammer
 	["The {quest:3042}: {npc:7804}, in town."] = "A {quest:3042}: {npc:7804}, na cidade.",
 
-	-- Step 25: Challenge of the Desert Wolf
-	-- {area:976} Gadgetzan · {npc:222856} Odd Totem
-	["Ride south-west out of {area:976} to the {npc:222856} at 43.0,41.3, take its challenge and run north-east to the second totem at 45.7,37.7."] = "",
-	["Reach Old Totem"] = "",
-
-	-- Step 26: The Broken Pillar
+	-- Step 25: The Broken Pillar
 	-- {area:1938} Broken Pillar
 	["The {area:1938}"] = "{area:1938}",
 	-- {area:1938} Broken Pillar · {npc:7771} Marvon Rivetseeker · {quest:3161} Gahz'ridian
-	["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm shows the {quest:3161} mounds, which lie thick in the sand around the camp and south-west toward the ogres."] = "",
+	["The dig camp is at the {area:1938}, to the south. {npc:7771}'s detector helm reveals the {quest:3161} mounds around the camp and south-west toward the ogres: when one mound is dug, the next appears nearby."] = "",
 	-- {npc:7771} Marvon Rivetseeker · {quest:3380} The Sunken Temple
 	["{npc:7771}: {quest:3380}, from Angelas in Feathermoon"] = "",
 	-- {npc:7771} Marvon Rivetseeker · {item:10556} Stone Circle · {area:392} Ratchet · {zone:1452} Winterspring
 	["{npc:7771}: the {item:10556} is in {area:392}, on the {zone:1452} guide's pass, which hands it in here: keep it"] = "",
 
-	-- Step 27: Dunemaul Compound
-	-- {npc:12046} Gor'marok the Ravager
+	-- Step 26: Dunemaul Compound
 	-- plural, as words: Dunemaul Ogres = {npc:5471} Dunemaul Ogre
-	["Ride south-west to the ogre compound and keep to its south end (Dunemaul Ogres, 45-46); the Brutes, Enforcers and {npc:12046} inside wait for the Un'Goro guide."] = "",
+	["Ride south-west to the ogre compound and keep to its south end (Dunemaul Ogres, 45-46); the Brutes, Enforcers and Gor'marok inside wait for the Un'Goro guide."] = "",
 	-- {item:278186} Brilliantly Polished Bangle
 	["{item:278186}, from any Dunemaul ogre"] = "{item:278186}, de qualquer ogro Dunamalho",
 
-	-- Step 28: Thistleshrub Dew Collectors
+	-- Step 27: Thistleshrub Dew Collectors
 	-- plural, as words: Thistleshrub Dew Collectors = {npc:5481} Thistleshrub Dew Collector
 	["Thistleshrub Dew Collectors"] = "",
-	-- {quest:3362} Thistleshrub Valley · {item:8428} Laden Dew Gland
+	-- {area:980} Thistleshrub Valley · {item:8428} Laden Dew Gland
 	-- plural, as words: Thistleshrub Dew Collectors = {npc:5481} Thistleshrub Dew Collector
-	["Ride west to the northern rim of {quest:3362} around 28.2,62.9 and pull Thistleshrub Dew Collectors (47-48) singly from the outer edge until you get a {item:8428}; leave the Rootshapers (49-50) deeper in the valley for the Un'Goro guide."] = "",
+	["Ride west to the northern rim of {area:980} around 28.2,62.9 and pull Thistleshrub Dew Collectors (47-48) singly from the outer edge until you get a {item:8428}; leave the Rootshapers (49-50) deeper in the valley for the Un'Goro guide."] = "",
 
-	-- Step 29: Tooga
-	-- {npc:5955} Tooga · {quest:3362} Thistleshrub Valley
-	["The little turtle {npc:5955} wanders the west edge of the {quest:3362} between several spots: the arrow goes from one to the next until you find him. Take him from the edge and leave the Thistleshrubs (48-50) alone."] = "A tartaruguinha {npc:5955} vaga pela borda oeste de {quest:3362} entre vários pontos: a seta vai de um para o outro até você encontrá-la. Pegue-a pela borda e deixe os Cardos (48-50) em paz.",
+	-- Step 28: Tooga
+	-- {npc:5955} Tooga · {area:980} Thistleshrub Valley
+	-- was: ["The little turtle {npc:5955} wanders the west edge of the {quest:3362} between several spots: the arrow goes from one to the next until you find him. Take him from the edge and leave the Thistleshrubs (48-50) alone."] = "A tartaruguinha {npc:5955} vaga pela borda oeste de {quest:3362} entre vários pontos: a seta vai de um para o outro até você encontrá-la. Pegue-a pela borda e deixe os Cardos (48-50) em paz."
+	["The little turtle {npc:5955} wanders the west edge of the {area:980} between several spots: the arrow goes from one to the next until you find him. Take him from the edge and leave the Thistleshrubs (48-50) alone."] = "",
 
-	-- Step 30: Tooga's escort
+	-- Step 29: Tooga's escort
 	-- {npc:5955} Tooga
 	["{npc:5955}'s escort"] = "Escolta de {npc:5955}",
 	-- {npc:5955} Tooga · {npc:6015} Torta · {area:977} Steamwheedle Port
@@ -193,26 +178,32 @@ return {
 	-- {npc:5955} Tooga
 	["{npc:5955}, beside her: Oasis"] = "{npc:5955}, ao lado dela: Oásis",
 
-	-- Step 31: Steamwheedle Port
+	-- Step 30: Steamwheedle Port
 	-- {npc:6015} Torta · {area:977} Steamwheedle Port
 	["From {npc:6015}, {area:977} is just west along the shore."] = "A partir de {npc:6015}, {area:977} fica logo a oeste, pela costa.",
 
-	-- Step 32: Caliph Scorpidsting
+	-- Step 31: Caliph Scorpidsting
 	-- {area:985} Waterspring Field · {npc:7847} Caliph Scorpidsting
 	-- plural, as words: Wastewander Rogues = {npc:5615} Wastewander Rogue
 	["Ride south-east to {area:985}. {npc:7847} stands in the middle of the southern Wastewander camp: clear around him first.\nCareful: Two stealthed Wastewander Rogues travel with him wherever he goes. At his spawn camp, two shadowmages and their minions are close enough to join a fight with him. Out by the towers you can fight him without them."] = "Cavalgue para sudeste até {area:985}. {npc:7847} fica no meio do acampamento Errante do sul: limpe em volta dele antes.\nCuidado: dois Ladinos Errantes furtivos acompanham o Califa aonde ele for. No acampamento onde ele surge, dois magos das sombras e seus lacaios estão perto o bastante para entrar na luta. Lá perto das torres dá para enfrentá-lo sem eles.",
 
-	-- Step 33: Gadgetzan
+	-- Step 32: Gadgetzan
 	-- {quest:2641} Sprinkle's Secret Ingredient · {item:8526} Violet Tragan · {zone:1425} Hinterlands
 	["{quest:2641}: {item:8526} in the {zone:1425} lake, next guide"] = "",
+
+	-- Step 33: Fly to Talrendis Point
+	-- {area:3137} Talrendis Point
+	["Fly to {area:3137}"] = "Voe para {area:3137}",
+	-- {area:3137} Talrendis Point · {zone:1447} Azshara
+	["Fly north directly to {area:3137} to clear south-west {zone:1447}'s level 45-48 quests before crossing to the Eastern Kingdoms."] = "",
+	-- {area:976} Gadgetzan
+	["{area:976} flight master"] = "Mestre de voo de {area:976}",
 
 	-- Step 34: Fly to Astranaar
 	-- {area:415} Astranaar
 	["Fly to {area:415}"] = "Voe para {area:415}",
 	-- {area:415} Astranaar · {zone:1447} Azshara
 	["Fly north to {area:415} to clear south-west {zone:1447}'s level 45-48 quests before crossing to the Eastern Kingdoms."] = "",
-	-- {area:976} Gadgetzan
-	["{area:976} flight master"] = "Mestre de voo de {area:976}",
 
 	-- Step 35: Into Azshara
 	-- {zone:1447} Azshara
@@ -253,17 +244,10 @@ return {
 	["The Spitelash Warriors (46-47) and Screamers (47-48) hold the south-western shore north-east of the satyrs, clear of the northern high-level camps."] = "",
 
 	-- Step 42: Talrendis Point
-	-- {area:3137} Talrendis Point
-	["Ride back south-west to {area:3137}."] = "",
-	-- {npc:239822} Commander Truesong · {quest:88809} Preserving Eldarath · {zone:1447} Azshara
-	["{npc:239822}: {quest:88809}, worked on the later {zone:1447} pass"] = "",
-	-- {npc:239822} Commander Truesong · {quest:88821} Making Contact · {npc:239831} Saria Fairmoon · {zone:1447} Azshara
-	["{npc:239822}: {quest:88821}, for {npc:239831} on the later {zone:1447} pass"] = "",
+	-- {area:3137} Talrendis Point · {zone:1447} Azshara · {zone:1452} Winterspring
+	["Ride back south-west to {area:3137}. Leave the higher-level {zone:1447} follow-ups (88809, 88821, 89013) until the unified {zone:1447} pass on the {zone:1452} guide."] = "",
 	-- {npc:239822} Commander Truesong · {quest:92345} Beneath Nordrassil · {npc:4217} Mathrengyl Bearwalker · {zone:1457} Darnassus · {zone:1448} Felwood
 	["{npc:239822}: {quest:92345}, for {npc:4217} in {zone:1457} on the {zone:1448} guide: keep it"] = "",
-	-- {npc:240482} Berdun Cliffbrew · {quest:89013} Gettin' Buzzed · {zone:1447} Azshara
-	-- plural, as words: Honey Wasps = {npc:236028} Honey Wasp
-	["{npc:240482}: {quest:89013}, Honey Wasps on the later {zone:1447} pass"] = "",
 
 	-- Step 44: Fly to Auberdine
 	-- {area:442} Auberdine
@@ -359,6 +343,7 @@ return {
 	-- ["The Wanted poster by {npc:7882}"] = "O cartaz de Procurado junto a {npc:7882}",
 	-- ["The little turtle {npc:5955} hides at the north end of the valley. Lead him home to his wife {npc:6015}, by the water just east of {area:977}: he walks slowly and the desert's beasts go for him, so keep him alive."] = "A tartaruguinha {npc:5955} se esconde no extremo norte do vale. Leve-o para casa, até a esposa {npc:6015}, junto à água logo a leste de {area:977}: ele anda devagar e as feras do deserto vão atrás dele, então mantenha-o vivo.",
 	-- ["The little turtle {npc:5955} hides at the north end of the {quest:3362}: take him from the edge and leave the Thistleshrubs (48-50) alone. Lead him home to his wife {npc:6015}, by the water just east of {area:977}: he walks slowly and the desert's beasts go for him, so keep him alive."] = "A tartaruguinha {npc:5955} se esconde no extremo norte do {quest:3362}: pegue-o pela borda e deixe os Moitagulhas (48-50) em paz. Leve-o para casa, até a esposa {npc:6015}, junto à água logo a leste de {area:977}: ele anda devagar e as feras do deserto vão atrás dele, então mantenha-o vivo.",
+	-- ["The little turtle {npc:5955} wanders the west edge of the {quest:3362} between several spots: the arrow goes from one to the next until you find him. Take him from the edge and leave the Thistleshrubs (48-50) alone."] = "A tartaruguinha {npc:5955} vaga pela borda oeste de {quest:3362} entre vários pontos: a seta vai de um para o outro até você encontrá-la. Pegue-a pela borda e deixe os Cardos (48-50) em paz.",
 	-- ["The tougher Wastewander rogues, shadow mages and assassins camp south-east of {area:976}, south of the bandits. Leave {npc:7847} in the middle of the southern camp for later."] = "Os Ladinos Errantes, Magos das Sombras Errantes e Assassinos Errantes, mais fortes, acampam a sudeste de {area:976}, ao sul dos bandidos. Deixe {npc:7847}, no meio do acampamento do sul, para depois.",
 	-- ["The {area:2240} lies on the {area:439} in south-east {zone:1441}: {npc:4454} is in the gnomes' camp beside the track, Zamek by the goblin camp."] = "{area:2240} fica em {area:439}, no sudeste de {zone:1441}: {npc:4454} está no acampamento dos gnomos, ao lado da pista, e Zamek, junto ao acampamento dos goblins.",
 	-- ["The {area:2240} lies on the {area:439} in south-east {zone:1441}: {npc:4454} is in the gnomes' camp beside the track, {npc:4709} by the goblin camp."] = "{area:2240} fica em {area:439}, no sudeste de {zone:1441}: {npc:4454} está no acampamento dos gnomos, ao lado da pista, e {npc:4709}, junto ao acampamento dos goblins.",
@@ -369,11 +354,13 @@ return {
 	-- ["for {zone:1457}: the route takes you there at 47"] = "para {zone:1457}: a rota leva você lá no nível 47",
 	-- ["grind on {npc:5471}, at the compound's south end"] = "mate {npc:5471} até subir, no extremo sul do complexo",
 	-- ["grind on {npc:5474}"] = "mate {npc:5474} até subir",
+	-- ["keep it: the {area:982}'s Centipaar (48-50) wait for the Un'Goro guide's {area:976} landing at about 49.5"] = "guarde-a: os Centipaar (48-50) de {area:982} ficam para a chegada a {area:976} no guia de Un'Goro, por volta do 49,5",
 	-- ["the book on her table"] = "o livro na mesa dela",
 	-- ["the soil comes from {zone:1449}, later"] = "o solo vem de {zone:1449}, mais tarde",
 	-- ["{area:702} flight master"] = "Mestre de voo de {area:702}",
 	-- ["{item:8593}; below ground"] = "{item:8593}; no subterrâneo",
 	-- ["{npc:11758}, on the east side of town"] = "{npc:11758}, no lado leste da cidade",
+	-- ["{npc:11758}: keep it, the {area:983} waits for the same landing"] = "{npc:11758}: guarde-a, {area:983} fica para essa mesma chegada",
 	-- ["{npc:12046}, below ground"] = "{npc:12046}, no subterrâneo",
 	-- ["{npc:3516}, at the top of the tree"] = "{npc:3516}, no topo da árvore",
 	-- ["{npc:5594}, inside"] = "{npc:5594}, lá dentro",
@@ -382,11 +369,13 @@ return {
 	-- ["{npc:7564}: keep it for the same landing"] = "{npc:7564}: guarde-a para essa mesma chegada",
 	-- ["{npc:7583}'s next ingredient grows in the {zone:1425}, and the route never brings it back: skip it."] = "O próximo ingrediente de {npc:7583} cresce em {zone:1425}, e a rota nunca o traz de volta: pule.",
 	-- ["{npc:7740}, beside her"] = "{npc:7740}, ao lado dela",
+	-- ["{npc:7763}: his crate goes to {area:702}, later"] = "{npc:7763}: o caixote dele vai para {area:702}, depois",
 	-- ["{npc:7881}'s next delivery goes back to {area:35}: skip it."] = "A próxima entrega de {npc:7881} volta para {area:35}: pule.",
 	-- ["{npc:7881}, in the port's tavern"] = "{npc:7881}, na taverna do porto",
 	-- ["{npc:7907} stands upstairs, above {npc:7916}: go up inside, the arrow cannot tell the floors apart."] = "{npc:7907} fica no andar de cima, acima de {npc:7916}: suba por dentro, a seta não diferencia os andares.",
 	-- ["{npc:7907}'s next errand goes to {zone:1446}: skip it."] = "A próxima tarefa de {npc:7907} vai para {zone:1446}: pule-a.",
 	-- ["{npc:7916}: the feathers lie in the {zone:1425}, next"] = "{npc:7916}: as penas ficam em {zone:1425}, em seguida",
+	-- ["{quest:2864}: keep it, the {quest:3362} waits for the Un'Goro guide's {area:976} landing"] = "{quest:2864}: guarde-a, o {quest:3362} fica para a chegada a {area:976} no guia de Un'Goro",
 	-- ["{quest:3362}: kill these as you meet them"] = "{quest:3362}: vá matando estes pelo caminho",
 	-- ["{zone:1457} first, while you are on this side of the sea: Troyas' answer, {npc:7763}'s crate, Tyrande and the soil errand, then the boat from {area:442} to {area:150} and the gryphon to {area:348}."] = "Primeiro {zone:1457}, enquanto você está deste lado do mar: a resposta de Troyas, o caixote de {npc:7763}, Tyrande e a tarefa do solo; depois o barco de {area:442} para {area:150} e o grifo para {area:348}.",
 }

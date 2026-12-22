@@ -311,5 +311,5 @@ fn a_flight_before_a_zeppelin_names_the_next_crossing_to_silverpine_5196() {
 	) else {
 		return;
 	};
-	assert_eq!(out, json!(["Fly to Orgrimmar, then take the zeppelin to Undercity", "Take the zeppelin to Undercity, then fly to The Sepulcher"]));
+	assert_eq!(out, json!(["Fly to Orgrimmar, then take the zeppelin to Undercity", "Take the zeppelin to Undercity (South platform - Frezza), then fly to The Sepulcher"]));
 }

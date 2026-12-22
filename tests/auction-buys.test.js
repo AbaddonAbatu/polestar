@@ -375,3 +375,147 @@ test('a step change that leaves the lists as they were announces nothing, and th
 		unread: { step: 4, fired: [{ arrived: false, same: false }], refills: 1 },
 	}]);
 });
+
+test('the shopping list combines remaining amounts across sections and prices the whole stack (#5601)', () => {
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `
+			local M, E = Polestar.Materials, Polestar.Engine
+			E.GetGuide = function() return { id = "test/bars", title = "Engineering" } end
+			local function bars(n, held)
+				return { item = 2841, name = "Bronze Bar", way = "buy", need = n, held = held, toGet = n - held }
+			end
+			local first = bars(20, 0)
+			E.MaterialRows = function() return {
+				{ title = "First", items = { first } },
+				{ title = "Second", items = { bars(30, 0) } },
+			} end
+			M.Price = function(item, count) return count * 2, { short = count > 40 } end
+			local rows = M.BuyRows()
+			local r = rows[1]
+			emit({ #rows, r.toBuy, r.need, r.have, r.section, r.price, r.info and r.info.short })
+			first = bars(20, 5)
+			r = M.BuyRows()[1]
+			emit({ r.toBuy, r.have })
+			first = bars(20, 20)
+			emit(M.BuyRows()[1].toBuy)
+		`,
+	});
+	assert.deepEqual(emitted, [[1, 50, 50, 0, 'First, Second', 100, true], [45, 5], 30]);
+});
+
+test('a queued search for the same commodity fills its own quantity on its own results (#5601)', () => {
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `
+			AuctionHouseFrame = CreateFrame("Frame", "AuctionHouseFrame", UIParent)
+			function AuctionHouseFrame:SelectBrowseResult(result) end
+			AuctionHouseFrameMixin = { Event = { CommoditiesQuantitySelectionChanged = "quantity" } }
+			function AuctionHouseFrame:TriggerEvent(event, count) emit(count) end
+			C_AuctionHouse = {
+				MakeItemKey = function(id) return { itemID = id } end,
+				GetItemKeyInfo = function() return { isCommodity = true } end,
+				GetNumCommoditySearchResults = function() return 1 end,
+				GetCommoditySearchResultInfo = function() return { unitPrice = 200, quantity = 50 } end,
+			}
+			local M = Polestar.Materials
+			assert(M.Search(2841, 20))
+			assert(M.Search(2841, 30))
+			stub.fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2841)
+			stub.advance(0.1)
+			emit("second result")
+			stub.fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2841)
+			stub.advance(0.1)
+		`,
+	});
+	assert.deepEqual(emitted, ['second result', 30]);
+});
+
+test('a later bag count change after an idle BAG_UPDATE_DELAYED still fires AUCTION_BUYS_CHANGED (#6905)', () => {
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua', 'stub_quests.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `
+			local ns, w = Polestar, stub.world
+			local AB, E, Q = ns.AuctionBuys, ns.Engine, ns.QuestDB
+			w.itemInfo[3712] = { name = "Turtle Meat", classID = 7, subclassID = 8 }
+			w.itemInfo[2589] = { name = "Linen Cloth", classID = 7 }
+			local goal = { t = "collect", quest = 555, item = 3712, count = 10, status = "active" }
+			Q.IsLoaded = function() return true end
+			Q.ItemRecord = function(id) return id == 3712 and { "Turtle Meat", 1, 2408, 40, 0 } or nil end
+			Q.HandsOver = function() return false end
+			Q.GetQuestTitle = function() return "Soothing Turtle Bisque" end
+			E.GetGuide = function() return { id = "test/burst-6905", steps = { { goals = { goal } } } } end
+			E.GetLiveStep = function() return 1 end
+			E.Applies = function() return true end
+			local fired = 0
+			ns.On("AUCTION_BUYS_CHANGED", function() fired = fired + 1 end)
+			AB.Changed()
+			stub.advance(0.5)
+			-- UI reads the list once, then an unrelated bag update fires (e.g. moving/looting another item)
+			assert(AB.List("guide")[1].need == 10)
+			fired = 0
+			w.addItem(2589, 1)
+			stub.advance(0.5)
+			local afterIdle = fired
+			-- Without the UI re-reading AB.List, the player now gains a needed item (e.g. disenchanting)
+			w.addItem(3712, 3)
+			stub.advance(0.5)
+			emit({ afterIdle = afterIdle, afterGain = fired, need = AB.List("guide")[1].need })
+		`,
+	});
+	assert.deepEqual(emitted, [{ afterIdle: 0, afterGain: 1, need: 7 }]);
+});
+
+test('Gorilla Fang is a quest item the guide can suggest once the client confirms it is unbound (#7113)', () => {
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['Polestar'], login: true,
+		script: `
+			local w, E, Q, AB = stub.world, Polestar.Engine, Polestar.QuestDB, Polestar.AuctionBuys
+			local collect = { t = "collect", item = 2799, count = 10, status = "active" }
+			local step = { goals = { collect, { t = "turnin", quest = 349 } } }
+			E.GetGuide = function() return { steps = { step } } end
+			E.GetLiveStep = function() return 1 end
+			E.Applies = function() return true end
+			Q.IsLoaded = function() return true end
+			Q.ItemRecord = function() return { "Gorilla Fang", 1, 1511, 46.3, 0 } end
+			Q.QuestRecord = function() return { [Q.F.OBJ] = { 2, 2799, 10 } } end
+			Q.GetQuestTitle = function() return "Stranglethorn Fever" end
+			Q.HandsOver = function() return false end
+			w.itemInfo[2799] = { name = "Gorilla Fang", classID = 12, bind = 0, uncached = true }
+			w.addItem(2799, 3)
+			AB.Changed()
+			local list, pending = AB.List("guide")
+			emit({ #list, pending })
+			w.itemArrives(2799)
+			list, pending = AB.List("guide")
+			local entry = list[1] or {}
+			emit({ #list, pending, entry.need, entry.why, entry.kills, Polestar.UI.AuctionBuys.CanBuyGoal(collect) })
+		`,
+	});
+	assert.deepEqual(emitted, [[0, true], [1, false, 7, 'farm', 22, true]]);
+});
+
+test('quest items with a binding or a missing bind type stay off the shopping list (#7113)', () => {
+	runAddon({
+		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['Polestar'], login: true,
+		script: `
+			local w, Q, AB = stub.world, Polestar.QuestDB, Polestar.AuctionBuys
+			Q.IsLoaded = function() return true end
+			Q.ItemRecord = function() return { "Quest Token", 1, 113, 1, 0 } end
+			w.itemInfo[9998] = { name = "Quest Token", classID = 12 }
+			for _, bind in ipairs({ 1, 2, 3, 4 }) do
+				w.itemInfo[9998].bind = bind
+				assert(AB.Judge(9998, 1) == false)
+			end
+			-- A cached name with no 14th return value is not evidence of an unbound item.
+			C_Item.GetItemInfo = function() return "Quest Token" end
+			assert(AB.Judge(9998, 1) == false)
+		`,
+	});
+});

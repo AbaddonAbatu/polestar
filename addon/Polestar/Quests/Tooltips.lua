@@ -99,6 +99,23 @@ local function logWords(o)
 	return C.ObjectiveLabel(text, true)
 end
 
+-- A mob's objective the quest has done with an item, not a kill (the Codex's
+-- useItem, from our public mechanics: A Serving of Strength feeds Hearty Stew
+-- to the Rog'mar Trainees, #6232): "Use Hearty Stew on Rog'mar Trainee", else
+-- nil. Hung on Q because Tooltips.lua is near its local limit.
+function Q.UseWords(o)
+	local X = ns.Codex
+	local rec = X and X.Quest and o.q and X.Quest(o.q)
+	if not (rec and rec.objectives) then return nil end
+	for _, c in ipairs(rec.objectives) do
+		if c.id == o.id and type(c.useItem) == "number" then
+			local item = X.Name and X.Name("item", c.useItem)
+			if item then return L["Use %s on %s"]:format(item, o.name) end
+		end
+	end
+	return nil
+end
+
 local function addObjectiveLines(tt, list, selfKind, selfID, selfName)
 	if not list then return 0 end
 	local dim, ok = Q.Color("textDim"), Q.Color("success")
@@ -110,7 +127,8 @@ local function addObjectiveLines(tt, list, selfKind, selfID, selfName)
 		local isSelf = o.kind == selfKind and (o.id == selfID or (selfName ~= nil and o.name == selfName))
 		if isSelf and o.kind == 1 and o.name then
 			local words = logWords(o)
-			what = words and (words .. " " .. what) or (L["Kill"] .. " " .. o.name .. " " .. what)
+			local use = not words and Q.UseWords(o)
+			what = words and (words .. " " .. what) or (use or (L["Kill"] .. " " .. o.name)) .. " " .. what
 		elseif isSelf and o.kind == 5 and o.name then
 			what = L["Talk to"] .. " " .. o.name .. " " .. what
 		elseif not isSelf and o.name then
@@ -394,7 +412,9 @@ end
 -- The task's glyph and its tint (qol.nameplateIcons): a sword for a mob to
 -- kill, a bag for one that drops a quest item, as the guide's steps draw them,
 -- with a dark rim so they read on bright ground (plate-*, tools/media/ui.js).
--- Always Polestar's own icons: nothing is read from another addon's folder.
+-- A skin that paints its own task icons maps these glyphs to its art (its
+-- `icons`: plate-kill, plate-collect), drawn in the art's own colours, as its
+-- guide rows draw them. Nothing is read from another addon's folder.
 local TASK_ICON = { [1] = { "plate-kill", "danger" }, [2] = { "plate-collect", "quest" } }
 
 -- What a plate shows (qol.nameplateShow): the icon and the progress, one of them.
@@ -718,8 +738,13 @@ local function updatePlate(unit)
 		f.tex:Hide()
 	elseif T and T.Media and T.Color then
 		local look = TASK_ICON[o.kind] or TASK_ICON[1]
-		f.tex:SetTexture(T.Media(look[1]))
-		f.tex:SetVertexColor(T.Color(look[2]))
+		local art = T.Icon and T.Icon(look[1]) or look[1]
+		f.tex:SetTexture(T.Media(art))
+		if art ~= look[1] and art:find("[\\/]") then
+			f.tex:SetVertexColor(1, 1, 1, 1)
+		else
+			f.tex:SetVertexColor(T.Color(look[2]))
+		end
 		f.tex:Show()
 	else
 		f.tex:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
@@ -829,3 +854,5 @@ ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.nameplateIcons" or path == "qol.questTooltips" or path == "qol.questDB" or path == "qol" or path == "" then refreshAll() end
 end)
 ns.On("POLESTAR_HIDDEN", refreshPlates)
+-- A new skin or colour scheme repaints the glyphs already on plates.
+if ns.Theme and ns.Theme.OnChanged then ns.Theme.OnChanged(refreshPlates, true) end
