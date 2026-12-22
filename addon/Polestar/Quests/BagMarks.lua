@@ -62,12 +62,14 @@ end
 
 -- Why quest q no longer needs the item (#4272, #6988), or nil when it may:
 --   "done"    handed in, not repeatable
---   "grey"    grey for you (Q.GreyLevel), in your log or not, not repeatable
+--   "grey"    grey for you (Q.GreyLevel) while still in your log, not repeatable
+--             (never offered for deletion until abandoned and handled)
 --   "other"   not for this character (faction, race, class) or shut out by
 --             a quest you did instead
--- Unaccepted, uncompleted, non-grey eligible quests return nil: the addon cannot
--- tell an abandoned quest apart from a turn-in item looted before taking the quest
--- (Scourgestones, Blood of Heroes, dungeon/raid relics, pre-looted drops).
+-- Unaccepted, uncompleted eligible quests (even if grey) return nil: only
+-- confirmed completion or permanent ineligibility marks an unaccepted item
+-- safe to delete, protecting pre-looted turn-ins and items for quests the
+-- player may still accept.
 local function isRepeatable(log, q)
 	if log.IsRepeatableQuest(q) ~= false then return true end
 	local C = ns.Codex
@@ -79,6 +81,7 @@ local function isRepeatable(log, q)
 end
 
 local ctx = {}
+local CHECK_OPTS = { lowLevel = true }
 local function whyNotNeeded(log, q, plevel)
 	if isRepeatable(log, q) then return nil end
 	local on = log.IsOnQuest(q)
@@ -87,10 +90,8 @@ local function whyNotNeeded(log, q, plevel)
 	if on then return grey and "grey" or nil end
 	if log.IsQuestFlaggedCompleted(q) then return "done" end
 	if not plevel then return nil end -- no player info: only handed-in quests let it go
-	local ok, reason = Q.CheckAvailable(q, ctx, log.IsQuestFlaggedCompleted, log.IsOnQuest)
+	local ok, reason = Q.CheckAvailable(q, ctx, log.IsQuestFlaggedCompleted, log.IsOnQuest, CHECK_OPTS)
 	if not ok and (reason == "eligibility" or reason == "exclusive") then return "other" end
-	if not ok and (reason == "prerequisite" or reason == "level" or reason == "high" or reason == "skill" or reason == "unknown") then return nil end
-	if grey then return "grey" end
 	return nil
 end
 
@@ -102,10 +103,14 @@ function Q.LeftoverQuests(itemID)
 	local client = ns.QoL and ns.QoL.Client
 	if not (itemID and Q.IsRunning() and client and client.ItemClass) then return nil end
 	if client.ItemClass(itemID) ~= client.CLASS_QUEST or Q.IsItemNeededAhead(itemID) or (Q.LogHandsOver and Q.LogHandsOver(itemID)) then return nil end
-	-- Uncommon+ items (Arcanums, raid tokens, idols/scarabs, dungeon relics) and useable items (enchants/consumables) are never flagged safe to delete (#6988).
-	local quality = client.ItemQuality and client.ItemQuality(itemID)
-	if quality and quality >= (client.QUALITY_UNCOMMON or 2) then return nil end
-	if client.ItemSpell and client.ItemSpell(itemID) then return nil end
+	-- Fail closed: require confirmed poor/common quality, loaded item data, and a supported spell lookup
+	-- confirming no Use: spell, so uncached items, uncommon+ tokens/relics, and enchants are never flagged (#6988).
+	local quality = type(client.ItemQuality) == "function" and client.ItemQuality(itemID) or nil
+	if type(quality) ~= "number" or quality >= (client.QUALITY_UNCOMMON or 2) then return nil end
+	if type(client.ItemInfoLoaded) == "function" and not client.ItemInfoLoaded(itemID) then return nil end
+	if type(client.ItemSpell) ~= "function" then return nil end
+	if type(client.ItemSpellSupported) == "function" and not client.ItemSpellSupported() then return nil end
+	if client.ItemSpell(itemID) then return nil end
 	local kept = ns.QoL and ns.QoL.Kept
 	if kept and kept(itemID) then return nil end
 	local log = C_QuestLog

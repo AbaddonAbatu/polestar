@@ -283,7 +283,6 @@ return {
 	-- {area:1116} Feathermoon Stronghold
 	["Boat to {area:1116}"] = "乘船前往{area:1116}",
 	-- {area:1108} The Forgotten Coast · {area:1116} Feathermoon Stronghold · {quest:2942} The Morrow Stone · {quest:7733} Improved Quality
-	-- was: ["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942}; the next guide flies straight out from Feathermoon."] = "向西南返回{area:1108}码头，乘船前往{area:1116}交{quest:2942}。下一篇直接从羽月要塞起飞。"
 	["Ride south-west back to the {area:1108} dock and take the boat to {area:1116} to turn in {quest:2942} and {quest:7733}; the next guide flies straight out from Feathermoon."] = "骑上坐骑，向西南回到{area:1108}的码头，坐船去{area:1116}交还“{quest:2942}”和“{quest:7733}”。下一份指南会让你直接从羽月要塞起飞。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
