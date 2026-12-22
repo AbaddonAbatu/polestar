@@ -6888,7 +6888,6 @@ L["Every objective is done: search stopped."] = "Jedes Ziel ist erledigt: Suche 
 L["Objective done: %s. Still searching for %d quest(s)."] = "Ziel erledigt: %s. Suche noch für %d Quest(s)."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Die Gruppensuche konnte ihrem Kanal %s nicht beitreten. Wenn eine Zeile darüber den Grund nennt (ein Passwort, ein Bann), kann die Gruppensuche erst wieder suchen, wenn das aufgehoben ist."
 L["it has a password: the finder can't join it"] = "er hat ein Passwort: Die Gruppensuche kann ihm nicht beitreten"
 L["a password was set on it"] = "für ihn wurde ein Passwort gesetzt"
 L["you are banned from it: the finder can't search there"] = "du bist daraus verbannt: Die Gruppensuche kann dort nicht suchen"
@@ -7940,3 +7939,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Feral (Bear)"] = "Wilder Kampf (Bär)"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Das Ziel des Pfeils, die Stationen seiner Reiseroute, die anderen Ziele des Schritts, die Gebiete, in denen ihre Mobs und Objekte spawnen, und die Routenlinien."
 -- L["Also in 0.5.0"] = "Außerdem in 0.5.0"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Die Gruppensuche konnte ihrem Kanal %s nicht beitreten. Wenn eine Zeile darüber den Grund nennt (ein Passwort, ein Bann), kann die Gruppensuche erst wieder suchen, wenn das aufgehoben ist."

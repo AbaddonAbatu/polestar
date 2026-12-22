@@ -6963,7 +6963,6 @@ L["Every objective is done: search stopped."] = "所有目标均已完成：搜�
 L["Objective done: %s. Still searching for %d quest(s)."] = "目标已完成：%s。仍在为%d个任务搜索。"
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"
 L["it has a password: the finder can't join it"] = "该频道设有密码：查找器无法加入"
 L["a password was set on it"] = "该频道被设置了密码"
 L["you are banned from it: the finder can't search there"] = "你已被该频道封禁：查找器无法在此搜索"
@@ -7990,3 +7989,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
 -- L["Events"] = "活动"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"

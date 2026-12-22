@@ -7140,7 +7140,6 @@ L["Every objective is done: search stopped."] = "所有目標皆已完成：已�
 L["Objective done: %s. Still searching for %d quest(s)."] = "目標已完成：%s。仍在為 %d 個任務搜尋。"
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "組隊搜尋器無法加入其頻道 %s。若上方訊息說明了原因（密碼、封禁），在解除之前搜尋器無法搜尋。"
 L["it has a password: the finder can't join it"] = "頻道設有密碼：搜尋器無法加入"
 L["a password was set on it"] = "頻道被設定了密碼"
 L["you are banned from it: the finder can't search there"] = "你已被該頻道封禁：搜尋器無法在此搜尋"
@@ -8097,3 +8096,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Feral"] = "野性戰鬥"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭頭的目標、其旅行路線的停靠點、步驟的其他目標、其怪物與物件的重生區域，以及路線線條。"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "組隊搜尋器無法加入其頻道 %s。若上方訊息說明了原因（密碼、封禁），在解除之前搜尋器無法搜尋。"

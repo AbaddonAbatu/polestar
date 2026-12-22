@@ -6221,7 +6221,6 @@ L["Every objective is done: search stopped."] = "Tüm hedefler tamamlandı: aram
 L["Objective done: %s. Still searching for %d quest(s)."] = "Hedef tamamlandı: %s. Hâlâ %d görev için aranıyor."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Grup bulucu %s kanalına katılamadı. Yukarıdaki bir satır nedenini söylüyorsa (şifre, yasaklama), bu kalkana kadar bulucu arama yapamaz."
 L["it has a password: the finder can't join it"] = "şifreli: bulucu katılamıyor"
 L["a password was set on it"] = "kanala şifre kondu"
 L["you are banned from it: the finder can't search there"] = "bu kanaldan yasaklısın: bulucu orada arama yapamaz"
@@ -6739,3 +6738,4 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- L["Feral"] = "Feral"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Okun hedefi, seyahat rotasının durakları, adımın diğer hedefleri, bunlara ait yaratıkların ve nesnelerin doğduğu alanlar ve rota çizgileri."
 -- L["Also in 0.5.0"] = "0.5.0 sürümündeki diğer yenilikler"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Grup bulucu %s kanalına katılamadı. Yukarıdaki bir satır nedenini söylüyorsa (şifre, yasaklama), bu kalkana kadar bulucu arama yapamaz."
