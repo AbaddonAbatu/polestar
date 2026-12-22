@@ -236,7 +236,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		if type(PolestarRecorder_Command) == "function" then
 			add({ text = L["Recorder window"], icon = "record", onClick = function() PolestarRecorder_Command("ui") end })
 		end
-		-- Each group's rows A to Z; the resets after them keep their order (the milder first).
+		-- Sort each group A to Z before adding the resets, milder first.
 		sortGroups(items, 1, #items)
 		group()
 		-- Two resets (#4111): from the last quest progress on (Reset guide

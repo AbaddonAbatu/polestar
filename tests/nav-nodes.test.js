@@ -4,8 +4,8 @@
 // open, active or not, its current step's node kinds show on zone maps and the minimap: only the kinds the step names
 // (its areas' `nodes`), never every kind the skill could gather; never on a continent, nor on a view zoomed out past
 // the yards-per-unit limit; the minimap visits only the grid squares around the player and redraws only when its view
-// changes; the window's line under the areas says which spawns show, with the switch (nav.gatherNodes) that hides them
-// for every gathering tab and is kept over a reload; a crafting guide's material shows its spawns while it is gathered,
+// changes. The full window and Compact menu share a per-guide switch that survives a reload. The master setting
+// (nav.gatherNodes) covers every gathering tab. A crafting guide's material shows its spawns while it is gathered,
 // none while it is bought.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -206,11 +206,38 @@ open({ "test/smithing" }, "test/smithing")
 r.gather = spawnRow() ~= nil
 Polestar.Materials.SetWay("test/smithing", 2835, "buy"); stub.advance(0.5)
 r.buy = spawnRow() ~= nil
+Polestar.Set("ui.compact", false)
 Polestar.Set("ui.minimal", true)
 open({ "test/skinning" }, "test/skinning")
 r.skin = spawnRow() ~= nil
 emit(r)`);
 	assert.deepEqual(out, { leveling: false, gather: true, buy: false, skin: true });
+});
+
+test('Compact changes only the selected gathering guide and respects Settings even with the menu open', () => {
+	const out = run(`${SPAWN_MENU}
+open({ "test/herbs", "test/mining" }, "test/mining")
+spawnRow():Click()
+stub.advance(0.3)
+local r = { herbsOnly = shown(), master = Polestar.Get("nav.gatherNodes") }
+E.SetGuide("test/herbs"); stub.advance(0.3)
+r.herbsChecked = spawnRow().Check:IsShown()
+Polestar.Widgets.HideMenu()
+E.SetGuide("test/mining"); stub.advance(0.3)
+local row = spawnRow()
+r.miningChecked = row.Check:IsShown()
+Polestar.Set("nav.gatherNodes", false)
+row:Click()
+Polestar.Set("nav.gatherNodes", true); stub.advance(0.3)
+r.kept = shown()
+spawnRow():Click()
+stub.advance(0.3)
+r.both = shown()
+emit(r)`);
+	assert.ok(out.master && out.herbsChecked && !out.miningChecked);
+	assert.ok(out.herbsOnly.includes('Peacebloom') && !out.herbsOnly.includes('Copper Vein'));
+	assert.deepEqual(out.kept, out.herbsOnly);
+	assert.ok(out.both.includes('Peacebloom') && out.both.includes('Copper Vein'));
 });
 
 test('Compact spawn row fits between its pin and check in every look, style and UI scale', () => {
