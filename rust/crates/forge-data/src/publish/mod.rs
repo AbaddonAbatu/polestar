@@ -325,7 +325,10 @@ pub fn run(o: &Options, log: &dyn Fn(&str)) -> Result<Summary, String> {
 			None
 		}
 	};
+	let client_build = data.client_build().unwrap_or_else(|| "unknown".into());
+	let item_names = inputs::forever_item_names(&o.sources, &client_build)?;
 	let inp = tables::Inputs {
+		item_names: &item_names,
 		kb: kb.as_ref(),
 		factoruide: factoruide.as_ref(),
 		cm: cm.as_ref(),
@@ -350,7 +353,6 @@ pub fn run(o: &Options, log: &dyn Fn(&str)) -> Result<Summary, String> {
 	if !regex::Regex::new(r"^\d{4}\.\d{1,2}\.\d+$").unwrap().is_match(&version) {
 		return Err(format!("--version {version}: YYYY.MM.N"));
 	}
-	let client_build = data.client_build().unwrap_or_else(|| "unknown".into());
 	let note = match &o.release_note {
 		Some(p) => Some(std::fs::read_to_string(p).map_err(|e| format!("--release-note {}: {e}", p.display()))?),
 		None => None,

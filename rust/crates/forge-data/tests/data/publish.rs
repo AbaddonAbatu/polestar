@@ -425,6 +425,62 @@ fn a_full_publish_without_the_cmangos_loot_fails() {
 	let _ = std::fs::remove_dir_all(&base);
 }
 
+fn public_fixture(o: &mut publish::Options) -> PathBuf {
+	let public = o.root.join("public");
+	std::fs::create_dir_all(&public).unwrap();
+	for e in std::fs::read_dir(fixture()).unwrap().flatten() {
+		std::fs::copy(e.path(), public.join(e.file_name())).unwrap();
+	}
+	o.public_data = Some(public.clone());
+	public
+}
+
+#[test]
+fn publish_checks_enchants_against_the_same_items_client_name() {
+	let cases = [
+		(9753, "Nomad Buckler of the Elder", "Nomad Buckler"),
+		(9756, "Nomad Trousers of the Whale", "Nomad Trousers"),
+		(9757, "Nomad Tunic of Intellect", "Nomad Tunic"),
+		(11979, "Peridot Circle of Regeneration", "Peridot Circle"),
+		(12952, "Gyth's Skull of Shadow Resistance", "Gyth's Skull"),
+		(285282, "Jagged Knives of Strength", "Jagged Knives"),
+		(285283, "Serrated Axes of the Bandit", "Serrated Axes"),
+		(285284, "Balanced Knives of Power", "Balanced Knives"),
+		(954, "Scroll of Strength", "Scroll of Strength"),
+		(7054, "Robe of Power", "Robe of Power"),
+		(19147, "Ring of Spell Power", "Ring of Spell Power"),
+	];
+	let (base, out, side) = publish_opts("item-names", "", |o| {
+		o.kb = o.root.join("no-kb");
+		let public = public_fixture(o);
+		let file = public.join("items.json");
+		let mut items: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+		let mut hot = String::from("RecordID,Status,PushID,ID,Display_lang\n");
+		for (id, name, expected) in cases {
+			items[id.to_string()] = serde_json::json!({"id":id, "name":name, "source":["questie-forever"]});
+			if id != 7054 {
+				hot.push_str(&format!("{id},1,2,{id},{expected}\n"));
+			}
+		}
+		let dir = o.sources.join("hotfix/1.60.1.70532");
+		std::fs::create_dir_all(&dir).unwrap();
+		std::fs::write(dir.join("ItemSparse.csv"), hot).unwrap();
+		std::fs::write(file, items.to_string()).unwrap();
+	});
+	let items = rows(&out, "item");
+	let db = rusqlite::Connection::open(&side).unwrap();
+	for (id, name, expected) in cases {
+		assert_eq!(items.iter().find(|r| r["id"] == id).unwrap()["name"], expected, "{id}");
+		if name != expected {
+			let sources: String = db.query_row("select sources from prov where tbl='item' and key=? and field='name'", [id.to_string()], |r| r.get(0)).unwrap();
+			assert_eq!(sources, "questie,client");
+		}
+	}
+	let (find, _) = check::check(&out, &check::CheckOptions { provenance: Some(side), evidence: None, corrections: None }).unwrap();
+	assert!(find.is_empty(), "{find:#?}");
+	let _ = std::fs::remove_dir_all(base);
+}
+
 #[test]
 fn publish_takes_public_corrections_and_never_the_private_overlay() {
 	// The KB labels both `correction`; its correction_origin tells them apart (#2585). A public
@@ -563,17 +619,12 @@ fn build_only_publish_leaves_out_a_restriction_no_source_states() {
 	let (base, out, side) = publish_opts("build-only-restrictions", "", |o| {
 		let base = o.out.parent().unwrap().to_path_buf();
 		o.kb = base.join("no-kb.sqlite");
-		let public = base.join("public");
-		std::fs::create_dir_all(&public).unwrap();
-		for e in std::fs::read_dir(fixture()).unwrap().flatten() {
-			std::fs::copy(e.path(), public.join(e.file_name())).unwrap();
-		}
+		let public = public_fixture(o);
 		let qp = public.join("quests.json");
 		let mut q: Value = serde_json::from_str(&std::fs::read_to_string(&qp).unwrap()).unwrap();
 		q["99"] = serde_json::json!({ "id": 99, "title": "Errand", "level": 38, "minLevel": 36, "races": null, "classes": null,
 			"start": { "npc": [], "object": [], "item": [] }, "end": { "npc": [], "object": [] }, "pre": [], "objectives": [], "source": ["polestar-correction"] });
 		std::fs::write(&qp, serde_json::to_string(&q).unwrap()).unwrap();
-		o.public_data = Some(public);
 		let corrections = base.join("corrections.json");
 		std::fs::write(
 			&corrections,

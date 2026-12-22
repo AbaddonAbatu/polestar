@@ -54,6 +54,8 @@ pub struct Tables {
 }
 
 pub struct Inputs<'a> {
+	/// ItemSparse names used only to confirm a base name from QuestieDB.
+	pub item_names: &'a FxHashMap<i64, String>,
 	pub kb: Option<&'a Kb>,
 	pub factoruide: Option<&'a Factoruide>,
 	pub cm: Option<&'a Cm>,
@@ -941,7 +943,20 @@ pub fn assemble(inp: &Inputs) -> Result<Tables, String> {
 		let mut prov = Vec::new();
 		let bname = bi.get("name").and_then(Value::as_str).filter(|s| !s.is_empty());
 		if let Some(n) = bname.filter(|_| bl.backed()) {
-			let mut s = bl.sources.clone();
+			// A renamed or new base can be absent from pfQuest. Keep only the prefix
+			// QuestieDB and a second source agree on, never a replacement client string.
+			let client = inp.item_names.get(&id).filter(|v| !v.is_empty());
+			let base = client.or(cm_n).filter(|b| bl.sources.iter().any(|s| s == "questie") && crate::merge::enchanted_name(n, b));
+			let (n, mut s) = match base {
+				Some(b) => {
+					let mut sources = vec!["questie".to_string()];
+					if client.is_some() {
+						sources.push("client".into());
+					}
+					(&n[..b.len()], sources)
+				}
+				None => (n, bl.sources.clone()),
+			};
 			if cm_n.is_some_and(|c| c == n) {
 				s.push("cmangos".into());
 			}
