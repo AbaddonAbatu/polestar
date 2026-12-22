@@ -138,8 +138,8 @@ local function layoutMain(on)
 		at(widgets.leaveGroup, y)
 		y = y + 28
 	end
-	-- The channel, only when it does not work.
-	local broken = ns.Channels.Best() == nil
+	-- The channel, only when it is genuinely unavailable (not while idle in a capital/instance or joining).
+	local broken = ns.Channels.Broken and ns.Channels.Broken() or (ns.Channels.Best() == nil)
 	widgets.warn:SetShown(broken)
 	if broken then
 		at(widgets.warn, y + 2)
@@ -400,6 +400,7 @@ end
 function UI.Show()
 	if ns.P.LiteMode and ns.P.LiteMode() then return end
 	if not panel then build() end
+	if ns.Get("enabled") and ns.Channels and ns.Channels.EnsureJoined then ns.Channels.EnsureJoined() end
 	UI.Place()
 	panel:Show()
 	panel:Raise()

@@ -286,7 +286,7 @@ emit(gotos)
 });
 
 test('#6129: Stratholme Key to the City and entrance avoid the locked Eastwall Gate until the key is held', () => {
-	const [withoutKey, withKey] = runAddon({
+	const [withoutKey, withKey, inBank] = runAddon({
 		stubs: ['stub_world.lua'],
 		addons: ['Polestar'],
 		login: true,
@@ -374,20 +374,21 @@ local function collectPt(def)
 end
 local function entrancePt(def)
 	for _, s in ipairs(def and def.steps or {}) do
-		for _, g in ipairs(s.goals or {}) do if g.entrance then return pt(g) end end
+		for _, g in ipairs(s.goals or {}) do if g.entrance then return pt(g), g.wing end end
 	end
 	return false
 end
 
 local function snapshot()
 	local pickup = D.PickupGuide("stratholme")
+	local way, wings = entrancePt(pickup)
 	local attune = D.AttuneGuide("stratholme", "key-to-the-city")
 	local dropRows = Polestar.Lookup.Sources("item", 12382)
 	local dropPt = false
 	for _, r in ipairs(dropRows or {}) do if r.type == "drop" then dropPt = pt(r) break end end
 	return {
 		pickupKey = collectPt(pickup),
-		pickupWay = entrancePt(pickup),
+		pickupWay = way, wings = wings,
 		attuneKey = attune and collectPt(attune) or false,
 		attuneWay = attune and entrancePt(attune) or false,
 		insideNpc = pt(D.InsideEntrance("npc", 10435)),
@@ -400,11 +401,17 @@ emit(snapshot())
 w.addItem(12382)
 stub.advance(12)
 emit(snapshot())
+w.deposit(12382)
+stub.advance(12)
+emit(snapshot())
 `,
 	}).emitted;
 
 	const mainGate = [1423, 26.6, 10.6];
 	const serviceGate = [1423, 41.6, 16];
+	for (const result of [withoutKey, withKey, inBank]) {
+		assert.deepEqual(result.wings, { undead: true }, 'the search follows the quest even when the nearest open door changes');
+	}
 	assert.equal(withoutKey.pickupKey, false, 'without Key to the City, optional key collect step is omitted from pickup');
 	assert.deepEqual(withoutKey.pickupWay, mainGate, 'without Key to the City, pickup entrance routes to Main Gate');
 	assert.deepEqual(withoutKey.attuneKey, mainGate, 'without Key to the City, attune key step routes to Main Gate');
@@ -417,4 +424,8 @@ emit(snapshot())
 	assert.deepEqual(withKey.pickupWay, serviceGate, 'with Key to the City held, undead-wing pickup uses Service Entrance');
 	assert.deepEqual(withKey.insideNpc, serviceGate, 'with Key to the City held, InsideEntrance for Barthilas uses Service Entrance');
 	assert.deepEqual(withKey.lookupDrop, serviceGate, 'with Key to the City held, Lookup drop source uses Service Entrance');
+
+	// A key left in the bank cannot open the Service Entrance: the doors go back to the Main Gate.
+	assert.deepEqual(inBank.pickupWay, mainGate, 'with Key to the City in the bank, pickup entrance routes to Main Gate');
+	assert.deepEqual(inBank.insideNpc, mainGate, 'with Key to the City in the bank, InsideEntrance for Barthilas routes to Main Gate');
 });

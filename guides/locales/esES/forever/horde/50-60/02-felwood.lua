@@ -179,7 +179,7 @@ return {
 	["Legashi Blackguards"] = "",
 	-- {npc:235892} Prince Halanox
 	-- plural, as words: Legashi Blackguards = {npc:236876} Legashi Blackguard
-	["Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east."] = "",
+	["Hunt Legashi Blackguards at the stronghold.\nCareful: watch for {npc:235892} (55, elite) inside."] = "",
 
 	-- Step 29: Graal: Later, Satyr
 	-- {npc:237007} Graal · {area:16234} Legashi Stronghold · {npc:236770} Korsa
@@ -312,9 +312,8 @@ return {
 	["Follow the road north-east to {area:1767}: Angerclaw Grizzlies and Felpaw Ravagers roam the woods for Talo, and their organs are {npc:10920}'s. {npc:9529}'s {item:11503} comes from the Warpwood elementals inside {area:1768}, next."] = "",
 	-- {item:277958} Putrescent Bear Organs
 	["{item:277958}, from the Angerclaw bears"] = "{item:277958}, de los osos Zarpira",
-	-- {item:277959} Putrescent Wolf Organs · {area:1767} Irontree Woods
-	-- plural, as words: Felpaw Ravagers = {npc:8961} Felpaw Ravager
-	["{item:277959}, from the Felpaw Ravagers in {area:1767}"] = "",
+	-- {item:277959} Putrescent Wolf Organs
+	["{item:277959}, from Felpaw wolves"] = "",
 
 	-- Step 54: Irontree Woods
 	-- {area:1768} Irontree Cavern

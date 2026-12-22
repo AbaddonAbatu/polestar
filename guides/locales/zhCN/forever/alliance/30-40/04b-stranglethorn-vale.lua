@@ -17,9 +17,9 @@ return {
 
 	-- Step 2: Archmage Malin
 	-- {npc:2708} Archmage Malin · {object:2164} Slaughtered Lamb · {object:2101} Mage Quarter · {area:320} Refuge Pointe
-	["{npc:2708} stands in the {object:2164} in the {object:2101}: his letter goes to Skuerto at {area:320} in the next guide."] = "",
+	["{npc:2708} stands in the {object:2164} in the {object:2101}: his letter goes to Skuerto at {area:320} in the next guide."] = "{npc:2708}在{object:2101}的{object:2164}里。下一份指南会带你去{area:320}，把他的信交给斯奎尔图。",
 	-- {npc:2708} Archmage Malin · {area:320} Refuge Pointe
-	["{npc:2708}: for Skuerto at {area:320}"] = "",
+	["{npc:2708}: for Skuerto at {area:320}"] = "{npc:2708}：把信送给{area:320}的斯奎尔图",
 
 	-- Step 3: Kimberly Grant
 	-- {npc:11827} Kimberly Grant · {object:28027} Dwarven District · {object:2096} Trade District · {zone:1453} Stormwind
@@ -59,7 +59,7 @@ return {
 	["{npc:715}, if the first Stranglethorn loop didn't give it: the Lashtail Raptors, after the jungle ruins"] = "{npc:715}，如果荆棘谷第一圈没给：鞭尾迅猛龙，在丛林废墟之后",
 	-- {npc:718} Sir S. J. Erlgadin
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["{npc:718}: keep it, the Shadowmaw Panthers (37-38) wait for the 40-50 Stranglethorn guide"] = "",
+	["{npc:718}: keep it, the Shadowmaw Panthers (37-38) wait for the 40-50 Stranglethorn guide"] = "{npc:718}：保留任务，等走40-50级荆棘谷路线时再杀深喉猎豹（37-38级）",
 
 	-- Step 9: Bookie Herod
 	-- {area:101} Kurzen's Compound
@@ -91,9 +91,9 @@ return {
 	-- Step 13: The Ruins of Zul'Kunda
 	-- {area:102} Ruins of Zul'Kunda
 	["The {area:102}"] = "{area:102}",
-	-- {npc:268992} Zimmix Sputterspark · {item:277957} Primitive Key
+	-- {npc:268992} Zimmix Sputterspark · {item:277957} Primitive Key · {quest:189} Bloodscalp Ears
 	-- plural, as words: Stolen Shipments = {item:277953} Stolen Shipment · Bloodscalp Berserkers = {npc:597} Bloodscalp Berserker
-	["North along the coast to the ruins on the hill: the last two tablets lie there. {npc:268992}, a goblin, is caged beside the third tablet: any Bloodscalp can drop his {item:277957}. The Stolen Shipments lie at the ruins' east edge. Pick up Green Hills pages as they drop.\nCareful: the Bloodscalp Berserkers, Headhunters and Witch Doctors (36-37) hold the ruins' core: pull them one at a time."] = "沿海岸向北到山上的废墟：最后两块石板在那里。地精{npc:268992}被关在第三块石板旁的笼子里：任何血顶巨魔都可能掉落他的{item:277957}。被盗的货物在废墟东缘。掉落的绿色山谷书页随手捡起。\n小心：血顶狂战士、猎头者和巫医（36-37）占据废墟中心：一次拉一只。",
+	["North along the coast to the ruins on the hill: the last two tablets lie there. {npc:268992}, a goblin, is caged beside the third tablet: any Bloodscalp can drop his {item:277957}, though it is a low drop (~5%), so if it still has not dropped once your {quest:189} are done you can skip {npc:268992} and move on. The Stolen Shipments lie at the ruins' east edge. Pick up Green Hills pages as they drop.\nCareful: the Bloodscalp Berserkers, Headhunters and Witch Doctors (36-37) hold the ruins' core: pull them one at a time."] = "沿海岸往北，到山丘上的废墟找最后两块石板。地精{npc:268992}被关在第三块石板旁的笼子里。所有血顶巨魔都可能掉落开笼子用的“{item:277957}”，但掉率很低（约5%）。如果做完“{quest:189}”还没拿到钥匙，可以跳过{npc:268992}，继续往前走。被盗的货物在废墟东边缘。沿途掉落的《荆棘谷的青山》书页也记得拾取。\n小心！废墟中心有血顶狂战士、猎头者和巫医（36-37级），一次只引一个。",
 	-- {npc:268992} Zimmix Sputterspark
 	["{npc:268992}, in his cage beside the third tablet"] = "{npc:268992}，在第三块石板旁的笼子里",
 	-- {item:277957} Primitive Key
@@ -194,6 +194,7 @@ return {
 	-- ["Mauren, from Stonetalon"] = "Mauren，从石爪山脉来的任务",
 	-- ["North along the coast to the ruins on the hill: the last two tablets lie there. Pick up Green Hills pages as they drop."] = "沿海岸向北前往山丘上的废墟：最后两块石板就在那里。掉落《荆棘谷的青山》书页时记得拾取。",
 	-- ["North along the coast to the ruins on the hill: the last two tablets lie there. {npc:268992}, a goblin, is caged beside the third tablet: any Bloodscalp can drop his {item:277957}, then lead him out of the ruins. The Stolen Shipments lie at the ruins' east edge. Pick up Green Hills pages as they drop.\nCareful: the Bloodscalp Berserkers, Headhunters and Witch Doctors (36-37) hold the ruins' core: pull them one at a time."] = "沿海岸向北前往山丘上的废墟：最后两块石板在那里。地精{npc:268992}被关在第三块石板旁的笼子里：任何血顶巨魔都可能掉落他的{item:277957}，之后护送他离开废墟。被盗的货物在废墟东边缘。掉落《荆棘谷的青山》书页时记得拾取。\n小心：血顶狂战士、猎头者和巫医（36-37级）占据废墟中心：一次拉一个。",
+	-- ["North along the coast to the ruins on the hill: the last two tablets lie there. {npc:268992}, a goblin, is caged beside the third tablet: any Bloodscalp can drop his {item:277957}. The Stolen Shipments lie at the ruins' east edge. Pick up Green Hills pages as they drop.\nCareful: the Bloodscalp Berserkers, Headhunters and Witch Doctors (36-37) hold the ruins' core: pull them one at a time."] = "沿海岸向北到山上的废墟：最后两块石板在那里。地精{npc:268992}被关在第三块石板旁的笼子里：任何血顶巨魔都可能掉落他的{item:277957}。被盗的货物在废墟东缘。掉落的绿色山谷书页随手捡起。\n小心：血顶狂战士、猎头者和巫医（36-37）占据废墟中心：一次拉一只。",
 	-- ["Skullsplitter trolls"] = "劈颅巨魔",
 	-- ["Snapjaw Crocolisks bask along the river in the middle of the jungle, on the way south to the Skullsplitter ruins."] = "钳嘴鳄鱼在丛林中央河流两侧晒太阳，向南前往劈颅废墟时会经过。",
 	-- ["Snapjaw Crocolisks bask along the river in the middle of the jungle, on the way south to {area:35}."] = "钳嘴鳄鱼在丛林中央河流两侧晒太阳，向南前往{area:35}时会经过。",

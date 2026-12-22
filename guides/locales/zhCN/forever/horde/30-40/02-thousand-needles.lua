@@ -175,7 +175,7 @@ return {
 
 	-- Step 32: Extinguished Campfire
 	-- {area:597} Ghost Walker Post · {area:596} Kodo Graveyard · {object:417353} Extinguished Campfire (no name in this language: may be words) · {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut · {area:603} Sargeron
-	["Just west of {area:597} at the edge of the {area:596}, click the {object:417353}: {npc:11438} takes it at {area:2407} on your walk north-east to {area:603}."] = "",
+	["Just west of {area:597} at the edge of the {area:596}, click the {object:417353}: {npc:11438} takes it at {area:2407} on your walk north-east to {area:603}."] = "在{area:597}西边、{area:596}边缘点击{object:417353}。往东北去{area:603}时，顺路到{area:2407}找{npc:11438}交任务。",
 	-- {quest:79229} Highway Robbery · {object:417353} Extinguished Campfire (no name in this language: may be words)
 	["{quest:79229}: the {object:417353}"] = "{quest:79229}：那堆熄灭的营火",
 
@@ -203,15 +203,14 @@ return {
 
 	-- Step 37: Kormek's Hut
 	-- {area:597} Ghost Walker Post · {area:603} Sargeron · {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
-	["On your walk north-east from {area:597} toward {area:603}, {npc:11438} waits beside {area:2407} right on the way."] = "",
+	["On your walk north-east from {area:597} toward {area:603}, {npc:11438} waits beside {area:2407} right on the way."] = "从{area:597}往东北去{area:603}，{npc:11438}就在沿途的{area:2407}旁等你。",
 	-- {npc:11438} Bibbly F'utzbuckle · {area:35} Booty Bay
 	["{npc:11438}: for Tokal in {area:35}, next guide"] = "在{npc:11438}处接任务，下一篇到{area:35}交给托卡尔",
 
 	-- Step 38: Sargeron
 	-- {area:603} Sargeron
 	-- plural, as words: Hatefury Rogues = {npc:4670} Hatefury Rogue
-	-- was: ["North-east along the northern hills to the satyrs' ruins of {area:603}. Stay inside the ruins, away from the higher beasts roaming the hills outside.\nCareful: Hatefury Rogues and Shadowstalkers use stealth, so they can join a fight without warning."] = "沿北部山丘向东北前往萨特盘踞的{area:603}废墟。留在废墟内，避开外面山丘上游荡的高等级野兽。\n小心，怨怒潜行者和怨怒巡影者都会潜行，可能在你战斗时突然偷袭。"
-	["Continue north-east along the northern hills to the satyrs' ruins of {area:603}. Stay inside the ruins, away from the higher beasts roaming the hills outside.\nCareful: Hatefury Rogues and Shadowstalkers use stealth, so they can join a fight without warning."] = "",
+	["Continue north-east along the northern hills to the satyrs' ruins of {area:603}. Stay inside the ruins, away from the higher beasts roaming the hills outside.\nCareful: Hatefury Rogues and Shadowstalkers use stealth, so they can join a fight without warning."] = "沿北边的山丘继续向东北走，到{area:603}的萨特废墟。留在废墟内，避开外面山坡上游荡的高等级野兽。\n小心！怨怒潜行者和怨怒巡影者会潜行，可能突然加入战斗。",
 
 	-- Step 39: Sargeron: Shadowstalker Scalp
 	-- {item:6441} Shadowstalker Scalp · {npc:4498} Maurin Bonesplitter

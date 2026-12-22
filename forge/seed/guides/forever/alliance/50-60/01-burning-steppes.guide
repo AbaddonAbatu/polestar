@@ -291,12 +291,9 @@ step Ruins of Thaurissan: kill these as you meet them
 
 step Ruins of Thaurissan: Thaurissan Relics
   when onquest 3701
-  loop
   zone Burning Steppes
-  tip Gather twelve Thaurissan Relics along the southern edge of the ruins below Flame Crest, well clear of Thauris Balgarr (57, rare) to the west.
-  goto 57.32,41.66 r 15
-  goto 59.32,43.93 r 15
-  goto 61.50,41.21 r 15
+  tip Gather twelve Thaurissan Relics in the ruins below Flame Crest.
+  tip Careful: watch for Thauris Balgarr (57, rare) in the western ruins.
   interact 153556 quest 3701.1        -- Thaurissan Relic
 
 step Flame Crest

@@ -147,12 +147,35 @@ emit({{ resident = resident, peak = peak, read = read, guides = guides, other = 
 // #2462); only a saved tab of one (from before) brings them in at login, to show whose guide it is.
 #[test]
 fn the_other_faction_s_part_stays_out_unless_a_saved_tab_needs_it() {
+	// Between route edits and the release bake the pack omits stale navigation.
+	// Use the last baked pair as fixtures in that case, through the real faction
+	// files, so the saved tab still has a distinct Alliance leg to overwrite with.
+	let file = forge_addontest::run::root().join("guides/legs.json");
+	let baked: serde_json::Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+	let sides = &baked["legs"]["forever/40-50/shendralas"]["sides"];
+	let horde = sides["Horde"]["steps"]["6"].as_str().unwrap();
+	let alliance = sides["Alliance"]["steps"]["6"].as_str().unwrap();
+	assert_ne!(horde, alliance);
+	let setup = format!(
+		r#"
+local register = Polestar.RegisterLegs
+function Polestar.RegisterLegs(pack, grid, legs)
+	local id = "forever/40-50/shendralas"
+	if not legs[id] then
+		if legs["forever/horde/02-the-barrens"] then legs[id] = {{ [6] = {} }} end
+		if legs["forever/alliance/02-westfall"] then legs[id] = {{ [6] = {} }} end
+	end
+	register(pack, grid, legs)
+end"#,
+		lua_string(horde),
+		lua_string(alliance)
+	);
 	let run = |saved: &str, script: &str| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_packs.lua"],
 			before: format!("{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"", pack_files("Polestar_Guides_Alliance"), pack_files("Polestar_Guides_Horde")),
 			addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
-			saved: vec![("Polestar".into(), format!("PolestarCharDB = {saved}"))],
+			saved: vec![("Polestar".into(), format!("PolestarCharDB = {saved}\n{setup}"))],
 			login: true,
 			script: script.into(),
 		})
@@ -166,7 +189,7 @@ emit({ guide = Polestar.Guides.Get("forever/alliance/02-westfall") ~= nil, loads
 	assert_eq!(fresh[0]["guide"], false);
 	assert_eq!(fresh[0]["loads"], 0);
 	assert_eq!(fresh[0]["loadFaction"], false);
-	assert!(fresh[0]["shendralas"].is_string(), "Horde loads its own Shen'dralas legs: {}", fresh[0]);
+	assert_eq!(fresh[0]["shendralas"], horde, "Horde loads its own Shen'dralas legs: {}", fresh[0]);
 	let saved = run(
 		r#"{ schema = 1, tabs = { "forever/alliance/02-westfall" }, activeTab = 1 }"#,
 		r#"local sh = Polestar.Guides.Legs("forever/40-50/shendralas")

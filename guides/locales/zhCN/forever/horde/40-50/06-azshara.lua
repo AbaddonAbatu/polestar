@@ -81,9 +81,9 @@ return {
 
 	-- Step 16: Jangdor Swiftstrider: Improved Quality
 	-- {npc:7854} Jangdor Swiftstrider · {area:1099} Camp Mojache · {quest:7734} Improved Quality
-	["{npc:7854} inside {area:1099} offers {quest:7734} for the Rage Scar yetis on the ride back from the coast."] = "",
+	["{npc:7854} inside {area:1099} offers {quest:7734} for the Rage Scar yetis on the ride back from the coast."] = "在{area:1099}找{npc:7854}接取“{quest:7734}”，从海边骑回来时顺路猎杀怒痕雪人。",
 	-- {npc:7854} Jangdor Swiftstrider
-	["{npc:7854}, inside: Rage Scar yetis on this loop"] = "",
+	["{npc:7854}, inside: Rage Scar yetis on this loop"] = "{npc:7854}，在屋里：这趟顺路猎杀怒痕雪人",
 
 	-- Step 17: Talo Thornhoof
 	-- {quest:3062} Dark Heart · {npc:8075} Edana Hatetalon
@@ -169,17 +169,17 @@ return {
 	["{npc:5594}, inside"] = "{npc:5594}：在屋内",
 
 	-- Step 38: Sprinkle
-	["Sprinkle"] = "",
+	["Sprinkle"] = "斯普琳科",
 
 	-- Step 39: Gadgetzan
 	-- {area:976} Gadgetzan · {npc:7876} Tran'rek · {quest:3362} Thistleshrub Valley · {npc:11758} Andi Lynn · {quest:5863} The Dunemaul Compound · {npc:9623} A-Me 01 · {item:10561} Mithril Casing · {skill:202} Engineering
-	["{area:976}'s Auction House is the last one before Un'Goro. Take {npc:7876}'s {quest:3362} and {npc:11758}'s {quest:5863} now, right before working both on the ride south to Un'Goro. There, {npc:9623} (Chasing {npc:9623}) asks for a {item:10561}, an {skill:202} item, before her escort: buy one here if you want that chain."] = "",
+	["{area:976}'s Auction House is the last one before Un'Goro. Take {npc:7876}'s {quest:3362} and {npc:11758}'s {quest:5863} now, right before working both on the ride south to Un'Goro. There, {npc:9623} (Chasing {npc:9623}) asks for a {item:10561}, an {skill:202} item, before her escort: buy one here if you want that chain."] = "{area:976}的拍卖行是去安戈洛环形山前的最后一处拍卖行。现在就找{npc:7876}接“{quest:3362}”，找{npc:11758}接“{quest:5863}”，向南骑往安戈洛环形山时顺路做完。到了那里，护送{npc:9623}前要先交一个{skill:202}制品“{item:10561}”。想做“找回{npc:9623}”任务链，就在这里买一个。",
 	-- {npc:7876} Tran'rek · {quest:3362} Thistleshrub Valley
-	["{npc:7876}, beside the wind rider master: {quest:3362} on the ride to Un'Goro"] = "",
+	["{npc:7876}, beside the wind rider master: {quest:3362} on the ride to Un'Goro"] = "{npc:7876}，在双足飞龙管理员旁边：去安戈洛环形山的路上做“{quest:3362}”",
 	-- {npc:7876} Tran'rek
 	["{npc:7876}, beside the wind rider master"] = "{npc:7876}，在双足飞龙管理员旁边",
 	-- {npc:11758} Andi Lynn · {quest:5863} The Dunemaul Compound · {area:1938} Broken Pillar
-	["{npc:11758}: {quest:5863}, south of {area:1938}"] = "",
+	["{npc:11758}: {quest:5863}, south of {area:1938}"] = "{npc:11758}：“{quest:5863}”，在{area:1938}南边",
 
 	-- Step 40: The Egg-O-Matic
 	-- {object:142071} Egg-O-Matic

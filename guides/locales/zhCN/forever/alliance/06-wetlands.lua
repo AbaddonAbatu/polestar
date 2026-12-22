@@ -211,7 +211,7 @@ return {
 	["Crimson Whelps"] = "深红雏龙",
 	-- {npc:1244} Rethiel the Greenwarden · {quest:98283} Carnage · {area:1038} Dragonmaw Gates
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "从{npc:1244}处向东走，沿北边的山丘绕圈击杀深红雏龙（25至26级）。避开南边和东边的龙喉精英巡逻队、北边的{quest:98283}以及{area:1038}的阿度斯。",
+	["Hunt Crimson Whelps east of {npc:1244}.\nCareful: watch for elite Dragonmaw patrols to the south and east, {quest:98283} to the north and Ados at the {area:1038}."] = "",
 
 	-- Step 36: Dragonmaw Gates: kill these as you meet them
 	-- {area:1038} Dragonmaw Gates
@@ -436,7 +436,7 @@ return {
 	-- {area:429} Xavian · {npc:3920} Anilia
 	["Follow the road east to the satyr camps of {area:429}; {npc:3920} hides at their edge."] = "沿道路向东到{area:429}的萨特营地；{npc:3920}躲在营地边缘。",
 	-- {npc:3920} Anilia · {quest:1031} The Branch of Cenarius · {npc:4619} Geltharis · {zone:1443} Desolace · {zone:1440} Ashenvale
-	["{npc:3920}: {quest:1031}, from {npc:4619} (level 32): group here, or solo later on the {zone:1443} guide's {zone:1440} pass"] = "",
+	["{npc:3920}: {quest:1031}, from {npc:4619} (level 32): group here, or solo later on the {zone:1443} guide's {zone:1440} pass"] = "{npc:3920}：做“{quest:1031}”要对付{npc:4619}（32级）。现在组队做，或等以后按{zone:1443}指南途经{zone:1440}时再单人做。",
 
 	-- Step 79: Geltharis
 	-- {npc:4619} Geltharis · {area:429} Xavian
@@ -450,7 +450,7 @@ return {
 
 	-- Step 81: Talrendis Point
 	-- {zone:1447} Azshara · {area:3137} Talrendis Point · {zone:1440} Ashenvale · {area:392} Ratchet
-	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading south: it lets later {zone:1440} and {zone:1447} guides fly straight here instead of walking from {area:392} or running across {zone:1440}."] = "",
+	["Follow the road east past the bridge into {zone:1447} for the {area:3137} flight path before heading south: it lets later {zone:1440} and {zone:1447} guides fly straight here instead of walking from {area:392} or running across {zone:1440}."] = "南下前先沿路向东过桥，进入{zone:1447}，开通{area:3137}的飞行点。以后走{zone:1440}和{zone:1447}的路线时就能直飞这里，省得从{area:392}走过来或横穿{zone:1440}。",
 
 	-- Step 82: The Dor'Danil Barrow Den: kill these as you meet them
 	-- {area:432} The Dor'Danil Barrow Den
@@ -474,7 +474,7 @@ return {
 
 	-- Step 85: Kayneth Stillwind
 	-- {npc:3848} Kayneth Stillwind · {quest:1012} Insane Druids · {area:432} The Dor'Danil Barrow Den · {zone:1443} Desolace · {zone:1440} Ashenvale
-	["Optional: {npc:3848} also offers {quest:1012}, three level 32 druids deep in {area:432}, a cave of quickly respawning, stealthed mobs, and back to her afterwards. It is above your level here: take it with a group, or leave it for the {zone:1443} guide's {zone:1440} pass at level 35."] = "",
+	["Optional: {npc:3848} also offers {quest:1012}, three level 32 druids deep in {area:432}, a cave of quickly respawning, stealthed mobs, and back to her afterwards. It is above your level here: take it with a group, or leave it for the {zone:1443} guide's {zone:1440} pass at level 35."] = "可选：{npc:3848}还会提供“{quest:1012}”。到{area:432}深处击杀3名32级德鲁伊，再回来找她。洞里的怪物会潜行，刷新也很快。这个任务等级比你高，可以组队做，或等35级按{zone:1443}指南途经{zone:1440}时再做。",
 	-- {npc:221269} Maseara Autumnmoon
 	["{npc:221269}, a few steps east"] = "{npc:221269}，在东边几步远",
 
@@ -577,13 +577,13 @@ return {
 	-- {quest:1031} The Branch of Cenarius
 	["{quest:1031}, taken alone"] = "{quest:1031}，单人接取",
 	-- {quest:1031} The Branch of Cenarius · {npc:4619} Geltharis · {zone:1440} Ashenvale · {zone:1443} Desolace
-	["Not grouped? {quest:1031} ({npc:4619}, 32) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "",
+	["Not grouped? {quest:1031} ({npc:4619}, 32) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "没组队？以你现在的等级，做“{quest:1031}”需要组队对付{npc:4619}（32级）。先放弃任务，给任务日志腾个位置。到35级时，{zone:1443}指南会带你回到{zone:1440}。",
 
 	-- Step 107: Insane Druids, taken alone
 	-- {quest:1012} Insane Druids
 	["{quest:1012}, taken alone"] = "{quest:1012}，单人接取",
 	-- {quest:1012} Insane Druids · {area:432} The Dor'Danil Barrow Den · {zone:1440} Ashenvale · {zone:1443} Desolace
-	["Not grouped? {quest:1012} (the {area:432}) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "",
+	["Not grouped? {quest:1012} (the {area:432}) is a fight for a group at this level: abandon it to free a quest-log slot until the route returns to {zone:1440} at level 35 in the {zone:1443} guide."] = "没组队？以你现在的等级，去{area:432}做“{quest:1012}”需要组队。先放弃任务，给任务日志腾个位置。到35级时，{zone:1443}指南会带你回到{zone:1440}。",
 
 	-- Step 108: Delgren the Purifier
 	-- {npc:3663} Delgren the Purifier · {quest:967} The Tower of Althalaxx · {zone:1439} Darkshore
@@ -657,7 +657,7 @@ return {
 
 	-- Step 123: Grand Mason Marblesten
 	-- {npc:2790} Grand Mason Marblesten · {object:32362} Mystic Ward · {object:2714} Alterac Granite · {zone:1455} Ironforge · {area:271} Southshore
-	["{npc:2790} stands in the Commons, near the {object:32362} entrance. You will pick up his {object:2714} follow-up on your next pass through {zone:1455} before {area:271}."] = "",
+	["{npc:2790} stands in the Commons, near the {object:32362} entrance. You will pick up his {object:2714} follow-up on your next pass through {zone:1455} before {area:271}."] = "{npc:2790}在平民区，靠近{object:32362}入口。下次途经{zone:1455}时，先接他有关{object:2714}的后续任务，再去{area:271}。",
 
 	-- Step 124: Tram to Stormwind
 	-- {zone:1453} Stormwind
@@ -729,6 +729,7 @@ return {
 	-- ["Before heading north to {area:205}, swing south-west to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then hand in to {npc:2086} along the road."] = "向北前往{area:205}前，先绕到西南方的{area:836}山口，击杀龙喉斥候和龙喉步兵（19至21级），再找路边的{npc:2086}交还任务。",
 	-- ["Cast {spell:18960}. With both half pendants in your bags, stand by the {area:2362} on the north-west shore of the lake and use a half to join them, then go to {npc:11802} in {area:2361}. {npc:11802} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart."] = "施放{spell:18960}。背包里带着两半坠饰，站到湖西北岸的{area:2362}旁，使用其中一半将它们合并，再去{area:2361}找{npc:11802}。{npc:11802}在建筑的楼上：从屋内上楼，箭头无法区分楼层。",
 	-- ["East from {npc:1244}: the Crimson Whelps (25-26) nest in the hills north-east of the {area:1036}, and the Highland Razormaws (27-28) hunt the highlands north of them, towards {area:205}. The Perfect Razormaw Eggs lie in the raptors' nests.\nCareful: {quest:98283}, an elite raptor, prowls the hills north of the whelps, and Ados, an elite {npc:270892} guardian, stands at the {area:1038}: give both room. The Dragonmaw east of {npc:270637} are elite too."] = "从{npc:1244}向东走。深红雏龙（25-26级）在{area:1036}东北的山丘上筑巢，高地刺喉龙（27-28级）在雏龙以北、靠{area:205}方向的高地上觅食。完美的刺喉龙蛋就在迅猛龙的巢里。\n注意：精英迅猛龙{quest:98283}在雏龙北面的山丘上游荡，精英{npc:270892}阿度斯守在{area:1038}，都要远远避开。{npc:270637}东面的龙喉兽人也是精英。",
+	-- ["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "从{npc:1244}处向东走，沿北边的山丘绕圈击杀深红雏龙（25至26级）。避开南边和东边的龙喉精英巡逻队、北边的{quest:98283}以及{area:1038}的阿度斯。",
 	-- ["Flagon of Mead, from {npc:1464}"] = "Flagon of Mead，向{npc:1464}购买",
 	-- ["For the Dragonmaw catapult, on the {zone:1437} loop of 30-40/01-hillsbrad-foothills"] = "用于龙喉投石车，在30-40/01-hillsbrad-foothills的{zone:1437}路线中处理",
 	-- ["From {area:442}'s flight master, a short flight over the water to {area:702}."] = "从{area:442}的飞行管理员处起飞，飞过水面，很快就到{area:702}。",
