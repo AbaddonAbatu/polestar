@@ -54,13 +54,19 @@ local function open(id)
 	return not (C.IsOnQuest(id) or C.IsQuestCompleted(id))
 end
 
--- New travel estimates a build call may make (Dungeons.WithKept): Blackrock Depths' plan at 58 is 118 of them,
--- 14 MB and 290 ms in one frame when Nav's cache is cold (#5237).
-local PLANS_PER_CALL = 4
+-- Building the quest chains takes time of its own. Allow one new route
+-- alongside that work so a single trip can finish straight away. Calls
+-- doing only queued travel estimates can still handle four (#5237).
+local PLANS_WITH_QUESTS, PLANS_PER_BATCH = 1, 4
 
 -- The dungeons whose quests `level` may take, in Dungeons.List()'s order, as a build to step through.
 local function begin(level)
-	local w = { level = level, side = SIDE[UnitFactionGroup("player") or ""], dungeons = {}, i = 1, out = {}, seen = {} }
+	local faction = ns.Compat and ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
+	if faction == nil and not (ns.Compat and ns.Compat.GetPlayerFaction) and UnitFactionGroup then
+		faction = UnitFactionGroup("player")
+		if issecretvalue and issecretvalue(faction) then faction = nil end
+	end
+	local w = { level = level, side = SIDE[faction or ""], dungeons = {}, i = 1, out = {}, seen = {} }
 	if not (w.side and Dungeons.IsEnabled() and Dungeons.PickupPlan and Dungeons.PreDone) then return w end
 	w.from = ns.PlayerPoint()
 	w.kept = Dungeons.CanBudget() and Dungeons.Kept() or nil
@@ -144,12 +150,12 @@ local function step(w)
 	end
 	local kept = w.kept
 	if kept and #kept.queue > 0 then
-		Dungeons.PlanQueued(kept, PLANS_PER_CALL)
+		Dungeons.PlanQueued(kept, PLANS_PER_BATCH)
 		return
 	end
 	local found, whole
 	if kept then
-		found, whole = Dungeons.WithKept(kept, PLANS_PER_CALL, quests, w, d)
+		found, whole = Dungeons.WithKept(kept, PLANS_WITH_QUESTS, quests, w, d)
 	else
 		found, whole = quests(w, d), true
 	end

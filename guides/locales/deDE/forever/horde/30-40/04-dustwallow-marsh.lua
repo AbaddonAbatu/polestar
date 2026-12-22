@@ -84,7 +84,7 @@ return {
 	["Mirefin murlocs"] = "Murlocs der Schlammflossen",
 	-- {area:502} Witch Hill · {npc:14230} Burgle Eye
 	-- plural, as words: Mirefin Puddlejumpers = {npc:4358} Mirefin Puddlejumper · Mirefin Warriors = {npc:4360} Mirefin Warrior
-	["Head north-east past {area:502} to the southern coast (56.2,20.8 to 57.0,21.2): work the Mirefin Puddlejumpers (35-36) along the southern shore, clear of the higher Mirefin Warriors (37-38) and {npc:14230} further north."] = "",
+	["Hunt Mirefin Puddlejumpers along the shore past {area:502}.\nCareful: watch for {npc:14230} and the higher-level Mirefin Warriors."] = "",
 
 	-- Step 18: Swamp Eye Jarl
 	["Swamp Eye Jarl"] = "Sumpfauge Jarl",
@@ -122,7 +122,7 @@ return {
 	["Darkmist Spiders"] = "",
 	-- {npc:4380} Darkmist Widow
 	-- plural, as words: Darkmist Spiders = {npc:4376} Darkmist Spider
-	["Just north-west of Brackenwall, work the Darkmist Spiders (35-36) on the outer south-east slope outside the cavern, staying strictly on the southern slope away from {npc:4380} (40, rare) and the deeper Silkspinners (37-39)."] = "",
+	["Hunt Darkmist Spiders north-west of Brackenwall.\nCareful: watch for {npc:4380} (40, rare) and the higher-level Silkspinners near the cavern."] = "",
 
 	-- Step 23: Questioning Reethe
 	-- {npc:4983} Ogron · {area:2302} Quagmire · {npc:5045} Private Hallan
@@ -281,7 +281,7 @@ return {
 	-- {npc:4702} Ancient Kodo
 	["on an Aged, Dying or {npc:4702} at the graveyard's northern edge; don't kill it"] = "",
 	-- {npc:11596} Smeed Scrabblescrew
-	["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "das gezähmte Kodo, im Lager von {npc:11596}: sprich fünfmal mit ihm",
+	["talk to each tamed kodo at {npc:11596}'s camp (5 kodos, one at a time)"] = "",
 
 	-- Step 51: Kormek's Hut
 	-- {npc:11438} Bibbly F'utzbuckle · {area:2407} Kormek's Hut
@@ -449,6 +449,7 @@ return {
 	-- ["for {npc:4485} in {zone:1454}, at the end of this guide"] = "für {npc:4485} in {zone:1454}, am Ende dieses Guides",
 	-- ["grind on {npc:4341}"] = "grinde an {npc:4341}",
 	-- ["grind on {npc:4377}"] = "grinde an {npc:4377}",
+	-- ["the tamed kodo, at {npc:11596}'s camp: talk to it, five times"] = "das gezähmte Kodo, im Lager von {npc:11596}: sprich fünfmal mit ihm",
 	-- ["{area:496}: kill these as you meet them"] = "{area:496}: Töte diese, wenn sie dir begegnen",
 	-- ["{item:14523}, on the {object:176581}"] = "{item:14523}, am {object:176581}",
 	-- ["{npc:11624} and {npc:12340} stand in the village."] = "{npc:11624} und {npc:12340} stehen im Dorf.",

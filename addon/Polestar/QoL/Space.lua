@@ -31,8 +31,11 @@
 -- The pick is read again when the step or guide changes too: a step that needed an item protects it
 -- (QoL.Kept), and the item is offered again once the step is done.
 --
--- Fires BAG_SPACE when the free count, the spare bag, the cheapest junk or
--- the armed item changes.
+-- Fires BAG_SPACE(quiet) when the free count, the spare bag, the cheapest junk
+-- or the armed item changes (other addons may listen). quiet is true when only
+-- the free count changed while the bags were not low before and are not now:
+-- the bag button and the banner come only while low, so the guide window's
+-- layout skips (the buttons' step key reads the bags, so their refresh does not).
 --
 -- Client: C_Container.GetContainerNumFreeSlots (bagFamily 0: any item),
 -- GetContainerItemInfo, PickupContainerItem; CursorHasItem, DeleteCursorItem;
@@ -81,6 +84,7 @@ local function candidate(info, bag, slot)
 	if Client.SlotStartsQuest(bag, slot) then return false end -- the game says it begins a quest
 	if Q and Q.IsItemNeeded and Q.IsItemNeeded(info.itemID) then return false end -- a quest still needs it (#6014)
 	if Client.SlotQuest(bag, slot) then -- a quest's item or a quest starter (#1557)
+		if type(info.quality) ~= "number" or info.quality >= (Client.QUALITY_UNCOMMON or 2) then return false end
 		return Q and Q.IsDeletableLeftover and Q.IsDeletableLeftover(info.itemID) and "leftover" or false -- a leftover (#4272)
 	end
 	local E = ns.Engine
@@ -176,12 +180,15 @@ function Space.Armed()
 		and armed.count == junk.count and armed.value == junk.value and armed.link == junk.link
 end
 
-local function signature()
+-- Everything the signature holds but the free count.
+local function rest()
 	local j, b = junk, spare
-	return free .. ":" .. total .. ":" .. (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
+	return (j and (j.bag .. "/" .. j.slot .. "/" .. j.id .. "/" .. j.count .. "/" .. j.value .. "/" .. (j.link or "")) or "-")
 		.. ":" .. (b and (b.bag .. "/" .. b.slot .. "/" .. b.id .. ">" .. b.into) or "-")
 		.. ":" .. (Space.Armed() and "armed" or "") .. ":" .. (Space.Low() and "low" or "") .. ":" .. (dismissed and "d" or "")
 end
+
+local lastRest, lastLow
 
 -- Reads the bags again; fires BAG_SPACE when something shown changed.
 function Space.Refresh()
@@ -191,10 +198,13 @@ function Space.Refresh()
 	junk = Space.Low() and Space.Cheapest(pendingPrices) or nil
 	if spare or not Space.Armed() then armed = nil end
 	if not Space.Low() then dismissed = false end
-	local s = signature()
+	local r, low = rest(), Space.Low()
+	local s = free .. ":" .. total .. ":" .. r
 	if s ~= sig then
 		sig = s
-		ns.Fire("BAG_SPACE")
+		local quiet = r == lastRest and not lastLow and not low
+		lastRest, lastLow = r, low
+		ns.Fire("BAG_SPACE", quiet)
 	end
 end
 local refreshSoon = QoL.Coalesce(Space.Refresh)
@@ -291,7 +301,8 @@ ns.On("ITEM_MARKS", refreshSoon)
 -- What a later step needs (QoL.Kept) is never junk, and changes with the step, not with the bags.
 QoL.OnStep(refreshSoon)
 -- A search the player made, or Auctionator's scan, changed what a stack fetches.
-ns.On("MATERIALS_PRICES", refreshSoon)
+-- Only the cheapest junk reads a price, and that is kept only while the bags are low.
+ns.On("MATERIALS_PRICES", function() if Space.Low() then refreshSoon() end end)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "qol" or path == "qol.bagSpace" or path == "qol.bagsLow" or path == "qol.spareBag" then refreshSoon() end
 end)
