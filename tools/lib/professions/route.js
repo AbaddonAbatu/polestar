@@ -615,7 +615,9 @@ function routeGuide(name, data, opts = {}) {
 		if (who === false) return;
 		const text = [`step ${title}`, ...[...when, ...also].map((w) => `  when ${w}`), ...(who ? [`  only ${who}`] : []), ...(t ? [`  tip ${t}`] : []), ...lines];
 		out.push('', ...text);
-		blocks.push({ kind, title, lines: text, when: [...when, ...also], way: curWay, only: who, group: curOnly, ...extra });
+		// `onWay`: the fork way's own `when` lines, apart from the step's gates (`also`), for the steps pairs.js
+		// adds after this one (pairs.js, wayOf).
+		blocks.push({ kind, title, lines: text, when: [...when, ...also], onWay: [...when], way: curWay, only: who, group: curOnly, ...extra });
 		lastKind = kind;
 		if (kind !== 'craft' && kind !== 'station') lastFocus = null;
 	};
@@ -773,7 +775,7 @@ function routeGuide(name, data, opts = {}) {
 			// is met by leather in the bags however it got there, bought ahead on the shopping list or skinned, and the
 			// step passed with none of its skill (#5401). Its skill goal holds it until the band's skill too.
 			const got = band.keep && r.item && (route.materials || {})[r.item];
-			const lines = [`  craft ${r.spell} x${band.count}`, ...(got ? [`  skill ${P} ${band.to}`] : [])];
+			const lines = [`  craft ${r.spell} x${band.count}`, ...(got || band.requireSkill ? [`  skill ${P} ${band.to}`] : [])];
 			step(band.make ? 'make' : 'craft', title, { tip, lines, extra: { band } });
 		} else step('craft', `${verb} ${D.crafts(band.count, r.name)} until ${band.to}`, { tip, lines: [`  craft ${r.spell} until ${band.to}`], extra: { band } });
 		if (!band.make) {

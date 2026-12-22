@@ -1065,7 +1065,12 @@ end
 -- its row (#5753): `a`, a finished tile's dimming in it. (On TL: the main chunk's
 -- locals are at their limit.)
 function TL.modelAlpha(b, a)
-	if type(b.Model) == "table" then b.Model:SetAlpha(a * (b.psGrey and 0.45 or 1)) end
+	local m = b.Model
+	if type(m) ~= "table" then return end
+	m:SetAlpha(a * (b.psGrey and 0.45 or 1))
+	-- Some creature effects still draw at zero alpha (#7033). Hide only the
+	-- model, not the secure row. SetKeepModelOnHide preserves the creature.
+	if m.drawn and m:IsShown() ~= (a > 0) then m:SetShown(a > 0) end
 end
 
 local function applyAlpha(b)
@@ -3599,7 +3604,7 @@ do
 	-- try again), so it is called once the client has it. true when drawn,
 	-- false while it waits, nil once it waited too long.
 	local function paintModel(r, m, close)
-		if m.drawn == r.npc and m:IsShown() then return true end
+		if m.drawn == r.npc then return true end
 		m.drawn = nil
 		m:Hide()
 		local now = GetTime and GetTime() or 0
@@ -3610,7 +3615,7 @@ do
 			return false
 		end
 		waiting[r.npc] = nil
-		m:Show()
+		if m:GetAlpha() > 0 then m:Show() end
 		m.drawn = r.npc
 		m:SetCreature(r.npc)
 		if m.SetPortraitZoom then m:SetPortraitZoom(1) end
