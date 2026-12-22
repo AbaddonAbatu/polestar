@@ -395,12 +395,25 @@ end
 
 -- A trainer row's tooltip: the item the row's recipe makes.
 local function trainerTooltip(tooltip, index)
+	if ns.Hidden() or (ns.LiteMode and ns.LiteMode()) then return 0 end
 	if tooltip ~= GameTooltip or forbidden(tooltip) or #lists.trainer == 0 then return 0 end
-	if type(GetTrainerServiceItemLink) ~= "function" or type(index) ~= "number" then return 0 end
+	if type(index) ~= "number" or secret(index) or index < 1 or index % 1 ~= 0 then return 0 end
+	if type(GetTrainerServiceItemLink) ~= "function" then return 0 end
+	if type(IsTradeskillTrainer) == "function" then
+		local ok, profession = pcall(IsTradeskillTrainer)
+		if not ok or secret(profession) or not profession then return 0 end
+	end
+	-- A failed service must not reopen an empty tooltip. If the client already
+	-- drew the item itself, its Item post-call supplied the gear lines.
+	local lines = numLines(tooltip)
+	if lines == 0 then return 0 end
 	local ok, link = pcall(GetTrainerServiceItemLink, index)
 	if not ok or type(link) ~= "string" or secret(link) then return 0 end
 	local id = idOfLink(link)
-	if not id then return 0 end
+	if not id or id < 1 then return 0 end
+	local last = added[tooltip]
+	if last and last.kind == "item" and lines and lines >= last.lines
+		and (last.key == id or idOfLink(last.key) == id) then return 0 end
 	return decorate("trainer", tooltip, link, link, id)
 end
 Hooks.OnTrainerTooltip = trainerTooltip
