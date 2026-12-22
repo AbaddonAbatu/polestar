@@ -92,9 +92,9 @@ return {
 	-- Step 17: Kurzen Compound: Compound Cage Key
 	-- {item:216616} Compound Cage Key
 	["Kurzen Compound: {item:216616}"] = "库尔森的营地：{item:216616}",
-	-- {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
+	-- {npc:813} Colonel Kurzen · {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
+	["Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of {npc:813}) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
 	-- {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
 	["{item:216616}, from Kurzen Subchiefs and Elites"] = "{item:216616}由库尔森副首领和库尔森精英掉落",
@@ -145,9 +145,9 @@ return {
 	["the {area:16550}'s entrance, underwater"] = "{area:16550}的入口，位于水下",
 
 	-- Step 27: Enemies in the Water
-	-- {area:104} Vile Reef · {object:3202} Grom'gol
+	-- {object:3202} Grom'gol
 	-- plural, as words: Brinescale Skirmishers = {npc:262397} Brinescale Skirmisher · Brinescale Tridents = {item:270305} Brinescale Trident
-	["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "在{object:3202}近海、{area:104}北边不远处，盐鳞游击者（36-38级）在礁石外围巡逻。击杀它们可获得盐鳞三叉戟。留在北侧或西侧外围，远离东南方的盐鳞精英鱼人。",
+	["Brinescale Skirmishers off the {object:3202} shore drop Brinescale Tridents.\nCareful: elite Saltscale murlocs patrol the reef further south."] = "",
 
 	-- Step 28: Snapjaw Crocolisks
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
@@ -349,7 +349,7 @@ return {
 
 	-- Step 61: Zul'Mamwe
 	["Zul'Mamwe"] = "祖玛维废墟",
-	["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "北边废墟的战士(39-40)既掉獠牙，也掉项链。从外围引怪，避开南边的首领和他的两名守卫。",
+	["Skullsplitter trolls in the ruins drop both tusks and necklaces.\nCareful: pull from the edge and avoid the chief and his two guards to the south."] = "",
 
 	-- Step 62: Kin'weelay
 	-- {object:3202} Grom'gol
@@ -578,6 +578,7 @@ return {
 	-- ["Into the {area:8}"] = "进入{area:8}",
 	-- ["Ironjaw Basilisks"] = "铁腭蜥蜴",
 	-- ["Jungle stalkers"] = "丛林捕猎者",
+	-- ["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "在{object:3202}近海、{area:104}北边不远处，盐鳞游击者（36-38级）在礁石外围巡逻。击杀它们可获得盐鳞三叉戟。留在北侧或西侧外围，远离东南方的盐鳞精英鱼人。",
 	-- ["Keep riding north into {zone:1431}, then east along the road through {zone:1430} into the swamp. {npc:1776} waits at the {area:657}, the draenei camp near the way in from {zone:1430}."] = "继续向北骑进{zone:1431}，然后沿道路向东穿过{zone:1430}进入沼泽。{npc:1776}在{area:657}等候，那是靠近{zone:1430}入口的德莱尼营地。",
 	-- ["Keep {quest:571}, {quest:621} and {npc:737}'s tusks: the Skullsplitter chief, Zanzil's camps, the naga coast and {area:35} come on your Stranglethorn stop at about 45, after the {zone:2548}."] = "保留{quest:571}、{quest:621}和{npc:737}的獠牙任务：碎颅首领、赞吉尔的营地、纳迦海岸和{area:35}都留到{zone:2548}之后、约45级再来荆棘谷时完成。",
 	-- ["Level 42.68"] = "等级 42.68",
@@ -643,6 +644,7 @@ return {
 	-- ["The stalker raptors hunt the jungle south of {object:3202}, out towards the west coast.\nCareful: the Jungle Stalkers (40-41) are thick here: pull one at a time and rest between fights."] = "丛林捕猎者迅猛龙在{object:3202}南边的丛林里捕猎，一直到西海岸。\n小心：这里的丛林捕猎者（40-41级）很密集：逐只拉怪，战斗间隙休息。",
 	-- ["The three ghostly pirates haunt the jungle north of {area:35}, near Zanzil's camps: {npc:2535} and {npc:2536} stand together, {npc:2537} further east."] = "三个海盗幽灵在{area:35}北边、赞吉尔营地附近的丛林里出没：{npc:2535}和{npc:2536}站在一起，{npc:2537}在更东边。",
 	-- ["The three ships lie off the {area:43}. The crews are 42-45, Stillwater 45, Keelhaul 46 and {npc:2546} 48: at 41 this is a fight for a group, or for the end of the guide. If you go, swim out and pull the crew to the rail one at a time. A scroll, {quest:624}, lies on the ships' decks: take it."] = "三艘船停在{area:43}外的海面上。船员是42-45级，斯蒂沃特船长45级，尼哈鲁船长46级，{npc:2546}48级：41级时这是小队的战斗，或者留到本指南结束时再来。如果要去，就游过去，把船员一个个引到船舷边。船的甲板上有一张卷轴{quest:624}：拿上它。",
+	-- ["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "北边废墟的战士(39-40)既掉獠牙，也掉项链。从外围引怪，避开南边的首领和他的两名守卫。",
 	-- ["The {area:43}"] = "{area:43}",
 	-- ["The {area:657}"] = "{area:657}",
 	-- ["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:728} is a level 40 elite: most classes solo it at level 42, but you may need help. Skip it if you are alone: the route has you grind the XP back."] = "这些是精英敌人，建议寻找其他玩家组队完成。{npc:728}是 40 级精英，多数职业到 42 级可以尝试单独击败，但可能仍需帮助。独自一人时可跳过，路线会安排刷怪补回经验。",
@@ -652,6 +654,7 @@ return {
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "在远征队营地西边，血顶酋长{npc:1061}和{npc:1062}一起站在祖昆达废墟里。先清掉他们的守卫，再引他们。\n在祖昆达废墟和{object:3202}之间的海岸上，{npc:2635}（38级精英）与普通鳄鱼共享刷新点：如果它在，就击杀它并拿走它的皮交给{npc:2495}。",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them. Stay on the Bloodscalps here until level 41: {quest:586}, at the cauldron next, sends you to Skullsplitters of 41-43.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "远征队西边，血顶酋长{npc:1061}和{npc:1062}一起待在祖昆达废墟。先清掉卫兵，再引他们。在这里继续击杀血顶巨魔直到41级：下一站大锅处的{quest:586}会让你去对付41-43级的劈颅巨魔。\n在祖昆达废墟和{object:3202}之间的海岸上，{npc:2635}（38级精英）与普通鳄鱼共享刷新点：如果它在，就击杀它并拿走它的皮交给{npc:2495}。",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them. Stay on the Bloodscalps here until level 41: {quest:586}, at the cauldron next, sends you to Skullsplitters of 41-43. Or, with a group, run the {area:1517} dungeon instead."] = "远征队西边，血顶酋长{npc:1061}和{npc:1062}一起待在祖昆达废墟。先清掉卫兵，再引他们。在这里继续击杀血顶巨魔直到41级：下一站大锅处的{quest:586}会让你去对付41-43级的劈颅巨魔。也可组队挑战{area:1517}副本。",
+	-- ["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
 	-- ["Your level 40 training is in the {area:1497}: fly there from {area:340}, train, and take the zeppelin from the towers outside the city to {object:3202}."] = "40级的训练在{area:1497}：从{area:340}飞过去，学习技能，然后在城外的飞艇塔乘飞艇前往{object:3202}。",
 	-- ["Zanzil's camps"] = "赞吉尔的营地",
 	-- ["Zeppelin to {object:3202}"] = "乘飞艇前往{object:3202}",

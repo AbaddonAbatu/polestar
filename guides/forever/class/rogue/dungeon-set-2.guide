@@ -284,8 +284,8 @@ step Stratholme: the Baron in 45 minutes
   level 59
   note Stratholme service gate: reach Baron Rivendare within 45 minutes. Pull him before time runs out.
   note Clear the ziggurats, Ramstein and the waves. Defeat the Baron and talk to Ysida in his room.
-  complete 8945 @41.6,16.0 live group 5  -- Ysida Freed
-  turnin 8945 @41.6,16.0 live  -- Ysida Harmon, in the Baron's room
+  complete 8945 @41.6,16.0 live group 5 "Stratholme service gate: pull Baron Rivendare within 45 minutes and rescue Ysida"
+  turnin 8945 @41.6,16.0 live "Talk to Ysida Harmon in the Baron's room"
   accept 8946 @41.6,16.0 live  -- she gives you her locket
 
 step Enchanted Leather
@@ -372,7 +372,7 @@ step Scholomance: Dark Runes
   when group 8950
   zone Western Plaguelands
   level 59
-  collect 20520 quest 8950.2 @69.7,73.2 live group 5 "Scholomance: kill necromancers and summoners for 4 Dark Runes or buy them at auction"
+  collect 20520 quest 8950.2 @69.7,73.2 live group 5 "Scholomance (Caer Darrow): kill necromancers and summoners for 4 Dark Runes or buy them at auction"
 
 step Large Brilliant Shards
   when group 8950
@@ -400,7 +400,7 @@ step Blackrock Depths: the Ring of Law
   tip Blackrock Depths is the dungeon inside Blackrock Mountain, between the Searing Gorge and the Burning Steppes; a group of five. Walk into the Ring of Law so High Justice Grimstone sentences you, and while he reads the sentence plant the Banner of Provocation in the middle of the ring. After the first wave, Theldren and his gladiators come instead of the usual boss: five elites who fight like players (crowd control, dispels, no taunts). Kill them all; Theldren drops the Top Piece of Lord Valthalak's Amulet.
   level 59
   use 21986 optional @26.8,72.6 live group 5  -- Banner of Provocation, in the ring
-  kill 16059 quest 9015.1 @26.8,72.6 live group 5 "Blackrock Depths: plant the banner during Grimstone's sentence in the Ring of Law and defeat Theldren's team"
+  kill 16059 quest 9015.1 @26.8,72.6 live group 5 "Blackrock Depths (lower portal): plant the banner during Grimstone's sentence in the Ring of Law and defeat Theldren's team"
   collect 22047 quest 9015.2 @26.8,72.6 live "Loot the Top Piece of Lord Valthalak's Amulet from Theldren"
 
 step Anthion Harmon: Anthion's Parting Words
@@ -538,7 +538,7 @@ step Blackrock Depths: Lord Incendius
   when group 8961
   zone Searing Gorge
   level 60
-  kill 9017 @26.8,72.6 live group 5 "Blackrock Depths: kill Lord Incendius at the Black Anvil"
+  kill 9017 @26.8,72.6 live group 5 "Blackrock Depths (lower portal): kill Lord Incendius at the Black Anvil"
   collect 21987 quest 8961.1 @26.8,72.6 live "Loot the Incendicite of Incendius"
 
 step Upper Blackrock Spire: Pyroguard Emberseer
@@ -599,7 +599,7 @@ step Stratholme main gate: Jarien and Sothos
   use 22051 optional @26.6,10.6 live group 5  -- Brazier of Beckoning: summons Jarien and Sothos
   kill 16101 quest 8968.1 @26.6,10.6 live group 5 "Stratholme main gate, Balnazzar's chamber: use the brazier and kill Jarien"
   kill 16102 quest 8968.2 @26.6,10.6 live group 5 "Stratholme main gate, Balnazzar's chamber: kill Sothos"
-  collect 21984 quest 8968.3 @26.6,10.6 live  -- Left Piece of Lord Valthalak's Amulet
+  collect 21984 quest 8968.3 @26.6,10.6 live "Loot the Left Piece of Lord Valthalak's Amulet"
 
 step Bodley: I See Alcaz Island In Your Future...
   when group 8968
@@ -712,9 +712,9 @@ step Upper Blackrock Spire: Lord Valthalak
   note If you continue to General Drakkisath, look for Shadowcraft Tunic for your last exchange.
   level 60
   use 22056 optional @32.9,25.3 live group 10  -- Brazier of Beckoning, in The Beast's room
-  kill 16042 quest 8995.1 @32.9,25.3 live group 10 "Upper Blackrock Spire, The Beast's room: use the brazier and kill Lord Valthalak"
+  kill 16042 quest 8995.1 @32.9,25.3 live group 10 "Upper Blackrock Spire (high portal), The Beast's room: use the brazier and kill Lord Valthalak"
   use 22048 optional @32.9,25.3 live  -- Lord Valthalak's Amulet, on his corpse
-  turnin 8995 @32.9,25.3 live "Give the amulet to the Spirit of Lord Valthalak in The Beast's room"
+  turnin 8995 @32.9,25.3 live "Use the amulet on the corpse, then give it to the Spirit of Lord Valthalak"
   accept 8996 @32.9,25.3 live "Accept Return to Bodley from the Spirit of Lord Valthalak"
 
 step Bodley: Back to the Beginning

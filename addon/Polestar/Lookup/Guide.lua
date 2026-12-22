@@ -317,11 +317,10 @@ end
 -- Expected travel + farm seconds for a placed item source when a travel estimate
 -- `travel` exists, keeping single-spawn bottlenecks costly when `need` exceeds
 -- the source's spawn count (#5229, #6446).
-local function sourceCost(kind, rec, srcChance, need, pLevel, travel)
+local function sourceCost(kind, rec, srcChance, need, pLevel, travel, spawns)
 	if not travel then return nil end
 	local chance = srcChance and srcChance > 0 and srcChance or (kind == "object" and DEFAULT_OBJECT_CHANCE or DEFAULT_DROP_CHANCE)
 	local per = kind == "npc" and (Lookup.KillSeconds and Lookup.KillSeconds(rec.level, pLevel, rec.elite) or 40) or OBJECT_SEC
-	local spawns = #rec.spawns
 	if need > spawns then
 		local respawn = (kind == "object" and OBJECT_SEARCH or NPC_RESPAWN) / spawns
 		if respawn > per then per = respawn end
@@ -359,8 +358,10 @@ local function itemSpot(itemId, from, inside, direct, need)
 		local chance = src.chance or 0
 		if rec and rec.spawns and #rec.spawns > 0 then
 			local s, travel = Lookup.Nearest(rec.spawns, from, true)
-			local cost = sourceCost(kind, rec, src.chance, need, pLevel, travel)
-			local yield = chance * math.min(#rec.spawns, need)
+			-- The count covers the whole NPC record. Only credit it to one point when there is no second camp (#5604).
+			local spawns = #rec.spawns == 1 and rec.spawnCount and rec.spawnCount > 0 and rec.spawnCount or #rec.spawns
+			local cost = sourceCost(kind, rec, src.chance, need, pLevel, travel, spawns)
+			local yield = chance * math.min(spawns, need)
 			for i = soloSource(kind, rec, src.chance) and 1 or 2, 2 do
 				local cur = best[i]
 				if not cur

@@ -145,9 +145,11 @@ return {
 	["{area:2279} service gate: reach {npc:10440} within 45 minutes. Pull him before time runs out."] = "",
 	-- {npc:16031} Ysida Harmon
 	["Clear the ziggurats, Ramstein and the waves. Defeat the Baron and talk to {npc:16031} in his room."] = "",
-	["Ysida Freed"] = "Исида освобождена",
+	-- {area:2279} Stratholme · {npc:10440} Baron Rivendare · {npc:16031} Ysida Harmon
+	["{area:2279} service gate: pull {npc:10440} within 45 minutes and rescue {npc:16031}"] = "",
 	-- {npc:16031} Ysida Harmon
-	["{npc:16031}, in the Baron's room"] = "{npc:16031} в комнате Барона",
+	-- was: ["{npc:16031}, in the Baron's room"] = "{npc:16031} в комнате Барона"
+	["Talk to {npc:16031} in the Baron's room"] = "",
 	["she gives you her locket"] = "она отдает вам свой медальон",
 
 	-- Step 30: Enchanted Leather
@@ -217,9 +219,9 @@ return {
 	-- {area:2057} Scholomance
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
 	["{area:2057}: Dark Runes"] = "",
-	-- {area:2057} Scholomance
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
-	["{area:2057}: kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
+	["{area:2057} ({area:2298}): kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
 
 	-- Step 41: Large Brilliant Shards
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
@@ -250,7 +252,7 @@ return {
 	-- {item:21986} Banner of Provocation
 	["{item:21986}, in the ring"] = "{item:21986} в круге",
 	-- {area:1584} Blackrock Depths · {npc:16059} Theldren
-	["{area:1584}: plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
+	["{area:1584} (lower portal): plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
 	-- {item:22047} Top Piece of Lord Valthalak's Amulet · {npc:16059} Theldren
 	["Loot the {item:22047} from {npc:16059}"] = "",
 
@@ -292,7 +294,7 @@ return {
 
 	-- Step 58: Blackrock Depths: Lord Incendius
 	-- {area:1584} Blackrock Depths · {npc:9017} Lord Incendius · {object:174825} Black Anvil (no name in this language: may be words)
-	["{area:1584}: kill {npc:9017} at the {object:174825}"] = "",
+	["{area:1584} (lower portal): kill {npc:9017} at the {object:174825}"] = "",
 	-- {item:21987} Incendicite of Incendius
 	["Loot the {item:21987}"] = "",
 
@@ -337,7 +339,9 @@ return {
 	-- {item:22049} Brazier of Beckoning · {npc:16080} Mor Grayhoof
 	["{item:22049}: summons {npc:16080}"] = "{item:22049}: призывает {npc:16080}",
 	-- {area:1583} Blackrock Spire · {npc:9237} War Master Voone · {npc:16080} Mor Grayhoof
-	["Lower {area:1583}, {npc:9237}'s room: use the brazier and kill {npc:16080}"] = "",
+	["Lower {area:1583} (high portal), {npc:9237}'s room: use the brazier and kill {npc:16080}"] = "",
+	-- {item:21984} Left Piece of Lord Valthalak's Amulet
+	["Loot the {item:21984}"] = "",
 
 	-- Step 68: I See Alcaz Island In Your Future...
 	-- {npc:16033} Bodley · {item:21984} Left Piece of Lord Valthalak's Amulet
@@ -407,11 +411,11 @@ return {
 	-- {item:22056} Brazier of Beckoning · {npc:10430} The Beast
 	["{item:22056}, in {npc:10430}'s room"] = "{item:22056} в комнате {npc:10430}",
 	-- {area:1583} Blackrock Spire · {npc:10430} The Beast · {npc:16042} Lord Valthalak
-	["Upper {area:1583}, {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
+	["Upper {area:1583} (high portal), {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["{item:22048}, on his corpse"] = "{item:22048} на его трупе",
-	-- {npc:16073} Spirit of Lord Valthalak · {npc:10430} The Beast
-	["Give the amulet to the {npc:16073} in {npc:10430}'s room"] = "",
+	-- {npc:16073} Spirit of Lord Valthalak
+	["Use the amulet on the corpse, then give it to the {npc:16073}"] = "",
 	-- {quest:8996} Return to Bodley · {npc:16073} Spirit of Lord Valthalak
 	["Accept {quest:8996} from the {npc:16073}"] = "",
 
@@ -466,10 +470,12 @@ return {
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, a summoned Duke in {zone:1451}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230317} stands in Grommash Hold, in the {object:172957}."] = "Что требует цепочка, чтобы вы могли спланировать: около 30 заданий от зоны {zone:1446} до места {area:254}. Первая часть — в одиночку ({area:976}, {zone:1428}, {zone:1451}, {zone:1452}, {zone:1423}). Затем походы в {area:2279}, {area:2577}, {area:1584}, Нижнюю и Верхнюю часть пика Черной горы и {area:2057}, призванный Герцог в зоне {zone:1451}, два босса, которых призывает жаровня вашего класса, {npc:16042} и элитные противники в открытом мире: эта часть требует группы, и гайд спрашивает перед каждым ее заданием. {npc:230317} стоит в Крепости Громмаш, в месте {object:172957}.",
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, a summoned Duke in {zone:1451}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230319} stands in the {object:171709}, King Magni's throne room."] = "Что требует цепочка, чтобы вы могли спланировать: около 30 заданий от зоны {zone:1446} до места {area:254}. Первая часть — в одиночку ({area:976}, {zone:1428}, {zone:1451}, {zone:1452}, {zone:1423}). Затем походы в {area:2279}, {area:2577}, {area:1584}, Нижнюю и Верхнюю часть пика Черной горы и {area:2057}, призванный Герцог в зоне {zone:1451}, два босса, которых призывает жаровня вашего класса, {npc:16042} и элитные противники в открытом мире: эта часть требует группы, и гайд спрашивает перед каждым ее заданием. {npc:230319} стоит в месте {object:171709}, тронном зале короля Магни.",
 	-- ["Your eight Magister's Regalia pieces are handed in along the way (bracers first, then belt and gloves, then boots, legs and shoulders, then helm and chest): bank spares, a hand-in takes the one in your bags. Where a hand-in offers a choice of pieces, each is cut for a different spec: take the one you play."] = "Восемь предметов комплекта «Регалии магистра» сдаются по ходу цепочки (сначала наручи, затем пояс и перчатки, затем сапоги, поножи и наплечники, затем шлем и нагрудник): запасные храните в банке, при сдаче забирается тот, что в сумках. Если при сдаче предлагается выбор предметов, каждый рассчитан на свою специализацию: берите ту, которой играете.",
+	-- ["Ysida Freed"] = "Исида освобождена",
 	-- ["{area:1584} and Upper Blackrock Spire"] = "{area:1584} и Верхняя часть пика Черной горы",
 	-- ["{area:2577} is in the {area:1136} of central {zone:1444}. {npc:16032} waits in the Athenaeum, the library at the far end of Dire Maul West: the West door needs the {item:18249} (Pusillin in Dire Maul East drops it) or a rogue's lockpicking. {quest:8949}: 25 {item:21982} from the Gordok ogres of Dire Maul North (a full run, not a tribute run, pays best; the Spirestone ogres of Lower Blackrock Spire drop them too, less often). They only drop while you have the quest."] = "{area:2577} находится в месте {area:1136} в центре зоны {zone:1444}. {npc:16032} ждет в Атенеуме — библиотеке в дальнем конце Западного крыла Забытого Города: для западной двери нужен {item:18249} (падает с Пузиллина в Восточном крыле) или взлом замков разбойником. {quest:8949}: 25 {item:21982} с огров Гордока в Северном крыле Забытого Города (лучше всего полный проход, а не за дань; огры Камня Шпиля в Нижней части пика Черной горы тоже их роняют, но реже). Они падают, только пока у вас есть задание.",
 	-- ["{item:21984}: joins the pieces"] = "{item:21984}: соединяет части",
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "Призрак {npc:16016} ждет на мосту перед главными воротами {area:2279}, на северной окраине зоны {zone:1423}. Используйте там {item:22115}, чтобы увидеть его.",
+	-- ["{npc:16031}, in the Baron's room"] = "{npc:16031} в комнате Барона",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} завершает {item:21986}: установите его на Арене Закона в месте {area:1584}.",
 	-- ["{npc:16032} wants a {item:22224} (the Eldreth ghosts of Dire Maul West, best the Eldreth Seethers, and the invisible spectres around {npc:11496}'s prison), 4 Dark Runes (the necromancers and summoners of {area:2057}, whose gate opens to a {item:13704}: one in the group is enough; or the auction house) and 8 Large Brilliant Shards (enchanters, or the auction house)."] = "{npc:16032} просит {item:22224} (призраки Элдрета в западной части Забытого города, лучше всего — кипящие духи Элдрета, а также невидимые призраки вокруг темницы {npc:11496}), 4 темные руны (некроманты и призыватели в подземелье {area:2057}, ворота которого открывает {item:13704}: достаточно одного на группу; или аукцион) и 8 больших сверкающих осколков (зачарователи или аукцион).",
 	-- ["{npc:16032}, in the Athenaeum"] = "{npc:16032}, в Атенеуме",

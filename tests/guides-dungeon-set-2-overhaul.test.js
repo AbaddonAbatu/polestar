@@ -54,7 +54,11 @@ for (const [cls, [alliance, horde, droppers]] of Object.entries(sources)) {
 					for (const k of ['has', 'equipped']) assert.ok(step.when.some((w) => w.k === k && w.neg && w.item === g.item));
 					const wing = g.map === 1428 ? (lower.has(npc) ? 'Lower' : 'Upper') + ' Blackrock Spire'
 						: g.map === 1422 ? 'Scholomance' : 'Stratholme';
-					if (g.map === 1428) assert.deepEqual(at(g), spire);
+					if (g.map === 1428) {
+						assert.deepEqual(at(g), spire);
+						assert.match(g.text, /high portal/);
+					}
+					if (g.map === 1422) assert.match(g.text, /Caer Darrow/);
 					if (g.map === 1423) assert.ok(g.text.includes(g.x === 41.6 ? 'service gate' : 'main gate'));
 					for (const label of [wing, items[g.item].name]) {
 						assert.ok(step.title.includes(label), step.title);
@@ -75,12 +79,19 @@ for (const [cls, [alliance, horde, droppers]] of Object.entries(sources)) {
 		const rows = goals(guide(cls));
 		const find = (t, q) => rows.find(({ goal: g }) => g.t === t && g.quest === q);
 		const rescue = find('complete', 8945);
+		assert.match(rescue.goal.text, /Stratholme service gate.*Baron Rivendare.*45 minutes.*Ysida/);
 		assert.match(visible(rescue.step), /Stratholme service gate: reach Baron Rivendare within 45 minutes/);
 		for (const { goal: g } of [rescue, find('turnin', 8945), find('accept', 8946)]) {
 			assert.deepEqual(at(g).slice(0, 3), [1423, 41.6, 16]);
 			assert.notEqual(g.f, 'e');
 		}
 		assert.match(visible(find('turnin', 8948).step), /Crescent Key/);
+		assert.match(find('collect', 8950).goal.text, /Dire Maul West/);
+		for (const npc of [16059, 9017]) {
+			const { goal: g } = rows.find(({ goal }) => goal.t === 'kill' && goal.npc === npc);
+			assert.deepEqual(at(g), depths);
+			assert.match(g.text, /Blackrock Depths.*lower portal/);
+		}
 		assert.notEqual(find('collect', 8949).step, find('turnin', 8949).step);
 		const payments = rows.filter(({ goal: g }) => g.quest === 8961 && g.t === 'collect');
 		assert.deepEqual(payments.map(({ goal: g }) => [g.oi, g.item]), [[1, 21987], [2, 21988], [3, 279415], [4, 22014]]);
@@ -104,14 +115,21 @@ for (const [cls, [alliance, horde, droppers]] of Object.entries(sources)) {
 				16118: ["Frostwhisper's room", [1422, 69.7, 73.2]],
 			})[g.npc] || ["Balnazzar's chamber", [1423, 26.6, 10.6]];
 			assert.ok(g.text.includes(room), g.text);
+			if (g.map === 1428) assert.match(g.text, /high portal/);
+			if (g.map === 1422) assert.match(g.text, /Caer Darrow/);
 			for (const x of step.goals.filter((x) => x.map)) assert.deepEqual(at(x).slice(0, point.length), point);
 		}
 		const visits = rows.filter(({ goal: g }) => g.t === 'turnin' && g.npc === 16033);
 		assert.equal(visits.length, 10); // Both faction variants on the first visit.
 		assert.equal(new Set(visits.map((r) => r.s)).size, 9);
 		for (const { goal, step } of visits) {
-			assert.ok(step.goals.slice(0, step.goals.indexOf(goal)).some((g) => g.t === 'use' && g.item === 22115 && g.optional));
+			const reveal = step.goals.slice(0, step.goals.indexOf(goal)).find((g) => g.t === 'use' && g.item === 22115 && g.optional);
+			assert.ok(reveal);
+			assert.deepEqual(at(reveal).slice(0, 3), at(goal).slice(0, 3));
+			assert.equal(reveal.f, goal.f);
 		}
+		assert.match(find('kill', 8995).goal.text, /high portal/);
+		assert.match(find('turnin', 8995).goal.text, /amulet.*corpse.*Spirit of Lord Valthalak/);
 		const bracers = find('collect', 8994);
 		assert.ok(find('accept', 8994).s < bracers.s && bracers.s < find('turnin', 8994).s);
 		assert.deepEqual([bracers.goal.item, bracers.goal.count, bracers.goal.fromId], [22138, 40, 9043]);
@@ -175,6 +193,14 @@ test('#7019: a later king drop leaves the earlier fight active and the combined 
 	const ready = 'w.accept(8990,{1,1}); w.progress(8990,1,1); ';
 	assert.match(play(8990, right, ready + 'w.addItem(21984,1); w.addItem(22046,1)').goal.text, /join them/);
 	assert.equal(play(8990, right, ready + 'w.progress(8990,2,1); w.addItem(22048,1)').title, 'End');
+});
+
+test('#7019: with tips off the rescue waypoint names the gate, timer and target', { skip }, () => {
+	const { goal, point } = play(8945, (s) => s.includes('complete 8945 '), 'w.accept(8945,{1})');
+	assert.equal(goal.quest, 8945);
+	assert.match(goal.text, /service gate.*Baron Rivendare.*45 minutes.*Ysida/);
+	assert.equal(point.label, goal.text);
+	assert.deepEqual(at(point).slice(0, 3), [1423, 41.6, 16]);
 });
 
 test('#7019: both gates and the Molten Span reach the Spire ledge on the shipped walking maps', { skip }, () => {

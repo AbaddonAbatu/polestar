@@ -147,9 +147,11 @@ return {
 	["{area:2279} service gate: reach {npc:10440} within 45 minutes. Pull him before time runs out."] = "",
 	-- {npc:16031} Ysida Harmon
 	["Clear the ziggurats, Ramstein and the waves. Defeat the Baron and talk to {npc:16031} in his room."] = "",
-	["Ysida Freed"] = "伊思达获救",
+	-- {area:2279} Stratholme · {npc:10440} Baron Rivendare · {npc:16031} Ysida Harmon
+	["{area:2279} service gate: pull {npc:10440} within 45 minutes and rescue {npc:16031}"] = "",
 	-- {npc:16031} Ysida Harmon
-	["{npc:16031}, in the Baron's room"] = "{npc:16031}，在男爵的房间",
+	-- was: ["{npc:16031}, in the Baron's room"] = "{npc:16031}，在男爵的房间"
+	["Talk to {npc:16031} in the Baron's room"] = "",
 	["she gives you her locket"] = "她会把她的项链盒交给你",
 
 	-- Step 30: Enchanted Leather
@@ -219,9 +221,9 @@ return {
 	-- {area:2057} Scholomance
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
 	["{area:2057}: Dark Runes"] = "",
-	-- {area:2057} Scholomance
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
-	["{area:2057}: kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
+	["{area:2057} ({area:2298}): kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
 
 	-- Step 41: Large Brilliant Shards
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
@@ -251,7 +253,7 @@ return {
 	-- {item:21986} Banner of Provocation
 	["{item:21986}, in the ring"] = "{item:21986}，插在竞技场中",
 	-- {area:1584} Blackrock Depths · {npc:16059} Theldren
-	["{area:1584}: plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
+	["{area:1584} (lower portal): plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
 	-- {item:22047} Top Piece of Lord Valthalak's Amulet · {npc:16059} Theldren
 	["Loot the {item:22047} from {npc:16059}"] = "",
 
@@ -291,7 +293,7 @@ return {
 
 	-- Step 58: Blackrock Depths: Lord Incendius
 	-- {area:1584} Blackrock Depths · {npc:9017} Lord Incendius · {object:174825} Black Anvil (no name in this language: may be words)
-	["{area:1584}: kill {npc:9017} at the {object:174825}"] = "",
+	["{area:1584} (lower portal): kill {npc:9017} at the {object:174825}"] = "",
 	-- {item:21987} Incendicite of Incendius
 	["Loot the {item:21987}"] = "",
 
@@ -338,6 +340,8 @@ return {
 	["{item:22050}: summons {npc:16097}"] = "{item:22050}：召唤{npc:16097}",
 	-- {npc:16097} Isalien
 	["Dire Maul East, shrine by Alzzin: use the brazier and kill {npc:16097}"] = "",
+	-- {item:21984} Left Piece of Lord Valthalak's Amulet
+	["Loot the {item:21984}"] = "",
 
 	-- Step 68: I See Alcaz Island In Your Future...
 	-- {npc:16033} Bodley · {item:21984} Left Piece of Lord Valthalak's Amulet
@@ -361,8 +365,8 @@ return {
 	["A dungeon run for a group of five. {npc:16033}'s {item:22052} calls {npc:16118} to {npc:10508}'s room in {area:2057}: clear the room first. He is an elite ogre spirit who keeps raising skeletons: dispel or purge his {spell:27688} and burn him down. After a wipe he stays up: come back without summoning again. Keep the brazier: {npc:16033} wants it back with the piece."] = "",
 	-- {item:22052} Brazier of Beckoning · {npc:16118} Kormok
 	["{item:22052}: summons {npc:16118}"] = "{item:22052}：召唤{npc:16118}",
-	-- {area:2057} Scholomance · {npc:10508} Ras Frostwhisper · {npc:16118} Kormok
-	["{area:2057}, {npc:10508}'s room: use the brazier and kill {npc:16118}"] = "",
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow · {npc:10508} Ras Frostwhisper · {npc:16118} Kormok
+	["{area:2057} ({area:2298}), {npc:10508}'s room: use the brazier and kill {npc:16118}"] = "",
 	["Loot the right piece, use the left to join them"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["Loot the right piece, use the left to join them into {item:22048}"] = "",
@@ -401,11 +405,11 @@ return {
 	-- {item:22056} Brazier of Beckoning · {npc:10430} The Beast
 	["{item:22056}, in {npc:10430}'s room"] = "{item:22056}，在{npc:10430}的房间",
 	-- {area:1583} Blackrock Spire · {npc:10430} The Beast · {npc:16042} Lord Valthalak
-	["Upper {area:1583}, {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
+	["Upper {area:1583} (high portal), {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["{item:22048}, on his corpse"] = "{item:22048}，用在他的尸体上",
-	-- {npc:16073} Spirit of Lord Valthalak · {npc:10430} The Beast
-	["Give the amulet to the {npc:16073} in {npc:10430}'s room"] = "",
+	-- {npc:16073} Spirit of Lord Valthalak
+	["Use the amulet on the corpse, then give it to the {npc:16073}"] = "",
 	-- {quest:8996} Return to Bodley · {npc:16073} Spirit of Lord Valthalak
 	["Accept {quest:8996} from the {npc:16073}"] = "",
 
@@ -463,10 +467,12 @@ return {
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, {npc:270451} in the {zone:1428}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230317} stands in Grommash Hold, in the {object:172957}."] = "任务链概览，便于你规划：从 {zone:1446} 到 {area:254}，约30个任务。第一部分可单人完成（{area:976}、{zone:1428}、{zone:1451}、{zone:1452}、{zone:1423}）。之后要刷 {area:2279}、{area:2577}、{area:1584}、黑石塔下层和上层以及 {area:2057}，击败 {zone:1428} 的 {npc:270451}，打两个由你职业火盆召唤的首领、{npc:16042}，以及野外的精英：这部分需要小队，指南会在其中每个任务前询问你。{npc:230317} 位于 {object:172957} 的格罗玛什要塞。",
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, {npc:270451} in the {zone:1428}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230319} stands in the {object:171709}, King Magni's throne room."] = "任务链概览，便于你规划：从 {zone:1446} 到 {area:254}，约30个任务。第一部分可单人完成（{area:976}、{zone:1428}、{zone:1451}、{zone:1452}、{zone:1423}）。之后要刷 {area:2279}、{area:2577}、{area:1584}、黑石塔下层和上层以及 {area:2057}，击败 {zone:1428} 的 {npc:270451}，打两个由你职业火盆召唤的首领、{npc:16042}，以及野外的精英：这部分需要小队，指南会在其中每个任务前询问你。{npc:230319} 位于 {object:171709}，即麦格尼国王的王座大厅。",
 	-- ["Your eight Dreadmist Raiment pieces are handed in along the way (bracers first, then belt and gloves, then boots, legs and shoulders, then helm and chest): bank spares, a hand-in takes the one in your bags. Where a hand-in offers a choice of pieces, each is cut for a different spec: take the one you play."] = "你的八件恐惧之雾会在途中陆续交出（先是护腕，然后腰带和手套，再是靴子、腿甲和护肩，最后头盔和胸甲）：备用的存进银行，交任务时会拿走背包里的那件。若交还时可从几件中选择，每件针对不同专精：选你所玩的那件。",
+	-- ["Ysida Freed"] = "伊思达获救",
 	-- ["{area:1584} and Upper Blackrock Spire"] = "{area:1584}与黑石塔上层",
 	-- ["{area:2577} is in the {area:1136} of central {zone:1444}. {npc:16032} waits in the Athenaeum, the library at the far end of Dire Maul West: the West door needs the {item:18249} (Pusillin in Dire Maul East drops it) or a rogue's lockpicking. {quest:8949}: 25 {item:21982} from the Gordok ogres of Dire Maul North (a full run, not a tribute run, pays best; the Spirestone ogres of Lower Blackrock Spire drop them too, less often). They only drop while you have the quest."] = "{area:2577} 位于 {zone:1444} 中部的 {area:1136}。{npc:16032} 在厄运之槌西区最深处的图书馆辛德拉圣殿等你：西区大门需要 {item:18249}（厄运之槌东区的普希林掉落）或潜行者开锁。{quest:8949}：从厄运之槌北区的戈多克食人魔身上收集25个 {item:21982}（完整清本比贡品本收获更多；黑石塔下层的尖石食人魔也会掉落，但概率较低）。只有接了任务才会掉落。",
 	-- ["{item:21984}: joins the pieces"] = "{item:21984}：合并碎片",
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "{npc:16016} 的鬼魂在 {zone:1423} 北端、{area:2279} 正门前的桥上等你。在那里使用 {item:22115} 才能看见他。",
+	-- ["{npc:16031}, in the Baron's room"] = "{npc:16031}，在男爵的房间",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} 会完成 {item:21986}：把它插在 {area:1584} 的秩序竞技场中。",
 	-- ["{npc:16032} wants a {item:22224} (the Eldreth ghosts of Dire Maul West, best the Eldreth Seethers, and the invisible spectres around {npc:11496}'s prison), 4 Dark Runes (the necromancers and summoners of {area:2057}, whose gate opens to a {item:13704}: one in the group is enough; or the auction house) and 8 Large Brilliant Shards (enchanters, or the auction house)."] = "{npc:16032} 需要一个 {item:22224}（厄运之槌西区的艾德雷斯幽灵掉落，最好打艾德雷斯怨魂，以及 {npc:11496} 牢笼周围的隐形幽灵），4 个黑暗符文（{area:2057} 的通灵师和召唤师掉落，其大门需用 {item:13704} 打开：小队中有一人持有即可；或去拍卖行买）和 8 个大块魔光碎片（找附魔师，或去拍卖行买）。",
 	-- ["{npc:16032}, in the Athenaeum"] = "{npc:16032}，在辛德拉圣殿",

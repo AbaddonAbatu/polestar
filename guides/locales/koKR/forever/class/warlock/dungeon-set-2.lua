@@ -147,9 +147,11 @@ return {
 	["{area:2279} service gate: reach {npc:10440} within 45 minutes. Pull him before time runs out."] = "",
 	-- {npc:16031} Ysida Harmon
 	["Clear the ziggurats, Ramstein and the waves. Defeat the Baron and talk to {npc:16031} in his room."] = "",
-	["Ysida Freed"] = "이시다 구출",
+	-- {area:2279} Stratholme · {npc:10440} Baron Rivendare · {npc:16031} Ysida Harmon
+	["{area:2279} service gate: pull {npc:10440} within 45 minutes and rescue {npc:16031}"] = "",
 	-- {npc:16031} Ysida Harmon
-	["{npc:16031}, in the Baron's room"] = "남작의 방에 있는 {npc:16031}",
+	-- was: ["{npc:16031}, in the Baron's room"] = "남작의 방에 있는 {npc:16031}"
+	["Talk to {npc:16031} in the Baron's room"] = "",
 	["she gives you her locket"] = "그녀가 로켓을 줍니다",
 
 	-- Step 30: Enchanted Leather
@@ -219,9 +221,9 @@ return {
 	-- {area:2057} Scholomance
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
 	["{area:2057}: Dark Runes"] = "",
-	-- {area:2057} Scholomance
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
-	["{area:2057}: kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
+	["{area:2057} ({area:2298}): kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
 
 	-- Step 41: Large Brilliant Shards
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
@@ -252,7 +254,7 @@ return {
 	-- {item:21986} Banner of Provocation
 	["{item:21986}, in the ring"] = "심판장에 {item:21986} 꽂기",
 	-- {area:1584} Blackrock Depths · {npc:16059} Theldren
-	["{area:1584}: plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
+	["{area:1584} (lower portal): plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
 	-- {item:22047} Top Piece of Lord Valthalak's Amulet · {npc:16059} Theldren
 	["Loot the {item:22047} from {npc:16059}"] = "",
 
@@ -292,7 +294,7 @@ return {
 
 	-- Step 58: Blackrock Depths: Lord Incendius
 	-- {area:1584} Blackrock Depths · {npc:9017} Lord Incendius · {object:174825} Black Anvil (no name in this language: may be words)
-	["{area:1584}: kill {npc:9017} at the {object:174825}"] = "",
+	["{area:1584} (lower portal): kill {npc:9017} at the {object:174825}"] = "",
 	-- {item:21987} Incendicite of Incendius
 	["Loot the {item:21987}"] = "",
 
@@ -339,6 +341,8 @@ return {
 	["{item:22050}: summons {npc:16097}"] = "{item:22050}: {npc:16097} 소환",
 	-- {npc:16097} Isalien
 	["Dire Maul East, shrine by Alzzin: use the brazier and kill {npc:16097}"] = "",
+	-- {item:21984} Left Piece of Lord Valthalak's Amulet
+	["Loot the {item:21984}"] = "",
 
 	-- Step 68: I See Alcaz Island In Your Future...
 	-- {npc:16033} Bodley · {item:21984} Left Piece of Lord Valthalak's Amulet
@@ -362,8 +366,8 @@ return {
 	["A dungeon run for a group of five. {npc:16033}'s {item:22052} calls {npc:16118} to {npc:10508}'s room in {area:2057}: clear the room first. He is an elite ogre spirit who keeps raising skeletons: dispel or purge his {spell:27688} and burn him down. After a wipe he stays up: come back without summoning again. Keep the brazier: {npc:16033} wants it back with the piece."] = "",
 	-- {item:22052} Brazier of Beckoning · {npc:16118} Kormok
 	["{item:22052}: summons {npc:16118}"] = "{item:22052}: {npc:16118} 소환",
-	-- {area:2057} Scholomance · {npc:10508} Ras Frostwhisper · {npc:16118} Kormok
-	["{area:2057}, {npc:10508}'s room: use the brazier and kill {npc:16118}"] = "",
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow · {npc:10508} Ras Frostwhisper · {npc:16118} Kormok
+	["{area:2057} ({area:2298}), {npc:10508}'s room: use the brazier and kill {npc:16118}"] = "",
 	["Loot the right piece, use the left to join them"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["Loot the right piece, use the left to join them into {item:22048}"] = "",
@@ -402,11 +406,11 @@ return {
 	-- {item:22056} Brazier of Beckoning · {npc:10430} The Beast
 	["{item:22056}, in {npc:10430}'s room"] = "{npc:10430}의 방에서 {item:22056}",
 	-- {area:1583} Blackrock Spire · {npc:10430} The Beast · {npc:16042} Lord Valthalak
-	["Upper {area:1583}, {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
+	["Upper {area:1583} (high portal), {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["{item:22048}, on his corpse"] = "그의 시체에 {item:22048}",
-	-- {npc:16073} Spirit of Lord Valthalak · {npc:10430} The Beast
-	["Give the amulet to the {npc:16073} in {npc:10430}'s room"] = "",
+	-- {npc:16073} Spirit of Lord Valthalak
+	["Use the amulet on the corpse, then give it to the {npc:16073}"] = "",
 	-- {quest:8996} Return to Bodley · {npc:16073} Spirit of Lord Valthalak
 	["Accept {quest:8996} from the {npc:16073}"] = "",
 
@@ -462,10 +466,12 @@ return {
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, a summoned Duke in {zone:1451}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230317} stands in Grommash Hold, in the {object:172957}."] = "계획을 위한 연계 퀘스트 개요: {zone:1446}에서 {area:254}까지 약 30개의 퀘스트입니다. 첫 부분은 혼자 할 수 있습니다({area:976}, {zone:1428}, {zone:1451}, {zone:1452}, {zone:1423}). 그다음 {area:2279}, {area:2577}, {area:1584}, 검은바위 첨탑 하층과 상층, {area:2057} 공략, {zone:1451}에서 소환하는 공작, 직업 화로로 부르는 보스 둘, {npc:16042}, 그리고 필드 정예가 이어집니다. 이 부분은 파티가 필요하며, 가이드가 각 퀘스트 전에 물어봅니다. {npc:230317}은(는) {object:172957}의 그롬마쉬 요새에 서 있습니다.",
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, a summoned Duke in {zone:1451}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230319} stands in the {object:171709}, King Magni's throne room."] = "계획을 위한 연계 퀘스트 개요: {zone:1446}에서 {area:254}까지 약 30개의 퀘스트입니다. 첫 부분은 혼자 할 수 있습니다({area:976}, {zone:1428}, {zone:1451}, {zone:1452}, {zone:1423}). 그다음 {area:2279}, {area:2577}, {area:1584}, 검은바위 첨탑 하층과 상층, {area:2057} 공략, {zone:1451}에서 소환하는 공작, 직업 화로로 부르는 보스 둘, {npc:16042}, 그리고 필드 정예가 이어집니다. 이 부분은 파티가 필요하며, 가이드가 각 퀘스트 전에 물어봅니다. {npc:230319}은(는) 마그니 왕의 알현실인 {object:171709}에 서 있습니다.",
 	-- ["Your eight Dreadmist Raiment pieces are handed in along the way (bracers first, then belt and gloves, then boots, legs and shoulders, then helm and chest): bank spares, a hand-in takes the one in your bags. Where a hand-in offers a choice of pieces, each is cut for a different spec: take the one you play."] = "공포안개 의복 8부위는 도중에 제출합니다(손목 먼저, 다음 허리와 장갑, 다음 장화, 다리, 어깨, 마지막 머리와 가슴). 여분은 은행에 넣으세요. 제출 시 가방에 있는 것을 가져갑니다. 제출 보상으로 부위를 고를 수 있으면 각각 다른 전문화용이니 플레이하는 것을 고르세요.",
+	-- ["Ysida Freed"] = "이시다 구출",
 	-- ["{area:1584} and Upper Blackrock Spire"] = "{area:1584}와(과) 검은바위 첨탑 상층",
 	-- ["{area:2577} is in the {area:1136} of central {zone:1444}. {npc:16032} waits in the Athenaeum, the library at the far end of Dire Maul West: the West door needs the {item:18249} (Pusillin in Dire Maul East drops it) or a rogue's lockpicking. {quest:8949}: 25 {item:21982} from the Gordok ogres of Dire Maul North (a full run, not a tribute run, pays best; the Spirestone ogres of Lower Blackrock Spire drop them too, less often). They only drop while you have the quest."] = "{area:2577}은(는) {zone:1444} 중앙의 {area:1136}에 있습니다. {npc:16032}은(는) 혈투의 전장 서쪽 맨 끝 도서관인 아테나에움에서 기다립니다. 서쪽 문은 {item:18249}(혈투의 전장 동쪽의 푸실린이 떨어뜨림)이나 도적의 자물쇠 따기가 필요합니다. {quest:8949}: 혈투의 전장 북쪽의 고르독 오우거에게서 {item:21982} 25개(공물 런보다 전체 런이 효율적이며, 검은바위 첨탑 하층의 뾰족바위 오우거도 드물게 떨어뜨립니다). 퀘스트가 있을 때만 떨어집니다.",
 	-- ["{item:21984}: joins the pieces"] = "{item:21984}: 조각 합치기",
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "{npc:16016}의 유령은 {zone:1423} 북쪽 끝 {area:2279} 정문 앞 다리에서 기다립니다. 그를 보려면 그곳에서 {item:22115}을(를) 사용하세요.",
+	-- ["{npc:16031}, in the Baron's room"] = "남작의 방에 있는 {npc:16031}",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032}이(가) {item:21986}을(를) 완성합니다. {area:1584}의 법의 심판장에 심으세요.",
 	-- ["{npc:16032} wants a {item:22224} (the Eldreth ghosts of Dire Maul West, best the Eldreth Seethers, and the invisible spectres around {npc:11496}'s prison), 4 Dark Runes (the necromancers and summoners of {area:2057}, whose gate opens to a {item:13704}: one in the group is enough; or the auction house) and 8 Large Brilliant Shards (enchanters, or the auction house)."] = "{npc:16032}은(는) {item:22224}(혈투의 전장 서부의 엘드레스 유령들, 특히 엘드레스 격노령과 {npc:11496}의 감옥 주변의 보이지 않는 망령), 어둠의 룬 4개({area:2057}의 강령술사와 소환사. 그 문은 {item:13704}(으)로 열리며 파티에 한 명만 있으면 됩니다. 또는 경매장), 큰 찬란한 결정 8개(마법부여사 또는 경매장)를 원합니다.",
 	-- ["{npc:16032}, in the Athenaeum"] = "아테나에움의 {npc:16032}",

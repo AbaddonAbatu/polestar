@@ -31,9 +31,7 @@ next forever/alliance/50-60/06-silithus
 # inanimate level-60 quest prop on the cliff edge north of Fenwick, and players' recordings show every death there
 # (18 deaths) was falling off that cliff rather than combat. Moving it to part 3 puts Alliance past level 59 there and
 # both steps warn about the sheer drop.
-# Mourning's Rest steps pin Fleshflay Raveners (92449.2 / 95026.2), Sun-Bleached Bones (96957.1), Drop of Stolen Life
-# (92317.1) and the Final Death bone pile (92591.1 / 92592.1) strictly to the clean western ruins and bone pile, clear
-# of the patrolling level 61 Death Wailers and Spectral Frostwyrms.
+# Mourning's Rest shows all Ravener and bone spawns. The Final Death bone pile keeps its own route.
 # Offered only after another quest is handed in (the recordings): Violence Into
 # Verdure after Seeds for a New Season, The Bounty of Nature after Hope for Hatchlings, Rites of Respect after The
 # Bounty of Nature, Ancient Allies after Rites of Respect; Bark Bite after Leaves to Ligatures; The Dying Ancients
@@ -84,8 +82,8 @@ step Chimaera Fur and Owl Feathers
   when onquest 92859
   zone Winterspring
   tip Collect five Chillwind Chimaera Fur from Chillwind Chimaeras around Everlook and five Winterspring Owl Feathers from Winterspring Owls just west of town.
-  collect 281241 x5 quest 92859.1 @59.67,41.96 map 1452 -- Chillwind Chimaera Fur
-  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
 
 step Evie Whirlbrew: Shroud of the Winter Wilds
   when !zone "Mount Hyjal"
@@ -668,9 +666,6 @@ step Examine the unmarked grave
 step Mourning's Rest: Fleshflay Raveners
   tip The Scourge hold the ruins of Mourning's Rest, east of Elderwild. Pull the Fleshflay Raveners along the western edge of the ruins, staying well clear of the patrolling Scourge Reanimators, Death Wailers and Spectral Frostwyrms further east.
   tip Careful: Death Wailers (61, rare elites) drift over Mourning's Rest and Grimroot (level 60, elite) walks the slopes west of it: give both room.
-  loop
-  goto 21.68,61.34 r 10
-  goto 22.09,53.44 r 10
   kill 249228 x12 quest 92449.2 only Alliance  -- Fleshflay Ravener
   kill 249228 x12 quest 95026.2 only Horde
   collect 273642 quest 90702.1 only Alliance  -- Ring of the Fallen Soldier
@@ -858,9 +853,6 @@ step Bones and stolen life
   when onquest 96957
   tip The sun-bleached bones lie along the western ruins of Mourning's Rest; the Fleshflay Raveners beside them carry the drop of stolen life. Work the western edge to keep clear of the flying level-61 patrols.
   tip Careful: Death Wailers (61, rare elites) drift over Mourning's Rest: keep out of their way. Spectral Frostwyrms (61, elites) circle over the meadows around it: keep out from under them.
-  loop
-  goto 22.90,54.65 r 10
-  goto 22.09,53.44 r 10
   collect 275927 x20 quest 96957.1      -- Sun-Bleached Bone
   collect 272973 quest 92317.1          -- Drop of Stolen Life
 

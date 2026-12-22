@@ -14,7 +14,7 @@ pitch Un'Goro Crater and Gadgetzan, staying in Kalimdor for Felwood and Azshara.
 # Pure Kalimdor pass (v2): Kargath, Searing Gorge II, Burning Steppes (3821-3822, 4296, 4726, 4022), Undercity and
 # the Western Plaguelands opener move to 50-60/04-azshara's Eastern Kingdoms sweep at 54-56. Un'Goro runs the
 # eastern and south-eastern 50-52 quests (Pterrordax, Lashers, Threshers, Torwa's 4290/87492/4291 and the Wrecked Raft)
-# first so Bloodpetal Trappers (4145.2, pinned to @29.85,44.27 clear of Elder Diemetradons and Glutinous Oozes) and
+# first so Bloodpetal Trappers (4145.2) and
 # The Slithering Scar (4496.1, pinned to outer north-edge Gorishi Wasps at @46.37,74.48) run at 51.1+. Super Sticky
 # (4504, pinned to Tar Beasts 50-51 at @46.6,33.4) and Frenzied Pterrordax (4501.2, pinned to @26.4,38.4) run on Loop 2,
 # and Escort Ringo's canteen step pins along the northern escort road (@49.0,36.0) clear of Fire Plume's Living Blazes.
@@ -67,8 +67,8 @@ step Un'Goro Crater: kill these as you meet them
 step Muculent Oozes
   when onquest 4294
   zone Un'Goro Crater
-  tip Right around the eastern jungle ponds: kill Muculent Oozes (48-49) for fifteen Un'Goro Slime Samples so Chemist Fuely's Testing Equipment in Undercity yields five pure samples cleanly.
-  collect 12235 x15 npc 6556 @67.9,36.4 map 1449 -- Un'Goro Slime Sample, from Muculent Oozes
+  tip Gather fifteen Un'Goro Slime Samples from oozes for Chemist Fuely's Testing Equipment in Undercity. Start at the eastern jungle ponds.
+  collect 12235 x15 -- Un'Goro Slime Sample, from Un'Goro oozes
 
 step Torwa Pathfinder
   tip Torwa camps in the south-east corner of the crater.
@@ -222,10 +222,8 @@ step Frenzied Pterrordax: kill these as you meet them
 
 step Bloodpetal Trappers
   zone Un'Goro Crater
-  tip Along the western ridge north of the pylon, finish the Bloodpetal Trappers (52-53) clear of Elder Diemetradons and King Mosh.
-  loop
-  goto 29.85,44.27 map 1449 r 30
-  goto 35.42,40.75 map 1449 r 30
+  tip Finish hunting Bloodpetal Trappers north of the pylon.
+  tip Careful: watch for Elder Diemetradons and King Mosh.
   kill 6512 quest 4145.2
 
 step Krakle

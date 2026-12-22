@@ -190,7 +190,11 @@ local function appendPoint(points, map, x, y, z, covered, detail, cls, rideFrom,
 		local prev = points[n]
 		local dx, dy = x - prev.x, y - prev.y
 		local dz = (z and prev.z) and abs(z - prev.z) or 0
-		if dx * dx + dy * dy < 1e-4 and dz < 0.25 and (cls == nil or cls == prev.cls) then
+		-- A new walk after an off-mesh move starts at its landing.
+		-- Keep the action and omit only the identical walk point.
+		local sameLanding = cls == 0 and not detail and dx == 0 and dy == 0 and z == prev.z
+			and (not prev.cls or prev.cls == 4 or prev.cls == 6 or prev.cls == 7)
+		if sameLanding or (dx * dx + dy * dy < 1e-4 and dz < 0.25 and (cls == nil or cls == prev.cls)) then
 			if covered then prev.covered = true end
 			if detail then prev.detail = true end
 			return prev
@@ -509,7 +513,8 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 
 		local curW = funnelPolyWeight(t2, p2, opts)
 		local majorShift = abs(curW - prevW) >= 0.24 or (b1 == 1) ~= (b2 == 1) or (b1 == 6) ~= (b2 == 6)
-		if majorShift and abs(curW - prevW) > 0.05 then
+		-- Pin slide portals even when the terrain weights match on both sides.
+		if t1.p[p1] % 32 >= 24 or t2.p[p2] % 32 >= 24 or (majorShift and abs(curW - prevW) > 0.05) then
 			nTrans = nTrans + 1
 			snellIdx[nTrans] = nP
 			snellX[nTrans] = (rx + lx) * 0.5
@@ -558,7 +563,13 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 			emitSpan(points, map, a, curSx, curSy, curSz, tx, ty, tz, tIdx, tIdx, cov, false, clsOfAttr(tAttr, waterWalking), waterWalking, 0)
 		end
 		if #points > 0 then
-			points[#points]._snell = true
+			-- Keep the actual portal classes. A point on a shared edge
+			-- can snap to either polygon when queried by position later.
+			local before, after = pAttr[tIdx] % 8, (tIdx < nP and pAttr[tIdx+1] or endAttr) % 8
+			points[#points]._portal = true
+			if before ~= after or before > 1 then
+				points[#points]._snell = true
+			end
 		end
 		curSx, curSy, curSz = tx, ty, tz
 		runStart = tIdx + 1
@@ -856,149 +867,421 @@ local function markSpiralStairs(points)
 	end
 end
 
--- Post-pass: clean degenerate micro-reversals, compute job.yards, flag terrainTurn, and collect hostile job.hubs/avoided.
-function Funnel.Finalize(st, points, opts, job)
-	checkpoint()
-	-- Eliminate degenerate same-floor micro-reversals and dead-end hairpin spikes.
-	local revProf = opts and (opts.report or opts.profile) or nil
-	local revMap = st.map
-	local pass = 0
-	while pass < 3 do
-		pass = pass + 1
-		local removed = false
-		local i = 2
-		while i < #points do
-			local p0, p1, p2 = points[i - 1], points[i], points[i + 1]
-			if not p1.detail and not p2.detail and not p1.rideFrom and not p1.boarding and p2.rideFrom ~= p1 then
-				local level = p0.z and p1.z and p2.z and abs(p0.z - p1.z) < 5 and abs(p2.z - p1.z) < 5
-				local ux, uy = p1.x - p0.x, p1.y - p0.y
-				local vx, vy = p2.x - p1.x, p2.y - p1.y
-				local lu = sqrt(ux * ux + uy * uy)
-				local lv = sqrt(vx * vx + vy * vy)
-				if lu < 1e-3 then
-					remove(points, i)
-					removed = true
-				elseif level and lu > 0 and lv > 0 and (ux * vx + uy * vy) / (lu * lv) < -0.95
-					and ((lu <= 3.0 or lv <= 3.0)
-						or ((lu <= 12.0 or lv <= 12.0) and Raycast and Raycast.Sight(revMap, p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, revProf, true)))
-				then
-					remove(points, i)
-					removed = true
-				else
-					i = i + 1
+local BEND_COS = math.cos(math.rad(12))
+
+-- Open city streets keep the wider clearance even under a roof.
+local function roofed(p)
+	return p._roof and not p._wide or false
+end
+
+-- A walk is normally stored as nil. Keep both sides of action markers.
+local function ordinary(p)
+	return p.z and (not p.cls or p.cls == 0) and not p.covered and not p.roof and not roofed(p)
+		and not p.rideFrom and not p.boarding and not p.chokepoint and not p.detail
+end
+
+-- Check the whole chord against the same level-banded discs as LocalAStar.
+-- The tile index includes each disc in every tile its bounds overlap.
+local function crossesHazard(st, key, level, a, b)
+	local idx = st.hazHead[key] or 0
+	while idx ~= 0 do
+		local o = (st.hazRec[idx] - 1) * 10 + 1
+		local blob = st.hazBlob
+		if not level or level <= byte(blob, o + 7) then
+			local x = st.origWx + TileStore.ReadU16(blob, o) * .5 - a.x
+			local y = st.origWy + TileStore.ReadU16(blob, o + 2) * .5 - a.y
+			local dx, dy = b.x - a.x, b.y - a.y
+			local t = max(0, min(1, (x * dx + y * dy) / max(1e-8, dx * dx + dy * dy)))
+			if (x - dx * t)^2 + (y - dy * t)^2 <= byte(blob, o + 6)^2 then
+				local z = TileStore.ReadI16(blob, o + 4) * .25
+				if z >= min(a.z, b.z) - 15 and z <= max(a.z, b.z) + 15 then return true end
+			end
+		end
+		idx = st.hazNext[idx]
+	end
+	return false
+end
+
+local function clearGrade(map, a, b, dx, dy, len, spike)
+	local dz = b.z - a.z
+	local midZ = a.z + dz * .5
+	local mid = Spatial.SurfaceHeight(map, a.x + dx * .5, a.y + dy * .5, midZ)
+	if not mid or abs(mid - midZ) > (spike and 1.5 or HEIGHT_DEV_MAX) then return false end
+	if len == 0 then return true end
+	-- Both half grades and the change in pitch must stay within 45 degrees.
+	local up, down = (mid - a.z) * 2 / len, (b.z - mid) * 2 / len
+	return abs(up) <= 1 and abs(down) <= 1 and abs(up - down) <= 1 + up * down
+end
+
+local function followsGround(map, points, first, last, dx, dy, len, spike)
+	local a, b = points[first], points[last]
+	local dz = b.z - a.z
+	-- Recheck earlier removals against the longer chord. Small changes in
+	-- grade can otherwise add up to a shortcut over a crest.
+	for i = first + 1, last - 1 do
+		local p = points[i]
+		local t = len == 0 and 0 or max(0, min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (len * len)))
+		local chordZ = a.z + t * dz
+		if abs(p.z - chordZ) > HEIGHT_DEV_MAX then return false end
+		local ground = Spatial.SurfaceHeight(map, p.x, p.y, p.z)
+		if not ground or abs(ground - chordZ) > HEIGHT_DEV_MAX then return false end
+	end
+	return clearGrade(map, a, b, dx, dy, len, spike)
+end
+
+-- Compare each endpoint with its own turn before the shortcut.
+local function turnCos(a, p, b)
+	local ux, uy = p.x - a.x, p.y - a.y
+	local vx, vy = b.x - p.x, b.y - p.y
+	local len = sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy))
+	return len > 0 and (ux * vx + uy * vy) / len or 1
+end
+
+local function sharper(prev, a, first, last, b, following)
+	if prev then
+		local incoming = turnCos(prev, a, b)
+		if incoming < -.5 and incoming <= turnCos(prev, a, first) then return true end
+	end
+	if following then
+		local outgoing = turnCos(a, b, following)
+		if outgoing < -.5 and outgoing <= turnCos(last, b, following) then return true end
+	end
+	return false
+end
+
+local function walk(p)
+	return (not p.cls or p.cls <= 1 or p.cls == 5) and not p.rideFrom and not p.boarding and not p.chokepoint and not p.detail
+end
+
+local function tighten(st, points, opts)
+	local prof = opts and (opts.report or opts.profile)
+	local danger = Polestar and Polestar.Nav and Polestar.Nav.danger
+	local hazards = (not opts or opts.style ~= "fastest") and TileStore.EnsureHazards(st)
+	local map = st.map
+	local a, b, blocked, city, nearCut, lastTile, indoor
+	-- FinalDrySight checks steps and a 0.75 yd footprint but ignores faction
+	-- and indoor classes. Inspect every polygon on the same ray as well.
+	local function visit(key, _, attr)
+		local base = attr % 8
+		if base == 6 or (base == 4 and not indoor) then blocked = true end
+		if base == 5 or floor(attr / 32) % 2 == 1 then city = true end
+		if st.cuts and st.cuts[key] then nearCut = true end
+		if hazards and lastTile ~= key then
+			lastTile = key
+			if crossesHazard(st, key, opts and opts.walkLevel, a, b) then blocked = true end
+		end
+	end
+
+	local function safe(spike, first, last, wide, corner)
+		checkpoint()
+		if TileStore.CutBlocked(st.D.cuts, a.x, a.y, a.z, b.x, b.y, b.z)
+			or TileStore.GuardCrossing(st.guards, prof, a.x, a.y, b.x, b.y, 0)
+			or (danger and danger.Blocked and danger.Blocked(map, a.x, a.y, b.x, b.y, prof)) then
+			return false
+		end
+		blocked, city, nearCut, lastTile = false, a._wide or b._wide, false, nil
+		for i = first + 1, last - 1 do
+			if points[i]._wide then city = true end
+		end
+		indoor = wide and a._roof and b._roof
+		if wide then
+			if not Raycast.SightClear(map, a.x, a.y, a.z, b.x, b.y, b.z, prof, true, 1.6, visit) then return false end
+			return not blocked
+		end
+		if not Raycast.Sight(map, a.x, a.y, a.z, b.x, b.y, b.z, prof, true, visit) or blocked then return false end
+		if city and spike then return false end
+		checkpoint()
+		if not Raycast.FinalDrySight(map, a.x, a.y, a.z, b.x, b.y, b.z) then return false end
+		if city or nearCut or TileStore.GuardCrossing(st.guards, prof, a.x, a.y, b.x, b.y, 1.6) then
+			checkpoint()
+			local ok = Raycast.SightClear(map, a.x, a.y, a.z, b.x, b.y, b.z, prof, true, 1.6)
+			if not ok and corner then corner._wall = true end
+			return ok
+		end
+		return true
+	end
+
+	-- Keep the long lookahead for doglegs. Cutting one corner at a time
+	-- cannot straighten a loop if its far end is the only visible point.
+	local i = 1
+	while i <= #points - 2 do
+		checkpoint()
+		a = points[i]
+		local best
+		if walk(a) and not a.covered and a.z then
+			local length = 0
+			for j = i + 1, min(#points, i + 8) do
+				local p = points[j-1]
+				b = points[j]
+				if not walk(b) or b.covered or not b.z or roofed(a) ~= roofed(b)
+					or (b.roof or b.cls == 5) ~= (a.roof or a.cls == 5) then break end
+				length = length + sqrt((b.x - p.x)^2 + (b.y - p.y)^2)
+				if j >= i + 2 and abs(b.z - a.z) <= 6 then
+					local dx, dy = b.x - a.x, b.y - a.y
+					local chord = sqrt(dx * dx + dy * dy)
+					-- Leave a single short, ordinary bend to the grade check below.
+					if chord > 0 and chord <= 65 and chord < length * .95
+						and (j > i + 2 or a.cls == 1 or p.cls == 1 or b.cls == 1 or length > MAX_SEG_LEN)
+						and not sharper(points[i-1], a, points[i+1], p, b, points[j+1])
+						and safe(false, i, j, true)
+					then
+						best = j
+					end
 				end
+				if b._portal or b._snell then break end
+			end
+		end
+		if best then
+			for j = best - 1, i + 1, -1 do remove(points, j) end
+		else
+			i = i + 1
+		end
+	end
+
+	local function clear(p, prev, first, last)
+		checkpoint()
+		local ux, uy = p.x - a.x, p.y - a.y
+		local vx, vy = b.x - p.x, b.y - p.y
+		local lu, lv = sqrt(ux * ux + uy * uy), sqrt(vx * vx + vy * vy)
+		if lu * lv == 0 then return false end
+		local cos = (ux * vx + uy * vy) / (lu * lv)
+		if cos >= BEND_COS then return false end
+		local spike = cos < -.5 and (lu < 4 or lv < 4)
+		local dx, dy = b.x - a.x, b.y - a.y
+		local len = sqrt(dx * dx + dy * dy)
+		if len > 65 or len > lu + lv or abs(b.z - a.z) > len then return false end
+		if len == 0 then return false end
+		if sharper(prev, a, p, p, b, points[last + 1]) then return false end
+		if not followsGround(map, points, first, last, dx, dy, len, spike) then return false end
+		return safe(spike, first, last, false, p)
+	end
+
+	-- Recheck the new neighbours after a removal. Each successful test
+	-- pops one corner, so long walks need at most twice as many tests as points.
+	local kept, n, out, ops = {}, #points, 0, 0
+	for i = 1, n do
+		b = points[i]
+		while out >= 2 do
+			ops = ops + 1
+			if ops % 4 == 0 then checkpoint() end
+			local first = kept[out - 1]
+			if i - first > 8 then break end
+			a = points[first]
+			local p = points[kept[out]]
+			if not ordinary(a) or not ordinary(p) or not ordinary(b) or p._snell then break end
+			if not clear(p, points[kept[out - 2]], first, i) then break end
+			out = out - 1
+		end
+		out = out + 1
+		kept[out] = i
+	end
+	for i = 1, out do points[i] = points[kept[i]] end
+	for i = out + 1, n do points[i] = nil end
+
+	-- Pull a corner partway towards its chord when removing it outright
+	-- would run into an obstacle or make the next turn too sharp.
+	local function usable(u, v, k, spike)
+		checkpoint()
+		a, b = u, v
+		local dx, dy = b.x - a.x, b.y - a.y
+		local len = sqrt(dx * dx + dy * dy)
+		return len > 0 and abs(a.z - b.z) <= len
+			and clearGrade(map, a, b, dx, dy, len, spike) and safe(spike, k-1, k+1)
+	end
+
+	local function inset(p, q, t)
+		local x, y = p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t
+		local z = p.z + (q.z - p.z) * t
+		local ground = Spatial.SurfaceHeight(map, x, y, z)
+		if ground and abs(ground - z) <= 1.5 then
+			return {map=map, x=x, y=y, z=ground}
+		end
+	end
+
+	local function pull(k, left, p, right, cos)
+		local lu = sqrt((left.x - p.x)^2 + (left.y - p.y)^2)
+		local lv = sqrt((right.x - p.x)^2 + (right.y - p.y)^2)
+		local dx, dy = right.x - left.x, right.y - left.y
+		local chord = sqrt(dx * dx + dy * dy)
+		if chord > 65 or lu + lv - chord < .25 or min(lu, lv) < .25 then return end
+		local t = lu / (lu + lv)
+		local spike = cos < -.5
+		local function tryPoint(x, y, z)
+			local q = {x=x, y=y, map=map}
+			local l = sqrt((x - left.x)^2 + (y - left.y)^2)
+			local r = sqrt((x - right.x)^2 + (y - right.y)^2)
+			if l + r >= lu + lv or l == 0 or r == 0 then return end
+			if turnCos(left, q, right) >= -.5 and not sharper(points[k-2], left, p, p, q, nil)
+				and not sharper(nil, q, p, p, right, points[k+2]) then
+				q.z = Spatial.SurfaceHeight(map, x, y, z)
+				if q.z and abs(q.z - z) <= 1.5 and usable(left, q, k, spike) and usable(q, right, k, spike) then
+					points[k] = q
+					return true
+				end
+			end
+		end
+		-- A single attempt is enough for ordinary bends. Reserve the
+		-- smaller adjustments for near reversals and active hazards.
+		local limit = (cos < -.4 or hazards) and .25 or .75
+		for f = .75, limit, -.25 do
+			local x = p.x + f * (left.x + t * dx - p.x)
+			local y = p.y + f * (left.y + t * dy - p.y)
+			local z = p.z + f * (left.z + t * (right.z - left.z) - p.z)
+			if tryPoint(x, y, z) then return end
+		end
+		-- At two back-to-back hairpins, try a perpendicular approach to the nearer endpoint.
+		if spike and chord > 0 and min(lu, lv) < 4 then
+			local q = lu < lv and left or right
+			local side = ((p.y - q.y) * dx - (p.x - q.x) * dy) / (chord * chord)
+			if tryPoint(q.x - dy * side, q.y + dx * side, p.z) then return end
+		end
+		-- Trim only the tip if the longer cut is blocked. On slopes,
+		-- taking less off the steeper leg can keep the crossing level.
+		if min(lu, lv) >= 4 and (spike or hazards) then
+			local function trim(du, dv)
+				local u, v = inset(p, left, du / lu), inset(p, right, dv / lv)
+				if u and v and turnCos(left, u, v) >= -.5 and turnCos(u, v, right) >= -.5 and usable(u, v, k, spike) then
+					points[k] = u
+					table.insert(points, k+1, v)
+					return true
+				end
+			end
+			local d = min(lu, lv)
+			if trim(d * .6, d * .6) or trim(d * .25, d * .25) then return end
+			if spike then
+				if abs(left.z - p.z) / lu > abs(right.z - p.z) / lv then
+					trim(d * .125, d * .5)
+				else
+					trim(d * .5, d * .125)
+				end
+			end
+		end
+	end
+	for k = out - 1, 2, -1 do
+		checkpoint()
+		local left, p, right = points[k-1], points[k], points[k+1]
+		if ordinary(left) and ordinary(p) and ordinary(right) and not p._snell and not p._wall then
+			local cos = turnCos(left, p, right)
+			if cos < BEND_COS then pull(k, left, p, right, cos) end
+		end
+	end
+end
+
+-- A repeated point can bracket several short edges out and back. Remove
+-- the whole loop at once so the intermediate join never becomes a hairpin.
+local function cleanReversals(st, points, opts)
+	local prof = opts and (opts.report or opts.profile)
+	for pass = 1, 3 do
+		local removed, i = false, 2
+		while i < #points do
+			if i % 16 == 0 then checkpoint() end
+			local a, p, b = points[i-1], points[i], points[i+1]
+			local last
+			if walk(a) and walk(p) and walk(b) and a.cls ~= 5 and p.cls ~= 5 and b.cls ~= 5
+				and a.covered == p.covered and p.covered == b.covered then
+				for j = i + 1, min(i + 7, #points) do
+					local q = points[j]
+					if not walk(q) or q.cls == 5 or q.covered ~= a.covered or not q.z or not a.z or abs(q.z - a.z) >= 5 then break end
+					if abs(q.x - a.x) < .001 and abs(q.y - a.y) < .001 and abs(q.z - a.z) < .25 then
+						local prev, following = points[i-2], points[j+1]
+						-- Keep both samples when the floor class changes at the join.
+						if a.cls ~= q.cls then
+							last = j - 1
+						elseif not prev or not following or turnCos(prev, a, following) >= -.5 then
+							last = j
+						end
+					end
+				end
+				local ux, uy, vx, vy = p.x - a.x, p.y - a.y, b.x - p.x, b.y - p.y
+				local lu, lv = sqrt(ux * ux + uy * uy), sqrt(vx * vx + vy * vy)
+				if lu < .001 and a.z and p.z and abs(a.z - p.z) < .25 and not p._snell
+					and not sharper(points[i-2], a, p, p, b, points[i+2]) then
+					last = i
+				elseif not last and not p._snell and a.z and p.z and b.z
+					and abs(a.z - p.z) < 5 and abs(p.z - b.z) < 5
+					and min(lu, lv) <= 12 and ux * vx + uy * vy < -.95 * lu * lv
+					and not sharper(points[i-2], a, p, p, b, points[i+2])
+					and (min(lu, lv) <= 3 or Raycast.Sight(st.map, a.x, a.y, a.z, b.x, b.y, b.z, prof, true))
+				then
+					local midZ = (a.z + b.z) * .5
+					local mid = Spatial.SurfaceHeight(st.map, (a.x + b.x) * .5, (a.y + b.y) * .5, midZ)
+					if not mid or abs(mid - midZ) <= 1.5 then last = i end
+				end
+			end
+			-- A shore can have two samples on the same side of the waterline.
+			-- Keep the mouth and discard only the excursion between the samples.
+			local q = points[i+2]
+			if a.cls == 2 and p.cls == 5 and b.cls == 5 and q and q.cls == 5
+				and a.z and p.z and b.z and q.z and not a.rideFrom and not a.boarding
+				and abs(p.z - a.z) < 5 and (p.x - a.x)^2 + (p.y - a.y)^2 <= 9
+				and p.covered and b.covered and q.covered and walk(p) and walk(b) and walk(q)
+				and (q.x - b.x)^2 + (q.y - b.y)^2 < .01 and abs(q.z - b.z) < .25
+				and (q.x - a.x)^2 + (q.y - a.y)^2 < .25 and abs(q.z - a.z) < .25
+				and turnCos(a, p, b) < -.95 and not sharper(points[i-2], a, p, b, q, points[i+3]) then
+				last = i + 1
+			end
+			if last then
+				for j = last, i, -1 do remove(points, j) end
+				removed = true
 			else
 				i = i + 1
 			end
 		end
 		if not removed then break end
 	end
+end
 
+function Funnel.Finalize(st, points, opts, job)
+	checkpoint()
+	if Raycast then cleanReversals(st, points, opts) end
 	local n = #points
-	local hasRide = false
+	local hasRide, allCity, lowZ, highZ = false, true, huge, -huge
 	for i = 1, n do
 		local b = points[i]
-		b.roof, b.covered = b.covered, nil
+		if i % 16 == 0 then checkpoint() end
+		local under, bc = Spatial.UpperCoverInfo(st, b.x, b.y, b.z)
+		-- Keep the mesh roof flag for indoor route dimming and clearance even on
+		-- walks where the follower suppresses passage marks (rides and level city aisles).
+		b.roof = b.covered
+		b._roof = b.covered or bc == 4 or nil
+		b._wide = bc == 5 or nil
+		b.covered = under or nil
 		if b.rideFrom then hasRide = true end
+		if bc ~= 5 then allCity = false end
+		if b.z then
+			lowZ, highZ = min(lowZ, b.z), max(highZ, b.z)
+		end
 	end
 
-	-- Mark covered passages matching Path.lua markPassages: skip rides and level all-city walks
-	-- (e.g. Ironforge open aisles under the mountain), and only mark points with another dry floor > 20 yd above.
-	if not hasRide and n >= 2 then
-		local allCity, lowZ, highZ = true, huge, -huge
-		for i = 1, n do
-			if (i % 16) == 0 then checkpoint() end
-			local p = points[i]
-			local _, bc = Spatial.UpperCoverInfo(st, p.x, p.y, p.z)
-			if bc ~= 5 then
-				allCity = false
-				break
-			end
-			if p.z then
-				if p.z < lowZ then lowZ = p.z end
-				if p.z > highZ then highZ = p.z end
-			end
+	-- Follow marks consecutive covered points, single indoor or city points
+	-- and covered destinations. A lone overhead surface still needs clearance.
+	local skipPassages = hasRide or (allCity and highZ - lowZ <= 1) or n < 2
+	local prevUnder = false
+	for i = 1, n do
+		local p = points[i]
+		local under = p.covered
+		if skipPassages or (under and not prevUnder and i < n and not points[i+1].covered
+			and not p._wide and not p._roof) then
+			p.covered = nil
 		end
-		if not (allCity and (highZ - lowZ) <= 1.0) then
-			local prevPt = nil
-			for i = 1, n do
-				if (i % 16) == 0 then checkpoint() end
-				local p = points[i]
-				local under, bc = Spatial.UpperCoverInfo(st, p.x, p.y, p.z)
-				if under then
-					if prevPt then prevPt.covered = true end
-					if prevPt or i == n or bc == 4 or bc == 5 then
-						p.covered = true
-					end
-					prevPt = p
-				else
-					prevPt = nil
-				end
-			end
+		-- An isolated overhead surface can be a bridge above an open
+		-- path. Keep the wide margin there, even with no passage mark.
+		if under and not p.covered then
+			if hasRide then p._roof = true else p._wide = true end
 		end
+		prevUnder = under
 	end
 
 	markSpiralStairs(points)
 
-	-- Collapse open-ground and open-city-street U-turns and seam doglegs via clearance-buffered 3D Sight
-	-- (1.6 yd clearance keeps inset corners away from walls while straightening open streets).
-	if Raycast and #points >= 3 then
-		local map = st.map
-		local prof = opts and (opts.report or opts.profile) or nil
-		local i = 1
-		local ops = 0
-		while i <= #points - 2 do
-			ops = ops + 1
-			if ops >= 4 then ops = 0; checkpoint() end
-			local a = points[i]
-			if not a.rideFrom and not a.boarding and not a.covered and a.cls ~= 2 then
-				local maxJ = min(#points, i + 8)
-				local pathDist = 0
-				local bestJ = nil
-				local prev = a
-				for j = i + 1, maxJ do
-					local cur = points[j]
-					if cur.detail or cur.rideFrom or cur.boarding or cur.cls == 2 or cur.covered
-						or (cur.roof or cur.cls == 5) ~= (a.roof or a.cls == 5) then
-						break
-					end
-					local sdx, sdy = cur.x - prev.x, cur.y - prev.y
-					pathDist = pathDist + sqrt(sdx * sdx + sdy * sdy)
-					prev = cur
-					if j >= i + 2 then
-						local cdx, cdy = cur.x - a.x, cur.y - a.y
-						local chord = sqrt(cdx * cdx + cdy * cdy)
-						if chord <= 65.0 and chord < pathDist * 0.95
-							and a.z and cur.z and abs(cur.z - a.z) <= 6.0
-						then
-							ops = ops + 2
-							if ops >= 4 then ops = 0; checkpoint() end
-							if Raycast.SightClear(map, a.x, a.y, a.z, cur.x, cur.y, cur.z, prof, true, 1.6) then
-								bestJ = j
-							end
-						end
-					end
-					if cur._snell then
-						break
-					end
-				end
-				if bestJ then
-					for r = bestJ - 1, i + 1, -1 do
-						remove(points, r)
-					end
-				else
-					i = i + 1
-				end
-			else
-				i = i + 1
-			end
-		end
+	if Raycast and n >= 3 then
+		tighten(st, points, opts)
 	end
 
 	n = #points
 	local yards = 0
 	for i = 1, n do
-		points[i]._snell = nil
+		points[i]._snell, points[i]._roof, points[i]._wide, points[i]._portal, points[i]._wall = nil, nil, nil, nil, nil
 		if i > 1 then
 			local a, b = points[i - 1], points[i]
 			local dx, dy = b.x - a.x, b.y - a.y

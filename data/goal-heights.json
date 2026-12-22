@@ -457,6 +457,32 @@
 			"note": "horde/02-the-barrens, step \"Wailing Caverns\": cave portal floor under Lushwater Oasis."
 		},
 		{
+			"id": "6694-stv-kurzen-cave-elite",
+			"map": 1434,
+			"x": 48.87,
+			"y": 8.56,
+			"frame": "era",
+			"z": 24.5,
+			"source": {
+				"kind": "client",
+				"ref": "#6694: forever-db spawn.jsonl places Kurzen Elite (939, spawn 2) inside the eastern Kurzen cave at world -11533,-897.5, z 24.5 (era 48.87,8.56), matching data/recorded/quests.json 97047.1 (48.81,8.23)"
+			},
+			"note": "horde/40-50/01-stranglethorn-vale, step \"Kurzen Compound: Compound Cage Key\": eastern cave entrance hall floor."
+		},
+		{
+			"id": "6694-stv-kurzen-cave-subchief",
+			"map": 1434,
+			"x": 49.17,
+			"y": 6.34,
+			"frame": "era",
+			"z": 18.4,
+			"source": {
+				"kind": "client",
+				"ref": "#6694: forever-db spawn.jsonl places Kurzen Subchief (978, spawn 2) inside the Kurzen cave chamber at world -11438.5,-917, z 18.4 (era 49.17,6.34)"
+			},
+			"note": "horde/40-50/01-stranglethorn-vale, step \"Kurzen Compound: Compound Cage Key\": eastern cave Subchief chamber floor."
+		},
+		{
 			"id": "5745-grizzled-den-frosthowl",
 			"map": 1426,
 			"x": 39.33,

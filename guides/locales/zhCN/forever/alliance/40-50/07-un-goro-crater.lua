@@ -160,10 +160,9 @@ return {
 
 	-- Step 32: Un'Goro Soil
 	-- {quest:3764} Un'Goro Soil
-	-- plural, as words: Bloodpetal Threshers = {npc:6511} Bloodpetal Thresher
-	["Pick up {quest:3764} from the Bloodpetal Threshers and the dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "如果你在47级时接了范达尔·鹿盔的任务，就在东部丛林里击杀血瓣花猛击者、搜寻土堆，收集{quest:3764}。",
+	["Pick up {quest:3764} from creatures and dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "",
 	-- {quest:3764} Un'Goro Soil
-	["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}，来自鞭打者和土堆",
+	["{quest:3764}, from creatures and dirt piles"] = "",
 
 	-- Step 33: Lakkari Tar Pits
 	-- plural, as words: Tar Lords = {npc:6519} Tar Lord
@@ -223,6 +222,7 @@ return {
 	-- ["Level 50.4"] = "等级 50.4",
 	-- ["Northern Pylon"] = "北部水晶塔",
 	-- ["On the ride south, {npc:7771}'s dig camp stands at the {area:1938}: hand him the {item:10556}."] = "向南骑行，到{npc:7771}在{area:1938}的挖掘营地，把{item:10556}交给他。",
+	-- ["Pick up {quest:3764} from the Bloodpetal Threshers and the dirt piles around the eastern jungle if you took Fandral's quest at 47."] = "如果你在47级时接了范达尔·鹿盔的任务，就在东部丛林里击杀血瓣花猛击者、搜寻土堆，收集{quest:3764}。",
 	-- ["Pterrordax"] = "翼手龙",
 	-- ["Ride a minute north out of {area:976} onto the {area:439} to hand in {npc:4452}'s rumors and {npc:4706}'s {item:5862}, then ride straight back to {area:976}."] = "从{area:976}向北骑约一分钟到{area:439}，向{npc:4452}交“地精的谣言”，把{item:5862}交给{npc:4706}，然后直接返回{area:976}。",
 	-- ["Ride down the ramp into the crater: {npc:9619} camps at its foot."] = "沿坡道下到环形山：{npc:9619}在坡道脚下扎营。",
@@ -304,6 +304,7 @@ return {
 	-- ["{npc:9999} sits on the south-east slope of {area:537}, in the middle of the crater."] = "{npc:9999}坐在环形山中央{area:537}的东南坡上。",
 	-- ["{object:161504}, underwater"] = "{object:161504}：在水下",
 	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
+	-- ["{quest:3764}, from the Threshers and the dirt piles"] = "{quest:3764}，来自鞭打者和土堆",
 	-- ["{zone:1446} first ({area:976} hand-ins), then into Un'Goro. For characters of 49 to 50, but most quests here are level 51-53: on purpose, for their experience. This first visit keeps to the crater's eastern half, where the beasts are 48-52, so pull them one at a time; the pylons, the bones and the hive wait for the later Un'Goro visit at about 54."] = "先去{zone:1446}（在{area:976}交任务），再进入安戈洛。适合49到50级的角色，但这里的大多数任务是51-53级：这是有意安排的，为了它们的经验值。第一次来只在环形山东半部活动，那里的野兽为48-52级，所以一次拉一只；水晶塔、骨头和虫巢留到约54级再来安戈洛时完成。",
 	-- ["{zone:1455} flight master"] = "{zone:1455}飞行管理员",
 }

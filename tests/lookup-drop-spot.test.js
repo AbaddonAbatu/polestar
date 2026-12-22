@@ -34,8 +34,14 @@ function fixture(count) {
 }
 
 // The quest's Lookup guide: where its collect goal points.
-function spot(count, setup = '') {
+function spot(count, opts = {}) {
+	const { compact = false, split = false, noTravel = false, setup = '' } =
+		typeof opts === 'string' ? { setup: opts } : opts;
 	const codex = fixture(count);
+	if (split) {
+		codex.npcs[CAMP].spawns = [codex.npcs[CAMP].spawns[0], { map: 9001, x: 98, y: 98, f: 'e' }];
+		codex.items[HIDE].sources[0].chance = 70;
+	} else if (compact) codex.npcs[CAMP].spawns = codex.npcs[CAMP].spawns.slice(0, 1);
 	const pack = writeCodexPack(codex);
 	const maps = Object.entries(codex.frames).map(([id, frame]) => `w.addMap(${id}, ${luaValue({ name: codex.zones[id].name, ...frame })})`).join('\n');
 	try {
@@ -45,6 +51,12 @@ function spot(count, setup = '') {
 			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'Quests/AuctionBuys.lua'] }],
 			login: true,
 			script: `assert(Polestar.Codex.Load())
+-- The JS fixture packer omits the full spawn count carried by the released Codex.
+if ${compact || split} then Polestar.Codex.Npc(${CAMP}).spawnCount = 8 end
+if ${noTravel} then
+	local nearest = Polestar.Lookup.Nearest
+	Polestar.Lookup.Nearest = function(...) return (nearest(...)) end
+end
 ${setup}
 local E = Polestar.Engine
 local id, reason = Polestar.Lookup.Guide("quest", ${QUEST})
@@ -71,6 +83,16 @@ test('ten hides: the step goes to the camp of eight that drop it at 26%, not the
 test('one hide: the best chance still wins', () => {
 	assert.deepEqual(spot(1), { x: 70, y: 70 });
 });
+
+for (const noTravel of [false, true]) {
+	test(`a distant second camp does not supply the first camp's full count (#5604, noTravel=${noTravel})`, () => {
+		assert.deepEqual(spot(10, { split: true, noTravel }), { x: 70, y: 70 });
+	});
+	test(`a camp represented by one point still supplies multiple drops (#5604, noTravel=${noTravel})`, () => {
+		assert.deepEqual(spot(10, { compact: true, noTravel }), { x: 30, y: 30 });
+		assert.deepEqual(spot(1, { compact: true, noTravel }), { x: 70, y: 70 });
+	});
+}
 
 test('travel cost keeps local spiders ahead of distant higher-chance droppers (#6446)', () => {
 	const fs = require('node:fs');

@@ -340,7 +340,7 @@ return {
 
 	-- Step 56: The Drowned Reef: Elven Gems
 	-- {item:4493} Elven Gems · {npc:2779} Prince Nazjak
-	["Swim west past the wrecks to the outer western sea floor (17.5,88.7 to 17.0,88.5) to gather ten {item:4493} clear of {npc:2779}'s patrol."] = "向西游过沉船，到西侧外围的海底（17.5,88.7 至 17.0,88.5）收集10颗{item:4493}，避开{npc:2779}的巡逻路线。",
+	["Swim past the wrecks to gather ten {item:4493} on the sea floor.\nCareful: watch for {npc:2779} on patrol."] = "",
 	-- {item:4491} Goggles of Gem Hunting
 	["Underwater. Wear the {item:4491} to see the gems on the minimap."] = "",
 
@@ -422,6 +422,7 @@ return {
 	-- ["South along the lake shore to the ruins around the {area:279} crater. The Dalaran Summoners lead Elemental Slaves; the bracers drop from the slaves. Careful: Arcane Sentries (55, elite) and Kirin Tor Guards (55) guard the dome itself and attack the Horde: work the ruins' outer edge and don't go up to the dome."] = "沿湖岸向南，前往{area:279}巨坑周围的废墟。达拉然召唤师带着元素奴仆；护腕由奴仆掉落。小心：奥术哨兵（55级，精英）和肯瑞托卫兵（55级）守卫着穹顶本身，并会攻击部落：在废墟外缘活动，不要靠近穹顶。",
 	-- ["Stromgarde"] = "激流堡",
 	-- ["Swim just north-west off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "从{object:3202}岸边往西北游一小段。盐鳞游击者（36-38级）在礁石外围的水域巡逻，会掉落盐鳞三叉戟。只在礁石北侧和西侧外围活动，避开东南边的精英盐鳞鱼人。",
+	-- ["Swim west past the wrecks to the outer western sea floor (17.5,88.7 to 17.0,88.5) to gather ten {item:4493} clear of {npc:2779}'s patrol."] = "向西游过沉船，到西侧外围的海底（17.5,88.7 至 17.0,88.5）收集10颗{item:4493}，避开{npc:2779}的巡逻路线。",
 	-- ["Take the {object:3202} zeppelin from outside {zone:1454} to finish the 35-37 Stranglethorn and {zone:1435} loops on-level before heading north to {zone:1458} and Arathi."] = "在{zone:1454}城外搭乘前往{object:3202}的飞艇，先跑完适合35-37级的荆棘谷和{zone:1435}路线，再北上前往{zone:1458}和阿拉希高地。",
 	-- ["Take the {zone:1458} zeppelin from the tower north of {object:3202}."] = "到{object:3202}北边的飞艇塔，搭乘前往{zone:1458}的飞艇。",
 	-- ["The Boulderfist Brutes camp outside the ogres' hall south of {area:321}; the Magus stand among them. Pull them one at a time."] = "石拳蛮兵在{area:321}南边食人魔大厅外扎营；石拳法师站在它们中间。一次拉一个。",

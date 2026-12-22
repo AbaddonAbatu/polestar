@@ -147,9 +147,11 @@ return {
 	["{area:2279} service gate: reach {npc:10440} within 45 minutes. Pull him before time runs out."] = "",
 	-- {npc:16031} Ysida Harmon
 	["Clear the ziggurats, Ramstein and the waves. Defeat the Baron and talk to {npc:16031} in his room."] = "",
-	["Ysida Freed"] = "Ysida libérée",
+	-- {area:2279} Stratholme · {npc:10440} Baron Rivendare · {npc:16031} Ysida Harmon
+	["{area:2279} service gate: pull {npc:10440} within 45 minutes and rescue {npc:16031}"] = "",
 	-- {npc:16031} Ysida Harmon
-	["{npc:16031}, in the Baron's room"] = "{npc:16031}, dans la salle du Baron",
+	-- was: ["{npc:16031}, in the Baron's room"] = "{npc:16031}, dans la salle du Baron"
+	["Talk to {npc:16031} in the Baron's room"] = "",
 	["she gives you her locket"] = "elle vous donne son médaillon",
 
 	-- Step 30: Enchanted Leather
@@ -219,9 +221,9 @@ return {
 	-- {area:2057} Scholomance
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
 	["{area:2057}: Dark Runes"] = "",
-	-- {area:2057} Scholomance
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
-	["{area:2057}: kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
+	["{area:2057} ({area:2298}): kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
 
 	-- Step 41: Large Brilliant Shards
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
@@ -252,7 +254,7 @@ return {
 	-- {item:21986} Banner of Provocation
 	["{item:21986}, in the ring"] = "{item:21986}, dans le cercle",
 	-- {area:1584} Blackrock Depths · {npc:16059} Theldren
-	["{area:1584}: plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
+	["{area:1584} (lower portal): plant the banner during Grimstone's sentence in the Ring of Law and defeat {npc:16059}'s team"] = "",
 	-- {item:22047} Top Piece of Lord Valthalak's Amulet · {npc:16059} Theldren
 	["Loot the {item:22047} from {npc:16059}"] = "",
 
@@ -298,7 +300,7 @@ return {
 
 	-- Step 58: Blackrock Depths: Lord Incendius
 	-- {area:1584} Blackrock Depths · {npc:9017} Lord Incendius · {object:174825} Black Anvil (no name in this language: may be words)
-	["{area:1584}: kill {npc:9017} at the {object:174825}"] = "",
+	["{area:1584} (lower portal): kill {npc:9017} at the {object:174825}"] = "",
 	-- {item:21987} Incendicite of Incendius
 	["Loot the {item:21987}"] = "",
 
@@ -340,8 +342,10 @@ return {
 	["A dungeon run for a group of five. {npc:16033}'s {item:22052} calls {npc:16118} to {npc:10508}'s room in {area:2057}: clear the room first. He is an elite ogre spirit who keeps raising skeletons: dispel or purge his {spell:27688} and burn him down. After a wipe he stays up: come back without summoning again. Keep the brazier: {npc:16033} wants it back with the piece."] = "",
 	-- {item:22052} Brazier of Beckoning · {npc:16118} Kormok
 	["{item:22052}: summons {npc:16118}"] = "{item:22052} : invoque {npc:16118}",
-	-- {area:2057} Scholomance · {npc:10508} Ras Frostwhisper · {npc:16118} Kormok
-	["{area:2057}, {npc:10508}'s room: use the brazier and kill {npc:16118}"] = "",
+	-- {area:2057} Scholomance · {area:2298} Caer Darrow · {npc:10508} Ras Frostwhisper · {npc:16118} Kormok
+	["{area:2057} ({area:2298}), {npc:10508}'s room: use the brazier and kill {npc:16118}"] = "",
+	-- {item:21984} Left Piece of Lord Valthalak's Amulet
+	["Loot the {item:21984}"] = "",
 
 	-- Step 68: I See Alcaz Island In Your Future...
 	-- {npc:16033} Bodley · {item:21984} Left Piece of Lord Valthalak's Amulet
@@ -367,7 +371,7 @@ return {
 	-- {item:22049} Brazier of Beckoning · {npc:16080} Mor Grayhoof
 	["{item:22049}: summons {npc:16080}"] = "{item:22049} : invoque {npc:16080}",
 	-- {area:1583} Blackrock Spire · {npc:9237} War Master Voone · {npc:16080} Mor Grayhoof
-	["Lower {area:1583}, {npc:9237}'s room: use the brazier and kill {npc:16080}"] = "",
+	["Lower {area:1583} (high portal), {npc:9237}'s room: use the brazier and kill {npc:16080}"] = "",
 	["Loot the right piece, use the left to join them"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["Loot the right piece, use the left to join them into {item:22048}"] = "",
@@ -406,11 +410,11 @@ return {
 	-- {item:22056} Brazier of Beckoning · {npc:10430} The Beast
 	["{item:22056}, in {npc:10430}'s room"] = "{item:22056}, dans la salle de {npc:10430}",
 	-- {area:1583} Blackrock Spire · {npc:10430} The Beast · {npc:16042} Lord Valthalak
-	["Upper {area:1583}, {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
+	["Upper {area:1583} (high portal), {npc:10430}'s room: use the brazier and kill {npc:16042}"] = "",
 	-- {item:22048} Lord Valthalak's Amulet
 	["{item:22048}, on his corpse"] = "{item:22048}, sur sa dépouille",
-	-- {npc:16073} Spirit of Lord Valthalak · {npc:10430} The Beast
-	["Give the amulet to the {npc:16073} in {npc:10430}'s room"] = "",
+	-- {npc:16073} Spirit of Lord Valthalak
+	["Use the amulet on the corpse, then give it to the {npc:16073}"] = "",
 	-- {quest:8996} Return to Bodley · {npc:16073} Spirit of Lord Valthalak
 	["Accept {quest:8996} from the {npc:16073}"] = "",
 
@@ -465,10 +469,12 @@ return {
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, a summoned Duke in {zone:1451}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230317} stands in Grommash Hold, in the {object:172957}."] = "Ce que demande la chaîne, pour vous organiser : environ 30 quêtes de {zone:1446} à {area:254}. La première partie se fait seul ({area:976}, {zone:1428}, {zone:1451}, {zone:1452}, {zone:1423}). Viennent ensuite des passages à {area:2279}, {area:2577}, {area:1584}, au pic Rochenoire inférieur et supérieur et à {area:2057}, un Duc invoqué en {zone:1451}, deux boss appelés par le brasero de votre classe, {npc:16042}, et des élites en extérieur : cette partie demande un groupe, et le guide vous demande avant chacune de ses quêtes. {npc:230317} se tient au fort Grommash, dans {object:172957}.",
 	-- ["What the chain asks, so you can plan: about 30 quests from {zone:1446} to {area:254}. The first part is solo ({area:976}, the {zone:1428}, {zone:1451}, {zone:1452}, the {zone:1423}). Then come runs of {area:2279}, {area:2577}, {area:1584}, Lower and Upper Blackrock Spire and {area:2057}, a summoned Duke in {zone:1451}, two bosses your class's brazier calls, {npc:16042}, and elites in the open world: that part needs a group, and the guide asks before each quest of it. {npc:230319} stands in the {object:171709}, King Magni's throne room."] = "Ce que demande la chaîne, pour vous organiser : environ 30 quêtes de {zone:1446} à {area:254}. La première partie se fait seul ({area:976}, {zone:1428}, {zone:1451}, {zone:1452}, {zone:1423}). Viennent ensuite des passages à {area:2279}, {area:2577}, {area:1584}, au pic Rochenoire inférieur et supérieur et à {area:2057}, un Duc invoqué en {zone:1451}, deux boss appelés par le brasero de votre classe, {npc:16042}, et des élites en extérieur : cette partie demande un groupe, et le guide vous demande avant chacune de ses quêtes. {npc:230319} se tient dans {object:171709}, la salle du trône du roi Magni.",
 	-- ["Your eight The Elements pieces are handed in along the way (bracers first, then belt and gloves, then boots, legs and shoulders, then helm and chest): bank spares, a hand-in takes the one in your bags. Where a hand-in offers a choice of pieces, each is cut for a different spec: take the one you play."] = "Vos huit pièces de l'ensemble Les Éléments sont rendues en cours de route (brassards d'abord, puis ceinture et gants, puis bottes, jambières et épaulières, puis heaume et plastron) : mettez les doubles en banque, un rendu prend celle de vos sacs. Quand un rendu propose un choix de pièces, chacune convient à une spécialisation différente : prenez celle que vous jouez.",
+	-- ["Ysida Freed"] = "Ysida libérée",
 	-- ["{area:1584} and Upper Blackrock Spire"] = "{area:1584} et pic Rochenoire supérieur",
 	-- ["{area:2577} is in the {area:1136} of central {zone:1444}. {npc:16032} waits in the Athenaeum, the library at the far end of Dire Maul West: the West door needs the {item:18249} (Pusillin in Dire Maul East drops it) or a rogue's lockpicking. {quest:8949}: 25 {item:21982} from the Gordok ogres of Dire Maul North (a full run, not a tribute run, pays best; the Spirestone ogres of Lower Blackrock Spire drop them too, less often). They only drop while you have the quest."] = "{area:2577} se trouve dans {area:1136}, au centre de {zone:1444}. {npc:16032} attend dans l'Athenaeum, la bibliothèque tout au fond de Haches-Tripes Ouest : la porte Ouest exige l'objet {item:18249} (Pusillin le lâche à Haches-Tripes Est) ou le crochetage d'un voleur. {quest:8949} : 25 {item:21982} sur les ogres Gordok de Haches-Tripes Nord (un passage complet, pas un passage tribut, rapporte le plus ; les ogres Pierre-du-pic du pic Rochenoire inférieur en lâchent aussi, moins souvent). Ils ne tombent que tant que vous avez la quête.",
 	-- ["{item:21984}: joins the pieces"] = "{item:21984} : assemble les pièces",
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "Le fantôme de {npc:16016} attend sur le pont devant la porte principale de {area:2279}, au nord de {zone:1423}. Utilisez-y l'objet {item:22115} pour le voir.",
+	-- ["{npc:16031}, in the Baron's room"] = "{npc:16031}, dans la salle du Baron",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} termine le {item:21986} : plantez-le dans l'Arène de la Loi à {area:1584}.",
 	-- ["{npc:16032} wants a {item:22224} (the Eldreth ghosts of Dire Maul West, best the Eldreth Seethers, and the invisible spectres around {npc:11496}'s prison), 4 Dark Runes (the necromancers and summoners of {area:2057}, whose gate opens to a {item:13704}: one in the group is enough; or the auction house) and 8 Large Brilliant Shards (enchanters, or the auction house)."] = "{npc:16032} veut un {item:22224} (les fantômes Eldreth de Haches-Tripes Ouest, de préférence les Bouillonneurs Eldreth, et les spectres invisibles autour de la prison d'{npc:11496}), 4 Runes sombres (les nécromanciens et invocateurs de {area:2057}, dont la porte s'ouvre avec une {item:13704} : une seule dans le groupe suffit ; ou l'hôtel des ventes) et 8 Grands éclats brillants (enchanteurs, ou l'hôtel des ventes).",
 	-- ["{npc:16032}, in the Athenaeum"] = "{npc:16032}, dans l'Athenaeum",
