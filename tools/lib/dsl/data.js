@@ -74,6 +74,18 @@ function loadData(dir) {
 	raw.instances = SOLO.loadInstances(path.join(dir, '..', 'sources'));
 	raw.areas = loadAreas(path.join(dir, '..', 'sources'));
 	const data = new Data(raw, { dir, missing });
+	// Playtests use release data, which can predate an optional flag. Match
+	// the same line and target before filling it in (events have no id).
+	const corrections = path.resolve(dir, '../../forever-db/corrections/quests.json');
+	if (fs.existsSync(corrections)) {
+		for (const [id, entry] of Object.entries(JSON.parse(fs.readFileSync(corrections, 'utf8')))) {
+			for (const [i, fix] of (entry.set?.objectives || []).entries()) {
+				if (fix.optional !== true) continue;
+				const line = data.quests[id]?.objectives?.[i];
+				if (line && line.optional === undefined && line.type === fix.type && line.id === fix.id && (line.id != null || line.text === fix.text)) line.optional = true;
+			}
+		}
+	}
 	// data/goal-heights.json beside the data folder (its own parent: data/forever may link elsewhere): heights.js pointHeight.
 	const heights = path.join(path.dirname(path.resolve(dir).replace(/[\\/]+$/, '')), 'goal-heights.json');
 	data.goalHeights = fs.existsSync(heights) ? JSON.parse(fs.readFileSync(heights, 'utf8')).points || null : null;
