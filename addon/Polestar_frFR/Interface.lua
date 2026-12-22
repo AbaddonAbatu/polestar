@@ -2538,6 +2538,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Pas 
 -- L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = ""
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Carte %d"
@@ -4511,7 +4512,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "Les guides sous %s/ viennent de l'addon communautaire %s, qui est installé."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "Son guide a %d étapes ; un texte d'import en contient %d au plus. Un guide plus grand vient sous forme d'addon communautaire."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Il mène ensuite à %s, qui n'est ni un guide de Polestar ni un guide importé : importez d'abord ce guide."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "Ce texte d'import contient un champ que Polestar ne lit pas (%s). Il demande peut-être un Polestar plus récent."
+L["This import string holds a field Polestar does not read (%s)."] = "Ce texte d'import contient un champ que Polestar ne lit pas (%s)."
 L["Paste an import string."] = "Collez un texte d'import."
 L["This import string is too long: Polestar reads up to %d characters."] = "Ce texte d'import est trop long : Polestar lit jusqu'à %d caractères."
 L["This is not a Polestar import string."] = "Ce n'est pas un texte d'import Polestar."

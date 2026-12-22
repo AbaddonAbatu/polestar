@@ -1735,3 +1735,30 @@ test('#6874: Dungeon Set 2 points each Dire Maul goal at its wing\'s portal, not
 		}
 	}
 });
+
+// #7010 (imp, 0.5.0.3 Beta): Blackrock Depths goals in Dungeon Set 2 (Theldren's Ring of Law and Lord Incendius)
+// still pointed at Blackrock Mountain's north gate (34.8,85.3) instead of the Blackrock Depths portal (26.8,72.6)
+// recorded in data/codex/entrances.json.
+test('Dungeon Set 2 (#7010): Blackrock Depths steps point at the BRD portal, not the north gate', () => {
+	const entrances = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'codex', 'entrances.json'), 'utf8')).entrances;
+	const brd = entrances.find((e) => e.key === 'blackrock-depths');
+	assert.ok(brd, 'blackrock-depths entrance exists in data/codex/entrances.json');
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const name = path.relative(OFFICIAL_DIR, file);
+		const brdGoals = ast.steps.flatMap((s) => s.goals).filter((g) => (
+			(g.verb === 'use' && g.item === 21986)
+			|| (g.verb === 'kill' && (g.npc === 16059 || g.npc === 9017))
+			|| (g.verb === 'collect' && (g.item === 22047 || g.item === 21987))
+		));
+		assert.equal(brdGoals.length, 5, `${name}: five BRD goals`);
+		for (const g of brdGoals) {
+			assert.deepEqual([g.x, g.y], [brd.x, brd.y], `${name}:${g.line} ${g.verb} points to BRD portal`);
+		}
+	}
+});
