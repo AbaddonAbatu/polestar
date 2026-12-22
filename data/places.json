@@ -7109,6 +7109,31 @@
 				}
 			],
 			"issue": 6748
+		},
+		{
+			"id": "6979-badlands-supplies-and-studies",
+			"faction": "Horde",
+			"quest": 97663,
+			"objective": "complete",
+			"at": {
+				"map": 1418,
+				"x": 28.85,
+				"y": 60.4,
+				"frame": "live"
+			},
+			"note": "Supplies and Studies: the step sent players to the eastern Dustbelcher camp at 62.0,70.2, while the stone etchings and Dustbelcher Ogres (2701 and 2715 at 29.4,56.8 to 29.8,56.4) sit around Mirage Flats and Camp Cagg on the west side of the Badlands.",
+			"source": [
+				{ "kind": "recording", "ref": "Quest 97663 finishes at the western Etched Stone, near 28.85,60.4 on map 1418." },
+				{
+					"kind": "in-game-check",
+					"ref": "#6979 (Cenden, Troll Shaman 39): arrow led to 62.0,70.2 while the rocks are near map 1418 29.94,61.44 live (character at 33.83,64.99 Mirage Flats with 1/3 progress)"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db/data/spawn.jsonl: Dustbelcher Ogres (2701) and Dustbelcher Brutes (2715) spawn just north of Mirage Flats at 29.38,56.80, 29.84,56.44, and 29.64,57.43 on map 1418"
+				}
+			],
+			"issue": 6979
 		}
 	]
 }

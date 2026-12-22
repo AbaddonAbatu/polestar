@@ -3978,6 +3978,21 @@ test("Horde Burning Steppes (#6695): Krom'Grul tip mentions both Dreadmaul Rock 
 	assert.match(tip, /75\.5,\s*48\.0/);
 });
 
+test('Un’Goro (#7009): warn about elites at Research Equipment, before the bones', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/50-60/01-un-goro-crater' && f.at.quest === 3881 && f.at.goal === 'objective' && f.at.objective === 2);
+	assert.ok(fix, 'warn at the equipment, not the food crates or the hand-in');
+	assert.match(fix.tip, /elite/i);
+	assert.match(fix.tip, /Stegodon/i);
+	assert.match(fix.tip, /Elder Diemetradon/i);
+});
+
+test('Expedition Salvation (#7009) warns at the Research Equipment pickup', { skip }, () => {
+	const list = goals('forever/horde/50-60/01-un-goro-crater.guide');
+	const { step } = list.find(({ goal }) => goal.quest === 3881 && goal.item === 11112);
+	assert.match([step.note, step.tip].flat().join(" "), /elite Plated Stegodons/);
+});
+
 // #6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 stood on Velarok Windblade's hand-in of Forging the Shaft (3443)
 // with Velarok gone. Another player's hand-in of Set Them Ablaze! (3463) at Squire Maltrake removes him for a
 // few minutes (the ForeverTDB's hand-in script), so each step that brings the player back to him with a
@@ -4016,7 +4031,14 @@ test('Kurzen Compound (#6694) keeps the Horde key loop on the cave floor', { ski
 	const list = goals('forever/horde/40-50/01-stranglethorn-vale.guide');
 	const { goal } = list[at(list, 'Cage Key', is('collect', 97047))];
 	assert.deepEqual([goal.x, goal.y, goal.z], [48.87, 8.56, 24.5]);
-	assert.deepEqual(goal.spots.map((p) => [p.x, p.y, p.z]), [[48.87, 8.56, 24.5], [49.17, 6.34, 18.4]]);
+	const targets = goal.fromNpcsAt.split(';').map((index) => goal.fromNpcs[Number(index) - 1].npc);
+	assert.deepEqual(goal.spots.map((p, i) => [p.x, p.y, p.z, !!p.alt, targets[i]]), [
+		[48.87, 8.56, 24.5, false, 939],
+		[49.17, 6.34, 18.4, false, 978],
+		// Extra spawn groups appear on the map only.
+		[49.1, 8.1, 26.8, true, 939],
+		[47.3, 6.5, 15.2, true, 939],
+	]);
 });
 
 test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {
@@ -4042,4 +4064,26 @@ test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop 
 	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
 	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
 	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
+});
+
+// #6979 (Cenden, 0.5.0.3 Beta): Supplies and Studies (97663) pointed at the eastern Dustbelcher camp (62.0,70.2)
+// instead of Mirage Flats and Camp Cagg on the west side of the Badlands (29.94,61.44 live), where the stone etchings
+// and Dustbelcher Ogres (2701/2715) sit.
+test('Badlands (#6979): data/places.json and data/guide-fixes.json move Supplies and Studies to Mirage Flats', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 'complete' && p.issue === 6979);
+	assert.ok(place && place.at, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.deepEqual(place.at, { map: 1418, x: 28.85, y: 60.4, frame: 'live' });
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6979 && f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
+	assert.match((tip && tip.tip) || '', /Mirage Flats/);
+});
+
+test('Badlands (#6836, #6979) tracks the supplies and both rubbings separately', { skip }, () => {
+	const list = goals('forever/horde/30-40/06-badlands.guide').map(({ goal }) => goal).filter((g) => g.quest === 97663 && g.item === 278515);
+	assert.deepEqual(list.map((g) => [g.t, g.oi, g.map, g.x, g.y]), [
+		['collect', 1, 1418, 30.21, 58.25],
+		['use', 2, 1418, 31.68, 60.9],
+		['use', 3, 1418, 28.85, 60.4],
+	]);
 });
