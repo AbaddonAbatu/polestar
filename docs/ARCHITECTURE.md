@@ -10434,6 +10434,17 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   within 150 yd. None while the player stands within 150 yd of such a hub.
   Its step's `purpose = false`: its goal has no "For …" line read off the
   steps after it (`Own.travelPurpose`; #5347), which it does not lead to.
+- **Wish list pick-ups** (`free.wishlist`, off by default). Only the
+  on-demand Free mode folder reads the player's Forever Leveling BiS wish
+  lists. `Wish.lua` uses the public API (v6 or later) to read item IDs from
+  `GetWishLists` or the open list via `GetWishList`. For unowned items it
+  uses the Codex's quest sources, asking `GetSources` at runtime only if
+  the Codex has none. No external data is bundled or saved. The Codex
+  supplies the quest chain, eligibility and giver locations. Free mode
+  orders the first available pick-up with the player's quests and names
+  the items in the step note. Once accepted it becomes a normal log quest.
+  `OnWishListChanged` schedules a new plan. Reward advice and automatic
+  reward selection are independent of wish lists.
 - **Plans.** A plan reads the held quests, each one's ready state and finished
   lines, the pin, the quests left out, the rule, the level and the map; it
   runs 0.3 s after a quest-log event, a level-up or a zone change when any of

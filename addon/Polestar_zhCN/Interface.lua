@@ -1747,6 +1747,8 @@ L["With ForeverLevelingBiS installed, show a green arrow on each item in your ba
 L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = "在交还任务的步骤下方推荐奖励。已安装 ForeverLevelingBiS 时优先推荐比当前装备更好的奖励，否则推荐卖价最高的奖励。游戏奖励面板上的标记可在“任务奖励”中设置。"
 L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = "安装 ForeverLevelingBiS 后，在任务奖励的物品提示中标明是否推荐换上这件装备。"
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "自由模式下的心愿单任务"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "自由模式会引导你完成奖励物品在 Forever Leveling BiS 心愿单上的任务，从前置任务开始。需要 1.16.1 或更高版本。不会改变奖励选择。"
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "地下城与旅行"
@@ -6490,6 +6492,9 @@ L["best rewards for the trip"] = "本趟行程奖励最佳"
 L["Order: best rewards first"] = "顺序：奖励优先"
 L["in your party too"] = "小队成员也有"
 L["waits for a group"] = "等待组队"
+L["For your wish list: %s, from %s"] = "心愿单物品：%s，来自任务“%s”"
+L["Pick up"] = "接受"
+L["Pick up: %s"] = "接受：%s"
 
 -- Page.lua
 L["Hand in finished quests"] = "交还已完成的任务"
@@ -7180,6 +7185,10 @@ L["Alt+Left-click"] = "Alt+左键点击"
 -- GroupFinder/Channels.lua
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "心愿单物品：%s"
+L["Wish list"] = "心愿单"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "返回%s"

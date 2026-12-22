@@ -1807,6 +1807,8 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "Missões da lista de desejos no modo livre"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "O modo livre guia você até as missões que dão itens das suas listas de desejos do Forever Leveling BiS, começando pelas missões anteriores necessárias. Requer a versão 1.16.1 ou posterior. A escolha de recompensas continua a mesma."
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "Masmorras e viagem"
@@ -6543,6 +6545,9 @@ L["Order: best rewards first"] = "Ordem: Melhores recompensas primeiro"
 L["in your party too"] = "também no seu grupo"
 L["waits for a group"] = "espera um grupo"
 -- L["In your bank"] = ""
+L["For your wish list: %s, from %s"] = "Para sua lista de desejos: %s, de %s"
+L["Pick up"] = "Aceitar"
+L["Pick up: %s"] = "Aceitar: %s"
 
 -- Page.lua
 L["Hand in finished quests"] = "Entregar missões concluídas"
@@ -7241,6 +7246,10 @@ L["Alt+Left-click"] = "Alt+clique esquerdo"
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "Para sua lista de desejos: %s"
+L["Wish list"] = "Lista de desejos"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Voltar para %s"

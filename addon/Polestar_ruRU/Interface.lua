@@ -1872,6 +1872,8 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "Задания из списка желаний в свободном режиме"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "Свободный режим ведёт к заданиям, за которые дают предметы из ваших списков желаний Forever Leveling BiS, начиная с необходимых предварительных заданий. Нужна версия 1.16.1 или новее. Выбор наград не меняется."
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "Подземелья и перемещения"
@@ -6609,6 +6611,9 @@ L["Order: best rewards first"] = "Порядок: сначала лучшие н
 L["in your party too"] = "есть и у группы"
 L["waits for a group"] = "ждёт группу"
 -- L["In your bank"] = ""
+L["For your wish list: %s, from %s"] = "Для списка желаний: %s (задание «%s»)"
+L["Pick up"] = "Принять"
+L["Pick up: %s"] = "Принять: %s"
 
 -- Page.lua
 L["Hand in finished quests"] = "Сдать выполненные задания"
@@ -7307,6 +7312,10 @@ L["Alt+Left-click"] = "Alt+ЛКМ"
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "Для списка желаний: %s"
+L["Wish list"] = "Список желаний"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Назад к %s"

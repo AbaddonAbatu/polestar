@@ -1889,6 +1889,8 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "自由模式下的願望清單任務"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "自由模式會引導你完成能獲得 Forever Leveling BiS 願望清單物品的任務，從前置任務開始。需要 1.16.1 或更新版本。不會變更獎勵選擇。"
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "地城與旅行"
@@ -6625,6 +6627,9 @@ L["Order: best rewards first"] = "排序：最佳獎勵優先"
 L["in your party too"] = "你的隊伍成員也有"
 L["waits for a group"] = "需要小隊"
 -- L["In your bank"] = ""
+L["For your wish list: %s, from %s"] = "願望清單物品：%s，來自任務「%s」"
+L["Pick up"] = "接受"
+L["Pick up: %s"] = "接受：%s"
 
 -- Page.lua
 L["Hand in finished quests"] = "繳交已完成的任務"
@@ -7323,6 +7328,10 @@ L["Alt+Left-click"] = "Alt+左鍵點擊"
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "願望清單物品：%s"
+L["Wish list"] = "願望清單"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "返回%s"
