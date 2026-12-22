@@ -5000,10 +5000,26 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   `C_Map.GetUserWaypoint()` a frame after `USER_WAYPOINT_UPDATED`, once
   for all changes that frame. The event has no source. The bridges finish
   recording their own writes first, including pins set through Waypoint UI.
+  The first native read accounts for rounding. Subsequent reads compare
+  the native coordinates exactly so even a nearby replacement stays put.
+  If the client temporarily blocks a read, Journey keeps the original
+  selection and retries on landing, world entry, a new area or combat end.
+  These events do no waypoint work when there is no read waiting.
   Journey ignores those pins and follows a new external one through
   `API.Navigate("Blizzard", ...)`. The game's pin stays clickable, with no
   second target pin or write back through either bridge. Clearing the pin
   releases only that override, even under a corpse run. A later pick stays.
+  During `STEP_CHANGED` and `GUIDE_CHANGED`, `Engine.AutomaticStepChange()`
+  distinguishes player choices from automatic progress, showing the guide
+  again and in-place updates (saved tabs rebuilt when the quest log loads,
+  `ReloadTab` and `API.ReplaceSteps`). Automatic changes leave the pin
+  selected, including across a flight. A guide goal or step click, a successful
+  waypoint key press or **Back to the guide** returns it to the guide.
+  Map and window clicks use `Nav.PointAtGoal` for direct guide points.
+  Other addons can still use `Nav.SetTarget` without clearing a native pin.
+  Journey clears the native pin only if it still owns the followed target
+  and the map and original coordinates match exactly. A guide choice also
+  takes precedence over a pending read from earlier in the same frame.
   A client without the event or getter skips native following. The minimap
   only pings, so with `nav.mapPlan` also on, Ctrl-click there uses the same
   temporary trip as Shift-click. Ctrl-click its minimap pin to let it go.
