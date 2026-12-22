@@ -419,7 +419,7 @@ return {
 	-- Step 72: Northfold Manor
 	-- {area:313} Northfold Manor · {npc:2706} Tor'gan
 	-- plural, as words: Bloodstone Amulets = {item:4495} Bloodstone Amulet
-	["Continue north-west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "",
+	["Syndicate Highwaymen in the yards of {area:313} drop Bloodstone Amulets for {npc:2706}.\nCareful: watch for Singer, a rare enemy at the manor."] = "",
 	-- {item:4495} Bloodstone Amulet
 	["{item:4495}, north-west Northfold Manor Syndicate"] = "",
 

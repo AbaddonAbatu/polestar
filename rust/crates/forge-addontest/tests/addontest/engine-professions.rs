@@ -216,6 +216,38 @@ fn explore_completes_on_arrival_polled_only_while_active_and_stays_done_after_le
 	);
 }
 
+// The client's discovered areas decide an explore goal, not where the player stood: the point
+// of an area is the centre of its map overlay, and the game discovers it at its own trigger,
+// which can be some way off. Standing on the point leaves the goal open; the discovery,
+// wherever it happened, ticks it.
+#[test]
+fn explore_waits_for_the_area_discovered_not_for_arrival_at_its_point() {
+	let out = run(
+		"",
+		r#"
+			local w = stub.world
+			E.Goto(6)
+			w.moveTo(1429, 50, 40)
+			stub.advance(1.5)
+			flush()
+			local stood = { at = E.GetStepIndex(), status = goal(6).status }
+			w.moveTo(1429, 20, 80)
+			stub.advance(1.5)
+			w.explore(87)
+			flush()
+			emit({ stood = stood, explored = E.GetStepIndex(), s6 = E.GetStepView(6).status })
+		"#,
+	);
+	assert_eq!(
+		out,
+		json!({
+			"stood": { "at": 6, "status": "active" },
+			"explored": 7,
+			"s6": "done",
+		})
+	);
+}
+
 #[test]
 fn explore_with_area_or_zone_tags_only_completes_for_matching_subzones_not_overlapping_neighbors_6755() {
 	let guide = r#"
@@ -338,4 +370,29 @@ fn suggest_only_picks_leveling_guides_other_categories_are_left_to_the_player() 
 		..Default::default()
 	});
 	assert_eq!(out[0], json!({ "none": false, "pick": "test/lvl" }));
+}
+
+#[test]
+fn standing_name_handles_secret_unit_sex_without_error() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		addons: vec![core()],
+		script: r#"
+			local SECRET = {}
+			local origSecret, origSex, origGetText = issecretvalue, UnitSex, GetText
+			local passedSecret = false
+			issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+			UnitSex = function() return SECRET end
+			GetText = function(tag, sex)
+				if rawequal(sex, SECRET) then passedSecret = true end
+				return _G[tag]
+			end
+			local name = Polestar.StandingName(6)
+			UnitSex, GetText, issecretvalue = origSex, origGetText, origSecret
+			emit({ name = name, passedSecret = passedSecret, errors = #Polestar.Errors() })
+		"#
+		.into(),
+		..Default::default()
+	});
+	assert_eq!(out[0], json!({ "name": "Honored", "passedSecret": false, "errors": 0 }));
 }

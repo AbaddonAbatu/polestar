@@ -49,6 +49,30 @@ end
 -- (`setting`, a settings key: the note opens the settings on it).
 local NOTES = {
 	{
+		version = "0.5.1",
+		interactive = true,
+		notes = {
+			{ glyph = "dart", color = "accent", head = L["3D walking routes"], text = function()
+				return L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."]
+			end },
+			{ glyph = "icon-group", color = "accent", head = L["Group Finder"], setting = "groupFinder.enabled", text = function()
+				return L["Each zone has its own channel. If one is blocked, Group Finder tries another."]
+			end },
+			{ glyph = "window", color = "accent", head = L["Compact mode"], text = function()
+				return L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."]
+			end },
+			{ glyph = "sliders", color = "accent", head = L["Super compact"], setting = "ui.minimal", text = function()
+				return L["Turn on All objectives to see every goal you can work on now in one bar."]
+			end },
+			{ glyph = "bolt", color = "accent", head = L["Smoother play"], text = function()
+				return L["Polestar does less work when you loot items, gain skill points or zoom the map."]
+			end },
+			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
+				return L["Repeatable reputation quests reset each round. Report a guide problem with %s."]:format(cmd("/polestar report"))
+			end },
+		},
+	},
+	{
 		version = "0.5.0",
 		interactive = true,
 		notes = {
@@ -755,7 +779,7 @@ local function build()
 	local hh = CreateFrame("Frame", nil, p)
 	hh:SetWidth(K.CW)
 	hh.Head = W.Text(hh, "heading", "text")
-	hh.Head:SetText(L["Also in 0.5.0"])
+	hh.Head:SetText(L["What's new in Polestar %s"]:format(WN.LATEST))
 	hh:Hide()
 	F.HighlightsHead = hh
 

@@ -92,9 +92,9 @@ return {
 	-- Step 17: Kurzen Compound: Compound Cage Key
 	-- {item:216616} Compound Cage Key
 	["Kurzen Compound: {item:216616}"] = "",
-	-- {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
+	-- {npc:813} Colonel Kurzen · {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
+	["Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of {npc:813}) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
 	-- {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
 	["{item:216616}, from Kurzen Subchiefs and Elites"] = "",
@@ -147,9 +147,9 @@ return {
 	["the {area:16550}'s entrance, underwater"] = "la entrada de {area:16550}, bajo el agua",
 
 	-- Step 27: Enemies in the Water
-	-- {area:104} Vile Reef · {object:3202} Grom'gol (no name in this language: may be words)
+	-- {object:3202} Grom'gol (no name in this language: may be words)
 	-- plural, as words: Brinescale Skirmishers = {npc:262397} Brinescale Skirmisher · Brinescale Tridents = {item:270305} Brinescale Trident
-	["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "",
+	["Brinescale Skirmishers off the {object:3202} shore drop Brinescale Tridents.\nCareful: elite Saltscale murlocs patrol the reef further south."] = "",
 
 	-- Step 28: Snapjaw Crocolisks
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
@@ -353,7 +353,7 @@ return {
 
 	-- Step 61: Zul'Mamwe
 	["Zul'Mamwe"] = "Zul'Mamwe",
-	["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "",
+	["Skullsplitter trolls in the ruins drop both tusks and necklaces.\nCareful: pull from the edge and avoid the chief and his two guards to the south."] = "",
 
 	-- Step 62: Kin'weelay
 	-- {object:3202} Grom'gol (no name in this language: may be words)

@@ -72,8 +72,8 @@ return {
 	["{area:431} flight master"] = "{area:431}飞行管理员",
 
 	-- Step 13: Liv Rizzlefix
-	-- {area:392} Ratchet · {object:149036} Marvon's Chest
-	["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "莉芙的工作室在{area:392}码头北端；{object:149036}就在里面。",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 	["Inside"] = "在里面",
 
 	-- Step 14: Islen Waterseer
@@ -116,7 +116,6 @@ return {
 	-- {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {npc:246344} Alodan the Hopeful
 	["{npc:3033} on {area:1639}; {npc:246344}"] = "{area:1639}的{npc:3033}；{npc:246344}",
 	-- {quest:1123} Rabine Saturna · {area:493} Moonglade
-	-- was: ["{quest:1123} waits in {zone:1450}: keep it for later."] = "{quest:1123}在{zone:1450}等候：留到之后。"
 	["{quest:1123} waits in {area:493}: keep it for later."] = "“{quest:1123}”要去{area:493}做，先留着。",
 
 	-- Step 25: Nara Wildmane
@@ -165,6 +164,7 @@ return {
 	-- ["Keep {quest:5158}: {npc:5901} is by {area:392}, on the next guide."] = "留着{quest:5158}。{npc:5901}在{area:392}旁，按下一份指南再去找。",
 	-- ["Level 55.04"] = "等级 55.04",
 	-- ["Linken's letter"] = "林克的信",
+	-- ["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "莉芙的工作室在{area:392}码头北端；{object:149036}就在里面。",
 	-- ["Matriarchs and Patriarchs hit hard: pull them one at a time."] = "冰蓟雪人女王和冰蓟雪人王攻击很重：一次引一只。",
 	-- ["North to the druids' camp."] = "向北前往德鲁伊营地。",
 	-- ["North up the road to {area:1997}."] = "沿路向北前往{area:1997}。",

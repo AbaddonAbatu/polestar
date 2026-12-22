@@ -30,14 +30,14 @@ return {
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
 	["Crimson Whelps"] = "",
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["Work the Crimson Whelps along this northern hill loop away from the elite Dragonmaw patrols to the south and east."] = "",
+	["Hunt Crimson Whelps on the hills.\nCareful: elite Dragonmaw patrols cross the hills to the south and east."] = "",
 
 	-- Step 8: Maddened Rotclaws
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
 	["Maddened Rotclaws"] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage · {area:205} Dun Modr
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
-	["Optional: work the Maddened Rotclaws along this northern ridge beside the whelp area for the {item:280331} that calls {quest:98283} out, staying away from the Dragonmaw elites south and east and the {area:205} elites north. {quest:98283} is elite: grouping up is advised."] = "",
+	["Optional: Maddened Rotclaws drop the {item:280331} that calls {quest:98283} out. Bring a group for {quest:98283}.\nCareful: watch for Dragonmaw elites to the south and east and {area:205} elites to the north."] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage
 	["{item:280331}, for {quest:98283}"] = "{item:280331}, para {quest:98283}",
 
@@ -222,7 +222,7 @@ return {
 
 	-- Step 45: Southshore
 	-- {npc:2705} Brewmeister Bilger · {npc:2366} Barkeep Kelly · {npc:2430} Chef Jessen · {npc:2381} Micha Yance · {quest:98463} Talk of the Town
-	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705} and {npc:2366} stand in the inn, {npc:2430} upstairs; {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "",
+	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705}, {npc:2366} and {npc:2430} are on the ground floor of the inn. {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "Al bajar del barco, sigue el muelle hasta el pueblo. El teniente Farren, {npc:2705}, {npc:2366} y {npc:2430} están en la planta baja de la posada. {npc:2381} y el maestro de vuelo están en el extremo norte.\nSi {npc:2366} no ofrece {quest:98463} en Forever, omite la misión.",
 	-- {npc:2228} Lieutenant Farren Orinelle
 	["{npc:2228}, inside"] = "{npc:2228}, dentro",
 	-- {npc:2705} Brewmeister Bilger · {area:290} Dun Garok
@@ -230,7 +230,7 @@ return {
 	-- {npc:2366} Barkeep Kelly · {area:35} Booty Bay · {zone:1434} Stranglethorn Vale
 	["{npc:2366}, in the inn: for {area:35} (the {zone:1434} guide)"] = "",
 	-- {npc:2430} Chef Jessen
-	["{npc:2430}, upstairs"] = "{npc:2430}, en el piso de arriba",
+	["{npc:2430}, on the ground floor of the inn"] = "{npc:2430}, en la planta baja de la posada",
 
 	-- Step 46: Bartolo Ginsetti
 	-- {npc:2438} Bartolo Ginsetti · {item:3719} Hillman's Cloak · {skill:165} Leatherworking · {item:2997} Bolt of Woolen Cloth · {skill:197} Tailoring
@@ -361,7 +361,6 @@ return {
 	-- ["Maddened Rotclaws roam the {area:1025} around {npc:1244}; one of them drops the flesh. {npc:1244} takes the quest only with {quest:98283}'s head too."] = "Las garrapútreas enajenados recorren {area:1025} alrededor de {npc:1244}; uno de ellos suelta la carne. {npc:1244} solo acepta la misión si también tienes la cabeza de {quest:98283}.",
 	-- ["North along the road to {area:205}. {npc:1071} and {npc:1075} stand together in the dwarves' camp on the east side of the road; the {object:147516} ruins west of it are full of elites."] = "Al norte por el camino hasta {area:205}. {npc:1071} y {npc:1075} están juntos en el campamento de los enanos, en el lado este del camino; las ruinas de {object:147516} al oeste están llenas de élites.",
 	-- ["North along the road to {area:205}. {npc:271460} stands in the ruins (use the {item:279996}); the {npc:271481} is held on the west side: lead it out to {npc:1072}."] = "Al norte por el camino hasta {area:205}. {npc:271460} está en las ruinas (usa la {item:279996}); {npc:271481} está retenido en el lado oeste: llévalo hasta {npc:1072}.",
-	-- ["Off the boat, walk up the pier into town: {npc:2711} and Lieutenant Farren stand by the inn, {npc:2430} upstairs, {npc:2382} east of it; the flight master is at the north end, {npc:2381} and {npc:2438} between her and the inn, Maleb in the town hall at the west side.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "Al bajar del barco, sube por el muelle hasta el pueblo: {npc:2711} y el teniente Farren están junto a la posada, {npc:2430} arriba, {npc:2382} al este; la maestra de vuelo está en el extremo norte, {npc:2381} y {npc:2438} entre ella y la posada, y Maleb en el ayuntamiento, en el lado oeste.\nPuede que {npc:2366} no ofrezca {quest:98463} en Forever: si no lo hace, sáltala.",
 	-- ["Pick up everything in town before heading out. Off the boat, {npc:251493} is the first you meet, north-west of the flight master; {npc:2381} and {npc:2438} stand between the flight master and the inn, Farren and {npc:2366} at the inn, Maleb in the town hall."] = "Recoge todo en el pueblo antes de salir. Al bajar del barco, {npc:251493} es el primero que encuentras, al noroeste del maestro de vuelo; {npc:2381} y {npc:2438} están entre el maestro de vuelo y la posada; el Teniente Farren Orinelle y {npc:2366}, en la posada; el Magistrado Henry Maleb, en el ayuntamiento.",
 	-- ["Red whelps fill the hills west of the gates, Maddened Rotclaws the {area:1025}, Razormaws the northern slopes; Neru stands in the north-east (use the {item:279996}).\n{quest:98283} is elite: grouping up is advised."] = "Las Crías rojas llenan las colinas al oeste de las puertas; los Garrapútrea enajenados, {area:1025}; los Tajobuche, las laderas del norte. Neru está en el noreste (usa la {item:279996}).\n{quest:98283} es élite: se recomienda ir en grupo.",
 	-- ["Red whelps fill the hills west of the gates, Maddened Rotclaws the {area:1025}, Razormaws the northern slopes; {npc:271458} stands in the north-east (use the {item:279996}).\n{quest:98283} is elite: grouping up is advised."] = "Las Crías rojas llenan las colinas al oeste de las puertas; los Garrapútrea enajenados, {area:1025}; los Tajobuche, las laderas del norte. {npc:271458} está en el noreste (usa la {item:279996}).\n{quest:98283} es élite: se recomienda ir en grupo.",

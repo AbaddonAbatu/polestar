@@ -39,7 +39,6 @@ return {
 
 	-- Step 6: Brother Paxton
 	-- {area:24} Northshire Abbey · {npc:1440} Milton Sheaf · {quest:344} Brother Paxton · {area:91} Tower of Azora
-	-- was: ["Quick stop north in {area:24} to hand {npc:1440}'s message to {quest:344} before heading east to Redridge."] = "先往北去一趟{area:24}，把{npc:1440}的口信带给{quest:344}，再向东前往赤脊山。"
 	["Quick stop north in {area:24} to hand {npc:1440}'s message to {quest:344} before heading east to the {area:91} and Redridge."] = "先往北到{area:24}，把{npc:1440}的口信带给{quest:344}，再往东去{area:91}和赤脊山。",
 	-- {quest:344} Brother Paxton · {area:24} Northshire Abbey
 	["{quest:344}, inside {area:24}"] = "{quest:344}，在{area:24}内",
