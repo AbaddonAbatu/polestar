@@ -796,3 +796,20 @@ emit({
 	assert_eq!(out["saved"], json!({ "done": 1, "total": 2 }), "open attunements counted, unopened excluded");
 	assert_eq!(out["attunes"], json!(["1 of 2 done", "2 of 3 done", "\u{2014}"]));
 }
+
+#[test]
+fn theme_class_color_ignores_secret_unit_class() {
+	let out = run(r#"
+		local SECRET, asked = {}, false
+		local origSecret, origUnitClass = issecretvalue, UnitClass
+		issecretvalue = function(v)
+			if rawequal(v, SECRET) then asked = true return true end
+			return origSecret and origSecret(v) or false
+		end
+		UnitClass = function() return SECRET, SECRET end
+		local ok, r = pcall(Polestar.Theme.ClassColor)
+		UnitClass = origUnitClass
+		issecretvalue = origSecret
+		emit({ ok = ok, asked = asked, none = r == nil })"#);
+	assert_eq!(out, json!({ "ok": true, "asked": true, "none": true }));
+}

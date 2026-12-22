@@ -19,7 +19,7 @@ local WALKABLE_CLIMB = 1.07
 local MAX_RAY_POLYS = 256
 local FOOTPRINT_RADIUS = 0.75
 local FOOTPRINT_R2 = FOOTPRINT_RADIUS * FOOTPRINT_RADIUS
-local FLOOR_SEP_Z = 2.0
+local FLOOR_SEP_Z = 3.5
 
 local Raycast = {}
 ns.Nav3DRaycast = Raycast
@@ -402,9 +402,9 @@ function Raycast.Sight(map, x1, y1, z1, x2, y2, z2, profile, walls, visit)
 end
 
 -- Clearance-buffered 3D raycast (zero-alloc wrapper over castRay passing clearanceR^2).
-function Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR)
+function Raycast.SightClear(map, x1, y1, z1, x2, y2, z2, profile, walls, clearanceR, visit)
 	local r2 = (clearanceR and clearanceR > 0) and (clearanceR * clearanceR) or 0
-	return castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, nil, false, r2)
+	return castRay(map, x1, y1, z1, x2, y2, z2, profile, walls, visit, false, r2)
 end
 
 -- 1. FinalDrySight(map, x, y, z, gx, gy, gz) -> boolean

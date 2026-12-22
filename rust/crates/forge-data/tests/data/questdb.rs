@@ -226,6 +226,21 @@ fn a_test_creature_is_no_drop_source() {
 	assert!(!out.db.npcs.contains_key(&1979) && !out.db.npcs.contains_key(&1980) && !out.db.npcs.contains_key(&1981), "no test creature pulled in");
 }
 
+#[test]
+fn corrected_droppers_survive_the_quest_target_cutoff_7099() {
+	let dir = data_with("paletusk", |raw| {
+		raw.get_mut("quests.json").unwrap()["95162"] = json!({"id":95162, "title":"Paletusk Harvesting", "objectives":[{"type":"item","id":769,"count":10}]});
+		raw.get_mut("items.json").unwrap()["769"] = json!({"id":769, "name":"Chunk of Boar Meat", "drops":{"npc":{"3099":98, "3100":74, "255851":null}}});
+		let npcs = raw.get_mut("npcs.json").unwrap();
+		npcs["3099"] = json!({"name":"Dire Mottled Boar"});
+		npcs["3100"] = json!({"name":"Elder Mottled Boar"});
+		npcs["255851"] = json!({"name":"Mature Paletusk"});
+	});
+	let out = build(&dir, &root(), &Options { max_droppers: 1, ..Options::default() }).unwrap();
+	assert_eq!(out.db.items[&769], vals(json!(["Chunk of Boar Meat", 2, 3099, 98, 255851, 0, 0])));
+	assert!(out.db.npcs.contains_key(&255851));
+}
+
 // QuestieDB 1.1.5 lists object 7983211, which has no name, as a source of Flintfire's Shipment (quest 98321): the
 // addon reads every NPC and object record's name, so a nameless one reads a fallback and keeps its spawns (the pin).
 #[test]
@@ -268,6 +283,47 @@ fn a_dropper_no_spawn_or_instance_places_comes_after_the_ones_in_the_world_4842(
 	assert!(!two.db.npcs.contains_key(&10236) && !two.db.npcs.contains_key(&4704), "no unplaced dropper pulled in");
 	let all = build(&dir, &root(), &Options::default()).unwrap();
 	assert_eq!(all.db.items[&772][1..12], vals(json!([5, 6, 40, 3636, 30, 40, 20.5, 4704, 100, 10236, 100])), "the unplaced ones fill the rest");
+}
+
+// Metallic Fragments (9592, #6865) drops from more than eight creatures in the
+// world. Best chance first, the eight places went to others and the Frayfeather Hippogryph (5300), killed for the
+// quest beside the Stagwings, had no tooltip line, drop chance or marker. A quest item keeps up to 24 placed droppers;
+// one the world does not place still only fills what the cap leaves, and any other item keeps the cap.
+#[test]
+fn a_quest_item_keeps_placed_droppers_past_the_normal_cap_6865() {
+	let dir = data_with("quest-item-droppers", |raw| {
+		let items = raw.get_mut("items.json").unwrap();
+		items["772"]["questItem"] = json!(true);
+		let npcs = raw.get_mut("npcs.json").unwrap().as_object_mut().unwrap();
+		npcs.insert("4704".into(), json!({ "id": 4704, "name": "Maraudine Pack Runner", "level": 34, "spawns": {} }));
+		let drops = raw.get_mut("items.json").unwrap()["772"]["drops"]["npc"].as_object_mut().unwrap();
+		drops.insert("299".into(), json!(10));
+		drops.insert("4704".into(), json!(100));
+	});
+	let one = build(&dir, &root(), &Options { max_droppers: 1, ..Options::default() }).unwrap();
+	assert_eq!(one.db.items[&772][1..8], vals(json!([3, 6, 40, 40, 20.5, 299, 10])), "every placed dropper, best first");
+	assert!(one.db.npcs.contains_key(&40) && one.db.npcs.contains_key(&299), "the droppers past the cap are pulled in");
+	assert!(!one.db.npcs.contains_key(&4704), "no unplaced dropper past the cap");
+	let four = build(&dir, &root(), &Options { max_droppers: 4, ..Options::default() }).unwrap();
+	assert_eq!(four.db.items[&772][1..10], vals(json!([4, 6, 40, 40, 20.5, 299, 10, 4704, 100])), "an unplaced one fills what is left");
+	let plain = build(&fixture(), &root(), &Options { max_droppers: 1, ..Options::default() }).unwrap();
+	assert_eq!(plain.db.items[&772][1..4], vals(json!([1, 6, 40])), "an item that is not a quest item keeps the cap");
+}
+
+#[test]
+fn quest_item_world_drops_stop_at_24_6865() {
+	let dir = data_with("quest-world-drops", |raw| {
+		let npc = raw["npcs.json"]["6"].clone();
+		raw.get_mut("items.json").unwrap()["772"]["questItem"] = json!(true);
+		for id in 1000..1030 {
+			let mut mob = npc.clone();
+			mob["id"] = json!(id);
+			raw.get_mut("npcs.json").unwrap()[id.to_string()] = mob;
+			raw.get_mut("items.json").unwrap()["772"]["drops"]["npc"][id.to_string()] = json!(5);
+		}
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	assert_eq!(out.db.items[&772][1..4], vals(json!([24, 6, 40])));
 }
 
 #[test]
@@ -374,6 +430,24 @@ fn a_prerequisite_no_one_starts_stays_in_the_pack_s_pre_4492() {
 	let out = build(&dir, &root(), &Options::default()).unwrap();
 	assert_eq!(out.db.quests[&95264][9], Val::Num(95263.0), "Shaw Needs To Know follows Somber News");
 	assert_eq!(out.db.quests[&95266][9], Val::Nil, "a prerequisite exclusive with the quest never blocks");
+}
+
+#[test]
+fn razormaw_needling_closes_crimson_crate_delivery_for_map_markers_2838() {
+	let dir = data_with("marker-breadcrumb", |raw| {
+		let q = raw.get_mut("quests.json").unwrap();
+		q["98072"] = json!({ "id": 98072, "title": "Crocs of the Sky", "start": { "npc": [2094] } });
+		let corrections: Value = serde_json::from_reader(std::fs::File::open(root().join("forever-db/corrections/quests.json")).unwrap()).unwrap();
+		q["98240"] = json!({ "id": 98240, "title": "Crimson Crate Delivery", "start": { "npc": [2094] } });
+		for (key, value) in corrections["98240"]["set"].as_object().unwrap() {
+			q["98240"][key] = value.clone();
+		}
+		q["98245"] = json!({ "id": 98245, "title": "Razormaw Needling", "start": { "npc": [270637] } });
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	assert_eq!(out.db.quests[&98240][9], Val::Num(98072.0), "Crocs of the Sky still unlocks the delivery");
+	assert_eq!(out.db.quests[&98240][10], Val::Num(98245.0), "taking or finishing Needling hides the delivery");
+	assert_eq!(out.db.quests[&98245][10], Val::Nil, "the closure is one-way");
 }
 
 // #4745: Defenders of Darrowshire's spirits are freed by talking to them, and each rises where a ghoul or flayer

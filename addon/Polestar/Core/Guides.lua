@@ -158,14 +158,14 @@ ns.DirectTravelCost = directTravelCost
 -- (Nav.EstimateTravel's own player estimate); a point never counts those.
 -- `coarse` (the player only): kept by the player's coarse position for the
 -- next ranking of the same places (Nav.EstimateTravelCoarse).
-function ns.TravelCost(from, to, coarse)
+function ns.TravelCost(from, to, coarse, noHearth)
 	local nav = ns.Nav
 	local estimate = coarse and from == nil and nav and nav.EstimateTravelCoarse
 	if estimate then
-		local ok, s = pcall(estimate, to)
+		local ok, s = pcall(estimate, to, noHearth)
 		if ok and type(s) == "number" then return s end
 	elseif nav and nav.EstimateTravel then
-		local ok, s = pcall(nav.EstimateTravel, from, to)
+		local ok, s = pcall(nav.EstimateTravel, from, to, nil, noHearth)
 		if ok and type(s) == "number" then return s end
 	end
 	from = from or ns.PlayerPoint()
@@ -1223,6 +1223,12 @@ function ns.PartWants(classes)
 	if type(classes) ~= "table" or #classes == 0 then return true end
 	if not UnitClass then return true end
 	local _, cls = UnitClass("player")
+	local R = ns.Compat and ns.Compat.Readable
+	if R then
+		cls = R(cls)
+	elseif issecretvalue and issecretvalue(cls) then
+		cls = nil
+	end
 	if not cls then return true end
 	for i = 1, #classes do
 		if classes[i] == cls then return true end

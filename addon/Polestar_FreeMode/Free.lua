@@ -59,7 +59,6 @@ local GID = Free.GUIDE
 local Order = ns.FreeOrder
 local RUN = Order.RUN
 local LOW_CHANCE = 20 -- a collect whose best source gives it under this percent says so
-local HARD_ABOVE = 3 -- a quest this many levels above the player ranks after the rest
 local HINT_ABOVE = 3 -- a zone hint counts quests up to this many levels above the player
 local HUB_YARDS = 150 -- givers this close to one another make one hub
 local HINT_SLICE = 300 -- Codex quests judged per frame while a hint is worked out
@@ -182,13 +181,13 @@ local function direct(a, b)
 	return (dx * dx + dy * dy) ^ 0.5 / RUN
 end
 
--- The walking planner's seconds from the player (Nav.EstimateTravel, budgeted:
--- once this frame's planning time is spent, or with no answer, the straight
--- line's).
+-- The walking planner's seconds from the player (Nav.EstimateTravel, unbudgeted:
+-- every quest in one plan compares full estimates rather than mixing them with
+-- straight-line fallbacks; straight-line only when Nav cannot answer).
 local function walk(from, to)
 	local nav = ns.Nav
 	if nav and nav.EstimateTravel then
-		local ok, s = pcall(nav.EstimateTravel, from, to, true)
+		local ok, s = pcall(nav.EstimateTravel, from, to, false)
 		if ok and type(s) == "number" then return s end
 	end
 	return direct(from, to)
@@ -282,12 +281,13 @@ local function groupKind(q, rec)
 end
 
 -- Whether a quest that takes a group may come first: with free.group
--- "normal" (Order normally), always; with "party" (the default), only while
--- a party member running Polestar has it too (party sync's members: one
--- without Polestar is not known to have it, so a group forming or breaking
--- moves nothing else). Else it ranks after the quests one player does
--- (Order.lua's last tier), pinned or not: a pin goes first whatever it is.
--- -> may come first, and "party" when that is a party member's doing.
+-- "normal" (Order normally, the default), always; with "party" (Only first
+-- in a group), only while a party member running Polestar has it too (party
+-- sync's members: one without Polestar is not known to have it, so a group
+-- forming or breaking moves nothing else). Else it ranks after the quests one
+-- player does (Order.lua's last tier), pinned or not: a pin goes first
+-- whatever it is. -> may come first, and "party" when that is a party
+-- member's doing.
 local function groupFirst(q)
 	if ns.Get("free.group") == "normal" then return true end
 	local P = ns.Party
@@ -392,7 +392,7 @@ function Free.Reward(row)
 end
 
 -- One held quest -> its row { quest, title, step, ready, xp, gain, effort,
--- qlvl, hard, started, place, travel, open, mobs, ender } (Order.lua's row):
+-- qlvl, started, place, travel, open, mobs, ender } (Order.lua's row):
 -- its step is Lookup's quest step (the giver's accept left out: it is held)
 -- with the open goals' places measured from `from`. Its gain is its XP; at
 -- the level cap (Free.Maxed) its rewards' worth (`worth`: known, money, rep;
@@ -450,7 +450,6 @@ local function questRow(q, from, p, details)
 		row.xp = questXP(rec, qlvl, p.level)
 		row.gain = row.xp
 	end
-	row.hard = (qlvl and qlvl >= p.level + HARD_ABOVE) and true or false
 	for _, line in ipairs(lines or {}) do
 		if line.finished or (line.numFulfilled or 0) > 0 then row.started = true end
 	end
@@ -479,7 +478,6 @@ local function questRow(q, from, p, details)
 	local hasEnd = false
 	for _, g in ipairs(goals) do
 		if g.t == "turnin" then hasEnd = true end
-		if g.group and not ready then row.hard = true end
 		if details and g.t == "collect" and g.item then
 			local chance = dropChance(g.item)
 			if chance and chance > 0 and chance < LOW_CHANCE then
@@ -551,7 +549,11 @@ local function questRow(q, from, p, details)
 			end
 		end
 		row.open, row.mobs = open, mobs
-		if best then row.place, row.travel = best, walk(from, best) or bestD end
+		if best then
+			local wf, wb = world(from), world(best)
+			row.otherContinent = (wf and wb and wf[1] ~= wb[1]) and true or nil
+			row.place, row.travel = best, walk(from, best) or bestD
+		end
 	end
 	return row
 end
@@ -963,7 +965,20 @@ local function playerWorld()
 	return { c, wx, wy }
 end
 
-local function movedFar()
+local function isActiveTab()
+	local E = Engine()
+	local g = E and E.GetGuide and E.GetGuide()
+	return g ~= nil and g.id == GID
+end
+
+-- Reordering steps would drop a look ahead. Keep plannedAt so the next
+-- tick catches up on returning to the live step. Log changes still plan.
+local function movementDue()
+	if isActiveTab() then
+		local E = Engine()
+		local live, viewed = E.GetLiveStep(), E.GetStepIndex()
+		if live and viewed and viewed > live then return false end
+	end
 	local cur = playerWorld()
 	if not cur then return false end
 	if not plannedAt then return true end
@@ -1154,7 +1169,7 @@ function Free.Plan(force)
 		aloft = true
 		if not force then return end
 	end
-	if not force and planned == signature() and not movedFar() then return end
+	if not force and planned == signature() and not movementDue() then return end
 	rebuild()
 end
 
@@ -1188,11 +1203,6 @@ local function inCombat()
 	local K = ns.Compat
 	return K.InCombat and K.InCombat() or false
 end
-local function isActiveTab()
-	local E = Engine()
-	local g = E and E.GetGuide and E.GetGuide()
-	return g ~= nil and g.id == GID
-end
 
 -- Whether its tab is open, kept from TABS_CHANGED: the quest log's bursts
 -- (50 events a frame) ask nothing more while Free mode is off.
@@ -1201,7 +1211,7 @@ local moveWatch
 local function syncMoveWatch()
 	if open and not moveWatch and ns.NewTicker then
 		moveWatch = ns.NewTicker(MOVE_TICK_SECONDS, function()
-			if open and isActiveTab() and not inCombat() and not onTaxi() and not pending and movedFar() then
+			if open and isActiveTab() and not inCombat() and not onTaxi() and not pending and movementDue() then
 				Free.Plan()
 			end
 		end)
@@ -1218,7 +1228,7 @@ ns.On("TABS_CHANGED", function(list)
 	syncMoveWatch()
 end)
 ns.On("GUIDE_CHANGED", function(guideId)
-	if open and guideId == GID and not inCombat() and not onTaxi() and not pending and movedFar() then
+	if open and guideId == GID and not inCombat() and not onTaxi() and not pending and movementDue() then
 		Free.Plan()
 	end
 end)

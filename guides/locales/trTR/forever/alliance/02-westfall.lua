@@ -21,7 +21,6 @@ return {
 	-- Step 3: The bridge
 	["The bridge"] = "Köprü",
 	-- {npc:261} Guard Thomas · {npc:248265} Ormin Pelford
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "{npc:261} doğu yolundaki köprüyü korur; {npc:248265} hemen karşısında durur. Onun aletleri ile Thomas'ın Prowler'ları ve ayıları köprünün güneyinde, dönüş yolunda.",
 
 	-- Step 4: The Eastvale Logging Camp
@@ -51,7 +50,7 @@ return {
 
 	-- Step 9: Downstream
 	-- {item:247813} Waterlogged Saw
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "Yol boyunca doğuya, sonra köprünün güneyindeki nehre gir: {item:247813}, Axe ve Toolbox nehrin içinde. Kıyılarında Prowler ve Young Forest Bear'lar dolaşır.",
 
 	-- Step 10: Surena Caledon
@@ -64,7 +63,7 @@ return {
 
 	-- Step 14: The Binding
 	-- {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {zone:1453} Stormwind · {object:2101} Mage Quarter
-	["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}."] = "{npc:6122}, {zone:1453}'deki {object:2101} içinde, {object:2164}'in mahzenindedir.",
+	["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}. Take the stairs behind {npc:6122} down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle."] = "",
 	-- {npc:5676} Summoned Voidwalker · {item:6928} Bloodstone Choker
 	["{npc:5676}: use the {item:6928} at the circle"] = "{npc:5676}: çemberde {item:6928} eşyasını kullan",
 
@@ -393,4 +392,5 @@ return {
 	-- ["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {zone:1455}, train with {npc:258098}, then ride the tram back for the boat."] = "{zone:1453}'e git. Orada Shaman eğitmeni yok: {object:28027}'ten {area:2257} ile {zone:1455}'a geç, {npc:258098} ile eğitim al, sonra gemi için tramla geri dön.",
 	-- ["Still short of fifteen? Defias Trappers camp in the fields just west of {area:108}."] = "Hâlâ on beşe ulaşmadın mı? Defias Trapper'lar {area:108}'in hemen batısındaki tarlalarda kamp kurar.",
 	-- ["{item:2589}: you have it from {zone:1436}'s Defias; if not, the Auction House here in the {object:2096} (not the level 25 thugs in {object:2100})"] = "{item:2589}: {zone:1436}'daki Defias'lardan elinde olmalı; yoksa burada, {object:2096} içindeki Auction House'tan al ({object:2100} içindeki 25. seviye haydutlardan değil)",
+	-- ["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}."] = "{npc:6122}, {zone:1453}'deki {object:2101} içinde, {object:2164}'in mahzenindedir.",
 }

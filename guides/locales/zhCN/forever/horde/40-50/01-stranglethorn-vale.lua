@@ -34,7 +34,7 @@ return {
 	["Lashtail Raptors"] = "鞭尾迅猛龙",
 	-- {object:3202} Grom'gol · {npc:2464} Commander Aggro'gosh · {npc:715} Hemet Nesingwary
 	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor
-	["Just north of {object:3202}: Lashtail Raptors (35-36) hunt the jungle clearings and count for both {npc:2464} and {npc:715}."] = "",
+	["Just north of {object:3202}: Lashtail Raptors (35-36) hunt the jungle clearings and count for both {npc:2464} and {npc:715}."] = "{object:3202}北边不远处的丛林空地上有鞭尾迅猛龙（35-36级）出没。击杀它们能同时推进{npc:2464}和{npc:715}的任务。",
 
 	-- Step 5: Nesingwary's camp: Raptor Mastery
 	-- {quest:195} Raptor Mastery
@@ -45,16 +45,16 @@ return {
 	["Nesingwary's camp"] = "奈辛瓦里的营地",
 	-- {object:3202} Grom'gol
 	-- plural, as words: Jungle Stalkers = {npc:687} Jungle Stalker
-	["Take Hemet's next raptor hunt for the Jungle Stalkers south of {object:3202} later on this loop."] = "",
+	["Take Hemet's next raptor hunt for the Jungle Stalkers south of {object:3202} later on this loop."] = "接下赫米特的下一个猎龙任务，稍后沿这条路线绕到{object:3202}南边时，再去猎杀丛林捕猎者。",
 
 	-- Step 7: Sir S. J. Erlgadin
 	-- {npc:718} Sir S. J. Erlgadin · {object:3202} Grom'gol
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["{npc:718}: Shadowmaw Panthers (37-38) east of {object:3202}"] = "",
+	["{npc:718}: Shadowmaw Panthers (37-38) east of {object:3202}"] = "{npc:718}：深喉猎豹（37-38级）在{object:3202}东边",
 
 	-- Step 8: Ajeck Rouack
 	-- {npc:717} Ajeck Rouack · {npc:729} Sin'Dall
-	["{npc:717}: {npc:729} (37) on the hilltop just south-west of camp"] = "",
+	["{npc:717}: {npc:729} (37) on the hilltop just south-west of camp"] = "{npc:717}：{npc:729}（37级）在营地西南边不远的山顶上",
 
 	-- Step 9: Nesingwary's camp
 	["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。",
@@ -85,16 +85,16 @@ return {
 
 	-- Step 16: Wendel Mathers
 	-- {npc:218230} Wendel Mathers
-	["Head east from Nesingwary's camp into the north-east Kurzen Compound: {npc:218230} sits in a cage at 44.2,8.0."] = "",
+	["Head east from Nesingwary's camp into the north-east Kurzen Compound: {npc:218230} sits in a cage at 44.2,8.0."] = "从奈辛瓦里远征队营地往东走，进入东北部的库尔森营地。{npc:218230}被关在44.2,8.0处的笼子里。",
 	-- {npc:218230} Wendel Mathers
 	["{npc:218230}, caged in Kurzen Compound"] = "{npc:218230}被关在库尔森营地的笼子里",
 
 	-- Step 17: Kurzen Compound: Compound Cage Key
 	-- {item:216616} Compound Cage Key
 	["Kurzen Compound: {item:216616}"] = "库尔森的营地：{item:216616}",
-	-- {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
+	-- {npc:813} Colonel Kurzen · {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
+	["Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of {npc:813}) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
 	-- {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
 	["{item:216616}, from Kurzen Subchiefs and Elites"] = "{item:216616}由库尔森副首领和库尔森精英掉落",
@@ -110,23 +110,23 @@ return {
 
 	-- Step 19: Sin'Dall
 	-- {npc:729} Sin'Dall
-	["West past Nesingwary's camp: {npc:729} prowls the hilltop just south-west of the camp."] = "",
+	["West past Nesingwary's camp: {npc:729} prowls the hilltop just south-west of the camp."] = "往西经过奈辛瓦里远征队营地。{npc:729}就在营地西南边不远的山顶上游荡。",
 
 	-- Step 21: Zul'Kunda: Fall of Gurubashi
 	-- {object:52} Fall of Gurubashi
 	["Zul'Kunda: {object:52}"] = "祖昆达废墟：{object:52}",
 	-- {object:52} Fall of Gurubashi
-	["Head west to the southern edge of Zul'Kunda (22.9,12.1) for the {object:52} tablet, clear of the deeper temple."] = "",
+	["Head west to the southern edge of Zul'Kunda (22.9,12.1) for the {object:52} tablet, clear of the deeper temple."] = "往西到祖昆达废墟南缘（22.9,12.1），找到“{object:52}”石板，不要深入神庙。",
 	-- {object:52} Fall of Gurubashi
 	["from the {object:52}, in the ruins"] = "从废墟里的{object:52}处取得",
 
 	-- Step 22: Grom'gol: Lashtail Raptors
 	-- {object:3202} Grom'gol
 	-- plural, as words: Lashtail Raptors = {npc:686} Lashtail Raptor
-	["{object:3202}: Lashtail Raptors"] = "",
+	["{object:3202}: Lashtail Raptors"] = "{object:3202}：鞭尾迅猛龙",
 	-- {object:3202} Grom'gol
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["Back south to {object:3202} for the Lashtail and Gurubashi tablet hand-ins, then head out for the reef, Mosh'Ogg and Shadowmaw Panthers."] = "",
+	["Back south to {object:3202} for the Lashtail and Gurubashi tablet hand-ins, then head out for the reef, Mosh'Ogg and Shadowmaw Panthers."] = "往南回{object:3202}交还鞭尾迅猛龙和古拉巴什石板的任务，再出发去暗礁海、莫什奥格营地和深喉猎豹出没的地方。",
 	-- {npc:2464} Commander Aggro'gosh · {object:3202} Grom'gol
 	["{npc:2464}: Mosh'Ogg camp east of {object:3202}"] = "{npc:2464}：前往{object:3202}东边的莫什奥格营地",
 
@@ -145,9 +145,9 @@ return {
 	["the {area:16550}'s entrance, underwater"] = "{area:16550}的入口，位于水下",
 
 	-- Step 27: Enemies in the Water
-	-- {area:104} Vile Reef · {object:3202} Grom'gol
+	-- {object:3202} Grom'gol
 	-- plural, as words: Brinescale Skirmishers = {npc:262397} Brinescale Skirmisher · Brinescale Tridents = {item:270305} Brinescale Trident
-	["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "",
+	["Brinescale Skirmishers off the {object:3202} shore drop Brinescale Tridents.\nCareful: elite Saltscale murlocs patrol the reef further south."] = "",
 
 	-- Step 28: Snapjaw Crocolisks
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
@@ -157,47 +157,46 @@ return {
 	["East of Grom'gol, Snapjaw Crocolisks (35-36) line the river below the Mosh'Ogg hills; keep their skins for {npc:2495}."] = "格罗姆高东边，莫什奥格山下的河岸两侧有钳嘴鳄鱼（35-36级）出没。把鳄鱼皮留给{npc:2495}。",
 
 	-- Step 29: Mosh'Ogg camp, Weeds and Tigresses
-	["Mosh'Ogg camp, Weeds and Tigresses"] = "",
+	["Mosh'Ogg camp, Weeds and Tigresses"] = "莫什奥格营地、食肉杂草和荆棘谷雌虎",
 	-- {object:3202} Grom'gol
 	-- plural, as words: Carnivorous Weeds = {npc:269175} Carnivorous Weed · Mosh'Ogg Brutes = {npc:1142} Mosh'Ogg Brute · Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["Clear the eastern {object:3202} hills in one loop: Carnivorous Weeds west of Mosh'Ogg, Mosh'Ogg Brutes and Witch Doctors along the outer eastern and southern edges (38.2,30.1 to 36.7,31.9), and Shadowmaw Panthers and Tigresses south-east of {object:3202}."] = "",
+	["Clear the eastern {object:3202} hills in one loop: Carnivorous Weeds west of Mosh'Ogg, Mosh'Ogg Brutes and Witch Doctors along the outer eastern and southern edges (38.2,30.1 to 36.7,31.9), and Shadowmaw Panthers and Tigresses south-east of {object:3202}."] = "绕{object:3202}东边的山丘一圈，沿途清理这些目标：莫什奥格营地西边的食肉杂草，营地东缘和南缘（38.2,30.1到36.7,31.9）的莫什奥格蛮兵和巫医，以及{object:3202}东南方的深喉猎豹和荆棘谷雌虎。",
 
 	-- Step 30: Shadowmaw Panthers
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
 	["Shadowmaw Panthers"] = "深喉猎豹",
 	-- {object:3202} Grom'gol
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther · Elder Shadowmaw Panthers = {npc:1713} Elder Shadowmaw Panther
-	-- was: ["{quest:192} is still open: finish the Shadowmaw Panthers (37-38) in the same hills north-east of {object:3202}. They use Sneak, so they show only when you are close: pull them one at a time, and leave the Elder Shadowmaw Panthers (42-43) alone."] = "“{quest:192}”还没做完，继续在{object:3202}东北边这片山丘上猎杀深喉猎豹（37-38级）。它们会潜行，靠近才能看见。一次只引一只，别招惹老年深喉猎豹（42-43级）。"
-	["Finish the Shadowmaw Panthers (37-38) in the same hills south-east of {object:3202}. They use Sneak, so they show only when you are close: pull them one at a time, and leave the Elder Shadowmaw Panthers (42-43) alone."] = "",
+	["Finish the Shadowmaw Panthers (37-38) in the same hills south-east of {object:3202}. They use Sneak, so they show only when you are close: pull them one at a time, and leave the Elder Shadowmaw Panthers (42-43) alone."] = "在{object:3202}东南方这片山丘上杀够深喉猎豹（37-38级）。它们会潜行，靠近了才能看见。一次只引一只，别招惹老年深喉猎豹（42-43级）。",
 
 	-- Step 31: Grom'gol: Mosh'Ogg and Mok'thardin
 	-- {object:3202} Grom'gol
-	["{object:3202}: Mosh'Ogg and Mok'thardin"] = "",
+	["{object:3202}: Mosh'Ogg and Mok'thardin"] = "{object:3202}：莫什奥格和摩克萨尔丁",
 	-- {object:3202} Grom'gol · {quest:97453} Weed Whacked · {quest:582} Headhunting
-	["Back to {object:3202} to turn in Mosh'Ogg, {quest:97453} and Mok'thardin, then grab {quest:582} for Zul'Kunda."] = "",
+	["Back to {object:3202} to turn in Mosh'Ogg, {quest:97453} and Mok'thardin, then grab {quest:582} for Zul'Kunda."] = "回{object:3202}交还莫什奥格、“{quest:97453}”和摩克萨尔丁的任务，再接取去祖昆达废墟做的“{quest:582}”。",
 	-- {npc:2465} Far Seer Mok'thardin · {area:35} Booty Bay
 	-- plural, as words: Jungle Stalkers = {npc:687} Jungle Stalker
-	["{npc:2465}: Jungle Stalkers after {area:35}"] = "",
+	["{npc:2465}: Jungle Stalkers after {area:35}"] = "{npc:2465}：去过{area:35}后再猎杀丛林捕猎者",
 
 	-- Step 34: Zul'Kunda: Bloodscalp Headhunters
 	-- plural, as words: Bloodscalp Headhunters = {npc:671} Bloodscalp Headhunter
-	["Zul'Kunda: Bloodscalp Headhunters"] = "",
+	["Zul'Kunda: Bloodscalp Headhunters"] = "祖昆达废墟：血顶猎头者",
 	-- {quest:596} Bloody Bone Necklaces
 	-- plural, as words: Bloodscalp Headhunters = {npc:671} Bloodscalp Headhunter
-	["North-west to the southern edge of Zul'Kunda for Bloodscalp Headhunters and {quest:596}."] = "",
+	["North-west to the southern edge of Zul'Kunda for Bloodscalp Headhunters and {quest:596}."] = "往西北到祖昆达废墟南缘，击杀血顶猎头者，同时做“{quest:596}”。",
 
 	-- Step 35: Nesingwary's camp: Panther Mastery
 	-- {quest:192} Panther Mastery
-	["Nesingwary's camp: {quest:192}"] = "",
+	["Nesingwary's camp: {quest:192}"] = "奈辛瓦里远征队营地：{quest:192}",
 	-- {npc:718} Sir S. J. Erlgadin
 	-- plural, as words: Shadowmaw Panthers = {npc:684} Shadowmaw Panther
-	["Quick stop east at Nesingwary's camp to hand in Shadowmaw Panthers to {npc:718}."] = "",
+	["Quick stop east at Nesingwary's camp to hand in Shadowmaw Panthers to {npc:718}."] = "往东到奈辛瓦里远征队营地，顺路找{npc:718}交还深喉猎豹的任务。",
 
 	-- Step 36: Nesingwary's camp: Bhag'thera
 	-- {npc:728} Bhag'thera
-	["Nesingwary's camp: {npc:728}"] = "",
+	["Nesingwary's camp: {npc:728}"] = "奈辛瓦里远征队营地：{npc:728}",
 	-- {npc:718} Sir S. J. Erlgadin · {npc:728} Bhag'thera
-	["{npc:718}: {npc:728} (group)"] = "",
+	["{npc:718}: {npc:728} (group)"] = "{npc:718}：{npc:728}（组队）",
 
 	-- Step 37: Grom'gol Base Camp: Headhunting
 	-- {npc:2497} Nimboya · {quest:584} Bloodscalp Clan Heads · {npc:1061} Gan'zulah · {object:3202} Grom'gol
@@ -213,7 +212,7 @@ return {
 
 	-- Step 39: Captain Aransas
 	-- {npc:218229} Captain Aransas · {area:35} Booty Bay
-	["{npc:218229} stands on the {area:35} docks."] = "",
+	["{npc:218229} stands on the {area:35} docks."] = "{npc:218229}就在{area:35}的码头上。",
 	-- {npc:218229} Captain Aransas · {area:35} Booty Bay
 	["{npc:218229}, {area:35} docks"] = "{npc:218229}在{area:35}的码头上",
 
@@ -244,7 +243,7 @@ return {
 
 	-- Step 44: Krazek: Dream Dust in the Swamp
 	-- {npc:773} Krazek · {item:11176} Dream Dust · {zone:1435} Swamp of Sorrows
-	["{npc:773}, upstairs in the inn, takes Kravel's rumor and wants {item:11176} from the whelps on your way into the {zone:1435}."] = "",
+	["{npc:773}, upstairs in the inn, takes Kravel's rumor and wants {item:11176} from the whelps on your way into the {zone:1435}."] = "到旅店楼上找{npc:773}，把克拉维尔的传闻告诉他。他还需要{item:11176}，可以在进入{zone:1435}的路上击杀雏龙获取。",
 	-- {npc:773} Krazek · {quest:1115} The Rumormonger
 	["{npc:773}, upstairs in the inn: {quest:1115}"] = "在旅店楼上找{npc:773}交“{quest:1115}”",
 	-- {npc:773} Krazek · {quest:1116} Dream Dust in the Swamp · {zone:1435} Swamp of Sorrows
@@ -252,7 +251,7 @@ return {
 
 	-- Step 45: Krazek: Dream Dust in the Swamp
 	-- {npc:773} Krazek
-	["{npc:773}: catch-up if 1115 was handed in before this guide"] = "",
+	["{npc:773}: catch-up if 1115 was handed in before this guide"] = "{npc:773}：如果开始这份指南前已交还任务1115，就在这里补接后续",
 
 	-- Step 46: Krazek: Rumors for Kravel
 	-- {npc:773} Krazek · {npc:4452} Kravel Koalbeard · {area:2240} Mirage Raceway · {zone:1444} Feralas · {zone:1446} Tanaris
@@ -323,9 +322,9 @@ return {
 	["{npc:2488}, on the top floor: keep it for the {area:43} after the {zone:2548}"] = "在顶楼找{npc:2488}接任务，先留着，走完{zone:2548}路线再去{area:43}做",
 
 	-- Step 56: "Sea Wolf" MacKinley
-	["\"Sea Wolf\" MacKinley"] = "",
+	["\"Sea Wolf\" MacKinley"] = "“海狼”马克基雷",
 	-- {quest:2872} Stoley's Debt · {npc:2491} Whiskey Slim · {area:35} Booty Bay
-	["\"Sea Wolf\" MacKinley, on the top floor, offers {quest:2872} from level 40: pick it up now ({npc:2491}'s Lost Grog waits for your next {area:35} stop on 40-50/02)."] = "",
+	["\"Sea Wolf\" MacKinley, on the top floor, offers {quest:2872} from level 40: pick it up now ({npc:2491}'s Lost Grog waits for your next {area:35} stop on 40-50/02)."] = "顶楼的“海狼”马克基雷从40级起就会提供“{quest:2872}”，现在就接。{npc:2491}找酒的任务，等下次到{area:35}时再接（40-50/02）。",
 	-- {quest:2872} Stoley's Debt · {zone:1446} Tanaris
 	["MacKinley, on the top floor: {quest:2872}, for Stoley in {zone:1446}"] = "在顶层的马克基雷处接{quest:2872}，交给{zone:1446}的斯杜雷",
 
@@ -350,7 +349,7 @@ return {
 
 	-- Step 61: Zul'Mamwe
 	["Zul'Mamwe"] = "祖玛维废墟",
-	["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "北边废墟的战士(39-40)既掉獠牙，也掉项链。从外围引怪，避开南边的首领和他的两名守卫。",
+	["Skullsplitter trolls in the ruins drop both tusks and necklaces.\nCareful: pull from the edge and avoid the chief and his two guards to the south."] = "",
 
 	-- Step 62: Kin'weelay
 	-- {object:3202} Grom'gol
@@ -476,7 +475,7 @@ return {
 	["Western swamp: {quest:1116}"] = "沼泽西部：“{quest:1116}”",
 	-- {zone:1431} Duskwood · {zone:1430} Deadwind Pass · {zone:1435} Swamp of Sorrows
 	-- plural, as words: Dreaming Whelps = {npc:741} Dreaming Whelp
-	["Follow the road east from {zone:1431} through {zone:1430} into the {zone:1435}, and dip south of the road (12.9,66.8 to 11.4,57.3) to kill Adolescent and Dreaming Whelps (34-36) for ten Specks of Dream Dust."] = "",
+	["Follow the road east from {zone:1431} through {zone:1430} into the {zone:1435}, and dip south of the road (12.9,66.8 to 11.4,57.3) to kill Adolescent and Dreaming Whelps (34-36) for ten Specks of Dream Dust."] = "从{zone:1431}沿路向东穿过{zone:1430}，进入{zone:1435}。往路南走一小段（12.9,66.8到11.4,57.3），击杀翠绿幼龙和睡梦雏龙（34-36级），收集10份梦境之尘。",
 	-- {item:5803} Speck of Dream Dust
 	-- plural, as words: Dreaming Whelps = {npc:741} Dreaming Whelp
 	["{item:5803}, from Adolescent and Dreaming Whelps"] = "{item:5803}由翠绿幼龙和睡梦雏龙掉落",
@@ -485,7 +484,7 @@ return {
 	-- {zone:1435} Swamp of Sorrows
 	["Into the {zone:1435}"] = "进入{zone:1435}",
 	-- {area:657} Harborage · {zone:1430} Deadwind Pass · {npc:254775} Karana · {npc:254770} Pelluk · {npc:1776} Magtoor
-	["Head north-east to the {area:657}, the draenei camp just off the road where it comes in from {zone:1430}: {npc:254775}, {npc:254770} and {npc:1776} stand here."] = "",
+	["Head north-east to the {area:657}, the draenei camp just off the road where it comes in from {zone:1430}: {npc:254775}, {npc:254770} and {npc:1776} stand here."] = "往东北去{area:657}。从{zone:1430}过来的路旁有个德莱尼营地，{npc:254775}、{npc:254770}和{npc:1776}都在那里。",
 	-- {npc:254775} Karana · {quest:93429} Blood of My Blood
 	-- plural, as words: Lost Ones = {npc:254797} Lost One
 	["{npc:254775}: {quest:93429}, Lost Ones to the east"] = "找{npc:254775}接“{quest:93429}”，目标是东边的失落者",
@@ -517,7 +516,7 @@ return {
 	["Northern swamp: Lost Ones and {quest:1389}"] = "沼泽北部：失落者和{quest:1389}",
 	-- {area:76} Fallow Sanctuary · {npc:254770} Pelluk · {item:258530} Lucky Lure · {npc:254775} Karana · {quest:1389} Draenethyst Crystals · {npc:5391} Galen Goodward
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
-	["Head north-east into the {area:76} and the northern marsh around 55.8,29.1: kill Lost One Fishermen (35-36) for {npc:254770}'s {item:258530}, Lost One Hunters and Muckdwellers (36-37) for {npc:254775}, and gather six {quest:1389} along the way up to {npc:5391}'s cage."] = "",
+	["Head north-east into the {area:76} and the northern marsh around 55.8,29.1: kill Lost One Fishermen (35-36) for {npc:254770}'s {item:258530}, Lost One Hunters and Muckdwellers (36-37) for {npc:254775}, and gather six {quest:1389} along the way up to {npc:5391}'s cage."] = "向东北进入{area:76}和北边的沼泽（约55.8,29.1）。击杀失落者渔夫（35-36级），收集{npc:254770}要的{item:258530}，再为{npc:254775}击杀失落者猎人和失落定居者（36-37级）。往{npc:5391}的笼子走时，沿途收集6块{quest:1389}。",
 	-- {item:258530} Lucky Lure
 	["{item:258530}, from Lost One Fishermen"] = "{item:258530}由失落者渔夫掉落",
 	-- plural, as words: Lost One Hunters = {npc:759} Lost One Hunter
@@ -579,6 +578,7 @@ return {
 	-- ["Into the {area:8}"] = "进入{area:8}",
 	-- ["Ironjaw Basilisks"] = "铁腭蜥蜴",
 	-- ["Jungle stalkers"] = "丛林捕猎者",
+	-- ["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "在{object:3202}近海、{area:104}北边不远处，盐鳞游击者（36-38级）在礁石外围巡逻。击杀它们可获得盐鳞三叉戟。留在北侧或西侧外围，远离东南方的盐鳞精英鱼人。",
 	-- ["Keep riding north into {zone:1431}, then east along the road through {zone:1430} into the swamp. {npc:1776} waits at the {area:657}, the draenei camp near the way in from {zone:1430}."] = "继续向北骑进{zone:1431}，然后沿道路向东穿过{zone:1430}进入沼泽。{npc:1776}在{area:657}等候，那是靠近{zone:1430}入口的德莱尼营地。",
 	-- ["Keep {quest:571}, {quest:621} and {npc:737}'s tusks: the Skullsplitter chief, Zanzil's camps, the naga coast and {area:35} come on your Stranglethorn stop at about 45, after the {zone:2548}."] = "保留{quest:571}、{quest:621}和{npc:737}的獠牙任务：碎颅首领、赞吉尔的营地、纳迦海岸和{area:35}都留到{zone:2548}之后、约45级再来荆棘谷时完成。",
 	-- ["Level 42.68"] = "等级 42.68",
@@ -644,6 +644,7 @@ return {
 	-- ["The stalker raptors hunt the jungle south of {object:3202}, out towards the west coast.\nCareful: the Jungle Stalkers (40-41) are thick here: pull one at a time and rest between fights."] = "丛林捕猎者迅猛龙在{object:3202}南边的丛林里捕猎，一直到西海岸。\n小心：这里的丛林捕猎者（40-41级）很密集：逐只拉怪，战斗间隙休息。",
 	-- ["The three ghostly pirates haunt the jungle north of {area:35}, near Zanzil's camps: {npc:2535} and {npc:2536} stand together, {npc:2537} further east."] = "三个海盗幽灵在{area:35}北边、赞吉尔营地附近的丛林里出没：{npc:2535}和{npc:2536}站在一起，{npc:2537}在更东边。",
 	-- ["The three ships lie off the {area:43}. The crews are 42-45, Stillwater 45, Keelhaul 46 and {npc:2546} 48: at 41 this is a fight for a group, or for the end of the guide. If you go, swim out and pull the crew to the rail one at a time. A scroll, {quest:624}, lies on the ships' decks: take it."] = "三艘船停在{area:43}外的海面上。船员是42-45级，斯蒂沃特船长45级，尼哈鲁船长46级，{npc:2546}48级：41级时这是小队的战斗，或者留到本指南结束时再来。如果要去，就游过去，把船员一个个引到船舷边。船的甲板上有一张卷轴{quest:624}：拿上它。",
+	-- ["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "北边废墟的战士(39-40)既掉獠牙，也掉项链。从外围引怪，避开南边的首领和他的两名守卫。",
 	-- ["The {area:43}"] = "{area:43}",
 	-- ["The {area:657}"] = "{area:657}",
 	-- ["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:728} is a level 40 elite: most classes solo it at level 42, but you may need help. Skip it if you are alone: the route has you grind the XP back."] = "这些是精英敌人，建议寻找其他玩家组队完成。{npc:728}是 40 级精英，多数职业到 42 级可以尝试单独击败，但可能仍需帮助。独自一人时可跳过，路线会安排刷怪补回经验。",
@@ -653,6 +654,7 @@ return {
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "在远征队营地西边，血顶酋长{npc:1061}和{npc:1062}一起站在祖昆达废墟里。先清掉他们的守卫，再引他们。\n在祖昆达废墟和{object:3202}之间的海岸上，{npc:2635}（38级精英）与普通鳄鱼共享刷新点：如果它在，就击杀它并拿走它的皮交给{npc:2495}。",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them. Stay on the Bloodscalps here until level 41: {quest:586}, at the cauldron next, sends you to Skullsplitters of 41-43.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "远征队西边，血顶酋长{npc:1061}和{npc:1062}一起待在祖昆达废墟。先清掉卫兵，再引他们。在这里继续击杀血顶巨魔直到41级：下一站大锅处的{quest:586}会让你去对付41-43级的劈颅巨魔。\n在祖昆达废墟和{object:3202}之间的海岸上，{npc:2635}（38级精英）与普通鳄鱼共享刷新点：如果它在，就击杀它并拿走它的皮交给{npc:2495}。",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them. Stay on the Bloodscalps here until level 41: {quest:586}, at the cauldron next, sends you to Skullsplitters of 41-43. Or, with a group, run the {area:1517} dungeon instead."] = "远征队西边，血顶酋长{npc:1061}和{npc:1062}一起待在祖昆达废墟。先清掉卫兵，再引他们。在这里继续击杀血顶巨魔直到41级：下一站大锅处的{quest:586}会让你去对付41-43级的劈颅巨魔。也可组队挑战{area:1517}副本。",
+	-- ["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
 	-- ["Your level 40 training is in the {area:1497}: fly there from {area:340}, train, and take the zeppelin from the towers outside the city to {object:3202}."] = "40级的训练在{area:1497}：从{area:340}飞过去，学习技能，然后在城外的飞艇塔乘飞艇前往{object:3202}。",
 	-- ["Zanzil's camps"] = "赞吉尔的营地",
 	-- ["Zeppelin to {object:3202}"] = "乘飞艇前往{object:3202}",

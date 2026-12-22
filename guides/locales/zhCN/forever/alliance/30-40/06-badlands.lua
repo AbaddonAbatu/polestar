@@ -37,7 +37,7 @@ return {
 	-- plural, as words: Stonevault Bonesnappers = {npc:2893} Stonevault Bonesnapper
 	["{npc:269577} of the Explorers' League camps at the foot of the pass. His artifacts drop from the Shadowforge diggers at {area:346} and the Stonevault Bonesnappers at {area:345}, and the helmet lies in the Shadowforge camp."] = "探险者协会的{npc:269577}在山口脚下扎营。他要的文物由{area:346}的暗炉挖掘者和{area:345}的石窟断骨者掉落，头盔则在暗炉营地里。",
 	-- {npc:269577} Dorgaron · {quest:97617} Safety Checks · {zone:1418} Badlands
-	["{npc:269577}: {quest:97617}, handed back on the ride north out of the {zone:1418}"] = "",
+	["{npc:269577}: {quest:97617}, handed back on the ride north out of the {zone:1418}"] = "{npc:269577}：向北离开{zone:1418}时交还“{quest:97617}”",
 
 	-- Step 8: Hammertoe's Digsite
 	-- {zone:1432} Loch Modan · {zone:1418} Badlands · {npc:2910} Prospector Ryedol · {npc:2860} Sigrun Ironhew
@@ -68,12 +68,12 @@ return {
 	["{npc:4618} and {npc:2817} camp together in the {area:1877}, in the middle of the {zone:1418}."] = "{npc:4618}和{npc:2817}一起在{zone:1418}中部的{area:1877}扎营。",
 	-- {quest:1106} Martek the Exiled · {area:345} Agmond's End
 	-- plural, as words: Indurium Flakes = {item:5797} Indurium Flake
-	["{quest:1106}: Indurium Flakes at {area:345} next"] = "",
+	["{quest:1106}: Indurium Flakes at {area:345} next"] = "{quest:1106}：接下来去{area:345}收集精铁碎片",
 
 	-- Step 13: Agmond's End
 	-- {area:345} Agmond's End · {quest:738} Find Agmond · {quest:739} Murdaloc · {npc:269577} Dorgaron · {item:278404} Pristine Mattock
 	-- plural, as words: Stonevault Bonesnappers = {npc:2893} Stonevault Bonesnapper · Indurium Flakes = {item:5797} Indurium Flake · Unstudied Artifacts = {item:278402} Unstudied Artifact
-	["The battered skeleton lies at the outer edge of {area:345}: turn in {quest:738} and take {quest:739}. Work the northern excavation entrance first for {quest:739} (42), Stonevault Bonesnappers (39-41), Indurium Flakes, {npc:269577}'s remaining Unstudied Artifacts, and the {item:278404} in the middle of the camp.\nCareful: Zaricotl (level 55-56, rare) patrols the southern ridge above {area:345}: work the northern excavation entrance first and pull troggs one at a time away from the ridge."] = "",
+	["The battered skeleton lies at the outer edge of {area:345}: turn in {quest:738} and take {quest:739}. Work the northern excavation entrance first for {quest:739} (42), Stonevault Bonesnappers (39-41), Indurium Flakes, {npc:269577}'s remaining Unstudied Artifacts, and the {item:278404} in the middle of the camp.\nCareful: Zaricotl (level 55-56, rare) patrols the southern ridge above {area:345}: work the northern excavation entrance first and pull troggs one at a time away from the ridge."] = "破碎的骷髅在{area:345}外围。在那里交还“{quest:738}”，接取“{quest:739}”。先到北边的挖掘场入口，击杀{quest:739}（42级）和石窟断骨者（39-41级），收集精铁碎片，补齐{npc:269577}要的“未研究的神器”，再拿上营地中央的{item:278404}。\n小心！扎里科特（55-56级稀有怪）在{area:345}南边的山脊上巡逻。先清理北边的挖掘场入口，把穴居人逐个引到远离山脊的地方打。",
 
 	-- Step 14: Buzzards east of Agmond's End
 	-- {area:345} Agmond's End
@@ -113,9 +113,9 @@ return {
 
 	-- Step 20: Valley of Fangs
 	-- {npc:2817} Rigglefuzz · {npc:4618} Martek the Exiled · {area:1877} Valley of Fangs · {area:1517} Uldaman · {area:345} Agmond's End
-	["{npc:2817} and {npc:4618} camp together in the {area:1877}, on the road between {area:1517} and {area:345}."] = "",
+	["{npc:2817} and {npc:4618} camp together in the {area:1877}, on the road between {area:1517} and {area:345}."] = "{npc:2817}和{npc:4618}一起在{area:1877}扎营，就在{area:1517}和{area:345}之间的路上。",
 	-- {quest:1137} News for Fizzle · {npc:4454} Fizzle Brassbolts · {area:2240} Mirage Raceway · {zone:1441} Thousand Needles
-	["{quest:1137}: for {npc:4454} at the {area:2240} in {zone:1441}, keep it"] = "",
+	["{quest:1137}: for {npc:4454} at the {area:2240} in {zone:1441}, keep it"] = "{quest:1137}：保留任务，去{zone:1441}的{area:2240}交给{npc:4454}",
 
 	-- Step 21: Sigrun Ironhew
 	-- {area:1877} Valley of Fangs · {area:346} Hammertoe's Digsite · {npc:2860} Sigrun Ironhew
@@ -136,7 +136,7 @@ return {
 
 	-- Step 25: Dorgaron
 	-- {zone:1432} Loch Modan · {npc:269577} Dorgaron · {quest:97617} Safety Checks
-	["Ride north to the foot of the pass into {zone:1432}: {npc:269577} takes {quest:97617}."] = "",
+	["Ride north to the foot of the pass into {zone:1432}: {npc:269577} takes {quest:97617}."] = "骑上坐骑，向北到通往{zone:1432}的山口脚下，向{npc:269577}交还“{quest:97617}”。",
 
 	-- Step 26: Into Loch Modan
 	-- {zone:1432} Loch Modan
@@ -144,10 +144,10 @@ return {
 
 	-- Step 27: Prospector Ironband
 	-- {zone:1432} Loch Modan · {quest:739} Murdaloc · {quest:704} Agmond's Fate · {zone:1418} Badlands
-	["Through the pass into {zone:1432} and east along the south shore to Ironband's dig site: hand in {quest:739} and take {quest:704} for your next {zone:1418} visit."] = "",
+	["Through the pass into {zone:1432} and east along the south shore to Ironband's dig site: hand in {quest:739} and take {quest:704} for your next {zone:1418} visit."] = "穿过山口进入{zone:1432}，沿湖南岸向东到铁环挖掘场，交还“{quest:739}”，接取“{quest:704}”，留到下次去{zone:1418}时做。",
 	-- {npc:1344} Prospector Ironband · {area:1517} Uldaman · {zone:1418} Badlands
 	-- plural, as words: Carved Stone Urns = {item:4610} Carved Stone Urn
-	["{npc:1344}: the Carved Stone Urns lie in the {area:1517} dig, on the next {zone:1418} visit (40-50/02)"] = "",
+	["{npc:1344}: the Carved Stone Urns lie in the {area:1517} dig, on the next {zone:1418} visit (40-50/02)"] = "{npc:1344}：下次去{zone:1418}时（40-50/02），到{area:1517}挖掘场找雕纹石罐",
 
 	-- Step 28: To Stoutlager Inn
 	-- {area:2101} Stoutlager Inn
