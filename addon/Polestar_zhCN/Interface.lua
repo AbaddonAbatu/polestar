@@ -3589,7 +3589,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "翡翠色"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar 在地图和微缩地图上绘制的内容。任务、稀有和旅行图标默认关闭。"
 L["Guide pins on the world map"] = "地图上的指南标记"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭头的目标、旅行路线的站点、步骤的其他目标、相关怪物和物体的刷新区域，以及路线线条。"
 L["Guide pin on the minimap"] = "微缩地图上的指南标记"
 L["The arrow's target, the areas it spawns in, and the route line."] = "箭头的目标、其刷新区域及路线线条。"
 L["Trail dots along the travel route"] = "沿旅行路线的轨迹点"
@@ -3878,6 +3877,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 L["Switch between Full Mode (all features and quality-of-life helpers) and Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Switching back keeps your previous settings intact."] = "在完整模式（全部功能及便利功能）和精简模式（路线、指南窗口、寻路、地下城和开门任务）之间切换。切回时会保留原有设置。"
 L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on. Switch back to Full Mode anytime; your previous settings are kept intact."] = "当前为精简模式，保留路线、指南窗口、寻路、地下城和开门任务。可随时切回完整模式，原有设置都会保留。"
 L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on."] = "当前为精简模式，已启用路线、指南窗口、寻路、地下城和开门任务。"
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "箭头的目标、旅行路线的站点、步骤的其他目标，以及相关怪物和物体的刷新区域。"
+L["Route line on the world map"] = "世界地图上的路线"
+L["World map pin layer"] = "世界地图标记层级"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "将 Polestar 标记放在任务标记下方，标记重叠时即可优先悬停查看和点击任务标记。"
+L["Above quest markers"] = "任务标记上方"
+L["Below quest markers"] = "任务标记下方"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "团队通知"
@@ -7975,6 +7980,7 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Riding at %d (%s): covered (%s to spare)."] = "%d 级骑术（%s）：费用已够，还能剩 %s。"
 -- L["Riding at %d (%s): %s left after visit, %s to go."] = "%d 级骑术（%s）：本次训练后剩 %s，还差 %s。"
 -- L["Show the class trainer plan"] = "显示职业训练师的学习计划"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭头的目标、旅行路线的站点、步骤的其他目标、相关怪物和物体的刷新区域，以及路线线条。"
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
 -- L["Events"] = "活动"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"

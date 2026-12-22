@@ -3707,7 +3707,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Нефрит"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Что Polestar рисует на карте и мини-карте. Значки заданий, редких и перемещений изначально выключены."
 L["Guide pins on the world map"] = "Метки гайда на карте"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Цель стрелки, точки ее маршрута, другие цели шага, области появления их существ и объектов, а также линии маршрута."
 L["Guide pin on the minimap"] = "Метка гайда на мини-карте"
 L["The arrow's target, the areas it spawns in, and the route line."] = "Цель стрелки, области ее появления и линия маршрута."
 L["Trail dots along the travel route"] = "Точки следа вдоль маршрута"
@@ -4003,6 +4002,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "Цель стрелки, остановки на маршруте, другие цели шага и места появления связанных с ними существ и объектов."
+L["Route line on the world map"] = "Линия маршрута на карте мира"
+L["World map pin layer"] = "Слой меток на карте мира"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "Поместите метки Polestar под метками заданий, чтобы при наложении метки заданий имели приоритет при наведении и щелчке мыши."
+L["Above quest markers"] = "Над метками заданий"
+L["Below quest markers"] = "Под метками заданий"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "Предупреждение рейда"
@@ -8076,4 +8081,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "Свет (лекарь)"
 -- L["Restoration (healer)"] = "Исцеление (лекарь)"
 -- L["Feral"] = "Сила зверя"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Цель стрелки, точки ее маршрута, другие цели шага, области появления их существ и объектов, а также линии маршрута."
 -- L["Also in 0.5.0"] = "Также в 0.5.0"
