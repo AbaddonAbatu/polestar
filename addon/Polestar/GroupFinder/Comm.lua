@@ -21,6 +21,7 @@ local SEARCH_FOR = 300    -- for at most this long, then it is over
 local REPLY_GAP = 20      -- seconds between two answers to the same player (a searcher's own gap)
 
 local lastSearch = -math.huge
+local lastFailSaid = -math.huge -- a search that could not go out says so once per SEARCH_GAP, not once per click
 local searchStart       -- when the click started the search in progress
 local run = 0           -- the retry loop in force (a new search or Stop ends the old one)
 local pausedRetry       -- `run` id paused while on a flight path, resumed on landing
@@ -46,7 +47,7 @@ end
 -- are done. `only`: one open quest of your log to search for (a goal row's
 -- button, a quest menu's row), whatever the route; else the current live step's
 -- open quests only.
-function Comm.Search(only)
+function Comm.Search(only, afterJoin)
 	local why = blocked()
 	if why then ns.Print(why) return false end
 	local wait = Comm.SearchCooldown()
@@ -62,9 +63,17 @@ function Comm.Search(only)
 		ns.Print(only and L["That quest is not open in your quest log."] or L["No quest to group for on your current step."])
 		return false
 	end
+	if not afterJoin and Channels.WaitForJoin("search", function() Comm.Search(only, true) end) then return false end
 	local text, count = Protocol.Search(quests)
 	local sentOn = Channels.SendPublic(text)
-	if #sentOn == 0 then ns.Print(L["The finder's channel cannot send right now. Try /polestar finder test."]) return false end
+	if #sentOn == 0 then
+		local now = ns.Now()
+		if now - lastFailSaid >= SEARCH_GAP then
+			lastFailSaid = now
+			if Channels.Locked() then Channels.SayLocked() else ns.Print(L["The finder's channel cannot send right now. Try /polestar finder test."]) end
+		end
+		return false
+	end
 	lastSearch = ns.Now()
 	ns.searchedAt = lastSearch
 	searchStart = lastSearch
@@ -153,6 +162,7 @@ end
 -- Everything at once: the retries, the session, the wait; Find a group is
 -- back at once.
 function Comm.StopSearch()
+	Channels.CancelSearch()
 	if not ns.Session.Active() then return end
 	Comm.Stop()
 	run = run + 1

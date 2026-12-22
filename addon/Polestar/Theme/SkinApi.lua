@@ -96,13 +96,22 @@ LAYOUT_HOOKS.guideJourney, LAYOUT_HOOKS.guideHere = true, true
 -- repainted: cardLayout(frame, kind, width) runs after, kind "headsup". The `card` hook is the card's look and a
 -- skin's alone; this one is its structure, so a layout may set it too.
 HOOKS.cardLayout, LAYOUT_HOOKS.cardLayout = true, true
+-- Super compact's pills and the star's badge over its card (UI/GuideFramePill.lua, GF.PillDress): guidePill(frame,
+-- info) each time one is laid out, info on, lit, round, height, badge. info.edge = { r, g, b } colours the house rim
+-- (bright on the live goal, in place of the accent), info.wide = true makes it 2 px; answer true and the house rim
+-- goes (the skin drew its own edge). Its look, so the skin's alone.
+HOOKS.guidePill = true
+-- A thin progress bar a layout draws (Atlas's folded Journey line) handed over once painted: guideBar(owner, info),
+-- info kind ("journey"), track and fill (textures, the fill white and in the accent), icon (the line's glyph, in the
+-- accent, or nil), frac. A skin restyles them in place; the layout paints them again each time. The skin's alone.
+HOOKS.guideBar = true
 
 local CAPABILITIES = {}
 for _, c in ipairs({ "schemes", "skins", "tokens", "legibility", "fonts", "fontSizes", "textShadow", "icons", "media.band",
 	"media.bandStars", "media.medallion", "arrow.style", "mapIcons", "events", "preview", "preset", "lightSchemes", "guideParts",
 	-- Skin API 2
 	"variants", "resolve", "shadow", "artTint", "media.dart", "media.arrow3d", "media.arrowParticle", "arrowFx", "tokens.accent2", "tokens.glow", "tokens.pins",
-	"kit.glow", "kit.gameArt", "kit.crossfade", "kit.tintArt", "kit.gradient.horizontal", "kit.color",
+	"kit.glow", "kit.gameArt", "kit.crossfade", "kit.tintArt", "kit.gradient.horizontal", "kit.color", "kit.pillFrame", "kit.progressBar",
 	"media.pins", "arrow.parts", "pin.parts", "skins.installed", "theme.functions", "layouts", "layouts.preset", "guideReach",
 	"guideParts.kind", "guideParts.journey" }) do CAPABILITIES[c] = true end
 for kind in pairs(PAINT_KINDS) do CAPABILITIES["surfaces." .. kind] = true end
@@ -719,13 +728,18 @@ end
 -- it is installed and not loaded. -> ok, why
 function Theme.SetLayout(id)
 	if id ~= nil and id ~= false then
+		if LAYOUT_FAILED[id] then return false, LAYOUT_FAILED[id] end
 		local ok, why = Theme.LoadLayoutAddon(id)
 		if not ok then return false, why end
+		if LAYOUT_FAILED[id] then return false, LAYOUT_FAILED[id] end
 	end
 	local ok, err = I.batch(function()
 		ns.Set("ui.layout", id or nil)
 	end)
 	if not ok then error(err, 0) end
+	if id ~= nil and id ~= false and LAYOUT_FAILED[id] then
+		return false, LAYOUT_FAILED[id]
+	end
 	return true
 end
 

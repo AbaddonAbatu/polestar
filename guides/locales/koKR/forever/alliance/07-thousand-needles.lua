@@ -7,8 +7,6 @@
 -- The comments are rewritten by sync.
 return {
 	-- Step 2: Darkshire
-	-- {npc:6790} Innkeeper Trelayne
-	["{npc:6790}, Scarlet Raven Tavern"] = "{npc:6790}, 여관",
 	-- {npc:840} Watcher Backus · {area:42} Darkshire
 	["{npc:840}, at the north entrance of town; walks around {area:42}: look inside the circle on the map"] = "{npc:840}, 마을 북쪽 입구. {area:42}을(를) 돌아다닙니다. 지도의 원 안을 살펴보십시오",
 
@@ -30,7 +28,8 @@ return {
 	["{quest:377}, from your {area:717} run: {npc:270} is in the town hall, beside Commander Althea."] = "{area:717} 공략에서 얻은 {quest:377}: {npc:270}은(는) 마을 회관 안, 사령관 알테아 옆에 있습니다.",
 
 	-- Step 7: Calor
-	["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "경로의 이전 방문 때 이것을 놓쳤습니다. 지금 이것부터 합니다. 금방 끝나며 뒤에 이어지는 퀘스트를 열어 줍니다.",
+	-- {npc:663} Calor · {area:42} Darkshire · {quest:173} Worgen in the Woods
+	["{npc:663} stands by the town hall in {area:42}; take {quest:173} before heading into Brightwood."] = "",
 	-- {npc:663} Calor
 	["{npc:663}, by the town hall"] = "{npc:663}, 마을 회관 옆",
 
@@ -106,8 +105,8 @@ return {
 	-- Step 20: Back to Darkshire
 	-- {area:42} Darkshire
 	["Back to {area:42}"] = "{area:42}(으)로 돌아가기",
-	-- {area:42} Darkshire · {npc:311} Sven Yorgen · {zone:1431} Duskwood
-	["Hearth back to {area:42} (bound at the start of this guide): {npc:311}'s camp is at the far west of {zone:1431}."] = "귀환석으로 {area:42}(으)로 돌아가세요(이 가이드 시작 시 설정). {npc:311}의 야영지는 {zone:1431} 서쪽 끝에 있습니다.",
+	-- {area:42} Darkshire · {area:150} Menethil Harbor
+	["Head back east along the road to {area:42} (keep your Hearthstone bound at {area:150} for the next guide)."] = "",
 	-- {npc:263} Lord Ello Ebonlocke
 	["{npc:263}, in the town hall"] = "{npc:263}, 마을 회관 안",
 	-- {npc:268} Sirra Von'Indi
@@ -157,6 +156,7 @@ return {
 	-- ["From Theramore follow the road west out of Dustwallow into the {zone:1413} and south along it; give {area:378} a wide berth. {area:485} at the {zone:1413}' south end takes you down into {zone:1441}. The journal lies at the foot of the lift."] = "테라모어에서 길을 따라 서쪽으로 먼지진흙 습지대를 빠져나와 {zone:1413}에 들어간 뒤, 길을 따라 남쪽으로 가세요. {area:378}은(는) 멀리 돌아가세요. {zone:1413} 남쪽 끝의 {area:485}을(를) 타면 {zone:1441}(으)로 내려갑니다. 일지는 승강장 아래에 있습니다.",
 	-- ["From {npc:352} in {zone:1453}"] = "{zone:1453}의 {npc:352}에게서",
 	-- ["Head south-west from {area:42} to the ogre mound. {object:119} sits in the camp at its entrance; Splinter Fist ogres guard it."] = "{area:42}에서 남서쪽 오우거 소굴로 가세요. {object:119}은(는) 입구의 야영지에 있으며 망치주먹 오우거가 지킵니다.",
+	-- ["Hearth back to {area:42} (bound at the start of this guide): {npc:311}'s camp is at the far west of {zone:1431}."] = "귀환석으로 {area:42}(으)로 돌아가세요(이 가이드 시작 시 설정). {npc:311}의 야영지는 {zone:1431} 서쪽 끝에 있습니다.",
 	-- ["Her house stands on the hill south-east of {area:42}."] = "그녀의 집은 {area:42} 남동쪽 언덕 위에 있습니다.",
 	-- ["Nightbane Shadow Weavers"] = "{npc:533}",
 	-- ["Nightbane Vile Fangs and the {npc:511}"] = "{npc:206}와(과) {npc:511}",
@@ -182,6 +182,7 @@ return {
 	-- ["The strongest worgen roam the woods south of {area:42}, west and south of the {area:121}. The {npc:511} hides in the small crypt by the cemetery."] = "가장 강한 늑대인간은 {area:42} 남쪽, {area:121}의 서쪽과 남쪽 숲을 돌아다닙니다. {npc:511}은(는) 묘지 옆 작은 납골당에 숨어 있습니다.",
 	-- ["The wreck of the Third Fleet"] = "제3함대 난파선",
 	-- ["To Theramore"] = "테라모어로",
+	-- ["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "경로의 이전 방문 때 이것을 놓쳤습니다. 지금 이것부터 합니다. 금방 끝나며 뒤에 이어지는 퀘스트를 열어 줍니다.",
 	-- ["{area:492}, west"] = "{area:492}, 서쪽",
 	-- ["{item:2594}, from {npc:1464}"] = "{item:2594}, {npc:1464}에게서",
 	-- ["{item:2661}: the {object:331}"] = "{item:2661}: {object:331}",
@@ -194,6 +195,7 @@ return {
 	-- ["{npc:267}, in the town hall"] = "{npc:267}, 마을 회관 안",
 	-- ["{npc:4454}: for Martek in the {zone:1418}, later"] = "{npc:4454}: 나중에 {zone:1418}의 마르텍에게",
 	-- ["{npc:663}, by the town hall"] = "{npc:663}, 마을 회관 옆",
+	-- ["{npc:6790}, Scarlet Raven Tavern"] = "{npc:6790}, 여관",
 	-- ["{object:19868} lies all over the flats. Scorpid Reavers, Sparkleshell Tortoises and Saltstone Basilisks roam the north half, Crystalhides, Scorpid Terrors and Snappers the middle, and the Gazers (34-35, five levels above you: one at a time) the far south. Vultures circle over all of it."] = "{object:19868}은(는) 평원 곳곳에 흩어져 있습니다. {npc:4140}, {npc:4142}, {npc:4147}은(는) 북쪽 절반을, 소금바위 수정바실리스크, {npc:4139}, 무쇠턱 소금껍질거북은 가운데를, 소금바위 큰눈바실리스크(34-35, 당신보다 5레벨 높음: 하나씩)는 맨 남쪽을 돌아다닙니다. 독수리는 그 모든 곳 위를 맴돕니다.",
 	-- ["{quest:1738}: in {zone:1440}, on the way to {zone:1443}"] = "{quest:1738}: {zone:1443}(으)로 가는 길에 {zone:1440}에서",
 	-- ["{quest:65602}: the incubus, beside the succubus; the {item:190309} is near the {quest:1738}"] = "{quest:65602}: 서큐버스 옆의 인큐버스. {item:190309}은(는) {quest:1738} 근처에 있습니다",

@@ -73,21 +73,21 @@ function Guides.Matches(only, player)
 end
 
 local function guideMatches(g, player)
-	if g.faction and player.faction and g.faction:lower() ~= player.faction:lower() then return false end
+	if g.faction and (not player.faction or g.faction:lower() ~= player.faction:lower()) then return false end
 	return listMatches(g.races, player.race, normRace) and listMatches(g.classes, player.class)
 end
 Guides.GuideMatches = guideMatches
 
 -- The side guide g is locked to when it is the other one's ("Horde" for an
 -- Alliance character's Horde guide): nil for a guide of the character's side
--- or of both, and while their side is unknown. A character never sees such a
--- guide offered (the guide menu, search, links, cards); one opened anyway (an
+-- or of both. Until the client gives a side, both locks apply. No such
+-- guide is offered (the guide menu, search, links, cards); one opened anyway (an
 -- import, an old saved tab) says so and is not routed (Engine.OtherFaction).
 local SIDES = { alliance = "Alliance", horde = "Horde" }
 function Guides.OtherFaction(g, player)
 	local side = type(g) == "table" and type(g.faction) == "string" and SIDES[g.faction:lower()]
 	local mine = type(player) == "table" and type(player.faction) == "string" and SIDES[player.faction:lower()]
-	if side and mine and side ~= mine then return side end
+	if side and side ~= mine then return side end
 	return nil
 end
 
@@ -158,14 +158,14 @@ ns.DirectTravelCost = directTravelCost
 -- (Nav.EstimateTravel's own player estimate); a point never counts those.
 -- `coarse` (the player only): kept by the player's coarse position for the
 -- next ranking of the same places (Nav.EstimateTravelCoarse).
-function ns.TravelCost(from, to, coarse)
+function ns.TravelCost(from, to, coarse, noHearth)
 	local nav = ns.Nav
 	local estimate = coarse and from == nil and nav and nav.EstimateTravelCoarse
 	if estimate then
-		local ok, s = pcall(estimate, to)
+		local ok, s = pcall(estimate, to, noHearth)
 		if ok and type(s) == "number" then return s end
 	elseif nav and nav.EstimateTravel then
-		local ok, s = pcall(nav.EstimateTravel, from, to)
+		local ok, s = pcall(nav.EstimateTravel, from, to, nil, noHearth)
 		if ok and type(s) == "number" then return s end
 	end
 	from = from or ns.PlayerPoint()
@@ -1220,6 +1220,12 @@ function ns.PartWants(classes)
 	if type(classes) ~= "table" or #classes == 0 then return true end
 	if not UnitClass then return true end
 	local _, cls = UnitClass("player")
+	local R = ns.Compat and ns.Compat.Readable
+	if R then
+		cls = R(cls)
+	elseif issecretvalue and issecretvalue(cls) then
+		cls = nil
+	end
 	if not cls then return true end
 	for i = 1, #classes do
 		if classes[i] == cls then return true end
@@ -1742,7 +1748,7 @@ end
 -- race's (its baked legs name the faction's guides); the other faction's
 -- only for a saved tab of one of its guides (Own.loadForSaved): the guide
 -- menu never lists them (Guides.OtherFaction). Their guides register into the
--- pack. A load the faction (not known yet) or combat put off is done at
+-- pack. A load waits for the faction or the end of combat. Packs can carry race
 -- guides and legs themselves (#3507: Guides_<race>.lua, shared Legs.lua with
 -- Polestar.IsPlayerFaction, and race-specific Legs_<race>.lua with
 -- Polestar.IsPlayerRace): such a pack has no race part to load, and a
@@ -1767,35 +1773,33 @@ end
 -- part's shared Legs.lua asks before it registers anything, so loading the
 -- other faction's part for a saved tab neither builds its tables nor
 -- overwrites a neutral guide's legs with the other side's. A faction not
--- known yet answers true.
+-- known yet must wait.
 function ns.IsPlayerFaction(faction)
 	if partLoading then racesCarried[partLoading] = true end
 	local mine = ns.Compat and ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
-	return type(mine) ~= "string" or mine == "" or mine == faction
+	return mine == faction
 end
 
 local function loadParts(name)
 	local faction = ns.Compat.GetPlayerFaction()
-	if not faction and not loggedIn then
+	if faction ~= "Alliance" and faction ~= "Horde" then
 		partsWaiting[name] = true
 		return
 	end
 	partsWaiting[name] = nil
-	for _, f in ipairs(FACTIONS) do
-		-- A faction still unknown at login (none the client names): both.
-		if not faction or f == faction then
-			partLoading = name
-			local _, reason = ns.Data.Pack(name .. "_" .. f)
-			partLoading = nil
-			if reason == "combat" then partsWaiting[name] = true end
-		end
+	partLoading = name
+	local _, reason = ns.Data.Pack(name .. "_" .. faction)
+	partLoading = nil
+	if reason == "combat" then
+		partsWaiting[name] = true
+		return
 	end
-	if partsWaiting[name] or racesCarried[name] or not UnitRace then return end
+	if racesCarried[name] or not UnitRace then return end
 	local _, race = UnitRace("player")
 	race = ns.Compat.Readable(race)
 	if type(race) ~= "string" or race == "" then return end
-	local _, reason = ns.Data.Pack(name .. "_" .. race)
-	if reason == "combat" then partsWaiting[name] = true end
+	local _, raceReason = ns.Data.Pack(name .. "_" .. race)
+	if raceReason == "combat" then partsWaiting[name] = true end
 end
 
 -- Runs fn, then tells the game guides came in: GUIDES_REGISTERED, and
@@ -1898,6 +1902,7 @@ function Guides.Replace(id, g2)
 	if not (guides[id] and type(g2) == "table" and g2.id == id and type(g2.steps) == "table") then return false end
 	guides[id] = g2
 	if headers[id] then headers[id].stepCount = #g2.steps end
+	ns.Fire("GUIDE_REPLACED", id) -- Materials' tracked items, which read the old steps
 	return true
 end
 
@@ -2529,6 +2534,7 @@ function Own.loadForSaved()
 	local s = ns.CharState and ns.CharState()
 	if type(s) ~= "table" then return end
 	local mine = ns.Compat.GetPlayerFaction()
+	if not mine then return end
 	local race = UnitRace and ns.Compat.Readable((select(2, UnitRace("player"))))
 	if type(race) ~= "string" or race == "" then race = nil end
 	local want, names = {}, {}
@@ -2666,8 +2672,28 @@ function GuideKinds.GatheringOnly(def)
 	return GuideKinds.GATHERING[line] == true
 end
 
+-- A faction choice can arrive after login, even without a level change.
+-- Refresh the picker and open tabs even if all guides were already loaded.
+local playerFaction
+local function checkFaction()
+	if not loggedIn then return end
+	local faction = ns.Compat.GetPlayerFaction()
+	if faction == playerFaction then return end
+	playerFaction = faction
+	ns.Fire("PLAYER_FACTION_CHANGED")
+	local added = faction and registering(function()
+		for name in pairs(partsWaiting) do loadParts(name) end
+		Own.loadForSaved()
+	end)
+	if not added then ns.Fire("GUIDES_REGISTERED") end
+end
+for _, event in ipairs({ "NEUTRAL_FACTION_SELECT_RESULT", "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP" }) do
+	ns.RegisterEvent(event, checkFaction)
+end
+
 ns.OnLogin(function()
 	loggedIn = true
+	playerFaction = ns.Compat.GetPlayerFaction()
 	-- Parts put off for a faction not known at ADDON_LOADED.
 	for name in pairs(partsWaiting) do loadParts(name) end
 	Own.loadForSaved()

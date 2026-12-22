@@ -6,11 +6,11 @@
 --     player who logged off since (answers, updates, group requests). Hidden
 --     only for a name we whispered in the last WHISPER_TTL seconds, so a
 --     whisper the player typed still reports normally.
---   * The routine notices of the hidden PSGroupFinder channel: we joined it,
---     left it, or it changed (Channels.ROUTINE). Nothing else about it is
---     hidden here; as the game may not show a hidden channel's notices at
---     all, the finder says the others itself (a wrong password, a ban or a
---     kick, a new owner, a password set: Channels.OnNotice).
+--   * The routine notices of the hidden finder channels (PSZ... and legacy
+--     PSGroupFinder): we joined it, left it, or it changed (Channels.ROUTINE).
+--     Nothing else about it is hidden here; as the game may not show a hidden
+--     channel's notices at all, the finder handles slot-blocking notices
+--     automatically and reports other notices itself (Channels.OnNotice).
 -- With /polestar finder debug on, nothing is hidden.
 
 local ns = select(2, ...).GroupFinder.Private

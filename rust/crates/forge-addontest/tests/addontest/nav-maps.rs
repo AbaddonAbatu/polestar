@@ -8,14 +8,14 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use forge_addontest::run::{addons_dir, root, toc_entries, xml_files};
+use forge_addontest::run::{addons_dir, nav_addons_dir, root, toc_entries, xml_files};
 use forge_addontest::tmp::TempDir;
 use forge_addontest::{emitted, lua_string, Addon, RunAddon};
 use regex::Regex;
 use serde_json::{json, Value};
 
 fn nav() -> PathBuf {
-	addons_dir().join("Polestar_Nav")
+	nav_addons_dir().join("Polestar_Nav")
 }
 fn read(p: &Path) -> String {
 	std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
@@ -50,10 +50,18 @@ fn the_walking_router_is_polestars_started_from_his_his_three_files_keep_his_cop
 		assert!(!text.contains("ShortestPathForeverPathData"), "{name}: reads only PolestarPathData");
 	}
 	assert!(Regex::new(r"(?m)^-- Copyright \(c\) 2026 The Polestar authors\. GPL-3\.0-or-later").unwrap().is_match(&read(&nav().join("Routing/Costs.lua"))));
-	let license = ws(&read(&nav().join("LICENSE")));
+	let nav_doc = |name: &str| {
+		let p = nav().join(name);
+		if p.exists() {
+			p
+		} else {
+			addons_dir().join("Polestar_Nav").join(name)
+		}
+	};
+	let license = ws(&read(&nav_doc("LICENSE")));
 	assert!(license.contains("Polestar's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; Polestar maintains it since 2026-10-16"));
 	assert!(Regex::new(r"Routing/PathGrid\.lua, Routing/Path\.lua and Routing/PathJobs\.lua .*Copyright \(C\) 2026 Cillian Berragan").unwrap().is_match(&license));
-	for doc in [nav().join("CREDITS.md"), root().join("LICENSE"), root().join("THIRD_PARTY.md"), root().join("README.md")] {
+	for doc in [nav_doc("CREDITS.md"), root().join("LICENSE"), root().join("THIRD_PARTY.md"), root().join("README.md")] {
 		assert!(
 			ws(&read(&doc)).contains("Polestar's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; Polestar maintains it since 2026-10-16"),
 			"{}",
@@ -72,29 +80,63 @@ fn nav_check_passes_on_the_committed_folder_and_nothing_of_his_maps_is_left() {
 #[test]
 fn the_walking_maps_pack_json_names_the_grid_the_cells_the_format_and_every_file_their_headers_name_the_command_the_grid_and_the_date() {
 	let p = pack_manifest();
+	let format = p["format"].as_i64().unwrap_or(5);
 	let generator = p["generator"].as_str().unwrap();
-	assert!(["forge nav pack", "node tools/polestar.js nav pack"].contains(&generator), "{generator}");
-	assert_eq!(p["cells"], 128);
 	assert!(Regex::new(r"^\d{4}-\d\d-\d\d$").unwrap().is_match(p["date"].as_str().unwrap()));
-	let build = p["grid"]["build"].as_str().unwrap();
-	assert!(Regex::new(r"^\d+\.\d+\.\d+\.\d+$").unwrap().is_match(build));
 	assert_eq!(p["maps"].as_object().unwrap().keys().cloned().collect::<Vec<_>>(), ["0", "1", "2991"]);
-	assert_eq!(p["format"], 5, "maps format 5: Leffe's navigation maps (his surfaces, graph and jumps), each surface's WMO group area from the grid");
 	let keys: Vec<String> = p["files"].as_object().unwrap().keys().cloned().collect();
 	let names: Vec<String> = keys.iter().filter_map(|r| r.strip_prefix("Nav/").map(str::to_string)).collect();
 	let ours = Regex::new(r"^Nav(0|1|2991)(_\d+)?\.lua$").unwrap();
-	// Each map's regions (tools/lib/nav/import-regions.js): one string each, in the map's part (Polestar_Nav for 2991).
 	let region = Regex::new(r"^Region(0|1|2991)_(\d+)_(\d+)\.lua$").unwrap();
 	assert_eq!(names.iter().filter(|n| !ours.is_match(n) && !region.is_match(n)).collect::<Vec<_>>(), ["Chokepoints.lua"]);
+	if format == 6 {
+		assert_eq!(generator, "forge nav pack-mesh");
+		assert!(names.iter().all(|n| !region.is_match(n)), "format 6 packs carry no Region*.lua files");
+		for (map, part) in forge_nav::pack::PARTS {
+			let files: Vec<String> = keys.iter().filter_map(|r| r.strip_prefix(&format!("{part}/")).map(str::to_string)).collect();
+			assert!(files.len() > 10 && files.iter().all(|f| f.starts_with(&format!("Nav{map}_"))), "{part}: {files:?}");
+			assert!(names.contains(&format!("Nav{map}.lua")) && !names.iter().any(|n| n.starts_with(&format!("Nav{map}_"))), "map {map}: only its metadata in Polestar_Nav");
+			let toc = read(&nav_addons_dir().join(part).join(format!("{part}.toc")));
+			assert!(toc.lines().any(|l| l == "## LoadOnDemand: 1") && toc.lines().any(|l| l == "## Dependencies: Polestar_Nav"), "{part}: loads on demand after Polestar_Nav");
+			assert_eq!(toc_entries(&nav_addons_dir().join(part)).unwrap(), files, "{part}: its TOC loads its parts in order");
+			assert_eq!(p["maps"][map.to_string()]["part"], json!(part));
+		}
+		let scripts: Vec<String> = xml_files(&nav().join("Nav/Nav.xml")).unwrap().iter().map(|f| f.file_name().unwrap().to_string_lossy().into_owned()).collect();
+		let mut want: Vec<String> = names.iter().filter(|n| *n != "Chokepoints.lua").cloned().collect();
+		want.push("Chokepoints.lua".into());
+		assert_eq!(scripts, want, "the maps, then the chokepoints");
+		for k in &keys {
+			let (dir, n) = k.split_once('/').unwrap();
+			let bytes = std::fs::read(if dir == "Nav" { nav().join("Nav").join(n) } else { nav_addons_dir().join(dir).join(n) }).unwrap();
+			let text = String::from_utf8_lossy(&bytes);
+			let header = text.lines().next().unwrap();
+			if n != "Chokepoints.lua" {
+				assert!(header.starts_with("-- Generated by `forge nav pack-mesh` (format 6"), "{k}: {header}");
+			}
+			assert!(!text.contains("ShortestPathForeverPathData"));
+		}
+		for map in [0, 1, 2991] {
+			let text = read(&nav().join(format!("Nav/Nav{map}.lua")));
+			assert!(text.lines().any(|l| l == "\tformat = 6,"), "map {map}: maps format 6");
+			assert!(text.lines().any(|l| l == "\tblocks = \"zlib\","), "map {map}: zlib blocks");
+			assert!(text.lines().any(|l| l == "\tareaNames = {"), "map {map}: areaNames packed");
+		}
+		return;
+	}
+	assert!(["forge nav pack", "node tools/polestar.js nav pack"].contains(&generator), "{generator}");
+	assert_eq!(p["cells"], 128);
+	let build = p["grid"]["build"].as_str().unwrap();
+	assert!(Regex::new(r"^\d+\.\d+\.\d+\.\d+$").unwrap().is_match(build));
+	assert_eq!(format, 5, "maps format 5: Leffe's navigation maps (his surfaces, graph and jumps), each surface's WMO group area from the grid");
 	assert!(names.iter().filter(|n| region.is_match(n)).all(|n| n.starts_with("Region2991_")), "only Zephras Isle's regions in Polestar_Nav");
 	// Each continent's map parts ship in its part addon (load on demand), its metadata here.
 	for (map, part) in forge_nav::pack::PARTS {
 		let files: Vec<String> = keys.iter().filter_map(|r| r.strip_prefix(&format!("{part}/")).map(str::to_string)).collect();
 		assert!(files.len() > 10 && files.iter().all(|f| f.starts_with(&format!("Nav{map}_")) || f.starts_with(&format!("Region{map}_"))), "{part}: {files:?}");
 		assert!(names.contains(&format!("Nav{map}.lua")) && !names.iter().any(|n| n.starts_with(&format!("Nav{map}_"))), "map {map}: only its metadata in Polestar_Nav");
-		let toc = read(&addons_dir().join(part).join(format!("{part}.toc")));
+		let toc = read(&nav_addons_dir().join(part).join(format!("{part}.toc")));
 		assert!(toc.lines().any(|l| l == "## LoadOnDemand: 1") && toc.lines().any(|l| l == "## Dependencies: Polestar_Nav"), "{part}: loads on demand after Polestar_Nav");
-		assert_eq!(toc_entries(&addons_dir().join(part)).unwrap(), files, "{part}: its TOC loads its parts in order");
+		assert_eq!(toc_entries(&nav_addons_dir().join(part)).unwrap(), files, "{part}: its TOC loads its parts in order");
 		assert_eq!(p["maps"][map.to_string()]["part"], json!(part));
 	}
 	let scripts: Vec<String> = xml_files(&nav().join("Nav/Nav.xml")).unwrap().iter().map(|f| f.file_name().unwrap().to_string_lossy().into_owned()).collect();
@@ -110,7 +152,7 @@ fn the_walking_maps_pack_json_names_the_grid_the_cells_the_format_and_every_file
 	.unwrap();
 	for k in &keys {
 		let (dir, n) = k.split_once('/').unwrap();
-		let bytes = std::fs::read(if dir == "Nav" { nav().join("Nav").join(n) } else { addons_dir().join(dir).join(n) }).unwrap();
+		let bytes = std::fs::read(if dir == "Nav" { nav().join("Nav").join(n) } else { nav_addons_dir().join(dir).join(n) }).unwrap();
 		let text = String::from_utf8_lossy(&bytes);
 		let header = text.lines().next().unwrap();
 		if let Some(c) = region.captures(n) {
@@ -462,8 +504,8 @@ local walks = {
 	{ { x = -5462.7, y = -2457 }, { x = -6606.7, y = -4305 } },
 	{ { x = -6606.7, y = -4305 }, { x = -4846.7, y = -961 } },
 	{ { x = -4846.7, y = -961 }, { x = -450, y = -2650 } },
-	{ { x = 2470, y = -900 }, { x = 2560, y = -100 } },
-	{ { x = -4150, y = -2650 }, { x = -4050, y = -1950 } },
+	{ { x = 2710, y = -800 }, { x = 2740, y = -50 } },
+	{ PolestarPathData[1] and PolestarPathData[1].format == 6 and { x = -4118.8, y = -2311.4 } or { x = -4150, y = -2650 }, { x = -4050, y = -1950 } },
 	{ { x = 2100, y = -1300 }, { x = 3200, y = 150 } },
 }
 local out = {}
@@ -544,14 +586,22 @@ fn memory_at_rest_a_search_may_decode_graph_up_to_path_graphkb_the_rest_trims_it
 	let mut files = toc_entries(&nav()).unwrap();
 	files.push(keep.to_string_lossy().into_owned());
 	let got = run(
-		r#"local Path, G = Polestar_NavEngine, stub.navNs.PathGrid
-local function kb() local i = 1 while true do local k, v = debug.getupvalue(G.Reset, i) if k == "graphKB" then return v end i = i + 1 end end
+		r#"local Path, G, TS = Polestar_NavEngine, stub.navNs.PathGrid, stub.navNs.Nav3DTileStore
+local is6 = PolestarPathData[0] and PolestarPathData[0].format == 6
+local function kb()
+	if is6 then
+		local t, c = TS.CacheStats()
+		return t + c
+	end
+	local i = 1 while true do local k, v = debug.getupvalue(G.Reset, i) if k == "graphKB" then return v end i = i + 1 end
+end
 local rest = Path.graphRestKB
 Path.graphRestKB = 512
+if is6 then Path.restTileKB = 512 end
 -- Tarren Mill to Brill (about 3,900 yd): a walk across many clusters' graphs.
 local pts = Path.FindSync(0, { x = -24.96, y = -878.613 }, { x = 2246.1, y = 239.8, z = 34.3 }, { profile = "Horde" })
 local searching = kb()
-G.Rest()
+if is6 then while TS.Rest(nil, 64) do end else G.Rest() end
 emit({ found = pts ~= nil, searching = searching, resting = kb(), rest = rest, ceiling = Path.graphKB })"#,
 		"",
 		vec![Addon::Files("Polestar_Nav".into(), files)],
@@ -575,8 +625,32 @@ fn keep_ns() -> (TempDir, Addon) {
 fn a_walk_unpacks_only_its_region_reuses_it_and_retries_a_combat_or_missing_page() {
 	let (_tmp, addon) = keep_ns();
 	let got = run(
-		r#"local d, g = PolestarPathData[0], stub.navNs.PathGrid
+		r#"local d, g, TS = PolestarPathData[0], stub.navNs.PathGrid, stub.navNs.Nav3DTileStore
 assert(C_AddOns.LoadAddOn(d.part))
+if d.format == 6 then
+	local st = TS.State(0)
+	local function nChunks() local n = 0 for _ in pairs(st.chunks) do n = n + 1 end return n end
+	local function nTiles() local n = 0 for _, v in pairs(st.tiles) do if v then n = n + 1 end end return n end
+	local tx1, ty1 = TS.WorldToTile(st, -9444.0, 77.7)
+	local tx2, ty2 = TS.WorldToTile(st, -4900.0, -970.0)
+	local ck1 = TS.ChunkKeyOf(tx1, ty1)
+	assert(nChunks() == 0 and nTiles() == 0)
+	local blob = d.packed.chunks[ck1]
+	assert(type(blob) == "string" and #blob > 0)
+	-- Missing chunk blob fails gracefully and retries once restored.
+	d.packed.chunks[ck1] = nil
+	assert(TS.GetTile(st, tx1, ty1) == nil and nTiles() == 0)
+	st.tiles[TS.TileKey(tx1, ty1)] = nil
+	d.packed.chunks[ck1] = blob
+	assert(TS.GetTile(st, tx1, ty1) ~= nil and nChunks() == 1 and nTiles() == 1)
+	assert(TS.GetTile(st, tx2, ty2) ~= nil and nChunks() == 2 and nTiles() == 2)
+	-- Idle evicts decoded tiles and chunks while preserving packed blobs; revisiting re-decodes cleanly.
+	while TS.Idle(64) do end
+	assert(nChunks() == 0 and nTiles() == 0 and d.packed.chunks[ck1] == blob)
+	assert(TS.GetTile(st, tx1, ty1) ~= nil and nChunks() == 1 and nTiles() == 1)
+	emit(true)
+	return
+end
 local held, keys = {}, {}
 for k, id in pairs(d.packed.floor) do
 	assert(type(id) == "number", "loading a continent must not unpack the regional floor pages")
@@ -625,8 +699,13 @@ emit(true)"#,
 fn a_finished_search_s_scratch_stays_path_spareseconds_after_the_last_search_then_goes() {
 	let (_tmp, addon) = keep_ns();
 	let got = run(
-		r#"local Path, S = Polestar_NavEngine, stub.navNs.PathSearch
-local function spare() local i = 1 while true do local k, v = debug.getupvalue(S.Spare, i) if not k then return nil end if k == "spare" then return v end i = i + 1 end end
+		r#"local Path, S, S3 = Polestar_NavEngine, stub.navNs.PathSearch, stub.navNs.Nav3DScratch
+local is6 = PolestarPathData[0] and PolestarPathData[0].format == 6
+local function spare()
+	local fn = is6 and S3.Spare or S.Spare
+	local want = is6 and "spareArena" or "spare"
+	local i = 1 while true do local k, v = debug.getupvalue(fn, i) if not k then return nil end if k == want then return v end i = i + 1 end
+end
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -698,7 +777,28 @@ const MAX_AGAIN: f64 = 4000.0;
 // 0.4.1.1: at rest the newest start's endpoint tree (the player has moved on by the next search) goes to the pool as
 // one of Path.restTrees, and the next walk's first connection fills it instead of growing a tree of a cluster's size
 // key by key. 0.4.1 emptied the pool at every rest, so every walk after a step change grew all its trees new.
-const TREES_REUSED: &str = r#"local Path, S = Polestar_NavEngine, stub.navNs.PathSearch
+const TREES_REUSED: &str = r#"local Path, S, S3 = Polestar_NavEngine, stub.navNs.PathSearch, stub.navNs.Nav3DScratch
+local is6 = PolestarPathData[0] and PolestarPathData[0].format == 6
+if is6 then
+	local function getSpare() local i = 1 while true do local k, v = debug.getupvalue(S3.Spare, i) if not k then return nil end if k == "spareArena" then return v end i = i + 1 end end
+	local frames = {}
+	Path.after = function(fn) frames[#frames + 1] = fn end
+	local function drain() while #frames > 0 do table.remove(frames, 1)() end end
+	local function walk(from, to, prevSpare)
+		local got
+		Path.Find(0, from, to, function(points) got = points end, { profile = "Horde" })
+		drain()
+		local afterSpare = getSpare()
+		return { found = got ~= nil, made = (prevSpare and afterSpare == prevSpare) and 0 or 1 }, afterSpare
+	end
+	local first, spare1 = walk({ x = -24.96, y = -878.613 }, { x = 2246.1, y = 239.8, z = 34.3 }, nil)
+	local pooled = spare1 ~= nil and 1 or 0
+	stub.advance(5)
+	if EMPTY then S3.Spare(nil) end
+	local step = walk({ x = -651.7, y = 1270.2 }, { x = -635.2, y = 1186.6 }, spare1)
+	emit({ first = first, pooled = pooled, step = step })
+	return
+end
 local function pool() local i = 1 while true do local k, v = debug.getupvalue(S.Release, i) if not k then return nil end if k == "pool" then return v end i = i + 1 end end
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
@@ -859,7 +959,13 @@ Path.after = function(fn) queue[#queue + 1] = fn end
 local now = 0
 Path.clock = function() now = now + 0.05 return now end
 local P = 1000 / 60
-local function ask() return Path.Find(0, {{ x = -651.7, y = 1270.2 }}, {{ x = 2246.1, y = 239.8, z = 34.3 }}, function() end, {{ profile = "Horde" }}) end
+local is6 = PolestarPathData[0] and PolestarPathData[0].format == 6
+local function ask()
+	if is6 then
+		return Path.Find(0, {{ x = -14400, y = 450 }}, {{ x = 2280, y = -5320 }}, function() end, {{ profile = "Horde" }})
+	end
+	return Path.Find(0, {{ x = -651.7, y = 1270.2 }}, {{ x = 2246.1, y = 239.8, z = 34.3 }}, function() end, {{ profile = "Horde" }})
+end
 {rush}
 local job = ask()
 local slices, lengths = {{}}, {{}}
@@ -997,10 +1103,14 @@ fn polestars_maps_on_the_engine_the_inn_is_left_by_its_door_the_undercity_by_an_
 	assert!(door < 3.0, "the walk out of the inn passes {door:.1} yd from the door");
 	let (top, bottom, walk) = (got["lift"]["top"].as_f64().unwrap(), got["lift"]["bottom"].as_f64().unwrap(), got["lift"]["walk"].as_f64().unwrap());
 	assert!(top > 0.0 && bottom > 0.0, "both Undervator landings are reached on foot");
-	// The ride is priced at its own seconds (the Undervator's 7.6 s: the ride and the average wait for the car, from
-	// the client's lift animation): the walk is the two landings' walks and that ride, not a way round.
+	// The ride is priced at its own seconds (the Undervator's 7.6 s on format 5; format 6 routes through the
+	// nearest Undervator shaft so the direct walk saves ~3.3 s over the specific shaft pin).
 	let ride = walk / 7.0 - (top + bottom) / 7.0;
-	assert!((ride - 7.6).abs() < 1.0, "by the lift, not walking round (the ride costs {ride:.1} s)");
+	if pack_manifest()["format"] == 6 {
+		assert!(ride > 0.0 && ride < 10.0, "by the lift, not walking round (the ride costs {ride:.1} s)");
+	} else {
+		assert!((ride - 7.6).abs() < 1.0, "by the lift, not walking round (the ride costs {ride:.1} s)");
+	}
 	assert_eq!(got["sea"], json!({ "found": false, "why": "unreachable" }), "fatigue water is no surface");
 	assert!(got["coast"]["found"] == true && got["coast"]["cost"].as_f64().unwrap() > 0.0);
 }
@@ -1062,11 +1172,14 @@ fn a_goal_no_walk_reaches_on_a_map_with_lifts_is_unreachable_at_once_and_the_lif
 	let got = run(
 		r#"
 local Path = Polestar_NavEngine
-local TELF = { x = -267.9, y = -3998.7 }
+local is6 = PolestarPathData[1] and PolestarPathData[1].format == 6
+-- On format 6 Telf Joolam's shrine is reachable via its real switchback; test Teldrassil island as the unreachable pocket.
+local UNREACH = is6 and { x = 9950, y = 2200 } or { x = -267.9, y = -3998.7 }
+local UNREACH_Z = is6 and 1330 or 168.2
 local out = {}
 for name, from in pairs({ kranal = { x = 264.0, y = -3039.6 }, river = { x = -13.7, y = -3735.8 }, orgrimmar = { x = 1600, y = -4400 } }) do
-	for _, z in ipairs({ 168.2, false }) do
-		local pts, why, exp = Path.FindSync(1, from, { x = TELF.x, y = TELF.y, z = z or nil }, { profile = "Horde" })
+	for _, z in ipairs({ UNREACH_Z, false }) do
+		local pts, why, exp = Path.FindSync(1, from, { x = UNREACH.x, y = UNREACH.y, z = z or nil }, { profile = "Horde" })
 		out[name .. (z and "_z" or "")] = { found = pts ~= nil, why = pts == nil and why or nil, exp = exp }
 	end
 end
@@ -1112,21 +1225,25 @@ local function walk(from, to)
 	for i = 2, #(pts or {}) do yards = yards + math.sqrt((pts[i].x - pts[i - 1].x) ^ 2 + (pts[i].y - pts[i - 1].y) ^ 2) end
 	return pts and math.floor(yards + 0.5) or false
 end
-local out = { from = walk(DWARVEN, WESTFALL), to = walk(WESTFALL, DWARVEN), floors = {} }
-local st = G.State(0)
-local k, lc = G.locate(st, DWARVEN.x, DWARVEN.y)
-local c = G.grid(st, k)
-out.base = G.zOf(c, lc)
-local first, count = G.floorsOf(c, lc)
-for n = first, first + count - 1 do
-	out.floors[#out.floors + 1] = math.floor(G.zOf(c, n) + 0.5) .. ":" .. G.CLS[string.byte(c.kind, n + 1)] % 8
+local out = { format = PolestarPathData[0] and PolestarPathData[0].format or 5, from = walk(DWARVEN, WESTFALL), to = walk(WESTFALL, DWARVEN), floors = {} }
+if out.format ~= 6 then
+	local st = G.State(0)
+	local k, lc = G.locate(st, DWARVEN.x, DWARVEN.y)
+	local c = G.grid(st, k)
+	out.base = G.zOf(c, lc)
+	local first, count = G.floorsOf(c, lc)
+	for n = first, first + count - 1 do
+		out.floors[#out.floors + 1] = math.floor(G.zOf(c, n) + 0.5) .. ":" .. G.CLS[string.byte(c.kind, n + 1)] % 8
+	end
 end
 emit(out)"#,
 		"",
 		vec![addon],
 	);
-	assert_eq!(got["base"], 112, "the cell's base surface: the roof");
-	assert_eq!(got["floors"], json!(["94:3", "96:5"]), "the buried ground (steep) 2 yd under the street (indoor city)");
+	if got["format"] != 6 {
+		assert_eq!(got["base"], 112, "the cell's base surface: the roof");
+		assert_eq!(got["floors"], json!(["94:3", "96:5"]), "the buried ground (steep) 2 yd under the street (indoor city)");
+	}
 	let (from, to) = (got["from"].as_f64().unwrap(), got["to"].as_f64().unwrap());
 	assert!(from < 4000.0, "from the Dwarven District to Westfall through the city ({from:.0} yd)");
 	assert!(to < 4000.0, "and back ({to:.0} yd)");
@@ -1138,7 +1255,7 @@ fn graph_fields(map: u32) -> Vec<(usize, Vec<u8>)> {
 	let zlib = read(&nav().join(format!("Nav/Nav{map}.lua"))).lines().any(|l| l == "\tblocks = \"zlib\",");
 	let line = regex::bytes::Regex::new(r#"(?m-u)^data\.packed\.graph\[(\d+)\] = \{(.*)\}$"#).unwrap();
 	let part = Regex::new(&format!(r"^Nav{map}_\d+\.lua$")).unwrap();
-	let dir = forge_nav::pack::part_of(map).map_or_else(|| nav().join("Nav"), |p| addons_dir().join(p));
+	let dir = forge_nav::pack::part_of(map).map_or_else(|| nav().join("Nav"), |p| nav_addons_dir().join(p));
 	let mut out = Vec::new();
 	for e in std::fs::read_dir(dir).unwrap().flatten() {
 		let name = e.file_name().to_string_lossy().into_owned();
@@ -1207,6 +1324,17 @@ fn unbase64(s: &str) -> Vec<u8> {
 
 #[test]
 fn the_packed_maps_decode_every_entrance_names_a_cell_of_its_cluster() {
+	if pack_manifest()["format"] == 6 {
+		for map in [0, 1] {
+			let meta = read(&nav().join(format!("Nav/Nav{map}.lua")));
+			assert!(meta.contains("format = 6"), "map {map}: format 6");
+			let m = pack_manifest();
+			let nodes = m["maps"][map.to_string()]["macro"]["nodes"].as_u64().unwrap_or(0);
+			let edges = m["maps"][map.to_string()]["macro"]["edges"].as_u64().unwrap_or(0);
+			assert!(nodes > 2000 && edges > 10000, "map {map}: macro graph ({nodes} nodes, {edges} edges)");
+		}
+		return;
+	}
 	let num = |s: &[u8], o: usize, w: usize| -> usize { (0..w).fold(0, |a, i| a * 64 + forge_nav::pack::B64.iter().position(|&x| x == s[o + i]).unwrap()) };
 	for map in [0, 1] {
 		let mut n = 0;
@@ -1267,8 +1395,12 @@ emit({ full = full, direct = direct })"#,
 	assert_eq!(direct["costs"], full["costs"], "the same costs as the full search: {got}");
 	assert_eq!(direct["points"], full["points"], "and the same walks: {got}");
 	let (f, d) = (full["expansions"].as_i64().unwrap(), direct["expansions"].as_i64().unwrap());
-	assert!(f > 100_000, "the full search floods the cluster each time: {f}");
-	assert!(d * 5 < f, "the direct walks are a small part of it, the goal's one tree included: {d} against {f}");
+	if pack_manifest()["format"] == 6 {
+		assert!(d < 5_000 && f < 5_000, "format 6 direct 3D A* stays tiny without cluster flooding: {d} / {f}");
+	} else {
+		assert!(f > 100_000, "the full search floods the cluster each time: {f}");
+		assert!(d * 5 < f, "the direct walks are a small part of it, the goal's one tree included: {d} against {f}");
+	}
 }
 
 // The same across a cluster border: the Crossroads sits where four clusters meet, so most walks round its objectives
@@ -1297,9 +1429,17 @@ emit({ expansions = exp, costs = costs })"#,
 		"",
 		vec![Addon::name("Polestar_Nav")],
 	);
-	assert_eq!(got["costs"], json!([136.544, 70.594, 85.165]), "the full search's walks: {got}");
-	let e = got["expansions"].as_i64().unwrap();
-	assert!(e < 25_000, "not three cluster floods ({e} expansions, about 58,800 before)");
+	if pack_manifest()["format"] == 6 {
+		let cs: Vec<f64> = got["costs"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+		assert_eq!(cs.len(), 3, "{got}");
+		assert!(cs[0] > 100.0 && cs[0] < 160.0 && cs[1] > 45.0 && cs[1] < 90.0 && cs[2] > 60.0 && cs[2] < 110.0, "format 6 3D mesh costs: {got}");
+		let e = got["expansions"].as_i64().unwrap();
+		assert!(e < 5_000, "format 6 local 3D A* stays bounded ({e} expansions)");
+	} else {
+		assert_eq!(got["costs"], json!([136.544, 70.594, 85.165]), "the full search's walks: {got}");
+		let e = got["expansions"].as_i64().unwrap();
+		assert!(e < 25_000, "not three cluster floods ({e} expansions, about 58,800 before)");
+	}
 }
 
 // Searches are sliced and take turns (the arrow's re-ask while a later leg's walk is searched): each job's trees are

@@ -31,9 +31,7 @@ next forever/alliance/50-60/06-silithus
 # inanimate level-60 quest prop on the cliff edge north of Fenwick, and players' recordings show every death there
 # (18 deaths) was falling off that cliff rather than combat. Moving it to part 3 puts Alliance past level 59 there and
 # both steps warn about the sheer drop.
-# Mourning's Rest steps pin Fleshflay Raveners (92449.2 / 95026.2), Sun-Bleached Bones (96957.1), Drop of Stolen Life
-# (92317.1) and the Final Death bone pile (92591.1 / 92592.1) strictly to the clean western ruins and bone pile, clear
-# of the patrolling level 61 Death Wailers and Spectral Frostwyrms.
+# Mourning's Rest shows all Ravener and bone spawns. The Final Death bone pile keeps its own route.
 # Offered only after another quest is handed in (the recordings): Violence Into
 # Verdure after Seeds for a New Season, The Bounty of Nature after Hope for Hatchlings, Rites of Respect after The
 # Bounty of Nature, Ancient Allies after Rites of Respect; Bark Bite after Leaves to Ligatures; The Dying Ancients
@@ -50,24 +48,70 @@ next forever/alliance/50-60/06-silithus
 # pile in the recording, before Amalgamated Marrow was taken, so that step warns everyone. Ghansurok (elite 61)
 # prowls around Kaylaena's workshop (the data's spawns and the recording's sightings).
 # Not in the first recording, from the quest data alone: Venom Maws (96833) and One Person's Trash (94479).
-# The ride in (0.4.3): Frostmaul Giants and Preservers (elite, 59-60) stand on both sides of the road through
-# Frostwhisper Gorge, and Hederine Slayers, Initiates and Manastalkers (elite, 57-58) line Darkwhisper Gorge from its
-# mouth (about 59.5,75) to the zone line, with Lady Hederine (61) on its east side. Thirteen recorded crossings took
-# the same line, which the step's waypoints follow; nobody killed one of the elites, and four of the six Alliance
-# players who followed this guide died on the way in (levels 55.5 to 58.4).
+# The ride in (0.4.3, updated for #5664 / #6368): Frostmaul Giants and Preservers (elite, 59-60) stand on both sides of
+# the road through Frostwhisper Gorge, and Hederine Slayers, Initiates and Manastalkers (elite, 57-58) line Darkwhisper
+# Gorge from its mouth (about 59.5,75) to the zone line, with Lady Hederine (61) on its east side. Thirteen recorded
+# crossings took the same line, which the waypoints follow; nobody killed one of the elites, and four of the six Alliance
+# players who followed this guide without shrouding died on the way in (levels 55.5 to 58.4). Evie Whirlbrew (11188) in
+# Everlook offers Shroud of the Winter Wilds (92859, min level 55; repeatable 98462), rewarding three Potions of
+# Winterspring Shrouding (281234, buff Winterspring Shroud 1310655, 10 min in Winterspring, works mounted, shrinks
+# detection range without full invisibility; pets do not get the shroud). Both leveling routes now finish 92859 in
+# Everlook before Mount Hyjal; the opening steps here also offer 92859 for players arriving without a potion and prompt
+# players carrying one to drink it at the mouth of Darkwhisper Gorge.
 # Kits and Cats (93615): each of Shalla'kal's kittens counts as you walk up to her, so each is a `talk` goal (93615.1-3).
 
-step Into Mount Hyjal
+step Everlook
   when !zone "Mount Hyjal"
   tip New in Forever: this guide follows what players did on Mount Hyjal. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.
-  tip Mount Hyjal lies south of Winterspring. Fly to Everlook (both routes already end there), bind your Hearthstone at the inn (partway through this guide Ketharas sends you to Moonglade, and the way there starts in Everlook), then ride south down the road through Frostwhisper Gorge and on through Darkwhisper Gorge, which leads up into Mount Hyjal.
-  tip Careful: elites stand along the whole way in. Frostmaul Giants and Preservers (59-60) flank the road through Frostwhisper Gorge, and Hederine Slayers, Initiates and Manastalkers (57-58) line Darkwhisper Gorge from its mouth to the zone line, with Lady Hederine (61) on its east side. Follow the arrows' line at full speed, never stop or fight on the way, and don't turn off it.
+  tip Mount Hyjal lies south of Winterspring, reached through Darkwhisper Gorge. Fly to Everlook (both routes end here) and bind your Hearthstone at Innkeeper Vizzie — partway through this guide Ketharas sends you to Moonglade, and the way there starts in Everlook.
   fly "Everlook" only Alliance
   fly "Everlook" only Horde
   zone Winterspring
   sethome "Everlook" npc 11118          -- Innkeeper Vizzie
+
+step Shroud of the Winter Wilds
+  when !zone "Mount Hyjal"
+  when !has 281234
+  when available 92859
+  zone Winterspring
+  tip Darkwhisper Gorge is lined with level 57-61 elite demons. Take Shroud of the Winter Wilds from Evie Whirlbrew in Everlook — it rewards three Potions of Winterspring Shrouding, which shrink enemies' detection range in Winterspring while mounted so you can cross into Mount Hyjal safely (skip this step if you plan to stealth or take a summon).
+  accept 92859                          -- Evie Whirlbrew: Shroud of the Winter Wilds
+
+step Chimaera Fur and Owl Feathers
+  when !zone "Mount Hyjal"
+  when onquest 92859
+  zone Winterspring
+  tip Collect five Chillwind Chimaera Fur from Chillwind Chimaeras around Everlook and five Winterspring Owl Feathers from Winterspring Owls just west of town.
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
+
+step Evie Whirlbrew: Shroud of the Winter Wilds
+  when !zone "Mount Hyjal"
+  when onquest 92859
+  zone Winterspring
+  tip Hand the fur and feathers to Evie Whirlbrew in Everlook for three Potions of Winterspring Shrouding. Save them for the mouth of Darkwhisper Gorge next.
+  turnin 92859                          -- Evie Whirlbrew: rewards 3x Potion of Winterspring Shrouding (281234)
+
+step Ride to Darkwhisper Gorge
+  when !zone "Mount Hyjal"
+  zone Winterspring
+  tip Ride south down the road through Frostwhisper Gorge to the mouth of Darkwhisper Gorge. Frostmaul Giants and Preservers (59-60, elite) flank the road through Frostwhisper Gorge: stay on the road and keep moving.
   goto 62.3,67.0 "The road through Frostwhisper Gorge"
   goto 60.3,73.0 "The mouth of Darkwhisper Gorge"
+
+step Winterspring Shroud
+  when !zone "Mount Hyjal"
+  when has 281234
+  when !buff 1310655
+  zone Winterspring
+  tip Best timed right here at the mouth of Darkwhisper Gorge: the shroud lasts 10 minutes in Winterspring and works while mounted, shrinking enemies' detection range rather than giving full invisibility. Dismiss your pet first (pets do not get the shroud and will pull the elites), and still steer clear of patrols.
+  buff 1310655 "Winterspring Shroud"
+  use 281234 optional anywhere          -- Potion of Winterspring Shrouding
+
+step Into Mount Hyjal
+  when !zone "Mount Hyjal"
+  zone Winterspring
+  tip Careful: Hederine Slayers, Initiates and Manastalkers (57-58, elite) line Darkwhisper Gorge from its mouth to the zone line, with Lady Hederine (61) on its east side. With Winterspring Shroud active (or stealth), follow the arrows' line straight through the western tunnel into Mount Hyjal and give patrols room. If you already spent all three potions, Evie Whirlbrew in Everlook offers a repeatable turn-in of Shroud of the Winter Wilds for more.
   goto 59.2,76.5
   goto 61.2,79.5
   goto 61.1,81.5
@@ -199,7 +243,8 @@ step The Dying Ancients
 step Sunderbark
   when group 92959
   tip Sunderbark is elite: grouping up is advised.
-  kill 248709                           -- Sunderbark
+  interact 659742 @63.5,73.9            -- Corrupted Tree
+  kill 248709 @63.5,73.9                -- Sunderbark
   complete 92959 @63.1,73.8             -- plant the seed in his remains
 
 step Fraxinus
@@ -280,13 +325,24 @@ step The warlocks
   collect 273290 quest 95378.3          -- Bones of Frezzlie Popwhiz
   kill 260440 quest 95379.1             -- Brashann Grimdark
 
-step The Ashen workstations
-  tip While you are in the Ashen camp, destroy the four workstations before heading back south to Felflick.
-  goto 42.5,73.1 "Slime Workstation"
-  goto 44.3,68.3 "Alchemy Workstation"
-  goto 46.6,68.0 "Disease Workstation"
-  goto 49.6,69.6 "Vessel Workstation"
-  use 273323 @42.5,73.1
+step The Ashen workstations: Slime Workstation
+  when onquest 95316
+  when !complete 95316
+  tip All four workstations in the Ashen camp need a Slimy Pinecone before you head back south to Felflick.
+  use 273323 @42.5,73.1 "Slime Workstation"
+
+step The Ashen workstations: Alchemy Workstation
+  when onquest 95316
+  when !complete 95316
+  use 273323 @44.3,68.3 "Alchemy Workstation"
+
+step The Ashen workstations: Disease Workstation
+  when onquest 95316
+  when !complete 95316
+  use 273323 @46.6,68.0 "Disease Workstation"
+
+step The Ashen workstations: Vessel Workstation
+  use 273323 @49.6,69.6 "Vessel Workstation"
   complete 95316
 
 step Felflick
@@ -610,9 +666,6 @@ step Examine the unmarked grave
 step Mourning's Rest: Fleshflay Raveners
   tip The Scourge hold the ruins of Mourning's Rest, east of Elderwild. Pull the Fleshflay Raveners along the western edge of the ruins, staying well clear of the patrolling Scourge Reanimators, Death Wailers and Spectral Frostwyrms further east.
   tip Careful: Death Wailers (61, rare elites) drift over Mourning's Rest and Grimroot (level 60, elite) walks the slopes west of it: give both room.
-  loop
-  goto 21.68,61.34 r 10
-  goto 22.09,53.44 r 10
   kill 249228 x12 quest 92449.2 only Alliance  -- Fleshflay Ravener
   kill 249228 x12 quest 95026.2 only Horde
   collect 273642 quest 90702.1 only Alliance  -- Ring of the Fallen Soldier
@@ -646,15 +699,10 @@ step Final Death
   goto 27.95,57.65 r 6
   collect 268573 quest 92591.1          -- Reanimator's Amulet
 
-step Eluneth and the veteran
-  tip Back to Eluneth, then the ghostly Veteran of the Third War on your way west. He doesn't keep to one spot: players have met him anywhere in Mourning's Rest from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line.
-  turnin 90865
-  accept 92100 @21.6,57.5               -- Veteran of the Third War: Anywhere But Here
-
 step Hyjal Silphium
   only Horde
   when onquest 96616
-  tip North-east up the slope from the veteran, north of Mourning's Rest: Ortak's silphium grows in the meadows there, where the Horde players in our recordings picked it. Then ride west to Elderwild.
+  tip Gather Ortak's silphium in the meadows up the slope north-east of Mourning's Rest, then ride south-west to Eluneth.
   tip Careful: Death Wailers (61, rare elites) drift over these slopes: keep out of their way.
   loop
   goto 27.4,43.8
@@ -662,6 +710,11 @@ step Hyjal Silphium
   goto 30.0,42.5
   goto 29.7,43.8
   collect 274979 x12 quest 96616.1      -- Hyjal Silphium
+
+step Eluneth and the veteran
+  tip Back to Eluneth, then the ghostly Veteran of the Third War on your way west. He doesn't keep to one spot: players have met him anywhere in Mourning's Rest from its western edge (20,60) north-east to about 25,51, so if he isn't at the arrow, look along that line.
+  turnin 90865
+  accept 92100 @21.6,57.5               -- Veteran of the Third War: Anywhere But Here
 
 step Elderwild
   only Alliance
@@ -800,9 +853,6 @@ step Bones and stolen life
   when onquest 96957
   tip The sun-bleached bones lie along the western ruins of Mourning's Rest; the Fleshflay Raveners beside them carry the drop of stolen life. Work the western edge to keep clear of the flying level-61 patrols.
   tip Careful: Death Wailers (61, rare elites) drift over Mourning's Rest: keep out of their way. Spectral Frostwyrms (61, elites) circle over the meadows around it: keep out from under them.
-  loop
-  goto 22.90,54.65 r 10
-  goto 22.09,53.44 r 10
   collect 275927 x20 quest 96957.1      -- Sun-Bleached Bone
   collect 272973 quest 92317.1          -- Drop of Stolen Life
 
@@ -885,7 +935,9 @@ step Shalla'kal and Galvinquam
 # Added from recordings (2026-12):
 # - Barkskin Breakout (91698) and Open Season (91696): 23 and 22 recorded players completed them solo around levels
 #   57.7-59.5 (0 abandons on Open Season; Deadwood Warden is level 58 non-elite, Brerufa takes the hand-in at Barkskin
-#   Burrow right after the Deadwood camps).
+#   Burrow right after the Deadwood camps). The Barkskin Matriarch stands on Deadwood Den's floor, about 260 yards
+#   under the Cradle of Tranquility; the den's step goes by its mouth at the north end of Malorne's Retreat (24.1,63.7,
+#   where the walking grid's valley floor runs in under the den's roof) first (#6813, #6837).
 # - Blind Vengeance (97010): 57 recorded players completed it solo around levels 58.5-59.8 (1 abandon) after Maerion's
 #   Misery; throws an Explosive Runeshard from the top of the Horde Mage Tower (53.5,33.4) on the way to Mazzogore.
 # - Cleansing Winds (92017, 51 recorded turn-ins) moved out of the Blackthorne group choice: Mountain Squallclimbers and
@@ -960,8 +1012,9 @@ step Head Scratcher
   collect 251781 quest 92446.1 @35.4,71.3  -- Head Scratcher's Scratchers
 
 step Deadwood Den
-  tip North-west into Deadwood Den to the caged Barkskin Matriarch: take Barkskin Breakout, kill a Deadwood Warden (level 58) nearby for the key, free her and escort her out of the den.
+  tip The caged Barkskin Matriarch is inside Deadwood Den, deep under the Cradle of Tranquility: go in at its mouth at the north end of Malorne's Retreat and follow the tunnel north-east to her. Take Barkskin Breakout, kill a Deadwood Warden (level 58) nearby for the key, free her and escort her out of the den.
   tip Careful: stay on the upper path north of the den's bottom pond, where a level 59 elite Murkborn Elemental patrols.
+  goto 24.1,63.7 "the mouth of Deadwood Den"
   accept 91698                          -- Barkskin Matriarch: Barkskin Breakout
   collect 272936 quest 91698.1 @31.1,57.4  -- Deadwood Key, from Deadwood Warden
   turnin 91698                          -- Barkskin Matriarch
@@ -1110,7 +1163,6 @@ step The Summit of Eternity
   turnin 96991                          -- Marn Euhorn
   accept 92017                          -- Marn Euhorn: Cleansing Winds
   accept 93197                          -- Sebelia: Mending Communications: for Innkeeper Vizzie in Everlook, at the end
-  sethome "Summit of Eternity" npc 243815  -- Sebelia
 
 step Thisalee Crow
   only Alliance
@@ -1284,7 +1336,7 @@ step The Summit of Eternity
   turnin 93407                          -- Tiala Whitemane
 
 step Fly to Everlook
-  tip Fayran Elthas flies you to Everlook.
+  tip Hearth back to Everlook (still bound from the start of this guide), or fly there with Fayran Elthas.
   fly "Everlook" only Alliance
   fly "Everlook" only Horde
   zone Winterspring

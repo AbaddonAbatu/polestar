@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "Мукс забирает {item:21938}, затем просит {item:21939}, который у вас уже есть, и выдает {item:22115}. Храните Проявитель до конца: только с ним видны {npc:16016} и {npc:16033}.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel
-	["{quest:84163} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84163} забирает {item:16723}: редкая добыча с существ в подземелье {area:2279} или аукцион, и {item:16724}: {npc:10808} в подземелье {area:2279} (около 13%) или аукцион.",
+	-- {quest:84163} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel
-	["{quest:84171} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84171} забирает {item:16723}: редкая добыча с существ в подземелье {area:2279} или аукцион, и {item:16724}: {npc:10808} в подземелье {area:2279} (около 13%) или аукцион.",
+	-- {quest:84171} Just Compensation · {item:16723} Lightforge Belt · {area:2279} Stratholme · {item:16724} Lightforge Gauntlets · {npc:10808} Timmy the Cruel · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -115,9 +117,11 @@ return {
 	["{npc:16031}, in the Baron's room"] = "{npc:16031} в комнате Барона",
 	["she gives you her locket"] = "она отдает вам свой медальон",
 
-	-- Step 21: Lhara
+	-- Step 21: Enchanted Leather
 	-- {quest:8947} Anthion's Strange Request · {item:12810} Enchanted Leather · {npc:14846} Lhara · {zone:1429} Elwynn Forest · {zone:1412} Mulgore
 	["{quest:8947} takes 20 {item:12810}. Enchanters make it and the auction house has it; {npc:14846} sells it at the Darkmoon Faire, which stands in {zone:1429} or {zone:1412} in turn: go to the one where it is now."] = "Для задания {quest:8947} нужно 20 {item:12810}. Его делают зачарователи, и он есть на аукционе; {npc:14846} продает его на ярмарке Новолуния, которая встает по очереди в зонах {zone:1429} и {zone:1412}: идите туда, где она сейчас.",
+	-- {item:12810} Enchanted Leather · {npc:14846} Lhara
+	["{item:12810} ({npc:14846}, Darkmoon Faire)"] = "",
 
 	-- Step 23: Anthion Harmon: Anthion's Strange Request
 	-- {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:14846} Lhara
@@ -267,4 +271,6 @@ return {
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} завершает {item:21986}: установите его на Арене Закона в месте {area:1584}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "Призрак {npc:16033} стоит на уступе перед порталом в {area:1583}, высоко внутри {area:254}: используйте там проявитель призраков. Для {quest:8961} нужны {item:21987} ({npc:9017} в месте {area:1584}), {item:21988} ({npc:9816} в Верхней части пика Черной горы), {item:21989} ({npc:15206} в зоне {zone:1451}) и {item:22014} от фракции {faction:529}.",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}: Лучшее напоследок",
+	-- ["{quest:84163} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84163} забирает {item:16723}: редкая добыча с существ в подземелье {area:2279} или аукцион, и {item:16724}: {npc:10808} в подземелье {area:2279} (около 13%) или аукцион.",
+	-- ["{quest:84171} takes your {item:16723}: a rare drop from the mobs of {area:2279}, or the auction house, and your {item:16724}: {npc:10808} in {area:2279} (about 13%), or the auction house."] = "{quest:84171} забирает {item:16723}: редкая добыча с существ в подземелье {area:2279} или аукцион, и {item:16724}: {npc:10808} в подземелье {area:2279} (около 13%) или аукцион.",
 }

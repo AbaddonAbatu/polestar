@@ -89,9 +89,9 @@ fn a_walk_is_breadcrumbs_spaced_evenly_along_it_the_spacing_carried_across_its_b
 	// 600 px of walk: dots at 0, 9, ..., 594.
 	assert_eq!(out.len(), (599.999 / SPACING).floor() as usize + 1);
 	assert!(out.iter().any(|s| f(&s["y"]) > 500.0 && f(&s["x"]) == 400.0), "dots run on round the bend");
-	// Each dot's quad: the dot's diameter over the texture's disc share (64 / 42).
-	assert!(near(f(&out[0]["len"]), DOT * 64.0 / 42.0) && near(f(&out[0]["width"]), DOT * 64.0 / 42.0));
-	assert!(near(f(&out[0]["under"]), (DOT + 2.0 * RIM) * 64.0 / 42.0));
+	// Each dot's quad matches its drawn diameter (disc-{16,32,64} fills its quad).
+	assert!(near(f(&out[0]["len"]), DOT) && near(f(&out[0]["width"]), DOT));
+	assert!(near(f(&out[0]["under"]), DOT + 2.0 * RIM));
 }
 
 #[test]
@@ -789,10 +789,12 @@ fn nav_qa_k8_a_chokepoint_stop_wears_its_glyph_a_hand_made_stop_no_choke_keeps_t
 			{ kind = "walk", from = pt(0, 0), to = pt(0, -100), choke = { kind = "bridge", name = "Lakeshire bridge" }, label = "Cross the bridge" },
 			{ kind = "walk", from = pt(0, -100), to = pt(0, -200), choke = { kind = "tunnel" }, label = "Through the tunnel" },
 			{ kind = "walk", from = pt(0, -200), to = pt(0, -300), label = "Walk to the cave mouth" },
-			{ kind = "walk", from = pt(0, -300), to = pt(0, -400), label = "To the goal" },
+			{ kind = "walk", from = pt(0, -300), to = pt(0, -400), choke = { kind = "mine", name = "Azurelode Mine" }, label = "Walk to Azurelode Mine" },
+			{ kind = "walk", from = pt(0, -400), to = pt(0, -500), choke = { kind = "crypt", name = "Agamand Family Crypt" }, label = "Walk to Agamand Family Crypt" },
+			{ kind = "walk", from = pt(0, -500), to = pt(0, -600), label = "To the goal" },
 		}
 		N.GetRoute = function() return legs, 1 end
-		target(0, -400)
+		target(0, -600)
 		N.layers.Update()
 		local out = {}
 		for i, p in ipairs(Pins.GetLayer("nav.route") or {}) do
@@ -803,11 +805,14 @@ fn nav_qa_k8_a_chokepoint_stop_wears_its_glyph_a_hand_made_stop_no_choke_keeps_t
 		emit(out)"#,
 	);
 	let out = arr(&out);
-	assert_eq!(out.len(), 3);
+	assert_eq!(out.len(), 5);
 	assert_eq!(out[0]["icon"], "map:bridge");
 	assert!(out[0]["tip"].as_array().is_some_and(|a| a.iter().any(|l| l == "Lakeshire bridge")), "the chokepoint is named in the tooltip");
 	assert_eq!(out[1]["icon"], "map:cave", "a tunnel wears the cave glyph; no name, no extra line");
 	assert_eq!(out[2]["icon"], "map:stop", "no choke: the stop glyph");
+	assert_eq!(out[3]["icon"], "map:cave");
+	assert_eq!(out[4]["icon"], "map:portal");
+	assert!(out[4]["tip"].as_array().is_some_and(|a| a.iter().any(|l| l == "Agamand Family Crypt")));
 }
 
 #[test]
@@ -1204,7 +1209,7 @@ const CHEVRON_SPACING: f64 = 90.0;
 const DASH: f64 = 7.0;
 const DASH_GAP: f64 = 5.0;
 const PLAYER_GAP: f64 = 9.0;
-const DOT_ART: f64 = 64.0 / 42.0;
+const DOT_ART: f64 = 1.0;
 
 fn pieces(v: &Value) -> Vec<&Value> {
 	arr(v).iter().filter(|s| truthy(&s["soft"])).collect()
@@ -1645,7 +1650,12 @@ fn the_dots_style_draws_as_0_3_5_did_on_the_world_map() {
 		end
 		emit({ mm = dump(mm), world = dump(w) })"#,
 	);
-	let same = |a: &Value, b: &Value| (0..6).all(|k| (f(&a[k]) - f(&b[k])).abs() < 1e-5) && a[6] == b[6];
+	let same = |a: &Value, b: &Value| {
+		let k = if b[6] == json!(true) { 42.0 / 64.0 } else { 1.0 };
+		let (mx, my) = ((f(&b[0]) + f(&b[2])) / 2.0, (f(&b[1]) + f(&b[3])) / 2.0);
+		let exp = [mx + (f(&b[0]) - mx) * k, my + (f(&b[1]) - my) * k, mx + (f(&b[2]) - mx) * k, my + (f(&b[3]) - my) * k, f(&b[4]) * k, f(&b[5]) * k];
+		(0..6).all(|i| (f(&a[i]) - exp[i]).abs() < 1e-5) && a[6] == b[6]
+	};
 	let world_old: Value = serde_json::from_str(DOTS_035_WORLD).unwrap();
 	let world = arr(&out["world"]);
 	assert_eq!(world.len(), arr(&world_old).len(), "the world map: as many strokes as 0.3.5");
@@ -2386,4 +2396,89 @@ fn minimap_route_lines_keep_drawing_at_alpha_zero_and_pause_only_when_minimap_is
 	assert!(f(&out["resumed"]["strokes"]) > 3.0 && out["resumed"]["lines"] == out["resumed"]["strokes"], "strokes stay painted on Show: {}", out["resumed"]);
 	assert!(f(&out["resumed"]["draws"]) >= 1.0, "route redrew immediately on Show: {}", out["resumed"]);
 	assert!(f(&out["afterResume"]["runs"]) > 0.0 && f(&out["afterResume"]["draws"]) > 0.0, "flowing animation resumes on Show: {}", out["afterResume"]);
+}
+
+// #6583: trail and route dots use pre-rendered disc-{16,32,64} textures sized to their physical pixel size via Theme.SharpMedia.
+#[test]
+fn route_and_trail_dots_choose_sharp_disc_textures_for_screen_pixel_density_6583() {
+	let addon = Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"]);
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		addons: vec![addon],
+		login: true,
+		script: format!(
+			r#"
+			{PAINTED_PRELUDE}
+			{LINE_GEOM}
+			local screenH = 1080
+			function GetPhysicalScreenSize() return screenH * 16 / 9, screenH end
+			Polestar.Set("nav.lineStyle", "dots")
+			Polestar.Set("ui.reduceMotion", true)
+			Polestar.Set("nav.travel", false)
+			Polestar.Set("nav.drawIn", false)
+			nav.viewRadius = 400
+			nav.place(0, 0)
+			target(60, -700)
+			Polestar.Fire("NAV_ROUTE_GEOMETRY")
+			nav.showWorldMap(9000)
+			stub.advance(0.2)
+			local function leaf(tex)
+				local s = tostring(tex or "")
+				return s:match("[^\\/]+$") or s
+			end
+			local function firstRouteTex(owner)
+				for i, line in ipairs(owner and owner.lines or {{}}) do
+					if line:IsShown() and owner.dots[i] then
+						return {{ line = leaf(line:GetTexture()), outline = leaf(owner.outlines[i]:GetTexture()) }}
+					end
+				end
+			end
+			local function routeState()
+				return {{ world = firstRouteTex(R.GetWorldFrame()), minimap = firstRouteTex(R.GetMinimapFrame()) }}
+			end
+			local r = {{}}
+			r.route1080 = routeState()
+			screenH = 3240
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.route3240 = routeState()
+			screenH = 6480
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.route6480 = routeState()
+			screenH = 1080
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			Polestar.Set("nav.routeLines", false)
+			Polestar.Set("nav.trailDotSize", 2)
+			Pins.SetTrail({{ {{ live = true, {{ c = 0, wx = 0, wy = 20 }}, {{ c = 0, wx = 0, wy = 220 }} }} }})
+			nav.place(0, 0)
+			stub.advance(0.2)
+			local function trailState()
+				local wf, mf = Pins.GetTrailFrames("world"), Pins.GetTrailFrames("minimap")
+				return {{
+					world = wf[1] and leaf(wf[1]:GetTexture()),
+					minimap = mf[1] and leaf(mf[1]:GetTexture()),
+				}}
+			end
+			r.trail1080 = trailState()
+			screenH = 3240
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.trail3240 = trailState()
+			screenH = 6480
+			stub.fire("DISPLAY_SIZE_CHANGED")
+			stub.advance(0.1)
+			r.trail6480 = trailState()
+			emit(r)"#
+		),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out["route1080"], json!({ "world": { "line": "disc-16", "outline": "disc-16" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	// Minimap dots default to minimapDotsSize = 0.8 (4.8 UI units vs 6 on world), crossing 16 px later than world.
+	assert_eq!(out["route3240"], json!({ "world": { "line": "disc-32", "outline": "disc-32" }, "minimap": { "line": "disc-16", "outline": "disc-16" } }));
+	assert_eq!(out["route6480"], json!({ "world": { "line": "disc-64", "outline": "disc-64" }, "minimap": { "line": "disc-32", "outline": "disc-32" } }));
+	assert_eq!(out["trail1080"], json!({ "world": "disc-16", "minimap": "disc-16" }));
+	assert_eq!(out["trail3240"], json!({ "world": "disc-32", "minimap": "disc-32" }));
+	assert_eq!(out["trail6480"], json!({ "world": "disc-64", "minimap": "disc-64" }));
 }

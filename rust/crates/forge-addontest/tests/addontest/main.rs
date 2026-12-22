@@ -217,6 +217,8 @@ mod engine_tabs;
 mod engine_talk;
 #[path = "engine-training.rs"]
 mod engine_training;
+#[path = "engine-training-out-of-town.rs"]
+mod engine_training_out_of_town;
 #[path = "engine-travel-steps.rs"]
 mod engine_travel_steps;
 #[path = "engine-unavailable.rs"]
@@ -366,6 +368,8 @@ mod nav_maps;
 mod nav_measure_pocket;
 #[path = "nav-memory.rs"]
 mod nav_memory;
+#[path = "nav-mesh3d.rs"]
+mod nav_mesh3d;
 #[path = "nav-pack.rs"]
 mod nav_pack;
 #[path = "nav-pins.rs"]

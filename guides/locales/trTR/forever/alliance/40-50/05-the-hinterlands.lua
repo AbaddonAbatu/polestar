@@ -31,7 +31,7 @@ return {
 	["Witherbark villages: Troll Tribal Necklaces"] = "",
 	-- {area:352} Zun'watha · {npc:270772} Witch Doctor Ti'ik · {area:355} Altar of Zul
 	-- plural, as words: Troll Tribal Necklaces = {item:9259} Troll Tribal Necklace
-	["Finish five Troll Tribal Necklaces from the outer Witherbark trolls around {area:352} along this loop (well clear of {npc:270772} to the south and the elite {area:355} to the east)."] = "",
+	["Finish gathering Troll Tribal Necklaces from Witherbark trolls around {area:352}.\nCareful: watch for {npc:270772} to the south and the elites at the {area:355} to the east."] = "",
 
 	-- Step 6: Aerie Peak
 	-- {area:348} Aerie Peak · {quest:2989} The Altar of Zul
@@ -141,27 +141,23 @@ return {
 	-- {npc:2486} Fin Fizracket
 	["{npc:2486}, beside the inn"] = "{npc:2486}, hanın yanında",
 
-	-- Step 24: Krazek
-	-- {npc:773} Krazek · {object:56910} Salty Sailor Tavern · {npc:4452} Kravel Koalbeard · {area:2240} Mirage Raceway · {zone:1446} Tanaris
-	["{npc:773} stands upstairs in the {object:56910}: his note goes to {npc:4452} at the {area:2240} on the Un'Goro guide's {zone:1446} landing."] = "",
-
-	-- Step 25: Caravaneer Ruzzgot
+	-- Step 24: Caravaneer Ruzzgot
 	-- {npc:3945} Caravaneer Ruzzgot · {quest:95295} I Know a Guy · {zone:2548} Riverglades
 	["{npc:3945}: {quest:95295}, from Friz in {zone:2548}"] = "",
 
-	-- Step 26: Caravaneer Ruzzgot
+	-- Step 25: Caravaneer Ruzzgot
 	-- {quest:95322} Get the Goods · {area:35} Booty Bay
 	["{quest:95322}: Bloodsail Trunk just outside {area:35}"] = "",
 
-	-- Step 27: Oglethorpe Obnoticus
+	-- Step 26: Oglethorpe Obnoticus
 	-- {zone:1444} Feralas · {npc:7406} Oglethorpe Obnoticus · {area:35} Booty Bay
 	["Only if you escorted the {zone:1444} robot: its reward waits with {npc:7406} here in {area:35}."] = "Yalnızca {zone:1444} robotuna eskortluk ettiysen: ödülünü burada, {area:35}'de {npc:7406} verir.",
 
-	-- Step 28: Oglethorpe Obnoticus
+	-- Step 27: Oglethorpe Obnoticus
 	-- {zone:1425} The Hinterlands · {npc:7406} Oglethorpe Obnoticus
 	["Only if you escorted the {zone:1425} robot: {npc:7406} has its reward too."] = "Yalnızca {zone:1425} robotuna eskortluk ettiysen: onun ödülünü de {npc:7406} verir.",
 
-	-- Step 29: Wild Shore: kill these as you meet them
+	-- Step 28: Wild Shore: kill these as you meet them
 	-- {area:43} Wild Shore
 	["{area:43}: kill these as you meet them"] = "{area:43}: bunları karşına çıktıkça öldür",
 	-- {area:43} Wild Shore · {area:35} Booty Bay · {quest:95385} Torn Mystical Scroll · {npc:260873} Dudd Fizzlescroll · {item:4098} Carefully Folded Note · {npc:2634} Princess Poobah · {area:297} Jaguero Isle
@@ -174,11 +170,15 @@ return {
 	-- plural, as words: Half-Buried Bottles = {object:2560} Half-Buried Bottle
 	["{item:4098}, optional from Half-Buried Bottles along the shore"] = "",
 
-	-- Step 30: Princess Poobah
+	-- Step 29: Princess Poobah
 	-- {area:297} Jaguero Isle · {npc:2634} Princess Poobah · {npc:1559} King Mukla
 	["Swim east across the channel to {area:297} and hand the note to {npc:2634} (skip her follow-up for {npc:1559}, a level 51 elite)."] = "",
 
-	-- Step 33: The Bloodsail captains
+	-- Step 30: Booty Bay
+	-- {npc:2487} Fleet Master Seahorn
+	["Turn in the charts and orders to {npc:2487}. To skip the three ships and their hand-in, right-click the follow-up quest in the guide and choose Skip this quest."] = "",
+
+	-- Step 32: The Bloodsail captains
 	["The Bloodsail captains"] = "Bloodsail kaptanları",
 	-- {area:35} Booty Bay · {npc:2550} Captain Stillwater · {npc:2548} Captain Keelhaul · {npc:2546} Fleet Master Firallon · {quest:624} Cortello's Riddle
 	-- was: ["The three Bloodsail ships lie at anchor off the coast just south of {area:35}: {npc:2550} (45) and {npc:2548} (46) on the nearer decks, {npc:2546} (48) on the flagship, each with a crew of 42-45 pirates. Swim out, clear each deck from the edge and pull one at a time."] = "Üç Bloodsail gemisi {area:35}'in hemen güneyinde, kıyının açıklarında demirli: yakındaki güvertelerde {npc:2550} (45) ve {npc:2548} (46), amiral gemisinde {npc:2546} (48); her birinin 42-45 seviyesinde korsanlardan oluşan bir mürettebatı var. Yüzerek açıl, her güverteyi kenardan temizle ve tek tek çek."
@@ -186,22 +186,23 @@ return {
 	-- {quest:624} Cortello's Riddle
 	["{quest:624}, shared scroll on a lower deck of one of the three ships (optional)"] = "",
 
-	-- Step 35: Bloodsail Trunk
+	-- Step 33: Bloodsail Trunk
 	["Bloodsail Trunk"] = "",
 	-- {area:35} Booty Bay
 	["Just outside {area:35}'s tunnel along the cliff path, check the Bloodsail Trunk before heading up the coast to the naga."] = "",
 
-	-- Step 36: Naga Explorers
+	-- Step 34: Naga Explorers
 	-- plural, as words: Naga Explorers = {npc:1907} Naga Explorer
 	["Naga Explorers"] = "Naga Explorers",
-	["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "Kasabadan tünelle çık ve Bloodsail kampını geçerek kıyı boyunca kuzeye git: ötesindeki kumsalları nagalar didik didik dolaşıyor ve sazları düşürüyorlar.",
+	-- plural, as words: Naga Explorers = {npc:1907} Naga Explorer · Akiris Reeds = {item:4029} Akiris Reed
+	["Follow the coast north past the Bloodsail camp. Kill Naga Explorers on the beaches for Akiris Reeds."] = "",
 
-	-- Step 37: Zanzil's village
+	-- Step 35: Zanzil's village
 	["Zanzil's village"] = "Zanzil'in köyü",
 	-- {npc:2537} Chucky "Ten Thumbs"
 	["Ride on north along the coast to Zanzil's village. Every Zanzil follower can drop the mixture; {npc:2537} walks the south of the camp."] = "Kıyı boyunca kuzeye, Zanzil'in köyüne devam et. Her Zanzil takipçisi karışımı düşürebilir; {npc:2537} kampın güneyinde dolaşıyor.",
 
-	-- Step 38: Maury "Club Foot" Wilkins and Jon-Jon
+	-- Step 36: Maury "Club Foot" Wilkins and Jon-Jon
 	-- {npc:2535} Maury "Club Foot" Wilkins
 	["{npc:2535} and Jon-Jon"] = "{npc:2535} ve Jon-Jon",
 	-- {npc:2535} Maury "Club Foot" Wilkins · {npc:2536} Jon-Jon the Crow
@@ -209,20 +210,20 @@ return {
 	-- {item:3925} Jon-Jon's Golden Spyglass · {npc:2536} Jon-Jon the Crow
 	["{item:3925}, from {npc:2536}"] = "{item:3925}, {npc:2536}'dan",
 
-	-- Step 39: Gorilla hills
+	-- Step 37: Gorilla hills
 	["Gorilla hills"] = "Goril tepeleri",
 	-- {area:35} Booty Bay · {npc:1449} Witch Doctor Unbagwa
 	-- plural, as words: Gorilla Fangs = {item:2799} Gorilla Fang · Elder Mistvale Gorillas = {npc:1557} Elder Mistvale Gorilla
 	["Ride back south-east to the Mistvale gorilla hills above {area:35}. {npc:1449} sits among the gorillas: take ten Gorilla Fangs from the Elder Mistvale Gorillas first."] = "Güneydoğuya, {area:35}'in yukarısındaki Mistvale goril tepelerine geri dön. {npc:1449} gorillerin arasında oturuyor: önce Elder Mistvale Gorilla'lardan on Gorilla Fang topla.",
 
-	-- Step 40: Unbagwa's ritual
+	-- Step 38: Unbagwa's ritual
 	["Unbagwa's ritual"] = "Unbagwa'nın ritüeli",
 	-- {npc:1514} Mokk the Savage
 	["Hand in the fangs and stay: three waves of gorillas come, {npc:1514} last.\nCareful: three waves of gorillas come one after another with little rest between, then {npc:1514}. Start at full health and mana, and stay near Unbagwa. Some classes find it hard alone: a friend makes it easy."] = "Dişleri teslim et ve orada kal: üç dalga goril gelir, en son {npc:1514}.\nDikkat: üç dalga goril, aralarında pek dinlenme fırsatı vermeden arka arkaya gelir, ardından {npc:1514}. Canın ve manan tamken başla ve Unbagwa'nın yakınında kal. Bazı sınıflar için tek başına zordur: bir arkadaş işi kolaylaştırır.",
 	-- {npc:1449} Witch Doctor Unbagwa · {area:1742} Spirit Den
 	["{npc:1449}, inside {area:1742}"] = "{npc:1449}, {area:1742} içinde",
 
-	-- Step 42: Booty Bay
+	-- Step 40: Booty Bay
 	["Ride back down to town."] = "Kasabaya geri in.",
 	-- {npc:2616} Privateer Groy
 	["for {npc:2616} in Theramore: keep it, the Un'Goro guide lands there"] = "Theramore'daki {npc:2616} için: elinde tut, Un'Goro rehberi oraya iner",
@@ -230,15 +231,15 @@ return {
 	["{npc:2498}'s next Zanzil errand starts in {zone:1441}: skip it."] = "{npc:2498}'ın sonraki Zanzil işi {zone:1441} bölgesinde başlıyor: atla.",
 	["MacKinley's next task sends you after elite ogres: skip it."] = "MacKinley'nin sonraki görevi seni elit ogre'ların peşine gönderiyor: atla.",
 
-	-- Step 44: Fin Fizracket
+	-- Step 41: Fin Fizracket
 	-- {npc:2486} Fin Fizracket
 	["{npc:2486}, by the inn"] = "{npc:2486}, hanın yanında",
 
-	-- Step 46: Monogrammed Sash
+	-- Step 43: Monogrammed Sash
 	-- {quest:8552} The Monogrammed Sash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {quest:8552} needs a group of 2. Skip it if you are alone: the route has you grind the XP back."] = "Bunlar elit yaratıklar: grup kurman önerilir, birlikte yapacak oyuncular ara. {quest:8552} görevi için 2 kişilik grup gerekir. Yalnızsan atla: rota bu XP'yi sana yaratık keserek geri kazandırır.",
 
-	-- Step 50: Negolash's bait
+	-- Step 47: Negolash's bait
 	-- {npc:1494} Negolash
 	["{npc:1494}'s bait"] = "{npc:1494}'ın yemi",
 	-- {npc:1494} Negolash · {quest:619} Enticing Negolash · {area:35} Booty Bay · {item:4595} Junglevine Wine · {npc:2832} Nixxrax Fillamug
@@ -249,11 +250,12 @@ return {
 	-- {object:2289} Ruined Lifeboat · {npc:1494} Negolash
 	["{object:2289}: the food goes in, {npc:1494} comes"] = "{object:2289}: yemeği içine koy, {npc:1494} gelir",
 
-	-- Step 51: Facing Negolash
+	-- Step 48: Facing Negolash
 	-- {npc:1494} Negolash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:1494} (level 52 elite) needs a group of 2. Skip it if you are alone: the route has you grind the XP back."] = "Bunlar elit yaratıklar: grup kurman önerilir, birlikte yapacak oyuncular ara. {npc:1494} (52. seviye elit) için 2 kişilik grup gerekir. Yalnızsan atla: rota bu XP'yi sana yaratık keserek geri kazandırır.",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "Kasabadan tünelle çık ve Bloodsail kampını geçerek kıyı boyunca kuzeye git: ötesindeki kumsalları nagalar didik didik dolaşıyor ve sazları düşürüyorlar.",
 	-- ["On the way back to {area:348}: the lost gryphon eggs lie in the hills just east of the aviary."] = "{area:348}'e dönerken: kayıp grifon yumurtaları kuşhanenin hemen doğusundaki tepelerde.",
 	-- ["Ride south-east to the {area:355}, the stepped Vilebranch temple in the south of the {zone:1425}, and climb to the top. Qiaga and {npc:8636} (elite, 50) stand up there: touch the top and come straight back down.\nCareful: Elite trolls guard the top platform, including {npc:7996} and {npc:8636}, along with several Vilebranch Soothsayers. The soothsayers cast spells and are linked to the rest of the group."] = "Güneydoğuya, {zone:1425} bölgesinin güneyindeki basamaklı Vilebranch tapınağı {area:355}'a git ve tepesine tırman. Qiaga ve {npc:8636} (elit, 50) yukarıda duruyor: tepeye dokun ve hemen aşağı in.\nDikkat: Üst platformu {npc:7996} ve {npc:8636} dahil elit troll'ler ve birkaç Vilebranch Soothsayer korur. Soothsayer'lar büyü yapar ve grubun geri kalanıyla bağlantılıdır.",
 	-- ["The Vilebranch Soothsayers (46-47) walk the ground around the foot of the {area:355}: their totems are for Maret Firetend, and more Vilebranch Totems lie on the ground among them: pick those up too. Careful: {npc:7996} and {npc:8636} (50, elites) stand on the altar's south-east side: take the Soothsayers on its west side, away from them, and stay off the altar."] = "Vilebranch Soothsayer'lar (46-47) {area:355}'un eteklerinde dolaşıyor: totemleri Maret Firetend için; aralarında yerde başka Vilebranch Totem'ler de var: onları da topla. Dikkat: {npc:7996} ve {npc:8636} (50, elit) sunağın güneydoğu tarafında duruyor: Soothsayer'ları onlardan uzakta, sunağın batı tarafında hallet ve sunağa çıkma.",

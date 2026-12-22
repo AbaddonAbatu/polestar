@@ -1474,11 +1474,14 @@ function Q.SetTracked(set)
 end
 function Q.Tracked() return tracked end
 
-local function onLogEvent(event, arg)
+local function onLogEvent(event, arg, arg2)
 	if event == "UNIT_QUEST_LOG_CHANGED" and arg ~= "player" then return end
-	if event == "QUEST_ACCEPTED" and type(arg) == "number" then
-		hidden[arg] = true
-		turnedIn[arg] = nil
+	if event == "QUEST_ACCEPTED" then
+		local q = type(arg2) == "number" and arg2 > 0 and arg2 or arg
+		if type(q) == "number" then
+			hidden[q] = true
+			turnedIn[q] = nil
+		end
 	elseif event == "QUEST_TURNED_IN" and type(arg) == "number" then
 		turnedIn[arg] = GetTime() + TURNIN_BRIDGE
 		-- Recheck once the window has passed, in case the client never lists it.
@@ -1493,9 +1496,15 @@ local function onLogEvent(event, arg)
 	schedule()
 end
 
-local function onLevel(_, level)
+local function onPlayerChanged(event, level)
+	local faction = ctx.faction
 	Q.PlayerContext(nil, ctx)
-	if type(level) == "number" and level > ctx.level then ctx.level = level end
+	if faction ~= ctx.faction then
+		candidates = nil
+	elseif event ~= "PLAYER_LEVEL_UP" then
+		return
+	end
+	if event == "PLAYER_LEVEL_UP" and type(level) == "number" and level > ctx.level then ctx.level = level end
 	dirtyAvailable, fullAvailable = true, true
 	schedule()
 end
@@ -1505,6 +1514,7 @@ local function onSkill()
 	schedule()
 end
 
+local PLAYER_EVENTS = { "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "NEUTRAL_FACTION_SELECT_RESULT" }
 local LOG_EVENTS = { "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "QUEST_WATCH_UPDATE" }
 
 function Q.Start()
@@ -1514,7 +1524,7 @@ function Q.Start()
 	candidates = nil
 	sweepLog()
 	for i = 1, #LOG_EVENTS do ns.RegisterEvent(LOG_EVENTS[i], onLogEvent) end
-	ns.RegisterEvent("PLAYER_LEVEL_UP", onLevel)
+	for i = 1, #PLAYER_EVENTS do ns.RegisterEvent(PLAYER_EVENTS[i], onPlayerChanged) end
 	ns.RegisterEvent("SKILL_LINES_CHANGED", onSkill)
 	dirtyLog, dirtyAvailable = true, true
 	schedule()
@@ -1526,7 +1536,7 @@ function Q.Stop()
 	if not running then return end
 	running = false
 	for i = 1, #LOG_EVENTS do ns.UnregisterEvent(LOG_EVENTS[i], onLogEvent) end
-	ns.UnregisterEvent("PLAYER_LEVEL_UP", onLevel)
+	for i = 1, #PLAYER_EVENTS do ns.UnregisterEvent(PLAYER_EVENTS[i], onPlayerChanged) end
 	ns.UnregisterEvent("SKILL_LINES_CHANGED", onSkill)
 	for q in pairs(entries) do entries[q] = nil end
 	for q in pairs(available) do available[q] = nil end
