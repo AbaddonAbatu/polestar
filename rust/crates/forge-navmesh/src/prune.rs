@@ -1,13 +1,13 @@
-//! Stage 2 — Slide-cliff elimination (`area == 11`), playable-component pruning, and
+//! Directional slide selection (`area == 11`), playable-component pruning, and
 //! post-overlay buried-terrain stripping under capital city WMOs.
 //!
-//! Drops `BEREICH_RUTSCH` (`area == 11`), builds the 3D ground connectivity graph across internal
+//! Filters `BEREICH_RUTSCH` (`area == 11`), builds the 3D ground connectivity graph across internal
 //! shared half-edges, cross-tile portals, lifts, and curated overrides, and retains only playable
 //! components seeded by Polestar's game data (`travel.json`, `spawnz.json`, `npcs.json`,
 //! `objects.json`, `crossings.json`, `places.json`, optional telemetry `walkedSeeds`).
 //! Default tier `V5` keeps strictly seeded components only (never retaining unseeded roof/spire islands).
 
-use crate::cost::{attr, tile_key, world_to_tile, wrng_area};
+use crate::cost::{attr, slide_step, tile_key, world_to_tile, wrng_area, WALKABLE_CLIMB};
 use crate::telemetry::MapTelemetry;
 use crate::wrng::{RawTile, WrngContinent};
 use rayon::prelude::*;
@@ -415,33 +415,178 @@ fn snap_2d_largest_comp(mesh: &WrngContinent, poly_gid: &[Vec<u32>], uf: &mut Un
 	best.map(|b| b.2)
 }
 
-/// Drop `area == 11` (`BEREICH_RUTSCH`) and prune unreachable/unseeded components in-place.
+/// A slide is never a seed or a landing. Only dry ground can terminate a run.
+fn slide_candidate(t: &RawTile, pi: usize) -> bool {
+	let mut lo = u16::MAX;
+	let mut hi = 0;
+	for &vi in &t.polys[pi].verts {
+		let z = t.verts[vi as usize].gy;
+		lo = lo.min(z);
+		hi = hi.max(z);
+	}
+	(hi - lo) as f64 * crate::cost::VOXEL <= 8.0 && crate::overlay::poly_slope_deg(t, 0.0, 0.0, pi) <= 66.0
+}
+
+#[derive(Default)]
+struct Slide {
+	next: Vec<u32>,
+	prev: Vec<u32>,
+}
+
+/// Visit the highest starts first (lowest landings in reverse). Each slide then
+/// needs just one visit, even on a shelf with cycles. Keep the worst possible
+/// drop so two short routes cannot join into an unsafe uninterrupted descent.
+fn slide_reach(slides: &[Slide], ends: &[(u32, u32)], heights: &[f64], reverse: bool, keep: &[bool]) -> Vec<Option<u32>> {
+	let mut reached = vec![None; slides.len()];
+	let mut stack = Vec::new();
+	for i in 0..ends.len() {
+		let (s, ground) = ends[if reverse { i } else { ends.len() - 1 - i }];
+		let dz = heights[s as usize] - heights[ground as usize];
+		if !slide_step(if reverse { -dz } else { dz }) {
+			continue;
+		}
+		stack.push(s);
+		while let Some(id) = stack.pop() {
+			let j = id as usize;
+			if keep[j] && reached[j].is_none() {
+				reached[j] = Some(ground);
+				stack.extend(if reverse { &slides[j].prev } else { &slides[j].next });
+			}
+		}
+	}
+	reached
+}
+
+fn attach_slides(uf: &mut UnionFind, count: usize, heights: &[f64], indoor: &[bool], seeded: &FxHashSet<u32>, edges: Vec<(u32, u32)>) -> Vec<bool> {
+	let mut slides: Vec<Slide> = (0..count).map(|_| Slide::default()).collect();
+	let mut ends = Vec::new();
+	for (a, b) in edges {
+		let (a, b) = (a.min(b), a.max(b));
+		if b as usize >= count {
+			if (heights[a as usize] - heights[b as usize]).abs() <= 14.5 {
+				ends.push((a, b));
+			}
+		} else {
+			for (u, v) in [(a, b), (b, a)] {
+				let dz = heights[v as usize] - heights[u as usize];
+				if slide_step(dz) {
+					slides[u as usize].next.push(v);
+					slides[v as usize].prev.push(u);
+				}
+			}
+		}
+	}
+	ends.sort_unstable_by(|a, b| heights[a.1 as usize].total_cmp(&heights[b.1 as usize]).then(a.cmp(b)));
+	let mut keep = vec![true; count];
+	// Recheck after cutting long runs. Otherwise an upstream fragment can
+	// survive with its only way out removed.
+	loop {
+		let starts = slide_reach(&slides, &ends, heights, false, &keep);
+		let goals = slide_reach(&slides, &ends, heights, true, &keep);
+		let mut changed = false;
+		for i in 0..count {
+			if !keep[i] {
+				continue;
+			}
+			let valid = match (starts[i], goals[i]) {
+				(Some(a), Some(b)) if a != b => {
+					let drop = heights[a as usize] - heights[b as usize];
+
+					let ra = uf.find(a);
+					let rb = uf.find(b);
+					let ramp = (indoor[a as usize] || indoor[b as usize] || indoor[i]) && ra != rb;
+					let anchored = seeded.contains(&ra) || seeded.contains(&rb);
+					// When both ends already share a walk, skip small folds in the hillside.
+					// Keep short connections between distinct components, including level indoor ramps.
+					let min_drop = if ra == rb { crate::cost::FALL_COMFORT_FREE } else { WALKABLE_CLIMB };
+					anchored && drop <= 38.0 && (ramp || drop > min_drop)
+				}
+				_ => false,
+			};
+			if !valid {
+				keep[i] = false;
+				changed = true;
+			}
+		}
+		if !changed {
+			break;
+		}
+	}
+	for (s, g) in ends {
+		if keep[s as usize] {
+			uf.union(s, g);
+		}
+	}
+	for (i, s) in slides.iter().enumerate() {
+		if keep[i] {
+			for &v in &s.next {
+				if keep[v as usize] {
+					uf.union(i as u32, v);
+				}
+			}
+		}
+	}
+	keep
+}
+
+/// Attach bounded slides before discarding unseeded components.
 pub fn prune_continent(mesh: &mut WrngContinent, seeds: &[PruneSeed], bridges: &[PruneBridge], tier: PruneTier) -> PruneStats {
 	let mut stats = PruneStats::default();
 
-	// Assign contiguous global IDs to all non-RUTSCH ground polygons, and build raw_idx lookup per tile.
-	let mut poly_gid: Vec<Vec<u32>> = Vec::with_capacity(mesh.tiles.len());
-	let mut raw_to_gid: Vec<FxHashMap<u16, u32>> = Vec::with_capacity(mesh.tiles.len());
-	let mut total_alive = 0u32;
-
-	for t in &mesh.tiles {
+	// Slide ids come first, so adjacency storage scales with candidates only.
+	let mut poly_gid = Vec::with_capacity(mesh.tiles.len());
+	let mut heights = Vec::new();
+	let mut candidates = Vec::new();
+	let mut indoor = Vec::new();
+	for (ti, t) in mesh.tiles.iter().enumerate() {
 		let mut gids = vec![u32::MAX; t.polys.len()];
-		let mut rmap = FxHashMap::default();
+		stats.input_polys += t.polys.len();
 		for (pi, p) in t.polys.iter().enumerate() {
-			stats.input_polys += 1;
 			if p.area == wrng_area::RUTSCH {
-				stats.dropped_rutsch += 1;
-				continue;
+				if slide_candidate(t, pi) {
+					candidates.push((ti, pi));
+					gids[pi] = heights.len() as u32;
+					heights.push(t.poly_centroid(mesh.orig_wx, mesh.orig_wy, pi)[2]);
+					indoor.push(p.attr & attr::COVERED_ROOF != 0 || p.wmo_area != 0);
+				} else {
+					stats.dropped_rutsch += 1;
+				}
 			}
-			gids[pi] = total_alive;
-			rmap.insert(p.raw_idx, total_alive);
-			total_alive += 1;
 		}
 		poly_gid.push(gids);
+	}
+	let count = heights.len();
+	let mut raw_to_gid = Vec::with_capacity(mesh.tiles.len());
+	for (t, gids) in mesh.tiles.iter().zip(&mut poly_gid) {
+		let mut rmap = FxHashMap::default();
+		for (pi, p) in t.polys.iter().enumerate() {
+			if p.area != wrng_area::RUTSCH {
+				gids[pi] = heights.len() as u32;
+				// A sloping outdoor shelf is not a flat rest. Water entries need
+				// independently verified landings and stay with the drop builder.
+				let interior = p.attr & attr::COVERED_ROOF != 0 || p.wmo_area != 0;
+				let flat = p.area == wrng_area::BODEN && attr::base_class(p.attr) != attr::GENTLE;
+				let rest = flat || (interior && p.area != wrng_area::WASSER);
+				heights.push(if rest { t.poly_centroid(mesh.orig_wx, mesh.orig_wy, pi)[2] } else { f64::NAN });
+				indoor.push(interior);
+			}
+			if gids[pi] != u32::MAX {
+				rmap.insert(p.raw_idx, gids[pi]);
+			}
+		}
 		raw_to_gid.push(rmap);
 	}
-
+	let total_alive = heights.len() as u32;
 	let mut uf = UnionFind::new(total_alive as usize);
+
+	let mut edges = Vec::new();
+	let mut connect = |a: u32, b: u32| {
+		if a.min(b) as usize >= count {
+			uf.union(a, b);
+		} else if heights[a as usize].is_finite() && heights[b as usize].is_finite() {
+			edges.push((a, b));
+		}
+	};
 
 	// 1. Internal shared half-edge connectivity per tile.
 	let mut edge_map: FxHashMap<(u16, u16), u32> = FxHashMap::default();
@@ -458,7 +603,7 @@ pub fn prune_continent(mesh: &mut WrngContinent, seeds: &[PruneSeed], bridges: &
 				let va = p.verts[e];
 				let vb = p.verts[(e + 1) % n];
 				if let Some(&nbr) = edge_map.get(&(vb, va)) {
-					uf.union(gid, nbr);
+					connect(gid, nbr);
 				} else {
 					edge_map.insert((va, vb), gid);
 				}
@@ -477,13 +622,20 @@ pub fn prune_continent(mesh: &mut WrngContinent, seeds: &[PruneSeed], bridges: &
 			for el in &p.ext_links {
 				if let Some(&dti) = mesh.by_key.get(&el.dst_tile_key) {
 					if let Some(&dgid) = raw_to_gid[dti].get(&el.dst_raw_poly) {
-						uf.union(gid, dgid);
+						connect(gid, dgid);
 					}
 				}
 			}
 		}
 	}
 
+	// Only walkable ground provides anchors. Do not let a slide capture a
+	// seed intended for a nearby path or seed a chain of isolated ledges.
+
+	for &(ti, pi) in &candidates {
+		raw_to_gid[ti].remove(&mesh.tiles[ti].polys[pi].raw_idx);
+		poly_gid[ti][pi] = u32::MAX;
+	}
 	// 3. Bridge components joined by lifts and curated overrides.
 	for b in bridges {
 		let ga = snap_3d_global(mesh, &poly_gid, b.a[0], b.a[1], b.a[2], 12.0, 8.0).or_else(|| snap_3d_global(mesh, &poly_gid, b.a[0], b.a[1], b.a[2], 25.0, 15.0));
@@ -595,10 +747,31 @@ pub fn prune_continent(mesh: &mut WrngContinent, seeds: &[PruneSeed], bridges: &
 		}
 	}
 
+	// A bridge may attach an otherwise unseeded plateau. Resolve the final
+	// component roots only after the retained bridges have been joined.
+	let mut anchors = seeded_roots.clone();
+	if tier == PruneTier::V4 {
+		for gid in count as u32..total_alive {
+			let root = uf.find(gid);
+			if uf.size[root as usize] >= 200 {
+				anchors.insert(root);
+			}
+		}
+	}
+	let keep = attach_slides(&mut uf, count, &heights, &indoor, &anchors, edges);
+	for (id, (ti, pi)) in candidates.into_iter().enumerate() {
+		if keep[id] {
+			poly_gid[ti][pi] = id as u32;
+		} else {
+			stats.dropped_rutsch += 1;
+		}
+	}
+	let seeded_roots: FxHashSet<u32> = seeded_roots.into_iter().map(|g| uf.find(g)).collect();
+
 	// Count components and decide keep mask per root.
 	let mut all_roots: FxHashSet<u32> = FxHashSet::default();
 	let mut kept_roots: FxHashSet<u32> = FxHashSet::default();
-	for gid in 0..total_alive {
+	for gid in count as u32..total_alive {
 		let r = uf.find(gid);
 		if all_roots.insert(r) {
 			let keep = seeded_roots.contains(&r) || (tier == PruneTier::V4 && uf.size[r as usize] >= 200);
@@ -917,6 +1090,21 @@ mod tests {
 				raw += 1;
 			}
 		}
+	}
+
+	#[test]
+	fn rutsch_rejects_sheer_steps_and_overlapping_long_runs() {
+		// Two slides share a middle section. Separate short routes must not
+		// combine into a longer descent when packed with all shared edges.
+		let keep = |top: f64, middle: f64| {
+			let heights = [30., middle, 10., top, 0., 26., 12.];
+			let edges = vec![(3, 0), (0, 1), (1, 2), (2, 4), (5, 1), (1, 6)];
+			attach_slides(&mut UnionFind::new(7), 3, &heights, &[false; 7], &(3..7).collect(), edges)
+		};
+		assert_eq!(keep(38., 20.), [true, true, true]);
+		assert_eq!(keep(38.1, 20.), [false, false, false]);
+		assert_eq!(keep(38., 15.5), [true, true, true]);
+		assert_eq!(keep(38., 15.4), [false, true, true]);
 	}
 
 	#[test]

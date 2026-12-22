@@ -450,6 +450,10 @@ pub fn snap_mesh_3d(mesh: &WrngContinent, wx: f64, wy: f64, wz: f64, max_xy: f64
 			let Some(&ti) = mesh.by_key.get(&tile_key(tx, ty)) else { continue };
 			let t = &mesh.tiles[ti];
 			for (pi, p) in t.polys.iter().enumerate() {
+				// Do not move an existing lift, stitch or drop onto a one-way slide.
+				if p.area == wrng_area::RUTSCH && area_filter.is_none() {
+					continue;
+				}
 				if let Some(af) = area_filter {
 					if p.area != af {
 						continue;
