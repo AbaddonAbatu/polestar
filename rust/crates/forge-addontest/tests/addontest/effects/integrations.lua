@@ -35,7 +35,7 @@ local function fakeQuestie()
 	row.label:SetFont("font", 12); row.label:SetHeight(12); row.label:SetWidth(250)
 	local pool = { AddQuestLine = function() end, UpdateQuestTitleLines = function(fn) if row.mode == "quest" then fn(row) end end,
 		GetCurrentLine = function() return row end, GetLine = function(i) return i == 1 and row or nil end, GetNextLine = function() return row end,
-		GetQuestTitleLine = function(q) row.mode = "quest"; row.Quest = q; return row end }
+		GetQuestTitleLine = function(q) row.mode, row.onClickMode, row.Quest = "quest", "quest", q; return row end }
 	local tracker = { Update = function()
 		local line = pool.GetQuestTitleLine({ Id = 3 })
 		line.label:SetHeight(12); line.label:SetText("Ready quest"); line.label:SetWidth(250); line:SetHeight(line.label:GetHeight() + 4)
@@ -123,7 +123,7 @@ return {
 			Polestar.QuestieClick.Connect()
 			E.Goto(1)
 			row.mode, row.onClickMode, row.Quest = "quest", "quest", { Id = 3 }
-			row:Click("LeftButton")
+			stub.mouseClick(row, {}, "LeftButton")
 			local step = E.GetStepIndex()
 			E.Goto(1)
 			return step

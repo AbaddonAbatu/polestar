@@ -1,9 +1,8 @@
 ---
 section: players
 ---
-- New setting, Integrations > Questie > "Questie tracker click" (off by
-  default): click a quest, or one of its objective lines, in Questie's
-  tracker and Polestar goes to it. If your guide still has a step for that
-  quest, it jumps there; if not, Free mode turns on with the quest first.
-  Left-click, Ctrl+Left-click or Alt+Left-click, as you choose; Questie's own
-  click still works (thanks ayoa77).
+- Under Integrations > Questie, choose Left-click, Ctrl+Left-click or
+  Alt+Left-click to jump from a quest or objective in Questie's tracker
+  to its next step in your guide. If there is no step, Free mode pins
+  the quest first. Questie's own shortcuts still work. This setting is
+  off by default (thanks ayoa77, #6333).

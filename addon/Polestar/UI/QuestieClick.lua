@@ -4,10 +4,8 @@
 -- step in view) goes to that step, as a click on the step list does
 -- (Engine.Goto); otherwise Free mode is turned on (never off) and the quest
 -- is pinned first. A quest Polestar cannot place says so in chat.
--- HookScript post-hooks on Questie's own rows only, never on a Blizzard
--- secure function and never a replacement: Questie's own click still runs
--- first, and nothing here is a protected call, so it works in combat.
--- Nothing is hooked while the setting is Off or Questie is not loaded.
+-- Hook only Questie's own buttons. Capture the target before Questie's
+-- handler can reuse the row, then send it after Questie has handled the click.
 local ADDON, ns = ...
 local L = ns.L
 local Integration = {}
@@ -17,12 +15,13 @@ local KEY = "routePlan.questieClick"
 ns.RegisterDefaults("routePlan", { questieClick = "off" })
 
 local pool
+local pools = setmetatable({}, { __mode = "k" })
 local hooked = setmetatable({}, { __mode = "k" })
 
 local function active()
 	if ns.LiteMode and ns.LiteMode() then return false end
 	local mode = ns.Get(KEY)
-	return mode == "left" or mode == "ctrl" or mode == "alt"
+	if mode == "left" or mode == "ctrl" or mode == "alt" then return mode end
 end
 
 -- Exactly the chosen modifier: "left" takes none (Questie's shift and ctrl
@@ -35,23 +34,18 @@ local function modifiersMatch(mode)
 	return not ctrl and not alt
 end
 
--- The first step of the guide in the active tab, from the one in view on,
--- that still has something to do for quest q: -> step | nil. Free mode's
--- own guide is left to the pin below.
+-- Only a normal guide can take the jump. Leave generated Lookup tabs alone.
+-- Check the quest id before asking the engine about a step. A mixed step can
+-- still be open even though this particular goal is already done.
 local function stepFor(q)
-	local E, F = ns.Engine, ns.Free
-	local guide = E and E.GetGuide and E.GetGuide()
-	local from = guide and E.GetStepIndex and E.GetStepIndex()
-	if not from or (F and F.IsGuide and F.IsGuide(guide.id)) then return nil end
+	local E = ns.Engine
+	local guide, from = E.GetGuide(), E.GetStepIndex()
+	if not (guide and from and ns.Free.IsBackTarget(guide.id)) then return end
 	for s = from, #guide.steps do
-		local step = guide.steps[s]
-		if E.Applies(s) and (s == from or not E.StepPasses(s)) then
-			for g, goal in ipairs(step.goals) do
-				if goal.quest == q and E.Applies(s, g) then return s end
-			end
+		for g, goal in ipairs(guide.steps[s].goals) do
+			if goal.quest == q and E.Applies(s, g) and not E.GoalDone(s, g) and not E.StepPasses(s) then return s end
 		end
 	end
-	return nil
 end
 
 -- Sends quest q to Polestar -> "step" | "free" | "unplaced" | "unavailable"
@@ -64,7 +58,7 @@ function Integration.Go(q)
 	local F = ns.Free
 	-- Free mode plans the quests in the log and no others.
 	if not ns.Compat.IsOnQuest(q) then
-		ns.Print(L["Polestar can't place that quest."])
+		ns.Print(L["That quest isn't in your quest log."])
 		return "unplaced"
 	end
 	local ok, why = F.Load()
@@ -77,57 +71,94 @@ function Integration.Go(q)
 	return "free"
 end
 
-local function onClick(line, button)
-	if button ~= "LeftButton" or not active() or not modifiersMatch(ns.Get(KEY)) then return end
-	-- A quest's title row and its objective rows alike (onClickMode "quest");
-	-- an achievement's rows carry an id of their own and take no part.
-	local quest = line.Quest
-	if line.onClickMode ~= "quest" or type(quest) ~= "table" or type(quest.Id) ~= "number" then return end
-	Integration.Go(quest.Id)
+-- Questie resets OnClick with SetScript on every redraw. PreClick and
+-- PostClick survive it. Share both handlers across all rows and keep the
+-- quest id only for the duration of a click (false means hooked and idle).
+local function usable(frame)
+	return type(frame) == "table" and not (frame.IsForbidden and frame:IsForbidden())
 end
 
--- The row's click hook: the one live token is the one that acts, so a hook
--- that survived a newer one (or a row hooked twice) never sends a click twice.
-local function attach(line)
-	local token = {}
-	hooked[line] = token
-	line:HookScript("OnClick", ns.Hook("hook OnClick QuestieClick", function(self, button)
-		if hooked[self] == token then onClick(self, button) end
-	end))
-end
-
--- Questie pools its rows and gives them other quests, so the quest is read at
--- the click, never kept here. Every redraw sets a row's click again
--- (line:SetOnClick -> SetScript), and SetScript drops the hooks on a script:
--- the row's SetOnClick is hooked too, to put ours back after each one.
-local function hook(line)
-	if type(line) ~= "table" or hooked[line] or type(line.HookScript) ~= "function" then return end
-	attach(line)
-	if type(line.SetOnClick) == "function" then
-		hooksecurefunc(line, "SetOnClick", ns.Hook("hook SetOnClick QuestieClick", function(self, mode)
-			if mode == "quest" or mode == "achieve" or mode == "recipe" then attach(self) end
-		end))
+local function clickedQuest(self)
+	if not usable(self) then return end
+	local line = self
+	if self == Questie_QuestLogButton then
+		if InCombatLockdown() then return end
+		line = select(2, self:GetPoint(1))
+		if not usable(line) then return end
 	end
+	if line.onClickMode ~= "quest" or (line.mode ~= "quest" and line.mode ~= "objective") then return end
+	local quest = line.Quest
+	local q = type(quest) == "table" and ns.Compat.Readable(quest.Id)
+	if type(q) == "number" and q > 0 and q % 1 == 0 then return q end
 end
+
+local beforeClick = ns.Hook("hook PreClick QuestieClick", function(self, button, down)
+	hooked[self] = false
+	if down or button ~= "LeftButton" or not pool then return end
+	local mode = active()
+	if not mode or not modifiersMatch(mode) then return end
+	local ok, q = pcall(clickedQuest, self)
+	if ok and q then hooked[self] = q end
+end)
+
+local afterClick = ns.Hook("hook PostClick QuestieClick", function(self)
+	local q = hooked[self]
+	hooked[self] = false
+	if q and active() then Integration.Go(q) end
+end)
+
+local function attach(frame, existing)
+	if not usable(frame) or type(frame.HookScript) ~= "function" then return end
+	if existing and frame.onClickMode ~= "quest" then return end
+	if frame == Questie_QuestLogButton then
+		if InCombatLockdown() then return end
+	elseif frame.IsProtected and frame:IsProtected() then
+		return
+	end
+	if frame.HasScript and not (frame:HasScript("PreClick") and frame:HasScript("PostClick")) then return end
+	frame:HookScript("PostClick", afterClick)
+	frame:HookScript("PreClick", beforeClick)
+	hooked[frame] = false
+end
+
+-- A changed frame API must not interrupt Questie's redraw or build up
+-- partial hooks on each retry. Leave an incompatible frame idle.
+local function hook(frame, existing)
+	if type(frame) ~= "table" or hooked[frame] ~= nil then return end
+	if not pcall(attach, frame, existing) then hooked[frame] = false end
+end
+
+-- On Forever, Questie anchors one secure button to the hovered quest row.
+-- It opens the log itself or forwards just OnClick, bypassing both row
+-- hooks. Observe its scripts outside combat and never change its attributes.
+local function hookOverlay()
+	if pool then hook(Questie_QuestLogButton) end
+end
+ns.RegisterEvent("PLAYER_REGEN_ENABLED", hookOverlay)
 
 function Integration.Connect()
-	if not active() then return false end
-	if not (QuestieLoader and QuestieLoader.ImportModule and hooksecurefunc) then return false end
-	if not pool then
-		local ok, p = pcall(QuestieLoader.ImportModule, QuestieLoader, "TrackerLinePool")
-		if not ok or type(p) ~= "table" or type(p.GetNextLine) ~= "function" or type(p.GetLine) ~= "function" then return false end
-		pool = p
-		-- Questie makes its rows once and hands each out through GetNextLine
-		-- on every redraw: a row made after this is hooked as it is first used.
-		hooksecurefunc(pool, "GetNextLine", ns.Hook("hook GetNextLine QuestieClick", function()
-			if type(pool.GetCurrentLine) == "function" then hook(pool.GetCurrentLine()) end
-		end))
+	pool = nil
+	if not active() or not ns.Free or type(QuestieLoader) ~= "table" or type(hooksecurefunc) ~= "function" then return false end
+	local ok, p = pcall(QuestieLoader.ImportModule, QuestieLoader, "TrackerLinePool")
+	if not ok or type(p) ~= "table" or type(p.GetNextLine) ~= "function" or type(p.GetLine) ~= "function" then return false end
+	if not pools[p] then
+		local nextLine = ns.Hook("hook GetNextLine QuestieClick", function()
+			if pool ~= p then return end
+			hookOverlay()
+			local found, line = pcall(p.GetCurrentLine)
+			if found and line then hook(line) end
+		end)
+		if not pcall(hooksecurefunc, p, "GetNextLine", nextLine) then return false end
+		pools[p] = true
 	end
-	-- Rows made before: Questie's whole pool is 250.
+	pool = p
+	hookOverlay()
+	-- Cover existing quest rows. Leave the unused part of the 250-row pool
+	-- untouched until GetNextLine hands a row out. Bound the scan if the API changes.
 	for i = 1, 500 do
-		local line = pool.GetLine(i)
-		if not line then break end
-		hook(line)
+		local found, line = pcall(p.GetLine, i)
+		if not found or not line then break end
+		hook(line, true)
 	end
 	return true
 end

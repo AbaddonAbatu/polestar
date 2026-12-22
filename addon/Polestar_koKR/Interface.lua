@@ -7288,6 +7288,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던�
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "단축키 및 게임패드"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Polestar의 키보드 단축키, 행동 단축키 및 게임패드 조작 설정입니다."
+L["Questie tracker click"] = "Questie 추적기 클릭"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Questie 추적기에서 퀘스트나 임무를 클릭하면 가이드에서 해당 퀘스트의 다음 단계로 이동합니다. 다음 단계가 없으면 자유 모드에서 퀘스트를 맨 위에 고정합니다. Questie의 기존 클릭 기능도 그대로 작동합니다."
+L["Left-click"] = "왼쪽 클릭"
+L["Ctrl+Left-click"] = "Ctrl+왼쪽 클릭"
+L["Alt+Left-click"] = "Alt+왼쪽 클릭"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""

@@ -7058,6 +7058,11 @@ L["%d kills · %d quests"] = "%d Tötungen · %d Quests"
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Tastenbelegung & Gamepad"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Tastaturkürzel, Aktionstasten und Gamepad-Steuerung für Polestar."
+L["Questie tracker click"] = "Klick im Questie-Tracker"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Klicke im Questie-Tracker auf eine Quest oder ein Ziel, um zum nächsten Schritt dieser Quest im Guide zu springen. Gibt es keinen, setzt der Freimodus die Quest an die erste Stelle. Questies Klickfunktion bleibt aktiv."
+L["Left-click"] = "Linksklick"
+L["Ctrl+Left-click"] = "Strg+Linksklick"
+L["Alt+Left-click"] = "Alt+Linksklick"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""

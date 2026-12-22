@@ -97,7 +97,7 @@ if ns.QuestieClick then
 	register({ page = L["Integrations"], section = "Questie", controls = {
 		{ kind = "dropdown", key = "routePlan.questieClick", label = L["Questie tracker click"],
 			search = "questie, tracker, quest tracker, click, left click, ctrl click, alt click, pin, free mode, go to quest, point to quest",
-			help = L["Click a quest in Questie's tracker to send it to Polestar: the guide goes to that quest's step, or, when the guide has none, Free mode turns on with the quest first. Questie's own click still works. Off by default."],
+			help = L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."],
 			choices = {
 				{ value = "off", label = L["Off"] },
 				{ value = "left", label = L["Left-click"] },
