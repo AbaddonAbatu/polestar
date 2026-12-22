@@ -861,10 +861,11 @@ end
 -- (Inline: the main chunk is at Lua's 200 locals.)
 local function goalApplies(goal)
 	if not goal then return false end
-	if not Guides.Matches(goal.only, player) or Own.barred(goal) or Own.gone(goal) then return false end
+	if (goal.only and not Guides.Matches(goal.only, player)) or Own.barred(goal) or Own.gone(goal) then return false end
 	-- An escort the player chose to skip (Own.escortChoice, #3439): its accept, work and hand-in are out.
 	if goal.quest and Own.escortChoice(goal.quest) and Own.groupAnswer(goal.quest) == "skip" then return false end
-	local related = Own.availabilityQuest(goal)
+	-- (A goal with a quest has no availability quest: Own.availabilityQuest is not asked.)
+	local related = not goal.quest and Own.availabilityQuest(goal)
 	if related and not goalApplies(related) then return false end
 	-- A purchase goes with the quests that ask for it (Own.boughtFor, #3458): one of them still the character's.
 	local fors = goal.t == "buy" and Own.boughtFor(goal)
@@ -3313,13 +3314,13 @@ function Own.untouched(g, zone)
 end
 
 -- Another race's starting zone on the character's side (Guides.OtherStart),
--- per guide for the character's race and class.
+-- per guide for the character's race, class and faction.
 Own.otherCache = setmetatable({}, { __mode = "k" })
 function Own.otherStart(g)
 	if not (g and player) then return false end
 	local c = Own.otherCache[g]
-	if not (c and c.race == player.race and c.class == player.class) then
-		c = { race = player.race, class = player.class, v = Guides.OtherStart(g, player) }
+	if not (c and c.race == player.race and c.class == player.class and c.faction == player.faction) then
+		c = { race = player.race, class = player.class, faction = player.faction, v = Guides.OtherStart(g, player) }
 		Own.otherCache[g] = c
 	end
 	return c.v
@@ -3387,7 +3388,9 @@ function Own.chainBars(p, depth)
 	return not questDone(p) and not Compat().IsOnQuest(p) and Own.cannotTake(p, depth + 1)
 end
 function Own.barred(goal)
-	if not (guide and Own.otherStart(guide)) then return false end
+	-- Only a guide with a race list is another race's start (Guides.OtherStart).
+	local races = guide and guide.races
+	if type(races) ~= "table" or #races == 0 or not Own.otherStart(guide) then return false end
 	local q = goal.quest
 	if q then return Own.cannotTake(q) end
 	if not Own.SERVES[goal.t] then return false end
@@ -12187,7 +12190,10 @@ end
 -- Whether `step` (or `goal`) of the loaded guide is one an update passed.
 function Own.gone(x)
 	if not guide then return false end
-	local set = Own.goneOf()
+	-- The set the loaded guide's cache holds at this generation is read as Own.goneOf does.
+	local c = Own.goneCache[guide]
+	local set
+	if c and c.gen == Own.goneGen then set = c.set else set = Own.goneOf() end
 	return set and set[x] == true or false
 end
 
@@ -20349,6 +20355,8 @@ function Own.hereBuild()
 	end
 	local list, n = {}, 0
 	Own.hereAll, Own.hereEscort = list, false
+	-- Release the old shortlist even when the new guide needs no shortlist.
+	for i = #Own.herePicked, 1, -1 do Own.herePicked[i] = nil end
 	local live = computed
 	local active = guide and live and logReady and ns.Get("behavior.whileHere")
 	local fullPc = active and not (ns.LiteMode and ns.LiteMode()) and pc or nil
@@ -20368,8 +20376,14 @@ function Own.hereBuild()
 	local hq = Own.hereQuests
 	for k in pairs(hq) do hq[k] = nil end
 	for i = 1, n do
-		local q = list[i].goal and list[i].goal.quest
+		local e = list[i]
+		local q = e.goal and e.goal.quest
 		if q then hq[q] = true end
+		-- Reserve the measurement at build time. Adding eight keys directly to
+		-- the candidate would double its table on the first poll.
+		if e.kind == "work" and e.goal.spots then
+			e.measure = { c = false, x = false, y = false, top = false, lvl = false, spots = false, best = false, spot = false }
+		end
 	end
 	-- The poll measures them all, or the nearest HERE_MAX (picked at its next
 	-- run, from where the player stands).
@@ -20700,13 +20714,31 @@ function Own.hereDistance(e, c, px, py)
 		if led then
 			best, e.spot = Spots.dist(goal, led, c, px, py), led
 		elseif spots then
-			local top, lvl = Own.hereTop, goal.lvl
-			for i = 1, #spots do
-				local s = spots[i]
-				local l = s.lvl or lvl
-				if not (l and top and l > top) then
-					local d = Spots.dist(goal, s, c, px, py)
-					if d and (not best or d < best) then best, e.spot = d, s end
+			-- A candidate belongs to one build. Spot records are fixed within a list.
+			-- Cache only the geometric result, before the live wait and sight checks.
+			local top, lvl, m = Own.hereTop, goal.lvl, e.measure
+			if m and m.c == c and m.x == px and m.y == py and m.top == top and m.lvl == lvl and m.spots == spots then
+				best = m.best
+				if best then e.spot = m.spot end
+			else
+				local world, at = Spots.world, nil
+				for i = 1, #spots do
+					local s = spots[i]
+					local l = s.lvl or lvl
+					if not (l and top and l > top) then
+						-- Spots.dist resolves a place on its first use.
+						local w, d = world[s], nil
+						if w == nil then
+							d = Spots.dist(goal, s, c, px, py)
+						elseif w and w[1] == c then
+							d = ((w[2] - px) ^ 2 + (w[3] - py) ^ 2) ^ 0.5
+						end
+						if d and (not best or d < best) then best, at = d, s end
+					end
+				end
+				if best then e.spot = at end
+				if m then
+					m.c, m.x, m.y, m.top, m.lvl, m.spots, m.best, m.spot = c, px, py, top, lvl, spots, best, at
 				end
 			end
 		else
@@ -25034,6 +25066,8 @@ ns.RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, cast, spellID)
 end, "player")
 
 ns.On("PLAYER_FACTION_CHANGED", function()
+	-- refreshPlayer runs before the next evaluation can observe the change.
+	Own.hereDirty = true
 	Own.laterCache.ids = nil
 	refreshPlayer()
 	requestUpdate()
