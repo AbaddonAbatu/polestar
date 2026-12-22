@@ -4031,13 +4031,29 @@ test('Kurzen Compound (#6694) keeps the Horde key loop on the cave floor', { ski
 	const list = goals('forever/horde/40-50/01-stranglethorn-vale.guide');
 	const { goal } = list[at(list, 'Cage Key', is('collect', 97047))];
 	assert.deepEqual([goal.x, goal.y, goal.z], [48.87, 8.56, 24.5]);
-	const targets = goal.fromNpcsAt.split(';').map((index) => goal.fromNpcs[Number(index) - 1].npc);
-	assert.deepEqual(goal.spots.map((p, i) => [p.x, p.y, p.z, !!p.alt, targets[i]]), [
-		[48.87, 8.56, 24.5, false, 939],
-		[49.17, 6.34, 18.4, false, 978],
-		// Extra spawn groups appear on the map only.
-		[49.1, 8.1, 26.8, true, 939],
-		[47.3, 6.5, 15.2, true, 939],
+	assert.equal(goal.item, 216616);
+	const groups = goal.fromNpcsAt.split(';');
+	assert.equal(groups.length, goal.spots.length, 'one target group per spot');
+	const spots = goal.spots.map((p, i) => {
+		const targets = groups[i].split(',').map((index) => goal.fromNpcs[Number(index) - 1]?.npc);
+		return [p.x, p.y, p.z, !!p.alt, targets];
+	});
+	// Without drop rates both mobs contribute map markers. Below half the Elite's
+	// rate the Subchief still owns the second cave stop, but adds no markers.
+	const rates = refData().items[goal.item].drops.npc;
+	const eliteOnly = rates[939] != null && rates[978] < rates[939] / 2;
+	const alternatives = eliteOnly ? [
+		[49.1, 8.1, 26.8, true, [939]],
+	] : [
+		[49, 5.7, 18.9, true, [978]],
+		[49.1, 7.9, 26.8, true, [939, 978]],
+		[49.6, 4, 32.4, true, [978]],
+	];
+	assert.deepEqual(spots, [
+		[48.87, 8.56, 24.5, false, [939]],
+		[49.17, 6.34, 18.4, false, [978]],
+		...alternatives,
+		[47.3, 6.5, 15.2, true, [939]],
 	]);
 });
 
