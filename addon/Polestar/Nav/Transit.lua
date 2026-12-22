@@ -375,6 +375,23 @@ local function soonest(s, side, now, board)
 	return d, a, r
 end
 
+-- For one call per loop, only arrivals while the ship is away incur a
+-- wait, averaging half that absence. Stops can wrap past phase zero.
+function Transit.DockWait(id, side, fallback)
+	local s = serviceOf(id)
+	if not s or (s.kind ~= "boat" and s.kind ~= "zeppelin" and s.kind ~= "airship") then return fallback end
+	local part = s.routes and #s.routes == 1 and s.routes[1]
+	local calls = part and part[side]
+	local route = calls and #calls == 1 and routes[part.route]
+	local period = route and route.period
+	local stop = route and route.stops and route.stops[calls[1]]
+	if not period or period <= 0 or not stop or not stop[1] or not stop[2] then return fallback end
+	local dwell = (stop[2] - stop[1]) % period
+	if dwell == 0 then return fallback end
+	local away = period - dwell
+	return away * away / (2 * period) / 1000 + (s.board or 0)
+end
+
 function Transit.NextDeparture(kind, id, now, side)
 	local s = serviceOf(id)
 	if not s then return nil end
@@ -383,9 +400,10 @@ function Transit.NextDeparture(kind, id, now, side)
 	if d and r < huge then return (s.pre or 0) + d / 1000, r / 1000 + (s.post or 0), true end
 	local from = SIDES[side]
 	local wait, ride = s.wait or {}, s.ride or {}
-	if from then return wait[from], ride[from], false end
-	if (wait.b or huge) < (wait.a or huge) then return wait.b, ride.b, false end
-	return wait.a, ride.a, false
+	if from then return Transit.DockWait(id, from, wait[from]), ride[from], false end
+	local a, b = Transit.DockWait(id, "a", wait.a), Transit.DockWait(id, "b", wait.b)
+	if (b or huge) < (a or huge) then return b, ride.b, false end
+	return a, ride.a, false
 end
 
 function Transit.NextArrival(kind, id, now, side)

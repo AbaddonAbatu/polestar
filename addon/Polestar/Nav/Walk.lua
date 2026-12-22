@@ -319,7 +319,10 @@ function Walk.SwimFactor(water, map)
 	local P = engine()
 	if map ~= nil and not (P and P.IsNav3D and P.IsNav3D(map)) then return nil end
 	local T = Nav.travel
-	if not water and T and T.swimSeen then return T.swimSeen end
+	if water or not T then return nil end
+	if T.swimSeen ~= nil then return T.swimSeen or nil end
+	-- Before the first sample, use the same riding rank and abilities as the planner.
+	if T.SwimFactor then return T.SwimFactor() end
 end
 
 -- The router's options (Routing/Path.lua): water walking (a ghost), the

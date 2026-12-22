@@ -212,7 +212,9 @@ test('`travel build` with timetable sources: Transit data in TravelData.lua, loa
 			`,
 		}).emitted;
 		assert.deepEqual(lifts.map((l) => l.id), ['lift-undercity-west']);
-		assert.deepEqual(ferry, [168.5, 60.1, false], 'the ferry is timetabled, untimed');
+		const dwell = 317038 - 287026 + 30012; // the dock visit spans the cycle boundary
+		assert.ok(Math.abs(ferry[0] - ((317038 - dwell) ** 2 / (2 * 317038) / 1000 + 10)) < 1e-8);
+		assert.deepEqual(ferry.slice(1), [60.1, false], 'the ferry is timetabled, untimed');
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
