@@ -46,6 +46,24 @@ test('only a usable guide point takes control from the followed pin', () => {
 	assert.deepEqual(result, ['Guide point', 12, 1, true]);
 });
 
+test('returning to the guide with the getter unavailable leaves the last followed pin alone', () => {
+	const result = run(`
+		local pin, writes = { uiMapID = m, position = CreateVector2D(0.25, 0.75) }, 0
+		function C_Map.GetUserWaypoint() return pin end
+		function C_Map.SetUserWaypoint(p) writes = writes + 1; pin = p end
+		function C_Map.ClearUserWaypoint() error("unknown pin") end
+		Polestar.Set("nav.followBlizzard", true)
+		Polestar.Set("nav.blizzardWaypoint", true)
+		stub.fire("USER_WAYPOINT_UPDATED")
+		stub.runTimers()
+		assert(N.journey.IsBlizzardTarget(N.GetTarget()))
+		C_Map.GetUserWaypoint = nil
+		N.BackToGuide()
+		stub.runTimers()
+		emit({ N.IsOverride(), writes, pin.position.x, #Polestar.Errors() })`);
+	assert.deepEqual(result, [false, 0, 0.25, 0]);
+});
+
 test('Off by default: hiding the guide window leaves the target pin on both maps', () => {
 	const out = run(`
 		local r = { default = Polestar.Get("nav.hidePinsWithGuide"), world = world(), minimap = minimap() }

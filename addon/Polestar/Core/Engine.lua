@@ -15597,7 +15597,7 @@ Engine.RequestUpdate = requestUpdate
 -- guide, STEP_CHANGED follows GUIDE_CHANGED at once: while GUIDE_CHANGED is
 -- handed out, Engine.StepChangeFollows() says so, and a reader that redraws
 -- the same way for both (the guide window) draws once, for STEP_CHANGED.
-local function announceActive()
+local function announceActive(automatic)
 	generation = generation + 1
 	Own.progVer = Own.progVer + 1
 	Own.keptVer = Own.keptVer + 1
@@ -15605,9 +15605,9 @@ local function announceActive()
 	if not player then refreshPlayer() end
 	local was = Own.stepFollows
 	Own.stepFollows = guide ~= nil
-	ns.Fire("GUIDE_CHANGED", guide and guide.id or nil)
+	Own.fireMove("GUIDE_CHANGED", guide and guide.id or nil, automatic)
 	Own.stepFollows = was
-	if guide then ns.Fire("STEP_CHANGED", current) end
+	if guide then Own.fireMove("STEP_CHANGED", current, automatic) end
 	waypoint = findWaypoint()
 	ns.Fire("WAYPOINT_CHANGED", waypoint)
 end
@@ -25602,9 +25602,9 @@ function Own.followReworked()
 	persist()
 	for _, m in ipairs(moved) do
 		ns.Print(L["%s changed in this update and holds other quests now. Its tab moved to %s, which has the quests in your log."]:format(m.title, m.to.title))
-		if m.active then ns.Fire("GUIDE_CHANGED", m.to.id) end
+		if m.active then Own.fireMove("GUIDE_CHANGED", m.to.id, true) end
 	end
-	evaluate()
+	evaluate(nil, "reload")
 end
 
 -- Guides of the tabs an update reworked (Own.followReworked: the guide a tab
@@ -25689,12 +25689,12 @@ function Own.feedTabs()
 	if activeId then
 		local was = Own.stepFollows
 		Own.stepFollows = true
-		ns.Fire("GUIDE_CHANGED", activeId)
+		Own.fireMove("GUIDE_CHANGED", activeId, true)
 		Own.stepFollows = was
 	end
-	evaluate()
+	evaluate(nil, "reload")
 	if activeId and tabs[activeIndex] == activeTab and current == nil and not completedFired[activeId] then
-		ns.Fire("STEP_CHANGED", nil)
+		Own.fireMove("STEP_CHANGED", nil, true)
 	end
 end
 
@@ -25732,12 +25732,12 @@ function Own.replan(id)
 	if activeId then
 		local was = Own.stepFollows
 		Own.stepFollows = true
-		ns.Fire("GUIDE_CHANGED", activeId)
+		Own.fireMove("GUIDE_CHANGED", activeId, true)
 		Own.stepFollows = was
 	end
-	evaluate()
+	evaluate(nil, "reload")
 	if activeId and tabs[activeIndex] == activeTab and current == nil and not completedFired[activeId] then
-		ns.Fire("STEP_CHANGED", nil)
+		Own.fireMove("STEP_CHANGED", nil, true)
 	end
 end
 
@@ -25943,8 +25943,8 @@ ns.On("PACKS_CHANGED", function()
 		tabsDirty = true
 		useActive()
 		persist()
-		if replacedActive then ns.Fire("GUIDE_CHANGED", guide.id) end
-		evaluate()
+		if replacedActive then Own.fireMove("GUIDE_CHANGED", guide.id, true) end
+		evaluate(nil, "reload")
 	end
 	-- Tabs whose guide is gone close together and become absent at their
 	-- place before anything is saved, so their pins stay. The active tab, if
@@ -25971,8 +25971,8 @@ ns.On("PACKS_CHANGED", function()
 		end
 		useActive()
 		persist()
-		if activeGone then announceActive() end
-		evaluate()
+		if activeGone then announceActive(true) end
+		evaluate(nil, "reload")
 	end
 	local back = {}
 	for _, a in ipairs(absent) do
@@ -25999,8 +25999,8 @@ ns.On("PACKS_CHANGED", function()
 	end
 	useActive()
 	persist()
-	if not activeTab then announceActive() end
-	evaluate()
+	if not activeTab then announceActive(true) end
+	evaluate(nil, "reload")
 end)
 
 -- An experimental route chosen while its pack's load waited for a fight to

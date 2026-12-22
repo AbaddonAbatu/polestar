@@ -554,6 +554,54 @@ fn follow_blizzard_a_queued_pin_cannot_take_back_the_arrow_from_a_guide_choice()
 }
 
 #[test]
+fn follow_blizzard_disabling_follow_does_not_replace_the_players_pin_with_the_guide() {
+	let out = run_with_pin(
+		r#"
+		function C_Map.SetUserWaypoint(p) pin = p; stub.fire("USER_WAYPOINT_UPDATED") end
+		function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+		Polestar.Set("nav.blizzardWaypoint", true)
+		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		Polestar.Set("nav.followBlizzard", false)
+		stub.runTimers()
+		N.Reapply()
+		emit({ label(), pin.position.x, N.bridges.OwnsPin() })
+		update()
+		N.Reapply()
+		emit({ pin.position.x, N.bridges.OwnsPin() })
+	"#,
+	);
+	assert_eq!(out[0], json!(["Guide step", 0.25, false]));
+	assert_eq!(out[1], json!([0.7, true]));
+}
+
+#[test]
+fn follow_blizzard_does_not_clear_a_secret_pin_or_revive_it_after_combat() {
+	let out = run_with_pin(
+		r#"
+		local clears, secret = 0, nil
+		function issecretvalue(v) return secret ~= nil and v == secret end
+		function C_Map.ClearUserWaypoint() clears = clears + 1; pin = nil end
+		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		N.Hold(9000, 40, 50, "Your corpse", nil, 12)
+		secret = pin.position
+		stub.fire("USER_WAYPOINT_UPDATED")
+		stub.runTimers()
+		N.ReleaseTarget()
+		emit({ label(), N.GetTarget().z, clears, pin ~= nil })
+		secret = nil
+		stub.fire("PLAYER_REGEN_ENABLED")
+		stub.runTimers()
+		N.Unhold()
+		emit({ label(), clears, #Polestar.Errors() })
+	"#,
+	);
+	assert_eq!(out[0], json!(["Your corpse", 12, 0, true]));
+	assert_eq!(out[1], json!(["Guide step", 0, 0]));
+}
+
+#[test]
 fn follow_blizzard_guide_choice_does_not_clear_a_pin_after_another_target_takes_over() {
 	let out = run_with_pin(
 		r#"
