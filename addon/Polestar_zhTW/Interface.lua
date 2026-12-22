@@ -2085,6 +2085,8 @@ L["%s (your corpse is inside)"] = "%s（你的屍體在裡面）"
 L["the dungeon"] = "地城"
 L["Your corpse is inside %s: run back in through its entrance."] = "你的屍體在 %s 裡面：從入口跑回去。"
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "你可以在這裡復活"
+L["You can resurrect here."] = "你可以在這裡復活。"
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "已接受 %s 的召喚，前往 %s。"

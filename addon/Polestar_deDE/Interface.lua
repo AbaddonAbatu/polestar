@@ -4569,6 +4569,8 @@ L["%s (your corpse is inside)"] = "%s (deine Leiche ist drinnen)"
 L["the dungeon"] = "Dungeon"
 L["Your corpse is inside %s: run back in through its entrance."] = "Deine Leiche ist drinnen (%s): Lauf durch den Eingang wieder hinein."
 L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = "%s sieht man nur als Toter: Der Pfeil führt zuerst dorthin. Dein Leichnam ist auf der Karte markiert."
+L["You can resurrect here"] = "Du kannst hier wiederauferstehen"
+L["You can resurrect here."] = "Du kannst hier wiederauferstehen."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "Die Route ist an der Abgabe vorbeigegangen"
