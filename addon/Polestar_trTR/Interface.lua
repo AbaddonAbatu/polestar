@@ -2737,6 +2737,8 @@ L["Use Forever Leveling BiS when installed"] = "Kuruluysa Forever Leveling BiS'i
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "Serbest modda istek listesi görevleri"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "Serbest mod, önce gereken ön görevlerden başlayarak seni Forever Leveling BiS istek listelerindeki eşyaları veren görevlere yönlendirir. 1.16.1 veya daha yeni bir sürüm gerekir. Ödül seçimi değişmez."
 
 -- The smaller files (Complete and the report texts stay English)
 L["Enter"] = "Gir"
@@ -5691,6 +5693,9 @@ L["in your party too"] = "grubunda da var"
 L["waits for a group"] = "grup bekliyor"
 L["Free mode settings"] = "Serbest mod ayarları"
 -- L["In your bank"] = ""
+L["For your wish list: %s, from %s"] = "İstek listen için: %s (görev: %s)"
+L["Pick up"] = "Kabul et"
+L["Pick up: %s"] = "Kabul et: %s"
 
 -- Page.lua
 L["Hand in finished quests"] = "Biten görevleri teslim et"
@@ -6398,6 +6403,10 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "İstek listen için: %s"
+L["Wish list"] = "İstek listesi"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["The guides window only. Click to pick a size; right-click to reset."] = "Yalnızca rehberler penceresi. Boyut seçmek için tıkla; sıfırlamak için sağ tıkla."

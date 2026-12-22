@@ -725,6 +725,16 @@ local function layMain(on, route, y, width)
 	return Free.Hero.Lay(c)
 end
 
+-- How many of the route's quests are the player's own: a wish list pick-up
+-- (Free.lua's pickupRow) is not in the log yet.
+local function ownCount(list)
+	local n = 0
+	for _, r in ipairs(list or {}) do
+		if not r.pickup then n = n + 1 end
+	end
+	return n
+end
+
 -- Your quests: whether Free mode is on (off: Activate beside it), the order,
 -- the hand-in card, the route, the quests left out -> the y under them.
 local function layQuests(on, route, quests, ready, y, width)
@@ -749,7 +759,7 @@ local function layQuests(on, route, quests, ready, y, width)
 	y = layHandin(PAD, y, width, ready)
 	local H = parts.RouteH
 	H:SetWidth(width)
-	W.SetSection(H, L["Your quests"], #route > 0 and #route or nil)
+	W.SetSection(H, L["Your quests"], shown.count > 0 and shown.count or nil)
 	at(H, PAD, y - 18)
 	y = y + 34
 	if #route == 0 then
@@ -780,13 +790,13 @@ function P.Render()
 		W.SetScrollContent(scroll, y + 24)
 		return
 	end
+	local list, info = Free.Route()
 	local quests = Free.Quests()
 	local byQuest = {}
 	for _, q in ipairs(quests) do byQuest[q.quest] = q end
-	local list, info = Free.Route()
 	list, info = list or {}, info or {}
 	local route = entries(list, byQuest, on, info, page == "quests" and #list or PREVIEW_ROWS)
-	shown.count = #route
+	shown.count = ownCount(list)
 	if page == "main" then
 		local top = y
 		y = layMain(on, route, top, width)
@@ -817,20 +827,10 @@ P.parts = parts
 -- The sidebar: the three pages
 ---------------------------------------------------------------------------
 
--- How many of the route's quests are the player's own: a wish list pick-up
--- (Free.lua's pickupRow) is not in the log yet.
-local function ownCount()
-	local n = 0
-	for _, r in ipairs(Free.Route() or {}) do
-		if not r.pickup then n = n + 1 end
-	end
-	return n
-end
-
 function P.Nav()
 	return {
 		{ key = "main", label = L["Main page"], icon = "house" },
-		{ key = "quests", label = L["Your quests"], icon = "icon-freemode", count = ownCount() },
+		{ key = "quests", label = L["Your quests"], icon = "icon-freemode", count = ownCount(Free.Route()) },
 		{ key = "about", label = L["About Free mode"], icon = "info" },
 	}, page
 end

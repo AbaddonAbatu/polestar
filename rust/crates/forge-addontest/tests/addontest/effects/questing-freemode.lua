@@ -26,7 +26,7 @@ local function on()
 	if not free().IsOn() then free().Start() end
 	stub.advance(1)
 end
--- Forever Leveling BiS's API as its version 6 gives it (Lookup/Wish.lua): item 8999, which the fixture's Codex does
+-- Forever Leveling BiS's API as its version 6 gives it (Polestar_FreeMode/Wish.lua): item 8999, which the fixture's Codex does
 -- not hold, on the wish list, its GetSources giving Merrow's Errand (7101, at Merrow Fields) as the quest for it.
 local function wishAPI()
 	stub.addonsLoaded.ForeverLevelingBiS = true
@@ -39,6 +39,7 @@ end
 local function noWishAPI() ForeverLevelingBiS_API, stub.addonsLoaded.ForeverLevelingBiS = nil, nil end
 return {
 	setup = function()
+		wishAPI() -- present when Free mode first loads
 		w = stub.world
 		E = Polestar.Engine
 		w.addMap(9001, { name = "Hale's Reach", c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 })
@@ -127,12 +128,6 @@ return {
 			free().Plan(true)
 			stub.advance(1)
 			return steps()
-		end },
-		-- At a turn-in offering a choice: the wished one the pick (the reward panel's mark, auto-pick), or the one
-		-- that sells for the most.
-		["free.wishlistReward"] = { with = { ["free.wishlist"] = true }, prepare = wishAPI, cleanup = noWishAPI, probe = function()
-			local order, why = Polestar.QoL.Rewards.Rank({ { index = 1, itemID = 9001, value = 500 }, { index = 2, itemID = 8999, value = 10 } })
-			return table.concat(order, ",") .. " " .. tostring(why)
 		end },
 		-- The section's Open button opens the main window on Free mode's Main page, where Free mode is turned on and
 		-- off; opening it turns nothing on.

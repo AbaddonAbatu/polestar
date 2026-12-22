@@ -1886,6 +1886,8 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "자유 모드에서 위시리스트 퀘스트 안내"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "자유 모드에서 Forever Leveling BiS 위시리스트의 아이템을 보상으로 주는 퀘스트를 선행 퀘스트부터 안내합니다. 1.16.1 이상이 필요합니다. 보상 선택에는 영향을 주지 않습니다."
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "던전 및 이동"
@@ -6607,6 +6609,9 @@ L["Order: best rewards first"] = "순서: 좋은 보상 먼저"
 L["in your party too"] = "파티원도 진행 중"
 L["waits for a group"] = "파티 필요"
 -- L["In your bank"] = ""
+L["For your wish list: %s, from %s"] = "위시리스트: %s (퀘스트: %s)"
+L["Pick up"] = "수락"
+L["Pick up: %s"] = "수락: %s"
 
 -- Page.lua
 L["Hand in finished quests"] = "완료한 퀘스트 제출"
@@ -7296,6 +7301,10 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "위시리스트: %s"
+L["Wish list"] = "위시리스트"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "%s(으)로 돌아가기"

@@ -1,5 +1,5 @@
 'use strict';
-// Free mode's wish list pick-ups (free.wishlist; Lookup/Wish.lua, Polestar_FreeMode/Free.lua's pickupRow): a quest
+// Free mode's wish list pick-ups (free.wishlist; Polestar_FreeMode/Wish.lua, Polestar_FreeMode/Free.lua's pickupRow): a quest
 // that rewards an item on the player's Forever Leveling BiS wish list is a "Pick up" stop at its giver while the
 // character can take it; once in the log it is a held quest whose step names the item. The wish lists come from
 // Forever Leveling BiS's public API (version 6: GetWishLists, GetWishList, OnWishListChanged, GetSources), faked here
@@ -44,7 +44,7 @@ ForeverLevelingBiS_API = { version = 6,
 }
 
 // `items`: more test items ({ itemID: questID }); `patch(codex)`: changes to the fixture before it is packed.
-function run(script, { wishes = flb(), items = {}, patch } = {}) {
+function run(script, { wishes = flb(), items = {}, patch, ui = false } = {}) {
 	const codex = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'codex', 'free-mode.json'), 'utf8'));
 	if (patch) patch(codex);
 	for (const [id, quest] of Object.entries({ ...ITEMS, ...items })) {
@@ -66,7 +66,7 @@ w.class, w.className = "WARRIOR", "Warrior"
 w.moveTo(9001, 10, 90)
 w.complete({ 7001, 7002, 7003, 7004, 7005, 7106, 7110 })
 ${wishes}`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Lookup/Lookup.xml'] }],
+		addons: ui ? ['Polestar'] : [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Lookup/Lookup.xml'] }],
 		login: true,
 		script: `local E, F, w = Polestar.Engine, Polestar.Free, stub.world
 -- The route as one line per row: quest, "pickup" or "held", the step's title, its first goal's kind, its note.
@@ -130,7 +130,7 @@ test('without the wish list API (Forever Leveling BiS missing or older), nothing
 	// Before 1.16.1 the lists were only in its saved variables: Polestar reads none of them.
 	const saved = `ForeverLevelingBiSChar = { key = "Tester-Realm" }
 ForeverLevelingBiSDB = { chars = { ["Tester-Realm"] = { wish = { { id = 8101 } } } } }`;
-	const [o] = run(`${START} emit({ route = route(), available = Polestar.FreeWish.Available() })`,
+	const [o] = run(`${START} emit({ route = route(), available = Polestar.FreeWish ~= nil })`,
 		{ wishes: `${saved}\n${flb({ api: false })}` });
 	assert.deepEqual(o, { route: '', available: false });
 });
@@ -147,17 +147,79 @@ emit({ before = before, removed = removed, added = route() })`);
 	assert.equal(o.added, pickupLine, 'starred again: its pick-up comes back');
 });
 
-test('a reward quest with an earlier quest still to do leads to that one first, its note naming the reward quest', () => {
+test('one prerequisite names the reward quest and only shows the item once', () => {
+	const patch = (c) => { c.quests['7102'].pre = [7101]; };
+	const [o] = run(`${START} emit({ line = route() })`,
+		{ patch, items: { 8105: 7102 }, wishes: flb({ lists: [[8105], [8105]] }) });
+	assert.equal(o.line, "7101|pickup|Pick up: Merrow's Errand|accept|For your wish list: Wish Item 8105, from Oake's Fields");
+});
+
+test('bag and bank ownership remove a pick-up even before a star changes', () => {
+	const [o] = run(`${START}
+w.addItem(8101, 1) stub.advance(1)
+local bag = route()
+w.bank[8101] = 1
+w.removeItem(8101) stub.advance(1)
+local bank = route()
+w.bank[8101] = nil
+stub.fire("BAG_UPDATE_DELAYED") stub.advance(1)
+emit({ bag = bag, bank = bank, back = route() })`);
+	assert.deepEqual(o, { bag: '', bank: '', back: pickupLine });
+});
+
+test('removing a star clears stale pins and exclusions without a log event', () => {
+	const [o] = run(`${START}
+F.Pin(7101, true)
+FLB_TEST.unstar(8101) stub.advance(1)
+local pinned = F.Pinned()
+FLB_TEST.star(8101) stub.advance(1)
+F.LeaveOut(7101, true)
+FLB_TEST.unstar(8101) stub.advance(1)
+emit({ pinned = pinned or false, left = #F.LeftOut() })`);
+	assert.deepEqual(o, { pinned: false, left: 0 });
+});
+
+test('a shared prerequisite names both items without attributing them to the same quest', () => {
 	// Oake's Fields (7102) and After the Errand (7108) both come after Merrow's Errand (7101): one pick-up, at 7101,
-	// for both items, named by the lower reward quest every plan.
+	// for both items in a stable order.
 	const patch = (c) => { c.quests['7102'].pre = [7101]; c.quests['7108'].pre = [7101]; };
 	const [o] = run(`${START}
 local first = route()
 F.Plan(true) stub.advance(2)
 emit({ first = first, again = route() })`, { patch, items: { 8105: 7102, 8106: 7108 }, wishes: flb({ lists: [[8106, 8105]] }) });
-	const line = '7101|pickup|Pick up: Merrow\'s Errand|accept|For your wish list: Wish Item 8105, Wish Item 8106, from Oake\'s Fields';
+	const line = '7101|pickup|Pick up: Merrow\'s Errand|accept|For your wish list: Wish Item 8105, Wish Item 8106';
 	assert.equal(o.first, line);
 	assert.equal(o.again, line, 'the same note on the next plan');
+});
+
+test('a pick-up can be left out and brought back without a quest log event', () => {
+	const [o] = run(`${START}
+stub.fire("QUEST_LOG_UPDATE") stub.advance(1)
+F.LeaveOut(7101, true) stub.advance(1)
+local hidden = route()
+F.BringBack() stub.advance(1)
+emit({ hidden = hidden, back = route() })`);
+	assert.deepEqual(o, { hidden: '', back: pickupLine });
+});
+
+test('unavailable reward chains never send a player to an unrelated prerequisite', () => {
+	for (const block of [
+		'r.classes = 128', 'r.unseen = true',
+		'r.activePre = { 7103 }; r.pre = {}', 'r.acceptRep = { faction = 72, standing = 6 }; r.pre = {}',
+	]) {
+		const [o] = run(`local C = Polestar.Codex
+local quest = C.Quest
+C.Quest = function(id)
+	local r = quest(id)
+	if r and id == 7108 then
+		r.pre = { 7101 }
+		${block}
+	end
+	return r
+end
+${START} emit({ route = route() })`, { wishes: flb({ lists: [[8103]] }) });
+		assert.equal(o.route, '', JSON.stringify(block));
+	}
 });
 
 test('a pick-up left out is listed with the quests left out, and comes back on its own', () => {
@@ -227,78 +289,125 @@ emit({ open = open, closed = route() })`);
 	assert.equal(o.closed, '', 'Pell\'s Watch done: Merrow\'s Errand is closed for good');
 });
 
-// The reward picks (free.wishlistReward): the whole addon, with 8101 wished through the API.
-function rewardRun(script) {
-	return runAddon({
-		stubs: ['stub_world.lua'],
-		before: `${flb({ lists: [[8101]] })}
-stub.world.level, stub.world.faction, stub.world.race = 20, "Alliance", "Human"`,
-		addons: ['Polestar'],
+test('the page lists pick-ups but both counts only include quests in the log', () => {
+	const [o] = run(`w.accept(7121, {}, "Incursion Mission 1")
+${START}
+Polestar.UI.ShowFreeMode("quests")
+stub.advance(0.3)
+local page = F.Page
+local shown = page.Shown()
+emit({ nav = page.Nav()[2].count, heading = shown.count, rows = #shown })`, { ui: true });
+	assert.deepEqual(o, { nav: 1, heading: 1, rows: 2 });
+});
+
+test('missing methods after a successful read clear the old suggestion', () => {
+	const [o] = run(`${START}
+local initial = route()
+ForeverLevelingBiS_API.GetWishLists = nil
+ForeverLevelingBiS_API.GetWishList = nil
+F.Plan(true) stub.advance(1)
+emit({ initial = initial, now = route() })`);
+	assert.deepEqual(o, { initial: pickupLine, now: '' });
+});
+
+test('login and disabled Free mode never read or subscribe to wish lists', () => {
+	const [o] = run(`local loaded = C_AddOns.IsAddOnLoaded("Polestar_FreeMode")
+local atLogin = Polestar.FreeWish ~= nil
+for source, addon in pairs(stub.addonSources) do
+	assert(addon ~= "Polestar_FreeMode" and not source:find("/Wish.lua", 1, true), source)
+end
+assert(F.Start()) stub.advance(2)
+emit({ loaded = loaded, atLogin = atLogin, listeners = #FLB_TEST.listeners, reads = reads })`,
+		{ wishes: `${flb()}
+reads = 0
+ForeverLevelingBiS_API.GetWishLists = function() reads = reads + 1 return {} end` });
+	assert.deepEqual(o, { loaded: false, atLogin: false, listeners: 0, reads: 0 });
+});
+
+test('old, throwing and malformed APIs leave the regular route intact', () => {
+	for (const change of [
+		'version = 5',
+		'GetWishLists = false, GetWishList = false',
+		'GetWishLists = function() error("unavailable") end',
+		'GetWishLists = function() return { false, {}, { items = { {}, { id = 0/0 }, { id = 1/0 }, { id = 8101.5 } } } } end',
+		'GetWishLists = function() return { setmetatable({}, { __index = function() error("changed") end }) } end',
+		'GetSources = function() error("unavailable") end',
+		'GetSources = function() return { false, { type = "quest", id = 7101.5 } } end',
+	]) {
+		const [o] = run(`w.accept(7121, {}, "Incursion Mission 1")
+${START} emit({ route = route() })`, { wishes: `${flb({ lists: [[8107]], sources: { 8107: [7101] } })}
+for k,v in pairs({ ${change} }) do ForeverLevelingBiS_API[k] = v end` });
+		assert.match(o.route, /^7121\|held\|/, change);
+		assert.doesNotMatch(o.route, /pickup/, change);
+	}
+});
+
+test('a failed subscription can recover without registering twice', () => {
+	const [o] = run(`local api = ForeverLevelingBiS_API
+local listen = api.OnWishListChanged
+api.OnWishListChanged = function() error("not ready") end
+${START}
+api.OnWishListChanged = listen
+F.Plan(true) F.Plan(true) stub.advance(1)
+FLB_TEST.unstar(8101) stub.advance(1)
+emit({ listeners = #FLB_TEST.listeners, route = route() })`);
+	assert.deepEqual(o, { listeners: 1, route: '' });
+});
+
+test('the wish list leaves the automatic reward and guide pick unchanged', () => {
+	const [o] = runAddon({
+		stubs: ['stub_qol.lua'], before: flb({ lists: [[8101]] }),
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Gear/Gear.xml', 'QoL/QoL.xml', 'Lookup/Lookup.xml'] }],
 		login: true,
-		script,
-	}).emitted;
-}
-
-test('the reward panel\'s best choice and auto-pick take a wished choice first, before an upgrade', () => {
-	const [o] = rewardRun(`local R = Polestar.QoL.Rewards
-local choices = { { index = 1, itemID = 9001, value = 500 }, { index = 2, itemID = 8101, value = 10 },
-	{ index = 3, itemID = 9002, value = 50, upgrade = true, delta = 5 } }
+		script: `local q, G = stub.qol, Polestar.Gear
 Polestar.Set("free.wishlist", true)
-local on, onWhy = R.Rank(choices)
-Polestar.Set("free.wishlistReward", false)
-local off, offWhy = R.Rank(choices)
-Polestar.Set("free.wishlistReward", true) Polestar.Set("free.wishlist", false)
-local parentOff, parentWhy = R.Rank(choices)
-emit({ on = on[1], onWhy = onWhy, off = off[1], offWhy = offWhy, parentOff = parentOff[1], parentWhy = parentWhy })`);
-	assert.deepEqual(o, { on: 2, onWhy: 'wish', off: 3, offWhy: 'upgrade', parentOff: 3, parentWhy: 'upgrade' });
-});
-
-test('the guide\'s reward pick is a wished choice, said so, and follows the wish list as it changes', () => {
-	// Gear's own ranking stubbed: choice 1 (9001) an upgrade and the gear pick, choice 2 (8101) on the wish list.
-	const [o] = rewardRun(`local G = Polestar.Gear
-Polestar.ItemDB = Polestar.ItemDB or {}
-Polestar.ItemDB.Quest = function(id) if id == 500 then return { choices = { 9001, 8101 } } end end
+Polestar.Set("qol.rewardAutoPick", true)
+Polestar.Free.Load()
+q.items[9001] = { name = "Cloak", price = 500 }
+q.items[8101] = { name = "Wish Item", price = 10 }
+q.choices = { { id = 9001 }, { id = 8101 } }
+G.IsEnabled = function() return false end
+q.questComplete()
+stub.runTimers()
+local taken = {}
+for _, c in ipairs(q.calls) do if c[1] == "GetQuestReward" then taken[#taken + 1] = c[2] end end
+Polestar.ItemDB = { Quest = function() return { choices = { 9001, 8101 } } end }
 G.GetWeights = function() return {} end
-G.RankChoices = function() return { { index = 1, id = 9001, upgrade = true }, { index = 2, id = 8101, upgrade = false } }, 1, nil, false, false end
-Polestar.Set("free.wishlist", true)
-local p = G.QuestPick(500)
-local wished = { pick = p.pick, wish = p.wish or false, upgrade = p.upgrade }
--- Unstarred (OnWishListChanged): the gear pick again.
-FLB_TEST.unstar(8101)
-local q = G.QuestPick(500)
-emit({ wished = wished, after = { pick = q.pick, wish = q.wish or false } })`);
-	assert.deepEqual(o.wished, { pick: 2, wish: true, upgrade: false });
-	assert.deepEqual(o.after, { pick: 1, wish: false });
+G.RankChoices = function() return { { id = 9001, upgrade = true }, { id = 8101 } }, 1, nil, false, false end
+emit({ taken = taken, guide = G.QuestPick(500).pick })`,
+	}).emitted;
+	assert.deepEqual(o, { taken: [1], guide: 1 });
 });
 
-test('in Gear advice, the reward pick stands under the wish list switch, Use Forever Leveling BiS beside it', () => {
-	// The real settings page (Polestar_Options/Gear/Options.lua), Forever Leveling BiS installed and the switch on:
-	// children open in the left column under their parent's line, so the switch starts its line in that column.
+test('only the route setting appears beside the gear integration when installed', () => {
 	const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.xml', 'Gear/Gear.xml', 'Maps/Maps.xml',
 		'QoL/QoL.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml', 'Rares/Rares.xml', 'Alts/Alts.xml'];
-	const [o] = runAddon({
-		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `stub.addonsLoaded.ForeverLevelingBiS = true
-			Polestar.UI.LoadOptions()
-			uistub.install()
-			stub.login()
-			Polestar.Set("free.wishlist", true)
-			Polestar.UI.ShowOptions("questing")
-			local O = Polestar.UI.Options
-			O.Select("questing", Polestar.L["Rewards & gear"])
-			local r = O.Controls("questing", Polestar.L["Rewards & gear"])
-			local function at(w)
-				if not w then return { shown = false } end
-				local _, _, _, x = w:GetPoint(1)
-				return { x = x, top = w.psTop, shown = w:IsShown() }
-			end
-			emit({ wish = at(r["free.wishlist"]), pick = at(r["free.wishlistReward"]), flb = at(r["gear.useFlbis"]) })`,
-	}).emitted;
-	assert.equal(o.wish.shown, true, JSON.stringify(o));
-	assert.equal(o.pick.shown, true, 'the switch on: its child shows');
-	assert.equal(o.flb.top, o.wish.top, 'Use Forever Leveling BiS on the switch\'s line');
-	assert.ok(o.flb.x > o.wish.x, 'beside it, in the right column');
-	assert.ok(o.pick.top > o.wish.top, 'the reward pick under the switch\'s line');
-	assert.equal(o.pick.x, o.wish.x + 24, 'in the switch\'s column, indented as a child');
+	for (const installed of [true, false]) {
+		const [o] = runAddon({
+			stubs: ['stub_world.lua', 'stub_ui.lua'],
+			addons: [{ name: 'Polestar', files: ALL }],
+			script: `stub.addonsLoaded.ForeverLevelingBiS = ${installed}
+				Polestar.UI.LoadOptions()
+				assert(Polestar.GetDefault("free.wishlist") == false)
+				uistub.install()
+				stub.login()
+				Polestar.Set("free.wishlist", true)
+				Polestar.UI.ShowOptions("questing")
+				local O = Polestar.UI.Options
+				O.Select("questing", Polestar.L["Rewards & gear"])
+				local r = O.Controls("questing", Polestar.L["Rewards & gear"])
+				local function at(w)
+					if not w then return { shown = false } end
+					local _, _, _, x = w:GetPoint(1)
+					return { x = x, top = w.psTop, shown = w:IsShown() }
+				end
+				emit({ wish = at(r["free.wishlist"]), pick = at(r["free.wishlistReward"]), flb = at(r["gear.useFlbis"]) })`,
+		}).emitted;
+		assert.equal(o.wish.shown, installed);
+		assert.equal(o.pick.shown, false);
+		if (installed) {
+			assert.equal(o.flb.top, o.wish.top);
+			assert.ok(o.flb.x > o.wish.x);
+		}
+	}
 });
