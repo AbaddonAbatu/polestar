@@ -51,6 +51,7 @@
 //!     reference data's `pts` and `more`); x, y map percent (frame 0 = Era,
 //!     1 = live), r yards
 //!   items[id]   = { name, nNpc, npc, chance, ..., nObj, object, chance, ..., vendor, ... }
+//!     droppers capped (Options::max_droppers), extended to 24 placed sources for quest items
 //!     chance in percent, best first; vendors to the end of the record
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -77,7 +78,8 @@ const HORDE: u32 = 178;
 pub struct Options {
 	/// yards: points closer than this to a centroid join it
 	pub cluster_radius: f64,
-	/// NPC drop sources per item (best chance first), plus explicit additions from corrections.
+	/// NPC drop sources per item (best chance first); quest items can keep up to 24 placed sources,
+	/// plus explicit additions from corrections.
 	pub max_droppers: usize,
 	/// object sources per item
 	pub max_object_sources: usize,
@@ -262,8 +264,9 @@ fn placed_creature(npcs: &V, id: f64) -> bool {
 }
 
 /// Sorted top-N sources from { "<id>": chance }, the ones `keep` takes: those `placed` holds before the others, then
-/// best chance first, ties by id. Explicit additions survive the cutoff in their original order.
-fn top_sources(drops: &V, cap: usize, added: &[f64], keep: impl Fn(f64) -> bool, placed: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
+/// best chance first, ties by id. For quest items keep up to 24 placed sources even past the normal cap;
+/// explicit additions from corrections also survive the cutoff in their sorted order.
+fn top_sources(drops: &V, cap: usize, quest_item: bool, added: &[f64], keep: impl Fn(f64) -> bool, placed: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
 	let mut out: Vec<(f64, f64, bool)> = if drops.is_object() {
 		drops.entries().into_iter().map(|(k, c)| (forge_guide::js::str_to_num(&k), round_chance(c.num()))).filter(|(id, _)| id.is_finite() && keep(*id)).map(|(id, c)| (id, c, placed(id))).collect()
 	} else {
@@ -279,6 +282,7 @@ fn top_sources(drops: &V, cap: usize, added: &[f64], keep: impl Fn(f64) -> bool,
 		}
 		a.0.partial_cmp(&b.0).unwrap()
 	});
+	let cap = if quest_item { cap.max(out.iter().filter(|s| s.2).count().min(24)) } else { cap };
 	out.into_iter().enumerate().filter(|(i, (id, _, _))| *i < cap || added.contains(id)).map(|(_, (id, c, _))| (id, c)).collect()
 }
 
@@ -509,9 +513,12 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 			warnings.push(format!("item {id} referenced by a quest is missing from items.json"));
 			continue;
 		}
+		// Keep local quest droppers such as the Frayfeather Hippogryph (#6865) without
+		// pulling hundreds of sources into QuestDB for widely dropped quest items.
+		let quest_item = it.get("questItem").truthy();
 		let added = list(&item_corrections.get(&id.to_string()).get("addDrops").get("npc"));
-		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, &added, |n| !test_creature(&npcs, n), |n| placed_creature(&npcs, n));
-		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, &[], |_| true, |_| true);
+		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, quest_item, &added, |n| !test_creature(&npcs, n), |n| placed_creature(&npcs, n));
+		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, false, &[], |_| true, |_| true);
 		let mut vendors = list(&it.get("vendors"));
 		vendors.sort_by(|a, b| a.partial_cmp(b).unwrap());
 		vendors.truncate(o.max_vendors);

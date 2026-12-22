@@ -1696,3 +1696,12 @@ test('Lord Banehollow keeps only the Felwood point for quests 7623, 7624 and 762
 test("Safety Checks names the helmet's supplies without moving them (#5794)", () => {
 	assert.deepEqual(corrections.objects[667674]?.set, { name: "Explorers' League Supplies" });
 });
+
+// #7046: End of the Dark Horde (84377) hands in to Master Mathias Shaw (332) in Stormwind Old Town SI:7,
+// not General Marcus Jonathan (466) at the Stormwind gates.
+test('End of the Dark Horde (84377) hands in only to Master Mathias Shaw (332) (#7046)', () => {
+	const set = corrections.quests[84377]?.set;
+	assert.ok(set, '84377 correction present');
+	assert.equal(set.races, 4294967373);
+	assert.deepEqual(set.end, { npc: [332], object: [] });
+});

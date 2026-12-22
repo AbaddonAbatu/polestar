@@ -95,7 +95,7 @@ function mapsLua(data) {
 }
 
 // SIM_WORK: per quest of the packs' guides, the objectives a hand-in cannot
-// take on its own (kill, talk, object, event lines of the quest data), as
+// take on its own (required kill, talk, object and event lines), as
 // { i = line, t = kind, id, map, x, y }. A quest's item lines stay out: an
 // item may come before the accept, from a reward or a vendor, which the stub
 // bags do not follow. The simulated player finishes these lines only through
@@ -110,7 +110,7 @@ function workLua(list, data) {
 		const quest = data.quests[q];
 		const lines = ((quest && quest.objectives) || [])
 			.map((o, i) => ({ o, i: i + 1 }))
-			.filter(({ o }) => o.type === 'kill' || o.type === 'talk' || o.type === 'object' || o.type === 'event')
+			.filter(({ o }) => o.optional !== true && ['kill', 'talk', 'object', 'event'].includes(o.type))
 			.map(({ o, i }) => `{ i = ${i}, t = ${JSON.stringify(o.type)}, id = ${o.id == null ? 'nil' : o.id}, n = ${o.count || 1}, map = ${o.map == null ? 'nil' : o.map}, x = ${o.x == null ? 'nil' : o.x}, y = ${o.y == null ? 'nil' : o.y} }`);
 		if (lines.length) rows.push(`[${q}] = { ${lines.join(', ')} }`);
 	}
@@ -980,7 +980,7 @@ for _, s in ipairs(G.steps) do
 		end
 	end
 end
--- A quest's lines: those the guide's goals point at, and its kill, talk,
+-- A quest's lines: those the guide's goals point at, and its required kill, talk,
 -- object and event lines from the data (SIM_WORK), which only their goals
 -- finish: the game takes no hand-in with one open (act's turnin).
 local WORK_KIND = { kill = "monster", talk = "monster", object = "object", event = "event" }

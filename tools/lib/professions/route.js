@@ -1024,9 +1024,9 @@ function routeGuide(name, data, opts = {}) {
 				if (by && SIDES.every((s) => (by[s] || []).some((v) => seller.has(v)))) recipeBuy(x);
 			}
 		} else if (sec.by && sec.by.quest) {
-			// A rank from a quest: its items got first, the feeder the side's trainer hands out (the data
-			// hides the quest without it), then the quest taken, done and handed in; one set per side where the
-			// quests differ.
+			// A rank from a quest: its level reached, its items got, the feeder the side's trainer hands out
+			// (the data hides the quest without it), then the quest taken, done and handed in; one set per side
+			// where the quests differ.
 			const ids = SIDES.map((s) => sec.by.quest[s]);
 			const npcSide = (id, side) => {
 				const n = (data.npcs || {})[id];
@@ -1039,10 +1039,6 @@ function routeGuide(name, data, opts = {}) {
 			};
 			const items = new Map();
 			for (const q of new Set(ids)) for (const o of quests[q].objectives || []) if (o.type === 'item') items.set(o.id, Math.max(items.get(o.id) || 0, o.count));
-			for (const [item, n] of items) {
-				if (!route.materials[item]) throw new Error(`${P}: ${sec.rank}: the quest asks for ${itemName(item)}; give its ways in \`materials\``);
-				step('get', `Get ${countOf(n, item)}`, { tip: `For ${quests[ids[0]].title}, which teaches ${sec.rank} ${P}.`, lines: route.materials[item].length === 1 && route.materials[item][0] === 'vendor' ? [`  buy ${item} x${n} nearest`] : getLines(item, n), extra: { items: [{ item, count: n }], bands: [] } });
-			}
 			const questSteps2 = (q, only) => {
 				const quest = quests[q];
 				step('quest', `Accept ${quest.title}`, { only, tip: feeder(q, only || 'Alliance').length ? null : lvTip(q), lines: [`  accept ${q}`] });
@@ -1053,12 +1049,18 @@ function routeGuide(name, data, opts = {}) {
 				step('quest', `Hand in ${quest.title}`, { only, tip: `It teaches ${sec.rank} ${P}.`, lines: [`  turnin ${q}`] });
 			};
 			const same = ids[0] === ids[1];
-			// The quests' level, reached before the first of them is taken (the window asks it once).
+			// The quests' level, reached before the first of them is taken (the window asks it once), and before
+			// their items are got: a player under the level cannot take the quest, so would buy and carry them
+			// for nothing (#6122: Clamlette Surprise's eggs, clam meat and cheese bought at level 31).
 			const chain = ids.flatMap((q) => [q, ...feeder(q, 'Alliance'), ...feeder(q, 'Horde')]);
 			const need = Math.max(sec.level, ...chain.map((q) => quests[q].minLevel || 0));
 			if (need > level) {
 				step('level', `Reach level ${need}`, { tip: `${quests[ids[0]].title} asks for level ${need}.`, lines: [`  level ${need}`] });
 				level = need;
+			}
+			for (const [item, n] of items) {
+				if (!route.materials[item]) throw new Error(`${P}: ${sec.rank}: the quest asks for ${itemName(item)}; give its ways in \`materials\``);
+				step('get', `Get ${countOf(n, item)}`, { tip: `For ${quests[ids[0]].title}, which teaches ${sec.rank} ${P}.`, lines: route.materials[item].length === 1 && route.materials[item][0] === 'vendor' ? [`  buy ${item} x${n} nearest`] : getLines(item, n), extra: { items: [{ item, count: n }], bands: [] } });
 			}
 			for (const [i, side] of SIDES.entries()) {
 				const only = same && !feeder(ids[0], 'Alliance').length && !feeder(ids[0], 'Horde').length ? null : side;

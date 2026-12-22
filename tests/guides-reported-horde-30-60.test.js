@@ -4050,3 +4050,25 @@ test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop 
 	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
 	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
 });
+
+// #6979 (Cenden, 0.5.0.3 Beta): Supplies and Studies (97663) pointed at the eastern Dustbelcher camp (62.0,70.2)
+// instead of Mirage Flats and Camp Cagg on the west side of the Badlands (29.94,61.44 live), where the stone etchings
+// and Dustbelcher Ogres (2701/2715) sit.
+test('Badlands (#6979): data/places.json and data/guide-fixes.json move Supplies and Studies to Mirage Flats', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 'complete' && p.issue === 6979);
+	assert.ok(place && place.at, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.deepEqual(place.at, { map: 1418, x: 28.85, y: 60.4, frame: 'live' });
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6979 && f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
+	assert.match((tip && tip.tip) || '', /Mirage Flats/);
+});
+
+test('Badlands (#6836, #6979) tracks the supplies and both rubbings separately', { skip }, () => {
+	const list = goals('forever/horde/30-40/06-badlands.guide').map(({ goal }) => goal).filter((g) => g.quest === 97663 && g.item === 278515);
+	assert.deepEqual(list.map((g) => [g.t, g.oi, g.map, g.x, g.y]), [
+		['collect', 1, 1418, 30.21, 58.25],
+		['use', 2, 1418, 31.68, 60.9],
+		['use', 3, 1418, 28.85, 60.4],
+	]);
+});
