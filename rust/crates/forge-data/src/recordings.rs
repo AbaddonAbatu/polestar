@@ -338,11 +338,16 @@ impl SessionFiles {
 
 	/// The sessions whose player counts.
 	pub fn counted(&self) -> usize {
-		self.files.iter().filter(|f| f.counts).count()
+		self.counted_names().count()
 	}
 
 	pub fn names(&self) -> impl Iterator<Item = &str> {
 		self.files.iter().map(|f| f.file.as_str())
+	}
+
+	/// Counted sessions in file order, without reading their events again.
+	pub fn counted_names(&self) -> impl Iterator<Item = &str> {
+		self.files.iter().filter(|f| f.counts).map(|f| f.file.as_str())
 	}
 
 	/// Every session in file order, read from disk as it is reached.
@@ -658,8 +663,10 @@ impl RecordedDrops {
 	pub fn apply(&self, items: &Obj, removed: &dyn Fn(i64, &str, i64) -> bool) -> usize {
 		let mut written = 0;
 		// Per item: the recorded chance over the sources' at each source a trusted one replaced, and
-		// every source a recorded chance was written for.
+		// every source a recorded chance was written for. An item that already has known droppers only
+		// takes a new dropper on trusted evidence, so one stray kill cannot outrank them (#6113).
 		let mut scale: IndexMap<i64, (Vec<f64>, FxHashSet<(usize, i64)>)> = IndexMap::new();
+		let mut known_before: FxHashMap<i64, bool> = FxHashMap::default();
 		for (k, id, item, dc) in &self.0 {
 			let (k, id) = (*k, *id);
 			let kind = ["npc", "object"][k];
@@ -667,6 +674,7 @@ impl RecordedDrops {
 			if !it.truthy() || removed(*item, kind, id) {
 				continue;
 			}
+			let had_known = *known_before.entry(*item).or_insert_with(|| ["npc", "object"].iter().any(|kk| !it.get("drops").get(kk).entries().is_empty()));
 			if !it.get("drops").truthy() {
 				let d = Obj::new();
 				d.set("npc", Obj::new());
@@ -677,7 +685,7 @@ impl RecordedDrops {
 				it.get("drops").set(kind, Obj::new());
 			}
 			let cur = it.get("drops").get(kind).get(&id.to_string());
-			if !cur.is_nullish() && !dc.trusted {
+			if !dc.trusted && (!cur.is_nullish() || (cur.is_undef() && had_known)) {
 				continue;
 			}
 			let (ratios, measured) = scale.entry(*item).or_default();
@@ -3395,6 +3403,20 @@ mod tests {
 	}
 
 	#[test]
+	fn an_untrusted_drop_adds_no_new_dropper_when_known_droppers_exist() {
+		// #6113: a single player killing Chakuyak (268558) while on quest looted Prairie Wolf Heart,
+		// which already had known droppers; one untrusted sample must not add a 100% dropper.
+		let npcs = r#"{"1501":{"id":1501,"name":"Mindless Zombie","spawns":{}},"1502":{"id":1502,"name":"Other Mob","spawns":{}}}"#;
+		let t = Tables::new("{}", npcs, LINEN);
+		t.apply(&from(&[A], &loot(1502, 2589, 1, 1)));
+		assert!(t.items.get("2589").get("drops").get("npc").get("1502").is_undef());
+		assert_eq!(t.items.get("2589").get("drops").get("npc").get("1501").as_num(), Some(5.0));
+		// Once three trusted players observe the dropper, the new dropper is recorded.
+		t.apply(&from(&[A, B, C], &loot(1502, 2589, 12, 12)));
+		assert_eq!(t.items.get("2589").get("drops").get("npc").get("1502").as_num(), Some(100.0));
+	}
+
+	#[test]
 	fn with_drop_chances_off_the_sources_chances_stand() {
 		// #2585/#2747: loot-window chances read 1.2-3x high, so the data build passes them by: three
 		// trusted players looting 12 of 12 leave Linen at its source's 5%, and fill no gap.
@@ -3742,6 +3764,8 @@ mod tests {
 		assert_eq!(stringify(&t1.quest("364"), None), stringify(&t2.quest("364"), None));
 		assert_eq!(rev.finish(), revision(&whole));
 		std::fs::remove_dir_all(&dir).unwrap();
+		// Expiry can use the scan alone, even with the session files gone.
+		assert!(scan.counted_names().eq(whole.iter().filter(|r| r.counts).map(|r| r.file.as_str())));
 	}
 
 	#[test]

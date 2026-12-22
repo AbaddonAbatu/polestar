@@ -314,8 +314,10 @@ local function night(h, sky, height, opts)
 	n.Band = Theme.Band(sky, "BACKGROUND", -5)
 	n.Band:SetPoint("TOPLEFT", sky, "TOPLEFT", 0, 0)
 	n.Band:SetPoint("TOPRIGHT", sky, "TOPRIGHT", 0, 0)
-	n.Band:SetHeight(min(BAND_H, height))
-	local x0, x1, y0, y1 = Theme.BandCoords(INNER, min(BAND_H, height))
+	local bandH = min(BAND_H, height)
+	n.Band:SetHeight(bandH)
+	local x0, x1, y0, y1 = Theme.BandCoords(INNER, bandH)
+	if height < BAND_H then y0, y1 = 0, 1 end
 	n.Band:SetTexCoord(x0 + BAND_SHIFT, x1 + BAND_SHIFT, y0, y1)
 	n.Band:SetAlpha(opts.band or 0.7)
 	if W.Haze then
@@ -325,8 +327,7 @@ local function night(h, sky, height, opts)
 	W.Painter(n.Ground, function(t)
 		t:SetShown(house())
 		local tr, tg, tb = Theme.Color("scrim")
-		local br, bg, bb = Theme.Color(opts.bottom or "bg")
-		vgrad(t, tr, tg, tb, 1, br, bg, bb, 1)
+		vgrad(t, tr, tg, tb, 0.72, tr, tg, tb, 0)
 	end)
 	return n
 end
@@ -337,6 +338,7 @@ local function emblem(parent, size, x, y, bloom, beamH)
 	local e = W.Tex(parent, "ARTWORK", "emblem", "accent")
 	e:SetSize(size, size)
 	e:SetPoint("CENTER", parent, "TOPLEFT", x, -y)
+	if W.SeasonalHat then e.Hat = W.SeasonalHat(parent, e, size) end
 	local glow = W.Tex(parent, "BORDER", "glow", nil, 3)
 	glow:SetSize(bloom, bloom)
 	glow:SetPoint("CENTER", e, "CENTER", 0, 0)
@@ -755,12 +757,13 @@ PAGES[#PAGES + 1] = {
 		h.Art.Fade:Hide()
 		h.Art.Top:Hide()
 		h.Art.Rule:Hide()
+		local softMasked = UI.ZoneArt.SoftFade and UI.ZoneArt.SoftFade(h.Art) or false
 		h.Sky = CreateFrame("Frame", nil, h)
 		h.Sky:SetAllPoints(h)
 		h.Sky:SetFrameLevel(h.Art.Over:GetFrameLevel() + 1)
 		h.Night = night(h, h.Sky, HELLO_H, {})
 		-- Over the painting, the night again from the top; under it all, the
-		-- fade into the page's ground.
+		-- fade into the page's ground (only needed when alpha masking is unavailable).
 		h.Dark = solid(h.Sky, "BACKGROUND", -7)
 		h.Dark:SetPoint("TOPLEFT", h.Sky, "TOPLEFT", 0, 0)
 		h.Dark:SetPoint("TOPRIGHT", h.Sky, "TOPRIGHT", 0, 0)
@@ -769,9 +772,12 @@ PAGES[#PAGES + 1] = {
 		h.Under:SetPoint("BOTTOMLEFT", h.Sky, "BOTTOMLEFT", 0, 0)
 		h.Under:SetPoint("BOTTOMRIGHT", h.Sky, "BOTTOMRIGHT", 0, 0)
 		h.Under:SetHeight(120)
+		if softMasked then h.Under:Hide() end
 		W.Painter(h.Under, function(t)
-			local r, g, b = Theme.Color("bg")
-			vgrad(t, r, g, b, 0, r, g, b, 1)
+			if not softMasked then
+				local r, g, b = Theme.Color("bg")
+				vgrad(t, r, g, b, 0, r, g, b, 1)
+			end
 			local sr, sg, sb = Theme.Color("scrim")
 			vgrad(h.Dark, sr, sg, sb, 0.85, sr, sg, sb, 0)
 			local kr, kg, kb = Theme.Color("sky")
@@ -2486,6 +2492,7 @@ do
 	-- The Install wizard's curated grid: all Polestar looks and Game looks
 	-- (plus built-in skins when Polestar_Skins is not loaded).
 	local function isCuratedLook(ch)
+		if ch.group == "legacy" then return false end
 		return ch.group == "polestar" or ch.group == "game" or not ch.addon
 	end
 
@@ -2833,6 +2840,7 @@ PAGES[#PAGES + 1] = {
 		h.Art.Band:SetPoint("TOPRIGHT", h.Art, "TOPRIGHT", 0, 0)
 		h.Art.Band:SetHeight(BAND_H)
 		h.Art.Rule:Hide()
+		if UI.ZoneArt.SoftFade then UI.ZoneArt.SoftFade(h.Art) end
 		-- The corner the title sits in, darker.
 		h.Corner = W.Tex(h.Art.Over, "BACKGROUND", "glow", nil, 1)
 		h.Corner:SetSize(INNER * 1.4, START_H * 1.8)
@@ -3318,6 +3326,7 @@ function WEL._render(from)
 	for key, P in pairs(F.pages) do
 		if key == current then
 			P:Show()
+			if F:IsShown() and Theme.RetextOnce then Theme.RetextOnce(P) end
 			P.Hero:SetAlpha(1)
 			if animate then
 				Anim.To(P, "alpha", 0, 1, Anim.BASE, "out")

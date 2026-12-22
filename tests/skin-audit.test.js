@@ -14,89 +14,24 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-// The preview tools are not in every checkout (a sparse one has no tools/): the audit cannot run there, and a
-// missing module at load reads as a skin failure, not a checkout problem. Skip in that case. In a full checkout
-// both files exist and a broken require still fails here, as it should.
-const previewTools = ['preview/audit.js', 'commands/preview.js'].map((p) => path.join(__dirname, '..', 'tools', p));
-const auditMod = previewTools.every((p) => fs.existsSync(p)) ? require('../tools/preview/audit') : null;
-const { audit, line, LOOKS = [], SURFACES = [], TAB_STYLES = [] } = auditMod || {};
-const skip = auditMod ? false : 'tools/preview is not in this checkout (sparse?) - the skin audit needs the preview tools';
+const { groups, skip, audit, line, LOOKS, SURFACES, TAB_STYLES } = require('./helpers/skin-audit');
 
-// Breakages known on the current looks: { look ('*': every look), surface
-// ('*': every surface), check, match (a piece of the finding's where and
-// detail), owner (the area), reason }. A release ships with none listed.
-const EXPECTED = [];
-
-const matches = (e, f) => (e.look === '*' || e.look === f.look) && (e.surface === '*' || e.surface === f.surface) && e.check === f.check && `${f.where}: ${f.detail}`.includes(e.match);
-
-test('every bundled look on every surface, at every UI scale', { timeout: 15 * 60 * 1000, skip }, async () => {
-	const { findings } = await audit();
-	const used = new Set();
-	const unexpected = findings.filter((f) => {
-		const i = EXPECTED.findIndex((e) => matches(e, f));
-		if (i < 0) return true;
-		used.add(i);
-		return false;
-	});
-	const stale = EXPECTED.filter((_, i) => !used.has(i)).map((e) => `${e.look} · ${e.surface} · ${e.check} · ${e.match} (${e.owner})`);
-	assert.deepEqual(
-		{ unexpected: unexpected.map(line), stale },
-		{ unexpected: [], stale: [] },
-		`${unexpected.length} finding(s) on the bundled looks not in EXPECTED (fix them, or name each there with its owner); ${stale.length} EXPECTED entr(ies) no longer found (take them out)`,
-	);
+test('the audit partitions cover both layouts and every alternate guide tab exactly once', { skip }, () => {
+	const pairs = (looks, surfaces, style) => looks.flatMap((l) => surfaces.map((s) => [style, l.id, s.key]));
+	const wanted = [
+		...pairs(LOOKS, SURFACES, 'default'),
+		...pairs(LOOKS, SURFACES, 'atlas'),
+		...TAB_STYLES.filter((s) => s !== 'underline').flatMap((s) => pairs(LOOKS, SURFACES.filter((f) => f.family === 'guide'), s)),
+	];
+	const actual = [];
+	for (const kind of ['default', 'atlas', 'tabs']) {
+		for (const index of [0, 1, 2]) {
+			require('node:fs').accessSync(require.resolve(`./skin-audit-${kind}-${index + 1}.test.js`));
+			for (const g of groups(kind, index)) actual.push(...pairs(g.looks, g.surfaces, g.tabStyle || g.layout || 'default'));
+		}
+	}
+	assert.deepEqual(actual.sort(), wanted.sort());
 });
-
-// The same bar with a layout picked (Atlas, Polestar_Skins/Layouts/Atlas): every
-// look on every surface, the layout saved before login as a player's is.
-// EXPECTED_ATLAS as EXPECTED: a finding named with its owner, never a check
-// loosened.
-const EXPECTED_ATLAS = [];
-
-test('every bundled look on every surface with the Atlas layout picked, at every UI scale', { timeout: 15 * 60 * 1000, skip }, async () => {
-	const { findings } = await audit({ layout: 'atlas' });
-	const used = new Set();
-	const unexpected = findings.filter((f) => {
-		const i = EXPECTED_ATLAS.findIndex((e) => matches(e, f));
-		if (i < 0) return true;
-		used.add(i);
-		return false;
-	});
-	const stale = EXPECTED_ATLAS.filter((_, i) => !used.has(i)).map((e) => `${e.look} · ${e.surface} · ${e.check} · ${e.match} (${e.owner})`);
-	assert.deepEqual(
-		{ unexpected: unexpected.map(line), stale },
-		{ unexpected: [], stale: [] },
-		`${unexpected.length} finding(s) with Atlas picked not in EXPECTED_ATLAS (fix them, or name each there with its owner); ${stale.length} EXPECTED_ATLAS entr(ies) no longer found (take them out)`,
-	);
-});
-
-// The same bar with each of the tab styles (Polestar/UI/TabStyles) picked: every look on
-// the guide window's surfaces (the only ones the tab style draws on), the
-// style saved before login as a player's is. EXPECTED_TAB_STYLES as EXPECTED:
-// a finding named with its owner, never a check loosened.
-const EXPECTED_TAB_STYLES = { switcher: [], edge: [], strip: [] };
-const GUIDE_SURFACES = SURFACES.filter((s) => s.family === 'guide');
-
-for (const style of TAB_STYLES.filter((s) => s !== 'underline')) {
-	test(`every bundled look on the guide window's surfaces with the ${style} tab style, at every UI scale`, { timeout: 15 * 60 * 1000, skip }, async () => {
-		const expected = EXPECTED_TAB_STYLES[style];
-		const { findings } = await audit({ surfaces: GUIDE_SURFACES, tabStyle: style });
-		const used = new Set();
-		const unexpected = findings.filter((f) => {
-			const i = expected.findIndex((e) => matches(e, f));
-			if (i < 0) return true;
-			used.add(i);
-			return false;
-		});
-		const stale = expected.filter((_, i) => !used.has(i)).map((e) => `${e.look} · ${e.surface} · ${e.check} · ${e.match} (${e.owner})`);
-		assert.deepEqual(
-			{ unexpected: unexpected.map(line), stale },
-			{ unexpected: [], stale: [] },
-			`${unexpected.length} finding(s) with the ${style} tab style not in EXPECTED_TAB_STYLES.${style}; ${stale.length} entr(ies) there no longer found`,
-		);
-	});
-}
 
 // Probes on the guide window, each breaking one thing the audit checks.
 const TABS = 'uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }, 1)';

@@ -7,8 +7,6 @@
 -- The comments are rewritten by sync.
 return {
 	-- Step 2: Darkshire
-	-- {npc:6790} Innkeeper Trelayne
-	["{npc:6790}, Scarlet Raven Tavern"] = "{npc:6790}，在旅店",
 	-- {npc:840} Watcher Backus · {area:42} Darkshire
 	["{npc:840}, at the north entrance of town; walks around {area:42}: look inside the circle on the map"] = "{npc:840}，在城鎮北側入口；會在{area:42}四處走動：在地圖上的圓圈內找他",
 
@@ -30,7 +28,8 @@ return {
 	["{quest:377}, from your {area:717} run: {npc:270} is in the town hall, beside Commander Althea."] = "你{area:717}之行的{quest:377}：{npc:270}在市政廳，在指揮官艾爾希亞旁邊。",
 
 	-- Step 7: Calor
-	["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路線之前來這裡時錯過了這一步：現在先做它。它很快，還會開啟後面的任務。",
+	-- {npc:663} Calor · {area:42} Darkshire · {quest:173} Worgen in the Woods
+	["{npc:663} stands by the town hall in {area:42}; take {quest:173} before heading into Brightwood."] = "",
 	-- {npc:663} Calor
 	["{npc:663}, by the town hall"] = "{npc:663}，在市政廳旁",
 
@@ -106,8 +105,8 @@ return {
 	-- Step 20: Back to Darkshire
 	-- {area:42} Darkshire
 	["Back to {area:42}"] = "回到{area:42}",
-	-- {area:42} Darkshire · {npc:311} Sven Yorgen · {zone:1431} Duskwood
-	["Hearth back to {area:42} (bound at the start of this guide): {npc:311}'s camp is at the far west of {zone:1431}."] = "用爐石回到{area:42}（在本指南開頭綁定）：{npc:311}的營地在{zone:1431}的最西邊。",
+	-- {area:42} Darkshire · {area:150} Menethil Harbor
+	["Head back east along the road to {area:42} (keep your Hearthstone bound at {area:150} for the next guide)."] = "",
 	-- {npc:263} Lord Ello Ebonlocke
 	["{npc:263}, in the town hall"] = "{npc:263}，在市政廳裡",
 	-- {npc:268} Sirra Von'Indi
@@ -157,6 +156,7 @@ return {
 	-- ["From Theramore follow the road west out of Dustwallow into the {zone:1413} and south along it; give {area:378} a wide berth. {area:485} at the {zone:1413}' south end takes you down into {zone:1441}. The journal lies at the foot of the lift."] = "從塞拉摩沿著道路向西離開塵泥沼澤進入{zone:1413}，再沿路向南；遠離{area:378}。{zone:1413}南端的{area:485}帶你往下進入{zone:1441}。日記就在升降梯底下。",
 	-- ["From {npc:352} in {zone:1453}"] = "向{zone:1453}的{npc:352}取得",
 	-- ["Head south-west from {area:42} to the ogre mound. {object:119} sits in the camp at its entrance; Splinter Fist ogres guard it."] = "從{area:42}向西南前往巨魔山。{object:119}放在入口處的營地裡；裂拳巨魔守衛著它。",
+	-- ["Hearth back to {area:42} (bound at the start of this guide): {npc:311}'s camp is at the far west of {zone:1431}."] = "用爐石回到{area:42}（在本指南開頭綁定）：{npc:311}的營地在{zone:1431}的最西邊。",
 	-- ["Her house stands on the hill south-east of {area:42}."] = "她的房子在{area:42}東南方的山丘上。",
 	-- ["Nightbane Shadow Weavers"] = "夜行織影狼人",
 	-- ["Nightbane Vile Fangs and the {npc:511}"] = "夜行邪齒狼人與{npc:511}",
@@ -182,6 +182,7 @@ return {
 	-- ["The strongest worgen roam the woods south of {area:42}, west and south of the {area:121}. The {npc:511} hides in the small crypt by the cemetery."] = "最強的狼人在{area:42}南邊、{area:121}西邊和南邊的樹林中遊蕩。{npc:511}躲在墓園旁的小墓穴裡。",
 	-- ["The wreck of the Third Fleet"] = "第三艦隊的殘骸",
 	-- ["To Theramore"] = "前往塞拉摩",
+	-- ["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路線之前來這裡時錯過了這一步：現在先做它。它很快，還會開啟後面的任務。",
 	-- ["{area:492}, west"] = "{area:492}西側",
 	-- ["{item:2594}, from {npc:1464}"] = "{item:2594}，向{npc:1464}購買",
 	-- ["{item:2661}: the {object:331}"] = "{item:2661}：{object:331}",
@@ -194,6 +195,7 @@ return {
 	-- ["{npc:267}, in the town hall"] = "{npc:267}，在市政廳裡",
 	-- ["{npc:4454}: for Martek in the {zone:1418}, later"] = "{npc:4454}：交給{zone:1418}的馬特克，稍後",
 	-- ["{npc:663}, by the town hall"] = "{npc:663}，在市政廳旁",
+	-- ["{npc:6790}, Scarlet Raven Tavern"] = "{npc:6790}，在旅店",
 	-- ["{object:19868} lies all over the flats. Scorpid Reavers, Sparkleshell Tortoises and Saltstone Basilisks roam the north half, Crystalhides, Scorpid Terrors and Snappers the middle, and the Gazers (34-35, five levels above you: one at a time) the far south. Vultures circle over all of it."] = "{object:19868}遍布整片鹽湖。恐蠍劫掠者、鹽殼龜和鹽石蜥蜴在北半部遊蕩，鹽石水晶蜥蜴、恐蠍和鹽殼鉗嘴龜在中間，鹽石凝視者（34-35級，比你高五級：一次一隻）在最南邊。鹽湖禿鷲在整片上空盤旋。",
 	-- ["{quest:1738}: in {zone:1440}, on the way to {zone:1443}"] = "{quest:1738}：在{zone:1440}，前往{zone:1443}的路上",
 	-- ["{quest:65602}: the incubus, beside the succubus; the {item:190309} is near the {quest:1738}"] = "{quest:65602}：夢魔在魅魔旁邊；{item:190309}在{quest:1738}附近",

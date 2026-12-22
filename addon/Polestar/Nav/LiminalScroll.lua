@@ -42,6 +42,12 @@ local current, wasOffered -- the offer found last, and whether it was handed on
 local function isMage()
 	local _, class = nil, nil
 	if UnitClass then _, class = UnitClass("player") end
+	local R = ns.Compat and ns.Compat.Readable
+	if R then
+		class = R(class)
+	elseif issecretvalue and issecretvalue(class) then
+		class = nil
+	end
 	return class == "MAGE"
 end
 
@@ -60,12 +66,29 @@ local function wayAhead()
 	return leg and (leg.seconds + (leg.rest or 0)) or nil
 end
 
+local function readable(v)
+	local R = ns.Compat and ns.Compat.Readable
+	if R then return R(v) end
+	if issecretvalue and issecretvalue(v) then return nil end
+	return v
+end
+
+local function unitOffline(unit)
+	if not UnitIsConnected then return false end
+	local v = UnitIsConnected(unit)
+	local C = ns.Compat
+	if (C and C.IsSecret and C.IsSecret(v)) or (issecretvalue and issecretvalue(v)) then return false end
+	return not v
+end
+
 -- The party members who stand at a known inn: { unit, name, inn, point = the place as a travel end }.
 local function membersAtInns()
 	local C, list = ns.Compat, {}
-	for i = 1, GetNumSubgroupMembers and GetNumSubgroupMembers() or 0 do
+	local n = readable(GetNumSubgroupMembers and GetNumSubgroupMembers())
+	if type(n) ~= "number" or n <= 0 then return list end
+	for i = 1, n do
 		local unit = "party" .. i
-		if not (UnitIsConnected and not UnitIsConnected(unit)) then
+		if not unitOffline(unit) then
 			local map, x, y = C.GetUnitMapPosition(unit)
 			local c, wx, wy
 			if map then c, wx, wy = C.MapToWorld(map, x, y) end

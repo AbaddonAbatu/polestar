@@ -7,7 +7,7 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
-// Curated bundled skins (18) plus legacy retired skins (9), all in Polestar_Skins/Skins.
+// Curated bundled skins (18) plus restored legacy skins (9), all in Polestar_Skins/Skins.
 // Also read by ui-switch.rs.
 const CURATED_IDS: &[&str] = &[
 	"celestial",
@@ -88,11 +88,8 @@ local out = {{ notes = {{}}, skins = {{}} }}
 for _, l in ipairs(Polestar.DebugLog(800)) do
 	if tostring(l):find("(Polestar)", 1, true) then out.notes[#out.notes + 1] = tostring(l) end
 end
-local listed, listedHidden = {{}}, {{}}
-for _, c in ipairs(T.SkinChoices()) do listed[c.value] = c.addon or false end
-T._testShowHidden = true
-for _, c in ipairs(T.SkinChoices()) do listedHidden[c.value] = c.addon or false end
-T._testShowHidden = false
+local listed, groups = {{}}, {{}}
+for _, c in ipairs(T.SkinChoices()) do listed[c.value] = c.addon or false; groups[c.value] = c.group or false end
 Polestar.Set("ui.shown", true)
 local function paint()
 	Polestar.UI.GuideFrame.Layout()
@@ -109,7 +106,7 @@ for _, s in ipairs(SKINS) do
 		out.skins[#out.skins + 1] = {{
 			key = s.id .. (v and ("/" .. v) or ""),
 			listed = listed[s.id] or false,
-			listedHidden = listedHidden[s.id] or false,
+			group = groups[s.id] or false,
 			inUse = T.SkinId() == s.id,
 			failed = info and info.failed or false,
 			legible = T.Legibility(T.Palette()) >= 1,
@@ -138,11 +135,11 @@ fn every_bundled_skin_registers_as_given_and_paints_polestar_in_each_variant_wit
 		let key = s["key"].as_str().unwrap();
 		let id = key.split('/').next().unwrap();
 		let addon = SKINS.iter().find(|(i, _, _)| *i == id).unwrap().1;
+		assert_eq!(s["listed"], addon, "{key}: listed in the picker with its addon");
 		if CURATED_IDS.contains(&id) {
-			assert_eq!(s["listed"], addon, "{key}: curated skin in the picker with its addon");
+			assert!(matches!(s["group"].as_str(), Some("polestar" | "class")), "{key}: curated skin group: {}", s["group"]);
 		} else {
-			assert_eq!(s["listed"], false, "{key}: retired skin hidden from the default picker");
-			assert_eq!(s["listedHidden"], addon, "{key}: retired skin still listed under _testShowHidden");
+			assert_eq!(s["group"], "legacy", "{key}: legacy skin grouped under Old looks");
 		}
 		assert_eq!(s["inUse"], true, "{key}: in use once picked");
 		assert_eq!(s["failed"], false, "{key}: a painter or hook raised");
@@ -502,8 +499,8 @@ emit(out)
 // A player on Discord (17 Nov, 0.3.7) saw his class guide take over the window: compact mode then hid the tab strip
 // whatever the number of tabs, so the Barrens guide's tab, still open, could not be seen. Every look, built in and
 // bundled (each variant), shows the strip with two guides open, normal and compact, at UI scales 0.64, 1 and 1.5:
-// the strip shown, each tab shown with its guide's title at a readable height. One guide open in compact mode: no
-// strip (the step bar names the guide).
+// the strip shown, each tab shown with its guide's title at a readable height. One guide open in compact mode: the
+// strip stays too (compact keeps its tabs; Parts > Tabs turns them off).
 #[test]
 fn every_look_shows_the_tab_strip_with_two_guides_open_normal_and_compact_at_every_ui_scale() {
 	let skins = SKINS
@@ -582,7 +579,7 @@ emit(out)
 		assert_eq!(titles, [&Value::from("Guide A"), &Value::from("Guide B")], "{key}: both tabs, titled: {l}");
 		assert!(tabs.iter().all(|t| t["h"].as_f64().unwrap() >= 16.0), "{key}: tabs a readable height: {l}");
 	}
-	assert_eq!(out["oneCompact"], false, "one guide in compact mode: no strip");
+	assert_eq!(out["oneCompact"], true, "one guide in compact mode: the strip stays");
 }
 
 // #3881: loading Polestar_Skins builds none of its ten skins; applying Atlas (skin and layout) builds Atlas alone, the
@@ -623,7 +620,7 @@ emit({{ atLoad = atLoad, afterAtlas = afterAtlas, inUse = inUse, afterList = #wa
 }
 
 // #5694: Atlas's Training due card names the local trainer when one is picked (even when advice.title names a
-// future stop), and prefixes future guide stops with "In N steps · <title>" (or "Current step" for step 1).
+// future stop), and shows the step context separately so it does not crowd out the destination.
 #[test]
 fn atlas_training_card_shows_local_trainer_or_step_context_5694() {
 	let script = r#"
@@ -645,7 +642,11 @@ local function sample(a)
 	Polestar.Fire("TRAIN_DUE", 26, localT)
 	Polestar.UI.GuideFrame.Render()
 	local card = _G.PolestarGuideFrameCards and _G.PolestarGuideFrameCards.train
-	return { place = card and card.Place:GetText() or false, clickable = card and card.psTrainer ~= nil or false }
+	local target
+	Polestar.Nav.SetTarget = function(map, x, y, name) target = { map, x, y, name } end
+	Polestar.Nav.StartTrip = function() end
+	card:GetScript("OnClick")(card)
+	return { text = card.Text:GetText(), place = card.Place:GetText(), clickable = card.psTrainer ~= nil, target = target }
 end
 local future = sample({ guide = true, steps = 10, title = "Ironforge" })
 local current = sample({ guide = true, steps = 1, title = "Ironforge" })
@@ -653,12 +654,14 @@ local localPick = sample({ steps = 10, title = "Ironforge", trainer = localT })
 emit({ future = future, current = current, localPick = localPick })
 "#;
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: with_skins(), login: true, script: script.into(), ..Default::default() }).remove(0);
-	assert_eq!(out["future"]["place"], "In 10 steps \u{b7} Ironforge", "{out}");
+	assert_eq!(out["future"]["text"], "In 10 steps", "{out}");
+	assert_eq!(out["future"]["place"], "Ironforge", "{out}");
 	assert_eq!(out["future"]["clickable"], false, "{out}");
-	assert_eq!(out["current"]["place"], "Current step", "{out}");
+	assert_eq!(out["current"]["text"], "Current step", "{out}");
 	assert_eq!(out["current"]["clickable"], false, "{out}");
 	assert_eq!(out["localPick"]["place"], "Jennea Cannon", "{out}");
 	assert_eq!(out["localPick"]["clickable"], true, "{out}");
+	assert_eq!(out["localPick"]["target"], serde_json::json!([1453, 49.56, 85.8, "Jennea Cannon"]), "{out}");
 }
 
 // Checkbox ticks must draw above their box in every look (never buried under the child box frame's fill, and never

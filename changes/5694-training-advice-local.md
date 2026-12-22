@@ -1,4 +1,5 @@
 ---
 section: players
 ---
-- Training reminder: when you are inside a capital city with an eligible class trainer (or standing right beside one), the reminder now points to that local trainer instead of deferring to a future stop in another city, and the Atlas Training due card shows `In N steps · <stop>` for future guide stops (thanks fzts, #5694).
+
+- The training reminder can point you to a trainer in your capital or within 100 yards when the guide trains you later. Atlas shows how far away a guide stop is in steps. Thanks to fzts for the report (#5694) and kaeldrin-gh for the fix (#5762).

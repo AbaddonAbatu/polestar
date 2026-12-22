@@ -8,6 +8,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { needs } = require('./helpers/data');
 const { compileSources, OFFICIAL_DIR } = require('../tools/lib/dsl/project');
+const { parseGuide } = require('../tools/lib/dsl/parse');
+const { Diagnostics } = require('../tools/lib/dsl/diag');
 const { loadData } = require('../tools/lib/dsl/data');
 const { loadCorrections } = require('../tools/lib/data/corrections');
 const { DATA } = require('../tools/lib/paths');
@@ -174,7 +176,11 @@ test('forever/40-50/shendralas.guide: the western pylon is repaired from its qui
 	assert.deepEqual(repair.spots.map(({ x, y }) => [x, y]), [[43.97, 35.59], [43.89, 35.64]], 'both repair targets are on the west face');
 	const crystal = steps.flatMap((s) => s.goals).find((g) => g.t === 'collect' && g.quest === 99257);
 	assert.equal(crystal.npc, 252711);
-	assert.deepEqual(crystal.spots.map(({ x, y }) => [x, y]), repair.spots.map(({ x, y }) => [x, y]), 'the heart uses the same west-side pulls');
+	// Public data has no Protector spawns. The shared-zone pack test checks all 198 there too.
+	if (!needs('mechanics.json', 'professions.json')) {
+		const protectors = refData().spawns('npc', crystal.npc).find((row) => row.map === crystal.map);
+		assert.equal(crystal.spots.reduce((sum, spot) => sum + spot.n, 0), protectors.pts.length + protectors.more.length, 'the heart covers all Protectors, including those away from the repair');
+	}
 	const tips = approach.note || '';
 	assert.match(tips, /one Decrepit Pylon Protector at a time/, 'the pull');
 	assert.match(tips, /Careful: stay off the pylon's east and north-east side/, 'the side to keep off');
@@ -182,7 +188,7 @@ test('forever/40-50/shendralas.guide: the western pylon is repaired from its qui
 	assert.match(tips, /Necrokhan/, 'names the Necrokhans');
 	const journalStep = steps.find((s) => s.goals.some(is('accept', 93644)));
 	const collect = journalStep.goals.find((g) => g.t === 'collect' && g.item === 260347);
-	assert.deepEqual(collect.spots.map(({ x, y }) => [x, y]), [[27.30, 23.95], [26.59, 27.52]]);
+	assert.deepEqual(collect.spots.filter((s) => !s.alt).map(({ x, y }) => [x, y]), [[27.30, 23.95], [26.59, 27.52]]);
 	assert.equal(collect.npc, 11559, 'target Outcasts, not Magram');
 	assert.match(journalStep.note, /Take it from the Outcast Necromancers and leave the Magram alone/, 'the journal keeps the Magram neutral');
 	const village = steps.find((s) => s.goals.some((g) => g.t === 'collect' && g.item === 255656)).note || '';
@@ -493,13 +499,15 @@ test('forever/horde/skyborne/01-zephras-isle.guide: flow review: the village han
 // Negolash steps stay group-only.
 test('forever/alliance/40-50/05-the-hinterlands.guide: final review: Loch Modan once each way, the Sash and Negolash only for the group', { skip }, () => {
 	const bad = goals('forever/alliance/40-50/02-badlands.guide');
+	const bad30 = goals('forever/alliance/30-40/06-badlands.guide');
 	assert.ok(!goals('forever/alliance/40-50/01-stranglethorn-vale.guide').some(({ goal }) => goal.quest === 17), 'no Thelsamar trip on the Stranglethorn guide');
 	assert.equal(bad[at(bad, 'accept 17', is('accept', 17))].step.title, 'Thelsamar', 'Ghak on the Badlands guide\'s opening Thelsamar step, where the flight lands');
 	assert.ok(at(bad, 'accept 17', is('accept', 17)) < at(bad, 'accept 732', is('accept', 732)), 'before the Badlands');
 	assert.match(fs.readFileSync(path.join(__dirname, '..', 'guides', 'forever', 'alliance', '40-50', '01b-riverglades.guide'), 'utf8'), /\n\s+fly "Thelsamar"\n(?![\s\S]*\nstep )/, 'the Riverglades guide ends on the flight to Thelsamar');
+	assert.ok(at(bad30, 'turnin 739', is('turnin', 739)) < at(bad30, 'accept 704', is('accept', 704)), 'Murdaloc finishes at Ironband on 30-40/06-badlands and opens Agmond\'s Fate');
+	assert.ok(!bad.some(({ goal }) => goal.quest === 739), 'no second Loch Modan <-> Badlands bounce for 739 in 40-50/02-badlands');
 	const sb = (what, pred) => bad[at(bad, what, pred)].s;
-	assert.ok(sb('turnin 706', is('turnin', 706)) < sb('turnin 739', is('turnin', 739)), 'the Badlands first, then Ironband');
-	assert.ok(sb('turnin 739', is('turnin', 739)) < sb('urns', (g) => g.t === 'collect' && g.quest === 704), 'Ironband, then the dig');
+	assert.ok(sb('turnin 706', is('turnin', 706)) < sb('urns', (g) => g.t === 'collect' && g.quest === 704), 'the Badlands first, then the Uldaman dig');
 	assert.equal(sb('urns', (g) => g.t === 'collect' && g.quest === 704), sb('mushrooms', (g) => g.t === 'collect' && g.quest === 17), 'urns and mushrooms in one step');
 	assert.ok(sb('turnin 704', is('turnin', 704)) < sb('turnin 17', is('turnin', 17)), 'Ironband on the way back, then Ghak');
 	assert.ok(sb('turnin 17', is('turnin', 17)) < sb('fly Menethil Harbor', (g) => g.t === 'fly' && /Menethil Harbor/.test(g.location || '')), 'before the flight out');
@@ -535,6 +543,17 @@ test('Valanaar (Alliance): listen to Alvarion before hunting the skyhoppers', { 
 	const take = at(list, 'Blood Tithe', is('accept', 92679));
 	const story = at(list, 'Alvarion’s story', (g) => g.t === 'talk' && g.quest === 92679);
 	assert.ok(take < story && story < at(list, 'skyhoppers', is('kill', 93949)));
+});
+
+// #6318 (Maazias): Blood Tithe (92679) completes at Aamelia Windfield without ticking Alvarion Windfield's story
+// line (oi2); players' recordings show nearly half of players hand in 92679 without ticking oi2, so both factions'
+// Zephras Isle guides keep that talk goal optional instead of holding up the step.
+test('Zephras Isle (#6318): Alvarion Windfield story on Blood Tithe (92679) is optional for both factions', { skip }, () => {
+	for (const guide of [ZEPHRAS_ALLIANCE, ZEPHRAS_HORDE]) {
+		const list = goals(guide);
+		const story = list[at(list, `${guide}: Alvarion story`, (g) => g.t === 'talk' && g.quest === 92679 && g.oi === 2)].goal;
+		assert.equal(story.optional, true, `${guide}: talk 252448 quest 92679.2 must be optional`);
+	}
 });
 
 
@@ -1021,8 +1040,8 @@ for (const [guide, item, quest, oi, verb] of [
 	['forever/horde/07-ashenvale.guide', 12942, 5151, 1, 'use'], // Hypercapacitor Gizmo: the panther cage key
 	['forever/alliance/50-60/03-winterspring.guide', 12891, 5245, 1, 'use'], // Troubled Spirits of Kel'Theril: Jaron's Pick at each fragment
 	// Portals of the Legion (5581) is skipped in Horde 30-40/04 in v2 (Demon Spirit 37, over-level).
+	// The Flying Machine Airport (1086) left Horde 04-the-barrens when grey chain 1063->1065 was dropped.
 	['forever/horde/50-60/06-silithus.guide', 11570, 4292, 1, 'use'], // The Bait for Lar'korwi: the pheromone mixture on the meat
-	['forever/horde/04-the-barrens.guide', 5638, 1086, 1, 'use'], // The Flying Machine Airport: the Toxic Fogger
 	['forever/horde/50-60/04-azshara.guide', 12807, 5096, 1, 'use'], // Scarlet Diversions: the banner by the tent
 	['forever/alliance/03-darkshore.guide', 15844, 6122, 1, 'use'], // The Principal Source: the sampler at the falls
 	['forever/alliance/50-60/03-winterspring.guide', 12906, 5165, 4, 'use'], // Dousing the Flames of Protection: the water at each brazier
@@ -1371,6 +1390,22 @@ test("forever/50-60/mount-hyjal.guide: Meta's report: the step says where in Mou
 });
 
 
+test('Mount Hyjal (#4829): Horde gathers silphium before returning to Eluneth and the veteran', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/50-60/mount-hyjal.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const index = (verb, quest) => steps.findIndex((s) => s.goals.some((g) => g.verb === verb && g.quest === quest));
+	const eyes = index('collect', 90865);
+	const herbs = index('collect', 96616);
+	const eluneth = index('turnin', 90865);
+	assert.ok(eyes >= 0 && eyes < herbs && herbs < eluneth, 'collect the eyes, then silphium, then hand in Eyes of the Watchers');
+	assert.deepEqual(steps[herbs].only.factions, ['Horde']);
+	assert.ok(steps[herbs].when.some((w) => w.k === 'onquest' && w.q.includes(96616)));
+	assert.equal(index('accept', 92100), eluneth);
+	assert.ok(eluneth < index('turnin', 96616), 'continue west to Elderwild');
+});
+
 // #4540 (Meta, 0.4.3.1): Bethra'zel's marker stood outside his corner of Dae'gun, at the first of the data's spawn
 // points (57.41,36.26). Players' recordings have 37 of his 38 kills (33 people) at 57.96-59.01, 31.94-33.24, median
 // 58.58,32.30; the step's kill line carries that point.
@@ -1478,11 +1513,12 @@ describe('shared-zones: Mount Hyjal and Shen\'dralas', () => {
 		assert.ok(Math.abs(list[c96302].goal.x - 70.7) < 0.3 && Math.abs(list[c96302].goal.y - 40.5) < 0.3, 'Arch Absolution at Archimonde\'s remains');
 	});
 
-	test('forever/50-60/mount-hyjal.guide: binds at Summit of Eternity and returns to Tiala Whitemane without a hearth goal', { skip }, () => {
+	test('forever/50-60/mount-hyjal.guide: keeps Everlook bind without Summit of Eternity and returns to Tiala Whitemane without a hearth goal', { skip }, () => {
 		const list = goals('forever/50-60/mount-hyjal.guide');
-		const bind = at(list, 'sethome Summit of Eternity', (g) => g.t === 'sethome' && g.location === 'Summit of Eternity');
+		const everlook = at(list, 'sethome Everlook', (g) => g.t === 'sethome' && g.location === 'Everlook');
+		assert.ok(!list.some(({ goal }) => goal.t === 'sethome' && goal.location === 'Summit of Eternity'), 'does not overwrite Everlook with Summit of Eternity');
 		const tiala = at(list, 'turnin 90647', is('turnin', 90647));
-		assert.ok(bind < tiala, 'binds at Summit of Eternity before returning to Tiala Whitemane');
+		assert.ok(everlook < tiala, 'binds at Everlook on entry before returning to Tiala Whitemane');
 		assert.ok(!list.some(({ goal }) => goal.t === 'hearth'), 'no hearth goal (0.3.3 rule: the arrow decides)');
 	});
 
@@ -1496,4 +1532,140 @@ describe('shared-zones: Mount Hyjal and Shen\'dralas', () => {
 		assert.ok(list[collar].goal.optional && !list[t93568].goal.optional, 'chance-based collar collect stays optional; Liranne turnin holds once carried');
 		assert.ok((list[a93568].step.when || []).some((p) => p.k === 'has' && !p.neg && p.item === 259461), 'Liranne shows only while carrying the collar');
 	});
+});
+
+
+// #6298 (Geekmandem, 4.5.2 Beta): Ombassa (King of the Wild Plains, 95986 Alliance / 96105 Horde) must be
+// summoned with Tallstrider Call (271779) at the clearing before Ombassa's Hide can drop.
+test('forever/riverglades: Ombassa adds use 271779 and tip records in data/guide-fixes.json (#6298)', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	for (const [quest, guide] of [
+		[95986, 'forever/alliance/40-50/01b-riverglades'],
+		[96105, 'forever/horde/40-50/01b-riverglades'],
+	]) {
+		const row = fixes.find((f) => f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.rows);
+		assert.ok(row, `${quest}: rows record exists in data/guide-fixes.json`);
+		assert.deepEqual(row.rows.before, [`use 271779 quest ${quest}.1 @59.6,53.6`]);
+		const tip = fixes.find((f) => f.at && f.at.quest === quest && f.at.goal === 'objective' && f.at.objective === 1 && f.at.guide === guide && f.tip);
+		assert.ok(tip && /Tallstrider Call/.test(tip.tip), `${quest}: tip record explains Tallstrider Call`);
+	}
+});
+
+test('Mount Hyjal: summon Sunderbark at the Corrupted Tree before planting the seed (#5288)', { skip }, () => {
+	const list = goals('forever/50-60/mount-hyjal.guide');
+	const tree = at(list, 'Corrupted Tree', (g) => g.t === 'interact' && g.object === 659742);
+	const kill = at(list, 'Sunderbark', (g) => g.t === 'kill' && g.npc === 248709);
+	const seed = at(list, 'plant the seed', is('complete', 92959));
+	assert.ok(tree < kill && kill < seed);
+	assert.equal(list[tree].s, list[seed].s);
+	assert.ok(list[tree].step.when.some((w) => w.k === 'group' && !w.neg));
+	for (const { goal } of [list[tree], list[kill]]) assert.deepEqual([goal.map, goal.x, goal.y], [2482, 63.5, 73.9]);
+});
+
+// #5664 (Malifax, 0.4.4.2) and #6368 (Roji, 0.4.5.2): Darkwhisper Gorge into Mount Hyjal is lined with level 57-61
+// elite demons. Evie Whirlbrew (11188) in Everlook offers Shroud of the Winter Wilds (92859, minLevel 55; repeatable
+// 98462), rewarding 3x Potion of Winterspring Shrouding (281234, buff Winterspring Shroud 1310655). Both factions'
+// pre-Hyjal routes now finish 92859 in Everlook before Mount Hyjal, Mount Hyjal's entry offers 92859 for players
+// arriving without a potion and prompts players carrying one to use it at the gorge mouth, and Kalimdor 45-60
+// exploration notes Evie Whirlbrew's shroud quest.
+test('Mount Hyjal (#5664, #6368): Shroud of the Winter Wilds prep and Winterspring Shroud prompt before Darkwhisper Gorge', { skip }, () => {
+	const hyjal = goals('forever/50-60/mount-hyjal.guide');
+	const a92859 = at(hyjal, 'accept 92859', is('accept', 92859));
+	const fur = at(hyjal, 'collect 281241 (Chillwind Chimaera Fur)', (g) => g.t === 'collect' && g.item === 281241 && g.quest === 92859);
+	const feather = at(hyjal, 'collect 281242 (Winterspring Owl Feather)', (g) => g.t === 'collect' && g.item === 281242 && g.quest === 92859);
+	const t92859 = at(hyjal, 'turnin 92859', is('turnin', 92859));
+	const mouth = at(hyjal, 'goto mouth of Darkwhisper Gorge', (g) => g.t === 'goto' && Math.abs((g.x || 0) - 60.3) < 0.2 && Math.abs((g.y || 0) - 73.0) < 0.2);
+	const usePot = at(hyjal, 'use 281234 (Potion of Winterspring Shrouding)', (g) => g.t === 'use' && g.item === 281234);
+	const buff = at(hyjal, 'buff 1310655 (Winterspring Shroud)', (g) => g.t === 'buff' && g.spell === 1310655);
+	const enter = at(hyjal, 'enter Mount Hyjal', (g) => g.t === 'enter' && g.location === 'Mount Hyjal');
+
+	assert.ok(a92859 < fur && fur < t92859 && feather < t92859 && t92859 < mouth && mouth < buff && buff < usePot && usePot < enter,
+		'order: accept 92859 -> fur/feathers -> turnin 92859 -> gorge mouth -> buff/use Winterspring Shroud -> enter Mount Hyjal');
+	assert.ok(hyjal[usePot].goal.optional, 'use 281234 is optional so buff 1310655 drives completion');
+	const acceptWhen = hyjal[a92859].step.when || [];
+	assert.ok(acceptWhen.some((p) => p.k === 'has' && p.neg && p.item === 281234), 'accept 92859 skips when already carrying a potion');
+	assert.ok(acceptWhen.some((p) => p.k === 'available' && !p.neg && p.q === 92859), 'accept 92859 requires quest available');
+	const buffWhen = hyjal[buff].step.when || [];
+	assert.ok(buffWhen.some((p) => p.k === 'has' && !p.neg && p.item === 281234), 'shroud prompt shows only when carrying a potion');
+	assert.ok(buffWhen.some((p) => p.k === 'buff' && p.neg && p.spell === 1310655), 'shroud prompt skips once Winterspring Shroud is active');
+	for (const idx of [a92859, fur, t92859, mouth, buff, enter]) {
+		assert.ok((hyjal[idx].step.when || []).some((p) => p.k === 'zone' && p.neg && p.name === 'Mount Hyjal'),
+			`step "${hyjal[idx].step.title}" skips once already in Mount Hyjal`);
+	}
+
+	// Both factions' pre-Hyjal guides finish 92859 before Mount Hyjal, and Horde 07-felwood no longer runs it afterwards.
+	const aWpl = goals('forever/alliance/50-60/04-western-plaguelands.guide');
+	const hEpl = goals('forever/horde/50-60/05-eastern-plaguelands.guide');
+	const hFel = goals('forever/horde/50-60/07-felwood.guide');
+	assert.ok(aWpl.some(({ goal }) => is('turnin', 92859)(goal)), 'Alliance 04-wpl finishes 92859 before Mount Hyjal');
+	assert.ok(hEpl.some(({ goal }) => is('turnin', 92859)(goal)), 'Horde 05-epl finishes 92859 before Mount Hyjal');
+	assert.ok(!hFel.some(({ goal }) => (goal.t === 'accept' || goal.t === 'turnin') && goal.quest === 92859), 'Horde 07-felwood does not repeat 92859 after Mount Hyjal');
+
+	const expl = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/exploration/kalimdor-45-60.guide'), 'utf8');
+	assert.match(expl, /Shroud of the Winter Wilds/, 'Kalimdor 45-60 exploration mentions Shroud of the Winter Wilds for Darkwhisper Gorge');
+});
+
+test('Horde 01b-riverglades: Da\'grosh sets zone Riverglades so Break Their Chains and follow-up goals stay on map 2548 (#6934, #6823)', { skip }, () => {
+	const list = goals('forever/horde/40-50/01b-riverglades.guide');
+	const dagrosh = list.filter(({ step }) => step.title === "Da'grosh");
+	assert.ok(dagrosh.length > 0, "Da'grosh step exists");
+	for (const { goal } of dagrosh) {
+		if (goal.map != null) {
+			assert.equal(goal.map, 2548, `Da'grosh goal ${goal.t} ${goal.quest || ''} must resolve on Riverglades (2548), got ${goal.map}`);
+		}
+	}
+	const src = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/horde/40-50/01b-riverglades.guide'), 'utf8');
+	assert.match(src, /step Da'grosh\n  when onquest 94744\n  zone Riverglades\b/);
+});
+
+test('Riverglades (both factions): Twilight Hollow cave mouth goto precedes It Takes Guts objectives (#6927)', { skip }, () => {
+	for (const file of ['forever/alliance/40-50/01b-riverglades.guide', 'forever/horde/40-50/01b-riverglades.guide']) {
+		const list = goals(file);
+		const mouth = at(list, `${file}: Twilight Hollow mouth`, (g) => g.t === 'goto' && g.map === 2548 && Math.abs((g.x || 0) - 76.59) < 0.1 && Math.abs((g.y || 0) - 26.77) < 0.1);
+		const guts = at(list, `${file}: It Takes Guts Rotflesh Mushroom`, (g) => g.quest === 95261 && g.t === 'collect' && g.item === 268664);
+		assert.ok(mouth < guts, `${file}: cave mouth (${mouth}) comes before It Takes Guts objective (${guts})`);
+	}
+});
+
+test('Alliance 01b-riverglades: Farmer Elbrim (What We Lost) comes before Claire\'s cave to avoid Sunnyglade backtracking', { skip }, () => {
+	const list = goals('forever/alliance/40-50/01b-riverglades.guide');
+	const elbrim = at(list, 'accept 94829 (What We Lost)', is('accept', 94829));
+	const claire = at(list, 'accept 95642 (Abominable Magics)', is('accept', 95642));
+	const fuzzle = at(list, 'accept 94961 (A Goblin\'s Worth)', is('accept', 94961));
+	assert.ok(elbrim < claire && claire < fuzzle, `Farmer Elbrim (${elbrim}) -> Claire's cave (${claire}) -> Fuzzle (${fuzzle})`);
+});
+
+// #7012: The Ashen workstations (quest 95316, The Experimental Method) previously listed four bare goto lines before
+// a single Slimy Pinecone (273323) use at the first workstation, forcing players to revisit every workstation. Each
+// workstation now has its own step prompting Slimy Pinecone at that workstation's coordinates, with the first three
+// gated on onquest 95316 and !complete 95316 and the last carrying complete 95316.
+test('Mount Hyjal (#7012): each Ashen workstation prompts Slimy Pinecone at its coordinates', () => {
+	const src = fs.readFileSync(path.join(OFFICIAL_DIR, 'forever/50-60/mount-hyjal.guide'), 'utf8');
+	const diag = new Diagnostics();
+	const parsed = parseGuide(src, 'forever/50-60/mount-hyjal.guide', diag);
+	assert.equal(diag.errors.length, 0, `parse errors: ${JSON.stringify(diag.errors)}`);
+	const steps = parsed.steps.filter((s) => /^The Ashen workstations: /.test(s.title || ''));
+	assert.equal(steps.length, 4, 'four workstation steps');
+
+	const expected = [
+		['Slime Workstation', 42.5, 73.1],
+		['Alchemy Workstation', 44.3, 68.3],
+		['Disease Workstation', 46.6, 68.0],
+		['Vessel Workstation', 49.6, 69.6],
+	];
+	for (let i = 0; i < expected.length; i++) {
+		const [name, x, y] = expected[i];
+		const step = steps[i];
+		const use = step.goals.find((g) => g.verb === 'use' && g.item === 273323);
+		assert.ok(use, `${name}: prompts use 273323 (Slimy Pinecone)`);
+		assert.ok(Math.abs((use.x || 0) - x) < 0.05 && Math.abs((use.y || 0) - y) < 0.05, `${name}: use at @${x},${y}`);
+		assert.equal(step.goals.some((g) => g.verb === 'goto'), false, `${name}: no bare goto before use`);
+		if (i < 3) {
+			const when = step.when || [];
+			assert.ok(when.some((p) => p.k === 'onquest' && !p.neg && Array.isArray(p.q) && p.q.includes(95316)), `${name}: gated on onquest 95316`);
+			assert.ok(when.some((p) => p.k === 'complete' && p.neg && p.q === 95316), `${name}: skips once 95316 is complete`);
+		} else {
+			assert.ok(step.goals.some((g) => g.verb === 'complete' && g.quest === 95316), `${name}: finishes with complete 95316`);
+		}
+	}
 });

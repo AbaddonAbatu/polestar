@@ -154,16 +154,30 @@ function Matcher.Clear()
 	ns.Fire("PEERS")
 end
 
--- Is `name` in your group? By the roster's names (UnitName's first return:
--- Forever gives a surname, not a realm, as its second), realm dropped.
+-- Is `name` in your group? Forever can give a surname in UnitName's second
+-- return: compare the complete name when available.
 local function inMyGroup(name)
 	if type(name) ~= "string" then return false end
 	local want = ns.NameKey(name)
-	local raid = IsInRaid and IsInRaid()
+	local first = want:match("^(%S+) ")
+	local wantBase = first and (want:match("^([^%-]+)") or want) or nil
+	local raid = IsInRaid and ns.Readable(IsInRaid())
 	for i = 1, raid and 40 or 4 do
 		local unit = (raid and "raid" or "party") .. i
-		local n = UnitExists(unit) and ns.Readable((UnitName(unit)))
-		if type(n) == "string" and ns.NameKey(n) == want then return true end
+		if ns.Readable(UnitExists(unit)) then
+			local n, second = UnitName(unit)
+			n = ns.Readable(n)
+			if type(n) == "string" then
+				local key = ns.NameKey(n)
+				if key == want then return true end
+				if first == key then
+					local s = ns.Readable(second)
+					if type(s) ~= "string" or s == "" or ns.NameKey(n .. " " .. s) == wantBase or (ns.P and ns.P.Compat and ns.P.Compat.SenderIsUnit and ns.P.Compat.SenderIsUnit(name, unit)) then
+						return true
+					end
+				end
+			end
+		end
 	end
 	return false
 end

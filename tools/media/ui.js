@@ -646,6 +646,15 @@ function emblem() {
 	return new Canvas(n, n).fill(sdf.union(ring, guideStar(c, c, 34, 60, 10)), [1, 1, 1, 1]);
 }
 
+// Inline small emblem (emblem-small.tga): the same four-point guiding star
+// and ring optically boldened on a 64x64 tintable mask so it stays crisp at
+// 12-16px next to quest titles in the quest log, tracker, details, and gossip.
+function emblemSmall() {
+	const n = 64, c = 32;
+	const ring = sdf.subtract(sdf.ring(c, c, 22.5, 4.2), sdf.box(c, c, 7.2, 31));
+	return new Canvas(n, n).fill(sdf.union(ring, guideStar(c, c, 17.5, 31, 6.2)), [1, 1, 1, 1]);
+}
+
 // The emblem's hot centre: the small bright star the website and the app
 // icon draw over the gold one (polestar-site components/brand.tsx EMBLEM_HOT),
 // white and tintable, on the same 128 canvas so it lies over emblem.tga 1:1.
@@ -1017,6 +1026,7 @@ function generate(addonRoot) {
 	written.push(hourglassSand().write(path.join(dir, 'hourglass-sand.tga')));
 	written.push(logo().write(path.join(dir, 'logo.tga')));
 	written.push(emblem().write(path.join(dir, 'emblem.tga')));
+	written.push(emblemSmall().write(path.join(dir, 'emblem-small.tga')));
 	written.push(emblemHot().write(path.join(dir, 'emblem-hot.tga')));
 	written.push(forever().write(path.join(dir, 'icon-forever.tga')));
 	written.push(watermark().write(path.join(dir, 'watermark.tga')));
