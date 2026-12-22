@@ -4490,6 +4490,8 @@ L["Quest colours"] = "Görev renkleri"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "Görevlere görev günlüğü sırasıyla verilen renkler: kafatasının rengi. İlk görev kafatasının kendi renklerini korur."
 L["Mob colours"] = "Yaratık renkleri"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "Bir görevin yaratıklarını birbirinden ayıran halkaların renkleri. Tek yaratıklı bir görevin halkası olmaz."
+L["Hide number near the target"] = "Hedefin yakınında numarayı gizle"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "İşaret, okun gösterdiği hedefle aynı haritada ve aynı katta olup hedefe yakınsa adım numarasını gizler. İşaret ve ipucu görünmeye devam eder."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Tasarım"

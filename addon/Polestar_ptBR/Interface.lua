@@ -5333,6 +5333,8 @@ L["Quest colours"] = "Cores das missões"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "As cores dadas às missões, na ordem do Registro de Missões: a cor da caveira. A primeira missão mantém as cores próprias da caveira."
 L["Mob colours"] = "Cores das criaturas"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "As cores dos anéis que distinguem as criaturas de uma missão. Uma missão com uma só criatura não tem anel."
+L["Hide number near the target"] = "Ocultar número perto do alvo"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "Oculta o número da etapa quando o marcador está perto do alvo da seta, no mesmo mapa e andar. O marcador e a dica de tela continuam visíveis."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Aparência"

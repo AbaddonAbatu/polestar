@@ -5415,6 +5415,8 @@ L["Quest colours"] = "퀘스트 색상"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "퀘스트 목록 순서대로 퀘스트에 주어지는 색상, 곧 해골의 색입니다. 첫 번째 퀘스트는 해골 본래의 색을 유지합니다."
 L["Mob colours"] = "몹 색상"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "한 퀘스트의 몹을 구분하는 고리의 색상입니다. 몹이 하나인 퀘스트에는 고리가 없습니다."
+L["Hide number near the target"] = "목표 근처에서 번호 숨기기"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "같은 지도와 같은 층에서 핀이 화살표가 가리키는 목표와 가까우면 단계 번호를 숨깁니다. 핀과 툴팁은 그대로 표시됩니다."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "테마"

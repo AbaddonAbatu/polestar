@@ -5399,6 +5399,8 @@ L["Quest colours"] = "Цвета заданий"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "Цвета заданий в порядке журнала заданий: цвет черепа. Первое задание сохраняет собственные цвета черепа."
 L["Mob colours"] = "Цвета мобов"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "Цвета колец, различающих мобов одного задания. У задания с одним мобом кольца нет."
+L["Hide number near the target"] = "Скрывать номер рядом с целью"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "Скрывает номер шага, если метка находится рядом с целью стрелки на той же карте и том же этаже. Метка и её подсказка остаются."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Тема"
