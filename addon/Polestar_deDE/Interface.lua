@@ -981,6 +981,9 @@ L["%s, %s or %d more"] = "%s, %s oder %d weitere"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "Optional, nicht abgegeben"
+L["Optional, still open: %s"] = "Optional, noch offen: %s"
+L["Optional, still open"] = "Optional, noch offen"
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Benötigt Polestar %s oder neuer."

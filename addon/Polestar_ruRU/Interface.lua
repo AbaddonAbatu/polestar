@@ -1171,6 +1171,9 @@ L["%s, %s or %d more"] = "%s, %s или еще %d"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "Необязательно, задание не сдано"
+L["Optional, still open: %s"] = "Необязательно, осталось: %s"
+L["Optional, still open"] = "Необязательно, ещё не выполнено"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Выберите награду, чтобы сдать задание."

@@ -1188,6 +1188,9 @@ L["%s, %s or %d more"] = "%s、%s 或另外 %d 個"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "選擇性，尚未繳交任務"
+L["Optional, still open: %s"] = "選擇性，尚未完成：%s"
+L["Optional, still open"] = "選擇性，尚未完成"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "選擇一項獎勵以完成繳交。"

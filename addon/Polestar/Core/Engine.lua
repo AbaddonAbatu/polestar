@@ -14046,6 +14046,89 @@ function Own.queueGroupSkips(from, to)
 	end
 end
 
+-- Only announce optional work the player started (#5587). A hand-in that
+-- isn't ready would just repeat the notice for the missing objective.
+-- Remember announced goals weakly so retracing a step stays quiet without
+-- keeping an unloaded guide alive or adding to the character save.
+Own.optionalSaid = setmetatable({}, { __mode = "k" })
+function Own.optionalNoticeOpen(s, g, goal)
+	local q = goal.quest
+	return Compat().IsOnQuest(q) and not ns.Hidden() and not ns.PauseHides("nagging")
+		and ns.Get("guideWindow.questLogNotices") ~= false and not Own.questSkipped(q) and not Own.goalSkipped(s, g)
+		and not isSkipped(s) and stepApplies(guide.steps[s]) and goalApplies(goal)
+		and (goal.t ~= "turnin" or Compat().IsQuestReadyForTurnIn(q)) and not goalDone(s, g, goal)
+end
+
+-- Check the quest and objective first. Only matching goals need their
+-- character conditions evaluated. A later hand-in is not another chance
+-- to collect an item, and a dismissed goal is not another visit.
+function Own.workedLater(s, goal)
+	if goal.t == "turnin" then
+		for _, t in ipairs(layoutOf(guide).turnins[goal.quest] or NONE) do
+			if t.s > s and not isSkipped(t.s) and not Own.goalSkipped(t.s, t.g)
+				and stepApplies(t.step) and goalApplies(t.goal) then return true end
+		end
+		return false
+	end
+	for j = s + 1, #guide.steps do
+		local step = guide.steps[j]
+		for g, o in ipairs(step.goals) do
+			if o.quest == goal.quest and o.t ~= "accept" and o.t ~= "note" and o.t ~= "abandon"
+				and o.t ~= "turnin" and (not goal.oi or not o.oi or o.oi == goal.oi)
+				and not isSkipped(j) and not Own.goalSkipped(j, g) and stepApplies(step) and goalApplies(o) then return true end
+		end
+	end
+	return false
+end
+
+function Own.queueOptionalSkips(from, to)
+	-- A manual skip can pass optional-only steps beyond the step clicked.
+	if isSkipped(from) then return end
+	local queue = Own.skipQueue[guide.id]
+	for s = from, (to or #guide.steps + 1) - 1 do
+		local step = guide.steps[s]
+		if not step.along then
+			for g, goal in ipairs(step.goals) do
+				local q = goal.quest
+				if goal.optional and q and goal.t ~= "accept" and goal.t ~= "note" and goal.t ~= "abandon"
+					and not (queue and queue.seen[q]) and not Own.optionalSaid[goal]
+					and Own.optionalNoticeOpen(s, g, goal) and not Own.workedLater(s, goal) then
+					if not queue then
+						queue = { from = s, skips = {}, seen = {} }
+						Own.skipQueue[guide.id] = queue
+					end
+					queue.seen[q] = true
+					local what = (goal.item and (ns.Names.Item(goal.item) or goal.itemName))
+						or (goal.npc and (ns.Names.Npc(goal.npc) or goal.target)) or goal.target
+					local text = goal.t == "turnin" and L["Optional, not handed in"]
+						or what and L["Optional, still open: %s"]:format(what) or L["Optional, still open"]
+					local entry = { quest = q, title = questTitle(goal), reason = "optional", text = text }
+					if pin then entry.s, entry.g = s, g else Own.optionalSaid[goal] = true end
+					queue.skips[#queue.skips + 1] = entry
+				end
+			end
+		end
+	end
+end
+
+-- The player may have finished, skipped or dropped a quest while looking
+-- at another step. Recheck held entries before returning to the live step.
+function Own.releaseSkips(skips)
+	for i = #skips, 1, -1 do
+		local k = skips[i]
+		if k.s then
+			local step = guide.steps[k.s]
+			local goal = step and step.goals[k.g]
+			if goal and goal.quest == k.quest and (not computed or computed > k.s) and Own.optionalNoticeOpen(k.s, k.g, goal) then
+				Own.optionalSaid[goal] = true
+				k.s, k.g = nil, nil
+			else
+				table.remove(skips, i)
+			end
+		end
+	end
+end
+
 -- The live step went back from `to` to `from`: hold it at `to` for every
 -- accept in between whose quest left the log (not done, not skipped), and
 -- ask (Engine.LostQuestion). A held quest back in the log, done or skipped
@@ -14628,14 +14711,18 @@ local function evaluateLoaded(active, automatic)
 		if wasComputed and (not computed or computed > wasComputed) then
 			Own.queueSkips(wasComputed)
 			Own.queueGroupSkips(wasComputed, computed)
+			Own.queueOptionalSkips(wasComputed, computed)
 		end
 		if oldPin and pin ~= oldPin and oldPin ~= wasComputed and (not newCurrent or newCurrent > oldPin) then Own.queueSkips(oldPin) end
 		local q = Own.skipQueue[guide.id]
 		if q and not pin then
 			Own.skipQueue[guide.id] = nil
-			ns.Fire("STEP_SKIPPED", q.from, newCurrent, q.skips)
-			-- Back on the live step without a step change: repaint for the notice.
-			if not changed then lastSig = nil end
+			Own.releaseSkips(q.skips)
+			if #q.skips > 0 then
+				ns.Fire("STEP_SKIPPED", q.from, newCurrent, q.skips)
+				-- Back on the live step without a step change: repaint for the notice.
+				if not changed then lastSig = nil end
+			end
 		end
 	end
 	if active and (computed ~= wasComputed or placing ~= wasPlacing or Own.evalMutated) then

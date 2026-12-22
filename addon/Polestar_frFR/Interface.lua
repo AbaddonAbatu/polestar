@@ -1194,6 +1194,9 @@ L["Back into"] = "Retourner dans"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "Facultatif, quête non rendue"
+L["Optional, still open: %s"] = "Facultatif, à terminer : %s"
+L["Optional, still open"] = "Facultatif, à terminer"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Choisissez une récompense pour rendre la quête."
