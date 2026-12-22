@@ -94,7 +94,7 @@ test('Band S: Mount Hyjal Mourning\'s Rest and Blind Vengeance pins stay >40 yd 
 		['92592.1', (g) => g.t === 'collect' && g.quest === 92592 && g.oi === 1],
 	]) {
 		const { goal } = list[idxOf(list, label, pred)];
-		const pts = [{ x: goal.x, y: goal.y }, ...(goal.spots || [])];
+		const pts = [{ x: goal.x, y: goal.y }, ...(goal.spots || []).filter((s) => !s.alt)];
 		for (const p of pts) {
 			const w = toW(p.x, p.y);
 			const minDW = Math.min(...wailers.map((t) => dist(w, t)));

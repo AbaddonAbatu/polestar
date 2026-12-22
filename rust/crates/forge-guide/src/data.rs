@@ -178,7 +178,7 @@ impl Data {
 			recorded: V::Null,
 			escorts: V::Null,
 			spot_voters: crate::recorded::SPOT_VOTERS,
-			mechanics: V::Null,
+			mechanics: t("mechanics").get("quests"),
 			moves,
 			instances: if raw.instances.is_nullish() { V::Null } else { raw.instances },
 			areas: if raw.areas.is_nullish() { V::Null } else { raw.areas },
