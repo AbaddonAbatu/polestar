@@ -4462,3 +4462,23 @@ test('#3499: both factions meet Privateer Bloads at the bank for Akiris by the B
 		}
 	}
 });
+
+// #6869 (Zeriodasu, 0.5.0.3 Beta): turning in Arcane Runes (3449) at Pilot Xiggs Fuselighter requires firing the
+// Standard Issue Flare Gun (10444); offer it as an optional use row before turnin 3449 and note Ironforge's
+// repeatable Signal for Pickup if the player lost the flare gun.
+test('Azshara (#6869): Arcane Runes hand-in offers Standard Issue Flare Gun and notes Signal for Pickup replacement', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const row = fixes.find((f) => f.issue === 6869 && f.at && f.at.quest === 3449 && f.at.goal === 'turnin' && f.rows);
+	assert.ok(row && Array.isArray(row.rows.before), 'rows.before record exists for turnin 3449');
+	assert.ok(row.rows.before.some((l) => /use 10444\b.*optional/.test(l)), 'offers optional use 10444 before turnin 3449');
+	const tip = fixes.find((f) => f.id === 'gh036-azshara-ravencrest-flare-gun' && f.tip);
+	assert.match((tip && tip.tip) || '', /Ironforge.*Signal for Pickup/);
+});
+
+test('Arcane Runes (#6869) offers the flare at the island before the hand-in', { skip }, () => {
+	const list = goals('forever/alliance/50-60/03-winterspring.guide');
+	const atPilot = at(list, 'Pilot Xiggs', is('turnin', 3449));
+	const { goal, step } = list[atPilot - 1];
+	assert.equal(step, list[atPilot].step);
+	assert.ok(goal.t === 'use' && goal.item === 10444 && goal.optional && goal.map === 1447);
+});

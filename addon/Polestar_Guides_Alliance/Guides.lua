@@ -15600,9 +15600,10 @@ do
 				},
 				{
 					title = "{npc:8392}",
-					note = "Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land.",
+					note = "Swim to the small island off the southern tip of {zone:1447}. The {item:10444} calls {npc:8392} if he isn't there. If you lost it, Xiggs in {zone:1455} gives you another through Signal for Pickup.",
 					when = { { k = "onquest", q = { 3449 } }, { k = "turnedin", q = 3451 } },
 					goals = {
+						{ t = "use", item = 10444, itemName = "Standard Issue Flare Gun", map = 1447, x = 77.8, y = 91.5, optional = true },
 						{ t = "turnin", quest = 3449, title = "Arcane Runes", npc = 8392, npcName = "Pilot Xiggs Fuselighter", map = 1447, x = 77.75, y = 91.49, z = 14.1 },
 						{ t = "accept", quest = 3461, title = "Return to Tymor", npc = 8392, npcName = "Pilot Xiggs Fuselighter", minLevel = 45, qlvl = 52, pre = { 3449 }, preTitles = { [3449] = "Arcane Runes" }, map = 1447, x = 77.75, y = 91.49, z = 14.1, note = "{quest:3461}: handed in on {zone:1455} arrival in 01-burning-steppes", carriedTo = "forever/alliance/50-60/01-burning-steppes" },
 					},

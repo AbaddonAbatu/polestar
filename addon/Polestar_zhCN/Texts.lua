@@ -3070,7 +3070,6 @@ t.guides["forever/alliance/50-60/03-winterspring"] = (function() return {
 		["Step east to {npc:236770} outside {area:16234} for {quest:86777} (53) and {quest:86792} (53-54)."] = "向东走，到{area:16234}外找{npc:236770}接取“{quest:86777}”（53级）和“{quest:86792}”（53-54级）。",
 		["Step into the cave mouth of {area:1769}."] = "走进{area:1769}的洞口。",
 		["Step just east to the Warpwood Moss Flayers (52-53) for {item:11503}."] = "往东走几步，击杀曲木食苔者（52-53级），收集{item:11503}。",
-		["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "游到{zone:1447}最南端外的小岛。如果{npc:8392}不在，就用{item:10444}发信号，等他降落。",
 		["Take rubbings of the three {quest:3449} scattered through the {area:1221}."] = "拓印散落在{area:1221}各处的三枚{quest:3449}。",
 		["Take the {area:493} branch of {area:1769}'s tunnel down to {area:493}. {npc:10897}, {area:493}'s flight master, stands south of the lake, outside {area:2361}: learn the flight path from him. The flight master in {area:2361} itself flies only Druids, from her gossip, and has no flight path to learn."] = "在{area:1769}的隧道里走通往{area:493}的岔路，一路下行进入{area:493}。找飞行管理员{npc:10897}开通{area:493}的飞行点，他在湖的南边、{area:2361}外。{area:2361}里的飞行管理员只通过对话为德鲁伊提供飞行服务，无法在那里开通飞行点。",
 		["Take {item:11172} from Angerclaw bears and Felpaw wolves along the road back south to the Sanctuary."] = "沿路向南返回翡翠圣地，途中击杀怒爪熊和魔爪狼收集{item:11172}。",
