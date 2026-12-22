@@ -1,8 +1,8 @@
 'use strict';
-// Dungeon, raid and group quests in Free mode (Polestar_FreeMode/Free.lua, Order.lua's last tier): in the list with
-// the others, tagged ("Dungeon: Blackrock Spire"), never first while the player is alone, nor in a party where no
-// member running Polestar has the quest too (joining or leaving a group moves nothing else); first in a party that
-// shares it, with free.group "normal", or pinned.
+// Dungeon, raid and group quests in Free mode (Polestar_FreeMode/Free.lua, Order.lua): tagged ("Dungeon: Blackrock
+// Spire") and ordered normally by default (free.group "normal"), never withheld unless the player opts into
+// "party" (Only first in a group), where they wait alone or with non-Polestar/non-sharing party members and lift
+// when a Polestar party member has the quest too, when switched back to "normal", or when pinned.
 // The Codex is the synthetic tests/fixtures/codex/free-mode.json (rust/crates/forge-addontest/tests/addontest/free-mode.rs
 // describes it): a level 20 Human Warrior at Marshal Hale's camp.
 
@@ -22,10 +22,10 @@ const maps = Object.entries(codex.frames)
 	.join('\n');
 
 // A run: a level 60 character with the four quests in the log from the start (`at`: where the player stands), Free
-// mode on, nearest first. Quest 7003 stands in for Mother's Milk: Blackrock Spire's own quest (the Dungeons mark,
+// mode on, balanced order. Quest 7003 stands in for Mother's Milk: Blackrock Spire's own quest (the Dungeons mark,
 // stubbed: this run loads no Dungeons), its objective placed outside. The party (Polestar.Party, stubbed) and
 // IsInGroup are the test's: `party` the members running Polestar, each with the quests they hold.
-function run(script, { at = '50, 50', saved } = {}) {
+function run(script, { at = '50, 50', saved, group = 'party' } = {}) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
 		before: `${pack.stubLua}
@@ -53,7 +53,8 @@ Polestar.Dungeons = {
 	QuestMark = function(q) if q == 7003 then return { key = "blackrock-spire" } end end,
 	Get = function(key) if key == "blackrock-spire" then return { key = key, name = "Blackrock Spire", kind = "dungeon" } end end,
 }
-Polestar.Set("free.pick", "near")
+Polestar.Set("free.pick", "balanced")
+${group ? `Polestar.Set("free.group", ${JSON.stringify(group)})` : ''}
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(1)
 if not F.IsOn() then assert(F.Start()) end
@@ -86,7 +87,15 @@ ${script}`,
 // The marsh (quest 7003's objective) is the nearest from here.
 const AT = '18, 18';
 
-test('solo, Mother\'s Milk comes after the quests one player does, tagged with its dungeon', () => {
+test('by default (Order normally), Mother\'s Milk is not withheld and stays tagged with its dungeon', () => {
+	const [def] = run(`emit({ default = Polestar.Get("free.group"), titles = titles(), live = live(), note = E.GetGuide().steps[1].note })`, { at: AT, group: null });
+	assert.equal(def.default, 'normal');
+	assert.equal(def.titles[0], "Mother's Milk", def.titles.join(' | '));
+	assert.equal(def.live, "Mother's Milk");
+	assert.match(def.note, /^Dungeon: Blackrock Spire/);
+});
+
+test('with Only first in a group enabled, solo Mother\'s Milk comes after the quests one player does, tagged with its dungeon', () => {
 	const [solo] = run(`emit({ titles = titles(), live = live(), note = E.GetGuide().steps[#E.GetGuide().steps].note })`, { at: AT });
 	assert.equal(solo.titles.at(-1), "Mother's Milk", solo.titles.join(' | '));
 	assert.notEqual(solo.live, "Mother's Milk");

@@ -154,26 +154,42 @@ function Matcher.Clear()
 	ns.Fire("PEERS")
 end
 
--- Is `name` in your group? By the roster's names (UnitName's first return:
--- Forever gives a surname, not a realm, as its second), realm dropped.
+-- Is `name` in your group? Forever can give a surname in UnitName's second
+-- return: compare the complete name when available.
 local function inMyGroup(name)
 	if type(name) ~= "string" then return false end
 	local want = ns.NameKey(name)
-	local raid = IsInRaid and IsInRaid()
+	local first = want:match("^(%S+) ")
+	local wantBase = first and (want:match("^([^%-]+)") or want) or nil
+	local raid = IsInRaid and ns.Readable(IsInRaid())
 	for i = 1, raid and 40 or 4 do
 		local unit = (raid and "raid" or "party") .. i
-		local n = UnitExists(unit) and ns.Readable((UnitName(unit)))
-		if type(n) == "string" and ns.NameKey(n) == want then return true end
+		if ns.Readable(UnitExists(unit)) then
+			local n, second = UnitName(unit)
+			n = ns.Readable(n)
+			if type(n) == "string" then
+				local key = ns.NameKey(n)
+				if key == want then return true end
+				if first == key then
+					local s = ns.Readable(second)
+					if type(s) ~= "string" or s == "" or ns.NameKey(n .. " " .. s) == wantBase or (ns.P and ns.P.Compat and ns.P.Compat.SenderIsUnit and ns.P.Compat.SenderIsUnit(name, unit)) then
+						return true
+					end
+				end
+			end
+		end
 	end
 	return false
 end
 Matcher.InGroup = function(name) local ok, r = pcall(inMyGroup, name) return ok and r end
 
--- What counts as "my" quests: those of the active search, else any with an
--- open objective in the log.
+-- What counts as "my" quests: those of the active search (the live step or an
+-- explicit single quest), else the open quests of the live step. Idle quests
+-- elsewhere in the quest log never match.
 function Matcher.Mine(id)
+	if not ns.Quests.Pending(id) then return false end
 	if ns.Session and ns.Session.Active() then return ns.Session.Has(id) end
-	return ns.Quests.Pending(id)
+	return ns.Quests.OnStep(id)
 end
 
 -- The list to show: entries with `yards` (or nil), `sameZone` and `score`.
@@ -220,4 +236,5 @@ end
 
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function() ns.Fire("PEERS") end)
 ns.On("SESSION", function() ns.Fire("PEERS") end)
+ns.On("POLESTAR_STEP", function() ns.Fire("PEERS") end)
 ns.On("ENABLED", function(on) if not on then Matcher.Clear() end end)

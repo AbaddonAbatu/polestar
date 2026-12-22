@@ -1685,6 +1685,7 @@
 			],
 			"area": 87,
 			"npc": 295,
+			"faction": 1,
 			"npcName": "Innkeeper Farley",
 			"c": 0,
 			"wx": -9462.6,
@@ -1701,6 +1702,7 @@
 			],
 			"area": 362,
 			"npc": 6928,
+			"faction": 2,
 			"npcName": "Innkeeper Grosk",
 			"c": 1,
 			"wx": 341.9,
@@ -7727,6 +7729,7 @@
 		"inn Powderfuse Port: innkeeper 255894 not in npcs.json",
 		"inn Rog'mar: innkeeper 256675 not in npcs.json",
 		"inn Farholde Keep: innkeeper 257595 not in npcs.json",
-		"inn Summit of Eternity: innkeeper 243815 not in npcs.json"
+		"inn Summit of Eternity: innkeeper 243815 not in npcs.json",
+		"inn Talrendis Point: innkeeper 240482 not in npcs.json"
 	]
 }

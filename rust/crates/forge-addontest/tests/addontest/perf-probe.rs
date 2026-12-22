@@ -445,3 +445,37 @@ emit({ beforePerf = beforePerf, perf = perf, short = R.Text("Stutters after ever
 	let long = out[0]["long"].as_str().unwrap();
 	assert!(long.chars().count() <= 2000, "the longest report still fits one Discord message: {} characters", long.chars().count());
 }
+
+#[test]
+fn perf_spike_context_drops_secret_unit_map_without_error() {
+	let script = r#"
+uistub.install()
+stub.login()
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+C_Map = C_Map or {}
+C_Map.GetBestMapForUnit = function() return SECRET end
+
+local P, R = Polestar.Perf, Polestar.UI.Report
+local fake = 0
+debugprofilestop = function() return fake end
+Polestar.RegisterEvent("QUEST_LOG_UPDATE", function() fake = fake + 41.3 end)
+SlashCmdList.POLESTAR("perf")
+stub.fire("QUEST_LOG_UPDATE")
+stub.advance(0.05)
+local d = R.Details()
+local text = R.Text("Spike in combat", d)
+emit({ errors = #Polestar.Errors(), hasPerf = text:find("Perf: on ", 1, true) ~= nil })
+"#;
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_ui.lua", "stub_encoding.lua"],
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
+		script: script.into(),
+		..Default::default()
+	});
+	assert_eq!(out[0]["errors"], 0);
+	assert_eq!(out[0]["hasPerf"], true);
+}

@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "Mux pega {item:21938}, depois pede {item:21939}, que você já tem, e dá a você {item:22115}. Guarde o Revelador até o fim: é a única forma de ver {npc:16016} e {npc:16033}.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16736} Belt of Valor · {area:2279} Stratholme · {area:1583} Blackrock Spire · {item:16737} Gauntlets of Valor · {npc:10439} Ramstein the Gorger
-	["{quest:84163} takes your {item:16736}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house, and your {item:16737}: {npc:10439} in {area:2279} (about 17%), or the auction house."] = "{quest:84163} pega seu {item:16736}: saque raro dos monstros de {area:2279} e {area:1583}, ou a Casa de Leilões, e seu {item:16737}: {npc:10439} em {area:2279} (cerca de 17%), ou a Casa de Leilões.",
+	-- {quest:84163} Just Compensation · {item:16736} Belt of Valor · {area:2279} Stratholme · {area:1583} Blackrock Spire · {item:16737} Gauntlets of Valor · {npc:10439} Ramstein the Gorger · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16736}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house, and your {item:16737}: {npc:10439} in {area:2279} (about 17%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16736} Belt of Valor · {area:2279} Stratholme · {area:1583} Blackrock Spire · {item:16737} Gauntlets of Valor · {npc:10439} Ramstein the Gorger
-	["{quest:84171} takes your {item:16736}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house, and your {item:16737}: {npc:10439} in {area:2279} (about 17%), or the auction house."] = "{quest:84171} pega seu {item:16736}: saque raro dos monstros de {area:2279} e {area:1583}, ou a Casa de Leilões, e seu {item:16737}: {npc:10439} em {area:2279} (cerca de 17%), ou a Casa de Leilões.",
+	-- {quest:84171} Just Compensation · {item:16736} Belt of Valor · {area:2279} Stratholme · {area:1583} Blackrock Spire · {item:16737} Gauntlets of Valor · {npc:10439} Ramstein the Gorger · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16736}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house, and your {item:16737}: {npc:10439} in {area:2279} (about 17%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -115,9 +117,11 @@ return {
 	["{npc:16031}, in the Baron's room"] = "{npc:16031}, na sala do Barão",
 	["she gives you her locket"] = "ela dá o medalhão dela a você",
 
-	-- Step 21: Lhara
+	-- Step 21: Enchanted Leather
 	-- {quest:8947} Anthion's Strange Request · {item:12810} Enchanted Leather · {npc:14846} Lhara · {zone:1429} Elwynn Forest · {zone:1412} Mulgore
 	["{quest:8947} takes 20 {item:12810}. Enchanters make it and the auction house has it; {npc:14846} sells it at the Darkmoon Faire, which stands in {zone:1429} or {zone:1412} in turn: go to the one where it is now."] = "{quest:8947} pede 20 {item:12810}. Encantadores o fabricam e a casa de leilões o tem; {npc:14846} o vende na Feira de Negraluna, que se instala alternadamente em {zone:1429} ou {zone:1412}: vá aonde ela estiver agora.",
+	-- {item:12810} Enchanted Leather · {npc:14846} Lhara
+	["{item:12810} ({npc:14846}, Darkmoon Faire)"] = "",
 
 	-- Step 23: Anthion Harmon: Anthion's Strange Request
 	-- {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:14846} Lhara
@@ -175,8 +179,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, o Baluarte) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, {area:813}) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -264,4 +268,7 @@ return {
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "O fantasma de {npc:16016} espera na ponte diante do portão principal de {area:2279}, no extremo norte de {zone:1423}. Use {item:22115} ali para vê-lo.",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} termina {item:21986}: plante-o no Ringue da Lei em {area:1584}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "O fantasma de {npc:16033} fica na saliência diante do portal de {area:1583}, no alto, dentro de {area:254}: use o Revelador de Fantasmas ali. {quest:8961} pede {item:21987} ({npc:9017} em {area:1584}), {item:21988} ({npc:9816} no Pico da Rocha Negra Superior), {item:21989} ({npc:15206} em {zone:1451}) e {item:22014} da facção {faction:529}.",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Os intendentes de {object:2160} ({area:2268}, {area:3197}, o Baluarte) vendem: 133 de ouro e 33 de prata, menos com o desconto da sua reputação.",
+	-- ["{quest:84163} takes your {item:16736}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house, and your {item:16737}: {npc:10439} in {area:2279} (about 17%), or the auction house."] = "{quest:84163} pega seu {item:16736}: saque raro dos monstros de {area:2279} e {area:1583}, ou a Casa de Leilões, e seu {item:16737}: {npc:10439} em {area:2279} (cerca de 17%), ou a Casa de Leilões.",
+	-- ["{quest:84171} takes your {item:16736}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house, and your {item:16737}: {npc:10439} in {area:2279} (about 17%), or the auction house."] = "{quest:84171} pega seu {item:16736}: saque raro dos monstros de {area:2279} e {area:1583}, ou a Casa de Leilões, e seu {item:16737}: {npc:10439} em {area:2279} (cerca de 17%), ou a Casa de Leilões.",
 }

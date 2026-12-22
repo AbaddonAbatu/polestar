@@ -9877,7 +9877,7 @@ R("npc", 10426, 11821, [[
 11813	Kerr Vistaferro
 11821	Darn Ganchagarra
 ]])
-R("npc", 11822, 14123, [[
+R("npc", 11822, 14031, [[
 
 11822	Celador de Claro de la Luna
 11823	Vark Marca de Guerra
@@ -10019,6 +10019,7 @@ R("npc", 11822, 14123, [[
 12254	Marca de detonación ()
 12255	Marca de detonación (CLS)
 12256	Marca de detonación (SE)
+12257	Yeti mecánico
 12258	Latisable
 12261	Arrancamusgo infectado
 12262	Protector Ziggurat
@@ -10378,10 +10379,10 @@ R("npc", 11822, 14123, [[
 14029	Activador Ichman
 14030	Activador Slidore
 14031	Activador Vipore
-14123	Sacudidor Quijacero
 ]])
-R("npc", 14182, 15557, [[
+R("npc", 14123, 15556, [[
 
+14123	Sacudidor Quijacero
 14182	Cazador de recompensas Kolark
 14183	Artillero Sheldonore
 14185	Najak Malditor
@@ -10881,10 +10882,10 @@ R("npc", 14182, 15557, [[
 15553	Máquina voladora del doctor Weavil
 15554	Número dos
 15556	Ancestro Parterroca
-15557	Ancestro Rocaestruendo
 ]])
-R("npc", 15558, 212261, [[
+R("npc", 15557, 212252, [[
 
+15557	Ancestro Rocaestruendo
 15558	Ancestro Venaplata
 15559	Ancestro Altacumbre
 15560	Ancestro Petraforte
@@ -11384,10 +11385,10 @@ R("npc", 15558, 212261, [[
 211967	Cadáver de acechador sanguijuela
 212159	Viejo Serra'kis
 212252	Gólem de la cosecha V000-A
-212261	Exánime despierto
 ]])
-R("npc", 212334, 244530, [[
+R("npc", 212261, 244525, [[
 
+212261	Exánime despierto
 212334	Cultor Crepuscular muerto
 212692	Elemental atado
 212699	Arquera Ala de Plata
@@ -11887,10 +11888,10 @@ R("npc", 212334, 244530, [[
 244425	Matriarca Piel de Corteza
 244517	Sefira Brillo Eterno
 244525	Oso de Hyjal
-244530	Oso de Hyjal corrupto
 ]])
-R("npc", 244808, 256434, [[
+R("npc", 244530, 256433, [[
 
+244530	Oso de Hyjal corrupto
 244808	Aramis Manomartillo
 244949	Pollo
 245999	Anomalía Arcana
@@ -12390,10 +12391,10 @@ R("npc", 244808, 256434, [[
 256398	Kodo de carga fuera de servicio
 256399	Mula de carga fuera de servicio
 256433	Ebanista
-256434	Leñador del aserradero de Turner
 ]])
-R("npc", 256492, 264795, [[
+R("npc", 256434, 264773, [[
 
+256434	Leñador del aserradero de Turner
 256492	Plumaverde
 256507	Belann Vientosauco
 256514	Bandido contemplativo
@@ -12893,10 +12894,10 @@ R("npc", 256492, 264795, [[
 264713	Comandante Haalien
 264770	Mampostero Connery
 264773	Jefe Toof
-264795	Marn Corneu
 ]])
-R("npc", 264797, 276796, [[
+R("npc", 264795, 276793, [[
 
+264795	Marn Corneu
 264797	Aisarra Noctuprado
 264845	Mampostero Connery
 264850	Halcón
@@ -13396,10 +13397,10 @@ R("npc", 264797, 276796, [[
 276788	Caballo marrón
 276790	Yegua zaina
 276793	Caballo de guerra esquelético ocre
-276796	Caballo de guerra esquelético verde
 ]])
-R("npc", 276797, 279414, [[
+R("npc", 276796, 279414, [[
 
+276796	Caballo de guerra esquelético verde
 276797	Caballo de guerra esquelético morado
 276800	Raptor oliva presto
 276801	Raptor naranja presto
@@ -13467,7 +13468,7 @@ R("npc", 276797, 279414, [[
 278875	Ángel de la Resurrección
 279414	Centinela de Hyjal
 ]])
-R("object", 31, 142181, [[
+R("object", 31, 142179, [[
 
 31	Estatua de león antigua
 32	Cofre sumergido
@@ -13663,6 +13664,7 @@ R("object", 31, 142181, [[
 3239	Cofre de Benedict
 3240	Huevos de colazote
 3290	Saco de provisiones robado
+3524	La semilla del Demonio
 3525	El Altar de Fuego
 3640	Champiñón cargado
 3642	Botín de Kolkar
@@ -13968,10 +13970,10 @@ R("object", 31, 142181, [[
 142145	Gromsanguina
 142151	Barrica sellada
 142179	Glorieta de Solarsal
-142181	Cargamento robado
 ]])
-R("object", 142184, 180683, [[
+R("object", 142181, 180667, [[
 
+142181	Cargamento robado
 142184	Cofre del Capitán
 142185	Llama de Byltan
 142186	Llama de Lahassa
@@ -14139,6 +14141,7 @@ R("object", 142184, 180683, [[
 173016	Fosa de lava de Borstan
 173018	Indumentarias Magar
 173161	Cabaña de Brezo
+173222	Casa de subastas de Orgrimmar
 173232	Diseños de herrería
 173234	Diseños de herrería
 173265	Letrina de madera
@@ -14364,6 +14367,7 @@ R("object", 142184, 180683, [[
 178227	Cesta de tótems de Murgut
 178553	Vaina de Colmen'Ashi
 178609	Nieve de Vacaciones
+178746	Pastos de Bosquehumeante
 178784	Suministros de Dentefrío
 178785	Suministros de Ferrohondo
 178907	Estanque Naranja de Maraudon
@@ -14469,12 +14473,12 @@ R("object", 142184, 180683, [[
 180665	Dracónico para torpes
 180666	Dracónico para torpes
 180667	Dracónico para torpes
+]])
+R("object", 180669, 701788, [[
+
 180669	Vorágine espiral
 180682	Banco de bocanegras grasos
 180683	Banco de pargos de fuego
-]])
-R("object", 180684, 701788, [[
-
 180684	Banco de sabiolas superior
 180685	Restos de un naufragio
 180690	Arca del escarabajo grande

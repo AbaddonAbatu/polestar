@@ -11,7 +11,7 @@ local ns = select(2, ...)
 -- their scratch; a paused job keeps it.
 ---@class SPFPath
 local Path = ns.Path
-local Grid, Search = ns.PathGrid, ns.PathSearch
+local Grid, Search, Backend = ns.PathGrid, ns.PathSearch, ns.Backend
 local clock, Deadline, Expansions = Grid.clock, Grid.Deadline, Grid.Expansions
 local start, scratch, Spare, options = Search.start, Search.scratch, Search.Spare, Search.options
 
@@ -23,7 +23,19 @@ local queue = {}
 -- scheduled: the GetTime() the next pump was armed at (Path.after), false while none is; pumped: a pump ran since the
 -- last Path.Busy().
 local scheduled, pumped = false, false
-local pump, combatWait
+local pump, combatWait, taxiWait, schedule
+local lastAt, lastSpent, prevSpent, lastDelta
+
+local function onTaxi()
+	if not UnitOnTaxi then
+		return false
+	end
+	local v = UnitOnTaxi("player")
+	if issecretvalue and issecretvalue(v) then
+		return false
+	end
+	return v and true or false
+end
 
 local function notify(job, callback, points, cost)
 	if callback then
@@ -57,9 +69,50 @@ local function newArm()
 end
 newArm()
 
-local function schedule()
+local watch
+local function waitForTaxi()
+	lastAt = nil
+	if watch then
+		watch:Hide()
+	end
+	if not CreateFrame then
+		return
+	end
+	if not taxiWait then
+		taxiWait = CreateFrame("Frame")
+		taxiWait:SetScript("OnEvent", function(self)
+			self:UnregisterEvent("PLAYER_CONTROL_GAINED")
+			if #queue == 0 then
+				return
+			end
+			if onTaxi() then
+				if C_Timer and C_Timer.After then
+					C_Timer.After(0.2, function()
+						if #queue > 0 then
+							schedule()
+						end
+					end)
+				else
+					self:RegisterEvent("PLAYER_CONTROL_GAINED")
+				end
+				return
+			end
+			schedule()
+		end)
+	end
+	taxiWait:RegisterEvent("PLAYER_CONTROL_GAINED")
+end
+
+schedule = function()
 	if #queue == 0 then
 		return
+	end
+	if onTaxi() then
+		waitForTaxi()
+		return
+	end
+	if watch then
+		watch:Show()
 	end
 	local t = GetTime and GetTime() or 0
 	if scheduled then
@@ -77,7 +130,6 @@ local function schedule()
 end
 
 -- The watch: while searches are queued, a look each frame for a lost pump when nothing else asks. Hidden at rest.
-local watch
 if CreateFrame then
 	watch = CreateFrame("Frame")
 	watch:Hide()
@@ -212,7 +264,7 @@ Path.lockGrow = 1.25
 Path.lockHold = 2
 Path.roomSeconds = 30
 -- The previous pump's clock() (nil: no pump last frame), the ms it and the one before spent, the frame before it.
-local lastAt, lastSpent, prevSpent, lastDelta
+-- (Declared at file top so waitForTaxi shares the same upvalue.)
 local adaptedFrameMs = DEFAULT_FRAME_MS
 local lockSlice, lockHeld = nil, 0 -- the slice while frames are held to the period (nil: not held); GetTime() it holds to
 local probeAt = 0 -- GetTime() before which no slice is doubled to ask whether frames are held to the period
@@ -386,7 +438,8 @@ end
 -- The job a pump took off the queue and has neither put back nor answered yet.
 local inHand
 
--- A pump's work: true while it waits out combat (PLAYER_REGEN_ENABLED schedules the next).
+-- A pump's work: true while it waits out combat (PLAYER_REGEN_ENABLED schedules the next)
+-- or a flight path (PLAYER_CONTROL_GAINED schedules the next).
 local function slices()
 	if InCombatLockdown and InCombatLockdown() then
 		if not combatWait then
@@ -398,6 +451,10 @@ local function slices()
 		end
 		combatWait:RegisterEvent("PLAYER_REGEN_ENABLED")
 		lastAt = nil
+		return true
+	end
+	if onTaxi() then
+		waitForTaxi()
 		return true
 	end
 	local now = clock()
@@ -429,7 +486,7 @@ local function slices()
 		local isFg = foreground(queue[at])
 		local jobFinish = isFg and fgFinish or bgFinish
 		local jobBudget = isFg and budget or bgBudget
-		if ran and clock() >= jobFinish then
+		if ran and (clock() >= jobFinish or (queue[at].notify ~= nil and clock() - now >= Path.sliceMin)) then
 			break
 		end
 		ran = true
@@ -439,10 +496,21 @@ local function slices()
 		Deadline(math.min(jobFinish, t0 + (not job.notify and shared and jobBudget / 2 or jobBudget)))
 		Expansions(job.expansions or 0)
 		-- spare a finished search just left.
-		local saved = not job.notify and scratch(job.scratch)
+		local saved
+		if not job.notify then
+			if Backend then
+				saved = Backend.Scratch(job, job.scratch)
+			else
+				saved = scratch(job.scratch)
+			end
+		end
 		local ok, points, cost = coroutine.resume(job.co, job)
 		if saved then
-			job.scratch = scratch(saved)
+			if Backend then
+				job.scratch = Backend.Scratch(job, saved)
+			else
+				job.scratch = scratch(saved)
+			end
 		end
 		job.expansions = Expansions()
 		job.frames = job.frames + 1
@@ -452,7 +520,10 @@ local function slices()
 			-- A finished search's or batch's scratch is the next one's (a batch's costs and frontier are its own
 			-- tables, not the scratch's).
 			if job.scratch then
-				Spare(job.scratch)
+				if Backend then Backend.SpareFor(job, job.scratch) else Spare(job.scratch) end
+			end
+			if not ok and Backend and Backend.AbortJob then
+				Backend.AbortJob(job)
 			end
 			job.done, job.scratch, job.co = true, nil, nil
 			if not ok then
@@ -470,6 +541,9 @@ local function slices()
 			-- straight estimate (Nav/Walk.lua: the straight arrow, its line dashed, asked again only after a while); a
 			-- batch completes with the places it priced, the rest unpriced (job.capped, as Path.manyCap's). Its
 			-- half-searched scratch is dropped, never the next search's.
+			if Backend and Backend.AbortJob then
+				Backend.AbortJob(job)
+			end
 			job.done, job.scratch, job.co, job.reason, inHand = true, nil, nil, "budget", nil
 			if not job.cancelled then
 				if job.targets then
@@ -489,7 +563,11 @@ local function slices()
 				queue[#queue + 1] = job
 			end
 			inHand = nil
-			if job.progress then
+			if job.progress and (job.revision ~= job.progressRev or job.valid ~= job.progressValid
+				or job.radius ~= job.progressRadius or job.capped ~= job.progressCapped
+				or job.unjoined ~= job.progressUnjoined or job.pruned ~= job.progressPruned) then
+				job.progressRev, job.progressValid, job.progressRadius = job.revision, job.valid, job.radius
+				job.progressCapped, job.progressUnjoined, job.progressPruned = job.capped, job.unjoined, job.pruned
 				notify(job, job.progress, job.costs)
 			end
 		end
@@ -529,6 +607,9 @@ pump = function()
 	local job = inHand
 	inHand = nil
 	if job and not job.cancelled then
+		if Backend and Backend.AbortJob then
+			Backend.AbortJob(job)
+		end
 		job.done, job.scratch, job.co, job.reason = true, nil, nil, "error"
 		notify(job, job.callback, nil, "error")
 	end
@@ -541,6 +622,13 @@ function Path.Busy()
 	local busy = pumped or #queue > 0
 	pumped = false
 	return busy
+end
+
+-- Resume queued jobs if a taxi pause ended outside PLAYER_CONTROL_GAINED.
+function Path.Wake()
+	if #queue > 0 and not scheduled and not onTaxi() then
+		schedule()
+	end
 end
 
 -- Next-frame scheduling; tests replace it. On a frame of Polestar_Nav's own, made as it loads, not C_Timer.After: the
@@ -613,17 +701,23 @@ end
 ---@param opts? boolean|{ waterWalking: boolean?, profile: string?, style: string?, danger: table<number, number>? }
 ---@return SPFPathJob
 function Path.Find(map, from, to, callback, opts)
-	local waterWalking, profile, style, danger, report, walkLevel = options(opts)
+	local waterWalking, profile, style, danger, report, walkLevel, priceTerrain, swimFactor = options(opts)
+	local tOpts = type(opts) == "table" and opts or nil
 	return enqueue({
 		map = map,
 		from = from,
 		to = to,
 		waterWalking = waterWalking,
+		swimFactor = swimFactor,
 		profile = profile,
 		style = style,
 		danger = danger,
 		report = report,
 		walkLevel = walkLevel,
+		priceTerrain = priceTerrain,
+		walkOnly = tOpts and tOpts.walkOnly or nil,
+		homeHub = tOpts and tOpts.homeHub or nil,
+		noCrowdDrop = tOpts and (tOpts.noCrowdDrop or tOpts.hardcore or tOpts.escort) or nil,
 		callback = callback,
 	})
 end
@@ -643,17 +737,22 @@ end
 ---@param whole? boolean
 ---@return SPFPathJob
 function Path.FindCoarse(map, from, to, callback, opts, whole)
-	local waterWalking, profile, style, danger, report, walkLevel = options(opts)
+	local waterWalking, profile, style, danger, report, walkLevel, _, swimFactor = options(opts)
+	local tOpts = type(opts) == "table" and opts or nil
 	return enqueue({
 		map = map,
 		from = from,
 		to = to,
 		waterWalking = waterWalking,
+		swimFactor = swimFactor,
 		profile = profile,
 		style = style,
 		danger = danger,
 		report = report,
 		walkLevel = walkLevel,
+		walkOnly = tOpts and tOpts.walkOnly or nil,
+		homeHub = tOpts and tOpts.homeHub or nil,
+		noCrowdDrop = tOpts and (tOpts.noCrowdDrop or tOpts.hardcore or tOpts.escort) or nil,
 		callback = callback,
 		coarseOnly = true,
 		whole = whole and true or nil,
@@ -669,6 +768,19 @@ local prefetching
 ---@param y number
 ---@return SPFPathJob?
 function Path.Prefetch(map, x, y)
+	if Backend and Backend.IsNav3D(map) then
+		return Backend.Prefetch(map, x, y, function(job)
+			local p = prefetching
+			if p and not p.done and not p.cancelled then
+				if p.map == job.map and p.key ~= nil and p.key == job.key then
+					return p
+				end
+				Path.Cancel(p)
+			end
+			prefetching = enqueue(job)
+			return prefetching
+		end)
+	end
 	local st = Grid.State(map)
 	local k = st and Grid.locate(st, x, y)
 	if not k or st.cl[k] ~= nil then
@@ -685,9 +797,65 @@ function Path.Prefetch(map, x, y)
 	return prefetching
 end
 
+-- Bounded background route-ahead tile warmup queue (at most WARMUP_MAX active
+-- tiles at a time). Runs strictly as background work, skips loaded/missing tiles,
+-- and never cancels or competes with foreground demand Path.Prefetch.
+local warmups = {}
+local WARMUP_MAX = 2
+
+local function pruneWarmups()
+	local n = 0
+	for i = 1, #warmups do
+		local w = warmups[i]
+		if w and not w.done and not w.cancelled then
+			n = n + 1
+			warmups[n] = w
+		end
+	end
+	for i = n + 1, #warmups do warmups[i] = nil end
+end
+
+---@param map number
+---@param x number
+---@param y number
+---@return SPFPathJob?
+function Path.WarmTile(map, x, y)
+	if InCombatLockdown and InCombatLockdown() then return nil end
+	if not (Backend and Backend.WarmTile and Backend.IsNav3D(map)) then return nil end
+	pruneWarmups()
+	return Backend.WarmTile(map, x, y, function(job)
+		local p = prefetching
+		if p and not p.done and not p.cancelled and p.map == job.map and p.key ~= nil and p.key == job.key then
+			return p
+		end
+		for i = 1, #warmups do
+			local w = warmups[i]
+			if w.map == job.map and w.key ~= nil and w.key == job.key then
+				return w
+			end
+		end
+		if #warmups >= WARMUP_MAX then return nil end
+		local queued = enqueue(job)
+		warmups[#warmups + 1] = queued
+		return queued
+	end)
+end
+
+-- Cancel any queued background route-ahead tile warmups without disturbing foreground Prefetch.
+function Path.CancelWarmup()
+	for i = #warmups, 1, -1 do
+		local w = warmups[i]
+		warmups[i] = nil
+		if w and not w.done and not w.cancelled then
+			Path.Cancel(w)
+		end
+	end
+end
+
 -- The cluster Path.SurfacesAt reads is no longer needed decoded at rest (its reader stopped): a Prefetch queued or
 -- running is cancelled (its decode would land after this and stay), and the reader's cluster may go.
 function Path.ReleaseSurfaces()
+	Path.CancelWarmup()
 	local p = prefetching
 	prefetching = nil
 	if p and not p.done and not p.cancelled then
@@ -718,7 +886,9 @@ end
 -- retain the frontier. Missing data or an invalid source completes with all false plus a reason. In a strict batch
 -- (opts.walkLevel) a target's `first` and `bound` fields order and bound the work (Path.lua Safe.many); job.unjoined,
 -- job.capped and job.pruned say why targets were left unpriced (nil: the caller's estimate); job.dry, with
--- job.unjoined, that no target's walk reached a source without a height.
+-- job.unjoined, that no target's walk reached a source without a height. A target with `known` (a cost, its yards
+-- beside it in `knownYards`) is already priced: the caller found that walk in an earlier batch from the same source
+-- under the same options, and it is not searched again (Nav/Walk.lua Walk.Measure).
 ---@param map number
 ---@param from SPFPoint
 ---@param targets SPFPoint[]
@@ -728,23 +898,40 @@ end
 ---@param progress? fun(costs: (number|false)[], reason: nil, job: SPFPathJob)
 ---@return SPFPathJob
 function Path.FindMany(map, from, targets, callback, opts, reverse, progress)
-	local waterWalking, profile, style, danger, report, walkLevel = options(opts)
+	local waterWalking, profile, style, danger, report, walkLevel, priceTerrain, swimFactor = options(opts)
+	local tOpts = type(opts) == "table" and opts or nil
+	local costs, yards, checked = {}, {}, nil
+	for i, t in ipairs(targets) do
+		-- (Only a strict batch's: Routing/Path.lua Safe.many.)
+		if walkLevel ~= nil and type(t.known) == "number" then
+			costs[i], yards[i], checked = t.known, type(t.knownYards) == "number" and t.knownYards or t.known, true
+		end
+	end
 	return enqueue({
 		map = map,
 		from = from,
 		targets = targets,
 		waterWalking = waterWalking,
+		swimFactor = swimFactor,
 		profile = profile,
 		style = style,
 		danger = danger,
 		report = report,
 		walkLevel = walkLevel,
+		priceTerrain = priceTerrain,
+		walkOnly = tOpts and tOpts.walkOnly or nil,
+		homeHub = tOpts and tOpts.homeHub or nil,
+		noCrowdDrop = tOpts and (tOpts.noCrowdDrop or tOpts.hardcore or tOpts.escort) or nil,
 		reverse = reverse,
 		progress = progress,
-		costs = {},
-		yards = {},
+		costs = costs,
+		yards = yards,
+		walkChecked = checked,
+		valid = checked, -- a price it came with is published as it starts (`progress`), not at the next search's end
 		radius = 0,
 		revision = 0,
+		progressRev = 0,
+		progressRadius = 0,
 		callback = callback,
 	})
 end
@@ -779,6 +966,10 @@ end
 ---@param job SPFPathJob
 function Path.ReleaseMany(job)
 	Path.Pause(job)
+	if Backend then
+		Backend.ReleaseMany(job)
+		if Backend.AbortJob then Backend.AbortJob(job) end
+	end
 	job.co, job.scratch, job.callback, job.progress = nil, nil, nil, nil
 end
 
@@ -788,13 +979,18 @@ function Path.ClearCaches()
 		return
 	end
 	adaptedFrameMs = DEFAULT_FRAME_MS
-	Grid.Reset()
-	Spare(nil)
-	if Search.ClearDeadEnds then Search.ClearDeadEnds() end
+	if Backend then
+		Backend.ClearCaches()
+	else
+		Grid.Reset()
+		Spare(nil)
+		if Search.ClearDeadEnds then Search.ClearDeadEnds() end
+	end
 end
 
 ---@param job SPFPathJob
 function Path.Cancel(job)
 	Path.Pause(job)
+	if Backend and Backend.AbortJob then Backend.AbortJob(job) end
 	job.cancelled, job.scratch, job.co = true, nil, nil
 end
