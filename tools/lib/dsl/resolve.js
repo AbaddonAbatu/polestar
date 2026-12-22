@@ -2499,13 +2499,13 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 					candidates = [{ kind: 'npc', id: g.npc }];
 					checkKinds = candidates;
 				} else if (r && (r.source === 'trainer' || !r.source) && recipeItem === undefined && !g.explicitCoords) {
-					// Trainer-taught: every trainer of the rank that teaches this skill level,
-					// both factions tagged; the engine picks the nearest own-faction one.
+					// Prefer the recipe's own teachers. A rank's trainers may teach only
+					// the first recipes within its skill cap (#7123).
 					const prof = found.profession;
 					const ranks = Array.isArray(prof.ranks) ? prof.ranks : [];
 					const at = Number(r.learnedAt) || 0;
 					const rank = ranks.find((rk) => rk && rk.trainers && Number(rk.max) >= at);
-					const bySide = rank ? rank.trainers : prof.trainers || {};
+					const bySide = r.trainers || (rank ? rank.trainers : prof.trainers || {});
 					const entries = [];
 					for (const side of Object.keys(bySide).sort()) {
 						const tag = side === 'Alliance' ? 'A' : side === 'Horde' ? 'H' : undefined;
