@@ -370,6 +370,67 @@ fn searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475
 	assert_eq!(gated, ["To Ironforge", "Fly to Thelsamar", "Into Searing Gorge", "Searing Gorge"]);
 }
 
+#[test]
+fn dwarf_shamans_visit_the_spirit_stone_and_gozwins_camp_in_one_trip_4677() {
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4677).collect::<Vec<_>>() });
+	// Exercise the original route as well as the seed that already carries the fix.
+	let seed = r"guide forever/alliance/dwarf-gnome/01-dun-morogh
+
+step Grelin Whitebeard
+  collect 264356 quest 94373.1 only Shaman
+
+step Grund and Gozwin
+  accept 97277
+  collect 277976 quest 97277
+  kill 269075 quest 97277
+  turnin 97277
+
+step Call of Earth
+  only Shaman
+  turnin 94373
+  accept 94374
+  use 6635 @25.0,62.4
+  turnin 94374
+  accept 94375
+  turnin 94375
+
+step The tunnel
+  turnin 282
+";
+	let file = "forever/alliance/dwarf/01-dun-morogh.guide";
+	let gnome_file = "forever/alliance/gnome/01-dun-morogh.guide";
+	let gnome = seed.replace("dwarf-gnome/", "gnome/");
+	let mut tree = BTreeMap::from([(file.to_string(), seed.replace("dwarf-gnome/", "dwarf/")), (gnome_file.to_string(), gnome.clone())]);
+	let write = |tree: &mut BTreeMap<String, String>| {
+		apply(tree, &[file.into(), gnome_file.into()], &HashSet::from([97277, 94373, 94374, 94375]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None)
+	};
+	let rows = write(&mut tree);
+	assert_eq!(tree[gnome_file], gnome);
+	let out = tree[file].clone();
+	let mut rest = out.as_str();
+	for goal in
+		["collect 264356", "accept 97277", "turnin 94373", "accept 94374", "use 6635", "turnin 94374", "accept 94375", "collect 277976", "kill 269075", "turnin 97277", "turnin 94375", "turnin 282"]
+	{
+		rest = rest.split_once(goal).unwrap_or_else(|| panic!("missing or out of order: {goal}")).1;
+	}
+	assert!(rows.iter().all(|r| r.state == "applied"), "{rows:?}");
+	for step in out.split("\nstep ") {
+		if step.contains("turnin 94373") || step.contains("turnin 94375") || step.contains("use 6635") {
+			assert!(step.contains("\n  only Shaman\n"));
+		}
+		if step.contains("accept 97277") || step.contains("collect 277976") {
+			assert!(!step.contains("\n  only Shaman\n"));
+		}
+	}
+	write(&mut tree);
+	assert_eq!(tree[file], out);
+	let shipped = include_str!("../../../../forge/seed/guides/forever/alliance/dwarf-gnome/01-dun-morogh.guide").replace("dwarf-gnome/", "dwarf/");
+	tree.insert(file.to_string(), shipped.to_string());
+	write(&mut tree);
+	assert_eq!(tree[file], shipped);
+}
+
 // jvlar (#6748): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider (4413) by
 // Brackenwall (twice: 42.72,13.85 and 42.9,14.2), which has two spawns in Dustwallow Marsh, and the player found nothing there. Every Darkfang kind drops
 // the sacs; the place record adds the two nearest Darkfang Lurker camps in the same woods to the loop, where players

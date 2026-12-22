@@ -19521,6 +19521,91 @@
 			"issue": 2749
 		},
 		{
+			"id": "4677-gozwins-camp",
+			"faction": "Alliance",
+			"at": {
+				"quest": 97277,
+				"goal": "objective",
+				"guide": "forever/alliance/dwarf/01-dun-morogh",
+				"objective": 1
+			},
+			"split": {
+				"title": "Gozwin's camp",
+				"tip": "Gozwin's camp is in the hills north-west of Anvilmar. The Snow Leopard Prowler (level 6) prowls around it. Take the log and kill the prowler before returning to Grund."
+			},
+			"note": "Keep Grund's pickup after Grelin. Separate the camp so Shamans can visit Teo and the Spirit Stone first.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#4677: mrdeath5493's Dwarf Shaman report and Fitz's Anvilmar pickup advice"
+				}
+			],
+			"issue": 4677
+		},
+		{
+			"id": "4677-grund-anvilmar",
+			"faction": "Alliance",
+			"at": {
+				"quest": 97277,
+				"goal": "accept",
+				"guide": "forever/alliance/dwarf/01-dun-morogh"
+			},
+			"tip": "Head north to Anvilmar. Grund Drokda stands by Felix at the door.",
+			"note": "Keep the directions to Grund on the pickup. The hunt now has its own directions.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#4677: mrdeath5493's Dwarf Shaman report and Fitz's Anvilmar pickup advice"
+				}
+			],
+			"issue": 4677
+		},
+		{
+			"id": "4677-teo-return",
+			"faction": "Alliance",
+			"at": {
+				"quest": 94375,
+				"goal": "turnin",
+				"guide": "forever/alliance/dwarf/01-dun-morogh"
+			},
+			"split": {
+				"title": "Teo Hammerstorm",
+				"tip": "Bring the Rough Quartz to Teo Hammerstorm inside Anvilmar."
+			},
+			"note": "Leave the Rough Quartz hand-in in Anvilmar until after the prowler hunt. The split inherits the Shaman restriction.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#4677: mrdeath5493's Dwarf Shaman report and Fitz's Anvilmar pickup advice"
+				}
+			],
+			"issue": 4677
+		},
+		{
+			"id": "4677-spirit-stone",
+			"faction": "Alliance",
+			"at": {
+				"quest": 94373,
+				"goal": "turnin",
+				"guide": "forever/alliance/dwarf/01-dun-morogh"
+			},
+			"step": {
+				"after": {
+					"quest": 97277,
+					"goal": "accept"
+				},
+				"tip": "Give Teo Hammerstorm the Iceclaw Bear Pendants inside Anvilmar. Take the rubble-marked path that climbs west from the south of the valley to the Spirit Stone on the ridge. The Earth Sapta reveals the Minor Manifestation of Earth beside the stone."
+			},
+			"note": "The pendants are collected before returning to Anvilmar. Take the Earth Sapta on that visit and reach the Spirit Stone before Gozwin's camp, so both hand-ins share the return.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#4677: mrdeath5493's Dwarf Shaman report and Fitz's Anvilmar pickup advice"
+				}
+			],
+			"issue": 4677
+		},
+		{
 			"id": "races-94373-call-of-earth-dwarf",
 			"faction": "Alliance",
 			"at": { "quest": 94373, "goal": "quest", "guide": "forever/alliance/gnome/01-dun-morogh" },

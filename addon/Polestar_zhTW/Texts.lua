@@ -2040,7 +2040,6 @@ t.guides["forever/alliance/50-60/06-silithus"] = (function() return {
 } end)()
 t.guides["forever/alliance/dwarf/01-dun-morogh"] = (function() return {
 		["Back east through {area:131}: {npc:1252} by Eric's campfire takes the {quest:287} report, and {npc:1269} the cogs and gears. The Shaman quest here waits for level 10: a Shaman still short of it finishes on the Ice Claw Bears (7-8), Snow Leopards and Large Crag Boars in the fields just south of {area:131}."] = "向東穿過{area:131}回去：營火旁的{npc:1252}接收{quest:287}報告，{npc:1269}接收齒輪和零件。這裡的薩滿任務需要10級：還沒到的薩滿可以在{area:131}南邊原野上的冰爪熊（7-8級）、雪豹和大峭壁野豬身上練完。",
-		["Back north to {area:77} on the way to the tunnel: {npc:2756} stands by {npc:8416} at its door. Gozwin's camp is in the hills just north-west; the {npc:269075} (level 6) prowls around it."] = "往隧道途中向北回到{area:77}：{npc:2756}和{npc:8416}一起站在門口。戈茲溫的營地就在西北方的山丘上；{npc:269075}（6級）在營地周圍徘徊。",
 		["Back north to {npc:257808}'s camp above the tunnel. {npc:257808} gives you the {item:6636}. Climb to the peak above his camp, drink the Sapta beside the Spirit Stone and defeat the {npc:5893}, then place its {item:6655} in the {object:61934}, atop the Shrine of Eternal Flame."] = "向北回到隧道上方{npc:257808}的營地。{npc:257808}會給你{item:6636}。爬上營地上方的山峰，在靈石旁喝下靈契並擊敗{npc:5893}，然後把牠的{item:6655}放進永恆之火神殿頂端的{object:61934}。",
 		["Back south down the road to the {area:806} at the {area:38} tunnel."] = "沿路向南回到{area:38}隧道口的{area:806}。",
 		["Back through the tunnel to {npc:257597}' cave above the farm, then west along the road to {zone:1455}."] = "穿過隧道回到農場上方{npc:257597}的洞穴，然後沿道路向西前往{zone:1455}。",
@@ -2048,7 +2047,6 @@ t.guides["forever/alliance/dwarf/01-dun-morogh"] = (function() return {
 		["Back to the {area:136}, the wendigo cave south-west of {area:131} where {npc:271546} camps. Flintfire's shipments lie on the cave floor, {npc:278166} is missing deep inside, and {quest:98326} (level 9) keeps the {item:280426} at the back.\nCareful: Wendigos, Elder Wendigos and Wendigo Shamans (up to level 8) stand close together inside the cave, so fights easily pull several at once; drawing them out one at a time with ranged attacks avoids this."] = "回到{area:136}，也就是{area:131}西南方、{npc:271546}紮營的雪人洞穴。燧火的貨物散落在洞穴地面上，{npc:278166}在洞穴深處失蹤，而{quest:98326}（9級）在最裡面看守著{item:280426}。\n小心：雪人、老雪人和雪人薩滿（最高8級）在洞穴內站得很近，戰鬥很容易一次引來好幾隻；用遠程攻擊一次引一隻出來就能避免。",
 		["Back to the {area:925}"] = "回到{area:925}",
 		["Back to {area:77}"] = "返回{area:77}",
-		["Back to {npc:257446} in {area:77}. He gives you the {item:6635}: take the rubble-marked path that climbs west from the south of the valley to the Spirit Stone on the ridge, drink the Sapta beside it and speak to the {npc:5891}, then bring its {item:6656} back to Teo."] = "回到{area:77}的{npc:257446}處。他會給你{item:6635}：沿著山谷南邊有碎石標記、向西攀升的小路走到山脊上的靈石，在旁邊喝下靈契並與{npc:5891}交談，然後把牠的{item:6656}帶回給他。",
 		["Back to {npc:257597}"] = "返回{npc:257597}",
 		["Below ground"] = "地下",
 		["Brewnall: kill these as you meet them"] = "釀酒村：遇到就殺",
