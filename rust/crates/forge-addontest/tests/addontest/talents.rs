@@ -714,3 +714,33 @@ emit({
 	assert_eq!(out[0]["grewKB"], true, "unpacking happens on first T.Data(), not at login");
 	assert_eq!(out[0]["other"], false);
 }
+
+#[test]
+fn client_level_ignores_secret_unit_level() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua", "stub_talents.lua"],
+		before: r#"
+stub.talents.class = "WARRIOR"
+local SECRET = {}
+local origSecret, origUnitLevel = issecretvalue, UnitLevel
+function issecretvalue(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) or false end
+function UnitLevel(unit)
+	if unit == "player" then return SECRET end
+	return origUnitLevel and origUnitLevel(unit)
+end"#
+			.into(),
+		addons: vec![Addon::files("Polestar", CORE)],
+		login: true,
+		script: r#"
+local T = Polestar.Talents
+local origSoon = T.SOON
+T.SOON = false
+local okLevel, level = pcall(T.Client.Level)
+local okRefresh = pcall(T.Refresh)
+T.SOON = origSoon
+emit({ okLevel = okLevel, level = level, okRefresh = okRefresh })"#
+			.into(),
+		..Default::default()
+	});
+	assert_eq!(out[0], json!({ "okLevel": true, "level": 1, "okRefresh": true }));
+}

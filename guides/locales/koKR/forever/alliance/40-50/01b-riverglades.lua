@@ -82,8 +82,8 @@ return {
 	-- {area:16735} Meadowsbrook
 	-- plural, as words: Jumbo Crawfish Shells = {item:266157} Jumbo Crawfish Shell
 	["{area:16735}: Jumbo Crawfish Shells"] = "",
-	-- {npc:263380} Ghostmaw
-	["Work the crawfish along the southern riverbanks along this loop. Careful: {npc:263380} (elite, 42) patrols the river here — watch the water and let him pass before pulling."] = "",
+	-- {npc:258588} Jumbo Crawfish · {npc:263380} Ghostmaw
+	["Look for {npc:258588} along the riverbanks.\nCareful: {npc:263380} (42, elite) patrols the river. Wait for him to pass before pulling."] = "",
 
 	-- Step 19: Watcher Fredericks
 	-- {npc:259051} Watcher Fredericks · {area:16744} Southern Watch
@@ -205,12 +205,12 @@ return {
 	["{npc:263380}, the elite, hunts along the river between {area:16725} and {area:16729}, on your way north."] = "정예인 {npc:263380}은(는) 북쪽으로 가는 길에 {area:16725}와(과) {area:16729} 사이 강을 따라 사냥합니다.",
 
 	-- Step 41: Sunnyglade
-	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:259158} Fuzzle · {npc:256831} Apprentice Claire · {npc:258697} Farmer Elbrim
-	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "",
-	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
-	["{npc:259158}: {quest:94961}, in his cage"] = "",
+	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:258697} Farmer Elbrim · {npc:256831} Apprentice Claire · {npc:259158} Fuzzle
+	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. Stop at {npc:258697}'s farm on the north-eastern edge first, then drop into {npc:256831}'s cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab {npc:259158} from his cage on the way into the cultists."] = "",
 	["the way in: she is below the town"] = "들어가는 길: 그녀는 마을 아래에 있습니다",
 	["Claire's cave"] = "클레어의 동굴",
+	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
+	["{npc:259158}: {quest:94961}, in his cage"] = "",
 
 	-- Step 42: The Twilight cult
 	["The Twilight cult"] = "황혼의 교단",
@@ -374,7 +374,7 @@ return {
 	["{item:268632} as you go"] = "이동하며 {item:268632} 모으기",
 	-- {zone:2548} Riverglades · {item:268632} Beast Entrails · {npc:260231} Argo Brinewhistle · {npc:257001} Old Rot-Chum · {npc:263380} Ghostmaw
 	-- plural, as words: Shore Crawlers = {npc:256807} Shore Crawler · Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: the Shore Crawlers east of the docks and the Young Paletusks and Plains Prowlers on the ridge west of the pirates (72.4,39.9 to 73.0,41.0).\nCareful: {npc:257001} (elite, 42), Komuk (a Horde elite, 45) and {npc:263380} (elite, 42) range over the zone's wilds: take your beasts away from them."] = "",
+	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}, including Shore Crawlers, Young Paletusks and Plains Prowlers.\nCareful: watch for {npc:257001}, Komuk and {npc:263380} while hunting."] = "",
 
 	-- Step 68: Shore Crawlers: Crawler Spittle
 	-- {item:271650} Crawler Spittle
@@ -382,7 +382,7 @@ return {
 	["Shore Crawlers: {item:271650}"] = "",
 	-- {item:271650} Crawler Spittle · {npc:255894} Innkeeper Zizplink · {npc:260231} Argo Brinewhistle · {npc:259758} Gul'gash
 	-- plural, as words: Shore Crawlers = {npc:256807} Shore Crawler
-	["East of the docks along the outer shore rocks: only the Shore Crawlers here drop {item:271650} for {npc:255894} (and their entrails count for {npc:260231}). Careful: {npc:259758} (49, rare elite) roams further north along the coast."] = "",
+	["Shore Crawlers along the coast drop {item:271650} for {npc:255894}. Their entrails count for {npc:260231} too.\nCareful: {npc:259758} (49, rare elite) roams the coast north of the docks."] = "",
 
 	-- Step 69: Trapclaw
 	-- {npc:260235} Trapclaw · {npc:259758} Gul'gash
@@ -407,9 +407,10 @@ return {
 	-- Step 73: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "부패살점 버섯",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	-- was: ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "북쪽 배에서 서쪽으로 능선을 오르십시오. 부패살점 버섯은 황혼의 망치 오우거 야영지 근처 바위 사이에 자랍니다. 능선의 다 자란 흰엄니도 내장을 줍니다."
-	["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "",
+	["North-west up the ridge from the port: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 74: Bolder'ok
 	-- {area:16726} Bolder'ok · {npc:259057} Dunston Willis
@@ -430,7 +431,7 @@ return {
 	["Finish the {item:268632}"] = "{item:268632} 마저 모으기",
 	-- {item:268632} Beast Entrails · {npc:259758} Gul'gash
 	-- plural, as words: Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["South-east back over the mushroom ridge towards the port: work the Young Paletusks and Plains Prowlers along this loop (72.4,39.9 to 73.0,41.0) to finish {item:268632} away from Komuk, the port bruisers, and {npc:259758}."] = "",
+	["Finish gathering {item:268632} on the way back to port. Young Paletusks and Plains Prowlers roam the mushroom ridge.\nCareful: give Komuk, the port bruisers and {npc:259758} room."] = "",
 
 	-- Step 78: Powderfuse Port
 	["Down to the port."] = "항구로 내려가십시오.",

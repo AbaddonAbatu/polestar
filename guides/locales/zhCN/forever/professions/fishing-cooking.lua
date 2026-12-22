@@ -124,7 +124,7 @@ return {
 
 	-- Step 28: Buy Expert Fishing - The Bass and You · Old Man Heming, Stranglethorn Vale
 	-- {item:16083} Expert Fishing - The Bass and You · {npc:2626} Old Man Heming · {zone:1434} Stranglethorn Vale
-	["Buy {item:16083} · {npc:2626}, {zone:1434}"] = "",
+	["Buy {item:16083} · {npc:2626}, {zone:1434}"] = "购买{item:16083} · {zone:1434}的{npc:2626}",
 	["Sold there only, or at the Auction House."] = "只有这里的商人出售这本书，也可在拍卖行购买。",
 
 	-- Step 29: Read Expert Fishing - The Bass and You
@@ -133,8 +133,7 @@ return {
 	-- {npc:2626} Old Man Heming
 	["{npc:2626} sells it; it needs level 20."] = "可向{npc:2626}购买，阅读需要角色 20 级。",
 	-- {item:16083} Expert Fishing - The Bass and You · {skill:356} Fishing
-	-- was: ["Buy and read {item:16083} (Expert {skill:356})"] = "购买并阅读{item:16083}（高级{skill:356}）"
-	["Read {item:16083} (Expert {skill:356})"] = "",
+	["Read {item:16083} (Expert {skill:356})"] = "阅读{item:16083}，学习高级{skill:356}",
 
 	-- Step 30: Buy 2 Shiny Baubles
 	-- plural, as words: Shiny Baubles = {item:6529} Shiny Bauble
@@ -184,8 +183,7 @@ return {
 	-- {npc:3955} Shandrina · {npc:12033} Wulan
 	["{npc:3955} and {npc:12033} sell it."] = "{npc:3955}和{npc:12033}都出售这本书。",
 	-- {item:16072} Expert Cookbook · {skill:185} Cooking
-	-- was: ["Buy and read {item:16072} (Expert {skill:185})"] = "购买并阅读{item:16072}（高级{skill:185}）"
-	["Read {item:16072} (Expert {skill:185})"] = "",
+	["Read {item:16072} (Expert {skill:185})"] = "阅读{item:16072}，学习高级{skill:185}",
 
 	-- Step 43: Fish until Fishing 205 · Fishing: Professions tab (K by default)
 	-- {skill:356} Fishing

@@ -127,10 +127,18 @@ step Go to a forge
   goto 51.2,39.1 "Forge" map 1451 nearest
   goto 61,38.8 "Forge" map 1452 nearest
   goto 62.7,36.6 "Forge" map 1453 live nearest only Alliance
+  goto 62.8,37.3 "Forge" map 1453 live nearest only Alliance
+  goto 63.6,37.1 "Forge" map 1453 live nearest only Alliance
+  goto 63.9,36.7 "Forge" map 1453 live nearest only Alliance
+  goto 71.8,27 "Forge" map 1454 nearest only Horde
   goto 80.7,24.1 "Forge" map 1454 nearest only Horde
+  goto 82.6,23.8 "Forge" map 1454 nearest only Horde
+  goto 51,36.7 "Forge" map 1455 nearest only Alliance
   goto 52.7,45.2 "Forge" map 1455 nearest only Alliance
+  goto 67.9,46.8 "Forge" map 1455 nearest only Alliance
   goto 39.5,56.1 "Forge" map 1456 nearest only Horde
   goto 60.4,28.7 "Forge" map 1458 nearest only Horde
+  goto 62.2,30.2 "Forge" map 1458 nearest only Horde
   goto 75.6,75.8 "Forge" map 1458 nearest only Horde
   goto 43.4,15.4 "Forge" map 1459 nearest only Alliance
   goto 49.4,82.7 "Forge" map 1459 nearest only Horde
@@ -271,10 +279,18 @@ step Go to a forge
   goto 51.2,39.1 "Forge" map 1451 nearest
   goto 61,38.8 "Forge" map 1452 nearest
   goto 62.7,36.6 "Forge" map 1453 live nearest only Alliance
+  goto 62.8,37.3 "Forge" map 1453 live nearest only Alliance
+  goto 63.6,37.1 "Forge" map 1453 live nearest only Alliance
+  goto 63.9,36.7 "Forge" map 1453 live nearest only Alliance
+  goto 71.8,27 "Forge" map 1454 nearest only Horde
   goto 80.7,24.1 "Forge" map 1454 nearest only Horde
+  goto 82.6,23.8 "Forge" map 1454 nearest only Horde
+  goto 51,36.7 "Forge" map 1455 nearest only Alliance
   goto 52.7,45.2 "Forge" map 1455 nearest only Alliance
+  goto 67.9,46.8 "Forge" map 1455 nearest only Alliance
   goto 39.5,56.1 "Forge" map 1456 nearest only Horde
   goto 60.4,28.7 "Forge" map 1458 nearest only Horde
+  goto 62.2,30.2 "Forge" map 1458 nearest only Horde
   goto 75.6,75.8 "Forge" map 1458 nearest only Horde
   goto 43.4,15.4 "Forge" map 1459 nearest only Alliance
   goto 49.4,82.7 "Forge" map 1459 nearest only Horde
@@ -407,10 +423,18 @@ step Go to a forge
   goto 51.2,39.1 "Forge" map 1451 nearest
   goto 61,38.8 "Forge" map 1452 nearest
   goto 62.7,36.6 "Forge" map 1453 live nearest only Alliance
+  goto 62.8,37.3 "Forge" map 1453 live nearest only Alliance
+  goto 63.6,37.1 "Forge" map 1453 live nearest only Alliance
+  goto 63.9,36.7 "Forge" map 1453 live nearest only Alliance
+  goto 71.8,27 "Forge" map 1454 nearest only Horde
   goto 80.7,24.1 "Forge" map 1454 nearest only Horde
+  goto 82.6,23.8 "Forge" map 1454 nearest only Horde
+  goto 51,36.7 "Forge" map 1455 nearest only Alliance
   goto 52.7,45.2 "Forge" map 1455 nearest only Alliance
+  goto 67.9,46.8 "Forge" map 1455 nearest only Alliance
   goto 39.5,56.1 "Forge" map 1456 nearest only Horde
   goto 60.4,28.7 "Forge" map 1458 nearest only Horde
+  goto 62.2,30.2 "Forge" map 1458 nearest only Horde
   goto 75.6,75.8 "Forge" map 1458 nearest only Horde
   goto 43.4,15.4 "Forge" map 1459 nearest only Alliance
   goto 49.4,82.7 "Forge" map 1459 nearest only Horde

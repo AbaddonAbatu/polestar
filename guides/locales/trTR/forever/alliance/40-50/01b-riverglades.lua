@@ -82,8 +82,8 @@ return {
 	-- {area:16735} Meadowsbrook
 	-- plural, as words: Jumbo Crawfish Shells = {item:266157} Jumbo Crawfish Shell
 	["{area:16735}: Jumbo Crawfish Shells"] = "",
-	-- {npc:263380} Ghostmaw
-	["Work the crawfish along the southern riverbanks along this loop. Careful: {npc:263380} (elite, 42) patrols the river here — watch the water and let him pass before pulling."] = "",
+	-- {npc:258588} Jumbo Crawfish · {npc:263380} Ghostmaw
+	["Look for {npc:258588} along the riverbanks.\nCareful: {npc:263380} (42, elite) patrols the river. Wait for him to pass before pulling."] = "",
 
 	-- Step 19: Watcher Fredericks
 	-- {npc:259051} Watcher Fredericks · {area:16744} Southern Watch
@@ -205,12 +205,12 @@ return {
 	["{npc:263380}, the elite, hunts along the river between {area:16725} and {area:16729}, on your way north."] = "Elit {npc:263380}, kuzeye giderken yolunun üzerinde, {area:16725} ile {area:16729} arasındaki nehir boyunca avlanır.",
 
 	-- Step 41: Sunnyglade
-	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:259158} Fuzzle · {npc:256831} Apprentice Claire · {npc:258697} Farmer Elbrim
-	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "{area:16724}'ten kuzeye, {area:16729}'ı geçip nehrin karşısına, Twilight tarikatının elinde tuttuğu çiftlik kasabası {area:16723}'e git; kasabanın doğusundaki Horde kalesi {area:16743}'dan uzak dur. Kobold {npc:259158} okun olduğu yerde bir kafeste, {npc:256831} kasabanın doğu ucundaki bir mağarada, yer altında (giriş 50.0,46.0'da), {npc:258697} ise kuzeydoğu ucundaki çiftliğinde bekliyor.",
-	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
-	["{npc:259158}: {quest:94961}, in his cage"] = "{npc:259158}: {quest:94961}, kafesinde",
+	-- {area:16724} Farholde Keep · {area:16729} Terral's Watch · {area:16723} Sunnyglade · {area:16743} Rog'mar · {npc:258697} Farmer Elbrim · {npc:256831} Apprentice Claire · {npc:259158} Fuzzle
+	["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. Stop at {npc:258697}'s farm on the north-eastern edge first, then drop into {npc:256831}'s cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab {npc:259158} from his cage on the way into the cultists."] = "",
 	["the way in: she is below the town"] = "giriş: Claire kasabanın altında",
 	["Claire's cave"] = "Claire'in mağarası",
+	-- {npc:259158} Fuzzle · {quest:94961} Biting the Hand
+	["{npc:259158}: {quest:94961}, in his cage"] = "{npc:259158}: {quest:94961}, kafesinde",
 
 	-- Step 42: The Twilight cult
 	["The Twilight cult"] = "Twilight tarikatı",
@@ -373,7 +373,7 @@ return {
 	["{item:268632} as you go"] = "{item:268632}, yol boyunca",
 	-- {zone:2548} Riverglades · {item:268632} Beast Entrails · {npc:260231} Argo Brinewhistle · {npc:257001} Old Rot-Chum · {npc:263380} Ghostmaw
 	-- plural, as words: Shore Crawlers = {npc:256807} Shore Crawler · Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: the Shore Crawlers east of the docks and the Young Paletusks and Plains Prowlers on the ridge west of the pirates (72.4,39.9 to 73.0,41.0).\nCareful: {npc:257001} (elite, 42), Komuk (a Horde elite, 45) and {npc:263380} (elite, 42) range over the zone's wilds: take your beasts away from them."] = "",
+	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}, including Shore Crawlers, Young Paletusks and Plains Prowlers.\nCareful: watch for {npc:257001}, Komuk and {npc:263380} while hunting."] = "",
 
 	-- Step 68: Shore Crawlers: Crawler Spittle
 	-- {item:271650} Crawler Spittle
@@ -381,7 +381,7 @@ return {
 	["Shore Crawlers: {item:271650}"] = "",
 	-- {item:271650} Crawler Spittle · {npc:255894} Innkeeper Zizplink · {npc:260231} Argo Brinewhistle · {npc:259758} Gul'gash
 	-- plural, as words: Shore Crawlers = {npc:256807} Shore Crawler
-	["East of the docks along the outer shore rocks: only the Shore Crawlers here drop {item:271650} for {npc:255894} (and their entrails count for {npc:260231}). Careful: {npc:259758} (49, rare elite) roams further north along the coast."] = "",
+	["Shore Crawlers along the coast drop {item:271650} for {npc:255894}. Their entrails count for {npc:260231} too.\nCareful: {npc:259758} (49, rare elite) roams the coast north of the docks."] = "",
 
 	-- Step 69: Trapclaw
 	-- {npc:260235} Trapclaw · {npc:259758} Gul'gash
@@ -406,9 +406,10 @@ return {
 	-- Step 73: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "Rotflesh Mushrooms",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	-- was: ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "Kuzeydeki gemiden batıya, sırta tırman: Rotflesh Mushrooms, Twilight ogre'larının kampına yakın, kayaların arasında yetişir. Sırttaki Mature Paletusks da bağırsak verir."
-	["North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "",
+	["North-west up the ridge from the port: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
 	-- Step 74: Bolder'ok
 	-- {area:16726} Bolder'ok · {npc:259057} Dunston Willis
@@ -429,7 +430,7 @@ return {
 	["Finish the {item:268632}"] = "{item:268632} toplamayı bitir",
 	-- {item:268632} Beast Entrails · {npc:259758} Gul'gash
 	-- plural, as words: Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["South-east back over the mushroom ridge towards the port: work the Young Paletusks and Plains Prowlers along this loop (72.4,39.9 to 73.0,41.0) to finish {item:268632} away from Komuk, the port bruisers, and {npc:259758}."] = "",
+	["Finish gathering {item:268632} on the way back to port. Young Paletusks and Plains Prowlers roam the mushroom ridge.\nCareful: give Komuk, the port bruisers and {npc:259758} room."] = "",
 
 	-- Step 78: Powderfuse Port
 	["Down to the port."] = "Limana in.",
@@ -622,6 +623,7 @@ return {
 	-- ["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: the shore crawlers on this coast and the boars on the ridge west of the pirates.\nCareful: {npc:257001} (elite, 42), Komuk (a Horde elite, 45) and {npc:263380} (elite, 42) range over the zone's wilds: take your beasts away from them."] = "{zone:2548} bölgesindeki çoğu hayvan {npc:260231} için {item:268632} düşürür: bu kıyıdaki shore crawler'lar ve korsanların batısındaki sırttaki yaban domuzları.\nDikkat: {npc:257001} (elit, 42), Komuk (bir Horde eliti, 45) ve {npc:263380} (elit, 42) bölgenin vahşi alanlarında dolaşır: hayvanlarını onlardan uzakta avla.",
 	-- ["North along the beach from the docks: the crawlers drop the meat for {npc:259962} and the spittle for Zizplink, and their entrails count for {npc:260231}. {npc:260235}, a big crab, scuttles along the rocks east of the docks. {npc:259758}, a rare elite of level 49, roams this coast from the docks up to the pirates' camp: if you see him, keep well away."] = "Rıhtımdan kumsal boyunca kuzeye: crawler'lar {npc:259962} için eti ve Zizplink için salyayı düşürür, bağırsakları da {npc:260231} için sayılır. Büyük bir yengeç olan {npc:260235}, rıhtımın doğusundaki kayalarda koşturur. 49. seviye nadir bir elit olan {npc:259758}, rıhtımdan korsanların kampına kadar bu kıyıda dolaşır: onu görürsen çok uzak dur.",
 	-- ["North along the coast from the port: the Eastsea raiders and bombardiers have dug in on the slopes west of the buccaneers' camp, among their powder kegs. They stand close together: pull them one at a time. {npc:259758}, a rare elite of level 49, roams these cliffs and the beach below: if you see him, keep well away."] = "Limandan kıyı boyunca kuzeye: Eastsea akıncıları ve bombacıları buccaneer kampının batısındaki yamaçlarda, barut fıçılarının arasında mevzilenmiş. Birbirlerine yakın dururlar: onları tek tek çek. 49. seviye nadir bir elit olan {npc:259758}, bu uçurumlarda ve aşağıdaki kumsalda dolaşır: onu görürsen çok uzak dur.",
+	-- ["North from {area:16724}, past {area:16729} and across the river, to {area:16723}, the farm town the Twilight cult holds; keep clear of {area:16743}, the Horde's fort east of the town. {npc:259158} the kobold waits in a cage at the arrow, {npc:256831} below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and {npc:258697} waits at his farm on the north-eastern edge."] = "{area:16724}'ten kuzeye, {area:16729}'ı geçip nehrin karşısına, Twilight tarikatının elinde tuttuğu çiftlik kasabası {area:16723}'e git; kasabanın doğusundaki Horde kalesi {area:16743}'dan uzak dur. Kobold {npc:259158} okun olduğu yerde bir kafeste, {npc:256831} kasabanın doğu ucundaki bir mağarada, yer altında (giriş 50.0,46.0'da), {npc:258697} ise kuzeydoğu ucundaki çiftliğinde bekliyor.",
 	-- ["North of the camps the cult works ogre miners in a mine, driven by the Twilight Subjugators.\nCareful: Twilight Enforcers (elites, level 45) walk past the mine's mouth on their way through the camps. Wait for one to pass before you go in, and pull the miners and Subjugators back out to you."] = "Kampların kuzeyinde tarikat, Twilight Subjugators'ın gözetiminde ogre madencileri bir madende çalıştırır.\nDikkat: Elit Twilight Enforcers (45. seviye) kamplardaki devriyeleri sırasında maden ağzının önünden geçer. İçeri girmeden önce birinin geçmesini bekle ve madencileri ve Subjugators'ı dışarıya, kendine çek.",
 	-- ["One of Benjy's horses ran north up the river, past the farm. Give it the feed, then lead it home."] = "Benjy'nin atlarından biri çiftliği geçip nehir boyunca kuzeye kaçtı. Ona yemi ver, sonra onu eve götür.",
 	-- ["South-east out of the hills towards the port: the shore crawlers on the beach north of the docks are the quickest entrails. {npc:259758} wanders down to this beach too."] = "Tepelerden güneydoğuya, limana doğru in: rıhtımın kuzeyindeki kumsalda bulunan shore crawler'lar bağırsak için en hızlısı. {npc:259758} da bu kumsala iner.",

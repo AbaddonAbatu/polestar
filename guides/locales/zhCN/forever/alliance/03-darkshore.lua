@@ -50,7 +50,7 @@ return {
 	["The skeletal turtle"] = "骷髅海龟",
 	-- {item:12289} Sea Turtle Remains · {npc:10219} Gwennyth Bly'Leggonde
 	-- plural, as words: Darkshore Threshers = {npc:2185} Darkshore Thresher · Thresher Eyes = {item:5412} Thresher Eye
-	["Swim west of the docks for the {item:12289}, and kill Darkshore Threshers in the shallows off the docks for Thresher Eyes before handing in to {npc:10219}."] = "",
+	["Swim west of the docks for the {item:12289}, and kill Darkshore Threshers in the shallows off the docks for Thresher Eyes before handing in to {npc:10219}."] = "从码头向西游，拾取{item:12289}，再到码头外的浅水区击杀黑海岸蛇颈龙，收集蛇颈龙的眼球，然后找{npc:10219}交任务。",
 	-- {item:12289} Sea Turtle Remains
 	["{item:12289}, on the beach west of the docks; underwater"] = "{item:12289}：位于码头西侧海滩外的水下",
 	-- plural, as words: Thresher Eyes = {item:5412} Thresher Eye
@@ -135,7 +135,7 @@ return {
 	-- Step 21: Moonstalkers on the way
 	["Moonstalkers on the way"] = "沿途的月夜猛虎",
 	-- {area:456} Cliffspring River · {quest:1002} Buzzbox 323
-	["Moonstalkers (14-15) roam the hills of the loop ahead and around the {area:456} at its end: collect their fangs on the way to {quest:1002}."] = "",
+	["Moonstalkers (14-15) roam the hills of the loop ahead and around the {area:456} at its end: collect their fangs on the way to {quest:1002}."] = "前方沿途的山坡和这段路线终点的{area:456}附近都有月夜猛虎（14-15级）。去找{quest:1002}时，顺路收集它们的牙齿。",
 	-- plural, as words: Moonstalker Fangs = {item:5413} Moonstalker Fang
 	["Moonstalker Fangs"] = "{item:5413}",
 
@@ -167,7 +167,7 @@ return {
 	-- Step 26: Buzzbox 323
 	-- {quest:1002} Buzzbox 323 · {quest:1003} Buzzbox 525
 	-- plural, as words: Moonstalker Fangs = {item:5413} Moonstalker Fang
-	["{quest:1002} stands on the hill above the falls. Finish any remaining Moonstalker Fangs around the river and take {quest:1003} for the southern loop later."] = "",
+	["{quest:1002} stands on the hill above the falls. Finish any remaining Moonstalker Fangs around the river and take {quest:1003} for the southern loop later."] = "{quest:1002}就在瀑布上方的山坡上。在河边收齐剩下的月夜猛虎的牙齿，再接取“{quest:1003}”，留到稍后往南走时做。",
 
 	-- Step 28: Auberdine
 	-- {item:12347} Filled Cleansing Bowl · {item:12346} Empty Cleansing Bowl · {object:174795} Auberdine Moonwell

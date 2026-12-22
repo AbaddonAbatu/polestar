@@ -94,10 +94,14 @@ ns.UI.GuideFrame.Part(function(GF)
 		F:ClearAllPoints()
 		if type(pos) == "table" and type(pos[1]) == "number" and type(pos[2]) == "number" then
 			F:SetPoint(ns.Get("ui.growUp") and "BOTTOMLEFT" or "TOPLEFT", UIParent, "BOTTOMLEFT", pos[1], pos[2])
-		elseif ns.Get("ui.growUp") then
-			F:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -64, 240)
 		else
-			F:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -64, -240)
+			-- Blizzard measures the visible, default-position bars in UIParent units.
+			-- Keep the usual margin when they fit, otherwise leave a five-unit gap (#4428).
+			local width = EditModeUtil and EditModeUtil.GetRightActionBarWidth and EditModeUtil:GetRightActionBarWidth()
+			local inset = width and width > 0 and max(64, (width + 5) / F:GetScale()) or 64
+			local up = ns.Get("ui.growUp")
+			local corner = up and "BOTTOMRIGHT" or "TOPRIGHT"
+			F:SetPoint(corner, UIParent, corner, -inset, up and 240 or -240)
 		end
 		GF.DockFollow()
 	end
@@ -154,6 +158,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			F:ClearAllPoints()
 			F:SetPoint(corner, UIParent, "BOTTOMLEFT", l * old / new, y * old / new)
 			ns.Set("ui.pos", { l * old / new, y * old / new })
+		elseif GF.live and not ns.Get("ui.pos") then
+			GF.ApplyPosition()
 		end
 		-- The docked action buttons' strip is in the buttons' scale, not the
 		-- window's (QoL/Buttons.lua, Buttons.DockHeight).
@@ -393,7 +399,18 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 	-- The live window's settings, fights and visits (a copy's host draws it anew).
 	if GF.live then
+		local function placeDefault()
+			if F and not ns.Get("ui.pos") then GF.ApplyPosition() end
+		end
+		-- The bars may still be laying out at login or when a setting changes.
+		local function afterBars()
+			if not ns.Get("ui.pos") then ns.After(0, placeDefault) end
+		end
+		ns.RegisterEvent("PLAYER_ENTERING_WORLD", afterBars)
 		ns.OnLogin(function()
+			if EventRegistry and EventRegistry.RegisterCallback then
+				EventRegistry:RegisterCallback("ActionBarShownSettingUpdated", afterBars, GF)
+			end
 			inCombat = combatNow()
 			applyAll()
 			GF.Render()

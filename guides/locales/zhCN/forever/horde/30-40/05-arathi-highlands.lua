@@ -8,13 +8,13 @@
 return {
 	-- Guide
 	-- {object:1661} The Undercity · {zone:1424} Hillsbrad Foothills · {zone:1416} Alterac Mountains · {zone:1417} Arathi Highlands
-	["{object:1661}, {zone:1424}, {zone:1416} and {zone:1417}."] = "",
+	["{object:1661}, {zone:1424}, {zone:1416} and {zone:1417}."] = "{object:1661}、{zone:1424}、{zone:1416}和{zone:1417}。",
 
 	-- Step 1: Zeppelin to Undercity
 	-- {zone:1458} Undercity
 	["Zeppelin to {zone:1458}"] = "乘飞艇前往{zone:1458}",
 	-- {zone:1458} Undercity · {zone:1454} Orgrimmar
-	["Take the {zone:1458} zeppelin from the tower outside {zone:1454}."] = "",
+	["Take the {zone:1458} zeppelin from the tower outside {zone:1454}."] = "在{zone:1454}城外的飞艇塔上，乘坐前往{zone:1458}的飞艇。",
 
 	-- Step 2: Undercity trainers
 	-- {zone:1458} Undercity
@@ -299,7 +299,7 @@ return {
 	-- {area:321} Hammerfall
 	["Back to {area:321}"] = "回到{area:321}",
 	-- {area:321} Hammerfall · {npc:4486} Genavie Callow · {zone:1458} Undercity
-	["Back north-east to {area:321}. Keep the Dabyrie heads for {npc:4486} on your next {zone:1458} stop (40-50/02)."] = "",
+	["Back north-east to {area:321}. Keep the Dabyrie heads for {npc:4486} on your next {zone:1458} stop (40-50/02)."] = "往东北回到{area:321}。留着达比雷一家的头颅，下次去{zone:1458}时再交给{npc:4486}（40-50/02）。",
 	-- {npc:2706} Tor'gan · {quest:671} Foul Magics · {area:313} Northfold Manor
 	["{npc:2706}: {quest:671} from {area:313}"] = "找{npc:2706}交在{area:313}完成的“{quest:671}”",
 	-- {npc:2792} Gor'mul
@@ -340,9 +340,9 @@ return {
 
 	-- Step 56: The Drowned Reef: Elven Gems
 	-- {item:4493} Elven Gems · {npc:2779} Prince Nazjak
-	["Swim west past the wrecks to the outer western sea floor (17.5,88.7 to 17.0,88.5) to gather ten {item:4493} clear of {npc:2779}'s patrol."] = "向西游过沉船，到西侧外围的海底（17.5,88.7 至 17.0,88.5）收集10颗{item:4493}，避开{npc:2779}的巡逻路线。",
-	-- {npc:2779} Prince Nazjak
-	["Underwater, outer western sea floor clear of {npc:2779}"] = "潜到西侧外围的海底，远离{npc:2779}",
+	["Swim past the wrecks to gather ten {item:4493} on the sea floor.\nCareful: watch for {npc:2779} on patrol."] = "",
+	-- {item:4491} Goggles of Gem Hunting
+	["Underwater. Wear the {item:4491} to see the gems on the minimap."] = "",
 
 	-- Step 57: Faldir's Cove
 	-- {npc:2487} Fleet Master Seahorn · {area:35} Booty Bay
@@ -422,6 +422,7 @@ return {
 	-- ["South along the lake shore to the ruins around the {area:279} crater. The Dalaran Summoners lead Elemental Slaves; the bracers drop from the slaves. Careful: Arcane Sentries (55, elite) and Kirin Tor Guards (55) guard the dome itself and attack the Horde: work the ruins' outer edge and don't go up to the dome."] = "沿湖岸向南，前往{area:279}巨坑周围的废墟。达拉然召唤师带着元素奴仆；护腕由奴仆掉落。小心：奥术哨兵（55级，精英）和肯瑞托卫兵（55级）守卫着穹顶本身，并会攻击部落：在废墟外缘活动，不要靠近穹顶。",
 	-- ["Stromgarde"] = "激流堡",
 	-- ["Swim just north-west off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "从{object:3202}岸边往西北游一小段。盐鳞游击者（36-38级）在礁石外围的水域巡逻，会掉落盐鳞三叉戟。只在礁石北侧和西侧外围活动，避开东南边的精英盐鳞鱼人。",
+	-- ["Swim west past the wrecks to the outer western sea floor (17.5,88.7 to 17.0,88.5) to gather ten {item:4493} clear of {npc:2779}'s patrol."] = "向西游过沉船，到西侧外围的海底（17.5,88.7 至 17.0,88.5）收集10颗{item:4493}，避开{npc:2779}的巡逻路线。",
 	-- ["Take the {object:3202} zeppelin from outside {zone:1454} to finish the 35-37 Stranglethorn and {zone:1435} loops on-level before heading north to {zone:1458} and Arathi."] = "在{zone:1454}城外搭乘前往{object:3202}的飞艇，先跑完适合35-37级的荆棘谷和{zone:1435}路线，再北上前往{zone:1458}和阿拉希高地。",
 	-- ["Take the {zone:1458} zeppelin from the tower north of {object:3202}."] = "到{object:3202}北边的飞艇塔，搭乘前往{zone:1458}的飞艇。",
 	-- ["The Boulderfist Brutes camp outside the ogres' hall south of {area:321}; the Magus stand among them. Pull them one at a time."] = "石拳蛮兵在{area:321}南边食人魔大厅外扎营；石拳法师站在它们中间。一次拉一个。",
@@ -430,6 +431,7 @@ return {
 	-- ["The {area:279} crater"] = "{area:279} 巨坑",
 	-- ["The {object:1763} poster by the inn"] = "旅店旁的{object:1763}告示",
 	-- ["Underwater"] = "在水下",
+	-- ["Underwater, outer western sea floor clear of {npc:2779}"] = "潜到西侧外围的海底，远离{npc:2779}",
 	-- ["Warriors, Paladins, Rogues, Priests, Mages and Warlocks (not Hunters, Shamans or Druids): {npc:4486} stands beside the flight master. The Dabyrie family's farm lies on the road east through Arathi later in this guide, and your level 40 training brings you back to this flight master from {area:340}: she takes the heads then."] = "战士、圣骑士、潜行者、牧师、法师和术士（猎人、萨满祭司或德鲁伊跳过）找飞行管理员旁的{npc:4486}。按本指南稍后沿路向东穿过阿拉希高地时，会经过达比雷家的农场。到40级从{area:340}回来训练时，会再到这个飞行点，到时把头颅交给她。",
 	-- ["West of the cove the Daggerspine Raiders and Sorceresses (38-40) hold the shore: pull them one at a time. The two wrecks lie in the shallows off it, the charts and logs inside them; the gems lie on the sea floor around the wrecks."] = "海湾西边，刺脊袭击者和刺脊巫师（38-40级）占据海岸：一次拉一个。两艘沉船在近海浅水中，海图和日志在船里；宝石在沉船周围的海底。",
 	-- ["West of the inner circle, Stromgarde's ruins: the Syndicate hold the east half (the Sigil drops from their Conjurors, Prowlers and Magi), the Boulderfist the west half by the {area:325} ({npc:2773} waits in one of the roofless houses beside it)."] = "内禁锢法阵西面是激流堡废墟：辛迪加占据东半边（符印由他们的辛迪咒术师、辛迪加潜伏者和辛迪加占星师掉落）；石拳食人魔占据{area:325}旁的西半边（{npc:2773}在塔旁一间没有屋顶的房子里）。",

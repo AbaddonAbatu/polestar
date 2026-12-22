@@ -194,6 +194,32 @@ test('TadusPro\'s report (#5208): the city reputation guides drop The New Horde 
 	}
 });
 
+test('Argent Dawn: nearby mantle pickups wait for Revered and Exalted (#7104)', { skip }, () => {
+	const guide = 'forever/reputation/argent-dawn.guide';
+	const who = { race: 'Tauren', raceName: 'Tauren', faction: 'Horde', cls: 'DRUID', className: 'Druid', level: 60 };
+	const list = goals(guide);
+	const { c, left, right, top, bottom } = refData().eraFrame(1423);
+	for (const [quest, rank] of [[5513, 7], [5517, 8]]) {
+		const grind = list[at(list, `standing ${rank}`, (g) => g.t === 'rep' && g.faction === 529 && g.standing === rank)].s;
+		const result = engineRun(guide, who, {
+			before: `w.addMap(1423, { name = "Eastern Plaguelands", c = ${c}, left = ${left}, right = ${right}, top = ${top}, bottom = ${bottom} })
+				w.setRep(529, "Argent Dawn", ${rank - 1}, 172, 0, ${rank === 8 ? 21000 : 12000})
+				w.moveTo(1423, 71.32, 49.37, 88)`,
+			after: `stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6); E.SkipUpTo(${grind})`,
+			script: `stub.advance(0.6)
+				local out = { live = E.GetLiveStep(), early = false }
+				for _, row in ipairs(E.GetWhileHereList()) do
+					if row.quest == ${quest} then out.early = true end
+				end
+				stub.world.setRep(529, "Argent Dawn", ${rank})
+				stub.advance(0.6)
+				out.available = E.WantsQuest("accept", ${quest})
+				emit(out)`,
+		});
+		assert.deepEqual(result, { live: grind, early: false, available: true }, `quest ${quest} at standing ${rank}`);
+	}
+});
+
 // The Archivist (5251) has two lines, both in Stratholme: kill Archivist Galford and burn the Scarlet Archive
 // (players' recordings list "monster x1 slain; object x1 Archive Burned" at the accept). The guide worked only the
 // kill, so its window went from Galford to the hand-in with the archive still to burn (lint `handin-unworked`).
@@ -731,6 +757,17 @@ test("forever/miscellaneous/cozy-sleeping-bag.guide: #1994: Horde bind at Tarren
 	assert.deepEqual(when, ['!bound Tarren Mill', '!zone Loch Modan', '!zone Wetlands']);
 });
 
+test('forever/miscellaneous/cozy-sleeping-bag.guide: Tarren Mill river step applies only to Horde (#6734)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/miscellaneous/cozy-sleeping-bag.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const tarrenStep = ast.steps.find((step) => step.title === 'Out of the river'
+		&& (step.when || []).some((w) => w.k === 'bound' && !w.neg && w.name === 'Tarren Mill'));
+	assert.ok(tarrenStep, 'Tarren Mill bound Out of the river step is present');
+	assert.deepEqual(tarrenStep.only.factions, ['Horde']);
+});
+
 
 // Centaur reputation, Magram (Discord, 2026-11-10: "Magram rep missing from the guide"): the guide went to the Magram
 // half only with Brutal Politics or Magram Alliance in the log, so a player who took only Buying Friendship: Magram,
@@ -774,6 +811,15 @@ test('Centaur reputation: a Gelkis player at the end of the Gelkis half goes to 
 	const to = (q) => router.skipto.some((k) => k.to === 'recipes' && [].concat(k.when.q).includes(q));
 	for (const q of [1382, 93227, 1368, 94873]) assert.ok(to(q), `${q} handed in or carried: the recipes`);
 	assert.ok(list.findIndex(({ step }) => step === router) < list.findIndex(({ step }) => step.label === 'magram'), 'before the Magram half');
+});
+
+test('Centaur reputation: opens with an explicit Gelkis/Magram choice and notes grey-kill rep values (#6921)', () => {
+	const src = fs.readFileSync(path.join(__dirname, '..', 'guides', CENTAURS), 'utf8');
+	assert.match(src, /^  way gelkis /m, 'offers Gelkis way choice');
+	assert.match(src, /^  way magram /m, 'offers Magram way choice');
+	assert.match(src, /^step Magram: opening quests$/m, 'has Magram opening quests step');
+	assert.match(src, /^step Buying Friendship: Magram$/m, 'has Buying Friendship: Magram step');
+	assert.match(src, /4 once (?:the mob is )?grey/i, 'notes reduced grey-mob kill rep');
 });
 
 
@@ -1123,4 +1169,48 @@ test('no guide sends anyone to Mortis or Maclear for a one-mark quest; Arathi Ba
 	for (const guide of allGuides()) {
 		assert.doesNotMatch(fs.readFileSync(path.join(OFFICIAL_DIR, guide), 'utf8'), never, guide);
 	}
+});
+
+test('Undercity Reputation collects Samuel\'s Remains before sending the player to Marla\'s Grave (#6757)', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/reputation/undercity.guide');
+	const diag = new Diagnostics();
+	const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const gather = ast.steps.findIndex((step) => step.goals.some((goal) => goal.verb === 'collect' && goal.item === 16333));
+	const grave = ast.steps.findIndex((step) => step.goals.some((goal) => goal.verb === 'interact' && goal.object === 178090 && goal.quest === 6395));
+	assert.ok(gather >= 0, 'collect 16333 (Samuel\'s Remains) is present');
+	assert.ok(grave > gather, 'Marla\'s Grave comes in a later step after collecting Samuel\'s Remains');
+	assert.ok(ast.steps[grave].goals.some((goal) => goal.verb === 'use' && goal.item === 16333 && goal.quest === 6395));
+});
+
+// Found while fixing #4863: Exorcising Terrordale's censer point was the game map's numbers (14.5,25.5, among the
+// Terrordale Haunting Spirits) typed with no frame, so the guide read it in the Era frame, 77 yd from the nearest green
+// patch. It is now read as live, and the guide walks there from Stormwind: a step to Terrordale's western edge, where
+// the ride from the river arrives (the fly to Chillwind Camp before it is only for a character who knows that flight path).
+test("forever/collectibles/mounts/alliance/paladin-charger.guide: Exorcising Terrordale's censer point is among the Terrordale Haunting Spirits, with a way there (#4863's sweep)", { skip }, () => {
+	const { makeProjector, dist } = require('../tools/lib/route/geo');
+	const data = refData();
+	const list = goals('forever/collectibles/mounts/alliance/paladin-charger.guide');
+	const censer = list[at(list, 'use 18752 (Exorcism Censer)', (g) => g.t === 'use' && g.item === 18752)];
+	const { point } = makeProjector(data.mapFrames);
+	// A compiled goal's point is in the Era frame with `f: "e"` (typed in the guide), else in the live frame.
+	const where = (g) => point(g.map, g.x, g.y, g.f === 'e' ? null : 'l');
+	const way = list.find(({ goal, s }) => goal.t === 'goto' && s === censer.s - 1);
+	assert.ok(way && way.goal.map === 1423, 'the step before walks into the Eastern Plaguelands');
+	const patches = data.objects[179747].spawns[censer.goal.map];
+	const yd = Math.min(...patches.pts.map(([x, y]) => dist(where(censer.goal), point(censer.goal.map, x, y, patches.f === 'e' ? null : 'l'))));
+	assert.ok(yd <= 15, `within 15 yd of a Terrordale Haunting Spirit (${yd.toFixed(0)} yd)`);
+	const fly = list.find(({ goal, s }) => goal.t === 'fly' && s === censer.s - 2);
+	assert.ok(fly && fly.step.when.some((p) => p.k === 'taxi' && !p.neg), 'the flight to Chillwind Camp only with its flight path');
+});
+
+test('The Forsaken Charger censer also points to a green patch in Terrordale (#4907)', { skip }, () => {
+	const { makeProjector, dist } = require('../tools/lib/route/geo');
+	const data = refData();
+	const list = goals('forever/collectibles/mounts/horde/paladin-charger.guide');
+	const { goal } = list[at(list, 'Exorcism Censer', (g) => g.t === 'use' && g.item === 18752)];
+	const { point } = makeProjector(data.mapFrames);
+	const target = point(goal.map, goal.x, goal.y, goal.f === 'e' ? null : 'l');
+	const patches = data.objects[179747].spawns[goal.map];
+	assert.ok(patches.pts.some(([x, y]) => dist(target, point(goal.map, x, y, patches.f === 'e' ? null : 'l')) <= 15));
 });

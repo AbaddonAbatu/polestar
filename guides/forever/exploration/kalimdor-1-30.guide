@@ -83,9 +83,9 @@ step Ashenvale (2/3)
   explore 29.2,25.8 "Maestra's Post"
   explore 36.9,36.7 "Thistlefur Village"
   explore 46.4,46.8 "Iris Lake"
-  explore 56.1,37.1 "The Howling Vale"
+  explore 52.75,37.59 "The Howling Vale"
   explore 60.9,51.6 "Raynewood Retreat"
-  explore 71.6,59.1 "Night Run"
+  explore 71.62,49.81 "Night Run"
 
 step Ashenvale (3/3)
   only Alliance
@@ -366,13 +366,13 @@ step Ashenvale (2/3)
   explore 91.1,59.1 "Warsong Lumber Camp"
   explore 93.8,36.3 "Bough Shadow"
   explore 81.8,48.3 "Satyrnaar"
-  explore 71.6,59.1 "Night Run"
+  explore 71.62,49.81 "Night Run"
 
 step Ashenvale (3/3)
   only Horde
   zone Ashenvale
   explore 60.9,51.6 "Raynewood Retreat"
-  explore 56.1,37.1 "The Howling Vale"
+  explore 52.75,37.59 "The Howling Vale"
   explore 46.4,46.8 "Iris Lake"
   explore 37.2,51.6 "Astranaar" -- Alliance guards: touch the edge of Astranaar and move on
   explore 36.9,36.7 "Thistlefur Village"
