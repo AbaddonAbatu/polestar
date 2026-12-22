@@ -225,7 +225,6 @@ return {
 
 	-- Step 45: Skulk Rock
 	-- {item:8684} Hinterlands Honey Ripple · {area:351} Skulk Rock
-	-- was: ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "一箱箱{item:8684}散落在{area:351}被遗弃的部落营地周围，混在软泥怪中间。"
 	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351} and inside the cave behind it, among the oozes."] = "装着{item:8684}的箱子散落在{area:351}废弃的部落营地周围和营地后面的洞里，附近有软泥怪。",
 
 	-- Step 46: Wildkin Muisek

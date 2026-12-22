@@ -2038,8 +2038,14 @@ local function planBody(p, S)
 		-- excludes): do not penalize a straight chord that clips a concave higher-level neighbour (Felwood across
 		-- Mount Hyjal, Thousand Needles across Tanaris/Feralas, Feralas across Silithus/Un'Goro).
 		local sameZone = u == 1 and v == 2 and vzone[1] ~= nil and vzone[1] == vzone[2]
+		-- A short walk between a zone crossing and a flight master at the border camp
+		-- (e.g. Talrendis Point 96 yd past the Ashenvale bridge into Azshara, #6705)
+		-- follows the safe camp approach rather than venturing off-road into the zone.
 		if walkDanger and not sameZone and s < huge and (hooks or (du + s < dist[curF >= 4 and (v + 2 * n) or (v + n)] and (curF < 4 or du + s < dist[v]))) then
-			local road = vkind[u] == CROSS and vkind[v] == CROSS and (vzone[u] ~= nil and vzone[u] == vzone[v] or vref[u].partner == vref[v])
+			local road = (vkind[u] == CROSS and vkind[v] == CROSS and (vzone[u] ~= nil and vzone[u] == vzone[v] or vref[u].partner == vref[v]))
+				or (((vkind[u] == CROSS and vkind[v] == TAXI) or (vkind[u] == TAXI and vkind[v] == CROSS))
+					and vc[u] == vc[v] and vzone[u] ~= nil and vzone[u] == vzone[v]
+					and (vx[u] - vx[v]) ^ 2 + (vy[u] - vy[v]) ^ 2 <= 250 * 250)
 			local f = walkDanger(vc[u], vx[u], vy[u], vx[v], vy[v], road)
 			if type(f) == "number" and f > 1 and f < huge then cost = s * f end
 		end
@@ -3711,6 +3717,7 @@ local function plan(target, held)
 	local places = W and W.Measure and {} or nil
 	local pz, pfloors = W and W.Floor and W.Floor(pc, px, py) or nil, W and W.Floors and W.Floors(pc, px, py) or nil
 	floorless = pz == nil and pfloors == nil
+	Travel.planZ = pz
 	local walkCost = W and W.Measured and W.Measured(tc, twx, twy, ghost, tz) or nil
 	-- A portal whose entrance the engine found no walk to from the player
 	-- (Travel.WalkUnreachable) is left out while the engine has a walk from the
@@ -3751,6 +3758,8 @@ local function plan(target, held)
 	if nearWalk.target ~= target or (prev and (prev.level ~= level or prev.ghost ~= ghost
 		or prev.faction ~= playerFaction or prev.style ~= ns.Get("nav.routeStyle")
 		or prev.tx ~= twx or prev.ty ~= twy or prev.tz ~= tz
+		or (nearWalk.ok == false and not prev.missed and ((prev.z and pz and math.abs(prev.z - pz) > 10)
+			or ((px - twx)^2 + (py - twy)^2 <= 100 and (prev.x - twx)^2 + (prev.y - twy)^2 > 225)))
 		or (prev.timed and not live and (prev.c ~= pc or (prev.x - px)^2 + (prev.y - py)^2 > Travel.NO_DIRECT_NEAR^2
 			or (prev.z and pz and math.abs(prev.z - pz) > 1))))) then
 		if nearWalk.job and W and W.CancelProbe then W.CancelProbe(nearWalk.job) end
@@ -3811,6 +3820,7 @@ local function plan(target, held)
 		walkCost = walkCost,
 		walkHooks = walkHooks,
 		walkDanger = walkDanger(pc, px, py, tc, twx, twy),
+		altTrip = target.altTrip,
 		places = places,
 	}
 	local route = Nav.PlanRoute(plan)
@@ -3890,6 +3900,14 @@ local function plan(target, held)
 	if probe and probe.yards and W.Probe then
 		local r = { c = pc, x = px, y = py, z = pz, tx = twx, ty = twy, tz = tz,
 			level = level, ghost = ghost, faction = playerFaction, style = ns.Get("nav.routeStyle") }
+		if route and #route > 1 then
+			local last = route[#route]
+			if last and last.kind == "walk" and last.from and last.from.c == tc then
+				local before = 0
+				for k = 1, #route - 1 do before = before + (route[k].seconds or 0) end
+				r.detourFrom, r.detourBefore = last.from, before
+			end
+		end
 		nearWalk.tried = r
 		nearWalk.job = W.Probe(pc, px, py, twx, twy, tz, function(along, sx, sy, path, timed)
 			if nearWalk.tried ~= r or Nav.GetTarget() ~= target then return end
@@ -3956,7 +3974,7 @@ function Travel.Replan(now)
 		return
 	end
 	local old, was, oldCi, oldBoarded, oldProgress, oldSince, oldOwed = legs, legs and legs[ci], ci, boarded, progressYards, legSince, remeasureOwed
-	local oldFloorless, oldMoveSince, oldTracked, oldOffTrack = floorless, board.ownMove, board.tracked, board.offTrackAt
+	local oldFloorless, oldMoveSince, oldTracked, oldOffTrack, oldPlanZ = floorless, board.ownMove, board.tracked, board.offTrackAt, Travel.planZ
 	legs, ci, boarded, dirty, progressYards, legSince, remeasureOwed, board.ownMove, board.tracked, board.offTrackAt = nil, 1, false, false, nil, GetTime(), false, nil, false, nil
 	local target = Nav.GetTarget()
 	if skipFor ~= target then
@@ -3970,7 +3988,7 @@ function Travel.Replan(now)
 	if soft and keepLive(old, oldCi, oldProgress, legs, target, pc, px, py) then
 		-- (floorless too: the fresh plan made without the player's floor is not the one kept, and planning once more
 		-- with the floor would take it after all.)
-		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, board.tracked, board.offTrackAt = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldTracked, oldOffTrack
+		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, board.tracked, board.offTrackAt, Travel.planZ = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldTracked, oldOffTrack, oldPlanZ
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
 		-- An approach already followed beyond the search's start is live.
 		local r = nearWalk.tried
@@ -3985,7 +4003,7 @@ function Travel.Replan(now)
 	if (soft and Travel.KeepSame(old, oldCi, legs, target))
 		or ((soft or entering) and Travel.KeepPass(old, oldCi, legs, target, pc, px, py, entering)) then
 		local fresh = legs
-		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, board.tracked, board.offTrackAt = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldTracked, oldOffTrack
+		legs, ci, boarded, progressYards, legSince, remeasureOwed, floorless, board.ownMove, board.tracked, board.offTrackAt, Travel.planZ = old, oldCi, oldBoarded, oldProgress, oldSince, oldOwed, oldFloorless, oldMoveSince, oldTracked, oldOffTrack, oldPlanZ
 		if pc then planAt, planC, planX, planY = GetTime(), pc, px, py end
 		if Travel.TakePrices(fresh) then
 			Travel.version = Travel.version + 1
@@ -4169,12 +4187,14 @@ function Nav.EstimateTravel(from, to, budgeted, noHearth, work, later)
 	if t0 then budgetSpent = budgetSpent + (clock() - t0) end
 	local seconds
 	if plan then seconds = plan[1] and (plan[1].seconds + plan[1].rest) or 0 end
+	local first = plan and plan[1]
+	local hearth = not noHearth and first and (first.kind == "hearth" or first.bind) and true or false
 	if work or offer or later then return seconds end -- background, live and later-on-a-route estimates bypass the shared cache
 	if not hit then
 		if #estimateOrder >= CACHE_MAX then estimates[table.remove(estimateOrder, 1)] = nil end
 		estimateOrder[#estimateOrder + 1] = key
 	end
-	estimates[key] = { at = now, seconds = seconds }
+	estimates[key] = { at = now, seconds = seconds, hearth = hearth }
 	return seconds
 end
 
@@ -4200,27 +4220,46 @@ end
 -- estimate that can't be keyed (a flight master's map open, an end not placed) is the plain one.
 -- -> seconds | nil
 Travel.coarse = { CELL = 50, SECONDS = 60, MAX = 64, cache = {}, order = {} }
-function Nav.EstimateTravelCoarse(to)
-	local key, fc, fwx, fwy, _, _, _, _, _, fz = Travel.EstimateKey(nil, to)
-	if not key then return Nav.EstimateTravel(nil, to) end
+local function coarseCell(to, noHearth)
+	local key, fc, fwx, fwy, _, _, _, _, _, fz = Travel.EstimateKey(nil, to, noHearth)
+	if not key then return nil end
 	local K = Travel.coarse
 	local known, seen = 0, 0
 	for _ in pairs(knownNodes()) do known = known + 1 end
 	for _ in pairs(seenSet()) do seen = seen + 1 end
 	local C = ns.Compat
 	local wait = hearthWait()
-	local cell = format("%d:%d:%d:%s%s|%d:%d:%s:%d:%s", fc, floor(fwx / K.CELL), floor(fwy / K.CELL), fz and floor(fz / 10) or "?",
+	return format("%d:%d:%d:%s%s|%d:%d:%s:%d:%s", fc, floor(fwx / K.CELL), floor(fwy / K.CELL), fz and floor(fz / 10) or "?",
 		key:match(">.*$") or key, known, seen, tostring(C and C.GetBindLocation and C.GetBindLocation()), #(teleportList() or {}),
 		wait == nil and "-" or wait > 0 and "w" or "r")
+end
+function Nav.EstimateUsesHearth(to, coarse, noHearth)
+	if noHearth then return false end
+	local now = GetTime()
+	if coarse then
+		local cell = coarseCell(to, false)
+		local hit = cell and Travel.coarse.cache[cell]
+		if hit and now - hit.at < Travel.coarse.SECONDS then return hit.hearth or false end
+	end
+	local key = Travel.EstimateKey(nil, to, false)
+	local hit = key and estimates[key]
+	if hit and now - hit.at < CACHE_SECONDS then return hit.hearth or false end
+	return false
+end
+function Nav.EstimateTravelCoarse(to, noHearth)
+	local cell = coarseCell(to, noHearth)
+	if not cell then return Nav.EstimateTravel(nil, to, nil, noHearth) end
+	local K = Travel.coarse
 	local now = GetTime()
 	local hit = K.cache[cell]
 	if hit and now - hit.at < K.SECONDS then return hit.seconds end
-	local seconds = Nav.EstimateTravel(nil, to)
+	local seconds = Nav.EstimateTravel(nil, to, nil, noHearth)
+	local hearth = Nav.EstimateUsesHearth(to, false, noHearth)
 	if not hit then
 		if #K.order >= K.MAX then K.cache[table.remove(K.order, 1)] = nil end
 		K.order[#K.order + 1] = cell
 	end
-	K.cache[cell] = { at = now, seconds = seconds }
+	K.cache[cell] = { at = now, seconds = seconds, hearth = hearth }
 	return seconds
 end
 
@@ -4534,6 +4573,32 @@ local function boardingRide(leg, pc, px, py)
 	return ride
 end
 
+-- Display-only lift caption substitution for Travel.CurrentLabel():
+-- - With a directly observed client height, keep walking guidance down the hall
+--   until close to the boarding stop rather than flipping 30 yd away.
+-- - Without client height, block wrong-deck substitution whenever Walk has a
+--   freshly tracked floor (Walk.TrackedFloor, never static trail guesses).
+local function boardingCaption(leg)
+	local C = ns.Compat
+	local pc, px, py
+	if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
+	local ride = boardingRide(leg, pc, px, py)
+	if not ride then return nil end
+	local f, t = ride.from, leg.to
+	if f and f.z and pc then
+		local z = Travel.ObservedFloor(pc)
+		if z then
+			if yards(pc, px, py, t.c, t.wx, t.wy) > math.max(leg.radius or REACH, 10) then return nil end
+		else
+			local W = Nav.walk
+			local fz = W and W.TrackedFloor and W.TrackedFloor(pc, px, py)
+			local destZ = ride.to and ride.to.z
+			if fz and math.abs(fz - f.z) > TK.DECK_DZ and (not destZ or math.abs(fz - destZ) < math.abs(fz - f.z)) then return nil end
+		end
+	end
+	return ride
+end
+
 -- The current leg's caption, with the next departure while waiting for a
 -- boat, zeppelin or tram, or at a lift (Nav/Transit.lua).
 local function departureCaption(leg)
@@ -4566,7 +4631,7 @@ function Travel.CurrentLabel()
 	local leg = legs and legs[ci]
 	if not leg then return nil end
 	if leg.underway and leg.rideLabel then return leg.rideLabel end
-	leg = boardingRide(leg) or leg
+	leg = boardingCaption(leg) or leg
 	local caption = departureCaption(leg)
 	if caption and leg.label then return leg.label .. "\n" .. caption end
 	return caption or Travel.LegLabel(leg)
@@ -4726,6 +4791,7 @@ function Nav.PlanRoute(p)
 		q.noHearth = true
 		local other = planRoute(q)
 		local trip = other and (other[1] and other[1].seconds + other[1].rest or 0)
+		if p.altTrip and (not trip or p.altTrip < trip) then trip = p.altTrip end
 		local saved = trip and trip - (first.seconds + first.rest)
 		if trip and (trip < TK.HEARTH_MIN_TRIP or saved < (p.hearthHeld and TK.HEARTH_HOLD or TK.HEARTH_MARGIN)) then
 			legs = other
@@ -5211,8 +5277,14 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 		nearWalk.ok = true
 		return Travel.Remeasured()
 	end
-	local W, last = Nav.walk, legs and legs[#legs]
+	local W, last, request = Nav.walk, legs and legs[#legs], nearWalk.tried
 	local from = last and #legs > ci and last.kind == "walk" and last.from
+	local before = 0
+	if from then
+		for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
+	elseif request and request.detourFrom then
+		from, before = request.detourFrom, request.detourBefore or 0
+	end
 	-- Length gives a worst case for how far the path can go from the goal.
 	-- The 1,154 yd walk from Westfall into Stranglethorn stays within 333 yd.
 	-- For longer paths require a checked line to the requested floor and
@@ -5229,8 +5301,7 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 		nearWalk.ok = false
 		return false
 	end
-	local before, target, request = 0, nearWalk.target, nearWalk.tried
-	for k = ci, #legs - 1 do before = before + (legs[k].seconds or 0) end
+	local target = nearWalk.target
 	nearWalk.job = W.Probe(from.c, from.wx, from.wy, tx, ty, tz, function(rest, _, _, _, tailTimed)
 		if nearWalk.target ~= target or nearWalk.tried ~= request or nearWalk.ok ~= nil then return end
 		nearWalk.job = nil
@@ -5238,7 +5309,7 @@ function Travel.NearWalk(along, sx, sy, path, timed)
 			< before + (tailTimed or rest) / Travel.walkSpeed
 		if nearWalk.ok then Travel.Remeasured() end
 		if nearWalk.tried == request then nearWalk.release(nearWalk.wait) end
-	end, true, from.z)
+	end, true, from.z, false, true)
 	if not nearWalk.job then nearWalk.ok = false end
 	return false
 end
@@ -5792,7 +5863,17 @@ function Travel.Aim(pc, px, py)
 			if C and C.GetPlayerUnitPosition then x, y, z, map = C.GetPlayerUnitPosition() end
 			local departed
 			if not (z and from.z and to.z) then
-				departed = yards(pc, px, py, from.c, from.wx, from.wy) > TK.LIFT_LEAVE
+				local dLift = yards(pc, px, py, from.c, from.wx, from.wy)
+				local W = Nav.walk
+				if dLift > 8 and W and W.Track then W.Track(pc, px, py) end
+				departed = dLift > TK.LIFT_LEAVE
+				if departed and from.z and to.z then
+					local fz = W and W.TrackedFloor and W.TrackedFloor(pc, px, py)
+					if fz and math.abs(fz - from.z) <= FLOOR_DZ and math.abs(fz - from.z) < math.abs(fz - to.z) then
+						dirty = true
+						return "instruction", from.c, from.wx, from.wy
+					end
+				end
 			else
 				local falling
 				if IsFalling then
@@ -6112,10 +6193,18 @@ Travel.TakePrices = takePrices
 function Travel.KeepFinish(fresh, target, pc, px, py, route, index)
 	route, index = route or legs, index or ci
 	local cur, W = route and route[index], Nav.walk
-	if not (cur and index == #route and legsFor == target and cur.to and cur.kind == "walk" and not cur.parent
-		and not cur.waypoint and not (cur.hubs and #cur.hubs > 0) and W and W.CheckedLeft and W.Progress
-		and fresh[2] and fresh[2].crossing and pc == cur.to.c) then return false end
-	local to, goal = cur.to, fresh[#fresh].to
+	if not (cur and legsFor == target and W and W.CheckedLeft and W.Progress
+		and fresh[2] and fresh[2].crossing) then return false end
+	-- A pass marker can split one checked walk into several directions.
+	-- Its remaining distance still covers the whole walk, never a lift or a later leg.
+	if index < #route and not cur.parent then return false end
+	for i = index, #route do
+		local piece = route[i]
+		if piece.parent ~= cur.parent or piece.kind ~= "walk" or (piece.hubs and #piece.hubs > 0) then return false end
+	end
+	local whole = cur.parent and cur.parent.leg or cur
+	if whole.waypoint or not whole.to or pc ~= whole.to.c then return false end
+	local to, goal = whole.to, fresh[#fresh].to
 	if not samePoint(to, goal) or to.z ~= goal.z then return false end
 	local left = W.CheckedLeft(pc, to.wx, to.wy, to.z, px, py)
 	if not left then return false end
@@ -6149,19 +6238,28 @@ function Travel.Remeasured()
 	end
 	local target = Nav.GetTarget()
 	local now = legs[ci]
+	local oldPlanZ = Travel.planZ
 	local fresh, pc, px, py, owed = plan(target, now and (now.kind == "hearth" or now.bind) and legsFor == target)
 	if not fresh then
-		if not Travel.RefusedTail(legs, ci, pc, px, py) then return false end
+		if not Travel.RefusedTail(legs, ci, pc, px, py) then
+			Travel.planZ = oldPlanZ
+			return false
+		end
 		legs, ci, boarded, progressYards, board.ownMove, board.tracked, board.offTrackAt = nil, 1, false, nil, nil, false, nil
 	elseif sameWay(fresh, 1, legs, ci) or Travel.KeepPass(legs, ci, fresh, target, pc, px, py) then
-		if not takePrices(fresh) then return false end
+		if not takePrices(fresh) then
+			Travel.planZ = oldPlanZ
+			return false
+		end
 	elseif Travel.KeepFinish(fresh, target, pc, px, py) then
+		Travel.planZ = oldPlanZ
 		return false
 	elseif owed and not Travel.RefusedTail(legs, ci, pc, px, py) then
 		-- Another way that rides to a landing whose walk into the target is
 		-- being measured: kept until that measure lands (it plans again then).
 		-- Priced by its straight estimate against the player's measured walk,
 		-- it flew a player at Camp Taurajo back to the Crossroads (#1728).
+		Travel.planZ = oldPlanZ
 		return false
 	else
 		legs, ci, boarded, progressYards, legSince, board.ownMove, board.tracked, board.offTrackAt = fresh, 1, false, nil, GetTime(), nil, false, nil
@@ -6306,13 +6404,23 @@ function Travel:Refresh()
 	if not dirty and not onLift and not riding() and movedAway() then dirty = "zone" end
 	-- A shared time held back by the NAV_TRANSIT limit (below).
 	if not dirty and not riding() and Travel.TransitOwed and Travel.TransitOwed() then dirty = true end
-	-- The player's floor (or the floors they may be on) known after a plan made without it: once more with it (a start
-	-- in the Undercity's entrance hall is on the fixed way out, not under it).
-	if not dirty and floorless and not riding() then
+	-- The player's floor (or the floors they may be on) known after a plan made without it,
+	-- or resolved onto an approach chain floor after planning from a disconnected level
+	-- (e.g. stepping off the Undercity south lift into Ruins after planning on -41): replan (#6703).
+	if not dirty and not onLift and not riding() then
 		local W, C = Nav.walk, ns.Compat
 		local pc, px, py
 		if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
-		if pc and W and ((W.Floor and W.Floor(pc, px, py)) or (W.Floors and W.Floors(pc, px, py))) then dirty = true end
+		if pc and W then
+			local z = W.Floor and W.Floor(pc, px, py) or nil
+			local fs = W.Floors and W.Floors(pc, px, py) or nil
+			if (floorless and (z or fs)) or (legs and Travel.planZ == nil and z ~= nil) then
+				dirty = true
+			elseif legs and z ~= nil and Travel.planZ ~= nil and math.abs(z - Travel.planZ) > FLOOR_DZ and covered[pc] then
+				local nowIn = insideChain(pc, px, py, z)
+				if nowIn and nowIn ~= insideChain(pc, px, py, Travel.planZ) then dirty = true end
+			end
+		end
 	end
 	if not dirty and remeasureOwed and not onLift and not riding() then
 		Travel.Remeasured()
@@ -6418,13 +6526,25 @@ function Travel.TransitOwed()
 	end
 	return false
 end
-ns.RegisterEvent("TAXIMAP_OPENED", function()
+-- The client can assign slots after TAXIMAP_OPENED (#5578). Check again
+-- before marking a flight, keeping the live leg's offer when nothing changed.
+function Travel.RefreshTaxiMap()
 	local before = Travel.taxiOffer
 	local added = recordTaxiMap()
-	if added or before or Travel.taxiOffer then
-		Travel.Replan()
+	local after = Travel.taxiOffer
+	if before and after and before.map == after.map and before.node == after.node and before.faction == after.faction then
+		local same = true
+		for id in pairs(before.reachable) do
+			if not after.reachable[id] then same = false; break end
+		end
+		for id in pairs(after.reachable) do
+			if not before.reachable[id] then same = false; break end
+		end
+		if same then Travel.taxiOffer = before end
 	end
-end)
+	if added or before ~= Travel.taxiOffer then Travel.Replan() end
+end
+ns.RegisterEvent("TAXIMAP_OPENED", Travel.RefreshTaxiMap)
 ns.RegisterEvent("TAXIMAP_CLOSED", function()
 	if Travel.taxiOffer then
 		Travel.taxiOffer = nil

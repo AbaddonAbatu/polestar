@@ -1030,11 +1030,11 @@
 					"n": 1,
 					"action": "talk",
 					"target": { "type": "npc", "id": 11872 },
-					"fact": "Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion.",
+					"fact": "Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion before entering Hearthglen. Scarlet NPCs stay hostile without the disguise (avoid mounting or dropping the buff; return to Myranda to reapply it if it breaks).",
 					"confidence": "high"
 				}
 			],
-			"note": "Scarlet Subterfuge (5862): apply the Scarlet Illusion through Myranda the Hag's gossip option before continuing. Source: the player's report of the in-game quest flow."
+			"note": "Scarlet Subterfuge (5862): apply the Scarlet Illusion through Myranda the Hag's gossip option before entering Hearthglen, and keep the buff active (Scarlet NPCs attack on sight if it drops; return to Myranda to reapply). Source: player reports (#6919)."
 		},
 		"6570": {
 			"steps": [
@@ -1629,6 +1629,18 @@
 				{ "n": 1, "action": "use-item", "target": { "type": "npc", "id": 256749 }, "item": 265066, "count": 8, "fact": "Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: use it on each trainee, don't kill them.", "confidence": "high" }
 			],
 			"note": "A Serving of Strength (94481): the quest's own text is 'Feed 8 Rog'mar Trainees at the training grounds.' and Gorg gives the Hearty Stew (265066) as its start item; the Horde Riverglades guide already has the player use the stew on the trainees (256749). The objective is a kill of the trainee in the data, so the tooltip and the Lookup line read 'Kill Rog'mar Trainee'. Player report #6232."
+		},
+		"5944": {
+			"steps": [
+				{ "n": 1, "action": "escort", "target": { "type": "npc", "id": 1842 }, "fact": "Escort quest that starts immediately on accept: fight through Hearthglen elites on the way out to the tower. Bring a group or be ready for heavy elite pulls; if Taelan dies and the quest fails, abandon it and re-accept from him.", "confidence": "high" }
+			],
+			"note": "In Dreams (5944): elite escort starting immediately on accept from Highlord Taelan Fordring (1842) inside Hearthglen; if Taelan dies, abandon and re-accept. Player report #6920."
+		},
+		"78830": {
+			"steps": [
+				{ "n": 1, "action": "use-item", "item": 211272, "count": 1, "fact": "Capture a level 1 critter with the cage before heading to Gharrik in the Badlands; the Badlands has no suitable level 1 critters nearby.", "confidence": "high" }
+			],
+			"note": "Terror of the Desert Skies (78830): requires trapping a level 1 critter with source item 211272 before traveling to Gharrik in Badlands. Player report #6833."
 		}
 	}
 }

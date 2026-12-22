@@ -284,12 +284,12 @@ step Ghostmaw
   collect 271828 quest 95991.1 @52.9,57.8  -- Ghostmaw's Fang
 
 step Sunnyglade
-  tip North from Farholde Keep, past Terral's Watch and across the river, to Sunnyglade, the farm town the Twilight cult holds; keep clear of Rog'mar, the Horde's fort east of the town. Fuzzle the kobold waits in a cage at the arrow, Apprentice Claire below ground in a cave at the town's eastern edge (the entrance is at 50.0,46.0), and Farmer Elbrim waits at his farm on the north-eastern edge.
-  accept 94961 @47.2,51.2               -- Fuzzle: Biting the Hand, in his cage
+  tip North from Farholde Keep, past Terral's Watch and across the river, to Sunnyglade, the farm town the Twilight cult holds; keep clear of Rog'mar, the Horde's fort east of the town. Stop at Farmer Elbrim's farm on the north-eastern edge first, then drop into Apprentice Claire's cave at the town's eastern edge (the entrance is at 50.0,46.0), and grab Fuzzle from his cage on the way into the cultists.
+  accept 94829                          -- Farmer Elbrim: What We Lost
   goto 50.0,46.0 "Claire's cave"         -- the way in: she is below the town
   accept 95642                          -- Apprentice Claire: Abominable Magics
   accept 95643                          -- Indiscriminate Purge
-  accept 94829                          -- Farmer Elbrim: What We Lost
+  accept 94961 @47.2,51.2               -- Fuzzle: Biting the Hand, in his cage
 
 step The Twilight cult
   tip The cultists fill the streets and fields of Sunnyglade, and any of them can drop the charms, pages and finger bones.
@@ -548,7 +548,8 @@ step Wharfmaster Whizzbuzz
 # (95472) is left out.
 
 step Rotflesh Mushrooms
-  tip North-west up the ridge from the port: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too.
+  tip North-west up the ridge from the port: enter Twilight Hollow through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too.
+  goto 76.59,26.77 map 2548 "Twilight Hollow" -- cave mouth
   collect 268664 x8 quest 95261.2       -- Rotflesh Mushroom
 
 step Bolder'ok

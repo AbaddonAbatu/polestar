@@ -6953,6 +6953,45 @@ fn t_5154_outside_lordaeron_throne_room_leaves_through_the_ruins_not_down_and_up
 	assert!(legs.first().is_some_and(|l| l.starts_with("walk|Follow the path")), "lordaeron throne room: captured by the chain on the way out: {legs:?}");
 }
 
+/// #6703 (vimdiesel, 0.5.0.2): stepping off the Undercity south lift into the Ruins of Lordaeron (1458 @66.26,43.92)
+/// could plan while Walk.Floor still held the lower floor (-41) or unresolved candidate floors, and never replan once
+/// Walk.Floor settled on the upper Ruins gallery/hall height (73).
+#[test]
+fn t_6703_ruins_upper_floor_replans_out_instead_of_down_and_up_lift() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.faction, w.level = "Horde", 40
+		IsIndoors = function() return nil end
+		local flags = Polestar.CharState().flags
+		flags.taxiSeen = { [0] = true, [1] = true }
+		flags.taxi = {}
+		local _, p = C_Map.GetWorldPosFromMapPos(1458, CreateVector2D(66.26 / 100, 43.92 / 100))
+		place(1458, p.x, p.y, nil)
+		local floorOverride, floorsOverride = -41, nil
+		local origFloor, origFloors = N.walk.Floor, N.walk.Floors
+		N.walk.Floor = function(...) if floorOverride ~= nil then return floorOverride end return origFloor(...) end
+		N.walk.Floors = function(...) if floorsOverride ~= nil then return floorsOverride end return origFloors(...) end
+		N.SetTarget(1445, 58.50, 60.00, "Nat Pagle")
+		for _ = 1, 20 do N.Sample(); stub.advance(0.05) end
+		local before = {}
+		local legs1, ci1 = N.GetRoute()
+		for i = ci1 or 1, #(legs1 or {}) do before[#before + 1] = legs1[i].kind .. "|" .. tostring(legs1[i].label) end
+		floorOverride, floorsOverride = 73, nil
+		for _ = 1, 40 do N.Sample(); stub.advance(0.05) end
+		local after = {}
+		local legs2, ci2 = N.GetRoute()
+		for i = ci2 or 1, #(legs2 or {}) do after[#after + 1] = legs2[i].kind .. "|" .. tostring(legs2[i].label) end
+		emit({ before = before, after = after })"#,
+		true,
+	);
+	let before = strs(&out["before"]);
+	let after = strs(&out["after"]);
+	assert!(before.iter().any(|l| l.starts_with("lift|")), "initial lower-floor route should take lift: {before:?}");
+	assert!(!after.iter().any(|l| l.starts_with("lift|") || l.contains("Undervator")), "settled Ruins floor (z 73) must replan out via Ruins, never down/up lift: {after:?}");
+	assert!(after.first().is_some_and(|l| l.starts_with("walk|Follow the path")), "replanned route should start with Follow the path out: {after:?}");
+}
+
 /// #5745 (Hawdyha, 0.4.4.2): Frosthowl (npc 271587, quest 98326) stands at the back of The Grizzled Den (1426 @
 /// 39.33,48.79 era) with no spawnz entry, so the walk from the hilltop above the cave (43.76,50.26 live) crossed the
 /// ridge above the cave (z 418) instead of going down to the cave mouth (42.42,54.45) and inside (z 347).
@@ -6983,6 +7022,92 @@ fn t_5745_grizzled_den_frosthowl_walks_down_to_cave_mouth_and_inside() {
 	assert_eq!(out["ok"], true, "walk to Frosthowl must succeed: {out}");
 	assert!(out["endz"].as_f64().is_some_and(|ez| (340.0..=355.0).contains(&ez)), "must end on the cave floor (~347), not the hilltop (~418): {out}");
 	assert!(out["nearMouth"].as_f64().is_some_and(|d| d <= 35.0), "must pass through the Grizzled Den mouth (42.42,54.45): {out}");
+}
+
+/// Undercity multi-floor tracking, covered Trade Quarter ramp arrow stability, and empirical drop
+/// preservation on format 6: Ruins of Lordaeron courtyard stays outdoors (m=0), south elevator
+/// chambers report a single clean floor with no phantom shaft floor beneath, walking 2 yd off-center
+/// up the Trade Quarter ring avoids left-right arrow ping-ponging, and Orgrimmar's flight tower
+/// retains its recorded drop shortcut.
+#[test]
+fn nav3d_undercity_floors_ramp_arrow_and_empirical_drops_stay_clean() {
+	skip_unless_ready!();
+	if !is_format6() {
+		return;
+	}
+	let out = run(
+		r#"
+		local P, F = Polestar_NavEngine, N.follow
+		P.FindSync(0, { x = 1544.8, y = 240.6, z = -41.3 }, { x = 1630, y = 240, z = 62.6, reach = 10 }, { profile = "Horde", walkLevel = 60 })
+		local function surfInfo(c, x, y)
+			local out, areas = {}, {}
+			local n = P.SurfacesAt(c, x, y, out, areas) or 0
+			local maxZ, topM = -1e9, -1
+			for i = 1, n do
+				if out[i] > maxZ then maxZ, topM = out[i], out[-i] or -1 end
+			end
+			return { n = n, maxZ = r1(maxZ), topM = topM }
+		end
+		local botElev = surfInfo(0, 1544.8, 240.6)
+		local topElev = surfInfo(0, 1553.1, 240.6)
+		local ruins = surfInfo(0, 1630.0, 240.0)
+
+		-- Walk 2 yd off-center along Undercity Trade Quarter from Jorah (-62) to South Lift (-41).
+		local line = assert(P.FindSync(0, { x = 1635.4, y = 144.9, z = -62.1 }, { x = 1545.0, y = 240.0, z = -41.3, reach = 8 }, { profile = "Horde", walkLevel = 60 }))
+		local xs, ys, zs, left = { covered = {}, detail = {} }, {}, {}, {}
+		for i, p in ipairs(line) do
+			xs[i], ys[i], zs[i] = p.x, p.y, p.z
+			if p.covered then xs.covered[i] = true end
+			if p.detail or p.terrainTurn then xs.detail[i] = true end
+		end
+		local function sight(x, y, X, Y, Z, z) return P.Sight(0, x, y, z, X, Y, Z, "Horde") end
+		local function reach(x, y, X, Y, z) return P.Sight(0, x, y, z, X, Y, nil, "Horde", true) end
+		local n = F.Smooth(xs, ys, zs, #line, sight, true)
+		left[n] = 0
+		for i = n - 1, 1, -1 do left[i] = left[i + 1] + sqrt((xs[i] - xs[i + 1]) ^ 2 + (ys[i] - ys[i + 1]) ^ 2) end
+		local S = {}
+		F.Reset(S)
+		F.Mark(xs, ys, zs, left, n, S)
+		local prevAng, prevSign, pingPongs = nil, 0, 0
+		for seg = 1, n - 1 do
+			local ax, ay, bx, by = xs[seg], ys[seg], xs[seg + 1], ys[seg + 1]
+			local dx, dy = bx - ax, by - ay
+			local segL = sqrt(dx * dx + dy * dy)
+			local steps = math.max(1, floor(segL))
+			local nx, ny = segL > 0 and (-dy / segL) or 0, segL > 0 and (dx / segL) or 0
+			for s = 0, steps - 1 do
+				local t = s / steps
+				local px, py = ax + dx * t + nx * 2.0, ay + dy * t + ny * 2.0
+				local qx, qy = F.Step(xs, ys, zs, left, n, S, px, py, nil, 50, sight, true, reach)
+				if qx then
+					local ang = math.atan2(qy - py, qx - px)
+					if prevAng then
+						local d = ((ang - prevAng + math.pi) % (2 * math.pi)) - math.pi
+						local sgn = d > 0.25 and 1 or (d < -0.25 and -1 or 0)
+						if sgn ~= 0 and prevSign ~= 0 and sgn ~= prevSign then pingPongs = pingPongs + 1 end
+						if sgn ~= 0 then prevSign = sgn end
+					end
+					prevAng = ang
+				end
+			end
+		end
+
+		-- Orgrimmar Flight Tower -> Valley of Strength keeps its recorded drop shortcut.
+		local ftLine, _, _, ftJob = P.FindSync(1, { x = 1676, y = -4315, z = 61 }, { x = 1629, y = -4373, z = 11, reach = 8 }, { profile = "Horde", walkLevel = 60, allowCrowdDrops = true })
+		emit({
+			botElev = botElev,
+			topElev = topElev,
+			ruins = ruins,
+			ucPingPongs = pingPongs,
+			orgFtYards = ftLine and ftJob and r1(ftJob.yards) or nil,
+		})"#,
+		true,
+	);
+	assert_eq!(out["botElev"]["n"].as_i64(), Some(1), "UC bottom south elevator must expose one clean floor: {out}");
+	assert_eq!(out["topElev"]["n"].as_i64(), Some(1), "UC top south elevator must expose one clean floor: {out}");
+	assert_eq!(out["ruins"]["topM"].as_i64(), Some(0), "Ruins of Lordaeron courtyard top surface must be outdoors (m=0): {out}");
+	assert!(out["ucPingPongs"].as_i64().is_some_and(|p| p <= 18), "UC Trade Quarter off-center ramp walk must stay smooth (<= 18 ping-pongs): {out}");
+	assert!(out["orgFtYards"].as_f64().is_some_and(|y| y <= 135.0), "Orgrimmar Flight Tower -> Valley of Strength must take the recorded drop shortcut (<= 135 yd): {out}");
 }
 
 /// A JSON value as a Lua table constructor.

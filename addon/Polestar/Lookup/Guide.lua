@@ -492,6 +492,24 @@ local function itemFrom(goal, itemId, chosenId, chosenKind)
 	return goal
 end
 
+-- A quest can record the auction house where players acquired a material
+-- (#5427). The pickup can be by the mailbox across the square from the
+-- auctioneer. Keep the ordinary sources for Self-Found and other items.
+local function materialPickup(o)
+	if not (o.map and o.x and o.y and ns.AuctionBuys and ns.AuctionBuys.AtAuctioneer) then return false end
+	if ns.Materials and ns.Materials.SelfFound() then return false end
+	local C = Codex()
+	local material = ns.Compat.ItemKind(o.id) == 7
+	if not material then
+		local item = C.Item(o.id)
+		for _, src in ipairs(item and item.sources or {}) do
+			if src.type == "craft" and src.skillLine then material = true; break end
+		end
+	end
+	local side = material and Lookup.PlayerInfo().code
+	return side and ns.AuctionBuys.AtAuctioneer(o, C, side, 80)
+end
+
 -- The step's line for an item no mob or object gives where the data places
 -- them, made by a profession (Rough Dynamite, Engineering: A Dynamite Plan,
 -- #2363 and #2445): which profession makes it, and that the Auction House
@@ -1037,6 +1055,9 @@ local function questStep(q, from, isTarget, opts)
 				end
 				goals[#goals + 1] = spawnSpots(at(goal, s), npc and npc.spawns)
 			end
+		elseif o.type == "item" and o.id and not handIn and materialPickup(o) then
+			goals[#goals + 1] = at({ t = "collect", item = o.id, itemName = C.Name("item", o.id) or o.text or itemName(o.id),
+				quest = q.id, oi = oi, count = count, title = q.title }, o)
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
 			local s, source, spawns, dropper, spotId, spotKind = itemSpot(o.id, here, inside, direct, count)
@@ -1665,11 +1686,13 @@ builders.object = function(ctx, row)
 	if not (obj and located(row)) then return nil, "nolocation" end
 	local steps, err = dropSteps(ctx, row)
 	if not steps then return nil, err end
-	local step = { title = obj.name, goals = {
-		at({ t = "goto" }, row),
-		at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row),
-		at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row),
-	} }
+	local interact = spawnSpots(at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row), obj.spawns)
+	local collect = spawnSpots(at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row), obj.spawns)
+	local goals = {}
+	if not interact.spots then goals[#goals + 1] = at({ t = "goto" }, row) end
+	goals[#goals + 1] = interact
+	goals[#goals + 1] = collect
+	local step = { title = obj.name, goals = goals }
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	steps[#steps + 1] = step
 	return steps

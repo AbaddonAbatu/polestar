@@ -200,3 +200,27 @@ fn liminal_scroll_ignores_secret_unit_class() {
 		emit({ ok = ok, asked = asked, offer = offer == nil })"#);
 	assert_eq!(out, json!({ "ok": true, "asked": true, "offer": true }));
 }
+
+#[test]
+fn secret_subgroup_count_or_connection_flags_do_not_error() {
+	let out = run(r#"
+		local r = {}
+		local SECRET = {}
+		local origSecret = issecretvalue
+		local origSub, origConn = GetNumSubgroupMembers, UnitIsConnected
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		nav.items[SCROLL] = 1
+		target(0, -780, "Kobolds")
+		GetNumSubgroupMembers = function() return SECRET end
+		r.secretCountNil = Lim.Find() == nil
+		GetNumSubgroupMembers = origSub
+		members = { member("Ana", INN[1], INN[2]) }
+		UnitIsConnected = function() return SECRET end
+		local offer = Lim.Find()
+		r.secretConnMember = offer and offer.member or false
+		r.errors = #Polestar.Errors()
+		GetNumSubgroupMembers, UnitIsConnected = origSub, origConn
+		issecretvalue = origSecret
+		emit(r)"#);
+	assert_eq!(out, json!({ "secretCountNil": true, "secretConnMember": "Ana", "errors": 0 }));
+}

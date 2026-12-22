@@ -170,18 +170,18 @@ local function tradeable(id)
 	return TRADEABLE_BIND[bind] == true
 end
 
--- Whether an auctioneer the Codex knows stands within AT_AUCTIONEER yards of
--- the goal's point.
-local function atAuctioneer(goal, X)
+-- Whether an auctioneer is near the goal. Lookup can restrict the search
+-- to the player's faction and include recorded pickups around the building.
+function AB.AtAuctioneer(goal, X, side, radius)
 	if not (goal and goal.map and goal.x and goal.y and X.WithRole) then return false end
 	local Cp = C()
 	local c, wx, wy = Cp.MapToWorld(goal.map, goal.x, goal.y, goal.f)
 	if not c then return false end
-	local reach = AB.AT_AUCTIONEER * AB.AT_AUCTIONEER
+	local reach = (radius or AB.AT_AUCTIONEER) ^ 2
 	for _, id in ipairs(X.WithRole("auctioneer")) do
 		local npc = X.Npc(id)
 		for _, s in ipairs(npc and npc.spawns or {}) do
-			if s.map == goal.map then
+			if s.map == goal.map and (not side or npc.faction == side) then
 				local sc, sx, sy = Cp.MapToWorld(s.map, s.x, s.y, s.f)
 				if sc == c and (sx - wx) ^ 2 + (sy - wy) ^ 2 <= reach then return true end
 			end
@@ -201,14 +201,14 @@ local function sourceless(id, goal)
 		end
 		if not (X.Load and X.Load()) then return false end
 	end
-	if atAuctioneer(goal, X) then return "ah" end
+	if AB.AtAuctioneer(goal, X) then return "ah" end
 	local item = X.Item(id)
 	local sources = item and item.sources or {}
 	for _, s in ipairs(sources) do
 		if s.type == "craft" then return "made" end
 	end
 	-- No source anywhere (a fished item, #6426): listed once a price source has seen it at the
-	-- auction house. MATERIALS_PRICES judges again when a price comes.
+	-- auction house. MATERIALS_PRICES judges again when a price comes (a burst of them once, below).
 	local M = ns.Materials
 	if #sources == 0 and M and M.Price and M.Price(id, 1) then return "listed" end
 	return false
@@ -476,14 +476,28 @@ local function sameHit(a, b) return a == b or a.pending == b.pending and sameLis
 -- else reads as changed. A list this compare counts is a probe, handed out to
 -- no one until a reader asks for it: keep() leaves it out.
 local function unchanged(before, forwardStepOnly)
+	local probed
 	for scope, hit in pairs(before) do
 		if not judged[scope] then
 			if not (forwardStepOnly and not hit.pending and #hit.list == 0) then return false end
 		else
 			local had = cache[scope]
 			local list, pending = AB.List(scope)
-			if not had then cache[scope].probe = true end
+			if not had then
+				cache[scope].probe = true
+				probed = probed or {}
+				probed[#probed + 1] = scope
+			end
 			if not sameHit(hit, { list = list, pending = pending }) then return false end
+		end
+	end
+	-- Every scope in `before` was handed out to a reader and still matches;
+	-- since no AUCTION_BUYS_CHANGED will fire, those readers still hold it, so
+	-- keep the refreshed cache entries live for the next bag recount (#6905).
+	if probed then
+		for i = 1, #probed do
+			local entry = cache[probed[i]]
+			if entry then entry.probe = nil end
 		end
 	end
 	return true
@@ -551,9 +565,30 @@ end
 local function stepChanged() changed(true) end
 local function otherChanged() changed(false) end
 ns.On("STEP_CHANGED", stepChanged)
-for _, msg in ipairs({ "GUIDE_CHANGED", "NAMES_LOADED" }) do ns.On(msg, otherChanged) end
-ns.On("MATERIALS_PRICES", arrived)
+-- A skipped quest is no buy (open() asks Engine.IsQuestSkipped); undoing the skip brings it back.
+for _, msg in ipairs({ "GUIDE_CHANGED", "NAMES_LOADED", "PLAYER_SKIPPED_QUEST", "PLAYER_UNSKIPPED_QUEST" }) do ns.On(msg, otherChanged) end
 for _, msg in ipairs({ "QUESTDB_STARTED", "CODEX_LOADED" }) do ns.On(msg, arrived) end
+-- The judgement reads a price for an item no source is known for, and what a price message changed upstream is
+-- judged again (arrived). Auctionator sends the message thousands of times a session, so a burst of them makes
+-- one judgement: PRICE_QUIET seconds after the last message, and at least every PRICE_MAX seconds while a burst
+-- lasts. Nothing kept (no list read yet) means nothing to judge again.
+local PRICE_QUIET, PRICE_MAX = 0.3, 2
+local priceFirst, priceLast
+local function pricesSettled()
+	local now = GetTime()
+	if now - priceLast < PRICE_QUIET and now - priceFirst < PRICE_MAX then
+		return ns.After(math.min(PRICE_QUIET - (now - priceLast), PRICE_MAX - (now - priceFirst)), pricesSettled)
+	end
+	priceFirst = nil
+	if next(judged) ~= nil or next(cache) ~= nil then arrived() end
+end
+ns.On("MATERIALS_PRICES", function()
+	if next(judged) == nil and next(cache) == nil then return end
+	priceLast = GetTime()
+	if priceFirst then return end
+	priceFirst = priceLast
+	ns.After(PRICE_QUIET, pricesSettled)
+end)
 ns.On("MATERIALS_COUNTS", recount)
 ns.RegisterEvent("BAG_UPDATE_DELAYED", recount)
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED" }) do
@@ -573,4 +608,13 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 end)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "qol" or path == "qol.auctionBuys" then changed() end
+end)
+-- The other characters' materials count toward what is still to get (Materials.Have) only with professions.altMaterials
+-- and alts.enabled on, and only for the characters Alts still knows (Alts.Forget sends MATERIALS_COUNTS): the lists are
+-- counted again, not judged.
+ns.On("SETTING_CHANGED", function(path)
+	if path == nil or path == "" or path == "professions" or path == "professions.altMaterials" or path == "alts"
+		or path == "alts.enabled" then
+		recount()
+	end
 end)
