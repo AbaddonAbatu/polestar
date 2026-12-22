@@ -215,3 +215,94 @@ test('two small shortcuts cannot add up to a line through an earlier crest', () 
 		emit(finish(p))
 	`), 3);
 });
+
+test('a removed spike cannot transfer a smaller hairpin to either neighbour', () => {
+	assert.deepEqual(funnel(`
+		-- Removing the 144 degree turn creates a 127 degree turn at the origin.
+		-- Reverse the walk to exercise the other end of the shortcut.
+		local incoming = {pt(6,8), pt(0,0), pt(12,-2), pt(10,0)}
+		local outgoing = {pt(10,0), pt(12,-2), pt(0,0), pt(6,8)}
+		incoming[1].cls, outgoing[4].cls = 2, 2
+		emit({finish(incoming), finish(outgoing)})
+	`), [4, 4]);
+});
+
+test('same-floor reversals retain the short edge and sight limits even without dry clearance', () => {
+	assert.deepEqual(funnel(`
+		R.FinalDrySight = function() return false end
+		R.SightClear = function() return false end
+		local function reversal(d)
+			return finish({pt(0,0), pt(20,0), pt(20-d,0)})
+		end
+		local visible, far = reversal(12), reversal(13)
+		R.Sight = function() return false end
+		emit({visible, far, reversal(2.9), reversal(3.1)})
+	`), [2, 3, 2, 3]);
+});
+
+test('a wide shortcut cannot skip a walk action or a covered transition', () => {
+	assert.deepEqual(funnel(`
+		local counts = {}
+		for _,key in ipairs({"rideFrom","boarding","covered","detail","chokepoint"}) do
+			local p = {pt(0,0), pt(0,30), pt(8,30), pt(8,0)}
+			p[2][key] = true
+			counts[#counts+1] = finish(p)
+		end
+		for _,cls in ipairs({4,6,7}) do
+			local p = {pt(0,0), pt(0,30), pt(8,30), pt(8,0)}
+			p[3].cls = cls
+			counts[#counts+1] = finish(p)
+		end
+		emit(counts)
+	`), Array(8).fill(4));
+});
+
+test('the clear crossing at the Vilebranch camp still skips the whole detour', () => {
+	const files = tocFiles('Polestar_Nav').map(f => JSON.stringify(f)).join(',');
+	const { emitted } = runAddon({
+		stubs: ['stub_encoding.lua', 'stub_packs.lua'],
+		before: `stub.packs.Polestar_Nav_EK = {${tocFiles('Polestar_Nav_EK').map(f => JSON.stringify(f)).join(',')}}`,
+		script: `
+			local ns = __load("Polestar_Nav", {${files}})
+			local store = ns.Nav3DTileStore
+			local function pt(x,y,z)
+				assert(store.Prefetch(0,x,y))
+				return {map=0,x=x,y=y,z=z}
+			end
+			local p = {
+				pt(-106.665364583,-4245.94384132,120.909052708),
+				pt(-111.352359032,-4267.15954622,119.527818177),
+				pt(-116.635818906,-4291.075155,125.27686785),
+				pt(-122.324642094,-4312.40015646,128.973827926),
+				pt(-128.199260116,-4290.97572077,124.343729562),
+				pt(-134.073878139,-4269.55128508,118.630916107),
+				pt(-141.266801233,-4243.31905727,118.900690857),
+			}
+			local first, last, job = p[1], p[#p], {}
+			local opts = {profile="Alliance", style="balanced", walkLevel=46}
+			ns.Nav3DFunnel.Finalize(store.State(0), p, opts, job)
+			emit({#p, p[1] == first, p[#p] == last, job.yards < 35})
+		`,
+	});
+	assert.deepEqual(emitted, [[2, true, true, true]]);
+});
+
+test('a shortcut may improve an existing sharp neighbour', () => {
+	assert.equal(funnel(`
+		local p = {pt(6,8), pt(0,0), pt(12,2), pt(10,0)}
+		p[1].cls = 2
+		emit(finish(p))
+	`), 3);
+});
+
+test('trimming a blocked hairpin shortens both approaches and keeps the endpoints', () => {
+	assert.deepEqual(funnel(`
+		local left, right = pt(-10,0), pt(-8,5)
+		local p = {left, pt(0,0), right}
+		-- Only the short crossing near the tip has room for a dry walk.
+		R.FinalDrySight = function(_,x,y,z,X) return x > -7 and X > -7 end
+		local job = {}
+		ns.Nav3DFunnel.Finalize(st, p, opts, job)
+		emit({#p, p[1] == left, p[#p] == right, job.yards < 10 + math.sqrt(89)})
+	`), [4, true, true, true]);
+});
