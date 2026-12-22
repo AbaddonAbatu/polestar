@@ -5419,6 +5419,8 @@ L["Boats"] = "船"
 L["Zeppelins"] = "飛艇"
 L["Trams & lifts"] = "地鐵與升降梯"
 L["Sparkle subtlety"] = "閃光柔和度"
+L["Route markers"] = "路線標記"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "顯示跳躍、落差、升降梯和入口。紅色雙箭頭提醒你可能受到墜落傷害。進入室內前，室內路段會變暗。"
 L["Danger lines"] = "危險線條"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "在地圖與小地圖上，將步行會繞開的、穿過敵對陣營城鎮的直線路徑繪製成紅色虛線，並在中央標示叉號；在地圖上還會標示名稱：「危險：南海鎮」。這只是顯示用：路線與箭頭維持不變。需要開啟路線線條。"
 
