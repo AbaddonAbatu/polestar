@@ -211,7 +211,7 @@ return {
 	["Crimson Whelps"] = "深红雏龙",
 	-- {npc:1244} Rethiel the Greenwarden · {quest:98283} Carnage · {area:1038} Dragonmaw Gates
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "从{npc:1244}处向东走，沿北边的山丘绕圈击杀深红雏龙（25至26级）。避开南边和东边的龙喉精英巡逻队、北边的{quest:98283}以及{area:1038}的阿度斯。",
+	["Hunt Crimson Whelps east of {npc:1244}.\nCareful: watch for elite Dragonmaw patrols to the south and east, {quest:98283} to the north and Ados at the {area:1038}."] = "",
 
 	-- Step 36: Dragonmaw Gates: kill these as you meet them
 	-- {area:1038} Dragonmaw Gates
@@ -729,6 +729,7 @@ return {
 	-- ["Before heading north to {area:205}, swing south-west to the {area:836} pass for Dragonmaw Scouts and Grunts (19-21), then hand in to {npc:2086} along the road."] = "向北前往{area:205}前，先绕到西南方的{area:836}山口，击杀龙喉斥候和龙喉步兵（19至21级），再找路边的{npc:2086}交还任务。",
 	-- ["Cast {spell:18960}. With both half pendants in your bags, stand by the {area:2362} on the north-west shore of the lake and use a half to join them, then go to {npc:11802} in {area:2361}. {npc:11802} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart."] = "施放{spell:18960}。背包里带着两半坠饰，站到湖西北岸的{area:2362}旁，使用其中一半将它们合并，再去{area:2361}找{npc:11802}。{npc:11802}在建筑的楼上：从屋内上楼，箭头无法区分楼层。",
 	-- ["East from {npc:1244}: the Crimson Whelps (25-26) nest in the hills north-east of the {area:1036}, and the Highland Razormaws (27-28) hunt the highlands north of them, towards {area:205}. The Perfect Razormaw Eggs lie in the raptors' nests.\nCareful: {quest:98283}, an elite raptor, prowls the hills north of the whelps, and Ados, an elite {npc:270892} guardian, stands at the {area:1038}: give both room. The Dragonmaw east of {npc:270637} are elite too."] = "从{npc:1244}向东走。深红雏龙（25-26级）在{area:1036}东北的山丘上筑巢，高地刺喉龙（27-28级）在雏龙以北、靠{area:205}方向的高地上觅食。完美的刺喉龙蛋就在迅猛龙的巢里。\n注意：精英迅猛龙{quest:98283}在雏龙北面的山丘上游荡，精英{npc:270892}阿度斯守在{area:1038}，都要远远避开。{npc:270637}东面的龙喉兽人也是精英。",
+	-- ["East from {npc:1244}: work the Crimson Whelps (25-26) along this northern hill loop away from the elite Dragonmaw patrols to the south and east, {quest:98283} to the north, and Ados at the {area:1038}."] = "从{npc:1244}处向东走，沿北边的山丘绕圈击杀深红雏龙（25至26级）。避开南边和东边的龙喉精英巡逻队、北边的{quest:98283}以及{area:1038}的阿度斯。",
 	-- ["Flagon of Mead, from {npc:1464}"] = "Flagon of Mead，向{npc:1464}购买",
 	-- ["For the Dragonmaw catapult, on the {zone:1437} loop of 30-40/01-hillsbrad-foothills"] = "用于龙喉投石车，在30-40/01-hillsbrad-foothills的{zone:1437}路线中处理",
 	-- ["From {area:442}'s flight master, a short flight over the water to {area:702}."] = "从{area:442}的飞行管理员处起飞，飞过水面，很快就到{area:702}。",

@@ -68,6 +68,62 @@ fn riverglades_old_rot_chum_hand_in_waits_for_the_harpoon() {
 }
 
 #[test]
+fn alliance_bloodsail_hand_in_shares_the_return_after_zanzil_4934() {
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4934).collect::<Vec<_>>() });
+	let file = "forever/alliance/40-50/05-the-hinterlands.guide";
+	// Exercise the original route as well as the seed that already carries the fix.
+	let seed = r"guide forever/alliance/40-50/05-the-hinterlands
+
+step Booty Bay
+  turnin 604
+  accept 608
+
+step The Bloodsail captains
+  kill 2546 quest 608.3
+
+step Booty Bay
+  turnin 608
+
+step Naga Explorers
+  tip Leave town by the tunnel.
+  collect 4029 quest 617
+
+step Zanzil's village
+  collect 3925 quest 609
+
+step Booty Bay
+  turnin 617
+  turnin 621
+  turnin 609
+";
+	let mut tree = BTreeMap::from([(file.to_string(), seed.to_string())]);
+	let write =
+		|tree: &mut BTreeMap<String, String>| apply(tree, &[file.into()], &HashSet::from([604, 608, 609, 617, 621]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
+	let rows = write(&mut tree);
+	let out = tree[file].clone();
+	let steps: Vec<_> = out.split("\nstep ").collect();
+	let at = |goal: &str| steps.iter().position(|s| s.contains(goal)).unwrap();
+	let home = at("turnin 608");
+	assert_eq!(out.matches("turnin 608").count(), 1);
+	assert_eq!(home, at("turnin 609"));
+	assert_eq!(home, at("turnin 617"));
+	assert_eq!(home, at("turnin 621"));
+	assert_eq!(at("turnin 604"), at("accept 608"));
+	assert!(steps[at("accept 608")].contains("Skip this quest"));
+	assert!(at("kill 2546 quest 608.3") < at("collect 4029 quest 617"));
+	assert!(at("collect 3925 quest 609") < home);
+	assert!(!steps[at("collect 4029 quest 617")].contains("Leave town"));
+	assert!(rows.iter().all(|row| row.state == "applied"), "{rows:?}");
+	write(&mut tree);
+	assert_eq!(tree[file], out);
+	let shipped = include_str!("../../../../forge/seed/guides/forever/alliance/40-50/05-the-hinterlands.guide");
+	tree.insert(file.to_string(), shipped.to_string());
+	write(&mut tree);
+	assert_eq!(tree[file], shipped);
+}
+
+#[test]
 fn scaring_shaky_loops_reach_the_northern_mistvale_spawns_5890() {
 	let file = "forever/horde/40-50/01-stranglethorn-vale.guide";
 	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
@@ -205,6 +261,44 @@ fn northshire_abbey_takes_mcbrides_follow_ups_before_brother_paxton() {
 	assert_eq!(after.lines().count(), before.lines().count(), "lines move, none is added or dropped");
 }
 
+#[test]
+fn stone_circle_is_outside_livs_workshop_for_both_factions() {
+	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 5140).collect::<Vec<_>>() });
+	for (side, faction) in [("horde", "Horde"), ("alliance", "Alliance")] {
+		let file = format!("forever/{side}/50-60/03-winterspring.guide");
+		let seed = std::fs::read_to_string(root.join("forge/seed/guides").join(&file)).unwrap();
+		let mut tree = BTreeMap::from([(file.clone(), seed.clone())]);
+		apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([3444]), Some(faction), Records { places: None, guide_fixes: Some(&records) }, None);
+		let step = tree[&file].split("\nstep ").find(|s| s.contains("collect 10556 quest 3444.1")).unwrap();
+		assert!(step.contains("Marvon's Chest outside") && step.contains("door"), "{faction}: {step}");
+		assert_eq!(without_tips(&tree[&file]), without_tips(&seed));
+	}
+}
+
+#[test]
+fn elwynn_binding_sends_the_warlock_down_to_the_circle_before_using_the_choker() {
+	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 5775).collect::<Vec<_>>() });
+	for (file, expected_steps) in [("forever/alliance/human/01-elwynn-forest.guide", 1), ("forever/alliance/02-westfall.guide", 2)] {
+		let seed = std::fs::read_to_string(root.join("forge/seed/guides").join(file)).unwrap();
+		let mut tree = BTreeMap::from([(file.to_string(), seed.clone())]);
+		apply(&mut tree, &[file.into()], &HashSet::from([1689]), Some("Alliance"), Records { guide_fixes: Some(&records), ..Records::default() }, None);
+		let out = &tree[file];
+		let steps = out.split("\nstep The Binding\n").skip(1);
+		assert_eq!(steps.clone().count(), expected_steps, "{file}");
+		for section in steps {
+			let step = section.split("\nstep ").next().unwrap();
+			let tip = step.lines().find(|line| line.trim_start().starts_with("tip ")).unwrap();
+			assert!(tip.contains("stairs behind Gakin") && tip.contains("left") && tip.contains("summoning circle"), "{file}: {tip}");
+			assert!(!tip.to_ascii_lowercase().contains("use the"), "{file}: tip repeats use row: {tip}");
+		}
+		assert_eq!(without_tips(out), without_tips(&seed));
+	}
+}
+
 // BigEasy (#6517): Supplies and Studies (97663) pointed at the Dustbelcher camp in the east of the Badlands
 // (62.0,70.2), which has the ogres but neither Etched Stone. The quest asks for ogres in the Dustbowl, where
 // both stones stand beside the ogre camp (players' recordings: 30.21,58.25, 31.68,60.9 and 28.85,60.4).
@@ -290,6 +384,67 @@ fn searing_gorge_opening_walk_is_only_for_a_character_without_thorium_point_6475
 	apply(&mut tree, &written, &HashSet::new(), Some("Alliance"), records, None);
 	let gated: Vec<&str> = tree[GUIDE].split("\nstep ").filter(|s| s.lines().any(|l| l.trim() == "when !taxi \"Thorium Point\"")).map(|s| s.lines().next().unwrap()).collect();
 	assert_eq!(gated, ["To Ironforge", "Fly to Thelsamar", "Into Searing Gorge", "Searing Gorge"]);
+}
+
+#[test]
+fn dwarf_shamans_visit_the_spirit_stone_and_gozwins_camp_in_one_trip_4677() {
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4677).collect::<Vec<_>>() });
+	// Exercise the original route as well as the seed that already carries the fix.
+	let seed = r"guide forever/alliance/dwarf-gnome/01-dun-morogh
+
+step Grelin Whitebeard
+  collect 264356 quest 94373.1 only Shaman
+
+step Grund and Gozwin
+  accept 97277
+  collect 277976 quest 97277
+  kill 269075 quest 97277
+  turnin 97277
+
+step Call of Earth
+  only Shaman
+  turnin 94373
+  accept 94374
+  use 6635 @25.0,62.4
+  turnin 94374
+  accept 94375
+  turnin 94375
+
+step The tunnel
+  turnin 282
+";
+	let file = "forever/alliance/dwarf/01-dun-morogh.guide";
+	let gnome_file = "forever/alliance/gnome/01-dun-morogh.guide";
+	let gnome = seed.replace("dwarf-gnome/", "gnome/");
+	let mut tree = BTreeMap::from([(file.to_string(), seed.replace("dwarf-gnome/", "dwarf/")), (gnome_file.to_string(), gnome.clone())]);
+	let write = |tree: &mut BTreeMap<String, String>| {
+		apply(tree, &[file.into(), gnome_file.into()], &HashSet::from([97277, 94373, 94374, 94375]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None)
+	};
+	let rows = write(&mut tree);
+	assert_eq!(tree[gnome_file], gnome);
+	let out = tree[file].clone();
+	let mut rest = out.as_str();
+	for goal in
+		["collect 264356", "accept 97277", "turnin 94373", "accept 94374", "use 6635", "turnin 94374", "accept 94375", "collect 277976", "kill 269075", "turnin 97277", "turnin 94375", "turnin 282"]
+	{
+		rest = rest.split_once(goal).unwrap_or_else(|| panic!("missing or out of order: {goal}")).1;
+	}
+	assert!(rows.iter().all(|r| r.state == "applied"), "{rows:?}");
+	for step in out.split("\nstep ") {
+		if step.contains("turnin 94373") || step.contains("turnin 94375") || step.contains("use 6635") {
+			assert!(step.contains("\n  only Shaman\n"));
+		}
+		if step.contains("accept 97277") || step.contains("collect 277976") {
+			assert!(!step.contains("\n  only Shaman\n"));
+		}
+	}
+	write(&mut tree);
+	assert_eq!(tree[file], out);
+	let shipped = include_str!("../../../../forge/seed/guides/forever/alliance/dwarf-gnome/01-dun-morogh.guide").replace("dwarf-gnome/", "dwarf/");
+	tree.insert(file.to_string(), shipped.to_string());
+	write(&mut tree);
+	assert_eq!(tree[file], shipped);
 }
 
 // jvlar (#6748): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider (4413) by

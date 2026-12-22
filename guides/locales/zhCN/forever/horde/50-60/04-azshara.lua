@@ -108,7 +108,6 @@ return {
 
 	-- Step 20: Dreka'Sur
 	-- {area:1997} Bloodvenom Post · {npc:9464} Overlord Ror · {npc:9620} Dreka'Sur · {area:493} Moonglade · {zone:1452} Winterspring
-	-- was: ["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing through {area:1769} to {area:493} and {zone:1452}."] = "向北经过{area:1997}时，先把{npc:9464}的爪子交给{npc:9620}，再继续穿过{area:1769}，前往{area:493}和{zone:1452}。"
 	["Ride north past {area:1997}: hand {npc:9464}'s tusks to {npc:9620} before continuing to {area:493} and {zone:1452}."] = "向北骑过{area:1997}，把{npc:9464}的獠牙交给{npc:9620}，再继续前往{area:493}和{zone:1452}。",
 	-- {npc:9620} Dreka'Sur · {npc:9464} Overlord Ror
 	["{npc:9620}: {npc:9464}'s tusks"] = "找{npc:9620}交付{npc:9464}的爪子",
@@ -315,16 +314,15 @@ return {
 	-- Step 64: Black Broodlings
 	-- plural, as words: Black Broodlings = {npc:7047} Black Broodling
 	["Black Broodlings"] = "黑色小龙",
-	-- {npc:9459} Cyrus Therepentous · {npc:10267} Tinkee Steamboil · {npc:7040} Black Dragonspawn · {npc:7044} Black Drake
-	-- plural, as words: Black Broodlings = {npc:7047} Black Broodling
-	["Black Broodlings nest along the eastern hills south of {npc:9459}'s cave (89.5,43.9 to 90.6,47.4), clear of Volchan's northern route. Bring each broodling low before capturing its essence with {npc:10267}'s device.\nCareful: a {npc:7040} and a {npc:7044} (elites 50-53) wander the hills: pull the broodlings away from them."] = "黑色小龙在{npc:9459}洞穴以南的东部山丘一带筑巢（89.5,43.9至90.6,47.4），这里远离沃尔查在北边的巡逻路线。先把每只小龙打到残血，再用{npc:10267}的装置收集它的精华。\n小心，山丘间有一只{npc:7040}和一只{npc:7044}（均为50-53级精英）游荡。把小龙引到远离它们的地方打。",
+	-- {npc:7047} Black Broodling · {npc:10267} Tinkee Steamboil · {npc:7040} Black Dragonspawn · {npc:7044} Black Drake
+	["Bring each {npc:7047} low before capturing its essence with {npc:10267}'s device.\nCareful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite {npc:7040} and {npc:7044}."] = "",
 
 	-- Step 65: War Reavers
 	-- plural, as words: War Reavers = {npc:7039} War Reaver
 	["War Reavers"] = "战争掠夺者",
 	-- {area:250} Ruins of Thaurissan · {npc:8978} Thauris Balgarr
 	-- plural, as words: War Reavers = {npc:7039} War Reaver
-	["Ride west to the flats east of the {area:250} (65.9,36.6 to 66.7,36.3): work the War Reavers (53-55) here clear of {npc:8978} to the west."] = "向西前往{area:250}东边的平地（65.9,36.6至66.7,36.3），在这里击杀战争掠夺者（53-55级），避开西边的{npc:8978}。",
+	["Hunt War Reavers on the flats east of the {area:250}.\nCareful: watch for {npc:8978} near the ruins. Give him room when pulling a reaver."] = "",
 
 	-- Step 66: Tablet of the Seven
 	-- {area:250} Ruins of Thaurissan · {quest:4296} Tablet of the Seven
@@ -405,7 +403,7 @@ return {
 	-- plural, as words: Ashmane Boars = {npc:5992} Ashmane Boar
 	["{zone:1419}: Ashmane Boars"] = "{zone:1419}的灰鬃野猪",
 	-- plural, as words: Ashmane Boars = {npc:5992} Ashmane Boar · Blasted Boar Lungs = {item:8392} Blasted Boar Lung · Snickerfang Matriarchs = {npc:272386} Snickerfang Matriarch
-	["Work the Ashmane Boars (48-49) across the north-eastern ridge (58.2,27.3 to 62.9,27.8) for Blasted Boar Lungs, staying well north of the level-60 Snickerfang Matriarchs to the south. Watch for rare spawns Grunter (50) and Spiteflayer (52) along this ridge."] = "沿东北山脊（58.2,27.3至62.9,27.8）猎杀灰鬃野猪（48-49级），收集诅咒之地的野猪肺。尽量靠北走，远离南边的60级弯牙土狼族母。留意山脊上出没的稀有怪格朗特（50级）和斯比弗雷尔（52级）。",
+	["Hunt Ashmane Boars for Blasted Boar Lungs.\nCareful: watch for Grunter, Spiteflayer and the level 60 Snickerfang Matriarchs."] = "",
 
 	-- Step 88: Shadowsworn Cultists: Chains That Bind
 	-- {quest:81917} Chains That Bind
@@ -419,14 +417,14 @@ return {
 	-- plural, as words: Scorpok Stingers = {npc:5988} Scorpok Stinger
 	["{zone:1419}: Scorpok Stingers"] = "{zone:1419}的厚甲毒刺蝎",
 	-- plural, as words: Scorpok Stingers = {npc:5988} Scorpok Stinger · Snickerfang Matriarchs = {npc:272386} Snickerfang Matriarch
-	["Work the Scorpok Stingers (50-51) across the western flats (44.2,19.8 to 48.8,23.8), staying west of the level-60 Snickerfang Matriarchs to the east."] = "在西部平地（44.2,19.8至48.8,23.8）击杀厚甲毒刺蝎（50-51级）。靠西打，避开东边的60级弯牙土狼族母。",
+	["Hunt Scorpok Stingers on the flats.\nCareful: watch for level 60 Snickerfang Matriarchs."] = "",
 
 	-- Step 90: Blasted Lands: Snickerfang Hyenas
 	-- {zone:1419} Blasted Lands
 	-- plural, as words: Snickerfang Hyenas = {npc:5985} Snickerfang Hyena
 	["{zone:1419}: Snickerfang Hyenas"] = "{zone:1419}的弯牙土狼",
 	-- plural, as words: Snickerfang Hyenas = {npc:5985} Snickerfang Hyena · Snickerfang Matriarchs = {npc:272386} Snickerfang Matriarch
-	["Work the Snickerfang Hyenas (49-50) across the central flats west of the road (49.1,36.6 to 51.0,36.5), staying west of the level-60 Snickerfang Matriarchs to the north-east."] = "在中部大路以西的平地（49.1,36.6至51.0,36.5）猎杀弯牙土狼（49-50级）。靠西打，避开东北边的60级弯牙土狼族母。",
+	["Hunt Snickerfang Hyenas on the flats.\nCareful: check for level 60 Snickerfang Matriarchs before pulling."] = "",
 
 	-- Step 92: Bloodmage Lynnore: Chains That Bind hand-in
 	-- {npc:7506} Bloodmage Lynnore · {quest:81917} Chains That Bind
@@ -553,6 +551,7 @@ return {
 	-- ["Back north to {npc:8420} with the rune, then south-west along the road."] = "带着符文向北回到{npc:8420}处，然后沿道路向西南走。",
 	-- ["Back north-west to {npc:8420}."] = "向西北回到{npc:8420}处。",
 	-- ["Back to the Sin'dorei Tome: hand in the seals, then use it to call {npc:8578}.\nCareful: Which crystal is linked to Rimtori is random. Each of the other two summons a hostile infernal instead."] = "回到辛多雷宝典：交上印记，然后用它召唤{npc:8578}。\n小心：哪块水晶与雷姆托里相连是随机的。另外两块各会召唤出一只敌对的地狱火。",
+	-- ["Black Broodlings nest along the eastern hills south of {npc:9459}'s cave (89.5,43.9 to 90.6,47.4), clear of Volchan's northern route. Bring each broodling low before capturing its essence with {npc:10267}'s device.\nCareful: a {npc:7040} and a {npc:7044} (elites 50-53) wander the hills: pull the broodlings away from them."] = "黑色小龙在{npc:9459}洞穴以南的东部山丘一带筑巢（89.5,43.9至90.6,47.4），这里远离沃尔查在北边的巡逻路线。先把每只小龙打到残血，再用{npc:10267}的装置收集它的精华。\n小心，山丘间有一只{npc:7040}和一只{npc:7044}（均为50-53级精英）游荡。把小龙引到远离它们的地方打。",
 	-- ["Both {item:14047} donations are handed in later in the route: start saving {item:14047}."] = "两次{item:14047}捐献都在路线后面交还：开始攒{item:14047}。",
 	-- ["Cleansed Water goes to the {area:2479} in {zone:1448}: keep it for later."] = "净化后的水要送到{zone:1448}的{area:2479}：留到之后。",
 	-- ["Crossroads flight master"] = "十字路口飞行管理员",
@@ -587,6 +586,7 @@ return {
 	-- ["Ride north-east to the goblin's camp on the cliffs above the {area:1227}, just north of the blood elves."] = "向东北骑到{area:1227}上方悬崖上的地精营地，就在血精灵营地北边。",
 	-- ["Ride south to the northern edge of the {area:1221}. The Spitelash Sirens and Myrmidons (50-52) there carry {npc:8420}'s rune; it doesn't drop often, so work your way along the edge until it does."] = "向南骑到{area:1221}的北缘。那里的恶鞭海妖和恶鞭侍从（50-52级）携带{npc:8420}的符文；掉率不高，沿着边缘一路刷到掉落为止。",
 	-- ["Ride west back to {area:1237} to turn in Rimtori's head, then hearth back to {zone:1454} for {npc:4485} and the {object:3202} zeppelin."] = "向西返回{area:1237}，交上雷姆托里的首级，再用炉石返回{zone:1454}找{npc:4485}，然后搭乘前往{object:3202}的飞艇。",
+	-- ["Ride west to the flats east of the {area:250} (65.9,36.6 to 66.7,36.3): work the War Reavers (53-55) here clear of {npc:8978} to the west."] = "向西前往{area:250}东边的平地（65.9,36.6至66.7,36.3），在这里击杀战争掠夺者（53-55级），避开西边的{npc:8978}。",
 	-- ["Rimtori's camp is at the east end of the base camp. Read the {object:151286} there, then kill the Magus."] = "雷姆托里的营地在萨拉斯营地东端。在那里阅读{object:151286}，然后杀死这位大法师。",
 	-- ["Rimtori's camp is at the east end of the base camp. Read the {object:151286} there, then kill the Magus.\nCareful: Which crystal is linked to Rimtori is random. Each of the other two summons a hostile infernal instead."] = "大法师雷姆托里的营地在基地营地东端。阅读那里的{object:151286}，然后击杀魔导师。\n小心：与大法师雷姆托里相连的水晶是随机的。另外两块水晶都会改为召唤一只敌对地狱火。",
 	-- ["Rimtori's camp is at the east end of the base camp. Read the {object:151286} there: on Forever the Sin'dorei Tome beside it then asks for the seals of the camp's three officers."] = "雷姆托里的营地在营地东端。在那里阅读{object:151286}：在无限服，旁边的辛多雷宝典随后会要求营地三名军官的印记。",
@@ -599,6 +599,9 @@ return {
 	-- ["The blood elves camp on the cliffs in the north-east, by the {area:1227}.\nCareful: a {npc:250023}, a level 55-57 elite, stands at the west edge of the camp: work the blood elves from its east side."] = "血精灵在东北的悬崖上扎营，就在{area:1227}旁边。\n小心：一个{npc:250023}（55-57级精英）站在营地西缘：从营地东侧对付血精灵。",
 	-- ["The blood elves camp on the cliffs in the north-east, by the {area:1227}. {npc:8420}'s four pieces of equipment lie in the crates around the camp; the Blood Elf Arcanists carry {npc:247473}'s wand.\nCareful: a {npc:250023}, a level 55-57 elite, stands at the west edge of the camp: work the blood elves from its east side."] = "血精灵在东北的悬崖上扎营，就在{area:1227}旁边。{npc:8420}的四件装备在营地周围的箱子里；血精灵奥术师身上带着{npc:247473}要的魔杖。\n小心：一个{npc:250023}（55-57级精英）站在营地西缘：从营地东侧对付血精灵。",
 	-- ["The zeppelin tower stands just north-east of {zone:1454}'s main gate; take the {zone:1458} zeppelin."] = "飞艇塔就在{zone:1454}正门东北不远；乘坐前往{zone:1458}的飞艇。",
+	-- ["Work the Ashmane Boars (48-49) across the north-eastern ridge (58.2,27.3 to 62.9,27.8) for Blasted Boar Lungs, staying well north of the level-60 Snickerfang Matriarchs to the south. Watch for rare spawns Grunter (50) and Spiteflayer (52) along this ridge."] = "沿东北山脊（58.2,27.3至62.9,27.8）猎杀灰鬃野猪（48-49级），收集诅咒之地的野猪肺。尽量靠北走，远离南边的60级弯牙土狼族母。留意山脊上出没的稀有怪格朗特（50级）和斯比弗雷尔（52级）。",
+	-- ["Work the Scorpok Stingers (50-51) across the western flats (44.2,19.8 to 48.8,23.8), staying west of the level-60 Snickerfang Matriarchs to the east."] = "在西部平地（44.2,19.8至48.8,23.8）击杀厚甲毒刺蝎（50-51级）。靠西打，避开东边的60级弯牙土狼族母。",
+	-- ["Work the Snickerfang Hyenas (49-50) across the central flats west of the road (49.1,36.6 to 51.0,36.5), staying west of the level-60 Snickerfang Matriarchs to the north-east."] = "在中部大路以西的平地（49.1,36.6至51.0,36.5）猎杀弯牙土狼（49-50级）。靠西打，避开东北边的60级弯牙土狼族母。",
 	-- ["Xylem's tower stands on the cliff just north of {area:1237}: {npc:8395}, in {area:1237}, teleports you up for free (talk to him); otherwise the path winds up its north side."] = "塞勒姆的法师塔位于{area:1237}正北的悬崖上：{area:1237}的{npc:8395}可以免费把你传送上去（与他对话）；否则沿北侧的小路盘旋而上。",
 	-- ["Zeppelin to the {zone:1458}"] = "乘飞艇前往{zone:1458}",
 	-- ["Zeppelin to {zone:1458}"] = "乘飞艇前往{zone:1458}",

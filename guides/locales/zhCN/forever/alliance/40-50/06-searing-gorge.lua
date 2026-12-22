@@ -71,16 +71,16 @@ return {
 	-- Step 18: Heavy War Golems: Cauldron rim
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
 	["Heavy War Golems: Cauldron rim"] = "大熔炉边缘的重型作战傀儡",
-	-- {npc:8479} Velarok Windblade · {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart
+	-- {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
-	["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of Dark Iron Sentries and Scald (rare, 49)."] = "沿这四个点绕一圈，在{npc:8479}下方的大熔炉上沿找巡逻的重型作战傀儡，它们也掉落{item:10511}。这些傀儡有49级，一次只引一个，留意同样在边缘巡逻的{npc:8283}（50级稀有）。如果上面有人抢怪，也可以沿大熔炉的斜坡下到底部多打几个，避开黑铁斥候和斯卡尔德（49级稀有）。",
+	["Heavy War Golems patrol the Cauldron rim and floor. They also drop {item:10511}.\nCareful: pull one at a time. Watch for {npc:8283} on the rim and Dark Iron Sentries, {npc:14621} and Scald below."] = "",
 
 	-- Step 19: Magma and Blazing Elementals
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental
 	["Magma and Blazing Elementals"] = "熔岩元素和炽热元素",
 	-- {area:1443} Slag Pit
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental · Infernus Siege Giants = {npc:228722} Infernus Siege Giant
-	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "沿这条路线在大熔炉东边开阔的熔岩地带绕一圈，击杀游荡的熔岩元素和炽热元素，收集烈焰之心。避开{area:1443}的精英怪和巡逻的炼狱攻城巨人。",
+	["Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.\nCareful: watch for patrolling Infernus Siege Giants and the elites at the {area:1443}."] = "",
 
 	-- Step 21: Dark Iron Taskmasters
 	-- plural, as words: Dark Iron Taskmasters = {npc:5846} Dark Iron Taskmaster
@@ -109,7 +109,7 @@ return {
 	-- plural, as words: Searing Lava Spiders = {npc:5858} Searing Lava Spider
 	["Searing Lava Spiders"] = "巨型熔岩蜘蛛",
 	-- plural, as words: Searing Lava Spiders = {npc:5858} Searing Lava Spider
-	["Ride south-west onto the lava plateaus for the Searing Lava Spiders (47-49). Pull them one at a time, staying along this western stretch away from the Anvilrage elites to the east and Smoldar (rare, 50) to the north-east."] = "向西南前往熔岩高地，击杀灼热熔岩蜘蛛（47-49级，指南中也称巨型熔岩蜘蛛）。只在西边这一带打，一次引一只，避开东边的铁怒精英怪和东北边的斯莫达尔（50级稀有）。",
+	["Hunt Searing Lava Spiders on the lava plateaus.\nCareful: pull one at a time and watch for Smoldar and the Anvilrage elites."] = "",
 
 	-- Step 27: Weathered Etching
 	-- {object:441061} Weathered Etching (no name in this language: may be words) · {npc:7506} Bloodmage Lynnore · {area:1438} Nethergarde Keep · {npc:8282} Highlord Mastrogonde · {area:1442} Firewatch Ridge
@@ -195,7 +195,6 @@ return {
 	-- {area:1438} Nethergarde Keep
 	["Fly to {area:1438}"] = "飞往{area:1438}",
 	-- {zone:1455} Ironforge · {area:1438} Nethergarde Keep · {zone:1419} Blasted Lands · {zone:1435} Swamp of Sorrows
-	-- was: ["Fly down to {area:1438} for the {zone:1419} hand-ins and {zone:1435} on your way to Kalimdor."] = "向南飞往{area:1438}，交掉{zone:1419}的任务，再经{zone:1435}前往卡利姆多。"
 	["Fly straight down from {zone:1455} to {area:1438} for the {zone:1419} hand-ins and {zone:1435} on your way to Kalimdor."] = "前往卡利姆多途中，从{zone:1455}直接向南飞到{area:1438}，交还{zone:1419}的任务，再去{zone:1435}。",
 	-- {zone:1455} Ironforge
 	["{zone:1455} flight master"] = "{zone:1455}飞行管理员",
@@ -245,6 +244,7 @@ return {
 	-- ["Heavy War Golems patrol the floor of the Cauldron below Kalaran; Magma Elementals drift among them. Golems and elementals drop the oil, elementals the hearts.\nTaskmasters and Slavers drive the slaves all over the Cauldron, and any of them can carry a {item:10551}. The Steamsmiths work at the furnaces in the middle (the {item:18959}), the Lookouts stand on the southern ridges (the Spyglass). Any {object:147516} may drop the {item:11818}: keep it.\nCareful: Dark Iron Slavers (level 45-46) call for help from allies within 15 yd when pulled, cast Net from up to 15 yd, and use Rend in melee."] = "重型作战傀儡在卡拉然·温布雷下方的大熔炉底部巡逻，熔岩元素也在其中游荡。傀儡和元素都会掉落油，元素还会掉落心脏。\n工头和奴隶贩子在大熔炉各处驱赶奴隶，都有几率携带{item:10551}。铸造师在中央熔炉处工作，掉落{item:18959}；斥候位于南侧山脊，掉落望远镜。任意{object:147516}均有几率掉落{item:11818}，请保留。\n注意：45–46 级的黑铁奴隶贩子被拉到时，会召唤 15 码内盟友支援，最远可在 15 码处投网，并在近战使用撕裂。",
 	-- ["Heavy War Golems patrol the floor of the Cauldron below Velarok; Magma Elementals drift among them. Golems and elementals drop the oil, elementals the hearts."] = "重型作战傀儡在Velarok下方的大熔炉底部巡逻，熔岩元素也在其中游荡。傀儡和元素都会掉落油，只有元素掉落心脏。",
 	-- ["Heavy War Golems patrol the floor of the Cauldron below {npc:8479}; Magma Elementals drift among them. Golems and elementals drop the oil, elementals the hearts."] = "重型作战傀儡在{npc:8479}下方的大熔炉底部巡逻，熔岩元素也在其中游荡。傀儡和元素都会掉落油，只有元素掉落心脏。",
+	-- ["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of Dark Iron Sentries and Scald (rare, 49)."] = "沿这四个点绕一圈，在{npc:8479}下方的大熔炉上沿找巡逻的重型作战傀儡，它们也掉落{item:10511}。这些傀儡有49级，一次只引一个，留意同样在边缘巡逻的{npc:8283}（50级稀有）。如果上面有人抢怪，也可以沿大熔炉的斜坡下到底部多打几个，避开黑铁斥候和斯卡尔德（49级稀有）。",
 	-- ["If you skipped The {item:3985} or Facing Negolash, grind here to level 48.27 to stay on the route's plan."] = "如果跳过了{item:3985}或《挑战奈古拉什》，在这里刷怪补到48.27级，以跟上路线进度。",
 	-- ["If you skipped {quest:3452}, grind here to level 48.98 to stay on the route's plan."] = "如果跳过了{quest:3452}，在这里刷怪补到48.98级，以跟上路线进度。",
 	-- ["If you skipped {quest:7701}, grind here to level 48.66 to stay on the route's plan."] = "如果跳过了{quest:7701}，在这里刷怪补到48.66级，以跟上路线进度。",
@@ -254,8 +254,10 @@ return {
 	-- ["Level 48.66"] = "等级 48.66",
 	-- ["Level 48.98"] = "等级 48.98",
 	-- ["Listen to Velarok's story once more."] = "再听一次Velarok讲述他的故事。",
+	-- ["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "沿这条路线在大熔炉东边开阔的熔岩地带绕一圈，击杀游荡的熔岩元素和炽热元素，收集烈焰之心。避开{area:1443}的精英怪和巡逻的炼狱攻城巨人。",
 	-- ["Ride east across the Cauldron to the {area:247} in the south-east. The prisoner in the wooden outhouse wants 15 {item:4306} and eight dead Dark Iron Geologists from the dig site around it. The outhouse also opens with the key, if you found one."] = "向东骑过大熔炉到东南方的{area:247}。木头厕所里的囚犯想要15块{item:4306}，并要你杀死周围挖掘场的八名{npc:5839}。如果你找到了钥匙，也能用它打开厕所。",
 	-- ["Ride north-west across the Cauldron to {area:1446}, the scaffolded camp on the north-west rim."] = "向西北骑行穿过大熔炉，到达{area:1446}，即西北边缘搭着脚手架的营地。",
+	-- ["Ride south-west onto the lava plateaus for the Searing Lava Spiders (47-49). Pull them one at a time, staying along this western stretch away from the Anvilrage elites to the east and Smoldar (rare, 50) to the north-east."] = "向西南前往熔岩高地，击杀灼热熔岩蜘蛛（47-49级，指南中也称巨型熔岩蜘蛛）。只在西边这一带打，一次引一只，避开东边的铁怒精英怪和东北边的斯莫达尔（50级稀有）。",
 	-- ["Still under level 48.66 after the {area:1443} (a solo player usually is; a group's Culling the Competition or {quest:7701} covers it)? Top up on the Incendosaurs (47) in the {area:1443}'s lava pools, pulled to the edge.\nCareful: {npc:14621} (50, elite) and his elite guards hold the {area:1443}'s depths: keep to the pools near the entrance and don't follow the tunnels in."] = "走完{area:1443}还没到48.66级？单人通常还差一点，组队完成「工作机会：肃清竞争对手」或{quest:7701}就能补足。在{area:1443}的熔岩池边把47级的熏火龙拉到岸上打，补足经验。\n小心{npc:14621}（50级精英）和他的精英守卫，他们守在{area:1443}深处。留在入口附近的熔岩池，别沿隧道往里走。",
 	-- ["Still under level 48.98 (a solo player usually is; a group's {quest:3452} covers it)? Top up on the Searing Lava Spiders (47-48) of the western plateaus, away from the {object:147516} camps.\nCareful: Magma Elementals (46-48) drift among the spiders: pull one at a time. Keep south of the Twilight camp at {area:1442}, whose cultists are elites."] = "还没到48.98级？单人通常还差一点，组队完成{quest:3452}就能补足。去西部高地打巨型熔岩蜘蛛（47-48级）补经验，避开{object:147516}营地。\n小心46-48级的熔岩元素，它们在蜘蛛之间游荡，一次只拉一只。待在{area:1442}的暮光营地以南，营地里的教徒都是精英。",
 	-- ["Take the bounty from the board only if you want to hunt the linked dwarf packs with a group."] = "打算组队对付这些会一起引到的矮人时，才从告示牌接下这项悬赏。",
