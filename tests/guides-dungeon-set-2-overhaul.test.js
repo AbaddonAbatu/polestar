@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { OFFICIAL_DIR } = require('../tools/lib/dsl/project');
+const { needs } = require('./helpers/data');
 const { skip, refData, goals, engineRun } = require('./helpers/guides-reported');
 
 // Alliance and Horde exchanges, then one dropper per slot in quest objective order.
@@ -27,10 +28,35 @@ const spire = [1428, 32.9, 25.3, 286];
 const depths = [1427, 26.8, 72.6, 167];
 const visible = (s) => s.goals.filter((g) => g.t === 'note').map((g) => g.text).join(' ');
 
+// As in guides-caves, only the release build has the profession trainer data.
+const release = !needs('professions.json');
+
+// The public build lacks some class exchanges. Read their objective order and
+// the title needed by the turn-in from the committed database. Keep every
+// existing row and always exercise the complete release data as supplied.
+function exchangeData() {
+	const data = refData();
+	if (release) return data;
+	const exchanges = Object.values(sources).flatMap(([alliance, horde]) => [...alliance, ...horde]);
+	const missing = new Set(exchanges.filter((q) => !data.quests[q]));
+	if (!missing.size) return data;
+	const read = (table) => fs.readFileSync(path.join(__dirname, '../forever-db/data', table + '.jsonl'), 'utf8')
+		.trim().split('\n').map((line) => JSON.parse(line));
+	const quests = { ...data.quests };
+	for (const { id, title } of read('quest')) {
+		if (missing.has(id)) quests[id] = { id, title, objectives: [] };
+	}
+	for (const { quest, n, kind, target, count } of read('quest_objective')) {
+		if (missing.has(quest)) quests[quest].objectives[n - 1] = { type: kind, id: target, count };
+	}
+	return Object.assign(Object.create(data), { quests });
+}
+const data = !skip && exchangeData();
+
 for (const [cls, [alliance, horde, droppers]] of Object.entries(sources)) {
 	test(`#7019 ${cls}: eight independent runs per faction, with the source on the active goal`, { skip }, () => {
 		const rows = goals(guide(cls));
-		const { quests, items, npcs } = refData();
+		const { quests, items, npcs } = data;
 		assert.ok(!rows.some(({ goal: g }) => g.t === 'enter' && !g.optional));
 		for (const [side, exchanges] of [['Alliance', alliance], ['Horde', horde]]) {
 			let slot = 0;
@@ -132,7 +158,13 @@ for (const [cls, [alliance, horde, droppers]] of Object.entries(sources)) {
 		assert.match(find('turnin', 8995).goal.text, /amulet.*corpse.*Spirit of Lord Valthalak/);
 		const bracers = find('collect', 8994);
 		assert.ok(find('accept', 8994).s < bracers.s && bracers.s < find('turnin', 8994).s);
-		assert.deepEqual([bracers.goal.item, bracers.goal.count, bracers.goal.fromId], [22138, 40, 9043]);
+		// The public drop table lacks the Grunt, so the nearest source
+		// is a Sentry. Release data must always point to the Grunt.
+		const drops = data.items[22138].drops.npc;
+		const source = release || Object.hasOwn(drops, 9043) ? 9043 : 9044;
+		assert.ok(Object.hasOwn(drops, source));
+		assert.deepEqual([bracers.goal.item, bracers.goal.count, bracers.goal.fromId], [22138, 40, source]);
+		assert.match(bracers.goal.text, /Scarshield Grunts outside the Blackrock Spire portal/);
 		for (const [q, item, count] of [[8950, 14344, 8], [8994, 13512, 1]]) {
 			const prep = rows.find(({ goal: g }) => g.t === 'auction' && g.item === item);
 			assert.equal(prep.goal.count, count);
@@ -152,7 +184,7 @@ function play(q, select, before, answer = 'do') {
 	const text = [header, ...steps.filter(select), 'step End\n  task "End"'].join('\n');
 	const race = q === 84194 ? 'Orc' : 'Gnome';
 	return engineRun(file, { race, raceName: race, faction: race === 'Orc' ? 'Horde' : 'Alliance', cls: 'WARRIOR', className: 'Warrior', level: 60 }, {
-		text, before,
+		text, before, data,
 		after: `Polestar.Set("ui.showNotes", false); Polestar.Set("behavior.groupQuests", "${answer}"); E.AnswerGroup(9015, "${answer}")`,
 		script: `local v = E.GetStepView(E.GetStepIndex())
 			emit({ title = v.title, goal = v.goals[v.current], point = E.GetWaypoint() })`,
