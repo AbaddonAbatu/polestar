@@ -23212,7 +23212,7 @@ end
 
 -- Items the open guides still need in the bags, so they are kept, never
 -- sold (QoL/Vendor.lua, QoL/Keep.lua): from the live step on, a `use` goal's
--- item, a `collect`'s, a `buy`'s or `auction`'s, a `craft`'s reagents and the item an
+-- item, a positive `when has`, a `collect`, `buy` or `auction`, craft reagents and the item an
 -- `accept` starts from; and before it, a quest `collect` whose quest is in
 -- the log and handed in at a later step (the turn-in takes the items). Only
 -- steps and goals for this character, none the player skipped.
@@ -23273,6 +23273,9 @@ function Own.keptOf()
 	local handIn, early, earlyQuest = {}, {}, {}
 	for s, step in ipairs(guide.steps) do
 		if not (sk and sk[s]) then
+			-- Keep the first flask even before the player has all five or has
+			-- handed in the earlier quest. Other goals still need stepApplies.
+			local gated = step.when and s >= live and Own.ahead.conditions(guide, step, keep, s, wanted)
 			local applies -- stepApplies(step), asked once, at its first goal that counts
 			for g, goal in ipairs(step.goals) do
 				local t, q = goal.t, goal.quest
@@ -23285,7 +23288,7 @@ function Own.keptOf()
 					counts = type(goal.reagents) == "table"
 				else
 					counts = (t == "use" or t == "collect" or t == "buy" or t == "auction" or (t == "accept" and goal.item))
-						and type(goal.item) == "number"
+						and type(goal.item) == "number" and not (gated and Own.ahead.has(step, goal.item))
 				end
 				if counts then
 					if applies == nil then applies = stepApplies(step) and true or false end
@@ -23332,8 +23335,53 @@ function Own.ahead.ids()
 	return ids
 end
 
--- { [itemID] = { guideId, ... } } for the guides ahead (Own.ahead.ids): the
--- items their steps use, by the same goals as Engine.KeptItems (`use`,
+function Own.ahead.has(step, item)
+	for _, p in ipairs(step.when) do
+		if p.k == "has" and not p.neg and (not item or p.item == item) then return p end
+	end
+end
+
+-- The first quest for this character owns the condition. Travel and other
+-- goals on the same step cannot keep an excluded quest's items.
+function Own.ahead.owner(step)
+	local fallback, hasQuest
+	for i, goal in ipairs(step.goals) do
+		if goal.quest then hasQuest = true end
+		if Guides.Matches(goal.only, player) then
+			if goal.quest then return goal, i end
+			fallback = i
+		end
+	end
+	if not hasQuest and fallback then return step.goals[fallback], fallback end
+end
+
+function Own.ahead.needed(q, conditions)
+	if q and (questDone(q) or Own.questSkipped(q)) then return false end
+	for _, p in ipairs(conditions) do
+		if p.neg and (p.k == "turnedin" or p.k == "knows") and not Own.predicateHolds(p) then return false end
+	end
+	return true
+end
+
+-- A condition and a goal can name the same item (an item that starts
+-- a quest). Handle it here once, even when the quest is already done.
+-- Only an open tab has the context for wanted. For guides ahead, check
+-- hand-ins at tooltip time so a cached entry can drop out immediately.
+function Own.ahead.conditions(g, step, add, s, wanted)
+	if not Own.ahead.has(step) then return false end
+	if not Guides.GuideMatches(g, player) then return true end
+	if s and (Own.gone(step) or not Guides.Matches(step.only, player) or Own.dungeonHidden(step)) then return true end
+	local goal, i = Own.ahead.owner(step)
+	if not goal or (wanted and not wanted(s, i, goal)) then return true end
+	if s and not Own.ahead.needed(goal.quest, step.when) then return true end
+	for _, p in ipairs(step.when) do
+		if p.k == "has" and not p.neg then add(p.item, s, goal, p.n, step.when) end
+	end
+	return true
+end
+
+-- For each item, the guides ahead (Own.ahead.ids) that use it, in order:
+-- item conditions and the same goals as Engine.KeptItems (`use`,
 -- `collect`, `buy`, `auction`, an `accept`'s item, a `craft`'s reagents).
 -- The filter for a guide that is not loaded is the raw one: a step that is a
 -- step of its own for this character (Engine.StepHiddenFor, so not another
@@ -23345,7 +23393,8 @@ end
 -- would hide still counts here: the line says "used in", not "needed now".
 -- Rebuilt when the active guide or the chain after it changes, not per
 -- hover. Steps are decoded to scan and released again (a guide no tab shows);
--- the index holds ids only.
+-- keep only the predicates and quest details for an item condition
+-- so a hand-in can hide it without decoding the guide again.
 function Own.ahead.build()
 	local ids = Own.ahead.ids()
 	local key = (guide and guide.id or "") .. ">" .. table.concat(ids, ">")
@@ -23359,18 +23408,24 @@ function Own.ahead.build()
 		local g = Guides.Get(id)
 		local steps = g and g.steps
 		if type(steps) == "table" then
-			local function add(item)
+			local function add(item, _, gate, count, conditions)
 				if type(item) ~= "number" then return end
 				local list = index[item]
-				if not list then index[item] = { id } elseif list[#list] ~= id then list[#list + 1] = id end
+				if not list then list = {} index[item] = list end
+				if gate then
+					list[#list + 1] = { id = id, quest = gate.quest, title = gate.quest and gate.title, count = count, when = conditions }
+				elseif list[#list] ~= id then
+					list[#list + 1] = id
+				end
 			end
 			for _, step in ipairs(steps) do
 				if not Engine.StepHiddenFor(step) and not Own.dungeonHidden(step) then
+					local gated = step.when and Own.ahead.conditions(g, step, add)
 					for _, goal in ipairs(step.goals) do
 						local t = goal.t
 						if Guides.Matches(goal.only, player) then
 							if t == "use" or t == "collect" or t == "buy" or t == "auction" or (t == "accept" and goal.item) then
-								add(goal.item)
+								if not gated or not Own.ahead.has(step, goal.item) then add(goal.item) end
 							elseif t == "craft" and type(goal.reagents) == "table" then
 								for _, r in ipairs(goal.reagents) do add(r.item) end
 							end
@@ -23388,20 +23443,37 @@ end
 -- route order: the open tabs that still need the item, the active one first
 -- (Own.keptTabs; step: that step's index in the guide, as the Engine
 -- counts it), then the guides ahead (step nil: not looked up for a guide
--- that is not loaded). -> { { guide = g, step = s | nil }, ... } | nil
+-- that is not loaded). A positive item condition adds its count and quest title.
+-- -> { { guide = g, step = s | nil, count = n | nil, title = t | nil }, ... } | nil
 function Engine.ItemGuides(itemID)
 	if type(itemID) ~= "number" then return nil end
 	local out, listed = {}, {}
 	for _, e in ipairs(Own.keptTabs()) do
 		local s = e.items[itemID]
 		if s then
-			out[#out + 1] = { guide = e.guide, step = s }
+			local step = e.guide.steps[s]
+			local p = step.when and Own.ahead.has(step, itemID)
+			local row = { guide = e.guide, step = s }
+			if p then
+				local gate = Own.ahead.owner(step)
+				row.count, row.title = p.n, gate and questTitle(gate)
+			end
+			out[#out + 1] = row
 			listed[e.guide.id] = true
 		end
 	end
-	for _, id in ipairs(Own.ahead.build()[itemID] or NONE) do
-		local g = not listed[id] and Guides.Get(id)
-		if g then out[#out + 1] = { guide = g } end
+	for _, entry in ipairs(Own.ahead.build()[itemID] or NONE) do
+		local gate = type(entry) == "table" and entry
+		local id = gate and gate.id or entry
+		if not listed[id] and (not gate or (not tabIndexOf(id) and Own.ahead.needed(gate.quest, gate.when))) then
+			local g = Guides.Get(id)
+			if g then
+				local row = { guide = g }
+				if gate then row.count, row.title = gate.count, questTitle(gate) end
+				out[#out + 1] = row
+				listed[id] = true
+			end
+		end
 	end
 	return out[1] and out or nil
 end
