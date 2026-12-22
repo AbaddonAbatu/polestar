@@ -12,6 +12,10 @@ return {
 	["Your new spells"] = "Yeni büyülerin",
 	-- {item:4371} Bronze Tube · {quest:174} Look to the Stars · {area:42} Darkshire
 	["{item:4371}: the Auction House, for {quest:174} in {area:42}"] = "{item:4371}: {area:42}'daki {quest:174} görevi için Auction House'tan",
+	-- {npc:1440} Milton Sheaf · {object:2117} Stormwind Keep
+	["{npc:1440}, {object:2117}'s Royal Library"] = "",
+	-- {npc:1440} Milton Sheaf · {quest:344} Brother Paxton · {area:24} Northshire Abbey
+	["{npc:1440}: for {quest:344} in {area:24} on your way east"] = "",
 
 	-- Step 2: Woo Ping
 	-- {npc:11867} Woo Ping · {object:2096} Trade District
@@ -33,12 +37,17 @@ return {
 	-- {item:15882} Half Pendant of Aquatic Endurance · {object:177790} Strange Lockbox
 	["{item:15882}: the {object:177790}"] = "{item:15882}: {object:177790}",
 
-	-- Step 6: Elwynn Forest
-	-- {area:91} Tower of Azora
-	["The {area:91}"] = "{area:91}",
+	-- Step 6: Brother Paxton
+	-- {area:24} Northshire Abbey · {npc:1440} Milton Sheaf · {quest:344} Brother Paxton · {area:91} Tower of Azora
+	["Quick stop north in {area:24} to hand {npc:1440}'s message to {quest:344} before heading east to the {area:91} and Redridge."] = "",
+	-- {quest:344} Brother Paxton · {area:24} Northshire Abbey
+	["{quest:344}, inside {area:24}"] = "",
+	-- {quest:345} Ink Supplies · {npc:341} Foreman Oslow · {area:69} Lakeshire
+	["{quest:345}: for {npc:341} in {area:69}"] = "",
 
 	-- Step 7: Theocritus
-	["On the top floor"] = "En üst katta",
+	-- {area:91} Tower of Azora
+	["On the top floor of the {area:91}"] = "",
 
 	-- Step 8: Henze Faulk
 	-- {area:91} Tower of Azora · {area:86} Stone Cairn Lake · {npc:6172} Henze Faulk · {item:6866} Symbol of Life · {item:6846} Defias Script
@@ -133,24 +142,17 @@ return {
 	["{item:2251}: keep the ones these spiders drop, for {npc:272} in {area:42}"] = "{item:2251}: bu örümceklerin düşürdüklerini {area:42}'daki {npc:272} için sakla",
 
 	-- Step 21: Abercrombie
-	-- {area:492} Raven Hill Cemetery
-	["The hermit's shack stands in the woods north-east of the {area:492}."] = "Münzevinin kulübesi {area:492} mezarlığının kuzeydoğusundaki ormanda durur.",
+	-- {area:492} Raven Hill Cemetery · {zone:1431} Duskwood
+	["The hermit's shack stands in the woods north-east of the {area:492}. Leave the cemetery's ghouls and skeletons for the next {zone:1431} guide."] = "",
 
-	-- Step 22: Raven Hill Cemetery: kill these as you meet them
-	-- {area:492} Raven Hill Cemetery
-	["{area:492}: kill these as you meet them"] = "{area:492}: bunları karşılaştıkça öldür",
-	-- {npc:522} Mor'Ladim
-	-- plural, as words: Skeletal Horrors = {npc:202} Skeletal Horror · Skeletal Fiends = {npc:531} Skeletal Fiend · Flesh Eaters = {npc:3} Flesh Eater · Bone Chewers = {npc:210} Bone Chewer · Plague Spreaders = {npc:604} Plague Spreader · Fetid Corpses = {npc:1270} Fetid Corpse
-	["The cemetery lies north of the village. Skeletal Horrors and Skeletal Fiends (23-25) walk its southern half and carry the fingers; for the fangs, Flesh Eaters (24-25) drop the most, so leave the Bone Chewers, Plague Spreaders and Fetid Corpses (26-30) further in alone. {npc:522}, an elite, wanders the graves: keep away from him.\nCareful: Eliza, a level 31 elite, rises from her grave at the cemetery's north end: keep away from it."] = "Mezarlık köyün kuzeyinde. Skeletal Horror ve Skeletal Fiend'ler (23-25) güney yarısında dolaşır ve parmakları taşır; dişler için en çok Flesh Eater'lar (24-25) düşürür, bu yüzden daha içerideki Bone Chewer, Plague Spreader ve Fetid Corpse'lara (26-30) bulaşma. Elit {npc:522} mezarların arasında dolaşır: ondan uzak dur.\nDikkat: 31. seviye elit Eliza, mezarlığın kuzey ucundaki mezarından kalkar: oradan uzak dur.",
-
-	-- Step 23: Watcher Dodds
+	-- Step 22: Watcher Dodds
 	-- {area:245} Yorgen Farmstead
 	["Head back east along the road to the {area:245}."] = "Yol boyunca doğuya, {area:245} çiftliğine geri dön.",
 
-	-- Step 24: Yorgen Farmstead
+	-- Step 23: Yorgen Farmstead
 	["The mound of loose dirt lies south of the farmhouse, by the old stump."] = "Gevşek toprak yığını çiftlik evinin güneyinde, eski kütüğün yanında.",
 
-	-- Step 25: Darkshire
+	-- Step 24: Darkshire
 	-- {npc:268} Sirra Von'Indi
 	["{npc:268}, inside"] = "{npc:268}, içeride",
 	-- {npc:272} Chef Grual
@@ -162,25 +164,23 @@ return {
 	["{npc:272}: the six legs from the {area:1097}"] = "{npc:272}: {area:1097}'ten gelen altı bacak",
 	-- {npc:288} Jitters · {quest:163} Raven Hill · {zone:1431} Duskwood
 	["For {npc:288}, at {quest:163} on the next {zone:1431} loop"] = "Bir sonraki {zone:1431} turunda {quest:163} köyündeki {npc:288} için",
-	-- {npc:663} Calor
-	["{npc:663}, by the town hall"] = "{npc:663}, belediye binasının yanında",
 
-	-- Step 27: Redridge Mountains
+	-- Step 26: Redridge Mountains
 	-- {area:42} Darkshire · {area:1002} Three Corners
 	["Back north along the road from {area:42} to {area:1002}."] = "{area:42}'dan yol boyunca kuzeye, {area:1002} kavşağına dön.",
 
-	-- Step 28: Lakeridge Highway
+	-- Step 27: Lakeridge Highway
 	-- {area:68} Lake Everstill · {npc:903} Guard Howe
 	["Follow the road along the south shore of {area:68} to the gryphon master. {npc:903} stands by the road next to her."] = "{area:68} gölünün güney kıyısı boyunca yolu izleyerek grifon ustasına git. {npc:903} onun yanında, yol kenarında durur.",
 
-	-- Step 29: Lake Everstill's murlocs: kill these as you meet them
+	-- Step 28: Lake Everstill's murlocs: kill these as you meet them
 	-- {area:68} Lake Everstill
 	["{area:68}'s murlocs: kill these as you meet them"] = "{area:68} murloc'ları: bunları karşılaştıkça öldür",
 	-- {area:68} Lake Everstill
 	-- plural, as words: Murloc Flesheaters = {npc:422} Murloc Flesheater
 	["Murloc Flesheaters and Tidecallers line the south shore of {area:68}, just east of the gryphons and the bridge. Any of them can carry a fin."] = "Murloc Flesheater ve Tidecaller'lar {area:68} gölünün güney kıyısında, grifonların ve köprünün hemen doğusunda dizilir. Herhangi birinde bir yüzgeç olabilir.",
 
-	-- Step 30: Lakeshire
+	-- Step 29: Lakeshire
 	-- {npc:381} Dockmaster Baren · {npc:900} Bailiff Conacher · {npc:342} Martie Jainrose · {npc:382} Marshal Marris · {npc:341} Foreman Oslow · {quest:98386} Alther's Mill
 	["Cross the long bridge north into town: {npc:381} on the docks, {npc:900} in the town hall, {npc:342} in her garden at the west end. {npc:382} and {npc:341} stand at the north end of the bridge: the Blackrock camps' quests and {quest:98386} are worked on this visit's loop east of the lake."] = "Uzun köprüden kuzeye, kasabaya geç: rıhtımda {npc:381}, belediye binasında {npc:900}, batı ucundaki bahçesinde {npc:342}. {npc:382} ve {npc:341} köprünün kuzey ucunda durur: Blackrock kampı görevleri ve {quest:98386} görevi bu ziyarette gölün doğusundaki turda yapılır.",
 	-- {npc:415} Verner Osgood
@@ -189,17 +189,23 @@ return {
 	["{npc:382}, at the north end of the bridge"] = "{npc:382}, köprünün kuzey ucunda",
 	-- {npc:341} Foreman Oslow
 	["{npc:341}, beside him"] = "{npc:341}, onun yanında",
+	-- {npc:341} Foreman Oslow · {quest:347} Rethban Ore · {area:98} Rethban Caverns
+	["{npc:341}: {quest:347}, in {area:98} north-west of town"] = "",
 	-- {npc:900} Bailiff Conacher
 	["{npc:900}, in the town hall"] = "{npc:900}, belediye binasında",
 	["The Wanted poster by the inn"] = "Hanın yanındaki Wanted afişi",
 
-	-- Step 31: Bellygrub
+	-- Step 30: Bellygrub
 	-- {npc:345} Bellygrub · {area:69} Lakeshire · {npc:342} Martie Jainrose
 	["{npc:345} (level 24) roots around the pen just west of {area:69}, beside {npc:342}'s garden. Pull him away from the other boars and fight at full health."] = "{npc:345} (24. seviye), {area:69}'ın hemen batısında, {npc:342}'un bahçesinin yanındaki ağılda eşelenir. Onu diğer domuzlardan uzağa çek ve canın tamken dövüş.",
 
-	-- Step 32: Martie Jainrose
+	-- Step 31: Martie Jainrose
 	-- {npc:342} Martie Jainrose
 	["{npc:342}'s garden is at the west end of town."] = "{npc:342}'un bahçesi kasabanın batı ucunda.",
+
+	-- Step 32: Rethban Caverns
+	-- {npc:342} Martie Jainrose · {area:98} Rethban Caverns · {quest:347} Rethban Ore
+	["Follow the road north-west from {npc:342}'s garden into {area:98}: the Redridge gnolls (20-21) inside drop {quest:347}."] = "",
 
 	-- Step 33: Lakeshire
 	-- {npc:342} Martie Jainrose
@@ -236,7 +242,7 @@ return {
 
 	-- Step 39: Looking Further
 	-- {area:2099} Stonewatch Keep
-	["West to the intact watch tower beside {area:2099}: climb it and leave the Glyph in the empty jar at the top."] = "Batıya, {area:2099} kalesinin yanındaki sağlam gözetleme kulesine git: tırman ve tepedeki boş kavanoza Glyph'i bırak.",
+	["West to the intact watch tower beside {area:2099} to leave the Glyph in the empty jar at the top. Careful: level 24-27 Blackrock elites guard the keep and the tower stairs — bring a friend or slip past carefully."] = "",
 
 	-- Step 40: Stonewatch Keep
 	-- {npc:334} Gath'Ilzogg
@@ -276,4 +282,13 @@ return {
 	["{npc:903}, by the gryphons south of the bridge"] = "{npc:903}, köprünün güneyindeki grifonların yanında",
 	-- {area:42} Darkshire · {zone:1431} Duskwood
 	["Next: the gryphon to {area:42} for {zone:1431}'s second loop (the {zone:1431} guide)."] = "Sıradaki: {zone:1431}'un ikinci turu için grifonla {area:42}'a ({zone:1431} rehberi).",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["On the top floor"] = "En üst katta",
+	-- ["The cemetery lies north of the village. Skeletal Horrors and Skeletal Fiends (23-25) walk its southern half and carry the fingers; for the fangs, Flesh Eaters (24-25) drop the most, so leave the Bone Chewers, Plague Spreaders and Fetid Corpses (26-30) further in alone. {npc:522}, an elite, wanders the graves: keep away from him.\nCareful: Eliza, a level 31 elite, rises from her grave at the cemetery's north end: keep away from it."] = "Mezarlık köyün kuzeyinde. Skeletal Horror ve Skeletal Fiend'ler (23-25) güney yarısında dolaşır ve parmakları taşır; dişler için en çok Flesh Eater'lar (24-25) düşürür, bu yüzden daha içerideki Bone Chewer, Plague Spreader ve Fetid Corpse'lara (26-30) bulaşma. Elit {npc:522} mezarların arasında dolaşır: ondan uzak dur.\nDikkat: 31. seviye elit Eliza, mezarlığın kuzey ucundaki mezarından kalkar: oradan uzak dur.",
+	-- ["The hermit's shack stands in the woods north-east of the {area:492}."] = "Münzevinin kulübesi {area:492} mezarlığının kuzeydoğusundaki ormanda durur.",
+	-- ["The {area:91}"] = "{area:91}",
+	-- ["West to the intact watch tower beside {area:2099}: climb it and leave the Glyph in the empty jar at the top."] = "Batıya, {area:2099} kalesinin yanındaki sağlam gözetleme kulesine git: tırman ve tepedeki boş kavanoza Glyph'i bırak.",
+	-- ["{area:492}: kill these as you meet them"] = "{area:492}: bunları karşılaştıkça öldür",
+	-- ["{npc:663}, by the town hall"] = "{npc:663}, belediye binasının yanında",
 }

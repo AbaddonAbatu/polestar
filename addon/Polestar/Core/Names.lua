@@ -65,11 +65,18 @@ local type, pairs, ipairs, tonumber, floor = type, pairs, ipairs, tonumber, math
 
 local ENGLISH = { enUS = true, enGB = true }
 local client = (GetLocale and GetLocale()) or "enUS"
--- The language shown: the client's until Core/Locale.lua reads the Language
--- setting (ADDON_LOADED).
-local shown = client
+-- The language shown: the one the Language setting chose last session, kept
+-- in PolestarLanguageEarly, the saved variable of Polestar_Language (a folder
+-- that loads before this one, so its value is here while the files load and
+-- what they read at load is in that language too); else the client's.
+-- Core/Locale.lua keeps it in step with the setting and, at ADDON_LOADED,
+-- changes the language when the two differ (PolestarLanguageEarly missing,
+-- or Polestar_Language turned off).
+local early = PolestarLanguageEarly
+if type(early) ~= "string" or not early:match("^%l%l%u%u$") or (ENGLISH[early] and ENGLISH[client]) then early = nil end
+local shown = early or client
 local localised = not ENGLISH[shown]
-local native = true
+local native = shown == client
 local PACK = localised and ("Polestar_" .. shown) or nil
 
 local LuaChunks = ns.LuaChunks
@@ -175,11 +182,35 @@ local function fromPlay(kind, id)
 	return t and t[id]
 end
 
+-- ITEM_DATA_LOAD_RESULT is heard only while an item asked for is waiting (it fires for every item the client
+-- loads, a million times a session, and nothing else in Polestar listens to it). The quest event has other
+-- listeners, so it stays registered for good.
+local itemsWaiting, itemsHeard = 0, false
+local onItemData -- set below, once arrived exists
+
+local function hearItems(on)
+	if on == itemsHeard then return end
+	itemsHeard = on
+	if on then ns.RegisterEvent("ITEM_DATA_LOAD_RESULT", onItemData) else ns.UnregisterEvent("ITEM_DATA_LOAD_RESULT", onItemData) end
+end
+
 local function ask(kind, id)
 	if asked[kind][id] then return end
-	asked[kind][id] = 1
 	local C = ns.Compat
-	if kind == "quest" then C.RequestQuest(id) else C.RequestItem(id) end
+	if kind == "quest" then
+		asked[kind][id] = 1
+		C.RequestQuest(id)
+		return
+	end
+	asked[kind][id] = 1
+	itemsWaiting = itemsWaiting + 1
+	hearItems(true)
+	local cached, requested = C.RequestItem(id)
+	if asked[kind][id] == 1 and (cached or requested == false) then
+		asked[kind][id] = 2
+		itemsWaiting = itemsWaiting - 1
+		if itemsWaiting == 0 then hearItems(false) end
+	end
 end
 
 local function valid(id)
@@ -402,9 +433,15 @@ end
 local function arrived(kind, id, success)
 	if asked[kind][id] ~= 1 then return end
 	asked[kind][id] = 2
+	if kind == "item" then
+		itemsWaiting = itemsWaiting - 1
+		if itemsWaiting == 0 then hearItems(false) end
+	end
 	if success == false then return end
 	scheduleRedraw()
 end
+
+function onItemData(_, id, success) arrived("item", id, success) end
 
 -- The events a translated Polestar listens to: from the first files when the
 -- client's language is one, else once SetLanguage turns another on.
@@ -413,7 +450,6 @@ local function listen()
 	if listening then return end
 	listening = true
 	ns.RegisterEvent("QUEST_DATA_LOAD_RESULT", function(_, id, success) arrived("quest", id, success) end)
-	ns.RegisterEvent("ITEM_DATA_LOAD_RESULT", function(_, id, success) arrived("item", id, success) end)
 	ns.RegisterEvent("PLAYER_REGEN_ENABLED", function() if deferred and not ready then load() end end)
 	ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() Names.Learn("target") end)
 	ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function() Names.Learn("mouseover") end)

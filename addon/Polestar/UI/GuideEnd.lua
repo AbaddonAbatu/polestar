@@ -41,7 +41,7 @@
 local ADDON, ns = ...
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
-local floor, format = math.floor, string.format
+local floor, format, max = math.floor, string.format, math.max
 
 local GE = {}
 UI.GuideEnd = GE
@@ -115,7 +115,7 @@ function GE.Model(info)
 	local G, E = ns.Guides, Engine()
 	local g = info and info.guideId and G and G.Get(info.guideId)
 	if not g then return nil end
-	local m = { id = g.id, label = UI.GuideLabel(g) }
+	local m = { id = g.id, label = UI.GuideLabel(g), external = UI.ExternalPack and UI.ExternalPack(g) or nil }
 	local choice = info.choose and E and E.GetRouteChoice and E.GetRouteChoice(g.id)
 	if choice and #choice.options >= 2 then
 		m.choose = true
@@ -124,6 +124,7 @@ function GE.Model(info)
 		if nextGuide then
 			m.next = nextGuide
 			m.nextLabel = UI.GuideLabel(nextGuide)
+			m.nextExternal = UI.ExternalPack and UI.ExternalPack(nextGuide) or nil
 			m.standing = GE.Standing(nextGuide)
 		end
 	end
@@ -180,6 +181,7 @@ local function build()
 	F.Hot = W.Tex(head, "OVERLAY", "emblem-hot")
 	F.Hot:SetAllPoints(F.Emblem)
 	F.Hot:SetVertexColor(1, 0.93, 0.76)
+	if W.SeasonalHat then F.Emblem.Hat = W.SeasonalHat(head, F.Emblem, EMBLEM) end
 	F.Glow = W.Tex(head, "BORDER", "glow")
 	F.Glow:SetSize(EMBLEM * 3, EMBLEM * 3)
 	F.Glow:SetPoint("CENTER", F.Emblem, "CENTER", 0, 0)
@@ -262,9 +264,13 @@ local function layout(m)
 	local y = headH + PAD
 	F.Standing:Hide()
 	if m.next then
-		F.Text:SetText(format(L["Next: %s"], "|c" .. Theme.Hex("text") .. m.nextLabel .. "|r"))
+		local text = format(L["Next: %s"], "|c" .. Theme.Hex("text") .. m.nextLabel .. "|r")
+		if m.nextExternal then text = text .. "\n|c" .. Theme.Hex("textMuted") .. m.nextExternal.line .. "|r" end
+		F.Text:SetText(text)
 	else
-		F.Text:SetText(m.choose and L["Pick where you want to level next."] or L["Nice work. Pick your next guide to keep going."])
+		local text = m.choose and L["Pick where you want to level next."] or L["Nice work. Pick your next guide to keep going."]
+		if m.external then text = text .. "\n|c" .. Theme.Hex("textMuted") .. m.external.line .. "|r" end
+		F.Text:SetText(text)
 	end
 	F.Text:ClearAllPoints()
 	F.Text:SetPoint("TOP", F, "TOP", 0, -y)
@@ -281,10 +287,25 @@ local function layout(m)
 	end
 
 	W.SetButtonText(F.Later, L["Close"])
-	-- The next guide's button, the main action, with Close beside it.
+	-- The next guide's button, the main action, with Close beside it. Fall back
+	-- to "Start guide" when a long guide title leaves no room for Close (#6270).
 	F.Later:ClearAllPoints()
 	if m.next then
+		F.Go.psFixedWidth = nil
+		F.Go.Label:SetWordWrap(true)
+		F.Go.Label:SetWidth(0)
+		local maxGo = WIDTH - PAD * 2 - F.Later:GetWidth() - 8
 		W.SetButtonText(F.Go, format(L["Start %s"], m.next.title or m.next.id))
+		if F.Go:GetWidth() > maxGo then
+			W.SetButtonText(F.Go, L["Start guide"])
+			if F.Go:GetWidth() > maxGo then
+				local pad = Theme.Metric("buttonPad", 16)
+				F.Go.psFixedWidth = maxGo
+				F.Go.Label:SetWordWrap(false)
+				F.Go.Label:SetWidth(max(1, maxGo - 2 * pad))
+				W.SetButtonText(F.Go, L["Start guide"])
+			end
+		end
 		F.Go:Show()
 		F.Later:SetPoint("RIGHT", F.Go, "LEFT", -8, 0)
 	else

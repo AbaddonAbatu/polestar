@@ -622,7 +622,12 @@ end
 -- Your quest log
 ---------------------------------------------------------------------------
 
--- quest id -> its counts as sent ("5/8,0/1"; "" without objectives).
+-- quest id -> its counts as sent ("5/8,0/1"; "" without objectives). A line
+-- that is done goes out whole, as the Engine counts it done (objectiveState):
+-- finished, or its quest ready to hand in (Compat.IsQuestReadyForTurnIn: no
+-- item or kill line short). A line that reads 0/1 while done went out as
+-- 0/1, and a member who waits for the group read that as still needed
+-- (#5425).
 function Party.ReadLog()
 	local out = {}
 	local Q = C_QuestLog
@@ -634,10 +639,12 @@ function Party.ReadLog()
 		if q and q > 0 and not out[q] and kept < MAX_QUESTS then
 			kept = kept + 1
 			local objs = ns.Compat.GetQuestObjectives(q) or {}
+			local ready = #objs > 0 and ns.Compat.IsQuestReadyForTurnIn(q)
 			local parts = {}
 			for j = 1, math.min(#objs, MAX_OBJECTIVES) do
 				local o = objs[j]
-				parts[j] = math.min(o.numFulfilled, MAX_COUNT) .. "/" .. math.min(o.numRequired, MAX_COUNT)
+				local cur = (o.finished or ready) and o.numRequired or o.numFulfilled
+				parts[j] = math.min(cur, MAX_COUNT) .. "/" .. math.min(o.numRequired, MAX_COUNT)
 			end
 			out[q] = concat(parts, ",")
 		end
@@ -683,8 +690,28 @@ local roster = {} -- "Name" or "Name-Realm" -> short name: the party but you, on
 -- play shows, before one has, and only theirs count.
 local spoken = {}
 
+local function readable(v)
+	local R = ns.Compat and ns.Compat.Readable
+	if R then return R(v) end
+	if issecretvalue and issecretvalue(v) then return nil end
+	return v
+end
+
+local function unitOffline(unit)
+	if not UnitIsConnected then return false end
+	local v = UnitIsConnected(unit)
+	local C = ns.Compat
+	if (C and C.IsSecret and C.IsSecret(v)) or (issecretvalue and issecretvalue(v)) then return false end
+	return not v
+end
+
+local function subgroupCount()
+	local n = readable(GetNumSubgroupMembers and GetNumSubgroupMembers())
+	return type(n) == "number" and n > 0 and n or 0
+end
+
 local function grouped()
-	return IsInGroup and IsInGroup() and not (IsInRaid and IsInRaid()) or false
+	return readable(IsInGroup and IsInGroup()) and not readable(IsInRaid and IsInRaid()) or false
 end
 
 local function sharing() return ns.Get("party.share") and grouped() and next(spoken) ~= nil end
@@ -850,13 +877,14 @@ end
 -- Who you are (Party.EncodeUnit takes it): level, whole XP percent, class
 -- and race ids, and your Polestar version.
 function Party.MyUnit()
-	local level = UnitLevel and UnitLevel("player")
-	local xp, top = UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player")
+	local readable = ns.Compat.Readable
+	local level = UnitLevel and readable(UnitLevel("player"))
+	local xp, top = UnitXP and readable(UnitXP("player")), UnitXPMax and readable(UnitXPMax("player"))
 	local class, race
-	if UnitClass then class = select(3, UnitClass("player")) end
-	if UnitRace then race = select(3, UnitRace("player")) end
-	return { level = level, xp = (xp and top and top > 0) and math.floor(xp * 100 / top) or 0, class = class, race = race,
-		version = ns.version }
+	if UnitClass then class = readable((select(3, UnitClass("player")))) end
+	if UnitRace then race = readable((select(3, UnitRace("player")))) end
+	local pct = (type(xp) == "number" and type(top) == "number" and top > 0) and math.floor(xp * 100 / top) or 0
+	return { level = level, xp = pct, class = class, race = race, version = ns.version }
 end
 
 local unitSent -- the "2U|" text the party last got from us
@@ -1082,7 +1110,7 @@ local function readRoster()
 	if not grouped() then return forgetAll() end
 	if wantLive then wantLive() end
 	local now, offline, unitOf, gained, changed, fresh = {}, {}, {}, false, false, false
-	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local n = subgroupCount()
 	for i = 1, n do
 		local unit = "party" .. i
 		local key, short = memberKey(unit)
@@ -1090,7 +1118,7 @@ local function readRoster()
 		if key == false then return end
 		if key then
 			unitOf[key] = unit
-			if UnitIsConnected and not UnitIsConnected(unit) then
+			if unitOffline(unit) then
 				offline[key] = true
 			else
 				now[key] = short
@@ -1732,11 +1760,11 @@ function Party.Spoke(key) return spoken[key] == true end
 -- sharing and showing both off nobody is heard, so false.
 function Party.AllRunPolestar()
 	if not grouped() then return false end
-	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local n = subgroupCount()
 	if n == 0 then return false end
 	for i = 1, n do
 		local unit = "party" .. i
-		if not (UnitIsConnected and not UnitIsConnected(unit)) then
+		if not unitOffline(unit) then
 			local key = memberKey(unit)
 			if not (key and spoken[key]) then return false end
 		end
@@ -1997,23 +2025,24 @@ end
 -- (sent only), class and race file names ("WARRIOR", "NightElf"; the
 -- client's, else from the ids they sent).
 function Party.UnitInfo(unit, key)
+	local readable = ns.Compat.Readable
 	local m = key and (members[key] or (gone[key] and gone[key].m))
 	local u = m and m.unit
 	local level = u and u.level
 	if not level and unit and UnitLevel then
-		level = UnitLevel(unit)
+		level = readable(UnitLevel(unit))
 		if type(level) ~= "number" or level <= 0 then level = nil end
 	end
 	local class, race
-	if unit and UnitClass then class = select(2, UnitClass(unit)) end
+	if unit and UnitClass then class = readable((select(2, UnitClass(unit)))) end
 	if not class and u and u.class and GetClassInfo then
 		local _, file = GetClassInfo(u.class)
-		class = file
+		class = readable(file)
 	end
-	if unit and UnitRace then race = select(2, UnitRace(unit)) end
+	if unit and UnitRace then race = readable((select(2, UnitRace(unit)))) end
 	if not race and u and u.race and C_CreatureInfo and C_CreatureInfo.GetRaceInfo then
 		local info = C_CreatureInfo.GetRaceInfo(u.race)
-		race = info and info.clientFileString
+		race = info and readable(info.clientFileString)
 	end
 	return { level = level, xp = u and u.xp, class = class, race = race }
 end
@@ -2048,11 +2077,11 @@ end
 function Party.Lacking(q)
 	local out = {}
 	local check = C_QuestLog and C_QuestLog.IsUnitOnQuest
-	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local n = subgroupCount()
 	for i = 1, n do
 		local unit = "party" .. i
 		local key, name = memberKey(unit)
-		if key and spoken[key] and not (UnitIsConnected and not UnitIsConnected(unit)) then
+		if key and spoken[key] and not unitOffline(unit) then
 			-- What a member running Polestar sent outranks the client's check,
 			-- which may not know about members far away.
 			local m = members[key]
@@ -2146,7 +2175,7 @@ function Party.Debug()
 	local function add(s) out[#out + 1] = s end
 	local registered = C_ChatInfo and C_ChatInfo.IsAddonMessagePrefixRegistered and C_ChatInfo.IsAddonMessagePrefixRegistered(Party.PREFIX)
 	add(("version %s; prefix %s registered %s (result %s)"):format(tostring(ns.version), Party.PREFIX, tostring(registered), tostring(diag.prefixResult)))
-	add(("grouped %s, raid %s, live %s, share %s, show %s, panel %s"):format(tostring(grouped()), tostring(IsInRaid and IsInRaid() or false),
+	add(("grouped %s, raid %s, live %s, share %s, show %s, panel %s"):format(tostring(grouped()), tostring(readable(IsInRaid and IsInRaid()) or false),
 		tostring(liveOn), tostring(ns.Get("party.share")), tostring(ns.Get("party.show")), tostring(ns.Get("party.panel"))))
 	add(("sent %d, last %s result %s; received %d, from party members %d, last sender %s"):format(diag.sends, tostring(diag.lastSend),
 		tostring(diag.lastResult), diag.heard, diag.matched, tostring(diag.lastSender)))
@@ -2155,7 +2184,7 @@ function Party.Debug()
 	add(("you %s, guide %s step %s key %s"):format(tostring(me), tostring(pos and pos.guide), tostring(pos and pos.step), tostring(pos and pos.key)))
 	local E = ns.Engine
 	local g = E and E.GetGuide and E.GetGuide()
-	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local n = subgroupCount()
 	for i = 1, n do
 		local key = memberKey("party" .. i)
 		local line = ("party%d %s: in roster %s, spoke Polestar %s"):format(i, key == false and "(secret)" or tostring(key),
@@ -2180,8 +2209,9 @@ end
 -- snapshot when the party has counts of ours, so it drops them rather than
 -- showing them frozen; a setting turned back on resyncs.
 function Party.Apply()
-	local share, show = ns.Get("party.share") and true or false, ns.Get("party.show") and true or false
-	local wait = ns.Get("party.waitForGroup") and true or false
+	local lite = ns.LiteMode and ns.LiteMode()
+	local share, show = not lite and ns.Get("party.share") and true or false, not lite and ns.Get("party.show") and true or false
+	local wait = not lite and ns.Get("party.waitForGroup") and true or false
 	local any = share or show
 	-- After a reload in a party, the others may still hold counts sent before it.
 	if wasShare == nil and share and grouped() then shared = true end
@@ -2451,7 +2481,7 @@ function Party.Roster()
 	local live = E and E.GetLiveStep and E.GetLiveStep()
 	local view = live and E.GetStepView(live, true)
 	local mine = Party.MyPos() or {}
-	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local n = subgroupCount()
 	for i = 1, n do
 		local unit = "party" .. i
 		local key, name = memberKey(unit)
@@ -2460,8 +2490,8 @@ function Party.Roster()
 			local info = Party.UnitInfo(unit, key)
 			local row = {
 				name = name, unit = unit, class = info.class, level = info.level, xp = info.xp, polestar = true,
-				offline = (UnitIsConnected and not UnitIsConnected(unit)) and true or false,
-				dead = (UnitIsDeadOrGhost and UnitIsDeadOrGhost(unit)) and true or false,
+				offline = unitOffline(unit),
+				dead = (UnitIsDeadOrGhost and readable(UnitIsDeadOrGhost(unit))) and true or false,
 				far = farAway(unit),
 			}
 			-- Another release than yours: their copies of your guides can differ.
@@ -2509,7 +2539,7 @@ end
 -- The unit that is member `key` now (the party's slots move up when someone
 -- leaves), or nil once they are gone.
 local function unitOfMember(key)
-	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local n = subgroupCount()
 	for i = 1, n do
 		local unit = "party" .. i
 		if memberKey(unit) == key then return unit end
@@ -2522,7 +2552,7 @@ local function followTick()
 	if not follow or Nav.GetTarget() ~= follow.target then return stopFollow() end
 	local unit = follow.key and unitOfMember(follow.key)
 	local map, x, y
-	if unit and not (UnitIsConnected and not UnitIsConnected(unit)) then map, x, y = ns.Compat.GetUnitMapPosition(unit) end
+	if unit and not unitOffline(unit) then map, x, y = ns.Compat.GetUnitMapPosition(unit) end
 	if not map then
 		stopFollow()
 		if not Nav.EndTrip() then Nav.ReleaseTarget() end

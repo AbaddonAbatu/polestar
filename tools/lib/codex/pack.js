@@ -61,6 +61,7 @@
 //                 reader skips it (no objective kind is w)
 //            rep = r<faction>,<standing>: the standing its rewards need (an older
 //                  reader skips it: no objective kind is r)
+//            G<faction>,<standing>[,<points>]: the threshold to take the quest.
 //            xp = x<xp>: its full XP reward (an older reader skips it too)
 //            skill = l<line>,<rank>: the profession it needs, the rank empty when
 //                  the data names none (#1913; not s, the talk objective: an older
@@ -293,9 +294,13 @@ function encodeQuest(rec) {
 		return [field, `p${num(o.map)},${coord(o.x)},${coord(o.y)},${o.f || ''}`, ...tame, ...use, ...elites];
 	});
 	const rep = rec.repFaction && rec.repStanding ? [`r${num(rec.repFaction)},${num(rec.repStanding)}`] : [];
+	const gate = rec.acceptRep;
+	const acceptRep = gate ? [`G${num(gate.faction)},${num(gate.standing)}${gate.points ? `,${num(gate.points)}` : ''}`] : [];
 	const xp = rec.xp > 0 ? [`x${num(rec.xp)}`] : [];
 	const skill = rec.skill > 0 ? [`l${num(rec.skill)},${num(rec.skillLevel)}`] : [];
 	const parent = rec.parent > 0 ? [`u${num(rec.parent)}`] : [];
+	// Active-in-log prerequisites (PrevQuestID < 0, #6157): `A<id>,<id>...`.
+	const activePre = Array.isArray(rec.activePre) && rec.activePre.length ? [`A${list(rec.activePre)}`] : [];
 	// No recording has shown it on Forever yet: `n`, as the data build's encoder (forge-data codex/pack.rs) writes it.
 	const unseen = rec.unseen ? ['n'] : [];
 	// The upper-case fields, as the Rust packer (forge-data codex/pack.rs) writes them: K<kind code> (none for solo),
@@ -307,7 +312,10 @@ function encodeQuest(rec) {
 	const gives = Array.isArray(rec.rep) ? [`R${rec.rep.map((p) => `${num(p[0])},${num(p[1])}`).join(',')}`] : [];
 	// The item that calls its ender up wherever it is used: `E`, as the data build's encoder (forge-data codex/pack.rs) writes it.
 	const endItem = rec.endItem > 0 ? [`E${num(rec.endItem)}`] : [];
-	return [...head, ...objectives, ...rep, ...xp, ...skill, ...parent, ...unseen, ...kind, ...log, ...seen, ...money, ...gives, ...endItem].join(';');
+	// Spell required to take it (`Q<spell>`) and spells that bar taking it (`X<spell>,<spell>...`, #5921).
+	const reqSpell = rec.reqSpell > 0 ? [`Q${num(rec.reqSpell)}`] : [];
+	const exclSpells = Array.isArray(rec.exclSpells) && rec.exclSpells.length ? [`X${list(rec.exclSpells)}`] : [];
+	return [...head, ...objectives, ...rep, ...acceptRep, ...xp, ...skill, ...parent, ...activePre, ...unseen, ...kind, ...log, ...seen, ...money, ...gives, ...endItem, ...reqSpell, ...exclSpells].join(';');
 }
 
 // A quest kind's pack code (Codex.lua QUEST_KIND); solo has none.
