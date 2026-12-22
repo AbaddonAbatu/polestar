@@ -862,6 +862,31 @@ fn partysize_the_players_of_the_party_the_character_among_them_zero_alone_in_a_r
 }
 
 #[test]
+fn party_size_rejects_secret_values_errors_and_impossible_counts() {
+	let out = run(r#"
+		local secret = {}
+		issecretvalue = function(v) return v == secret end
+		IsInGroup = function() return true end
+		IsInRaid = function() return false end
+		GetNumGroupMembers = function() return 3 end
+		for _, api in ipairs({ "IsInGroup", "IsInRaid", "GetNumGroupMembers" }) do
+			local saved = _G[api]
+			_G[api] = function() return secret end
+			assert(C.PartySize() == nil, api)
+			_G[api] = function() error("unavailable") end
+			assert(C.PartySize() == nil, api)
+			_G[api] = saved
+		end
+		for _, n in ipairs({ 1, 2.5, 6, "3" }) do
+			GetNumGroupMembers = function() return n end
+			assert(C.PartySize() == nil)
+		end
+		emit(true)
+	"#);
+	assert_eq!(out, json!(true));
+}
+
+#[test]
 fn isswimming_the_client_s_swimming_state_nil_without_isswimming_or_when_it_errors() {
 	let out = run(r#"
 		local r = {}

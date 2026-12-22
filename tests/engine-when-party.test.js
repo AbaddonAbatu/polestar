@@ -87,11 +87,12 @@ test('Guides.Validate reads the new key and refuses a malformed size', () => {
 			neg = V(def({ { k = "party", neg = true } })) == nil,
 			sized = V(def({ { k = "party", n = 3 } })) == nil,
 			text = V(def({ { k = "party", n = "3" } })) or "",
+			fraction = V(def({ { k = "party", n = 2.5 } })) or "",
 			one = V(def({ { k = "party", n = 1 } })) or "",
 			six = V(def({ { k = "party", n = 6 } })) or "",
 		})`);
 	assert.deepEqual([out.bare, out.neg, out.sized], [true, true, true]);
-	for (const k of ['text', 'one', 'six']) assert.match(out[k], /bad when/, k);
+	for (const k of ['text', 'one', 'six', 'fraction']) assert.match(out[k], /bad when/, k);
 });
 
 test('the roster events are listened to only while an open guide asks about a party', () => {
@@ -116,4 +117,55 @@ test('the roster events are listened to only while an open guide asks about a pa
 		emit({ events = table.concat(listening(), " ") })`);
 	assert.equal(asked.events, 'GROUP_ROSTER_UPDATE GROUP_LEFT', 'a guide with it');
 	assert.equal(closed.events, '', 'its tab closed');
+});
+
+test('a secret group, raid or size value decides neither branch', () => {
+	const lines = ['step Start', '  task "A"', 'step Party', '  when party', '  task "B"', 'step Solo', '  when !party', '  task "C"'];
+	for (const api of ['IsInGroup', 'IsInRaid', 'GetNumGroupMembers']) {
+		const [hidden, known] = playGuide(lines, `
+			local secret, original = {}, ${api}
+			issecretvalue = function(v) return v == secret end
+			${api} = function() return secret end
+			stub.party.n = 3; stub.fire("GROUP_ROSTER_UPDATE"); snap()
+			${api} = original; stub.fire("GROUP_ROSTER_UPDATE"); snap()`, GROUP);
+		assert.deepEqual(hidden.steps.map((s) => s.applies), [true, false, false], api);
+		assert.deepEqual(known.steps.map((s) => s.applies), [true, true, false], api);
+	}
+});
+
+test('a roster update moves past a live party step when the party shrinks', () => {
+	const [three, two] = playGuide(['step Three', '  when party 3', '  task "A"', 'step Few', '  when !party 3', '  task "B"'],
+		`stub.fire("QUEST_LOG_UPDATE"); snap()
+		stub.party.n = 2; stub.fire("GROUP_ROSTER_UPDATE"); snap()`, GROUP + '\nstub.party.n = 3');
+	assert.deepEqual([three.live, two.live], [1, 2]);
+	assert.deepEqual(two.steps.map((s) => s.status), ['skipped', 'current']);
+});
+
+test('a temporarily secret roster does not permanently skip either branch', () => {
+	const [hidden, known] = playGuide(['step Party', '  when party', '  task "A"', 'step Solo', '  when !party', '  task "B"', 'step Next', '  task "C"'],
+		`stub.fire("QUEST_LOG_UPDATE"); snap()
+		stub.party.raid = false; stub.fire("GROUP_ROSTER_UPDATE"); snap()`,
+		GROUP + `
+		local secret = {}
+		issecretvalue = function(v) return v == secret end
+		stub.party.raid, stub.party.n = secret, 3`);
+	assert.deepEqual(hidden.steps.map((s) => s.status), ['na', 'na', 'current']);
+	assert.equal(known.live, 1);
+});
+
+test('a party-only jump reacts when a third player joins', () => {
+	const [two, three] = playGuide(['step Start', '  skipto together when party 3', '  task "A"', 'step Walk', '  task "B"', 'step Together', '  label together', '  task "C"'],
+		`stub.fire("QUEST_LOG_UPDATE"); snap()
+		stub.party.n = 3; stub.fire("GROUP_ROSTER_UPDATE"); snap()`, GROUP + '\nstub.party.n = 2');
+	assert.deepEqual([two.live, three.live], [1, 3]);
+});
+
+test('a later step changing visibility refreshes the current card once', () => {
+	const [result] = playGuide(['step Start', '  task "A"', 'step Party', '  when party', '  task "B"'],
+		`local updates = 0
+		Polestar.On("STEP_UPDATED", function() updates = updates + 1 end)
+		stub.party.n = 2; stub.fire("GROUP_ROSTER_UPDATE"); stub.advance(0.5)
+		stub.fire("GROUP_ROSTER_UPDATE"); stub.advance(0.5)
+		emit({ updates = updates, live = E.GetLiveStep(), party = E.Applies(2) })`, GROUP);
+	assert.deepEqual(result, { updates: 1, live: 1, party: true });
 });
