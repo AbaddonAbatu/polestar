@@ -277,10 +277,11 @@ function world.trainer(npc)
 	fire("TRAINER_SHOW")
 end
 
--- opts.repair: the merchant repairs (CanMerchantRepair).
+-- opts.repair: the merchant repairs (CanMerchantRepair); opts.goods: the item
+-- ids it sells (GetMerchantItemID).
 function world.merchant(npc, opts)
 	talkTo(npc)
-	world.frame = { kind = "merchant", npc = npc, repair = opts and opts.repair or false }
+	world.frame = { kind = "merchant", npc = npc, repair = opts and opts.repair or false, goods = opts and opts.goods or {} }
 	fire("MERCHANT_SHOW")
 end
 
@@ -433,6 +434,12 @@ function GetMinimapZoneText() return (world.subzone ~= "" and world.subzone) or 
 function GetBindLocation() return world.bindLocation or "" end
 function GetMoney() return world.money or 0 end
 function CanMerchantRepair() local f = world.frame; return f and f.kind == "merchant" and f.repair or false end
+-- A stub loaded earlier (stub_qol's goods) keeps its own merchant list.
+local function merchantGoods() local f = world.frame; return f and f.kind == "merchant" and f.goods or {} end
+GetMerchantNumItems = GetMerchantNumItems or function() return #merchantGoods() end
+GetMerchantItemID = GetMerchantItemID or function(i) return merchantGoods()[i] end
+-- No price: QoL's goal buying (QoL/Buy.lua) leaves these goods alone.
+GetMerchantItemInfo = GetMerchantItemInfo or function() end
 function GetPlayerFacing() if world.inInstance then return nil end return world.facing end
 function IsInInstance() return world.inInstance, world.inInstance and "party" or "none" end
 
@@ -499,7 +506,7 @@ function C_Item.GetItemInfoInstant(item)
 	local id = itemID(item)
 	local it = id and world.itemInfo[id]
 	if not it then return nil end
-	return id, "", "", "", it.icon or 134400, it.classID or 7, it.subclassID or 0
+	return id, "", "", it.equipLoc or "", it.icon or 134400, it.classID or 7, it.subclassID or 0
 end
 function C_Item.GetItemIconByID(id) local it = world.itemInfo[id]; return it and (it.icon or 134400) or nil end
 function C_Item.GetItemNameByID(id) local it = world.itemInfo[id]; return it and not it.uncached and it.name or nil end

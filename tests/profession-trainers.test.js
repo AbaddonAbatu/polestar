@@ -113,6 +113,21 @@ function trainSteps() {
 	return out;
 }
 
+test('Mining guides keep Junior trainers for Apprentice and leave them out of smelting lessons (#7123)', () => {
+	const { train, learn } = goals();
+	const juniors = [247226, 267325, 267328, 267331, 267334, 267337];
+	const apprentice = train.filter((g) => g.skill === 'Mining' && g.rank === 1).flatMap((g) => g.npcs);
+	for (const id of juniors) assert.ok(apprentice.includes(id), `Apprentice Mining includes ${id}`);
+	for (const spell of [3304, 2659]) {
+		const lessons = learn.filter((g) => g.spell === spell);
+		assert.ok(lessons.length, `the guides teach spell ${spell}`);
+		for (const { npcs } of lessons) {
+			assert.deepEqual(npcs.filter((id) => juniors.includes(id)), [], `spell ${spell}: no Junior trainers`);
+			assert.ok(npcs.includes(1681) && npcs.includes(3175), `spell ${spell}: a teacher for each faction`);
+		}
+	}
+});
+
 test("mutaka's report (#1608): Expert Leatherworking points only at Una and Telonis", () => {
 	const lw = trainSteps().Leatherworking;
 	assert.ok(lw?.[3], 'the leatherworking guide has its Expert train step');
@@ -149,6 +164,29 @@ test("Hotline's report (#1498) and #1708's learns: Linen Belt is not Josephine L
 	// Minor Mana Potion left the route in 0.4.4: Elixir of Minor Fortitude is the Journeyman recipe learned at 75.
 	assert.ok(of(2334).length, 'the alchemy guide learns Elixir of Minor Fortitude');
 	for (const g of of(2334)) assert.ok(!g.npcs.includes(4611), `Elixir of Minor Fortitude: ${g.npcs}`);
+});
+
+// brodrigz's (#4392) and Kira's (#4731) reports: Learn Barbaric Shoulders took the nearest Leatherworking trainer
+// (Fimble Finespindle, Simon Tanner), who teach only up to Journeyman; the recipe is the Expert trainers'.
+test("brodrigz's and Kira's reports (#4392, #4731): Barbaric Shoulders is learned only from Telonis and Una", () => {
+	const of = goals().learn.filter((g) => g.spell === 7151);
+	assert.ok(of.length, 'the leatherworking guides learn Barbaric Shoulders');
+	for (const g of of) assert.deepEqual(g.npcs.filter((npc) => npc !== 3007 && npc !== 4212), [], 'only Una and Telonis, not Fimble Finespindle (5127) or Simon Tanner (5564)');
+	assert.deepEqual([...new Set(of.flatMap((g) => g.npcs))].sort((a, b) => a - b), [3007, 4212], 'both sides have their trainer');
+});
+
+// cjtylr's report (#4563): the Artisan Leatherworking step put Drakk Stonehand on Hillsbrad's map, at its edge; he
+// stands in Aerie Peak, on the Hinterlands' map (1425), where the arrow and the map pin have to show him.
+test("cjtylr's report (#4563): Artisan Leatherworking at Drakk Stonehand is placed on the Hinterlands' map", () => {
+	const lua = fs.readFileSync(GUIDES, 'utf8');
+	const parts = lua.split(/^(-- Source: .*)$/m);
+	const maps = [];
+	for (let i = 1; i < parts.length; i += 2) {
+		if (!parts[i].includes('forever/professions/')) continue;
+		for (const m of shelfSource(parts[i + 1]).matchAll(/t = "train", npc = 11097, npcName = "[^"]*", skill = "Leatherworking", [^\n]*?\bmap = (\d+)/g)) maps.push(Number(m[1]));
+	}
+	assert.ok(maps.length, 'a leatherworking guide trains Artisan at Drakk Stonehand');
+	for (const map of maps) assert.equal(map, 1425, 'the Hinterlands, not Hillsbrad Foothills (1424)');
 });
 
 // Pyzx's report (#1956): at Blacksmithing 205 the guide sent him to Saru Steelfury for Heavy Mithril Breastplate,

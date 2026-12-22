@@ -9,6 +9,7 @@
 //!
 //! Elwynn here is 3000 yd across (30 yd per map percent on x) and 2000 yd high (20 yd per percent on y).
 
+use forge_addontest::locale::shipped_strings;
 use forge_addontest::{emitted, is_match, text, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
@@ -84,10 +85,14 @@ fn run(script: &str) -> Value {
 const GAMEPAD: &str = "\nEnum.InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 }\nC_InputInterfaceStyle = { GetCurrentStyle = function() return 1 end }\n";
 
 fn run_before(before: &str, script: &str) -> Value {
+	run_with(vec![Addon::name("Polestar")], before, script)
+}
+
+fn run_with(addons: Vec<Addon>, before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons,
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -265,6 +270,24 @@ fn auto_turn_in_leaves_a_finished_quest_no_open_guide_hands_in_and_still_hands_i
 	assert_eq!(out["wants"], json!([false, true]), "{out}");
 }
 
+// A finished quest kept for a later guide on the player's route (44 in test/b, 45 carriedTo test/z) is shown as
+// a stranded hand-in at Marshal Dughan and wanted by auto turn-in, while an unplanned quest (40) stays false (#2918).
+#[test]
+fn auto_turn_in_hands_in_a_stranded_quest_kept_for_a_later_guide_and_leaves_unplanned_ones() {
+	let out = run_before(
+		&format!("{WORLD}AT_DUGHAN = {{ [44] = true, [45] = true }}\n"),
+		r#"
+		local r = { here = {} }
+		for _, v in ipairs(E.GetWhileHereList()) do r.here[#r.here + 1] = { v.step, v.index } end
+		table.sort(r.here, function(a, b) return a[2] < b[2] end)
+		r.wants = { E.WantsQuest("turnin", 40), E.WantsQuest("turnin", 44), E.WantsQuest("turnin", 45) }
+		emit(r)
+	"#,
+	);
+	assert_eq!(out["here"], json!([[-2, 40], [-2, 44], [-2, 45]]), "{out}");
+	assert_eq!(out["wants"], json!([false, true, true]), "{out}");
+}
+
 // LeftBehind counts the hand-ins placed on this route before the guide jumped to (41 in test/a, 44 in test/b),
 // never 45, which a later guide beyond the plan hands in (no chapter on this route).
 #[test]
@@ -360,10 +383,41 @@ fn the_guide_window_lists_the_finished_quests_no_route_hands_in_in_one_row_that_
 	assert_eq!(out["header"], "Still to do", "{out}");
 	assert_eq!(out["room"], json!([true, "Finished quests you're still carrying", "A Fishy Peril"]), "{out}");
 	assert_eq!(out["elsewhere"], json!([40]), "the row's list must contain exactly the off-route subset");
-	assert!(text(&out["hint"]).contains("the route ahead never hands these in"), "the hint describes the off-route subset: {out}");
-	assert!(text(&out["guideTip"]).contains("all finished quests"), "Guide me explains its broader route: {out}");
+	assert!(text(&out["hint"]).contains("Your route leaves these finished quests behind"), "the hint describes the off-route subset: {out}");
+	assert!(text(&out["guideTip"]).contains("every finished quest in your log"), "Guide me explains its broader route: {out}");
 	assert_eq!(out["guided"], json!([40, 41, 44, 45]), "Guide me opens the shared all-ready route");
 	assert_eq!(out["all"], json!([40, 41, 44, 45]), "the ordinary carried view still includes on-route quests");
+}
+
+#[test]
+fn atlas_localizes_the_carried_quest_count_and_xp() {
+	let before = format!("{WORLD}\nfunction GetLocale() return \"zhTW\" end\n{}", shipped_strings("zhTW"));
+	let addons = vec![Addon::name("Polestar"), Addon::files("Polestar_Skins", &["Layouts/Atlas/Atlas.lua"])];
+	let out = run_with(
+		addons,
+		&before,
+		r#"
+		local GF = Polestar.UI.GuideFrame
+		assert(Polestar.Theme.SetLayout("atlas"))
+		local function row()
+			GF.Render(); flush()
+			for _, r in ipairs(GF.alongRows) do
+				if r:IsShown() and r.psCarried then
+					for _, child in ipairs({ r:GetChildren() }) do
+						if rawget(child, "Text") and child.Text:GetJustifyH() == "RIGHT" then
+							return { plain(r.Text:GetText()), plain(child.Text:GetText()) }
+						end
+					end
+				end
+			end
+		end
+		local one = row()
+		Polestar.RoutePlan.Carried = function() return { { xp = 8000 }, { xp = 12425 } } end
+		emit({ one = one, many = row() })
+	"#,
+	);
+	assert_eq!(out["one"], json!(["有 1 個任務不在你的路線中", "800 經驗"]), "{out}");
+	assert_eq!(out["many"], json!(["有 2 個任務不在你的路線中", "20,425 經驗"]), "{out}");
 }
 
 // #3303: the Still to do rows have their own switch (guideWindow.stillToDo, on by default): off, neither the finished
@@ -642,4 +696,36 @@ fn a_held_quest_s_kill_done_with_an_item_reads_as_its_use_while_here_4408() {
 		emit(r)
 	"#);
 	assert_eq!(out["use"], json!([["use", "Use Umi's Mechanical Yeti, 1 more", 12928, 300]]), "{out}");
+}
+
+// #5983: a step that works a quest through `complete` (with a separate unlinked `kill` and a turn-in gated on
+// `when complete`) is already working that quest: While you're here must not duplicate it as an off-route quest.
+#[test]
+fn a_current_step_with_a_complete_goal_is_not_duplicated_as_off_route_while_here_5983() {
+	let out = run(r#"
+		Polestar.RegisterGuide({ id = "test/complete-step", pack = "test", title = "Complete Step", faction = "Alliance", minLevel = 1, maxLevel = 15, steps = {
+			{ title = "Prowler", goals = {
+				{ t = "kill", target = "Prowler", npc = 300, count = 1, map = 1429, x = 43.0, y = 36.5 },
+				{ t = "complete", quest = 42, title = "Not Done Yet", map = 1429, x = 43.0, y = 36.5 },
+			} },
+			{ title = "Turn in", when = { { k = "complete", q = 42 } }, goals = {
+				{ t = "turnin", quest = 42, title = "Not Done Yet", npc = 240, npcName = "Marshal Dughan", map = 1429, x = 42.0, y = 35.1 },
+			} },
+		} })
+		local QDB = Polestar.QuestDB
+		QDB.IsLoaded = function() return true end
+		QDB.GetQuest = function(q) if q == 42 then return { title = "Not Done Yet", objectives = { { kind = "kill", id = 300 } } } end end
+		QDB.GetNpc = function(id)
+			if id == 300 then return { name = "Prowler", spawns = { { map = 1429, x = 43.0, y = 36.5 } } } end
+		end
+		E.SetGuide("test/complete-step")
+		stub.fire("QUEST_LOG_UPDATE"); flush(); flush()
+		local seen = {}
+		for _, v in ipairs(E.GetWhileHereList()) do
+			if v.quest == 42 then seen[#seen + 1] = { v.step, v.hereText } end
+		end
+		emit({ step = E.GetStepIndex(), seen = seen })
+	"#);
+	assert_eq!(out["step"], 1);
+	assert_eq!(out["seen"], json!({}), "quest 42 is already on the current step: {out}");
 }

@@ -32,6 +32,7 @@ pub mod guidecheck;
 #[cfg(feature = "native")]
 pub mod guidecheck_repair;
 pub mod heights;
+pub mod hubbind;
 pub mod i18n_files;
 pub mod i18n_guides;
 pub mod images;
@@ -58,6 +59,7 @@ pub mod timed;
 pub mod tipactions;
 pub mod toc;
 pub mod tokens;
+mod towns;
 pub mod trainers;
 pub mod validate;
 pub mod walks;

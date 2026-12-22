@@ -43,7 +43,7 @@ use super::{check_args, usage, Fail};
 pub const USAGE: &str = "usage: forge record import [--wtf <path>] [--vouch <name> | --anonymize] [--root <checkout>] [--out <dir>]
        forge record pull [--server <url>] [--key-file <path>] [--jobs <n>] [--root <checkout>] [--out <dir>]
        forge record resession [--all] [--jobs <n>] [--root <checkout>] [--out <dir>]
-       forge record learn [--scope forever-new|all] [--archive <dir>] [--data <dir>] [--verdicts <verdict.json>]
+       forge record learn [--scope forever-new|all] [--only seen] [--archive <dir>] [--data <dir>] [--verdicts <verdict.json>]
                           [--out <dir>] [--report <dir>] [--sources <dir>] [--offline] [--root <checkout>]
        forge record walked --out <private dir> [--archive <dir>] [--verdicts <verdict.json>] [--builds <from>-<to>]
                            [--jobs <n>] [--root <checkout>]
@@ -98,7 +98,9 @@ each objective is done (from where players' objectives ticked) and their prerequ
 levels (from givers' refusals and unlocks only), each fact with its number of players (counted and
 all) and status: trusted (enough established players agree), gap (fewer: provisional, never in the
 public database), conflict or stale. Writes the snapshot <out>/quests.json and meta.json (default
-<root>/data/recorded; commit it: no contributor, cohort or character ids, counts only), and
+<root>/data/recorded; commit it: no contributor, cohort or character ids, counts only), <out>/seen.json
+(every quest established players were offered on Forever: trusted from the archive's minVoters, the
+Codex's `seen`; --only seen writes this file alone), <out>/escorts.json, and
 <report>/report.md and conflicts.json (default <root>/data/local/recorded: per zone, every fact
 against our data: new, confirms, replaces, vs correction, conflict, stale, pending). Corrections always
 win: a fact that disagrees with one is listed, never applied. --archive: the re-sessioned archive
@@ -188,7 +190,7 @@ fn run() -> Result<(), Fail> {
 			resession(&out, jobs, rest.iter().any(|x| x == "--all"))
 		}
 		"learn" => {
-			check_args(rest, &["--scope", "--archive", "--data", "--sources", "--verdicts", "--out", "--report", "--root"], &["--offline"], 0).map_err(usage)?;
+			check_args(rest, &["--scope", "--only", "--archive", "--data", "--sources", "--verdicts", "--out", "--report", "--root"], &["--offline"], 0).map_err(usage)?;
 			learn(rest)
 		}
 		"walked" => {
@@ -227,6 +229,10 @@ fn learn(rest: &[String]) -> Result<(), Fail> {
 	if let Some(s) = opt(rest, "--scope").filter(|s| !forge_data::learn::SCOPES.contains(&s.as_str())) {
 		return Err(usage(format!("--scope {s}: one of {}", forge_data::learn::SCOPES.join(", "))));
 	}
+	if let Some(s) = opt(rest, "--only").filter(|s| s != "seen") {
+		return Err(usage(format!("--only {s}: only seen (seen.json alone)")));
+	}
+	let only_seen = opt(rest, "--only").is_some();
 	let path = |k: &str| opt(rest, k).map(|p| std::path::absolute(&p).unwrap_or_else(|_| PathBuf::from(p)));
 	let root = root(rest)?;
 	let archive = path("--archive").or_else(|| maintainer("recordings")).ok_or_else(|| usage("no HOME: pass --archive"))?;
@@ -256,11 +262,15 @@ fn learn(rest: &[String]) -> Result<(), Fail> {
 	let files = [
 		(&out, forge_data::learn::FILE, &r.quests),
 		(&out, forge_data::learn::ESCORTS_FILE, &r.escorts),
+		(&out, forge_data::learn::SEEN_FILE, &r.seen),
 		(&out, "meta.json", &r.meta),
 		(&report, "report.md", &r.report),
 		(&report, "conflicts.json", &r.conflicts),
 	];
 	for (dir, name, text) in files {
+		if only_seen && name != forge_data::learn::SEEN_FILE {
+			continue;
+		}
 		let f = dir.join(name);
 		write_atomic(&f, text.as_bytes())?;
 		println!("wrote {}", f.display());
@@ -1081,7 +1091,7 @@ fn expire(out: &Path, contributors: &mut BTreeMap<String, ContributorMeta>, now:
 		return Ok(old);
 	}
 	let of: BTreeMap<String, String> = session_files(out).into_iter().map(|(n, c, _)| (n, c)).collect();
-	let established: BTreeSet<String> = forge_data::recordings::read_recordings(out)?.iter().filter(|r| r.counts).filter_map(|r| of.get(&r.file).cloned()).collect();
+	let established: BTreeSet<String> = forge_data::recordings::scan_recordings(out)?.counted_names().filter_map(|name| of.get(name).cloned()).collect();
 	let gone: BTreeSet<String> = old.difference(&established).cloned().collect();
 	quarantine(out, &gone, now)?;
 	for c in &gone {
@@ -1730,6 +1740,29 @@ mod tests {
 		assert!(!out.join("raw").join(ATTACKER).exists() && raw_dir(&out, VICTIM, INSTALL).join("1.txt").is_file());
 		assert!(!contributors.contains_key(ATTACKER) && contributors.contains_key(VICTIM));
 		assert_eq!(sessions(&out).len(), 1);
+		std::fs::remove_dir_all(&out).unwrap();
+	}
+
+	#[test]
+	fn expiry_keeps_cohort_members_but_skips_excluded_and_old_build_evidence() {
+		let out = scratch("expire-cohort");
+		let excluded = "3333333333333333";
+		let old_build = "4444444444444444";
+		let cohort = "aaaaaaaaaaaaaaaa";
+		let config = serde_json::json!({"exclude": [excluded], "minBuild": 70338, "minContributorPos": 2, "minContributorKills": 0});
+		std::fs::write(out.join("config.json"), config.to_string()).unwrap();
+		let current = chunk(1, 1_799_990_000, 2);
+		let page = [
+			line(1, VICTIM, cohort, 1, &current),
+			line_of(2, ATTACKER, cohort, 1, &current, 1, ""),
+			line(3, excluded, cohort, 1, &current),
+			line(4, old_build, "", 1, &current.replace("70338", "70334")),
+		];
+		pull_page(&out, &page.join("\n"));
+		let mut contributors = read_contributors(&out).unwrap();
+		let gone = expire(&out, &mut contributors, 1_800_000_000, 30).unwrap();
+		assert_eq!(gone, BTreeSet::from([excluded.to_string(), old_build.to_string()]));
+		assert_eq!(contributors.keys().map(String::as_str).collect::<Vec<_>>(), [VICTIM, ATTACKER]);
 		std::fs::remove_dir_all(&out).unwrap();
 	}
 
