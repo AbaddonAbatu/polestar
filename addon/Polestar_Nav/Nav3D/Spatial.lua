@@ -727,32 +727,32 @@ local function queryFloorPriorNear(st, tx, ty, sx, sy, wx, wy, subzoneId, indoor
 	return bestZ
 end
 
--- Score an exact containing candidate during heightless SnapPoly disambiguation.
+-- Filter before scoring, including the single-polygon and projected edge paths.
+local function allowedFloor(floors, z)
+	if not floors or #floors == 0 then return true end
+	for i = 1, #floors do
+		if abs(z - floors[i]) <= 2.5 then return true end
+	end
+	return false
+end
+
 local function pickHeightlessCandidate(st, tile, sx, sy, wx, wy, n, opts)
 	if n == 1 and not (opts and opts.indoors == false) then return 1 end
 	local floors = opts and opts.floors
 	local subzoneId = opts and opts.subzoneId
 	local indoors = opts and opts.indoors
 
-	-- Tier 1: explicit candidate floors[] from Walk.lua.
-	if floors and #floors > 0 then
-		local bestIdx, bestDz, bestTier = nil, huge, -1
+	-- Resolve the captured name on a cold tile. Several WMO groups can
+	-- share it, so only use the row id when the match is unambiguous.
+	if not subzoneId and opts and opts.subzone and opts.areaName then
 		for i = 1, n do
-			local z = candZ[i]
-			local tier = desireTier(tile.pa[candPoly[i]])
-			for f = 1, #floors do
-				local dz = abs(z - floors[f])
-				if dz <= 2.5 and (dz < bestDz - 0.1 or (abs(dz - bestDz) <= 0.1 and tier > bestTier)) then
-					bestDz, bestIdx, bestTier = dz, i, tier
-				end
+			local id = candArea[i]
+			if id > 0 and opts.areaName(st.map, id) == opts.subzone then
+				if subzoneId and id ~= subzoneId then subzoneId = nil; break end
+				subzoneId = id
 			end
 		end
-		if bestIdx then
-			return bestIdx
-		end
 	end
-
-	-- Tier 2: exact WMOAreaTable subzone match.
 	if subzoneId and subzoneId > 0 then
 		local hit, count = nil, 0
 		for i = 1, n do
@@ -761,16 +761,15 @@ local function pickHeightlessCandidate(st, tile, sx, sy, wx, wy, n, opts)
 				count = count + 1
 			end
 		end
-		if count == 1 then
-			return hit
-		end
+		if count == 1 then return hit end
 	end
 
-	-- Tier 3 & 4: unified floorPrior (within 10 yd XY) + desireTier + street/connectivity scoring.
+	-- Score the surviving decks by traffic, connectivity and live evidence.
 	local zp = queryFloorPriorNear(st, tile.tx, tile.ty, sx, sy, wx, wy, subzoneId, indoors)
 	if zp == nil and ns.PathTrails and ns.PathTrails[st.map] and ns.GridBackend and ns.GridBackend.TrailFloor then
 		zp = ns.GridBackend.TrailFloor(st.map, wx, wy, 0, nil)
 	end
+	if zp and not allowedFloor(floors, zp) then zp = nil end
 	local bestIdx, bestScore = 1, huge
 	local pa = tile.pa
 	local topCityZ, openZ = -huge, -huge
@@ -788,6 +787,7 @@ local function pickHeightlessCandidate(st, tile, sx, sy, wx, wy, n, opts)
 		local area = candArea[i] or 0
 		local hasCityAbove = topCityZ > -1e30 and (topCityZ - candZ[i]) > 3.0
 		local score = heightlessBonus(pa[pid], polyInternalDegree(tile, pid), candZ[i], zp, area, hasCityAbove)
+		if opts and opts.npcZ and abs(candZ[i] - opts.npcZ) <= 1 then score = score - 30 end
 		if indoors == true and candMarks[i] >= SURFACE_INDOOR then
 			score = score - 15.0
 		elseif indoors == false and interior(pa[pid]) and openZ > candZ[i] + 3
@@ -825,8 +825,9 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 		tile = TileStore.GetTile(st, tx, ty)
 	end
 	local zTol = (opts and opts.zTol) or ZTOL
+	local floors = not wz and opts and opts.floors
 
-	if not wz and not (opts and (opts.subzoneId or opts.floors)) then
+	if not wz and not (opts and (opts.subzoneId or opts.subzone or opts.floors)) then
 		wz = stepFloor(st, wx, wy)
 		if wz then zTol = 3 end
 	end
@@ -840,7 +841,7 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 		for idx = sgOff[cell], sgOff[cell + 1] - 1 do
 			local pid = sgPolys[idx]
 			local z = polyContainsAndZ(tile, pid, wx, wy)
-			if z ~= nil then
+			if z ~= nil and allowedFloor(floors, z) then
 				n = n + 1
 				candPoly[n] = pid
 				candZ[n] = z
@@ -892,6 +893,7 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 			priorZ = ns.GridBackend.TrailFloor(st.map, wx, wy, 0, nil)
 		end
 	end
+	if priorZ and not allowedFloor(floors, priorZ) then priorZ = nil end
 	local bestTile, bestPoly, bestX, bestY, bestZ = p1Tile, p1Poly, p1Tile and wx or nil, p1Tile and wy or nil, p1Z
 	local bestScore = p1Tile and (p1Dz * 2.0) or huge
 	local fromPass1 = p1Tile ~= nil
@@ -924,7 +926,7 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 					for idx = sgOff[cell], sgOff[cell + 1] - 1 do
 						local pid = sgPolys[idx]
 						local px, py, pz, d2 = closestPointOnPoly(nt, pid, wx, wy)
-						if d2 <= r2 and (not outdoorEdge or (pz > p1Z + 3 and not interior(pa[pid]) and pa[pid] % 8 ~= 6)) then
+						if d2 <= r2 and allowedFloor(floors, pz) and (not outdoorEdge or (pz > p1Z + 3 and not interior(pa[pid]) and pa[pid] % 8 ~= 6)) then
 							local dz = wz and abs(pz - wz) or 0
 							local allowZ = (wz == nil) or (dz <= maxDz) or (rescue and pz < wz and (wz - pz) <= 30.0)
 							if allowZ then
@@ -935,6 +937,13 @@ function Spatial.SnapPoly(st, wx, wy, wz, opts)
 									score = sqrt(d2) + dz * 2.0 - desireTier(pa[pid]) * 0.15
 								else
 									score = sqrt(d2) + heightlessBonus(pa[pid], polyInternalDegree(nt, pid), pz, priorZ)
+									-- At an eroded lift edge the closest matching landing
+									-- takes precedence over traffic in the street below.
+									local area = nt.pArea and nt.pArea[pid]
+									if area and area > 0 and d2 <= ERODE_R2 and opts and (area == opts.subzoneId
+										or (opts.areaName and opts.areaName(st.map, area) == opts.subzone)) then
+										score = sqrt(d2) - 30
+									end
 								end
 								if score < bestScore then
 									bestScore = score
@@ -998,13 +1007,7 @@ function Spatial.OtherSurfaces(st, wx, wy, skipTile, skipPoly, opts, nearZ)
 				local bc = pa[pid] % 8
 				local area = pArea and pArea[pid] or 0
 				local buried = (topCityZ > -1e30 and bc == 0 and area == 0 and (topCityZ - z) > 3.0)
-				local ok = not buried
-				if ok and floors and #floors > 0 then
-					ok = false
-					for f = 1, #floors do
-						if abs(z - floors[f]) <= 2.5 then ok = true; break end
-					end
-				end
+				local ok = not buried and allowedFloor(floors, z)
 				if ok and out then
 					for k = 1, #out do
 						if abs(z - out[k].z) < 2.0 then ok = false; break end
