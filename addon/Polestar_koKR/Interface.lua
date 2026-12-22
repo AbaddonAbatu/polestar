@@ -5206,6 +5206,9 @@ L["Empty the cursor first, then press Upgrade again."] = "먼저 커서를 비�
 L["Upgraded %d action button to the highest rank."] = "행동 단축 버튼 %d개를 최고 레벨로 바꿨습니다."
 L["Upgraded %d action buttons to the highest rank."] = "행동 단축 버튼 %d개를 최고 레벨로 바꿨습니다."
 L["Upgrading your action buttons after combat."] = "전투가 끝나면 행동 단축 버튼을 업그레이드합니다."
+L["Try /polestar ranks again after combat."] = "전투가 끝나면 /polestar ranks 명령어를 다시 사용하세요."
+L["No action-bar spells eligible for a rank upgrade."] = "단축바에 더 높은 레벨로 바꿀 수 있는 주문이 없습니다."
+L["Check action bars for older spell ranks"] = "단축바에서 낮은 레벨 주문 찾기"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "배울 새 주문 1개"

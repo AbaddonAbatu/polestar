@@ -5065,6 +5065,9 @@ L["Empty the cursor first, then press Upgrade again."] = "请先清空鼠标指�
 L["Upgraded %d action button to the highest rank."] = "已将 %d 个动作条按钮升级为最高等级。"
 L["Upgraded %d action buttons to the highest rank."] = "已将 %d 个动作条按钮升级为最高等级。"
 L["Upgrading your action buttons after combat."] = "战斗结束后升级你的动作条按钮。"
+L["Try /polestar ranks again after combat."] = "战斗结束后请重试 /polestar ranks。"
+L["No action-bar spells eligible for a rank upgrade."] = "动作条上没有可提升等级的法术。"
+L["Check action bars for older spell ranks"] = "检查动作条上的低等级法术"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "有 1 个新法术可学"
