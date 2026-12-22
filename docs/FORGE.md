@@ -115,16 +115,16 @@ The binaries are not signed. On macOS, the first start is refused: remove the qu
 `xattr -d com.apple.quarantine forge`, or right-click `forge` in Finder and choose Open. On
 Windows, SmartScreen may warn: choose "More info", then "Run anyway".
 
-Then clone the repository, which holds the guides Forge builds from:
+Then clone the repository (with submodules, so `addon/Polestar_Arcade` is present for tests; in an existing clone, run `git submodule update --init`), which holds the guides Forge builds from:
 
 ```sh
-git clone https://github.com/fitzforge/polestar.git
+git clone --recurse-submodules https://github.com/fitzforge/polestar.git
 ```
 
 **From source.** With Rust 1.87 or newer:
 
 ```sh
-git clone https://github.com/fitzforge/polestar.git
+git clone --recurse-submodules https://github.com/fitzforge/polestar.git
 cd polestar/rust
 cargo build --release -p forge        # the program is rust/target/release/forge
 ```
@@ -446,7 +446,7 @@ A fix goes into a record the next build applies, whoever builds:
 | a quest fact: giver, turn-in, prerequisite, objective, XP, races; an NPC's or object's place or rank; a wrong drop | `forever-db/corrections/{quests,npcs,objects,items}.json` |
 | how a quest is done: an item from a chest, a delayed offer, an object to click | `forever-db/corrections/mechanics.json` |
 | whether the route takes a quest; an order players asked for | `data/route-fixes.json` (`overrides`, `deliberate`) |
-| the check that pins it | `tests/guides-reported.test.js`, and the report's entry in `tests/reported-gate.json` (`npm run test:reported`) |
+| the check that pins it | `tests/guides-reported-*.test.js`, and the report's entry in `tests/reported-gate.json` (`npm run test:reported`) |
 | an arrow point: where an objective is done, or where a giver or ender stands; a road the target walks; an objective that needs its own goal line | `data/places.json` |
 | a step's tip, a goal's note (`goalNote`), an optional goal (`optional: true`), a `level` gate before a goal, or a `when` condition on the goal's step (also on a flight step with `at: { guide, goal: "fly", fly }`) | `data/guide-fixes.json` |
 | a hearthstone bind's note (`goalNote`, on `at: { goal: "sethome", sethome: "<inn>" }`, with an optional `guide`); word it with a floor word ("main floor", "one floor below") so the floor-note pass does not add "upstairs" | `data/guide-fixes.json` |

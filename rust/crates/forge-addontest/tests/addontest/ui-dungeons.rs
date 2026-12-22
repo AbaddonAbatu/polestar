@@ -2456,6 +2456,7 @@ fn no_dungeon_line_when_none_fits_the_level_one_cannot_be_entered_or_the_dungeon
 		Polestar.Set("dungeons.enabled", true); out.dungeonsOn = said()
 		uistub.player.level = 25
 		stub.fire("PLAYER_LEVEL_UP", 25)
+		stub.advance(1)
 		out.past = said()
 		emit(out)"#
 	));
@@ -2520,9 +2521,70 @@ fn the_dungeon_line_is_worked_out_once_per_step_and_level_not_at_each_repaint() 
 		local kib = collectgarbage("count") - k0
 		uistub.player.level = 21
 		stub.fire("PLAYER_LEVEL_UP", 21)
-		emit({{ first = first, after = after, kib = kib < 1, onUpdate = dungeonLine():GetScript("OnUpdate") ~= nil, levelUp = n.list }})"#
+		local syncLevelUp = n.list
+		stub.advance(1)
+		emit({{ first = first, after = after, kib = kib < 1, onUpdate = dungeonLine():GetScript("OnUpdate") ~= nil, syncLevelUp = syncLevelUp, levelUp = n.list }})"#
 	));
-	assert_eq!(out[0], json!({ "first": { "list": 1, "plan": 1, "line": WC_LINE }, "after": { "list": 1, "plan": 1 }, "kib": true, "onUpdate": false, "levelUp": 2 }));
+	assert_eq!(out[0], json!({ "first": { "list": 1, "plan": 1, "line": WC_LINE }, "after": { "list": 1, "plan": 1 }, "kib": true, "onUpdate": false, "syncLevelUp": 1, "levelUp": 2 }));
+}
+
+// #4082: PLAYER_LEVEL_UP must not synchronously run DungeonToast grind-line refills inside the
+// level-up burst frame, back-to-back level-ups coalesce into one refill and one heads-up check,
+// and checkSoon reuses the completed candidate list without running DT.Candidates a second time.
+#[test]
+fn level_up_defers_grind_refill_coalesces_back_to_back_dings_and_skips_duplicate_candidates_pass() {
+	let out = run(&format!(
+		r#"{GRIND}
+		Polestar.Codex.Load()
+		grindGuide("t/grind")
+		show("t/grind")
+		local Dg = Polestar.Dungeons
+		local list, cands = Dg.List, DT.Candidates
+		local n = {{ list = 0, cands = 0, levels = {{}} }}
+		Dg.List = function(...) n.list = n.list + 1 return list(...) end
+		DT.Candidates = function(lvl, mode, qid)
+			n.cands = n.cands + 1
+			n.levels[#n.levels + 1] = lvl
+			return cands(lvl, mode, qid)
+		end
+		-- Enable Nav budget path so checkSoon exercises the WithKept -> Candidates pass.
+		Polestar.Nav = {{
+			EstimateKnown = function() return true end,
+			EstimateTravel = function(from, to) return Polestar.DirectTravelCost(from, to) end,
+		}}
+		-- Two back-to-back dings (19 -> 20, 0.2s apart): neither runs DungeonToast synchronously.
+		uistub.player.level = 19
+		stub.fire("PLAYER_LEVEL_UP", 19)
+		local afterFirstSync = {{ list = n.list, cands = n.cands }}
+		stub.advance(0.2)
+		uistub.player.level = 20
+		stub.fire("PLAYER_LEVEL_UP", 20)
+		local afterSecondSync = {{ list = n.list, cands = n.cands }}
+		-- After the 0.6s grind debounce (at t=0.8s): one coalesced grind refill, still before the 1.5s toast.
+		stub.advance(0.6)
+		local afterGrind = {{ list = n.list, cands = n.cands, line = said() }}
+		-- After the 1.5s toast delay from the second ding: one coalesced toast check at level 20,
+		-- and DT.Candidates runs only once (no duplicate second pass inside DT.Check).
+		stub.advance(2.0)
+		local ct = Polestar.UI.ClassToast
+		emit({{
+			afterFirstSync = afterFirstSync,
+			afterSecondSync = afterSecondSync,
+			afterGrind = afterGrind,
+			cands = n.cands,
+			levels = n.levels,
+			dungeon = ct.current and ct.current.dungeon or false,
+		}})"#
+	));
+	let o = &out[0];
+	assert_eq!(o["afterFirstSync"], json!({ "list": 0, "cands": 0 }), "no synchronous work on first PLAYER_LEVEL_UP: {o}");
+	assert_eq!(o["afterSecondSync"], json!({ "list": 0, "cands": 0 }), "no synchronous work on second PLAYER_LEVEL_UP: {o}");
+	assert_eq!(o["afterGrind"]["list"], 1, "grind refill ran once after debounce (coalesced): {o}");
+	assert_eq!(o["afterGrind"]["cands"], 0, "toast check has not run yet at 0.8s: {o}");
+	assert_eq!(o["afterGrind"]["line"], WC_LINE);
+	assert_eq!(o["cands"], 1, "coalesced into one toast check AND no duplicate DT.Candidates call: {o}");
+	assert_eq!(o["levels"], json!([20]), "toast check ran at the latest level (20): {o}");
+	assert_eq!(o["dungeon"], "wailing-caverns");
 }
 
 // Quests first, then the nearest givers (Fitz: "where quests start outside, prefer the dungeon whose quest givers are
@@ -2696,4 +2758,68 @@ fn chosen_dungeons_show_a_bar_from_two_on_in_level_order_kept_per_character_and_
 	assert_eq!(out["gid"], "lookup/pickups/wailing-caverns,blackmaw-hold");
 	assert_eq!(out["cleared"], 0);
 	assert_eq!(out["kept"], 0);
+}
+
+#[test]
+fn grind_line_ignores_secret_unit_level_without_error() {
+	let out = run(&format!(
+		r#"{GRIND}
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({{}}, {{ __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end }})
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+		Polestar.Codex.Load()
+		grindGuide("t/grind")
+		show("t/grind")
+		function UnitLevel() return SECRET end
+		local E = Polestar.Engine
+		local v, g = E.GetStepView(1), E.GetGuide()
+		local first = DT.GrindLine(g, v, v.goals[2])
+		local second = DT.GrindLine(g, v, v.goals[2])
+		emit({{ first = first and first.text or false, second = second and second.text or false, errors = #Polestar.Errors() }})"#
+	));
+	assert_eq!(out[0], json!({ "first": WC_LINE, "second": WC_LINE, "errors": 0 }));
+}
+
+#[test]
+fn dungeon_cards_skin_as_panels_without_pill_borders_in_lanterns_6476() {
+	let p = pack();
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_ui.lua"],
+		before: p.stub_lua,
+		addons: vec![Addon::files("Polestar", &FILES), Addon::files("Polestar_Skins", &["Skins/Lanterns/Lanterns.lua"])],
+		script: format!(
+			r#"uistub.install()
+stub.login()
+{SETUP}
+Polestar.Set("ui.skin", "lanterns")
+Polestar.Dungeons.Open()
+DS.SetBand("all")
+local out = {{}}
+for _, c in ipairs(DS.cards) do
+	if c:IsShown() then
+		local api = c.psSkin and c.psSkin.kit and c.psSkin.kit.api and c.psSkin.kit.api.lanterns or {{}}
+		out[#out + 1] = {{
+			key = c.psKey,
+			psCard = c.psCard and true or false,
+			ground = api.ground and #api.ground or 0,
+			rim = api.rim and #api.rim or 0,
+			pill = api.pill ~= nil,
+			pillRim = api.pillRim ~= nil,
+		}}
+	end
+end
+emit(out)"#
+		),
+		..Default::default()
+	});
+	let cards = out[0].as_array().unwrap();
+	assert!(!cards.is_empty(), "expected shown dungeon cards");
+	for c in cards {
+		assert_eq!(c["psCard"], true, "dungeon card is marked psCard: {c}");
+		assert!(c["ground"].as_i64().unwrap() > 0 && c["rim"].as_i64().unwrap() > 0, "card paints rounded panel ground and rim: {c}");
+		assert_eq!(c["pill"], false, "card does not paint pill cap fill: {c}");
+		assert_eq!(c["pillRim"], false, "card does not paint pill cap rim: {c}");
+	}
 }

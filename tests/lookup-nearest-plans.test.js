@@ -109,3 +109,103 @@ emit({ plans = first, rows = #rows, timed = timed, next = plans, x = s.x, y = s.
 	assert.ok(r.next > 0 && r.next <= NEAREST_PLANS, `a new frame plans again: ${r.next}`);
 	assert.deepEqual([r.x, r.y], [50.7, 50]);
 });
+
+test('cross-continent spawns: a fast portal or boat on another continent is still priced and chosen', () => {
+	const spawns = [];
+	for (let i = 0; i < 200; i++) {
+		spawns.push({ map: 9001, x: 5 + (i % 20) * 0.5, y: 5 + Math.floor(i / 20) * 0.5 });
+	}
+	for (let i = 0; i < 5; i++) spawns.push({ map: 9010, x: 50 + i, y: 50 });
+	for (let i = 0; i < 5; i++) spawns.push({ map: 9011, x: 50 + i, y: 50 });
+	const codex = fixture([spawns]);
+	codex.zones['9010'] = { name: 'Far Reach' };
+	codex.zones['9011'] = { name: 'Portal Cove' };
+	codex.frames['9010'] = { c: 2, left: 0, right: 1000, top: 1000, bottom: 0 };
+	codex.frames['9011'] = { c: 2, left: 1000, right: 2000, top: 1000, bottom: 0 };
+	const [r] = run(codex, `
+local K = Polestar
+plans = 0
+K.TravelCost = function(from, to)
+	plans = plans + 1
+	if to.map == 9011 then return 40 end
+	if to.map == 9010 then return 500 end
+	return K.DirectTravelCost(from, to)
+end
+local rows = L.Sources("item", ${ITEM})
+local row = rows[1]
+local made = plans
+local all, from = K.Codex.Npc(${DROPPER}).spawns, K.PlayerPoint()
+local best, bestT
+for _, s in ipairs(all) do
+	local t = K.TravelCost(from, s)
+	if t and (not bestT or t < bestT) then best, bestT = s, t end
+end
+emit({ plans = made, map = row.map, travel = row.travel, bestMap = best.map, bestT = bestT, total = #all })`);
+	assert.equal(r.total, 210);
+	assert.ok(r.plans <= NEAREST_PLANS + 3, `bounded plans across continents, made ${r.plans}`);
+	assert.equal(r.map, r.bestMap, 'fast cross-continent portal spawn is found');
+	assert.equal(r.travel, r.bestT);
+	assert.equal(r.map, 9011);
+});
+
+test('direct (tooltip) lookup on wide droppers matches brute-force DirectTravelCost', () => {
+	const codex = fixture([ring(200), [{ map: 9010, x: 20, y: 20 }, { map: 9011, x: 80, y: 80 }]]);
+	codex.zones['9010'] = { name: 'Far Reach' };
+	codex.zones['9011'] = { name: 'Portal Cove' };
+	codex.frames['9010'] = { c: 2, left: 0, right: 1000, top: 1000, bottom: 0 };
+	codex.frames['9011'] = { c: 2, left: 1000, right: 2000, top: 1000, bottom: 0 };
+	const [r] = run(codex, `
+local K = Polestar
+local from = K.PlayerPoint()
+local function brute(spawns)
+	local best, bestT
+	for _, s in ipairs(spawns) do
+		local t = K.DirectTravelCost(from, s)
+		if t and (not bestT or t < bestT) then best, bestT = s, t end
+	end
+	return best, bestT
+end
+local s1 = K.Codex.Npc(${DROPPER}).spawns
+local s2 = K.Codex.Npc(${DROPPER + 1}).spawns
+local g1, t1 = L.Nearest(s1, from, true)
+local b1, bt1 = brute(s1)
+local g2, t2 = L.Nearest(s2, from, true)
+local b2, bt2 = brute(s2)
+emit({
+	same = g1.map == b1.map and g1.x == b1.x and g1.y == b1.y and t1 == bt1,
+	cross = g2.map == b2.map and g2.x == b2.x and g2.y == b2.y and t2 == bt2,
+})
+`);
+	assert.equal(r.same, true);
+	assert.equal(r.cross, true);
+});
+
+test('#6578: an unknown Crusader drop rate does not outrank the measured Scarlet Spellbinder rate', () => {
+	const codex = fixture([[{ map: 9001, x: 52, y: 50 }], [{ map: 9001, x: 80, y: 50 }]]);
+	const item = 16252;
+	codex.items[item] = { id: item, name: 'Formula: Enchant Weapon - Crusader', quality: 1, kind: 'recipe', sources: [
+		{ type: 'drop', npc: 4494, chance: 0.18, from: ['client'] },
+		{ type: 'drop', npc: 9451, from: ['client'] },
+	] };
+	codex.npcs[4494] = { ...codex.npcs[DROPPER], id: 4494, name: 'Scarlet Spellbinder', level: 57 };
+	codex.npcs[9451] = { ...codex.npcs[DROPPER + 100], id: 9451, name: 'Scarlet Archmage', level: 57 };
+	const [out] = run(codex, `
+stub.world.setLevel(60)
+stub.advance(0.5)
+local rows = L.Sources("recipe", ${item})
+local guide = assert(L.BuildGuide("recipe", ${item}))
+local target = guide.steps[1].goals[2]
+emit({ rows[1].src.npc, rows[2].src.npc, rows[2].chance or false, target and target.npc or false })`);
+	assert.deepEqual(out, [4494, 9451, false, 4494]);
+});
+
+test('#6578: with no measured drops the default effort applies without showing a rate', () => {
+	const codex = fixture([ring(1), ring(1)]);
+	for (const src of codex.items[ITEM].sources) delete src.chance;
+	const [rows] = run(codex, `
+local rows = L.Sources("item", ${ITEM})
+local npc = Polestar.Codex.Npc(${DROPPER})
+local per = L.KillSeconds(npc.level, 20, npc.elite)
+emit({ rows[1].effort / per, rows[2].effort / per, rows[1].chance or false, rows[2].chance or false })`);
+	assert.deepEqual(rows, [10, 10, false, false]);
+});

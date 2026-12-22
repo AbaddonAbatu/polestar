@@ -166,22 +166,6 @@ const TEXT = {
 		},
 	},
 
-	// The group finder: players on the same quests, loaded while it is on.
-	Polestar_GroupFinder: {
-		title: { deDE: 'Polestar-Gruppensuche', esES: 'Polestar: buscador de grupo', esMX: 'Polestar: buscador de grupo', frFR: 'Polestar : recherche de groupe', koKR: 'Polestar 파티 찾기', ptBR: 'Polestar: localizador de grupo', ruRU: 'Polestar: поиск группы', zhCN: 'Polestar 队伍查找', zhTW: 'Polestar 隊伍搜尋' },
-		notes: {
-			deDE: 'Teil von Polestar: findet Spieler, die es nutzen und an deinen Quests sind, um mit ihnen eine Gruppe zu bilden. Wird geladen, solange es eingeschaltet ist.',
-			esES: 'Parte de Polestar: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.',
-			esMX: 'Parte de Polestar: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.',
-			frFR: 'Fait partie de Polestar : trouve les joueurs qui l\'utilisent et font vos quêtes, pour grouper avec eux. Chargé tant qu\'il est activé.',
-			koKR: 'Polestar의 일부: 같은 퀘스트를 하는 Polestar 사용자를 찾아 함께 파티를 맺습니다. 켜져 있는 동안 불러옵니다.',
-			ptBR: 'Parte do Polestar: encontra os jogadores que o usam e fazem suas missões, para formar grupo com eles. Carregado enquanto estiver ativado.',
-			ruRU: 'Часть Polestar: находит игроков с Polestar на ваших заданиях, чтобы собраться с ними в группу. Загружается, пока включён.',
-			zhCN: 'Polestar 的组成部分：寻找正在做你的任务、同样使用它的玩家，与他们组队。开启时加载。',
-			zhTW: 'Polestar 的一部分：尋找正在做你的任務、同樣使用它的玩家，與他們組隊。開啟時載入。',
-		},
-	},
-
 	// The Language setting's early copy (Polestar_Language): loaded before Polestar, so its files load in that language.
 	Polestar_Language: {
 		title: { deDE: 'Polestar-Sprache', esES: 'Polestar: idioma', esMX: 'Polestar: idioma', frFR: 'Polestar : langue', koKR: 'Polestar 언어', ptBR: 'Polestar: idioma', ruRU: 'Polestar: язык', zhCN: 'Polestar 语言', zhTW: 'Polestar 語言' },
@@ -241,21 +225,8 @@ const TEXT = {
 			zhTW: '在遊戲時記錄任務、路線與世界資料，用於撰寫 Polestar 指南。/psrec',
 		},
 	},
-	// The games to play on a flight (Maps/Arcade.lua): loaded the first time Play is pressed.
-	Polestar_Arcade: {
-		title: { deDE: 'Polestar Arcade', esES: 'Polestar: arcade', esMX: 'Polestar: arcade', frFR: 'Polestar : arcade', koKR: 'Polestar 아케이드', ptBR: 'Polestar: arcade', ruRU: 'Polestar: аркада', zhCN: 'Polestar 街机', zhTW: 'Polestar 街機' },
-		notes: {
-			deDE: 'Teil von Polestar: Spiele zum Spielen während eines Flugs. Wird geladen, wenn du auf Spielen klickst.',
-			esES: 'Parte de Polestar: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.',
-			esMX: 'Parte de Polestar: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.',
-			frFR: 'Fait partie de Polestar : des jeux à jouer pendant un vol. Chargé quand vous cliquez sur Jouer.',
-			koKR: 'Polestar의 일부: 비행 중에 즐기는 게임. 플레이를 누르면 불러옵니다.',
-			ptBR: 'Parte do Polestar: jogos para jogar durante um voo. Carregado quando você clica em Jogar.',
-			ruRU: 'Часть Polestar: игры, чтобы поиграть в полёте. Загружается, когда вы нажимаете «Играть».',
-			zhCN: 'Polestar 的组成部分：飞行途中可玩的游戏。点击“开始游戏”时加载。',
-			zhTW: 'Polestar 的一部分：飛行途中可玩的遊戲。點擊「開始遊戲」時載入。',
-		},
-	},
+	// Polestar_Arcade lives in its own repository (Polestar-Guides/polestar-arcade, checked out here as a
+	// submodule for tests) and owns its own TOC metadata and version.
 	// Polestar Diagnostics (a maintainer's addon): in the repository only, never in a release.
 	Polestar_Diagnostics: {
 		title: { deDE: 'Polestar: Diagnose', esES: 'Polestar: diagnóstico', esMX: 'Polestar: diagnóstico', frFR: 'Polestar : diagnostic', koKR: 'Polestar 진단', ptBR: 'Polestar: diagnóstico', ruRU: 'Polestar: диагностика', zhCN: 'Polestar 诊断', zhTW: 'Polestar 診斷' },

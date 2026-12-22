@@ -451,34 +451,22 @@ emit({ beforePerf = beforePerf, perf = perf, short = R.Text("Stutters after ever
 	assert!(long.chars().count() <= 2000, "the longest report still fits one Discord message: {} characters", long.chars().count());
 }
 
-// The game's profiler gives a frame's time the frame after (LastTime is the frame before's). Fitz's 0.4.4.2 probe
-// showed each slow evaluation twice: by its handler ("Engine.lua:12878 201.1"), and a frame later as the same time
-// outside the handlers ("Polestar 201.3, 199.4 ms outside the handlers"). The figures go on the frame they describe:
-// one slow frame, its handler and the profiler's figure for it, nothing outside.
+// LastTime describes the preceding frame. Keep the two measurements on one entry.
+fn profiled(script: &str) -> Vec<Value> {
+	emitted(&RunAddon { stubs: vec!["stub_diagnostics.lua"], addons: vec![Addon::files("Polestar", &FILES)], login: true, script: format!("{CLOCK}\n{script}"), ..Default::default() })
+}
+
 #[test]
 fn the_profiler_s_figure_for_a_frame_goes_on_that_frame_not_the_next() {
-	let out = run(
-		r#"
-rawset(Enum, "AddOnProfilerMetric", { SessionAverageTime = 0, RecentAverageTime = 1, EncounterAverageTime = 2, LastTime = 3, PeakTime = 4,
-	CountTimeOver1Ms = 5, CountTimeOver5Ms = 6, CountTimeOver10Ms = 7, CountTimeOver50Ms = 8, CountTimeOver100Ms = 9, CountTimeOver500Ms = 10, CountTimeOver1000Ms = 11 })
-prof = { last = 0, app = 16 }
-C_AddOnProfiler = {
-	IsEnabled = function() return true end,
-	GetAddOnMetric = function(name, m) if m == 3 then return prof.last end return 0 end,
-	GetOverallMetric = function(m) if m == 3 then return prof.last end return 0 end,
-	GetApplicationMetric = function(m) if m == 3 then return prof.app end return 0 end,
-	GetTopKAddOnsForMetric = function() return {} end,
-}"#,
+	let out = profiled(
 		r#"
 Polestar.RegisterEvent("QUEST_LOG_UPDATE", slow(200))
-SlashCmdList.POLESTAR("perf")
-stub.advance(0.05)
+P.Start()
+stub.frameWith(16)
 stub.fire("QUEST_LOG_UPDATE")
-stub.advance(0.05)
-prof.last, prof.app = 201, 230
-stub.advance(0.05)
-prof.last, prof.app = 0, 16
-stub.advance(0.05)
+stub.frameWith(16)
+stub.frameWith(230, { Polestar = 201 })
+stub.frameWith(16)
 local frames = {}
 for _, e in ipairs(P.Spikes()) do
 	if e.slow then frames[#frames + 1] = { ms = e.ms, mine = e.mine or false, outside = e.outside or false } end
@@ -496,8 +484,127 @@ emit({ frames = frames, report = P.ReportText() })
 	assert!(!report.contains("200.0 ms outside"), "not counted again outside the handlers: {report}");
 }
 
-// A slow frame's Lua memory: how much the heap grew, and how much of it Polestar's handlers allocated, so a frame
-// where another addon or the client allocated tens of MB (Fitz's 400 ms frame, +39.3 MB) is told from Polestar's own.
+#[test]
+fn profiler_only_frames_keep_their_own_context_and_order_across_consecutive_hitches() {
+	let out = profiled(
+		r#"
+local step = 4
+Polestar.Engine = { GetStepIndex = function() return step end }
+P.Start()
+stub.frameWith(90, { Polestar = 70 }) -- before the probe started
+stub.fire("ADDON_LOADED", "Polestar_Nav_EK")
+Polestar.SafeCall(slow(1))
+stub.frameWith(16)
+step = 5
+Polestar.SafeCall(slow(60))
+stub.frameWith(80, { Polestar = 55 })
+stub.frameWith(100, { Polestar = 85 })
+stub.frameWith(95)
+local list = P.Spikes()
+local report = P.ReportText()
+P.Reset()
+stub.frameWith(120, { Polestar = 90 })
+emit({ first = list[1].mine, step = list[1].step, loaded = list[1].loads, top = list[1].top and list[1].top[1] and list[1].top[1].ms,
+	call = list[2].ms, second = list[3] and list[3].mine, report = report, reset = #P.Spikes() })
+"#,
+	);
+	let row = &out[0];
+	assert_eq!(row["first"], 55.0, "{row}");
+	assert_eq!(row["step"], 4);
+	assert_eq!(row["loaded"], "Polestar_Nav_EK");
+	assert_eq!(row["top"], 1.0);
+	assert_eq!(row["call"], 60.0);
+	assert_eq!(row["second"], 85.0);
+	assert_eq!(row["reset"], 0);
+	let report = row["report"].as_str().unwrap();
+	assert!(report.contains("3 game hitches over 50 ms (Polestar in 2)"), "{report}");
+	let largest = report.split("Largest frames").nth(1).unwrap();
+	assert_eq!(largest.matches("frame ").count(), 2, "{report}");
+	assert!(largest.find("Polestar 85.0").unwrap() < largest.find("Polestar 55.0").unwrap());
+}
+
+#[test]
+fn late_nav_metrics_match_the_slice_even_when_the_spike_ring_wraps() {
+	let out = profiled(
+		r#"
+Polestar_NavEngine = { onSlice = false }
+P.Start()
+stub.fire("ADDON_LOADED", "Polestar_Nav")
+local job = Polestar_NavEngine.onSlice
+for i = 1, P.RING - 2 do job("PathJobs", 2) end
+stub.frameWith(16)
+stub.frameWith(16)
+job("PathJobs", 8)
+stub.frameWith(80, { Polestar_Nav = 65 })
+stub.frameWith(16, { Polestar_Nav = 8 })
+local list = P.Spikes()
+local n = #list
+emit({ full = n == P.RING, delayed = list[n-2].nav, call = list[n-1].ms, slice = list[n].nav,
+	ms = list[n].ms, outside = list[n].outside or false, report = P.ReportText() })
+"#,
+	);
+	let row = &out[0];
+	assert_eq!(row["full"], true);
+	assert_eq!(row["delayed"], 65.0, "{row}");
+	assert_eq!(row["call"], 8.0);
+	assert_eq!(row["slice"], 8.0);
+	assert_eq!(row["ms"], 8.0);
+	assert_eq!(row["outside"], false);
+	assert!(row["report"].as_str().unwrap().contains("3 frames over 5 ms"), "{row}");
+}
+
+#[test]
+fn copied_reports_drop_paths_and_protected_values_from_delayed_frames() {
+	let out = profiled(
+		r#"
+local copied
+Polestar.On("SHOW_COPY", function(_, text) copied = text end)
+issecretvalue = function(value) return value == "HiddenValue" end
+C_AddOnProfiler.GetTopKAddOnsForMetric = function()
+	return { { addOnName = "HiddenValue" }, { addOnName = "PrivateDir\\Addon" }, { addOnName = "Visible", metricValue = 7 } }
+end
+P.Start()
+stub.fire("ADDON_LOADED", "PrivateDir/Addon")
+stub.fire("ADDON_LOADED", "HiddenValue")
+stub.fire("ADDON_LOADED", "Polestar_Nav_EK")
+stub.frameWith(16)
+stub.frameWith(80, { Polestar = 25 })
+Polestar.SafeCall(slow(6))
+stub.frameWith(16)
+P.Stop()
+SlashCmdList.POLESTAR("perf report")
+emit({ copied = copied, compact = table.concat(P.ReportLines(), "\n") })
+"#,
+	);
+	for field in ["copied", "compact"] {
+		let text = out[0][field].as_str().unwrap();
+		assert!(!text.contains("PrivateDir") && !text.contains("HiddenValue"), "{text}");
+		assert!(text.contains("loaded Polestar_Nav_EK") && text.contains("Visible 7"), "{text}");
+	}
+}
+
+#[test]
+fn stopping_cancels_sampling_and_queued_router_callbacks_run_without_the_probe() {
+	let out = run(
+		r#"Polestar_NavEngine = { after = function(fn) C_Timer.After(0, fn) end }"#,
+		r#"
+local heap, checks = collectgarbage, 0
+collectgarbage = function(...) checks = checks + 1; return heap(...) end
+local ticker, new = nil, C_Timer.NewTicker
+C_Timer.NewTicker = function(...) ticker = new(...); return ticker end
+local ran = false
+P.Start()
+Polestar_NavEngine.after(function() ran = true end)
+P.Stop()
+reads, checks = 0, 0
+stub.advance(6)
+emit({ ran = ran, cancelled = ticker:IsCancelled(), reads = reads, checks = checks, calls = P.Calls() })
+"#,
+	);
+	assert_eq!(out[0], serde_json::json!({"ran":true, "cancelled":true, "reads":0, "checks":0, "calls":0}));
+}
+
+// Compare growth inside nested handlers with growth outside any handler.
 #[test]
 fn a_slow_frame_says_how_much_of_the_memory_polestar_s_handlers_allocated() {
 	let out = run(
@@ -505,7 +612,8 @@ fn a_slow_frame_says_how_much_of_the_memory_polestar_s_handlers_allocated() {
 		r#"
 local keep = {}
 local function allocate(n) for i = 1, n do keep[#keep + 1] = { i, tostring(i), {} } end end
-Polestar.RegisterEvent("QUEST_LOG_UPDATE", function() fake = fake + 6; allocate(20000) end)
+local function nested() fake = fake + 6; allocate(20000) end
+Polestar.RegisterEvent("QUEST_LOG_UPDATE", function() Polestar.SafeCall(nested) end)
 Polestar.RegisterEvent("BAG_UPDATE", slow(6))
 collectgarbage("stop")
 SlashCmdList.POLESTAR("perf")
@@ -527,9 +635,43 @@ emit({ frames = frames, report = P.ReportText() })
 	let frames = out[0]["frames"].as_array().unwrap();
 	assert_eq!(frames.len(), 2, "{frames:?}");
 	let (grew0, own0) = (frames[0]["grew"].as_f64().unwrap(), frames[0]["own"].as_f64().unwrap());
-	assert!(grew0 >= 1024.0 && own0 >= grew0 * 0.9, "the handler's own allocation is the frame's: {frames:?}");
+	assert!(grew0 >= 1024.0 && own0 >= grew0 * 0.9 && own0 <= grew0 * 1.1, "the handler's own allocation is the frame's: {frames:?}");
 	let (grew1, own1) = (frames[1]["grew"].as_f64().unwrap(), frames[1]["own"].as_f64().unwrap());
 	assert!(grew1 >= 1024.0 && own1 < 64.0, "memory allocated outside Polestar's handlers is not theirs: {frames:?}");
 	let report = out[0]["report"].as_str().unwrap();
 	assert!(report.contains("(Polestar's handlers 0.0 MB)"), "{report}");
+}
+
+#[test]
+fn perf_spike_context_drops_secret_unit_map_without_error() {
+	let script = r#"
+uistub.install()
+stub.login()
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+C_Map = C_Map or {}
+C_Map.GetBestMapForUnit = function() return SECRET end
+
+local P, R = Polestar.Perf, Polestar.UI.Report
+local fake = 0
+debugprofilestop = function() return fake end
+Polestar.RegisterEvent("QUEST_LOG_UPDATE", function() fake = fake + 41.3 end)
+SlashCmdList.POLESTAR("perf")
+stub.fire("QUEST_LOG_UPDATE")
+stub.advance(0.05)
+local d = R.Details()
+local text = R.Text("Spike in combat", d)
+emit({ errors = #Polestar.Errors(), hasPerf = text:find("Perf: on ", 1, true) ~= nil })
+"#;
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_ui.lua", "stub_encoding.lua"],
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
+		script: script.into(),
+		..Default::default()
+	});
+	assert_eq!(out[0]["errors"], 0);
+	assert_eq!(out[0]["hasPerf"], true);
 }

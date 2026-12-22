@@ -209,3 +209,53 @@ test('banners tint by their kind and resting glyphs are dim; the accent stays th
 	assert.ok(rows.length >= 2, 'open goals on the card');
 	for (const r of rows) assert.deepEqual([r.accent, r.dim], r.live ? [true, false] : [false, true]);
 });
+
+test('empty noguide pane shows Guides.Suggest title rather than catch-up StartingGuide (#6926)', () => {
+	const [out] = run(`
+		local west = "forever/alliance/02-westfall"
+		Polestar.RegisterGuide({ id = west, pack = "test", title = "Westfall", minLevel = 12, maxLevel = 17,
+			steps = { { goals = { { t = "accept", quest = 36, title = "Westfall Stew", npc = 235, npcName = "Salma Saldean" } } } } })
+		uistub.suggestions = { west }
+		Polestar.Engine.StartingGuide = function() return uistub.elwynn end
+		Polestar.Engine.SetGuide(nil)
+		Polestar.Set("ui.shown", true)
+		GF.Render(); GF.Layout(); stub.advance(0.2)
+		emit({ shown = GF.parts.empty:IsShown(), text = GF.parts.empty.Text:GetText(), primary = GF.parts.empty.Primary.Label:GetText() })
+	`);
+	assert.equal(out.shown, true);
+	assert.match(out.text, /Westfall/);
+	assert.doesNotMatch(out.text, /Elwynn/);
+	assert.equal(out.primary, 'Start guide');
+});
+
+test('PlayNext falls back to the generic why line when UnitLevel returns a secret value', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		script: `
+w = stub.world
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.moveTo(1429, 48, 42)
+Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+local steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } }
+Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", minLevel = 1, maxLevel = 10, next = "test/b", steps = steps })
+Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Westfall", minLevel = 10, maxLevel = 17, steps = steps })
+stub.login()
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+Polestar.Set("ui.shown", true)
+local function boom() error("secret touched") end
+local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+	__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+local baseIsSecret = issecretvalue
+function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+function UnitLevel() return SECRET end
+local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+E.SetGuide("test/a")
+E.Skip()
+GF.Render(); GF.Layout(); stub.advance(1)
+local card = GF.PlayNext.card()
+emit({ why = card.Why:GetText(), errors = #Polestar.Errors() })`,
+	}).emitted;
+	assert.equal(out.why, 'Next in your route');
+	assert.equal(out.errors, 0);
+});

@@ -26,14 +26,18 @@ local T = {
 	{ x = -7923.7, y = -4783 }, -- Rog'mar flight master
 	{ x = -8226, y = -5790.6, z = 5 }, -- Powderfuse Port's dock
 }
-local function many(goal, targets)
+local function many(goal, targets, map)
 	Path.ClearCaches()
-	local costs, reason = Path.FindManySync(0, goal, targets, OPTS, true)
+	local costs, reason = Path.FindManySync(map or 0, goal, targets, OPTS, true)
 	local c = {}
 	for i = 1, #targets do c[i] = costs[i] == nil and "nil" or type(costs[i]) == "number" and "priced" or tostring(costs[i]) end
 	return { costs = c, reason = tostring(reason) }
 end
-emit({ pocket = many(kilgar, T), alone = many(kilgar, { T[1] }), outside = many(outside, T) })
+C_AddOns.LoadAddOn("Polestar_Nav_Kalimdor")
+local isolated = { x = 9950, y = 2200 }
+local mainland = { {x=4393.5,y=-2836.4}, {x=3579.4,y=-1515.7}, {x=3454.4,y=-1520.7} }
+emit({ kilgar = many(kilgar,T), outside = many(outside,T), pocket = many(isolated,mainland,1),
+	alone = many(isolated,{mainland[1]},1), control = many({x=4966.3,y=-1853.5},mainland,1) })
 "#;
 
 #[test]
@@ -56,6 +60,8 @@ fn a_measure_into_a_target_without_a_height_no_walk_reaches_leaves_its_places_th
 	.into_iter()
 	.next()
 	.unwrap_or(Value::Null);
+	assert_eq!(out["kilgar"]["costs"], json!(["priced", "priced", "priced"]), "Kilgar reachable: {out}");
+	assert_eq!(out["control"]["costs"], json!(["priced", "priced", "priced"]), "mainland control: {out}");
 	assert_eq!(out["pocket"], json!({ "costs": ["nil", "nil", "nil"], "reason": "nil" }), "no place reaches him: estimates, no refusal: {out}");
 	assert_eq!(out["alone"]["costs"], json!(["false"]), "a lone place stays refused: {out}");
 	assert_eq!(out["outside"], json!({ "costs": ["priced", "priced", "priced"], "reason": "nil" }), "outside the fortress every place is priced: {out}");

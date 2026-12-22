@@ -68,10 +68,8 @@ zone Stormwind City
 # (wago.tools): its mount type's MountCapability asks for Riding 0 and gives 100%
 # speed; PlayerCondition 27943 asks only for the Paladin quest "Judgment and
 # Redemption" (7647).
-# Horde paladins: the Forever client has a Summon Forsaken Charger (spell
-# 1296534); news reports name its quest "Justice and Retribution", but
-# Forever's quest data has no quest for it yet (searched 2026-10-29), so this
-# guide stays Alliance.
+# Horde paladins: Forsaken Paladins have their own level-60 chain (Justice
+# and Retribution, 97174-97186) in forever/collectibles/mounts/horde/paladin-charger.
 # Based on data, not play: the beta capped at level 30 until launch on
 # 4 November.
 
@@ -108,10 +106,22 @@ step Back to Lord Grayson
   turnin 7639                         -- Lord Grayson Shadowbreaker
   accept 7640
 
+step Fly to Chillwind Camp
+  when taxi "Chillwind Camp"
+  zone Stormwind City
+  tip Fly to Chillwind Camp in the Western Plaguelands for the ride to Terrordale.
+  goto 66.3,62.1 "Stormwind flight master"
+  fly "Chillwind Camp"
+
+step Terrordale
+  zone Eastern Plaguelands
+  tip Terrordale lies in the far north-west of the Eastern Plaguelands, west of the Stratholme gates: from Chillwind Camp in the Western Plaguelands, ride north-east over the Thondroril River.
+  goto 10.9,25.2 map 1423 live "Terrordale"
+
 step Exorcising Terrordale
   zone Eastern Plaguelands
-  tip Terrordale lies in the far north-west of the Eastern Plaguelands, west of the Stratholme gates. Stand inside a green glowing patch on the ground (a Terrordale Haunting Spirit; some are inside the ruined houses) and use the Exorcism Censer: up to three Terrordale Spirits (level 59-60) rise and attack. Their Wailing Dead lowers all your stats by 30%: fight them one at a time and use Turn Undead. The patches come back quickly; several paladins can work side by side.
-  use 18752 @14.5,25.5                -- Exorcism Censer, inside a green patch
+  tip Stand inside a green glowing patch on the ground (a Terrordale Haunting Spirit; some are inside the ruined houses) when activating the Exorcism Censer: up to three Terrordale Spirits (level 59-60) rise and attack. Their Wailing Dead lowers all your stats by 30%: fight them one at a time and use Turn Undead. The patches come back quickly; several paladins can work side by side.
+  use 18752 @14.5,25.5 map 1423 live  -- Exorcism Censer, inside a green patch
   kill 14564 quest 7640.1             -- Terrordale Spirits x25
 
 step Lord Grayson Shadowbreaker
@@ -162,10 +172,9 @@ step Enriched Manna Biscuits
 
 step Merideth Carlson
   zone Hillsbrad Foothills
-  tip Merideth Carlson breeds horses in Southshore's stable. She makes the Manna-Enriched Horse Feed from the 20 biscuits and 50 gold, taken at the hand-in.
+  tip Merideth Carlson breeds horses in Southshore's stable. She makes the Manna-Enriched Horse Feed from the 20 Enriched Manna Biscuits (buy them from Argent Quartermaster Lightspark at Chillwind Camp if you haven't yet) and 50 gold, taken at the hand-in.
   money 50g
   accept 7645                         -- Merideth Carlson
-  buy 13724 x20 npc 10857             -- Enriched Manna Biscuits: Argent Quartermaster Lightspark, Chillwind Camp
   turnin 7645 reward 18775            -- Manna-Enriched Horse Feed
 
 step Dire Maul: Tendris Warpwood
@@ -184,9 +193,10 @@ step Lord Grayson Shadowbreaker
 # ---------------------------------------------------------------- Darkreaver
 
 step Two diamonds
+  zone Stormwind City
   tip An Azerothian Diamond comes from Thorium veins and obsidian, about one vein in a hundred; a Pristine Black Diamond drops rarely from elites of level 59 and up (Revanchion and Lord Blackwood about one kill in nine and one in a hundred). The Auction House is the usual source of both.
-  collect 12800 quest 7646.1          -- Azerothian Diamond
-  collect 18335 quest 7646.2          -- Pristine Black Diamond
+  collect 12800 quest 7646.1 @61.2,71.3 live -- Azerothian Diamond: Trade District Auction House
+  collect 18335 quest 7646.2 @61.2,71.3 live -- Pristine Black Diamond: Trade District Auction House
 
 step Lord Grayson Shadowbreaker
   zone Stormwind City

@@ -25,9 +25,12 @@ const WHERE = `Put the fix where every build applies it:
   - how a quest is done (an item from a chest, a delayed offer, an object to click):
     forever-db/corrections/mechanics.json
   - whether the route takes a quest, or an order players asked for: data/route-fixes.json
-  - the check that pins the fix: tests/guides-reported.test.js
-A step's wording, tip or arrow point has no record file yet: describe the fix on the issue and the
-maintainer applies it. docs/FORGE.md, "Fixing a generated guide", has the details.`;
+  - an arrow point (where an objective is done, where a giver or an ender stands): data/places.json
+  - a step's tip, a goal's note, an optional goal, a level gate, a when condition, goal rows of a
+    step: data/guide-fixes.json
+  - the check that pins the fix: tests/guides-reported-*.test.js
+A step's title has no record file yet: describe the fix on the issue and the maintainer applies it.
+docs/FORGE.md, "Fixing a generated guide", has the details.`;
 
 /** Files of a manifest whose bytes no longer match, as "<path>: edited" or "<path>: missing". */
 function edited(m) {
@@ -44,4 +47,13 @@ function edited(m) {
 test('generated guides and the seed are not edited by hand', { skip: manifests.length === 0 && 'no guides/GENERATED.json or forge/seed/SEED.json (before the Forge cutover)' }, () => {
 	const bad = manifests.flatMap(edited);
 	assert.deepEqual(bad, [], `These files are written by forge build, which would undo the edit:\n  ${bad.join('\n  ')}\n${WHERE}`);
+});
+
+// The forge prints the same message (`forge guide check-generated`: WHERE_FIXES_GO in
+// rust/crates/forge/src/generated.rs). The two copies are kept alike here: they came apart once.
+test('the forge says the same of where a fix goes', () => {
+	const src = fs.readFileSync(path.join(root, 'rust', 'crates', 'forge', 'src', 'generated.rs'), 'utf8');
+	const m = /pub const WHERE_FIXES_GO: &str = "((?:[^"\\]|\\.)*)";/s.exec(src);
+	assert.ok(m, 'generated.rs holds WHERE_FIXES_GO as one string literal');
+	assert.equal(m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\'), WHERE);
 });

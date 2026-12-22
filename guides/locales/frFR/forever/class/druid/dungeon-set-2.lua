@@ -90,12 +90,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "Mux prend le {item:21938}, puis demande le {item:21939} que vous avez déjà, et vous donne le {item:22115}. Gardez le Révélateur jusqu'au bout : c'est le seul moyen de voir {npc:16016} et {npc:16033}.",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16716} Wildheart Belt · {area:2057} Scholomance · {area:1583} Blackrock Spire · {area:2279} Stratholme · {item:16717} Wildheart Gloves
-	["{quest:84163} takes your {item:16716}: a rare drop from the mobs of {area:2057}, {area:1583} and {area:2279}, or the auction house, and your {item:16717}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house."] = "{quest:84163} prend votre {item:16716} : butin rare sur les monstres de {area:2057}, {area:1583} et {area:2279}, ou l'hôtel des ventes, et votre {item:16717} : butin rare sur les monstres de {area:2279} et {area:1583}, ou l'hôtel des ventes.",
+	-- {quest:84163} Just Compensation · {item:16716} Wildheart Belt · {area:2057} Scholomance · {area:1583} Blackrock Spire · {area:2279} Stratholme · {item:16717} Wildheart Gloves · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16716}: a rare drop from the mobs of {area:2057}, {area:1583} and {area:2279}, or the auction house, and your {item:16717}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16716} Wildheart Belt · {area:2057} Scholomance · {area:1583} Blackrock Spire · {area:2279} Stratholme · {item:16717} Wildheart Gloves
-	["{quest:84171} takes your {item:16716}: a rare drop from the mobs of {area:2057}, {area:1583} and {area:2279}, or the auction house, and your {item:16717}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house."] = "{quest:84171} prend votre {item:16716} : butin rare sur les monstres de {area:2057}, {area:1583} et {area:2279}, ou l'hôtel des ventes, et votre {item:16717} : butin rare sur les monstres de {area:2279} et {area:1583}, ou l'hôtel des ventes.",
+	-- {quest:84171} Just Compensation · {item:16716} Wildheart Belt · {area:2057} Scholomance · {area:1583} Blackrock Spire · {area:2279} Stratholme · {item:16717} Wildheart Gloves · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16716}: a rare drop from the mobs of {area:2057}, {area:1583} and {area:2279}, or the auction house, and your {item:16717}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -115,9 +117,11 @@ return {
 	["{npc:16031}, in the Baron's room"] = "{npc:16031}, dans la salle du Baron",
 	["she gives you her locket"] = "elle vous donne son médaillon",
 
-	-- Step 21: Lhara
+	-- Step 21: Enchanted Leather
 	-- {quest:8947} Anthion's Strange Request · {item:12810} Enchanted Leather · {npc:14846} Lhara · {zone:1429} Elwynn Forest · {zone:1412} Mulgore
 	["{quest:8947} takes 20 {item:12810}. Enchanters make it and the auction house has it; {npc:14846} sells it at the Darkmoon Faire, which stands in {zone:1429} or {zone:1412} in turn: go to the one where it is now."] = "{quest:8947} demande 20 {item:12810}. Les enchanteurs en fabriquent et l'hôtel des ventes en a ; {npc:14846} en vend à la foire de Sombrelune, tour à tour à {zone:1429} ou à {zone:1412} : allez là où elle se tient en ce moment.",
+	-- {item:12810} Enchanted Leather · {npc:14846} Lhara
+	["{item:12810} ({npc:14846}, Darkmoon Faire)"] = "",
 
 	-- Step 23: Anthion Harmon: Anthion's Strange Request
 	-- {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:14846} Lhara
@@ -175,8 +179,8 @@ return {
 	["{item:12846}, while you fight the Scourge"] = "",
 
 	-- Step 37: Hallowed Brazier
-	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp
-	["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, le Rempart) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
+	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
+	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, {area:813}) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
 
 	-- Step 38: Blackrock Depths and Upper Blackrock Spire
 	-- {area:1584} Blackrock Depths
@@ -264,4 +268,7 @@ return {
 	-- ["{npc:16016}'s ghost waits on the bridge before {area:2279}'s main gate, at the north end of the {zone:1423}. Use the {item:22115} there to see him."] = "Le fantôme de {npc:16016} attend sur le pont devant la porte principale de {area:2279}, au nord de {zone:1423}. Utilisez-y l'objet {item:22115} pour le voir.",
 	-- ["{npc:16032} finishes the {item:21986}: plant it in the Ring of Law in {area:1584}."] = "{npc:16032} termine le {item:21986} : plantez-le dans l'Arène de la Loi à {area:1584}.",
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "Le fantôme de {npc:16033} se tient sur la corniche devant le portail de {area:1583}, tout en haut de {area:254} : utilisez le Révélateur de fantômes à cet endroit. {quest:8961} demande le {item:21987} ({npc:9017} à {area:1584}), le {item:21988} ({npc:9816} au sommet du pic Rochenoire), le {item:21989} (le {npc:15206} en {zone:1451}) et un {item:22014} de l'{faction:529}.",
+	-- ["{object:2160} quartermasters ({area:2268}, {area:3197}, the Bulwark) sell it: 133 gold 33 silver, less with your reputation discount."] = "Les intendants de l'{object:2160} ({area:2268}, {area:3197}, le Rempart) le vendent : 133 po 33 pa, moins avec la remise de réputation.",
+	-- ["{quest:84163} takes your {item:16716}: a rare drop from the mobs of {area:2057}, {area:1583} and {area:2279}, or the auction house, and your {item:16717}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house."] = "{quest:84163} prend votre {item:16716} : butin rare sur les monstres de {area:2057}, {area:1583} et {area:2279}, ou l'hôtel des ventes, et votre {item:16717} : butin rare sur les monstres de {area:2279} et {area:1583}, ou l'hôtel des ventes.",
+	-- ["{quest:84171} takes your {item:16716}: a rare drop from the mobs of {area:2057}, {area:1583} and {area:2279}, or the auction house, and your {item:16717}: a rare drop from the mobs of {area:2279} and {area:1583}, or the auction house."] = "{quest:84171} prend votre {item:16716} : butin rare sur les monstres de {area:2057}, {area:1583} et {area:2279}, ou l'hôtel des ventes, et votre {item:16717} : butin rare sur les monstres de {area:2279} et {area:1583}, ou l'hôtel des ventes.",
 }
