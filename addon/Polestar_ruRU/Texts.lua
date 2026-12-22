@@ -6137,7 +6137,6 @@ t.guides["forever/horde/50-60/03-winterspring"] = (function() return {
 		["Fly to {area:1638}"] = "Летите сюда: {area:1638}",
 		["Fly to {area:2255}"] = "Летите сюда: {area:2255}",
 		["Inside"] = "Внутри",
-		["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "Мастерская Лив – в северном конце пристани ({area:392}); {object:149036} стоит внутри.",
 		["Raging Owlbeasts"] = "Бешеные совухи",
 		["{area:2408} flight master"] = "Распорядитель полетов: {area:2408}",
 		["{area:392} flight master"] = "Распорядитель полетов: {area:392}",

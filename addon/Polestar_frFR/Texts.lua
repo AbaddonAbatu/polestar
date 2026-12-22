@@ -7784,7 +7784,6 @@ t.guides["forever/horde/50-60/03-winterspring"] = (function() return {
 		["Fly to {area:1638}"] = "Volez jusqu'à {area:1638}",
 		["Fly to {area:2255}"] = "Prendre un vol pour {area:2255}",
 		["Inside"] = "À l'intérieur",
-		["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "L'atelier de Liv Rizzlefix se trouve au bout nord des quais de {area:392} ; le {object:149036} est à l'intérieur.",
 		["Raging Owlbeasts"] = "Chouettards enragés ({npc:7451})",
 		["The {item:11242} grows inside a ruined building north of {npc:7775}'s camp, east of the harpies' {area:1114}: climb in through the broken part of its wall.\nOr the front door: {npc:9467} guards it, and the Bait Gregan sells draws him off when you use it beside him. Half the players in our recordings went in that way, half through the wall."] = "La {item:11242} pousse dans un bâtiment en ruine au nord du camp de {npc:7775}, à l'est de {area:1114} des harpies : entrez par la partie effondrée de son mur.\nOu par la porte d'entrée : {npc:9467} la garde, et l'appât que vend Gregan l'attire ailleurs si vous l'utilisez à côté de lui. Dans nos enregistrements, la moitié des joueurs sont passés par là, l'autre moitié par le mur.",
 		["{area:2408} flight master"] = "Maître de vol de {area:2408}",

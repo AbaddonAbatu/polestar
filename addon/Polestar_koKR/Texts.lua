@@ -6167,7 +6167,6 @@ t.guides["forever/horde/50-60/03-winterspring"] = (function() return {
 		["Fly to {area:1638}"] = "{area:1638}(으)로 날아가기",
 		["Fly to {area:2255}"] = "{area:2255}(으)로 날아가기",
 		["Inside"] = "내부",
-		["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "리브의 작업장은 {area:392} 부두 북쪽 끝에 있으며, {object:149036}은(는) 그 안에 있습니다.",
 		["Raging Owlbeasts"] = "흉포한 올빼미야수",
 		["{area:2408} flight master"] = "{area:2408} 비행 조련사",
 		["{area:392} flight master"] = "{area:392} 비행 조련사",

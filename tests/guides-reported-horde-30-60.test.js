@@ -3926,6 +3926,24 @@ describe('Horde 30-60 route flow audit', () => {
 	});
 });
 
+// The writer test applies this record to both seeds. The checked-in guides
+// receive it when the maintainer publishes the next generated routes.
+test("#5140: the Stone Circle pickup correction covers both factions", () => {
+	const { fixes } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8'));
+	const fix = fixes.find((f) => f.issue === 5140);
+	assert.deepEqual(fix.at, { quest: 3444, goal: 'objective', objective: 1 });
+	assert.equal(fix.faction, undefined);
+	assert.match(fix.tip, /Marvon's Chest outside .*door/);
+});
+
+test('The Stone Circle (#5140) points outside the workshop for both factions', { skip }, () => {
+	for (const faction of ['alliance', 'horde']) {
+		const list = goals(`forever/${faction}/50-60/03-winterspring.guide`);
+		const { step } = list[at(list, 'Stone Circle', is('collect', 3444))];
+		assert.match([step.note, step.tip].flat().join(" "), /Marvon's Chest outside/);
+	}
+});
+
 // #6517 (BigEasy, 0.5.0 Beta): Supplies and Studies (97663) pointed at the Dustbelcher camp in the east of the
 // Badlands (62.0,70.2), which has the ogres but neither Etched Stone. The quest asks for ogres in the Dustbowl,
 // where both stones stand beside the ogre camp (data/recorded/quests.json: 30.21,58.25, 31.68,60.9, 28.85,60.4).

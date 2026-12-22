@@ -7616,7 +7616,6 @@ t.guides["forever/horde/50-60/03-winterspring"] = (function() return {
 		["Fly to {area:2255}"] = "飛往{area:2255}",
 		["Fly to {area:392}"] = "飛往{area:392}",
 		["Inside"] = "在裡面",
-		["Liv's workshop is at the north end of {area:392}'s docks; {object:149036} stands inside it."] = "莉芙的工作室在{area:392}碼頭北端；{object:149036}就在裡面。",
 		["Raging Owlbeasts"] = "狂怒的梟獸",
 		["{area:2408} flight master"] = "{area:2408}的飛行管理員",
 		["{area:392} flight master"] = "{area:392}飛行管理員",

@@ -262,6 +262,22 @@ fn northshire_abbey_takes_mcbrides_follow_ups_before_brother_paxton() {
 }
 
 #[test]
+fn stone_circle_is_outside_livs_workshop_for_both_factions() {
+	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 5140).collect::<Vec<_>>() });
+	for (side, faction) in [("horde", "Horde"), ("alliance", "Alliance")] {
+		let file = format!("forever/{side}/50-60/03-winterspring.guide");
+		let seed = std::fs::read_to_string(root.join("forge/seed/guides").join(&file)).unwrap();
+		let mut tree = BTreeMap::from([(file.clone(), seed.clone())]);
+		apply(&mut tree, std::slice::from_ref(&file), &HashSet::from([3444]), Some(faction), Records { places: None, guide_fixes: Some(&records) }, None);
+		let step = tree[&file].split("\nstep ").find(|s| s.contains("collect 10556 quest 3444.1")).unwrap();
+		assert!(step.contains("Marvon's Chest outside") && step.contains("door"), "{faction}: {step}");
+		assert_eq!(without_tips(&tree[&file]), without_tips(&seed));
+	}
+}
+
+#[test]
 fn elwynn_binding_sends_the_warlock_down_to_the_circle_before_using_the_choker() {
 	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 	let all = document("data/guide-fixes.json");

@@ -97,6 +97,23 @@
 			"issue": 4456
 		},
 		{
+			"id": "5140-marvon-chest",
+			"at": {
+				"quest": 3444,
+				"goal": "objective",
+				"objective": 1
+			},
+			"tip": "The Stone Circle is in Marvon's Chest outside the door of Liv Rizzlefix's workshop at the north end of Ratchet's docks.",
+			"note": "Both routes collect the Stone Circle here. The Horde step sends players inside for Liv, but the chest is outside.",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#5140: PierreAnken's screenshot shows Liv saying she left it outside by the door (issuecomment-7339988153)."
+				}
+			],
+			"issue": 5140
+		},
+		{
 			"id": "arathi-elven-gems-equip-goggles",
 			"at": { "quest": 666, "goal": "collect", "item": 4492 },
 			"goalNote": "Underwater. Wear the Goggles of Gem Hunting to see the gems on the minimap.",
