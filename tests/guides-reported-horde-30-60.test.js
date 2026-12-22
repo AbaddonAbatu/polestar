@@ -3926,6 +3926,24 @@ describe('Horde 30-60 route flow audit', () => {
 	});
 });
 
+// The writer test applies this record to both seeds. The checked-in guides
+// receive it when the maintainer publishes the next generated routes.
+test("#5140: the Stone Circle pickup correction covers both factions", () => {
+	const { fixes } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8'));
+	const fix = fixes.find((f) => f.issue === 5140);
+	assert.deepEqual(fix.at, { quest: 3444, goal: 'objective', objective: 1 });
+	assert.equal(fix.faction, undefined);
+	assert.match(fix.tip, /Marvon's Chest outside .*door/);
+});
+
+test('The Stone Circle (#5140) points outside the workshop for both factions', { skip }, () => {
+	for (const faction of ['alliance', 'horde']) {
+		const list = goals(`forever/${faction}/50-60/03-winterspring.guide`);
+		const { step } = list[at(list, 'Stone Circle', is('collect', 3444))];
+		assert.match([step.note, step.tip].flat().join(" "), /Marvon's Chest outside/);
+	}
+});
+
 // #6517 (BigEasy, 0.5.0 Beta): Supplies and Studies (97663) pointed at the Dustbelcher camp in the east of the
 // Badlands (62.0,70.2), which has the ogres but neither Etched Stone. The quest asks for ogres in the Dustbowl,
 // where both stones stand beside the ogre camp (data/recorded/quests.json: 30.21,58.25, 31.68,60.9, 28.85,60.4).
@@ -3957,6 +3975,21 @@ test("Horde Burning Steppes (#6695): Krom'Grul tip mentions both Dreadmaul Rock 
 	const tip = [kg.step.tip, kg.step.note].flat().filter(Boolean).join(' ');
 	assert.match(tip, /82\.7,\s*38\.9/);
 	assert.match(tip, /75\.5,\s*48\.0/);
+});
+
+test('Un’Goro (#7009): warn about elites at Research Equipment, before the bones', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const fix = fixes.find((f) => f.at.guide === 'forever/horde/50-60/01-un-goro-crater' && f.at.quest === 3881 && f.at.goal === 'objective' && f.at.objective === 2);
+	assert.ok(fix, 'warn at the equipment, not the food crates or the hand-in');
+	assert.match(fix.tip, /elite/i);
+	assert.match(fix.tip, /Stegodon/i);
+	assert.match(fix.tip, /Elder Diemetradon/i);
+});
+
+test('Expedition Salvation (#7009) warns at the Research Equipment pickup', { skip }, () => {
+	const list = goals('forever/horde/50-60/01-un-goro-crater.guide');
+	const { step } = list.find(({ goal }) => goal.quest === 3881 && goal.item === 11112);
+	assert.match([step.note, step.tip].flat().join(" "), /elite Plated Stegodons/);
 });
 
 // #6633 (bron, 5.0.2 Beta): an Orc Hunter at 48 stood on Velarok Windblade's hand-in of Forging the Shaft (3443)
@@ -4016,4 +4049,26 @@ test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop 
 	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
 	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
 	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
+});
+
+// #6979 (Cenden, 0.5.0.3 Beta): Supplies and Studies (97663) pointed at the eastern Dustbelcher camp (62.0,70.2)
+// instead of Mirage Flats and Camp Cagg on the west side of the Badlands (29.94,61.44 live), where the stone etchings
+// and Dustbelcher Ogres (2701/2715) sit.
+test('Badlands (#6979): data/places.json and data/guide-fixes.json move Supplies and Studies to Mirage Flats', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 'complete' && p.issue === 6979);
+	assert.ok(place && place.at, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.deepEqual(place.at, { map: 1418, x: 28.85, y: 60.4, frame: 'live' });
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6979 && f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
+	assert.match((tip && tip.tip) || '', /Mirage Flats/);
+});
+
+test('Badlands (#6836, #6979) tracks the supplies and both rubbings separately', { skip }, () => {
+	const list = goals('forever/horde/30-40/06-badlands.guide').map(({ goal }) => goal).filter((g) => g.quest === 97663 && g.item === 278515);
+	assert.deepEqual(list.map((g) => [g.t, g.oi, g.map, g.x, g.y]), [
+		['collect', 1, 1418, 30.21, 58.25],
+		['use', 2, 1418, 31.68, 60.9],
+		['use', 3, 1418, 28.85, 60.4],
+	]);
 });

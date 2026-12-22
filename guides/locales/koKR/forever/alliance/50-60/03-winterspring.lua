@@ -64,8 +64,8 @@ return {
 	["From Theramore, ride west into the {zone:1413} and north up the coast to {area:392}."] = "",
 
 	-- Step 12: The Stone Circle
-	-- {quest:3444} The Stone Circle
-	["{quest:3444} stands on the hill just south-west of the flight master."] = "",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 
 	-- Step 13: Islen Waterseer
 	-- {npc:5901} Islen Waterseer

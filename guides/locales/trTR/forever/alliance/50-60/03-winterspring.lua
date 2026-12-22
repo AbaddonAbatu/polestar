@@ -66,8 +66,8 @@ return {
 	["From Theramore, ride west into the {zone:1413} and north up the coast to {area:392}."] = "Theramore'dan batıya, {zone:1413} bölgesine git ve kıyı boyunca kuzeye, {area:392}'a çık.",
 
 	-- Step 12: The Stone Circle
-	-- {quest:3444} The Stone Circle
-	["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}, uçuş ustasının hemen güneybatısındaki tepede duruyor.",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 
 	-- Step 13: Islen Waterseer
 	-- {npc:5901} Islen Waterseer
@@ -914,6 +914,7 @@ return {
 	-- ["{npc:9860}, below ground"] = "{npc:9860}, yerin altında",
 	-- ["{npc:9861} and {npc:9860} guard {npc:9517} in {area:1770}'s deepest chamber, just past {npc:9518}.\nCareful: The three bosses fight as a group. Kill the nearby mobs first so you don't pull extra enemies."] = "{npc:9861} ve {npc:9860}, {npc:9518}'nın hemen ötesinde, {area:1770}'un en derin odasında {npc:9517}'ı koruyor.\nDikkat: Üç boss bir grup halinde savaşır. Fazladan düşman çekmemek için önce yakındaki yaratıkları öldür.",
 	-- ["{npc:9861}, below ground"] = "{npc:9861}, yerin altında",
+	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}, uçuş ustasının hemen güneybatısındaki tepede duruyor.",
 	-- ["{quest:5085}: {npc:9298}, on this guide's {zone:1452} loop: keep it"] = "{quest:5085}: bu rehberin {zone:1452} turundaki {npc:9298}: elinde tut",
 	-- ["{quest:5242} is a group quest at this level: {npc:9861} (52), {npc:9860} (54) and {npc:9517} (57) fight together at the back of {area:1770}. Grouping up is encouraged, look for people to do it with. Skip it if you are alone."] = "{quest:5242} bu seviyede bir grup görevi: {npc:9861} (52), {npc:9860} (54) ve {npc:9517} (57), {area:1770}'un arka tarafında birlikte savaşır. Grup kurman önerilir, birlikte yapacak oyuncular ara. Yalnızsan atla.",
 	-- ["{quest:980}' follow-up, Strange Sources, is at {area:2256}'s mouth among elite giants and Hederine: skip it."] = "{quest:980} görevinin devamı olan Strange Sources, {area:2256}'un ağzında, elit devlerin ve Hederine'lerin arasında: atla.",
