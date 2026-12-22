@@ -1,4 +1,4 @@
 ---
 section: players
 ---
-- Restock now warns once in chat when drinks, food, ammunition, or a tracked item drops to a quarter of its target away from a merchant, with a toggle under Quality of Life > Vendors > Restock (#6033, thanks diegopzz).
+- Restock warns once in chat when drinks, food, ammunition or a tracked item falls to 25% of its target or less away from a merchant. Turn off “Warn when supplies run low” under Quality of Life > Vendors > Restock to silence it (#6033, thanks diegopzz and kaeldrin-gh, #6343).

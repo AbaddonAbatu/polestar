@@ -2369,6 +2369,8 @@ L["Shows XP from completed quests you can turn in on the game's XP bar and in it
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Warn when supplies run low"] = "Malzemeler azalınca uyar"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Satıcıdan uzaktayken bir malzeme hedef miktarın %25’ine veya altına düştüğünde sohbette bir kez uyarı alırsın. Yeniden uyarı almak için miktarı %25’in üzerine çıkar."
 
 -- Rares/View.lua, Rares/Options.lua
 L["Seen"] = "Görülenler"
@@ -3885,6 +3887,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "Kullanım: /polestar restock [drink|food|ammo|<eşya>] <miktar>"
 L["Restock: %s forgotten"] = "Stok yenileme: %s unutuldu"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "Satıcılarda tamamlanacak miktarlar: içecek, yiyecek, cephane ya da bir eşya"
+L["%s low: %d of %d. Restock at a merchant."] = "%s azalıyor: %d / %d. Bir satıcıdan takviye yap."
 
 -- QoL/Flight.lua
 L["Not enough money to fly to %s: it costs %s."] = "%s uçuşu için yeterli paran yok: ücreti %s."
