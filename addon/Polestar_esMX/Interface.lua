@@ -1107,6 +1107,9 @@ L["Back into"] = "Vuelve a entrar a"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "Opcional, sin entregar"
+L["Optional, still open: %s"] = "Opcional, pendiente: %s"
+L["Optional, still open"] = "Opcional, pendiente"
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Requiere Polestar %s o posterior."

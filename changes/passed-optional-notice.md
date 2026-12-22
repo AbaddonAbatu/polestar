@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- When the guide moves on with optional work still open for a quest in your
-  log, the "Skipped" notice now says so instead of passing it silently, for
-  example "Fiery Blaze Enchantments: Optional, still open: Black Drake's
-  Heart" (#5587, thanks mestyq).
+- The guide now tells you when it moves past an unfinished optional objective
+  or a ready hand-in for a quest in your log. The notice appears in the guide
+  window or, if the window is closed and chat messages are on, in chat.
+  Thanks to mestyq (#5587) and git-mxe (#6640).

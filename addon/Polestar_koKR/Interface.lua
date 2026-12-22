@@ -1188,6 +1188,9 @@ L["%s, %s or %d more"] = "%s, %s 외 %d개"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "선택 사항, 미제출"
+L["Optional, still open: %s"] = "선택 사항, 미완료: %s"
+L["Optional, still open"] = "선택 사항, 미완료"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "보상을 선택해 제출을 마치십시오."

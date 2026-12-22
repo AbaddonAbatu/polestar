@@ -312,6 +312,9 @@ L["%s, %s or %d more"] = "%s, %s veya %d tane daha"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "İsteğe bağlı, teslim edilmedi"
+L["Optional, still open: %s"] = "İsteğe bağlı, tamamlanmadı: %s"
+L["Optional, still open"] = "İsteğe bağlı, tamamlanmadı"
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Polestar %s veya daha yeni bir sürüm gerekir."
