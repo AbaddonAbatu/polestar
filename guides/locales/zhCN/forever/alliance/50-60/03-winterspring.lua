@@ -64,8 +64,8 @@ return {
 	["From Theramore, ride west into the {zone:1413} and north up the coast to {area:392}."] = "从塞拉摩出发，向西骑入{zone:1413}，再沿海岸向北到{area:392}。",
 
 	-- Step 12: The Stone Circle
-	-- {quest:3444} The Stone Circle
-	["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 
 	-- Step 13: Islen Waterseer
 	-- {npc:5901} Islen Waterseer
@@ -578,8 +578,8 @@ return {
 	["{quest:89038}: {item:238517} at {area:1232}"] = "{quest:89038}，去{area:1232}取得{item:238517}",
 
 	-- Step 114: Pilot Xiggs Fuselighter
-	-- {zone:1447} Azshara · {npc:8392} Pilot Xiggs Fuselighter · {item:10444} Standard Issue Flare Gun
-	["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "游到{zone:1447}最南端外的小岛。如果{npc:8392}不在，就用{item:10444}发信号，等他降落。",
+	-- {zone:1447} Azshara · {item:10444} Standard Issue Flare Gun · {npc:8392} Pilot Xiggs Fuselighter · {zone:1455} Ironforge
+	["Swim to the small island off the southern tip of {zone:1447}. The {item:10444} calls {npc:8392} if he isn't there. If you lost it, Xiggs in {zone:1455} gives you another through Signal for Pickup."] = "",
 	-- {quest:3461} Return to Tymor · {zone:1455} Ironforge
 	["{quest:3461}: handed in on {zone:1455} arrival in 01-burning-steppes"] = "{quest:3461}，按燃烧平原指南抵达{zone:1455}时交还",
 
@@ -924,6 +924,7 @@ return {
 	-- ["Scare {npc:10978} with {item:12928}"] = "用{item:12928}吓唬{npc:10978}",
 	-- ["Short of level 54 after the yetis? Running the {area:1417} (50-54) instead of grinding gets you there faster in a group. Come back to {area:2255} afterwards."] = "打完雪人还不到54级？组队刷{area:1417}（50-54）比练级更快。之后回到{area:2255}。",
 	-- ["Still short of Thick Yeti Furs or Uncracked Chillwind Horns? The Rogue Ice Thistles and the Fledgling Chillwinds (both 53-55) live along the road west of {area:2255}, toward {npc:9298}. The hills east of {area:2255} hold only the Ice Thistle Yetis (55-56), Matriarchs and Patriarchs, and the Chillwind Chimaeras (55-57) and Ravagers (57-59): don't hunt the furs and horns there."] = "还缺厚雪人毛皮或完整的冰风奇美拉角？游荡的冰蓟雪人和冰风奇美拉幼兽都是53-55级，出没在{area:2255}以西、通往{npc:9298}的路边。{area:2255}以东的丘陵只有冰蓟雪人（55-56级）、冰蓟雪人女王、冰蓟雪人王、冰风奇美拉（55-57级）和冰风破坏者（57-59级）。别在那里刷这两样东西。",
+	-- ["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "游到{zone:1447}最南端外的小岛。如果{npc:8392}不在，就用{item:10444}发信号，等他降落。",
 	-- ["Tar Beasts wallow in the {area:538}; the fire elementals of {area:537} in the middle carry the ash; the Gorishi wasps of the {area:540} in the south carry the gland. Every creature in the crater can drop {item:11018}.\nCareful: Gorishi Workers that drop below 45% health have a 50% chance to call for help from allies within 25 yd."] = "焦油兽在{area:538}打滚，中央{area:537}的火元素携带灰烬，南侧{area:540}的格里什毒蜂携带腺体。环形山内所有生物都有几率掉落{item:11018}。\n注意：格里什工蝎生命值低于 45% 时，有 50% 几率呼叫 25 码内盟友支援。",
 	-- ["The Deadwood cauldron in {area:1762}, at the {zone:1448} end of the tunnel"] = "死木蒸锅在{area:1762}，靠近隧道通往{zone:1448}的出口。",
 	-- ["The Deadwood cauldron in {zone:1448}: keep it"] = "{zone:1448}的死木熊怪大锅：保留它",
@@ -1033,6 +1034,7 @@ return {
 	-- ["{npc:9861} and {npc:9860} guard {npc:9517} in {area:1770}'s deepest chamber, just past {npc:9518}.\nCareful: The three bosses fight as a group. Kill the nearby mobs first so you don't pull extra enemies."] = "{npc:9861}和{npc:9860}守着{npc:9517}，都在{area:1770}最深处的洞室，过了{npc:9518}就到。\n小心，三个首领会一起参战。先清掉附近的小怪，避免开打时引到额外的敌人。",
 	-- ["{npc:9861}, below ground"] = "{npc:9861}：在地下",
 	-- ["{object:175894}, inside"] = "{object:175894}：在屋内",
+	-- ["{quest:3444} stands on the hill just south-west of the flight master."] = "{quest:3444}就在飞行管理员西南边不远的山丘上。",
 	-- ["{quest:5085}: {npc:9298}, on this guide's {zone:1452} loop: keep it"] = "{quest:5085}先留着。稍后按本指南去找{npc:9298}，绕行{zone:1452}时会经过那里。",
 	-- ["{quest:5152}, in the {area:28}: keep it"] = "{quest:5152}，在{area:28}：保留它",
 	-- ["{quest:5152}, in the {zone:1422}: keep it"] = "{quest:5152}，在{zone:1422}：保留它",

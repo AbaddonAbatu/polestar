@@ -92,9 +92,9 @@ return {
 	-- Step 17: Kurzen Compound: Compound Cage Key
 	-- {item:216616} Compound Cage Key
 	["Kurzen Compound: {item:216616}"] = "库尔森的营地：{item:216616}",
-	-- {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
+	-- {npc:813} Colonel Kurzen · {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
+	["Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of {npc:813}) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
 	-- {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
 	["{item:216616}, from Kurzen Subchiefs and Elites"] = "{item:216616}由库尔森副首领和库尔森精英掉落",
@@ -654,6 +654,7 @@ return {
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "在远征队营地西边，血顶酋长{npc:1061}和{npc:1062}一起站在祖昆达废墟里。先清掉他们的守卫，再引他们。\n在祖昆达废墟和{object:3202}之间的海岸上，{npc:2635}（38级精英）与普通鳄鱼共享刷新点：如果它在，就击杀它并拿走它的皮交给{npc:2495}。",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them. Stay on the Bloodscalps here until level 41: {quest:586}, at the cauldron next, sends you to Skullsplitters of 41-43.\nOn the coast between Zul'Kunda and {object:3202} an {npc:2635} (level 38 elite) shares the spawns of the ordinary crocolisks: kill it if it is up and take its skin for {npc:2495}."] = "远征队西边，血顶酋长{npc:1061}和{npc:1062}一起待在祖昆达废墟。先清掉卫兵，再引他们。在这里继续击杀血顶巨魔直到41级：下一站大锅处的{quest:586}会让你去对付41-43级的劈颅巨魔。\n在祖昆达废墟和{object:3202}之间的海岸上，{npc:2635}（38级精英）与普通鳄鱼共享刷新点：如果它在，就击杀它并拿走它的皮交给{npc:2495}。",
 	-- ["West of the expedition, the Bloodscalp chiefs {npc:1061} and {npc:1062} stand together in the ruins of Zul'Kunda. Clear their guards first, then pull them. Stay on the Bloodscalps here until level 41: {quest:586}, at the cauldron next, sends you to Skullsplitters of 41-43. Or, with a group, run the {area:1517} dungeon instead."] = "远征队西边，血顶酋长{npc:1061}和{npc:1062}一起待在祖昆达废墟。先清掉卫兵，再引他们。在这里继续击杀血顶巨魔直到41级：下一站大锅处的{quest:586}会让你去对付41-43级的劈颅巨魔。也可组队挑战{area:1517}副本。",
+	-- ["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
 	-- ["Your level 40 training is in the {area:1497}: fly there from {area:340}, train, and take the zeppelin from the towers outside the city to {object:3202}."] = "40级的训练在{area:1497}：从{area:340}飞过去，学习技能，然后在城外的飞艇塔乘飞艇前往{object:3202}。",
 	-- ["Zanzil's camps"] = "赞吉尔的营地",
 	-- ["Zeppelin to {object:3202}"] = "乘飞艇前往{object:3202}",

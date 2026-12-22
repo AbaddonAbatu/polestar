@@ -35,8 +35,11 @@ test('both Horde visits to Zul\'Mamwe target common Skullsplitters for both drop
 		for (const item of [1524, 3916]) {
 			const { goal } = list.find(({ goal }) => goal.t === 'collect' && goal.item === item);
 			assert.equal(goal.map, 1434);
+			// The level 44 Spiritchasers are four levels above the first route's
+			// ceiling. Both drops should include them only on the return visit.
 			for (const npc of [667, 669, 670, 672, 696, 780, 781, 782, 783, 784]) {
-				assert.ok(goal.fromNpcs.some((n) => n.npc === npc), guide + ' ' + item + ' from ' + npc);
+				const expected = npc !== 672 || guide === '02-feralas';
+				assert.equal(goal.fromNpcs.some((n) => n.npc === npc), expected, guide + ' ' + item + ' from ' + npc);
 			}
 		}
 	}

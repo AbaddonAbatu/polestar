@@ -338,7 +338,6 @@ return {
 
 	-- Step 65: Crystal Lake: kill these as you meet them
 	-- {area:91} Tower of Azora · {npc:276180} Elder Finseer · {npc:261} Guard Thomas
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["The murlocs on the east shore drop the kelp. Skinners: Gray Forest Wolves roam the woods between the lake and the {area:91}; Prowlers further east give pelts too.\nCareful: {npc:276180}, a level 11 rare murloc, walks the river by {npc:261}' bridge, east of the Prowlers' woods: leave him be."] = "Les murlocs de la rive est laissent tomber le varech. Dépeceurs : les Loups forestiers gris rôdent dans les bois entre le lac et la {area:91} ; les Rôdeurs plus à l'est donnent aussi des peaux.\nAttention : {npc:276180}, un murloc rare de niveau 11, arpente la rivière près du pont de {npc:261}, à l'est des bois des Rôdeurs : laissez-le tranquille.",
 	-- plural, as words: Crystal Kelp Fronds = {item:1256} Crystal Kelp Frond
 	["Crystal Kelp Fronds"] = "Feuilles de Varech cristallin",
@@ -358,7 +357,7 @@ return {
 	-- {quest:91733} Downstream · {npc:330} Princess
 	["{quest:91733} and {npc:330}"] = "{quest:91733} et {npc:330}",
 	-- {item:247813} Waterlogged Saw · {npc:330} Princess · {area:62} Brackwell Pumpkin Patch · {npc:390} Porcine Entourage · {npc:261} Guard Thomas · {npc:248278} Croaky
-	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear · Prowlers = {npc:118} Prowler
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["The {item:247813}, Axe and Toolbox lie in the river south of the bridge. {npc:330}, a big boar, roots in the {area:62} west of the river with her {npc:390}: pull the piglets away first. Kill Young Forest Bears on the way; the Prowlers (level 9-10) wait for the walk back to {npc:261}, after the logging camp and the mine. Careful: {npc:248278} is a level 11 elite on the murloc shore. Only go for his head with a group; otherwise leave him: it's optional."] = "La {item:247813}, la Hache et la Boîte à outils se trouvent dans la rivière au sud du pont. {npc:330}, une grosse truie, fouille le {area:62} à l'ouest de la rivière avec son {npc:390} : attirez d'abord les porcelets à l'écart. Tuez des Jeunes ours des forêts en chemin ; les Rôdeurs (niveau 9-10) attendront le retour vers {npc:261}, après le camp de bûcherons et la mine. Attention : {npc:248278} est un élite de niveau 11 sur la rive des murlocs. N'allez chercher sa tête qu'en groupe ; sinon, laissez-le : c'est facultatif.",
 
 	-- Step 69: Croaky
@@ -414,7 +413,7 @@ return {
 
 	-- Step 80: Guard Thomas
 	-- {area:91} Tower of Azora
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["Follow the road east past the {area:91} to the bridge. Finish the Prowlers and Young Forest Bears around the river south of it."] = "Suivez la route vers l'est au-delà de la {area:91} jusqu'au pont. Achevez les Rôdeurs et les Jeunes ours des forêts autour de la rivière, au sud du pont.",
 
 	-- Step 82: Eldrin
@@ -469,7 +468,7 @@ return {
 
 	-- Step 93: The Binding
 	-- {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {area:1519} Stormwind · {object:2101} Mage Quarter
-	["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "",
+	["{npc:6122} is in the cellar of the {object:2164}, in {area:1519}'s {object:2101}. Take the stairs behind {npc:6122} down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle."] = "",
 	["Subdue the voidwalker"] = "Soumettez le marcheur du Vide",
 
 	-- Step 94: Back to Elwynn Forest

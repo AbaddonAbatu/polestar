@@ -466,7 +466,8 @@ step The Drowned Reef: Elven Gems
   zone Arathi Highlands
   tip Swim past the wrecks to gather ten Elven Gems on the sea floor.
   tip Careful: watch for Prince Nazjak on patrol.
-  collect 4492 quest 666.1            -- Underwater on the sea floor
+  equip 4491 optional
+  collect 4492 quest 666.1            -- Underwater. Wear the Goggles of Gem Hunting to see the gems on the minimap.
 
 step Faldir's Cove
   zone Arathi Highlands

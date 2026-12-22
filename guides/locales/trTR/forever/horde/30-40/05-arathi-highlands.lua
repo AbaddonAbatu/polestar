@@ -342,7 +342,8 @@ return {
 	-- Step 56: The Drowned Reef: Elven Gems
 	-- {item:4493} Elven Gems · {npc:2779} Prince Nazjak
 	["Swim past the wrecks to gather ten {item:4493} on the sea floor.\nCareful: watch for {npc:2779} on patrol."] = "",
-	["Underwater on the sea floor"] = "",
+	-- {item:4491} Goggles of Gem Hunting
+	["Underwater. Wear the {item:4491} to see the gems on the minimap."] = "",
 
 	-- Step 57: Faldir's Cove
 	-- {npc:2487} Fleet Master Seahorn · {area:35} Booty Bay

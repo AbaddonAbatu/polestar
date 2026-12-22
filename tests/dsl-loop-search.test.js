@@ -108,3 +108,13 @@ test('loop targets, partial overlap, frame projection and enemy towns match the 
 	assert.equal(guard.spots[2].x, 60, 'the only spawn is inside the enemy camp');
 	assert.equal(goalsOf(r, 1)[0].spots[0].n, 4);
 });
+
+test('common and verified droppers exclude camps four levels above the route', () => {
+	const data = new Data(require('./fixtures/dsl/spawn-coverage.json'));
+	const r = compile(guideText(['step Camp', '  accept 95940 @20,20', '  collect 95940 quest 95940.1', '  collect 95940 quest 95940.1 @20,20']), data);
+	assert.deepEqual(r.errors, [], r.text);
+	for (const goal of goalsOf(r).slice(1)) {
+		assert.deepEqual(goal.fromNpcs.map((n) => n.npc), [95941]);
+		assert.ok((goal.spots || []).every((s) => s.x < 60));
+	}
+});

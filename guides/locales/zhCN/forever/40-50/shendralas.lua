@@ -148,19 +148,18 @@ return {
 
 	-- Step 23: Prowlers: Partially Digested Collar
 	-- {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["Prowlers: {item:259461}"] = "潜伏者：{item:259461}",
 	-- {area:16678} Evenshade's Overlook · {npc:255385} Liranne · {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler · Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
+	-- plural, as words: Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
 	-- was: ["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills. Keep clear of the elite Nascent Pylon Protectors that wander the road."] = "可选步骤。从{area:16678}往东南走，通往{npc:255385}的山坡上有潜伏者（41-43级）游荡，通常击杀一两只就能拿到{item:259461}。注意避开路上巡逻的精英怪初生水晶塔保护者。"
 	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills.\nCareful: keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
 	-- {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["{item:259461}, from Prowlers"] = "击杀潜伏者，拾取{item:259461}",
 
 	-- Step 24: Liranne
-	-- {npc:255385} Liranne · {npc:255207} Prowler
-	["{npc:255385}, north of the temple, knows whose collar the {npc:255207} carried."] = "神殿北边的{npc:255385}知道{npc:255207}身上的项圈是谁的。",
+	-- {npc:255385} Liranne
+	-- was: ["{npc:255385}, north of the temple, knows whose collar the {npc:255207} carried."] = "神殿北边的{npc:255385}知道{npc:255207}身上的项圈是谁的。"
+	["{npc:255385}, north of the temple, knows whose collar the Prowler carried."] = "",
 
 	-- Step 25: The temple: Magister Kirandis
 	-- {npc:254656} Magister Kirandis
@@ -223,6 +222,7 @@ return {
 	-- ["Use the {item:255662} on the Unstable Mana Rifts, the floating sparks along the road north: each pylon takes four Coalesced Mana Crystals, and the repair uses them up."] = "沿道路向北，对路边漂浮的火花，也就是不稳定的法力裂隙，使用{item:255662}。每座水晶塔要用四颗凝聚的法力水晶，修复时会消耗掉。",
 	-- ["Walk through the blue sparks that spawn from Unstable Mana Rifts to collect Coalesced Mana Crystals. Keep the {item:255662} in your bags. Gather four more for the eastern repair."] = "穿过不稳定的法力裂隙中冒出的蓝色火花，收集凝聚的法力水晶。把{item:255662}放在背包里。再收集四块，用于修复东侧水晶塔。",
 	-- ["{npc:252711}, then {spell:1289727} on it"] = "{npc:252711}，然后对其使用{spell:1289727}",
+	-- ["{npc:255385}, north of the temple, knows whose collar the {npc:255207} carried."] = "神殿北边的{npc:255385}知道{npc:255207}身上的项圈是谁的。",
 	-- ["{zone:2652} is done. Ride back north through the {area:2657} and west along {area:405}'s southern edge to {area:2408} and fly to {area:1637}: the next guide picks up there, with the {zone:1444} guide's hand-ins. Keep your hearthstone (bound at {area:1099}): the next guide uses it to get from {area:1637} back to {area:1099}."] = "{zone:2652}的路线已完成。向北穿过{area:2657}，再沿{area:405}南缘向西回到{area:2408}，飞往{area:1637}。下一份指南从那里接上，交{zone:1444}指南的任务。保持炉石绑定（{area:1099}），下一份指南会用它从{area:1637}回{area:1099}。",
 	-- ["{zone:2652} is done. Ride back north through the {area:2657} and west along {area:405}'s southern edge to {area:2408}: the next guide picks up in {area:1637}, with the {zone:1444} guide's hand-ins. Your hearthstone is bound at {area:1099}: if it is ready, hearth there and fly to {area:1637} from {area:1099} instead."] = "{zone:2652}已完成。骑马向北穿过{area:2657}，再沿{area:405}南缘向西前往{area:2408}：下一篇指南从{area:1637}开始，交还{zone:1444}指南的任务。你的炉石绑定在{area:1099}：如果炉石已冷却，就用炉石回去，从{area:1099}飞往{area:1637}。",
 	-- ["{zone:2652} is done: ride back north through the {area:2657}; the next step says where your route goes on from there."] = "{zone:2652}已完成：骑马向北穿过{area:2657}返回；下一步会告诉你之后的路线去向。",

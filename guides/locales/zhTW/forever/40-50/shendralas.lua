@@ -150,18 +150,16 @@ return {
 
 	-- Step 23: Prowlers: Partially Digested Collar
 	-- {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["Prowlers: {item:259461}"] = "",
 	-- {area:16678} Evenshade's Overlook · {npc:255385} Liranne · {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler · Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
+	-- plural, as words: Nascent Pylon Protectors = {npc:276401} Nascent Pylon Protector
 	["Optional: Prowlers (levels 41-43) roam the slopes south-east of {area:16678} toward {npc:255385} and usually drop a {item:259461} within one or two kills.\nCareful: keep clear of the elite Nascent Pylon Protectors that wander the road."] = "",
 	-- {item:259461} Partially Digested Collar
-	-- plural, as words: Prowlers = {npc:255207} Prowler
 	["{item:259461}, from Prowlers"] = "",
 
 	-- Step 24: Liranne
-	-- {npc:255385} Liranne · {npc:255207} Prowler
-	["{npc:255385}, north of the temple, knows whose collar the {npc:255207} carried."] = "",
+	-- {npc:255385} Liranne
+	["{npc:255385}, north of the temple, knows whose collar the Prowler carried."] = "",
 
 	-- Step 25: The temple: Magister Kirandis
 	-- {npc:254656} Magister Kirandis

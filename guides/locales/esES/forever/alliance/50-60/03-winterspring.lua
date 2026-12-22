@@ -64,8 +64,8 @@ return {
 	["From Theramore, ride west into the {zone:1413} and north up the coast to {area:392}."] = "Desde Theramore, cabalga al oeste hacia {zone:1413} y al norte por la costa hasta {area:392}.",
 
 	-- Step 12: The Stone Circle
-	-- {quest:3444} The Stone Circle
-	["{quest:3444} stands on the hill just south-west of the flight master."] = "",
+	-- {quest:3444} The Stone Circle · {object:149036} Marvon's Chest · {npc:8496} Liv Rizzlefix · {area:392} Ratchet
+	["{quest:3444} is in {object:149036} outside the door of {npc:8496}'s workshop at the north end of {area:392}'s docks."] = "",
 
 	-- Step 13: Islen Waterseer
 	-- {npc:5901} Islen Waterseer
@@ -578,8 +578,8 @@ return {
 	["{quest:89038}: {item:238517} at {area:1232}"] = "",
 
 	-- Step 114: Pilot Xiggs Fuselighter
-	-- {zone:1447} Azshara · {npc:8392} Pilot Xiggs Fuselighter · {item:10444} Standard Issue Flare Gun
-	["Swim to the small island off the southern tip of {zone:1447}: if {npc:8392} isn't there, fire your {item:10444} to signal him, and wait for him to land."] = "",
+	-- {zone:1447} Azshara · {item:10444} Standard Issue Flare Gun · {npc:8392} Pilot Xiggs Fuselighter · {zone:1455} Ironforge
+	["Swim to the small island off the southern tip of {zone:1447}. The {item:10444} calls {npc:8392} if he isn't there. If you lost it, Xiggs in {zone:1455} gives you another through Signal for Pickup."] = "",
 	-- {quest:3461} Return to Tymor · {zone:1455} Ironforge
 	["{quest:3461}: handed in on {zone:1455} arrival in 01-burning-steppes"] = "",
 

@@ -151,6 +151,14 @@ for (const DUN_MOROGH of DUN_MOROGHS) test(`${DUN_MOROGH}: thmastin's report: Gr
 });
 
 
+// The writer test in guide_fixes.rs applies the split and checks the resulting trip before regeneration.
+test('Dwarf Shaman (#4677): the pendants and Grelin hand-in precede the combined trip from Anvilmar', { skip }, () => {
+	const list = goals(DWARF_DUN_MOROGH).filter(forClass('SHAMAN'));
+	const grund = at(list, 'Grund and Gozwin', is('accept', 97277));
+	assert.ok(at(list, 'Iceclaw Bear Pendants', (g) => g.t === 'collect' && g.item === 264356) < grund);
+	assert.ok(at(list, 'The Stolen Journal', is('turnin', 218)) < grund);
+});
+
 for (const DUN_MOROGH of DUN_MOROGHS) test(`${DUN_MOROGH}: thmastin's report: The Adventurer is taken from Thalos at the tunnel and turned in at Eric before The Great Outdoors`, { skip }, () => {
 	const list = goals(DUN_MOROGH);
 	const take = at(list, 'accept 96628 (The Adventurer)', is('accept', 96628));
@@ -4023,4 +4031,11 @@ test('Dun Morogh (#6683): Frostmane Hold complete 287 carries explicit cave-inte
 		'utf8',
 	);
 	assert.match(seedText, /complete 287 @21\.3,54\.2/, 'seed 01-dun-morogh.guide should pin complete 287 to @21.3,54.2');
+});
+
+test('Dwarf Shaman (#4677) visits Gozwin between the Spirit Stone and Teo', { skip }, () => {
+	const list = goals('forever/alliance/dwarf/01-dun-morogh.guide').filter(forClass('SHAMAN'));
+	const camp = at(list, 'Gozwin', is('collect', 97277));
+	assert.ok(at(list, 'Spirit Stone', is('turnin', 94374)) < camp);
+	assert.ok(camp < at(list, 'Teo', is('turnin', 94375)));
 });

@@ -470,7 +470,7 @@ step Skeletal Fragments
   when onquest 964
   zone Western Plaguelands
   tip On the ride back west, the skeletons on the fields around Dalson's Tears and Felstone Field (50-53) drop the fragments.
-  collect 14619 quest 964.1 @45.82,51.67 map 1422 era
+  collect 14619 quest 964.1 @39.28,54.91 map 1422 era
 
 step The Bulwark: Gahrron's Withering
   when onquest 5236

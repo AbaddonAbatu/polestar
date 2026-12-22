@@ -91,7 +91,7 @@ test('Horde 30-40/05-arathi-highlands and 06-badlands: Gromgol/Swamp opener, 111
 	assert.match(g40, /\baccept 1116\b/, '40-50/01-stranglethorn-vale accepts and completes 1116 in Swamp of Sorrows');
 	assert.match(g42, /\bturnin 1116\b/, '40-50/02-feralas turns in 1116 at Booty Bay');
 	assert.match(g05, /collect 3689 quest 544\.2 @19\.4,91\.0 map 1416/);
-	assert.match(g05, /Careful:.*Prince Nazjak.*\n  collect 4492 quest 666\.1/);
+	assert.match(g05, /Careful:.*Prince Nazjak.*\n  equip 4491 optional\n  collect 4492 quest 666\.1/);
 	assert.match(g05, /collect 213526 "Hybrid Haunch" quest 79677\.1 .* optional/);
 	assert.match(g05, /collect 213527 "Smuggler's Spice Blend" quest 79677\.2 @21\.28,83\.98 map 1417 optional/);
 	assert.match(g06, /\bturnin 1418\b/);

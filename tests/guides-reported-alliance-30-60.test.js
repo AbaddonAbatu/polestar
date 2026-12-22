@@ -2193,6 +2193,16 @@ test('Alliance 53-60: the ritual totems and Meilosh\'s Runecloth come from the r
 });
 
 
+test('Alliance 47-48 (#4934): the captain kills precede the coast, the hand-in follows Voodoo Dues', () => {
+	const { overrides } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
+	const pairs = overrides.pairs.filter((p) => p.faction === 'Alliance');
+	for (const q of [617, 621, 609, 348]) {
+		const before = pairs.filter((p) => p.a[1] === 608 && p.b[0] === 'task' && p.b[1] === q);
+		assert.deepEqual(before.map((p) => p.a), [['task', 608]], `keep the ships before ${q} without requiring the return trip`);
+	}
+	assert.ok(pairs.some((p) => p.a[0] === 'turnin' && p.a[1] === 609 && p.b[0] === 'turnin' && p.b[1] === 608));
+});
+
 test('Alliance 47-48: everyone flies from Nethergarde to Booty Bay for MacKinley and the Bloodsail captains', { skip }, () => {
 	const tan = goals('forever/alliance/40-50/04-tanaris.guide');
 	assert.ok(at(tan, 'turnin 2873', is('turnin', 2873)) < at(tan, 'accept 2874', is('accept', 2874)), '04: Deliver to MacKinley taken from Stoley');
@@ -4430,6 +4440,13 @@ test('#6558: The Burning Beast waits for a group, its Weathered Etching inside t
 	assert.doesNotMatch(rec.tip, /western (slope|ridge)|lava slope|north-east of the etching/, 'not the open slope the old tips described');
 });
 
+test('The Bloodsail Buccaneers (#4934) shares the Voodoo Dues hand-in stop', { skip }, () => {
+	const list = goals('forever/alliance/40-50/05-the-hinterlands.guide');
+	const home = at(list, 'Seahorn', is('turnin', 608));
+	assert.equal(list[home].step, list[at(list, 'MacKinley', is('turnin', 609))].step);
+	assert.ok(at(list, 'last captain', (g) => g.quest === 608 && g.oi === 3) < at(list, 'Akiris', is('collect', 617)));
+});
+
 test('#3499: Privateer Bloads has one Booty Bay spot by the bank', () => {
 	const spot = loadCorrections().npcs[2494]?.addSpawns?.[1434];
 	assert.deepEqual(spot, { f: 'e', pts: [[26.76, 76.38]] });
@@ -4444,4 +4461,24 @@ test('#3499: both factions meet Privateer Bloads at the bank for Akiris by the B
 			assert.ok(yards(goal, bank) < 5, `${guide}: ${goal.t} ${goal.quest} at the bank`);
 		}
 	}
+});
+
+// #6869 (Zeriodasu, 0.5.0.3 Beta): turning in Arcane Runes (3449) at Pilot Xiggs Fuselighter requires firing the
+// Standard Issue Flare Gun (10444); offer it as an optional use row before turnin 3449 and note Ironforge's
+// repeatable Signal for Pickup if the player lost the flare gun.
+test('Azshara (#6869): Arcane Runes hand-in offers Standard Issue Flare Gun and notes Signal for Pickup replacement', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const row = fixes.find((f) => f.issue === 6869 && f.at && f.at.quest === 3449 && f.at.goal === 'turnin' && f.rows);
+	assert.ok(row && Array.isArray(row.rows.before), 'rows.before record exists for turnin 3449');
+	assert.ok(row.rows.before.some((l) => /use 10444\b.*optional/.test(l)), 'offers optional use 10444 before turnin 3449');
+	const tip = fixes.find((f) => f.id === 'gh036-azshara-ravencrest-flare-gun' && f.tip);
+	assert.match((tip && tip.tip) || '', /Ironforge.*Signal for Pickup/);
+});
+
+test('Arcane Runes (#6869) offers the flare at the island before the hand-in', { skip }, () => {
+	const list = goals('forever/alliance/50-60/03-winterspring.guide');
+	const atPilot = at(list, 'Pilot Xiggs', is('turnin', 3449));
+	const { goal, step } = list[atPilot - 1];
+	assert.equal(step, list[atPilot].step);
+	assert.ok(goal.t === 'use' && goal.item === 10444 && goal.optional && goal.map === 1447);
 });

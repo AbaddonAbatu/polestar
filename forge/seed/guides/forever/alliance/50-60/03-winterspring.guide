@@ -98,7 +98,7 @@ step Ratchet
 
 step The Stone Circle
   when onquest 3444
-  tip The Stone Circle stands on the hill just south-west of the flight master.
+  tip The Stone Circle is in Marvon's Chest outside the door of Liv Rizzlefix's workshop at the north end of Ratchet's docks.
   collect 10556 quest 3444.1 @62.5,38.5 map 1413 -- Stone Circle
 
 step Islen Waterseer
@@ -813,7 +813,8 @@ step Pilot Xiggs Fuselighter
   when onquest 3449
   when turnedin 3451
   zone Azshara
-  tip Swim to the small island off the southern tip of Azshara: if Pilot Xiggs Fuselighter isn't there, fire your Standard Issue Flare Gun to signal him, and wait for him to land.
+  tip Swim to the small island off the southern tip of Azshara. The Standard Issue Flare Gun calls Pilot Xiggs Fuselighter if he isn't there. If you lost it, Xiggs in Ironforge gives you another through Signal for Pickup.
+  use 10444 optional @77.8,91.5 map 1447 live
   turnin 3449
   accept 3461                         -- Return to Tymor: handed in on Ironforge arrival in 01-burning-steppes
 
