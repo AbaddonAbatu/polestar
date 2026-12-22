@@ -1088,8 +1088,8 @@ it.
 | `<checksum>` | the Adler-32 of the payload (the JSON below, as UTF-8 bytes), 8 hex digits |
 | `<body>` | the payload, compressed with zlib (RFC 1950) and written in base64 (`A`–`Z`, `a`–`z`, `0`–`9`, `+`, `/`, `=` padding) |
 
-Whitespace anywhere in a pasted string is dropped first (a chat window may
-wrap it). The payload is JSON:
+A paste can contain up to 100,000 bytes including whitespace. Polestar
+removes whitespace before checking the string length so chat can wrap it. The payload is JSON:
 
 ```json
 { "format": 3, "license": "CC-BY-4.0", "guide": { "id": "yendi/cozy-sleeping-bag", "title": "Cozy Sleeping Bag", "...": "...", "steps": [ ... ] }, "frames": { "1429": { "c": 0, "left": 1535.417, "right": -1935.417, "top": -7939.583, "bottom": -10254.166 } } }

@@ -339,7 +339,7 @@ local function resolve()
 		if tZ and not tDock and target ~= hold and pointKind[target.kind] and target.area == nil and not target.search and not target.placeGoal
 			and not target.spots and not target.spot and not target.exact
 			and (not target.stop or target.stop == "npc" or target.stop == "object") then
-			exactPoint = (target.r or Nav.DEFAULT_RADIUS) <= Nav.DEFAULT_RADIUS
+			exactPoint = target.floorPoint or (target.r or Nav.DEFAULT_RADIUS) <= Nav.DEFAULT_RADIUS
 			wetReach, wetBounds, wetNew = Nav.StaticSubmergedGoal(tC, tX, tY, tZ, target.r or Nav.DEFAULT_RADIUS)
 		end
 	end
@@ -728,13 +728,15 @@ local function dryVisit(C, gc, gx, gy, gz, reach)
 	local d2, z, xy2, x, y = pointDistance(C, gc, gx, gy, gz)
 	if not d2 then return end
 	if movingOffGround(C) then return d2, false end
-	if d2 <= reach*reach then
+	-- A wide loop stop keeps its radius on the map. Never widen the floor
+	-- tolerance or the final collision probe to match that radius.
+	if d2 <= reach*reach and abs(z-gz) <= 5 then
 		local P = Nav.Path
 		if P and P.ContradictsPointFloor and P.ContradictsPointFloor(gc,x,y,z,gx,gy,gz) then return d2,false,z,true end
 		-- The target floor exists; do not consume the visit from the other
 		-- deck. Keep the ordinary walking route to its stairs available.
 		if P and P.OnSeparateLocalFloors and P.OnSeparateLocalFloors(gc,x,y,z,gx,gy,gz) then return d2,false,z end
-		return d2, not stackedAt(z, gz, sqrt(xy2)) and not bodyBlocked(gc,x,y,z,gx,gy,reach,gz), z
+		return d2, not stackedAt(z, gz, sqrt(xy2)) and not bodyBlocked(gc,x,y,z,gx,gy,math.min(5,reach),gz), z
 	end
 	return d2,false,z
 end
@@ -789,7 +791,7 @@ function Nav.AllowGuideArrival(gc, gx, gy, gz, r, point)
 			if not exactPoint then return true end
 			return Nav.Sample() == "arrived"
 		end
-		local _, visited = dryVisit(C, gc, gx, gy, gz, math.min(5,r))
+		local _, visited = dryVisit(C, gc, gx, gy, gz, point and r or math.min(5,r))
 		return visited == true
 	end
 	if not point and engineWp and target == engineWp and tC == gc and tX == gx and tY == gy and tZ == gz and wetReach then
@@ -949,9 +951,9 @@ local function sample(ux, uy, uc, pf)
 			pcall(ns.Fire, "NAV_VIA_REACHED", target)
 		end
 	elseif exact then
-		local reach = math.min(r,5)
+		local reach = target.floorPoint and r or math.min(r,5)
 		arrived = false
-		if dist <= 20 or pointAnnounced then
+		if dist <= max(20, reach) or pointAnnounced then
 			local d2, visit, contradicted
 			d2, visit, liveZ, contradicted = dryVisit(C, pc, tX, tY, tZ, reach)
 			if contradicted then return "unmapped" end

@@ -668,11 +668,14 @@ local function fromTree(tree)
 	return entry
 end
 
+-- Allow line wrapping, but bound the raw paste before copying or stripping it.
+Import.PASTE_BYTES = LIMITS.length * 2
+
 function Import.Decode(text)
 	if type(text) ~= "string" then return nil, L["Paste an import string."] end
-	local s = gsub(text, "%s+", "")
+	local s = #text <= Import.PASTE_BYTES and gsub(text, "%s+", "")
 	if s == "" then return nil, L["Paste an import string."] end
-	if #s > LIMITS.length then return nil, (L["This import string is too long: Polestar reads up to %d characters."]):format(LIMITS.length) end
+	if not s or #s > LIMITS.length then return nil, (L["This import string is too long: Polestar reads up to %d characters."]):format(LIMITS.length) end
 	local version = s:match("^!PS(%d+)!")
 	if not version then return nil, L["This is not a Polestar import string."] end
 	if version ~= "1" then return nil, L["This import string needs a newer Polestar."] end

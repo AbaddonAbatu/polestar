@@ -7840,7 +7840,7 @@ end
 -- be navigated again without changing what its checkmarks mean.
 Own.routeLoops = setmetatable({}, { __mode = "k" })
 function Own.loopsOf(g)
-	local ranges = Own.routeLoops[g]
+	local ranges = Own.routeLoops[g.steps]
 	if ranges ~= nil then return ranges or nil end
 	local labels, byStart, byEnd, byLabel = {}, {}, {}, {}
 	for s, step in ipairs(g.steps) do
@@ -7853,8 +7853,21 @@ function Own.loopsOf(g)
 		end
 	end
 	ranges = next(byStart) and { starts = byStart, ends = byEnd, labels = byLabel } or false
-	Own.routeLoops[g] = ranges
+	Own.routeLoops[g.steps] = ranges
 	return ranges or nil
+end
+
+-- A waypoint in a repeating route can be directly above the next stop.
+-- Even a generous map radius must not make those floors interchangeable.
+function Own.floorPoint(s, goal)
+	if goal.t ~= "goto" or goal.spots or goal.spread then return nil end
+	if goal.area or Own.looping(guide) then return true end
+	local ranges = Own.loopsOf(guide)
+	if ranges then
+		for _, range in pairs(ranges.starts) do
+			if s >= range.first and s <= range.last then return true end
+		end
+	end
 end
 
 function Own.loopRun(g, create)
@@ -9426,6 +9439,7 @@ local function waypointOf(g, goal, at, s, held)
 		stepIndex = s, goalIndex = g, kind = goal.t, quest = goal.quest,
 		r = goal.r or DEFAULT_RADIUS, area = area,
 		altTrip = (not at and not taken and Own.altTripOf(goal)) or nil,
+		floorPoint = not at and z and Own.floorPoint(s, goal) or nil,
 		placeGoal = (at ~= nil or (goal.t == "goto" and goal.area ~= nil and (not z or goal.spots or goal.spread))) and true or nil,
 		search = area and (goal.spread or exact) or nil,
 		spots = many and goal.spots or nil, spot = many and Spots.index(goal) or nil, exact = many and exact or nil,
@@ -10128,7 +10142,7 @@ local function sameWaypoint(a, b)
 	return a.stepIndex == b.stepIndex and a.goalIndex == b.goalIndex and a.map == b.map
 		and a.x == b.x and a.y == b.y and a.f == b.f
 		and a.label == b.label and a.kind == b.kind and a.r == b.r
-		and a.z == b.z and a.area == b.area and a.search == b.search and a.placeGoal == b.placeGoal
+		and a.z == b.z and a.area == b.area and a.search == b.search and a.placeGoal == b.placeGoal and a.floorPoint == b.floorPoint
 		and a.travel == b.travel and a.keepHearth == b.keepHearth and a.altTrip == b.altTrip and a.via == b.via and a.rest == b.rest
 		and a.escort == b.escort and a.warning == b.warning
 end
@@ -11708,6 +11722,43 @@ function Own.updateLoopMode(g, s)
 	return true
 end
 
+-- Check the saved cursor against the current ranges. Reuse the step mapping
+-- for ordinary progress so training changes and reordered steps agree.
+function Own.restoreLoopRun(g, map)
+	local all = ns.CharState().routeLoopRuns
+	if type(all) ~= "table" or all[g.id] == nil then return end
+	local run, ranges = all[g.id], Own.loopsOf(g)
+	if not ranges or type(run) ~= "table" then
+		all[g.id] = nil
+		return
+	end
+	if type(run.exited) ~= "table" then run.exited = {} end
+	for label, mode in pairs(run.exited) do
+		local range = ranges.labels[label]
+		if not range or range.mode ~= mode then run.exited[label] = nil end
+	end
+	local range = ranges.labels[run.active]
+	local at = run.at
+	if map then at = map[at] end
+	if not range or range.mode ~= run.mode or run.exited[run.active] or type(at) ~= "number"
+		or at % 1 ~= 0 or at < range.first or at > range.last then
+		Own.setReplay(run)
+		if not next(run.exited) then all[g.id] = nil end
+		return
+	end
+	run.at = at
+	if type(run.skipped) ~= "table" then
+		run.skipped = nil
+	elseif map then
+		local skipped = {}
+		for i in pairs(run.skipped) do
+			local j = map[i]
+			if j and j >= range.first and j <= range.last then skipped[j] = true end
+		end
+		run.skipped = next(skipped) and skipped or nil
+	end
+end
+
 local function checkShape(g)
 	local s = ns.CharState()
 	local startsLooping = Own.updateLoopMode(g, s)
@@ -11717,30 +11768,6 @@ local function checkShape(g)
 	if type(s.ownShapes) ~= "table" then s.ownShapes = {} end
 	local h = shapeOf(g)
 	local stored = s.shapes[g.id]
-	local run = Own.loopRun(g)
-	if run then
-		local ranges = Own.loopsOf(g)
-		for label, mode in pairs(run.exited) do
-			local range = ranges and ranges.labels[label]
-			if not range or range.mode ~= mode then run.exited[label] = nil end
-		end
-		local range = ranges and ranges.labels[run.active]
-		if run.active and stored ~= nil and stored ~= h and type(s.stepKeys[g.id]) == "table" then
-			local mapped = Own.matchSteps(s.stepKeys[g.id], Own.stepKeys(g))
-			local at = mapped[run.at]
-			if not (at and at >= (range and range.first or math.huge) and at <= range.last) then range = nil end
-			run.at = at
-			local skipped = {}
-			for i in pairs(run.skipped or NONE) do
-				local j = mapped[i]
-				if j and range and j >= range.first and j <= range.last then skipped[j] = true end
-			end
-			run.skipped = next(skipped) and skipped or nil
-		end
-		if not (range and range.mode == run.mode and type(run.at) == "number" and run.at >= range.first and run.at <= range.last + 1) then
-			Own.setReplay(run)
-		end
-	end
 	local oldKeys = s.stepKeys[g.id]
 	-- Profession guides place the player by live skill rank and known recipes,
 	-- never by update-passed steps (`gone`/`added`): clear any stale update
@@ -11773,10 +11800,12 @@ local function checkShape(g)
 			if not Own.trainingMatches(oldTraining, training, i, i) then changedRank = true; break end
 		end
 	end
+	local loopMap
 	if not startsLooping and stored ~= nil and (stored ~= h or changedRank) then
 		local old = s.stepKeys[g.id]
 		-- Saved before step keys existed: nothing to match them by, all dropped.
 		local map = type(old) == "table" and (g.reorders and Own.matchKeys or Own.matchSteps)(old, Own.stepKeys(g), oldTraining, training) or {}
+		loopMap = map
 		-- An update that changed the guide (Own.updated): its new steps behind
 		-- the player pass for them (Own.passAdded). Once: the save is stamped
 		-- with this version below. Any error in that mapping puts the save
@@ -11813,6 +11842,7 @@ local function checkShape(g)
 		if type(s.guidePassed) == "table" then s.guidePassed[g.id] = nil end
 		if type(s.guideMarked) == "table" then s.guideMarked[g.id] = nil end
 	end
+	Own.restoreLoopRun(g, loopMap)
 	-- A guide that orders its steps anew on each build (`reorders`) says which
 	-- of them are skipped itself (`skipped`, { [step] = true }): Free mode keeps
 	-- the player's skips by quest, so they hold across its plans and a /reload,
@@ -13032,17 +13062,18 @@ function Own.atCandidate(goal, c, px, py, r, point)
 end
 
 -- The same destination can settle an open goto or count as a replay visit.
-function Own.atGoto(step, g, gc, gx, gy, z, r, c, px, py)
+function Own.atGoto(s, g, gc, gx, gy, z, r, c, px, py)
+	local step = guide.steps[s]
 	local goals = step.goals
 	local goal = goals[g]
 	local here = Own.withinArrival(gc, gx, gy, c, px, py, r)
-	local areaPoint = goal.area and not goal.spots and not goal.spread
+	local point = Own.floorPoint(s, goal)
 	if goal.candidates then
-		if Own.atCandidate(goal, c, px, py, r, areaPoint) then return true end
+		if Own.atCandidate(goal, c, px, py, r, point) then return true end
 		here = false
 	end
 	-- A named area still has an exact destination when the goto specifies a floor.
-	if areaPoint and z then
+	if point and z then
 		return here and Own.arrivalFloor(gc, gx, gy, z, r, true)
 	end
 	if not here then here = Own.enteredPlace(goals, g, goal) end
@@ -13081,7 +13112,7 @@ function Own.arriveStep(s, c, px, py)
 			local r = goal.r or (goal.t == "die" and Own.DIE_RADIUS) or (goal.t == "fly" and Own.LANDING_RADIUS) or DEFAULT_RADIUS
 			local here
 			if goal.t == "goto" then
-				here = Own.atGoto(step, g, gc, gx, gy, goal.z, r, c, px, py)
+				here = Own.atGoto(s, g, gc, gx, gy, goal.z, r, c, px, py)
 			else
 				here = Own.withinArrival(gc, gx, gy, c, px, py, r)
 			end
@@ -13140,7 +13171,7 @@ function Own.arriveLoaded(c, px, py)
 		local wc, x, y = Compat().MapToWorld(wp.map, wp.x, wp.y, wp.f)
 		local reached
 		if wp.kind == "goto" then
-			reached = Own.atGoto(guide.steps[current], wp.goalIndex, wc, x, y, wp.z, wp.r, c, px, py)
+			reached = Own.atGoto(current, wp.goalIndex, wc, x, y, wp.z, wp.r, c, px, py)
 		else
 			reached = Own.withinArrival(wc, x, y, c, px, py, wp.r) and Own.arrivalFloor(wc, x, y, wp.z, wp.r)
 		end
@@ -23834,7 +23865,9 @@ end
 Own.STEP_UNDO_SECONDS = 20
 Own.STEP_UNDO_FIELDS = { "routeLoopRuns", "guideDone", "guideEnds", "guideEndsOld", "guidePassed", "guideMarked" }
 function Own.captureStepUndo(i)
-	if Own.pendingStepUndo() then return end
+	-- Keep the first skip in this guide or its successor. A different tab
+	-- needs its own offer, replacing the one it cannot display.
+	if Engine.GetSkipUndo() then return end
 	local id = guide.id
 	-- Deferred guides read fresh goal tables after a handoff.
 	local goalState = {}
@@ -23861,8 +23894,11 @@ function Own.captureStepUndo(i)
 		expires = GetTime() + Own.STEP_UNDO_SECONDS,
 	}
 	Own.stepUndo = undo
+	-- A dismissed offer must not keep an entire guide snapshot until expiry.
+	local token = {}
+	undo.token = token
 	ns.After(Own.STEP_UNDO_SECONDS, function()
-		if Own.stepUndo == undo then
+		if Own.stepUndo and Own.stepUndo.token == token then
 			Own.stepUndo = nil
 			ns.Fire("STEP_UNDO_CHANGED")
 		end

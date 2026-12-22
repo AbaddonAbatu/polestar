@@ -4221,7 +4221,8 @@ skipped or open. NPC interactions count for the live step too while another
 step is shown.
 
 The first skip or party-sync batch opens a 20-second Undo offer. Later skips
-leave its rollback point in place while the offer is pending. Undo restores
+in the same guide or its automatic successor leave that rollback point in place.
+Skipping in an unrelated tab replaces the offer. Undo restores
 the source guide's saved progress and live route position from before the
 recorded skip or batch, then evaluates the route against current game progress.
 The window shows the skipped step recorded by the offer if it still applies

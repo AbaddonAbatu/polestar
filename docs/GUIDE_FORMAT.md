@@ -1006,7 +1006,7 @@ step Lower ridge
 
 - `reset` clears Polestar's checkmarks and skips in the range before each
   new pass. A `wait` starts its full countdown when its preceding goals
-  are done again. Whole-guide loops also restart their waits each lap.
+  are done again.
 - `keep` preserves those marks and still leads the player through the range
   again. A skipped stop can be revisited while its saved skip stays visible.
   Completed waits stay complete.
