@@ -3457,6 +3457,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Fore
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Black Tome, Archmage Arugal'ın arkasındaki merdivenlerin yukarısında bir masanın üzerinde durur."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Yol göstermeyi Shortest Path Forever'a bırak"
@@ -3518,7 +3519,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "%s/ altındaki rehberler, kurulu olan %s topluluk eklentisinden gelir."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "Metindeki rehberde %d adım var; bir içe aktarma metni en fazla %d adım alır. Daha büyük bir rehber topluluk eklentisi olarak gelir."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Bu rehber %s rehberine devam ediyor; o da ne Polestar rehberlerinden biri ne de içe aktarılmış: önce o rehberi içe aktar."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "Bu içe aktarma metninde Polestar'ın okumadığı bir alan var (%s). Daha yeni bir Polestar sürümü gerekebilir."
+L["This import string holds a field Polestar does not read (%s)."] = "Bu içe aktarma metninde Polestar'ın okumadığı bir alan var (%s)."
 L["Paste an import string."] = "Bir içe aktarma metni yapıştır."
 L["This import string is too long: Polestar reads up to %d characters."] = "Bu içe aktarma metni çok uzun: Polestar en fazla %d karakter okur."
 L["This is not a Polestar import string."] = "Bu bir Polestar içe aktarma metni değil."

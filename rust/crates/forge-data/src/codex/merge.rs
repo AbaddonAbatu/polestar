@@ -187,6 +187,27 @@ fn standing_of(value: f64) -> f64 {
 	s
 }
 
+// Keep list order and unrelated factions. A correction can also supply a missing reward.
+pub(super) fn reward_rep(q: &V) -> Option<V> {
+	let listed = q.get("web").get("rep");
+	let corrected = q.get("rewards").get("rep");
+	if !listed.is_arr() && !corrected.is_arr() {
+		return None;
+	}
+	let mut rep: Vec<V> = listed.items().iter().filter_map(|p| Some(nums(&[int(&p.at(0))?, int(&p.at(1))?]))).collect();
+	for r in corrected.items() {
+		if let (Some(id), Some(count)) = (whole_id(&r.get("faction")), int(&r.get("count"))) {
+			let pair = nums(&[id, count]);
+			if let Some(old) = rep.iter_mut().find(|p| p.at(0).num() == id) {
+				*old = pair;
+			} else {
+				rep.push(pair);
+			}
+		}
+	}
+	Some(V::from(rep))
+}
+
 // Carry the pickup threshold separately from the combined reward gate.
 fn quest_accept_rep(q: &V) -> Option<Obj> {
 	let min = q.get("minRep");
@@ -2649,15 +2670,13 @@ pub fn merge_codex(inputs: &Inputs) -> Merged {
 			if let Some(item) = whole_id(&q.get("endItem")) {
 				o.set("endItem", item);
 			}
-			// What it pays, as Forever's web quest lists give it (quests.json `web`): `money` in copper and `rep`
-			// [[faction, amount], ...]. Each absent when unknown (no list has the quest), never none.
+			// Money in copper, reputation as [faction, amount] pairs. Omit unknown rewards.
 			let web = q.get("web");
 			if let Some(m) = int(&web.get("money")) {
 				o.set("money", m);
 			}
-			if web.get("rep").is_arr() {
-				let rep: Vec<V> = web.get("rep").items().iter().filter_map(|p| Some(nums(&[int(&p.at(0))?, int(&p.at(1))?]))).collect();
-				o.set("rep", V::from(rep));
+			if let Some(rep) = reward_rep(&q) {
+				o.set("rep", rep);
 			}
 			if int(&q.get("xp")).is_some_and(|x| x > 0.0) {
 				o.set("xp", int(&q.get("xp")).unwrap());
@@ -2978,6 +2997,25 @@ mod tests {
 			mechanics: parse_json(mechanics).unwrap(),
 			mechanics_public: V::Null,
 			warnings: Vec::new(),
+		}
+	}
+
+	#[test]
+	fn corrected_rep_survives_the_codex_merge_7047() {
+		let mut quests = serde_json::json!({
+			"93459": {"id":93459,"web":{"rep":[[2758,1000],[72,-10]]},"rewards":{"rep":[{"faction":2758,"count":200}]}},
+			"93165": {"id":93165,"web":{"rep":[[2758,1000]]}}
+		});
+		let swept = [7882, 7890, 7891, 7892, 7897];
+		for id in swept {
+			quests[id.to_string()] = serde_json::json!({"id":id,"rewards":{"rep":[{"faction":909,"count":100}]}});
+		}
+		let out = merge_codex(&inputs(&quests.to_string(), "{}")).quests;
+		let rep = |id: &str| forge_guide::js::stringify(&out.get(id).get("rep"), None);
+		assert_eq!(rep("93459"), "[[2758,200],[72,-10]]");
+		assert_eq!(rep("93165"), "[[2758,1000]]");
+		for id in swept {
+			assert_eq!(rep(&id.to_string()), "[[909,100]]");
 		}
 	}
 

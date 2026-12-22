@@ -1191,6 +1191,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Toda
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "El Tomo oscuro está en una mesa subiendo las escaleras detrás del Archimago Arugal."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- Dungeons/Dungeons.lua
 L["Dungeon quests, bosses and entrances"] = "Misiones, jefes y entradas de calabozos"
@@ -4388,7 +4389,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "Las guías bajo %s/ vienen del AddOn de la comunidad %s, que está instalado."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "Su guía tiene %d pasos; un texto de importación admite %d como máximo. Una guía más grande llega como AddOn de la comunidad."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Continúa en %s, que no es una guía de Polestar ni una importada: importa primero esa guía."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "Este texto de importación contiene un campo que Polestar no lee (%s). Tal vez necesite un Polestar más reciente."
+L["This import string holds a field Polestar does not read (%s)."] = "Este texto de importación contiene un campo que Polestar no lee (%s)."
 L["Paste an import string."] = "Pega un texto de importación."
 L["This import string is too long: Polestar reads up to %d characters."] = "Este texto de importación es demasiado largo: Polestar lee hasta %d caracteres."
 L["This is not a Polestar import string."] = "Esto no es un texto de importación de Polestar."

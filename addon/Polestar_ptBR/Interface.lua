@@ -2450,6 +2450,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Aind
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "O Tomo Negro fica em uma mesa subindo as escadas atrás do Arquimago Arugal."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Mapa %d"
@@ -4423,7 +4424,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "Os guias em %s/ vêm do addon da comunidade %s, que está instalado."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "O guia tem %d etapas; um texto de importação comporta no máximo %d. Um guia maior vem como addon da comunidade."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Ele continua em %s, que não é um guia do Polestar nem um importado: importe esse guia primeiro."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "Este texto de importação tem um campo que o Polestar não lê (%s). Talvez precise de um Polestar mais novo."
+L["This import string holds a field Polestar does not read (%s)."] = "Este texto de importação tem um campo que o Polestar não lê (%s)."
 L["Paste an import string."] = "Cole um texto de importação."
 L["This import string is too long: Polestar reads up to %d characters."] = "Este texto de importação é longo demais: o Polestar lê até %d caracteres."
 L["This is not a Polestar import string."] = "Isto não é um texto de importação do Polestar."
