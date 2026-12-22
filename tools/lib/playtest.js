@@ -30,6 +30,7 @@
 // the run: `script` replaces SIMULATE when given, after SetGuide). luaValue(v)
 // renders a JSON value as a Lua literal.
 
+const { requiresParty } = require('./dsl/when');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -473,7 +474,7 @@ function onlyFits(only, { race, faction, cls }) {
 // ("do" or "skip"), and its `when party`: a playtest player is alone, so `party`
 // never holds; its other predicates are left to the play.
 function groupsFit(when, groups) {
-	return !(when || []).some((p) => (p.k === 'group' && (groups === 'do') === !!p.neg) || (p.k === 'party' && !p.neg));
+	return !requiresParty(when) && !(when || []).some((p) => p.k === 'group' && (groups === 'do') === !!p.neg);
 }
 
 // The dungeons a playtest player chose (`--dungeon`, as Options' "Dungeons in
@@ -510,7 +511,9 @@ function dungeonMapsOf(guides, chosen) {
 function chainDone(guides, g, persona, groups = 'skip', chosen = dungeonPicker(null)) {
 	const into = new Map();
 	for (const from of guides) {
-		for (const to of from.nextChoices || (from.next ? [from.next] : [])) into.set(to, [...(into.get(to) || []), from]);
+		for (const to of from.nextChoices || (from.next ? [from.next] : [])) {
+			if (!requiresParty(from.nextWhen?.[to])) into.set(to, [...(into.get(to) || []), from]);
+		}
 	}
 	const turned = new Set();
 	const accepted = new Set();

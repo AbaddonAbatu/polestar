@@ -12,6 +12,7 @@
 // right before its label step (or the quest's turn-in, or at the guide's end), nearest first. So an along list and the
 // same goals written as a step where the walk passes them score the same.
 
+const { requiresParty } = require('../dsl/when');
 const { WALK_YPS, FLY_YPS, XP_TO_LEVEL, KILL_XP_FACTOR, dist, decodeLeg, mobXp, questXp, parseSpots, pyRound } = require('./data');
 
 const NEAR = 40.0;          // a giver or ender "ran past"
@@ -135,7 +136,8 @@ class Router {
 		const choices = (truthy(g.nextChoices) ? list(g.nextChoices) : [g.next]).filter((c) => c && ours(c));
 		const nw = g.nextWhen || {};
 		const ok0 = choices.filter((c) => whenOk(nw[c], level, null, this.dungeons, this.dungeonQuests));
-		const ok = ok0.length ? ok0 : choices;
+		// Even a fallback cannot supply a party on a solo walk.
+		const ok = ok0.length ? ok0 : choices.filter((c) => !requiresParty(list(nw[c])));
 		for (const want of this.route) for (const c of ok) if (c.includes(want)) return c;
 		return ok.length ? ok[0] : null;
 	}

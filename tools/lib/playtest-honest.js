@@ -46,6 +46,7 @@
 //   const findings = honestPlay(guides, data, (root) => [{ race: 'Orc', faction: 'Horde', cls: 'WARRIOR' }], { kb });
 //   // [{ rule, severity: 'fail'|'warn', guide, file, line, step, title, reason, repair }]
 
+const { requiresParty } = require('./dsl/when');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Geo } = require('./planner/geo');
@@ -776,7 +777,7 @@ function chains(guides, faction = null) {
 	const theirs = new Set(guides.filter((g) => !side(g)).map((g) => g.id));
 	const optionsOf = (g) => (g.nextChoices && g.nextChoices.length ? g.nextChoices : g.next ? [g.next] : []).filter((id) => !theirs.has(id));
 	const nextOf = (g) => {
-		const opts = optionsOf(g);
+		const opts = optionsOf(g).filter((id) => !requiresParty(g.nextWhen?.[id]));
 		return opts.find((id) => !(g.nextWhen && g.nextWhen[id])) || opts[0] || null;
 	};
 	// Roots: guides no option of another leads to (a catch-up guide is not one).
