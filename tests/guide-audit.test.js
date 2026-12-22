@@ -210,6 +210,24 @@ test('banners tint by their kind and resting glyphs are dim; the accent stays th
 	for (const r of rows) assert.deepEqual([r.accent, r.dim], r.live ? [true, false] : [false, true]);
 });
 
+test('empty noguide pane shows Guides.Suggest title rather than catch-up StartingGuide (#6926)', () => {
+	const [out] = run(`
+		local west = "forever/alliance/02-westfall"
+		Polestar.RegisterGuide({ id = west, pack = "test", title = "Westfall", minLevel = 12, maxLevel = 17,
+			steps = { { goals = { { t = "accept", quest = 36, title = "Westfall Stew", npc = 235, npcName = "Salma Saldean" } } } } })
+		uistub.suggestions = { west }
+		Polestar.Engine.StartingGuide = function() return uistub.elwynn end
+		Polestar.Engine.SetGuide(nil)
+		Polestar.Set("ui.shown", true)
+		GF.Render(); GF.Layout(); stub.advance(0.2)
+		emit({ shown = GF.parts.empty:IsShown(), text = GF.parts.empty.Text:GetText(), primary = GF.parts.empty.Primary.Label:GetText() })
+	`);
+	assert.equal(out.shown, true);
+	assert.match(out.text, /Westfall/);
+	assert.doesNotMatch(out.text, /Elwynn/);
+	assert.equal(out.primary, 'Start guide');
+});
+
 test('PlayNext falls back to the generic why line when UnitLevel returns a secret value', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],

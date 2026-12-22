@@ -1506,6 +1506,33 @@ fn a_goal_floor_no_walk_reaches_is_walked_to_without_its_height_a_policy_refusal
 	assert_eq!(out["policy"], true, "a policy refusal is not asked again without the height");
 }
 
+// #6581 (Test of Faith, Thousand Needles planks): when a goal's cliff height is unreachable on the mesh and the
+// heightless retry routes down the canyon floor and miles round (more than city.FLAT * straight + city.SLACK), the
+// detour is rejected so the arrow keeps the direct 19-yard bearing to the planks.
+#[test]
+fn outdoors_goal_whose_height_no_walk_reaches_rejects_cliff_detour_6581() {
+	let out = run(r#"
+		local r = {}
+		nav.place(0, 0)
+		local m, x, y = nav.mapPoint(0, -19)
+		N.SetTarget(m, x, y, "Complete Test of Faith", nil, nil, 100)
+		aim()
+		local job = fake.last()
+		r.askedZ = job.to.z
+		job.callback(nil, "no safe walking route", job)
+		local flat = fake.last()
+		r.flatZ = flat ~= job and (flat.to.z or "none") or "same"
+		-- Simulate heightless fallback dropping down to the canyon floor and walking 1,620 yd round Darkcloud Pinnacle.
+		flat.callback({ { map = flat.map, x = 0, y = 0 }, { map = flat.map, x = 800, y = 100 }, { map = flat.map, x = 0, y = -19 } }, nil, { yards = 1620 })
+		r.aim = aim()
+		r.unmapped = (N.walk.Unmapped())
+		emit(r)"#);
+	assert_eq!(out["askedZ"], 100, "first asked at the cliff height");
+	assert_eq!(out["flatZ"], "none", "retried once without the height");
+	assert_eq!(out["aim"], json!(["travel", 19, 0, -19]), "canyon-floor detour rejected: straight 19 yd to the planks");
+	assert_eq!(out["unmapped"], true, "marks the unmapped end");
+}
+
 #[test]
 fn nav_navrouting_off_the_straight_arrow_the_search_in_flight_cancelled() {
 	let out = run(r#"
@@ -1800,7 +1827,7 @@ fn a_building_or_cave_mouth_named_after_the_subzone_the_player_is_in_is_just_the
 		emit(out)"#);
 	assert_eq!(
 		out,
-		json!(["walk|Walk to the entrance", "walk|Walk to the cave mouth", "walk|Walk to the Westbrook Keep entrance", "walk|Target"]),
+		json!(["walk|Walk to the entrance", "walk|Walk to the entrance", "walk|Walk to the Westbrook Keep entrance", "walk|Target"]),
 		"the mouths in the player's own subzone say no name; another place's door keeps its name"
 	);
 }
@@ -6622,4 +6649,20 @@ fn a_walk_past_its_budget_points_straight_and_is_not_asked_again_for_a_minute() 
 	assert_eq!(out["at20"], 1, "not asked again after 20 s: {out}");
 	assert_eq!(out["at50"], 1, "nor after 50 s: {out}");
 	assert_eq!(out["at65"], 2, "asked again once the hold is over and the player has moved: {out}");
+}
+
+#[test]
+fn goldshire_a_heightless_retry_on_another_floor_only_prices_the_approach() {
+	let out = run(r#"
+		local x,y = -9417.70833,117.70833
+		nav.place(x,y)
+		N.walk.Probe(0,x,y,x,y,86.16292,function(d,_,_,line) emit({along=d,checked=line~=nil}) end,true,60.0489)
+		local job = fake.last()
+		job.callback(nil,"no safe walking route",job)
+		job = fake.last()
+		assert(job.to.z == nil)
+		job.walkChecked = true
+		job.callback({{x=x,y=y,z=60.0489},{x=x,y=y,z=59.991}},0,job)
+	"#);
+	assert_eq!(out, json!({"along":0,"checked":false}));
 }

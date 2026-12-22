@@ -477,6 +477,34 @@ function UI.GuideMeta(guide)
 	return table.concat(parts, "  \194\183  ")
 end
 
+-- Non-official guide source info (a community guide pack or an imported guide),
+-- or nil for Polestar's own guides, own extra packs, and internal packs.
+function UI.ExternalPack(guide)
+	if not (guide and type(guide.pack) == "string") then return nil end
+	local G = ns.Guides
+	if guide.pack == "guides" or (G and G.OWN_EXTRA and G.OWN_EXTRA[guide.pack]) then return nil end
+	local r = G and G.Pack and G.Pack(guide.pack) or nil
+	if guide.pack == "imported" or (r and r.imported) then
+		return {
+			kind = "imported",
+			chip = L["Imported"],
+			title = L["Imported guide"],
+			line = L["Imported guide"],
+			note = L["Imported guide — not an official Polestar route."],
+		}
+	end
+	if not r or r.official or r.internal then return nil end
+	local title = r.title or r.id or guide.pack
+	return {
+		kind = "community",
+		chip = L["Community"],
+		title = title,
+		author = r.author,
+		line = string.format(L["Community pack: %s"], title),
+		note = L["Community guide pack — not an official Polestar route. Report guide issues to its author."],
+	}
+end
+
 ---------------------------------------------------------------------------
 -- Goal text
 ---------------------------------------------------------------------------
@@ -997,7 +1025,7 @@ function UI.GuideLabel(g)
 end
 
 -- Quest work a later guide hands in (the goal's `carriedTo`, Engine
--- Own.carriedTo: once per step): "Keep this: you hand it in later in
+-- Own.stepView: once per quest and step): "Keep this: you hand it in later in
 -- Badlands & Desolace (37–38)", the guide with its levels so it reads as a
 -- later guide ("Keep this: a later guide hands it in" when that guide is not
 -- installed). Nil once the goal is skipped. UI.GoalSubline puts it on a line
@@ -1053,7 +1081,7 @@ end
 function UI.ReadingGoal(view, goal)
 	local a = goal.starterOf and view.goals[goal.starterOf]
 	if not a then return goal end
-	return setmetatable({ quest = a.quest, startsQuest = a.subject, starterNote = a.note }, { __index = goal })
+	return setmetatable({ quest = a.quest, startsQuest = a.subject, starterNote = a.note, carriedTo = a.carriedTo }, { __index = goal })
 end
 
 -- A material goal's line (the Engine's `materials`; Core/Materials.lua): what

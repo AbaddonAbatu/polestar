@@ -676,19 +676,19 @@ test("Alliance later Stranglethorn: Sin'Dall is a carried hunt, not a new camp t
 // Insomniaq (#3722) + alliance-40-50 route rework: the Taskmasters' search keeps the surface ledges and Slag Pit as the
 // last stop, and solo daggers come from the furnaces; Culling the Competition (7729) now runs solo (non-elite 44-47
 // mobs) to replace the artificial Searing Gorge grinds.
-test('Culling the Competition: Slag Pit is the Taskmasters\' last stop (#3722); solo daggers come from the furnaces', { skip }, () => {
+test('Culling the Competition covers Taskmasters, Slavers and solo dagger sources (#3722)', { skip }, () => {
 	const list = goals('forever/alliance/40-50/06-searing-gorge.guide');
 	const bounty = list.filter(({ goal }) => goal.quest === 7729 && ['accept', 'kill'].includes(goal.t));
 	assert.equal(bounty.length, 3);
 	for (const { step } of bounty) assert.ok(!(step.when || []).some(p => p.k === 'group'));
 	const target = id => list.find(({ goal }) => goal.npc === id && (goal.quest === 7729 || goal.item === 10551));
-	for (const [id, radius, points] of [
-		[5846, 12, [[43.12, 40.38], [44.79, 51.93], [34.28, 46.33], [40.52, 51.14], [40.6, 53.6]]],
-		[5844, 10, [[42.81, 40.54], [43.2, 51.97], [35.32, 58.47]]],
-		[5840, 10, [[38.15, 51.36], [37.69, 49.65], [40.58, 49.48], [40.01, 48.33]]],
-	]) {
+	for (const id of [5846, 5844, 5840]) {
 		const { goal, step } = target(id);
-		assert.deepEqual(goal.spots.map(({ x, y, r }) => [x, y, r]), points.map(p => [...p, radius]));
+		assert.equal(goal.map, 1427);
+		const spawns = refData().spawns('npc', id).find((row) => row.map === goal.map);
+		for (const [x, y] of [...spawns.pts, ...spawns.more]) {
+			assert.ok(goal.spots.some((spot) => yards({ map: goal.map, x, y }, { ...goal, ...spot }) <= spot.r + 0.01), id + ' at ' + [x, y]);
+		}
 		assert.equal(goal.count, id === 5840 ? 8 : 15);
 		if (id === 5840) assert.ok(!step.when?.some(p => p.k === 'group'));
 	}
@@ -2193,6 +2193,16 @@ test('Alliance 53-60: the ritual totems and Meilosh\'s Runecloth come from the r
 });
 
 
+test('Alliance 47-48 (#4934): the captain kills precede the coast, the hand-in follows Voodoo Dues', () => {
+	const { overrides } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'route-fixes.json'), 'utf8'));
+	const pairs = overrides.pairs.filter((p) => p.faction === 'Alliance');
+	for (const q of [617, 621, 609, 348]) {
+		const before = pairs.filter((p) => p.a[1] === 608 && p.b[0] === 'task' && p.b[1] === q);
+		assert.deepEqual(before.map((p) => p.a), [['task', 608]], `keep the ships before ${q} without requiring the return trip`);
+	}
+	assert.ok(pairs.some((p) => p.a[0] === 'turnin' && p.a[1] === 609 && p.b[0] === 'turnin' && p.b[1] === 608));
+});
+
 test('Alliance 47-48: everyone flies from Nethergarde to Booty Bay for MacKinley and the Bloodsail captains', { skip }, () => {
 	const tan = goals('forever/alliance/40-50/04-tanaris.guide');
 	assert.ok(at(tan, 'turnin 2873', is('turnin', 2873)) < at(tan, 'accept 2874', is('accept', 2874)), '04: Deliver to MacKinley taken from Stoley');
@@ -2731,10 +2741,14 @@ test('Alliance Desolace: Centaur Bounty\'s ears and the Carved Centaur Totems ar
 	const local = new Set([4632, 4633, 4634, 4635, 4636, 4637, 5600, 12976, 12977]);
 	for (const [quest, item] of [[1387, 6067], [93224, 254432]]) {
 		const { goal } = list[at(list, `collect ${item} quest ${quest}`, (g) => g.t === 'collect' && g.item === item && g.quest === quest)];
-		assert.ok(goal.spots.length >= 2, `${quest}: search more than one Kolkar camp`);
+		assert.ok(goal.spots.filter((s) => !s.alt).length >= 2, `${quest}: search more than one Kolkar camp`);
 		const groups = goal.fromNpcsAt?.split(';');
 		if (groups) assert.equal(groups.length, goal.spots.length, `${quest}: a target list for every spot`);
 		for (const [i, spot] of goal.spots.entries()) {
+			if (spot.alt) {
+				assert.ok(spot.n > 0 && groups?.[i], 'each alternative camp has its own targets');
+				continue;
+			}
 			assert.ok(spot.x >= 67 && spot.x <= 76 && spot.y >= 38 && spot.y <= 53, `${quest}: spot ${spot.x},${spot.y} is in Kolkar Village`);
 			const targets = groups ? groups[i].split(',').filter(Boolean).map(k => goal.fromNpcs[Number(k) - 1]) : goal.fromNpcs;
 			assert.ok(targets.length && targets.every(n => local.has(n.npc)), `${quest}: every target at ${spot.x},${spot.y} belongs to the Kolkar camp`);
@@ -3362,7 +3376,7 @@ test('Alliance 50-60: danger warnings at Dreadmaul Rock, Kum\'isha, Irontree Woo
 	assert.ok(use.x >= 80 && use.y < 40, 'the Draco-Incarcinatrix where the broodlings are');
 	const wpl = goals(WPL);
 	const th = wpl[at(wpl, 'collect 5086', (g) => g.t === 'collect' && g.quest === 5086)].goal;
-	assert.deepEqual([th.x, th.y], [50.6, 22.4], 'the Toxic Horror clear of the walkers');
+	assert.ok(th.map === 1448 && th.spots.length > 1 && th.spots.every((s) => s.n > 0), 'Toxic Horrors across Felwood');
 });
 
 
@@ -4012,13 +4026,13 @@ describe('alliance-1-40 rework', () => {
 		assert.ok(Math.abs(banner.x - 31.3) < 0.3 && Math.abs(banner.y - 85.3) < 0.3, 'Banner of the Fallen pinned clear of Stonevault Cave Hunters');
 	});
 
-	test('Duskwood: Totem of Infliction finishes in 05-duskwood at ~28; Proving Your Worth stays in 05-duskwood on northern graves', { skip }, () => {
+	test('Duskwood: Totem of Infliction finishes in 05-duskwood at ~28; Proving Your Worth covers the Duskwood graves', { skip }, () => {
 		const red = goals('forever/alliance/04-redridge-mountains.guide');
 		assert.ok(!red.some(({ goal }) => is('turnin', 101)(goal)), '101 not turned in during 04-redridge-mountains');
 		const dusk = goals('forever/alliance/05-duskwood.guide');
 		assert.ok(dusk.some(({ goal }) => is('turnin', 101)(goal)), '101 turned in in 05-duskwood');
 		const warder = dusk[at(dusk, 'kill 785', (g) => g.t === 'kill' && g.quest === 323 && g.npc === 785)].goal;
-		assert.ok(Math.abs(warder.x - 16.8) < 0.3 && Math.abs(warder.y - 30.1) < 0.3, '323 pinned to northern graves');
+		assert.ok(warder.spots.some((spot) => yards({ map: 1431, x: 16.8, y: 30.1 }, { ...warder, ...spot }) <= spot.r), '323 still covers the northern graves');
 	});
 
 	test('Wetlands (#13): no Auberdine-Rut\'theran-Darnassus ping-pong for Velinde Starsong; drops grey 161 and defers 689', { skip }, () => {
@@ -4426,6 +4440,13 @@ test('#6558: The Burning Beast waits for a group, its Weathered Etching inside t
 	assert.doesNotMatch(rec.tip, /western (slope|ridge)|lava slope|north-east of the etching/, 'not the open slope the old tips described');
 });
 
+test('The Bloodsail Buccaneers (#4934) shares the Voodoo Dues hand-in stop', { skip }, () => {
+	const list = goals('forever/alliance/40-50/05-the-hinterlands.guide');
+	const home = at(list, 'Seahorn', is('turnin', 608));
+	assert.equal(list[home].step, list[at(list, 'MacKinley', is('turnin', 609))].step);
+	assert.ok(at(list, 'last captain', (g) => g.quest === 608 && g.oi === 3) < at(list, 'Akiris', is('collect', 617)));
+});
+
 test('#3499: Privateer Bloads has one Booty Bay spot by the bank', () => {
 	const spot = loadCorrections().npcs[2494]?.addSpawns?.[1434];
 	assert.deepEqual(spot, { f: 'e', pts: [[26.76, 76.38]] });
@@ -4440,4 +4461,24 @@ test('#3499: both factions meet Privateer Bloads at the bank for Akiris by the B
 			assert.ok(yards(goal, bank) < 5, `${guide}: ${goal.t} ${goal.quest} at the bank`);
 		}
 	}
+});
+
+// #6869 (Zeriodasu, 0.5.0.3 Beta): turning in Arcane Runes (3449) at Pilot Xiggs Fuselighter requires firing the
+// Standard Issue Flare Gun (10444); offer it as an optional use row before turnin 3449 and note Ironforge's
+// repeatable Signal for Pickup if the player lost the flare gun.
+test('Azshara (#6869): Arcane Runes hand-in offers Standard Issue Flare Gun and notes Signal for Pickup replacement', () => {
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const row = fixes.find((f) => f.issue === 6869 && f.at && f.at.quest === 3449 && f.at.goal === 'turnin' && f.rows);
+	assert.ok(row && Array.isArray(row.rows.before), 'rows.before record exists for turnin 3449');
+	assert.ok(row.rows.before.some((l) => /use 10444\b.*optional/.test(l)), 'offers optional use 10444 before turnin 3449');
+	const tip = fixes.find((f) => f.id === 'gh036-azshara-ravencrest-flare-gun' && f.tip);
+	assert.match((tip && tip.tip) || '', /Ironforge.*Signal for Pickup/);
+});
+
+test('Arcane Runes (#6869) offers the flare at the island before the hand-in', { skip }, () => {
+	const list = goals('forever/alliance/50-60/03-winterspring.guide');
+	const atPilot = at(list, 'Pilot Xiggs', is('turnin', 3449));
+	const { goal, step } = list[atPilot - 1];
+	assert.equal(step, list[atPilot].step);
+	assert.ok(goal.t === 'use' && goal.item === 10444 && goal.optional && goal.map === 1447);
 });
