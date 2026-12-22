@@ -964,6 +964,7 @@ local function tighten(st, points, opts)
 	end
 
 	local function safe(spike, first, last, wide, corner)
+		checkpoint()
 		if TileStore.CutBlocked(st.D.cuts, a.x, a.y, a.z, b.x, b.y, b.z)
 			or TileStore.GuardCrossing(st.guards, prof, a.x, a.y, b.x, b.y, 0)
 			or (danger and danger.Blocked and danger.Blocked(map, a.x, a.y, b.x, b.y, prof)) then
@@ -980,8 +981,10 @@ local function tighten(st, points, opts)
 		end
 		if not Raycast.Sight(map, a.x, a.y, a.z, b.x, b.y, b.z, prof, true, visit) or blocked then return false end
 		if city and spike then return false end
+		checkpoint()
 		if not Raycast.FinalDrySight(map, a.x, a.y, a.z, b.x, b.y, b.z) then return false end
 		if city or nearCut or TileStore.GuardCrossing(st.guards, prof, a.x, a.y, b.x, b.y, 1.6) then
+			checkpoint()
 			local ok = Raycast.SightClear(map, a.x, a.y, a.z, b.x, b.y, b.z, prof, true, 1.6)
 			if not ok and corner then corner._wall = true end
 			return ok
@@ -1026,6 +1029,7 @@ local function tighten(st, points, opts)
 	end
 
 	local function clear(p, prev, first, last)
+		checkpoint()
 		local ux, uy = p.x - a.x, p.y - a.y
 		local vx, vy = b.x - p.x, b.y - p.y
 		local lu, lv = sqrt(ux * ux + uy * uy), sqrt(vx * vx + vy * vy)
@@ -1067,6 +1071,7 @@ local function tighten(st, points, opts)
 	-- Pull a corner partway towards its chord when removing it outright
 	-- would run into an obstacle or make the next turn too sharp.
 	local function usable(u, v, k, spike)
+		checkpoint()
 		a, b = u, v
 		local dx, dy = b.x - a.x, b.y - a.y
 		local len = sqrt(dx * dx + dy * dy)
@@ -1143,7 +1148,7 @@ local function tighten(st, points, opts)
 		end
 	end
 	for k = out - 1, 2, -1 do
-		if k % 8 == 0 then checkpoint() end
+		checkpoint()
 		local left, p, right = points[k-1], points[k], points[k+1]
 		if ordinary(left) and ordinary(p) and ordinary(right) and not p._snell and not p._wall then
 			local cos = turnCos(left, p, right)
@@ -1159,6 +1164,7 @@ local function cleanReversals(st, points, opts)
 	for pass = 1, 3 do
 		local removed, i = false, 2
 		while i < #points do
+			if i % 16 == 0 then checkpoint() end
 			local a, p, b = points[i-1], points[i], points[i+1]
 			local last
 			if walk(a) and walk(p) and walk(b) and a.cls ~= 5 and p.cls ~= 5 and b.cls ~= 5
