@@ -5096,6 +5096,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Primero vacía el curs
 L["Upgraded %d action button to the highest rank."] = "Se mejoró %d botón de acción al rango más alto."
 L["Upgraded %d action buttons to the highest rank."] = "Se mejoraron %d botones de acción al rango más alto."
 L["Upgrading your action buttons after combat."] = "Tus botones de acción se mejorarán al salir de combate."
+L["Try /polestar ranks again after combat."] = "Vuelve a usar /polestar ranks después del combate."
+L["No action-bar spells eligible for a rank upgrade."] = "Ningún hechizo de tus barras de acción se puede mejorar a un rango superior."
+L["Check action bars for older spell ranks"] = "Buscar hechizos de rango antiguo en las barras de acción"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "1 hechizo nuevo para entrenar"

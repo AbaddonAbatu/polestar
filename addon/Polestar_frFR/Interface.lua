@@ -5219,6 +5219,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Videz d'abord le curse
 L["Upgraded %d action button to the highest rank."] = "%d bouton d'action passé au rang le plus élevé."
 L["Upgraded %d action buttons to the highest rank."] = "%d boutons d'action passés au rang le plus élevé."
 L["Upgrading your action buttons after combat."] = "Vos boutons d'action seront améliorés après le combat."
+L["Try /polestar ranks again after combat."] = "Réessayez /polestar ranks après le combat."
+L["No action-bar spells eligible for a rank upgrade."] = "Aucun sort de vos barres d’action ne peut passer à un rang supérieur."
+L["Check action bars for older spell ranks"] = "Rechercher les anciens rangs de sorts dans les barres d’action"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "1 nouveau sort à apprendre"

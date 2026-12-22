@@ -5197,6 +5197,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Сначала осв�
 L["Upgraded %d action button to the highest rank."] = "Улучшена %d кнопка на панелях до высшего ранга."
 L["Upgraded %d action buttons to the highest rank."] = "Кнопок на панелях улучшено до высшего ранга: %d."
 L["Upgrading your action buttons after combat."] = "Кнопки на панелях будут улучшены после боя."
+L["Try /polestar ranks again after combat."] = "После боя снова введите /polestar ranks."
+L["No action-bar spells eligible for a rank upgrade."] = "На панелях действий нет заклинаний, которые можно заменить заклинаниями более высокого ранга."
+L["Check action bars for older spell ranks"] = "Найти заклинания старых рангов на панелях действий"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "1 новое заклинание для изучения"

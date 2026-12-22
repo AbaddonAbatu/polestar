@@ -4285,6 +4285,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Önce imleci boşalt, 
 L["Upgraded %d action button to the highest rank."] = "%d eylem düğmesi en yüksek rank'a yükseltildi."
 L["Upgraded %d action buttons to the highest rank."] = "%d eylem düğmesi en yüksek rank'a yükseltildi."
 L["Upgrading your action buttons after combat."] = "Eylem düğmelerin savaştan sonra yükseltilecek."
+L["Try /polestar ranks again after combat."] = "Savaştan sonra /polestar ranks komutunu tekrar dene."
+L["No action-bar spells eligible for a rank upgrade."] = "Eylem çubuklarında daha yüksek bir rank ile değiştirebileceğin büyü yok."
+L["Check action bars for older spell ranks"] = "Eylem çubuklarında eski rank'lı büyüleri ara"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "Öğrenilecek 1 yeni büyü"
