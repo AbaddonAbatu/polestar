@@ -169,3 +169,38 @@ emit(r)`,
 		assert.deepEqual(a.quests, [70, 71, 72], 'the last list stands while the next builds');
 	}
 });
+
+test('building a nearby quest list does one cold route inline and drains the rest in batches (#5237)', () => {
+	const results = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `
+local D, ns = Polestar.Dungeons
+for i = 1, 20 do
+	local name, v = debug.getupvalue(D.WithKept, i)
+	if name == "ns" then ns = v; break end
+end
+local made = 0
+ns.Nav.EstimateKnown = function() return false end
+ns.TravelCost = function(_, to) made = made + 1; return to.x end
+D.List = function()
+	return { { key = "hall", kind = "dungeon", minLevel = 18, quests = { A = 1, H = 1 } } }
+end
+D.EnemyCapital = function() return false end
+D.PickupPlan = function()
+	local total = 0
+	for x = 1, 6 do
+		total = total + (ns.TravelCost(nil, { map = 1429, x = x, y = 40 }) or 0)
+	end
+	return { take = { { quest = { id = 70, minLevel = 18 },
+		giver = { kind = "npc", map = 1429, x = total, y = 40 } } } }
+end
+for i = 1, 5 do
+	made = 0
+	local list = D.TakeNow(20)
+	emit({ made, list[1] and list[1].giver.x or false })
+end`,
+	}).emitted;
+	assert.deepEqual(results, [[1, false], [4, false], [1, false], [0, 21], [0, 21]]);
+});

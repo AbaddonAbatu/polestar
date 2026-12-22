@@ -291,7 +291,7 @@ step Southern vantage
   when onquest 98095
   zone Hillsbrad Foothills
   tip Just east of the Mudsnout gnolls, climb the ridge above Dun Garok and place Masoj's southern vial.
-  use 279395 quest 98095.3 @73.78,72.73 map 1424 live -- Southern vial placed
+  use 279395 quest 98095.3 @74.1,73.4 map 1424 live -- Southern vial placed
 
 step North of Southshore
   zone Hillsbrad Foothills
@@ -442,7 +442,7 @@ step Western vantage
   when onquest 98095
   zone Alterac Mountains
   tip Climb the hill just north-west of the yeti caverns onto the Alterac border ridge, keeping clear of any Mountain Lions on the slope.
-  use 279395 quest 98095.1 @38.37,87.21 map 1416 live -- Western vial placed
+  use 279395 quest 98095.1 @38.6,94.8 map 1416 live -- Western vial placed
 
 step Finish the Turtle Meat
   when onquest 7321
@@ -580,7 +580,7 @@ step Northern vantage
   when onquest 98095
   zone Hillsbrad Foothills
   tip East of Tarren Mill on the ridge above Durnholde Keep, then dip south to Deathstalker Masoj before heading on into Arathi.
-  use 279395 quest 98095.2 @72.3,31.16 map 1424 live -- Northern vial placed
+  use 279395 quest 98095.2 @71.6,30.2 map 1424 live -- Northern vial placed
 
 step Deathstalker Masoj
   when complete 98095
@@ -624,10 +624,8 @@ step Go'shek Farm
 step Northfold Manor
   when onquest 671
   zone Arathi Highlands
-  tip Continue north-west across the highlands to the north-western edge of Northfold Manor (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for Tor'gan, clear of the rare mob Singer further south-east.
-  loop
-  goto 29.1,28.4 map 1417 r 30
-  goto 29.3,26.9 map 1417 r 30
+  tip Syndicate Highwaymen in the yards of Northfold Manor drop Bloodstone Amulets for Tor'gan.
+  tip Careful: watch for Singer, a rare enemy at the manor.
   collect 4495 quest 671.1 npc 2586 -- Bloodstone Amulet, north-west Northfold Manor Syndicate
 
 step Hammerfall
