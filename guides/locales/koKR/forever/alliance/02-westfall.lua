@@ -21,7 +21,6 @@ return {
 	-- Step 3: The bridge
 	["The bridge"] = "다리",
 	-- {npc:261} Guard Thomas · {npc:248265} Ormin Pelford
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "",
 
 	-- Step 4: The Eastvale Logging Camp
@@ -51,7 +50,7 @@ return {
 
 	-- Step 9: Downstream
 	-- {item:247813} Waterlogged Saw
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "",
 
 	-- Step 10: Surena Caledon

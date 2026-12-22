@@ -21,7 +21,6 @@ return {
 	-- Step 3: The bridge
 	["The bridge"] = "Die Brücke",
 	-- {npc:261} Guard Thomas · {npc:248265} Ormin Pelford
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "{npc:261} bewacht die Brücke an der Straße nach Osten; {npc:248265} steht direkt dahinter. Sein Werkzeug und Thomas' Streuner und Bären findest du südlich der Brücke, auf dem Rückweg.",
 
 	-- Step 4: The Eastvale Logging Camp
@@ -51,7 +50,7 @@ return {
 
 	-- Step 9: Downstream
 	-- {item:247813} Waterlogged Saw
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "Folge der Straße nach Osten und geh dann südlich der Brücke in den Fluss: Dort liegen {item:247813}, Axt und Werkzeugkasten. An den Ufern streifen Streuner und Junge Waldbären umher.",
 
 	-- Step 10: Surena Caledon

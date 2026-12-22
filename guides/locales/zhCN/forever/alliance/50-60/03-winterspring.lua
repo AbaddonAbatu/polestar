@@ -229,7 +229,7 @@ return {
 	-- Step 43: The Slithering Scar: Gorishi Scent Gland
 	-- {area:540} The Slithering Scar
 	-- plural, as words: Gorishi Workers = {npc:6552} Gorishi Worker
-	["The Gorishi wasps of the {area:540} in the south carry the gland: work the south-eastern edge of the scar (54.8,82.4 to 54.2,84.6), clear of the higher packs and level 60 roaming demon to the north-west.\nCareful: Gorishi Workers that drop below 45% health have a 50% chance to call for help from allies within 25 yd."] = "南部{area:540}的格里什异种蝎会掉落格里什信息素。沿东南边缘（54.8,82.4 至 54.2,84.6）打，避开西北边等级较高的怪群和四处游荡的60级恶魔。\n小心！格里什工蝎的生命值低于45%时，有50%的几率向25码内的同伴求援。",
+	["Hunt Gorishi wasps in the {area:540} for the scent gland.\nCareful: a level 60 demon roams the north-west. Gorishi Workers below 45% health can call for help from allies within 25 yards."] = "",
 
 	-- Step 44: The Gorishi hive
 	["The Gorishi hive"] = "格里什虫巢",
@@ -342,9 +342,9 @@ return {
 	["{object:661778}: for {npc:9465} at {area:1998}"] = "在玛洛恩雕像处接任务，去{area:1998}找{npc:9465}交任务",
 
 	-- Step 66: Irontree Woods: Irontree Heart
-	-- {area:1767} Irontree Woods · {item:11173} Irontree Heart
+	-- {area:1767} Irontree Woods
 	-- plural, as words: Irontree Stompers = {npc:7139} Irontree Stomper · Ancient Irontree Walkers = {npc:235912} Ancient Irontree Walker
-	["Ride north-east to the northern rim of {area:1767} for an {item:11173} from Irontree Stompers (52-53), staying along this northern loop well clear of the Ancient Irontree Walkers (59, elite)."] = "向东北前往{area:1767}北缘，击杀铁木践踏者（52-53级）取得一颗{item:11173}。沿北侧绕行，远离远古铁木漫步者（59级精英）。",
+	["Irontree Stompers in {area:1767} drop the heart.\nCareful: Ancient Irontree Walkers (59, elite) roam the woods."] = "",
 	-- {item:11173} Irontree Heart
 	-- plural, as words: Irontree Stompers = {npc:7139} Irontree Stomper
 	["{item:11173}, from Irontree Stompers"] = "{item:11173}由铁木践踏者掉落",
@@ -543,7 +543,7 @@ return {
 	["{area:16234}: Blackguards"] = "{area:16234}的黑卫士",
 	-- {npc:235892} Prince Halanox
 	-- plural, as words: Legashi Blackguards = {npc:236876} Legashi Blackguard
-	["Kill Legashi Blackguards along the northern rim of the stronghold, well clear of {npc:235892} (55, elite) deeper inside."] = "沿要塞北缘击杀雷加斯黑卫士，远离要塞深处的{npc:235892}（55级精英）。",
+	["Hunt Legashi Blackguards at the stronghold.\nCareful: watch for {npc:235892} (55, elite) inside."] = "",
 
 	-- Step 108: Graal: Later, Satyr
 	-- {npc:237007} Graal · {area:16234} Legashi Stronghold · {npc:236770} Korsa
@@ -879,6 +879,7 @@ return {
 	-- ["Into {zone:1423}"] = "进入{zone:1423}",
 	-- ["Its jars are filled on the {zone:1451} guide's Un'Goro visit: keep it"] = "罐子会在{zone:1451}指南前往安戈洛时装满：保留它",
 	-- ["Keep it: Gregan in {zone:1444} brews the elixir later"] = "保留它：之后{zone:1444}的格雷甘·山酒会调制药剂",
+	-- ["Kill Legashi Blackguards along the northern rim of the stronghold, well clear of {npc:235892} (55, elite) deeper inside."] = "沿要塞北缘击杀雷加斯黑卫士，远离要塞深处的{npc:235892}（55级精英）。",
 	-- ["Lead {npc:9999} north to {area:541}. When he faints, use {item:11804} on him to wake him."] = "向北护送{npc:9999}前往{area:541}。他昏倒时，对他使用{item:11804}唤醒。",
 	-- ["Level 55 at {area:2246}"] = "在{area:2246}升到55级",
 	-- ["Level 55.05"] = "等级 55.05",
@@ -905,6 +906,7 @@ return {
 	-- ["Ride north up the road to the cave mouth of {area:1769}."] = "沿道路向北骑到{area:1769}的洞口。",
 	-- ["Ride north up the road toward {area:1767} first and click the {object:661778} for {quest:86611}."] = "先沿路向北前往{area:1767}，点击玛洛恩雕像接取“{quest:86611}”。",
 	-- ["Ride north up the valley, past {area:2255}, to {area:2253}."] = "沿山谷向北骑行，经过 {area:2255}，到达 {area:2253}。",
+	-- ["Ride north-east to the northern rim of {area:1767} for an {item:11173} from Irontree Stompers (52-53), staying along this northern loop well clear of the Ancient Irontree Walkers (59, elite)."] = "向东北前往{area:1767}北缘，击杀铁木践踏者（52-53级）取得一颗{item:11173}。沿北侧绕行，远离远古铁木漫步者（59级精英）。",
 	-- ["Ride north-east to the western edge of {area:1767} for {item:11503} from Warpwood Moss Flayers (52-53)."] = "向东北前往{area:1767}西缘，击杀曲木食苔者（52-53级）收集{item:11503}。",
 	-- ["Ride north-east to {area:1232} and loot the {item:238517} (clear a path to the monument first), then hand it back to {npc:239831} before finishing the Spitelash Battlemasters and Enchantresses at 53+."] = "向东北前往{area:1232}。先清出一条通往雕像的路，拾取{item:238517}，再把它交给{npc:239831}。等到53级再去击杀恶鞭军官和恶鞭法师。",
 	-- ["Ride north-west back to the village."] = "向西北骑回村子。",
@@ -927,6 +929,7 @@ return {
 	-- ["The Deadwood cauldron in {area:1762}, at the {zone:1448} end of the tunnel"] = "死木蒸锅在{area:1762}，靠近隧道通往{zone:1448}的出口。",
 	-- ["The Deadwood cauldron in {zone:1448}: keep it"] = "{zone:1448}的死木熊怪大锅：保留它",
 	-- ["The Deadwood cauldron stands at the top of {area:1762}, just west of the cave mouth."] = "死木蒸锅在{area:1762}的高处，就在洞口西边不远处。",
+	-- ["The Gorishi wasps of the {area:540} in the south carry the gland: work the south-eastern edge of the scar (54.8,82.4 to 54.2,84.6), clear of the higher packs and level 60 roaming demon to the north-west.\nCareful: Gorishi Workers that drop below 45% health have a 50% chance to call for help from allies within 25 yd."] = "南部{area:540}的格里什异种蝎会掉落格里什信息素。沿东南边缘（54.8,82.4 至 54.2,84.6）打，避开西北边等级较高的怪群和四处游荡的60级恶魔。\n小心！格里什工蝎的生命值低于45%时，有50%的几率向25码内的同伴求援。",
 	-- ["The Scourge around {area:2264}, west of the chapel, drop both kinds of Scourgestone; Darrowshire Spirits rise from them: talk to each one to free it."] = "{area:2264}周围、礼拜堂西边的天灾军团会掉落两种天灾石；{npc:11064}会从它们身上升起：和每一个交谈以解放它。",
 	-- ["The Scourge around {area:2264}, west of the chapel, drop both kinds of Scourgestone; Darrowshire Spirits rise from them: talk to each one to free it.\nCareful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "礼拜堂西侧、{area:2264}周围的天灾怪物会掉落两种天灾石，击杀后会出现达隆郡居民的灵魂：逐一交谈，解放它们。\n注意：{npc:10411}在非战斗状态下会隐身，进入战斗后会召唤石翼石像鬼。这种眼球只有3只，每15分钟刷新一次。",
 	-- ["The Tar Beasts and Tar Lords wallow in the {area:538}, south of the refuge on the way down into the crater."] = "焦油兽和焦油领主在{area:538}打滚，位于避难所南边、下到环形山的路上。",

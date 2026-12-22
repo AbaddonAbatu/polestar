@@ -24941,7 +24941,7 @@
 			"id": "3917-minions-scourgestones-equip",
 			"faction": "Alliance",
 			"at": { "quest": 5402, "goal": "collect", "item": 12840, "guide": "forever/alliance/50-60/04-western-plaguelands" },
-			"rows": { "before": ["equip 12846 -- Scourgestones drop only while you wear it"] },
+			"rows": { "before": ["equip 12846 optional -- Scourgestones drop only while you wear it"] },
 			"note": "#3917: Sorrow Hill's 20 Minion's Scourgestones (for 5402, handed in straight from the bags) drop only while the Argent Dawn Commission is worn: the step asks for it worn, so a player who took it off is told.",
 			"source": [
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
@@ -24952,7 +24952,7 @@
 			"id": "3917-invaders-scourgestones-equip",
 			"faction": "Alliance",
 			"at": { "quest": 5403, "goal": "collect", "item": 12841, "guide": "forever/alliance/50-60/04-western-plaguelands" },
-			"rows": { "before": ["equip 12846 -- Scourgestones drop only while you wear it"] },
+			"rows": { "before": ["equip 12846 optional -- Scourgestones drop only while you wear it"] },
 			"note": "#3917: as Sorrow Hill's, the Writhing Haunt's 10 Invader's Scourgestones (for 5403) drop only while the Argent Dawn Commission is worn.",
 			"source": [
 				{ "kind": "in-game-check", "ref": "#3917, and a player on Discord (2026-12-10): 100+ Scourge kills on Sorrow Hill without the Commission worn, no Scourgestone" }
@@ -25714,6 +25714,690 @@
 				}
 			],
 			"issue": 6869
+		},
+		{
+			"id": "7041-burning-steppes",
+			"at": {
+				"quest": 4726,
+				"goal": "objective",
+				"objective": 1
+			},
+			"faction": "Horde",
+			"tip": "Careful: Volchan roams the eastern hills. Let him pass and pull broodlings away from the elite Black Dragonspawn and Black Drake.",
+			"note": "Use the full spawn area. Warn about nearby enemies without limiting the hunt to two stops.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "14 Black Broodling spawns (7047) in the Burning Steppes."
+				}
+			],
+			"issue": 7041
+		},
+		{
+			"id": "7043-burning-steppes",
+			"at": {
+				"quest": 4061,
+				"goal": "objective",
+				"objective": 1
+			},
+			"faction": "Horde",
+			"tip": "Careful: watch for Thauris Balgarr near the ruins. Give him room when pulling a reaver.",
+			"note": "Use the full spawn area. Warn about nearby enemies without limiting the hunt to two stops.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "20 War Reaver spawns (7039) in the Burning Steppes."
+				}
+			],
+			"issue": 7043
+		},
+		{
+			"id": "7106-forever-alliance-05-duskwood",
+			"at": {
+				"quest": 133,
+				"goal": "objective",
+				"guide": "forever/alliance/05-duskwood",
+				"objective": 1
+			},
+			"tip": "Careful: Lord Malathrom (31) and Commander Felstrom (32), both rares, haunt the cemetery's north and west, and Morbent Fel (32, elite) keeps to the house at its western edge: leave them be.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Ghoul Ribs, Skeletal Raiders.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 133, 323, 58."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-06-wetlands",
+			"at": {
+				"quest": 98072,
+				"goal": "objective",
+				"guide": "forever/alliance/06-wetlands",
+				"objective": 1
+			},
+			"tip": "Careful: watch for elite Dragonmaw patrols to the south and east, Carnage to the north and Ados at the Dragonmaw Gates.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Crimson Whelps.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 98072."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-30-40-01-hillsbrad-foothills",
+			"at": {
+				"quest": 98072,
+				"goal": "objective",
+				"guide": "forever/alliance/30-40/01-hillsbrad-foothills",
+				"objective": 1
+			},
+			"tip": "Careful: elite Dragonmaw patrols cross the hills to the south and east.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Crimson Whelps, Maddened Rotclaws.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 98072, 98283."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-40-50-01b-riverglades",
+			"at": {
+				"quest": 94842,
+				"goal": "objective",
+				"guide": "forever/alliance/40-50/01b-riverglades",
+				"objective": 1
+			},
+			"tip": "Careful: Ghostmaw (42, elite) patrols the river. Wait for him to pass before pulling.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Meadowsbrook: Jumbo Crawfish Shells, Beast Entrails as you go, Shore Crawlers: Crawler Spittle, Finish the Beast Entrails.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 94842, 95261, 95988."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-40-50-05-the-hinterlands",
+			"at": {
+				"quest": 2880,
+				"goal": "objective",
+				"guide": "forever/alliance/40-50/05-the-hinterlands",
+				"objective": 1
+			},
+			"tip": "Careful: watch for Witch Doctor Ti'ik to the south and the elites at the Altar of Zul to the east.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Witherbark villages: Troll Tribal Necklaces.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 2880."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-40-50-06-searing-gorge",
+			"at": {
+				"quest": 7723,
+				"goal": "objective",
+				"guide": "forever/alliance/40-50/06-searing-gorge",
+				"objective": 1
+			},
+			"tip": "Careful: pull one at a time. Watch for Slave Master Blackheart on the rim and Dark Iron Sentries, Overseer Maltorius and Scald below.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Glassweb Spiders, Heavy War Golems: Cauldron rim, Magma and Blazing Elementals, Dark Iron Taskmasters, Dark Iron Slavers, Thorium Plated Daggers, Searing Lava Spiders.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 3442, 3443, 4450, 7723, 7724, 7729."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-50-60-01-burning-steppes",
+			"at": {
+				"quest": 3701,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/01-burning-steppes",
+				"objective": 1
+			},
+			"tip": "Careful: watch for Thauris Balgarr (57, rare) in the western ruins.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Ruins of Thaurissan: Thaurissan Relics.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 3701."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-50-60-03-winterspring",
+			"at": {
+				"quest": 4084,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/03-winterspring",
+				"objective": 2
+			},
+			"tip": "Careful: Ancient Irontree Walkers (59, elite) roam the woods.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Irontree Woods: Irontree Heart, Legashi Stronghold: Blackguards.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 4084, 86792."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-50-60-04-western-plaguelands",
+			"at": {
+				"quest": 5537,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/04-western-plaguelands",
+				"objective": 1
+			},
+			"tip": "Careful: avoid Araj the Summoner and the elites in the centre of town.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Andorhal: Skeletal Fragments, Winterfall Village, Mazthoril Owlbeasts: Blue-feathered Amulet, Toxic Horrors.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 4864, 5086, 5537, 8464."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-30-40-01-hillsbrad-foothills",
+			"at": {
+				"quest": 671,
+				"goal": "objective",
+				"guide": "forever/horde/30-40/01-hillsbrad-foothills",
+				"objective": 1
+			},
+			"tip": "Careful: watch for Singer, a rare enemy at the manor.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Northfold Manor.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 671."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-30-40-04-dustwallow-marsh",
+			"at": {
+				"quest": 1177,
+				"goal": "objective",
+				"guide": "forever/horde/30-40/04-dustwallow-marsh",
+				"objective": 1
+			},
+			"tip": "Careful: watch for Burgle Eye and the higher-level Mirefin Warriors.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Mirefin murlocs, Darkmist Spiders.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 1177, 1206."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-30-40-05-arathi-highlands",
+			"at": {
+				"quest": 666,
+				"goal": "objective",
+				"guide": "forever/horde/30-40/05-arathi-highlands",
+				"objective": 1
+			},
+			"tip": "Careful: watch for Prince Nazjak on patrol.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for The Drowned Reef: Elven Gems.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 666."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-01-stranglethorn-vale",
+			"at": {
+				"quest": 95773,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/01-stranglethorn-vale",
+				"objective": 1
+			},
+			"tip": "Careful: elite Saltscale murlocs patrol the reef further south.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Enemies in the Water.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 95773."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-01b-riverglades",
+			"at": {
+				"quest": 96109,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/01b-riverglades",
+				"objective": 1
+			},
+			"tip": "Careful: watch for Ombassa (41, elite), Ghostmaw along the river and Cavalry Scout Alturin to the north-west.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for The lions, Beast Entrails as you go, Finish the Beast Entrails.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 95261, 96109."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-05-the-hinterlands",
+			"at": {
+				"quest": 7723,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/05-the-hinterlands",
+				"objective": 1
+			},
+			"tip": "Careful: pull one at a time. Watch for Slave Master Blackheart on the rim and Dark Iron Sentries, Overseer Maltorius and Scald below.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Searing Gorge: Heavy War Golems (Cauldron rim), Searing Gorge: Hearts of Flame.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 3442, 7723."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-01-un-goro-crater",
+			"at": {
+				"quest": 4145,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/01-un-goro-crater",
+				"objective": 2
+			},
+			"tip": "Careful: watch for Elder Diemetradons and King Mosh.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Bloodpetal Trappers.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 4145."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-02-felwood",
+			"at": {
+				"quest": 86792,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/02-felwood",
+				"objective": 3
+			},
+			"tip": "Careful: watch for Prince Halanox (55, elite) inside.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Legashi Blackguards.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 86792."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-04-azshara",
+			"at": {
+				"quest": 2581,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/04-azshara",
+				"objective": 2
+			},
+			"tip": "Careful: watch for Grunter, Spiteflayer and the level 60 Snickerfang Matriarchs.",
+			"note": "Use spawn areas with danger tips instead of fixed stops for Blasted Lands: Ashmane Boars, Blasted Lands: Scorpok Stingers, Blasted Lands: Snickerfang Hyenas.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever spawn locations for quests 2581, 2583, 2585, 2603."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-01-stranglethorn-vale-209-1",
+			"at": {
+				"quest": 209,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/01-stranglethorn-vale",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 209."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-01-stranglethorn-vale-598-1",
+			"at": {
+				"quest": 598,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/01-stranglethorn-vale",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 598."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-02-feralas-209-1",
+			"at": {
+				"quest": 209,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/02-feralas",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 209."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-40-50-02-feralas-598-1",
+			"at": {
+				"quest": 598,
+				"goal": "objective",
+				"guide": "forever/horde/40-50/02-feralas",
+				"objective": 1
+			},
+			"goalNote": "Skullsplitter trolls in the ruins",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 598."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-01-un-goro-crater-4294-1",
+			"at": {
+				"quest": 4294,
+				"goal": "accept",
+				"guide": "forever/horde/40-50/05-the-hinterlands"
+			},
+			"goalNote": "Chemist Fuely: collect slime samples from oozes in Un'Goro",
+			"note": "Collect the samples from all three local ooze species before testing them in Undercity.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Un'Goro Slime Sample (12235) drops from 6556, 6557 and 6559."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-02-felwood-86577-2",
+			"at": {
+				"quest": 86577,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/02-felwood",
+				"objective": 2
+			},
+			"goalNote": "Putrescent Wolf Organs, from Felpaw wolves",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 86577."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-05-eastern-plaguelands-964-1",
+			"at": {
+				"quest": 964,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"objective": 1
+			},
+			"goalNote": "Skeletal Fragments from the skeletons in Western Plaguelands",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 964."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-05-eastern-plaguelands-92859-1",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"objective": 1
+			},
+			"goalNote": "Chillwind Chimaera Fur",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-horde-50-60-05-eastern-plaguelands-92859-2",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands",
+				"objective": 2
+			},
+			"goalNote": "Winterspring Owl Feather",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-40-50-07-un-goro-crater-3764-1",
+			"at": {
+				"quest": 3764,
+				"goal": "objective",
+				"guide": "forever/alliance/40-50/07-un-goro-crater",
+				"objective": 1
+			},
+			"goalNote": "Un'Goro Soil, from creatures and dirt piles",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 3764."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-50-60-04-western-plaguelands-92859-1",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/04-western-plaguelands",
+				"objective": 1
+			},
+			"goalNote": "Chillwind Chimaera Fur",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-forever-alliance-50-60-04-western-plaguelands-92859-2",
+			"at": {
+				"quest": 92859,
+				"goal": "objective",
+				"guide": "forever/alliance/50-60/04-western-plaguelands",
+				"objective": 2
+			},
+			"goalNote": "Winterspring Owl Feather",
+			"note": "Use the full local spawn list instead of a fixed point or a single source.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Forever's quest and spawn data for 92859."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7106-dun-morogh-elementals",
+			"at": {
+				"quest": 99160,
+				"goal": "objective",
+				"objective": 1
+			},
+			"goalNote": "Minor Ice Elemental, around the small lake",
+			"note": "Use the elemental spawns around the frozen lake on both starts.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Minor Ice Elemental (276003) in Dun Morogh."
+				}
+			],
+			"pr": 7106
+		},
+		{
+			"id": "7083-commission-5405",
+			"at": {
+				"quest": 5405,
+				"goal": "turnin",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"tip": "Argent Officer Garush offers the Argent Dawn Commission. Wear it to collect Scourgestones.",
+			"note": "Offer the Commission at this stop only until either hand-in is complete. Equipping it is optional for the Scourgestone collections.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Quests 5405 and 5503 exclude each other and both reward item 12846."
+				}
+			],
+			"issue": 7083
+		},
+		{
+			"id": "7083-commission-5503",
+			"at": {
+				"quest": 5503,
+				"goal": "turnin",
+				"guide": "forever/horde/50-60/05-eastern-plaguelands"
+			},
+			"tip": "Duke Nicholas Zverenhoff offers the Argent Dawn Commission. Wear it to collect Scourgestones.",
+			"note": "Offer the Commission at this stop only until either hand-in is complete. Equipping it is optional for the Scourgestone collections.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Quests 5405 and 5503 exclude each other and both reward item 12846."
+				}
+			],
+			"issue": 7083
+		},
+		{
+			"id": "7079-chef-jessen-accept",
+			"at": {
+				"quest": 555,
+				"goal": "accept",
+				"guide": "forever/alliance/30-40/01-hillsbrad-foothills"
+			},
+			"goalNote": "Chef Jessen, on the ground floor of the inn",
+			"note": "Chef Jessen stands on the same floor as Barkeep Kelly.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "NPCs 2430 and 2366 stand at heights 11.67 and 11.69 in Southshore."
+				}
+			],
+			"issue": 7079
+		},
+		{
+			"id": "7079-chef-jessen-turnin",
+			"at": {
+				"quest": 555,
+				"goal": "turnin",
+				"guide": "forever/alliance/30-40/01-hillsbrad-foothills"
+			},
+			"goalNote": "Chef Jessen, on the ground floor of the inn",
+			"note": "Chef Jessen stands on the same floor as Barkeep Kelly.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "NPCs 2430 and 2366 stand at heights 11.67 and 11.69 in Southshore."
+				}
+			],
+			"issue": 7079
+		},
+		{
+			"id": "7078-sunnyglade-forge",
+			"at": {
+				"quest": 97884,
+				"goal": "objective",
+				"objective": 1,
+				"guide": "forever/horde/40-50/01b-riverglades"
+			},
+			"way": {
+				"keep": {
+					"kind": "door",
+					"reason": "Enter the forge before heading down to the basement."
+				}
+			},
+			"goalNote": "In the basement of Sunnyglade's forge. Take the stairs down from the entrance.",
+			"note": "Approach the door at 45.68,51.19 only while outdoors. The book is downstairs.",
+			"source": [
+				{
+					"kind": "client",
+					"ref": "Object 668295 in Sunnyglade."
+				}
+			],
+			"issue": 7078
 		}
 	]
 }

@@ -45,8 +45,9 @@ const RANKS = ['Apprentice', 'Journeyman', 'Expert', 'Artisan'];
 const IMPERATIVE = /\b(buy|go to|learn|talk to|train|travel to|head to|visit|pick up|open|keep)\b/i;
 // A station within this many yards of a trainer of the profession or a seller of its tool is the town's.
 const TOWN_YARDS = 120;
-// One station per this many yards (a town has one candidate).
+// Treat town stations as one stop. A capital can have several workshops.
 const STATION_SPREAD = 250;
+const WORKSHOP_SPREAD = 4; // half the default goto radius leaves room to approach from either side
 // Forever's Basic Campfire Kit: placed from the bags, it lights a cooking fire.
 const CAMPFIRE_KIT = 279981;
 // Stations only a camp has (a player's or a friend's, from a blueprint), never a town: a recipe that needs one
@@ -429,7 +430,7 @@ function zoneOf(frames, map, w, f) {
 
 const CITY_MAPS = new Set([1453, 1454, 1455, 1456, 1457, 1458]);
 
-// The stations of a spell focus a profession's player is sent to: one per town that has a trainer of the
+// The stations of a spell focus a profession's player is sent to: in towns with a trainer of the
 // profession or a seller of one of its tools, each for the factions that town serves.
 // -> [{ map, x, y, f, side: 'Alliance'|'Horde'|null }]
 function stationPlaces(focus, prof, route, data) {
@@ -480,11 +481,16 @@ function stationPlaces(focus, prof, route, data) {
 			}
 		}
 	}
-	// One per town: the station with the most of its town's trainers and sellers near it.
+	// Prefer the station with the most trainers and sellers nearby.
 	// Prefer capital city maps over outer-zone projections (e.g. Undercity 1458 over Tirisfal 1420).
 	found.sort((a, b) => b.near - a.near || (CITY_MAPS.has(b.map) - CITY_MAPS.has(a.map)) || a.map - b.map || a.x - b.x || a.y - b.y);
 	const kept = [];
-	for (const s of found) if (!kept.some((k) => k.w[0] === s.w[0] && Math.hypot(k.w[1] - s.w[1], k.w[2] - s.w[2]) < STATION_SPREAD)) kept.push(s);
+	for (const s of found) {
+		// In a capital, group only closely spaced copies of the same anvil or forge.
+		const workshop = (focus === 'Anvil' || focus === 'Forge') && CITY_MAPS.has(s.map);
+		const spread = workshop ? WORKSHOP_SPREAD : STATION_SPREAD;
+		if (!kept.some((k) => k.w[0] === s.w[0] && Math.hypot(k.w[1] - s.w[1], k.w[2] - s.w[2]) < spread)) kept.push(s);
+	}
 	kept.sort((a, b) => a.map - b.map || a.x - b.x || a.y - b.y);
 	return kept.map(({ map, x, y, f, side }) => ({ map, x, y, f, side }));
 }

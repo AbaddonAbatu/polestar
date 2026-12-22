@@ -71,7 +71,7 @@ test('Band S: Mount Hyjal runs Malorne\'s Retreat (92064) on the second Barkskin
 	assert.match(list[tPack].step.note || '', /ride around down the slope rather than jumping off/i, 'survival pack warns not to jump off the ledge');
 });
 
-test('Band S: Mount Hyjal Mourning\'s Rest and Blind Vengeance pins stay >40 yd clear of patrolling threats', { skip }, () => {
+test('Band S: Mount Hyjal Mourning\'s Rest shows hunting grounds with warnings and keeps event pins clear of patrols', { skip }, () => {
 	const npcs = JSON.parse(fs.readFileSync(path.join(DATA, 'npcs.json'), 'utf8'));
 	const geo = new Geo(
 		JSON.parse(fs.readFileSync(path.join(DATA, 'map-frames.json'), 'utf8')),
@@ -93,7 +93,15 @@ test('Band S: Mount Hyjal Mourning\'s Rest and Blind Vengeance pins stay >40 yd 
 		['92591.1', (g) => g.t === 'collect' && g.quest === 92591 && g.oi === 1],
 		['92592.1', (g) => g.t === 'collect' && g.quest === 92592 && g.oi === 1],
 	]) {
-		const { goal } = list[idxOf(list, label, pred)];
+		const { goal, step } = list[idxOf(list, label, pred)];
+		if ([92449, 95026, 96957, 92317].includes(goal.quest)) {
+			assert.match(step.note, /Careful:.*Death Wailers/);
+			assert.match(step.note, /Spectral Frostwyrms/);
+			if (!needs('mechanics.json', 'professions.json')) {
+				assert.ok(goal.spots.length > 1 && goal.spots.every((spot) => spot.n > 0), label + ' has real spawn regions');
+			}
+			continue;
+		}
 		const pts = [{ x: goal.x, y: goal.y }, ...(goal.spots || []).filter((s) => !s.alt)];
 		for (const p of pts) {
 			const w = toW(p.x, p.y);
@@ -107,4 +115,48 @@ test('Band S: Mount Hyjal Mourning\'s Rest and Blind Vengeance pins stay >40 yd 
 	const { goal: bv } = list[idxOf(list, 'use 97010.1', (g) => g.t === 'use' && g.quest === 97010)];
 	const minDG = Math.min(...doomguards.map((t) => dist(toW(bv.x, bv.y), t)));
 	assert.ok(minDG > 40, `Blind Vengeance (${bv.x},${bv.y}) >40 yd from Doomguards (${minDG.toFixed(1)} yd)`);
+});
+
+// The public quest data has only part of the spawn list. Check the actual
+// shipped areas there too, including the individual bone locations.
+test('Shared guides ship all 198 Protectors, both Ravener hunts, Stolen Life and 14 bone locations', () => {
+	const { ADDONS, runAddon } = require('./helpers/lua');
+	const { emitted } = runAddon({ script: `
+		local function register(guide)
+			if guide.id ~= "forever/50-60/mount-hyjal" and guide.id ~= "forever/40-50/shendralas" then return end
+			local steps = guide.steps or setfenv(assert(loadstring(guide.stepsSrc)), {})()
+			for _, step in ipairs(steps) do
+				for _, goal in ipairs(step.goals) do
+					if goal.quest and goal.oi and goal.spotsPacked then emit({goal.quest, goal.oi, goal.spotsPacked}) end
+				end
+			end
+		end
+		local env = { Polestar = { RegisterGuide = register, RetireGuides = function() end } }
+		setfenv(assert(loadfile(${JSON.stringify(ADDONS)} .. "/Polestar_Guides/Guides.lua")), env)()
+	` });
+	for (const [quest, oi] of [[99257, 1], [92449, 2], [95026, 2], [92317, 1], [96957, 1]]) {
+		const rows = emitted.filter(([q, i]) => q === quest && i === oi);
+		assert.equal(rows.length, 1, String(quest));
+		const spots = rows[0][2].split(';').map((spot) => spot.split(',').map(Number));
+		if (quest === 99257) {
+			// Regions overlap. Count each spawn once by checking its position.
+			assert.ok(spots.every(([, , , , count]) => count > 0));
+			assert.ok(spots.reduce((sum, spot) => sum + spot[4], 0) >= 198);
+			if (!needs('mechanics.json', 'professions.json')) {
+				const geo = new Geo(refData().mapFrames, refData().zones);
+				const world = (x, y) => geo.toWorld(2652, x, y, 'l');
+				const areas = spots.map(([x, y, , r]) => ({ ...world(x, y), r }));
+				const row = refData().spawns('npc', 252711).find((s) => s.map === 2652);
+				for (const [x, y] of [...row.pts, ...row.more]) {
+					const p = world(x, y);
+					assert.ok(areas.some((a) => Math.hypot(p.wx - a.wx, p.wy - a.wy) <= a.r + 0.01), 'Protector at ' + [x, y]);
+				}
+			}
+		} else if (quest === 96957) {
+			assert.equal(new Set(spots.map(([x, y]) => x + ',' + y)).size, 14);
+			assert.ok(spots.every(([, , , radius]) => radius === 0));
+		} else {
+			assert.ok(spots.length > 1 && spots.every(([, , , , count]) => count > 0), String(quest));
+		}
+	}
 });

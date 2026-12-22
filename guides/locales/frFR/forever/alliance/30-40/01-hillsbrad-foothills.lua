@@ -30,14 +30,14 @@ return {
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
 	["Crimson Whelps"] = "",
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["Work the Crimson Whelps along this northern hill loop away from the elite Dragonmaw patrols to the south and east."] = "",
+	["Hunt Crimson Whelps on the hills.\nCareful: elite Dragonmaw patrols cross the hills to the south and east."] = "",
 
 	-- Step 8: Maddened Rotclaws
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
 	["Maddened Rotclaws"] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage · {area:205} Dun Modr
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
-	["Optional: work the Maddened Rotclaws along this northern ridge beside the whelp area for the {item:280331} that calls {quest:98283} out, staying away from the Dragonmaw elites south and east and the {area:205} elites north. {quest:98283} is elite: grouping up is advised."] = "",
+	["Optional: Maddened Rotclaws drop the {item:280331} that calls {quest:98283} out. Bring a group for {quest:98283}.\nCareful: watch for Dragonmaw elites to the south and east and {area:205} elites to the north."] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage
 	["{item:280331}, for {quest:98283}"] = "{item:280331}, pour {quest:98283}",
 
@@ -222,7 +222,7 @@ return {
 
 	-- Step 45: Southshore
 	-- {npc:2705} Brewmeister Bilger · {npc:2366} Barkeep Kelly · {npc:2430} Chef Jessen · {npc:2381} Micha Yance · {quest:98463} Talk of the Town
-	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705} and {npc:2366} stand in the inn, {npc:2430} upstairs; {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "",
+	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705}, {npc:2366} and {npc:2430} are on the ground floor of the inn. {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "En descendant du bateau, remontez le ponton vers le village. Le lieutenant Farren, {npc:2705}, {npc:2366} et {npc:2430} se trouvent au rez-de-chaussée de l’auberge. {npc:2381} et le maître de vol sont à l’extrémité nord.\nSi {npc:2366} ne propose pas {quest:98463} sur Forever, passez cette quête.",
 	-- {npc:2228} Lieutenant Farren Orinelle
 	["{npc:2228}, inside"] = "{npc:2228}, à l'intérieur",
 	-- {npc:2705} Brewmeister Bilger · {area:290} Dun Garok
@@ -230,7 +230,7 @@ return {
 	-- {npc:2366} Barkeep Kelly · {area:35} Booty Bay · {zone:1434} Stranglethorn Vale
 	["{npc:2366}, in the inn: for {area:35} (the {zone:1434} guide)"] = "",
 	-- {npc:2430} Chef Jessen
-	["{npc:2430}, upstairs"] = "{npc:2430}, à l'étage",
+	["{npc:2430}, on the ground floor of the inn"] = "{npc:2430}, au rez-de-chaussée de l’auberge",
 
 	-- Step 46: Bartolo Ginsetti
 	-- {npc:2438} Bartolo Ginsetti · {item:3719} Hillman's Cloak · {skill:165} Leatherworking · {item:2997} Bolt of Woolen Cloth · {skill:197} Tailoring
@@ -368,7 +368,6 @@ return {
 	-- ["North along the road to {area:205}. {npc:1071} and {npc:1075} stand together in the dwarves' camp on the east side of the road; the {object:147516} ruins west of it are full of elites."] = "Au nord par la route jusqu'à {area:205}. {npc:1071} et {npc:1075} se tiennent ensemble dans le camp des nains, du côté est de la route ; les ruines des nains {object:147516}, à l'ouest, sont pleines d'élites.",
 	-- ["North along the road to {area:205}. {npc:271460} stands in the ruins (use the {item:279996}); the {npc:271481} is held on the west side: lead it out to {npc:1072}."] = "Au nord par la route jusqu'à {area:205}. {npc:271460} se dresse dans les ruines (utilisez la {item:279996}) ; {npc:271481} est retenu du côté ouest : ramenez-le à {npc:1072}.",
 	-- ["North-east to the {area:1038}: the {npc:271373} are held there, and {npc:271338} stands at the gates (use the {item:279996})."] = "Au nord-est, vers {area:1038} : les {npc:271373} y sont retenus, et {npc:271338} se dresse aux portes (utilisez la {item:279996}).",
-	-- ["Off the boat, walk up the pier into town: {npc:2711} and Lieutenant Farren stand by the inn, {npc:2430} upstairs, {npc:2382} east of it; the flight master is at the north end, {npc:2381} and {npc:2438} between her and the inn, Maleb in the town hall at the west side.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "En descendant du bateau, remontez la jetée jusqu'en ville : {npc:2711} et le lieutenant Farren se tiennent près de l'auberge, {npc:2430} à l'étage, {npc:2382} à l'est ; le maître de vol est à l'extrémité nord, {npc:2381} et {npc:2438} entre elle et l'auberge, Maleb dans l'hôtel de ville, du côté ouest.\n{npc:2366} ne propose peut-être pas {quest:98463} sur Forever : si elle ne la propose pas, passez-la.",
 	-- ["Off the boat, {npc:251493} is the first you meet, north-west of the flight master."] = "En descendant du bateau, {npc:251493} est le premier que vous rencontrez, au nord-ouest du maître de vol.",
 	-- ["On the way"] = "En chemin",
 	-- ["Pick up everything in town before heading out. Off the boat, {npc:251493} is the first you meet, north-west of the flight master; {npc:2381} and {npc:2438} stand between the flight master and the inn, Farren and {npc:2366} at the inn, Maleb in the town hall."] = "Prenez tout en ville avant de partir. En descendant du bateau, {npc:251493} est le premier que vous croisez, au nord-ouest du maître de vol ; {npc:2381} et {npc:2438} se tiennent entre le maître de vol et l'auberge, Farren et {npc:2366} à l'auberge, Maleb à l'hôtel de ville.",

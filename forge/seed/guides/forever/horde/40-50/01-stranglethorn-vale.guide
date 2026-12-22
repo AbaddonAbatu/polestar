@@ -210,10 +210,8 @@ step The Vile Reef
 step Enemies in the Water
   when onquest 95773
   zone Stranglethorn Vale
-  tip Just north of the Vile Reef off the Grom'gol shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east.
-  loop
-  goto 23.4,20.2 map 1434 r 30
-  goto 22.0,21.6 map 1434 r 30
+  tip Brinescale Skirmishers off the Grom'gol shore drop Brinescale Tridents.
+  tip Careful: elite Saltscale murlocs patrol the reef further south.
   collect 270305 quest 95773.1 npc 262397 -- Brinescale Trident
 
 step Snapjaw Crocolisks
@@ -543,9 +541,10 @@ step Zul'Mamwe
   zone Stranglethorn Vale
   when level>=39
   when onquest 209,598
-  tip The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone.
-  collect 1524 quest 209.1 npc 667 @45.06,34.07 map 1434 era
-  collect 3916 quest 598.1 npc 667 @45.06,34.07 map 1434 era
+  tip Skullsplitter trolls in the ruins drop both tusks and necklaces.
+  tip Careful: pull from the edge and avoid the chief and his two guards to the south.
+  collect 1524 quest 209.1
+  collect 3916 quest 598.1 @45.06,34.07 map 1434 era
 
 step Kin'weelay
   when complete 598

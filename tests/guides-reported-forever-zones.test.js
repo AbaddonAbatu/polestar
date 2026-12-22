@@ -176,7 +176,11 @@ test('forever/40-50/shendralas.guide: the western pylon is repaired from its qui
 	assert.deepEqual(repair.spots.map(({ x, y }) => [x, y]), [[43.97, 35.59], [43.89, 35.64]], 'both repair targets are on the west face');
 	const crystal = steps.flatMap((s) => s.goals).find((g) => g.t === 'collect' && g.quest === 99257);
 	assert.equal(crystal.npc, 252711);
-	assert.deepEqual(crystal.spots.filter((s) => !s.alt).map(({ x, y }) => [x, y]), repair.spots.map(({ x, y }) => [x, y]), 'the heart uses the same west-side pulls');
+	// Public data has no Protector spawns. The shared-zone pack test checks all 198 there too.
+	if (!needs('mechanics.json', 'professions.json')) {
+		const protectors = refData().spawns('npc', crystal.npc).find((row) => row.map === crystal.map);
+		assert.equal(crystal.spots.reduce((sum, spot) => sum + spot.n, 0), protectors.pts.length + protectors.more.length, 'the heart covers all Protectors, including those away from the repair');
+	}
 	const tips = approach.note || '';
 	assert.match(tips, /one Decrepit Pylon Protector at a time/, 'the pull');
 	assert.match(tips, /Careful: stay off the pylon's east and north-east side/, 'the side to keep off');

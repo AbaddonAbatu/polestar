@@ -301,12 +301,9 @@ step Lakkari Tar Pits: kill these as you meet them
   collect 11834 quest 4504.1          -- Super Sticky Tar
 
 step The Slithering Scar: Gorishi Scent Gland
-  loop
   zone Un'Goro Crater
-  tip The Gorishi wasps of the Slithering Scar in the south carry the gland: work the south-eastern edge of the scar (54.8,82.4 to 54.2,84.6), clear of the higher packs and level 60 roaming demon to the north-west.
-  tip Careful: Gorishi Workers that drop below 45% health have a 50% chance to call for help from allies within 25 yd.
-  goto 54.75,82.4 r 15
-  goto 54.15,84.62 r 15
+  tip Hunt Gorishi wasps in the Slithering Scar for the scent gland.
+  tip Careful: a level 60 demon roams the north-west. Gorishi Workers below 45% health can call for help from allies within 25 yards.
   collect 11837 quest 4496.1          -- Gorishi Scent Gland
 
 step The Gorishi hive
@@ -448,12 +445,9 @@ step Statue of Malorne
   accept 86611                        -- Statue of Malorne: for Golhine the Hooded at Talonbranch Glade
 
 step Irontree Woods: Irontree Heart
-  loop
   zone Felwood
-  tip Ride north-east to the northern rim of Irontree Woods for an Irontree Heart from Irontree Stompers (52-53), staying along this northern loop well clear of the Ancient Irontree Walkers (59, elite).
-  goto 49.5,18.0 r 15
-  goto 50.3,18.6 r 15
-  goto 51.0,19.3 r 15
+  tip Irontree Stompers in Irontree Woods drop the heart.
+  tip Careful: Ancient Irontree Walkers (59, elite) roam the woods.
   collect 11173 quest 4084.2          -- Irontree Heart, from Irontree Stompers
 
 step Irontree Woods: Cleansing Felwood
@@ -758,12 +752,9 @@ step Korsa: Legashi Stronghold
 step Legashi Stronghold: Blackguards
   when onquest 86792
   when rep "Timbermaw Hold" Neutral
-  loop
   zone Azshara
-  tip Kill Legashi Blackguards along the northern rim of the stronghold, well clear of Prince Halanox (55, elite) deeper inside.
-  goto 64.0,17.2 r 15
-  goto 64.5,14.4 r 15
-  goto 65.1,15.5 r 15
+  tip Hunt Legashi Blackguards at the stronghold.
+  tip Careful: watch for Prince Halanox (55, elite) inside.
   kill 236876 quest 86792.3           -- Legashi Blackguard
 
 step Graal: Later, Satyr

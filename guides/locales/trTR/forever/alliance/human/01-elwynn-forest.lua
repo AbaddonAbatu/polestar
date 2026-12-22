@@ -338,7 +338,6 @@ return {
 
 	-- Step 65: Crystal Lake: kill these as you meet them
 	-- {area:91} Tower of Azora · {npc:276180} Elder Finseer · {npc:261} Guard Thomas
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["The murlocs on the east shore drop the kelp. Skinners: Gray Forest Wolves roam the woods between the lake and the {area:91}; Prowlers further east give pelts too.\nCareful: {npc:276180}, a level 11 rare murloc, walks the river by {npc:261}' bridge, east of the Prowlers' woods: leave him be."] = "Doğu kıyıdaki murloc'lar yosunu düşürür. Skinning yapanlar: Gray Forest Wolves göl ile {area:91} arasındaki ormanlarda dolaşır; daha doğudaki Prowlers da post verir.\nDikkat: 11. seviye nadir bir murloc olan {npc:276180}, Prowlers ormanının doğusunda, {npc:261}'ın köprüsünün yanındaki nehirde dolaşır: onu rahat bırak.",
 	-- plural, as words: Crystal Kelp Fronds = {item:1256} Crystal Kelp Frond
 	["Crystal Kelp Fronds"] = "Crystal Kelp Fronds",
@@ -358,7 +357,7 @@ return {
 	-- {quest:91733} Downstream · {npc:330} Princess
 	["{quest:91733} and {npc:330}"] = "{quest:91733} ve {npc:330}",
 	-- {item:247813} Waterlogged Saw · {npc:330} Princess · {area:62} Brackwell Pumpkin Patch · {npc:390} Porcine Entourage · {npc:261} Guard Thomas · {npc:248278} Croaky
-	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear · Prowlers = {npc:118} Prowler
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["The {item:247813}, Axe and Toolbox lie in the river south of the bridge. {npc:330}, a big boar, roots in the {area:62} west of the river with her {npc:390}: pull the piglets away first. Kill Young Forest Bears on the way; the Prowlers (level 9-10) wait for the walk back to {npc:261}, after the logging camp and the mine. Careful: {npc:248278} is a level 11 elite on the murloc shore. Only go for his head with a group; otherwise leave him: it's optional."] = "{item:247813}, Axe ve Toolbox köprünün güneyindeki nehirde durur. Büyük bir yaban domuzu olan {npc:330}, nehrin batısındaki {area:62}'te {npc:390} ile birlikte toprağı eşeler: önce yavru domuzları uzağa çek. Yolda Young Forest Bears öldür; Prowlers'ı (9-10. seviye) kereste kampı ve madenden sonra, {npc:261}'a dönerken kesersin. Dikkat: {npc:248278}, murloc kıyısında 11. seviye bir elittir. Kafası için yalnızca grupla git; yoksa onu rahat bırak: isteğe bağlıdır.",
 
 	-- Step 69: Croaky
@@ -414,7 +413,7 @@ return {
 
 	-- Step 80: Guard Thomas
 	-- {area:91} Tower of Azora
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["Follow the road east past the {area:91} to the bridge. Finish the Prowlers and Young Forest Bears around the river south of it."] = "Yolu doğuya takip edip {area:91}'yı geçerek köprüye git. Köprünün güneyindeki nehrin çevresinde kalan Prowlers ve Young Forest Bears'ı da tamamla.",
 
 	-- Step 82: Eldrin

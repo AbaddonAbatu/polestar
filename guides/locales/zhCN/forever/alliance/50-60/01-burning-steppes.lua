@@ -196,7 +196,7 @@ return {
 	["{area:250}: Thaurissan Relics"] = "{area:250}：索瑞森遗物",
 	-- {area:251} Flame Crest · {npc:8978} Thauris Balgarr
 	-- plural, as words: Thaurissan Relics = {object:153556} Thaurissan Relic
-	["Gather twelve Thaurissan Relics along the southern edge of the ruins below {area:251}, well clear of {npc:8978} (57, rare) to the west."] = "沿{area:251}下方的废墟南缘搜寻12件索瑞森遗物，远离西边的{npc:8978}（57级稀有）。",
+	["Gather twelve Thaurissan Relics in the ruins below {area:251}.\nCareful: watch for {npc:8978} (57, rare) in the western ruins."] = "",
 
 	-- Step 38: Flame Crest
 	-- {quest:4808} Felnok Steelspring · {area:2255} Everlook · {zone:1452} Winterspring · {zone:2482} Mount Hyjal
@@ -286,6 +286,7 @@ return {
 	-- ["From the {area:442} dock, fly to {area:415}."] = "从{area:442}码头飞往{area:415}。",
 	-- ["From {area:415}, ride east along the road past {area:2358} into {zone:1447}: {area:1235} lies just over the border, in {zone:1447}'s south-west corner."] = "从{area:415}沿道路向东，经过{area:2358}进入{zone:1447}：{area:1235}就在边界另一侧，位于{zone:1447}西南角。",
 	-- ["Gammerita need not die: target her and use the {item:9328}. She is a level 48 elite, so keep your distance.\nGammerita walks the {zone:1425} shore below the {area:307}, from the arrow south to about 75,66 and north to about 82,52: if she isn't at the arrow, follow the shore."] = "加莫里塔不用杀，选中她后使用{item:9328}。她是48级精英，注意保持距离。\n加莫里塔沿{zone:1425}的{area:307}下方海岸活动，从箭头位置往南到约75,66，往北到约82,52。箭头处没看到她，就沿海岸找。",
+	-- ["Gather twelve Thaurissan Relics along the southern edge of the ruins below {area:251}, well clear of {npc:8978} (57, rare) to the west."] = "沿{area:251}下方的废墟南缘搜寻12件索瑞森遗物，远离西边的{npc:8978}（57级稀有）。",
 	-- ["Get off your mount before you talk to {npc:8395}: he teleports you up to {npc:8379}'s tower on the cliff above his camp."] = "先下坐骑再与{npc:8395}交谈：他会将你传送到营地上方悬崖上的{npc:8379}之塔。",
 	-- ["Hearth back to {zone:1455}'s inn."] = "用炉石返回{zone:1455}的旅店。",
 	-- ["Help her escape the camp"] = "帮助她逃出营地",
