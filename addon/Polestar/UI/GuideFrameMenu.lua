@@ -6,6 +6,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	local Engine, transparent, tabsOf = GF.Engine, GF.Transparent, GF.TabsOf
 	-- The pin glyph the menu's pin rows wear (Media/UI has none of its own).
 	local PIN_ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Map\\icon-pin-small"
+	local NO_FROM_GUIDE = { noFromGuide = true }
 
 	-- Is the header's button `key` (nav.Skip, nav.Report, nav.Lookup,
 	-- nav.Settings...) on screen? Its menu row then goes: the header already
@@ -180,7 +181,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		-- The quest log cleanup (UI/QuestRoom.lua), while it has quests to list.
 		if not lite and has("questLog") then
-			local unneeded = ns.RoutePlan and ns.RoutePlan.Unneeded() or nil
+			local unneeded = ns.RoutePlan and ns.RoutePlan.Unneeded(NO_FROM_GUIDE) or nil
 			if unneeded and #unneeded > 0 then
 				add({ text = L["Clean up quest log (%d)"]:format(#unneeded), icon = "cross", onClick = function() UI.ShowQuestRoom() end })
 			end
@@ -191,7 +192,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		-- The quest items to buy at the auction house (UI/AuctionBuys.lua), while there are any; a profession guide's
 		-- materials to buy in the same window, while one with materials runs (#4274).
-		local ah = not lite and UI.AuctionBuys and UI.AuctionBuys.MenuItem()
+		local ah = not lite and UI.AuctionBuys and UI.AuctionBuys.MenuItem(true)
 		if ah then add(ah) end
 		local shopping = not lite and UI.AuctionBuys and UI.AuctionBuys.ShoppingMenuItem()
 		if shopping then add(shopping) end

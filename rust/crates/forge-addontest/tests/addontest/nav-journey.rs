@@ -963,6 +963,46 @@ fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_a
 	assert_eq!(out[4], true);
 }
 
+#[test]
+fn follow_tomtom_tracks_arrow_clears_in_place_updates_toggles_continent_points_and_hold_removals_6775() {
+	let out = run_with(
+		r#"
+		stub.runTimers()
+		local uid = TomTom:AddWaypoint(9000, 0.25, 0.75, { title = "Step one", from = "PathLabs" })
+		emit(label())
+		-- Mutating the same uid table in place must update Polestar's target.
+		uid[2], uid[3], uid.title = 0.4, 0.6, "Step two"
+		TomTom:SetCrazyArrow(uid)
+		local t = N.GetTarget()
+		emit({ label = label(), x = t.x, y = t.y })
+		-- Clearing the crazy arrow directly drops the followed target.
+		TomTom:SetCrazyArrow(nil)
+		emit(N.GetTarget() == nil)
+		-- Turning nav.followTomTom on picks up the arrow TomTom already points to.
+		Polestar.Set("nav.followTomTom", false)
+		local existing = TomTom:AddWaypoint(9100, 0.5, 0.5, { title = "Continent hop", from = "PathLabs" })
+		emit(N.GetTarget() == nil)
+		Polestar.Set("nav.followTomTom", true)
+		t = N.GetTarget()
+		emit({ label = label(), map = t and t.map or false, x = t and t.x or false, y = t and t.y or false })
+		-- Removing the followed waypoint during a corpse hold must not return after Unhold.
+		N.Hold(9000, 70, 50, "Your corpse")
+		TomTom:RemoveWaypoint(existing)
+		N.Unhold()
+		emit(N.GetTarget() == nil)
+	"#,
+		REAL_TOMTOM,
+		FOLLOW,
+		true,
+	);
+	assert_eq!(out[0], "Step one");
+	assert_eq!(out[1], json!({ "label": "Step two", "x": 40, "y": 60 }));
+	assert_eq!(out[2], true);
+	assert_eq!(out[3], true);
+	assert_eq!(out[4], json!({ "label": "Continent hop", "map": 9000, "x": 50, "y": 50 }));
+	assert_eq!(out[5], true);
+}
+
 // ---------------------------------------------------------------------------
 // /way
 // ---------------------------------------------------------------------------
@@ -1267,6 +1307,47 @@ fn nearby_rank_keeps_a_city_npc_on_the_city_map_not_its_zone_copy_a_yard_nearer(
 	assert_eq!(out[0], json!({ "map": 1454, "sameMap": true, "notCopy": true }));
 }
 
+// #6503: a player in Stormwind with their Hearthstone bound to Ironforge asking Nearby services for
+// a bank was sent to Barnum Stonemantle in Ironforge (31 s via Hearthstone vs ~45 s walking across
+// Stormwind). Hearthstone routes only beat the nearest non-hearth service when that service is at
+// least HEARTH_MIN_TRIP (180 s) away and hearthing saves at least HEARTH_MARGIN (120 s).
+#[test]
+fn nearby_find_does_not_spend_hearthstone_when_a_local_service_is_near_6503() {
+	let out = run(&[
+		CODEX,
+		r#"
+		npcs[20] = { id = 20, name = "Olivia Burnside", faction = "A", spawns = { { map = 9000, x = 52, y = 50 } } }
+		npcs[21] = { id = 21, name = "Barnum Stonemantle", faction = "A", spawns = { { map = 9000, x = 90, y = 50 } } }
+		roles.banker = { 20, 21 }
+		N.HEARTH_MIN_TRIP, N.HEARTH_MARGIN = 180, 120
+		local localWalk, hearthTrip = 45, 31
+		N.EstimateTravel = function(_, to, _, noHearth)
+			if to.id == 20 then return localWalk end
+			if to.id == 21 then return noHearth and 270 or hearthTrip end
+		end
+		local p1, s1 = Near.Find("bank")
+		localWalk, hearthTrip = 190, 100 -- >= 180 s, but saves only 90 s (< 120 s margin)
+		local p2, s2 = Near.Find("bank")
+		localWalk, hearthTrip = 240, 31 -- >= 180 s and saves 209 s (>= 120 s margin)
+		local p3, s3 = Near.Find("bank")
+		emit({
+			inCity = { p1.name, s1 },
+			smallSaving = { p2.name, s2 },
+			worthHearth = { p3.name, s3 },
+		})
+	"#,
+	]
+	.concat());
+	assert_eq!(
+		out[0],
+		json!({
+			"inCity": ["Olivia Burnside", 45],
+			"smallSaving": ["Olivia Burnside", 190],
+			"worthHearth": ["Barnum Stonemantle", 31],
+		})
+	);
+}
+
 #[test]
 fn nearby_no_codex_combat_and_nothing_known_each_say_their_own_line_c14() {
 	let out = run(&[
@@ -1372,6 +1453,7 @@ fn nearby_the_tracking_menus_carry_a_nearby_services_submenu_with_every_kind_pic
 			"Innkeeper",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Flight master",
 			"Stable master",
@@ -1769,6 +1851,7 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			"Reagents",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Stable master",
 			"Battlemaster",
@@ -1790,6 +1873,7 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			"Reagents",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Stable master",
 			"Battlemaster",
@@ -1859,4 +1943,25 @@ fn hold_on_nothing_takes_the_arrow_away_until_unhold_then_the_step_s_target_show
 	assert_eq!(out[0], json!({ "before": "Step one", "target": false, "held": true }));
 	assert_eq!(out[1], json!(false), "the guide's next goal waits under the hold");
 	assert_eq!(out[2], json!({ "label": "Goal two", "held": false }));
+}
+
+#[test]
+fn parse_way_zone_lookup_treats_secret_map_values_as_unavailable() {
+	let out = run(r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		local best = SECRET
+		C_Map.GetBestMapForUnit = function() return best end
+		local m1, err1 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		best = 9000
+		C_Map.GetMapInfo = function() return { parentMapID = SECRET } end
+		C_Map.GetMapChildrenInfo = function() return { { mapID = 9000, name = SECRET, mapType = SECRET } } end
+		local m2, err2 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		emit({ m1 = m1 or false, hasErr1 = type(err1) == "string", m2 = m2 or false, hasErr2 = type(err2) == "string", errors = #Polestar.Errors() })
+	"#);
+	assert_eq!(out[0], json!({ "m1": false, "hasErr1": true, "m2": false, "hasErr2": true, "errors": 0 }));
 }

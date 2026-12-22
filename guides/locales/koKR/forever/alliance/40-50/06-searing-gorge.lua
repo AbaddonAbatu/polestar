@@ -71,16 +71,16 @@ return {
 	-- Step 18: Heavy War Golems: Cauldron rim
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
 	["Heavy War Golems: Cauldron rim"] = "",
-	-- {npc:8479} Velarok Windblade · {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart
+	-- {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
-	["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of Dark Iron Sentries and Scald (rare, 49)."] = "",
+	["Heavy War Golems patrol the Cauldron rim and floor. They also drop {item:10511}.\nCareful: pull one at a time. Watch for {npc:8283} on the rim and Dark Iron Sentries, {npc:14621} and Scald below."] = "",
 
 	-- Step 19: Magma and Blazing Elementals
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental
 	["Magma and Blazing Elementals"] = "",
 	-- {area:1443} Slag Pit
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental · Infernus Siege Giants = {npc:228722} Infernus Siege Giant
-	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "",
+	["Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.\nCareful: watch for patrolling Infernus Siege Giants and the elites at the {area:1443}."] = "",
 
 	-- Step 21: Dark Iron Taskmasters
 	-- plural, as words: Dark Iron Taskmasters = {npc:5846} Dark Iron Taskmaster
@@ -109,7 +109,7 @@ return {
 	-- plural, as words: Searing Lava Spiders = {npc:5858} Searing Lava Spider
 	["Searing Lava Spiders"] = "이글거리는 용암거미",
 	-- plural, as words: Searing Lava Spiders = {npc:5858} Searing Lava Spider
-	["Ride south-west onto the lava plateaus for the Searing Lava Spiders (47-49). Pull them one at a time, staying along this western stretch away from the Anvilrage elites to the east and Smoldar (rare, 50) to the north-east."] = "",
+	["Hunt Searing Lava Spiders on the lava plateaus.\nCareful: pull one at a time and watch for Smoldar and the Anvilrage elites."] = "",
 
 	-- Step 27: Weathered Etching
 	-- {object:441061} Weathered Etching (no name in this language: may be words) · {npc:7506} Bloodmage Lynnore · {area:1438} Nethergarde Keep · {npc:8282} Highlord Mastrogonde · {area:1442} Firewatch Ridge
@@ -167,8 +167,8 @@ return {
 	["{area:1446} flight master"] = "{area:1446}의 비행 조련사",
 
 	-- Step 44: Hall of Explorers
-	-- {npc:8256} Curator Thorius · {quest:3371} Dwarven Justice · {npc:8417} Dying Archaeologist · {area:1443} Slag Pit
-	["{npc:8256}: {quest:3371}, for the {npc:8417} in the {area:1443}"] = "",
+	-- {npc:8256} Curator Thorius · {area:1443} Slag Pit
+	["{npc:8256} (skip Dwarven Justice back into the {area:1443})"] = "",
 	-- {npc:9616} Laris Geardawdle · {zone:1448} Felwood
 	["{npc:9616}: the oozes are in {zone:1448}, keep it"] = "{npc:9616}: 수액괴물은 {zone:1448}에 있으니 간직하십시오",
 
@@ -191,47 +191,35 @@ return {
 	-- {object:32359} Military Ward (no name in this language: may be words)
 	["Xiggs waits in the {object:32359}."] = "직스 퓨즈라이터는 군사 지구에서 기다립니다({object:32359}).",
 
-	-- Step 49: Fly to Thorium Point
-	-- {area:1446} Thorium Point
-	["Fly to {area:1446}"] = "",
-	-- {area:1446} Thorium Point · {npc:8417} Dying Archaeologist · {area:1443} Slag Pit · {area:1438} Nethergarde Keep
-	["Fly back to {area:1446} for the quick hand-in to the {npc:8417} in the {area:1443} before heading south to {area:1438}."] = "",
+	-- Step 49: Fly to Nethergarde Keep
+	-- {area:1438} Nethergarde Keep
+	["Fly to {area:1438}"] = "{area:1438}(으)로 날아가기",
+	-- {zone:1455} Ironforge · {area:1438} Nethergarde Keep · {zone:1419} Blasted Lands · {zone:1435} Swamp of Sorrows
+	["Fly straight down from {zone:1455} to {area:1438} for the {zone:1419} hand-ins and {zone:1435} on your way to Kalimdor."] = "",
 	-- {zone:1455} Ironforge
 	["{zone:1455} flight master"] = "{zone:1455} 비행 조련사",
 
-	-- Step 50: Dying Archaeologist
-	-- {area:1443} Slag Pit · {npc:8417} Dying Archaeologist
-	["Drop into the northern {area:1443} entrance and speak with the {npc:8417} at 41.0,25.7 (skip his group follow-up Release Them)."] = "",
-	-- {npc:8417} Dying Archaeologist
-	["{npc:8417}, below ground"] = "",
-
-	-- Step 51: Fly to Nethergarde Keep
-	-- {area:1438} Nethergarde Keep
-	["Fly to {area:1438}"] = "{area:1438}(으)로 날아가기",
-	-- {area:1438} Nethergarde Keep · {zone:1419} Blasted Lands · {zone:1435} Swamp of Sorrows
-	["Fly down to {area:1438} for the {zone:1419} hand-ins and {zone:1435} on your way to Kalimdor."] = "",
-
-	-- Step 52: Lieutenant Connar
+	-- Step 50: Lieutenant Connar
 	-- {npc:266524} Lieutenant Connar · {area:1438} Nethergarde Keep · {area:1440} Serpent's Coil · {zone:1419} Blasted Lands
 	["{npc:266524} stands inside {area:1438} where the gryphon lands (leave his {area:1440} follow-up for the later {zone:1419} pass at 55+)."] = "",
 
-	-- Step 53: Bloodmage Lynnore
+	-- Step 51: Bloodmage Lynnore
 	-- {area:1438} Nethergarde Keep · {zone:1435} Swamp of Sorrows · {npc:7506} Bloodmage Lynnore · {zone:1419} Blasted Lands
 	["On the ride north out of {area:1438} toward the {zone:1435}, stop by {npc:7506} at the camp beside the northern road (leave Chains That Bind for the later {zone:1419} pass)."] = "",
 
-	-- Step 54: Jarquia
+	-- Step 52: Jarquia
 	-- {zone:1419} Blasted Lands · {zone:1435} Swamp of Sorrows · {npc:9916} Jarquia · {item:11723} Goodsteel's Balanced Flameberge
 	["Ride north out of {zone:1419} and east to the {zone:1435} coast around 91.2,65.4: kill {npc:9916} (level 46) for {item:11723}."] = "",
 
-	-- Step 55: A Soggy Scroll
+	-- Step 53: A Soggy Scroll
 	-- {zone:1435} Swamp of Sorrows · {object:2553} A Soggy Scroll
 	["Ride west across the {zone:1435} to the bridge at the western border (22.7,48.1): {object:2553} sits under the bridge."] = "",
 
-	-- Step 56: A Soggy Scroll
+	-- Step 54: A Soggy Scroll
 	-- {quest:624} Cortello's Riddle · {object:2555} Musty Scroll · {zone:1445} Dustwallow Marsh
 	["{quest:624}: {object:2555} in {zone:1445}, next guide"] = "",
 
-	-- Step 57: Darkshire
+	-- Step 55: Darkshire
 	-- {zone:1430} Deadwind Pass · {area:42} Darkshire · {area:150} Menethil Harbor
 	["Ride west through {zone:1430} to {area:42} for the flight to {area:150}."] = "",
 	-- {area:42} Darkshire

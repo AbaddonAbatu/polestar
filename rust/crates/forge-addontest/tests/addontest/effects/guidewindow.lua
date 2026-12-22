@@ -133,9 +133,6 @@ return {
 		["ui.footAt"] = { value = "edge", with = { ["ui.heightMode"] = "fixed" },
 			probe = function() local p, rel, rp, _, y = P.foot:GetPoint(1); return { p, rp, rel == F, y } end },
 		["guideWindow.padding"] = one("rowTextX"),
-		["ui.compact"] = function() return { snapshot().person, snapshot().height } end,
-		-- Super compact: the navigator, the tabs, the progress bar and the step's header go; the window shrinks.
-		["ui.minimal"] = function() local s = snapshot(); return { s.nav, s.strip, s.foot, s.person, s.height } end,
 		-- The pill bar: the goal's ground rounded (square without it).
 		["ui.minimalPill"] = { with = { ["ui.minimal"] = true },
 			probe = function()
@@ -153,6 +150,20 @@ return {
 				for i = 1, 3 do uistub.goal(3, i).note = notes[i] end
 				uistub.update(); stub.advance(0.3)
 				return out
+			end },
+		-- Super compact's All objectives: the step's three goals each on a row, or only the current one.
+		["ui.minimalGoals"] = { with = { ["ui.minimal"] = true },
+			probe = function()
+				local n = 0
+				for _, r in ipairs(GF.rows) do if r:IsShown() and r.psGoal then n = n + 1 end end
+				return n
+			end },
+		-- Super compact's Journey and While you're here on a bar: While you're here laid out on the goal's ground.
+		["ui.minimalPanels"] = { with = { ["ui.minimal"] = true },
+			probe = function()
+				GF.LayoutHere(F:GetWidth())
+				local p = rawget(GF.here, "psPill")
+				return p and p.rim.top:IsShown() or false
 			end },
 		-- Super compact's order: another tab's step 10 yd off (given, then put back) over the goal, or under it.
 		["ui.minimalOrder"] = { value = "notice,goal,here,journey,otherTab", with = { ["ui.minimal"] = true },
@@ -183,6 +194,39 @@ return {
 				Polestar.Party = PARTY and PARTY[1]
 				PARTY = nil
 				GF.UpdateParty(); GF.Layout()
+			end },
+		-- The parts compact mode leaves out, each back with its "In compact mode" switch (GF.CompactKeeps).
+		["ui.compactThen"] = { with = { ["ui.compact"] = true }, probe = function() return P.after:IsShown() end },
+		["ui.compactTip"] = { with = { ["ui.compact"] = true }, probe = one("tipShown") },
+		["ui.compactUpNext"] = { with = { ["ui.compact"] = true, ["ui.upcoming"] = 3 },
+			probe = function() return P.upnext:IsShown() and P.upnext:GetHeight() or 0 end },
+		["ui.compactBefore"] = { with = { ["ui.compact"] = true, ["guideWindow.lastSteps"] = 2 },
+			probe = function() return { P.last.psCount, snapshot().height } end },
+		["ui.compactXp"] = { with = { ["ui.compact"] = true },
+			prepare = function()
+				GF.psPaceText = GF.PaceText
+				GF.PaceText = function() return "On pace for level 6 by step 12" end
+				GF.UpdateXP(); GF.Layout()
+			end,
+			probe = function() return GF.xp:IsShown() end,
+			cleanup = function()
+				GF.PaceText, GF.psPaceText = GF.psPaceText, nil
+				GF.UpdateXP(); GF.Layout()
+			end },
+		["ui.compactAlong"] = { with = { ["ui.compact"] = true },
+			prepare = function()
+				uistub.along = { { 7, { 1 } } }
+				uistub.update()
+			end,
+			probe = function()
+				for _, r in ipairs(GF.alongRows) do
+					if r:IsShown() and r.psStep then return r.Text:GetText() end
+				end
+				return false
+			end,
+			cleanup = function()
+				uistub.along = nil
+				uistub.update()
 			end },
 		["guideWindow.bgOpacity"] = function() return { snapshot().bgAlpha, rgba(F.psSkin.bg) } end,
 		["guideWindow.bgColor"] = function() return { snapshot().bgColor, rgba(F.psSkin.bg) } end,

@@ -31,7 +31,7 @@ local function captionFor(line, completed)
 	local id = line.Quest.Id
 	if type(id) ~= "number" or not readyQuest(id, completed) then return nil end
 	local plan = ns.RoutePlan.GetTurnIn(id)
-	local color = (plan.status == "missed" or plan.status == "skipped" or plan.status == "unplanned" or plan.pickupOnly) and "ffffbb55" or "ffb4bdcf"
+	local color = (plan.status == "missed" or plan.status == "skipped" or plan.status == "passed" or plan.status == "unplanned" or plan.pickupOnly) and "ffffbb55" or "ffb4bdcf"
 	return "\n|c" .. color .. L["Polestar: %s"]:format(ns.RoutePlan.Describe(plan)) .. "|r"
 end
 
@@ -155,7 +155,7 @@ function Integration.Refresh()
 	ns.After(0.2, function() rebuild(false) end)
 end
 
-for _, event in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_COMPLETED", "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "STEP_SKIPPED", "POLESTAR_HIDDEN" }) do
+for _, event in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_COMPLETED", "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "STEP_SKIPPED", "POLESTAR_HIDDEN", "MODE_CHANGED" }) do
 	ns.On(event, Integration.Refresh)
 end
 ns.On("SETTING_CHANGED", function(path)

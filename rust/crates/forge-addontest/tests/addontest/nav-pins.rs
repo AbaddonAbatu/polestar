@@ -756,6 +756,8 @@ fn map_marks_sit_in_the_icon_pack_s_medallion_with_their_ring_dashed_ring_badge_
 			return r
 		end
 		local r = {}
+		r.defaultBare = draw({ at(20, 20, { icon = "map:kill", size = 16 }) })[1]
+		Polestar.Set("nav.mapIcons", "skin")
 		r.plain = draw({ at(20, 20, { icon = "map:kill", size = 16, backdrop = true }) })[1]
 		r.kit = draw({ at(20, 20, { icon = "map:rare", size = 15, ring = { 1, 0.5, 0.3, 1 }, ring2 = { 1, 0.5, 0.3, 1 }, glow = true, badge = "?" }) })[1]
 		r.focus = draw({ at(20, 20, { icon = "map:quest-turnin", size = 12, state = "focus" }) })[1]
@@ -770,6 +772,7 @@ fn map_marks_sit_in_the_icon_pack_s_medallion_with_their_ring_dashed_ring_badge_
 		local f = Pins.GetMinimapFrames("marks")[1]
 		r.edge.pointer = f.edge:IsShown()
 		emit(r)"#);
+	assert_eq!(out["defaultBare"]["medal"], false, "default nav.mapIcons is bare: no medallion");
 	assert_eq!(
 		out["plain"],
 		json!({ "w": 16, "medal": "polestar", "medalW": 22, "glyph": "icon-kill", "glyphW": 18, "ring": false, "ring2": false, "glow": false, "badge": false, "a": 1, "back": false }),
@@ -791,6 +794,31 @@ fn map_marks_sit_in_the_icon_pack_s_medallion_with_their_ring_dashed_ring_badge_
 		json!(["polestar", "icon-kill", true, false, false]),
 		"clamped to the rim: medallion, glyph and pointer; no ring or badge"
 	);
+}
+
+#[test]
+fn numbered_and_plain_pins_never_show_dashed_ring_or_medallion_on_fresh_frames() {
+	let out = run(r#"
+		nav.viewRadius = 200
+		Pins.SetLayer("upcoming", { at(20, 20, { size = 15, text = "2" }) })
+		nav.showWorldMap(9000)
+		stub.advance(0.3)
+		local wf = nav.pins()[1]
+		local mf = Pins.GetMinimapFrames("upcoming")[1]
+		local pf = CreateFrame("Frame")
+		Pins.BuildLook(pf)
+		Pins.ApplyLook(pf, { size = 15, text = "2", color = { 1, 1, 1, 1 } }, 15)
+		emit({
+			world = { ring2 = wf.ring2:IsShown(), medal = wf.medal:IsShown(), text = wf.text:IsShown() },
+			minimap = { ring2 = mf.ring2:IsShown(), medal = mf.medal:IsShown(), text = mf.text:IsShown() },
+			preview = { ring2 = pf.ring2:IsShown(), medal = pf.medal:IsShown(), text = pf.text:IsShown() },
+		})
+	"#);
+	for surface in ["world", "minimap", "preview"] {
+		assert_eq!(out[surface]["ring2"], false, "{surface}: fresh numbered pin must not show dashed ring");
+		assert_eq!(out[surface]["medal"], false, "{surface}: fresh numbered pin must not show map-mark medallion");
+		assert_eq!(out[surface]["text"], true, "{surface}: numbered pin keeps its number");
+	}
 }
 
 // Fitz (0.3.0): the marks were far larger than the game's and kept their size at every zoom. A pin is drawn
