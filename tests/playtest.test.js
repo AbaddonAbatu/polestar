@@ -314,3 +314,28 @@ test('the pack folder is the one argument; two folders, or a folder and --pack, 
 	assert.equal(none.result, 2, none.out);
 	assert.match(none.out, /no pack\.json in /);
 });
+
+test('inside-dungeon turn-ins after enter need no outdoor coordinates, while unlocated goals elsewhere still fail', { skip: !hasLua }, () => {
+	const dungeonGuide = { id: 'test/sfk', pack: 'test', title: 'SFK', minLevel: 20, maxLevel: 25, steps: [
+		{ when: [{ k: 'dungeon', name: 'Shadowfang Keep', map: 33 }], goals: [
+			{ t: 'enter', location: 'Shadowfang Keep', map: 1421, x: 44.8, y: 67.8 },
+			{ t: 'turnin', quest: 1098, title: 'Deathstalkers in Shadowfang' },
+		] },
+	] };
+	const dungeonPack = {
+		maps: 'w.addMap(1421, { c=0, left=100, right=0, top=100, bottom=0 })',
+		loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(dungeonGuide)}))`,
+	};
+	const [ok] = playGuide(dungeonPack, dungeonGuide, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR', dungeonMaps: [33] });
+	assert.deepEqual(ok.missing, [], 'dungeon turn-in after enter needs no outdoor map coordinates');
+
+	const bareGuide = { id: 'test/bare-loc', pack: 'test', title: 'Bare', minLevel: 1, maxLevel: 10, steps: [
+		{ goals: [{ t: 'turnin', quest: 1098, title: 'Deathstalkers in Shadowfang' }] },
+	] };
+	const barePack = {
+		maps: dungeonPack.maps,
+		loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(bareGuide)}))`,
+	};
+	const [miss] = playGuide(barePack, bareGuide, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR' });
+	assert.deepEqual(miss.missing, ['step 1 goal 1: turnin Deathstalkers in Shadowfang']);
+});
