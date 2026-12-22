@@ -786,8 +786,6 @@ GF.Part(function(GF)
 		if ns.QuestClickTips then ns.QuestClickTips(goal.quest, lines) end
 		if goal.unavailable == "skipped" then
 			lines[#lines + 1] = { L["Right-click to bring this quest back"], ar, ag, ab }
-		elseif GF.MapMenuItem(goal, goal.text or goal.subject) then
-			lines[#lines + 1] = { L["Right-click to show on map"], ar, ag, ab }
 		elseif goal.quest and goal.status ~= "done" then
 			lines[#lines + 1] = { L["Right-click to tick it done or skip this quest"], ar, ag, ab }
 		elseif goal.tickable and goal.status ~= "skipped" then
@@ -797,6 +795,7 @@ GF.Part(function(GF)
 				lines[#lines + 1] = { L["Right-click to tick it done"], ar, ag, ab }
 			end
 		end
+		if goal.unavailable ~= "skipped" then GF.MapTip(lines, goal) end
 		if goal.optional and goal.status ~= "done" then
 			lines[#lines + 1] = goal.dismissed and L["Skipped. Undo brings it back."] or L["Optional: not needed for the route. Skip it if you pass on it."]
 		end
@@ -854,6 +853,13 @@ GF.Part(function(GF)
 		if not (E and goal and view) then return end
 		if goal.unavailable == "skipped" and E.SkipQuest then return E.SkipQuest(goal.quest, false) end
 		if E.SkipGoal and goal.optional then E.SkipGoal(view.index, goal.index) end
+	end
+
+	function GF.MapTip(lines, place)
+		local M = ns.Maps
+		if M and M.CanShowGuidePoint and M.CanShowGuidePoint(place) then
+			lines[#lines + 1] = { L["Right-click to show on map"], Theme.Accent() }
+		end
 	end
 
 	function GF.MapMenuItem(place, label)
@@ -2338,6 +2344,7 @@ GF.Part(function(GF)
 			lines[#lines + 1] = { left = L["Location"], right = UI.PlaceLocation(self.psPlace) or "" }
 			local r, g, b = Theme.Accent()
 			lines[#lines + 1] = { L["Click to point the arrow here"], r, g, b }
+			GF.MapTip(lines, self.psPlace)
 		end
 		if view and view.title and view.title ~= self.psLabel then lines[#lines + 1] = view.title end
 		if self.psMark then
@@ -2431,7 +2438,7 @@ GF.Part(function(GF)
 			local E = Engine()
 			if not (E and self.psIndex) then return end
 			if button == "RightButton" then
-				local map = E.GetStepView and GF.StepMapMenuItem(E.GetStepView(self.psIndex, true))
+				local map = E.GetStepView and GF.StepMapMenuItem(E.GetStepView(self.psIndex, true, true))
 				if map then W.ShowMenu(self, { map }) end
 			elseif E.Goto then
 				E.Goto(self.psIndex)
@@ -2525,7 +2532,12 @@ GF.Part(function(GF)
 			end
 			-- A pinned quest's row unpins it on a right-click (#644).
 			if button == "RightButton" then
-				if self.psPin and E and E.PinQuest then E.PinQuest(self.psPin, false) end
+				if self.psPin and E and E.PinQuest then
+					E.PinQuest(self.psPin, false)
+				elseif self.psAlongPlace then
+					local map = GF.MapMenuItem(self.psAlongPlace, self.psAlongPlace.text or self.psTitle)
+					if map then W.ShowMenu(self, { map }) end
+				end
 				return
 			end
 			if E and E.AimAlong and self.psStep then E.AimAlong(self.psStep, self.psGoal) end
@@ -2533,6 +2545,7 @@ GF.Part(function(GF)
 		r:SetScript("OnEnter", function(self)
 			local lines = {}
 			if self.psPlace then lines[#lines + 1] = { L["Click to point the arrow here"], Theme.Accent() } end
+			if self.psAlongPlace then GF.MapTip(lines, self.psAlongPlace) end
 			if self.psPin then lines[#lines + 1] = { L["Pinned by you. Right-click to unpin."], Theme.Color("textDim") } end
 			if self.psBehind then
 				lines[#lines + 1] = { L["You carry this quest; the update moved what is left of it before your place in the guide."], Theme.Color("textDim") }
@@ -3186,6 +3199,7 @@ GF.Part(function(GF)
 		for i = 1, #alongRows do
 			local r = alongRows[i]
 			r:Hide()
+			r.psAlongPlace = nil
 			if r.Close then r.Close:Hide() end
 			r.psPadLabel, r.psPadXLabel, r.psPadX = nil, nil, nil
 		end
@@ -3278,6 +3292,7 @@ GF.Part(function(GF)
 				local r = alongRow(n)
 				r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest = e.step, gv.index, s.title or UI.GoalLine(gv), e.pin, nil, gv.quest
 				r.psPlace, r.psCarried, r.psFacts = e.place, nil, nil
+				r.psAlongPlace = e.place and not e.pin and gv or nil
 				r.Icon:SetTexture(Theme.VerbIcon(gv.t))
 				UI.SetCounted(r.Text, UI.GoalLine(gv))
 				r:Show()

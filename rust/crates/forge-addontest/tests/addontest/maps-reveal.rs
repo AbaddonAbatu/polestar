@@ -602,13 +602,20 @@ fn show_a_guide_point_marks_its_exact_location_until_the_world_map_closes() {
 		local second = { #after, after[1].x, after[1].y, after[1].tooltip }
 		WorldMapFrame:Hide()
 		local cleared = Polestar.Pins.GetLayer("maps.guidePoint") == nil
-		Polestar.Compat.InCombat = function() return true end
+		local noLocation = M.GuidePointMenuItem({ map = 9000 }, "Unknown") == nil
+			and M.GuidePointMenuItem({ map = 9000, x = 101, y = 0 }, "Outside") == nil
+		InCombatLockdown = function() return true end
 		action.onClick()
+		local noCombatPin = Polestar.Pins.GetLayer("maps.guidePoint") == nil
+		InCombatLockdown = function() return false end
+		C_Map.OpenWorldMap = function() error("map unavailable") end
+		action.onClick()
+		local noFailedPin = Polestar.Pins.GetLayer("maps.guidePoint") == nil
 		Polestar.GamepadUI = function() return true end
 		emit({
-			opened = opened, first = first, second = second, cleared = cleared, noCombatPin = Polestar.Pins.GetLayer("maps.guidePoint") == nil,
+			opened = opened, first = first, second = second, cleared = cleared, noCombatPin = noCombatPin, noFailedPin = noFailedPin,
 			noGamepadAction = M.GuidePointMenuItem(place, "Quest giver") == nil,
-			noLocation = M.GuidePointMenuItem({ map = 9000 }, "Unknown") == nil, targets = attemptedTargets,
+			noLocation = noLocation, targets = attemptedTargets,
 		})"#,
 		None,
 	);
@@ -617,6 +624,7 @@ fn show_a_guide_point_marks_its_exact_location_until_the_world_map_closes() {
 	assert_eq!(out["second"], json!([1, 12, 24, "Quest objective"]));
 	assert_eq!(out["cleared"], true);
 	assert_eq!(out["noCombatPin"], true);
+	assert_eq!(out["noFailedPin"], true);
 	assert_eq!(out["noGamepadAction"], true);
 	assert_eq!(out["noLocation"], true);
 	assert_eq!(out["targets"], 0);
