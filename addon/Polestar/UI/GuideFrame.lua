@@ -2281,7 +2281,7 @@ GF.Part(function(GF)
 		person.psMark, person.psMarkWhy = mark, reason
 		W.Color(person.Name, kind == "here" and "text" or (kind == "object" and "object" or "npc"))
 		local place = groupPlace(group)
-		local where = place and UI.PlaceName(place) or nil
+		local where = place and UI.PlaceName(place, view) or nil
 		if spellWhere then where = where and (spellWhere .. " \194\183 " .. where) or spellWhere end
 		-- A planner's step for several quests (Free mode's stop) says how many.
 		if view.quests and kind == "here" then
@@ -3573,7 +3573,7 @@ GF.Part(function(GF)
 			area.n = area.n + 1
 			area.items[area.n], r.psAt = r, area.n
 			if target then
-				local name = goal.party and goal.party.name
+				local name = goal.party and (goal.party.runName or goal.party.name)
 				local side = type(wing) == "string" and ns.Dungeons.WingLabel(wing)
 				if name and side then name = string.format(L["%s (%s)"], name, side) end
 				local label = name and string.format(L["Find a group for %s"], name) or L["Find a group in WoW"]
