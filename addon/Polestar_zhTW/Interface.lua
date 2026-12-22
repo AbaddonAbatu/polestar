@@ -2532,6 +2532,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Fore
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "黑色典籍放在大法師阿魯高身後樓梯上方的桌子上。"
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "地圖 %d"
@@ -4505,7 +4506,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "%s/ 底下的指南來自已安裝的社群插件 %s。"
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "其指南有 %d 步；匯入字串最多容納 %d 步。更大的指南以社群插件形式發布。"
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "它接續到 %s，而那既不是 Polestar 的指南，也不是已匯入的指南：請先匯入那份指南。"
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "此匯入字串含有 Polestar 無法讀取的欄位（%s）。可能需要較新版本的 Polestar。"
+L["This import string holds a field Polestar does not read (%s)."] = "此匯入字串含有 Polestar 無法讀取的欄位（%s）。"
 L["Paste an import string."] = "請貼上匯入字串。"
 L["This import string is too long: Polestar reads up to %d characters."] = "此匯入字串太長：Polestar 最多讀取 %d 個字元。"
 L["This is not a Polestar import string."] = "這不是 Polestar 匯入字串。"

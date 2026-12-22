@@ -2516,6 +2516,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "На
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Черный фолиант лежит на столе вверх по лестнице за верховным магом Аругалом."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Карта %d"
@@ -4489,7 +4490,7 @@ L["Its guide id %s must start with its author's own id, as in yendi/cozy-sleepin
 L["Guides under %s/ come from the community addon %s, which is installed."] = "Гайды с префиксом %s/ поставляет аддон сообщества %s, и он установлен."
 L["Its guide has %d steps; an import string holds %d at most. A bigger guide comes as a community addon."] = "В гайде %d шагов, а строка импорта вмещает не больше %d. Гайд побольше распространяется как аддон сообщества."
 L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."] = "Он продолжается в %s, а это не гайд Polestar и не импортированный: сначала импортируйте тот гайд."
-L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."] = "В строке импорта есть поле, которое Polestar не читает (%s). Возможно, нужна более новая версия Polestar."
+L["This import string holds a field Polestar does not read (%s)."] = "В строке импорта есть поле, которое Polestar не читает (%s)."
 L["Paste an import string."] = "Вставьте строку импорта."
 L["This import string is too long: Polestar reads up to %d characters."] = "Строка импорта слишком длинная: Polestar читает не больше %d символов."
 L["This is not a Polestar import string."] = "Это не строка импорта Polestar."
