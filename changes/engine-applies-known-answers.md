@@ -1,7 +1,6 @@
 ---
 section: players
 ---
-- Performance: the guide checks whether each goal is yours (your class, race,
-  the quest it follows, a start in another race's zone, goals an update
-  passed) with fewer lookups, because most goals have no restriction. Which
-  goals show and which step you are on is unchanged.
+- The guide window does less work when it redraws a step or updates a
+  distance. While you stand still, "While you're here" reuses the nearest
+  spot for each objective. Thanks to Endecs (#7001).
