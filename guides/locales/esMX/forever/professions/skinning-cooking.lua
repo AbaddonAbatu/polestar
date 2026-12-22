@@ -9,7 +9,7 @@ return {
 	-- Step 1: Learn Cooking
 	-- {skill:185} Cooking
 	["Learn {skill:185}"] = "Aprende {skill:185}",
-	["No character level needed."] = "",
+	["No character level needed."] = "No hace falta nivel de personaje.",
 
 	-- Step 2: Learn Skinning
 	-- {skill:393} Skinning
@@ -17,8 +17,8 @@ return {
 
 	-- Step 3: Buy a Skinning Knife
 	-- {item:7005} Skinning Knife
-	["Buy a {item:7005}"] = "",
-	["A tool: it stays in your bags, and skinning needs it."] = "",
+	["Buy a {item:7005}"] = "Compra un {item:7005}",
+	["A tool: it stays in your bags, and skinning needs it."] = "Una herramienta: queda en tus bolsas, y desollar la necesita.",
 
 	-- Step 4: Buy 55 Mild Spices
 	-- {item:2678} Mild Spices
@@ -34,9 +34,9 @@ return {
 	["For 55 Roasted Boar Meats. {skill:393} 1 to 50 on the way."] = "",
 
 	-- Step 6: Go to a cooking fire
-	["Go to a cooking fire"] = "",
+	["Go to a cooking fire"] = "Ve a un fuego de cocina",
 	-- {item:279981} Basic Campfire Kit
-	["A {item:279981} placed from your bags counts too."] = "",
+	["A {item:279981} placed from your bags counts too."] = "Un {item:279981} colocado desde tus bolsas también cuenta.",
 
 	-- Step 7: Cook 55 Roasted Boar Meats until 50
 	-- plural, as words: Roasted Boar Meats = {spell:2540} Roasted Boar Meat
@@ -45,7 +45,7 @@ return {
 
 	-- Step 8: Train Journeyman Skinning
 	-- {skill:393} Skinning
-	["Train Journeyman {skill:393}"] = "",
+	["Train Journeyman {skill:393}"] = "Entrena {skill:393} de oficial",
 
 	-- Step 9: Skin beasts for 55 Stringy Wolf Meat
 	-- {item:2672} Stringy Wolf Meat
@@ -102,7 +102,7 @@ return {
 
 	-- Step 22: Train Journeyman Cooking
 	-- {skill:185} Cooking
-	["Train Journeyman {skill:185}"] = "",
+	["Train Journeyman {skill:185}"] = "Entrena {skill:185} de oficial",
 
 	-- Step 24: Learn Coyote Steak
 	-- {spell:2541} Coyote Steak
@@ -130,19 +130,19 @@ return {
 
 	-- Step 33: Skin beasts of level 1-10 until Skinning 50
 	-- {skill:393} Skinning
-	["Skin beasts of level 1-10 until {skill:393} 50"] = "",
+	["Skin beasts of level 1-10 until {skill:393} 50"] = "Despelleja bestias de nivel 1-10 hasta {skill:393} 50",
 	-- {skill:393} Skinning
 	["The next areas need {skill:393} 50."] = "",
 
 	-- Step 34: Skin beasts of level 1-15 until Skinning 75
 	-- {skill:393} Skinning
-	["Skin beasts of level 1-15 until {skill:393} 75"] = "",
+	["Skin beasts of level 1-15 until {skill:393} 75"] = "Despelleja bestias de nivel 1-15 hasta {skill:393} 75",
 	-- {skill:393} Skinning
 	["The next crafts need {skill:393} 125."] = "",
 
 	-- Step 35: Skin beasts of level 1-17 until Skinning 100
 	-- {skill:393} Skinning
-	["Skin beasts of level 1-17 until {skill:393} 100"] = "",
+	["Skin beasts of level 1-17 until {skill:393} 100"] = "Despelleja bestias de nivel 1-17 hasta {skill:393} 100",
 
 	-- Step 36: Skin beasts of level 10-20 until Skinning 125
 	-- {skill:393} Skinning
@@ -155,9 +155,9 @@ return {
 	-- plural, as words: Big Bear Steaks = {spell:3397} Big Bear Steak
 	["For 20 Big Bear Steaks. {skill:393} 125 to 150 on the way."] = "",
 
-	-- Step 38: Buy Recipe: Big Bear Steak · Ulthaan or Super-Seller 680
-	-- {item:3734} Recipe: Big Bear Steak · {npc:3960} Ulthaan · {npc:12246} Super-Seller 680
-	["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "",
+	-- Step 38: Buy Recipe: Big Bear Steak · Ulthaan
+	-- {item:3734} Recipe: Big Bear Steak · {npc:3960} Ulthaan
+	["Buy {item:3734} · {npc:3960}"] = "",
 
 	-- Step 39: Use Recipe: Big Bear Steak
 	-- {item:3734} Recipe: Big Bear Steak
@@ -167,7 +167,7 @@ return {
 
 	-- Step 40: Train Expert Skinning
 	-- {skill:393} Skinning
-	["Train Expert {skill:393}"] = "",
+	["Train Expert {skill:393}"] = "Entrena {skill:393} de experto",
 
 	-- Step 42: Cook 20 Big Bear Steaks until 150
 	-- plural, as words: Big Bear Steaks = {spell:3397} Big Bear Steak
@@ -249,17 +249,17 @@ return {
 
 	-- Step 63: Buy Expert Cookbook · Shandrina
 	-- {item:16072} Expert Cookbook · {npc:3955} Shandrina
-	["Buy {item:16072} · {npc:3955}"] = "",
+	["Buy {item:16072} · {npc:3955}"] = "Compra {item:16072} · {npc:3955}",
 
 	-- Step 64: Buy Expert Cookbook · Wulan
 	-- {item:16072} Expert Cookbook · {npc:12033} Wulan
-	["Buy {item:16072} · {npc:12033}"] = "",
+	["Buy {item:16072} · {npc:12033}"] = "Compra {item:16072} · {npc:12033}",
 
 	-- Step 65: Read Expert Cookbook
 	-- {item:16072} Expert Cookbook
-	["Read {item:16072}"] = "",
+	["Read {item:16072}"] = "Lee {item:16072}",
 	-- {skill:185} Cooking
-	["It teaches Expert {skill:185} from your bags."] = "",
+	["It teaches Expert {skill:185} from your bags."] = "Enseña {skill:185} de experto desde tus bolsas.",
 
 	-- Step 67: Buy Recipe: Curiously Tasty Omelet · Kendor Kabonka
 	-- {item:3682} Recipe: Curiously Tasty Omelet · {npc:340} Kendor Kabonka
@@ -287,9 +287,9 @@ return {
 	-- {item:3731} Lion Meat
 	["Get 28 {item:3731}"] = "",
 
-	-- Step 73: Buy Recipe: Hot Lion Chops · Zargh or Vendor-Tron 1000
-	-- {item:3735} Recipe: Hot Lion Chops · {npc:3489} Zargh · {npc:12245} Vendor-Tron 1000
-	["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "",
+	-- Step 73: Buy Recipe: Hot Lion Chops · Zargh
+	-- {item:3735} Recipe: Hot Lion Chops · {npc:3489} Zargh
+	["Buy {item:3735} · {npc:3489}"] = "",
 
 	-- Step 74: Use Recipe: Hot Lion Chops
 	-- {item:3735} Recipe: Hot Lion Chops
@@ -305,7 +305,7 @@ return {
 
 	-- Step 77: Buy 55 Hot Spices
 	-- plural, as words: Roast Raptors = {item:12210} Roast Raptor
-	["For 55 Roast Raptors."] = "",
+	["For 55 Roast Raptors."] = "Para 55 raptores asados.",
 
 	-- Step 79: Skin beasts of level 10-20 until Skinning 125
 	-- {skill:393} Skinning
@@ -330,27 +330,28 @@ return {
 	-- plural, as words: Roast Raptors = {item:12210} Roast Raptor
 	["For 55 Roast Raptors. {skill:393} 200 to 225 on the way."] = "",
 
-	-- Step 85: Buy Recipe: Roast Raptor · Hammon Karwn, Helenia Olden, Corporal Bluth or Vendor-Tron 1000
-	-- {item:12228} Recipe: Roast Raptor · {npc:2810} Hammon Karwn · {npc:4897} Helenia Olden · {npc:734} Corporal Bluth · {npc:12245} Vendor-Tron 1000
-	["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "",
+	-- Step 85: Buy Recipe: Roast Raptor · Hammon Karwn, Helenia Olden or Corporal Bluth
+	-- {item:12228} Recipe: Roast Raptor · {npc:2810} Hammon Karwn · {npc:4897} Helenia Olden · {npc:734} Corporal Bluth
+	-- was: ["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "Compra {item:12228} · {npc:2810}, {npc:4897}, {npc:734} o {npc:12245}"
+	["Buy {item:12228} · {npc:2810}, {npc:4897} or {npc:734}"] = "",
 
-	-- Step 86: Buy Recipe: Roast Raptor · Keena, Ogg'marr, Nerrist or Vendor-Tron 1000
-	-- {item:12228} Recipe: Roast Raptor · {npc:2821} Keena · {npc:4879} Ogg'marr · {npc:1148} Nerrist · {npc:12245} Vendor-Tron 1000
-	["Buy {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} or {npc:12245}"] = "",
+	-- Step 86: Buy Recipe: Roast Raptor · Keena, Ogg'marr or Nerrist
+	-- {item:12228} Recipe: Roast Raptor · {npc:2821} Keena · {npc:4879} Ogg'marr · {npc:1148} Nerrist
+	["Buy {item:12228} · {npc:2821}, {npc:4879} or {npc:1148}"] = "",
 
 	-- Step 87: Use Recipe: Roast Raptor
 	-- {item:12228} Recipe: Roast Raptor
-	["Use {item:12228}"] = "",
+	["Use {item:12228}"] = "Usa {item:12228}",
 	-- {item:12210} Roast Raptor
-	["It teaches {item:12210}."] = "",
+	["It teaches {item:12210}."] = "Enseña {item:12210}.",
 
 	-- Step 88: Train Artisan Skinning
 	-- {skill:393} Skinning
-	["Train Artisan {skill:393}"] = "",
+	["Train Artisan {skill:393}"] = "Entrena {skill:393} de artesano",
 
 	-- Step 90: Cook 55 Roast Raptors until 225
 	-- plural, as words: Roast Raptors = {item:12210} Roast Raptor
-	["Cook 55 Roast Raptors until 225"] = "",
+	["Cook 55 Roast Raptors until 225"] = "Cocina 55 raptores asados hasta 225",
 	["Stranglethorn and Arathi raptors drop the flesh."] = "",
 
 	-- Step 91: Buy 227 Soothing Spices
@@ -361,7 +362,7 @@ return {
 
 	-- Step 92: Skin beasts of level 35-40 until Skinning 225
 	-- {skill:393} Skinning
-	["Skin beasts of level 35-40 until {skill:393} 225"] = "",
+	["Skin beasts of level 35-40 until {skill:393} 225"] = "Despelleja bestias de nivel 35-40 hasta {skill:393} 225",
 	-- {skill:393} Skinning
 	["The next areas need {skill:393} 225."] = "",
 
@@ -371,34 +372,34 @@ return {
 	-- plural, as words: Tender Wolf Steaks = {item:18045} Tender Wolf Steak
 	["For 55 Tender Wolf Steaks."] = "",
 
-	-- Step 94: Get 12 Giant Eggs
-	-- plural, as words: Giant Eggs = {item:12207} Giant Egg
-	["Get 12 Giant Eggs"] = "",
-	-- {quest:6610} Clamlette Surprise · {skill:185} Cooking
-	["For {quest:6610}, which teaches Artisan {skill:185}."] = "",
-
-	-- Step 95: Get 10 Zesty Clam Meat
-	-- {item:7974} Zesty Clam Meat
-	["Get 10 {item:7974}"] = "",
-
-	-- Step 96: Get 20 Alterac Swiss
-	-- {item:8932} Alterac Swiss
-	["Get 20 {item:8932}"] = "",
-
-	-- Step 97: Reach level 35
-	["Reach level 35"] = "",
+	-- Step 94: Reach level 35
+	["Reach level 35"] = "Llega a nivel 35",
 	-- {quest:6610} Clamlette Surprise
-	["{quest:6610} asks for level 35."] = "",
+	["{quest:6610} asks for level 35."] = "{quest:6610} pide nivel 35.",
+
+	-- Step 95: Get 12 Giant Eggs
+	-- plural, as words: Giant Eggs = {item:12207} Giant Egg
+	["Get 12 Giant Eggs"] = "Consigue 12 huevos gigantes",
+	-- {quest:6610} Clamlette Surprise · {skill:185} Cooking
+	["For {quest:6610}, which teaches Artisan {skill:185}."] = "Para {quest:6610}, que enseña {skill:185} de artesano.",
+
+	-- Step 96: Get 10 Zesty Clam Meat
+	-- {item:7974} Zesty Clam Meat
+	["Get 10 {item:7974}"] = "Consigue 10 {item:7974}",
+
+	-- Step 97: Get 20 Alterac Swiss
+	-- {item:8932} Alterac Swiss
+	["Get 20 {item:8932}"] = "Consigue 20 {item:8932}",
 
 	-- Step 98: Accept Clamlette Surprise
 	-- {quest:6610} Clamlette Surprise
-	["Accept {quest:6610}"] = "",
+	["Accept {quest:6610}"] = "Acepta {quest:6610}",
 
 	-- Step 99: Hand in Clamlette Surprise
 	-- {quest:6610} Clamlette Surprise
-	["Hand in {quest:6610}"] = "",
+	["Hand in {quest:6610}"] = "Entrega {quest:6610}",
 	-- {skill:185} Cooking
-	["It teaches Artisan {skill:185}."] = "",
+	["It teaches Artisan {skill:185}."] = "Enseña {skill:185} de artesano.",
 
 	-- Step 100: Buy Recipe: Tender Wolf Steak · Truk Wildbeard, Innkeeper Fizzgrimble, Dirge Quikcleave or Innkeeper Zizplink
 	-- {item:18046} Recipe: Tender Wolf Steak · {npc:4782} Truk Wildbeard · {npc:7733} Innkeeper Fizzgrimble · {npc:8125} Dirge Quikcleave · {npc:255894} Innkeeper Zizplink
@@ -446,19 +447,19 @@ return {
 
 	-- Step 110: Skin beasts of level 35-45 until Skinning 250
 	-- {skill:393} Skinning
-	["Skin beasts of level 35-45 until {skill:393} 250"] = "",
+	["Skin beasts of level 35-45 until {skill:393} 250"] = "Despelleja bestias de nivel 35-45 hasta {skill:393} 250",
 	-- {skill:393} Skinning
 	["The next areas need {skill:393} 250."] = "",
 
 	-- Step 111: Skin beasts of level 41-50 until Skinning 275
 	-- {skill:393} Skinning
-	["Skin beasts of level 41-50 until {skill:393} 275"] = "",
+	["Skin beasts of level 41-50 until {skill:393} 275"] = "Despelleja bestias de nivel 41-50 hasta {skill:393} 275",
 	-- {skill:393} Skinning · {skill:185} Cooking
 	["{skill:393} 275 first: the guide ends with {skill:185}."] = "",
 
 	-- Step 112: Skin beasts of level 48-55 until Skinning 300
 	-- {skill:393} Skinning
-	["Skin beasts of level 48-55 until {skill:393} 300"] = "",
+	["Skin beasts of level 48-55 until {skill:393} 300"] = "Despelleja bestias de nivel 48-55 hasta {skill:393} 300",
 	-- {skill:393} Skinning · {skill:185} Cooking
 	["{skill:393} 300 first: the guide ends with {skill:185}."] = "",
 
@@ -467,4 +468,8 @@ return {
 	["Cook 86 Monster Omelets until 300"] = "",
 	-- {zone:1425} Hinterlands
 	["{zone:1425} owlbeasts and rocs drop the eggs."] = "",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "Compra {item:12228} · {npc:2810}, {npc:4897}, {npc:734} o {npc:12245}",
+	-- ["Buy {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} or {npc:12245}"] = "Compra {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} o {npc:12245}",
 }

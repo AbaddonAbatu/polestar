@@ -2,7 +2,7 @@
 'use strict';
 // The reported-problems gate (#2042): every player-reported problem that was fixed stays fixed. In one run it plays
 // the tests tests/reported-gate.json names for each confirmed report (node suites and the forge crates' tests), the
-// whole of tests/guides-reported.test.js, the judge's player-report seeds on the shipped guides (forge judge
+// whole of tests/guides-reported-*.test.js, the judge's player-report seeds on the shipped guides (forge judge
 // seed-tests) and the danger-at-the-spot gate (tools/danger-gate.js, #1575), then names the reports whose tests fail.
 //
 //   npm run test:reported -- --levels <Alliance.json>,<Horde.json> [options]
@@ -29,8 +29,11 @@ const { parseArgs } = require('./lib/cli');
 const ROOT = path.join(__dirname, '..');
 const GATE = path.join(ROOT, 'tests', 'reported-gate.json');
 const PARTS = ['node', 'seeds', 'cargo', 'danger'];
-// Run whole, whatever the map names: every case in it is a reported problem.
-const ALWAYS_NODE = ['tests/guides-reported.test.js'];
+// Run whole, whatever the map names: every case in them is a reported problem.
+const ALWAYS_NODE = fs.readdirSync(path.join(ROOT, 'tests'))
+	.filter((f) => /^guides-reported(?:-[\w-]+)?\.test\.js$/.test(f))
+	.sort()
+	.map((f) => `tests/${f}`);
 
 function loadGate(file = GATE) {
 	return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -136,15 +139,26 @@ function notApplicable(t, guidesDir) {
 	return t.failures.length > 0 && t.failures.every((f) => (f.match(/forever\/[\w/.-]+?\.guide/g) || []).some(gone));
 }
 
-// The danger gate's arguments: the level model's output and, for a release candidate, the recordings archive whose
-// census settles who is a threat (as its baseline was reviewed: without it every npc of no side counts as hostile).
+// The danger gate's arguments: the level model's output and, for a release candidate, the recordings archive/index
+// whose census settles who is a threat and re-checks over/target baseline rows (strict baseline enabled automatically
+// when recordings are given).
 function dangerArgs(opts) {
-	return ['--levels', opts.levels || '<Alliance.json>,<Horde.json>', ...(opts.archive ? ['--archive', opts.archive] : [])];
+	return [
+		'--levels', opts.levels || '<Alliance.json>,<Horde.json>',
+		...(opts.archive ? ['--archive', opts.archive] : []),
+		...(opts.census ? ['--census', opts.census] : []),
+		...(opts.recordings ? ['--recordings', opts.recordings] : []),
+		...(opts.recheckKinds ? ['--recheck-kinds', opts.recheckKinds] : []),
+		...(opts.strictBaseline || opts.recordings ? ['--strict-baseline'] : []),
+	];
 }
 
 async function main(argv) {
-	const { opts, error } = parseArgs(argv, { flags: ['--list'], options: ['--levels', '--archive', '--only', '--forge', '--threads'] });
-	const usage = 'usage: node tools/reported-gate.js [--levels <Alliance.json>,<Horde.json>] [--archive DIR] [--only node,seeds,cargo,danger] [--forge BIN] [--threads N] [--list]';
+	const { opts, error } = parseArgs(argv, {
+		flags: ['--list', '--strict-baseline'],
+		options: ['--levels', '--archive', '--census', '--recordings', '--recheck-kinds', '--only', '--forge', '--threads'],
+	});
+	const usage = 'usage: node tools/reported-gate.js [--levels <Alliance.json>,<Horde.json>] [--archive DIR] [--census FILE] [--recordings FILE] [--recheck-kinds CSV] [--strict-baseline] [--only node,seeds,cargo,danger] [--forge BIN] [--threads N] [--list]';
 	if (opts.help || error) {
 		console.error((error ? error + '\n' : '') + usage);
 		return opts.help ? 0 : 2;
@@ -274,4 +288,4 @@ async function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2)).then((code) => (process.exitCode = code));
 
-module.exports = { main, loadGate, pins, nodeFiles, cargoGroups, cargoArgs, matches, issuesFor, readTap, readCargo, notApplicable };
+module.exports = { main, loadGate, pins, nodeFiles, cargoGroups, cargoArgs, dangerArgs, matches, issuesFor, readTap, readCargo, notApplicable };
