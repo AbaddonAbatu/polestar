@@ -107,7 +107,20 @@ end
 
 local function on()
 	local Dg = D()
-	return Dg and Dg.IsEnabled and Dg.IsEnabled() and ns.Get("dungeons.headsUp") and true or false
+	return not (ns.LiteMode and ns.LiteMode()) and Dg and Dg.IsEnabled and Dg.IsEnabled() and ns.Get("dungeons.headsUp") and true or false
+end
+
+local function maxLevel()
+	local Lv = ns.Levels
+	if Lv and type(Lv.MAX_LEVEL) == "number" and Lv.MAX_LEVEL > 0 then return Lv.MAX_LEVEL end
+	local cap = ns.Compat and ns.Compat.Readable and ns.Compat.Readable(GetMaxPlayerLevel and GetMaxPlayerLevel())
+	return type(cap) == "number" and cap > 0 and cap or 60
+end
+
+local function maxedOut(level, mode)
+	if mode == "any" then return false end
+	local lvl = level or player().level
+	return type(lvl) == "number" and lvl >= maxLevel()
 end
 
 -- At login, before any plan is made: whether dungeon d can have come due
@@ -149,6 +162,7 @@ function DT.Candidates(level, mode, questId)
 	level = level or p.level
 	local side = SIDE[p.faction or ""]
 	if type(level) ~= "number" or not side then return {} end
+	if maxedOut(level, mode) then return {} end
 	local list = Dg.List()
 	if #list > 0 then upgradeSeen(level) end
 	local told, out = seen(), {}
@@ -301,7 +315,7 @@ local function codexLoaded()
 end
 
 function DT.Check(level, mode, questId)
-	if not on() then return false end
+	if not on() or maxedOut(level, mode) then return false end
 	if NO_LOAD[mode] and not codexLoaded() then return false end
 	local C, T = ns.Compat, CT()
 	if (C.InCombat and C.InCombat()) or (T and T.current) then
@@ -315,10 +329,10 @@ function DT.Check(level, mode, questId)
 	return c ~= nil and DT.Show(c) or false
 end
 
--- Whether DT.Check would work out its candidates now (not off, not waiting
--- for the Codex, combat or another heads-up).
-local function checkable(mode)
-	if not on() or (NO_LOAD[mode] and not codexLoaded()) then return false end
+-- Whether DT.Check would work out its candidates now (not off, not at max
+-- level, not waiting for the Codex, combat or another heads-up).
+local function checkable(level, mode)
+	if not on() or maxedOut(level, mode) or (NO_LOAD[mode] and not codexLoaded()) then return false end
 	local C, T = ns.Compat, CT()
 	return not ((C.InCombat and C.InCombat()) or (T and T.current))
 end
@@ -349,7 +363,7 @@ local function checkSoon(level, mode, questId, done)
 	local kept = Dg and Dg.Kept()
 	local planning = Dg and Dg.CanBudget() or false
 	local function step()
-		if not (planning and checkable(mode)) then
+		if not (planning and checkable(level, mode)) then
 			local shown = DT.Check(level, mode, questId)
 			if done then done(shown) end
 			return
@@ -544,7 +558,10 @@ function DT.GrindLine(guide, view, goal)
 	local step = guide.steps and guide.steps[view.index]
 	if classOnly(step) or classOnly(step and step.goals and step.goals[goal.index]) then return nil end
 	-- The key costs nothing to read (no table): a level-up moves grindGen too.
-	local now = UnitLevel and UnitLevel("player") or nil
+	local C = ns.Compat
+	local now = UnitLevel and UnitLevel("player")
+	if C and C.Readable then now = C.Readable(now) end
+	if type(now) ~= "number" then now = nil end
 	local live = on() and codexLoaded()
 	local c = grind
 	if c.guide == guide and c.step == view.index and c.goal == goal.index and c.now == now and c.live == live and c.gen == grindGen then
@@ -669,7 +686,7 @@ ns.RegisterEvent("PLAYER_LEVEL_UP", function(_, level)
 	grindLater()
 end)
 ns.On("SETTING_CHANGED", function(path)
-	if path == "dungeons.headsUp" or path == "dungeons.enabled" or path == "" then grindAgain() end
+	if path == "dungeons.headsUp" or path == "dungeons.enabled" or path == "ui.mode" or path == "" then grindAgain() end
 end)
 
 ---------------------------------------------------------------------------

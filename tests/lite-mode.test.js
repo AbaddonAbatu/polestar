@@ -39,7 +39,7 @@ test('defaults to Full Mode, switches cleanly via API and slash commands, and pr
 		local inLite = Polestar.LiteMode() and Polestar.Mode() == "lite"
 		local qolOffInLite = not Polestar.QoL.On("oldRanks") and not Polestar.QoL.On("levelUpSpells")
 			and not Polestar.QoL.On("targetButton") and not Polestar.QoL.On("itemButton")
-			and not Polestar.QoL.On("ridingReminder") and not Polestar.QoL.On("trainerPanel")
+			and not Polestar.QoL.On("ridingReminder")
 			and not Polestar.QoL.On("rewardHighlight") and not Polestar.QoL.On("wearOffer")
 
 		Polestar.RunCommand("full")
@@ -60,7 +60,7 @@ test('defaults to Full Mode, switches cleanly via API and slash commands, and pr
 	assert.deepEqual(out.flips, [true, false]);
 });
 
-test('Lite Mode gates automation, hooks, gear, questdb, group finder, rares, talents, alts, dungeons, arcade and toasts', () => {
+test('Lite Mode gates automation, hooks, gear, questdb, group finder, rares, talents, alts, arcade and toasts while keeping dungeons enabled', () => {
 	const [out] = run(`
 		local hookRan = false
 		Polestar.Hooks.ItemLines("liteTest", function() hookRan = true end)
@@ -73,6 +73,11 @@ test('Lite Mode gates automation, hooks, gear, questdb, group finder, rares, tal
 		local gfMenu = Polestar.GroupFinder.MenuItems()
 		local freeMenu = Polestar.Free.MenuItems()
 		local rowItem = Polestar.UI.RowItems.Of({ t = "use", item = 900, status = "active" })
+		local dungeonsOn = Polestar.Dungeons.IsEnabled()
+		local dungeonHeadsUp = #Polestar.UI.DungeonToast.Candidates(18, "any")
+		Polestar.Set("dungeons.enabled", false)
+		local dungeonsOff = Polestar.Dungeons.IsEnabled()
+		Polestar.Set("dungeons.enabled", true)
 
 		emit({
 			hookRan = hookRan,
@@ -84,7 +89,9 @@ test('Lite Mode gates automation, hooks, gear, questdb, group finder, rares, tal
 			rares = Polestar.Rares.Get("enabled"),
 			talents = Polestar.Talents.Get("enabled"),
 			alts = Polestar.Alts.Enabled(),
-			dungeons = Polestar.Dungeons.IsEnabled(),
+			dungeonsOn = dungeonsOn,
+			dungeonsOff = dungeonsOff,
+			dungeonHeadsUp = dungeonHeadsUp,
 			arcade = Polestar.Arcade.MenuGame() ~= nil,
 			cardShown = cardShown,
 			rowItem = rowItem ~= nil,
@@ -100,21 +107,56 @@ test('Lite Mode gates automation, hooks, gear, questdb, group finder, rares, tal
 	assert.equal(out.rares, false, 'Rares disabled in Lite Mode');
 	assert.equal(out.talents, false, 'Talents disabled in Lite Mode');
 	assert.equal(out.alts, false, 'Alts disabled in Lite Mode');
-	assert.equal(out.dungeons, false, 'Dungeons disabled in Lite Mode');
+	assert.equal(out.dungeonsOn, true, 'Dungeons stay enabled in Lite Mode when dungeons.enabled is on');
+	assert.equal(out.dungeonsOff, false, 'Dungeons still respect dungeons.enabled = false in Lite Mode');
+	assert.equal(out.dungeonHeadsUp, 0, 'Dungeon heads-up toast candidates stay off in Lite Mode');
 	assert.equal(out.arcade, false, 'Arcade hidden from menu in Lite Mode');
 	assert.equal(out.cardShown, false, 'ClassToast/heads-up cards blocked in Lite Mode');
 	assert.equal(out.rowItem, false, 'Row item buttons disabled in Lite Mode');
 	assert.equal(out.buttonsShown, false, 'QoL action buttons hidden in Lite Mode');
 });
 
-test('Lite Mode strips Picker hub sections, GuideFrame header buttons and QuickSettings QoL rows', () => {
+test('Lite Mode keeps Guides, Dungeons and Attunements in Picker rail while hiding Lookup/Talents/Rares/Characters and stripping header/QuickSettings QoL', () => {
 	const [out] = run(`
 		local P = Polestar.UI.Picker
 		local fullRail = #P.RailItems()
 		Polestar.SetLiteMode(true)
 		local liteRail = P.RailItems()
+		local liteKeys = {}
+		for i, it in ipairs(liteRail) do liteKeys[i] = it.key end
+
 		P.ShowSection("Lookup")
 		local activeAfterLookup = P.Section()
+		P.ShowSection("Rares")
+		local activeAfterRares = P.Section()
+		P.ShowSection("Talents")
+		local activeAfterTalents = P.Section()
+		P.ShowSection("Alts")
+		local activeAfterAlts = P.Section()
+
+		P.ShowSection("Dungeons")
+		local activeDungeons = P.Section()
+		local activeDungeonsSpec = P.ActiveSection() and P.ActiveSection().key
+		P.ShowSection("Attunements")
+		local activeAttunements = P.Section()
+		local activeAttunementsSpec = P.ActiveSection() and P.ActiveSection().key
+
+		-- Gamepad stepping cycles through Lite-visible sections only
+		P.ShowSection("Guides")
+		P.StepSection(1)
+		local step1 = P.Section()
+		P.StepSection(1)
+		local step2 = P.Section()
+
+		-- Switching to Lite Mode preserves Dungeons/Attunements, resets Lookup to Guides
+		Polestar.SetLiteMode(false)
+		P.ShowSection("Dungeons")
+		Polestar.SetLiteMode(true)
+		local keptDungeonsOnFlip = P.Section()
+		Polestar.SetLiteMode(false)
+		P.ShowSection("Lookup")
+		Polestar.SetLiteMode(true)
+		local resetLookupOnFlip = P.Section()
 
 		-- GuideFrame header buttons
 		local GF = Polestar.UI.GuideFrame
@@ -135,18 +177,37 @@ test('Lite Mode strips Picker hub sections, GuideFrame header buttons and QuickS
 
 		emit({
 			fullRail = fullRail,
-			liteRailCount = #liteRail,
-			liteRailFirst = liteRail[1] and liteRail[1].key,
+			liteKeys = liteKeys,
 			activeAfterLookup = activeAfterLookup,
+			activeAfterRares = activeAfterRares,
+			activeAfterTalents = activeAfterTalents,
+			activeAfterAlts = activeAfterAlts,
+			activeDungeons = activeDungeons,
+			activeDungeonsSpec = activeDungeonsSpec,
+			activeAttunements = activeAttunements,
+			activeAttunementsSpec = activeAttunementsSpec,
+			step1 = step1, step2 = step2,
+			keptDungeonsOnFlip = keptDungeonsOnFlip,
+			resetLookupOnFlip = resetLookupOnFlip,
 			headerHidden = headerHidden,
 			qsAuto = qsAuto, qsTurnin = qsTurnin, qsParty = qsParty,
 			qsArrow = qsArrow, qsRoute = qsRoute,
 		})
 	`);
-	assert.ok(out.fullRail > 1, 'Full Mode has extra hub sections');
-	assert.equal(out.liteRailCount, 1, 'Lite Mode keeps only Guides in the hub rail');
-	assert.equal(out.liteRailFirst, 'Guides');
-	assert.equal(out.activeAfterLookup, 'Guides', 'ShowSection redirects to Guides in Lite Mode');
+	assert.ok(out.fullRail > 3, 'Full Mode has extra hub sections beyond Lite Mode');
+	assert.deepEqual(out.liteKeys, ['Guides', 'Dungeons', 'Attunements'], 'Lite Mode keeps Guides, Dungeons and Attunements in the hub rail');
+	assert.equal(out.activeAfterLookup, 'Guides', 'ShowSection("Lookup") redirects to Guides in Lite Mode');
+	assert.equal(out.activeAfterRares, 'Guides', 'ShowSection("Rares") redirects to Guides in Lite Mode');
+	assert.equal(out.activeAfterTalents, 'Guides', 'ShowSection("Talents") redirects to Guides in Lite Mode');
+	assert.equal(out.activeAfterAlts, 'Guides', 'ShowSection("Alts") redirects to Guides in Lite Mode');
+	assert.equal(out.activeDungeons, 'Dungeons', 'ShowSection("Dungeons") opens Dungeons in Lite Mode');
+	assert.equal(out.activeDungeonsSpec, 'Dungeons', 'ActiveSection returns Dungeons spec in Lite Mode');
+	assert.equal(out.activeAttunements, 'Attunements', 'ShowSection("Attunements") opens Attunements in Lite Mode');
+	assert.equal(out.activeAttunementsSpec, 'Attunements', 'ActiveSection returns Attunements spec in Lite Mode');
+	assert.equal(out.step1, 'Dungeons', 'StepSection(1) from Guides lands on Dungeons in Lite Mode');
+	assert.equal(out.step2, 'Attunements', 'StepSection(1) from Dungeons lands on Attunements in Lite Mode');
+	assert.equal(out.keptDungeonsOnFlip, 'Dungeons', 'Switching to Lite Mode keeps Dungeons open');
+	assert.equal(out.resetLookupOnFlip, 'Guides', 'Switching to Lite Mode resets Lookup back to Guides');
 	assert.equal(out.headerHidden, true, 'Lookup, Nearby and HandIn header buttons hidden in Lite Mode');
 	assert.equal(out.qsAuto, false, 'autoAccept hidden in QuickSettings');
 	assert.equal(out.qsTurnin, false, 'autoTurnin hidden in QuickSettings');
@@ -251,24 +312,72 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 			modeRow.psMode.Cards[2]:Click("LeftButton")
 			local litePages = visiblePages()
 
-			-- Guide page in Lite Mode has no Dynamic Questing, Level pace, or Step errands
+			-- Guide page in Lite Mode keeps Dynamic Questing (without vendor reminders or step key)
+			-- while hiding Level pace and Step errands
 			UI.ShowOptions("guide")
 			local guideBannerLink = O.view and O.view.XLink and O.view.XLink:IsShown() and O.view.XLink.psTarget and O.view.XLink.psTarget.page
-			local guideHasWhileHere = false
+			local guideHasDynamic = false
+			local guideHasHiddenSections = false
+			local guideDynamicKeys = {}
+			local flights = {}
 			for _, t in ipairs(K.shownTabs(O.page)) do
 				for _, s in ipairs(t.sections) do
-					if K.sectionShown(s) and (s.name == "Dynamic Questing" or s.name == "Level pace" or s.name == "Step errands") then
-						guideHasWhileHere = true
+					if K.sectionShown(s) then
+						if s.name == "Dynamic Questing" then
+							guideHasDynamic = true
+							if s.toggle and K.available(s.toggle) and s.toggle.key then guideDynamicKeys[s.toggle.key] = true end
+							for _, c in ipairs(s.controls) do
+								if K.available(c) and c.key then guideDynamicKeys[c.key] = true end
+								for _, sub in ipairs(c.children or {}) do
+									if K.available(sub) and sub.key then guideDynamicKeys[sub.key] = true end
+								end
+							end
+						elseif s.name == "Routes" then
+							for _, c in ipairs(s.controls) do
+								if c.key and K.available(c) then flights[c.key] = true end
+							end
+						elseif s.name == "Level pace" or s.name == "Step errands" then
+							guideHasHiddenSections = true
+						end
 					end
 				end
 			end
 
-			-- Search for "lite mode" finds ui.mode
+			-- Discovery page in Lite Mode keeps only Dungeons (no Lookup, Characters, Rares, or headsUp)
+			UI.ShowOptions("dungeons")
+			local dungeonsAliasPage = O.page and O.page.key
+			local discoveryKeys = {}
+			for _, t in ipairs(K.shownTabs(O.page)) do
+				for _, s in ipairs(t.sections) do
+					if K.sectionShown(s) then
+						if s.toggle and K.available(s.toggle) and s.toggle.key then discoveryKeys[s.toggle.key] = true end
+						for _, c in ipairs(s.controls) do
+							if K.available(c) and c.key then discoveryKeys[c.key] = true end
+						end
+					end
+				end
+			end
+
+			-- Search for "lite mode" finds ui.mode; "dungeons" finds dungeons.enabled; "rares" finds no rares.enabled
 			local groups = O.Search("lite mode")
 			local foundMode = false
 			for _, g in ipairs(groups) do
 				for _, c in ipairs(g.controls or {}) do
 					if c.key == "ui.mode" then foundMode = true end
+				end
+			end
+			local dgGroups = O.Search("dungeons")
+			local foundDungeons = false
+			for _, g in ipairs(dgGroups) do
+				for _, c in ipairs(g.controls or {}) do
+					if c.key == "dungeons.enabled" then foundDungeons = true end
+				end
+			end
+			local rareGroups = O.Search("rares")
+			local foundRares = false
+			for _, g in ipairs(rareGroups) do
+				for _, c in ipairs(g.controls or {}) do
+					if c.key == "rares.enabled" then foundRares = true end
 				end
 			end
 
@@ -283,23 +392,50 @@ test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in
 				fullHasQol = fullPages.qualityoflife == true,
 				litePages = litePages,
 				guideBannerLink = guideBannerLink,
-				guideHasWhileHere = guideHasWhileHere,
+				guideHasDynamic = guideHasDynamic,
+				guideHasHiddenSections = guideHasHiddenSections,
+				guideDynamicKeys = guideDynamicKeys,
+				flights = flights,
+				dungeonsAliasPage = dungeonsAliasPage,
+				discoveryKeys = discoveryKeys,
 				foundMode = foundMode,
+				foundDungeons = foundDungeons,
+				foundRares = foundRares,
 				restoredHasQol = restoredPages.qualityoflife == true,
 			})`,
 	}).emitted;
 	assert.equal(out.modePage, 'language', 'options mode alias opens Setup > General');
 	assert.equal(out.hasModeCards, true, 'Mode comparison cards rendered on Setup > General');
 	assert.equal(out.fullHasQol, true);
-	for (const hidden of ['questing', 'discovery', 'qualityoflife', 'groupfinder', 'groundtrail', 'alerts', 'trackers', 'buttons']) {
+	for (const hidden of ['questing', 'qualityoflife', 'groupfinder', 'groundtrail', 'alerts', 'trackers', 'buttons']) {
 		assert.equal(out.litePages[hidden], undefined, `${hidden} page hidden in Lite Mode`);
 	}
-	for (const kept of ['guide', 'map', 'guidewindow', 'theme', 'arrow', 'mappins', 'routelines', 'language', 'sounds', 'profiles', 'about']) {
+	for (const kept of ['guide', 'discovery', 'map', 'guidewindow', 'theme', 'arrow', 'mappins', 'routelines', 'language', 'sounds', 'profiles', 'about']) {
 		assert.equal(out.litePages[kept], true, `${kept} page kept in Lite Mode`);
 	}
+	assert.equal(out.dungeonsAliasPage, 'discovery', 'options dungeons alias opens Discovery in Lite Mode');
+	assert.equal(out.discoveryKeys['dungeons.enabled'], true, 'dungeons.enabled stays accessible on Discovery in Lite Mode');
+	assert.equal(out.discoveryKeys['dungeons.headsUp'], undefined, 'dungeons.headsUp popup toggle stays hidden in Lite Mode');
+	assert.equal(out.discoveryKeys['lookup.enabled'], undefined, 'Lookup stays hidden on Discovery in Lite Mode');
+	assert.equal(out.discoveryKeys['alts.enabled'], undefined, 'Characters stays hidden on Discovery in Lite Mode');
+	assert.equal(out.discoveryKeys['rares.enabled'], undefined, 'Rares stays hidden on Discovery in Lite Mode');
 	assert.equal(out.guideBannerLink, 'language', 'Guide page links to Setup > General in Lite Mode');
-	assert.equal(out.guideHasWhileHere, false, 'Dynamic Questing / Level pace / Step errands hidden on Guide in Lite Mode');
+	assert.equal(out.guideHasDynamic, true, 'Dynamic Questing section stays visible on Guide in Lite Mode');
+	assert.equal(out.guideHasHiddenSections, false, 'Level pace / Step errands stay hidden on Guide in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHere'], true, 'behavior.whileHere available in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereSound'], true, 'behavior.whileHereSound available in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereToast'], true, 'behavior.whileHereToast available in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereVendors'], undefined, 'sell/repair reminders toggle hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereSellSlots'], undefined, 'sell slot threshold hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereRepairPercent'], undefined, 'repair threshold hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereGather'], undefined, 'gathering spots toggle hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereOtherTabs'], undefined, 'other-guide items toggle hidden in Lite Mode');
+	assert.equal(out.guideDynamicKeys['behavior.whileHereStepKey'], undefined, 'step keybind target toggle hidden in Lite Mode');
+	assert.equal(out.flights['qol.flightHighlight'], true, 'Lite players can adjust the flight marker');
+	assert.equal(out.flights['qol.flightAutoTake'], undefined, 'flight automation stays hidden');
 	assert.equal(out.foundMode, true, 'Settings search finds ui.mode');
+	assert.equal(out.foundDungeons, true, 'Settings search finds dungeons.enabled in Lite Mode');
+	assert.equal(out.foundRares, false, 'Settings search hides rares.enabled in Lite Mode');
 	assert.equal(out.restoredHasQol, true, 'Switching back to Full Mode restores Quality of Life page');
 });
 
@@ -408,4 +544,292 @@ test('/polestar report includes Full Mode or Lite Mode on the version line and D
 	assert.equal(parsedLite.details.mode, 'lite');
 	assert.equal(parsedLite.details.locale, 'enUS');
 	assert.ok(parsedLite.details.client && parsedLite.details.build, 'client/build still parsed in Lite Mode');
+});
+
+test('Lite Mode stamp and badges: hidden in Full Mode, live-toggle in Lite Mode, and click jumps to Mode settings', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua', 'stub_ui.lua'],
+		addons: [{ name: 'Polestar', files: ALL }],
+		script: `Polestar.UI.LoadOptions()
+			uistub.install()
+			stub.login()
+			local UI, O, P, QS = Polestar.UI, Polestar.UI.Options, Polestar.UI.Picker, Polestar.UI.QuickSettings
+
+			-- Open Picker, Settings (on Guide), and QuickSettings in Full Mode.
+			UI.ShowPicker()
+			UI.ShowOptions("guide")
+			QS.Show()
+
+			local fullPicker = P.frame.LiteStamp:IsShown()
+			local fullOptions = O.frame.LiteStamp:IsShown()
+			local fullQS = PolestarQuickSettings.LiteBadge:IsShown()
+			local fullTipTitle
+			do
+				local owner = CreateFrame("Button", nil, UIParent)
+				Polestar.Maps.ButtonTip(owner)
+				fullTipTitle = GameTooltip.lines and GameTooltip.lines[1]
+			end
+
+			-- Live switch to Lite Mode without reload: all badges appear immediately.
+			Polestar.SetLiteMode(true)
+			local litePicker = P.frame.LiteStamp:IsShown()
+			local liteOptions = O.frame.LiteStamp:IsShown()
+			local liteQS = PolestarQuickSettings.LiteBadge:IsShown()
+			local liteTipTitle
+			do
+				local owner = CreateFrame("Button", nil, UIParent)
+				Polestar.Maps.ButtonTip(owner)
+				liteTipTitle = GameTooltip.lines and GameTooltip.lines[1]
+			end
+
+			-- Folding Settings sidebar to icons hides LiteStamp; expanding restores it.
+			Polestar.Widgets.ShellNavRail(O.frame, true)
+			local railHidden = O.frame.LiteStamp:IsShown()
+			Polestar.Widgets.ShellNavRail(O.frame, false)
+			local railRestored = O.frame.LiteStamp:IsShown()
+
+			-- Clicking Picker LiteStamp jumps Settings to Setup > General ("language").
+			UI.ShowOptions("guide")
+			local beforePickerClick = O.page and O.page.key
+			P.frame.LiteStamp:Click("LeftButton")
+			local afterPickerClick = O.page and O.page.key
+
+			-- Clicking Settings LiteStamp jumps Settings from Guide to Setup > General.
+			UI.ShowOptions("guide")
+			O.frame.LiteStamp:Click("LeftButton")
+			local afterOptionsClick = O.page and O.page.key
+
+			-- Clicking QuickSettings LiteBadge hides QuickSettings and opens Setup > General.
+			UI.ShowOptions("guide")
+			QS.Show()
+			PolestarQuickSettings.LiteBadge:Click("LeftButton")
+			local qsHiddenAfterClick = not QS.Shown()
+			local afterQSClick = O.page and O.page.key
+
+			-- Live switch back to Full Mode: all badges hide immediately.
+			QS.Show()
+			Polestar.SetLiteMode(false)
+			local backFullPicker = P.frame.LiteStamp:IsShown()
+			local backFullOptions = O.frame.LiteStamp:IsShown()
+			local backFullQS = PolestarQuickSettings.LiteBadge:IsShown()
+
+			emit({
+				fullPicker = fullPicker, fullOptions = fullOptions, fullQS = fullQS, fullTipTitle = fullTipTitle,
+				litePicker = litePicker, liteOptions = liteOptions, liteQS = liteQS, liteTipTitle = liteTipTitle,
+				railHidden = railHidden, railRestored = railRestored,
+				beforePickerClick = beforePickerClick, afterPickerClick = afterPickerClick,
+				afterOptionsClick = afterOptionsClick,
+				qsHiddenAfterClick = qsHiddenAfterClick, afterQSClick = afterQSClick,
+				backFullPicker = backFullPicker, backFullOptions = backFullOptions, backFullQS = backFullQS,
+				stampTex = P.frame.LiteStamp.Art:GetTexture(),
+			})`,
+	}).emitted;
+	assert.equal(out.fullPicker, false, 'Picker LiteStamp hidden in Full Mode');
+	assert.equal(out.fullOptions, false, 'Settings LiteStamp hidden in Full Mode');
+	assert.equal(out.fullQS, false, 'QuickSettings LiteBadge hidden in Full Mode');
+	assert.equal(out.fullTipTitle, 'Polestar', 'Minimap tooltip header is Polestar in Full Mode');
+	assert.equal(out.litePicker, true, 'Picker LiteStamp shown live in Lite Mode');
+	assert.equal(out.liteOptions, true, 'Settings LiteStamp shown live in Lite Mode');
+	assert.equal(out.liteQS, true, 'QuickSettings LiteBadge shown live in Lite Mode');
+	assert.equal(out.liteTipTitle, 'Polestar (Lite Mode)', 'Minimap tooltip header shows Lite Mode');
+	assert.equal(out.railHidden, false, 'Settings LiteStamp hides when sidebar folds to icon rail');
+	assert.equal(out.railRestored, true, 'Settings LiteStamp restores when sidebar expands');
+	assert.equal(out.beforePickerClick, 'guide');
+	assert.equal(out.afterPickerClick, 'language', 'Picker LiteStamp navigates to Setup > General');
+	assert.equal(out.afterOptionsClick, 'language', 'Settings LiteStamp navigates to Setup > General');
+	assert.equal(out.qsHiddenAfterClick, true, 'QuickSettings closes when LiteBadge is clicked');
+	assert.equal(out.afterQSClick, 'language', 'QuickSettings LiteBadge navigates to Setup > General');
+	assert.equal(out.backFullPicker, false, 'Picker LiteStamp hides live when returning to Full Mode');
+	assert.equal(out.backFullOptions, false, 'Settings LiteStamp hides live when returning to Full Mode');
+	assert.equal(out.backFullQS, false, 'QuickSettings LiteBadge hides live when returning to Full Mode');
+	assert.ok(String(out.stampTex).includes('lite-stamp'), 'LiteStamp uses lite-stamp texture');
+});
+
+test('Dungeons, Attunements and Dungeon Run tracking work end-to-end in Lite Mode', () => {
+	const [out] = run(`
+		Polestar.Dungeons.Register("meta", { built = 1 })
+		Polestar.Dungeons.Register("dungeon", {
+			["molten-core"] = {
+				key = "molten-core", name = "Molten Core", kind = "raid",
+				minLevel = 60, maxLevel = 60, players = 40, map = 409,
+				zone = 1428, zoneName = "Burning Steppes",
+				entrance = { map = 1428, x = 29.0, y = 37.5 },
+				quests = { A = 1, H = 1 }, bosses = 1, attune = { A = 1, H = 1 },
+			},
+		}, {
+			["molten-core"] = [[return {
+				quests = { { id = 7848, title = "Attunement to the Core", level = 60, minLevel = 55 } },
+				chain = {},
+				bosses = { { order = 1, name = "Lucifron", npc = 12118, level = 63, encounter = 663 } },
+				attunement = { { id = "mc", name = "Attunement to the Core", kind = "attunement", need = "each",
+					level = 55, goal = { 7848 }, steps = { { kind = "quest", id = 7848, title = "Attunement to the Core", level = 60 } } } },
+			}]],
+		})
+
+		Polestar.SetLiteMode(true)
+		local loaded = Polestar.Dungeons.Load()
+		local listCount = #Polestar.Dungeons.List()
+		local attuneCount = #Polestar.Dungeons.Attunements("molten-core")
+		local opened = Polestar.Dungeons.Open("molten-core")
+		local sectionAfterOpen = Polestar.UI.Picker.Section()
+
+		Polestar.UI.Attunements.Show()
+		local sectionAfterAttune = Polestar.UI.Picker.Section()
+		local attuneList = Polestar.UI.Attunements.List()
+
+		-- Simulate stepping into Molten Core in Lite Mode: Run tracking works
+		local origInInstance = Polestar.Compat.IsInInstance
+		local origInstMap = Polestar.Compat.GetInstanceMapID
+		Polestar.Compat.IsInInstance = function() return true, "raid" end
+		Polestar.Compat.GetInstanceMapID = function() return 409 end
+		Polestar.Dungeons.Run.Check()
+		local runKeyInLite = Polestar.Dungeons.Run.Key()
+
+		-- Turning dungeons.enabled off disables Run tracking even in Lite Mode
+		Polestar.Set("dungeons.enabled", false)
+		Polestar.Dungeons.Run.Check()
+		local runKeyWhenOff = Polestar.Dungeons.Run.Key()
+
+		Polestar.Compat.IsInInstance = origInInstance
+		Polestar.Compat.GetInstanceMapID = origInstMap
+
+		emit({
+			loaded = loaded,
+			listCount = listCount,
+			attuneCount = attuneCount,
+			opened = opened,
+			sectionAfterOpen = sectionAfterOpen,
+			sectionAfterAttune = sectionAfterAttune,
+			attuneListCount = attuneList and #attuneList or 0,
+			runKeyInLite = runKeyInLite,
+			runKeyWhenOff = runKeyWhenOff,
+		})
+	`);
+	assert.equal(out.loaded, true, 'Dungeons.Load() succeeds in Lite Mode');
+	assert.equal(out.listCount, 1, 'Dungeons.List() returns dungeons in Lite Mode');
+	assert.equal(out.attuneCount, 1, 'Dungeons.Attunements() returns attunements in Lite Mode');
+	assert.equal(out.opened, true, 'Dungeons.Open() succeeds in Lite Mode');
+	assert.equal(out.sectionAfterOpen, 'Dungeons', 'Dungeons.Open() switches hub to Dungeons in Lite Mode');
+	assert.equal(out.sectionAfterAttune, 'Attunements', 'Attunements.Show() switches hub to Attunements in Lite Mode');
+	assert.equal(out.attuneListCount, 1, 'Attunements UI lists attunements in Lite Mode');
+	assert.equal(out.runKeyInLite, 'molten-core', 'Dungeons.Run tracks active instance in Lite Mode');
+	assert.equal(out.runKeyWhenOff, undefined, 'Dungeons.Run clears when dungeons.enabled is turned off');
+});
+
+test('Dynamic Questing works in Lite Mode (suggestions and toast) while sell and repair vendor reminders stay off', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: [{ name: 'Polestar', files: ALL }],
+		script: `
+			local w = stub.world
+			w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+			w.moveTo(1429, 50.0, 50.0)
+			w.setLevel(10)
+			w.onQuest(9001, { { text = "Kobold Worker slain: 0/5", type = "monster", required = 5, fulfilled = 0 } }, "Kobold Camp Cleanup")
+			w.onQuest(9002, { { text = "Wolf Paw: 0/8", type = "item", required = 8, fulfilled = 0 } }, "Wolves Across the Border")
+			Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+			Polestar.Set("behavior.suggestFrom", "test")
+			Polestar.RegisterGuide({
+				id = "test/lite-here", pack = "test", title = "Leveling", category = "Leveling", minLevel = 1, maxLevel = 60,
+				steps = {
+					{ goals = { { t = "turnin", quest = 9002, title = "Wolves Across the Border", npc = 241, npcName = "Deputy Willem", map = 1429, x = 80.0, y = 50.0 } } },
+					{ goals = { { t = "kill", quest = 9001, target = "Kobold Worker", npc = 257, count = 5, map = 1429, x = 50.2, y = 50.0,
+						spots = { { x = 50.2, y = 50.0, r = 10, n = 1 } } } } },
+				},
+			})
+			Polestar.RegisterGuide({
+				id = "test/lite-cook", pack = "test", title = "Cooking", category = "Professions", minLevel = 1, maxLevel = 60,
+				steps = {
+					{ goals = { { t = "collect", item = 769, count = 4, target = "Chunk of Boar Meat", map = 1429, x = 50.1, y = 50.0,
+						spots = { { x = 50.1, y = 50.0, r = 10, n = 1 } } } } },
+				},
+			})
+			stub.login()
+
+			-- Stub nearby repair vendor, gathering node, and second tab item right beside the player
+			local vc, vx, vy = Polestar.Compat.MapToWorld(1429, 50.1, 50.0)
+			Polestar.Nav = Polestar.Nav or {}
+			Polestar.Nav.nearby = Polestar.Nav.nearby or {}
+			Polestar.Nav.nearby.PlacesOn = function(kind, c)
+				return { { npc = 1234, name = "Brother Danil", map = 1429, x = 50.1, y = 50.0, c = vc, wx = vx, wy = vy } }
+			end
+			Polestar.Gather = Polestar.Gather or {}
+			Polestar.Gather.KindsOn = function(c) return { 1618 } end
+			Polestar.Gather.Kind = function(k) return { id = k, name = "Peacebloom", line = 182 } end
+			Polestar.Gather.Nearest = function(c, px, py, r, ok)
+				if ok and not ok(1618, 1) then return nil end
+				return 1618, 5, 1429, 50.1, 50.0, nil, vx, vy, 1
+			end
+			Polestar.QoL = Polestar.QoL or {}
+			Polestar.QoL.Space = { Count = function() return 0, 16 end }
+			GetInventoryItemDurability = function(slot) if slot == 5 then return 10, 100 end end
+
+			Polestar.SetLiteMode(true)
+			Polestar.Set("behavior.whileHere", true)
+			Polestar.Set("behavior.whileHereVendors", true)
+			Polestar.Set("behavior.whileHereGather", true)
+			Polestar.Set("behavior.whileHereOtherTabs", true)
+			Polestar.Set("behavior.whileHereToast", true)
+			Polestar.Set("behavior.whileHerePopups", true)
+			Polestar.Set("ui.shown", false)
+
+			stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+			local E = Polestar.Engine
+			E.OpenTab("test/lite-cook", true)
+			E.OpenTab("test/lite-here", true)
+			for _ = 1, 4 do stub.advance(0.6) end
+
+			local liteList = E.GetWhileHereList()
+			local liteHasQuest, liteHasExtra = false, false
+			for _, v in ipairs(liteList) do
+				if v.quest == 9001 then liteHasQuest = true end
+				if v.here == "sell" or v.here == "repair" or v.here == "rune" or v.here == "gather" or v.here == "tab" then liteHasExtra = true end
+			end
+			local toastShownInLite = Polestar.UI.WhileHereToast.frame and Polestar.UI.WhileHereToast.frame:IsShown() or false
+			local liteState = E.WhileHereState()
+
+			-- Switching to Full Mode enables extra helpers; switching back to Lite Mode drops them while keeping quest lines
+			Polestar.SetLiteMode(false)
+			for _ = 1, 4 do stub.advance(0.6) end
+			local fullHasVendor, fullHasGather = false, false
+			for _, v in ipairs(E.GetWhileHereList()) do
+				if v.here == "sell" or v.here == "repair" or v.here == "rune" then fullHasVendor = true end
+				if v.here == "gather" then fullHasGather = true end
+			end
+
+			Polestar.SetLiteMode(true)
+			for _ = 1, 4 do stub.advance(0.6) end
+			local backLiteHasQuest, backLiteHasExtra = false, false
+			for _, v in ipairs(E.GetWhileHereList()) do
+				if v.quest == 9001 then backLiteHasQuest = true end
+				if v.here == "sell" or v.here == "repair" or v.here == "rune" or v.here == "gather" or v.here == "tab" then backLiteHasExtra = true end
+			end
+
+			-- Turning Dynamic Questing off in Lite Mode clears suggestions
+			Polestar.Set("behavior.whileHere", false)
+			stub.advance(0.6)
+			local offCount = #E.GetWhileHereList()
+
+			emit({
+				liteHasQuest = liteHasQuest,
+				liteHasExtra = liteHasExtra,
+				toastShownInLite = toastShownInLite,
+				fullHasVendor = fullHasVendor,
+				fullHasGather = fullHasGather,
+				backLiteHasQuest = backLiteHasQuest,
+				backLiteHasExtra = backLiteHasExtra,
+				offCount = offCount,
+				liteWhy = liteState.why or false,
+				liteCands = liteState.candidates or -1,
+			})
+		`,
+	}).emitted;
+	assert.equal(out.liteHasQuest, true, `Dynamic Questing quest suggestions appear in Lite Mode (cands=${out.liteCands}, why=${out.liteWhy})`);
+	assert.equal(out.liteHasExtra, false, 'sell/repair, gathering spots, and other-tab items stay off in Lite Mode');
+	assert.equal(out.toastShownInLite, true, 'While-you\'re-here toast shows in Lite Mode when guide window is hidden');
+	assert.equal(out.fullHasVendor, true, 'sell/repair vendor reminders still appear in Full Mode');
+	assert.equal(out.fullHasGather, true, 'gathering spots still appear in Full Mode');
+	assert.equal(out.backLiteHasQuest, true, 'quest suggestions survive switching back to Lite Mode');
+	assert.equal(out.backLiteHasExtra, false, 'extra helpers clear when switching back to Lite Mode');
+	assert.equal(out.offCount, 0, 'turning behavior.whileHere off clears suggestions in Lite Mode');
 });

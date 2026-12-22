@@ -90,7 +90,7 @@ fn num(v: &Value) -> f64 {
 }
 
 #[test]
-fn a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_round_keeps_nothing_more() {
+fn settings_session_action_timing() {
 	let time = run(false);
 	let scale = (num(&time["reference"]) / REF_BASELINE).max(1.0);
 	let report = format!("measured {time}; reference scale {scale:.3}");
@@ -105,7 +105,10 @@ fn a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_roun
 		}
 	}
 	println!("{report}");
+}
 
+#[test]
+fn settings_session_action_allocations_and_round_growth() {
 	let alloc = run(true);
 	let report = format!("allocated {alloc}");
 	for (action, _, kib) in BUDGETS {

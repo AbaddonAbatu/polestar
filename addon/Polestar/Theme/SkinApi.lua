@@ -96,13 +96,22 @@ LAYOUT_HOOKS.guideJourney, LAYOUT_HOOKS.guideHere = true, true
 -- repainted: cardLayout(frame, kind, width) runs after, kind "headsup". The `card` hook is the card's look and a
 -- skin's alone; this one is its structure, so a layout may set it too.
 HOOKS.cardLayout, LAYOUT_HOOKS.cardLayout = true, true
+-- Super compact's pills and the star's badge over its card (UI/GuideFramePill.lua, GF.PillDress): guidePill(frame,
+-- info) each time one is laid out, info on, lit, round, height, badge. info.edge = { r, g, b } colours the house rim
+-- (bright on the live goal, in place of the accent), info.wide = true makes it 2 px; answer true and the house rim
+-- goes (the skin drew its own edge). Its look, so the skin's alone.
+HOOKS.guidePill = true
+-- A thin progress bar a layout draws (Atlas's folded Journey line) handed over once painted: guideBar(owner, info),
+-- info kind ("journey"), track and fill (textures, the fill white and in the accent), icon (the line's glyph, in the
+-- accent, or nil), frac. A skin restyles them in place; the layout paints them again each time. The skin's alone.
+HOOKS.guideBar = true
 
 local CAPABILITIES = {}
 for _, c in ipairs({ "schemes", "skins", "tokens", "legibility", "fonts", "fontSizes", "textShadow", "icons", "media.band",
 	"media.bandStars", "media.medallion", "arrow.style", "mapIcons", "events", "preview", "preset", "lightSchemes", "guideParts",
 	-- Skin API 2
-	"variants", "resolve", "shadow", "artTint", "media.dart", "tokens.accent2", "tokens.glow", "tokens.pins",
-	"kit.glow", "kit.gameArt", "kit.crossfade", "kit.tintArt", "kit.gradient.horizontal", "kit.color",
+	"variants", "resolve", "shadow", "artTint", "media.dart", "media.arrow3d", "media.arrowParticle", "arrowFx", "tokens.accent2", "tokens.glow", "tokens.pins",
+	"kit.glow", "kit.gameArt", "kit.crossfade", "kit.tintArt", "kit.gradient.horizontal", "kit.color", "kit.pillFrame", "kit.progressBar",
 	"media.pins", "arrow.parts", "pin.parts", "skins.installed", "theme.functions", "layouts", "layouts.preset", "guideReach",
 	"guideParts.kind", "guideParts.journey" }) do CAPABILITIES[c] = true end
 for kind in pairs(PAINT_KINDS) do CAPABILITIES["surfaces." .. kind] = true end
@@ -224,6 +233,18 @@ end
 function Theme.SkinArrowStyle()
 	local s = SKINS[Theme.SkinId()]
 	return s and not s.builtin and field(s, "arrow") or nil
+end
+
+function Theme.SkinArrowFx()
+	local s = SKINS[Theme.SkinId()]
+	return s and not s.builtin and field(s, "arrowFx") or nil
+end
+
+function Theme.SkinHasArrow3d(id)
+	if type(id) ~= "string" then return false end
+	if not SKINS[id] and Theme.LoadSkinAddon then Theme.LoadSkinAddon(id) end
+	local s = SKINS[id]
+	return (s and s.media and s.media.arrow3d ~= nil) and true or false
 end
 
 function Theme.SkinMapIcons()
@@ -572,17 +593,32 @@ function Theme.LoadInstalledSkins()
 end
 
 -- The saved skin and scheme, and the player's pick, from an addon not loaded
--- yet: load it (it registers, and the choice shows).
-local function wantSaved()
-	local skin, scheme = get("ui.skin"), get("ui.scheme")
-	if type(skin) == "string" and not SKINS[skin] then Theme.LoadSkinAddon(skin) end
-	if type(scheme) == "string" and not SCHEME_INFO[scheme] and scheme ~= "ellesmere" then Theme.LoadSkinAddon(scheme) end
+-- yet: load it (it registers, and the choice shows). The arrow's own skin
+-- and scheme too (nav.arrowTheme, nav.arrowScheme; "" is the windows').
+local function wantSkin(skin)
+	if type(skin) ~= "string" or skin == "" then return end
+	local up = not Theme._testShowHidden and Theme.SKIN_UPGRADE and Theme.SKIN_UPGRADE[skin]
+	if up and not SKINS[up] then Theme.LoadSkinAddon(up) end
+	if not SKINS[skin] then Theme.LoadSkinAddon(skin) end
 end
+local function wantScheme(scheme)
+	if type(scheme) == "string" and scheme ~= "" and not SCHEME_INFO[scheme] and scheme ~= "ellesmere" then Theme.LoadSkinAddon(scheme) end
+end
+local function wantSaved()
+	if ns.IsLoggedIn and not ns.IsLoggedIn() then return end
+	wantSkin(get("ui.skin"))
+	wantScheme(get("ui.scheme"))
+	wantSkin(get("nav.arrowTheme"))
+	wantScheme(get("nav.arrowScheme"))
+	local arrowStyle = get("nav.arrowStyle")
+	if type(arrowStyle) == "string" and arrowStyle:sub(1, 5) == "skin:" then wantSkin(arrowStyle:sub(6)) end
+end
+I.ensureSaved = wantSaved
 if ns.OnLogin then ns.OnLogin(wantSaved) end
 if ns.On then
 	ns.On("SETTING_CHANGED", function(path)
-		if path == "ui.skin" or path == "ui.scheme" or path == "ui" or path == "" then
-			if not (ns.IsLoggedIn and not ns.IsLoggedIn()) then wantSaved() end
+		if path == "ui.skin" or path == "ui.scheme" or path == "nav.arrowTheme" or path == "nav.arrowScheme" or path == "nav.arrowStyle" or path == "ui" or path == "nav" or path == "" then
+			wantSaved()
 		end
 	end)
 end
@@ -663,8 +699,10 @@ end
 -- The checks call it when the saved layout registers (its addon loaded late).
 I.layoutRegistered = function(id)
 	if get("ui.layout") == id and not (ns.IsLoggedIn and not ns.IsLoggedIn()) then
-		local changed, refreshed = switchLayout()
-		if changed and not refreshed then Theme.Refresh() end
+		I.batch(function()
+			local changed = switchLayout()
+			if changed and I.markRefresh then I.markRefresh() end
+		end)
 	end
 end
 
@@ -672,8 +710,10 @@ end
 local function wantLayout()
 	local id = get("ui.layout")
 	if type(id) == "string" and not LAYOUTS[id] then Theme.LoadLayoutAddon(id) end
-	local changed, refreshed = switchLayout()
-	if changed and not refreshed then Theme.Refresh() end
+	I.batch(function()
+		local changed = switchLayout()
+		if changed and I.markRefresh then I.markRefresh() end
+	end)
 end
 if ns.OnLogin then ns.OnLogin(wantLayout) end
 if ns.On then
@@ -688,10 +728,18 @@ end
 -- it is installed and not loaded. -> ok, why
 function Theme.SetLayout(id)
 	if id ~= nil and id ~= false then
+		if LAYOUT_FAILED[id] then return false, LAYOUT_FAILED[id] end
 		local ok, why = Theme.LoadLayoutAddon(id)
 		if not ok then return false, why end
+		if LAYOUT_FAILED[id] then return false, LAYOUT_FAILED[id] end
 	end
-	ns.Set("ui.layout", id or nil)
+	local ok, err = I.batch(function()
+		ns.Set("ui.layout", id or nil)
+	end)
+	if not ok then error(err, 0) end
+	if id ~= nil and id ~= false and LAYOUT_FAILED[id] then
+		return false, LAYOUT_FAILED[id]
+	end
 	return true
 end
 

@@ -892,7 +892,7 @@ fn search_folding_quests_and_dungeons_limits_a_missing_codex_pack_lookup_switche
 	assert_eq!(fold, " amber vales path finder");
 	assert_eq!(quest["res"], json!([{ "kind": "quest", "id": 7001, "title": "Trouble in the Vale", "subtitle": "Level 18 \u{b7} Amber Vale" }]));
 	let crypt_rows: Vec<Value> = arr(&crypt["res"]).iter().map(|r| Value::Array(vec![r["kind"].clone(), r["title"].clone(), r["subtitle"].clone()])).collect();
-	assert_eq!(crypt_rows, vec![json!(["item", "Crypt Blade", "Drop \u{b7} Ashen Crypt"]), json!(["instance", "Ashen Crypt", "Dungeon \u{b7} 18-26"])]);
+	assert_eq!(crypt_rows, vec![json!(["item", "Crypt Blade", "Drop \u{b7} Ashen Crypt"]), json!(["instance", "Ashen Crypt", "Dungeon \u{b7} 20-26"])]);
 	assert_eq!(arr(&limited["res"]).len(), 2);
 	assert_eq!(status, json!([true]));
 	let [st0, res, st1] = first::<3>(run_with(
@@ -1756,4 +1756,52 @@ fn the_best_source_never_falls_back_to_another_faction_s_race_s_or_class_s_quest
 		emit({ none = B({ horde, race }) == nil, later = B({ horde, later }) == later })"#)
 	.remove(0);
 	assert_eq!(out, json!({ "none": true, "later": true }));
+}
+
+// #4204: TradeSkillReagent and CraftReagent buttons gate HandleModifiedItemClick behind IsModifiedClick(),
+// which returns false for Alt+Left-Click; Hooks installs fallback OnClick hooks on those buttons (both if
+// loaded before login or lazily on ADDON_LOADED) without double-firing when HandleModifiedItemClick runs.
+#[test]
+fn alt_click_works_on_tradeskill_and_craft_reagents_4204() {
+	let [late_tab, craft_show, deduped_count] = first::<3>(run(r#"
+		local shows = {}
+		Polestar.On("SHOW_LOOKUP", function(q, kind, id) shows[#shows + 1] = id end)
+		local function link(id) return "|cffffffff|Hitem:" .. id .. "::::::::20:::::|h[x]|h|r" end
+		local function tabs() local t, ids = Polestar.Engine.GetTabs(), {}; for i, x in ipairs(t) do ids[i] = x.guideId end; return ids end
+
+		TradeSkillFrame = { selectedSkill = 1 }
+		function GetTradeSkillReagentItemLink(skill, id) return skill == 1 and id == 2 and link(8004) or nil end
+		local r2 = CreateFrame("Button", "TradeSkillReagent2", UIParent)
+		r2:SetID(2)
+		r2:SetScript("OnClick", function(self)
+			if IsModifiedClick() then HandleModifiedItemClick(GetTradeSkillReagentItemLink(TradeSkillFrame.selectedSkill, self:GetID())) end
+		end)
+		function GetCraftSelectionIndex() return 1 end
+		function GetCraftReagentItemLink(sel, id) return sel == 1 and id == 1 and link(8015) or nil end
+		local c1 = CreateFrame("Button", "CraftReagent1", UIParent)
+		c1:SetID(1)
+		c1:SetScript("OnClick", function(self)
+			-- Simulate a custom button that always calls HandleModifiedItemClick itself.
+			HandleModifiedItemClick(GetCraftReagentItemLink(GetCraftSelectionIndex(), self:GetID()))
+		end)
+
+		stub.fire("ADDON_LOADED", "Blizzard_TradeSkillUI")
+		stub.fire("ADDON_LOADED", "Blizzard_CraftUI")
+
+		stub.keys.alt = true
+		local origIsModified = _G.IsModifiedClick
+		_G.IsModifiedClick = function() return false end
+		stub.mouseClick(r2, {}, "LeftButton")
+		emit(tabs())
+		stub.mouseClick(c1, {}, "LeftButton")
+		emit(shows)
+		-- Second click when HandleModifiedItemClick already handled c1 must only record one additional event, not two.
+		stub.mouseClick(c1, {}, "LeftButton")
+		emit(#shows)
+		_G.IsModifiedClick = origIsModified
+		stub.keys.alt = false
+	"#));
+	assert_eq!(late_tab, json!(["lookup/item/8004"]), "Alt+Click on TradeSkill reagent opens item guide");
+	assert_eq!(craft_show, json!([8015]), "Alt+Click on Craft reagent fires SHOW_LOOKUP once");
+	assert_eq!(deduped_count, json!(2), "second Craft reagent click does not double-fire");
 }

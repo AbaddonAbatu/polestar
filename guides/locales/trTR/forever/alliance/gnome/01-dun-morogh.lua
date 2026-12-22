@@ -226,6 +226,9 @@ return {
 	-- {area:131} Kharanos
 	-- plural, as words: Crag Boars = {npc:1125} Crag Boar · Young Black Bears = {npc:1128} Young Black Bear
 	["Crag Boars and Young Black Bears roam the fields from Rumbleshot's camp north-east to {area:131} and the depot: kill them on the walk back."] = "Crag Boars ve Young Black Bears, Rumbleshot'ın kampından kuzeydoğuya, {area:131}'a ve depoya kadar uzanan tarlalarda dolaşır: dönüş yolunda öldür.",
+	-- {item:2886} Crag Boar Rib · {area:131} Kharanos
+	-- plural, as words: Crag Boars = {npc:1125} Crag Boar · Large Crag Boars = {npc:1126} Large Crag Boar
+	["{item:2886}: Crag Boars and Large Crag Boars north-west of {area:131}"] = "",
 
 	-- Step 38: Mountaineer Dolf
 	-- {npc:12427} Mountaineer Dolf · {area:131} Kharanos · {spell:613} Lesser Heal · {spell:1243} Power Word: Fortitude
@@ -307,6 +310,7 @@ return {
 	["{area:135} is the troll cave in the hills south-west of {area:137}. Kill Headhunters at its mouth, then walk through the cave to its far end: Fully explore {area:135} ticks only in there, not on the hill above it.\nCareful: the Frostmane Hideskinners inside the Hold are level 9-10 and stand in pairs: pull them one at a time back to the mouth."] = "{area:135}, {area:137} köyünün güneybatısındaki tepelerde bulunan trol mağarasıdır. Ağzında Headhunters öldür, sonra mağaranın içinden en uç noktasına kadar yürü: Fully explore {area:135} hedefi yalnızca orada tamamlanır, üstündeki tepede değil.\nDikkat: mağaradaki Frostmane Hideskinners 9-10. seviyededir ve ikişer durur: onları teker teker mağara ağzına doğru çek.",
 	-- {npc:1123} Frostmane Headhunter
 	["{npc:1123}, below ground"] = "{npc:1123}, yer altında",
+	["walk to the back of the cave"] = "mağaranın arka tarafına yürü",
 
 	-- Step 52: Tundra MacGrann
 	-- {npc:1266} Tundra MacGrann · {area:801} Chill Breeze Valley · {area:131} Kharanos · {npc:1271} Old Icebeard
@@ -445,9 +449,9 @@ return {
 	-- {item:3173} Bear Meat
 	-- plural, as words: Elder Black Bears = {npc:1186} Elder Black Bear
 	["{item:3173}: Elder Black Bears"] = "{item:3173}: Elder Black Bears",
-	-- {item:3174} Spider Ichor
+	-- {item:3174} Spider Ichor · {area:144} Thelsamar
 	-- plural, as words: Forest Lurkers = {npc:1195} Forest Lurker
-	["{item:3174}: Forest Lurkers"] = "{item:3174}: Forest Lurkers",
+	["{item:3174}: Forest Lurkers west of {area:144}"] = "",
 	-- {npc:5413} Furen Longbeard · {zone:1453} Stormwind
 	["{npc:5413} in {zone:1453} takes it"] = "{zone:1453}'deki {npc:5413} teslim alır",
 
@@ -657,4 +661,5 @@ return {
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Upstairs"] = "Üst kat",
+	-- ["{item:3174}: Forest Lurkers"] = "{item:3174}: Forest Lurkers",
 }

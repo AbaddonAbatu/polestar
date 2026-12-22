@@ -807,7 +807,7 @@ test('a While you\'re here row targets its NPC or mob, then points the arrow the
 	assert.equal(out.first?.name, 'Demar Brant');
 	assert.equal(out.first.kind, 'npc');
 	assert.match(out.first.macro, /\/targetexact Demar Brant(?:\n|$)/);
-	assert.match(out.first.macro, /\n\/tm \[@target,exists,nodead,nocombat\]\[@target,noharm,nodead\] !1$/, 'a star on the NPC');
+	assert.match(out.first.macro, /\n\/tm \[@target,exists,nodead,nocombat\]\[exists,noharm,nodead\] !1$/, 'a star on the NPC');
 	assert.deepEqual(out.calls[0], ['aim', 1]);
 	assert.equal(out.calls.length, 2);
 	assert.deepEqual(out.calls[1], ['dismiss', 1]);
@@ -836,4 +836,27 @@ test('a While you\'re here row refreshes its secure target when the panel keeps 
 	assert.match(out.before, /\/targetexact Wolf(?:\n|$)/);
 	assert.match(out.after, /\/targetexact Boar(?:\n|$)/);
 	assert.equal(out.sameHeight, true);
+});
+
+test('PostClick ignores secret UnitExists("target") values cleanly', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		settle()
+		local b = assert(targetFor(rowFor("Kobold Vermin")), "missing mob overlay")
+		local SECRET, asked, notified = {}, false, 0
+		local origIsSecret, origExists = Polestar.Compat.IsSecret, UnitExists
+		Polestar.Compat.IsSecret = function(v)
+			if rawequal(v, SECRET) then asked = true return true end
+			return origIsSecret and origIsSecret(v) or false
+		end
+		UnitExists = function(u) return u == "target" and SECRET or (origExists and origExists(u)) end
+		UIErrorsFrame = UIErrorsFrame or {}
+		local origAdd = UIErrorsFrame.AddMessage
+		UIErrorsFrame.AddMessage = function() notified = notified + 1 end
+		local ok, err = pcall(postClick, b, "LeftButton", false)
+		UIErrorsFrame.AddMessage = origAdd
+		UnitExists = origExists
+		Polestar.Compat.IsSecret = origIsSecret
+		emit({ ok = ok, err = err or false, asked = asked, notified = notified })`);
+	assert.deepEqual(out, { ok: true, err: false, asked: true, notified: 0 });
 });

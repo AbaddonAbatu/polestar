@@ -121,7 +121,26 @@ frame:SetScript("OnEvent", function(_, event, ...) ns.Dispatch(event, ...) end)
 ---------------------------------------------------------------------------
 
 function ns.InGroup()
-	return (IsInGroup and IsInGroup()) and true or false
+	return (IsInGroup and ns.Readable(IsInGroup())) and true or false
+end
+
+function ns.InInstance()
+	return (IsInInstance and ns.Readable(IsInInstance())) and true or false
+end
+
+function ns.OnTaxi()
+	return (UnitOnTaxi and ns.Readable(UnitOnTaxi("player"))) and true or false
+end
+
+function ns.IsDeadOrGhost()
+	if UnitIsDeadOrGhost and ns.Readable(UnitIsDeadOrGhost("player")) then return true end
+	if UnitIsDead and ns.Readable(UnitIsDead("player")) then return true end
+	return (UnitIsGhost and ns.Readable(UnitIsGhost("player"))) and true or false
+end
+
+function ns.InCombat()
+	if InCombatLockdown and InCombatLockdown() then return true end
+	return (UnitAffectingCombat and ns.Readable(UnitAffectingCombat("player"))) and true or false
 end
 
 function ns.InviteUnit(name)

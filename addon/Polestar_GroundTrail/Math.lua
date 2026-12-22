@@ -8,23 +8,43 @@ NS.Trail = Trail
 local floor, sqrt, sin, abs, pi = math.floor, math.sqrt, math.sin, math.abs, math.pi
 
 -- Legs that jump instead of travel: nothing to sparkle along.
-Trail.JUMP = { hearth = true, teleport = true, portal = true }
+Trail.JUMP = { hearth = true, teleport = true, portal = true, lift = true }
 
 local function newPath(c, kind, current)
 	return { c = c, kind = kind, current = current, xs = {}, ys = {}, cum = {}, n = 0, total = 0 }
 end
 
-local function add(path, x, y)
+local function add(path, x, y, z, drop, oc)
 	local n = path.n
 	if n > 0 then
 		local dx, dy = x - path.xs[n], y - path.ys[n]
 		local d = sqrt(dx * dx + dy * dy)
-		if d < 0.01 then return end
+		if d < 0.01 and not drop then return end
 		path.total = path.total + d
 	end
 	n = n + 1
 	path.n = n
 	path.xs[n], path.ys[n], path.cum[n] = x, y, path.total
+	if oc ~= nil then
+		if not path.origCum then path.origCum = {} end
+		path.origCum[n] = oc
+	end
+	if z ~= nil then
+		if not path.zs then path.zs = {} end
+		path.zs[n] = z
+	end
+	if drop and n >= 2 then
+		if not path.dropAt then path.dropAt = {} end
+		path.dropAt[n] = true
+		if not path.drops then path.drops = {} end
+		local zs = path.zs
+		path.drops[#path.drops + 1] = {
+			lipAt = path.cum[n - 1],
+			landAt = path.cum[n],
+			lipZ = zs and type(zs[n - 1]) == "number" and zs[n - 1] or nil,
+			landZ = zs and type(zs[n]) == "number" and zs[n] or nil,
+		}
+	end
 end
 
 -- Paths in travel order, one per leg and continent (a leg is split where it
@@ -43,19 +63,23 @@ function Trail.BuildPaths(geometry, wholeRoute)
 		local leg = legs[i]
 		local isCurrent = type(leg) == "table" and (leg.current or (not anyCurrent and i == 1)) or false
 		if type(leg) == "table" and type(leg.pts) == "table" and not Trail.JUMP[leg.kind]
-			and (wholeRoute or isCurrent) then
+			and not leg.preview and (wholeRoute or isCurrent) then
 			local path
 			for _, p in ipairs(leg.pts) do
-				local c, x, y
-				if type(p) == "table" then c, x, y = p[1], p[2], p[3] end
+				local c, x, y, z, drop
+				if type(p) == "table" then c, x, y, z, drop = p[1], p[2], p[3], p[4], p[5] end
 				if c ~= nil and type(x) == "number" and type(y) == "number"
 					and x == x and y == y and math.abs(x) < math.huge and math.abs(y) < math.huge then
 					if not path or path.c ~= c then
 						if path and path.n >= 2 then out[#out + 1] = path end
 						path = newPath(c, leg.kind, isCurrent)
 						path.unrouted = leg.unrouted == true or nil
+						if leg.walkLive then
+							path.walkLive, path.walkGen, path.walkAlongOffset = true, leg.walkGen, leg.walkAlongOffset or 0
+						end
 					end
-					add(path, x, y)
+					local vz = (type(z) == "number" and z == z and abs(z) < math.huge) and z or nil
+					add(path, x, y, vz, drop == true or nil)
 				end
 			end
 			if path and path.n >= 2 then out[#out + 1] = path end
@@ -95,11 +119,39 @@ function Trail.BakedHeight(path, along)
 	if not path or not path.strip or type(along) ~= "number" or along ~= along
 		or along < 0 or along > path.coverage then return nil end
 	local u = along / path.stripYd
-	local i = math.min(floor(u) + 1, path.m - 1)
-	local a, b = path.strip[i], path.strip[i + 1]
+	local m = path.m
+	local i = math.min(floor(u) + 1, m - 1)
+	local s = path.strip
+	local a, b = s[i], s[i + 1]
 	if type(a) ~= "number" or type(b) ~= "number" or a ~= a or b ~= b
 		or abs(a) == math.huge or abs(b) == math.huge then return nil end
-	return a + (b - a) * (u - (i - 1))
+	local t = u - (i - 1)
+	-- Gentle Catmull-Rom smoothing across continuous slopes so hill crests and valleys bend
+	-- smoothly instead of kinking every 2 yd, falling back to linear on steep stairs or drops.
+	if t > 0 and t < 1 and i > 1 and i + 2 <= m then
+		local p0, p3 = s[i - 1], s[i + 2]
+		if type(p0) == "number" and type(p3) == "number"
+			and p0 == p0 and p3 == p3 and abs(p0) < math.huge and abs(p3) < math.huge then
+			local d0, d1, d2 = a - p0, b - a, p3 - b
+			if abs(d0) <= 1.6 and abs(d1) <= 1.6 and abs(d2) <= 1.6 then
+				local t2 = t * t
+				local t3 = t2 * t
+				-- Monotone Catmull-Rom (Fritsch-Carlson): exact on linear ramps, C1-smooth on hills/valleys, zero overshoot.
+				local m0 = (d0 * d1 > 0) and ((d0 + d1) * 0.5) or 0
+				local m1 = (d1 * d2 > 0) and ((d1 + d2) * 0.5) or 0
+				local lim0 = 2 * math.min(abs(d0), abs(d1))
+				if abs(m0) > lim0 then m0 = m0 > 0 and lim0 or -lim0 end
+				local lim1 = 2 * math.min(abs(d1), abs(d2))
+				if abs(m1) > lim1 then m1 = m1 > 0 and lim1 or -lim1 end
+				local h00 = 2 * t3 - 3 * t2 + 1
+				local h10 = t3 - 2 * t2 + t
+				local h01 = -2 * t3 + 3 * t2
+				local h11 = t3 - t2
+				return h00 * a + h10 * m0 + h01 * b + h11 * m1
+			end
+		end
+	end
+	return a + (b - a) * t
 end
 
 -- How far along the path (yards) the point nearest (x, y) is, and how far
@@ -152,9 +204,9 @@ function Trail.NearestLocal(path, x, y, hint, reach)
 	if not path or path.n < 2 or type(hint) ~= "number" then return nil end
 	local cum, xs, ys, n = path.cum, path.xs, path.ys, path.n
 	local loA = hint - reach
-	if loA < 0 then loA = 0 end
+	if loA < 0 then loA = 0 elseif loA > path.total then loA = path.total end
 	local hiA = hint + reach
-	if hiA > path.total then hiA = path.total end
+	if hiA < 0 then hiA = 0 elseif hiA > path.total then hiA = path.total end
 	local i1 = segmentAt(cum, n, loA)
 	local i2 = segmentAt(cum, n, hiA)
 	if i2 >= n then i2 = n - 1 end
@@ -206,30 +258,72 @@ end
 Trail.PIVOT = 1.8 -- yards above the feet the camera turns about (default human/standing)
 Trail.CAMERA_FLOOR = 0.3 -- yards above the feet the camera stays when the view is turned up
 Trail.pivotInPlace = false -- the game's Smart Pivot setting, as the painter last read it
+Trail.shoulderOffset = 0 -- ActionCam test_cameraOverShoulder horizontal offset (0 when off)
+Trail.boomFloor = nil -- optional ground height behind the player relative to feet (nil: level)
 
+-- Playable race camera pivot heights (yards above feet), verified against Forever's model tables.
 local RACE_PIVOT = {
 	Gnome = 1.25, Goblin = 1.25, Vulpera = 1.25, Mechagnome = 1.25,
-	Dwarf = 1.55, DarkIronDwarf = 1.55, Scourge = 1.65, BloodElf = 1.7,
-	Tauren = 2.35, HighmountainTauren = 2.35, Draenei = 2.1, LightforgedDraenei = 2.1,
-	NightElf = 2.0, Troll = 2.0, ZandalariTroll = 2.05, Worgen = 2.0, KulTiran = 2.05,
+	Dwarf = 1.55, DarkIronDwarf = 1.55, EarthenDwarf = 1.55,
+	Scourge = 1.65, BloodElf = 1.7, VoidElf = 1.7, Skyborne = 1.72,
+	Orc = 1.85, MagharOrc = 1.85,
+	NightElf = 2.0, Troll = 2.0, ZandalariTroll = 2.05, Worgen = 2.0,
+	KulTiran = 2.05, Pandaren = 2.02, Nightborne = 2.05,
+	Draenei = 2.1, LightforgedDraenei = 2.1,
+	Tauren = 2.35, HighmountainTauren = 2.35,
 }
 
--- Camera pivot height above the character's feet, adjusted for race, swimming and
--- mounts. Returns Trail.PIVOT when the client does not expose race/mount state.
+-- Female model height adjustments for races with notable male/female camera pivot differences.
+local RACE_PIVOT_FEMALE = {
+	Human = 1.72, Orc = 1.75, MagharOrc = 1.75, Dwarf = 1.48, DarkIronDwarf = 1.48,
+	NightElf = 1.92, Tauren = 2.05, HighmountainTauren = 2.05, Draenei = 1.95,
+	LightforgedDraenei = 1.95, Skyborne = 1.66, BloodElf = 1.66, VoidElf = 1.66,
+	Pandaren = 1.90, KulTiran = 1.92,
+}
+
+-- Shapeshift form camera pivot heights from SpellShapeshiftForm / CreatureModelData.
+local FORM_PIVOT = {
+	[1] = 1.20,  -- Cat Form
+	[2] = 2.15,  -- Tree Form
+	[3] = 1.15,  -- Travel Form
+	[4] = 1.10,  -- Aquatic Form
+	[5] = 1.55,  -- Bear Form
+	[8] = 1.55,  -- Dire Bear Form
+	[16] = 1.35, -- Ghost Wolf
+	[22] = 2.30, -- Metamorphosis
+	[31] = 2.25, -- Moonkin Form
+}
+
+-- Camera pivot height above the character's feet, adjusted for race, sex, shapeshift
+-- forms, swimming and mounts. Returns Trail.PIVOT when the client does not expose state.
 function Trail.PivotHeight()
 	local h = Trail.PIVOT
 	if UnitRace then
 		local ok, _, file = pcall(UnitRace, "player")
-		if ok and type(file) == "string" and RACE_PIVOT[file] then h = RACE_PIVOT[file] end
+		if ok and type(file) == "string" then
+			if RACE_PIVOT[file] then h = RACE_PIVOT[file] end
+			if UnitSex and RACE_PIVOT_FEMALE[file] then
+				local sok, sex = pcall(UnitSex, "player")
+				if sok and sex == 3 then h = RACE_PIVOT_FEMALE[file] end
+			end
+		end
 	end
 	if IsSwimming then
 		local ok, swimming = pcall(IsSwimming)
 		if ok and swimming then return 1.1 end
 	end
+	local mounted = false
 	if IsMounted then
-		local ok, mounted = pcall(IsMounted)
-		if ok and mounted then h = h + 0.85 end
+		local ok, m = pcall(IsMounted)
+		if ok and m then mounted = true end
 	end
+	if not mounted and GetShapeshiftFormID then
+		local ok, form = pcall(GetShapeshiftFormID)
+		if ok and type(form) == "number" and FORM_PIVOT[form] then
+			return FORM_PIVOT[form]
+		end
+	end
+	if mounted then h = h + 0.85 end
 	return h
 end
 
@@ -252,22 +346,34 @@ function Trail.Camera(yaw, pitch, zoom, focal, width, height, pivot, out)
 	local cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
 	zoom = zoom and zoom > 0 and zoom or 0
 	local fx, fy, fz = cp * cy, cp * sy, -sp
+	local rx, ry = sy, -cy
 	pivot = pivot or Trail.PIVOT
 	local x, y, z = -zoom * fx, -zoom * fy, pivot - zoom * fz
 	-- Turned up, the boom behind the character would end under the ground, and
-	-- the game keeps the camera above it (level ground taken; the ground is
-	-- never looked at from underneath). With Smart Pivot the camera rests
-	-- where its boom met the ground and turns up there; without, it is drawn in
-	-- along the boom, still looking over the character.
-	local drop = pivot - Trail.CAMERA_FLOOR
-	if fz > 0 and zoom * fz > drop then
+	-- the game keeps the camera above it (level ground, or rising ground behind
+	-- the character when known; the ground is never looked at from underneath).
+	-- With Smart Pivot the camera rests where its boom met the ground and turns
+	-- up there; without, it is drawn in along the boom, still looking over the character.
+	local floorZ = Trail.CAMERA_FLOOR
+	if Trail.boomFloor and Trail.boomFloor > 0 then
+		local bf = Trail.boomFloor + Trail.CAMERA_FLOOR
+		if bf < pivot - 0.15 then floorZ = bf end
+	end
+	local drop = pivot - floorZ
+	if drop > 0 and fz > 0 and zoom * fz > drop then
 		local back = Trail.pivotInPlace and sqrt(zoom * zoom - drop * drop) or drop / fz * cp
-		x, y, z = -back * cy, -back * sy, Trail.CAMERA_FLOOR
+		x, y, z = -back * cy, -back * sy, floorZ
+	end
+	-- ActionCam over-the-shoulder horizontal camera shift (test_cameraOverShoulder).
+	local shoulder = Trail.shoulderOffset
+	if shoulder and shoulder ~= 0 and zoom > 0 then
+		local sc = zoom < 4 and (zoom / 4) or 1
+		x, y = x + rx * shoulder * sc, y + ry * shoulder * sc
 	end
 	out = out or {}
 	out.x, out.y, out.z = x, y, z
 	out.fx, out.fy, out.fz = fx, fy, fz
-	out.rx, out.ry, out.rz = sy, -cy, 0
+	out.rx, out.ry, out.rz = rx, ry, 0
 	out.ux, out.uy, out.uz = sp * cy, sp * sy, cp
 	out.focal, out.w, out.h = focal, width, height
 	return out
@@ -282,6 +388,129 @@ function Trail.Project(cam, x, y, z)
 	local right = vx * cam.rx + vy * cam.ry
 	local up = vx * cam.ux + vy * cam.uy + vz * cam.uz
 	return cam.w / 2 + right / depth * cam.focal, cam.h / 2 + up / depth * cam.focal, depth
+end
+
+-- Smooth position and centered-difference unit normal at `along` yards into `path`
+-- (zero allocations): avoids sudden normal snaps at polyline vertices on curved ribbons.
+function Trail.SmoothPointAt(path, along, span)
+	local wx, wy, nx, ny = Trail.PointAt(path, along)
+	local step = span or 1.5
+	local lo = along - step
+	if lo < 0 then lo = 0 end
+	local hi = along + step
+	if hi > path.total then hi = path.total end
+	if hi - lo > 0.05 then
+		local ax, ay = Trail.PointAt(path, lo)
+		local bx, by = Trail.PointAt(path, hi)
+		local dx, dy = bx - ax, by - ay
+		local len = sqrt(dx * dx + dy * dy)
+		if len > 1e-4 then
+			nx, ny = -dy / len, dx / len
+		end
+	end
+	return wx, wy, nx, ny
+end
+
+-- Projects a 3D ground ribbon quad (near-left, near-right, far-left, far-right relative to the player)
+-- into screen pixels, clipping cleanly against the near plane so segments glide smoothly past the
+-- bottom of the viewport without popping. Returns ULx, ULy, LLx, LLy, URx, URy, LRx, LRy, midDepth, vNear
+-- (vNear in 0..1: 0 when unclipped, >0 when near edge was clipped) or nil when culled/degenerate.
+local RIBBON_NEAR = 0.65
+function Trail.ProjectQuad(cam, nlx, nly, nlz, nrx, nry, nrz, flx, fly, flz, frx, fry, frz)
+	local cx, cy, cz = cam.x, cam.y, cam.z
+	local fx, fy, fz = cam.fx, cam.fy, cam.fz
+	local rx, ry = cam.rx, cam.ry
+	local ux, uy, uz = cam.ux, cam.uy, cam.uz
+	local focal, hw, hh = cam.focal, cam.w * 0.5, cam.h * 0.5
+
+	local vnlx, vnly, vnlz = nlx - cx, nly - cy, nlz - cz
+	local vnrx, vnry, vnrz = nrx - cx, nry - cy, nrz - cz
+	local vflx, vfly, vflz = flx - cx, fly - cy, flz - cz
+	local vfrx, vfry, vfrz = frx - cx, fry - cy, frz - cz
+
+	local dNL = vnlx * fx + vnly * fy + vnlz * fz
+	local dNR = vnrx * fx + vnry * fy + vnrz * fz
+	local dFL = vflx * fx + vfly * fy + vflz * fz
+	local dFR = vfrx * fx + vfry * fy + vfrz * fz
+
+	if dFL < RIBBON_NEAR or dFR < RIBBON_NEAR then return nil end
+
+	local vNear = 0
+	if dNL < RIBBON_NEAR or dNR < RIBBON_NEAR then
+		local tL = dNL < RIBBON_NEAR and (RIBBON_NEAR - dNL) / (dFL - dNL) or 0
+		local tR = dNR < RIBBON_NEAR and (RIBBON_NEAR - dNR) / (dFR - dNR) or 0
+		local t = tL > tR and tL or tR
+		if t >= 0.96 then return nil end
+		vnlx = vnlx + (vflx - vnlx) * t
+		vnly = vnly + (vfly - vnly) * t
+		vnlz = vnlz + (vflz - vnlz) * t
+		vnrx = vnrx + (vfrx - vnrx) * t
+		vnry = vnry + (vfry - vnry) * t
+		vnrz = vnrz + (vfrz - vnrz) * t
+		dNL = dNL + (dFL - dNL) * t
+		dNR = dNR + (dFR - dNR) * t
+		vNear = t
+	end
+
+	local invNL, invNR, invFL, invFR = focal / dNL, focal / dNR, focal / dFL, focal / dFR
+	local llx = hw + (vnlx * rx + vnly * ry) * invNL
+	local lly = hh + (vnlx * ux + vnly * uy + vnlz * uz) * invNL
+	local lrx = hw + (vnrx * rx + vnry * ry) * invNR
+	local lry = hh + (vnrx * ux + vnry * uy + vnrz * uz) * invNR
+	local ulx = hw + (vflx * rx + vfly * ry) * invFL
+	local uly = hh + (vflx * ux + vfly * uy + vflz * uz) * invFL
+	local urx = hw + (vfrx * rx + vfry * ry) * invFR
+	local ury = hh + (vfrx * ux + vfry * uy + vfrz * uz) * invFR
+
+	-- Reject quads completely outside the viewport with a small margin for clean edge clipping.
+	local w, h = cam.w, cam.h
+	if (ulx < -64 and urx < -64 and llx < -64 and lrx < -64)
+		or (ulx > w + 64 and urx > w + 64 and llx > w + 64 and lrx > w + 64)
+		or (uly < -64 and ury < -64 and lly < -64 and lry < -64)
+		or (uly > h + 64 and ury > h + 64 and lly > h + 64 and lry > h + 64) then
+		return nil
+	end
+
+	-- Reject bow-tie / degenerate quads: both triangles (UL,UR,LL) and (UR,LR,LL) must share winding.
+	local c1 = (urx - ulx) * (lly - uly) - (ury - uly) * (llx - ulx)
+	local c2 = (lrx - urx) * (lly - ury) - (lry - ury) * (llx - urx)
+	if abs(c1) < 0.25 or abs(c2) < 0.25 or (c1 > 0) ~= (c2 > 0) then return nil end
+
+	-- Ensure clockwise winding (c < 0 in y-up) so GPU back-face culling can never drop a quad.
+	if c1 > 0 then
+		ulx, urx = urx, ulx
+		uly, ury = ury, uly
+		llx, lrx = lrx, llx
+		lly, lry = lry, lly
+	end
+
+	return ulx, uly, llx, lly, urx, ury, lrx, lry, (dNL + dNR + dFL + dFR) * 0.25, vNear
+end
+
+-- Projects a single 3D ribbon centerline station (x, y, z relative to player) and its unit lateral
+-- direction (nx, ny, nz) at half-width `hw` into screen pixels. Using a tiny 0.20 yd lateral probe
+-- avoids inside-corner self-intersection on sharp bends while preserving exact 3D perspective width
+-- and pitch foreshortening. Returns sx, sy, depth, wx, wy (or nil, depth if behind near plane).
+function Trail.ProjectStation(cam, x, y, z, nx, ny, nz, hw)
+	local vx, vy, vz = x - cam.x, y - cam.y, z - cam.z
+	local fx, fy, fz = cam.fx, cam.fy, cam.fz
+	local depth = vx * fx + vy * fy + vz * fz
+	if depth < RIBBON_NEAR then return nil, depth end
+	local rx, ry = cam.rx, cam.ry
+	local ux, uy, uz = cam.ux, cam.uy, cam.uz
+	local focal, cx, cy = cam.focal, cam.w * 0.5, cam.h * 0.5
+	local invD = focal / depth
+	local sx = cx + (vx * rx + vy * ry) * invD
+	local sy = cy + (vx * ux + vy * uy + vz * uz) * invD
+	local probe = 0.20
+	local px, py, pz = vx + nx * probe, vy + ny * probe, vz + nz * probe
+	local dP = px * fx + py * fy + pz * fz
+	if dP < RIBBON_NEAR then dP = depth end
+	local invP = focal / dP
+	local psx = cx + (px * rx + py * ry) * invP
+	local psy = cy + (px * ux + py * uy + pz * uz) * invP
+	local scale = hw / probe
+	return sx, sy, depth, (psx - sx) * scale, (psy - sy) * scale
 end
 
 -- The height at which the point above (x, y) shows on screen row sy, or nil
@@ -414,25 +643,105 @@ function Trail.SolveCamera(gx, gy, ax, ay, zoom, focal, width, height, yaw, pitc
 end
 
 
+-- Maps an unsmoothed cumulative distance along the raw walk onto the smoothed
+-- path's cumulative distance so long Chaikin-shortened routes stay aligned.
+function Trail.MapAlong(path, origAlong)
+	if not path or type(origAlong) ~= "number" or origAlong ~= origAlong then return nil end
+	local oc = path.origCum
+	if not oc or path.n < 2 then
+		if origAlong < 0 then return 0 end
+		if origAlong > path.total then return path.total end
+		return origAlong
+	end
+	local n, cum = path.n, path.cum
+	if origAlong <= oc[1] then return cum[1] end
+	if origAlong >= oc[n] then return cum[n] end
+	local i = segmentAt(oc, n, origAlong)
+	if i >= n then return cum[n] end
+	local a, b = oc[i], oc[i + 1]
+	local span = b - a
+	local t = span > 0 and (origAlong - a) / span or 0
+	if t < 0 then t = 0 elseif t > 1 then t = 1 end
+	return cum[i] + (cum[i + 1] - cum[i]) * t
+end
+
+-- Interpolated world Z carried from live walk points at `along` yards into `path`, or nil.
+function Trail.RouteZ(path, along)
+	if not path or not path.zs or path.n < 2 or type(along) ~= "number" then return nil end
+	local cum, zs, n = path.cum, path.zs, path.n
+	if along <= cum[1] then return type(zs[1]) == "number" and zs[1] or nil end
+	if along >= cum[n] then return type(zs[n]) == "number" and zs[n] or nil end
+	local i = segmentAt(cum, n, along)
+	if i >= n then return type(zs[n]) == "number" and zs[n] or nil end
+	local za, zb = zs[i], zs[i + 1]
+	if type(za) ~= "number" then return type(zb) == "number" and zb or nil end
+	if type(zb) ~= "number" then return za end
+	local span = cum[i + 1] - cum[i]
+	local t = span > 0 and (along - cum[i]) / span or 0
+	if t < 0 then t = 0 elseif t > 1 then t = 1 end
+	return za + (zb - za) * t
+end
+
 -- The path with its corners cut (Chaikin's, `rounds` times: each segment's
 -- quarter points replace its ends), first and last points kept. Walking
--- routes step across grid cells; this takes the zigzag out.
+-- routes step across grid cells; this takes the zigzag out. Carries original
+-- cumulative distances (`origCum`) for Trail.MapAlong and preserves confirmed
+-- cliff drop boundaries (`dropAt`/`drops`) and world heights (`zs`).
 function Trail.Smooth(path, rounds)
 	if not path or path.n < 3 then return path end
-	local xs, ys = {}, {}
-	for i = 1, path.n do xs[i], ys[i] = path.xs[i], path.ys[i] end
+	local xs, ys, oc = {}, {}, {}
+	local srcOc = path.origCum or path.cum
+	local zs = path.zs and {} or nil
+	local da = path.dropAt and {} or nil
+	for i = 1, path.n do
+		xs[i], ys[i], oc[i] = path.xs[i], path.ys[i], srcOc[i]
+		if zs then zs[i] = type(path.zs[i]) == "number" and path.zs[i] or false end
+		if da and path.dropAt[i] then da[i] = true end
+	end
 	for _ = 1, rounds or 2 do
-		local nx, ny = { xs[1] }, { ys[1] }
+		local nx, ny, noc = { xs[1] }, { ys[1] }, { oc[1] }
+		local nz = zs and { zs[1] } or nil
+		local nda = da and {} or nil
+		local m = 1
 		for i = 1, #xs - 1 do
 			local ax, ay, bx, by = xs[i], ys[i], xs[i + 1], ys[i + 1]
-			nx[#nx + 1], ny[#ny + 1] = ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25
-			nx[#nx + 1], ny[#ny + 1] = ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75
+			local oca, ocb = oc[i], oc[i + 1]
+			local za, zb = zs and zs[i] or false, zs and zs[i + 1] or false
+			if da and da[i + 1] then
+				-- Keep exact drop lip and landing vertices unsmoothed across confirmed drops.
+				if nx[m] ~= ax or ny[m] ~= ay or noc[m] ~= oca then
+					m = m + 1
+					nx[m], ny[m], noc[m] = ax, ay, oca
+					if nz then nz[m] = za end
+				end
+				m = m + 1
+				nx[m], ny[m], noc[m] = bx, by, ocb
+				if nz then nz[m] = zb end
+				nda[m] = true
+			else
+				m = m + 1
+				nx[m], ny[m], noc[m] = ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25, oca * 0.75 + ocb * 0.25
+				if nz then nz[m] = (za and zb) and (za * 0.75 + zb * 0.25) or false end
+				m = m + 1
+				nx[m], ny[m], noc[m] = ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75, oca * 0.25 + ocb * 0.75
+				if nz then nz[m] = (za and zb) and (za * 0.25 + zb * 0.75) or false end
+			end
 		end
-		nx[#nx + 1], ny[#ny + 1] = xs[#xs], ys[#ys]
-		xs, ys = nx, ny
+		local last = #xs
+		if nx[m] ~= xs[last] or ny[m] ~= ys[last] or noc[m] ~= oc[last] then
+			m = m + 1
+			nx[m], ny[m], noc[m] = xs[last], ys[last], oc[last]
+			if nz then nz[m] = zs[last] end
+			if nda and da[last] then nda[m] = true end
+		end
+		xs, ys, oc, zs, da = nx, ny, noc, nz, nda
 	end
 	local out = newPath(path.c, path.kind, path.current)
 	out.unrouted = path.unrouted
-	for i = 1, #xs do add(out, xs[i], ys[i]) end
+	out.walkLive, out.walkGen, out.walkAlongOffset = path.walkLive, path.walkGen, path.walkAlongOffset
+	out.origTotal = path.origTotal or path.total
+	for i = 1, #xs do
+		add(out, xs[i], ys[i], zs and type(zs[i]) == "number" and zs[i] or nil, da and da[i] or nil, oc[i])
+	end
 	return out
 end

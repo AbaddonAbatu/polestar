@@ -92,7 +92,8 @@ function Maps.ButtonTip(owner, drag)
 	if ns.Paused() then lines[#lines + 1] = { L["Polestar is paused: right-click to resume"], T.Accent() } end
 	lines[#lines + 1] = L["Right-click: menu"]
 	lines[#lines + 1] = drag
-	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", "Polestar", lines)
+	local title = (ns.LiteMode and ns.LiteMode()) and L["Polestar (Lite Mode)"] or "Polestar"
+	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", title, lines)
 end
 
 local function showTip(self)
@@ -107,6 +108,11 @@ function Maps.PaintHidden(b)
 	local hidden = ns.Hidden()
 	icon:SetDesaturated(hidden)
 	icon:SetAlpha(hidden and 0.4 or 1)
+	local hat = rawget(b, "Hat")
+	if hat then
+		hat:SetDesaturated(hidden)
+		hat:SetAlpha(hidden and 0.4 or 1)
+	end
 end
 
 -- Polestar's menu from the minimap button, the floating button or the
@@ -192,17 +198,33 @@ end
 function Maps.PaintMinimapButton(b)
 	local size = max(20, min(64, tonumber(ns.Get("maps.minimapButtonSize")) or 32))
 	b:SetSize(size, size)
+	local T = ns.Theme
+	local disc = T and T.SharpMedia and T.SharpMedia("disc", b, size)
+	if disc then
+		if b.Back then b.Back:SetTexture(disc) end
+		if b.Hover then b.Hover:SetTexture(disc) end
+	end
 	local mark = floor(size * 22 / 32 + 0.5)
 	b.Icon:SetSize(mark, mark)
 	paintIcon(b.Icon, ns.Get("maps.minimapButtonIcon"))
+	if ns.Widgets and ns.Widgets.SeasonalHat then
+		b.Hat = ns.Widgets.SeasonalHat(b, b.Icon, mark, rawget(b, "Hat"))
+	end
+end
+
+local function noSnap(t)
+	if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false) end
+	if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
 end
 
 -- The disc, the mark and the hover on a plain Button: the live one (its
 -- mark named iconName) and the settings preview's.
 function Maps.MinimapButtonFace(b, iconName)
 	local W = ns.Widgets
-	local back = W.Tex(b, "BACKGROUND", "circle", "panel")
+	local back = W.Tex(b, "BACKGROUND", nil, "panel")
 	back:SetAllPoints(b)
+	noSnap(back)
+	b.Back = back
 	local logo = b:CreateTexture(iconName, "ARTWORK")
 	logo:SetPoint("CENTER", b, "CENTER", 0, 0)
 	b.Icon = logo
@@ -211,8 +233,9 @@ function Maps.MinimapButtonFace(b, iconName)
 	-- (W.HoldColorAlpha): in the client a texture's SetAlpha sets that same
 	-- alpha, so a button bar showing our regions again at full alpha turned
 	-- it into an opaque disc over the logo.
-	local hover = W.HoldColorAlpha(W.Color(W.Tex(b, "HIGHLIGHT", "circle"), "accent", 0.25))
+	local hover = W.HoldColorAlpha(W.Color(W.Tex(b, "HIGHLIGHT"), "accent", 0.25))
 	hover:SetAllPoints(b)
+	noSnap(hover)
 	b.Hover = hover
 	Maps.PaintMinimapButton(b)
 	return b

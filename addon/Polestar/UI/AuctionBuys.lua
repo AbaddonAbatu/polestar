@@ -68,6 +68,7 @@ local HEAD_H = 56
 local ROW_H = 40
 local BODY_MAX = 320
 local ICON = 28
+local ICON_GAP = 10
 local DOT = "  \194\183  "
 
 local function AB() return ns.AuctionBuys end
@@ -93,6 +94,7 @@ function AU.Why(e)
 		return format(L["Needs %s to gather"], skill)
 	end
 	if e.why == "made" then return L["Crafted: nothing drops it"] end
+	if e.why == "listed" then return L["No known source. Auction price available."] end
 	return L["The guide sends you to the auction house for it"]
 end
 
@@ -251,7 +253,7 @@ function AU.CheckTown()
 	if #list == 0 then return false end
 	place = place or AU.AuctioneerHere(true)
 	if not place or st.auctionVisit == place.map then return false end
-	local town = C.GetMapName(place.map) or (GetRealZoneText and GetRealZoneText()) or ""
+	local town = C.GetMapName(place.map) or (GetRealZoneText and C.Readable(GetRealZoneText())) or ""
 	if showCard(AU.CardModel("town", list, town), AU.CheckTown) then
 		st.auctionVisit = place.map
 		return true
@@ -369,7 +371,7 @@ local function row(i, pool)
 	r.Wait:SetScript("OnClick", ns.Hook("click AuctionBuys r.Wait", search))
 	r.Wait:Hide()
 	r.Title = W.Text(r, "label", "text")
-	r.Title:SetPoint("TOPLEFT", r.Item, "TOPRIGHT", 10, 0)
+	r.Title:SetPoint("TOPLEFT", r.Item, "TOPRIGHT", ICON_GAP, 0)
 	r.Title:SetJustifyH("LEFT")
 	r.Title:SetWordWrap(true)
 	r.Why = W.Text(r, "note", "textDim")
@@ -400,11 +402,13 @@ local function fill(r, item, count, title, why, open, price, wait)
 	W.SetButtonText(r.Search, wait and L["Wait…"] or L["Search"])
 	r.Search:SetEnabled(not wait)
 	r.Wait:SetShown(open and wait or false)
-	local right = open and r.Search or r
-	local point = open and "LEFT" or "RIGHT"
-	r.Title:SetPoint("RIGHT", right, point, open and -8 or 0, 0)
-	r.Why:SetPoint("RIGHT", right, point, open and -8 or 0, 0)
-	r.Price:SetPoint("RIGHT", right, point, open and -8 or 0, 0)
+	-- The scroll area is sized after the rows. Give the text its wrapping
+	-- width now so GetStringHeight counts every line on the first layout.
+	local room = F.Body:GetWidth() - W.ScrollBarRoom(F.Scroll) - ICON - ICON_GAP
+	local width = math.max(1, room - (open and r.Search:GetWidth() + 8 or 0))
+	r.Title:SetWidth(width)
+	r.Why:SetWidth(width)
+	r.Price:SetWidth(width)
 	r:Show()
 	local height = 13 + r.Title:GetStringHeight() + r.Why:GetStringHeight()
 	if price then height = height + 3 + r.Price:GetStringHeight() end
@@ -413,7 +417,11 @@ end
 
 local function quoteText(price, info)
 	local money = ns.MoneyText(price)
-	if info and info.source == "auctionator" then return format(L["Auctionator estimate: %s"], money) end
+	local source = info and info.source
+	if source == "auctionator" then return format(L["Auctionator estimate: %s"], money) end
+	if source == "broker" then return format(L["Forever Price Broker estimate: %s"], money) end
+	if source == "profiteer" then return format(L["Forever Profiteer estimate: %s"], money) end
+	if source == "tsm" then return format(L["TSM estimate: %s"], money) end
 	local estimate = Theme.Approx() .. " " .. money
 	if info and info.short then return format(L["%s (%d still unpriced)"], estimate, info.short) end
 	return estimate
@@ -564,9 +572,23 @@ function AU.CanBuyGoal(goal)
 end
 
 -- The guide window's menu: "Auction house buys (N)" while there are any.
-function AU.MenuItem()
+function AU.MenuItem(cachedOnly)
 	if not on() then return nil end
-	local n = #AB().List("all")
+	local A = AB()
+	local list
+	if cachedOnly and A.CachedList then
+		list = A.CachedList("all")
+		if not list then
+			local E = ns.Engine
+			local hasGuide = E and E.GetGuide and E.GetGuide()
+			local log = ns.Compat and ns.Compat.GetLogQuests and ns.Compat.GetLogQuests()
+			if not hasGuide and not (log and log[1]) then return nil end
+			return { text = L["Auction house buys"], icon = "icon-buy", onClick = AU.Show }
+		end
+	else
+		list = A.List("all")
+	end
+	local n = #list
 	if n == 0 then return nil end
 	return { text = format(L["Auction house buys (%d)"], n), icon = "icon-buy", onClick = AU.Show }
 end
@@ -630,6 +652,13 @@ ns.On("AUCTION_BUYS_CHANGED", function(arrived)
 	AU.Layout()
 	refreshCard()
 	if arrived and AU.startDue then AU.CheckGuide(AU.startDue) end
+	checkTownSoon()
+end)
+
+-- Quests/AuctionBuys.lua judges again once for a burst of price messages and says so with AUCTION_BUYS_CHANGED. A card
+-- still waiting looks again on every message, from the kept lists: cheap.
+ns.On("MATERIALS_PRICES", function()
+	if AU.startDue then AU.CheckGuide(AU.startDue) end
 	checkTownSoon()
 end)
 

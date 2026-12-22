@@ -95,6 +95,69 @@ test('the heads-up card sits a gap off the window edge and counts against the he
 	assert.ok(Math.abs(gone.h - before.h) < 0.5, `dismissed, the window takes its room back: ${JSON.stringify(gone)}`);
 });
 
+// Super compact's window (Pill bar on or off) draws the heads-up card as a line of its notices
+// (UI/GuideFrameBanner.lua, kind "headsup"), no frame; on its own spot, or out of super compact, the card keeps its look.
+test('in super compact the heads-up card on the window is a notice line; on its own spot it keeps its look', () => {
+	const [out] = run(`
+		local function look()
+			local c = CT.frame
+			local p = rawget(c, "psPill")
+			return { shown = c:IsShown(), pill = p ~= nil and p.rim.top:IsShown(), bare = c.psBare or false, line = CT.Line() ~= nil }
+		end
+		CT.ShowCard(CARD)
+		stub.advance(1)
+		local res = { plain = look() }
+		Polestar.Set("ui.minimal", true)
+		Polestar.Set("ui.minimalPill", true)
+		stub.advance(1)
+		res.pill = look()
+		Polestar.Set("toasts.headsup.place", "free")
+		CT.Refit()
+		res.free = look()
+		Polestar.Set("toasts.headsup.place", "above")
+		CT.Refit()
+		res.back = look()
+		Polestar.Set("ui.minimalPill", false)
+		stub.advance(1)
+		res.slim = look()
+		Polestar.Set("ui.minimal", false)
+		stub.advance(1)
+		res.full = look()
+		emit(res)`);
+	const plain = { shown: true, pill: false, bare: false, line: false };
+	const line = { shown: false, pill: false, bare: false, line: true };
+	assert.deepEqual(out.plain, plain, 'the full window: the card in its own look');
+	assert.deepEqual(out.pill, line, 'the pill bar: no frame, a notice line');
+	assert.deepEqual(out.free, plain, 'on its own spot: its own look');
+	assert.deepEqual(out.back, line, 'back on the window: a notice line again');
+	assert.deepEqual(out.slim, line, 'the square bar: a notice line too');
+	assert.deepEqual(out.full, plain, 'out of super compact: its own look again, without a new placing');
+});
+
+// The compact card (toasts.headsup.compact): a long action label is cut short at 45% of the card, so the title
+// keeps the rest of the line; a short one keeps its own width.
+test('the compact heads-up card caps a long button and leaves a short one as it is', () => {
+	const [out] = run(`
+		Polestar.Set("toasts.headsup.compact", true)
+		local function show(label)
+			local card = {}
+			for k, v in pairs(CARD) do card[k] = v end
+			card.act = { label = label, run = function() end }
+			CT.ShowCard(card)
+			stub.advance(1)
+			return { w = CT.frame.Act:GetWidth(), card = CT.frame:GetWidth(), label = CT.frame.Act.Label:GetWidth() }
+		end
+		local res = { long = show("Show me the auctioneer and the rest of the long way there") }
+		CT.frame.Later:Click()
+		stub.advance(1)
+		res.short = show("Go")
+		emit(res)`);
+	const cap = Math.floor(out.long.card * 0.45);
+	assert.ok(out.long.w <= cap, `a long label is cut short at 45% of the card (${out.long.w} > ${cap})`);
+	assert.ok(out.long.label > 0 && out.long.label < out.long.w, `its label fits inside the button (${out.long.label} / ${out.long.w})`);
+	assert.ok(out.short.w < cap && out.short.w > 0, `a short label keeps its own width (${out.short.w})`);
+});
+
 test('under the cap the goals scroll in whole rows: every stop and the last one start on a row', () => {
 	const [first, stops] = run(`
 		local last = goals.psContentH - goals.psViewH

@@ -64,23 +64,29 @@ return {
 	-- {area:1763} Jaedenar · {area:1997} Bloodvenom Post · {zone:1448} Felwood · {area:1770} Shadow Hold · {item:18802} Shadowy Potion · {spell:23179} Taint of Shadow · {quest:7623} Lord Banehollow
 	["{area:1763} lies just south of {area:1997} in western {zone:1448}, west of the road; of its two caves, {area:1770} is the northern one, further up the hill. A {item:18802} makes the Shadow Council there treat you as one of their own for 20 minutes ({spell:23179}), and {quest:7623} talks only while it lasts. The oozes in the red pool and the succubus Rakaiah beyond them still attack. Banehollow, a great winged dreadlord, is at the back: past the second, red pool, up the ramp and across two bridges."] = "{area:1763} 在 {zone:1448} 西部，紧邻 {area:1997} 南面，位于道路西侧。这里有两个洞穴，{area:1770} 是北面地势较高的那个。喝下 {item:18802} 后，暗影议会在 20 分钟内会把你当成自己人（{spell:23179}）。{quest:7623} 只会在效果持续时和你交谈。红色水池中的软泥怪和水池后方的魅魔拉凯雅仍会攻击你。魔王贝恩霍勒是长着巨翼的恐惧魔王，就在最深处。经过第 2 个水池（红色），上斜坡并穿过两座桥就到了。",
 
-	-- Step 11: Ulathek the Traitor
-	-- {npc:14523} Ulathek · {spell:23179} Taint of Shadow · {npc:9516} Lord Banehollow
-	["{npc:14523} waits in a small side room up a bridge you passed on the way down. Speak to him and he and four guards attack (all level 57, none elite): let your voidwalker hold the guards and burn {npc:14523}, sacrificing it if you must. Or click off your {spell:23179} aura to start the fight, kill {npc:14523}, then drink another potion: the guards stop at once. Take his heart back to {npc:9516} with a potion active."] = "{npc:14523}在一座桥上方的小侧室里，你下行时经过了那座桥。与他交谈后，他和四名守卫会攻击你（全部57级，均非精英）：让虚空行者抗住守卫，集中火力击杀{npc:14523}，必要时牺牲虚空行者。也可以点掉{spell:23179}光环来开战，杀死{npc:14523}，然后再喝一瓶药水：守卫会立刻停手。在药水生效时，将他的心脏带回{npc:9516}处。",
+	-- Step 11: Into Shadow Hold
+	-- {area:1770} Shadow Hold
+	["Into {area:1770}"] = "",
+	-- {area:1770} Shadow Hold · {area:1763} Jaedenar
+	["{area:1770} is the northern of {area:1763}'s two caves, further up the hill; the work is deep inside."] = "",
 
-	-- Step 12: Xorothian Stardust
-	-- {npc:14522} Ur'dan · {quest:7623} Lord Banehollow · {item:18687} Xorothian Stardust · {item:18802} Shadowy Potion
-	["{npc:14522}, beside {quest:7623}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "{quest:7623} 身旁的 {npc:14522} 以150金币出售 {item:18687}。只有在 {item:18802} 生效期间，他才会与你交易。",
+	-- Step 12: Ulathek the Traitor
+	-- {npc:14523} Ulathek · {area:1770} Shadow Hold · {spell:23179} Taint of Shadow · {npc:9516} Lord Banehollow
+	-- was: ["{npc:14523} waits in a small side room up a bridge you passed on the way down. Speak to him and he and four guards attack (all level 57, none elite): let your voidwalker hold the guards and burn {npc:14523}, sacrificing it if you must. Or click off your {spell:23179} aura to start the fight, kill {npc:14523}, then drink another potion: the guards stop at once. Take his heart back to {npc:9516} with a potion active."] = "{npc:14523}在一座桥上方的小侧室里，你下行时经过了那座桥。与他交谈后，他和四名守卫会攻击你（全部57级，均非精英）：让虚空行者抗住守卫，集中火力击杀{npc:14523}，必要时牺牲虚空行者。也可以点掉{spell:23179}光环来开战，杀死{npc:14523}，然后再喝一瓶药水：守卫会立刻停手。在药水生效时，将他的心脏带回{npc:9516}处。"
+	["{npc:14523} waits inside {area:1770}, in a small side room up a bridge you passed on the way down. Speak to him and he and four guards attack (all level 57, none elite): let your voidwalker hold the guards and burn {npc:14523}, sacrificing it if you must. Or click off your {spell:23179} aura to start the fight, kill {npc:14523}, then drink another potion: the guards stop at once. Take his heart back to {npc:9516} with a potion active."] = "",
+
+	-- Step 14: Xorothian Stardust
+	-- {npc:14522} Ur'dan · {quest:7623} Lord Banehollow · {area:1770} Shadow Hold · {item:18687} Xorothian Stardust · {item:18802} Shadowy Potion
+	-- was: ["{npc:14522}, beside {quest:7623}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "{quest:7623} 身旁的 {npc:14522} 以150金币出售 {item:18687}。只有在 {item:18802} 生效期间，他才会与你交易。"
+	["{npc:14522}, beside {quest:7623} deep inside {area:1770}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "",
 	-- {item:18687} Xorothian Stardust · {npc:14522} Ur'dan
 	["{item:18687}, from {npc:14522}"] = "{item:18687}，来自{npc:14522}",
 
-	-- Step 13: Imp Delivery
-	-- {npc:14437} Gorzeeki Wildeyes · {quest:7630} Arcanite · {item:18688} Imp in a Jar · {area:2057} Scholomance
-	["Back to {npc:14437} with the stardust; with the {quest:7630} also done he gives you the {item:18688} for the {area:2057}. Put a group of five together now: a party, not a raid group."] = "带着星尘返回{npc:14437}处；如果也完成了{quest:7630}，他会给你前往{area:2057}所需的{item:18688}。现在组一个五人小队：必须是小队，不能是团队。",
-	-- {quest:7625} Xorothian Stardust · {npc:14522} Ur'dan
-	["{quest:7625}, from {npc:14522}"] = "{quest:7625}，由 {npc:14522} 提供",
+	-- Step 15: Imp Delivery
+	-- {npc:14437} Gorzeeki Wildeyes · {quest:7625} Xorothian Stardust · {npc:14522} Ur'dan · {quest:7623} Lord Banehollow · {zone:1448} Felwood · {quest:7630} Arcanite · {item:18688} Imp in a Jar · {area:2057} Scholomance
+	["Back to {npc:14437} with the {quest:7625} (buy it from {npc:14522} beside {quest:7623} in {zone:1448} if you haven't yet); with the {quest:7630} also done he gives you the {item:18688} for the {area:2057}. Put a group of five together now: a party, not a raid group."] = "带着{quest:7625}回去找{npc:14437}。还没买的话，去{zone:1448}找{quest:7623}旁边的{npc:14522}购买。如果你也完成了“{quest:7630}”，就能领到{item:18688}，去{area:2057}时要用。现在就组满5人小队，别转成团队。",
 
-	-- Step 14: The Scholomance
+	-- Step 16: The Scholomance
 	-- {area:2057} Scholomance
 	["The {area:2057}"] = "{area:2057}",
 	-- {area:2057} Scholomance · {area:2298} Caer Darrow · {zone:1422} Western Plaguelands · {item:13704} Skeleton Key · {npc:10508} Ras Frostwhisper · {item:18688} Imp in a Jar · {npc:14500} J'eevee
@@ -88,7 +94,7 @@ return {
 	-- {item:18688} Imp in a Jar
 	["Use the {item:18688} at the alchemy lab inside"] = "在里面的炼金实验室使用{item:18688}",
 
-	-- Step 15: Dreadsteed of Xoroth
+	-- Step 17: Dreadsteed of Xoroth
 	-- {npc:14437} Gorzeeki Wildeyes · {npc:14436} Mor'zul Bloodbringer · {item:18663} J'eevee's Jar · {item:18629} Black Lodestone · {item:18670} Xorothian Glyphs
 	-- plural, as words: Soul Shards = {item:6265} Soul Shard
 	["Back to {npc:14437}, then {npc:14436} hands you his instructions. Buy {item:18663} (150 gold), the {item:18629} (50) and the {item:18670} (50) from {npc:14437}; a warlock friend who owns them can bring theirs instead. Every other warlock who will recharge the nodes needs a Lodestone of their own. Carry 15 or more Soul Shards."] = "回到{npc:14437}处，然后{npc:14436}会给你说明。向{npc:14437}购买{item:18663}（150金币）、{item:18629}（50金币）和{item:18670}（50金币）；也可以让已经拥有这些物品的术士朋友带来。每位负责为节点充能的其他术士都需要自备一块磁石。携带至少15块灵魂碎片。",
@@ -99,18 +105,18 @@ return {
 	-- {item:18670} Xorothian Glyphs
 	["{item:18670}, 50 gold"] = "{item:18670}，50 金",
 
-	-- Step 16: Into Dire Maul West
+	-- Step 18: Into Dire Maul West
 	["Into Dire Maul West"] = "进入厄运之槌西区。",
 	-- {area:2577} Dire Maul · {zone:1444} Feralas · {item:18249} Crescent Key · {npc:11496} Immol'thar
 	["{area:2577} stands in the ruins of central {zone:1444}: from the gate at the foot of the ruins, walk up through the outer courtyards to the west wing's door at the north end. That door and an inner door need the {item:18249} (it drops from Pusillin in Dire Maul East) or a rogue with 300 Lockpicking. Bring a party of five. Lower {npc:11496}'s shield by killing the guardians of the five pylons (two stand in his own room), then kill {npc:11496}: his dais is the summoning circle. Rest and rebuff before you start."] = "{area:2577}位于{zone:1444}中部的废墟中：从废墟脚下的大门进入，穿过外围庭院向上走，到北端的西翼门口。这扇门和内部另一扇门需要{item:18249}（厄运之槌东区的普希林掉落），或开锁技能300的盗贼。带上五人小队。击杀五座水晶塔的守卫（其中两座在他自己的房间里），解除{npc:11496}的护盾，再击杀{npc:11496}：他的高台就是召唤法阵。开始前先休息并补齐增益。",
 	-- {npc:11496} Immol'thar
 	["{npc:11496}, inside the west wing"] = "{npc:11496}，在西区内部",
 
-	-- Step 17: The ritual
+	-- Step 19: The ritual
 	["The ritual"] = "仪式",
-	-- {item:18663} J'eevee's Jar · {npc:14500} J'eevee · {item:6265} Soul Shard · {item:18670} Xorothian Glyphs · {npc:14502} Xorothian Dreadsteed · {npc:14506} Lord Hel'nurath · {npc:14504} Dreadsteed Spirit
+	-- {npc:11496} Immol'thar · {npc:14500} J'eevee · {item:6265} Soul Shard · {npc:14502} Xorothian Dreadsteed · {npc:14506} Lord Hel'nurath · {npc:14504} Dreadsteed Spirit
 	-- plural, as words: Dread Guards = {npc:14483} Dread Guard
-	["Stand on the dais and use {item:18663}: {npc:14500} sets out the Bell, the Wheel and the Candle. The Bell heals warlocks, the Wheel shields the party, the Candle burns the imps: ignore the imps and kill the Dread Guards (elite felguards, about ten, sometimes two at once); Banish or Enslave helps. Give one player each node to watch: when one sags, tilts and sounds, a warlock with a Lodestone recharges it, a 3-second cast that any hit breaks (a {item:6265} each), so keep attackers off them. If all three fail, the ritual ends and you start again; while one stands it survives even a wipe. After about six minutes nine symbols glow and a red vortex closes the circle: walk out and the remaining demons vanish at its edge. Rest, then use the {item:18670}. Kill the {npc:14502} (level 62, elite); at half health {npc:14506} joins, a hard hitter who knocks you back. Speak to the {npc:14504}: every warlock in the party who is on this quest can bind it."] = "站在高台上使用 {item:18663}：{npc:14500} 会摆出铃、轮盘和蜡烛。铃会治疗术士，轮盘保护小队，蜡烛灼烧小鬼：不用管小鬼，专心击杀恐惧守卫（精英恶魔卫士，约十只，有时会同时来两只）；放逐或奴役会有所帮助。每个装置安排一名玩家看守：装置下沉、倾斜并发出声音时，需要由带着磁石的术士重新充能，施法3秒，受到任何攻击都会中断（每次消耗一个 {item:6265}），因此要挡住攻击者。三个装置全部失效，仪式就会结束，必须重来；只要还有一个正常运作，即使全灭也能维持。大约六分钟后，九个符文亮起，一道红色漩涡封闭法阵：走出去，剩下的恶魔会在边缘消失。休整后使用 {item:18670}。击杀 {npc:14502}（62级精英）；生命值降到一半时，{npc:14506} 会加入战斗，他攻击很重，还会击退你。与 {npc:14504} 交谈：队里所有正在做这个任务的术士都可以与其缔结契约。",
+	["On {npc:11496}'s dais, {npc:14500} sets out the Bell, the Wheel and the Candle. The Bell heals warlocks, the Wheel shields the party, the Candle burns the imps: ignore the imps and kill the Dread Guards (elite felguards, about ten, sometimes two at once); Banish or Enslave helps. Give one player each node to watch: when one sags, tilts and sounds, a warlock with a Lodestone recharges it, a 3-second cast that any hit breaks (a {item:6265} each), so keep attackers off them. If all three fail, the ritual ends and you start again; while one stands it survives even a wipe. After about six minutes nine symbols glow and a red vortex closes the circle: walk out and the remaining demons vanish at its edge. Rest, then call the {npc:14502} (level 62, elite) with the glyphs; at half health {npc:14506} joins, a hard hitter who knocks you back. Speak to the {npc:14504}: every warlock in the party who is on this quest can bind it."] = "在{npc:11496}的高台上，{npc:14500}会摆好达斯莫拉之铃、黑暗战车之轮和末日蜡烛。铃能治疗术士，车轮能保护小队，蜡烛会灼烧小鬼。不用管小鬼，集中击杀恐惧守卫（精英恶魔卫士，约10只，有时会同时来2只），可以用放逐术或奴役恶魔控制。每件法器安排1人看守。法器下沉、倾斜并发出声响时，让带着黑色磁石的术士为它充能。每次消耗1块{item:6265}，施法需要3秒，受到任何攻击都会中断，务必保护好术士。三件法器全部失效就得重来。只要还有一件在运转，即使灭团，仪式也能继续。约6分钟后，9个符文亮起，红色漩涡封住法阵。走出法阵，剩下的恶魔会在边缘消失。休整后，用克索诺斯雕文召唤{npc:14502}（62级精英）。它的生命值降到一半时，{npc:14506}会加入战斗，伤害很高，还会击退你。最后与{npc:14504}交谈，队里接了这个任务的术士都能与它缔结契约。",
 	-- {item:18663} J'eevee's Jar · {npc:11496} Immol'thar
 	["{item:18663}, on {npc:11496}'s dais"] = "{item:18663}，在{npc:11496}的高台上使用",
 	-- {item:18670} Xorothian Glyphs
@@ -123,9 +129,11 @@ return {
 	-- ["At 60 {npc:6382} in {zone:1455} sends you to {quest:7562} in the {zone:1428}."] = "60级时，{zone:1455}的{npc:6382}会让你去找{zone:1428}的{quest:7562}。",
 	-- ["Back to {npc:14436}, then hand his {item:18591} to {npc:14437} beside him. {npc:14436} then asks for three ritual pieces and {npc:14437} sends you to {zone:1448}: buy two Shadowy Potions from {npc:14437} for that trip."] = "回到{npc:14436}处，然后把他的{item:18591}交给他身旁的{npc:14437}。接着{npc:14436}要三件仪式物品，{npc:14437}会让你去{zone:1448}：为这趟行程从{npc:14437}处买两瓶暗影药水。",
 	-- ["Back to {npc:14437} with the stardust. He gives you the {item:18688} for the {area:2057}."] = "带着星尘回到{npc:14437}处。他会给你用于{area:2057}的{item:18688}。",
+	-- ["Back to {npc:14437} with the stardust; with the {quest:7630} also done he gives you the {item:18688} for the {area:2057}. Put a group of five together now: a party, not a raid group."] = "带着星尘返回{npc:14437}处；如果也完成了{quest:7630}，他会给你前往{area:2057}所需的{item:18688}。现在组一个五人小队：必须是小队，不能是团队。",
 	-- ["Back to {npc:14437}, then {npc:14436} hands you his instructions for the ritual. Buy {item:18663}, the {item:18629} and the {item:18670} from {npc:14437}, and carry ten or more Soul Shards."] = "回到{npc:14437}处，然后{npc:14436}会交给你仪式说明。从{npc:14437}处购买{item:18663}、{item:18629}和{item:18670}，并携带十个或更多灵魂碎片。",
 	-- ["Gorzeeki wants 10 Elixirs of {spell:5896} ({skill:171}), 6 Large Brilliant Shards ({skill:333}), 25 {item:11370} ({skill:186}, in {area:1584} and the {zone:1427}) and 35 Black Dragonscales ({skill:393}, black dragonkin of the {zone:1428}). Make or gather what your professions allow; buy the rest at the Auction House."] = "戈瑟奇要10瓶暗影之力药剂（{spell:5896}，{skill:171}）、6块{item:14344}（{skill:333}）、25块{item:11370}（{skill:186}，在{area:1584}和{zone:1427}）以及35片{item:15416}（{skill:393}，{zone:1428}的黑龙）。你的专业能做或能采的就自己弄；其余的在拍卖行购买。",
 	-- ["Hand the three pieces to {npc:14437}. He then wants 3 Arcanite Bars: alchemists transmute them, everyone else buys them at the Auction House."] = "把三件物品交给{npc:14437}。然后他要3块奥金锭：炼金师可以转化，其他人在拍卖行购买。",
+	-- ["Stand on the dais and use {item:18663}: {npc:14500} sets out the Bell, the Wheel and the Candle. The Bell heals warlocks, the Wheel shields the party, the Candle burns the imps: ignore the imps and kill the Dread Guards (elite felguards, about ten, sometimes two at once); Banish or Enslave helps. Give one player each node to watch: when one sags, tilts and sounds, a warlock with a Lodestone recharges it, a 3-second cast that any hit breaks (a {item:6265} each), so keep attackers off them. If all three fail, the ritual ends and you start again; while one stands it survives even a wipe. After about six minutes nine symbols glow and a red vortex closes the circle: walk out and the remaining demons vanish at its edge. Rest, then use the {item:18670}. Kill the {npc:14502} (level 62, elite); at half health {npc:14506} joins, a hard hitter who knocks you back. Speak to the {npc:14504}: every warlock in the party who is on this quest can bind it."] = "站在高台上使用 {item:18663}：{npc:14500} 会摆出铃、轮盘和蜡烛。铃会治疗术士，轮盘保护小队，蜡烛灼烧小鬼：不用管小鬼，专心击杀恐惧守卫（精英恶魔卫士，约十只，有时会同时来两只）；放逐或奴役会有所帮助。每个装置安排一名玩家看守：装置下沉、倾斜并发出声音时，需要由带着磁石的术士重新充能，施法3秒，受到任何攻击都会中断（每次消耗一个 {item:6265}），因此要挡住攻击者。三个装置全部失效，仪式就会结束，必须重来；只要还有一个正常运作，即使全灭也能维持。大约六分钟后，九个符文亮起，一道红色漩涡封闭法阵：走出去，剩下的恶魔会在边缘消失。休整后使用 {item:18670}。击杀 {npc:14502}（62级精英）；生命值降到一半时，{npc:14506} 会加入战斗，他攻击很重，还会击退你。与 {npc:14504} 交谈：队里所有正在做这个任务的术士都可以与其缔结契约。",
 	-- ["The owlbeasts of {zone:1452} drop the blood, about one in three: the Ragged and Raging Owlbeasts west of and around {area:2255}, the Crazed, Moontouched and {spell:417141} ones in the east. While you hunt, start on the materials of the next step: the Auction House has them all."] = "{zone:1452}的枭兽会掉落血液，大约三只掉一次：{area:2255}西边及周围的蓬毛枭兽和{npc:7451}，东边的疯狂的枭兽、月光枭兽和{spell:417141}枭兽。打怪时就开始准备下一步的材料：拍卖行都有。",
 	-- ["The ritual in {area:2577}"] = "{area:2577}中的仪式",
 	-- ["The {area:2057} (level 58-60, a group of five) lies under {area:2298}, the island town in the south-east of the {zone:1422}: someone needs the {item:13704} or a rogue to open the door. Fight down to {npc:10508}'s room and use the {item:18688} at the alchemy lab tables to the right: {npc:14500} makes the parchment. You need not kill Ras, but it only counts at this lab and only in a party."] = "{area:2057}（58-60级，五人小队）位于{zone:1422}东南方岛上城镇{area:2298}的地下：需要有人带{item:13704}，或由盗贼开门。一路打到{npc:10508}的房间，在右侧炼金实验室的桌旁使用{item:18688}：{npc:14500}会制作卷轴。不必杀死莱斯，但只有在这间实验室、且身处小队中才算完成。",
@@ -137,7 +145,10 @@ return {
 	-- ["{area:2577} stands in the ruins of central {zone:1444}; the ritual circle is in its west wing, past {npc:11496}, and the door needs the {item:18249} or a rogue. Use {item:18663} to start; when the bell, the wheel or the candle fades, click it with the {item:18629} (a {item:6265} each). When the demons stop coming, use the {item:18670}, defeat the {npc:14502} and its dreadlord master, and speak to the {npc:14504}. Bring a group."] = "{area:2577}位于{zone:1444}中部的废墟中；仪式法阵在西区，经过{npc:11496}之后，大门需要{item:18249}或潜行者开启。使用{item:18663}开始；当钟、轮或蜡烛暗淡时，用{item:18629}点击它（每次消耗一个{item:6265}）。恶魔不再出现后，使用{item:18670}，击败{npc:14502}及其恐惧魔王主人，然后与{npc:14504}交谈。请带上小队。",
 	-- ["{npc:14437} wants 10 Elixirs of Shadow Power ({skill:171}), 6 Large Brilliant Shards ({skill:333}), 25 {item:11370} ({skill:186}, in {area:1584} and the {zone:1427}) and 35 Black Dragonscales ({skill:393}, black dragonkin of the {zone:1428}). Make or gather what your professions allow; buy the rest at the Auction House."] = "{npc:14437}要10瓶暗影之力药剂（{skill:171}）、6块{item:14344}（{skill:333}）、25块{item:11370}（{skill:186}，在{area:1584}和{zone:1427}）以及35片{item:15416}（{skill:393}，{zone:1428}的黑龙）。你的专业能做或能采的就自己弄；其余的在拍卖行购买。",
 	-- ["{npc:14504}: it binds itself to you"] = "{npc:14504}：它会与你绑定",
+	-- ["{npc:14522}, beside {quest:7623}, sells the {item:18687} for 150 gold. He deals with you only while a {item:18802} is active."] = "{quest:7623} 身旁的 {npc:14522} 以150金币出售 {item:18687}。只有在 {item:18802} 生效期间，他才会与你交易。",
 	-- ["{npc:14522}, beside {quest:7623}, sells the {item:18687}; he only deals with you while a {item:18802} is active. Bring plenty of gold."] = "{quest:7623}身旁的{npc:14522}出售{item:18687}；只有在{item:18802}生效时他才会和你交易。带上足够的金币。",
 	-- ["{npc:14523} waits in a side chamber by a bridge on the way back up. Speak to him and he and his four guards attack; none are elite. Take his heart back to {npc:9516}, drinking another potion if the first wore off."] = "{npc:14523}在返回途中一座桥旁的侧室里等候。与他交谈后，他和他的四名卫兵会发起攻击；都不是精英。把他的心脏带回给{npc:9516}，如果药效已过就再喝一瓶。",
+	-- ["{npc:14523} waits in a small side room up a bridge you passed on the way down. Speak to him and he and four guards attack (all level 57, none elite): let your voidwalker hold the guards and burn {npc:14523}, sacrificing it if you must. Or click off your {spell:23179} aura to start the fight, kill {npc:14523}, then drink another potion: the guards stop at once. Take his heart back to {npc:9516} with a potion active."] = "{npc:14523}在一座桥上方的小侧室里，你下行时经过了那座桥。与他交谈后，他和四名守卫会攻击你（全部57级，均非精英）：让虚空行者抗住守卫，集中火力击杀{npc:14523}，必要时牺牲虚空行者。也可以点掉{spell:23179}光环来开战，杀死{npc:14523}，然后再喝一瓶药水：守卫会立刻停手。在药水生效时，将他的心脏带回{npc:9516}处。",
 	-- ["{quest:7562} and his goblin {npc:14437} camp at the {area:255}, in the north-west of the {zone:1428}, west of {area:254}. The chain is long, costs gold at {npc:14437}'s and ends in two dungeons."] = "{quest:7562}和他的地精{npc:14437}在{zone:1428}西北部、{area:254}以西的{area:255}扎营。这条任务线很长，要在{npc:14437}处花费金币，最后要进两个地下城。",
+	-- ["{quest:7625}, from {npc:14522}"] = "{quest:7625}，由 {npc:14522} 提供",
 }
