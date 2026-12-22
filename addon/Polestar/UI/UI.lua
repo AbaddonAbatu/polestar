@@ -123,8 +123,9 @@ function UI.PlaceName(place, view)
 	if view and place and place.kind == "here" then
 		for _, i in ipairs(place.goals or {}) do
 			local goal = view.goals[i]
-			if goal and goal.status ~= "na" and goal.party and goal.party.runName then
-				return goal.party.runName, false
+			if goal and goal.status ~= "na" and goal.status ~= "done" and goal.status ~= "skipped" then
+				if goal.party and goal.party.runName then return goal.party.runName, false end
+				break
 			end
 		end
 	end

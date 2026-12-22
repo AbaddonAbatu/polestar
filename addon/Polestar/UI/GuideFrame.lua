@@ -3576,7 +3576,7 @@ GF.Part(function(GF)
 			area.n = area.n + 1
 			area.items[area.n], r.psAt = r, area.n
 			if target then
-				local name = goal.party and goal.party.name
+				local name = goal.party and (goal.party.runName or goal.party.name)
 				local side = type(wing) == "string" and ns.Dungeons.WingLabel(wing)
 				if name and side then name = string.format(L["%s (%s)"], name, side) end
 				local label = name and string.format(L["Find a group for %s"], name) or L["Find a group in WoW"]

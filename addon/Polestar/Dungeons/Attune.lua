@@ -280,7 +280,7 @@ local function entranceOf(key, wing)
 	return { map = e.map, x = e.x, y = e.y, f = e.f, z = e.z, name = inst.name, kind = inst.kind, instanceMap = inst.map,
 		-- Both halves of Blackrock Spire share an entrance. Its zone is
 		-- useful to the arrow, but the group needs the name of the run (#5541).
-		runName = wing == "lower" and format(L["Lower %s"], inst.name) or nil,
+		runName = key == "blackrock-spire" and wing == "lower" and format(L["Lower %s"], inst.name) or nil,
 		wing = wing, wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
 end
 
