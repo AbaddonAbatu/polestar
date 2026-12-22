@@ -1,5 +1,6 @@
 ---
 section: players
 ---
-- Dungeon cards filtered to your faction now show the same quest count as
-  the dungeon's Quests tab (thanks ahmedh01).
+- Dungeon cards now match the Quests tab for your faction. Under All, a
+  single count includes both factions' quests and counts shared quests
+  once (thanks ahmedh01, #6006).

@@ -327,13 +327,26 @@ local function bestAtFact(d)
 	return format(L["best at %d"], b)
 end
 
--- The player's filter counts the rows on their journal page. The catalog
--- filters can use the pack summary because they show unfiltered quest rows.
+-- The player's filter counts their journal rows. Other factions use the
+-- pack totals. All shows both totals when they differ, otherwise one count.
 local function questCount(d, f)
 	local q = d.quests or {}
-	if f == "All" then return max(q.A or 0, q.H or 0), q.A or 0, q.H or 0 end
+	if f == "All" then
+		local a, h = q.A or 0, q.H or 0
+		if a ~= h or a == 0 then return max(a, h), a, h end
+		-- Equal totals can include different quests. The combined list
+		-- counts shared quests once and stays valid for this pack.
+		d.allCount = d.allCount or #D().Quests(d.key)
+		return d.allCount, a, h
+	end
 	local n = q[SIDE[f]] or 0
-	if n > 0 and f == UI.PlayerFaction() then return #D().JournalQuests(d.key, SIDE[f]) end
+	if n > 0 and f == UI.PlayerFaction() then
+		-- Reopening the hub or ticking a card redraws the list. Keep only
+		-- the number, so we don't unpack each visible page again.
+		if not memo.counts then memo.counts = {} end
+		if not memo.counts[d.key] then memo.counts[d.key] = #D().JournalQuests(d.key, SIDE[f]) end
+		return memo.counts[d.key]
+	end
 	return n
 end
 
@@ -2836,7 +2849,7 @@ function DS.Frames() return root, home, pg, segs end
 ns.On("SHOW_DUNGEON", function(key) DS.Show(key) end)
 -- The dungeon list carries names: a late names pack sorts and names it anew.
 local function listChanged()
-	listCache = nil
+	listCache, memo.counts = nil, nil
 	forget()
 	if root and root:IsVisible() then DS.Render() end
 end
@@ -2846,14 +2859,28 @@ Theme.OnChanged(function() if root and root:IsVisible() then DS.Render() end end
 -- Another font measures the quests' lines anew.
 W.OnFontChanged(forget)
 local function questsChanged()
+	memo.counts = nil
 	forget()
-	if root and root:IsVisible() then DS.Render() end
+	if not (root and root:IsVisible()) then return end
+	-- A page can load the quest database while rendering. Its view is
+	-- only set once the render finishes, so we don't re-enter it.
+	if shown.view == "page" then
+		DS.Render()
+	elseif shown.view == "home" and home.psFaction == UI.PlayerFaction() then
+		-- Only personal counts depend on the log, professions and spells.
+		for i = 1, home.psCount do cards[i].psFactsPainted = false end
+		DS.PaintVisible()
+	end
 end
-ns.On("QUESTDB_LOADED", forget)
-ns.RegisterEvent("SKILL_LINES_CHANGED", questsChanged)
-for _, ev in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP" }) do
+ns.On("QUESTDB_LOADED", questsChanged)
+for _, ev in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED", "SPELLS_CHANGED" }) do
 	ns.RegisterEvent(ev, questsChanged)
 end
+ns.RegisterEvent("PLAYER_LEVEL_UP", function()
+	memo.counts = nil
+	forget()
+	if root and root:IsVisible() then DS.Render() end
+end)
 -- An objective done (a quest ready to hand in) or XP gained changes the
 -- plans; the page shows them with its next render.
 for _, ev in ipairs({ "QUEST_LOG_UPDATE", "PLAYER_XP_UPDATE" }) do
