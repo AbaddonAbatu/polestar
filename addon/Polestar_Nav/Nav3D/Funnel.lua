@@ -509,7 +509,8 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 
 		local curW = funnelPolyWeight(t2, p2, opts)
 		local majorShift = abs(curW - prevW) >= 0.24 or (b1 == 1) ~= (b2 == 1) or (b1 == 6) ~= (b2 == 6)
-		if majorShift and abs(curW - prevW) > 0.05 then
+		-- Pin slide portals even when the terrain weights match on both sides.
+		if t1.p[p1] % 32 >= 24 or t2.p[p2] % 32 >= 24 or (majorShift and abs(curW - prevW) > 0.05) then
 			nTrans = nTrans + 1
 			snellIdx[nTrans] = nP
 			snellX[nTrans] = (rx + lx) * 0.5
