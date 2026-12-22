@@ -392,7 +392,7 @@ emit({ tab1 = tab1, tab2 = tab2, tab3 = tab3 })`,
 	for (const [k, v] of Object.entries(out.tab1)) {
 		assert.ok(typeof v === 'string' && v.length > 0, `Tab 1 ${k} must not be blank (got ${JSON.stringify(v)})`);
 	}
-	assert.match(out.tab1.hero, /Polestar 0\.5\.0/);
+	assert.match(out.tab1.hero, /Polestar 0\.5\.1/);
 	assert.match(out.tab1.site, /polestar\.guide/);
 	assert.equal(out.tab1.fullTitle, 'Full Mode');
 	assert.equal(out.tab1.liteTitle, 'Lite Mode');

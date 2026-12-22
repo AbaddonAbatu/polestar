@@ -71,8 +71,7 @@ local function example(text)
 	local Nm = ns.Names
 	local q = "[" .. Nm.Or("quest", 83, "Red Linen Goods") .. "]"
 	local left = "0/6 " .. Nm.Or("item", 1019, "Red Linen Bandana")
-	local tpl = tostring(text or ""):gsub("{zone}", function() return GF.loaded and GF.Private.Here.Zone() or L["your zone"] end)
-	return (tpl:gsub("{progress}", function() return q .. " " .. left end):gsub("{quests}", function() return q end))
+	return (tostring(text or ""):gsub("{progress}", function() return q .. " " .. left end):gsub("{quests}", function() return q end))
 end
 
 -- The cards' boxes, dimmed while the page's switch is off (a disabled cards row greys its label alone).
@@ -150,7 +149,6 @@ register({ tab = MESSAGES, section = L["Message box"],
 -- A message's text tooltip: the variables, then the line as it would be said now (with your quests, else an
 -- example quest).
 local VARS = L["{quests}: the quest links.\n{progress}: the quest links with what is left, e.g. [The Defias Brotherhood] 4/12 Defias Pillager slain.\nEmpty: never sent."]
-	.. "\n" .. L["{zone} shows your current zone."]
 local function preview(text)
 	local live = GF.loaded and GF.PreviewText and GF.HasSampleQuests()
 	local said = live and GF.PreviewText(text) or example(text)
@@ -174,9 +172,6 @@ local MESSAGES_LIST = {
 	{ section = L["Ask to join"], on = "askOn", text = "askMsg",
 		label = L["Whisper when I ask to join"], textLabel = L["Ask to join message"],
 		help = L["On: clicking Ask whispers the message to a player already in a group, asking them to invite you.\nOff: Ask sends nothing.\n\nDefault: on."] },
-	{ section = L["Players here"], on = "hereOn", text = "hereMsg", here = true,
-		label = L["Whisper when I click Ask"], textLabel = L["Players here message"],
-		help = L["Ask whispers this message to a solo player in your zone. For a group it uses the Ask to join message. Turn this off to disable both in Players here."] },
 }
 
 for _, m in ipairs(MESSAGES_LIST) do
@@ -191,13 +186,6 @@ for _, m in ipairs(MESSAGES_LIST) do
 			help = L["The channel the line goes to."],
 			choices = { { value = "GENERAL", label = L["General (zone)"] }, { value = "LFG", label = L["Looking for group"] }, { value = "SAY", label = L["Say"] }, { value = "YELL", label = L["Yell"] } } }
 	end
-	local tip = preview
-	if m.here then
-		controls[#controls + 1] = toggle("hereAutoInvite", L["Invite when they reply yes"],
-			L["Off by default. After you click Ask, short replies like 'yes please' or 'inv me' can trigger an invitation. Players can reply in any supported language. A reply like 'no thanks' cancels the request. If the party is full, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."],
-			{ disabled = function() return boxOff() or not ns.Get(key("hereOn")) end, wide = true })
-		tip = function(text) return preview(GF.loaded and GF.Private.Messages.HereText(text) or text) end
-	end
-	controls[#controls + 1] = { kind = "text", key = key(m.text), label = m.textLabel, help = VARS, tip = tip, disabled = grey, search = "message, text" }
+	controls[#controls + 1] = { kind = "text", key = key(m.text), label = m.textLabel, help = VARS, tip = preview, disabled = grey, search = "message, text" }
 	register({ tab = MESSAGES, section = m.section, controls = controls })
 end

@@ -84,7 +84,7 @@ return {
 	["Mirefin murlocs"] = "Мурлоки Болотного Плавника",
 	-- {area:502} Witch Hill · {npc:14230} Burgle Eye
 	-- plural, as words: Mirefin Puddlejumpers = {npc:4358} Mirefin Puddlejumper · Mirefin Warriors = {npc:4360} Mirefin Warrior
-	["Head north-east past {area:502} to the southern coast (56.2,20.8 to 57.0,21.2): work the Mirefin Puddlejumpers (35-36) along the southern shore, clear of the higher Mirefin Warriors (37-38) and {npc:14230} further north."] = "",
+	["Hunt Mirefin Puddlejumpers along the shore past {area:502}.\nCareful: watch for {npc:14230} and the higher-level Mirefin Warriors."] = "",
 
 	-- Step 18: Swamp Eye Jarl
 	["Swamp Eye Jarl"] = "Ярл «Болотный Глаз»",
@@ -122,7 +122,7 @@ return {
 	["Darkmist Spiders"] = "",
 	-- {npc:4380} Darkmist Widow
 	-- plural, as words: Darkmist Spiders = {npc:4376} Darkmist Spider
-	["Just north-west of Brackenwall, work the Darkmist Spiders (35-36) on the outer south-east slope outside the cavern, staying strictly on the southern slope away from {npc:4380} (40, rare) and the deeper Silkspinners (37-39)."] = "",
+	["Hunt Darkmist Spiders north-west of Brackenwall.\nCareful: watch for {npc:4380} (40, rare) and the higher-level Silkspinners near the cavern."] = "",
 
 	-- Step 23: Questioning Reethe
 	-- {npc:4983} Ogron · {area:2302} Quagmire · {npc:5045} Private Hallan

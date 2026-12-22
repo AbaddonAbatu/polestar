@@ -40,7 +40,7 @@ function CreateFrame(kind, name, parent, template, ...)
 		local info = debug.getinfo(level, "Slf")
 		if not info then break end
 		if stub.addonSources[info.source] and not (Polestar and info.func == Polestar.CreateFrameUnder) then
-			made[f] = info.source:match("[/\\]addon/(.*)$") .. ":" .. info.currentline
+			made[f] = info.source:gsub("\\", "/"):match("/addon/(.*)$") .. ":" .. info.currentline
 			break
 		end
 	end
@@ -90,8 +90,10 @@ function C_Timer.NewTicker(seconds, fn, n)
 	local site = "?"
 	for level = 2, 8 do
 		local info = debug.getinfo(level, "Sl")
-		if info and stub.addonSources[info.source] and not info.source:find("Core/Init.lua", 1, true) then
-			site = info.source:match("[/\\]addon/(.*)$"):match("^[^:]+")
+		-- The source is the checkout's path, with Windows' separators there.
+		local file = info and info.source:gsub("\\", "/") or ""
+		if stub.addonSources[info and info.source] and not file:find("Core/Init.lua", 1, true) then
+			site = file:match("/addon/(.*)$"):match("^[^:]+")
 			break
 		end
 	end
@@ -548,7 +550,6 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 // (view.frame, Nav/MapCanvas.lua) with that view: they need no listing.
 const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 	("Polestar/Core/Init.lua", "UIParent", 1, "applyLayer", "the layer itself: hiding is its Hide()"),
-	("Polestar/GroupFinder/UI/Here.lua", "UIParent", 1, "parent:IsVisible()", "the secure zone search buttons detach when their windows hide or combat starts"),
 	("Polestar/Nav/Arrow.lua", "UIParent", 1, "ArrowHidden", "the arrow: hidden unless Keep the arrow when hidden is on"),
 	("Polestar/Nav/Prompts.lua", "UIParent", 1, "ArrowHidden", "the travel button (secure): with the arrow, changed out of combat"),
 	(

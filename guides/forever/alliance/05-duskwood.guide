@@ -228,12 +228,9 @@ step Abercrombie
 
 step Ghoul Ribs
   zone Duskwood
-  loop
   tip Every ghoul of the Raven Hill Cemetery's north-eastern edge can drop a rib: Flesh Eaters and Bone Chewers (24-27) are the easier kills; Plague Spreaders (27-28) roam the same edge. Mor'Ladim, an elite, wanders the southern graves: keep away from him.
   tip Careful: A Rotted One casts Summon Flesh Eating Worms as it dies, which brings extra adds.
   tip Careful: Lord Malathrom (31) and Commander Felstrom (32), both rares, haunt the cemetery's north and west, and Morbent Fel (32, elite) keeps to the house at its western edge: leave them be.
-  goto 23.6,36.7
-  goto 24.1,36.1
   collect 884 quest 133
   kill 604 quest 58                       -- Plague Spreader, for The Night Watch
 
@@ -259,12 +256,9 @@ step Sven's Camp
 step Skeletal Raiders
   zone Duskwood
   when level>=28
-  loop
   tip From level 28: work the Skeletal Raiders, Healers and Warders on the northern graves of Raven Hill Cemetery, just east of Sven's camp.
   tip Careful: The Warders are 28-29 and the skeletons stand close together: pull one at a time.
   tip Careful: Mor'Ladim, an elite (35), wanders the southern graves, and Commander Felstrom (32, rare) haunts the west part: watch for both.
-  goto 16.8,29.85
-  goto 16.8,28.6
   kill 1110 quest 323                     -- Skeletal Raider (northern graves)
   kill 787 quest 323                      -- Skeletal Healer (northern graves)
   kill 785 quest 323                      -- Skeletal Warder (northern graves)

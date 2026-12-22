@@ -98,3 +98,23 @@ N.Item(100)
 emit({ heard = heard(), asked = #requested })`, 'enUS');
 	assert.deepEqual(out, { heard: false, asked: 0 });
 });
+
+test('cached unreadable item or missing request API does not leave ITEM_DATA_LOAD_RESULT registered', () => {
+	const [out] = run(`
+-- Item 301 is cached according to IsItemDataCachedByID, yet GetItemNameByID returns nil (e.g. unreadable/secret).
+loaded[301] = true
+local origGet = C_Item.GetItemNameByID
+C_Item.GetItemNameByID = function(id) if id == 301 then return nil end return origGet(id) end
+N.Item(301)
+local afterCached = heard()
+
+-- RequestLoadItemDataByID unavailable for item 302: no event will ever fire.
+local origReq = C_Item.RequestLoadItemDataByID
+C_Item.RequestLoadItemDataByID = nil
+N.Item(302)
+local afterUnsupported = heard()
+C_Item.RequestLoadItemDataByID = origReq
+
+emit({ afterCached = afterCached, afterUnsupported = afterUnsupported, asked = #requested })`);
+	assert.deepEqual(out, { afterCached: false, afterUnsupported: false, asked: 0 });
+});
