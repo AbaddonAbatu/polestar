@@ -388,8 +388,10 @@ local function paintBorder(b, hover)
 	elseif isColor(own) then
 		T.Border(b, own[1], own[2], own[3], own[4] or 1, nil, size)
 	else
-		local r, g, bl, a = T.Color("border")
-		T.Border(b, r, g, bl, (a or 0.08) * 2.5, nil, size)
+		local r, g, bl, a = T.Color("windowBorder")
+		if not r then r, g, bl, a = T.Color("border") end
+		local alpha = (a or 0.08) < 0.2 and (a or 0.08) * 2.5 or a
+		T.Border(b, r, g, bl, alpha, nil, size)
 	end
 end
 
@@ -1063,7 +1065,12 @@ end
 -- its row (#5753): `a`, a finished tile's dimming in it. (On TL: the main chunk's
 -- locals are at their limit.)
 function TL.modelAlpha(b, a)
-	if type(b.Model) == "table" then b.Model:SetAlpha(a * (b.psGrey and 0.45 or 1)) end
+	local m = b.Model
+	if type(m) ~= "table" then return end
+	m:SetAlpha(a * (b.psGrey and 0.45 or 1))
+	-- Some creature effects still draw at zero alpha (#7033). Hide only the
+	-- model, not the secure row. SetKeepModelOnHide preserves the creature.
+	if m.drawn and m:IsShown() ~= (a > 0) then m:SetShown(a > 0) end
 end
 
 local function applyAlpha(b)
@@ -1546,7 +1553,8 @@ local function bagQuestItem()
 end
 
 -- Item for the quest item button, or nil. view, raw: QoL.CurrentStep()'s,
--- when the caller has them. When the step has none: the "While you're here"
+-- when the caller has them. Open equip goals can offer wearable items after
+-- explicit use goals. When the step has none: the "While you're here"
 -- line's (Engine.GetWhileHere), its use goal's item or its quest's log item.
 function Buttons.ChooseQuestItem(view, raw)
 	if not view then view, raw = QoL.CurrentStep() end
@@ -1564,6 +1572,14 @@ function Buttons.ChooseQuestItem(view, raw)
 		end
 	end
 	if starter then return starter end
+	for g = 1, #goals do
+		local gv = goals[g]
+		local goal = raw and raw[g]
+		if gv.t == "equip" and QoL.Open(gv) and not (gv.off or (goal and goal.off)) then
+			local item = gv.item or (goal and goal.item)
+			if item and Client.ItemCount(item) > 0 and ns.Compat.IsItemEquipped(item) ~= true then return item end
+		end
+	end
 	openCount = 0
 	for g = 1, #goals do
 		local gv = goals[g]
@@ -1689,7 +1705,7 @@ end
 -- target list asks for more).
 
 local function newGoal(verb, s, g)
-	TL.progress, TL.item = nil, nil
+	TL.progress, TL.item, TL.goalOptional, TL.goalAimed = nil, nil, false, false
 	goalCount = goalCount + 1
 	goalNames[goalCount] = wipe(goalNames[goalCount] or {})
 	goalIds[goalCount] = wipe(goalIds[goalCount] or {})
@@ -1718,6 +1734,8 @@ local function addName(n, id, special, chance, side)
 			step = goalStep[goalCount], goal = goalIndex[goalCount],
 			progStep = TL.progress and goalStep[goalCount] or nil,
 			progGoal = TL.progress and goalIndex[goalCount] or nil,
+			progOptional = TL.progress and TL.goalOptional or nil,
+			progAimed = TL.progress and TL.goalAimed or nil,
 			multi = 1, goals = { [gkey] = true },
 		}
 		return
@@ -1727,11 +1745,19 @@ local function addName(n, id, special, chance, side)
 		info.multi = (info.multi or 1) + 1
 	end
 	-- A later source of the same mob fills in what the first one lacked: a
-	-- kill target that also drops the step's item shows the item.
+	-- kill target that also drops the step's item shows the item. Required
+	-- and arrow-aimed goals also take progress priority over optional ones
+	-- naming the same mob earlier in the step (e.g. optional feathers before
+	-- required kills).
 	if not info.npc then info.npc = id end
-	if not info.progress and TL.progress then
+	if TL.progress and (
+		not info.progress
+		or (TL.goalAimed and not info.progAimed)
+		or (not info.progAimed and info.progOptional and not TL.goalOptional)
+	) then
 		info.progress = TL.progress
 		info.progStep, info.progGoal = goalStep[goalCount], goalIndex[goalCount]
+		info.progOptional, info.progAimed = TL.goalOptional, TL.goalAimed
 	end
 	if TL.item then
 		if not info.items then
@@ -1857,8 +1883,9 @@ end
 
 -- A goal the target button names mobs for: a kill, a collect, or a `use`
 -- whose item works on creatures the guide's data names (`fromNpcs`, #1614).
-local function mobGoal(gv, rg)
+local function mobGoal(gv, rg, qdb)
 	return gv.t == "kill" or gv.t == "collect" or (gv.t == "use" and type((rg or gv).fromNpcs) == "table")
+		or TL.raisedMobs(gv, rg, qdb) ~= nil
 end
 
 -- The goal the arrow points at, among the goals from `from` on, moves to
@@ -1901,10 +1928,13 @@ TL.summonTriggers = {
 -- The mobs of one open kill, collect or use goal (view gv, raw rg) into the
 -- goal newGoal started last. qdb: Polestar.QuestDB when it is loaded.
 local function addGoalNames(gv, rg, qdb)
-	local N = ns.Names
+	local N, E = ns.Names, ns.Engine
+	local wp = E and E.GetWaypoint and E.GetWaypoint()
 	local src = rg.fromNpcs or gv.fromNpcs
 	local p = gv.progress
 	TL.progress = type(p) == "table" and (p.kind == "count" or p.kind == "shared") and p or nil
+	TL.goalOptional = (rg and rg.optional or gv.optional) and true or false
+	TL.goalAimed = type(wp) == "table" and wp.stepIndex == goalStep[goalCount] and wp.goalIndex == goalIndex[goalCount] and true or false
 	if gv.t == "kill" then
 		-- /targetexact needs the name as the client writes it. Elite
 		-- work (compiled `group`) marks the mob; the compiled `npcFaction`
@@ -1925,6 +1955,16 @@ local function addGoalNames(gv, rg, qdb)
 		for i = 1, type(src) == "table" and #src or 0 do
 			local e = src[i]
 			if type(e) == "table" and not TL.summonTriggers[e.npc] then addSource(e, rg) end
+		end
+		return
+	end
+	if gv.t == "talk" then
+		-- Mobs whose death spawns the talk target (#6586: Defenders of
+		-- Darrowshire's spirits rise when ghouls or flayers die).
+		local raisers = TL.raisedMobs(gv, rg, qdb)
+		if raisers then
+			local oi = rg.oi or gv.oi
+			addDroppers(raisers, rg, nil, TL.nearOrder(qdb, tonumber(gv.quest) and tonumber(oi) and gv.quest * 100 + oi, raisers))
 		end
 		return
 	end
@@ -1951,7 +1991,6 @@ local function addGoalNames(gv, rg, qdb)
 	-- A skinning step's gathering area (Engine.AreaBeasts): the beasts of the area the arrow leads to, which
 	-- stand alone; the goal's sources are the item's (#5297: Heavy Leather's named Dire Maul's elites while
 	-- the step sent the player to Dustwallow Marsh).
-	local E = ns.Engine
 	local beasts = E and E.AreaBeasts and goalStep[goalCount] and E.AreaBeasts(goalStep[goalCount], goalIndex[goalCount])
 	if beasts then
 		local before = #goalNames[goalCount]
@@ -1991,6 +2030,26 @@ end
 local function loadedQuestDB()
 	local QDB = ns.QuestDB
 	return QDB and QDB.IsLoaded and QDB.IsLoaded() and QDB or nil
+end
+
+-- Mobs whose death spawns a `talk` goal's target (#6586, QuestDB.RAISED_BY),
+-- else nil. Defined on TL to avoid adding a top-level local.
+function TL.raisedMobs(gv, rg, qdb)
+	if not (gv and gv.t == "talk" and gv.quest) then return nil end
+	rg = rg or gv
+	local oi = rg.oi or gv.oi
+	qdb = qdb or loadedQuestDB()
+	if not (oi and qdb and qdb.GetObjectiveRaisers) then return nil end
+	return qdb.GetObjectiveRaisers(gv.quest, oi)
+end
+
+function TL.hasOptionalQuestKill(goals, own, skipIdx, quest)
+	if not quest then return false end
+	for i = 1, own do
+		local g = i ~= skipIdx and goals[i]
+		if g and g.t == "kill" and g.quest == quest and g.optional and QoL.Open(g) then return true end
+	end
+	return false
 end
 
 -- The goals from `from` on into out (with their verbs, ids, marks and
@@ -2074,9 +2133,11 @@ local function addHereGoals(qdb, skip)
 	local E = ns.Engine
 	if not (E and E.GetWhileHereList and E.AlongGoal) then return end
 	for _, v in ipairs(E.GetWhileHereList()) do
-		if v ~= skip and (v.t == "kill" or v.t == "collect") and QoL.Open(v) then
-			newGoal(v.t, v.step, v.index)
-			addGoalNames(v, E.AlongGoal(v.step, v.index) or v, qdb)
+		local rv = E.AlongGoal(v.step, v.index) or v
+		local raisers = TL.raisedMobs(v, rv, qdb)
+		if v ~= skip and (v.t == "kill" or v.t == "collect" or raisers) and QoL.Open(v) then
+			newGoal(raisers and "kill" or v.t, v.step, v.index)
+			addGoalNames(v, rv, qdb)
 		end
 	end
 end
@@ -2439,6 +2500,12 @@ function TL.spread(g, k)
 	end
 end
 
+function TL.tripTargetOn()
+	local Nav = ns.Nav
+	local trip = Nav and Nav.Trip and Nav.Trip()
+	return trip ~= nil and trip.npc ~= nil and not ns.Hidden() and not (ns.LiteMode and ns.LiteMode()) and not ns.PauseHides("window")
+end
+
 -- On the way to an NPC the player picked (Nav.Trip's npc: a nearby service
 -- such as Repair, a trainer), that NPC first among the names, as an NPC
 -- goal's (#4872): the arrow leads there, so the target button and the list
@@ -2511,10 +2578,11 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	wipe(TL.nameSide)
 	if TL.keep then wipe(TL.info) end
 	goalCount = 0
-	if not view then view, raw = QoL.CurrentStep() end
+	if view == nil then view, raw = QoL.CurrentStep() end
 	if not view then
+		if npcs then TL.tripFirst() end
 		TL.keep = false
-		return names, nameVerb, nameNpc, nameSpecial, nil, TL.nameSide
+		return names, nameVerb, nameNpc, nameSpecial, TL.more, TL.nameSide
 	end
 	local qdb = loadedQuestDB()
 	local E = ns.Engine
@@ -2544,15 +2612,16 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	local named = false
 	-- The While you're here row the player aimed the arrow at, first (#2011).
 	local aimed = here and E and E.AlongGoal and hereAimed()
-	local aimedNpc = aimed and NPC_VERBS[aimed.t]
+	local aimedRa = aimed and (E.AlongGoal(aimed.step, aimed.index) or aimed)
+	local aimedRaisers = aimed and TL.raisedMobs(aimed, aimedRa, qdb)
+	local aimedNpc = aimed and NPC_VERBS[aimed.t] and not aimedRaisers
 	if aimed then
-		local ra = E.AlongGoal(aimed.step, aimed.index) or aimed
-		newGoal(aimed.t, aimed.step, aimed.index)
+		newGoal(aimedRaisers and "kill" or aimed.t, aimed.step, aimed.index)
 		if aimedNpc then
-			local N, id = ns.Names, aimed.npc or ra.npc
-			addName((id and N and N.Npc(id)) or aimed.npcName or ra.npcName, id)
+			local N, id = ns.Names, aimed.npc or aimedRa.npc
+			addName((id and N and N.Npc(id)) or aimed.npcName or aimedRa.npcName, id)
 		else
-			addGoalNames(aimed, ra, qdb)
+			addGoalNames(aimed, aimedRa, qdb)
 			named = #goalNames[goalCount] > 0
 		end
 	end
@@ -2566,8 +2635,10 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 		local wp = E and E.GetWaypoint and E.GetWaypoint()
 		local g = type(wp) == "table" and wp.stepIndex == stepIndex and wp.goalIndex
 		local gv = g and g <= own and goals[g]
-		if gv and QoL.Open(gv) and NPC_VERBS[gv.t] then
-			local rg = raws and raws[g] or gv
+		local rg = gv and (raws and raws[g] or gv)
+		if gv and QoL.Open(gv) and NPC_VERBS[gv.t]
+			and not TL.raisedMobs(gv, rg, qdb)
+			and not (gv.t == "talk" and TL.hasOptionalQuestKill(goals, own, g, gv.quest)) then
 			newGoal(gv.t, stepIndex, g)
 			local N, id = ns.Names, gv.npc or rg.npc
 			addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
@@ -2596,8 +2667,8 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	for g = 1, own do
 		local gv = goals[g]
 		local rg = raws and raws[g] or gv
-		if QoL.Open(gv) and mobGoal(gv, rg) and not (toTake and gv.quest and toTake[gv.quest]) then
-			newGoal(gv.t, stepIndex, g)
+		if QoL.Open(gv) and mobGoal(gv, rg, qdb) and not (toTake and gv.quest and toTake[gv.quest]) then
+			newGoal(TL.raisedMobs(gv, rg, qdb) and "kill" or gv.t, stepIndex, g)
 			addGoalNames(gv, rg, qdb)
 			named = named or #goalNames[goalCount] > 0
 		elseif npcs and QoL.Open(gv) and gv.t == "skill" and tonumber(rg.skillLine) == 393 then
@@ -2630,7 +2701,7 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 		for g = 1, own do
 			local gv = goals[g]
 			local rg = raws and raws[g] or gv
-			if QoL.Open(gv) and NPC_VERBS[gv.t] and not (gv.t == "turnin" and toComplete and gv.quest and toComplete[gv.quest]) then
+			if QoL.Open(gv) and NPC_VERBS[gv.t] and not TL.raisedMobs(gv, rg, qdb) and not (gv.t == "turnin" and toComplete and gv.quest and toComplete[gv.quest]) then
 				newGoal(gv.t, stepIndex, g)
 				local id = gv.npc or rg.npc
 				addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
@@ -2649,8 +2720,8 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	for g = own + 1, #goals do
 		local gv = goals[g]
 		local rg = raws and raws[g] or gv
-		if QoL.Open(gv) and mobGoal(gv, rg) then
-			newGoal(gv.t, gv.step, gv.index)
+		if QoL.Open(gv) and mobGoal(gv, rg, qdb) then
+			newGoal(TL.raisedMobs(gv, rg, qdb) and "kill" or gv.t, gv.step, gv.index)
 			addGoalNames(gv, rg, qdb)
 		end
 	end
@@ -2710,9 +2781,10 @@ function Buttons.AccountTargetNames(view, raw)
 	end
 	for g = 1, own do
 		local gv, rg = goals[g], raws and raws[g] or goals[g]
-		if QoL.Open(gv) and (mobGoal(gv, rg) or NPC_VERBS[gv.t]) then
-			newGoal(gv.t, stepIndex, g)
-			if NPC_VERBS[gv.t] then
+		if QoL.Open(gv) and (mobGoal(gv, rg, qdb) or (NPC_VERBS[gv.t] and not (gv.t == "talk" and TL.hasOptionalQuestKill(goals, own, g, gv.quest)))) then
+			local raisers = TL.raisedMobs(gv, rg, qdb)
+			newGoal(raisers and "kill" or gv.t, stepIndex, g)
+			if NPC_VERBS[gv.t] and not raisers then
 				local N, id = ns.Names, gv.npc or rg.npc
 				addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
 			else addGoalNames(gv, rg, qdb) end
@@ -2723,9 +2795,10 @@ function Buttons.AccountTargetNames(view, raw)
 	local first = goalCount + 1
 	for g = own + 1, #goals do
 		local gv, rg = goals[g], raws and raws[g] or goals[g]
-		if QoL.Open(gv) and (mobGoal(gv, rg) or NPC_VERBS[gv.t]) then
-			newGoal(gv.t, gv.step, gv.index)
-			if NPC_VERBS[gv.t] then
+		if QoL.Open(gv) and (mobGoal(gv, rg, qdb) or NPC_VERBS[gv.t]) then
+			local raisers = TL.raisedMobs(gv, rg, qdb)
+			newGoal(raisers and "kill" or gv.t, gv.step, gv.index)
+			if NPC_VERBS[gv.t] and not raisers then
 				local N, id = ns.Names, gv.npc or rg.npc
 				addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
 			else addGoalNames(gv, rg, qdb) end
@@ -2737,9 +2810,10 @@ function Buttons.AccountTargetNames(view, raw)
 	if E and E.GetWhileHereList and E.AlongGoal then
 		for _, gv in ipairs(E.GetWhileHereList()) do
 			local rg = E.AlongGoal(gv.step, gv.index) or gv
-			if QoL.Open(gv) and (mobGoal(gv, rg) or NPC_VERBS[gv.t]) then
-				newGoal(gv.t, gv.step, gv.index)
-				if NPC_VERBS[gv.t] then
+			if QoL.Open(gv) and (mobGoal(gv, rg, qdb) or NPC_VERBS[gv.t]) then
+				local raisers = TL.raisedMobs(gv, rg, qdb)
+				newGoal(raisers and "kill" or gv.t, gv.step, gv.index)
+				if NPC_VERBS[gv.t] and not raisers then
 					local N, id = ns.Names, gv.npc or rg.npc
 					addName((id and N and N.Npc(id)) or gv.npcName or rg.npcName, id)
 				else addGoalNames(gv, rg, qdb) end
@@ -3105,7 +3179,7 @@ end
 -- is a living unit, else nil: a corpse, a unit of another name or no target
 -- keeps the clear. (Fields, not locals: the file is at Lua's local limit.)
 function Buttons.CycleIndex(list)
-	if not (list and UnitExists and UnitExists("target")) or (UnitIsDead and UnitIsDead("target")) then return nil end
+	if not (list and UnitExists and ns.Compat.Readable(UnitExists("target"))) or (UnitIsDead and ns.Compat.Readable(UnitIsDead("target"))) then return nil end
 	local name = ns.Compat.Readable(UnitName and UnitName("target"))
 	if not name then return nil end
 	for i = 1, #list do
@@ -3539,7 +3613,7 @@ do
 	-- try again), so it is called once the client has it. true when drawn,
 	-- false while it waits, nil once it waited too long.
 	local function paintModel(r, m, close)
-		if m.drawn == r.npc and m:IsShown() then return true end
+		if m.drawn == r.npc then return true end
 		m.drawn = nil
 		m:Hide()
 		local now = GetTime and GetTime() or 0
@@ -3550,7 +3624,7 @@ do
 			return false
 		end
 		waiting[r.npc] = nil
-		m:Show()
+		if m:GetAlpha() > 0 then m:Show() end
 		m.drawn = r.npc
 		m:SetCreature(r.npc)
 		if m.SetPortraitZoom then m:SetPortraitZoom(1) end
@@ -4341,6 +4415,8 @@ do
 			color(r.Note, "textDim")
 			paintTones(r)
 		else
+			r.Icon:SetTexture(media("logo"))
+			r.Icon:SetVertexColor(1, 1, 1, 1)
 			color(r.Label, "textDim")
 		end
 		paintBorder(r, r.psHover)
@@ -4503,7 +4579,7 @@ do
 	applyTarget = function(b)
 		-- The Polestar mark is not secure: hidden with Polestar (or the guide) at
 		-- once, in a fight too; the rows follow once it ends.
-		if TL.anchor and not Buttons.Shown() then TL.anchor:Hide() end
+		if TL.anchor and not (Buttons.Shown() or TL.tripTargetOn()) then TL.anchor:Hide() end
 		QoL.Secure("target", function()
 			local list = target.list
 			-- The list keeps its order: only the single button cycles. A name that
@@ -4766,6 +4842,23 @@ function Buttons.GuideNameMacro(goal, raw)
 	local t = goal.t
 	if t ~= "kill" and t ~= "collect" and not NPC_VERBS[t] then return nil end
 	local N = ns.Names
+	local raisers = TL.raisedMobs(goal, raw)
+	if raisers then
+		local qdb = loadedQuestDB()
+		local oi = raw.oi or goal.oi
+		local order = qdb and TL.nearOrder(qdb, tonumber(goal.quest) and tonumber(oi) and goal.quest * 100 + oi, raisers)
+		local list = {}
+		for j = 1, #raisers do
+			local e = raisers[order and order[j] or j]
+			local rname = (e.id and N and N.Npc and N.Npc(e.id)) or e.name
+			if Buttons.MacroSafeName(rname) then list[#list + 1] = rname end
+		end
+		if #list > 0 then
+			local macro = Buttons.TargetMacro(list, 1, Buttons.MarkLine("mob"), nil, nil, "kill")
+			if macro and #macro <= MACRO_LIMIT then return macro, list[1], "mob" end
+		end
+		return nil
+	end
 	-- Keep a chosen name with its chosen ID: an unnamed/raw candidate must
 	-- not replace the view's named candidate with another localized NPC.
 	local chosen = goal.npc ~= nil or goal.npcName ~= nil
@@ -4814,7 +4907,7 @@ local function stepGoal(view, raw, goals, optional)
 				if item and Client.ItemCount(item) > 0 and not onTaxi() then return "item", item end
 			elseif t == "hearth" then
 				if canHearth() then return "item", Client.HEARTHSTONE end
-			elseif t == "kill" or t == "collect" then
+			elseif t == "kill" or t == "collect" or TL.raisedMobs(gv, rg) then
 				-- This goal's own mobs decide; the key then cycles all the step's.
 				if #Buttons.TargetNames({ goals = { gv } }, { rg }) > 0 then
 					local names, verbs, _, _, _, sides = Buttons.TargetNames(view, raw)
@@ -5007,18 +5100,18 @@ function Buttons.InteractStage(view, raw)
 		if questWin == "progress" then return "continue" end
 		return (GetNumQuestChoices and GetNumQuestChoices() or 0) <= 1 and "complete" or nil
 	end
-	if not (UnitExists and UnitExists("target")) or (UnitIsPlayer and UnitIsPlayer("target")) then return nil end
+	if not (UnitExists and ns.Compat.Readable(UnitExists("target"))) or (UnitIsPlayer and ns.Compat.Readable(UnitIsPlayer("target"))) then return nil end
 	-- A secret name (Forever's combat restrictions) reads as unknown: comparing
 	-- one throws (#1182); the NPC id still matches.
 	local name = ns.Compat.Readable(UnitName and UnitName("target"))
-	if UnitIsDead and UnitIsDead("target") then
+	if UnitIsDead and ns.Compat.Readable(UnitIsDead("target")) then
 		local list = Buttons.TargetNames(view, raw)
 		for i = 1, #list do
 			if list[i] == name then return "interact" end
 		end
 		return nil
 	end
-	if UnitCanAttack and UnitCanAttack("player", "target") then return nil end
+	if UnitCanAttack and ns.Compat.Readable(UnitCanAttack("player", "target")) then return nil end
 	local npc = ns.Compat.GetNpcID("target")
 	return openGoal(view, raw, function(gv, rg)
 		return NPC_VERBS[gv.t] and ((npc ~= nil and (gv.npc or rg.npc) == npc) or (name ~= nil and (gv.npcName or rg.npcName) == name))
@@ -5136,7 +5229,7 @@ function TL.tryFastRefresh()
 	if guideId ~= snap.guideId or stepIdx ~= snap.stepIdx or liveIdx ~= snap.liveIdx then return false end
 	if onTaxi() ~= snap.onTaxi then return false end
 	if farWatched ~= nil and npcsFar() ~= farWatched then return false end
-	if QoL.On("stepInteract") and UnitExists and UnitExists("target") and UnitIsDead and UnitIsDead("target") then return false end
+	if QoL.On("stepInteract") and UnitExists and ns.Compat.Readable(UnitExists("target")) and UnitIsDead and ns.Compat.Readable(UnitIsDead("target")) then return false end
 	local goals = view.goals
 	local gn = goals and #goals or 0
 	if gn ~= snap.goalN then return false end
@@ -5290,7 +5383,11 @@ local function refresh()
 	-- and the interact stage keep MAX_NAMES.
 	local cap = not simple() and ns.Get("qol.targetRows") or MAX_NAMES
 	local list, verbs, ids, marks, more, sides
-	if QoL.On("targetButton") and guideShown and view then list, verbs, ids, marks, more, sides = Buttons.TargetNames(view, raw, true, true, cap, true) else list = TL.EMPTY end
+	if QoL.On("targetButton") and ((guideShown and view) or TL.tripTargetOn()) then
+		list, verbs, ids, marks, more, sides = Buttons.TargetNames(guideShown and view or false, guideShown and raw or nil, true, guideShown, cap, true)
+	else
+		list = TL.EMPTY
+	end
 	-- The mark settings and who may mark (Buttons.MarkRight) are part of both
 	-- signatures, so changing one re-applies; so is the left click's ping
 	-- (Buttons.QuestPingLine), on or off.
@@ -5615,6 +5712,8 @@ end)
 ns.On("QUEST_LOG_REFRESH", refreshOnLog)
 -- The bags' green items for an Enchanting guide's disenchant (QoL/DisenchantBag.lua), and the way picked.
 ns.On("DISENCHANT_BAG_CHANGED", TL.refreshFullSoon)
+-- A wearable item an open `equip` goal names (Buttons.ChooseQuestItem) leaves the button once it is worn.
+ns.RegisterEvent("PLAYER_EQUIPMENT_CHANGED", TL.refreshFullSoon)
 ns.RegisterEvent("BAG_UPDATE_COOLDOWN", repaintItems)
 -- The route's teleport in the Hearthstone's slot: its cooldown's sweep, and what the step key does with it.
 ns.RegisterEvent("SPELL_UPDATE_COOLDOWN", function()
@@ -5646,6 +5745,9 @@ ns.On("RARE_NEARBY", TL.refreshFullSoon)
 ns.On("FLIGHT_MARK_CHANGED", TL.refreshFullSoon)
 ns.On("QUESTDB_LOADED", TL.refreshFullSoon)
 ns.On("NAME_LEARNED", TL.refreshFullSoon)
+-- Every change, quiet ones too (QoL/Space.lua): the bag button needs only the others, but the step key
+-- (Buttons.StepAction) reads the bags (a use goal's item, the Hearthstone, disenchanting), and a quiet change can
+-- be an item acquired.
 ns.On("BAG_SPACE", TL.refreshFullSoon)
 ns.On("WHILE_HERE_CHANGED", TL.refreshFullSoon)
 ns.On("QUEST_LOOT_CHANGED", TL.refreshFullSoon)

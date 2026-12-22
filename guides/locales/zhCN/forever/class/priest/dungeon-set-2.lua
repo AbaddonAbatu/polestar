@@ -88,12 +88,14 @@ return {
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "穆克斯收下 {item:21938}，然后索要你已有的 {item:21939}，并给你 {item:22115}。一直保留显灵器到最后：这是看见 {npc:16016} 和 {npc:16033} 的唯一方法。",
 
 	-- Step 16: Deliana: Just Compensation
-	-- {quest:84163} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme
-	["{quest:84163} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84163} 需要你的 {item:16696}：{area:1583} 的怪物稀有掉落，或去拍卖行买；以及你的 {item:16692}：{area:2279} 的 {npc:10811} 掉落（约 18%），或去拍卖行买。",
+	-- {quest:84163} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84163} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 17: Mokvar: Just Compensation
-	-- {quest:84171} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme
-	["{quest:84171} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84171} 需要你的 {item:16696}：{area:1583} 的怪物稀有掉落，或去拍卖行买；以及你的 {item:16692}：{area:2279} 的 {npc:10811} 掉落（约 18%），或去拍卖行买。",
+	-- {quest:84171} Just Compensation · {item:16696} Devout Belt · {area:1583} Blackrock Spire · {item:16692} Devout Gloves · {npc:10811} Archivist Galford · {area:2279} Stratholme · {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:16016} Anthion Harmon
+	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
+	["{quest:84171} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house.\nBefore you leave for {area:2279}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides for {npc:16016}. Take any banked materials out now."] = "",
 
 	-- Step 18: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
@@ -271,4 +273,6 @@ return {
 	-- ["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}: use the Ghost Revealer there. {quest:8961} wants the {item:21987} ({npc:9017} in {area:1584}), the {item:21988} ({npc:9816} in Upper Blackrock Spire), the {item:21989} (the {npc:15206} in {zone:1451}) and a {item:22014} from the {faction:529}."] = "{npc:16033} 的灵魂站在 {area:254} 高处、{area:1583} 传送门前的平台上：在那里使用灵魂显形器。{quest:8961} 需要 {item:21987}（{area:1584} 的 {npc:9017}）、{item:21988}（黑石塔上层的 {npc:9816}）、{item:21989}（{zone:1451} 的 {npc:15206}），以及来自 {faction:529} 的一个 {item:22014}。",
 	-- ["{npc:230317}: Saving the Best for Last"] = "{npc:230317}：最好的留到最后",
 	-- ["{npc:230319}: Saving the Best for Last"] = "{npc:230319}：最好的留到最后",
+	-- ["{quest:84163} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84163} 需要你的 {item:16696}：{area:1583} 的怪物稀有掉落，或去拍卖行买；以及你的 {item:16692}：{area:2279} 的 {npc:10811} 掉落（约 18%），或去拍卖行买。",
+	-- ["{quest:84171} takes your {item:16696}: a rare drop from the mobs of {area:1583}, or the auction house, and your {item:16692}: {npc:10811} in {area:2279} (about 18%), or the auction house."] = "{quest:84171} 需要你的 {item:16696}：{area:1583} 的怪物稀有掉落，或去拍卖行买；以及你的 {item:16692}：{area:2279} 的 {npc:10811} 掉落（约 18%），或去拍卖行买。",
 }

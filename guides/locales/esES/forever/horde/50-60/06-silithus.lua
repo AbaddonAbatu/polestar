@@ -36,7 +36,6 @@ return {
 	-- {area:976} Gadgetzan
 	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "",
 	-- {item:12928} Umi's Mechanical Yeti
-	-- was: ["Scare {npc:7583} with {item:12928}"] = "Asusta a {npc:7583} con {item:12928}"
 	["Scare Sprinkle with {item:12928}"] = "",
 
 	-- Step 6: Alchemist Pestlezugg

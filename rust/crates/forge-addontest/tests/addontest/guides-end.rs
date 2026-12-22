@@ -56,13 +56,14 @@ local function forSome(s, v)
 	end
 	return any
 end
--- forAll: the last step for everyone.
+-- As in Own.lastWork at guide end, a via step and work carried
+-- to the next guide do not finish this guide. forAll excludes class-only work.
 local function lastWork(below, forAll)
 	for s = (below or #g.steps + 1) - 1, 1, -1 do
 		local v = E.GetStepView(s)
-		if v and v.status ~= "na" and not g.steps[s].along and not (forAll and forSome(s, v)) then
+		if v and v.status ~= "na" and not g.steps[s].along and not g.steps[s].via and not (forAll and forSome(s, v)) then
 			for gi, goal in ipairs(g.steps[s].goals) do
-				if goal.t ~= "note" and not goal.optional and v.goals[gi] and v.goals[gi].status ~= "na" then return s end
+				if goal.t ~= "note" and not goal.optional and not goal.carriedTo and v.goals[gi] and v.goals[gi].status ~= "na" then return s end
 			end
 		end
 	end
@@ -103,6 +104,17 @@ local function satisfy(s, again)
 			elseif t == "level" then w.setLevel(math.floor(goal.level or 1) + ((goal.frac or (goal.level or 1) % 1 > 0) and 1 or 0))
 			elseif t == "goto" or t == "explore" then
 				if goal.map and goal.x then w.moveTo(goal.map, goal.x, goal.y); stub.advance(1.5) end
+				-- Arrival tracking runs on the live step. Check off the visited
+				-- departure point before flying to a hand-in ahead of it.
+				if t == "goto" and goal.map and goal.x and not E.GoalDone(s, gi) then
+					for j = gi + 1, #g.steps[s].goals do
+						local later = g.steps[s].goals[j]
+						if later.t == "turnin" and not later.optional and view.goals[j].status ~= "na" then
+							E.ToggleGoal(s, gi)
+							break
+						end
+					end
+				end
 				if t == "explore" and goal.area then w.explore(goal.area) end
 			elseif t == "fly" or t == "hearth" or t == "enter" then
 				if goal.location then w.setZone(goal.location, goal.location) end
@@ -138,8 +150,11 @@ end
 -- beads are in the bags, at the end of Horde 50-60/07) hands the end to that
 -- step: the player does it too.
 local s = lastWork(nil, true)
-for _ = 1, 3 do
-	if not s or s <= live or ENDS[1] then break end
+-- Conditional hand-ins can expose a sequence of earlier steps.
+-- Stop at the first unchanged or repeated step.
+local tried = {}
+while s and s > live and not ENDS[1] and not tried[s] do
+	tried[s] = true
 	satisfy(s)
 	stub.advance(2)
 	local now = lastWork(nil, true)
@@ -249,14 +264,26 @@ fn every_leveling_guide_ends_when_its_last_step_is_done_ahead_of_the_live_step()
 		// 12-15, ends on Zor Lonetree's The Spirits of Stonetalon, from 13) is the engine's last step all the same,
 		// while at the guide's first level its accept reads unavailable and the check would take the step before it
 		// as the last: the character starts at the level those accepts need.
-		let need = steps.last().filter(|last| last.get("only").is_nullish()).map_or(0.0, |last| {
-			last.get("goals")
-				.items()
-				.iter()
-				.filter(|x| s(x, "t") == "accept" && s(x, "optional") != "true" && x.get("only").is_nullish())
-				.filter_map(|x| data.quests.get(&s(x, "quest")).get("minLevel").as_num())
-				.fold(0.0, f64::max)
-		});
+		// Conditional hand-ins and training after the last common step may
+		// be unavailable. Include the accepts at the last unconditional stop.
+		let need = steps
+			.iter()
+			.rev()
+			.find(|st| {
+				st.get("only").is_nullish()
+					&& st.get("when").items().is_empty()
+					&& s(st, "along") != "true"
+					&& s(st, "via") != "true"
+					&& st.get("goals").items().iter().any(|g| s(g, "t") != "note" && s(g, "optional") != "true" && g.get("only").is_nullish() && g.get("carriedTo").is_nullish())
+			})
+			.map_or(0.0, |last| {
+				last.get("goals")
+					.items()
+					.iter()
+					.filter(|x| s(x, "t") == "accept" && s(x, "optional") != "true" && x.get("only").is_nullish())
+					.filter_map(|x| data.quests.get(&s(x, "quest")).get("minLevel").as_num())
+					.fold(0.0, f64::max)
+			});
 		let first = steps.iter().flat_map(|st| st.get("goals").items()).find(|x| !x.get("map").is_nullish() && !x.get("x").is_nullish());
 		let faction = if faction == "undefined" {
 			if race == "Orc" || race == "Troll" || race == "Tauren" || race == "Scourge" {

@@ -89,11 +89,11 @@ return {
 
 	-- Step 14: Ekkal: The Legashi Threat
 	-- {npc:235903} Ekkal · {quest:86746} The Legashi Threat
-	["Back south-west to {npc:235903} by the road to hand in {quest:86746}."] = "",
+	["Back south-west to {npc:235903} by the road to hand in {quest:86746}."] = "往西南回到路边，找{npc:235903}交还“{quest:86746}”。",
 
 	-- Step 15: Ekkal: Report to Rageroar
 	-- {area:1769} Timbermaw Hold · {npc:235903} Ekkal · {npc:236573} Gatekeeper Rageroar · {area:1225} Ursolan
-	["Once you are Neutral with {area:1769}, {npc:235903} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills."] = "",
+	["Once you are Neutral with {area:1769}, {npc:235903} opens his note for {npc:236573} at {area:1225}, just north-west of the satyr hills."] = "在{area:1769}的声望达到中立后，{npc:235903}就会让你给{area:1225}的{npc:236573}送信。那里就在萨特出没的山丘西北边。",
 
 	-- Step 16: Ursolan
 	-- {area:1225} Ursolan · {quest:86799} Encroaching Corruption · {npc:235909} Furze · {npc:235906} Elder Bramblesnap · {npc:236573} Gatekeeper Rageroar
@@ -166,7 +166,7 @@ return {
 
 	-- Step 26: Kim'jael
 	-- {npc:8420} Kim'jael
-	["Back north to {npc:8420} with the rune."] = "",
+	["Back north to {npc:8420} with the rune."] = "带着符文往北回去找{npc:8420}。",
 
 	-- Step 27: Korsa: Legashi Stronghold
 	-- {npc:236770} Korsa · {area:16234} Legashi Stronghold · {quest:86777} Master Feardred · {quest:86792} Thinning Their Forces · {npc:235892} Prince Halanox
@@ -177,7 +177,7 @@ return {
 	["Legashi Blackguards"] = "雷加斯黑卫士",
 	-- {npc:235892} Prince Halanox
 	-- plural, as words: Legashi Blackguards = {npc:236876} Legashi Blackguard
-	["Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east."] = "沿要塞西侧山脊击杀雷加斯黑卫士，远离东边的{npc:235892}（55级精英）。",
+	["Hunt Legashi Blackguards at the stronghold.\nCareful: watch for {npc:235892} (55, elite) inside."] = "",
 
 	-- Step 29: Graal: Later, Satyr
 	-- {npc:237007} Graal · {area:16234} Legashi Stronghold · {npc:236770} Korsa
@@ -309,9 +309,8 @@ return {
 	["Follow the road north-east to {area:1767}: Angerclaw Grizzlies and Felpaw Ravagers roam the woods for Talo, and their organs are {npc:10920}'s. {npc:9529}'s {item:11503} comes from the Warpwood elementals inside {area:1768}, next."] = "沿路向东北前往{area:1767}。怒爪灰熊和魔爪掠夺者在林中游荡，是塔罗的任务目标，掉落的器官交给{npc:10920}。接下来为{npc:9529}收集{item:11503}，去{area:1768}里打曲木元素。",
 	-- {item:277958} Putrescent Bear Organs
 	["{item:277958}, from the Angerclaw bears"] = "{item:277958}，来自怒爪灰熊",
-	-- {item:277959} Putrescent Wolf Organs · {area:1767} Irontree Woods
-	-- plural, as words: Felpaw Ravagers = {npc:8961} Felpaw Ravager
-	["{item:277959}, from the Felpaw Ravagers in {area:1767}"] = "{item:277959}，由{area:1767}的魔爪掠夺者掉落",
+	-- {item:277959} Putrescent Wolf Organs
+	["{item:277959}, from Felpaw wolves"] = "",
 
 	-- Step 54: Irontree Woods
 	-- {area:1768} Irontree Cavern
@@ -325,7 +324,7 @@ return {
 
 	-- Step 56: Nafien
 	-- {npc:15395} Nafien · {area:1769} Timbermaw Hold · {quest:8461} Deadwood of the North · {area:1762} Felpaw Village
-	["The road ends at {npc:15395}, outside the {area:1769} tunnel in the far north-east. Take {quest:8461} while you stand right beside {area:1762}."] = "",
+	["The road ends at {npc:15395}, outside the {area:1769} tunnel in the far north-east. Take {quest:8461} while you stand right beside {area:1762}."] = "沿路走到尽头，{npc:15395}就在最东北边的{area:1769}隧道外。趁你就在{area:1762}旁边，接下“{quest:8461}”。",
 
 	-- Step 57: Felpaw Village: Deadwood furbolgs
 	-- {area:1762} Felpaw Village
@@ -342,9 +341,9 @@ return {
 
 	-- Step 60: Moonglade flight path
 	-- {area:493} Moonglade
-	["{area:493} flight path"] = "",
+	["{area:493} flight path"] = "{area:493}飞行点",
 	-- {area:1769} Timbermaw Hold · {area:493} Moonglade · {npc:12740} Faustron · {area:656} Lake Elune'ara · {zone:1452} Winterspring
-	["Inside {area:1769}, dip through its north-west branch into {area:493} and learn the flight path from {npc:12740} beside {area:656} before heading out the {zone:1452} exit."] = "",
+	["Inside {area:1769}, dip through its north-west branch into {area:493} and learn the flight path from {npc:12740} beside {area:656} before heading out the {zone:1452} exit."] = "在{area:1769}里走西北岔道进入{area:493}，先找{area:656}旁边的{npc:12740}开通飞行点，再从通往{zone:1452}的出口出去。",
 
 	-- Step 61: Into Winterspring
 	-- {zone:1452} Winterspring
@@ -352,7 +351,7 @@ return {
 
 	-- Step 62: Salfa
 	-- {npc:11556} Salfa · {zone:1452} Winterspring
-	["{npc:11556} stands right outside the {zone:1452} mouth of the Timbermaw tunnel."] = "",
+	["{npc:11556} stands right outside the {zone:1452} mouth of the Timbermaw tunnel."] = "{npc:11556}就在木喉要塞隧道通往{zone:1452}的洞口外。",
 
 	-- Step 63: Donova Snowden
 	-- {npc:9298} Donova Snowden · {area:2246} Frostfire Hot Springs · {quest:5082} Threat of the Winterfall
@@ -516,6 +515,7 @@ return {
 	-- ["Use the {quest:91497} from your bags beside a crystal: {npc:8578} (55) comes to the explosion and drops her head"] = "站在一块水晶旁，从背包使用{quest:91497}。爆炸会引来{npc:8578}（55级），击杀后会掉落她的头颅",
 	-- ["Walk into the {area:1769} tunnel beside {npc:15395} and never attack the Timbermaw furbolgs inside. The tunnel opens into {zone:1452}; follow the road east to {area:2255}, the goblin town where the next guide starts."] = "走进{npc:15395}旁边的{area:1769}隧道，千万别攻击里面的木喉熊怪。隧道出口在{zone:1452}；沿道路向东前往地精城镇{area:2255}，下一个指南从那里开始。",
 	-- ["Walk {npc:11018} out of {area:1770} and keep her alive until she is out of the cave."] = "护送{npc:11018}离开{area:1770}，保护她直到走出洞穴。",
+	-- ["Work the Legashi Blackguards along the western ridge of the stronghold, staying well clear of {npc:235892} (55, elite) to the east."] = "沿要塞西侧山脊击杀雷加斯黑卫士，远离东边的{npc:235892}（55级精英）。",
 	-- ["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。",
 	-- ["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it.\nTake a {object:176092} from the crate next to Derrington for {quest:5096}."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。\n从德灵顿旁边的箱子里拿一个{object:176092}，用于{quest:5096}。",
 	-- ["Zeppelin to {zone:1454}"] = "乘飞艇前往{zone:1454}",
@@ -540,6 +540,7 @@ return {
 	-- ["{item:12565}, at the Jadefire moonwell"] = "{item:12565}，在碧火月亮井",
 	-- ["{item:12814}, from the {object:176092}"] = "{item:12814}，来自{object:176092}",
 	-- ["{item:12814}, from the {object:176092} next to Derrington"] = "{item:12814}，来自德灵顿旁边的{object:176092}",
+	-- ["{item:277959}, from the Felpaw Ravagers in {area:1767}"] = "{item:277959}，由{area:1767}的魔爪掠夺者掉落",
 	-- ["{item:277959}, from the Felpaw wolves"] = "{item:277959}，来自魔爪狼",
 	-- ["{npc:10840} stands at the south end of the {area:197} graveyard, where the road from {area:272} comes in."] = "{npc:10840} 站在 {area:197} 墓地南端，来自 {area:272} 的道路入口处。",
 	-- ["{npc:10840}, at the graveyard's south end"] = "{npc:10840}，在墓地南端",

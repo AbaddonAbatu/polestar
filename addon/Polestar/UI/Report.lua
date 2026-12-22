@@ -397,6 +397,14 @@ local function flightsLine()
 	return cut(("Flight paths: %d known here%s%s"):format(#names, SEP, seen) .. (#names > 0 and (SEP .. table.concat(names, ", ")) or ""), 400)
 end
 
+-- A negative step has no guide number. For example, both gathering spots
+-- and a later guide's pick-ups use -3 (#6912).
+local HERE_SOURCE = {
+	take = "later guide", turnin = "stranded hand-in", work = "off-route objective",
+	flight = "flight path", gather = "gathering spot", tab = "other tab",
+	sell = "sell or repair", repair = "sell or repair", rune = "rune vendor",
+}
+
 -- The "While you're here" line (Engine.WhileHereState): the lines shown
 -- (each: what, quest, step, distance; "; " between them) or "none", the
 -- radius, a hand-in's seconds out of the way and how many candidates there
@@ -407,14 +415,9 @@ local function whileHereLine()
 	local E = ns.Engine
 	local st = E and E.WhileHereState and E.WhileHereState()
 	if not st then return nil end
-	local function step(s, h)
-		-- The Engine's VENDOR_STEP (a sell or repair reminder), GATHER_STEP (a gathering spot line),
-		-- FLY_STEP (a "Learn the flight path" line), TAB_STEP (an other tab's item line) and DUNGEON_STEP.
-		if type(s) == "number" and s < 1 then
-			if h == "tab" then return "other tab" end
-			if h == "take" and s == -5 then return "dungeon" end
-			return s == -4 and "sell or repair" or s == -3 and "gathering spot" or "flight path"
-		end
+	local function step(row)
+		local s = row.step
+		if type(s) ~= "number" or s < 1 then return row.dungeon and "dungeon" or HERE_SOURCE[row.here] or "unknown" end
 		return ("step %s (guide %d)"):format(tostring((E.StepNumber(s))), s)
 	end
 	if not st.on then return cut((L["While here: %s"]):format("off")) end
@@ -422,7 +425,8 @@ local function whileHereLine()
 	if st.shown then
 		local lines = {}
 		for i, v in ipairs(st.shown) do
-			lines[i] = table.concat({ plain(v.text or "?"), ("quest %s"):format(tostring(v.quest)), step(v.step, v.here), ("%d yd"):format(v.yards or 0) }, SEP)
+			local quest = v.quest and "quest " .. v.quest .. SEP or ""
+			lines[i] = table.concat({ plain(v.text or "?"), quest .. step(v), ("%d yd"):format(v.yards or 0) }, SEP)
 		end
 		parts[1] = table.concat(lines, "; ")
 	else
@@ -434,7 +438,7 @@ local function whileHereLine()
 	if not st.shown then
 		local n = st.nearest
 		local why = st.why or "?"
-		parts[#parts + 1] = n and ("nearest quest %s, %s, %d yd%s%s: %s"):format(tostring(n.quest), step(n.step, n.here), n.yards,
+		parts[#parts + 1] = n and ("nearest quest %s, %s, %d yd%s%s: %s"):format(tostring(n.quest), step(n), n.yards,
 			n.detour and (", %d s out of the way"):format(n.detour) or "", n.seen and ", its mob in sight" or "", why) or why
 	end
 	-- Longer than the other lines (LINE_MAX): what shows and why all count.
@@ -646,7 +650,7 @@ local LOOK_UNDER = { "^ui%.colors%.", "^ui%.skinVariants%.", "^nav%.sparkle" }
 local LOOK_KEYS = {}
 for _, k in ipairs({ "ui.skin", "ui.scheme", "ui.style", "ui.accent", "ui.brightness", "ui.band", "ui.haze", "ui.rim",
 	"ui.border", "ui.borderAccent", "ui.matchAccent", "ui.classAccent", "ui.matchFont", "ui.animSpeed", "ui.reduceMotion",
-	"ui.compact", "ui.minimal", "ui.minimalPill", "ui.minimalDetailTip", "ui.minimalOrder", "ui.growUp", "ui.barsBottom", "ui.barShown", "ui.launcherBack", "ui.notesOpen", "ui.upcomingOpen",
+	"ui.compact", "ui.minimal", "ui.minimalPill", "ui.minimalDetailTip", "ui.minimalGoals", "ui.minimalPanels", "ui.minimalOrder", "ui.growUp", "ui.barsBottom", "ui.barShown", "ui.launcherBack", "ui.notesOpen", "ui.upcomingOpen",
 	"ui.pickerCollapsed", "nav.arrowStyle", "nav.lineStyle", "nav.mapIcons", "nav.arrowTurn", "nav.arrowNoTarget",
 	"nav.arrowLabelLines", "nav.arrowNearRange", "nav.arrowGlow", "nav.arrowPulse", "nav.targetGlow", "nav.targetPulse",
 	"nav.pulseSeconds", "nav.stepFadeTo", "nav.stepColorMode", "nav.routeChevrons", "nav.flightDash", "nav.drawIn",
@@ -944,7 +948,8 @@ function R.Details()
 	local on = onScreen()
 	local who = character()
 	local d = { lines = {}, kinds = {}, context = context(on), names = otherAddons(), addons = otherAddons(true),
-		key = tostring(on.guide and on.guide.id) .. ":" .. tostring(on.index) }
+		key = tostring(on.guide and on.guide.id) .. ":" .. tostring(on.index),
+		external = on.guide and UI.ExternalPack and UI.ExternalPack(on.guide) or nil }
 	add(d, "versions", versions())
 	add(d, "character", who)
 	guideLines(d, on)
@@ -955,6 +960,8 @@ function R.Details()
 	add(d, "walked", walkedLine())
 	add(d, "flights", flightsLine())
 	add(d, "whilehere", whileHereLine())
+	local rewards = ns.QoL and ns.QoL.Rewards
+	add(d, "rewardpick", rewards and rewards.ReportPick and rewards.ReportPick())
 	add(d, "packs", packsLine())
 	add(d, "install", installLine())
 	errorLines(d)
@@ -1037,8 +1044,8 @@ end
 --         ADDONS_FLOOR, then dropped in order before the Addons line is
 --         squeezed any further or removed: the planned and hidden lines,
 --         Left out here, walked gaps, Flight paths, While here, Travel, the
---         errors but the newest, the Settings header, Install, Routes and
---         the newest error.
+--         reward pick, errors but the newest, the Settings header, Install,
+--         Routes and the newest error.
 -- Never the versions, the character, the guide and the step, the current
 -- goal (with the next two and the arrow's), Arrow, Where or the Errors
 -- header: the lines the Discord bot finds the rest by and a fix starts from.
@@ -1075,6 +1082,7 @@ local function cutOrder(details)
 	all(high, "flights")
 	all(high, "whilehere")
 	all(high, "travel")
+	all(high, "rewardpick")
 	all(high, "error", 1, -2)
 	all(high, "settings")
 	all(high, "install")
@@ -1851,7 +1859,22 @@ function UI.ShowReport()
 	F.key = F.details.key
 	F.Desc.Placeholder:SetShown((F.Desc:GetText() or "") == "")
 	F.Context:SetText(F.details.context)
-	local note = ns.Update and ns.Update.ReportNote()
+	local notes = {}
+	local outdated = ns.Update and ns.Update.ReportNote()
+	if outdated then notes[#notes + 1] = outdated end
+	local ext = F.details.external
+	if ext then
+		if ext.kind == "community" then
+			if ext.author and ext.author ~= "" then
+				notes[#notes + 1] = (L["This guide is from community pack \"%s\" by %s (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."]):format(ext.title, ext.author)
+			else
+				notes[#notes + 1] = (L["This guide is from community pack \"%s\" (not an official Polestar guide). Report guide or step issues to its author — only report Polestar addon bugs here."]):format(ext.title)
+			end
+		else
+			notes[#notes + 1] = L["This is an imported guide, not an official Polestar guide. Only report Polestar addon bugs here."]
+		end
+	end
+	local note = #notes > 0 and table.concat(notes, "\n") or nil
 	F.Outdated:SetText(note or "")
 	F.Outdated:SetShown(note ~= nil)
 	showBox(false)

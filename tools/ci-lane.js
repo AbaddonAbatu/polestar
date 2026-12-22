@@ -244,7 +244,7 @@ function main(argv) {
 	if (!forge && (r.lane === 'part' || r.lane === 'bot')) for (const t of r.tests) console.log(`  ${t}`);
 	if (github) {
 		const locales = guideTextLocales(files);
-		fs.appendFileSync(process.env.GITHUB_OUTPUT, forge ? `forge=${r.forge}\n` : `lane=${r.lane}\nareas=${r.areas.join(',')}\ntests=${r.tests.join(' ')}\nlocales=${r.lane === 'full' ? 'all' : Array.isArray(locales) ? locales.join(' ') : locales}\n`);
+		fs.appendFileSync(process.env.GITHUB_OUTPUT, forge ? `forge=${r.forge}\n` : `lane=${r.lane}\nareas=${r.areas.join(',')}\ntests=${r.tests.join(' ')}\nselected=${JSON.stringify(r.tests)}\nlocales=${r.lane === 'full' ? 'all' : Array.isArray(locales) ? locales.join(' ') : locales}\n`);
 		const title = forge ? `## Forge lane: ${r.forge}` : `## Lane: ${name.slice('lane: '.length)}`;
 		const summary = [title, '', ...r.reasons.slice(0, 50).map((w) => `- ${w}`), r.reasons.length > 50 ? `- and ${r.reasons.length - 50} more` : '', ''];
 		fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n'));
