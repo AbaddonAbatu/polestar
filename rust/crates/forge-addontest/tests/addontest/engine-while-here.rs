@@ -443,10 +443,14 @@ local gone = rowOf(39) == nil
 w.moveTo(1413, 55.0, 38.7); stub.advance(0.6); stub.advance(121)
 w.moveTo(1413, 55.0, 40.5); stub.advance(0.6); stub.advance(0.6)
 emit({{ gone = gone, back = rowOf(39) ~= nil, chimed = chimes() > before }})
--- Fitz on 0.3.5 at 60 yd: among four Zhevra Runners just north of the oasis, no line. Their camp there is an
--- alternative spot (54.5,38, 59 yd across) 33 yd off; the nearest of the guide's picked spots is 94 yd off.
-Polestar.Set("behavior.whileHereRadius", 60); flush()
+-- The alternative runner camp is now at 54.9,38.3. The old test point
+-- is 61 yd away: just outside the radius even though the row would round
+-- down to 60. Move to 33 yd south of the centre for the in-range check.
+Polestar.Set("behavior.whileHereRadius", 60); stub.advance(0.6); stub.advance(0.6)
 w.moveTo(1413, 54.30, 38.38); stub.advance(0.6); stub.advance(0.6)
+assert(not E.GetWhileHere(), here())
+local bounds = w.maps[1413]
+w.moveTo(1413, 54.9, 38.3 + 33 * 100 / (bounds.top - bounds.bottom)); stub.advance(0.6); stub.advance(0.6)
 emit(here())
 -- A Zhevra Runner camp on the road south of the Crossroads, the spores 600 yd off.
 w.moveTo(1413, 56.3, 32.6); stub.advance(0.6); stub.advance(0.6)
@@ -495,14 +499,11 @@ emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yard
 	assert!(out[0]["arrowYards"].as_f64().unwrap() > 500.0, "the camp is far off: {}", out[0]);
 	assert_eq!(out[0]["step"], 39, "the spores' step, The Barrens: kill these as you meet them: {}", out[0]);
 	assert_eq!(out[0]["text"], "Collect Fungal Spores from Laden Mushroom, 1 more", "{}", out[0]);
-	// 85 yd on the 0.4.2 data (70 on the 7,940-session recordings, 65 on the first 0.4.0 data, 55 before): players'
-	// learned spot for the spores at the oasis moved again, to 55.48,42.66 (22 people, 82 yd off), and now holds the
-	// mushrooms' own camps at the pool (54.9,42.9 and 55.7,43.6), which the goal searches instead; the nearest place is
-	// the mushroom on the pool's north edge (55.31,40.40), the row still measuring to a spot's centre.
-	assert_eq!(out[0]["yards"], 85, "to the centre of the nearest mushroom spot at the oasis: {}", out[0]);
+	// The alternative mushroom camp at 55.6,41.6 is 53 yd away, closer than the northern spot at 55.31,40.4.
+	assert_eq!(out[0]["yards"], 55, "to the centre of the nearest mushroom spot at the oasis: {}", out[0]);
 	assert_eq!(out[0]["zhevra"], true, "the zhevra are a candidate too; the spores, found in fewer places, come first: {}", out[0]);
 	let shown = out[0]["report"].as_str().unwrap();
-	assert!(shown.starts_with("While here: Collect Fungal Spores from Laden Mushroom, 1 more · quest 848 · step ") && shown.contains("(guide 39) · 85 yd"), "{shown}");
+	assert!(shown.starts_with("While here: Collect Fungal Spores from Laden Mushroom, 1 more · quest 848 · step ") && shown.contains("(guide 39) · 55 yd"), "{shown}");
 	assert!(shown.contains(" · radius 180 yd · "), "{shown}");
 	let both = out[1].as_str().unwrap();
 	assert!(both.starts_with("39:3:") && both.split(' ').nth(1).is_some_and(|z| z.starts_with("31:1:")), "spores (nearer) then hooves at the oasis edge: {both}");
