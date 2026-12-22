@@ -17571,7 +17571,7 @@
 			},
 			{
 				"a": [
-					"turnin",
+					"task",
 					608
 				],
 				"b": [
@@ -17583,7 +17583,7 @@
 			},
 			{
 				"a": [
-					"turnin",
+					"task",
 					608
 				],
 				"b": [
@@ -17595,7 +17595,7 @@
 			},
 			{
 				"a": [
-					"turnin",
+					"task",
 					608
 				],
 				"b": [
@@ -17607,7 +17607,7 @@
 			},
 			{
 				"a": [
-					"turnin",
+					"task",
 					608
 				],
 				"b": [
@@ -17616,6 +17616,19 @@
 				],
 				"faction": "Alliance",
 				"why": "Level tidy 0.4.0 (Alliance 40-50): Mokk the Savage (44) answers Witch Doctor Unbagwa's ritual, three over the 41 player of the first Stranglethorn visit (recorded 25th percentile 41.5, 6 players, 5 of them died there). Stranglethorn Fever is taken on the level-48 Booty Bay stop and the ritual done there, at the Mistvale hills above town."
+			},
+			{
+				"a": [
+					"turnin",
+					609
+				],
+				"b": [
+					"turnin",
+					608
+				],
+				"faction": "Alliance",
+				"why": "Keep the captain kills before the coast at level 48. Hand in The Bloodsail Buccaneers with Voodoo Dues on the return from Zanzil's village, when the player is already upstairs in Booty Bay.",
+				"source": "#4934"
 			},
 			{
 				"a": [
