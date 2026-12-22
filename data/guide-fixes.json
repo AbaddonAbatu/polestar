@@ -39,6 +39,26 @@
 			"issue": 4456
 		},
 		{
+			"id": "arathi-elven-gems-equip-goggles",
+			"at": { "quest": 666, "goal": "collect", "item": 4492 },
+			"goalNote": "Underwater. Wear the Goggles of Gem Hunting to see the gems on the minimap.",
+			"note": "Both factions collect the underwater Elven Gems. The goggles make the gems visible on the minimap.",
+			"pr": 4028,
+			"source": [
+				{ "kind": "in-game-check", "ref": "Alliance Arathi recording and in-game check, November 2026" }
+			]
+		},
+		{
+			"id": "arathi-elven-gems-offer-goggles",
+			"at": { "quest": 666, "goal": "collect", "item": 4492 },
+			"rows": { "before": ["equip 4491 optional"] },
+			"note": "Offer the goggles on the quest-item button without making them a requirement for collecting gems.",
+			"pr": 4028,
+			"source": [
+				{ "kind": "in-game-check", "ref": "Alliance Arathi recording and in-game check, November 2026" }
+			]
+		},
+		{
 			"id": "booty-bay-innkeeper-floor",
 			"at": {
 				"goal": "sethome",

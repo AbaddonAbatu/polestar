@@ -1749,7 +1749,6 @@ t.guides["forever/alliance/40-50/01-stranglethorn-vale"] = (function() return {
 		["{item:216617}, in the supply crate deep in the cave"] = "{item:216617}, mağaranın derinliklerindeki erzak sandığında",
 		["{item:2466}, from the Skullsplitter Mystics"] = "{item:2466}, Skullsplitter Mystics'ten",
 		["{item:3713}, for \"Swamp Eye\" Jarl"] = "{item:3713}, \"Swamp Eye\" Jarl için",
-		["{item:4492}; underwater"] = "{item:4492}; su altında",
 		["{item:5938}, from the Silt Crawlers"] = "{item:5938}, Silt Crawlers'dan",
 		["{npc:1141} cooks in the {object:2169}; {npc:5384} is in the {object:28027}."] = "{npc:1141} {object:2169} içinde yemek pişirir; {npc:5384} {object:28027}'te.",
 		["{npc:1261} takes {quest:97018} once you have trained, then gives you your first ram for free through the next quest."] = "{npc:1261}, eğitimi aldıktan sonra {quest:97018} görevini teslim alır, sonra sıradaki görevle ilk koçunu sana ücretsiz verir.",
