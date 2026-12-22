@@ -1,4 +1,7 @@
 ---
 section: players
 ---
-- Selecting a guide goal, changing steps, or returning to the guide while following the game's Ctrl-click waypoint now clears the followed map pin so guide navigation and waypoint mirroring resume cleanly (thanks Syntax555).
+- The arrow keeps following your Ctrl-click waypoint when the guide moves on
+  by itself, even while hidden. Picking a guide goal or step or choosing
+  “Back to the guide” clears the followed pin and returns the arrow to the
+  guide (thanks Syntax555).

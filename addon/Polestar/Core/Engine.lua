@@ -14493,9 +14493,19 @@ function Engine.WaitingQuests(id, toId)
 	return out
 end
 
+-- Like StepChangeFollows, say why the guide moved only during the message.
+-- Quest progress and showing Polestar again can move it under a followed pin.
+function Own.fireMove(event, value, automatic)
+	local was = Own.automaticMove
+	Own.automaticMove = automatic
+	ns.Fire(event, value)
+	Own.automaticMove = was
+end
+function Engine.AutomaticStepChange() return Own.automaticMove == true end
+
 -- Evaluate the loaded tab. Only the active tab announces step and waypoint
 -- changes; background tabs keep their state for GetTabs and automation.
-local function evaluateLoaded(active)
+local function evaluateLoaded(active, automatic)
 	if not guide then
 		current, computed, pin = nil, nil, nil
 		if active and waypoint ~= nil then
@@ -14658,7 +14668,7 @@ local function evaluateLoaded(active)
 		lastSig = signature()
 		Own.stepWillFire = prevWillFire
 		tabsDirty = true
-		if active then ns.Fire("STEP_CHANGED", current) end
+		if active then Own.fireMove("STEP_CHANGED", current, automatic) end
 	else
 		local sig = signature()
 		if sig ~= lastSig then
@@ -14726,8 +14736,8 @@ local function evaluateLoaded(active)
 				end
 				resetLoaded(nextId, true)
 				persist()
-				if active then ns.Fire("GUIDE_CHANGED", nextId) end
-				evaluateLoaded(active)
+				if active then Own.fireMove("GUIDE_CHANGED", nextId, automatic) end
+				evaluateLoaded(active, automatic)
 				return
 			end
 		end
@@ -15380,7 +15390,8 @@ end
 -- is what it saw open; sawIncomplete: a guide done in the same frame hands
 -- off in its tab), and `now` (a tab whose place a caller needs as it is now),
 -- said with the rest.
-local function evaluate(now, fromFlush)
+local function evaluate(now, reason)
+	local fromFlush = reason == "flush"
 	lastEval = GetTime()
 	generation = generation + 1
 	if not fromFlush or now ~= nil then Own.nonTickDirty = true end
@@ -15489,7 +15500,7 @@ local function evaluate(now, fromFlush)
 			end
 		end
 	end
-	evaluateLoaded(true)
+	evaluateLoaded(true, fromFlush or reason == "show")
 	Own.watchHearth()
 	Own.watchWait()
 	Own.progressQueue() -- a progress count that waited for this evaluation
@@ -15538,7 +15549,7 @@ local flushWatch
 local function flush()
 	scheduled = false
 	flushWatch:Hide()
-	evaluate(nil, true)
+	evaluate(nil, "flush")
 end
 
 local function armFlush(wait)
@@ -24816,7 +24827,7 @@ function Own.onHidden()
 		contextGen = contextGen + 1
 		Own.contextHere()
 		if #tabs > 0 and ns.IsLoggedIn() then
-			evaluate()
+			evaluate(nil, "show")
 			return
 		end
 	elseif Own.contextOwed then

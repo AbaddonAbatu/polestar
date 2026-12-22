@@ -479,17 +479,17 @@ end
 -- Drops the override; the engine's waypoint stays dismissed until the Engine
 -- announces a different one or the step changes.
 function Nav.ClearTarget()
-	if override and Nav.journey then Nav.journey.ClearFollowedPin(override) end
+	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
 	override = nil
 	dismissed = engineWp ~= nil
 	apply(true)
 end
 
 -- Drops the override only: the engine's waypoint (if any) is guided to again.
--- No-op without an override.
+-- A queued native pin can still be waiting for its first read.
 function Nav.ReleaseTarget()
-	if not override then return end
 	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
+	if not override then return end
 	override = nil
 	apply(true)
 end
@@ -1221,8 +1221,16 @@ ns.On("NAV_ARRIVED", function(t)
 end)
 
 local function stepMoved()
+	local E, J = ns.Engine, Nav.journey
+	if E and E.AutomaticStepChange and E.AutomaticStepChange() then
+		if J and J.KeepPinOnProgress(override) then
+			dismissed = false
+			return
+		end
+	elseif J then
+		J.ClearFollowedPin(override)
+	end
 	if override == nil and not dismissed then return end
-	if override and Nav.journey then Nav.journey.ClearFollowedPin(override) end
 	override, dismissed = nil, false
 	if pendingStep then return end
 	pendingStep = true

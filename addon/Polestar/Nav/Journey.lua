@@ -870,16 +870,32 @@ function Journey.IsBlizzardTarget(target)
 	return blizzard ~= nil and (blizzard.target == nil or blizzard.target == target)
 end
 
+-- Progress can retire a temporary pick, but the game's waypoint lasts until
+-- the player changes it or chooses the guide. If a pin arrived just before
+-- that pick expired, its deferred read still belongs to the player.
+function Journey.KeepPinOnProgress(pick)
+	if pick and Journey.IsBlizzardTarget(pick) then return true end
+	if pendingPin and pendingPin.pick == pick then pendingPin.pick = nil end
+	return false
+end
+
+-- Both reads are native map fractions. Even a small move is a new pin.
+local function sameBlizzardPin(map, x, y)
+	return blizzard and blizzard.map == map and blizzard.x == x and blizzard.y == y
+end
+
 -- Only a pin we actually followed may be cleared when the player returns to
 -- the guide or picks a guide goal. A newer pin (even one whose deferred read
 -- has not run yet), an unreadable pin, or one under another arrow stays put.
 function Journey.ClearFollowedPin(pick)
+	-- A guide choice can precede the very first read, when both picks are nil.
+	-- A later waypoint event records the real pick again in queuePin.
+	if pendingPin then pendingPin.pick = false end
 	if not (pick and blizzard and blizzard.target == pick and ns.Get("nav.followBlizzard")) then return end
 	if Nav.HandedOff() or Nav.FollowerPins() then return end
 	local B = Nav.bridges
 	if not (C_Map and C_Map.ClearUserWaypoint and B) or B.OwnsPin() then return end
-	local map, x, y = B.UserWaypoint()
-	if map ~= blizzard.map or abs(x - blizzard.x) >= 1e-4 or abs(y - blizzard.y) >= 1e-4 then return end
+	if not sameBlizzardPin(B.UserWaypoint()) then return end
 	if pcall(C_Map.ClearUserWaypoint) and B.UserWaypoint() == nil then blizzard = nil end
 end
 
@@ -899,7 +915,7 @@ local function readPin()
 	if not map or B.OwnsPin() then return releaseBlizzard() end
 	if Nav.HandedOff() or Nav.FollowerPins() then return end
 	-- A repeated notification must not take the arrow back from a newer pick.
-	if blizzard and blizzard.map == map and blizzard.x == x and blizzard.y == y then return end
+	if sameBlizzardPin(map, x, y) then return end
 	if not (mapID(map) and fraction(x) and fraction(y)) then return end
 	local m, a, b = Journey.ZonePoint(map, x * 100, y * 100)
 	if not m then return releaseBlizzard() end

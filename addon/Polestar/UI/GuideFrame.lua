@@ -896,18 +896,22 @@ GF.Part(function(GF)
 		return true
 	end
 
+	local function useGuideTarget()
+		if ns.Nav and ns.Nav.ReleaseTarget then ns.Nav.ReleaseTarget() end
+		GF.UpdateTargets()
+	end
+
 	-- A goal of the step the guide is on: the Engine leads the arrow there
 	-- (its spawn areas and spots too, which a click on the arrow moves on
 	-- through) and drops any point picked by hand; a goal whose quest is not
 	-- taken yet leaves the arrow on the accept and says so (#1385). False for a
 	-- goal anywhere else.
 	function GF.AimGoal(goal)
-		local E, nav = Engine(), ns.Nav
+		local E = Engine()
 		if not (goal and goal.index and view and E and E.AimGoal and E.GetStepIndex and E.GetStepIndex() == view.index) then return false end
 		local aimed, why, title = E.AimGoal(view.index, goal.index)
 		if not (aimed or why == "accept") then return false end
-		if nav and nav.ReleaseTarget then nav.ReleaseTarget() end
-		GF.UpdateTargets()
+		useGuideTarget()
 		if why == "accept" then
 			local message = string.format(L["Take %s first"], ns.Quoted(title) or "")
 			if UIErrorsFrame and UIErrorsFrame.AddMessage then
@@ -1055,11 +1059,7 @@ GF.Part(function(GF)
 			elseif E.CycleSpot then
 				E.CycleSpot(view.index, goal.index)
 			end
-			local nav = ns.Nav
-			if nav and nav.ReleaseTarget and E.GetStepIndex and E.GetStepIndex() == view.index then
-				nav.ReleaseTarget()
-				GF.UpdateTargets()
-			end
+			if E.GetStepIndex and E.GetStepIndex() == view.index then useGuideTarget() end
 		end, 11)
 		r.Alt.psOnEnter = function(b)
 			local goal = r.psGoal
@@ -2479,7 +2479,7 @@ GF.Part(function(GF)
 			local q = self.psBehind
 			if q and E then
 				if button ~= "RightButton" then
-					if E.AimBehind then E.AimBehind(q) end
+					if E.AimBehind and E.AimBehind(q) then useGuideTarget() end
 					return
 				end
 				W.ShowMenu(self, {
@@ -2493,7 +2493,7 @@ GF.Part(function(GF)
 				if self.psPin and E and E.PinQuest then E.PinQuest(self.psPin, false) end
 				return
 			end
-			if E and E.AimAlong and self.psStep then E.AimAlong(self.psStep, self.psGoal) end
+			if E and E.AimAlong and self.psStep and E.AimAlong(self.psStep, self.psGoal) then useGuideTarget() end
 		end))
 		r:SetScript("OnEnter", function(self)
 			local lines = {}
