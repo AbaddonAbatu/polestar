@@ -1700,7 +1700,6 @@ t.guides["forever/alliance/40-50/05-the-hinterlands"] = (function() return {
 		["Group quest: {quest:348} ends at {npc:1449} in Mistvale. Hand him ten gorilla fangs and he calls three waves of gorillas (41-42), one after another, then {npc:1514} (44). In players' recordings, 12 of the 27 people who started it died there. Take it if you have a friend or two along."] = "小隊任務：{quest:348}在薄霧山谷的{npc:1449}處結束。交給他十顆大猩猩獠牙，他會召來三波大猩猩（41-42），一波接一波，然後是{npc:1514}（44）。玩家記錄中，開始此任務的27人裡有12人死在那裡。如果有一兩個朋友同行就接。",
 		["Hand in the fangs and stay: three waves of gorillas come, {npc:1514} last.\nCareful: three waves of gorillas come one after another with little rest between, then {npc:1514}. Start at full health and mana, and stay near Unbagwa. Some classes find it hard alone: a friend makes it easy."] = "繳交牙齒後留在原地：會來三波猩猩，最後是{npc:1514}。\n小心：三波猩猩接連而來，中間幾乎沒有喘息時間，最後是{npc:1514}。開始前補滿血和法力，並待在安巴格瓦附近。有些職業單人會很吃力：找個朋友就輕鬆了。",
 		["Inside"] = "在裡面",
-		["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "從隧道離開城鎮，沿海岸向北經過血帆營地：娜迦在營地外的海灘上搜尋，會掉落蘆葦。",
 		["Lost Gryphon Eggs"] = "遺失的獅鷲獸蛋",
 		["MacKinley's next task sends you after elite ogres: skip it."] = "馬克基雷的下一個任務要你去打精英巨魔：跳過。",
 		["Naga Explorers"] = "納迦探險者",

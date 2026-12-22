@@ -68,6 +68,62 @@ fn riverglades_old_rot_chum_hand_in_waits_for_the_harpoon() {
 }
 
 #[test]
+fn alliance_bloodsail_hand_in_shares_the_return_after_zanzil_4934() {
+	let all = document("data/guide-fixes.json");
+	let records = json!({ "fixes": all["fixes"].as_array().unwrap().iter().filter(|r| r["issue"] == 4934).collect::<Vec<_>>() });
+	let file = "forever/alliance/40-50/05-the-hinterlands.guide";
+	// Exercise the original route as well as the seed that already carries the fix.
+	let seed = r"guide forever/alliance/40-50/05-the-hinterlands
+
+step Booty Bay
+  turnin 604
+  accept 608
+
+step The Bloodsail captains
+  kill 2546 quest 608.3
+
+step Booty Bay
+  turnin 608
+
+step Naga Explorers
+  tip Leave town by the tunnel.
+  collect 4029 quest 617
+
+step Zanzil's village
+  collect 3925 quest 609
+
+step Booty Bay
+  turnin 617
+  turnin 621
+  turnin 609
+";
+	let mut tree = BTreeMap::from([(file.to_string(), seed.to_string())]);
+	let write =
+		|tree: &mut BTreeMap<String, String>| apply(tree, &[file.into()], &HashSet::from([604, 608, 609, 617, 621]), Some("Alliance"), Records { places: None, guide_fixes: Some(&records) }, None);
+	let rows = write(&mut tree);
+	let out = tree[file].clone();
+	let steps: Vec<_> = out.split("\nstep ").collect();
+	let at = |goal: &str| steps.iter().position(|s| s.contains(goal)).unwrap();
+	let home = at("turnin 608");
+	assert_eq!(out.matches("turnin 608").count(), 1);
+	assert_eq!(home, at("turnin 609"));
+	assert_eq!(home, at("turnin 617"));
+	assert_eq!(home, at("turnin 621"));
+	assert_eq!(at("turnin 604"), at("accept 608"));
+	assert!(steps[at("accept 608")].contains("Skip this quest"));
+	assert!(at("kill 2546 quest 608.3") < at("collect 4029 quest 617"));
+	assert!(at("collect 3925 quest 609") < home);
+	assert!(!steps[at("collect 4029 quest 617")].contains("Leave town"));
+	assert!(rows.iter().all(|row| row.state == "applied"), "{rows:?}");
+	write(&mut tree);
+	assert_eq!(tree[file], out);
+	let shipped = include_str!("../../../../forge/seed/guides/forever/alliance/40-50/05-the-hinterlands.guide");
+	tree.insert(file.to_string(), shipped.to_string());
+	write(&mut tree);
+	assert_eq!(tree[file], shipped);
+}
+
+#[test]
 fn scaring_shaky_loops_reach_the_northern_mistvale_spawns_5890() {
 	let file = "forever/horde/40-50/01-stranglethorn-vale.guide";
 	let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");

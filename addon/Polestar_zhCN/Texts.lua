@@ -2599,7 +2599,6 @@ t.guides["forever/alliance/40-50/05-the-hinterlands"] = (function() return {
 		["Hand in the fangs and stay: three waves of gorillas come, {npc:1514} last.\nCareful: three waves of gorillas come one after another with little rest between, then {npc:1514}. Start at full health and mana, and stay near Unbagwa. Some classes find it hard alone: a friend makes it easy."] = "交还猩猩牙后留在原地：会来三波猩猩，最后是{npc:1514}。\n注意：三波猩猩接连出现，中间几乎没有喘息时间，之后是{npc:1514}。开始前回满生命值和法力值，并待在安巴格瓦附近。有些职业独自完成较难：找个朋友帮忙就轻松了。",
 		["Inside"] = "在里面",
 		["Just outside {area:35}'s tunnel along the cliff path, check the Bloodsail Trunk before heading up the coast to the naga."] = "刚出{area:35}的隧道，先查看崖边小路上的血帆提箱，再沿海岸向北去找纳迦。",
-		["Leave town by the tunnel and ride north along the coast past the Bloodsail camp: the naga comb the beaches beyond it and drop the reeds."] = "从隧道出镇，沿海岸向北骑过血帆营地：更远处的海滩上有纳迦游荡，它们会掉落芦苇。",
 		["Lost Gryphon Eggs"] = "丢失的狮鹫蛋",
 		["MacKinley's next task sends you after elite ogres: skip it."] = "马克基雷的下一个任务要你对付精英食人魔：跳过。",
 		["Naga Explorers"] = "纳迦探险者",
