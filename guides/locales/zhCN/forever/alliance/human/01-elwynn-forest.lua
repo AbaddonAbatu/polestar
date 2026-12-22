@@ -39,7 +39,7 @@ return {
 	["{area:34}: kill these as you meet them"] = "{area:34}：遇到就击杀",
 	-- {object:83763} Stolen Books · {quest:91741} Nibbled-On Book · {npc:951} Brother Paxton
 	-- plural, as words: Kobold Workers = {npc:257} Kobold Worker
-	["Follow the path north to the mine. Kobold Workers swarm outside it; every kobold in the valley can drop the {object:83763}.\nNow and then a kobold here drops a {quest:91741}: right-click it and hand it to {npc:951} on your next Abbey stop."] = "沿小路向北前往矿洞。狗头人工人（{npc:257}）聚集在洞外；山谷里的每个狗头人都可能掉落{object:83763}。\n这里的狗头人偶尔会掉落{quest:91741}：右键点击它，下次回修道院时交给{npc:951}。",
+	["Follow the path north to the mine. Kobold Workers swarm outside it; every kobold in the valley can drop the {object:83763}.\nNow and then a kobold here drops a {quest:91741}: right-click it and hand it to {npc:951} on your next Abbey stop."] = "沿小路向北前往矿洞。{npc:257}聚集在洞外；山谷里的每个狗头人都可能掉落{object:83763}。\n这里的狗头人偶尔会掉落{quest:91741}：右键点击它，下次回修道院时交给{npc:951}。",
 
 	-- Step 7: Northshire Abbey
 	-- {npc:248415} Tordrin Sternblade · {npc:198} Khelden Bremen
@@ -90,7 +90,7 @@ return {
 	["Inside {area:34}"] = "{area:34}里面",
 	-- {npc:248362} Shinyfinder Narf · {quest:91741} Nibbled-On Book · {npc:951} Brother Paxton
 	-- plural, as words: Kobold Laborers = {npc:80} Kobold Laborer
-	["Kobold Laborers work the tunnels inside the mine. {npc:248362} waits down the second turn on the right.\nNow and then a Laborer drops a {quest:91741}: right-click it and hand it to {npc:951} at the Abbey after the mine.\nCareful: {npc:248362} (3) is elite: below level 5, leave him be."] = "狗头人苦工（{npc:80}）在矿洞的隧道里干活。{npc:248362}在右手第二个拐角处等着。\n苦工偶尔会掉落{quest:91741}：右键点击它，离开矿洞后在修道院交给{npc:951}。\n小心：{npc:248362}（3）是精英：5级之前别惹他。",
+	["Kobold Laborers work the tunnels inside the mine. {npc:248362} waits down the second turn on the right.\nNow and then a Laborer drops a {quest:91741}: right-click it and hand it to {npc:951} at the Abbey after the mine.\nCareful: {npc:248362} (3) is elite: below level 5, leave him be."] = "{npc:80}在矿洞的隧道里干活。{npc:248362}在右手第二个拐角处等着。\n它们偶尔会掉落{quest:91741}：右键点击它，离开矿洞后在修道院交给{npc:951}。\n小心：{npc:248362}是 3 级精英，5 级前别惹他。",
 	-- {npc:80} Kobold Laborer · {area:34} Echo Ridge Mine
 	["{npc:80} walks around {area:34}: look inside the circle on the map"] = "{npc:80}在{area:34}附近走动：查看地图上的圆圈范围内",
 
@@ -338,7 +338,6 @@ return {
 
 	-- Step 65: Crystal Lake: kill these as you meet them
 	-- {area:91} Tower of Azora · {npc:276180} Elder Finseer · {npc:261} Guard Thomas
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["The murlocs on the east shore drop the kelp. Skinners: Gray Forest Wolves roam the woods between the lake and the {area:91}; Prowlers further east give pelts too.\nCareful: {npc:276180}, a level 11 rare murloc, walks the river by {npc:261}' bridge, east of the Prowlers' woods: leave him be."] = "东岸的鱼人掉落海草。剥皮者：森林灰狼在湖和{area:91}之间的树林里游荡；更东边的觅食的灰狼也能剥出毛皮。\n小心：11级稀有鱼人{npc:276180}在{npc:261}的桥边河里走动，在觅食的灰狼所在树林的东边：别去惹他。",
 	-- plural, as words: Crystal Kelp Fronds = {item:1256} Crystal Kelp Frond
 	["Crystal Kelp Fronds"] = "{item:1256}",
@@ -358,7 +357,7 @@ return {
 	-- {quest:91733} Downstream · {npc:330} Princess
 	["{quest:91733} and {npc:330}"] = "{quest:91733}和{npc:330}",
 	-- {item:247813} Waterlogged Saw · {npc:330} Princess · {area:62} Brackwell Pumpkin Patch · {npc:390} Porcine Entourage · {npc:261} Guard Thomas · {npc:248278} Croaky
-	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear · Prowlers = {npc:118} Prowler
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["The {item:247813}, Axe and Toolbox lie in the river south of the bridge. {npc:330}, a big boar, roots in the {area:62} west of the river with her {npc:390}: pull the piglets away first. Kill Young Forest Bears on the way; the Prowlers (level 9-10) wait for the walk back to {npc:261}, after the logging camp and the mine. Careful: {npc:248278} is a level 11 elite on the murloc shore. Only go for his head with a group; otherwise leave him: it's optional."] = "{item:247813}、浸水的斧头和浸水的工具箱在桥南边的河里。{npc:330}是一头大野猪，和她的{npc:390}在河西边的{area:62}拱地：先把小猪拉开。沿途击杀森林熊幼崽；觅食的灰狼（9-10级）留到伐木营地和矿洞之后回{npc:261}的路上再打。小心：{npc:248278}是鱼人河岸上的11级精英。只有组队再去拿他的头；否则别管他：这是可选的。",
 
 	-- Step 69: Croaky
@@ -414,7 +413,7 @@ return {
 
 	-- Step 80: Guard Thomas
 	-- {area:91} Tower of Azora
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["Follow the road east past the {area:91} to the bridge. Finish the Prowlers and Young Forest Bears around the river south of it."] = "沿道路向东经过{area:91}到桥。在桥南边的河边杀完觅食的灰狼和森林熊幼崽。",
 
 	-- Step 82: Eldrin
@@ -469,7 +468,7 @@ return {
 
 	-- Step 93: The Binding
 	-- {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {area:1519} Stormwind · {object:2101} Mage Quarter
-	["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "{npc:6122}和召唤法阵都在{area:1519}{object:2101}内的{object:2164}地下室里。",
+	["{npc:6122} is in the cellar of the {object:2164}, in {area:1519}'s {object:2101}. Take the stairs behind {npc:6122} down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle."] = "",
 	["Subdue the voidwalker"] = "制服虚空行者",
 
 	-- Step 94: Back to Elwynn Forest
@@ -481,17 +480,14 @@ return {
 	-- plural, as words: Rockhide Boars = {npc:524} Rockhide Boar · Young Forest Bears = {npc:822} Young Forest Bear
 	["{npc:251507} stands with the {area:87} trainers. Each of her quests comes with a {item:266158} for the beast she names, and the rod goes back to her. Rockhide Boars and Young Forest Bears roam the hills south of the {area:64}, Gray Forest Wolves the woods east of {area:18}."] = "{npc:251507}和{area:87}的训练师站在一起。她的每项任务都会给你一根{item:266158}，用来驯服她指定的野兽。完成后把棒子还给她。石皮野猪和森林熊幼崽在{area:64}南边的山丘上游荡，森林灰狼则在{area:18}东边的树林里。",
 	-- {npc:524} Rockhide Boar · {item:266158} Taming Rod
-	-- was: ["{npc:524}: tame it with the {item:15908}"] = "{npc:524}：用{item:15908}驯服它"
 	["{npc:524}: tame it with the {item:266158}"] = "{npc:524}：用{item:266158}驯服它",
 	-- {npc:524} Rockhide Boar
 	["Tame {npc:524}"] = "驯服{npc:524}",
 	-- {npc:1922} Gray Forest Wolf · {item:266158} Taming Rod
-	-- was: ["{npc:1922}: tame it with the {item:15908}"] = "{npc:1922}：用{item:15908}驯服它"
 	["{npc:1922}: tame it with the {item:266158}"] = "{npc:1922}：用{item:266158}驯服它",
 	-- {npc:1922} Gray Forest Wolf
 	["Tame {npc:1922}"] = "驯服{npc:1922}",
 	-- {npc:822} Young Forest Bear · {item:266158} Taming Rod
-	-- was: ["{npc:822}: tame it with the {item:15908}"] = "{npc:822}：用{item:15908}驯服它"
 	["{npc:822}: tame it with the {item:266158}"] = "{npc:822}：用{item:266158}驯服它",
 	-- {npc:822} Young Forest Bear
 	["Tame {npc:822}"] = "驯服{npc:822}",
@@ -616,6 +612,7 @@ return {
 	-- ["{npc:514}, at the smithy beside Dughan: {npc:1416} in {zone:1453} takes it (02-westfall)"] = "{npc:514}，在杜汉旁边的铁匠铺：交给{zone:1453}的{npc:1416}（02-westfall）",
 	-- ["{npc:514}, at the smithy: {npc:1416} in {zone:1453} takes it (02-westfall)"] = "{npc:514}，在铁匠铺：交给 {zone:1453} 的 {npc:1416}（02-westfall）",
 	-- ["{npc:524}: tame it with the {item:15908}"] = "{npc:524}：用{item:15908}驯服它",
+	-- ["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "{npc:6122}和召唤法阵都在{area:1519}{object:2101}内的{object:2164}地下室里。",
 	-- ["{npc:6171}: Redemption"] = "{npc:6171}：救赎",
 	-- ["{npc:6306}: Camping 101, skinners; inside"] = "{npc:6306}：野营入门，剥皮者；在里面",
 	-- ["{npc:6306}: skinners only, the pelts are skinned"] = "{npc:6306}：仅限剥皮者，毛皮需要剥皮获得",

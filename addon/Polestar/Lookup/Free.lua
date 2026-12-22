@@ -37,9 +37,10 @@ ns.RegisterDefaults("free", {
 	pick = "balanced",
 	hints = true, -- with no quest in the log to lead to, the zone with the most quests for your level first
 	details = true, -- the XP of each hand-in and a collect's low drop rate on its line
-	-- Dungeon, raid and group quests: "party" (first only while a party member has it too, else after the
-	-- quests one player does) or "normal" (ordered as any other)
-	group = "party",
+	sound = true, -- the quest log's open and close sounds as the mode turns on and off (Polestar_FreeMode/Free.lua)
+	-- Dungeon, raid and group quests: "normal" (the default: ordered as any other) or "party" (first only while a
+	-- party member has it too, else after the quests one player does)
+	group = "normal",
 })
 
 -- The orders, in the order the window's switch steps through them.
@@ -119,6 +120,7 @@ function door.Pin(q, on) return via("Pin", q, on) end
 function door.RowItems() return nil end
 function door.Why() return nil end
 function door.MenuItems()
+	if ns.LiteMode and ns.LiteMode() then return {} end
 	return { { text = L["Turn on Free mode"], icon = "icon-freemode", tip = L["Your own quests, planned for you: pick up what you like, Polestar orders them and the arrow leads."],
 		onClick = function() Free.Toggle() end } }
 end
@@ -142,7 +144,12 @@ end
 -- the rewards with the time (Polestar_FreeMode/Free.lua). Below it, as ever.
 function Free.Maxed()
 	local K, Lv = ns.Compat, ns.Levels
-	local level = K.GetPlayerLevel and K.GetPlayerLevel() or (UnitLevel and UnitLevel("player")) or 1
+	local level = K and K.GetPlayerLevel and K.GetPlayerLevel()
+	if not (K and K.GetPlayerLevel) and UnitLevel then
+		level = UnitLevel("player")
+		if K and K.Readable then level = K.Readable(level) end
+	end
+	level = type(level) == "number" and level or 1
 	return Lv ~= nil and Lv.MAX_LEVEL ~= nil and level >= Lv.MAX_LEVEL
 end
 

@@ -338,7 +338,6 @@ return {
 
 	-- Step 65: Crystal Lake: kill these as you meet them
 	-- {area:91} Tower of Azora · {npc:276180} Elder Finseer · {npc:261} Guard Thomas
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["The murlocs on the east shore drop the kelp. Skinners: Gray Forest Wolves roam the woods between the lake and the {area:91}; Prowlers further east give pelts too.\nCareful: {npc:276180}, a level 11 rare murloc, walks the river by {npc:261}' bridge, east of the Prowlers' woods: leave him be."] = "Los múrlocs de la orilla este sueltan el alga. Desolladores: los Lobos grisáceos del bosque recorren el bosque entre el lago y {area:91}; los Merodeadores, más al este, también dan pieles.\nCuidado: {npc:276180}, un múrloc raro de nivel 11, recorre el río junto al puente de {npc:261}, al este del bosque de los Merodeadores: déjalo en paz.",
 	-- plural, as words: Crystal Kelp Fronds = {item:1256} Crystal Kelp Frond
 	["Crystal Kelp Fronds"] = "Hojas de alga de cristal",
@@ -358,7 +357,7 @@ return {
 	-- {quest:91733} Downstream · {npc:330} Princess
 	["{quest:91733} and {npc:330}"] = "{quest:91733} y {npc:330}",
 	-- {item:247813} Waterlogged Saw · {npc:330} Princess · {area:62} Brackwell Pumpkin Patch · {npc:390} Porcine Entourage · {npc:261} Guard Thomas · {npc:248278} Croaky
-	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear · Prowlers = {npc:118} Prowler
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["The {item:247813}, Axe and Toolbox lie in the river south of the bridge. {npc:330}, a big boar, roots in the {area:62} west of the river with her {npc:390}: pull the piglets away first. Kill Young Forest Bears on the way; the Prowlers (level 9-10) wait for the walk back to {npc:261}, after the logging camp and the mine. Careful: {npc:248278} is a level 11 elite on the murloc shore. Only go for his head with a group; otherwise leave him: it's optional."] = "{item:247813}, el hacha y la caja de herramientas están en el río al sur del puente. {npc:330}, una jabalina grande, hoza en {area:62}, al oeste del río, con su {npc:390}: aleja primero a los cerditos. Mata osos del bosque jóvenes por el camino; los merodeadores (nivel 9-10) esperan al regreso con {npc:261}, después del campamento maderero y la mina. Cuidado: {npc:248278} es un élite de nivel 11 en la orilla de los múrlocs. Ve por su cabeza solo con grupo; si no, déjalo: es opcional.",
 
 	-- Step 69: Croaky
@@ -414,7 +413,7 @@ return {
 
 	-- Step 80: Guard Thomas
 	-- {area:91} Tower of Azora
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["Follow the road east past the {area:91} to the bridge. Finish the Prowlers and Young Forest Bears around the river south of it."] = "Sigue el camino al este, pasando {area:91}, hasta el puente. Termina los merodeadores y osos del bosque jóvenes alrededor del río, al sur del puente.",
 
 	-- Step 82: Eldrin
@@ -461,7 +460,7 @@ return {
 
 	-- Step 91: Mirror Lake
 	-- {quest:1861} Mirror Lake · {zone:1453} Stormwind · {zone:1436} Westfall
-	["The {quest:1861} waterfall is south-west of {zone:1453}'s main gate, on the way west to {zone:1436}."] = "",
+	["The {quest:1861} waterfall is south-west of {zone:1453}'s main gate, on the way west to {zone:1436}."] = "La cascada de {quest:1861} está al suroeste de la puerta principal de {zone:1453}, de camino al oeste hacia {zone:1436}.",
 
 	-- Step 92: Surena Caledon
 	-- {area:87} Goldshire · {area:62} Brackwell Pumpkin Patch · {npc:881} Surena Caledon
@@ -469,7 +468,7 @@ return {
 
 	-- Step 93: The Binding
 	-- {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {area:1519} Stormwind · {object:2101} Mage Quarter
-	["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "",
+	["{npc:6122} is in the cellar of the {object:2164}, in {area:1519}'s {object:2101}. Take the stairs behind {npc:6122} down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle."] = "",
 	["Subdue the voidwalker"] = "Somete al abisario",
 
 	-- Step 94: Back to Elwynn Forest
@@ -479,20 +478,17 @@ return {
 	-- Step 95: Taming the Beast
 	-- {npc:251507} Josephine Carson · {area:87} Goldshire · {item:266158} Taming Rod · {area:64} Maclure Vineyards · {area:18} Crystal Lake
 	-- plural, as words: Rockhide Boars = {npc:524} Rockhide Boar · Young Forest Bears = {npc:822} Young Forest Bear
-	["{npc:251507} stands with the {area:87} trainers. Each of her quests comes with a {item:266158} for the beast she names, and the rod goes back to her. Rockhide Boars and Young Forest Bears roam the hills south of the {area:64}, Gray Forest Wolves the woods east of {area:18}."] = "",
+	["{npc:251507} stands with the {area:87} trainers. Each of her quests comes with a {item:266158} for the beast she names, and the rod goes back to her. Rockhide Boars and Young Forest Bears roam the hills south of the {area:64}, Gray Forest Wolves the woods east of {area:18}."] = "{npc:251507} está con los instructores de {area:87}. Cada una de sus misiones viene con {item:266158} para la bestia que indica, y la vara vuelve a ella. Los jabalíes Pielroca y los osos del bosque jóvenes recorren las colinas al sur de {area:64}; los lobos grisáceos del bosque, el bosque al este de {area:18}.",
 	-- {npc:524} Rockhide Boar · {item:266158} Taming Rod
-	-- was: ["{npc:524}: tame it with the {item:15908}"] = "{npc:524}: domestícalo con {item:15908}"
-	["{npc:524}: tame it with the {item:266158}"] = "",
+	["{npc:524}: tame it with the {item:266158}"] = "{npc:524}: domestícalo con {item:266158}",
 	-- {npc:524} Rockhide Boar
 	["Tame {npc:524}"] = "Doma un {npc:524}",
 	-- {npc:1922} Gray Forest Wolf · {item:266158} Taming Rod
-	-- was: ["{npc:1922}: tame it with the {item:15908}"] = "{npc:1922}: domestícalo con {item:15908}"
-	["{npc:1922}: tame it with the {item:266158}"] = "",
+	["{npc:1922}: tame it with the {item:266158}"] = "{npc:1922}: domestícalo con {item:266158}",
 	-- {npc:1922} Gray Forest Wolf
 	["Tame {npc:1922}"] = "Doma un {npc:1922}",
 	-- {npc:822} Young Forest Bear · {item:266158} Taming Rod
-	-- was: ["{npc:822}: tame it with the {item:15908}"] = "{npc:822}: domestícalo con {item:15908}"
-	["{npc:822}: tame it with the {item:266158}"] = "",
+	["{npc:822}: tame it with the {item:266158}"] = "{npc:822}: domestícalo con {item:266158}",
 	-- {npc:822} Young Forest Bear
 	["Tame {npc:822}"] = "Doma un {npc:822}",
 	-- {npc:258930} Isaac Chan · {spell:5149} Beast Training
@@ -613,6 +609,7 @@ return {
 	-- ["{npc:514}, at the smithy across the road: Camping 101, blacksmiths"] = "{npc:514}, en la herrería al otro lado del camino: Camping 101, herreros",
 	-- ["{npc:514}, at the smithy beside Dughan: {npc:1416} in {zone:1453} takes it (02-westfall)"] = "{npc:514}, en la herrería junto a Dughan: la recibe {npc:1416} en {zone:1453} (02-westfall)",
 	-- ["{npc:524}: tame it with the {item:15908}"] = "{npc:524}: domestícalo con {item:15908}",
+	-- ["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "{npc:6122} y el círculo de invocación están en el sótano de la {object:2164}, en {object:2101} de {area:1519}.",
 	-- ["{npc:6171}: Redemption"] = "{npc:6171}: Redención",
 	-- ["{npc:6306}: Camping 101, skinners; inside"] = "{npc:6306}: Camping 101, desolladores; adentro",
 	-- ["{npc:6306}: skinners only, the pelts are skinned"] = "{npc:6306}: solo desolladores; las pieles se obtienen desollando",

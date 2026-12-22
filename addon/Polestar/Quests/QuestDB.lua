@@ -34,6 +34,7 @@ ns.RegisterDefaults("qol", {
 	questBagMarks = true, -- a quest mark on bag items a quest (in the log or ahead in the guide) still needs
 	nameplateIcons = false, -- quest icon on nameplates of objective mobs
 	nameplateIconSide = "left", -- ... left or right of the health bar, or above the name
+	nameplateShow = "both", -- ... the task's icon (sword or bag) and the progress, or only one of them
 	questLevels = true, -- "[12]" before quest titles the client lists without a level (gossip, greeting, details)
 	questGuides = true, -- which guides pick up, work or hand in a quest: tooltips, quest details, a mark after quest titles
 	guideHighlight = true, -- the active guide step's quests stand out on the maps
@@ -135,6 +136,7 @@ end
 
 -- Loaded and switched on.
 function Q.IsEnabled()
+	if ns.LiteMode and ns.LiteMode() then return false end
 	return data.meta ~= nil and ns.Get("qol.questDB") and true or false
 end
 
@@ -148,12 +150,15 @@ local QUEST_ZONE, QUEST_EVENTS, QUEST_SKILL, QUEST_HOLIDAY, QUEST_PRE_ALL, QUEST
 -- QUEST_DONE_BY: quests whose being in the log or handed in proves this one done, for a quest the game never
 -- flags completed (Seeking the Kor Gem once An Underrated Talent is taken, #2465); one id or a list.
 local QUEST_ITEMS, QUEST_LIMIT, QUEST_DONE_BY = 19, 20, 21
+-- QUEST_RAISED_BY: flat pairs objective (its place in QUEST_OBJ, 1-based), NPC: the objective's target rises
+-- where that NPC dies (Defenders of Darrowshire's spirits, from the ghouls and flayers, #4745); nil for most.
+local QUEST_RAISED_BY = 22
 Q.F = {
 	TITLE = QUEST_TITLE, LEVEL = QUEST_LEVEL, MIN = QUEST_MIN, RACES = QUEST_RACES, CLASSES = QUEST_CLASSES,
 	FACTION = QUEST_FACTION, START = QUEST_START, FINISH = QUEST_FINISH, START_ITEM = QUEST_START_ITEM,
 	PRE = QUEST_PRE, EXCL = QUEST_EXCL, OBJ = QUEST_OBJ, ZONE = QUEST_ZONE, EVENTS = QUEST_EVENTS,
 	SKILL = QUEST_SKILL, HOLIDAY = QUEST_HOLIDAY, PRE_ALL = QUEST_PRE_ALL, RACE_HIGH = QUEST_RACE_HIGH,
-	ITEMS = QUEST_ITEMS, LIMIT = QUEST_LIMIT, DONE_BY = QUEST_DONE_BY,
+	ITEMS = QUEST_ITEMS, LIMIT = QUEST_LIMIT, DONE_BY = QUEST_DONE_BY, RAISED_BY = QUEST_RAISED_BY,
 }
 -- Objective kinds by their packed number; 5: a talk to an NPC (a story to hear, an item to show).
 Q.KIND = { "kill", "item", "object", "event", "talk" }
@@ -225,7 +230,10 @@ do
 		if not (itemID and data.meta) then return false end
 		local hit = held[itemID]
 		if hit ~= nil then return hit end
-		if not logQuests then logQuests = ns.Compat.GetLogQuests() end
+		if not logQuests then
+			local getLog = ns.Compat and ns.Compat.GetLogQuests
+			logQuests = getLog and getLog() or {}
+		end
 		hit = false
 		for i = 1, #logQuests do
 			if Q.HandsOver(logQuests[i], itemID) then
@@ -376,6 +384,13 @@ function Q.GetQuestTitle(id)
 	return r and named("Quest", id, r[QUEST_TITLE]) or nil
 end
 
+-- A quest's level from the database (nil for none or a scaling quest's -1).
+function Q.GetQuestLevel(id)
+	local r = data.quests[id]
+	local level = r and r[QUEST_LEVEL]
+	return type(level) == "number" and level > 0 and level or nil
+end
+
 local function spawnRow(list, _, map, f, x, y, r)
 	list[#list + 1] = { map = map, f = f, x = x, y = y, r = r }
 end
@@ -407,6 +422,24 @@ function Q.GetItemDroppers(itemID)
 	return out
 end
 
+-- Mobs whose death raises the objective's target (QUEST_RAISED_BY:
+-- Defenders of Darrowshire's spirits rise from ghouls and flayers, #4745).
+-- -> { { id, name }, ... } | nil
+function Q.GetObjectiveRaisers(questID, oi)
+	local r = questID and oi and data.quests[questID]
+	local raised = r and r[QUEST_RAISED_BY]
+	if type(raised) ~= "table" then return nil end
+	local out = {}
+	for i = 1, #raised - 1, 2 do
+		if raised[i] == oi then
+			local id = raised[i + 1]
+			local nrec = id and data.npcs[id]
+			out[#out + 1] = { id = id, name = nrec and named("Npc", id, nrec[1]) or nil }
+		end
+	end
+	return #out > 0 and out or nil
+end
+
 -- How often npc npcID drops item itemID, in percent, or nil when it is not
 -- one of the item's droppers. Makes no table: quest tooltips ask on a hover.
 function Q.GetDropChance(itemID, npcID)
@@ -415,6 +448,39 @@ function Q.GetDropChance(itemID, npcID)
 		if rec[1 + 2 * k] == npcID then return rec[2 + 2 * k] end
 	end
 	return nil
+end
+
+-- How often item itemID drops for a goal, in percent: lo, hi (equal when one
+-- chance). From npcID when the item lists it; else over the listed droppers
+-- the data places somewhere (Q.HasSpawns), a chance of 0 (unknown) left out.
+-- nil when no chance is known.
+function Q.DropChanceRange(itemID, npcID)
+	local rec = itemID and data.items[itemID]
+	if not rec then return nil end
+	local own = npcID and Q.GetDropChance(itemID, npcID)
+	if own and own > 0 then return own, own end
+	local lo, hi
+	for k = 1, rec[2] or 0 do
+		local npc, chance = rec[1 + 2 * k], rec[2 + 2 * k]
+		if chance and chance > 0 and Q.HasSpawns(npc) then
+			if not lo or chance < lo then lo = chance end
+			if not hi or chance > hi then hi = chance end
+		end
+	end
+	return lo, hi
+end
+
+-- A drop chance in percent as text, written as the Lookup window writes its
+-- sources' chances (UI/Lookup.lua, Percent): "66%", "4.5%", "0.25%"; with hi
+-- above lo, a range: "5–40%".
+local function percent(chance)
+	if chance >= 10 then return ("%d"):format(math.floor(chance + 0.5)) end
+	return (("%.2f"):format(chance):gsub("0+$", ""):gsub("%.$", ""))
+end
+
+function Q.ChanceText(lo, hi)
+	if hi and percent(hi) ~= percent(lo) then return percent(lo) .. "\226\128\147" .. percent(hi) .. "%" end
+	return percent(lo) .. "%"
 end
 
 -- The same for an object the item comes out of (a chest, a plant).
@@ -514,11 +580,11 @@ function Q.GreyLevel(level)
 	return level - 9
 end
 
--- Faction, race, class and holiday: what never changes for a character.
+-- Candidate filters. A faction-specific quest waits for a known side.
 function Q.IsEligible(r, ctx)
 	if r[QUEST_HOLIDAY] then return false end
 	local f = r[QUEST_FACTION]
-	if f and ctx.faction and f ~= ctx.faction then return false end
+	if (f == 1 or f == 2) and f ~= ctx.faction then return false end
 	local races = r[QUEST_RACES]
 	if races and ctx.raceBit and band and band(races, ctx.raceBit) == 0 then return false end
 	-- Skyborne: the mask's high bits (raceHigh 1 = 2^32, 2 = 2^33). Data built
@@ -887,6 +953,7 @@ local NEEDS = { "mapObjectives", "minimapObjectives", "availableQuests", "turnIn
 	"auctionBuys" } -- Quests/AuctionBuys.lua: what drops a quest's items, and who sells them
 
 function Q.IsWanted()
+	if ns.LiteMode and ns.LiteMode() then return false end
 	if not ns.Get("qol.questDB") then return false end
 	for i = 1, #NEEDS do
 		if ns.Get("qol." .. NEEDS[i]) then return true end

@@ -39,7 +39,9 @@
 --       the one a quest of `after` is turned in to or within NEAR seconds of
 --       it (ns.TravelCost); ender: where one among them is turned in when
 --       nothing is left to do once it is taken (no objectives: Earthen Echo,
---       #1748; only items the bags hold: Prehistoric Prism, #1817), or once
+--       #1748; only items the bags hold, less those the trip's turn-ins before
+--       it take: Blackmaw Pouches, #6631, or that it hands over when taken:
+--       Prehistoric Prism's Titan Relic, #1817), or once
 --       its errand is done, this character's side's; errand: for one of this
 --       dungeon's own page quests done outside it, the collect goals of its
 --       objectives when every one is an errand item, one to be had out in the
@@ -132,7 +134,7 @@ end
 
 -- Lookup.QuestEnd's { npc|object, name, spawn } -> a point.
 local function endPoint(e)
-	if not (e and e.spawn) then return nil end
+	if not (e and not e.hostile and e.spawn) then return nil end
 	local s = e.spawn
 	return { kind = e.npc and "npc" or "object", id = e.npc or e.object, name = e.name, map = s.map, x = s.x, y = s.y, f = s.f }
 end
@@ -167,14 +169,33 @@ local function finished(id, rec)
 end
 
 -- Nothing left to do once quest record `rec` is taken: it has no objectives
--- (a delivery), or only items the bags hold enough of (Prehistoric Prism
--- asks for the Titan Relic that Lost Relic Carry was, #1817).
-local function carried(rec)
+-- (a delivery), or only items the bags hold enough of, less those `owed`
+-- (item -> count) to the trip's turn-ins before it (Ekkal's second Blackmaw
+-- Pouches asks for 5 pouches more than the first takes, #6631), or that it
+-- hands over when taken (the quest database's QuestDB.HandsOver: Prehistoric
+-- Prism, the Titan Relic Prospector Whelgar gives, #1817; never one handed in
+-- at one talk, which is never taken).
+local function handsOver(rec, id)
+	local Q = ns.QuestDB
+	return not rec.direct and Q and Q.IsLoaded() and Q.HandsOver(rec.id, id) or false
+end
+
+local function carried(rec, owed)
 	local C = ns.Compat
 	for _, o in ipairs(rec.objectives or {}) do
-		if not (o.type == "item" and o.id and C.GetItemCount(o.id) >= (o.count or 1)) then return false end
+		if not (o.type == "item" and o.id and (C.GetItemCount(o.id) - (owed and owed[o.id] or 0) >= (o.count or 1)
+			or handsOver(rec, o.id))) then return false end
 	end
 	return true
+end
+
+-- Adds the item objectives of quest record `rec` to `owed` (item -> count): what its turn-in takes from
+-- the bags. `taking`: a follow-up the trip has yet to take, whose item it hands over when taken
+-- (handsOver) comes with it, not from the bags; one in the log has it there already.
+local function owe(owed, rec, taking)
+	for _, o in ipairs(rec and rec.objectives or {}) do
+		if o.type == "item" and o.id and not (taking and handsOver(rec, o.id)) then owed[o.id] = (owed[o.id] or 0) + (o.count or 1) end
+	end
 end
 
 -- Whether the character holds the standing quest record `rec` names (the
@@ -365,10 +386,12 @@ end
 -- places on the continent of the quest's turn-in (#3084: Rot and Regret's
 -- "Woodwyrd extinguished" in Shen'dralas, after Maraudon gave the vial), as
 -- points with the line's `oi` (an event's: kind "event", its text as the
--- name); nil when a line is anything else (a kill, an item, an unplaced
--- event, one the Codex does not know) or none is open. The client's lines
--- decide which are open (each read as linesOf binds it to its objective);
--- without them, every line of the Codex quest is.
+-- name, and the Codex's `useItem`, the item it is done with: the Vial of
+-- Earth Song Water on Woodwyrd, #4377); nil when a line is anything else (a
+-- kill, an item, an unplaced event, one the Codex does not know) or none is
+-- open. The client's lines decide which are open (each read as linesOf
+-- binds it to its objective); without them, every line of the Codex quest
+-- is.
 local function talksLeft(id, rec, from, p)
 	local objs = rec and rec.objectives
 	if type(objs) ~= "table" or #objs == 0 then return nil end
@@ -393,7 +416,9 @@ local function talksLeft(id, rec, from, p)
 					endC = continentOf(endPoint(e)) or false
 				end
 				if not endC or continentOf(o) ~= endC then return nil end
-				out[#out + 1] = { kind = "event", id = id * 100 + oi, name = o.text or rec.title, map = o.map, x = o.x, y = o.y, f = o.f, oi = oi, event = true }
+				local use = type(o.useItem) == "number" and o.useItem > 0 and o.useItem or nil
+				out[#out + 1] = { kind = "event", id = id * 100 + oi, name = o.text or rec.title, map = o.map, x = o.x, y = o.y, f = o.f, oi = oi, event = true,
+					useItem = use }
 			else
 				return nil
 			end
@@ -403,6 +428,18 @@ local function talksLeft(id, rec, from, p)
 end
 
 local function titleOf(pq, rec) return pq.title or (rec and rec.title) or "" end
+
+-- A placed event's goal (talksLeft), read by its quest-log line: a use of the
+-- item it is done with when the Codex names one (#4377: the Vial of Earth Song
+-- Water on Woodwyrd, as Lookup.QuestStep's placed events, #4270), else a
+-- kill-like line at its place.
+local function eventGoal(at, quest, title)
+	local use = at.useItem
+	local C = ns.Codex
+	local itemName = use and ((C.Name and C.Name("item", use)) or (L["Item"] .. " " .. use)) or nil
+	return { t = use and "use" or "kill", item = use, itemName = itemName, logLine = true, target = at.name, quest = quest, title = title,
+		count = 1, map = at.map, x = at.x, y = at.y, f = at.f == "e" and "e" or nil }
+end
 
 -- An errand's item sources (#2173): a vendor, or an NPC that drops it or an
 -- object it lies in, spawned outside any instance, that gives it at least
@@ -582,8 +619,16 @@ function Dungeons.HandinFollowUps(plan)
 	local out = {}
 	if not (Lk and C and C.FollowUps and #plan.hand > 0) then return out end
 	local p = Lk.PlayerInfo()
-	local handed = {}
-	for _, h in ipairs(plan.hand) do handed[h.quest.id] = h end
+	-- The quest database knows the items a follow-up hands over when taken (carried); it loads
+	-- only while a quest feature wants it, as for the pick-up guide.
+	local Q = ns.QuestDB
+	if Q and Q.Load and not Q.IsLoaded() then Q.Load() end
+	-- owed: the items the trip's turn-ins take, so far (carried).
+	local handed, owed = {}, {}
+	for _, h in ipairs(plan.hand) do
+		handed[h.quest.id] = h
+		owe(owed, h.rec)
+	end
 	local function behind(id) return done(id) or handed[id] ~= nil end
 	local seen = {}
 	-- The places the trip goes anyway (its turn-ins, talk lines and errands,
@@ -678,30 +723,35 @@ function Dungeons.HandinFollowUps(plan)
 					-- Handed in on the same route when nothing is left to do
 					-- once it is taken (Earthen Echo, from Bashana to Muln
 					-- Earthfury, #1748; Prehistoric Prism, the Titan Relic from
-					-- Prospector Whelgar to High Explorer Magellas, #1817), or
+					-- Prospector Whelgar to High Explorer Magellas, #1817; the
+					-- second Blackmaw Pouches only with 5 pouches beyond the
+					-- first's, #6631), or
 					-- once its errand out in the world is done (Unending
 					-- Torment's three Undercity items, #2173), or its talks and
 					-- placed events (talksLeft: Eitrigg's Wisdom's council with
 					-- Eitrigg in Orgrimmar), wherever they are, when that adds
 					-- no more than a breadcrumb may (below).
-					local errand = not carried(f) and errandGoals(plan.dungeon.key, f, giver, p, f.direct) or nil
-					if not (errand or carried(f) or f.direct) then
+					local held = carried(f, owed)
+					local errand = not held and errandGoals(plan.dungeon.key, f, giver, p, f.direct) or nil
+					if not (errand or held or f.direct) then
 						local talks = talksLeft(f.id, f, giver, p)
 						if talks then
 							errand = {}
 							for _, t in ipairs(talks) do
-								local g = { quest = f.id, oi = t.oi, title = f.title, map = t.map, x = t.x, y = t.y, f = t.f == "e" and "e" or nil }
+								local g
 								if t.event then
-									g.t, g.logLine, g.target, g.count = "kill", true, t.name, 1
+									g = eventGoal(t, f.id, f.title)
 								else
-									g.t, g.npc, g.npcName = "talk", t.id, t.name
+									g = { t = "talk", npc = t.id, npcName = t.name, quest = f.id, title = f.title, map = t.map, x = t.x, y = t.y,
+										f = t.f == "e" and "e" or nil }
 								end
+								g.oi = t.oi
 								errand[#errand + 1] = g
 							end
 						end
 					end
 					local last = errand and errand[#errand]
-					local e = (carried(f) or errand) and Lk.QuestEnd(f["end"], last or giver, p) or nil
+					local e = (held or errand) and Lk.QuestEnd(f["end"], last or giver, p) or nil
 					local ender = e and not e.hostile and endPoint(e) or nil
 					if errand and not ender then errand = nil end
 					-- Its turn-in only when it adds no more than a breadcrumb may
@@ -735,6 +785,7 @@ function Dungeons.HandinFollowUps(plan)
 							detour = ender and cost or nil, turnin = far }
 						if ender then
 							handed[f.id] = { ender = ender }
+							owe(owed, f, true)
 							sources[#sources + 1] = { id = f.id, ender = ender }
 							places[#places + 1] = ender
 						end
@@ -786,7 +837,7 @@ local function stopsOf(plan, follow)
 			-- One done before something wears off (the Codex's `timed`: Mother's
 			-- Milk's poison): its how on the step, and the stop is led first.
 			if h.rec and h.rec.timed then
-				s.note = s.note or (type(h.rec.how) == "string" and h.rec.how ~= "" and h.rec.how or nil)
+				s.note = s.note or (type(h.rec.how) == "string" and h.rec.how ~= "" and L[h.rec.how] or nil)
 				s.timed = true
 			end
 			before[#before + 1] = byKey[k]
@@ -829,10 +880,14 @@ local function stopsOf(plan, follow)
 			-- (whenever the route likes: the items need nothing taken), then
 			-- its hand-in, after the turn-ins it waits on.
 			local need = deps
+			-- Its errand carries the quest's Codex `how` as the step's note, as a
+			-- carried quest's does: what the items are for (#5408: Bloodpetal
+			-- Sprouts, picked from plants for a quest that never shows in the log).
+			local how = type(f.rec.how) == "string" and f.rec.how ~= "" and L[f.rec.how] or nil
 			if f.errand then
 				local k = "r" .. f.rec.id
 				local r = stops[byKey[k] or 0] or add({ key = k, npcKey = k, at = { name = f.rec.title }, inP = f.errand[1],
-					outP = f.errand[#f.errand], deps = {}, talks = {}, turnins = {}, accepts = {}, errand = f })
+					outP = f.errand[#f.errand], deps = {}, talks = {}, turnins = {}, accepts = {}, errand = f, note = how })
 				need = { byKey[r.key] }
 				for _, i in ipairs(deps) do need[#need + 1] = i end
 			end
@@ -862,8 +917,9 @@ local function stopsOf(plan, follow)
 			if f.errand then
 				local first, last = f.errand[1], f.errand[#f.errand]
 				local k = "r" .. f.rec.id .. "<" .. s.key
+				local how = type(f.rec.how) == "string" and f.rec.how ~= "" and L[f.rec.how] or nil
 				before = stops[byKey[k] or 0] or add({ key = k, npcKey = k, at = { name = f.rec.title }, inP = first, outP = last,
-					deps = { byKey[s.key] }, talks = {}, turnins = {}, accepts = {}, errand = f })
+					deps = { byKey[s.key] }, talks = {}, turnins = {}, accepts = {}, errand = f, note = how })
 			end
 			-- A follow-up handed in on the way: after it, at its ender.
 			if f.ender then
@@ -954,7 +1010,7 @@ local function handinSteps(keys)
 					local goals, inside, other = Dungeons.WorkLeft(rec, here)
 					local ender = not within and #inside == 0 and #goals > 0 and #other == 0 and Dungeons.Ender(pq, goals[#goals], rec)
 					if ender then
-						local how = type(rec.how) == "string" and rec.how ~= "" and rec.how or nil
+						local how = type(rec.how) == "string" and rec.how ~= "" and L[rec.how] or nil
 						placed[#placed + 1] = { quest = pq, rec = rec, errand = goals, ender = ender, note = how }
 						led[pq.id] = true
 					elseif #inside > 0 then
@@ -1043,8 +1099,7 @@ local function handinSteps(keys)
 		for _, t in ipairs(s.talks) do
 			local goal
 			if t.at.event then
-				goal = { t = "kill", logLine = true, target = t.at.name, quest = t.quest.id, title = titleOf(t.quest, t.rec), count = 1,
-					map = t.at.map, x = t.at.x, y = t.at.y, f = t.at.f == "e" and "e" or nil }
+				goal = eventGoal(t.at, t.quest.id, titleOf(t.quest, t.rec))
 			else
 				goal = questGoal("talk", t.quest.id, titleOf(t.quest, t.rec), t.at)
 			end
@@ -1081,6 +1136,7 @@ local function handinSteps(keys)
 			if n then goal.note = goal.note and (goal.note .. " " .. n) or n end
 			step.goals[#step.goals + 1] = goal
 		end
+		LK().InsertRevealGoals(step.goals)
 		lastKey, lastAt = s.npcKey, here
 	end
 	if #steps == 0 then return nil, "nothing" end
@@ -1270,7 +1326,7 @@ local function soon()
 	ns.After(0.5, keepUp)
 end
 ns.RegisterEvent("QUEST_ACCEPTED", soon)
-ns.RegisterEvent("QUEST_LOG_UPDATE", soon)
+ns.On("QUEST_LOG_REFRESH", soon)
 ns.On("GUIDE_CHANGED", soon)
 
 -- The handin kind builds only while Dungeons is on.

@@ -68,6 +68,24 @@ function blocks(text) {
 	return out;
 }
 
+// A draft step's own lines, its step line left out: a crafting draft's `when` lines mark its forks and are
+// dropped (the blend writes the fork's own, renderPair's push); a side draft's (`gates`: Fishing + Cooking's
+// lure and recipe-not-known-yet) are the step's own conditions and stay (#4885).
+function ownLines(b, gates) {
+	return b.lines.slice(1).filter((l) => gates || !/^ {2}when /.test(l));
+}
+
+// The `when` lines of the steps the blend adds on its own account (a gathering rank or recipe trained, the
+// gathering profession learned, its tool bought): a routed step's fork way's (`onWay`), never the step's own
+// gate. A recipe step's `!knows` is the recipe's: on the rank's step after it, a player who knew the recipe
+// already never saw the rank trained, and Skinning stayed at 150 (#5848). The gathering steps the blend writes
+// in place of a route's Get stand under the Get's own lines, as before (a kept part's materials: `!has`, "if
+// yours are gone"). A draft's blocks have no `onWay`: their `when` lines are their forks.
+function wayOf(b) {
+	const lines = b.onWay || b.when || [];
+	return lines.length ? lines : null;
+}
+
 const roundDown = (v) => Math.max(1, Math.floor(v / 5) * 5);
 
 // A crafting guide's draft down one way of its route's choice (`ways`): each fork of the choice gives its way's bands,
@@ -153,6 +171,16 @@ function rawsOf(item, smelts, gathered, depth = 0) {
 	return out.length ? out : null;
 }
 
+// A crafting step the pair writes as it stands (a specialisation's, or a kept part's catch-up): a get of what the
+// pair's gathering profession gathers keeps its gathering way and drops the Auction House's, as the route's own gets do.
+function asWritten(b, partner) {
+	const own = (b.kind === 'get' || b.kind === 'catchup') && b.lines.some((l) => {
+		const m = /^ {2}collect (\d+) .* gather /.exec(l);
+		return m && partner(Number(m[1]));
+	});
+	return own ? b.lines.filter((l) => !/^ {2}auction /.test(l)) : b.lines;
+}
+
 function renderPair(ctx, pair) {
 	const data = dataFor(ctx);
 	const { SPECS } = require('./gathering/specs');
@@ -197,12 +225,14 @@ function renderPair(ctx, pair) {
 	const report = { gathered: new Map(), stretches: 0, seconds: 0, catchUp: 0, farmed: 0 };
 	const out = [];
 	let when = null; // the current fork path's `when` line (a routed guide's: its lines)
+	let wayLines; // a routed guide's: the fork way's own lines of the block being written (wayOf), for the steps the blend adds itself
 	let variant = null; // the current variant's `only` (side drafts' `variant` lines)
 	// A step written inside a variant carries its `only`; a step with an `only` of its own (a faction's Nat
 	// Pagle quest) is kept in a faction's variant when it is that faction's and left out when it is the
 	// other's, and so is a goal of the other faction (`turnin 6608 only Horde`).
 	const FACTION_ONLY = /^ {2}only (Alliance|Horde)$/;
-	const push = (lines) => {
+	// `on`: the `when` lines of a step the blend adds itself (`wayLines`); without it, the block's own.
+	const push = (lines, on) => {
 		const [head, ...given] = lines;
 		// A routed draft's step for the variant's characters (a band's `only`) says so already: the variant's line stands.
 		const all = variant ? given.filter((l) => l !== `  only ${variant}`) : given;
@@ -215,8 +245,9 @@ function renderPair(ctx, pair) {
 		}
 		const rest = faction ? all.filter((l) => !new RegExp(` only ${faction === 'Alliance' ? 'Horde' : 'Alliance'}$`).test(l)) : all;
 		out.push('', head);
-		if (Array.isArray(when)) out.push(...when.map((w) => `  when ${w}`));
-		else if (when) out.push(when);
+		const w = on === undefined ? when : on;
+		if (Array.isArray(w)) out.push(...w.map((x) => `  when ${x}`));
+		else if (w) out.push(w);
 		if (variant && !own) out.push(`  only ${variant}`);
 		out.push(...rest);
 	};
@@ -250,21 +281,21 @@ function renderPair(ctx, pair) {
 				// on the way, so most players find it done; the steps after it (his fish) are offered from that skill.
 				const prev = e.rank && st.floor < e.rank.learnAt - 1e-9 && [...track.slice(0, st.ptr)].reverse().find((x) => x.kind === 'band' && visible(x));
 				if (prev) skillStep(prev, Math.floor(st.floor), e.rank.learnAt, `${e.rank.name} ${G} needs ${G} ${e.rank.learnAt}.`);
-				for (const [title, lines] of e.steps) push([`step ${title}`, ...lines.map((l) => `  ${l}`)]);
+				for (const [title, lines] of e.steps) push([`step ${title}`, ...lines.map((l) => `  ${l}`)], wayLines);
 				if (e.rank) st.cap = Math.max(st.cap, e.rank.max);
 				continue;
 			}
 			if (routed) {
-				if (e.kind === 'train') push([`step Train ${e.rank.name} ${G}`, `  train ${G} ${e.rank.name}`]);
+				if (e.kind === 'train') push([`step Train ${e.rank.name} ${G}`, `  train ${G} ${e.rank.name}`], wayLines);
 				for (const r of e.recipes || []) {
-					push([`step Learn ${r.name}`, `  learn ${r.spell}`]);
+					push([`step Learn ${r.name}`, `  learn ${r.spell}`], wayLines);
 					st.learned.add(r.spell);
 				}
 				if (e.kind === 'train') st.cap = Math.max(st.cap, e.rank.max);
 				continue;
 			}
 			const title = e.kind === 'train' ? `${e.rank.name} ${G}` : (e.recipes || []).map((r) => r.name).join(' & ');
-			push([`step ${title}`, `  tip ${trainText(e).replace(/^Train (.*?) on this visit too: it/, '$1')}`, ...trainLines(e)]);
+			push([`step ${title}`, `  tip ${trainText(e).replace(/^Train (.*?) on this visit too: it/, '$1')}`, ...trainLines(e)], wayLines);
 			st.sinceTrainer = false;
 		}
 		st.pending = [];
@@ -543,10 +574,12 @@ function renderPair(ctx, pair) {
 		}
 		range = range || [st.g, st.g];
 		// The step that collects the stretch's materials: the main one (most to gather) is the loop target.
+		// `held`: what the route's kept crafts left in the bags of it (the 35 Light Leather, #5401): the collect
+		// counts the bags, so they count too; the row says what is gathered.
 		const counts = collects.map((c) => {
 			const prev = st.cum.get(c.item) || 0;
 			st.cum.set(c.item, prev + c.count);
-			return { ...c, total: prev + c.count };
+			return { ...c, total: prev + c.count + (c.held || 0) };
 		});
 		for (const [raw, n] of need) st.stock.set(raw, Math.max(0, (st.stock.get(raw) || 0) - n));
 		const weight = (c) => Math.max(...c.raws.map((r) => c.count / r.per - (fromStock.get(r.raw) || 0)));
@@ -614,7 +647,7 @@ function renderPair(ctx, pair) {
 			if (!made(main)) {
 				// Skinning names the beasts ("Skin beasts for 105 Ruined Leather Scraps"); herbs, ore and fish are the
 				// row's own.
-				const count = D.items(main.total, itemName(main.item), true);
+				const count = D.items(main.total - (main.held || 0), itemName(main.item), true);
 				const row = gprof.skins ? `${pair.verb} beasts for ${count}` : `${pair.verb} ${count}`;
 				if (!side) checkRow(row, tip);
 				leadFor(where && where.e);
@@ -704,7 +737,7 @@ function renderPair(ctx, pair) {
 			if (/^section /.test(b.raw)) st.cum = new Map();
 			return;
 		}
-		let lines = b.lines.slice(1).filter((l) => !/^ {2}when /.test(l));
+		let lines = ownLines(b, !!side);
 		if (isTrainer(b)) {
 			lines = mergeDue({ lines: [b.lines[0], ...lines] }).slice(1);
 			if (st.sinceTrainer) lines = lines.map((l) => l.replace(/^( {2}tip )Still at the (\S+) trainer: /, '$1Back to the $2 trainer: '));
@@ -932,13 +965,12 @@ function renderPair(ctx, pair) {
 				way = b.way || null;
 			}
 			when = b.when.length ? b.when : null;
+			wayLines = wayOf(b);
 			// A specialisation's steps stand as the crafting guide writes them (its gets with their gathering ways): the
-			// blend's stretches, gathering ranks and catch-ups follow the route's own crafts, which every player does. A
-			// get of what the pair's gathering profession gathers (ore, stone, the bars smelted from them) keeps its
-			// gathering way and drops the Auction House's, as the route's own gets do.
+			// blend's stretches, gathering ranks and catch-ups follow the route's own crafts, which every player does.
+			// Their gets of what the pair gathers (ore, stone, the bars smelted from them) are `asWritten`'s.
 			if (/^spec/.test(b.way || '')) {
-				const own = b.kind === 'get' && b.items.some((it) => partner(it.item)) && b.lines.some((l) => /^ {2}collect .* gather /.test(l));
-				out.push('', ...(own ? b.lines.filter((l) => !/^ {2}auction /.test(l)) : b.lines));
+				out.push('', ...asWritten(b, partner));
 				return;
 			}
 			if (b.kind === 'get') {
@@ -949,7 +981,7 @@ function renderPair(ctx, pair) {
 					const real = b.bands.filter((x) => !x.make);
 					const first = real[0] || b.bands[0];
 					const seg = { recipe: { name: (first.recipe || first.make) && draft.plan.profession.recipes.find((r) => r.spell === (first.recipe || first.make)).name }, from: first.from, to: (real[real.length - 1] || first).to, count: first.count };
-					const collects = [{ item: it.item, count: it.count, raws }];
+					const collects = [{ item: it.item, count: it.count, held: it.held || 0, raws }];
 					smeltsFor(collects);
 					gatherFor(seg, collects, (b.lines.find((l) => /^ {2}tip /.test(l)) || '  tip ').slice(6).replace(/ The bars, not the ore\.$/, ''));
 					return;
@@ -957,14 +989,16 @@ function renderPair(ctx, pair) {
 			}
 			// The gathering skill to 300 before the last stretch's craft (and before its station step).
 			if ((b.kind === 'station' && last(next)) || (last(b) && !(prev && prev.kind === 'station'))) raiseTo(300, (a, c) => `${G} ${c} first: the guide ends with ${P}.`);
-			out.push('', ...b.lines);
+			// A kept part's catch-up gathers what the pair gathers (`asWritten`); any other step, a get that fell through
+			// above (a drop no beast of the variant gives) included, stands as the crafting guide wrote it.
+			out.push('', ...(b.kind === 'catchup' ? asWritten(b, partner) : b.lines));
 			if (!learnedG && (b.kind === 'tool' || (b.kind === 'train' && !(next && next.kind === 'tool')))) {
 				// The gathering profession on the first trip: learned, and its tool bought (after the crafting
 				// profession's tool, or straight after learning it when it has none: Alchemy, Tailoring).
 				learnedG = true;
 				if (track[0] && track[0].kind === 'learn') st.ptr = Math.max(st.ptr, 1);
-				push([`step Learn ${G}`, '  tip No character level needed.', `  train ${G} Apprentice`]);
-				if (gprof.tool) push([`step Buy ${/^[aeiou]/i.test(gprof.tool.name) ? 'an' : 'a'} ${gprof.tool.name}`, `  tip A tool: it stays in your bags, and ${G.toLowerCase()} needs it.`, `  buy ${gprof.tool.item} x1 nearest`]);
+				push([`step Learn ${G}`, '  tip No character level needed.', `  train ${G} Apprentice`], wayLines);
+				if (gprof.tool) push([`step Buy ${/^[aeiou]/i.test(gprof.tool.name) ? 'an' : 'a'} ${gprof.tool.name}`, `  tip A tool: it stays in your bags, and ${G.toLowerCase()} needs it.`, `  buy ${gprof.tool.item} x1 nearest`], wayLines);
 			}
 			if (b.kind === 'train' || b.kind === 'learn') {
 				// At a trainer: the gathering ranks and recipes due, as steps of their own on the same trip.
@@ -973,6 +1007,7 @@ function renderPair(ctx, pair) {
 			}
 		});
 		when = null;
+		wayLines = undefined;
 	}
 
 	// ------------------------------------------------------------ header
@@ -1148,4 +1183,4 @@ function renderCloth(ctx) {
 // The gathering build's spec entries (gathering/specs.js SPECS): one file each.
 const PAIR_SPECS = [...PAIRS.map((p) => ({ file: p.file, pair: p, render: (ctx) => renderPair(ctx, p).text })), { file: 'tailoring-enchanting', render: (ctx) => renderCloth(ctx).text }];
 
-module.exports = { PAIRS, PAIR_SPECS, renderPair, renderCloth, disenchant, gatherTrack, blocks };
+module.exports = { PAIRS, PAIR_SPECS, renderPair, renderCloth, disenchant, gatherTrack, blocks, ownLines, asWritten, wayOf };

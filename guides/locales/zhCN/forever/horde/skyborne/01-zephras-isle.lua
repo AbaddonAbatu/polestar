@@ -422,7 +422,7 @@ return {
 	-- Step 94: Windsong Lake
 	-- {item:257128} Zephyrseed · {npc:254344} Endaria Mistgaze · {quest:93736} Unwelcome Spirits · {area:16625} Windsong Lake · {npc:259013} Resaan Nimbuswalker
 	-- plural, as words: Wind Hollows = {npc:251676} Wind Hollow · Wind Hollow Essences = {item:262357} Wind Hollow Essence
-	["{item:257128} cones grow south of the hermit; the Wind Hollows drift east of the lake and also drop the Wind Hollow Essences for {npc:254344}'s {quest:93736}. The refugees' belongings lie along the north shore of {area:16625}; {npc:259013} is at its north-west end."] = "{item:257128}的球果生长在隐士南边；风之空灵在湖的东边飘荡，它们也会掉落{npc:254344}的{quest:93736}所需的风之空灵精华。难民的财物散落在{area:16625}北岸；{npc:259013}在北岸西北端。",
+	["{item:257128} cones grow south of the hermit; the Wind Hollows drift east of the lake and also drop the Wind Hollow Essences for {npc:254344}'s {quest:93736}. The refugees' belongings lie along the north shore of {area:16625}; {npc:259013} is at its north-west end."] = "{item:257128}的球果生长在隐士南边；空洞风灵在湖的东边飘荡，它们也会掉落{npc:254344}的{quest:93736}所需的空洞风灵精华。难民的财物散落在{area:16625}北岸；{npc:259013}在北岸西北端。",
 
 	-- Step 96: Strange Hermit
 	-- {npc:251684} Strange Hermit
@@ -454,7 +454,6 @@ return {
 
 	-- Step 102: Valanaar
 	-- {npc:251968} Ayessa Dawnsinger · {area:16638} Valanaar · {zone:1412} Mulgore · {npc:259119} Alaana Stormwalker
-	-- was: ["{npc:251968} sends you on to Kalimdor. Once you have trained, board the skycutter at the dock on {area:16638}'s south-west edge: it flies to northern {zone:1412}, where {npc:259119} waits."] = "{npc:251968} 会让你继续前往卡利姆多。学好技能后，到 {area:16638} 西南边缘的码头登上空艇：它会飞往 {zone:1412} 北部，{npc:259119} 在那里等候。"
 	["{npc:251968} sends you on to Kalimdor. The skycutter at the dock on {area:16638}'s south-west edge flies to northern {zone:1412}, where {npc:259119} waits."] = "{npc:251968} 会派你前往卡利姆多。从 {area:16638} 西南边缘的码头乘空艇飞往 {zone:1412} 北部，{npc:259119} 在那里等你。",
 
 	-- Step 104: Leave Zephras Isle to Mulgore
@@ -527,7 +526,6 @@ return {
 	-- {zone:1454} Orgrimmar
 	["To {zone:1454}"] = "前往{zone:1454}",
 	-- {zone:1454} Orgrimmar · {quest:95350} Welcome to Azeroth · {zone:1420} Tirisfal Glades · {zone:1421} Silverpine Forest
-	-- was: ["From {npc:3293}'s camp, go on to {zone:1454}'s main gate, a few hundred yards away. The next guide starts in {zone:1454}: Thrall takes {quest:95350}, and the zeppelin leaves for {zone:1420} and {zone:1421}."] = "从{npc:3293}的营地继续走几百码，到{zone:1454}正门。下一段路线从{zone:1454}开始：把{quest:95350}交给萨尔，再乘飞艇前往{zone:1420}和{zone:1421}。"
 	["Back north up the road to {zone:1454}'s main gate, a few hundred yards away. The next guide starts in {zone:1454}: Thrall takes {quest:95350}, and the zeppelin leaves for {zone:1420} and {zone:1421}."] = "沿路向北返回 {zone:1454} 正门，只有几百码。下一篇指南从 {zone:1454} 开始，把 {quest:95350} 交给萨尔，再搭飞艇前往 {zone:1420} 和 {zone:1421}。",
 	-- {zone:1454} Orgrimmar · {object:172982} Valley of Strength
 	["{zone:1454}'s {object:172982}"] = "{zone:1454}的{object:172982}",

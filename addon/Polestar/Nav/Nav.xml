@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Nav.lua"/>
 	<Script file="Baked.lua"/>
+	<Script file="WorldTrail.lua"/>
 	<Script file="MapCanvas.lua"/>
 	<Script file="Pins.lua"/>
 	<Script file="Regions.lua"/>
@@ -18,10 +19,12 @@
 	<Script file="Travel.lua"/>
 	<Script file="Follow.lua"/>
 	<Script file="NpcFloor.lua"/>
+	<Script file="RouteActions.lua"/>
 	<Script file="Walk.lua"/>
 	<Script file="TravelData.lua"/>
 	<Script file="Journey.lua"/>
 	<Script file="Nearby.lua"/>
+	<Script file="GoTo.lua"/>
 	<Script file="RuneStop.lua"/>
 	<Script file="LiminalScroll.lua"/>
 	<Script file="Prompts.lua"/>

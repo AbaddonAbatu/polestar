@@ -108,7 +108,7 @@ end
 -- color (alpha falling from nav.stepAlpha to nav.stepFadeTo), size, grow,
 -- minimapSize, minimapGrow, textScale, textColor, rimColor; showNumber says
 -- whether it carries its number. k: a pin size instead of nav.stepPinSize
--- (the options' size comparison). Shared with the options' preview.
+-- (the size preview in Options). Shared with the options' preview.
 function Upcoming.Look(n, want, k)
 	local near = tonumber(ns.Get("nav.stepAlpha")) or 1
 	local far = tonumber(ns.Get("nav.stepFadeTo")) or FADE_TO
@@ -229,7 +229,8 @@ local function onQuestLog()
 		Upcoming.Refresh()
 	end)
 end
-for _, ev in ipairs({ "QUEST_TURNED_IN", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_LOG_UPDATE" }) do ns.RegisterEvent(ev, onQuestLog) end
+ns.On("QUEST_LOG_REFRESH", onQuestLog)
+for _, ev in ipairs({ "QUEST_TURNED_IN", "QUEST_ACCEPTED", "QUEST_REMOVED" }) do ns.RegisterEvent(ev, onQuestLog) end
 ns.On("SETTING_CHANGED", function(path)
 	if Upcoming.KEYS[path] or path == "nav" or path == "ui" or path == "" then soon() end
 	if path == "pause.map" or path == "pause" then soon() end
