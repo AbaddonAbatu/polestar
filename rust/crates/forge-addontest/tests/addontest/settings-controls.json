@@ -6291,6 +6291,14 @@
    "at": [
     "Route lines > Route > Route lines"
    ]
+  },
+  {
+   "id": "trackers.hideWithGuide",
+   "kind": "toggle",
+   "label": "Hide with guide",
+   "at": [
+    "Trackers > Presets > Presets"
+   ]
   }
  ],
  "0.6.0": [
