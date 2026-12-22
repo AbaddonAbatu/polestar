@@ -4093,7 +4093,10 @@ fn resolve_goal(g: &V, zone_map: &V, prev: &V, r: &mut R, ctx: &Ctx) -> V {
 							}
 						};
 						let rank = ranks.iter().find(|rk| rk.truthy() && rk.get("trainers").truthy() && rk.get("max").num() >= at).cloned().unwrap_or_default();
-						let by_side = if rank.truthy() {
+						// A rank's cap says who can learn the recipe, not who teaches it (#7123).
+						let by_side = if rc.get("trainers").is_obj() {
+							rc.get("trainers")
+						} else if rank.truthy() {
 							rank.get("trainers")
 						} else if prof.get("trainers").truthy() {
 							prof.get("trainers")
