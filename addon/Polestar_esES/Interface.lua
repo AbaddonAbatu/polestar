@@ -4531,7 +4531,6 @@ L["Death Wish is a big cooldown for elites and a fear breaker. It also opens Blo
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Ceder la guía a Shortest Path Forever"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "La flecha, la ruta y el trayecto de Shortest Path Forever te llevan a cada objetivo. La flecha de Polestar, las líneas de ruta, los pasos del trayecto, el botón de viaje, los avisos de transporte, los clics en el mapa y /way se apartan; la ventana de la guía y los marcadores del mapa se quedan. Desactivado: guía Polestar, y solo se aparta mientras dure un trayecto que iniciaste en Shortest Path Forever."
 
 -- Core/Import.lua
 L["Imported"] = "Importadas"
@@ -6143,6 +6142,9 @@ L["Getting around"] = "Desplazarse"
 L["Hearth and travel"] = "Piedra de hogar y viajes"
 -- L["Follow the game's waypoint"] = ""
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "La flecha, la ruta y el trayecto de Shortest Path Forever te llevan a cada objetivo. La flecha de Polestar, las líneas de ruta, los pasos del trayecto, el botón de viaje, los avisos de transporte, los clics en el mapa y /way se apartan; la ventana de la guía y los marcadores del mapa se quedan."
+L["Step aside for Shortest Path Forever journeys"] = "Ceder el paso a los trayectos de Shortest Path Forever"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Oculta la flecha, las líneas de ruta y las indicaciones de viaje de Polestar durante los trayectos de Shortest Path Forever. Desactiva esta opción para ver ambas flechas. Polestar seguirá cediendo el paso cuando Shortest Path Forever te guíe hasta tu cadáver."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "Raros, viajes y zonas"
@@ -7316,7 +7318,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever está guiando. Desactiva \"Guiar con Shortest Path Forever si está instalado\" (Opciones, Flecha y rutas) para usar la flecha de Polestar."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever está guiando. Desactiva \"Guiar con Shortest Path Forever si está instalado\" (Opciones, Integraciones) para usar la flecha de Polestar."
 -- L["Guide with Shortest Path Forever when it's installed"] = "Guiar con Shortest Path Forever si está instalado"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "La flecha, la ruta y el trayecto de Shortest Path Forever te llevan a cada objetivo. La flecha de Polestar, las líneas de ruta, los pasos del trayecto, el botón de viaje, los avisos de transporte, los clics en el mapa y /way se apartan; la ventana de la guía y los marcadores del mapa se quedan."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "Recorrer la guía requiere un mando: actívalo en las opciones del juego y conecta uno."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "Sigue un plan de talentos para tu clase y especialización (/pole talents). Por ahora solo Paladín."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "Por ahora los planes de talentos cubren al Paladín. Vendrán más clases."
@@ -8080,3 +8081,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Restoration (healer)"] = "Restauración (healer)"
 -- L["Feral"] = "Combate feral"
 -- L["Also in 0.5.0"] = "También en 0.5.0"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "La flecha, la ruta y el trayecto de Shortest Path Forever te llevan a cada objetivo. La flecha de Polestar, las líneas de ruta, los pasos del trayecto, el botón de viaje, los avisos de transporte, los clics en el mapa y /way se apartan; la ventana de la guía y los marcadores del mapa se quedan. Desactivado: guía Polestar, y solo se aparta mientras dure un trayecto que iniciaste en Shortest Path Forever."

@@ -115,7 +115,6 @@ return {
 			return { handed = N.HandedOff(), journey = spf.owner or false, arrow = N.arrow.frame and N.arrow.frame:IsShown() or false }
 		end },
 		["nav.spfYield"] = {
-			reload = false,
 			prepare = function() spf.owner = "ShortestPathForever" end,
 			probe = function()
 				stub.advance(1.5)
