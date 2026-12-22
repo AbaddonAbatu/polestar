@@ -303,22 +303,6 @@ local function capsLabel(fs)
 	fs:SetTextColor(Theme.Color("textMuted"))
 end
 
-function probeFs.smallSemibold(fs)
-	local own = store(fs)
-	if own._boldSmallGen == probeFs.gen then return end
-	local path, size, flags = fs:GetFont()
-	if not size and GameFontNormalSmall and GameFontNormalSmall.GetFont then
-		path, size, flags = GameFontNormalSmall:GetFont()
-	end
-	local bold = semibold()
-	if (bold or path) and size then
-		probeFs.set(fs, bold or path, size, flags)
-	elseif GameFontNormalSmall then
-		fs:SetFontObject(GameFontNormalSmall)
-	end
-	own._boldSmallGen = probeFs.gen
-end
-
 -- The cards' rows: in the face and size of While you're here's (the window's
 -- goal rows', as the player sizes them), seen at its last layout; the icon on
 -- the label's left edge, in the accent.
@@ -788,56 +772,69 @@ local function chipsFill(f)
 	if not leg then return false end
 	local v = JP.Compute(legs, ci)
 	local p = JP.plan
-	local x = 14
+	local x = OPT_PAD
 	local tip = {}
-	for i = 1, math.max(CHIPS_MAX, #f.chips) do
+	for i = 1, math.min(p.n, CHIPS_MAX) do
 		local c = f.chips[i]
-		if i <= math.min(p.n, CHIPS_MAX) then
-			if not c then
-				c = {}
-				c.sep = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-				c.sep:SetText("\226\128\186")
-				c.icon = f:CreateTexture(nil, "ARTWORK")
-				c.icon:SetSize(11, 11)
-				c.time = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-				f.chips[i] = c
-			end
-			local lg = legs[p.first[i]]
-			local cur = i == 1
-			c.sep:SetShown(i > 1)
-			if i > 1 then
-				c.sep:ClearAllPoints()
-				c.sep:SetPoint("LEFT", f, "LEFT", x, 0)
-				c.sep:SetTextColor(Theme.Color("textMuted"))
-				x = x + 12
-			end
-			c.icon:SetTexture(Theme.Media(JP.Glyph and JP.Glyph(lg) or "icon-note"))
-			if cur then c.icon:SetVertexColor(Theme.Accent()) else c.icon:SetVertexColor(Theme.Color("textMuted")) end
-			c.icon:ClearAllPoints()
-			c.icon:SetPoint("LEFT", f, "LEFT", x, 0)
-			c.icon:Show()
-			probeFs.smallSemibold(c.time)
-			c.time:SetText(JP.FormatTime(v.secs[i] or 0))
-			c.time:SetTextColor(Theme.Color(cur and "text" or "textDim"))
-			c.time:ClearAllPoints()
-			c.time:SetPoint("LEFT", c.icon, "RIGHT", 5, 0)
-			c.time:Show()
-			x = x + 11 + 5 + math.ceil(c.time:GetStringWidth()) + 8
-			tip[#tip + 1] = { JP.StepText(lg), JP.FormatTime(v.secs[i] or 0) }
-		elseif c then
-			c.sep:Hide(); c.icon:Hide(); c.time:Hide()
+		if not c then
+			c = {}
+			c.sep = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+			c.sep:SetText("\226\128\186")
+			c.icon = f:CreateTexture(nil, "ARTWORK")
+			c.icon:SetSize(11, 11)
+			c.time = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+			Theme.Font(c.time, "caption")
+			f.chips[i] = c
 		end
+		local lg = legs[p.first[i]]
+		local cur = i == 1
+		c.left = x
+		if i > 1 then
+			c.sep:ClearAllPoints()
+			c.sep:SetPoint("LEFT", f, "LEFT", x, 0)
+			c.sep:SetTextColor(Theme.Color("textMuted"))
+			x = x + 12
+		end
+		c.icon:SetTexture(Theme.Media(JP.Glyph and JP.Glyph(lg) or "icon-note"))
+		if cur then c.icon:SetVertexColor(Theme.Accent()) else c.icon:SetVertexColor(Theme.Color("textMuted")) end
+		c.icon:ClearAllPoints()
+		c.icon:SetPoint("LEFT", f, "LEFT", x, 0)
+		local time = JP.FormatTime(v.secs[i] or 0)
+		c.time:SetText(time)
+		c.time:SetTextColor(Theme.Color(cur and "text" or "textDim"))
+		c.time:ClearAllPoints()
+		c.time:SetPoint("LEFT", c.icon, "RIGHT", 5, 0)
+		x = x + 11 + 5 + math.ceil(c.time:GetStringWidth()) + 8
+		tip[i] = { JP.StepText(lg), time }
 	end
-	f.more:SetShown(p.n > CHIPS_MAX)
-	if p.n > CHIPS_MAX then
-		f.more:ClearAllPoints()
-		f.more:SetPoint("LEFT", f, "LEFT", x, 0)
-		f.more:SetText("+" .. (p.n - CHIPS_MAX))
-		f.more:SetTextColor(Theme.Color("textMuted"))
-	end
-	probeFs.smallSemibold(f.total)
 	f.total:SetText(JP.FormatTime(v.total or 0))
 	f.total:SetTextColor(Theme.Color("text"))
+	-- Larger guide text can crowd the total. Fold trailing legs into +N,
+	-- keeping the current leg and all five times in the tooltip.
+	local width = f:GetWidth() or 0
+	local right = width - OPT_PAD - math.ceil(f.total:GetStringWidth())
+	local shown = #tip
+	while true do
+		local edge = x
+		if shown < p.n then
+			f.more:SetText("+" .. (p.n - shown))
+			edge = edge + math.ceil(f.more:GetStringWidth()) + 8
+		end
+		if width <= 0 or edge <= right or shown <= 1 then break end
+		x = f.chips[shown].left
+		shown = shown - 1
+	end
+	for i, c in ipairs(f.chips) do
+		c.sep:SetShown(i > 1 and i <= shown)
+		c.icon:SetShown(i <= shown)
+		c.time:SetShown(i <= shown)
+	end
+	f.more:SetShown(shown < p.n)
+	if shown < p.n then
+		f.more:ClearAllPoints()
+		f.more:SetPoint("LEFT", f, "LEFT", x, 0)
+		f.more:SetTextColor(Theme.Color("textMuted"))
+	end
 	f.psTip = tip
 	return true
 end
@@ -850,7 +847,7 @@ local function chipsFrame(owner)
 	f.chips = {}
 	f.more = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	f.total = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	probeFs.smallSemibold(f.total)
+	Theme.Font(f.total, "caption")
 	f.total:SetPoint("RIGHT", f, "RIGHT", -OPT_PAD, 0)
 	f:EnableMouse(true)
 	f:SetScript("OnEnter", function(self)
