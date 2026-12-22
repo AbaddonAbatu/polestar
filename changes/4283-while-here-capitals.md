@@ -1,4 +1,6 @@
 ---
 section: players
 ---
-- While you're here: when you are inside a capital city (Stormwind, Ironforge, Darnassus, Orgrimmar, Thunder Bluff, Undercity), later hand-ins, pick-ups, and city steps in other districts now show without having to walk within yard range first (thanks Liquidor, #4283).
+- In all six capitals, While you're here now shows quest stops and unlearned
+  flight paths across the city. Closer stops come first as you move between
+  districts. Thanks to Liquidor (#4283) and kaeldrin-gh (#5763).
