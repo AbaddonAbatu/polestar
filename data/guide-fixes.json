@@ -25151,6 +25151,30 @@
 			"issue": 6585
 		},
 		{
+			"id": "5775-elwynn-binding-summoning-circle",
+			"faction": "Alliance",
+			"at": { "quest": 1689, "goal": "accept", "guide": "forever/alliance/human/01-elwynn-forest" },
+			"tip": "Gakin the Darkbinder is in the cellar of the Slaughtered Lamb, in Stormwind's Mage Quarter. Take the stairs behind Gakin down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle.",
+			"note": "The Elwynn step sent the warlock to the cellar near Gakin. The summoning circle is deeper in the crypt, as the Alliance voidwalker guide explains for the same quest.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5775: the reporter reached Gakin and could not summon there; the circle is several levels below his cellar" },
+				{ "kind": "in-game-check", "ref": "Directions from The Binding in guides/forever/class/warlock/voidwalker-alliance.guide, which cites the quest notes (data/local/mechanics) for the way down to the circle" }
+			],
+			"issue": 5775
+		},
+		{
+			"id": "5775-westfall-binding-summoning-circle",
+			"faction": "Alliance",
+			"at": { "quest": 1689, "goal": "accept", "guide": "forever/alliance/02-westfall" },
+			"tip": "Gakin the Darkbinder is in the cellar of the Slaughtered Lamb, in Stormwind's Mage Quarter. Take the stairs behind Gakin down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle.",
+			"note": "Gnome warlocks reach The Binding on the Westfall guide and also need the lower-crypt stairs to the summoning circle.",
+			"source": [
+				{ "kind": "in-game-check", "ref": "#5775: same Stormwind crypt summoning circle as Elwynn" },
+				{ "kind": "in-game-check", "ref": "Directions from The Binding in guides/forever/class/warlock/voidwalker-alliance.guide, which cites the quest notes (data/local/mechanics) for the way down to the circle" }
+			],
+			"issue": 5775
+		},
+		{
 			"id": "6517-supplies-and-studies-dustbowl-tip",
 			"faction": "Horde",
 			"at": {

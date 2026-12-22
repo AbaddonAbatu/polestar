@@ -2353,7 +2353,6 @@ t.guides["forever/alliance/human/01-elwynn-forest"] = (function() return {
 		["{npc:5504} in {zone:1453}; {area:87} has no druid trainer"] = "{zone:1453}의 {npc:5504}, {area:87}에는 드루이드 상급자가 없습니다",
 		["{npc:5513} takes it once your {skill:186} skill is 20: gather or craft until then, the guide carries on meanwhile."] = "{skill:186} 숙련도가 20이 되면 {npc:5513}이(가) 받습니다: 그때까지 채집하거나 제작하십시오. 그동안 가이드는 계속됩니다.",
 		["{npc:6121}: {npc:6122} in {zone:1453} takes it"] = "{npc:6121}: {zone:1453}의 {npc:6122}이(가) 받습니다",
-		["{npc:6122} and the summoning circle are in the cellar of the {object:2164}, in {area:1519}'s {object:2101}."] = "{npc:6122}와(과) 소환진은 {area:1519} {object:2101}에 있는 {object:2164}의 지하실에 있습니다.",
 		["{npc:6306} takes it once your {skill:393} skill is 20: gather or craft until then, the guide carries on meanwhile."] = "{skill:393} 숙련도가 20이 되면 {npc:6306}이(가) 받습니다. 그때까지 채집하거나 제작하십시오. 그동안 가이드는 계속 진행됩니다.",
 		["{npc:6306}, inside"] = "{npc:6306}, 내부",
 		["{npc:6306}, on the lake shore east of town; inside"] = "{npc:6306}, 마을 동쪽 호숫가; 실내",
