@@ -1331,7 +1331,6 @@ t.guides["forever/alliance/40-50/01-stranglethorn-vale"] = (function() return {
 		["{item:216617}, in the supply crate deep in the cave"] = "{item:216617}, no caixote de suprimentos no fundo da caverna",
 		["{item:2466}, from the Skullsplitter Mystics"] = "{item:2466}, dos Místicos Rachacrânio",
 		["{item:3713}, for \"Swamp Eye\" Jarl"] = "{item:3713}, para Zé \"Olho de Lama\"",
-		["{item:4492}; underwater"] = "{item:4492}; debaixo d'água",
 		["{item:5852}, in {object:20691}"] = "{item:5852}, em {object:20691}",
 		["{item:5938}, from the Silt Crawlers"] = "{item:5938}, dos Guajás do Lodo",
 		["{npc:1141} cooks in the {object:2169}; {npc:5384} is in the {object:28027}."] = "{npc:1141} cozinha em {object:2169}; {npc:5384} fica em {object:28027}.",

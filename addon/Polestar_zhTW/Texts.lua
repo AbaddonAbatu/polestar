@@ -1331,7 +1331,6 @@ t.guides["forever/alliance/40-50/01-stranglethorn-vale"] = (function() return {
 		["{item:216617}, in the supply crate deep in the cave"] = "{item:216617}，在洞穴深處的補給箱裡",
 		["{item:2466}, from the Skullsplitter Mystics"] = "{item:2466}，從劈顱秘法師身上取得",
 		["{item:3713}, for \"Swamp Eye\" Jarl"] = "{item:3713}，給「沼澤之眼」加爾",
-		["{item:4492}; underwater"] = "{item:4492}；水下",
 		["{item:5852}, in {object:20691}"] = "{item:5852}，在{object:20691}裡",
 		["{item:5938}, from the Silt Crawlers"] = "{item:5938}，從淤泥蟹身上取得",
 		["{npc:1141} cooks in the {object:2169}; {npc:5384} is in the {object:28027}."] = "{npc:1141}在{object:2169}烹飪；{npc:5384}在{object:28027}。",

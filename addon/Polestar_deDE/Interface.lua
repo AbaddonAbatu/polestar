@@ -5163,6 +5163,8 @@ L["Boats"] = "Boote"
 L["Zeppelins"] = "Zeppeline"
 L["Trams & lifts"] = "Bahn & Aufzüge"
 L["Sparkle subtlety"] = "Funken-Dezenz"
+L["Route markers"] = "Routenmarken"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Zeigt Sprünge, Absätze, Aufzüge und Eingänge. Ein roter Doppelpfeil warnt vor Fallschaden. Innenbereiche sind bis zum Betreten gedimmt."
 L["Danger lines"] = "Gefahrenlinien"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "Zeichnet auf der Weltkarte und der Minikarte den geraden Weg durch die Stadt der anderen Fraktion, den ein Fußweg umgeht, als rote gepunktete Linie mit einem Kreuz in der Mitte und benennt ihn auf der Weltkarte: „Gefahr: Süderstade“. Sie zeigt ihn nur an: Route und Pfeil bleiben, wie sie sind. Braucht Routenlinien."
 
