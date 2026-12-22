@@ -4018,6 +4018,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "화살표의 목표, 이동 경로의 경유지, 단계의 다른 목표와 해당 몬스터 및 사물이 나타나는 지역입니다."
+L["Route line on the world map"] = "세계 지도에 경로선 표시"
+L["World map pin layer"] = "세계 지도 핀 표시 순서"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "핀이 겹칠 때 퀘스트 표시를 먼저 가리키거나 클릭하려면 Polestar 핀을 퀘스트 표시 아래에 두세요."
+L["Above quest markers"] = "퀘스트 표시 위"
+L["Below quest markers"] = "퀘스트 표시 아래"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "공격대 경보"

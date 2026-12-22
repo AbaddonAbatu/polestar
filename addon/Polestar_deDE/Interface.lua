@@ -2638,6 +2638,12 @@ L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attuneme
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "Das Ziel des Pfeils, die Stationen seiner Reiseroute, die anderen Ziele des Schritts und die Gebiete, in denen ihre Mobs und Objekte spawnen."
+L["Route line on the world map"] = "Routenlinie auf der Weltkarte"
+L["World map pin layer"] = "Markierungsebene auf der Weltkarte"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "Lege Polestar-Markierungen unter Questmarkierungen, damit diese bei Überlappungen Vorrang für Tooltips und Klicks haben."
+L["Above quest markers"] = "Über Questmarkierungen"
+L["Below quest markers"] = "Unter Questmarkierungen"
 
 -- UI/Dungeons.lua
 L["Ready to turn in"] = "Bereit zur Abgabe"

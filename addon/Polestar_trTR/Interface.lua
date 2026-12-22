@@ -1971,6 +1971,12 @@ L["Waits 200 ms before each automatic quest accept, turn-in and reward pick, so 
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "Okun hedefi, seyahat rotasındaki duraklar, adımın diğer hedefleri ve ilgili yaratıkların ve nesnelerin ortaya çıktığı alanlar."
+L["Route line on the world map"] = "Dünya haritasında rota çizgisi"
+L["World map pin layer"] = "Dünya haritası işaret katmanı"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "İşaretler çakıştığında fareyle üzerine gelme ve tıklama önceliğini görev işaretlerine vermek için Polestar işaretlerini alta yerleştir."
+L["Above quest markers"] = "Görev işaretlerinin üstünde"
+L["Below quest markers"] = "Görev işaretlerinin altında"
 
 -- UI/Dungeons.lua
 L["Ready to turn in"] = "Teslime hazır"

@@ -26,8 +26,6 @@ return {
 	probes = {
 		-- A preset card (Large): the goal's pin bigger.
 		["Map pins:Presets"] = target,
-		-- The gathering spawn markers (Nav/Nodes.lua): the kinds a gathering tab's step shows, none while off; a
-		-- Skinning step's beast stands in for the tab's wants.
 		["nav.worldPinLayer"] = { value = "below",
 			prepare = function()
 				stub.worldMapID = 1429
@@ -43,6 +41,8 @@ return {
 				end
 				return false
 			end },
+		-- The gathering spawn markers (Nav/Nodes.lua): the kinds a gathering tab's step shows, none while off; a
+		-- Skinning step's beast stands in for the tab's wants.
 		["nav.gatherNodes"] = { probe = function()
 				Polestar.Fire("STEP_CHANGED")
 				stub.advance(0.1)

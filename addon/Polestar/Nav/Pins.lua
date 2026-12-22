@@ -1213,7 +1213,8 @@ end
 -- interface's secure code never meets a value of Polestar's (see the
 -- header of Core/MapCanvas.lua). Each kind sits at the frame level the map
 -- gives Blizzard's own pins of that sort:
---   pins        PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST, counter-scaled as a
+--   pins        PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST by default, or just
+--               above the route when set below quest markers. Scaled as a
 --               map pin with SetScalingLimits(1, 0.7, 0.9) is (PIN_ZOOM:
 --               smaller than its size zoomed out, growing as the map
 --               zooms in, a medallion held to its max on screen); tooltip
@@ -1238,7 +1239,7 @@ end
 local world, worlds
 
 do
-	local PIN_LEVEL, BLOB_LEVEL = "PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST", "PIN_FRAME_LEVEL_QUEST_BLOB"
+	local PIN_LEVEL = "PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST"
 	local PIN_ZOOMED = 1.25 -- trail dot scale zoomed in (1 zoomed out)
 	local clickFilters = {}
 	function Pins.OnWorldClick(fn) clickFilters[#clickFilters + 1] = fn end
@@ -1270,6 +1271,7 @@ do
 	local world = { pins = { n = 0 }, areas = { n = 0 }, hulls = { n = 0 } }
 
 	local wView              -- the world map's view, once Blizzard_WorldMap is loaded
+	local blobLevel          -- the level shared by areas, hulls and dots on this view
 	local wDirty = false     -- something to draw on the map's next frame
 	local wPins, wAreas, wHulls = world.pins, world.areas, world.hulls
 	local wTrail             -- { host, dots = { texture, ... }, n, size, version }
@@ -1609,7 +1611,6 @@ do
 		w[1], w[2], w[3], w[4], w.mapType, w.any = x0 - mx, y0 - my, x1 + mx, y1 + my, mapType, false
 		local count = 0
 		if wC then
-			local level = wView:Level(BLOB_LEVEL)
 			for _, name in ipairs(order) do
 				local layer = layers[name]
 				if layer and layer.world and not hidden[name] and not summarized(layer, mapType)
@@ -1618,7 +1619,7 @@ do
 					local pins = layer.pins
 					for i = 1, #pins do
 						local p = pins[i]
-						if type(p.hull) == "table" then count = hullOn(p, layer, i, count, level) end
+						if type(p.hull) == "table" then count = hullOn(p, layer, i, count, blobLevel) end
 					end
 				end
 			end
@@ -1732,14 +1733,15 @@ do
 		local mapID = v.mapID
 		local C = ns.Compat
 		local n, areas, mapType = 0, 0, nil
+		local below = ns.Get("nav.worldPinLayer") == "below"
+		local maxTiers
+		blobLevel, maxTiers = v:OverlayLevel(below and v:Stitched())
 		if mapID then
 			viewMap(mapID)
 			local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
 			mapType = info and info.mapType
-			local below = ns.Get and ns.Get("nav.worldPinLayer") == "below"
-			local blobLevel = v:Level(BLOB_LEVEL)
 			local pinLevel = below and (blobLevel + 1) or v:Level(PIN_LEVEL)
-			local maxTiers = below and 4 or MAX_TIERS
+			if not below then maxTiers = MAX_TIERS end
 			local groups, gOrder = nil, nil
 			for _, name in ipairs(order) do
 				local layer = layers[name]
@@ -1819,7 +1821,15 @@ do
 			-- One frame level a priority (as the minimap's, below), not one for all: pin frames at one level
 			-- draw in no order the game promises across their layers, so a lower pin's glyph could show on a
 			-- higher pin's medallion at the same place (#2993). Pins of one priority still share a level.
+			-- When space is tight merge the lowest priorities first, keeping
+			-- the target above the other pins even on a crowded map.
 			local tier, tierPri = 0, nil
+			if below and n > maxTiers + 1 then
+				for k = 2, n do
+					if qPri[queue[k]] > qPri[queue[k - 1]] then tier = tier - 1 end
+				end
+				tier = min(0, tier + maxTiers)
+			end
 			for k = 1, n do
 				local i = queue[k]
 				local f = worldPin(k)
@@ -1829,7 +1839,7 @@ do
 				stackLook(f, d.pin)
 				if tierPri and qPri[i] > tierPri and tier < maxTiers then tier = tier + 1 end
 				tierPri = qPri[i]
-				f:SetFrameLevel(pinLevel + tier)
+				f:SetFrameLevel(pinLevel + max(0, tier))
 				placePin(f, v)
 				if f.alphaK ~= look.worldAlpha then
 					f.alphaK = look.worldAlpha
@@ -2187,7 +2197,7 @@ do
 		local t = wTrail
 		if count > 0 then
 			t = trailHost()
-			t.host:SetFrameLevel(v:Level(BLOB_LEVEL))
+			t.host:SetFrameLevel(blobLevel)
 			local size = TRAIL.WORLD_DOT * look.dotSize * v:PinScale(1, PIN_ZOOMED)
 			local tex, drawSize = TRAIL.dotLook(t.host, size)
 			local restyle = t.size ~= size or t.tex ~= tex or t.version ~= trail.version

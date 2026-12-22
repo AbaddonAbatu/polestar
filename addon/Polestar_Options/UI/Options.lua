@@ -605,11 +605,10 @@ local BUILTIN = {
 		W.Ref("toggle", "nav.worldRoute", { label = L["Route line on the world map"],
 			disabled = function() return not ns.Get("nav.routeLines") end }),
 		{ kind = "dropdown", key = "nav.worldPinLayer", label = L["World map pin layer"],
-			help = L["Where Polestar places its guide pins on the world map relative to other map markers. \"Below quest markers\" keeps Polestar pins over area shading and route lines while giving quest markers priority for hover and clicks."],
+			help = L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."],
 			search = "pin layer, frame level, above, below, questie, overlap, tooltip, hover, priority, order, world map pins",
-			disabled = function() return not ns.Get("nav.worldPins") end,
 			choices = {
-				{ value = "above", label = L["Above other markers"] },
+				{ value = "above", label = L["Above quest markers"] },
 				{ value = "below", label = L["Below quest markers"] },
 			} },
 		{ kind = "toggle", key = "nav.minimapPins", label = L["Guide pin on the minimap"], help = L["The arrow's target, the areas it spawns in, and the route line."], search = "map pins, icons, markers, waypoint, minimap, guide pins, target, on the minimap" },

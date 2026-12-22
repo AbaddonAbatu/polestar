@@ -4018,6 +4018,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "箭頭的目標、旅行路線的停靠點、步驟的其他目標，以及相關怪物與物件的重生區域。"
+L["Route line on the world map"] = "世界地圖上的路線"
+L["World map pin layer"] = "世界地圖標記層級"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "將 Polestar 標記放在任務標記下方，標記重疊時即可優先查看任務標記的提示並點擊任務標記。"
+L["Above quest markers"] = "任務標記上方"
+L["Below quest markers"] = "任務標記下方"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "團隊警告"

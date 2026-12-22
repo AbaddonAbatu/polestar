@@ -3936,6 +3936,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa e as áreas onde aparecem as criaturas e os objetos."
+L["Route line on the world map"] = "Linha da rota no mapa-múndi"
+L["World map pin layer"] = "Camada dos marcadores no mapa"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "Coloque os marcadores do Polestar abaixo dos de missão para dar prioridade aos de missão ao passar o cursor ou clicar quando houver sobreposição."
+L["Above quest markers"] = "Acima dos de missão"
+L["Below quest markers"] = "Abaixo dos de missão"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "Aviso do raide"
