@@ -14094,6 +14094,28 @@
 			"issue": 2025
 		},
 		{
+			"id": "6694-horde-stv-kurzen-cage-key-tip",
+			"faction": "Horde",
+			"at": {
+				"quest": 97047,
+				"goal": "objective",
+				"objective": 1
+			},
+			"tip": "Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of Colonel Kurzen) for Wendel's Compound Cage Key, pulling one at a time.",
+			"note": "#6694 (Zwacky, 5.0.3 Beta): replace the stale 48.5,4.0 to 48.5,6.5 outer-edge tip in Horde 40-50/01-stranglethorn-vale now that horde-stv-kurzen-cage-key-outer-east points into the eastern cave (48.87,8.56 and 49.17,6.34).",
+			"source": [
+				{
+					"kind": "in-game-check",
+					"ref": "#6694 (Zwacky, 5.0.3 Beta): Horde 40-50/01-stranglethorn-vale step 17 sent the player above the cave and out toward Duskwood"
+				},
+				{
+					"kind": "client",
+					"ref": "forever-db spawn.jsonl: Kurzen Subchiefs (978) spawn inside the cave (48.71-49.91,3.94-6.78, z 18.0-32.4); cave mouth Chokepoints.lua at 46.07,7.95 (z 32.3)"
+				}
+			],
+			"issue": 6694
+		},
+		{
 			"id": "2025-kurzen-compound-careful",
 			"faction": "Alliance",
 			"at": {

@@ -3924,6 +3924,25 @@ describe('Horde 30-60 route flow audit', () => {
 		assert.ok(at(sil, 'turnin 3913', is('turnin', 3913)) < at(sil, 'turnin 4496', is('turnin', 4496)), 'Gaeriyan (3913->3914) handed in right at the graveyard before Gadgetzan');
 		assert.equal(sil[at(sil, 'accept 8318', is('accept', 8318))].s, sil[at(sil, 'accept 8304', is('accept', 8304))].s, '8318 and 8304 taken together on first Cenarion Hold stop');
 	});
+
+test('Stranglethorn Vale (#6694): Horde 97047.1 Compound Cage Key targets cave-floor spawns with heights instead of 48.5,4.0', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places;
+	const rec = places.find((p) => p.id === 'horde-stv-kurzen-cage-key-outer-east');
+	assert.ok(rec && rec.path && rec.path.map === 1434, 'horde-stv-kurzen-cage-key-outer-east exists');
+	assert.deepEqual(rec.path.points, [[48.87, 8.56], [49.17, 6.34]], 'points sit on Kurzen cave spawns');
+	const heights = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'goal-heights.json'), 'utf8')).points;
+	for (const [id, x, y, z] of [
+		['6694-stv-kurzen-cave-elite', 48.87, 8.56, 24.5],
+		['6694-stv-kurzen-cave-subchief', 49.17, 6.34, 18.4],
+	]) {
+		const h = heights.find((p) => p.id === id);
+		assert.ok(h && h.map === 1434 && h.x === x && h.y === y && h.z === z, `goal-heights records ${id}`);
+	}
+	const fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guide-fixes.json'), 'utf8')).fixes;
+	const tipFix = fixes.find((f) => f.id === '6694-horde-stv-kurzen-cage-key-tip');
+	assert.ok(tipFix && tipFix.at && tipFix.at.quest === 97047 && tipFix.at.objective === 1, 'guide-fixes replaces stale 48.5,4.0 tip');
+	assert.ok(!tipFix.tip.includes('48.5,4.0'), 'updated tip drops stale ridge coordinates');
+});
 });
 
 // The writer test applies this record to both seeds. The checked-in guides
@@ -4024,6 +4043,36 @@ test("Searing Gorge: the hand-ins that come back to Velarok Windblade say he can
 			assert.ok(tips.every((t) => /Velarok/.test(t) && /few minutes/.test(t)), `${file}: the step of turnin ${quest} has no other tip for the record to replace`);
 		}
 	}
+});
+
+test('Kurzen Compound (#6694) keeps the Horde key loop on the cave floor', { skip }, () => {
+	const list = goals('forever/horde/40-50/01-stranglethorn-vale.guide');
+	const { goal } = list[at(list, 'Cage Key', is('collect', 97047))];
+	assert.deepEqual([goal.x, goal.y, goal.z], [48.87, 8.56, 24.5]);
+	assert.equal(goal.item, 216616);
+	const groups = goal.fromNpcsAt.split(';');
+	assert.equal(groups.length, goal.spots.length, 'one target group per spot');
+	const spots = goal.spots.map((p, i) => {
+		const targets = groups[i].split(',').map((index) => goal.fromNpcs[Number(index) - 1]?.npc);
+		return [p.x, p.y, p.z, !!p.alt, targets];
+	});
+	// Without drop rates both mobs contribute map markers. Below half the Elite's
+	// rate the Subchief still owns the second cave stop, but adds no markers.
+	const rates = refData().items[goal.item].drops.npc;
+	const eliteOnly = rates[939] != null && rates[978] < rates[939] / 2;
+	const alternatives = eliteOnly ? [
+		[49.1, 8.1, 26.8, true, [939]],
+	] : [
+		[49, 5.7, 18.9, true, [978]],
+		[49.1, 7.9, 26.8, true, [939, 978]],
+		[49.6, 4, 32.4, true, [978]],
+	];
+	assert.deepEqual(spots, [
+		[48.87, 8.56, 24.5, false, [939]],
+		[49.17, 6.34, 18.4, false, [978]],
+		...alternatives,
+		[47.3, 6.5, 15.2, true, [939]],
+	]);
 });
 
 test('Kodo Roundup (5561): both Alliance Desolace and Horde Dustwallow Marsh note to talk to each tamed kodo at Smeed\'s camp (#6946)', () => {

@@ -1238,3 +1238,26 @@ fn issue_7021_riverglades_horde_walk_ignores_roaming_cavalry_patrol_near_terrals
 		"roaming Warsong Grunt road patrol is no hostile hub in Ashenvale: {ash_hubs:?}"
 	);
 }
+
+// #6694 (Zwacky, 5.0.3 Beta): Horde Stranglethorn 40-50's Compound Cage Key (97047.1) pointed to
+// 48.5,4.0 without a floor height, above the cave by the Duskwood ridge. With the stops moved
+// onto the Kurzen cave spawns with their cave-floor z (48.87,8.56 z 24.5; 49.17,6.34 z 18.4), the
+// walk from the reporter's spot at the compound (42.15,8.18) enters the cave mouth (46.07,7.95)
+// without looping out of the zone or climbing onto the ridge above the cave.
+#[test]
+fn stranglethorn_walk_to_kurzen_cage_key_enters_cave_instead_of_climbing_ridge_6694() {
+	let start = Pt { c: 0, x: -11516.7, y: -468.9, z: Some(42.0) }; // Stranglethorn Vale 42.15,8.18 (reported position)
+	let mouth = Pt { c: 0, x: -11507.1, y: -719.2, z: Some(32.3) }; // Chokepoints.lua cave mouth (46.07,7.95)
+	for (label, target) in [("Kurzen Elite cave hall", Pt { c: 0, x: -11533.0, y: -897.5, z: Some(24.5) }), ("Kurzen Subchief chamber", Pt { c: 0, x: -11438.5, y: -917.0, z: Some(18.4) })] {
+		let got = walk(start, target, Some("Horde"));
+		assert!(truthy(&got), "engine finds walk to {label}");
+		let pts = points(&got);
+		let last = pts[pts.len() - 1];
+		let gap = (last.0 - target.x).hypot(last.1 - target.y);
+		assert!(gap < 15.0, "walk to {label} ends {gap:.1} yd from target");
+		let yards = yards_of(&pts);
+		assert!(yards < 900.0, "walk to {label} stays in Stranglethorn ({yards:.0} yd)");
+		let off = off_path(&pts, mouth);
+		assert!(off < 25.0, "walk to {label} passes {off:.1} yd from the cave mouth");
+	}
+}

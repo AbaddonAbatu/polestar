@@ -148,11 +148,11 @@ step Wendel Mathers
 step Kurzen Compound: Compound Cage Key
   when onquest 97047
   zone Stranglethorn Vale
-  tip Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for Wendel's Compound Cage Key, pulling one at a time.
+  tip Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of Colonel Kurzen) for Wendel's Compound Cage Key, pulling one at a time.
   loop
-  goto 48.5,4.0 map 1434 r 30
-  goto 48.5,6.5 map 1434 r 30
-  collect 216616 quest 97047.1 npc 978 -- Compound Cage Key, from Kurzen Subchiefs and Elites
+  goto 48.87,8.56 map 1434 era r 30
+  goto 49.17,6.34 map 1434 era r 30
+  collect 216616 quest 97047.1         -- Compound Cage Key, from Kurzen Subchiefs and Elites
 
 step Kurzen Compound: Fighter's Uniform
   when onquest 97047

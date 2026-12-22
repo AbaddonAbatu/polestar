@@ -9648,7 +9648,6 @@ t.guides["forever/horde/40-50/01-stranglethorn-vale"] = (function() return {
 		["Warlocks don't buy riding: your mount is the Felsteed, from your class quest. Zevrost in {zone:1454}'s {object:172960} starts it and {npc:6251} in {area:392} teaches it, both on the {zone:1444} guide's {zone:1454} stop at about 45."] = "术士不用购买骑术：你的坐骑是地狱战马，来自职业任务。任务由{zone:1454}{object:172960}的泽沃斯特开始，由{area:392}的{npc:6251}传授，两者都在{zone:1444}指南中约45级的{zone:1454}一站完成。",
 		["West past Nesingwary's camp: {npc:729} prowls the hilltop just south-west of the camp."] = "往西经过奈辛瓦里远征队营地。{npc:729}就在营地西南边不远的山顶上游荡。",
 		["Western swamp: {quest:1116}"] = "沼泽西部：“{quest:1116}”",
-		["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "沿营地东侧外围（48.5,4.0 至 48.5,6.5）把库尔森副首领和库尔森精英（35-38级）一只只引出来打，为{npc:218230}取得{item:216616}。",
 		["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。",
 		["Your free kodo"] = "领取免费科多兽",
 		["Your free raptor"] = "领取免费迅猛龙",

@@ -5979,22 +5979,31 @@
 				"frame": "era",
 				"points": [
 					[
-						48.5,
-						4
+						48.87,
+						8.56
 					],
 					[
-						48.5,
-						6.5
+						49.17,
+						6.34
 					]
 				]
 			},
-			"note": "The Cook in the Cage: outer eastern Kurzen Compound edge for Kurzen Subchiefs (978, level 35-38), keeping pack density low and clear of the deeper cave.",
+			"note": "The Cook in the Cage (97047): Kurzen Subchiefs (978, 35-38) only spawn inside the eastern Kurzen Compound cave (mouth at 46.1,8.0); the previous 48.5,4.0 stop sat above the cave by the Duskwood ridge without a floor height, sending the arrow round another zone and onto the hill. Point inside the cave hall (48.87,8.56, Kurzen Elite 939) and front Subchief chamber (49.17,6.34, Kurzen Subchief 978), clear of Colonel Kurzen (49.94,3.95).",
 			"source": [
 				{
+					"kind": "in-game-check",
+					"ref": "#6694 (Zwacky, 5.0.3 Beta): 48.5,4.0 led above the cave and through Duskwood with travel 3:47 from 42.15,8.18"
+				},
+				{
 					"kind": "client",
-					"ref": "Kurzen Subchief (978) outer eastern points 48.5,4.0 and 48.5,6.5 keep hostile 36+ spawns under pack threshold in the game data."
+					"ref": "forever-db spawn.jsonl: Kurzen Elite 939 at 48.87,8.56 (z 24.5) and Kurzen Subchief 978 at 49.17,6.34 (z 18.4); Chokepoints.lua cave mouth at 46.07,7.95 (z 32.3)"
+				},
+				{
+					"kind": "recording",
+					"ref": "data/recorded/quests.json quest 97047.1: 45/49 counted around 1434 48.81,8.23"
 				}
-			]
+			],
+			"issue": 6694
 		},
 		{
 			"id": "horde-stv-brinescale-outer-reef",
