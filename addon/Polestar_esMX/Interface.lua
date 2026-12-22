@@ -1870,6 +1870,8 @@ L["%s (your corpse is inside)"] = "%s (tu cadáver está dentro)"
 L["the dungeon"] = "el calabozo"
 L["Your corpse is inside %s: run back in through its entrance."] = "Tu cadáver está dentro de %s: vuelve corriendo a su entrada y entra."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "Puedes resucitar aquí"
+L["You can resurrect here."] = "Puedes resucitar aquí."
 
 -- QoL/Equip.lua
 L["Wearing %s (%s)."] = "Equipado: %s (%s)."

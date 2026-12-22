@@ -2068,6 +2068,8 @@ L["%s (your corpse is inside)"] = "%s (ваше тело внутри)"
 L["the dungeon"] = "подземелье"
 L["Your corpse is inside %s: run back in through its entrance."] = "Ваше тело внутри (%s): бегите обратно через вход."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "Здесь можно воскреснуть"
+L["You can resurrect here."] = "Здесь можно воскреснуть."
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "Принят призыв от %s в %s."
