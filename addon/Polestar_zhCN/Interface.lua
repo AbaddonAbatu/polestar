@@ -7105,6 +7105,11 @@ L["Within reach (%d)"] = "近期提升（%d）"
 L["Show full route (%d)"] = "查看整条路线（%d）"
 L["Upgrades within reach (%d)"] = "近期装备提升（%d）"
 L["Upgrades on your route (%d)"] = "路线上的装备提升（%d）"
+L["No upgrades you can wear now in this part of your route."] = "这段路线上没有你现在能穿戴的更好装备。"
+L["Show all required levels"] = "显示所有等级"
+L["Only upgrades I can wear now"] = "只看当前可穿戴的装备"
+L["Within reach"] = "近期提升"
+L["Show full route"] = "查看整条路线"
 
 -- UI/Mode.lua
 L["Full Mode"] = "完整模式"

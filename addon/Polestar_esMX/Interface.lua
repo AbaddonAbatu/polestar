@@ -7021,6 +7021,11 @@ L["Same zone only"] = "Solo misma zona"
 -- L["Show full route (%d)"] = ""
 -- L["Upgrades within reach (%d)"] = ""
 -- L["Upgrades on your route (%d)"] = ""
+L["No upgrades you can wear now in this part of your route."] = "En esta parte de la ruta no hay mejoras que puedas equiparte ahora."
+L["Show all required levels"] = "Mostrar todos los niveles"
+L["Only upgrades I can wear now"] = "Solo mejoras que puedo equiparme ahora"
+L["Within reach"] = "A tu alcance"
+L["Show full route"] = "Mostrar ruta completa"
 
 -- Session.lua
 -- L["Every objective is done: search stopped."] = ""

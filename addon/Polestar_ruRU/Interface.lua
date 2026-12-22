@@ -7122,6 +7122,11 @@ L["Within reach (%d)"] = "Поблизости (%d)"
 L["Show full route (%d)"] = "Весь маршрут (%d)"
 L["Upgrades within reach (%d)"] = "Улучшения поблизости (%d)"
 L["Upgrades on your route (%d)"] = "Улучшения на маршруте (%d)"
+L["No upgrades you can wear now in this part of your route."] = "На этом участке маршрута нет улучшений, которые можно надеть сейчас."
+L["Show all required levels"] = "Показать все уровни"
+L["Only upgrades I can wear now"] = "Только то, что можно надеть сейчас"
+L["Within reach"] = "Поблизости"
+L["Show full route"] = "Весь маршрут"
 
 -- Session.lua
 L["Every objective is done: search stopped."] = "Все задачи выполнены: поиск остановлен."
