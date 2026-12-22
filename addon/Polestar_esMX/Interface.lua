@@ -1191,6 +1191,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Toda
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "El Tomo oscuro está en una mesa subiendo las escaleras detrás del Archimago Arugal."
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- Dungeons/Dungeons.lua
 L["Dungeon quests, bosses and entrances"] = "Misiones, jefes y entradas de calabozos"
@@ -5301,6 +5302,8 @@ L["Boats"] = "Barcos"
 L["Zeppelins"] = "Zepelines"
 L["Trams & lifts"] = "Tranvías y ascensores"
 L["Sparkle subtlety"] = "Sutileza de los destellos"
+L["Route markers"] = "Marcas de ruta"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "Muestra saltos, caídas, ascensores y entradas. Una doble flecha roja avisa del daño por caída. Los tramos interiores se atenúan hasta que entres."
 -- L["Danger lines"] = ""
 -- L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = ""
 

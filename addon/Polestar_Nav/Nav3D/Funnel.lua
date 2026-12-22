@@ -210,6 +210,10 @@ local function appendPoint(points, map, x, y, z, covered, detail, cls, rideFrom,
 	return pt
 end
 
+local function sheltered(attr)
+	return attr % 8 == 4 or floor(attr / 32) % 2 == 1
+end
+
 -- Emit straight segment (ax,ay,az) -> (bx,by,bz) spanning portals [iA..iB], preserving hill/bridge
 -- crests (|dz| <= HEIGHT_DEV_MAX) and subdividing outdoor spans > MAX_SEG_LEN (40 yd).
 local function emitSpan(points, map, a, ax, ay, az, bx, by, bz, iA, iB, covered, detail, cls, waterWalking, depth)
@@ -230,12 +234,16 @@ local function emitSpan(points, map, a, ax, ay, az, bx, by, bz, iA, iB, covered,
 				local s = (qx * py - qy * px) / denom
 				local t = (qx * segDy - qy * segDx) / denom
 				if s > 0.02 and s < 0.98 then
+					-- A straight, level tunnel has no corner or crest to
+					-- preserve its mouth. Split at the actual crossing,
+					-- keeping the same chord and the depth bound above.
+					local doorway = t >= 0 and t <= 1 and sheltered(pAttr[j]) ~= sheltered(pAttr[j + 1])
 					if t < 0 then t = 0 elseif t > 1 then t = 1 end
 					local zMesh = rz + (pLz[j] - rz) * t
 					local zChord = az + (bz - az) * s
 					local dev = abs(zMesh - zChord)
-					if dev > bestDev then
-						bestDev = dev
+					if dev > bestDev or (doorway and not bestJ) then
+						bestDev = max(bestDev, dev)
 						bestJ = j
 						bestX = rx + px * t
 						bestY = ry + py * t
@@ -505,7 +513,8 @@ local function smoothWalkSubCorridor(points, st, a, segStart, segEnd, sx, sy, sz
 
 		local curW = funnelPolyWeight(t2, p2, opts)
 		local majorShift = abs(curW - prevW) >= 0.24 or (b1 == 1) ~= (b2 == 1) or (b1 == 6) ~= (b2 == 6)
-		if majorShift and abs(curW - prevW) > 0.05 then
+		-- Pin slide portals even when the terrain weights match on both sides.
+		if t1.p[p1] % 32 >= 24 or t2.p[p2] % 32 >= 24 or (majorShift and abs(curW - prevW) > 0.05) then
 			nTrans = nTrans + 1
 			snellIdx[nTrans] = nP
 			snellX[nTrans] = (rx + lx) * 0.5
@@ -867,7 +876,7 @@ end
 
 -- A walk is normally stored as nil. Keep both sides of action markers.
 local function ordinary(p)
-	return p.z and (not p.cls or p.cls == 0) and not p.covered and not roofed(p)
+	return p.z and (not p.cls or p.cls == 0) and not p.covered and not p.roof and not roofed(p)
 		and not p.rideFrom and not p.boarding and not p.chokepoint and not p.detail
 end
 
@@ -1004,7 +1013,8 @@ local function tighten(st, points, opts)
 			for j = i + 1, min(#points, i + 8) do
 				local p = points[j-1]
 				b = points[j]
-				if not walk(b) or b.covered or not b.z or roofed(a) ~= roofed(b) then break end
+				if not walk(b) or b.covered or not b.z or roofed(a) ~= roofed(b)
+					or (b.roof or b.cls == 5) ~= (a.roof or a.cls == 5) then break end
 				length = length + sqrt((b.x - p.x)^2 + (b.y - p.y)^2)
 				if j >= i + 2 and abs(b.z - a.z) <= 6 then
 					local dx, dy = b.x - a.x, b.y - a.y
@@ -1230,8 +1240,9 @@ function Funnel.Finalize(st, points, opts, job)
 		local b = points[i]
 		if i % 16 == 0 then checkpoint() end
 		local under, bc = Spatial.UpperCoverInfo(st, b.x, b.y, b.z)
-		-- Keep the mesh roof flag for clearance even on walks where the
-		-- follower suppresses passage marks (rides and level city aisles).
+		-- Keep the mesh roof flag for indoor route dimming and clearance even on
+		-- walks where the follower suppresses passage marks (rides and level city aisles).
+		b.roof = b.covered
 		b._roof = b.covered or bc == 4 or nil
 		b._wide = bc == 5 or nil
 		b.covered = under or nil
@@ -1436,7 +1447,8 @@ function Funnel.Build(st, a, corridorLen, sx, sy, sz, gx, gy, gz, opts, outPoint
 					end
 					appendPoint(points, map, omEx, omEy, omEz, false, true, 7, boardPt, boardInfo)
 				elseif moveType == 2 or moveType == 3 or moveType == 4 then
-					appendPoint(points, map, omEx, omEy, omEz, false, true, 4, nil, nil)
+					local landing = appendPoint(points, map, omEx, omEy, omEz, false, true, 4, nil, nil)
+					if moveType == 3 then landing.waterDrop = true end
 				elseif moveType == 5 then
 					appendPoint(points, map, omEx, omEy, omEz, false, true, 6, nil, nil)
 				elseif moveType == 6 then

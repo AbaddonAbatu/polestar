@@ -2532,6 +2532,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Fore
 L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "黑色典籍放在大法師阿魯高身後樓梯上方的桌子上。"
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
+-- L["Drops from creatures inside %s."] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "地圖 %d"
@@ -5418,6 +5419,8 @@ L["Boats"] = "船"
 L["Zeppelins"] = "飛艇"
 L["Trams & lifts"] = "地鐵與升降梯"
 L["Sparkle subtlety"] = "閃光柔和度"
+L["Route markers"] = "路線標記"
+L["Show jumps, drops, lifts and entrances. A red double arrow warns of fall damage. Indoor sections dim until you enter."] = "顯示跳躍、落差、升降梯和入口。紅色雙箭頭提醒你可能受到墜落傷害。進入室內前，室內路段會變暗。"
 L["Danger lines"] = "危險線條"
 L["On the world map and the minimap, draw the straight way through the other faction's town that a walk goes round as a red dotted line with a cross at its middle, and on the world map name it: \"Danger: Southshore\". It only shows it: the route and the arrow stay as they are. Needs route lines."] = "在地圖與小地圖上，將步行會繞開的、穿過敵對陣營城鎮的直線路徑繪製成紅色虛線，並在中央標示叉號；在地圖上還會標示名稱：「危險：南海鎮」。這只是顯示用：路線與箭頭維持不變。需要開啟路線線條。"
 
