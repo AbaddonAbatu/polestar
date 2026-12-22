@@ -260,3 +260,15 @@ fn release_farms_cover_every_spawn_in_world_yards() {
 	assert_eq!(cyrus.get("spots").len(), 2);
 	assert!(cyrus.get("fromNpcs").items().is_empty());
 }
+
+#[test]
+fn common_and_verified_droppers_exclude_camps_four_levels_above_the_route() {
+	let tables = serde_json::from_slice(&std::fs::read(fixtures().join("spawn-coverage.json")).unwrap()).unwrap();
+	let text = guide_text(&["step Camp", "  accept 95940 @20,20", "  collect 95940 quest 95940.1", "  collect 95940 quest 95940.1 @20,20"]);
+	let r = compile_with(&text, &data_from(&tables, Value::Null, Value::Null));
+	assert!(r.errors.is_empty(), "{}", r.text);
+	for goal in &r.steps()[0]["goals"].as_array().unwrap()[1..] {
+		assert_eq!(goal["fromNpcs"], json!([{"npc": 95941, "npcName": "Leader"}]));
+		assert!(goal["spots"].as_array().is_none_or(|spots| spots.iter().all(|s| s["x"].as_f64().unwrap() < 60.0)));
+	}
+}

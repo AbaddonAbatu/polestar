@@ -187,7 +187,9 @@ function onMap(data, all, map, sides, rares = false, qlvl) {
 		elites = on.filter((o) => split.elites.includes(o.cand));
 		on = on.filter((o) => split.normal.includes(o.cand));
 	}
-	const level = levelSplit(data, on.map((o) => o.cand), qlvl);
+	// The common dropper bar can admit mobs that were below half the best
+	// chance, so exclude higher camps before deciding which odds to use.
+	const level = levelSplit(data, on.map((o) => o.cand), qlvl, true);
 	if (level) on = on.filter((o) => !level.above.includes(o.cand));
 	if (on.some((o) => typeof o.cand.chance === 'number')) {
 		// An isolated pet or named mob can drop every time (#7089).
@@ -440,7 +442,7 @@ function eliteSplit(data, cands, sides, rares = false) {
 // -> { near, above } | null (no quest level, no chances, nothing near the
 // quest's level drops it at 1% while something does, or no far-above dropper
 // among the likely ones and none near crowded out)
-function levelSplit(data, cands, qlvl) {
+function levelSplit(data, cands, qlvl, common = false) {
 	if (!(qlvl > 0) || !cands.some((c) => typeof c.chance === 'number')) return null;
 	const chanceOf = (c) => c.chance || 0;
 	const likely = (list) => {
@@ -456,7 +458,7 @@ function levelSplit(data, cands, qlvl) {
 	if (Math.max(...rest.map(chanceOf)) < 1 && Math.max(...cands.map(chanceOf)) >= 1) return null;
 	const all = likely(cands);
 	const near = likely(rest);
-	return near.some((c) => !all.includes(c)) || above.some((c) => all.includes(c)) ? { near, above } : null;
+	return common || near.some((c) => !all.includes(c)) || above.some((c) => all.includes(c)) ? { near, above } : null;
 }
 
 // Whether a rare drops the item at the highest chance while normal sources
@@ -812,6 +814,24 @@ function loopTarget(g) {
 // A step with none of those: the loop is where to look for someone who walks,
 // the NPC of its accept, turnin and talk goals (a quest giver on a patrol).
 const LOOP_NPC_VERBS = new Set(['accept', 'turnin', 'talk']);
+
+// A pin can mark the easier of two camps even when both are below the quest
+// level (#1575). Keep higher droppers that share the farm (#7089), but do not
+// extend it to a separate, harder camp. Keep every spawn of each retained NPC.
+function farmSources(data, goal, verified, levels, questLevel) {
+	const { map, f, x, y } = goal;
+	const level = (s) => s.kind === 'npc' ? Number(data.npc(s.id)?.level) || 0 : 0;
+	// Use the guide's level range when available, otherwise the quest level.
+	const route = levels?.[1] || questLevel;
+	if (route) verified = verified.filter((s) => level(s) < route + 4);
+	const local = pointSources(data, verified, map, f, x, y, SPREAD_YARDS);
+	const top = Math.max(0, ...local.map(level));
+	if (!top) return verified;
+	const pts = spawnPointsOf(data, local, map, f);
+	return verified.filter((s) => level(s) <= top || level(s) < levels?.[0]
+		|| spawnPointsOf(data, [s], map, f).some(([a, b]) => pts.some(([c, d]) => distance(data, map, f, a, b, c, d) <= SPREAD_YARDS)));
+}
+
 // A summoned target belongs to the event site. Its bait is a separate farm.
 function singleSite(data, goal) {
 	const mechanics = data.mechanics?.[goal.quest];
@@ -854,7 +874,10 @@ function applyLoop(step, s, data, err) {
 		return err(ln, '`loop` needs an unpinned kill, collect, interact, skill or `use … quest Q.O` goal, or with none of those an accept, turnin or talk', 'a goal placed with `@x,y` keeps its point; drop `loop` to walk the gotos as a path');
 	}
 	for (const goal of targets) {
-		const field = loopField(data, goal, first);
+		// A kill paired with an item use on this objective happens at the loop sites
+		// even when the data has no summon mechanics (#3046).
+		const triggered = goal.t === 'kill' && targets.some((g) => g.t === 'use' && g.quest === goal.quest && g.oi === goal.oi);
+		const field = triggered ? [] : loopField(data, goal, first);
 		goal.map = first.map;
 		goal.x = first.x;
 		goal.y = first.y;
@@ -1314,6 +1337,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 			const ctx = {
 				sides: sidesFor([h.faction ? [h.faction] : null, s.only && s.only.factions, g.only && g.only.factions]),
 				usedMaps: at.usedMaps,
+				levels,
 				frame: g.frame ? { frame: g.frame, explicit: true } : frameDefault,
 				layers: [{ factions: h.faction ? [h.faction] : null, races: h.races || null, classes: h.classes || null }, s.only, g.only],
 				prof: profProgress,
@@ -2689,6 +2713,9 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 	// A collect's droppers: the normal ones over elites beside them, the ones
 	// near its quest's level over those far above it (onMap).
 	const dropSides = v === 'collect' ? ctx.sides : undefined;
+	if (v === 'collect' && goal.quest && ctx.levels) {
+		dropLevel = Math.min(dropLevel || Infinity, ctx.levels[1] + 4 - ABOVE_QUEST_LEVELS);
+	}
 	const picked = pickSpawn(data, candidates, map, prev, { usedMaps: ctx.usedMaps, sides: dropSides, rares: passRares, qlvl: dropLevel });
 	if (picked) {
 		const c = picked.cand;
@@ -2761,7 +2788,7 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			const verified = all.filter(({ cand, spawns }) => cand.chance > 0 && spawns.some((s) => s.map === goal.map)).map((o) => o.cand);
 			const farm = v === 'collect' && goal.quest && verified.length > 1 && !singleSite(data, goal)
 				&& !data.item(goal.item)?.vendors?.length && !['dungeon', 'raid'].includes(groupOf(goal, null, ctx.sides, data)?.kind);
-			if (farm) sources = verified;
+			if (farm) sources = farmSources(data, goal, verified, ctx.levels, dropLevel);
 			let altSources = sources;
 			if (area && !farm) {
 				const atPin = new Set(pointSources(data, sources, goal.map, goal.f, goal.x, goal.y, SPREAD_YARDS));

@@ -316,7 +316,9 @@ fn on_map(data: &Data, all: &[(V, Vec<V>)], map: &V, sides: Option<&V>, rares: b
 		elites = on.iter().filter(|o| includes(&el, &o.0)).cloned().collect();
 		on.retain(|o| includes(&normal, &o.0));
 	}
-	if let Some((_, above)) = level_split(data, &on.iter().map(|o| o.0.clone()).collect::<Vec<_>>(), qlvl) {
+	// The common dropper bar can admit mobs below half the best chance.
+	// Exclude higher camps before deciding which odds to use.
+	if let Some((_, above)) = level_split(data, &on.iter().map(|o| o.0.clone()).collect::<Vec<_>>(), qlvl, true) {
 		on.retain(|o| !includes(&above, &o.0));
 	}
 	if on.iter().any(|o| o.0.get("chance").is_num()) {
@@ -721,7 +723,7 @@ fn elite_split(data: &Data, cands: &[V], sides: &V, rares: bool) -> Option<(Vec<
 
 /// Droppers near a quest's level crowded out by ones far above it, or named beside ones far above it (resolve.js
 /// levelSplit, #2744). -> (near, above) | None
-fn level_split(data: &Data, cands: &[V], qlvl: f64) -> Option<(Vec<V>, Vec<V>)> {
+fn level_split(data: &Data, cands: &[V], qlvl: f64, common: bool) -> Option<(Vec<V>, Vec<V>)> {
 	if !(qlvl > 0.0) || !cands.iter().any(|c| c.get("chance").is_num()) {
 		return None;
 	}
@@ -746,7 +748,7 @@ fn level_split(data: &Data, cands: &[V], qlvl: f64) -> Option<(Vec<V>, Vec<V>)> 
 	}
 	let all = likely(cands);
 	let near = likely(&rest);
-	if near.iter().any(|c| !includes(&all, c)) || above.iter().any(|c| includes(&all, c)) {
+	if common || near.iter().any(|c| !includes(&all, c)) || above.iter().any(|c| includes(&all, c)) {
 		Some((near, above))
 	} else {
 		None
@@ -1565,6 +1567,7 @@ type ProfProgress = RefCell<Vec<(f64, V)>>;
 struct Ctx<'a> {
 	sides: V,
 	used_maps: &'a [V],
+	levels: Option<(f64, f64)>,
 	frame: (String, bool),
 	layers: Vec<V>,
 	prof: Option<&'a ProfProgress>,
@@ -1587,6 +1590,29 @@ fn only_of(c: &V) -> V {
 	} else {
 		o
 	}
+}
+
+// A pin can mark the easier of two camps even when both are below the quest level (#1575).
+// Keep higher droppers that share the farm (#7089), but not a separate, harder camp.
+fn farm_sources(data: &Data, goal: &V, mut verified: Vec<V>, levels: Option<(f64, f64)>, quest_level: f64) -> Vec<V> {
+	let (map, f) = (goal.get("map"), goal.get("f"));
+	let level = |s: &V| if s.get("kind").as_str() == Some("npc") { data.npc(&s.get("id")).get("level").num().max(0.0) } else { 0.0 };
+	let route = levels.map_or(quest_level, |(_, hi)| hi);
+	if route > 0.0 {
+		verified.retain(|s| level(s) < route + 4.0);
+	}
+	let local = point_sources(data, &verified, &map, &f, num(goal, "x"), num(goal, "y"), SPREAD_YARDS);
+	let top = local.iter().map(level).fold(0.0, f64::max);
+	if top == 0.0 {
+		return verified;
+	}
+	let pts = spawn_points_of(data, &local, &map, &f);
+	verified.retain(|s| {
+		level(s) <= top
+			|| levels.is_some_and(|(lo, _)| level(s) < lo)
+			|| spawn_points_of(data, std::slice::from_ref(s), &map, &f).iter().any(|p| pts.iter().any(|q| distance(data, &map, &f, px(p), py(p), px(q), py(q)) <= SPREAD_YARDS))
+	});
+	verified
 }
 
 // A summoned target belongs to the event site. Its bait is a separate farm.
@@ -1670,7 +1696,7 @@ fn apply_loop(step: &V, s: &V, r: &mut R) {
 	}
 	let sgoals = s.get("goals");
 	let search = goals.iter().any(loop_target);
-	let mut targets = goals
+	let targets = goals
 		.iter()
 		.enumerate()
 		.filter_map(|(i, g)| {
@@ -1678,16 +1704,19 @@ fn apply_loop(step: &V, s: &V, r: &mut R) {
 			let source = sgoals.at(i);
 			(eligible && !source.get("explicitCoords").truthy() && !source.get("anywhere").truthy() && !g.get("candidates").truthy()).then_some(g)
 		})
-		.peekable();
-	if targets.peek().is_none() {
+		.collect::<Vec<_>>();
+	if targets.is_empty() {
 		return r.err(
 			&ln,
 			"`loop` needs an unpinned kill, collect, interact, skill or `use … quest Q.O` goal, or with none of those an accept, turnin or talk",
 			Some("a goal placed with `@x,y` keeps its point; drop `loop` to walk the gotos as a path"),
 		);
 	}
-	for goal in targets {
-		let field = loop_field(data, goal, &first);
+	for &goal in &targets {
+		// A matching item use places the kill at the loop sites even without summon mechanics (#3046).
+		let triggered = goal.get("t").as_str() == Some("kill")
+			&& targets.iter().any(|g| g.get("t").as_str() == Some("use") && g.get("quest").strict_eq(&goal.get("quest")) && g.get("oi").strict_eq(&goal.get("oi")));
+		let field = if triggered { vec![] } else { loop_field(data, goal, &first) };
 		goal.set("map", first.get("map"));
 		goal.set("x", first.get("x"));
 		goal.set("y", first.get("y"));
@@ -2454,6 +2483,7 @@ pub fn resolve_guide(ast: &V, data: &Data, diag: &mut Diagnostics, pack: Option<
 			let ctx = Ctx {
 				sides,
 				used_maps: &um,
+				levels,
 				frame: if g.get("frame").truthy() { (g.get("frame").to_js_string(), true) } else { frame_default.clone() },
 				layers: vec![head_layer.clone(), sonly.clone(), gonly.clone()],
 				prof: Some(&prof_progress),
@@ -3809,7 +3839,7 @@ fn resolve_goal(g: &V, zone_map: &V, prev: &V, r: &mut R, ctx: &Ctx) -> V {
 						Some((n, _)) => n.clone(),
 						None => cands.to_vec(),
 					};
-					let named = match level_split(data, &normal, drop_level) {
+					let named = match level_split(data, &normal, drop_level, false) {
 						Some((near, _)) => near,
 						None => normal,
 					};
@@ -4511,6 +4541,11 @@ fn resolve_goal(g: &V, zone_map: &V, prev: &V, r: &mut R, ctx: &Ctx) -> V {
 	// Players' recorded spots of the goal's objective (recorded_areas); a `loop` step's goals take its gotos as their
 	// spots (apply_loop).
 	let recorded = matches!(v, "kill" | "collect" | "interact") && !goal.get("quest").is_undef() && !goal.get("oi").is_undef() && !ctx.loop_;
+	if v == "collect" && goal.get("quest").truthy() {
+		if let Some((_, hi)) = ctx.levels {
+			drop_level = drop_level.min(hi + 4.0 - ABOVE_QUEST_LEVELS);
+		}
+	}
 	let picked = pick_spawn(data, &candidates, &map, prev, ctx.used_maps, drop_sides, pass_rares, drop_level);
 	if picked.truthy() {
 		let c = picked.get("cand");
@@ -4607,7 +4642,7 @@ fn resolve_goal(g: &V, zone_map: &V, prev: &V, r: &mut R, ctx: &Ctx) -> V {
 				&& !matches!(crate::group::group_of(&goal, &V::Undef, &ctx.sides, data).get("kind").as_str(), Some("dungeon" | "raid"));
 			let mut alt_sources: Option<Vec<V>> = None;
 			if farm {
-				sources = verified;
+				sources = farm_sources(data, &goal, verified, ctx.levels, drop_level);
 			}
 			if area && !farm {
 				let at_pin: FxHashSet<usize> = point_sources(data, &sources, &gmap, &goal.get("f"), goal.get("x").num(), goal.get("y").num(), SPREAD_YARDS).iter().map(ptr_key).collect();
