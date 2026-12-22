@@ -218,7 +218,6 @@ return {
 	-- {npc:3057} Cairne Bloodhoof
 	["{npc:3057} stands in his tent on the central rise."] = "{npc:3057}在中央高地自己的帐篷里。",
 	-- {npc:3057} Cairne Bloodhoof · {zone:1456} Thunder Bluff · {quest:93739} Exploring the Horde
-	-- was: ["Speak with {npc:3057}, in {area:1638}: {quest:93739}"] = "与{area:1638}的{npc:3057}交谈：{quest:93739}"
 	["Speak with {npc:3057}, in {zone:1456}: {quest:93739}"] = "在{zone:1456}和{npc:3057}交谈，推进“{quest:93739}”",
 	-- {npc:3057} Cairne Bloodhoof
 	["Talk to {npc:3057}"] = "与{npc:3057}交谈",
@@ -426,7 +425,6 @@ return {
 
 	-- Step 93: Fly to Camp Taurajo
 	-- {area:378} Camp Taurajo · {quest:1153} A New Ore Sample · {zone:1456} Thunder Bluff
-	-- was: ["Fly to {area:378} to hand in {quest:1153} beside the flight master."] = "飞往{area:378}，在飞行管理员旁交还{quest:1153}。"
 	["Fly to {area:378} to hand in {quest:1153} beside the flight master before flying on to {zone:1456}."] = "飞到{area:378}，在飞行管理员旁交还“{quest:1153}”，再飞往{zone:1456}。",
 	-- {area:484} Freewind Post
 	["{area:484} flight master"] = "{area:484}的飞行管理员",
@@ -445,7 +443,6 @@ return {
 
 	-- Step 97: Magatha Grimtotem
 	-- {npc:4046} Magatha Grimtotem · {area:1639} Elder Rise · {area:2097} Darkcloud Pinnacle · {zone:1456} Thunder Bluff
-	-- was: ["{npc:4046} stands on the {area:1639}, east across the bridges. Her next quest, Arikara, goes back to {area:2097} and Whitereach: leave it, the route does not go back there."] = "向东过桥到{area:1639}找{npc:4046}。她的后续任务《阿利卡拉》要返回{area:2097}和白沙岗哨，后面的路线不会再去，跳过这个任务。"
 	["{npc:4046} stands on the {area:1639}, east across the bridges. Her next quest, Arikara, goes back to {area:2097} and Whitereach: leave it, the route does not go back there. The next guide flies on from {zone:1456}."] = "往东过桥，{npc:4046}就在{area:1639}。她的后续任务“阿利卡拉”要返回{area:2097}和白沙岗哨，之后的路线不会再去那里，跳过。下一份指南从{zone:1456}起飞。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.

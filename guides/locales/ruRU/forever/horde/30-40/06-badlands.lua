@@ -62,8 +62,8 @@ return {
 	["for Helgrum in {area:75}, around level 42"] = "для Хелгрума ({area:75}), примерно на 42-м уровне",
 	-- {npc:6868} Jarkal Mossmeld
 	["{npc:6868}, inside"] = "{npc:6868}, внутри",
-	-- {npc:269647} Mus'hale · {area:345} Agmond's End
-	["{npc:269647}: Dustbelcher ogres east of {area:345}"] = "",
+	-- {npc:269647} Mus'hale · {area:1878} The Dustbowl
+	["{npc:269647}: Dustbelcher ogres in the {area:1878}"] = "",
 
 	-- Step 10: Lesser Rock Elementals
 	-- plural, as words: Lesser Rock Elementals = {npc:2735} Lesser Rock Elemental
@@ -80,9 +80,11 @@ return {
 	["Crag Coyotes (35-36) and Starving Buzzards (35-39) roam the central plains south-east of the {area:1878} and the eastern hills north-east of the {area:1877}. Coyotes drop both jawbones and fangs; Buzzards drop gizzards and wings. Careful: Malevolent Mirages (42, elite) and Zaricotl (55, rare buzzard) roam further across the {zone:1418}: keep away if you see them."] = "",
 
 	-- Step 13: Supplies and Studies
-	-- {area:1877} Valley of Fangs · {item:278515} Mus'hale's Stolen Supplies
+	-- {area:1878} The Dustbowl · {area:1879} Mirage Flats · {item:278515} Mus'hale's Stolen Supplies
 	-- plural, as words: Dustbelcher Ogres = {npc:2701} Dustbelcher Ogre
-	["South-east of the {area:1877}, Dustbelcher Ogres (38-39) camp in the canyon: kill them for {item:278515} and take rubbings from the stone etchings nearby."] = "",
+	["In the {area:1878} near {area:1879}, kill Dustbelcher Ogres and Brutes for {item:278515}. Both Etched Stones lie south of the camp, the small one to the east and the large one to the west."] = "",
+	["Small rock rubbing"] = "",
+	["Large rock rubbing"] = "",
 
 	-- Step 14: Valley of Fangs: Barbecued Buzzard Wings
 	-- {npc:2817} Rigglefuzz · {area:1877} Valley of Fangs · {area:340} Kargath

@@ -30,14 +30,14 @@ return {
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
 	["Crimson Whelps"] = "",
 	-- plural, as words: Crimson Whelps = {npc:1069} Crimson Whelp
-	["Work the Crimson Whelps along this northern hill loop away from the elite Dragonmaw patrols to the south and east."] = "",
+	["Hunt Crimson Whelps on the hills.\nCareful: elite Dragonmaw patrols cross the hills to the south and east."] = "",
 
 	-- Step 8: Maddened Rotclaws
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
 	["Maddened Rotclaws"] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage · {area:205} Dun Modr
 	-- plural, as words: Maddened Rotclaws = {npc:271334} Maddened Rotclaw
-	["Optional: work the Maddened Rotclaws along this northern ridge beside the whelp area for the {item:280331} that calls {quest:98283} out, staying away from the Dragonmaw elites south and east and the {area:205} elites north. {quest:98283} is elite: grouping up is advised."] = "",
+	["Optional: Maddened Rotclaws drop the {item:280331} that calls {quest:98283} out. Bring a group for {quest:98283}.\nCareful: watch for Dragonmaw elites to the south and east and {area:205} elites to the north."] = "",
 	-- {item:280331} Malignant Rotclaw Flesh · {quest:98283} Carnage
 	["{item:280331}, for {quest:98283}"] = "{item:280331}, {quest:98283} için",
 
@@ -222,7 +222,7 @@ return {
 
 	-- Step 45: Southshore
 	-- {npc:2705} Brewmeister Bilger · {npc:2366} Barkeep Kelly · {npc:2430} Chef Jessen · {npc:2381} Micha Yance · {quest:98463} Talk of the Town
-	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705} and {npc:2366} stand in the inn, {npc:2430} upstairs; {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "",
+	["Off the boat, walk up the pier into town: Lieutenant Farren, {npc:2705}, {npc:2366} and {npc:2430} are on the ground floor of the inn. {npc:2381} and the flight master stand at the north end.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "Gemiden inip iskeleden kasabaya doğru yürü. Teğmen Farren, {npc:2705}, {npc:2366} ve {npc:2430} hanın giriş katında. {npc:2381} ve uçuş ustası kasabanın kuzey ucunda.\nForever'da {npc:2366} sana {quest:98463} görevini vermezse görevi atla.",
 	-- {npc:2228} Lieutenant Farren Orinelle
 	["{npc:2228}, inside"] = "{npc:2228}, içeride",
 	-- {npc:2705} Brewmeister Bilger · {area:290} Dun Garok
@@ -230,7 +230,7 @@ return {
 	-- {npc:2366} Barkeep Kelly · {area:35} Booty Bay · {zone:1434} Stranglethorn Vale
 	["{npc:2366}, in the inn: for {area:35} (the {zone:1434} guide)"] = "{npc:2366}, handa: {area:35} için ({zone:1434} rehberi)",
 	-- {npc:2430} Chef Jessen
-	["{npc:2430}, upstairs"] = "{npc:2430}, üst katta",
+	["{npc:2430}, on the ground floor of the inn"] = "{npc:2430}, hanın giriş katında",
 
 	-- Step 46: Bartolo Ginsetti
 	-- {npc:2438} Bartolo Ginsetti · {item:3719} Hillman's Cloak · {skill:165} Leatherworking · {item:2997} Bolt of Woolen Cloth · {skill:197} Tailoring
@@ -351,7 +351,6 @@ return {
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Fly to {zone:1453}"] = "{zone:1453}'e uç",
 	-- ["North along the road to {area:205}. {npc:1071} and {npc:1075} stand together in the dwarves' camp on the east side of the road; the {object:147516} ruins west of it are full of elites."] = "Yol boyunca kuzeye, {area:205}'a git. {npc:1071} ve {npc:1075}, yolun doğu tarafındaki cüce kampında birlikte duruyor; kampın batısındaki {object:147516} harabeleri elitlerle dolu.",
-	-- ["Off the boat, walk up the pier into town: {npc:2711} and Lieutenant Farren stand by the inn, {npc:2430} upstairs, {npc:2382} east of it; the flight master is at the north end, {npc:2381} and {npc:2438} between her and the inn, Maleb in the town hall at the west side.\n{npc:2366} may not offer {quest:98463} on Forever: if she doesn't, skip it."] = "Gemiden in, iskeleden yukarı kasabaya yürü: {npc:2711} ve Lieutenant Farren hanın yanında, {npc:2430} üst katta, {npc:2382} hanın doğusunda; uçuş ustası kuzey ucunda, {npc:2381} ve {npc:2438} onunla han arasında, Maleb de batı taraftaki belediye binasında.\n{npc:2366} Forever'da {quest:98463} görevini vermeyebilir: vermezse atla.",
 	-- ["The whelps nest in the hills north-east of the {area:1036}, and the Razormaw raptors hunt the highlands on the way north to {area:205}. The Maddened Rotclaws that roam these hills and the {area:1025} drop the {item:280331} that calls {quest:98283} out.\n{quest:98283} is elite: grouping up is advised."] = "Whelp'ler {area:1036}'ın kuzeydoğusundaki tepelerde yuvalanır, Razormaw raptor'ları da kuzeye, {area:205}'a giden yoldaki yaylalarda avlanır. Bu tepelerde ve {area:1025}'te dolaşan Maddened Rotclaws, {quest:98283}'i ortaya çıkaran {item:280331}'i düşürür.\n{quest:98283} elit: grup kurman önerilir.",
 	-- ["{npc:2276}, inside: keep it, the Syndicate camp waits for the road north to Arathi (the {zone:1417} guide)"] = "{npc:2276}, içeride: elinde tut, Syndicate kampı Arathi'ye giden kuzey yolunda yapılacak ({zone:1417} rehberi)",
 	-- ["{npc:2382}: the lions come later"] = "{npc:2382}: aslanlar daha sonra",

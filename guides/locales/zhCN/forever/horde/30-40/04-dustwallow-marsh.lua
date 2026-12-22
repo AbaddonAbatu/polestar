@@ -59,7 +59,6 @@ return {
 	-- {npc:4454} Fizzle Brassbolts · {quest:1106} Martek the Exiled · {zone:1418} Badlands
 	["{npc:4454}: {quest:1106}, in the {zone:1418}"] = "{npc:4454}：“{quest:1106}”，在{zone:1418}",
 	-- {npc:4452} Kravel Koalbeard · {quest:1115} The Rumormonger · {area:35} Booty Bay
-	-- was: ["{npc:4452}: {quest:1115}, for Krazek in {area:35} next guide"] = "向{npc:4452}接取“{quest:1115}”，下一篇到{area:35}交给克拉兹克"
 	["{npc:4452}: {quest:1115}, for Krazek in {area:35}"] = "{npc:4452}：“{quest:1115}”，交给{area:35}的克拉兹克",
 
 	-- Step 11: Mirage Raceway: Delivery to the Gnomes
@@ -85,7 +84,7 @@ return {
 	["Mirefin murlocs"] = "黑鳍鱼人",
 	-- {area:502} Witch Hill · {npc:14230} Burgle Eye
 	-- plural, as words: Mirefin Puddlejumpers = {npc:4358} Mirefin Puddlejumper · Mirefin Warriors = {npc:4360} Mirefin Warrior
-	["Head north-east past {area:502} to the southern coast (56.2,20.8 to 57.0,21.2): work the Mirefin Puddlejumpers (35-36) along the southern shore, clear of the higher Mirefin Warriors (37-38) and {npc:14230} further north."] = "向东北经过{area:502}，前往南岸（56.2,20.8至57.0,21.2）。沿南岸击杀黑鳍污水鱼人（35-36级），避开更北边等级较高的黑鳍战士（37-38级）和{npc:14230}。",
+	["Hunt Mirefin Puddlejumpers along the shore past {area:502}.\nCareful: watch for {npc:14230} and the higher-level Mirefin Warriors."] = "",
 
 	-- Step 18: Swamp Eye Jarl
 	["Swamp Eye Jarl"] = "“沼泽之眼”加尔",
@@ -123,7 +122,7 @@ return {
 	["Darkmist Spiders"] = "黑雾蜘蛛",
 	-- {npc:4380} Darkmist Widow
 	-- plural, as words: Darkmist Spiders = {npc:4376} Darkmist Spider
-	["Just north-west of Brackenwall, work the Darkmist Spiders (35-36) on the outer south-east slope outside the cavern, staying strictly on the southern slope away from {npc:4380} (40, rare) and the deeper Silkspinners (37-39)."] = "在蕨墙村西北方不远的洞穴外，沿东南侧外围山坡击杀黑雾蜘蛛（35-36级）。务必留在南坡，远离{npc:4380}（40级稀有）和洞穴深处的暗雾纺丝者（37-39级）。",
+	["Hunt Darkmist Spiders north-west of Brackenwall.\nCareful: watch for {npc:4380} (40, rare) and the higher-level Silkspinners near the cavern."] = "",
 
 	-- Step 23: Questioning Reethe
 	-- {npc:4983} Ogron · {area:2302} Quagmire · {npc:5045} Private Hallan
@@ -304,7 +303,6 @@ return {
 
 	-- Step 55: Thunder Bluff
 	-- {area:2408} Shadowprey Village · {area:1638} Thunder Bluff · {npc:4926} Krog · {object:20992} Black Shield · {npc:4943} Mosarn · {npc:3441} Melor Stonehoof · {area:1641} Hunter Rise · {area:1639} Elder Rise
-	-- was: ["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise) and Druid training on {area:1639}."] = "用抵达时绑定的炉石回到{area:2408}，再飞往{area:1638}。到下层高地找{npc:4943}交“{object:20992}”，这是{npc:4926}给的任务。德鲁伊还要去{area:1639}学技能。"
 	["Hearth back to {area:2408} (bound on your arrival here) and fly to {area:1638} for {npc:4926}'s {object:20992} turn-in ({npc:4943} stands on the lower rise), {npc:3441} on {area:1641} and Druid training on {area:1639}."] = "用炉石回{area:2408}（抵达时已绑定在这里），再飞到{area:1638}，交还{npc:4926}的“{object:20992}”（{npc:4943}在下层高地）。然后去{area:1641}找{npc:3441}，再到{area:1639}学习德鲁伊技能。",
 	-- {area:2408} Shadowprey Village
 	["{area:2408} flight master"] = "{area:2408}的飞行管理员",
@@ -381,6 +379,7 @@ return {
 	-- ["Head east to {area:602}. Use the Rod of Banishing by each demon portal to close six of them.\nCareful: Infernals, Doomguards and Burning Blade Summoners walk close by many portals and may join in; kill nearby mobs first or drag the guardian away, for example toward the coven's central lake."] = "向东前往 {area:602}。在每座恶魔传送门旁使用放逐法杖，关闭其中六座。\n小心：许多传送门附近都有地狱火、末日守卫和火刃召唤师游荡，可能加入战斗；先杀附近的小怪，或把守护者拉远，比如拉到集会所中央的湖边。",
 	-- ["Head east to {area:602}. With the {quest:5381} from {npc:11624} in your bags, open a demon portal's ring: a {npc:11937} (38-39) comes out; kill it to close that portal. Six portals. Careful: Infernals, Doomguards and Burning Blade Summoners walk close by many portals and may join in; kill nearby mobs first or drag the guardian away, for example toward the coven's central lake."] = "向东前往{area:602}。将从{npc:11624}那里取得的{quest:5381}放在背包里，打开恶魔传送门的圆环，就会出现一只{npc:11937}（38-39级）；杀死它即可关闭这座传送门，共需关闭六座。注意：许多传送门附近都有地狱火、末日守卫和火刃召唤师游荡，可能加入战斗；先清掉附近怪物，或把守护者拉远，比如拉到集会所中央的湖边。",
 	-- ["Head north to {area:502}. Stinky stands at the foot of the hill; escort him while he gathers Bogbean Leaves just south of it."] = "向北前往{area:502}。伊格纳兹站在山脚下；护送他去南面不远处采集他要的植物叶片。",
+	-- ["Head north-east past {area:502} to the southern coast (56.2,20.8 to 57.0,21.2): work the Mirefin Puddlejumpers (35-36) along the southern shore, clear of the higher Mirefin Warriors (37-38) and {npc:14230} further north."] = "向东北经过{area:502}，前往南岸（56.2,20.8至57.0,21.2）。沿南岸击杀黑鳍污水鱼人（35-36级），避开更北边等级较高的黑鳍战士（37-38级）和{npc:14230}。",
 	-- ["Head south-east to the bone fields of the {area:2657}, where Undead Ravagers roam, at {zone:1443}'s southern edge. Use the {item:15848} at the arrow to draw the Magrami Spectres: they drop the ghost-o-plasm.\nCareful: Magram Necrokhans and Corpsefeeders (45, elite) walk the bone fields just west of the arrow, well above you: use the crate at the arrow, on the valley's eastern side, and pull the spectres away from them."] = "向东南前往{area:2657}的白骨荒地，那里有亡灵劫掠者游荡，位于{zone:1443}的南缘。在箭头处使用{item:15848}引来玛格拉姆鬼魂：它们会掉落幽灵电浆。\n小心：玛格拉姆死灵可汗和玛格拉姆食尸者（45级，精英）在箭头正西边的白骨荒地上走动，等级远高于你：在山谷东侧的箭头处使用箱子，并把鬼魂从它们身边引开。",
 	-- ["Head west back across the marsh. The Darkfang Lurkers (36-37) and Venomspitters (37-38) on the ridges north of Brackenwall drop the venom sacs. Theramore Infiltrators (35-36) sneak through the same woods: they are stealthed, so look closely.\nThe Darkmist spiders swarm the cavern mouth north-west of Brackenwall; every kind drops eyes. Work its outer edge, where the Spiders and Recluses (35-37) stand: the Lurkers and Silkspinners (37-39) deeper in are two or three over you.\nCareful: Darkfang Lurkers (level 36-37) use Sneak to stealth while out of combat and cast Poison once fighting.\nCareful: Stealthed spiders in the same area will attack you on sight.\nCareful: Darkmist Lurkers move about stealthed and use poison once in combat. The spiders stand close together, so adds are common; pulling single targets from the outer edge cuts down on them."] = "向西返回，穿过沼泽。蕨墙村北面山脊上的暗牙潜伏者（36-37级）和暗牙毒蜘蛛（37-38级）会掉落毒囊。塞拉摩间谍（35-36级）潜行穿行于同一片树林中：它们处于潜行状态，要仔细寻找。\n暗雾蜘蛛聚集在蕨墙村西北面的洞口；所有种类都会掉落眼睛。在外围打蜘蛛和隐士蛛（35-37级）：更深处的潜伏者和织丝蛛（37-39级）比你高两三级。\n小心：暗牙潜伏者（36-37级）会在脱战时使用潜行，战斗时施放毒药。\n小心：同一区域内潜行的蜘蛛看到你就会攻击。\n小心：暗雾潜伏者会潜行移动，进入战斗后使用毒药。蜘蛛站得很密，经常会引到额外怪物；从外围逐个引怪能减少这种情况。",
 	-- ["Head west back across the marsh. The Darkfang Venomspitters on the ridges north of Brackenwall drop the venom sacs. Theramore Infiltrators (35-36) sneak through the same woods: they are stealthed, so look closely.\nThe Darkmist spiders swarm the cavern mouth north-west of Brackenwall; every kind drops eyes.\nCareful: Darkfang Lurkers (level 36-37) use Sneak to stealth while out of combat and cast Poison once fighting.\nCareful: Stealthed spiders in the same area will attack you on sight.\nCareful: Darkmist Lurkers move about stealthed and use poison once in combat. The spiders stand close together, so adds are common; pulling single targets from the outer edge cuts down on them."] = "向西返回，穿过沼泽。蕨墙村北面山脊上的暗牙毒蜘蛛会掉落毒囊。塞拉摩间谍（35-36级）潜行穿行于同一片树林中：它们处于潜行状态，要仔细寻找。\n暗雾蜘蛛聚集在蕨墙村西北面的洞口；所有种类都会掉落眼睛。\n小心：暗牙潜伏者（36-37级）会在脱战时使用潜行，战斗时施放毒药。\n小心：同一区域内潜行的蜘蛛看到你就会攻击。\n小心：暗雾潜伏者会潜行移动，进入战斗后使用毒药。蜘蛛站得很密，经常会引到额外怪物；从外围逐个引怪能减少这种情况。",
@@ -388,6 +387,7 @@ return {
 	-- ["Hearth to Shadowprey"] = "用炉石回到葬影村",
 	-- ["Hearth to Shadowprey: your hearthstone is still bound there."] = "用炉石回葬影村：你的炉石仍绑定在那里。",
 	-- ["Hearth to {area:392}"] = "用炉石回到{area:392}",
+	-- ["Just north-west of Brackenwall, work the Darkmist Spiders (35-36) on the outer south-east slope outside the cavern, staying strictly on the southern slope away from {npc:4380} (40, rare) and the deeper Silkspinners (37-39)."] = "在蕨墙村西北方不远的洞穴外，沿东南侧外围山坡击杀黑雾蜘蛛（35-36级）。务必留在南坡，远离{npc:4380}（40级稀有）和洞穴深处的暗雾纺丝者（37-39级）。",
 	-- ["Kodo bones and ghosts"] = "科多兽骨和幽灵",
 	-- ["Level 36"] = "等级 36",
 	-- ["Level 37.5"] = "等级37.5",
