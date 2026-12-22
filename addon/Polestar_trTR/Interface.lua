@@ -6104,6 +6104,11 @@ L["Within reach (%d)"] = "Yakında (%d)"
 L["Show full route (%d)"] = "Tüm rotayı göster (%d)"
 L["Upgrades within reach (%d)"] = "Yakındaki yükseltmeler (%d)"
 L["Upgrades on your route (%d)"] = "Rotandaki yükseltmeler (%d)"
+L["No upgrades you can wear now in this part of your route."] = "Rotanın bu bölümünde şu an giyebileceğin bir yükseltme yok."
+L["Show all required levels"] = "Tüm seviyeleri göster"
+L["Only upgrades I can wear now"] = "Yalnızca şu an giyebileceğim yükseltmeler"
+L["Within reach"] = "Yakında"
+L["Show full route"] = "Tüm rotayı göster"
 
 -- Nav/GoTo.lua
 L["Mail"] = "Posta"

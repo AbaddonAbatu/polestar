@@ -7123,6 +7123,11 @@ L["Within reach (%d)"] = "近期可得（%d）"
 L["Show full route (%d)"] = "顯示完整路線（%d）"
 L["Upgrades within reach (%d)"] = "近期可得的升級（%d）"
 L["Upgrades on your route (%d)"] = "路線上的升級（%d）"
+L["No upgrades you can wear now in this part of your route."] = "這段路線上沒有你現在能穿戴的更好裝備。"
+L["Show all required levels"] = "顯示所有等級"
+L["Only upgrades I can wear now"] = "只看目前可穿戴的裝備"
+L["Within reach"] = "近期可得"
+L["Show full route"] = "顯示完整路線"
 
 -- Session.lua
 L["Every objective is done: search stopped."] = "所有目標皆已完成：已停止搜尋。"
