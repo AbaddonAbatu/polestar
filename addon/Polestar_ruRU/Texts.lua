@@ -6050,7 +6050,6 @@ t.guides["forever/horde/50-60/01-un-goro-crater"] = (function() return {
 		["Stegodons and ravasaurs"] = "Стегодоны и равазавры",
 		["The crystal clusters stand all over the crater, many around {area:537}. Take a few extra of each colour for the pylons."] = "Кристаллы растут по всему кратеру, много – вокруг места {area:537}. Возьмите по несколько лишних каждого цвета для пилонов.",
 		["The expedition's crate sits at an abandoned camp in the eastern jungle."] = "Ящик экспедиции стоит в заброшенном лагере в восточных джунглях.",
-		["The expedition's lost equipment lies in the south-west jungle."] = "Потерянное снаряжение экспедиции лежит в юго-западных джунглях.",
 		["The gorillas live on the north-east plateau: {npc:9619} wants two pelts of each kind, and the Thunderers (52-53) are the biggest. Stay out of the deepest cave: {npc:9622} lives there."] = "Гориллы живут на северо-восточном плато: {npc:9619} просит по две шкуры каждого вида, громовержцы (52-53) — самые крупные. Не заходите в самую дальнюю пещеру: там живет {npc:9622}.",
 		["The hearth lands in {area:976}: {npc:11758} takes the {area:983}."] = "Камень возвращения приводит в место {area:976}: {npc:11758} принимает {area:983}.",
 		["The pylon stands on the slope east of the refuge."] = "Пилон стоит на склоне к востоку от лагеря.",

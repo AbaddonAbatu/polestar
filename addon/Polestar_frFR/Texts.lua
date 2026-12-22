@@ -7696,7 +7696,6 @@ t.guides["forever/horde/50-60/01-un-goro-crater"] = (function() return {
 		["Stegodons and ravasaurs"] = "Stégodons et ravasaures",
 		["The crystal clusters stand all over the crater, many around {area:537}. Take a few extra of each colour for the pylons."] = "Les amas de cristaux se dressent partout dans le cratère, beaucoup autour de {area:537}. Prenez-en quelques-uns de plus de chaque couleur pour les pylônes.",
 		["The expedition's crate sits at an abandoned camp in the eastern jungle."] = "La caisse de l'expédition se trouve dans un camp abandonné de la jungle de l'est.",
-		["The expedition's lost equipment lies in the south-west jungle."] = "L'équipement perdu de l'expédition se trouve dans la jungle du sud-ouest.",
 		["The gorillas live on the north-east plateau: {npc:9619} wants two pelts of each kind, and the Thunderers (52-53) are the biggest. Stay out of the deepest cave: {npc:9622} lives there."] = "Les gorilles vivent sur le plateau du nord-est : {npc:9619} veut deux peaux de chaque sorte, et les Tonnerres (52-53) sont les plus gros. N'entrez pas dans la grotte la plus profonde : {npc:9622} y vit.",
 		["The hearth lands in {area:976}: {npc:11758} takes the {area:983}."] = "La pierre de foyer vous dépose à {area:976} : {npc:11758} prend {area:983}.",
 		["The pylon stands on the slope east of the refuge."] = "Le pylône se dresse sur la pente à l'est du refuge.",

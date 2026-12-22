@@ -10497,7 +10497,6 @@ t.guides["forever/horde/50-60/01-un-goro-crater"] = (function() return {
 		["The Lar'korwi Mates don't roam: clear the ravasaurs around a ravasaur egg nest west of {npc:9619}, then walk onto the eggs, and a mate comes out and attacks. Two mates, two glands."] = "拉克维的配偶不会四处游荡：清掉{npc:9619}西边一处暴掠龙蛋巢周围的暴掠龙，然后走到蛋上，就会有一只配偶出来攻击你。两只配偶，两个腺体。",
 		["The crystal clusters stand all over the crater, many around {area:537}. Take a few extra of each colour for the pylons."] = "水晶簇遍布整个环形山，{area:537}周围很多。每种颜色多拿几块给水晶塔用。",
 		["The expedition's crate sits at an abandoned camp in the eastern jungle."] = "考察队的食物箱在东部丛林一个废弃的营地里。",
-		["The expedition's lost equipment lies in the south-west jungle."] = "考察队丢失的研究设备在西南丛林里。",
 		["The gorillas live on the north-east plateau: {npc:9619} wants two pelts of each kind, and the Thunderers (52-53) are the biggest. Stay out of the deepest cave: {npc:9622} lives there."] = "猩猩住在东北的高地上：{npc:9619}每种要两张毛皮，雷鸣猩猩（52-53）最大。别进入最深的洞穴：{npc:9622}住在那里。",
 		["The hearth lands in {area:976}: {npc:11758} takes the {area:983}."] = "炉石把你带到{area:976}：{npc:11758}接收{area:983}。",
 		["The pylon stands on the slope east of the refuge."] = "水晶塔在避难所东边的山坡上。",

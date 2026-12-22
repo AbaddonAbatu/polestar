@@ -7527,7 +7527,6 @@ t.guides["forever/horde/50-60/01-un-goro-crater"] = (function() return {
 		["Stegodons and ravasaurs"] = "劍龍與暴掠龍",
 		["The crystal clusters stand all over the crater, many around {area:537}. Take a few extra of each colour for the pylons."] = "水晶簇遍布整個環形山，許多在{area:537}周圍。每種顏色多拿幾個給水晶塔用。",
 		["The expedition's crate sits at an abandoned camp in the eastern jungle."] = "探險隊的箱子在東部叢林中一處廢棄的營地裡。",
-		["The expedition's lost equipment lies in the south-west jungle."] = "探險隊遺失的設備在西南方的叢林裡。",
 		["The gorillas live on the north-east plateau: {npc:9619} wants two pelts of each kind, and the Thunderers (52-53) are the biggest. Stay out of the deepest cave: {npc:9622} lives there."] = "猩猩住在東北方的高地上：{npc:9619}每種要兩張毛皮，雷霆猩猩（52-53）最大隻。不要進入最深的洞穴：{npc:9622}住在那裡。",
 		["The hearth lands in {area:976}: {npc:11758} takes the {area:983}."] = "爐石把你帶到{area:976}：{npc:11758}接收{area:983}。",
 		["The pylon stands on the slope east of the refuge."] = "水晶塔位於避難營東邊的山坡上。",
