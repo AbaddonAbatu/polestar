@@ -5572,7 +5572,7 @@ do
 					note = "{npc:2986} stands on a mesa top east of the Galak camps. Taking his {quest:1149} puts you on a high cliff far to the west: follow the stone path to the end of the wooden planks and step off there, and you land safely. Jump from anywhere else and you fall to your death.",
 					goals = {
 						{ t = "accept", quest = 1149, title = "Test of Faith", npc = 2986, npcName = "Dorn Plainstalker", minLevel = 25, qlvl = 26, map = 1441, x = 53.86, y = 41.61, z = -6.9, note = "{npc:2986}, below ground" },
-						{ t = "complete", quest = 1149, title = "Test of Faith", map = 1441, x = 26.43, y = 32.93, f = "e", note = "the end of the planks" },
+						{ t = "complete", quest = 1149, title = "Test of Faith", map = 1441, x = 26.43, y = 32.93, z = 100, f = "e", note = "the end of the planks" },
 						{ t = "turnin", quest = 1149, title = "Test of Faith", npc = 2986, npcName = "Dorn Plainstalker", map = 1441, x = 53.86, y = 41.61, z = -6.9 },
 						{ t = "accept", quest = 1150, title = "Test of Endurance", npc = 2986, npcName = "Dorn Plainstalker", minLevel = 25, qlvl = 30, pre = { 1149 }, preTitles = { [1149] = "Test of Faith" }, map = 1441, x = 53.86, y = 41.61, z = -6.9, note = "{npc:2986}: {npc:4490}, in the harpy den west of the post", carriedTo = "forever/horde/30-40/02-thousand-needles" },
 						{ t = "note", text = "{quest:1150} ({npc:4490}, 31) waits for the next Freewind visit, at about 30: keep it." },
@@ -6679,7 +6679,7 @@ do
 					when = { { k = "turnedin", neg = true, q = 1149 } },
 					goals = {
 						{ t = "accept", quest = 1149, title = "Test of Faith", npc = 2986, npcName = "Dorn Plainstalker", minLevel = 25, qlvl = 26, map = 1441, x = 53.86, y = 41.61, z = -6.9 },
-						{ t = "complete", quest = 1149, title = "Test of Faith", map = 1441, x = 26.43, y = 32.93, f = "e", note = "the end of the planks" },
+						{ t = "complete", quest = 1149, title = "Test of Faith", map = 1441, x = 26.43, y = 32.93, z = 100, f = "e", note = "the end of the planks" },
 						{ t = "turnin", quest = 1149, title = "Test of Faith", npc = 2986, npcName = "Dorn Plainstalker", map = 1441, x = 53.86, y = 41.61, z = -6.9 },
 					},
 				},
