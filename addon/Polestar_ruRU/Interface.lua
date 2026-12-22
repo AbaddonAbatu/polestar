@@ -1617,6 +1617,8 @@ L["Lock arrow"] = "Закрепить стрелку"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Закрепляет стрелку и кнопки действий на месте. Перетаскивание с Shift по-прежнему их двигает."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Включите снова кнопкой у мини-карты или командой /polestar arrow."
 L["Arrow settings"] = "Настройки стрелки"
+L["Point arrow at end goal"] = "Направлять стрелку к цели"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "На открытой местности стрелка указывает прямо на цель или следующую остановку. Маршрут остаётся виден на карте и на земле."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "Корабль до %s"

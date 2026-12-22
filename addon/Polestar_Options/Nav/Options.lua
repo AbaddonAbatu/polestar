@@ -36,7 +36,7 @@ if Nav.journey then
 				choices = { { value = "fastest", label = L["Fastest"] }, { value = "balanced", label = L["Balanced"] }, { value = "roads", label = L["Roads"] } } }),
 			H({ kind = "toggle", key = "nav.arrowEndGoal", label = L["Point arrow at end goal"],
 				search = "end goal, direct arrow, ignore path, straight line",
-				help = L["Keep the ground path on your maps while pointing the arrow straight at the end goal instead of along bends in the path."] }),
+				help = L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] }),
 		},
 	})
 	register({
