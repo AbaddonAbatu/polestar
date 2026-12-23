@@ -340,6 +340,9 @@ local function checkWhen(list)
 		elseif k == "equipped" then
 			-- An item id (format 11).
 			if not isNum(p.item) then return false end
+		elseif k == "party" then
+			-- Nothing more, or the least size of the party, 2 to 5 (format 14).
+			if p.n ~= nil and not (isNum(p.n) and p.n >= 2 and p.n <= 5 and p.n % 1 == 0) then return false end
 		elseif k == "indoors" then
 			-- Nothing more (format 11).
 		elseif not (WHEN_PLACE[k] and isStr(p.name)) then
@@ -740,11 +743,11 @@ local function validate(def)
 		end
 	end
 	if deferred then return nil end
-	return Own.validateSteps(def.steps)
+	return Own.validateSteps(def.steps, packs[def.pack])
 end
 
 -- A guide's steps checked (validate, or a deferred guide's on first read).
-function Own.validateSteps(steps)
+function Own.validateSteps(steps, pack)
 	-- A step's `label` (format 4) names it, once per guide; `along` is true or
 	-- the label of a later step (docs/PACK_FORMAT.md, "Format 4").
 	local labelAt = {}
@@ -765,7 +768,17 @@ function Own.validateSteps(steps)
 			if err then return ("step %d goal %d: %s"):format(s, g, err) end
 		end
 	end
+	local lastLoop = 0
 	for s, step in ipairs(steps) do
+		local loop = step.loop
+		if loop ~= nil then
+			if pack and pack.format and pack.format < 14 then return ("step %d: loop requires format 14"):format(s) end
+			local first = type(loop) == "table" and isStr(loop.to) and labelAt[loop.to]
+			if not first or first >= s or first <= lastLoop or (loop.mode ~= "reset" and loop.mode ~= "keep") then
+				return ("step %d: bad or overlapping loop"):format(s)
+			end
+			lastLoop = s
+		end
 		local along = step.along
 		if along ~= nil and along ~= true and not (isStr(along) and (labelAt[along] or 0) > s) then
 			return ("step %d: bad along"):format(s)
@@ -800,7 +813,7 @@ Guides.Validate = validate
 ---------------------------------------------------------------------------
 
 -- Every format Polestar has shipped (docs/PACK_FORMAT.md, "Versioning").
-Guides.FORMATS = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true, [8] = true, [9] = true, [10] = true, [11] = true, [12] = true, [13] = true }
+Guides.FORMATS = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true, [8] = true, [9] = true, [10] = true, [11] = true, [12] = true, [13] = true, [14] = true }
 -- Pack ids only Polestar's own packs may give (forge-guide's RESERVED_IDS and
 -- format.js's have the same): a pack registering one is refused, unless it
 -- comes from the addon the id belongs to (RESERVED_ADDON: ours,
@@ -1073,7 +1086,7 @@ function Own.readSource(def, pace)
 		setfenv(fn, {})
 		ok, list = pcall(fn)
 	end
-	local err = not (ok and type(list) == "table") and "bad steps" or Own.validateSteps(list)
+	local err = not (ok and type(list) == "table") and "bad steps" or Own.validateSteps(list, packs[def.pack])
 	if not err then return list end
 	local r = packs[def.pack]
 	if r then problem(r, "guide-refused", (L["Guide %s was refused: %s."]):format(escape(def.id), escape(err)), def.id) end
@@ -1922,7 +1935,7 @@ function Guides.ReplaceSteps(id, steps)
 	if not def then return nil, "unknown guide" end
 	if def.pack == "guides" then return nil, "Polestar's own guide" end
 	if type(steps) ~= "table" or #steps == 0 then return nil, "no steps" end
-	local err = Own.validateSteps(steps)
+	local err = Own.validateSteps(steps, packs[def.pack])
 	if err then return nil, err end
 	local g = {}
 	for k, v in pairs(def.base or def) do

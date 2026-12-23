@@ -173,7 +173,12 @@ test("chooseEntrance: a table entry's other doors ride along as entrance.doors, 
 	const at = (e) => [e.map, e.x, e.y].join(' ');
 	for (const k of ['blackrock-spire', 'blackwing-lair']) {
 		const e = t[k];
-		const all = [at(e), ...(e.doors || []).map(at)].sort();
+		const all = e.doors.map(at);
+		if (k === 'blackrock-spire') {
+			const portal = chooseEntrance({ name: k, table: e, frames: { 1428: { c: 0, left: -266.667, right: -3195.833, top: -7031.25, bottom: -8983.333 } } });
+			assert.deepEqual([portal.map, portal.x, portal.y, portal.z], [1428, 32.9, 25.3, 286]);
+		} else all.push(at(e));
+		all.sort();
 		assert.deepEqual(all, ['1427 34.8 85.3', '1428 29.4 38.3'], `${k}: the Searing Gorge and Burning Steppes doors`);
 		for (const d of e.doors) assert.ok(/^https:\/\//.test(d.source) && d.note, `${k}: each door has a source and a note`);
 	}

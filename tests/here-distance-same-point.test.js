@@ -181,7 +181,7 @@ emit(r)`);
 		abandoned: false, accepted: 150, partial: 150, left: 6, finished: false, handed: false });
 });
 
-test('crossing a zone border keeps nearby work and changing continents clears it', () => {
+test('nearby outdoor work crosses outdoor borders but stops at capital gates and other continents', () => {
 	const out = run(`
 local function change(map, name, continent)
 	w.addMap(map, { name = name, c = continent, left = 1500, right = -1500, top = 500, bottom = -1500 })
@@ -192,11 +192,13 @@ local function change(map, name, continent)
 end
 poll(41, 4)
 local r = { first = yards() }
+r.border = change(1436, "Westfall", 0)
 r.city = change(1453, "Stormwind City", 0)
-r.away = change(1454, "Orgrimmar", 1)
+r.outside = change(1429, "Elwynn Forest", 0)
+r.away = change(1413, "The Barrens", 1)
 r.back = change(1429, "Elwynn Forest", 0)
 emit(r)`);
-	assert.deepEqual(out, { first: 30, city: 30, away: false, back: 30 });
+	assert.deepEqual(out, { first: 30, border: 30, city: false, outside: 30, away: false, back: 30 });
 });
 
 test('picking a faction reveals its nearby work without moving or changing level', () => {

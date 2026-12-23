@@ -137,7 +137,8 @@ end` }).emitted;
 	assert.match(result.line, /Go to Lower Blackrock Spire with a group/);
 	assert.match(result.note, /Important Blackrock Documents: inside Lower Blackrock Spire/);
 	assert.deepEqual(result.arrow, result.entrance);
-	assert.match(result.location, /Searing Gorge/);
+	assert.deepEqual(result.entrance, [1428, 32.9, 25.3]); // The shared portal inside Blackrock Mountain (#7019).
+	assert.match(result.location, /Burning Steppes/);
 	assert.deepEqual([result.map, result.x, result.y], result.entrance);
 	assert.equal(result.before, 'Badlands');
 	assert.equal(result.after, 'Badlands');

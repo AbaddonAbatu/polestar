@@ -50,6 +50,7 @@ ns.RegisterDefaults("nav", {
 	arrow = true,
 	arrowScale = 1,
 	arrowAlpha = 1,
+	arrowEndGoal = false,
 	arrowEta = true,
 	-- Hiding the guide window (ui.shown) hides the arrow too (Nav.HiddenWithGuide).
 	hideArrowWithGuide = false,
@@ -229,7 +230,7 @@ end
 -- Modules (arrow, pins, bridges) register here and are told about changes.
 --   module:OnTarget(target)   the target changed (may be nil)
 --   module:Refresh()          situation may have changed (zone, taxi, ticker)
---   module:OnSettings()       a nav.* setting changed
+--   module:OnSettings(path)   a nav.* setting changed (nil at init)
 --   module:OnTheme()          colours/fonts changed
 ---------------------------------------------------------------------------
 
@@ -345,7 +346,7 @@ local function resolve()
 		if tZ and not tDock and target ~= hold and pointKind[target.kind] and target.area == nil and not target.search and not target.placeGoal
 			and not target.spots and not target.spot and not target.exact
 			and (not target.stop or target.stop == "npc" or target.stop == "object") then
-			exactPoint = (target.r or Nav.DEFAULT_RADIUS) <= Nav.DEFAULT_RADIUS
+			exactPoint = target.floorPoint or (target.r or Nav.DEFAULT_RADIUS) <= Nav.DEFAULT_RADIUS
 			wetReach, wetBounds, wetNew = Nav.StaticSubmergedGoal(tC, tX, tY, tZ, target.r or Nav.DEFAULT_RADIUS)
 		end
 	end
@@ -660,6 +661,8 @@ end
 --   on a walk the walking engine has a path for (Nav/Walk.lua), the angle is
 --   toward the path's next point and the distance is what is left of the path
 --   (measured = true: the distance is along a path, not a straight line).
+--   With arrowEndGoal, ordinary outdoor walks show the straight bearing and
+--   distance to this leg's end. The follower still measures the actual route.
 --   An area target (`area`, yards: a spawn area) is reached anywhere inside
 --   it plus its arrival radius `r`, and its distance is to the area's edge;
 --   with `search` set (an area objective) reaching it is "search", never "arrived".
@@ -753,13 +756,15 @@ local function dryVisit(C, gc, gx, gy, gz, reach)
 	local d2, z, xy2, x, y = pointDistance(C, gc, gx, gy, gz)
 	if not d2 then return end
 	if movingOffGround(C) then return d2, false end
-	if d2 <= reach*reach then
+	-- A wide loop stop keeps its radius on the map. Never widen the floor
+	-- tolerance or the final collision probe to match that radius.
+	if d2 <= reach*reach and abs(z-gz) <= 5 then
 		local P = Nav.Path
 		if P and P.ContradictsPointFloor and P.ContradictsPointFloor(gc,x,y,z,gx,gy,gz) then return d2,false,z,true end
 		-- The target floor exists; do not consume the visit from the other
 		-- deck. Keep the ordinary walking route to its stairs available.
 		if P and P.OnSeparateLocalFloors and P.OnSeparateLocalFloors(gc,x,y,z,gx,gy,gz) then return d2,false,z end
-		return d2, not stackedAt(z, gz, sqrt(xy2)) and not bodyBlocked(gc,x,y,z,gx,gy,reach,gz), z
+		return d2, not stackedAt(z, gz, sqrt(xy2)) and not bodyBlocked(gc,x,y,z,gx,gy,math.min(5,reach),gz), z
 	end
 	return d2,false,z
 end
@@ -802,22 +807,22 @@ end
 
 -- Guide polls are independent of the arrow. A height-bearing point
 -- needs the same actual visit whether its guide tab is visible or not.
-function Nav.AllowGuideArrival(gc, gx, gy, gz, r)
-	if Nav.travel and Nav.travel.place then return true end -- the existing portal-only place semantics
+function Nav.AllowGuideArrival(gc, gx, gy, gz, r, point)
+	if not point and Nav.travel and Nav.travel.place then return true end -- the existing portal-only place semantics
 	local C = ns.Compat
 	if C and C.GetPlayerUnitPosition and heightless(C, gc) then return true end
 	local reach, bounds, new = Nav.StaticSubmergedGoal(gc, gx, gy, gz, r)
-	if reach == nil and r > Nav.DEFAULT_RADIUS then return true end
+	if not point and reach == nil and r > Nav.DEFAULT_RADIUS then return true end
 	if reach == false or not C or (C.IsInInstance and C.IsInInstance()) or (C.IsOnTaxi and C.IsOnTaxi()) then return false end
 	if reach == nil then
-		if engineWp and target == engineWp and tC == gc and tX == gx and tY == gy and tZ == gz then
+		if not point and engineWp and target == engineWp and tC == gc and tX == gx and tY == gy and tZ == gz then
 			if not exactPoint then return true end
 			return Nav.Sample() == "arrived"
 		end
-		local _, visited = dryVisit(C, gc, gx, gy, gz, math.min(5,r))
+		local _, visited = dryVisit(C, gc, gx, gy, gz, point and r or math.min(5,r))
 		return visited == true
 	end
-	if engineWp and target == engineWp and tC == gc and tX == gx and tY == gy and tZ == gz and wetReach then
+	if not point and engineWp and target == engineWp and tC == gc and tX == gx and tY == gy and tZ == gz and wetReach then
 		return Nav.Sample() == "arrived-underwater"
 	end
 	local _, visited = submergedVisit(C, gc, gx, gy, gz, reach, bounds, new)
@@ -831,6 +836,18 @@ end
 -- (Travel.Aim for a route's walk), nil when a walk guides. Enemy ground refuses no bearing (0.4.2.1, as before 0.4.2).
 local function groundAim(C,pc,px,py,d,angle,dn,dw,measured)
 	return "travel",d,angle,dn,dw,measured,Nav.danger.NearEnemyGround(pc,px,py,C.GetPlayerFaction())
+end
+
+-- Only change what the arrow shows, after the follower has updated the line,
+-- trail and leg progress. Keep required approaches, even on an outdoor map.
+local function directArrow(C, leg)
+	if hold or not C.IsIndoors or C.IsIndoors() ~= false then return false end
+	if leg then
+		local whole = leg.parent and leg.parent.leg or leg
+		if leg.stop or leg.choke or whole.crossing or whole.waypoint or whole.deckReach
+			or whole.corpseGround or whole.interiorMouth then return false end
+	end
+	return not Nav.walk.RequiresPathAim()
 end
 
 -- Verified per-continent reuse of an outdoor UnitPosition reading already taken in the same tick.
@@ -915,6 +932,15 @@ local function sample(ux, uy, uc, pf)
 			return "instruction"
 		elseif mode == "walk" then
 			if ac ~= pc then return "far" end
+			if left and ns.Get("nav.arrowEndGoal") then
+				local leg = T.CurrentLeg()
+				local to = leg and leg.to
+				-- At a boarding point's map pin we can still be on the wrong deck.
+				if to and to.c == pc and (not to.z or (to.wx-px)^2 + (to.wy-py)^2 > 20^2)
+					and directArrow(C, leg) then
+					ax, ay, left = to.wx, to.wy, nil
+				end
+			end
 			local dist, angle, dn, dw = toward(C, px, py, ax, ay, pf)
 			return groundAim(C,pc,px,py,left or dist,angle,dn,dw,left ~= nil)
 		end
@@ -974,9 +1000,9 @@ local function sample(ux, uy, uc, pf)
 			pcall(ns.Fire, "NAV_VIA_REACHED", target)
 		end
 	elseif exact then
-		local reach = math.min(r,5)
+		local reach = target.floorPoint and r or math.min(r,5)
 		arrived = false
-		if dist <= 20 or pointAnnounced then
+		if dist <= max(20, reach) or pointAnnounced then
 			local d2, visit, contradicted
 			d2, visit, liveZ, contradicted = dryVisit(C, pc, tX, tY, tZ, reach)
 			if contradicted then return "unmapped" end
@@ -1048,6 +1074,10 @@ local function sample(ux, uy, uc, pf)
 				end
 			end
 			if wet and (not left or (wx-tX)^2 + (wy-tY)^2 <= 20^2) then return "unmapped" end
+			if ns.Get("nav.arrowEndGoal") and not wet and not floorHint and not tDock
+				and not (exact and dist <= 20) and directArrow(C, leg) then
+				return groundAim(C,pc,px,py,dist,angle,dn,dw)
+			end
 			local _, a2, dn2, dw2 = toward(C, px, py, wx, wy, pf)
 			if area and area > 0 then return groundAim(C,pc,px,py,dist,a2,dn2,dw2) end
 			return groundAim(C,pc,px,py,left,a2,dn2,dw2,true)
@@ -1269,7 +1299,7 @@ ns.On("GUIDE_CHANGED", stepMoved)
 
 ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "nav" or (type(path) == "string" and path:sub(1, 4) == "nav.") then
-		notify("OnSettings")
+		notify("OnSettings", path)
 	elseif path == "ui.shown" or path == "ui" then
 		Nav.Refresh() -- the travel button (and the arrow, Nav.HiddenWithGuide) go and come back with the guide
 	end
