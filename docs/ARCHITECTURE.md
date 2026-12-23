@@ -1375,7 +1375,8 @@ Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {.
 
 ### Polestar.API — calls other addons build on
 
-`Core/API.lua` holds `Polestar.API.version` (1) and `API.ReplaceSteps`.
+`Core/API.lua` holds `Polestar.API.version` (1), `API.ReplaceSteps`,
+`API.GetProgressSnapshot`, `API.IsItemNeeded` and `API.PaintBagButton`.
 [docs/API.md](API.md) lists every call another addon may rely on, with its
 arguments, returns and messages, and the version rule; most of them live in
 their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
@@ -1383,6 +1384,21 @@ their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
 forge-addontest's `api.rs` pins that page (it loads Core and Lookup only, so
 none of the calls may need the guide window): a change that breaks one of
 them raises the version and says so on that page and in the changelog.
+
+`API.GetProgressSnapshot()` reads the active tab without opening a window.
+At the end of an evaluation, `Core/Engine.lua` records which guide, steps,
+character and account settled. The first reader builds a small table of
+scalar fields from the live step, the viewed step if different, and up to
+three following steps. Each reader gets a separate deep copy. The snapshot
+has its own `schemaVersion` (1). No reader means no snapshot allocation.
+
+The read uses the engine's goal and step rules with temporary working
+tables. `Compat.Untracked` keeps those reads out of the engine's event and
+bag watches. A cold index, a check that would change navigation or start a
+timer, or a work limit can cut the preview short. The API reports that
+explicitly and keeps the steps already confirmed. During dispatch or while
+an evaluation is pending it returns `not_ready`. The limits and return
+fields are in [the snapshot contract](API.md#read-the-active-guides-progress).
 
 ### Compat — the client's game data goes through here
 
@@ -1619,6 +1635,7 @@ Polestar.Hooks.UnitLines(owner, fn(tooltip, unit))               -- GameTooltip
 Polestar.Hooks.ObjectLines(owner, fn(tooltip, objectID, name))   -- GameTooltip; either may be nil
 Polestar.Hooks.QuestRows(owner, fn(tooltip, kind, id, name, row, rowType, data) -> true)  -- the client's own quest rows on a unit or object tooltip, each before it is drawn; true leaves it out
 Polestar.Hooks.PinLines(owner, fn(tooltip, layer, pin))          -- a map pin's tooltip (world map, minimap), after the pin's own lines; layer the Pins.SetLayer name (stable fields below)
+Polestar.Hooks.TrainerLines(owner, fn(tooltip, link, itemID))   -- GameTooltip on a trainer's recipe: the item it makes (GetTrainerServiceItemLink); none for a rank
 Polestar.Hooks.ItemClick(owner, fn(link, itemID))                -- modified clicks on chat links, bag and loot items
 Polestar.Hooks.AddLine(tooltip, left, right?, r, g, b, rr, rg, rb)
 
@@ -4726,7 +4743,7 @@ Polestar.Nav.Trip() -> { target, name, label, ends, inside } | nil   -- the trip
 Polestar.Nav.EndTrip(arrived) -> ok                    -- back to the guide: the trip's target lets go
 Polestar.Nav.BackToGuide() -> ok                       -- any point picked by hand lets go (a trip as EndTrip); false on the guide's own
 Polestar.Nav.MoveTarget(target, map, x, y) -> ok       -- a point of your own that moves (a party member): the same target, its arrival kept (one chime)
-Polestar.Nav.Hold(map, x, y, label, f, z) -> target | nil  -- the arrow held there over every other target until Unhold (the death helper); z: the floor's height there, optional
+Polestar.Nav.Hold(map, x, y, label, f, z, reachedRadius) -> target | nil  -- hold the arrow over every other target until Unhold. Optional floor z. For a point already in reach, reachedRadius (yards) suspends routing until replaced.
 Polestar.Nav.Unhold()
 Polestar.Nav.IsHeld() -> bool
 Polestar.Nav.GetTarget() -> waypoint | nil
@@ -4851,7 +4868,15 @@ while the step is still the one it was picked on, as an override always is).
 While held, `Nav.HiddenWithGuide()` is false. The corpse is held with the
 height of the floor the character died on (`Walk.Floor` at `PLAYER_DEAD`,
 kept as `QoL.State().diedAt` while it is within 10 yd of the corpse), so the
-walk back ends on it: a corpse in a cave, not the ground above it.
+walk back ends on it: a corpse in a cave, not the ground above it. Within
+about 40 yards of an outdoor corpse, the arrow rests as arrived and chat
+says "You can resurrect here" once per death (#3013). The helper measures
+straight-line distance including height when the corpse's floor is known.
+It waits for a ghost floor then, or for every candidate floor to be close
+enough. Without a recorded corpse floor it uses map distance. The hold
+skips route planning until the ghost moves beyond 45 yards or the vertical
+gap exceeds 40 yards. An instance entrance, Spirit Healer or ghost-only
+NPC keeps its ordinary target.
 
 #### Materials: gathered or bought (`Core/Materials.lua`)
 
@@ -5035,10 +5060,26 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   `C_Map.GetUserWaypoint()` a frame after `USER_WAYPOINT_UPDATED`, once
   for all changes that frame. The event has no source. The bridges finish
   recording their own writes first, including pins set through Waypoint UI.
+  The first native read accounts for rounding. Subsequent reads compare
+  the native coordinates exactly so even a nearby replacement stays put.
+  If the client temporarily blocks a read, Journey keeps the original
+  selection and retries on landing, world entry, a new area or combat end.
+  These events do no waypoint work when there is no read waiting.
   Journey ignores those pins and follows a new external one through
   `API.Navigate("Blizzard", ...)`. The game's pin stays clickable, with no
   second target pin or write back through either bridge. Clearing the pin
   releases only that override, even under a corpse run. A later pick stays.
+  During `STEP_CHANGED` and `GUIDE_CHANGED`, `Engine.AutomaticStepChange()`
+  distinguishes player choices from automatic progress, showing the guide
+  again and in-place updates (saved tabs rebuilt when the quest log loads,
+  `ReloadTab` and `API.ReplaceSteps`). Automatic changes leave the pin
+  selected, including across a flight. A guide goal or step click, a successful
+  waypoint key press or **Back to the guide** returns it to the guide.
+  Map and window clicks use `Nav.PointAtGoal` for direct guide points.
+  Other addons can still use `Nav.SetTarget` without clearing a native pin.
+  Journey clears the native pin only if it still owns the followed target
+  and the map and original coordinates match exactly. A guide choice also
+  takes precedence over a pending read from earlier in the same frame.
   A client without the event or getter skips native following. The minimap
   only pings, so with `nav.mapPlan` also on, Ctrl-click there uses the same
   temporary trip as Shift-click. Ctrl-click its minimap pin to let it go.
@@ -10448,6 +10489,17 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   within 150 yd. None while the player stands within 150 yd of such a hub.
   Its step's `purpose = false`: its goal has no "For …" line read off the
   steps after it (`Own.travelPurpose`; #5347), which it does not lead to.
+- **Wish list pick-ups** (`free.wishlist`, off by default). Only the
+  on-demand Free mode folder reads the player's Forever Leveling BiS wish
+  lists. `Wish.lua` uses the public API (v6 or later) to read item IDs from
+  `GetWishLists` or the open list via `GetWishList`. For unowned items it
+  uses the Codex's quest sources, asking `GetSources` at runtime only if
+  the Codex has none. No external data is bundled or saved. The Codex
+  supplies the quest chain, eligibility and giver locations. Free mode
+  orders the first available pick-up with the player's quests and names
+  the items in the step note. Once accepted it becomes a normal log quest.
+  `OnWishListChanged` schedules a new plan. Reward advice and automatic
+  reward selection are independent of wish lists.
 - **Plans.** A plan reads the held quests, each one's ready state and finished
   lines, the pin, the quests left out, the rule, the level and the map; it
   runs 0.3 s after a quest-log event, a level-up or a zone change when any of

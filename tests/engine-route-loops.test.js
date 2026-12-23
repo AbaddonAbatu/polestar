@@ -68,6 +68,30 @@ test('the arrow and map pin follow lap rollover, Undo and Continue route', () =>
 	}
 });
 
+test('a named loop rechecks party size when the group disbands during a lap', () => {
+	for (const mode of ['reset', 'keep']) {
+		const grouped = route(mode);
+		grouped.guide.steps[0].when = [{ k: 'party', n: 3 }];
+		run(`
+			local size = 3
+			function IsInGroup() return size > 0 end
+			function IsInRaid() return false end
+			function GetNumGroupMembers() return size end
+			open(${literal(grouped)})
+			assert(E.GetLiveStep() == 1)
+			assert(E.ToggleGoal(1, 1))
+			assert(E.ToggleGoal(2, 1))
+			assert(E.GetLiveStep() == 1 and E.IsReplayingStep(1))
+			size = 0
+			stub.fire("GROUP_LEFT")
+			stub.advance(0.5)
+			assert(E.GetLiveStep() == 2 and E.IsReplayingStep(2))
+			local g, arrow = E.GetGuide().steps[2].goals[1], assert(N.GetTarget())
+			assert(arrow.map == g.map and arrow.x == g.x and arrow.y == g.y)
+		`);
+	}
+});
+
 test('a skip in another tab offers Undo for that guide and leaves the first guide alone', () => {
 	const other = route('keep');
 	other.guide.id += '-other';

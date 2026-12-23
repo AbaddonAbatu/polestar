@@ -1188,6 +1188,13 @@ L["%s, %s or %d more"] = "%s, %s 외 %d개"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "선택 사항, 미제출"
+L["Optional, still open: %s"] = "선택 사항, 미완료: %s"
+L["Optional, still open"] = "선택 사항, 미완료"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "보상을 선택해 제출을 마치십시오."
@@ -1284,6 +1291,11 @@ L["Reset everything: clear every tick and skip for the current guide, also those
 -- L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = ""
 -- L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = ""
 L["Free mode: Your quests"] = "자유 모드: 내 퀘스트"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "사용법: /polestar toggle <설정> 또는 /polestar set <설정> [on/off]. /polestar report에 표시된 켜기/끄기 설정 키를 사용하세요. 전투 중에는 변경할 수 없습니다."
+L["No setting '%s'."] = "'%s' 설정이 없습니다."
+L["%s is not a switch: set it in the settings window."] = "%s 설정은 켜거나 끌 수 없습니다. 설정 창에서 변경하세요."
+L["<setting> Switch a setting on or off by key outside combat."] = "<설정> 전투 중이 아닐 때 키로 설정을 켜거나 끕니다."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<설정> [on/off] 설정 상태를 확인하거나 전투 중이 아닐 때 변경합니다."
 
 -- Theme/Theme.lua
 L["Dusk"] = "황혼"
@@ -1886,6 +1898,8 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "자유 모드에서 위시리스트 퀘스트 안내"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "자유 모드에서 Forever Leveling BiS 위시리스트의 아이템을 보상으로 주는 퀘스트를 선행 퀘스트부터 안내합니다. 1.16.1 이상이 필요합니다. 보상 선택에는 영향을 주지 않습니다."
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "던전 및 이동"
@@ -2085,6 +2099,8 @@ L["%s (your corpse is inside)"] = "%s (시체가 안에 있음)"
 L["the dungeon"] = "던전"
 L["Your corpse is inside %s: run back in through its entrance."] = "시체가 %s 안에 있습니다: 입구를 통해 다시 달려 들어가십시오."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "여기서 부활할 수 있습니다"
+L["You can resurrect here."] = "여기서 부활할 수 있습니다."
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "%s의 소환을 수락했습니다: %s."
@@ -2257,6 +2273,8 @@ L["Name the one that's close"] = "가까운 대상 이름 표시"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "초상화를 쓸 때, 대상으로 지정할 만큼 가까운 대상의 이름이 세로 배열에서는 얼굴 옆, 가로 배열에서는 얼굴 아래(목록이 버튼 위로 올라가면 위)에 표시됩니다."
 L["Equip a spare bag first"] = "여분 가방 먼저 착용"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "가방이 거의 가득 찼는데 가방 칸이 비어 있고 가방 안에 가방이 있으면, 가방 버튼과 가이드 창이 잡동사니보다 먼저 그 가방을 착용하도록 제안합니다. 누르기 전에는 아무 일도 일어나지 않습니다."
+L["Alert in the guide window"] = "가이드 창에 알림 표시"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "가방이 거의 가득 찼고 현재 단계에서 아이템을 수집해야 할 때 가이드 창에 알림을 표시합니다. 알림을 꺼도 가방 버튼은 계속 사용할 수 있습니다."
 L["Step errands"] = "단계 심부름"
 L["Level pace"] = "레벨 속도"
 L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = "임무 줄, NPC 제목 또는 '여기 있는 동안' 줄을 클릭하면 전투 중이 아닐 때 해당 몹이나 NPC도 대상으로 지정합니다. 대상 버튼의 징표 설정을 사용합니다. 현재 대상을 바꾸며, 찾지 못하면 대상을 해제합니다."
@@ -2282,6 +2300,8 @@ L["Disenchanting on item tooltips"] = "아이템 툴팁에 마력 추출 표시"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Warn when supplies run low"] = "보급품이 부족하면 알림"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "상인에게서 멀리 있을 때 보급품이 목표 수량의 25% 이하로 줄면 대화창에 한 번 알립니다. 25%를 넘게 채우면 다시 알림을 받을 수 있습니다."
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "얼라이언스 전용"
@@ -2570,6 +2590,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "검
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "지도 %d"
@@ -2675,6 +2696,7 @@ L["Paired guides"] = "연계 가이드"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "위치"
@@ -3724,7 +3746,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "비취색"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar가 지도와 미니맵에 그리는 것. 퀘스트, 희귀, 이동 아이콘은 처음에 꺼져 있습니다."
 L["Guide pins on the world map"] = "지도에 가이드 핀"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 L["Guide pin on the minimap"] = "미니맵에 가이드 핀"
 L["The arrow's target, the areas it spawns in, and the route line."] = "화살표의 목표, 그 등장 지역, 경로선."
 L["Trail dots along the travel route"] = "이동 경로를 따라 점 표시"
@@ -4020,6 +4041,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "화살표의 목표, 이동 경로의 경유지, 단계의 다른 목표와 해당 몬스터 및 사물이 나타나는 지역입니다."
+L["Route line on the world map"] = "세계 지도에 경로선 표시"
+L["World map pin layer"] = "세계 지도 핀 표시 순서"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "핀이 겹칠 때 퀘스트 표시를 먼저 가리키거나 클릭하려면 Polestar 핀을 퀘스트 표시 아래에 두세요."
+L["Above quest markers"] = "퀘스트 표시 위"
+L["Below quest markers"] = "퀘스트 표시 아래"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "공격대 경보"
@@ -4851,6 +4878,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "사용법: /polestar restock [drink|food|ammo|<아이템>] <수량>"
 L["Restock: %s forgotten"] = "보충: %s 잊음"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "상인에게서 보충할 수량: 음료, 음식, 탄약 또는 아이템"
+L["%s low: %d of %d. Restock at a merchant."] = "%s 부족: 현재 %d개, 목표 %d개. 상인에게서 보충하세요."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "경로가 제출 지점을 지나쳤습니다"
@@ -5208,6 +5236,9 @@ L["Empty the cursor first, then press Upgrade again."] = "먼저 커서를 비�
 L["Upgraded %d action button to the highest rank."] = "행동 단축 버튼 %d개를 최고 레벨로 바꿨습니다."
 L["Upgraded %d action buttons to the highest rank."] = "행동 단축 버튼 %d개를 최고 레벨로 바꿨습니다."
 L["Upgrading your action buttons after combat."] = "전투가 끝나면 행동 단축 버튼을 업그레이드합니다."
+L["Try /polestar ranks again after combat."] = "전투가 끝나면 /polestar ranks 명령어를 다시 사용하세요."
+L["No action-bar spells eligible for a rank upgrade."] = "단축바에 더 높은 레벨로 바꿀 수 있는 주문이 없습니다."
+L["Check action bars for older spell ranks"] = "단축바에서 낮은 레벨 주문 찾기"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "배울 새 주문 1개"
@@ -5407,6 +5438,8 @@ L["Quest colours"] = "퀘스트 색상"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "퀘스트 목록 순서대로 퀘스트에 주어지는 색상, 곧 해골의 색입니다. 첫 번째 퀘스트는 해골 본래의 색을 유지합니다."
 L["Mob colours"] = "몹 색상"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "한 퀘스트의 몹을 구분하는 고리의 색상입니다. 몹이 하나인 퀘스트에는 고리가 없습니다."
+L["Hide number near the target"] = "목표 근처에서 번호 숨기기"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "같은 지도와 같은 층에서 핀이 화살표가 가리키는 목표와 가까우면 단계 번호를 숨깁니다. 핀과 툴팁은 그대로 표시됩니다."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "테마"
@@ -6048,6 +6081,7 @@ L["Level text"] = "레벨 글자"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "표시 옆 가이드 레벨의 크기. 외곽선: 톱니바퀴."
 L["Every tracker smaller, the flight timer without its bar."] = "모든 추적기를 작게, 비행 타이머는 막대 없이."
 L["Every tracker bigger, its text with it."] = "모든 추적기를 글자와 함께 크게."
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "가이드 창이 숨겨지면 모든 추적기와 경험치 바의 레벨 표시도 숨깁니다. 전투 중이나 인스턴스 안, 비행 중에도 적용됩니다."
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "남은 시간(추정치일 때는 %s 표시), 비행 진행 정도, 또는 둘 다."
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "퀘스트를 가진 던전이나 공격대 안에서: 남은 목표와 획득할 아이템을 보여 줍니다. 가이드 창이 표시되어 있으면 그 안에 붙습니다."
 L["Only the objectives still open."] = "아직 완료하지 않은 임무만."
@@ -6610,6 +6644,9 @@ L["Order: best rewards first"] = "순서: 좋은 보상 먼저"
 L["in your party too"] = "파티원도 진행 중"
 L["waits for a group"] = "파티 필요"
 -- L["In your bank"] = ""
+L["For your wish list: %s, from %s"] = "위시리스트: %s (퀘스트: %s)"
+L["Pick up"] = "수락"
+L["Pick up: %s"] = "수락: %s"
 
 -- Page.lua
 L["Hand in finished quests"] = "완료한 퀘스트 제출"
@@ -6663,6 +6700,8 @@ L["Tip padding"] = "팁 안쪽 여백"
 L["Out of compact mode: the room round the tip's text."] = "간략 모드가 아닐 때: 팁 글자 주변 여백."
 L["XP row height"] = "경험치 줄 높이"
 L["Out of compact mode: the XP row's height."] = "간략 모드가 아닐 때: 경험치 줄 높이."
+L["Current step"] = "현재 단계"
+L["In %d steps"] = "%d단계 후"
 
 -- Hero.lua
 L["Activate Free mode"] = "자유 모드 활성화"
@@ -7096,6 +7135,8 @@ L["Same zone only"] = "같은 지역만"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "선택한 파티 퀘스트 추천 포함"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "화살표가 ‘이곳에 온 김에’에서 선택한 파티 퀘스트를 가리키면 근처에 갔을 때 파티 찾기 창이 열리고 ‘파티 찾기’에 해당 퀘스트가 포함됩니다. 창을 열 때는 아무것도 전송하지 않습니다.\n\n추천 항목의 파티 버튼은 항상 해당 퀘스트만 검색합니다.\n\n기본값: 켜짐."
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex가 설치되지 않았습니다: 마을과 이동 거점만 표시합니다."
@@ -7126,13 +7167,17 @@ L["Within reach (%d)"] = "가까운 업그레이드 (%d)"
 L["Show full route (%d)"] = "전체 경로 보기 (%d)"
 L["Upgrades within reach (%d)"] = "가까운 업그레이드 (%d)"
 L["Upgrades on your route (%d)"] = "경로상의 업그레이드 (%d)"
+L["No upgrades you can wear now in this part of your route."] = "이 경로 구간에는 지금 착용할 수 있는 업그레이드가 없습니다."
+L["Show all required levels"] = "모든 요구 레벨 표시"
+L["Only upgrades I can wear now"] = "지금 착용 가능한 장비만"
+L["Within reach"] = "가까운 업그레이드"
+L["Show full route"] = "전체 경로 보기"
 
 -- Session.lua
 L["Every objective is done: search stopped."] = "모든 임무를 마쳤습니다. 검색을 중지합니다."
 L["Objective done: %s. Still searching for %d quest(s)."] = "임무 완료: %s. 퀘스트 %d개를 계속 검색합니다."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."
 L["it has a password: the finder can't join it"] = "비밀번호가 있어 파티 찾기가 참여할 수 없습니다"
 L["a password was set on it"] = "비밀번호가 설정되었습니다"
 L["you are banned from it: the finder can't search there"] = "채널에서 차단되어 파티 찾기가 검색할 수 없습니다"
@@ -7291,6 +7336,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던�
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "단축키 및 게임패드"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Polestar의 키보드 단축키, 행동 단축키 및 게임패드 조작 설정입니다."
+L["Questie tracker click"] = "Questie 추적기 클릭"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Questie 추적기에서 퀘스트나 임무를 클릭하면 가이드에서 해당 퀘스트의 다음 단계로 이동합니다. 다음 단계가 없으면 자유 모드에서 퀘스트를 맨 위에 고정합니다. Questie의 기존 클릭 기능도 그대로 작동합니다."
+L["Left-click"] = "왼쪽 클릭"
+L["Ctrl+Left-click"] = "Ctrl+왼쪽 클릭"
+L["Alt+Left-click"] = "Alt+왼쪽 클릭"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""
@@ -7299,6 +7349,10 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "위시리스트: %s"
+L["Wish list"] = "위시리스트"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "%s(으)로 돌아가기"
@@ -8087,4 +8141,6 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "신성 (치유 전담)"
 -- L["Restoration (healer)"] = "복원/회복 (치유 전담)"
 -- L["Feral"] = "야성"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 -- L["Also in 0.5.0"] = "0.5.0의 다른 변경점"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."

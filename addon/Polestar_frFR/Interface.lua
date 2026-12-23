@@ -1194,6 +1194,13 @@ L["Back into"] = "Retourner dans"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "Facultatif, quête non rendue"
+L["Optional, still open: %s"] = "Facultatif, à terminer : %s"
+L["Optional, still open"] = "Facultatif, à terminer"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Choisissez une récompense pour rendre la quête."
@@ -1290,6 +1297,11 @@ L["Show Polestar's memory before and after a full garbage collection"] = "Affich
 -- L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = ""
 -- L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = ""
 L["Free mode: Your quests"] = "Mode libre : Vos quêtes"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "Utilisation : /polestar toggle <option> ou /polestar set <option> [on/off]. Utilise la clé d’un interrupteur indiquée par /polestar report. Modification hors combat uniquement."
+L["No setting '%s'."] = "L’option « %s » n’existe pas."
+L["%s is not a switch: set it in the settings window."] = "« %s » n’est pas un interrupteur. Modifie cette option dans les paramètres."
+L["<setting> Switch a setting on or off by key outside combat."] = "<option> Active ou désactive une option avec sa clé hors combat."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<option> [on/off] Affiche l’état d’un interrupteur ou modifie-le hors combat."
 
 -- Theme/Theme.lua
 L["Dusk"] = "Crépuscule"
@@ -1892,6 +1904,8 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+-- L["Wish list quests in Free mode"] = ""
+-- L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = ""
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "Donjons et voyages"
@@ -2091,6 +2105,8 @@ L["%s (your corpse is inside)"] = "%s (votre cadavre est à l'intérieur)"
 L["the dungeon"] = "le donjon"
 L["Your corpse is inside %s: run back in through its entrance."] = "Votre cadavre est à l'intérieur (%s) : rentrez en courant par l'entrée."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "Vous pouvez ressusciter ici"
+L["You can resurrect here."] = "Vous pouvez ressusciter ici."
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "Invocation de %s vers %s acceptée."
@@ -2263,6 +2279,8 @@ L["Name the one that's close"] = "Nommer celle qui est proche"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "Avec les portraits, le nom de celle qui est assez proche pour être ciblée s'affiche à côté de son visage en colonne, en dessous en rangée (au-dessus quand la liste monte par-dessus les boutons)."
 L["Equip a spare bag first"] = "Équiper d'abord un sac de rechange"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "Quand vos sacs sont presque pleins et qu'ils contiennent un sac alors qu'un emplacement de sac est vide, le bouton de sac et la fenêtre du guide proposent de l'équiper avant toute camelote. Rien ne se passe avant que vous appuyiez."
+L["Alert in the guide window"] = "Alerte dans la fenêtre du guide"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "Affiche une alerte dans la fenêtre du guide si vos sacs sont presque pleins et que l’étape en cours vous demande de ramasser des objets. Le bouton de sac reste actif si vous désactivez l’alerte."
 L["Step errands"] = "Courses de l'étape"
 L["Level pace"] = "Rythme de niveau"
 -- L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = ""
@@ -2288,6 +2306,8 @@ L["Disenchanting on item tooltips"] = "Désenchantement dans les infobulles d'ob
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Warn when supplies run low"] = "Alerter quand les réserves sont basses"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Loin des marchands, une alerte apparaît une seule fois dans la discussion quand il reste 25% ou moins de la quantité prévue. Dépassez à nouveau 25% pour recevoir une autre alerte."
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "Alliance uniquement"
@@ -2576,6 +2596,7 @@ L["Not open on Forever yet: the attunement is ready for when it opens."] = "Pas 
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Carte %d"
@@ -2681,6 +2702,7 @@ L["Expected from our route model: start around %s, finish around %s."] = "Prévu
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Lieu"
@@ -3730,7 +3752,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Jade"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Ce que Polestar affiche sur la carte du monde et la minicarte. Les icônes de quêtes, de rares et de voyage sont désactivées par défaut."
 L["Guide pins on the world map"] = "Repères du guide sur la carte du monde"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l'étape, les zones où apparaissent leurs monstres et objets, et les lignes d'itinéraire."
 L["Guide pin on the minimap"] = "Repère du guide sur la minicarte"
 L["The arrow's target, the areas it spawns in, and the route line."] = "La cible de la flèche, les zones où elle apparaît, et la ligne d'itinéraire."
 L["Trail dots along the travel route"] = "Points de piste le long du trajet"
@@ -4026,6 +4047,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l’étape et les zones où apparaissent les monstres et objets concernés."
+L["Route line on the world map"] = "Tracé de l’itinéraire sur la carte du monde"
+L["World map pin layer"] = "Ordre des repères sur la carte"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "Placez les repères de Polestar sous ceux des quêtes pour donner la priorité à ces derniers au survol et au clic en cas de superposition."
+L["Above quest markers"] = "Au-dessus des repères de quête"
+L["Below quest markers"] = "Sous les repères de quête"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "Avertissement de raid"
@@ -4857,6 +4884,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "Utilisation : /polestar restock [drink|food|ammo|<objet>] <quantité>"
 L["Restock: %s forgotten"] = "Rachat : %s oublié"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "Quantités à racheter chez les marchands : boisson, nourriture, munitions ou un objet"
+L["%s low: %d of %d. Restock at a merchant."] = "Réserve faible (%s) : %d sur %d. Faites le plein chez un marchand."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "L'itinéraire a dépassé son rendu"
@@ -5214,6 +5242,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Videz d'abord le curse
 L["Upgraded %d action button to the highest rank."] = "%d bouton d'action passé au rang le plus élevé."
 L["Upgraded %d action buttons to the highest rank."] = "%d boutons d'action passés au rang le plus élevé."
 L["Upgrading your action buttons after combat."] = "Vos boutons d'action seront améliorés après le combat."
+L["Try /polestar ranks again after combat."] = "Réessayez /polestar ranks après le combat."
+L["No action-bar spells eligible for a rank upgrade."] = "Aucun sort de vos barres d’action ne peut passer à un rang supérieur."
+L["Check action bars for older spell ranks"] = "Rechercher les anciens rangs de sorts dans les barres d’action"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "1 nouveau sort à apprendre"
@@ -5413,6 +5444,8 @@ L["Quest colours"] = "Couleurs des quêtes"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "Les couleurs données aux quêtes, dans l'ordre du journal des quêtes : la couleur du crâne. La première quête garde les couleurs d'origine du crâne."
 L["Mob colours"] = "Couleurs des monstres"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "Les couleurs des anneaux qui distinguent les monstres d'une quête. Une quête à un seul monstre n'a pas d'anneau."
+L["Hide number near the target"] = "Masquer le numéro près de la cible"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "Masque le numéro d’étape si le repère est proche de la cible de la flèche, sur la même carte et au même étage. Le repère et son infobulle restent visibles."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Thème"
@@ -6054,6 +6087,7 @@ L["Level text"] = "Texte du niveau"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "La taille du niveau du guide à côté de la marque ; son contour : dans l'engrenage."
 L["Every tracker smaller, the flight timer without its bar."] = "Tous les suivis plus petits, le minuteur de vol sans sa barre."
 L["Every tracker bigger, its text with it."] = "Tous les suivis plus grands, texte compris."
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "Masque tous les suivis et la marque de niveau sur la barre d’expérience quand la fenêtre du guide se masque, y compris en combat, en instance et en vol."
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "Le temps restant (avec %s tant que c'est une estimation), l'avancement du vol, ou les deux."
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "Dans un donjon ou un raid dont vous avez les quêtes : ce qu'il reste à faire et ce qu'il faut ramasser. S'ancre à la fenêtre du guide lorsqu'elle est affichée."
 -- L["Only the objectives still open."] = ""
@@ -6616,6 +6650,9 @@ L["Leaves you with no guide open: pick one under Guides."] = "Ne laisse aucun gu
 -- L["in your party too"] = ""
 -- L["waits for a group"] = ""
 -- L["In your bank"] = ""
+-- L["For your wish list: %s, from %s"] = ""
+-- L["Pick up"] = ""
+-- L["Pick up: %s"] = ""
 
 -- Page.lua
 L["Hand in finished quests"] = "Rendre les quêtes terminées"
@@ -6669,6 +6706,8 @@ L["Your own quests, planned for you."] = "Vos propres quêtes, planifiées pour 
 -- L["Out of compact mode: the room round the tip's text."] = ""
 -- L["XP row height"] = ""
 -- L["Out of compact mode: the XP row's height."] = ""
+L["Current step"] = "Étape actuelle"
+L["In %d steps"] = "Dans %d étapes"
 
 -- Hero.lua
 L["Activate Free mode"] = "Activer le mode libre"
@@ -7102,6 +7141,8 @@ L["Same zone only"] = "Même zone uniquement"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "Inclure les suggestions de groupe sélectionnées"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "Quand la flèche pointe vers une quête de groupe sélectionnée dans « Tant que vous êtes là », la recherche de groupe s’ouvre à proximité. « Trouver un groupe » inclut aussi cette quête. L’ouverture du panneau n’envoie rien.\n\nLe bouton de groupe de la suggestion lance toujours la recherche pour cette quête uniquement.\n\nPar défaut : activé."
 
 -- UI/GoTo.lua
 -- L["Polestar_Codex is not installed: showing towns and travel hubs only."] = ""
@@ -7132,13 +7173,17 @@ L["Same zone only"] = "Même zone uniquement"
 -- L["Show full route (%d)"] = ""
 -- L["Upgrades within reach (%d)"] = ""
 -- L["Upgrades on your route (%d)"] = ""
+L["No upgrades you can wear now in this part of your route."] = "Aucune amélioration sur cette partie de l’itinéraire ne peut être équipée à votre niveau."
+L["Show all required levels"] = "Afficher tous les niveaux"
+L["Only upgrades I can wear now"] = "Équipement utilisable dès maintenant"
+L["Within reach"] = "À portée"
+L["Show full route"] = "Afficher l’itinéraire complet"
 
 -- Session.lua
 -- L["Every objective is done: search stopped."] = ""
 -- L["Objective done: %s. Still searching for %d quest(s)."] = ""
 
 -- Channels.lua
--- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = ""
 -- L["it has a password: the finder can't join it"] = ""
 -- L["a password was set on it"] = ""
 -- L["you are banned from it: the finder can't search there"] = ""
@@ -7297,6 +7342,11 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Quêtes dynamiques, Donjons e
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Raccourcis et manette"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Raccourcis clavier, touches d'action et commandes à la manette pour Polestar."
+L["Questie tracker click"] = "Clic dans le suivi de Questie"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "Cliquez sur une quête ou un objectif dans le suivi de Questie pour aller à la prochaine étape de cette quête dans votre guide. Si le guide n’en a pas, le mode libre épingle la quête en tête de liste. Le clic de Questie fonctionne toujours."
+L["Left-click"] = "Clic gauche"
+L["Ctrl+Left-click"] = "Ctrl+clic gauche"
+L["Alt+Left-click"] = "Alt+clic gauche"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""
@@ -7305,6 +7355,10 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+-- L["For your wish list: %s"] = ""
+-- L["Wish list"] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Retour à %s"
@@ -8182,4 +8236,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "Sacré (soigneur)"
 -- L["Restoration (healer)"] = "Restauration (soigneur)"
 -- L["Feral"] = "Combat farouche"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l'étape, les zones où apparaissent leurs monstres et objets, et les lignes d'itinéraire."
 -- L["Also in 0.5.0"] = "Aussi dans 0.5.0"

@@ -78,7 +78,18 @@ fn a_guide_with_a_way_goal_or_predicate_is_written_in_format_13_read_by_polestar
 fn a_labeled_loop_and_a_way_can_share_a_format_14_guide() {
 	let r = compile(&with_choice(&["step Ridge", "  label ridge", "  goto 33.6,28", "step Camp", "  when way meat", "  goto 30.4,29.7", "  loop ridge keep"]));
 	assert!(r.errors.is_empty(), "{}", r.text);
-	assert_eq!((format_for(&r.guides), ROUTE_LOOP_FORMAT, needs(ROUTE_LOOP_FORMAT)), (14, 14, None));
+	assert_eq!((format_for(&r.guides), ROUTE_LOOP_FORMAT, needs(ROUTE_LOOP_FORMAT)), (14, 14, Some("0.5.2")));
 	assert_eq!(r.steps()[2]["loop"], json!({ "to": "ridge", "mode": "keep" }));
 	assert_eq!(r.steps()[2]["when"], json!([{ "k": "way", "way": "meat" }]));
+}
+
+#[test]
+fn a_party_condition_and_a_loop_share_the_same_minimum_version() {
+	let r = compile(&guide_text(&["step Ridge", "  label ridge", "  goto 33.6,28", "step Camp", "  when party 3", "  goto 30.4,29.7", "  loop ridge reset"]));
+	assert!(r.errors.is_empty(), "{}", r.text);
+	assert_eq!(r.steps()[1]["when"], json!([{ "k": "party", "n": 3 }]));
+	assert_eq!(r.steps()[1]["loop"], json!({ "to": "ridge", "mode": "reset" }));
+	let manifest = parse_json(r#"{"id":"t","title":"Ridge","author":"Test","version":"1","license":"MIT"}"#).unwrap();
+	let toc = forge_guide::emit::emit_toc(&manifest, "16001", format_for(&r.guides));
+	assert!(toc.contains("## X-Polestar-Format: 14\n## X-Polestar-Needs: 0.5.2\n"), "{toc}");
 }

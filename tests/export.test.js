@@ -12,7 +12,7 @@ const { compile, fixtureData, DATA_DIR } = require('./helpers/dsl');
 const { polestar } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
 const { luaToJson } = require('../tools/lib/lua');
-const { emitGuides, guideData } = require('../tools/lib/dsl/emit');
+const { emitGuides, emitToc, guideData } = require('../tools/lib/dsl/emit');
 const { importString, encodeImport, decodeImport, LIMITS, PREFIX } = require('../tools/lib/pack/importstring');
 
 const GUIDE = (id, extra = '') => `guide ${id}
@@ -118,6 +118,14 @@ step Camp
 	const withWays = build(source.replace('step Camp', 'step Choose a route\n  way ridge "Ridge" either\n  way camp "Camp" either\n\nstep Camp\n  when way camp'));
 	assert.deepEqual(withWays.errors, [], withWays.text);
 	assert.equal(decodeImport(importString(withWays.guides[0], options).text).format, 14);
+	const grouped = build(source.replace('step Second', 'step Second\n  when party 3'));
+	assert.deepEqual(grouped.errors, []);
+	const mixed = decodeImport(importString(grouped.guides[0], options).text);
+	assert.equal(mixed.format, 14);
+	assert.deepEqual(mixed.guide.steps[1].when, [{ k: 'party', n: 3 }]);
+	assert.deepEqual(mixed.guide.steps[1].loop, out.guide.steps[1].loop);
+	const toc = emitToc({ ...options.manifest, title: 'Ridge', author: 'Test', version: '1' }, '16001', mixed.format);
+	assert.match(toc, /^## X-Polestar-Needs: 0\.5\.2$/m);
 	assert.equal(out.guide.steps[0].via, undefined);
 	assert.deepEqual(out.guide.steps[1].loop, { to: 'first', mode: 'reset' });
 	for (const [bad, why] of [

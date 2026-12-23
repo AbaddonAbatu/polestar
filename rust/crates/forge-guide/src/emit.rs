@@ -984,10 +984,7 @@ pub fn emit_toc(manifest: &V, iface: &str, format: u32) -> String {
 	lines.push("## Dependencies: Polestar".into());
 	lines.push(format!("## X-Polestar-Pack: {}", manifest.get("id").to_js_string()));
 	lines.push(format!("## X-Polestar-Format: {format}"));
-	// A release version for labeled loops is assigned by the maintainers.
-	if format != crate::format::ROUTE_LOOP_FORMAT {
-		lines.push(format!("## X-Polestar-Needs: {}", needs_str(format)));
-	}
+	lines.push(format!("## X-Polestar-Needs: {}", needs_str(format)));
 	lines.push(format!("## X-License: {}", manifest.get("license").to_js_string()));
 	let website = manifest.get("website");
 	if website.truthy() {

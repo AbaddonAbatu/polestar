@@ -340,6 +340,9 @@ local function checkWhen(list)
 		elseif k == "equipped" then
 			-- An item id (format 11).
 			if not isNum(p.item) then return false end
+		elseif k == "party" then
+			-- Nothing more, or the least size of the party, 2 to 5 (format 14).
+			if p.n ~= nil and not (isNum(p.n) and p.n >= 2 and p.n <= 5 and p.n % 1 == 0) then return false end
 		elseif k == "indoors" then
 			-- Nothing more (format 11).
 		elseif not (WHEN_PLACE[k] and isStr(p.name)) then

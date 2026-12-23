@@ -3,7 +3,7 @@
 // (docs/ARCHITECTURE.md, "Guide data"). Output is deterministic: fixed key
 // order, stable number formatting, sorted guides.
 
-const { FORMAT, ROUTE_LOOP_FORMAT, NEEDS, TOC_MARKER, TOC_TITLE_PREFIX, LEGACY_TOC_TITLE_PREFIX } = require('../pack/format');
+const { FORMAT, NEEDS, TOC_MARKER, TOC_TITLE_PREFIX, LEGACY_TOC_TITLE_PREFIX } = require('../pack/format');
 const { header } = require('../generated');
 
 const GUIDE_KEYS = ['id', 'pack', 'title', 'faction', 'races', 'classes', 'minLevel', 'maxLevel', 'factionLevels', 'category', 'kind', 'skillLines', 'folder', 'keywords', 'collects', 'reward', 'why', 'zone', 'zoneName', 'next', 'nextChoices', 'nextWhen', 'pitch', 'pros', 'cons', 'author', 'version', 'group', 'names', 'written', 'sections', 'steps'];
@@ -386,7 +386,7 @@ function emitToc(manifest, iface, format = FORMAT) {
 		'## Dependencies: Polestar',
 		`## X-Polestar-Pack: ${manifest.id}`,
 		`## X-Polestar-Format: ${format}`,
-		...(format === ROUTE_LOOP_FORMAT ? [] : [`## X-Polestar-Needs: ${NEEDS[format]}`]),
+		`## X-Polestar-Needs: ${NEEDS[format]}`,
 		`## X-License: ${manifest.license}`,
 	);
 	if (manifest.website) lines.push(`## X-Website: ${manifest.website}`);
