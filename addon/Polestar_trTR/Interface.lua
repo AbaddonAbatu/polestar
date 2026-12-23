@@ -4199,7 +4199,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Mevcut Polestar, Halo ve Hearth kurulumları sorunsuzca Celestial, Halo ve Folio görünümlerine geçer."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "Her bölgenin kendi kanalı var. Biri engelliyse Grup Bulucu başka bir kanal dener."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -6436,12 +6436,12 @@ L["Ctrl+Left-click"] = "Ctrl+Sol tık"
 L["Alt+Left-click"] = "Alt+Sol tık"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "kabul edilmedi"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "Grup Bulucu %s kanalına katılamadı. %d sohbet kanalının tümü dolu. Özel bir kanaldan ayrılıp Grup bul veya Test seçeneğini yeniden dene."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "Oyun bu karakterin %s Grup Bulucu kanalını kullanmasına izin vermediği için arama gönderilemiyor. Polestar bu kısıtlamayı kaldıramaz. Fısıltıyla yanıt vermeye devam edebilirsin."
+L["the game does not allow it"] = "oyun izin vermiyor"
 
 -- Wish.lua
 L["For your wish list: %s"] = "İstek listen için: %s"

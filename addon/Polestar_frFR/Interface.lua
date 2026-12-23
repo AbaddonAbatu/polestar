@@ -5124,7 +5124,7 @@ L["Steps fixed in dozens of zones. Found something off? Type %s."] = "Étapes co
 -- L["Steps, floors, cave mouths and flights fixed. Found something off? Type %s."] = ""
 -- L["Ground trail (beta)"] = ""
 -- L["Sparkles on the ground along the guide's walking route. Turn it on in Settings > Guiding > Ground trail, or type %s."] = ""
--- L["Find players on your quests who run Polestar and group in a click. Off until you turn it on in Settings > Group Finder."] = ""
+L["Find players on your quests who run Polestar and group in a click. Off until you turn it on in Settings > Group Finder."] = "Trouvez des joueurs qui utilisent Polestar et ont les mêmes quêtes que vous. Formez un groupe en un clic. À activer dans Réglages > Recherche de groupe."
 -- L["Getting there"] = ""
 -- L["More places reachable on foot; Hearthstone and class teleports where they save the walk; flights only where you've been."] = ""
 -- L["Free mode, steadier"] = ""
@@ -5158,7 +5158,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Les réglages Polestar, Halo et Hearth existants passent sans heurts vers Celestial, Halo et Folio."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "Chaque zone a son propre canal. Si un canal est bloqué, la recherche de groupe en essaie un autre."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -6585,7 +6585,7 @@ L["The quest you reach soonest first, its neighbours after it."] = "La quête qu
 -- UI/QuestLinks.lua
 L["Start quest guide"] = "Lancer le guide de quête"
 L["Click to show quest guide actions."] = "Cliquez pour afficher les actions du guide de quête."
--- L["Find a group for this quest"] = ""
+L["Find a group for this quest"] = "Trouver un groupe pour cette quête"
 
 -- Handins.lua
 L["Travel time to this hand-in is unknown. Its location is still shown."] = "Le temps de trajet jusqu'à cette quête à rendre est inconnu. Son emplacement reste affiché."
@@ -7118,7 +7118,7 @@ L["Invite message"] = "Message d'invitation"
 L["On: clicking Invite also whispers the message to the player.\nOff: the invitation goes without a whisper.\n\nDefault: on."] = "Activé : cliquer sur Inviter chuchote aussi le message au joueur.\nDésactivé : l'invitation est envoyée sans chuchotement.\n\nPar défaut : activé."
 L["Ask to join"] = "Demander à rejoindre"
 L["Whisper when I ask to join"] = "Chuchoter quand je demande à rejoindre"
-L["Ask to join message"] = "Message pour demander à rejoindre"
+L["Ask to join message"] = "Message de demande"
 L["On: clicking Ask whispers the message to a player already in a group, asking them to invite you.\nOff: Ask sends nothing.\n\nDefault: on."] = "Activé : cliquer sur Demander chuchote le message à un joueur déjà en groupe pour lui demander de vous inviter.\nDésactivé : Demander n'envoie rien.\n\nPar défaut : activé."
 L["Announce in"] = "Annoncer dans"
 L["The channel the line goes to."] = "Le canal où le message est envoyé."
@@ -7321,7 +7321,7 @@ L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full M
 -- GroupFinder/Comm.lua
 L["Searching is paused while on a flight path."] = "La recherche est en pause pendant un trajet aérien."
 L["That quest is not open in your quest log."] = "Cette quête n'est pas ouverte dans votre journal des quêtes."
-L["No quest to group for on your current step."] = "Aucune quête de groupe à votre étape actuelle."
+L["No quest to group for on your current step."] = "Aucune quête pour laquelle chercher un groupe à cette étape."
 
 -- GroupFinder/UI/Panel.lua
 L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = "Après votre recherche, avec un joueur dans votre zone à moins de 350 mètres ayant une quête en commun ; les deux doivent l'activer. Quand Grouper automatiquement est activé, votre position est chuchotée au joueur compatible pour vérifier qu'il est à moins de 350 mètres."
@@ -7340,12 +7340,12 @@ L["Ctrl+Left-click"] = "Ctrl+clic gauche"
 L["Alt+Left-click"] = "Alt+clic gauche"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "non acceptée"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "La recherche de groupe n’a pas pu rejoindre le canal %s car les %d canaux de discussion sont occupés. Quittez un canal personnalisé, puis cliquez à nouveau sur Trouver un groupe ou relancez le test."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "Le jeu interdit à ce personnage d’utiliser le canal %s de recherche de groupe. Impossible de lancer une recherche. Polestar ne peut pas lever cette restriction. Les réponses par chuchotement fonctionnent toujours."
+L["the game does not allow it"] = "le jeu ne le permet pas"
 
 -- Wish.lua
 -- L["For your wish list: %s"] = ""

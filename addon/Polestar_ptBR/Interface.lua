@@ -5070,7 +5070,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Os ajustes atuais de Polestar, Halo e Hearth migram sem problemas para Celestial, Halo e Folio."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "Cada zona tem seu próprio canal. Se um estiver bloqueado, o Localizador de Grupos tenta outro."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -7038,7 +7038,7 @@ L["General (zone)"] = "Geral (zona)"
 L["Looking for group"] = "Procurando Grupo"
 L["Say"] = "Dizer"
 L["Yell"] = "Gritar"
-L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = "O localizador de grupops: jogadores com missões em comum que usem Polestar, encontrados e com o grupo formado em um clique.\n\nLigado: você pode buscar, e o localizador entra no canal. O canal é escondido do seu bate-papo, mas público: qualquer pessoa pode entrar e as suas buscas(nome, nível, classe, zona e missões) podem ser lidas lá.\nDesligado: Não manda nada e não responde ninguém.\n\nPadrão: Ligado.\n\nComandos: /polestar finder (o painel), search, stop, announce, test (checa o canal), debug."
+L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = "O localizador de grupos: jogadores com missões em comum que usem Polestar, encontrados e com o grupo formado em um clique.\n\nLigado: você pode buscar, e o localizador entra no canal. O canal é escondido do seu bate-papo, mas público: qualquer pessoa pode entrar e as suas buscas (nome, nível, classe, zona e missões) podem ser lidas lá.\nDesligado: Não manda nada e não responde ninguém.\n\nPadrão: Ligado.\n\nComandos: /polestar finder (o painel), search, stop, announce, test (checa o canal), debug."
 L["Same zone only"] = "Somente na mesma zona"
 L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = "Após a sua busca, com um jogador na sua zona a até 350 jardas que compartilha uma missão com você. Ambos os jogadores precisam ativar.\n\nCom Agrupar automaticamente ativado, sua posição é sussurrada para o jogador compatível para verificar se está a até 350 jardas.\n\nAtivado: o localizador convida ou aceita o convite sem precisar clicar.\nDesativado: você escolhe na lista (Sussurrar, Convidar).\n\nPadrão: desativado."
 L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = "Lista apenas jogadores na sua zona atual (o agrupamento automático sempre exige sua zona e até 350 jardas).\n\nAtivado: jogadores em outras zonas ficam ocultos da lista.\nDesativado: jogadores em outras zonas continuam aparecendo na lista para convite manual.\n\nPadrão: ativado."
@@ -7252,12 +7252,12 @@ L["Ctrl+Left-click"] = "Ctrl+clique esquerdo"
 L["Alt+Left-click"] = "Alt+clique esquerdo"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "não aceita"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "O Localizador de Grupos não conseguiu entrar no canal %s porque os %d canais de bate-papo estão ocupados. Saia de um canal personalizado e tente Encontrar um grupo ou Testar novamente."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "O jogo não permite que este personagem use o canal %s do Localizador de Grupos. Não é possível enviar buscas. O Polestar não pode remover essa restrição. As respostas por sussurro continuam funcionando."
+L["the game does not allow it"] = "o jogo não permite"
 
 -- Wish.lua
 L["For your wish list: %s"] = "Para sua lista de desejos: %s"

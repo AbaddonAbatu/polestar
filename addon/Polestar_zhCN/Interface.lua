@@ -5011,7 +5011,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "原有 Polestar、Halo 和 Hearth 配置会自动平滑升级为 Celestial、Halo 和 Folio。"
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "每个区域都有自己的频道。如果某个频道被屏蔽，队伍查找器会尝试其他频道。"
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -7192,11 +7192,11 @@ L["Ctrl+Left-click"] = "Ctrl+左键点击"
 L["Alt+Left-click"] = "Alt+左键点击"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "未接受"
 
 -- GroupFinder/Channels.lua
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "游戏不允许此角色使用队伍查找器的频道 %s，因此无法发送搜索请求。Polestar 无法解除此限制。仍可通过密语回复。"
+L["the game does not allow it"] = "游戏不允许"
 
 -- Wish.lua
 L["For your wish list: %s"] = "心愿单物品：%s"
