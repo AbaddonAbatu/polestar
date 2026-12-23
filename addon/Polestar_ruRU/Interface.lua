@@ -7300,7 +7300,7 @@ L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full M
 -- L["%d kills · %d quests"] = ""
 
 -- GroupFinder/Comm.lua
-L["Searching is paused while on a flight path."] = "Поиск приостановлен, пока вы следуете по маршруту полета."
+L["Searching is paused while on a flight path."] = "Маршрут полета ещё не завершён. Поиск приостановлен."
 L["That quest is not open in your quest log."] = "Этого задания нет в вашем журнале заданий."
 L["No quest to group for on your current step."] = "На текущем шаге нет заданий для поиска группы."
 
