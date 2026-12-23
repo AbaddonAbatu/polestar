@@ -1,7 +1,6 @@
 ---
 section: players
 ---
-- Performance: the arrow asks the game fewer times each update. Whether you
-  are in an instance, on a flight path or indoors, and your height, are read
-  once and used by the whole update instead of being asked for again further
-  down. What the arrow shows is unchanged.
+- The arrow makes fewer calls to the game while you move. If the game hides
+  whether you are indoors, the arrow leaves that spot out of its outdoor
+  walking trail. Thanks to Endecs (#7002).

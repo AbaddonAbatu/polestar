@@ -157,3 +157,71 @@ emit({ fromWalk = fromWalk })`);
 	// (60 frames; before: 107 reads from Walk)
 	assert.ok(out.fromWalk <= 70, `${out.fromWalk} height reads in Walk`);
 });
+
+test('at rest, each transition between outdoors, unknown and indoors wakes the arrow', () => {
+	const out = run(`
+local samples, sample = {}, N.Sample
+N.Sample = function(x, y, c, f, inside, fresh)
+	if fresh then samples[#samples+1] = tostring(inside) end
+	return sample(x, y, c, f, inside, fresh)
+end
+for _, v in ipairs({"unknown", false, true, "unknown", false}) do
+	indoorsAnswer = v
+	if v == "unknown" then indoorsAnswer = {} end
+	issecretvalue = function(value) return type(value) == "table" and value == indoorsAnswer end
+	stub.advance(.35)
+end
+emit(samples)`);
+	assert.deepEqual(out, ['nil', 'false', 'true', 'nil', 'false']);
+});
+
+test('missing, restricted and secret indoor readings never open a trail across an unknown floor', () => {
+	const out = run(`
+local W = N.walk
+local captured, secret = {}, {}
+issecretvalue = function(v) return v == secret end
+Polestar.Set("nav.navRouting", true)
+N.Path = {
+	Find = function() end,
+	SetTrail = function(_, points) if points then captured = points end end,
+}
+local function step(x, read)
+	IsIndoors = read
+	W.Aim(1, x, 0, 1, x+100, 0)
+end
+step(0, function() return false end)
+step(10, nil)
+step(20, function() return secret end)
+step(30, function() error("restricted") end)
+step(40, function() return true end)
+-- An unknown answer from this tick cannot be replaced by a later outdoor answer.
+IsIndoors = function() return false end
+W.Aim(1, 50, 0, 1, 150, 0, false, nil, nil, nil, nil, true)
+step(60, IsIndoors)
+emit(captured)`);
+	assert.deepEqual(out, [0, 0, false, 60, 0, false]);
+});
+
+test('a restricted position, instance, taxi or falling API cannot interrupt a sample', () => {
+	const out = run(`
+local secret, answers = {}, {}
+issecretvalue = function(v) return v == secret end
+for _, read in ipairs({function() error("restricted") end, function() return secret end}) do
+	UnitPosition, IsInInstance, UnitOnTaxi, IsFalling, IsIndoors = read, read, read, read, read
+	local ok, state = pcall(N.Sample)
+	answers[#answers+1] = {ok, state, Polestar.Compat.IsIndoors() == nil}
+end
+emit(answers)`);
+	assert.deepEqual(out, [[true, 'travel', true], [true, 'travel', true]]);
+});
+
+test('a fresh unknown reading uses the map without asking again or taking the outdoor shortcut', () => {
+	const out = run(`
+local x, y, _, c = UnitPosition("player")
+N.Sample(x, y, c, false, false, true)
+local expected, d = N.Sample()
+calls.IsIndoors = 0
+local state, dist = N.Sample(x+1000, y, c, false, nil, true)
+emit({expected == state, d == dist, calls.IsIndoors})`);
+	assert.deepEqual(out, [true, true, 0]);
+});

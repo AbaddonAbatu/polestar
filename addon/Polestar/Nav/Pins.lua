@@ -2364,7 +2364,8 @@ local function viewRadius()
 		if type(r) == "number" and r > 0 then return r end
 	end
 	local zoom = Minimap.GetZoom and Minimap:GetZoom() or 0
-	local tbl = (IsIndoors and IsIndoors()) and INDOOR or OUTDOOR
+	local C = ns.Compat
+	local tbl = (C and C.IsIndoors and C.IsIndoors()) and INDOOR or OUTDOOR
 	local d = tbl[zoom]
 	if not d then
 		if type(zoom) ~= "number" then

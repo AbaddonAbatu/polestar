@@ -841,9 +841,8 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 	if not target then return "none" end
 	local C = ns.Compat
 	if not C then return "unknown" end
-	-- fresh: the caller read the client in this very call (the arrow's stillState): not in an instance, not on a
-	-- taxi, and `inside` is Compat.IsIndoors()'s answer (nil: unknown, read again where it matters).
-	if not fresh then inside = nil end
+	-- stillState has already ruled out an instance and a taxi. Keep its
+	-- indoor answer, including nil (unknown), for this call only.
 	if not fresh and C.IsInInstance and C.IsInInstance() then return "instance" end
 	if Nav.IsBattlegroundMap(target.map) then return "instance" end
 	if not fresh and C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
@@ -852,11 +851,8 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 		if not tC then return "unknown" end
 	end
 	local ok, pc, px, py
-	local outside
-	if uc ~= nil and ux ~= nil and uy ~= nil then
-		if fresh then outside = inside == false else outside = C.IsIndoors and C.IsIndoors() == false end
-	end
-	if outside then
+	if not fresh then inside = C.IsIndoors and C.IsIndoors() end
+	if uc ~= nil and ux ~= nil and uy ~= nil and inside == false then
 		local wpFn, mpFn, mwFn = C.GetPlayerWorldPosition, C.GetPlayerMapPosition, C.MapToWorld
 		if UnitPosition ~= unitCache.uFn or wpFn ~= unitCache.wFn or mpFn ~= unitCache.mpFn or mwFn ~= unitCache.mwFn then
 			for k in pairs(unitCache.verified) do unitCache.verified[k] = nil end
@@ -865,15 +861,15 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 		if unitCache.verified[uc] == true then
 			ok, pc, px, py = true, uc, ux, uy
 		elseif unitCache.verified[uc] == nil then
-			ok, pc, px, py = pcall(wpFn)
+			ok, pc, px, py = pcall(wpFn, true)
 			if ok and number(pc) and number(px) and number(py) then
 				unitCache.verified[uc] = (pc == uc and abs(px - ux) <= 5 and abs(py - uy) <= 5)
 			end
 		else
-			ok, pc, px, py = pcall(wpFn)
+			ok, pc, px, py = pcall(wpFn, true)
 		end
 	else
-		ok, pc, px, py = pcall(C.GetPlayerWorldPosition)
+		ok, pc, px, py = pcall(C.GetPlayerWorldPosition, inside == false)
 	end
 	if not (ok and number(pc) and number(px) and number(py)) then
 		-- No position, nothing to measure. A ride, flight or hearth on the
@@ -910,7 +906,7 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 	local T = Nav.travel
 	if T and T.CheckingBorder and T.CheckingBorder() then return "routing" end
 	if T and T.Active and T.Active() then
-		local mode, ac, ax, ay, left = T.Aim(pc, px, py, inside)
+		local mode, ac, ax, ay, left = T.Aim(pc, px, py, inside, true)
 		-- The leg's walk still to come: straight to the leg's end meanwhile.
 		if mode == "routing" then
 			if ac == pc then return "routing", toward(C, px, py, ax, ay, pf) end
@@ -964,8 +960,9 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 	-- walking maps have no floor there: the Wizard's Sanctum's chamber, #1970).
 	if tZ and dist <= max(r * 2, 20) and not (T and T.place) and not (flat and target.kind == "goto") then
 		local W = Nav.walk
-		if arrived and W and W.Track then W.Track(pc, px, py, inside) end
-		local z = W and W.Floor and W.Floor(pc, px, py)
+		local pz
+		if arrived and W and W.Track then pz = W.Track(pc, px, py, inside, true) end
+		local z = W and W.Floor and W.Floor(pc, px, py, pz, inside, true)
 		stacked = number(z) and not (area and area > 0) and (stackedAt(z, tZ, dist)
 			or (W.SeparateFloors and W.SeparateFloors(tC, tX, tY, tZ, z)))
 		if number(z) and (stacked or abs(z - tZ) > FLOOR_GAP or (W.OnApproachFloor and W.OnApproachFloor(tC, tX, tY, tZ, z))) then
@@ -998,11 +995,7 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 		-- In an area target (a kill step's spawn area), the arrival holds while the player stays within
 		-- Nav.NEAR_LINE yards of it on open ground, where no route line is drawn either (Nav.NearOpenArea): the
 		-- arrow no longer comes back each time the fight moves a few yards out of the area (#3828, flep).
-		if area and area > 0 then
-			local indoors = inside
-			if indoors == nil then indoors = IsIndoors and IsIndoors() end
-			if not indoors then leave = max(leave, Nav.NEAR_LINE) end
-		end
+		if area and area > 0 and inside == false then leave = max(leave, Nav.NEAR_LINE) end
 		if dist > leave or floorHint then
 			arrived = false
 			-- Without a height, a departure on the map is the real one (re-arms the chime).
@@ -1028,7 +1021,7 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 	local whole = leg and (leg.parent and leg.parent.leg or leg)
 	local checkedOnly = whole and (whole.corpseGround or whole.interiorMouth)
 	if W then
-		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly, inside)
+		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly, inside, true)
 		-- The walk still to come: the straight bearing meanwhile, but for a checked detour (Walk.checkedOnly).
 		if unmapped == "routing" then
 			if checkedOnly then return "routing" end
@@ -1095,8 +1088,8 @@ end
 -- Fields a line looped round the farm for a 79 yd target the player was already walking to through the field).
 Nav.NEAR_LINE, Nav.NEAR_BEND = 60, 1.25
 function Nav.NearOpenArea()
-	if not (target and target.search and tC) or (IsIndoors and IsIndoors()) then return false end
 	local C = ns.Compat
+	if not (target and target.search and tC and C and C.IsIndoors and C.IsIndoors() == false) then return false end
 	local pc, px, py = C.GetPlayerWorldPosition()
 	if pc ~= tC then return false end
 	local d = math.sqrt((tX - px) ^ 2 + (tY - py) ^ 2)
