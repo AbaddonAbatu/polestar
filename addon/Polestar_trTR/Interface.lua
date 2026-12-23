@@ -5773,6 +5773,8 @@ L["Tip padding"] = "İpucu iç boşluğu"
 L["Out of compact mode: the room round the tip's text."] = "Kompakt mod dışında: ipucu metninin çevresindeki boşluk."
 L["XP row height"] = "XP satırı yüksekliği"
 L["Out of compact mode: the XP row's height."] = "Kompakt mod dışında: XP satırının yüksekliği."
+L["Current step"] = "Geçerli adım"
+L["In %d steps"] = "%d adım sonra"
 
 -- Hero.lua
 L["Activate Free mode"] = "Serbest modu etkinleştir"

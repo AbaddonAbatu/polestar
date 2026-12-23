@@ -6607,6 +6607,8 @@ L["Tip padding"] = "Espaçamento da dica"
 L["Out of compact mode: the room round the tip's text."] = "Fora do modo compacto: o espaço ao redor do texto da dica."
 L["XP row height"] = "Altura da linha de EXP"
 L["Out of compact mode: the XP row's height."] = "Fora do modo compacto: a altura da linha de EXP"
+L["Current step"] = "Etapa atual"
+L["In %d steps"] = "Em %d etapas"
 
 -- Hero.lua
 L["Activate Free mode"] = "Ativar o modo livre"

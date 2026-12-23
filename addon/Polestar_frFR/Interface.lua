@@ -6695,6 +6695,8 @@ L["Your own quests, planned for you."] = "Vos propres quêtes, planifiées pour 
 -- L["Out of compact mode: the room round the tip's text."] = ""
 -- L["XP row height"] = ""
 -- L["Out of compact mode: the XP row's height."] = ""
+L["Current step"] = "Étape actuelle"
+L["In %d steps"] = "Dans %d étapes"
 
 -- Hero.lua
 L["Activate Free mode"] = "Activer le mode libre"
