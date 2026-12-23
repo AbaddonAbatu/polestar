@@ -1287,6 +1287,11 @@ L["Reset everything: clear every tick and skip for the current guide, also those
 -- L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = ""
 -- L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = ""
 L["Free mode: Your quests"] = "Modo libre: Tus misiones"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "Uso: /polestar toggle <ajuste> o /polestar set <ajuste> [on/off]. Usa la clave de un interruptor de /polestar report. Solo puedes cambiarlo fuera de combate."
+L["No setting '%s'."] = "No existe el ajuste «%s»."
+L["%s is not a switch: set it in the settings window."] = "«%s» no es un interruptor. Cámbialo en la ventana de ajustes."
+L["<setting> Switch a setting on or off by key outside combat."] = "<ajuste> Activa o desactiva un ajuste por su clave fuera de combate."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<ajuste> [on/off] Consulta el estado de un interruptor o cámbialo fuera de combate."
 
 -- Theme/Theme.lua
 L["Dusk"] = "Crepúsculo"

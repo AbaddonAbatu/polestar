@@ -1287,6 +1287,11 @@ L["Reset everything: clear every tick and skip for the current guide, also those
 -- L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = ""
 -- L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = ""
 L["Free mode: Your quests"] = "자유 모드: 내 퀘스트"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "사용법: /polestar toggle <설정> 또는 /polestar set <설정> [on/off]. /polestar report에 표시된 켜기/끄기 설정 키를 사용하세요. 전투 중에는 변경할 수 없습니다."
+L["No setting '%s'."] = "'%s' 설정이 없습니다."
+L["%s is not a switch: set it in the settings window."] = "%s 설정은 켜거나 끌 수 없습니다. 설정 창에서 변경하세요."
+L["<setting> Switch a setting on or off by key outside combat."] = "<설정> 전투 중이 아닐 때 키로 설정을 켜거나 끕니다."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<설정> [on/off] 설정 상태를 확인하거나 전투 중이 아닐 때 변경합니다."
 
 -- Theme/Theme.lua
 L["Dusk"] = "황혼"
