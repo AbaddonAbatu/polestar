@@ -2155,6 +2155,8 @@ L["For characters with Enchanting, shows on uncommon and rare gear tooltips what
 L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = "开启“装备推荐”后，若 ForeverLevelingBiS 判断任务奖励比当前装备更好，奖励放入背包且你脱离战斗后会自动穿上。交还任务时按住 Shift 可跳过。"
 L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = "开启“装备推荐”后，绿色箭头标出 ForeverLevelingBiS 判定有提升的奖励，强调色细框标出推荐选择的奖励，硬币标出卖价最高的奖励。"
 L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = "开启“装备推荐”后，若 ForeverLevelingBiS 判断打怪、开箱或从商人处获得的装备更好，指南窗口会提示你穿上。点击“装备它”才会穿上，点击“忽略这件”后不再提示该物品。"
+L["Keep in dungeons"] = "在地下城中显示"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "在地下城中，即使指南自动隐藏，背包快满时仍会显示背包按钮。"
 L["Warn when supplies run low"] = "补给不足时提醒"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "远离商人时，如果某种补给降至目标数量的25%或更少，聊天栏会提醒一次。补充到25%以上后才会再次提醒。"
 

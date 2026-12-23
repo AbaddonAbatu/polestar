@@ -2296,6 +2296,8 @@ L["Disenchanting on item tooltips"] = "아이템 툴팁에 마력 추출 표시"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "던전에서도 표시"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "던전에서 가이드가 자동으로 숨겨져도 가방이 거의 가득 차면 가방 버튼이 표시됩니다."
 L["Warn when supplies run low"] = "보급품이 부족하면 알림"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "상인에게서 멀리 있을 때 보급품이 목표 수량의 25% 이하로 줄면 대화창에 한 번 알립니다. 25%를 넘게 채우면 다시 알림을 받을 수 있습니다."
 

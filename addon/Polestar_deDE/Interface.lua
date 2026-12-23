@@ -3051,6 +3051,8 @@ L["For characters with Enchanting, shows on uncommon and rare gear tooltips what
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "In Dungeons anzeigen"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Wenn sich das Guide-Fenster in einem Dungeon automatisch ausblendet, bleibt der Taschen-Button bei fast vollen Taschen sichtbar."
 L["Warn when supplies run low"] = "Bei knappen Vorräten warnen"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Abseits von Händlern erhältst du einmalig eine Chatwarnung, wenn ein Vorrat auf 25% der Zielmenge oder weniger sinkt. Fülle ihn auf über 25% auf, um erneut gewarnt zu werden."
 
