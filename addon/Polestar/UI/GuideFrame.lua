@@ -763,6 +763,23 @@ GF.Part(function(GF)
 			local right = string.format("%s%d/%d", p.label and (p.label .. "  ") or "", p.cur or 0, p.max)
 			if goal.standingName then right = right .. "  \226\128\186  " .. goal.standingName end
 			lines[#lines + 1] = { left = L["Reputation"], right = right }
+		elseif type(p) == "table" and p.kind == "pvprank" then
+			if type(p.rankPoints) == "number" then
+				local right = string.format(L["%d RP"], p.rankPoints)
+				if type(p.rankPointsThreshold) == "number" then
+					right = string.format(L["%d/%d RP (%d remaining)"], p.rankPoints, p.rankPointsThreshold, p.rankPointsRemaining or 0)
+				end
+				lines[#lines + 1] = { left = L["Rank Points"], right = right }
+			end
+			if type(p.totalRankPoints) == "number" then
+				lines[#lines + 1] = { left = L["Total Rank Points"], right = tostring(p.totalRankPoints) }
+			end
+			if type(p.weeklyRankCeiling) == "number" then
+				lines[#lines + 1] = { left = L["Weekly rank ceiling"], right = tostring(p.weeklyRankCeiling) }
+			end
+			if type(p.weeklyCapped) == "boolean" then
+				lines[#lines + 1] = { left = L["Weekly cap"], right = p.weeklyCapped and L["Reached"] or L["Not reached"] }
+			end
 		else
 			local text = UI.GoalProgress(goal)
 			if text then lines[#lines + 1] = { left = L["Progress"], right = text } end
@@ -2924,6 +2941,12 @@ GF.Part(function(GF)
 			string.format(L["%s · %d/%d"], band, k, of), plain
 	end
 
+	local function paintStepSkip(E, guide, index)
+		local skipped = guide and index and E.IsStepSkipped and E.IsStepSkipped(index)
+		local enabled = guide and index and (not skipped or (E.IsReplayingStep and E.IsReplayingStep(index)))
+		GF.PaintSkip(guide ~= nil, enabled and true or false)
+	end
+
 	-- Unskip all, asked first: "Unskip all N steps?" (Engine.UnskipAll on yes).
 	function GF.AskUnskipAll()
 		local E = Engine()
@@ -2963,7 +2986,7 @@ GF.Part(function(GF)
 		end
 		W.SetIconState(nav.Prev, false, guide ~= nil)
 		W.SetIconState(nav.Next, false, guide ~= nil and index ~= nil)
-		GF.PaintSkip(guide ~= nil, guide ~= nil and index ~= nil)
+		paintStepSkip(E, guide, index)
 		nav.Report:SetShown(guide ~= nil and GF.On("reportButton"))
 		local SL = UI.StepList
 		nav.AllSteps:SetShown(guide ~= nil and SL ~= nil and GF.On("allStepsButton"))
@@ -4136,12 +4159,6 @@ GF.Part(function(GF)
 		end
 		local index = GF.catchUpIndex or (E.GetStepIndex and E.GetStepIndex())
 		navigatorFor(guide, index)
-		-- The undo goes once the step is no longer skipped (undone elsewhere).
-		local k = GF.notices.stepSkip
-		if k and k.guideId == guide.id then
-			local sv = E.GetStepView(k.step, true)
-			if not (sv and sv.skipped) then GF.notices.stepSkip = nil end
-		end
 		local v = index and E.GetStepView(index, true)
 		if not v then
 			view, shownIndex, shownGuide, shownFocus = nil, nil, guide.id, nil
@@ -4167,7 +4184,6 @@ GF.Part(function(GF)
 		local stepChanged = shownGuide ~= guide.id or shownIndex ~= index
 		if stepChanged then tipOpen = ns.Get("ui.notesOpen") and true or false end
 		view = v
-		if v.skipped then GF.PaintSkip(true, false) end
 		state = "steps"
 		local _, f0 = UI.StepGroups(v)
 		local focusChanged = stepChanged or shownFocus ~= f0
@@ -4230,6 +4246,7 @@ GF.Part(function(GF)
 		local groups, focus = UI.StepGroups(v)
 		if focus ~= shownFocus then return GF.Render() end
 		view = v
+		paintStepSkip(E, E.GetGuide(), index)
 		fillCard(true)
 		fillAfter(E, index, groups, focus)
 		fillAlong(E)

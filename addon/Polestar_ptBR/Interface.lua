@@ -1106,9 +1106,14 @@ L["%s, %s or %d more"] = "%s, %s ou mais %d"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Alcance o ranque JxJ"
 L["Optional, not handed in"] = "Opcional, missão não entregue"
 L["Optional, still open: %s"] = "Opcional, pendente: %s"
 L["Optional, still open"] = "Opcional, pendente"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Escolha uma recompensa para concluir a entrega."
@@ -1560,6 +1565,8 @@ L["Lock arrow"] = "Travar seta"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Trava a seta e os botões de ação no lugar. Shift-arrastar ainda as move."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Ligar novamente pelo botão do minimapa ou usando /polestar arrow"
 L["Arrow settings"] = "Configuração da Seta"
+L["Point arrow at end goal"] = "Apontar a seta para o objetivo"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Em campo aberto, a seta aponta direto para o objetivo ou a próxima parada. A rota continua visível no mapa e no chão."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "Pegue o Barco para %s"
@@ -2214,6 +2221,8 @@ L["Disenchanting on item tooltips"] = "Desencantamento nas dicas de item"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "Mostrar em masmorras"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Quando o guia se oculta automaticamente em uma masmorra, o botão das bolsas continua visível se elas estiverem quase cheias."
 L["Warn when supplies run low"] = "Avisar quando os suprimentos estiverem baixos"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Longe de mercadores, você recebe um aviso no bate-papo quando restam 25% ou menos da quantidade definida. Reponha o estoque até passar de 25% para receber outro aviso."
 
@@ -2385,6 +2394,7 @@ L["Chain: this part finished"] = "Sequência: essa parte foi concluída"
 -- L["Bring the Necrotic Runestone to the Rotting Dwarf Corpse west of Darrowshire in Eastern Plaguelands to turn in the quest and pick up Send Me On Me Way."] = ""
 -- L["Complete the spirit ritual at the Rotting Dwarf Corpse west of Darrowshire to send Orthas' spirit on his way, then interact with his remains to turn in the quest and take A Thane's Gratitude."] = ""
 -- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "De"
@@ -2503,6 +2513,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "O T
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Mapa %d"
@@ -2608,6 +2619,8 @@ L["Paired guides"] = "Guias emparelhados"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d PR"
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Local"
@@ -2898,6 +2911,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
+L["%d RP"] = "%d PR"
+L["%d/%d RP (%d remaining)"] = "%d/%d PR (faltam %d)"
+L["Rank Points"] = "Pontos de ranque"
+L["Total Rank Points"] = "Total de pontos de ranque"
+L["Weekly rank ceiling"] = "Ranque máximo da semana"
+L["Weekly cap"] = "Limite semanal"
+L["Reached"] = "Atingido"
+L["Not reached"] = "Não atingido"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Elevador para %s"
@@ -4503,6 +4524,7 @@ L["Removed imported guide %s."] = "Guia importado %s removido."
 L["No imported guide with id %s."] = "Nenhum guia importado com o id %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "O guia tem %d entradas em %s; um texto de importação comporta no máximo %d ali."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Abre Configurações, Guias da comunidade, Importar um guia; import clear / import delete <id>: remove importações"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Uma rota importada em circuito precisa de pelo menos duas etapas simples, cada uma com um único ponto de passagem fixo, e não pode levar a outro guia."
 
 -- UI/Import.lua
 L["by %s"] = "de %s"
@@ -4745,6 +4767,7 @@ L["gold on the account"] = "ouro na conta"
 L["Sort: %s"] = "Ordenar: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Pesquisando em todos os guias..."
 L["Used in guides:"] = "Usado nos guias:"
 L["Don't sell, used in guides:"] = "Não venda, usado nos guias:"
 L["%s: step %d (%s)"] = "%s: etapa %d (%s)"
@@ -6064,6 +6087,7 @@ L["Reset everything"] = "Redefinir tudo"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Apaga todas as marcações, etapas puladas e etapas salvas deste guia, inclusive as anteriores ao seu último progresso de missão. O guia começa na primeira missão que você pode pegar."
 L["Both modes"] = "Ambos os modos"
 L["Super compact"] = "Super compacto"
+L["Continue route"] = "Continuar a rota"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Aceita as missões do guia quando você fala com os recrutadores de missões."

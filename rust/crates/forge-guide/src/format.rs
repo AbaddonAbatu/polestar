@@ -56,6 +56,10 @@ pub const WAY_FORMAT: u32 = 13;
 /// Format 14, read by Polestar 0.5.2: the `party` when predicate (the character is in a party, of a size or more). An
 /// older Polestar refuses the pack as too new instead of refusing each guide with "bad when".
 pub const PARTY_FORMAT: u32 = 14;
+/// Named loops also require format 14.
+pub const ROUTE_LOOP_FORMAT: u32 = 14;
+/// Format 14: spendable currency and current PvP-rank goals and predicates.
+pub const CURRENCY_PVPRANK_FORMAT: u32 = 14;
 
 /// NEEDS[format]: the first Polestar version that reads it (`undefined` -> None).
 pub fn needs(format: u32) -> Option<&'static str> {
@@ -197,11 +201,21 @@ fn uses_party(g: &V) -> bool {
 		|| g.get("nextWhen").values().iter().any(|list| list.items().iter().any(party))
 }
 
+/// A currency or PvP-rank goal or predicate (step, skipto or next) needs format 14.
+fn uses_currency_pvprank(g: &V) -> bool {
+	let predicate = |p: &V| matches!(p.get("k").as_str(), Some("currency" | "pvprank"));
+	g.get("steps").items().iter().any(|s| {
+		s.get("goals").items().iter().any(|goal| matches!(goal.get("t").as_str(), Some("currency" | "pvprank")))
+			|| s.get("when").items().iter().any(predicate)
+			|| s.get("skipto").items().iter().any(|k| predicate(&k.get("when")))
+	}) || g.get("nextWhen").values().iter().any(|list| list.items().iter().any(predicate))
+}
+
 fn has_keys(v: &V) -> bool {
 	v.truthy() && !v.keys().is_empty()
 }
 
-/// The format a pack's compiled guides need: format 14 (PARTY_FORMAT) when a guide uses a `party` predicate,
+/// The format a pack's compiled guides need: format 14 for named loops, party conditions, currency or PvP rank,
 /// format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
 /// format 12 (GOTO_NEAREST_FORMAT, SPEC_FORMAT) when a guide uses a
 /// `goto … nearest` goal or a `spec` goal or predicate,
@@ -217,8 +231,14 @@ fn has_keys(v: &V) -> bool {
 /// option has `when` (`nextWhen`), else FORMAT. A pack with baked legs is
 /// LEGS_FORMAT (project.rs build_pack_files).
 pub fn format_for(guides: &[V]) -> u32 {
+	if guides.iter().any(|g| g.get("steps").items().iter().any(|s| s.get("loop").truthy())) {
+		return ROUTE_LOOP_FORMAT;
+	}
 	if guides.iter().any(uses_party) {
 		return PARTY_FORMAT;
+	}
+	if guides.iter().any(uses_currency_pvprank) {
+		return CURRENCY_PVPRANK_FORMAT;
 	}
 	if guides.iter().any(uses_way) {
 		return WAY_FORMAT;

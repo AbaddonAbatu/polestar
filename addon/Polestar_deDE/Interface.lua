@@ -986,9 +986,14 @@ L["%s, %s or %d more"] = "%s, %s oder %d weitere"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Erreiche PvP-Rang"
 L["Optional, not handed in"] = "Optional, nicht abgegeben"
 L["Optional, still open: %s"] = "Optional, noch offen: %s"
 L["Optional, still open"] = "Optional, noch offen"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Benötigt Polestar %s oder neuer."
@@ -1166,6 +1171,7 @@ L["Chain: this part finished"] = "Questreihe: dieser Teil abgeschlossen"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Sources.lua
 L["Reputation"] = "Ruf"
@@ -1694,6 +1700,14 @@ L["Hides this line until another finished quest is off your route."] = "Blendet 
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d RP"
+L["%d/%d RP (%d remaining)"] = "%d/%d RP (noch %d)"
+L["Rank Points"] = "Rangpunkte"
+L["Total Rank Points"] = "Rangpunkte insgesamt"
+L["Weekly rank ceiling"] = "Höchster Rang diese Woche"
+L["Weekly cap"] = "Wochenlimit"
+L["Reached"] = "Erreicht"
+L["Not reached"] = "Nicht erreicht"
 
 -- UI/Lookup.lua
 L["Both factions"] = "Beide Fraktionen"
@@ -1930,6 +1944,8 @@ L["Paired guides"] = "Gekoppelte Guides"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d RP"
+-- L["Go to %s with a group."] = ""
 
 -- UI/Welcome.lua
 L["level %d %s"] = "Stufe %d, %s"
@@ -3051,6 +3067,8 @@ L["For characters with Enchanting, shows on uncommon and rare gear tooltips what
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "In Dungeons anzeigen"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Wenn sich das Guide-Fenster in einem Dungeon automatisch ausblendet, bleibt der Taschen-Button bei fast vollen Taschen sichtbar."
 L["Warn when supplies run low"] = "Bei knappen Vorräten warnen"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Abseits von Händlern erhältst du einmalig eine Chatwarnung, wenn ein Vorrat auf 25% der Zielmenge oder weniger sinkt. Fülle ihn auf über 25% auf, um erneut gewarnt zu werden."
 
@@ -3659,6 +3677,8 @@ L["Lock arrow"] = "Pfeil sperren"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Sperrt den Pfeil und die Aktionsschaltflächen an ihrem Platz. Mit Umschalt+Ziehen lassen sie sich weiterhin verschieben."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Schalte ihn über die Minikartenschaltfläche oder mit /polestar arrow wieder ein."
 L["Arrow settings"] = "Pfeil-Einstellungen"
+L["Point arrow at end goal"] = "Pfeil aufs Ziel richten"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Auf freiem Gelände zeigt der Pfeil direkt zum Ziel oder zum nächsten Zwischenstopp. Die Route bleibt auf der Karte und am Boden sichtbar."
 
 -- Nav/Alerts.lua
 L["Tram to %s"] = "Bahn nach %s"
@@ -4181,6 +4201,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Der
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Führung an Shortest Path Forever abgeben"
@@ -4263,6 +4284,7 @@ L["Removed imported guide %s."] = "Importierter Guide %s entfernt."
 L["No imported guide with id %s."] = "Kein importierter Guide mit der ID %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "Der Guide hat %d Einträge in %s; ein Importtext fasst dort höchstens %d."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Einstellungen, Community-Guides, Guide importieren öffnen; import clear / import delete <id>: Importe entfernen"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Eine importierte Rundroute braucht mindestens zwei einfache Schritte mit je einem festen Wegpunkt und darf nicht zu einem weiteren Guide führen."
 
 -- UI/Import.lua
 L["by %s"] = "von %s"
@@ -4528,6 +4550,7 @@ L["gold on the account"] = "Gold auf dem Account"
 L["Sort: %s"] = "Sortierung: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Alle Guides werden durchsucht..."
 L["Used in guides:"] = "Gebraucht in Guides:"
 L["Don't sell, used in guides:"] = "Nicht verkaufen, gebraucht in Guides:"
 L["%s: step %d (%s)"] = "%s: Schritt %d (%s)"
@@ -5890,6 +5913,7 @@ L["Reset everything"] = "Alles zurücksetzen"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Löscht jedes Häkchen, jeden übersprungenen und jeden gespeicherten Schritt in diesem Guide, auch die vor deinem letzten Questfortschritt. Der Guide beginnt bei der ersten Quest, die du annehmen kannst."
 L["Super compact"] = "Ultrakompakt"
 L["Both modes"] = "Beide Modi"
+L["Continue route"] = "Route fortsetzen"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Nimmt die Quests des Guides an, wenn du mit ihren Questgebern sprichst."

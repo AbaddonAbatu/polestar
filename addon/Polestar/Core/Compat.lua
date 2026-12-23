@@ -9,8 +9,8 @@ local ADDON, ns = ...
 local Compat = {}
 ns.Compat = Compat
 
--- Which kinds of fact something has asked for so far: money, faction
--- (reputation), explored, achievement, and xp (the Engine's own reads). The
+-- Which kinds of fact something has asked for so far: money, currency, PvP
+-- rank, faction (reputation), explored, achievement, and xp (the Engine's own reads). The
 -- Engine weighs the guide again after a frequent event (PLAYER_MONEY,
 -- UPDATE_FACTION, ...) only once a fact of its kind has been read: before
 -- that nothing stands on it, and the first read finds it as it is.
@@ -226,6 +226,64 @@ function Compat.GetMoney()
 	return readable(GetMoney and GetMoney()) or 0
 end
 
+-- Optional client APIs can also reject a read. Never use a secret result
+-- as a table or include it in arithmetic.
+local function progressionRead(fn, ...)
+	if type(fn) ~= "function" then return nil end
+	local ok, value = pcall(fn, ...)
+	if ok then return readable(value) end
+end
+
+-- A spendable currency balance and its client-localized name; nil when this
+-- currency is unavailable or the client cannot expose its quantity.
+function Compat.GetCurrencyInfo(currencyID)
+	reads.currency = true
+	local currencies = C_CurrencyInfo
+	if not (type(currencyID) == "number" and currencyID > 0 and currencyID % 1 == 0
+		and currencies) then return nil end
+	local info = progressionRead(currencies.GetCurrencyInfo, currencyID)
+	if type(info) ~= "table" then return nil end
+	local quantity = readable(info.quantity)
+	if type(quantity) ~= "number" or quantity < 0 or quantity % 1 ~= 0 then return nil end
+	local name = readable(info.name)
+	return quantity, type(name) == "string" and name ~= "" and name or nil
+end
+
+-- Current PvP renown progression (Forever faction 2800); rank zero is valid.
+-- Only a displayed goal needs the extra RP and weekly reads.
+function Compat.GetPvPRank(progression)
+	reads.pvpRank = true
+	local factions = C_MajorFactions
+	local info = factions and progressionRead(factions.GetMajorFactionProgressionInfo, 2800)
+	if type(info) ~= "table" then return nil end
+	local rank = readable(info.renownLevel)
+	if type(rank) ~= "number" or rank < 0 or rank > 14 or rank % 1 ~= 0 then return nil end
+	if not progression then return rank end
+	local points = readable(info.renownReputationEarned)
+	if type(points) ~= "number" or points < 0 or points % 1 ~= 0 then points = nil end
+	local maxRank = readable(info.maxLevel)
+	if type(maxRank) ~= "number" or maxRank < rank or maxRank > 14 or maxRank % 1 ~= 0 then maxRank = 14 end
+	local capped = progressionRead(factions.IsWeeklyRenownCapped, 2800)
+	if type(capped) == "boolean" then progression.weeklyCapped = capped end
+	local threshold = readable(info.renownLevelThreshold)
+	if rank < maxRank and type(points) == "number" then progression.rankPoints = points end
+	if rank < maxRank and not progression.weeklyCapped and type(threshold) == "number" and threshold > 0 and threshold % 1 == 0 then
+		progression.rankPointsThreshold = threshold
+		if progression.rankPoints then progression.rankPointsRemaining = math.max(0, threshold - progression.rankPoints) end
+	end
+	local weeklyCeiling = readable(info.currentWeekProgressiveMaxLevel)
+	if type(weeklyCeiling) == "number" and weeklyCeiling >= 0 and weeklyCeiling <= 14 and weeklyCeiling % 1 == 0 then
+		progression.weeklyRankCeiling = weeklyCeiling
+	end
+	if points then
+		local base = progressionRead(factions.GetTotalReputationForRenownLevel, 2800, rank)
+		if type(base) == "number" and base >= 0 and base % 1 == 0 then
+			progression.totalRankPoints = base + points
+		end
+	end
+	return rank
+end
+
 -- Whether the open merchant repairs (false with no merchant window, or a
 -- client without the call).
 function Compat.CanMerchantRepair()
@@ -233,7 +291,9 @@ function Compat.CanMerchantRepair()
 end
 
 function Compat.IsOnTaxi()
-	return readable(UnitOnTaxi and UnitOnTaxi("player")) and true or false
+	if not UnitOnTaxi then return false end
+	local ok, on = pcall(UnitOnTaxi, "player")
+	return ok and readable(on) and true or false
 end
 
 -- How the client gives the player's height this session (Compat.PlayerHeight):
@@ -392,9 +452,9 @@ end
 -- -> inside, instanceType ("party", "raid", "pvp", ...; nil outside)
 function Compat.IsInInstance()
 	if not IsInInstance then return false end
-	local inside, kind = IsInInstance()
-	if not inside then return false end
-	return true, kind
+	local ok, inside, kind = pcall(IsInInstance)
+	if not ok or not readable(inside) then return false end
+	return true, readable(kind)
 end
 
 -- Count the player too. Solo, raids and clients without group APIs use
@@ -528,7 +588,7 @@ end
 function Compat.IsQuestCompleted(questID)
 	if type(questID) ~= "number" then return false end
 	if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
-		return C_QuestLog.IsQuestFlaggedCompleted(questID) and true or false
+		return readable(C_QuestLog.IsQuestFlaggedCompleted(questID)) and true or false
 	end
 	return false
 end
@@ -536,7 +596,7 @@ end
 function Compat.IsOnQuest(questID)
 	if type(questID) ~= "number" then return false end
 	if C_QuestLog and C_QuestLog.IsOnQuest then
-		return C_QuestLog.IsOnQuest(questID) and true or false
+		return readable(C_QuestLog.IsOnQuest(questID)) and true or false
 	end
 	return false
 end
@@ -667,7 +727,7 @@ end
 function Compat.GetQuestTitle(questID)
 	if type(questID) ~= "number" then return nil end
 	if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-		local t = C_QuestLog.GetTitleForQuestID(questID)
+		local t = readable(C_QuestLog.GetTitleForQuestID(questID))
 		if t and t ~= "" then return t end
 	end
 	return nil
@@ -1596,9 +1656,11 @@ local spotVerified, spotUnitFn, spotMapPosFn = {}, nil, nil
 local defaultMapPos = Compat.GetPlayerMapPosition
 local defaultMapToWorld = Compat.MapToWorld
 
-function Compat.GetPlayerWorldPosition()
+-- The arrow can supply its outdoor check after ruling out an instance.
+-- false includes unknown indoor state: use the map without a second check.
+function Compat.GetPlayerWorldPosition(outside)
 	if Compat.GetPlayerMapPosition == defaultMapPos and Compat.MapToWorld == defaultMapToWorld
-		and not Compat.IsInInstance() and Compat.IsIndoors() == false then
+		and (outside == true or (outside == nil and not Compat.IsInInstance() and Compat.IsIndoors() == false)) then
 		local wx, wy, instance = Compat.PlayerSpot()
 		if wx then
 			local map = C_Map and C_Map.GetBestMapForUnit and readable(C_Map.GetBestMapForUnit("player"))

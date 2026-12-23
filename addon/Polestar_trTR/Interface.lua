@@ -317,9 +317,14 @@ L["%s, %s or %d more"] = "%s, %s veya %d tane daha"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Şu PvP rütbesine ulaş"
 L["Optional, not handed in"] = "İsteğe bağlı, teslim edilmedi"
 L["Optional, still open: %s"] = "İsteğe bağlı, tamamlanmadı: %s"
 L["Optional, still open"] = "İsteğe bağlı, tamamlanmadı"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Polestar %s veya daha yeni bir sürüm gerekir."
@@ -497,6 +502,7 @@ L["Chain: this part finished"] = "Zincir: bu kısım bitti"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Sources.lua
 L["Reputation"] = "İtibar"
@@ -1025,6 +1031,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d RP"
+L["%d/%d RP (%d remaining)"] = "%d/%d RP (%d kaldı)"
+L["Rank Points"] = "Rütbe puanı"
+L["Total Rank Points"] = "Toplam rütbe puanı"
+L["Weekly rank ceiling"] = "Haftalık en yüksek rütbe"
+L["Weekly cap"] = "Haftalık sınır"
+L["Reached"] = "Ulaşıldı"
+L["Not reached"] = "Ulaşılmadı"
 
 -- UI/Lookup.lua
 L["Both factions"] = "Her iki taraf"
@@ -1263,6 +1277,8 @@ L["Paired guides"] = "Eşleştirilmiş rehberler"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d RP"
+-- L["Go to %s with a group."] = ""
 
 -- UI/Welcome.lua
 L["level %d %s"] = "%d. seviye %s"
@@ -2385,6 +2401,8 @@ L["Shows XP from completed quests you can turn in on the game's XP bar and in it
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "Zindanlarda göster"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Zindanda rehber otomatik olarak gizlense bile çantaların neredeyse doluysa çanta düğmesi görünür."
 L["Warn when supplies run low"] = "Malzemeler azalınca uyar"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Satıcıdan uzaktayken bir malzeme hedef miktarın %25’ine veya altına düştüğünde sohbette bir kez uyarı alırsın. Yeniden uyarı almak için miktarı %25’in üzerine çıkar."
 
@@ -2992,6 +3010,8 @@ L["Locks the arrow and action buttons in place. Shift-drag still moves them."] =
 L["Turn it back on from the minimap button or /polestar arrow."] = "Mini harita düğmesinden ya da /polestar arrow ile yeniden aç."
 L["Arrow settings"] = "Ok ayarları"
 L["travel button: Hearth"] = "yolculuk düğmesi: Hearth"
+L["Point arrow at end goal"] = "Oku hedefe yönelt"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Açık alanda ok doğrudan hedefi veya bir sonraki durağı gösterir. Rota haritada ve yerde görünmeye devam eder."
 
 -- Nav/Alerts.lua
 L["Tram to %s"] = "%s yönüne giden tram"
@@ -3514,6 +3534,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Bla
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Yol göstermeyi Shortest Path Forever'a bırak"
@@ -3596,6 +3617,7 @@ L["Removed imported guide %s."] = "İçe aktarılmış %s rehberi kaldırıldı.
 L["No imported guide with id %s."] = "%s ID'li içe aktarılmış bir rehber yok."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "Metindeki rehberde %d kayıt var (%s içinde); bir içe aktarma metni orada en fazla %d kayıt alır."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Ayarlar, Topluluk rehberleri, Rehber içe aktar bölümünü aç; import clear / import delete <id>: içe aktarılanları kaldır"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Döngü hâlinde içe aktarılan bir rotada her biri tek bir sabit yol noktası içeren en az iki basit adım olmalı ve rota başka bir rehbere bağlanmamalıdır."
 
 -- UI/Import.lua
 L["by %s"] = "%s tarafından"
@@ -3861,6 +3883,7 @@ L["Characters is turned off. Turn it on under Settings > Discovery > Lookup."] =
 -- L["Sort: %s"] = ""
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Tüm rehberler aranıyor..."
 L["Used in guides:"] = "Rehberlerde kullanılıyor:"
 L["Don't sell, used in guides:"] = "Satma, rehberlerde kullanılıyor:"
 L["%s: step %d (%s)"] = "%s: adım %d (%s)"
@@ -5219,6 +5242,7 @@ L["Reset everything"] = "Her şeyi sıfırla"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Bu rehberdeki tüm işaretleri, atlanan adımları ve kayıtlı adımı temizler, son görev ilerlemenden öncekiler de dahil. Rehber, alabileceğin ilk görevden başlar."
 -- L["Super compact"] = ""
 L["Both modes"] = "Her iki mod"
+L["Continue route"] = "Rotaya devam et"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Görev verenleriyle konuştuğunda rehberin görevlerini kabul eder."

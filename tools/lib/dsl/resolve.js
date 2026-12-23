@@ -1324,6 +1324,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 		setIf(step, 'along', s.along);
 		setIf(step, 'section', s.section);
 		// `skipto <label> when <predicate>`: { to, when } in the step's order, `when` one predicate.
+		if (s.routeLoop) step.loop = { to: s.routeLoop.to, mode: s.routeLoop.mode };
 		if (s.skipto) step.skipto = s.skipto.map((k) => ({ to: k.to, when: resolveWhen([k.when], stepZone ? stepZone.id : null, null, data, warn, stepSides, err)[0] }));
 		step.goals = [];
 		hidden(step, '_line', s.line);
@@ -1430,12 +1431,12 @@ function resolveGuide(ast, data, diag, opts = {}) {
 		!goal.group.near;
 	if (guide.steps.some((s) => !optIn(s) && s.goals.some(needs))) guide.group = true;
 	gotoHeights(data, guide.steps);
-	checkLabels(ast.steps, err);
+	const loopSteps = checkLabels(ast.steps, err);
 	checkWays(ast.steps, err);
 	checkAlongGoals(guide.steps, warn);
 	checkBackground(ast.steps, guide.steps, err);
 	checkMaterials(guide.steps, warn);
-	markVias(guide, ast.steps, warn);
+	markVias(guide, ast.steps, warn, loopSteps);
 	return guide;
 }
 
@@ -1456,13 +1457,13 @@ function placesOnly(step) {
 	}
 	return any;
 }
-function markVias(guide, astSteps, warn) {
+function markVias(guide, astSteps, warn, loopSteps) {
 	const leveling = guide.category === 'Leveling';
 	const travel = guide.steps.map((step) => leveling && step.along === undefined && placesOnly(step));
 	// The last step a via could lead to: one with work, a kept one (not an along step).
 	let lastReal = -1;
 	guide.steps.forEach((step, i) => {
-		if (step.along === undefined && !(travel[i] && !astSteps[i].keep)) lastReal = i;
+		if (step.along === undefined && !(travel[i] && !astSteps[i].keep && !loopSteps.has(i))) lastReal = i;
 	});
 	guide.steps.forEach((step, i) => {
 		const keep = astSteps[i].keep;
@@ -1472,7 +1473,7 @@ function markVias(guide, astSteps, warn) {
 				: '`keep` is for a leveling guide\'s step of places only: this guide keeps every step as written');
 		} else if (keep) {
 			step.keep = keep.kind;
-		} else if (travel[i] && i < lastReal) {
+		} else if (travel[i] && i < lastReal && !loopSteps.has(i)) {
 			step.via = true;
 		}
 	});
@@ -1495,7 +1496,19 @@ function checkLabels(steps, err) {
 		if (!t) err(s.alongLine, `unknown label "${s.along}"`, 'name it on a later step with `label <name>`');
 		else if (t.index <= i) err(s.alongLine, `\`along until ${s.along}\` must name a later step (the label is on line ${t.line})`);
 	});
+	const loopSteps = new Set();
+	let lastLoop = -1;
 	steps.forEach((s, i) => {
+		const loop = s.routeLoop;
+		if (loop) {
+			const start = labels.get(loop.to);
+			if (!start || start.index >= i) err(loop.line, '`loop` must name an earlier step in this guide');
+			else if (start.index <= lastLoop) err(loop.line, 'labeled loops cannot overlap');
+			else {
+				for (let j = start.index; j <= i; j++) loopSteps.add(j);
+				lastLoop = i;
+			}
+		}
 		for (const k of s.skipto || []) {
 			const t = labels.get(k.to);
 			if (!t) err(k.line, `unknown label "${k.to}"`, 'name it on a later step with `label <name>`');
@@ -1505,6 +1518,7 @@ function checkLabels(steps, err) {
 			if (p.k === 'done' && !labels.has(p.label)) err(p.line, `unknown label "${p.label}"`, 'name a step with `label <name>`');
 		}
 	});
+	return loopSteps;
 }
 
 // A guide's `way` goals are its one choice (docs/GUIDE_FORMAT.md, "Ways"): all in one step, each key once, each
@@ -1674,6 +1688,15 @@ function resolveWhen(list, zoneId, levels, data, warn, sides, err) {
 				if (p.frac) w.frac = p.frac;
 				break;
 			case 'money':
+				w.op = p.op;
+				w.n = p.n;
+				break;
+			case 'currency':
+				w.currency = p.currency;
+				w.op = p.op;
+				w.n = p.n;
+				break;
+			case 'pvprank':
 				w.op = p.op;
 				w.n = p.n;
 				break;
@@ -2410,6 +2433,18 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			break;
 		case 'money':
 			goal.money = g.money;
+			break;
+		case 'currency':
+			goal.currency = g.currencyId;
+			goal.amount = g.amount;
+			goal.currencyName = g.currencyName;
+			if (g.forItem !== undefined) {
+				goal.forItem = g.forItem;
+				if (!data.item(g.forItem)) warn(ln, `item ${g.forItem} is not in data (new Forever content?)`);
+			}
+			break;
+		case 'pvprank':
+			goal.pvpRank = g.pvpRank;
 			break;
 		case 'note':
 		case 'task':

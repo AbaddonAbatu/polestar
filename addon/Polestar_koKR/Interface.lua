@@ -1188,9 +1188,14 @@ L["%s, %s or %d more"] = "%s, %s 외 %d개"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "PvP 계급 달성"
 L["Optional, not handed in"] = "선택 사항, 미제출"
 L["Optional, still open: %s"] = "선택 사항, 미완료: %s"
 L["Optional, still open"] = "선택 사항, 미완료"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "보상을 선택해 제출을 마치십시오."
@@ -1642,6 +1647,8 @@ L["Lock arrow"] = "화살표 고정"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "화살표와 행동 버튼을 제자리에 고정합니다. Shift-드래그로는 계속 옮길 수 있습니다."
 L["Turn it back on from the minimap button or /polestar arrow."] = "미니맵 버튼이나 /polestar arrow로 다시 켤 수 있습니다."
 L["Arrow settings"] = "화살표 설정"
+L["Point arrow at end goal"] = "목표를 향해 화살표 표시"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "탁 트인 곳에서는 화살표가 목표나 다음 경유지를 바로 가리킵니다. 지도와 지면에는 경로가 그대로 표시됩니다."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "%s행 배"
@@ -2296,6 +2303,8 @@ L["Disenchanting on item tooltips"] = "아이템 툴팁에 마력 추출 표시"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "던전에서도 표시"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "던전에서 가이드가 자동으로 숨겨져도 가방이 거의 가득 차면 가방 버튼이 표시됩니다."
 L["Warn when supplies run low"] = "보급품이 부족하면 알림"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "상인에게서 멀리 있을 때 보급품이 목표 수량의 25% 이하로 줄면 대화창에 한 번 알립니다. 25%를 넘게 채우면 다시 알림을 받을 수 있습니다."
 
@@ -2467,6 +2476,7 @@ L["Chain: this part finished"] = "연계: 이 부분 완료"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "출처"
@@ -2585,6 +2595,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "검
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "지도 %d"
@@ -2690,6 +2701,8 @@ L["Paired guides"] = "연계 가이드"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d 계급 점수"
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "위치"
@@ -2980,6 +2993,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d 계급 점수"
+L["%d/%d RP (%d remaining)"] = "%d/%d 계급 점수 (%d 남음)"
+L["Rank Points"] = "계급 점수"
+L["Total Rank Points"] = "총 계급 점수"
+L["Weekly rank ceiling"] = "이번 주 최고 계급"
+L["Weekly cap"] = "주간 상한"
+L["Reached"] = "도달"
+L["Not reached"] = "미도달"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "%s행 승강기"
@@ -4585,6 +4606,7 @@ L["Removed imported guide %s."] = "가져온 가이드 %s 삭제했습니다."
 L["No imported guide with id %s."] = "ID가 %s인 가져온 가이드가 없습니다."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "%2$s에 가이드 항목이 %1$d개입니다. 가져오기 문자열에는 최대 %3$d개까지 담을 수 있습니다."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "설정, 커뮤니티 가이드, 가이드 가져오기 열기; import clear / import delete <id>: 가져온 가이드 제거"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "반복할 경로를 가져오려면 고정 경유지가 하나씩 있는 단순한 단계가 두 개 이상 필요하며, 다음 가이드로 연결되지 않아야 합니다."
 
 -- UI/Import.lua
 L["by %s"] = "작성자 %s"
@@ -4827,6 +4849,7 @@ L["gold on the account"] = "계정 보유 골드"
 L["Sort: %s"] = "정렬: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "모든 가이드 검색 중..."
 L["Used in guides:"] = "사용되는 가이드:"
 L["Don't sell, used in guides:"] = "판매 금지, 사용되는 가이드:"
 L["%s: step %d (%s)"] = "%s: %d단계 (%s)"
@@ -6146,6 +6169,7 @@ L["Reset everything"] = "전체 초기화"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "이 가이드의 모든 체크, 건너뛴 단계, 저장된 단계를 지웁니다. 마지막 퀘스트 진행 이전의 것도 포함합니다. 가이드는 받을 수 있는 첫 퀘스트부터 시작합니다."
 L["Super compact"] = "초간략"
 L["Both modes"] = "두 모드 모두"
+L["Continue route"] = "경로 계속 진행"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "퀘스트 제공자와 대화하면 가이드 퀘스트를 수락합니다."

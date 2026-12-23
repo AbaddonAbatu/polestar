@@ -223,6 +223,8 @@ local REQUIRED = {
 	vendor = {},
 	level = { level = isNum },
 	money = { money = isNum },
+	currency = { currency = isNum, amount = isNum, currencyName = isStr },
+	pvprank = { pvpRank = isNum },
 	task = { text = isStr },
 	note = { text = isStr },
 	skill = { skill = isStr, level = isNum },
@@ -298,6 +300,11 @@ local function checkWhen(list)
 			if p.frac ~= nil and not isFrac(p.frac) then return false end
 		elseif k == "money" then
 			if not (WHEN_OPS[p.op] and isNum(p.n)) then return false end
+		elseif k == "currency" then
+			if not (not p.neg and WHEN_OPS[p.op] and isNum(p.currency) and p.currency >= 1 and p.currency <= 4294967295 and p.currency % 1 == 0
+				and isNum(p.n) and p.n >= 0 and p.n <= 9007199254740991 and p.n % 1 == 0) then return false end
+		elseif k == "pvprank" then
+			if not (not p.neg and WHEN_OPS[p.op] and isNum(p.n) and p.n >= 0 and p.n <= 14 and p.n % 1 == 0) then return false end
 		elseif k == "onquest" then
 			if type(p.q) ~= "table" or #p.q == 0 then return false end
 			for j = 1, #p.q do
@@ -550,6 +557,10 @@ local function checkGoal(goal)
 	if goal.text ~= nil and type(goal.text) ~= "string" then return "bad text" end
 	if goal.currentLog ~= nil and (goal.currentLog ~= true or goal.t ~= "turnin") then return "bad currentLog" end
 	if goal.t == "rep" and (goal.standing < 1 or goal.standing > 8) then return "standing outside 1-8" end
+	if goal.t == "currency" and not (goal.currency >= 1 and goal.currency <= 4294967295 and goal.currency % 1 == 0
+		and goal.amount >= 1 and goal.amount <= 9007199254740991 and goal.amount % 1 == 0 and goal.currencyName:find("%S")) then return "bad currency" end
+	if goal.t == "pvprank" and not (goal.pvpRank >= 1 and goal.pvpRank <= 14 and goal.pvpRank % 1 == 0) then return "bad PvP rank" end
+	if goal.forItem ~= nil and not (goal.t == "currency" and isNum(goal.forItem) and goal.forItem >= 1 and goal.forItem <= 4294967295 and goal.forItem % 1 == 0) then return "bad forItem" end
 	-- `either` (format 11): one of its step's set.
 	if goal.either ~= nil and goal.either ~= true then return "bad either" end
 	-- `lure` (format 11): an optional `use` of a fishing lure for its step's waters (Engine Own.lureShown).
@@ -743,11 +754,11 @@ local function validate(def)
 		end
 	end
 	if deferred then return nil end
-	return Own.validateSteps(def.steps)
+	return Own.validateSteps(def.steps, packs[def.pack])
 end
 
 -- A guide's steps checked (validate, or a deferred guide's on first read).
-function Own.validateSteps(steps)
+function Own.validateSteps(steps, pack)
 	-- A step's `label` (format 4) names it, once per guide; `along` is true or
 	-- the label of a later step (docs/PACK_FORMAT.md, "Format 4").
 	local labelAt = {}
@@ -768,7 +779,17 @@ function Own.validateSteps(steps)
 			if err then return ("step %d goal %d: %s"):format(s, g, err) end
 		end
 	end
+	local lastLoop = 0
 	for s, step in ipairs(steps) do
+		local loop = step.loop
+		if loop ~= nil then
+			if pack and pack.format and pack.format < 14 then return ("step %d: loop requires format 14"):format(s) end
+			local first = type(loop) == "table" and isStr(loop.to) and labelAt[loop.to]
+			if not first or first >= s or first <= lastLoop or (loop.mode ~= "reset" and loop.mode ~= "keep") then
+				return ("step %d: bad or overlapping loop"):format(s)
+			end
+			lastLoop = s
+		end
 		local along = step.along
 		if along ~= nil and along ~= true and not (isStr(along) and (labelAt[along] or 0) > s) then
 			return ("step %d: bad along"):format(s)
@@ -1076,7 +1097,7 @@ function Own.readSource(def, pace)
 		setfenv(fn, {})
 		ok, list = pcall(fn)
 	end
-	local err = not (ok and type(list) == "table") and "bad steps" or Own.validateSteps(list)
+	local err = not (ok and type(list) == "table") and "bad steps" or Own.validateSteps(list, packs[def.pack])
 	if not err then return list end
 	local r = packs[def.pack]
 	if r then problem(r, "guide-refused", (L["Guide %s was refused: %s."]):format(escape(def.id), escape(err)), def.id) end
@@ -1110,10 +1131,12 @@ end
 --     deferred source with none is not read at all (nil). Most profession
 --     guides' sources are a few hundred KB with no quest in them.
 --   pace: Guides.Pace's, for a scan inside a coroutine (never under pcall)
-function Guides.ReadSteps(def, marks, pace)
+--   required: a second plain text that must also occur (off-route quest items)
+function Guides.ReadSteps(def, marks, pace, required)
 	local steps = rawget(def, "steps")
 	local src = rawget(def, "stepsSrc")
 	if steps or type(src) ~= "string" then return steps, false end
+	if required and not find(src, required, 1, true) then return nil, false end
 	if marks then
 		local found = false
 		for i = 1, #marks do
@@ -1923,7 +1946,7 @@ function Guides.ReplaceSteps(id, steps)
 	if not def then return nil, "unknown guide" end
 	if def.pack == "guides" then return nil, "Polestar's own guide" end
 	if type(steps) ~= "table" or #steps == 0 then return nil, "no steps" end
-	local err = Own.validateSteps(steps)
+	local err = Own.validateSteps(steps, packs[def.pack])
 	if err then return nil, err end
 	local g = {}
 	for k, v in pairs(def.base or def) do

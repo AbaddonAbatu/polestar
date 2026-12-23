@@ -1171,9 +1171,14 @@ L["%s, %s or %d more"] = "%s, %s или еще %d"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "Получить PvP-звание"
 L["Optional, not handed in"] = "Необязательно, задание не сдано"
 L["Optional, still open: %s"] = "Необязательно, осталось: %s"
 L["Optional, still open"] = "Необязательно, ещё не выполнено"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Выберите награду, чтобы сдать задание."
@@ -1625,6 +1630,8 @@ L["Lock arrow"] = "Закрепить стрелку"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Закрепляет стрелку и кнопки действий на месте. Перетаскивание с Shift по-прежнему их двигает."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Включите снова кнопкой у мини-карты или командой /polestar arrow."
 L["Arrow settings"] = "Настройки стрелки"
+L["Point arrow at end goal"] = "Направлять стрелку к цели"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "На открытой местности стрелка указывает прямо на цель или следующую остановку. Маршрут остаётся виден на карте и на земле."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "Корабль до %s"
@@ -2280,6 +2287,8 @@ L["Disenchanting on item tooltips"] = "Распыление в подсказк�
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "Показывать в подземельях"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Если в подземелье гайд автоматически скрывается, кнопка сумок остаётся видимой, когда сумки почти полны."
 L["Warn when supplies run low"] = "Предупреждать, когда запасы на исходе"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Вдали от торговцев в чате один раз появится предупреждение, когда останется 25% от заданного количества или меньше. Пополните запас до уровня выше 25%, чтобы снова получать предупреждения."
 
@@ -2451,6 +2460,7 @@ L["Chain: this part finished"] = "Цепочка: эта часть выполн
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "Источник:"
@@ -2569,6 +2579,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Ч�
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Карта %d"
@@ -2674,6 +2685,8 @@ L["Paired guides"] = "Связанные гайды"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d очк."
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Место"
@@ -2964,6 +2977,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d очк."
+L["%d/%d RP (%d remaining)"] = "%d/%d очк. (осталось %d)"
+L["Rank Points"] = "Очки звания"
+L["Total Rank Points"] = "Всего очков звания"
+L["Weekly rank ceiling"] = "Максимальное звание на неделе"
+L["Weekly cap"] = "Недельный лимит"
+L["Reached"] = "Достигнут"
+L["Not reached"] = "Не достигнут"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Подъемник до %s"
@@ -4569,6 +4590,7 @@ L["Removed imported guide %s."] = "Импортированный гайд %s у
 L["No imported guide with id %s."] = "Нет импортированного гайда с id %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "В гайде %d записей в разделе %s, а строка импорта вмещает там не больше %d."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Открыть Настройки, Гайды сообщества, Импортировать гайд; import clear / import delete <id>: удалить импортированное"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Для импорта циклического маршрута нужно хотя бы два простых шага с одной фиксированной точкой на каждом. Перехода к другому гайду быть не должно."
 
 -- UI/Import.lua
 L["by %s"] = "автор: %s"
@@ -4811,6 +4833,7 @@ L["gold on the account"] = "золота на учётной записи"
 L["Sort: %s"] = "Сортировка: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Поиск по всем гайдам..."
 L["Used in guides:"] = "Нужно в гайдах:"
 L["Don't sell, used in guides:"] = "Не продавать, нужно в гайдах:"
 L["%s: step %d (%s)"] = "%s: шаг %d (%s)"
@@ -6130,6 +6153,7 @@ L["Reset everything"] = "Сбросить все"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Снимает все отметки, пропущенные шаги и сохраненный шаг в этом гайде, включая те, что до вашего последнего прогресса заданий. Гайд начнется с первого задания, которое вы можете взять."
 L["Super compact"] = "Сверхкомпактно"
 L["Both modes"] = "Оба режима"
+L["Continue route"] = "Продолжить маршрут"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Принимает задания гайда, когда вы говорите с дающими их NPC."

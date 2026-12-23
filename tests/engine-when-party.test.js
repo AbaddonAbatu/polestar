@@ -34,6 +34,27 @@ test('`when party` and `when !party`: the step applies while the predicate holds
 	assert.deepEqual(applies(left), [true, false, true, false, true], 'the party left');
 });
 
+test('a party step also follows changes to Honor and PvP rank', () => {
+	const views = playGuide([
+		'step Start', '  task "A"',
+		'step With friends', '  when party 3', '  when currency 1792 >= 7000', '  when pvprank>=4', '  task "B"',
+	], `w.setCurrency(1792, 7000, "Honor Points")
+		w.setPvpRank(4); stub.advance(0.5)
+		local changes = {}
+		Polestar.On("STEP_UPDATED", function() changes[#changes + 1] = E.Applies(2) end)
+		snap()
+		stub.party.n = 3; stub.fire("GROUP_ROSTER_UPDATE"); snap()
+		w.setCurrency(1792, 6999, "Honor Points"); snap()
+		w.setCurrency(1792, 7000, "Honor Points"); snap()
+		w.setPvpRank(3); snap()
+		w.setPvpRank(4); snap()
+		stub.party.n = 0; stub.fire("GROUP_LEFT"); snap()
+		emit(changes)`, GROUP);
+	const updates = views.pop();
+	assert.deepEqual(updates, [true, false, true, false, true, false]);
+	assert.deepEqual(views.map((view) => view.steps[1].applies), [false, true, false, true, false, true, false]);
+});
+
 test('a client without the group calls: `!party` holds and `party` never does', () => {
 	const [view] = playGuide(['step With friends', '  when party 3', '  task "A"', 'step Alone', '  when !party', '  task "B"'], 'snap()');
 	assert.deepEqual([view.live, view.steps.map((s) => s.applies)], [2, [false, true]]);
