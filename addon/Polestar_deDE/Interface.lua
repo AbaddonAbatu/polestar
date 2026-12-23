@@ -766,6 +766,11 @@ L["Switched to Lite Mode: routes, the guide window, pathing, Dungeons and Attune
 L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = "In den Lite-Modus wechseln (Routen, Guide-Fenster, Wegfindung, Dungeons und Einstimmungen)"
 L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = "Modus: Lite-Modus (Routen, Guide-Fenster, Wegfindung, Dungeons und Einstimmungen). Wechsle mit /polestar full."
 L["Free mode: Your quests"] = "Freier Modus: Deine Quests"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "Verwendung: /polestar toggle <Einstellung> oder /polestar set <Einstellung> [on/off]. Den Schlüssel findest du unter /polestar report. Änderungen sind nur außerhalb des Kampfes möglich."
+L["No setting '%s'."] = "Die Einstellung „%s“ gibt es nicht."
+L["%s is not a switch: set it in the settings window."] = "„%s“ ist kein Schalter. Ändere den Wert im Einstellungsfenster."
+L["<setting> Switch a setting on or off by key outside combat."] = "<Einstellung> Schalte eine Einstellung über ihren Schlüssel außerhalb des Kampfes ein oder aus."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<Einstellung> [on/off] Zeige den Schalterstatus an oder ändere ihn außerhalb des Kampfes."
 
 -- Core/Engine.lua
 L["Quest"] = "Quest"

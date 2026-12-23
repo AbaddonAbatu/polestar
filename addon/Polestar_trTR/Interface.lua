@@ -97,6 +97,11 @@ L["Reset everything: clear every tick and skip for the current guide, also those
 -- L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = ""
 -- L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = ""
 -- L["Free mode: Your quests"] = ""
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "Kullanım: /polestar toggle <ayar> veya /polestar set <ayar> [on/off]. /polestar report içinde listelenen bir açma kapama ayarının anahtarını kullan. Yalnızca çatışma dışında değiştirebilirsin."
+L["No setting '%s'."] = "“%s” adlı bir ayar yok."
+L["%s is not a switch: set it in the settings window."] = "“%s” açılıp kapatılamaz. Değeri ayarlar penceresinde değiştir."
+L["<setting> Switch a setting on or off by key outside combat."] = "<ayar> Çatışma dışında anahtarını kullanarak bir ayarı aç veya kapat."
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<ayar> [on/off] Ayarın durumunu göster veya çatışma dışında değiştir."
 
 -- Core/Engine.lua
 L["Quest"] = "Görev"
