@@ -152,6 +152,25 @@ emit(r)`);
 	assert.equal(same.kept, true);
 });
 
+test('progress follows a Free mode replan in the same tab without requesting a plan', () => {
+	const [before, idle, after] = run(`
+local read = Polestar.API.GetProgressSnapshot
+emit(read())
+emit(state())
+w.progress(7001, 1, 5)
+w.turnIn(7001)
+stub.advance(1)
+emit(read())`);
+	assert.equal(before.state, 'active');
+	assert.equal(before.guide.id, 'lookup/free/log');
+	assert.equal(idle.register, 0);
+	assert.equal(idle.reload, 0);
+	assert.equal(idle.changed, 0);
+	assert.equal(after.state, 'active');
+	assert.equal(after.guide.id, before.guide.id);
+	assert.equal(after.guide.stepTotal, before.guide.stepTotal - 1);
+});
+
 test('a plan that changes the guide gives the tab the new one in place, active where it was, in one evaluation', () => {
 	const [before, turned] = run(`
 emit(state())

@@ -22,6 +22,8 @@ pub const ARCADE: &str = "Polestar_Arcade";
 /// The ground trail (#705): its painter and introduction, loaded on demand when the trail is turned on or its
 /// introduction opens; shipped when present (committed), right after our skins.
 pub const GROUND_TRAIL: &str = "Polestar_GroundTrail";
+/// Frame editor, loaded on the first move.
+pub const MOVERS: &str = "Polestar_Movers";
 
 /// The Codex folder (Lookup, Dungeons and Rares read it): a release refuses to go without it.
 pub const CODEX: &str = "Polestar_Codex";
@@ -83,7 +85,7 @@ fn has_toc(addons: &Path, name: &str) -> bool {
 /// Leffe's, loaded on demand by Polestar_Nav's router).
 pub const NAV_PARTS: [&str; 2] = ["Polestar_Nav_EK", "Polestar_Nav_Kalimdor"];
 
-/// The release's folders: the six always shipped, the early language folder, our skins and the ground trail when
+/// The release's folders: the six always shipped, the early language folder, our skins, the ground trail and the frame editor when
 /// there, the walking maps' part addons when written, our guides' faction parts once built (with their races'
 /// guides and legs inside), then the data addons that are built (our guides' texts are in the language folders).
 /// `Polestar_Recorder` ships in an optional zip of its own; `Polestar_Arcade` lives in its own repository and
@@ -93,7 +95,7 @@ pub fn release_addons(addons: &Path) -> Result<Release, String> {
 	let factions = forge_guide::project::FACTION_PARTS.iter().map(|f| forge_guide::project::part_addon(guides, f));
 	let (data, skipped): (Vec<String>, Vec<String>) = data_addons().into_iter().partition(|n| has_toc(addons, n));
 	let mut names: Vec<String> = RELEASE_ADDONS.iter().map(|s| s.to_string()).collect();
-	names.extend([LANGUAGE, SKINS, GROUND_TRAIL].iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
+	names.extend([LANGUAGE, SKINS, GROUND_TRAIL, MOVERS].iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
 	names.extend(NAV_PARTS.iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
 	names.extend(factions.filter(|n| has_toc(addons, n)));
 	names.extend(data);
@@ -277,13 +279,15 @@ mod tests {
 		addon(&root, ARCADE);
 		addon(&root, SKINS);
 		addon(&root, GROUND_TRAIL);
+		addon(&root, MOVERS);
 		let names = release_addons(&root).unwrap().names;
 		let at = |n: &str| names.iter().position(|x| x == n).unwrap();
 		assert!(!names.contains(&ARCADE.to_string()), "Polestar_Arcade is a separate addon and never ships in the main release zip");
 		assert_eq!(at("Polestar_Lookup"), at("Polestar_Options") + 1);
 		assert_eq!(at(SKINS), at("Polestar_Lookup") + 1);
 		assert_eq!(at(GROUND_TRAIL), at(SKINS) + 1);
-		assert!(at(GROUND_TRAIL) < at("Polestar_Nav_EK"));
+		assert_eq!(at(MOVERS), at(GROUND_TRAIL) + 1);
+		assert!(at(MOVERS) < at("Polestar_Nav_EK"));
 	}
 
 	#[test]

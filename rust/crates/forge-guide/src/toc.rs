@@ -150,6 +150,21 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 		],
 	),
 	(
+		"Polestar_Movers",
+		["Polestar: Fenster verschieben", "Polestar: mover marcos", "Polestar: mover marcos", "Polestar : déplacer les cadres", "Polestar 프레임 이동", "Polestar: mover quadros", "Polestar: перемещение окон", "Polestar 框体移动", "Polestar 框架移動"],
+		[
+			"Positioniert die Fenster von Polestar. Wird bei Bedarf geladen.",
+			"Permite mover los marcos de Polestar. Se carga bajo demanda.",
+			"Permite mover los marcos de Polestar. Se carga bajo demanda.",
+			"Permet de déplacer les cadres de Polestar. Chargé à la demande.",
+			"Polestar 프레임의 위치를 조정합니다. 필요할 때 불러옵니다.",
+			"Permite mover os quadros do Polestar. Carregado sob demanda.",
+			"Позволяет перемещать окна Polestar. Загружается по запросу.",
+			"调整 Polestar 框体位置。按需加载。",
+			"調整 Polestar 框架位置。按需載入。",
+		],
+	),
+	(
 		"Polestar_Options",
 		["Polestar-Einstellungen", "Polestar: configuración", "Polestar: configuración", "Polestar : réglages", "Polestar 설정", "Polestar: configurações", "Polestar: настройки", "Polestar 设置", "Polestar 設定"],
 		[

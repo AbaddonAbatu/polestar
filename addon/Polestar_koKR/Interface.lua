@@ -1188,9 +1188,14 @@ L["%s, %s or %d more"] = "%s, %s 외 %d개"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Reach PvP rank"] = "PvP 계급 달성"
 L["Optional, not handed in"] = "선택 사항, 미제출"
 L["Optional, still open: %s"] = "선택 사항, 미완료: %s"
 L["Optional, still open"] = "선택 사항, 미완료"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "보상을 선택해 제출을 마치십시오."
@@ -1642,6 +1647,8 @@ L["Lock arrow"] = "화살표 고정"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "화살표와 행동 버튼을 제자리에 고정합니다. Shift-드래그로는 계속 옮길 수 있습니다."
 L["Turn it back on from the minimap button or /polestar arrow."] = "미니맵 버튼이나 /polestar arrow로 다시 켤 수 있습니다."
 L["Arrow settings"] = "화살표 설정"
+L["Point arrow at end goal"] = "목표를 향해 화살표 표시"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "탁 트인 곳에서는 화살표가 목표나 다음 경유지를 바로 가리킵니다. 지도와 지면에는 경로가 그대로 표시됩니다."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "%s행 배"
@@ -2296,6 +2303,10 @@ L["Disenchanting on item tooltips"] = "아이템 툴팁에 마력 추출 표시"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "던전에서도 표시"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "던전에서 가이드가 자동으로 숨겨져도 가방이 거의 가득 차면 가방 버튼이 표시됩니다."
+L["Warn when supplies run low"] = "보급품이 부족하면 알림"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "상인에게서 멀리 있을 때 보급품이 목표 수량의 25% 이하로 줄면 대화창에 한 번 알립니다. 25%를 넘게 채우면 다시 알림을 받을 수 있습니다."
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "얼라이언스 전용"
@@ -2465,6 +2476,7 @@ L["Chain: this part finished"] = "연계: 이 부분 완료"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "출처"
@@ -2583,6 +2595,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "검
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "지도 %d"
@@ -2688,6 +2701,8 @@ L["Paired guides"] = "연계 가이드"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+L["%d/%d RP"] = "%d/%d 계급 점수"
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "위치"
@@ -2814,6 +2829,7 @@ L["You have %s."] = "보유 금액: %s."
 L["Take me there"] = "그곳으로 안내"
 L["Riding trainer"] = "탈것 상급자"
 L["Right-click to bring this quest back"] = "우클릭하여 이 퀘스트 되돌리기"
+L["Right-click to show on map"] = "우클릭하여 지도에 표시"
 L["Right-click to tick it done or skip this quest"] = "우클릭하여 완료로 표시하거나 이 퀘스트 건너뛰기"
 L["Skip this quest"] = "이 퀘스트 건너뛰기"
 L["This quest and the ones that follow from it are skipped, in every guide. Right-click it again to bring it back."] = "이 퀘스트와 후속 퀘스트를 모든 가이드에서 건너뜁니다. 다시 우클릭하면 되돌릴 수 있습니다."
@@ -2933,18 +2949,24 @@ L["No guide of your route takes, works or hands these in. Click to see them and 
 L["Click to see its quests in Dungeons"] = "클릭하여 던전에서 퀘스트 보기"
 L["Click to open it in Dungeons"] = "클릭하여 던전에서 열기"
 L["Click for a guide to it, through what it needs first"] = "클릭하면 먼저 필요한 퀘스트부터 차례로 가이드합니다"
+L["You were further on in this guide when you started, so the route passed it."] = "가이드를 시작할 때 이미 이 퀘스트보다 더 진행한 상태라 경로에서 건너뛰었습니다."
+L["Click to take it back into the route, × to dismiss it"] = "클릭하면 경로에 다시 추가하고 ×를 누르면 목록에서 지웁니다"
 L["Brings back the quests it leaves out. Settings, Automation turns it on again."] = "제외한 퀘스트를 다시 표시합니다. 설정의 자동화에서 다시 켤 수 있습니다."
 L["Click to see them, each with an Abandon button"] = "클릭하면 포기 버튼과 함께 목록을 봅니다"
 L["Too far below the next quests: the guide has you grind to the level they need. Or do what's around you first."] = "다음 퀘스트보다 레벨이 너무 낮아 가이드가 필요한 레벨까지 사냥하도록 안내합니다. 주변의 할 일을 먼저 해도 됩니다."
 L["Click to see its step"] = "클릭하면 해당 단계를 봅니다"
 L["You're %d: the quests after this are level %s"] = "현재 %d레벨: 다음 퀘스트는 %s레벨입니다"
 L["Worth doing near here: %s"] = "근처에서 할 만한 퀘스트: %s"
+L["1 quest you skipped earlier"] = "앞서 건너뛴 퀘스트 1개"
+L["%d quests you skipped earlier"] = "앞서 건너뛴 퀘스트 %d개"
+L["Skipped earlier"] = "앞서 건너뜀"
 L["%d left out here"] = "여기서 %d개 제외됨"
 L["Left out here"] = "여기서 제외됨"
 L["Turn off Skip grey quests"] = "회색 퀘스트 건너뛰기 끄기"
 L["This guide stays open in its tab and picks up by itself at that level."] = "이 가이드는 탭에 열린 채로 남아 있다가 그 레벨이 되면 저절로 이어집니다."
 L["Click to switch to its tab"] = "클릭하여 해당 탭으로 전환"
 L["Click to open it in a new tab"] = "클릭하여 새 탭에서 열기"
+L["Leaves it out of the route and off this list."] = "경로에서 제외한 채 이 목록에서 지웁니다."
 L["Hides this line until more quests are off your route."] = "경로에서 벗어난 퀘스트가 더 생길 때까지 이 줄을 숨깁니다."
 L["Level with %s meanwhile: this guide picks up at level %d"] = "그동안 %s(으)로 레벨업하십시오: 이 가이드는 %d레벨에 이어집니다"
 L["%s is done."] = "%s 완료."
@@ -2977,6 +2999,14 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Find a group for %s"] = ""
 -- L["Find a group in WoW"] = ""
 -- L["Progress includes skipped steps and steps completed out of order."] = ""
+L["%d RP"] = "%d 계급 점수"
+L["%d/%d RP (%d remaining)"] = "%d/%d 계급 점수 (%d 남음)"
+L["Rank Points"] = "계급 점수"
+L["Total Rank Points"] = "총 계급 점수"
+L["Weekly rank ceiling"] = "이번 주 최고 계급"
+L["Weekly cap"] = "주간 상한"
+L["Reached"] = "도달"
+L["Not reached"] = "미도달"
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "%s행 승강기"
@@ -4552,7 +4582,6 @@ L["Death Wish is a big cooldown for elites and a fear breaker. It also opens Blo
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Shortest Path Forever에 안내 맡기기"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다. 끄면: Polestar가 안내하며, Shortest Path Forever에서 시작한 여정이 진행되는 동안에만 물러납니다."
 
 -- Core/Import.lua
 L["Imported"] = "가져온 가이드"
@@ -4585,6 +4614,7 @@ L["Removed imported guide %s."] = "가져온 가이드 %s 삭제했습니다."
 L["No imported guide with id %s."] = "ID가 %s인 가져온 가이드가 없습니다."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "%2$s에 가이드 항목이 %1$d개입니다. 가져오기 문자열에는 최대 %3$d개까지 담을 수 있습니다."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "설정, 커뮤니티 가이드, 가이드 가져오기 열기; import clear / import delete <id>: 가져온 가이드 제거"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "반복할 경로를 가져오려면 고정 경유지가 하나씩 있는 단순한 단계가 두 개 이상 필요하며, 다음 가이드로 연결되지 않아야 합니다."
 
 -- UI/Import.lua
 L["by %s"] = "작성자 %s"
@@ -4827,6 +4857,7 @@ L["gold on the account"] = "계정 보유 골드"
 L["Sort: %s"] = "정렬: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "모든 가이드 검색 중..."
 L["Used in guides:"] = "사용되는 가이드:"
 L["Don't sell, used in guides:"] = "판매 금지, 사용되는 가이드:"
 L["%s: step %d (%s)"] = "%s: %d단계 (%s)"
@@ -4870,6 +4901,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "사용법: /polestar restock [drink|food|ammo|<아이템>] <수량>"
 L["Restock: %s forgotten"] = "보충: %s 잊음"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "상인에게서 보충할 수량: 음료, 음식, 탄약 또는 아이템"
+L["%s low: %d of %d. Restock at a merchant."] = "%s 부족: 현재 %d개, 목표 %d개. 상인에게서 보충하세요."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "경로가 제출 지점을 지나쳤습니다"
@@ -5151,7 +5183,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "기존 Polestar, Halo, Hearth 설정은 Celestial, Halo, Folio로 자연스럽게 이어집니다."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "지역마다 별도의 채널이 있습니다. 채널이 차단되면 파티 찾기가 다른 채널을 시도합니다."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -6093,6 +6125,7 @@ L["Grid"] = "격자"
 L["Lines to line frames up on; a dragged frame lands on them."] = "프레임을 맞춰 정렬할 선. 끌어 놓은 프레임이 선에 붙습니다."
 L["Snap"] = "맞춤"
 L["Frames line up with the screen's centre and with each other's edges as you drag."] = "끄는 동안 프레임이 화면 중앙과 서로의 가장자리에 맞춰 정렬됩니다."
+L["Move frames could not load. Check that Polestar_Movers is installed and enabled."] = "프레임 이동을 불러오지 못했습니다. Polestar_Movers가 설치되고 활성화되어 있는지 확인하세요."
 L["You can't move frames in combat."] = "전투 중에는 프레임을 옮길 수 없습니다."
 L["Move Polestar's frames (again to lock them)"] = "Polestar 프레임 이동 (다시 누르면 잠금)"
 L["Lock Polestar's frames in place"] = "Polestar 프레임 위치 잠금"
@@ -6145,6 +6178,7 @@ L["Reset everything"] = "전체 초기화"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "이 가이드의 모든 체크, 건너뛴 단계, 저장된 단계를 지웁니다. 마지막 퀘스트 진행 이전의 것도 포함합니다. 가이드는 받을 수 있는 첫 퀘스트부터 시작합니다."
 L["Super compact"] = "초간략"
 L["Both modes"] = "두 모드 모두"
+L["Continue route"] = "경로 계속 진행"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "퀘스트 제공자와 대화하면 가이드 퀘스트를 수락합니다."
@@ -6172,6 +6206,9 @@ L["Getting around"] = "이동 수단"
 L["Hearth and travel"] = "귀환석과 이동"
 L["Follow the game's waypoint"] = "게임 웨이포인트 따르기"
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다."
+L["Step aside for Shortest Path Forever journeys"] = "Shortest Path Forever 여정 중 안내 숨기기"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Shortest Path Forever 여정 중에는 Polestar의 화살표, 경로선, 이동 안내를 숨깁니다. 두 화살표를 모두 보려면 이 옵션을 끄세요. Shortest Path Forever가 시체로 안내할 때는 여전히 Polestar 안내가 숨겨집니다."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "희귀, 이동, 지역"
@@ -7123,10 +7160,12 @@ L["Say"] = "일반 대화"
 L["Yell"] = "외치기"
 L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = "파티 찾기: 같은 퀘스트를 진행 중인 Polestar 사용자를 클릭 한 번으로 찾고 파티를 맺습니다.\n\n켜짐: 검색할 수 있으며 파티 찾기가 전용 채널에 참가합니다. 채널은 대화창에 숨겨져 있지만 공개 채널이므로 누구나 참가해 검색 정보(이름, 레벨, 직업, 지역, 퀘스트)를 볼 수 있습니다.\n꺼짐: 아무것도 보내지 않고 응답하지 않습니다.\n\n기본값: 켜짐.\n\n명령어: /polestar finder (패널), search, stop, announce, test (채널 확인), debug."
 L["Same zone only"] = "같은 지역만"
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
--- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
--- L["Starts the search for the quest on your current step."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = "검색 후 같은 지역 350야드 이내에 있으며 퀘스트를 공유하는 플레이어와 함께합니다. 두 플레이어 모두 켜져 있어야 합니다.\n\n자동 파티가 켜져 있으면 350야드 이내인지 확인하기 위해 일치하는 플레이어에게 내 위치가 귓속말로 전송됩니다.\n\n켜짐: 클릭 없이 자동으로 초대하거나 초대를 수락합니다.\n꺼짐: 목록에서 직접 선택합니다(귓속말, 초대).\n\n기본값: 꺼짐."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = "현재 지역의 플레이어만 표시합니다(자동 파티는 항상 같은 지역 및 350야드 이내 필요).\n\n켜짐: 다른 지역의 플레이어는 목록에서 숨깁니다.\n꺼짐: 다른 지역의 플레이어도 수동 초대를 위해 목록에 표시됩니다.\n\n기본값: 켜짐."
+L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = "다른 플레이어가 현재 단계의 퀘스트를 검색할 때입니다.\n\n켜짐: 클릭 없이 숨겨진 귓속말(이름, 레벨, 직업, 언어, 파티 크기, 진행 수치가 포함된 공유 퀘스트, 위치 제외)로 응답하여 상대 목록에 표시됩니다.\n꺼짐: 같은 시간에 검색한 플레이어만 만납니다.\n\n기본값: 켜짐."
+L["Starts the search for the quest on your current step."] = "현재 단계 퀘스트의 검색을 시작합니다."
+L["Include group suggestions I click"] = "선택한 파티 퀘스트 추천 포함"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "화살표가 ‘이곳에 온 김에’에서 선택한 파티 퀘스트를 가리키면 근처에 갔을 때 파티 찾기 창이 열리고 ‘파티 찾기’에 해당 퀘스트가 포함됩니다. 창을 열 때는 아무것도 전송하지 않습니다.\n\n추천 항목의 파티 버튼은 항상 해당 퀘스트만 검색합니다.\n\n기본값: 켜짐."
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex가 설치되지 않았습니다: 마을과 이동 거점만 표시합니다."
@@ -7184,7 +7223,7 @@ L["%s: refused (%s)."] = "%s: 거부됨 (%s)."
 L["%s: not available (%s)."] = "%s: 사용할 수 없음 (%s)."
 L["Search channel in use: %s."] = "사용 중인 검색 채널: %s."
 L["No channel answered. Only whisper replies will work."] = "응답한 채널이 없습니다. 귓속말 응답만 작동합니다."
--- L["all %d chat channels are full"] = ""
+L["all %d chat channels are full"] = "대화 채널 %d개가 모두 가득 찼습니다"
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "인스턴스 안에서는 검색할 수 없습니다."
@@ -7291,7 +7330,7 @@ L["Routes, pathing, Dungeons and Attunements."] = "경로, 길 안내, 던전 �
 L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던전 및 입장 조건"
 
 -- GroupFinder/Door.lua
--- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""
+L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = "라이트 모드에서는 파티 찾기가 꺼집니다. 전체 모드로 돌아가려면 /polestar full을 사용하세요."
 
 -- Alts/Leveling.lua
 -- L["Time"] = ""
@@ -7312,16 +7351,16 @@ L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던�
 -- L["%d kills · %d quests"] = ""
 
 -- GroupFinder/Comm.lua
--- L["Searching is paused while on a flight path."] = ""
--- L["That quest is not open in your quest log."] = ""
--- L["No quest to group for on your current step."] = ""
+L["Searching is paused while on a flight path."] = "비행 경로로 이동하는 동안에는 검색이 일시 중지됩니다."
+L["That quest is not open in your quest log."] = "해당 퀘스트가 퀘스트 목록에 열려 있지 않습니다."
+L["No quest to group for on your current step."] = "현재 단계에 파티를 찾을 퀘스트가 없습니다."
 
 -- GroupFinder/UI/Panel.lua
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = ""
--- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
--- L["Current step: %s"] = ""
--- L["No one found yet. Players who search for your current quest later show up here."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = "검색 후 같은 지역 350야드 이내에 있으며 퀘스트를 공유하는 플레이어와 자동으로 파티를 구성합니다(양쪽 모두 켜야 함). 자동 파티를 켜면 350야드 이내인지 확인하기 위해 일치하는 플레이어에게 내 위치가 귓속말로 전송됩니다."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = "현재 지역의 플레이어만 표시합니다(자동 파티는 항상 같은 지역 및 350야드 이내가 필요합니다)."
+L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = "다른 플레이어가 현재 단계의 퀘스트를 검색하면 숨겨진 귓속말로 응답합니다(이름, 레벨, 직업, 언어, 파티 크기 및 공유 퀘스트만 전송되며 위치는 전송되지 않습니다)."
+L["Current step: %s"] = "현재 단계: %s"
+L["No one found yet. Players who search for your current quest later show up here."] = "아직 찾은 플레이어가 없습니다. 나중에 현재 퀘스트를 검색하는 플레이어가 여기에 표시됩니다."
 
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "단축키 및 게임패드"
@@ -7333,12 +7372,12 @@ L["Ctrl+Left-click"] = "Ctrl+왼쪽 클릭"
 L["Alt+Left-click"] = "Alt+왼쪽 클릭"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "수락 전"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "파티 찾기 채널 %s에 입장할 수 없습니다. 대화 채널 %d개를 모두 사용 중입니다. 사용자 설정 채널 하나에서 나간 후 파티 찾기 또는 테스트를 다시 시도하세요."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "게임에서 이 캐릭터의 파티 찾기 채널 %s 이용을 허용하지 않아 검색 요청을 보낼 수 없습니다. Polestar는 이 제한을 해제할 수 없습니다. 귓속말로는 계속 답할 수 있습니다."
+L["the game does not allow it"] = "게임에서 허용하지 않음"
 
 -- Wish.lua
 L["For your wish list: %s"] = "위시리스트: %s"
@@ -7363,7 +7402,6 @@ L["Wish list"] = "위시리스트"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever가 가이드 중입니다. Polestar 화살표를 쓰려면 \"설치 시 Shortest Path Forever로 가이드\"를 끄십시오(설정, 화살표 및 경로)."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever가 안내 중입니다. Polestar의 화살표를 사용하려면 \"설치 시 Shortest Path Forever로 가이드\"(옵션, 연동)를 끄세요."
 -- L["Guide with Shortest Path Forever when it's installed"] = "설치 시 Shortest Path Forever로 가이드"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "가이드 탐색에는 게임패드가 필요합니다. 게임 설정에서 켜고 게임패드를 연결하십시오."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "직업과 전문화에 맞는 특성 계획을 따릅니다 (/pole talents). 지금은 성기사만."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "특성 계획은 지금은 성기사만 있습니다. 다른 직업도 추가됩니다."
@@ -8133,4 +8171,5 @@ L["Wish list"] = "위시리스트"
 -- L["Feral"] = "야성"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 -- L["Also in 0.5.0"] = "0.5.0의 다른 변경점"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다. 끄면: Polestar가 안내하며, Shortest Path Forever에서 시작한 여정이 진행되는 동안에만 물러납니다."
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."

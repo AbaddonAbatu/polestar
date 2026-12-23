@@ -88,7 +88,7 @@ function Data.Pack(name)
 	end
 	local ok, loaded, reason = ns.LoadNoted(load, name)
 	if not ok then
-		ns.Debug("Data.Pack:", name, tostring(loaded))
+		ns.Debug("Data.Pack:", name, tostring(readable(loaded)))
 		state[name] = { loaded = false, reason = "error" }
 		return false, "error"
 	end
@@ -121,7 +121,8 @@ end
 -- there (Polestar_FreeMode, the quest-log modes, Polestar_Options and Polestar_Lookup load on demand but are part
 -- of every release); our skins and layouts (Polestar_Skins: a player on none
 -- of them never loads it), the ground trail (Polestar_GroundTrail: without it the
--- trail can't be turned on, and says so), the walking routes (Polestar_Nav),
+-- trail can't be turned on, and says so), the frame editor (Polestar_Movers),
+-- the walking routes (Polestar_Nav),
 -- the Language setting's early copy (Polestar_Language: without it what
 -- loads with the files stays in the client's language), quest and item
 -- packs and the language folder of the client's language (Names.PackName(),
@@ -129,7 +130,7 @@ end
 -- interface, names and guide texts to English; a
 -- source install may not build the packs), but when present they must be the
 -- same version.
-local COMPANIONS = { "Polestar_Guides", "Polestar_Codex", "Polestar_FreeMode", "Polestar_GroundTrail", "Polestar_Options", "Polestar_Lookup", "Polestar_Skins", "Polestar_Nav", "Polestar_Language", "Polestar_QuestDB", "Polestar_ItemDB" }
+local COMPANIONS = { "Polestar_Guides", "Polestar_Codex", "Polestar_FreeMode", "Polestar_GroundTrail", "Polestar_Options", "Polestar_Lookup", "Polestar_Movers", "Polestar_Skins", "Polestar_Nav", "Polestar_Language", "Polestar_QuestDB", "Polestar_ItemDB" }
 local REQUIRED = { Polestar_Guides = true, Polestar_Codex = true, Polestar_FreeMode = true, Polestar_Options = true, Polestar_Lookup = true }
 
 -- The folders folded into others (#3507 in 0.4.3, and Polestar_GroupFinder):

@@ -26,7 +26,8 @@ pub fn readme(version: &str, names: &[String]) -> String {
 			"   finished-quest guide (loaded when one opens); Polestar_Options the settings window",
 			"   and Polestar_Lookup the Lookup window (loaded when you open them);",
 			"   Polestar_Skins Polestar's skins and guide window layouts",
-			"   (loaded when you use one); Polestar_Nav",
+			"   (loaded when you use one); Polestar_Movers the frame editor",
+			"   (loaded on first use); Polestar_Nav",
 			"   the arrow's walking routes",
 			"   (Shortest Path Forever's pathing, by Cillian Berragan, GPL-3.0 or",
 			"   later: see its LICENSE and CREDITS.md); the language folders",
@@ -128,7 +129,8 @@ mod tests {
 
 	#[test]
 	fn the_readme_names_every_folder_shipped_in_crlf_lines() {
-		let names: Vec<String> = ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Lookup", "Polestar_Codex"].iter().map(|s| s.to_string()).collect();
+		let names: Vec<String> =
+			["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Lookup", "Polestar_Movers", "Polestar_Codex"].iter().map(|s| s.to_string()).collect();
 		let text = readme("0.2.0", &names);
 		assert!(text.starts_with("Polestar 0.2.0\r\n"));
 		assert!(text.contains("_forever_/Interface/AddOns/"));

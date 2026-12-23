@@ -201,7 +201,7 @@ fn pack_leaves_polestar_arcade_out_of_the_release_even_when_present() {
 #[test]
 fn the_polestar_folder_carries_the_gpl_and_install_steps_naming_every_folder_shipped() {
 	let mut addons = RELEASE.to_vec();
-	addons.extend(["Polestar_QuestDB", "Polestar_ItemDB"]);
+	addons.extend(["Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Movers"]);
 	let root = checkout("readme", &addons);
 	let r = pack_ours(&root, &root.join("dist"));
 	assert_eq!(r.status, 0, "{}", r.out());
@@ -210,12 +210,36 @@ fn the_polestar_folder_carries_the_gpl_and_install_steps_naming_every_folder_shi
 	assert_eq!(get("Polestar/LICENSE"), std::fs::read(repo().join("LICENSE")).unwrap());
 	let readme = String::from_utf8(get("Polestar/README.txt")).unwrap();
 	assert!(readme.starts_with(&format!("Polestar {VERSION}\r\n")));
-	for n in ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Lookup", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex"] {
+	for n in ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Lookup", "Polestar_Movers", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex"] {
 		assert!(readme.contains(&format!("\r\n     {n}\r\n")), "{n}");
+	}
+	for name in ["Polestar_Lookup", "Polestar_Movers"] {
+		assert!(!get(&format!("{name}/{name}.toc")).is_empty());
+		assert!(!get(&format!("{name}/Main.lua")).is_empty());
 	}
 	assert!(!readme.contains("     Polestar_Recorder\r\n"));
 	// The adapted GPL-3.0-or-later code inside Polestar/ is named where it ships.
 	assert!(String::from_utf8(get("Polestar/LICENSE")).unwrap().contains("\nPortions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever,\n"));
+}
+
+#[test]
+fn the_install_steps_count_the_full_release_and_name_both_windows_and_the_frame_editor() {
+	use forge_release::addons::{data_addons, release_addons, GROUND_TRAIL, LANGUAGE, MOVERS, NAV_PARTS, SKINS};
+
+	let dir = tmp("full-install");
+	let data = data_addons();
+	let mut parts = vec![LANGUAGE, SKINS, GROUND_TRAIL, MOVERS, "Polestar_Guides_Alliance", "Polestar_Guides_Horde"];
+	parts.extend(NAV_PARTS);
+	parts.extend(data.iter().map(String::as_str));
+	fake_addons(&dir, &parts);
+	let names = release_addons(&dir).unwrap().names;
+	let instructions = std::fs::read_to_string(repo().join("README.md")).unwrap();
+	let install = regex::Regex::new(r"Unzip it[^:]+").unwrap().find(&instructions).unwrap().as_str();
+	assert!(install.contains(&format!("{} Polestar folders", names.len())));
+	for name in ["Polestar_Options", "Polestar_Lookup", MOVERS] {
+		assert!(names.iter().any(|n| n == name), "release must ship {name}");
+		assert!(install.contains(&format!("`{name}`")), "README.md must list {name} in the install steps");
+	}
 }
 
 #[test]

@@ -326,6 +326,22 @@ return {
 		end,
 		["qol.restock"] = { prepare = function() QoL.Restock.Set("drink", 20) end, probe = restock,
 			cleanup = function() QoL.Restock.Set("drink", nil) end },
+		["qol.restockLow"] = {
+			with = { ["qol.restock"] = true, ["ui.chatMessages"] = true },
+			prepare = function()
+				q.addItem(0, 1, 30, 10)
+				QoL.Restock.Set("drink", 20)
+			end,
+			probe = function()
+				local before = #stub.messages
+				q.bags[0].slots[1].stackCount = 5
+				bagsChanged()
+				q.bags[0].slots[1].stackCount = 10
+				bagsChanged()
+				return #stub.messages == before + 1 and stub.messages[before + 1]:find("Drinks low", 1, true) ~= nil
+			end,
+			cleanup = function() QoL.Restock.Set("drink", nil); emptyBags() end,
+		},
 		["Quality of Life:Drinks"] = restock,
 		["Quality of Life:Food"] = restock,
 		["Quality of Life:Ammunition"] = restock,

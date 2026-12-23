@@ -13,7 +13,7 @@
 //! Login: the settings overhaul (0.3.8) kept the settings out of it. LOGIN_BASE, the core at login on 0.3.7
 //! final, is printed beside the figure: what the core has grown by since. What the overhaul put out of the
 //! login, into Polestar_Options: the window, its pages and previews, the settings-only widgets (UI/Controls.lua),
-//! every module's rows (<Module>/Options.lua there), Unlock mode (UI/Movers.lua; core keeps its door), the profile
+//! every module's rows (<Module>/Options.lua there), the frame registry (UI/Movers.lua), the profile
 //! strings (Core/ProfileStrings.lua) and the skin picker's cards and presets (Theme/SkinPicker.lua); the Skin
 //! API's checks went to their own load-on-demand part, loaded only when another addon brought a skin (back in the
 //! core since 0.4.3, #3507: 62 KiB); our own skins and the Atlas layout are one folder of their own,
@@ -78,11 +78,12 @@ stub.advance(1)
 fn after_login_nothing_of_the_settings_window_is_loaded_and_the_first_show_options_loads_it_once() {
 	let out = run(r#"
 local UI = Polestar.UI
+assert(not C_AddOns.IsAddOnLoaded("Polestar_Movers") and count("Polestar_Movers") == 0)
 local login = {
 	options = UI.Options ~= nil, frame = _G.PolestarOptions ~= nil, profiles = UI.Profiles ~= nil,
 	toastsPreview = UI.Toasts.Preview ~= nil, loaded = C_AddOns.IsAddOnLoaded("Polestar_Options"),
 	asked = stub.addonsLoaded.Polestar_Options == true,
-	-- The settings-only widgets, Unlock mode and the profile strings are the settings' addon's too.
+	-- The settings-only widgets, frame registry and the profile strings are the settings' addon's too.
 	swatch = Polestar.Widgets.Swatch ~= nil, cards = Polestar.Widgets.Cards ~= nil, movers = _G.PolestarMovers ~= nil,
 	moversWaiting = type(Polestar.Movers.pending) == "table", strings = Polestar.Profiles.pendingPositions == nil,
 	-- What core keeps: the opener, the size's default, the Blizzard category, the toasts' and trackers' looks.
@@ -97,6 +98,8 @@ Polestar.Fire("TOGGLE_OPTIONS")
 local hidden = not PolestarOptions:IsShown()
 Polestar.Fire("TOGGLE_OPTIONS")
 Polestar.Fire("SHOW_OPTIONS", "about")
+assert(not C_AddOns.IsAddOnLoaded("Polestar_Movers") and count("Polestar_Movers") == 0)
+assert(not C_AddOns.IsAddOnLoaded("Polestar_Lookup") and count("Polestar_Lookup") == 0)
 emit({ login = login, first = first, hidden = hidden, again = PolestarOptions:IsShown(), loads = count("Polestar_Options"),
 	page = UI.Options.page.key, all = #loads })"#);
 	assert_eq!(
@@ -199,6 +202,7 @@ local loaded = full() - base
 Polestar.UI.ShowLookup()
 stub.advance(0.5)
 local opened = full() - base
+assert(count("Polestar_Movers") == 0 and count("Polestar_Options") == 0)
 emit({ core = base, loaded = loaded, opened = opened, replaced = Polestar.UI.ShowLookup ~= door,
 	shown = PolestarPicker:IsShown() and Polestar.UI.Picker.Section() == "Lookup", loads = count("Polestar_Lookup") })"#);
 	assert_eq!(out["shown"], true);

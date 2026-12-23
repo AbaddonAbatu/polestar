@@ -1428,7 +1428,7 @@ end
 local function barKind(goal)
 	local p = goal.progress
 	if type(p) ~= "table" or type(p.max) ~= "number" or p.max <= 0 then return nil end
-	if p.kind == "skill" or p.kind == "rep" or p.kind == "wait" then return p.kind end
+	if p.kind == "skill" or p.kind == "rep" or p.kind == "wait" or p.kind == "pvprank" then return p.kind end
 	if goal.subjectKind == "achievement" then return "count" end
 	return nil
 end
@@ -1439,7 +1439,7 @@ function UI.GoalProgress(goal)
 	local p = goal.progress
 	if type(p) == "table" and type(p.max) == "number" and p.max > 1 then
 		local kind = barKind(goal)
-		if kind == "skill" or kind == "rep" or kind == "wait" then return nil end
+		if kind == "skill" or kind == "rep" or kind == "wait" or kind == "pvprank" then return nil end
 		return format("%d/%d", p.cur or 0, p.max)
 	end
 	return nil
@@ -1460,6 +1460,13 @@ function UI.GoalBar(goal)
 	if kind == "wait" then
 		local left = math.max(0, p.cur or 0)
 		return frac, format(L["%d:%02d left"], math.floor(left / 60), left % 60)
+	end
+	if kind == "pvprank" then
+		local label = L["PvP rank"] .. " " .. format("%d/%d", p.cur or 0, p.max)
+		if type(p.rankPoints) == "number" and type(p.rankPointsThreshold) == "number" then
+			label = label .. "  \194\183  " .. format(L["%d/%d RP"], p.rankPoints, p.rankPointsThreshold)
+		end
+		return frac, label
 	end
 	local name = p.label
 	if name and kind == "skill" and goal.text and goal.text:find(name, 1, true) then name = nil end

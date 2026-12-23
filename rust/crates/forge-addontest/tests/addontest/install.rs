@@ -40,6 +40,7 @@ const RELEASE: &[&str] = &[
 	"Polestar_FreeMode",
 	"Polestar_Options",
 	"Polestar_Lookup",
+	"Polestar_Movers",
 	"Polestar_Skins",
 	"Polestar_deDE",
 	"Polestar_zhCN",
