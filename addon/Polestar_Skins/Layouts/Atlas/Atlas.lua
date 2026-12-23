@@ -1338,6 +1338,13 @@ local function hereRows(here, height)
 				local w = r.Text:GetWidth() or 0
 				if w > 0 then r.Text:SetWidth(math.max(40, w - math.ceil(c:GetStringWidth()) - 4)) end
 			end
+			-- The group finder's button (GF.HereFinder) left of them, as on a step's rows: Polestar's own layout hangs
+			-- it from the ×, on top of the distance here. The text's width leaves it its room.
+			local finder = rawget(r, "psFinder")
+			if type(finder) == "table" and finder:IsShown() then
+				finder:ClearAllPoints()
+				finder:SetPoint("RIGHT", count and own.count or r.Dist, "LEFT", -4, 0)
+			end
 			-- As tall as its text wraps to, a line a row (OPT_ROW).
 			local h = rowHeight(math.floor(r.Text:GetStringHeight() + 0.5), lineH)
 			local chip = rawget(r, "psChip")
@@ -1746,8 +1753,12 @@ end
 local function fillTrain(f, width)
 	local advice = Core.training()
 	local trainer = not advice.guide and advice.trainer or nil
-	local place = (advice.title and advice.title ~= "" and advice.title)
-		or (trainer and (trainer.npcName or (trainer.map and Core.mapName(trainer.map)))) or nil
+	local text = trainer and tr("New spells") or tr("New spells at your class trainer")
+	local place = trainer and (trainer.npcName or (trainer.map and Core.mapName(trainer.map)))
+	if advice.guide and type(advice.steps) == "number" then
+		text = advice.steps <= 1 and tr("Current step") or string.format(tr("In %d steps"), advice.steps)
+		place = advice.title and advice.title ~= "" and advice.title or nil
+	end
 	f.psTrainer = trainer
 	capsLabel(f.Label)
 	f.Label:SetText(Core.upper(tr("Training due")))
@@ -1755,7 +1766,7 @@ local function fillTrain(f, width)
 	local rowY = cardHead(f, f.Label)
 	rowFont(f.Text)
 	f.Text:SetTextColor(Theme.Color("text"))
-	f.Text:SetText(tr("New spells at your class trainer"))
+	f.Text:SetText(text)
 	Theme.Font(f.Place, "small")
 	f.Place:SetTextColor(Theme.Color("textMuted"))
 	f.Place:SetText(place or "")

@@ -856,6 +856,7 @@ function ns.Dispatching() return busDepth > 0 end
 
 local buses = {} -- unit or "" -> { frame, handlers = { event -> { { fn, live }, ... } } }
 local eventDepth, eventsDirty = 0, false
+function ns.EventDispatching() return eventDepth > 0 end
 
 local function settle(bus, event)
 	local list = bus.handlers[event]
@@ -1450,13 +1451,17 @@ function ns.GuideWindowOn()
 	return ns.Get("ui.shown") ~= false and not awayInside
 end
 
--- UI/GuideFrame.lua: whether the window is waiting out an instance. A change
--- fires GUIDE_SHOWN, for what goes and comes back with the guide.
-function ns.SetGuideAwayInside(away)
-	away = away and true or false
-	if away == awayInside then return end
-	awayInside = away
+-- The instance kind the guide is waiting out, or false. A direct move from
+-- a dungeon to another kind also refreshes the bag button (#4290).
+function ns.SetGuideAwayInside(kind)
+	kind = kind or false
+	if kind == awayInside then return end
+	awayInside = kind
 	ns.Fire("GUIDE_SHOWN", ns.GuideShown())
+end
+
+function ns.GuideAwayInDungeon()
+	return awayInside == "party"
 end
 
 ---------------------------------------------------------------------------

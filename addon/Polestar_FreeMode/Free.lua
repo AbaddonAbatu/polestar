@@ -430,6 +430,24 @@ local function bankedItems(rec)
 	return out
 end
 
+-- A target, drop, giver or hand-in the Codex puts inside an instance is at
+-- its entrance, as in Lookup's quest guides (#4895: The Power to Destroy...'s
+-- books, from inside Ragefire Chasm, went to the objective's own recorded
+-- spot on Orgrimmar's map, the bank), while the player is outside that
+-- instance: one already inside isn't sent back out to its door.
+-- -> Lookup.QuestStep's opts.inside | nil
+local function insideOf()
+	local D, Cx, C = ns.Dungeons, ns.Codex, ns.Compat
+	local here = D and D.ForMap and C.GetInstanceMapID and D.ForMap(C.GetInstanceMapID())
+	return D and D.InsideEntrance and function(kind, id)
+		if here then
+			local r = Cx and (kind == "npc" and Cx.Npc and Cx.Npc(id) or kind == "object" and Cx.Object and Cx.Object(id)) or nil
+			if r and r.instance == here then return nil end
+		end
+		return D.InsideEntrance(kind, id)
+	end
+end
+
 local function questRow(q, from, p, details)
 	local C, K = Codex(), ns.Compat
 	local rec = C and C.Quest(q)
@@ -454,20 +472,7 @@ local function questRow(q, from, p, details)
 		if line.finished or (line.numFulfilled or 0) > 0 then row.started = true end
 	end
 	local goals = {}
-	-- A target, drop or hand-in the Codex puts inside an instance is at its
-	-- entrance, as in Lookup's quest guides (#4895: The Power to Destroy...'s
-	-- books, from inside Ragefire Chasm, went to the objective's own recorded
-	-- spot on Orgrimmar's map, the bank), while the player is outside that
-	-- instance: one already inside isn't sent back out to its door.
-	local D, Cx, C = ns.Dungeons, ns.Codex, ns.Compat
-	local here = D and D.ForMap and C.GetInstanceMapID and D.ForMap(C.GetInstanceMapID())
-	local inside = D and D.InsideEntrance and function(kind, id)
-		if here then
-			local r = Cx and (kind == "npc" and Cx.Npc and Cx.Npc(id) or kind == "object" and Cx.Object and Cx.Object(id)) or nil
-			if r and r.instance == here then return nil end
-		end
-		return D.InsideEntrance(kind, id)
-	end
+	local inside = insideOf()
 	local built = rec and Lookup.QuestStep(rec, from, { direct = true, inLog = true, inside = inside, entrances = inside and true or nil })
 	for _, g in ipairs(built and built.goals or {}) do
 		if g.t ~= "accept" and g.t ~= "note" then
@@ -772,6 +777,77 @@ local function hintStep(from)
 end
 
 ---------------------------------------------------------------------------
+-- Wish list pick-ups (free.wishlist, Wish.lua): a quest that rewards an item
+-- on the player's Forever Leveling BiS wish list, not in the log yet, is a
+-- stop at its giver: that quest when the character can take it now, else the
+-- first quest of its chain they can (Lookup.QuestChain: its prerequisites in
+-- the order they are done). Once accepted it is a held quest like any other,
+-- its step saying which wished item it is for.
+---------------------------------------------------------------------------
+
+local Wish = ns.FreeWish
+local pickups -- only the current plan's pick-ups, including the ones left out
+
+-- Quest rec's pick-up row, or nil when its giver has no place (a quest an item
+-- starts, a giver with no spawn). `reward`: the wished item's quest, rec
+-- itself or one rec leads to.
+local pickupRow = Wish and function(rec, items, reward, from, p)
+	local q = rec.id
+	local title = Wish.Title(q, rec)
+	local inside = insideOf()
+	local built = Lookup.QuestStep(rec, from, { direct = true, inside = inside, entrances = inside and true or nil })
+	local goals = {}
+	for _, g in ipairs(built and built.goals or {}) do
+		if g.t == "accept" and located(g) then
+			g.title = title
+			goals[#goals + 1] = g
+		end
+	end
+	if #goals == 0 then return nil end
+	local qlvl = rec.level
+	local row = { quest = q, title = title, ready = false, qlvl = qlvl, effort = Order.EFFORT.ready, pickup = true }
+	if Free.Maxed() then
+		row.worth = rewardValue(rec)
+		row.money = row.worth.money
+	else
+		row.xp = questXP(rec, qlvl, p.level)
+		row.gain = row.xp
+	end
+	local names = Wish.Names(items)
+	local note
+	if not reward or reward == q then
+		note = format(L["For your wish list: %s"], names)
+	else
+		note = format(L["For your wish list: %s, from %s"], names, Wish.Title(reward, Codex().Quest(reward)))
+	end
+	row.tag = L["Pick up"]
+	-- A dungeon's, a raid's or a group's quest: tagged, and last unless it may come first (as questRow).
+	local kind, name = groupKind(q, rec)
+	if kind then
+		local tag = groupTag(kind, name)
+		row.group, row.tag = kind, row.tag .. " \194\183 " .. tag
+		local first, why = groupFirst(q)
+		row.later = not first or nil
+		row.party = why == "party" or nil
+		note = tag .. ". " .. note
+	end
+	row.step = { title = format(L["Pick up: %s"], title), goals = goals, note = note }
+	if from then
+		local best, bestD, open = nil, nil, {}
+		for _, g in ipairs(goals) do
+			for _, pt in ipairs(places(g, {})) do
+				open[#open + 1] = pt
+				local d = direct(from, pt)
+				if d and (not bestD or d < bestD) then best, bestD = pt, d end
+			end
+		end
+		row.open, row.mobs = open, {}
+		if best then row.place, row.travel = best, walk(from, best) or bestD end
+	end
+	return row
+end
+
+---------------------------------------------------------------------------
 -- The guide
 ---------------------------------------------------------------------------
 
@@ -867,10 +943,34 @@ function Free.Steps(from)
 	local details = ns.Get("free.details") and true or false
 	local skip = skippedQuests()
 	local rows, skipped = {}, {}
+	local ids = Wish and Wish.Items()
+	local logRows = ids and #ids > 0 and {} or nil
 	for _, q in ipairs(heldQuests()) do
 		if not f.out[q] then
 			local r = questRow(q, from, p, details)
+			if logRows then logRows[q] = r end
 			if skip[q] and q ~= f.pin then skipped[#skipped + 1] = r else rows[#rows + 1] = r end
+		end
+	end
+	local previous = pickups
+	pickups = nil
+	if logRows then
+		local picks
+		picks, pickups = Wish.Rows(ids, from, p, logRows, prereqsDone, pickupRow)
+		for _, r in ipairs(picks) do
+			local q = r.quest
+			if not f.out[q] then
+				if skip[q] and q ~= f.pin then skipped[#skipped + 1] = r else rows[#rows + 1] = r end
+			end
+		end
+	end
+	-- A removed star can retire a pick-up without another quest log event.
+	if previous then
+		for q in pairs(previous) do
+			if not (pickups and pickups[q]) and not ns.Compat.IsOnQuest(q) then
+				if f.pin == q then f.pin = nil end
+				f.out[q], skip[q] = nil, nil
+			end
 		end
 	end
 	fillWorth(rows, skipped)
@@ -1033,6 +1133,8 @@ local function signature()
 	local parts = { pick(), tostring(f.pin), tostring(ns.Compat.GetPlayerLevel and K.GetPlayerLevel() or ""),
 		tostring((ns.PlayerPoint() or {}).map), ns.Get("free.hints") and "h" or "", ns.Get("free.details") and "d" or "", tostring(hint.level),
 		tostring(ns.Get("free.group")), tostring(K.GetPlayerFaction()), tostring(hint.faction) }
+	local ids = Wish and Wish.Items()
+	if ids then parts[#parts + 1] = "w" .. concat(ids, ":") end
 	local P = ns.Party
 	local members = P and P.Members and IsInGroup and IsInGroup() and P.Members() or {}
 	for _, q in ipairs(heldQuests()) do
@@ -1174,16 +1276,21 @@ function Free.Plan(force)
 end
 
 -- Quests that left the log take their pin and their "left out" with them
--- (once the log is read: before that it is not known to be empty).
+-- (once the log is read: before that it is not known to be empty); a wish
+-- list pick-up keeps them while it is one (not in the log yet).
+local function gone(q)
+	return not (ns.Compat.IsOnQuest(q) or (pickups and pickups[q]))
+end
+
 local function forget()
 	if not logRead then return end
-	local f, K = saved(), ns.Compat
-	if f.pin and not K.IsOnQuest(f.pin) then f.pin = nil end
+	local f = saved()
+	if f.pin and gone(f.pin) then f.pin = nil end
 	for q in pairs(f.out) do
-		if not K.IsOnQuest(q) then f.out[q] = nil end
+		if gone(q) then f.out[q] = nil end
 	end
 	for q in pairs(f.skip or {}) do
-		if not K.IsOnQuest(q) then f.skip[q] = nil end
+		if gone(q) then f.skip[q] = nil end
 	end
 	if f.skip and not next(f.skip) then f.skip = nil end
 end
@@ -1248,7 +1355,7 @@ for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "
 	ns.RegisterEvent(event, changed)
 end
 ns.RegisterEvent("BAG_UPDATE_DELAYED", function()
-	if open and hasBanked then later() end
+	if open and (hasBanked or (Wish and ns.Get("free.wishlist"))) then later() end
 end)
 -- The flight landed (the control back, off the taxi): plan from the ground.
 -- A flight taken while Free mode had no plan to make still lands where every
@@ -1277,6 +1384,9 @@ ns.RegisterEvent("PLAYER_LOGOUT", function() skippedQuests() end)
 ns.On("SETTING_CHANGED", function(path)
 	if open and type(path) == "string" and (path == "" or path:find("^free")) then Free.Plan(true) end
 end)
+
+-- Use the same deferred plan as a change to the quest log.
+if Wish then Wish.Changed = changed end
 
 ---------------------------------------------------------------------------
 -- On and off
@@ -1452,6 +1562,18 @@ function Free.Quests()
 			out = f.out[q] and true or false,
 			pinned = f.pin == q,
 		}
+	end
+	-- A wish list pick-up left out (not in the log yet): listed with the quests
+	-- left out, so the page can bring it back on its own.
+	for q in pairs(f.out) do
+		local info = pickups and pickups[q]
+		if info and not K.IsOnQuest(q) then
+			rows[#rows + 1] = {
+				quest = q, title = info.title, level = info.level, zone = info.zone,
+				zoneName = info.zone and K.MapName(info.zone) or nil,
+				ready = false, out = true, pinned = false, pickup = true,
+			}
+		end
 	end
 	sort(rows, function(a, b)
 		if a.out ~= b.out then return not a.out end
