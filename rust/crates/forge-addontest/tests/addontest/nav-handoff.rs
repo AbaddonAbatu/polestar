@@ -990,9 +990,10 @@ fn the_hand_off_off_polestar_guides_again_and_its_journey_is_cancelled_on_again_
 }
 
 // The guidance options that do nothing while it guides, by settings key.
-const GREYED: [&str; 26] = [
+const GREYED: [&str; 27] = [
 	"nav.arrow",
 	"nav.hideArrowWithGuide",
+	"nav.arrowEndGoal",
 	"nav.arrowEta",
 	"nav.arrivalSound",
 	"nav.travel",

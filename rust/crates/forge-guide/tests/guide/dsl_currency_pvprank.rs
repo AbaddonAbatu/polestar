@@ -28,15 +28,17 @@ fn currency_and_pvp_rank_conditions_are_numeric_and_non_negatable() {
 fn currency_and_pvp_rank_goals_compile_with_item_finality_and_format_14() {
 	let r = compile(&guide_text(&[
 		"step Afford the item",
+		"  label start",
 		"  currency 1792 7000 \"Honor Points\" for item 123",
 		"  pvprank 4",
 		"  when party 3",
 		"  when currency 1792 >= 7000",
 		"  when pvprank>=4",
-		"  skipto end when pvprank>=4",
+		"  skipto end when pvprank>=5",
 		"  task \"Continue\"",
 		"step End",
 		"  label end",
+		"  loop start reset",
 		"  task \"Done\"",
 	]));
 	assert!(r.errors.is_empty(), "{}", r.text);
@@ -56,6 +58,7 @@ fn currency_and_pvp_rank_goals_compile_with_item_finality_and_format_14() {
 			{ "k": "pvprank", "op": ">=", "n": 4 },
 		])
 	);
+	assert_eq!(r.steps()[1]["loop"], json!({ "to": "start", "mode": "reset" }));
 	assert_eq!(format_for(&r.guides), 14);
 	assert_eq!(needs(14), Some("0.5.2"));
 	let model = forge_guide::model::Guide::from_compiled(&r.guides[0]);
@@ -76,6 +79,7 @@ fn malformed_currency_and_rank_goals_are_errors() {
 
 #[test]
 fn format_14_is_required_for_goals_and_predicates_anywhere() {
+	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "pvprank", "pvpRank": 4 }] }] }))), 14);
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "currency", "currency": 1792, "amount": 1 }] }] }))), 14);
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "task" }], "when": [{ "k": "pvprank", "op": ">=", "n": 1 }] }] }))), 14);
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "task" }], "skipto": [{ "to": "end", "when": { "k": "currency", "currency": 1792, "op": ">=", "n": 1 } }] }] }))), 14);

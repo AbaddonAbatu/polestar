@@ -1192,6 +1192,10 @@ L["Reach PvP rank"] = "達到 PvP 軍階"
 L["Optional, not handed in"] = "選擇性，尚未繳交任務"
 L["Optional, still open: %s"] = "選擇性，尚未完成：%s"
 L["Optional, still open"] = "選擇性，尚未完成"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "選擇一項獎勵以完成繳交。"
@@ -1643,6 +1647,8 @@ L["Lock arrow"] = "鎖定箭頭"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "將箭頭與動作按鈕鎖定在原位。按住 Shift 拖曳仍可移動。"
 L["Turn it back on from the minimap button or /polestar arrow."] = "可從小地圖按鈕或 /polestar arrow 重新開啟。"
 L["Arrow settings"] = "箭頭設定"
+L["Point arrow at end goal"] = "箭頭直指目標"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "在開闊地帶，箭頭會直接指向目標或下一站。地圖和地面上仍會顯示路線。"
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "前往 %s 的船"
@@ -2297,6 +2303,8 @@ L["Disenchanting on item tooltips"] = "在物品提示中顯示分解資訊"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "在地城中顯示"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "在地城中，即使指南自動隱藏，背包快滿時仍會顯示背包按鈕。"
 L["Warn when supplies run low"] = "補給不足時提醒"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "離開商人後，若某項補給降至目標數量的25%以下（含25%），聊天視窗會提醒一次。補充到超過25%後才會再次提醒。"
 
@@ -2468,6 +2476,7 @@ L["Chain: this part finished"] = "任務鏈：此部分已完成"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "來自"
@@ -2586,6 +2595,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "黑
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "地圖 %d"
@@ -2692,6 +2702,7 @@ L["Paired guides"] = "配對指南"
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
 L["%d/%d RP"] = "%d/%d 軍階點數"
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "位置"
@@ -4595,6 +4606,7 @@ L["Removed imported guide %s."] = "已移除匯入的指南 %s。"
 L["No imported guide with id %s."] = "沒有 ID 為 %s 的匯入指南。"
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "其指南在 %2$s 中有 %1$d 個項目；匯入字串在那裡最多只能容納 %3$d 個。"
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "開啟 設定、社群指南、匯入指南；import clear / import delete <id>：移除匯入"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "匯入的循環路線至少需要兩個簡單步驟，每個步驟只能有一個固定的路徑點，且不能接續其他指南。"
 
 -- UI/Import.lua
 L["by %s"] = "作者 %s"
@@ -6156,6 +6168,7 @@ L["Reset everything"] = "全部重置"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "清除此指南中所有的勾選、跳過的步驟與已儲存的步驟，包括你最後任務進度之前的部分。指南將從你可接取的第一個任務開始。"
 L["Super compact"] = "超精簡"
 L["Both modes"] = "兩種模式"
+L["Continue route"] = "繼續路線"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "與任務給予者交談時接受指南的任務。"

@@ -34,6 +34,9 @@ if Nav.journey then
 			H({ kind = "dropdown", key = "nav.routeStyle", label = L["Which way to walk"],
 				help = L["Fastest: the shortest walk, over hills and across fields. Balanced: roads that aren't much longer, and round hills. Roads: stays on roads even when they're longer; the safest way, not the quickest."],
 				choices = { { value = "fastest", label = L["Fastest"] }, { value = "balanced", label = L["Balanced"] }, { value = "roads", label = L["Roads"] } } }),
+			H({ kind = "toggle", key = "nav.arrowEndGoal", label = L["Point arrow at end goal"],
+				search = "end goal, direct arrow, ignore path, straight line",
+				help = L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] }),
 		},
 	})
 	register({

@@ -49,6 +49,8 @@ const WAY_FORMAT = 13;
 // Format 14, read by Polestar 0.5.2: the `party` when predicate (the character is in a party, of a size or more). An
 // older Polestar refuses the pack as too new instead of refusing each guide with "bad when".
 const PARTY_FORMAT = 14;
+// Named loops also require format 14.
+const ROUTE_LOOP_FORMAT = 14;
 // Format 14: spendable currency and current PvP-rank goals and predicates.
 const CURRENCY_PVPRANK_FORMAT = 14;
 
@@ -120,7 +122,7 @@ const usesCurrencyPvprank = (g) => (g.steps || []).some((s) =>
 	(s.when || []).some(isCurrencyPvprank) || (s.skipto || []).some((k) => isCurrencyPvprank(k.when))) ||
 	Object.values(g.nextWhen || {}).some((list) => (list || []).some(isCurrencyPvprank));
 
-// The format a pack's compiled guides need: format 14 for party conditions, currency or PvP rank,
+// The format a pack's compiled guides need: format 14 for named loops, party conditions, currency or PvP rank,
 // format 13 (WAY_FORMAT) when a guide uses a `way` goal or predicate,
 // format 12 (SPEC_FORMAT) when a guide uses a `spec` goal or predicate,
 // format 11 (EITHER_FORMAT, UPTO_FORMAT, BUFF_REP_FORMAT,
@@ -134,6 +136,7 @@ const usesCurrencyPvprank = (g) => (g.steps || []).some((s) =>
 // option has `when` (`nextWhen`), else FORMAT. A pack with baked legs is
 // LEGS_FORMAT (project.js buildPackFiles).
 function formatFor(guides) {
+	if ((guides || []).some((g) => (g.steps || []).some((s) => s.loop))) return ROUTE_LOOP_FORMAT;
 	if ((guides || []).some(usesParty)) return PARTY_FORMAT;
 	if ((guides || []).some(usesCurrencyPvprank)) return CURRENCY_PVPRANK_FORMAT;
 	if ((guides || []).some(usesWay)) return WAY_FORMAT;
@@ -208,4 +211,4 @@ function placeholderLicense(license) {
 	return `Licensed under ${license}: ${LICENSE_PLACEHOLDER}.\n`;
 }
 
-module.exports = { FORMAT, WHEN_FORMAT, MONEY_TASK_FORMAT, LEGS_FORMAT, TAXI_FORMAT, MATERIALS_FORMAT, EITHER_FORMAT, BUFF_REP_FORMAT, DEPOSIT_EQUIP_FORMAT, UPTO_FORMAT, GOTO_NEAREST_FORMAT, SPEC_FORMAT, WAY_FORMAT, PARTY_FORMAT, CURRENCY_PVPRANK_FORMAT, NEEDS, formatFor, PACK_ID_RE, FOLDER_RE, RESERVED_IDS, OWN_EXTRAS, GENERATED_MARKER, LEGACY_GENERATED_MARKER, isGenerated, TOC_MARKER, TOC_TITLE_PREFIX, LEGACY_TOC_TITLE_PREFIX, LICENSE_PLACEHOLDER, ownsGuideId, defaultFolder, placeholderLicense };
+module.exports = { FORMAT, WHEN_FORMAT, MONEY_TASK_FORMAT, LEGS_FORMAT, TAXI_FORMAT, MATERIALS_FORMAT, EITHER_FORMAT, BUFF_REP_FORMAT, DEPOSIT_EQUIP_FORMAT, UPTO_FORMAT, GOTO_NEAREST_FORMAT, SPEC_FORMAT, WAY_FORMAT, PARTY_FORMAT, ROUTE_LOOP_FORMAT, CURRENCY_PVPRANK_FORMAT, NEEDS, formatFor, PACK_ID_RE, FOLDER_RE, RESERVED_IDS, OWN_EXTRAS, GENERATED_MARKER, LEGACY_GENERATED_MARKER, isGenerated, TOC_MARKER, TOC_TITLE_PREFIX, LEGACY_TOC_TITLE_PREFIX, LICENSE_PLACEHOLDER, ownsGuideId, defaultFolder, placeholderLicense };

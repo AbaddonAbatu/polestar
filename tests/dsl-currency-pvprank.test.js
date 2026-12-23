@@ -21,15 +21,17 @@ test('currency and PvP-rank conditions parse numeric thresholds and reject negat
 test('currency and PvP-rank goals compile with their IDs, live labels, and item-finality link', () => {
 	const r = compile(guideText([
 		'step Afford the item',
+		'  label start',
 		'  currency 1792 7000 "Honor Points" for item 123',
 		'  pvprank 4',
 		'  when party 3',
 		'  when currency 1792 >= 7000',
 		'  when pvprank>=4',
-		'  skipto end when pvprank>=4',
+		'  skipto end when pvprank>=5',
 		'  task "Continue"',
 		'step End',
 		'  label end',
+		'  loop start reset',
 		'  task "Done"',
 	]));
 	assert.deepEqual(r.errors, [], r.text);
@@ -43,6 +45,7 @@ test('currency and PvP-rank goals compile with their IDs, live labels, and item-
 		{ k: 'currency', currency: 1792, op: '>=', n: 7000 },
 		{ k: 'pvprank', op: '>=', n: 4 },
 	]);
+	assert.deepEqual(guide.steps[1].loop, { to: 'start', mode: 'reset' });
 	assert.equal(formatFor(r.guides), 14);
 	assert.equal(NEEDS[14], '0.5.2');
 	const out = emit(r);
@@ -69,6 +72,9 @@ test('the planner preserves currency and PvP-rank goals', () => {
 test('only packs using the new goals or predicates need format 14', () => {
 	const step = { goals: [{ t: 'task', text: 'Start' }] };
 	assert.equal(formatFor([{ steps: [step] }]), 5);
+	for (const goal of [{ t: 'currency', currency: 1792, amount: 1, currencyName: 'Honor Points' }, { t: 'pvprank', pvpRank: 4 }]) {
+		assert.equal(formatFor([{ steps: [{ goals: [goal] }] }]), 14);
+	}
 	for (const text of ['currency 1792 <= 0', 'pvprank>0']) {
 		const when = parseWhen(text).value;
 		assert.equal(formatFor([{ steps: [{ ...step, when: [when] }] }]), 14);
