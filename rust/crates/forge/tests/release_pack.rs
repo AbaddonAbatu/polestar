@@ -212,6 +212,8 @@ fn the_polestar_folder_carries_the_gpl_and_install_steps_naming_every_folder_shi
 	}
 	assert!(!get("Polestar_Movers/Polestar_Movers.toc").is_empty());
 	assert!(!get("Polestar_Movers/Main.lua").is_empty());
+	let instructions = std::fs::read_to_string(repo().join("README.md")).unwrap();
+	assert!(regex::Regex::new(r"Unzip it[^:]+`Polestar_Movers`").unwrap().is_match(&instructions), "README.md must list Polestar_Movers in the install steps");
 	assert!(!readme.contains("     Polestar_Recorder\r\n"));
 	// The adapted GPL-3.0-or-later code inside Polestar/ is named where it ships.
 	assert!(String::from_utf8(get("Polestar/LICENSE")).unwrap().contains("\nPortions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever,\n"));

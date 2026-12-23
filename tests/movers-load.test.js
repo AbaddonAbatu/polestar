@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { ADDONS, ROOT, runAddon, tocFiles } = require('./helpers/lua');
+const { ADDONS, runAddon, tocFiles } = require('./helpers/lua');
 
 test('the frame editor ships at the current version and only runs after its registry', () => {
 	const fields = (name) => Object.fromEntries([...fs.readFileSync(path.join(ADDONS, name, name + '.toc'), 'utf8').matchAll(/^## (\w+): (.+)$/gm)].map(([, k, v]) => [k, v]));
@@ -14,7 +14,6 @@ test('the frame editor ships at the current version and only runs after its regi
 	assert.equal(editor.LoadOnDemand, '1');
 	assert.equal(editor.Dependencies, 'Polestar, Polestar_Options');
 	assert.deepEqual(tocFiles('Polestar_Movers'), [path.join(ADDONS, 'Polestar_Movers', 'Editor.lua')]);
-	assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), /Unzip it[^:]+`Polestar_Movers`/);
 });
 
 function run(script) {
