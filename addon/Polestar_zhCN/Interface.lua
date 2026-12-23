@@ -1046,6 +1046,9 @@ L["Your %s guide asks for it: what you loot counts there."] = "你的%s指南需
 L["Back into"] = "返回"
 L["%s, %s or %d more"] = "%s、%s或另外%d个"
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+L["Optional, not handed in"] = "可选，尚未交还任务"
+L["Optional, still open: %s"] = "可选，尚未完成：%s"
+L["Optional, still open"] = "可选，尚未完成"
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "选择一个奖励以完成交还。"
@@ -1142,6 +1145,11 @@ L["Switched to Lite Mode: routes, the guide window, pathing, Dungeons and Attune
 L["Switch to Lite Mode (routes, guide window, pathing, Dungeons and Attunements)"] = "切换到精简模式（路线、指南窗口、寻路、地下城和开门任务）"
 L["Mode: Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Use /polestar full to switch."] = "当前为精简模式（路线、指南窗口、寻路、地下城和开门任务）。输入 /polestar full 切换模式。"
 L["Free mode: Your quests"] = "自由模式：你的任务"
+L["Usage: /polestar toggle <setting> or /polestar set <setting> [on/off]. Use a switch key from /polestar report. Change switches out of combat."] = "用法：/polestar toggle <设置> 或 /polestar set <设置> [on/off]。请使用 /polestar report 中列出的开关设置键名。只能在非战斗状态下更改。"
+L["No setting '%s'."] = "找不到设置“%s”。"
+L["%s is not a switch: set it in the settings window."] = "“%s”不是开关，请在设置窗口中更改。"
+L["<setting> Switch a setting on or off by key outside combat."] = "<设置> 在非战斗状态下通过键名开启或关闭设置。"
+L["<setting> [on/off] Show a switch or change it outside combat."] = "<设置> [on/off] 查看开关状态，或在非战斗状态下更改。"
 
 -- Theme/Theme.lua
 L["Dusk"] = "黄昏"
@@ -1744,6 +1752,8 @@ L["With ForeverLevelingBiS installed, show a green arrow on each item in your ba
 L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = "在交还任务的步骤下方推荐奖励。已安装 ForeverLevelingBiS 时优先推荐比当前装备更好的奖励，否则推荐卖价最高的奖励。游戏奖励面板上的标记可在“任务奖励”中设置。"
 L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = "安装 ForeverLevelingBiS 后，在任务奖励的物品提示中标明是否推荐换上这件装备。"
 -- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
+L["Wish list quests in Free mode"] = "自由模式下的心愿单任务"
+L["Free mode leads you to quests for items on your Forever Leveling BiS wish lists, starting with any prerequisites. Requires version 1.16.1 or later. Reward choices stay the same."] = "自由模式会引导你完成奖励物品在 Forever Leveling BiS 心愿单上的任务，从前置任务开始。需要 1.16.1 或更高版本。不会改变奖励选择。"
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "地下城与旅行"
@@ -1943,6 +1953,8 @@ L["%s (your corpse is inside)"] = "%s（你的尸体在里面）"
 L["the dungeon"] = "地下城"
 L["Your corpse is inside %s: run back in through its entrance."] = "你的尸体在%s里面：从入口跑回去。"
 L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = "只有在灵魂状态下才能看到%s，箭头会先指向那里。你的尸体已在地图上标出。"
+L["You can resurrect here"] = "你可以在这里复活"
+L["You can resurrect here."] = "你可以在这里复活。"
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "已接受%s的召唤，前往%s。"
@@ -2120,6 +2132,8 @@ L["Name the one that's close"] = "显示附近目标的名称"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "头像样式下，进入可选中范围的目标会显示名称。竖排时名称在头像旁边。横排时在头像下方，若列表向按钮上方展开，则在头像上方。"
 L["Equip a spare bag first"] = "先装备备用背包"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "背包快满时，如果还有空的背包栏位，且背包里有备用背包，背包按钮和指南窗口会优先提示装备备用背包。按下按钮才会装备。"
+L["Alert in the guide window"] = "在指南窗口显示提示"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "当背包快满且当前步骤需要收集物品时，在指南窗口中显示提示。关闭提示后仍可使用背包按钮。"
 L["Step errands"] = "步骤杂务"
 L["Level pace"] = "升级节奏"
 L["Your Hearthstone in the action button set, beside the quest item and target buttons, while the guide says to hearth; and while the route's next leg is a class teleport or the Hearthstone, that cast (the travel button under the arrow casts it too). Bindable. The travel button is a switch of its own: turning this one off leaves that one on."] = "当指南让你使用炉石时，行动按钮组中位于任务物品和目标按钮旁的炉石；当路线的下一段是职业传送或炉石时，则为该法术（箭头下方的旅行按钮也可施放）。可绑定按键。旅行按钮有自己的开关：关闭此项不会关闭那一项。"
@@ -3590,7 +3604,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "翡翠色"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar 在地图和微缩地图上绘制的内容。任务、稀有和旅行图标默认关闭。"
 L["Guide pins on the world map"] = "地图上的指南标记"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭头的目标、旅行路线的站点、步骤的其他目标、相关怪物和物体的刷新区域，以及路线线条。"
 L["Guide pin on the minimap"] = "微缩地图上的指南标记"
 L["The arrow's target, the areas it spawns in, and the route line."] = "箭头的目标、其刷新区域及路线线条。"
 L["Trail dots along the travel route"] = "沿旅行路线的轨迹点"
@@ -3879,6 +3892,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 L["Switch between Full Mode (all features and quality-of-life helpers) and Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Switching back keeps your previous settings intact."] = "在完整模式（全部功能及便利功能）和精简模式（路线、指南窗口、寻路、地下城和开门任务）之间切换。切回时会保留原有设置。"
 L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on. Switch back to Full Mode anytime; your previous settings are kept intact."] = "当前为精简模式，保留路线、指南窗口、寻路、地下城和开门任务。可随时切回完整模式，原有设置都会保留。"
 L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on."] = "当前为精简模式，已启用路线、指南窗口、寻路、地下城和开门任务。"
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "箭头的目标、旅行路线的站点、步骤的其他目标，以及相关怪物和物体的刷新区域。"
+L["Route line on the world map"] = "世界地图上的路线"
+L["World map pin layer"] = "世界地图标记层级"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "将 Polestar 标记放在任务标记下方，标记重叠时即可优先悬停查看和点击任务标记。"
+L["Above quest markers"] = "任务标记上方"
+L["Below quest markers"] = "任务标记下方"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "团队通知"
@@ -5066,6 +5085,9 @@ L["Empty the cursor first, then press Upgrade again."] = "请先清空鼠标指�
 L["Upgraded %d action button to the highest rank."] = "已将 %d 个动作条按钮升级为最高等级。"
 L["Upgraded %d action buttons to the highest rank."] = "已将 %d 个动作条按钮升级为最高等级。"
 L["Upgrading your action buttons after combat."] = "战斗结束后升级你的动作条按钮。"
+L["Try /polestar ranks again after combat."] = "战斗结束后请重试 /polestar ranks。"
+L["No action-bar spells eligible for a rank upgrade."] = "动作条上没有可提升等级的法术。"
+L["Check action bars for older spell ranks"] = "检查动作条上的低等级法术"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "有 1 个新法术可学"
@@ -5265,6 +5287,8 @@ L["Quest colours"] = "任务颜色"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "按任务日志顺序分配给任务的颜色：即骷髅的颜色。第一个任务保留骷髅本身的颜色。"
 L["Mob colours"] = "怪物颜色"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "用于区分同一任务中不同怪物的圆环颜色。只有一种怪物的任务没有圆环。"
+L["Hide number near the target"] = "隐藏目标附近的编号"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "当步骤图钉与箭头目标位于同一张地图的同一层且相距较近时，隐藏步骤编号。图钉和提示信息仍会保留。"
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "主题"
@@ -5905,6 +5929,7 @@ L["Level text"] = "等级文字"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "标记旁指南等级的大小；其描边：见齿轮。"
 L["Every tracker smaller, the flight timer without its bar."] = "所有追踪器更小，飞行计时器不显示进度条。"
 L["Every tracker bigger, its text with it."] = "所有追踪器更大，文字也随之变大。"
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "指南窗口隐藏时，同时隐藏所有追踪器和经验条上的等级标记。战斗中、在副本内和飞行时也会生效。"
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "剩余时间（为估算值时带 %s）、飞行进度，或两者兼有。"
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "进入有已接任务的地下城或团队副本时，显示剩余目标和可拾取的物品。打开指南窗口后，追踪器会附在窗口上。"
 L["Only the objectives still open."] = "只显示未完成的目标。"
@@ -6473,6 +6498,9 @@ L["best rewards for the trip"] = "本趟行程奖励最佳"
 L["Order: best rewards first"] = "顺序：奖励优先"
 L["in your party too"] = "小队成员也有"
 L["waits for a group"] = "等待组队"
+L["For your wish list: %s, from %s"] = "心愿单物品：%s，来自任务“%s”"
+L["Pick up"] = "接受"
+L["Pick up: %s"] = "接受：%s"
 
 -- Page.lua
 L["Hand in finished quests"] = "交还已完成的任务"
@@ -6526,6 +6554,8 @@ L["Tip padding"] = "提示内边距"
 L["Out of compact mode: the room round the tip's text."] = "非紧凑模式：提示文字周围的间距。"
 L["XP row height"] = "经验条高度"
 L["Out of compact mode: the XP row's height."] = "非紧凑模式下：经验条的高度。"
+L["Current step"] = "当前步骤"
+L["In %d steps"] = "%d 个步骤后"
 
 -- Hero.lua
 L["Activate Free mode"] = "启用自由模式"
@@ -6953,7 +6983,6 @@ L["Every objective is done: search stopped."] = "所有目标均已完成：搜�
 L["Objective done: %s. Still searching for %d quest(s)."] = "目标已完成：%s。仍在为%d个任务搜索。"
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"
 L["it has a password: the finder can't join it"] = "该频道设有密码：查找器无法加入"
 L["a password was set on it"] = "该频道被设置了密码"
 L["you are banned from it: the finder can't search there"] = "你已被该频道封禁：查找器无法在此搜索"
@@ -7092,6 +7121,11 @@ L["Within reach (%d)"] = "近期提升（%d）"
 L["Show full route (%d)"] = "查看整条路线（%d）"
 L["Upgrades within reach (%d)"] = "近期装备提升（%d）"
 L["Upgrades on your route (%d)"] = "路线上的装备提升（%d）"
+L["No upgrades you can wear now in this part of your route."] = "这段路线上没有你现在能穿戴的更好装备。"
+L["Show all required levels"] = "显示所有等级"
+L["Only upgrades I can wear now"] = "只看当前可穿戴的装备"
+L["Within reach"] = "近期提升"
+L["Show full route"] = "查看整条路线"
 
 -- UI/Mode.lua
 L["Full Mode"] = "完整模式"
@@ -7147,6 +7181,11 @@ L["%d kills · %d quests"] = "击杀 %d 个 · 完成 %d 个任务"
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "快捷键与手柄"
 L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] = "Polestar 的键盘快捷键、动作按键绑定和手柄控制。"
+L["Questie tracker click"] = "点击 Questie 追踪栏"
+L["Click a quest or objective in Questie's tracker to jump to its next step in your guide. If there is none, Free mode pins the quest first. Questie's own click still works."] = "点击 Questie 追踪栏中的任务或目标，跳到指南中该任务的下一个步骤。如果没有下一步，自由模式会将该任务置顶。Questie 原有的点击功能仍然有效。"
+L["Left-click"] = "左键点击"
+L["Ctrl+Left-click"] = "Ctrl+左键点击"
+L["Alt+Left-click"] = "Alt+左键点击"
 
 -- GroupFinder/UI/PartyBox.lua
 -- L["not accepted"] = ""
@@ -7154,6 +7193,10 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- GroupFinder/Channels.lua
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Wish.lua
+L["For your wish list: %s"] = "心愿单物品：%s"
+L["Wish list"] = "心愿单"
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "返回%s"
@@ -7976,6 +8019,8 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Riding at %d (%s): covered (%s to spare)."] = "%d 级骑术（%s）：费用已够，还能剩 %s。"
 -- L["Riding at %d (%s): %s left after visit, %s to go."] = "%d 级骑术（%s）：本次训练后剩 %s，还差 %s。"
 -- L["Show the class trainer plan"] = "显示职业训练师的学习计划"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭头的目标、旅行路线的站点、步骤的其他目标、相关怪物和物体的刷新区域，以及路线线条。"
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
 -- L["Events"] = "活动"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"
