@@ -18959,9 +18959,10 @@ end
 -- the same quest objective, item or mob; a hand-in or a pick-up once): it
 -- names the earliest of those steps and measures to the nearest copy's
 -- places; a dismiss or an expiry is for every copy.
--- The goals with a place are indexed by map once per guide (Own.hereGoalsOn),
--- so a build looks only at this map's. The poll measures at most HERE_MAX of
--- them: all when that many fit, else the HERE_MAX nearest the player, picked
+-- The goals with a place are indexed by continent (Own.hereGoalsOn).
+-- In a capital (#4283), quest stops and unlearned flight paths anywhere on
+-- that city map count. Outside its gates the usual distance rules apply.
+-- The poll measures at most HERE_MAX stops, the nearest to the player, picked
 -- again each HERE_REPICK yards they move (Own.herePick).
 -- With behavior.whileHereTurnins, also a later step's turn-in of a quest
 -- ready to hand in: "hand in X to Y". A hand-in costs a short walk to one
@@ -20271,7 +20272,7 @@ function Own.hereStranded(list, n, live)
 				n = n + 1
 				list[n] = { s = Own.STRAND_STEP, g = q, goal = goal, kind = "turnin", left = 0, places = 1,
 					npcs = false, seen = false, spot = false, d = false, pick = 0,
-					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false, key = "t" .. q,
+					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, capital = false, near = false, key = "t" .. q,
 					sub = later and L["Handed in later on the route"] or L["Not handed in on the route ahead"],
 					on = false, since = 0, yards = 0, serial = 0, view = false }
 			end
@@ -20346,7 +20347,7 @@ function Own.hereOffRoute(list, n, live)
 							n = n + 1
 							list[n] = { s = Own.OFF_STEP, g = g, goal = goal, kind = "work", left = o.numRequired - o.numFulfilled, places = #goal.spots,
 								npcs = Own.hereNpcsOf(goal), wait = false, seen = false, spot = false, d = false, pick = 0,
-								budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false,
+								budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, capital = false, near = false,
 								key = q .. ":o" .. line,
 								sub = later and L["Handed in later on the route"] or L["Not handed in on the route ahead"],
 								tip = L["A quest in your log with an objective nearby that the route doesn't do here."],
@@ -20402,7 +20403,7 @@ function Own.hereNext(list, n)
 					n = n + 1
 					list[n] = { s = Own.NEXT_STEP, g = q, goal = goal, kind = "take", left = 0, places = 1,
 						npcs = false, seen = false, spot = false, d = false, pick = 0,
-						budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false, key = "a" .. q,
+						budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, capital = false, near = false, key = "a" .. q,
 						sub = L["For %s, later on your route."]:format(g.title or g.id), later = g,
 						tip = L["A guide later on your route takes this quest here: taken now, its step is done when you get there."],
 						on = false, since = 0, yards = 0, serial = 0, view = false }
@@ -20500,7 +20501,7 @@ function Own.hereDungeons(list, n)
 				n = n + 1
 				list[n] = { s = Own.DUNGEON_STEP, g = q, goal = goal, kind = items and "turnin" or "take", left = 0, places = 1,
 					npcs = false, seen = false, spot = false, d = false, pick = 0,
-					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false, key = key,
+					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, capital = false, near = false, key = key,
 					sub = sub, dungeon = t.key, tip = tip,
 					on = false, since = 0, yards = 0, serial = 0, view = false }
 			end
@@ -20578,7 +20579,7 @@ function Own.hereDirect(list, n, live, nearTo)
 				list[n] = { s = s, g = g, goal = goal, kind = "turnin", left = 0, places = 1,
 					npcs = false, seen = false, spot = false, d = false, pick = 0,
 					budget = Own.hereSeconds, xp = false, soon = ahead and Own.hereSoonOf(s, goal, live) or false, visit = false,
-					detour = 0, town = false, near = not ahead or s <= nearTo, key = "t" .. q,
+					detour = 0, town = false, capital = false, near = not ahead or s <= nearTo, key = "t" .. q,
 					on = false, since = 0, yards = 0, serial = 0, view = false }
 			end
 		end
@@ -20660,10 +20661,11 @@ function Own.hereBuild()
 	end
 	-- The poll measures them all, or the nearest HERE_MAX (picked at its next
 	-- run, from where the player stands).
+	Own.herePickC = nil
 	if n <= Own.HERE_MAX then
 		Own.hereList, Own.hereN, Own.hereCut = list, n, false
 	else
-		Own.hereList, Own.hereN, Own.hereCut, Own.herePickC = Own.herePicked, 0, true, nil
+		Own.hereList, Own.hereN, Own.hereCut = Own.herePicked, 0, true
 	end
 	-- Each line stays on its goal while that is a candidate (its count may
 	-- have changed; it takes over the new entry), else on another step's copy
@@ -20840,7 +20842,7 @@ function Own.hereCollect(list, live, pc)
 						if visit and budget > 0 then budget = budget + visit.credit end
 						list[n] = { s = s, g = g, goal = goal, kind = kind, left = left, places = spots and #spots or 1,
 							npcs = kind == "work" and Own.hereNpcsOf(goal), wait = wait, supply = supply, seen = false, spot = false, d = false, pick = 0,
-							budget = budget, xp = xp or false, soon = soon or false, visit = visit, detour = 0, town = false, near = back or s <= nearTo,
+							budget = budget, xp = xp or false, soon = soon or false, visit = visit, detour = 0, town = false, capital = false, near = back or s <= nearTo,
 							-- opened: a pick-up a profession learned since opened behind the player (Own.noteOpened).
 							opened = fresh,
 							-- A shown line's: on, since (its time), yards (shown), serial (`appeared`), view.
@@ -20980,6 +20982,13 @@ end
 -- the places are resolved.
 function Own.hereDistance(e, c, px, py)
 	local goal = e.goal
+	-- City and outdoor maps overlap in world yards. Keep quest stops and
+	-- flight paths on their side of the gates, even when crossing on foot.
+	if e.kind == "work" or e.kind == "turnin" or e.kind == "take" or e.kind == "flight" then
+		local city = Own.hereCapitalMap
+		if city ~= goal.map and (city or Own.CAPITALS[goal.map]) then return nil end
+		e.capital = city ~= false
+	end
 	local best = nil
 	if e.kind == "work" then
 		local spots = goal.spots
@@ -21078,8 +21087,8 @@ function Own.hereDistance(e, c, px, py)
 		gx, gy = px, py
 		if d > Own.HERE_SEEN then d = Own.HERE_SEEN end
 	end
-	e.detour = Own.hereDetour(c, px, py, gx, gy, d)
-	e.town = d <= Own.HERE_TOWN and Own.hereResting()
+	e.detour = e.capital and 0 or Own.hereDetour(c, px, py, gx, gy, d)
+	e.town = e.capital or (d <= Own.HERE_TOWN and Own.hereResting())
 	return d
 end
 
@@ -21117,18 +21126,27 @@ function Own.hereResting()
 	return IsResting ~= nil and Compat().Readable(IsResting()) == true
 end
 
+-- Read once per poll. GetPlayerMapPosition would also allocate a vector.
+Own.hereCapitalMap = false
+function Own.hereCity(C)
+	local map = C_Map and C_Map.GetBestMapForUnit and C.Readable(C_Map.GetBestMapForUnit("player"))
+	return map and Own.CAPITALS[map] and map or false
+end
+
 -- Whether candidate e, d yards off (Own.hereDistance's), is in reach: an
--- objective or a gathering spot (HERE_RADIAL) within
--- behavior.whileHereRadius yards; a hand-in, a pick-up or a flight master in
--- the player's town or at most its seconds out of the way (0: in town only),
--- never past HERE_FAR (a flight master: e.far, Own.hereFlyBuild).
+-- objective anywhere in this capital, otherwise within behavior.whileHereRadius
+-- yards, as for gathering spots and items on other tabs (HERE_RADIAL);
+-- a hand-in, a pick-up or a flight master in the player's capital city, in the
+-- player's town, or at most its seconds out of the way (0: in town only),
+-- never past HERE_FAR outside a capital (a flight master: e.far, Own.hereFlyBuild).
 Own.HERE_RADIAL = { work = true, gather = true, tab = true }
 function Own.hereIn(e, d)
 	if not Own.HERE_RADIAL[e.kind] then
 		if Own.hereAt(e, d) then return true end
+		if e.capital then return not e.soon end
 		return not e.soon and d <= (e.far or Own.HERE_FAR) and (e.town or (e.budget > 0 and e.detour <= e.budget))
 	end
-	return d <= (Own.hereRadius or 180)
+	return e.capital or d <= (Own.hereRadius or 180)
 end
 
 -- Whether hand-in e, d yards off, is at its NPC (HERE_AT yards) while its
@@ -21143,14 +21161,17 @@ end
 -- never at its NPC (Own.hereAt), one the route reaches anyway (e.soon) past
 -- HERE_CLEAR times HERE_AT, else past HERE_CLEAR times HERE_FAR (e.far), or
 -- out of town with its detour past HERE_CLEAR times its seconds and
--- HERE_SLACK more; never further than HERE_CLEAR_MAX.
+-- HERE_SLACK more; never further than HERE_CLEAR_MAX. A line in the player's
+-- current capital city stays in reach until the player leaves (#4283).
 function Own.herePast(e, d)
 	local clear, top = Own.HERE_CLEAR, Own.HERE_CLEAR_MAX
 	if not Own.HERE_RADIAL[e.kind] then
 		if Own.hereAt(e, d) then return false end
 		if e.soon then return d > Own.HERE_AT * clear end
+		if e.capital then return false end
 		return d > math.min((e.far or Own.HERE_FAR) * clear, top) or (not e.town and e.detour > e.budget * clear + Own.HERE_SLACK)
 	end
+	if e.capital then return false end
 	return d > math.min((Own.hereRadius or 180) * clear, top)
 end
 
@@ -21219,7 +21240,7 @@ function Own.hereTurninOk(e, d)
 		local ok, z = pcall(W.Floor, c, px, py)
 		if ok and type(z) == "number" and math.abs(z - goal.z) > Own.HERE_FLOOR and not Own.hereStairs(goal, d) then return Own.hereTurnAway(e, "floor") end
 	end
-	if Own.hereAt(e, d) then return true end
+	if e.capital or Own.hereAt(e, d) then return true end
 	if not (nav and nav.EstimateTravel) then return true end
 	local to = Own.hereTo
 	to.map, to.f, to.x, to.y = goal.map, goal.f, goal.x, goal.y
@@ -21256,7 +21277,7 @@ function Own.hereMayShow(e, d)
 		Own.hereWalked[e.goal] = nil
 		return true
 	end
-	if e.seen then return true end
+	if e.seen or e.capital then return true end
 	local nav = ns.Nav
 	if not (nav and nav.EstimateTravel) then return true end
 	local goal, s, to = e.goal, e.spot, Own.hereTo
@@ -21277,7 +21298,8 @@ function Own.herePick(c, px, py)
 	Own.herePickSerial = serial
 	for i = 1, Own.hereAllN do
 		local e = all[i]
-		e.d = not quiet[e.goal] and Own.hereDistance(e, c, px, py) or false
+		-- Shown rows were just measured, including any change of camp.
+		if not e.on then e.d = not quiet[e.goal] and Own.hereDistance(e, c, px, py) or false end
 	end
 	local k = 0
 	while k < Own.HERE_MAX do
@@ -21291,18 +21313,20 @@ function Own.herePick(c, px, py)
 		picked[k] = best
 	end
 	for i = k + 1, #picked do picked[i] = nil end
-	Own.hereN, Own.herePickC, Own.herePickX, Own.herePickY = k, c, px, py
+	Own.hereN = k
 end
 
 -- Whether candidate e at d yards ranks before `other` at otherD: a quest's
--- whose timer runs first (Own.hereTimed), then one of the route's next
--- steps (e.near) before one later in the guide, then the one whose target
+-- whose timer runs first (Own.hereTimed), then the nearest in a capital.
+-- Outside a capital, one of the route's next steps (e.near) before one
+-- later in the guide, then the one whose target
 -- spawns in the fewest places on the map (a camp or a pool before mobs
 -- found all over the zone), then the nearest.
 function Own.hereBefore(e, d, other, otherD)
 	if not other then return true end
 	local timed = Own.hereTimed(e)
 	if timed ~= Own.hereTimed(other) then return timed end
+	if e.capital then return d < otherD end
 	if e.near ~= other.near then return e.near end
 	return e.places < other.places or (e.places == other.places and d < otherD)
 end
@@ -21391,14 +21415,35 @@ function Own.hereUnpark()
 	end
 end
 
+-- Display order for a new row and for rows already on the card.
+function Own.hereRowBefore(e, d, other)
+	if not Own.hereCapitalMap and e.near ~= other.near then return e.near end
+	return d < other.d
+end
+
+-- A city stop stays in reach across districts. On a repick, make room for
+-- a nearer one without dropping a clicked line, a timed quest or a local
+-- reminder. At the pick-up limit only another pick-up can give way.
+function Own.hereReplace(e, takeFull)
+	local at, far = nil, e.d + Own.HERE_ORDER
+	for i = 1, Own.hereOnN do
+		local o = Own.hereOn[i]
+		if o.capital and o.d > far and aim ~= o.goal and (not takeFull or o.kind == "take")
+			and not Own.hereTimed(o) then
+			at, far = i, o.d
+		end
+	end
+	return at
+end
+
 -- The arrival poll (c nil: no position). Keeps or ends the lines shown
 -- (each by its own distance and time), then while fewer than HERE_SHOW show
 -- adds the best of the candidates in reach, in rank order (Own.hereBefore:
 -- which show). The lines read nearest first: a new one takes its place by
 -- distance, and two shown swap only once the lower is HERE_ORDER yards
 -- nearer, so rows do not jump. Allocation-free. With HERE_SHOW lines up,
--- only those are measured. True when a line the player had clicked went
--- (the arrow goes back to the guide). A build an evaluation queued for the
+-- only those are measured between city repicks. True when a clicked line
+-- went (the arrow goes back to the guide). A build an evaluation queued for the
 -- next frame (Own.hereLater) runs instead when the poll comes before it, and
 -- the lines are measured at the next poll: the poll never measures the
 -- candidates or the radius from before, and a build and a measure never
@@ -21440,6 +21485,7 @@ function Own.hereTick(c, px, py)
 		Own.hereUnpark()
 	end
 	if UnitAffectingCombat and UnitAffectingCombat("player") then return parked end
+	Own.hereCapitalMap = Own.hereCity(C)
 	local step, on, aimed, now = Own.HERE_STEP, Own.hereOn, parked, GetTime()
 	local i = 1
 	while i <= Own.hereOnN do
@@ -21464,14 +21510,15 @@ function Own.hereTick(c, px, py)
 			i = i + 1
 		end
 	end
-	-- Nearest first, stable: a line moves up past the one above it only when
-	-- HERE_ORDER yards nearer; the route's next steps' lines (e.near) above
-	-- those later in the guide.
+	-- Keep the rows stable until one is HERE_ORDER yards nearer. Outside a
+	-- capital the route's next steps (e.near) come first.
+	local city = Own.hereCapitalMap
 	local swapped = false
-	for j = 1, Own.hereOnN - 1 do
-		local a, b = on[j], on[j + 1]
-		if (b.near and not a.near) or (b.near == a.near and b.d + Own.HERE_ORDER < a.d) then
-			on[j], on[j + 1], swapped = b, a, true
+	for j = 2, Own.hereOnN do
+		for k = j, 2, -1 do
+			local a, b = on[k - 1], on[k]
+			if not Own.hereRowBefore(b, b.d + Own.HERE_ORDER, a) then break end
+			on[k - 1], on[k], swapped = b, a, true
 		end
 	end
 	if swapped then
@@ -21484,7 +21531,15 @@ function Own.hereTick(c, px, py)
 	for _, m in pairs(Own.hereMutes) do
 		if not m.far and (m.c ~= c or (px - m.x) ^ 2 + (py - m.y) ^ 2 >= away) then m.far = true end
 	end
-	if Own.hereOnN >= Own.HERE_SHOW or Own.hereAllN == 0 then
+	-- Reconsider a full city card only on a build, a map change or a move
+	-- of HERE_REPICK yards. Stationary polls only measure the shown rows.
+	local repick = false
+	if city or Own.hereCut then
+		local dx, dy = px - (Own.herePickX or 0), py - (Own.herePickY or 0)
+		repick = Own.herePickC ~= c or Own.herePickCity ~= city or dx * dx + dy * dy > Own.HERE_REPICK * Own.HERE_REPICK
+	end
+	local review = city and repick
+	if (Own.hereOnN >= Own.HERE_SHOW and not review) or Own.hereAllN == 0 then
 		Own.hereVendorTick(c, px, py, timedOnly)
 		Own.hereFlyTick(c, px, py, timedOnly)
 		Own.hereGatherTick(c, px, py, timedOnly)
@@ -21493,23 +21548,24 @@ function Own.hereTick(c, px, py)
 	end
 	-- More candidates than the poll measures: the nearest, again each
 	-- HERE_REPICK yards.
-	if Own.hereCut then
-		local pc, dx, dy = Own.herePickC, px - (Own.herePickX or 0), py - (Own.herePickY or 0)
-		if pc ~= c or dx * dx + dy * dy > Own.HERE_REPICK * Own.HERE_REPICK then Own.herePick(c, px, py) end
+	if repick then
+		Own.herePickC, Own.herePickX, Own.herePickY, Own.herePickCity = c, px, py, city
+		if Own.hereCut then Own.herePick(c, px, py) end
 	end
 	-- The candidates in reach not shown (e.d: their distance, else false);
 	-- while a timed quest's clock runs, only its own.
 	if not timedOnly then Own.hereTimers = C.QuestTimers and C.QuestTimers(Own.hereTimers) or Own.hereTimers end
 	local quiet, list, open = Own.hereQuiet, Own.hereList, 0
+	local measured = repick and Own.hereCut -- herePick just measured every entry it kept
 	local takes = 0 -- pick-ups shown (at most HERE_TAKES)
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "take" then takes = takes + 1 end
 	end
 	for j = 1, Own.hereN do
 		local e = list[j]
-		if not e.on and not Own.hereGroupOn(e) then
-			local d = not quiet[e.goal] and (not timedOnly or Own.hereTimed(e)) and not (e.kind == "take" and takes >= Own.HERE_TAKES)
-				and Own.hereDistance(e, c, px, py)
+		if not e.on then
+			local d = not quiet[e.goal] and not Own.hereGroupOn(e) and (not timedOnly or Own.hereTimed(e))
+				and (review or e.kind ~= "take" or takes < Own.HERE_TAKES) and (measured and e.d or Own.hereDistance(e, c, px, py))
 			if d and Own.hereIn(e, d) and Own.hereAgain(e) and not Own.hereMuted(e) and not (e.kind ~= "work" and Own.hereWalkWait(e, c, px, py, d)) then
 				e.d, open = d, open + 1
 			else
@@ -21517,20 +21573,36 @@ function Own.hereTick(c, px, py)
 			end
 		end
 	end
-	while open > 0 and Own.hereOnN < Own.HERE_SHOW do
+	while open > 0 and (review or Own.hereOnN < Own.HERE_SHOW) do
 		local best = nil
 		for j = 1, Own.hereN do
 			local e = list[j]
-			if not e.on and e.d and not (e.kind == "take" and takes >= Own.HERE_TAKES) and not Own.hereGroupOn(e) and Own.hereBefore(e, e.d, best, best and best.d) then best = e end
+			if not e.on and e.d and (review or e.kind ~= "take" or takes < Own.HERE_TAKES)
+				and not Own.hereGroupOn(e) and Own.hereBefore(e, e.d, best, best and best.d) then best = e end
 		end
 		if not best then break end
 		open = open - 1
-		if Own.hereMayShow(best, best.d) then
-			-- Nearest first among the lines shown, the route's next steps' first.
+		local takeFull = best.kind == "take" and takes >= Own.HERE_TAKES
+		local full = takeFull or Own.hereOnN >= Own.HERE_SHOW
+		local replace = full and Own.hereReplace(best, takeFull)
+		if full and not replace then
+			-- The rest are farther away. Only a pick-up could have been
+			-- blocked by its own limit while another kind still fits.
+			if not takeFull then break end
+			best.d = false
+		elseif Own.hereMayShow(best, best.d) then
+			if replace then
+				local old = on[replace]
+				if old.kind == "take" then takes = takes - 1 end
+				old.on, old.view, old.d = false, false, false
+				for j = replace, Own.hereOnN - 1 do on[j] = on[j + 1] end
+				on[Own.hereOnN], Own.hereOnN = nil, Own.hereOnN - 1
+			end
+			-- Nearest first, with route priority outside capitals.
 			local n, at = Own.hereOnN, Own.hereOnN + 1
 			for j = 1, n do
 				local o = on[j]
-				if (best.near and not o.near) or (best.near == o.near and best.d < o.d) then
+				if Own.hereRowBefore(best, best.d, o) then
 					at = j
 					break
 				end
@@ -21810,6 +21882,7 @@ function Engine.WhileHereState()
 	local c, px, py = C.GetPlayerWorldPosition()
 	local best, bestD
 	if c then
+		Own.hereCapitalMap = Own.hereCity(C)
 		for i = 1, Own.hereAllN do
 			local e = Own.hereAll[i]
 			local d = Own.hereDistance(e, c, px, py)
@@ -21849,7 +21922,7 @@ function Engine.WhileHereState()
 			local w = Own.hereWalked[best.goal]
 			st.why = ("turned away (%s; checked again in %d s or %d yd)"):format(w.why == "floor" and "another floor"
 				or w.why == "walk" and "a long way round" or "the walk is too far out of the way", Own.HERE_RECHECK, Own.HERE_REPICK)
-		elseif best and best.kind ~= "work" and bestD > Own.HERE_FAR then
+		elseif best and best.kind ~= "work" and not best.capital and bestD > Own.HERE_FAR then
 			st.why = ("too far for a hand-in or pick-up (over %d yd)"):format(Own.HERE_FAR)
 		elseif best and best.kind ~= "work" and best.soon and not Own.hereIn(best, bestD) then
 			st.why = ("left to the route (it goes there next; shows within %d yd)"):format(Own.HERE_AT)
@@ -21985,7 +22058,7 @@ function Own.hereFlyOf(node)
 		-- map frames are loaded.
 		if node.c and node.wx and node.wy then worldOf[goal] = { node.c, node.wx, node.wy } end
 		e = { s = Own.FLY_STEP, g = node.id, goal = goal, kind = "flight", left = 0, places = 1, npcs = false, seen = false, spot = false,
-			d = false, pick = 0, budget = 0, far = Own.HERE_FAR, xp = false, soon = false, visit = false, detour = 0, town = false, near = false,
+			d = false, pick = 0, budget = 0, far = Own.HERE_FAR, xp = false, soon = false, visit = false, detour = 0, town = false, capital = false, near = false,
 			on = false, since = 0, yards = 0, serial = 0, view = false }
 		Own.hereFlyEntries[node] = e
 	end
@@ -22063,7 +22136,7 @@ function Own.hereFlyTick(c, px, py, timedOnly)
 	local n, at = Own.hereOnN, Own.hereOnN + 1
 	for j = 1, n do
 		local o = on[j]
-		if not o.near and bestD < (o.d or math.huge) then
+		if Own.hereRowBefore(best, bestD, o) then
 			at = j
 			break
 		end
