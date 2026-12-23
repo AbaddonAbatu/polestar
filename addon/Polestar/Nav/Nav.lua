@@ -275,6 +275,12 @@ local chimed -- { c, x, y, z, leave }
 local function number(v)
 	return not (issecretvalue and issecretvalue(v)) and type(v) == "number" and v > -math.huge and v < math.huge
 end
+
+-- With either height unknown, use the map position alone.
+function Nav.DifferentFloors(z, otherZ)
+	return number(z) and number(otherZ) and abs(z - otherZ) > FLOOR_GAP
+end
+
 local pointKind = { manual=true, goto=true, accept=true, turnin=true, talk=true, interact=true, collect=true, kill=true, use=true, complete=true }
 local floorHint  -- "up" | "down": near the target, a floor below or above it (Nav.Sample)
 local firing = false
@@ -435,22 +441,39 @@ function Nav.SetTarget(map, x, y, label, f, stop, z, warning)
 	return override
 end
 
+-- Only explicit guide choices supersede a followed pin. SetTarget is also
+-- used by other addons and by the native pin itself.
+local function clearFollowedPin()
+	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
+end
+
+-- A guide point the Engine cannot aim at directly (for example while paused).
+function Nav.PointAtGoal(goal, label)
+	if not (goal and tonumber(goal.map) and tonumber(goal.x) and tonumber(goal.y)) then return false end
+	clearFollowedPin()
+	return Nav.SetTarget(goal.map, goal.x, goal.y, label, goal.f, nil, goal.z)
+end
+
 -- The arrow held on one point (QoL/Death.lua: the way back to your corpse or
 -- the Spirit Healer) over every other target until Nav.Unhold: the guide's
 -- step and waypoint changes, and points picked by hand or set by other
 -- addons, go on underneath and show again once it lets go (a picked point
 -- only while the step is the same, as always). `z`: the floor's height there,
--- optional (a corpse in a basement, #2106), so the walk ends on it. Returns
--- the held target, or nil for a bad point.
-function Nav.Hold(map, x, y, label, f, z)
+-- optional (a corpse in a basement, #2106), so the walk ends on it. Pass
+-- reachedRadius only for a point already in reach: the caller checks when
+-- to resume routing to the point (QoL/Death.lua, #3013).
+-- Returns the held target, or nil for a bad point.
+function Nav.Hold(map, x, y, label, f, z, reachedRadius)
 	map, x, y = tonumber(map), tonumber(x), tonumber(y)
 	if not (map and x and y) then return nil end
+	local reached = number(reachedRadius) and reachedRadius > 0
 	hold = {
 		map = map, x = x, y = y, f = f,
 		z = type(z) == "number" and z or nil,
 		label = (label and label ~= "") and label or L["Waypoint"],
 		kind = "manual",
-		r = Nav.DEFAULT_RADIUS,
+		r = reached and reachedRadius or Nav.DEFAULT_RADIUS,
+		heldInReach = reached or nil,
 	}
 	apply(true)
 	return hold
@@ -479,14 +502,16 @@ end
 -- Drops the override; the engine's waypoint stays dismissed until the Engine
 -- announces a different one or the step changes.
 function Nav.ClearTarget()
+	clearFollowedPin()
 	override = nil
 	dismissed = engineWp ~= nil
 	apply(true)
 end
 
 -- Drops the override only: the engine's waypoint (if any) is guided to again.
--- No-op without an override.
+-- A queued native pin can still be waiting for its first read.
 function Nav.ReleaseTarget()
+	clearFollowedPin()
 	if not override then return end
 	override = nil
 	apply(true)
@@ -1194,7 +1219,8 @@ end
 -- Wiring
 ---------------------------------------------------------------------------
 
--- STEP_CHANGED / GUIDE_CHANGED drop an override or dismissal. The Engine
+-- STEP_CHANGED / GUIDE_CHANGED drop an override or dismissal, except for
+-- a followed native pin when the guide advances automatically. The Engine
 -- fires them before it stores the new step's waypoint (WAYPOINT_CHANGED
 -- follows, and only when the waypoint differs), so the new target is taken
 -- from that WAYPOINT_CHANGED, or after the dispatch when none comes. Without
@@ -1230,6 +1256,15 @@ ns.On("NAV_ARRIVED", function(t)
 end)
 
 local function stepMoved()
+	local E, J = ns.Engine, Nav.journey
+	if E and E.AutomaticStepChange and E.AutomaticStepChange() then
+		if J and J.KeepPinOnProgress(override) then
+			dismissed = false
+			return
+		end
+	else
+		clearFollowedPin()
+	end
 	if override == nil and not dismissed then return end
 	override, dismissed = nil, false
 	if pendingStep then return end

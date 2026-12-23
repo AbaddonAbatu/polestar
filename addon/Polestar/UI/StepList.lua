@@ -254,6 +254,8 @@ local function row()
 		local E = ns.Engine
 		local before = E and E.GetStepIndex and E.GetStepIndex()
 		SL.open, SL.height, SL.sig, SL.opened = false, nil, nil, false
+		-- Looking at the current step again fires no STEP_CHANGED.
+		if before == self.psIndex and ns.Nav and ns.Nav.ReleaseTarget then ns.Nav.ReleaseTarget() end
 		GF().LookAt(self.psIndex)
 		local after = E and E.GetStepIndex and E.GetStepIndex()
 		if after == before then GF().Render() end

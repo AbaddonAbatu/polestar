@@ -748,30 +748,73 @@ end
 
 local hooked      -- the TomTom table hooked
 local following   -- the TomTom waypoint the arrow follows
+local followMap, followX, followY, followTitle -- snapshot of `following`
 local restored    -- the arrow's waypoint before the world was up
+local crazyUid    -- TomTom's current non-Polestar CrazyArrow waypoint
 local live = false
 local fromTomTom = false -- true while a followed waypoint is being set as the target
 
+local function releaseFollowed()
+	if owned and owned.owner == OWNER and Nav.GetOverride() == owned.target then
+		owned = nil
+		Nav.ReleaseTarget()
+		return
+	end
+	API.Cancel(OWNER)
+end
+
+local function clearFollowedState()
+	following, followMap, followX, followY, followTitle = nil, nil, nil, nil, nil
+end
+
+local function unfollow(uid, all)
+	if all then
+		restored, crazyUid = nil, nil
+		if following ~= nil then
+			clearFollowedState()
+			releaseFollowed()
+		end
+		return
+	end
+	if uid == nil then return end
+	if uid == restored then restored = nil end
+	if uid == crazyUid then crazyUid = nil end
+	if uid == following then
+		clearFollowedState()
+		releaseFollowed()
+	end
+end
+
 local function follow(uid)
+	if uid == nil then
+		unfollow(nil, true)
+		return
+	end
 	if type(uid) ~= "table" or uid.corpse or uid.from == "Polestar" then return end
+	crazyUid = uid
 	if not live then
 		restored = uid
 		return
 	end
 	if not ns.Get("nav.followTomTom") then return end
+	local rawMap, rawX, rawY = uid[1], uid[2], uid[3]
+	local title = type(uid.title) == "string" and uid.title or nil
 	local _, owner = API.Active()
-	if uid == following and owner == OWNER then return end
+	local ours = owner == OWNER or (owned ~= nil and owned.owner == OWNER and Nav.GetOverride() == owned.target)
+	if uid == following and ours and followMap == rawMap and followX == rawX and followY == rawY and followTitle == title then
+		return
+	end
+	local map, x, y = rawMap, rawX, rawY
+	if mapID(rawMap) and fraction(rawX) and fraction(rawY) then
+		local zm, zx, zy = Journey.ZonePoint(rawMap, rawX * 100, rawY * 100)
+		if zm and zm ~= rawMap then map, x, y = zm, zx / 100, zy / 100 end
+	end
 	fromTomTom = true
-	local ok = API.Navigate(OWNER, uid[1], uid[2], uid[3], type(uid.title) == "string" and uid.title or nil)
+	local ok = API.Navigate(OWNER, map, x, y, title)
 	fromTomTom = false
-	if ok then following = uid end
-end
-
-local function unfollow(uid)
-	if uid == restored then restored = nil end
-	if uid ~= nil and uid == following then
-		following = nil
-		API.Cancel(OWNER)
+	if ok then
+		following, followMap, followX, followY, followTitle = uid, rawMap, rawX, rawY, title
+		restored = nil
 	end
 end
 
@@ -784,7 +827,7 @@ end
 
 function Journey.RefreshTomTomFollow()
 	local T = TomTom
-	if not hooked and type(T) == "table" and T ~= shim and type(T.SetCrazyArrow) == "function"
+	if hooked ~= T and type(T) == "table" and T ~= shim and type(T.SetCrazyArrow) == "function"
 		and type(T.RemoveWaypoint) == "function" then
 		hooked = T
 		hooksecurefunc(T, "SetCrazyArrow", ns.Hook("hook SetCrazyArrow Journey", function(_, uid) follow(uid) end))
@@ -792,8 +835,24 @@ function Journey.RefreshTomTomFollow()
 		if type(T.ClearWaypoint) == "function" then
 			hooksecurefunc(T, "ClearWaypoint", ns.Hook("hook ClearWaypoint Journey", function(_, uid) unfollow(uid) end))
 		end
+		if type(T.ClearAllWaypoints) == "function" then
+			hooksecurefunc(T, "ClearAllWaypoints", ns.Hook("hook ClearAllWaypoints Journey", function() unfollow(nil, true) end))
+		end
 	end
-	if not ns.Get("nav.followTomTom") then unfollow(following) end
+	if not ns.Get("nav.followTomTom") then
+		if following ~= nil then
+			clearFollowedState()
+			releaseFollowed()
+		end
+		return
+	end
+	if live and type(T) == "table" and T ~= shim and not Nav.IsOverride() then
+		local uid = crazyUid or (type(T.GetCurrentWaypoint) == "function" and T:GetCurrentWaypoint())
+		if type(uid) == "table" and not uid.corpse and uid.from ~= "Polestar" then
+			local valid = T.IsValidWaypoint
+			if type(valid) ~= "function" or valid(T, uid) then follow(uid) end
+		end
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -811,6 +870,35 @@ function Journey.IsBlizzardTarget(target)
 	return blizzard ~= nil and (blizzard.target == nil or blizzard.target == target)
 end
 
+-- Progress can retire a temporary pick, but the game's waypoint lasts until
+-- the player changes it or chooses the guide. If a pin arrived just before
+-- that pick expired, its deferred read still belongs to the player.
+function Journey.KeepPinOnProgress(pick)
+	if pick and Journey.IsBlizzardTarget(pick) then return true end
+	if pendingPin and pendingPin.pick == pick then pendingPin.pick = nil end
+	return false
+end
+
+-- Both reads are native map fractions. Even a small move is a new pin.
+local function sameBlizzardPin(map, x, y)
+	return blizzard and blizzard.map == map and blizzard.x == x and blizzard.y == y
+end
+
+-- Only a pin we actually followed may be cleared when the player returns to
+-- the guide or picks a guide goal. A newer pin (even one whose deferred read
+-- has not run yet), an unreadable pin, or one under another arrow stays put.
+function Journey.ClearFollowedPin(pick)
+	-- A guide choice can precede the very first read, when both picks are nil.
+	-- A later waypoint event records the real pick again in queuePin.
+	if pendingPin then pendingPin.pick = false end
+	if not (pick and blizzard and blizzard.target == pick and ns.Get("nav.followBlizzard")) then return end
+	if Nav.HandedOff() or Nav.FollowerPins() then return end
+	local B = Nav.bridges
+	if not (C_Map and C_Map.ClearUserWaypoint and B) or B.OwnsPin() then return end
+	if not sameBlizzardPin(B.UserWaypoint()) then return end
+	if pcall(C_Map.ClearUserWaypoint) and B.UserWaypoint() == nil then blizzard = nil end
+end
+
 local function releaseBlizzard()
 	local old = blizzard
 	blizzard = nil
@@ -823,11 +911,16 @@ local function readPin()
 	if not ns.Get("nav.followBlizzard") then return releaseBlizzard() end
 	local B = Nav.bridges
 	local map, x, y = B.UserWaypoint()
-	if map == false then return end -- unavailable or unreadable
+	if map == false then
+		-- A flight or loading screen can outlast the event. Keep the pick
+		-- from that event so a later guide choice still takes precedence.
+		if C_Map and C_Map.GetUserWaypoint then pendingPin = { pick = before } end
+		return
+	end
 	if not map or B.OwnsPin() then return releaseBlizzard() end
 	if Nav.HandedOff() or Nav.FollowerPins() then return end
 	-- A repeated notification must not take the arrow back from a newer pick.
-	if blizzard and blizzard.map == map and blizzard.x == x and blizzard.y == y then return end
+	if sameBlizzardPin(map, x, y) then return end
 	if not (mapID(map) and fraction(x) and fraction(y)) then return end
 	local m, a, b = Journey.ZonePoint(map, x * 100, y * 100)
 	if not m then return releaseBlizzard() end
@@ -845,25 +938,34 @@ local function readPin()
 	end
 end
 
-local function queuePin()
-	if not live or not (blizzard or ns.Get("nav.followBlizzard")) then return end
-	if not pendingPin then
-		pendingPin = {}
+local function schedulePin()
+	if pendingPin and not pendingPin.queued then
+		pendingPin.queued = true
 		ns.After(0, readPin)
 	end
+end
+
+local function queuePin()
+	if not live or not (blizzard or ns.Get("nav.followBlizzard")) then return end
+	pendingPin = pendingPin or {}
 	pendingPin.pick = Nav.GetOverride()
+	schedulePin()
 end
 local pinEvent = ns.RegisterEvent("USER_WAYPOINT_UPDATED", queuePin)
+-- Retry only a failed read, once per frame, without polling in flight.
+for _, event in ipairs({ "PLAYER_CONTROL_GAINED", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED" }) do
+	ns.RegisterEvent(event, schedulePin)
+end
 
 -- One frame after the world is up, the arrow's restored waypoint is followed.
 local function worldUp()
 	ns.UnregisterEvent("PLAYER_ENTERING_WORLD", worldUp)
 	ns.After(0, function()
 		live = true
-		local uid = restored
+		local uid = restored or crazyUid or (hooked and type(hooked.GetCurrentWaypoint) == "function" and hooked:GetCurrentWaypoint())
 		restored = nil
 		local T = hooked
-		if uid and T and not Nav.IsOverride() then
+		if type(uid) == "table" and T and not Nav.IsOverride() then
 			local valid = T.IsValidWaypoint
 			if type(valid) ~= "function" or valid(T, uid) then follow(uid) end
 		end

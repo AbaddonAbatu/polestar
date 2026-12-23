@@ -138,6 +138,8 @@ end
 local CHOKE_ICON = {
 	lift = "map:elevator", gate = "map:portal", building = "map:portal", bridge = "map:bridge",
 	cave = "map:cave", tunnel = "map:cave", pass = "map:pass",
+	mine = "map:cave", barrow = "map:cave", crypt = "map:portal", tomb = "map:portal",
+	tower = "map:portal", keep = "map:portal",
 }
 
 local function updateRoute(world)
@@ -233,7 +235,7 @@ local function updateGoals(world, index, view)
 				-- Engine; an Along the way goal, a plain point.
 				onClick = function(button)
 					if button ~= "LeftButton" or (i <= own and aimAt(index, goal)) then return end
-					Nav.SetTarget(goal.map, goal.x, goal.y, text, goal.f, nil, goal.z)
+					Nav.PointAtGoal(goal, text)
 				end,
 			}
 		end
@@ -453,7 +455,7 @@ local function updateHere(world, minimap)
 				onClick = function(button)
 					if button ~= "LeftButton" then return end
 					if ns.PauseHides("arrow") then
-						Nav.SetTarget(v.map, v.x, v.y, text, v.f)
+						Nav.PointAtGoal(v, text)
 					elseif Engine.AimWhileHere and Engine.AimWhileHere(i) then
 						Nav.ReleaseTarget()
 					end

@@ -140,12 +140,12 @@ step Trial of the Lake
   turnin 28                             -- Tajarri
   accept 30
 
+# The planner may hearth straight to the Barrens. Keep Bunthen's flights
+# as advice from Moonglade, not stops on the way back from the Crossroads.
 step Half Pendant of Aquatic Agility
   only Tauren,Skyborne,Horde
   zone The Barrens
-  tip Take Bunthen Plainswind's flight to Thunder Bluff and fly on to Orgrimmar. The Strange Lockbox lies underwater in the Sludge Fen pond, a short walk out of Orgrimmar's west gate, in front of a wooden wall. The Venture Co. there are quick to join a fight: come in from the west to avoid most of them.
-  fly "Thunder Bluff"
-  fly "Orgrimmar"
+  tip From Moonglade, you can take Bunthen Plainswind's flight to Thunder Bluff and fly on to Orgrimmar. If you are already in the Barrens, go straight to the Sludge Fen. The Strange Lockbox lies underwater in the pond in front of a wooden wall. Approach from the west to avoid most of the Venture Co.
   collect 15883 x1                      -- Half Pendant of Aquatic Agility, from the Strange Lockbox
 
 step Zeppelin to Undercity

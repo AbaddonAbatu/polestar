@@ -147,8 +147,7 @@ pub struct RuntimeTile {
 	pub sg_polys: Vec<u16>, // 0-based poly indices
 	/// Border edges per cardinal side `0..4` (`side / 2`): `(poly0, edge, lo, hi, z0, z1, asc)`.
 	pub borders: [Vec<(u16, u8, u8, u8, f64, f64, bool)>; 4],
-	/// Precomputed wall-hugging flag matching `LocalAStar.lua::isWallHuggingPoly` (touches a solid
-	/// unlinked non-border wall edge AND has at least one internal linked neighbor).
+	/// Precomputed wall or slide rim flag matching `LocalAStar.lua::isWallHuggingPoly`.
 	pub poly_wall_hugging: Vec<bool>,
 }
 
@@ -189,6 +188,8 @@ impl RuntimeTile {
 
 				if p.nbrs[e] != 0 {
 					has_internal = true;
+					// Keep the rim penalty even when a slide links the far side.
+					has_wall |= tile.polys[p.nbrs[e] as usize - 1].area_code == area_code::RUTSCH;
 				} else {
 					let vb_i = p.verts[(e + 1) % n] as usize;
 					if let Some((side, lo, hi)) = border_edge_side(vv, tile.verts[vb_i]) {
@@ -399,6 +400,15 @@ fn hazard_style_mult(style: Style, severity: u8, elite: bool) -> f64 {
 		Style::Balanced => 1.0 + if elite { 1.5 } else { 0.8 } * s,
 		Style::Roads => 1.0 + if elite { 2.2 } else { 1.2 } * s,
 		Style::Safest => 1.0 + if elite { 4.5 } else { 2.5 } * s,
+	}
+}
+
+// Match LocalAStar's portal tolerance on continuous slide contours.
+fn slide_portal(next_area: u8, dz: f64) -> bool {
+	if next_area == area_code::RUTSCH {
+		dz <= 1.1
+	} else {
+		crate::cost::slide_step(dz)
 	}
 }
 
@@ -923,6 +933,9 @@ impl LoadedContinent {
 		let eff_attr = if p.area_code == area_code::BODEN { p.attr } else { p.attr & 0x3F };
 		let mut w = poly_mult(eff_attr, opts.profile, opts.style, opts.swim_factor, opts.water_walking, opts.home_hub);
 		let hostile = !opts.home_hub && ((opts.profile == Profile::Horde && (p.attr & attr::HUB_ALLIANCE) != 0) || (opts.profile == Profile::Alliance && (p.attr & attr::HUB_HORDE) != 0));
+		if p.area_code == area_code::RUTSCH {
+			w = crate::cost::RUTSCH_DOWN_MULT[opts.style as usize] * if hostile { crate::cost::HUB_PENALTY } else { 1.0 };
+		}
 		let bc = attr::base_class(p.attr);
 		// Gentle wall-hugging penalty (1.10x) on dry open/city polys touching a solid non-border wall edge.
 		if opts.style != Style::Fastest && !hostile && p.area_code == area_code::BODEN && matches!(bc, attr::NORMAL | attr::CITY) && rt.poly_wall_hugging[pi] {
@@ -1142,7 +1155,17 @@ impl LoadedContinent {
 		// All three sources of surface edges obey the same reviewed boundaries.
 		let a = rt.poly_centroids[pi];
 		out.retain(|(v, ..)| {
-			let b = self.tiles[&v.tile_key].poly_centroids[v.poly1 as usize - 1];
+			let dst = &self.tiles[&v.tile_key];
+			let vi = v.poly1 as usize - 1;
+			let b = dst.poly_centroids[vi];
+			// Only entry from dry ground needs the centroid guard. On a
+			// slide the search checks actual entry and exit portal heights.
+			let from_slide = p.area_code == area_code::RUTSCH;
+			let to_slide = dst.tile.polys[vi].area_code == area_code::RUTSCH;
+			let entering = if reverse { from_slide && !to_slide } else { !from_slide && to_slide };
+			if entering && !crate::cost::slide_step(if reverse { a[2] - b[2] } else { b[2] - a[2] }) {
+				return false;
+			}
 			if reverse {
 				!crate::cuts::blocked(&self.cuts, b, a)
 			} else {
@@ -1245,6 +1268,9 @@ impl LoadedContinent {
 
 		if start_pr == goal_pr {
 			let rt_g = &self.tiles[&start_pr.tile_key];
+			if rt_g.tile.polys[start_pr.poly1 as usize - 1].area_code == area_code::RUTSCH && !crate::cost::slide_step(goal_pt[2] - start_pt[2]) {
+				return (None, false, 1);
+			}
 			let w_g = self.poly_weight(rt_g, (start_pr.poly1 - 1) as usize, start_pt, opts, start_pt, Some(goal_pt));
 			let tail = ((goal_pt[0] - start_pt[0]).powi(2) + (goal_pt[1] - start_pt[1]).powi(2) + (goal_pt[2] - start_pt[2]).powi(2)).sqrt();
 			return (Some((Vec::new(), tail * w_g)), false, 1);
@@ -1306,6 +1332,9 @@ impl LoadedContinent {
 					let dz = ev[2] - eu[2];
 					let flat = (dx * dx + dy * dy).sqrt();
 					let d3 = (dx * dx + dy * dy + dz * dz).sqrt();
+					if u_poly.area_code == area_code::RUTSCH && !slide_portal(v_poly.area_code, dz) {
+						continue;
+					}
 					let mut m = w_u;
 					if u_poly.area_code == area_code::HANG && flat > 1e-3 && dz > HANG_UPHILL_TAN * flat {
 						m *= HANG_UPHILL_MULT;
@@ -1316,6 +1345,9 @@ impl LoadedContinent {
 
 				let ng = g + step_cost;
 				if v == goal_pr {
+					if v_poly.area_code == area_code::RUTSCH && !crate::cost::slide_step(goal_pt[2] - ev[2]) {
+						continue;
+					}
 					let w_g = self.poly_weight(rt_v, vpi, ev, opts, start_pt, Some(goal_pt));
 					let tail = ((goal_pt[0] - ev[0]).powi(2) + (goal_pt[1] - ev[1]).powi(2) + (goal_pt[2] - ev[2]).powi(2)).sqrt();
 					let tot = ng + tail * w_g;
@@ -1410,6 +1442,9 @@ impl LoadedContinent {
 
 			if let Some(bucket) = by_pr.get(&u) {
 				for &(tid, tpt) in bucket {
+					if rt_u.tile.polys[upi].area_code == area_code::RUTSCH && !crate::cost::slide_step(if reverse { eu[2] - tpt[2] } else { tpt[2] - eu[2] }) {
+						continue;
+					}
 					if let std::collections::hash_map::Entry::Vacant(e) = out.entry(tid) {
 						let clen = ((tpt[0] - eu[0]).powi(2) + (tpt[1] - eu[1]).powi(2) + (tpt[2] - eu[2]).powi(2)).sqrt();
 						e.insert((g + clen * w_u, uy + clen));
@@ -1450,6 +1485,9 @@ impl LoadedContinent {
 					let dz = ev[2] - eu[2];
 					let flat = (dx * dx + dy * dy).sqrt();
 					let d3 = (dx * dx + dy * dy + dz * dz).sqrt();
+					if u_poly.area_code == area_code::RUTSCH && !slide_portal(v_poly.area_code, if reverse { -dz } else { dz }) {
+						continue;
+					}
 					let mut m = w_u;
 					if u_poly.area_code == area_code::HANG && flat > 1e-3 {
 						let fwd_dz = if reverse { -dz } else { dz };
@@ -2398,11 +2436,27 @@ impl LoadedContinent {
 
 	/// Full 3D route search combining Tier-1 LocalAStar, Tier-2 MacroGraph portal attachment + anchor refinement, and SSFA Funnel.
 	pub fn find_path(&self, from: [f64; 3], to: [f64; 3], opts: &SearchOpts) -> Option<RouteResult> {
+		let route = self.search_path(from, to, opts)?;
+		// A straightened chord can cross a boundary even when every portal
+		// in the corridor is legal. Check the final walk as the addon does.
+		for pair in route.points.windows(2) {
+			let (a, b) = (&pair[0], &pair[1]);
+			if crate::cuts::blocked(&self.cuts, [a.x, a.y, a.z], [b.x, b.y, b.z]) {
+				return None;
+			}
+		}
+		Some(route)
+	}
+
+	fn search_path(&self, from: [f64; 3], to: [f64; 3], opts: &SearchOpts) -> Option<RouteResult> {
 		let (start_pr, start_pt) = self.snap_poly(from[0], from[1], Some(from[2]))?;
 		let (goal_pr, goal_pt) = self.snap_poly(to[0], to[1], Some(to[2]))?;
 		if start_pr == goal_pr {
 			let d = ((goal_pt[0] - start_pt[0]).powi(2) + (goal_pt[1] - start_pt[1]).powi(2) + (goal_pt[2] - start_pt[2]).powi(2)).sqrt();
 			let rt = &self.tiles[&start_pr.tile_key];
+			if rt.tile.polys[start_pr.poly1 as usize - 1].area_code == area_code::RUTSCH && !crate::cost::slide_step(goal_pt[2] - start_pt[2]) {
+				return None;
+			}
 			let w = self.poly_weight(rt, (start_pr.poly1 - 1) as usize, start_pt, opts, start_pt, Some(goal_pt));
 			return Some(RouteResult {
 				points: vec![
@@ -2556,6 +2610,193 @@ mod tests {
 		r
 	}
 
+	// Each row is ten voxels wide. A fall of sixteen voxels gives a 58 degree slide.
+	fn slide_tile(count: u16, fall: u16, landing: bool) -> RawTile {
+		use crate::cost::wrng_area::{BODEN, RUTSCH};
+		let mut tile = RawTile { tx: 0, ty: 0, detour_tile_idx: 0, z_base: 0.0, walkable_climb: 1.0, has_offmesh: false, verts: vec![], polys: vec![] };
+		let n = count + 1 + u16::from(landing);
+		for i in 0..=n {
+			let gy = (count + 1).saturating_sub(i.max(1)) * fall;
+			for gx in [0, 10] {
+				tile.verts.push(VoxelVert { gx, gz: i as u8 * 10, gy });
+			}
+			if i < n {
+				let a = i * 2;
+				let area = if i == 0 || i > count { BODEN } else { RUTSCH };
+				tile.polys.push(RawPoly { raw_idx: i, verts: vec![a, a + 2, a + 3, a + 1], area, attr: 0, wmo_area: 0, ext_links: vec![] });
+			}
+		}
+		tile
+	}
+
+	#[test]
+	fn rutsch_vxl2_round_trip() {
+		let tile = slide_tile(1, 16, true);
+		let dec = decode_tile_vxl2(&encode_tile_vxl2(&tile, &[]).unwrap()).unwrap();
+		assert_eq!(dec.polys[1].area_code, 3);
+		assert_eq!(area_code::to_wrng(dec.polys[1].area_code), crate::cost::wrng_area::RUTSCH);
+	}
+
+	#[test]
+	fn rutsch_direction() {
+		let router = router_from_tile(slide_tile(1, 16, true));
+		let a = [5.0 * VOXEL, 5.0 * VOXEL, 16.0 * VOXEL];
+		let b = [25.0 * VOXEL, 5.0 * VOXEL, 0.0];
+		let opts = SearchOpts::default();
+		assert!(router.find_path(1, a, b, &opts).is_some());
+		assert!(router.find_path(1, b, a, &opts).is_none());
+		let c = &router.continents[&1];
+		let (top, _) = c.snap_poly(a[0], a[1], Some(a[2])).unwrap();
+		let (bottom, _) = c.snap_poly(b[0], b[1], Some(b[2])).unwrap();
+		assert!(c.local_dijkstra_targets(bottom, b, &[(1, top, a)], &opts, true, None, 10).0.contains_key(&1));
+		assert!(c.local_dijkstra_targets(top, a, &[(1, bottom, b)], &opts, true, None, 10).0.is_empty());
+	}
+
+	#[test]
+	fn rutsch_macro_edges_preserve_direction_and_hardcore_veto() {
+		use crate::cost::macro_edge_flags::STEEP_SLIDE;
+		use crate::macro_graph::build_macro_graph;
+		use crate::overlay::ContinentOverlays;
+		use crate::wrng::WrngContinent;
+
+		let overlays = ContinentOverlays {
+			cx0: 0,
+			cy0: 0,
+			nx: 0,
+			ny: 0,
+			zone_rle: Default::default(),
+			zone_grid: Default::default(),
+			hubs: Vec::new(),
+			area_names: Default::default(),
+			stats: Default::default(),
+		};
+		// Promote each landing to a macro node without linking the two landings.
+		let marker = |poly| OffMeshLink {
+			from_tx: 0,
+			from_ty: 0,
+			from_poly: poly,
+			to_tx: 0,
+			to_ty: 0,
+			to_poly: poly,
+			sx: 0.,
+			sy: 0.,
+			sz: 0.,
+			ex: 0.,
+			ey: 0.,
+			ez: 0.,
+			move_type: move_type::STITCH,
+			flags: 0,
+			extra_cost_half_yd: 0,
+			chokepoint_idx: 0,
+		};
+		for (fall, flag) in [(16, 0), (20, STEEP_SLIDE), (120, 0)] {
+			let mut tile = slide_tile(1, fall, true);
+			if fall == 120 {
+				// The centroids on a smooth 32-yard face are 16 yards from each landing.
+				for v in &mut tile.verts[4..] {
+					v.gz += 70;
+				}
+			}
+			tile.polys[1].attr = attr::STEEP;
+			let mesh = WrngContinent {
+				map_id: 1,
+				orig_wx: 0.,
+				orig_wy: 0.,
+				orig_wz: 0.,
+				tile_w: TILE_SIDE,
+				tile_h: TILE_SIDE,
+				by_key: [(tile.key(), 0)].into_iter().collect(),
+				tiles: vec![tile],
+				stats: Default::default(),
+			};
+			let (graph, _) = build_macro_graph(&mesh, &overlays, &[marker(1), marker(3)], &[vec![]]).unwrap();
+			let graph = MacroGraph::decode(&graph.encode()).unwrap();
+			assert_eq!(graph.nodes.len(), 2);
+			assert_eq!(graph.out_edges(1).len(), 1);
+			assert_eq!(graph.out_edges(1)[0].edge_flags & STEEP_SLIDE, flag);
+			assert!(graph.out_edges(2).is_empty());
+		}
+	}
+
+	#[test]
+	fn rutsch_prune_bridges_before_seed_filter() {
+		use crate::prune::{prune_continent, PruneSeed, PruneTier};
+		use crate::wrng::WrngContinent;
+		let kept = |tile: RawTile| {
+			let mut mesh = WrngContinent {
+				map_id: 1,
+				orig_wx: 0.0,
+				orig_wy: 0.0,
+				orig_wz: 0.0,
+				tile_w: TILE_SIDE,
+				tile_h: TILE_SIDE,
+				by_key: [(tile.key(), 0)].into_iter().collect(),
+				tiles: vec![tile],
+				stats: Default::default(),
+			};
+			prune_continent(&mut mesh, &[PruneSeed::RawPoly { tx: 0, ty: 0, raw_idx: 0 }], &[], PruneTier::V5).kept_polys
+		};
+		assert_eq!(kept(slide_tile(1, 16, false)), 1);
+		let mut capital = slide_tile(1, 16, true);
+		capital.polys[1].attr = attr::CITY;
+		assert_eq!(kept(capital), 1); // outdoor ledge between city decks
+		let mut tall = slide_tile(1, 75, true);
+		for v in &mut tall.verts[4..] {
+			v.gz += 40;
+		}
+		tall.polys[0].area = crate::cost::wrng_area::HANG;
+		tall.polys[2].attr = attr::GENTLE;
+		assert_eq!(kept(tall), 3); // 20-yard face between sloping shelves
+		let mut oversize = slide_tile(1, 136, true);
+		for v in &mut oversize.verts[4..] {
+			v.gz += 80;
+		}
+		assert_eq!(kept(oversize), 1); // smooth but spans more than 36 yards
+		let mut wall = slide_tile(1, 16, true);
+		for v in &mut wall.verts[4..] {
+			v.gz -= 6;
+		}
+		assert_eq!(kept(wall), 1); // 76 degrees
+		assert_eq!(kept(slide_tile(20, 15, true)), 22); // 80 yards
+		assert_eq!(kept(slide_tile(21, 15, true)), 1);
+		assert_eq!(kept(slide_tile(10, 18, true)), 12); // 48 yards above 60 degrees
+		assert_eq!(kept(slide_tile(11, 18, true)), 1);
+		assert_eq!(kept(slide_tile(9, 16, true)), 11);
+		assert_eq!(kept(slide_tile(8, 16, true)), 10);
+		let mut mine = slide_tile(1, 2, true);
+		mine.polys[0].attr = attr::COVERED_ROOF | attr::INDOOR;
+		assert_eq!(kept(mine), 3);
+	}
+
+	#[test]
+	fn a_wall_inside_one_polygon_still_blocks_the_final_segment() {
+		let tile = RawTile {
+			tx: 0,
+			ty: 0,
+			detour_tile_idx: 0,
+			z_base: 0.0,
+			walkable_climb: 1.0,
+			has_offmesh: false,
+			verts: [(20, 20), (20, 100), (100, 100), (100, 20)].into_iter().map(|(gx, gz)| VoxelVert { gx, gz, gy: 0 }).collect(),
+			polys: vec![RawPoly { raw_idx: 0, verts: vec![0, 1, 2, 3], area: 63, attr: attr::NORMAL, wmo_area: 0, ext_links: Vec::new() }],
+		};
+		let mut router = router_from_tile(tile);
+		let a = [40.0 * VOXEL, 60.0 * VOXEL, 0.0];
+		let b = [80.0 * VOXEL, 60.0 * VOXEL, 0.0];
+		let opts = SearchOpts::default();
+		assert!(router.find_path(1, a, b, &opts).is_some());
+		router.continents.get_mut(&1).unwrap().cuts.push(forge_nav::pack::cuts::Cut {
+			id: "wall".into(),
+			map: 1,
+			a: (60.0 * VOXEL, 0.0),
+			b: (60.0 * VOXEL, 100.0 * VOXEL),
+			z: (-1.0, 1.0),
+			wall: true,
+		});
+		assert!(router.find_path(1, a, b, &opts).is_none());
+		assert!(router.find_path(1, b, a, &opts).is_none());
+	}
+
 	#[test]
 	fn wide_polygon_f_domination_and_wall_avoidance_and_desire_parity() {
 		// Calibrated local-percentile desire multipliers must match Lua LocalAStar.
@@ -2620,7 +2861,7 @@ mod tests {
 				rid += 1;
 			}
 		}
-		let wr = router_from_tile(wt);
+		let wr = router_from_tile(wt.clone());
 		let tk = tile_key(0, 0);
 		let rtile = &wr.continents[&1].tiles[&tk];
 		// Center cell (row 1, col 1) has internal neighbors on all 4 sides -> NOT wall-hugging.
@@ -2638,5 +2879,13 @@ mod tests {
 		let w_fast_wall = wr.continents[&1].poly_weight(rtile, wall_pi, p_w, &SearchOpts { style: Style::Fastest, ..Default::default() }, p_w, None);
 		assert!((w_bal_wall / w_bal_center - 1.10).abs() < 1e-6, "Balanced must apply 1.10x wall avoidance");
 		assert!((w_fast_wall - w_fast_center).abs() < 1e-6, "Fastest must not apply wall avoidance");
+
+		// The centre lane now runs along a cliff. Routing beside the
+		// descent must retain the same penalty as an unlinked edge.
+		wt.polys[3].area = crate::cost::wrng_area::RUTSCH;
+		let rim = router_from_tile(wt);
+		let tile = &rim.continents[&1].tiles[&tk];
+		let center = tile.poly_centroids.iter().position(|&p| p == p_c).unwrap();
+		assert!(tile.poly_wall_hugging[center]);
 	}
 }

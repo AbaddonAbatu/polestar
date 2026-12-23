@@ -24,7 +24,7 @@
 -- Guide: one stop per quest still to do (Lookup.QuestStep, with the open
 -- prerequisites Lookup.QuestChain finds that the list lacks, each saying under
 -- its accept the quests of the list it is needed for: Dungeons.MarkOpens), after the
--- steps it waits on, each whole: its accept, objectives and turn-in, also
+-- steps it waits on, normally whole (see groupErrands): its accept, objectives and turn-in, also
 -- when the giver, a target or the turn-in is inside an instance (the Codex's
 -- NPC instance, else the attunement's cited `inside`): sent to that
 -- instance's entrance, the step's note saying what is inside; a quest above
@@ -278,7 +278,10 @@ local function entranceOf(key, wing)
 	if not located(e) then return nil end
 	-- `wingName`: the wing that door leads into, for the step's note (#6628: "inside Dire Maul" did not say which).
 	return { map = e.map, x = e.x, y = e.y, f = e.f, z = e.z, name = inst.name, kind = inst.kind, instanceMap = inst.map,
-		wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
+		-- Both halves of Blackrock Spire share an entrance. Its zone is
+		-- useful to the arrow, but the group needs the name of the run (#5541).
+		runName = key == "blackrock-spire" and wing == "lower" and format(L["Lower %s"], inst.name) or nil,
+		wing = wing, wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object
@@ -341,18 +344,33 @@ local function at(goal, p)
 	return goal
 end
 
+-- Only other droppers in this dungeon make the step's NPC ambiguous.
+local function hasOtherDropper(s)
+	local C = ns.Codex
+	local it = C and C.Item and C.Item(s.item.id)
+	for _, src in ipairs(it and it.sources or {}) do
+		if src.type == "drop" and src.npc and src.npc ~= s.npc.id then
+			local npc = C.Npc(src.npc)
+			if (src.instance or (npc and npc.instance)) == s.instance then return true end
+		end
+	end
+	return false
+end
+
 -- A drop or chest: one collect step at its source.
 local function itemStep(s, inside)
 	local where = s.npc or s.object
 	local p, instName = itemPoint(s, inside)
+	local multiDrop = instName and s.instance and s.kind == "drop" and s.npc and hasOtherDropper(s)
 	local goal = at({ t = "collect", item = s.item.id, itemName = s.item.name, count = 1 }, p)
-	if s.npc then goal.npc, goal.npcName = s.npc.id, s.npc.name end
+	if s.npc and not multiDrop then goal.npc, goal.npcName = s.npc.id, s.npc.name end
 	if s.object then goal.object, goal.objName = s.object.id, s.object.name end
 	if instName then goal.inside = true end
 	local step = { title = s.item.name or L["Item"], goals = { goal } }
 	if instName then
 		-- A chest the Codex names no object for (the Black Tome's table in Shadowfang Keep) is the item itself.
-		local text = s.npc and format(L["%s drops it inside %s."], where and where.name or "?", instName)
+		local text = multiDrop and format(L["Drops from creatures inside %s."], instName)
+			or s.npc and format(L["%s drops it inside %s."], where and where.name or "?", instName)
 			or format(L["%s: inside %s."], (where and where.name) or s.item.name or "?", instName)
 		step.goals[#step.goals + 1] = { t = "note", text = text }
 	end
@@ -409,7 +427,7 @@ local function questStops(a, st, p, from, inside)
 			local rec = C.Quest(s.id)
 			if rec then
 				local deps = {}
-				-- Prerequisites our list lacks come before it, in their order.
+				-- Add missing prerequisites first, in quest chain order.
 				local chain = Lk.QuestChain(s.id, p)
 				for c = 1, #chain - 1 do
 					local r = chain[c]
@@ -437,6 +455,36 @@ local function questStops(a, st, p, from, inside)
 		end
 	end
 	return stops
+end
+
+-- When a follow-up requires several parallel errands from one NPC (Emberstrife's
+-- three skulls, #5800), take them together and return once. Only split adjacent
+-- quests with the same single prerequisite. Keep each objective step and its notes.
+local function groupErrands(steps, required)
+	if not required or #required < 2 then return end
+	local wanted = {}
+	for _, id in ipairs(required) do wanted[id] = true end
+	local first, npc, prerequisite = #steps + 1
+	while first > 1 do
+		local goals = steps[first - 1].goals
+		local take, give = goals[1], goals[#goals]
+		if #goals < 3 or take.t ~= "accept" or give.t ~= "turnin" or not wanted[take.quest]
+			or give.quest ~= take.quest or not take.npc or give.npc ~= take.npc
+			or take.preAll or not take.pre or #take.pre ~= 1 then break end
+		if npc and (take.npc ~= npc or take.pre[1] ~= prerequisite) then break end
+		npc, prerequisite = take.npc, take.pre[1]
+		first = first - 1
+	end
+	if first >= #steps then return end
+	local pickups, returns = {}, {}
+	local title = steps[first].goals[1].npcName or steps[first].title
+	for i = first, #steps do
+		local goals = steps[i].goals
+		pickups[#pickups + 1] = table.remove(goals, 1)
+		returns[#returns + 1] = table.remove(goals)
+	end
+	table.insert(steps, first, { title = title, goals = pickups })
+	steps[#steps + 1] = { title = title, goals = returns }
 end
 
 function Dungeons.AttuneGuide(key, id)
@@ -491,6 +539,7 @@ function Dungeons.AttuneGuide(key, id)
 		extras((stop.index or 1) - 1)
 		local step = Lk.QuestStep(stop.rec, stop.inP or from, { inside = inside, needed = true })
 		local s = stop.index and st.steps[stop.index].step
+		if s then groupErrands(steps, s.after) end
 		if s and s.accept then
 			-- The chain ends at this accept: the quest hands over the item and takes it back if it is
 			-- dropped (Heart of Disruption's Dalaran Sewer Key), so its objectives and turn-in are no step of it.

@@ -510,6 +510,13 @@ end
 function Dungeons.OnOtherPage(key, id)
 	if not (id and ready()) then return false end
 	if not questPages then
+		-- Pickup asks about prerequisites outside its page. The Codex
+		-- marks already tell us whether any other page lists them, without
+		-- compiling the whole journal on the first nearby quest scan.
+		-- A mark for this very page cannot rule out a second owner.
+		local owner = Dungeons.MarkedPage and Dungeons.MarkedPage(id)
+		if owner == false then return false end
+		if owner and owner ~= key then return true end
 		questPages = {}
 		for k in pairs(sources) do
 			local p = pageFacts(k)

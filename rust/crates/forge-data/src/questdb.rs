@@ -20,7 +20,7 @@
 //!               (Era) mask, which never excludes Skyborne; nil when races is nil
 //!     faction   1 Alliance, 2 Horde, nil either (from the race mask, else the givers)
 //!     start/finish  one ref or a list of refs: NPC id > 0, object id < 0
-//!     startItem one item id or a list; excl: one id or a list
+//!     startItem one item id or a list; excl: quests that close this one, including breadcrumb targets
 //!     items     the items the quest hands over (QuestieDB's sourceItemId and
 //!               requiredSourceItems: Bethor's Scroll for Thule Ravenclaw), with
 //!               what comes out of a box it hands over (items.json `containers`:
@@ -51,6 +51,7 @@
 //!     reference data's `pts` and `more`); x, y map percent (frame 0 = Era,
 //!     1 = live), r yards
 //!   items[id]   = { name, nNpc, npc, chance, ..., nObj, object, chance, ..., vendor, ... }
+//!     droppers capped (Options::max_droppers), extended to 24 placed sources for quest items
 //!     chance in percent, best first; vendors to the end of the record
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -58,7 +59,7 @@ use std::path::{Path, PathBuf};
 
 use forge_guide::cluster::cluster_points;
 use forge_guide::js::{num_str, parse_json, V};
-use forge_guide::prereqs::codex_prereqs;
+use forge_guide::prereqs::{closed_by_of, codex_prereqs};
 
 pub const ADDON: &str = "Polestar_QuestDB";
 pub const SCHEMA: u32 = 2;
@@ -77,7 +78,8 @@ const HORDE: u32 = 178;
 pub struct Options {
 	/// yards: points closer than this to a centroid join it
 	pub cluster_radius: f64,
-	/// NPC drop sources per item (best chance first)
+	/// NPC drop sources per item (best chance first); quest items can keep up to 24 placed sources,
+	/// plus explicit additions from corrections.
 	pub max_droppers: usize,
 	/// object sources per item
 	pub max_object_sources: usize,
@@ -262,8 +264,9 @@ fn placed_creature(npcs: &V, id: f64) -> bool {
 }
 
 /// Sorted top-N sources from { "<id>": chance }, the ones `keep` takes: those `placed` holds before the others, then
-/// best chance first, ties by id.
-fn top_sources(drops: &V, cap: usize, keep: impl Fn(f64) -> bool, placed: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
+/// best chance first, ties by id. For quest items keep up to 24 placed sources even past the normal cap;
+/// explicit additions from corrections also survive the cutoff in their sorted order.
+fn top_sources(drops: &V, cap: usize, quest_item: bool, added: &[f64], keep: impl Fn(f64) -> bool, placed: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
 	let mut out: Vec<(f64, f64, bool)> = if drops.is_object() {
 		drops.entries().into_iter().map(|(k, c)| (forge_guide::js::str_to_num(&k), round_chance(c.num()))).filter(|(id, _)| id.is_finite() && keep(*id)).map(|(id, c)| (id, c, placed(id))).collect()
 	} else {
@@ -279,8 +282,8 @@ fn top_sources(drops: &V, cap: usize, keep: impl Fn(f64) -> bool, placed: impl F
 		}
 		a.0.partial_cmp(&b.0).unwrap()
 	});
-	out.truncate(cap);
-	out.into_iter().map(|(id, c, _)| (id, c)).collect()
+	let cap = if quest_item { cap.max(out.iter().filter(|s| s.2).count().min(24)) } else { cap };
+	out.into_iter().enumerate().filter(|(i, (id, _, _))| *i < cap || added.contains(id)).map(|(_, (id, c, _))| (id, c)).collect()
 }
 
 /// What comes out of each box: box id -> its contents, ascending (items.json `containers` lists the boxes an item
@@ -436,6 +439,8 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 
 		// The pack keeps a prerequisite no NPC gives, as the Codex does (Somber News, #4492), so FollowUps lead back to it.
 		let pre = codex_prereqs(&q, &quest_of);
+		// The tracker checks this field both on acceptance and on completion (#2838).
+		let closed: Vec<f64> = closed_by_of(&V::Num(id as f64), &quests).into_iter().filter(|p| has_quest(*p)).collect();
 		let pre_all: Vec<f64> = list(&pre.get("all")).into_iter().filter(|p| has_quest(*p)).collect();
 		let pre_any: Vec<f64> = list(&pre.get("any")).into_iter().filter(|p| has_quest(*p)).collect();
 		// Only QuestieDB's Forever store carries the Skyborne bits; a pfQuest mask is an Era mask.
@@ -474,7 +479,7 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 				one_or_list(&finish),
 				one_or_list(&start_items),
 				one_or_list(&pre_any),
-				one_or_list(&list(&q.get("excl")).into_iter().filter(|p| has_quest(*p)).collect::<Vec<f64>>()),
+				one_or_list(&closed),
 				if objectives.is_empty() { Val::Nil } else { Val::List(objectives) },
 				num_or_nil(&q.get("zone")),
 				if events.is_empty() { Val::Nil } else { Val::List(events) },
@@ -499,6 +504,8 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 	}
 
 	// --- items (their sources pull in more NPCs and objects)
+	let path = crate::corrections::locate(root);
+	let item_corrections = if path.exists() { crate::corrections::load(&path)?.get("items") } else { V::obj() };
 	let mut item_records = BTreeMap::new();
 	for id in want_item.clone() {
 		let it = items.get(&id.to_string());
@@ -506,8 +513,12 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 			warnings.push(format!("item {id} referenced by a quest is missing from items.json"));
 			continue;
 		}
-		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, |n| !test_creature(&npcs, n), |n| placed_creature(&npcs, n));
-		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, |_| true, |_| true);
+		// Keep local quest droppers such as the Frayfeather Hippogryph (#6865) without
+		// pulling hundreds of sources into QuestDB for widely dropped quest items.
+		let quest_item = it.get("questItem").truthy();
+		let added = list(&item_corrections.get(&id.to_string()).get("addDrops").get("npc"));
+		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, quest_item, &added, |n| !test_creature(&npcs, n), |n| placed_creature(&npcs, n));
+		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, false, &[], |_| true, |_| true);
 		let mut vendors = list(&it.get("vendors"));
 		vendors.sort_by(|a, b| a.partial_cmp(b).unwrap());
 		vendors.truncate(o.max_vendors);

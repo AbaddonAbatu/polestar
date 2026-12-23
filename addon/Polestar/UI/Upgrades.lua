@@ -128,6 +128,12 @@ local function build()
 	end, { ghost = true, height = BUTTON_H })
 	F.Switch:Hide()
 
+	F.Wearable = W.Button(F, "", function()
+		F.psWearable = not F.psWearable
+		W.ScrollTo(F.List, 0)
+		UP.Layout()
+	end, { ghost = true, height = BUTTON_H })
+
 	F.rows = {}
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
 	ns.CloseOnEscape("PolestarUpgrades")
@@ -186,6 +192,36 @@ local function setItemColor(fs, itemID)
 	end
 end
 
+-- Draw directly from the cached route without copying or changing it.
+local function layoutRows(list, rowW, playerLevel, wearable)
+	local count, y = 0, 0
+	for _, u in ipairs(list) do
+		if not wearable or (not u.unknownLevel and type(u.minLevel) == "number" and u.minLevel <= playerLevel) then
+			count = count + 1
+			local r = row(count)
+			r:ClearAllPoints()
+			r:SetPoint("TOPLEFT", F.List.Child, "TOPLEFT", 0, -y)
+			r:SetWidth(rowW)
+			r.psUpgrade = u
+			local icon = ns.Compat and ns.Compat.ItemIcon and ns.Compat.ItemIcon(u.item)
+			r.Icon:SetTexture(icon or FALLBACK_ICON)
+			r.Name:SetText(u.name or ("#" .. u.item))
+			setItemColor(r.Name, u.item)
+			r.Gain:SetText(gainText(u))
+			W.Color(r.Gain, "success")
+			r.Where:SetText(whereText(u, playerLevel))
+			r.Where:SetWidth(rowW - ICON - 20)
+			r:Show()
+			y = y + ROW_H + ROW_GAP
+		end
+	end
+	for i = count + 1, #F.rows do
+		F.rows[i].psUpgrade = nil
+		F.rows[i]:Hide()
+	end
+	return y
+end
+
 function UP.Layout()
 	if not (F and F:IsShown()) then return end
 	local Gear = ns.Gear
@@ -194,11 +230,20 @@ function UP.Layout()
 	local list, meta
 	if Gear and Gear.RouteUpgrades then list, meta = Gear.RouteUpgrades(showAll) end
 	list, meta = list or {}, meta or { noGuide = true, total = 0, reach = 0 }
+	-- Gear already has the level-up event's value while UnitLevel can still lag.
+	local playerLevel = Gear and Gear.PlayerLevel and Gear.PlayerLevel()
+	local showWearable = not meta.noGuide and type(playerLevel) == "number"
+		and (F.psWearable or (meta.total or #list) > 0)
+	local wearable = showWearable and F.psWearable
+	local rowW = WIDTH - PAD * 2
+	local y = layoutRows(list, rowW, playerLevel, wearable)
 	F.Title:SetText(showAll and L["All upgrades on your route"] or L["Upgrades within reach"])
 	if meta.noGuide then
 		F.Hint:SetText(L["Open a guide to see the upgrades ahead on your route."])
-	elseif #list == 0 then
-		F.Hint:SetText(meta.pending and L["Loading item data for your route…"] or L["Nothing ahead on your route beats what you wear."])
+	elseif y == 0 then
+		F.Hint:SetText(meta.pending and L["Loading item data for your route…"]
+			or wearable and L["No upgrades you can wear now in this part of your route."]
+			or L["Nothing ahead on your route beats what you wear."])
 	else
 		local base = showAll
 			and L["Every reward and open dungeon drop ahead on your route that beats what you wear."]
@@ -208,27 +253,13 @@ function UP.Layout()
 	end
 
 	local top = HEAD_H + 12 + F.Hint:GetStringHeight() + 14
-	local rowW = WIDTH - PAD * 2
-	local playerLevel = (ns.Compat and ns.Compat.GetPlayerInfo and ns.Compat.GetPlayerInfo() or {}).level
-	local y = 0
-	for i, u in ipairs(list) do
-		local r = row(i)
-		r:ClearAllPoints()
-		r:SetPoint("TOPLEFT", F.List.Child, "TOPLEFT", 0, -y)
-		r:SetWidth(rowW)
-		r.psUpgrade = u
-		local icon = ns.Compat and ns.Compat.ItemIcon and ns.Compat.ItemIcon(u.item)
-		r.Icon:SetTexture(icon or FALLBACK_ICON)
-		r.Name:SetText(u.name or ("#" .. u.item))
-		setItemColor(r.Name, u.item)
-		r.Gain:SetText(gainText(u))
-		W.Color(r.Gain, "success")
-		r.Where:SetText(whereText(u, playerLevel))
-		r.Where:SetWidth(rowW - ICON - 20)
-		r:Show()
-		y = y + ROW_H + ROW_GAP
+	F.Wearable:SetShown(showWearable)
+	if showWearable then
+		W.SetButtonText(F.Wearable, wearable and L["Show all required levels"] or L["Only upgrades I can wear now"])
+		F.Wearable:ClearAllPoints()
+		F.Wearable:SetPoint("TOPLEFT", F, "TOPLEFT", PAD - 8, -top)
+		top = top + BUTTON_H + ROW_GAP
 	end
-	for i = #list + 1, #F.rows do F.rows[i]:Hide() end
 
 	local hasMore = (meta.total or 0) > (meta.reach or 0)
 	local switch = showAll or hasMore
@@ -246,7 +277,9 @@ function UP.Layout()
 
 	local under = top + view
 	if switch then
-		W.SetButtonText(F.Switch, showAll
+		W.SetButtonText(F.Switch, wearable
+			and (showAll and L["Within reach"] or L["Show full route"])
+			or showAll
 			and format(L["Within reach (%d)"], meta.reach or 0)
 			or format(L["Show full route (%d)"], meta.total or 0))
 		F.Switch:ClearAllPoints()
@@ -271,15 +304,30 @@ end
 function UP.MenuItem()
 	local Gear = ns.Gear
 	if not (Gear and Gear.IsEnabled and Gear.IsEnabled() and Gear.RouteUpgrades) then return nil end
-	local list, meta = Gear.RouteUpgrades(false)
-	if meta and meta.noGuide then return nil end
+	if Gear.CanScore and not Gear.CanScore() then return nil end
+	local E = ns.Engine
+	if not (E and E.GetGuide and E.GetGuide()) then return nil end
+	local list, meta
+	if Gear.CachedRouteUpgrades then
+		list, meta = Gear.CachedRouteUpgrades(false)
+	else
+		list, meta = Gear.RouteUpgrades(false)
+	end
+	if not meta then
+		return {
+			text = L["Upgrades within reach"],
+			icon = "qol-upgrade",
+			onClick = function() UP.Show(false) end,
+		}
+	end
+	if meta.noGuide then return nil end
 	if list and #list > 0 then
 		return {
 			text = format(L["Upgrades within reach (%d)"], #list),
 			icon = "qol-upgrade",
 			onClick = function() UP.Show(false) end,
 		}
-	elseif meta and (meta.total or 0) > 0 then
+	elseif (meta.total or 0) > 0 then
 		return {
 			text = format(L["Upgrades on your route (%d)"], meta.total),
 			icon = "qol-upgrade",
@@ -295,5 +343,8 @@ ns.On("SHOW_UPGRADES", function() UP.Show(false) end)
 ns.On("GEAR_UPDATED", UP.Layout)
 ns.On("GUIDE_CHANGED", UP.Layout)
 ns.On("STEP_CHANGED", UP.Layout)
-ns.On("STEP_UPDATED", UP.Layout)
 ns.On("ITEMDB_LOADED", UP.Layout)
+-- A reward can disappear without changing the current step.
+ns.RegisterEvent("QUEST_TURNED_IN", UP.Layout)
+ns.On("PLAYER_SKIPPED_QUEST", UP.Layout)
+ns.On("PLAYER_UNSKIPPED_QUEST", UP.Layout)

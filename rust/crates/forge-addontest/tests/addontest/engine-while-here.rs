@@ -415,12 +415,26 @@ w.moveTo(1413, 55.08, 41.61); stub.advance(0.6); stub.advance(0.6)
 local v, x = E.GetWhileHere(), E.GetWaypoint()
 local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 local wc, wx, wy = Polestar.Compat.MapToWorld(x.map, x.x, x.y, x.f)
+local function nearest(step, index, primary)
+	local goal = E.AlongGoal(step, index)
+	local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+	local best
+	for _, s in ipairs(goal.spots) do
+		local sc, sx, sy = Polestar.Compat.MapToWorld(goal.map, s.x, s.y, s.f or goal.f)
+		if sc == c and not (primary and s.alt) then
+			local d = ((sx - px) ^ 2 + (sy - py) ^ 2) ^ 0.5
+			if not best or d < best then best = d end
+		end
+	end
+	return best
+end
 local function report()
 	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^While here: ") then return l end end
 	return false
 end
 emit({{ live = E.GetLiveStep(), arrow = x.stepIndex, arrowYards = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5) or false,
 	step = v and v.step or false, index = v and v.index or false, text = v and v.hereText or false, yards = v and v.yards or false,
+	nearest = math.floor(nearest(39, 3) / 5 + 0.5) * 5, primary = math.floor(nearest(39, 3, true) / 5 + 0.5) * 5,
 	zhevra = cands():find("31:1:work", 1, true) ~= nil, report = report() }})
 -- At the oasis' north edge both show at once: the spores 30 yd off first, then the hooves (their step, 31, six
 -- steps on since the camp's group quests got steps of their own, is no longer among the route's next steps).
@@ -443,11 +457,13 @@ local gone = rowOf(39) == nil
 w.moveTo(1413, 55.0, 38.7); stub.advance(0.6); stub.advance(121)
 w.moveTo(1413, 55.0, 40.5); stub.advance(0.6); stub.advance(0.6)
 emit({{ gone = gone, back = rowOf(39) ~= nil, chimed = chimes() > before }})
--- Fitz on 0.3.5 at 60 yd: among four Zhevra Runners just north of the oasis, no line. Their camp there is an
--- alternative spot (54.5,38, 59 yd across) 33 yd off; the nearest of the guide's picked spots is 94 yd off.
+-- The runner line already showing holds just past the new 60 yd radius.
+-- The runner at 54.65,37.91 is 37 yd from its centre, inside the radius.
 Polestar.Set("behavior.whileHereRadius", 60); flush()
 w.moveTo(1413, 54.30, 38.38); stub.advance(0.6); stub.advance(0.6)
-emit(here())
+local edge = here()
+w.moveTo(1413, 54.65, 37.91); stub.advance(0.6); stub.advance(0.6)
+emit({{ edge = edge, inside = here() }})
 -- A Zhevra Runner camp on the road south of the Crossroads, the spores 600 yd off.
 w.moveTo(1413, 56.3, 32.6); stub.advance(0.6); stub.advance(0.6)
 emit(here())
@@ -461,21 +477,8 @@ local function zhevra()
 	for i, v in ipairs(E.GetWhileHereList()) do if v.step == 31 then return i, v end end
 	return nil
 end
-local function nearest()
-	local goal = E.AlongGoal(31, 1)
-	local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
-	local best
-	for _, s in ipairs(goal.spots) do
-		local sc, sx, sy = Polestar.Compat.MapToWorld(goal.map, s.x, s.y, goal.f)
-		if sc == c then
-			local d = ((sx - px) ^ 2 + (sy - py) ^ 2) ^ 0.5
-			if not best or d < best then best = d end
-		end
-	end
-	return best
-end
 w.moveTo(1413, 55.0, 26.5); stub.advance(0.6); stub.advance(0.6)
-emit({{ nearest = math.floor(nearest()), shown = zhevra() ~= nil }})
+emit({{ nearest = math.floor(nearest(31, 1)), shown = zhevra() ~= nil }})
 -- 95 yd south of the runner camp on the Ratchet road: the row and, once clicked, the arrow agree.
 w.moveTo(1413, 56.3, 34.0); stub.advance(0.6); stub.advance(0.6)
 local i, v = zhevra()
@@ -485,7 +488,7 @@ local x = E.GetWaypoint()
 local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 local wc, wx, wy = Polestar.Compat.MapToWorld(x.map, x.x, x.y, x.f)
 local _, after = zhevra()
-emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yards or false, arrow = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5 + 0.5) or false, step = x.stepIndex }})
+emit({{ nearest = math.floor(nearest(31, 1)), row = row, after = after and after.yards or false, arrow = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5 + 0.5) or false, step = x.stepIndex }})
 "#,
 		loads.join("\n")
 	);
@@ -495,19 +498,19 @@ emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yard
 	assert!(out[0]["arrowYards"].as_f64().unwrap() > 500.0, "the camp is far off: {}", out[0]);
 	assert_eq!(out[0]["step"], 39, "the spores' step, The Barrens: kill these as you meet them: {}", out[0]);
 	assert_eq!(out[0]["text"], "Collect Fungal Spores from Laden Mushroom, 1 more", "{}", out[0]);
-	// 85 yd on the 0.4.2 data (70 on the 7,940-session recordings, 65 on the first 0.4.0 data, 55 before): players'
-	// learned spot for the spores at the oasis moved again, to 55.48,42.66 (22 people, 82 yd off), and now holds the
-	// mushrooms' own camps at the pool (54.9,42.9 and 55.7,43.6), which the goal searches instead; the nearest place is
-	// the mushroom on the pool's north edge (55.31,40.40), the row still measuring to a spot's centre.
-	assert_eq!(out[0]["yards"], 85, "to the centre of the nearest mushroom spot at the oasis: {}", out[0]);
+	// The nearest primary spot is still 85 yd away. The alternative at 55.6,41.6 is closer.
+	assert_eq!(out[0]["primary"], 85, "the nearest primary spot: {}", out[0]);
+	assert_eq!(out[0]["nearest"], 55, "the nearest mushroom spot including alternatives: {}", out[0]);
+	assert_eq!(out[0]["yards"], out[0]["nearest"], "the row measures to the nearest centre: {}", out[0]);
 	assert_eq!(out[0]["zhevra"], true, "the zhevra are a candidate too; the spores, found in fewer places, come first: {}", out[0]);
 	let shown = out[0]["report"].as_str().unwrap();
-	assert!(shown.starts_with("While here: Collect Fungal Spores from Laden Mushroom, 1 more · quest 848 · step ") && shown.contains("(guide 39) · 85 yd"), "{shown}");
+	assert!(shown.starts_with("While here: Collect Fungal Spores from Laden Mushroom, 1 more · quest 848 · step ") && shown.contains("(guide 39) · 55 yd"), "{shown}");
 	assert!(shown.contains(" · radius 180 yd · "), "{shown}");
 	let both = out[1].as_str().unwrap();
 	assert!(both.starts_with("39:3:") && both.split(' ').nth(1).is_some_and(|z| z.starts_with("31:1:")), "spores (nearer) then hooves at the oasis edge: {both}");
 	assert_eq!(out[2], json!({ "gone": true, "back": true, "chimed": true }), "dismissed, 120 yd off, back at the same pool after two minutes: {}", out[2]);
-	assert_eq!(out[3], json!("31:1 Collect Zhevra Hooves, 4 more 35"), "Fitz among the runners north of the oasis, their camp's centre 33 yd off");
+	assert_eq!(out[3]["edge"], "31:1 Collect Zhevra Hooves, 4 more 60", "the runner line at the edge of the radius");
+	assert_eq!(out[3]["inside"], json!("31:1 Collect Zhevra Hooves, 4 more 35"), "among the runners north of the oasis");
 	assert_eq!(out[4], json!("31:1 Collect Zhevra Hooves, 4 more 0"), "at a runner camp the zhevra show");
 	assert_eq!(out[5][0], json!("none"), "ready to hand in: no line");
 	let none = out[5][1].as_str().unwrap();
@@ -2876,4 +2879,119 @@ emit({{ lines = lines, calls = table.concat(calls, ", "), refusal = E.AcceptRefu
 	assert!(!has_take(&at_57), "57: the guide leaves it a group choice: {at_57}");
 	let fresh_57 = run(57, false);
 	assert!(!fresh_57["calls"].as_str().unwrap().contains("AcceptQuest 92592"), "57: not taken early: {fresh_57}");
+}
+
+#[test]
+fn engine_applies_nil_goal_and_secret_here_unit_dead_do_not_error() {
+	let out = run(r#"
+		at(30.0, 60.0)
+		local SECRET = {}
+		local origSecret = issecretvalue
+		local origDead = UnitIsDead
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		w.units.nameplate3 = "Creature-0-1-0-1-42-0000AAAA"
+		UnitIsDead = function(u) return u == "nameplate3" and true or (origDead and origDead(u)) end
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3"); stub.advance(0.6)
+		local whenDead = here()
+		w.units.nameplate3 = nil
+		stub.fire("NAME_PLATE_UNIT_REMOVED", "nameplate3"); stub.advance(0.6)
+		w.units.nameplate3 = "Creature-0-1-0-1-42-0000AAAA"
+		UnitIsDead = function(u) return u == "nameplate3" and SECRET or (origDead and origDead(u)) end
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3"); stub.advance(0.6)
+		local whenSecretDead = here()
+		UnitIsDead = origDead
+		issecretvalue = origSecret
+		local nilGoalApplies = E.Applies(1, 999)
+		emit({ whenDead = whenDead, whenSecretDead = whenSecretDead, nilGoalApplies = nilGoalApplies, errors = #Polestar.Errors() })
+	"#);
+	assert_eq!(out, vec![json!({ "whenDead": "none", "whenSecretDead": "10:1 Kill Spider, 1 more 30", "nilGoalApplies": false, "errors": 0 })]);
+}
+
+#[test]
+fn early_cat_form_pickups_wait_for_the_applicable_level_goal_7040() {
+	for (quest, min, race, faction, npc) in [(98340, 18, "Tauren", "Horde", 3033), (98393, 20, "NightElf", "Alliance", 4217)] {
+		for level in [18, 19, 20] {
+			let guide = format!(
+				r#"
+w.level, w.race, w.class, w.faction = {level}, "{race}", "DRUID", "{faction}"
+Polestar.RegisterGuide({{
+	id = "test/here", pack = "test", title = "Cat Form", minLevel = 1, maxLevel = 40,
+	steps = {{
+		{{ title = "Live", goals = {{ {{ t = "kill", quest = 33, oi = 1, npc = 299, target = "Young Wolf", count = 8, map = 1429, x = 60, y = 60 }} }} }},
+		{{ title = "Cat Form", goals = {{
+			{{ t = "level", level = 21, only = {{ classes = {{ "MAGE" }} }} }},
+			{{ t = "level", level = 20 }},
+			{{ t = "accept", quest = {quest}, npc = {npc}, title = "The Great Cat Spirit", minLevel = {min}, qlvl = 20, map = 1429, x = 47.5, y = 45 }},
+		}} }},
+	}},
+}})
+"#
+			);
+			let script = format!(
+				r#"
+emit(cands())
+Polestar.Set("behavior.autoAccept", false)
+w.gossip({npc}, {{ available = {{ {{ questID = {quest} }} }} }})
+emit(E.WantsQuest("accept", {quest}))
+"#
+			);
+			let out = run_guide(&guide, "test/here", &script);
+			assert_eq!(out, vec![json!(if level == 20 { "2:3:take:0" } else { "" }), json!(level >= min)], "quest {quest} at {level}");
+		}
+	}
+}
+
+#[test]
+fn off_route_cave_work_keeps_the_floor_of_the_selected_point_6626() {
+	let guides = r#"
+w.level, w.faction = 36, "Alliance"
+w.addMap(1434, { name = "Stranglethorn Vale", c = 0, left = 2220.833, right = -4160.417, top = -11168.75, bottom = -15422.916 })
+w.moveTo(1434, 45.63, 8.27, 36)
+w.onQuest(97047, { { text = "Compound Cage Key", type = "item", required = 1, fulfilled = 0 } }, "The Cook in the Cage")
+Polestar.RegisterGuide({ id = "test/here", pack = "test", title = "Stranglethorn Vale", minLevel = 30, maxLevel = 40, steps = {
+	{ title = "Cage", goals = { { t = "accept", quest = 97047, title = "The Cook in the Cage", carriedTo = "test/later" } } },
+	{ title = "Camp", goals = { { t = "goto", map = 1434, x = 60, y = 60 } } },
+} })
+Polestar.RegisterGuide({ id = "test/later", pack = "test", title = "Return", minLevel = 40, maxLevel = 50, stepCount = 1, stepsSrc = [[return {
+	{ title = "Key", goals = {
+		{ t = "collect", quest = 97047, oi = 1, item = 216616, itemName = "Compound Cage Key", count = 1, map = 1434, f = "e", x = 46.77, y = 6.57, z = 11,
+			spotsPacked = "47.3,6.5,15.2,41,5;49.1,8.1,26.8,51,6" },
+		{ t = "turnin", quest = 97047, title = "The Cook in the Cage", map = 1434, x = 44.3, y = 7.9 },
+	} },
+}]] })
+Polestar.QuestDB = {
+	UsesOnly = function() return false end,
+	IsLoaded = function() return true end,
+	GetQuest = function(q) if q == 97047 then return { objectives = { { kind = "item", id = 216616 } } } end end,
+	GetItem = function() return { name = "Compound Cage Key", droppers = { { id = 939 } }, objects = {} } end,
+	GetNpc = function() return { id = 939, spawns = {
+		{ map = 1434, x = 49.1, y = 8.1, f = "e", z = 26.8 },
+		{ map = 1434, x = 47.3, y = 6.5, f = "e" },
+	} } end,
+}
+Polestar.Codex = {
+	IsLoaded = function() return true end,
+	Npc = function(id) if id == 939 then return { spawns = {
+		{ map = 1429, x = 47.3, y = 6.5, f = "e", z = 36 },
+		{ map = 1434, x = 47.3, y = 6.5, z = 36 },
+		{ map = 1434, x = 47.3, y = 6.5, f = "e", z = 15.2 },
+	} } end end,
+}
+"#;
+	let script = r#"
+Polestar.Set("nav.routeStyle", "fastest")
+Polestar.Set("behavior.whileHereRadius", 180)
+stub.advance(1)
+emit(cands())
+assert(E.AimWhileHere())
+local p = E.GetWaypoint()
+emit({ p.map, p.f, p.x, p.y, p.z })
+emit(p.spots[1].z)
+"#;
+	let out = run_guide(guides, "test/here", script);
+	assert_eq!(out, vec![json!("-4:9704701:work:1"), json!([1434, "e", 46.77, 6.57, 11]), json!(11)]);
+	// Another objective on that guide must leave this line to the spawn data.
+	let other = guides.replace("oi = 1", "oi = 2");
+	let out = run_guide(&other, "test/here", script);
+	assert_eq!(out, vec![json!("-4:9704701:work:1"), json!([1434, "e", 47.3, 6.5, 15.2]), json!(26.8)]);
 }

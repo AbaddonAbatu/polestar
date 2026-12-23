@@ -835,7 +835,8 @@ local function sample()
 				track.candId, track.candN = nil, 0
 				if track.active then
 					local curRoute = routes[track.active.id]
-					local curD2, _, hasSeg = curRoute and distToTrackSq(curRoute, map, x, y, z)
+					local curD2, _, hasSeg
+					if curRoute then curD2, _, hasSeg = distToTrackSq(curRoute, map, x, y, z) end
 					if not curRoute or not hasSeg or curD2 > offR2 then
 						clearTrack(true)
 					else
@@ -858,7 +859,8 @@ local function sample()
 				end
 			elseif track.active then
 				local curRoute = routes[track.active.id]
-				local curD2, curPhase, hasSeg = curRoute and distToTrackSq(curRoute, map, x, y, z)
+				local curD2, curPhase, hasSeg
+				if curRoute then curD2, curPhase, hasSeg = distToTrackSq(curRoute, map, x, y, z) end
 				if not curRoute or not hasSeg or curD2 > offR2 then
 					clearTrack(true)
 				else
@@ -1044,12 +1046,19 @@ local function decode(message, now)
 end
 Transit.encode, Transit.decode = encode, decode -- tests
 
+local function readable(v)
+	local R = ns.Compat and ns.Compat.Readable
+	if R then return R(v) end
+	if issecretvalue and issecretvalue(v) then return nil end
+	return v
+end
+
 local function channels()
 	local list = {}
-	if IsInGuild and IsInGuild() then list[#list + 1] = "GUILD" end
-	if IsInRaid and IsInRaid() then
+	if IsInGuild and readable(IsInGuild()) then list[#list + 1] = "GUILD" end
+	if IsInRaid and readable(IsInRaid()) then
 		if not inPvp() then list[#list + 1] = "RAID" end
-	elseif IsInGroup and IsInGroup() then
+	elseif IsInGroup and readable(IsInGroup()) then
 		list[#list + 1] = "PARTY"
 	end
 	return list
@@ -1275,7 +1284,7 @@ ns.OnLogin(function()
 	-- Ask the guild for its sightings once the chat channels are up.
 	if C_Timer and C_Timer.After then
 		ns.After(15, function()
-			if sharing() and IsInGuild and IsInGuild() then send("Q", {}, "GUILD") end
+			if sharing() and IsInGuild and readable(IsInGuild()) then send("Q", {}, "GUILD") end
 		end)
 	end
 end)
