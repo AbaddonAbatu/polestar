@@ -30,6 +30,7 @@ fn currency_and_pvp_rank_goals_compile_with_item_finality_and_format_14() {
 		"step Afford the item",
 		"  currency 1792 7000 \"Honor Points\" for item 123",
 		"  pvprank 4",
+		"  when party 3",
 		"  when currency 1792 >= 7000",
 		"  when pvprank>=4",
 		"  skipto end when pvprank>=4",
@@ -50,6 +51,7 @@ fn currency_and_pvp_rank_goals_compile_with_item_finality_and_format_14() {
 	assert_eq!(
 		r.steps()[0]["when"],
 		json!([
+			{ "k": "party", "n": 3 },
 			{ "k": "currency", "currency": 1792, "op": ">=", "n": 7000 },
 			{ "k": "pvprank", "op": ">=", "n": 4 },
 		])

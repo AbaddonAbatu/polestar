@@ -8,8 +8,8 @@ const { runAddon } = require('./helpers/lua');
 
 const { importString } = require('../tools/lib/pack/importstring');
 
-test('format-14 import strings preserve currency and PvP-rank goals', () => {
-	const when = [{ k: 'currency', currency: 1792, op: '>=', n: 0 }, { k: 'pvprank', op: '<', n: 4 }];
+test('format-14 import strings preserve party, currency and PvP-rank conditions together with both goals', () => {
+	const when = [{ k: 'party', n: 3 }, { k: 'currency', currency: 1792, op: '>=', n: 0 }, { k: 'pvprank', op: '<', n: 4 }];
 	const guide = {
 		id: 'ashergarland/pvp-import-test',
 		title: 'PvP import test',

@@ -408,8 +408,9 @@ route at every along step, count `level 12.5` done at level 12 and offer every
 `next` option (it ignores keys it does not know), hence the format.
 
 `when` is a list of predicates, each a table with its kind `k`, `neg = true`
-to turn it around, and the kind's keys; a step applies while all of them
-hold:
+to turn it around where supported, and the kind's keys. A step applies while
+all of them hold. Compare `level`, `money`, `currency` and `pvprank` with
+`op` instead of negating them.
 
 | `k` | Keys | Holds when |
 |---|---|---|
@@ -432,6 +433,9 @@ hold:
 | `"buff"` | `spell` (format 11) | the player has the aura of that spell id, a buff or a debuff (`Compat.PlayerHasAura`); while the client refuses to say, neither `buff` nor `!buff` holds |
 | `"equipped"` | `item` (format 11) | the player wears the item (`Compat.IsItemEquipped`); while the client cannot say, neither `equipped` nor `!equipped` holds |
 | `"indoors"` | nothing more (format 11) | the player is indoors (`Compat.IsIndoors`); while the client cannot say, neither holds |
+| `"currency"` | `currency` (id), `op`, `n` (format 14) | the readable currency balance compares with the whole amount `n`, which may be zero |
+| `"pvprank"` | `op`, `n` (format 14) | the readable current PvP rank compares with `n` (0 to 14) |
+| `"party"` | nothing more, or `n` (format 14) | the player is in a party of `n` or more players, 2 without `n` (`Compat.PartySize`: the players of the group, the player among them; 0 alone or in a raid) |
 | `"group"` | `q` (format 5) | the player answered "do it" for that group quest (`CharState().groupQuests[q] == "do"`); unanswered, the step applies and is not done, so the route waits there; refused in `nextWhen` and `skipto` |
 
 ```lua
@@ -443,7 +447,9 @@ without its keys, refuses the guide. Polestar 0.2.6 reads every kind above
 but `"money"`, `"dungeon"`, `"upgrade"`, `"done"`, `"skill"`, `"cooldown"`, `"group"` and `"knows"`, which came after it: a guide with one, on a
 step or a `next` option, is written in format 5, so 0.2.6 says the pack needs
 Polestar 0.3.0 instead of refusing the guide ("bad when"). `"taxi"` came with
-Polestar 0.4.0 the same way (format 10). Once the route has moved past a step,
+Polestar 0.4.0 the same way (format 10). `"party"`, `"currency"` and
+`"pvprank"` came with 0.5.2 (format 14).
+Once the route has moved past a step,
 Polestar stores whether its `when` held (per character, guide and step) and
 reads that from then on.
 
@@ -1066,8 +1072,23 @@ a string `way` or `text` refuses the guide.
 
 ## Format 14
 
-Format 13 with **spendable currency** and **current PvP-rank** goals and
-predicates. The import reader accepts these format-14 fields as well. Format 14 requires Polestar 0.5.2.
+Format 14 adds `party` conditions and `currency` and `pvprank` goals and
+conditions to format 13. Packs and imports using any of these require
+Polestar 0.5.2 or later. Older versions refuse them as too new.
+
+Write `{ k = "party" }` for any party or `{ k = "party", n = 3 }` for a
+party of at least three, counting the player. The default is two. Polestar
+refuses a guide unless each supplied `n` is a whole number from 2 to 5.
+
+`Compat.PartySize` reads `IsInGroup`, `IsInRaid` and `GetNumGroupMembers`.
+Alone or in a raid, the size is zero and `neg = true` holds. If the game
+hides the roster, neither form holds and the result is not saved. Guides
+using this condition check again on `GROUP_ROSTER_UPDATE` and `GROUP_LEFT`.
+A step passed while alone stays passed when a party forms later.
+
+```lua
+{ title = "Take the elite quest", when = { { k = "party", n = 3 } }, goals = { ... } }
+```
 
 `currency` goal: `{ t = "currency", currency = <id>, amount = <number>,
 currencyName = "<name>", forItem = <itemId> }`. `forItem` is optional. The
@@ -1129,7 +1150,7 @@ wrap it). The payload is JSON:
 
 | Key | Required | Value |
 |---|---|---|
-| `format` | yes | the guide data's format (above): 14 for currency or PvP rank goals or predicates, 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
+| `format` | yes | the guide data's format (above): 14 for a `party` predicate or currency or PvP rank goals or predicates, 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
 | `license` | yes | the licence of the guide, from the pack's `pack.json` |
 | `guide` | yes | one guide exactly as `RegisterGuide(def)` takes it, without `pack`: the keys above, numbers rounded as `Guides.lua` writes them, `preTitles` with the quest ids as the object's keys |
 | `frames` | no | `RegisterMapFrames`'s `era` table for the maps its goals use, by uiMapID. Polestar takes a frame only for a map the guide's goals or their smart targets stand on, and only where no one (Polestar, a community addon, an earlier import) has registered one |
@@ -1188,7 +1209,7 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   `equipped` and `indoors` when predicates) by 0.4.1 and later, format 12
   (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, format 13
   (the `way` goal and when predicate) by 0.4.5 and later, and format 14
-  (the currency and PvP-rank goals and predicates) by 0.5.2 and later.
+  (the `party` predicate and the currency and PvP-rank goals and predicates) by 0.5.2 and later.
 - A pack in a format this Polestar does not read registers nothing; the
   Community guides page shows it as `too-new` with "Needs Polestar <version> or
   newer." (rule 5).

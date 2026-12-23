@@ -362,3 +362,15 @@ test('inside-dungeon turn-ins after enter need no outdoor coordinates, while unl
 	assert.deepEqual(miss.missing, bareGuide.steps.map(({ goals }, i) =>
 		`step ${i + 1} goal ${goals.indexOf(turnin) + 1}: turnin ${turnin.title}`));
 });
+
+test('the solo playtest follows !party even when it opts into group quests', () => {
+	const a = { id: 'a', next: 'b', steps: [
+		{ when: [{ k: 'party' }], goals: [{ t: 'turnin', quest: 11 }] },
+		{ when: [{ k: 'party', neg: true }], goals: [{ t: 'turnin', quest: 12 }] },
+	] };
+	const b = { id: 'b', steps: [{ goals: [{ t: 'accept', quest: 21, pre: [11] }, { t: 'accept', quest: 22, pre: [12] }] }] };
+	const who = { race: 'Human', faction: 'Alliance', cls: 'WARRIOR' };
+	assert.deepEqual(chainDone([a, b], b, who, 'do').done, [12]);
+	a.nextWhen = { b: [{ k: 'party' }] };
+	assert.deepEqual(chainDone([a, b], b, who, 'do').done, []);
+});

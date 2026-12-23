@@ -244,16 +244,24 @@ local function row()
 		if button == "RightButton" then
 			-- In Free mode (Lookup/Free.lua) a quest's card: pin it first or leave it out.
 			local E, F = ns.Engine, ns.Free
-			local v = F and E and E.GetStepView(self.psIndex, true)
+			local v = E and E.GetStepView and E.GetStepView(self.psIndex, true, true)
+			local map = GF().StepMapMenuItem(v)
+			local menu = map and { map } or {}
 			for _, g in ipairs(v and v.goals or {}) do
-				local items = g.quest and F.RowItems(g.quest)
-				if items then return W.ShowMenu(self, items) end
+				local items = F and g.quest and F.RowItems(g.quest)
+				if items then
+					for _, item in ipairs(items) do menu[#menu + 1] = item end
+					break
+				end
 			end
+			if #menu > 0 then W.ShowMenu(self, menu) end
 			return
 		end
 		local E = ns.Engine
 		local before = E and E.GetStepIndex and E.GetStepIndex()
 		SL.open, SL.height, SL.sig, SL.opened = false, nil, nil, false
+		-- Looking at the current step again fires no STEP_CHANGED.
+		if before == self.psIndex and ns.Nav and ns.Nav.ReleaseTarget then ns.Nav.ReleaseTarget() end
 		GF().LookAt(self.psIndex)
 		local after = E and E.GetStepIndex and E.GetStepIndex()
 		if after == before then GF().Render() end

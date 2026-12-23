@@ -343,6 +343,35 @@ emit({{ before = before, after = E.GetStepCount(), first = E.GetStepView(1).titl
 	assert_eq!(out["skipped"], json!({ "5": true }));
 }
 
+#[test]
+fn follow_blizzard_keeps_the_restored_pin_when_the_first_quest_log_replans_saved_tabs() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.to_string(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, tabs = { "test/07" }, activeTab = 1 }"#.to_string())],
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+FUR = {{ {NEAR} }}
+{GUIDES}
+local E, N = Polestar.Engine, Polestar.Nav
+local pin = {{ uiMapID = 1440, position = CreateVector2D(0.71, 0.64) }}
+function C_Map.GetUserWaypoint() return pin end
+function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+Polestar.Set("nav.followBlizzard", true)
+stub.login(); stub.advance(0.25)
+local target = N.GetTarget()
+assert(target and N.journey.IsBlizzardTarget(target))
+local before = E.GetStepCount()
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
+emit({{ before, E.GetStepCount(), pin ~= nil, N.GetTarget() == target }})"#
+		),
+		..Default::default()
+	});
+	assert_eq!(out[0], json!([5, 9, true, true]));
+}
+
 const MALIFAX_DONE: &str = "264, 421, 425, 428, 429, 430, 435, 437, 438, 439, 440, 443, 449, 460, 461, 477, 478, 479, 481, 482, 516, 743,
 	744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 763, 764, 765, 766,
 	767, 771, 772, 773, 775, 780, 781, 819, 833, 843, 844, 845, 846, 848, 849, 850, 851, 852, 855, 858, 860, 861,

@@ -175,7 +175,8 @@ first, so `!dungeon "<Name>"` is the solo route), `done <label>` (the labelled
 step was completed, not skipped or jumped over; not on a `next` line),
 `skill <Profession> <N>` (the profession's rank is N or more; not learned is
 0), `cooldown item <item>` / `cooldown spell <spell>` (on cooldown, the global
-cooldown aside), `group <quest>` (the player chose to do that group quest;
+cooldown aside), `party [N]` (at least N party members including the player,
+2 to 5, default 2. `!party` holds alone or in a raid), `group <quest>` (the player chose to do that group quest;
 unanswered, the route waits and asks; on the accept step, `!group` for a solo
 way; not on `next` or `skipto`), `knows <spell>` (the character knows the
 spell; `!knows` for the step that trains it), `taxi "<Flight point>"` (the
@@ -201,7 +202,7 @@ a `when taxi` predicate, Polestar 0.4.0; with `either`, `upto`, a `buff`,
 buff`, `when equipped` or `when indoors` predicate, Polestar 0.4.1; with a
 `spec` goal, a `when spec` predicate or `goto … nearest`, Polestar 0.4.4; with a
 `way` goal or a `when way` predicate, Polestar 0.4.5; with a `currency` or
-`pvprank` goal or a `when currency` or `when pvprank` predicate, Polestar 0.5.2 (pack format 14).
+`pvprank` goal or a `when party`, `when currency` or `when pvprank` predicate, Polestar 0.5.2 (pack format 14).
 
 ## How guides read (Polestar 0.4.4)
 
