@@ -2227,17 +2227,17 @@ local function less(a, b)
 	return false
 end
 
--- Compare two ranked entries across packs: rank key fields 1..6 first (zone,
+-- Compare two ranked entries across packs: rank key fields 1..7 first (progress, zone,
 -- travel band, fresh, specific, level span, minLevel), then packRank (0 for
 -- Polestar so it wins equal ties, else selection order), then registration
--- index (key[7]).
+-- index (key[8]).
 local function lessEntry(a, b)
 	local ak, bk = a.key, b.key
-	for i = 1, 6 do
+	for i = 1, 7 do
 		if ak[i] ~= bk[i] then return ak[i] < bk[i] end
 	end
 	if a.packRank ~= b.packRank then return a.packRank < b.packRank end
-	return ak[7] < bk[7]
+	return ak[8] < bk[8]
 end
 
 local function lessBest(a, b)
@@ -2255,7 +2255,8 @@ local function rankEntries(packId, player, here, zone)
 	local r = packs[packId]
 	if not (r and packVisible(r)) then return {}, nil end
 	local level = player.level or 1
-	local fitting, best, bestKey = {}, nil, nil
+	local fitting, finished, best, bestKey = {}, {}, nil, nil
+	local E = ns.Engine
 	for i, id in ipairs(r.guides) do
 		local g = guides[id]
 		if (g.category == nil or g.category == "Leveling") and guideMatches(g, player) then
@@ -2275,15 +2276,22 @@ local function rankEntries(packId, player, here, zone)
 				-- Much of its quest XP follows on from an earlier guide this
 				-- character has not done (Engine.FreshFor): after the others of
 				-- its zone and travel band, so it never sends anyone further.
-				local E = ns.Engine
 				local fresh = E and E.FreshFor and E.FreshFor(g) and 1 or 0
-				fitting[#fitting + 1] = { id = g.id, key = { inZone, band, fresh, specific, hi - lo, lo, i } }
+				-- Before all of it, how much of its quests the player has done or
+				-- holds (Engine.ProgressOf). A guide with every one done
+				-- is left out (below).
+				local share, done = 0, false
+				if E and E.ProgressOf then share, done = E.ProgressOf(g) end
+				local list = done and finished or fitting
+				list[#list + 1] = { id = g.id, key = { -share, inZone, band, fresh, specific, hi - lo, lo, i } }
 			elseif #fitting == 0 then
 				local key = lo > level and { 1, lo - level, hi - lo, i } or { 2, level - hi, hi - lo, i }
 				if not bestKey or less(key, bestKey) then best, bestKey = g.id, key end
 			end
 		end
 	end
+	-- A guide whose quests are all done is left out, unless nothing else fits.
+	if #fitting == 0 then fitting = finished end
 	table.sort(fitting, function(a, b) return less(a.key, b.key) end)
 	return fitting, best and { id = best, key = bestKey } or nil
 end
@@ -2348,7 +2356,7 @@ end
 -- selected, each pack's #1 fitting guide comes first (sorted by rank key,
 -- Polestar winning equal ties) followed by the remaining fitting guides.
 -- Within a pack, every guide whose level range contains the player's level
--- orders by: current zone, nearest by travel (in 2-minute bands), fresh
+-- orders by quest progress, then current zone, nearest by travel (in 2-minute bands), fresh
 -- (Engine.FreshFor), race/class-specific, narrowest range, lowest minLevel
 -- and registration order. If none contains the level: the nearest upcoming
 -- guide, else the highest one below, alone. -> { id, ... }

@@ -585,6 +585,14 @@ end
 -- Quests
 ---------------------------------------------------------------------------
 
+-- Only pass an open quest on placement when the client can actually
+-- confirm both flags. Missing login data is not a negative answer.
+function Compat.QuestFlagsKnown(q)
+	local log = C_QuestLog
+	return log and log.IsQuestFlaggedCompleted and log.IsOnQuest
+		and readable(log.IsQuestFlaggedCompleted(q)) ~= nil and readable(log.IsOnQuest(q)) ~= nil
+end
+
 function Compat.IsQuestCompleted(questID)
 	if type(questID) ~= "number" then return false end
 	if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
