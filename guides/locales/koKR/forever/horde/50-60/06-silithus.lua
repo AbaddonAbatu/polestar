@@ -7,34 +7,36 @@
 -- The comments are rewritten by sync.
 return {
 	-- Guide
-	-- {area:976} Gadgetzan · {zone:1451} Silithus · {zone:1446} Tanaris
-	["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446}."] = "먼저 {area:976}, 그다음 {zone:1451}, 운고로, 그리고 다시 {zone:1446}.",
+	-- {area:976} Gadgetzan · {zone:1451} Silithus · {zone:1446} Tanaris · {zone:1454} Orgrimmar
+	["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446} and {zone:1454}."] = "먼저 {area:976}를 거친 뒤 {zone:1451}와 운고로 분화구로 이동하고, 다시 {zone:1446}와 {zone:1454}로 돌아옵니다.",
 
-	-- Step 1: Innkeeper Vizzie
-	-- {npc:11118} Innkeeper Vizzie · {area:2255} Everlook · {area:2249} Frostwhisper Gorge
-	-- plural, as words: Ice Thistle Yetis = {npc:7458} Ice Thistle Yeti
-	["{npc:11118}, in {area:2255}'s inn, has more mail for you: the Ice Thistle Yetis in the hills south-east of town carry it. Keep it for the last guide, whose ride back north from {area:2249} crosses those hills."] = "",
-
-	-- Step 2: Back from Mount Hyjal
+	-- Step 1: Back from Mount Hyjal
 	-- {zone:2482} Mount Hyjal
 	["Back from {zone:2482}"] = "{zone:2482}에서 돌아와서",
-	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {npc:7583} Sprinkle · {area:541} Marshal's Refuge · {zone:1451} Silithus
-	["Back from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, {npc:7583} and Pestlezugg, then on to {area:541} and {zone:1451}."] = "",
+	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {area:976} Gadgetzan · {npc:9299} Gaeriyan · {area:541} Marshal's Refuge · {zone:1451} Silithus
+	["If you came straight from {zone:2482}: fly from {area:2255} to {area:976} for {npc:9299}, Sprinkle and Pestlezugg, then on to {area:541} and {zone:1451}."] = "",
 	["Yugrek, the Horde flight master"] = "",
 
-	-- Step 3: Gaeriyan
+	-- Step 2: Gaeriyan
 	-- {item:11243} Videre Elixir · {area:976} Gadgetzan · {npc:9299} Gaeriyan
 	["Drink the {item:11243} at the graveyard just east of {area:976}: it kills you, and only as a ghost can you see {npc:9299}, in a rocky crevice in the hills due north of it. Talk to him there, then run back to your body and resurrect: the Conspicuous Gravestone he sends you to stands in that graveyard."] = "{area:976} 바로 동쪽 묘지에서 {item:11243}을(를) 마시세요. 마시면 죽으며, 유령 상태에서만 그 정북쪽 언덕의 바위 틈에 있는 {npc:9299}을(를) 볼 수 있습니다. 그곳에서 그에게 말을 건 뒤 시체로 달려가 부활하세요. 그가 알려 주는 눈에 띄는 묘비는 그 묘지에 있습니다.",
 
-	-- Step 4: Gaeriyan
+	-- Step 3: Gaeriyan
 	-- {npc:9299} Gaeriyan · {item:11243} Videre Elixir · {area:976} Gadgetzan
-	["{npc:9299} has already met you: drink the {item:11243} at the graveyard just east of {area:976} and find him, as a ghost, in the rocky crevice due north of it."] = "{npc:9299}은(는) 이미 당신을 만났습니다: {area:976} 바로 동쪽 묘지에서 {item:11243}을(를) 마시고, 영혼 상태로 그 정북쪽 바위 틈에서 그를 찾으십시오.",
+	["{npc:9299} has already met you. He is seen only as a ghost, after the {item:11243}, in the rocky crevice due north of the graveyard just east of {area:976}."] = "",
+
+	-- Step 4: Gaeriyan
+	-- {area:976} Gadgetzan · {object:148504} A Conspicuous Gravestone · {npc:8737} Linken
+	["Alive again in the graveyard just east of {area:976}, use {object:148504} right beside you before riding into town. {npc:8737}'s sword goes back to {npc:8737} in Un'Goro: keep it."] = "",
+	-- {quest:3914} Linken's Sword · {npc:8737} Linken
+	["{quest:3914} goes back to {npc:8737} in Un'Goro: keep it."] = "{quest:3914}은(는) 운고로 분화구의 {npc:8737}에게 돌아갑니다. 보관하세요.",
 
 	-- Step 5: Sprinkle
-	-- {item:12928} Umi's Mechanical Yeti · {npc:7583} Sprinkle · {area:976} Gadgetzan · {npc:10977} Quixxil · {npc:10978} Legacki
-	["Use {item:12928} on {npc:7583}, the goblin girl in {area:976}. {npc:10977} and {npc:10978} are scared later in the route."] = "{area:976}의 고블린 소녀 {npc:7583}에게 {item:12928}을(를) 사용하세요. {npc:10977}와(과) {npc:10978}은(는) 나중에 경로 중 놀래 줍니다.",
-	-- {npc:7583} Sprinkle · {item:12928} Umi's Mechanical Yeti
-	["Scare {npc:7583} with {item:12928}"] = "{item:12928}(으)로 {npc:7583} 겁주기",
+	["Sprinkle"] = "",
+	-- {area:976} Gadgetzan
+	["Only if you carry Umi's third prank: Sprinkle stands in {area:976}."] = "",
+	-- {item:12928} Umi's Mechanical Yeti
+	["Scare Sprinkle with {item:12928}"] = "",
 
 	-- Step 6: Alchemist Pestlezugg
 	-- {quest:4493} March of the Silithid · {zone:1454} Orgrimmar · {zone:1447} Azshara
@@ -43,30 +45,27 @@ return {
 	-- Step 7: Alchemist Pestlezugg
 	["Inside"] = "내부",
 
-	-- Step 9: Gaeriyan
-	-- {object:148504} A Conspicuous Gravestone · {area:976} Gadgetzan · {npc:8737} Linken
-	["Alive again, go to {object:148504} in the graveyard just east of {area:976} and use it: it takes the quest. {npc:8737}'s sword goes back to {npc:8737} in Un'Goro: keep it."] = "",
-	-- {quest:3914} Linken's Sword · {npc:8737} Linken
-	["{quest:3914} goes back to {npc:8737} in Un'Goro: keep it."] = "{quest:3914}은(는) 운고로 분화구의 {npc:8737}에게 돌아갑니다. 보관하세요.",
-
-	-- Step 10: Marvon Rivetseeker
+	-- Step 9: Marvon Rivetseeker
 	-- {npc:7771} Marvon Rivetseeker · {area:1336} Lost Rigger Cove · {area:976} Gadgetzan
 	["{npc:7771} camps by the {area:1336} road, south of {area:976}."] = "{npc:7771}은(는) {area:976} 남쪽, {area:1336}(으)로 가는 길가에 야영하고 있습니다.",
 
-	-- Step 11: Fly to Marshal's Refuge
+	-- Step 10: Fly to Marshal's Refuge
 	-- {area:541} Marshal's Refuge
 	["Fly to {area:541}"] = "{area:541}(으)로 날아가기",
 	-- {area:976} Gadgetzan
 	["{area:976} flight master"] = "{area:976} 비행 조련사",
 
-	-- Step 12: Marshal's Refuge
+	-- Step 11: Marshal's Refuge
 	-- {area:541} Marshal's Refuge · {npc:8737} Linken · {npc:9117} J.D. Collie
-	["The flight lands at {area:541}: {npc:8737} stands by the cave a few steps from the flight master, {npc:9117} inside it."] = "",
+	["The flight lands at {area:541}. {npc:8737} stands by the cave a few steps from the flight master, and {npc:9117} is inside it."] = "",
 	-- {npc:9117} J.D. Collie
 	["{npc:9117}, below ground"] = "{npc:9117}, 지하",
-	-- {quest:3942} Linken's Memory · {npc:9116} Eridan Bluewind · {area:2479} Emerald Sanctuary · {zone:1448} Felwood
-	-- was: ["Keep {quest:3942}: {npc:9116} is at the {area:2479}, on the next guide's way through {zone:1448}."] = "{quest:3942}을(를) 보관하세요: {npc:9116}은(는) 다음 가이드에서 {zone:1448}을(를) 지나는 길의 {area:2479}에 있습니다."
-	["Keep {quest:3942}: {npc:9116} is at the {area:2479}, on the last guide's way through {zone:1448}."] = "",
+	-- {npc:8737} Linken · {npc:9116} Eridan Bluewind · {zone:1448} Felwood
+	["{npc:8737}'s next errand goes north to {npc:9116} in {zone:1448}, off this final southern route: leave it."] = "",
+
+	-- Step 12: Quixxil
+	-- {npc:10977} Quixxil · {item:12928} Umi's Mechanical Yeti
+	["Only if you carry Umi's third prank: scare {npc:10977} with {item:12928}."] = "",
 	-- {item:12928} Umi's Mechanical Yeti · {npc:10977} Quixxil
 	["Use {item:12928} on {npc:10977}"] = "",
 	-- {npc:10977} Quixxil · {item:12928} Umi's Mechanical Yeti
@@ -81,12 +80,15 @@ return {
 	["Ride south-west to the ruins of {area:2738}. The {object:179565} for {npc:11801} sits inside one of the ruined houses."] = "남서쪽의 {area:2738} 폐허로 가세요. {npc:11801}을(를) 위한 {object:179565}은(는) 무너진 집 중 한 곳 안에 있습니다.",
 
 	-- Step 16: Cenarion Hold
-	-- {area:3077} Valor's Rest · {npc:15189} Beetix Ficklespragg
-	["Ride west from {area:3077} to the walled hold in the middle of the desert. {npc:15189} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart."] = "",
+	-- {area:3077} Valor's Rest · {npc:15189} Beetix Ficklespragg · {npc:15306} Bor Wildmane · {quest:8318} Secret Communication · {npc:15181} Commander Mar'alith · {quest:8304} Dearest Natalia
+	-- plural, as words: Encrypted Twilight Texts = {item:20404} Encrypted Twilight Text
+	["Ride west from {area:3077} to the walled hold in the middle of the desert. {npc:15189} stands upstairs in his building: go up inside, the arrow cannot tell the floors apart. Take {npc:15306}'s {quest:8318} and {npc:15181}'s {quest:8304} now so Encrypted Twilight Texts drop naturally while clearing the Twilight camps."] = "",
+	-- {npc:15306} Bor Wildmane
+	["{npc:15306}, on the west side of the Hold"] = "요새 서쪽의 {npc:15306}",
 
 	-- Step 17: Calandrath
 	-- {skill:185} Cooking · {npc:15174} Calandrath
-	["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper you just bound with, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "",
+	["Cooks with 285 {skill:185} or more: {npc:15174}, the innkeeper, wants word of the Twilight's Hammer's sandworm recipe; the cookbook lies in the outpost west of the Hold, where this guide goes later."] = "",
 
 	-- Step 18: Silithus: kill these as you meet them
 	-- {zone:1451} Silithus
@@ -150,13 +152,11 @@ return {
 
 	-- Step 30: Sandy Cookbook
 	-- {object:180503} Sandy Cookbook · {npc:15174} Calandrath
-	["The {object:180503} lies in the outpost: read it and take its torn page back to {npc:15174}."] = "",
+	["The {object:180503} lies in the outpost, and its torn page goes back to {npc:15174}."] = "",
 
 	-- Step 31: Cenarion Hold
 	-- {npc:15189} Beetix Ficklespragg · {npc:15190} Noggle Ficklespragg
 	["{npc:15189} and {npc:15190} stand upstairs in their building: go up inside, the arrow cannot tell the floors apart."] = "{npc:15189}과(와) {npc:15190}은(는) 자기 건물 위층에 서 있습니다: 안쪽으로 올라가세요. 화살표는 층을 구분하지 못합니다.",
-	-- {npc:15306} Bor Wildmane
-	["{npc:15306}, on the west side of the Hold"] = "요새 서쪽의 {npc:15306}",
 
 	-- Step 32: Calandrath
 	-- {npc:15174} Calandrath · {object:180503} Sandy Cookbook
@@ -212,6 +212,8 @@ return {
 	-- Step 43: Layo Starstrike
 	-- {area:3077} Valor's Rest · {zone:1451} Silithus
 	["Ride north-east to {area:3077}; you leave {zone:1451} through the pass beside it."] = "북동쪽의 {area:3077}(으)로 가세요. 그 옆의 고갯길로 {zone:1451}을(를) 떠납니다.",
+	-- {npc:13220} Layo Starstrike · {area:493} Moonglade
+	["{npc:13220}'s next errand sends you north to Umber in {area:493}, off this final southern route: leave it."] = "",
 
 	-- Step 45: Marshal's Refuge
 	-- {area:541} Marshal's Refuge · {npc:9997} Spraggle Frock
@@ -223,12 +225,8 @@ return {
 	["You missed this on the Un'Goro guide's loop: {npc:10302} the goblin sits at {area:543}, just east of the pylon."] = "",
 
 	-- Step 47: Krakle's Thermometer
-	-- {area:537} Fire Plume Ridge · {npc:10541} Krakle's Thermometer · {npc:10302} Krakle
-	["Ride east to {area:537}, climb it and use {npc:10541} at the lava vent near the top, then ride back west to {npc:10302}."] = "동쪽 {area:537}(으)로 가서 올라가 정상 근처 용암 분출구에서 {npc:10541}을(를) 사용한 뒤, 서쪽 {npc:10302}에게 돌아가세요.",
-
-	-- Step 48: Krakle
-	-- {npc:10302} Krakle · {npc:9298} Donova Snowden · {zone:1452} Winterspring
-	["{npc:10302} sends you to {npc:9298} in {zone:1452}: keep it."] = "{npc:10302}이(가) {zone:1452}의 {npc:9298}에게 보냅니다. 보관하세요.",
+	-- {area:537} Fire Plume Ridge · {npc:10302} Krakle
+	["The lava vent is near the top of {area:537}, east of {npc:10302}."] = "",
 
 	-- Step 49: Bungle in the Jungle
 	-- {quest:4496} Bungle in the Jungle · {area:976} Gadgetzan · {area:540} Slithering Scar · {area:537} Fire Plume Ridge · {item:11018} Un'Goro Soil
@@ -246,7 +244,7 @@ return {
 
 	-- Step 52: Lar'korwi
 	-- {item:11568} Torwa's Pouch · {npc:9684} Lar'korwi
-	["Open {item:11568}: it holds the meat and the pheromone mixture. {npc:9684}'s lair is the bone-strewn valley just south of the pylon: place the meat among the bones, then use the mixture on it to call {npc:9684}. He is level 56 and hits hard, so start at full health."] = "",
+	["{item:11568} holds the meat and the pheromone mixture. {npc:9684} is level 56 and hits hard."] = "",
 
 	-- Step 53: Ringo
 	-- {npc:9999} Ringo
@@ -256,7 +254,7 @@ return {
 	-- {npc:9999} Ringo
 	["Escort {npc:9999}"] = "{npc:9999} 호위",
 	-- {npc:9999} Ringo · {area:541} Marshal's Refuge · {item:11804} Spraggle's Canteen
-	["Lead {npc:9999} north to {area:541}. When he faints, use {item:11804} on him to wake him."] = "",
+	["{npc:9999} faints along the way to {area:541}, and {item:11804} wakes him."] = "",
 
 	-- Step 56: The Mighty U'cha
 	-- {area:541} Marshal's Refuge · {npc:9622} U'cha · {npc:9619} Torwa Pathfinder
@@ -282,6 +280,18 @@ return {
 	["Paladin trainer"] = "성기사 상급자",
 	-- {npc:246344} Alodan the Hopeful · {zone:1456} Thunder Bluff · {zone:1454} Orgrimmar
 	["{npc:246344} in {zone:1456}; {zone:1454} has no paladin trainer"] = "{npc:246344}은(는) {zone:1456}에 있습니다. {zone:1454}에는 성전사 교관이 없습니다.",
+
+	-- Step 67: Fly to Everlook: Are We There, Yeti?
+	-- {area:2255} Everlook · {quest:5163} Are We There, Yeti?
+	["Fly to {area:2255}: {quest:5163}"] = "",
+	-- {zone:1451} Silithus · {area:2255} Everlook · {npc:10305} Umi Rumplesnicker
+	["Only if you carried Umi's third prank through {zone:1451}: fly north to {area:2255} to hand it in to {npc:10305}."] = "",
+
+	-- Step 69: Fly to Moonglade: A Reliquary of Purity
+	-- {area:493} Moonglade · {quest:5527} A Reliquary of Purity
+	["Fly to {area:493}: {quest:5527}"] = "",
+	-- {quest:5527} A Reliquary of Purity · {area:2577} Dire Maul · {area:493} Moonglade · {npc:11801} Rabine Saturna
+	["Only if you picked up {quest:5527} after visiting {area:2577}: fly north to {area:493} to return the reliquary to {npc:11801}."] = "",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["A torn scroll lies at the entrance of the {area:2261}, the crypt south of the {area:2260}."] = "찢어진 두루마리는 {area:2260} 남쪽의 납골당인 {area:2261} 입구에 있습니다.",
@@ -313,6 +323,7 @@ return {
 	-- ["Radley and Durgen"] = "래들리와 드루겐",
 	-- ["Ride east across the plaguelands to the chapel."] = "동쪽으로 역병지대를 가로질러 예배당으로 가세요.",
 	-- ["Ride east along the road to the {area:152} on the border."] = "길을 따라 동쪽으로 경계의 {area:152}로 가세요.",
+	-- ["Ride east to {area:537}, climb it and use {npc:10541} at the lava vent near the top, then ride back west to {npc:10302}."] = "동쪽 {area:537}(으)로 가서 올라가 정상 근처 용암 분출구에서 {npc:10541}을(를) 사용한 뒤, 서쪽 {npc:10302}에게 돌아가세요.",
 	-- ["Ride east to {npc:1855}'s hut by the {area:2619} and hear him out."] = "동쪽으로 {area:2619} 옆 {npc:1855}의 오두막으로 가서 그의 이야기를 들으세요.",
 	-- ["Ride north-east to {area:2276} by {area:2275}: the high elf Rangers, Pathstriders and Woodsmen guard it and the Registry lies inside. Careful: the Pathstriders are 57-58 but the Rangers reach 60: pull one at a time and take the Rangers last."] = "북동쪽 {area:2275} 옆의 {area:2276}(으)로 가세요. 하이 엘프 순찰자, 길잡이, 나무꾼이 지키고 있고 명부는 안에 있습니다. 주의: 길잡이는 57-58이지만 순찰자는 60까지 됩니다. 하나씩 끌고 순찰자는 마지막에 처치하세요.",
 	-- ["Ride north-east to {area:3447}."] = "북동쪽의 {area:3447}(으)로 가세요.",
@@ -324,6 +335,7 @@ return {
 	-- ["Ride west to the Horde camp north of {area:2744}."] = "서쪽으로 {area:2744} 북쪽의 호드 야영지로 가세요.",
 	-- ["Ride west to the walled hold in the middle of the desert."] = "서쪽으로 사막 한가운데의 성벽 두른 요새로 가세요.",
 	-- ["Scare {npc:10977} with {npc:10980}"] = "{npc:10980}(으)로 {npc:10977}을(를) 겁주세요",
+	-- ["Scare {npc:7583} with {item:12928}"] = "{item:12928}(으)로 {npc:7583} 겁주기",
 	-- ["Scarlet Crusade"] = "붉은십자군",
 	-- ["Scourge Champions"] = "스컬지 용사",
 	-- ["Scourge Champions roam the {area:2270}, north of the chapel. Pass {npc:11063}'s {item:13156} over each one you kill: the skulls that resonate are the ones he wants."] = "스컬지 용사는 예배당 북쪽 {area:2270}을(를) 돌아다닙니다. 처치한 용사마다 {npc:11063}의 {item:13156}을(를) 대 보세요. 공명하는 해골이 그가 원하는 것입니다.",
@@ -346,12 +358,15 @@ return {
 	-- ["Top up here to level 58 before Ortell's Rock Stalkers (57-59) and the south; {npc:15181}'s {quest:8304}, back at {area:3425}, needs level 58 too. The Dredge Crushers (57-58) on the way south-east are the ones {npc:15191} wants: leave the Twilight cultists around them be. Or, with a group, run the {area:1583} dungeon (Lower) or the {quest:838} dungeon instead."] = "오르텔의 긴다리 바위거미(57-59)와 남쪽으로 가기 전에 여기서 58레벨까지 채우세요. {area:3425}에 있는 {npc:15181}의 {quest:8304}도 58레벨이 필요합니다. 남동쪽으로 가는 길의 망치미늘벌레(57-58)가 {npc:15191}이(가) 원하는 몹입니다. 그 주변의 황혼의 망치 이교도는 건드리지 마세요. 또는 파티와 함께 {area:1583} 던전(하층)이나 {quest:838} 던전을 도세요.",
 	-- ["Underwater"] = "물속",
 	-- ["Upstairs"] = "위층",
+	-- ["Use {item:12928} on {npc:7583}, the goblin girl in {area:976}. {npc:10977} and {npc:10978} are scared later in the route."] = "{area:976}의 고블린 소녀 {npc:7583}에게 {item:12928}을(를) 사용하세요. {npc:10977}와(과) {npc:10978}은(는) 나중에 경로 중 놀래 줍니다.",
 	-- ["Use {npc:10980} on {npc:10977}"] = "{npc:10977}에게 {npc:10980} 사용",
 	-- ["West to the {area:152}. The next guide starts in the {zone:1458}, a short ride west."] = "서쪽의 {area:152}로 가세요. 다음 가이드는 조금 서쪽의 {zone:1458}에서 시작합니다.",
 	-- ["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "경로의 이전 방문 때 이것을 놓쳤습니다. 지금 이것부터 합니다. 금방 끝나며 뒤에 이어지는 퀘스트를 열어 줍니다.",
 	-- ["Zeppelin to {zone:1458}"] = "{zone:1458}행 비행선",
 	-- ["grind on {npc:11740}"] = "{npc:11740} 사냥",
 	-- ["grind on {npc:11741}"] = "{npc:11741} 사냥",
+	-- ["{area:976} first, then {zone:1451}, Un'Goro and back to {zone:1446}."] = "먼저 {area:976}, 그다음 {zone:1451}, 운고로, 그리고 다시 {zone:1446}.",
+	-- ["{npc:10302} sends you to {npc:9298} in {zone:1452}: keep it."] = "{npc:10302}이(가) {zone:1452}의 {npc:9298}에게 보냅니다. 보관하세요.",
 	-- ["{npc:10302} the goblin sits at {area:543}, just east of the pylon."] = "고블린 {npc:10302}은(는) 수정탑 바로 동쪽 {area:543}에 있습니다.",
 	-- ["{npc:10667}'s Battle of Darrowshire ends against elites. Skip it."] = "{npc:10667}의 다로우샤이어 전투는 정예와 싸우며 끝납니다. 건너뛰세요.",
 	-- ["{npc:10667}, upstairs"] = "{npc:10667}, 위층",
@@ -365,6 +380,7 @@ return {
 	-- ["{npc:15306}, on the west side of the Hold"] = "요새 서쪽의 {npc:15306}",
 	-- ["{npc:1852} (61, elite) stands in the middle of Andorhal among Skeletal Warlords (56-57, elite): kill him with your group, then take the shard from {object:177241} there."] = "{npc:1852}(61, 정예)은(는) 안돌할 한가운데에서 해골 전쟁군주(56-57, 정예) 사이에 서 있습니다. 파티와 함께 처치한 뒤 그곳의 {object:177241}에서 파편을 가져가십시오.",
 	-- ["{npc:1855}'s next task, Of Lost Honor, is not on this route. Skip it."] = "{npc:1855}의 다음 임무인 명예의 상징은 이 경로에 없습니다. 건너뛰세요.",
+	-- ["{npc:9299} has already met you: drink the {item:11243} at the graveyard just east of {area:976} and find him, as a ghost, in the rocky crevice due north of it."] = "{npc:9299}은(는) 이미 당신을 만났습니다: {area:976} 바로 동쪽 묘지에서 {item:11243}을(를) 마시고, 영혼 상태로 그 정북쪽 바위 틈에서 그를 찾으십시오.",
 	-- ["{npc:9619} now asks for {npc:9622}'s pelt, back in the north-east cave: skip it."] = "이제 {npc:9619}이(가) 북동쪽 동굴에 있는 {npc:9622}의 가죽을 요구합니다. 건너뛰세요.",
 	-- ["{npc:9684}'s lair is just south of the pylon. Use {npc:9619}'s bait there; {npc:9684} is level 56 and hits hard, so start at full health."] = "{npc:9684}의 소굴은 수정탑 바로 남쪽에 있습니다. 그곳에서 {npc:9619}의 미끼를 사용하세요. {npc:9684}은(는) 레벨 56이고 공격이 강하니 생명력을 가득 채우고 시작하세요.",
 	-- ["{quest:105}'s shard lies at {npc:1852}'s feet, in the middle of Andorhal: he is a level 61 elite with elite Skeletal Warlords about him, a fight for a group."] = "{quest:105}의 파편은 안돌할 한가운데, {npc:1852}의 발밑에 있습니다. 그는 정예 해골 전쟁군주에 둘러싸인 61레벨 정예이므로 파티용 전투입니다.",

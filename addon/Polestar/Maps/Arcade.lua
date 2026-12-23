@@ -4,7 +4,7 @@
 -- game the flight card offers (Integrations > Flight arcade, arcade.game:
 -- "freedoom" | "skyjewels" | "tetris" | "none", which offers nothing).
 --
--- Where they live: Polestar_Arcade, one folder in Polestar's download, loaded
+-- Where they live: Polestar_Arcade, a separate optional addon, loaded
 -- on demand the first time Play is pressed (nothing of it is in memory
 -- before): Freedoom Arcade's engine and three levels, and each other game in
 -- its own folder under games/, which hands Arcade.Register its Open(),
@@ -16,8 +16,12 @@
 -- Open(), Close(saveAndPause) -> saved, IsOpen()), each function checked
 -- with type() before it is called. A standalone copy without the API is
 -- opened with its slash command, only while its window is not shown (the
--- command toggles), and is never closed by us. None of the games is offered
--- with the game's gamepad interface: they play with the keyboard and mouse.
+-- command toggles), and is never closed by us. With the game's gamepad
+-- interface on, only Tetris is offered: it plays with the gamepad (the
+-- D-pad, A, B, X, Y and Start, through Polestar.Gamepad), while Freedoom
+-- Arcade and Sky Jewels play with the keyboard and mouse. A saved choice of
+-- another game stays as saved: the flight offers Tetris in its place, and
+-- playing Tetris there leaves the saved choice alone.
 --
 -- On a flight with the timer's ETA (Maps.GetFlight) at MIN_LEFT seconds or
 -- more, out of combat and outside instances, with no game open: once per
@@ -74,7 +78,8 @@ ns.Arcade = Arcade
 local GAMES = {
 	{
 		id = "freedoom", command = "arcade", name = L["Freedoom Arcade"], credit = L["Freedoom Arcade by petllama"], play = L["Play Freedoom Arcade"],
-		missing = L["Freedoom Arcade can't open: its folder Polestar_Arcade is missing or turned off."],
+		missing = L["Freedoom Arcade needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."],
+		disabled = L["Freedoom Arcade needs Polestar Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Freedoom Arcade opens after the fight."],
 		fight = L["Freedoom Arcade is saved and paused for the fight: type %s to continue."],
 		paused = L["Freedoom Arcade is saved and paused."],
@@ -83,7 +88,8 @@ local GAMES = {
 	},
 	{
 		id = "skyjewels", command = "jewels", name = L["Sky Jewels"], credit = L["Sky Jewels by RikyZ90"], play = L["Play Sky Jewels"],
-		missing = L["Sky Jewels can't open: its folder Polestar_Arcade is missing or turned off."],
+		missing = L["Sky Jewels needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."],
+		disabled = L["Sky Jewels needs Polestar Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Sky Jewels opens after the fight."],
 		fight = L["Sky Jewels is saved and paused for the fight: type %s to continue."],
 		paused = L["Sky Jewels is saved and paused."],
@@ -91,7 +97,9 @@ local GAMES = {
 	},
 	{
 		id = "tetris", command = "tetris", name = L["Tetris"], credit = L["Tetris by beemerwt"], play = L["Play Tetris"],
-		missing = L["Tetris can't open: its folder Polestar_Arcade is missing or turned off."],
+		pad = true, -- has gamepad controls (Polestar.Gamepad): offered with the gamepad interface too
+		missing = L["Tetris needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."],
+		disabled = L["Tetris needs Polestar Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Tetris opens after the fight."],
 		fight = L["Tetris is saved and paused for the fight: type %s to continue."],
 		paused = L["Tetris is saved and paused."],
@@ -129,10 +137,12 @@ function Arcade.Which()
 end
 
 -- Can the game (by id) be played here? The others than Freedoom Arcade are
--- in Polestar_Arcade only, never loaded beside the standalone addon.
+-- in Polestar_Arcade only, never loaded beside the standalone addon. With
+-- the gamepad interface, only a game with gamepad controls (g.pad).
 local function available(g)
 	if g.id == "freedoom" then return Arcade.Which() ~= nil end
-	return not ns.GamepadUI() and not present(STANDALONE) and present(BUNDLED)
+	if ns.GamepadUI() and not g.pad then return false end
+	return not present(STANDALONE) and present(BUNDLED)
 end
 
 -- id given: whether that game can be played; else whether any can.
@@ -163,8 +173,18 @@ function Arcade.Choice()
 	return Arcade.Games()[1]
 end
 
+-- The game the settings' picker shows: the setting, or the game the flight
+-- offers in its place when the saved one can't be played here.
+function Arcade.Shown()
+	local id = ns.Get("arcade.game")
+	if id == "none" then return id end
+	local g = Arcade.Choice()
+	return g and g.id or id
+end
+
 -- The game the guide menu opens: the choice, else the first there.
 function Arcade.MenuGame()
+	if ns.LiteMode and ns.LiteMode() then return nil end
 	return Arcade.Choice() or Arcade.Games()[1]
 end
 
@@ -241,11 +261,40 @@ local function loadBundled()
 	return true
 end
 
+-- Polestar_Arcade installed in AddOns, but turned off in the AddOns list
+-- (reason "DISABLED", or disabled for this character only).
+local function bundledDisabled()
+	local A = C_AddOns
+	if not A then return false end
+	if A.GetAddOnInfo then
+		local ok, _, _, _, _, reason = pcall(A.GetAddOnInfo, BUNDLED)
+		if ok then
+			reason = ns.Compat.Readable(reason)
+			if reason == "DISABLED" then return true end
+			if reason == "MISSING" then return false end
+		end
+	end
+	if A.DoesAddOnExist then
+		local ok, exists = pcall(A.DoesAddOnExist, BUNDLED)
+		if not (ok and ns.Compat.Readable(exists) == true) then return false end
+	end
+	if A.GetAddOnEnableState then
+		local ok, state = pcall(A.GetAddOnEnableState, BUNDLED, ns.Compat.Readable(UnitGUID and UnitGUID("player")))
+		if ok and ns.Compat.Readable(state) == 0 then return true end
+	end
+	return false
+end
+
 -- Opens the game (never closes it): true when it is open after. Arcade.Open
 -- (the flight's part, below) wraps it.
 local function openGame(g)
 	if not available(g) then
-		ns.Print(g.missing)
+		-- With the gamepad interface the folder is there, the game needs the keyboard and mouse.
+		if ns.GamepadUI() and not g.pad then
+			ns.Print((L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."]):format(g.name))
+		else
+			ns.Print(bundledDisabled() and g.disabled or g.missing)
+		end
 		return false
 	end
 	if ns.Compat.InCombat() then
@@ -253,7 +302,7 @@ local function openGame(g)
 		return false
 	end
 	if (g.id ~= "freedoom" or Arcade.Which() == BUNDLED) and not loadBundled() then
-		ns.Print(g.missing)
+		ns.Print(bundledDisabled() and g.disabled or g.missing)
 		return false
 	end
 	local ok, result = call(g.id, "Open")
@@ -449,6 +498,10 @@ local function build()
 		end
 	end
 	if Theme.OnChanged then Theme.OnChanged(function() if f:IsShown() then f:Layout() end end) end
+	-- A gamepad (UI/Gamepad.lua): the card waits for the player to ask (the focus binding); B is Not now.
+	if ns.Gamepad and ns.Gamepad.Register then
+		ns.Gamepad.Register(f, { unasked = function() return true end, back = function() Arcade.NotNow() end })
+	end
 	return f
 end
 
@@ -478,7 +531,7 @@ local trip -- this flight: { asked, warned, closedByUs, game }
 local driver, acc
 
 local function wanted()
-	return ns.Get("arcade.game") ~= "none"
+	return not (ns.LiteMode and ns.LiteMode()) and ns.Get("arcade.game") ~= "none"
 end
 
 -- May a game be offered now, with `left` seconds of flight to go?
@@ -596,7 +649,12 @@ function Arcade.Play(id)
 	if not g then return false end
 	-- Opened first: the choice's SETTING_CHANGED then finds the game open and leaves the card away.
 	local ok = Arcade.Open(g.id)
-	ns.Set("arcade.game", never and "none" or g.id)
+	if never then
+		ns.Set("arcade.game", "none")
+	elseif not (ns.GamepadUI() and BY_ID[ns.Get("arcade.game")] and not available(BY_ID[ns.Get("arcade.game")])) then
+		-- A saved game the gamepad interface can't play stays saved (Tetris was offered in its place).
+		ns.Set("arcade.game", g.id)
+	end
 	return ok
 end
 

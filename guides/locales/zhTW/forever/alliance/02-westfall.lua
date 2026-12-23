@@ -21,7 +21,6 @@ return {
 	-- Step 3: The bridge
 	["The bridge"] = "橋",
 	-- {npc:261} Guard Thomas · {npc:248265} Ormin Pelford
-	-- plural, as words: Prowlers = {npc:118} Prowler
 	["{npc:261} guards the bridge on the road east; {npc:248265} stands just across it. His tools and Thomas's Prowlers and bears are south of the bridge, on the way back."] = "{npc:261}守衛著向東道路上的橋；{npc:248265}就站在橋對面。他的工具和托馬斯的徘徊者與熊都在橋南，在返回的路上。",
 
 	-- Step 4: The Eastvale Logging Camp
@@ -51,7 +50,7 @@ return {
 
 	-- Step 9: Downstream
 	-- {item:247813} Waterlogged Saw
-	-- plural, as words: Prowlers = {npc:118} Prowler · Young Forest Bears = {npc:822} Young Forest Bear
+	-- plural, as words: Young Forest Bears = {npc:822} Young Forest Bear
 	["East along the road, then into the river south of the bridge: the {item:247813}, Axe and Toolbox lie in it. Prowlers and Young Forest Bears roam its banks."] = "沿路向東，然後下到橋南的河裡：{item:247813}、斧頭和工具箱都躺在裡面。徘徊者和幼年森林熊在河岸上游蕩。",
 
 	-- Step 10: Surena Caledon
@@ -63,14 +62,10 @@ return {
 	["Follow the road west to {area:87}, on the way to {zone:1436}: {npc:240} stands outside the inn."] = "沿路向西返回{area:87}，順路繼續去{zone:1436}；{npc:240}站在旅店外。",
 
 	-- Step 14: The Binding
-	-- {area:87} Goldshire · {zone:1453} Stormwind · {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {object:2101} Mage Quarter · {item:6928} Bloodstone Choker · {zone:1436} Westfall
-	["North along the road from {area:87} to {zone:1453}: {npc:6122} waits in the cellar of the {object:2164}, in the {object:2101}. Use the {item:6928} at the summoning circle there and defeat the voidwalker it calls, then back south through {area:87} to {zone:1436}."] = "沿著道路從{area:87}向北前往{zone:1453}：{npc:6122}在{object:2101}的{object:2164}地下室等著。在那裡的召喚法陣使用{item:6928}，擊敗它召喚出的虛無行者，然後向南經過{area:87}返回{zone:1436}。",
+	-- {npc:6122} Gakin the Darkbinder · {object:2164} Slaughtered Lamb · {zone:1453} Stormwind · {object:2101} Mage Quarter
+	["{npc:6122} is in the cellar of the {object:2164}, in {zone:1453}'s {object:2101}. Take the stairs behind {npc:6122} down and follow the lowest corridor to the side stairs on the left for the glowing purple summoning circle."] = "",
 	-- {npc:5676} Summoned Voidwalker · {item:6928} Bloodstone Choker
 	["{npc:5676}: use the {item:6928} at the circle"] = "{npc:5676}：在法陣使用{item:6928}",
-
-	-- Step 15: The Binding
-	-- {item:6810} Surena's Choker · {npc:6122} Gakin the Darkbinder · {quest:1689} The Binding · {object:2164} Slaughtered Lamb · {object:2101} Mage Quarter · {item:6928} Bloodstone Choker
-	["{item:6810} is already with {npc:6122}: take {quest:1689} from him in the cellar of the {object:2164}, in the {object:2101}. Use the {item:6928} at the summoning circle there and defeat the voidwalker it calls."] = "{item:6810}已經交給{npc:6122}：在{object:2101}的{object:2164}地窖裡向他接取{quest:1689}。在那裡的召喚法陣處使用{item:6928}，擊敗被召喚出的虛無行者。",
 
 	-- Step 16: The Jansen Stead
 	-- {zone:1436} Westfall · {object:2724} Sack of Oats
@@ -95,6 +90,9 @@ return {
 	-- {area:108} Sentinel Hill
 	-- plural, as words: Young Goretusks = {npc:454} Young Goretusk
 	["Young Goretusks root in the fields along the road south from Saldean's to {area:108}: take their snouts on the way."] = "幼年血牙野豬在從索爾丁農場沿路向南到{area:108}的田地裡拱食：順路取走它們的豬鼻。",
+	-- {item:731} Goretusk Snout · {area:107} Saldean's Farm
+	-- plural, as words: Young Goretusks = {npc:454} Young Goretusk
+	["{item:731}: Young Goretusks east of {area:107}"] = "",
 
 	-- Step 21: Sentinel Hill's tower and Thor
 	-- {area:108} Sentinel Hill · {npc:523} Thor
@@ -140,6 +138,8 @@ return {
 	["{npc:234} and {npc:821} stand at the top of the stone tower. {npc:491} is in the tower, {npc:878} on the south side of the hill, next to the inn and {npc:523} the gryphon master."] = "{npc:234}和{npc:821}站在石塔頂端。{npc:491}在塔內，{npc:878}在山丘南側，旅店和獅鷲管理員{npc:523}旁邊。",
 	-- {npc:491} Quartermaster Lewis · {zone:1453} Stormwind
 	["{npc:491}, inside: back from {zone:1453}"] = "{npc:491}，在裡面：從{zone:1453}回來後",
+	-- {npc:8931} Innkeeper Heather · {npc:878} Scout Galiaan
+	["{npc:8931}, beside {npc:878}: the walks back from the farms"] = "",
 	-- {npc:253092} Alba Fairmoon · {npc:878} Scout Galiaan
 	["{npc:253092}, beside {npc:878}"] = "{npc:253092}，在{npc:878}旁邊",
 
@@ -208,8 +208,9 @@ return {
 	-- {area:916} The Jansen Stead · {area:107} Saldean's Farm · {quest:9} The Killing Fields · {item:732} Okra · {item:255155} Precessive Autocognition Assembly · {npc:573} Foe Reaper 4000
 	-- plural, as words: Harvest Watchers = {npc:114} Harvest Watcher · Harvest Golems = {npc:36} Harvest Golem · Harvest Reapers = {npc:115} Harvest Reaper
 	["On the way south from the {area:916} to {area:107}: Harvest Watchers (level 14-15) work the fields west of the road. Stick to them: they are the only mechanicals that count for {quest:9}, and they drop everything else here too: the isosprings, gyrostabilizers, {item:732} and sometimes a {item:255155}. Harvest Golems drop some of the parts but don't count, and the Harvest Reapers (17) are too high. {npc:573}, a level 20 rare, walks these fields: leave it alone."] = "從{area:916}向南前往{area:107}的路上：收割傀儡（{npc:114}，14-15級）在道路以西的田裡幹活。專打牠們：牠們是唯一計入{quest:9}的機械，這裡的其他東西也都從牠們身上掉：等壓彈簧、陀螺穩定器、{item:732}，有時還有{item:255155}。收穫傀儡（{npc:36}）掉落部分零件但不計數，收割者（{npc:115}，17）等級太高。{npc:573}，一個20級的稀有怪，在這些田裡走動：別惹牠。",
+	-- {area:107} Saldean's Farm · {npc:573} Foe Reaper 4000
 	-- plural, as words: Harvest Watchers = {npc:114} Harvest Watcher
-	["Harvest Watchers"] = "看守傀儡",
+	["Harvest Watchers, by {area:107} away from {npc:573}"] = "",
 	-- {item:814} Flask of Oil · {npc:392} Captain Grayson · {area:115} Westfall Lighthouse
 	["{item:814}: keep five for {npc:392} at the {area:115}, later on the route"] = "{item:814}：留五個，路線後面要交給{area:115}的{npc:392}",
 
@@ -231,8 +232,8 @@ return {
 	-- {quest:153} Red Leather Bandanas
 	["Finish the {quest:153}"] = "湊齊{quest:153}",
 	-- {area:108} Sentinel Hill
-	-- plural, as words: Defias Trappers = {npc:504} Defias Trapper
-	["Still short of fifteen? Defias Trappers camp in the fields just west of {area:108}."] = "還差十五個？迪菲亞捕獸者就在{area:108}西邊的田野裡紮營。",
+	-- plural, as words: Defias Smugglers = {npc:95} Defias Smuggler
+	["Still short of fifteen? Defias Smugglers and Trappers camp in the fields west of {area:108}, away from Vultros."] = "還未滿15級？迪菲亞走私者和捕獸者在{area:108}西邊的田野裡紮營，遠離烏爾圖斯。",
 
 	-- Step 45: Sentinel Hill
 	-- {npc:266} Wiley the Black · {area:69} Lakeshire
@@ -276,8 +277,8 @@ return {
 	["{npc:6171} and {npc:6173} are in the Cathedral of Light; {npc:6174} stands in the {object:2096} and asks for ten {item:2589} (humanoids drop it; the Auction House sells it)."] = "{npc:6171}和{npc:6173}在光明大教堂；{npc:6174}站在{object:2096}，要求十塊{item:2589}（人型生物掉落；拍賣行有售）。",
 	-- {quest:2998} Tome of Divinity
 	["Right-click the {quest:2998} he gives you"] = "在包裡右鍵點選他給你的{quest:2998}",
-	-- {item:2589} Linen Cloth · {zone:1436} Westfall · {object:2096} Trade District · {object:2100} Old Town
-	["{item:2589}: you have it from {zone:1436}'s Defias; if not, the Auction House here in the {object:2096} (not the level 25 thugs in {object:2100})"] = "{item:2589}：你應該已從{zone:1436}的迪菲亞身上拿到；如果沒有，就到這裡{object:2096}的拍賣場買（別去打{object:2100}那些25級的暴徒）",
+	-- {item:2589} Linen Cloth · {zone:1436} Westfall · {object:2096} Trade District
+	["{item:2589}: you have it from {zone:1436}'s Defias; if not, buy it at the Auction House in the {object:2096}"] = "",
 	-- {npc:6172} Henze Faulk · {area:86} Stone Cairn Lake
 	["{npc:6172}, by {area:86} in Elwynn, on the road to Redridge"] = "{npc:6172}，在艾爾文森林{area:86}旁，通往赤脊山的路上",
 
@@ -291,8 +292,11 @@ return {
 
 	-- Step 56: Shaman training
 	["Shaman training"] = "薩滿訓練",
-	-- {zone:1453} Stormwind · {area:2257} Deeprun Tram · {object:28027} Dwarven District · {zone:1455} Ironforge · {npc:258098} Eldrun Stormbreaker
-	["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {zone:1455}, train with {npc:258098}, then ride the tram back for the boat."] = "前往{zone:1453}。那裡沒有薩滿祭司訓練師：從{object:28027}乘{area:2257}前往{zone:1455}，在{npc:258098}處學習技能，然後乘地鐵返回坐船。",
+	-- {zone:1453} Stormwind · {area:2257} Deeprun Tram · {object:28027} Dwarven District · {area:1537} Ironforge · {npc:1573} Gryth Thurden · {object:32372} Great Forge · {npc:258098} Eldrun Stormbreaker
+	-- was: ["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {zone:1455}, train with {npc:258098}, then ride the tram back for the boat."] = "前往{zone:1453}。那裡沒有薩滿祭司訓練師：從{object:28027}乘{area:2257}前往{zone:1455}，在{npc:258098}處學習技能，然後乘地鐵返回坐船。"
+	["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {area:1537}, learn the {area:1537} flight path from {npc:1573} in the {object:32372}, train with {npc:258098}, then ride the tram back for the boat."] = "",
+	-- {npc:1573} Gryth Thurden · {object:32372} Great Forge
+	["{npc:1573}, in the {object:32372}"] = "{npc:1573}，在{object:32372}",
 
 	-- Step 57: Tram to Ironforge
 	-- {area:16919} Hall of Thanes · {area:2257} Deeprun Tram · {object:28027} Dwarven District · {zone:1455} Ironforge
@@ -301,8 +305,8 @@ return {
 	-- Step 58: Thom Filch and Afadra Dunwall
 	-- {npc:265003} Thom Filch · {npc:264943} Afadra Dunwall
 	["{npc:265003} and {npc:264943}"] = "{npc:265003}和{npc:264943}",
-	-- {area:16919} Hall of Thanes · {npc:265003} Thom Filch · {npc:264943} Afadra Dunwall · {object:171709} High Seat
-	["For your {area:16919} run: {npc:265003} and {npc:264943} stand a few steps apart on the city's west side, west of the {object:171709}. The hall's door is a short walk further west."] = "為了你的{area:16919}之行：{npc:265003}和{npc:264943}站在城市西側，相隔幾步，位於{object:171709}西邊。大廳的門再往西走一小段就到。",
+	-- {area:16919} Hall of Thanes · {area:1537} Ironforge · {npc:1573} Gryth Thurden · {object:32372} Great Forge · {npc:265003} Thom Filch · {npc:264943} Afadra Dunwall · {object:171709} High Seat
+	["For your {area:16919} run: learn the {area:1537} flight path from {npc:1573} in the {object:32372} on the way across town. {npc:265003} and {npc:264943} stand a few steps apart on the city's west side, west of the {object:171709}. The hall's door is a short walk further west."] = "",
 
 	-- Step 59: Hall of Thanes
 	-- {area:16919} Hall of Thanes · {zone:1455} Ironforge · {npc:264943} Afadra Dunwall · {npc:261319} Durgen Dirgehammer · {object:147516} Dark Iron · {npc:265002} Ghostly Attendant · {npc:261306} Faldrim Anvilmar · {item:281030} Treaty of Understanding
@@ -344,6 +348,10 @@ return {
 	["{npc:1416}: his package for {npc:1343} in {zone:1432}, later on the route"] = "{npc:1416}：他要交給{zone:1432}的{npc:1343}的包裹，路線稍後會經過",
 	-- {npc:7232} Borgus Steelhand · {object:28027} Dwarven District · {area:442} Auberdine
 	["{npc:7232}, {object:28027}: for his brother in {area:442}"] = "{npc:7232}，{object:28027}：為了他在{area:442}的兄弟",
+	-- {npc:268568} Roy Lewells
+	["{npc:268568}, in the Park: wrapped reading material for the Royal Library"] = "",
+	-- {npc:2504} Donyal Tovald · {object:2117} Stormwind Keep
+	["{npc:2504}, in {object:2117}'s Royal Library"] = "",
 
 	-- Step 68: Gelman Stonehand
 	["talk to the trainer"] = "與訓練師交談",
@@ -391,11 +399,15 @@ return {
 	-- ["Fly or walk to {zone:1453}. {npc:5480} trains warriors in {object:2100}; {npc:6089} and {npc:6090} stand together by the {object:2152} there. {npc:6090} fights you for his mug."] = "飛往或步行前往{zone:1453}。{npc:5480}在{object:2100}訓練戰士；{npc:6089}和{npc:6090}一起站在那裡的{object:2152}旁。{npc:6090}會為了他的杯子和你打一架。",
 	-- ["Follow the road from Elwynn into {zone:1436}: the Furlbrows sit by their burned farm, the first one on the road. Collect the oats from the Sacks of Oats in the fields as you go."] = "沿道路從艾爾文森林進入{zone:1436}：法布隆夫妻坐在被燒毀的農場旁，就是道路邊第一座農場。沿途從田裡的燕麥袋中收集燕麥。",
 	-- ["Follow the road north. {npc:233} stands outside, {npc:235} in the house, {npc:253395} in the barn to the west."] = "沿道路向北走。{npc:233}站在屋外，{npc:235}在屋內，{npc:253395}在西邊的穀倉裡。",
+	-- ["For your {area:16919} run: {npc:265003} and {npc:264943} stand a few steps apart on the city's west side, west of the {object:171709}. The hall's door is a short walk further west."] = "為了你的{area:16919}之行：{npc:265003}和{npc:264943}站在城市西側，相隔幾步，位於{object:171709}西邊。大廳的門再往西走一小段就到。",
 	-- ["For {npc:11026} in {zone:1453}'s {object:28027}"] = "為了{zone:1453}{object:28027}的{npc:11026}",
 	-- ["Further north along the road. The Furlbrows sit by their burned farm. Collect the oats from the Sacks of Oats in the fields as you go and fill the vial at the stead's well."] = "沿道路繼續向北。法布隆夫婦坐在被燒毀的農場旁。沿途從田裡的一袋燕麥收集燕麥，並在農場的井裝滿小瓶。",
 	-- ["Further north along the road. The Furlbrows sit by their burned farm. Collect the oats from the Sacks of Oats in the fields as you go."] = "沿道路繼續向北。法布隆夫婦坐在被燒毀的農場旁。沿途從田裡的一袋燕麥收集燕麥。",
+	-- ["Harvest Watchers"] = "看守傀儡",
 	-- ["Harvest Watchers and Golems work the fields around {area:918}; they drop the isosprings, gyrostabilizers, {item:732} and sometimes a {item:255155}. {npc:573}, a level 20 rare, walks here: leave it alone."] = "看守傀儡和麥田傀儡在{area:918}周圍的田裡工作；牠們掉落等軸彈簧、陀螺穩定器、{item:732}，有時掉落{item:255155}。{npc:573}是20級稀有怪，在此遊走：別惹它。",
+	-- ["Head to {zone:1453}. It has no shaman trainer: take the {area:2257} from the {object:28027} to {zone:1455}, train with {npc:258098}, then ride the tram back for the boat."] = "前往{zone:1453}。那裡沒有薩滿祭司訓練師：從{object:28027}乘{area:2257}前往{zone:1455}，在{npc:258098}處學習技能，然後乘地鐵返回坐船。",
 	-- ["Hearthstone on cooldown? Follow the road north-east."] = "爐石在冷卻中？沿道路往東北走。",
+	-- ["North along the road from {area:87} to {zone:1453}: {npc:6122} waits in the cellar of the {object:2164}, in the {object:2101}. Use the {item:6928} at the summoning circle there and defeat the voidwalker it calls, then back south through {area:87} to {zone:1436}."] = "沿著道路從{area:87}向北前往{zone:1453}：{npc:6122}在{object:2101}的{object:2164}地下室等著。在那裡的召喚法陣使用{item:6928}，擊敗它召喚出的虛無行者，然後向南經過{area:87}返回{zone:1436}。",
 	-- ["North of Molsen Farm. Defias Trappers and Smugglers camp outside the mine, Kobold Diggers work inside. {object:290} stands by the ruined house east of the mine."] = "在摩爾森農場北邊。迪菲亞捕獸者和迪菲亞走私者在礦坑外紮營，狗頭人掘地工在礦坑內工作。{object:290}在礦坑東邊的廢墟旁。",
 	-- ["North of Molsen Farm. Defias Trappers and Smugglers camp outside the mine. {object:290} stands by the ruined house east of the mine."] = "在摩爾森農場北邊。迪菲亞捕獸者和迪菲亞走私者在礦坑外紮營。{object:290}在礦坑東邊的廢墟旁。",
 	-- ["On the way south from the {area:916} to {area:107}: Harvest Watchers (level 14-15) and Golems work the fields west of the road; they drop the isosprings, gyrostabilizers, {item:732} and sometimes a {item:255155}. {npc:573}, a level 20 rare, walks these fields: leave it alone."] = "從{area:916}往南前往{area:107}的路上：看守傀儡（14-15級）和麥田傀儡在道路西邊的田裡工作；牠們掉落等軸彈簧、陀螺穩定器、{item:732}，有時掉落{item:255155}。{npc:573}是20級稀有怪，在這些田裡遊走：別惹它。",
@@ -405,6 +417,7 @@ return {
 	-- ["Riverpaw Gnolls and Scouts roam the hills between the coast and the {area:916}."] = "河爪豺狼人和河爪斥候在海岸與{area:916}之間的丘陵遊蕩。",
 	-- ["Sacks of Oats"] = "一袋燕麥",
 	-- ["South-west to the coast, west of {area:918}. Riverpaw Miners work the quarry."] = "向西南前往海岸，在{area:918}西邊。河爪礦工在採石場工作。",
+	-- ["Still short of fifteen? Defias Trappers camp in the fields just west of {area:108}."] = "還差十五個？迪菲亞捕獸者就在{area:108}西邊的田野裡紮營。",
 	-- ["The gnoll hills"] = "豺狼人丘陵",
 	-- ["The mine is south-west of the gnoll camps. {item:247816} lie near the entrance; Kobold Geomancers hold the tunnels."] = "礦坑在豺狼人營地西南方。{item:247816}在入口附近；狗頭人地卜師佔據隧道。",
 	-- ["The mine is south-west of the gnoll camps. {item:247816} lie near the entrance; Kobold Geomancers hold the tunnels.\nCareful: {npc:471} (7-10), the Mine Spiders (7-9) and {npc:248474} (7) are elites deep in the mine: pull the kobolds one at a time near the entrance and back out if an elite comes; they're easier with a friend."] = "礦坑在豺狼人營地西南方。{item:247816}散落在入口附近；隧道裡是狗頭人地卜師。\n小心：{npc:471}（7-10級）、礦坑蜘蛛（7-9級）和{npc:248474}（7級）都是礦坑深處的精英：在入口附近一次拉一隻狗頭人，若有精英過來就退出去；有朋友同行會輕鬆些。",
@@ -414,6 +427,8 @@ return {
 	-- ["Young Goretusks and Fleshrippers roam the fields around the farm: start on livers and the stew's meat on the way back."] = "幼年血牙野豬和碎屍鳥在農場周圍的田野遊蕩：回程時順便收集肝臟和燉肉用的肉。",
 	-- ["{area:20} and the Defias hills"] = "{area:20}與迪菲亞丘陵",
 	-- ["{item:254676}, from the crates around {area:20}"] = "{item:254676}，來自{area:20}周圍的箱子",
+	-- ["{item:2589}: you have it from {zone:1436}'s Defias; if not, the Auction House here in the {object:2096} (not the level 25 thugs in {object:2100})"] = "{item:2589}：你應該已從{zone:1436}的迪菲亞身上拿到；如果沒有，就到這裡{object:2096}的拍賣場買（別去打{object:2100}那些25級的暴徒）",
+	-- ["{item:6810} is already with {npc:6122}: take {quest:1689} from him in the cellar of the {object:2164}, in the {object:2101}. Use the {item:6928} at the summoning circle there and defeat the voidwalker it calls."] = "{item:6810}已經交給{npc:6122}：在{object:2101}的{object:2164}地窖裡向他接取{quest:1689}。在那裡的召喚法陣處使用{item:6928}，擊敗被召喚出的虛無行者。",
 	-- ["{npc:234} and {npc:821} stand at the top of the stone tower. {npc:491} is in the tower, {npc:878} and {npc:253092} on the south side of the hill, next to the inn and {npc:523} the gryphon master."] = "{npc:234}和{npc:821}站在石塔頂端。{npc:491}在塔內，{npc:878}和{npc:253092}在山丘南側，旅店和獅鷲管理員{npc:523}旁邊。",
 	-- ["{npc:237}; Humans took it from {npc:963} in Elwynn"] = "{npc:237}；人類在艾爾文從{npc:963}那裡拿走了它",
 	-- ["{quest:153}: every Defias drops them"] = "{quest:153}：所有迪菲亞都會掉落",

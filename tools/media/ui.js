@@ -67,11 +67,36 @@ function star(cx, cy, r, inner = 0.45) {
 	return poly(pts);
 }
 
+// A leaf, upright, centred at (cx, cy): the lens of two circles, 2hl long and 2hw wide, pointed at both ends.
+function leaf(cx, cy, hl, hw) {
+	const r = (hl * hl + hw * hw) / (2 * hw);
+	return sdf.intersect(dot(cx - (r - hw), cy, r), dot(cx + (r - hw), cy, r));
+}
+
 // A bird in flight: two shallow wing arcs meeting at the body.
 const bird = (cx, cy, s = 1) =>
 	union(arc(cx - 4.6 * s, cy + 1.5 * s, 4.6 * s, -160, -20, 2.4), arc(cx + 4.6 * s, cy + 1.5 * s, 4.6 * s, -160, -20, 2.4));
 
 const chevron = (deg) => rotate(polyline([[7, 9.5], [12, 14.5], [17, 9.5]], 2.5), deg);
+
+// A pushpin, upright: the flat cap, the body narrowing under it and the
+// wide collar over the needle. The body runs on into the cap and the collar
+// (from their middles), so the parts meet without a seam. Its outline
+// (`open`): the head's inside cut out as one hollow, each part shrunk on its
+// own.
+function pushpin(open) {
+	const cap = box(12, 4.2, 5.4, 2.4, 1);
+	const collar = box(12, 12.8, 7, 2.2, 1);
+	// The body's sides run from 8.8-15.2 wide at 6.4 down to 9.8-14.2 at 11.2.
+	const side = (y) => 8.8 + (y - 6.4) / 4.8;
+	const body = poly([[side(4.2), 4.2], [24 - side(4.2), 4.2], [24 - side(12.8), 12.8], [side(12.8), 12.8]]);
+	let head = union(cap, body, collar);
+	if (open) {
+		const w = g(1.5);
+		head = subtract(head, union(sdf.offset(cap, -w), sdf.offset(body, -w), sdf.offset(collar, -w)));
+	}
+	return union(head, line(12, 15, 12, 22, 1.8));
+}
 
 const GLYPHS = {
 	// Quest verbs follow the game's own vocabulary where it has one: "!" offers a
@@ -97,6 +122,15 @@ const GLYPHS = {
 		poly([[7, 3], [17, 3], [14.6, 6.6], [9.4, 6.6]]),
 	),
 	'icon-goto': subtract(union(dot(12, 9.5, 6.8), poly([[6.2, 13.1], [17.8, 13.1], [12, 21.8]])), dot(12, 9.5, 2.6)),
+	// The location pin's outline: a place on offer that the arrow does not lead to (the profession window's area rows).
+	'icon-goto-open': (() => {
+		const tip = poly([[6.2, 13.1], [17.8, 13.1], [12, 21.8]]);
+		const body = union(dot(12, 9.5, 6.8), tip);
+		// The inside, each part shrunk on its own (a union's distance inside is not a true one).
+		// The tip's inside reaches up into the circle's (its sides carried on), so the two inner parts meet.
+		const inside = union(dot(12, 9.5, 6.8 - 1.8), sdf.offset(poly([[5.67, 12.3], [18.33, 12.3], [12, 21.8]]), -g(1.8)));
+		return union(subtract(body, inside), dot(12, 9.5, 1.6));
+	})(),
 	'icon-talk': subtract(
 		union(box(12, 10.5, 9, 6.8, 2.6), poly([[6.5, 15], [12, 15], [5.6, 21]])),
 		union(dot(8, 10.5, 1.35), dot(12, 10.5, 1.35), dot(16, 10.5, 1.35)),
@@ -186,6 +220,18 @@ const GLYPHS = {
 		ring(12, 12, 9, 1.8),
 		subtract(poly([[12, 4.6], [15, 12], [12, 19.4], [9, 12]]), dot(12, 12, 1.1)),
 	),
+	// Free mode, your own way: a figure running to the right, the head
+	// ahead of the body, one arm and one leg thrown forward, the others back.
+	// Strokes a touch heavier than the line glyphs' so it holds at 16 px.
+	'icon-freemode': union(
+		dot(15.4, 4.3, 2.45),
+		line(13.7, 8.6, 10.9, 13.9, 3.2),
+		polyline([[13.2, 9.4], [9.5, 10.1], [7.1, 12.9]], 2.5),
+		polyline([[13.3, 9.4], [16.4, 11.9], [19.2, 10.4]], 2.5),
+		polyline([[10.9, 13.9], [14.9, 15.8], [14.1, 20.8]], 2.7),
+		line(14.1, 20.8, 16.6, 20.8, 2.5),
+		polyline([[10.9, 13.9], [8.7, 17.9], [4.4, 19.1]], 2.7),
+	),
 	// A dungeon or raid entrance: an archway open at the ground, a portal
 	// spark inside it.
 	'icon-dungeon': union(
@@ -246,6 +292,89 @@ const GLYPHS = {
 		),
 		box(12, 12.6, 1.4, 2, 0.4),
 	),
+	// The professions, for chrome (a guide's tab, its row in the guide lists, Lookup): one glyph each in the house
+	// style, tinted by the look as the category glyphs are (the profession window's rows keep the game's own art).
+	// Drawn for the tab's 14 px (9 at the 0.64 UI scale): one bold silhouette each, strokes no thinner than
+	// icon-level's chevrons, no cut or detail under 2 units (it closes up at that size).
+	// Mining: a pick upright, its heavy double-pointed head across the top, a stubby handle.
+	'prof-mining': union(
+		poly([[1.2, 13.2], [3.6, 6.8], [12, 2.8], [20.4, 6.8], [22.8, 13.2], [17.2, 9.8], [12, 8.8], [6.8, 9.8]]),
+		box(12, 14.6, 1.9, 7.8, 0.6),
+	),
+	// Herbalism: a sprig, one stem and three leaves, one at its top and one out to each side (a lone leaf reads as a
+	// flame or a bean at the tab's size).
+	'prof-herbalism': union(
+		line(12, 22, 12, 9, 2.6),
+		leaf(12, 5.8, 5.4, 3.4),
+		rotate(leaf(7.4, 12.6, 4.8, 3), -50, 7.4, 12.6),
+		rotate(leaf(16.6, 14.2, 4.8, 3), 50, 16.6, 14.2),
+	),
+	// Skinning: a curved skinning knife on the diagonal, its edge sweeping up to the point, a clear gap to the grip.
+	'prof-skinning': rotate(
+		union(sdf.intersect(box(15.4, 12, 7.4, 4.2), dot(13, 2.6, 13.4)), box(3.6, 9.6, 3.6, 2.2, 1.2)),
+		-35,
+	),
+	// Fishing: a fish, its body and forked tail.
+	'prof-fishing': subtract(
+		union(
+			sdf.intersect(dot(10.4, 18.4, 11.4), dot(10.4, 5.6, 11.4)),
+			poly([[16.4, 12], [22.4, 6.4], [21, 12], [22.4, 17.6]]),
+		),
+		dot(6.4, 10.6, 1.3),
+	),
+	// Tailoring: open scissors, their blades crossed over the two finger loops.
+	'prof-tailoring': union(
+		line(9, 15, 18.6, 2, 3), line(15, 15, 5.4, 2, 3),
+		ring(7, 18.6, 3.2, 2.4), ring(17, 18.6, 3.2, 2.4),
+	),
+	// Blacksmithing: a smith's hammer upright, its heavy head across the top (icon-craft is the anvil).
+	'prof-blacksmithing': union(
+		box(11, 6.6, 9, 4, 0.8),
+		box(21.2, 6.6, 1.6, 2.6, 0.4),
+		box(11, 15.6, 2, 7.2, 0.8),
+	),
+	// Alchemy: a round-bottomed flask, its neck and rim.
+	'prof-alchemy': union(
+		box(12, 2.8, 4.2, 1.6, 0.8),
+		box(12, 6.4, 2.8, 3.2),
+		dot(12, 15, 7.6),
+	),
+	// Engineering: a cog of six teeth, its hub open.
+	'prof-engineering': subtract(
+		union(dot(12, 12, 7), ...[0, 60, 120].map((a) => rotate(box(12, 12, 2.8, 10.4, 0.6), a))),
+		dot(12, 12, 3.4),
+	),
+	// First Aid: the medic's cross cut through a rounded square.
+	'prof-first-aid': subtract(box(12, 12, 9.6, 9.6, 2.6), union(box(12, 12, 2.4, 6.4, 0.4), box(12, 12, 6.4, 2.4, 0.4))),
+	// Cooking: a pot with its handles under its lid and the lid's knob.
+	'prof-cooking': union(
+		box(12, 15.4, 8, 5.8, 2.4),
+		box(12, 8.4, 9.6, 1.8, 0.9),
+		dot(12, 5.2, 2.2),
+		box(12, 12.6, 11.2, 1.7, 0.85),
+	),
+	// Enchanting: a wand on the diagonal, a big five-point star at its tip (a five-point star: the four-point one is
+	// Polestar's own emblem).
+	'prof-enchanting': union(
+		line(3.4, 20.6, 11, 13, 3.2),
+		star(14.8, 9.6, 8.6, 0.48),
+	),
+	// Leatherworking: a stretched hide, its sides drawn in between the four pegged corners.
+	'prof-leatherworking': union(
+		subtract(box(12, 12, 8.4, 8.4, 1), union(dot(12, -2.6, 7), dot(12, 26.6, 7), dot(-2.6, 12, 7), dot(26.6, 12, 7))),
+		dot(2.8, 2.8, 2.2), dot(21.2, 2.8, 2.2), dot(2.8, 21.2, 2.2), dot(21.2, 21.2, 2.2),
+	),
+	// Lockpicking: a padlock, its shackle over the body, the keyhole cut through it.
+	'prof-lockpicking': union(
+		subtract(box(12, 15.4, 8.4, 6.8, 1.6), union(dot(12, 13.8, 2), box(12, 17, 1.1, 2.6))),
+		subtract(arc(12, 8.6, 5, 180, 360, 3.2), box(12, 12, 9, 1)),
+		line(7, 8.6, 7, 9.6, 3.2), line(17, 8.6, 17, 9.6, 3.2),
+	),
+	// Camping: a tent, its door open, the ridge pole's tip above it (a campfire's flame and logs run together small).
+	'prof-camping': union(
+		subtract(poly([[1.6, 21], [12, 4.6], [22.4, 21]]), poly([[12, 11.4], [8.4, 21.4], [15.6, 21.4]])),
+		line(12, 2.4, 12, 6, 2.4),
+	),
 
 	check: polyline([[5, 12.6], [10, 17.4], [19.2, 7]], 3),
 	cross: union(line(6.5, 6.5, 17.5, 17.5, 2.8), line(17.5, 6.5, 6.5, 17.5, 2.8)),
@@ -260,6 +389,8 @@ const GLYPHS = {
 	),
 	search: union(ring(10.5, 10.5, 6, 2.4), line(15, 15, 20.2, 20.2, 2.8)),
 	lock: union(box(12, 15.4, 7.2, 5.6, 1.4), arc(12, 9, 4.2, -180, 0, 2.3), line(7.8, 9, 7.8, 10.4, 2.3), line(16.2, 9, 16.2, 10.4, 2.3)),
+	// Pause (the guide window's menu bar, the minimap menu): two bars.
+	pause: union(box(8.5, 12, 2.5, 7.6, 1), box(15.5, 12, 2.5, 7.6, 1)),
 	// Move (a setting's frame, placed in Move frames): a cross with an
 	// arrowhead at each of its four ends.
 	move: union(
@@ -299,12 +430,29 @@ const GLYPHS = {
 	info: subtract(dot(12, 12, 9.5), union(line(12, 10.6, 12, 17, 2.5), dot(12, 7.1, 1.6))),
 	plus: union(line(12, 5, 12, 19, 2.4), line(5, 12, 19, 12, 2.4)),
 	reload: union(arc(12, 12.5, 7.2, -60, 250, 2.4), poly([[19.6, 2.6], [20.4, 10], [13.2, 8.2]])),
+	// Turn off (Free mode's Turn off Free mode): a power mark, the ring open at the top round the bar.
+	power: union(arc(12, 13, 7.6, -50, 230, 2.4), line(12, 3, 12, 11.4, 2.4)),
 	// A speaker and two waves: a sound you can hear before you pick it.
 	speaker: union(
 		box(5.4, 12, 2.6, 3.4, 0.6),
 		poly([[7.6, 8.6], [13, 4.4], [13, 19.6], [7.6, 15.4]]),
 		arc(13.4, 12, 4.4, -48, 48, 2.2),
 		arc(13.4, 12, 8.2, -50, 50, 2.2),
+	),
+	// A bell, its knob on top and its clapper under the rim: the alerts and
+	// toasts the guide puts up (the settings' Guide window tab on Alerts & toasts).
+	bell: union(
+		dot(12, 3.6, 1.4),
+		dot(12, 9.6, 5.8),
+		poly([[6.2, 9.6], [17.8, 9.6], [18.4, 15.2], [20, 17], [4, 17], [5.6, 15.2]]),
+		dot(12, 19.6, 2.1),
+	),
+	// A bin, its lid and handle over a tapered body with two slots: delete
+	// (a saved setup's card in the settings).
+	trash: union(
+		line(4.6, 6.6, 19.4, 6.6, 2.2),
+		polyline([[9.4, 6.6], [9.4, 3.8], [14.6, 3.8], [14.6, 6.6]], 2),
+		subtract(poly([[6.4, 9], [17.6, 9], [16.6, 20.6], [7.4, 20.6]]), union(line(10.2, 11.8, 10.2, 17.8, 1.6), line(13.8, 11.8, 13.8, 17.8, 1.6))),
 	),
 	// An eye: look through (the settings window's Peek).
 	eye: union(
@@ -339,10 +487,22 @@ const GLYPHS = {
 	'pad-circle': ring(12, 12, 6.6, 2.6),
 	'pad-square': subtract(box(12, 12, 6.8, 6.8), box(12, 12, 4.2, 4.2)),
 	'pad-triangle': polyline([[12, 4.6], [19.4, 17.6], [4.6, 17.6], [12, 4.6]], 2.6),
+	// A pushpin, leaning right (Free mode's pin: the quest it takes first),
+	// its head, body and collar over the needle. Filled: pinned; its outline:
+	// not pinned. Not the location pin of a place (icon-goto).
+	pin: rotate(pushpin(false), 35),
+	'pin-open': rotate(pushpin(true), 35),
 };
 
 function glyph(shape) {
 	return new Canvas(SIZE, SIZE).fill(shape, [1, 1, 1, 1]);
+}
+
+// A glyph with a dark rim baked in, for art over the game world (the nameplate
+// icons): the rim stays dark under SetVertexColor, so the tinted glyph reads
+// on bright ground (snow, sand, sky) as well as dark.
+function outlined(shape) {
+	return new Canvas(SIZE, SIZE).fill(sdf.offset(shape, 1.7), [0.04, 0.03, 0.02, 0.9]).fill(shape, [1, 1, 1, 1]);
 }
 
 // The Discord mark, only ever beside the link to the Polestar Discord: the
@@ -484,6 +644,15 @@ function emblem() {
 	const n = 128, c = 64;
 	const ring = sdf.subtract(sdf.ring(c, c, 44, 4), sdf.box(c, c, 10.5, 60));
 	return new Canvas(n, n).fill(sdf.union(ring, guideStar(c, c, 34, 60, 10)), [1, 1, 1, 1]);
+}
+
+// Inline small emblem (emblem-small.tga): the same four-point guiding star
+// and ring optically boldened on a 64x64 tintable mask so it stays crisp at
+// 12-16px next to quest titles in the quest log, tracker, details, and gossip.
+function emblemSmall() {
+	const n = 64, c = 32;
+	const ring = sdf.subtract(sdf.ring(c, c, 22.5, 4.2), sdf.box(c, c, 7.2, 31));
+	return new Canvas(n, n).fill(sdf.union(ring, guideStar(c, c, 17.5, 31, 6.2)), [1, 1, 1, 1]);
 }
 
 // The emblem's hot centre: the small bright star the website and the app
@@ -705,6 +874,86 @@ function engrave({ capH, bold, tracking, W = 256, H = 32 }) {
 const wordmark = () => engrave({ capH: 22, bold: 0.8, tracking: 0.15 });
 const wordmarkSmall = () => engrave({ capH: 15, bold: 0.6, tracking: 0.16 });
 
+// The angled "LITE MODE" stamp shown beside the sidebar wordmark while Lite
+// Mode is active: bold uppercase Inter inside a rounded stamp frame tilted
+// -9 degrees, white-on-transparent so SetVertexColor(Theme.Accent()) tints it
+// to match every skin. Drawn 256x128 with 4x4 supersampling so diagonals and
+// small caps stay crisp across UI scales 0.64, 1.0 and 1.5.
+function liteStamp(addonRoot) {
+	const { Font } = require('../preview/font');
+	const font = new Font(path.join(addonRoot || path.join(__dirname, '..', '..', 'addon', 'Polestar'), 'Media', 'Fonts', 'Inter-SemiBold.ttf'));
+	const W = 256, H = 128;
+	const text = 'LITE MODE';
+	const capH = 24.5, bold = 0.9, tracking = 0.12;
+	const scale = capH / 1490; // Inter cap height in 2048 UPM
+	const track = tracking * capH;
+	let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+	let cx = 0;
+	const rawEdges = [];
+	for (const ch of text) {
+		const gid = font.glyphId(ch.codePointAt(0));
+		const adv = font.advance(gid) * scale;
+		if (ch !== ' ') {
+			const e = flatten(font.contours(gid), scale, cx, 0);
+			for (const [x0, y0, x1, y1] of e) {
+				if (x0 < minX) minX = x0; if (x0 > maxX) maxX = x0;
+				if (x1 < minX) minX = x1; if (x1 > maxX) maxX = x1;
+				if (y0 < minY) minY = y0; if (y0 > maxY) maxY = y0;
+				if (y1 < minY) minY = y1; if (y1 > maxY) maxY = y1;
+			}
+			rawEdges.push(...e);
+		}
+		cx += adv + track;
+	}
+	const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+	const textW = maxX - minX, textH = maxY - minY;
+	const localEdges = rawEdges.map(([x0, y0, x1, y1]) => [x0 - midX, y0 - midY, x1 - midX, y1 - midY]);
+
+	const hw = textW / 2 + capH * 0.62;
+	const hh = textH / 2 + capH * 0.44;
+	const borderW = 4.4, radius = 9.5, fillA = 0.16;
+	const boxOuter = sdf.box(0, 0, hw, hh, radius);
+	const boxInner = sdf.box(0, 0, hw - borderW, hh - borderW, radius - borderW);
+
+	const ang = (-9 * Math.PI) / 180;
+	const cosA = Math.cos(ang), sinA = Math.sin(ang);
+	const ox = W / 2, oy = H / 2;
+	const txLim = textW / 2 + bold + 2, tyLim = textH / 2 + bold + 2;
+
+	const c = new Canvas(W, H);
+	const S = 4, invS2 = 1 / (S * S);
+	for (let py = 0; py < H; py++) {
+		for (let px = 0; px < W; px++) {
+			let acc = 0;
+			for (let sy = 0; sy < S; sy++) {
+				for (let sx = 0; sx < S; sx++) {
+					const qx = px + (sx + 0.5) / S - ox;
+					const qy = py + (sy + 0.5) / S - oy;
+					const lx = qx * cosA + qy * sinA;
+					const ly = -qx * sinA + qy * cosA;
+					const dOut = boxOuter(lx, ly);
+					if (dOut > 0.5) continue;
+					let a = 0;
+					if (dOut <= 0) a = boxInner(lx, ly) >= 0 ? 0.92 : fillA;
+					if (lx >= -txLim && lx <= txLim && ly >= -tyLim && ly <= tyLim) {
+						if (winding(localEdges, lx, ly) !== 0 || nearEdge(localEdges, lx, ly, bold)) a = 1;
+					}
+					acc += a;
+				}
+			}
+			const alpha = acc * invS2;
+			if (alpha > 0.001) {
+				const i = (py * W + px) * 4;
+				c.px[i] = 1;
+				c.px[i + 1] = 1;
+				c.px[i + 2] = 1;
+				c.px[i + 3] = alpha > 1 ? 1 : alpha;
+			}
+		}
+	}
+	return c;
+}
+
 // The catch-up's hourglass, in place of the arrow while the guide window goes
 // over the steps (Nav/Arrow.lua, Arrow.SetBusy): two white masks on a 64-unit
 // grid drawn at 128 px, the glass tinted in text and its sand in the accent.
@@ -767,6 +1016,8 @@ function generate(addonRoot) {
 	}
 	written.push(knobShadow().write(path.join(dir, 'knob-shadow.tga')));
 	for (const [name, shape] of Object.entries(GLYPHS)) written.push(glyph(shape).write(path.join(dir, `${name}.tga`)));
+	written.push(outlined(GLYPHS['icon-kill']).write(path.join(dir, 'plate-kill.tga')));
+	written.push(outlined(GLYPHS['icon-collect']).write(path.join(dir, 'plate-collect.tga')));
 	written.push(glyph(discordMark()).write(path.join(dir, 'discord.tga')));
 	written.push(glow().write(path.join(dir, 'glow.tga')));
 	written.push(shadow().write(path.join(dir, 'shadow.tga')));
@@ -775,6 +1026,7 @@ function generate(addonRoot) {
 	written.push(hourglassSand().write(path.join(dir, 'hourglass-sand.tga')));
 	written.push(logo().write(path.join(dir, 'logo.tga')));
 	written.push(emblem().write(path.join(dir, 'emblem.tga')));
+	written.push(emblemSmall().write(path.join(dir, 'emblem-small.tga')));
 	written.push(emblemHot().write(path.join(dir, 'emblem-hot.tga')));
 	written.push(forever().write(path.join(dir, 'icon-forever.tga')));
 	written.push(watermark().write(path.join(dir, 'watermark.tga')));
@@ -782,6 +1034,7 @@ function generate(addonRoot) {
 	written.push(bandStars().write(path.join(dir, 'band-stars.tga')));
 	written.push(wordmark().write(path.join(dir, 'wordmark.tga')));
 	written.push(wordmarkSmall().write(path.join(dir, 'wordmark-small.tga')));
+	written.push(liteStamp(addonRoot).write(path.join(dir, 'lite-stamp.tga')));
 	return written;
 }
 

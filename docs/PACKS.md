@@ -28,8 +28,9 @@ A pack lives in its own folder (usually its own git repository). The tools
 come from a clone of Polestar:
 
 ```sh
-git clone <Polestar's repository URL> polestar
+git clone --recurse-submodules <Polestar's repository URL> polestar
 cd polestar
+# in an existing clone without submodules: git submodule update --init
 npm link                 # puts `polestar` on your PATH
 polestar doctor          # checks everything below and prints the fix for each
 cd ..                    # back out: your pack gets its own folder beside the clone, not inside it
@@ -107,7 +108,7 @@ polestar dev --play               # lint and build on every save, with the playg
      same job builds the zip, and a second job, run only once that passes,
      attaches it to a GitHub release: the only job allowed to write) and
      `.devcontainer/` (Codespaces). Both clone Polestar and build its
-     reference data with `forge data build --no-web-xp --no-web-zones` (forge built from the clone): that
+     reference data with `forge data build --no-web-xp --no-web-zones --questie <dir>` (forge built from the clone): that
      skips the quest lookups on community web sites (Forever XP databases)
      and the web quest list cache (a fresh clone has none), but the build still
      clones pfQuest and downloads the client tables from wago.tools. So they
@@ -117,6 +118,10 @@ polestar dev --play               # lint and build on every save, with the playg
      becomes its https form, and any user name, password, query (`?…`) or
      fragment (`#…`) is dropped. With no origin, or one that is neither
      http(s) nor SSH (a local path, say), it leaves both out and says why.
+     `--questie` reads QuestieDB's Forever store, which holds Forever's own
+     quests, NPCs and items; without it lint stops at each one as not in the
+     data. Both download its release zip, pinned by version and SHA-256 and
+     checked before it is unpacked, so a newer release goes in both files.
 2. **`polestar dev`** watches `pack.json` and the `.guide` files. On every
    save it lints (printing the problems) and, without errors, builds the pack
    into the game's AddOns folder (`--dest <dir>` picks another; `--no-game`
@@ -269,7 +274,7 @@ on another.
 | Command | What it checks |
 |---|---|
 | `forge guide lint` | every check `compile` makes, writing nothing; exit code 1 on errors. `--format json` prints one document on stdout and no summary: `{ "ok", "errors", "warnings", "diagnostics" }`, `ok` true without errors, `errors` and `warnings` the counts, and `diagnostics` one object per problem with `file`, `line`, `severity` (`error` or `warning`), `message` and, when there is one, `hint`. `--quiet` leaves the warnings out of the list (text, JSON and annotations alike); the JSON counts still include them. `--format github` prints workflow annotations. `--include-drafts` checks `drafts/` too. `--no-data` checks without reference data: the guides must give every quest title, NPC name and place themselves (`compile`, `dev`, and `install` and `pack` on a pack take it too; it cannot be combined with `--data`, `--context-data` or `--sim`) |
-| `polestar playtest [--filter text] [--class C] [--group do\|skip] [--learn Profession,...]` | plays every guide (every group quest, `when group`, skipped, the solo route, or with `--group do` done; with `--learn`, as a player who chose those professions: their optional `train` taken while its step is current, so the steps behind `when skill` are played) (with `--filter`, those whose file or id contains the text) to the end in the real addon against a simulated world, once per class it branches on plus one it never names, as each race that can reach it (only race and class pairs the game has); Polestar's guides join where yours hand over. Prints per guide, race and class `ok  joe/elwynn (Human Warrior)`, `stuck … at step N "title": goal M (…) stays active`, `fail …` (a problem found while playing, such as a goal with no location) or, for a hand-over that does not land on the next guide with something to do or lands on one the character cannot follow (`no Human can follow it`), a `stuck` line naming the hand-over; exit code 1 when any is stuck or fails, when nothing played, or when the pack does not compile |
+| `polestar playtest [--filter text] [--class C] [--group do\|skip] [--learn Profession,...] [--skill Profession=rank,...]` | plays every guide (every group quest, `when group`, skipped, the solo route, or with `--group do` done; with `--learn`, as a player who chose those professions: their optional `train` taken while its step is current, so the steps behind `when skill` are played; with `--skill`, as a player who starts with those professions at the given rank, whether the guide teaches them or not) (with `--filter`, those whose file or id contains the text) to the end in the real addon against a simulated world, once per class it branches on plus one it never names, as each race that can reach it (only race and class pairs the game has); Polestar's guides join where yours hand over. Prints per guide, race and class `ok  joe/elwynn (Human Warrior)`, `stuck … at step N "title": goal M (…) stays active`, `fail …` (a problem found while playing, such as a goal with no location) or, for a hand-over that does not land on the next guide with something to do or lands on one the character cannot follow (`no Human can follow it`), a `stuck` line naming the hand-over; exit code 1 when any is stuck or fails, when nothing played, or when the pack does not compile |
 | `polestar play` | the playground: your guides, your row on the Community guides page and its problems, in the browser |
 | `polestar sim compare --faction F [--race R]` | inside a pack: scores your leveling chain beside Polestar's under the simulator's model (hours to level 10, 20 … 60); a chain starting above level 1 is scored after Polestar's own chain up to the level yours starts at, and a chain whose guides name no race is scored for every race of the faction. Needs the sim world (`forge walks world`, docs/FORGE.md) |
 | `polestar doctor` | the setup, and the pack's `pack.json` |
@@ -334,7 +339,7 @@ race, another level range).
 
 A single small guide (a quest chain, an item, a mount, an errand) can go to
 players as one line of text instead of a zip. They paste it on Polestar's
-Import page (`/polestar import`, or **Import** above Options in the hub);
+Settings > Community guides, Import a guide (`/polestar import`, or the last row of the guide menu's Community guides list);
 nothing to install, no restart.
 
 ```sh
@@ -431,7 +436,7 @@ copy window, with the address selected to copy.
 
 ### Import strings that are turned down
 
-The Import page reads a pasted string and shows what it holds before
+The Import a guide section reads a pasted string and shows what it holds before
 anything is saved. A string it cannot take is turned down with one of these
 messages, and nothing is saved:
 
@@ -450,7 +455,7 @@ messages, and nothing is saved:
 | This game client cannot read import strings. | the client lacks the decoding Polestar needs (`C_EncodingUtil`): publish a community addon for that client |
 
 `/polestar import delete <guide-id>` removes one imported guide, and
-`/polestar import clear` removes them all; the Import page's **Delete**
+`/polestar import clear` removes them all; the section's **Delete**
 buttons do the same.
 
 ## Lint messages
@@ -490,6 +495,8 @@ checks authors meet most; the rest are listed in GUIDE_FORMAT.md
 | quest <id> (<title>) needs <Profession> <rank>, and the guide does not train it before here: characters without it never see this goal (warning, Leveling guides) | the quest giver offers it only to characters with that profession, and Polestar hides its goals from the others: make the goal `optional`, or `train <Profession>` (and `skill <Profession> <rank>` above rank 1) earlier in the guide, or put it in a step of its own gated `when skill <Profession> <rank>` (or, for its later goals, `when onquest <id>`). Automation never takes an `optional` accept, so a quest you want auto-accepted for the profession's holders goes in such a step (#1559) |
 | enter "<place>": no zone or area has that name; the game never reports it, so the goal never checks off by itself (warning) | write the place as the minimap shows it there, as the game spells it |
 | sethome/hearth/getfp/fly "<location>": no inn has that bind location / no inn stands there (an inn's area or the zone it is in) / no flight point has that name / no flight point lands there (its town, an inn's area or the zone it is in); the game never reports that name, so the goal never checks off by itself (warning) | write the place as the game names it: the hint offers the closest known names (`did you mean "Grom'gol Base Camp"?`); `polestar find --kind inn` and `polestar find --kind flight` list them all. Checked against the inns and flight points of `data/forever/travel.json` (GUIDE_FORMAT.md, "Validation") |
+| `keep` needs a kind: door, instance, boarding, phasing, safety / `keep <kind>` needs its reason / duplicate `keep` in step | write `keep <kind> <why the step stays a step of its own>`, once per step (GUIDE_FORMAT.md, "Steps of places only") |
+| `keep` is for a step of places only (gotos, a flight, `enter`): this step has work of its own and stays a step anyway / `keep` is for a leveling guide's step of places only: this guide keeps every step as written (warning) | remove the `keep`: only a leveling guide's step of `goto`s, a `fly` or an `enter` becomes a hidden hint, so only such a step needs one |
 
 The folder rule (PACK_FORMAT.md, "TOC fields"): `compile`, `install` and
 `dev` write a pack folder only when it is absent, empty, or built for the

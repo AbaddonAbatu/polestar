@@ -447,6 +447,38 @@ fn the_committed_traveldata_lua_has_the_riverglades_inns_and_a_character_bound_a
 	assert_eq!(hearth("Alliance", "Powderfuse Port", 78.5, 54.4), json!(["hearth", 255894]));
 }
 
+// #6702: Talrendis Point's inn (Berdun Cliffbrew, 240482, Azshara) stands on the committed travel graph
+// with AreaTable area 3137, so an Alliance character bound there hearths straight back from Stormwind
+// instead of taking a cross-continent teleport and flight.
+#[test]
+fn the_committed_traveldata_lua_has_talrendis_point_inn_and_a_bound_character_hearths_there_6702() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		login: true,
+		script: r#"
+			local nav = stub.nav
+			nav.era[1447] = { c = 1, top = 5341.667, bottom = 1960.417, left = -3277.083, right = -8347.916, name = "Azshara" }
+			local found
+			for _, inn in ipairs(Polestar.Nav.GetTravelData().inns) do
+				if inn.map == 1447 then found = { inn.npc, inn.names[1], inn.area or false, inn.faction or false, inn.f or false, inn.x, inn.y } end
+			end
+			nav.faction, nav.bind = "Alliance", "Talrendis Point"
+			nav.items[6948] = 1
+			nav.place(-8867, 673, 0) -- Stormwind City
+			Polestar.Nav.SetTarget(1447, 28.9, 59.8, "Spitelash Warrior", "e")
+			local legs, ci = Polestar.Nav.GetRoute()
+			local l = legs and legs[ci or 1]
+			emit({ found = found or false, kind = l and l.kind or false, npc = l and l.to and l.to.npc or false })"#
+			.into(),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out["found"], json!([240482, "Talrendis Point", 3137, 1, "l", 12.51, 77.33]), "{out}");
+	assert_eq!(out["kind"], json!("hearth"), "{out}");
+	assert_eq!(out["npc"], json!(240482), "{out}");
+}
+
 // Zephras Isle's airships (Forever TaxiPaths 11398 and 11457): with nothing else off the isle, an Alliance Skyborne at
 // the Valanaar Skydocks bound for the Kirin Tor camp west of Dalaran rides the skycutter, and a Horde one bound for
 // northern Mulgore the airship. Before, the planner knew no way off the isle (and no Hearthstone here).
@@ -529,6 +561,71 @@ fn from_lorthunas_terrace_to_elaadrin_in_valanaar_the_route_takes_the_portal_dow
 	assert_eq!(out["transports"], json!(["portal-valanaar"]), "the Portal to Valanaar ({})", kinds.join(", "));
 	let portals = out["portals"].as_array().unwrap();
 	assert!(portals.contains(&json!("portal-rohashi-spires")), "the shrine's portal up is known too ({portals:?})");
+}
+
+// Dalaran's Skyborne Portal (reported on CurseForge: a High Order Skyborne in Dalaran sent to Stormwind was told to run
+// to Southshore and on). The Skyborne Portal to Stormwind (Forever's world DB gameobject 631299, Alterac Mountains
+// 12.04,56.21) sets a player down in the Wizard's Sanctum's chamber (49.87,86.67 on the live map; 52 recorded uses by 35
+// High Order Skyborne, none by any other race). Only a High Order Skyborne (Alliance, race Skyborne) is sent through it.
+// The world DB's Skyborne Portal to Dalaran in the chamber (654168) is not a way back: no one is recorded using it, and a
+// High Order Skyborne sent there found none (#4933). Alterac Mountains on its Era frame, Stormwind City on its live
+// frame (data/forever/map-frames.json), nothing bound, no flights known.
+fn skyborne_route(faction: &str, race: &str, from: (u32, f64, f64, &str), to: (u32, f64, f64, &str)) -> Vec<String> {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_nav.lua"],
+		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		login: true,
+		script: format!(
+			r#"
+			local nav = stub.nav
+			nav.useGameGround()
+			nav.era[1416] = {{ c = 0, top = 1500, bottom = -366.667, left = 783.333, right = -2016.667, name = "Alterac Mountains" }}
+			nav.maps[1453] = {{ c = 0, top = -7995.83, bottom = -9154.17, left = 1722.92, right = -14.584, name = "Stormwind City" }}
+			nav.faction, nav.race = "{faction}", "{race}"
+			local _, wx, wy = nav.Compat.MapToWorld({fm}, {fx}, {fy}, "{ff}")
+			nav.place(wx, wy, 0)
+			Polestar.Nav.SetTarget({tm}, {tx}, {ty}, "There", "{tf}")
+			local legs, ci = Polestar.Nav.GetRoute()
+			local out = {{ "none" }}
+			for i = ci or 1, legs and #legs or 0 do
+				if legs[i].transport then out[#out + 1] = legs[i].transport.id end
+			end
+			emit(out)"#,
+			fm = from.0,
+			fx = from.1,
+			fy = from.2,
+			ff = from.3,
+			tm = to.0,
+			tx = to.1,
+			ty = to.2,
+			tf = to.3,
+		),
+		..Default::default()
+	})
+	.remove(0);
+	out.as_array().unwrap().iter().filter_map(|v| v.as_str()).skip(1).map(str::to_string).collect()
+}
+
+#[test]
+fn from_dalaran_a_high_order_skyborne_bound_for_stormwind_takes_the_skyborne_portal_nobody_else_is_sent_through_it() {
+	let camp = (1416, 12.3, 55.6, "e");
+	let inn = (1453, 60.39, 75.27, "l");
+	assert_eq!(skyborne_route("Alliance", "Skyborne", camp, inn), ["portal-skyborne-stormwind", "portal-sanctum-tower"], "through the portal, then up out of the chamber");
+	for (faction, race) in [("Alliance", "Human"), ("Horde", "Skyborne"), ("Horde", "Orc")] {
+		let route = skyborne_route(faction, race, camp, inn);
+		assert!(!route.iter().any(|id| id.starts_with("portal-skyborne")), "{faction} {race}: {route:?}");
+	}
+}
+
+#[test]
+fn from_stormwind_a_high_order_skyborne_bound_for_dalaran_is_not_sent_into_the_chamber_for_a_portal_back() {
+	// #4933: "Take the portal to Dalaran" in the Wizard's Sanctum's chamber, where a High Order Skyborne found no portal.
+	let inn = (1453, 60.39, 75.27, "l");
+	let dalaran = (1416, 12.9, 52.01, "e");
+	for (faction, race) in [("Alliance", "Skyborne"), ("Alliance", "Human"), ("Horde", "Skyborne"), ("Horde", "Orc")] {
+		let route = skyborne_route(faction, race, inn, dalaran);
+		assert!(!route.iter().any(|id| id.starts_with("portal-skyborne") || id == "portal-sanctum-chamber"), "{faction} {race}: {route:?}");
+	}
 }
 
 // KEPT IN JS: a flight master in a city uses its named city, not the surrounding region (#347) | flight masters, flights, transports and inns come from the client tables and spawn data | each inn gets the AreaTable area of its bind location in its own zone, never a Forever copy of the town | learned walking paths follow recorded breadcrumbs, mark zone borders and break at flights | works with no recordings at all | the CLI writes byte-identical travel.json, TravelData.lua and FlightPaths.lua on every run | with --lua and no --flight-lua the CLI writes FlightPaths.lua beside it, never into the addon | generated TravelData.lua loads under Lua 5.1 and the addon planner routes with it | every committed inn's area is named, in English, like one of its bind locations | a Forever ship calling at three docks: one transport per dock pair, following the loop | a ship stop in the water 12 yd off a pier gets a board point on the deck; a stop on dry ground gets none | an end on dry ground gets the floor nearest its source's height: the entrance under a roof, not the roof | every boat end of the committed TravelData.lua is boarded on dry ground within 30 yd of its stop

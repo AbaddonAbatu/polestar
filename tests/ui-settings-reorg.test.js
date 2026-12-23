@@ -94,6 +94,8 @@ const HOMES = {
 	'maps.minimapButton': ['guidewindow', 'Show and hide'],
 	'ui.launcher': ['guidewindow', 'Show and hide'],
 	'nav.worldPins': ['map'],
+	'nav.worldPinLayer': ['map'],
+	'nav.worldRoute': ['routelines'],
 	'nav.minimapRoute': ['map'],
 	'nav.routeLines': ['guide'],
 	'nav.journeySteps': ['guide'],
@@ -114,8 +116,8 @@ test('the homes match the review', () => {
 // The places that keep a reference (page > tab > section: key), the places a
 // copy left without one, and words players searched the copies by.
 const REFS = [
-	'qualityoflife > Quests > Faster questing: behavior.autoAccept',
-	'qualityoflife > Quests > Rewards, buttons and tracker: qol.itemButton',
+	'qualityoflife > Tooltips > Quests: qol.questTooltips',
+	'qualityoflife > Tooltips > Items: gear.tooltip',
 	'questing > Quests > Faster questing: qol.instantQuestText',
 	'questing > Quests > Quest log: qol.hideQuestTracker',
 	'questing > Quests > Faster questing: qol.fastLoot',
@@ -129,12 +131,15 @@ const REFS = [
 	'buttons > Action buttons > Text: qol.targetPlate',
 	'buttons > Launcher & minimap > Floating & minimap: maps.minimapButton',
 	'mappins > Pins > Target pin: nav.worldPins',
+	'map > Guide & quests > Guide: nav.worldRoute',
 	'routelines > Route > Route lines: nav.routeLines',
 	'routelines > Route > Route lines: nav.lineStyle',
 	'trackers > Travel > Flight timer: maps.flightTimer',
 	'trackers > Travel > Journey: nav.journeySteps',
 	'trackers > Party panel > Party panel: party.panel',
 	'qualityoflife > Travel > Hearth and travel: nav.nearbyMenu',
+	'qualityoflife > Travel > Flights: qol.flightHighlight',
+	'qualityoflife > Travel > Flights: qol.flightAutoTake',
 	'guide > Automation > Guides: behavior.trainReminder',
 	'alerts > Heads-up card > Card: dungeons.headsUp',
 ];
@@ -155,9 +160,11 @@ const DROPPED = [
 	'about >  > Install: update.card',
 ];
 const SEARCHED = {
+	'openmap flightmap': 'qol.flightHighlight',
 	'who it targets': 'qol.targetPlate',
 	'flash taskbar': 'nav.alertFlash',
 	'hide with guide': 'nav.hideArrowWithGuide',
+	'keep buttons': 'qol.hideButtonsWithGuide',
 	'alert in combat': 'rares.combatAlerts',
 	'transport banner countdown': 'nav.alertBanner',
 };
@@ -280,19 +287,9 @@ function journey() {
 			end
 			local questingTabs = {}
 			for _, t in ipairs(G.Tabs(K.pageByKey("questing"))) do questingTabs[#questingTabs + 1] = t.name end
-			-- Route lines › Essentials › Style: its line style's home is a child of
-			-- Route lines on Guide; with route lines off, the card says so.
-			Polestar.Set("nav.routeLines", false)
-			Polestar.UI.ShowOptions()
-			O.Select("routelines", Polestar.L["Essentials"])
-			local text = string.format(Polestar.L["Turn on %s first."], K.labelOf(O.HomeControl("nav.routeLines")))
-			local styleLine
-			for c, w in pairs(O.view.cache) do
-				if w:IsShown() and c.kind == "button" and c.label == text then styleLine = c.button end
-			end
 			emit({ tree = tree, home = home, sectionOf = sectionOf, sectionToggle = sectionToggle, refToggle = refToggle,
 				parentOf = parentOf, layout = layout, questsTabKeys = questsTabKeys, questingTabs = questingTabs,
-				installHome = installHome, styleLine = styleLine or false, journal = ENCOUNTER_JOURNAL or Polestar.L["Dungeons"] })`,
+				installHome = installHome, journal = ENCOUNTER_JOURNAL or Polestar.L["Dungeons"] })`,
 	}).emitted[0];
 	return journeyCached;
 }
@@ -302,15 +299,14 @@ function sectionsOf(out, page, tab) { return (out.layout[page].find((t) => t.nam
 
 test('pages and sections follow the player journey order', () => {
 	const out = journey();
-	assert.deepEqual(out.tree.guiding, ['guide', 'questing', 'map', 'discovery']);
+	assert.deepEqual(out.tree.guiding, ['guide', 'questing', 'map', 'groundtrail', 'discovery']);
 	assert.deepEqual(out.tree.qol, ['qualityoflife']);
-	assert.equal(out.tree.look[0], 'guidewindow');
-	assert.deepEqual(out.tree.look, ['guidewindow', 'theme', 'arrow', 'mappins', 'routelines', 'buttons', 'alerts', 'trackers']);
-	assert.deepEqual(out.tree.setup, ['language', 'profiles', 'gamepad']);
+	assert.equal(out.tree.look[0], 'theme');
+	assert.deepEqual(out.tree.look, ['theme', 'guidewindow', 'arrow', 'mappins', 'routelines', 'buttons', 'alerts', 'trackers']);
+	assert.deepEqual(out.tree.setup, ['language', 'gamepad', 'sounds', 'profiles']);
 	assert.deepEqual(out.tree.addons, ['integrations', 'guidepacks', 'recorder']);
 	assert.deepEqual(out.tree.about, ['about', 'thanks']);
-	// By name: pr/settings-essentials puts an Essentials tab before them.
-	assert.deepEqual(out.questingTabs.filter((n) => n !== 'Essentials'), ['Quests', 'Rewards & gear', 'Buttons', 'Group']);
+	assert.deepEqual(out.questingTabs, ['Quests', 'Rewards & gear', 'Buttons', 'Group']);
 	assert.ok(out.questsTabKeys <= 22, out.questsTabKeys);
 
 	assert.deepEqual(tabsOf(out, 'guide'), ['While you play', 'Automation', 'Arrow & routes']);
@@ -323,28 +319,33 @@ test('pages and sections follow the player journey order', () => {
 	assert.deepEqual(sectionsOf(out, 'questing', 'Buttons'), ['Action buttons', 'Targeting']);
 	assert.deepEqual(sectionsOf(out, 'questing', 'Group'), ['Group', 'Party chat']);
 
-	// By name: pr/settings-essentials puts an Essentials tab before them.
-	assert.deepEqual(tabsOf(out, 'qualityoflife').filter((n) => n !== 'Essentials'), ['Quests', 'Vendors', 'Travel', 'Leveling', 'Social', 'Game']);
-	assert.deepEqual(sectionsOf(out, 'qualityoflife', 'Quests'), ['Faster questing', 'Rewards, buttons and tracker']);
+	assert.deepEqual(tabsOf(out, 'qualityoflife'), ['Vendors', 'Travel', 'Leveling', 'Tooltips', 'Social', 'Game']);
 	assert.deepEqual(sectionsOf(out, 'qualityoflife', 'Vendors'), ['Merchants', 'Restock', 'Bags']);
 	assert.deepEqual(sectionsOf(out, 'qualityoflife', 'Travel'), ['Flights', 'Death', 'Hearth and travel']);
 	assert.deepEqual(sectionsOf(out, 'qualityoflife', 'Leveling'), ['Experience', 'XP tracker', 'Trainers', 'Instances']);
 	assert.deepEqual(sectionsOf(out, 'qualityoflife', 'Social'), ['Requests', 'Blocking']);
 
-	assert.deepEqual(tabsOf(out, 'guidewindow'), ['Essentials', 'Window', 'Parts']);
+	// Atlas is registered always and shown only while Atlas is the layout.
+	assert.deepEqual(tabsOf(out, 'guidewindow'), ['Layout', 'Atlas', 'Window', 'Parts', 'Compact']);
+	assert.deepEqual(sectionsOf(out, 'guidewindow', 'Atlas'), ['Cards', 'Step & journey']);
+	// The Compact tab: Compact's Then: line, Super compact's rows where the window has that mode, then Both modes'
+	// Party line.
+	const compact = sectionsOf(out, 'guidewindow', 'Compact').join(' | ');
+	assert.ok(['Compact | Both modes', 'Compact | Super compact | Both modes'].includes(compact), `guidewindow Compact: ${compact}`);
 	assert.deepEqual(sectionsOf(out, 'guidewindow', 'Window'), ['Window', 'Behaviour', 'Show and hide', 'Position', 'Background']);
 	assert.deepEqual(sectionsOf(out, 'guidewindow', 'Parts'),
-		['Bars', 'Step text', 'Step spacing', 'Target bar', 'Step tips', 'Up next', 'Still to do', 'Quest log notices', 'Progress & pace']);
+		['Bars', 'Step text', 'Step spacing', 'Target bar', 'Step tips', 'Up next', 'Panels & cards', 'Still to do', 'Quest log notices', 'Progress & pace']);
 
-	assert.deepEqual(tabsOf(out, 'alerts'), ['Essentials', 'Rare alert', 'Heads-up card', 'Transport alert', 'Class quest card']);
-	assert.deepEqual(sectionsOf(out, 'alerts', 'Essentials'), ['Presets', 'All alerts', 'Alerts', 'Sound']);
+	assert.deepEqual(tabsOf(out, 'alerts'), ['All alerts', 'Rare alert', 'Heads-up card', 'Transport alert', 'Class quest card', 'Guide']);
+	assert.deepEqual(sectionsOf(out, 'alerts', 'Guide'), ["While you're here", 'Leveling']);
+	assert.deepEqual(sectionsOf(out, 'alerts', 'All alerts'), ['Presets', 'All alerts']);
 });
 
 test('misplaced settings sit in their new home', () => {
 	const out = journey();
 	const has = (page, tab) => tabsOf(out, page).includes(tab);
-	assert.equal(out.home['toasts.stack'], 'alerts › Essentials › All alerts');
-	for (const k of ['toasts.growth', 'toasts.spacing', 'toasts.max']) assert.equal(out.home[k], 'alerts › Essentials › All alerts', k);
+	assert.equal(out.home['toasts.stack'], 'alerts › All alerts › All alerts');
+	for (const k of ['toasts.growth', 'toasts.spacing', 'toasts.max']) assert.equal(out.home[k], 'alerts › All alerts › All alerts', k);
 	assert.equal(out.home['ui.gameMenuButton'], 'guidewindow › Window › Show and hide');
 	for (const k of ['ui.launcher', 'maps.minimapButton', 'ui.lockHud']) assert.equal(out.home[k], 'guidewindow › Window › Show and hide', k);
 	for (const k of ['ui.locked', 'movers.snap', 'movers.grid', 'movers.gridSize']) assert.equal(out.home[k], 'guidewindow › Window › Position', k);
@@ -352,12 +353,14 @@ test('misplaced settings sit in their new home', () => {
 	assert.equal(out.installHome, 'profiles › Profiles › Install & updates');
 	assert.equal(out.home['qol.fastLoot'], 'qualityoflife › Game › Game options');
 	assert.equal(out.home['qol.ridingReminder'], 'qualityoflife › Leveling › Trainers');
+	assert.equal(out.home['behavior.whileHerePopups'], "alerts › Guide › While you're here");
+	assert.equal(out.home['guideWindow.cardsPlace'], 'guidewindow › Parts › Panels & cards');
 	assert.equal(out.home['qol.hideErrors'], 'qualityoflife › Game › Game options');
 	assert.equal(out.sectionOf['qol.questBagMarks'], 'Quest items');
 	assert.equal(out.sectionOf['qol.questSellWarning'], 'Quest items');
 	assert.equal(out.sectionOf['qol.auctionBuys'], 'Quest items');
 	assert.equal(has('guide', 'Professions'), false);
-	assert.equal(out.home['professions.materials'], 'guide › Automation › Profession guides');
+	assert.equal(out.home['professions.materials'], undefined, 'no default way for profession guides: each get step asks');
 	assert.equal(out.home['professions.altMaterials'], 'guide › Automation › Profession guides');
 });
 
@@ -382,10 +385,6 @@ test('Quest data is a module switch; dependent rows are children', () => {
 		'update.probe': 'party.share',
 	};
 	for (const [k, parent] of Object.entries(PARENTS)) assert.equal(out.parentOf[k], parent, k);
-});
-
-test("a reference whose home is a child row waits on that row's parent: Route lines › Essentials › Style", () => {
-	assert.equal(journey().styleLine, 'Guiding › Guide', 'the line names the parent\'s group and page');
 });
 
 // 10c: the labels (the review's §6) and the small fixes carried with them.
@@ -479,7 +478,6 @@ test('the renamed labels read in plain words', () => {
 		'toasts.headsup.seconds': 'Stays for',
 		'toasts.whilehere.seconds': 'Suggestion stays for',
 		'update.probe': "Check my party's Polestar version",
-		'ui.compact': 'Compact window',
 		'toasts.headsup.compact': 'Compact card',
 		'guideWindow.leftOut': 'Skipped quests line',
 		'ui.opacity': 'Whole window opacity',
@@ -523,16 +521,7 @@ function soundKitLine(settings) {
 			local O = Polestar.UI.Options
 			local K, G = O.Kit, O.Grouped
 			for k, v in pairs(${luaTable(settings)}) do Polestar.Set(k, v) end
-			local ref
-			for _, s in ipairs(K.pageByKey("alerts").tabs) do
-				for _, sec in ipairs(s.sections) do
-					for _, c in ipairs(sec.controls) do
-						if rawget(c, "ref") and c.key == "rares.soundKit" and not rawget(c, "extras") then ref = c end
-					end
-				end
-			end
-			-- The plain reference (Essentials' Sound, without Play a sound as an
-			-- extra) on its own: a section without Alert for rares.
+			local ref = O.Ref("dropdown", "rares.soundKit")
 			local d = G._dependency({ name = "Test", controls = { ref } })
 			emit({ toggle = d and d.toggle.key or false })`,
 	}).emitted[0].toggle;
@@ -543,4 +532,40 @@ test('a dependency line: a parent that is on shows none; a grandparent that is o
 	assert.equal(soundKitLine({ 'rares.enabled': true, 'rares.alerts': false, 'rares.sound': true }), 'rares.alerts');
 	assert.equal(soundKitLine({ 'rares.enabled': true, 'rares.alerts': true, 'rares.sound': false }), 'rares.sound');
 	assert.equal(soundKitLine({ 'rares.enabled': false, 'rares.alerts': true, 'rares.sound': true }), 'rares.enabled');
+});
+
+test('both world route switches work without pins and old shared profiles keep the route hidden (#6772)', () => {
+	const [ok] = runAddon({
+		stubs: ['stub_world.lua', 'stub_ui.lua', 'stub_encoding.lua'],
+		addons: [{ name: 'Polestar', files: ALL }],
+		script: `Polestar.UI.LoadOptions()
+			uistub.install()
+			stub.login()
+			local O, P = Polestar.UI.Options, Polestar.Profiles
+			local old = assert(P.Import(P.Pack('{"format":1,"settings":{"nav.worldPins":false}}')))
+			assert(old.settings["nav.worldRoute"] == false)
+			local route, hide
+			for _, p in ipairs(O.Kit.pages) do
+				if p.key == "map" then
+					for _, t in ipairs(p.tabs) do
+						for _, s in ipairs(t.sections) do
+							for _, c in ipairs(s.controls) do
+								if c.key == "nav.worldRoute" then route = c end
+								if c.key == "nav.hidePinsWithGuide" then hide = c end
+							end
+						end
+					end
+				end
+			end
+			local home = O.HomeOf(route)
+			Polestar.Set("nav.worldPins", false)
+			Polestar.Set("nav.minimapPins", false)
+			assert(not route.disabled() and not home.disabled() and not hide.disabled())
+			Polestar.Set("nav.worldRoute", false)
+			assert(not route.disabled() and not home.disabled() and hide.disabled())
+			Polestar.Set("nav.routeLines", false)
+			assert(route.disabled() and home.disabled())
+			emit(true)`,
+	}).emitted;
+	assert.equal(ok, true);
 });

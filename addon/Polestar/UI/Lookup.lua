@@ -134,24 +134,46 @@ end
 
 -- A quality's colour, lifted toward the text colour until it reads on the
 -- lightest ground at 4.5:1 (Theme.Legible, the floor for subject colours).
-local function qualityColor(q)
-	if type(q) ~= "number" or secret(q) then return nil end
-	local r, g, b
-	local C = C_Item
-	if C and C.GetItemQualityColor then
-		local ok, cr, cg, cb = pcall(C.GetItemQualityColor, q)
-		if ok and type(cr) == "number" and not secret(cr) then r, g, b = cr, cg, cb end
+-- Cached per resolved palette so row paints do no contrast math.
+local qualityColor
+do
+	local byPal = setmetatable({}, { __mode = "k" })
+	function qualityColor(q)
+		if type(q) ~= "number" or secret(q) then return nil end
+		local pal = Theme.Palette()
+		local cached = byPal[pal]
+		if cached then
+			local c = cached[q]
+			if c ~= nil then
+				if c == false then return nil end
+				return c[1], c[2], c[3]
+			end
+		else
+			cached = {}
+			byPal[pal] = cached
+		end
+		local r, g, b
+		local C = C_Item
+		if C and C.GetItemQualityColor then
+			local ok, cr, cg, cb = pcall(C.GetItemQualityColor, q)
+			if ok and type(cr) == "number" and not secret(cr) then r, g, b = cr, cg, cb end
+		end
+		if not r then
+			local t = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+			if type(t) == "table" and type(t.r) == "number" then r, g, b = t.r, t.g, t.b end
+		end
+		if not r then
+			local t = QUALITY_RGB[q]
+			if not t then
+				cached[q] = false
+				return nil
+			end
+			r, g, b = t[1], t[2], t[3]
+		end
+		r, g, b = Theme.Legible(r, g, b)
+		cached[q] = { r, g, b }
+		return r, g, b
 	end
-	if not r then
-		local t = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
-		if type(t) == "table" and type(t.r) == "number" then r, g, b = t.r, t.g, t.b end
-	end
-	if not r then
-		local t = QUALITY_RGB[q]
-		if not t then return nil end
-		r, g, b = t[1], t[2], t[3]
-	end
-	return Theme.Legible(r, g, b)
 end
 LK.QualityColor = qualityColor
 
@@ -264,14 +286,16 @@ local function paintResult(r, res, note, width, on)
 	r.psResult = res
 	r.Selected:SetShown(on and true or false)
 	r.Bar:SetShown(on and true or false)
-	local icon = KIND[res.kind] and KIND[res.kind].item and itemIcon(res.id)
+	-- A guide wears its own art (a profession's icon: UI.GuideArt), else its category's glyph (UI.CategoryIcon).
+	local guide = res.kind == "guide" and ns.Guides and ns.Guides.Get and ns.Guides.Get(res.id) or nil
+	local icon = (KIND[res.kind] and KIND[res.kind].item and itemIcon(res.id)) or (guide and UI.GuideArt(guide))
 	if icon then
 		W.Uncolor(r.Icon)
 		r.Icon:SetTexture(icon)
 		r.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 		r.Icon:SetVertexColor(1, 1, 1, 1)
 	else
-		setGlyph(r.Icon, KIND[res.kind] and KIND[res.kind].icon or "search", on and "accent" or "textDim")
+		setGlyph(r.Icon, guide and UI.CategoryIcon(guide, true) or (KIND[res.kind] and KIND[res.kind].icon) or "search", on and "accent" or "textDim")
 	end
 	r.Title:SetText(localTitle(res.kind, res.id, res.title or tostring(res.id)) .. questMark(res))
 	paintName(r.Title, res.kind, res.quality)
@@ -451,7 +475,7 @@ function UI.LookupRows(parent, y, q, width, x)
 		local r = pool.rows[n]
 		if not r then
 			r = makeRow(parent)
-			r:SetScript("OnClick", pickerClick)
+			r:SetScript("OnClick", ns.Hook("click Lookup r", pickerClick))
 			pool.rows[n] = r
 		end
 		r.psQuery = q

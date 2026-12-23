@@ -95,7 +95,7 @@ function mapsLua(data) {
 }
 
 // SIM_WORK: per quest of the packs' guides, the objectives a hand-in cannot
-// take on its own (kill, talk, object, event lines of the quest data), as
+// take on its own (required kill, talk, object and event lines), as
 // { i = line, t = kind, id, map, x, y }. A quest's item lines stay out: an
 // item may come before the accept, from a reward or a vendor, which the stub
 // bags do not follow. The simulated player finishes these lines only through
@@ -110,7 +110,7 @@ function workLua(list, data) {
 		const quest = data.quests[q];
 		const lines = ((quest && quest.objectives) || [])
 			.map((o, i) => ({ o, i: i + 1 }))
-			.filter(({ o }) => o.type === 'kill' || o.type === 'talk' || o.type === 'object' || o.type === 'event')
+			.filter(({ o }) => o.optional !== true && ['kill', 'talk', 'object', 'event'].includes(o.type))
 			.map(({ o, i }) => `{ i = ${i}, t = ${JSON.stringify(o.type)}, id = ${o.id == null ? 'nil' : o.id}, n = ${o.count || 1}, map = ${o.map == null ? 'nil' : o.map}, x = ${o.x == null ? 'nil' : o.x}, y = ${o.y == null ? 'nil' : o.y} }`);
 		if (lines.length) rows.push(`[${q}] = { ${lines.join(', ')} }`);
 	}
@@ -597,9 +597,15 @@ function playData(dir, diag) {
 // simulator takes the guide's optional `train` of each like any goal and then
 // plays the steps behind `when skill` they open (on its own it takes no
 // optional goal, so it never learns a profession).
+// `skills` ({ name, rank }): the player starts with these professions at that
+// rank, whether the guide teaches them or not — a character resuming a
+// profession, so the steps behind `when skill` play from the first step on.
+// The cap is the first band the rank fits (a miner at 50 is still capped at
+// 75 until the next training), and having the profession means it was chosen:
+// the guide's optional `train` of it is taken, as with `learn`.
 // `levelOffset` (a whole number): the player is that many levels ahead of the
 // guide's level (tools/lib/playtest-level.js).
-async function playtest({ dir, manifest, official = false, filter = null, classes = null, groups = 'skip', dungeons = null, dataDir = DATA, data = null, contextDir = OFFICIAL_DIR, contextDataDir = DATA, onResult = null, workers = null, honest = false, kb = undefined, learn = null, levelOffset = 0, openStartGates = false }) {
+async function playtest({ dir, manifest, official = false, filter = null, classes = null, groups = 'skip', dungeons = null, dataDir = DATA, data = null, contextDir = OFFICIAL_DIR, contextDataDir = DATA, onResult = null, workers = null, honest = false, kb = undefined, learn = null, skills = null, levelOffset = 0, openStartGates = false }) {
 	// Validate before loading data. The pool starts processes only when a play is queued.
 	const pool = honest ? null : new LuaPool({ size: workers ?? (process.env.POLESTAR_PLAY_WORKERS === undefined ? undefined : Number(process.env.POLESTAR_PLAY_WORKERS)) });
 	const dataDiag = new Diagnostics();
@@ -611,6 +617,17 @@ async function playtest({ dir, manifest, official = false, filter = null, classe
 		const prof = data.professionNamed(name);
 		if (!prof) dataDiag.error('--learn', 0, `profession "${name}" is not in the reference data (professions.json)`);
 		else skillLines.push(prof.id);
+	}
+	const started = [];
+	for (const s of skills || []) {
+		const prof = data.professionNamed(s.name);
+		if (!prof) {
+			dataDiag.error('--skill', 0, `profession "${s.name}" is not in the reference data (professions.json)`);
+		} else {
+			const cap = (prof.ranks || []).map((r) => r.max).find((m) => m >= s.rank) || 300;
+			started.push(`w.learnSkill(${prof.id}, ${luaValue(prof.name)}, ${s.rank}, ${cap})`);
+			if (!skillLines.includes(prof.id)) skillLines.push(prof.id);
+		}
 	}
 	if (dataDiag.hasErrors()) return { results: [], diag: dataDiag, played: 0 };
 	const learnt = skillLines.length ? [`PLAYTEST_LEARN = ${luaValue(Object.fromEntries(skillLines.map((id) => [id, true])))}`] : [];
@@ -671,19 +688,22 @@ async function playtest({ dir, manifest, official = false, filter = null, classe
 			let personas = personasFor(g, arriving.get(g.id));
 			personas = [...personas, ...classPersonas(data, g, personas)];
 			for (const { race, faction } of personas) {
-				for (const cls of classesFor(data, g, race, faction, classes)) {
+				for (const [cls, way] of classesFor(data, g, race, faction, classes).flatMap((c) => waysOf(g).map((x) => [c, x]))) {
 					const pre = chainDone(chained, g, { race, faction, cls }, groups, chosen);
 					const before = levelOffsetLua(levelOffset) + [
 						pre.done.length ? `w.complete(${luaValue(pre.done)})` : '',
 						...pre.carried.map((q) => `w.onQuest(${q}, {})`),
 						...pre.open.map((q) => `w.onQuest(${q}, ${luaValue(objectivesIn(g, q))})`),
 						...learnt,
+						...started,
+						// Each way of the guide's choice is played on its own (the simulated player picks PLAYTEST_WAY).
+						...(way ? [`PLAYTEST_WAY = ${luaValue(way)}`] : []),
 					].join('\n');
 					const k = results.length;
 					results.push(null);
 					pending.push(playGuideIn(pool, sim, g, { race, faction, cls, handOver, before, groups, dungeonMaps, openStartGates }).then(([out, hand]) => {
 						const { stuck, problems } = outcome(out, handOver, hand, { race, faction, cls });
-						results[k] = { guide: g.id, race, faction, cls, ok: !stuck && !problems.length, stuck, problems, landed: hand ? hand.guide || null : null };
+						results[k] = { guide: g.id, race, faction, cls, ...(way ? { way } : {}), ok: !stuck && !problems.length, stuck, problems, landed: hand ? hand.guide || null : null };
 						if (out.startGates) results[k].startGates = out.startGates;
 						flush();
 					}));
@@ -884,8 +904,15 @@ const raceName = (r) => RACE_NAMES[r] || r;
 
 // "ok  mini/a (Human Warrior)"; "stuck mini/a (Orc Warrior) at step 2
 // "Kobolds": goal 1 (kill) stays active".
+// The ways of guide g's choice (its `way` goals: docs/GUIDE_FORMAT.md, "Ways"), each played on its own; [null] for a
+// guide without one.
+function waysOf(g) {
+	const keys = g.steps.flatMap((s) => s.goals.filter((x) => x.t === 'way').map((x) => x.way));
+	return keys.length ? keys : [null];
+}
+
 function resultLines(r) {
-	const who = `${raceName(r.race)} ${titleCase(r.cls)}`;
+	const who = `${raceName(r.race)} ${titleCase(r.cls)}${r.way ? `, way ${r.way}` : ''}`;
 	const lines = (r.startGates || []).map((gate) => `${r.guide} (${who}): start gate opened: ${gate}`);
 	if (r.ok) return [...lines, `ok  ${r.guide} (${who})`];
 	if (r.stuck && r.stuck.handOver) lines.push(`stuck ${r.guide} (${who}) at hand-over to ${r.stuck.handOver}: ${r.stuck.reason}`);
@@ -953,7 +980,7 @@ for _, s in ipairs(G.steps) do
 		end
 	end
 end
--- A quest's lines: those the guide's goals point at, and its kill, talk,
+-- A quest's lines: those the guide's goals point at, and its required kill, talk,
 -- object and event lines from the data (SIM_WORK), which only their goals
 -- finish: the game takes no hand-in with one open (act's turnin).
 local WORK_KIND = { kill = "monster", talk = "monster", object = "object", event = "event" }
@@ -1013,25 +1040,89 @@ local function ensureSkill(r, line)
 end
 -- A goal with candidates must have picked one the character may use: the
 -- player's faction (or both) and, when listed, race and class. NPC candidates
--- are matched by npc; farm spots (no npc) by the chosen position.
+-- are matched by npc; farm spots (no npc) by the chosen position; a farming
+-- loop by any point of its closed track (the arrow leads along it). A loop goal
+-- with no loop safe at the character's level yet has no place (its farm view
+-- says from which level one is): no pick to check. A gathering area goal's pick
+-- is the area the arrow leads into (Engine.AreaChoices: its current row; the
+-- waypoint is the way in, at its edge or a landing inside it, not the area's
+-- middle); with none safe yet (safeFrom) there is no pick to check.
 local wrongPick = {}
+local function onTrack(c, x, y)
+	local s = Polestar.Guides.CandidateSpots(c) or {}
+	for k = 1, #s do
+		local a, b = s[k], s[k % #s + 1]
+		local dx, dy = b.x - a.x, b.y - a.y
+		local l2 = dx * dx + dy * dy
+		local t = l2 > 0 and ((x - a.x) * dx + (y - a.y) * dy) / l2 or 0
+		if t >= -0.001 and t <= 1.001 and (x - a.x - t * dx) ^ 2 + (y - a.y - t * dy) ^ 2 < 0.01 then return true end
+	end
+	return false
+end
 local function checkPick(i, g, r)
 	if not r.candidates then return end
 	local tag = w.faction == "Horde" and "H" or "A"
 	local function bad(why) wrongPick[#wrongPick + 1] = ("step %d goal %d (%s): %s"):format(i, g.index, r.t, why) end
-	if not (g.npc or g.map) then return bad("no usable candidate for " .. w.faction) end
+	local E = Polestar.Engine
+	if E.IsAreaGoal and E.IsAreaGoal(r) then
+		local v = E.AreaChoices(i, g.index)
+		if not (v and v.list and v.list[1]) then
+			if v and v.safeFrom then return end
+			return bad("no usable area for " .. w.faction)
+		end
+		-- The waypoint lies in the area or at its edge (within AREA_NEAR map percent of its outline), or at one of a
+		-- water's fishing stands (its stands: the arrow leads there, on the shore the outline may leave out).
+		local function atArea(c)
+			if g.map ~= c.map or type(c.poly) ~= "string" then return false end
+			for x, y in tostring(c.stands or ""):gmatch("(-?[%d%.]+),(-?[%d%.]+)") do
+				if math.abs(g.x - tonumber(x)) < 0.02 and math.abs(g.y - tonumber(y)) < 0.02 then return true end
+			end
+			local pts = {}
+			for x, y in c.poly:gmatch("(-?[%d%.]+),(-?[%d%.]+)") do pts[#pts + 1] = { x = tonumber(x), y = tonumber(y) } end
+			local inside, near = false, false
+			for k = 1, #pts do
+				local a, b = pts[k], pts[k % #pts + 1]
+				if (a.y > g.y) ~= (b.y > g.y) and g.x < (b.x - a.x) * (g.y - a.y) / (b.y - a.y) + a.x then inside = not inside end
+				local dx, dy = b.x - a.x, b.y - a.y
+				local l2 = dx * dx + dy * dy
+				local t = l2 > 0 and math.max(0, math.min(1, ((g.x - a.x) * dx + (g.y - a.y) * dy) / l2)) or 0
+				if (g.x - a.x - t * dx) ^ 2 + (g.y - a.y - t * dy) ^ 2 < 1 then near = true end
+			end
+			return inside or near
+		end
+		for _, e in ipairs(v.list) do
+			if e.current then
+				local c = r.candidates[e.i]
+				if not (c and (c.faction or "AH"):find(tag, 1, true)) then
+					return bad(("leads into %s (%s) for %s"):format(tostring(c and c.area), tostring(c and c.faction), w.faction))
+				end
+				if g.map and not atArea(c) then
+					return bad(("the arrow is at %s %s,%s, not at its area %s (%s)"):format(tostring(g.map), tostring(g.x), tostring(g.y), tostring(c.area), tostring(c.map)))
+				end
+				return
+			end
+		end
+		return bad("no area the arrow leads into")
+	end
+	if not (g.npc or g.map) then
+		if type(g.farm) == "table" and g.farm.safeFrom then return end
+		return bad("no usable candidate for " .. w.faction)
+	end
 	local function picked(c)
 		if c.npc then return c.npc == g.npc end
-		return c.map == g.map and c.x == g.x and c.y == g.y
+		if c.map ~= g.map then return false end
+		if c.lap then return onTrack(c, g.x, g.y) end
+		return c.x == g.x and c.y == g.y
 	end
+	-- Two loops (one per faction) may share a stop: the pick is right when a usable one holds it.
+	local wrong
 	for _, c in ipairs(r.candidates) do
 		if picked(c) then
-			if not (c.faction or "AH"):find(tag, 1, true) then
-				bad(("picked %s (%s) for %s"):format(tostring(c.npcName), tostring(c.faction), w.faction))
-			end
-			return
+			if (c.faction or "AH"):find(tag, 1, true) then return end
+			wrong = wrong or c
 		end
 	end
+	if wrong then return bad(("picked %s (%s) for %s"):format(tostring(wrong.npcName), tostring(wrong.faction), w.faction)) end
 	bad(("picked %s, which is not a candidate"):format(g.npc and ("npc " .. g.npc) or (tostring(g.map) .. " " .. tostring(g.x) .. "," .. tostring(g.y))))
 end
 -- PERSONA restock: a step that leads to a source of an item its own hand-in
@@ -1162,6 +1253,17 @@ local function act(i, g, r)
 	elseif t == "learn" then
 		w.learnSpell(r.spell)
 		w.learnRecipe(r.spell)
+	elseif t == "spec" then
+		-- A specialisation: picked in the window (Engine.ToggleGoal), as a player clicks its row.
+		E.ToggleGoal(i, g.index)
+	elseif t == "way" then
+		-- A way of the guide's choice: picked in the window (Engine.ToggleGoal), as a player clicks its row; with
+		-- PLAYTEST_WAY, the way of that key (the playtest plays each way of a guide).
+		local gi = g.index
+		for k, x in ipairs(PLAYTEST_WAY and G.steps[i].goals or {}) do
+			if x.t == "way" and x.way == PLAYTEST_WAY then gi = k end
+		end
+		E.ToggleGoal(i, gi)
 	elseif t == "craft" then
 		if r.untilSkill then
 			local line = r.skillLine or r.skill
@@ -1178,7 +1280,26 @@ local function act(i, g, r)
 		-- The aura on the player, or gone for a goal with off.
 		w.setAura(r.spell, not r.off)
 	elseif t == "explore" then
-		local id = 900000 + i * 100 + g.index
+		-- The area the goal names in its source text: the engine counts only that area,
+		-- or an area named like that zone, explored there (Engine exploredAt, #6781), and
+		-- no longer the arrival (#6824). {area:N} is that AreaTable ID; {zone:N} is an area
+		-- the client names like map N; a goal naming neither takes any area.
+		local src = Polestar.GuideTexts and Polestar.GuideTexts.ExploreSource and Polestar.GuideTexts.ExploreSource(r)
+		src = type(src) == "string" and src or ""
+		local id = tonumber(src:match("{area:(%d+)}"))
+		if not id then
+			id = 900000 + i * 100 + g.index
+			local zone = tonumber(src:match("{zone:(%d+)}"))
+			local name = zone and Polestar.Compat.GetMapName(zone)
+			if name then
+				if not PLAYTEST_AREA_NAMES then
+					PLAYTEST_AREA_NAMES = {}
+					local base = C_Map.GetAreaInfo
+					C_Map.GetAreaInfo = function(areaID) return PLAYTEST_AREA_NAMES[areaID] or base(areaID) end
+				end
+				PLAYTEST_AREA_NAMES[id] = name
+			end
+		end
 		w.addArea(r.map, r.x - 1, r.y - 1, r.x + 1, r.y + 1, id)
 		w.moveTo(r.map, r.x, r.y, r.z)
 		w.explore(id)
@@ -1311,8 +1432,18 @@ while guard < 4000 do
 end
 local missing = {}
 for si, s in ipairs(G.steps) do
+	local insideDungeon = false
 	for gi, g in ipairs(s.goals) do
-		if (g.t == "accept" and not g.item or g.t == "turnin") and not (g.map and g.x and g.y) then
+		local located = g.map and g.x and g.y
+		if g.t == "enter" then
+			-- A dungeon choice can also gate outdoor steps. Match the entrance on this step.
+			insideDungeon = false
+			if located and g.location then
+				for _, w in ipairs(s.when or {}) do
+					if w.k == "dungeon" and not w.neg and w.name == g.location then insideDungeon = true; break end
+				end
+			end
+		elseif (g.t == "accept" and not g.item or g.t == "turnin") and not located and not insideDungeon then
 			missing[#missing + 1] = ("step %d goal %d: %s %s"):format(si, gi, g.t, tostring(g.title or g.quest))
 		end
 	end

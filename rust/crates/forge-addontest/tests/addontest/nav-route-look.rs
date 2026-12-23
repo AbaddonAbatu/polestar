@@ -270,7 +270,7 @@ fn the_gear_opens_one_route_tab_where_only_the_drawn_style_s_section_shows_and_t
 	assert_eq!(out["window"], true, "the Line style window is gone");
 	assert_eq!(out["show"], true);
 	assert_eq!(out["page"], true, "the gear opens the Route lines page");
-	assert_eq!(out["tabs"], json!(["Essentials", "Route"]), "Essentials first, then the one Route tab");
+	assert_eq!(out["tabs"], json!(["Route"]), "the one Route tab");
 	let has = |list: &str, key: &str| out[list].as_array().is_some_and(|a| a.contains(&json!(key)));
 	for key in [
 		"nav.routeLines",
@@ -417,6 +417,7 @@ fn the_preview_paints_the_route_with_the_maps_painters_and_runs_no_onupdate_whil
 		r.red = { rr, rg, rb }
 		Polestar.Set("nav.lineWidth", 8)
 		r.width = f.world.lines[1]:GetThickness()
+		r.scale = f.world:GetEffectiveScale()
 		Polestar.Set("nav.lineStyle", "sparkle")
 		stub.advance(0.2)
 		r.sparkling = f:GetScript("OnUpdate") ~= nil
@@ -444,8 +445,8 @@ fn the_preview_paints_the_route_with_the_maps_painters_and_runs_no_onupdate_whil
 	assert_eq!(out["hotspots"], json!(["nav.boatColor", "nav.flightColor", "nav.minimapLineSize", "nav.walkColor"]), "click targets on the preview, the minimap's the drawn style's size");
 	assert_eq!(out["jumped"], true, "a click on the flight jumps to its row");
 	assert_eq!(out["red"], json!([1, 0, 0]), "a setting repaints it");
-	// 8 pixels on screen: the preview draws at true size in a window drawn at 0.92 (W.SETTINGS_SCALE_BASE), 8 / 0.92.
-	assert!((f(&out["width"]) - 8.0 / 0.92).abs() < 1e-6, "{}", out["width"]);
+	// 8 pixels on screen: the preview draws at true size regardless of window and side-panel scale.
+	assert!((f(&out["width"]) * f(&out["scale"]) - 8.0).abs() < 1e-6, "width={} scale={}", out["width"], out["scale"]);
 	assert_eq!(out["sparkling"], true, "sparkles animate while shown");
 	assert!(f(&out["sparkles"]) > 0.0 && f(&out["mmSparkles"]) > 0.0, "sparkles on both: {out}");
 	assert_eq!(out["linesWhileSparkling"], 0);
@@ -454,4 +455,25 @@ fn the_preview_paints_the_route_with_the_maps_painters_and_runs_no_onupdate_whil
 	assert_eq!(out["again"], true);
 	assert_eq!(out["hidden"], true, "no OnUpdate once hidden");
 	assert_eq!(out["dirtyWhileHidden"], true, "repainted on show, not while hidden");
+}
+
+#[test]
+fn world_route_lines_stay_visible_when_world_pins_are_off_6772() {
+	let out = painted(
+		r#"
+		local r = { both = worldPin() ~= nil }
+		Polestar.Set("nav.worldPins", false); stub.advance(0.5)
+		r.pinsOff = worldPin() ~= nil
+		r.strokes = R.GetStrokes("world").n > 0
+		Polestar.Set("nav.worldRoute", false); stub.advance(0.5)
+		r.routeOff = worldPin() ~= nil
+		Polestar.Set("nav.worldPins", true); Polestar.Set("nav.worldRoute", true); stub.advance(0.5)
+		r.restored = worldPin() ~= nil
+		emit(r)"#,
+	);
+	assert_eq!(out["both"], true);
+	assert_eq!(out["pinsOff"], true, "hiding world guide pins leaves world route lines visible");
+	assert_eq!(out["strokes"], true);
+	assert_eq!(out["routeOff"], false, "worldRoute switch still hides world route lines");
+	assert_eq!(out["restored"], true);
 }

@@ -28,6 +28,17 @@ test('every guide parses without errors and has its own id', () => {
 	assert.deepEqual(diag.errors.map(format), []);
 });
 
+test('Centaur reputation: A Cleansing Cry tracks Mulara first and the Tears of Theradras second', () => {
+	const file = 'forever/reputation/centaur-clans.guide';
+	const diag = new Diagnostics();
+	const guide = parseGuide(fs.readFileSync(path.join(OFFICIAL_DIR, file), 'utf8'), file, diag);
+	const goals = guide.steps.flatMap((step) => step.goals);
+	const talk = goals.find((goal) => goal.verb === 'talk' && goal.npc === 253713);
+	const tears = goals.find((goal) => goal.verb === 'collect' && goal.item === 255878);
+	assert.deepEqual([talk?.quest, talk?.oi], [93044, 1]);
+	assert.deepEqual([tears?.quest, tears?.oi], [93044, 2]);
+});
+
 test('the compiled Polestar_Guides lists the same guides as guides/', (t) => {
 	const lua = fs.readFileSync(path.join(ROOT, 'addon', 'Polestar_Guides', 'Guides.lua'), 'utf8');
 	const compiled = [...lua.matchAll(/^-- Source: (.+)$/gm)].map((m) => m[1]).sort();

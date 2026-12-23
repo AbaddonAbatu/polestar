@@ -176,13 +176,14 @@ test('suggestions say why they are listed: the level they fit, or the open tab t
 		open()
 		local l = labels()
 		emit({ rows = shownRows(), labels = l })`);
-	// The top suggestion is the Play next card (its reason is the card's); the rest stay rows.
+	// Westfall (12-17) is active and still fits level 15, so no Play next card pulls Exploration out of the list.
 	const sugg = out.rows.filter((r) => !r.index);
 	assert.deepEqual(sugg.map((r) => [r.title, r.note]), [
+		['Exploration: Eastern Kingdoms 1-30', 'Fits level 15'],
 		['Westfall', 'Tab 1'],
 		['Darkshore', 'After Westfall'],
 	]);
-	assert.equal(out.labels.at(-1).text, 'Also for level 15');
+	assert.equal(out.labels.at(-1).text, 'Suggested for you');
 });
 
 // 900: no room for a note beside the chip, so it is left out; 1000: room for a cut one.
@@ -275,8 +276,8 @@ test('a new character: Start here with Load guide, the other guides for the leve
 		['Exploration: Eastern Kingdoms 1-30', 'Fits level 4'],
 		['Legacy Challenges', 'Fits level 4'],
 	]);
-	assert.deepEqual(out.acts.map((a) => [a.text, a.count]), [['Leveling', '6'], ['Professions', '3'], ['Import', false]],
-		'the categories with guides for this character (the scenes have no Class guide), then Import');
+	assert.deepEqual(out.acts.map((a) => [a.text, a.count]), [['Leveling', '6'], ['Professions', '3'], ['Import a guide', false]],
+		'the categories with guides for this character (the scenes have no Class guide), then Import a guide (Settings)');
 	assert.ok(out.acts.every((a) => a.x >= 32), 'on the text column');
 	const find = out.labels.find((l) => l.text === 'Find more');
 	assert.equal(out.acts[0].y, find.y + 16 + 8);

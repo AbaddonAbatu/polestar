@@ -17,7 +17,8 @@ return {
 	-- {faction:76} Orgrimmar
 	["{faction:76}: how it works"] = "{faction:76}: 작동 방식",
 	-- {faction:76} Orgrimmar · {npc:14726} Rashona Straglash · {quest:7832} Additional Runecloth · {item:14047} Runecloth · {zone:1456} Thunder Bluff · {zone:1458} Undercity · {zone:1411} Durotar · {npc:4949} Thrall · {quest:5726} Hidden Enemies
-	["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. While you level, do {faction:76}'s quests within 5 levels of them: {zone:1411} at 5 to 12, the Crossroads at 12 to 20, {npc:4949}'s {quest:5726} at 12 to 16. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "{faction:76} 평판은 퀘스트와 옷감에서 옵니다. 천 군수 장교 {npc:14726}은(는) 천과 가죽 방어구 상점 옆 드래그에 서 있습니다. 그녀는 60장씩 네 번의 일회성 기부(각 150)를 받은 다음, 횟수 제한 없이 {quest:7832}, 즉 {item:14047} 20개로 50을 받습니다. {faction:76}에서 얻은 포인트마다 4분의 1을 {zone:1456}, {zone:1458}, 어둠창 트롤에게도 줍니다. 레벨을 올리는 동안은 자신의 레벨과 5 이하 차이 나는 {faction:76} 퀘스트를 하십시오: {zone:1411}은(는) 5~12, 크로스로드는 12~20, {npc:4949}의 {quest:5726}은(는) 12~16입니다. 유산 특성 외교관은 최대 10%를 더합니다. 보상: 우대에서는 오그리마 상인들이 10% 저렴하게 팝니다(클래식 규칙). 늑대 상인도 포함입니다. 확고한 동맹이면 다른 종족도 늑대를 삽니다: 40레벨 늑대 20골드, 60레벨 신속 늑대 200골드. 단 승마 훈련을 받았어야 합니다. {faction:76}에게는 탭아드나 다른 보상이 없습니다.",
+	-- was: ["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. While you level, do {faction:76}'s quests within 5 levels of them: {zone:1411} at 5 to 12, the Crossroads at 12 to 20, {npc:4949}'s {quest:5726} at 12 to 16. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "{faction:76} 평판은 퀘스트와 옷감에서 옵니다. 천 군수 장교 {npc:14726}은(는) 천과 가죽 방어구 상점 옆 드래그에 서 있습니다. 그녀는 60장씩 네 번의 일회성 기부(각 150)를 받은 다음, 횟수 제한 없이 {quest:7832}, 즉 {item:14047} 20개로 50을 받습니다. {faction:76}에서 얻은 포인트마다 4분의 1을 {zone:1456}, {zone:1458}, 어둠창 트롤에게도 줍니다. 레벨을 올리는 동안은 자신의 레벨과 5 이하 차이 나는 {faction:76} 퀘스트를 하십시오: {zone:1411}은(는) 5~12, 크로스로드는 12~20, {npc:4949}의 {quest:5726}은(는) 12~16입니다. 유산 특성 외교관은 최대 10%를 더합니다. 보상: 우대에서는 오그리마 상인들이 10% 저렴하게 팝니다(클래식 규칙). 늑대 상인도 포함입니다. 확고한 동맹이면 다른 종족도 늑대를 삽니다: 40레벨 늑대 20골드, 60레벨 신속 늑대 200골드. 단 승마 훈련을 받았어야 합니다. {faction:76}에게는 탭아드나 다른 보상이 없습니다."
+	["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. Forever pays low-level quests in full at any level, so {zone:1411}, the Crossroads and {npc:4949}'s {quest:5726} pay full reputation whenever you do them. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "",
 	["her donations are handed in from her window and never enter the log"] = "그녀에게 하는 기부는 대화창에서 바로 제출하며 퀘스트 목록에 들어가지 않습니다",
 
 	-- Step 2: Valley of Trials (optional hub)
@@ -32,8 +33,7 @@ return {
 
 	-- Step 3: Boars, weapons and peons
 	["Boars, weapons and peons"] = "멧돼지, 무기, 일꾼",
-	-- {npc:10556} Lazy Peon · {item:16114} Foreman's Blackjack
-	["The training weapons lie on the ground in the Den and among the boars to the north. For the peons: target a sleeping {npc:10556} and use the {item:16114} on it."] = "훈련용 무기는 굴 안과 북쪽 멧돼지 사이의 땅에 놓여 있습니다. 일꾼에게는: 자고 있는 {npc:10556}을(를) 대상으로 삼고 {item:16114}을(를) 그것에 사용하십시오.",
+	["The training weapons lie on the ground in the Den and among the boars to the north."] = "",
 	-- {npc:10556} Lazy Peon · {item:16114} Foreman's Blackjack
 	["{npc:10556}: hit it with the {item:16114}"] = "{npc:10556}: {item:16114}(으)로 때리십시오",
 	-- {npc:10556} Lazy Peon
@@ -107,15 +107,16 @@ return {
 	-- {faction:76} Orgrimmar · {npc:4949} Thrall · {npc:3216} Neeru Fireblade
 	["{faction:76}: {npc:4949} and {npc:3216}"] = "{faction:76}: {npc:4949}과(와) {npc:3216}",
 	-- {npc:3216} Neeru Fireblade · {object:172960} Cleft of Shadow
-	["{npc:3216} is in the {object:172960}. Tell him he may speak openly and click through his story."] = "{npc:3216}은(는) {object:172960} 안에 있습니다. 그가 공개적으로 말할 수 있다고 전하고 이야기를 클릭해 넘기십시오.",
+	["{npc:3216} is in the {object:172960}, and his whole story counts once he is told he may speak openly."] = "",
 	-- {npc:3216} Neeru Fireblade
 	["{npc:3216}: hear him out"] = "{npc:3216}: 이야기 듣기",
 
 	-- Step 16: Ragefire Chasm
 	-- {area:2437} Ragefire Chasm · {object:172960} Cleft of Shadow · {npc:11518} Jergosh the Invoker · {npc:11519} Bazzalan
 	["{area:2437} opens off the {object:172960}. {npc:11518} and {npc:11519} wait at the far end."] = "{area:2437}은(는) {object:172960}에서 갈라져 나옵니다. {npc:11518}과(와) {npc:11519}은(는) 안쪽 끝에서 기다립니다.",
-	-- {npc:11518} Jergosh the Invoker · {npc:11519} Bazzalan
-	["{npc:11518} and {npc:11519}"] = "{npc:11518}와(과) {npc:11519}",
+	-- {area:2437} Ragefire Chasm · {npc:11518} Jergosh the Invoker · {npc:11519} Bazzalan
+	-- was: ["{npc:11518} and {npc:11519}"] = "{npc:11518}와(과) {npc:11519}"
+	["{area:2437}: {npc:11518} and {npc:11519}"] = "",
 
 	-- Step 17: Orgrimmar: Hidden Enemies done
 	-- {faction:76} Orgrimmar · {quest:5728} Hidden Enemies
@@ -206,7 +207,8 @@ return {
 	-- Step 34: Around the Crossroads
 	["Around the Crossroads"] = "크로스로드 주변",
 	-- {npc:267307} Chol'aruk · {area:1699} Thorn Hill · {npc:10668} Beaten Corpse · {area:378} Camp Taurajo
-	["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south: right-click it. Raptors and plainstriders are everywhere."] = "레이저메인 야영지와 보급 상자는 마을 북동쪽에 있습니다. 정예 멧돼지 {npc:267307}은(는) 그곳 {area:1699} 동굴 안쪽 깊은 곳에 앉아 있습니다. 칼날바람일족 하피는 훨씬 북서쪽에 둥지를 튑니다. {npc:10668}은(는) {area:378} 북동쪽, 남쪽에 있습니다: 클릭하십시오. 랩터와 들평원조류는 사방에 있습니다.",
+	-- was: ["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south: right-click it. Raptors and plainstriders are everywhere."] = "레이저메인 야영지와 보급 상자는 마을 북동쪽에 있습니다. 정예 멧돼지 {npc:267307}은(는) 그곳 {area:1699} 동굴 안쪽 깊은 곳에 앉아 있습니다. 칼날바람일족 하피는 훨씬 북서쪽에 둥지를 튑니다. {npc:10668}은(는) {area:378} 북동쪽, 남쪽에 있습니다: 클릭하십시오. 랩터와 들평원조류는 사방에 있습니다."
+	["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south. Raptors and plainstriders are everywhere."] = "",
 	-- {npc:10668} Beaten Corpse
 	["{npc:10668}: right-click it"] = "{npc:10668}: 클릭하십시오",
 
@@ -228,9 +230,9 @@ return {
 	-- Step 38: Prowlers, Serena Bloodfeather and Echeyakee
 	-- {npc:3452} Serena Bloodfeather · {quest:881} Echeyakee
 	["Prowlers, {npc:3452} and {quest:881}"] = "밀렵꾼, {npc:3452}, 그리고 {quest:881}",
-	-- {quest:876} Serena Bloodfeather · {npc:3338} Sergra Darkthorn · {item:10327} Horn of Echeyakee · {object:147524} Echeyakee's Lair (no name in this language: may be words)
+	-- {quest:876} Serena Bloodfeather · {quest:881} Echeyakee · {object:147524} Echeyakee's Lair (no name in this language: may be words)
 	-- plural, as words: Savannah Prowlers = {npc:3425} Savannah Prowler
-	["Savannah Prowlers lie west and north of the Crossroads. {quest:876} leads the Witchwing harpies in the far north-west. Then {npc:3338} gives you the {item:10327}: blow it beside the kodo bones at {object:147524}, north of the town, and kill the white lion."] = "굶주린 사바나 사자는 크로스로드 서쪽과 북쪽에 있습니다. {quest:876}은(는) 훨씬 북서쪽의 칼날바람일족 하피로 안내합니다. 다음 {npc:3338}이(가) {item:10327}을(를) 줍니다: 마을 북쪽 {object:147524}의 코도 뼈 옆에서 불어 넣고 흰 사자를 처치하십시오.",
+	["Savannah Prowlers roam west and north of the Crossroads, and {quest:876} leads the Witchwing harpies in the far north-west. {quest:881}, a white lion, appears at the kodo bones of {object:147524}, north of the town."] = "",
 
 	-- Step 39: Chen's Empty Keg (optional hub)
 	-- {quest:819} Chen's Empty Keg
@@ -334,8 +336,8 @@ return {
 	-- Step 55: Magus Rimtori's camp
 	-- {npc:8578} Magus Rimtori
 	["{npc:8578}'s camp"] = "{npc:8578}의 야영지",
-	-- {object:151286} Kaldorei Tome of Summoning · {npc:8578} Magus Rimtori
-	["Kill the Reclaimers and Surveyors, then walk up to the book inside the ring of stone pillars. Read the {object:151286} there to start the next quest: break the crystals around the circle, kill the guard that comes, then {npc:8578}."] = "되찾이와 측량사를 처치한 다음 돌기둥 원 안의 책으로 다가가십시오. 거기서 {object:151286}을(를) 읽어 다음 퀘스트를 시작하십시오: 원 주위의 수정을 부수고, 나타나는 경비를 처치한 다음 {npc:8578}에게 가십시오.",
+	-- {object:151286} Kaldorei Tome of Summoning · {quest:3505} Betrayed · {npc:8578} Magus Rimtori
+	["The {object:151286} is the book inside the ring of stone pillars. For {quest:3505}, breaking the crystals around the circle brings a guard, then {npc:8578}."] = "",
 	-- {npc:8578} Magus Rimtori
 	["Find {npc:8578}'s camp"] = "{npc:8578}의 야영지 찾기",
 	-- {object:151286} Kaldorei Tome of Summoning
@@ -351,8 +353,11 @@ return {
 
 	-- Step 57: Blackrock Mountain, with a group
 	["Blackrock Mountain, with a group"] = "검은바위 산, 파티와 함께",
-	-- {area:340} Kargath · {zone:1418} Badlands · {faction:76} Orgrimmar · {area:1584} Blackrock Depths · {area:1583} Blackrock Spire · {quest:4724} The Pack Mistress · {item:12652} Bijou's Reconnaissance Report · {quest:4903} Warlord's Command · {npc:3144} Eitrigg
-	["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "{zone:1418}의 {area:340}이(가) {area:1584}와(과) {area:1583}의 {faction:76} 퀘스트를 줍니다. 모두 58~60레벨이고 전액을 지급합니다: 위태로운 처지와 작전: 앵거포지 처치(각 150), {quest:4724}와(와) {item:12652}(각 100), {quest:4903}(150), {npc:3144}의 지혜(100), 호드를 위하여!(렌드의 머리, 호드 도시마다 200). 이것은 던전 퀘스트입니다: 파티가 갈 때 받으십시오.",
+	-- {area:340} Kargath · {zone:1418} Badlands · {faction:76} Orgrimmar · {area:1584} Blackrock Depths · {area:1583} Blackrock Spire · {quest:4724} The Pack Mistress · {item:12652} Bijou's Reconnaissance Report · {quest:4903} Warlord's Command · {npc:9077} Warlord Goretooth · {quest:98325} Blood and Thunder · {npc:3144} Eitrigg
+	-- was: ["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "{zone:1418}의 {area:340}이(가) {area:1584}와(과) {area:1583}의 {faction:76} 퀘스트를 줍니다. 모두 58~60레벨이고 전액을 지급합니다: 위태로운 처지와 작전: 앵거포지 처치(각 150), {quest:4724}와(와) {item:12652}(각 100), {quest:4903}(150), {npc:3144}의 지혜(100), 호드를 위하여!(렌드의 머리, 호드 도시마다 200). 이것은 던전 퀘스트입니다: 파티가 갈 때 받으십시오."
+	["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150; {npc:9077} asks you to complete {quest:98325} first on Forever), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "",
+	-- {npc:9077} Warlord Goretooth · {quest:98325} Blood and Thunder · {quest:4903} Warlord's Command
+	["{npc:9077}: {quest:98325} (unlocks {quest:4903})"] = "",
 	-- {npc:9077} Warlord Goretooth · {quest:4903} Warlord's Command
 	["{npc:9077}: {quest:4903}, +150, a group of five"] = "{npc:9077}: {quest:4903}, +150, 5인 파티",
 	-- {npc:9081} Galamav the Marksman · {quest:4724} The Pack Mistress
@@ -383,9 +388,17 @@ return {
 	-- ["Dunemaul ogres (level 45-48) drop it here. The Auction House works too."] = "이곳의 모래망치 오우거(레벨 45-48)가 떨어뜨립니다. 경매장도 이용할 수 있습니다.",
 	-- ["Keep handing in {quest:7832} until {faction:76} is Exalted. {item:14047}: Dark Adepts and Shadowmages (level 58-60) in {zone:1423}, or the Auction House."] = "{faction:76}와(과) 확고한 동맹이 될 때까지 {quest:7832}을(를) 계속 제출하십시오. {item:14047}: {zone:1423}의 암흑의 수행사제와 어둠마법사(레벨 58-60) 또는 경매장.",
 	-- ["Keep handing in {quest:7832}, 20 {item:14047} at a time. {item:14047}: Dark Adepts and Shadowmages (level 58-60) in {zone:1423}, or the Auction House."] = "{item:14047} 20개씩 {quest:7832}을(를) 계속 제출하십시오. {item:14047}: {zone:1423}의 암흑의 수행사제와 어둠마법사(레벨 58-60) 또는 경매장.",
+	-- ["Kill the Reclaimers and Surveyors, then walk up to the book inside the ring of stone pillars. Read the {object:151286} there to start the next quest: break the crystals around the circle, kill the guard that comes, then {npc:8578}."] = "되찾이와 측량사를 처치한 다음 돌기둥 원 안의 책으로 다가가십시오. 거기서 {object:151286}을(를) 읽어 다음 퀘스트를 시작하십시오: 원 주위의 수정을 부수고, 나타나는 경비를 처치한 다음 {npc:8578}에게 가십시오.",
 	-- ["Kolkar centaur (level 30-33) drop it here. The Auction House works too."] = "콜카르 켄타우로스(레벨 30-33)가 떨어뜨립니다. 경매장도 이용할 수 있습니다.",
+	-- ["Savannah Prowlers lie west and north of the Crossroads. {quest:876} leads the Witchwing harpies in the far north-west. Then {npc:3338} gives you the {item:10327}: blow it beside the kodo bones at {object:147524}, north of the town, and kill the white lion."] = "굶주린 사바나 사자는 크로스로드 서쪽과 북쪽에 있습니다. {quest:876}은(는) 훨씬 북서쪽의 칼날바람일족 하피로 안내합니다. 다음 {npc:3338}이(가) {item:10327}을(를) 줍니다: 마을 북쪽 {object:147524}의 코도 뼈 옆에서 불어 넣고 흰 사자를 처치하십시오.",
+	-- ["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south: right-click it. Raptors and plainstriders are everywhere."] = "레이저메인 야영지와 보급 상자는 마을 북동쪽에 있습니다. 정예 멧돼지 {npc:267307}은(는) 그곳 {area:1699} 동굴 안쪽 깊은 곳에 앉아 있습니다. 칼날바람일족 하피는 훨씬 북서쪽에 둥지를 튑니다. {npc:10668}은(는) {area:378} 북동쪽, 남쪽에 있습니다: 클릭하십시오. 랩터와 들평원조류는 사방에 있습니다.",
+	-- ["The training weapons lie on the ground in the Den and among the boars to the north. For the peons: target a sleeping {npc:10556} and use the {item:16114} on it."] = "훈련용 무기는 굴 안과 북쪽 멧돼지 사이의 땅에 놓여 있습니다. 일꾼에게는: 자고 있는 {npc:10556}을(를) 대상으로 삼고 {item:16114}을(를) 그것에 사용하십시오.",
 	-- ["Venture Co. Enforcers at the {area:381} (level 16-17) drop it here. The Auction House works too."] = "{area:381}의 투자개발회사 집행자(레벨 16-17)가 떨어뜨립니다. 경매장도 이용할 수 있습니다.",
+	-- ["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "{zone:1418}의 {area:340}이(가) {area:1584}와(과) {area:1583}의 {faction:76} 퀘스트를 줍니다. 모두 58~60레벨이고 전액을 지급합니다: 위태로운 처지와 작전: 앵거포지 처치(각 150), {quest:4724}와(와) {item:12652}(각 100), {quest:4903}(150), {npc:3144}의 지혜(100), 호드를 위하여!(렌드의 머리, 호드 도시마다 200). 이것은 던전 퀘스트입니다: 파티가 갈 때 받으십시오.",
+	-- ["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. While you level, do {faction:76}'s quests within 5 levels of them: {zone:1411} at 5 to 12, the Crossroads at 12 to 20, {npc:4949}'s {quest:5726} at 12 to 16. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "{faction:76} 평판은 퀘스트와 옷감에서 옵니다. 천 군수 장교 {npc:14726}은(는) 천과 가죽 방어구 상점 옆 드래그에 서 있습니다. 그녀는 60장씩 네 번의 일회성 기부(각 150)를 받은 다음, 횟수 제한 없이 {quest:7832}, 즉 {item:14047} 20개로 50을 받습니다. {faction:76}에서 얻은 포인트마다 4분의 1을 {zone:1456}, {zone:1458}, 어둠창 트롤에게도 줍니다. 레벨을 올리는 동안은 자신의 레벨과 5 이하 차이 나는 {faction:76} 퀘스트를 하십시오: {zone:1411}은(는) 5~12, 크로스로드는 12~20, {npc:4949}의 {quest:5726}은(는) 12~16입니다. 유산 특성 외교관은 최대 10%를 더합니다. 보상: 우대에서는 오그리마 상인들이 10% 저렴하게 팝니다(클래식 규칙). 늑대 상인도 포함입니다. 확고한 동맹이면 다른 종족도 늑대를 삽니다: 40레벨 늑대 20골드, 60레벨 신속 늑대 200골드. 단 승마 훈련을 받았어야 합니다. {faction:76}에게는 탭아드나 다른 보상이 없습니다.",
+	-- ["{npc:11518} and {npc:11519}"] = "{npc:11518}와(과) {npc:11519}",
 	-- ["{npc:14726} takes cloth for {faction:76} in {faction:76}. The first donations of Wool, Silk, Mageweave and {item:14047} (60 cloth each) are done once and give the most reputation per cloth; after them, {quest:7832} repeats until Exalted. Exalted with another race's city lets you buy that race's mounts. Forever's Legacy Diplomat perk increases reputation gains."] = "{npc:14726}은(는) {faction:76}에서 {faction:76}을(를) 위한 옷감을 받습니다. 양모, 비단, 마법 옷감, {item:14047}의 첫 기부(각 옷감 60개)는 한 번만 할 수 있고 옷감당 평판이 가장 많습니다. 그 뒤로는 {quest:7832}을(를) 확고한 동맹까지 반복합니다. 다른 종족의 도시와 확고한 동맹이 되면 그 종족의 탈것을 구매할 수 있습니다. Forever의 외교관 유산 특전은 평판 획득량을 늘려 줍니다.",
 	-- ["{npc:14726}: {item:14047} delivered"] = "{npc:14726}: {item:14047} 기부 완료",
+	-- ["{npc:3216} is in the {object:172960}. Tell him he may speak openly and click through his story."] = "{npc:3216}은(는) {object:172960} 안에 있습니다. 그가 공개적으로 말할 수 있다고 전하고 이야기를 클릭해 넘기십시오.",
 	-- ["{quest:7832} takes 20 {item:14047} per turn-in and repeats as often as you like. Bring {item:14047} in multiples of 20 and hand them all in at once, one turn-in after another. {item:14047}: Dark Adepts and Shadowmages (level 58-60) in {zone:1423}, or the Auction House."] = "{quest:7832}은(는) 한 번에 {item:14047} 20개를 받으며 원하는 만큼 반복할 수 있습니다. {item:14047}을(를) 20개 단위로 가져와 한 번에 연달아 모두 제출하십시오. {item:14047}: {zone:1423}의 암흑의 수행사제와 어둠마법사(레벨 58-60) 또는 경매장.",
 }

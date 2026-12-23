@@ -1,7 +1,7 @@
 -- The party panel: a small movable panel with one row per party member who
 -- runs Polestar (Quests/Party.lua, Party.Roster: those who have spoken it):
 -- the name in its class colour, level and XP, the step they are on (or
--- "Other guide"), what they still need of your live step, and whether they
+-- "Other guide"), their Polestar release when it is not yours, what they still need of your live step, and whether they
 -- are dead, far away or offline. Nothing shows without such a member. A
 -- click on a row points the arrow at the member where the client gives
 -- their place on the map (Party.PointAt). Opens by itself once a member's
@@ -54,6 +54,7 @@ end
 
 -- The rows to show (Party.Roster), or false when the panel should not show.
 local function wanted()
+	if ns.LiteMode and ns.LiteMode() then return false end
 	local P = ns.Party
 	if not (ns.Get("party.panel") and P and P.IsLive and P.IsLive()) then return false end
 	if not ns.GuideShown() then return false end
@@ -98,10 +99,10 @@ local function row(F, i)
 		F.rows[i] = r
 		return r
 	end
-	r:SetScript("OnClick", function(self)
+	r:SetScript("OnClick", ns.Hook("click PartyPanel r", function(self)
 		local P = ns.Party
 		if self.psUnit and P and P.PointAt then P.PointAt(self.psUnit) end
-	end)
+	end))
 	r:SetScript("OnEnter", function(self)
 		local where = self.psUnit and ns.Compat.GetUnitMapPosition(self.psUnit)
 		W.Tooltip(self, "ANCHOR_RIGHT", self.psName or "", {
@@ -188,6 +189,8 @@ function PP.RowText(e)
 	elseif e.otherGuide then
 		parts[#parts + 1] = L["Other guide"]
 	end
+	-- Another Polestar release (Party.Roster's version): guides can differ.
+	if e.version then parts[#parts + 1] = L["Polestar %s"]:format(e.version) end
 	if e.offline then parts[#parts + 1] = L["Offline"] end
 	if e.dead then parts[#parts + 1] = L["Dead"] end
 	if e.far then parts[#parts + 1] = L["Far away"] end
@@ -266,12 +269,13 @@ local function whyNot()
 		return L["Party sync is off: turn it on in Settings > Questing > Quests > Group."]
 	end
 	if not (P and P.IsLive and P.IsLive()) then return L["The party panel shows in a party (not a raid)."] end
-	if not ns.GuideShown() then return L["The party panel shows with the guide window."] end
+	local TR = trackers()
+	if not ns.GuideShown() or (TR and TR.HiddenWithGuide()) then return L["The party panel shows with the guide window."] end
 	if #P.Roster() == 0 then
 		return L["No one else in your party has been heard running Polestar yet. The panel opens by itself as soon as someone is."]
 	end
 	if rulesHide() then
-		local TR, C = trackers(), ns.Compat
+		local C = ns.Compat
 		if TR and TR.Get("party", "instance") == "hide" and C.IsInInstance and C.IsInInstance() then
 			return L["The party panel is hidden inside instances: Settings > Trackers > Party panel."]
 		end
@@ -336,6 +340,7 @@ ns.On("SETTING_CHANGED", function(path)
 	end
 end)
 ns.On("GUIDE_SHOWN", PP.Sync) -- an instance hide (ns.GuideShown)
+ns.On("TRACKER_VISIBILITY", function() if not F then PP.Sync() end end)
 ns.OnLogin(PP.Sync)
 
 ns.RegisterCommand("party", PP.Toggle, L["Show or hide the party panel"])

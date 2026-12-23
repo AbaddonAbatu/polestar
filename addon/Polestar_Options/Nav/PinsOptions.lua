@@ -10,7 +10,7 @@
 --
 -- Each tab pins a live preview over its rows, sandbox pins built and painted
 -- by Pins' own code (Pins.BuildLook, Pins.ApplyLook and its size functions):
---   Pins and Essentials  a band (UI.Preview.Band) over the map hero
+--   Pins   a band (UI.Preview.Band) over the map hero
 --          (UI.Preview.MapHero): a sharp 1:1 crop of Elwynn's world map and
 --          the game's minimap side by side, the player, the route line to the
 --          target in its spawn area, the numbered pins after it (faint while
@@ -45,8 +45,6 @@ local function stepsAhead(v)
 	if (tonumber(v) or 0) <= 0 then return L["Auto"] end
 	return tostring(floor(v + 0.5))
 end
--- Guidance options with no effect while Shortest Path Forever guides (Nav/Handoff.lua).
-local function H(c) return Nav.HandoffOption and Nav.HandoffOption(c) or c end
 local function numbersOff() return not ns.Get("nav.stepNumbers") end
 local function glowOff() return ns.Get("nav.targetGlow") == false end
 local function trailShown() return ns.Get("nav.trailDots") and not ns.Get("nav.routeLines") end
@@ -268,10 +266,12 @@ local function buildPinsPreview(view)
 		["nav.trailDots"] = { h.Me, target }, ["nav.trailDotAlpha"] = { h.Me, target },
 		["nav.upcomingPins"] = steps, ["nav.stepPinSize"] = steps, ["nav.stepRingColor"] = steps,
 		["nav.stepColorMode"] = steps, ["nav.stepColor"] = steps, ["nav.stepNumberSize"] = steps,
-		["nav.stepNumbers"] = steps, ["nav.stepNumberColor"] = steps, ["nav.stepNumberOutline"] = steps,
+		["nav.hideTargetOverlapNumber"] = all, ["nav.stepNumbers"] = steps, ["nav.stepNumberColor"] = steps, ["nav.stepNumberOutline"] = steps,
 		["nav.upcomingCount"] = steps, ["nav.stepAlpha"] = { steps[1] }, ["nav.stepFadeTo"] = { steps[#steps] },
 		["nav.upcomingMinimap"] = mmSteps, ["nav.stepMinimapSize"] = mmSteps,
 		["nav.mapIcons"] = all, ["nav.worldIconSize"] = { h.Map }, ["nav.minimapIconSize"] = { mmTarget, unpack(mmSteps) },
+		-- The gathering spawn markers (Nav/Nodes.lua): icons on the world map, rings on the minimap.
+		["nav.gatherNodes"] = { h.Map, mm },
 	}) do
 		f:Light(key, unpack(parts))
 	end
@@ -418,6 +418,9 @@ local SPECS = {
 		{ kind = "toggle", key = "nav.spawnSpots", label = L["Spawn spots"], new = NEW,
 			search = "spawn spots, spots, numbered, marks, places, search here, other spawns, world map, clutter, show, hide",
 			help = L["Small marks on zone maps where the target also spawns, each numbered in its tooltip. Click one to search there next."] },
+		{ kind = "toggle", key = "nav.gatherNodes", label = L["Show node spawns for my gathering guides"], new = "0.4.4",
+			search = "node, spawn, ore, vein, herb, pool, fishing, mining, herbalism, skinning, beasts, gathering, profession, minimap, world map, markers",
+			help = L["While a gathering guide is open, its step's ore veins, herbs, fishing pools or beasts show where they spawn: their icons on zone maps, thin rings on the minimap (the game's tracking shows through them where one is up)."] },
 		-- The trail stands in for route lines: shown while route lines are off.
 		{ kind = "slider", key = "nav.trailDotSize", label = L["Trail dots"], min = 0.5, max = 2.5, step = 0.05, format = percent, new = NEW,
 			needs = function() return not ns.Get("nav.routeLines") end,
@@ -476,6 +479,9 @@ local SPECS = {
 					shown = function() return 1, 1, 1 end, source = function() return L["White"] end },
 			},
 			more = {
+				{ kind = "toggle", key = "nav.hideTargetOverlapNumber", label = L["Hide number near the target"], new = "0.5.2", disabled = numbersOff,
+					search = "target, overlap, number, step pin",
+					help = L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] },
 				{ kind = "dropdown", key = "nav.stepNumberOutline", label = L["Outline"], new = NEW, disabled = numbersOff,
 					search = "outline, shadow, border, thick, contrast, readable, font",
 					help = L["The dark edge around each number, so it reads on any map."],
@@ -566,14 +572,11 @@ if ns.MobMarkers then
 end
 
 ---------------------------------------------------------------------------
--- Essentials (the page's lead tab): its presets as picture cards, then the
--- ten settings players change most, each a reference to its row on Pins or
--- Icons (same key, same tooltip; More opens that tab at the section).
+-- Presets, first on Pins: the page's looks as picture cards.
 ---------------------------------------------------------------------------
 
 local O = ns.UI and ns.UI.Options
-if O and O.PresetCards and O.Ref then
-	local R = O.Ref
+if O and O.PresetCards then
 	-- A preset's card: the hero's scene on a sharp 1:1 crop of the map
 	-- (UI.Preview.SharpArt, a soft inner shade), the target in its area and
 	-- the three numbered pins, drawn by Pins' own look code with the preset's
@@ -640,19 +643,8 @@ if O and O.PresetCards and O.Ref then
 			help = L["Each step ahead in its own colour, none fainter, so the route reads at a glance."],
 			set = { ["nav.stepColorMode"] = "steps", ["nav.stepFadeTo"] = 1 } },
 	}
-	local ESSENTIALS = L["Essentials"]
-	-- The target and icons first (live at defaults), then the numbered pins (off until switched on).
-	local list = {
-		{ page = PAGE, tab = ESSENTIALS, lead = true, section = L["Presets"], preview = buildPinsPreview,
-			controls = { O.PresetCards({ presets = PRESETS }) } },
-		{ page = PAGE, tab = ESSENTIALS, section = L["Icons and target"], jump = { tab = L["Icons"], section = L["Icons"] },
-			controls = { R("dropdown", "nav.mapIcons", { label = L["Icon pack"], wide = false }), R("slider", "nav.targetPinSize"), R("slider", "nav.worldIconSize"),
-				R("slider", "nav.minimapIconSize"), R("slider", "nav.areaAlpha"), R("toggle", "nav.targetGlow") } },
-		{ page = PAGE, tab = ESSENTIALS, section = L["Numbered pins"], jump = { tab = L["Pins"], section = L["Numbered pins"] },
-			toggle = R("toggle", "nav.upcomingPins", { label = L["Numbered pins"] }),
-			controls = { R("slider", "nav.stepPinSize"), R("slider", "nav.stepNumberSize"), R("dropdown", "nav.stepColorMode"), R("slider", "nav.upcomingCount") } },
-	}
-	for _, spec in ipairs(list) do SPECS[#SPECS + 1] = spec end
+	SPECS[#SPECS + 1] = { page = PAGE, tab = L["Pins"], section = L["Presets"], first = true,
+		controls = { O.PresetCards({ presets = PRESETS }) } }
 end
 
 for _, spec in ipairs(SPECS) do

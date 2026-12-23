@@ -24,7 +24,7 @@
 -- Guide: one stop per quest still to do (Lookup.QuestStep, with the open
 -- prerequisites Lookup.QuestChain finds that the list lacks, each saying under
 -- its accept the quests of the list it is needed for: Dungeons.MarkOpens), after the
--- steps it waits on, each whole: its accept, objectives and turn-in, also
+-- steps it waits on, normally whole (see groupErrands): its accept, objectives and turn-in, also
 -- when the giver, a target or the turn-in is inside an instance (the Codex's
 -- NPC instance, else the attunement's cited `inside`): sent to that
 -- instance's entrance, the step's note saying what is inside; a quest above
@@ -65,7 +65,10 @@ end
 
 local function owned(item)
 	if not (type(item) == "table" and item.id) then return 0 end
-	return ns.Compat.GetItemCount(item.id, true) or 0
+	local count = ns.Compat.GetItemCount(item.id, true) or 0
+	-- Equipped items (e.g. Drakefire Amulet in the neck slot) are not counted by GetItemCount in Classic/Forever.
+	if count == 0 and ns.Compat.IsItemEquipped and ns.Compat.IsItemEquipped(item.id) then return 1 end
+	return count
 end
 
 local NOT_YOURS = { faction = true, race = true, class = true }
@@ -132,43 +135,100 @@ function Dungeons.AttunementState(a)
 	for _, s in ipairs(a.steps or {}) do
 		if s.kind == "quest" and s.startItem then starts[s.startItem.id] = s.id end
 	end
+	local byId = {}
+	for i, s in ipairs(a.steps or {}) do
+		if s.kind == "quest" then byId[s.id] = i end
+	end
 	for i, s in ipairs(a.steps or {}) do
 		if s.kind == "quest" then
 			states[i] = questState(s, p)
 		elseif s.kind == "rep" then
 			states[i] = standing(s.faction) >= (s.standing or 0) and "done" or "open"
+		elseif s.kind == "use" then
+			local have = (s.item and a.item and s.item.id == a.item.id) and count or owned(s.item)
+			if have > 0 then
+				states[i] = "done"
+			elseif s.from and owned(s.from) == 0 then
+				states[i] = "locked"
+			else
+				states[i] = "open"
+			end
 		else
 			local q = s.item and starts[s.item.id]
 			local have = (s.item and a.item and s.item.id == a.item.id) and count or owned(s.item)
-			states[i] = (have > 0 or (q and (done(q) or inLog(q)))) and "done" or "open"
+			if have > 0 or (q and (done(q) or inLog(q))) then
+				states[i] = "done"
+			else
+				states[i] = "open"
+			end
 		end
 	end
-	-- Alternatives: a done one settles the rest of its group.
-	local byId = {}
-	for i, s in ipairs(a.steps or {}) do
-		if s.kind == "quest" then byId[s.id] = i end
-	end
+	-- Alternatives: a done or in-progress alternative settles the rest of its group.
+	local ACTIVE = { done = true, ready = true, log = true }
 	for _, s in ipairs(a.steps or {}) do
 		local any = s.kind == "quest" and s.afterAny or {}
 		if #any > 1 then
 			local hit = false
-			for _, pid in ipairs(any) do hit = hit or done(pid) end
+			for _, pid in ipairs(any) do
+				local j = byId[pid]
+				hit = hit or done(pid) or (j and ACTIVE[states[j]])
+			end
 			if hit then
 				for _, pid in ipairs(any) do
 					local j = byId[pid]
-					if j and states[j] ~= "done" then states[j] = "skip" end
+					if j and not ACTIVE[states[j]] and states[j] ~= "na" then states[j] = "skip" end
 				end
 			end
 		end
 	end
+	-- A downstream quest already done, ready, or in the log skips uncompleted ancestors
+	-- that no other uncompleted non-skipped step still waits on.
+	local neededByOpen = {}
+	for i, s in ipairs(a.steps or {}) do
+		if s.kind == "quest" and not ACTIVE[states[i]] and states[i] ~= "na" and states[i] ~= "skip" then
+			for _, pid in ipairs(s.after or {}) do neededByOpen[pid] = true end
+			for _, pid in ipairs(s.afterAny or {}) do neededByOpen[pid] = true end
+		end
+	end
+	local function skipAncestors(s)
+		for _, list in ipairs({ s.after or {}, s.afterAny or {} }) do
+			for _, pid in ipairs(list) do
+				local j = byId[pid]
+				if j and not ACTIVE[states[j]] and states[j] ~= "na" and states[j] ~= "skip" and not neededByOpen[pid] then
+					states[j] = "skip"
+					skipAncestors(a.steps[j])
+				end
+			end
+		end
+	end
+	for i, s in ipairs(a.steps or {}) do
+		if s.kind == "quest" and ACTIVE[states[i]] then skipAncestors(s) end
+	end
+	-- A drop/object step for a quest's startItem mirrors its quest's locked/level/skip state.
+	for i, s in ipairs(a.steps or {}) do
+		if (s.kind == "drop" or s.kind == "object") and states[i] == "open" then
+			local q = s.item and starts[s.item.id]
+			local qi = q and byId[q]
+			local qs = qi and states[qi]
+			if qs == "locked" or qs == "level" or qs == "skip" then states[i] = qs end
+		end
+	end
 	local goals, goalsDone, anyDone = 0, 0, false
+	local acceptGoals, acceptTurnedIn = 0, 0
 	for i, s in ipairs(a.steps or {}) do
 		if s.kind == "quest" and s.goal and states[i] ~= "na" then
 			goals = goals + 1
 			if states[i] == "done" then goalsDone, anyDone = goalsDone + 1, true end
+			if s.accept then
+				acceptGoals = acceptGoals + 1
+				if done(s.id) then acceptTurnedIn = acceptTurnedIn + 1 end
+			end
 		end
 	end
 	local goalDone = goals > 0 and (a.any and anyDone or goalsDone == goals) or false
+	-- An `onAccept` key (e.g. Dalaran Sewer Key from Heart of Disruption) is a quest-provided item
+	-- consumed when the non-repeatable quest is turned in: once turned in, mark done instead of "Not in your bags".
+	local consumed = acceptGoals > 0 and (a.any and acceptTurnedIn > 0 or acceptTurnedIn == acceptGoals) or false
 	if a.any then
 		local pick = anyDone and nil or chosenGoal(a, states)
 		for i, s in ipairs(a.steps or {}) do
@@ -177,17 +237,20 @@ function Dungeons.AttunementState(a)
 	end
 	local isDone
 	if a.item and a.kind ~= "attunement" then
-		isDone = count > 0
+		isDone = count > 0 or consumed
 	else
 		isDone = goalDone
 	end
 	local st = { done = isDone, owned = a.item and count > 0 or nil, count = count, goalDone = goalDone, steps = {}, left = 0 }
+	local countedDrop = {}
 	for i, s in ipairs(a.steps or {}) do
 		local state = states[i]
 		if isDone and TODO[state] then state = "skip" end
 		st.steps[i] = { step = s, state = state }
 		if TODO[state] then
-			st.left = st.left + 1
+			local dup = (s.kind == "drop" or s.kind == "object") and s.item and countedDrop[s.item.id]
+			if (s.kind == "drop" or s.kind == "object") and s.item then countedDrop[s.item.id] = true end
+			if not dup then st.left = st.left + 1 end
 			if not st.next and state ~= "locked" then st.next = i end
 		end
 	end
@@ -206,22 +269,30 @@ local function endPoint(e)
 end
 
 -- The entrance of the instance instance key `key` names, as a point
--- { map, x, y, f, name = instance name } | nil.
-local function entranceOf(key)
+-- { map, x, y, f, z?, name = instance name } | nil (`z`: the door's floor, where
+-- floors stack there, #6492); `wing`: the door of that wing
+-- where the instance has one per wing (Dungeons.EntranceFor: Dire Maul's, #5460).
+local function entranceOf(key, wing)
 	local inst = key and Dungeons.Get(key)
-	local e = inst and inst.entrance
+	local e = inst and Dungeons.EntranceFor(key, wing, true)
 	if not located(e) then return nil end
-	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name }
+	-- `wingName`: the wing that door leads into, for the step's note (#6628: "inside Dire Maul" did not say which).
+	return { map = e.map, x = e.x, y = e.y, f = e.f, z = e.z, name = inst.name, kind = inst.kind, instanceMap = inst.map,
+		-- Both halves of Blackrock Spire share an entrance. Its zone is
+		-- useful to the arrow, but the group needs the name of the run (#5541).
+		runName = key == "blackrock-spire" and wing == "lower" and format(L["Lower %s"], inst.name) or nil,
+		wing = wing, wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object
 -- the Codex puts inside an instance is reached from outside, its instance's
 -- entrance (Lookup's quest guides: the Head of Targorr's collect goes to the
--- Stockade's door, not beside Guard Berton who takes it, #3613).
+-- Stockade's door, not beside Guard Berton who takes it, #3613), the door of
+-- its wing where the Codex knows it (Lethtendris's Web: Dire Maul's East portal, #5460).
 function Dungeons.InsideEntrance(kind, id)
 	local C = ns.Codex
 	local rec = C and (kind == "npc" and C.Npc and C.Npc(id) or kind == "object" and C.Object and C.Object(id)) or nil
-	return entranceOf(rec and rec.instance)
+	return entranceOf(rec and rec.instance, rec and rec.wing)
 end
 
 -- inside(kind, id) for Lookup.QuestStep: where an NPC or object without a
@@ -232,14 +303,16 @@ local function insideOf(a)
 	for _, e in ipairs(a.inside or {}) do listed[e.kind .. ":" .. tostring(e.id)] = e.instance end
 	return function(kind, id)
 		local key = listed[kind .. ":" .. tostring(id)]
-		if key then return entranceOf(key) end
+		if key then return entranceOf(key, Dungeons.WingOf(kind, id)) end
 		return Dungeons.InsideEntrance(kind, id)
 	end
 end
 
 -- A quest's giver or turn-in as a point: its nearest spawn, else inside.
 local function questPoint(ends, from, inside)
-	local p = endPoint(LK().QuestEnd(ends, from))
+	local endpoint = LK().QuestEnd(ends, from)
+	if endpoint and endpoint.hostile then return nil end
+	local p = endPoint(endpoint)
 	if p or type(ends) ~= "table" then return p end
 	for _, kind in ipairs({ "npc", "object" }) do
 		for _, id in ipairs(ends[kind] or {}) do
@@ -251,12 +324,12 @@ local function questPoint(ends, from, inside)
 end
 
 -- Where an item step happens: its NPC's or object's spawn, else (inside an
--- instance) the instance's entrance -> point, the instance's name when inside.
+-- instance) the instance's entrance, its wing's door where known -> point, the instance's name when inside.
 local function itemPoint(s, inside)
 	local who = s.npc or s.object
 	local inst = s.instance and Dungeons.Get(s.instance)
 	if located(who) then return who, inst and inst.name end
-	local e = inst and inst.entrance
+	local e = inst and Dungeons.EntranceFor(s.instance, who and Dungeons.WingOf(s.npc and "npc" or "object", who.id), true)
 	if located(e) then return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name }, inst.name end
 	local p = who and inside(s.npc and "npc" or "object", who.id)
 	if p then return p, p.name end
@@ -271,20 +344,38 @@ local function at(goal, p)
 	return goal
 end
 
+-- Only other droppers in this dungeon make the step's NPC ambiguous.
+local function hasOtherDropper(s)
+	local C = ns.Codex
+	local it = C and C.Item and C.Item(s.item.id)
+	for _, src in ipairs(it and it.sources or {}) do
+		if src.type == "drop" and src.npc and src.npc ~= s.npc.id then
+			local npc = C.Npc(src.npc)
+			if (src.instance or (npc and npc.instance)) == s.instance then return true end
+		end
+	end
+	return false
+end
+
 -- A drop or chest: one collect step at its source.
 local function itemStep(s, inside)
 	local where = s.npc or s.object
 	local p, instName = itemPoint(s, inside)
+	local multiDrop = instName and s.instance and s.kind == "drop" and s.npc and hasOtherDropper(s)
 	local goal = at({ t = "collect", item = s.item.id, itemName = s.item.name, count = 1 }, p)
-	if s.npc then goal.npc, goal.npcName = s.npc.id, s.npc.name end
+	if s.npc and not multiDrop then goal.npc, goal.npcName = s.npc.id, s.npc.name end
 	if s.object then goal.object, goal.objName = s.object.id, s.object.name end
+	if instName then goal.inside = true end
 	local step = { title = s.item.name or L["Item"], goals = { goal } }
 	if instName then
 		-- A chest the Codex names no object for (the Black Tome's table in Shadowfang Keep) is the item itself.
-		local text = s.npc and format(L["%s drops it inside %s."], where and where.name or "?", instName)
+		local text = multiDrop and format(L["Drops from creatures inside %s."], instName)
+			or s.npc and format(L["%s drops it inside %s."], where and where.name or "?", instName)
 			or format(L["%s: inside %s."], (where and where.name) or s.item.name or "?", instName)
 		step.goals[#step.goals + 1] = { t = "note", text = text }
 	end
+	-- Where in its instance the item lies (the attunement's viaWhere: the Black Tome's table behind Arugal, #4424).
+	if s.where then step.note = L[s.where] end
 	return step
 end
 
@@ -294,6 +385,34 @@ end
 local function questStops(a, st, p, from, inside)
 	local Lk, C = LK(), ns.Codex
 	local stops, byId = {}, {}
+	-- When a step accepts any of several alternative quests (`afterAny`, e.g. 6403 or 99435 for The Dragon's Eye)
+	-- and none is done or in progress yet, schedule only the first available alternative so the guide does not
+	-- run mutually exclusive twins back-to-back.
+	local skipAlt = {}
+	local stateById = {}
+	for _, e in ipairs(st.steps) do
+		if e.step.kind == "quest" then stateById[e.step.id] = e.state end
+	end
+	for _, e in ipairs(st.steps) do
+		local any = e.step.kind == "quest" and e.step.afterAny or {}
+		if #any > 1 then
+			local chosen
+			for _, pid in ipairs(any) do
+				local ps = stateById[pid]
+				if ps == "ready" or ps == "log" then chosen = pid; break end
+			end
+			if not chosen then
+				for _, pid in ipairs(any) do
+					if TODO[stateById[pid]] then chosen = pid; break end
+				end
+			end
+			if chosen then
+				for _, pid in ipairs(any) do
+					if pid ~= chosen then skipAlt[pid] = true end
+				end
+			end
+		end
+	end
 	local function add(rec, deps)
 		if byId[rec.id] then return byId[rec.id] end
 		local start = questPoint(rec.start, from, inside)
@@ -304,11 +423,11 @@ local function questStops(a, st, p, from, inside)
 	end
 	for i, e in ipairs(st.steps) do
 		local s = e.step
-		if s.kind == "quest" and TODO[e.state] then
+		if s.kind == "quest" and TODO[e.state] and not skipAlt[s.id] then
 			local rec = C.Quest(s.id)
 			if rec then
 				local deps = {}
-				-- Prerequisites our list lacks come before it, in their order.
+				-- Add missing prerequisites first, in quest chain order.
 				local chain = Lk.QuestChain(s.id, p)
 				for c = 1, #chain - 1 do
 					local r = chain[c]
@@ -336,6 +455,36 @@ local function questStops(a, st, p, from, inside)
 		end
 	end
 	return stops
+end
+
+-- When a follow-up requires several parallel errands from one NPC (Emberstrife's
+-- three skulls, #5800), take them together and return once. Only split adjacent
+-- quests with the same single prerequisite. Keep each objective step and its notes.
+local function groupErrands(steps, required)
+	if not required or #required < 2 then return end
+	local wanted = {}
+	for _, id in ipairs(required) do wanted[id] = true end
+	local first, npc, prerequisite = #steps + 1
+	while first > 1 do
+		local goals = steps[first - 1].goals
+		local take, give = goals[1], goals[#goals]
+		if #goals < 3 or take.t ~= "accept" or give.t ~= "turnin" or not wanted[take.quest]
+			or give.quest ~= take.quest or not take.npc or give.npc ~= take.npc
+			or take.preAll or not take.pre or #take.pre ~= 1 then break end
+		if npc and (take.npc ~= npc or take.pre[1] ~= prerequisite) then break end
+		npc, prerequisite = take.npc, take.pre[1]
+		first = first - 1
+	end
+	if first >= #steps then return end
+	local pickups, returns = {}, {}
+	local title = steps[first].goals[1].npcName or steps[first].title
+	for i = first, #steps do
+		local goals = steps[i].goals
+		pickups[#pickups + 1] = table.remove(goals, 1)
+		returns[#returns + 1] = table.remove(goals)
+	end
+	table.insert(steps, first, { title = title, goals = pickups })
+	steps[#steps + 1] = { title = title, goals = returns }
 end
 
 function Dungeons.AttuneGuide(key, id)
@@ -390,6 +539,7 @@ function Dungeons.AttuneGuide(key, id)
 		extras((stop.index or 1) - 1)
 		local step = Lk.QuestStep(stop.rec, stop.inP or from, { inside = inside, needed = true })
 		local s = stop.index and st.steps[stop.index].step
+		if s then groupErrands(steps, s.after) end
 		if s and s.accept then
 			-- The chain ends at this accept: the quest hands over the item and takes it back if it is
 			-- dropped (Heart of Disruption's Dalaran Sewer Key), so its objectives and turn-in are no step of it.
@@ -413,13 +563,14 @@ function Dungeons.AttuneGuide(key, id)
 	extras(#st.steps)
 	if #steps == 0 then return nil, "nothing" end
 	local d = Dungeons.Get(key)
-	local last = { title = d and d.name or a.name, goals = {} }
+	local last = { title = d and d.name or a.name, note = d and d.entranceNote, goals = {} }
 	if a.note then last.goals[#last.goals + 1] = { t = "note", text = L[a.note] } end
 	-- A raid Forever has not opened yet (#3695): the chain can be done, the door stays shut.
 	if a.open == false then last.goals[#last.goals + 1] = { t = "note", text = L["Not open on Forever yet: the attunement is ready for when it opens."] } end
 	local e = d and d.entrance
 	if located(e) then
-		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, entrance = true }
+		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil,
+			entrance = true, enterMap = key == "city-of-dalaran" and d.map or nil }
 	end
 	if #last.goals > 0 then steps[#steps + 1] = last end
 	return { title = format(L["%s: %s"], d and d.name or key, a.name), steps = steps, dungeon = key }

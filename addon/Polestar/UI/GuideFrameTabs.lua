@@ -87,6 +87,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	local function tabTip(self, anchor)
 		local lines = {}
 		if self.psMeta and self.psMeta ~= "" then lines[#lines + 1] = self.psMeta end
+		if self.psExternal then lines[#lines + 1] = self.psExternal.line end
 		-- One of Polestar's experimental guides: in the chip's purple.
 		if self.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
 		local t = (tabsOf(Engine(), true) or {})[self.psIndex]
@@ -180,7 +181,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		b.Close.psOnLeave = function(c) if not c:GetParent():IsMouseOver() then c:SetAlpha(closeRest()) end end
 		-- Its parts for a skin's hooks.guideTab (Skin API 2), made once.
 		b.psParts = { selected = b.Selected, bar = b.Bar, label = b.Label, range = b.Range, icon = b.Icon, close = b.Close }
-		b:SetScript("OnClick", tabClick)
+		b:SetScript("OnClick", ns.Hook("click GuideFrameTabs b", tabClick))
 		b:SetScript("OnEnter", function(self)
 			self.Close:SetAlpha(1)
 			tabTip(self, "ANCHOR_TOP")
@@ -193,9 +194,14 @@ ns.UI.GuideFrame.Part(function(GF)
 		return b
 	end
 
-	-- A tab's glyph: its guide's category glyph, as the picker draws it.
+	-- A tab's glyph (chrome, the house style): a planned guide's own (UI.GuideGlyph, where the addon has it), a
+	-- profession guide's (UI.ProfessionGlyph; a paired guide's carries the second profession as a corner badge),
+	-- else its guide's category glyph, as the picker draws it.
 	local function tabIcon(t, guide)
-		return UI.CategoryIcon(guide or (ns.Guides and ns.Guides.Get and ns.Guides.Get(t.guideId)) or t.category, true)
+		local own = UI.GuideGlyph and UI.GuideGlyph(t.guideId)
+		if own then return own end
+		guide = guide or (ns.Guides and ns.Guides.Get and ns.Guides.Get(t.guideId)) or nil
+		return UI.ProfessionGlyph(guide) or UI.CategoryIcon(guide or t.category, true)
 	end
 
 	-- A tab's facts on its button `b`, from the tab `t` (Engine.GetTabs):
@@ -207,10 +213,17 @@ ns.UI.GuideFrame.Part(function(GF)
 		local G = ns.Guides
 		local guide = G and G.Get and G.Get(t.guideId) or (t.minLevel and t) or nil
 		b.psMeta = guide and UI.GuideMeta(guide) or nil
+		b.psExternal = guide and UI.ExternalPack and UI.ExternalPack(guide) or nil
 		b.psExperimental = G and G.IsExperimental and G.IsExperimental(guide) or nil
-		local lv = guide and UI.GuideLevels(guide)
+		local lv = guide and UI.GuideRange(guide)
 		b.psRange = lv and ("(" .. lv .. ")") or nil
 		b.psIcon = tabIcon(t, guide)
+	end
+
+	-- A tab's glyph (texture t of tab b), in the accent on the active tab.
+	function GF.PaintTabIcon(t, b, active)
+		t:SetTexture(Theme.Media(b.psIcon))
+		W.Color(t, active and "accent" or "textMuted")
 	end
 
 	-- The underline style's strip (guideWindow.tabStyle "underline"); the
@@ -248,10 +261,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			b.psTitleW = floor(b.Label:GetStringWidth() + 1)
 			b:SetHeight(tabH)
 			b.Range:SetText(b.psRange or "")
-			b.Icon:SetTexture(Theme.Media(b.psIcon))
 			W.Color(b.Label, b.psActive and "text" or "textMuted")
 			W.Color(b.Range, b.psActive and "textDim" or "textMuted")
-			W.Color(b.Icon, b.psActive and "accent" or "textMuted")
+			GF.PaintTabIcon(b.Icon, b, b.psActive)
 			b.Selected:SetShown(b.psActive and not GF.Transparent())
 			b.Bar:SetShown(b.psActive)
 			GF.PaintTab(b)
@@ -284,20 +296,24 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 
 	-- The open tabs as menu entries: each guide with its levels, the one in
-	-- view checked; a click switches to it. Then New tab and Reopen closed tab.
+	-- view checked; a click switches to it. Then Close tab (the one in view: with the strip hidden, as in super
+	-- compact, the menu is where a tab closes), New tab and Reopen closed tab.
 	function GF.TabListItems()
 		local E = Engine()
 		local tabs, active = tabsOf(E)
 		local items, G = {}, ns.Guides
 		for i, t in ipairs(tabs or {}) do
 			local guide = G and G.Get and G.Get(t.guideId) or (t.minLevel and t) or nil
-			local lv = guide and UI.GuideLevels(guide)
+			local lv = guide and UI.GuideRange(guide)
 			local text = (t.title or t.guideId) .. (lv and ("  |c" .. Theme.Hex("textMuted") .. "(" .. lv .. ")|r") or "")
 			items[#items + 1] = { text = text, icon = tabIcon(t, guide), checked = i == active,
 				onClick = function() if E.SelectTab and i ~= active then E.SelectTab(i) end end }
 		end
 		items[#items + 1] = { separator = true }
 		local n = tabs and #tabs or 0
+		if active and tabs and tabs[active] then
+			items[#items + 1] = { text = L["Close tab"], icon = "close", disabled = not E.CloseTab, onClick = function() E.CloseTab(active) end }
+		end
 		items[#items + 1] = { text = L["Open in new tab"], icon = "plus", disabled = not (E and E.OpenTab) or n >= (E.MAX_TABS or 6),
 			onClick = function() UI.ShowPicker({ newTab = true }) end }
 		local reopen = GF.ReopenItem and GF.ReopenItem()

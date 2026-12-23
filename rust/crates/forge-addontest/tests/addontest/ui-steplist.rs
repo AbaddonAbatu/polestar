@@ -29,6 +29,7 @@ step Kobolds on the way
   kill 6 x10 quest 7.1
 
 step Kobold camp
+  keep safety a stop of its own in this test (a step of places only is a via since #4467)
   goto 47.6,35.1 "Kobold camp"
   note Stay on the road past the old watchtower, then follow the stream north to where the kobolds dig for candles.
   note Pull one at a time.
@@ -144,6 +145,74 @@ fn run_guide(pack: TestPack, script: &str) -> Vec<serde_json::Value> {
 	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
 	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: BEFORE.into(), addons: vec![Addon::name("Polestar")], script: "\n\t\t\t\t".to_string() + &loads + script, ..Default::default() })
+}
+
+#[test]
+fn follow_blizzard_keeps_the_pin_through_progress_until_the_player_chooses_a_step() {
+	let out = run_script(
+		r#"
+		local pin
+		function C_Map.GetUserWaypoint() return pin end
+		function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+		Polestar.Set("nav.followBlizzard", true)
+		stub.login()
+		stub.advance(0.5)
+		local N, E, SL = Polestar.Nav, Polestar.Engine, Polestar.UI.StepList
+		local function place(x)
+			pin = { uiMapID = 1429, position = CreateVector2D(x, 0.75) }
+			stub.fire("USER_WAYPOINT_UPDATED")
+			stub.advance(0.2)
+		end
+		local function choose(i)
+			SL.Toggle(true)
+			stub.advance(0.3)
+			SL.rows[i]:Click()
+			stub.advance(0.3)
+		end
+		local function snap()
+			local t = N.GetTarget()
+			local followed = N.IsOverride() and N.journey.IsBlizzardTarget(t)
+			emit({ E.GetStepIndex(), followed, pin and pin.position.x or false, t == E.GetWaypoint() })
+		end
+		-- A real guide goal click and another Ctrl-click in the same spot.
+		place(0.25)
+		Polestar.UI.GuideFrame.rows[1]:Click()
+		stub.advance(0.2)
+		snap()
+		place(0.25)
+		PolestarMinimapButton:Click()
+		stub.advance(0.5)
+		PolestarMinimapButton:Click()
+		stub.advance(0.5)
+		snap()
+		-- The guide keeps up with the quest log even while hidden.
+		PolestarMinimapButton:Click()
+		stub.world.accept(783)
+		stub.advance(0.5)
+		PolestarMinimapButton:Click()
+		stub.advance(0.5)
+		snap()
+		C_Map.ClearUserWaypoint()
+		stub.advance(0.2)
+		snap()
+		-- The live step is already selected, so clicking it fires no STEP_CHANGED.
+		place(0.35)
+		choose(2)
+		snap()
+		place(0.35)
+		snap()
+		choose(1)
+		snap()
+		assert(#Polestar.Errors() == 0)
+	"#,
+	);
+	assert_eq!(out[0], json!([1, false, false, true]), "goal click");
+	assert_eq!(out[1], json!([1, true, 0.25, false]), "hide and show");
+	assert_eq!(out[2], json!([2, true, 0.25, false]), "progress while hidden");
+	assert_eq!(out[3], json!([2, false, false, true]), "removing the pin returns to the new step");
+	assert_eq!(out[4], json!([2, false, false, true]), "current step click");
+	assert_eq!(out[5], json!([2, true, 0.35, false]), "same pin again");
+	assert_eq!(out[6], json!([1, false, false, true]), "different step click");
 }
 
 #[test]
@@ -292,7 +361,7 @@ fn a_compact_window_s_step_browser_grows_to_the_height_cap_at_every_ui_scale() {
 	let mut guide = GUIDE.split("step Deputy Willem").next().unwrap().to_owned();
 	guide.push_str("step Deputy Willem\n  accept 783\n\nstep Marshal McBride\n  turnin 783\n  accept 7\n");
 	for i in 1..=40 {
-		guide.push_str(&format!("\nstep Place {i}\n  goto 47.6,35.1 \"Destination {i}\"\n"));
+		guide.push_str(&format!("\nstep Place {i}\n  keep safety a stop of its own in this test\n  goto 47.6,35.1 \"Destination {i}\"\n"));
 	}
 	let out = run_guide(
 		compile_guide(&guide),
@@ -311,8 +380,7 @@ fn a_compact_window_s_step_browser_grows_to_the_height_cap_at_every_ui_scale() {
 						local opened, view, scroll = GF.frame:GetHeight(), SL.frame:GetHeight(), SL.scroll:GetVerticalScroll()
 						-- The steps whose whole card is in sight.
 						local cards = 0
-						for i = 1, SL.n do
-							local r = SL.rows[i]
+						for _, r in ipairs(SL.rows) do
 							local _, _, _, _, oy = r:GetPoint(1)
 							local t = -(oy or 0) - scroll
 							if r:IsShown() and t >= 0 and t + r:GetHeight() <= view + 0.5 then cards = cards + 1 end
@@ -582,6 +650,7 @@ step Deputy Willem
 step For Mages only
   only Mage
   when level>=50
+  keep safety a stop of its own in this test (a step of places only is a via since #4467)
   goto 47.0,40.0 "Mage trainer"
 
 step Marshal McBride again
@@ -590,6 +659,7 @@ step Marshal McBride again
 
 step Not yet
   when level>=50
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step Kobold camp
@@ -597,6 +667,7 @@ step Kobold camp
 
 step Late catch-up
   when !turnedin 783
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step Back to the abbey
@@ -604,6 +675,7 @@ step Back to the abbey
 
 step Last catch-up
   when !turnedin 783
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 "#;
 
@@ -796,10 +868,12 @@ step Deputy Willem
 
 step Under ten
   when level<10
+  keep safety a stop of its own in this test (a step of places only is a via since #4467)
   goto 48.0,42.0 "Northshire Abbey"
 
 step Ten and up
   when level>=10
+  keep safety a stop of its own in this test
   goto 47.0,40.0 "Northshire Vineyards"
 
 step Marshal McBride
@@ -845,30 +919,37 @@ step Deputy Willem
 
 step At 50
   when level>=50
+  keep safety a stop of its own in this test (a step of places only is a via since #4467)
   goto 48.0,42.0 "Northshire Abbey"
 
 step At 51
   when level>=51
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step At 52
   when level>=52
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step At 53
   when level>=53
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step At 54
   when level>=54
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step At 55
   when level>=55
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step At 56
   when level>=56
+  keep safety a stop of its own in this test
   goto 48.0,42.0 "Northshire Abbey"
 
 step Marshal McBride

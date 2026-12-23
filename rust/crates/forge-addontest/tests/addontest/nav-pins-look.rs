@@ -308,7 +308,9 @@ fn the_preview_paints_sandbox_pins_with_the_pins_code_and_repaints_only_while_sh
 		"nav.areaAlpha",
 		"nav.areaColor",
 		"nav.badgeSize",
+		"nav.gatherNodes",
 		"nav.hidePinsWithGuide",
+		"nav.hideTargetOverlapNumber",
 		"nav.mapIcons",
 		"nav.medalColor",
 		"nav.minimapArrowFade",
@@ -383,16 +385,18 @@ fn in_the_window_the_numbered_pins_switch_heads_its_section_and_extras_and_cogs_
 		O.Select("mappins", "Pins")
 		local m = O.Controls("mappins", "Pins")
 		local r = { have = {} }
+		-- The trail stands in for route lines: its row shows once they are off.
+		r.trailHidden = m["nav.trailDotSize"] == nil or not m["nav.trailDotSize"]:IsShown()
+		r.targetLive = W.Enabled(m["nav.targetPinSize"])
+		-- In grouped mode, Numbered pins folds while its header toggle is off.
+		r.offRow = m["nav.stepPinSize"] ~= nil and W.Enabled(m["nav.stepPinSize"]) or false
+		m["nav.upcomingPins"]:Click()
+		m = O.Controls("mappins", "Pins")
 		for _, k in ipairs({ "nav.targetPinSize", "nav.targetGlow", "nav.worldPins", "nav.minimapPins", "nav.areaAlpha", "nav.areaColor",
 			"nav.upcomingPins", "nav.stepPinSize", "nav.stepColorMode", "nav.stepColor", "nav.stepNumberSize", "nav.stepNumberColor",
 			"nav.stepNumbers", "nav.upcomingCount", "nav.stepAlpha", "nav.stepFadeTo", "nav.upcomingMinimap", "nav.stepMinimapSize" }) do
 			r.have[#r.have + 1] = m[k] ~= nil
 		end
-		-- The trail stands in for route lines: its row shows once they are off.
-		r.trailHidden = m["nav.trailDotSize"] == nil or not m["nav.trailDotSize"]:IsShown()
-		r.targetLive = W.Enabled(m["nav.targetPinSize"])
-		r.offRow = W.Enabled(m["nav.stepPinSize"])
-		m["nav.upcomingPins"]:Click()
 		r.on = Polestar.Get("nav.upcomingPins")
 		r.onRow = W.Enabled(m["nav.stepPinSize"])
 		-- The numbers' own switch: off dims their size, the switch itself stays live.
@@ -400,7 +404,7 @@ fn in_the_window_the_numbered_pins_switch_heads_its_section_and_extras_and_cogs_
 		r.numbersOff = { Polestar.Get("nav.stepNumbers"), W.Enabled(m["nav.stepNumberSize"]), W.Enabled(m["nav.stepNumbers"]) }
 		m["nav.stepNumbers"]:Click("RightButton")
 		r.numbersReset = Polestar.Get("nav.stepNumbers")
-		r.cogs = { cog(m["nav.stepNumberSize"], "nav.stepNumberOutline"), cog(m["nav.stepPinSize"], "nav.stepRingColor"),
+		r.cogs = { cog(m["nav.stepNumberSize"], "nav.stepNumberOutline", "nav.hideTargetOverlapNumber"), cog(m["nav.stepPinSize"], "nav.stepRingColor"),
 			cog(m["nav.targetGlow"], "nav.targetPulse", "nav.pulseSeconds") }
 		-- The own colour swatch waits for "Own colour".
 		r.ownBefore = W.Enabled(m["nav.stepColor"])

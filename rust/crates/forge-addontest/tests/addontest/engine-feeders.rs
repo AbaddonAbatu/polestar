@@ -343,6 +343,35 @@ emit({{ before = before, after = E.GetStepCount(), first = E.GetStepView(1).titl
 	assert_eq!(out["skipped"], json!({ "5": true }));
 }
 
+#[test]
+fn follow_blizzard_keeps_the_restored_pin_when_the_first_quest_log_replans_saved_tabs() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.to_string(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, tabs = { "test/07" }, activeTab = 1 }"#.to_string())],
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+FUR = {{ {NEAR} }}
+{GUIDES}
+local E, N = Polestar.Engine, Polestar.Nav
+local pin = {{ uiMapID = 1440, position = CreateVector2D(0.71, 0.64) }}
+function C_Map.GetUserWaypoint() return pin end
+function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+Polestar.Set("nav.followBlizzard", true)
+stub.login(); stub.advance(0.25)
+local target = N.GetTarget()
+assert(target and N.journey.IsBlizzardTarget(target))
+local before = E.GetStepCount()
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
+emit({{ before, E.GetStepCount(), pin ~= nil, N.GetTarget() == target }})"#
+		),
+		..Default::default()
+	});
+	assert_eq!(out[0], json!([5, 9, true, true]));
+}
+
 const MALIFAX_DONE: &str = "264, 421, 425, 428, 429, 430, 435, 437, 438, 439, 440, 443, 449, 460, 461, 477, 478, 479, 481, 482, 516, 743,
 	744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 763, 764, 765, 766,
 	767, 771, 772, 773, 775, 780, 781, 819, 833, 843, 844, 845, 846, 848, 849, 850, 851, 852, 855, 858, 860, 861,
@@ -448,22 +477,22 @@ fn lines(v: &Value) -> Vec<String> {
 #[test]
 fn t_3033_unfinished_tusks_come_before_the_imported_gromgol_hand_in() {
 	let plan = |progress: i32| {
-		let mut setup = String::from("Polestar.Set('behavior.skipGrey', true); stub.world.moveTo(1434, 32.3, 27.8);");
+		let mut setup = String::from("Polestar.Set('behavior.skipGrey', true); stub.world.moveTo(1434, 35.6, 10.5); stub.world.complete({194});");
 		if progress >= 0 {
-			setup.push_str(&format!("stub.world.onQuest(581, {{9}}); stub.world.progress(581, 1, {progress});"));
+			setup.push_str(&format!("stub.world.onQuest(195, {{10}}); stub.world.progress(195, 1, {progress});"));
 		}
-		let out = shipped_with("Horde", "Orc", "WARRIOR", 40, "", "", "forever/horde/40-50/01-stranglethorn-vale", &setup);
+		let out = shipped_with("Alliance", "Human", "WARRIOR", 39, "", "", "forever/alliance/40-50/01-stranglethorn-vale", &setup);
 		lines(&out["feeders"])
 	};
-	for progress in [-1, 0, 4, 9] {
+	for progress in [-1, 0, 4, 10] {
 		let visits = plan(progress);
 		let at = |goal: &str| visits.iter().position(|line| line.split_whitespace().any(|word| word == goal));
-		let payment = at("turnin:581").expect("visit Nimboya");
-		assert!(payment <= at("accept:582").unwrap());
-		if progress < 9 {
-			assert!(at("collect:581").unwrap() < payment, "tusks before payment at {progress}/9: {visits:?}");
+		let payment = at("turnin:195").unwrap_or_else(|| panic!("visit Hemet at progress={progress}: {visits:?}"));
+		assert!(payment <= at("accept:196").unwrap());
+		if progress < 10 {
+			assert!(at("kill:195").unwrap() < payment, "raptors before hand-in at {progress}/10: {visits:?}");
 		}
-		assert_eq!(at("accept:581").is_some(), progress < 0);
+		assert_eq!(at("accept:195").is_some(), progress < 0);
 	}
 }
 
@@ -1149,4 +1178,52 @@ Polestar.ClassRewards = { rewards = {}, quests = { [23] = { 1024, 23, 0 }, [24] 
 	let held = run("w.onQuest(23, {})", NEAR, &format!("{OPTIONAL}{OPEN}\nemit(r)"));
 	assert!(held["shape"].as_array().unwrap().iter().any(|s| s.as_str().unwrap().contains("turnin:23")), "the chain under way keeps its hand-in: {held}");
 	assert!(!held["hidden"].as_array().unwrap().iter().any(|q| q == 23), "{held}");
+}
+
+// #4703 (Lenny): Scarlet Diversions came into the Azshara guide as a feeder from the Felwood guide with its tent and
+// its hand-in, but not the Flame in a Bottle from the Box of Incendiaries: that collect names no quest, so the plan
+// never took it, and the player stood at the tents with nothing to torch them. An untied collect of an item a quest's
+// goal of the same guide uses goes with that quest, from the step whose `when` holds: the giver's, beside the
+// accept, for a character without it; the crate's own step for one who holds it; none for one who already carries
+// the item (its step would be hidden, but its cost would count against the chain).
+#[test]
+fn t_4703_a_feeder_quest_brings_the_untied_collect_of_the_item_it_uses() {
+	for (setup, want) in [
+		("w.onQuest(920, {})\n", json!(["Box <test/earlier 2> collect", "Tents <test/earlier 3> use:920 complete:920", "Bulwark <test/earlier 4> turnin:920", "Later accept:930"])),
+		("", json!(["Derrington <test/earlier 1> accept:920 collect", "Tents <test/earlier 3> use:920 complete:920", "Bulwark <test/earlier 4> turnin:920", "Later accept:930"])),
+		("w.onQuest(920, {})\nw.items[777] = 1\n", json!(["Tents <test/earlier 3> use:920 complete:920", "Bulwark <test/earlier 4> turnin:920", "Later accept:930"])),
+	] {
+		let out = run(
+			setup,
+			NEAR,
+			r#"
+local A = 1440
+local function at(t, q, pre)
+	return { t = t, quest = q, title = "Diversions", map = A, x = 71, y = 64, pre = pre, qlvl = 26 }
+end
+local flame = { t = "collect", item = 777, itemName = "Flame", map = A, x = 71, y = 64 }
+assert(Polestar.RegisterGuide({ id = "test/earlier", pack = "test", title = "Earlier", faction = "Horde", minLevel = 26, maxLevel = 30, next = "test/later", steps = {
+	{ title = "Derrington", when = { { k = "onquest", neg = true, q = { 920 } } }, goals = { at("accept", 920), flame } },
+	{ title = "Box", when = { { k = "onquest", q = { 920 } }, { k = "has", neg = true, n = 1, item = 777 } }, goals = { flame } },
+	{ title = "Tents", goals = { { t = "use", item = 777, itemName = "Flame", quest = 920, oi = 1, map = A, x = 72, y = 65 }, at("complete", 920) } },
+	{ title = "Bulwark", goals = { { t = "turnin", quest = 920, title = "Diversions", npc = 55501, map = A, x = 71, y = 64 } } },
+} }))
+Polestar.RegisterGuide({ id = "test/later", pack = "test", title = "Later", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {
+	{ title = "Later", goals = { at("accept", 930, { 920 }) } },
+} })
+-- The Codex: the quest is handed in to Derrington, whom the later guide never visits.
+Polestar.Codex = Polestar.Codex or {}
+Polestar.Codex.Quest = function(id) return { id = id, title = "Quest " .. id, faction = "H", ["end"] = id == 920 and { npc = { 55501 } } or nil } end
+E.SetGuide("test/later"); flush()
+local out = {}
+for i, step in ipairs(E.GetGuide().steps) do
+	local q = {}
+	for _, goal in ipairs(step.goals) do q[#q + 1] = goal.t .. (goal.quest and (":" .. goal.quest) or "") end
+	out[i] = step.title .. (step.feeder and (" <" .. step.feeder .. " " .. step.feederStep .. ">") or "") .. " " .. table.concat(q, " ")
+end
+emit(out)
+"#,
+		);
+		assert_eq!(out, want, "setup: {setup}");
+	}
 }

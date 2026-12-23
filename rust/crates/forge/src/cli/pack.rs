@@ -1,11 +1,9 @@
 //! `forge release pack`: the release archives. In the checkout: dist/Polestar-<version>.zip (Polestar with
 //! Polestar's own experimental pack built from experimental/ inside it, Polestar_Guides, Polestar_Nav,
-//! Polestar_FreeMode, Polestar_Options, Polestar_Lookup, Polestar_Skins, Polestar_Arcade, the Codex and the built data
-//! addons)
-//! and dist/Polestar_Recorder-<version>.zip, each with
-//! the GPL in its first folder (and the players' README.txt in Polestar/), plus dist/SHA256SUMS for both. Given
-//! another pack (a folder argument, --pack, or the nearest pack.json): <pack>/dist/<folder>-<version>.zip holding
-//! its built addon folder.
+//! Polestar_FreeMode, Polestar_Options, Polestar_Lookup, Polestar_Skins, Polestar_GroundTrail, Polestar_Language, the Codex and
+//! the built data addons) and dist/Polestar_Recorder-<version>.zip (with the GPL), plus dist/SHA256SUMS for
+//! every zip written. Given another pack (a folder argument, --pack, or the nearest pack.json):
+//! <pack>/dist/<folder>-<version>.zip holding its built addon folder.
 
 use super::release::{checkout, opt, positional};
 use forge_guide::data::Data;
@@ -25,18 +23,18 @@ pub const USAGE: &str = "usage: forge release pack [<dir>] [options]
 In the checkout: compiles our guides into addon/Polestar_Guides and Polestar's own experimental pack
 (experimental/, with our guides as context) into addon/Polestar/Experimental (inside Polestar), then writes
 dist/Polestar-<version>.zip (Polestar, Polestar_Guides with its faction parts (their races' guides and legs
-inside), Polestar_Nav, Polestar_FreeMode (Free mode and the finished-quest planner), Polestar_Options and
-Polestar_Lookup (the settings and Lookup windows),
-Polestar_Skins (our skins and layouts), Polestar_Arcade
-(Freedoom Arcade by petllama, when there), the walking maps' continent parts, Polestar_QuestDB and
-Polestar_ItemDB when built, Polestar_Codex, and the language folders Polestar_<locale>: our guides' texts
-and the game's names),
-dist/Polestar_Recorder-<version>.zip and dist/SHA256SUMS (the format `sha256sum -c` reads), the version
-taken from package.json. Polestar/ in the zip also carries LICENSE and README.txt (install steps),
-Polestar_Recorder/ the LICENSE. The Codex must be built first (forge data codex) from release-safe inputs:
+inside), Polestar_Nav, Polestar_FreeMode (Free mode and the finished-quest planner), Polestar_Options and Polestar_Lookup (the settings and Lookup windows),
+Polestar_Skins (our skins and layouts), Polestar_GroundTrail, Polestar_Language, the walking maps' continent parts,
+Polestar_QuestDB and Polestar_ItemDB when built, Polestar_Codex, and the language folders Polestar_<locale>: our guides'
+texts and the game's names), dist/Polestar_Recorder-<version>.zip and dist/SHA256SUMS (the format `sha256sum -c`
+reads), the version taken from package.json. Polestar/ in the zip also carries LICENSE and README.txt (install
+steps), and Polestar_Recorder/ the LICENSE.
+The Codex must be built first (forge data codex) from release-safe inputs:
 pack stops on a missing Codex or a local-extras one. The baked legs must be current: pack stops on a
 guide that changed since its legs were baked (guides/legs.json), or a leveling guide legs.json has no
-legs for, naming each, unless --bake bakes them.
+legs for, naming each, unless --bake bakes them. The reference data's professions.json must be this
+forge's build of it from that data and data/sources (forge data professions): pack stops naming the
+professions that differ, and says so when it cannot check (no data/sources).
 An error in the experimental guides stops it too; without experimental/pack.json Polestar ships without them.
 
 Given another pack (<dir>, --pack, or run inside one): builds it with our guides as context, then writes
@@ -201,7 +199,7 @@ fn pack_release(args: &[String], root: &Path, data_dir: &Path) -> Result<(), sup
 		println!("note: {n} is left from before 0.3.0 (the language folders replaced it); leaving it out of the zip: delete it");
 	}
 	for n in folded_addons(&addons) {
-		println!("note: {n} is left from before 0.4.3 (folded into another folder, #3507); leaving it out of the zip: delete it");
+		println!("note: {n} was folded into another folder; leaving it out of the zip: delete it");
 	}
 	let license_file = root.join("LICENSE");
 	let license = std::fs::read(&license_file).map_err(io(&license_file))?;
@@ -224,6 +222,20 @@ fn pack_release(args: &[String], root: &Path, data_dir: &Path) -> Result<(), sup
 	if let Some(missing) = no_reference_data(data_dir, None, false) {
 		print_errors(&missing.sorted());
 		return Err("no reference data".into());
+	}
+	// professions.json is not made by `forge data build`, which keeps the one the data folder holds: a release ships
+	// this forge's build of it from the same data and sources (the Codex's recipes and recipe teachers, and the
+	// guides compiled here, read it), or none. Without the source cache it cannot be built here: said, not refused.
+	let sources = root.join("data/sources");
+	if sources.is_dir() {
+		let mut o = forge_data::professions::Options::new(root);
+		o.data = data_dir.to_path_buf();
+		let built = forge_data::professions::build(&o).map_err(|e| format!("professions.json could not be built to check it: {e}"))?;
+		if let Some(why) = forge_data::professions::stale(data_dir, &built) {
+			return Err(why.into());
+		}
+	} else {
+		eprintln!("warning: {} not checked against this forge's build: no {} (forge data sources --only builders)", data_dir.join("professions.json").display(), sources.display());
 	}
 	let mut data_diag = Diagnostics::new();
 	let data = load_project_data(data_dir, &mut data_diag)?;
@@ -277,7 +289,7 @@ fn pack_release(args: &[String], root: &Path, data_dir: &Path) -> Result<(), sup
 	}
 
 	let gpl = Entry::file("LICENSE", license);
-	let archives = [
+	let archives: Vec<(String, &[String], Vec<(&str, Vec<Entry>)>)> = vec![
 		(format!("Polestar-{version}.zip"), &product.names, vec![("Polestar", vec![gpl.clone(), Entry::file("README.txt", readme(&version, &product.names))])]),
 		(format!("Polestar_Recorder-{version}.zip"), &recorder, vec![(RECORDER, vec![gpl])]),
 	];

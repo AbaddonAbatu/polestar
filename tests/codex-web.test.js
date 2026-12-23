@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadWeb, chanceOf, isWebCitation, isSourceCitation, citationText } = require('../tools/lib/codex/web');
-const { loadJournalQuests } = require('../tools/lib/codex/journal');
+const { buildJournal, loadJournalQuests } = require('../tools/lib/codex/journal');
 const { tmpdir } = require('./helpers/tmp');
 
 function writePage(sourcesDir, type, id, facts) {
@@ -96,4 +96,27 @@ test("the journal-quests table: Agamaggan's Blood is on Razorfen Downs' page (#2
 	assert.ok(row, "a row for Agamaggan's Blood");
 	assert.equal(row.instance, 'razorfen-downs');
 	assert.equal(row.source.kind, 'questie', "QuestieDB's quest text names the dungeon");
+});
+
+// Class quests with their work inside a dungeon whose givers stand in a city (the dungeon sweep, #4379): the paladin's
+// Aeonas chain (Scarlet Monastery), the rogue's Talisman of Kazdor (Zul'Farrak) and the Horde paladin's Collection of
+// Goods (Stratholme, as the Alliance's 7642) are on their pages through the cited table, from players' recordings.
+test("the journal-quests table: class quests with inside work whose givers stand in cities (#4379)", () => {
+	const rows = loadJournalQuests();
+	const row = (q) => rows.find((r) => r.quest === q);
+	for (const [q, inst, inside] of [[79946, 'scarlet-monastery', ['finish']], [79963, 'scarlet-monastery', ['start', 'finish']],
+		[79970, 'scarlet-monastery', ['start']], [80411, 'zulfarrak', undefined], [97179, 'stratholme', undefined]]) {
+		assert.ok(row(q), `a row for ${q}`);
+		assert.equal(row(q).instance, inst);
+		assert.deepEqual(row(q).inside, inside);
+		assert.equal(row(q).source.kind, 'recording', `${q}: players' recordings`);
+	}
+});
+
+test('the Deadmines journal puts both outer mine quests behind the entrance (#5721)', () => {
+	const { dungeons } = buildJournal({}, {
+		instances: { deadmines: { map: 36, name: 'The Deadmines' } },
+		quests: { 167: { title: 'Oh Brother...' }, 168: { title: 'Collecting Memories' } },
+	});
+	assert.deepEqual(dungeons.deadmines.quests.filter((q) => q.viaEntrance).map((q) => q.id).sort(), [167, 168]);
 });

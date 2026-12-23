@@ -103,6 +103,28 @@ fn a_ding_with_three_new_spells_tells_those_three_with_their_cost() {
 }
 
 #[test]
+fn a_higher_rank_of_a_talent_spell_waits_for_the_talent_however_many_ranks_up() {
+	// Binding Heal: rank 1 is the talent (401937), ranks 2 to 4 the trainer's at 32, 38 and 44 (#4700).
+	let out = run_qol(
+		r#"
+		Polestar.QoL.SetClassSpells({ PRIEST = "32=1240770:100:2:401937;38=1240771:100:3:1240770;44=1240772:100:4:1240771" })
+		levelUp(38)
+		emit(#cards)
+		KNOWN[401937] = true
+		cards = {}
+		levelUp(38)
+		emit(ids(cards[1] and cards[1].spells))
+		KNOWN[1240770] = true
+		cards = {}
+		levelUp(38)
+		emit(ids(cards[1] and cards[1].spells))"#,
+	);
+	assert_eq!(out[0], 0, "no talent: rank 3 is not offered");
+	assert_eq!(out[1], json!([1240771]), "talent known, rank 2 not trained yet: rank 3 counts");
+	assert_eq!(out[2], json!([1240771]), "rank 2 known: rank 3");
+}
+
+#[test]
 fn a_level_with_nothing_new_shows_no_card_and_a_rank_after_a_missed_one_still_counts() {
 	let out = run_qol(
 		r#"
@@ -375,6 +397,23 @@ fn a_new_rank_learned_at_the_trainer_tells_the_old_ranks_once() {
 	assert_eq!(out[2], 2, "the same list is not told again");
 }
 
+#[test]
+fn trainer_check_ignores_secret_unit_race_id() {
+	let out = run_qol(
+		r#"
+		local SECRET = 1
+		local origSecret, origRace = issecretvalue, UnitRace
+		issecretvalue = function(v) return v == SECRET or (origSecret and origSecret(v)) end
+		UnitRace = function() return "Human", "Human", SECRET end
+		q.money = 1000
+		levelUp(10)
+		local n = cards[1]
+		UnitRace, issecretvalue = origRace, origSecret
+		emit({ count = #cards, hasElfSpell = #ids(n and n.spells), errors = #Polestar.Errors() })"#,
+	);
+	assert_eq!(out[0], json!({ "count": 1, "hasElfSpell": 4, "errors": 0 }));
+}
+
 // ---------------------------------------------------------------------------
 // Section 2: the cards
 // ---------------------------------------------------------------------------
@@ -401,7 +440,7 @@ local function card()
 	return { shown = on, kind = m and m.kind or nil, title = on and f.Title:GetText() or nil, giver = on and f.Giver:IsShown() and f.Giver:GetText() or nil,
 		route = on and f.Route:IsShown() and f.Route:GetText() or nil, icons = icons, more = on and f.SpellMore:IsShown() and f.SpellMore:GetText() or nil,
 		act = on and f.Act:IsShown() and (f.Act.Label and f.Act.Label:GetText() or f.Act:GetText()) or nil,
-		buttons = on and (f.Act:IsShown() or f.Open:IsShown() or f.ShowMe:IsShown()) or false,
+		buttons = on and f.Act:IsShown() or false,
 		laterFirst = on and select(2, f.Later:GetPoint(1)) == f or false }
 end
 local function lastCall(name)
@@ -598,4 +637,19 @@ fn a_spell_tooltip_sits_beside_the_card_never_over_its_lines() {
 	);
 	assert_eq!(out[0], json!({ "point": "TOPLEFT", "rel": true, "relPoint": "TOPRIGHT", "side": "right" }));
 	assert_eq!(out[1], json!({ "point": "TOPRIGHT", "rel": true, "relPoint": "TOPLEFT", "side": "left" }));
+}
+
+#[test]
+fn class_trainer_panel_is_removed() {
+	let out = run_qol(
+		r#"
+		emit({
+			panel = (Polestar.UI and Polestar.UI.TrainerPanel) == nil,
+			spellValue = Polestar.QoL.SpellValue == nil,
+			trainerPlan = S.TrainerPlan == nil,
+			frame = PolestarTrainerPanel == nil,
+		})
+		"#,
+	);
+	assert_eq!(out[0], json!({ "panel": true, "spellValue": true, "trainerPlan": true, "frame": true }));
 }

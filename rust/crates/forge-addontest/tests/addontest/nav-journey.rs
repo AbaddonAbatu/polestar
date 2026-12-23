@@ -180,8 +180,14 @@ fn plan_anywhere_shift_click_on_the_planned_spot_s_own_pin_lets_it_go_pins_take_
 		for _, p in ipairs(nav.pins()) do if p.data.layer.name == "nav.target" then targetPin = p end end
 		nav.click(targetPin, "LeftButton")
 		emit({ pin = targetPin ~= nil, target = N.GetTarget() == nil })
+		-- Shift with Ctrl still releases the pin, but never plans on the canvas.
+		stub.canvasClick()
+		keys(true, false, true)
+		for _, p in ipairs(nav.pins()) do if p.data.layer.name == "nav.target" then nav.click(p) end end
+		emit({ released = N.GetTarget() == nil, took = stub.canvasClick() })
 	"#);
 	assert_eq!(out[0], json!({ "pin": true, "target": true }));
+	assert_eq!(out[1], json!({ "released": true, "took": false }));
 }
 
 #[test]
@@ -236,6 +242,572 @@ fn plan_anywhere_shift_click_on_the_minimap_goes_to_the_spot_under_the_cursor_of
 	assert_eq!(spot["label"], "Testshire 55, 50");
 	assert_eq!(out[1], true);
 	assert_eq!(out[2], json!({ "target": true, "said": true }));
+}
+
+#[test]
+fn follow_blizzard_leaves_ctrl_to_the_world_map_and_keeps_shift_and_alt_planning() {
+	let out = run(r#"
+		nav.showWorldMap(9000)
+		stub.canvas.cursor = { 0.7, 0.3 }
+		nav.viewRadius = 200
+		stub.cursor = { 105, 70 }
+		keys(false, false, true)
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+		Polestar.Set("nav.followBlizzard", true)
+		stub.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+		emit({ stub.canvasClick(), label() })
+		ChatEdit_GetActiveWindow = function() return {} end
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+		ChatEdit_GetActiveWindow = function() return nil end
+		Polestar.Set("nav.mapPlan", false)
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+		Polestar.Set("nav.mapPlan", true)
+		keys(true)
+		emit({ stub.canvasClick(), label() })
+		stub.canvas.cursor = { 0.2, 0.8 }
+		keys(false, true)
+		stub.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+		emit(label())
+		for _, p in ipairs(nav.pins()) do if p.data.layer.name == "nav.target" then stub.foci = { p } end end
+		assert(stub.foci[1])
+		stub.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+		emit(label())
+		keys(true)
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+	"#);
+	assert_eq!(out[0], false);
+	assert_eq!(out[1], json!([false, false]));
+	assert_eq!(out[2], false);
+	assert_eq!(out[3], false);
+	assert_eq!(out[4], json!([true, "Testshire 70, 30"]));
+	assert_eq!(out[5], "Testshire 20, 80");
+	assert_eq!(out[6], false, "Alt-click on the world target still releases it");
+	assert_eq!(out[7], "Testshire 55, 50");
+}
+
+#[test]
+fn plan_anywhere_ctrl_click_replaces_a_minimap_target_and_releases_it_by_spot_or_pin() {
+	let out = run(r#"
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 })
+		Polestar.Set("nav.followBlizzard", true)
+		nav.viewRadius = 200
+		keys(false, false, true)
+		stub.cursor = { 70 + 35, 70 }
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+		stub.cursor = { 70 - 35, 70 }
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		emit(label())
+		-- The target takes mouse input itself, so the parent Minimap never sees this click.
+		stub.RunScript(Minimap, "OnMouseUp", "LeftButton")
+		local pin = assert(Polestar.Pins.GetMinimapFrames("nav.target")[1])
+		nav.click(pin, "RightButton")
+		keys(false, true, true)
+		nav.click(pin)
+		emit(label())
+		keys(false, false, true)
+		nav.click(pin)
+		emit(label())
+	"#);
+	assert_eq!(out[0], "Testshire 55, 50");
+	assert_eq!(out[1], "Testshire 45, 50");
+	assert_eq!(out[2], "Guide step");
+	assert_eq!(out[3], "Testshire 45, 50");
+	assert_eq!(out[4], "Guide step");
+}
+
+const BLIZZARD_PIN: &str = r#"
+local pin
+function C_Map.GetUserWaypoint() return pin end
+local function update(map, x, y)
+	pin = map and { uiMapID = map, position = { x = x, y = y } }
+	stub.fire("USER_WAYPOINT_UPDATED")
+	stub.runTimers()
+end
+"#;
+const FOLLOW_BLIZZARD: Option<&str> = Some("PolestarDB = { schema = 1, settings = { nav = { followBlizzard = true } } }");
+
+fn run_with_pin(script: &str) -> Vec<Value> {
+	run_with(script, BLIZZARD_PIN, FOLLOW_BLIZZARD, true)
+}
+
+#[test]
+fn follow_blizzard_moves_the_target_once_per_change_and_returns_to_the_current_guide_point() {
+	let out = run_with_pin(
+		r#"
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		local plans, replan = 0, N.travel.Replan
+		N.travel.Replan = function(...) plans = plans + 1; return replan(...) end
+		update(9000, 0.25, 0.75)
+		local t = N.GetTarget()
+		emit({ label = label(), mine = t.mine == true, picked = N.IsOverride(), plans = plans, duplicate = Polestar.Pins.GetLayer("nav.target") ~= nil })
+		-- A fresh point at the same place is still the same pin.
+		pin = { uiMapID = 9000, position = { GetXY = function() return 0.25, 0.75 end } }
+		stub.fire("USER_WAYPOINT_UPDATED")
+		stub.runTimers()
+		emit({ N.GetTarget() == t, plans })
+		-- Removing and replacing it in one frame must not briefly replan for the guide.
+		pin = nil
+		stub.fire("USER_WAYPOINT_UPDATED")
+		update(9000, 0.26, 0.75) -- close enough that a second map click would have toggled it off
+		emit({ label(), plans })
+		update(9001, 0.26, 0.75)
+		emit({ label(), plans })
+		nav.setWaypoint({ map = 9000, x = 40, y = 60, label = "Next goal" })
+		update()
+		emit({ label = label(), picked = N.IsOverride(), pin = Polestar.Pins.GetLayer("nav.target") ~= nil, writes = #nav.userWaypoints })
+	"#,
+	);
+	assert_eq!(out[0], json!({ "label": "Testshire 25, 75", "mine": true, "picked": true, "plans": 1, "duplicate": false }));
+	assert_eq!(out[1], json!([true, 1]));
+	assert_eq!(out[2], json!(["Testshire 26, 75", 2]));
+	assert_eq!(out[3], json!(["Farland 26, 75", 3]));
+	assert_eq!(out[4], json!({ "label": "Next goal", "picked": false, "pin": true, "writes": 0 }));
+}
+
+#[test]
+fn follow_blizzard_retries_an_unreadable_change_on_landing_without_reviving_a_displaced_pin() {
+	let out = run_with_pin(
+		r#"
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		local read = C_Map.GetUserWaypoint
+		local function fly(x)
+			nav.taxi = true
+			stub.fire("PLAYER_CONTROL_LOST")
+			C_Map.GetUserWaypoint = function() error("restricted") end
+			if x then update(9000, x, 0.75) else update() end
+			emit(label())
+		end
+		local function land(event)
+			nav.taxi = false
+			C_Map.GetUserWaypoint = read
+			stub.fire(event or "PLAYER_CONTROL_GAINED")
+			stub.runTimers()
+			emit(label())
+		end
+		update(9000, 0.25, 0.75)
+		fly(0.35)
+		land()
+		fly(nil)
+		nav.setWaypoint({ map = 9000, x = 40, y = 60, label = "New step" })
+		land("PLAYER_ENTERING_WORLD")
+		fly(0.45)
+		N.ReleaseTarget() -- a guide choice while the native read is still pending
+		land()
+		assert(#Polestar.Errors() == 0)
+	"#,
+	);
+	assert_eq!(&out[0..2], &[json!("Testshire 25, 75"), json!("Testshire 35, 75")], "a replacement is read on landing");
+	assert_eq!(&out[2..4], &[json!("Testshire 35, 75"), json!("New step")], "a removal returns to the latest step");
+	assert_eq!(&out[4..6], &[json!("New step"), json!("New step")], "a guide choice wins over a delayed read");
+}
+
+#[test]
+fn follow_blizzard_guide_choice_replaces_the_native_pin_and_later_ctrl_click_works() {
+	for wui in [false, true] {
+		let script = r#"
+		local clears = 0
+		function C_Map.SetUserWaypoint(p)
+			pin = p
+			stub.fire("USER_WAYPOINT_UPDATED")
+		end
+		function C_Map.ClearUserWaypoint()
+			clears = clears + 1
+			pin = nil
+			stub.fire("USER_WAYPOINT_UPDATED")
+		end
+		if WUI then
+			local flag
+			WaypointUIAPI = { Navigation = {
+				NewUserNavigation = function(p)
+					C_Map.SetUserWaypoint({ uiMapID = p.mapID, position = CreateVector2D(p.x / 100, p.y / 100) })
+					flag = p.flags
+				end,
+				IsUserNavigationFlagged = function(f) return f == flag end,
+				ClearUserNavigation = function() flag = nil; C_Map.ClearUserWaypoint() end,
+			} }
+		end
+		nav.place(0, 0)
+		Polestar.Set("nav.blizzardWaypoint", true)
+		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
+		stub.runTimers()
+		update(9000, 0.25, 0.75)
+		nav.setWaypoint({ map = 9000, x = 60, y = 50, label = "Chosen goal" })
+		-- An ordinary Engine waypoint update must leave the override alone.
+		emit({ label(), clears, pin.position.x })
+		N.ReleaseTarget()
+		stub.runTimers()
+		emit({ label(), N.IsOverride(), clears, N.bridges.OwnsPin(), pin.position.x })
+		-- Ctrl-clicking the same spot again after returning to the guide works.
+		update(9000, 0.25, 0.75)
+		emit({ label(), N.IsOverride() })
+		-- Changing step clears the followed pin and lets the new step publish its own.
+		nav.changeStep(2, { map = 9000, x = 70, y = 50, label = "Next step" })
+		stub.runTimers()
+		emit({ label(), N.IsOverride(), clears, N.bridges.OwnsPin(), pin.position.x })
+		-- Clearing the waypoint also clears the followed native pin.
+		update(9000, 0.25, 0.75)
+		N.ClearTarget()
+		stub.runTimers()
+		emit({ label(), clears, pin == nil })
+	"#;
+		let out = run_with_pin(&format!("local WUI = {wui}\n{script}"));
+		assert_eq!(out[0], json!(["Testshire 25, 75", 0, 0.25]));
+		assert_eq!(out[1], json!(["Chosen goal", false, 1, true, 0.6]));
+		assert_eq!(out[2], json!(["Testshire 25, 75", true]));
+		assert_eq!(out[3], json!(["Next step", false, 2, true, 0.7]));
+		assert_eq!(out[4], json!([false, 3, true]));
+	}
+}
+
+#[test]
+fn follow_blizzard_guide_choice_keeps_a_replacement_and_handles_missing_clear_api() {
+	let out = run_with_pin(
+		r#"
+		local clears = 0
+		function C_Map.ClearUserWaypoint()
+			clears = clears + 1
+			pin = nil
+			stub.fire("USER_WAYPOINT_UPDATED")
+		end
+		Polestar.Set("nav.blizzardWaypoint", false)
+		Polestar.Set("nav.worldTrail", false)
+		Polestar.Set("nav.gameMarker", false)
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		-- Another addon places a newer pin before the deferred read.
+		pin = { uiMapID = 9000, position = { x = 0.35, y = 0.65 } }
+		stub.fire("USER_WAYPOINT_UPDATED")
+		N.ReleaseTarget()
+		stub.runTimers()
+		emit({ label(), clears, pin.position.x })
+		update(9000, 0.4, 0.6)
+		local clear = C_Map.ClearUserWaypoint
+		C_Map.ClearUserWaypoint = nil
+		N.ReleaseTarget()
+		stub.runTimers()
+		emit({ label(), clears, pin.position.x })
+		C_Map.ClearUserWaypoint = function() error("restricted") end
+		update(9000, 0.45, 0.6)
+		N.ReleaseTarget()
+		stub.runTimers()
+		emit({ label(), clears, pin.position.x, #Polestar.Errors() })
+		C_Map.ClearUserWaypoint = clear
+		update(9000, 0.5, 0.6)
+		N.BackToGuide()
+		stub.runTimers()
+		emit({ label(), clears, pin == nil })
+		-- A fresh Ctrl-click at the same spot is not swallowed by a stale event.
+		update(9000, 0.5, 0.6)
+		emit(label())
+	"#,
+	);
+	assert_eq!(out[0], json!(["Guide step", 0, 0.35]));
+	assert_eq!(out[1], json!(["Guide step", 0, 0.4]));
+	assert_eq!(out[2], json!(["Guide step", 0, 0.45, 0]));
+	assert_eq!(out[3], json!(["Guide step", 1, true]));
+	assert_eq!(out[4], "Testshire 50, 60");
+}
+
+#[test]
+fn follow_blizzard_a_queued_pin_cannot_take_back_the_arrow_from_a_guide_choice() {
+	let out = run_with_pin(
+		r#"
+		function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		local function choose(x)
+			pin = { uiMapID = 9000, position = { x = x, y = 0.75 } }
+			stub.fire("USER_WAYPOINT_UPDATED")
+			N.ReleaseTarget()
+			stub.runTimers()
+			emit({ label(), pin and pin.position.x or false })
+		end
+		-- No override yet when the goal is clicked.
+		choose(0.35)
+		update(9000, 0.25, 0.75)
+		emit(label())
+		-- A nearby replacement is still a different native pin.
+		choose(0.25005)
+		-- An automatic step expires a Shift-click, but is no new guide choice.
+		Polestar.Engine.AutomaticStepChange = function() return true end
+		J.PlanTo(9000, 50, 60, "Picked")
+		pin = { uiMapID = 9000, position = { x = 0.4, y = 0.6 } }
+		stub.fire("USER_WAYPOINT_UPDATED")
+		nav.changeStep(2, { map = 9000, x = 70, y = 50, label = "Next step" })
+		stub.runTimers()
+		emit(label())
+		update()
+		emit(label())
+	"#,
+	);
+	assert_eq!(out[0], json!(["Guide step", 0.35]), "{out:?}");
+	assert_eq!(out[1], "Testshire 25, 75");
+	assert_eq!(out[2], json!(["Guide step", 0.25005]), "{out:?}");
+	assert_eq!(out[3], "Testshire 40, 60");
+	assert_eq!(out[4], "Next step");
+}
+
+#[test]
+fn follow_blizzard_disabling_follow_does_not_replace_the_players_pin_with_the_guide() {
+	let out = run_with_pin(
+		r#"
+		function C_Map.SetUserWaypoint(p) pin = p; stub.fire("USER_WAYPOINT_UPDATED") end
+		function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+		Polestar.Set("nav.blizzardWaypoint", true)
+		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		Polestar.Set("nav.followBlizzard", false)
+		stub.runTimers()
+		N.Reapply()
+		emit({ label(), pin.position.x, N.bridges.OwnsPin() })
+		update()
+		N.Reapply()
+		emit({ pin.position.x, N.bridges.OwnsPin() })
+	"#,
+	);
+	assert_eq!(out[0], json!(["Guide step", 0.25, false]));
+	assert_eq!(out[1], json!([0.7, true]));
+}
+
+#[test]
+fn follow_blizzard_does_not_clear_a_secret_pin_or_revive_it_after_combat() {
+	let out = run_with_pin(
+		r#"
+		local clears, secret = 0, nil
+		function issecretvalue(v) return secret ~= nil and v == secret end
+		function C_Map.ClearUserWaypoint() clears = clears + 1; pin = nil end
+		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		N.Hold(9000, 40, 50, "Your corpse", nil, 12)
+		secret = pin.position
+		stub.fire("USER_WAYPOINT_UPDATED")
+		stub.runTimers()
+		N.ReleaseTarget()
+		emit({ label(), N.GetTarget().z, clears, pin ~= nil })
+		secret = nil
+		stub.fire("PLAYER_REGEN_ENABLED")
+		stub.runTimers()
+		N.Unhold()
+		emit({ label(), clears, #Polestar.Errors() })
+	"#,
+	);
+	assert_eq!(out[0], json!(["Your corpse", 12, 0, true]));
+	assert_eq!(out[1], json!(["Guide step", 0, 0]));
+}
+
+#[test]
+fn follow_blizzard_guide_choice_does_not_clear_a_pin_after_another_target_takes_over() {
+	let out = run_with_pin(
+		r#"
+		local clears = 0
+		function C_Map.ClearUserWaypoint() clears = clears + 1; pin = nil end
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		API.Navigate("Helper", 9000, 0.5, 0.6, "Other addon")
+		N.ReleaseTarget()
+		stub.runTimers()
+		emit({ label(), clears, pin.position.x })
+	"#,
+	);
+	assert_eq!(out[0], json!(["Guide step", 0, 0.25]));
+}
+
+#[test]
+fn follow_blizzard_late_events_leave_a_new_pick_or_another_addons_target_alone_even_at_the_same_spot() {
+	let out = run_with_pin(
+		r#"
+		update(9000, 0.25, 0.75)
+		local picked = J.PlanTo(9000, 25, 75, "Picked")
+		update(9000, 0.25, 0.75)
+		emit(N.GetTarget() == picked)
+		update()
+		emit(N.GetTarget() == picked)
+		update(9000, 0.25, 0.75)
+		emit(label())
+		API.Navigate("Helper", 9000, 0.25, 0.75, "Camp")
+		update(9000, 0.25, 0.75)
+		update()
+		emit({ label(), API.Cancel("Helper") })
+		pin = { uiMapID = 9000, position = CreateVector2D(0.35, 0.65) }
+		stub.fire("USER_WAYPOINT_UPDATED")
+		API.Navigate("Helper", 9000, 0.5, 0.5, "New pick")
+		stub.runTimers()
+		update(9000, 0.35, 0.65)
+		emit({ label(), API.Cancel("Helper") })
+	"#,
+	);
+	assert_eq!(out[0], true);
+	assert_eq!(out[1], true);
+	assert_eq!(out[2], "Testshire 25, 75", "the pin can be set afresh after removal");
+	assert_eq!(out[3], json!(["Camp", true]));
+	assert_eq!(out[4], json!(["New pick", true]));
+}
+
+#[test]
+fn follow_blizzard_a_pin_removed_during_a_corpse_run_does_not_return_after_it() {
+	let out = run_with_pin(
+		r#"
+		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Guide step" })
+		update(9000, 0.25, 0.75)
+		emit(label())
+		N.Hold(9000, 70, 50, "Your corpse")
+		update()
+		emit(label())
+		N.Unhold()
+		emit(label())
+	"#,
+	);
+	assert_eq!(out[0], "Testshire 25, 75");
+	assert_eq!(out[1], "Your corpse");
+	assert_eq!(out[2], "Guide step");
+}
+
+#[test]
+fn follow_blizzard_reads_an_existing_pin_at_login_or_when_enabled_and_leaves_it_in_place_when_disabled() {
+	for enabled in [false, true] {
+		let out = run_with(
+			r#"
+			pin = { uiMapID = 9000, position = { GetXY = function() return 0.25, 0.75 end } }
+			stub.login()
+			emit(label())
+			Polestar.Set("nav.followBlizzard", true)
+			stub.runTimers()
+			emit(label())
+			Polestar.Set("nav.followBlizzard", false)
+			stub.runTimers()
+			emit(label())
+			update(9000, 0.5, 0.6)
+			emit({ label(), #nav.userWaypoints })
+		"#,
+			BLIZZARD_PIN,
+			if enabled { FOLLOW_BLIZZARD } else { None },
+			false,
+		);
+		assert_eq!(out[0], if enabled { json!("Testshire 25, 75") } else { json!(false) });
+		assert_eq!(out[1], "Testshire 25, 75");
+		assert_eq!(out[2], false);
+		assert_eq!(out[3], json!([false, 0]));
+	}
+}
+
+#[test]
+fn follow_blizzard_missing_or_invalid_points_leave_manual_navigation_alone() {
+	let out = run_with_pin(
+		r#"
+		local picked = J.PlanTo(9000, 25, 75, "Picked")
+		update(9000, 0.5, nil)
+		update(9000, -0.1, 0.5)
+		update(12345, 0.5, 0.5)
+		C_Map.GetUserWaypoint = function() error("restricted") end
+		update(9000, 0.5, 0.5)
+		C_Map.GetUserWaypoint = nil
+		update(9000, 0.5, 0.5)
+		emit({ N.GetTarget() == picked, #Polestar.Errors() })
+	"#,
+	);
+	assert_eq!(out[0], json!([true, 0]));
+}
+
+#[test]
+fn follow_blizzard_never_imports_a_bridge_write_or_overwrites_a_replacement() {
+	for wui in [false, true] {
+		let script = r#"
+		local writes, clears, flag = 0, 0
+		function C_Map.SetUserWaypoint(p)
+			writes = writes + 1
+			-- The client can round the fraction we sent.
+			p.position = CreateVector2D(p.position.x + 1e-8, p.position.y)
+			pin = p
+			stub.fire("USER_WAYPOINT_UPDATED") -- synchronous, before the bridge can record ownership
+		end
+		function C_Map.ClearUserWaypoint()
+			clears = clears + 1
+			pin = nil
+			stub.fire("USER_WAYPOINT_UPDATED")
+		end
+		if WUI then
+			WaypointUIAPI = { Navigation = {
+				NewUserNavigation = function(p)
+					C_Map.SetUserWaypoint({ uiMapID = p.mapID, position = CreateVector2D(p.x / 100, p.y / 100) })
+					flag = p.flags
+				end,
+				IsUserNavigationFlagged = function(f) return f == flag end,
+				ClearUserNavigation = function() flag = nil; C_Map.ClearUserWaypoint() end,
+			} }
+		end
+		nav.place(0, 0)
+		Polestar.Set("nav.blizzardWaypoint", true)
+		nav.setWaypoint({ map = 9000, x = 70, y = 50, label = "Guide step" })
+		stub.runTimers()
+		emit({ label(), N.bridges.OwnsPin(), writes })
+		-- A nearby replacement before Waypoint UI drops its flag, with a
+		-- refresh before Journey reads it. Both points display as 70, 50.
+		pin = { uiMapID = 9000, position = CreateVector2D(0.70005, 0.5) }
+		stub.fire("USER_WAYPOINT_UPDATED")
+		N.Reapply()
+		N.Reapply()
+		stub.runTimers()
+		Polestar.Set("nav.worldTrail", true)
+		N.Reapply()
+		stub.runTimers()
+		emit({ label(), N.bridges.OwnsPin(), writes, clears, pin.position.x })
+		pin = nil
+		stub.fire("USER_WAYPOINT_UPDATED")
+		N.Reapply()
+		stub.runTimers()
+		emit({ label(), N.IsOverride(), writes, clears, N.bridges.OwnsPin() })
+		Polestar.Set("nav.worldTrail", false)
+		Polestar.Set("nav.blizzardWaypoint", false)
+		stub.runTimers()
+		emit({ label(), writes, clears, pin == nil })
+		-- Replace the mirror in the same frame, before the queued read.
+		Polestar.Set("nav.gameMarker", false)
+		Polestar.Set("nav.blizzardWaypoint", true)
+		assert(pin)
+		update(9000, 0.70005, 0.5)
+		emit({ N.IsOverride(), N.bridges.OwnsPin(), pin.position.x })
+	"#;
+		let out = run_with_pin(&format!("local WUI = {wui}\n{script}"));
+		assert_eq!(out[0], json!(["Guide step", true, 1]));
+		assert_eq!(out[1], json!(["Testshire 70, 50", false, 1, 0, 0.70005]));
+		assert_eq!(out[2], json!(["Guide step", false, 2, 0, true]));
+		assert_eq!(out[3], json!(["Guide step", 2, 1, true]));
+		assert_eq!(out[4], json!([true, false, 0.70005]), "same frame, Waypoint UI = {wui}");
+	}
+}
+
+#[test]
+fn follow_blizzard_leaves_a_pin_writing_follower_and_tomtom_in_control() {
+	let out = run_with(
+		r#"
+		Polestar.Set("nav.followTomTom", true)
+		API.Follow("Helper", function() end, { pin = true })
+		update(9000, 0.1, 0.2)
+		emit(label())
+		API.Unfollow("Helper")
+		update(9000, 0.25, 0.75)
+		emit({ label(), #TomTom.adds })
+		Polestar.Set("nav.useTomTomArrow", true)
+		local uid = TomTom.arrow
+		emit({ label(), uid.from, uid.world, uid.minimap, N.TomTomArrowGuides() })
+		TomTom:AddWaypoint(9000, 0.5, 0.5, { title = "Camp" })
+		update()
+		emit(label())
+	"#,
+		&format!("{REAL_TOMTOM}{BLIZZARD_PIN}"),
+		FOLLOW_BLIZZARD,
+		true,
+	);
+	assert_eq!(out[0], false);
+	assert_eq!(out[1], json!(["Testshire 25, 75", 0]));
+	assert_eq!(out[2], json!(["Testshire 25, 75", "Polestar", false, false, true]));
+	assert_eq!(out[3], "Camp");
 }
 
 #[test]
@@ -648,6 +1220,46 @@ fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_a
 	assert_eq!(out[4], true);
 }
 
+#[test]
+fn follow_tomtom_tracks_arrow_clears_in_place_updates_toggles_continent_points_and_hold_removals_6775() {
+	let out = run_with(
+		r#"
+		stub.runTimers()
+		local uid = TomTom:AddWaypoint(9000, 0.25, 0.75, { title = "Step one", from = "PathLabs" })
+		emit(label())
+		-- Mutating the same uid table in place must update Polestar's target.
+		uid[2], uid[3], uid.title = 0.4, 0.6, "Step two"
+		TomTom:SetCrazyArrow(uid)
+		local t = N.GetTarget()
+		emit({ label = label(), x = t.x, y = t.y })
+		-- Clearing the crazy arrow directly drops the followed target.
+		TomTom:SetCrazyArrow(nil)
+		emit(N.GetTarget() == nil)
+		-- Turning nav.followTomTom on picks up the arrow TomTom already points to.
+		Polestar.Set("nav.followTomTom", false)
+		local existing = TomTom:AddWaypoint(9100, 0.5, 0.5, { title = "Continent hop", from = "PathLabs" })
+		emit(N.GetTarget() == nil)
+		Polestar.Set("nav.followTomTom", true)
+		t = N.GetTarget()
+		emit({ label = label(), map = t and t.map or false, x = t and t.x or false, y = t and t.y or false })
+		-- Removing the followed waypoint during a corpse hold must not return after Unhold.
+		N.Hold(9000, 70, 50, "Your corpse")
+		TomTom:RemoveWaypoint(existing)
+		N.Unhold()
+		emit(N.GetTarget() == nil)
+	"#,
+		REAL_TOMTOM,
+		FOLLOW,
+		true,
+	);
+	assert_eq!(out[0], "Step one");
+	assert_eq!(out[1], json!({ "label": "Step two", "x": 40, "y": 60 }));
+	assert_eq!(out[2], true);
+	assert_eq!(out[3], true);
+	assert_eq!(out[4], json!({ "label": "Continent hop", "map": 9000, "x": 50, "y": 50 }));
+	assert_eq!(out[5], true);
+}
+
 // ---------------------------------------------------------------------------
 // /way
 // ---------------------------------------------------------------------------
@@ -820,8 +1432,8 @@ fn nearby_a_profession_trainer_teaches_the_next_rank_and_accepts_the_skill_3784(
 // and 63, each with its npc). Any other class standing beside them is sent to its side's own flight master
 // (Sindrayl, Faustron), a Druid to the nearer class one. First the addon's own travel data (Nav/TravelData.lua) names
 // the two by npc, then a small world: the grove's two class flight masters a few yards off, Sindrayl and Faustron
-// further away.
-fn nearby_flight(faction: &str, class: &str) -> Vec<Value> {
+// further away. `grove`: the two class flight masters' Codex records (their side, their spot).
+fn nearby_flight_in(faction: &str, class: &str, grove: &str) -> Vec<Value> {
 	run(&format!(
 		r#"
 		local cls = N.TaxiNpcClass or function() end
@@ -833,8 +1445,7 @@ fn nearby_flight(faction: &str, class: &str) -> Vec<Value> {
 			{{ 69, 0, 0, 600, 9000, 20, 50, 2, "Glade, Testshire" }},
 		}} }}, true)
 		local npcs = {{
-			[7] = {{ id = 7, name = "Silva", faction = "A", spawns = {{ {{ map = 9000, x = 52, y = 50 }} }} }},
-			[8] = {{ id = 8, name = "Bunthen", faction = "H", spawns = {{ {{ map = 9000, x = 52.4, y = 50 }} }} }},
+			{grove}
 			[9] = {{ id = 9, name = "Sindrayl", faction = "A", spawns = {{ {{ map = 9000, x = 80, y = 50 }} }} }},
 			[10] = {{ id = 10, name = "Faustron", faction = "H", spawns = {{ {{ map = 9000, x = 20, y = 50 }} }} }},
 		}}
@@ -851,6 +1462,14 @@ fn nearby_flight(faction: &str, class: &str) -> Vec<Value> {
 	))
 }
 
+const GROVE: &str = r#"
+			[7] = { id = 7, name = "Silva", faction = "A", spawns = { { map = 9000, x = 52, y = 50 } } },
+			[8] = { id = 8, name = "Bunthen", faction = "H", spawns = { { map = 9000, x = 52.4, y = 50 } } },"#;
+
+fn nearby_flight(faction: &str, class: &str) -> Vec<Value> {
+	nearby_flight_in(faction, class, GROVE)
+}
+
 #[test]
 fn nearby_flight_master_a_class_s_own_is_only_that_class_s_so_others_in_nighthaven_go_to_sindrayl_or_faustron() {
 	let real = json!(["DRUID", "DRUID", false]);
@@ -858,6 +1477,20 @@ fn nearby_flight_master_a_class_s_own_is_only_that_class_s_so_others_in_nighthav
 	assert_eq!(nearby_flight("Horde", "WARRIOR"), vec![real.clone(), json!("Faustron")], "a Horde Warrior");
 	assert_eq!(nearby_flight("Alliance", "DRUID"), vec![real.clone(), json!("Silva")], "an Alliance Druid: hers, beside him");
 	assert_eq!(nearby_flight("Horde", "DRUID"), vec![real, json!("Bunthen")], "a Horde Druid");
+}
+
+// #4609 (Synn, a Skyborne Druid): the Codex gives the two grove flight masters no side (TDB faction 994, friendly
+// to all), and Bunthen stood a step nearer, so an Alliance Druid was sent to him; his taxi node (63) is the Horde's.
+// Each class flight master is its node's side's alone.
+#[test]
+fn nearby_flight_master_a_class_s_own_is_its_taxi_node_s_side_alone_when_the_codex_gives_none_4609() {
+	let grove = r#"
+			[7] = { id = 7, name = "Silva", spawns = { { map = 9000, x = 52.4, y = 50 } } },
+			[8] = { id = 8, name = "Bunthen", spawns = { { map = 9000, x = 52, y = 50 } } },"#;
+	let real = json!(["DRUID", "DRUID", false]);
+	assert_eq!(nearby_flight_in("Alliance", "DRUID", grove), vec![real.clone(), json!("Silva")], "an Alliance Druid: hers");
+	assert_eq!(nearby_flight_in("Horde", "DRUID", grove), vec![real.clone(), json!("Bunthen")], "a Horde Druid: his");
+	assert_eq!(nearby_flight_in("Alliance", "WARRIOR", grove), vec![real, json!("Sindrayl")], "an Alliance Warrior");
 }
 
 // A French client whose names pack lands after the first /polestar near: the Codex then names its NPCs in
@@ -929,6 +1562,47 @@ fn nearby_rank_keeps_a_city_npc_on_the_city_map_not_its_zone_copy_a_yard_nearer(
 		})
 	"#);
 	assert_eq!(out[0], json!({ "map": 1454, "sameMap": true, "notCopy": true }));
+}
+
+// #6503: a player in Stormwind with their Hearthstone bound to Ironforge asking Nearby services for
+// a bank was sent to Barnum Stonemantle in Ironforge (31 s via Hearthstone vs ~45 s walking across
+// Stormwind). Hearthstone routes only beat the nearest non-hearth service when that service is at
+// least HEARTH_MIN_TRIP (180 s) away and hearthing saves at least HEARTH_MARGIN (120 s).
+#[test]
+fn nearby_find_does_not_spend_hearthstone_when_a_local_service_is_near_6503() {
+	let out = run(&[
+		CODEX,
+		r#"
+		npcs[20] = { id = 20, name = "Olivia Burnside", faction = "A", spawns = { { map = 9000, x = 52, y = 50 } } }
+		npcs[21] = { id = 21, name = "Barnum Stonemantle", faction = "A", spawns = { { map = 9000, x = 90, y = 50 } } }
+		roles.banker = { 20, 21 }
+		N.HEARTH_MIN_TRIP, N.HEARTH_MARGIN = 180, 120
+		local localWalk, hearthTrip = 45, 31
+		N.EstimateTravel = function(_, to, _, noHearth)
+			if to.id == 20 then return localWalk end
+			if to.id == 21 then return noHearth and 270 or hearthTrip end
+		end
+		local p1, s1 = Near.Find("bank")
+		localWalk, hearthTrip = 190, 100 -- >= 180 s, but saves only 90 s (< 120 s margin)
+		local p2, s2 = Near.Find("bank")
+		localWalk, hearthTrip = 240, 31 -- >= 180 s and saves 209 s (>= 120 s margin)
+		local p3, s3 = Near.Find("bank")
+		emit({
+			inCity = { p1.name, s1 },
+			smallSaving = { p2.name, s2 },
+			worthHearth = { p3.name, s3 },
+		})
+	"#,
+	]
+	.concat());
+	assert_eq!(
+		out[0],
+		json!({
+			"inCity": ["Olivia Burnside", 45],
+			"smallSaving": ["Olivia Burnside", 190],
+			"worthHearth": ["Barnum Stonemantle", 31],
+		})
+	);
 }
 
 #[test]
@@ -1036,9 +1710,11 @@ fn nearby_the_tracking_menus_carry_a_nearby_services_submenu_with_every_kind_pic
 			"Innkeeper",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Flight master",
 			"Stable master",
+			"Battlemaster",
 			"Transmogrifier"
 		])
 	);
@@ -1089,7 +1765,7 @@ fn nearby_a_trip_ends_at_the_service_or_on_back_to_the_guide_and_the_arrow_is_ba
 		Polestar.On("NAV_TRIP", function() trips = trips + 1 end)
 		Near.Go("repair")
 		local going = N.Trip()
-		local onTrip = { name = going and going.name, label = going and going.label, override = N.IsOverride() }
+		local onTrip = { name = going and going.name, label = going and going.label, override = N.IsOverride(), npc = going and going.npc or false }
 		Polestar.Fire("NAV_ARRIVED", N.GetTarget())
 		local before = N.Trip() ~= nil
 		stub.runTimers()
@@ -1103,7 +1779,7 @@ fn nearby_a_trip_ends_at_the_service_or_on_back_to_the_guide_and_the_arrow_is_ba
 	]
 	.concat());
 	let out = &out[0];
-	assert_eq!(out["onTrip"], json!({ "name": "Far Smith", "label": "Repair", "override": true }));
+	assert_eq!(out["onTrip"], json!({ "name": "Far Smith", "label": "Repair", "override": true, "npc": { "name": "Far Smith", "id": 2 } }), "the smith, for the target button to name first (#4872)");
 	assert_eq!(out["before"], true, "the arrival is drawn first");
 	assert_eq!(out["arrived"], json!({ "trip": true, "override": false, "said": true }));
 	assert_eq!(out["backed"], json!({ "ended": true, "trip": true, "override": false, "said": true, "again": false }));
@@ -1160,14 +1836,16 @@ fn back_to_the_guide_is_in_the_arrow_s_menu_for_any_point_of_your_own_and_lets_i
 	let out = run(r#"
 		nav.setWaypoint({ map = 9000, x = 50, y = 50, label = "Three Corners", stepIndex = 4, goalIndex = 1, kind = "goto", r = 8 })
 		local P = N.prompts
-		local guide = P.MenuItems() == nil
+		local function findBack(list)
+			for _, e in ipairs(list or {}) do if e.text == "Back to the guide" then return e end end
+		end
+		local guide = findBack(P.MenuItems()) == nil
 		N.SetTarget(9000, 70, 30, "Testshire 70, 30")
-		local items = P.MenuItems()
-		local texts = {}
-		for i, e in ipairs(items) do texts[i] = e.text end
-		items[#items].onClick(items[#items])
-		emit({ guide = guide, texts = texts, label = label(), own = N.IsOverride(), said = said("The arrow is back on the guide."), again = N.BackToGuide() })"#);
-	assert_eq!(out[0], json!({ "guide": true, "texts": ["Back to the guide"], "label": "Three Corners", "own": false, "said": true, "again": false }));
+		local back = findBack(P.MenuItems())
+		local hasBack = back ~= nil
+		if back then back.onClick(back) end
+		emit({ guide = guide, hasBack = hasBack, label = label(), own = N.IsOverride(), said = said("The arrow is back on the guide."), again = N.BackToGuide() })"#);
+	assert_eq!(out[0], json!({ "guide": true, "hasBack": true, "label": "Three Corners", "own": false, "said": true, "again": false }));
 }
 
 #[test]
@@ -1248,7 +1926,7 @@ fn nearby_the_vendor_page_food_and_drink_arrows_bullets_bows_and_guns_by_class_t
 		local function page()
 			local out = {}
 			for _, e in ipairs(Near.MenuItems()) do
-				if e.page then for _, p in ipairs(e.page) do out[#out + 1] = p.key end end
+				if e.key == "vendor" and e.page then for _, p in ipairs(e.page) do out[#out + 1] = p.key end end
 			end
 			return out
 		end
@@ -1306,7 +1984,7 @@ fn nearby_the_nearest_mailbox_of_the_player_s_side_from_the_codex_s_objects() {
 		local listed = false
 		for _, e in ipairs(Near.MenuItems()) do if e.key == "mailbox" then listed = e.label end end
 		Near.Go("mailbox")
-		local first = { label(), N.GetTarget().x, said("Nearest mailbox: Mailbox") }
+		local first = { label(), N.GetTarget().x, said("Nearest mailbox: Mailbox"), N.Trip().npc or false }
 		N.ClearTarget()
 		Near.Command("mail")
 		local alias = label()
@@ -1316,8 +1994,45 @@ fn nearby_the_nearest_mailbox_of_the_player_s_side_from_the_codex_s_objects() {
 	.concat());
 	let out = &out[0];
 	assert_eq!(out["listed"], "Mailbox", "the guide window's list carries it");
-	assert_eq!(out["first"], json!(["Mailbox", 54, true]), "the both-sides mailbox's nearer spawn; the Horde's and the sideless ones, nearer, never count");
+	assert_eq!(out["first"], json!(["Mailbox", 54, true, false]), "the both-sides mailbox's nearer spawn; the Horde's and the sideless ones, nearer, never count; no NPC to target (#4872)");
 	assert_eq!(out["alias"], "Mailbox", "/polestar near mail");
+}
+
+// #5445: Forever's mailboxes are both sides' ("AH"), and an Alliance paladin at Talrendis Point was sent to one in
+// Orgrimmar. A both-sides mailbox in the other side's capital (its spawn's map) or on its ground (Nav.danger's
+// towns and guard posts) is left out for that side; the side whose ground it is keeps it.
+fn nearby_mailbox_on_enemy_ground(faction: &str) -> Value {
+	let out = run(&[
+		CODEX,
+		format!("nav.faction = {}\n", lua_string(faction)).as_str(),
+		r#"
+		nav.maps[1454] = { c = 0, top = 1000, bottom = -1000, left = 1000, right = -1000, name = "Orgrimmar" }
+		local objects = {
+			[201] = { id = 201, name = "Mailbox", mailbox = true, faction = "AH", spawns = { { map = 1454, x = 50.5, y = 50 } } },
+			[202] = { id = 202, name = "Mailbox", mailbox = true, faction = "AH", spawns = { { map = 9000, x = 51, y = 50 } } },
+			[203] = { id = 203, name = "Mailbox", mailbox = true, faction = "AH", spawns = { { map = 9000, x = 60, y = 50 } } },
+		}
+		Polestar.Codex.Each = function(kind, fn)
+			if kind ~= "object" then return end
+			for _, id in ipairs({ 201, 202, 203 }) do fn(id, "Mailbox") end
+		end
+		Polestar.Codex.Object = function(id) return objects[id] end
+		Polestar.Compat.GetSkillRank = function() return nil end
+		-- 202 stands in a Horde town: on the Alliance's enemy ground.
+		N.danger.NearEnemyGround = function(c, wx, wy, f) return f == "Alliance" and math.abs(wy + 20) < 1 end
+		Near.Go("mailbox")
+		local t = N.GetTarget()
+		emit({ t.map, t.x })
+	"#,
+	]
+	.concat());
+	out[0].clone()
+}
+
+#[test]
+fn nearby_a_both_sides_mailbox_in_the_other_side_s_capital_or_town_is_left_out_5445() {
+	assert_eq!(nearby_mailbox_on_enemy_ground("Alliance"), json!([9000, 60]), "Orgrimmar's and the Horde town's mailboxes, nearer, never count");
+	assert_eq!(nearby_mailbox_on_enemy_ground("Horde"), json!([1454, 50.5]), "the Horde's own capital keeps its mailbox");
 }
 
 // #1639: Nearby services' Reagents sent a Scourge Mage in the Undercity to Thomas Mordan (4562) at the top
@@ -1393,8 +2108,10 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			"Reagents",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Stable master",
+			"Battlemaster",
 			"Transmogrifier"
 		])
 	);
@@ -1413,8 +2130,10 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			"Reagents",
 			"Bank",
 			"Mailbox",
+			"Anvil",
 			"Auction house",
 			"Stable master",
+			"Battlemaster",
 			"Transmogrifier"
 		]),
 		"no profession yet: the nearest trainer of any"
@@ -1481,4 +2200,25 @@ fn hold_on_nothing_takes_the_arrow_away_until_unhold_then_the_step_s_target_show
 	assert_eq!(out[0], json!({ "before": "Step one", "target": false, "held": true }));
 	assert_eq!(out[1], json!(false), "the guide's next goal waits under the hold");
 	assert_eq!(out[2], json!({ "label": "Goal two", "held": false }));
+}
+
+#[test]
+fn parse_way_zone_lookup_treats_secret_map_values_as_unavailable() {
+	let out = run(r#"
+		local function boom() error("secret touched") end
+		local SECRET = setmetatable({}, { __add = boom, __sub = boom, __mul = boom, __div = boom, __eq = boom,
+			__lt = boom, __le = boom, __index = boom, __tostring = function() return "secret" end })
+		local baseIsSecret = issecretvalue
+		function issecretvalue(v) return rawequal(v, SECRET) or (baseIsSecret and baseIsSecret(v)) end
+
+		local best = SECRET
+		C_Map.GetBestMapForUnit = function() return best end
+		local m1, err1 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		best = 9000
+		C_Map.GetMapInfo = function() return { parentMapID = SECRET } end
+		C_Map.GetMapChildrenInfo = function() return { { mapID = 9000, name = SECRET, mapType = SECRET } } end
+		local m2, err2 = Polestar.Nav.journey.ParseWay("Testshire 50 50")
+		emit({ m1 = m1 or false, hasErr1 = type(err1) == "string", m2 = m2 or false, hasErr2 = type(err2) == "string", errors = #Polestar.Errors() })
+	"#);
+	assert_eq!(out[0], json!({ "m1": false, "hasErr1": true, "m2": false, "hasErr2": true, "errors": 0 }));
 }

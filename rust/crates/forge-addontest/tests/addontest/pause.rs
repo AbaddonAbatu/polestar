@@ -27,6 +27,8 @@ const NAV_PRE: &str = r#"
 local P, N, nav = Polestar.Nav.prompts, Polestar.Nav, stub.nav
 nav.items[6948] = 1
 N.GetRoute = function() return { { kind = "hearth" }, { kind = "walk" } }, 1 end
+-- The arrow on the hearth leg shows its icon on the dial ("instruction"): the travel button lies on it (#4975).
+N.arrow.GetMode = function() return N.arrow.frame:IsShown() and "instruction" or nil end
 local wp = { map = 9000, x = 50, y = 20, label = "Somewhere", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 }
 local function look()
 	stub.runTimers()
@@ -575,7 +577,7 @@ fn an_armed_pause_lasts_through_a_reload_and_resumes_once_two_hours_have_passed_
 		run_qol(
 			"",
 			&saved,
-			&[QOL_PRE, r#"local said = 0; for _, m in ipairs(stub.messages) do if m:find("Paused for two hours without a dungeon", 1, true) then said = said + 1 end end; emit({ mode(), said })"#]
+			&[QOL_PRE, r#"local said = 0; for _, m in ipairs(stub.messages) do if m:find("Paused for 2 hours without a dungeon", 1, true) then said = said + 1 end end; emit({ mode(), said })"#]
 				.concat(),
 		)
 		.remove(0)
@@ -591,20 +593,20 @@ fn an_armed_pause_over_two_hours_old_resumes_on_the_way_into_a_dungeon_instead_o
 	let out = run_qol(
 		r#"stub.qol.instance = { map = 36, kind = "party" }"#,
 		&saved,
-		&[QOL_PRE, r#"local said = 0; for _, m in ipairs(stub.messages) do if m:find("Paused for two hours without a dungeon", 1, true) then said = said + 1 end end; emit({ mode(), said })"#]
-			.concat(),
+		&[QOL_PRE, r#"local said = 0; for _, m in ipairs(stub.messages) do if m:find("Paused for 2 hours without a dungeon", 1, true) then said = said + 1 end end; emit({ mode(), said })"#].concat(),
 	)
 	.remove(0);
 	assert_eq!(out, json!([false, 1]));
 }
 
-// jump(s): the clock `s` seconds on at once, then the timers due by then. expired(): how many times the two-hour line
-// was said.
+// jump(s): the clock `s` seconds on at once, then the timers due by then. expired(): how many times the expiry line
+// was said (`hours`: its length, 2 unless given).
 const TIMER_PRE: &str = r#"
 local function jump(s) stub.now = stub.now + s; stub.runTimers() end
-local function expired()
+local function expired(hours)
 	local n = 0
-	for _, m in ipairs(stub.messages) do if m:find("Paused for two hours without a dungeon: Polestar resumed.", 1, true) then n = n + 1 end end
+	local line = ("Paused for %s without a dungeon: Polestar resumed."):format(hours == 1 and "1 hour" or ((hours or 2) .. " hours"))
+	for _, m in ipairs(stub.messages) do if m:find(line, 1, true) then n = n + 1 end end
 	return n
 end
 "#;
@@ -687,6 +689,202 @@ fn an_armed_pause_loaded_with_time_left_ends_when_that_time_has_passed() {
 		.concat(),
 	);
 	assert_eq!(out, vec![json!(["armed", 0]), json!(["armed", 0]), json!([false, 1])], "armed an hour before the load: still armed a second short of the two hours, resumed after");
+}
+
+// #4786: how long a pause outside lasts is a setting (pause.lasts): 1, 2 (the default), 4 or 8 hours, or until the
+// player resumes it. The timer and a login after the time both follow it.
+#[test]
+fn a_pause_outside_lasts_as_long_as_the_setting_says_and_never_ends_by_itself_with_until_i_resume_it_4786() {
+	let out = run_qol(
+		"",
+		"",
+		&[
+			QOL_PRE,
+			TIMER_PRE,
+			r#"
+		Polestar.Set("pause.lasts", "1h")
+		Polestar.SetPaused(true, "hand")
+		jump(3599); emit({ mode(), expired(1) })
+		jump(2); emit({ mode(), expired(1) })
+		Polestar.Set("pause.lasts", "never")
+		Polestar.SetPaused(true, "hand")
+		jump(30 * 24 * 3600); stub.fire("PLAYER_ENTERING_WORLD"); stub.runTimers(); emit({ mode(), expired(1) })
+		Polestar.Set("pause.lasts", "8h")
+		stub.runTimers(); emit({ mode(), expired(8) })"#,
+		]
+		.concat(),
+	);
+	assert_eq!(
+		out,
+		vec![json!(["armed", 0]), json!([false, 1]), json!(["armed", 1]), json!([false, 1])],
+		"1 hour: armed a second short of it, resumed after it with its own line; until I resume it: still armed a month on, \
+		 through a loading screen; then 8 hours, a month after arming: resumed at once"
+	);
+	let saved =
+		format!("PolestarDB = {{ schema = 1, settings = {{ pause = {{ lasts = \"4h\" }} }} }} PolestarCharDB = {{ schema = 1, pause = {{ state = \"armed\", at = {} }} }}", 1791000000 - 3 * 3600);
+	let login = run_qol("", &saved, &[QOL_PRE, TIMER_PRE, r#"emit({ mode(), expired(4) }); jump(3601); emit({ mode(), expired(4) })"#].concat());
+	assert_eq!(login, vec![json!(["armed", 0]), json!([false, 1])], "4 hours: a login 3 hours after arming stays paused, and the timer ends it an hour on");
+}
+
+// Changed while armed, the new length counts from the arming: shorter than the time gone resumes at once, longer
+// moves the end (the old length's timer does nothing).
+#[test]
+fn changing_how_long_a_pause_lasts_while_armed_counts_from_when_it_was_armed_4786() {
+	let out = run_qol(
+		"",
+		"",
+		&[
+			QOL_PRE,
+			TIMER_PRE,
+			r#"
+		Polestar.SetPaused(true, "hand")
+		jump(3000); Polestar.Set("pause.lasts", "4h")
+		jump(5000); emit({ mode(), expired(2), expired(4) })
+		jump(6500); emit({ mode(), expired(4) })
+		Polestar.Set("pause.lasts", "2h"); Polestar.SetPaused(true, "hand")
+		jump(4000); Polestar.Set("pause.lasts", "1h"); emit({ mode(), expired(1) })"#,
+		]
+		.concat(),
+	);
+	assert_eq!(
+		out,
+		vec![json!(["armed", 0, 0]), json!([false, 1]), json!([false, 1])],
+		"2 hours made 4 after 50 minutes: still armed past the 2 hours, resumed after 4; 1 hour set 66 minutes in: resumed at once"
+	);
+}
+
+// "Until I resume it" (pause.lasts = "never"): only the player ends the pause — leaving an instance alive (whether
+// paused outside before going in, paused inside, or reloaded outside) keeps Polestar paused, and the pause line does
+// not promise an automatic resume on leaving.
+#[test]
+fn until_i_resume_it_stays_paused_after_leaving_an_instance() {
+	let out = run_qol(
+		"",
+		"",
+		&[
+			QOL_PRE,
+			TIMER_PRE,
+			r#"
+		local function said(needle)
+			local n = 0
+			for _, m in ipairs(stub.messages) do if m:find(needle, 1, true) then n = n + 1 end end
+			return n
+		end
+		Polestar.Set("pause.lasts", "never")
+		Polestar.SetPaused(true, "hand")
+		local pausedLine = ((stub.messages[#stub.messages] or ""):gsub("^.-Polestar|r: ", ""))
+		q.enterInstance(36)
+		local inside = mode()
+		q.leaveInstance()
+		local afterLeave = mode()
+		-- Pause inside an instance directly, then leave alive: still paused.
+		Polestar.SetPaused(false, "hand")
+		q.enterInstance(36)
+		Polestar.SetPaused(true, "hand")
+		q.leaveInstance()
+		local pausedInsideThenLeft = mode()
+		-- Switching back to 2h later while outside does not claim we just left a dungeon, and times from then.
+		Polestar.Set("pause.lasts", "2h")
+		stub.fire("PLAYER_ENTERING_WORLD", false, false); stub.runTimers()
+		local afterSwitch = mode()
+		jump(7201)
+		local after2h = mode()
+		emit({
+			pausedLine = pausedLine,
+			inside = inside,
+			afterLeave = afterLeave,
+			pausedInsideThenLeft = pausedInsideThenLeft,
+			afterSwitch = afterSwitch,
+			after2h = after2h,
+			leftLines = said("you are back out of the dungeon"),
+		})"#,
+		]
+		.concat(),
+	)
+	.remove(0);
+	assert!(!out["pausedLine"].as_str().unwrap().contains("resumes by itself when you leave the dungeon"), "pause line must not promise auto-resume on dungeon leave: {}", out["pausedLine"]);
+	assert_eq!(out["inside"], "inside");
+	assert_eq!(out["afterLeave"], "armed", "leaving a dungeon alive with Until I resume it stays paused");
+	assert_eq!(out["pausedInsideThenLeft"], "armed", "pausing inside and leaving alive stays paused");
+	assert_eq!(out["afterSwitch"], "armed", "switching back to 2h outside does not falsely resume for an earlier dungeon");
+	assert_eq!(out["after2h"], false, "after switching to 2h, the outside timer runs as normal");
+	assert_eq!(out["leftLines"], 0, "no 'back out of the dungeon' resume line");
+
+	// Reloading outside after being saved inside with pause.lasts = "never" also stays paused.
+	let saved = r#"PolestarDB = { schema = 1, settings = { pause = { lasts = "never" } } } PolestarCharDB = { schema = 1, pause = { state = "inside", at = 1791000000, map = 36 } }"#;
+	let reload = run_qol(
+		"",
+		saved,
+		&[QOL_PRE, r#"local said = 0; for _, m in ipairs(stub.messages) do if m:find("you are back out of the dungeon", 1, true) then said = said + 1 end end; emit({ mode(), said })"#].concat(),
+	);
+	assert_eq!(reload, vec![json!(["armed", 0])], "reloading outside with Until I resume it stays paused");
+}
+
+// Turning off "Auto-resume when leaving a dungeon" (pause.resumeOnLeave = false) keeps Polestar paused on instance exit
+// even when pause.lasts has a timer, never expires mid-instance, and starts the outside timer cleanly after leaving.
+#[test]
+fn turning_off_auto_resume_when_leaving_a_dungeon_keeps_polestar_paused_after_an_instance() {
+	let out = run_qol(
+		"",
+		"",
+		&[
+			QOL_PRE,
+			TIMER_PRE,
+			r#"
+		local function said(needle)
+			local n = 0
+			for _, m in ipairs(stub.messages) do if m:find(needle, 1, true) then n = n + 1 end end
+			return n
+		end
+		Polestar.Set("pause.resumeOnLeave", false)
+		Polestar.SetPaused(true, "hand")
+		local pausedLine = ((stub.messages[#stub.messages] or ""):gsub("^.-Polestar|r: ", ""))
+		q.enterInstance(36)
+		-- 3 hours inside a raid does not expire the pause.
+		jump(3 * 3600)
+		local stillIn = mode()
+		q.leaveInstance()
+		local afterLeave = mode()
+		-- Turning resumeOnLeave back on outside does not resume for the dungeon already left.
+		Polestar.Set("pause.resumeOnLeave", true)
+		stub.fire("PLAYER_ENTERING_WORLD", false, false); stub.runTimers()
+		local toggledOutside = mode()
+		-- Entering and leaving a new dungeon with it back on resumes again.
+		q.enterInstance(36)
+		q.leaveInstance()
+		local resumedNewRun = mode()
+		-- Back off: leaving starts a fresh 2h outside timer from when we left.
+		Polestar.Set("pause.resumeOnLeave", false)
+		Polestar.SetPaused(true, "hand")
+		q.enterInstance(36)
+		jump(3 * 3600)
+		q.leaveInstance()
+		jump(7199)
+		local before2h = mode()
+		jump(2)
+		local after2h = mode()
+		emit({
+			pausedLine = pausedLine,
+			stillIn = stillIn,
+			afterLeave = afterLeave,
+			toggledOutside = toggledOutside,
+			resumedNewRun = resumedNewRun,
+			before2h = before2h,
+			after2h = after2h,
+			leftLines = said("you are back out of the dungeon"),
+		})"#,
+		]
+		.concat(),
+	)
+	.remove(0);
+	assert!(!out["pausedLine"].as_str().unwrap().contains("resumes by itself when you leave the dungeon"), "pause line must not promise auto-resume on dungeon leave: {}", out["pausedLine"]);
+	assert_eq!(out["stillIn"], "inside", "inside an instance never expires");
+	assert_eq!(out["afterLeave"], "armed", "leaving alive with resumeOnLeave off stays paused");
+	assert_eq!(out["toggledOutside"], "armed", "re-enabling resumeOnLeave outside does not resume for an old run");
+	assert_eq!(out["resumedNewRun"], false, "a new dungeon run with resumeOnLeave on resumes on leave");
+	assert_eq!(out["before2h"], "armed", "fresh 2h outside timer runs from leaving the instance");
+	assert_eq!(out["after2h"], false, "outside timer expires 2h after leaving");
+	assert_eq!(out["leftLines"], 1, "only the run with resumeOnLeave on printed the dungeon-leave resume line");
 }
 
 // ------------------------------------------------------------------------------------------------------------

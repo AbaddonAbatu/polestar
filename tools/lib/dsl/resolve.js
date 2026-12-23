@@ -13,6 +13,7 @@ const SPAWN_CHECK_YARDS = 50;
 const FIND_ID_HINT = 'find the id with `polestar find <name>`, or give its name in quotes';
 
 const { buildCandidates } = require('./candidates');
+const { outsideTowns } = require('./towns');
 const { farmSpots } = require('./farmspots');
 const { applicable, raceSides, characterKeys, whoLabel } = require('./conditions');
 const { objectiveLabel } = require('./data');
@@ -24,8 +25,16 @@ const { escortOf } = require('./escort');
 const { goalHeight, spotHeight, gotoHeights } = require('./heights');
 const { goalArea, goalNode, goalInnkeeper, goalFlightMaster } = require('./places');
 const { areaNamed } = require('../data/areas');
-const { levelRange } = require('./when');
+const { levelRange, SPECS, specList } = require('./when');
 const { taughtSpellName } = require('./tokens');
+// The spells of the specialisation choice `spell` is one of (when.js SPECS), ascending: what a `spec` goal or
+// predicate carries as `specs`, the engine's key for the player's pick. null for a spell that is none.
+const specSpells = (spell) => {
+	const list = specList(spell);
+	return list ? list.map(([s]) => s).sort((a, b) => a - b) : null;
+};
+// "9788 (Armorsmith), 9787 (Weaponsmith), ...": every specialisation spell, for the error on any other.
+const specChoices = () => SPECS.flat().map(([s, n]) => `${s} (${n})`).join(', ');
 
 // A collect's sources are named only for an item that few creatures or
 // objects drop (at 2% or more, with spawns); past this it drops everywhere.
@@ -81,12 +90,16 @@ function nameOf(data, kind, id) {
 	return e && e.name ? String(e.name) : null;
 }
 
-// Distance between two points on one map: yards when the map's size is
-// known, else map percent.
-function distance(data, map, ax, ay, bx, by) {
-	const size = data.mapSize(map);
-	const dx = (ax - bx) * (size ? size.w / 100 : 1);
-	const dy = (ay - by) * (size ? size.h / 100 : 1);
+// A live pin can be on a map whose Era bounds have a different size and origin.
+function bounds(data, map, f) {
+	return (f !== 'e' && data.mapFrames.forever?.[map]) || data.frame(map);
+}
+
+function distance(data, map, f, ax, ay, bx, by) {
+	const frame = bounds(data, map, f);
+	const { sx, sy } = frame ? scaleOf(frame) : { sx: 1, sy: 1 };
+	const dx = (ax - bx) * sx;
+	const dy = (ay - by) * sy;
 	return Math.sqrt(dx * dx + dy * dy);
 }
 
@@ -128,7 +141,7 @@ function pickSpawn(data, candidates, zoneMap, prev, opts = {}) {
 			let best = null;
 			for (const { cand, s } of on) {
 				for (const p of s.pts) {
-					const d = distance(data, m, p[0], p[1], prev.x, prev.y);
+					const d = distance(data, m, s.f, p[0], p[1], prev.x, prev.y);
 					if (!best || d < best.d) best = { d, cand, x: p[0], y: p[1], f: s.f };
 				}
 			}
@@ -174,10 +187,14 @@ function onMap(data, all, map, sides, rares = false, qlvl) {
 		elites = on.filter((o) => split.elites.includes(o.cand));
 		on = on.filter((o) => split.normal.includes(o.cand));
 	}
-	const level = levelSplit(data, on.map((o) => o.cand), qlvl);
-	if (level) on = on.filter((o) => level.near.includes(o.cand));
+	// The common dropper bar can admit mobs that were below half the best
+	// chance, so exclude higher camps before deciding which odds to use.
+	const level = levelSplit(data, on.map((o) => o.cand), qlvl, true);
+	if (level) on = on.filter((o) => !level.above.includes(o.cand));
 	if (on.some((o) => typeof o.cand.chance === 'number')) {
-		const best = Math.max(...on.map(chanceOf));
+		// An isolated pet or named mob can drop every time (#7089).
+		const common = on.filter((o) => o.cand.kind === 'npc' && o.s.pts.length + o.s.more.length > (chanceOf(o) === 100 ? 3 : 1) && chanceOf(o) >= COMMON_SOURCE_BAR);
+		const best = Math.max(...(common.length ? common : on).map(chanceOf));
 		const likely = on.filter((o) => chanceOf(o) >= best / 2 && (chanceOf(o) >= 1 || best < 1));
 		if (likely.length) on = likely;
 	}
@@ -233,7 +250,7 @@ function spotNpcs(data, goal, sources, map, f, linked) {
 	const at = spots.map((spot) => {
 		const here = [];
 		mobs.forEach((m, i) => {
-			const n = m.pts.filter((p) => distance(data, map, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length;
+			const n = m.pts.filter((p) => distance(data, map, f, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length;
 			if (n > 0) here.push([i, n]);
 		});
 		return here.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
@@ -242,11 +259,11 @@ function spotNpcs(data, goal, sources, map, f, linked) {
 	const links = mobs.map((m) => !linked || linked.some((s) => s && s.kind === 'npc' && s.id === m.id));
 	const pts = mobs.flatMap((m) => m.pts);
 	const owners = mobs.flatMap((m, i) => m.pts.map(() => i));
-	const areas = spawnAreas(pts, data.frame(map));
+	const areas = spawnAreas(pts, bounds(data, map, f));
 	const expanded = spots.map((spot, si) => {
 		const counts = mobs.map(() => 0);
 		for (const area of areas) {
-			if (!area.some((p) => distance(data, map, pts[p][0], pts[p][1], spot.x, spot.y) <= spot.r + 1)) continue;
+			if (!area.some((p) => distance(data, map, f, pts[p][0], pts[p][1], spot.x, spot.y) <= spot.r + 1)) continue;
 			for (const p of area) counts[owners[p]]++;
 		}
 		const localIds = new Set(at[si].map(([i]) => i));
@@ -300,7 +317,7 @@ function loopNpcs(data, goal, drops, map, f) {
 	const likely = mobsOf(drops.likely);
 	const every = mobsOf(drops.all);
 	const at = (mobs, spot) => mobs
-		.map((m) => ({ m, n: m.pts.filter((p) => distance(data, map, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length }))
+		.map((m) => ({ m, n: m.pts.filter((p) => distance(data, map, f, p[0], p[1], spot.x, spot.y) <= spot.r + 1).length }))
 		.filter((x) => x.n > 0)
 		.sort((a, b) => b.n - a.n)
 		.map((x) => x.m);
@@ -309,9 +326,15 @@ function loopNpcs(data, goal, drops, map, f) {
 		return own.length ? own : at(every, spot);
 	});
 	const list = [];
-	for (const here of per) for (const m of here) if (!list.some((n) => n.npc === m.id)) list.push({ npc: m.id, npcName: m.name });
+	const ids = [];
+	// Empty route stops inherit only route targets. Append alternatives in spot order.
+	for (const alt of [false, true]) {
+		const rows = per.filter((_, i) => !!spots[i].alt === alt);
+		for (const here of rows) for (const m of here) if (!list.some((n) => n.npc === m.id)) list.push({ npc: m.id, npcName: m.name });
+		if (!alt && !list.length) list.push(...(goal.fromNpcs || []));
+		for (const here of rows) ids.push(!alt && !here.length ? list.map((n) => n.npc) : here.map((m) => m.id));
+	}
 	if (!list.length) return;
-	const ids = per.map((here) => (here.length ? here.map((m) => m.id) : list.map((n) => n.npc)));
 	delete goal.fromNpcsAt;
 	if (list.length <= MAX_SOURCE_NPCS && ids.every((l) => l.length === list.length)) {
 		goal.fromNpcs = list.slice(0, MAX_SOURCE_NPCS);
@@ -386,7 +409,7 @@ function pointSources(data, sources, map, f, x, y, near) {
 	const out = [];
 	for (const src of sources) {
 		let d = Infinity;
-		for (const p of spawnPointsOf(data, [src], map, f)) d = Math.min(d, distance(data, map, p[0], p[1], x, y));
+		for (const p of spawnPointsOf(data, [src], map, f)) d = Math.min(d, distance(data, map, f, p[0], p[1], x, y));
 		if (d <= near) out.push({ src, d });
 	}
 	out.sort((a, b) => a.d - b.d);
@@ -419,7 +442,7 @@ function eliteSplit(data, cands, sides, rares = false) {
 // -> { near, above } | null (no quest level, no chances, nothing near the
 // quest's level drops it at 1% while something does, or no far-above dropper
 // among the likely ones and none near crowded out)
-function levelSplit(data, cands, qlvl) {
+function levelSplit(data, cands, qlvl, common = false) {
 	if (!(qlvl > 0) || !cands.some((c) => typeof c.chance === 'number')) return null;
 	const chanceOf = (c) => c.chance || 0;
 	const likely = (list) => {
@@ -435,7 +458,7 @@ function levelSplit(data, cands, qlvl) {
 	if (Math.max(...rest.map(chanceOf)) < 1 && Math.max(...cands.map(chanceOf)) >= 1) return null;
 	const all = likely(cands);
 	const near = likely(rest);
-	return near.some((c) => !all.includes(c)) || above.some((c) => all.includes(c)) ? { near, above } : null;
+	return common || near.some((c) => !all.includes(c)) || above.some((c) => all.includes(c)) ? { near, above } : null;
 }
 
 // Whether a rare drops the item at the highest chance while normal sources
@@ -570,9 +593,9 @@ function extent90(pts, frame) {
 
 // Up to `cap` clusters spread evenly: start from the one nearest (x, y), then
 // repeatedly the one farthest from every pick (ties: more spawns, then position).
-function evenly(data, map, clusters, cap, x, y) {
+function evenly(data, map, f, clusters, cap, x, y) {
 	if (clusters.length <= cap) return clusters.slice();
-	const dist = (a, b) => distance(data, map, a.x, a.y, b.x, b.y);
+	const dist = (a, b) => distance(data, map, f, a.x, a.y, b.x, b.y);
 	const here = { x, y };
 	const tie = (a, b) => b.n - a.n || a.x - b.x || a.y - b.y;
 	const rest = clusters.slice().sort((a, b) => dist(a, here) - dist(b, here) || tie(a, b));
@@ -592,14 +615,14 @@ function evenly(data, map, clusters, cap, x, y) {
 }
 
 // The spots as a walk from (x, y): each next one the nearest left.
-function walk(data, map, spots, x, y) {
+function walk(data, map, f, spots, x, y) {
 	const left = spots.slice();
 	const out = [];
 	let at = { x, y };
 	while (left.length) {
 		let bi = 0;
 		for (let i = 1; i < left.length; i++) {
-			const d = distance(data, map, left[i].x, left[i].y, at.x, at.y) - distance(data, map, left[bi].x, left[bi].y, at.x, at.y);
+			const d = distance(data, map, f, left[i].x, left[i].y, at.x, at.y) - distance(data, map, f, left[bi].x, left[bi].y, at.x, at.y);
 			if (d < 0 || (d === 0 && (left[i].n > left[bi].n || (left[i].n === left[bi].n && (left[i].x - left[bi].x || left[i].y - left[bi].y) < 0)))) bi = i;
 		}
 		at = left.splice(bi, 1)[0];
@@ -653,7 +676,20 @@ function spawnPointsOf(data, sources, map, f) {
 	const pts = [];
 	for (const src of sources) {
 		for (const s of data.spawns(src.kind, src.id)) {
-			if (s.map === map && (s.f === 'e' ? 'e' : undefined) === f) pts.push(...s.pts, ...s.more);
+			if (s.map !== map) continue;
+			if ((s.f === 'e' ? 'e' : undefined) === f) {
+				pts.push(...s.pts, ...s.more);
+				continue;
+			}
+			const era = data.eraFrame(map);
+			const live = data.mapFrames.forever?.[map];
+			if (!era || !live || era.c !== live.c) continue;
+			const [src, dst] = s.f === 'e' ? [era, live] : [live, era];
+			const project = (n, a, b) => ((src[a] - dst[a]) * 100 + n * (src[b] - src[a])) / (dst[b] - dst[a]);
+			for (const [x, y] of [...s.pts, ...s.more]) {
+				const p = [project(x, 'left', 'right'), project(y, 'top', 'bottom')];
+				if (p.every(Number.isFinite)) pts.push(p);
+			}
 		}
 	}
 	return pts;
@@ -670,7 +706,7 @@ function gatherNode(data, src) {
 function spawnSpots(data, sources, map, f, x, y, elites = []) {
 	const pts = spawnPointsOf(data, sources, map, f);
 	if (pts.length < 2) return undefined;
-	const frame = data.frame(map);
+	const frame = bounds(data, map, f);
 	const spread = extent90(pts, frame) > SPREAD_YARDS;
 	let clusters;
 	if (pts.length <= SPOT_CAP) clusters = clusterPoints(pts, frame, { radius: SPOT_CLUSTER_YARDS, cap: Infinity, minRadius: SPOT_MIN_RADIUS });
@@ -709,14 +745,14 @@ function spawnSpots(data, sources, map, f, x, y, elites = []) {
 		}
 	}
 	const nearestFirst = (spots) => {
-		const d = new Map(spots.map((s) => [s, distance(data, map, s.x, s.y, x, y)]));
+		const d = new Map(spots.map((s) => [s, distance(data, map, f, s.x, s.y, x, y)]));
 		return spots.sort((a, b) => d.get(a) - d.get(b) || b.n - a.n || a.x - b.x || a.y - b.y);
 	};
 	// The clusters the arrow picks from first, then every other one as an alternative.
 	const withRest = (picked) => [...picked, ...nearestFirst(clusters.filter((c) => !picked.includes(c))).map((c) => ({ ...c, alt: true }))];
 	let spots;
-	if (pts.length <= SPOT_CAP) spots = withRest(spread ? walk(data, map, open, x, y) : nearestFirst(open.slice()));
-	else if (spread) spots = withRest(walk(data, map, evenly(data, map, open, SPREAD_CAP, x, y), x, y));
+	if (pts.length <= SPOT_CAP) spots = withRest(spread ? walk(data, map, f, open, x, y) : nearestFirst(open.slice()));
+	else if (spread) spots = withRest(walk(data, map, f, evenly(data, map, f, open, SPREAD_CAP, x, y), x, y));
 	else {
 		const camps = open.some((s) => s.n > 1) ? open.filter((s) => s.n > 1) : open;
 		spots = withRest(nearestFirst(camps.slice()).slice(0, SPOT_CAP));
@@ -737,13 +773,13 @@ function spawnSpots(data, sources, map, f, x, y, elites = []) {
 function handSpots(data, sources, map, f, x, y, near, altSources = sources) {
 	if (!data.mapSize(map)) return undefined;
 	const pts = spawnPointsOf(data, sources, map, f);
-	if (!pts.some((p) => distance(data, map, p[0], p[1], x, y) <= near)) return undefined;
+	if (!pts.some((p) => distance(data, map, f, p[0], p[1], x, y) <= near)) return undefined;
 	const sp = spawnSpots(data, sources, map, f, x, y);
 	if (!sp) return undefined;
 	const own = { x, y, r: SPOT_MIN_RADIUS, n: 0 };
 	const alts = [];
 	for (const s of sp.spots) {
-		const d = distance(data, map, s.x, s.y, x, y);
+		const d = distance(data, map, f, s.x, s.y, x, y);
 		if (d <= s.r + SPOT_MIN_RADIUS) {
 			own.r = Math.max(own.r, Math.ceil(d + s.r));
 			own.n += s.n;
@@ -752,7 +788,7 @@ function handSpots(data, sources, map, f, x, y, near, altSources = sources) {
 	if (altSources !== sources) {
 		const asp = altSources.length ? spawnSpots(data, altSources, map, f, x, y) : null;
 		for (const s of asp ? asp.spots : []) {
-			const d = distance(data, map, s.x, s.y, x, y);
+			const d = distance(data, map, f, s.x, s.y, x, y);
 			if (d > s.r + SPOT_MIN_RADIUS) alts.push({ x: s.x, y: s.y, r: s.r, n: s.n, alt: true, d });
 		}
 	}
@@ -778,6 +814,50 @@ function loopTarget(g) {
 // A step with none of those: the loop is where to look for someone who walks,
 // the NPC of its accept, turnin and talk goals (a quest giver on a patrol).
 const LOOP_NPC_VERBS = new Set(['accept', 'turnin', 'talk']);
+
+// A pin can mark the easier of two camps even when both are below the quest
+// level (#1575). Keep higher droppers that share the farm (#7089), but do not
+// extend it to a separate, harder camp. Keep every spawn of each retained NPC.
+function farmSources(data, goal, verified, levels, questLevel) {
+	const { map, f, x, y } = goal;
+	const level = (s) => s.kind === 'npc' ? Number(data.npc(s.id)?.level) || 0 : 0;
+	// Use the guide's level range when available, otherwise the quest level.
+	const route = levels?.[1] || questLevel;
+	if (route) verified = verified.filter((s) => level(s) < route + 4);
+	const local = pointSources(data, verified, map, f, x, y, SPREAD_YARDS);
+	const top = Math.max(0, ...local.map(level));
+	if (!top) return verified;
+	const pts = spawnPointsOf(data, local, map, f);
+	return verified.filter((s) => level(s) <= top || level(s) < levels?.[0]
+		|| spawnPointsOf(data, [s], map, f).some(([a, b]) => pts.some(([c, d]) => distance(data, map, f, a, b, c, d) <= SPREAD_YARDS)));
+}
+
+// A summoned target belongs to the event site. Its bait is a separate farm.
+function singleSite(data, goal) {
+	const mechanics = data.mechanics?.[goal.quest];
+	const collect = goal.t === 'collect';
+	if (collect && mechanics?.params?.some((p) => p.kind === 'summon-by-item' && p.item === goal.item)) return false;
+	const kinds = (mechanics?.kinds || []).map((k) => k.kind);
+	return kinds.includes('summon-by-item')
+		|| (kinds.includes('event-start') && !kinds.includes('object-click') && !kinds.includes('use-item-on-mob'))
+		|| (collect && (kinds.includes('vendor-buy') || kinds.includes('item-from-other-quest') || data.quest(goal.quest)?.sourceItem === goal.item));
+}
+
+// Reuse the field when possible. For a different map or frame, cluster in the circuit's frame.
+function loopField(data, goal, first) {
+	if (!goal._field) return [];
+	const { map, f } = first;
+	const { all, sides, rares, level } = goal._field;
+	let { sources } = goal._field;
+	if (goal.map !== map) {
+		const rows = all.map((cand) => ({ cand, spawns: data.spawns(cand.kind, cand.id) }));
+		sources = onMap(data, rows, map, goal.t === 'collect' ? sides : undefined, rares, level).on.map((o) => o.cand);
+		if (goal._drops) goal._drops.likely = sources;
+	} else if (goal.f === f && goal.spots) return goal.spots;
+	return spawnSpots(data, sources, map, f, first.x, first.y)?.spots
+		|| spawnPointsOf(data, sources, map, f).map(([x, y]) => ({ x: round2(x), y: round2(y), r: SPOT_MIN_RADIUS, n: 1 }));
+}
+
 function applyLoop(step, s, data, err) {
 	const ln = s.loop;
 	const gotos = step.goals.filter((g) => g.t === 'goto');
@@ -794,17 +874,31 @@ function applyLoop(step, s, data, err) {
 		return err(ln, '`loop` needs an unpinned kill, collect, interact, skill or `use … quest Q.O` goal, or with none of those an accept, turnin or talk', 'a goal placed with `@x,y` keeps its point; drop `loop` to walk the gotos as a path');
 	}
 	for (const goal of targets) {
+		// A kill paired with an item use on this objective happens at the loop sites
+		// even when the data has no summon mechanics (#3046).
+		const triggered = goal.t === 'kill' && targets.some((g) => g.t === 'use' && g.quest === goal.quest && g.oi === goal.oi);
+		const field = triggered ? [] : loopField(data, goal, first);
 		goal.map = first.map;
 		goal.x = first.x;
 		goal.y = first.y;
 		if (first.f) goal.f = first.f;
 		else delete goal.f;
 		goal.spots = gotos.map((g) => ({ x: g.x, y: g.y, r: g.r !== undefined ? g.r : LOOP_RADIUS }));
+		// Count safe spawns under the route before testing whether a town is the only site.
+		const all = goal.spots.concat(field.map(({ x, y, r, n }) => ({ x, y, r, n, alt: true })));
+		const kept = outsideTowns(all, bounds(data, first.map, first.f), goal._field?.sides);
+		goal.spots = kept.filter((s) => !s.alt || !goal.spots.some((p) => distance(data, first.map, first.f, p.x, p.y, s.x, s.y) + s.r <= p.r));
 		goal.spread = true;
 		delete goal.z;
 		setIf(goal, 'z', goalHeight(data, goal));
 		for (const p of goal.spots) setIf(p, 'z', spotHeight(data, goal, p));
-		if (goal.t === 'collect' && goal._drops) loopNpcs(data, goal, goal._drops, first.map, first.f);
+		if (goal.t === 'collect' && goal._drops) {
+			if (goal._field) loopNpcs(data, goal, goal._drops, first.map, first.f);
+			else {
+				// A handover can also drop from a creature elsewhere (Cyrus's hoard).
+				for (const key of ['from', 'fromId', 'fromKind', 'fromRank', 'fromFaction', 'fromAlso', 'fromAlsoId', 'fromMore', 'fromNpcs']) delete goal[key];
+			}
+		}
 	}
 	step.goals = step.goals.filter((g) => g.t !== 'goto');
 }
@@ -825,9 +919,15 @@ function applyNearest(step, s, err, faction) {
 	if (gotos.length < 2) return err(ln, '`skill … nearest` needs at least two `goto` points in its step', 'list the places as `goto x,y` lines; for one place, drop `nearest`');
 	const own = gotos.find((g) => g.optional);
 	if (own) return err(own._line, 'a `skill … nearest` point cannot be `optional`: it is one of the places the arrow may pick');
+	step.goals[at].candidates = placeCandidates(gotos, step, faction);
+	step.goals = step.goals.filter((g) => g.t !== 'goto');
+}
+
+// The places of `gotos` as smart-target candidates, each for the characters its own `only` and the step's
+// name (faction, races, classes).
+function placeCandidates(gotos, step, faction) {
 	const outer = step.only || {};
-	const goal = step.goals[at];
-	goal.candidates = gotos.map((g) => {
+	return gotos.map((g) => {
 		const o = g.only || {};
 		const c = { map: g.map, x: g.x, y: g.y };
 		if (g.f) c.f = g.f;
@@ -839,7 +939,116 @@ function applyNearest(step, s, err, faction) {
 		if (classes) c.classes = classes;
 		return c;
 	});
-	step.goals = step.goals.filter((g) => g.t !== 'goto');
+}
+
+// `goto x,y ["Text"] nearest` (docs/GUIDE_FORMAT.md, "Smart targets"): the step's `nearest` gotos are one
+// goal, a place of a kind with many spots (a profession guide's "Go to an anvil"). They become the first
+// one's `candidates`, so the arrow leads to the one nearest the player when the step comes up, and
+// arriving at any of them finishes it; the goal keeps no place of its own.
+function applyGotoNearest(step, s, err, faction) {
+	const idx = s.goals.map((g, i) => (g.verb === 'goto' && g.nearest ? i : -1)).filter((i) => i >= 0);
+	if (!idx.length) return;
+	const ln = s.goals[idx[0]].line;
+	if (s.loop) return err(ln, '`goto … nearest` picks one of the step\'s points, `loop` walks them all: drop one of the two');
+	if (s.goals.some((g) => g.verb === 'skill' && g.nearest)) return err(ln, '`goto … nearest` and `skill … nearest` both take the step\'s points: use one');
+	const gotos = idx.map((i) => step.goals[i]);
+	if (gotos.some((g) => g.x === undefined)) return; // its coordinates' error is reported
+	if (gotos.length < 2) return err(ln, '`goto … nearest` needs at least two `nearest` points in its step', 'for one place, drop `nearest`');
+	const own = idx.find((i) => s.goals[i].optional);
+	if (own !== undefined) return err(s.goals[own].line, 'a `goto … nearest` point cannot be `optional`: it is one of the places the arrow may pick');
+	const goal = gotos[0];
+	goal.candidates = placeCandidates(gotos, step, faction);
+	for (const k of ['map', 'x', 'y', 'f', 'z', 'area', 'only']) delete goal[k];
+	const drop = new Set(gotos.slice(1));
+	step.goals = step.goals.filter((g) => !drop.has(g));
+}
+
+// `area <zone> "<name>" … at …` lines (parse.js parseAreaCandidate; resolve.rs apply_area_candidates): gathering
+// areas the step's `skill` goal (with `gain`) or unpinned `collect` goal (with `yield`) picks from at runtime,
+// the Engine's farm ranking (pickFor): one `candidates` entry per area, { map, x, y, f, faction, races, classes,
+// lvl: { min, max }, lap, gain | yield, respawn?, starter?, area: its name, aid: its AreaTable id (the client
+// names it in the player's language), near?, count, levels?: { min, max }, items?, skill? (the rank it asks),
+// nodes?: "<kind>,<kind>" (the node kinds the step gathers there), beasts?: "<npc>:<count>,…" (the creatures it skins
+// there), poly: "x,y;x,y;…" (its outline) }, x, y the
+// middle of its outline. The goal's own place is the first area's
+// until the Engine picks; an area goal has no spawn areas. Two unpinned `skill` goals of two professions (a paired
+// gathering step: Mining and Herbalism in one sweep) share the areas: each gets the same `candidates`.
+function applyAreaCandidates(step, s, err, faction, resolveZone, data) {
+	const { luaNumber } = require('./emit');
+	const firstLine = s.areas[0].line;
+	if (s.loop) return err(firstLine, 'gathering areas (`area <zone> "<name>" …`) and a bare `loop` are two kinds of place: use one kind in a step');
+	const targets = [];
+	step.goals.forEach((g, i) => {
+		const free = !s.goals[i].explicitCoords && !s.goals[i].anywhere && !g.candidates;
+		if (free && g.t === 'skill') targets.push([g, 'gain']);
+		else if (free && g.t === 'collect') targets.push([g, 'yield']);
+	});
+	// Two or more: only `skill` goals, each of its own profession (a paired gathering step), share the areas.
+	const lines = targets.map(([g]) => String(g.skillLine || g.skill));
+	const shared = targets.length >= 2 && targets.every(([, p]) => p === 'gain') && new Set(lines).size === lines.length;
+	if (targets.length !== 1 && !shared) return err(firstLine, 'gathering areas (`area <zone> "<name>" …`) need exactly one unpinned `skill` or `collect` goal in their step, or `skill` goals of different professions', "the areas pick the place of that one goal (or of every profession's skill goal in a paired gathering step)");
+	if (step.goals.some((g) => g.t === 'goto')) return err(firstLine, 'gathering areas (`area <zone> "<name>" …`) carry their own outline: drop the step\'s `goto` lines');
+	const [goal, per] = targets[0];
+	const out = [];
+	const seen = new Set();
+	const pack = (pts) => pts.map(([x, y]) => `${luaNumber(x, 2)},${luaNumber(y, 2)}`).join(';');
+	for (const a of s.areas) {
+		if (!a[per]) {
+			err(a.line, `an area for a \`${goal.t}\` goal takes \`${per}\`, not \`${per === 'gain' ? 'yield' : 'gain'}\``);
+			continue;
+		}
+		const zone = resolveZone(a.zone);
+		if (!zone) continue;
+		const o = a.only || {};
+		const key = `${zone.id}|${a.name}|${a.near ? 1 : 0}|${a.lvl}|${(o.factions || []).join(',')}|${(o.races || []).join(',')}`;
+		if (seen.has(key)) {
+			err(a.line, `the area "${a.name}" at level ${a.lvl} is listed twice in this step for the same characters`);
+			continue;
+		}
+		seen.add(key);
+		const xs = a.poly.map((p) => p[0]);
+		const ys = a.poly.map((p) => p[1]);
+		const mid = (v) => Math.round(((Math.min(...v) + Math.max(...v)) / 2) * 100) / 100;
+		const c = { map: zone.id, x: mid(xs), y: mid(ys) };
+		if (!a.live) c.f = 'e';
+		const sides = o.factions || (faction ? [faction] : null);
+		c.faction = sides && sides.length === 1 ? SIDE_TAG[sides[0]] : 'AH';
+		if (o.races) c.races = o.races;
+		if (o.classes) c.classes = o.classes;
+		c.lvl = { min: a.lvl, max: a.lvl };
+		c.lap = a.lap;
+		c[per] = a[per];
+		if (a.respawn) c.respawn = a.respawn;
+		if (a.starter) c.starter = true;
+		c.area = a.name;
+		const sub = data && data.areas ? areaNamed(data.areas, a.name, zone.areaId) : null;
+		if (sub) c.aid = sub.id;
+		if (a.near) c.near = true;
+		c.count = a.count;
+		if (a.levels) c.levels = { min: a.levels[0], max: a.levels[1] };
+		if (a.items) c.items = a.items.join(',');
+		if (a.skill) c.skill = a.skill;
+		if (a.nodes) c.nodes = a.nodes.join(',');
+		if (a.beasts) c.beasts = a.beasts;
+		c.poly = pack(a.poly);
+		// A water's fishing stands (land at its shore): the arrow's targets, "x,y;x,y".
+		if (a.stands) c.stands = pack(a.stands);
+		out.push(c);
+	}
+	if (!out.length) return;
+	const c0 = out[0];
+	for (const [g] of targets) {
+		g.map = c0.map;
+		g.x = c0.x;
+		g.y = c0.y;
+		if (c0.f) g.f = c0.f;
+		else delete g.f;
+		delete g.spots;
+		delete g.spread;
+		delete g.lvl;
+		delete g.z;
+		g.candidates = out;
+	}
 }
 
 // The levels a guide's header spans: its plain `levels` and every `levels <min>-<max> <Faction>` together. -> [min, max] | null
@@ -906,6 +1115,23 @@ function resolveGuide(ast, data, diag, opts = {}) {
 		}
 	}
 	guide.category = canonicalCategory(h.category, ast, warn);
+	// `kind`: what the guide window shows for it (docs/GUIDE_FORMAT.md, "Guide kind"); written out only when set,
+	// the addon takes it from the category otherwise.
+	if (h.kind !== undefined) {
+		if (KINDS.includes(h.kind)) guide.kind = h.kind;
+		else err(ast.lines.kind, `unknown kind "${h.kind}" (known: ${KINDS.join(', ')})`);
+	}
+	// `skills`: the skill lines the guide levels (docs/GUIDE_FORMAT.md, "Guide kind"), as `skillLines`; a paired
+	// profession guide names both, so the window can show two skill bars.
+	if (h.skills && data.hasProfessions) {
+		const lines = [];
+		for (const name of h.skills) {
+			const p = data.professionNamed(name);
+			if (p) lines.push(p.id);
+			else err(ast.lines.skills, `unknown profession "${name}" in \`skills\``);
+		}
+		if (lines.length === h.skills.length) guide.skillLines = lines;
+	}
 	setIf(guide, 'folder', h.folder);
 	setIf(guide, 'keywords', h.keywords);
 	if (h.collects) {
@@ -920,6 +1146,10 @@ function resolveGuide(ast, data, diag, opts = {}) {
 	// shown in the guide menu. Display only: an item's name from the line,
 	// else items.json (an id with neither is an error); a spell needs its name.
 	if (h.reward) {
+		// A guide with more than one choice line (one piece of each slot, a cut per spec) numbers its choice
+		// entries by line (`group`), so the guide menu shows each line as a row of its own; with one choice
+		// line they stay one list, as before.
+		const choiceLines = [...new Set(h.reward.filter((e) => e.choice).map((e) => e.line))];
 		guide.reward = h.reward.map((e) => {
 			if (e.text !== undefined) return { text: e.text };
 			if (e.spell !== undefined) {
@@ -932,7 +1162,10 @@ function resolveGuide(ast, data, diag, opts = {}) {
 			if (!name) err(e.line, `reward item ${e.item} is not in data; give its name: \`${e.item} "Item name"\``, FIND_ID_HINT);
 			else out.itemName = name;
 			setIf(out, 'quality', e.quality);
-			if (e.choice) out.choice = true;
+			if (e.choice) {
+				out.choice = true;
+				if (choiceLines.length > 1) out.group = choiceLines.indexOf(e.line) + 1;
+			}
 			return out;
 		});
 	}
@@ -969,6 +1202,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 			// `done` names a step of the guide being played; the options are also listed from other guides.
 			if (p.k === 'done') err(p.line, '`done` checks a step of the guide being played: it cannot decide a `next` option', 'use a predicate on the character, such as `turnedin <quest>`');
 			else if (p.k === 'group') err(p.line, '`group` asks the player at a step of the guide: it cannot decide a `next` option', 'put `when group <quest>` on the steps of that quest');
+			else if (p.k === 'way') err(p.line, '`way` is the pick made in the guide being played: it cannot decide a `next` option', 'offer the guides of each way with a predicate on the character');
 			else guide.nextWhen[id] = resolveWhen([p], endZone ? endZone.id : null, null, data, warn, guideSides, err);
 		}
 	}
@@ -983,6 +1217,11 @@ function resolveGuide(ast, data, diag, opts = {}) {
 	// is its index, 1-based); the engine starts a profession guide at the section the player's skill is in.
 	if (ast.sections) {
 		let prev = null;
+		// A guide whose `skills` names two professions (a paired guide) alternates their sections: each
+		// profession's own sections rise in order.
+		const paired = (h.skills || []).length > 1 ? new Set(h.skills.map((s) => s.toLowerCase())) : null;
+		const prevOf = new Map();
+		const starts = new Set();
 		guide.sections = ast.sections.map((sec) => {
 			const out = {};
 			const p = data.professionNamed(sec.skill);
@@ -995,7 +1234,15 @@ function resolveGuide(ast, data, diag, opts = {}) {
 			} else {
 				err(sec.line, `unknown profession "${sec.skill}"; quote the name to use it anyway: \`section "${sec.skill}" ${sec.from}-${sec.to}\``);
 			}
-			if (prev && (prev.skill !== sec.skill || sec.from < prev.from)) warn(sec.line, `section ${sec.skill} ${sec.from}-${sec.to} comes after ${prev.skill} ${prev.from}-${prev.to}: a guide's sections are one profession's skill ranges in rising order`);
+			// Another way of a fork starts again where an earlier section started (`when` keeps its steps apart).
+			const again = starts.has(`${sec.skill}|${sec.from}`);
+			const own = paired && paired.has(String(sec.skill).toLowerCase()) ? String(sec.skill).toLowerCase() : null;
+			if (own) {
+				const before = prevOf.get(own);
+				if (before && sec.from < before.from && !again) warn(sec.line, `section ${sec.skill} ${sec.from}-${sec.to} comes after ${before.skill} ${before.from}-${before.to}: each profession's sections rise in order`);
+				prevOf.set(own, sec);
+			} else if (prev && (prev.skill !== sec.skill || (sec.from < prev.from && !again))) warn(sec.line, `section ${sec.skill} ${sec.from}-${sec.to} comes after ${prev.skill} ${prev.from}-${prev.to}: a guide's sections are one profession's skill ranges in rising order`);
+			starts.add(`${sec.skill}|${sec.from}`);
 			prev = sec;
 			out.from = sec.from;
 			out.to = sec.to;
@@ -1090,11 +1337,13 @@ function resolveGuide(ast, data, diag, opts = {}) {
 			const ctx = {
 				sides: sidesFor([h.faction ? [h.faction] : null, s.only && s.only.factions, g.only && g.only.factions]),
 				usedMaps: at.usedMaps,
+				levels,
 				frame: g.frame ? { frame: g.frame, explicit: true } : frameDefault,
 				layers: [{ factions: h.faction ? [h.faction] : null, races: h.races || null, classes: h.classes || null }, s.only, g.only],
 				prof: profProgress,
 				zoneId,
 				loop: !!s.loop,
+				areas: !!s.areas,
 			};
 			const goal = resolveGoal(g, zoneId, at.prev, data, err, warn, ctx);
 			hidden(goal, '_line', g.line);
@@ -1115,7 +1364,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 				}
 			}
 			// A `skill … nearest` step's gotos are its places, each on its own map: no zone to match.
-			const nearestPlace = g.verb === 'goto' && s.goals.some((x) => x.verb === 'skill' && x.nearest);
+			const nearestPlace = g.verb === 'goto' && (g.nearest || s.goals.some((x) => x.verb === 'skill' && x.nearest));
 			// A step on the world map (`zone Azeroth`: a profession guide's trainer visit, which pins each faction
 			// to its teacher in another zone) spans every zone.
 			const worldStep = zoneId !== null && ((data.zone(zoneId) || {}).type ?? 3) <= 1;
@@ -1157,7 +1406,9 @@ function resolveGuide(ast, data, diag, opts = {}) {
 			const last = step.goals.findLast((goal) => goal.x !== undefined);
 			if (last) for (const c of moves) c.prev = { map: last.map, x: last.x, y: last.y };
 		}
+		if (s.areas) applyAreaCandidates(step, s, err, guide.faction, resolveZone, data);
 		applyNearest(step, s, err, guide.faction);
+		applyGotoNearest(step, s, err, guide.faction);
 		guide.steps.push(step);
 	}
 	// The guide menu's "Group" chip (#1358): some goal on the route every player follows needs a group:
@@ -1180,10 +1431,51 @@ function resolveGuide(ast, data, diag, opts = {}) {
 	if (guide.steps.some((s) => !optIn(s) && s.goals.some(needs))) guide.group = true;
 	gotoHeights(data, guide.steps);
 	checkLabels(ast.steps, err);
+	checkWays(ast.steps, err);
 	checkAlongGoals(guide.steps, warn);
 	checkBackground(ast.steps, guide.steps, err);
 	checkMaterials(guide.steps, warn);
+	markVias(guide, ast.steps, warn);
 	return guide;
+}
+
+// A leveling guide's step of places only (every goal but its notes a `goto`, `fly` or `enter`) is no step of its
+// own: the route gets there however is quickest (#4467). It is marked `via`, a hidden hint the Engine reads on
+// the way to the next step's work (docs/GUIDE_FORMAT.md, "Steps of places only"); its index stays, so saves, legs
+// and labels keep pointing where they did. `keep <kind> <reason>` keeps one as a step (its kind emitted as `keep`).
+// An `along` step is passed already. Other categories keep every step as written. A trailing run of them, with no
+// step of work after it in the guide, is where the guide goes, not a way to a step: it stays as written (a pack made
+// only of places, `polestar new`'s template, still ends and hands over).
+const PLACE_VERBS = new Set(['goto', 'fly', 'enter']);
+function placesOnly(step) {
+	let any = false;
+	for (const goal of step.goals) {
+		if (goal.t === 'note') continue;
+		if (!PLACE_VERBS.has(goal.t)) return false;
+		any = true;
+	}
+	return any;
+}
+function markVias(guide, astSteps, warn) {
+	const leveling = guide.category === 'Leveling';
+	const travel = guide.steps.map((step) => leveling && step.along === undefined && placesOnly(step));
+	// The last step a via could lead to: one with work, a kept one (not an along step).
+	let lastReal = -1;
+	guide.steps.forEach((step, i) => {
+		if (step.along === undefined && !(travel[i] && !astSteps[i].keep)) lastReal = i;
+	});
+	guide.steps.forEach((step, i) => {
+		const keep = astSteps[i].keep;
+		if (keep && !travel[i]) {
+			warn(keep.line, leveling
+				? '`keep` is for a step of places only (gotos, a flight, `enter`): this step has work of its own and stays a step anyway'
+				: '`keep` is for a leveling guide\'s step of places only: this guide keeps every step as written');
+		} else if (keep) {
+			step.keep = keep.kind;
+		} else if (travel[i] && i < lastReal) {
+			step.via = true;
+		}
+	});
 }
 
 // Step labels are guide-wide: each names one step, `along until <label>` and
@@ -1211,6 +1503,30 @@ function checkLabels(steps, err) {
 		}
 		for (const p of [...(s.when || []), ...(s.skipto || []).map((k) => k.when)]) {
 			if (p.k === 'done' && !labels.has(p.label)) err(p.line, `unknown label "${p.label}"`, 'name a step with `label <name>`');
+		}
+	});
+}
+
+// A guide's `way` goals are its one choice (docs/GUIDE_FORMAT.md, "Ways"): all in one step, each key once, each
+// `either` when there are several (one pick is the choice), and every `when way <key>` names one of them.
+function checkWays(steps, err) {
+	const ways = new Map(); // key -> line
+	let at = null; // the step of the first way
+	steps.forEach((s, i) => {
+		for (const g of s.goals || []) {
+			if (g.verb !== 'way') continue;
+			if (at === null) at = i;
+			else if (at !== i) err(g.line, 'a guide offers one choice of ways: put every `way` goal in one step', `the first is on line ${ways.values().next().value}`);
+			if (ways.has(g.way)) err(g.line, `duplicate way "${g.way}" (first at line ${ways.get(g.way)})`);
+			else ways.set(g.way, g.line);
+		}
+	});
+	if (at !== null && ways.size > 1) {
+		for (const g of steps[at].goals) if (g.verb === 'way' && !g.either) err(g.line, `\`way ${g.way}\` is one of the step's ways: mark it \`either\``);
+	}
+	steps.forEach((s) => {
+		for (const p of [...(s.when || []), ...(s.skipto || []).map((k) => k.when)]) {
+			if (p && p.k === 'way' && !ways.has(p.way)) err(p.line, `unknown way "${p.way}"`, 'offer it in the guide with `way <key> "<Label>"`');
 		}
 	});
 }
@@ -1269,14 +1585,22 @@ function checkBackground(steps, compiled, err) {
 // A profession material is gathered or bought, one way at a time (Core/Materials.lua): a `collect … gather`
 // needs an `auction` goal for its item in the same section (the same guide without sections), or a player who
 // buys it would find nothing that buys this range's share. Mirrors forge-guide's resolve.rs check_materials.
+// An item the guide never buys anywhere is gathered only, on purpose (a gathering guide's own ore or herbs, or
+// what a paired guide's gathering profession gathers: Core/Materials.lua leaves it gathered and off the Shopping
+// list); an item bought in some section but not in this one is the slip this catches.
 function checkMaterials(steps, warn) {
 	const bought = new Set(); // "section:item"
+	const boughtAnywhere = new Set();
 	for (const step of steps) {
-		for (const goal of step.goals) if (goal.t === 'auction') bought.add(`${step.section || 0}:${goal.item}`);
+		for (const goal of step.goals) {
+			if (goal.t !== 'auction') continue;
+			bought.add(`${step.section || 0}:${goal.item}`);
+			boughtAnywhere.add(goal.item);
+		}
 	}
 	for (const step of steps) {
 		for (const goal of step.goals) {
-			if (goal.t !== 'collect' || !goal.gather || bought.has(`${step.section || 0}:${goal.item}`)) continue;
+			if (goal.t !== 'collect' || !goal.gather || !boughtAnywhere.has(goal.item) || bought.has(`${step.section || 0}:${goal.item}`)) continue;
 			warn(goal._line, `\`gather\` with no \`auction\` goal for item ${goal.item} in its ${step.section ? 'section' : 'guide'}: a player who buys materials has nothing that buys it here`, 'add `auction <item> xN` to the Auction House step of this section, or drop `gather` (the item is then always gathered)');
 		}
 	}
@@ -1417,6 +1741,16 @@ function resolveWhen(list, zoneId, levels, data, warn, sides, err) {
 			case 'knows':
 				w.spell = p.spell;
 				break;
+			case 'spec': {
+				w.spell = p.spell;
+				const list = specSpells(p.spell);
+				if (list) w.specs = list;
+				else err(p.line, `spell ${p.spell} is no profession specialisation; \`spec\` takes ${specChoices()}`);
+				break;
+			}
+			case 'way':
+				w.way = p.way;
+				break;
 			case 'buff':
 				w.spell = p.spell;
 				break;
@@ -1491,7 +1825,7 @@ function resolveWhen(list, zoneId, levels, data, warn, sides, err) {
 	const key = (p) => JSON.stringify({ ...p, neg: undefined, line: undefined });
 	for (const p of list) {
 		if (p.k !== 'level' && list.some((o) => o !== p && !!o.neg !== !!p.neg && key(o) === key(p))) {
-			warn(p.line, `the step asks for \`${p.k}\` and \`!${p.k}\` of the same ${p.k === 'has' || p.k === 'upgrade' ? 'item' : p.k === 'onquest' || p.k === 'complete' || p.k === 'turnedin' || p.k === 'available' || p.k === 'group' ? 'quest' : p.k === 'dungeon' ? 'dungeon' : p.k === 'done' ? 'step' : p.k === 'skill' ? 'profession and rank' : p.k === 'cooldown' ? (p.item ? 'item' : 'spell') : p.k === 'knows' ? 'spell' : p.k === 'taxi' ? 'flight path' : 'place'}: no character sees it`);
+			warn(p.line, `the step asks for \`${p.k}\` and \`!${p.k}\` of the same ${p.k === 'has' || p.k === 'upgrade' ? 'item' : p.k === 'onquest' || p.k === 'complete' || p.k === 'turnedin' || p.k === 'available' || p.k === 'group' ? 'quest' : p.k === 'dungeon' ? 'dungeon' : p.k === 'done' ? 'step' : p.k === 'skill' ? 'profession and rank' : p.k === 'cooldown' ? (p.item ? 'item' : 'spell') : p.k === 'knows' ? 'spell' : p.k === 'spec' ? 'specialisation' : p.k === 'way' ? 'way' : p.k === 'taxi' ? 'flight path' : 'place'}: no character sees it`);
 			break;
 		}
 	}
@@ -1504,7 +1838,10 @@ function objectiveFor(q, kind, id) {
 	return idx < 0 ? null : idx + 1;
 }
 
-const CATEGORIES = ['Leveling', 'Class', 'Professions', 'Reputation', 'Legacy', 'Exploration', 'Collectibles', 'Miscellaneous', 'Dungeons'];
+const CATEGORIES = ['Leveling', 'Class', 'Professions', 'Reputation', 'Legacy', 'Exploration', 'Collectibles', 'Events', 'Miscellaneous', 'Dungeons'];
+
+// Guide kinds (`kind`), each a set of guide window parts and menu entries (addon Core/GuideKinds.lua).
+const KINDS = ['leveling', 'profession', 'reputation', 'dungeon', 'class', 'collectible', 'exploration', 'misc'];
 
 // Documented categories are matched case-insensitively; others pass through with a warning.
 function canonicalCategory(raw, ast, warn) {
@@ -2100,6 +2437,33 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			goal.spellName = name || undefined;
 			break;
 		}
+		case 'spec': {
+			// A specialisation to pick: one of when.js SPECS, named as the client names it; `npc` who starts it (the
+			// row's Guide me).
+			goal.spell = g.spell;
+			const found = (specList(g.spell) || []).find(([s]) => s === g.spell);
+			if (found) {
+				goal.spellName = g.spellName || found[1];
+				goal.specs = specSpells(g.spell);
+			} else err(ln, `spell ${g.spell} is no profession specialisation; \`spec\` takes ${specChoices()}`);
+			if (g.npc !== undefined) {
+				goal.npc = g.npc;
+				setIf(goal, 'npcName', optionalName('npc', g.npc));
+				candidates = [{ kind: 'npc', id: g.npc }];
+				checkKinds = candidates;
+			}
+			break;
+		}
+		case 'way': {
+			// One way of the guide's choice: its key (the pick `when way` reads), its label (the row), its icon item.
+			goal.way = g.way;
+			if (g.text === undefined) err(ln, `\`way ${g.way}\` needs a label: way ${g.way} "<Label>"`);
+			if (g.item !== undefined) {
+				goal.item = g.item;
+				setIf(goal, 'itemName', optionalName('item', g.item));
+			}
+			break;
+		}
 		case 'learn':
 		case 'craft': {
 			const found = data.recipe(g.spell);
@@ -2116,24 +2480,32 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			goal.spellName = name || undefined;
 			if (found) goal.skillLine = found.profession.id;
 			if (v === 'learn') {
+				// The item the recipe makes: what the client's profession window draws for it (the window's row
+				// shows the item's icon); a recipe that makes none (an enchant) leaves it out.
+				if (r && Number(r.item) > 0) goal.makes = Number(r.item);
 				const recipeItem = g.item !== undefined ? g.item : r && Number(r.recipeItem) > 0 ? Number(r.recipeItem) : undefined;
 				if (recipeItem !== undefined) {
 					goal.item = recipeItem;
 					setIf(goal, 'itemName', g.item !== undefined ? optionalName('item', recipeItem) : nameOf(data, 'item', recipeItem));
 				}
-				if (g.npc !== undefined) {
+				if (g.npcs !== undefined) {
+					// `learn <spell> npc <id>,<id>…`: the trainers who teach it (a profession guide's tier: the
+					// trainer a player started with teaches only the first recipes); the arrow takes the nearest
+					// of the character's faction.
+					smart(goal, g.npcs.map((id) => ({ npc: id })), 'named trainer');
+				} else if (g.npc !== undefined) {
 					goal.npc = g.npc;
 					setIf(goal, 'npcName', optionalName('npc', g.npc));
 					candidates = [{ kind: 'npc', id: g.npc }];
 					checkKinds = candidates;
 				} else if (r && (r.source === 'trainer' || !r.source) && recipeItem === undefined && !g.explicitCoords) {
-					// Trainer-taught: every trainer of the rank that teaches this skill level,
-					// both factions tagged; the engine picks the nearest own-faction one.
+					// Prefer the recipe's own teachers. A rank's trainers may teach only
+					// the first recipes within its skill cap (#7123).
 					const prof = found.profession;
 					const ranks = Array.isArray(prof.ranks) ? prof.ranks : [];
 					const at = Number(r.learnedAt) || 0;
 					const rank = ranks.find((rk) => rk && rk.trainers && Number(rk.max) >= at);
-					const bySide = rank ? rank.trainers : prof.trainers || {};
+					const bySide = r.trainers || (rank ? rank.trainers : prof.trainers || {});
 					const entries = [];
 					for (const side of Object.keys(bySide).sort()) {
 						const tag = side === 'Alliance' ? 'A' : side === 'Horde' ? 'H' : undefined;
@@ -2335,12 +2707,15 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 		}
 	}
 	if (g.frame && !g.explicitCoords) err(ln, `\`${g.frame}\` only applies to explicit coordinates (@x,y)`);
-	if (g.explicitCoords && (g.nearest || g.classTrain || (g.profession !== undefined && g.npc === undefined))) {
+	if (g.explicitCoords && v !== 'goto' && (g.nearest || g.classTrain || (g.profession !== undefined && g.npc === undefined))) {
 		err(ln, 'smart targets pick their NPC and position at runtime; drop the coordinates, or name an npc id');
 	}
 	// A collect's droppers: the normal ones over elites beside them, the ones
 	// near its quest's level over those far above it (onMap).
 	const dropSides = v === 'collect' ? ctx.sides : undefined;
+	if (v === 'collect' && goal.quest && ctx.levels) {
+		dropLevel = Math.min(dropLevel || Infinity, ctx.levels[1] + 4 - ABOVE_QUEST_LEVELS);
+	}
 	const picked = pickSpawn(data, candidates, map, prev, { usedMaps: ctx.usedMaps, sides: dropSides, rares: passRares, qlvl: dropLevel });
 	if (picked) {
 		const c = picked.cand;
@@ -2376,16 +2751,16 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 		if (!g.explicitCoords && picked.x !== undefined) {
 			const sp = spawnSpots(data, area ? picked.sources || [c] : [c], picked.map, picked.f, picked.x, picked.y, area ? picked.elites : undefined);
 			if (sp) {
-				// A grind keeps its mob's places the arrow picks, not the alternatives (other places it spawns, walked
-				// by hand for a quest target): any of the mob will do, and a grind's spots cost memory (#1392).
-				const kept = goal.grind !== undefined ? sp.spots.filter((s) => !s.alt) : sp.spots;
-				goal.spots = kept.length ? kept : sp.spots;
+				goal.spots = sp.spots;
 				if (sp.spread && area) goal.spread = true;
 				if (sp.at) {
 					goal.x = sp.at.x;
 					goal.y = sp.at.y;
 				}
 			}
+			if (ctx.loop && area && !singleSite(data, goal)) {
+				hidden(goal, '_field', { sources: picked.sources || [c], all: candidates, sides: ctx.sides, rares: passRares, level: dropLevel });
+			} else if (area && goal.spots) goal.spots = outsideTowns(goal.spots, bounds(data, goal.map, goal.f), ctx.sides);
 			// An authored `npc` already names the one creature to target.
 			if (v === 'collect' && goal.npc === undefined) {
 				setIf(goal, 'fromNpcs', sourceNpcs(data, c, picked.sources));
@@ -2405,22 +2780,25 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			// the droppers that spawn at the author's point, with every place
 			// they spawn; not the other droppers, whose places the author chose
 			// against (the Savannah Lion Hide's Matriarchs by Ratchet, #273).
-			// With known odds (the release data) the point's own spot stays as it
-			// was, and the alternatives are still only the other places of the
-			// droppers at the point.
 			const unknownOdds = area && candidates.length > 0 && candidates.every((s) => s.chance === 0);
 			const known = area ? candidates.filter((s) => s.chance === undefined || s.chance > 0 || unknownOdds || gatherNode(data, s)) : [c];
 			const all = known.map((cand) => ({ cand, spawns: data.spawns(cand.kind, cand.id) }));
 			let sources = onMap(data, all, goal.map, dropSides, passRares, dropLevel).on.map((o) => o.cand);
+			// A quest farm includes verified alternatives beyond the pin's local target radius.
+			const verified = all.filter(({ cand, spawns }) => cand.chance > 0 && spawns.some((s) => s.map === goal.map)).map((o) => o.cand);
+			const farm = v === 'collect' && goal.quest && verified.length > 1 && !singleSite(data, goal)
+				&& !data.item(goal.item)?.vendors?.length && !['dungeon', 'raid'].includes(groupOf(goal, null, ctx.sides, data)?.kind);
+			if (farm) sources = farmSources(data, goal, verified, ctx.levels, dropLevel);
 			let altSources = sources;
-			if (area) {
+			if (area && !farm) {
 				const atPin = new Set(pointSources(data, sources, goal.map, goal.f, goal.x, goal.y, SPREAD_YARDS));
 				const pinned = sources.filter((s) => gatherNode(data, s) || atPin.has(s));
 				if (unknownOdds) sources = altSources = pinned;
 				else if (atPin.size && pinned.length < sources.length) altSources = pinned;
 			}
 			const near = !area ? SPAWN_CHECK_YARDS : sources.length && sources.every((s) => gatherNode(data, s)) ? Infinity : SPREAD_YARDS;
-			setIf(goal, 'spots', handSpots(data, sources, goal.map, goal.f, goal.x, goal.y, near, altSources));
+			setIf(goal, 'spots', handSpots(data, sources, goal.map, goal.f, goal.x, goal.y, farm ? Infinity : near, altSources));
+			if (area && goal.spots) goal.spots = outsideTowns(goal.spots, bounds(data, goal.map, goal.f), ctx.sides);
 			if (v === 'collect' && goal.npc === undefined) {
 				const own = pointSources(data, sources, goal.map, goal.f, goal.x, goal.y, near);
 				setIf(goal, 'fromNpcs', sourceNpcs(data, own[0], own));
@@ -2442,6 +2820,12 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 	}
 	if (g.optional) goal.optional = true;
 	if (g.either) goal.either = true;
+	// `use <lure> optional lure`: a fishing lure for the step's waters (the engine shows the row only at one of them
+	// while the pole wears no lure); it never holds its step.
+	if (g.lure) {
+		if (!g.optional) err(ln, '`lure` is a row the player may take or leave: the goal needs `optional`', 'write `use <lure> optional lure`');
+		goal.lure = true;
+	}
 	// `turnin ... direct`: handed in from the giver's window with no accept;
 	// carry its minimum level and quest level for eligibility and grey-quest skipping.
 	if (g.direct) {
@@ -2473,8 +2857,8 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 	setIf(goal, 'area', goalArea(data, goal));
 	setIf(goal, 'node', goalNode(data, goal, smartSides(ctx.sides, applicable(ctx.layers || []))));
 
-	// An authored search will place its targets after all its gotos are resolved.
-	if ((v === 'kill' || v === 'collect' || v === 'interact' || v === 'use') && goal.x === undefined && !goal.candidates && !g.nearest && !g.anywhere && !(ctx.loop && loopTarget(goal))) {
+	// An authored search will place its targets after all its gotos are resolved. A lure row has no place: it shows at the step's waters.
+	if ((v === 'kill' || v === 'collect' || v === 'interact' || v === 'use') && goal.x === undefined && !goal.candidates && !g.nearest && !g.anywhere && !g.lure && !(ctx.loop && loopTarget(goal)) && !(ctx.areas && v === 'collect')) {
 		warn(ln, `\`${v}\` has no coordinates (no known spawns; add @x,y)`, 'add @x,y where the player finds the target (the map coordinates the game shows), so the arrow can lead there');
 	}
 	if (goal.grind !== undefined && goal.x === undefined) warn(ln, `\`grind ${goal.grind}\` has no known spawns here: the arrow keeps the step's goto`);
@@ -2487,22 +2871,17 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 function checkNear(data, kinds, map, x, y, frame, ln, warn) {
 	let any = false;
 	let onMap = false;
-	let otherFrame = false;
 	for (const k of kinds) {
-		for (const s of data.spawns(k.kind, k.id)) {
-			any = true;
-			if (s.map !== map) continue;
-			if ((s.f === 'l' ? 'l' : 'e') !== frame) {
-				otherFrame = true;
-				continue;
-			}
-			onMap = true;
-			if (!data.mapSize(map)) return; // cannot measure yards on this map
-			for (const p of [...s.pts, ...s.more]) if (distance(data, map, p[0], p[1], x, y) <= SPAWN_CHECK_YARDS) return;
-		}
+		const rows = data.spawns(k.kind, k.id);
+		any ||= rows.length > 0;
+		onMap ||= rows.some((s) => s.map === map);
 	}
 	if (!any) return;
-	if (!onMap && otherFrame) return; // known spawns on this map are in the other frame: not comparable
+	if (onMap) {
+		const f = frame === 'e' ? 'e' : undefined;
+		const pts = spawnPointsOf(data, kinds, map, f);
+		if (!pts.length || !data.mapSize(map) || pts.some((p) => distance(data, map, f, p[0], p[1], x, y) <= SPAWN_CHECK_YARDS)) return;
+	}
 	const what = kinds.length === 1 ? `${kinds[0].kind} ${kinds[0].id}` : 'the target';
 	const look = kinds.length === 1 ? `\`polestar find ${kinds[0].id} --kind ${kinds[0].kind}\`` : '`polestar find <id>`';
 	const hint = `${look} prints a known spawn: check the coordinates against it, or keep them when the target stands elsewhere in Forever`;

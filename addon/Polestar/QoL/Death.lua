@@ -20,7 +20,8 @@
 -- does not flicker.
 --
 --   Polestar.QoL.GetDeathAdvice() -> { choice = "corpse"|"healer"|"inside", corpseYards, healerYards,
---                                      corpseSeconds, healerSeconds, sickness, note, via } | nil
+--                                      corpseSeconds, healerSeconds, sickness, note, via,
+--                                      reached (within resurrect range of the corpse) } | nil
 --
 -- Died in a dungeon or raid and released outside it, the corpse is on no map
 -- the client answers for: the instance's entrance (the Codex) stands for it,
@@ -35,6 +36,24 @@
 -- died on (Walk's tracked floor, Nav/Walk.lua Walk.Floor; none while it was not
 -- known), so the walk back ends on it: a corpse in a cave (the Fargodeep Mine,
 -- the Coldridge troll cave), not the ground above it.
+--
+-- A step that needs an NPC only the dead see (the Codex's ghostOnly: Gaeriyan of
+-- Meet at the Grave, Franclorn Forgewright) takes the arrow from the corpse while
+-- its accept or hand-in is open: the ghost is there to talk to them, and the
+-- corpse waits on the map (#4705). Done, the arrow goes back to the corpse or the
+-- Spirit Healer. Only the live step's own goals count, so no other step takes
+-- the arrow off the corpse (#1382), and only an NPC on the ghost's continent: a
+-- ghost cannot get to another. While it is held, the corpse-or-healer choice
+-- behind it moves nothing, and the note is said once for each such NPC. With
+-- Lookup off and the Codex not loaded (as for an entrance), no NPC is known to
+-- be one and the arrow stays on the corpse.
+--
+-- Within the game's resurrect range of the corpse (about 40 yards) the run is
+-- over where the ghost stands, though the walk to the corpse's own spot be
+-- long (around tree roots, #3013): the arrow rests as arrived, saying you can
+-- resurrect here, and the line is said once. Not for a corpse inside a
+-- dungeon (the run is to its entrance), nor while the arrow goes to an NPC
+-- only the dead see.
 --
 -- Client: UnitIsGhost, C_DeathInfo.GetCorpseMapPosition, GetUnitSpeed,
 -- C_UnitAuras.GetPlayerAuraBySpellID (AuraData.duration), IsInInstance,
@@ -54,6 +73,8 @@ local RUN_SPEED = 7
 local HYSTERESIS = 5      -- seconds the other choice must win by to flip
 local INTERVAL = 1
 local LAYER = "qol.death"
+local RESURRECT_RANGE = 40 -- yards a ghost may retrieve its corpse from (about; #3013)
+local REACHED_LEAVE = RESURRECT_RANGE + 5 -- once there, the run is taken up again only this far out
 
 local SICKNESS_SPELL = 15007 -- Resurrection Sickness
 local SICKNESS = 600         -- Forever, from level 11 on
@@ -158,7 +179,7 @@ end
 
 -- The entrance of the dungeon or raid with instance map `map` (the Codex's
 -- instance record, Lookup's pack: read only while it is loaded or Lookup is
--- on): map, x, y, name; nil when unknown. Found once per instance.
+-- on): map, x, y, name, z; nil when unknown. Found once per instance.
 local entrances = {}
 function Death.EntranceOf(map)
 	if not map then return nil end
@@ -176,7 +197,7 @@ function Death.EntranceOf(map)
 	end
 	if not hit then return nil end
 	local e = hit.entrance
-	return e.map, e.x, e.y, hit.name
+	return e.map, e.x, e.y, hit.name, type(e.z) == "number" and e.z or nil
 end
 
 -- Where the character died, when in a dungeon or raid (QoL.State().diedIn =
@@ -192,6 +213,7 @@ local function noteDeathPlace()
 	local inside, kind = C.IsInInstance()
 	local map = inside and (kind == "party" or kind == "raid") and C.GetInstanceMapID and C.GetInstanceMapID() or nil
 	local state = QoL.State()
+	state.resurrectNoted = nil
 	local name = map and GetInstanceInfo and readable((GetInstanceInfo())) or nil
 	state.diedIn = map and { map = map, name = type(name) == "string" and name ~= "" and name or nil } or nil
 	local pc, px, py = C.GetPlayerWorldPosition()
@@ -217,9 +239,37 @@ end
 local advice = {}
 local current          -- "corpse" | "healer" | nil
 local mine             -- the Nav target we hold
+local heldGhost        -- the goal at a ghost-only NPC the arrow is held on instead ("step:row:npc"), nil when on the corpse or the Spirit Healer
+local heldNpc          -- that NPC: its note is not said again for its next goal
 local heldX, heldY     -- the Spirit Healer it holds (world yards): a nearer one the advice names moves it (#3610)
 local ticker
 local noted = false
+local settled = false  -- true after one tick if corpse was still nil outside an instance (#6253)
+local heldReached = false  -- the corpse the arrow holds is one the ghost is within reach of
+local heldVia              -- switching between the entrance and a corpse changes the hold, even for the same choice
+
+-- A long walk round an obstacle need not matter (#3013), but a drop does.
+local function closeEnough(yards, dz, limit)
+	return math.abs(dz) <= RESURRECT_RANGE and yards * yards + dz * dz <= limit * limit
+end
+
+-- With a known corpse floor, keep tracking even while the arrow rests and
+-- Walk.Aim no longer runs. On a stack every possible floor must be close.
+local function inReach(yards, z, pc, px, py)
+	local limit = heldReached and REACHED_LEAVE or RESURRECT_RANGE
+	if not yards or yards > limit then return false end
+	if not z then return true end -- no floor recorded at death: map distance only
+	local W = ns.Nav and ns.Nav.walk
+	if W and W.Track then W.Track(pc, px, py) end
+	local height = W and W.Floor and W.Floor(pc, px, py)
+	if height then return closeEnough(yards, height - z, limit) end
+	local floors = W and W.Floors and W.Floors(pc, px, py)
+	if not floors or #floors == 0 then return false end
+	for i = 1, #floors do
+		if not closeEnough(yards, floors[i] - z, limit) then return false end
+	end
+	return true
+end
 
 -- Pure decision, for tests and the tick: choice, corpseSeconds, healerSeconds, sickness.
 -- `seen` as for Death.Sickness.
@@ -262,13 +312,63 @@ local function noteFor(a)
 	return format(L["Resurrect at the Spirit Healer (%s)."], D(a.healerYards))
 end
 
+-- Whether the Codex marks the NPC seen only by the dead: read only while it is
+-- loaded or Lookup is on, as for Death.EntranceOf.
+local function seenOnlyByDead(id)
+	local C = ns.Codex
+	if not (C and C.Npc) then return false end
+	if not (C.IsLoaded and C.IsLoaded()) and not (ns.Get("lookup.enabled") and C.Load and C.Load()) then return false end
+	local npc = C.Npc(id)
+	return npc and npc.ghostOnly and true or false
+end
+
+-- The open accept or hand-in of the current step at an NPC only the dead see, as
+-- its goal's row in the step's view, and its key ("step:row:npc"): nil when
+-- there is none. One on another continent than the ghost's (`pc`) is out of its
+-- reach.
+local function ghostGoal(pc)
+	local E = ns.Engine
+	local step = E and E.GetStepIndex and E.GetStepIndex()
+	if not (step and E.GetStepView) then return nil end
+	local view = E.GetStepView(step, true)
+	if not (view and view.status == "current") then return nil end
+	for _, g in ipairs(view.goals) do
+		if (g.t == "accept" or g.t == "turnin") and (g.status == "active" or g.status == "pending")
+			and g.npc and g.map and g.x and g.y
+			and seenOnlyByDead(g.npc) and ns.Compat.MapToWorld(g.map, g.x, g.y, g.f) == pc then
+			return g, step .. ":" .. g.index .. ":" .. g.npc
+		end
+	end
+	return nil
+end
+
 local function point(a)
 	local Nav = ns.Nav
 	if not (Nav and Nav.Hold) then return end
-	if mine and a.choice == current and (a.choice ~= "healer" or (heldX == a.healerWX and heldY == a.healerWY)) then return end
+	local gg, key = a.ghost, a.ghostKey
+	-- The same goal still held: the choice behind it may swap, the point stays.
+	if mine and key and key == heldGhost then current = a.choice; return end
+	if mine and a.choice == current and key == heldGhost and a.reached == heldReached and a.via == heldVia
+		and (a.choice ~= "healer" or (heldX == a.healerWX and heldY == a.healerWY)) then return end
 	local C = ns.Compat
+	heldGhost, heldNpc, heldReached, heldVia = nil, nil, false, a.via
+	if gg then
+		mine = Nav.Hold(gg.map, gg.x, gg.y, gg.text, gg.f, gg.z)
+		if mine then
+			heldGhost, heldNpc = key, gg.npc
+			heldX, heldY = nil, nil
+			current = a.choice
+			return
+		end
+	end
 	if a.choice == "corpse" then
-		mine = Nav.Hold(a.corpseMap, a.corpseX, a.corpseY, a.via and format(L["%s (your corpse is inside)"], a.via) or L["Your corpse"], nil, a.corpseZ)
+		-- inReach has already checked the height. Do not demand the exact floor here.
+		if a.reached then
+			mine = Nav.Hold(a.corpseMap, a.corpseX, a.corpseY, L["You can resurrect here"], nil, nil, RESURRECT_RANGE)
+			heldReached = mine and true or false
+		else
+			mine = Nav.Hold(a.corpseMap, a.corpseX, a.corpseY, a.via and format(L["%s (your corpse is inside)"], a.via) or L["Your corpse"], nil, a.corpseZ)
+		end
 	else
 		-- Live percent on the healer's own map; Era frame if the client cannot convert.
 		local x, y = C.WorldToMap(a.healerC, a.healerWX, a.healerWY, a.healerMap)
@@ -318,6 +418,7 @@ local function insideAdvice(name)
 	advice.choice, advice.via = "inside", name
 	advice.note = format(L["Your corpse is inside %s: run back in through its entrance."], name)
 	local changed = current ~= "inside"
+	heldGhost, heldNpc, heldReached, heldVia = nil, nil, false, nil
 	local Nav = ns.Nav
 	if (changed or not mine) and Nav and Nav.HoldNothing then mine = Nav.HoldNothing() end
 	if ns.Pins and ns.Pins.ClearLayer then ns.Pins.ClearLayer(LAYER) end
@@ -335,16 +436,21 @@ function Death.Update()
 	local C = ns.Compat
 	local pc, px, py = C.GetPlayerWorldPosition()
 	if not pc then return nil end
-	local cc, cwx, cwy, cmap, cx, cy = corpse()
 	-- Released outside the dungeon or raid the character died in: its
 	-- entrance stands for the corpse; with none known, the run back into it.
-	local died, via = QoL.State().diedIn, nil
-	if not cc and type(died) == "table" and not C.IsInInstance() then
-		local em, ex, ey, name = Death.EntranceOf(died.map)
+	-- Check diedIn before corpse() because clients can return a non-nil
+	-- corpse position inside or behind an adjacent zone border (#6868).
+	local state = QoL.State()
+	local died, via, ez = state.diedIn, nil, nil
+	local cc, cwx, cwy, cmap, cx, cy
+	if type(died) == "table" and not C.IsInInstance() then
+		local em, ex, ey, name, entranceZ = Death.EntranceOf(died.map)
 		local ec, ewx, ewy
 		if em then ec, ewx, ewy = C.MapToWorld(em, ex, ey) end
 		if not ec then return insideAdvice(died.name or name or L["the dungeon"]) end
-		cc, cwx, cwy, cmap, cx, cy, via = ec, ewx, ewy, em, ex, ey, name or L["the dungeon"]
+		cc, cwx, cwy, cmap, cx, cy, via, ez = ec, ewx, ewy, em, ex, ey, name or L["the dungeon"], entranceZ
+	else
+		cc, cwx, cwy, cmap, cx, cy = corpse()
 	end
 	local corpseYards
 	if cc == pc then corpseYards = sqrt((cwx - px) ^ 2 + (cwy - py) ^ 2) end
@@ -354,21 +460,43 @@ function Death.Update()
 	if not via then hc, hwx, hwy, hmap, hx, hy, healerYards = Death.NearestHealer(pc, px, py) end
 	local info = C.GetPlayerInfo and C.GetPlayerInfo()
 	local choice, cs, hs, sickness = Death.Decide(corpseYards, healerYards, runSpeed(), info and info.level, current,
-		QoL.State().resSickness)
+		state.resSickness)
 	if not choice then return nil end
 	advice.choice, advice.sickness = choice, sickness
 	advice.corpseYards, advice.corpseSeconds = corpseYards, cs
 	advice.healerYards, advice.healerSeconds = healerYards, hs
 	advice.corpseC, advice.corpseWX, advice.corpseWY = corpseYards and cc, cwx, cwy
 	advice.corpseMap, advice.corpseX, advice.corpseY, advice.via = cmap, cx, cy, via
-	advice.corpseZ = not via and cc and corpseFloor(cc, cwx, cwy) or nil
+	advice.corpseZ = ez or (not via and cc and corpseFloor(cc, cwx, cwy)) or nil
 	advice.healerC, advice.healerWX, advice.healerWY = hc, hwx, hwy
 	advice.healerMap, advice.healerEX, advice.healerEY = hmap, hx, hy
-	advice.note = noteFor(advice)
-	local changed = choice ~= current
+	advice.ghost, advice.ghostKey = ghostGoal(pc)
+	advice.reached = choice == "corpse" and not died and not advice.ghost and not C.IsInInstance()
+		and inReach(corpseYards, advice.corpseZ, pc, px, py)
+	advice.note = advice.reached and L["You can resurrect here."]
+		or advice.ghost
+		and format(L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."], advice.ghost.npcName or advice.ghost.subject or L["NPC"])
+		or noteFor(advice)
+	local npc = advice.ghost and advice.ghost.npc or nil
+	local changed = npc ~= heldNpc or (not npc and (choice ~= current or via ~= heldVia))
 	point(advice)
 	pins(advice)
-	if not noted or changed then
+	-- On PLAYER_ALIVE right after clicking Release Spirit, GetCorpseMapPosition can still
+	-- read nil while the player is still at their death spot (#6253). Wait one tick before
+	-- printing a Spirit-Healer-only distance measured from the corpse.
+	if not settled and not noted and not corpseYards and not via and not npc and not C.IsInInstance() then
+		settled = true
+		return advice
+	end
+	settled = true
+	-- A second visit, setting change or /reload can restore the arrival label,
+	-- but only a new death can announce it again.
+	if advice.reached then
+		noted = true
+		if state.resurrectNoted then return advice end
+		state.resurrectNoted = true
+		ns.Print(advice.note)
+	elseif not noted or changed then
 		noted = true
 		ns.Print(advice.note)
 	end
@@ -389,7 +517,8 @@ local function release()
 	-- What the arrow guided to underneath (the guide's step, or a point picked
 	-- before dying on the same step) shows again.
 	if mine and Nav and Nav.Unhold then Nav.Unhold() end
-	mine, current, noted, heldX, heldY = nil, nil, false, nil, nil
+	mine, current, noted, settled, heldX, heldY, heldGhost, heldNpc = nil, nil, false, false, nil, nil, nil, nil
+	heldReached, heldVia = false, nil
 	if ns.Pins and ns.Pins.ClearLayer then ns.Pins.ClearLayer(LAYER) end
 	pinned.choice, pinned.hx, pinned.cx = nil, nil, nil
 end
@@ -410,7 +539,7 @@ local function alive()
 	check()
 	if not isGhost() and not readable(UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then
 		local state = QoL.State()
-		state.diedIn, state.diedAt = nil, nil
+		state.diedIn, state.diedAt, state.resurrectNoted = nil, nil, nil
 	end
 	if not QoL.On("deathHelper") or isGhost() then return end
 	readSickness()

@@ -1,11 +1,37 @@
 {
-	"_about": "Dungeons journal quests no rule in tools/lib/codex/journal.js can place (docs/ARCHITECTURE.md, Dungeons): a quest whose giver, ender and area lie outside its instance and whose objective no rule ties to it: an item made inside, or found inside on a mob or object the data has not placed there; or one picked up or handed in inside at someone the data has not placed. One row per quest and instance: { quest, instance (Codex instance key), inside (optional: [\"start\"], [\"finish\"] or both, where it is picked up or handed in inside the instance), source (a URL, a web quest database citation, or a source cited the way forever-db/corrections cite one: { kind, ref }, players' recordings for one), note }. A row with exclude: true (and no inside) takes off the page a quest a rule put there wrongly. Loaded by loadJournalQuests; a row whose quest or instance the Codex lacks is a build warning.",
+	"_about": "Dungeons journal quests no rule in tools/lib/codex/journal.js can place (docs/ARCHITECTURE.md, Dungeons): a quest whose giver, ender and area lie outside its instance and whose objective no rule ties to it: an item made inside, or found inside on a mob or object the data has not placed there; or one picked up or handed in inside at someone the data has not placed. One row per quest and instance: { quest, instance (Codex instance key), inside (optional: [\"start\"], [\"finish\"] or both, where it is picked up or handed in inside the instance), source (a URL, a web quest database citation, or a source cited the way forever-db/corrections cite one: { kind, ref }, players' recordings for one), note }. viaEntrance: true marks work in the approach to the instance, reached through the dungeon entrance before the portal. A row with exclude: true (and no inside) takes off the page a quest a rule put there wrongly. Loaded by loadJournalQuests; a row whose quest or instance the Codex lacks is a build warning.",
 	"quests": [
+		{
+			"quest": 167,
+			"instance": "deadmines",
+			"viaEntrance": true,
+			"source": { "kind": "in-game-check", "ref": "#5721 (Krusher), the entrance in Moonbrook" },
+			"note": "Oh Brother...: Foreman Thistlenettle is in the outer mine, below the hills south of the entrance."
+		},
+		{
+			"quest": 168,
+			"instance": "deadmines",
+			"viaEntrance": true,
+			"source": { "kind": "client", "ref": "Collecting Memories, quest 168, area 1581; Miners' Union Card (1894) from the undead miners (623, 624, 625)" },
+			"note": "The miners are in the same outer tunnels as the foreman, before the instance portal (#5721)."
+		},
 		{
 			"quest": 93404,
 			"instance": "maraudon",
 			"source": { "edition": "forever", "kind": "quest", "id": 93404 },
 			"note": "Rot and Regret: Forever's quest text sends the player into Maraudon for a Vial of Earth Song Water, then back to Woodwyrd at the Forlorn Gardens in Desolace. The outdoor giver and ender do not identify the dungeon; this association keeps the quest listed when its objective data has no instance link (checked 2026-11-15, #2430)."
+		},
+		{
+			"quest": 2948,
+			"instance": "gnomeregan",
+			"source": { "edition": "forever", "kind": "quest", "id": 2948 },
+			"note": "Gnome Improvement (Alliance, level 35): the follow-up of Return of the Ring (2947), Gnomeregan's Sparklematic ring, handed back to Talvash del Kissel in Ironforge with a Silver Bar and a Moss Agate. Giver, ender and objectives are all outside, so no rule places it, and the Gnomeregan hand-in guide left it out (#4279)."
+		},
+		{
+			"quest": 2950,
+			"instance": "gnomeregan",
+			"source": { "edition": "forever", "kind": "quest", "id": 2950 },
+			"note": "Nogg's Ring Redo (Horde, level 35): the follow-up of Return of the Ring (2949), Gnomeregan's Sparklematic ring, handed back to Nogg in Orgrimmar with a Silver Bar and a Moss Agate. Giver, ender and objectives are all outside, so no rule places it (#4279, the Horde side of the report)."
 		},
 		{
 			"quest": 5526,
@@ -144,6 +170,12 @@
 			"instance": "sunken-temple",
 			"source": { "kind": "tdb", "ref": "creatures 5712, 5713, 5714, 5715, 5716 and 5717 (the Voodoo Feathers' only placed sources) each have one spawn, in map 109 (Sunken Temple)" },
 			"note": "Voodoo Feathers (Warrior; the Fallen Hero of the Horde, Swamp of Sorrows): six Voodoo Feathers from the troll champions inside the Sunken Temple; one player's recording shows all three ticking inside the temple."
+		},
+		{
+			"quest": 96088,
+			"instance": "sunken-temple",
+			"source": { "kind": "eg", "ref": "EG Link live quest record 96088 (client quest cache, builds 1.60.1.70959 and 1.60.1.71037), as forever-db/corrections/quests.json sets it: the objective text asks for Ysera's Tear from the Shade of Eranikus in the Sunken Temple" },
+			"note": "In Demand - Titan Relics (Pix Xizzix, Booty Bay; one of his weekly In Demand quests): Ysera's Tear drops from the Shade of Eranikus inside the Sunken Temple (5709). A second Shade of Eranikus the data places nowhere (218571) also lists the tear, so the link rule counts it as found outside and tied the quest only to Blackmaw Hold and the Shaper's Terrace, its other two objectives (#6871)."
 		},
 		{
 			"quest": 95262,
@@ -287,6 +319,66 @@
 			"exclude": true,
 			"source": { "kind": "client", "ref": "Forever client AreaTable (1.60.1.70888): area 16560 (CityofDalaran) is not the City of Dalaran dungeon's area 16544 (RuinsofDalaran) nor under it; the quest is filed under 16560" },
 			"note": "Unstable Magic (Alliance, level 60): Archmage Celindra's quest in Dalaran city; one recorded player took it from her there."
+		},
+		{
+			"quest": 96602,
+			"instance": "city-of-dalaran",
+			"exclude": true,
+			"source": { "kind": "client", "ref": "Forever client AreaTable (1.60.1.70888): area 16560 (CityofDalaran) is not the City of Dalaran dungeon's area 16544 (RuinsofDalaran) nor under it; the quest is filed under 16560" },
+			"note": "More Unstable Magic (Alliance, level 58): repeatable follow-up to excluded Dalaran city quest Unstable Magic (96603) at Archmage Celindra; nothing of it is in the dungeon."
+		},
+		{
+			"quest": 3375,
+			"instance": "uldaman",
+			"exclude": true,
+			"source": { "kind": "tdb", "ref": "quest_template_addon quest 3375 has PrevQuestID = -2201 (Find the Gems): repeatable lost-item recovery quest offered only while 2201 is active in the log if the player discards Talvash's Phial of Scrying" },
+			"note": "Replacement Phial (Alliance, level 42): repeatable lost-item recovery quest for Talvash's Phial of Scrying during Find the Gems (2201), not a dungeon quest to pick up."
+		},
+		{
+			"quest": 92066,
+			"instance": "blackmaw-hold",
+			"source": { "kind": "recording", "ref": "5 people ran it: the Totem of Ursoc and the Totem of Ursol were looted (q92066.1, q92066.2) inside Blackmaw Hold, or already carried from it when they took the quest from Lorekeeper Nok in Azshara" },
+			"note": "The Twin Bears (both sides, level 55): both totems lie in objects inside Blackmaw Hold (570890, 570888); the giver and ender stand outside in Azshara, so no rule places it (the dungeon pick-up sweep, 2026-11-27)."
+		},
+		{
+			"quest": 79946,
+			"instance": "scarlet-monastery",
+			"inside": ["finish"],
+			"source": { "kind": "recording", "ref": "players' in-game recordings (excluded contributors left out): 2 people (Human paladins, level 39-40) took A Brother In Need from Katherine the Pure (5492) in Stormwind and handed it in at a window with no NPC outside it; the quest data's ender is Aeonas (217996), whom the data places only in the Scarlet Monastery (instance 189)" },
+			"note": "A Brother In Need (Alliance paladin; Katherine the Pure, Stormwind): find Aeonas inside the Scarlet Monastery and hand it in to him there. Its giver stands in a city, so no rule put it on the dungeon's page."
+		},
+		{
+			"quest": 79963,
+			"instance": "scarlet-monastery",
+			"inside": ["start", "finish"],
+			"source": { "kind": "recording", "ref": "players' in-game recordings (excluded contributors left out): 2 people (Human paladins) took By The Light's Grace and ticked its one line, Heal Aeonas, then handed it in, all at a window with no NPC outside; the quest data's giver and ender is Aeonas (217996), placed only in the Scarlet Monastery (instance 189)" },
+			"note": "By The Light's Grace (Alliance paladin): taken from Aeonas inside the Scarlet Monastery, heal him, hand it in to him there."
+		},
+		{
+			"quest": 79970,
+			"instance": "scarlet-monastery",
+			"inside": ["start"],
+			"source": { "kind": "recording", "ref": "players' in-game recordings (excluded contributors left out): 2 people (Human paladins) took Aeonas the Vindicated and handed it in to Aeonas the Vindicated (218160) at the Cathedral of Light in Stormwind; the quest data's giver is Aeonas (217996), placed only in the Scarlet Monastery (instance 189)" },
+			"note": "Aeonas the Vindicated (Alliance paladin): taken from Aeonas inside the Scarlet Monastery, handed in in Stormwind."
+		},
+		{
+			"quest": 80411,
+			"instance": "zulfarrak",
+			"source": { "kind": "recording", "ref": "players' in-game recordings (excluded contributors left out): 4 people (3 established) took The Talisman of Kazdor from Fahrad (6707) and handed it in to him; its line ticked on the loot of the Talisman of Kazdor (217609), which the quest data has from the Spellbound War Chest (433596), placed only in Zul'Farrak (instance 209)" },
+			"note": "The Talisman of Kazdor (rogue, both sides; Fahrad, Ravenholdt): the talisman lies in a chest inside Zul'Farrak; its giver and ender stand in the Alterac Mountains, so no rule placed it."
+		},
+		{
+			"quest": 97179,
+			"instance": "stratholme",
+			"source": { "kind": "recording", "ref": "players' in-game recordings (excluded contributors left out): 4 people (2 established) took Collection of Goods from Ott (3539) in Tarren Mill, its lines Stratholme Holy Water, Arthas' Tears, Runecloth and Arcanite Bar; the quest data has the Stratholme Holy Water from the Supply Crates (176224, 181085), placed only in Stratholme, as for the Alliance's 7642" },
+			"note": "Collection of Goods (Horde paladin; Ott, Tarren Mill): the Stratholme Holy Water comes from the supply crates inside Stratholme, as the Alliance's Collection of Goods (7642)."
+		},
+		{
+			"quest": 7761,
+			"instance": "blackrock-spire",
+			"exclude": true,
+			"source": { "kind": "in-game-check", "ref": "#3695 (Blackwing Lair is not open on Forever yet); #6148: Scarshield Quartermaster (npc 9046) does not spawn to drop Blackhand's Command (18987)" },
+			"note": "Blackhand's Command (Blackwing Lair attunement, level 60): filed under Blackrock Spire (zone_area 1583), so the spire's pick-up guide sent players to kill Scarshield Quartermaster before Blackwing Lair opens."
 		}
 	]
 }

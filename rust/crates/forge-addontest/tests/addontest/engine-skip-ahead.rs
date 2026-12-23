@@ -63,7 +63,9 @@ w.onQuest(5741, { { required = 1, fulfilled = 1 } })
 w.onQuest(92432, {  })"#;
 	for reload in [false, true] {
 		let out = place("Alliance", "forever/alliance/30-40/04b-stranglethorn-vale", before, reload);
-		assert_eq!(out["live"], "Fly to Darkshire", "reload {reload}: {out}");
+		// Stormwind class training now opens the guide before the flight to Darkshire (hidden via, #4467): the
+		// placement keeps that opening stop instead of skipping ahead into Stranglethorn.
+		assert_eq!(out["live"], "Class training", "reload {reload}: {out}");
 	}
 }
 
@@ -80,7 +82,8 @@ w.onQuest(952, {  })
 w.onQuest(97894, {  })"#;
 	for reload in [false, true] {
 		let out = place("Alliance", "forever/alliance/03-darkshore", before, reload);
-		assert_eq!(out["live"], "Boat to Auberdine", "reload {reload}: {out}");
+		// The boat is a hidden via (#4467): the placement keeps the guide's first stop, Auberdine.
+		assert_eq!(out["live"], "Auberdine", "reload {reload}: {out}");
 	}
 }
 
