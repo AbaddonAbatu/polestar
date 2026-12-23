@@ -49,6 +49,25 @@ test('looking ahead leaves event watches alone, even on a partial read', () => {
 	assert.deepEqual(result, { state: 'active', stop: 'unavailable', first: 2, watched: false });
 });
 
+test('a snapshot rechecks a different faction without replacing the starting-zone cache', () => {
+	const result = snapshot(`
+		start({ task(), task() })
+		local guide = E.GetGuide()
+		guide.races = { "Human" }
+		own.otherStart(guide)
+		local saved = own.otherCache[guide]
+		saved.faction = "Horde"
+		local original, checked = P.Guides.OtherStart, false
+		P.Guides.OtherStart = function(g, player)
+			checked = true
+			return original(g, player)
+		end
+		local s = read()
+		emit({ state = s.state, checked = checked, same = own.otherCache[guide] == saved, faction = saved.faction })
+	`);
+	assert.deepEqual(result, { state: 'active', checked: true, same: true, faction: 'Horde' });
+});
+
 test('checking a failed objective does not record an escort failure', () => {
 	const result = snapshot(`
 		stub.world.onQuest(101, { 5 })
