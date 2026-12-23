@@ -36,7 +36,7 @@ fn when_party_parses_bare_with_a_size_or_negated() {
 	assert_eq!(when("!party"), json!({ "k": "party", "neg": true }));
 	assert_eq!(when("party 3"), json!({ "k": "party", "n": 3 }));
 	assert_eq!(when("!party 5"), json!({ "k": "party", "neg": true, "n": 5 }));
-	assert_eq!((KINDS.len(), KINDS[KINDS.len() - 1]), (25, "party"));
+	assert_eq!((KINDS.len(), KINDS[KINDS.len() - 1]), (27, "party"));
 	assert_eq!((PARTY_MIN, PARTY_MAX), (2.0, 5.0));
 	let text = guide_text(&["step One", "  when party", "  accept 783", "step Two", "  when !party 3", "  note Alone, or with one friend."]);
 	let (ast, errors) = parse(&text);
