@@ -81,3 +81,23 @@ emit(r)`);
 	assert.equal(out.optionOff, true);
 	assert.equal(out.gone, true);
 });
+
+test('removing a late integration stops its settings reads on the next update', () => {
+	const out = run(`
+local function reset()
+	reads["nav.spfHandoff"], reads["nav.arrowToFollower"] = 0, 0
+end
+Polestar.Set("nav.spfHandoff", false)
+Polestar.Set("nav.arrowToFollower", true)
+spf()
+N.API.Follow("Observer", function() end, { shows = false })
+reset()
+stub.advance(.35)
+local active = reads["nav.spfHandoff"] > 0 and reads["nav.arrowToFollower"] > 0
+N.API.Unfollow("Observer")
+ShortestPathForever = nil
+reset()
+stub.advance(.35)
+emit({active, reads["nav.spfHandoff"], reads["nav.arrowToFollower"], N.arrow.frame:IsShown()})`);
+	assert.deepEqual(out, [true, 0, 0, true]);
+});
