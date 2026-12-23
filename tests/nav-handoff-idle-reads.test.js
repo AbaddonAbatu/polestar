@@ -17,7 +17,7 @@ local w, N = stub.world, Polestar.Nav
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42, 12)
 Polestar.Set("nav.navRouting", false)
-local reads = { ["nav.spfHandoff"] = 0, ["nav.arrowToFollower"] = 0 }
+local reads = { ["nav.spfYield"] = 0, ["nav.spfHandoff"] = 0, ["nav.arrowToFollower"] = 0 }
 local get = Polestar.Get
 Polestar.Get = function(key, ...)
 	if reads[key] then reads[key] = reads[key] + 1 end
@@ -35,10 +35,11 @@ ${script}`,
 
 test('no settings read per arrow update without the integration or a follower', () => {
 	const out = run(`
-reads["nav.spfHandoff"], reads["nav.arrowToFollower"] = 0, 0
+reads["nav.spfYield"], reads["nav.spfHandoff"], reads["nav.arrowToFollower"] = 0, 0, 0
 for _ = 1, 40 do w.moveTo(1429, 48 + _ * 0.01, 42, 12) stub.advance(0.05) end
-emit({ spf = reads["nav.spfHandoff"], follower = reads["nav.arrowToFollower"], handed = N.HandedOff() })`);
+emit({ yieldReads = reads["nav.spfYield"], spf = reads["nav.spfHandoff"], follower = reads["nav.arrowToFollower"], handed = N.HandedOff() })`);
 	assert.equal(out.spf, 0);
+	assert.equal(out.yieldReads, 0);
 	assert.equal(out.follower, 0);
 	assert.equal(out.handed, false);
 });
@@ -85,7 +86,7 @@ emit(r)`);
 test('removing a late integration stops its settings reads on the next update', () => {
 	const out = run(`
 local function reset()
-	reads["nav.spfHandoff"], reads["nav.arrowToFollower"] = 0, 0
+	reads["nav.spfYield"], reads["nav.spfHandoff"], reads["nav.arrowToFollower"] = 0, 0, 0
 end
 Polestar.Set("nav.spfHandoff", false)
 Polestar.Set("nav.arrowToFollower", true)
@@ -98,6 +99,7 @@ N.API.Unfollow("Observer")
 ShortestPathForever = nil
 reset()
 stub.advance(.35)
-emit({active, reads["nav.spfHandoff"], reads["nav.arrowToFollower"], N.arrow.frame:IsShown()})`);
-	assert.deepEqual(out, [true, 0, 0, true]);
+N.handoff:Refresh()
+emit({active, reads["nav.spfYield"], reads["nav.spfHandoff"], reads["nav.arrowToFollower"], N.arrow.frame:IsShown()})`);
+	assert.deepEqual(out, [true, 0, 0, 0, true]);
 });
