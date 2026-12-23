@@ -112,3 +112,82 @@ emit({ oldOps = oldOps, newOps = newOps, same = oa == na and os == ns, support =
 	assert.ok(out.support > 100, `${out.support} agree`);
 	assert.ok(out.newOps * 2 < out.oldOps, `${out.newOps} against ${out.oldOps} thousand instructions`);
 });
+
+test('circular bounds keep the first eligible tie, exact endpoints, span and floating-point sum order', () => {
+	const out = run(`
+local cases = 0
+local function check(route, samples)
+	local a, sa = T.fitEpoch(route, samples)
+	local b, sb = oldFit(route, samples)
+	cases = cases + 1
+	-- Exact Lua numbers, including the sign of zero, before any JSON rounding.
+	assert(a == b and sa == sb and (not a or 1/a == 1/b), "ride " .. cases)
+	return a, sa
+end
+for _, kind in ipairs({"lift", "boat"}) do
+	local bin = kind == "lift" and 250 or 1000
+	local r = 4*bin
+	for _, period in ipairs({11*bin, 12*bin-0.125, 12*bin, 13*bin+0.125, 37*bin, 158000}) do
+		local route = {period=period,kind=kind,fit={samples=1,span=0}}
+		local function sample(t, offset)
+			return {now=t, phases={(t-offset)%period}}
+		end
+		-- Every ordered four-offset tuple from this set. Padding with exact
+		-- copies keeps even the shortest ride in the binned path when possible.
+		local edge = {0, 0.125, bin, r-0.125, r, r+0.125, period-r, period-0.125}
+		for _,a in ipairs(edge) do for _,b in ipairs(edge) do
+			for _,c in ipairs(edge) do for _,d in ipairs(edge) do
+				local s = {}
+				for i,v in ipairs({a,b,c,d}) do
+					for j=1,3 do s[#s+1]=sample(1000*i+j,v) end
+				end
+				check(route,s)
+			end end
+		end end
+		-- Equal support on opposite sides, both input orders. A larger
+		-- cluster fails span by one tick, then qualifies at exactly span.
+		for _, first in ipairs({0,period/2}) do
+			local second = (first+period/2)%period
+			local s = {}
+			route.fit = {samples=6,span=30000}
+			for i=0,5 do s[#s+1]=sample(i*6000,first) end
+			for i=0,5 do s[#s+1]=sample(i*6000,second) end
+			local epoch,support=check(route,s)
+			assert(epoch == first and support == 6)
+			s[6],s[13] = sample(29999,first),sample(0,first)
+			assert(check(route,s)==second)
+			s[6] = sample(30000,first)
+			assert(check(route,s)==first)
+			route.fit.samples=8
+			assert(check(route,s)==nil)
+		end
+		route.fit = {samples=1,span=0}
+		for i=1,64 do
+			local s={}
+			for j=1,24 do
+				local offset = ((j%4)*r + (i*0.1+j/7)*1e-8 + period - bin) % period
+				s[j]=sample(j*0.1,offset)
+			end
+			check(route,s)
+		end
+	end
+end
+emit(cases)`);
+	assert.equal(out, 12 * (8 ** 4 + 8 + 64));
+});
+
+test('a sparse ride needs space proportional to its observations even with a long period', () => {
+	const out = run(`
+local route = {period=100000000,kind="lift",fit={samples=1,span=0}}
+local samples = {{now=0,phases={0,1,2}}, {now=30000,phases={30000,30001,30002}}}
+local expected, support = oldFit(route, samples)
+collectgarbage("collect")
+collectgarbage("stop")
+local start = collectgarbage("count")
+local a, n = T.fitEpoch(route, samples)
+local kb = collectgarbage("count") - start
+collectgarbage("restart")
+emit({same=a==expected and n==support,kb=kb})`);
+	assert.ok(out.same);
+	assert.ok(out.kb < 16, `${out.kb} KiB for six offsets`);
+});

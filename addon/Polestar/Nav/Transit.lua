@@ -516,7 +516,9 @@ local function fitEpoch(route, samples)
 	-- Offsets counted in circular bins at least agree / 8 wide: the offsets within agree / 2 of a centre lie in its bin
 	-- or the 5 on either side, so those 11 bins bound its members. A centre whose bound cannot beat the best support
 	-- (members > support is what counts) is not scored. With 11 bins or fewer the bound is every offset.
-	local total, bins = #offsets, max(1, floor(period / (agree / 8)))
+	-- Widen the bins for sparse rides so the table never exceeds the number
+	-- of observations. A wider bin can only make the bound more generous.
+	local total, bins = #offsets, min(#offsets, floor(period / (agree / 8)))
 	local count, binOf
 	if bins > 11 then
 		count, binOf = {}, {}
