@@ -455,6 +455,7 @@
 	"qol.rareButton",
 	"qol.repairGuild",
 	"qol.restock",
+	"qol.restockLow",
 	"qol.rewardAutoPick",
 	"qol.rewardEquip",
 	"qol.rewardHighlight",

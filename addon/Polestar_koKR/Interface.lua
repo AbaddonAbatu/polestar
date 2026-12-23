@@ -2296,6 +2296,8 @@ L["Disenchanting on item tooltips"] = "아이템 툴팁에 마력 추출 표시"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Warn when supplies run low"] = "보급품이 부족하면 알림"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "상인에게서 멀리 있을 때 보급품이 목표 수량의 25% 이하로 줄면 대화창에 한 번 알립니다. 25%를 넘게 채우면 다시 알림을 받을 수 있습니다."
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "얼라이언스 전용"
@@ -4868,6 +4870,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "사용법: /polestar restock [drink|food|ammo|<아이템>] <수량>"
 L["Restock: %s forgotten"] = "보충: %s 잊음"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "상인에게서 보충할 수량: 음료, 음식, 탄약 또는 아이템"
+L["%s low: %d of %d. Restock at a merchant."] = "%s 부족: 현재 %d개, 목표 %d개. 상인에게서 보충하세요."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "경로가 제출 지점을 지나쳤습니다"

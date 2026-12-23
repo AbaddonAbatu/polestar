@@ -2296,6 +2296,8 @@ L["Disenchanting on item tooltips"] = "在物品提示中顯示分解資訊"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Warn when supplies run low"] = "補給不足時提醒"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "離開商人後，若某項補給降至目標數量的25%以下（含25%），聊天視窗會提醒一次。補充到超過25%後才會再次提醒。"
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "僅限聯盟"
@@ -4868,6 +4870,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "用法：/polestar restock [drink|food|ammo|<物品>] <數量>"
 L["Restock: %s forgotten"] = "補貨：已忘記 %s"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "在商人處補貨的數量：飲料、食物、彈藥或某物品"
+L["%s low: %d of %d. Restock at a merchant."] = "%s不足：剩餘%d，目標%d。請向商人補充。"
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "路線已經過其繳交處"

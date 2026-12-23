@@ -1374,7 +1374,8 @@ Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {.
 
 ### Polestar.API — calls other addons build on
 
-`Core/API.lua` holds `Polestar.API.version` (1) and `API.ReplaceSteps`.
+`Core/API.lua` holds `Polestar.API.version` (1), `API.ReplaceSteps`,
+`API.GetProgressSnapshot`, `API.IsItemNeeded` and `API.PaintBagButton`.
 [docs/API.md](API.md) lists every call another addon may rely on, with its
 arguments, returns and messages, and the version rule; most of them live in
 their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
@@ -1382,6 +1383,21 @@ their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
 forge-addontest's `api.rs` pins that page (it loads Core and Lookup only, so
 none of the calls may need the guide window): a change that breaks one of
 them raises the version and says so on that page and in the changelog.
+
+`API.GetProgressSnapshot()` reads the active tab without opening a window.
+At the end of an evaluation, `Core/Engine.lua` records which guide, steps,
+character and account settled. The first reader builds a small table of
+scalar fields from the live step, the viewed step if different, and up to
+three following steps. Each reader gets a separate deep copy. The snapshot
+has its own `schemaVersion` (1). No reader means no snapshot allocation.
+
+The read uses the engine's goal and step rules with temporary working
+tables. `Compat.Untracked` keeps those reads out of the engine's event and
+bag watches. A cold index, a check that would change navigation or start a
+timer, or a work limit can cut the preview short. The API reports that
+explicitly and keeps the steps already confirmed. During dispatch or while
+an evaluation is pending it returns `not_ready`. The limits and return
+fields are in [the snapshot contract](API.md#read-the-active-guides-progress).
 
 ### Compat — the client's game data goes through here
 
