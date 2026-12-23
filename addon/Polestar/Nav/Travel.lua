@@ -3687,6 +3687,8 @@ local function plan(target, held)
 	end
 	-- Handed to Shortest Path Forever (Nav/Handoff.lua): it plans the way; no route here.
 	if not (target and ns.Get("nav.travel") and not Nav.HandedOff() and #taxiList + #transports + #portals + #inns + pathCount + #crossEnds + #chains > 0) then return nil end
+	-- A detour to the exact corpse point would take precedence over arrival in Nav.Sample (#3013).
+	if target.heldInReach then return nil end
 	if Nav.IsBattlegroundMap and Nav.IsBattlegroundMap(target.map) then return nil end
 	local tc, twx, twy, tz = Nav.GetTargetWorld()
 	local C = ns.Compat

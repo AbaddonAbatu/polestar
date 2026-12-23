@@ -2085,6 +2085,8 @@ L["%s (your corpse is inside)"] = "%s (tu cadáver está dentro)"
 L["the dungeon"] = "la mazmorra"
 L["Your corpse is inside %s: run back in through its entrance."] = "Tu cadáver está dentro de %s: vuelve corriendo a su entrada y entra."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "Puedes resucitar aquí"
+L["You can resurrect here."] = "Puedes resucitar aquí."
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "Has aceptado una invocación de %s a %s."
@@ -2257,6 +2259,8 @@ L["Name the one that's close"] = "Nombrar al que está cerca"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "Con retratos, el nombre del que está lo bastante cerca para seleccionarlo aparece junto a su cara en columna, y debajo en fila (encima cuando la lista sube por encima de los botones)."
 L["Equip a spare bag first"] = "Equipar primero una bolsa de sobra"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "Cuando tus bolsas están casi llenas y llevas una bolsa dentro mientras una casilla de bolsa está vacía, el botón de bolsas y la ventana de la guía te ofrecen ponértela antes de tirar basura. No pasa nada hasta que pulses."
+L["Alert in the guide window"] = "Aviso en la ventana de la guía"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "Muestra un aviso en la ventana de la guía si tienes las bolsas casi llenas y el paso actual requiere que recojas objetos. Si desactivas el aviso, el botón de bolsas seguirá activo."
 L["Step errands"] = "Encargos del paso"
 L["Level pace"] = "Ritmo de nivel"
 L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = "Al hacer clic en una fila de objetivo, un encabezado de PNJ o una línea de «Ya que estás aquí», también se selecciona su enemigo o PNJ fuera de combate, con los ajustes de marcado del botón Objetivo. Esto sustituye tu objetivo actual. Si la búsqueda falla, lo borra."
@@ -5217,6 +5221,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Primero vacía el curs
 L["Upgraded %d action button to the highest rank."] = "Se ha mejorado %d botón de acción al rango más alto."
 L["Upgraded %d action buttons to the highest rank."] = "Se han mejorado %d botones de acción al rango más alto."
 L["Upgrading your action buttons after combat."] = "Tus botones de acción se mejorarán al salir de combate."
+L["Try /polestar ranks again after combat."] = "Vuelve a usar /polestar ranks después del combate."
+L["No action-bar spells eligible for a rank upgrade."] = "Ningún hechizo de tus barras de acción se puede mejorar a un rango superior."
+L["Check action bars for older spell ranks"] = "Buscar hechizos de rango antiguo en las barras de acción"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "1 hechizo nuevo que aprender"
@@ -5416,6 +5423,8 @@ L["Quest colours"] = "Colores de misión"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "Los colores que reciben las misiones, en el orden del registro de misiones: el color de la calavera. La primera misión conserva los colores propios de la calavera."
 L["Mob colours"] = "Colores de monstruo"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "Los colores de los anillos que distinguen a los monstruos de una misión. Una misión con un solo monstruo no tiene anillo."
+L["Hide number near the target"] = "Ocultar número cerca del objetivo"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "Oculta el número de paso si el marcador está cerca del objetivo de la flecha en el mismo mapa y piso. Se mantienen el marcador y su descripción emergente."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Apariencia"
@@ -6057,6 +6066,7 @@ L["Level text"] = "Texto del nivel"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "El tamaño del nivel de la guía junto a la marca; su contorno: el engranaje."
 L["Every tracker smaller, the flight timer without its bar."] = "Todos los rastreadores más pequeños, el temporizador de vuelo sin su barra."
 L["Every tracker bigger, its text with it."] = "Todos los rastreadores más grandes, con su texto."
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "Oculta todos los rastreadores y la marca de nivel de la barra de experiencia cuando se oculta la ventana de la guía, incluso en combate, en instancias y durante los vuelos."
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "El tiempo restante (con %s mientras sea una estimación), cuánto lleva el vuelo, o ambos."
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "Dentro de una mazmorra o banda en la que tienes sus misiones: lo que les falta y qué despojar. Se acopla a la ventana de la guía cuando esta se muestra."
 L["Only the objectives still open."] = "Solo los objetivos aún pendientes."
@@ -7140,7 +7150,6 @@ L["Every objective is done: search stopped."] = "Todos los objetivos están cump
 L["Objective done: %s. Still searching for %d quest(s)."] = "Objetivo cumplido: %s. Aún se buscan %d misión(es)."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "El buscador de grupo no pudo unirse a su canal %s. Si una línea de arriba indica el motivo (una contraseña, una expulsión), el buscador no podrá buscar hasta que se resuelva."
 L["it has a password: the finder can't join it"] = "tiene contraseña: el buscador no puede unirse"
 L["a password was set on it"] = "se le ha puesto una contraseña"
 L["you are banned from it: the finder can't search there"] = "estás vetado en él: el buscador no puede buscar ahí"
@@ -8092,3 +8101,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Feral"] = "Combate feral"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "El objetivo de la flecha, las paradas de su ruta de viaje, los otros objetivos del paso, las zonas donde aparecen sus enemigos y objetos, y las líneas de ruta."
 -- L["Also in 0.5.0"] = "También en 0.5.0"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "El buscador de grupo no pudo unirse a su canal %s. Si una línea de arriba indica el motivo (una contraseña, una expulsión), el buscador no podrá buscar hasta que se resuelva."

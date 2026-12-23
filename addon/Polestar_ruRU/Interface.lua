@@ -2068,6 +2068,8 @@ L["%s (your corpse is inside)"] = "%s (ваше тело внутри)"
 L["the dungeon"] = "подземелье"
 L["Your corpse is inside %s: run back in through its entrance."] = "Ваше тело внутри (%s): бегите обратно через вход."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "Здесь можно воскреснуть"
+L["You can resurrect here."] = "Здесь можно воскреснуть."
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "Принят призыв от %s в %s."
@@ -2241,6 +2243,8 @@ L["Name the one that's close"] = "Называть ближайшего"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "С портретами имя того, кто достаточно близко, чтобы выбрать его целью, показывается рядом с его лицом в столбце и под ним в ряду (над ним, если список идет вверх над кнопками)."
 L["Equip a spare bag first"] = "Сначала надеть запасную сумку"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "Когда сумки почти полны, а в них лежит сумка при пустой ячейке для сумки, кнопка сумок и окно гайда предлагают надеть ее, прежде чем удалять хлам. Ничего не происходит, пока вы не нажмете."
+L["Alert in the guide window"] = "Предупреждение в окне гайда"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "Показывать предупреждение в окне гайда, когда сумки почти полны и на текущем шаге нужно собрать предметы. Если отключить предупреждение, кнопка сумок останется активной."
 L["Step errands"] = "Поручения шага"
 L["Level pace"] = "Темп уровней"
 L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = "Щелчок по строке задачи, заголовку NPC или строке «Пока вы здесь» также выбирает целью его противника или NPC вне боя, с настройками меток кнопки «Цель». Это заменяет текущую цель. Неудачный поиск сбрасывает ее."
@@ -5201,6 +5205,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Сначала осв�
 L["Upgraded %d action button to the highest rank."] = "Улучшена %d кнопка на панелях до высшего ранга."
 L["Upgraded %d action buttons to the highest rank."] = "Кнопок на панелях улучшено до высшего ранга: %d."
 L["Upgrading your action buttons after combat."] = "Кнопки на панелях будут улучшены после боя."
+L["Try /polestar ranks again after combat."] = "После боя снова введите /polestar ranks."
+L["No action-bar spells eligible for a rank upgrade."] = "На панелях действий нет заклинаний, которые можно заменить заклинаниями более высокого ранга."
+L["Check action bars for older spell ranks"] = "Найти заклинания старых рангов на панелях действий"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "1 новое заклинание для изучения"
@@ -5400,6 +5407,8 @@ L["Quest colours"] = "Цвета заданий"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "Цвета заданий в порядке журнала заданий: цвет черепа. Первое задание сохраняет собственные цвета черепа."
 L["Mob colours"] = "Цвета мобов"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "Цвета колец, различающих мобов одного задания. У задания с одним мобом кольца нет."
+L["Hide number near the target"] = "Скрывать номер рядом с целью"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "Скрывает номер шага, если метка находится рядом с целью стрелки на той же карте и том же этаже. Метка и её подсказка остаются."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Тема"
@@ -6041,6 +6050,7 @@ L["Level text"] = "Текст уровня"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "Размер уровня гайда рядом с отметкой; обводка: в шестерёнке."
 L["Every tracker smaller, the flight timer without its bar."] = "Все трекеры мельче, таймер полета без полосы."
 L["Every tracker bigger, its text with it."] = "Все трекеры крупнее вместе с текстом."
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "Скрывать все трекеры и отметку уровня на шкале опыта, когда скрывается окно гайда, в том числе в бою, в подземельях и в полёте."
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "Оставшееся время (с %s, пока это оценка), сколько пройдено в полете, или и то и другое."
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "В подземелье или рейде, задания которого у вас есть: что осталось сделать и что собрать. Встраивается в окно гайда, когда оно показано."
 L["Only the objectives still open."] = "Только невыполненные задачи."
@@ -7124,7 +7134,6 @@ L["Every objective is done: search stopped."] = "Все задачи выпол�
 L["Objective done: %s. Still searching for %d quest(s)."] = "Задача выполнена: %s. Ещё ищем заданий: %d."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Поиск группы не смог войти в канал %s. Если строкой выше указана причина (пароль, бан), поиск невозможен, пока она не устранена."
 L["it has a password: the finder can't join it"] = "на нём пароль: поиск не может в него войти"
 L["a password was set on it"] = "на него установлен пароль"
 L["you are banned from it: the finder can't search there"] = "вы в нём забанены: поиск там невозможен"
@@ -8089,3 +8098,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Feral"] = "Сила зверя"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Цель стрелки, точки ее маршрута, другие цели шага, области появления их существ и объектов, а также линии маршрута."
 -- L["Also in 0.5.0"] = "Также в 0.5.0"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Поиск группы не смог войти в канал %s. Если строкой выше указана причина (пароль, бан), поиск невозможен, пока она не устранена."

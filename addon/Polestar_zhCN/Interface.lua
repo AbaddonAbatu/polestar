@@ -1943,6 +1943,8 @@ L["%s (your corpse is inside)"] = "%s（你的尸体在里面）"
 L["the dungeon"] = "地下城"
 L["Your corpse is inside %s: run back in through its entrance."] = "你的尸体在%s里面：从入口跑回去。"
 L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = "只有在灵魂状态下才能看到%s，箭头会先指向那里。你的尸体已在地图上标出。"
+L["You can resurrect here"] = "你可以在这里复活"
+L["You can resurrect here."] = "你可以在这里复活。"
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "已接受%s的召唤，前往%s。"
@@ -2120,6 +2122,8 @@ L["Name the one that's close"] = "显示附近目标的名称"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "头像样式下，进入可选中范围的目标会显示名称。竖排时名称在头像旁边。横排时在头像下方，若列表向按钮上方展开，则在头像上方。"
 L["Equip a spare bag first"] = "先装备备用背包"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "背包快满时，如果还有空的背包栏位，且背包里有备用背包，背包按钮和指南窗口会优先提示装备备用背包。按下按钮才会装备。"
+L["Alert in the guide window"] = "在指南窗口显示提示"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "当背包快满且当前步骤需要收集物品时，在指南窗口中显示提示。关闭提示后仍可使用背包按钮。"
 L["Step errands"] = "步骤杂务"
 L["Level pace"] = "升级节奏"
 L["Your Hearthstone in the action button set, beside the quest item and target buttons, while the guide says to hearth; and while the route's next leg is a class teleport or the Hearthstone, that cast (the travel button under the arrow casts it too). Bindable. The travel button is a switch of its own: turning this one off leaves that one on."] = "当指南让你使用炉石时，行动按钮组中位于任务物品和目标按钮旁的炉石；当路线的下一段是职业传送或炉石时，则为该法术（箭头下方的旅行按钮也可施放）。可绑定按键。旅行按钮有自己的开关：关闭此项不会关闭那一项。"
@@ -5076,6 +5080,9 @@ L["Empty the cursor first, then press Upgrade again."] = "请先清空鼠标指�
 L["Upgraded %d action button to the highest rank."] = "已将 %d 个动作条按钮升级为最高等级。"
 L["Upgraded %d action buttons to the highest rank."] = "已将 %d 个动作条按钮升级为最高等级。"
 L["Upgrading your action buttons after combat."] = "战斗结束后升级你的动作条按钮。"
+L["Try /polestar ranks again after combat."] = "战斗结束后请重试 /polestar ranks。"
+L["No action-bar spells eligible for a rank upgrade."] = "动作条上没有可提升等级的法术。"
+L["Check action bars for older spell ranks"] = "检查动作条上的低等级法术"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "有 1 个新法术可学"
@@ -5275,6 +5282,8 @@ L["Quest colours"] = "任务颜色"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "按任务日志顺序分配给任务的颜色：即骷髅的颜色。第一个任务保留骷髅本身的颜色。"
 L["Mob colours"] = "怪物颜色"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "用于区分同一任务中不同怪物的圆环颜色。只有一种怪物的任务没有圆环。"
+L["Hide number near the target"] = "隐藏目标附近的编号"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "当步骤图钉与箭头目标位于同一张地图的同一层且相距较近时，隐藏步骤编号。图钉和提示信息仍会保留。"
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "主题"
@@ -5915,6 +5924,7 @@ L["Level text"] = "等级文字"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "标记旁指南等级的大小；其描边：见齿轮。"
 L["Every tracker smaller, the flight timer without its bar."] = "所有追踪器更小，飞行计时器不显示进度条。"
 L["Every tracker bigger, its text with it."] = "所有追踪器更大，文字也随之变大。"
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "指南窗口隐藏时，同时隐藏所有追踪器和经验条上的等级标记。战斗中、在副本内和飞行时也会生效。"
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "剩余时间（为估算值时带 %s）、飞行进度，或两者兼有。"
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "进入有已接任务的地下城或团队副本时，显示剩余目标和可拾取的物品。打开指南窗口后，追踪器会附在窗口上。"
 L["Only the objectives still open."] = "只显示未完成的目标。"
@@ -6963,7 +6973,6 @@ L["Every objective is done: search stopped."] = "所有目标均已完成：搜�
 L["Objective done: %s. Still searching for %d quest(s)."] = "目标已完成：%s。仍在为%d个任务搜索。"
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"
 L["it has a password: the finder can't join it"] = "该频道设有密码：查找器无法加入"
 L["a password was set on it"] = "该频道被设置了密码"
 L["you are banned from it: the finder can't search there"] = "你已被该频道封禁：查找器无法在此搜索"
@@ -7990,3 +7999,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
 -- L["Events"] = "活动"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"

@@ -2085,6 +2085,8 @@ L["%s (your corpse is inside)"] = "%s (시체가 안에 있음)"
 L["the dungeon"] = "던전"
 L["Your corpse is inside %s: run back in through its entrance."] = "시체가 %s 안에 있습니다: 입구를 통해 다시 달려 들어가십시오."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "여기서 부활할 수 있습니다"
+L["You can resurrect here."] = "여기서 부활할 수 있습니다."
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "%s의 소환을 수락했습니다: %s."
@@ -2257,6 +2259,8 @@ L["Name the one that's close"] = "가까운 대상 이름 표시"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "초상화를 쓸 때, 대상으로 지정할 만큼 가까운 대상의 이름이 세로 배열에서는 얼굴 옆, 가로 배열에서는 얼굴 아래(목록이 버튼 위로 올라가면 위)에 표시됩니다."
 L["Equip a spare bag first"] = "여분 가방 먼저 착용"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "가방이 거의 가득 찼는데 가방 칸이 비어 있고 가방 안에 가방이 있으면, 가방 버튼과 가이드 창이 잡동사니보다 먼저 그 가방을 착용하도록 제안합니다. 누르기 전에는 아무 일도 일어나지 않습니다."
+L["Alert in the guide window"] = "가이드 창에 알림 표시"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "가방이 거의 가득 찼고 현재 단계에서 아이템을 수집해야 할 때 가이드 창에 알림을 표시합니다. 알림을 꺼도 가방 버튼은 계속 사용할 수 있습니다."
 L["Step errands"] = "단계 심부름"
 L["Level pace"] = "레벨 속도"
 L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = "임무 줄, NPC 제목 또는 '여기 있는 동안' 줄을 클릭하면 전투 중이 아닐 때 해당 몹이나 NPC도 대상으로 지정합니다. 대상 버튼의 징표 설정을 사용합니다. 현재 대상을 바꾸며, 찾지 못하면 대상을 해제합니다."
@@ -5217,6 +5221,9 @@ L["Empty the cursor first, then press Upgrade again."] = "먼저 커서를 비�
 L["Upgraded %d action button to the highest rank."] = "행동 단축 버튼 %d개를 최고 레벨로 바꿨습니다."
 L["Upgraded %d action buttons to the highest rank."] = "행동 단축 버튼 %d개를 최고 레벨로 바꿨습니다."
 L["Upgrading your action buttons after combat."] = "전투가 끝나면 행동 단축 버튼을 업그레이드합니다."
+L["Try /polestar ranks again after combat."] = "전투가 끝나면 /polestar ranks 명령어를 다시 사용하세요."
+L["No action-bar spells eligible for a rank upgrade."] = "단축바에 더 높은 레벨로 바꿀 수 있는 주문이 없습니다."
+L["Check action bars for older spell ranks"] = "단축바에서 낮은 레벨 주문 찾기"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "배울 새 주문 1개"
@@ -5416,6 +5423,8 @@ L["Quest colours"] = "퀘스트 색상"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "퀘스트 목록 순서대로 퀘스트에 주어지는 색상, 곧 해골의 색입니다. 첫 번째 퀘스트는 해골 본래의 색을 유지합니다."
 L["Mob colours"] = "몹 색상"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "한 퀘스트의 몹을 구분하는 고리의 색상입니다. 몹이 하나인 퀘스트에는 고리가 없습니다."
+L["Hide number near the target"] = "목표 근처에서 번호 숨기기"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "같은 지도와 같은 층에서 핀이 화살표가 가리키는 목표와 가까우면 단계 번호를 숨깁니다. 핀과 툴팁은 그대로 표시됩니다."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "테마"
@@ -6057,6 +6066,7 @@ L["Level text"] = "레벨 글자"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "표시 옆 가이드 레벨의 크기. 외곽선: 톱니바퀴."
 L["Every tracker smaller, the flight timer without its bar."] = "모든 추적기를 작게, 비행 타이머는 막대 없이."
 L["Every tracker bigger, its text with it."] = "모든 추적기를 글자와 함께 크게."
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "가이드 창이 숨겨지면 모든 추적기와 경험치 바의 레벨 표시도 숨깁니다. 전투 중이나 인스턴스 안, 비행 중에도 적용됩니다."
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "남은 시간(추정치일 때는 %s 표시), 비행 진행 정도, 또는 둘 다."
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "퀘스트를 가진 던전이나 공격대 안에서: 남은 목표와 획득할 아이템을 보여 줍니다. 가이드 창이 표시되어 있으면 그 안에 붙습니다."
 L["Only the objectives still open."] = "아직 완료하지 않은 임무만."
@@ -7140,7 +7150,6 @@ L["Every objective is done: search stopped."] = "모든 임무를 마쳤습니�
 L["Objective done: %s. Still searching for %d quest(s)."] = "임무 완료: %s. 퀘스트 %d개를 계속 검색합니다."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."
 L["it has a password: the finder can't join it"] = "비밀번호가 있어 파티 찾기가 참여할 수 없습니다"
 L["a password was set on it"] = "비밀번호가 설정되었습니다"
 L["you are banned from it: the finder can't search there"] = "채널에서 차단되어 파티 찾기가 검색할 수 없습니다"
@@ -8097,3 +8106,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Feral"] = "야성"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 -- L["Also in 0.5.0"] = "0.5.0의 다른 변경점"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."

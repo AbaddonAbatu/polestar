@@ -4709,7 +4709,7 @@ Polestar.Nav.Trip() -> { target, name, label, ends, inside } | nil   -- the trip
 Polestar.Nav.EndTrip(arrived) -> ok                    -- back to the guide: the trip's target lets go
 Polestar.Nav.BackToGuide() -> ok                       -- any point picked by hand lets go (a trip as EndTrip); false on the guide's own
 Polestar.Nav.MoveTarget(target, map, x, y) -> ok       -- a point of your own that moves (a party member): the same target, its arrival kept (one chime)
-Polestar.Nav.Hold(map, x, y, label, f, z) -> target | nil  -- the arrow held there over every other target until Unhold (the death helper); z: the floor's height there, optional
+Polestar.Nav.Hold(map, x, y, label, f, z, reachedRadius) -> target | nil  -- hold the arrow over every other target until Unhold. Optional floor z. For a point already in reach, reachedRadius (yards) suspends routing until replaced.
 Polestar.Nav.Unhold()
 Polestar.Nav.IsHeld() -> bool
 Polestar.Nav.GetTarget() -> waypoint | nil
@@ -4834,7 +4834,15 @@ while the step is still the one it was picked on, as an override always is).
 While held, `Nav.HiddenWithGuide()` is false. The corpse is held with the
 height of the floor the character died on (`Walk.Floor` at `PLAYER_DEAD`,
 kept as `QoL.State().diedAt` while it is within 10 yd of the corpse), so the
-walk back ends on it: a corpse in a cave, not the ground above it.
+walk back ends on it: a corpse in a cave, not the ground above it. Within
+about 40 yards of an outdoor corpse, the arrow rests as arrived and chat
+says "You can resurrect here" once per death (#3013). The helper measures
+straight-line distance including height when the corpse's floor is known.
+It waits for a ghost floor then, or for every candidate floor to be close
+enough. Without a recorded corpse floor it uses map distance. The hold
+skips route planning until the ghost moves beyond 45 yards or the vertical
+gap exceeds 40 yards. An instance entrance, Spirit Healer or ghost-only
+NPC keeps its ordinary target.
 
 #### Materials: gathered or bought (`Core/Materials.lua`)
 

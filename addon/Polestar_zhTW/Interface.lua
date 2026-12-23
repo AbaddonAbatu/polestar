@@ -2085,6 +2085,8 @@ L["%s (your corpse is inside)"] = "%s（你的屍體在裡面）"
 L["the dungeon"] = "地城"
 L["Your corpse is inside %s: run back in through its entrance."] = "你的屍體在 %s 裡面：從入口跑回去。"
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "你可以在這裡復活"
+L["You can resurrect here."] = "你可以在這裡復活。"
 
 -- QoL/Social.lua
 L["Accepted a summon from %s to %s."] = "已接受 %s 的召喚，前往 %s。"
@@ -2257,6 +2259,8 @@ L["Name the one that's close"] = "顯示附近那一個的名字"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "使用頭像時，近到可選取的那一個的名字會顯示在其頭像旁（直列）或下方（橫列；清單向上延伸到按鈕上方時則在上方）。"
 L["Equip a spare bag first"] = "先裝備備用背包"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "當背包快滿、背包中有一個背包而背包欄位又有空位時，背包按鈕與指南視窗會先提議裝上它，再處理垃圾。在你按下之前不會有任何動作。"
+L["Alert in the guide window"] = "在指南視窗顯示提示"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "當背包快滿且目前步驟需要收集物品時，在指南視窗中顯示提示。關閉提示後仍可使用背包按鈕。"
 L["Step errands"] = "步驟雜務"
 L["Level pace"] = "升級節奏"
 L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = "在非戰鬥中點擊目標列、NPC 標題或「順便」項目時，也會選取其怪物或 NPC，並使用目標按鈕的標記設定。這會取代你目前的目標。搜尋失敗時會清除目標。"
@@ -5217,6 +5221,9 @@ L["Empty the cursor first, then press Upgrade again."] = "請先清空滑鼠游�
 L["Upgraded %d action button to the highest rank."] = "已將 %d 個快捷列按鈕升級為最高等級。"
 L["Upgraded %d action buttons to the highest rank."] = "已將 %d 個快捷列按鈕升級為最高等級。"
 L["Upgrading your action buttons after combat."] = "戰鬥結束後升級你的快捷列按鈕。"
+L["Try /polestar ranks again after combat."] = "戰鬥結束後請再試一次 /polestar ranks。"
+L["No action-bar spells eligible for a rank upgrade."] = "快捷列上沒有可提升等級的法術。"
+L["Check action bars for older spell ranks"] = "檢查快捷列上的低等級法術"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "有 1 個新法術可學"
@@ -5416,6 +5423,8 @@ L["Quest colours"] = "任務顏色"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "依任務日誌順序分配給任務的顏色：即骷髏的顏色。第一個任務保留骷髏本身的顏色。"
 L["Mob colours"] = "怪物顏色"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "用於區分同一任務中不同怪物的圓環顏色。只有一種怪物的任務沒有圓環。"
+L["Hide number near the target"] = "隱藏目標附近的編號"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "當步驟標記與箭頭指向的目標位於同一張地圖的同一樓層且相距很近時，隱藏步驟編號。標記和提示資訊仍會保留。"
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "主題"
@@ -6057,6 +6066,7 @@ L["Level text"] = "等級文字"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "標記旁指南等級的大小；其外框：齒輪。"
 L["Every tracker smaller, the flight timer without its bar."] = "所有追蹤器都更小，飛行計時器不顯示進度條。"
 L["Every tracker bigger, its text with it."] = "所有追蹤器都更大，文字也隨之變大。"
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "指南視窗隱藏時，同時隱藏所有追蹤器和經驗條上的等級標記。戰鬥中、在副本內和飛行時也會生效。"
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "剩餘時間（為估計值時帶 %s）、飛行進度，或兩者皆有。"
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "在你持有其任務的地城或團隊副本內：顯示這些任務還剩什麼，以及要拾取什麼。顯示指南視窗時會嵌入其中。"
 L["Only the objectives still open."] = "只顯示尚未完成的目標。"
@@ -7140,7 +7150,6 @@ L["Every objective is done: search stopped."] = "所有目標皆已完成：已�
 L["Objective done: %s. Still searching for %d quest(s)."] = "目標已完成：%s。仍在為 %d 個任務搜尋。"
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "組隊搜尋器無法加入其頻道 %s。若上方訊息說明了原因（密碼、封禁），在解除之前搜尋器無法搜尋。"
 L["it has a password: the finder can't join it"] = "頻道設有密碼：搜尋器無法加入"
 L["a password was set on it"] = "頻道被設定了密碼"
 L["you are banned from it: the finder can't search there"] = "你已被該頻道封禁：搜尋器無法在此搜尋"
@@ -8097,3 +8106,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Feral"] = "野性戰鬥"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭頭的目標、其旅行路線的停靠點、步驟的其他目標、其怪物與物件的重生區域，以及路線線條。"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "組隊搜尋器無法加入其頻道 %s。若上方訊息說明了原因（密碼、封禁），在解除之前搜尋器無法搜尋。"

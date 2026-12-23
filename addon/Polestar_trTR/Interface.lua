@@ -2355,6 +2355,8 @@ L["Name the one that's close"] = "Yakındakinin adını göster"
 L["With portraits, the name of the one close enough to target shows beside its face in a column, under it in a row (above it when the list goes up over the buttons)."] = "Portrelerde, hedeflenecek kadar yakın olanın adı sütunda yüzünün yanında, satırda altında görünür (liste düğmelerin üzerinden yukarı doğru gidiyorsa üstünde)."
 L["Equip a spare bag first"] = "Önce yedek çantayı kuşan"
 L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."] = "Çantaların neredeyse doluyken içlerinde bir çanta duruyor ve bir çanta yuvası boşsa, çanta düğmesi ve rehber penceresi herhangi bir çöp eşyadan önce onu takmayı önerir. Sen basana kadar hiçbir şey olmaz."
+L["Alert in the guide window"] = "Rehber penceresinde uyarı"
+L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."] = "Çantaların neredeyse doluyken ve bu adımda eşya toplaman gerekiyorsa rehber penceresinde bir uyarı gösterir. Uyarıyı kapatsan da çanta düğmesi etkin kalır."
 L["Step errands"] = "Adım işleri"
 L["Level pace"] = "Seviye hızı"
 L["Clicking an objective row, an NPC heading or a While you're here line also targets its mob or NPC outside combat, using the Target button's marking settings. This replaces your current target. A failed search clears it."] = "Bir hedef satırına, NPC başlığına ya da Hazır buradayken satırına tıklamak, savaş dışında onun yaratığını ya da NPC'sini de Hedef düğmesinin işaretleme ayarlarıyla hedefler. Bu, geçerli hedefinin yerini alır. Başarısız bir arama hedefini temizler."
@@ -3906,6 +3908,8 @@ L["%s (your corpse is inside)"] = "%s (cesedin içeride)"
 L["the dungeon"] = "zindan"
 L["Your corpse is inside %s: run back in through its entrance."] = "Cesedin %s içinde: girişinden içeri geri koş."
 -- L["%s is seen only by the dead: the arrow leads there first. Your corpse is marked on the map."] = ""
+L["You can resurrect here"] = "Burada dirilebilirsin"
+L["You can resurrect here."] = "Burada dirilebilirsin."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "Rota bu görevin teslim yerini geçti"
@@ -4289,6 +4293,9 @@ L["Empty the cursor first, then press Upgrade again."] = "Önce imleci boşalt, 
 L["Upgraded %d action button to the highest rank."] = "%d eylem düğmesi en yüksek rank'a yükseltildi."
 L["Upgraded %d action buttons to the highest rank."] = "%d eylem düğmesi en yüksek rank'a yükseltildi."
 L["Upgrading your action buttons after combat."] = "Eylem düğmelerin savaştan sonra yükseltilecek."
+L["Try /polestar ranks again after combat."] = "Savaştan sonra /polestar ranks komutunu tekrar dene."
+L["No action-bar spells eligible for a rank upgrade."] = "Eylem çubuklarında daha yüksek bir rank ile değiştirebileceğin büyü yok."
+L["Check action bars for older spell ranks"] = "Eylem çubuklarında eski rank'lı büyüleri ara"
 
 -- UI/SpellCards.lua
 L["1 new spell to train"] = "Öğrenilecek 1 yeni büyü"
@@ -4491,6 +4498,8 @@ L["Quest colours"] = "Görev renkleri"
 L["The colours quests are given, in quest-log order: the skull's colour. The first quest keeps the skull's own colours."] = "Görevlere görev günlüğü sırasıyla verilen renkler: kafatasının rengi. İlk görev kafatasının kendi renklerini korur."
 L["Mob colours"] = "Yaratık renkleri"
 L["The colours of the rings that tell a quest's mobs apart. A quest with one mob has no ring."] = "Bir görevin yaratıklarını birbirinden ayıran halkaların renkleri. Tek yaratıklı bir görevin halkası olmaz."
+L["Hide number near the target"] = "Hedefin yakınında numarayı gizle"
+L["Hide a step pin's number when the pin is close to the arrow's target on the same map and floor. The pin and its tooltip remain."] = "İşaret, okun gösterdiği hedefle aynı haritada ve aynı katta olup hedefe yakınsa adım numarasını gizler. İşaret ve ipucu görünmeye devam eder."
 
 -- Maps/RouteOptions.lua
 L["Theme"] = "Tasarım"
@@ -5130,6 +5139,7 @@ L["Level text"] = "Seviye metni"
 L["The size of the guide's level beside the mark; its outline: the cog."] = "İşaretin yanındaki rehber seviyesinin boyutu; dış çizgisi: dişli simgesi."
 L["Every tracker smaller, the flight timer without its bar."] = "Tüm takipçiler daha küçük, uçuş sayacı çubuksuz."
 L["Every tracker bigger, its text with it."] = "Tüm takipçiler metinleriyle birlikte daha büyük."
+L["Hide all trackers and the XP level mark whenever the guide window hides, including in combat, in instances and on flights."] = "Rehber penceresi gizlendiğinde tüm takipçileri ve deneyim çubuğundaki seviye işaretini de gizle. Savaşta, zindanlarda ve uçuş sırasında da geçerlidir."
 L["The time left (with %s while it is an estimate), how far along the flight is, or both."] = "Kalan süre (tahmin olduğu sürece %s ile), uçuşun ne kadar ilerlediği ya da ikisi birden."
 L["Inside a dungeon or raid where you hold its quests: what is left for them and what to loot. It docks into the guide window when that is shown."] = "Görevlerini taşıdığın bir zindanın ya da raidin içinde: o görevler için geriye ne kaldığı ve neyin toplanacağı. Rehber penceresi gösterildiğinde ona yapışır."
 L["Only the objectives still open."] = "Yalnızca hâlâ açık olan hedefler."
@@ -6221,7 +6231,6 @@ L["Every objective is done: search stopped."] = "Tüm hedefler tamamlandı: aram
 L["Objective done: %s. Still searching for %d quest(s)."] = "Hedef tamamlandı: %s. Hâlâ %d görev için aranıyor."
 
 -- Channels.lua
-L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Grup bulucu %s kanalına katılamadı. Yukarıdaki bir satır nedenini söylüyorsa (şifre, yasaklama), bu kalkana kadar bulucu arama yapamaz."
 L["it has a password: the finder can't join it"] = "şifreli: bulucu katılamıyor"
 L["a password was set on it"] = "kanala şifre kondu"
 L["you are banned from it: the finder can't search there"] = "bu kanaldan yasaklısın: bulucu orada arama yapamaz"
@@ -6739,3 +6748,4 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- L["Feral"] = "Feral"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Okun hedefi, seyahat rotasının durakları, adımın diğer hedefleri, bunlara ait yaratıkların ve nesnelerin doğduğu alanlar ve rota çizgileri."
 -- L["Also in 0.5.0"] = "0.5.0 sürümündeki diğer yenilikler"
+-- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Grup bulucu %s kanalına katılamadı. Yukarıdaki bir satır nedenini söylüyorsa (şifre, yasaklama), bu kalkana kadar bulucu arama yapamaz."
