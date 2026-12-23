@@ -113,6 +113,8 @@ local function layoutMain(on)
 		widgets.forQuest:SetWidth(inner - 4)
 		if searched and #searched > 0 then
 			widgets.forQuest:SetText(W.Dim() .. string.format(L["Searching for %s"], "|cffffd100" .. questNames(searched) .. "|r") .. "|r")
+		elseif stepQuests[1].suggestion then
+			widgets.forQuest:SetText(W.Dim() .. L["Quests"] .. "  |cffffd100" .. questNames(stepQuests) .. "|r")
 		else
 			widgets.forQuest:SetText(W.Dim() .. string.format(L["Current step: %s"], "|cffffd100" .. questNames(stepQuests) .. "|r") .. "|r")
 		end
@@ -427,6 +429,7 @@ function UI.Empty() return widgets.empty end
 
 ns.TogglePanel = UI.Toggle
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function() listOpen = false end)
+ns.P.On("WHILE_HERE_CHANGED", UI.Refresh)
 ns.RegisterEvent("PLAYER_CONTROL_LOST", UI.Refresh)
 ns.RegisterEvent("PLAYER_CONTROL_GAINED", UI.Refresh)
 

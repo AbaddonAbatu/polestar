@@ -7126,6 +7126,8 @@ L["Same zone only"] = "僅限同一區域"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "包含我點選的組隊任務建議"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "當箭頭指向你在「順道完成」中選取的組隊任務時，靠近目標就會開啟搜尋器，「尋找小隊」也會包含該任務。開啟面板不會傳送任何訊息。\n\n建議旁的組隊按鈕一律只為該任務尋找小隊。\n\n預設：開啟。"
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "未安裝 Polestar_Codex：僅顯示城鎮與交通樞紐。"
