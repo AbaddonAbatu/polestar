@@ -230,7 +230,7 @@ end
 -- Modules (arrow, pins, bridges) register here and are told about changes.
 --   module:OnTarget(target)   the target changed (may be nil)
 --   module:Refresh()          situation may have changed (zone, taxi, ticker)
---   module:OnSettings()       a nav.* setting changed
+--   module:OnSettings(path)   a nav.* setting changed (nil at init)
 --   module:OnTheme()          colours/fonts changed
 ---------------------------------------------------------------------------
 
@@ -1297,7 +1297,7 @@ ns.On("GUIDE_CHANGED", stepMoved)
 
 ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "nav" or (type(path) == "string" and path:sub(1, 4) == "nav.") then
-		notify("OnSettings")
+		notify("OnSettings", path)
 	elseif path == "ui.shown" or path == "ui" then
 		Nav.Refresh() -- the travel button (and the arrow, Nav.HiddenWithGuide) go and come back with the guide
 	end

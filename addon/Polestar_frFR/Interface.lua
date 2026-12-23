@@ -2825,6 +2825,7 @@ L["You have %s."] = "Vous avez %s."
 L["Take me there"] = "M'y emmener"
 L["Riding trainer"] = "Maître de monte"
 L["Right-click to bring this quest back"] = "Clic droit pour reprendre cette quête"
+L["Right-click to show on map"] = "Clic droit pour afficher sur la carte"
 L["Right-click to tick it done or skip this quest"] = "Clic droit pour cocher comme fait ou ignorer cette quête"
 L["Skip this quest"] = "Ignorer cette quête"
 L["This quest and the ones that follow from it are skipped, in every guide. Right-click it again to bring it back."] = "Cette quête et celles qui en découlent sont ignorées, dans tous les guides. Un nouveau clic droit la reprend."
@@ -4560,7 +4561,6 @@ L["ForeverDB's leveling builds, adapted to level 30"] = "Builds de montée en ni
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Confier le guidage à Shortest Path Forever"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "La flèche, l'itinéraire et le trajet de Shortest Path Forever vous mènent à chaque objectif. La flèche de Polestar, ses lignes d'itinéraire, les étapes du trajet, le bouton de voyage, les alertes de transport, les clics sur la carte et /way s'effacent ; la fenêtre du guide et les marques de la carte restent. Désactivé : Polestar guide, et ne s'efface que pendant un trajet lancé dans Shortest Path Forever."
 
 -- Core/Import.lua
 L["Imported"] = "Importés"
@@ -6179,6 +6179,9 @@ L["Getting around"] = "Déplacements"
 L["Hearth and travel"] = "Pierre de foyer et voyages"
 -- L["Follow the game's waypoint"] = ""
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "La flèche, l'itinéraire et le trajet de Shortest Path Forever vous mènent à chaque objectif. La flèche de Polestar, ses lignes d'itinéraire, les étapes du trajet, le bouton de voyage, les alertes de transport, les clics sur la carte et /way s'effacent ; la fenêtre du guide et les marques de la carte restent."
+L["Step aside for Shortest Path Forever journeys"] = "Céder la place aux trajets de Shortest Path Forever"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Masque la flèche, les lignes d’itinéraire et les indications de voyage de Polestar pendant les trajets de Shortest Path Forever. Désactivez cette option pour voir les deux flèches. Polestar s’efface toujours lorsque Shortest Path Forever vous guide vers votre cadavre."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "Rares, voyages et zones"
@@ -7411,7 +7414,6 @@ L["Alt+Left-click"] = "Alt+clic gauche"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever guide. Désactivez « Guider avec Shortest Path Forever s'il est installé » (Options, Flèche et itinéraires) pour utiliser la flèche de Polestar."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever guide. Désactivez \"Guider avec Shortest Path Forever s'il est installé\" (Options, Intégrations) pour utiliser la flèche de Polestar."
 -- L["Guide with Shortest Path Forever when it's installed"] = "Guider avec Shortest Path Forever s'il est installé"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "La flèche, l'itinéraire et le trajet de Shortest Path Forever vous mènent à chaque objectif. La flèche de Polestar, ses lignes d'itinéraire, les étapes du trajet, le bouton de voyage, les alertes de transport, les clics sur la carte et /way s'effacent ; la fenêtre du guide et les marques de la carte restent."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "Parcourir le guide nécessite une manette : activez-la dans les options du jeu et branchez-en une."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "Suivre un plan de talents pour votre classe et votre spécialisation (/pole talents). Paladin seulement pour l'instant."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "Les plans de talents couvrent le paladin pour l'instant. D'autres classes suivront."
@@ -8231,3 +8233,4 @@ L["Alt+Left-click"] = "Alt+clic gauche"
 -- L["Feral"] = "Combat farouche"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l'étape, les zones où apparaissent leurs monstres et objets, et les lignes d'itinéraire."
 -- L["Also in 0.5.0"] = "Aussi dans 0.5.0"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "La flèche, l'itinéraire et le trajet de Shortest Path Forever vous mènent à chaque objectif. La flèche de Polestar, ses lignes d'itinéraire, les étapes du trajet, le bouton de voyage, les alertes de transport, les clics sur la carte et /way s'effacent ; la fenêtre du guide et les marques de la carte restent. Désactivé : Polestar guide, et ne s'efface que pendant un trajet lancé dans Shortest Path Forever."

@@ -112,8 +112,12 @@ if Nav.handoff then
 		page = L["Integrations"], section = "Shortest Path Forever",
 		controls = {
 			{ kind = "toggle", key = "nav.spfHandoff", label = L["Hand guiding to Shortest Path Forever"],
-				help = L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."],
+				help = L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."],
 				needs = Nav.handoff.Available },
+			{ kind = "toggle", key = "nav.spfYield", label = L["Step aside for Shortest Path Forever journeys"],
+				help = L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."],
+				needs = Nav.handoff.Available,
+				disabled = function() return ns.Get("nav.spfHandoff") end },
 		},
 	})
 end
