@@ -217,6 +217,7 @@ the outcome stays.
 | `when equipped <item>` | the character wears the item (needs Polestar 0.4.1) | `when !equipped 750` |
 | `when indoors` | the character is in a cave, a mine or a building (needs Polestar 0.4.1) | `when !indoors` |
 | `when group <quest>` | the player chose to do that group quest; unanswered, the route waits and asks "Skip it" or "Do it with a group"; `!group` is the solo way; not on `next` or `skipto` (needs Polestar 0.3.0) | `when group 7` |
+| `when party [N]` | at least N players in a party, counting yourself (2 to 5, default 2). `!party` holds alone or in a raid (needs Polestar 0.5.2) | `when party 3` |
 
 ## Route choices and optional steps
 

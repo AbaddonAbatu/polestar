@@ -2015,9 +2015,9 @@ fn apply_goto_nearest(step: &V, s: &V, faction: &V, r: &mut R) {
 	step.set("goals", kept);
 }
 
-/// A step only a player who chose the group way follows: `when group <quest>`, `when dungeon "<Name>"`.
+/// A step the solo route omits: a group quest, a dungeon or a party-only step.
 fn opt_in_step(step: &V) -> bool {
-	step.get("when").items().iter().any(|p| !p.get("neg").truthy() && matches!(p.get("k").as_str(), Some("group") | Some("dungeon")))
+	step.get("when").items().iter().any(|p| !p.get("neg").truthy() && matches!(p.get("k").as_str(), Some("group" | "dungeon" | "party")))
 }
 
 /// The guide menu's "Group" chip (#1358): some goal on the route every player follows needs a group.
@@ -3023,6 +3023,10 @@ fn resolve_when(list: &V, zone_id: &V, levels: Option<(f64, f64)>, sides: &dyn F
 				}
 			}
 			"indoors" => {}
+			"party" => {
+				// Nothing more, or the least size of the party (2 to 5 players).
+				set_if(&w, "n", p.get("n"));
+			}
 			"upgrade" | "equipped" => {
 				w.set("item", p.get("item"));
 				if have_items && !data.item(&p.get("item")).truthy() {
@@ -3203,7 +3207,22 @@ fn resolve_when(list: &V, zone_id: &V, levels: Option<(f64, f64)>, sides: &dyn F
 		.collect();
 	for (i, p) in list.iter().enumerate() {
 		let k = p.get("k").to_js_string();
-		if k != "level" && list.iter().enumerate().any(|(j, o)| j != i && o.get("neg").truthy() != p.get("neg").truthy() && keys[j] == keys[i]) {
+		let conflicts = |(j, o): (usize, &V)| {
+			if o.get("neg").truthy() == p.get("neg").truthy() {
+				return false;
+			}
+			if k != "party" {
+				return keys[j] == keys[i];
+			}
+			if o.get("k").as_str() != Some("party") {
+				return false;
+			}
+			// party A and !party B need A <= size < B.
+			let (min, limit) = if p.get("neg").truthy() { (o, p) } else { (p, o) };
+			let size = |pred: &V| pred.get("n").as_num().unwrap_or(crate::when::PARTY_MIN);
+			size(min) >= size(limit)
+		};
+		if k != "level" && list.iter().enumerate().any(conflicts) {
 			let what = match k.as_str() {
 				"has" | "upgrade" => "item",
 				"onquest" | "complete" | "turnedin" | "available" | "group" => "quest",
@@ -3221,6 +3240,7 @@ fn resolve_when(list: &V, zone_id: &V, levels: Option<(f64, f64)>, sides: &dyn F
 				"spec" => "specialisation",
 				"way" => "way",
 				"taxi" => "flight path",
+				"party" => "party",
 				_ => "place",
 			};
 			r.warn(&p.get("line"), format!("the step asks for `{k}` and `!{k}` of the same {what}: no character sees it"), None);
