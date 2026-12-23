@@ -3729,7 +3729,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "翡翠色"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar 在地圖與小地圖上繪製的內容。任務、稀有與旅行圖示預設關閉。"
 L["Guide pins on the world map"] = "地圖上的指南標記"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭頭的目標、其旅行路線的停靠點、步驟的其他目標、其怪物與物件的重生區域，以及路線線條。"
 L["Guide pin on the minimap"] = "小地圖上的指南標記"
 L["The arrow's target, the areas it spawns in, and the route line."] = "箭頭的目標、其重生區域與路線線條。"
 L["Trail dots along the travel route"] = "沿旅行路線的軌跡點"
@@ -4025,6 +4024,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "箭頭的目標、旅行路線的停靠點、步驟的其他目標，以及相關怪物與物件的重生區域。"
+L["Route line on the world map"] = "世界地圖上的路線"
+L["World map pin layer"] = "世界地圖標記層級"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "將 Polestar 標記放在任務標記下方，標記重疊時即可優先查看任務標記的提示並點擊任務標記。"
+L["Above quest markers"] = "任務標記上方"
+L["Below quest markers"] = "任務標記下方"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "團隊警告"
@@ -8090,4 +8095,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "神聖（治療）"
 -- L["Restoration (healer)"] = "恢復（治療）"
 -- L["Feral"] = "野性戰鬥"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "箭頭的目標、其旅行路線的停靠點、步驟的其他目標、其怪物與物件的重生區域，以及路線線條。"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"

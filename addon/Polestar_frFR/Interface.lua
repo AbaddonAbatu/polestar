@@ -3735,7 +3735,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Jade"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Ce que Polestar affiche sur la carte du monde et la minicarte. Les icônes de quêtes, de rares et de voyage sont désactivées par défaut."
 L["Guide pins on the world map"] = "Repères du guide sur la carte du monde"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l'étape, les zones où apparaissent leurs monstres et objets, et les lignes d'itinéraire."
 L["Guide pin on the minimap"] = "Repère du guide sur la minicarte"
 L["The arrow's target, the areas it spawns in, and the route line."] = "La cible de la flèche, les zones où elle apparaît, et la ligne d'itinéraire."
 L["Trail dots along the travel route"] = "Points de piste le long du trajet"
@@ -4031,6 +4030,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l’étape et les zones où apparaissent les monstres et objets concernés."
+L["Route line on the world map"] = "Tracé de l’itinéraire sur la carte du monde"
+L["World map pin layer"] = "Ordre des repères sur la carte"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "Placez les repères de Polestar sous ceux des quêtes pour donner la priorité à ces derniers au survol et au clic en cas de superposition."
+L["Above quest markers"] = "Au-dessus des repères de quête"
+L["Below quest markers"] = "Sous les repères de quête"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "Avertissement de raid"
@@ -8185,4 +8190,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "Sacré (soigneur)"
 -- L["Restoration (healer)"] = "Restauration (soigneur)"
 -- L["Feral"] = "Combat farouche"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "La cible de la flèche, les arrêts de son itinéraire, les autres objectifs de l'étape, les zones où apparaissent leurs monstres et objets, et les lignes d'itinéraire."
 -- L["Also in 0.5.0"] = "Aussi dans 0.5.0"

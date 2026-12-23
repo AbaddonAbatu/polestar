@@ -3647,7 +3647,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "Jade"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "O que o Polestar desenha no mapa e no minimapa. Ícones de missão, raro e viagem começam desativados."
 L["Guide pins on the world map"] = "Marcadores do guia no mapa"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa, as áreas onde suas criaturas e objetos surgem, e as linhas de rota."
 L["Guide pin on the minimap"] = "Marcador do guia no minimapa"
 L["The arrow's target, the areas it spawns in, and the route line."] = "O alvo da seta, as áreas onde ele surge, e a linha de rota."
 L["Trail dots along the travel route"] = "Pontos de trilha na rota de viagem"
@@ -3943,6 +3942,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa e as áreas onde aparecem as criaturas e os objetos."
+L["Route line on the world map"] = "Linha da rota no mapa-múndi"
+L["World map pin layer"] = "Camada dos marcadores no mapa"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "Coloque os marcadores do Polestar abaixo dos de missão para dar prioridade aos de missão ao passar o cursor ou clicar quando houver sobreposição."
+L["Above quest markers"] = "Acima dos de missão"
+L["Below quest markers"] = "Abaixo dos de missão"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "Aviso do raide"
@@ -8027,4 +8032,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. Polestar's star on the bar opens the window's menu; drag the bar to move it."] = "Apenas o que fazer agora: o objetivo à sua frente em uma barra própria, com \"Já que está aqui\" e os avisos em texto próximo a ele; sem abas, barra de etapa ou barra de progresso. A estrela do Polesstar na barra abre o menu da janela; arraste a barra para movê-la."
 -- L["Party line in compact mode"] = "Linha do grupo em modo compacto"
 -- L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."] = "No modo compacto, a linha de grupo fica abaixo da etapa. Desligado: aparece apenas quando seu grupo está na etapa."
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa, as áreas onde suas criaturas e objetos surgem, e as linhas de rota."
 -- L["Also in 0.5.0"] = "Também na 0.5.0"

@@ -3729,7 +3729,6 @@ L["The arrow on its way; the target's pin on the maps and the route's stops wear
 L["Jade"] = "비취색"
 L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."] = "Polestar가 지도와 미니맵에 그리는 것. 퀘스트, 희귀, 이동 아이콘은 처음에 꺼져 있습니다."
 L["Guide pins on the world map"] = "지도에 가이드 핀"
-L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 L["Guide pin on the minimap"] = "미니맵에 가이드 핀"
 L["The arrow's target, the areas it spawns in, and the route line."] = "화살표의 목표, 그 등장 지역, 경로선."
 L["Trail dots along the travel route"] = "이동 경로를 따라 점 표시"
@@ -4025,6 +4024,12 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Auto-resume when leaving a dungeon"] = ""
 -- L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
+L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] = "화살표의 목표, 이동 경로의 경유지, 단계의 다른 목표와 해당 몬스터 및 사물이 나타나는 지역입니다."
+L["Route line on the world map"] = "세계 지도에 경로선 표시"
+L["World map pin layer"] = "세계 지도 핀 표시 순서"
+L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."] = "핀이 겹칠 때 퀘스트 표시를 먼저 가리키거나 클릭하려면 Polestar 핀을 퀘스트 표시 아래에 두세요."
+L["Above quest markers"] = "퀘스트 표시 위"
+L["Below quest markers"] = "퀘스트 표시 아래"
 
 -- Rares/Rares.lua
 L["Raid warning"] = "공격대 경보"
@@ -8090,4 +8095,5 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for Polestar."] =
 -- L["Holy (healer)"] = "신성 (치유 전담)"
 -- L["Restoration (healer)"] = "복원/회복 (치유 전담)"
 -- L["Feral"] = "야성"
+-- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 -- L["Also in 0.5.0"] = "0.5.0의 다른 변경점"
