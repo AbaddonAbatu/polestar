@@ -50,6 +50,7 @@ ns.RegisterDefaults("nav", {
 	arrow = true,
 	arrowScale = 1,
 	arrowAlpha = 1,
+	arrowEndGoal = false,
 	arrowEta = true,
 	-- Hiding the guide window (ui.shown) hides the arrow too (Nav.HiddenWithGuide).
 	hideArrowWithGuide = false,
@@ -660,6 +661,8 @@ end
 --   on a walk the walking engine has a path for (Nav/Walk.lua), the angle is
 --   toward the path's next point and the distance is what is left of the path
 --   (measured = true: the distance is along a path, not a straight line).
+--   With arrowEndGoal, ordinary outdoor walks show the straight bearing and
+--   distance to this leg's end. The follower still measures the actual route.
 --   An area target (`area`, yards: a spawn area) is reached anywhere inside
 --   it plus its arrival radius `r`, and its distance is to the area's edge;
 --   with `search` set (an area objective) reaching it is "search", never "arrived".
@@ -833,6 +836,18 @@ local function groundAim(C,pc,px,py,d,angle,dn,dw,measured)
 	return "travel",d,angle,dn,dw,measured,Nav.danger.NearEnemyGround(pc,px,py,C.GetPlayerFaction())
 end
 
+-- Only change what the arrow shows, after the follower has updated the line,
+-- trail and leg progress. Keep required approaches, even on an outdoor map.
+local function directArrow(C, leg)
+	if hold or not C.IsIndoors or C.IsIndoors() ~= false then return false end
+	if leg then
+		local whole = leg.parent and leg.parent.leg or leg
+		if leg.stop or leg.choke or whole.crossing or whole.waypoint or whole.deckReach
+			or whole.corpseGround or whole.interiorMouth then return false end
+	end
+	return not Nav.walk.RequiresPathAim()
+end
+
 -- Verified per-continent reuse of an outdoor UnitPosition reading already taken in the same tick.
 local unitCache = { verified = {} }
 
@@ -915,6 +930,15 @@ local function sample(ux, uy, uc, pf)
 			return "instruction"
 		elseif mode == "walk" then
 			if ac ~= pc then return "far" end
+			if left and ns.Get("nav.arrowEndGoal") then
+				local leg = T.CurrentLeg()
+				local to = leg and leg.to
+				-- At a boarding point's map pin we can still be on the wrong deck.
+				if to and to.c == pc and (not to.z or (to.wx-px)^2 + (to.wy-py)^2 > 20^2)
+					and directArrow(C, leg) then
+					ax, ay, left = to.wx, to.wy, nil
+				end
+			end
 			local dist, angle, dn, dw = toward(C, px, py, ax, ay, pf)
 			return groundAim(C,pc,px,py,left or dist,angle,dn,dw,left ~= nil)
 		end
@@ -1048,6 +1072,10 @@ local function sample(ux, uy, uc, pf)
 				end
 			end
 			if wet and (not left or (wx-tX)^2 + (wy-tY)^2 <= 20^2) then return "unmapped" end
+			if ns.Get("nav.arrowEndGoal") and not wet and not floorHint and not tDock
+				and not (exact and dist <= 20) and directArrow(C, leg) then
+				return groundAim(C,pc,px,py,dist,angle,dn,dw)
+			end
 			local _, a2, dn2, dw2 = toward(C, px, py, wx, wy, pf)
 			if area and area > 0 then return groundAim(C,pc,px,py,dist,a2,dn2,dw2) end
 			return groundAim(C,pc,px,py,left,a2,dn2,dw2,true)

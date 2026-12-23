@@ -1500,6 +1500,8 @@ L["Stays on roads even when they're longer; the safest way, not the quickest."] 
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "锁定箭头和动作按钮的位置。按住 Shift 拖动仍可移动。"
 L["Turn it back on from the minimap button or /polestar arrow."] = "可通过小地图按钮或 /polestar arrow 重新显示。"
 L["Arrow settings"] = "箭头设置"
+L["Point arrow at end goal"] = "箭头直指目标"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "在开阔地带，箭头会直接指向目标或下一站。地图和地面上仍会显示路线。"
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "前往%s的船"

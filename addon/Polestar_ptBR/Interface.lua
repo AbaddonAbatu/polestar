@@ -1560,6 +1560,8 @@ L["Lock arrow"] = "Travar seta"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Trava a seta e os botões de ação no lugar. Shift-arrastar ainda as move."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Ligar novamente pelo botão do minimapa ou usando /polestar arrow"
 L["Arrow settings"] = "Configuração da Seta"
+L["Point arrow at end goal"] = "Apontar a seta para o objetivo"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Em campo aberto, a seta aponta direto para o objetivo ou a próxima parada. A rota continua visível no mapa e no chão."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "Pegue o Barco para %s"

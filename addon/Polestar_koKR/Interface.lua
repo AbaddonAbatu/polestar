@@ -1642,6 +1642,8 @@ L["Lock arrow"] = "화살표 고정"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "화살표와 행동 버튼을 제자리에 고정합니다. Shift-드래그로는 계속 옮길 수 있습니다."
 L["Turn it back on from the minimap button or /polestar arrow."] = "미니맵 버튼이나 /polestar arrow로 다시 켤 수 있습니다."
 L["Arrow settings"] = "화살표 설정"
+L["Point arrow at end goal"] = "목표를 향해 화살표 표시"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "탁 트인 곳에서는 화살표가 목표나 다음 경유지를 바로 가리킵니다. 지도와 지면에는 경로가 그대로 표시됩니다."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "%s행 배"

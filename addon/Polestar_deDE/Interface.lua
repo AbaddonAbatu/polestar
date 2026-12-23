@@ -3661,6 +3661,8 @@ L["Lock arrow"] = "Pfeil sperren"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Sperrt den Pfeil und die Aktionsschaltflächen an ihrem Platz. Mit Umschalt+Ziehen lassen sie sich weiterhin verschieben."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Schalte ihn über die Minikartenschaltfläche oder mit /polestar arrow wieder ein."
 L["Arrow settings"] = "Pfeil-Einstellungen"
+L["Point arrow at end goal"] = "Pfeil aufs Ziel richten"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Auf freiem Gelände zeigt der Pfeil direkt zum Ziel oder zum nächsten Zwischenstopp. Die Route bleibt auf der Karte und am Boden sichtbar."
 
 -- Nav/Alerts.lua
 L["Tram to %s"] = "Bahn nach %s"

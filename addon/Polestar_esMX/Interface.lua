@@ -3964,6 +3964,8 @@ L["Travel button"] = "Botón de viaje"
 -- L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = ""
 -- L["Turn it back on from the minimap button or /polestar arrow."] = ""
 -- L["Arrow settings"] = ""
+L["Point arrow at end goal"] = "Apuntar la flecha al objetivo"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "En terreno abierto, la flecha apunta directamente al objetivo o a la siguiente parada. La ruta sigue visible en el mapa y en el suelo."
 
 -- Nav/Alerts.lua
 L["Tram to %s"] = "Tranvía a %s"

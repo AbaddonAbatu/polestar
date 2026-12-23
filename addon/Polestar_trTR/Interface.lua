@@ -2994,6 +2994,8 @@ L["Locks the arrow and action buttons in place. Shift-drag still moves them."] =
 L["Turn it back on from the minimap button or /polestar arrow."] = "Mini harita düğmesinden ya da /polestar arrow ile yeniden aç."
 L["Arrow settings"] = "Ok ayarları"
 L["travel button: Hearth"] = "yolculuk düğmesi: Hearth"
+L["Point arrow at end goal"] = "Oku hedefe yönelt"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Açık alanda ok doğrudan hedefi veya bir sonraki durağı gösterir. Rota haritada ve yerde görünmeye devam eder."
 
 -- Nav/Alerts.lua
 L["Tram to %s"] = "%s yönüne giden tram"
