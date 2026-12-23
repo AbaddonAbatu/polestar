@@ -5175,7 +5175,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "기존 Polestar, Halo, Hearth 설정은 Celestial, Halo, Folio로 자연스럽게 이어집니다."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "지역마다 별도의 채널이 있습니다. 채널이 차단되면 파티 찾기가 다른 채널을 시도합니다."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -7149,10 +7149,10 @@ L["Say"] = "일반 대화"
 L["Yell"] = "외치기"
 L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = "파티 찾기: 같은 퀘스트를 진행 중인 Polestar 사용자를 클릭 한 번으로 찾고 파티를 맺습니다.\n\n켜짐: 검색할 수 있으며 파티 찾기가 전용 채널에 참가합니다. 채널은 대화창에 숨겨져 있지만 공개 채널이므로 누구나 참가해 검색 정보(이름, 레벨, 직업, 지역, 퀘스트)를 볼 수 있습니다.\n꺼짐: 아무것도 보내지 않고 응답하지 않습니다.\n\n기본값: 켜짐.\n\n명령어: /polestar finder (패널), search, stop, announce, test (채널 확인), debug."
 L["Same zone only"] = "같은 지역만"
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
--- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
--- L["Starts the search for the quest on your current step."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = "검색 후 같은 지역 350야드 이내에 있으며 퀘스트를 공유하는 플레이어와 함께합니다. 두 플레이어 모두 켜져 있어야 합니다.\n\n자동 파티가 켜져 있으면 350야드 이내인지 확인하기 위해 일치하는 플레이어에게 내 위치가 귓속말로 전송됩니다.\n\n켜짐: 클릭 없이 자동으로 초대하거나 초대를 수락합니다.\n꺼짐: 목록에서 직접 선택합니다(귓속말, 초대).\n\n기본값: 꺼짐."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = "현재 지역의 플레이어만 표시합니다(자동 파티는 항상 같은 지역 및 350야드 이내 필요).\n\n켜짐: 다른 지역의 플레이어는 목록에서 숨깁니다.\n꺼짐: 다른 지역의 플레이어도 수동 초대를 위해 목록에 표시됩니다.\n\n기본값: 켜짐."
+L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = "다른 플레이어가 현재 단계의 퀘스트를 검색할 때입니다.\n\n켜짐: 클릭 없이 숨겨진 귓속말(이름, 레벨, 직업, 언어, 파티 크기, 진행 수치가 포함된 공유 퀘스트, 위치 제외)로 응답하여 상대 목록에 표시됩니다.\n꺼짐: 같은 시간에 검색한 플레이어만 만납니다.\n\n기본값: 켜짐."
+L["Starts the search for the quest on your current step."] = "현재 단계 퀘스트의 검색을 시작합니다."
 L["Include group suggestions I click"] = "선택한 파티 퀘스트 추천 포함"
 L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "화살표가 ‘이곳에 온 김에’에서 선택한 파티 퀘스트를 가리키면 근처에 갔을 때 파티 찾기 창이 열리고 ‘파티 찾기’에 해당 퀘스트가 포함됩니다. 창을 열 때는 아무것도 전송하지 않습니다.\n\n추천 항목의 파티 버튼은 항상 해당 퀘스트만 검색합니다.\n\n기본값: 켜짐."
 
@@ -7212,7 +7212,7 @@ L["%s: refused (%s)."] = "%s: 거부됨 (%s)."
 L["%s: not available (%s)."] = "%s: 사용할 수 없음 (%s)."
 L["Search channel in use: %s."] = "사용 중인 검색 채널: %s."
 L["No channel answered. Only whisper replies will work."] = "응답한 채널이 없습니다. 귓속말 응답만 작동합니다."
--- L["all %d chat channels are full"] = ""
+L["all %d chat channels are full"] = "대화 채널 %d개가 모두 가득 찼습니다"
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "인스턴스 안에서는 검색할 수 없습니다."
@@ -7319,7 +7319,7 @@ L["Routes, pathing, Dungeons and Attunements."] = "경로, 길 안내, 던전 �
 L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던전 및 입장 조건"
 
 -- GroupFinder/Door.lua
--- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""
+L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = "라이트 모드에서는 파티 찾기가 꺼집니다. 전체 모드로 돌아가려면 /polestar full을 사용하세요."
 
 -- Alts/Leveling.lua
 -- L["Time"] = ""
@@ -7340,16 +7340,16 @@ L["Dynamic Questing, Dungeons and Attunements"] = "동적 퀘스트 진행, 던�
 -- L["%d kills · %d quests"] = ""
 
 -- GroupFinder/Comm.lua
--- L["Searching is paused while on a flight path."] = ""
--- L["That quest is not open in your quest log."] = ""
--- L["No quest to group for on your current step."] = ""
+L["Searching is paused while on a flight path."] = "비행 경로로 이동하는 동안에는 검색이 일시 중지됩니다."
+L["That quest is not open in your quest log."] = "해당 퀘스트가 퀘스트 목록에 열려 있지 않습니다."
+L["No quest to group for on your current step."] = "현재 단계에 파티를 찾을 퀘스트가 없습니다."
 
 -- GroupFinder/UI/Panel.lua
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = ""
--- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
--- L["Current step: %s"] = ""
--- L["No one found yet. Players who search for your current quest later show up here."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = "검색 후 같은 지역 350야드 이내에 있으며 퀘스트를 공유하는 플레이어와 자동으로 파티를 구성합니다(양쪽 모두 켜야 함). 자동 파티를 켜면 350야드 이내인지 확인하기 위해 일치하는 플레이어에게 내 위치가 귓속말로 전송됩니다."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = "현재 지역의 플레이어만 표시합니다(자동 파티는 항상 같은 지역 및 350야드 이내가 필요합니다)."
+L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = "다른 플레이어가 현재 단계의 퀘스트를 검색하면 숨겨진 귓속말로 응답합니다(이름, 레벨, 직업, 언어, 파티 크기 및 공유 퀘스트만 전송되며 위치는 전송되지 않습니다)."
+L["Current step: %s"] = "현재 단계: %s"
+L["No one found yet. Players who search for your current quest later show up here."] = "아직 찾은 플레이어가 없습니다. 나중에 현재 퀘스트를 검색하는 플레이어가 여기에 표시됩니다."
 
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "단축키 및 게임패드"
@@ -7361,12 +7361,12 @@ L["Ctrl+Left-click"] = "Ctrl+왼쪽 클릭"
 L["Alt+Left-click"] = "Alt+왼쪽 클릭"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "수락 전"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "파티 찾기 채널 %s에 입장할 수 없습니다. 대화 채널 %d개를 모두 사용 중입니다. 사용자 설정 채널 하나에서 나간 후 파티 찾기 또는 테스트를 다시 시도하세요."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "게임에서 이 캐릭터의 파티 찾기 채널 %s 이용을 허용하지 않아 검색 요청을 보낼 수 없습니다. Polestar는 이 제한을 해제할 수 없습니다. 귓속말로는 계속 답할 수 있습니다."
+L["the game does not allow it"] = "게임에서 허용하지 않음"
 
 -- Wish.lua
 L["For your wish list: %s"] = "위시리스트: %s"

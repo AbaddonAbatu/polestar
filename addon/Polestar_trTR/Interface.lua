@@ -4222,7 +4222,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Mevcut Polestar, Halo ve Hearth kurulumları sorunsuzca Celestial, Halo ve Folio görünümlerine geçer."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "Her bölgenin kendi kanalı var. Biri engelliyse Grup Bulucu başka bir kanal dener."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -6249,12 +6249,12 @@ L["General (zone)"] = "General (bölge)"
 L["Looking for group"] = "LookingForGroup"
 L["Say"] = "Say"
 L["Yell"] = "Yell"
--- L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = ""
--- L["Same zone only"] = ""
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
--- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
--- L["Starts the search for the quest on your current step."] = ""
+L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = "Grup bulucu: seninle aynı görevlerde olan Polestar kullanıcılarını tek tıkla bulup gruplar.\n\nAçık: arama yapabilirsin ve bulucu kanalına katılır. Kanal sohbetinden gizlidir ancak herkese açıktır: herkes katılabilir ve aramalarını (isim, seviye, sınıf, bölge ve görevler) okuyabilir.\nKapalı: hiçbir şey göndermez ve kimseye yanıt vermez.\n\nVarsayılan: açık.\n\nKomutlar: /polestar finder (panel), search, stop, announce, test (kanalı kontrol eder), debug."
+L["Same zone only"] = "Yalnızca aynı bölge"
+L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = "Aramandan sonra, bölgen içinde ve 350 yarda mesafede seninle ortak görevi olan bir oyuncuyla. İki oyuncuda da açık olmalıdır.\n\nOtomatik grupla açıkken, 350 yarda içinde olup olmadığını kontrol etmek için eşleşen oyuncuya konumun fısıldanır.\n\nAçık: bulucu tıklama olmadan onu davet eder veya davetini kabul eder.\nKapalı: listeden seçersin (Fısıltı, Davet Et).\n\nVarsayılan: kapalı."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = "Yalnızca bulunduğun bölgedeki oyuncuları listele (otomatik grup her zaman senin bölgeni ve en fazla 350 yardayı gerektirir).\n\nAçık: diğer bölgelerdeki oyuncular listeden gizlenir.\nKapalı: diğer bölgelerdeki oyuncular elle davet için listede görünmeye devam eder.\n\nVarsayılan: açık."
+L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = "Başka bir oyuncu mevcut adımındaki bir görevi aradığında.\n\nAçık: bulucu tıklama olmadan gizli bir fısıltıyla (isim, seviye, sınıf, dil, grup boyutu ve ilerleme sayılarıyla ortak görevler; asla konumun değil) yanıt verir ve onun listesinde görünürsün.\nKapalı: yalnızca seninle aynı anda arama yapan oyuncularla karşılaşırsın.\n\nVarsayılan: açık."
+L["Starts the search for the quest on your current step."] = "Mevcut adımındaki görev için aramayı başlatır."
 L["Include group suggestions I click"] = "Seçtiğim grup görevi önerilerini dahil et"
 L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "Ok, “Hazır buradayken” bölümünde seçtiğin bir grup görevini gösteriyorsa yaklaştığında bulucu açılır ve “Grup bul” bu görevi de aramaya dahil eder. Panel açıldığında hiçbir şey gönderilmez.\n\nÖnerideki grup düğmesi her zaman yalnızca o görev için arama yapar.\n\nVarsayılan: açık."
 
@@ -6293,7 +6293,7 @@ L["%s: refused (%s)."] = "%s: reddedildi (%s)."
 L["%s: not available (%s)."] = "%s: kullanılamıyor (%s)."
 L["Search channel in use: %s."] = "Kullanılan arama kanalı: %s."
 L["No channel answered. Only whisper replies will work."] = "Hiçbir kanal yanıt vermedi. Yalnızca fısıltı yanıtları çalışacak."
--- L["all %d chat channels are full"] = ""
+L["all %d chat channels are full"] = "%d sohbet kanalının tamamı dolu"
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "Instance içinde arama kapalı."
@@ -6418,7 +6418,7 @@ L["Routes, pathing, Dungeons and Attunements."] = "Rotalar, yol tarifi, Zindanla
 L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanlar ve Attunement'lar"
 
 -- GroupFinder/Door.lua
--- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""
+L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = "Grup Bulucu Lite Modunda kapalıdır. Tam Moda dönmek için /polestar full kullan."
 
 -- QoL/Rewards.lua
 -- L["Click: open Gear advice settings"] = ""
@@ -6442,16 +6442,16 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- L["%d kills · %d quests"] = ""
 
 -- GroupFinder/Comm.lua
--- L["Searching is paused while on a flight path."] = ""
--- L["That quest is not open in your quest log."] = ""
--- L["No quest to group for on your current step."] = ""
+L["Searching is paused while on a flight path."] = "Uçuş rotasındayken arama duraklatılır."
+L["That quest is not open in your quest log."] = "Bu görev görev günlüğünde açık değil."
+L["No quest to group for on your current step."] = "Mevcut adımında grup aranacak görev yok."
 
 -- GroupFinder/UI/Panel.lua
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = ""
--- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
--- L["Current step: %s"] = ""
--- L["No one found yet. Players who search for your current quest later show up here."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = "Aramandan sonra, bölgen içinde ve 350 yarda mesafede seninle ortak bir görevi olan bir oyuncuyla eşleşir; ikisinde de açık olmalıdır. Otomatik grupla açıkken, 350 yarda içinde olup olmadığını kontrol etmek için eşleşen oyuncuya konumun fısıldanır."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = "Yalnızca bulunduğun bölgedeki oyuncuları listele (otomatik grup her zaman senin bölgeni ve en fazla 350 yardayı gerektirir)."
+L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = "Diğer oyuncuların mevcut adımındaki görev aramalarına gizli bir fısıltıyla yanıt verir (isim, seviye, sınıf, dil, grup boyutu ve ortak görevler; asla konumun gönderilmez)."
+L["Current step: %s"] = "Mevcut adım: %s"
+L["No one found yet. Players who search for your current quest later show up here."] = "Henüz kimse bulunamadı. Daha sonra mevcut görevini arayan oyuncular burada görünür."
 
 -- UI/GuideOptions.lua
 -- L["Keybinds & Gamepad"] = ""
@@ -6463,12 +6463,12 @@ L["Ctrl+Left-click"] = "Ctrl+Sol tık"
 L["Alt+Left-click"] = "Alt+Sol tık"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "kabul edilmedi"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "Grup Bulucu %s kanalına katılamadı. %d sohbet kanalının tümü dolu. Özel bir kanaldan ayrılıp Grup bul veya Test seçeneğini yeniden dene."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "Oyun bu karakterin %s Grup Bulucu kanalını kullanmasına izin vermediği için arama gönderilemiyor. Polestar bu kısıtlamayı kaldıramaz. Fısıltıyla yanıt vermeye devam edebilirsin."
+L["the game does not allow it"] = "oyun izin vermiyor"
 
 -- Wish.lua
 L["For your wish list: %s"] = "İstek listen için: %s"

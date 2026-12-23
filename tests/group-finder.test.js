@@ -7,6 +7,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
+const { localeLua } = require('../tools/preview/fit');
 
 const SETUP = `
 w, p, g = stub.world, stub.party, stub.groupfinder
@@ -2466,4 +2467,91 @@ emit(leaveCalls == 0)
 `);
 	assert.equal(activeLeft, true, 'active legacy PSGroupFinder channel is cleaned up');
 	assert.equal(disabledUntouched, true, 'stuck disabled legacy PSGroupFinder is not spammed');
+});
+
+test('the Group Finder panel step label follows the client locale while default outbound chat stays in English', () => {
+	const cases = [
+		['deDE', 'Aktueller Schritt: Kobold Camp Cleanup'],
+		['esES', 'Paso actual: Kobold Camp Cleanup'],
+		['esMX', 'Paso actual: Kobold Camp Cleanup'],
+		['frFR', 'Étape actuelle : Kobold Camp Cleanup'],
+		['koKR', '현재 단계: Kobold Camp Cleanup'],
+		['ptBR', 'Etapa atual: Kobold Camp Cleanup'],
+		['ruRU', 'Текущий шаг: Kobold Camp Cleanup'],
+		['trTR', 'Mevcut adım: Kobold Camp Cleanup'],
+		['zhCN', '当前步骤：Kobold Camp Cleanup'],
+		['zhTW', '目前步驟：Kobold Camp Cleanup'],
+	];
+	for (const [loc, wantStep] of cases) {
+		const [panelLabel, announced, defaults, progress, state, search] = runAddon({
+			before: localeLua(loc),
+			stubs: ['stub_world.lua', 'stub_party.lua', 'stub_groupfinder.lua'],
+			addons: ['Polestar'],
+			login: true,
+			script: `${SETUP}
+GetChannelList = function() return 1, "General - Badlands", false end
+GF.Show()
+emit(GF.Private.UI.ForQuest():GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+GF.Announce()
+emit(said("CHANNEL")[1] or false)
+local M, Q = GF.Private.Messages, GF.Private.Quests
+local defaults = {}
+for _, kind in ipairs(M.ORDER) do defaults[kind] = M.Default(kind) end
+emit(defaults)
+Q.PreAccept = function() return true end
+emit(M.Progress(155))
+emit(Polestar.L["not accepted"])
+emit(Polestar.L["Search sent on %s for %d quest(s)."]:format("General", 2))
+`,
+		}).emitted;
+		assert.equal(panelLabel, wantStep, `${loc}: step label`);
+		assert.match(announced, /^LFG .*Kobold Camp Cleanup.*, whisper me!$/, `${loc}: announce stays English`);
+		assert.deepEqual(defaults, {
+			announce: 'LFG {quests}, whisper me!',
+			invite: "Hi! I'm on {quests} too, I've sent you an invite.",
+			ask: "Hi! I'm on {quests} too, could you invite me to your group?",
+			hello: "Hi all! I'm on {progress}.",
+			goodbye: 'Thanks for the group, have fun!',
+		}, `${loc}: outgoing templates`);
+		assert.equal(progress, '(not accepted)', `${loc}: outgoing progress`);
+		assert.notEqual(state, 'not accepted', `${loc}: party box`);
+		assert.ok(search.includes('General') && search.includes('2'), `${loc}: channel and quest count`);
+	}
+});
+
+test('wrapped channel warnings and search updates have room at minimum panel width', () => {
+	const [questBottom, announceTop, warningBottom, statusTop, statusBottom, panelHeight] = runAddon({
+		before: localeLua('frFR'),
+		stubs: ['stub_world.lua', 'stub_party.lua', 'stub_groupfinder.lua'],
+		addons: ['Polestar'],
+		login: true,
+		script: `${SETUP}
+Polestar.Set("groupFinder.panelWidth", 300)
+local ns = GF.Private
+ns.Channels.Broken = function() return true end
+ns.searchedAt = ns.Now()
+ns.Quests.Title = function() return string.rep("Kobold Camp Cleanup ", 4) end
+GF.Show()
+local panel, status = PSGroupFinderPanel, ns.UI.Empty()
+local function top(fs)
+	local _, _, _, _, y = fs:GetPoint(1)
+	return -y
+end
+local quest = ns.UI.ForQuest()
+assert(quest:GetWordWrap() and quest:GetStringHeight() > quest:GetLineHeight())
+emit(top(quest) + quest:GetStringHeight())
+emit(top(ns.UI.AnnounceButton()))
+for _, fs in ipairs({ panel:GetRegions() }) do
+	if fs:IsShown() and fs:GetText() and fs:GetText():find("/polestar finder test", 1, true) then
+		emit(top(fs) + fs:GetStringHeight())
+	end
+end
+emit(top(status))
+emit(top(status) + status:GetStringHeight())
+emit(panel:GetHeight())
+`,
+	}).emitted;
+	assert.ok(questBottom <= announceTop, 'long quest name ends before Announce');
+	assert.ok(warningBottom <= statusTop, 'warning ends before the search update');
+	assert.ok(statusBottom <= panelHeight, 'search update fits inside the panel');
 });

@@ -5159,7 +5159,7 @@ L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse
 L["Existing Polestar, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Текущие настройки Polestar, Halo и Hearth плавно перейдут на Celestial, Halo и Folio."
 -- L["3D walking routes"] = ""
 -- L["The arrow follows caves under hills, leads you through doors and finds a way back up after a drop."] = ""
--- L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = ""
+L["Each zone has its own channel. If one is blocked, Group Finder tries another."] = "У каждой зоны свой канал. Если он заблокирован, поиск группы попробует другой."
 -- L["Tabs stay visible with one guide open. Drag anywhere on the window to move it."] = ""
 -- L["Turn on All objectives to see every goal you can work on now in one bar."] = ""
 -- L["Polestar does less work when you loot items, gain skill points or zoom the map."] = ""
@@ -7133,10 +7133,10 @@ L["Say"] = "Сказать"
 L["Yell"] = "Крик"
 L["The group finder: players on your quests who run Polestar, found and grouped with by a click.\n\nOn: you can search, and the finder joins its channel. The channel is hidden from your chat but public: anyone can join it, and your searches (name, level, class, zone and quests) can be read there.\nOff: it sends nothing and answers no one.\n\nDefault: on.\n\nCommands: /polestar finder (the panel), search, stop, announce, test (checks the channel), debug."] = "Поиск группы: игроки на ваших заданиях с Polestar, которых можно найти и пригласить в один клик.\n\nВкл.: вы можете искать, и поиск подключается к своему каналу. Канал скрыт из чата, но публичен: любой может войти в него и видеть ваши запросы (имя, уровень, класс, зона и задания).\nВыкл.: ничего не отправляет и никому не отвечает.\n\nПо умолчанию: вкл.\n\nКоманды: /polestar finder (панель), search, stop, announce, test (проверка канала), debug."
 L["Same zone only"] = "Только в той же зоне"
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
--- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
--- L["Starts the search for the quest on your current step."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you. Both players need it on.\n\nWith Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards.\n\nOn: the finder invites them, or accepts their invitation, without a click.\nOff: you choose in the list (Whisper, Invite).\n\nDefault: off."] = "После поиска создаётся группа с игроком из вашей зоны, у которого есть общее с вами задание и который находится не дальше 350 ярдов. Оба игрока должны включить эту настройку.\n\nЕсли включена настройка «Автогруппа», подходящему игроку шёпотом отправляются ваши координаты для проверки расстояния до него (не более 350 ярдов).\n\nВкл.: поиск группы приглашает игрока или принимает его приглашение без нажатия.\nВыкл.: вы выбираете вручную в списке (Шёпот, Пригласить).\n\nПо умолчанию: выкл."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = "Показывать только игроков из вашей зоны. Автогруппа создаётся только в одной зоне на расстоянии не более 350 ярдов.\n\nВкл.: игроки в других зонах скрываются из списка.\nВыкл.: игроки в других зонах остаются в списке для ручного приглашения.\n\nПо умолчанию: вкл."
+L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = "Когда другой игрок ищет задание вашего текущего шага.\n\nВкл.: поиск отвечает ему скрытым шёпотом (имя, уровень, класс, язык, размер группы и общие задания со счётчиком прогресса, но не ваши координаты) без нажатия, чтобы вы появились в его списке.\nВыкл.: вы встречаете только тех, кто ищет одновременно с вами.\n\nПо умолчанию: вкл."
+L["Starts the search for the quest on your current step."] = "Начинает поиск для задания на вашем текущем шаге."
 L["Include group suggestions I click"] = "Учитывать выбранные групповые задания"
 L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "Если стрелка указывает на групповое задание, выбранное в разделе «Пока вы здесь», при приближении откроется окно поиска. Кнопка «Найти группу» учтёт и это задание. При открытии окна ничего не отправляется.\n\nКнопка группы в строке подсказки всегда запускает поиск только для этого задания.\n\nПо умолчанию: вкл."
 
@@ -7196,7 +7196,7 @@ L["%s: refused (%s)."] = "%s: отказ (%s)."
 L["%s: not available (%s)."] = "%s: недоступно (%s)."
 L["Search channel in use: %s."] = "Канал поиска: %s."
 L["No channel answered. Only whisper replies will work."] = "Ни один канал не ответил. Будут работать только ответы шепотом."
--- L["all %d chat channels are full"] = ""
+L["all %d chat channels are full"] = "все %d каналов чата заняты"
 
 -- Comm.lua
 L["Searching is off inside an instance."] = "Поиск отключен внутри подземелья."
@@ -7303,7 +7303,7 @@ L["Routes, pathing, Dungeons and Attunements."] = "Маршруты, прокл�
 L["Dynamic Questing, Dungeons and Attunements"] = "Динамические задания, Подземелья и Допуски"
 
 -- GroupFinder/Door.lua
--- L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = ""
+L["Group Finder is off in Lite Mode. Use /polestar full to switch back to Full Mode."] = "Поиск группы отключён в облегчённом режиме. Используйте /polestar full, чтобы вернуться в полный режим."
 
 -- Alts/Leveling.lua
 -- L["Time"] = ""
@@ -7324,16 +7324,16 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Динамические за
 -- L["%d kills · %d quests"] = ""
 
 -- GroupFinder/Comm.lua
--- L["Searching is paused while on a flight path."] = ""
--- L["That quest is not open in your quest log."] = ""
--- L["No quest to group for on your current step."] = ""
+L["Searching is paused while on a flight path."] = "Маршрут полета ещё не завершён. Поиск приостановлен."
+L["That quest is not open in your quest log."] = "Этого задания нет в вашем журнале заданий."
+L["No quest to group for on your current step."] = "На текущем шаге нет заданий для поиска группы."
 
 -- GroupFinder/UI/Panel.lua
--- L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = ""
--- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = ""
--- L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = ""
--- L["Current step: %s"] = ""
--- L["No one found yet. Players who search for your current quest later show up here."] = ""
+L["After your search, with a player in your zone within 350 yards who shares a quest with you; both need it on. With Group automatically on, your position is whispered to a player it matches, to check you are within 350 yards."] = "После поиска создаётся группа с игроком из вашей зоны, у которого есть общее с вами задание и который находится не дальше 350 ярдов. Оба игрока должны включить эту настройку. Если включена настройка «Автогруппа», подходящему игроку шёпотом отправляются ваши координаты для проверки расстояния до него (не более 350 ярдов)."
+L["Only list players in your current zone (auto-group always requires your zone and within 350 yards)."] = "Показывать только игроков из вашей зоны. Автогруппа создаётся только в одной зоне на расстоянии не более 350 ярдов."
+L["Answers other players' searches for the quest on your current step with a hidden whisper (name, level, class, language, group size and shared quests, never your position)."] = "Отвечает на запросы других игроков по заданию вашего текущего шага скрытым шёпотом (имя, уровень, класс, язык, размер группы и общие задания, но никогда не ваши координаты)."
+L["Current step: %s"] = "Текущий шаг: %s"
+L["No one found yet. Players who search for your current quest later show up here."] = "Пока никого не найдено. Игроки, которые позже будут искать ваше текущее задание, появятся здесь."
 
 -- UI/GuideOptions.lua
 L["Keybinds & Gamepad"] = "Клавиши и геймпад"
@@ -7345,12 +7345,12 @@ L["Ctrl+Left-click"] = "Ctrl+ЛКМ"
 L["Alt+Left-click"] = "Alt+ЛКМ"
 
 -- GroupFinder/UI/PartyBox.lua
--- L["not accepted"] = ""
+L["not accepted"] = "не принято"
 
 -- GroupFinder/Channels.lua
--- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
--- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = ""
--- L["the game does not allow it"] = ""
+L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = "Не удалось войти в канал поиска группы %s. Все каналы чата (%d) заняты. Покиньте один из пользовательских каналов и снова нажмите «Найти группу» или повторите проверку."
+L["The game does not allow the group finder's channel %s for this character, so searches can't go out. Polestar can't lift this; whisper replies still work."] = "Игра запрещает этому персонажу использовать канал поиска группы %s, поэтому запросы не отправляются. Polestar не может снять это ограничение. Отвечать шёпотом по-прежнему можно."
+L["the game does not allow it"] = "игра не разрешает"
 
 -- Wish.lua
 L["For your wish list: %s"] = "Для списка желаний: %s"
