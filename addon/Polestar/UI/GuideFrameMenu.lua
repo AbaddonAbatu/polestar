@@ -129,6 +129,19 @@ ns.UI.GuideFrame.Part(function(GF)
 				end
 			end
 		end
+		-- Compact omits the switch under the gathering areas. Offer it here on the same steps.
+		local nodes = ns.Nodes
+		if kind == "profession" and hasGuide and GF.Compact() and nodes and nodes.StepLine then
+			local line = nodes.StepLine(E.GetStepIndex())
+			if line then
+				local id = hasGuide.id
+				lead[#lead + 1] = { text = L["Show this guide's node spawns"], icon = PIN_ICON, checked = line.on,
+					disabled = not line.master, tip = not line.master and L["Off in Settings"] or nil,
+					onClick = function()
+						if ns.Get("nav.gatherNodes") ~= false then nodes.GuideSet(id, not nodes.GuideOn(id)) end
+					end }
+			end
+		end
 		if #lead > 0 then
 			-- After the window's toggles and their separator.
 			for i, it in ipairs(lead) do table.insert(items, 2 + i, it) end
@@ -223,7 +236,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		if type(PolestarRecorder_Command) == "function" then
 			add({ text = L["Recorder window"], icon = "record", onClick = function() PolestarRecorder_Command("ui") end })
 		end
-		-- Each group's rows A to Z; the resets after them keep their order (the milder first).
+		-- Sort each group A to Z before adding the resets, milder first.
 		sortGroups(items, 1, #items)
 		group()
 		-- Two resets (#4111): from the last quest progress on (Reset guide
