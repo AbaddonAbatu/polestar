@@ -13026,11 +13026,13 @@ Each call fires `GUIDE_VISIBILITY`.
   (`logo`, or the `emblem` glyph in the accent or white) and `ui.launcherBack`
   (the disc), painted by `Launcher.Paint` on the face `Launcher.Face` builds,
   which the Buttons page's preview draws on a plain button of its own.
-- Unlock mode (`Polestar_Options/UI/Movers.lua`, `ns.Movers`; `/polestar
+- Unlock mode (`Polestar_Movers/Editor.lua`, `ns.Movers`; `/polestar
   unlock`, again or `/polestar lock` to lock, Options, Guide, Window,
   Position, Move frames): a dim box with an accent hairline, the frame's name
   and its size over every registered frame whose feature is on, hidden ones
-  at their default size. The mode is the settings' addon's: core keeps its
+  at their default size. Settings keeps the registry in
+  `Polestar_Options/UI/Movers.lua` for Move buttons and profile labels.
+  The editor loads separately on first use. Core keeps its
   door (`UI/Movers.lua`: the commands, `movers.*`'s defaults and `ns.Movers`,
   whose functions load the mode on their first call and which keeps the specs
   registered before it, `Movers.pending`; in a fight `Unlock` says no and

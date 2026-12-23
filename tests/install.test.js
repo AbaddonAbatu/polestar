@@ -63,6 +63,18 @@ test('--dry-run reports the plan and changes nothing', async () => {
 	assert.deepEqual(snapshot(dest), before);
 });
 
+test('upgrading adds the frame editor beside Settings and replaces stale files on reinstall', async () => {
+	const src = compiledAddons(), dest = liveAddOns();
+	fakeAddons(src, ['Polestar_Movers']);
+	const editor = path.join(dest, 'Polestar_Movers');
+	for (const pass of ['upgrade', 'reinstall']) {
+		if (pass === 'reinstall') fs.writeFileSync(path.join(editor, 'stale.lua'), 'old');
+		const { result } = await quiet(() => install.run(['--dest', dest, '--addons', src], {}));
+		assert.equal(result, 0);
+		assert.deepEqual(fs.readdirSync(editor).sort(), ['Main.lua', 'Polestar_Movers.toc']);
+	}
+});
+
 test('the built data addons (Polestar_QuestDB, Polestar_ItemDB, Polestar_Codex) install by default; a missing one is skipped', async () => {
 	const src = compiledAddons();
 	fakeAddons(src, ['Polestar_QuestDB']);

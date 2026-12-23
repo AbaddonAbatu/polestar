@@ -131,6 +131,12 @@ local layoutCard = {{ shown = LC ~= nil and LC.IsShown(), seen = PolestarDB.layo
 SlashCmdList.POLESTAR("options")
 stub.advance(2)
 local d = Scene.since(Scene.atLogin)
+-- The previous release need not have the editor. The new one should load it only on request.
+assert(not C_AddOns.IsAddOnLoaded("Polestar_Movers"))
+assert(Polestar.UI.Options.MoveFrame("guide"))
+assert(C_AddOns.IsAddOnLoaded("Polestar_Movers") and Polestar.Movers.Selected() == "guide")
+Polestar.Movers.Lock()
+assert(PolestarOptions:IsShown())
 emit({{ guide = E.GetGuide() and E.GetGuide().id or false, step = E.GetStepIndex() or false, live = E.GetLiveStep() or false,
 	stepAt = stepAt(E.GetStepIndex()), liveAt = stepAt(E.GetLiveStep()),
 	settings = settings, welcome = welcome, layoutCard = layoutCard, off = off, disabled = ScenesQ.disabled, needed = needed,

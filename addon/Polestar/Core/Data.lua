@@ -88,7 +88,7 @@ function Data.Pack(name)
 	end
 	local ok, loaded, reason = ns.LoadNoted(load, name)
 	if not ok then
-		ns.Debug("Data.Pack:", name, tostring(loaded))
+		ns.Debug("Data.Pack:", name, tostring(readable(loaded)))
 		state[name] = { loaded = false, reason = "error" }
 		return false, "error"
 	end
@@ -129,7 +129,7 @@ end
 -- interface, names and guide texts to English; a
 -- source install may not build the packs), but when present they must be the
 -- same version.
-local COMPANIONS = { "Polestar_Guides", "Polestar_Codex", "Polestar_FreeMode", "Polestar_GroundTrail", "Polestar_Options", "Polestar_Skins", "Polestar_Nav", "Polestar_Language", "Polestar_QuestDB", "Polestar_ItemDB" }
+local COMPANIONS = { "Polestar_Guides", "Polestar_Codex", "Polestar_FreeMode", "Polestar_GroundTrail", "Polestar_Options", "Polestar_Movers", "Polestar_Skins", "Polestar_Nav", "Polestar_Language", "Polestar_QuestDB", "Polestar_ItemDB" }
 local REQUIRED = { Polestar_Guides = true, Polestar_Codex = true, Polestar_FreeMode = true, Polestar_Options = true }
 
 -- The folders folded into others (#3507 in 0.4.3, and Polestar_GroupFinder):

@@ -214,6 +214,14 @@ function ns.AITranslation()
 	return (ns.AI_LOCALES[ns.Names.Language()] == true and next(L) ~= nil) or false
 end
 
+-- Init can run before Compat.lua. Use its reader as soon as it is available.
+local function readable(value)
+	local read = ns.Compat and ns.Compat.Readable
+	if read then return read(value) end
+	if value ~= nil and issecretvalue and issecretvalue(value) then return nil end
+	return value
+end
+
 -- Game terms in the client's own words, so they read as the game writes them
 -- in every language (docs/ARCHITECTURE.md, "Localisation"); nil where the
 -- client has none. A reputation standing, 1 (Hated) to 8 (Exalted), in the
@@ -222,9 +230,7 @@ function ns.StandingName(n)
 	if type(n) ~= "number" then return nil end
 	local tag = "FACTION_STANDING_LABEL" .. n
 	if type(_G[tag]) ~= "string" then return nil end
-	local sex = UnitSex and UnitSex("player")
-	local R = ns.Compat and ns.Compat.Readable
-	if R then sex = R(sex) elseif issecretvalue and issecretvalue(sex) then sex = nil end
+	local sex = readable(UnitSex and UnitSex("player"))
 	return GetText and GetText(tag, sex) or _G[tag]
 end
 
@@ -1669,7 +1675,7 @@ end
 function ns.LoadNoted(load, name)
 	local t, kb = stamp and stamp(), collectgarbage("count")
 	local ok, loaded, reason = pcall(load, name)
-	if ok and loaded and t then ns.NoteLoad(name, stamp() - t, collectgarbage("count") - kb) end
+	if ok and t and readable(loaded) then ns.NoteLoad(name, stamp() - t, collectgarbage("count") - kb) end
 	return ok, loaded, reason
 end
 

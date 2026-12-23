@@ -198,7 +198,7 @@ fn pack_leaves_polestar_arcade_out_of_the_release_even_when_present() {
 #[test]
 fn the_polestar_folder_carries_the_gpl_and_install_steps_naming_every_folder_shipped() {
 	let mut addons = RELEASE.to_vec();
-	addons.extend(["Polestar_QuestDB", "Polestar_ItemDB"]);
+	addons.extend(["Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Movers"]);
 	let root = checkout("readme", &addons);
 	let r = pack_ours(&root, &root.join("dist"));
 	assert_eq!(r.status, 0, "{}", r.out());
@@ -207,9 +207,13 @@ fn the_polestar_folder_carries_the_gpl_and_install_steps_naming_every_folder_shi
 	assert_eq!(get("Polestar/LICENSE"), std::fs::read(repo().join("LICENSE")).unwrap());
 	let readme = String::from_utf8(get("Polestar/README.txt")).unwrap();
 	assert!(readme.starts_with(&format!("Polestar {VERSION}\r\n")));
-	for n in ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex"] {
+	for n in ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Movers", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex"] {
 		assert!(readme.contains(&format!("\r\n     {n}\r\n")), "{n}");
 	}
+	assert!(!get("Polestar_Movers/Polestar_Movers.toc").is_empty());
+	assert!(!get("Polestar_Movers/Main.lua").is_empty());
+	let instructions = std::fs::read_to_string(repo().join("README.md")).unwrap();
+	assert!(regex::Regex::new(r"Unzip it[^:]+`Polestar_Movers`").unwrap().is_match(&instructions), "README.md must list Polestar_Movers in the install steps");
 	assert!(!readme.contains("     Polestar_Recorder\r\n"));
 	// The adapted GPL-3.0-or-later code inside Polestar/ is named where it ships.
 	assert!(String::from_utf8(get("Polestar/LICENSE")).unwrap().contains("\nPortions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever,\n"));

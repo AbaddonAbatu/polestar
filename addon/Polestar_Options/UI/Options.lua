@@ -282,7 +282,7 @@ local WHILE_YOU_PLAY = L["While you play"]
 -- (UI/Movers.lua), and the guide window, party panel and arrow whether or
 -- not their modules registered a mover; these windows centred.
 local function resetPositions()
-	if ns.Movers and ns.Movers.ResetAll then ns.Movers.ResetAll() end
+	if ns.Movers and ns.Movers.ResetAll and ns.Movers.ResetAll() == false then return end
 	ns.Set("ui.pos", nil)
 	-- The party panel re-places itself on the change (UI/PartyPanel.lua).
 	ns.Set("party.panelPos", nil)
