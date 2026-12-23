@@ -7250,7 +7250,7 @@ L["The messages said for you, each only on your click or key, and the hello and 
 L["Searching…"] = "Recherche…"
 L["Search again"] = "Rechercher à nouveau"
 L["Searching for %s"] = "Recherche pour %s"
-L["Goodbye & leave"] = "Dire au revoir et quitter"
+L["Goodbye & leave"] = "Saluer et quitter"
 L["Leave the group"] = "Quitter le groupe"
 L["You lead the group (%d/%d): you can invite more players."] = "Vous menez le groupe (%d/%d) : vous pouvez inviter d'autres joueurs."
 L["In a group: only its leader can invite."] = "Dans un groupe : seul le chef peut inviter."
