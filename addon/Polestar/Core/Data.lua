@@ -117,7 +117,7 @@ function Data.Info(name)
 	return info
 end
 
--- Folders the release zip puts beside Polestar. The first five must be
+-- Folders the release zip puts beside Polestar. The required parts must be
 -- there (Polestar_FreeMode, the quest-log modes, Polestar_Options and Polestar_Lookup load on demand but are part
 -- of every release); our skins and layouts (Polestar_Skins: a player on none
 -- of them never loads it), the ground trail (Polestar_GroundTrail: without it the

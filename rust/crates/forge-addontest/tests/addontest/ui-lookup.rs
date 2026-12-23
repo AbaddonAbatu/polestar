@@ -710,6 +710,8 @@ fn while_the_codex_loads_the_section_says_so_and_searches_again_once_it_has() {
 #[test]
 fn items_waiting_for_combat_load_the_codex_when_the_hub_reopens_after_combat_ended_behind_it() {
 	let out = run(r#"
+		-- The window is already available here. Only the Codex has to wait for combat.
+		assert(Polestar.Data.Pack("Polestar_Lookup"))
 		local loads = 0
 		stub.inCombat = true
 		lookupstub.loaded, lookupstub.reason = false, "combat"

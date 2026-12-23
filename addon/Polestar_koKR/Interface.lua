@@ -3619,6 +3619,8 @@ L["Read more: docs/GUIDE_PACKS.md in Polestar's source"] = "자세히: Polestar 
 L["Turn on and reload"] = "켜고 다시 불러오기"
 L["Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?"] = "애드온 목록에서 Polestar 가이드가 꺼져 있어 Polestar가 보여 줄 가이드가 없습니다. 모든 캐릭터에서 켜고 다시 불러올까요?"
 L["Part of Polestar is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"] = "애드온 목록에서 Polestar의 일부가 꺼져 있어(%s) 설정을 열 수 없습니다. 모든 캐릭터에서 켜고 다시 불러올까요?"
+L["Part of Polestar is turned off in the AddOns list (%s), so its settings and Lookup cannot open. Turn it on for all your characters and reload?"] = "애드온 목록에서 Polestar의 일부가 꺼져 있어(%s) 설정과 찾아보기를 열 수 없습니다. 모든 캐릭터에서 켜고 다시 불러올까요?"
+L["Part of Polestar is turned off in the AddOns list (%s), so Lookup cannot open. Turn it on for all your characters and reload?"] = "애드온 목록에서 Polestar의 일부가 꺼져 있어(%s) 찾아보기를 열 수 없습니다. 모든 캐릭터에서 켜고 다시 불러올까요?"
 
 -- UI/Options.lua
 L["A setting under it is changed: turn it on to see it."] = "아래 설정 중 바뀐 것이 있습니다. 켜면 볼 수 있습니다."
@@ -6162,6 +6164,8 @@ L["In compact mode the line naming who comes next (Then:) stays under the step."
 -- UI/OptionsLoader.lua
 L["Polestar's settings open when combat ends."] = "Polestar 설정은 전투가 끝나면 열립니다."
 L["Polestar's settings could not be loaded (%s): is the Polestar_Options folder installed and enabled?"] = "Polestar 설정을 불러올 수 없습니다 (%s): Polestar_Options 폴더가 설치되어 있고 켜져 있습니까?"
+L["Polestar's Lookup opens when combat ends."] = "Polestar 찾아보기는 전투가 끝나면 열립니다."
+L["Polestar's Lookup could not be loaded (%s): is the Polestar_Lookup folder installed and enabled?"] = "Polestar 찾아보기를 불러올 수 없습니다 (%s): Polestar_Lookup 폴더가 설치되어 있고 켜져 있습니까?"
 
 -- Nav/Options.lua
 L["Getting around"] = "이동 수단"

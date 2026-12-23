@@ -2676,9 +2676,13 @@ P.GUIDES = GUIDES.key
 -- The rail's items as drawn, kept until a section registers (renderRail):
 -- built afresh on every render they were garbage each time the menu opened.
 local railItems, footItems
+local function ready(s)
+	return s and type(s.build) == "function" and type(s.render) == "function"
+end
+
 function UI.RegisterSection(spec)
 	if type(spec) ~= "table" or type(spec.key) ~= "string" then return false end
-	if type(spec.load) ~= "function" and (type(spec.build) ~= "function" or type(spec.render) ~= "function") then return false end
+	if type(spec.load) ~= "function" and not ready(spec) then return false end
 	if spec.key == GUIDES.key then return false end
 	for i = #sections, 1, -1 do if sections[i].key == spec.key then table.remove(sections, i) end end
 	sections[#sections + 1] = spec
@@ -2722,8 +2726,8 @@ function P.ShowSection(key)
 	end
 	-- Load before clearing the current search or building the section.
 	local s = key and sectionByKey(key)
-	if s and s.load and not s.build then
-		if not s.load(function() P.ShowSection(key) end) then return end
+	if s and s.load and not ready(s) then
+		if not s.load(function() P.ShowSection(key) end) or not ready(sectionByKey(key)) then return end
 	end
 	if key ~= section and win then
 		query = ""

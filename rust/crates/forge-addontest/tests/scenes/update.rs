@@ -3,7 +3,7 @@
 //! companion addon enabled, and logs out; the client writes every saved variable the previous release's TOCs
 //! list. The release under test then logs in with them: no Lua error, the same guide at the same step (its title
 //! and goals: an update that drops or merges steps ahead of it renumbers it), the
-//! changed settings kept, no addon of the release left off or turned off (#2594), the settings window loading,
+//! changed settings kept, no addon of the release left off or turned off (#2594), the settings and Lookup windows loading,
 //! Install not shown again, nothing in chat, no sound, alert or automatic action, and a bounded login.
 
 use crate::common::{install, play, previous, release_or_skip, skip, Play};
@@ -128,9 +128,14 @@ local welcome = PolestarWelcome ~= nil and PolestarWelcome:IsShown()
 -- #3629: the 0.4.3 layout card, once per account (seen before: never again).
 local LC = Polestar.UI.LayoutCard
 local layoutCard = {{ shown = LC ~= nil and LC.IsShown(), seen = PolestarDB.layoutCardSeen or false, snaps = LC and #LC.Snapshots() or 0 }}
+local lookupAtLogin = C_AddOns.IsAddOnLoaded("Polestar_Lookup")
 SlashCmdList.POLESTAR("options")
 stub.advance(2)
 local d = Scene.since(Scene.atLogin)
+SlashCmdList.POLESTAR("lookup")
+stub.advance(0.5)
+assert(not lookupAtLogin and C_AddOns.IsAddOnLoaded("Polestar_Lookup"))
+assert(Polestar.UI.Picker.Section() == "Lookup" and Polestar.UI.Lookup.root:IsVisible())
 emit({{ guide = E.GetGuide() and E.GetGuide().id or false, step = E.GetStepIndex() or false, live = E.GetLiveStep() or false,
 	stepAt = stepAt(E.GetStepIndex()), liveAt = stepAt(E.GetLiveStep()),
 	settings = settings, welcome = welcome, layoutCard = layoutCard, off = off, disabled = ScenesQ.disabled, needed = needed,

@@ -2630,6 +2630,8 @@ L["Problems:"] = "Sorunlar:"
 L["Turn on and reload"] = "Aç ve yeniden yükle"
 L["Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?"] = "Polestar Guides, AddOns listesinde kapalı; bu yüzden Polestar'ın gösterecek rehberi yok. Tüm karakterlerin için açılıp arayüz yeniden yüklensin mi?"
 L["Part of Polestar is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"] = "Polestar'ın bir parçası AddOns listesinde kapalı (%s); bu yüzden ayarları açılamıyor. Tüm karakterlerin için açılıp arayüz yeniden yüklensin mi?"
+L["Part of Polestar is turned off in the AddOns list (%s), so its settings and Lookup cannot open. Turn it on for all your characters and reload?"] = "Polestar'ın bir parçası AddOns listesinde kapalı (%s); bu yüzden ayarlar ve Arama açılamıyor. Tüm karakterlerin için açılıp arayüz yeniden yüklensin mi?"
+L["Part of Polestar is turned off in the AddOns list (%s), so Lookup cannot open. Turn it on for all your characters and reload?"] = "Polestar'ın bir parçası AddOns listesinde kapalı (%s); bu yüzden Arama açılamıyor. Tüm karakterlerin için açılıp arayüz yeniden yüklensin mi?"
 
 -- UI/Report.lua (the report text itself stays English: the maintainers read it)
 L["What the guide said, and what you found in the game."] = "Rehberin söylediği ve oyunda karşılaştığın."
@@ -5235,6 +5237,8 @@ L["In compact mode the line naming who comes next (Then:) stays under the step."
 -- UI/OptionsLoader.lua
 L["Polestar's settings open when combat ends."] = "Polestar'ın ayarları savaş bitince açılır."
 L["Polestar's settings could not be loaded (%s): is the Polestar_Options folder installed and enabled?"] = "Polestar'ın ayarları yüklenemedi (%s): Polestar_Options klasörü kurulu ve etkin mi?"
+L["Polestar's Lookup opens when combat ends."] = "Polestar'ın Arama penceresi savaş bitince açılır."
+L["Polestar's Lookup could not be loaded (%s): is the Polestar_Lookup folder installed and enabled?"] = "Polestar'ın Arama penceresi yüklenemedi (%s): Polestar_Lookup klasörü kurulu ve etkin mi?"
 
 -- Nav/Options.lua
 L["Getting around"] = "Gezinme"

@@ -394,6 +394,7 @@ end
 
 -- opts: { query, kind, id }: the hub at Lookup.
 stub = function(opts)
+	if ns.LiteMode and ns.LiteMode() then return end
 	if loadLookup(function() UI.ShowLookup(opts) end) then return UI.ShowLookup(opts) end
 end
 UI.ShowLookup = stub

@@ -116,7 +116,7 @@ function P.OwnGuidesOff()
 	return #offAddOns(function(name) return name == OWN end) > 0
 end
 
--- The needed parts (the settings) installed and turned off: their names.
+-- The needed parts (settings and Lookup) installed and turned off: their names.
 function P.NeededOff()
 	return offAddOns(function(name) return NEEDED[name] == true end)
 end

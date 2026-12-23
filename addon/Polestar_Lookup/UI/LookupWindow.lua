@@ -1616,6 +1616,7 @@ end
 -- opts: { query, kind, id }: the hub at this section. With an id and no
 -- query the search is the entity's name, and it is selected.
 function UI.ShowLookup(opts)
+	if ns.LiteMode and ns.LiteMode() then return end
 	opts = type(opts) == "table" and opts or {}
 	local P = UI.Picker
 	if not (P and UI.ShowPicker and P.ShowSection) then return end

@@ -3619,6 +3619,8 @@ L["Read more: docs/GUIDE_PACKS.md in Polestar's source"] = "閱讀更多：Poles
 L["Turn on and reload"] = "開啟並重新載入"
 L["Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?"] = "Polestar 指南在插件清單中已關閉，因此 Polestar 沒有可顯示的指南。要為你的所有角色開啟它並重新載入嗎？"
 L["Part of Polestar is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"] = "Polestar 的一部分在插件清單中已關閉（%s），因此無法開啟其設定。要為你的所有角色開啟它並重新載入嗎？"
+L["Part of Polestar is turned off in the AddOns list (%s), so its settings and Lookup cannot open. Turn it on for all your characters and reload?"] = "Polestar 的一部分在插件清單中已關閉（%s），因此無法開啟設定和查詢。要為你的所有角色開啟它並重新載入嗎？"
+L["Part of Polestar is turned off in the AddOns list (%s), so Lookup cannot open. Turn it on for all your characters and reload?"] = "Polestar 的一部分在插件清單中已關閉（%s），因此無法開啟查詢。要為你的所有角色開啟它並重新載入嗎？"
 
 -- UI/Options.lua
 L["A setting under it is changed: turn it on to see it."] = "其下有設定已變更：開啟後即可看到。"
@@ -6162,6 +6164,8 @@ L["In compact mode the line naming who comes next (Then:) stays under the step."
 -- UI/OptionsLoader.lua
 L["Polestar's settings open when combat ends."] = "Polestar 的設定會在戰鬥結束後開啟。"
 L["Polestar's settings could not be loaded (%s): is the Polestar_Options folder installed and enabled?"] = "無法載入 Polestar 的設定（%s）：Polestar_Options 資料夾是否已安裝並啟用？"
+L["Polestar's Lookup opens when combat ends."] = "Polestar 的查詢會在戰鬥結束後開啟。"
+L["Polestar's Lookup could not be loaded (%s): is the Polestar_Lookup folder installed and enabled?"] = "無法載入 Polestar 的查詢（%s）：Polestar_Lookup 資料夾是否已安裝並啟用？"
 
 -- Nav/Options.lua
 L["Getting around"] = "移動方式"

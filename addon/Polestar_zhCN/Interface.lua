@@ -3478,6 +3478,8 @@ L["Read more: docs/GUIDE_PACKS.md in Polestar's source"] = "了解更多：Poles
 L["Turn on and reload"] = "开启并重载"
 L["Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?"] = "Polestar 指南在插件列表中已关闭，因此 Polestar 没有可显示的指南。要为你的所有角色开启它并重载吗？"
 L["Part of Polestar is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"] = "插件列表中停用了部分 Polestar 组件（%s），无法打开对应设置。要为所有角色启用这些组件并重载界面吗？"
+L["Part of Polestar is turned off in the AddOns list (%s), so its settings and Lookup cannot open. Turn it on for all your characters and reload?"] = "插件列表中停用了部分 Polestar 组件（%s），无法打开设置和查询。要为所有角色启用这些组件并重载界面吗？"
+L["Part of Polestar is turned off in the AddOns list (%s), so Lookup cannot open. Turn it on for all your characters and reload?"] = "插件列表中停用了部分 Polestar 组件（%s），无法打开查询。要为所有角色启用这些组件并重载界面吗？"
 
 -- UI/Options.lua
 L["Auto-resume when leaving a dungeon"] = "离开地下城后自动恢复"
@@ -6020,6 +6022,8 @@ L["In compact and super compact the party line stays under the step. Off, it sho
 -- UI/OptionsLoader.lua
 L["Polestar's settings open when combat ends."] = "Polestar 的设置将在战斗结束后打开。"
 L["Polestar's settings could not be loaded (%s): is the Polestar_Options folder installed and enabled?"] = "无法加载 Polestar 的设置（%s）：Polestar_Options 文件夹是否已安装并启用？"
+L["Polestar's Lookup opens when combat ends."] = "Polestar 的查询将在战斗结束后打开。"
+L["Polestar's Lookup could not be loaded (%s): is the Polestar_Lookup folder installed and enabled?"] = "无法加载 Polestar 的查询（%s）：Polestar_Lookup 文件夹是否已安装并启用？"
 
 -- Nav/Options.lua
 L["Getting around"] = "出行"

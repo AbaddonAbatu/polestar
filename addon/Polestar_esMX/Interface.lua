@@ -3411,6 +3411,8 @@ L["Read more: docs/GUIDE_PACKS.md in Polestar's source"] = "Más información: d
 L["Turn on and reload"] = "Activar y recargar"
 L["Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?"] = "Polestar Guides está desactivado en la lista de AddOns, así que Polestar no tiene guías que mostrar. ¿Activarlo para todos tus personajes y recargar?"
 L["Part of Polestar is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"] = "Una parte de Polestar está desactivada en la lista de AddOns (%s), así que su configuración no se puede abrir. ¿Activarla para todos tus personajes y recargar?"
+L["Part of Polestar is turned off in the AddOns list (%s), so its settings and Lookup cannot open. Turn it on for all your characters and reload?"] = "Una parte de Polestar está desactivada en la lista de AddOns (%s), así que la configuración y el Buscador no se pueden abrir. ¿Activarla para todos tus personajes y recargar?"
+L["Part of Polestar is turned off in the AddOns list (%s), so Lookup cannot open. Turn it on for all your characters and reload?"] = "Una parte de Polestar está desactivada en la lista de AddOns (%s), así que el Buscador no se puede abrir. ¿Activarla para todos tus personajes y recargar?"
 
 -- UI/Picker.lua
 L["Favourites"] = "Favoritos"
@@ -6045,6 +6047,8 @@ L["In compact mode the line naming who comes next (Then:) stays under the step."
 -- UI/OptionsLoader.lua
 L["Polestar's settings open when combat ends."] = "La configuración de Polestar se abrirá cuando termine el combate."
 L["Polestar's settings could not be loaded (%s): is the Polestar_Options folder installed and enabled?"] = "No se pudo cargar la configuración de Polestar (%s): ¿la carpeta Polestar_Options está instalada y activada?"
+L["Polestar's Lookup opens when combat ends."] = "El Buscador de Polestar se abrirá cuando termine el combate."
+L["Polestar's Lookup could not be loaded (%s): is the Polestar_Lookup folder installed and enabled?"] = "No se pudo cargar el Buscador de Polestar (%s): ¿la carpeta Polestar_Lookup está instalada y activada?"
 
 -- Nav/Options.lua
 L["Getting around"] = "Desplazamiento"
