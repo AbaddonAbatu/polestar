@@ -840,8 +840,8 @@ end
 
 -- Only change what the arrow shows, after the follower has updated the line,
 -- trail and leg progress. Keep required approaches, even on an outdoor map.
-local function directArrow(C, leg)
-	if hold or not C.IsIndoors or C.IsIndoors() ~= false then return false end
+local function directArrow(inside, leg)
+	if hold or inside ~= false then return false end
 	if leg then
 		local whole = leg.parent and leg.parent.leg or leg
 		if leg.stop or leg.choke or whole.crossing or whole.waypoint or whole.deckReach
@@ -853,20 +853,23 @@ end
 -- Verified per-continent reuse of an outdoor UnitPosition reading already taken in the same tick.
 local unitCache = { verified = {} }
 
-local function sample(ux, uy, uc, pf)
+local function sample(ux, uy, uc, pf, inside, fresh)
 	floorHint, Nav.noWalk = nil, nil
 	if not target then return "none" end
 	local C = ns.Compat
 	if not C then return "unknown" end
-	if C.IsInInstance and C.IsInInstance() then return "instance" end
+	-- stillState has already ruled out an instance and a taxi. Keep its
+	-- indoor answer, including nil (unknown), for this call only.
+	if not fresh and C.IsInInstance and C.IsInInstance() then return "instance" end
 	if Nav.IsBattlegroundMap(target.map) then return "instance" end
-	if C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
+	if not fresh and C.IsOnTaxi and C.IsOnTaxi() then return "taxi" end
 	if not tC then
 		resolve()
 		if not tC then return "unknown" end
 	end
 	local ok, pc, px, py
-	if uc ~= nil and ux ~= nil and uy ~= nil and C.IsIndoors and C.IsIndoors() == false then
+	if not fresh then inside = C.IsIndoors and C.IsIndoors() end
+	if uc ~= nil and ux ~= nil and uy ~= nil and inside == false then
 		local wpFn, mpFn, mwFn = C.GetPlayerWorldPosition, C.GetPlayerMapPosition, C.MapToWorld
 		if UnitPosition ~= unitCache.uFn or wpFn ~= unitCache.wFn or mpFn ~= unitCache.mpFn or mwFn ~= unitCache.mwFn then
 			for k in pairs(unitCache.verified) do unitCache.verified[k] = nil end
@@ -875,15 +878,15 @@ local function sample(ux, uy, uc, pf)
 		if unitCache.verified[uc] == true then
 			ok, pc, px, py = true, uc, ux, uy
 		elseif unitCache.verified[uc] == nil then
-			ok, pc, px, py = pcall(wpFn)
+			ok, pc, px, py = pcall(wpFn, true)
 			if ok and number(pc) and number(px) and number(py) then
 				unitCache.verified[uc] = (pc == uc and abs(px - ux) <= 5 and abs(py - uy) <= 5)
 			end
 		else
-			ok, pc, px, py = pcall(wpFn)
+			ok, pc, px, py = pcall(wpFn, true)
 		end
 	else
-		ok, pc, px, py = pcall(C.GetPlayerWorldPosition)
+		ok, pc, px, py = pcall(C.GetPlayerWorldPosition, inside == false)
 	end
 	if not (ok and number(pc) and number(px) and number(py)) then
 		-- No position, nothing to measure. A ride, flight or hearth on the
@@ -920,7 +923,7 @@ local function sample(ux, uy, uc, pf)
 	local T = Nav.travel
 	if T and T.CheckingBorder and T.CheckingBorder() then return "routing" end
 	if T and T.Active and T.Active() then
-		local mode, ac, ax, ay, left = T.Aim(pc, px, py)
+		local mode, ac, ax, ay, left = T.Aim(pc, px, py, inside, true)
 		-- The leg's walk still to come: straight to the leg's end meanwhile.
 		if mode == "routing" then
 			if ac == pc then return "routing", toward(C, px, py, ax, ay, pf) end
@@ -937,7 +940,7 @@ local function sample(ux, uy, uc, pf)
 				local to = leg and leg.to
 				-- At a boarding point's map pin we can still be on the wrong deck.
 				if to and to.c == pc and (not to.z or (to.wx-px)^2 + (to.wy-py)^2 > 20^2)
-					and directArrow(C, leg) then
+					and directArrow(inside, leg) then
 					ax, ay, left = to.wx, to.wy, nil
 				end
 			end
@@ -983,8 +986,9 @@ local function sample(ux, uy, uc, pf)
 	-- walking maps have no floor there: the Wizard's Sanctum's chamber, #1970).
 	if tZ and dist <= max(r * 2, 20) and not (T and T.place) and not (flat and target.kind == "goto") then
 		local W = Nav.walk
-		if arrived and W and W.Track then W.Track(pc, px, py) end
-		local z = W and W.Floor and W.Floor(pc, px, py)
+		local pz
+		if arrived and W and W.Track then pz = W.Track(pc, px, py, inside, true) end
+		local z = W and W.Floor and W.Floor(pc, px, py, pz, inside, true)
 		stacked = number(z) and not (area and area > 0) and (stackedAt(z, tZ, dist)
 			or (W.SeparateFloors and W.SeparateFloors(tC, tX, tY, tZ, z)))
 		if number(z) and (stacked or abs(z - tZ) > FLOOR_GAP or (W.OnApproachFloor and W.OnApproachFloor(tC, tX, tY, tZ, z))) then
@@ -1017,7 +1021,7 @@ local function sample(ux, uy, uc, pf)
 		-- In an area target (a kill step's spawn area), the arrival holds while the player stays within
 		-- Nav.NEAR_LINE yards of it on open ground, where no route line is drawn either (Nav.NearOpenArea): the
 		-- arrow no longer comes back each time the fight moves a few yards out of the area (#3828, flep).
-		if area and area > 0 and not (IsIndoors and IsIndoors()) then leave = max(leave, Nav.NEAR_LINE) end
+		if area and area > 0 and inside == false then leave = max(leave, Nav.NEAR_LINE) end
 		if dist > leave or floorHint then
 			arrived = false
 			-- Without a height, a departure on the map is the real one (re-arms the chime).
@@ -1043,7 +1047,7 @@ local function sample(ux, uy, uc, pf)
 	local whole = leg and (leg.parent and leg.parent.leg or leg)
 	local checkedOnly = whole and (whole.corpseGround or whole.interiorMouth)
 	if W then
-		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly)
+		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly, inside, true)
 		-- The walk still to come: the straight bearing meanwhile, but for a checked detour (Walk.checkedOnly).
 		if unmapped == "routing" then
 			if checkedOnly then return "routing" end
@@ -1075,7 +1079,7 @@ local function sample(ux, uy, uc, pf)
 			end
 			if wet and (not left or (wx-tX)^2 + (wy-tY)^2 <= 20^2) then return "unmapped" end
 			if ns.Get("nav.arrowEndGoal") and not wet and not floorHint and not tDock
-				and not (exact and dist <= 20) and directArrow(C, leg) then
+				and not (exact and dist <= 20) and directArrow(inside, leg) then
 				return groundAim(C,pc,px,py,dist,angle,dn,dw)
 			end
 			local _, a2, dn2, dw2 = toward(C, px, py, wx, wy, pf)
@@ -1114,8 +1118,8 @@ end
 -- Fields a line looped round the farm for a 79 yd target the player was already walking to through the field).
 Nav.NEAR_LINE, Nav.NEAR_BEND = 60, 1.25
 function Nav.NearOpenArea()
-	if not (target and target.search and tC) or (IsIndoors and IsIndoors()) then return false end
 	local C = ns.Compat
+	if not (target and target.search and tC and C and C.IsIndoors and C.IsIndoors() == false) then return false end
 	local pc, px, py = C.GetPlayerWorldPosition()
 	if pc ~= tC then return false end
 	local d = math.sqrt((tX - px) ^ 2 + (tY - py) ^ 2)
@@ -1178,8 +1182,8 @@ local function toWork(state, dist, ...)
 	return state, dist, ...
 end
 
-function Nav.Sample(ux, uy, uc, pf)
-	return recordSample(target, toWork(sample(ux, uy, uc, pf)))
+function Nav.Sample(ux, uy, uc, pf, inside, fresh)
+	return recordSample(target, toWork(sample(ux, uy, uc, pf, inside, fresh)))
 end
 
 -- "up" or "down" while the player is near the target but a floor below or

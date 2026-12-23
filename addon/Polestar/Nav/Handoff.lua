@@ -94,6 +94,8 @@ end
 -- hidden with its arrow (ns.ArrowHidden: its guidance is the arrow's, so it
 -- goes and comes back as turning the option off and on does).
 local function engaged()
+	-- (no settings read while it is not installed: api() would say nil)
+	if _G.ShortestPathForever == nil then return false end
 	return ns.Get("nav.spfHandoff") and not ns.ArrowHidden() and api() ~= nil or false
 end
 

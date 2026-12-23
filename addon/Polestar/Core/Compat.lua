@@ -233,7 +233,9 @@ function Compat.CanMerchantRepair()
 end
 
 function Compat.IsOnTaxi()
-	return readable(UnitOnTaxi and UnitOnTaxi("player")) and true or false
+	if not UnitOnTaxi then return false end
+	local ok, on = pcall(UnitOnTaxi, "player")
+	return ok and readable(on) and true or false
 end
 
 -- How the client gives the player's height this session (Compat.PlayerHeight):
@@ -392,9 +394,9 @@ end
 -- -> inside, instanceType ("party", "raid", "pvp", ...; nil outside)
 function Compat.IsInInstance()
 	if not IsInInstance then return false end
-	local inside, kind = IsInInstance()
-	if not inside then return false end
-	return true, kind
+	local ok, inside, kind = pcall(IsInInstance)
+	if not ok or not readable(inside) then return false end
+	return true, readable(kind)
 end
 
 -- Count the player too. Solo, raids and clients without group APIs use
@@ -1596,9 +1598,11 @@ local spotVerified, spotUnitFn, spotMapPosFn = {}, nil, nil
 local defaultMapPos = Compat.GetPlayerMapPosition
 local defaultMapToWorld = Compat.MapToWorld
 
-function Compat.GetPlayerWorldPosition()
+-- The arrow can supply its outdoor check after ruling out an instance.
+-- false includes unknown indoor state: use the map without a second check.
+function Compat.GetPlayerWorldPosition(outside)
 	if Compat.GetPlayerMapPosition == defaultMapPos and Compat.MapToWorld == defaultMapToWorld
-		and not Compat.IsInInstance() and Compat.IsIndoors() == false then
+		and (outside == true or (outside == nil and not Compat.IsInInstance() and Compat.IsIndoors() == false)) then
 		local wx, wy, instance = Compat.PlayerSpot()
 		if wx then
 			local map = C_Map and C_Map.GetBestMapForUnit and readable(C_Map.GetBestMapForUnit("player"))
