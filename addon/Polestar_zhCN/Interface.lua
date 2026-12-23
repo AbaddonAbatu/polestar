@@ -1049,6 +1049,10 @@ L["%s, %s or %d more"] = "%s、%s或另外%d个"
 L["Optional, not handed in"] = "可选，尚未交还任务"
 L["Optional, still open: %s"] = "可选，尚未完成：%s"
 L["Optional, still open"] = "可选，尚未完成"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "选择一个奖励以完成交还。"
@@ -2330,6 +2334,7 @@ L["Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: us
 -- L["Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him."] = ""
 -- L["Capture a level 1 critter with the cage before heading to Gharrik in the Badlands; the Badlands has no suitable level 1 critters nearby."] = ""
 -- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "来源"
@@ -2448,6 +2453,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "黑
 L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = "这把钥匙能打开部落通往达拉然城的大门，每个小队只需一把。向大法师茉德拉的影像接取“动乱之源”时即可获得，进本前请保留该任务。联盟玩家可从“咒语和乌鸦”的下水道管道直接进本，无需钥匙。也可以用“动乱之源”提供的钥匙打开下水道格栅。"
 L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = "允许进入深穴内的沃达纳尔牢狱。"
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "地图 %d"
@@ -2553,6 +2559,7 @@ L["Paired guides"] = "配对指南"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = "你跳过了“%s”这一步。请撤销跳过并选择一种方式，才能继续后面的步骤。"
@@ -4448,6 +4455,7 @@ L["Removed imported guide %s."] = "已移除导入指南 %s。"
 L["No imported guide with id %s."] = "没有 ID 为 %s 的导入指南。"
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "其指南中有 %d 个条目位于 %s；导入字符串在此处最多容纳 %d 个。"
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "打开 设置、社区指南、导入指南；import clear / import delete <id>：移除导入"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "导入的循环路线至少需要两个简单步骤，每步只能有一个固定的路径点，且不能衔接其他指南。"
 
 -- UI/Import.lua
 L["by %s"] = "作者 %s"
@@ -6008,6 +6016,7 @@ L["Reset everything"] = "全部重置"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "清除此指南中所有勾选、跳过的步骤和保存的步骤，包括你最近任务进度之前的部分。指南将从你可接的第一个任务开始。"
 L["Super compact"] = "超紧凑"
 L["Both modes"] = "两种模式"
+L["Continue route"] = "继续路线"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "与任务给予者对话时自动接受指南中的任务。"

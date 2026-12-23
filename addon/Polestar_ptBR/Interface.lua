@@ -1109,6 +1109,10 @@ L["%s, %s or %d more"] = "%s, %s ou mais %d"
 L["Optional, not handed in"] = "Opcional, missão não entregue"
 L["Optional, still open: %s"] = "Opcional, pendente: %s"
 L["Optional, still open"] = "Opcional, pendente"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Escolha uma recompensa para concluir a entrega."
@@ -2389,6 +2393,7 @@ L["Chain: this part finished"] = "Sequência: essa parte foi concluída"
 -- L["Bring the Necrotic Runestone to the Rotting Dwarf Corpse west of Darrowshire in Eastern Plaguelands to turn in the quest and pick up Send Me On Me Way."] = ""
 -- L["Complete the spirit ritual at the Rotting Dwarf Corpse west of Darrowshire to send Orthas' spirit on his way, then interact with his remains to turn in the quest and take A Thane's Gratitude."] = ""
 -- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "De"
@@ -2507,6 +2512,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "O T
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Mapa %d"
@@ -2612,6 +2618,7 @@ L["Paired guides"] = "Guias emparelhados"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Local"
@@ -4507,6 +4514,7 @@ L["Removed imported guide %s."] = "Guia importado %s removido."
 L["No imported guide with id %s."] = "Nenhum guia importado com o id %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "O guia tem %d entradas em %s; um texto de importação comporta no máximo %d ali."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Abre Configurações, Guias da comunidade, Importar um guia; import clear / import delete <id>: remove importações"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Uma rota importada em circuito precisa de pelo menos duas etapas simples, cada uma com um único ponto de passagem fixo, e não pode levar a outro guia."
 
 -- UI/Import.lua
 L["by %s"] = "de %s"
@@ -6068,6 +6076,7 @@ L["Reset everything"] = "Redefinir tudo"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Apaga todas as marcações, etapas puladas e etapas salvas deste guia, inclusive as anteriores ao seu último progresso de missão. O guia começa na primeira missão que você pode pegar."
 L["Both modes"] = "Ambos os modos"
 L["Super compact"] = "Super compacto"
+L["Continue route"] = "Continuar a rota"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Aceita as missões do guia quando você fala com os recrutadores de missões."

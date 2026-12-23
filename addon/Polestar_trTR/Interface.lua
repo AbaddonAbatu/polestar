@@ -320,6 +320,10 @@ L["%s, %s or %d more"] = "%s, %s veya %d tane daha"
 L["Optional, not handed in"] = "İsteğe bağlı, teslim edilmedi"
 L["Optional, still open: %s"] = "İsteğe bağlı, tamamlanmadı: %s"
 L["Optional, still open"] = "İsteğe bağlı, tamamlanmadı"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Guides.lua
 L["Needs Polestar %s or newer."] = "Polestar %s veya daha yeni bir sürüm gerekir."
@@ -497,6 +501,7 @@ L["Chain: this part finished"] = "Zincir: bu kısım bitti"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Sources.lua
 L["Reputation"] = "İtibar"
@@ -1263,6 +1268,7 @@ L["Paired guides"] = "Eşleştirilmiş rehberler"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/Welcome.lua
 L["level %d %s"] = "%d. seviye %s"
@@ -3518,6 +3524,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Bla
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Yol göstermeyi Shortest Path Forever'a bırak"
@@ -3600,6 +3607,7 @@ L["Removed imported guide %s."] = "İçe aktarılmış %s rehberi kaldırıldı.
 L["No imported guide with id %s."] = "%s ID'li içe aktarılmış bir rehber yok."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "Metindeki rehberde %d kayıt var (%s içinde); bir içe aktarma metni orada en fazla %d kayıt alır."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Ayarlar, Topluluk rehberleri, Rehber içe aktar bölümünü aç; import clear / import delete <id>: içe aktarılanları kaldır"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Döngü hâlinde içe aktarılan bir rotada her biri tek bir sabit yol noktası içeren en az iki basit adım olmalı ve rota başka bir rehbere bağlanmamalıdır."
 
 -- UI/Import.lua
 L["by %s"] = "%s tarafından"
@@ -5223,6 +5231,7 @@ L["Reset everything"] = "Her şeyi sıfırla"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Bu rehberdeki tüm işaretleri, atlanan adımları ve kayıtlı adımı temizler, son görev ilerlemenden öncekiler de dahil. Rehber, alabileceğin ilk görevden başlar."
 -- L["Super compact"] = ""
 L["Both modes"] = "Her iki mod"
+L["Continue route"] = "Rotaya devam et"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Görev verenleriyle konuştuğunda rehberin görevlerini kabul eder."

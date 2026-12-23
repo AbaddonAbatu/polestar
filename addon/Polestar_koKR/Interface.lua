@@ -1191,6 +1191,10 @@ L["%s, %s or %d more"] = "%s, %s 외 %d개"
 L["Optional, not handed in"] = "선택 사항, 미제출"
 L["Optional, still open: %s"] = "선택 사항, 미완료: %s"
 L["Optional, still open"] = "선택 사항, 미완료"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "보상을 선택해 제출을 마치십시오."
@@ -2471,6 +2475,7 @@ L["Chain: this part finished"] = "연계: 이 부분 완료"
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "출처"
@@ -2589,6 +2594,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "검
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "지도 %d"
@@ -2694,6 +2700,7 @@ L["Paired guides"] = "연계 가이드"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "위치"
@@ -4589,6 +4596,7 @@ L["Removed imported guide %s."] = "가져온 가이드 %s 삭제했습니다."
 L["No imported guide with id %s."] = "ID가 %s인 가져온 가이드가 없습니다."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "%2$s에 가이드 항목이 %1$d개입니다. 가져오기 문자열에는 최대 %3$d개까지 담을 수 있습니다."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "설정, 커뮤니티 가이드, 가이드 가져오기 열기; import clear / import delete <id>: 가져온 가이드 제거"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "반복할 경로를 가져오려면 고정 경유지가 하나씩 있는 단순한 단계가 두 개 이상 필요하며, 다음 가이드로 연결되지 않아야 합니다."
 
 -- UI/Import.lua
 L["by %s"] = "작성자 %s"
@@ -6150,6 +6158,7 @@ L["Reset everything"] = "전체 초기화"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "이 가이드의 모든 체크, 건너뛴 단계, 저장된 단계를 지웁니다. 마지막 퀘스트 진행 이전의 것도 포함합니다. 가이드는 받을 수 있는 첫 퀘스트부터 시작합니다."
 L["Super compact"] = "초간략"
 L["Both modes"] = "두 모드 모두"
+L["Continue route"] = "경로 계속 진행"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "퀘스트 제공자와 대화하면 가이드 퀘스트를 수락합니다."
