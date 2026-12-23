@@ -87,3 +87,21 @@ test('QoL.Kept stays the active guide only: an item of a later guide is listed, 
 	` }).emitted;
 	assert.deepEqual(out[0], { kept: false, lines: 1 });
 });
+
+test('disabled guide lines, secret items and Lite mode cannot start a tooltip scan', () => {
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: `
+		local P = Polestar
+		local original = issecretvalue
+		issecretvalue = function(v) return v == 814 or (original and original(v)) end
+		P.Hooks.OnItemTooltip(GameTooltip, { id = 814 })
+		local hidden = P.Engine.ItemGuidesPending()
+		P.Set("qol.questTooltips", false)
+		P.Hooks.OnItemTooltip(GameTooltip, { id = 815 })
+		local off = P.Engine.ItemGuidesPending()
+		P.Set("qol.questTooltips", true)
+		P.SetLiteMode(true)
+		P.Hooks.OnItemTooltip(GameTooltip, { id = 815 })
+		emit({ hidden, off, P.Engine.ItemGuidesPending() })
+	` }).emitted;
+	assert.deepEqual(out, [false, false, false]);
+});

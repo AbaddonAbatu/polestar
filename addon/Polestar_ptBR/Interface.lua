@@ -4733,6 +4733,7 @@ L["gold on the account"] = "ouro na conta"
 L["Sort: %s"] = "Ordenar: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Pesquisando em todos os guias..."
 L["Used in guides:"] = "Usado nos guias:"
 L["Don't sell, used in guides:"] = "Não venda, usado nos guias:"
 L["%s: step %d (%s)"] = "%s: etapa %d (%s)"

@@ -58,11 +58,10 @@ local function junkAt(bag, slot)
 	if info.quality ~= Client.QUALITY_POOR and not Marks.Junk(id) then return nil end
 	-- A grey item a guide ahead uses is kept; one the player marked as junk goes.
 	local E = ns.Engine
-	-- Only a step or a guide next on the route keeps it, not every guide the tooltip lists.
 	if not Marks.Junk(id) and E and E.ItemGuides then
-		for _, e in ipairs(E.ItemGuides(id) or {}) do
-			if not e.far then return nil end
-		end
+		-- A first scan can be waiting for combat to end. Do not sell on
+		-- an incomplete answer, and never start the off-route scan here.
+		if InCombatLockdown and InCombatLockdown() or E.ItemGuides(id, true) then return nil end
 	end
 	local price = Client.SlotSellPrice(bag, slot, id, info.stackCount or 1)
 	if not price or price <= 0 then return nil end

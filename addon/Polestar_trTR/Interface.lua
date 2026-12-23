@@ -3849,6 +3849,7 @@ L["Characters is turned off. Turn it on under Settings > Discovery > Lookup."] =
 -- L["Sort: %s"] = ""
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Tüm rehberler aranıyor..."
 L["Used in guides:"] = "Rehberlerde kullanılıyor:"
 L["Don't sell, used in guides:"] = "Satma, rehberlerde kullanılıyor:"
 L["%s: step %d (%s)"] = "%s: adım %d (%s)"

@@ -1,5 +1,6 @@
 ---
 section: players
 ---
-- An item's tooltip now looks through every guide for your character, not
-  only the next three, and leaves out those whose quests for it are done.
+- Item tooltips now list guides along your route and quests in other guides
+  for your character. Finished guides and handed-in quests drop off the list.
+  Merchants keep grey items needed later on your route (thanks ManuelROAL, #5728).

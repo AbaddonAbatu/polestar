@@ -4799,6 +4799,7 @@ L["gold on the account"] = "золота на учётной записи"
 L["Sort: %s"] = "Сортировка: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "Поиск по всем гайдам..."
 L["Used in guides:"] = "Нужно в гайдах:"
 L["Don't sell, used in guides:"] = "Не продавать, нужно в гайдах:"
 L["%s: step %d (%s)"] = "%s: шаг %d (%s)"

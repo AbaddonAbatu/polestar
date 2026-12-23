@@ -4674,6 +4674,7 @@ L["gold on the account"] = "账号总金币"
 L["Sort: %s"] = "排序：%s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "正在搜索所有指南..."
 L["Used in guides:"] = "用于指南："
 L["Don't sell, used in guides:"] = "不要出售，用于指南："
 L["%s: step %d (%s)"] = "%s：步骤 %d（%s）"

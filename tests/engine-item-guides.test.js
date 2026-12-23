@@ -38,7 +38,7 @@ function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
 		before: WORLD,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'QoL/QoL.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
 ${GUIDES}
@@ -98,4 +98,66 @@ test('another open tab keeps its items and is listed with its step', () => {
 		emit({ list = ids(E.ItemGuides(901)), kept = E.KeptItems()[901] or false })`);
 	assert.deepEqual(out.list, ['test/b:2']);
 	assert.equal(out.kept, 2);
+});
+
+test('replacing a guide refreshes its items even when the guide count stays the same', () => {
+	const [out] = run(`
+		assert(Polestar.Guides.ReplaceSteps("test/d", {
+			{ goals = { { t = "collect", item = 911, itemName = "Thing", quest = 7001 } } }
+		}))
+		E.ItemGuides(911)
+		stub.advance(2)
+		emit({ ids(E.ItemGuides(910)), ids(E.ItemGuides(911)) })`);
+	assert.deepEqual(out, [false, ['test/d:nil']]);
+});
+
+test('a warm lookup of hits and misses does not allocate or list guides again', () => {
+	const [out] = run(`
+		local calls, list = 0, Polestar.Guides.List
+		Polestar.Guides.List = function(...) calls = calls + 1 return list(...) end
+		local function hover()
+			assert(E.ItemGuides(900) and E.ItemGuides(910) and not E.ItemGuides(555))
+		end
+		for i = 1, 10 do hover() end
+		collectgarbage("stop")
+		local base = collectgarbage("count")
+		for i = 1, 1000 do hover() end
+		local delta = collectgarbage("count") - base
+		emit({ calls, delta })`);
+	assert.deepEqual(out, [0, 0]);
+});
+
+test('the eight-guide limit includes route guides and counts each remaining guide once', () => {
+	const [out] = run(`
+		local g = Polestar.Guides.Get("test/c")
+		for i = 1, 10 do
+			local id = "test/many"..i
+			g.next = id
+			assert(Polestar.RegisterGuide({ id = id, title = id, ${HEAD}, steps = {
+				{ goals = { { t = "collect", item = 900, quest = 7001, itemName = "Thing" },
+					{ t = "collect", item = 900, quest = 7002, itemName = "Thing" } } }
+			} }))
+			g = Polestar.Guides.Get(id)
+		end
+		Polestar.Fire("GUIDES_REGISTERED")
+		E.ItemGuides(900)
+		stub.advance(2)
+		local list = E.ItemGuides(900)
+		emit({ #list, list[8].guide.id, list[8].far == true, list.more })`);
+	assert.deepEqual(out, [8, 'test/many5', false, 5]);
+});
+
+test('the first open tooltip refreshes when the wider index finishes', () => {
+	const [out] = run(`
+		local refreshed = 0
+		function GameTooltip:GetItem() return "Thing", "item:910" end
+		function GameTooltip:RefreshData()
+			if E.ItemGuides(910) and not E.ItemGuidesPending() then refreshed = refreshed + 1 end
+		end
+		GameTooltip:Show()
+		Polestar.Fire("GUIDES_REGISTERED")
+		E.ItemGuides(910)
+		stub.advance(2)
+		emit(refreshed)`);
+	assert.equal(out, 1);
 });

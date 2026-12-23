@@ -4815,6 +4815,7 @@ L["gold on the account"] = "계정 보유 골드"
 L["Sort: %s"] = "정렬: %s"
 
 -- QoL/Keep.lua
+L["Searching all guides..."] = "모든 가이드 검색 중..."
 L["Used in guides:"] = "사용되는 가이드:"
 L["Don't sell, used in guides:"] = "판매 금지, 사용되는 가이드:"
 L["%s: step %d (%s)"] = "%s: %d단계 (%s)"

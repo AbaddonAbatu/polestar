@@ -23260,6 +23260,7 @@ function Own.keptOf()
 	local live = computed
 	if not (guide and live) then return items end
 	if not player then refreshPlayer() end
+	if not Guides.GuideMatches(guide, player) then return items end
 	local C, sk = Compat(), skippedFor(guide.id)
 	local function keep(item, s)
 		if type(item) == "number" and not (items[item] and items[item] <= s) then items[item] = s end
@@ -23293,7 +23294,7 @@ function Own.keptOf()
 				if counts then
 					if applies == nil then applies = stepApplies(step) and true or false end
 					if not applies then break end
-					if wanted(s, g, goal) then
+					if wanted(s, g, goal) and not (q and not C.IsOnQuest(q) and (questDone(q) or Own.questSkipped(q))) then
 						if s < live then
 							early[#early + 1] = goal
 							earlyQuest[q] = true
@@ -23316,24 +23317,7 @@ function Own.keptOf()
 	return items
 end
 
--- The guides after the active one that Polestar goes on with (Engine.NextGuide
--- from each in turn), at most Own.ahead.n, stopping at none or at one already
--- listed (a loop): their ids, in route order. One Own key holds all of it
--- (Own.ahead: n, key, index, ids, build): a key more on Own doubles its table.
-Own.ahead = { n = 3, key = false, index = {} }
-function Own.ahead.ids()
-	local ids, seen = {}, {}
-	local id = guide and guide.id
-	if not id then return ids end
-	seen[id] = true
-	for _ = 1, Own.ahead.n do
-		id = Engine.NextGuide(id)
-		if not id or seen[id] then break end
-		seen[id] = true
-		ids[#ids + 1] = id
-	end
-	return ids
-end
+Own.ahead = { marks = { "item = " } }
 
 function Own.ahead.has(step, item)
 	for _, p in ipairs(step.when) do
@@ -23380,220 +23364,202 @@ function Own.ahead.conditions(g, step, add, s, wanted)
 	return true
 end
 
--- For each item, the guides ahead (Own.ahead.ids) that use it, in order:
--- item conditions and the same goals as Engine.KeptItems (`use`,
--- `collect`, `buy`, `auction`, an `accept`'s item, a `craft`'s reagents).
--- The filter for a guide that is not loaded is the raw one: a step that is a
--- step of its own for this character (Engine.StepHiddenFor, so not another
--- class's, race's or faction's; not a hearth-only or along step) outside a
--- dungeon the player skips (Own.dungeonHidden), and a goal whose `only`
--- fits them. stepApplies and goalApplies read the active guide's state
--- (its quest layout, left-out quests, skips, `when` answers), which a guide
--- not in a tab has none of; an item a later `when` or a quest left out
--- would hide still counts here: the line says "used in", not "needed now".
--- Rebuilt when the active guide or the chain after it changes, not per
--- hover. Steps are decoded to scan and released again (a guide no tab shows);
--- keep only the predicates and quest details for an item condition
--- so a hand-in can hide it without decoding the guide again.
-function Own.ahead.build()
-	local ids = Own.ahead.ids()
-	local key = (guide and guide.id or "") .. ">" .. table.concat(ids, ">")
-	local a = Own.ahead
-	if a.key == key then return a.index end
-	local index = {}
-	a.key, a.index = key, index
-	if not player then refreshPlayer() end
-	local tabs = Engine.TabIds()
-	for _, id in ipairs(ids) do
-		local g = Guides.Get(id)
-		local steps = g and g.steps
-		if type(steps) == "table" then
-			local function add(item, _, gate, count, conditions)
-				if type(item) ~= "number" then return end
-				local list = index[item]
-				if not list then list = {} index[item] = list end
-				if gate then
-					list[#list + 1] = { id = id, quest = gate.quest, title = gate.quest and gate.title, count = count, when = conditions }
-				elseif list[#list] ~= id then
-					list[#list + 1] = id
-				end
-			end
-			for _, step in ipairs(steps) do
-				if not Engine.StepHiddenFor(step) and not Own.dungeonHidden(step) then
-					local gated = step.when and Own.ahead.conditions(g, step, add)
-					for _, goal in ipairs(step.goals) do
-						local t = goal.t
-						if Guides.Matches(goal.only, player) then
-							if t == "use" or t == "collect" or t == "buy" or t == "auction" or (t == "accept" and goal.item) then
-								if not gated or not Own.ahead.has(step, goal.item) then add(goal.item) end
-							elseif t == "craft" and type(goal.reagents) == "table" then
-								for _, r in ipairs(goal.reagents) do add(r.item) end
-							end
-						end
-					end
-				end
-			end
-			if not tabs[id] then Guides.Release(id) end
+-- Store only the fields needed at hover time. Keep entries in guide order,
+-- so there is no sorting, unpacking or list of seen guides on each hover.
+-- An unrelated quest on the same step does not own a pickup (for example
+-- the optional Flasks of Oil alongside the Harvest Watchers).
+function Own.ahead.read(a, g, steps, source, far, pace)
+	local seen = source and {}
+	local function add(item, _, goal, count, conditions)
+		local q = goal and goal.quest
+		if type(item) ~= "number" or (far and not q) then return end
+		local list = a.items[item]
+		if not list then list = {} a.items[item] = list end
+		-- Flat pairs of guide and requirement. Only a condition needs a
+		-- table of its own. Never keep a source step or goal alive.
+		local need = q or false
+		if conditions then
+			need = { quest = q, count = count, when = conditions, title = q and goal.title }
+			if seen then Guides.Escape(need, seen) end
 		end
+		list[#list + 1], list[#list + 2] = g, need
 	end
-	return index
-end
-
--- Own.ahead.all: for every listed guide that fits this character, the items
--- its quests use there (a goal's item with its quest, or its step's first
--- quest), one string an item: { [itemID] = "guideId=quest,quest;guideId=quest" }
--- (Own.ahead.all.each reads it back; a table an item would cost four times more).
--- Only items tied to a quest, so a guide drops out once those quests are
--- handed in, and the index stays small (no shopping lists or reagents).
--- Built after the first item tooltip in a coroutine, BUDGET ms a frame and
--- never in combat (as Core/Unlocks.lua and Core/Closes.lua build theirs):
--- Guides.ReadSteps reads a side shelf's source without preparing it and
--- skips one that names no item, and Guides.Pace gives a large source a frame
--- of its own. `pending` while it builds; a new guide list builds it again.
-Own.ahead.all = { key = false, index = {}, BUDGET = 4, MARKS = { "item = " } }
-function Own.ahead.all.read(g, index, pace)
-	if not Guides.GuideMatches(g, player) then return end
-	local steps = Guides.ReadSteps(g, Own.ahead.all.MARKS, pace)
-	local mine = {} -- item -> "quest,quest" in this guide, joined into the index at the end
-	local order = {}
-	local function add(item, q)
-		if type(item) ~= "number" then return end
-		local have = mine[item]
-		if not have then
-			order[#order + 1] = item
-			mine[item] = tostring(q)
-		elseif not ("," .. have .. ","):find("," .. q .. ",", 1, true) then
-			mine[item] = have .. "," .. q
-		end
-	end
-	for _, step in ipairs(steps or NONE) do
-		if not Engine.StepHiddenFor(step) then
-			local sq -- the step's first quest, looked up once
+	for i, step in ipairs(steps or NONE) do
+		if not Engine.StepHiddenFor(step) and not Own.dungeonHidden(step) then
+			local gated = step.when and Own.ahead.conditions(g, step, add)
 			for _, goal in ipairs(step.goals) do
 				local t = goal.t
-				if (t == "use" or t == "collect" or t == "accept") and type(goal.item) == "number" and Guides.Matches(goal.only, player) then
-					local q = goal.quest
-					if not q then
-						if sq == nil then
-							sq = false
-							for _, o in ipairs(step.goals) do if o.quest then sq = o.quest break end end
-						end
-						q = sq
+				if Guides.Matches(goal.only, player) then
+					if t == "use" or t == "collect" or t == "accept" or t == "buy" or t == "auction" then
+						if not gated or not Own.ahead.has(step, goal.item) then add(goal.item, nil, goal) end
+					elseif not far and t == "craft" and type(goal.reagents) == "table" then
+						for _, r in ipairs(goal.reagents) do add(r.item) end
 					end
-					if q then add(goal.item, q) end
 				end
 			end
 		end
-	end
-	local id = g.id
-	for _, item in ipairs(order) do
-		local e = id .. "=" .. mine[item]
-		index[item] = index[item] and index[item] .. ";" .. e or e
+		if pace and i % 32 == 0 then pace() end
 	end
 end
 
--- Calls fn(guideId, { quest, ... }) for each guide in an index entry.
-function Own.ahead.all.each(entry, fn)
-	if not entry then return end
-	for id, qs in entry:gmatch("([^;=]+)=([^;]+)") do
-		local list = {}
-		for q in qs:gmatch("%d+") do list[#list + 1] = tonumber(q) end
-		fn(id, list)
+-- Resolve the route once, stopping at a loop or an unanswered choice.
+-- The first three resident guides still answer immediately. Deferred
+-- sources and the rest of the route wait for the paced scan. A merchant
+-- needs a definite answer before selling, but never starts the wider scan.
+function Own.ahead.route(a, pace, immediate)
+	while a.pos <= #a.route do
+		local g = a.route[a.pos]
+		if immediate and (a.pos > 3 or not rawget(g, "steps")) then return end
+		local steps, source
+		if immediate then steps = rawget(g, "steps")
+		else steps, source = Guides.ReadSteps(g, Own.ahead.marks, pace) end
+		-- A merchant may have finished the route during a yield in ReadSteps.
+		if a.route[a.pos] ~= g then return end
+		a.pos = a.pos + 1
+		-- Publish the whole guide together. A merchant can arrive at any yield.
+		Own.ahead.read(a, g, steps, source)
+		if pace then pace() end
 	end
 end
 
-function Own.ahead.all.run(index)
-	local a = Own.ahead.all
-	local pace = Guides.Pace(a.BUDGET)
+function Own.ahead.run(a)
+	local pace = Guides.Pace(4)
+	Own.ahead.route(a, pace)
 	for _, h in ipairs(Guides.List()) do
-		local g = Guides.Get(h.id)
-		if g then a.read(g, index, pace) end
+		local g = not a.onRoute[h.id] and Guides.Get(h.id)
+		if g and Guides.GuideMatches(g, player) then
+			local steps, source = Guides.ReadSteps(g, Own.ahead.marks, pace)
+			Own.ahead.read(a, g, steps, source, true, pace)
+		end
 		pace()
 	end
 end
 
-function Own.ahead.all.build()
-	local a = Own.ahead.all
-	local n = #Guides.List()
-	if a.key == n then return a.index end
-	if not player then refreshPlayer() end
-	local index = {}
-	a.key, a.index, a.pending = n, index, true
-	local co = coroutine.create(a.run)
+function Own.ahead.start(a)
+	local co = coroutine.create(Own.ahead.run)
+	a.pending = true
 	local function step()
-		if a.index ~= index then return end -- the guide list changed: a newer build runs
+		if Own.ahead.current ~= a then return end
+		if ns.LiteMode() or ns.Get("qol.questTooltips") == false then
+			Own.ahead.current = nil
+			return
+		end
 		if InCombatLockdown and InCombatLockdown() then ns.After(1, step) return end
-		local ok, err = coroutine.resume(co, index)
+		local ok, err = coroutine.resume(co, a)
 		if not ok then
 			a.pending = false
 			if ns.NoteError then ns.NoteError(err) end
 		elseif coroutine.status(co) == "dead" then
 			a.pending = false
+			ns.Fire("ITEM_GUIDES_READY")
 		else
 			ns.After(0, step)
 		end
 	end
 	ns.After(0, step)
-	return index
 end
 
--- Whether the index of every guide is still being built (Own.ahead.all).
-function Engine.ItemGuidesPending() return Own.ahead.all.pending == true end
+function Own.ahead.build(routeOnly)
+	local a = Own.ahead.current
+	if not a or a.guide ~= guide or a.dungeons ~= Own.dungeonGen then
+		if not player then refreshPlayer() end
+		a = { guide = guide, dungeons = Own.dungeonGen, items = {}, route = {}, pos = 1, onRoute = {}, cache = {} }
+		Own.ahead.current = a
+		local id = guide and guide.id
+		while id and not a.onRoute[id] do
+			a.onRoute[id] = true
+			if id ~= guide.id then
+				local g = Guides.Get(id)
+				if not g or not Guides.GuideMatches(g, player) then break end
+				a.route[#a.route + 1] = g
+			end
+			id = Engine.NextGuide(id)
+		end
+		if not (InCombatLockdown and InCombatLockdown()) then Own.ahead.route(a, nil, true) end
+	end
+	if routeOnly then
+		if a.pos <= #a.route and not (InCombatLockdown and InCombatLockdown()) then Own.ahead.route(a) end
+	elseif a.pending == nil then
+		Own.ahead.start(a)
+	end
+	return a
+end
 
--- The guides whose steps use itemID, for its tooltip (QoL/Keep.lua), in
--- route order: the open tabs that still need the item, the active one first
--- (Own.keptTabs; step: that step's index in the guide, as the Engine
--- counts it), then the guides ahead (step nil: not looked up for a guide
--- that is not loaded). A positive item condition adds its count and quest title.
--- -> { { guide = g, step = s | nil, count = n | nil, title = t | nil }, ... } | nil
-function Engine.ItemGuides(itemID)
-	if type(itemID) ~= "number" then return nil end
-	local out, listed = { more = 0 }, {}
+function Own.ahead.clear() Own.ahead.current = nil end
+ns.On("GUIDES_REGISTERED", Own.ahead.clear)
+ns.On("GUIDE_REPLACED", Own.ahead.clear)
+ns.On("PACKS_CHANGED", Own.ahead.clear)
+ns.On("ROUTE_CHOSEN", Own.ahead.clear)
+ns.On("SETTING_CHANGED", function(path)
+	if path == "behavior.routeChoice" or path == "behavior" or path == "" then Own.ahead.clear() end
+end)
+
+function Engine.ItemGuidesPending()
+	local a = Own.ahead.current
+	return a ~= nil and a.pending == true
+end
+
+-- Reuse unchanged results, but check hand-ins, skips and the guide's saved
+-- finish on every lookup. Each result is read-only. Share unchanged rows
+-- even when the remaining guides change during a scan.
+function Own.ahead.append(out, old, n, g, s, count, title, far)
+	if n > 8 then return out end
+	local e = old and old[n]
+	if not e or e.guide ~= g or e.step ~= s or e.count ~= count or e.title ~= title or e.far ~= far then
+		e = { guide = g, step = s, count = count, title = title, far = far }
+		if out == old then
+			out = {}
+			for i = 1, n - 1 do out[i] = old[i] end
+		end
+	end
+	if out ~= old then out[n] = e end
+	return out
+end
+
+-- Open tabs first, then the route, then quests in other eligible guides.
+-- routeOnly is the merchant's check. A tooltip's line limit never decides
+-- whether to sell an item.
+function Engine.ItemGuides(itemID, routeOnly)
+	if type(itemID) ~= "number" or Compat().IsSecret(itemID) then return nil end
+	local a = Own.ahead.build(routeOnly)
+	local old = a.cache[itemID]
+	local out, n = old, 0
 	for _, e in ipairs(Own.keptTabs()) do
 		local s = e.items[itemID]
-		if s then
+		if s and Guides.GuideMatches(e.guide, player) then
 			local step = e.guide.steps[s]
 			local p = step.when and Own.ahead.has(step, itemID)
-			local row = { guide = e.guide, step = s }
-			if p then
-				local gate = Own.ahead.owner(step)
-				row.count, row.title = p.n, gate and questTitle(gate)
-			end
-			out[#out + 1] = row
-			listed[e.guide.id] = true
+			local gate = p and Own.ahead.owner(step)
+			n = n + 1
+			out = Own.ahead.append(out, old, n, e.guide, s, p and p.n, gate and questTitle(gate))
 		end
 	end
-	for _, entry in ipairs(Own.ahead.build()[itemID] or NONE) do
-		local gate = type(entry) == "table" and entry
-		local id = gate and gate.id or entry
-		if not listed[id] and (not gate or (not tabIndexOf(id) and Own.ahead.needed(gate.quest, gate.when))) then
-			local g = Guides.Get(id)
-			if g then
-				local row = { guide = g }
-				if gate then row.count, row.title = gate.count, questTitle(gate) end
-				out[#out + 1] = row
-				listed[id] = true
-			end
+	local list, last = a.items[itemID] or NONE
+	for i = 1, #list, 2 do
+		local g, need = list[i], list[i + 1]
+		local far = not a.onRoute[g.id]
+		if routeOnly and far then break end
+		local gate = type(need) == "table" and need or nil
+		local q = need
+		if gate then q = gate.quest end
+		if last ~= g and not tabIndexOf(g.id) and Own.ahead.needed(q, gate and gate.when or NONE)
+			and Engine.GetGuideState(g.id) ~= "done" then
+			last = g
+			n = n + 1
+			out = Own.ahead.append(out, old, n, g, nil, gate and gate.count, gate and questTitle(gate), far)
 		end
 	end
-	-- An open tab that no longer needs it is done with it.
-	for id in pairs(Engine.TabIds()) do listed[id] = true end
-	local C = Compat()
-	Own.ahead.all.each(Own.ahead.all.build()[itemID], function(id, qs)
-		if listed[id] then return end
-		for _, q in ipairs(qs) do
-			if not C.IsQuestCompleted(q) then
-				listed[id] = true
-				local g = Guides.Get(id)
-				if g then
-					if #out < 8 then out[#out + 1] = { guide = g, far = true } else out.more = out.more + 1 end
-				end
-				return
-			end
-		end
-	end)
-	out.scanning = Own.ahead.all.pending
-	return out[1] and out or nil
+	if n == 0 then return nil end
+	local more = math.max(0, n - 8)
+	if out == old and (old.more ~= more or old.scanning ~= a.pending or #old ~= n - more) then
+		out = {}
+		for i = 1, n - more do out[i] = old[i] end
+	end
+	if out ~= old then
+		out.more, out.scanning = more, a.pending
+		if not routeOnly then a.cache[itemID] = out end
+	end
+	return out
 end
 
 -- A guide of the other faction (Guides.OtherFaction: loaded from an import

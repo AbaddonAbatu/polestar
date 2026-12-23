@@ -124,10 +124,7 @@ function Gear.TooltipLine(link)
 	return PREFIX, right, cr, cg, cb, true
 end
 
--- -> whether a line was added
-local function pickLine(id, out)
-	local c = Gear.ChoiceOf(id)
-	if not (c and c.pick and c.pick.upgrade) then return false end
+local function pickLine(c, out)
 	local lr, lg, lb = color("textDim", 0.69, 0.72, 0.8)
 	local q = c.quest.name or (L["Quest"] .. " " .. c.quest.id)
 	if c.isPick then
@@ -138,24 +135,32 @@ local function pickLine(id, out)
 		local name = ns.ItemDB.ItemName(c.pick.entry.id) or (L["Item"] .. " " .. c.pick.entry.id)
 		out[#out + 1] = { L["Reward pick"], name, lr, lg, lb, r, g, b }
 	end
-	return true
 end
 
+local EMPTY = {}
 function Gear.TooltipLines(link)
-	local out = {}
+	local out = EMPTY
 	if not Gear.IsEnabled() then return out end
 	local scored = false
 	if ns.Get("gear.tooltip") then
 		local left, right, r, g, b, fromWeights = Gear.TooltipLine(link)
 		if left then
 			local lr, lg, lb = color("textDim", 0.69, 0.72, 0.8)
+			out = {}
 			out[#out + 1] = { left, right, lr, lg, lb, r, g, b }
 			scored = fromWeights
 		end
 	end
 	if ns.Get("gear.pickTooltip") then
 		local id = Gear.ItemID(link)
-		if id and pickLine(id, out) then scored = true end
+		if id then
+			local c = Gear.ChoiceOf(id)
+			if c and c.pick and c.pick.upgrade then
+				if out == EMPTY then out = {} end
+				pickLine(c, out)
+				scored = true
+			end
+		end
 	end
 	local note = scored and Gear.ScoredFor()
 	if note then
