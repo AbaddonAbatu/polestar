@@ -21710,6 +21710,26 @@ function Engine.AimWhileHere(i)
 	return true
 end
 
+-- The While you're here line the arrow leads to (Engine.AimWhileHere), while
+-- it still shows: its view (Own.hereViewOf: quest, ...) and its goal; nil
+-- otherwise. For the group finder's clicked suggestion (GroupFinder/Step.lua).
+function Engine.AimedWhileHere()
+	if not (aim and Own.hereVisible()) then return nil end
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if e.goal == aim then return Own.hereViewOf(e), e.goal end
+	end
+	return nil
+end
+
+-- Line i's goal (Engine.GetWhileHereList's order), or nil: for its row's
+-- group finder button (UI/GuideFrameHere.lua, GF.HereFinder).
+function Engine.WhileHereGoal(i)
+	if not Own.hereVisible() then return nil end
+	local e = Own.hereOn[i or 1]
+	return e and e.goal or nil
+end
+
 -- Where the player stands ({ map, x, y }) when line e is here by its mob or NPC
 -- in sight (e.seen) and the place its data gives (its spot, else its point)
 -- is more than HERE_SEEN yards away; nil otherwise.
