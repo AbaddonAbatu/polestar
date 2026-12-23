@@ -23423,12 +23423,14 @@ function Own.ahead.route(a, pace, immediate)
 end
 
 function Own.ahead.run(a)
-	local pace = Guides.Pace(4)
+	local pace = Guides.Pace(2)
 	Own.ahead.route(a, pace)
 	for _, h in ipairs(Guides.List()) do
 		local g = not a.onRoute[h.id] and Guides.Get(h.id)
+		-- An off-route item needs an explicit quest. Skip entire shelves
+		-- of recipes and reagents before compiling their sources.
 		if g and Guides.GuideMatches(g, player) then
-			local steps, source = Guides.ReadSteps(g, Own.ahead.marks, pace)
+			local steps, source = Guides.ReadSteps(g, Own.ahead.marks, pace, "quest = ")
 			Own.ahead.read(a, g, steps, source, true, pace)
 		end
 		pace()

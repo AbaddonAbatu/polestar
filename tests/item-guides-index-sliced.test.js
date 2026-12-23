@@ -1,5 +1,5 @@
 'use strict';
-// An item's tooltip lists every guide whose quests still use it (Engine.ItemGuides, Own.ahead.all in
+// An item's tooltip lists every guide whose quests still use it (Engine.ItemGuides, Own.ahead in
 // Core/Engine.lua). The index of every guide builds after the first item tooltip a share of a frame at a time,
 // as Unlocks' and Closes' do: never in combat, a side shelf read from its source only when it names an item,
 // a large source compiled first in its frame. The shipped guides, a level 30 Human.
@@ -27,7 +27,8 @@ G.ReadSteps = function(...) if ours() then reads = reads + 1 end; return readSte
 local load = loadstring
 loadstring = function(src, name, ...)
 	if ours() then
-		compiled[#compiled + 1] = { id = name, bytes = #src, frame = frameNo, wanted = src:find("item = ", 1, true) ~= nil }
+		compiled[#compiled + 1] = { id = name, bytes = #src, frame = frameNo, wanted = src:find("item = ", 1, true) ~= nil,
+			noQuest = not src:find("quest = ", 1, true) }
 	end
 	return load(src, name, ...)
 end
@@ -86,7 +87,7 @@ for _, e in ipairs(E.ItemGuides(item) or {}) do if e.guide.id == guide and e.far
 local crowded, last, unwanted = {}, {}, {}
 for _, c in ipairs(compiled) do
 	if c.bytes >= 256 * 1024 and last.frame == c.frame then crowded[#crowded + 1] = c.id end
-	if not c.wanted then unwanted[#unwanted + 1] = c.id end
+	if not c.wanted or c.noQuest then unwanted[#unwanted + 1] = c.id end
 	last = c
 end
 emit({ firstReads = firstReads, scanning = first, fightReads = fightReads, frames = frames,
@@ -100,7 +101,7 @@ emit({ firstReads = firstReads, scanning = first, fightReads = fightReads, frame
 	assert.ok(out.reads > 100, `every guide looked at once: ${out.reads}`);
 	assert.ok(out.worst < 4, `the largest frame grew the Lua heap by ${out.worst.toFixed(1)} MB`);
 	assert.ok(out.kib < 1024, `the first tooltip and the index keep ${out.kib.toFixed(0)} KiB`);
-	assert.deepEqual(list(out.unwanted), [], 'sources that name no item compiled');
+	assert.deepEqual(list(out.unwanted), [], 'compiled a source with no item or an off-route source with no quest');
 	assert.deepEqual(list(out.crowded), [], 'large sources compiled after another in the same frame');
 	assert.equal(out.listed, true, 'a quest item lists its guide');
 	assert.equal(out.after, false, 'and no longer once the quest is handed in');
