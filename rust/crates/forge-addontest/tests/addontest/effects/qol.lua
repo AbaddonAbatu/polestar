@@ -343,6 +343,17 @@ return {
 			probe = function() return QoL.Buttons.bag.Label:GetText() or "" end,
 			cleanup = emptyBags,
 		},
+		["qol.bagsBanner"] = {
+			prepare = function()
+				q.step({ { t = "collect", item = 3 } })
+				fill(2)
+			end,
+			probe = function() return QoL.Space.Banner() ~= nil end,
+			cleanup = function()
+				emptyBags()
+				q.step({})
+			end,
+		},
 		-- Ctrl-Alt-click an item link: marked as junk (the mark taken off again).
 		["qol.itemMarks"] = function()
 			local M = QoL.Marks

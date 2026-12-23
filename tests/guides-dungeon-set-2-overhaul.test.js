@@ -65,6 +65,20 @@ for (const [cls, [alliance, horde, droppers]] of Object.entries(sources)) {
 					const r = rows.find(({ goal: g }) => g.quest === q && g.t === verb);
 					assert.match(visible(r.step), /bank/i);
 					assert.ok(!r.step.goals.some((g) => g.t === 'collect'));
+					if (verb === 'accept') {
+						const shopping = r.step.goals.filter((g) => g.t === 'auction');
+						const pieces = quests[q].objectives.slice(q === exchanges[0] ? 1 : 0);
+						assert.deepEqual(shopping.map((g) => g.item), slot < 3 ? pieces.map((o) => o.id) : []);
+						assert.ok(shopping.every((g) => g.count === 1 && g.optional));
+					} else if (q === exchanges[0]) {
+						const travel = rows.find(({ step, goal }) => goal.t === 'goto' && step.when?.some((w) => w.k === 'onquest' && w.q.includes(q)));
+						assert.equal(travel.s, r.s - 1);
+						const alliance = side === 'Alliance';
+						assert.ok(travel.step.when.some((w) => w.k === 'zone' && w.name === (alliance ? 'Winterspring' : 'Silithus')));
+						assert.deepEqual(at(travel.goal).slice(0, 3), alliance ? [1452, 62.27, 36.56] : [1451, 48.72, 36.73]);
+						assert.notEqual(travel.goal.f, 'e');
+						assert.match(travel.goal.text, alliance ? /Auberdine.*boat to Menethil Harbor/ : /flight from Cenarion Hold/);
+					}
 				}
 				for (const [i, obj] of quests[q].objectives.entries()) {
 					if (q === exchanges[0] && i === 0) continue; // samples

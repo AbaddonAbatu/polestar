@@ -17,6 +17,8 @@ return {
 	["Bring {item:16671} and 20 gold. Check your bank first."] = "",
 	-- {item:16006} Delicate Arcanite Converter · {item:16203} Greater Eternal Essence · {item:13423} Stonescale Oil · {item:22014} Hallowed Brazier
 	["For Mux, pack a {item:16006}, 4 {item:16203}, 10 {item:13423} and 40 gold. Allow 40 gold for the rod and up to 134 gold for the {item:22014}."] = "",
+	-- {item:16671} Bindings of Elements
+	["Buy {item:16671} if you want to skip the run"] = "",
 
 	-- Step 2: Mokvar
 	-- {area:2279} Stratholme · {npc:230317} Mokvar · {object:172957} Valley of Wisdom
@@ -43,10 +45,22 @@ return {
 	["{area:2279} (service gate): kill {npc:10413} for {item:16671}, or buy it at auction"] = "",
 	["Check your bank first. Only fight in a group."] = "",
 
-	-- Step 6: Deliana: A Supernatural Device
+	-- Step 6: Back to Ironforge
+	-- {zone:1455} Ironforge
+	["Back to {zone:1455}"] = "",
+	-- {area:2255} Everlook · {area:442} Auberdine · {area:150} Menethil Harbor · {zone:1455} Ironforge
+	["Fly from {area:2255} to {area:442}. Take the boat to {area:150}, then fly to {zone:1455}"] = "",
+
+	-- Step 7: Deliana: A Supernatural Device
 	["Bring the samples and 20 gold. Put worn or banked pieces in your bags. Bank any spares you want to keep."] = "",
 
-	-- Step 9: Parts for Mux
+	-- Step 9: Back to Orgrimmar
+	-- {zone:1454} Orgrimmar
+	["Back to {zone:1454}"] = "",
+	-- {area:3425} Cenarion Hold · {zone:1454} Orgrimmar
+	["Take the flight from {area:3425} to {zone:1454}"] = "",
+
+	-- Step 11: Parts for Mux
 	["Parts for Mux"] = "",
 	-- {item:9061} Goblin Rocket Fuel
 	["Pack spare {item:9061} for the Distiller."] = "",
@@ -57,57 +71,61 @@ return {
 	-- {item:13423} Stonescale Oil
 	["Get 10 {item:13423} from an alchemist or at auction"] = "",
 
-	-- Step 10: Mux Manascrambler
+	-- Step 12: Mux Manascrambler
 	-- {area:976} Gadgetzan · {item:21946} Ectoplasmic Distiller · {item:22338} Volcanic Ash · {zone:1428} Burning Steppes
 	["Mux works in the north-eastern hut of {area:976}, the engineers' hut. He builds the {item:21946} for 40 gold and the parts on your shopping list, plus 25 {item:22338} from the {zone:1428}."] = "穆克斯在 {area:976} 东北角的工程师小屋里工作。他用40金币加上你购物清单上的零件，再加上来自 {zone:1428} 的25个 {item:22338}，为你制作 {item:21946}。",
 
-	-- Step 11: Volcanic Ash
+	-- Step 13: Volcanic Ash
 	-- {zone:1428} Burning Steppes
 	["Click the ash piles along the lava river in the west and centre of the {zone:1428}: each gives a few. They only drop while you have the quest."] = "点击 {zone:1428} 西部和中部熔岩河沿岸的灰烬堆：每堆可获得几个。只有身上有此任务时才会掉落。",
 
-	-- Step 12: Mux Manascrambler: the Distiller
+	-- Step 14: Mux Manascrambler: the Distiller
 	-- {npc:16014} Mux Manascrambler
 	["{npc:16014}: the Distiller"] = "{npc:16014}：蒸馏器",
 	-- {item:22320} Mux's Quality Goods · {item:9061} Goblin Rocket Fuel · {quest:8924} Hunting for Ectoplasm · {item:21946} Ectoplasmic Distiller
 	["Hand in the parts and pay 40 gold: Mux pays you with {item:22320}, a bag holding 8 {item:9061}, and {quest:8924} hands you the {item:21946}. Each placement of the distiller uses one fuel, so carry spares."] = "交上零件并支付40金币：穆克斯会给你 {item:22320}，一个装有8个 {item:9061} 的袋子，{quest:8924} 还会给你 {item:21946}。每放置一次蒸馏器消耗一份燃料，所以多带些备用。",
 
-	-- Step 13: Scorched Ectoplasm
+	-- Step 15: Scorched Ectoplasm
 	-- {area:2738} Southwind Village
 	-- plural, as words: Tortured Druids = {npc:12178} Tortured Druid
 	["Tortured Druids and Sentinels (level 55-57, not elite) haunt {area:2738}, and silithid can join when they die. Ectoplasm drops only from a ghost that dies inside the Distiller's glow, which lasts a few minutes."] = "被折磨的德鲁伊和被折磨的哨兵（55-57 级，非精英）在 {area:2738} 游荡。它们死后，异种蝎可能加入战斗。只有在灵质提纯器光圈内死去的幽灵才会掉落灵质。光圈持续几分钟。",
 
-	-- Step 14: Frozen Ectoplasm and the Fel Elemental Rod
+	-- Step 16: Frozen Ectoplasm and the Fel Elemental Rod
 	-- {item:21936} Frozen Ectoplasm · {item:21939} Fel Elemental Rod
 	["{item:21936} and the {item:21939}"] = "{item:21936}和{item:21939}",
 	-- {npc:7523} Suffering Highborne · {npc:7524} Anguished Highborne · {area:2251} Lake Kel'Theril · {npc:16015} Vi'el · {area:2256} Darkwhisper Gorge · {quest:8928} A Shifty Merchant
 	["The {npc:7523} and {npc:7524} around {area:2251} are level 54-56, not elite, and ectoplasm drops only from a ghost that dies inside the Distiller's glow. {npc:16015} sells the rod (40 gold) in the cave at the mouth of {area:2256}, with elite demons in the gorge behind. {quest:8928} asks for the rod later, so buying it now saves a trip back."] = "{area:2251} 一带的 {npc:7523} 和 {npc:7524} 都是 54-56 级的非精英怪物。只有在灵质提纯器光圈内死去的幽灵才会掉落灵质。{npc:16015} 在 {area:2256} 入口处的洞穴里出售恶魔元素之杖（40 金币），洞穴后方的峡谷里有精英恶魔。后续任务 {quest:8928} 需要这根杖，现在买下可以省得再跑一趟。",
 
-	-- Step 15: Stable Ectoplasm
+	-- Step 17: Stable Ectoplasm
 	-- {area:2272} Northdale
 	-- plural, as words: Unseen Servants = {npc:8538} Unseen Servant · Eyeless Watchers = {npc:8539} Eyeless Watcher · Death Singers = {npc:8542} Death Singer · Hate Shriekers = {npc:8541} Hate Shrieker
 	["Unseen Servants, Eyeless Watchers, Death Singers and Hate Shriekers (level 55-59, not elite) drop it, many of them around {area:2272} in the north-east. Ectoplasm drops only from a ghost that dies inside the Distiller's glow, which lasts a few minutes, and the Shriekers' fear can carry you out of it."] = "无影仆从、无眼观察者、死亡歌手和憎恨吟唱者（55-59 级，非精英）都会掉落灵质，其中许多在东北部的 {area:2272} 一带。只有在灵质提纯器光圈内死去的幽灵才会掉落灵质。光圈持续几分钟，憎恨吟唱者的恐惧效果可能让你跑出光圈。",
 
-	-- Step 16: Mux Manascrambler: Magma Lord Bokk
+	-- Step 18: Mux Manascrambler: Magma Lord Bokk
 	["Bring the distiller back with the ectoplasm: it is handed in too."] = "把蒸馏器连同灵质一起带回来：它也要交还。",
 
-	-- Step 17: Magma Lord Bokk
+	-- Step 19: Magma Lord Bokk
 	-- {npc:16043} Magma Lord Bokk · {zone:1428} Burning Steppes
 	["{npc:16043} (level 58-60, not elite) stands in a lava pool in the south-west of the {zone:1428}. His earth shock hits for about 600 and knocks you back; pull him away from the lava. Careful: elite dragonkin patrol nearby."] = "{npc:16043}（等级 58-60，非精英）站在 {zone:1428} 西南部的熔岩池中。他的地震术造成约 600 点伤害并将你击退；把他拉离熔岩。注意：附近有精英龙类巡逻。",
 
-	-- Step 18: Mux Manascrambler: the Ghost Revealer
+	-- Step 20: Mux Manascrambler: the Ghost Revealer
 	-- {npc:16014} Mux Manascrambler
 	["{npc:16014}: the Ghost Revealer"] = "{npc:16014}：显灵器",
 	-- {item:21938} Magma Core · {item:21939} Fel Elemental Rod · {item:22115} Extra-Dimensional Ghost Revealer · {npc:16016} Anthion Harmon · {npc:16033} Bodley
 	["Mux takes the {item:21938}, then asks for the {item:21939} you already have, and gives you the {item:22115}. Keep the Revealer to the end: it is the only way to see {npc:16016} and {npc:16033}."] = "穆克斯收下 {item:21938}，然后索要你已有的 {item:21939}，并给你 {item:22115}。一直保留显灵器到最后：这是看见 {npc:16016} 和 {npc:16033} 的唯一方法。",
 
-	-- Step 19: Deliana: Just Compensation
+	-- Step 21: Deliana: Just Compensation
 	-- {item:16673} Cord of Elements · {item:16672} Gauntlets of Elements
 	["Check your bank for {item:16673} and {item:16672}. Bring them in your bags."] = "",
 	-- {npc:16016} Anthion Harmon · {item:12810} Enchanted Leather · {item:14342} Mooncloth
 	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
 	["For {npc:16016}, bring 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides."] = "",
+	-- {item:16673} Cord of Elements
+	["Buy {item:16673} if you want to skip the run"] = "",
+	-- {item:16672} Gauntlets of Elements
+	["Buy {item:16672} if you want to skip the run"] = "",
 
-	-- Step 20: Upper Blackrock Spire: Cord of Elements
+	-- Step 22: Upper Blackrock Spire: Cord of Elements
 	-- {area:1583} Blackrock Spire · {item:16673} Cord of Elements
 	["Upper {area:1583}: {item:16673}"] = "",
 	-- {area:254} Blackrock Mountain
@@ -115,30 +133,30 @@ return {
 	-- {area:1583} Blackrock Spire · {npc:10083} Rage Talon Flamescale · {item:16673} Cord of Elements
 	["Upper {area:1583} (high portal): kill {npc:10083} for {item:16673}, or buy it at auction"] = "",
 
-	-- Step 21: Upper Blackrock Spire: Gauntlets of Elements
+	-- Step 23: Upper Blackrock Spire: Gauntlets of Elements
 	-- {area:1583} Blackrock Spire · {item:16672} Gauntlets of Elements
 	["Upper {area:1583}: {item:16672}"] = "",
 	-- {area:1583} Blackrock Spire · {npc:9816} Pyroguard Emberseer · {item:16672} Gauntlets of Elements
 	["Upper {area:1583} (high portal): kill {npc:9816} for {item:16672}, or buy it at auction"] = "",
 
-	-- Step 22: Deliana: exchange belt and gloves
+	-- Step 24: Deliana: exchange belt and gloves
 	-- {npc:230319} Deliana
 	["{npc:230319}: exchange belt and gloves"] = "",
 	["Put worn or banked pieces in your bags. Bank any spares you want to keep."] = "",
 
-	-- Step 26: Mokvar: exchange belt and gloves
+	-- Step 28: Mokvar: exchange belt and gloves
 	-- {npc:230317} Mokvar
 	["{npc:230317}: exchange belt and gloves"] = "",
 
-	-- Step 27: Anthion Harmon
+	-- Step 29: Anthion Harmon
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme · {item:22115} Extra-Dimensional Ghost Revealer
 	["{npc:16016}'s ghost is on the bridge before {area:2279}'s main gate, and only the {item:22115} shows him."] = "{npc:16016} 的幽灵在 {area:2279} 正门前的桥上，只有使用 {item:22115} 才能看见他。",
 
-	-- Step 28: Dead Man's Plea
+	-- Step 30: Dead Man's Plea
 	-- {quest:8945} Dead Man's Plea · {npc:16016} Anthion Harmon · {npc:16031} Ysida Harmon · {npc:10440} Baron Rivendare · {area:2279} Stratholme
 	["From here the chain is group content. {quest:8945}: save {npc:16016}'s wife {npc:16031} from {npc:10440} in {area:2279} with a group of five."] = "从这里开始，任务链需要组队。{quest:8945}：带五人小队在 {area:2279} 从 {npc:10440} 手中救出 {npc:16016} 的妻子 {npc:16031}。",
 
-	-- Step 29: Stratholme: the Baron in 45 minutes
+	-- Step 31: Stratholme: the Baron in 45 minutes
 	-- {area:2279} Stratholme
 	["{area:2279}: the Baron in 45 minutes"] = "{area:2279}：45分钟内击杀男爵",
 	-- {item:12382} Key to the City · {area:2625} Eastwall Gate · {npc:250660} The Baron · {item:16668} Kilt of Elements
@@ -154,13 +172,13 @@ return {
 	["Talk to {npc:16031} in the Baron's room"] = "",
 	["she gives you her locket"] = "她会把她的项链盒交给你",
 
-	-- Step 30: Enchanted Leather
+	-- Step 32: Enchanted Leather
 	-- {quest:8947} Anthion's Strange Request · {item:12810} Enchanted Leather · {npc:14846} Lhara · {zone:1429} Elwynn Forest · {zone:1412} Mulgore
 	["{quest:8947} takes 20 {item:12810}. Enchanters make it and the auction house has it; {npc:14846} sells it at the Darkmoon Faire, which stands in {zone:1429} or {zone:1412} in turn: go to the one where it is now."] = "{quest:8947}需要20个{item:12810}。附魔师可以制作，拍卖行也有；暗月马戏团的{npc:14846}出售它，马戏团轮流驻扎在{zone:1429}和{zone:1412}：去它现在所在的地方。",
 	-- {item:12810} Enchanted Leather · {npc:14846} Lhara
 	["{item:12810} ({npc:14846}, Darkmoon Faire)"] = "{item:12810}（暗月马戏团的{npc:14846}）",
 
-	-- Step 32: Supplies for Anthion's Strange Request
+	-- Step 34: Supplies for Anthion's Strange Request
 	-- {quest:8947} Anthion's Strange Request
 	["Supplies for {quest:8947}"] = "",
 	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar
@@ -170,18 +188,18 @@ return {
 	-- plural, as words: Cured Rugged Hides = {item:15407} Cured Rugged Hide
 	["Bring 4 Cured Rugged Hides from a leatherworker or the auction house"] = "",
 
-	-- Step 33: Anthion Harmon: Anthion's Strange Request
+	-- Step 35: Anthion Harmon: Anthion's Strange Request
 	-- {item:12810} Enchanted Leather · {item:14342} Mooncloth · {npc:14846} Lhara
 	-- plural, as words: Dark Iron Bars = {item:11371} Dark Iron Bar · Cured Rugged Hides = {item:15407} Cured Rugged Hide
 	["Back at the bridge (Ghost Revealer again). His Strange Request is the cloth and leather on your shopping list: 3 Dark Iron Bars, 20 {item:12810}, 3 {item:14342} and 4 Cured Rugged Hides; {npc:14846} at the Darkmoon Faire sells {item:12810}."] = "回到桥边（再次使用幽灵显形器）。他的“奇怪的请求”就是你购物清单上的布料和皮革：3块黑铁锭、20张{item:12810}、3块{item:14342}和4块熟化毛皮；暗月马戏团的{npc:14846}出售{item:12810}。",
 
-	-- Step 34: Anthion's Old Friend
+	-- Step 36: Anthion's Old Friend
 	-- {npc:16016} Anthion Harmon · {item:21986} Banner of Provocation · {npc:16032} Falrin Treeshaper
 	["{npc:16016} sends his incomplete {item:21986} to {npc:16032} in the Athenaeum of Dire Maul West, a dungeon for a group of five."] = "{npc:16016} 让你把他未完成的 {item:21986} 送到厄运之槌西区辛德拉圣殿的 {npc:16032} 处，这是一个五人小队地下城。",
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune · Large Brilliant Shards = {item:14344} Large Brilliant Shard
 	["Bring 4 Dark Runes and 8 Large Brilliant Shards to save a trip later."] = "",
 
-	-- Step 35: Dire Maul West: Falrin Treeshaper
+	-- Step 37: Dire Maul West: Falrin Treeshaper
 	-- {npc:16032} Falrin Treeshaper
 	["Dire Maul West: {npc:16032}"] = "",
 	-- {item:18249} Crescent Key
@@ -189,26 +207,26 @@ return {
 	-- {npc:16032} Falrin Treeshaper
 	["Dire Maul West: find {npc:16032} in the Athenaeum"] = "",
 
-	-- Step 36: Dire Maul West: Falrin's Vendetta
+	-- Step 38: Dire Maul West: Falrin's Vendetta
 	-- {quest:8949} Falrin's Vendetta
 	["Dire Maul West: {quest:8949}"] = "",
 	-- {quest:8949} Falrin's Vendetta
 	["Dire Maul West: accept {quest:8949} in the Athenaeum"] = "",
 
-	-- Step 37: Dire Maul North: Ogre Warbeads
+	-- Step 39: Dire Maul North: Ogre Warbeads
 	-- {item:21982} Ogre Warbeads
 	["Dire Maul North: {item:21982}"] = "",
 	["Spirestone ogres in Lower Blackrock Spire also drop the beads."] = "",
 	-- {item:21982} Ogre Warbeads
 	["Dire Maul North: kill Gordok ogres for 25 {item:21982}"] = "",
 
-	-- Step 38: Dire Maul West: return to Falrin Treeshaper
+	-- Step 40: Dire Maul West: return to Falrin Treeshaper
 	-- {npc:16032} Falrin Treeshaper
 	["Dire Maul West: return to {npc:16032}"] = "",
 	-- {npc:16032} Falrin Treeshaper
 	["Dire Maul West: give the beads to {npc:16032} in the Athenaeum"] = "",
 
-	-- Step 39: Dire Maul West: The Instigator's Enchantment
+	-- Step 41: Dire Maul West: The Instigator's Enchantment
 	-- {quest:8950} The Instigator's Enchantment
 	["Dire Maul West: {quest:8950}"] = "",
 	-- {quest:8950} The Instigator's Enchantment · {npc:16032} Falrin Treeshaper
@@ -217,7 +235,7 @@ return {
 	-- plural, as words: Eldreth Seethers = {npc:11469} Eldreth Seether
 	["Dire Maul West: kill Eldreth Seethers for a {item:22224}"] = "",
 
-	-- Step 40: Scholomance: Dark Runes
+	-- Step 42: Scholomance: Dark Runes
 	-- {area:2057} Scholomance
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
 	["{area:2057}: Dark Runes"] = "",
@@ -225,13 +243,13 @@ return {
 	-- plural, as words: Dark Runes = {item:20520} Dark Rune
 	["{area:2057} ({area:2298}): kill necromancers and summoners for 4 Dark Runes or buy them at auction"] = "",
 
-	-- Step 41: Large Brilliant Shards
+	-- Step 43: Large Brilliant Shards
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
 	["Large Brilliant Shards"] = "",
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
 	["Get 8 Large Brilliant Shards from an enchanter or at auction"] = "",
 
-	-- Step 42: Dire Maul West: return to the Athenaeum
+	-- Step 44: Dire Maul West: return to the Athenaeum
 	["Dire Maul West: return to the Athenaeum"] = "",
 	-- {npc:16032} Falrin Treeshaper
 	-- plural, as words: Large Brilliant Shards = {item:14344} Large Brilliant Shard
@@ -239,13 +257,13 @@ return {
 	-- {npc:16032} Falrin Treeshaper
 	["Dire Maul West: take the essence, runes and shards to {npc:16032}"] = "",
 
-	-- Step 43: The Challenge
+	-- Step 45: The Challenge
 	-- {npc:16032} Falrin Treeshaper · {item:21986} Banner of Provocation · {area:1584} Blackrock Depths
 	["{npc:16032} finishes the {item:21986}, for the Ring of Law in {area:1584}."] = "{npc:16032} 会做好 {item:21986}，供你在 {area:1584} 的秩序竞技场使用。",
 	-- {quest:9015} The Challenge · {npc:16032} Falrin Treeshaper
 	["Dire Maul West: accept {quest:9015} from {npc:16032}"] = "",
 
-	-- Step 44: Blackrock Depths: the Ring of Law
+	-- Step 46: Blackrock Depths: the Ring of Law
 	-- {area:1584} Blackrock Depths
 	["{area:1584}: the Ring of Law"] = "{area:1584}：法律之环",
 	-- {area:1584} Blackrock Depths · {area:254} Blackrock Mountain · {zone:1427} Searing Gorge · {zone:1428} Burning Steppes · {npc:10096} High Justice Grimstone · {item:21986} Banner of Provocation · {npc:16059} Theldren · {item:22047} Top Piece of Lord Valthalak's Amulet
@@ -257,17 +275,17 @@ return {
 	-- {item:22047} Top Piece of Lord Valthalak's Amulet · {npc:16059} Theldren
 	["Loot the {item:22047} from {npc:16059}"] = "",
 
-	-- Step 45: Anthion Harmon: Anthion's Parting Words
+	-- Step 47: Anthion Harmon: Anthion's Parting Words
 	-- {npc:16016} Anthion Harmon · {area:2279} Stratholme
 	["The Ghost Revealer shows {npc:16016} on the bridge outside {area:2279}."] = "",
 	["Check your bank for boots, legs and shoulders. Bring them in your bags."] = "",
 
-	-- Step 46: Stratholme: Kilt of Elements
+	-- Step 48: Stratholme: Kilt of Elements
 	-- {area:2279} Stratholme · {npc:10440} Baron Rivendare · {item:16668} Kilt of Elements
 	["{area:2279} (service gate): kill {npc:10440} for {item:16668}"] = "",
 	["Check your bank before you travel."] = "",
 
-	-- Step 47: Lower Blackrock Spire: Boots of Elements
+	-- Step 49: Lower Blackrock Spire: Boots of Elements
 	-- {area:1583} Blackrock Spire · {item:16670} Boots of Elements
 	["Lower {area:1583}: {item:16670}"] = "",
 	-- {area:254} Blackrock Mountain
@@ -275,17 +293,17 @@ return {
 	-- {area:1583} Blackrock Spire · {npc:9196} Highlord Omokk · {item:16670} Boots of Elements
 	["Lower {area:1583} (high portal): kill {npc:9196} for {item:16670}"] = "",
 
-	-- Step 48: Upper Blackrock Spire: Pauldrons of Elements
+	-- Step 50: Upper Blackrock Spire: Pauldrons of Elements
 	-- {area:1583} Blackrock Spire · {item:16669} Pauldrons of Elements
 	["Upper {area:1583}: {item:16669}"] = "",
 	-- {area:1583} Blackrock Spire · {item:16669} Pauldrons of Elements
 	["Upper {area:1583} (high portal): kill Gyth for {item:16669}"] = "",
 
-	-- Step 54: Bodley
+	-- Step 56: Bodley
 	-- {npc:16033} Bodley · {area:1583} Blackrock Spire · {area:254} Blackrock Mountain · {quest:8961} Three Kings of Flame · {item:21987} Incendicite of Incendius · {npc:9017} Lord Incendius · {area:1584} Blackrock Depths · {item:21988} Ember of Emberseer · {npc:9816} Pyroguard Emberseer · {item:279415} Ash of Asharell · {npc:270451} Executor Asharell · {zone:1428} Burning Steppes · {item:22014} Hallowed Brazier · {faction:529} Argent Dawn
 	["{npc:16033}'s ghost stands on the ledge before the {area:1583} portal, high inside {area:254}, and only the Ghost Revealer shows him. {quest:8961} needs the {item:21987} ({npc:9017}, {area:1584}), the {item:21988} ({npc:9816}, Upper Blackrock Spire), the {item:279415} ({npc:270451}, {zone:1428}) and a {item:22014} from the {faction:529}."] = "{npc:16033} 的幽灵站在 {area:254} 内高处、{area:1583} 传送门前的平台上，只有使用超维度幽灵显形器才能看见他。{quest:8961} 需要 {item:21987}（{area:1584} 的 {npc:9017}）、{item:21988}（黑石塔上层的 {npc:9816}）、{item:279415}（{zone:1428} 的 {npc:270451}），以及从 {faction:529} 获得的一个 {item:22014}。",
 
-	-- Step 56: Honored with the Argent Dawn
+	-- Step 58: Honored with the Argent Dawn
 	-- {faction:529} Argent Dawn
 	["Honored with the {faction:529}"] = "{faction:529} 声望达到尊敬",
 	-- {item:22014} Hallowed Brazier · {item:12846} Argent Dawn Commission · {area:2279} Stratholme · {area:2057} Scholomance · {area:2268} Light's Hope Chapel
@@ -293,17 +311,17 @@ return {
 	-- {item:12846} Argent Dawn Commission
 	["{item:12846}, while you fight the Scourge"] = "与天灾军团作战时佩戴 {item:12846}",
 
-	-- Step 57: Hallowed Brazier
+	-- Step 59: Hallowed Brazier
 	-- {object:2160} The Argent Dawn · {area:2268} Light's Hope Chapel · {area:3197} Chillwind Camp · {area:813} Bulwark
 	["{object:2160} quartermasters ({area:2268}, {area:3197}, the {area:813}) sell it: 133 gold 33 silver, less with your reputation discount."] = "{object:2160} 军需官（{area:2268}、{area:3197}、{area:813}）出售：133 金 33 银，声望折扣后更便宜。",
 
-	-- Step 58: Blackrock Depths: Lord Incendius
+	-- Step 60: Blackrock Depths: Lord Incendius
 	-- {area:1584} Blackrock Depths · {npc:9017} Lord Incendius · {object:174825} Black Anvil (no name in this language: may be words)
 	["{area:1584} (lower portal): kill {npc:9017} at the {object:174825}"] = "",
 	-- {item:21987} Incendicite of Incendius
 	["Loot the {item:21987}"] = "",
 
-	-- Step 59: Upper Blackrock Spire: Pyroguard Emberseer
+	-- Step 61: Upper Blackrock Spire: Pyroguard Emberseer
 	-- {area:1583} Blackrock Spire · {npc:9816} Pyroguard Emberseer
 	["Upper {area:1583}: {npc:9816}"] = "",
 	-- {area:1583} Blackrock Spire · {npc:9816} Pyroguard Emberseer
@@ -311,7 +329,7 @@ return {
 	-- {item:21988} Ember of Emberseer
 	["Loot the {item:21988}"] = "",
 
-	-- Step 60: Executor Asharell
+	-- Step 62: Executor Asharell
 	-- {npc:270451} Executor Asharell · {zone:1428} Burning Steppes · {item:279415} Ash of Asharell
 	["{npc:270451} (level 62 elite) stands in the south-east of the {zone:1428}: bring a group of five. He drops the {item:279415}, the quest's third piece."] = "{npc:270451}（62级精英）站在 {zone:1428} 东南部：带一支五人小队。他会掉落 {item:279415}，即该任务的第三件物品。",
 	-- {zone:1428} Burning Steppes · {npc:270451} Executor Asharell
@@ -319,23 +337,23 @@ return {
 	-- {item:279415} Ash of Asharell
 	["Loot the {item:279415}"] = "",
 
-	-- Step 61: Bodley: Components of Importance
+	-- Step 63: Bodley: Components of Importance
 	-- {npc:16033} Bodley
 	["{npc:16033}'s next task depends on your class: the piece the summoning brazier needs."] = "{npc:16033} 的下一个任务取决于你的职业：召唤火盆所需的那件物品。",
 	-- {item:22014} Hallowed Brazier · {npc:16033} Bodley
 	["Bring the {item:22014} to {npc:16033}"] = "",
 
-	-- Step 63: Components of Importance: Soul Ashes of the Banished
+	-- Step 65: Components of Importance: Soul Ashes of the Banished
 	-- {area:896} Purgation Isle · {zone:1424} Hillsbrad Foothills · {item:22229} Soul Ashes of the Banished
 	["At {area:896}, the island off the south coast of the {zone:1424}, the Condemned and Cursed undead (level 57-60 elites), thickest by the tower on the hill drop the {item:22229} (usually 5 to 15 kills; they stun, so a healer or dispeller helps). They are elites: bring a friend or two unless your gear is good. It drops only while you have the quest; everyone in the group with it can loot one."] = "在{zone:1424}南部海岸外的岛屿{area:896}，被诅咒和受诅的亡灵（57-60级精英）在山上塔楼附近最密集，会掉落{item:22229}（通常5到15只；它们会击晕，有治疗或驱散会更轻松）。它们是精英：除非装备够好，带一两个朋友。只有接了任务才会掉落；小队中有该任务的每个人都能拾取一个。",
 	-- {area:896} Purgation Isle · {item:22229} Soul Ashes of the Banished
 	["{area:896}: kill Condemned and Cursed undead for {item:22229}"] = "",
 
-	-- Step 65: The Left Piece of Lord Valthalak's Amulet
+	-- Step 67: The Left Piece of Lord Valthalak's Amulet
 	-- {npc:16033} Bodley · {item:22049} Brazier of Beckoning
 	["{npc:16033} gives you a {item:22049}. Bring it back with the amulet piece."] = "",
 
-	-- Step 66: Scholomance: Kormok
+	-- Step 68: Scholomance: Kormok
 	-- {npc:16033} Bodley · {item:22052} Brazier of Beckoning · {npc:16118} Kormok · {npc:10508} Ras Frostwhisper · {area:2057} Scholomance · {spell:27688} Bone Shield
 	-- was: ["A dungeon run for a group of five. {npc:16033}'s {item:22052} calls {npc:16118} to {npc:10508}'s room in {area:2057}: clear the room first. Use the brazier there, kill {npc:16118} and loot the piece. He is an elite ogre spirit who keeps raising skeletons: dispel or purge his {spell:27688} and burn him down. After a wipe he stays up: come back without summoning again. Keep the brazier: {npc:16033} wants it back with the piece."] = "需要五人小队进入地下城。{npc:16033}的{item:22052}可将{npc:16118}召唤到{area:2057}中{npc:10508}的房间：先清理房间。使用那里的火盆，击杀{npc:16118}并拾取碎片。他是精英食人魔灵魂，会不断召唤骷髅：驱散或净化他的{spell:27688}，集中火力击杀他。团灭后他会留在原地：回来时无需再次召唤。保留火盆：{npc:16033}要你连同碎片一起交回。"
 	["A dungeon run for a group of five. {npc:16033}'s {item:22052} calls {npc:16118} to {npc:10508}'s room in {area:2057}: clear the room first. He is an elite ogre spirit who keeps raising skeletons: dispel or purge his {spell:27688} and burn him down. After a wipe he stays up: come back without summoning again. Keep the brazier: {npc:16033} wants it back with the piece."] = "",
@@ -346,23 +364,23 @@ return {
 	-- {item:21984} Left Piece of Lord Valthalak's Amulet
 	["Loot the {item:21984}"] = "",
 
-	-- Step 68: I See Alcaz Island In Your Future...
+	-- Step 70: I See Alcaz Island In Your Future...
 	-- {npc:16033} Bodley · {item:21984} Left Piece of Lord Valthalak's Amulet
 	["{npc:16033} gives back the {item:21984} when you accept this quest. Keep it for the right piece."] = "",
 
-	-- Step 69: Bloodkelp
+	-- Step 71: Bloodkelp
 	-- {area:2079} Alcaz Island · {zone:1445} Dustwallow Marsh · {npc:16072} Tidelord Rrurgaz
 	["The Strashaz naga of {area:2079}, off the north-east coast of {zone:1445}, carry it (level 59-61 elites, and {npc:16072} at 62): bring a friend or two. The Baskets of Bloodkelp on the island give 1 to 3 each without a fight. Swim over from the coast north of Theramore; elite hydras roam the water."] = "{zone:1445} 东北海岸外 {area:2079} 的斯拉莎兹纳迦身上带有它（59-61级精英，{npc:16072} 为62级）：带一两个朋友。岛上的血藻篮无需战斗，每个给1到3个。从塞拉摩以北的海岸游过去；水中有游荡的精英九头蛇。",
 	-- {area:2079} Alcaz Island · {item:22094} Bloodkelp
 	["{area:2079}: gather 20 {item:22094} from baskets or Strashaz naga"] = "",
 
-	-- Step 72: More Components of Importance: Druidical Remains
+	-- Step 74: More Components of Importance: Druidical Remains
 	-- {area:2744} Hive'Regal · {zone:1451} Silithus · {item:22226} Druidical Remains
 	["At {area:2744}, the silithid hive in south-eastern {zone:1451}, the {area:2744} silithid (level 59-61 elites) drop the {item:22226} (players report anything from 5 to 50 kills). They are elites: bring a friend or two unless your gear is good. It drops only while you have the quest; everyone in the group with it can loot one."] = "在{zone:1451}东南部的异种虫巢穴{area:2744}，{area:2744}的异种虫（59-61级精英）会掉落{item:22226}（玩家反馈从5只到50只不等）。它们是精英：除非装备够好，带一两个朋友。只有接了任务才会掉落；小队中有该任务的每个人都能拾取一个。",
 	-- {area:2744} Hive'Regal · {item:22226} Druidical Remains
 	["{area:2744}: kill silithid for the {item:22226}"] = "",
 
-	-- Step 75: Lower Blackrock Spire: Mor Grayhoof
+	-- Step 77: Lower Blackrock Spire: Mor Grayhoof
 	-- {area:1583} Blackrock Spire · {npc:16080} Mor Grayhoof
 	["Lower {area:1583}: {npc:16080}"] = "",
 	-- {npc:16033} Bodley · {item:22049} Brazier of Beckoning · {npc:16080} Mor Grayhoof · {npc:9237} War Master Voone · {area:254} Blackrock Mountain
@@ -375,12 +393,12 @@ return {
 	-- {item:22048} Lord Valthalak's Amulet
 	["Loot the right piece, use the left to join them into {item:22048}"] = "",
 
-	-- Step 77: Final Preparations
+	-- Step 79: Final Preparations
 	-- {item:13512} Flask of Supreme Power
 	-- plural, as words: Scarshield Grunts = {npc:9043} Scarshield Grunt
 	["Bring a {item:13512}. Scarshield Grunts only drop the bracers while you have this quest."] = "",
 
-	-- Step 78: Blackrock Mountain: Scarshield Grunts
+	-- Step 80: Blackrock Mountain: Scarshield Grunts
 	-- {area:254} Blackrock Mountain
 	-- plural, as words: Scarshield Grunts = {npc:9043} Scarshield Grunt
 	["{area:254}: Scarshield Grunts"] = "",
@@ -388,17 +406,17 @@ return {
 	-- plural, as words: Scarshield Grunts = {npc:9043} Scarshield Grunt · Blackrock Bracers = {item:22138} Blackrock Bracer
 	["Kill Scarshield Grunts outside the {area:1583} portal for 40 Blackrock Bracers"] = "",
 
-	-- Step 79: Flask of Supreme Power
+	-- Step 81: Flask of Supreme Power
 	-- {item:13512} Flask of Supreme Power
 	["Get a {item:13512} from an alchemist or at auction"] = "",
 
-	-- Step 80: Bodley: Final Preparations hand-in
+	-- Step 82: Bodley: Final Preparations hand-in
 	-- {npc:16033} Bodley · {quest:8994} Final Preparations
 	["{npc:16033}: {quest:8994} hand-in"] = "",
 	-- {item:13512} Flask of Supreme Power · {npc:16033} Bodley
 	["Bring the {item:13512} to {npc:16033}"] = "",
 
-	-- Step 82: Upper Blackrock Spire: Lord Valthalak
+	-- Step 84: Upper Blackrock Spire: Lord Valthalak
 	-- {area:1583} Blackrock Spire · {npc:16042} Lord Valthalak
 	["Upper {area:1583}: {npc:16042}"] = "{area:1583}上层：{npc:16042}",
 	["Kill Valthalak's shades quickly. In his last phase he hits the whole room hard."] = "",
@@ -417,32 +435,32 @@ return {
 	-- {quest:8996} Return to Bodley · {npc:16073} Spirit of Lord Valthalak
 	["Accept {quest:8996} from the {npc:16073}"] = "",
 
-	-- Step 83: Bodley: Back to the Beginning
+	-- Step 85: Bodley: Back to the Beginning
 	-- {npc:16033} Bodley · {item:22056} Brazier of Beckoning
 	-- was: ["Hand {npc:16033} the {item:22056}."] = "把 {item:22056} 交给 {npc:16033}。"
 	["Give {npc:16033} the {item:22056}."] = "",
 
-	-- Step 84: Deliana: Saving the Best for Last
+	-- Step 86: Deliana: Saving the Best for Last
 	-- {item:16667} Coif of Elements · {item:16666} Vest of Elements
 	["Check your bank for {item:16667} and {item:16666}. Bring them in your bags."] = "",
 
-	-- Step 85: Scholomance: Coif of Elements
+	-- Step 87: Scholomance: Coif of Elements
 	-- {item:13704} Skeleton Key
 	["One {item:13704} opens the gate for your group."] = "",
 	-- {area:2057} Scholomance · {area:2298} Caer Darrow · {npc:1853} Darkmaster Gandling · {item:16667} Coif of Elements
 	["{area:2057} ({area:2298}): kill {npc:1853} for {item:16667}"] = "",
 
-	-- Step 86: Upper Blackrock Spire: Vest of Elements
+	-- Step 88: Upper Blackrock Spire: Vest of Elements
 	-- {area:1583} Blackrock Spire · {item:16666} Vest of Elements
 	["Upper {area:1583}: {item:16666}"] = "",
 	-- {area:1583} Blackrock Spire · {npc:10363} General Drakkisath · {item:16666} Vest of Elements
 	["Upper {area:1583} (high portal): kill {npc:10363} for {item:16666}"] = "",
 
-	-- Step 87: Deliana: exchange helm and chest
+	-- Step 89: Deliana: exchange helm and chest
 	-- {npc:230319} Deliana
 	["{npc:230319}: exchange helm and chest"] = "",
 
-	-- Step 91: Mokvar: exchange helm and chest
+	-- Step 93: Mokvar: exchange helm and chest
 	-- {npc:230317} Mokvar
 	["{npc:230317}: exchange helm and chest"] = "",
 

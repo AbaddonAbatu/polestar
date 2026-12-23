@@ -49,6 +49,7 @@ step Deliana
   note For Mux, pack a Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil and 40 gold. Allow 40 gold for the rod and up to 134 gold for the Hallowed Brazier.
   level 58
   accept 84150
+  auction 16722 x1 optional "Buy Lightforge Bracers if you want to skip the run"
 
 step Mokvar
   only Horde
@@ -58,6 +59,7 @@ step Mokvar
   note For Mux, pack a Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil and 40 gold. Allow 40 gold for the rod and up to 134 gold for the Hallowed Brazier.
   level 58
   accept 97411
+  auction 16722 x1 optional "Buy Lightforge Bracers if you want to skip the run"
 
 step Winterspring Blood Samples
   only Alliance
@@ -84,6 +86,14 @@ step Scholomance: Lightforge Bracers
   collect 16722 quest 84150.2 map 1422 @69.7,73.2 live group 5 "Scholomance (Caer Darrow): kill Lord Alexei Barov for Lightforge Bracers, or buy it at auction"
   note Check your bank first. Only fight in a group.
 
+step Back to Ironforge
+  only Alliance
+  when onquest 84150
+  when zone "Winterspring"
+  zone Winterspring
+  level 58
+  goto 62.27,36.56 live "Fly from Everlook to Auberdine. Take the boat to Menethil Harbor, then fly to Ironforge"
+
 step Deliana: A Supernatural Device
   only Alliance
   zone Ironforge
@@ -102,6 +112,14 @@ step Scholomance: Lightforge Bracers
   level 58
   collect 16722 quest 97411.2 map 1422 @69.7,73.2 live group 5 "Scholomance (Caer Darrow): kill Lord Alexei Barov for Lightforge Bracers, or buy it at auction"
   note Check your bank first. Only fight in a group.
+
+step Back to Orgrimmar
+  only Horde
+  when onquest 97411
+  when zone "Silithus"
+  zone Silithus
+  level 58
+  goto 48.72,36.73 live "Take the flight from Cenarion Hold to Orgrimmar"
 
 step Mokvar: A Supernatural Device
   only Horde
@@ -194,6 +212,8 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84166
+  auction 16723 x1 optional "Buy Lightforge Belt if you want to skip the run"
+  auction 16724 x1 optional "Buy Lightforge Gauntlets if you want to skip the run"
 
 step Stratholme: Lightforge Belt
   only Alliance
@@ -232,6 +252,8 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 97412
+  auction 16723 x1 optional "Buy Lightforge Belt if you want to skip the run"
+  auction 16724 x1 optional "Buy Lightforge Gauntlets if you want to skip the run"
 
 step Stratholme: Lightforge Belt
   only Horde
@@ -290,6 +312,7 @@ step Stratholme: the Baron in 45 minutes
 step Enchanted Leather
   when group 8945
   only Alliance
+  zone Elwynn Forest
   when !turnedin 8947
   when !has 12810 x20
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
@@ -299,6 +322,7 @@ step Enchanted Leather
 step Enchanted Leather
   when group 8945
   only Horde
+  zone Mulgore
   when !turnedin 8947
   when !has 12810 x20
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.

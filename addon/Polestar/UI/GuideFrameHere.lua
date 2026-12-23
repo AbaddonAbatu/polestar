@@ -49,6 +49,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			t:SetVertexColor(Theme.AccentGround(GF.HERE_TINT))
 		end
 		local here = GF.here
+		here.psLaid = nil -- Repainting can change the row font.
 		local edge = here.psHairline
 		if raised and not clear and not edge and here.psKey then
 			edge = CreateFrame("Frame", nil, here.Body)
@@ -117,7 +118,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			if r.psView or r.psOff then r:SetShown(not folded) end
 			if r:IsShown() then
 				local closeW = r.Close:GetWidth()
-				local right = PAD - 4 + closeW + 4 + floor(r.Dist:GetStringWidth() + 1) + 8
+				local distW = floor(r.Dist:GetStringWidth() + 1)
+				r.psLaidW, r.psCloseW = distW, closeW
+				local right = PAD - 4 + closeW + 4 + distW + 8
 				r.Icon:ClearAllPoints()
 				tint(r.Icon, "textDim")
 				r.Icon:SetPoint("CENTER", r, "TOPLEFT", PAD + ICON / 2, -16)
@@ -145,8 +148,12 @@ ns.UI.GuideFrame.Part(function(GF)
 				r:SetPoint("TOPLEFT", hb, "TOPLEFT", 0, -y)
 				r:SetSize(width, h)
 				y = y + h
+			else
+				r.psLaidW = nil
 			end
 		end
+		-- What this layout went by besides the rows' texts (GF.FillHere clears it when they are written).
+		here.psLaid, here.psLaidFolded, here.psLaidMini = width, folded, GF.Minimal()
 		local h = max(GF.HERE_H, y + 3 + 3)
 		hb:SetSize(width, h)
 		here:SetHeight(h)
@@ -183,6 +190,8 @@ ns.UI.GuideFrame.Part(function(GF)
 	GF.offs = {}
 
 	function GF.FillHere(E)
+		-- The rows are written anew: the layout before no longer holds for them (GF.HereMoved).
+		GF.here.psLaid = nil
 		-- Turned off (guideWindow.whileHere), the window lists none of it; the
 		-- arrow, the map and the toast still have the Engine's list, and a
 		-- timed quest's off-route line below stays.
@@ -321,6 +330,15 @@ ns.UI.GuideFrame.Part(function(GF)
 		r.Dist:SetText(ns.FormatDistance(yards, GF.HERE_DIST))
 		-- A wider distance can wrap the text onto another line: lay the window out.
 		if here:IsShown() then
+			-- Same space for the text and no skin or layout waiting for the move.
+			-- Compact and super compact share the fold, but only the latter has pills.
+			local plain = compact()
+			if here.psLaid == F:GetWidth() and here.psPlain == plain and here.psLaidMini == GF.Minimal()
+				and here.psLaidFolded == (plain and here.psFolded or false) and r:IsShown()
+				and r.psCloseW == r.Close:GetWidth() and r.psLaidW == floor(r.Dist:GetStringWidth() + 1)
+				and GF.layoutChoice == nil and not Theme.SkinHooks("guideHere") and not (plain and Theme.SkinHooks("guidePill")) then
+				return
+			end
 			local was = here:GetHeight()
 			if GF.LayoutHere(F:GetWidth()) ~= was then GF.Layout() end
 		end

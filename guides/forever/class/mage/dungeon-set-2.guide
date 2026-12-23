@@ -48,6 +48,7 @@ step Deliana
   note For Mux, pack a Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil and 40 gold. Allow 40 gold for the rod and up to 134 gold for the Hallowed Brazier.
   level 58
   accept 84149
+  auction 16683 x1 optional "Buy Magister's Bindings if you want to skip the run"
 
 step Mokvar
   only Horde
@@ -57,6 +58,7 @@ step Mokvar
   note For Mux, pack a Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil and 40 gold. Allow 40 gold for the rod and up to 134 gold for the Hallowed Brazier.
   level 58
   accept 84157
+  auction 16683 x1 optional "Buy Magister's Bindings if you want to skip the run"
 
 step Winterspring Blood Samples
   only Alliance
@@ -83,6 +85,14 @@ step Upper Blackrock Spire: Magister's Bindings
   collect 16683 quest 84149.2 map 1428 @32.9,25.3 live group 10 "Upper Blackrock Spire (high portal): kill Rage Talon Fire Tongue for Magister's Bindings, or buy it at auction"
   note Check your bank first. Only fight in a group.
 
+step Back to Ironforge
+  only Alliance
+  when onquest 84149
+  when zone "Winterspring"
+  zone Winterspring
+  level 58
+  goto 62.27,36.56 live "Fly from Everlook to Auberdine. Take the boat to Menethil Harbor, then fly to Ironforge"
+
 step Deliana: A Supernatural Device
   only Alliance
   zone Ironforge
@@ -101,6 +111,14 @@ step Upper Blackrock Spire: Magister's Bindings
   level 58
   collect 16683 quest 84157.2 map 1428 @32.9,25.3 live group 10 "Upper Blackrock Spire (high portal): kill Rage Talon Fire Tongue for Magister's Bindings, or buy it at auction"
   note Check your bank first. Only fight in a group.
+
+step Back to Orgrimmar
+  only Horde
+  when onquest 84157
+  when zone "Silithus"
+  zone Silithus
+  level 58
+  goto 48.72,36.73 live "Take the flight from Cenarion Hold to Orgrimmar"
 
 step Mokvar: A Supernatural Device
   only Horde
@@ -193,6 +211,8 @@ step Deliana: Just Compensation
   level 59
   turnin 8977 npc 230319
   accept 84165
+  auction 16685 x1 optional "Buy Magister's Belt if you want to skip the run"
+  auction 16684 x1 optional "Buy Magister's Gloves if you want to skip the run"
 
 step Stratholme: Magister's Belt
   only Alliance
@@ -231,6 +251,8 @@ step Mokvar: Just Compensation
   level 59
   turnin 8978 npc 230317
   accept 84173
+  auction 16685 x1 optional "Buy Magister's Belt if you want to skip the run"
+  auction 16684 x1 optional "Buy Magister's Gloves if you want to skip the run"
 
 step Stratholme: Magister's Belt
   only Horde
@@ -289,6 +311,7 @@ step Stratholme: the Baron in 45 minutes
 step Enchanted Leather
   when group 8945
   only Alliance
+  zone Elwynn Forest
   when !turnedin 8947
   when !has 12810 x20
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
@@ -298,6 +321,7 @@ step Enchanted Leather
 step Enchanted Leather
   when group 8945
   only Horde
+  zone Mulgore
   when !turnedin 8947
   when !has 12810 x20
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
