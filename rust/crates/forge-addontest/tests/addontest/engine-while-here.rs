@@ -415,12 +415,26 @@ w.moveTo(1413, 55.08, 41.61); stub.advance(0.6); stub.advance(0.6)
 local v, x = E.GetWhileHere(), E.GetWaypoint()
 local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 local wc, wx, wy = Polestar.Compat.MapToWorld(x.map, x.x, x.y, x.f)
+local function nearest(step, index, primary)
+	local goal = E.AlongGoal(step, index)
+	local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+	local best
+	for _, s in ipairs(goal.spots) do
+		local sc, sx, sy = Polestar.Compat.MapToWorld(goal.map, s.x, s.y, s.f or goal.f)
+		if sc == c and not (primary and s.alt) then
+			local d = ((sx - px) ^ 2 + (sy - py) ^ 2) ^ 0.5
+			if not best or d < best then best = d end
+		end
+	end
+	return best
+end
 local function report()
 	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^While here: ") then return l end end
 	return false
 end
 emit({{ live = E.GetLiveStep(), arrow = x.stepIndex, arrowYards = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5) or false,
 	step = v and v.step or false, index = v and v.index or false, text = v and v.hereText or false, yards = v and v.yards or false,
+	nearest = math.floor(nearest(39, 3) / 5 + 0.5) * 5, primary = math.floor(nearest(39, 3, true) / 5 + 0.5) * 5,
 	zhevra = cands():find("31:1:work", 1, true) ~= nil, report = report() }})
 -- At the oasis' north edge both show at once: the spores 30 yd off first, then the hooves (their step, 31, six
 -- steps on since the camp's group quests got steps of their own, is no longer among the route's next steps).
@@ -443,21 +457,23 @@ local gone = rowOf(39) == nil
 w.moveTo(1413, 55.0, 38.7); stub.advance(0.6); stub.advance(121)
 w.moveTo(1413, 55.0, 40.5); stub.advance(0.6); stub.advance(0.6)
 emit({{ gone = gone, back = rowOf(39) ~= nil, chimed = chimes() > before }})
--- The alternative runner camp is now at 54.9,38.3. The old test point
--- is 61 yd away: just outside the radius even though the row would round
--- down to 60. Move to 33 yd south of the centre for the in-range check.
-Polestar.Set("behavior.whileHereRadius", 60); stub.advance(0.6); stub.advance(0.6)
+-- The runner line already showing holds just past the new 60 yd radius.
+-- The runner at 54.65,37.91 is 37 yd from its centre, inside the radius.
+Polestar.Set("behavior.whileHereRadius", 60); flush()
 w.moveTo(1413, 54.30, 38.38); stub.advance(0.6); stub.advance(0.6)
-assert(not E.GetWhileHere(), here())
-local bounds = w.maps[1413]
-w.moveTo(1413, 54.9, 38.3 + 33 * 100 / (bounds.top - bounds.bottom)); stub.advance(0.6); stub.advance(0.6)
-emit(here())
+local edge = here()
+w.moveTo(1413, 54.65, 37.91); stub.advance(0.6); stub.advance(0.6)
+emit({{ edge = edge, inside = here() }})
 -- A Zhevra Runner camp on the road south of the Crossroads, the spores 600 yd off.
 w.moveTo(1413, 56.3, 32.6); stub.advance(0.6); stub.advance(0.6)
 emit(here())
 w.moveTo(1413, 55.08, 41.61); stub.advance(0.6); stub.advance(0.6)
 w.progress(848, 1, 1); flush(); stub.advance(0.6)
 emit({{ here(), report() }})
+-- Once the runner line has cleared, the same point 61 yd away cannot
+-- start a new line at a 60 yd radius, even though its label rounds to 60.
+w.moveTo(1413, 54.30, 38.38); stub.advance(0.6); stub.advance(0.6)
+assert(not E.GetWhileHere(), here())
 -- Fitz at the Razormane camp, 180 yd: "Collect Zhevra Hooves · 180 yd" with no runner near, and the arrow then said
 -- 393 yd: the row measured to a zone-wide area's edge. Now the row, the reach and the arrow use the spot's centre.
 Polestar.Set("behavior.whileHereRadius", 180); flush()
@@ -465,21 +481,8 @@ local function zhevra()
 	for i, v in ipairs(E.GetWhileHereList()) do if v.step == 31 then return i, v end end
 	return nil
 end
-local function nearest()
-	local goal = E.AlongGoal(31, 1)
-	local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
-	local best
-	for _, s in ipairs(goal.spots) do
-		local sc, sx, sy = Polestar.Compat.MapToWorld(goal.map, s.x, s.y, goal.f)
-		if sc == c then
-			local d = ((sx - px) ^ 2 + (sy - py) ^ 2) ^ 0.5
-			if not best or d < best then best = d end
-		end
-	end
-	return best
-end
 w.moveTo(1413, 55.0, 26.5); stub.advance(0.6); stub.advance(0.6)
-emit({{ nearest = math.floor(nearest()), shown = zhevra() ~= nil }})
+emit({{ nearest = math.floor(nearest(31, 1)), shown = zhevra() ~= nil }})
 -- 95 yd south of the runner camp on the Ratchet road: the row and, once clicked, the arrow agree.
 w.moveTo(1413, 56.3, 34.0); stub.advance(0.6); stub.advance(0.6)
 local i, v = zhevra()
@@ -489,7 +492,7 @@ local x = E.GetWaypoint()
 local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 local wc, wx, wy = Polestar.Compat.MapToWorld(x.map, x.x, x.y, x.f)
 local _, after = zhevra()
-emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yards or false, arrow = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5 + 0.5) or false, step = x.stepIndex }})
+emit({{ nearest = math.floor(nearest(31, 1)), row = row, after = after and after.yards or false, arrow = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5 + 0.5) or false, step = x.stepIndex }})
 "#,
 		loads.join("\n")
 	);
@@ -499,8 +502,10 @@ emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yard
 	assert!(out[0]["arrowYards"].as_f64().unwrap() > 500.0, "the camp is far off: {}", out[0]);
 	assert_eq!(out[0]["step"], 39, "the spores' step, The Barrens: kill these as you meet them: {}", out[0]);
 	assert_eq!(out[0]["text"], "Collect Fungal Spores from Laden Mushroom, 1 more", "{}", out[0]);
-	// The alternative mushroom camp at 55.6,41.6 is 53 yd away, closer than the northern spot at 55.31,40.4.
-	assert_eq!(out[0]["yards"], 55, "to the centre of the nearest mushroom spot at the oasis: {}", out[0]);
+	// The nearest primary spot is still 85 yd away. The alternative at 55.6,41.6 is closer.
+	assert_eq!(out[0]["primary"], 85, "the nearest primary spot: {}", out[0]);
+	assert_eq!(out[0]["nearest"], 55, "the nearest mushroom spot including alternatives: {}", out[0]);
+	assert_eq!(out[0]["yards"], out[0]["nearest"], "the row measures to the nearest centre: {}", out[0]);
 	assert_eq!(out[0]["zhevra"], true, "the zhevra are a candidate too; the spores, found in fewer places, come first: {}", out[0]);
 	let shown = out[0]["report"].as_str().unwrap();
 	assert!(shown.starts_with("While here: Collect Fungal Spores from Laden Mushroom, 1 more · quest 848 · step ") && shown.contains("(guide 39) · 55 yd"), "{shown}");
@@ -508,7 +513,8 @@ emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yard
 	let both = out[1].as_str().unwrap();
 	assert!(both.starts_with("39:3:") && both.split(' ').nth(1).is_some_and(|z| z.starts_with("31:1:")), "spores (nearer) then hooves at the oasis edge: {both}");
 	assert_eq!(out[2], json!({ "gone": true, "back": true, "chimed": true }), "dismissed, 120 yd off, back at the same pool after two minutes: {}", out[2]);
-	assert_eq!(out[3], json!("31:1 Collect Zhevra Hooves, 4 more 35"), "Fitz among the runners north of the oasis, their camp's centre 33 yd off");
+	assert_eq!(out[3]["edge"], "31:1 Collect Zhevra Hooves, 4 more 60", "the runner line at the edge of the radius");
+	assert_eq!(out[3]["inside"], json!("31:1 Collect Zhevra Hooves, 4 more 35"), "among the runners north of the oasis");
 	assert_eq!(out[4], json!("31:1 Collect Zhevra Hooves, 4 more 0"), "at a runner camp the zhevra show");
 	assert_eq!(out[5][0], json!("none"), "ready to hand in: no line");
 	let none = out[5][1].as_str().unwrap();
@@ -2994,7 +3000,7 @@ emit(p.spots[1].z)
 	assert_eq!(out, vec![json!("-4:9704701:work:1"), json!([1434, "e", 47.3, 6.5, 15.2]), json!(26.8)]);
 }
 
-// #4283: inside a capital city (Own.CITY_WATERS: Stormwind, Ironforge, Orgrimmar, Thunder Bluff, Darnassus,
+// #4283: inside a capital city (Own.CAPITALS: Stormwind, Ironforge, Orgrimmar, Thunder Bluff, Darnassus,
 // Undercity), "While you're here" covers the entire capital map rather than stopping at HERE_TOWN / HERE_FAR,
 // while leaving outdoor zones outside the gates untouched and clearing once the player leaves the capital.
 #[test]
