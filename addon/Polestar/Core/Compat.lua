@@ -528,7 +528,7 @@ end
 function Compat.IsQuestCompleted(questID)
 	if type(questID) ~= "number" then return false end
 	if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
-		return C_QuestLog.IsQuestFlaggedCompleted(questID) and true or false
+		return readable(C_QuestLog.IsQuestFlaggedCompleted(questID)) and true or false
 	end
 	return false
 end
@@ -536,7 +536,7 @@ end
 function Compat.IsOnQuest(questID)
 	if type(questID) ~= "number" then return false end
 	if C_QuestLog and C_QuestLog.IsOnQuest then
-		return C_QuestLog.IsOnQuest(questID) and true or false
+		return readable(C_QuestLog.IsOnQuest(questID)) and true or false
 	end
 	return false
 end
@@ -667,7 +667,7 @@ end
 function Compat.GetQuestTitle(questID)
 	if type(questID) ~= "number" then return nil end
 	if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-		local t = C_QuestLog.GetTitleForQuestID(questID)
+		local t = readable(C_QuestLog.GetTitleForQuestID(questID))
 		if t and t ~= "" then return t end
 	end
 	return nil

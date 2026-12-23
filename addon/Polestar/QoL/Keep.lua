@@ -94,7 +94,8 @@ end
 -- material the profession guides track)
 function QoL.MaterialCounts(itemID)
 	local E, M = ns.Engine, ns.Materials
-	if not (itemID and E and E.MaterialRows and M and M.Tracked and M.Tracked()[itemID]) then return nil end
+	local guide = E and E.GetGuide and E.GetGuide()
+	if not (guide and guide.sections and itemID and E.MaterialRows and M and M.Tracked and M.Tracked()[itemID]) then return nil end
 	local out
 	for _, sec in ipairs(E.MaterialRows()) do
 		for _, row in ipairs(sec.items) do
@@ -112,16 +113,25 @@ end
 -- -> { header = { text, r, g, b }, lines = { { text, r, g, b }, ... } } | nil
 -- The header is the accent colour, "Don't sell, used in guides:" in the
 -- warning colour while a merchant is open. An item only a guide ahead uses
--- gets the block. Vendor also checks this list before selling grey items.
+-- gets the block. Lists are read-only and replaced as their entries change.
+-- Reuse the formatted lines until then. Material counts are live.
+local blocks = setmetatable({}, { __mode = "k" })
 function QoL.KeptLines(itemID)
+	if ns.Compat.IsSecret(itemID) or ns.LiteMode() or ns.Get("qol.questTooltips") == false then return nil end
 	local E = ns.Engine
 	local list = itemID and E and E.ItemGuides and E.ItemGuides(itemID)
+	local palette = ns.Theme and ns.Theme.Palette and ns.Theme.Palette()
+	local cached = list and blocks[list]
+	if cached and cached.palette == palette and cached.merchant == atMerchant then return cached end
 	local counts = QoL.MaterialCounts(itemID)
 	local running = counts and E.GetGuide and E.GetGuide()
 	-- A range needs it before the live step (no Kept step): the running guide still heads the list.
-	if running and not (list and list[1].guide == running) then
-		list = list or {}
-		table.insert(list, 1, { guide = running })
+	if running and not (list and list[1] and list[1].guide == running) then
+		local copy = { { guide = running }, more = list and list.more or 0, scanning = list and list.scanning }
+		for i, entry in ipairs(list or {}) do
+			if i < 8 then copy[i + 1] = entry else copy.more = copy.more + 1 end
+		end
+		list = copy
 	end
 	if not list then return nil end
 	local lines = {}
@@ -152,18 +162,31 @@ function QoL.KeptLines(itemID)
 			end
 		end
 	end
+	if (list.more or 0) > 0 then
+		lines[#lines + 1] = { "+" .. list.more, color("textDim", 0.8, 0.8, 0.8) }
+	end
+	if list.scanning then
+		lines[#lines + 1] = { L["Searching all guides..."], color("textDim", 0.8, 0.8, 0.8) }
+	end
 	local header
-	if atMerchant then
+	if atMerchant and list[1] and not list[1].far then
 		header = { L["Don't sell, used in guides:"], color("warning", 1, 0.6, 0.25) }
 	else
 		header = { L["Used in guides:"], color("accent", 1, 0.82, 0) }
 	end
-	return { header = header, lines = lines }
+	local block = { header = header, lines = lines, palette = palette, merchant = atMerchant }
+	local guide = E.GetGuide and E.GetGuide()
+	if not (guide and guide.sections) then blocks[list] = block end
+	return block
 end
 
 -- Hooks (Core/Hooks.lua) owns the tooltips; a partial load without it has none.
 local H = ns.Hooks
 if H and H.ItemLines then
+	ns.On("ITEM_GUIDES_READY", function()
+		local _, id = H.HoveredItem()
+		if id then H.RefreshItem(id) end
+	end)
 	H.ItemLines("keep", function(tooltip, _, itemID)
 		local block = QoL.KeptLines(itemID)
 		if not block then return end

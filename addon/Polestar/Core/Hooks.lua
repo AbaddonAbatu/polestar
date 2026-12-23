@@ -82,11 +82,12 @@ end
 -- owner -> fn lists, in registration order: { { owner = ..., fn = ... }, ... }
 local lists = { item = {}, unit = {}, object = {}, click = {}, row = {}, pin = {}, trainer = {} }
 
-local installers = {}
+local installers, snapshots = {}, {}
 
 local function register(kind, owner, fn)
 	if owner == nil then return false end
 	local list = lists[kind]
+	snapshots[kind] = nil
 	for i = 1, #list do
 		if list[i].owner == owner then
 			if fn == nil then
@@ -122,8 +123,12 @@ local function run(kind, ...)
 	local n = #list
 	if n == 0 then return 0 end
 	-- A snapshot, so a callback that registers or removes one cannot skip another.
-	local fns = {}
-	for i = 1, n do fns[i] = list[i].fn end
+	local fns = snapshots[kind]
+	if not fns then
+		fns = {}
+		for i = 1, n do fns[i] = list[i].fn end
+		snapshots[kind] = fns
+	end
 	local ok = 0
 	for i = 1, n do
 		local done, err = pcall(fns[i], ...)
@@ -177,7 +182,8 @@ local added = setmetatable({}, { __mode = "k" })
 local clearChecked = setmetatable({}, { __mode = "k" })
 
 local function clearAdded(tooltip)
-	added[tooltip] = nil
+	local last = added[tooltip]
+	if last then last.kind, last.key, last.lines = nil, nil, nil end
 end
 
 -- While Polestar is hidden (ns.Hidden) no module adds a line.
@@ -205,10 +211,11 @@ local function decorate(kind, tooltip, key, ...)
 	run(kind, tooltip, ...)
 	local after = numLines(tooltip)
 	if after and before and after > before then
-		added[tooltip] = { kind = kind, key = key, lines = after }
+		if not last then last = {} added[tooltip] = last end
+		last.kind, last.key, last.lines = kind, key, after
 		return after - before
 	end
-	added[tooltip] = nil
+	clearAdded(tooltip)
 	return 0
 end
 
@@ -273,7 +280,7 @@ function Hooks.RefreshItem(id)
 	if id == nil or not tooltip or not tooltip.RefreshData then return end
 	local _, shown = Hooks.HoveredItem()
 	if shown ~= id then return end
-	added[tooltip] = nil
+	clearAdded(tooltip)
 	pcall(tooltip.RefreshData, tooltip)
 end
 

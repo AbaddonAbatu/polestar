@@ -1120,10 +1120,12 @@ end
 --     deferred source with none is not read at all (nil). Most profession
 --     guides' sources are a few hundred KB with no quest in them.
 --   pace: Guides.Pace's, for a scan inside a coroutine (never under pcall)
-function Guides.ReadSteps(def, marks, pace)
+--   required: a second plain text that must also occur (off-route quest items)
+function Guides.ReadSteps(def, marks, pace, required)
 	local steps = rawget(def, "steps")
 	local src = rawget(def, "stepsSrc")
 	if steps or type(src) ~= "string" then return steps, false end
+	if required and not find(src, required, 1, true) then return nil, false end
 	if marks then
 		local found = false
 		for i = 1, #marks do
