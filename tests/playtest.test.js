@@ -216,6 +216,22 @@ test('a skipped quest collect does not block the active collect beside it', { sk
 	}
 });
 
+test('the simulated player earns a currency balance and a PvP rank, and a step gated on both then applies', { skip: !hasLua }, async (t) => {
+	const guide = { id: 'test/ranked', pack: 'test', title: 'Ranked', minLevel: 1, maxLevel: 60, steps: [
+		{ goals: [{ t: 'currency', currency: 1792, amount: 500, currencyName: 'Honor Points' }] },
+		{ goals: [{ t: 'pvprank', pvpRank: 2 }] },
+		{ when: [{ k: 'currency', currency: 1792, op: '>=', n: 500 }, { k: 'pvprank', op: '>=', n: 2 }], goals: [{ t: 'collect', item: 2589, itemName: 'Linen Cloth', count: 1 }] },
+	] };
+	const pack = { maps: '', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(guide)}))` };
+	for (const [runner, script] of [['playtest', SIMULATE], ['addon tests', fs.readFileSync(path.join(__dirname, 'lua', 'simulate.lua'), 'utf8')]]) {
+		await t.test(runner, () => {
+			const [play, bag] = playGuide(pack, guide, { race: 'Human', faction: 'Alliance', cls: 'WARRIOR', script: `${script}\nemit(w.items[2589] or 0)` });
+			assert.ok(play.done, JSON.stringify(play.stuck));
+			assert.equal(bag, 1, 'the gated step applies');
+		});
+	}
+});
+
 // Honest mode needs no Lua or private reference data. Leave out the kill to
 // prove that a matching character really plays the guide and finds its error.
 function honestMageArgs(broken = false, otherClassGuide = false) {

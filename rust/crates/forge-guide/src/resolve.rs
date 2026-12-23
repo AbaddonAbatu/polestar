@@ -3016,6 +3016,15 @@ fn resolve_when(list: &V, zone_id: &V, levels: Option<(f64, f64)>, sides: &dyn F
 				w.set("op", p.get("op"));
 				w.set("n", p.get("n"));
 			}
+			"currency" => {
+				w.set("currency", p.get("currency"));
+				w.set("op", p.get("op"));
+				w.set("n", p.get("n"));
+			}
+			"pvprank" => {
+				w.set("op", p.get("op"));
+				w.set("n", p.get("n"));
+			}
 			"onquest" | "complete" | "turnedin" | "available" | "group" => {
 				let pq = p.get("q");
 				w.set("q", if pq.is_arr() { pq.items().into() } else { pq.clone() });
@@ -4132,6 +4141,20 @@ fn resolve_goal(g: &V, zone_map: &V, prev: &V, r: &mut R, ctx: &Ctx) -> V {
 			}
 			"money" => {
 				goal.set("money", g.get("money"));
+			}
+			"currency" => {
+				goal.set("currency", g.get("currency"));
+				goal.set("amount", g.get("amount"));
+				goal.set("currencyName", g.get("currencyName"));
+				if !g.get("forItem").is_undef() {
+					goal.set("forItem", g.get("forItem"));
+					if !data.item(&g.get("forItem")).truthy() {
+						r.warn(&ln, format!("item {} is not in data (new Forever content?)", g.get("forItem")), None);
+					}
+				}
+			}
+			"pvprank" => {
+				goal.set("pvpRank", g.get("pvpRank"));
 			}
 			"wait" => {
 				goal.set("seconds", g.get("seconds"));

@@ -1691,6 +1691,15 @@ function resolveWhen(list, zoneId, levels, data, warn, sides, err) {
 				w.op = p.op;
 				w.n = p.n;
 				break;
+			case 'currency':
+				w.currency = p.currency;
+				w.op = p.op;
+				w.n = p.n;
+				break;
+			case 'pvprank':
+				w.op = p.op;
+				w.n = p.n;
+				break;
 			case 'onquest':
 			case 'complete':
 			case 'turnedin':
@@ -2424,6 +2433,18 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 			break;
 		case 'money':
 			goal.money = g.money;
+			break;
+		case 'currency':
+			goal.currency = g.currencyId;
+			goal.amount = g.amount;
+			goal.currencyName = g.currencyName;
+			if (g.forItem !== undefined) {
+				goal.forItem = g.forItem;
+				if (!data.item(g.forItem)) warn(ln, `item ${g.forItem} is not in data (new Forever content?)`);
+			}
+			break;
+		case 'pvprank':
+			goal.pvpRank = g.pvpRank;
 			break;
 		case 'note':
 		case 'task':

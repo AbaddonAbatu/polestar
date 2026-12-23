@@ -92,6 +92,38 @@ test('a named loop rechecks party size when the group disbands during a lap', ()
 	}
 });
 
+test('a party lap rechecks Honor and PvP rank after a purchase or a rank change', () => {
+	for (const mode of ['reset', 'keep']) {
+		const grouped = route(mode);
+		grouped.guide.steps[0].when = [
+			{ k: 'party', n: 3 },
+			{ k: 'currency', currency: 1792, op: '>=', n: 7000 },
+			{ k: 'pvprank', op: '>=', n: 4 },
+		];
+		run(`
+			function IsInGroup() return true end
+			function IsInRaid() return false end
+			function GetNumGroupMembers() return 3 end
+			local w = stub.world
+			w.setCurrency(1792, 7000, "Honor Points")
+			w.setPvpRank(4)
+			open(${literal(grouped)})
+			assert(E.ToggleGoal(1, 1))
+			assert(E.ToggleGoal(2, 1))
+			assert(E.GetLiveStep() == 1 and E.IsReplayingStep(1))
+			w.setCurrency(1792, 0, "Honor Points")
+			stub.advance(0.5)
+			assert(E.GetLiveStep() == 2 and E.IsReplayingStep(2))
+			w.setCurrency(1792, 7000, "Honor Points")
+			assert(E.ToggleGoal(2, 1))
+			assert(E.GetLiveStep() == 1 and E.IsReplayingStep(1))
+			w.setPvpRank(3)
+			stub.advance(0.5)
+			assert(E.GetLiveStep() == 2 and E.IsReplayingStep(2))
+		`);
+	}
+});
+
 test('a skip in another tab offers Undo for that guide and leaves the first guide alone', () => {
 	const other = route('keep');
 	other.guide.id += '-other';

@@ -25,13 +25,15 @@
 --   w.learnRecipe(2330)                    -- profession recipe (NEW_RECIPE_LEARNED)
 --   w.cast(818)                            -- the player casts a spell (UNIT_SPELLCAST_SUCCEEDED)
 --   w.setRep(72, "Stormwind", 5, 1500, 3000, 9000)  -- standing, value, barMin, barMax (UPDATE_FACTION)
+--   w.setCurrency(1792, 6946, "Honor Points"); w.setPvpRank(4)
+--   w.setPvpProgression({ rank = 0, rankPoints = 615, rankPointsThreshold = 750, weeklyRankCeiling = 11, weeklyCapped = false, rankBase = 0 })
 --   w.setAura(1126, true)                  -- the player gains an aura, or with false loses it (UNIT_AURA)
 --   w.deposit(4306)                        -- the bags' stack of an item goes into the bank
 --   w.equip(6256, true)                    -- the player wears an item, or with false takes it off
 --   w.addAreaName(87, "Goldshire")         -- AreaTable name for C_Map.GetAreaInfo
 --   w.addArea(1429, 40, 30, 60, 50, 87)    -- explorable rect (percent) -> areaID; w.explore(87)
 --   w.addAchievement(9001, "Legacy: ...", { { "Kill 10", 10 }, ... }); w.criteria(9001, 1, 4)
---   w.unsupport("skill"|"spell"|"faction"|"explore"|"achievement"|"aura"|"equipment")  -- remove that client API
+--   w.unsupport("skill"|"spell"|"faction"|"explore"|"achievement"|"aura"|"equipment"|"currency"|"pvpRank")  -- remove that client API
 --
 -- Client-driven chains work like in game: AcceptQuest() accepts the open
 -- quest, Select*Quest opens its detail/progress panel, CompleteQuest() opens
@@ -49,6 +51,9 @@ local world = {
 	onTaxi = false,
 	bindLocation = "Northshire Abbey",
 	money = 0, -- copper
+	currencies = {}, -- currencyID -> { quantity, name }
+	pvpRank = 0, -- current Forever PvP renown rank
+	pvpProgression = { rankPoints = 0, rankPointsThreshold = 750, weeklyRankCeiling = 11, maxLevel = 14, weeklyCapped = false, rankBase = 0 },
 	zone = "Elwynn Forest", subzone = "Northshire Valley",
 	inInstance = false,
 	indoors = false, -- IsIndoors(): in a cave, mine or building
@@ -150,6 +155,11 @@ end
 function world.setMoney(copper)
 	world.money = copper
 	fire("PLAYER_MONEY")
+end
+
+function world.setCurrency(id, quantity, name)
+	world.currencies[id] = { quantity = quantity, name = name }
+	fire("CURRENCY_DISPLAY_UPDATE", id)
 end
 
 local function logChanged(q)
@@ -334,6 +344,18 @@ function world.setRep(id, name, standing, value, barMin, barMax)
 	fire("UPDATE_FACTION")
 end
 
+function world.setPvpRank(rank)
+	world.pvpRank = rank
+	fire("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", 2800)
+	fire("UPDATE_FACTION")
+end
+
+function world.setPvpProgression(progression)
+	world.pvpProgression = progression
+	if progression.rank ~= nil then world.pvpRank = progression.rank end
+	fire("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", 2800)
+end
+
 function world.setAura(id, on)
 	world.auras[id] = on and true or nil
 	fire("UNIT_AURA", "player")
@@ -391,6 +413,8 @@ function world.unsupport(feature)
 	if feature == "skill" then C_SkillInfo, GetProfessions, GetProfessionInfo = nil, nil, nil
 	elseif feature == "spell" then C_SpellBook, IsPlayerSpell, IsSpellKnown, C_TradeSkillUI = nil, nil, nil, nil
 	elseif feature == "faction" then C_Reputation, GetFactionInfoByID = nil, nil
+	elseif feature == "currency" then C_CurrencyInfo = nil
+	elseif feature == "pvpRank" then C_MajorFactions = nil
 	elseif feature == "explore" then C_MapExplorationInfo = nil
 	elseif feature == "achievement" then GetAchievementInfo, GetAchievementNumCriteria, GetAchievementCriteriaInfo = nil, nil, nil
 	elseif feature == "aura" then C_UnitAuras, UnitAura = nil, nil
@@ -780,6 +804,34 @@ function C_Reputation.GetFactionDataByID(id)
 		atWarWith = false, canToggleAtWar = false, isChild = false, isHeader = false, isHeaderWithRep = false,
 		isCollapsed = false, isWatched = false, hasBonusRepGain = false, canSetInactive = false, isAccountWide = false,
 	}
+end
+
+C_CurrencyInfo = {}
+function C_CurrencyInfo.GetCurrencyInfo(id)
+	local currency = world.currencies[id]
+	if not currency then return nil end
+	return { currencyID = id, quantity = currency.quantity, name = currency.name }
+end
+
+C_MajorFactions = {}
+function C_MajorFactions.GetMajorFactionProgressionInfo(id)
+	if id ~= 2800 then return nil end
+	local p = world.pvpProgression
+	return {
+		renownLevel = world.pvpRank,
+		renownReputationEarned = p.rankPoints,
+		renownLevelThreshold = p.rankPointsThreshold,
+		currentWeekProgressiveMaxLevel = p.weeklyRankCeiling,
+		maxLevel = p.maxLevel,
+	}
+end
+function C_MajorFactions.IsWeeklyRenownCapped(id)
+	if id ~= 2800 then return nil end
+	return world.pvpProgression.weeklyCapped
+end
+function C_MajorFactions.GetTotalReputationForRenownLevel(id, rank)
+	if id ~= 2800 then return nil end
+	if rank == world.pvpRank then return world.pvpProgression.rankBase end
 end
 
 C_UnitAuras = {}

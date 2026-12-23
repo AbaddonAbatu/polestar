@@ -82,7 +82,7 @@ pub const STEP_KEYS: [&str; 13] = ["title", "note", "image", "label", "only", "w
 pub const IMAGE_KEYS: [&str; 3] = ["file", "w", "h"];
 /// A step's `when` predicates and a `next` option's (`nextWhen`, format 4), in this key order (`node`, a
 /// `taxi` predicate's flight master, sits where no other predicate has a value).
-pub const WHEN_KEYS: [&str; 24] = [
+pub const WHEN_KEYS: [&str; 25] = [
 	"k",
 	"neg",
 	"op",
@@ -90,6 +90,7 @@ pub const WHEN_KEYS: [&str; 24] = [
 	"frac",
 	"q",
 	"item",
+	"currency",
 	"spell",
 	"name",
 	"label",
@@ -112,7 +113,7 @@ pub const WHEN_KEYS: [&str; 24] = [
 // where no other goal has a value, so adding them left older output unchanged.
 // `z` (heights.js) follows y, `node` and `area` (places.js) precede map: a
 // goal without them is emitted as before.
-pub const GOAL_KEYS: [&str; 99] = [
+pub const GOAL_KEYS: [&str; 104] = [
 	"t",
 	"class",
 	// `train class`: its step's zone (uiMapID), whose trainers the Engine ranks first (#1357).
@@ -130,6 +131,12 @@ pub const GOAL_KEYS: [&str; 99] = [
 	"standing",
 	// Points inside a `rep` goal's standing (format 11).
 	"points",
+	// Spendable currency and current PvP rank (format 14).
+	"currency",
+	"amount",
+	"currencyName",
+	"forItem",
+	"pvpRank",
 	"achievement",
 	"achievementName",
 	"criteria",

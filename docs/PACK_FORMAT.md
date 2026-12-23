@@ -408,8 +408,9 @@ route at every along step, count `level 12.5` done at level 12 and offer every
 `next` option (it ignores keys it does not know), hence the format.
 
 `when` is a list of predicates, each a table with its kind `k`, `neg = true`
-to turn it around, and the kind's keys; a step applies while all of them
-hold:
+to turn it around where supported, and the kind's keys. A step applies while
+all of them hold. Compare `level`, `money`, `currency` and `pvprank` with
+`op` instead of negating them.
 
 | `k` | Keys | Holds when |
 |---|---|---|
@@ -432,6 +433,8 @@ hold:
 | `"buff"` | `spell` (format 11) | the player has the aura of that spell id, a buff or a debuff (`Compat.PlayerHasAura`); while the client refuses to say, neither `buff` nor `!buff` holds |
 | `"equipped"` | `item` (format 11) | the player wears the item (`Compat.IsItemEquipped`); while the client cannot say, neither `equipped` nor `!equipped` holds |
 | `"indoors"` | nothing more (format 11) | the player is indoors (`Compat.IsIndoors`); while the client cannot say, neither holds |
+| `"currency"` | `currency` (id), `op`, `n` (format 14) | the readable currency balance compares with the whole amount `n`, which may be zero |
+| `"pvprank"` | `op`, `n` (format 14) | the readable current PvP rank compares with `n` (0 to 14) |
 | `"party"` | nothing more, or `n` (format 14) | the player is in a party of `n` or more players, 2 without `n` (`Compat.PartySize`: the players of the group, the player among them; 0 alone or in a raid) |
 | `"group"` | `q` (format 5) | the player answered "do it" for that group quest (`CharState().groupQuests[q] == "do"`); unanswered, the step applies and is not done, so the route waits there; refused in `nextWhen` and `skipto` |
 
@@ -444,7 +447,8 @@ without its keys, refuses the guide. Polestar 0.2.6 reads every kind above
 but `"money"`, `"dungeon"`, `"upgrade"`, `"done"`, `"skill"`, `"cooldown"`, `"group"` and `"knows"`, which came after it: a guide with one, on a
 step or a `next` option, is written in format 5, so 0.2.6 says the pack needs
 Polestar 0.3.0 instead of refusing the guide ("bad when"). `"taxi"` came with
-Polestar 0.4.0 the same way (format 10), `"party"` with 0.5.2 (format 14).
+Polestar 0.4.0 the same way (format 10). `"party"`, `"currency"` and
+`"pvprank"` came with 0.5.2 (format 14).
 Once the route has moved past a step,
 Polestar stores whether its `when` held (per character, guide and step) and
 reads that from then on.
@@ -709,6 +713,8 @@ frame; absent: the live frame), `r` (arrival radius in yards), `spots`
 | `learn` | `spell`, `spellName` | `skillLine`, `makes` (the item the recipe makes; the profession window draws its icon), `npc`/`npcName`, `item`/`itemName`, `candidates` |
 | `craft` | `spell`, `spellName` | `item`/`itemName`, `count`, `untilSkill`, `yellow`, `grey`, `skillLine`, `reagents = { { item, itemName, count } }` |
 | `rep` | `faction`, `factionName`, `standing` (1 to 8) | — |
+| `currency` | `currency`, `amount`, `currencyName` (format 14) | `forItem` |
+| `pvprank` | `pvpRank` (1 to 14, format 14) | — |
 | `explore` | `map`, `x`, `y` | `text` |
 | `achieve` | `achievement`, `achievementName` | `criteria` |
 
@@ -1066,8 +1072,9 @@ a string `way` or `text` refuses the guide.
 
 ## Format 14
 
-Format 14 adds named loops and the `party` condition to format 13. Polestar
-0.5.2 and later read it. Older versions refuse the pack as too new.
+Format 14 adds named loops, `party` conditions, and `currency` and `pvprank`
+goals and conditions to format 13. Packs and imports using any of these
+require Polestar 0.5.2 or later. Older versions refuse them as too new.
 
 The `party` predicate can appear on a step, a `skipto` or a `next` option.
 
@@ -1090,6 +1097,39 @@ earlier step's `label` in the same guide. `mode` is `"reset"` or `"keep"`.
 Ranges include both endpoints and must be disjoint. Packs and import
 payloads that use this step field require format 14. See "Repeating a
 section" in the guide authoring reference.
+
+`currency` goal: `{ t = "currency", currency = <id>, amount = <number>,
+currencyName = "<name>", forItem = <itemId> }`. `forItem` is optional. The
+goal follows the current balance until the linked item is acquired; after
+acquisition it stays complete even if the player spends the currency. Without
+`forItem`, the balance stays live until the route moves past the step; a
+passed step keeps a `currency` or `pvprank` goal done. If the client cannot
+provide a readable balance, the goal is a manual check-off.
+
+`pvprank` goal: `{ t = "pvprank", pvpRank = <rank> }`, where the target is
+1-14 (current rank 0 is valid progress). The guide window shows progress
+toward the target rank and the current Rank Points (RP) toward the next rank.
+Its tooltip shows total RP when available, the weekly rank ceiling and
+whether the weekly cap is reached. Those values are informational only: the
+goal completes when the current rank reaches the target. If rank is readable
+but RP or cap data is not, the rank goal still tracks; if rank cannot be
+read, the goal is a manual check-off.
+
+`currency` predicate: `{ k = "currency", currency = <id>, op = "<op>",
+n = <amount> }`. `pvprank` predicate: `{ k = "pvprank", op = "<op>",
+n = <rank> }`. Both accept `<`, `<=`, `>` and `>=`; an unreadable value
+does not satisfy the predicate. They are supported on steps, `skipto` and
+`next` conditions.
+
+```lua
+steps = {
+	{ title = "Save Honor", goals = {
+		{ t = "currency", currency = 1792, amount = 7000,
+			currencyName = "Honor Points" } } },
+	{ title = "Reach rank 4", goals = {
+		{ t = "pvprank", pvpRank = 4 } } },
+}
+```
 
 ## Import strings
 
@@ -1118,7 +1158,7 @@ removes whitespace before checking the string length so chat can wrap it. The pa
 
 | Key | Required | Value |
 |---|---|---|
-| `format` | yes | the guide data's format (above): 14 for a labeled `loop` or a `party` predicate, 13 when a guide uses a `way` goal or predicate, 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
+| `format` | yes | the guide data's format (above): 14 for a named `loop`, a `party` predicate, or a `currency` or `pvprank` goal or predicate, 13 when a guide uses a `way` goal or predicate, 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
 | `license` | yes | the licence of the guide, from the pack's `pack.json` |
 | `guide` | yes | one guide as `RegisterGuide(def)` takes it, without `pack` and with the optional import field `loop` described below. Numbers are rounded as `Guides.lua` writes them, and `preTitles` has quest IDs as its keys. |
 | `frames` | no | `RegisterMapFrames`'s `era` table for the maps its goals use, by uiMapID. Polestar takes a frame only for a map the guide's goals or their smart targets stand on, and only where no one (Polestar, a community addon, an earlier import) has registered one |
@@ -1187,7 +1227,7 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   `equipped` and `indoors` when predicates) by 0.4.1 and later, format 12
   (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, format 13
   (the `way` goal and when predicate) by 0.4.5 and later, and format 14
-  (the `party` when predicate and named loops) by 0.5.2 and later.
+  (named loops, the `party` predicate, and the currency and PvP-rank goals and predicates) by 0.5.2 and later.
 - A pack in a format this Polestar does not read registers nothing; the
   Community guides page shows it as `too-new` with "Needs Polestar <version> or
   newer." (rule 5).

@@ -256,10 +256,12 @@ local GOAL = rec({
 	specs = LN,
 	-- A `way` goal's key (format 13).
 	way = S,
+	-- Spendable currency and current PvP rank (format 14).
+	currency = N, amount = N, currencyName = S, forItem = N, pvpRank = N,
 	objs = list(rec({ text = S, count = N })), startItem = N, startItemName = S, carriedTo = S,
 })
 -- A step's `when` predicates and a `next` option's (format 4; Guides.Validate checks each kind's keys).
-local WHEN = rec({ k = S, neg = B, op = S, n = N, frac = N, q = NL, item = N, spell = N, name = S, label = S, area = N, node = N, map = N, skillLine = N, minLevel = N, pre = LN, preAll = LN, closedBy = LN, parent = N,
+local WHEN = rec({ k = S, neg = B, op = S, n = N, frac = N, q = NL, item = N, currency = N, spell = N, name = S, label = S, area = N, node = N, map = N, skillLine = N, minLevel = N, pre = LN, preAll = LN, closedBy = LN, parent = N,
 	faction = N, standing = N, points = N, specs = LN, way = S })
 -- A step's picture: read so a string carries the guide as its addon does, but
 -- an imported guide has no addon folder holding the file, so it shows none.
