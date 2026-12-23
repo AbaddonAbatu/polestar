@@ -228,7 +228,11 @@ end
 
 C_Minimap = {}
 function C_Minimap.GetViewRadius() return nav.viewRadius end
-function IsIndoors() return nav.indoors end
+function IsIndoors()
+	-- A nil fixture means unknown. A successful nil from the client means outdoors.
+	if nav.indoors == nil then error("indoor state unavailable") end
+	return nav.indoors
+end
 
 C_Map = {}
 function C_Map.CanSetUserWaypointOnMap(map) return nav.maps[map] ~= nil end

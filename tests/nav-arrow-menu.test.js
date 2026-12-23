@@ -360,3 +360,36 @@ test('end goal never substitutes an underwater point for its dry approach (#6965
 		emit({ state=state, distance=distance, dx=dx, dy=dy, atWater=N.Sample() })`);
 	assert.deepEqual(out, { state: 'travel', distance: 320, dx: 0, dy: 80, atWater: 'unmapped' });
 });
+
+test('end goal uses the indoor reading from this tick for walks and travel stops', () => {
+	const [out] = run(`
+		Polestar.Set("nav.arrowEndGoal", true)
+		local reads, laterIndoor, continent = 0, false, 0
+		nav.Compat.IsIndoors = function()
+			reads = reads + 1
+			return laterIndoor
+		end
+		N.walk.Aim = function() return continent, 0, 75, 520 end
+		local function sample(inside)
+			-- A second check would give the opposite answer.
+			laterIndoor = inside == false
+			reads = 0
+			local _, distance, _, dx, dy = N.Sample(nil, nil, nil, nil, inside, true)
+			return {distance, dx, dy, reads}
+		end
+		local function bearings()
+			return {sample(false), sample(true), sample(nil)}
+		end
+		local walks = bearings()
+		continent = 1
+		nav.faction = "Alliance"
+		nav.useTravelWorld()
+		nav.place(0, 0, continent)
+		N.SetTarget(9000, 45, 90, "Docks quest")
+		assert(N.GetRoute()[2].kind == "boat")
+		local stops = bearings()
+		local _, progress = N.travel.Progress()
+		emit({ walks, stops, progress })`);
+	const bend = [520, 0, 75, 0];
+	assert.deepEqual(out, [[[200, 200, 0, 0], bend, bend], [[400, 400, 0, 0], bend, bend], 520]);
+});

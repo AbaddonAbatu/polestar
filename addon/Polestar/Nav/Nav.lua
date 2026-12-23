@@ -840,8 +840,8 @@ end
 
 -- Only change what the arrow shows, after the follower has updated the line,
 -- trail and leg progress. Keep required approaches, even on an outdoor map.
-local function directArrow(C, leg)
-	if hold or not C.IsIndoors or C.IsIndoors() ~= false then return false end
+local function directArrow(inside, leg)
+	if hold or inside ~= false then return false end
 	if leg then
 		local whole = leg.parent and leg.parent.leg or leg
 		if leg.stop or leg.choke or whole.crossing or whole.waypoint or whole.deckReach
@@ -940,7 +940,7 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 				local to = leg and leg.to
 				-- At a boarding point's map pin we can still be on the wrong deck.
 				if to and to.c == pc and (not to.z or (to.wx-px)^2 + (to.wy-py)^2 > 20^2)
-					and directArrow(C, leg) then
+					and directArrow(inside, leg) then
 					ax, ay, left = to.wx, to.wy, nil
 				end
 			end
@@ -1079,7 +1079,7 @@ local function sample(ux, uy, uc, pf, inside, fresh)
 			end
 			if wet and (not left or (wx-tX)^2 + (wy-tY)^2 <= 20^2) then return "unmapped" end
 			if ns.Get("nav.arrowEndGoal") and not wet and not floorHint and not tDock
-				and not (exact and dist <= 20) and directArrow(C, leg) then
+				and not (exact and dist <= 20) and directArrow(inside, leg) then
 				return groundAim(C,pc,px,py,dist,angle,dn,dw)
 			end
 			local _, a2, dn2, dw2 = toward(C, px, py, wx, wy, pf)
