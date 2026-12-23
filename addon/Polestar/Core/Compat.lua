@@ -17,6 +17,17 @@ ns.Compat = Compat
 local reads = {}
 Compat.reads = reads
 
+-- A progress preview must not subscribe the engine to new events or change
+-- the bag answers used by ItemsChanged. Restore tracking on budget errors too.
+local tracking = true
+function Compat.Untracked(fn)
+	local previous = tracking
+	tracking = false
+	local ok, result = pcall(fn)
+	tracking = previous
+	return ok, result
+end
+
 -- Era map frames, filled by Polestar.RegisterMapFrames (Core/Guides.lua).
 ns.MapFrames = ns.MapFrames or { era = {} }
 
@@ -211,7 +222,7 @@ end
 
 -- The character's money in copper (0 when the client cannot say).
 function Compat.GetMoney()
-	reads.money = true
+	if tracking then reads.money = true end
 	return readable(GetMoney and GetMoney()) or 0
 end
 
@@ -384,6 +395,25 @@ function Compat.IsInInstance()
 	local inside, kind = IsInInstance()
 	if not inside then return false end
 	return true, kind
+end
+
+-- Count the player too. Solo, raids and clients without group APIs use
+-- the solo route. A secret result cannot decide either branch.
+function Compat.PartySize()
+	if not (IsInGroup and IsInRaid and GetNumGroupMembers) then return 0 end
+	local ok, grouped = pcall(IsInGroup)
+	grouped = readable(grouped)
+	if not ok or grouped == nil then return nil end
+	if not grouped then return 0 end
+	local okRaid, raid = pcall(IsInRaid)
+	raid = readable(raid)
+	if not okRaid or raid == nil then return nil end
+	if raid then return 0 end
+	local okSize, n = pcall(GetNumGroupMembers)
+	if not okSize or isSecret(n) then return nil end
+	if n == nil then return 0 end
+	if type(n) == "number" and n >= 2 and n <= 5 and n % 1 == 0 then return n end
+	return nil
 end
 
 -- The instance the player is in: its map ID (GetInstanceInfo's 8th value,
@@ -829,6 +859,7 @@ end
 -- interface, whose focus owns the game's dialogs (abandon from the quest log
 -- there).
 function Compat.AskAbandonQuest(questID)
+	if type(questID) ~= "number" then return false end
 	local QL, show = C_QuestLog, StaticPopup_Show
 	if ns.GamepadUI() or not (QL and QL.SetSelectedQuest and QL.SetAbandonQuest and show) then return false end
 	QL.SetSelectedQuest(questID)
@@ -852,6 +883,7 @@ end
 -- Share a quest with the party, as the quest log's Share button does. False
 -- when the client offers no way or says it cannot be shared.
 function Compat.ShareQuest(questID)
+	if type(questID) ~= "number" then return false end
 	local QL = C_QuestLog
 	if not (QL and QL.SetSelectedQuest and QuestLogPushQuest) then return false end
 	if QL.IsPushableQuest and not QL.IsPushableQuest(questID) then return false end
@@ -959,6 +991,7 @@ end
 -- A quest's level as the game shows it (the "[12]" before its title in the
 -- log: C_QuestLog.GetQuestDifficultyLevel), or nil when the client can't say.
 function Compat.GetQuestLevel(questID)
+	if type(questID) ~= "number" then return nil end
 	local QL = C_QuestLog
 	local level = QL and QL.GetQuestDifficultyLevel and Compat.Readable(QL.GetQuestDifficultyLevel(questID))
 	return type(level) == "number" and level > 0 and level or nil
@@ -1052,6 +1085,7 @@ local itemsVersion = 0 -- moves up when a read finds an answer reading different
 
 function Compat.GetItemCount(itemID, includeBank)
 	local n = itemCount(itemID, includeBank)
+	if not tracking then return n end
 	local seen = includeBank and seenBank or seenBags
 	if itemID ~= nil then
 		local was = seen[itemID]
@@ -1225,28 +1259,31 @@ function Compat.ItemLevel(item)
 end
 
 -- How an item binds (C_Item.GetItemInfo's bindType: 0 not at all, 1 when
--- picked up, 2 when equipped, 3 when used, 4 as a quest item), or nil while
--- the item is not cached (RequestItem asks for it).
+-- picked up, 2 when equipped, 3 when used, 4 as a quest item), or nil when
+-- the item is not cached or the client did not report a binding.
 function Compat.ItemBinding(itemID)
 	local fn = type(itemID) == "number" and ((C_Item and C_Item.GetItemInfo) or GetItemInfo)
 	if not fn then return nil end
 	local ok, name, _, _, _, _, _, _, _, _, _, _, _, _, bind = pcall(fn, itemID)
 	if not (ok and name) then return nil end
-	return tonumber(bind) or 0
+	return tonumber(bind)
 end
 
 -- true when the item is in the client's cache; otherwise asks the server for
 -- it (GET_ITEM_INFO_RECEIVED fires with the item ID when it arrives) and
 -- returns false.
 function Compat.RequestItem(itemID)
-	if type(itemID) ~= "number" or not C_Item then return false end
+	if type(itemID) ~= "number" or not C_Item then return false, false end
 	local cached = C_Item.IsItemDataCachedByID
 	if cached then
 		local ok, yes = pcall(cached, itemID)
-		if ok and yes == true then return true end
+		if ok and yes == true then return true, false end
 	end
-	if C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, itemID) end
-	return false
+	if C_Item.RequestLoadItemDataByID then
+		local ok = pcall(C_Item.RequestLoadItemDataByID, itemID)
+		return false, ok
+	end
+	return false, false
 end
 
 -- An item's name from its id in the client's language, or nil while the item
@@ -1684,6 +1721,7 @@ function Compat.IsItemEquipped(itemID)
 	local ok, r = pcall(fn, itemID)
 	local worn
 	if ok then worn = r and true or false end
+	if not tracking then return worn end
 	local was = seenWorn[itemID]
 	if was == nil then
 		if worn == nil then seenWorn[itemID] = UNSAID else seenWorn[itemID] = worn end
@@ -1868,7 +1906,7 @@ end
 -- standingID (1 Hated .. 8 Exalted), value, barMin, barMax, name; nil for a
 -- faction the character has no data for.
 function Compat.GetFactionStanding(factionID)
-	reads.faction = true
+	if tracking then reads.faction = true end
 	if not factionID then return nil end
 	if C_Reputation and C_Reputation.GetFactionDataByID then
 		local d = C_Reputation.GetFactionDataByID(factionID)
@@ -1888,7 +1926,7 @@ end
 -- area names), only matching explored areas count so neighboring overlays do
 -- not check off an undiscovered subzone early (#6755).
 function Compat.IsAreaExploredAt(uiMapID, x, y, expected)
-	reads.explored = true
+	if tracking then reads.explored = true end
 	local M = C_MapExplorationInfo
 	if not (M and M.GetExploredAreaIDsAtPosition and uiMapID and x and y) then return nil end
 	local ids = M.GetExploredAreaIDsAtPosition(uiMapID, vec(x / 100, y / 100))
@@ -1927,7 +1965,7 @@ end
 -- Achievements, including Forever's Legacy Challenges (achievements under
 -- the hood, read the same way by Blizzard_LegacySystem).
 function Compat.GetAchievement(id)
-	reads.achievement = true
+	if tracking then reads.achievement = true end
 	if not (id and GetAchievementInfo) then return nil end
 	-- Completed counts only when this character earned it (the 13th return),
 	-- as Forever's Legacy UI does; account-wide completion is not enough.

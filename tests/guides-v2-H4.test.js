@@ -8,13 +8,13 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const readGuide = (rel) => fs.readFileSync(path.join(ROOT, 'guides/forever', rel), 'utf8');
 
-test('Horde 50-60/01-un-goro-crater: pure Kalimdor, Loop-2 Trappers loop, safe pins and Loop-2 Super Sticky', () => {
+test('Horde 50-60/01-un-goro-crater: pure Kalimdor, Loop-2 Trappers, safe pins and Loop-2 Super Sticky', () => {
 	const g01 = readGuide('horde/50-60/01-un-goro-crater.guide');
 	assert.doesNotMatch(g01, /\b(accept|turnin) (3821|3822|4296|4726|4022|5094|5096|5021|5023)\b/);
 	assert.doesNotMatch(g01, /Boat to Powderfuse Port/);
 	assert.match(g01, /fly "Orgrimmar"/);
 	assert.ok(g01.indexOf('turnin 4284') < g01.indexOf('kill 6512 quest 4145.2'), 'Bloodpetal Trappers run in Loop 2 after Refuge turn-ins');
-	assert.match(g01, /goto 29\.85,44\.27 map 1449 r 30/);
+	assert.match(g01, /Careful:.*King Mosh.*\n  kill 6512 quest 4145\.2/);
 	assert.match(g01, /use 12472 quest 974\.1 @49\.6,45\.0 map 1449/);
 	assert.match(g01, /collect 11837 quest 4496\.1 npc 6551 @46\.37,74\.48 map 1449/);
 	assert.ok(g01.indexOf('turnin 4284') < g01.indexOf('collect 11834 quest 4504'), 'Super Sticky runs in Loop 2');
@@ -33,7 +33,7 @@ test('Horde 50-60/02-felwood: pure Kalimdor, Emerald Sanctuary turn-ins + one-pa
 	}
 	assert.match(g02, /\baccept 86798\b/);
 	assert.match(g02, /collect 235470 quest 86926\.1 @57\.94,22\.11 map 1447/);
-	assert.match(g02, /goto 62\.65,17\.86 map 1447 r 30/);
+	assert.match(g02, /Careful:.*Prince Halanox.*\n  kill 236876 quest 86792\.3/);
 	assert.match(g02, /\baccept 91500\b/, 'Magus Rimtori accepted from Sin\'dorei Tome in 02-felwood');
 	assert.doesNotMatch(g02, /collect 10597 quest 91500\.1/, 'Magus Rimtori (55) deferred to 04-azshara at 54+');
 	assert.doesNotMatch(g02, /^\s*level \d+\b/m);
@@ -76,9 +76,9 @@ test('Horde 50-60/04-azshara: unchanged ID with 54+ Kalimdor opener (5082/87346/
 	assert.match(g04, /\baccept 2801\b/);
 	assert.match(g04, /\bturnin 2801\b/);
 	assert.match(g04, /goto 96\.0,31\.5 map 1428 r 15/);
-	assert.match(g04, /goto 89\.47,43\.89 map 1428 r 30/);
-	assert.match(g04, /goto 65\.87,36\.55 map 1428 r 30/);
-	assert.match(g04, /goto 49\.1,36\.56 map 1419 r 30/);
+	assert.match(g04, /Careful:.*Volchan.*\n  collect 12283 quest 4726 npc 7047/);
+	assert.match(g04, /Careful:.*Thauris Balgarr.*\n  collect 11266 quest 4061\.1 npc 7039/);
+	assert.match(g04, /Careful:.*Snickerfang Matriarchs.*\n  collect 8391 x3 quest 2581\.1/);
 	assert.match(g04, /\bturnin 3822\b/);
 	assert.match(g04, /\bturnin 4022\b/);
 	assert.match(g04, /\bturnin 2581\b/);

@@ -34,6 +34,35 @@ const {
 	refData,
 } = require('./helpers/guides-reported');
 
+// Follow-up to #6598 / #7016 / #7019: every return visit to Bodley's ghost in all nine Dungeon Set 2 guides offers
+// the Extra-Dimensional Ghost Revealer (22115) before turning in, matching the initial Bodley step and Anthion's steps.
+test('Dungeon Set 2 (#7016, #7019): every Bodley visit offers the Ghost Revealer before turn-in', () => {
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const name = path.relative(OFFICIAL_DIR, file);
+		const visits = [8960, 9032, 8961, 8962, 8963, 8964, 8965, 8966, 8967, 8968, 8969, 8970,
+			8985, 8986, 8987, 8988, 8989, 8990, 8991, 8992, 8994, 8996];
+		const bodleySteps = ast.steps.filter((s) => s.goals.some((g) => g.verb === 'turnin' && visits.includes(g.quest)));
+		assert.equal(bodleySteps.length, 9, `${name}: nine visits including Final Preparations`);
+		const returns = bodleySteps.flatMap((s) => s.goals.filter((g) => g.verb === 'turnin').map((g) => g.quest));
+		assert.deepEqual(returns.slice(0, 3), [8960, 9032, 8961]);
+		assert.deepEqual(returns.slice(-2), [8994, 8996]);
+		for (const step of bodleySteps) {
+			const revealIdx = step.goals.findIndex((g) => g.verb === 'use' && g.item === 22115);
+			const turninIdx = step.goals.findIndex((g) => g.verb === 'turnin');
+			assert.ok(revealIdx >= 0 && turninIdx > revealIdx, `${name} (${step.title}): use 22115 before turnin`);
+			const reveal = step.goals[revealIdx];
+			assert.equal(reveal.optional, true, `${name} (${step.title}): use 22115 is optional`);
+			assert.deepEqual([reveal.coordMap, reveal.x, reveal.y], [1428, 32.2, 25.8], `${name} (${step.title}): at Bodley's ledge`);
+		}
+	}
+});
+
 // These approaches contain only explicit coordinates and quest-state predicates, so
 // exercise their actual source without the optional reference data. The task after
 // each approach makes its applicability observable without the later chain's work.
@@ -490,8 +519,11 @@ test('class guides: every step waits on its own level for mobs and quests at mos
 				if (!t05Solo58 && goal.t === 'accept' && q && fights(goal.quest) && !groupChoice.has(goal.quest)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: accept ${goal.quest} (level ${q.level}) waits only for ${own}`);
 				if (!t05Solo58 && q && !['accept', 'turnin'].includes(goal.t)) assert.ok(q.level <= own + 1, `${G}, ${step.title}: ${goal.t} for ${goal.quest} (level ${q.level}) waits only for ${own}`);
 				const item = goal.t === 'collect' ? refData().items[goal.item] : null;
-				// Capital trade-in of a BoE Dungeon Set 1 bracer at Deliana/Mokvar is not an outdoor mob fight.
-				const t0TradeIn = t05Solo58 && goal.t === 'collect' && step.title.includes('A Supernatural Device');
+				// Only the nine tradeable wrists can send a level 58 solo player to auction in place of a dungeon.
+				const t0TradeIn = t05Solo58 && goal.t === 'collect' && q.title === 'An Earnest Proposition'
+					&& goal.oi === 2 && q.objectives[1].id === goal.item
+					&& [16714, 16681, 16683, 16722, 16697, 16710, 16671, 16703, 16735].includes(goal.item)
+					&& /or buy it at auction/.test(goal.text) && [5, 10].includes(goal.group?.size);
 				// Droppers with a real chance (1% or more): a quest giver "drops" the item he hands out.
 				const droppers = !t0TradeIn && item && item.drops && !(item.vendors || []).length ? Object.entries(item.drops.npc || {}).filter(([, chance]) => typeof chance === 'number' && chance >= 1).map(([id]) => top(id)).filter(Boolean) : [];
 				// A kill objective on a side's own NPC is a heal or a talk (the priest robes' wounded guards); raid bosses
@@ -610,7 +642,7 @@ test('forever/class/shaman/call-of-air-alliance.guide: #2859: the Air Totem at 3
 test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, not a stray one or two far from it', { skip }, () => {
 	// [guide, the goal, the camp's x and y range (map percent), its strays are another dropper's]
 	// The Grizzled Scalp's far place is the Den Mother (6788), a different dropper alone at 51.5,38.3:
-	// the step pins the bears' camp, so she is not marked at all (#273), rather than kept as an alternative.
+	// the step pins the bears' camp and keeps her as an alternative (#273).
 	const cases = [
 		...DUN_MOROGHS.map((guide) => [guide, 'Frostmane Headhunter (Frostmane Hold)', (g) => g.t === 'kill' && g.npc === 1123 && g.quest === 287, [20, 27, 49, 56]]),
 		['forever/alliance/03-darkshore-return.guide', 'Grizzled Scalp', (g) => g.t === 'collect' && g.item === 5414, [37, 46, 69, 83], true],
@@ -626,7 +658,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 			assert.ok(inCamp(camp)(goal), `${guide}: ${what}: the point ${goal.x},${goal.y} is at the camp`);
 			const arrow = goal.spots.filter((s) => !s.alt);
 			assert.ok(arrow.length && arrow.every(inCamp(camp)), `${guide}: ${what}: the arrow picks only the camp: ${JSON.stringify(goal.spots)}`);
-			if (otherDropper) assert.ok(!goal.spots.some((s) => !inCamp(camp)(s)), `${guide}: ${what}: the other dropper's place is not marked`);
+			if (otherDropper) assert.ok(goal.spots.some((s) => s.alt && Math.hypot(s.x - 51.5, s.y - 38.3) < 1), 'the Den Mother stays an alternative');
 			else assert.ok(goal.spots.some((s) => s.alt && !inCamp(camp)(s)), `${guide}: ${what}: the strays stay alternatives`);
 		}
 		assert.ok(goals(guide).some(({ goal }) => pred(goal)), `${guide}: ${what} is in the guide`);
@@ -1441,11 +1473,14 @@ test('#3823 Cooking 1-300: the recipe is bought at its vendor, then used from th
 				stub.login(); stub.advance(0.5)
 				local E = Polestar.Engine
 				E.SetGuide("forever/professions/cooking")
+				local who = { faction = "Horde", race = "Troll", class = "WARLOCK" }
 				local function find(t, key, id)
 					for i, step in ipairs(E.GetGuide().steps) do
-						for j, g in ipairs(step.goals) do
-							if g.t == t and g[key] == id then
-								for _, v in ipairs(E.GetStepView(i).goals) do if v.index == j then return i, v end end
+						if not step.only or Polestar.Guides.Matches(step.only, who) then
+							for j, g in ipairs(step.goals) do
+								if g.t == t and g[key] == id then
+									for _, v in ipairs(E.GetStepView(i).goals) do if v.index == j then return i, v end end
+								end
 							end
 						end
 					end
@@ -1592,7 +1627,7 @@ test('#6315: Dungeon Set 2 points missing armor pieces to their dungeon and fini
 	const door = (key) => entrances.find((e) => e.key === key);
 	const stratholme = door('stratholme');
 	// The item droppers are in forever-db/data/item_source.jsonl. Where several dungeons
-	// drop a tradeable piece, the guide tip's first dungeon is the farming destination.
+	// drop a tradeable piece, the named dungeon is the farming destination.
 	// For Stratholme, entrances.json assigns the dropper to the live or undead wing.
 	const destinations = new Map();
 	const groups = [
@@ -1610,12 +1645,23 @@ test('#6315: Dungeon Set 2 points missing armor pieces to their dungeon and fini
 	for (const file of guides) {
 		const pieces = goals(file).filter(({ goal }) => goal.t === 'collect' && destinations.has(goal.item));
 		assert.equal(pieces.length, 16, file + ' has eight pieces on each side');
-		for (const { goal, step } of pieces) {
+		assert.equal(new Set(pieces.map(({ goal: g }) => [g.quest, g.item, g.oi].join('/'))).size, 16, file);
+		const path = goals(file);
+		for (const { goal, step, s } of pieces) {
 			const msg = file + ': ' + goal.itemName + ' for ' + goal.quest;
 			assert.ok(atDoor(goal, destinations.get(goal.item)), msg);
-			const handin = step.goals.find((g) => g.t === 'turnin' && g.quest === goal.quest);
-			const alliance = step.only.factions.includes('Alliance');
-			assert.ok(handin, msg + ' has a hand-in');
+			const [side] = step.only.factions;
+			const alliance = side === 'Alliance';
+			const matches = (verb) => path.filter((r) => r.goal.t === verb && r.goal.quest === goal.quest
+				&& (r.goal.only || r.step.only)?.factions.includes(side));
+			const accepts = matches('accept');
+			const returns = matches('turnin');
+			assert.equal(accepts.length, 1, msg);
+			assert.equal(returns.length, 1, msg);
+			assert.ok(accepts[0].s < s && s < returns[0].s, msg + ' between pickup and exchange');
+			const handin = returns[0].goal;
+			assert.equal(handin.f, alliance ? 'e' : undefined, msg);
+			assert.ok(!returns[0].step.when?.some((w) => ['has', 'equipped'].includes(w.k)), msg);
 			assert.deepEqual([handin.map, handin.npc, handin.x, handin.y],
 				alliance ? [1455, 230319, 43.6, 52.7] : [1454, 230317, 34.7, 38.1], msg + ' returns to its quest giver');
 		}
@@ -1655,7 +1701,7 @@ test('#6598: all Dungeon Set 2 guides offer the Ghost Revealer before returning 
 		assert.ok(later && later.step.goals.some((goal) => goal.t === 'use' && goal.item === 22115), file);
 		// The materials reminder comes while the player is still in a capital, where the bank is.
 		const leave = [8977, 8978].map((quest) => goals(file).find(({ goal }) => goal.t === 'turnin' && goal.quest === quest));
-		for (const found of leave) assert.match([found.step.note, found.step.tip].flat().join(' '), /4 Cured Rugged Hides/, file);
+		for (const found of leave) assert.ok(found.step.goals.some((g) => g.t === 'note' && /4 Cured Rugged Hides/.test(g.text)), file);
 	}
 });
 
@@ -1705,6 +1751,33 @@ test('#6874: Dungeon Set 2 points each Dire Maul goal at its wing\'s portal, not
 		for (const g of pinned) {
 			const d = target(g);
 			assert.deepEqual([g.x, g.y], [d.x, d.y], `${name}:${g.line} ${g.verb} goes to the ${d.wing} portal`);
+		}
+	}
+});
+
+// #7010 (imp, 0.5.0.3 Beta): Blackrock Depths goals in Dungeon Set 2 (Theldren's Ring of Law and Lord Incendius)
+// still pointed at Blackrock Mountain's north gate (34.8,85.3) instead of the Blackrock Depths portal (26.8,72.6)
+// recorded in data/codex/entrances.json.
+test('Dungeon Set 2 (#7010): Blackrock Depths steps point at the BRD portal, not the north gate', () => {
+	const entrances = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'codex', 'entrances.json'), 'utf8')).entrances;
+	const brd = entrances.find((e) => e.key === 'blackrock-depths');
+	assert.ok(brd, 'blackrock-depths entrance exists in data/codex/entrances.json');
+	const guides = fs.readdirSync(path.join(OFFICIAL_DIR, 'forever/class'))
+		.map((c) => path.join(OFFICIAL_DIR, 'forever/class', c, 'dungeon-set-2.guide'));
+	assert.equal(guides.length, 9);
+	for (const file of guides) {
+		const diag = new Diagnostics();
+		const ast = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+		assert.deepEqual(diag.errors, []);
+		const name = path.relative(OFFICIAL_DIR, file);
+		const brdGoals = ast.steps.flatMap((s) => s.goals).filter((g) => (
+			(g.verb === 'use' && g.item === 21986)
+			|| (g.verb === 'kill' && (g.npc === 16059 || g.npc === 9017))
+			|| (g.verb === 'collect' && (g.item === 22047 || g.item === 21987))
+		));
+		assert.equal(brdGoals.length, 5, `${name}: five BRD goals`);
+		for (const g of brdGoals) {
+			assert.deepEqual([g.x, g.y], [brd.x, brd.y], `${name}:${g.line} ${g.verb} points to BRD portal`);
 		}
 	}
 });

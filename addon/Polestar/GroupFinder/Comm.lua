@@ -43,10 +43,6 @@ function Comm.SearchCooldown()
 	return math.max(0, SEARCH_GAP - (ns.Now() - lastSearch))
 end
 
-function Comm.Selected()
-	if ns.searchOnly and ns.Quests.Pending(ns.searchOnly) then return ns.searchOnly end
-end
-
 -- Your current-step quest(s): a session (Session.lua) that lasts until they
 -- are done. `only`: one open quest of your log to search for (a goal row's
 -- button, a quest menu's row), whatever the route; else the current live step's
@@ -54,9 +50,11 @@ end
 function Comm.Search(only, afterJoin)
 	local why = blocked()
 	if why then ns.Print(why) return false end
+	local wait = Comm.SearchCooldown()
+	if wait > 0 then ns.Debug(L["Wait %d s before searching again."], math.ceil(wait)) return false end
 	local quests
 	if only then
-		quests = ns.Quests.Pending(only)
+		quests = ((ns.Quests.Has(only) or ns.Quests.PreAccept(only)) and ns.Quests.Pending(only))
 			and { { id = only, kind = ns.Quests.Kind(only) or "k" } } or {}
 	else
 		quests = ns.Quests.Relevant()
@@ -65,19 +63,6 @@ function Comm.Search(only, afterJoin)
 		ns.Print(only and L["That quest is not open in your quest log."] or L["No quest to group for on your current step."])
 		return false
 	end
-	-- A click selects the quest for the panel even when the channel is
-	-- unavailable. A delayed join must never restore an old selection.
-	if not afterJoin then
-		local previous = ns.searchOnly
-		ns.searchOnly = ns.UI.IsShown() and only or nil
-		if only and ns.Session.Active() and not ns.Session.Has(only) then
-			Comm.Stop()
-			ns.Session.Stop("changed")
-		end
-		if previous ~= ns.searchOnly then ns.Fire("SELECTION") end
-	end
-	local wait = Comm.SearchCooldown()
-	if wait > 0 then ns.Debug(L["Wait %d s before searching again."], math.ceil(wait)) return false end
 	if not afterJoin and Channels.WaitForJoin("search", function() Comm.Search(only, true) end) then return false end
 	local text, count = Protocol.Search(quests)
 	local sentOn = Channels.SendPublic(text)
@@ -85,7 +70,7 @@ function Comm.Search(only, afterJoin)
 		local now = ns.Now()
 		if now - lastFailSaid >= SEARCH_GAP then
 			lastFailSaid = now
-			if Channels.Locked() then Channels.SayLocked() else ns.Print(L["The finder's channel cannot send right now. Try /polestar finder test."]) end
+			Channels.SaySearchFailure()
 		end
 		return false
 	end
@@ -93,6 +78,8 @@ function Comm.Search(only, afterJoin)
 	ns.searchedAt = lastSearch
 	searchStart = lastSearch
 	ns.Session.Start(quests)
+	-- One quest asked for (a goal row's button, a quest menu): the panel names it.
+	ns.searchOnly = only
 	ns.Debug(L["Search sent on %s for %d quest(s)."], table.concat(sentOn, ", "), count)
 	ns.Fire("SEARCHED", quests, sentOn)
 	run = run + 1
@@ -176,13 +163,12 @@ end
 -- back at once.
 function Comm.StopSearch()
 	Channels.CancelSearch()
-	ns.Here.CancelInvites()
-	ns.searchOnly = nil
 	if not ns.Session.Active() then return end
 	Comm.Stop()
 	run = run + 1
 	pausedRetry = nil
 	ns.searchedAt = nil
+	ns.searchOnly = nil
 	lastSearch = -math.huge
 	ns.Session.Stop("manual")
 	ns.Debug(L["Search stopped."])
@@ -194,10 +180,10 @@ end
 
 local ACCEPTED = { CHANNEL = true, WHISPER = true }
 
-function Comm.Ignored(sender)
+local function ignored(sender)
 	if C_FriendList and C_FriendList.IsIgnored then
 		local ok, r = pcall(C_FriendList.IsIgnored, sender)
-		if ok and ns.Readable(r) then return true end
+		if ok and r then return true end
 	end
 	return false
 end
@@ -275,7 +261,7 @@ local function onMessage(_, prefix, text, chatType, sender)
 		return
 	end
 	ns.Debug("<- %s from %s on %s", m.kind, sender, chatType)
-	if m.kind == "T" or Comm.Ignored(sender) then return end
+	if m.kind == "T" or ignored(sender) then return end
 	if IsInInstance and IsInInstance() then return end
 	if m.kind == "X" then ns.Matcher.Remove(sender) return end
 	if ns.OnTaxi and ns.OnTaxi() then return end
@@ -320,5 +306,4 @@ end
 ns.RegisterEvent("PLAYER_CONTROL_GAINED", resumeFromTaxi)
 ns.On("SESSION", function() if not ns.Session.Active() then pausedRetry = nil end end)
 
-ns.On("ENABLED", function(on) if not on then ns.searchOnly = nil end end)
 ns.Search = Comm.Search

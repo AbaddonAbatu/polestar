@@ -158,14 +158,14 @@ ns.DirectTravelCost = directTravelCost
 -- (Nav.EstimateTravel's own player estimate); a point never counts those.
 -- `coarse` (the player only): kept by the player's coarse position for the
 -- next ranking of the same places (Nav.EstimateTravelCoarse).
-function ns.TravelCost(from, to, coarse)
+function ns.TravelCost(from, to, coarse, noHearth)
 	local nav = ns.Nav
 	local estimate = coarse and from == nil and nav and nav.EstimateTravelCoarse
 	if estimate then
-		local ok, s = pcall(estimate, to)
+		local ok, s = pcall(estimate, to, noHearth)
 		if ok and type(s) == "number" then return s end
 	elseif nav and nav.EstimateTravel then
-		local ok, s = pcall(nav.EstimateTravel, from, to)
+		local ok, s = pcall(nav.EstimateTravel, from, to, nil, noHearth)
 		if ok and type(s) == "number" then return s end
 	end
 	from = from or ns.PlayerPoint()
@@ -340,6 +340,9 @@ local function checkWhen(list)
 		elseif k == "equipped" then
 			-- An item id (format 11).
 			if not isNum(p.item) then return false end
+		elseif k == "party" then
+			-- Nothing more, or the least size of the party, 2 to 5 (format 14).
+			if p.n ~= nil and not (isNum(p.n) and p.n >= 2 and p.n <= 5 and p.n % 1 == 0) then return false end
 		elseif k == "indoors" then
 			-- Nothing more (format 11).
 		elseif not (WHEN_PLACE[k] and isStr(p.name)) then
@@ -800,7 +803,7 @@ Guides.Validate = validate
 ---------------------------------------------------------------------------
 
 -- Every format Polestar has shipped (docs/PACK_FORMAT.md, "Versioning").
-Guides.FORMATS = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true, [8] = true, [9] = true, [10] = true, [11] = true, [12] = true, [13] = true }
+Guides.FORMATS = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true, [8] = true, [9] = true, [10] = true, [11] = true, [12] = true, [13] = true, [14] = true }
 -- Pack ids only Polestar's own packs may give (forge-guide's RESERVED_IDS and
 -- format.js's have the same): a pack registering one is refused, unless it
 -- comes from the addon the id belongs to (RESERVED_ADDON: ours,

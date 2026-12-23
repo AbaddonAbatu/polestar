@@ -222,7 +222,10 @@ function ns.StandingName(n)
 	if type(n) ~= "number" then return nil end
 	local tag = "FACTION_STANDING_LABEL" .. n
 	if type(_G[tag]) ~= "string" then return nil end
-	return GetText and GetText(tag, UnitSex and UnitSex("player")) or _G[tag]
+	local sex = UnitSex and UnitSex("player")
+	local R = ns.Compat and ns.Compat.Readable
+	if R then sex = R(sex) elseif issecretvalue and issecretvalue(sex) then sex = nil end
+	return GetText and GetText(tag, sex) or _G[tag]
 end
 
 -- An item quality, 0 (Poor) to 6 (Artifact).
@@ -853,6 +856,7 @@ function ns.Dispatching() return busDepth > 0 end
 
 local buses = {} -- unit or "" -> { frame, handlers = { event -> { { fn, live }, ... } } }
 local eventDepth, eventsDirty = 0, false
+function ns.EventDispatching() return eventDepth > 0 end
 
 local function settle(bus, event)
 	local list = bus.handlers[event]

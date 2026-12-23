@@ -10,11 +10,62 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { quiet, polestar } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
-const { DATA_DIR } = require('./helpers/dsl');
+const { DATA_DIR, escortData, guideText } = require('./helpers/dsl');
+const { loadData } = require('../tools/lib/dsl/data');
 const cmd = require('../tools/commands/playtest');
-const { playtest, playGuide, SIMULATE, luaValue, chainDone, dungeonPicker } = require('../tools/lib/playtest');
+const { playtest, playGuide, buildSimPack, SIMULATE, luaValue, chainDone, dungeonPicker } = require('../tools/lib/playtest');
+const { playChain } = require('../tools/lib/playtest-honest');
 const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
 const { PACKS, hasLua } = require('./helpers/playtest');
+
+test('release data picks up optional lines only at the corrected position and target (#7097)', () => {
+	const root = tmpdir();
+	const dir = path.join(root, 'data', 'forever');
+	const fixes = path.join(root, 'forever-db', 'corrections');
+	fs.mkdirSync(dir, { recursive: true });
+	fs.mkdirSync(fixes, { recursive: true });
+	const { 92679: blood, 96101: camp } = require('../forever-db/corrections/quests.json');
+	fs.writeFileSync(path.join(fixes, 'quests.json'), JSON.stringify({ 92679: blood, 96101: camp }));
+	const quests = {
+		92679: { objectives: [{ type: 'talk', id: 252800 }, { type: 'talk', id: 252448 }] },
+		96101: { objectives: [{ type: 'event', id: null, text: 'Sit near the campfire (Optional)' }, { type: 'event', id: null, text: 'Gain the Boosted Rest buff' }] },
+	};
+	const flags = () => {
+		fs.writeFileSync(path.join(dir, 'quests.json'), JSON.stringify(quests));
+		const { quests: loaded } = loadData(dir);
+		return [92679, 96101].map((id) => loaded[id].objectives.map((o) => o.optional));
+	};
+	assert.deepEqual(flags(), [[undefined, true], [true, undefined]]);
+	quests[92679].objectives.reverse();
+	quests[96101].objectives.reverse();
+	assert.deepEqual(flags(), [[undefined, undefined], [undefined, undefined]]);
+});
+
+test('a hand-in skips an optional data objective and still checks the next line (#7097)', { skip: !hasLua }, (t) => {
+	const data = escortData();
+	const quest = data.quests[9700];
+	quest.escort = false;
+	quest.objectives[0] = { type: 'talk', id: 196, count: 1, optional: true };
+	const who = { race: 'Human', faction: 'Alliance', cls: 'WARRIOR' };
+	for (const worked of [false, true]) {
+		const text = guideText(['guide forever/test/optional', 'title Optional', 'levels 1-10', 'zone Elwynn Forest',
+			'step Take', '  accept 9700',
+			...(worked ? ['step Hunt', '  kill 6 x3 quest 9700.2'] : []), 'step Return', '  turnin 9700']);
+		const pack = buildSimPack([{ file: 'optional.guide', text }], data);
+		t.after(pack.dispose);
+		assert.ok(!pack.diag.hasErrors(), JSON.stringify(pack.diag.list));
+		const [play] = playGuide(pack, pack.guides[0], who);
+		const missing = playChain(pack.guides, data, who).filter((f) => f.rule === 'R5');
+		if (worked) {
+			assert.ok(play.done, JSON.stringify(play.stuck));
+			assert.deepEqual(missing, []);
+		} else {
+			assert.match(play.stuck.why, /line 2 \(kill 6\),/);
+			assert.equal(missing.length, 1);
+			assert.match(missing[0].reason, /objective 2/);
+		}
+	}
+});
 
 test('looting a quest item puts it in bags and credits every held quest asking for it', { skip: !hasLua }, () => {
 	const collect = (quest, count) => ({ t: 'collect', item: 8392, itemName: 'Blasted Boar Lung', quest, oi: 1, count, map: 1429, x: 50, y: 50 });
@@ -262,4 +313,48 @@ test('the pack folder is the one argument; two folders, or a folder and --pack, 
 	const none = await quiet(() => cmd.run([tmpdir()]));
 	assert.equal(none.result, 2, none.out);
 	assert.match(none.out, /no pack\.json in /);
+});
+
+test('inside-dungeon turn-ins after enter need no outdoor coordinates, while unlocated goals elsewhere still fail', { skip: !hasLua }, () => {
+	const dungeon = { k: 'dungeon', name: 'Shadowfang Keep', map: 33 };
+	const enter = { t: 'enter', location: dungeon.name, map: 1421, x: 44.8, y: 67.8 };
+	const turnin = { t: 'turnin', quest: 1098, title: 'Deathstalkers in Shadowfang' };
+	const dungeonGuide = { id: 'test/sfk', pack: 'test', title: 'SFK', minLevel: 20, maxLevel: 25, steps: [
+		{ when: [dungeon], goals: [enter, turnin] },
+	] };
+	const dungeonPack = {
+		maps: 'w.addMap(1421, { c=0, left=100, right=0, top=100, bottom=0 })',
+		loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(dungeonGuide)}))`,
+	};
+	const [ok] = playGuide(dungeonPack, dungeonGuide, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR', dungeonMaps: [33] });
+	assert.deepEqual(Object.values(ok.missing), [], 'dungeon turn-in after enter needs no outdoor map coordinates');
+
+	const bareGuide = { id: 'test/bare-loc', pack: 'test', title: 'Bare', minLevel: 1, maxLevel: 10, steps: [
+		{ goals: [turnin] },
+		{ goals: [enter, turnin] },
+		{ when: [dungeon], goals: [turnin, enter] },
+		{ when: [dungeon], goals: [turnin] },
+		{ when: [dungeon], goals: [{ t: 'enter', location: dungeon.name }, turnin] },
+		{ when: [{ ...dungeon, neg: true }], goals: [enter, turnin] },
+		{ when: [dungeon], goals: [{ ...enter, location: 'Silverpine Forest' }, turnin] },
+	] };
+	const barePack = {
+		maps: dungeonPack.maps,
+		loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(bareGuide)}))`,
+	};
+	const [miss] = playGuide(barePack, bareGuide, { race: 'Scourge', faction: 'Horde', cls: 'WARRIOR' });
+	assert.deepEqual(miss.missing, bareGuide.steps.map(({ goals }, i) =>
+		`step ${i + 1} goal ${goals.indexOf(turnin) + 1}: turnin ${turnin.title}`));
+});
+
+test('the solo playtest follows !party even when it opts into group quests', () => {
+	const a = { id: 'a', next: 'b', steps: [
+		{ when: [{ k: 'party' }], goals: [{ t: 'turnin', quest: 11 }] },
+		{ when: [{ k: 'party', neg: true }], goals: [{ t: 'turnin', quest: 12 }] },
+	] };
+	const b = { id: 'b', steps: [{ goals: [{ t: 'accept', quest: 21, pre: [11] }, { t: 'accept', quest: 22, pre: [12] }] }] };
+	const who = { race: 'Human', faction: 'Alliance', cls: 'WARRIOR' };
+	assert.deepEqual(chainDone([a, b], b, who, 'do').done, [12]);
+	a.nextWhen = { b: [{ k: 'party' }] };
+	assert.deepEqual(chainDone([a, b], b, who, 'do').done, []);
 });

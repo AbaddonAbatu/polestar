@@ -431,6 +431,19 @@
 			"note": "horde/50-60/04-azshara, step \"Blackrock Depths\": portal floor at the bottom of Blackrock Mountain."
 		},
 		{
+			"id": "rec-1428-32.9-25.3",
+			"map": 1428,
+			"x": 32.9,
+			"y": 25.3,
+			"frame": "live",
+			"z": 286,
+			"source": {
+				"kind": "recording",
+				"ref": "123 players entered Blackrock Spire near 32.88,25.27 in Burning Steppes. The server exit (1470) is at height 287.2. Walks from both gates and the Molten Span reach the portal floor at 286."
+			},
+			"note": "Dungeon Set 2, the shared Upper and Lower Blackrock Spire portal (#7019)."
+		},
+		{
 			"id": "rec-1413-46.6-35.7",
 			"map": 1413,
 			"x": 46.6,
@@ -442,6 +455,32 @@
 				"ref": "#3866: 387 recorded entries into Wailing Caverns (instance 43) under Lushwater Oasis at 46.6,35.7; the walking grid's cave floor at the portal is z 87, below the outdoor surface at 108"
 			},
 			"note": "horde/02-the-barrens, step \"Wailing Caverns\": cave portal floor under Lushwater Oasis."
+		},
+		{
+			"id": "6694-stv-kurzen-cave-elite",
+			"map": 1434,
+			"x": 48.87,
+			"y": 8.56,
+			"frame": "era",
+			"z": 24.5,
+			"source": {
+				"kind": "client",
+				"ref": "#6694: forever-db spawn.jsonl places Kurzen Elite (939, spawn 2) inside the eastern Kurzen cave at world -11533,-897.5, z 24.5 (era 48.87,8.56), matching data/recorded/quests.json 97047.1 (48.81,8.23)"
+			},
+			"note": "horde/40-50/01-stranglethorn-vale, step \"Kurzen Compound: Compound Cage Key\": eastern cave entrance hall floor."
+		},
+		{
+			"id": "6694-stv-kurzen-cave-subchief",
+			"map": 1434,
+			"x": 49.17,
+			"y": 6.34,
+			"frame": "era",
+			"z": 18.4,
+			"source": {
+				"kind": "client",
+				"ref": "#6694: forever-db spawn.jsonl places Kurzen Subchief (978, spawn 2) inside the Kurzen cave chamber at world -11438.5,-917, z 18.4 (era 49.17,6.34)"
+			},
+			"note": "horde/40-50/01-stranglethorn-vale, step \"Kurzen Compound: Compound Cage Key\": eastern cave Subchief chamber floor."
 		},
 		{
 			"id": "5745-grizzled-den-frosthowl",
@@ -468,6 +507,19 @@
 				"ref": "#5745: Mountaineer Cornelius's goto (42.9,49.6 era) in the same Grizzled Den step lies inside the cave under the hilltop; the walking grid's floors there are the hilltop (496) and the indoor cave floor at 352 (WMOAreaTable 20994, The Grizzled Den)"
 			},
 			"note": "01-dun-morogh (Gnome and Dwarf), step \"The Grizzled Den\": Mountaineer Cornelius inside the cave."
+		},
+		{
+			"id": "rec-1441-26.43-32.93",
+			"map": 1441,
+			"x": 26.43,
+			"y": 32.93,
+			"frame": "era",
+			"z": 100,
+			"source": {
+				"kind": "in-game-check",
+				"ref": "#6581 (Meta, 0.5.0.2): /polestar where 1441 @26.43,32.29 live z 100 height zero on the cliff, 19 yd from the planks' trigger at 26.43,32.93 above Windbreak Canyon"
+			},
+			"note": "forever/horde/07-ashenvale & forever/horde/30-40/02-thousand-needles: Test of Faith (1149) complete at the end of the wooden planks on the cliff (z 100), not the canyon floor below."
 		}
 	]
 }

@@ -18,7 +18,6 @@ return {
 
 	-- Step 2: Ratchet
 	-- {area:392} Ratchet · {zone:1456} Thunder Bluff · {zone:1441} Thousand Needles · {npc:5901} Islen Waterseer
-	-- was: ["Fly to {area:392} (from {area:378} if you come from the {zone:1441} guide, else from the flight master nearest you). {npc:5901} camps on the coast a short walk south of the town; fly on to the Crossroads from {area:392}."] = "飞往{area:392}（接着{zone:1441}指南做的话就从{area:378}飞，否则找离你最近的飞行管理员）。{npc:5901}在镇南边不远的海岸上扎营。然后从{area:392}飞往十字路口。"
 	["Fly to {area:392} (from {zone:1456} if you come from the {zone:1441} guide, else from the flight master nearest you). {npc:5901} camps on the coast a short walk south of the town; fly on to the Crossroads from {area:392}."] = "飞往{area:392}。刚走完{zone:1441}路线就从{zone:1456}出发，否则找最近的飞行管理员。出镇往南走一小段，{npc:5901}就在海边扎营。办完后从{area:392}飞往十字路口。",
 	-- {npc:5901} Islen Waterseer · {item:6637} Water Sapta
 	["{npc:5901}: your {item:6637}, for the brazier"] = "{npc:5901}：用于火盆的{item:6637}",
@@ -30,7 +29,6 @@ return {
 
 	-- Step 4: Fly to the Crossroads
 	-- {zone:1456} Thunder Bluff · {zone:1441} Thousand Needles
-	-- was: ["Fly to the Crossroads: from {area:378} if you come from the {zone:1441} guide, else from the flight master nearest you."] = "飞往十字路口。如果你是从{zone:1441}指南过来的，就从{area:378}出发。其他情况找离你最近的飞行管理员。"
 	["Fly to the Crossroads: from {zone:1456} if you come from the {zone:1441} guide, else from the flight master nearest you."] = "飞往十字路口。刚走完{zone:1441}路线就从{zone:1456}出发，否则找最近的飞行管理员。",
 
 	-- Step 5: Korran
@@ -407,14 +405,12 @@ return {
 	-- Step 71: Go'shek Farm
 	["Go'shek Farm"] = "格沙克农场",
 	-- {npc:2733} Apothecary Jorell · {item:278462} Packaged Tonics
-	-- was: ["South-west to {npc:2733}'s lab shack at Go'shek Farm: the case of {item:278462} sits inside."] = "向西南前往格沙克农场，找到{npc:2733}用作实验室的小屋，里面放着一箱{item:278462}。"
 	["Head west-south-west to {npc:2733}'s lab shack at Go'shek Farm: the case of {item:278462} sits inside."] = "向西偏南走，到格沙克农场找{npc:2733}做实验的小屋。装着{item:278462}的箱子就在屋里。",
 
 	-- Step 72: Northfold Manor
 	-- {area:313} Northfold Manor · {npc:2706} Tor'gan
 	-- plural, as words: Bloodstone Amulets = {item:4495} Bloodstone Amulet
-	-- was: ["Head west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "向西穿过高地，前往{area:313}西北边缘（29.1,28.4至29.3,26.9）。击杀西侧院落里的辛迪加路霸（30-31级），收集{npc:2706}要的血石护符，避开东南方更远处的稀有怪歌唱者。"
-	["Continue north-west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "继续往西北穿过高地，到{area:313}西北边缘（29.1,28.4到29.3,26.9）。在西边的院子里击杀辛迪加路霸（30-31级），收集{npc:2706}要的血石护符。避开东南方的稀有怪歌唱者。",
+	["Syndicate Highwaymen in the yards of {area:313} drop Bloodstone Amulets for {npc:2706}.\nCareful: watch for Singer, a rare enemy at the manor."] = "",
 	-- {item:4495} Bloodstone Amulet
 	["{item:4495}, north-west Northfold Manor Syndicate"] = "{item:4495}，由诺斯弗德农场西北部的辛迪加成员掉落",
 
@@ -466,6 +462,7 @@ return {
 	-- ["Boulderfist camp"] = "石拳营地",
 	-- ["City of Dalaran"] = "达拉然城",
 	-- ["Coming from the {zone:1441} guide, you stand beside {area:378}'s flight master: this guide flies on from here."] = "如果接着{zone:1441}的指南做，你就在{area:378}的飞行管理员旁边。本指南从这里起飞。",
+	-- ["Continue north-west across the highlands to the north-western edge of {area:313} (29.1,28.4 to 29.3,26.9): Syndicate Highwaymen (30-31) hold the western yards and drop Bloodstone Amulets for {npc:2706}, clear of the rare mob Singer further south-east."] = "继续往西北穿过高地，到{area:313}西北边缘（29.1,28.4到29.3,26.9）。在西边的院子里击杀辛迪加路霸（30-31级），收集{npc:2706}要的血石护符。避开东南方的稀有怪歌唱者。",
 	-- ["Daggerspine naga"] = "刺脊纳迦",
 	-- ["Daggerspine shore"] = "刺脊海岸",
 	-- ["Fly from {area:484} to {area:1638} and train with {npc:3033} on {area:1639}; fly on to the Crossroads from there."] = "从 {area:484} 飞往 {area:1638}，到 {area:1639} 找 {npc:3033} 学习技能；再从那里飞往十字路口。",

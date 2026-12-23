@@ -30,7 +30,7 @@
 //       enders; a step titled with an NPC's name has a goal at that NPC; a
 //       quest with several givers and no `npc` must resolve to the one near
 //       the player.
-//   R5  turn-in: the quest is in the log and every objective was credited by
+//   R5  turn-in: the quest is in the log and each required objective was credited by
 //       an earlier line (a kill, collect, use, talk or interact tied to it, or
 //       the mobs and items it names); with the local knowledge base, its
 //       required steps (use an item, combine, summon, escort, buy, loot an
@@ -46,6 +46,7 @@
 //   const findings = honestPlay(guides, data, (root) => [{ race: 'Orc', faction: 'Horde', cls: 'WARRIOR' }], { kb });
 //   // [{ rule, severity: 'fail'|'warn', guide, file, line, step, title, reason, repair }]
 
+const { requiresParty } = require('./dsl/when');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Geo } = require('./planner/geo');
@@ -317,6 +318,7 @@ function whenHolds(w, when) {
 				break;
 			}
 			case 'group': ok = w.groups === 'do'; break; // playtest's answer at group quests (skip: the solo route)
+			case 'party': ok = false; break; // the playtest plays alone: no party (so `!party` holds)
 			case 'dungeon': ok = !!(w.chosen && w.chosen(p)); break; // the dungeons the player chose (none: the solo route)
 			case 'bound': ok = !p.name || w.bound == null || String(w.bound).toLowerCase() === String(p.name).toLowerCase(); break;
 			case 'taxi': { // a flight path learnt on the way (a getfp), by its node, else its name
@@ -636,6 +638,7 @@ function turnin(w, g, x, gi, find) {
 	const e = w.log.get(x.quest);
 	if (q) {
 		(q.objectives || []).forEach((o, i) => {
+			if (o.optional === true) return;
 			const need = o.count || 1;
 			const got = o.type === 'item' ? Math.max(w.bags.get(o.id) || 0, e.credit[i] || 0) : e.credit[i] || 0;
 			if (got < need) {
@@ -774,7 +777,7 @@ function chains(guides, faction = null) {
 	const theirs = new Set(guides.filter((g) => !side(g)).map((g) => g.id));
 	const optionsOf = (g) => (g.nextChoices && g.nextChoices.length ? g.nextChoices : g.next ? [g.next] : []).filter((id) => !theirs.has(id));
 	const nextOf = (g) => {
-		const opts = optionsOf(g);
+		const opts = optionsOf(g).filter((id) => !requiresParty(g.nextWhen?.[id]));
 		return opts.find((id) => !(g.nextWhen && g.nextWhen[id])) || opts[0] || null;
 	};
 	// Roots: guides no option of another leads to (a catch-up guide is not one).

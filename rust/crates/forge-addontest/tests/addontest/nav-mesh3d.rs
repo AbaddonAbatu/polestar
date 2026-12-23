@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use flate2::read::ZlibDecoder;
-use forge_addontest::run::{addons_dir, dir_files, lua_string, parse_emitted, stubs_dir};
+use forge_addontest::run::{addons_dir, dir_files, lua_string, parse_emitted, path_dir, stubs_dir};
 use forge_navmesh::cost::{Profile, Style};
 use forge_navmesh::router::{MeshRouter, SearchOpts};
 use mlua::Lua;
@@ -92,7 +92,7 @@ fn open_nav3d_lua(pack: &Path, native_zlib: bool, before_lua: &str) -> (Lua, std
 	let stubs = stubs_dir();
 	let mut init = format!(
 		"package.path = {} .. package.path\ndofile({})\ndofile({})\n",
-		lua_string(&format!("{}/?.lua;", stubs.display())),
+		lua_string(&format!("{}/?.lua;", path_dir(&stubs))),
 		lua_string(&stubs.join("wow_stub.lua").to_string_lossy()),
 		lua_string(&stubs.join("stub_encoding.lua").to_string_lossy()),
 	);
@@ -935,4 +935,98 @@ emit({{ ok = pts ~= nil, cost = pts and cost or -1, ms = ms, endX = pts and pts[
 	assert!(both_ok >= 100, "expected >=100 reachable parity pairs, got {both_ok}");
 	assert_eq!(mismatch_reach, 0, "Rust vs Lua reachability mismatches: {outliers:?}");
 	assert!(pct(&rel_deltas, 0.95) <= 2.5, "p95 Rust<->Lua cost delta too high: {:.2}%", pct(&rel_deltas, 0.95));
+}
+
+#[test]
+fn format6_blocked_connectors_are_absent_on_both_headings() {
+	let Some(pack) = pack_root() else { return };
+	let router = load_rust_router(&pack, &[0, 1, 2991]);
+	for (place, map, a, b) in [
+		("Red Cloud Mesa", 1, [-2796.665, -217.066, 54.530], [-2794.952, -216.515, 51.703]),
+		("Stormwind flight master", 0, [-8855.555, 542.312, 106.416], [-8850.932, 546.334, 97.390]),
+		("Zephras Isle", 2991, [4049.933, 2240.867, 998.593], [4065.6, 2244.089, 990.467]),
+		("Wetlands", 0, [-3698.199, -804.266, 13.778], [-3710.879, -801.706, 10.818]),
+		("Blackfathom", 1, [4155.868, 903.601, 9.814], [4157.548, 902.955, -18.453]),
+		("Salty Sailor", 0, [-14451.599, 486.8, 30.199], [-14453.72, 488.922, 13.578]),
+		("Booty Bay boardwalk", 0, [-14457.466, 465.067, 15.372], [-14453.44, 467.08, 2.572]),
+		("Ironforge flight", 0, [-4711.892, -1107.733, 504.524], [-4720.132, -1112.133, 502.337]),
+		("Ironforge upper landing", 0, [-4757.999, -1033.688, 511.296], [-4761.421, -1028.177, 502.496]),
+		("Ironforge shop", 0, [-4925.172, -996.799, 501.511], [-4920.221, -1002.4, 502.267]),
+		("Riverglades", 0, [-8108.958, -4173.706, 30.430], [-8106.754, -4163.555, 30.448]),
+	] {
+		let near = |p: [f32; 3], q: [f32; 3]| (0..3).all(|k| (p[k] - q[k]).abs() < 0.05);
+		for link in &router.continents[&map].offmesh {
+			let (s, e) = ([link.sx, link.sy, link.sz], [link.ex, link.ey, link.ez]);
+			assert!(!(near(a, s) && near(b, e) || near(a, e) && near(b, s)), "{place}: {link:?}");
+		}
+	}
+}
+
+#[test]
+fn format6_departures_floors_swims_and_farm_fences() {
+	let Some(pack) = pack_root() else { return };
+	let (lua, _out) = open_nav3d_lua(&pack, true, "");
+	lua.load(
+		r#"
+local P = Polestar_NavEngine
+P.budget = math.huge
+local function walk(c,x,y,z,X,Y,Z)
+	return P.FindSync(c,{x=x,y=y,z=z},{x=X,y=Y,z=Z},{style="balanced",walkLevel=0,priceTerrain=true})
+end
+local function departure(...)
+	local line = assert(walk(...))
+	local a,b = line[1],line[2]
+	assert(P.Sight((...),a.x,a.y,a.z,b.x,b.y,b.z,nil,true))
+	return line
+end
+for _,z in ipairs({34.3,false}) do
+	local p = departure(0,2245,247.9,34.2,2269.5,244.9,z or nil)
+	assert(math.abs(p[2].x-2247.548)<.1 and math.abs(p[2].y-249.654)<.1,"Brill turn")
+end
+departure(0,-9386.4583,-3067.7083,149.497,-9439.1,-3080.3,136.7)
+departure(0,1572.8,206.2,-40.8,1590.4,206.8,-54.3)
+departure(1,-2882.29167,-282.29167,53.91636,-2882.29167,-292.70833,54.01815)
+departure(1,2230.20833,-2530.20833,89.81557,2236.45833,-2530.20833,89.44606)
+-- The straight chord climbs the east face of Ghost Walker Post. The
+-- original corridor has room to go round the end of the boundary.
+local bend = assert(P.FindSync(1,{x=-1386.6653645833,y=1670.8392961949,z=64.892353327859},
+	{x=-1346.48374511,y=1654.3712549145,z=66.489051069677},{style="balanced"}))
+assert(#bend>=3)
+for i=2,#bend do
+	local a,b=bend[i-1],bend[i]
+	if a.y>=1657.2 and b.y<1657.2 then
+		assert(a.x+(b.x-a.x)*(1657.2-a.y)/(b.y-a.y)<-1355.7,"Desolace cliff")
+	end
+end
+local shop = assert(walk(0,-5027.2,-807,496.5,-4916.6689,-1000.9832,502.1))
+for i=2,#shop do
+	local a,b = shop[i-1],shop[i]
+	if b.cls == 0 then
+		assert(P.Sight(0,a.x,a.y,a.z,b.x,b.y,b.z,nil,true),"Ironforge wall")
+	end
+end
+local function floor(x,y,z,X,Y,Z)
+	local p,why = walk(0,x,y,z,X,Y,Z)
+	assert(p and math.abs(p[1].z-z)<1 or not p and why=="no safe walking route")
+end
+floor(-5381.9,-2952.5,322.1,-5386.6,-2949.3,329.7)
+floor(-13251.0417,-519.7917,17.646,-13276.0417,-488.5417,32.422)
+floor(-10456.3,1938.9,18,-10426.1,1893.6,7.1)
+assert(walk(0,-9953.125,434.375,34.844,-9946.875,434.375,34.728))
+assert(walk(0,-9826.04167,1257.29167,41.422,-9826.04167,1267.70833,41.253))
+assert(walk(0,-365.625,51.04167,54.741,-371.875,51.04167,54.335))
+assert(walk(0,2286.45833,1455.20833,33.333,2286.45833,1448.95833,33.333))
+for _,line in ipairs({assert(walk(1,4127.5,867.3,10,4253.9,817.7,-7.1)),(assert(walk(1,4253.9,817.7,-7.1,4127.5,867.3,10)))}) do
+	local below = false
+	for i=2,#line do
+		local a,b=line[i-1],line[i]
+		if b.cls==4 then assert(math.abs(a.x-4155.868)>1,"fall through the covered pool") end
+		if b.cls==2 and a.z<=-19.9 and b.z<=-19.9 and math.min(a.y,b.y)<898 and math.max(a.y,b.y)>906 then below=true end
+	end
+	assert(below,"swim under the wall")
+end
+"#,
+	)
+	.exec()
+	.unwrap();
 }

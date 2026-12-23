@@ -1374,7 +1374,8 @@ Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {.
 
 ### Polestar.API — calls other addons build on
 
-`Core/API.lua` holds `Polestar.API.version` (1) and `API.ReplaceSteps`.
+`Core/API.lua` holds `Polestar.API.version` (1), `API.ReplaceSteps`,
+`API.GetProgressSnapshot`, `API.IsItemNeeded` and `API.PaintBagButton`.
 [docs/API.md](API.md) lists every call another addon may rely on, with its
 arguments, returns and messages, and the version rule; most of them live in
 their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
@@ -1382,6 +1383,21 @@ their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
 forge-addontest's `api.rs` pins that page (it loads Core and Lookup only, so
 none of the calls may need the guide window): a change that breaks one of
 them raises the version and says so on that page and in the changelog.
+
+`API.GetProgressSnapshot()` reads the active tab without opening a window.
+At the end of an evaluation, `Core/Engine.lua` records which guide, steps,
+character and account settled. The first reader builds a small table of
+scalar fields from the live step, the viewed step if different, and up to
+three following steps. Each reader gets a separate deep copy. The snapshot
+has its own `schemaVersion` (1). No reader means no snapshot allocation.
+
+The read uses the engine's goal and step rules with temporary working
+tables. `Compat.Untracked` keeps those reads out of the engine's event and
+bag watches. A cold index, a check that would change navigation or start a
+timer, or a work limit can cut the preview short. The API reports that
+explicitly and keeps the steps already confirmed. During dispatch or while
+an evaluation is pending it returns `not_ready`. The limits and return
+fields are in [the snapshot contract](API.md#read-the-active-guides-progress).
 
 ### Compat — the client's game data goes through here
 
@@ -1618,6 +1634,7 @@ Polestar.Hooks.UnitLines(owner, fn(tooltip, unit))               -- GameTooltip
 Polestar.Hooks.ObjectLines(owner, fn(tooltip, objectID, name))   -- GameTooltip; either may be nil
 Polestar.Hooks.QuestRows(owner, fn(tooltip, kind, id, name, row, rowType, data) -> true)  -- the client's own quest rows on a unit or object tooltip, each before it is drawn; true leaves it out
 Polestar.Hooks.PinLines(owner, fn(tooltip, layer, pin))          -- a map pin's tooltip (world map, minimap), after the pin's own lines; layer the Pins.SetLayer name (stable fields below)
+Polestar.Hooks.TrainerLines(owner, fn(tooltip, link, itemID))   -- GameTooltip on a trainer's recipe: the item it makes (GetTrainerServiceItemLink); none for a rank
 Polestar.Hooks.ItemClick(owner, fn(link, itemID))                -- modified clicks on chat links, bag and loot items
 Polestar.Hooks.AddLine(tooltip, left, right?, r, g, b, rr, rg, rb)
 
@@ -4691,7 +4708,7 @@ Polestar.Nav.Trip() -> { target, name, label, ends, inside } | nil   -- the trip
 Polestar.Nav.EndTrip(arrived) -> ok                    -- back to the guide: the trip's target lets go
 Polestar.Nav.BackToGuide() -> ok                       -- any point picked by hand lets go (a trip as EndTrip); false on the guide's own
 Polestar.Nav.MoveTarget(target, map, x, y) -> ok       -- a point of your own that moves (a party member): the same target, its arrival kept (one chime)
-Polestar.Nav.Hold(map, x, y, label, f, z) -> target | nil  -- the arrow held there over every other target until Unhold (the death helper); z: the floor's height there, optional
+Polestar.Nav.Hold(map, x, y, label, f, z, reachedRadius) -> target | nil  -- hold the arrow over every other target until Unhold. Optional floor z. For a point already in reach, reachedRadius (yards) suspends routing until replaced.
 Polestar.Nav.Unhold()
 Polestar.Nav.IsHeld() -> bool
 Polestar.Nav.GetTarget() -> waypoint | nil
@@ -4816,7 +4833,15 @@ while the step is still the one it was picked on, as an override always is).
 While held, `Nav.HiddenWithGuide()` is false. The corpse is held with the
 height of the floor the character died on (`Walk.Floor` at `PLAYER_DEAD`,
 kept as `QoL.State().diedAt` while it is within 10 yd of the corpse), so the
-walk back ends on it: a corpse in a cave, not the ground above it.
+walk back ends on it: a corpse in a cave, not the ground above it. Within
+about 40 yards of an outdoor corpse, the arrow rests as arrived and chat
+says "You can resurrect here" once per death (#3013). The helper measures
+straight-line distance including height when the corpse's floor is known.
+It waits for a ghost floor then, or for every candidate floor to be close
+enough. Without a recorded corpse floor it uses map distance. The hold
+skips route planning until the ghost moves beyond 45 yards or the vertical
+gap exceeds 40 yards. An instance entrance, Spirit Healer or ghost-only
+NPC keeps its ordinary target.
 
 #### Materials: gathered or bought (`Core/Materials.lua`)
 
@@ -5000,10 +5025,26 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   `C_Map.GetUserWaypoint()` a frame after `USER_WAYPOINT_UPDATED`, once
   for all changes that frame. The event has no source. The bridges finish
   recording their own writes first, including pins set through Waypoint UI.
+  The first native read accounts for rounding. Subsequent reads compare
+  the native coordinates exactly so even a nearby replacement stays put.
+  If the client temporarily blocks a read, Journey keeps the original
+  selection and retries on landing, world entry, a new area or combat end.
+  These events do no waypoint work when there is no read waiting.
   Journey ignores those pins and follows a new external one through
   `API.Navigate("Blizzard", ...)`. The game's pin stays clickable, with no
   second target pin or write back through either bridge. Clearing the pin
   releases only that override, even under a corpse run. A later pick stays.
+  During `STEP_CHANGED` and `GUIDE_CHANGED`, `Engine.AutomaticStepChange()`
+  distinguishes player choices from automatic progress, showing the guide
+  again and in-place updates (saved tabs rebuilt when the quest log loads,
+  `ReloadTab` and `API.ReplaceSteps`). Automatic changes leave the pin
+  selected, including across a flight. A guide goal or step click, a successful
+  waypoint key press or **Back to the guide** returns it to the guide.
+  Map and window clicks use `Nav.PointAtGoal` for direct guide points.
+  Other addons can still use `Nav.SetTarget` without clearing a native pin.
+  Journey clears the native pin only if it still owns the followed target
+  and the map and original coordinates match exactly. A guide choice also
+  takes precedence over a pending read from earlier in the same frame.
   A client without the event or getter skips native following. The minimap
   only pings, so with `nav.mapPlan` also on, Ctrl-click there uses the same
   temporary trip as Shift-click. Ctrl-click its minimap pin to let it go.
@@ -5606,6 +5647,15 @@ permission; `addon/Polestar_Nav/CREDITS.md`).
   "Route line on the minimap") takes the line, and the trail that stands in
   for it, off the minimap and keeps the guide pin (`surfaces()` here,
   `updateTrail` in `Nav/Layers.lua`).
+- `nav.routeMarkers` (default on) marks jumps, climbs, drops, lift platforms
+  and entrances. A double red chevron flags drops over 14.57 yards unless
+  the live link identifies water or the baked landing starts a swim.
+  `Nav/RouteActions.lua` records moves at the segment's end through smoothing
+  and publishes markers at its start. Covered runs join across gaps up to
+  10 yards. Runs of at least 20 yards that start ahead dim to 58% opacity
+  until the player reaches the entrance. The two maps reuse their own
+  texture pairs. Rebuild the glyphs with `python3 tools/media/nav/actions.py`
+  and Pillow. [See the symbols on a sample route](preview/route-markers.png).
 - `nav.dotColor` (default `"route"`, the colours above) paints the walks one
   of `RouteLines.DOT_COLORS` (cyan, magenta, white: apart from the minimap's
   yellow herb and ore blips and gold quest marks) on both maps; flights,
@@ -8483,8 +8533,8 @@ asks Party.lua only whether every member runs Polestar.
 
 ### Group Finder — Quests/GroupFinder.lua, GroupFinder/
 
-Find a group matches Polestar players on the same quests. Players here also
-finds people in the zone through the game's own tools. On by default since 0.5.0 (`groupFinder.enabled` and
+Players on the same quests who run Polestar, found and grouped with by a
+click. On by default since 0.5.0 (`groupFinder.enabled` and
 `groupFinder.autoReply`, Settings > Group Finder > Essentials; profiles
 saved before 0.5.0 keep their off state via the `groupFinderOn` migration);
 auto-grouping, auto-retrying, sharing your position and opening near a quest
@@ -8510,7 +8560,12 @@ stay off by default, and chat messages only ever run on a click or a key.
   quest menu), each with its
   objective counts, the map, level, class, group size, flags (auto-group,
   faction) and the client's language; never the position. It goes over the
-  finder's channel, `PSGroupFinder`, joined 6 s after the finder turns on and
+  finder's per-zone channel, `PSZ<zone><tag>` (rotated daily by server UTC day,
+  with automatic fallback slots `2..8` if a slot is passworded, banned,
+  moderated, or server-disabled; sub-maps roll up to their parent zone; capital
+  cities, instances, and flight paths stay out of channels while idle and
+  capitals join on demand when the panel opens or a search starts), joined 6 s
+  after the finder turns on and
   taken out of every chat window. The channel is hidden, not private: anyone
   can join it and read the searches said there (name, level, class, zone,
   quests). Answers (`R`) and the search's updates (a quest done, the search
@@ -8562,9 +8617,9 @@ stay off by default, and chat messages only ever run on a click or a key.
   combat (retries once clear). Players outside 350 yd, in another zone, with
   an unknown position, or on an older 0.4.5.x client stay in the list for a
   manual invite.
-- **Messages** (`Messages.lua`): announce, invite, ask, here, hello, goodbye, each
+- **Messages** (`Messages.lua`): announce, invite, ask, hello, goodbye, each
   a switch (`<kind>On`) and a text (`announceMsg`, ..., in English for every
-  client, Options' text rows). `{quests}`, `{progress}` and `{zone}` are filled when
+  client, Options' text rows); `{quests}` and `{progress}` are filled when
   said. Only ever said from a click or a key: Announce (a public channel,
   `announceTo`), Invite and Ask (whispered), and the message box
   (`UI/PartyBox.lua`, `partyBox`): when a group formed through the finder
@@ -8585,98 +8640,6 @@ stay off by default, and chat messages only ever run on a click or a key.
   settings, a popover made by `UI.QuickSettings.New` as the guide window's.
   `Nearby.lua` opens it near the live step's objective (`openNear`, off); its
   look every 2 s runs only while the finder and `openNear` are on.
-
-#### Players here
-
-The magnifier beside the cog, **Find players in this zone** and **Search
-again** run the same zone search (`Here.lua`, `UI/Here.lua`). All require
-a click outside combat. When `Channels.Best()` finds no usable channel,
-the panel explains why quest matching is unavailable and puts the zone
-button first. Its tooltip includes `/polestar finder test`. **Retry quest
-search** still runs the normal quest search. When the channel returns, the
-panel restores its usual layout without starting a search. If the step has no
-open quest, right-click one in the quest log and choose **Find a group for
-this quest**. The panel, Announce and Ask keep that choice even if the join
-fails or nobody answers. Stop or close the panel to clear the selection.
-An active channel session still owns its own list of pending quests.
-
-- **Sources.** Look up the zone's localized activity, cache a successful
-  match and request listings from `C_LFGList`. A change in availability or
-  a rejected search invalidates the cache for the next click. The game has
-  one listings result set. Leave an open, searching or selected Browse tab
-  alone, even when hidden, and ignore results if the browser takes over.
-  Prefer the game's filtered results. Extensions that filter the browser's
-  rows apply only there. They cannot filter independent Who replies. A secure
-  button sends `/who z-"Zone"` because Forever blocks direct `SendWho`.
-  Clear the macro after the click. Accept subzones in the reply because
-  the server already applied the zone filter. While waiting, save Who
-  routing and the subscribed Blizzard frames. Leave both the standard Who
-  window and the Group Finder's Who tab alone when visible. If either opens
-  during a request or a listener cannot be suspended, drop the Who query
-  and keep the independent listing search. Restore subscriptions and routing
-  on cancellation, delivery or timeout. Ignore results outside the pending
-  request. A zone change clears both sources. An unreadable name, failed
-  read or timeout marks results as incomplete. Only successful replies can
-  establish zero results. If neither source can start, keep the current
-  zone's results and let the player retry immediately.
-- **Cost.** One request per source per click, at least 15 seconds between
-  searches and an 8-second timeout. Merge by character name, keeping group
-  size even when Who replies last. Use the leader's level and class. For a
-  group, accept the first member's details only when their name or leader
-  flag identifies them as the leader. Show open listings first and full
-  parties last. Only listings prove party size. Within each set, prefer
-  eligible players near your level. A low-level hint uses the first
-  quest's minimum. Six reusable rows show one page. New results and quest
-  or level changes can trigger a sort. The countdown never polls either
-  service or sorts the list.
-- **Contact.** Zone results establish no shared quest and never enter the
-  channel's auto-group protocol. Hover over Ask for the exact whisper.
-  A listed group can only be asked to invite you. A solo player can also
-  be invited directly. Ask observes the message box and `hereOn` switches.
-  Edit `hereMsg` under Group Finder > Messages > Players here.
-- **Replies.** `HereActions.lua` keeps a successful Ask for five minutes.
-  With `hereAutoInvite` enabled before asking (off by default), a clear
-  yes from that character can trigger one invitation. The default whisper
-  mentions answering in your language or typing `inv`. Custom text stays
-  as written. A no ends the request, even if a later whisper says yes.
-  An invitation from this list holds one place until the player joins or
-  the game's 60-second invitation window expires. Further opt-in replies
-  wait in arrival order, within the original five minutes from Ask.
-  A roster change or an expired invitation can free a place. A refusal
-  withdraws a waiting reply. Joining ends a pending request even if a
-  refresh has cleared the player's row. Disbanding or changing the
-  selected quest cancels the wait. No one is removed from the group.
-  Recheck the pending quest, current result, party, permissions, ignore
-  list and player state first. Closing the list cancels automatic invitations.
-  No reply can accept an incoming invitation.
-  Profile strings exclude both the message and the automatic invite setting.
-
-Whispers carry no client locale. Recognize up to four words across all
-supported languages, regardless of the searcher's language filters. Build
-the word index once. Each reply needs a clear yes or no. Ignore case and
-split on spaces, commas, periods and exclamation marks. Short additions
-like `please`, `me` or `danke` carry no decision on their own. This accepts
-`ja, gerne!`, `klar ja`, `inv me pls` and `nein danke` without listing phrases.
-Questions, conflicting answers and unknown words leave the request alone,
-so `ja?` and `yes, but later` cannot trigger an invitation.
-
-| Language | Accept | Decline |
-|---|---|---|
-| English | yes, sure, ok, inv, invite | no |
-| French | oui | non |
-| German | ja, klar, gern, gerne | nein |
-| Spanish | sí, si, claro | no |
-| Italian | sì, si | no |
-| Portuguese | sim | não, nao |
-| Russian | да | нет |
-| Turkish | evet | hayır, hayir |
-| Korean | 네, 예 | 아니요, 아니오, 아뇨 |
-| Chinese (simplified and traditional) | 是, 是的, 好, 好的, 可以 | 否, 不, 不是, 不用, 不要, 不行 |
-
-`tests/group-finder-here.test.js` exercises both event orders, the secure
-button, missing or delayed responses, name handling, paging, invite consent
-and a 50-player idle check. Verify the actual macro and Who window in
-Forever with the finder channel unavailable.
 
 #### What goes over the wire, what is read, how often, and on whose word
 
@@ -8709,7 +8672,7 @@ faction. `<lang>`: the
 client's language, one letter. Nothing else leaves: no name typed by the
 player, no free text, no item, no money. Profile strings never carry the
 finder's switches that act or speak for the player (`enabled`, `autoGroup`,
-`autoReply`, `shareCoords`, `hereAutoInvite`) nor its message texts (Core/Profiles.lua,
+`autoReply`, `shareCoords`) nor its message texts (Core/Profiles.lua,
 `NOT_SHARED`).
 
 **What a received message may do** (`Comm.lua`, `onMessage`). Read only
@@ -8734,7 +8697,7 @@ claimed position ranks a player at most a little above the same zone
 their search and 10 after their answer, and at most 40 players. A
 whispered `S` updates a player already listed and is never answered.
 
-**Channel group invitations** (`Group.lua`). An invitation goes out from Invite on a
+**Group invitations** (`Group.lua`). An invitation goes out from Invite on a
 row (a click), or, with Auto group on and while our search runs, to a player
 found whose message said `g` too, when we are the one to invite (solo with the
 lower session id, or the leader with room), once per player per 90 s; or on a
@@ -8747,8 +8710,9 @@ gamepad interface. The search ending forgets every expected player. Any
 other invitation is left to the game's popup.
 
 **Chat lines** (`Messages.lua`): Announce (one line in General,
-LookingForGroup, Say or Yell, at most once per minute, using only joined
-and enabled channels matched by name), the Invite and Ask whispers, Say hello and Goodbye: each only from
+LookingForGroup, Say or Yell, each channel found by its name, never whatever
+is at /1: without General joined it says so and stays quiet; at most once a
+minute), the Invite and Ask whispers, Say hello and Goodbye: each only from
 its button, its row's click or its key, never from a received message. Each
 has a switch and a text; one switch (`partyBox`) turns them all off with the
 message box.
@@ -10486,6 +10450,17 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   within 150 yd. None while the player stands within 150 yd of such a hub.
   Its step's `purpose = false`: its goal has no "For …" line read off the
   steps after it (`Own.travelPurpose`; #5347), which it does not lead to.
+- **Wish list pick-ups** (`free.wishlist`, off by default). Only the
+  on-demand Free mode folder reads the player's Forever Leveling BiS wish
+  lists. `Wish.lua` uses the public API (v6 or later) to read item IDs from
+  `GetWishLists` or the open list via `GetWishList`. For unowned items it
+  uses the Codex's quest sources, asking `GetSources` at runtime only if
+  the Codex has none. No external data is bundled or saved. The Codex
+  supplies the quest chain, eligibility and giver locations. Free mode
+  orders the first available pick-up with the player's quests and names
+  the items in the step note. Once accepted it becomes a normal log quest.
+  `OnWishListChanged` schedules a new plan. Reward advice and automatic
+  reward selection are independent of wish lists.
 - **Plans.** A plan reads the held quests, each one's ready state and finished
   lines, the pin, the quests left out, the rule, the level and the map; it
   runs 0.3 s after a quest-log event, a level-up or a zone change when any of
@@ -10657,7 +10632,11 @@ is picked up or handed in inside at someone the data has not placed (Alcaz
 Prison's prisoner and Kor'kron, whom players' recordings meet only as a window
 inside): the page's giver or ender is then an unnamed point inside, which the
 card names "inside the dungeon", and a start inside makes the quest one
-picked up inside. A row's `exclude: true` takes off the page a quest a rule
+picked up inside. A row's `viaEntrance: true` marks work in the tunnels
+before the instance portal (#5721). The pick-up guide uses the dungeon's
+entrance as a waypoint before consecutive marked objectives, leaving the
+actual run step at the end. When starting indoors closer to the target
+than the entrance is, it omits that waypoint. A row's `exclude: true` takes off the page a quest a rule
 put there wrongly (A Taste of Home and two more Dalaran city quests, filed
 under the city's area, which the client puts on the City of Dalaran
 dungeon's map). Each quest has giver and ender and their positions, its objective

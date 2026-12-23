@@ -25,7 +25,7 @@ ns.GroupFinder = GroupFinder
 -- Group Finder and "Let others find me" are on by default; grouping,
 -- retrying and sharing your position stay off until you turn them on, and
 -- chat messages only ever go out from a click or a key.
--- The game's languages, by the one letter a search carries for its sender's (GetLocale), in their order on the
+-- The game's languages, by the one letter a search carries for its sender's (GetLocale), as listed on the
 -- page: your own ticked by default.
 local LOCALE_LETTER = { enUS = "e", enGB = "e", frFR = "f", deDE = "d", esES = "s", esMX = "s", itIT = "i", ptBR = "p", ptPT = "p",
 	ruRU = "r", koKR = "k", zhCN = "c", zhTW = "t" }
@@ -36,10 +36,10 @@ ns.RegisterDefaults("groupFinder", {
 	enabled = true,         -- the whole finder: joins its channel, listens, can search (on since 0.5.0; profiles saved before keep theirs)
 	autoReply = true,       -- answer other players' searches for quests you have, without a click (on since 0.5.0; profiles saved before keep theirs)
 	autoGroup = false,      -- invite / accept a player in your zone within 350 yd who shares a quest, after a search, both sides on
-	hereAutoInvite = false, -- invite a solo player you asked in Players here if they reply yes within five minutes
 	sameZoneOnly = true,    -- list only players in the same zone (auto-group always requires the same zone and within 350 yd)
 	autoRetry = false,      -- ask the search again every 10 s while nobody is found, 5 minutes at most
 	shareCoords = false,    -- your map position, whispered only to players who say they are on a quest of your search (never on the channel)
+	pickedSuggestion = true, -- include the group suggestion the arrow leads to while openNear is on
 	openNear = false,       -- open the panel near the live step's objective, once per step
 	-- The players listed, by their game's language: those ticked (one letter each, as the finder's messages
 	-- carry it: GroupFinder.LANGUAGES; your own by default), or every language.
@@ -49,12 +49,11 @@ ns.RegisterDefaults("groupFinder", {
 	partyBoxStyle = "polestar", -- "polestar" (quests and objectives) or "compact"
 	announceTo = "GENERAL", -- where Announce speaks: GENERAL, LFG, SAY, YELL
 	-- The messages: each one's switch and text ("": never sent). In English for every client, as the other
-	-- players may read any language; {quests}, {progress} and {zone} are filled when said (GroupFinder/Messages.lua).
-	announceOn = true, inviteOn = true, askOn = true, hereOn = true, helloOn = true, goodbyeOn = true,
+	-- players may read any language; {quests} and {progress} are filled when said (GroupFinder/Messages.lua).
+	announceOn = true, inviteOn = true, askOn = true, helloOn = true, goodbyeOn = true,
 	announceMsg = "LFG {quests}, whisper me!",
 	inviteMsg = "Hi! I'm on {quests} too, I've sent you an invite.",
-	askMsg = "Hi! I'm on {quests}. Could you invite me to your group?",
-	hereMsg = "Hi! I'm doing {quests} here in {zone}. Want to group up?",
+	askMsg = "Hi! I'm on {quests} too, could you invite me to your group?",
 	helloMsg = "Hi all! I'm on {progress}.",
 	leaveMsg = "Thanks for the group, have fun!",
 	panelPos = false,       -- { point, x, y } of the panel, where the player left it
@@ -158,6 +157,17 @@ function GroupFinder.QuestMenuWanted(questID)
 	return not (ns.LiteMode and ns.LiteMode()) and ns.Get("groupFinder.enabled") and type(questID) == "number" and ns.Compat.IsOnQuest(questID) and true or false
 end
 
+-- A While you're here row's group finder button (UI/GuideFrameHere.lua), as a step goal's row has one
+-- (RowWanted): a quest in the log, not ready to hand in, that wants a group (its goal, the log's group tag,
+-- or the Codex's group-elite, dungeon or raid; GroupFinder/Step.lua), while the finder is on. Wherever the
+-- player is (#6839).
+function GroupFinder.SuggestionWanted(questID, goal, view)
+	if (ns.LiteMode and ns.LiteMode()) or not (GroupFinder.loaded and ns.Get("groupFinder.enabled")) then return false end
+	local p = GroupFinder.Private
+	return type(questID) == "number" and p.Quests.Has(questID) and p.Quests.Pending(questID)
+		and p.QuestWantsGroup(questID, goal, view)
+end
+
 -- The guide window again, as the finder turns on or off (its rows' buttons).
 function GroupFinder.Repaint()
 	if ns.IsLoggedIn and not ns.IsLoggedIn() then return end
@@ -181,7 +191,7 @@ end)
 -- Turned on or off (its switch, a profile switched or reset): repaint the guide window's rows only
 -- when the finder did change.
 ns.On("SETTING_CHANGED", function(path)
-	if path ~= "groupFinder.enabled" and path ~= "ui.mode" and path ~= "" then return end
+	if path and path ~= "" and path ~= "groupFinder" and path ~= "ui" and path ~= "groupFinder.enabled" and path ~= "ui.mode" then return end
 	local on = not (ns.LiteMode and ns.LiteMode()) and ns.Get("groupFinder.enabled") and true or false
 	if on == wasOn then return end
 	wasOn = on

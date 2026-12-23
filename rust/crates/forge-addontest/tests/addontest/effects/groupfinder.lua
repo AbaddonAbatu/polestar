@@ -67,24 +67,6 @@ local function invite(size)
 	ns.Widgets.Invite(ns.Matcher.Get(name))
 	return { said = chats("WHISPER") - before, text = chats("WHISPER") > before and lastChat("WHISPER") or false }
 end
--- Ask a fresh /who result, then read the whisper and the invitation after a yes.
-local function askHere()
-	stub.advance(16)
-	n = n + 1
-	local name = "Nearby" .. n
-	local friends = C_FriendList
-	C_FriendList = {
-		GetNumWhoResults = function() return 1 end,
-		GetWhoInfo = function() return { fullName = name } end,
-	}
-	ns.Here.Search()
-	stub.fire("WHO_LIST_UPDATE")
-	C_FriendList = friends
-	local before = chats("WHISPER")
-	ns.Here.Ask(assert(ns.Here.List()[1]))
-	stub.fire("CHAT_MSG_WHISPER", "yes", name)
-	return { text = chats("WHISPER") > before and lastChat("WHISPER") or false, invited = g.invited[#g.invited] == name }
-end
 -- Announce clicked, past its minute: where it went and what it said.
 local function announce()
 	stub.advance(61)
@@ -144,6 +126,22 @@ return {
 			ns.UI.Hide()
 			return shown
 		end },
+		-- A While you're here suggestion clicked (the arrow leads to it) for an elite, on quest 7, the live step
+		-- having no quest worth a group: near it the panel opens, and Find a group searches that quest.
+		["groupFinder.pickedSuggestion"] = { with = with({ ["groupFinder.openNear"] = true }), probe = function()
+			local E = Polestar.Engine
+			local step, aimed = ns.PolestarStepQuests, E.AimedWhileHere
+			ns.PolestarStepQuests = function() return {} end
+			E.AimedWhileHere = function() return { quest = 7 }, { group = { kind = "elite" } } end
+			ns.UI.Hide()
+			ns.Nearby.Reset()
+			ns.Nearby.Check()
+			local out = { open = ns.UI.IsShown() and true or false, step = false }
+			for _, q in ipairs(ns.Quests.Relevant()) do if q.id == 7 and q.step then out.step = true end end
+			ns.UI.Hide()
+			ns.PolestarStepQuests, E.AimedWhileHere = step, aimed
+			return out
+		end },
 		["groupFinder.autoRetry"] = { with = ON, probe = function()
 			ns.Matcher.Clear()
 			stub.advance(11)
@@ -190,9 +188,6 @@ return {
 		["groupFinder.inviteMsg"] = { with = ON, value = "Hey, {quests}?", probe = function() return invite().text end },
 		["groupFinder.askOn"] = { with = ON, probe = function() return invite(2).said end },
 		["groupFinder.askMsg"] = { with = ON, value = "Room for me? {quests}", probe = function() return invite(2).text end },
-		["groupFinder.hereOn"] = { with = ON, probe = function() return askHere().text ~= false end },
-		["groupFinder.hereMsg"] = { with = ON, value = "Join me in {zone}?", probe = function() return askHere().text end },
-		["groupFinder.hereAutoInvite"] = { with = ON, probe = function() return askHere().invited end },
 		["action:POLESTAR_GF_SEARCH"] = bound("POLESTAR_GF_SEARCH"),
 		["action:POLESTAR_GF_PANEL"] = bound("POLESTAR_GF_PANEL"),
 		["action:POLESTAR_GF_HELLO"] = bound("POLESTAR_GF_HELLO"),

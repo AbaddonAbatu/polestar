@@ -22,7 +22,7 @@ const maps = Object.entries(codex.frames)
 	.map(([id, f]) => `w.addMap(${id}, { name = ${JSON.stringify(codex.zones[id].name)}, c = ${f.c}, left = ${f.left}, right = ${f.right}, top = ${f.top}, bottom = ${f.bottom} })`)
 	.join('\n');
 
-function run(script) {
+function run(script, withNav = false) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
 		before: `${pack.stubLua}
@@ -31,7 +31,7 @@ ${maps}
 w.level, w.race, w.raceName, w.faction = 20, "Human", "Human", "Alliance"
 w.class, w.className = "WARRIOR", "Warrior"
 w.moveTo(9001, 50, 50)`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Lookup/Lookup.xml'] }],
+		addons: withNav ? ['Polestar'] : [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Lookup/Lookup.xml'] }],
 		login: true,
 		script: `local E, F, w = Polestar.Engine, Polestar.Free, stub.world
 local Q = {
@@ -81,6 +81,50 @@ ${script}`,
 	}).emitted;
 }
 
+const FOLLOW_PIN = `
+local pin = { uiMapID = 9001, position = CreateVector2D(0.25, 0.75) }
+function C_Map.GetUserWaypoint() return pin end
+function C_Map.ClearUserWaypoint() pin = nil; stub.fire("USER_WAYPOINT_UPDATED") end
+local N = Polestar.Nav
+Polestar.Set("nav.followBlizzard", true)
+stub.fire("USER_WAYPOINT_UPDATED")
+stub.advance(0.2)
+local target = N.GetOverride()
+assert(target and N.journey.IsBlizzardTarget(target))
+`;
+
+test('a Free mode replan after a hand-in keeps the followed map pin until the player removes it', () => {
+	const [replanned, released] = run(`${FOLLOW_PIN}
+w.progress(7001, 1, 5)
+w.turnIn(7001)
+stub.advance(1)
+emit({ calls.reload, pin ~= nil, N.GetTarget() == target })
+C_Map.ClearUserWaypoint()
+stub.advance(0.2)
+emit({ N.IsOverride(), N.GetTarget() == E.GetWaypoint() })`, true);
+	assert.deepEqual(replanned, [1, true, true]);
+	assert.deepEqual(released, [false, true]);
+});
+
+test('an addon updating its own active guide leaves a followed pin in control', () => {
+	const [held, released] = run(`
+assert(E.SetGuide("test/route"))
+stub.advance(0.5)
+${FOLLOW_PIN}
+Polestar.Bindings.NextWaypoint() -- no second destination
+assert(N.GetTarget() == target and pin)
+assert(Polestar.API.ReplaceSteps("test/route", {
+	{ title = "Go east", goals = { { t = "goto", map = 9001, x = 90, y = 10, text = "East camp" } } },
+}))
+stub.advance(0.5)
+emit({ pin ~= nil, N.GetTarget() == target })
+C_Map.ClearUserWaypoint()
+stub.advance(0.2)
+emit({ N.IsOverride(), N.GetTarget().x })`, true);
+	assert.deepEqual(held, [true, true]);
+	assert.deepEqual(released, [false, 90]);
+});
+
 test('a kill that finishes no line plans nothing; a plan that changes nothing keeps the guide in its tab', () => {
 	const [tick, same] = run(`
 local before = E.GetGuide()
@@ -108,6 +152,25 @@ emit(r)`);
 	assert.equal(same.kept, true);
 });
 
+test('progress follows a Free mode replan in the same tab without requesting a plan', () => {
+	const [before, idle, after] = run(`
+local read = Polestar.API.GetProgressSnapshot
+emit(read())
+emit(state())
+w.progress(7001, 1, 5)
+w.turnIn(7001)
+stub.advance(1)
+emit(read())`);
+	assert.equal(before.state, 'active');
+	assert.equal(before.guide.id, 'lookup/free/log');
+	assert.equal(idle.register, 0);
+	assert.equal(idle.reload, 0);
+	assert.equal(idle.changed, 0);
+	assert.equal(after.state, 'active');
+	assert.equal(after.guide.id, before.guide.id);
+	assert.equal(after.guide.stepTotal, before.guide.stepTotal - 1);
+});
+
 test('a plan that changes the guide gives the tab the new one in place, active where it was, in one evaluation', () => {
 	const [before, turned] = run(`
 emit(state())
@@ -127,4 +190,50 @@ emit(state())`);
 	assert.equal(turned.step, 1, 'placed afresh: its first open quest live');
 	assert.ok(!turned.titles.includes('Gnoll Trouble'), `the handed-in quest left the plan: ${turned.titles}`);
 	assert.equal(turned.titles.split(' | ').length, before.titles.split(' | ').length - 1);
+});
+
+for (const look of ['LookAt(2)', 'Next()']) {
+	test(`walking while looking ahead with ${look} waits for the live step before replanning (#7114)`, () => {
+		const [ahead, walked, live] = run(`
+Polestar.Set("free.pick", "near")
+stub.advance(1)
+E.${look}
+emit(state())
+-- Cross the 80 yard threshold and let both the movement timer and an unchanged log update run.
+w.moveTo(9001, 16, 16)
+stub.advance(3)
+stub.fire("QUEST_LOG_UPDATE")
+stub.advance(1)
+emit(state())
+E.LookAt(E.GetLiveStep())
+stub.advance(3)
+emit(state())`);
+		assert.equal(ahead.step, 2);
+		assert.equal(walked.step, ahead.step);
+		assert.equal(walked.titles, ahead.titles);
+		assert.equal(walked.reload, 0);
+		assert.equal(live.step, 1);
+		assert.equal(live.reload, 1);
+		assert.match(live.titles, /^Lurkers in the Marsh/);
+	});
+}
+
+test('looking ahead still refreshes the plan when a quest finishes or joins the log (#7114)', () => {
+	const [finished, accepted] = run(`
+E.Next()
+assert(E.GetStepIndex() > E.GetLiveStep())
+w.repeatable[7001] = true
+w.progress(7001, 1, 5)
+w.turnIn(7001)
+stub.advance(1)
+emit(state())
+E.Next()
+assert(E.GetStepIndex() > E.GetLiveStep())
+w.accept(7001, Q[7001], TITLE[7001])
+stub.advance(1)
+emit(state())`);
+	assert.equal(finished.reload, 1);
+	assert.doesNotMatch(finished.titles, /Gnoll Trouble/);
+	assert.equal(accepted.reload, 1);
+	assert.match(accepted.titles, /Gnoll Trouble/);
 });

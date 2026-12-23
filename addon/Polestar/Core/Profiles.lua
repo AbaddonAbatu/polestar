@@ -90,7 +90,6 @@ P.LIMITS = LIMITS
 -- invites or shares your position for you, nor put words in your mouth).
 local NOT_SHARED = { ["ui.shown"] = true,
 	["groupFinder.enabled"] = true, ["groupFinder.autoGroup"] = true, ["groupFinder.autoReply"] = true,
-	["groupFinder.hereAutoInvite"] = true, ["groupFinder.hereMsg"] = true,
 	["groupFinder.shareCoords"] = true, ["groupFinder.announceMsg"] = true, ["groupFinder.inviteMsg"] = true,
 	["groupFinder.askMsg"] = true, ["groupFinder.helloMsg"] = true, ["groupFinder.leaveMsg"] = true }
 

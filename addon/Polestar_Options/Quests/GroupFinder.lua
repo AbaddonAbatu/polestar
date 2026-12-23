@@ -41,6 +41,8 @@ register({ group = "guiding", order = 51, tab = GENERAL, section = L["Group Find
 		toggle("autoReply", L["Let others find me when they search"], L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."]),
 		toggle("shareCoords", L["Show others my distance"], L["Your position on the map, never on the finder's channel (that channel is public: anyone can join it and read what is said there), but whispered to any player who says they are on a quest of your search. Anyone can say so.\n\nOn: those players see how far you are (e.g. 32 yd).\nOff: they only see whether you are in the same zone.\n\nDefault: off."]),
 		toggle("openNear", L["Open the finder near my quest"], L["When Polestar's arrow brings you close to an objective of a kill, named, loot or group quest.\n\nOn: the panel opens (once per step), so Find a group is one click away. Nothing is sent.\nOff: you open the panel yourself.\n\nDefault: off."]),
+		toggle("pickedSuggestion", L["Include group suggestions I click"], L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."],
+			{ disabled = function() return not ns.Get(key("openNear")) end, search = "group finder, lfg, party, while you're here, suggestion, elite, picked, open near" }),
 		toggle("autoRetry", L["Keep searching until someone is found"], L["After your click on Find a group, while nobody is found.\n\nOn: the search is asked again every 10 s, for up to 5 minutes, until someone is found. Stop ends it.\nOff: it is asked once; with nobody found after 10 s, the search is over.\n\nDefault: off."]),
 		{ kind = "binding", action = "POLESTAR_GF_SEARCH", label = L["Find a group"], help = L["Starts the search for the quest on your current step."] },
 		{ kind = "binding", action = "POLESTAR_GF_PANEL", label = L["Group Finder panel"], help = L["Opens or closes the group finder's panel."] },
@@ -71,8 +73,7 @@ local function example(text)
 	local Nm = ns.Names
 	local q = "[" .. Nm.Or("quest", 83, "Red Linen Goods") .. "]"
 	local left = "0/6 " .. Nm.Or("item", 1019, "Red Linen Bandana")
-	local tpl = tostring(text or ""):gsub("{zone}", function() return GF.loaded and GF.Private.Here.Zone() or L["your zone"] end)
-	return (tpl:gsub("{progress}", function() return q .. " " .. left end):gsub("{quests}", function() return q end))
+	return (tostring(text or ""):gsub("{progress}", function() return q .. " " .. left end):gsub("{quests}", function() return q end))
 end
 
 -- The cards' boxes, dimmed while the page's switch is off (a disabled cards row greys its label alone).
@@ -150,7 +151,6 @@ register({ tab = MESSAGES, section = L["Message box"],
 -- A message's text tooltip: the variables, then the line as it would be said now (with your quests, else an
 -- example quest).
 local VARS = L["{quests}: the quest links.\n{progress}: the quest links with what is left, e.g. [The Defias Brotherhood] 4/12 Defias Pillager slain.\nEmpty: never sent."]
-	.. "\n" .. L["{zone} shows your current zone."]
 local function preview(text)
 	local live = GF.loaded and GF.PreviewText and GF.HasSampleQuests()
 	local said = live and GF.PreviewText(text) or example(text)
@@ -174,9 +174,6 @@ local MESSAGES_LIST = {
 	{ section = L["Ask to join"], on = "askOn", text = "askMsg",
 		label = L["Whisper when I ask to join"], textLabel = L["Ask to join message"],
 		help = L["On: clicking Ask whispers the message to a player already in a group, asking them to invite you.\nOff: Ask sends nothing.\n\nDefault: on."] },
-	{ section = L["Players here"], on = "hereOn", text = "hereMsg", here = true,
-		label = L["Whisper when I click Ask"], textLabel = L["Players here message"],
-		help = L["Ask whispers this message to a solo player in your zone. For a group it uses the Ask to join message. Turn this off to disable both in Players here."] },
 }
 
 for _, m in ipairs(MESSAGES_LIST) do
@@ -191,13 +188,6 @@ for _, m in ipairs(MESSAGES_LIST) do
 			help = L["The channel the line goes to."],
 			choices = { { value = "GENERAL", label = L["General (zone)"] }, { value = "LFG", label = L["Looking for group"] }, { value = "SAY", label = L["Say"] }, { value = "YELL", label = L["Yell"] } } }
 	end
-	local tip = preview
-	if m.here then
-		controls[#controls + 1] = toggle("hereAutoInvite", L["Invite when they reply yes"],
-			L["Off by default. After you click Ask, short replies like 'yes please' or 'inv me' can trigger an invitation. Players can reply in any supported language. A reply like 'no thanks' cancels the request. If the party is full, replies wait in order for up to 5 minutes from Ask. Close Players here to cancel."],
-			{ disabled = function() return boxOff() or not ns.Get(key("hereOn")) end, wide = true })
-		tip = function(text) return preview(GF.loaded and GF.Private.Messages.HereText(text) or text) end
-	end
-	controls[#controls + 1] = { kind = "text", key = key(m.text), label = m.textLabel, help = VARS, tip = tip, disabled = grey, search = "message, text" }
+	controls[#controls + 1] = { kind = "text", key = key(m.text), label = m.textLabel, help = VARS, tip = preview, disabled = grey, search = "message, text" }
 	register({ tab = MESSAGES, section = m.section, controls = controls })
 end

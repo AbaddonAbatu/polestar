@@ -427,6 +427,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 				local cover = xs.covered
 				if (cover and (cover[j] or (cover[j+1] and cover[j+1] ~= "ramp" and cover[j+2]) or (cover[i] and cover[out-1])))
 					or (xs.boarding and (xs.boarding[j] or xs.boarding[j+1]))
+					or (xs.actions and (xs.actions[j] or xs.actions[j+1]))
+					or (xs.drops and (xs.drops[j] or xs.drops[j+1]))
 					or (xs.detail and xs.detail[j]) or mustStay(xs, ys, zs, n, j, moves, at) then break end
 			end
 		end
@@ -443,6 +445,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 		if xs.detail then xs.detail[out] = xs.detail[best] end
 		if xs.boarding then xs.boarding[out] = xs.boarding[best] end
 		if xs.covered then xs.covered[out] = xs.covered[best] end
+		if xs.actions then xs.actions[out] = xs.actions[best] end
+		if xs.drops then xs.drops[out] = xs.drops[best] end
 		i = best
 	end
 	for k = out + 1, n do
@@ -450,6 +454,8 @@ function Follow.Smooth(xs, ys, zs, n, sight, hill, moves, at)
 		if xs.covered then xs.covered[k] = nil end
 		if xs.detail then xs.detail[k] = nil end
 		if xs.boarding then xs.boarding[k] = nil end
+		if xs.actions then xs.actions[k] = nil end
+		if xs.drops then xs.drops[k] = nil end
 	end
 	return out
 end
@@ -652,7 +658,11 @@ function Follow.Step(xs, ys, zs, left, n, S, px, py, stop, join, sight, hill, re
 			-- A player can land inches short of a covered turn. Requiring
 			-- an exact match holds them at that point indefinitely.
 			local radius = landing and not floorChange(xs, ys, zs, landing) and LANDING or 1e-7
-			if not landing and passage(xs, a, n) and not floorChange(xs, ys, zs, a) then radius = PASS_TURN end
+			-- A steep descent can pin the aim to the lip just as a
+			-- passage pins it to a corner. Leave the approach once there.
+			local descent = hill and not (xs.drops and xs.drops[a + 1])
+				and floorChange(xs, ys, zs, a + 1) and zs[a + 1] < zs[a]
+			if not landing and (passage(xs, a, n) or descent) and not floorChange(xs, ys, zs, a) then radius = PASS_TURN end
 			atBend = (px - ax)^2 + (py - ay)^2 <= radius * radius
 		end
 		if bestD == nil or d + need < bestD or atBend or (need == 0 and d == bestD and bestT == 1) then
