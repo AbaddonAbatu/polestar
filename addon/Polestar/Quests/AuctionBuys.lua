@@ -4,50 +4,54 @@
 -- a guide opens, a reminder in a town with an auction house, and a list.
 -- Contract: docs/ARCHITECTURE.md, "Auction house buys".
 --
--- What is asked for: every `collect` goal of the running guide that is for
--- this character (Engine.Applies) and serves a quest, from the live step on,
--- and before it while its quest is in the log (its hand-in is still ahead).
+-- What is asked for: applicable `collect`, `complete` and `turnin` goals
+-- of the running guide, from the live step on and before it while their quest
+-- is in the log. Complete and turn-in goals use the quest's item objectives.
 -- The quest is the goal's own, else the first one within LOOKAHEAD steps
 -- whose objectives (the quest database) ask for the item. Left out: optional
--- goals, a goal naming the NPC who hands the item over, quests done or
+-- goals and steps, a goal naming the NPC who hands the item over, quests done or
 -- skipped, and quests that hand the item over themselves. Scope "all" adds
--- the item objectives of the other quests in the log, but for a quest the
+-- the item objectives of the other quests in the log, except a quest the
 -- running guide only takes as optional (#2553). Per item: the most each
 -- quest asks for, summed over the quests, less what the bags and the bank
 -- hold (the bank as far as the client knows it; Core/Materials.lua's count
 -- where it runs); only items still short are listed.
 --
 -- An item is an auction house buy when it is all of:
---   1. Tradeable: the client says it is no Quest item (class 12) and binds
---      neither when picked up nor as a quest item (bindType 1 or 4). An item
---      the client has not loaded yet is asked for and judged when it comes.
+--   1. Tradeable: the client says it is unbound or, outside the Quest class,
+--      binds only on equip or use. An item the client has not loaded yet is
+--      asked for and judged when it comes.
 --   2. Sold by no merchant: the guide has no `buy` goal for it (the route
 --      buys it there: QoL/Buy.lua, QoL/Restock.lua) and the quest database
 --      names no vendor for it, whoever's side or stock.
---   3. Not got on the way: the whole count takes LONG_FARM kills or loots or
---      more on average (count / drop chance), or nothing drops it. The chance
+--   3. Not obtained on the way: the whole count takes LONG_FARM kills or loots
+--      or more on average (count / drop chance), or nothing drops it. The chance
 --      is the best of the goal's own sources (`fromNpcs`, else `fromId`) in
---      the quest database's drop table, which keeps an item's MAX_DROPPERS
---      best droppers: a creature past them drops it at most at the last one's
---      chance. A goal naming no source counts every source the data knows:
+--      the quest database's drop table. Once the list reaches MAX_DROPPERS,
+--      use its last chance as an estimate for a missing creature. Quest items
+--      can list more sources. A goal naming no source counts all known sources:
 --      the droppers, and objects yielding the item at NODE_CHANCE or more
 --      (herb and ore nodes only for a character with Herbalism or Mining:
 --      without the skill, an item only nodes give is listed); chests and
 --      crates below that chance do not count. A chance the data does not know
---      (0) leaves the item out. An item the quest database knows no source
+--      (0) is left out. An item the quest database knows no source
 --      for is judged by the Codex (loaded for it, never in combat): listed
---      when a profession makes it, or when the guide's goal for it stands at
---      an auctioneer; left out otherwise (a container, a quest or a gift the
---      guide already has a way to).
+--      when a profession makes it, when the guide's goal for it stands at
+--      an auctioneer, or when the Codex knows no source for it either (a
+--      fished item) and Materials.Price has a price for it (the auction
+--      house has had it); left out otherwise (a container, a quest or a
+--      gift the guide already has a way to, or no price yet).
 --
 --   AuctionBuys.On()
 --   AuctionBuys.List(scope) -> list, pending   scope "guide" (the running guide's quests) | "all"
 --       list: { { item, name, need, have, count, quests = { { id, title } }, why, kills, skill }, ... }
 --       in guide order, then log order; why "farm" (kills: the farm's kills or loots on average),
 --       "gather" (skill: the gathering skill line the character lacks), "made" (a profession makes
---       it), "ah" (the guide's goal stands at an auctioneer). pending: an item still waits on the
---       client or the Codex. AUCTION_BUYS_CHANGED(arrived) fires once a burst of changes is over;
---       arrived: something a judgement waited for came (an item, the quest database, the Codex).
+--       it), "ah" (the guide's goal stands at an auctioneer), "listed" (no known source, and a price
+--       source has seen it at the auction house). pending: an item still waits on the
+--       client or the Codex. AUCTION_BUYS_CHANGED(arrived, same) fires once a burst of changes is over;
+--       arrived: something a judgement waited for came (an item, the quest database, the Codex);
+--       same: every list handed out before or during the burst reads the same now.
 --       The judgement is kept until what the quests want changes (the step, the log, the guide);
 --       the bags only count again.
 --   AuctionBuys.Judge(itemID, count, goal, buys) -> why, kills, skill | false | nil (not known yet)
@@ -58,22 +62,24 @@ local Q = ns.QuestDB
 local AB = {}
 ns.AuctionBuys = AB
 
-local type, ipairs, pairs, tonumber, floor, sort = type, ipairs, pairs, tonumber, math.floor, table.sort
+local type, ipairs, tonumber, floor = type, ipairs, tonumber, math.floor
 
 ns.RegisterDefaults("qol", { auctionBuys = true })
 
 AB.LONG_FARM = 20 -- kills or loots on average: a farm this long is worth a trip to the auction house
 AB.NODE_CHANCE = 50 -- percent: an object yielding the item this often is a node or the quest's own object
 AB.AT_AUCTIONEER = 40 -- yards: a goal this close to an auctioneer sends the player to the auction house
-local MAX_DROPPERS = 8 -- forge data questdb keeps an item's 8 best droppers
+local MAX_DROPPERS = 8 -- forge data questdb keeps an item's 8 best droppers (a quest item: up to 24 placed droppers)
 local LOOKAHEAD = 40 -- steps searched for the quest a quest-less collect serves
 local QUEST_CLASS = 12
-local BIND_ON_PICKUP, BIND_QUEST = 1, 4
+-- Unbound (0), bind on equip (2), bind on use (3). Excludes bind on pickup (1),
+-- quest binding (4), and other binding types that cannot be auctioned.
+local TRADEABLE_BIND = { [0] = true, [2] = true, [3] = true }
 -- Trade goods (class 7) picked from nodes: herbs (subclass 9) with Herbalism
 -- (skill line 182), metal and stone (7) with Mining (186).
 local GATHER = { [9] = 182, [7] = 186 }
 
-function AB.On() return ns.Get("qol.auctionBuys") and true or false end
+function AB.On() return not (ns.LiteMode and ns.LiteMode()) and ns.Get("qol.auctionBuys") and true or false end
 
 local function C() return ns.Compat end
 
@@ -154,28 +160,28 @@ local codexWanted = false -- a judgement waits for the Codex (combat)
 -- true | false | nil (the client has not loaded it: asked for).
 local function tradeable(id)
 	local Cp = C()
-	if Cp.ItemKind(id) == QUEST_CLASS then return false end
 	local bind = Cp.ItemBinding(id)
 	if bind == nil then
+		if Cp.RequestItem(id) then return false end -- already cached, binding unknown
 		waiting[id] = true
-		Cp.RequestItem(id)
 		return nil
 	end
-	return bind ~= BIND_ON_PICKUP and bind ~= BIND_QUEST
+	if Cp.ItemKind(id) == QUEST_CLASS then return bind == 0 end
+	return TRADEABLE_BIND[bind] == true
 end
 
--- Whether an auctioneer the Codex knows stands within AT_AUCTIONEER yards of
--- the goal's point.
-local function atAuctioneer(goal, X)
+-- Whether an auctioneer is near the goal. Lookup can restrict the search
+-- to the player's faction and include recorded pickups around the building.
+function AB.AtAuctioneer(goal, X, side, radius)
 	if not (goal and goal.map and goal.x and goal.y and X.WithRole) then return false end
 	local Cp = C()
 	local c, wx, wy = Cp.MapToWorld(goal.map, goal.x, goal.y, goal.f)
 	if not c then return false end
-	local reach = AB.AT_AUCTIONEER * AB.AT_AUCTIONEER
+	local reach = (radius or AB.AT_AUCTIONEER) ^ 2
 	for _, id in ipairs(X.WithRole("auctioneer")) do
 		local npc = X.Npc(id)
 		for _, s in ipairs(npc and npc.spawns or {}) do
-			if s.map == goal.map then
+			if s.map == goal.map and (not side or npc.faction == side) then
 				local sc, sx, sy = Cp.MapToWorld(s.map, s.x, s.y, s.f)
 				if sc == c and (sx - wx) ^ 2 + (sy - wy) ^ 2 <= reach then return true end
 			end
@@ -184,7 +190,7 @@ local function atAuctioneer(goal, X)
 	return false
 end
 
--- An item the quest database knows no source for: "made" | "ah" | false | nil (the Codex waits).
+-- An item the quest database knows no source for: "made" | "ah" | "listed" | false | nil (the Codex waits).
 local function sourceless(id, goal)
 	local X = ns.Codex
 	if not (X and X.IsLoaded and X.Item) then return false end
@@ -195,23 +201,20 @@ local function sourceless(id, goal)
 		end
 		if not (X.Load and X.Load()) then return false end
 	end
-	if atAuctioneer(goal, X) then return "ah" end
+	if AB.AtAuctioneer(goal, X) then return "ah" end
 	local item = X.Item(id)
-	for _, s in ipairs(item and item.sources or {}) do
+	local sources = item and item.sources or {}
+	for _, s in ipairs(sources) do
 		if s.type == "craft" then return "made" end
 	end
+	-- No source anywhere (a fished item, #6426): listed once a price source has seen it at the
+	-- auction house. MATERIALS_PRICES judges again when a price comes (a burst of them once, below).
+	local M = ns.Materials
+	if #sources == 0 and M and M.Price and M.Price(id, 1) then return "listed" end
 	return false
 end
 
--- why, kills, skill | false | nil (not known yet). count: the whole count
--- the quests ask for; goal: the guide's goal for it (nil: a quest in the
--- log); buys: the items the guide buys from a merchant.
-function AB.Judge(id, count, goal, buys)
-	if type(id) ~= "number" or (buys and buys[id]) then return false end
-	local rec = itemRecord(id)
-	if not rec or hasVendor(rec) then return false end
-	local trade = tradeable(id)
-	if not trade then return trade end
+local function farmReason(id, count, goal, rec)
 	local n = rec[2] or 0
 	local oi = 3 + 2 * n
 	local no = rec[oi] or 0
@@ -256,6 +259,16 @@ function AB.Judge(id, count, goal, buys)
 	return "farm", floor(kills + 0.5)
 end
 
+-- Why to consider buying, after checking the item's binding and vendor sources.
+function AB.Judge(id, count, goal, buys)
+	if type(id) ~= "number" or (buys and buys[id]) then return false end
+	local rec = itemRecord(id)
+	if not rec or hasVendor(rec) then return false end
+	local trade = tradeable(id)
+	if not trade then return trade end
+	return farmReason(id, count, goal, rec)
+end
+
 ---------------------------------------------------------------------------
 -- The lists
 ---------------------------------------------------------------------------
@@ -294,7 +307,8 @@ local cache = {} -- scope -> { list, pending }: those of them still short
 
 local function judge(scope)
 	local cands, pending = {}, false
-	if not AB.On() then return cands, pending end
+	local M = ns.Materials
+	if not AB.On() or (M and M.SelfFound and M.SelfFound()) then return cands, pending end
 	-- The quest database still to load (at login, or after a fight): asked again once it runs.
 	if not Q.IsLoaded() then return cands, Q.IsWanted() end
 	local Cp, E = C(), ns.Engine
@@ -317,13 +331,24 @@ local function judge(scope)
 			w.itemName = w.itemName or goal.itemName
 		end
 	end
-	local covered, buys = {}, {}
+	local buys = {}
 	-- Per quest the running guide has goals for: true while every one of them
 	-- is optional (an `optional` goal or step: Dustwallow's Jarl Needs a Blade,
 	-- taken only by a player who already carries the sword, #2553), false once
 	-- one is not. A quest of the log the guide only takes as optional is no
 	-- auction house buy.
 	local optionalOnly = {}
+	local function wantObjectives(q)
+		if optionalOnly[q] then return end
+		local obj = objectives(objs, q)
+		if not obj then return end
+		for k = 1, #obj, 3 do
+			local id = obj[k + 1]
+			if obj[k] == 2 and type(id) == "number" and open(q, id) then
+				want(id, q, obj[k + 2] or 1)
+			end
+		end
+	end
 	local g = E and E.GetGuide and E.GetGuide()
 	local steps = g and type(g.steps) == "table" and g.steps
 	local live = steps and E.GetLiveStep and E.GetLiveStep()
@@ -332,7 +357,7 @@ local function judge(scope)
 			local goals = steps[s].goals
 			for i = 1, goals and #goals or 0 do
 				local goal = goals[i]
-				if goal.t == "buy" and type(goal.item) == "number" then buys[goal.item] = true end
+				if goal.t == "buy" and type(goal.item) == "number" and E.Applies(s, i) then buys[goal.item] = true end
 				local q = goal.quest
 				if type(q) == "number" and optionalOnly[q] ~= false then
 					optionalOnly[q] = (goal.optional or steps[s].optional) and true or false
@@ -343,27 +368,24 @@ local function judge(scope)
 			local goals = steps[s].goals
 			for i = 1, goals and #goals or 0 do
 				local goal = goals[i]
-				local id = goal.item
-				if goal.t == "collect" and type(id) == "number" and not goal.optional and not goal.npc then
-					local q = goal.quest or questFor(objs, steps, s, id)
-					if q and (s >= live or Cp.IsOnQuest(q)) and open(q, id) and E.Applies(s, i) then
-						covered[q] = true
-						want(id, q, tonumber(goal.count) or objectiveCount(objs, q, id) or 1, goal)
+				if not goal.optional and not steps[s].optional then
+					local id, q = goal.item, goal.quest
+					local collect = goal.t == "collect" and type(id) == "number" and not goal.npc
+					local allItems = goal.t == "complete" or goal.t == "turnin"
+					if collect and not q then q = questFor(objs, steps, s, id) end
+					if (collect or allItems) and q and not optionalOnly[q] and (s >= live or Cp.IsOnQuest(q)) and E.Applies(s, i) then
+						if allItems then
+							wantObjectives(q)
+						elseif open(q, id) then
+							want(id, q, tonumber(goal.count) or objectiveCount(objs, q, id) or 1, goal)
+						end
 					end
 				end
 			end
 		end
 	end
 	if scope == "all" then
-		for _, q in ipairs(Cp.GetLogQuests()) do
-			local obj = not covered[q] and not optionalOnly[q] and objectives(objs, q)
-			if obj then
-				for k = 1, #obj, 3 do
-					local id = obj[k + 1]
-					if obj[k] == 2 and type(id) == "number" and open(q, id) then want(id, q, obj[k + 2] or 1, nil) end
-				end
-			end
-		end
+		for _, q in ipairs(Cp.GetLogQuests()) do if not optionalOnly[q] then wantObjectives(q) end end
 	end
 	for _, id in ipairs(order) do
 		local w = wants[id]
@@ -388,10 +410,24 @@ local function judge(scope)
 	return cands, pending
 end
 
+-- Return the cached list for `scope` without running judge() (nil when cold).
+function AB.CachedList(scope)
+	scope = scope == "guide" and "guide" or "all"
+	local hit = cache[scope]
+	if hit then
+		hit.probe = nil
+		return hit.list, hit.pending
+	end
+	return nil, nil
+end
+
 function AB.List(scope)
 	scope = scope == "guide" and "guide" or "all"
 	local hit = cache[scope]
-	if hit then return hit.list, hit.pending end
+	if hit then
+		hit.probe = nil -- handed out now (keep() below)
+		return hit.list, hit.pending
+	end
 	local j = judged[scope]
 	if not j then
 		local cands, pending = judge(scope)
@@ -416,41 +452,158 @@ end
 ---------------------------------------------------------------------------
 
 -- Anything a list reads changed: the lists are judged or counted again when
--- next asked, and AUCTION_BUYS_CHANGED says so once the burst is over.
-local announcing, arrivals = false, false
+-- next asked, and AUCTION_BUYS_CHANGED says so once the burst is over. A burst
+-- that only touched the bags says so only when a list read since then now reads
+-- otherwise: the game sends bag updates by the dozen (looting, selling, moving
+-- items), and each AUCTION_BUYS_CHANGED refills the guide window.
+-- A burst that judged again (a step, the log, the guide) always says so, the
+-- town reminder looks again on it, but with `same` when every list handed out
+-- before or during it reads the same now (judged again by a reader since): the
+-- guide window then keeps its card (a step change's judging again mostly finds
+-- the lists as they were).
+local announcing, arrivals, moved, nonStepChanged, bagRecounted = false, false, false, false, false
+local stepGuide, stepLive, stepBack = nil, nil, false
+local counted -- scope -> { list, pending }: each list as first handed out in this burst
+local function sameQuests(a, b)
+	if a == b then return true end
+	if #a ~= #b then return false end
+	for i = 1, #a do
+		if a[i].id ~= b[i].id or a[i].title ~= b[i].title then return false end
+	end
+	return true
+end
+local function sameList(a, b)
+	if #a ~= #b then return false end
+	for i = 1, #a do
+		local x, y = a[i], b[i]
+		if x.item ~= y.item or x.need ~= y.need or x.have ~= y.have or x.count ~= y.count or x.name ~= y.name
+			or x.why ~= y.why or x.kills ~= y.kills or x.skill ~= y.skill or not sameQuests(x.quests, y.quests) then return false end
+	end
+	return true
+end
+local function sameHit(a, b) return a == b or a.pending == b.pending and sameList(a.list, b.list) end
+-- Compares only what a reader made judged again since the change (never a
+-- judgement of its own: that asks the client for items and may load the Codex),
+-- else reads as changed. A list this compare counts is a probe, handed out to
+-- no one until a reader asks for it: keep() leaves it out.
+local function unchanged(before, forwardStepOnly)
+	local probed
+	for scope, hit in pairs(before) do
+		if not judged[scope] then
+			if not (forwardStepOnly and not hit.pending and #hit.list == 0) then return false end
+		else
+			local had = cache[scope]
+			local list, pending = AB.List(scope)
+			if not had then
+				cache[scope].probe = true
+				probed = probed or {}
+				probed[#probed + 1] = scope
+			end
+			if not sameHit(hit, { list = list, pending = pending }) then return false end
+		end
+	end
+	-- Every scope in `before` was handed out to a reader and still matches;
+	-- since no AUCTION_BUYS_CHANGED will fire, those readers still hold it, so
+	-- keep the refreshed cache entries live for the next bag recount (#6905).
+	if probed then
+		for i = 1, #probed do
+			local entry = cache[probed[i]]
+			if entry then entry.probe = nil end
+		end
+	end
+	return true
+end
+-- The lists handed out since the last change, kept before they go: the first
+-- of each scope is what the burst's end compares with; one that read
+-- otherwise than the first (handed out between two changes) marks the burst moved.
+local function keep()
+	counted = counted or {}
+	for scope, hit in pairs(cache) do
+		local first = counted[scope]
+		if hit.probe then
+			first = hit -- handed out to no one: nothing to keep
+		end
+		if not first then
+			counted[scope] = hit
+		elseif not sameHit(first, hit) then
+			moved = true
+		end
+	end
+end
 local function announce()
 	if announcing then return end
 	announcing = true
 	ns.After(0.2, function()
 		announcing = false
-		local arrived = arrivals
-		arrivals = false
-		ns.Fire("AUCTION_BUYS_CHANGED", arrived)
+		local arrived, nonStep, recounted, back, before, shifted = arrivals, nonStepChanged, bagRecounted, stepBack, counted, moved
+		arrivals, nonStepChanged, bagRecounted, stepBack, counted, moved = false, false, false, false, nil, false
+		local hasBefore = before ~= nil and next(before) ~= nil
+		local forwardStepOnly = not nonStep and not recounted and not back
+		local same = not shifted and before ~= nil and (hasBefore or not nonStep) and unchanged(before, forwardStepOnly)
+		if not arrived and same then return end
+		ns.Fire("AUCTION_BUYS_CHANGED", arrived, same and not arrived)
 	end)
 end
 -- What the quests want, or what the rule reads, changed.
-local function changed()
+local function changed(fromStep)
+	keep()
 	judged, cache = {}, {}
+	local E = ns.Engine
+	local g = E and E.GetGuide and E.GetGuide()
+	local live = E and E.GetLiveStep and E.GetLiveStep()
+	if fromStep == true then
+		if g ~= stepGuide or (live and stepLive and live < stepLive) or (live and not stepLive) then stepBack = true end
+	else
+		nonStepChanged = true
+	end
+	stepGuide, stepLive = g, live
 	announce()
 end
-AB.Changed = changed
+AB.Changed = function() changed(false) end
 -- Only what the character holds changed: counted again, not judged.
 local function recount()
+	keep()
 	cache = {}
+	bagRecounted = true
 	announce()
 end
 -- Something a judgement waited for came.
 local function arrived()
 	arrivals = true
-	changed()
+	changed(false)
 end
 
-for _, msg in ipairs({ "STEP_CHANGED", "GUIDE_CHANGED", "NAMES_LOADED" }) do ns.On(msg, changed) end
+local function stepChanged() changed(true) end
+local function otherChanged() changed(false) end
+ns.On("STEP_CHANGED", stepChanged)
+-- A skipped quest is no buy (open() asks Engine.IsQuestSkipped); undoing the skip brings it back.
+for _, msg in ipairs({ "GUIDE_CHANGED", "NAMES_LOADED", "PLAYER_SKIPPED_QUEST", "PLAYER_UNSKIPPED_QUEST" }) do ns.On(msg, otherChanged) end
 for _, msg in ipairs({ "QUESTDB_STARTED", "CODEX_LOADED" }) do ns.On(msg, arrived) end
+-- The judgement reads a price for an item no source is known for, and what a price message changed upstream is
+-- judged again (arrived). Auctionator sends the message thousands of times a session, so a burst of them makes
+-- one judgement: PRICE_QUIET seconds after the last message, and at least every PRICE_MAX seconds while a burst
+-- lasts. Nothing kept (no list read yet) means nothing to judge again.
+local PRICE_QUIET, PRICE_MAX = 0.3, 2
+local priceFirst, priceLast
+local function pricesSettled()
+	local now = GetTime()
+	if now - priceLast < PRICE_QUIET and now - priceFirst < PRICE_MAX then
+		return ns.After(math.min(PRICE_QUIET - (now - priceLast), PRICE_MAX - (now - priceFirst)), pricesSettled)
+	end
+	priceFirst = nil
+	if next(judged) ~= nil or next(cache) ~= nil then arrived() end
+end
+ns.On("MATERIALS_PRICES", function()
+	if next(judged) == nil and next(cache) == nil then return end
+	priceLast = GetTime()
+	if priceFirst then return end
+	priceFirst = priceLast
+	ns.After(PRICE_QUIET, pricesSettled)
+end)
 ns.On("MATERIALS_COUNTS", recount)
 ns.RegisterEvent("BAG_UPDATE_DELAYED", recount)
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED" }) do
-	ns.RegisterEvent(event, changed)
+	ns.RegisterEvent(event, otherChanged)
 end
 ns.RegisterEvent("GET_ITEM_INFO_RECEIVED", function(_, id)
 	if id and waiting[id] then
@@ -466,4 +619,13 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 end)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "qol" or path == "qol.auctionBuys" then changed() end
+end)
+-- The other characters' materials count toward what is still to get (Materials.Have) only with professions.altMaterials
+-- and alts.enabled on, and only for the characters Alts still knows (Alts.Forget sends MATERIALS_COUNTS): the lists are
+-- counted again, not judged.
+ns.On("SETTING_CHANGED", function(path)
+	if path == nil or path == "" or path == "professions" or path == "professions.altMaterials" or path == "alts"
+		or path == "alts.enabled" then
+		recount()
+	end
 end)

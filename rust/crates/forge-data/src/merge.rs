@@ -10,7 +10,7 @@ use crate::jsv::{arr, hypot, is_int, lua_get_i, lua_list, lua_pairs, nums, round
 use crate::maps::Frame;
 use crate::objectives::parse_count;
 use crate::place::NODE_SAME_YD;
-use crate::questie::{drop_rate, table_rates, Questie};
+use crate::questie::{drop_rate, table_rates, Drops, Questie};
 use crate::spawns::{city, continent, points_of, reduce_spawns, spawn_record, Reduced, SpawnOptions, P, SAME_SPAWN_YARDS};
 
 pub const SOURCE: &str = "questie-forever";
@@ -100,8 +100,10 @@ pub struct Ctx<'a> {
 	pub instance_of_area: &'a dyn Fn(f64) -> Option<i64>,
 	/// CMaNGOS quest_template counts: quest -> { kill, object, item: [[id, count]] }.
 	pub quest_counts: Option<&'a V>,
-	/// The sim-v2 (m2a) npc and object rules: npc sides pfQuest's only, objects without mailbox
-	/// sides, no npc flag 64, no service dedupe.
+	/// The sim-v2 (m2a) npc and object rules: npc sides pfQuest's only, an object pfQuest has takes
+	/// no mailbox role or side from QuestieDB (an object only QuestieDB has keeps both: nothing else
+	/// gives it either, and Nearby and the map pins skip a mailbox with no side), no npc flag 64, no
+	/// service dedupe.
 	pub sim: bool,
 	/// One rate table per item (`dropScale`, `dropRatesMixedAvoided`).
 	pub item_rules: bool,
@@ -198,12 +200,15 @@ fn npc_record(r: &Obj, spawns: V, sim: bool) -> Obj {
 	rec
 }
 
-fn object_record(r: &Obj, spawns: V, templates: &IndexMap<i64, f64>, sim: bool) -> Obj {
+/// `questie_mailboxes`: whether a QuestieDB "Mailbox" takes its role and side from QuestieDB: always
+/// in the plain build; in the sim build only for an object pfQuest lacks (#4567: ~90 Forever-added
+/// mailboxes, Rog'mar's among them, had neither and Nearby never found them).
+fn object_record(r: &Obj, spawns: V, templates: &IndexMap<i64, f64>, questie_mailboxes: bool) -> Obj {
 	let rec = Obj::new();
 	rec.set("id", r.get("id"));
 	let name = r.get("name").as_rc_str();
 	rec.set("name", name.clone().map(V::Str).unwrap_or(V::Null));
-	if !sim && name.as_deref() == Some("Mailbox") {
+	if questie_mailboxes && name.as_deref() == Some("Mailbox") {
 		rec.set("roles", strs(&["mailbox"]));
 		let fid = r.get("factionID").num();
 		let enemies = if fid == 0.0 {
@@ -413,13 +418,84 @@ fn sorted_obj(m: &IndexMap<i64, V>) -> Obj {
 	o
 }
 
-fn merge_item(pf: Option<&V>, r: &Obj, q: &Questie, added: &mut usize) -> Obj {
+/// A baked item can carry the random enchant of one particular drop. Only
+/// recognise an exact suffix after the full existing name, including any "of".
+fn item_name(pf: Option<&V>, incoming: V) -> V {
+	let base = pf.map(|p| p.get("name")).unwrap_or(V::Null);
+	let Some(name) = incoming.as_str().filter(|s| !s.is_empty()) else { return base };
+	if base.as_str().is_some_and(|b| enchanted_name(name, b)) {
+		base
+	} else {
+		incoming
+	}
+}
+
+/// The whole base must be independently known for this item. Fixed names can end in "of Power" too.
+pub(crate) fn enchanted_name(name: &str, base: &str) -> bool {
+	let Some(suffix) = name.strip_prefix(base).and_then(|s| s.strip_prefix(" of ")) else { return false };
+	const ENCHANTS: &[&str] = &[
+		"the Bear",
+		"the Boar",
+		"the Eagle",
+		"the Falcon",
+		"the Gorilla",
+		"the Monkey",
+		"the Owl",
+		"the Tiger",
+		"the Whale",
+		"the Wolf",
+		"the Bandit",
+		"the Beast",
+		"the Champion",
+		"the Channeler",
+		"the Defender",
+		"the Elder",
+		"the Hierophant",
+		"the Knight",
+		"the Physician",
+		"the Prophet",
+		"the Sorcerer",
+		"Agility",
+		"Blocking",
+		"Concentration",
+		"Defense",
+		"Eluding",
+		"Healing",
+		"Intellect",
+		"Magic",
+		"Power",
+		"Regeneration",
+		"Resistance",
+		"Spirit",
+		"Stamina",
+		"Strength",
+		"Arcane Protection",
+		"Fire Protection",
+		"Frost Protection",
+		"Nature Protection",
+		"Shadow Protection",
+		"Arcane Resistance",
+		"Fire Resistance",
+		"Frost Resistance",
+		"Nature Resistance",
+		"Shadow Resistance",
+		"Arcane Wrath",
+		"Fiery Wrath",
+		"Frozen Wrath",
+		"Holy Wrath",
+		"Nature's Wrath",
+		"Shadow Wrath",
+	];
+	!base.is_empty() && ENCHANTS.contains(&suffix)
+}
+
+fn merge_item(pf: Option<&V>, r: &Obj, drops: &Drops, added: &mut usize) -> Obj {
 	let rid = r.get("id").num() as i64;
 	let pf_drop = |kind: &str, id: i64| pf.map(|p| p.get("drops").get(kind).get(&id.to_string())).filter(|v| !v.is_undef());
 	let mut npc: IndexMap<i64, V> = IndexMap::new();
 	for id in ids(&r.get("npcDrops")) {
 		let id = id as i64;
-		let v = match drop_rate(&q.drops, rid, id) {
+		let v = match drop_rate(drops, rid, id) {
 			Some(rate) => V::Num(rate.chance),
 			None => pf_drop("npc", id).unwrap_or(V::Null),
 		};
@@ -455,8 +531,7 @@ fn merge_item(pf: Option<&V>, r: &Obj, q: &Questie, added: &mut usize) -> Obj {
 	}
 	let out = Obj::new();
 	out.set("id", r.get("id"));
-	let name = r.get("name");
-	out.set("name", if name.as_str().is_some_and(|s| !s.is_empty()) { name } else { pf.map(|p| p.get("name")).unwrap_or(V::Null) });
+	out.set("name", item_name(pf, r.get("name")));
 	let drops = Obj::new();
 	drops.set("npc", sorted_obj(&npc));
 	drops.set("object", sorted_obj(&object));
@@ -484,14 +559,14 @@ fn merge_item(pf: Option<&V>, r: &Obj, q: &Questie, added: &mut usize) -> Obj {
 
 /// m2a's mergeItem: chances from one table per item (QuestieDB's server table when it rates any
 /// of QuestieDB's droppers, else its observed table, else pfQuest's); `dropScale` names it.
-fn merge_item_sim(pf: Option<&V>, r: &Obj, q: &Questie, added: &mut usize, mixed: &mut usize) -> Obj {
+fn merge_item_sim(pf: Option<&V>, r: &Obj, drops: &Drops, added: &mut usize, mixed: &mut usize) -> Obj {
 	let rid = r.get("id").num() as i64;
 	let pf_rate = |id: &str| pf.map(|p| p.get("drops").get("npc").get(id)).filter(|v| !v.is_nullish());
 	// [corrected, server, observed, pfquest]
 	let mut rates: IndexMap<i64, [Option<V>; 4]> = IndexMap::new();
 	for id in ids(&r.get("npcDrops")) {
 		let id = id as i64;
-		let t = table_rates(&q.drops, rid, id);
+		let t = table_rates(drops, rid, id);
 		rates.insert(id, [t.0.map(V::Num), t.1.map(V::Num), t.2.map(V::Num), pf_rate(&id.to_string())]);
 	}
 	let mut extra = 0;
@@ -547,8 +622,7 @@ fn merge_item_sim(pf: Option<&V>, r: &Obj, q: &Questie, added: &mut usize, mixed
 	}
 	let out = Obj::new();
 	out.set("id", r.get("id"));
-	let name = r.get("name");
-	out.set("name", if name.as_str().is_some_and(|s| !s.is_empty()) { name } else { pf.map(|p| p.get("name")).unwrap_or(V::Null) });
+	out.set("name", item_name(pf, r.get("name")));
 	let drops = Obj::new();
 	drops.set("npc", sorted_obj(&npc));
 	drops.set("object", sorted_obj(&object));
@@ -1105,7 +1179,7 @@ pub fn apply_questie(t: &Tables, qz: &Questie, ctx: &Ctx) -> Stats {
 			let merged = if kind == "npc" {
 				merge_npc(pf.as_ref(), npc_record(r, sp.spawns, ctx.sim), ctx, &mut roles_added)
 			} else {
-				merge_object(pf.as_ref(), object_record(r, sp.spawns, &qz.faction_templates, ctx.sim), ctx)
+				merge_object(pf.as_ref(), object_record(r, sp.spawns, &qz.faction_templates, !ctx.sim || pf.is_none()), ctx)
 			};
 			let inst = instances_of(r);
 			if !inst.is_empty() {
@@ -1126,7 +1200,7 @@ pub fn apply_questie(t: &Tables, qz: &Questie, ctx: &Ctx) -> Stats {
 		if pf.is_none() {
 			stats.questie_only_items += 1;
 		}
-		let it = if ctx.item_rules { merge_item_sim(pf.as_ref(), r, qz, &mut added_items, &mut mixed) } else { merge_item(pf.as_ref(), r, qz, &mut added_items) };
+		let it = if ctx.item_rules { merge_item_sim(pf.as_ref(), r, &qz.drops, &mut added_items, &mut mixed) } else { merge_item(pf.as_ref(), r, &qz.drops, &mut added_items) };
 		t.items.set(&id.to_string(), it);
 		stats.questie_items += 1;
 	}
@@ -1252,4 +1326,37 @@ pub fn apply_questie(t: &Tables, qz: &Questie, ctx: &Ctx) -> Stats {
 		}
 	}
 	stats
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn both_item_merges_keep_base_names_and_accept_fixed_names_and_renames() {
+		let drops = Drops { web: IndexMap::new(), pserver: IndexMap::new(), corrections: IndexMap::new() };
+		for (id, base, incoming, expected) in [
+			(727, Some("Notched Shortsword"), "Notched Shortsword of the Boar", "Notched Shortsword"),
+			(2072, Some("Dwarven Magestaff"), "Dwarven Magestaff of Nature's Wrath", "Dwarven Magestaff"),
+			(3206, Some("Cavalier Two-hander"), "Cavalier Two-hander of Strength", "Cavalier Two-hander"),
+			(954, None, "Scroll of Strength", "Scroll of Strength"),
+			(12952, Some("Skull of Gyth"), "Skull of Gyth", "Skull of Gyth"),
+			(1319, None, "Ring of Iron Will", "Ring of Iron Will"),
+			(2042, Some("Staff"), "Staff of Westfall", "Staff of Westfall"),
+			(727, Some("Old Sword"), "Notched Shortsword", "Notched Shortsword"),
+			(727, Some("Notched Shortsword"), "", "Notched Shortsword"),
+		] {
+			let pf = base.map(|name| {
+				let item = V::obj();
+				item.set("name", name);
+				item
+			});
+			let r = Obj::new();
+			r.set("id", id);
+			r.set("name", incoming);
+			for item in [merge_item(pf.as_ref(), &r, &drops, &mut 0), merge_item_sim(pf.as_ref(), &r, &drops, &mut 0, &mut 0)] {
+				assert_eq!(item.get("name").as_str(), Some(expected), "item {id}: {incoming}");
+			}
+		}
+	}
 }

@@ -29,6 +29,7 @@ forge-gamedata = { path = "../forge-gamedata" }
 forge-world = { path = "../forge-world" }
 forge-navbuild = { path = "../forge-navbuild" }
 forge-nav = { path = "../forge-nav", features = ["world"] }
+forge-navmesh = { path = "../forge-navmesh" }
 forge-sim = { path = "../forge-sim" }
 forge-guide = { path = "../forge-guide" }
 forge-i18n = { path = "../forge-i18n" }
@@ -36,6 +37,7 @@ forge-judge = { path = "../forge-judge" }
 forge-writer = { path = "../forge-writer" }
 forge-release = { path = "../forge-release" }
 polestar-recording = { path = "../polestar-recording" }
+forge-diag = { path = "../forge-diag" }
 
 [[bin]]
 name = "forge"

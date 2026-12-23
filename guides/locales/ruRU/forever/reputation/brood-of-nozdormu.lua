@@ -123,9 +123,10 @@ return {
 	-- Step 21: Draconic for Dummies, Volume II
 	-- {quest:8597} Draconic for Dummies
 	["{quest:8597}, Volume II"] = "{quest:8597}, том II",
-	-- {quest:8620} The Only Prescription · {quest:8597} Draconic for Dummies · {npc:15552} Doctor Weavil · {area:2079} Alcaz Island · {zone:1419} Blasted Lands · {area:2255} Everlook · {zone:1458} Undercity · {npc:11811} Narain Soothfancy
+	-- {quest:8620} The Only Prescription · {quest:8597} Draconic for Dummies · {npc:15552} Doctor Weavil · {area:2079} Alcaz Island · {zone:1419} Blasted Lands · {area:2255} Everlook · {zone:1458} Undercity
 	-- plural, as words: Felguard Elites = {npc:8717} Felguard Elite · Doomguard Commanders = {npc:12396} Doomguard Commander
-	["{quest:8620} needs the eight chapters of {quest:8597}, Volume II: from {npc:15552} in his house on {area:2079} (a level 63 elite with guards, raid), the Felguard Elites, Doomguard Commanders and Dreadlords of the {zone:1419}, the Hederine south of {area:2255}, and a book in the {zone:1458}. {npc:11811} hands out the binding when you accept."] = "{quest:8620} требует восемь глав {quest:8597}, том II: от {npc:15552} в его доме на {area:2079} (элита 63-го уровня со стражей, рейд), элитных стражей Скверны, командиров Разрушителей и Ужасников {zone:1419}, Хедерина южнее {area:2255} и книги в {zone:1458}. {npc:11811} выдаёт переплёт при принятии.",
+	-- was: ["{quest:8620} needs the eight chapters of {quest:8597}, Volume II: from {npc:15552} in his house on {area:2079} (a level 63 elite with guards, raid), the Felguard Elites, Doomguard Commanders and Dreadlords of the {zone:1419}, the Hederine south of {area:2255}, and a book in the {zone:1458}. {npc:11811} hands out the binding when you accept."] = "{quest:8620} требует восемь глав {quest:8597}, том II: от {npc:15552} в его доме на {area:2079} (элита 63-го уровня со стражей, рейд), элитных стражей Скверны, командиров Разрушителей и Ужасников {zone:1419}, Хедерина южнее {area:2255} и книги в {zone:1458}. {npc:11811} выдаёт переплёт при принятии."
+	["{quest:8620} needs the eight chapters of {quest:8597}, Volume II. They come from {npc:15552} in his house on {area:2079} (a level 63 elite with guards, raid content), the Felguard Elites, Doomguard Commanders and Dreadlords of the {zone:1419}, the Hederine south of {area:2255}, and a book in the {zone:1458}."] = "",
 	-- {quest:8597} Draconic for Dummies
 	["{quest:8597}: Volume II"] = "{quest:8597}: том II",
 
@@ -195,6 +196,8 @@ return {
 	-- Step 33: Scarab Gong
 	-- {object:180717} Scarab Gong · {area:3428} Ahn'Qiraj · {npc:15693} Jonathan the Revelator · {quest:8745} Treasure of the Timeless One
 	["{object:180717} hangs before the gates of {area:3428}. {npc:15693} appears beside it once the gong has been rung, with {quest:8745}: a weapon and 200 reputation."] = "{object:180717} висит перед воротами {area:3428}. {npc:15693} появляется рядом с ним после удара в гонг, с {quest:8745}: оружие и 200 репутации.",
+	-- {object:180717} Scarab Gong
+	["{object:180717}: 200 (and 200 Cenarion Circle)"] = "",
 
 	-- Step 34: Neutral to Friendly in the Temple
 	["Neutral to Friendly in the Temple"] = "От «Равнодушия» до «Дружелюбия» в Храме",
@@ -257,4 +260,7 @@ return {
 	["At Exalted, {npc:15192} gives the last ring of your path: The Protector of Kalimdor, The Qiraji Conqueror or The Grand Invoker. Bring the Revered ring; 100 reputation."] = "На «Превознесении» {npc:15192} даёт последнее кольцо вашего пути: Защитник Калимдора, Завоеватель Кираджи или Великий Призыватель. Принесите кольцо «Почтение»; 100 репутации.",
 	-- {npc:15192} Anachronos
 	["{npc:15192}: the Exalted ring quest of your path"] = "{npc:15192}: задание на кольцо «Превознесение» вашего пути",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["{quest:8620} needs the eight chapters of {quest:8597}, Volume II: from {npc:15552} in his house on {area:2079} (a level 63 elite with guards, raid), the Felguard Elites, Doomguard Commanders and Dreadlords of the {zone:1419}, the Hederine south of {area:2255}, and a book in the {zone:1458}. {npc:11811} hands out the binding when you accept."] = "{quest:8620} требует восемь глав {quest:8597}, том II: от {npc:15552} в его доме на {area:2079} (элита 63-го уровня со стражей, рейд), элитных стражей Скверны, командиров Разрушителей и Ужасников {zone:1419}, Хедерина южнее {area:2255} и книги в {zone:1458}. {npc:11811} выдаёт переплёт при принятии.",
 }

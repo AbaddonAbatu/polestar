@@ -10,10 +10,12 @@
 --
 --   stub.fire(event, ...)    deliver a game event to every frame registered for it (a frame registered with
 --                            RegisterUnitEvent only when the event's first argument is one of its units)
---   stub.advance(seconds)    move the clock frame by frame (0.05 s): OnUpdate scripts, then the timers due as
---                            the frame starts; one a timer makes for now (C_Timer.After(0)) runs next frame,
---                            as in the client
+--   stub.advance(seconds[, step]) move the clock frame by frame (0.05 s, or `step`): OnUpdate scripts, then the
+--                            timers due as the frame starts; one a timer makes for now (C_Timer.After(0)) runs
+--                            next frame, as in the client
 --   stub.runTimers()         run timers due now, and the ones they make for now, to the end
+--   stub.clock("real"|"frame") debugprofilestop runs within a frame too (CPU time), or reads game time alone
+--                            (the default); stub.spend(ms) charges a frame's work to it (see debugprofilestop)
 --   stub.addonLoaded(name)   fire ADDON_LOADED(name)
 --   stub.login()             PLAYER_LOGIN then PLAYER_ENTERING_WORLD(true, false)
 --   stub.messages            every chat line the addon printed
@@ -22,10 +24,19 @@
 --   stub.json(value)         encode a value for emit()
 --   stub.mouseClick(f, ran[, mouse]) the client's mouse click: OnEnter, then the press and the release
 --   stub.keyClick(f, ran)    a CLICK binding's key press and release (no hover)
+--   stub.forbidden           every RegisterEvent the client forbids addon code ("RegisterEvent:<event>")
+--   stub.serialize(value)    -> Lua source for a SavedVariables round trip
 --
 -- Animation groups finish synchronously: Play() runs OnPlay then OnFinished.
 -- WoW's global trig helpers (sin, cos, atan2, ...) take and return degrees, as
 -- in the client; use math.* for radians.
+--
+-- Strict mode (POLESTAR_STUB_STRICT=warn|throw, at the end of this file) checks what addon code calls against the
+-- evidence that Forever has it.
+
+-- The globals Lua starts with: everything the stubs add after them is theirs (strict mode).
+local luaGlobals = {}
+for k in pairs(_G) do luaGlobals[k] = true end
 
 stub = {
 	frames = {},
@@ -47,9 +58,12 @@ stub = {
 	enabledAddOns = {}, -- names passed to C_AddOns.EnableAddOn
 	inCombat = false,
 	cursor = { 960, 540 },
+	forbidden = {},
 }
 
 local function noop() end
+-- Strict mode's check of a method name (nil when strict mode is off).
+local strictMethod
 
 ---------------------------------------------------------------------------
 -- Objects
@@ -61,8 +75,14 @@ stub.Methods = Methods
 local ObjectMT = {
 	__index = function(_, key)
 		local m = Methods[key]
-		if m then return m end
-		if type(key) == "string" and key:match("^%u") then return noop end
+		if m then
+			if strictMethod then strictMethod(key) end
+			return m
+		end
+		if type(key) == "string" and key:match("^%u") then
+			if strictMethod then strictMethod(key) end
+			return noop
+		end
 		return nil
 	end,
 }
@@ -109,9 +129,30 @@ function Methods.IsObjectType(self, kind) return self.kind == kind end
 function Methods.GetName(self) return self.name end
 function Methods.GetDebugName(self) return self.name or tostring(self) end
 function Methods.GetParent(self) return self.parent end
+-- As in the client, an anchor on a frame that moved to another parent after it was made stops resolving: the
+-- frame anchored there has no size and draws nothing (IsRectValid false) until it is anchored again.
+local function isRegionKind(kind)
+	return kind == "Texture" or kind == "FontString" or kind == "MaskTexture"
+end
+
 function Methods.SetParent(self, p)
+	local old = self.parent
+	if p == old then return end
+	self.moves = (self.moves or 0) + 1
+	local bucket = isRegionKind(self.kind) and "regions" or "children"
+	if old and old[bucket] then
+		for i = #old[bucket], 1, -1 do
+			if old[bucket][i] == self then table.remove(old[bucket], i) end
+		end
+	end
 	self.parent = p
-	if p and p.children then table.insert(p.children, self) end
+	if p and p[bucket] then table.insert(p[bucket], self) end
+end
+function Methods.IsRectValid(self)
+	for _, a in ipairs(self.points) do
+		if type(a.rel) == "table" and (a.rel.moves or 0) ~= a.relMoves then return false end
+	end
+	return true
 end
 function Methods.GetChildren(self) return unpack(self.children) end
 function Methods.GetNumChildren(self) return #self.children end
@@ -127,11 +168,30 @@ function Methods.HookScript(self, name, fn)
 end
 
 -- Events
+-- Forever closes its callback events to addons (the client's API documentation,
+-- Blizzard_APIDocumentationGenerated: CallbackEvent), the combat log's among them. RegisterEvent of one from
+-- addon code draws the game's ADDON_ACTION_FORBIDDEN popup ("blocked from an action only available to the
+-- Blizzard UI") and registers nothing; the stub notes each try in stub.forbidden.
+local CALLBACK_EVENTS = {}
+for _, ev in ipairs({ "CLASS_TALENTS_SWITCH_TO_LOADOUT_BY_INDEX", "CLASS_TALENTS_SWITCH_TO_LOADOUT_BY_NAME",
+	"CLASS_TALENTS_SWITCH_TO_SPECIALIZATION_BY_INDEX", "CLASS_TALENTS_SWITCH_TO_SPECIALIZATION_BY_NAME",
+	"COMBAT_LOG_APPLY_FILTER_SETTINGS", "COMBAT_LOG_EVENT", "COMBAT_LOG_EVENT_INTERNAL_UNFILTERED",
+	"COMBAT_LOG_EVENT_UNFILTERED", "COMBAT_LOG_REFILTER_ENTRIES", "ENCOUNTER_STATE_CHANGED", "MINIMAP_PING",
+	"TOOLTIP_SHOW_ITEM_COMPARISON" }) do
+	CALLBACK_EVENTS[ev] = true
+end
+local function forbidden(ev)
+	if not CALLBACK_EVENTS[ev] then return false end
+	stub.forbidden[#stub.forbidden + 1] = "RegisterEvent:" .. ev
+	return true
+end
 function Methods.RegisterEvent(self, ev)
+	if forbidden(ev) then return end
 	self.events[ev] = true
 	if self.eventUnits then self.eventUnits[ev] = nil end
 end
 function Methods.RegisterUnitEvent(self, ev, ...)
+	if forbidden(ev) then return end
 	self.events[ev] = true
 	self.eventUnits = self.eventUnits or {}
 	local units = {}
@@ -225,7 +285,8 @@ function Methods.SetPoint(self, point, rel, relPoint, x, y)
 	if type(rel) == "string" then rel = _G[rel] end
 	if rel ~= nil and type(relPoint) ~= "string" then relPoint, x, y = point, relPoint, x end
 	-- As in the game, setting a point the frame already has moves that anchor.
-	local anchor = { point = point, rel = rel, relPoint = relPoint or point, x = x or 0, y = y or 0 }
+	local anchor = { point = point, rel = rel, relPoint = relPoint or point, x = x or 0, y = y or 0,
+		relMoves = type(rel) == "table" and rel.moves or 0 }
 	for i, p in ipairs(self.points) do
 		if p.point == point then self.points[i] = anchor; return end
 	end
@@ -261,8 +322,11 @@ function Methods.GetDrawLayer(self) return self.layer or "ARTWORK", self.sublaye
 function Methods.EnableMouse(self, v) self.mouse = v and true or false end
 function Methods.SetHitRectInsets(self, l, r, t, b) self.hitInsets = { l, r, t, b } end
 function Methods.GetHitRectInsets(self) local h = self.hitInsets or { 0, 0, 0, 0 } return h[1], h[2], h[3], h[4] end
+function Methods.SetClipsChildren(self, v) self.clips = v and true or false end
+function Methods.DoesClipChildren(self) return self.clips == true end
 function Methods.IsMouseEnabled(self) return self.mouse == true end
 function Methods.EnableMouseWheel(self, v) self.mouseWheel = v and true or false end
+function Methods.IsMouseWheelEnabled(self) return self.mouseWheel == true end
 function Methods.SetMovable(self, v) self.movable = v and true or false end
 function Methods.IsMovable(self) return self.movable == true end
 function Methods.SetResizable(self, v) self.resizable = v and true or false end
@@ -272,7 +336,11 @@ function Methods.StartMoving(self) self.moving = true end
 function Methods.StartSizing(self) self.sizing = true end
 function Methods.StopMovingOrSizing(self) self.moving, self.sizing = false, false end
 function Methods.IsMouseOver() return false end
-function Methods.Click(self, button) RunScript(self, "OnClick", button or "LeftButton", false) end
+function Methods.Click(self, button)
+	local b = button or "LeftButton"
+	RunScript(self, "OnClick", b, false)
+	RunScript(self, "PostClick", b, false)
+end
 
 -- Text
 -- As in the client, a string refuses text before it has a font (SetFont,
@@ -283,6 +351,11 @@ function Methods.Click(self, button) RunScript(self, "OnClick", button or "LeftB
 function Methods.SetText(self, t)
 	if stub.strictFonts and self.kind == "FontString" and t ~= nil and t ~= "" and not (self.font or self.fontObject or self.psTemplate) then
 		error("FontString:SetText(): Font not set", 2)
+	end
+	-- The client keeps no empty text: GetText answers nil after SetText(""). Only while stub.emptyTextNil is on.
+	if stub.emptyTextNil and self.kind == "FontString" and (t == "" or t == nil) then
+		self.text, self.highlight = nil, nil
+		return
 	end
 	self.text = t == nil and nil or tostring(t)
 	self.highlight = nil
@@ -422,7 +495,13 @@ function Methods.GetVertexColor(self)
 	local c = self.vertexColor or { 1, 1, 1, 1 }
 	return c[1], c[2], c[3], c[4]
 end
-function Methods.SetTexCoord(self, ...) self.texCoord = { ... } end
+function Methods.SetTexCoord(self, ...)
+	local tc = self.texCoord
+	if not tc then tc = {}; self.texCoord = tc end
+	local n = select("#", ...)
+	for i = 1, n do tc[i] = select(i, ...) end
+	for i = n + 1, #tc do tc[i] = nil end
+end
 -- A texture drawn tiled at its own size across its region (SetTexture with
 -- "REPEAT" wraps, then these), as the game's backdrop tiles are.
 function Methods.SetHorizTile(self, v) self.horizTile = v and true or false end
@@ -535,8 +614,14 @@ local AnimMethods = {}
 local AnimMT = {
 	__index = function(_, key)
 		local m = AnimMethods[key]
-		if m then return m end
-		if type(key) == "string" and key:match("^%u") then return noop end
+		if m then
+			if strictMethod then strictMethod(key) end
+			return m
+		end
+		if type(key) == "string" and key:match("^%u") then
+			if strictMethod then strictMethod(key) end
+			return noop
+		end
 	end,
 }
 function AnimMethods.SetScript(self, name, fn) self.scripts[name] = fn end
@@ -577,6 +662,8 @@ function CreateFrame(kind, name, parent, template, id)
 	local f = NewObject(kind or "Frame", name, parent)
 	f.template = template
 	f.id = id
+	-- In WoW, Button and CheckButton frames default to mouse-enabled.
+	if kind == "Button" or kind == "CheckButton" then f.mouse = true end
 	if kind == "StatusBar" or kind == "Slider" then f.minValue, f.maxValue, f.value = 0, 1, 0 end
 	table.insert(stub.frames, f)
 	return f
@@ -641,8 +728,8 @@ function stub.frameTimers()
 	end
 end
 
-function stub.advance(seconds)
-	local step = 0.05
+function stub.advance(seconds, step)
+	step = step or 0.05
 	local remaining = seconds or 0
 	repeat
 		local dt = math.min(step, remaining)
@@ -771,6 +858,7 @@ function stub.newMapCanvas(name)
 		local canvas = self.canvas
 		if not canvas then
 			canvas = CreateFrame("Frame", nil, self.ScrollContainer)
+			function canvas.GetScale(c) return c.scale or self.ScrollContainer.currentScale or 1 end
 			self.canvas, self.ScrollContainer.Child = canvas, canvas
 		end
 		return canvas
@@ -971,6 +1059,8 @@ function GameTooltip.ClearLines(self) self.lines = {} end
 function GameTooltip.AddLine(self, text) table.insert(self.lines, tostring(text)) end
 function GameTooltip.AddDoubleLine(self, l, r) table.insert(self.lines, tostring(l) .. " | " .. tostring(r)) end
 function GameTooltip.SetText(self, text) self.lines = { tostring(text) } end
+-- The link the tooltip was last set to (W.QuestTip, W.ItemTip); its lines are the client's, not drawn here.
+function GameTooltip.SetHyperlink(self, link) self.link = link end
 function GameTooltip.GetOwner(self) return self.owner end
 DEFAULT_CHAT_FRAME = CreateFrame("Frame", "ChatFrame1", UIParent)
 function DEFAULT_CHAT_FRAME.AddMessage(_, msg) table.insert(stub.messages, tostring(msg)) end
@@ -1212,7 +1302,27 @@ function date(fmt, t)
 	if fmt:sub(1, 1) ~= "!" then fmt = "!" .. fmt end
 	return os.date(fmt, t or (stub.epoch + math.floor(stub.now)))
 end
-function debugprofilestop() return stub.now * 1000 end
+-- The client's profile clock (ms). By default it reads the stub's game time, so it stands still within a frame:
+-- every timing test comes out the same on every machine, but a slicer that stops at its budget never sees one
+-- spent, and a frame over budget can't be seen. A test that needs the clock to run within a frame says so:
+--   stub.clock("real")  it also runs with this process's CPU time, as the client's runs during a frame's work
+--   stub.clock("frame") back to game time alone (the default)
+--   stub.spend(ms)      work that costs `ms`, in either mode: the same on every machine, for a test that sets
+--                       what each call costs
+-- Both change this function's answer, not the function, so addon files that keep debugprofilestop in a local at
+-- load read them too. POLESTAR_STUB_CLOCK=real starts every run on the real clock (a probe of which frames go
+-- over their budget). GetTime stays the frame's time, as in the client.
+local clockReal, clockBase, clockSpent = os.getenv("POLESTAR_STUB_CLOCK") == "real", os.clock(), 0
+function stub.clock(mode)
+	assert(mode == "real" or mode == "frame", 'stub.clock: "real" or "frame"')
+	clockReal, clockBase = mode == "real", os.clock()
+end
+function stub.spend(ms) clockSpent = clockSpent + ms end
+function debugprofilestop()
+	local t = stub.now * 1000 + clockSpent
+	if clockReal then t = t + (os.clock() - clockBase) * 1000 end
+	return t
+end
 function GetFramerate() return 60 end
 function GetBuildInfo() return "1.60.1", stub.clientBuild or "70338", "Oct  1 2026", 16001 end
 function GetLocale() return "enUS" end
@@ -1303,6 +1413,45 @@ function UpdateAddOnMemoryUsage()
 	end
 end
 function GetAddOnMemoryUsage(name) return memoryRead[name] or 0 end
+
+---------------------------------------------------------------------------
+-- SavedVariables round trip
+---------------------------------------------------------------------------
+
+local function serialize(v, out)
+	local t = type(v)
+	if t == "table" then
+		out[#out + 1] = "{"
+		local keys = {}
+		for k in pairs(v) do keys[#keys + 1] = k end
+		table.sort(keys, function(a, b)
+			if type(a) == type(b) then return a < b end
+			return type(a) == "number"
+		end)
+		for _, k in ipairs(keys) do
+			out[#out + 1] = "["
+			serialize(k, out)
+			out[#out + 1] = "]="
+			serialize(v[k], out)
+			out[#out + 1] = ","
+		end
+		out[#out + 1] = "}"
+	elseif t == "string" then
+		out[#out + 1] = ("%q"):format(v)
+	elseif t == "number" then
+		out[#out + 1] = ("%.17g"):format(v)
+	elseif t == "boolean" then
+		out[#out + 1] = tostring(v)
+	else
+		out[#out + 1] = "nil"
+	end
+end
+
+function stub.serialize(v)
+	local out = {}
+	serialize(v, out)
+	return table.concat(out)
+end
 
 ---------------------------------------------------------------------------
 -- A fake EllesmereUI, matching its SKINNING_API.md (apiVersion 3)
@@ -1426,8 +1575,12 @@ function emit(v) io.write("@@JSON ", stub.json(v), "\n") end
 -- its mouse arguments for an addon's button (SecureTemplates.xml), so mouse
 -- and key alike act on the press when useOnKeyDown -- the attribute, else the
 -- ActionButtonUseKeyDown CVar (stub.cvars) -- is true, else on the release;
--- "type1".."typeN" answers only that button, "type" any. Each action goes in
--- ran as { type, macrotext or item or spell }; PreClick and PostClick run on
+-- Attributes are looked up as SecureButton_GetModifiedAttribute does, with
+-- the held modifiers (stub.keys, "alt-ctrl-shift-") and the button's digit:
+-- "<mod>type1", "*type1", "<mod>type*", "*type*", then "type". So "type1"
+-- alone answers only that button with no modifier held, "type" any click.
+-- Each action goes in ran as { type, macrotext or item or spell }; PreClick
+-- and PostClick run on
 -- every event delivered. A plain button gets OnClick per event while enabled.
 -- A mouse click enters the button first (OnEnter; the cursor stays on it).
 local registerForClicks = Methods.RegisterForClicks
@@ -1439,7 +1592,7 @@ end
 
 local function deliver(f, ran, mouse)
 	mouse = mouse or "LeftButton"
-	local digit = ({ LeftButton = "1", RightButton = "2", MiddleButton = "3" })[mouse]
+	local digit = ({ LeftButton = "1", RightButton = "2", MiddleButton = "3", Button4 = "4", Button5 = "5" })[mouse]
 	for _, down in ipairs({ true, false }) do
 		local c = f.clicks or { LeftButtonUp = true }
 		if c[down and "AnyDown" or "AnyUp"] or c[mouse .. (down and "Down" or "Up")] then
@@ -1449,9 +1602,16 @@ local function deliver(f, ran, mouse)
 				local onDown
 				if attr == nil then onDown = GetCVarBool("ActionButtonUseKeyDown") else onDown = attr and true or false end
 				if onDown == down then
-					local kind = f:GetAttribute("type" .. (digit or "")) or f:GetAttribute("type")
+					local prefix = (stub.keys.alt and "alt-" or "") .. (stub.keys.ctrl and "ctrl-" or "") .. (stub.keys.shift and "shift-" or "")
+					local suffix = digit or ""
+					local function attr(k)
+						for _, name in ipairs({ prefix .. k .. suffix, "*" .. k .. suffix, prefix .. k .. "*", "*" .. k .. "*", k }) do
+							local v = f:GetAttribute(name)
+							if v ~= nil then return v end
+						end
+					end
+					local kind = attr("type")
 					if kind then
-						local function attr(k) return digit and f:GetAttribute(k .. digit) or f:GetAttribute(k) end
 						ran[#ran + 1] = { kind, attr("macrotext") or attr("item") or attr("spell") or false }
 					end
 				end
@@ -1472,6 +1632,106 @@ end
 
 function stub.keyClick(f, ran)
 	deliver(f, ran, "LeftButton")
+end
+
+---------------------------------------------------------------------------
+-- Strict mode
+---------------------------------------------------------------------------
+-- The stub answers more than the client does: a capitalised method it lacks is a no-op, and it defines the game
+-- functions the tests need. POLESTAR_STUB_STRICT=warn|throw checks what addon code calls against the evidence that
+-- Forever has it (tests/lua/wow_api_evidence.lua, written by tools/wow-api.js): a game function (a capitalised global
+-- the stubs or a test's setup define before the first addon file loads), a C_ namespace's function, or a widget
+-- method, with no evidence there or with "absent" evidence, is reported with the addon file and line that called it.
+-- "warn" writes each one once (appended to the file POLESTAR_STUB_STRICT_LOG, else to stderr); "throw" raises an
+-- error, on every call, that pcall and xpcall pass on, so code that guards its calls can't hide one. Only addon code
+-- counts (stub.addonSources): the stubs' and the tests' own calls don't, nor what a test defines once the addons have
+-- loaded. A method the stub answers for a child key it lacks (`PlayerFrame.LevelFrame`) is reported as a method.
+--   stub.strict           "warn" | "throw" | nil (off, the default)
+--   stub.strictReports    { "<kind> <name> <file>:<line>", ... }: this run's, each once
+do
+	local mode = os.getenv("POLESTAR_STUB_STRICT")
+	if mode == "warn" or mode == "throw" then
+		local here = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or ""
+		local evidence = dofile(here .. "wow_api_evidence.lua")
+		local logPath = os.getenv("POLESTAR_STUB_STRICT_LOG")
+		local seen = { ["function"] = {}, method = {} }
+		stub.strict, stub.strictReports = mode, {}
+		local function known(tag) return tag ~= nil and not tag:match("^absent") end
+		-- `level` 1 is report's caller, 2 the code that called that, and so on. In "warn", a name reported once
+		-- costs nothing more (no table made: the tests that count a frame's allocations still hold).
+		local function report(kind, name, level)
+			if mode == "warn" and seen[kind][name] then return end
+			local info = debug.getinfo(level + 1, "Sl")
+			if not (info and stub.addonSources[info.source]) then return end
+			local file = info.source:sub(2):gsub("\\", "/")
+			local line = ("%s %s %s:%d"):format(kind, name, file:match("addon/(.*)$") or file, info.currentline or 0)
+			if not seen[kind][name] then
+				seen[kind][name] = true
+				stub.strictReports[#stub.strictReports + 1] = line
+				if mode == "warn" then
+					local out = logPath and io.open(logPath, "a") or io.stderr
+					out:write("strict ", line, "\n")
+					if out ~= io.stderr then out:close() end
+				end
+			end
+			if mode == "throw" then error("strict stub: " .. line, 0) end
+		end
+		-- From __index: strictMethod is 1, __index 2, the code that asked 3.
+		strictMethod = function(key)
+			if not known(evidence.methods[key]) then report("method", key, 3) end
+		end
+		local function wrap(name, fn)
+			if known(evidence.functions[name]) then return fn end
+			return function(...)
+				report("function", name, 2)
+				return fn(...)
+			end
+		end
+		local function wrapAll()
+			for k, v in pairs(_G) do
+				if type(k) == "string" and not luaGlobals[k] then
+					if type(v) == "function" and k:match("^%u") then
+						_G[k] = wrap(k, v)
+					elseif type(v) == "table" and k:match("^C_") then
+						for fk, fv in pairs(v) do
+							if type(fk) == "string" and type(fv) == "function" then v[fk] = wrap(k .. "." .. fk, fv) end
+						end
+					end
+				end
+			end
+		end
+		-- The first addon file to load wraps the stubs' functions, before it runs; the table stays as it was.
+		setmetatable(stub.addonSources, {
+			__newindex = function(t, k, v)
+				setmetatable(t, nil)
+				wrapAll()
+				t[k] = v
+			end,
+		})
+		if mode == "throw" then
+			local rawPcall, rawXpcall, select, unpack = pcall, xpcall, select, unpack
+			local function isStrict(e) return type(e) == "string" and e:sub(1, 13) == "strict stub: " end
+			local function pack(...) return select("#", ...), { ... } end
+			local function pass(ok, ...)
+				if not ok and isStrict((...)) then error((...), 0) end
+				return ok, ...
+			end
+			function pcall(fn, ...) return pass(rawPcall(fn, ...)) end
+			function xpcall(fn, handler, ...)
+				local n, args = pack(...)
+				local caught
+				local rn, res = pack(rawXpcall(function() return fn(unpack(args, 1, n)) end, function(e)
+					if isStrict(e) then
+						caught = e
+						return e
+					end
+					return handler(e)
+				end))
+				if caught then error(caught, 0) end
+				return unpack(res, 1, rn)
+			end
+		end
+	end
 end
 
 return stub

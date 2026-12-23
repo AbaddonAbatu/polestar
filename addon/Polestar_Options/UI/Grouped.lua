@@ -27,8 +27,6 @@
 --                    per page with changes ("Group › Page", its count, its
 --                    Reset, a link there) and a jump tab for each; Esc, the
 --                    close button and the switch go back to the page
---   the index        under the tabs, for a tab of more than 30 rows: its
---                    sections as jump links, the one in view lit as the selected tab
 --   beside the rows  on a page with a live preview (UI/Preview.lua), that
 --                    preview alone; under a 1240 wide window over the rows.
 --                    Preview in the tab band hides it
@@ -70,13 +68,20 @@ O.Grouped = G
 -- are, so saved keys, search jumps, pins and LB / RB keep working.
 G.TREE = {
 	{ key = "guiding", label = L["Guiding"], icon = "star",
-		pages = { "guide", "questing", "map", "discovery" } },
+		pages = { "guide", "questing", "map", "groundtrail", "discovery" } },
 	{ key = "qol", label = L["Quality of Life"], iconPage = "qualityoflife",
 		pages = { "qualityoflife" } },
+	-- The group finder (Polestar_Options/Quests/GroupFinder.lua), right under Quality of Life.
+	{ key = "groupfinder", label = L["Group Finder"], iconPage = "groupfinder",
+		pages = { "groupfinder" } },
 	{ key = "look", label = L["Look"], iconPage = "theme",
-		pages = { "guidewindow", "theme", "arrow", "mappins", "routelines", "buttons", "alerts", "trackers" } },
+		pages = { "theme", "guidewindow", "arrow", "mappins", "routelines", "buttons", "alerts", "trackers" } },
 	{ key = "setup", label = L["Setup"], iconPage = "profiles",
-		pages = { "language", "profiles", "integrations", "guidepacks", "gamepad", "recorder" } },
+		pages = { "language", "gamepad", "sounds", "profiles" } },
+	-- What Polestar works with from outside it: other addons, other
+	-- players' guides, and the recorder that feeds guide authors.
+	{ key = "addons", label = L["Add-ons"], iconPage = "integrations",
+		pages = { "integrations", "guidepacks", "recorder" } },
 	-- foot: the group's pages stand at the sidebar's foot, over the profile
 	-- card, as rows of their own (folded to the rail, a group like the rest).
 	{ key = "about", label = L["About"], iconPage = "about", foot = true,
@@ -84,12 +89,11 @@ G.TREE = {
 }
 
 -- SEP: a crumb's separator (" › "). WIDE: the window width from which the
--- side card stands beside the rows. LONG: rows past which a tab shows its
--- index. STRIP: the index's height. SIDE: the side card's width bounds and
+-- side card stands beside the rows. SIDE: the side card's width bounds and
 -- its gap to the rows and to the window's edge. PIN_MAX: the settings the
 -- sidebar holds pinned at most.
 local SEP = " \226\128\186 "
-local WIDE, LONG, STRIP = 1240, 30, 34
+local WIDE = 1240
 local SIDE = { MIN = 300, MAX = 400, GAP = 16, EDGE = 16 }
 local PIN_MAX = 8
 
@@ -98,7 +102,8 @@ local SUBTITLES = {
 	guiding = L["What Polestar does for you while you level: suggestions, quests, rewards, buttons, rares."],
 	arrowmap = L["The arrow, its routes, and what Polestar draws on the world map and the minimap."],
 	look = L["The theme every Polestar window wears, the action buttons, the alert cards and the trackers."],
-	setup = L["Profiles, other addons, community guides and gamepad."],
+	setup = L["General, mode, language, keybinds, sounds and profiles."],
+	addons = L["Other addons, community guides and the recorder."],
 }
 
 local homes, dirty = nil, true
@@ -106,7 +111,7 @@ local homes, dirty = nil, true
 -- st.tab[page key] (its tab last shown), st.filter ("all", "changed": the
 -- whole window's).
 local st = { page = {}, tab = {}, filter = "all" }
-local B = { views = {}, links = {}, depKeys = {} }
+local B = { views = {}, depKeys = {} }
 local shown = false
 local render, navSelect, hookPins, changedKeys, changedTabs, changedJump
 
@@ -134,7 +139,7 @@ function G.MigrateSaved()
 end
 
 function G.On()
-	return ns.DB().optionsLayout == "grouped"
+	return ns.DB().optionsLayout ~= "classic"
 end
 
 local function win() return K.window() end
@@ -210,10 +215,21 @@ end
 G.Tabs = pageTabs
 
 -- -> the group of the tree holding page p
+local pageGroupMap = {}
 local function groupOfPage(p, tree)
-	for _, g in ipairs(tree or G.Tree()) do
-		for _, gp in ipairs(g.pages) do if gp == p then return g end end
+	if not tree then
+		local g = pageGroupMap[p]
+		if g ~= nil then return g or nil end
 	end
+	for _, g in ipairs(tree or G.Tree()) do
+		for _, gp in ipairs(g.pages) do
+			if gp == p then
+				if not tree then pageGroupMap[p] = g end
+				return g
+			end
+		end
+	end
+	if not tree then pageGroupMap[p] = false end
 end
 
 -- The page whose shown tabs are group g's sidebar rows (the rule above), or
@@ -249,7 +265,7 @@ end
 
 local function secShown(sec)
 	if not K.sectionShown(sec) then return false end
-	if #rowsOf(sec) > 0 then return true end
+	for _, c in ipairs(sec.controls) do if K.available(c) then return true end end
 	return sec.toggle ~= nil and K.available(sec.toggle)
 end
 
@@ -293,8 +309,10 @@ end
 -- A registration later than the homes (a module loading late): built again.
 -- G.TREE edited, or a page registered: the tree, the homes and the views
 -- are built again.
+local pageCountCache = {}
 function G.Invalidate()
 	dirty, tree = true, nil
+	pageCountCache, pageGroupMap = {}, {}
 end
 W.OnOptionsRegistered(function() G.Invalidate() end)
 
@@ -315,14 +333,27 @@ local function toggleChanged(sec)
 	if not (t and t.key and modified(t)) then return false end
 	local h = toggleHomes()[t.key]
 	if not (h and h.section == sec) then return false end
-	for _, c in ipairs(homeRows(sec)) do if c.key == t.key then return false end end
+	for _, c in ipairs(sec.controls) do
+		if c.key == t.key and not rawget(c, "ref") and K.available(c) then return false end
+	end
 	return true
 end
 
+local function settingChanged(x)
+	if modified(x) then return true end
+	local ex = x.extras
+	if ex then
+		for _, e in ipairs(ex) do if modified(e) then return true end end
+	end
+	local mo = x.more
+	if mo then
+		for _, m in ipairs(mo) do if settingChanged(m) then return true end end
+	end
+	return false
+end
+
 local function rowChanged(c)
-	local hit = false
-	eachSetting(c, function(x) if modified(x) then hit = true end end)
-	return hit
+	return settingChanged(c)
 end
 
 -- New since the player last opened its page (the sidebar's count).
@@ -343,29 +374,47 @@ local function eachPageShown(p, fn)
 	end
 end
 
-local function eachShown(g, fn)
-	for _, p in ipairs(g.pages) do eachPageShown(p, fn) end
-end
-
-local function countsOf(walk, x)
+local function tabCounts(_p, t)
 	local changed, fresh = 0, 0
-	walk(x, function(sec, rows)
-		if toggleChanged(sec) then changed = changed + 1 end
-		for _, c in ipairs(rows) do
-			if rowChanged(c) then changed = changed + 1 end
-			if unseen(c) then fresh = fresh + 1 end
+	for _, sec in ipairs(t.sections) do
+		if K.sectionShown(sec) then
+			if toggleChanged(sec) then changed = changed + 1 end
+			for _, c in ipairs(sec.controls) do
+				if not rawget(c, "ref") and K.available(c) then
+					if settingChanged(c) then changed = changed + 1 end
+					if unseen(c) then fresh = fresh + 1 end
+				end
+			end
 		end
-	end)
+	end
 	return changed, fresh
 end
-local function eachTabShown(x, fn)
-	for _, sec in ipairs(x[2].sections) do
-		if K.sectionShown(sec) then fn(sec, homeRows(sec), x[1], x[2]) end
+
+local function pageCounts(p)
+	if p.custom then return 0, 0 end
+	local hit = pageCountCache[p]
+	if hit and hit[1] ~= nil then return hit[1], hit[2] end
+	local changed, fresh = 0, 0
+	for _, t in ipairs(p.tabs) do
+		local c, f = tabCounts(p, t)
+		changed, fresh = changed + c, fresh + f
 	end
+	if hit then
+		hit[1], hit[2] = changed, fresh
+	else
+		pageCountCache[p] = { changed, fresh }
+	end
+	return changed, fresh
 end
-local function groupCounts(g) return countsOf(eachShown, g) end
-local function tabCounts(p, t) return countsOf(eachTabShown, { p, t }) end
-local function pageCounts(p) return countsOf(eachPageShown, p) end
+
+local function groupCounts(g)
+	local changed, fresh = 0, 0
+	for _, p in ipairs(g.pages) do
+		local c, f = pageCounts(p)
+		changed, fresh = changed + c, fresh + f
+	end
+	return changed, fresh
+end
 
 -- Where a control lives (an extra, a cog's setting: the row it is on; a
 -- reference: its home's row). -> { page, tab, section }, the row's control
@@ -407,17 +456,21 @@ end
 local search = O.Search
 
 -- While a search is open, each group's hits (by group key).
+local searchHitsBuf = {}
 local function searchHits(q, tree)
-	local hits = {}
-	local groups = search(q) or {}
+	for k in pairs(searchHitsBuf) do searchHitsBuf[k] = nil end
+	local groups = (O.results and O.results.query == q and O.results.groups) or search(q) or {}
 	for _, gr in ipairs(groups) do
 		for _, c in ipairs(gr.controls or {}) do
-			local at = homeOf(c)
-			local g = at and groupOfPage(at.page, tree)
-			if g then hits[g.key] = (hits[g.key] or 0) + 1 end
+			local root = c
+			while root.psOwner do root = root.psOwner end
+			if rawget(root, "ref") then root = O.HomeOf(root) or root end
+			local p = rawget(root, "page")
+			local g = p and groupOfPage(p)
+			if g then searchHitsBuf[g.key] = (searchHitsBuf[g.key] or 0) + 1 end
 		end
 	end
-	return hits
+	return searchHitsBuf
 end
 
 -- Where a hit lives here, "page › tab" (its section where the tab has no
@@ -431,14 +484,31 @@ local function hitTitle(at)
 	return at.page.name .. SEP .. tab
 end
 
+local function hitTitleFor(c)
+	local root = c
+	while root.psOwner do root = root.psOwner end
+	if rawget(root, "ref") then root = O.HomeOf(root) or root end
+	local sec = rawget(root, "psSection")
+	local p = rawget(root, "page")
+	if not (sec and p and sec.psTab) then return nil end
+	local tab = sec.psTab.name
+	if not tab or tab == "" then tab = sec.name end
+	if not tab or tab == "" then
+		local g = groupOfPage(p)
+		if not g or g.label:lower() == p.name:lower() then return p.name end
+		return g.label .. SEP .. p.name
+	end
+	return p.name .. SEP .. tab
+end
+
 -- A search result's card is titled with where the setting lives here.
 function O.Search(q)
 	local groups, count, suggestions, page = search(q)
 	if G.On() and type(groups) == "table" then
 		for _, gr in ipairs(groups) do
 			local c = gr.controls and gr.controls[1]
-			local at = c and homeOf(c)
-			if at then gr.title = hitTitle(at) end
+			local title = c and hitTitleFor(c)
+			if title then gr.title = title end
 		end
 	end
 	return groups, count, suggestions, page
@@ -504,106 +574,168 @@ end
 -- live control ({ pin = key }), and the profile card at its foot
 -- ({ profile = name }). Folded to the rail, the groups alone, each with its
 -- pages for its fly-out.
-function G.NavItems()
-	local items, q = {}, K.query()
-	local tree = G.Tree()
-	local hits = q ~= "" and searchHits(q, tree) or nil
-	local rail, all = railOn(), navAll()
-	local foot = {}
-	for _, g in ipairs(tree) do
-		if g.foot and not rail then
-			for _, p in ipairs(g.pages) do
-				if pageShown(p) or p == B.page then foot[#foot + 1] = p end
-			end
+do
+	local navItemsOut, navPool, footScratch = {}, {}, {}
+	local function nextNavItem(idx)
+		local it = navPool[idx]
+		if it then
+			for k in pairs(it) do it[k] = nil end
 		else
-			local open = not hits and shown and not rail and (all or g.key == st.group)
-			local it = { key = "b:" .. g.key, label = g.label, icon = g.icon, open = open or nil, rowH = rail and 48 or 44 }
-			if hits then
-				it.count = hits[g.key] or 0
-			else
-				local _, fresh = groupCounts(g)
-				it.new = fresh > 0 or nil
-				it.markTip = it.new and L["New settings in this group"] or nil
-			end
-			if rail then
-				it.open = (not hits and shown and g.key == st.group) or nil
-				local fly = { { heading = true, label = g.label } }
-				local fp = flatPage(g)
-				if fp then
-					for _, t in ipairs(pageTabs(fp)) do fly[#fly + 1] = { key = tabKey(fp, t), label = t.name } end
-				else
-					for _, p in ipairs(g.pages) do
-						if pageShown(p) or p == B.page then fly[#fly + 1] = { key = p.key, label = p.name } end
-					end
-				end
-				it.flyout = fly
-			end
-			items[#items + 1] = it
-			-- An open group lists its pages, each with its changed count.
-			local fp = open and flatPage(g)
-			if fp then
-				for _, t in ipairs(pageTabs(fp)) do
-					local n, fresh = tabCounts(fp, t)
-					local new = (not hits and fresh > 0) or nil
-					items[#items + 1] = { key = tabKey(fp, t), label = t.name, indent = true,
-						count = n > 0 and n or nil, dot = n == 0 and G.TabDot(t) or nil, new = new, markTip = marksTip(n, new) }
-				end
-			elseif open then
+			it = {}
+			navPool[idx] = it
+		end
+		navItemsOut[idx] = it
+		return it
+	end
+
+	function G.NavItems()
+		local ni, q = 0, K.query()
+		local tree = G.Tree()
+		local hits = q ~= "" and searchHits(q, tree) or nil
+		local rail, all = railOn(), navAll()
+		local nf = 0
+		for _, g in ipairs(tree) do
+			if g.foot and not rail then
 				for _, p in ipairs(g.pages) do
 					if pageShown(p) or p == B.page then
-						local n, fresh = pageCounts(p)
-						local new = (not hits and fresh > 0) or nil
-						items[#items + 1] = { key = p.key, label = p.name, indent = true,
-							count = n > 0 and n or nil, dot = p.dot and p.dot() or nil, new = new, markTip = marksTip(n, new) }
+						nf = nf + 1
+						footScratch[nf] = p
+					end
+				end
+			else
+				local hasPage = false
+				for _, p in ipairs(g.pages) do
+					if pageShown(p) or p == B.page then hasPage = true; break end
+				end
+				if hasPage then
+					local open = not hits and shown and not rail and (all or g.key == st.group)
+					ni = ni + 1
+					local it = nextNavItem(ni)
+					it.key, it.label, it.icon, it.open, it.rowH = "b:" .. g.key, g.label, g.icon, open or nil, rail and 48 or 44
+					if hits then
+						it.count = hits[g.key] or 0
+					else
+						local _, fresh = groupCounts(g)
+						it.new = fresh > 0 or nil
+						it.markTip = it.new and L["New settings in this group"] or nil
+					end
+					if rail then
+						it.open = (not hits and shown and g.key == st.group) or nil
+						local fly = { { heading = true, label = g.label } }
+						local fp = flatPage(g)
+						if fp then
+							for _, t in ipairs(pageTabs(fp)) do fly[#fly + 1] = { key = tabKey(fp, t), label = t.name } end
+						else
+							for _, p in ipairs(g.pages) do
+								if pageShown(p) or p == B.page then fly[#fly + 1] = { key = p.key, label = p.name } end
+							end
+						end
+						it.flyout = fly
+					end
+					-- An open group lists its pages, each with its changed count.
+					local fp = open and flatPage(g)
+					if fp then
+						for _, t in ipairs(pageTabs(fp)) do
+							local n, fresh = tabCounts(fp, t)
+							local new = (not hits and fresh > 0) or nil
+							ni = ni + 1
+							local row = nextNavItem(ni)
+							row.key, row.label, row.indent = tabKey(fp, t), t.name, true
+							row.count = n > 0 and n or nil
+							row.dot = n == 0 and G.TabDot(t) or nil
+							row.new = new
+							row.markTip = marksTip(n, new)
+						end
+					elseif open then
+						for _, p in ipairs(g.pages) do
+							if pageShown(p) or p == B.page then
+								local n, fresh = pageCounts(p)
+								local new = (not hits and fresh > 0) or nil
+								ni = ni + 1
+								local row = nextNavItem(ni)
+								row.key, row.label, row.indent = p.key, p.name, true
+								row.count = n > 0 and n or nil
+								row.dot = p.dot and p.dot() or nil
+								row.new = new
+								row.markTip = marksTip(n, new)
+							end
+						end
 					end
 				end
 			end
 		end
-	end
-	if rail then return items end
-	items[#items + 1] = { separator = true }
-	items[#items + 1] = { heading = true, label = L["Pinned"] }
-	-- A pin unavailable now (its module not loaded, another class's, another
-	-- addon's page not registered) is not drawn, and stays saved. With none
-	-- drawn and some saved, a line says so, and Clear (asked first) takes
-	-- those off the list.
-	local any, hidden = false, 0
-	for _, key in ipairs(pins()) do
-		local c = O.ControlByKey(key)
-		if c and K.available(c) then
-			any = true
-			items[#items + 1] = { part = "pin", pin = key, key = "p:" .. key, control = c, label = K.labelOf(c) or key, disabled = pinDisabled(c),
-				choices = function() return K.choicesOf(c) end }
-		else
-			hidden = hidden + 1
+		if rail then
+			for i = ni + 1, #navItemsOut do navItemsOut[i] = nil end
+			return navItemsOut
 		end
-	end
-	if not any and hidden > 0 then
-		items[#items + 1] = { heading = true, label = string.format(L["Pinned, not available here: %d"], hidden) }
-		items[#items + 1] = { key = "pins:clear", label = L["Clear"], icon = "flag" }
-	elseif not any then
-		items[#items + 1] = { heading = true, label = L["Pin a setting with the flag on its row."] }
-	end
-	-- The foot pages (About, Guiding Stars), then the profile in use: Switch
-	-- opens its menu.
-	local names, active = K.profileNames()
-	if #foot > 0 or names then items[#items + 1] = { part = "fill", fill = true } end
-	if #foot > 0 then
-		items[#items + 1] = { separator = true }
-		for _, p in ipairs(foot) do
+		ni = ni + 1; nextNavItem(ni).separator = true
+		ni = ni + 1; do local h = nextNavItem(ni); h.heading, h.label = true, L["Pinned"] end
+		-- A pin unavailable now (its module not loaded, another class's, another
+		-- addon's page not registered) is not drawn, and stays saved. With none
+		-- drawn and some saved, a line says so, and Clear (asked first) takes
+		-- those off the list.
+		local any, hidden = false, 0
+		for _, key in ipairs(pins()) do
+			local c = O.ControlByKey(key)
+			if c and K.available(c) then
+				any = true
+				ni = ni + 1
+				local pi = nextNavItem(ni)
+				pi.part, pi.pin, pi.key, pi.control, pi.label = "pin", key, "p:" .. key, c, K.labelOf(c) or key
+				pi.disabled = pinDisabled(c)
+				pi.choices = function() return K.choicesOf(c) end
+			else
+				hidden = hidden + 1
+			end
+		end
+		if not any and hidden > 0 then
+			ni = ni + 1; do local h = nextNavItem(ni); h.heading, h.label = true, string.format(L["Pinned, not available here: %d"], hidden) end
+			ni = ni + 1; do local cl = nextNavItem(ni); cl.key, cl.label, cl.icon = "pins:clear", L["Clear"], "flag" end
+		elseif not any then
+			ni = ni + 1; do local h = nextNavItem(ni); h.heading, h.label = true, L["Pin a setting with the flag on its row."] end
+		end
+		-- The Install wizard shortcut, foot pages (About, Guiding Stars), then the
+		-- profile in use: Switch opens its menu.
+		local P = ns.Profiles
+		local hasProfiles, active = false, nil
+		if P and P.List and P.Active and P.Switch then
+			local okA, act = pcall(P.Active)
+			if okA then
+				hasProfiles = true
+				active = type(act) == "table" and act.name or act
+			end
+		end
+		if nf > 0 or hasProfiles or not rail then
+			ni = ni + 1; do local fl = nextNavItem(ni); fl.part, fl.fill = "fill", true end
+		end
+		ni = ni + 1; nextNavItem(ni).separator = true
+		ni = ni + 1; do
+			local ins = nextNavItem(ni)
+			ins.key, ins.label, ins.icon = "action:install", L["Install"], "emblem"
+			ins.tip = L["Run Polestar's guided setup wizard again: mode, questing, route and look."]
+		end
+		for i = 1, nf do
+			local p = footScratch[i]
 			local n, fresh = pageCounts(p)
 			local new = (not hits and fresh > 0) or nil
-			items[#items + 1] = { key = p.key, label = p.name, icon = p.icon,
-				count = n > 0 and n or nil, new = new, markTip = marksTip(n, new) }
+			ni = ni + 1
+			local fp = nextNavItem(ni)
+			fp.key, fp.label, fp.icon = p.key, p.name, p.icon
+			fp.count = n > 0 and n or nil
+			fp.new = new
+			fp.markTip = marksTip(n, new)
 		end
+		if hasProfiles then
+			local name = K.profileLabel(active)
+			ni = ni + 1; nextNavItem(ni).separator = true
+			ni = ni + 1
+			local pr = nextNavItem(ni)
+			pr.part, pr.profile, pr.key, pr.label, pr.caption, pr.action = "profile", name, "profile", name, L["Profile"], L["Switch"]
+			pr.tip = string.format(L["Profile: %s"], name)
+		end
+		for i = ni + 1, #navItemsOut do navItemsOut[i] = nil end
+		return navItemsOut
 	end
-	if names then
-		local name = K.profileLabel(active)
-		items[#items + 1] = { separator = true }
-		items[#items + 1] = { part = "profile", profile = name, key = "profile", label = name, caption = L["Profile"], action = L["Switch"],
-			tip = string.format(L["Profile: %s"], name) }
-	end
-	return items
 end
 
 -- The sidebar key of what is on screen (nil while a search is open).
@@ -632,6 +764,10 @@ end
 -- (its menu). -> handled
 function navSelect(key)
 	if type(key) ~= "string" then O.Select(key) return true end
+	if key == "action:install" then
+		ns.Fire("SHOW_WELCOME")
+		return true
+	end
 	if key == "pins:clear" then
 		clearHiddenPins()
 		return true
@@ -871,7 +1007,11 @@ end
 
 local function changedTotal()
 	local n = 0
-	for _, e in ipairs(G.ChangedPages()) do n = n + e.count end
+	for _, g in ipairs(G.Tree()) do
+		for _, p in ipairs(g.pages) do
+			n = n + pageCounts(p)
+		end
+	end
 	return n
 end
 
@@ -880,41 +1020,52 @@ local function pickFilter(f)
 	if f == "changed" then G.Filter("changed") else G.Back() end
 end
 
+local function onFilterClick(self)
+	if self.psFilter then
+		pickFilter(self.psFilter)
+		return
+	end
+	local changed = changedTotal()
+	local items = {}
+	for _, ff in ipairs(FILTERS) do
+		local c = ff == "changed" and changed or nil
+		local text = filterLabel(ff) .. (c and ("  " .. c) or "")
+		items[#items + 1] = { text = text, checked = st.filter == ff, onClick = function() pickFilter(ff) end }
+	end
+	W.ShowMenu(self, items)
+end
+
 -- Lay out the filter `from` in from the band's right end. -> the width taken
 local function drawFilter(g, wide, from)
 	local w = win()
-	local counts = { all = nil, changed = changedTotal() }
+	local changed = changedTotal()
 	local right = w.psMainW - SH.pad + 8
 	local start = from or 0
 	local used, n = start, 0
-	local function put(b, wd)
-		b:ClearAllPoints()
-		b:SetPoint("BOTTOMRIGHT", w.TabRow, "BOTTOMLEFT", right - used, 6)
-		used = used + wd + 4
-	end
 	if wide then
 		for i = #FILTERS, 1, -1 do
 			local f = FILTERS[i]
+			local cnt = f == "changed" and changed or nil
 			n = n + 1
 			local b = filterButton(n)
-			local wd = dressFilter(b, filterLabel(f), counts[f], st.filter == f, f ~= "all" and (counts[f] or 0) > 0)
-			b.psClick = function() pickFilter(f) end
-			put(b, wd)
+			local wd = dressFilter(b, filterLabel(f), cnt, st.filter == f, f ~= "all" and (cnt or 0) > 0)
+			b.psFilter = f
+			b.psClick = onFilterClick
+			b:ClearAllPoints()
+			b:SetPoint("BOTTOMRIGHT", w.TabRow, "BOTTOMLEFT", right - used, 6)
+			used = used + wd + 4
 		end
 	else
 		n = n + 1
 		local b = filterButton(n)
 		local f = st.filter
-		local wd = dressFilter(b, filterLabel(f), counts[f], f ~= "all", f ~= "all", true)
-		b.psClick = function(self)
-			local items = {}
-			for _, ff in ipairs(FILTERS) do
-				local text = filterLabel(ff) .. (counts[ff] and ("  " .. counts[ff]) or "")
-				items[#items + 1] = { text = text, checked = st.filter == ff, onClick = function() pickFilter(ff) end }
-			end
-			W.ShowMenu(self, items)
-		end
-		put(b, wd)
+		local cnt = f == "changed" and changed or nil
+		local wd = dressFilter(b, filterLabel(f), cnt, f ~= "all", f ~= "all", true)
+		b.psFilter = nil
+		b.psClick = onFilterClick
+		b:ClearAllPoints()
+		b:SetPoint("BOTTOMRIGHT", w.TabRow, "BOTTOMLEFT", right - used, 6)
+		used = used + wd + 4
 	end
 	for i = n + 1, #(B.filters or {}) do B.filters[i]:Hide() end
 	return used - start
@@ -932,14 +1083,11 @@ function G.HasPreview(p)
 	return false
 end
 
--- The tab whose preview page p shows on tab t: t's own, else the first of
--- the page's tabs on screen with one. -> tab, or nil
+-- The tab whose preview page p shows on tab t: only t's own preview (never
+-- another tab's leaking onto a tab that does not use one). -> tab, or nil
 local function previewTabOf(p, t)
 	if t and t.preview then return t end
-	if not (p and not p.custom) then return nil end
-	for _, pt in ipairs(pageTabs(p)) do
-		if pt.preview then return pt end
-	end
+	return nil
 end
 
 -- Preview, left of the filter: shows or hides the Preview panel for the
@@ -956,7 +1104,7 @@ local function drawPreview(g, wide, from)
 		end)
 		B.PreviewBtn = b
 	end
-	if st.filter == "changed" or not G.HasPreview(B.page) then
+	if st.filter == "changed" or not previewTabOf(B.page, B.tab) then
 		b:Hide()
 		return 0
 	end
@@ -1047,132 +1195,6 @@ end
 function G.Crumb()
 	local c = B.crumb or {}
 	return c[1], c[2]
-end
-
--- The index under the tabs (the shell's pinned slot): links, the count.
-local function strip()
-	if B.Strip then return B.Strip end
-	local s = CreateFrame("Frame", nil, W.ShellPreviewSlot(win()))
-	s.Count = W.Text(s, "small", "textMuted")
-	s.Count:SetJustifyH("RIGHT")
-	s:Hide()
-	B.Strip = s
-	return s
-end
-
-local function stripLink(i)
-	local l = B.links[i]
-	if l then return l end
-	local s = strip()
-	-- A tab as the row above draws its own (W.ShellTabs), one size down.
-	l = CreateFrame("Button", nil, s)
-	l:SetHeight(STRIP - 6)
-	l.Label = W.Text(l, "label", "textDim")
-	l.Label:SetPoint("CENTER", l, "CENTER", 0, 0)
-	Theme.Skin(l, "tab")
-	l:SetScript("OnClick", function(self) if self.psClick then self.psClick(self) end end)
-	l:SetScript("OnEnter", function(self) if not self.psOn then W.Color(self.Label, "text") end end)
-	l:SetScript("OnLeave", function(self) if not self.psOn then W.Color(self.Label, "textDim") end end)
-	B.links[i] = l
-	return l
-end
-
--- i: the lit entry. One folded under More (drawStrip) lights More, which
--- takes its name.
-local function lightLink(i)
-	B.lit = i
-	local at = B.moreIdx
-	local more = at and B.links[at]
-	if more then
-		local folded = i and i >= B.moreFrom and i < at and B.entries and B.entries[i]
-		more.Label:SetText(folded and folded.label or L["More"])
-		more:SetWidth(floor(more.Label:GetStringWidth() + 24 + 14 + 0.5))
-		if folded then i = at end
-	end
-	for j, l in ipairs(B.links) do
-		local on = j == i
-		l.psOn = on
-		Theme.SetTabSelected(l, on)
-		local kit = Theme.KitTab(l, on, l.Label)
-		if not kit then
-			l.Label:ClearAllPoints()
-			l.Label:SetPoint(j == at and "LEFT" or "CENTER", l, j == at and "LEFT" or "CENTER", j == at and 12 or 0, 0)
-		end
-		l.psKit = kit
-		W.Color(l.Label, on and "text" or (kit and "tabRest" or "textDim"))
-		if rawget(l, "Chev") then l.Chev:SetShown(j == at) end
-	end
-end
-
--- entries: { { label, onClick, on } }; count: the right-hand note or nil.
--- The links that don't fit fold under a last one, More, its menu theirs.
-local function drawStrip(entries, count, width)
-	local s = strip()
-	B.entries = entries
-	s.Count:SetText(count or "")
-	s.Count:ClearAllPoints()
-	s.Count:SetPoint("RIGHT", s, "RIGHT", -SH.pad, 0)
-	local room = width - SH.pad * 2 - (count and s.Count:GetStringWidth() + 16 or 0)
-	local widths, total = {}, 0
-	for i, e in ipairs(entries) do
-		local l = stripLink(i)
-		l.Label:SetText(e.label)
-		widths[i] = floor(l.Label:GetStringWidth() + 24 + 0.5)
-		total = total + widths[i] + (i > 1 and 4 or 0)
-	end
-	-- Room for More, its widest label, when they don't all fit.
-	local fold
-	if total > room then
-		local probe = stripLink(#entries + 1)
-		probe.Label:SetText(L["More"])
-		local moreW = floor(probe.Label:GetStringWidth() + 24 + 14 + 0.5)
-		local x = 0
-		fold = 1
-		for i = 1, #entries do
-			if x + widths[i] + 4 + moreW > room then break end
-			x = x + widths[i] + 4
-			fold = i + 1
-		end
-	end
-	local x, lit = 0, nil
-	local shown = fold and (fold - 1) or #entries
-	for i, e in ipairs(entries) do
-		local l = stripLink(i)
-		l.Label:SetText(e.label)
-		l:SetWidth(widths[i])
-		l:ClearAllPoints()
-		l:SetPoint("BOTTOMLEFT", s, "BOTTOMLEFT", SH.pad - 12 + x, 0)
-		l.psClick = e.onClick
-		l:SetShown(i <= shown)
-		if e.on then lit = i end
-		if i <= shown then x = x + widths[i] + 4 end
-	end
-	local n = #entries
-	B.moreIdx, B.moreFrom = nil, nil
-	if fold then
-		n = n + 1
-		local m = stripLink(n)
-		if not rawget(m, "Chev") then
-			m.Chev = W.Tex(m, "ARTWORK", "chevron-down", "textMuted")
-			m.Chev:SetSize(10, 10)
-			m.Chev:SetPoint("LEFT", m.Label, "RIGHT", 4, 0)
-		end
-		m:ClearAllPoints()
-		m:SetPoint("BOTTOMLEFT", s, "BOTTOMLEFT", SH.pad - 12 + x, 0)
-		m.psClick = function(self)
-			local items = {}
-			for i = fold, #entries do
-				local e = entries[i]
-				items[#items + 1] = { text = e.label, checked = B.lit == i, onClick = e.onClick }
-			end
-			W.ShowMenu(self, items)
-		end
-		m:Show()
-		-- Folded entries still light by index (lightLink): More stands for them.
-		B.moreIdx, B.moreFrom = n, fold
-	end
-	for i = n + 1, #B.links do B.links[i]:Hide() end
-	lightLink(lit)
 end
 
 -- The Preview panel: the page's live preview alone, beside the rows (over
@@ -1445,8 +1467,8 @@ local function tabView(p, t)
 	local refresh = v.Refresh
 	v.Refresh = function()
 		v.psReveal = B.reveal
-		-- An Essentials row's link to its home, in its row before the layout.
-		if rawget(t, "psEssentials") and G.EssentialsLinks then G.EssentialsLinks(v, t) end
+		-- A reference's link to its home (an Essentials row, a Tooltips row), in its row before the layout.
+		if G.EssentialsLinks then G.EssentialsLinks(v, t) end
 		for _, sec in ipairs(t.sections) do
 			local tg = sec.toggle
 			if tg and tg.key then B.depKeys[tg.key] = true end
@@ -1464,6 +1486,20 @@ local function tabView(p, t)
 	end
 	B.views[id] = v
 	return v
+end
+
+-- All built grouped tab views for page `p`, keyed by tab name (for O.Controls).
+function G.TabViews(p)
+	local out = {}
+	if not p then return out end
+	local prefix = p.key .. "\1"
+	local n = #prefix
+	for id, v in pairs(B.views) do
+		if type(id) == "string" and id:sub(1, n) == prefix then
+			out[id:sub(n + 1)] = v
+		end
+	end
+	return out
 end
 
 -- A page's settings off their default, for its card in the Changed view:
@@ -1620,11 +1656,10 @@ local function hideChrome()
 		local host = rawget(v, "PreviewHost")
 		if host then host:Hide() end
 	end
-	if B.Strip then B.Strip:Hide() end
 	changedKeys(false)
 	w.psKeepTabRow, w.psTabRoom = nil, nil
 	W.ShellTabs(w, nil)
-	B.room, B.sideMode, B.entries = 0, nil, nil
+	B.room, B.sideMode = 0, nil
 	W.ShellLayout(w)
 end
 
@@ -1648,7 +1683,10 @@ end
 local function markSeen(controls)
 	local seen = K.seenTable()
 	for _, c in ipairs(controls) do
-		if c.new and c.page and K.newer(c.new, seen[c.page.key]) then seen[c.page.key] = c.new end
+		if c.new and c.page and K.newer(c.new, seen[c.page.key]) then
+			seen[c.page.key] = c.new
+			pageCountCache[c.page] = nil
+		end
 	end
 end
 
@@ -1657,18 +1695,23 @@ end
 -- Reload UI beside it (the current page keeps its own)
 ---------------------------------------------------------------------------
 
--- Reload UI and ··· (made the first time the new page shows), first of the
--- header's tools: right to left, ···, Reload UI, Fold, Peek, (Move frames),
--- the switch, the search.
+-- Reload UI, ··· and the size button (made the first time the new page shows),
+-- first of the header's tools: right to left, ···, Reload UI, the size button
+-- (the window's scale and text size, as the Guides window's), Fold, Peek,
+-- (Move frames), the switch, the search.
 local function newTools()
 	local w = win()
 	if B.Menu then return end
 	B.Reload = W.IconButton(w.Header, "reload", 24, L["Reload UI"], function() if ReloadUI then ReloadUI() end end, W.HEAD_GLYPH)
 	B.Menu = W.HeaderMenu(w.Header, function() return G.MenuItems() end)
-	w.HeaderMenu, w.ReloadButton = B.Menu, B.Reload
+	B.Size = W.SizeButton(w.Header, 24, W.HEAD_GLYPH, w, "ui.menuScale", L["Settings scale"],
+		L["The settings window only; applies when you let go. Right-click to reset."], "ui.menuTextSize", L["Text size"],
+		L["The settings window's text: it multiplies Polestar's general text size."])
+	w.HeaderMenu, w.ReloadButton, w.SizeButton = B.Menu, B.Reload, B.Size
 	w.psHeadTools = w.psHeadTools or {}
 	table.insert(w.psHeadTools, 1, B.Menu)
 	table.insert(w.psHeadTools, 2, B.Reload)
+	table.insert(w.psHeadTools, 3, B.Size)
 end
 
 -- The window's header and footer for the new page (on) or the current one.
@@ -1684,6 +1727,8 @@ local function headerMode(on)
 	w.psSearchFirst = on or nil
 	B.Menu:SetShown(on)
 	B.Reload:SetShown(on)
+	B.Size:SetShown(on)
+	if not on and rawget(B.Size, "Sizes") then B.Size.Sizes:Hide() end
 	local move = rawget(w, "MoveButton")
 	if move then move:SetShown(not on) end
 	if rawget(w, "HeaderTools") then w.HeaderTools.Place() end
@@ -1691,12 +1736,9 @@ local function headerMode(on)
 	if not on then K.renderFooter(nil) end
 end
 
--- What ··· holds: Settings scale (a slider in the menu itself, written when the
--- drag ends: it rescales the window and the menu it sits in), Move frames,
--- then the two resets, each asking first and naming its scope (the page on
--- screen; the profile in use).
-local MENU_SCALE = { kind = "slider", key = "ui.menuScale", label = L["Settings scale"], icon = "sliders",
-	min = 0.7, max = 1.4, step = 0.05, release = true, format = function(v) return floor(v * 100 + 0.5) .. "%" end }
+-- What ··· holds: Move frames, then the two resets, each asking first and
+-- naming its scope (the page on screen; the profile in use). The scale is the
+-- header's size button (B.Size).
 function G.MenuItems()
 	local M = ns.Movers
 	local p = G.Current() or O.page
@@ -1704,7 +1746,7 @@ function G.MenuItems()
 	-- on screen for Reset this page to name.
 	local hidden = st.filter == "changed"
 	return {
-		{ text = L["Settings scale"], slider = MENU_SCALE },
+		{ text = L["Install wizard"], icon = "emblem", onClick = function() ns.Fire("SHOW_WELCOME") end },
 		{ text = L["Move frames"], icon = "resize", disabled = not (M and M.Unlock) or nil, onClick = function() O.MoveFrame(nil) end },
 		{ text = L["Reset this page\226\128\166"], icon = "reset", danger = true,
 			disabled = (hidden or not (p and K.pageShowsSetting(p))) or nil, onClick = function() O.AskResetPage(p) end },
@@ -1784,11 +1826,17 @@ function render(opts)
 	end
 	st.group, st.page[g.key] = g.key, p.key
 	local tabs = pageTabs(p)
-	local tab = opts.tab or (opts.keep and B.tab) or st.tab[p.key]
+	local db = ns.DB()
+	local savedTab = type(db.optionsTab) == "table" and db.optionsTab[p.key] or nil
+	local tab = opts.tab or (opts.keep and B.tab) or st.tab[p.key] or savedTab
 	local pick
 	for _, t in ipairs(tabs) do if t == tab or t.name == tab then pick = t end end
 	tab = pick or tabs[1]
 	st.tab[p.key] = tab.name
+	if opts.tab and #tabs > 1 then
+		if type(db.optionsTab) ~= "table" then db.optionsTab = {} end
+		db.optionsTab[p.key] = tab.name
+	end
 	B.page, B.tab, B.group = p, tab, g
 	if not opts.keep then B.reveal = opts.reveal end
 	shown = true
@@ -1853,45 +1901,11 @@ function render(opts)
 		w.FolderTabs = W.FolderTabs(w.TabRow, list, folder)
 	end
 	w.FolderTabs:Show()
-	-- The index under the tabs, for a long tab.
-	local entries
-	if not filtering and not p.custom and (view.psRows or 0) > LONG then
-		entries = {}
-		local last
-		for n, gr in ipairs(view.psGroups or {}) do
-			local label = gr.section.name or ""
-			if label ~= "" and label ~= last then
-				local card = view.cards[n]
-				local at = #entries + 1
-				entries[at] = { label = label, card = card, onClick = function()
-					W.ScrollTo(w.Scroll, max(0, (card.psTop or 0) - 12))
-					-- One the scroll can't bring to the top is still the one asked for.
-					lightLink(at)
-				end }
-				last = label
-			end
-		end
-		-- One section is the tab itself: no index for it.
-		if #entries > 1 then
-			drawStrip(entries, string.format(L["%d settings"], view.psRows), beside and (w.BodyWidth + SH.pad * 2) or w.psMainW)
-		else
-			entries = nil
-		end
-	end
-	B.entries = entries
-	if entries and #entries > 0 then
-		strip():Show()
-		W.ShellPreview(w, strip(), STRIP)
-	else
-		if B.Strip then B.Strip:Hide() end
-		W.ShellPreview(w, nil)
-	end
+	W.ShellPreview(w, nil)
 	-- The Preview panel.
 	local f = side()
-	if B.host then
-		B.host:Hide()
-		B.host = nil
-	end
+	local prevHost = B.host
+	B.host = nil
 	if B.sideMode then
 		local ph = w.psPreviewH or 0
 		f:ClearAllPoints()
@@ -1902,18 +1916,26 @@ function render(opts)
 		f:Show()
 		local room = f:GetHeight()
 		if not room or room <= 0 then room = w:GetHeight() - SH.header - SH.tabs - (rawget(w, "psNoFooter") and 0 or SH.footer) - ph - 24 end
-		UI.Preview.Place(w, view, previewTab, sideW - 24, max(80, room - 24) / UI.Preview.MAX)
+		local curHost = rawget(view, "PreviewHost")
+		if prevHost and prevHost ~= curHost then prevHost:Hide() end
+		local wasVisible = curHost ~= nil and curHost:IsVisible()
+		UI.Preview.Place(w, view, previewTab, sideW - 24, max(80, room - 24) / UI.Preview.MAX, opts.fresh)
 		local host = rawget(view, "PreviewHost")
 		local hh = w.psPreviewH or 0
-		W.ShellPreview(w, entries and #entries > 0 and strip() or nil, entries and #entries > 0 and STRIP or 0)
+		W.ShellPreview(w, nil)
 		if host and host.Frame and hh > 0 and not view.empty then
 			host:SetParent(f)
 			host:ClearAllPoints()
 			host:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -12)
 			host:SetSize(sideW - 24, hh)
 			host:Show()
+			if not wasVisible and host.Frame:IsShown() then
+				local onShow = host.Frame:GetScript("OnShow")
+				if onShow then onShow(host.Frame) end
+			end
 			B.host = host
 		else
+			if prevHost and prevHost == host then prevHost:Hide() end
 			-- The preview laid nothing out: no empty panel, the rows take the
 			-- width (laid out again for it).
 			f:Hide()
@@ -1922,10 +1944,10 @@ function render(opts)
 				w.BodyWidth = fullW
 				h = view.Refresh()
 				view:SetHeight(h)
-				if entries and #entries > 0 then drawStrip(entries, string.format(L["%d settings"], view.psRows), w.psMainW) end
 			end
 		end
 	else
+		if prevHost then prevHost:Hide() end
 		f:Hide()
 	end
 	scrollRoom()
@@ -1951,8 +1973,6 @@ function render(opts)
 	if B.Switch then B.Switch.Sw:Refresh() end
 end
 G.Render = render
--- The index's entries in view (the tests read them).
-function G._entries() return B.entries or {} end
 
 -- The page and its tab on screen. -> p, t
 function G.Current()
@@ -2010,9 +2030,9 @@ end
 
 -- The page on screen laid out again in place (a new size or font, a section
 -- shown or hidden, a dependency's switch). -> handled
-function G.Relayout()
+function G.Relayout(fresh)
 	if not (G.On() and shown) then return false end
-	render({ keep = true })
+	render({ keep = true, fresh = fresh })
 	return true
 end
 
@@ -2093,53 +2113,79 @@ function G.Jump(c)
 	return w
 end
 
--- The scroll's place: the index lights the section in view.
--- A section lights once its top is 24 under the body's top. The sections
--- the scroll can't bring up so far (the last ones, short) share the scroll's
--- last stretch, from the last one that can to the end, in turn: scrolled to
--- the end, the last one is lit.
-local function spy(_, cur, range)
-	local list = B.entries
-	if not (shown and list and list[1] and list[1].card) then return end
-	range = range or cur
-	local marks, reach = {}, 0
-	for i, e in ipairs(list) do
-		marks[i] = e.card and max(0, (e.card.psTop or 0) - 24) or 0
-		if marks[i] <= range then reach = i end
-	end
-	local n = #list
-	if reach < n then
-		local from = reach > 0 and marks[reach] or 0
-		local share = (range - from) / (n - reach + 1)
-		for i = reach + 1, n do marks[i] = from + share * (i - reach) end
-		-- At the very end the last one, whatever the rounding.
-		marks[n] = min(marks[n], range)
-	end
-	local lit = 1
-	for i = 1, n do if marks[i] <= cur then lit = i end end
-	lightLink(lit)
-end
-
--- A setting changed while the Changed view is open: it lays out again (a
--- card comes or goes). A live change (a slider dragged) waits to settle.
-ns.On("SETTING_CHANGED", function()
-	if shown and G.On() and st.filter == "changed" and K.query() == "" and not ns.SettingLive() and win() and win():IsShown() then
-		render({ keep = true })
+-- Drop cached page counts before any render/relayout listener runs.
+ns.On("MODE_CHANGED", function() for _, v in pairs(pageCountCache) do v[1] = nil end end)
+ns.On("SETTING_CHANGED", function(path)
+	if path == "" or type(path) ~= "string" then
+		for _, v in pairs(pageCountCache) do v[1] = nil end
+	else
+		local hc = O.HomeControl(path)
+		if hc and hc.page then
+			local hit = pageCountCache[hc.page]
+			if hit then hit[1] = nil end
+		else
+			for _, v in pairs(pageCountCache) do v[1] = nil end
+		end
 	end
 end)
 
--- The pages whose settings offer a reload when the window closes (some of
--- a look's parts are drawn once, at login): the guide window and the look
--- pages. One of them changed while the window was up: on its close a
--- reload is offered, recommended, and may be skipped. Not when the window
--- only steps aside for Move frames (O.MoveFrame), whose own bar brings it
--- back.
-G.RELOAD_PAGES = { guidewindow = true, theme = true, buttons = true, alerts = true, trackers = true }
+-- A setting changed while the Changed view is open: it lays out again (a
+-- card comes or goes). A live change (a slider dragged) waits to settle;
+-- batched changes coalesce into one render at batch end.
+do
+	local batchRender, batchRelayout = false, false
+	if ns.Theme and ns.Theme.OnBatchEnd then
+		ns.Theme.OnBatchEnd(function()
+			local doRender, doRelayout = batchRender, batchRelayout
+			batchRender, batchRelayout = false, false
+			if doRender and shown and G.On() and st.filter == "changed" and K.query() == "" and win() and win():IsShown() then
+				render({ keep = true })
+			elseif doRelayout and shown and G.On() and K.query() == "" and win() and win():IsShown() then
+				G.Relayout()
+			end
+		end)
+	end
+	ns.On("SETTING_CHANGED", function()
+		if not (shown and G.On() and st.filter == "changed" and K.query() == "" and not ns.SettingLive() and win() and win():IsShown()) then return end
+		if ns.Theme and ns.Theme.IsBatching and ns.Theme.IsBatching() then
+			batchRender = true
+			return
+		end
+		render({ keep = true })
+	end)
+
+	-- A dependency's switch changed: the tab lays out again. A module's pill in
+	-- the search results: the results again (its hits dim or brighten).
+	ns.On("SETTING_CHANGED", function(path)
+		if not (G.On() and type(path) == "string" and win() and win():IsShown()) then return end
+		if K.query() == "" then
+			if shown and B.depKeys[path] then
+				if ns.Theme and ns.Theme.IsBatching and ns.Theme.IsBatching() then
+					batchRelayout = true
+				else
+					G.Relayout()
+				end
+			end
+			return
+		end
+		local sv = K.searchView()
+		for t, p in pairs(sv and rawget(sv, "psPills") or {}) do
+			if t.key == path and p:IsVisible() then return O.SetQuery(K.query()) end
+		end
+	end)
+end
+
+-- A setting whose change only shows in full after a reload says so in its
+-- spec (`reload = true`): one of them changed while the window was up, and
+-- on its close a reload is offered, recommended, and may be skipped. Settings
+-- that apply live (nearly every Guide window and Look setting does) never ask.
+-- Not when the window only steps aside for Move frames (O.MoveFrame), whose
+-- own bar brings it back.
 local reloadAsk = false
 ns.On("SETTING_CHANGED", function(path)
 	if not (shown and G.On() and type(path) == "string") then return end
 	local c = O.HomeControl(path)
-	if c and c.page and G.RELOAD_PAGES[c.page.key] then reloadAsk = true end
+	if c and c.reload then reloadAsk = true end
 end)
 
 local function offerReload()
@@ -2153,20 +2199,6 @@ local function offerReload()
 		onAccept = function() if ReloadUI then ReloadUI() end end })
 end
 G._offerReload = offerReload
-
--- A dependency's switch changed: the tab lays out again. A module's pill in
--- the search results: the results again (its hits dim or brighten).
-ns.On("SETTING_CHANGED", function(path)
-	if not (G.On() and type(path) == "string" and win() and win():IsShown()) then return end
-	if K.query() == "" then
-		if shown and B.depKeys[path] then G.Relayout() end
-		return
-	end
-	local sv = K.searchView()
-	for t, p in pairs(sv and rawget(sv, "psPills") or {}) do
-		if t.key == path and p:IsVisible() then return O.SetQuery(K.query()) end
-	end
-end)
 
 ---------------------------------------------------------------------------
 -- The switch: "New settings page" in the header, in both layouts
@@ -2212,7 +2244,7 @@ end
 function G.SetOn(on)
 	local w = win()
 	local was = G.On()
-	ns.DB().optionsLayout = on and "grouped" or nil
+	ns.DB().optionsLayout = on and "grouped" or "classic"
 	if B.Switch then B.Switch.Sw:Refresh() end
 	placeSwitch()
 	if not (w and w:IsShown()) or was == (on and true or false) then return end
@@ -2275,7 +2307,6 @@ local function ensureSwitch()
 	-- The grip let go: the layout fits the window's new size.
 	local grip = rawget(w, "Grip")
 	if grip then grip:HookScript("OnMouseUp", function() if shown then G.Relayout() end end) end
-	w.Scroll.psOnScroll = spy
 	-- Closed: the reload offer, a frame on (Move frames hides the window first, then unlocks).
 	w:HookScript("OnHide", function()
 		if ns.After then ns.After(0, offerReload) else offerReload() end

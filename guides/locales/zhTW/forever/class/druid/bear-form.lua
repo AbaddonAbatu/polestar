@@ -34,8 +34,8 @@ return {
 	-- Step 10: The Moonkin Stone
 	-- {object:177525} Moonkin Stone
 	["The {object:177525}"] = "{object:177525}",
-	-- {area:702} Rut'theran Village · {area:442} Auberdine · {object:177525} Moonkin Stone · {item:15208} Cenarion Moondust · {npc:12144} Lunaclaw Spirit
-	["Fly from {area:702} to {area:442}. The {object:177525} stands inside the nearest moonkin cave east of the village: the northern of two small rock-pile caves where the {area:442} road meets the main north-south road. Moonkin (level 11-13) stand outside, the cave is empty: slip past them. Use the {item:15208} by the stone: Lunaclaw (level 12-13) walks in towards you and stays three minutes. Kill her, then speak to the {npc:12144} that appears and ask for the strength of her body and heart: the talk is the credit. Another druid's Lunaclaw gives you the spirit too."] = "從{area:702}飛往{area:442}。{object:177525}立在村子東邊最近的梟獸洞穴裡：那是兩處小石堆洞穴的北面一個，就在{area:442}道路與南北主路的交匯處。梟獸（11-13級）守在外邊，洞穴裡沒有人：繞過它們。在石旁使用{item:15208}：月爪（12-13級）會朝你走來，停留三分鐘。殺死她，然後與出現的{npc:12144}交談，討要她身體與心靈的力量：對話即算完成。其他德魯伊的月爪也能給你那份精魂。",
+	-- {object:177525} Moonkin Stone · {area:442} Auberdine · {item:15208} Cenarion Moondust
+	["The {object:177525} stands inside the nearest moonkin cave east of {area:442}: the northern of two small rock-pile caves where the {area:442} road meets the main north-south road. Moonkin (level 11-13) stand outside, and the cave is empty. The {item:15208} calls Lunaclaw (level 12-13), who stays three minutes, and the talk with her spirit afterwards, asking for the strength of her body and heart, is the credit. Another druid's Lunaclaw gives you the spirit too."] = "",
 
 	-- Step 11: Body and Heart
 	-- {area:702} Rut'theran Village · {npc:4217} Mathrengyl Bearwalker
@@ -58,8 +58,8 @@ return {
 	["Speak with the {quest:5930}"] = "與{quest:5930}交談",
 
 	-- Step 18: The Moonkin Stone
-	-- {object:177525} Moonkin Stone · {zone:1413} Barrens · {area:378} Camp Taurajo · {zone:1412} Mulgore · {item:15710} Cenarion Lunardust · {npc:12144} Lunaclaw Spirit
-	["The {object:177525} stands in the {zone:1413} just south-west of {area:378}, by the road out of {zone:1412}. Level 20 Thunderheads roam close by: clear the way first. Use the {item:15710} by the stone: Lunaclaw (level 12-13) appears for three minutes. Kill her, then speak to the {npc:12144} that appears and ask for the strength of her body and heart: the talk is the credit. Die in the fight? Lunaclaw stays by the stone: run back and finish her."] = "{object:177525}立在{zone:1413}，就在{area:378}西南，位於離開{zone:1412}的路上。20級的Thunderheads在附近遊蕩：先把路清乾淨。在石旁使用{item:15710}：月爪（12-13級）會現身三分鐘。殺死她，然後與出現的{npc:12144}交談，討要她身體與心靈的力量：對話即算完成。戰鬥裡死了？月爪仍守在石旁：跑回去把她了結。",
+	-- {object:177525} Moonkin Stone · {zone:1413} Barrens · {area:378} Camp Taurajo · {zone:1412} Mulgore · {item:15710} Cenarion Lunardust
+	["The {object:177525} stands in the {zone:1413} just south-west of {area:378}, by the road out of {zone:1412}. Level 20 Thunderheads roam close by. The {item:15710} calls Lunaclaw (level 12-13) for three minutes, and the talk with her spirit afterwards, asking for the strength of her body and heart, is the credit. After a death in the fight, Lunaclaw stays by the stone."] = "",
 
 	-- Step 19: Body and Heart
 	-- {npc:3033} Turak Runetotem · {area:1639} Elder Rise
@@ -69,7 +69,7 @@ return {
 	-- {area:279} Dalaran
 	["Skyboat from {area:279}"] = "從{area:279}搭乘天空船",
 	-- {spell:5487} Bear Form · {zone:2521} Zephras Isle · {area:279} Dalaran
-	["{spell:5487} is taught on {zone:2521}. Skip this if you are still on the isle; otherwise take the skyboat from the north side of {area:279}."] = "{spell:5487}在{zone:2521}教授。如果你還在島上就跳過此步驟；否則從{area:279}北側搭乘天空船。",
+	["{spell:5487} is taught on {zone:2521}. Take the skyboat from the north side of {area:279}."] = "",
 	-- {zone:2521} Zephras Isle
 	["Skyboat to {zone:2521}"] = "搭天空船前往{zone:2521}",
 
@@ -77,7 +77,7 @@ return {
 	-- {zone:1456} Thunder Bluff
 	["Skyboat from {zone:1456}"] = "從{zone:1456}搭乘天空船",
 	-- {spell:5487} Bear Form · {zone:2521} Zephras Isle · {area:17045} Skywatcher Plateau · {zone:1456} Thunder Bluff
-	["{spell:5487} is taught on {zone:2521}. Skip this if you are still on the isle; otherwise take the skyboat from the cliffs south of {area:17045}, north of {zone:1456}."] = "{spell:5487}在{zone:2521}教授。如果你還在島上就跳過此步驟；否則從{zone:1456}北邊、{area:17045}南方的懸崖搭乘天空船。",
+	["{spell:5487} is taught on {zone:2521}. Take the skyboat from the cliffs south of {area:17045}, north of {zone:1456}."] = "",
 
 	-- Step 22: Lotheluum Starbreeze
 	-- {npc:252359} Lotheluum Starbreeze · {area:16638} Valanaar
@@ -107,15 +107,21 @@ return {
 	-- {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {spell:18960} Teleport: Moonglade
 	["{npc:3033} trains druids in the druids' hut on {area:1639}, over the rope bridges east of the lifts. He teaches you {spell:18960} with the next quest (it stays in your spellbook, Balance tab)."] = "{npc:3033}在{area:1639}的德魯伊小屋中訓練德魯伊，走過升降梯東邊的繩索橋就到。他會隨下一個任務教你{spell:18960}（該法術會留在法術書中，平衡頁籤）。",
 
-	-- Step 28: Child of Nature
+	-- Step 28: Skycutter to Dalaran
+	-- {area:279} Dalaran
+	["Skycutter to {area:279}"] = "搭天空快艇前往{area:279}",
+	-- {npc:270459} Alfina Nightgaze · {area:279} Dalaran · {zone:2521} Zephras Isle · {area:16638} Valanaar
+	["{npc:270459} waits by the Skyborne Portal west of {area:279}, where the skycutter from {zone:2521} lands. Board it at the dock tower south-east of {area:16638}: follow the paths through {area:16638} rather than dropping off the cliffs."] = "",
+
+	-- Step 29: Child of Nature
 	-- {npc:270459} Alfina Nightgaze · {npc:259084} Denaaris Stargale · {area:279} Dalaran · {zone:2521} Zephras Isle · {npc:2543} Archmage Ansirem Runeweaver
 	["{npc:270459} stands beside {npc:259084} and the Skyborne Portal, west of {area:279}, where the skycutter from {zone:2521} lands. {npc:2543} offers the same quest."] = "{npc:270459}站在{area:279}西邊的{npc:259084}和天裔精靈傳送門旁，也就是從{zone:2521}來的天空快艇降落處。{npc:2543}也提供同一個任務。",
 
-	-- Step 29: Sheldras Moontree
+	-- Step 30: Sheldras Moontree
 	-- {zone:1453} Stormwind · {npc:5504} Sheldras Moontree · {spell:18960} Teleport: Moonglade
 	["The Skyborne Portal takes you to {zone:1453}. {npc:5504} is the city's druid trainer (the arrow points at him); he teaches you {spell:18960} with the next quest (it stays in your spellbook, Balance tab)."] = "天裔傳送門會把你送到{zone:1453}。{npc:5504}是該城的德魯伊訓練師（箭頭指向他）；他會隨下一個任務教你{spell:18960}（該法術會留在法術書中，平衡頁籤）。",
 
-	-- Step 30: Dendrite Starblaze
+	-- Step 31: Dendrite Starblaze
 	-- {spell:18960} Teleport: Moonglade · {npc:11802} Dendrite Starblaze · {area:2361} Nighthaven · {area:493} Moonglade · {npc:12740} Faustron · {npc:10897} Sindrayl
 	["Cast {spell:18960}: it lands you beside the building where {npc:11802} stands upstairs, in {area:2361}. Learn the {area:493} flight path while you are here ({npc:12740} for the Horde, south-west of the lake; {npc:10897} for the Alliance, south of it)."] = "施放{spell:18960}：你會傳送到{area:2361}{npc:11802}所在建築旁，他在樓上。趁在這裡學習{area:493}的飛行路線（部落找湖西南方的{npc:12740}；聯盟找湖南方的{npc:10897}）。",
 
@@ -124,10 +130,14 @@ return {
 	-- ["Cast {spell:18960}. {npc:11802} is in {area:2361}; the {quest:5929} sits in the woods to the north-west. Learn the {area:493} flight path, then fly to {area:702} (by way of {area:442}) and take the portal up to {zone:1457}."] = "施放{spell:18960}。{npc:11802}在{area:2361}；{quest:5929}在西北方的樹林中。學會{area:493}的飛行路線，然後飛往{area:702}（經由{area:442}），走傳送門上到{zone:1457}。",
 	-- ["Cast {spell:18960}. {npc:11802} is in {area:2361}; the {quest:5930} sits in the woods to the north-west. {npc:11798} in {area:2361} flies druids to {area:1638}."] = "施放{spell:18960}。{npc:11802}在{area:2361}；{quest:5930}在西北方的樹林中。{area:2361}的{npc:11798}會載德魯伊飛往{area:1638}。",
 	-- ["Fly from {area:702} to {area:442}. The {object:177525} stands in the hills just east of the village: use the {item:15208} there, defeat Lunaclaw and speak to the {npc:12144}."] = "從{area:702}飛往{area:442}。{object:177525}位於村莊東邊不遠處的山丘上：在那裡使用{item:15208}，擊敗月爪梟獸並與{npc:12144}交談。",
+	-- ["Fly from {area:702} to {area:442}. The {object:177525} stands inside the nearest moonkin cave east of the village: the northern of two small rock-pile caves where the {area:442} road meets the main north-south road. Moonkin (level 11-13) stand outside, the cave is empty: slip past them. Use the {item:15208} by the stone: Lunaclaw (level 12-13) walks in towards you and stays three minutes. Kill her, then speak to the {npc:12144} that appears and ask for the strength of her body and heart: the talk is the credit. Another druid's Lunaclaw gives you the spirit too."] = "從{area:702}飛往{area:442}。{object:177525}立在村子東邊最近的梟獸洞穴裡：那是兩處小石堆洞穴的北面一個，就在{area:442}道路與南北主路的交匯處。梟獸（11-13級）守在外邊，洞穴裡沒有人：繞過它們。在石旁使用{item:15208}：月爪（12-13級）會朝你走來，停留三分鐘。殺死她，然後與出現的{npc:12144}交談，討要她身體與心靈的力量：對話即算完成。其他德魯伊的月爪也能給你那份精魂。",
 	-- ["The Skyborne Portal takes you to {zone:1453}. {npc:5504} is the city's druid trainer."] = "天裔精靈傳送門會帶你前往{zone:1453}。{npc:5504}是城裡的德魯伊訓練師。",
 	-- ["The {object:177525} stands in the pass from {zone:1412} into the {zone:1413}. Use the {item:15710} there, defeat Lunaclaw and speak to the {npc:12144}."] = "{object:177525}位於從{zone:1412}進入{zone:1413}的山口。在那裡使用{item:15710}，擊敗月爪梟獸並與{npc:12144}交談。",
+	-- ["The {object:177525} stands in the {zone:1413} just south-west of {area:378}, by the road out of {zone:1412}. Level 20 Thunderheads roam close by: clear the way first. Use the {item:15710} by the stone: Lunaclaw (level 12-13) appears for three minutes. Kill her, then speak to the {npc:12144} that appears and ask for the strength of her body and heart: the talk is the credit. Die in the fight? Lunaclaw stays by the stone: run back and finish her."] = "{object:177525}立在{zone:1413}，就在{area:378}西南，位於離開{zone:1412}的路上。20級的Thunderheads在附近遊蕩：先把路清乾淨。在石旁使用{item:15710}：月爪（12-13級）會現身三分鐘。殺死她，然後與出現的{npc:12144}交談，討要她身體與心靈的力量：對話即算完成。戰鬥裡死了？月爪仍守在石旁：跑回去把她了結。",
 	-- ["{npc:255853} waits by the falls north-east of {area:16638}. {npc:258443} prowls the {area:16623}, west of {area:16638}."] = "{npc:255853}在{area:16638}東北方的瀑布旁等候。{npc:258443}在{area:16638}西邊的{area:16623}徘徊。",
 	-- ["{npc:3033} stands on {area:1639}."] = "{npc:3033}站在{area:1639}。",
 	-- ["{npc:3033} trains druids on {area:1639}."] = "{npc:3033}在{area:1639}訓練德魯伊。",
 	-- ["{npc:4217} stands in the {area:1658}."] = "{npc:4217}站在{area:1658}。",
+	-- ["{spell:5487} is taught on {zone:2521}. Skip this if you are still on the isle; otherwise take the skyboat from the cliffs south of {area:17045}, north of {zone:1456}."] = "{spell:5487}在{zone:2521}教授。如果你還在島上就跳過此步驟；否則從{zone:1456}北邊、{area:17045}南方的懸崖搭乘天空船。",
+	-- ["{spell:5487} is taught on {zone:2521}. Skip this if you are still on the isle; otherwise take the skyboat from the north side of {area:279}."] = "{spell:5487}在{zone:2521}教授。如果你還在島上就跳過此步驟；否則從{area:279}北側搭乘天空船。",
 }

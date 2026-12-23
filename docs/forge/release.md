@@ -29,7 +29,8 @@ forge changelog --help
 
 The version lives in `package.json`, in `guides/pack.json` (the compiler writes it into
 `Polestar_Guides.toc`), in `experimental/pack.json` (into `Polestar/Experimental/Pack.lua`) and in the
-`## Version` line of every addon TOC.
+`## Version` line of every Polestar addon TOC (`Polestar_Arcade` is a submodule of its own repository
+with its own versions, so `forge release version` skips it).
 
 ```sh
 forge release version            # print it; exit 1 if a pack.json or a TOC disagrees
@@ -47,9 +48,9 @@ and Polestar's experimental pack (`experimental/`, with our guides as context) i
 
 | File | Contents |
 |---|---|
-| `Polestar-<version>.zip` | `Polestar` (with `LICENSE` and the players' `README.txt`; inside it, `Experimental/`, Polestar's experimental pack, which `Polestar.toc` lists: off in game only when a player switches it off; left out without `experimental/pack.json`), `Polestar_Guides` and its faction parts, `Polestar_Nav` and its continent parts, `Polestar_Options`, `Polestar_Skins` (our skins and the Atlas layout), `Polestar_Arcade` (Freedoom Arcade by petllama, when there; without its `tools/` scripts, its `curseforge/` images and the standalone addon's `src/FreedoomArcade.toc`: `NOT_SHIPPED` in forge-release's `addons.rs`), `Polestar_QuestDB` and `Polestar_ItemDB` when built, `Polestar_Codex`, the language folders `Polestar_<locale>` (guide texts and names). The old `Polestar_Guides_<locale>` and `Polestar_Names_<locale>`, and the folders 0.4.3 folded into others (`FOLDED_ADDONS` in forge-release's `addons.rs`: `Polestar_Looks`, `Polestar_SkinAPI`, `Polestar_TabStyles`, `Polestar_Experimental`, `Polestar_Layout_Atlas`, our `Polestar_Skin_*`, the race parts `Polestar_Guides_<Race>`), are never shipped: `pack` names any left in `addon/` so they get deleted |
+| `Polestar-<version>.zip` | `Polestar` (with `LICENSE` and the players' `README.txt`; inside it, `Experimental/`, Polestar's experimental pack, which `Polestar.toc` lists: off in game only when a player switches it off; left out without `experimental/pack.json`), `Polestar_Guides` and its faction parts, `Polestar_Nav` and its continent parts, `Polestar_FreeMode`, `Polestar_Options`, `Polestar_Skins` (our skins and the Atlas layout), `Polestar_GroundTrail`, `Polestar_QuestDB` and `Polestar_ItemDB` when built, `Polestar_Codex`, the language folders `Polestar_<locale>` (guide texts and names). The old `Polestar_Guides_<locale>` and `Polestar_Names_<locale>`, and the folders folded into others (`FOLDED_ADDONS` in forge-release's `addons.rs`: `Polestar_Looks`, `Polestar_SkinAPI`, `Polestar_TabStyles`, `Polestar_Experimental`, `Polestar_Layout_Atlas`, our `Polestar_Skin_*`, the race parts `Polestar_Guides_<Race>`, and `Polestar_GroupFinder`), are never shipped: `pack` names any left in `addon/` so they get deleted. `Polestar_Arcade` is a separate optional addon in its own repository and is never shipped here |
 | `Polestar_Recorder-<version>.zip` | `Polestar_Recorder` with `LICENSE` |
-| `SHA256SUMS` | both zips' checksums, as `sha256sum -c` reads them |
+| `SHA256SUMS` | checksums of every written zip, as `sha256sum -c` reads them |
 
 It stops before writing anything when the Codex is not built (`forge data codex`), was built with local
 extras, names a local-only source, or names ForeverLevelingBiS (a Codex built before it left, 2026-11);
@@ -98,8 +99,53 @@ CHANGELOG.md has already, an empty `changes/` or a faulty fragment.
 
 `forge release notes 0.2.0` writes `dist/notes-0.2.0.md` (GitHub: players' and guide authors'
 entries), `dist/notes-curseforge-0.2.0.md` (players') and `dist/notes-discord-0.2.0.txt` (posts of at
-most 2,000 characters). Each paragraph and list item is joined onto one line, since GitHub shows every
-line break of a release's notes, and each file starts with a `[[REPLACE ...]]` line for the intro.
+most 2,000 characters, Discord's limit without Nitro; `--discord-limit 3900` for a Nitro account, up to
+4,000). Each paragraph and list item is joined onto one line, since GitHub shows every line break of a
+release's notes, and each file starts with a `[[REPLACE ...]]` line for the intro. The Discord posts
+are filled in order: a post ends only where the next block (an entry, or the thanks) would not fit.
+
+Each form's "Thank you" line names the people the entries thank (the names in "(thanks Ann and Bo,
+#12)"; issue numbers and words around a name such as "for the report" or "tests by" are left out) and
+the release's contributors (the pull request authors and co-authors below), as `data/credits.json`
+`names` shows them, once each, never anyone in `exclude` (the maintainer) or a bot.
+
+The GitHub notes end with a `## Contributors` section, "Thanks to everyone who made 0.2.0: @a, @b, @c.",
+every GitHub login that contributed to THIS release, alphabetical ignoring case: GitHub lists everyone
+@mentioned in a release's notes as a contributor on it (and notifies them when it is published).
+`forge release notes` needs `gh` logged in for it, builds the list for the range from the previous
+release tag to the release ref (`--since <tag>`, default the newest `vX.Y.Z[.N]` tag below the version;
+`--release-ref <ref>`, default the tag `v<version>` when it exists, else `HEAD`), and prints each login
+with why. What the previous release already carried under another id is not in the range: a commit
+whose change a commit only the previous tag has also makes (a hotfix branch not merged back), and, when
+the previous release is a hotfix (`vX.Y.Z.N`) merged back, a commit with the same author, author date
+and subject as one of its picks (`git cherry-pick` keeps all three). The release after a hotfix does
+not thank it again for what the hotfix fixed either: an issue a pick names, or that only a pull request
+shared with the picks (a maintainer's batch pull request gives the hotfix some commits and the next
+release the rest) closes, is the hotfix's. The rules are the Guiding Stars page's
+([The credits](#the-credits)), cut down to the range:
+
+- the author of a pull request merged into the range: GitHub ties a commit of the range that carries
+  work (not a merge commit), or the commit a hotfix pick was cherry-picked from (`git cherry-pick -x`),
+  to its pull request, or a merge commit of the range is its "Merge pull request #N from ..." (through
+  either parent, so a pull request merged into a rollup branch that then merged into next counts, when
+  one of its own commits is in the range); the author of a closed pull request folded into the range
+  with its authorship kept, and of an open one whose head commit is in the range;
+- the accounts GitHub resolves for the `Co-authored-by` trailers of a range commit (a tool's no-reply
+  trailer, such as an assistant's, is no one; the git author is the pull request's author);
+- the reporter of an issue the release closes whose report counts (`useful_report`, as for the page):
+  closed by a pull request of the range, named by a range commit (`(#123)` in its subject, or
+  `Fixes #123` in its body), or open and closed by an open pull request folded into the range. A report
+  the Discord bot relayed (filed under the maintainer's account) counts only when
+  `data/credits.json` `github` maps its Discord name to a login (`"github": { "Pip": "PipGH" }`,
+  names matched ignoring case, for a player who told us their login); otherwise it stays on the
+  Guiding Stars page only;
+- the people whose `ideas` entry's pull request or issue is in the range, when their name is a login
+  GitHub knows from the repository's pull requests and issues (a name that merely looks like a login is
+  never tagged). A translator is tagged like any author, through their pull request or co-authored
+  commit; a locale file that changed without them (new keys synced by the maintainer) tags no one;
+- never the maintainer, bots, or anyone in `exclude` (or shown under a name `exclude` lists).
+
+A hotfix gets the same section from its picks. The CurseForge and Discord notes have no such section.
 
 ## The credits
 

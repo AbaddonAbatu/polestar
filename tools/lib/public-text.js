@@ -22,15 +22,19 @@ const path = require('node:path');
 
 const RULES_FILE = path.join(__dirname, 'public-text.json');
 // Narrowest last: tree rules hold everywhere, prose rules in the guides, the
-// fix records' words and messages, message rules in messages only.
-const SCOPES = ['tree', 'prose', 'message'];
+// fix records' words and messages, message rules in messages only, comment
+// rules in the maintainers' issue and pull request comments only
+// (tools/issue-comment.js). A check holds text to MESSAGE_SCOPES unless it says
+// otherwise.
+const SCOPES = ['tree', 'prose', 'message', 'comment'];
+const MESSAGE_SCOPES = ['tree', 'prose', 'message'];
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-// { hashed: [{ id, scope, phrases: [[token hash, ...], ...] }], rules: [{ id, scope, re, match, pass }] } from file.
+// { hashed: [{ id, scope, phrases: [[token hash, ...], ...] }], rules: [{ id, scope, re, match, pass }], allow: [{ id, rules, phrase, files }] } from file.
 function loadRules(file = RULES_FILE) {
 	const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-	return { hashed: raw.hashed || [], rules: raw.rules || [] };
+	return { hashed: raw.hashed || [], rules: raw.rules || [], allow: raw.allow || [] };
 }
 
 // Tokens repeat endlessly across a tree: hash each distinct one once.
@@ -85,11 +89,19 @@ function hashedHits(text, groups) {
 }
 
 // Where text breaks the rules of `scopes` -> [{ rule, index }] in text order.
-function hits(text, { hashed, rules }, scopes = SCOPES) {
-	const out = hashedHits(text, hashed.filter((g) => scopes.includes(g.scope)));
+// `file` (a repository-relative path with forward slashes) lets the rules'
+// `allow` entries pass their phrase in the files they name; without a file
+// (a message, a branch name, a pull request) nothing is allowed.
+function hits(text, { hashed, rules, allow = [] }, scopes = MESSAGE_SCOPES, file = null) {
+	let out = hashedHits(text, hashed.filter((g) => scopes.includes(g.scope)));
 	for (const r of rules) {
 		if (!scopes.includes(r.scope)) continue;
 		for (const m of text.matchAll(new RegExp(r.re, 'gi'))) out.push({ rule: r.id, index: m.index });
+	}
+	for (const a of allow) {
+		if (file == null || !a.files.some((f) => new RegExp(f).test(file))) continue;
+		const spans = [...text.matchAll(new RegExp(a.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))].map((m) => [m.index, m.index + m[0].length]);
+		out = out.filter((h) => !a.rules.includes(h.rule) || !spans.some(([s, e]) => h.index >= s && h.index < e));
 	}
 	return out.sort((a, b) => a.index - b.index);
 }
@@ -115,4 +127,4 @@ function commitMessage(text, comment = '#') {
 	return out.join('\n');
 }
 
-module.exports = { RULES_FILE, SCOPES, loadRules, tokens, hashedHits, hits, phraseHashes, lineCol, commitMessage, sha256 };
+module.exports = { RULES_FILE, SCOPES, MESSAGE_SCOPES, loadRules, tokens, hashedHits, hits, phraseHashes, lineCol, commitMessage, sha256 };

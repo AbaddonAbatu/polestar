@@ -2,10 +2,11 @@
 // Chat commands in the Polestar Discord.
 //
 // `!bug` (or `!bugs`), for anyone: how to report a bug from the game. Capped
-// so it can't be spammed: a channel gets it at most once every 10 minutes, a
-// person can call it once an hour, and the whole server gets at most 6
-// answers an hour; past a cap the command is ignored silently. Never in the
-// #bugs forum or its threads: everything written there is copied to the issue.
+// so it can't be spammed: a channel gets it at most once every 30 seconds, a
+// person can call it once every 2 minutes, and the whole server gets at most 30
+// answers an hour (maintainers bypass the cap); past a cap the command is
+// ignored silently. Never in the #bugs forum or its threads: everything written
+// there is copied to the issue.
 //
 // The FAQ answers (lib/faq.js, faq/*.md), e.g. `!dungeons`: for anyone, the
 // same caps as `!bug` (shared with it), never in #bugs, mentions off.
@@ -30,7 +31,7 @@
 //   chat.dispatch(type, d);   // every gateway event, beside the sync
 
 const HOUR_MS = 60 * 60 * 1000;
-const LIMITS = { channelMs: 10 * 60 * 1000, userMs: HOUR_MS, perHour: 6 };
+const LIMITS = { channelMs: 30 * 1000, userMs: 2 * 60 * 1000, perHour: 30 };
 const COMMANDS = new Set(['!bug', '!bugs']);
 const FILE_COMMAND = /^!(report|suggest)(?:\s+([\s\S]*))?$/i;
 // `!bug` or `!bugs` with text after it.
@@ -92,7 +93,7 @@ function createCaps(limits, now) {
 
 function createChat({ discord, forumId, suggestionsForumId = null, maintainerIds = [], file = null, fileIdea = null, repo = 'fitzforge/polestar', faq = [], log = console, now = Date.now, limits = LIMITS }) {
 	const maintainers = new Set(maintainerIds);
-	const answers = new Map(faq.flatMap((e) => e.commands.map((c) => [c, e.text])));
+	const answers = new Map(faq.flatMap((e) => e.commands.map((c) => [c, e])));
 	const takeHelp = createCaps(limits, now);
 	const takeNaughty = createCaps(limits, now);
 	const parents = new Map(); // channel -> its parent channel's id ('' for none)
@@ -105,15 +106,15 @@ function createChat({ discord, forumId, suggestionsForumId = null, maintainerIds
 		return parents.get(channel);
 	}
 
-	// `text` answers `name`: the bug help or a FAQ answer.
-	async function help(d, name, text) {
+	// `text` answers `name`: the bug help or a FAQ answer, with its `image` ({ name, type, data }) if it has one.
+	async function help(d, name, text, image = null) {
 		if (d.channel_id === forumId || (await parentOf(d.channel_id)) === forumId) return false;
 		const user = d.author && d.author.id;
-		if (!takeHelp(d.channel_id, user)) {
+		if (!maintainers.has(user) && !takeHelp(d.channel_id, user)) {
 			log.info(`${name} ignored (cap) in ${d.channel_id} from ${user || '?'}`);
 			return false;
 		}
-		await discord.send(d.channel_id, text);
+		await discord.send(d.channel_id, text, [], [], image ? [image] : []);
 		return true;
 	}
 
@@ -197,7 +198,7 @@ function createChat({ discord, forumId, suggestionsForumId = null, maintainerIds
 		const bug = text.match(BUG_TEXT);
 		if (bug && maintainers.has(d.author && d.author.id)) return fileCommand(d, 'report', bug[1].trim(), '!bug');
 		const word = text.toLowerCase();
-		if (!bug && answers.has(word)) return help(d, word, answers.get(word));
+		if (!bug && answers.has(word)) return help(d, word, answers.get(word).text, answers.get(word).image);
 		if (!bug && !COMMANDS.has(word)) return false;
 		return help(d, '!bug', bugHelp(forumId));
 	}

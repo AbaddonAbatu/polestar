@@ -277,8 +277,9 @@ other: only the status tags moderators set mean a post was handled.
 Anyone who types `!bug` or `!bugs` (the whole message, any case) in a channel
 the bot can see gets how to report a bug from the game: the bug icon or
 `/polestar report`, Copy report, a new post in #bugs. Capped against spam: a
-channel gets it at most once every 10 minutes, a person can call it once an
-hour, and the server gets at most 6 answers an hour; past a cap it is ignored
+channel gets it at most once every 30 seconds, a person can call it once every
+2 minutes, and the server gets at most 30 answers an hour (maintainers bypass
+the cap); past a cap it is ignored
 (logged as "!bug ignored (cap)"). Never in the #bugs forum or its threads
 (everything there goes to the issue), and never to a bot or a webhook. The
 text and the caps are in `lib/chat.js`.
@@ -301,6 +302,11 @@ Commands: !dungeons, !dung
 **Are dungeons in the leveling guide?** ...
 ```
 
+An answer can carry a picture: add a second line `Image: media/pray.png` (a
+png, jpg, gif or webp under `faq/`, at most 8 MB; `media/` is baked into the
+image with the rest of `faq/`). The text after it may then be empty or one
+short line (`pray.md`: `!pray` and `!faith`, a picture only).
+
 To add or change an answer: edit or add a file in `faq/` (an `!` and letters
 or digits per command, at most 2,000 characters of text), merge it, and
 redeploy the bot (the update steps above; the files are baked into the
@@ -311,8 +317,9 @@ text) stops the bot at start with a log line naming the file and the problem
 
 The command is the whole message, any case, nothing after it. Anyone gets the
 answer, under the same caps as `!bug`, which share one counter with it: a
-channel once in 10 minutes, a person once an hour, 6 answers an hour for the
-server; past a cap it is ignored (logged as "!dungeons ignored (cap)"). Never
+channel once in 30 seconds, a person once in 2 minutes, 30 answers an hour for
+the server (maintainers bypass the cap); past a cap it is ignored (logged as
+"!dungeons ignored (cap)"). Never
 in the #bugs forum or its threads, never to a bot or a webhook, and the answer
 pings no one.
 

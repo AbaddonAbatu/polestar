@@ -1,11 +1,12 @@
 //! Materials gathered or bought (docs/GUIDE_FORMAT.md, "Materials"; addon/Polestar/Core/Materials.lua and the
 //! Engine's Own.materialApplies): an item a profession guide both gathers (`collect … gather`) and buys (`auction`)
-//! takes one way at a time, and only that way's goals apply. Mix, the way before an answer, gathers what the
-//! character can at its level and with its professions and buys the rest; Gather all and Buy all clear the picks; a
-//! pick takes the route back to the Auction House step or on to the gather steps; a Self-Found character gathers
-//! everything. The bags, the bank (a snapshot away from it), the mail and the purchases on their way count, and the
-//! arrow fetches what waits in the mail or the bank; other characters' counts show, and count only when switched on.
-//! Prices are for the count still to buy, from the player's own searches, else Auctionator's.
+//! takes one way at a time, and only that way's goals apply. With no pick, nothing is asked: the character gathers
+//! what it can at its level and with its professions and buys the rest; a pick (the get step's ways) takes the
+//! route back to the Auction House step or on to the gather steps, and clearing it brings the automatic way back; a
+//! Self-Found character gathers everything. The bags, the bank (a snapshot away from it), the mail and the
+//! purchases on their way count, and the arrow fetches what waits in the mail or the bank; other characters' counts
+//! show, and count only when switched on. Prices are for the count still to buy, from the player's own searches,
+//! else Auctionator's.
 //! Real Core manifest, stub world (a level 10 Human Warrior).
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
@@ -82,27 +83,23 @@ emit(r)"#
 }
 
 #[test]
-fn each_material_takes_one_way_and_the_route_follows_a_pick_the_mode_the_level_and_self_found() {
+fn each_material_takes_one_way_and_the_route_follows_a_pick_the_level_and_self_found() {
 	let out = run(
 		CORE,
 		"",
 		r#"
-		r.asks = M.Asks(ID)
-		r.mix = open()
+		r.auto = open()
 		r.leatherWhy = E.GetStepView(4).why or false
 		w.learnSkill(393, "Skinning", 1, 75); flush()
 		r.skinner = open()
 		r.ahWhy = E.GetStepView(2).why or false
 		M.SetWay(ID, 2589, "buy"); flush()
 		r.picked = open()
-		r.pick = { M.Mode(ID, 2589) }
-		r.asked = M.Asks(ID)
-		M.SetMode(ID, "gather"); flush()
-		r.gatherAll = open()
-		r.cleared = { M.Mode(ID, 2589) }
-		M.SetMode(ID, "buy"); flush()
-		r.buyAll = open()
-		M.SetMode(ID, "mix"); flush()
+		r.pick = M.Pick(ID, 2589) or false
+		M.SetWay(ID, 2318, "buy"); flush()
+		r.bothBought = open()
+		M.SetWay(ID, 2589, nil); M.SetWay(ID, 2318, nil); flush()
+		r.cleared = { open(), M.Pick(ID, 2589) or false, Polestar.CharState().materials.guides[ID] or false }
 		w.setLevel(2); flush()
 		r.low = { open(), E.GetStepView(3).why or false }
 		w.setLevel(20); flush()
@@ -112,33 +109,33 @@ fn each_material_takes_one_way_and_the_route_follows_a_pick_the_mode_the_level_a
 		local P = Polestar.Compat.GetPlayerInfo()
 		r.noGather = { M.Way({ id = "x/buy", steps = { { goals = { { t = "auction", item = 1 } } } } }, 1, P) }
 		r.noBuy = { M.Way({ id = "x/gather", steps = { { goals = { { t = "collect", item = 2, gather = true } } } } }, 2, P) }
+		r.bad = { M.SetWay(ID, 2589, "mix"), M.SetWay(ID, "2589", "buy"), M.SetWay(nil, 2589, "buy") }
 		C_PlayerInfo = C_PlayerInfo or {}
 		C_PlayerInfo.IsSelfFoundActive = function() return true end
-		M.SetMode(ID, "buy"); flush()
+		M.SetWay(ID, 2589, "buy"); flush()
 		r.selfFound = { open(), E.GetStepView(2).why or false }
 		"#,
 	);
-	assert_eq!(out["asks"], true, "no answer yet, and Options' default asks");
-	// Mix: Linen Cloth drops at the character's level (gathered); Light Leather takes Skinning (bought).
-	assert_eq!(out["mix"], json!({ "at": 2, "open": ["Buy Light Leather 0/10"] }));
-	assert_eq!(out["leatherWhy"], "Bought at the Auction House: needs Skinning 1");
+	// Nothing asked: Linen Cloth drops at the character's level (gathered); Light Leather takes Skinning (bought).
+	assert_eq!(out["auto"], json!({ "at": 2, "open": ["Buy Light Leather 0/10"] }));
+	assert_eq!(out["leatherWhy"], "Bought at the Auction House: needs Skinning skill 1");
 	// Skinning learned: the leather is gathered too, and the Auction House step passes.
 	assert_eq!(out["skinner"], json!({ "at": 3, "open": ["Collect Linen Cloth 0/40"] }));
 	assert_eq!(out["ahWhy"], "Gathering this yourself");
-	// Buy instead on the Linen Cloth step: back to the Auction House step.
+	// Buy picked on the Linen Cloth step: back to the Auction House step.
 	assert_eq!(out["picked"], json!({ "at": 2, "open": ["Buy Linen Cloth 0/40"] }));
-	assert_eq!(out["pick"], json!(["mix", true, "buy"]));
-	assert_eq!(out["asked"], false, "a pick answers the guide");
-	assert_eq!(out["gatherAll"], json!({ "at": 3, "open": ["Collect Linen Cloth 0/40"] }));
-	assert_eq!(out["cleared"], json!(["gather", true]), "Gather all clears the picks");
-	assert_eq!(out["buyAll"], json!({ "at": 2, "open": ["Buy Linen Cloth 0/40", "Buy Light Leather 0/10"] }));
-	// Mix by level: Linen Cloth's humanoids are level 5-15.
+	assert_eq!(out["pick"], "buy");
+	assert_eq!(out["bothBought"], json!({ "at": 2, "open": ["Buy Linen Cloth 0/40", "Buy Light Leather 0/10"] }));
+	// Both picks cleared: the automatic ways, and nothing kept for the guide.
+	assert_eq!(out["cleared"], json!([{ "at": 3, "open": ["Collect Linen Cloth 0/40"] }, false, false]));
+	// By level: Linen Cloth's humanoids are level 5-15.
 	assert_eq!(out["low"], json!([{ "at": 2, "open": ["Buy Linen Cloth 0/40"] }, "Bought at the Auction House: it drops from level 5"]));
 	assert_eq!(out["past"], json!([{ "at": 2, "open": ["Buy Linen Cloth 0/40"] }, "Bought at the Auction House: you're past its levels"]));
 	assert_eq!(out["within"], json!({ "at": 3, "open": ["Collect Linen Cloth 0/40"] }));
 	assert_eq!(out["noGather"], json!(["buy", "noGather"]));
 	assert_eq!(out["noBuy"], json!(["gather", "noBuy"]));
-	// Self-Found: no Auction House, even in Buy all.
+	assert_eq!(out["bad"], json!([false, false, false]), "a pick is gather or buy, for an item of a guide");
+	// Self-Found: no Auction House, even with Buy picked.
 	assert_eq!(out["selfFound"], json!([{ "at": 3, "open": ["Collect Linen Cloth 0/40"] }, "No Auction House for self-found characters"]));
 }
 
@@ -161,7 +158,7 @@ fn the_bank_the_mail_and_purchases_count_the_arrow_fetches_what_waits_and_other_
 			if kind == "bank" then return { id = 2455, name = "Olivia Burnside", map = 1453, x = 57.4, y = 72.6 } end
 			return { id = 143981, name = "Mailbox", map = 1453, x = 60.1, y = 70.2 }
 		end
-		M.SetMode(ID, "buy"); flush()
+		M.SetWay(ID, 2589, "buy"); M.SetWay(ID, 2318, "buy"); flush()
 		r.alts = goal(2, 1)
 		Polestar.Set("professions.altMaterials", true); flush()
 		r.counted = goal(2, 1)
@@ -216,7 +213,7 @@ fn the_bank_the_mail_and_purchases_count_the_arrow_fetches_what_waits_and_other_
 		"bank": 0, "mail": 40, "toGet": 0, "alts": kaelia, "price": false });
 	assert_eq!(out["bought"], mailbox, "the purchase is on its way by mail: nothing left to buy");
 	assert_eq!(out["arrived"], mailbox, "the inbox now lists it");
-	// Taken from the mail: the step is done and the route goes on to the crafts (Buy all: the gather steps pass).
+	// Taken from the mail: the step is done and the route goes on to the crafts (both bought: the gather steps pass).
 	assert_eq!(out["taken"], json!([5, "done"]));
 	assert_eq!(out["latched"], json!([5, "done"]), "crafting the cloth away never reopens the step");
 	assert_eq!(out["own"], json!({ "leather": 10, "linen": false }));
@@ -334,7 +331,7 @@ fn the_materials_counted_are_every_profession_guide_s_and_the_tabs_items_without
 	assert_eq!(out["counts"], json!([7, 5, 5]), "the bank snapshot holds the guide's item");
 	assert_eq!(out["opened"], json!([true, true]));
 	assert_eq!(out["closed"], json!([false, false]), "a released guide's items are no longer counted");
-	assert_eq!(out["way"], json!(["gather", "mix"]));
+	assert_eq!(out["way"], json!(["gather", "can"]));
 	assert_eq!(out["indexed"], json!([true, true]));
 	assert_eq!(out["replaced"], json!([true]));
 	assert_eq!(out["after"], json!([true, false, "buy"]));
@@ -346,7 +343,7 @@ fn prices_are_for_the_count_cheapest_first_auctionator_fills_in_and_counts_shrin
 		WITH_UI,
 		"",
 		r#"
-		M.SetMode(ID, "buy"); flush()
+		M.SetWay(ID, 2589, "buy"); M.SetWay(ID, 2318, "buy"); flush()
 		M.NoteSearch(2318, { { price = 150, quantity = 100 }, { price = 100, quantity = 3 } })
 		r.leather = { M.Price(2318, 10) }
 		r.few = { M.Price(2318, 200) }
@@ -374,27 +371,26 @@ fn prices_are_for_the_count_cheapest_first_auctionator_fills_in_and_counts_shrin
 }
 
 #[test]
-fn the_rows_split_what_the_character_holds_over_the_ranges_ahead_and_the_buy_rows_list_what_mix_buys() {
+fn the_rows_split_what_the_character_holds_over_the_ranges_ahead_and_the_buy_rows_list_what_is_bought() {
 	let out = run(
 		CORE,
 		"",
 		r#"
 		-- One row a material a range: its need, what the bags hold toward it, its way and why.
-		local function rows(scope)
+		local function rows()
 			local out = {}
-			for _, sec in ipairs(E.MaterialRows(scope)) do
+			for _, sec in ipairs(E.MaterialRows()) do
 				local items = {}
 				for _, x in ipairs(sec.items) do
-					items[#items + 1] = { x.item, x.need, x.held, x.toGet, x.way, x.reason, x.buy or false, x.canGather or false, x.gatherWhy or false }
+					items[#items + 1] = { x.item, x.need, x.held, x.toGet, x.way, x.reason, x.buy or false }
 				end
 				out[#out + 1] = { sec.title, sec.rank, items }
 			end
 			return out
 		end
 		w.addItem(2589, 25); flush()
-		r.mix = rows("rest")
+		r.auto = rows()
 		r.buy = M.BuyRows()
-		r.choosable = { M.Choosable(E.GetGuide()), M.Choosable({ steps = { { goals = { { t = "auction", item = 1 } } } } }) }
 		-- Two ranges buying Linen Cloth: the 40 in the bags go to the first range's 30 first.
 		Polestar.RegisterGuide({ id = "test/two", pack = "test", title = "Two ranges", category = "Professions", minLevel = 1, maxLevel = 60,
 			sections = { { skill = "Tailoring", skillLine = 197, from = 1, to = 50 }, { skill = "Tailoring", skillLine = 197, from = 50, to = 75 } },
@@ -406,54 +402,20 @@ fn the_rows_split_what_the_character_holds_over_the_ranges_ahead_and_the_buy_row
 			} })
 		E.SetGuide("test/two"); flush()
 		w.addItem(2589, 15); flush()
-		r.split = rows("rest")
-		r.first = rows("section")
+		r.split = rows()
 		"#,
 	);
 	assert_eq!(
-		out["mix"],
-		json!([["Tailoring 1-75", 1, [[2589, 40, 25, 15, "gather", "mix", true, true, false], [2318, 10, 0, 10, "buy", "skill", true, false, "skill"],]]]),
-		"Mix gathers the cloth at level 10 and buys the leather a character without Skinning can't skin"
+		out["auto"],
+		json!([["Tailoring 1-75", 1, [[2589, 40, 25, 15, "gather", "can", true], [2318, 10, 0, 10, "buy", "skill", true],]]]),
+		"the cloth is gathered at level 10 and the leather bought: a character without Skinning can't skin"
 	);
 	assert_eq!(
 		out["buy"],
 		json!([{ "guide": "test/tailoring", "guideTitle": "Tailoring 1-75", "section": "Tailoring 1-75", "item": 2318, "name": "Light Leather",
 			"toBuy": 10, "need": 10, "have": 0 }])
 	);
-	assert_eq!(out["choosable"], json!([true, false]), "a guide that only buys has nothing to choose");
-	assert_eq!(
-		out["split"],
-		json!([["Tailoring 1-50", 1, [[2589, 30, 30, 0, "gather", "mix", true, true, false]]], ["Tailoring 50-75", 1, [[2589, 20, 10, 10, "gather", "mix", true, true, false]]],])
-	);
-	assert_eq!(out["first"], json!([["Tailoring 1-50", 1, [[2589, 30, 30, 0, "gather", "mix", true, true, false]]]]), "this range only");
-}
-
-#[test]
-fn the_guide_asks_until_answered_or_told_later_and_never_a_self_found_character() {
-	let out = run(
-		CORE,
-		"",
-		r#"
-		r.asks = M.Asks(ID)
-		M.Dismiss(ID)
-		r.later = { M.Asks(ID), M.Mode(ID) }
-		r.other = M.Asks("test/other")
-		M.SetMode("test/other", "gather")
-		r.answered = M.Asks("test/other")
-		Polestar.Set("professions.materials", "mix")
-		r.default = M.Asks("test/third")
-		Polestar.Set("professions.materials", nil)
-		C_PlayerInfo = C_PlayerInfo or {}
-		C_PlayerInfo.IsSelfFoundActive = function() return true end
-		r.selfFound = M.Asks("test/third")
-		"#,
-	);
-	assert_eq!(out["asks"], json!(true));
-	assert_eq!(out["later"], json!([false, "mix", false]), "Later keeps Mix, unanswered, and asks no more");
-	assert_eq!(out["other"], json!(true));
-	assert_eq!(out["answered"], json!(false));
-	assert_eq!(out["default"], json!(false), "an Options default other than Ask answers every new guide");
-	assert_eq!(out["selfFound"], json!(false));
+	assert_eq!(out["split"], json!([["Tailoring 1-50", 1, [[2589, 30, 30, 0, "gather", "can", true]]], ["Tailoring 50-75", 1, [[2589, 20, 10, 10, "gather", "can", true]]],]));
 }
 
 #[test]
@@ -534,4 +496,224 @@ fn in_gamepad_mode_a_search_is_only_the_game_s_browse_query_by_name_3700() {
 	assert_eq!(out["queries"], json!(["Silk Cloth"]), "the browse query for the item's name");
 	assert_eq!(out["selected"], json!(0), "the window's buy view is not driven");
 	assert_eq!(out["quantities"], json!(0), "no count filled in");
+}
+
+// A gather way whose profession (and rank) the guide itself trains or raises in an earlier step is one the character
+// will have when the guide gets there: a guide shown ahead of its own train step (Skinning +
+// Leatherworking: the window said "Buy Ruined Leather Scraps 0/57" at step 1, before Skinning was trained) gathers
+// it. A guide that never trains it keeps "skill", and a gather pick does not hold there: without the profession the
+// gather way is not offered (Core/KindCraft.lua M.get, KC.NoSkill), so the Auction House stays the way.
+#[test]
+fn a_gather_way_the_guide_trains_in_an_earlier_step_is_available_before_that_step() {
+	let out = run(
+		CORE,
+		"",
+		r#"
+		local ah = { { npc = 8719, npcName = "Auctioneer Fitch", map = 1453, x = 61.2, y = 70.6, faction = "A" } }
+		local function auction(item, name, count) return { t = "auction", item = item, itemName = name, count = count, candidates = ah } end
+		local function gather(item, name, count, rank)
+			return { t = "collect", item = item, itemName = name, count = count, gather = { skill = "Skinning", skillLine = 393, rank = rank } }
+		end
+		local trains = { title = "Learn Skinning", goals = { { t = "train", skill = "Skinning", skillLine = 393, rank = 1, rankMax = 75 } } }
+		local steps = function(first) return {
+			first,
+			{ title = "Auction House", goals = { auction(2934, "Ruined Leather Scraps", 57), auction(2318, "Light Leather", 34), auction(2319, "Medium Leather", 20) } },
+			{ title = "Scraps", goals = { gather(2934, "Ruined Leather Scraps", 57, 1) } },
+			{ title = "Skinning 50", goals = { { t = "skill", skill = "Skinning", skillLine = 393, level = 50 } } },
+			{ title = "Light Leather", goals = { gather(2318, "Light Leather", 34, 50) } },
+			{ title = "Medium Leather", goals = { gather(2319, "Medium Leather", 20, 100) } },
+		} end
+		Polestar.RegisterGuide({ id = "test/skinner", pack = "test", title = "Skinning", category = "Professions", minLevel = 1, maxLevel = 60,
+			steps = steps(trains) })
+		Polestar.RegisterGuide({ id = "test/untrained", pack = "test", title = "Tailoring", category = "Professions", minLevel = 1, maxLevel = 60,
+			steps = steps({ title = "Learn Tailoring", goals = { { t = "train", skill = "Tailoring", skillLine = 197, rank = 1, rankMax = 75 } } }) })
+		local P = Polestar.Compat.GetPlayerInfo()
+		local function ways(id)
+			local g = Polestar.Guides.Get(id)
+			local out = {}
+			for _, item in ipairs({ 2934, 2318, 2319 }) do out[#out + 1] = table.concat({ M.Way(g, item, P) }, "/") end
+			return out
+		end
+		r.auto, r.untrained = ways("test/skinner"), ways("test/untrained")
+		M.SetWay("test/untrained", 2319, "gather")
+		r.picked = ways("test/untrained")
+		E.SetGuide("test/skinner"); flush()
+		r.window = { at = E.GetLiveStep() or false, why = E.GetStepView(2).why or false }
+		w.learnSkill(393, "Skinning", 1, 75); flush()
+		r.learned = ways("test/skinner")
+		"#,
+	);
+	// Rank 1 (trained at step 1) and rank 50 (Skinning 50 reached at step 4) are the guide's own; rank 100 is not.
+	assert_eq!(out["auto"], json!(["gather/can", "gather/can", "buy/skill"]), "only what the guide does not bring is bought");
+	assert_eq!(out["untrained"], json!(["buy/skill", "buy/skill", "buy/skill"]), "a guide that never trains Skinning: missing as before");
+	assert_eq!(out["picked"], json!(["buy/skill", "buy/skill", "buy/skill"]), "a gather pick does not hold without the profession");
+	assert_eq!(out["window"]["at"], json!(1), "the guide starts at its train step, not at the Auction House");
+	assert_eq!(out["learned"], json!(["gather/can", "gather/can", "buy/skill"]));
+}
+
+// #6049: when a fishing or gathering `collect` goal with area candidates already has enough items waiting in the bank
+// or mail (`Own.takenFrom`), `posOf` routes to the nearest banker or mailbox; `AreaChoices`, the waypoint (`areaCand`,
+// `place`, `label`), `farmView`, `AreaRoam`, `AreaBeasts`, `nodeWant`, and `KindCraft`'s `get` model must match it
+// instead of offering gathering areas or labeling the banker with a fishing spot.
+#[test]
+fn a_gathering_area_collect_waiting_in_bank_or_mail_drops_area_choices_and_labels_the_fetch_6049() {
+	let out = run(
+		CORE,
+		"",
+		r#"
+		w.addMap(1421, { name = "Silverpine Forest", c = 0, left = 2500, right = -1700, top = 2500, bottom = -300 })
+		w.addMap(1434, { name = "Stranglethorn Vale", c = 0, left = 1000, right = -3000, top = -5000, bottom = -9000 })
+		w.setLevel(43)
+		w.learnSkill(356, "Fishing", 100, 150)
+		w.learnSkill(393, "Skinning", 100, 150)
+		w.moveTo(1434, 32.22, 29.04)
+
+		local poly = "50,30;58,30;58,38;50,38"
+		local fishAreas = {
+			{ map = 1421, x = 54, y = 34, area = "Lordamere Lake", lvl = { min = 10, max = 14 }, lap = 300, yield = 4.8, count = 6, poly = poly },
+			{ map = 1421, x = 66, y = 40, area = "Fenris Isle", lvl = { min = 12, max = 16 }, lap = 300, yield = 4.2, count = 5, poly = "62,36;70,36;70,44;62,44" },
+			{ map = 1421, x = 44, y = 60, area = "Shining Strand", lvl = { min = 10, max = 14 }, lap = 300, yield = 3.8, count = 4, poly = "40,56;48,56;48,64;40,64" },
+		}
+		local skinAreas = {
+			{ map = 1421, x = 54, y = 34, area = "The Sepulcher", lvl = { min = 10, max = 14 }, lap = 300, yield = 8.0, count = 12, beasts = "1765:15,1766:10", poly = poly },
+		}
+		Polestar.RegisterGuide({
+			id = "test/fish-bank", pack = "test", title = "Fishing + Cooking 1-300", category = "Professions", minLevel = 1, maxLevel = 60,
+			sections = { { skill = "Fishing", skillLine = 356, from = 75, to = 150 } },
+			steps = {
+				{ title = "Fish 28 Raw Longjaw Mud Snapper", section = 1, goals = {
+					{ t = "collect", item = 6289, itemName = "Raw Longjaw Mud Snapper", count = 28,
+						gather = { skill = "Fishing", skillLine = 356, rank = 75 }, candidates = fishAreas },
+				} },
+				{ title = "Skin 10 Medium Leather", section = 1, goals = {
+					{ t = "collect", item = 2319, itemName = "Medium Leather", count = 10,
+						gather = { skill = "Skinning", skillLine = 393, rank = 75 }, candidates = skinAreas },
+				} },
+			},
+		})
+
+		local bank, inbox = {}, {}
+		local bags = C_Item.GetItemCount
+		C_Item.GetItemCount = function(id, withBank) return bags(id) + (withBank and bank[id] or 0) end
+		function GetInboxNumItems() return #inbox, #inbox end
+		function GetInboxHeaderInfo(i) return nil, nil, "Auction House", "Auction won", 0, 0, 30, #inbox[i] end
+		function GetInboxItem(i, a) local it = inbox[i][a]; if it then return "item", it[1], nil, it[2] end end
+		M.Nearest = function(kind)
+			if kind == "bank" then return { id = 8123, name = "Krinkle Goodsteel", map = 1434, x = 26.51, y = 76.47 } end
+			return { id = 143981, name = "Mailbox", map = 1434, x = 27.10, y = 77.30 }
+		end
+
+		local function snap(step)
+			local v = E.GetStepView(step)
+			local gv = v.goals[1]
+			local wp = E.GetWaypoint()
+			local ch = E.AreaChoices(step, 1)
+			local names = {}
+			for i, e in ipairs(ch and ch.list or {}) do names[i] = e.name end
+			local gm = E.KindModel("get", v, "profession")
+			local w0 = gm and gm.items[1] and gm.items[1].ways[1] or nil
+			return {
+				choices = ch ~= nil and #ch.list or false,
+				names = names,
+				wpLabel = wp and wp.label or false,
+				wpMap = wp and wp.map or false,
+				wpAt = wp and { wp.x, wp.y } or false,
+				wpArea = wp and wp.areaCand ~= nil or false,
+				wpPlace = wp and wp.place or false,
+				text = gv.text,
+				detail = gv.detail or false,
+				npc = gv.npcName or false,
+				farm = gv.farm ~= nil,
+				alts = gv.alternatives ~= nil and gv.alternatives or false,
+				nodes = #E.StepNodeWants(step),
+				roam = E.AreaRoam() ~= nil,
+				getAreas = w0 and w0.areas ~= nil or false,
+				getNpc = w0 and w0.npc or false,
+				getMap = w0 and w0.map or false,
+				getMinutes = w0 and w0.minutes or false,
+			}
+		end
+
+		E.SetGuide("test/fish-bank"); flush()
+
+		-- 1. Not enough in bank (10 of 28): normal fishing areas and "Fish for ... in <area>" caption.
+		bank[6289] = 10
+		stub.fire("BANKFRAME_OPENED"); stub.fire("BANKFRAME_CLOSED"); bank[6289] = nil; flush()
+		r.short = snap(1)
+
+		-- 2. Enough in bank (28 of 28), even while standing inside Lordamere Lake.
+		w.moveTo(1421, 54, 34); w.subzone = "Lordamere Lake"; flush()
+		bank[6289] = 28
+		stub.fire("BANKFRAME_OPENED"); stub.fire("BANKFRAME_CLOSED"); bank[6289] = nil; flush()
+		r.bank = snap(1)
+		r.bankPick = E.PickArea(1, 1, 2)
+		r.bankCycle = E.CycleCandidate(1, 1) or false
+
+		-- 3. Enough in mail (0 in bank, 28 in inbox).
+		stub.fire("BANKFRAME_OPENED"); stub.fire("BANKFRAME_CLOSED")
+		inbox = { { { 6289, 28 } } }; stub.fire("MAIL_INBOX_UPDATE"); flush()
+		r.mail = snap(1)
+
+		-- 4. Mail emptied (0 held anywhere): all 3 fishing areas and "Fish for ..." caption return.
+		inbox = {}; stub.fire("MAIL_INBOX_UPDATE"); flush()
+		r.normalAgain = snap(1)
+
+		-- 5. Skinning area collect: AreaBeasts drops when leather is in the bank, returns when short.
+		E.Goto(2); flush()
+		r.beastsShort = E.AreaBeasts(2, 1) or false
+		bank[2319] = 10
+		stub.fire("BANKFRAME_OPENED"); stub.fire("BANKFRAME_CLOSED"); bank[2319] = nil; flush()
+		r.beastsBank = E.AreaBeasts(2, 1) or false
+		"#,
+	);
+	assert_eq!(out["short"]["choices"], json!(3), "short of bank items: all 3 fishing areas offered: {}", out["short"]);
+	assert!(out["short"]["wpLabel"].as_str().is_some_and(|s| s.starts_with("Fish for Raw Longjaw Mud Snapper in ")), "expected Fish for ... in <area>, got: {}", out["short"]);
+	assert_eq!(out["short"]["wpMap"], json!(1421));
+	assert_eq!(out["short"]["wpArea"], json!(true));
+	assert_eq!(out["short"]["getAreas"], json!(true));
+	assert_eq!(out["short"]["nodes"], json!(1));
+
+	assert_eq!(out["bank"]["choices"], json!(false), "enough in bank: AreaChoices returns nil");
+	assert_eq!(out["bank"]["wpLabel"], "Take Raw Longjaw Mud Snapper", "waypoint caption says to take it, not Fish for ... in <area>");
+	assert_eq!(out["bank"]["wpMap"], json!(1434));
+	assert_eq!(out["bank"]["wpAt"], json!([26.51, 76.47]));
+	assert_eq!(out["bank"]["wpArea"], json!(false));
+	assert_eq!(out["bank"]["wpPlace"], json!(false), "no fishing area place leaked into Travel leg");
+	assert_eq!(out["bank"]["text"], "Take Raw Longjaw Mud Snapper");
+	assert_eq!(out["bank"]["detail"], "from your bank");
+	assert_eq!(out["bank"]["npc"], "Krinkle Goodsteel");
+	assert_eq!(out["bank"]["farm"], json!(false));
+	assert_eq!(out["bank"]["alts"], json!(false));
+	assert_eq!(out["bank"]["nodes"], json!(0));
+	assert_eq!(out["bank"]["roam"], json!(false));
+	assert_eq!(out["bank"]["getAreas"], json!(false));
+	assert_eq!(out["bank"]["getNpc"], "Krinkle Goodsteel");
+	assert_eq!(out["bank"]["getMap"], json!(1434));
+	assert_eq!(out["bank"]["getMinutes"], json!(false));
+	assert_eq!(out["bankPick"], json!(false));
+	assert_eq!(out["bankCycle"], json!(false));
+
+	assert_eq!(out["mail"]["choices"], json!(false), "enough in mail: AreaChoices returns nil");
+	assert_eq!(out["mail"]["wpLabel"], "Take Raw Longjaw Mud Snapper");
+	assert_eq!(out["mail"]["wpMap"], json!(1434));
+	assert_eq!(out["mail"]["wpAt"], json!([27.1, 77.3]));
+	assert_eq!(out["mail"]["wpArea"], json!(false));
+	assert_eq!(out["mail"]["wpPlace"], json!(false));
+	assert_eq!(out["mail"]["text"], "Take Raw Longjaw Mud Snapper");
+	assert_eq!(out["mail"]["detail"], "from your mail");
+	assert_eq!(out["mail"]["npc"], json!(false));
+	assert_eq!(out["mail"]["farm"], json!(false));
+	assert_eq!(out["mail"]["alts"], json!(false));
+	assert_eq!(out["mail"]["nodes"], json!(0));
+	assert_eq!(out["mail"]["getAreas"], json!(false));
+	assert_eq!(out["mail"]["getNpc"], json!(false));
+	assert_eq!(out["mail"]["getMap"], json!(1434));
+
+	assert_eq!(out["normalAgain"]["choices"], json!(3), "once mail is empty, all 3 fishing areas return");
+	assert!(out["normalAgain"]["wpLabel"].as_str().is_some_and(|s| s.starts_with("Fish for Raw Longjaw Mud Snapper in ")), "expected Fish for ... in <area>, got: {}", out["normalAgain"]);
+	assert_eq!(out["normalAgain"]["wpArea"], json!(true));
+	assert_eq!(out["normalAgain"]["getAreas"], json!(true));
+
+	assert_eq!(out["beastsShort"], json!([1765, 1766]));
+	assert_eq!(out["beastsBank"], json!(false), "skinning collect waiting in bank drops AreaBeasts");
 }

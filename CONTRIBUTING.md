@@ -127,6 +127,19 @@ steps keep two of you from fixing the same thing without knowing:
    (README, "Writing a community addon"). A pull request that adds a new
    guide to `guides/` is merged only when the maintainer asked for that guide
    in an issue first. Fixes to existing guides are always welcome here.
+8. **You answer for your pull request,** whoever or whatever wrote it: read
+   every line, understand it, and be ready to explain it. If an AI agent
+   wrote it or helped, tick the box in the pull request template and name
+   the model and tool.
+9. **Say where game facts come from.** A count, coordinate, quest or item id,
+   drop source or level in a guide or data fix needs its source in the pull
+   request (the game's own window, a recording, a data file and line). Guide
+   and route fixes are checked against players' recordings and the
+   maintainers' own data before they merge, so they take longer to review
+   than code or interface fixes.
+10. **Issues labelled `maintainer-data` need data only the maintainers
+    have** (players' recordings, route measurements): leave the fix to us.
+    What you saw in the game is still welcome as a comment.
 
 An issue filed from the Discord #bugs forum tells its reporter in their
 thread when the first pull request for it opens, so link only what you are
@@ -177,8 +190,10 @@ below.
   route: a later route refresh keeps every fix they document (Forge starts
   each route from the guides' own order and keeps their deliberate orders:
   [docs/forge/routes.md](docs/forge/routes.md)).
-- A fix for a player's report gets a case in `tests/guides-reported.test.js`
-  (or `tests/guides-caves.test.js` for a cave mouth) that checks what the
+- A fix for a player's report gets a case in the matching
+  `tests/guides-reported-<area>.test.js` file (alliance/horde 1-30 or 30-60,
+  forever-zones, dungeons, professions-class, misc, or routes; or
+  `tests/guides-caves.test.js` for a cave mouth) that checks what the
   player sees, the goal order or where the arrow leads, not the guide's
   wording, so a refresh that undoes it fails the suite. A quest item that
   vanishes after a while is checked by lint itself (`item ... lasts ...`).
@@ -189,13 +204,15 @@ below.
   the client, CMaNGOS, the Forever TrinityCore DB, QuestieDB or pfQuest;
   `forever-db/README.md` lists the kinds) and a `note` in your own words.
 - **Commit the recompiled guides and their translation files in the same
-  pull request.** CI has no reference data, so it cannot compile guides:
-  a guide change without them leaves `next` stale for every pull request
-  after it. After your last guide edit (and after merging `next` into your
-  branch), run
+  pull request when you have the reference data.** CI checks guide
+  translations (`forge i18n guides check`) but does not compile guides for a
+  pull request, so a guide change merged without compiled packs and synced
+  translations leaves `next` stale for every pull request after it. After
+  your last guide edit (and after merging `next` into your branch), run
 
   ```sh
   forge i18n guides sync    # guides/locales/<locale>/: the texts your change added, changed or removed
+                            # (--only forever/alliance/02-westfall: just the guides you changed)
   forge guide compile       # addon/Polestar_Guides*/ and each language's Texts.lua
   ```
 
@@ -204,13 +221,14 @@ below.
   splice in a hunk from a partial compile: a spliced hunk can still be
   valid Lua while the game never sees the goals it contains. Both need the
   reference data; without it, say so in the pull request and a maintainer
-  pushes the compile to your branch before merging it.
+  pushes the compile to your branch before merging (or runs
+  `node tools/polestar.js regen` after merge).
 - Check your change:
 
   ```sh
   forge guide lint                        # every compile check, writes nothing
   node tools/polestar.js playtest --filter westfall  # play the matching guides to the end for every class
-  node --test tests/guides-reported.test.js          # or tests/guides-caves.test.js for a cave mouth
+  node --test "tests/guides-reported-*.test.js"      # or one matching area file, or tests/guides-caves.test.js for a cave mouth
   ```
 
   `--filter` plays only the guides whose file or id contains its text;
@@ -234,6 +252,9 @@ checks, and they are run before it is merged.
 
 ## Setup
 
+- Clone with submodules so `addon/Polestar_Arcade` is present for tests:
+  `git clone --recurse-submodules https://github.com/fitzforge/polestar.git`
+  (in an existing clone, run `git submodule update --init`).
 - `forge`, Polestar's Rust tool (`cargo build --release -p forge` in
   `rust/`, or a prebuilt one from the Releases page): compiling and linting
   guides (`forge guide compile|lint|check`), the data (`forge data ...`), the
@@ -270,6 +291,27 @@ own build of the same commit without your change. The maintainers rebuild the
 shipped guides with his maps after merging
 ([docs/FORGE.md](docs/FORGE.md#building-as-a-contributor)).
 
+## Data you won't have
+
+A few inputs stay with the maintainers. Tests that need one skip when it is
+missing (the message says "maintainer-only input, skipped"), and a skip is not
+a failure:
+
+- **Players' recordings.** They hold players' play sessions, so they stay
+  private; guides and data are checked against them by the maintainers.
+- **Leffe's navigation maps.** They are his, shared with us privately. The
+  data pack carries the walks they answered, so your builds still get those
+  walks.
+- **Cached web pages and the private corrections overlay.** Facts we may use
+  but not republish.
+
+Never recreate these, and never add data from other addons or scraped sites to
+get a skipped test running: a change that rests on data like that is not
+accepted. What you can run is the public data: `forge data fetch` downloads the
+public pack and `forge data build` builds the reference data from it; `forge
+doctor` says what it finds and what is missing. Everything that does not need
+a maintainer-only input runs from there.
+
 ## Checks
 
 Run only the checks for what you changed. CI runs the full suite on every
@@ -278,7 +320,7 @@ else broke ([docs/CI.md](docs/CI.md#lanes), "Lanes").
 
 | What you changed | What you run |
 |---|---|
-| A guide step (`.guide` file, existing guide) | `forge guide lint` and `playtest --filter <guide>` (need reference data; say so in the PR if unavailable); for a fix to a reported bug, also `node --test tests/guides-reported.test.js` (or `tests/guides-caves.test.js` for a cave mouth); then `forge i18n guides sync` and `forge guide compile`, committed with the change ([Fixing a guide](#fixing-a-guide)) |
+| A guide step (`.guide` file, existing guide) | `forge guide lint` and `playtest --filter <guide>` (need reference data; say so in the PR if unavailable); for a fix to a reported bug, also `node --test "tests/guides-reported-*.test.js"` (or the matching area file, or `tests/guides-caves.test.js` for a cave mouth); then `forge i18n guides sync` and `forge guide compile`, committed with the change when you have reference data ([Fixing a guide](#fixing-a-guide)) |
 | A new or renamed guide file | The same lint, playtest, sync and compile, committed with the change |
 | The addon's Lua (`addon/Polestar/`) | The test file(s) for the area you changed: `node --test tests/<area>.test.js`. Find it with `grep -rl <module-name> tests/*.test.js`; for example, a change to `Theme/` → `node --test tests/theme.test.js`. For a UI change, optionally run `node tools/polestar.js preview` to review the renders |
 | A tool or its library (`tools/`) | That tool's tests: `node --test "tests/<tool>*.test.js"` (e.g. `node --test tests/compile.test.js`) |
@@ -292,15 +334,19 @@ A few tests skip automatically when the reference data (`data/forever`) or
 Lua 5.1 is missing. [tests/README.md](tests/README.md) describes the suite;
 [docs/SUITE.md](docs/SUITE.md) what is in and out of scope.
 
-**A guide change commits its compiled guides and translation files**
-(`addon/Polestar_Guides*/`, `addon/Polestar/Experimental/`, the languages'
-`Texts.lua`, `guides/locales/`; see [Fixing a guide](#fixing-a-guide)).
-**You do not commit** `docs/preview/*.svg`, the interface translation files
-(`Interface.lua` in `addon/Polestar_<locale>/`) or
-`addon/Polestar/Media/*.tga` unless your change is to the generator itself
-(a texture generator in `tools/media/`, the preview renderer in
+**A guide change commits its compiled guides and guide translation files when
+you have reference data** (`addon/Polestar_Guides*/`,
+`addon/Polestar/Experimental/`, the languages' `Texts.lua`,
+`guides/locales/`; without reference data, say so in the PR and a maintainer
+runs the compile for you — see [Fixing a guide](#fixing-a-guide)).
+**You do not commit** the interface translation files
+(`Interface.lua` in `addon/Polestar_<locale>/`),
+`addon/Polestar/Media/*.tga`, or the two doc-embedded preview SVGs
+(`docs/preview/picker-packs.svg`, `docs/preview/options-packs.svg`; the other
+`docs/preview/*.svg` renders are gitignored) unless your change is to the
+generator itself (a texture generator in `tools/media/`, the preview renderer in
 `tools/preview/`, or the English string set). The maintainer regenerates
-those after merging your PR.
+those after merging your PR (`node tools/polestar.js regen`).
 
 ## Code changes
 
@@ -448,7 +494,11 @@ your request matches it; to be sure, name it: "use polestar-triage on #123".
   every commit a push would publish that isn't on `origin` yet (commits a
   rebase or merge brings in from `origin` are public already and aren't
   checked again). `node tools/public-text.js <file>` checks any text the same
-  way.
+  way. The maintainers post on issues and pull requests through
+  `node tools/issue-comment.js <N> <comment.md> --seen <time>`: it holds the
+  comment to the comment rules as well (no local paths, private sources or
+  anything personal), stops when someone commented after the newest comment
+  read, and applies labels, milestone and close in the same run.
 - Behaviour changes come with tests that show the behaviour.
 - Each change brings its changelog entry as a file of its own in
   `changes/` (a fragment), not an edit to CHANGELOG.md: with many pull

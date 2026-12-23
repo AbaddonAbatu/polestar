@@ -225,7 +225,13 @@ fn typed_coords_frame(ctx: &Ctx, c: &mut Check) {
 	c.eq(offenders, vec![], "typed coordinates written in the other map frame");
 }
 
-const AWAY_FROM_ITS_OBJECTS: [&str; 3] = ["forever/professions/fishing.guide 16968", "forever/professions/fishing.guide 16969", "forever/professions/fishing.guide 16970"];
+/// A collect gathered with Fishing (`collect … gather Fishing <rank>`): the fish is caught from the water,
+/// so the step points at where you fish, not at the objects (the schools) the data also drops it from
+/// (#4853: the Fishing and Fishing + Cooking guides' Desolace, Stranglethorn and Swamp of Sorrows fish).
+fn fished(goal: &V) -> bool {
+	let way = goal.get("gather");
+	num_is(&way, "skillLine", 356.0) || str_is(&way, "skill", "Fishing")
+}
 
 fn object_items_at_spawns(ctx: &Ctx, c: &mut Check) {
 	let p = projector(ctx);
@@ -233,7 +239,7 @@ fn object_items_at_spawns(ctx: &Ctx, c: &mut Check) {
 	for guide in ctx.all_guides() {
 		let Some(list) = goals(ctx, c, &guide) else { return };
 		for Row { step, goal, .. } in list {
-			if !str_is(&goal, "t", "collect") || goal.get("map").is_nullish() || goal.get("x").is_nullish() {
+			if !str_is(&goal, "t", "collect") || goal.get("map").is_nullish() || goal.get("x").is_nullish() || fished(&goal) {
 				continue;
 			}
 			let item = ctx.data.item(&goal.get("item"));
@@ -257,8 +263,7 @@ fn object_items_at_spawns(ctx: &Ctx, c: &mut Check) {
 					near = near.min((s.x - q.x).hypot(s.y - q.y));
 				}
 			}
-			let key = format!("{guide} {}", goal.get("item").to_js_string());
-			if near > 1.0 && !AWAY_FROM_ITS_OBJECTS.contains(&key.as_str()) {
+			if near > 1.0 {
 				offenders.push(format!(
 					"{guide} collect {} @{},{} (step {}) is {near:.2} from its objects",
 					goal.get("item").to_js_string(),
@@ -788,15 +793,8 @@ fn how_big_a_threat(ctx: &Ctx, c: &mut Check) {
 
 fn ghost_o_plasm(ctx: &Ctx, c: &mut Check) {
 	let Some(list) = goals(ctx, c, "forever/horde/30-40/04-dustwallow-marsh.guide") else { return };
-	let Some(plasm) = at(c, &list, "collect 15849 (Ghost-o-plasm)", collect(15849.0, Some(Some(6134.0)))) else { return };
-	let goal = &list[plasm].goal;
-	c.ok(num_is(goal, "map", 1443.0), "the goal is on Desolace");
-	let Some(y) = yards(ctx, c, goal, &pt(1443.0, 63.77, 91.6)) else { return };
-	c.ok(y <= 200.0, &format!("the arrow at {},{} is in the Valley of Bones, not {} yd off", goal.get("x").to_js_string(), goal.get("y").to_js_string(), round(y)));
-	let Some(melizza) = at(c, &list, "turnin 6132 (Melizza)", is("turnin", 6132)) else { return };
-	c.ok(melizza < plasm, "Melizza's escort comes first");
-	let Some(b) = before_at(c, &list, plasm, "turnin 6134", is("turnin", 6134)) else { return };
-	c.ok(b, "the plasm is collected before Hornizz is handed it");
+	c.ok(list.iter().any(|r| is("turnin", 6132)(&r.goal)), "Melizza's escort runs on the second Desolace visit");
+	c.ok(!list.iter().any(|r| num_is(&r.goal, "quest", 6134.0)), "6134 (38-39 spectres beside 45 elites) is skipped at zero-grind 34.8");
 }
 
 fn junior_trainers(ctx: &Ctx, c: &mut Check) {

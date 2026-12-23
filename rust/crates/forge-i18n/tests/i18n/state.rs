@@ -1,5 +1,5 @@
 //! A locale's state (stale keys, broken formats, a key set twice, a file Lua cannot load) and the
-//! shipped interface files (tests/i18n.test.js).
+//! shipped interface files.
 
 use crate::{mini_addon, polestar, root, shipped, write};
 use forge_guide::i18n_files::update_locale_text;
@@ -86,6 +86,16 @@ fn polestar_keys_include_the_tetris_windows_display_text() {
 fn polestar_keys_include_the_finished_quest_planner() {
 	let keys = extract_keys(root(), &polestar()).unwrap();
 	assert!(keys.get("Refining the travel order. Travel times are estimates.").is_some_and(|uses| uses.iter().any(|u| u.file == "Handins.lua")));
+}
+
+// #4347: the skins' layouts show Polestar's texts through Core.tr (Atlas' training card, its off-guide row), so
+// those are keys of Polestar's locale files too.
+#[test]
+fn polestar_keys_include_the_texts_the_skins_layouts_show_through_core_tr_4347() {
+	let keys = extract_keys(root(), &polestar()).unwrap();
+	for key in ["Training due", "New spells at your class trainer"] {
+		assert!(keys.get(key).is_some_and(|uses| uses.iter().any(|u| u.file == "Layouts/Atlas/Atlas.lua")), "Atlas locale key {key:?}");
+	}
 }
 
 #[test]

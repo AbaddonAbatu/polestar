@@ -11,7 +11,7 @@ pub const FILES: [&str; 7] = ["quests", "npcs", "objects", "items", "zones", "ma
 pub const OPTIONAL: [&str; 7] = ["professions", "factions", "trainers", "races", "travel", "spawnz", "moves"];
 
 /// Classic skill lines (game facts), so `skill <Profession> <N>` resolves without professions.json.
-pub const BUILTIN_PROFESSIONS: [(u32, &str); 13] = [
+pub const BUILTIN_PROFESSIONS: [(u32, &str); 14] = [
 	(171, "Alchemy"),
 	(164, "Blacksmithing"),
 	(333, "Enchanting"),
@@ -25,6 +25,7 @@ pub const BUILTIN_PROFESSIONS: [(u32, &str); 13] = [
 	(356, "Fishing"),
 	(129, "First Aid"),
 	(762, "Riding"),
+	(633, "Lockpicking"),
 ];
 
 fn builtin(i: usize) -> V {
@@ -177,7 +178,7 @@ impl Data {
 			recorded: V::Null,
 			escorts: V::Null,
 			spot_voters: crate::recorded::SPOT_VOTERS,
-			mechanics: V::Null,
+			mechanics: t("mechanics").get("quests"),
 			moves,
 			instances: if raw.instances.is_nullish() { V::Null } else { raw.instances },
 			areas: if raw.areas.is_nullish() { V::Null } else { raw.areas },
@@ -588,6 +589,25 @@ pub fn load_data(dir: &std::path::Path) -> Result<Data, String> {
 	};
 	if let Some(doc) = read(beside.join("goal-heights.json"))? {
 		data.goal_heights = doc.get("points");
+	}
+	// Release data can predate an optional flag. Only fill it in for the
+	// same line and target (events have no id), as in tools/lib/dsl/data.js.
+	if let Some(doc) = read(beside.parent().unwrap_or(beside).join("forever-db/corrections/quests.json"))? {
+		for (id, entry) in doc.entries() {
+			for (i, fix) in entry.get("set").get("objectives").items().iter().enumerate() {
+				if !matches!(fix.get("optional"), V::Bool(true)) {
+					continue;
+				}
+				let line = data.quests.get(&id).get("objectives").at(i);
+				if line.get("optional").is_undef()
+					&& line.get("type").strict_eq(&fix.get("type"))
+					&& line.get("id").strict_eq(&fix.get("id"))
+					&& (!line.get("id").is_nullish() || line.get("text").strict_eq(&fix.get("text")))
+				{
+					line.set("optional", true);
+				}
+			}
+		}
 	}
 	if let Some(doc) = read(beside.join("recorded").join("quests.json"))? {
 		data.recorded = doc;

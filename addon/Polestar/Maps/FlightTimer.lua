@@ -1,7 +1,8 @@
 -- Flight timer: while on a taxi, the destination and the time left.
 --
 -- Picking a destination (TakeTaxiNode, hooked, never replaced) remembers the
--- route; boarding starts the clock. The duration is this character's own
+-- route; boarding starts the clock (a Druid's Nighthaven flight, picked from
+-- the flight master's gossip, is known by where it boards). The duration is this character's own
 -- recording of that exact from -> to flight when there is one
 -- (CharState().flightTimes, learned on every landing at the destination),
 -- otherwise an estimate from the travel data: the shortest chain of known
@@ -23,12 +24,16 @@ local serverTime = ns.Compat.Now
 local L = ns.L
 
 local type, pairs, ipairs, floor, lower = type, pairs, ipairs, math.floor, string.lower
-local sqrt = math.sqrt
+local abs, sqrt = math.abs, math.sqrt
 
 local TICK = 0.2
 local BOARD_WINDOW = 10   -- seconds from picking a node to being on the taxi
 local LAND_RADIUS = 300   -- yards: landed at the destination, so the time is learnable
 local MIN_FLIGHT, MAX_FLIGHT = 5, 3600
+local MIN_SCALE_BASE = 20 -- minimum base estimate (s) before a flight updates this character's speed scale
+local MIN_FLIGHT_SCALE = 0.25
+local SCALE_NORMAL = 0.94 -- ratios above this count as standard gryphon speed (1.0)
+local SCALE_SHIFT = 0.06  -- scale change that invalidates learned times recorded at the old speed
 
 ---------------------------------------------------------------------------
 -- Travel data lookups
@@ -74,19 +79,31 @@ local function nodeName(id, fallback)
 	return node.short or node.name
 end
 
+-- This character's flight-duration multiplier (<= 1; 1 = standard gryphon speed),
+-- learned from flights that finish noticeably faster than standard speed
+-- (Forever's Frequent Flier legacy talent, #5386).
+function Maps.FlightScale()
+	local s = ns.CharState and ns.CharState().flightScale
+	return type(s) == "number" and s >= MIN_FLIGHT_SCALE and s < 1 and s or 1
+end
+
+local function rawEstimate(from, to, faction, known)
+	local N = ns.Nav
+	if not (N and from ~= to and N.GetTaxiNode(from) and N.GetTaxiNode(to)) then return nil end
+	return N.travel.FlightTimes(from, faction or 0, known, to)[to]
+end
+
 -- Estimated seconds for one flight leg of `yards`.
 function Maps.LegSeconds(yards)
-	return ns.Nav.travel.FlightLegSeconds(yards)
+	return ns.Nav.travel.FlightLegSeconds(yards) * Maps.FlightScale()
 end
 
 -- Seconds by air from node `from` to node `to`, Dijkstra over the flight legs
 -- through nodes this faction may use and, when known nodes are recorded, only
 -- through known ones (the client routes over discovered nodes). nil: no route.
 function Maps.EstimateFlight(from, to, faction, known)
-	local N = ns.Nav
-	if not (N and from ~= to and N.GetTaxiNode(from) and N.GetTaxiNode(to)) then return nil end
-	local seconds = N.travel.FlightTimes(from, faction or 0, known, to)[to]
-	return seconds and floor(seconds + 0.5) or nil
+	local seconds = rawEstimate(from, to, faction, known)
+	return seconds and floor(seconds * Maps.FlightScale() + 0.5) or nil
 end
 
 -- Learned durations are keyed by node IDs when both are known, else by names.
@@ -115,7 +132,24 @@ end
 function Maps.LearnFlight(from, to, fromName, toName, seconds)
 	local key = Maps.FlightKey(from, to, fromName, toName)
 	if not key or type(seconds) ~= "number" or seconds < MIN_FLIGHT or seconds > MAX_FLIGHT then return false end
-	Maps.CharTable("flightTimes")[key] = floor(seconds + 0.5)
+	local times = Maps.CharTable("flightTimes")
+	local base = from and to and rawEstimate(from, to, Maps.Faction(), knownNodes())
+	if base and base >= MIN_SCALE_BASE then
+		local ratio = seconds / base
+		if ratio >= MIN_FLIGHT_SCALE then
+			local prev = Maps.FlightScale()
+			local nextScale = ratio <= SCALE_NORMAL and ratio or 1
+			if abs(nextScale - prev) > SCALE_SHIFT then
+				-- Flight speed changed (Frequent Flier learned, ranked up, or reset):
+				-- drop stale durations recorded at the old speed (#5386).
+				for k in pairs(times) do times[k] = nil end
+				ns.CharState().flightScale = nextScale < 1 and nextScale or nil
+			elseif nextScale < 1 and prev < 1 then
+				ns.CharState().flightScale = (prev + nextScale) * 0.5
+			end
+		end
+	end
+	times[key] = floor(seconds + 0.5)
 	return true
 end
 
@@ -155,7 +189,7 @@ end
 local function render()
 	if not frame then return end
 	local TR = trackers()
-	if not (flight and ns.Get("maps.flightTimer")) then
+	if not (flight and not (ns.LiteMode and ns.LiteMode()) and ns.Get("maps.flightTimer")) then
 		frame:Hide()
 		return
 	end
@@ -216,6 +250,32 @@ local function nearDestination()
 	return sqrt(dx * dx + dy * dy) <= LAND_RADIUS
 end
 
+-- A class's own flight master (Nighthaven's Silva Fil'naveth and Bunthen
+-- Plainswind: Druids) flies from its gossip, with no flight map and no
+-- TakeTaxiNode (#4757, #4727). Boarding with no destination picked, beside
+-- such a node of this character's class and side that has one flight out:
+-- that flight. nil otherwise.
+local CLASS_NODE_RADIUS = 60
+local function classFlight()
+	local d, C = travel(), ns.Compat
+	if not (d and d.flights and C and C.GetPlayerWorldPosition and C.GetPlayerInfo) then return nil end
+	local c, wx, wy = C.GetPlayerWorldPosition()
+	local info = C.GetPlayerInfo()
+	if not (c and info and info.class) then return nil end
+	local faction = Maps.Faction()
+	for _, node in ipairs(d.taxi) do
+		if node.class == info.class and node.c == c and Maps.Allowed(node.faction, faction) then
+			local dx, dy = wx - node.wx, wy - node.wy
+			local legs = d.flights[node.id]
+			if dx * dx + dy * dy <= CLASS_NODE_RADIUS * CLASS_NODE_RADIUS and legs and #legs == 2 then
+				local to = legs[1]
+				return { from = node.id, fromName = nodeName(node.id), to = to, toName = nodeName(to) }
+			end
+		end
+	end
+	return nil
+end
+
 local function land()
 	local elapsed = GetTime() - flight.start
 	if nearDestination() then
@@ -232,7 +292,7 @@ local function tick()
 	if flight then
 		if airborne then render() else land() end
 	elseif airborne then
-		begin(pending or { toName = nil })
+		begin(pending or classFlight() or { toName = nil })
 		pending = nil
 		render()
 	elseif pending and GetTime() - pending.at > BOARD_WINDOW then
@@ -336,7 +396,7 @@ ns.RegisterEvent("TAXIMAP_OPENED", function()
 end)
 
 local function onTake(slot)
-	if not ns.Get("maps.flightTimer") then return end
+	if (ns.LiteMode and ns.LiteMode()) or not ns.Get("maps.flightTimer") then return end
 	local dest = slots[slot]
 	if not dest then
 		local id, name = Client.TaxiSlot(slot)
@@ -350,7 +410,7 @@ local function onTake(slot)
 	wake()
 end
 
-if TakeTaxiNode and hooksecurefunc then hooksecurefunc("TakeTaxiNode", onTake) end
+if TakeTaxiNode and hooksecurefunc then hooksecurefunc("TakeTaxiNode", ns.Hook("hook TakeTaxiNode FlightTimer", onTake)) end
 
 local function check()
 	if onTaxi() or flight or pending then wake() end

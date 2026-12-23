@@ -425,6 +425,152 @@ fn a_full_publish_without_the_cmangos_loot_fails() {
 	let _ = std::fs::remove_dir_all(&base);
 }
 
+fn public_fixture(o: &mut publish::Options) -> PathBuf {
+	let public = o.root.join("public");
+	std::fs::create_dir_all(&public).unwrap();
+	for e in std::fs::read_dir(fixture()).unwrap().flatten() {
+		std::fs::copy(e.path(), public.join(e.file_name())).unwrap();
+	}
+	o.public_data = Some(public.clone());
+	public
+}
+
+#[test]
+fn publish_checks_enchants_against_the_same_items_client_name() {
+	let cases = [
+		(9753, "Nomad Buckler of the Elder", "Nomad Buckler"),
+		(9756, "Nomad Trousers of the Whale", "Nomad Trousers"),
+		(9757, "Nomad Tunic of Intellect", "Nomad Tunic"),
+		(11979, "Peridot Circle of Regeneration", "Peridot Circle"),
+		(12952, "Gyth's Skull of Shadow Resistance", "Gyth's Skull"),
+		(285282, "Jagged Knives of Strength", "Jagged Knives"),
+		(285283, "Serrated Axes of the Bandit", "Serrated Axes"),
+		(285284, "Balanced Knives of Power", "Balanced Knives"),
+		(954, "Scroll of Strength", "Scroll of Strength"),
+		(7054, "Robe of Power", "Robe of Power"),
+		(19147, "Ring of Spell Power", "Ring of Spell Power"),
+	];
+	let (base, out, side) = publish_opts("item-names", "", |o| {
+		o.kb = o.root.join("no-kb");
+		let public = public_fixture(o);
+		let file = public.join("items.json");
+		let mut items: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+		let mut hot = String::from("RecordID,Status,PushID,ID,Display_lang\n");
+		for (id, name, expected) in cases {
+			items[id.to_string()] = serde_json::json!({"id":id, "name":name, "source":["questie-forever"]});
+			if id != 7054 {
+				hot.push_str(&format!("{id},1,2,{id},{expected}\n"));
+			}
+		}
+		let dir = o.sources.join("hotfix/1.60.1.70532");
+		std::fs::create_dir_all(&dir).unwrap();
+		std::fs::write(dir.join("ItemSparse.csv"), hot).unwrap();
+		std::fs::write(file, items.to_string()).unwrap();
+	});
+	let items = rows(&out, "item");
+	let db = rusqlite::Connection::open(&side).unwrap();
+	for (id, name, expected) in cases {
+		assert_eq!(items.iter().find(|r| r["id"] == id).unwrap()["name"], expected, "{id}");
+		if name != expected {
+			let sources: String = db.query_row("select sources from prov where tbl='item' and key=? and field='name'", [id.to_string()], |r| r.get(0)).unwrap();
+			assert_eq!(sources, "questie,client");
+		}
+	}
+	let (find, _) = check::check(&out, &check::CheckOptions { provenance: Some(side), evidence: None, corrections: None }).unwrap();
+	assert!(find.is_empty(), "{find:#?}");
+	let _ = std::fs::remove_dir_all(base);
+}
+
+#[test]
+fn publish_applies_backed_drops_and_spawns_in_both_modes() {
+	for kb in [true, false] {
+		let (base, out, side) = publish_opts(
+			&format!("drop-spawn-{kb}"),
+			"
+			insert into npcs(id,name) values (9516,'Lord Banehollow'), (255851,'Mature Paletusk');
+			insert into facts values ('npc',9516,'name','Lord Banehollow','questie','high',1,1),
+				('npc',255851,'name','Mature Paletusk','questie','high',1,1);
+			insert into items(id,name) values (769,'Chunk of Boar Meat');
+			insert into drops values (769,'npc',10,99);
+			insert into spawns values ('npc',9516,1429,'e',30,30);",
+			|o| {
+				if !kb {
+					o.kb = o.root.join("no-kb");
+				}
+				let private = o.root.join("data/local");
+				std::fs::create_dir_all(&private).unwrap();
+				std::fs::write(
+					private.join("corrections-private.json"),
+					r#"{
+					"items":{"769":{"addDrops":{"npc":[10]},"source":{"kind":"recording","ref":"loot"}}},
+					"npcs":{"9516":{"set":{"spawns":{}},"source":{"kind":"recording","ref":"check"}}}
+				}"#,
+				)
+				.unwrap();
+				let public = public_fixture(o);
+				let extend = |name: &str, extra: Value| {
+					let path = public.join(format!("{name}.json"));
+					let mut data: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+					data.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+					std::fs::write(path, data.to_string()).unwrap();
+				};
+				extend("items", serde_json::json!({"769":{"id":769,"name":"Chunk of Boar Meat","questItem":true,"source":["pfquest"]}}));
+				extend(
+					"npcs",
+					serde_json::json!({
+						"9516":{"id":9516,"name":"Lord Banehollow","source":["questie-forever"],"spawns":{"1429":{"pts":[[50,50]]}}},
+						"255851":{"id":255851,"name":"Mature Paletusk","source":["questie-forever"]}
+					}),
+				);
+				extend("map-frames", serde_json::json!({"forever":{"1448":{"c":1,"left":1641.667,"right":-4108.333,"top":7133.333,"bottom":3300}}}));
+				o.corrections = o.root.join("corrections.json");
+				std::fs::write(
+					&o.corrections,
+					r##"{
+				"items":{"769":{"addDrops":{"npc":[255851]},"source":[{"kind":"recording","ref":"loot"},{"kind":"in-game-check","ref":"#6241"}],"note":"Mature Paletusk drops the meat."}},
+				"npcs":{"9516":{"set":{"spawns":{"1448":{"f":"e","pts":[[35.93,44.42]]}}},"source":{"kind":"in-game-check","ref":"#7011"},"note":"Keep the Felwood point."}}
+			}"##,
+				)
+				.unwrap();
+			},
+		);
+		let drops: Vec<_> = rows(&out, "item_source").into_iter().filter(|r| r["item"] == 769).collect();
+		let spawns: Vec<_> = rows(&out, "spawn").into_iter().filter(|r| r["id"] == 9516).collect();
+		assert_eq!(drops, [serde_json::json!({"item":769,"kind":"npc","id":255851})], "kb={kb}, spawns={spawns:?}");
+		assert_eq!(spawns, [serde_json::json!({"kind":"npc","id":9516,"map":1,"n":1,"x":5430.5,"y":-424.5})]);
+		let db = rusqlite::Connection::open(&side).unwrap();
+		for (key, field) in [("769:npc:255851", "_row"), ("npc:9516:1:1", "_row"), ("npc:9516:1:1", "x"), ("npc:9516:1:1", "y")] {
+			let sources: String = db.query_row("select sources from prov where key=? and field=?", [key, field], |r| r.get(0)).unwrap();
+			assert_eq!(sources, "correction,recorder");
+		}
+		let (find, _) = check::check(&out, &check::CheckOptions { provenance: Some(side), evidence: None, corrections: None }).unwrap();
+		assert!(find.is_empty(), "{find:#?}");
+		let _ = std::fs::remove_dir_all(base);
+	}
+}
+
+#[test]
+fn public_drop_and_spawn_corrections_need_independent_support() {
+	for (kind, backed) in [("web", false), ("recording", true)] {
+		let (base, out, side) = publish_opts(&format!("drop-spawn-{kind}"), "", |o| {
+			let source = serde_json::json!({"kind":kind,"ref":"check"});
+			let fixes = serde_json::json!({
+				"items":{"20":{"addDrops":{"npc":[10]},"source":source,"note":"The source is already listed."}},
+				"npcs":{"10":{"set":{"spawns":{}},"source":source,"note":"Remove all points."}}
+			});
+			o.corrections = o.root.join("corrections.json");
+			std::fs::write(&o.corrections, fixes.to_string()).unwrap();
+		});
+		assert_eq!(rows(&out, "spawn").len(), if backed { 0 } else { 2 }, "an explicit empty set also clears the fallback");
+		assert_eq!(rows(&out, "item_source"), [serde_json::json!({"chance":25.5,"id":10,"item":20,"kind":"npc"})]);
+		let db = rusqlite::Connection::open(side).unwrap();
+		let sources = |field: &str| -> String { db.query_row("select sources from prov where tbl='item_source' and key='20:npc:10' and field=?", [field], |r| r.get(0)).unwrap() };
+		assert_eq!(sources("_row"), if backed { "pfquest,correction,recorder" } else { "pfquest" });
+		assert_eq!(sources("chance"), "pfquest");
+		let _ = std::fs::remove_dir_all(base);
+	}
+}
+
 #[test]
 fn publish_takes_public_corrections_and_never_the_private_overlay() {
 	// The KB labels both `correction`; its correction_origin tells them apart (#2585). A public
@@ -453,6 +599,47 @@ fn publish_takes_public_corrections_and_never_the_private_overlay() {
 	assert_eq!(s, "correction,recorder");
 	let (find, _) = check::check(&out, &check::CheckOptions { provenance: Some(side.clone()), evidence: None, corrections: None }).unwrap();
 	assert!(find.is_empty(), "{find:#?}");
+	let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn a_corrected_reputation_reward_replaces_the_sniffed_one() {
+	// The sniffed TDB row says 250 reputation for quests 2 and 5; players' recorded hand-ins of quest 2
+	// showed 100, and a public correction says so. Quest 2 publishes the correction's 100 (KB mode, where
+	// the other corrections come from the KB); quest 5, uncorrected, keeps the TDB's 250. A correction
+	// whose sources name no independent check changes nothing.
+	let (base, out, _) = publish_opts("rep-fix", "", |o| {
+		let base = o.out.parent().unwrap().to_path_buf();
+		let tdb = base.join("world.sqlite");
+		rusqlite::Connection::open(&tdb)
+			.unwrap()
+			.execute_batch(
+				"create table quest_template(ID integer, VerifiedBuild integer, RewardFactionID1 integer, RewardFactionOverride1 integer);
+				create table quest_template_addon(ID integer, SpecialFlags integer, PrevQuestID integer, BreadcrumbForQuestId integer);
+				create table quest_classic_money(ID integer, RewardMoney integer);
+				create table disables(entry integer, sourceType integer);
+				create table creature_template(entry integer, faction integer, Classification integer, VerifiedBuild integer);
+				create table gameobject_template(entry integer, name text, type integer, VerifiedBuild integer);
+				insert into quest_template values (2, 70888, 909, 25000), (5, 70888, 909, 25000), (1, 70888, 909, 25000);",
+			)
+			.unwrap();
+		o.tdb = Some(tdb);
+		let corrections = base.join("corrections.json");
+		std::fs::write(
+			&corrections,
+			r#"{ "quests": {
+				"2": { "set": { "rewards": { "items": [], "choices": [], "money": null, "rep": [{ "faction": 909, "count": 100 }] } },
+					"source": { "kind": "recording", "ref": "hand-ins" }, "note": "Recorded hand-ins give 100." },
+				"1": { "set": { "rewards": { "items": [], "choices": [], "money": null, "rep": [{ "faction": 909, "count": 100 }] } },
+					"source": { "kind": "web", "ref": "a web page" }, "note": "No independent check." } } }"#,
+		)
+		.unwrap();
+		o.corrections = corrections;
+	});
+	let rep = |q: i64| -> Vec<i64> { rows(&out, "quest_reward").iter().filter(|r| r["quest"] == q && r["kind"] == "rep" && r["id"] == 909).map(|r| r["count"].as_i64().unwrap()).collect() };
+	assert_eq!(rep(2), [100], "the corrected row wins over the sniffed 250");
+	assert_eq!(rep(5), [250], "an uncorrected quest keeps the sniffed row");
+	assert_eq!(rep(1), [250], "a correction without an independent check changes nothing");
 	let _ = std::fs::remove_dir_all(&base);
 }
 
@@ -522,17 +709,12 @@ fn build_only_publish_leaves_out_a_restriction_no_source_states() {
 	let (base, out, side) = publish_opts("build-only-restrictions", "", |o| {
 		let base = o.out.parent().unwrap().to_path_buf();
 		o.kb = base.join("no-kb.sqlite");
-		let public = base.join("public");
-		std::fs::create_dir_all(&public).unwrap();
-		for e in std::fs::read_dir(fixture()).unwrap().flatten() {
-			std::fs::copy(e.path(), public.join(e.file_name())).unwrap();
-		}
+		let public = public_fixture(o);
 		let qp = public.join("quests.json");
 		let mut q: Value = serde_json::from_str(&std::fs::read_to_string(&qp).unwrap()).unwrap();
 		q["99"] = serde_json::json!({ "id": 99, "title": "Errand", "level": 38, "minLevel": 36, "races": null, "classes": null,
 			"start": { "npc": [], "object": [], "item": [] }, "end": { "npc": [], "object": [] }, "pre": [], "objectives": [], "source": ["polestar-correction"] });
 		std::fs::write(&qp, serde_json::to_string(&q).unwrap()).unwrap();
-		o.public_data = Some(public);
 		let corrections = base.join("corrections.json");
 		std::fs::write(
 			&corrections,

@@ -23,13 +23,27 @@ local function register(spec)
 end
 
 -- Integrations > Flight arcade (Maps/Arcade.lua): the game the flight card offers, there while a game is
--- (Polestar_Arcade ships them; the standalone Freedoom Arcade addon takes its place when installed).
+-- (Polestar_Arcade ships them; the standalone Freedoom Arcade addon takes its place when installed). With the
+-- game's gamepad interface on it shows too, with only the games that play there (Tetris), so a search for
+-- "arcade" finds it; a saved Freedoom Arcade or Sky Jewels stays saved and shows as the Tetris the flight offers.
+local ARCADE = {
+	{ value = "freedoom", label = L["Freedoom Arcade"] }, { value = "skyjewels", label = L["Sky Jewels"] }, { value = "tetris", label = L["Tetris"] },
+}
 if ns.Arcade then
 	register({ page = L["Integrations"], section = L["Flight arcade"], controls = {
 		{ kind = "dropdown", key = "arcade.game", label = L["Game on flights"],
-			help = L["On a flight with a minute or more to go, Polestar offers a game to play while you wait: Freedoom Arcade by petllama (three levels of Freedoom, or the whole game when the Freedoom Arcade addon is installed), Sky Jewels by RikyZ90, a match-three game, or Tetris by beemerwt. The card under the flight timer plays the one you pick. 10 seconds before you land, the game is saved, paused and closed. /polestar arcade, /polestar jewels and /polestar tetris open them any time."],
-			search = "doom, freedoom, arcade, game, flight, taxi, petllama, sky jewels, match three, jewels, rikyz90, tetris, blocks, beemerwt",
-			choices = { { value = "freedoom", label = L["Freedoom Arcade"] }, { value = "skyjewels", label = L["Sky Jewels"] }, { value = "tetris", label = L["Tetris"] }, { value = "none", label = L["None: don't offer a game"] } },
+			help = L["On a flight with a minute or more to go, Polestar offers a game to play while you wait: Freedoom Arcade by petllama (three levels of Freedoom, or the whole game when the Freedoom Arcade addon is installed), Sky Jewels by RikyZ90, a match-three game, or Tetris by beemerwt. The card under the flight timer plays the one you pick. 10 seconds before you land, the game is saved, paused and closed. /polestar arcade, /polestar jewels and /polestar tetris open them any time. With the game's gamepad interface on, only Tetris is offered, because it plays with the gamepad: Freedoom Arcade and Sky Jewels need the keyboard and mouse. There, slash commands are off: open Tetris from the guide window's menu or the Run a command box."],
+			search = "doom, freedoom, arcade, game, flight, taxi, petllama, sky jewels, match three, jewels, rikyz90, tetris, blocks, beemerwt, gamepad, controller, steam deck",
+			-- A control reads back what it wrote, except with the gamepad interface, where a saved game that can't be played shows as the one offered.
+			get = function() return ns.GamepadUI() and ns.Arcade.Shown() or ns.Get("arcade.game") end,
+			choices = function()
+				local out = {}
+				for _, g in ipairs(ARCADE) do
+					if not ns.GamepadUI() or ns.Arcade.Available(g.value) then out[#out + 1] = g end
+				end
+				out[#out + 1] = { value = "none", label = L["None: don't offer a game"] }
+				return out
+			end,
 			needs = function() return ns.Arcade.Available() end },
 	} })
 end
@@ -81,6 +95,7 @@ register({
 			help = L["Clears this character's recorded flight durations; estimates are used until they are flown again."],
 			onClick = function()
 				ns.CharState().flightTimes = {}
+				ns.CharState().flightScale = nil
 				ns.Print(L["Learned flight times cleared."])
 			end },
 	},
@@ -111,15 +126,37 @@ register({
 local CATEGORIES = Maps.ServiceCategories
 if CATEGORIES then
 	local function servicesOff() return not ns.Get("maps.servicePins") end
+	local SERVICE_SEARCH = {
+		repair = "repair, blacksmith, durability, anvil, vendor, map pin",
+		mailbox = "mail, mailbox, mailboxes, post, letter, map pin",
+		class = "class trainer, skills, spells, learn, trainer, map pin",
+		weapon = "weapon master, weapon skill, swords, axes, bows, trainer, map pin",
+		auctioneer = "auction, auctioneer, auction house, ah, map pin",
+		banker = "bank, banker, vault, storage, map pin",
+		battlemaster = "pvp, battleground, bg, battlemaster, warsong, arathi, map pin",
+		spirithealer = "spirit healer, graveyard, death, res, map pin",
+		stablemaster = "stable, hunter, pet, stable master, map pin",
+		transmogrifier = "transmog, appearance, wardrobe, transmogrifier, map pin",
+		trainer = "profession trainer, crafting, alchemy, blacksmithing, enchanting, herb, mining, map pin",
+		vendor = "vendor, merchant, shop, sell, buy, repair, map pin",
+	}
 	local controls = {
 		{ kind = "toggle", key = "maps.serviceMinimap", label = L["Service icons on the minimap"],
+			search = "minimap, npc services, mailbox, bank, repair, trainer, vendor, auction",
 			help = L["Shows the enabled NPC service categories on the minimap as well."],
 			disabled = servicesOff },
 	}
 	for _, category in ipairs(CATEGORIES) do
 		controls[#controls + 1] = { kind = "toggle", key = "maps.serviceFilters." .. category.key, label = category.label,
+			search = SERVICE_SEARCH[category.key] or "npc service, map pin, city, town",
 			help = category.key == "class" and L["Shows trainers for your character's class."] or L["Shows this service category on the map."],
 			disabled = servicesOff }
+		if category.key == "trainer" then
+			controls[#controls + 1] = { kind = "toggle", key = "maps.serviceKnownProfessions", label = L["Only learned professions"],
+				search = "profession trainer, learned professions, known professions, character, filter, map pin",
+				help = L["Shows profession trainers only for professions this character has learned."],
+				disabled = function() return servicesOff() or not ns.Get("maps.serviceFilters.trainer") end }
+		end
 	end
 	register({ page = MAP, tab = PLACES, section = L["NPC services"],
 		toggle = { kind = "toggle", key = "maps.servicePins", label = L["Show NPC services"],

@@ -30,7 +30,8 @@ local function lines()
 	for _, r in ipairs(rows()) do
 		local mark = r.Check:IsShown() and "\226\156\147 " or ""
 		local note = r.Note:GetText() ~= "" and (" | " .. r.Note:GetText()) or ""
-		out[#out + 1] = mark .. r.Title:GetText() .. " " .. r.Range:GetText() .. note
+		local range = r.Range:GetText() ~= "" and (" " .. r.Range:GetText()) or ""
+		out[#out + 1] = mark .. r.Title:GetText() .. range .. note
 	end
 	return out
 end
@@ -283,7 +284,7 @@ fn search_covers_titles_zones_categories_and_player_facing_race_names_typing_sel
 	assert_eq!(
 		out["r"],
 		json!({
-			"view": "browse", "shown": ["Elwynn Forest (1\u{2013}13)", "Horse (40\u{2013}60)"], "selected": "forever/alliance/human/01-elwynn-forest", "title": "Search",
+			"view": "browse", "shown": ["Elwynn Forest 1\u{2013}13 | 8 steps", "Horse (40\u{2013}60)"], "selected": "forever/alliance/human/01-elwynn-forest", "title": "Search",
 			"subtitle": "2 results for \u{201c}elwynn\u{201d}", "browseOn": true,
 		})
 	);
@@ -295,7 +296,7 @@ fn left_pane_the_rail_holds_the_sections_and_options_the_sidebar_holds_the_categ
 		UI.ShowPicker()
 		local labels, rail = {}, {}
 		for _, b in ipairs(PolestarPicker.navButtons) do
-			if b:IsShown() then labels[#labels + 1] = b.Label:GetText() .. " " .. b.Count:GetText() end
+			if b:IsShown() then labels[#labels + 1] = b.Label:GetText() .. " " .. (rawget(b, "Count") and b.Count:GetText() or "") end
 		end
 		for _, b in ipairs(PolestarPicker.railButtons) do
 			if b:IsShown() then rail[#rail + 1] = b.Label:GetText() .. (b.Bar:IsShown() and "*" or "") end
@@ -318,18 +319,21 @@ fn left_pane_the_rail_holds_the_sections_and_options_the_sidebar_holds_the_categ
 	// Sections (Guides built in, then the registered ones by order) are on the rail, Settings at its foot.
 	assert_eq!(out["sections"][0], "Guides");
 	assert_eq!(out["sections"][1], "Lookup");
-	// Import is a foot section: above Settings, not among the sections at the top.
-	let mut rail = vec![json!("Settings"), json!("Import"), json!("Guides*")];
-	rail.extend(out["sections"].as_array().unwrap()[1..].iter().filter(|s| s.as_str() != Some("Import")).cloned());
+	// Import is in Settings now: nothing above Options, every section at the top.
+	let mut rail = vec![json!("Settings"), json!("Guides*")];
+	rail.extend(out["sections"].as_array().unwrap()[1..].iter().cloned());
 	assert_eq!(out["rail"], Value::Array(rail));
 	// Leveling counts the other races' starting zones (Dun Morogh, Teldrassil, Zephras Isle) too.
-	assert_eq!(out["labels"], json!(["All guides 16", "Leveling 9", "Professions 3", "Reputation 1", "Exploration 1", "Legacy 1", "Collectibles 1", "Favourites 0"]));
+	assert_eq!(
+		out["labels"],
+		json!(["All guides 16", "Leveling 9", "Professions 3", "Reputation 1", "Exploration 1", "Legacy 1", "Collectibles 1", "Favourites 0", "Community guides ", "Import a guide "])
+	);
 	assert!(is_match_icon(text(&out["icon"])));
 	assert_eq!(
 		out["r"],
 		json!({
 			"view": "browse", "category": "Professions", "title": "Professions", "folders": ["Professions 3"],
-			"lines": ["Cooking 1-300 (5\u{2013}60)", "First Aid 1-300 (5\u{2013}60)", "Tailoring 1-300 (5\u{2013}60)"], "navOn": true, "tabOn": false, "browseOn": true,
+			"lines": ["Cooking 1-300", "First Aid 1-300", "Tailoring 1-300"], "navOn": true, "tabOn": false, "browseOn": true,
 			"tabs": ["Home", "Browse", "Current", "Recent"], "footer": false, "subtitle": "Alliance  \u{b7}  3 guides",
 			"home": { "view": "home", "homeOn": true }, "back": { "view": "browse", "category": "Professions", "browseOn": true },
 		})
@@ -969,14 +973,16 @@ fn current_lists_the_open_tabs_tab_and_progress_check_when_finished_recent_keeps
 		r.count, r.first, r.second, r.unique = #list, list[1], list[2], true
 		local seen = {}
 		for _, id in ipairs(list) do if seen[id] then r.unique = false end; seen[id] = true end
+		-- GUIDE_CHANGED alone (no TABS_CHANGED after it) draws on the next frame.
+		stub.advance(0.05)
 		r.rows = #rows()
 		emit(r)"#);
 	assert_eq!(out["view"], "current");
 	assert_eq!(
 		out["current"],
-		json!(["\u{2713} Elwynn Forest (1\u{2013}13) | Tab 1  \u{b7}  100%", "Tailoring 1-300 (5\u{2013}60) | Tab 2  \u{b7}  25%", "Stormwind Reputation (12\u{2013}60) | Tab 3  \u{b7}  50%",])
+		json!(["\u{2713} Elwynn Forest 1\u{2013}13 | Tab 1  \u{b7}  100%", "Tailoring 1-300 | Tab 2  \u{b7}  25%", "Stormwind Reputation (12\u{2013}60) | Tab 3  \u{b7}  50%",])
 	);
-	assert_eq!(out["recent"], json!(["\u{2713} Elwynn Forest (1\u{2013}13) | Tab 1"]));
+	assert_eq!(out["recent"], json!(["\u{2713} Elwynn Forest 1\u{2013}13 | Tab 1  \u{b7}  active"]));
 	assert_eq!(out["stored"], "forever/alliance/human/01-elwynn-forest");
 	assert_eq!(out["count"], 10);
 	assert_eq!(out["first"], "forever/alliance/skyborne/01-zephras-isle");
@@ -1006,7 +1012,7 @@ fn favorites_the_star_in_the_details_toggles_a_guide_in_charstate_ui_favoritegui
 		json!({
 			"before": false,
 			"after": [true, "Remove from favourites", true, "1"],
-			"list": ["Westfall (12\u{2013}17)"], "folders": ["Alliance 1\u{2013}30 1"],
+			"list": ["Westfall 12\u{2013}17 | 17 steps"], "folders": ["Alliance 1\u{2013}30 1"],
 			"removed": [false, 0, true],
 		})
 	);
@@ -1017,7 +1023,7 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 	let out = run(r#"
 		C_Map = C_Map or {}
 		C_Map.GetMapArtLayers = function(id)
-			if id == 1436 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end
+			if id == 1415 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end
 			return {}
 		end
 		C_Map.GetMapArtLayerTextures = function() local t = {}; for i = 1, 12 do t[i] = 200000 + i end; return t end
@@ -1027,14 +1033,24 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 		P.SetCategory("All") -- Browse: Home's details follow its own list
 		P.Select("forever/alliance/02-westfall")
 		local a = D().Art
+		local btiles = 0
+		for _, t in ipairs(a.Tiles) do if t:IsShown() then btiles = btiles + 1 end end
+		local r = {
+			banner = { painted = P.detail.art, band = a.Band:IsShown(), tiles = btiles, pic = a.psPic and a.psPic:IsShown() or false, file = a.psPic and a.psPic:GetTexture() or false, desat = a.psDesat },
+		}
+		-- A continent/unmapped zone with no painted banner falls back to the client's world-map painting around GuideFocus.
+		uistub.guides["forever/alliance/02-westfall"].zone = 1415
+		P.Select("forever/alliance/02-westfall")
 		local tiles = 0
 		for _, t in ipairs(a.Tiles) do if t:IsShown() then tiles = tiles + 1 end end
 		local _, _, _, cx = a.Canvas:GetPoint(1)
-		local r = { painted = P.detail.art, band = a.Band:IsShown(), tiles = tiles, first = a.Tiles[1]:GetTexture(), cw = a.Canvas:GetWidth(), cx = cx, w = a:GetWidth() }
+		r.painted, r.band, r.tiles, r.first, r.cw, r.cx, r.w = P.detail.art, a.Band:IsShown(), tiles, a.Tiles[1]:GetTexture(), a.Canvas:GetWidth(), cx, a:GetWidth()
+		r.fallbackPic, r.fallbackDesatNil = a.psPic and a.psPic:IsShown() or false, a.psDesat == nil
+		uistub.guides["forever/alliance/03-darkshore"].zone = 9999
 		P.Select("forever/alliance/03-darkshore")
 		local shown = 0
 		for _, t in ipairs(a.Tiles) do if t:IsShown() then shown = shown + 1 end end
-		r.other = { painted = P.detail.art, band = a.Band:IsShown(), tiles = shown }
+		r.other = { painted = P.detail.art, band = a.Band:IsShown(), tiles = shown, pic = a.psPic and a.psPic:IsShown() or false }
 		Polestar.CharState().ui.pickerSelected = "gone"
 		PolestarPicker:Hide()
 		Polestar.Engine.SetGuide(nil)
@@ -1042,8 +1058,21 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 		UI.ShowPicker()
 		r.none = { P.detail == nil, D().EmptyTitle:IsShown(), a.Band:IsShown(), D().Load:IsShown() }
 		emit(r)"#);
+	assert_eq!(
+		out["banner"],
+		json!({
+			"painted": true,
+			"band": false,
+			"tiles": 0,
+			"pic": true,
+			"file": r"Interface\AddOns\Polestar\Media\Zones\westfall",
+			"desat": 0,
+		})
+	);
 	assert_eq!(out["painted"], true);
 	assert_eq!(out["band"], false);
+	assert_eq!(out["fallbackPic"], false);
+	assert_eq!(out["fallbackDesatNil"], true);
 	let tiles = out["tiles"].as_f64().unwrap();
 	assert!(tiles > 0.0 && tiles < 12.0, "only the tiles that meet the art are drawn ({} of 12)", out["tiles"]);
 	let first = out["first"].as_f64().unwrap();
@@ -1051,7 +1080,7 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 	// The focus (56%) sits at the band's centre, the painting never showing past its edge.
 	let (cx, w, cw) = (out["cx"].as_f64().unwrap(), out["w"].as_f64().unwrap(), out["cw"].as_f64().unwrap());
 	assert!((-cx + w / 2.0 - 0.56 * cw).abs() < 0.5, "centre {}", out["cx"]);
-	assert_eq!(out["other"], json!({ "painted": false, "band": true, "tiles": 0 }));
+	assert_eq!(out["other"], json!({ "painted": false, "band": true, "tiles": 0, "pic": false }));
 	assert_eq!(out["none"], json!([true, true, true, false]));
 }
 
@@ -1172,4 +1201,34 @@ fn every_rail_label_shows_on_the_hub_s_first_show_and_on_the_way_back_from_optio
 			assert_eq!(&run["back"], want, "{locale} {scale}: back from the settings");
 		}
 	}
+}
+
+// Fitz's 0.4.4 probe: "Open in new tab" took 312 ms of one frame. The tab change it makes (TABS_CHANGED,
+// GUIDE_CHANGED) drew the whole menu again, every card, right before the menu closed. Loading from the menu draws
+// nothing; when the menu stays open (six tabs already), it is still open and says why.
+#[test]
+fn loading_a_guide_from_the_menu_into_a_new_tab_closes_it_without_drawing_it_again() {
+	let out = run(r#"
+		UI.ShowPicker({ newTab = true })
+		stub.advance(0.1)
+		local before = P.shown
+		P.Load("forever/alliance/02-westfall", true)
+		local call = lastCall("OpenTab")
+		local r = { drew = P.shown ~= before, open = PolestarPicker:IsShown(), opened = call and call[2] }
+		for _, id in ipairs({ "forever/alliance/03-darkshore", "forever/alliance/dwarf-gnome/01-dun-morogh", "forever/professions/cooking",
+			"forever/professions/first-aid", "forever/alliance/nightelf/01-teldrassil", "forever/exploration/eastern-kingdoms-1-30" }) do
+			if #Polestar.Engine.GetTabs() < 6 then Polestar.Engine.OpenTab(id, false) end
+		end
+		r.tabs = #Polestar.Engine.GetTabs()
+		UI.ShowPicker({ newTab = true })
+		stub.advance(0.1)
+		before = P.shown
+		P.Load("forever/legacy/legacy-challenges", true)
+		r.full = { open = PolestarPicker:IsShown(), drew = P.shown ~= before }
+		emit(r)"#);
+	assert_eq!(out["opened"], "forever/alliance/02-westfall", "the guide opens in a new tab: {out}");
+	assert_eq!(out["open"], false, "the menu closes: {out}");
+	assert_eq!(out["drew"], false, "the menu is not drawn again for the tab it opened: {out}");
+	assert_eq!(out["tabs"], 6, "six tabs open: {out}");
+	assert_eq!(out["full"]["open"], true, "with six tabs open the menu stays open: {out}");
 }

@@ -17,7 +17,7 @@ return {
 	-- {faction:76} Orgrimmar
 	["{faction:76}: how it works"] = "{faction:76}：规则说明",
 	-- {faction:76} Orgrimmar · {npc:14726} Rashona Straglash · {quest:7832} Additional Runecloth · {item:14047} Runecloth · {zone:1456} Thunder Bluff · {zone:1458} Undercity · {zone:1411} Durotar · {npc:4949} Thrall · {quest:5726} Hidden Enemies
-	["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. While you level, do {faction:76}'s quests within 5 levels of them: {zone:1411} at 5 to 12, the Crossroads at 12 to 20, {npc:4949}'s {quest:5726} at 12 to 16. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "{faction:76} 声望来自任务和布料。布匹军需官 {npc:14726} 站在暗巷区的布甲与皮甲商店旁。她接受四种各 60 块布的一次性捐献（每种奖励 150 点声望），随后可无限重复 {quest:7832}，每 20 个 {item:14047} 换取 50 点声望。每获得一点 {faction:76} 声望，还会给 {zone:1456}、{zone:1458} 和暗矛巨魔各提供四分之一的声望。升级时，在任务等级与你相差不超过 5 级时完成 {faction:76} 的任务：5 至 12 级做 {zone:1411}，12 至 20 级做十字路口，12 至 16 级做 {npc:4949} 的 {quest:5726}。传承特权外交家可使声望收益最多提高 10%。奖励：尊敬后，奥格瑞玛商人会给你 10% 折扣（经典旧世规则），包括座狼商人；崇拜后，其他种族也可购买座狼：学会骑术后，40 级座狼为 20 金币，60 级迅捷座狼为 200 金币。{faction:76} 没有战袍或其他奖励。",
+	["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. Forever pays low-level quests in full at any level, so {zone:1411}, the Crossroads and {npc:4949}'s {quest:5726} pay full reputation whenever you do them. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "做任务和捐布都能提升{faction:76}声望。布匹军需官{npc:14726}在暗巷区的布甲和皮甲店旁。先完成4种一次性捐布任务，每种交60块布，奖励150点声望。之后可反复交“{quest:7832}”，每20块{item:14047}换50点声望。每次获得{faction:76}声望时，{zone:1456}、{zone:1458}和暗矛巨魔也各获得相当于本次收益1/4的声望。无限服的低等级任务始终给全额声望，随时可以做{zone:1411}、十字路口的任务和{npc:4949}的“{quest:5726}”。传承天赋“外交家”最多可使声望收益提高10%。按经典旧世规则，达到尊敬后，奥格瑞玛商人出售的商品降价10%，座狼商人也在内。达到崇拜并学会骑术后，其他种族也能购买座狼，40级座狼售价20金，60级迅捷座狼售价200金。{faction:76}没有战袍或其他奖励。",
 	["her donations are handed in from her window and never enter the log"] = "她的捐献任务在她的窗口中直接交还，不会进入任务日志",
 
 	-- Step 2: Valley of Trials (optional hub)
@@ -32,8 +32,7 @@ return {
 
 	-- Step 3: Boars, weapons and peons
 	["Boars, weapons and peons"] = "野猪、武器与苦工",
-	-- {npc:10556} Lazy Peon · {item:16114} Foreman's Blackjack
-	["The training weapons lie on the ground in the Den and among the boars to the north. For the peons: target a sleeping {npc:10556} and use the {item:16114} on it."] = "训练用武器散落在巢穴内及北面野猪群之间。至于苦工：选中睡着的{npc:10556}，对其使用{item:16114}。",
+	["The training weapons lie on the ground in the Den and among the boars to the north."] = "训练武器散落在大兽穴的地上，北边野猪出没的地方也有。",
 	-- {npc:10556} Lazy Peon · {item:16114} Foreman's Blackjack
 	["{npc:10556}: hit it with the {item:16114}"] = "{npc:10556}：用 {item:16114} 击中它",
 	-- {npc:10556} Lazy Peon
@@ -107,15 +106,15 @@ return {
 	-- {faction:76} Orgrimmar · {npc:4949} Thrall · {npc:3216} Neeru Fireblade
 	["{faction:76}: {npc:4949} and {npc:3216}"] = "{faction:76}：{npc:4949} 和 {npc:3216}",
 	-- {npc:3216} Neeru Fireblade · {object:172960} Cleft of Shadow
-	["{npc:3216} is in the {object:172960}. Tell him he may speak openly and click through his story."] = "{npc:3216} 在 {object:172960} 内。告诉他可以直说，逐项点击听完他的故事。",
+	["{npc:3216} is in the {object:172960}, and his whole story counts once he is told he may speak openly."] = "{npc:3216} 在 {object:172960}。告诉他可以畅所欲言后，听完他的整段故事才算完成。",
 	-- {npc:3216} Neeru Fireblade
 	["{npc:3216}: hear him out"] = "{npc:3216}：听他说完",
 
 	-- Step 16: Ragefire Chasm
 	-- {area:2437} Ragefire Chasm · {object:172960} Cleft of Shadow · {npc:11518} Jergosh the Invoker · {npc:11519} Bazzalan
 	["{area:2437} opens off the {object:172960}. {npc:11518} and {npc:11519} wait at the far end."] = "{area:2437}的入口位于{object:172960}旁。{npc:11518}和{npc:11519}在尽头等候。",
-	-- {npc:11518} Jergosh the Invoker · {npc:11519} Bazzalan
-	["{npc:11518} and {npc:11519}"] = "{npc:11518}和{npc:11519}",
+	-- {area:2437} Ragefire Chasm · {npc:11518} Jergosh the Invoker · {npc:11519} Bazzalan
+	["{area:2437}: {npc:11518} and {npc:11519}"] = "{area:2437}：{npc:11518}和{npc:11519}",
 
 	-- Step 17: Orgrimmar: Hidden Enemies done
 	-- {faction:76} Orgrimmar · {quest:5728} Hidden Enemies
@@ -206,7 +205,7 @@ return {
 	-- Step 34: Around the Crossroads
 	["Around the Crossroads"] = "十字路口周边",
 	-- {npc:267307} Chol'aruk · {area:1699} Thorn Hill · {npc:10668} Beaten Corpse · {area:378} Camp Taurajo
-	["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south: right-click it. Raptors and plainstriders are everywhere."] = "钢鬃营地和补给箱在镇子东北面；精英野猪{npc:267307}待在那里的{area:1699}洞穴深处。巫翼鹰身人的巢穴在西北远处。{npc:10668}的尸体位于南部、{area:378}东北面：右键点击。迅猛龙和陆行鸟到处都有。",
+	["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south. Raptors and plainstriders are everywhere."] = "钢鬃营地和补给箱都在镇子东北方，精英野猪 {npc:267307} 在那里的 {area:1699} 洞穴深处。巫翼鹰身人远在西北方筑巢。{npc:10668} 躺在区域南部、{area:378} 的东北方。迅猛龙和陆行鸟到处都有。",
 	-- {npc:10668} Beaten Corpse
 	["{npc:10668}: right-click it"] = "{npc:10668}：右键点击它。",
 
@@ -228,9 +227,9 @@ return {
 	-- Step 38: Prowlers, Serena Bloodfeather and Echeyakee
 	-- {npc:3452} Serena Bloodfeather · {quest:881} Echeyakee
 	["Prowlers, {npc:3452} and {quest:881}"] = "徘徊者、{npc:3452}和{quest:881}",
-	-- {quest:876} Serena Bloodfeather · {npc:3338} Sergra Darkthorn · {item:10327} Horn of Echeyakee · {object:147524} Echeyakee's Lair (no name in this language: may be words)
+	-- {quest:876} Serena Bloodfeather · {quest:881} Echeyakee · {object:147524} Echeyakee's Lair (no name in this language: may be words)
 	-- plural, as words: Savannah Prowlers = {npc:3425} Savannah Prowler
-	["Savannah Prowlers lie west and north of the Crossroads. {quest:876} leads the Witchwing harpies in the far north-west. Then {npc:3338} gives you the {item:10327}: blow it beside the kodo bones at {object:147524}, north of the town, and kill the white lion."] = "草原徘徊者在十字路口西侧和北侧活动。{quest:876} 在西北远处率领巫翼鹰身人。随后 {npc:3338} 会给你 {item:10327}：到镇北埃其亚基的巢穴的科多兽骸骨旁吹响它，击杀白狮。",
+	["Savannah Prowlers roam west and north of the Crossroads, and {quest:876} leads the Witchwing harpies in the far north-west. {quest:881}, a white lion, appears at the kodo bones of {object:147524}, north of the town."] = "草原徘徊者在十字路口的西边和北边出没。{quest:876} 在西北远处统领巫翼鹰身人。白狮 {quest:881} 会出现在镇北埃其亚基的巢穴附近的科多兽骸骨旁。",
 
 	-- Step 39: Chen's Empty Keg (optional hub)
 	-- {quest:819} Chen's Empty Keg
@@ -334,8 +333,8 @@ return {
 	-- Step 55: Magus Rimtori's camp
 	-- {npc:8578} Magus Rimtori
 	["{npc:8578}'s camp"] = "{npc:8578}的营地",
-	-- {object:151286} Kaldorei Tome of Summoning · {npc:8578} Magus Rimtori
-	["Kill the Reclaimers and Surveyors, then walk up to the book inside the ring of stone pillars. Read the {object:151286} there to start the next quest: break the crystals around the circle, kill the guard that comes, then {npc:8578}."] = "击杀搜寻者和勘测员，然后走近环形石柱内的书。阅读那里的{object:151286}开启后续任务：破坏圆圈周围的水晶，击杀出现的守卫，最后击杀{npc:8578}。",
+	-- {object:151286} Kaldorei Tome of Summoning · {quest:3505} Betrayed · {npc:8578} Magus Rimtori
+	["The {object:151286} is the book inside the ring of stone pillars. For {quest:3505}, breaking the crystals around the circle brings a guard, then {npc:8578}."] = "{object:151286} 就是石柱围成的圆圈里的那本书。做 {quest:3505} 时，打碎圆圈周围的水晶，会先引来一名守卫，随后引出 {npc:8578}。",
 	-- {npc:8578} Magus Rimtori
 	["Find {npc:8578}'s camp"] = "找到{npc:8578}的营地",
 	-- {object:151286} Kaldorei Tome of Summoning
@@ -351,8 +350,10 @@ return {
 
 	-- Step 57: Blackrock Mountain, with a group
 	["Blackrock Mountain, with a group"] = "黑石山，组队前往",
-	-- {area:340} Kargath · {zone:1418} Badlands · {faction:76} Orgrimmar · {area:1584} Blackrock Depths · {area:1583} Blackrock Spire · {quest:4724} The Pack Mistress · {item:12652} Bijou's Reconnaissance Report · {quest:4903} Warlord's Command · {npc:3144} Eitrigg
-	["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "{zone:1418}的{area:340}提供前往{area:1584}和{area:1583}的{faction:76}声望任务，全部为58到60级，奖励全额发放：“押送囚徒”和“行动：杀死安格弗将军”（各150）、{quest:4724}和{item:12652}（各100）、{quest:4903}（150）、{npc:3144}的智慧（100），以及“为部落而战！”（雷德的头颅，向每座部落主城奖励200）。这些都是地下城任务：小队前往时就接上。",
+	-- {area:340} Kargath · {zone:1418} Badlands · {faction:76} Orgrimmar · {area:1584} Blackrock Depths · {area:1583} Blackrock Spire · {quest:4724} The Pack Mistress · {item:12652} Bijou's Reconnaissance Report · {quest:4903} Warlord's Command · {npc:9077} Warlord Goretooth · {quest:98325} Blood and Thunder · {npc:3144} Eitrigg
+	["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150; {npc:9077} asks you to complete {quest:98325} first on Forever), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "在{zone:1418}的{area:340}可接取前往{area:1584}和{area:1583}的{faction:76}声望任务，都是58-60级任务，均给全额声望。“押送囚徒”和“行动：杀死安格弗将军”各150点，“{quest:4724}”和“{item:12652}”各100点，“{quest:4903}”给150点（无限服中，{npc:9077}要求先完成“{quest:98325}”），“{npc:3144}的智慧”给100点，“为部落而战！”交雷德·黑手的头颅，每座部落主城各得200点。这些都是地下城任务，跟队伍去副本时记得接上。",
+	-- {npc:9077} Warlord Goretooth · {quest:98325} Blood and Thunder · {quest:4903} Warlord's Command
+	["{npc:9077}: {quest:98325} (unlocks {quest:4903})"] = "向{npc:9077}接取“{quest:98325}”（解锁“{quest:4903}”）",
 	-- {npc:9077} Warlord Goretooth · {quest:4903} Warlord's Command
 	["{npc:9077}: {quest:4903}, +150, a group of five"] = "{npc:9077}：{quest:4903}，+150 点声望，五人小队。",
 	-- {npc:9081} Galamav the Marksman · {quest:4724} The Pack Mistress
@@ -390,11 +391,19 @@ return {
 	-- ["In Classic, quests 6+ levels below you pay less (a fifth at 60); a Forever beta report says they paid in full. Your first turn-in shows which: if it pays a fifth, skip this. {quest:819} lies on the ground at one of several spots in the central and northern {zone:1413}, most of them by the roads around the Crossroads; once someone takes it, it turns up at another. {npc:3292} in {area:392} pays 250 {faction:76} reputation for the keg and its first filling, then 50 for every filling after, as often as you like (10 at a fifth)."] = "经典旧世中，低于你 6 级及以上的任务奖励会减少（60 级时只有五分之一）；有无限服测试报告称奖励仍全额发放。首次交任务即可确认：若只有五分之一，就跳过此步骤。{quest:819} 出现在 {zone:1413} 中北部若干位置之一的地面上，多数在十字路口周边的路旁；有人拾取后，它会换到另一处出现。{area:392} 的 {npc:3292} 会为酒桶及首次装酒奖励 250 点 {faction:76} 声望，此后每次装酒奖励 50 点，可无限重复（五分之一时为 10 点）。",
 	-- ["Keep handing in {quest:7832} until {faction:76} is Exalted. {item:14047}: Dark Adepts and Shadowmages (level 58-60) in {zone:1423}, or the Auction House."] = "继续交还{quest:7832}，直到{faction:76}达到崇拜。{item:14047}：{zone:1423}的黑暗教徒和暗影法师（58-60级），或拍卖行。",
 	-- ["Keep handing in {quest:7832}, 20 {item:14047} at a time. {item:14047}: Dark Adepts and Shadowmages (level 58-60) in {zone:1423}, or the Auction House."] = "继续交还{quest:7832}，每次20块{item:14047}。{item:14047}：{zone:1423}的黑暗教徒和暗影法师（58-60级），或拍卖行。",
+	-- ["Kill the Reclaimers and Surveyors, then walk up to the book inside the ring of stone pillars. Read the {object:151286} there to start the next quest: break the crystals around the circle, kill the guard that comes, then {npc:8578}."] = "击杀搜寻者和勘测员，然后走近环形石柱内的书。阅读那里的{object:151286}开启后续任务：破坏圆圈周围的水晶，击杀出现的守卫，最后击杀{npc:8578}。",
 	-- ["Kolkar centaur (level 30-33) drop it here. The Auction House works too."] = "这里的科卡尔半人马（30-33级）会掉落。也可以去拍卖行购买。",
 	-- ["Level 56-60 quests and {item:14047} to Exalted, with the old {zone:1411} quests as a fast extra if they still pay in full."] = "通过56-60级任务和{item:14047}刷到崇拜；如果{zone:1411}的旧任务仍给全额声望，可以顺手快速做掉。",
+	-- ["Savannah Prowlers lie west and north of the Crossroads. {quest:876} leads the Witchwing harpies in the far north-west. Then {npc:3338} gives you the {item:10327}: blow it beside the kodo bones at {object:147524}, north of the town, and kill the white lion."] = "草原徘徊者在十字路口西侧和北侧活动。{quest:876} 在西北远处率领巫翼鹰身人。随后 {npc:3338} 会给你 {item:10327}：到镇北埃其亚基的巢穴的科多兽骸骨旁吹响它，击杀白狮。",
+	-- ["The Razormane camps and the supply crates are north-east of the town; {npc:267307}, an elite boar, sits deep in the {area:1699} cave there. The Witchwing harpies nest far to the north-west. The {npc:10668} lies north-east of {area:378}, in the south: right-click it. Raptors and plainstriders are everywhere."] = "钢鬃营地和补给箱在镇子东北面；精英野猪{npc:267307}待在那里的{area:1699}洞穴深处。巫翼鹰身人的巢穴在西北远处。{npc:10668}的尸体位于南部、{area:378}东北面：右键点击。迅猛龙和陆行鸟到处都有。",
+	-- ["The training weapons lie on the ground in the Den and among the boars to the north. For the peons: target a sleeping {npc:10556} and use the {item:16114} on it."] = "训练用武器散落在巢穴内及北面野猪群之间。至于苦工：选中睡着的{npc:10556}，对其使用{item:16114}。",
 	-- ["Venture Co. Enforcers at the {area:381} (level 16-17) drop it here. The Auction House works too."] = "{area:381}的风险投资公司执行者（16-17级）会掉落。也可以去拍卖行购买。",
+	-- ["{area:340} in the {zone:1418} hands out {faction:76} quests for {area:1584} and {area:1583}, all level 58 to 60 and paid in full: Precarious Predicament and Operation: Death to Angerforge (150 each), {quest:4724} and {item:12652} (100 each), {quest:4903} (150), {npc:3144}'s Wisdom (100) and For The Horde! (Rend's head, 200 to every Horde city). These are dungeon quests: take them when your group goes."] = "{zone:1418}的{area:340}提供前往{area:1584}和{area:1583}的{faction:76}声望任务，全部为58到60级，奖励全额发放：“押送囚徒”和“行动：杀死安格弗将军”（各150）、{quest:4724}和{item:12652}（各100）、{quest:4903}（150）、{npc:3144}的智慧（100），以及“为部落而战！”（雷德的头颅，向每座部落主城奖励200）。这些都是地下城任务：小队前往时就接上。",
+	-- ["{faction:76} reputation comes from quests and cloth. {npc:14726}, the cloth quartermaster, stands in the Drag beside the cloth and leather armor shop. She takes four one-time donations of 60 cloth (150 each) and then {quest:7832}, 20 {item:14047} for 50, as often as you like. Every point you earn with {faction:76} also gives a quarter as much to {zone:1456}, the {zone:1458} and the Darkspear Trolls. While you level, do {faction:76}'s quests within 5 levels of them: {zone:1411} at 5 to 12, the Crossroads at 12 to 20, {npc:4949}'s {quest:5726} at 12 to 16. The Legacy perk Diplomat adds up to 10%. Rewards: at Honored Orgrimmar's merchants sell to you for 10% less (the Classic rule), the wolf vendor included; at Exalted other races can buy the wolves: 20 gold for a level 40 wolf, 200 gold for a swift wolf at level 60, once you have mount training. {faction:76} has no tabard or other reward."] = "{faction:76} 声望来自任务和布料。布匹军需官 {npc:14726} 站在暗巷区的布甲与皮甲商店旁。她接受四种各 60 块布的一次性捐献（每种奖励 150 点声望），随后可无限重复 {quest:7832}，每 20 个 {item:14047} 换取 50 点声望。每获得一点 {faction:76} 声望，还会给 {zone:1456}、{zone:1458} 和暗矛巨魔各提供四分之一的声望。升级时，在任务等级与你相差不超过 5 级时完成 {faction:76} 的任务：5 至 12 级做 {zone:1411}，12 至 20 级做十字路口，12 至 16 级做 {npc:4949} 的 {quest:5726}。传承特权外交家可使声望收益最多提高 10%。奖励：尊敬后，奥格瑞玛商人会给你 10% 折扣（经典旧世规则），包括座狼商人；崇拜后，其他种族也可购买座狼：学会骑术后，40 级座狼为 20 金币，60 级迅捷座狼为 200 金币。{faction:76} 没有战袍或其他奖励。",
+	-- ["{npc:11518} and {npc:11519}"] = "{npc:11518}和{npc:11519}",
 	-- ["{npc:14726} takes cloth for {faction:76} in {faction:76}. The first donations of Wool, Silk, Mageweave and {item:14047} (60 cloth each) are done once and give the most reputation per cloth; after them, {quest:7832} repeats until Exalted. Exalted with another race's city lets you buy that race's mounts. Forever's Legacy Diplomat perk increases reputation gains."] = "{npc:14726}在{faction:76}收取布料以提升{faction:76}声望。首次捐献毛料、丝绸、魔纹布和{item:14047}（各60块）只能做一次，每块布给的声望最多；之后{quest:7832}可重复做到崇拜。与其他种族的主城达到崇拜后，可购买该种族的坐骑。Forever的传承外交官特权可提高声望获取。",
 	-- ["{npc:14726}: {item:14047} delivered"] = "{npc:14726}：已交付{item:14047}",
+	-- ["{npc:3216} is in the {object:172960}. Tell him he may speak openly and click through his story."] = "{npc:3216} 在 {object:172960} 内。告诉他可以直说，逐项点击听完他的故事。",
 	-- ["{npc:4485} stands in the {object:172958} outside the {object:173084}. The first two {quest:3504} quests are level 53 and pay a little less at 60 (in Classic 30 and 45); the last two pay in full."] = "{npc:4485}站在{object:172958}的{object:173084}外。前两个{quest:3504}任务为53级，60级时奖励略少（经典版为30和45）；最后两个按全额奖励。",
 	-- ["{npc:4485} stands in the {object:172958} outside the {object:173084}. The first two {quest:3504} quests are level 53 and pay in full at 60 too, as every quest does in Forever."] = "{npc:4485}站在{object:172958}的{object:173084}外。前两个{quest:3504}任务为53级，60级时也提供全额声望，Forever中的所有任务都如此。",
 	-- ["{quest:7832} takes 20 {item:14047} per turn-in and repeats as often as you like. Bring {item:14047} in multiples of 20 and hand them all in at once, one turn-in after another. {item:14047}: Dark Adepts and Shadowmages (level 58-60) in {zone:1423}, or the Auction House."] = "{quest:7832}每次交还需要20块{item:14047}，可无限重复。按20的倍数带上{item:14047}，一次接一次全部交还。{item:14047}：{zone:1423}的黑暗教徒和暗影法师（58-60级），或拍卖行。",

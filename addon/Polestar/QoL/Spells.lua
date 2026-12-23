@@ -40,7 +40,7 @@
 -- waits for PLAYER_REGEN_ENABLED (QoL.Secure). Never with something on the
 -- cursor. -> slots upgraded (nil when it waits)
 --
--- Client: GetActionInfo, PlaceAction, HasAction / C_ActionBar.HasAction,
+-- Client: GetActionInfo, PlaceAction,
 -- C_Spell.PickupSpell / PickupSpell, ClearCursor, GetCursorInfo,
 -- C_Spell.GetSpellSubtext / GetSpellSubtext, C_Spell.GetSpellName,
 -- C_SpellBook (GetNumSpellBookSkillLines, GetSpellBookSkillLineInfo,
@@ -169,8 +169,11 @@ local function player()
 end
 
 local function raceBit()
-	local id = UnitRace and select(3, UnitRace("player"))
-	return tonumber(id)
+	if not UnitRace then return nil end
+	local id = select(3, UnitRace("player"))
+	local R = ns.Compat and ns.Compat.Readable
+	if R then id = R(id) elseif issecretvalue and issecretvalue(id) then id = nil end
+	return type(id) == "number" and id or tonumber(id)
 end
 
 local function raceOk(entry, rid)
@@ -182,6 +185,19 @@ end
 ---------------------------------------------------------------------------
 -- New at a level
 ---------------------------------------------------------------------------
+
+-- Whether the rank below (`prev`, a spell id) is known or will be by `level`: known now, or a
+-- trainer entry at or below `level` for this race whose own rank below holds the same way. A
+-- rank that comes from a talent (a previous id the trainer does not list) stays out until the
+-- talent is known, so a rank 3 does not show for a talent the player never took (#4700).
+local function priorOk(d, prev, level, rid, seen)
+	if known(prev) then return true end
+	local p = d.byId[prev]
+	if not p or p.level > level or not raceOk(p, rid) or seen[prev] then return false end
+	if p.prev == 0 then return true end
+	seen[prev] = true
+	return priorOk(d, p.prev, level, rid, seen)
+end
 
 -- The spells the class trainer has for the character at exactly `level`:
 -- { { id, rank, cost } }, by spell id.
@@ -196,9 +212,8 @@ function Spells.NewAt(level, class)
 		if raceOk(e, rid) and not known(e.id) then
 			local ok = true
 			if e.rank > 1 then
-				local p = e.prev ~= 0 and d.byId[e.prev]
 				if e.prev ~= 0 then
-					ok = known(e.prev) or (p and p.level <= level and raceOk(p, rid)) or false
+					ok = priorOk(d, e.prev, level, rid, {})
 				else
 					book = book or Spells.BookBest()
 					local name = spellName(e.id)
@@ -227,11 +242,15 @@ function Spells.CheckLevel(level, from)
 	if held then
 		from, held = math.min(from, held), nil
 	end
+	if waiting then
+		-- A ding already waiting for the fight to end keeps its levels even if a
+		-- second ding's timer fires out of combat before PLAYER_REGEN_ENABLED.
+		from, level, waiting = math.min(from, waiting.from), math.max(level, waiting.level), nil
+	end
 	if C.InCombat() then
 		waiting = { from = from, level = level }
 		return false
 	end
-	waiting = nil
 	local list = {}
 	for l = from, level do
 		for _, s in ipairs(Spells.NewAt(l)) do list[#list + 1] = s end
@@ -466,18 +485,23 @@ end
 ns.RegisterEvent("LEARNED_SPELL_IN_TAB", spellbookChanged)
 ns.RegisterEvent("SPELLS_CHANGED", spellbookChanged)
 
-ns.RegisterEvent("ACTIONBAR_SLOT_CHANGED", function(_, slot) ns.SafeCall(Spells.OnSlotChanged, slot) end)
+ns.RegisterEvent("ACTIONBAR_SLOT_CHANGED", function(_, slot)
+	if ns.LiteMode and ns.LiteMode() then return end
+	ns.SafeCall(Spells.OnSlotChanged, slot)
+end)
 
 local loggedIn = false
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	if loggedIn then return end
 	loggedIn = true
 	ns.After(Spells.LOGIN_DELAY, function()
+		if ns.LiteMode and ns.LiteMode() then return end
 		snapshot()
 		ns.SafeCall(Spells.CheckRanks)
 	end)
 end)
 
 ns.On("SETTING_CHANGED", function(path)
-	if path == "qol.oldRanks" and not QoL.On("oldRanks") then ns.Fire("OLD_RANKS", nil) end
+	if (path == "qol.oldRanks" or path == "" or path == "ui.mode") and not QoL.On("oldRanks") then ns.Fire("OLD_RANKS", nil) end
+	if (path == "qol.levelUpSpells" or path == "" or path == "ui.mode") and not QoL.On("levelUpSpells") then ns.Fire("LEVELUP_SPELLS", nil) end
 end)
