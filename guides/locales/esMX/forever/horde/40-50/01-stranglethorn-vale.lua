@@ -92,9 +92,9 @@ return {
 	-- Step 17: Kurzen Compound: Compound Cage Key
 	-- {item:216616} Compound Cage Key
 	["Kurzen Compound: {item:216616}"] = "",
-	-- {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
+	-- {npc:813} Colonel Kurzen · {npc:218230} Wendel Mathers · {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
-	["Work the Kurzen Subchiefs and Elites (35-38) along the outer eastern edge of the compound (48.5,4.0 to 48.5,6.5) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
+	["Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of {npc:813}) for {npc:218230}'s {item:216616}, pulling one at a time."] = "",
 	-- {item:216616} Compound Cage Key
 	-- plural, as words: Kurzen Subchiefs = {npc:978} Kurzen Subchief
 	["{item:216616}, from Kurzen Subchiefs and Elites"] = "",
@@ -147,9 +147,9 @@ return {
 	["the {area:16550}'s entrance, underwater"] = "la entrada de {area:16550}, bajo el agua",
 
 	-- Step 27: Enemies in the Water
-	-- {area:104} Vile Reef · {object:3202} Grom'gol (no name in this language: may be words)
+	-- {object:3202} Grom'gol (no name in this language: may be words)
 	-- plural, as words: Brinescale Skirmishers = {npc:262397} Brinescale Skirmisher · Brinescale Tridents = {item:270305} Brinescale Trident
-	["Just north of the {area:104} off the {object:3202} shore: Brinescale Skirmishers (36-38) patrol the outer water around the reef and drop Brinescale Tridents. Stay on the outer northern/western edge, clear of the elite Saltscale murlocs further south-east."] = "",
+	["Brinescale Skirmishers off the {object:3202} shore drop Brinescale Tridents.\nCareful: elite Saltscale murlocs patrol the reef further south."] = "",
 
 	-- Step 28: Snapjaw Crocolisks
 	-- plural, as words: Snapjaw Crocolisks = {npc:1152} Snapjaw Crocolisk
@@ -354,7 +354,7 @@ return {
 
 	-- Step 61: Zul'Mamwe
 	["Zul'Mamwe"] = "Ruinas de Zul'Mamwe",
-	["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "Los guerreros de las ruinas del norte (39-40) sueltan tanto colmillos como collares. Atráelos desde el borde; deja en paz al jefe y a sus dos guardias del sur.",
+	["Skullsplitter trolls in the ruins drop both tusks and necklaces.\nCareful: pull from the edge and avoid the chief and his two guards to the south."] = "",
 
 	-- Step 62: Kin'weelay
 	-- {object:3202} Grom'gol (no name in this language: may be words)
@@ -648,6 +648,7 @@ return {
 	-- ["The stalker raptors hunt the jungle south of {object:3202}, out towards the west coast.\nCareful: the Jungle Stalkers (40-41) are thick here: pull one at a time and rest between fights."] = "Los raptores acechadores cazan en la jungla al sur de {object:3202}, hacia la costa oeste.\nCuidado: aquí abundan los Acechadores de la selva (40-41): atráelos de a uno y descansa entre combates.",
 	-- ["The three ghostly pirates haunt the jungle north of {area:35}, near Zanzil's camps: {npc:2535} and {npc:2536} stand together, {npc:2537} further east."] = "Los tres piratas fantasmales rondan la jungla al norte de {area:35}, cerca de los campamentos de Zanzil: {npc:2535} y {npc:2536} están juntos, y {npc:2537}, más al este.",
 	-- ["The three ships lie off the {area:43}. The crews are 42-45, Stillwater 45, Keelhaul 46 and {npc:2546} 48: at 41 this is a fight for a group, or for the end of the guide. If you go, swim out and pull the crew to the rail one at a time. A scroll, {quest:624}, lies on the ships' decks: take it."] = "Los tres barcos están frente a {area:43}. Las tripulaciones son de nivel 42-45, Aguasmansas 45, Sinquilla 46 y {npc:2546} 48: a nivel 41 es una pelea para un grupo o para el final de la guía. Si vas, nada hasta allí y atrae a la tripulación a la borda de uno en uno. Un pergamino, {quest:624}, está en las cubiertas de los barcos: tómalo.",
+	-- ["The warriors in the northern ruins (39-40) drop both tusks and necklaces. Pull from the edge; leave the chief and his two guards to the south alone."] = "Los guerreros de las ruinas del norte (39-40) sueltan tanto colmillos como collares. Atráelos desde el borde; deja en paz al jefe y a sus dos guardias del sur.",
 	-- ["The {area:43}"] = "{area:43}",
 	-- ["The {area:657}"] = "{area:657}",
 	-- ["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:728} is a level 40 elite: most classes solo it at level 42, but you may need help. Skip it if you are alone: the route has you grind the XP back."] = "Son enemigos élite: se recomienda agruparse, busca gente para hacerlo. {npc:728} es élite de nivel 40: la mayoría de las clases lo hacen solas a nivel 42, pero puede que necesites ayuda. Omítelo si estás solo: la ruta te hace recuperar esa experiencia matando enemigos.",

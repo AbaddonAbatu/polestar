@@ -40,7 +40,7 @@
 --     a crossing: Travel.Stop), moved on as the legs change, so Waypoint UI's
 --     beacon leads the way the arrow does (#1741). Only what Polestar set is
 --     cleared: a pin flagged as ours, the quest we tracked while still tracked.
--- Both take live-frame map percent, so Era-frame targets are converted first.
+-- Both take live-frame map percent, so translate Era-frame targets first.
 -- Neither mirrors while the target is handed to Shortest Path Forever
 -- (Nav/Handoff.lua): its TomTom stand-in would start a second journey, and
 -- either would be a second arrow.
@@ -62,8 +62,18 @@ local questSet         -- the quest we super-tracked
 local markerOn = false    -- nav.gameMarker, as the last sync read it (no follower setting the pin)
 local markerShows = false -- the game's marker shows the way (nav.gameMarker): the arrow steps aside
 local markerLit = false   -- we raised the marker's alpha for the game's "invalid" state
+local markerRestricted = false
 
 local FLAG = "Polestar"
+
+-- A restricted tracking read says nothing about whose pin is showing.
+local function trackingRead(fn, empty)
+	local ok, value = pcall(fn)
+	if not ok then return nil end
+	if value == nil then return empty end
+	if ns.Compat.Readable then return ns.Compat.Readable(value) end
+	return value
+end
 
 -- Waypoint UI's public navigation API, when the addon is loaded.
 local function waypointUI()
@@ -160,8 +170,10 @@ end
 -- cleared. An unavailable or restricted read (false) says nothing about it.
 local function readWaypoint()
 	local p = C_Map.GetUserWaypoint()
+	if issecretvalue and issecretvalue(p) then return false end
 	if p == nil then return nil end
 	local map, pos = p.uiMapID, p.position
+	if issecretvalue and issecretvalue(pos) then return false end
 	if not pos then return false end
 	local x, y
 	if pos.GetXY then x, y = pos:GetXY() else x, y = pos.x, pos.y end
@@ -177,16 +189,24 @@ function Bridges.UserWaypoint()
 	return map, x, y
 end
 
-local function samePin(map, x, y)
+-- The client can round a written point. Once we have seen the native
+-- coordinates, even a small change there belongs to a different pin.
+-- Capture them on write, before another pin can arrive in the same frame.
+-- With the marker on, MarkerShowing already does this at the end of sync.
+local function samePin(map, x, y, written)
 	if not (C_Map and C_Map.GetUserWaypoint) then return true end
 	local m, a, b = Bridges.UserWaypoint()
-	return m ~= nil and m == map and math.abs(a - x) < 1e-4 and math.abs(b - y) < 1e-4
+	if not m or m ~= map then return false end
+	if written and written.pinX then return a == written.pinX and b == written.pinY end
+	if not (math.abs(a - x) < 1e-4 and math.abs(b - y) < 1e-4) then return false end
+	if written then written.pinX, written.pinY = a, b end
+	return true
 end
 
 -- A player can replace the game pin before Waypoint UI drops our flag.
 local function ourNavigation(W)
 	local p = wuiLast
-	return p and W and W.IsUserNavigationFlagged(FLAG) and samePin(p.map, p.x / 100, p.y / 100)
+	return p and W and W.IsUserNavigationFlagged(FLAG) and samePin(p.map, p.x / 100, p.y / 100, p)
 end
 
 -- Clears what Polestar set through Waypoint UI or as a tracked quest, never the player's own.
@@ -198,8 +218,8 @@ local function clearWaypointUI(W)
 	end
 	if questSet then
 		local ST = C_SuperTrack
-		if ST and ST.GetSuperTrackedQuestID and ST.SetSuperTrackedQuestID and ST.GetSuperTrackedQuestID() == questSet then
-			ST.SetSuperTrackedQuestID(0)
+		if ST and ST.GetSuperTrackedQuestID and ST.SetSuperTrackedQuestID and trackingRead(ST.GetSuperTrackedQuestID) == questSet then
+			pcall(ST.SetSuperTrackedQuestID, 0)
 		end
 		questSet = nil
 	end
@@ -281,8 +301,8 @@ local function syncWaypointUI(W, label, map, x, y, q)
 	if q and ST and ST.SetSuperTrackedQuestID then
 		if wuiSet then clearWaypointUI(W) end
 		-- Already the tracked quest: nothing to tell the game (or Waypoint UI) again.
-		if not (questSet == q and ST.GetSuperTrackedQuestID and ST.GetSuperTrackedQuestID() == q) then
-			ST.SetSuperTrackedQuestID(q)
+		if not (questSet == q and ST.GetSuperTrackedQuestID and trackingRead(ST.GetSuperTrackedQuestID) == q) then
+			if not pcall(ST.SetSuperTrackedQuestID, q) then return false end
 		end
 		questSet = q
 		return "quest"
@@ -299,6 +319,7 @@ local function syncWaypointUI(W, label, map, x, y, q)
 	end
 	W.NewUserNavigation({ name = label, mapID = map, x = x, y = y, flags = FLAG, suppressAudio = true })
 	wuiSet, wuiLast = true, { label = label, map = map, x = x, y = y }
+	if (not markerOn or markerRestricted) and ns.Get("nav.followBlizzard") then ourNavigation(W) end
 	return "pin"
 end
 
@@ -306,7 +327,7 @@ end
 -- C_Map.GetUserWaypoint to ask, it is taken to be.
 local function ourPin()
 	local at = blizzardAt
-	return at and samePin(at[1], at[2], at[3])
+	return at and samePin(at[1], at[2], at[3], at)
 end
 
 -- Whether the game's map pin is one Polestar set and still holds. The ground trail reads the tilt of the
@@ -328,8 +349,8 @@ local pinWritten = false -- PolestarCharDB.trailPin holds this session's pin (sy
 local function trackOurPin(track)
 	local ST = C_SuperTrack
 	if ST and ST.SetSuperTrackedUserWaypoint then
-		if track or not ST.IsSuperTrackingUserWaypoint or ST.IsSuperTrackingUserWaypoint() then
-			ST.SetSuperTrackedUserWaypoint(track)
+		if track or not ST.IsSuperTrackingUserWaypoint or trackingRead(ST.IsSuperTrackingUserWaypoint) then
+			if not pcall(ST.SetSuperTrackedUserWaypoint, track) then blizzardTracked = false return end
 		end
 		blizzardTracked = track
 	end
@@ -341,15 +362,20 @@ local function restoreTracking()
 	local q, ST = selfQuest, C_SuperTrack
 	selfQuest = nil
 	if not (q and ST and ST.SetSuperTrackedQuestID and inLog(q)) then return end
-	local now = ST.GetSuperTrackedQuestID and ST.GetSuperTrackedQuestID()
-	if (now == nil or now == 0) and not (ST.IsSuperTrackingUserWaypoint and ST.IsSuperTrackingUserWaypoint()) then
-		ST.SetSuperTrackedQuestID(q)
+	if ST.GetSuperTrackedQuestID and trackingRead(ST.GetSuperTrackedQuestID, 0) ~= 0 then return end
+	if not ST.IsSuperTrackingUserWaypoint or trackingRead(ST.IsSuperTrackingUserWaypoint, false) == false then
+		pcall(ST.SetSuperTrackedQuestID, q)
 	end
 end
 
+-- Switching off following releases the arrow. A mirror already enabled must
+-- still leave this pin alone until the player changes or removes it.
+local keepForeign = false
+
 -- A pin in the game that Polestar did not set: the player's own, or another addon's.
 local function foreignPin()
-	if not (C_Map and C_Map.GetUserWaypoint) or Bridges.UserWaypoint() == nil then return false end
+	if not (C_Map and C_Map.GetUserWaypoint) then return keepForeign end
+	if Bridges.UserWaypoint() == nil then return false end
 	return not Bridges.OwnsPin()
 end
 
@@ -360,7 +386,7 @@ local function syncBlizzard(target, W, on, stop, map, x, y, q, refresh, atStop)
 		-- A named pin replaces a plain one of ours (Waypoint UI sets the game's
 		-- pin itself); a tracked quest does not, so ours is cleared (a target
 		-- set as a plain pin before Waypoint UI's API was ready).
-		if blizzardSet and shown == "quest" and ourPin() and C_Map and C_Map.ClearUserWaypoint then C_Map.ClearUserWaypoint() end
+		if blizzardSet and shown == "quest" and ourPin() and C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
 		blizzardSet = false
 		return
 	end
@@ -390,8 +416,9 @@ local function syncBlizzard(target, W, on, stop, map, x, y, q, refresh, atStop)
 			end
 			local point = makePoint(pm, px / 100, py / 100)
 			if point then
-				C_Map.SetUserWaypoint(point)
+				if not pcall(C_Map.SetUserWaypoint, point) then return end
 				blizzardSet, blizzardAt = true, { pm, px / 100, py / 100 }
+				if (not markerOn or markerRestricted) and ns.Get("nav.followBlizzard") then ourPin() end
 				trackOurPin(track)
 				return
 			end
@@ -404,7 +431,7 @@ local function syncBlizzard(target, W, on, stop, map, x, y, q, refresh, atStop)
 		-- its guide puts that pin back when its journey ends, so we remember it,
 		-- and reads that pin cleared under it as the player taking over: it
 		-- stopped guiding the moment Polestar handed it the target.
-		if ourPin() and C_Map and C_Map.ClearUserWaypoint then C_Map.ClearUserWaypoint() end
+		if ourPin() and C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
 	end
 end
 
@@ -432,8 +459,11 @@ local function sync(target, refresh)
 	local pin = enabled and (own or selfPin) and not follower
 	-- Protect the incoming pin even before Journey's deferred read, and
 	-- never write it back while waiting for a removal to be processed.
-	if pin and Nav.journey and Nav.journey.IsBlizzardTarget(target) then pin = false end
-	if pin and (selfPin or ns.Get("nav.followBlizzard")) and foreignPin() then pin = false end
+	if pin and Nav.journey and Nav.journey.IsBlizzardTarget(target) then
+		keepForeign = true
+		pin = false
+	end
+	if pin and (selfPin or keepForeign or ns.Get("nav.followBlizzard")) and foreignPin() then pin = false end
 	local stop, map, x, y, q
 	local guide = false
 	if wantsArrow or (pin and (W or (C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint))) then
@@ -464,7 +494,7 @@ local function sync(target, refresh)
 	end
 	if pin and selfPin and selfQuest == nil and not blizzardSet and not wuiSet then
 		local ST = C_SuperTrack
-		local had = ST and ST.GetSuperTrackedQuestID and ST.GetSuperTrackedQuestID()
+		local had = ST and ST.GetSuperTrackedQuestID and trackingRead(ST.GetSuperTrackedQuestID)
 		selfQuest = type(had) == "number" and had > 0 and had or false
 	end
 	syncBlizzard(target, W, pin, stop, map, x, y, q, refresh, trail or (pin and markerOn))
@@ -491,21 +521,21 @@ end
 -- Whether the game's marker shows the way now: the option on and what Polestar set still tracked, as the game
 -- says (not as remembered: the player, or the game's own quest focus, may track something else over it).
 function Bridges.MarkerShowing()
-	if not markerOn then return false end
+	if not markerOn or markerRestricted then return false end
 	local ST = C_SuperTrack
 	local tracking = ST and ST.IsSuperTrackingUserWaypoint
 	if blizzardSet then
 		if not ourPin() then return false end
-		if tracking then return tracking() and true or false end
+		if tracking then return trackingRead(tracking) and true or false end
 		return blizzardTracked and true or false
 	end
 	if wuiSet then
 		local W = waypointUI()
 		if not ourNavigation(W) then return false end
-		return not tracking or tracking() and true or false
+		return not tracking or trackingRead(tracking) and true or false
 	end
 	if questSet then
-		return ST ~= nil and ST.GetSuperTrackedQuestID ~= nil and ST.GetSuperTrackedQuestID() == questSet
+		return ST ~= nil and ST.GetSuperTrackedQuestID ~= nil and trackingRead(ST.GetSuperTrackedQuestID) == questSet
 	end
 	return false
 end
@@ -521,7 +551,10 @@ local function markerRecheck()
 	if was ~= markerShows then Nav.arrow:Refresh() end
 end
 ns.RegisterEvent("SUPER_TRACKING_CHANGED", markerRecheck)
-ns.RegisterEvent("USER_WAYPOINT_UPDATED", markerRecheck)
+ns.RegisterEvent("USER_WAYPOINT_UPDATED", function()
+	keepForeign = false
+	markerRecheck()
+end)
 
 -- The marker the game draws in the world for its tracked waypoint, visible for the "invalid" state the game
 -- gives it on Forever while nav.gameMarker is on; put back once it goes off (only what we raised).
@@ -530,12 +563,11 @@ local function lightMarker()
 	local invalid = Enum and Enum.NavigationState and Enum.NavigationState.Invalid
 	if type(frame) ~= "table" or type(frame.SetTargetAlphaForState) ~= "function" or not invalid then return end
 	local on = ns.Get("nav.gameMarker") and true or false
-	if on and not markerLit then
-		frame:SetTargetAlphaForState(invalid, 1)
-		markerLit = true
-	elseif not on and markerLit then
-		frame:SetTargetAlphaForState(invalid, 0)
-		markerLit = false
+	if on ~= markerLit then
+		markerRestricted = not pcall(frame.SetTargetAlphaForState, frame, invalid, on and 1 or 0)
+		if not markerRestricted then markerLit = on end
+	else
+		markerRestricted = false
 	end
 end
 Nav.LightMarker = lightMarker
@@ -579,6 +611,12 @@ end
 Nav.RegisterModule(Bridges)
 -- The marker's frame comes with Blizzard's own addon for it, which may load after Polestar.
 ns.OnLogin(lightMarker)
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
+	if markerRestricted then
+		lightMarker()
+		markerRecheck()
+	end
+end)
 ns.RegisterEvent("ADDON_LOADED", function(_, name)
 	if name == "Blizzard_QuestNavigation" then lightMarker() end
 end)
@@ -602,7 +640,7 @@ end)
 -- taken away and the quest the game tracked before it is tracked again, so the game is never left tracking it.
 ns.RegisterEvent("PLAYER_LOGOUT", function()
 	if not selfPin then return end
-	if blizzardSet and ourPin() and C_Map and C_Map.ClearUserWaypoint then C_Map.ClearUserWaypoint() end
+	if blizzardSet and ourPin() and C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
 	blizzardSet = false
 	if wuiSet then clearWaypointUI(waypointUI()) end
 	if selfQuest ~= nil then restoreTracking() end
@@ -620,7 +658,7 @@ ns.OnLogin(function()
 	s.trailPin = nil
 	if type(rec) ~= "table" then return end
 	if C_Map and C_Map.GetUserWaypoint and C_Map.ClearUserWaypoint and samePin(rec[1], rec[2], rec[3]) then
-		C_Map.ClearUserWaypoint()
+		pcall(C_Map.ClearUserWaypoint)
 	end
 	if rec[4] then
 		selfQuest = rec[4]

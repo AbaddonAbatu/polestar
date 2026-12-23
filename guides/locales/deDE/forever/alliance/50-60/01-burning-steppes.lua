@@ -199,7 +199,7 @@ return {
 	["{area:250}: Thaurissan Relics"] = "",
 	-- {area:251} Flame Crest · {npc:8978} Thauris Balgarr
 	-- plural, as words: Thaurissan Relics = {object:153556} Thaurissan Relic
-	["Gather twelve Thaurissan Relics along the southern edge of the ruins below {area:251}, well clear of {npc:8978} (57, rare) to the west."] = "",
+	["Gather twelve Thaurissan Relics in the ruins below {area:251}.\nCareful: watch for {npc:8978} (57, rare) in the western ruins."] = "",
 
 	-- Step 38: Flame Crest
 	-- {quest:4808} Felnok Steelspring · {area:2255} Everlook · {zone:1452} Winterspring · {zone:2482} Mount Hyjal

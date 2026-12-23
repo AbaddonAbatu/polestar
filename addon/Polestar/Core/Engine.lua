@@ -262,6 +262,7 @@ end
 -- made Ishamuhale look handed in at 0/1, #2681).
 Own.logStamp, Own.pastGen, Own.pastVal = 0, {}, {}
 function Own.chainPast(q)
+	if type(q) ~= "number" then return nil end
 	local Q = ns.QuestDB
 	if not (Q and Q.IsLoaded and Q.IsLoaded()) then return nil end
 	local C = Compat()
@@ -860,10 +861,11 @@ end
 -- (Inline: the main chunk is at Lua's 200 locals.)
 local function goalApplies(goal)
 	if not goal then return false end
-	if not Guides.Matches(goal.only, player) or Own.barred(goal) or Own.gone(goal) then return false end
+	if (goal.only and not Guides.Matches(goal.only, player)) or Own.barred(goal) or Own.gone(goal) then return false end
 	-- An escort the player chose to skip (Own.escortChoice, #3439): its accept, work and hand-in are out.
 	if goal.quest and Own.escortChoice(goal.quest) and Own.groupAnswer(goal.quest) == "skip" then return false end
-	local related = Own.availabilityQuest(goal)
+	-- (A goal with a quest has no availability quest: Own.availabilityQuest is not asked.)
+	local related = not goal.quest and Own.availabilityQuest(goal)
 	if related and not goalApplies(related) then return false end
 	-- A purchase goes with the quests that ask for it (Own.boughtFor, #3458): one of them still the character's.
 	local fors = goal.t == "buy" and Own.boughtFor(goal)
@@ -962,7 +964,7 @@ end
 -- the quest's level (CharState().levelWaits: quest id -> { level, guide }),
 -- kept by quest id over a reload or a pack update. The same guide comes back
 -- for one on the level-up (computeCurrent: the first open step); when the
--- guide ends first, the guides after it take it where their route passes its
+-- guide ends first, later guides take it when the route passes its
 -- giver (Own.feederPlan's `carry` chains) instead of dropping it with what
 -- follows. Noted as the route moves past the accept (Own.noteWaits), or past
 -- a `when level>=N` step that takes it (Own.waitsOf); forgotten once the
@@ -1010,6 +1012,7 @@ end
 Own.skipMarks = {}
 function Own.skipMark(goal)
 	local q = goal.quest
+	if type(q) ~= "number" then return nil end
 	local m = Own.skipMarks[q]
 	if not m then
 		m = { reason = "skipped" }
@@ -1028,6 +1031,7 @@ end
 -- Quest q's "closed" mark for accept a, closed for good by quest `by`; the
 -- same table while that holds.
 function Own.closedMark(q, a, by)
+	if type(q) ~= "number" then return nil end
 	local u = unavailable[q]
 	if not (u and u.reason == "closed" and u.accept == a and u.by == by) then
 		u = { reason = "closed", accept = a, by = by }
@@ -1364,9 +1368,22 @@ function Own.groupOpen(step, q)
 		if goal.t == "accept" and goal.quest == q then
 			takes = true
 			local lvl = tonumber(goal.minLevel)
-			if goalApplies(goal) and not unavailableFor(goal) and not (lvl and (player.level or 1) < lvl) and not missingPre(goal) then
+			if goalApplies(goal) and greyNeed(goal) ~= false and not unavailableFor(goal) and not (lvl and (player.level or 1) < lvl) and not missingPre(goal) then
 				return true
 			end
+		end
+	end
+	if not takes and guide then
+		local accs = layoutOf(guide).accepts[q]
+		if accs and #accs > 0 then
+			for _, entry in ipairs(accs) do
+				local g = entry.goal
+				local lvl = tonumber(g.minLevel)
+				if goalApplies(g) and greyNeed(g) ~= false and not unavailableFor(g) and not (lvl and (player.level or 1) < lvl) and not missingPre(g) then
+					return true
+				end
+			end
+			return false
 		end
 	end
 	return not takes
@@ -3297,13 +3314,13 @@ function Own.untouched(g, zone)
 end
 
 -- Another race's starting zone on the character's side (Guides.OtherStart),
--- per guide for the character's race and class.
+-- per guide for the character's race, class and faction.
 Own.otherCache = setmetatable({}, { __mode = "k" })
 function Own.otherStart(g)
 	if not (g and player) then return false end
 	local c = Own.otherCache[g]
-	if not (c and c.race == player.race and c.class == player.class) then
-		c = { race = player.race, class = player.class, v = Guides.OtherStart(g, player) }
+	if not (c and c.race == player.race and c.class == player.class and c.faction == player.faction) then
+		c = { race = player.race, class = player.class, faction = player.faction, v = Guides.OtherStart(g, player) }
 		Own.otherCache[g] = c
 	end
 	return c.v
@@ -3371,7 +3388,9 @@ function Own.chainBars(p, depth)
 	return not questDone(p) and not Compat().IsOnQuest(p) and Own.cannotTake(p, depth + 1)
 end
 function Own.barred(goal)
-	if not (guide and Own.otherStart(guide)) then return false end
+	-- Only a guide with a race list is another race's start (Guides.OtherStart).
+	local races = guide and guide.races
+	if type(races) ~= "table" or #races == 0 or not Own.otherStart(guide) then return false end
 	local q = goal.quest
 	if q then return Own.cannotTake(q) end
 	if not Own.SERVES[goal.t] then return false end
@@ -3858,17 +3877,59 @@ local function pickFor(goal)
 		return cost[a] + extra[a] + order[a] < cost[b] + extra[b] + order[b]
 	end
 	table.sort(list, better)
+	local altTrip
 	if here and not rough then
+		local nav = ns.Nav
+		local usedHearth, noHearth, hasHearth
 		for k = 1, math.min(Own.PLANNED, #list) do
 			local c = list[k]
 			-- From where the player stands: flights, boats, zeppelins, portals, the Hearthstone; kept for the next step that
 			-- ranks the same places. A water to its best stand (Own.standFor), an area to the way in Guide me takes
 			-- (Own.areaWay): the point the arrow leads to, so its minutes and its Guide me agree.
-			local s
-			if c.stands then s = ns.TravelCost(nil, Own.standFor(c, true) or c)
-			elseif areaGoal and hc then s = select(5, Own.areaWay(goal, c, hc, hx, hy))
-			else s = ns.TravelCost(nil, c, true) end
-			if s then cost[c] = s end
+			local s, target, coarse
+			if c.stands then
+				target, coarse = Own.standFor(c, true) or c, false
+				s = ns.TravelCost(nil, target)
+			elseif areaGoal and hc then
+				s = select(5, Own.areaWay(goal, c, hc, hx, hy))
+			else
+				target, coarse = c, true
+				s = ns.TravelCost(nil, target, coarse)
+			end
+			if s then
+				cost[c] = s
+				if target and nav and nav.EstimateUsesHearth and nav.EstimateUsesHearth(target, coarse) then
+					hasHearth = true
+					usedHearth = usedHearth or {}
+					usedHearth[c] = true
+					noHearth = noHearth or {}
+					noHearth[c] = ns.TravelCost(nil, target, coarse, true) or s
+				end
+			end
+		end
+		if hasHearth then
+			local _, margin, minTrip = Own.hearthCost()
+			local bestNoTier, bestNoCost
+			for k = 1, math.min(Own.PLANNED, #list) do
+				local c = list[k]
+				local total = ((noHearth and noHearth[c]) or cost[c]) + extra[c]
+				local t = tier[c]
+				if not bestNoTier or t < bestNoTier or (t == bestNoTier and total < bestNoCost) then
+					bestNoTier, bestNoCost = t, total
+				end
+			end
+			for c in pairs(usedHearth) do
+				if tier[c] == bestNoTier then
+					local alt = bestNoCost - extra[c]
+					local saved = bestNoCost - (cost[c] + extra[c])
+					if alt < minTrip or saved < margin then
+						cost[c] = noHearth[c]
+					elseif alt < noHearth[c] then
+						altTrip = altTrip or {}
+						altTrip[c] = alt
+					end
+				end
+			end
 		end
 		table.sort(list, better)
 	end
@@ -3915,7 +3976,7 @@ local function pickFor(goal)
 		end
 	end
 	if areaGoal then Own.areaLead[goal] = why == "here" and lead and on or nil end
-	p = { list = list, i = #list > 0 and 1 or 0, gen = contextGen, angler = angler, rank = areaGoal and rank or nil, tier = tier, safeFrom = safeFrom, safeMap = safeMap, skillFrom = skillFrom, cost = cost, extra = extra, best = best1, rough = rough or nil }
+	p = { list = list, i = #list > 0 and 1 or 0, gen = contextGen, angler = angler, rank = areaGoal and rank or nil, tier = tier, safeFrom = safeFrom, safeMap = safeMap, skillFrom = skillFrom, cost = cost, extra = extra, altTrip = altTrip, best = best1, rough = rough or nil }
 	if not rough and here and C.GetPlayerWorldPosition then p.pc, p.px, p.py = C.GetPlayerWorldPosition() end
 	picks[goal] = p
 	if areaGoal then Own.applyArea(goal, list[p.i]) end
@@ -4915,7 +4976,7 @@ end
 function Spots.dist(goal, s, c, px, py)
 	local w = Spots.world[s]
 	if w == nil then
-		local sc, wx, wy = Compat().MapToWorld(goal.map, s.x, s.y, goal.f)
+		local sc, wx, wy = Compat().MapToWorld(goal.map, s.x, s.y, s.f or goal.f)
 		w = sc and { sc, wx, wy } or false
 		Spots.world[s] = w
 	end
@@ -5125,10 +5186,19 @@ local function posOf(goal)
 	local s = goal.spots and Spots.get(goal)
 	if s and Own.onePlace(goal) then
 		if #goal.spots == 1 and goal.x then return goal.map, goal.x, goal.y, goal.f, nil, goal.z end
-		return goal.map, s.x, s.y, goal.f, nil, s.z or (s.x == goal.x and s.y == goal.y and goal.z) or nil
+		return goal.map, s.x, s.y, s.f or goal.f, nil, s.z or (s.x == goal.x and s.y == goal.y and goal.z) or nil
 	end
-	if s then return goal.map, s.x, s.y, goal.f, s.r, s.z or (s.x == goal.x and s.y == goal.y and goal.z) or nil end
+	if s then return goal.map, s.x, s.y, s.f or goal.f, s.r, s.z or (s.x == goal.x and s.y == goal.y and goal.z) or nil end
 	return goal.map, goal.x, goal.y, goal.f, nil, goal.z
+end
+
+function Own.altTripOf(goal)
+	local shop = Own.recipeVendor(goal)
+	if shop then return Own.altTripOf(shop) end
+	if not goal.candidates then return nil end
+	local pk = picks[goal]
+	local c = pk and pk.list[pk.i]
+	return c and pk.altTrip and pk.altTrip[c] or nil
 end
 
 -- One of the goal's candidates, and, for a candidate that names the classes
@@ -5228,7 +5298,7 @@ local function skillRank(goal)
 	return rank
 end
 
--- Live-frame percent of an explore goal (Era coordinates converted once).
+-- Live-frame percent of an explore goal (Era coordinates mapped once).
 local livePos = setmetatable({}, { __mode = "k" })
 local function liveXY(goal)
 	if not goal.f then return goal.x, goal.y end
@@ -8725,24 +8795,6 @@ function Own.directText(goal, status)
 		or L["Offered and taken back in one talk: it never goes in your quest log"]
 end
 
--- Quest work a later guide of the chain hands in (the compiled `carriedTo`,
--- that guide's id): the guide window says to keep it (UI.CarriedLine), once
--- per step, on the last such goal of the quest there. Nil for a goal that is
--- not this character's or was skipped, and for one at no step of the loaded
--- guide (#6647: a later guide's pick-up line, at Own.NEXT_STEP, holds that
--- guide's own accept). (On Own: the main chunk is at Lua's 200 locals.)
-function Own.carriedTo(s, g, goal, status)
-	local to = goal.carriedTo
-	local step = to and guide.steps[s]
-	if not step or status == "na" or status == "skipped" then return nil end
-	local goals = step.goals
-	for i = g + 1, #goals do
-		local o = goals[i]
-		if o.carriedTo and o.quest == goal.quest and goalApplies(o) then return nil end
-	end
-	return to
-end
-
 -- Travel steps say what they're for (Fitz, 2026-11-10, #1588: a flight to
 -- Camp Taurajo read as "for no reason"; its work was Feegly and the Great
 -- Lift, south of the camp): a step whose open goals are travel only
@@ -8954,8 +9006,6 @@ local function goalView(s, g, goal, stepStatus, group, skipPurpose)
 		-- A timed quest's accept: the seconds it allows (compiled `limit`,
 		-- quests.json; Quests/Timed.lua says so before it is taken).
 		limit = goal.t == "accept" and goal.limit or nil,
-		-- Quest work a later guide hands in: that guide's id (Own.carriedTo).
-		carriedTo = Own.carriedTo(s, g, goal, status),
 		-- A collect's source (compiled `from`); `inText`: the goal's text
 		-- already names it.
 		source = src,
@@ -9199,6 +9249,7 @@ local function waypointOf(g, goal, at, s, held)
 			or walk and (Own.rides() and L["Ride to %s"] or L["Walk to %s"]):format(subject) or (goalText(goal, verb, subject, detail, kind)),
 		stepIndex = s, goalIndex = g, kind = goal.t, quest = goal.quest,
 		r = goal.r or DEFAULT_RADIUS, area = area,
+		altTrip = (not at and not taken and Own.altTripOf(goal)) or nil,
 		placeGoal = (at ~= nil or (goal.t == "goto" and goal.area ~= nil)) or nil,
 		search = area and (goal.spread or exact) or nil,
 		spots = many and goal.spots or nil, spot = many and Spots.index(goal) or nil, exact = many and exact or nil,
@@ -9810,6 +9861,7 @@ end
 -- Kept per quest once the database has answered.
 Own.escortEnds = {}
 function Own.escortEnd(q)
+	if type(q) ~= "number" then return nil end
 	local e = Own.escortEnds[q]
 	if e ~= nil then return e or nil end
 	local Q = ns.QuestDB
@@ -9840,7 +9892,7 @@ local function sameWaypoint(a, b)
 		and a.x == b.x and a.y == b.y and a.f == b.f
 		and a.label == b.label and a.kind == b.kind and a.r == b.r
 		and a.z == b.z and a.area == b.area and a.search == b.search and a.placeGoal == b.placeGoal
-		and a.travel == b.travel and a.keepHearth == b.keepHearth and a.via == b.via and a.rest == b.rest
+		and a.travel == b.travel and a.keepHearth == b.keepHearth and a.altTrip == b.altTrip and a.via == b.via and a.rest == b.rest
 		and a.escort == b.escort and a.warning == b.warning
 end
 
@@ -11395,6 +11447,24 @@ local function checkShape(g)
 	local h = shapeOf(g)
 	local stored = s.shapes[g.id]
 	local oldKeys = s.stepKeys[g.id]
+	-- Profession guides place the player by live skill rank and known recipes,
+	-- never by update-passed steps (`gone`/`added`): clear any stale update
+	-- passes so an updated profession guide never hides its remaining steps
+	-- and reads as complete (#4874).
+	if g.category == "Professions" then
+		local had = (type(s.gone) == "table" and s.gone[g.id] ~= nil)
+			or (type(s.added) == "table" and s.added[g.id] ~= nil)
+			or (type(s.passedBefore) == "table" and s.passedBefore[g.id] ~= nil)
+		if had then
+			if type(s.gone) == "table" then s.gone[g.id] = nil end
+			if type(s.added) == "table" then s.added[g.id] = nil end
+			if type(s.passedBefore) == "table" then s.passedBefore[g.id] = nil end
+			if type(s.guideDone) == "table" then s.guideDone[g.id] = nil end
+			if type(s.guideEnds) == "table" then s.guideEnds[g.id] = nil end
+			if type(s.guidePassed) == "table" then s.guidePassed[g.id] = nil end
+			Own.goneGen = Own.goneGen + 1
+		end
+	end
 	if Own.restoreFactionPasses(g, oldKeys, type(s.gone) == "table" and s.gone[g.id]) then Own.goneGen = Own.goneGen + 1 end
 	Own.restoreFactionPasses(g, oldKeys, type(s.added) == "table" and s.added[g.id])
 	local before = type(s.passedBefore) == "table" and s.passedBefore[g.id]
@@ -11497,6 +11567,7 @@ function Own.goalId(goal)
 end
 
 function Own.noteAdded(g, map, old)
+	if g.category == "Professions" then return end
 	local kept = {}
 	for _, j in pairs(map) do kept[j] = true end
 	-- Where the save's guide had each goal, in the new guide's numbers: a kept
@@ -11815,6 +11886,7 @@ Own.goneCache = setmetatable({}, { __mode = "k" })
 -- guide whose quest work is open there and whose quest is not handed in
 -- (Own.backInPlay).
 function Own.passAdded()
+	if guide and guide.category == "Professions" then return end
 	local s = ns.CharState()
 	local added = type(s.added) == "table" and s.added[guide.id]
 	if not added then return end
@@ -12080,6 +12152,7 @@ end
 
 -- The row's Skip: the quest is skipped (Engine.SkipQuest) and the row goes.
 function Engine.SkipBehind(q)
+	if type(q) ~= "number" then return false end
 	local b = guide and ns.CharState().behind
 	if type(b) == "table" and b[guide.id] then b[guide.id][q] = nil end
 	return Engine.SkipQuest(q, true)
@@ -12117,7 +12190,10 @@ end
 -- Whether `step` (or `goal`) of the loaded guide is one an update passed.
 function Own.gone(x)
 	if not guide then return false end
-	local set = Own.goneOf()
+	-- The set the loaded guide's cache holds at this generation is read as Own.goneOf does.
+	local c = Own.goneCache[guide]
+	local set
+	if c and c.gen == Own.goneGen then set = c.set else set = Own.goneOf() end
 	return set and set[x] == true or false
 end
 
@@ -13970,6 +14046,89 @@ function Own.queueGroupSkips(from, to)
 	end
 end
 
+-- Only announce optional work the player started (#5587). A hand-in that
+-- isn't ready would just repeat the notice for the missing objective.
+-- Remember announced goals weakly so retracing a step stays quiet without
+-- keeping an unloaded guide alive or adding to the character save.
+Own.optionalSaid = setmetatable({}, { __mode = "k" })
+function Own.optionalNoticeOpen(s, g, goal)
+	local q = goal.quest
+	return Compat().IsOnQuest(q) and not ns.Hidden() and not ns.PauseHides("nagging")
+		and ns.Get("guideWindow.questLogNotices") ~= false and not Own.questSkipped(q) and not Own.goalSkipped(s, g)
+		and not isSkipped(s) and stepApplies(guide.steps[s]) and goalApplies(goal)
+		and (goal.t ~= "turnin" or Compat().IsQuestReadyForTurnIn(q)) and not goalDone(s, g, goal)
+end
+
+-- Check the quest and objective first. Only matching goals need their
+-- character conditions evaluated. A later hand-in is not another chance
+-- to collect an item, and a dismissed goal is not another visit.
+function Own.workedLater(s, goal)
+	if goal.t == "turnin" then
+		for _, t in ipairs(layoutOf(guide).turnins[goal.quest] or NONE) do
+			if t.s > s and not isSkipped(t.s) and not Own.goalSkipped(t.s, t.g)
+				and stepApplies(t.step) and goalApplies(t.goal) then return true end
+		end
+		return false
+	end
+	for j = s + 1, #guide.steps do
+		local step = guide.steps[j]
+		for g, o in ipairs(step.goals) do
+			if o.quest == goal.quest and o.t ~= "accept" and o.t ~= "note" and o.t ~= "abandon"
+				and o.t ~= "turnin" and (not goal.oi or not o.oi or o.oi == goal.oi)
+				and not isSkipped(j) and not Own.goalSkipped(j, g) and stepApplies(step) and goalApplies(o) then return true end
+		end
+	end
+	return false
+end
+
+function Own.queueOptionalSkips(from, to)
+	-- A manual skip can pass optional-only steps beyond the step clicked.
+	if isSkipped(from) then return end
+	local queue = Own.skipQueue[guide.id]
+	for s = from, (to or #guide.steps + 1) - 1 do
+		local step = guide.steps[s]
+		if not step.along then
+			for g, goal in ipairs(step.goals) do
+				local q = goal.quest
+				if goal.optional and q and goal.t ~= "accept" and goal.t ~= "note" and goal.t ~= "abandon"
+					and not (queue and queue.seen[q]) and not Own.optionalSaid[goal]
+					and Own.optionalNoticeOpen(s, g, goal) and not Own.workedLater(s, goal) then
+					if not queue then
+						queue = { from = s, skips = {}, seen = {} }
+						Own.skipQueue[guide.id] = queue
+					end
+					queue.seen[q] = true
+					local what = (goal.item and (ns.Names.Item(goal.item) or goal.itemName))
+						or (goal.npc and (ns.Names.Npc(goal.npc) or goal.target)) or goal.target
+					local text = goal.t == "turnin" and L["Optional, not handed in"]
+						or what and L["Optional, still open: %s"]:format(what) or L["Optional, still open"]
+					local entry = { quest = q, title = questTitle(goal), reason = "optional", text = text }
+					if pin then entry.s, entry.g = s, g else Own.optionalSaid[goal] = true end
+					queue.skips[#queue.skips + 1] = entry
+				end
+			end
+		end
+	end
+end
+
+-- The player may have finished, skipped or dropped a quest while looking
+-- at another step. Recheck held entries before returning to the live step.
+function Own.releaseSkips(skips)
+	for i = #skips, 1, -1 do
+		local k = skips[i]
+		if k.s then
+			local step = guide.steps[k.s]
+			local goal = step and step.goals[k.g]
+			if goal and goal.quest == k.quest and (not computed or computed > k.s) and Own.optionalNoticeOpen(k.s, k.g, goal) then
+				Own.optionalSaid[goal] = true
+				k.s, k.g = nil, nil
+			else
+				table.remove(skips, i)
+			end
+		end
+	end
+end
+
 -- The live step went back from `to` to `from`: hold it at `to` for every
 -- accept in between whose quest left the log (not done, not skipped), and
 -- ask (Engine.LostQuestion). A held quest back in the log, done or skipped
@@ -14423,9 +14582,19 @@ function Engine.WaitingQuests(id, toId)
 	return out
 end
 
+-- Like StepChangeFollows, expose the cause only during dispatch. Keep the
+-- public event arguments stable and restore the outer cause on nested calls.
+function Own.fireMove(event, value, automatic)
+	local was = Own.automaticMove
+	Own.automaticMove = automatic
+	ns.Fire(event, value)
+	Own.automaticMove = was
+end
+function Engine.AutomaticStepChange() return Own.automaticMove == true end
+
 -- Evaluate the loaded tab. Only the active tab announces step and waypoint
 -- changes; background tabs keep their state for GetTabs and automation.
-local function evaluateLoaded(active)
+local function evaluateLoaded(active, automatic)
 	if not guide then
 		current, computed, pin = nil, nil, nil
 		if active and waypoint ~= nil then
@@ -14542,14 +14711,18 @@ local function evaluateLoaded(active)
 		if wasComputed and (not computed or computed > wasComputed) then
 			Own.queueSkips(wasComputed)
 			Own.queueGroupSkips(wasComputed, computed)
+			Own.queueOptionalSkips(wasComputed, computed)
 		end
 		if oldPin and pin ~= oldPin and oldPin ~= wasComputed and (not newCurrent or newCurrent > oldPin) then Own.queueSkips(oldPin) end
 		local q = Own.skipQueue[guide.id]
 		if q and not pin then
 			Own.skipQueue[guide.id] = nil
-			ns.Fire("STEP_SKIPPED", q.from, newCurrent, q.skips)
-			-- Back on the live step without a step change: repaint for the notice.
-			if not changed then lastSig = nil end
+			Own.releaseSkips(q.skips)
+			if #q.skips > 0 then
+				ns.Fire("STEP_SKIPPED", q.from, newCurrent, q.skips)
+				-- Back on the live step without a step change: repaint for the notice.
+				if not changed then lastSig = nil end
+			end
 		end
 	end
 	if active and (computed ~= wasComputed or placing ~= wasPlacing or Own.evalMutated) then
@@ -14588,7 +14761,7 @@ local function evaluateLoaded(active)
 		lastSig = signature()
 		Own.stepWillFire = prevWillFire
 		tabsDirty = true
-		if active then ns.Fire("STEP_CHANGED", current) end
+		if active then Own.fireMove("STEP_CHANGED", current, automatic) end
 	else
 		local sig = signature()
 		if sig ~= lastSig then
@@ -14656,8 +14829,8 @@ local function evaluateLoaded(active)
 				end
 				resetLoaded(nextId, true)
 				persist()
-				if active then ns.Fire("GUIDE_CHANGED", nextId) end
-				evaluateLoaded(active)
+				if active then Own.fireMove("GUIDE_CHANGED", nextId, automatic) end
+				evaluateLoaded(active, automatic)
 				return
 			end
 		end
@@ -15098,10 +15271,14 @@ function Own.backgroundNext()
 	end
 	if not more then Own.backgroundDue = {} end
 	if not tab then return end
-	Own.evaluateTab(tab)
 	if more and not Own.backgroundQueued then
 		Own.backgroundQueued = true
 		ns.After(0, Own.backgroundNext)
+	end
+	if ns.SafeCall then
+		ns.SafeCall(Own.evaluateTab, tab)
+	else
+		Own.evaluateTab(tab)
 	end
 end
 
@@ -15306,7 +15483,8 @@ end
 -- is what it saw open; sawIncomplete: a guide done in the same frame hands
 -- off in its tab), and `now` (a tab whose place a caller needs as it is now),
 -- said with the rest.
-local function evaluate(now, fromFlush)
+local function evaluate(now, reason)
+	local fromFlush = reason == "flush"
 	lastEval = GetTime()
 	generation = generation + 1
 	if not fromFlush or now ~= nil then Own.nonTickDirty = true end
@@ -15415,7 +15593,9 @@ local function evaluate(now, fromFlush)
 			end
 		end
 	end
-	evaluateLoaded(true)
+	-- A flush, a refresh on show and an in-place guide update all move the
+	-- guide without the player choosing a different destination.
+	evaluateLoaded(true, reason ~= nil)
 	Own.watchHearth()
 	Own.watchWait()
 	Own.progressQueue() -- a progress count that waited for this evaluation
@@ -15464,7 +15644,7 @@ local flushWatch
 local function flush()
 	scheduled = false
 	flushWatch:Hide()
-	evaluate(nil, true)
+	evaluate(nil, "flush")
 end
 
 local function armFlush(wait)
@@ -15510,7 +15690,7 @@ Engine.RequestUpdate = requestUpdate
 -- guide, STEP_CHANGED follows GUIDE_CHANGED at once: while GUIDE_CHANGED is
 -- handed out, Engine.StepChangeFollows() says so, and a reader that redraws
 -- the same way for both (the guide window) draws once, for STEP_CHANGED.
-local function announceActive()
+local function announceActive(automatic)
 	generation = generation + 1
 	Own.progVer = Own.progVer + 1
 	Own.keptVer = Own.keptVer + 1
@@ -15518,9 +15698,9 @@ local function announceActive()
 	if not player then refreshPlayer() end
 	local was = Own.stepFollows
 	Own.stepFollows = guide ~= nil
-	ns.Fire("GUIDE_CHANGED", guide and guide.id or nil)
+	Own.fireMove("GUIDE_CHANGED", guide and guide.id or nil, automatic)
 	Own.stepFollows = was
-	if guide then ns.Fire("STEP_CHANGED", current) end
+	if guide then Own.fireMove("STEP_CHANGED", current, automatic) end
 	waypoint = findWaypoint()
 	ns.Fire("WAYPOINT_CHANGED", waypoint)
 end
@@ -15597,11 +15777,11 @@ function Engine.ReloadTab(id)
 	if active then
 		local was = Own.stepFollows
 		Own.stepFollows = true
-		ns.Fire("GUIDE_CHANGED", id)
+		Own.fireMove("GUIDE_CHANGED", id, true)
 		Own.stepFollows = was
 	end
-	evaluate(tabs[index])
-	if active and tabs[activeIndex] == tabs[index] and current == nil and not completedFired[id] then ns.Fire("STEP_CHANGED", nil) end
+	evaluate(tabs[index], "reload")
+	if active and tabs[activeIndex] == tabs[index] and current == nil and not completedFired[id] then Own.fireMove("STEP_CHANGED", nil, true) end
 	return index
 end
 
@@ -18377,11 +18557,20 @@ function Own.stepView(i, skipPurpose)
 	local status = stepStatusOf(i)
 	local groups, focus, groupOf = stepGroups(i)
 	local goals = {}
-	local shared
+	local shared, carried
 	for g, goal in ipairs(step.goals) do
 		goals[g] = goalView(i, g, goal, status, groupOf[g], skipPurpose)
 		goals[g].pinOpen = Own.pinOpen(i, goal) or nil
 		local v = goals[g]
+		-- Keep the hand-in note on the last eligible row per quest. Only a
+		-- step view has these siblings: a nearby pick-up can belong to another
+		-- guide and have no local step (#6647, #6810).
+		if goal.carriedTo and goal.quest and v.status ~= "na" and v.status ~= "skipped" then
+			carried = carried or {}
+			local previous = carried[goal.quest]
+			if previous then previous.carriedTo = nil end
+			carried[goal.quest], v.carriedTo = v, goal.carriedTo
+		end
 		if v.progress and v.progress.kind == "shared" and v.status ~= "skipped" then
 			shared = shared or {}
 			if not shared[goal.item] then shared[goal.item] = v end
@@ -18834,10 +19023,13 @@ Own.HERE_INDEX_RETRY = 10 -- seconds before an index with goals of maps not know
 function Own.hereGoalsOn(c)
 	local idx = Own.hereIndex[guide]
 	if not idx or (idx.unplaced and GetTime() - idx.at >= Own.HERE_INDEX_RETRY) then
-		idx = { at = GetTime(), unplaced = false, by = {}, uses = {}, worked = {}, workAt = {} }
+		idx = { at = GetTime(), unplaced = false, by = {}, uses = {}, worked = {}, workAt = {}, gates = {} }
 		local verbs = Own.HERE_VERBS
 		for s, step in ipairs(guide.steps) do
 			for g, goal in ipairs(step.goals) do
+				if (goal.t == "rep" or goal.t == "skill") and blocks(goal) then
+					idx.gates[#idx.gates + 1] = { s = s, g = g }
+				end
 				if goal.t == "use" and goal.quest and goal.item then
 					local items = idx.uses[goal.quest]
 					if not items then
@@ -19254,6 +19446,14 @@ function Own.aheadOk(i, j, a, ready, near)
 	local u = unavailableFor(a)
 	if u then return false, "unavailable (" .. tostring(u.reason) .. ")" end
 	if ready then
+		-- A planned pickup waits for this step's level gate. At an open NPC
+		-- window the offer itself decides whether the quest is available.
+		for n = 1, j - 1 do
+			local gate = guide.steps[i].goals[n]
+			if gate.t == "level" and not gate.optional and goalApplies(gate) and not Own.levelReached(gate.level, gate.frac) then
+				return false, "needs level " .. gate.level
+			end
+		end
 		local function met(p) return questDone(p) or ready[p] end
 		-- Route planning can count a parent still to come. A pickup now needs
 		-- it in the log, and a combined visit must not hand it in first.
@@ -19841,6 +20041,7 @@ end
 -- middle (Lookup.Walk: Nikova Raskol's round of Old Town, #3019), so the
 -- line measures to it, the maps circle it and the line says she walks.
 function Own.strandGoal(q, map)
+	if type(q) ~= "number" then return nil end
 	if Own.strandMap ~= map then Own.strandGoals, Own.strandMap = {}, map end
 	local goal = Own.strandGoals[q]
 	if goal ~= nil then return goal or nil end
@@ -19932,7 +20133,9 @@ function Own.hereOffRoute(list, n, live)
 	local C = Compat()
 	local map = C.GetPlayerMapPosition()
 	if not map then return n end
-	if Own.offMap ~= map then Own.offGoals, Own.offMap = {}, map end
+	if Own.offMap ~= map or Own.offGuide ~= guide or Own.offCodex ~= Own.hereCodexLoaded then
+		Own.offGoals, Own.offMap, Own.offGuide, Own.offCodex = {}, map, guide, Own.hereCodexLoaded
+	end
 	local have
 	for _, q in ipairs(C.GetLogQuests() or NONE) do
 		if not C.IsQuestReadyForTurnIn(q) and not C.IsQuestFailed(q) and not Own.questSkipped(q)
@@ -19946,13 +20149,13 @@ function Own.hereOffRoute(list, n, live)
 					if not o.finished then
 						local g = q * 100 + line
 						local goal = Own.offGoals[g]
+						local plan = goal ~= false and ns.RoutePlan and ns.RoutePlan.GetTurnIn(q)
 						if goal == nil then
-							goal = Own.objectiveGoal(q, line, o)
+							goal = Own.objectiveGoal(q, line, o, plan and plan.guide)
 							if not (goal.map == map and goal.spots and Own.HERE_VERBS[goal.t]) then goal = false end
 							Own.offGoals[g] = goal
 						end
 						if goal then
-							local plan = ns.RoutePlan and ns.RoutePlan.GetTurnIn(q)
 							local later = plan and not plan.pickupOnly and (plan.status == "later" or plan.status == "future" or plan.status == "other")
 							n = n + 1
 							list[n] = { s = Own.OFF_STEP, g = g, goal = goal, kind = "work", left = o.numRequired - o.numFulfilled, places = #goal.spots,
@@ -20225,6 +20428,7 @@ end
 function Own.hereBuild()
 	Own.hereDirty = false
 	Own.hereOwed = false
+	Own.hereRep, Own.hereSkill = false, false
 	local Q, X = ns.QuestDB, ns.Codex
 	Own.hereQdbLoaded = (Q and Q.IsLoaded and Q.IsLoaded()) and true or false
 	Own.hereCodexLoaded = (X and X.IsLoaded and X.IsLoaded()) and true or false
@@ -20238,6 +20442,8 @@ function Own.hereBuild()
 	end
 	local list, n = {}, 0
 	Own.hereAll, Own.hereEscort = list, false
+	-- Release the old shortlist even when the new guide needs no shortlist.
+	for i = #Own.herePicked, 1, -1 do Own.herePicked[i] = nil end
 	local live = computed
 	local active = guide and live and logReady and ns.Get("behavior.whileHere")
 	local fullPc = active and not (ns.LiteMode and ns.LiteMode()) and pc or nil
@@ -20257,8 +20463,14 @@ function Own.hereBuild()
 	local hq = Own.hereQuests
 	for k in pairs(hq) do hq[k] = nil end
 	for i = 1, n do
-		local q = list[i].goal and list[i].goal.quest
+		local e = list[i]
+		local q = e.goal and e.goal.quest
 		if q then hq[q] = true end
+		-- Reserve the measurement at build time. Adding eight keys directly to
+		-- the candidate would double its table on the first poll.
+		if e.kind == "work" and e.goal.spots then
+			e.measure = { c = false, x = false, y = false, top = false, lvl = false, spots = false, best = false, spot = false }
+		end
 	end
 	-- The poll measures them all, or the nearest HERE_MAX (picked at its next
 	-- run, from where the player stands).
@@ -20372,6 +20584,9 @@ function Own.hereCollect(list, live, pc)
 		-- for an accept that passes the cheap checks), and the level they may
 		-- be: what rules most accepts out before the costly checks.
 		local takes, room = Own.hereTurnins, nil
+		-- Candidates are in route order. Check each required rank once, including
+		-- the live step, before offering a pickup beyond it (#7104).
+		local gates, nextGate = Own.hereIndex[guide].gates, 1
 		local level = player.level or 1
 		local topQ = level + Own.HERE_ABOVE
 		-- Quests an update passed behind the player (Engine.GetBehind): their
@@ -20401,6 +20616,17 @@ function Own.hereCollect(list, live, pc)
 				local on = C.IsOnQuest(q)
 				local take = not on and takes and goal.t == "accept" and (s > live or carried or fresh) and not goal.limit and not goal.optional and not goal.either
 					and (tonumber(goal.qlvl) or 0) <= topQ and (tonumber(goal.minLevel) or 0) <= level and not questDone(q) and not missingPre(goal)
+				while take and gates[nextGate] do
+					local gate = gates[nextGate]
+					local t, j = gate.s, gate.g
+					if t > s or (t == s and j >= g) then break end
+					local rank = steps[t].goals[j]
+					if t >= live and stepApplies(steps[t]) and not isSkipped(t) and goalApplies(rank) and not Own.goalSkipped(t, j) then
+						if rank.t == "rep" then Own.hereRep = true else Own.hereSkill = true end
+						if not goalDone(t, j, rank) then takes, take = false, false end
+					end
+					nextGate = nextGate + 1
+				end
 				if take then
 					if room == nil then room = Own.logRoom() >= 1 end
 					take = room
@@ -20575,13 +20801,31 @@ function Own.hereDistance(e, c, px, py)
 		if led then
 			best, e.spot = Spots.dist(goal, led, c, px, py), led
 		elseif spots then
-			local top, lvl = Own.hereTop, goal.lvl
-			for i = 1, #spots do
-				local s = spots[i]
-				local l = s.lvl or lvl
-				if not (l and top and l > top) then
-					local d = Spots.dist(goal, s, c, px, py)
-					if d and (not best or d < best) then best, e.spot = d, s end
+			-- A candidate belongs to one build. Spot records are fixed within a list.
+			-- Cache only the geometric result, before the live wait and sight checks.
+			local top, lvl, m = Own.hereTop, goal.lvl, e.measure
+			if m and m.c == c and m.x == px and m.y == py and m.top == top and m.lvl == lvl and m.spots == spots then
+				best = m.best
+				if best then e.spot = m.spot end
+			else
+				local world, at = Spots.world, nil
+				for i = 1, #spots do
+					local s = spots[i]
+					local l = s.lvl or lvl
+					if not (l and top and l > top) then
+						-- Spots.dist resolves a place on its first use.
+						local w, d = world[s], nil
+						if w == nil then
+							d = Spots.dist(goal, s, c, px, py)
+						elseif w and w[1] == c then
+							d = ((w[2] - px) ^ 2 + (w[3] - py) ^ 2) ^ 0.5
+						end
+						if d and (not best or d < best) then best, at = d, s end
+					end
+				end
+				if best then e.spot = at end
+				if m then
+					m.c, m.x, m.y, m.top, m.lvl, m.spots, m.best, m.spot = c, px, py, top, lvl, spots, best, at
 				end
 			end
 		else
@@ -20830,9 +21074,11 @@ function Own.hereMayShow(e, d)
 	local nav = ns.Nav
 	if not (nav and nav.EstimateTravel) then return true end
 	local goal, s, to = e.goal, e.spot, Own.hereTo
-	to.map, to.f = goal.map, goal.f
+	to.map, to.f = goal.map, s and s.f or goal.f
 	to.x, to.y = s and s.x or goal.x, s and s.y or goal.y
+	to.z = s and s.z or (to.x == goal.x and to.y == goal.y and goal.z) or nil
 	local ok, seconds = pcall(nav.EstimateTravel, nil, to, true, true)
+	to.z = nil
 	if not (ok and type(seconds) == "number") then return true end
 	return seconds * Own.HERE_SPEED <= d * Own.HERE_WALK + 20
 end
@@ -21326,15 +21572,20 @@ end
 
 -- What the bug report says of the lines (UI/Report.lua): { on, radius,
 -- turnins (a hand-in's seconds out of the way, false with hand-ins off),
--- candidates, shown = { { text, quest, step, index, yards }, ... } } with
--- lines, else `nearest` (the nearest candidate: { quest, step, index, yards,
--- seen, detour (a hand-in's seconds out of the way) }, nil without one
+-- candidates, shown = { { text, quest, step, index, here, dungeon, yards }, ... } }
+-- with lines, else `nearest` (the same fields with seen and detour
+-- (a hand-in's seconds out of the way) instead of text, nil without one
 -- measurable) and `why` none shows: "off", "another
 -- step in view", "no candidates", "no position", Own.hereBlocked's reason,
 -- "in combat", "quiet (dismissed, this zone)", "expired (...)", "out of
 -- radius", "left to the route (...)", "out of the way (...)", "turned away
 -- (...)", or "in reach, next poll".
 function Engine.WhileHereState()
+	-- Several kinds share a synthetic step. Keep the source even for a
+	-- candidate outside the radius, which has no view yet.
+	local function entry(e, yards, text)
+		return { quest = e.goal.quest, step = e.s, index = e.g, here = e.kind, dungeon = e.dungeon, yards = yards, text = text }
+	end
 	local on = ns.Get("behavior.whileHereTurnins")
 	local st = { on = ns.Get("behavior.whileHere") and true or false, candidates = Own.hereAllN,
 		radius = Own.hereRadius or tonumber(ns.Get("behavior.whileHereRadius")) or 180,
@@ -21345,7 +21596,7 @@ function Engine.WhileHereState()
 		for i = 1, Own.hereOnN do
 			local e = Own.hereOn[i]
 			local v = Own.hereViewOf(e)
-			st.shown[i] = { text = v.hereText, quest = e.goal.quest, step = e.s, index = e.g, yards = v.yards }
+			st.shown[i] = entry(e, v.yards, v.hereText)
 		end
 		return st
 	end
@@ -21360,11 +21611,16 @@ function Engine.WhileHereState()
 		end
 	end
 	if best then
-		st.nearest = { quest = best.goal.quest, step = best.s, index = best.g, yards = math.floor(bestD + 0.5), seen = best.seen or false,
-			detour = best.kind == "turnin" and math.floor(best.detour + 0.5) or nil }
+		st.nearest = entry(best, math.floor(bestD + 0.5))
+		st.nearest.seen = best.seen or false
+		if best.kind == "turnin" then st.nearest.detour = math.floor(best.detour + 0.5) end
 	end
 	if not st.on then
 		st.why = "off"
+	elseif cur and Own.hereHeld then
+		-- An instance can hide both the hint and the player's position.
+		local riding = ns.Transit and ns.Transit.Riding and ns.Transit.Riding()
+		st.why = Own.hereBlocked() or (riding and "in transit") or (c and "waiting for next poll" or "no position")
 	elseif cur then
 		st.why = "another step in view"
 	elseif Own.hereAllN == 0 then
@@ -21416,6 +21672,10 @@ end
 -- settings, and a spell or recipe learned (a pick-up's step `when !knows`: a
 -- camp item closes its Camping 101, #4613).
 function Own.hereChanged() Own.hereDirty = true end
+-- A rank can unlock a pickup without moving the live step.
+for _, event in ipairs({ "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE" }) do
+	ns.RegisterEvent(event, function() if Own.hereRep then Own.hereDirty = true end end)
+end
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP" }) do
 	ns.RegisterEvent(event, Own.hereChanged)
 end
@@ -22528,6 +22788,7 @@ end
 -- objective's own words, by the line's type, when the database has nothing
 -- to name. Kept for the pinned quest (Own.pinBuilt).
 function Own.pinBuild(q, line, o)
+	if type(q) ~= "number" then return nil end
 	local built = Own.pinBuilt[q]
 	if not built then
 		built = {}
@@ -22557,13 +22818,45 @@ function Own.objectiveUseItem(q, npc)
 	return nil
 end
 
+-- A carried quest can have its cave points in the guide that hands it in
+-- (#6626). Copy only positions for this exact objective on the current map.
+function Own.objectivePlaces(goal, map, id)
+	local src = id and Guides.Get(id) or guide
+	if not (src and player and Guides.GuideMatches(src, player)) then return end
+	local idx = Own.hereIndex[src]
+	if idx and not idx.workAt[goal.quest] then return end
+	local steps, fresh = Guides.Peek(src.id)
+	for _, step in ipairs(steps or NONE) do
+		for _, g in ipairs(step.goals) do
+			if g.quest == goal.quest and g.oi == goal.oi and g.t == goal.t and g.map == map
+				and g.item == goal.item and g.object == goal.object and (goal.t == "collect" or g.npc == goal.npc)
+				and Guides.Matches(step.only, player) and Guides.Matches(g.only, player) then
+				local spots = {}
+				if g.x and g.y and g.z then spots[1] = { x = g.x, y = g.y, z = g.z, r = g.r or 0 } end
+				for _, sp in ipairs(g.spots or NONE) do
+					if sp.z and not (sp.x == g.x and sp.y == g.y and sp.z == g.z) then
+						spots[#spots + 1] = { x = sp.x, y = sp.y, z = sp.z, r = sp.r or 0, lvl = sp.lvl }
+					end
+				end
+				if spots[1] then
+					goal.map, goal.f, goal.spots, goal.lvl = map, g.f, spots, g.lvl
+					goal.x, goal.y, goal.z = spots[1].x, spots[1].y, spots[1].z
+					Guides.Unpeek(src.id, fresh)
+					return true
+				end
+			end
+		end
+	end
+	Guides.Unpeek(src.id, fresh)
+end
+
 -- Own.pinBuild's goal, built afresh.
-function Own.objectiveGoal(q, line, o)
+function Own.objectiveGoal(q, line, o, routeGuide)
 	local Q = ns.QuestDB
 	local rec = Q and Q.IsLoaded() and Q.GetQuest(q)
 	local ob = rec and rec.objectives[line]
 	local goal = { quest = q, oi = line, title = rec and rec.title or nil, t = "kill", text = Compat().ObjectiveLabel(o.text) }
-	local at
+	local at, object
 	if ob and ob.kind == "kill" then
 		at = Q.GetNpc(ob.id)
 		goal.npc, goal.target = ob.id, at and at.name
@@ -22579,9 +22872,10 @@ function Own.objectiveGoal(q, line, o)
 	elseif ob and ob.kind == "item" then
 		local item = Q.GetItem(ob.id)
 		goal.t, goal.item, goal.itemName = "collect", ob.id, item and item.name
-		at = item and ((item.droppers[1] and Q.GetNpc(item.droppers[1].id)) or (item.objects[1] and Q.GetObject(item.objects[1].id)))
+		at = item and item.droppers[1] and Q.GetNpc(item.droppers[1].id)
+		if not at and item and item.objects[1] then at, object = Q.GetObject(item.objects[1].id), true end
 	elseif ob and ob.kind == "object" then
-		at = Q.GetObject(ob.id)
+		at, object = Q.GetObject(ob.id), true
 		goal.t, goal.object, goal.objName = "interact", ob.id, at and at.name
 	elseif ob and ob.kind == "event" and ob.map then
 		goal.map, goal.x, goal.y, goal.f = ob.map, ob.x, ob.y, ob.f
@@ -22596,22 +22890,36 @@ function Own.objectiveGoal(q, line, o)
 		end
 	end
 	if goal.target or goal.npcName or goal.itemName or goal.objName then goal.text = nil end
+	local here = Compat().GetPlayerMapPosition()
+	if ob and here and Own.HERE_VERBS[goal.t] and Own.objectivePlaces(goal, here, routeGuide) then return goal end
 	if at and at.spawns and #at.spawns > 0 then
-		local here = Compat().GetPlayerMapPosition()
 		local count, best = {}, nil
 		for _, sp in ipairs(at.spawns) do
 			count[sp.map] = (count[sp.map] or 0) + 1
 			if not best or count[sp.map] > count[best] then best = sp.map end
 		end
 		local map = count[here or 0] and here or best
+		-- QuestDB clusters have no floor. Only borrow one from a loaded
+		-- Codex record at the same point in the same coordinate frame.
+		local X = ns.Codex
+		local lookup = X and X.IsLoaded and X.IsLoaded() and X[object and "Object" or "Npc"]
+		local entity = lookup and at.id and lookup(at.id)
 		local spots = {}
 		for _, sp in ipairs(at.spawns) do
 			if sp.map == map then
-				spots[#spots + 1] = { x = sp.x, y = sp.y, r = sp.r or 0 }
-				goal.f = goal.f or sp.f
+				if #spots == 0 then goal.f = sp.f end
+				local z = sp.z
+				if not z and entity then
+					for _, p in ipairs(entity.spawns or NONE) do
+						if p.map == map and p.f == sp.f and p.x == sp.x and p.y == sp.y and p.z then z = p.z break end
+					end
+				end
+				local frame = sp.f
+				if not frame and goal.f then frame = "l" end
+				spots[#spots + 1] = { x = sp.x, y = sp.y, z = z, r = sp.r or 0, f = frame }
 			end
 		end
-		goal.map, goal.x, goal.y, goal.spots = map, spots[1].x, spots[1].y, spots
+		goal.map, goal.x, goal.y, goal.z, goal.spots = map, spots[1].x, spots[1].y, spots[1].z, spots
 	end
 	return goal
 end
@@ -23023,7 +23331,7 @@ end
 
 -- Items the open guides still need in the bags, so they are kept, never
 -- sold (QoL/Vendor.lua, QoL/Keep.lua): from the live step on, a `use` goal's
--- item, a `collect`'s, a `buy`'s or `auction`'s, a `craft`'s reagents and the item an
+-- item, a positive `when has`, a `collect`, `buy` or `auction`, craft reagents and the item an
 -- `accept` starts from; and before it, a quest `collect` whose quest is in
 -- the log and handed in at a later step (the turn-in takes the items). Only
 -- steps and goals for this character, none the player skipped.
@@ -23084,6 +23392,9 @@ function Own.keptOf()
 	local handIn, early, earlyQuest = {}, {}, {}
 	for s, step in ipairs(guide.steps) do
 		if not (sk and sk[s]) then
+			-- Keep the first flask even before the player has all five or has
+			-- handed in the earlier quest. Other goals still need stepApplies.
+			local gated = step.when and s >= live and Own.ahead.conditions(guide, step, keep, s, wanted)
 			local applies -- stepApplies(step), asked once, at its first goal that counts
 			for g, goal in ipairs(step.goals) do
 				local t, q = goal.t, goal.quest
@@ -23096,7 +23407,7 @@ function Own.keptOf()
 					counts = type(goal.reagents) == "table"
 				else
 					counts = (t == "use" or t == "collect" or t == "buy" or t == "auction" or (t == "accept" and goal.item))
-						and type(goal.item) == "number"
+						and type(goal.item) == "number" and not (gated and Own.ahead.has(step, goal.item))
 				end
 				if counts then
 					if applies == nil then applies = stepApplies(step) and true or false end
@@ -23143,8 +23454,53 @@ function Own.ahead.ids()
 	return ids
 end
 
--- { [itemID] = { guideId, ... } } for the guides ahead (Own.ahead.ids): the
--- items their steps use, by the same goals as Engine.KeptItems (`use`,
+function Own.ahead.has(step, item)
+	for _, p in ipairs(step.when) do
+		if p.k == "has" and not p.neg and (not item or p.item == item) then return p end
+	end
+end
+
+-- The first quest for this character owns the condition. Travel and other
+-- goals on the same step cannot keep an excluded quest's items.
+function Own.ahead.owner(step)
+	local fallback, hasQuest
+	for i, goal in ipairs(step.goals) do
+		if goal.quest then hasQuest = true end
+		if Guides.Matches(goal.only, player) then
+			if goal.quest then return goal, i end
+			fallback = i
+		end
+	end
+	if not hasQuest and fallback then return step.goals[fallback], fallback end
+end
+
+function Own.ahead.needed(q, conditions)
+	if q and (questDone(q) or Own.questSkipped(q)) then return false end
+	for _, p in ipairs(conditions) do
+		if p.neg and (p.k == "turnedin" or p.k == "knows") and not Own.predicateHolds(p) then return false end
+	end
+	return true
+end
+
+-- A condition and a goal can name the same item (an item that starts
+-- a quest). Handle it here once, even when the quest is already done.
+-- Only an open tab has the context for wanted. For guides ahead, check
+-- hand-ins at tooltip time so a cached entry can drop out immediately.
+function Own.ahead.conditions(g, step, add, s, wanted)
+	if not Own.ahead.has(step) then return false end
+	if not Guides.GuideMatches(g, player) then return true end
+	if s and (Own.gone(step) or not Guides.Matches(step.only, player) or Own.dungeonHidden(step)) then return true end
+	local goal, i = Own.ahead.owner(step)
+	if not goal or (wanted and not wanted(s, i, goal)) then return true end
+	if s and not Own.ahead.needed(goal.quest, step.when) then return true end
+	for _, p in ipairs(step.when) do
+		if p.k == "has" and not p.neg then add(p.item, s, goal, p.n, step.when) end
+	end
+	return true
+end
+
+-- For each item, the guides ahead (Own.ahead.ids) that use it, in order:
+-- item conditions and the same goals as Engine.KeptItems (`use`,
 -- `collect`, `buy`, `auction`, an `accept`'s item, a `craft`'s reagents).
 -- The filter for a guide that is not loaded is the raw one: a step that is a
 -- step of its own for this character (Engine.StepHiddenFor, so not another
@@ -23156,7 +23512,8 @@ end
 -- would hide still counts here: the line says "used in", not "needed now".
 -- Rebuilt when the active guide or the chain after it changes, not per
 -- hover. Steps are decoded to scan and released again (a guide no tab shows);
--- the index holds ids only.
+-- keep only the predicates and quest details for an item condition
+-- so a hand-in can hide it without decoding the guide again.
 function Own.ahead.build()
 	local ids = Own.ahead.ids()
 	local key = (guide and guide.id or "") .. ">" .. table.concat(ids, ">")
@@ -23170,18 +23527,24 @@ function Own.ahead.build()
 		local g = Guides.Get(id)
 		local steps = g and g.steps
 		if type(steps) == "table" then
-			local function add(item)
+			local function add(item, _, gate, count, conditions)
 				if type(item) ~= "number" then return end
 				local list = index[item]
-				if not list then index[item] = { id } elseif list[#list] ~= id then list[#list + 1] = id end
+				if not list then list = {} index[item] = list end
+				if gate then
+					list[#list + 1] = { id = id, quest = gate.quest, title = gate.quest and gate.title, count = count, when = conditions }
+				elseif list[#list] ~= id then
+					list[#list + 1] = id
+				end
 			end
 			for _, step in ipairs(steps) do
 				if not Engine.StepHiddenFor(step) and not Own.dungeonHidden(step) then
+					local gated = step.when and Own.ahead.conditions(g, step, add)
 					for _, goal in ipairs(step.goals) do
 						local t = goal.t
 						if Guides.Matches(goal.only, player) then
 							if t == "use" or t == "collect" or t == "buy" or t == "auction" or (t == "accept" and goal.item) then
-								add(goal.item)
+								if not gated or not Own.ahead.has(step, goal.item) then add(goal.item) end
 							elseif t == "craft" and type(goal.reagents) == "table" then
 								for _, r in ipairs(goal.reagents) do add(r.item) end
 							end
@@ -23199,20 +23562,37 @@ end
 -- route order: the open tabs that still need the item, the active one first
 -- (Own.keptTabs; step: that step's index in the guide, as the Engine
 -- counts it), then the guides ahead (step nil: not looked up for a guide
--- that is not loaded). -> { { guide = g, step = s | nil }, ... } | nil
+-- that is not loaded). A positive item condition adds its count and quest title.
+-- -> { { guide = g, step = s | nil, count = n | nil, title = t | nil }, ... } | nil
 function Engine.ItemGuides(itemID)
 	if type(itemID) ~= "number" then return nil end
 	local out, listed = {}, {}
 	for _, e in ipairs(Own.keptTabs()) do
 		local s = e.items[itemID]
 		if s then
-			out[#out + 1] = { guide = e.guide, step = s }
+			local step = e.guide.steps[s]
+			local p = step.when and Own.ahead.has(step, itemID)
+			local row = { guide = e.guide, step = s }
+			if p then
+				local gate = Own.ahead.owner(step)
+				row.count, row.title = p.n, gate and questTitle(gate)
+			end
+			out[#out + 1] = row
 			listed[e.guide.id] = true
 		end
 	end
-	for _, id in ipairs(Own.ahead.build()[itemID] or NONE) do
-		local g = not listed[id] and Guides.Get(id)
-		if g then out[#out + 1] = { guide = g } end
+	for _, entry in ipairs(Own.ahead.build()[itemID] or NONE) do
+		local gate = type(entry) == "table" and entry
+		local id = gate and gate.id or entry
+		if not listed[id] and (not gate or (not tabIndexOf(id) and Own.ahead.needed(gate.quest, gate.when))) then
+			local g = Guides.Get(id)
+			if g then
+				local row = { guide = g }
+				if gate then row.count, row.title = gate.count, questTitle(gate) end
+				out[#out + 1] = row
+				listed[id] = true
+			end
+		end
 	end
 	return out[1] and out or nil
 end
@@ -24433,6 +24813,7 @@ end
 -- own read skills changed rank or cap.
 for _, event in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL" }) do
 	ns.RegisterEvent(event, function()
+		if Own.hereSkill then Own.hereDirty = true end
 		Own.nonTickDirty = true
 		Own.requestTickUpdate("skill")
 	end)
@@ -24639,7 +25020,7 @@ function Own.onHidden()
 		contextGen = contextGen + 1
 		Own.contextHere()
 		if #tabs > 0 and ns.IsLoggedIn() then
-			evaluate()
+			evaluate(nil, "show")
 			return
 		end
 	elseif Own.contextOwed then
@@ -24723,6 +25104,7 @@ ns.RegisterEvent("UNIT_QUEST_LOG_CHANGED", function(_, unit)
 end)
 
 ns.RegisterEvent("QUEST_TURNED_IN", function(_, questID)
+	if type(questID) ~= "number" then questID = nil end
 	if questID then turnedIn[questID] = true end
 	if questID and player then
 		for i = 1, #tabs do
@@ -24771,6 +25153,8 @@ ns.RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, cast, spellID)
 end, "player")
 
 ns.On("PLAYER_FACTION_CHANGED", function()
+	-- refreshPlayer runs before the next evaluation can observe the change.
+	Own.hereDirty = true
 	Own.laterCache.ids = nil
 	refreshPlayer()
 	requestUpdate()
@@ -24990,6 +25374,7 @@ function Own.clearMarks()
 end
 
 function Own.listed(q)
+	if type(q) ~= "number" then return end
 	unavailable[q] = nil
 	Own.notListed[q] = nil
 end
@@ -25410,9 +25795,9 @@ function Own.followReworked()
 	persist()
 	for _, m in ipairs(moved) do
 		ns.Print(L["%s changed in this update and holds other quests now. Its tab moved to %s, which has the quests in your log."]:format(m.title, m.to.title))
-		if m.active then ns.Fire("GUIDE_CHANGED", m.to.id) end
+		if m.active then Own.fireMove("GUIDE_CHANGED", m.to.id, true) end
 	end
-	evaluate()
+	evaluate(nil, "reload")
 end
 
 -- Guides of the tabs an update reworked (Own.followReworked: the guide a tab
@@ -25497,12 +25882,12 @@ function Own.feedTabs()
 	if activeId then
 		local was = Own.stepFollows
 		Own.stepFollows = true
-		ns.Fire("GUIDE_CHANGED", activeId)
+		Own.fireMove("GUIDE_CHANGED", activeId, true)
 		Own.stepFollows = was
 	end
-	evaluate()
+	evaluate(nil, "reload")
 	if activeId and tabs[activeIndex] == activeTab and current == nil and not completedFired[activeId] then
-		ns.Fire("STEP_CHANGED", nil)
+		Own.fireMove("STEP_CHANGED", nil, true)
 	end
 end
 
@@ -25540,12 +25925,12 @@ function Own.replan(id)
 	if activeId then
 		local was = Own.stepFollows
 		Own.stepFollows = true
-		ns.Fire("GUIDE_CHANGED", activeId)
+		Own.fireMove("GUIDE_CHANGED", activeId, true)
 		Own.stepFollows = was
 	end
-	evaluate()
+	evaluate(nil, "reload")
 	if activeId and tabs[activeIndex] == activeTab and current == nil and not completedFired[activeId] then
-		ns.Fire("STEP_CHANGED", nil)
+		Own.fireMove("STEP_CHANGED", nil, true)
 	end
 end
 
@@ -25568,7 +25953,7 @@ function Engine.ReplaceSteps(id, steps)
 	-- The player's place as it is now (a quest just handed in moves it), in its tab whether shown or not.
 	local i = tabIndexOf(id)
 	if i then
-		evaluate(tabs[i])
+		evaluate(tabs[i], "reload")
 		i = tabIndexOf(id)
 	end
 	local g, err = Guides.ReplaceSteps(id, steps)
@@ -25609,8 +25994,8 @@ function Engine.ReplaceSteps(id, steps)
 	useActive()
 	tabsDirty = true
 	persist()
-	if i == activeIndex then ns.Fire("GUIDE_CHANGED", id) end
-	evaluate()
+	if i == activeIndex then Own.fireMove("GUIDE_CHANGED", id, true) end
+	evaluate(nil, "reload")
 	return true
 end
 
@@ -25751,8 +26136,8 @@ ns.On("PACKS_CHANGED", function()
 		tabsDirty = true
 		useActive()
 		persist()
-		if replacedActive then ns.Fire("GUIDE_CHANGED", guide.id) end
-		evaluate()
+		if replacedActive then Own.fireMove("GUIDE_CHANGED", guide.id, true) end
+		evaluate(nil, "reload")
 	end
 	-- Tabs whose guide is gone close together and become absent at their
 	-- place before anything is saved, so their pins stay. The active tab, if
@@ -25779,8 +26164,8 @@ ns.On("PACKS_CHANGED", function()
 		end
 		useActive()
 		persist()
-		if activeGone then announceActive() end
-		evaluate()
+		if activeGone then announceActive(true) end
+		evaluate(nil, "reload")
 	end
 	local back = {}
 	for _, a in ipairs(absent) do
@@ -25807,8 +26192,8 @@ ns.On("PACKS_CHANGED", function()
 	end
 	useActive()
 	persist()
-	if not activeTab then announceActive() end
-	evaluate()
+	if not activeTab then announceActive(true) end
+	evaluate(nil, "reload")
 end)
 
 -- An experimental route chosen while its pack's load waited for a fight to

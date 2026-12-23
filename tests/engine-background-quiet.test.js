@@ -596,3 +596,45 @@ stub.advance(0.6)
 emit({ calls = calls })`);
 	assert.equal(out.calls, 0, 'non-skill quiet ticks must not call GetSkillRank on background tabs');
 });
+
+test('a failing background tab does not stall the remaining queued background tabs', () => {
+	const out = run(`
+Polestar.RegisterGuide({ id = "test/bg-crash", pack = "test", title = "Crash", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Step 1", goals = { { t = "accept", quest = 9020, title = "Crash" } } },
+} })
+Polestar.RegisterGuide({ id = "test/bg-survivor", pack = "test", title = "Survivor", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Step 1", goals = { { t = "accept", quest = 9021, title = "Survivor" } } },
+	{ title = "Step 2", goals = { { t = "complete", quest = 9021, title = "Survivor" } } },
+} })
+E.OpenTab("test/bg-crash", false)
+E.OpenTab("test/bg-survivor", false)
+stub.advance(10)
+
+local caught = {}
+geterrorhandler = function() return function(e) caught[#caught + 1] = tostring(e) end end
+
+-- Inject a fault only while test/bg-crash evaluates quest 9020.
+local origOn = C_QuestLog.IsOnQuest
+C_QuestLog.IsOnQuest = function(id)
+	if id == 9020 then error("boom-bg-queue", 0) end
+	return origOn(id)
+end
+
+-- Accept quest 9021 (completes Step 1 of test/bg-survivor) and trigger a full evaluation so all background tabs queue.
+w.onQuest(9021, { 1 }, "Survivor Quest")
+stub.fire("PLAYER_LEVEL_UP", 21)
+stub.advance(10)
+C_QuestLog.IsOnQuest = origOn
+
+local activeId = E.GetGuide() and E.GetGuide().id
+local survivorStep
+for _, tab in ipairs(E.GetTabs()) do
+	if tab.guideId == "test/bg-survivor" then
+		survivorStep = tab.stepIndex
+	end
+end
+emit({ activeId = activeId, survivorStep = survivorStep, errors = #caught })`);
+	assert.equal(out.activeId, 'test/active', 'active tab remains untouched');
+	assert.equal(out.survivorStep, 2, 'queued background tab after the crashing one still drained and advanced to step 2');
+	assert.ok(out.errors >= 1, 'error from crashing tab was still reported');
+});

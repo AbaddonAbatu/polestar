@@ -18,66 +18,71 @@ return {
 	-- {npc:11615} Mickey Levine · {area:2627} Terrordale
 	["{npc:11615}: his termites are in {area:2627}, later in this guide"] = "{npc:11615}要的白蚁在{area:2627}，按本指南稍后会去那里。",
 
-	-- Step 2: Dalson's Tears
+	-- Step 2: Argent Dawn Commission at The Bulwark
+	-- {quest:5405} Argent Dawn Commission · {area:152} The Bulwark
+	["{quest:5405} at {area:152}"] = "",
+	-- {npc:10839} Argent Officer Garush · {quest:5405} Argent Dawn Commission
+	["{npc:10839} offers the {quest:5405}. Wear it to collect Scourgestones."] = "",
+
+	-- Step 3: Dalson's Tears
 	-- {area:199} Felstone Field · {npc:11077} Cauldron Lord Malvinious · {area:200} Dalson's Tears
 	["East along the road past {area:199}, {npc:11077} carries the key to the cauldron at {area:200}."] = "沿路向东，经过 {area:199} 后可找到 {npc:11077}。他带着 {area:200} 的瘟疫之锅钥匙。",
 
-	-- Step 4: Dalson's Tears farmhouse
+	-- Step 5: Dalson's Tears farmhouse
 	-- {area:200} Dalson's Tears
 	["{area:200} farmhouse"] = "{area:200}的农舍",
 	-- {area:200} Dalson's Tears · {npc:10816} Wandering Skeleton · {npc:10836} Farmer Dalson
 	["While at {area:200}, the diary lies in the farmhouse, the cabinet stands inside and the outhouse is behind it. A {npc:10816} (55) carries the outhouse key; {npc:10836} (56) comes out when you open the outhouse and carries the cabinet key."] = "到了{area:200}，进农舍找日记和橱柜，厕所在屋后。击杀{npc:10816}（55级）可拿到厕所钥匙。打开厕所后，{npc:10836}（56级）会出来，橱柜钥匙就在他身上。",
 
-	-- Step 6: The Bulwark
+	-- Step 7: The Bulwark
 	-- {area:152} The Bulwark
 	["West to the {area:152}."] = "向西前往 {area:152}。",
 
-	-- Step 7: Mulgris Deepriver
+	-- Step 8: Mulgris Deepriver
 	["You missed this on the route's earlier visit here: it comes first now. It is quick and opens the quests after it."] = "你在路线之前来这里时错过了这一步：现在先做它。它很快，还会开启后面的任务。",
 	["Inside"] = "在里面",
 
-	-- Step 10: Mulgris Deepriver
+	-- Step 11: Mulgris Deepriver
 	-- {area:200} Dalson's Tears · {area:202} The Writhing Haunt · {npc:10739} Mulgris Deepriver
-	-- was: ["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it. Leave {npc:11076} (56) until after Andorhal."] = "向东经过{area:200}，前往{area:202}的农舍。{npc:10739}在屋里等你，任务要打的熊在农舍北边和东边的山丘上游荡。{npc:11076}（56级）等去过安多哈尔再打。"
 	["Ride east past {area:200} to the {area:202} farmhouse: {npc:10739} waits inside, and his bears roam the hills north and east of it."] = "向东骑过{area:200}，到{area:202}的农舍里找{npc:10739}。他的熊在农舍北边和东边的山丘上游荡。",
 
-	-- Step 11: Diseased Grizzlies
+	-- Step 12: Diseased Grizzlies
 	["Diseased Grizzlies"] = "生病的灰熊",
 	["Careful: the grizzlies are 55-56: pull them one at a time."] = "小心，灰熊是55-56级，一次只引一只。",
 
-	-- Step 12: Mulgris Deepriver
+	-- Step 13: Mulgris Deepriver
 	-- {npc:10739} Mulgris Deepriver · {quest:4987} Glyphed Oaken Branch · {npc:5770} Nara Wildmane · {zone:1456} Thunder Bluff
 	["{npc:10739}: {quest:4987}, for {npc:5770} in {zone:1456} later in this guide"] = "找{npc:10739}接“{quest:4987}”，稍后到{zone:1456}交给{npc:5770}",
 
-	-- Step 13: Target: Writhing Haunt
+	-- Step 14: Target: Writhing Haunt
 	-- {area:202} The Writhing Haunt · {npc:11076} Cauldron Lord Razarch
 	["Just outside the {area:202} farmhouse: {npc:11076} (56) guards the cauldron."] = "{npc:11076}（56级）就在{area:202}的农舍外守着大锅。",
 	-- {npc:11055} Shadow Priestess Vandis · {area:152} The Bulwark
 	["from the cauldron, for {npc:11055} at the {area:152}"] = "从大锅处取得，交给{area:152}的{npc:11055}",
 
-	-- Step 14: Sorrow Hill
+	-- Step 15: Sorrow Hill
 	-- {area:202} The Writhing Haunt · {area:197} Sorrow Hill · {npc:10927} Marlene Redpath · {npc:10926} Pamela Redpath · {area:2262} Darrowshire
 	["Ride south from the {area:202} to {area:197}: {npc:10927} stands upstairs in the house by the road and sends you across the bridge to {npc:10926} in {area:2262}."] = "从{area:202}向南前往{area:197}。{npc:10927}在路边的房子楼上，她会让你过桥去{area:2262}找{npc:10926}。",
 	-- {npc:10927} Marlene Redpath
 	["{npc:10927}, upstairs"] = "{npc:10927}，在楼上",
 
-	-- Step 15: Pamela Redpath
+	-- Step 16: Pamela Redpath
 	-- {zone:1423} Eastern Plaguelands · {area:2262} Darrowshire · {npc:10926} Pamela Redpath
 	["Cross the Thondroril bridge east into the {zone:1423} and follow the southern edge to {area:2262}: {npc:10926}'s ghost stands in the ruins."] = "向东过索多里尔河上的桥，进入{zone:1423}，再沿南缘前往{area:2262}。{npc:10926}的幽灵就在废墟中。",
 
-	-- Step 16: Pamela's Doll
+	-- Step 17: Pamela's Doll
 	-- {npc:10926} Pamela Redpath
 	["The doll's head and its two sides are in the houses around {npc:10926}."] = "洋娃娃的头、左半身和右半身都在 {npc:10926} 附近的房子里。",
 
-	-- Step 17: Pamela Redpath
+	-- Step 18: Pamela Redpath
 	-- {npc:11063} Carlin Redpath · {area:2268} Light's Hope Chapel
 	["a message for {npc:11063} at {area:2268}"] = "带给{area:2268}的{npc:11063}的口信",
 
-	-- Step 18: Sorrow Hill
+	-- Step 19: Sorrow Hill
 	-- {npc:10927} Marlene Redpath · {area:197} Sorrow Hill · {npc:10936} Joseph Redpath
 	["Ride back west across the bridge to {npc:10927} at {area:197}; {npc:10936}'s monument is in the graveyard behind her house."] = "向西过桥，回{area:197}找{npc:10927}。{npc:10936}的纪念碑就在她屋后的墓地里。",
 
-	-- Step 19: Andorhal watchtowers and silos
+	-- Step 20: Andorhal watchtowers and silos
 	["Andorhal watchtowers and silos"] = "安多哈尔的哨塔和粮仓",
 	-- {npc:10667} Chromie · {quest:4971} A Matter of Time · {quest:5154} The Annals of Darrowshire · {item:12815} Beacon Torch · {npc:10996} Fallen Hero
 	-- plural, as words: Temporal Parasites = {npc:10717} Temporal Parasite · Skeletal Warlords = {npc:1788} Skeletal Warlord
@@ -93,58 +98,64 @@ return {
 	-- {npc:10902} Andorhal Tower One · {item:12815} Beacon Torch
 	["Mark {npc:10902} with the {item:12815}"] = "用{item:12815}标记{npc:10902}",
 
-	-- Step 20: The Annals of Darrowshire
+	-- Step 21: The Annals of Darrowshire
 	-- {npc:10996} Fallen Hero
 	-- plural, as words: Musty Tomes = {object:176150} Musty Tome
 	["Enter Andorhal's town hall from the south-west side, clear of the {npc:10996} north of the hall, and open Musty Tomes until you find the Annals."] = "从西南侧进入安多哈尔市政厅，避开大厅北边的{npc:10996}。逐本打开发霉的书籍，直到找到《达隆郡的历史》。",
 
-	-- Step 21: Chromie
+	-- Step 22: Chromie
 	["Upstairs"] = "在楼上",
 
-	-- Step 22: Counting Out Time
+	-- Step 23: Counting Out Time
 	-- {npc:10667} Chromie · {npc:1805} Flesh Golem
 	["The lockboxes sit in Andorhal's ruined houses around {npc:10667}'s inn. Careful: Ghouls and skeletons usually stand next to the boxes and attack when you come close. Searing ghouls also hurt anyone nearby and will break stealth. A {npc:1805}, a level 56-57 elite, stands among the houses just east of the inn: take the boxes on the west side first and keep clear of it."] = "保险箱在安多哈尔的废屋里，就在{npc:10667}所在的旅店周围。小心，食尸鬼和骷髅通常守在箱子旁，靠近就会攻击。灼热的食尸鬼还会伤到附近的人，使潜行失效。旅店东边不远处的房屋之间有一只56-57级的精英{npc:1805}，先拿西边的箱子，避开它。",
 
-	-- Step 24: The Bulwark
+	-- Step 25: The Bulwark
 	-- {area:152} The Bulwark · {zone:1423} Eastern Plaguelands · {area:201} Gahrron's Withering
 	["Ride west to the {area:152} to turn in the towers and cauldron before heading east into the {zone:1423}. {area:201} (level 58 Cauldron Lord) is optional if you are under 57."] = "向西前往{area:152}，交完哨塔和瘟疫之锅的任务，再向东进入{zone:1423}。如果还没到57级，可以跳过{area:201}（护锅者58级）。",
 	-- {area:201} Gahrron's Withering
 	["{area:201} (optional if under 57)"] = "{area:201}（未到57级可跳过）",
 
-	-- Step 25: Apothecary Dithers
+	-- Step 26: Apothecary Dithers
 	-- {quest:838} Scholomance · {area:152} The Bulwark
 	["Derrington's {quest:838} is offered from level 55: still under 55 here, the next {area:152} stop offers it again."] = "高级执行官德灵顿从55级起提供{quest:838}。如果到这里还没到55级，下次到{area:152}时还能接。",
 
-	-- Step 26: Skeletal Fragments
+	-- Step 27: Skeletal Fragments
 	-- {area:152} The Bulwark
 	["The skeletons on the fields east of the {area:152} drop the fragments: take them on the ride east."] = "{area:152}以东田野上的骷髅会掉落碎片，往东时顺路收集。",
 
-	-- Step 27: Into Eastern Plaguelands
+	-- Step 28: Into Eastern Plaguelands
 	-- {zone:1423} Eastern Plaguelands
 	["Into {zone:1423}"] = "进入{zone:1423}",
 
-	-- Step 28: Tirion Fordring
+	-- Step 29: Tirion Fordring
 	-- {zone:1423} Eastern Plaguelands · {npc:1855} Tirion Fordring · {area:2619} Thondroril River
 	["Ride east along the road into the {zone:1423}. {npc:1855} lives in a small house by the {area:2619}, just north of the road at the border; his three hunts are on this guide's ground."] = "沿道路向东骑入{zone:1423}。{npc:1855}住在{area:2619}边的一座小屋里，就在边界处道路北侧；他的三个狩猎任务都在本指南的区域内。",
 
-	-- Step 30: Light's Hope Chapel
+	-- Step 31: Light's Hope Chapel
 	-- {zone:1423} Eastern Plaguelands · {object:92525} Argent Dawn
 	["Follow the road east across the {zone:1423} to the {object:92525}'s chapel in the far east."] = "沿路向东横穿{zone:1423}，前往最东边的{object:92525}礼拜堂。",
 	-- {quest:5211} Defenders of Darrowshire · {area:2264} Corin's Crossing · {npc:11063} Carlin Redpath · {area:190} Hearthglen
 	["{quest:5211}'s spirits come with {area:2264} later in this guide; {npc:11063}'s Heroes of Darrowshire needs a group in {area:190}, leave it."] = "“{quest:5211}”所需的灵魂等稍后去{area:2264}时再找。{npc:11063}的“达隆郡的英雄”要组队去{area:190}做，先别接。",
 
-	-- Step 31: Caretaker Alen
+	-- Step 32: Argent Dawn Commission at Light's Hope Chapel
+	-- {quest:5503} Argent Dawn Commission · {area:2268} Light's Hope Chapel
+	["{quest:5503} at {area:2268}"] = "",
+	-- {npc:11039} Duke Nicholas Zverenhoff · {quest:5503} Argent Dawn Commission
+	["{npc:11039} offers the {quest:5503}. Wear it to collect Scourgestones."] = "",
+
+	-- Step 33: Caretaker Alen
 	-- {npc:11038} Caretaker Alen · {quest:5281} The Restless Souls
 	["{npc:11038} offers {quest:5281} from level 55."] = "55级起可找{npc:11038}接“{quest:5281}”。",
 	-- {npc:11038} Caretaker Alen · {npc:11140} Egan · {area:2627} Terrordale
 	["{npc:11038}: for {npc:11140} in {area:2627} later in this guide"] = "从{npc:11038}接任务，按本指南稍后到{area:2627}找{npc:11140}。",
 
-	-- Step 32: Zaeldarr the Outcast
+	-- Step 34: Zaeldarr the Outcast
 	-- {area:2262} Darrowshire
 	["Ride south-west past {area:2262}: Zaeldarr lurks in the crypt just west of town."] = "向西南经过{area:2262}，塞达尔就藏在镇西不远处的墓穴里。",
 	["Below ground"] = "在地下",
 
-	-- Step 33: Eastern Plaguelands: kill these as you meet them
+	-- Step 35: Eastern Plaguelands: kill these as you meet them
 	-- {zone:1423} Eastern Plaguelands
 	["{zone:1423}: kill these as you meet them"] = "{zone:1423}：沿途击杀以下目标",
 	-- {area:2260} Marris Stead · {area:2627} Terrordale · {item:12957} Shattered Sword of Marduk · {area:2264} Corin's Crossing
@@ -153,7 +164,7 @@ return {
 	-- {area:2264} Corin's Crossing
 	["At the bottom of the gorge west of {area:2264}"] = "在{area:2264}以西的峡谷底部",
 
-	-- Step 34: Pestilent Scar
+	-- Step 36: Pestilent Scar
 	-- {area:2622} Pestilent Scar · {npc:10411} Eye of Naxxramas
 	-- plural, as words: Blighted Horrors = {npc:8521} Blighted Horror · Rockwing Gargoyles = {npc:10408} Rockwing Gargoyle
 	["The skull sits in the {area:2622}, among Blighted Horrors and Plague Monstrosities.\nCareful: {npc:10411} goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min."] = "头骨就在{area:2622}里，周围有荒芜水元素和瘟疫水元素。\n小心，{npc:10411}脱战时会隐形，一开战就会召唤石翼石像鬼。纳克萨玛斯之眼只有3只，每15分钟刷新一次。",
@@ -162,11 +173,11 @@ return {
 	-- {item:12840} Minion's Scourgestone · {object:92525} Argent Dawn
 	["{item:12840} (optional {object:92525} rep while wearing the Commission)"] = "{item:12840}（可选，佩戴银色黎明委任徽章收集，用来提升{object:92525}声望）",
 
-	-- Step 35: Nathanos Blightcaller
+	-- Step 37: Nathanos Blightcaller
 	-- {npc:15193} The Banshee Queen · {area:2260} Marris Stead · {area:2261} Undercroft
 	["{npc:15193}'s champion holds the {area:2260} farmhouse, north of the {area:2261}. His Ranger hunt (Rangers 59-60, in the north) is above you on this trip: leave it."] = "{npc:15193}麾下的勇士驻守在{area:2260}的农舍，农舍在{area:2261}以北。他的《游侠之王的命令》要去北边打59-60级的游侠，目标等级偏高，这趟先跳过。",
 
-	-- Step 36: Corin's Crossing
+	-- Step 38: Corin's Crossing
 	-- {item:15447} Living Rot
 	-- plural, as words: Unseen Servants = {npc:8538} Unseen Servant
 	["{item:15447} spoils within ten minutes. Unseen Servants call for help within 25 yd at 40% health and turn invisible out of combat, so a call inside the town can pull many mobs."] = "{item:15447} 会在 10 分钟内变质。无影仆从的生命值降到 40% 时会向 25 码内的怪物求援，脱离战斗时会隐形。在镇里触发求援，可能会引来一大群怪物。",
@@ -181,25 +192,25 @@ return {
 	-- {npc:8532} Diseased Flayer
 	["{npc:8532}: leaves a spirit too"] = "{npc:8532}：也会留下一个灵魂",
 
-	-- Step 37: Carlin Redpath
+	-- Step 39: Carlin Redpath
 	-- {area:2268} Light's Hope Chapel
 	["Ride east along the road to {area:2268}."] = "沿路向东前往{area:2268}。",
 
-	-- Step 38: Nathanos Blightcaller
+	-- Step 40: Nathanos Blightcaller
 	-- {area:2260} Marris Stead · {quest:6022} To Kill With Purpose · {area:2627} Terrordale
 	["Ride back west along the road to the {area:2260} to turn in {quest:6022} before heading north to {area:2627}."] = "沿路向西返回{area:2260}，交“{quest:6022}”后再向北前往{area:2627}。",
 
-	-- Step 39: Eastern Plaguelands: kill these as you meet them
+	-- Step 41: Eastern Plaguelands: kill these as you meet them
 	-- {area:2260} Marris Stead · {area:2627} Terrordale
 	-- plural, as words: Plaguehound Runts = {npc:8596} Plaguehound Runt · Plaguebats = {npc:8600} Plaguebat · Carrion Grubs = {npc:8603} Carrion Grub
 	["Plaguehound Runts and Plaguebats roam the hills north of the {area:2260}, Carrion Grubs crawl among them; work north toward {area:2627}."] = "瘟疫幼犬和瘟疫蝙蝠在{area:2260}北边的山丘上游荡，腐肉虫在它们中间爬行；一路向北朝{area:2627}推进。",
 
-	-- Step 40: Egan
+	-- Step 42: Egan
 	-- {npc:11140} Egan · {area:2627} Terrordale · {npc:16184} Nerubian Overseer · {area:2626} Terrorweb Tunnel
 	-- plural, as words: Terrordale Spirits = {npc:14564} Terrordale Spirit · Crypt Horrors = {npc:8557} Crypt Horror · Crypt Walkers = {npc:8556} Crypt Walker
 	["{npc:11140} the ghost stands by a hut in {area:2627}, in the north-west corner.\nCareful: Terrordale Spirits (59-60) drift through the north-west corner just north of {npc:11140}'s hut, and Crypt Horrors (57-58) and Crypt Walkers (55-56) stand around it; some of them root you. Walk in slowly and pull one at a time.\nCareful: a {npc:16184} (60, elite) walks {area:2627} and the {area:2626} south-west of it. Look for him before you ride in, and wait for him to pass."] = "幽灵{npc:11140}站在{area:2627}西北角的一间小屋旁。\n小心，恐惧谷的灵魂（59-60级）在西北角游荡，就在{npc:11140}的小屋以北不远处。屋子周围有地穴恐魔（57-58级）和地穴巡逻者（55-56级），有些会把你定在原地。慢慢走进去，一次只引一只。\n小心，{npc:16184}（60级精英）在{area:2627}和西南边的{area:2626}巡逻。进去前先看清它的位置，等它走过去。",
 
-	-- Step 41: Terrordale: Plague Termites
+	-- Step 43: Terrordale: Plague Termites
 	-- {area:2627} Terrordale
 	["{area:2627}: Plague Termites"] = "{area:2627}的瘟疫白蚁",
 	-- {area:2627} Terrordale · {npc:16117} Plagued Swine
@@ -210,103 +221,103 @@ return {
 	-- {area:152} The Bulwark · {npc:11610} Kirsta Deepshadow · {area:2277} Plaguewood
 	["Take the termites west to the {area:152} and clear {npc:11610}'s Scarlets now so you hit 56+ before {area:2277} and Mercutio."] = "现在向西把白蚁带回{area:152}，顺路按{npc:11610}的要求清剿血色十字军。这样就能在前往{area:2277}、对付米库提奥之前升到56级以上。",
 
-	-- Step 42: Augustus the Touched
+	-- Step 44: Augustus the Touched
 	-- {area:2627} Terrordale · {npc:12384} Augustus the Touched · {npc:11140} Egan
 	["Before riding west out of {area:2627}: {npc:12384} sits inside {npc:11140}'s hut, and his receipt book lies upstairs in the inn across the road."] = "向西骑出{area:2627}前，先到{npc:11140}的小屋里找{npc:12384}。他的收据册在马路对面的旅店楼上。",
 	-- {npc:12384} Augustus the Touched
 	["{npc:12384}, inside"] = "{npc:12384}，在屋内",
 
-	-- Step 43: Kirsta Deepshadow
+	-- Step 45: Kirsta Deepshadow
 	-- {area:2627} Terrordale · {zone:1422} Western Plaguelands · {npc:11610} Kirsta Deepshadow · {area:192} Northridge Lumber Camp · {area:152} The Bulwark
 	["Ride west from {area:2627} into the {zone:1422}: {npc:11610} hides on the hill north-east of the {area:192}, on the way to the {area:152}."] = "从{area:2627}向西进入{zone:1422}。{npc:11610}藏在{area:192}东北边的山丘上，前往{area:152}时会经过那里。",
 	-- {npc:11615} Mickey Levine · {area:152} The Bulwark
 	["Her Scarlets wait until {npc:11615} has given you the termite barrel at the {area:152}: the barrel goes down in the same lumber mill."] = "等在{area:152}从{npc:11615}领到白蚁桶，再去打她任务里的血色十字军。白蚁桶也要放在同一座伐木场。",
 
-	-- Step 45: The Bulwark
+	-- Step 47: The Bulwark
 	-- {area:152} The Bulwark
 	["On west to the {area:152}."] = "继续向西前往{area:152}。",
 
-	-- Step 49: High Executor Derrington
+	-- Step 51: High Executor Derrington
 	-- {area:152} The Bulwark · {quest:838} Scholomance · {quest:964} Skeletal Fragments · {area:201} Gahrron's Withering
 	["Under 55 on the first {area:152} stop? Derrington's {quest:838} is offered now: Dithers' {quest:964} come from the skeletons on the ride back west from {area:201}."] = "第一次到{area:152}时还没到55级？现在可以找德灵顿接{quest:838}了。迪瑟斯要的{quest:964}由骷髅掉落，从{area:201}往西返回时沿路就能遇到这些骷髅。",
 
-	-- Step 51: Scarlet Crusade
+	-- Step 53: Scarlet Crusade
 	["Scarlet Crusade"] = "血色十字军",
 	-- {area:192} Northridge Lumber Camp · {npc:11615} Mickey Levine · {object:177491} Termite Barrel · {quest:5902} A Plague Upon Thee · {npc:10996} Fallen Hero · {zone:1422} Western Plaguelands
 	["Back north-east at the {area:192}, knights and magi work the camp, and the medics and hunters camp south of it. {npc:11615}'s barrel of termites goes on the crate in the middle of the lumber mill, and the {object:177491} that appears finishes {quest:5902} and gives the next part for {npc:11615}. Careful: a {npc:10996}, a level 58-59 elite, can stand at the lumber camp, as at many other spots of the {zone:1422}."] = "返回东北方的 {area:192}。骑士和法师在营地活动，医师和猎人驻扎在营地南边。把 {npc:11615} 的白蚁桶放到锯木厂中央的木箱上，等 {object:177491} 出现后，在那里交掉 {quest:5902}，再接下一步去找 {npc:11615}。小心，{npc:10996} 是 58-59 级精英，可能出现在伐木场，也可能出现在 {zone:1422} 的许多其他地方。",
 
-	-- Step 53: Radley and Durgen
+	-- Step 55: Radley and Durgen
 	["Radley and Durgen"] = "猎人莱德雷和骑士杜尔根",
 	-- {npc:11613} Huntsman Radley · {npc:11611} Cavalier Durgen · {npc:11610} Kirsta Deepshadow · {area:190} Hearthglen
 	["{npc:11613} stands east of the lumber camp; {npc:11611} guards the road north-east of {npc:11610}, toward {area:190}.\nCareful: Guards stand at the tower's base and one more circles it on patrol. Clear them before you engage Durgen so they don't join the fight."] = "{npc:11613} 站在伐木营地东边；{npc:11611} 守在 {npc:11610} 东北、通往 {area:190} 的道路旁。\n小心：塔底有守卫，另有一名绕塔巡逻。与杜根·挽锤交战前先清掉它们，避免它们加入战斗。",
 
-	-- Step 54: Kirsta Deepshadow
+	-- Step 56: Kirsta Deepshadow
 	-- {npc:11610} Kirsta Deepshadow · {area:190} Hearthglen
 	["{npc:11610}'s last errand looks over {area:190}, among Scarlets of 58-60: leave it."] = "{npc:11610}的最后一个任务要去{area:190}侦察，那里有58-60级的血色十字军。跳过。",
 
-	-- Step 55: Plaguewood: kill these as you meet them
+	-- Step 57: Plaguewood: kill these as you meet them
 	-- {area:2277} Plaguewood
 	["{area:2277}: kill these as you meet them"] = "{area:2277}：沿途击杀以下目标",
 	-- {area:2277} Plaguewood · {area:2272} Northdale · {area:2271} Eastwall Tower · {area:2273} Zul'Mashar
 	-- plural, as words: Frenzied Plaguehounds = {npc:8598} Frenzied Plaguehound · Noxious Plaguebats = {npc:8601} Noxious Plaguebat · Monstrous Plaguebats = {npc:8602} Monstrous Plaguebat
 	["Ride back east across the river into {area:2277} now that you are 56+. Frenzied Plaguehounds share the fields around {area:2272} and {area:2271}, south of {area:2273}; Noxious Plaguebats fly over the fields of the north, and Monstrous Plaguebats around {area:2272} and {area:2271}. Careful: the hounds are 57-58 and the Monstrous Plaguebats up to 58: take the 57s one at a time and leave the 58s."] = "现在你已达到56级或以上，向东过河返回{area:2277}。狂怒的瘟疫犬在{area:2273}以南、{area:2272}和{area:2271}周围的田野上游荡。毒性瘟疫蝙蝠在北部田野上空飞，巨型瘟疫蝙蝠则在{area:2272}和{area:2271}附近出没。小心，瘟疫犬为57-58级，巨型瘟疫蝙蝠最高58级。57级的一次只引一只，避开58级的。",
 
-	-- Step 56: Nathanos Blightcaller
+	-- Step 58: Nathanos Blightcaller
 	-- {area:2260} Marris Stead
 	["Ride south-west back to the {area:2260}."] = "向西南返回{area:2260}。",
 
-	-- Step 57: Tirion Fordring
+	-- Step 59: Tirion Fordring
 	-- {npc:1855} Tirion Fordring · {area:2619} Thondroril River
 	["Ride north-west to {npc:1855}'s hut by the {area:2619} and hear him out."] = "向西北前往{area:2619}旁{npc:1855}的小屋，听他说完。",
 
-	-- Step 58: Undercroft
+	-- Step 60: Undercroft
 	-- {npc:11886} Mercutio Filthgorger · {area:2261} Undercroft · {area:2260} Marris Stead
 	["{npc:11886} lurks in the {area:2261}, the crypt just south of the {area:2260}.\nCareful: about four non-elite adds come with Mercutio. They walk to the grave instead of appearing on the spot."] = "{npc:11886}潜伏在{area:2261}，也就是{area:2260}南边不远的地穴。\n小心，约有四只非精英小怪会随米库提奥·污血参战。它们会从别处走到坟墓前。",
 
-	-- Step 59: Tirion Fordring
+	-- Step 61: Tirion Fordring
 	-- {npc:1855} Tirion Fordring
 	["Back north-west to {npc:1855}'s hut."] = "向西北返回{npc:1855}的小屋。",
 	-- {quest:5845} Of Lost Honor · {area:2272} Northdale
 	["{quest:5845}: the symbol lies under {area:2272}'s lake to the north-east"] = "接取“{quest:5845}”，失落荣耀的象征就在东北方{area:2272}的湖底",
 
-	-- Step 60: Of Lost Honor
+	-- Step 62: Of Lost Honor
 	-- {area:2272} Northdale · {item:14625} Symbol of Lost Honor
 	["Ride north-east to the lake beside {area:2272} and dive in from the south shore for the {item:14625}, keeping clear of the trolls around the village."] = "向东北前往{area:2272}旁的湖，从南岸潜入水中拾取{item:14625}，避开村子周围的巨魔。",
 
-	-- Step 61: Tirion Fordring
+	-- Step 63: Tirion Fordring
 	-- {npc:1855} Tirion Fordring
 	["Ride south back to {npc:1855}'s hut by the river."] = "向南返回河边{npc:1855}的小屋。",
 	-- {quest:5846} Of Love and Family · {npc:11936} Artist Renfray · {area:2298} Caer Darrow
 	["{quest:5846}: {npc:11936} on {area:2298}"] = "接取“{quest:5846}”，去{area:2298}找{npc:11936}",
 
-	-- Step 62: Artist Renfray
+	-- Step 64: Artist Renfray
 	-- {area:2298} Caer Darrow · {npc:11936} Artist Renfray
 	["Ride south-west across the river and lake to {area:2298}: {npc:11936} stands outside the south gate of the island."] = "向西南渡河，再穿过湖面到达{area:2298}。{npc:11936}就站在岛上的南门外。",
 
-	-- Step 63: Target: Gahrron's Withering
+	-- Step 65: Target: Gahrron's Withering
 	-- {area:201} Gahrron's Withering · {area:2298} Caer Darrow · {npc:11078} Cauldron Lord Soulwrath · {area:152} The Bulwark
 	["Optional if under 57: {area:201} is the farm under the eastern hills to the north of {area:2298}, and {npc:11078} (58) carries the key to its cauldron. Clear the ghouls around the cauldron before pulling him, or skip it and continue to the {area:152}."] = "未到57级可以跳过这一步。{area:201}在{area:2298}以北、东边山脚下，农场的瘟疫之锅钥匙在{npc:11078}（58级）身上。先清掉锅旁的食尸鬼再引他，也可以直接跳过，继续前往{area:152}。",
 
-	-- Step 64: Skeletal Fragments
+	-- Step 66: Skeletal Fragments
 	-- {area:200} Dalson's Tears · {area:199} Felstone Field
 	["On the ride back west, the skeletons on the fields around {area:200} and {area:199} (50-53) drop the fragments."] = "向西返回途中，{area:200}和{area:199}周围田地里的骷髅（50-53级）会掉落碎片。",
 
-	-- Step 66: The Bulwark
+	-- Step 68: The Bulwark
 	-- {area:152} The Bulwark
 	["West to the {area:152} one last time."] = "最后一次向西返回{area:152}。",
 
-	-- Step 68: Cenarion Emissary Blackhoof
+	-- Step 70: Cenarion Emissary Blackhoof
 	-- {zone:1454} Orgrimmar · {area:152} The Bulwark · {npc:15188} Cenarion Emissary Blackhoof · {object:172982} Valley of Strength
 	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop (Mages teleport). {npc:15188} stands in the {object:172982}."] = "从{area:152}用炉石回{zone:1454}。上一份指南在{zone:1454}停留时，炉石就已经绑定在那里了（法师可传送）。{npc:15188}在{object:172982}。",
 	-- {npc:15188} Cenarion Emissary Blackhoof · {object:172982} Valley of Strength · {zone:1451} Silithus
 	["{npc:15188}, {object:172982}: keep it for {zone:1451}"] = "找{object:172982}的{npc:15188}接，先留着，去{zone:1451}时再做",
 
-	-- Step 69: Class trainer
+	-- Step 71: Class trainer
 	["Class trainer"] = "职业训练师",
 	-- {zone:1454} Orgrimmar · {area:152} The Bulwark
 	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop (Mages teleport). Train before the flight."] = "从{area:152}用炉石回{zone:1454}。炉石仍绑定在上一份指南到访的{zone:1454}（法师用传送）。飞往下一站前先找训练师。",
 
-	-- Step 70: Fly to Thunder Bluff
+	-- Step 72: Fly to Thunder Bluff
 	-- {area:1638} Thunder Bluff
 	["Fly to {area:1638}"] = "飞往{area:1638}",
 	-- {area:1638} Thunder Bluff · {npc:10739} Mulgris Deepriver · {quest:4987} Glyphed Oaken Branch · {npc:5770} Nara Wildmane · {area:1639} Elder Rise · {quest:1000} The New Frontier
@@ -314,53 +325,53 @@ return {
 	-- {zone:1454} Orgrimmar
 	["{zone:1454} flight master"] = "{zone:1454}飞行管理员",
 
-	-- Step 71: Fly to Thunder Bluff
+	-- Step 73: Fly to Thunder Bluff
 	-- {area:1638} Thunder Bluff · {quest:1000} The New Frontier · {area:1237} Valormok
 	["Only if {area:1638}'s {quest:1000} is still open for you: fly there before {area:1237}."] = "如果还能接到{area:1638}的“{quest:1000}”，就先飞去接任务，再去{area:1237}。否则跳过这一步。",
 
-	-- Step 72: Fly to Valormok
+	-- Step 74: Fly to Valormok
 	-- {area:1237} Valormok
 	["Fly to {area:1237}"] = "飞往{area:1237}",
 	-- {zone:1454} Orgrimmar · {area:152} The Bulwark · {area:1237} Valormok · {zone:1448} Felwood
 	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop (Mages teleport). Then fly to {area:1237} for Andron's payment before riding west into {zone:1448}."] = "从{area:152}用炉石返回{zone:1454}（法师可直接传送）。炉石仍绑定在上一篇指南停留的{zone:1454}。再飞往{area:1237}交“安德隆的报酬”，然后向西进入{zone:1448}。",
 
-	-- Step 73: Fly to Thunder Bluff
+	-- Step 75: Fly to Thunder Bluff
 	-- {zone:1454} Orgrimmar · {area:152} The Bulwark
 	["Hearth to {zone:1454} from the {area:152}: the Hearthstone is still bound there from the previous guide's {zone:1454} stop. Then the flight master."] = "从{area:152}用炉石回{zone:1454}。炉石仍绑定在上一份指南到访的{zone:1454}。然后去找飞行管理员。",
 
-	-- Step 74: Thunder Bluff
+	-- Step 76: Thunder Bluff
 	-- {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {npc:246344} Alodan the Hopeful
 	["{npc:3033} (Druids) trains on {area:1639}, {npc:246344} (Paladins) in the city too."] = "{npc:3033}（德鲁伊）在{area:1639}提供训练，{npc:246344}（圣骑士）也在城里。",
 	-- {npc:3033} Turak Runetotem · {area:1639} Elder Rise · {npc:246344} Alodan the Hopeful
 	["{npc:3033} on {area:1639}; {npc:246344}"] = "{area:1639}的{npc:3033}；{npc:246344}",
 
-	-- Step 75: Nara Wildmane
+	-- Step 77: Nara Wildmane
 	-- {npc:5770} Nara Wildmane · {area:1639} Elder Rise · {npc:5769} Arch Druid Hamuul Runetotem
 	["{npc:5770} stands on {area:1639}, beside {npc:5769}."] = "{npc:5770} 站在 {area:1639}，位于 {npc:5769} 身旁。",
 
-	-- Step 76: Bluff Runner Windstrider
+	-- Step 78: Bluff Runner Windstrider
 	-- {npc:10881} Bluff Runner Windstrider · {area:1641} Hunter Rise
 	["{npc:10881} stands on {area:1641}."] = "{npc:10881}在{area:1641}。",
 
-	-- Step 77: Arch Druid Hamuul Runetotem
+	-- Step 79: Arch Druid Hamuul Runetotem
 	-- {area:1639} Elder Rise
 	["Hamuul is on {area:1639}."] = "哈缪尔在{area:1639}。",
 	-- {quest:1123} Rabine Saturna · {zone:1450} Moonglade · {zone:2482} Mount Hyjal
 	["{quest:1123} is in {zone:1450}, on {zone:2482}'s {zone:1450} stop."] = "“{quest:1123}”的目的地是{zone:1450}，等《{zone:2482}》指南走到{zone:1450}时再做。",
 
-	-- Step 78: Fly to Valormok
+	-- Step 80: Fly to Valormok
 	-- {zone:1456} Thunder Bluff · {area:1237} Valormok · {zone:1448} Felwood
 	["Fly from {zone:1456} to {area:1237} for Andron's payment before riding west into {zone:1448}."] = "从{zone:1456}飞往{area:1237}交“安德隆的报酬”，再向西进入{zone:1448}。",
 	-- {zone:1456} Thunder Bluff
 	["{zone:1456} flight master"] = "{zone:1456}飞行管理员",
 
-	-- Step 79: Jediga: Andron's Payment
+	-- Step 81: Jediga: Andron's Payment
 	-- {npc:8587} Jediga
 	["{npc:8587}: Andron's Payment"] = "找{npc:8587}交“安德隆的报酬”",
 	-- {npc:8587} Jediga · {area:1237} Valormok · {zone:1448} Felwood
 	["Hand Andron's payment back to {npc:8587} in {area:1237}, then ride west straight into {zone:1448}."] = "在{area:1237}找{npc:8587}交“安德隆的报酬”，然后一直向西进入{zone:1448}。",
 
-	-- Step 80: A Final Blow
+	-- Step 82: A Final Blow
 	-- {zone:1447} Azshara · {zone:1448} Felwood · {area:1763} Jaedenar · {area:1770} Shadow Hold · {npc:9861} Moora · {npc:9860} Salia · {npc:9517} Shadow Lord Fel'dan · {item:13140} Blood Red Key · {npc:11018} Arko'narin · {item:11511} Cenarion Beacon · {npc:9529} Maybess Riverbreeze
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
 	["Ride west out of {zone:1447} into {zone:1448} and north to {area:1763}'s {area:1770}. {npc:9861}, {npc:9860} and {npc:9517} (57) wait at the back of {area:1770}, the cave in {area:1763}'s north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The {area:1770} cultists also occasionally drop the {item:13140} (about once in thirty kills, optional) for {npc:11018}'s rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a {item:11511}, which {npc:9529} hands out on request once Cleansing Felwood is done: without one, the shards are not there to get."] = "向西离开{zone:1447}进入{zone:1448}，再向北前往{area:1763}的{area:1770}。{area:1770}是{area:1763}北边的洞穴，{npc:9861}、{npc:9860}和{npc:9517}（57级）都在洞穴深处。沿途清掉通道里的怪。小心，三名首领会一起参战，先清掉附近的小怪，以免多引。{area:1770}的教徒还有小概率掉落{item:13140}（约每击杀30名教徒掉1把，可选），出洞时可用它解救{npc:11018}。没掉就走，不必专门刷。只有随身带着{item:11511}，教徒才会掉落被污染的灵魂碎片。完成“净化费伍德”后可找{npc:9529}领取，没带就打不到碎片。",
@@ -370,42 +381,42 @@ return {
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
 	["Corrupted Soul Shards from the cultists, for {npc:9529}' Salve via Hunting"] = "从教徒身上收集被污染的灵魂碎片，用于{npc:9529}的《狩猎换药膏》",
 
-	-- Step 81: A Strange Red Key
+	-- Step 83: A Strange Red Key
 	-- {item:13140} Blood Red Key · {area:1770} Shadow Hold · {npc:11018} Arko'narin
 	["Use the {item:13140} from {area:1770}'s cultists to start the quest, then free {npc:11018} from her cage in the cave's south end on your way out."] = "使用{area:1770}的教徒掉落的{item:13140}接任务，出洞时顺路去洞穴南端，从笼子里救出{npc:11018}。",
 
-	-- Step 82: Captured Arko'narin
+	-- Step 84: Captured Arko'narin
 	-- {npc:11016} Captured Arko'narin
 	["{npc:11016}, below ground"] = "{npc:11016}：在地下",
 	-- {npc:11016} Captured Arko'narin · {area:1770} Shadow Hold
 	["{npc:11016}: lead her out of {area:1770}"] = "带{npc:11016}离开{area:1770}",
 
-	-- Step 83: Rescue From Jaedenar
+	-- Step 85: Rescue From Jaedenar
 	-- {npc:11018} Arko'narin · {npc:11019} Jessir Moonbow · {area:2479} Emerald Sanctuary
 	["Escort {npc:11018}: she first goes to where Lightforge and her gear are held, then out through the cave. Keep her alive: she fights beside you, and the cultists you didn't clear on the way in come at you both. {npc:11019} takes her report at the {area:2479}, next."] = "护送{npc:11018}。她先去关押特雷·莱弗治、存放她装备的地方，再穿过洞穴出去。确保她活着走出去。她会和你一起战斗，进来时没清掉的信徒会攻击你们。下一站找{npc:11019}交报告，就在{area:2479}。",
 	-- {area:1770} Shadow Hold
 	["out of {area:1770}, at its mouth"] = "离开{area:1770}，到洞口",
 
-	-- Step 84: Maybess Riverbreeze
+	-- Step 86: Maybess Riverbreeze
 	-- {npc:9529} Maybess Riverbreeze
 	-- plural, as words: Corrupted Soul Shards = {item:11515} Corrupted Soul Shard
 	["Back south to the Sanctuary: {npc:9529} takes six Corrupted Soul Shards on the west side of the camp (optional)."] = "向南返回翡翠圣地，在营地西侧把6块被污染的灵魂碎片交给{npc:9529}（可选）。",
 
-	-- Step 86: Jessir Moonbow
+	-- Step 88: Jessir Moonbow
 	-- {npc:11019} Jessir Moonbow · {npc:11018} Arko'narin · {area:1770} Shadow Hold · {npc:9518} Rakaiah
 	["{npc:11019}, at the Sanctuary's east side, takes {npc:11018}'s report and sends you back into {area:1770} for {npc:9518}."] = "把{npc:11018}的报告交给翡翠圣地东侧的{npc:11019}，她会让你返回{area:1770}对付{npc:9518}。",
 
-	-- Step 87: Rakaiah
+	-- Step 89: Rakaiah
 	-- {area:1763} Jaedenar · {area:1770} Shadow Hold · {npc:9518} Rakaiah · {npc:11020} Remains of Trey Lightforge · {npc:11019} Jessir Moonbow
 	["Ride north back into {area:1763} and {area:1770} for {npc:9518} (56), then turn in at the {npc:11020} right beside her and take the follow-up for {npc:11019}."] = "向北返回{area:1763}，进入{area:1770}击杀{npc:9518}（56级），再点击她身旁的{npc:11020}交任务，接下要交给{npc:11019}的后续任务。",
 
-	-- Step 88: Jessir Moonbow: Trey Lightforge
+	-- Step 90: Jessir Moonbow: Trey Lightforge
 	-- {npc:11019} Jessir Moonbow
 	["{npc:11019}: Trey Lightforge"] = "找{npc:11019}交“特雷·莱弗治的残骸”",
 	-- {npc:11019} Jessir Moonbow · {area:2479} Emerald Sanctuary · {area:1997} Bloodvenom Post · {area:2255} Everlook
 	["Back south to {npc:11019} at the {area:2479} before flying from {area:1997} to {area:2255}."] = "先向南返回{area:2479}找{npc:11019}，再从{area:1997}飞往{area:2255}。",
 
-	-- Step 89: Fly to Everlook
+	-- Step 91: Fly to Everlook
 	-- {area:2255} Everlook
 	["Fly to {area:2255}"] = "飞往{area:2255}",
 	-- {area:1997} Bloodvenom Post · {area:2255} Everlook · {npc:10468} Felnok Steelspring · {npc:11751} Rilan Howard · {zone:2482} Mount Hyjal
@@ -413,41 +424,41 @@ return {
 	-- {area:1997} Bloodvenom Post
 	["{area:1997} flight master"] = "{area:1997}飞行管理员",
 
-	-- Step 90: Felnok Steelspring
+	-- Step 92: Felnok Steelspring
 	-- {area:2255} Everlook · {quest:4808} Felnok Steelspring · {quest:4809} Chillwind Horns · {area:2251} Lake Kel'Theril · {quest:92859} Shroud of the Winter Wilds · {npc:11188} Evie Whirlbrew · {area:2256} Darkwhisper Gorge · {zone:2482} Mount Hyjal
 	["In {area:2255}, {quest:4808} takes Tinkee's letter and sends you for {quest:4809} beside {area:2251}. Also take {quest:92859} from {npc:11188} right in town — it rewards three Potions of Winterspring Shrouding so you can ride past the elite demons in {area:2256} into {zone:2482} next."] = "在{area:2255}把丁奇的信交给{quest:4808}，再接下“{quest:4809}”，去{area:2251}旁收集奇美拉角。别忘了在镇里找{npc:11188}接取“{quest:92859}”。任务奖励3瓶冬泉隐遁药水，接下来前往{zone:2482}时可用来避开{area:2256}的精英恶魔。",
 
-	-- Step 91: Chillwind chimaeras
+	-- Step 93: Chillwind chimaeras
 	["Chillwind chimaeras"] = "冰风奇美拉",
 	-- {area:2251} Lake Kel'Theril · {npc:10468} Felnok Steelspring · {quest:4809} Chillwind Horns · {npc:11188} Evie Whirlbrew · {item:281241} Chillwind Chimaera Fur · {area:2245} Mazthoril
 	-- plural, as words: Fledgling Chillwinds = {npc:7447} Fledgling Chillwind
 	["The Fledgling Chillwinds (53-55) roam the hills beside {area:2251}, just east of Donova, and drop both {npc:10468}'s {quest:4809} and {npc:11188}'s {item:281241}. Stay clear of {area:2245}'s cave: its blue dragonkin are elite."] = "冰风奇美拉幼兽（53-55级）在{area:2251}旁的山丘上游荡，就在多诺瓦东边不远处。它们会掉落{npc:10468}要的{quest:4809}和{npc:11188}要的{item:281241}。远离{area:2245}的洞穴，里面的蓝龙都是精英。",
 
-	-- Step 92: Rilan Howard
+	-- Step 94: Rilan Howard
 	-- {area:2255} Everlook · {npc:11751} Rilan Howard · {area:2241} Frostsaber Rock
 	-- plural, as words: Chillwind Ravagers = {npc:7449} Chillwind Ravager · Moontouched Owlbeasts = {npc:7453} Moontouched Owlbeast
 	["Ride north out of {area:2255} to {npc:11751} at {area:2241}'s southern ridge: his Chillwind Ravagers share the slopes right beside the Moontouched Owlbeasts."] = "从{area:2255}向北出发，去{area:2241}南侧的山脊找{npc:11751}。他要你打的冰风破坏者就在旁边的山坡上，和月光枭兽出没在同一带。",
 
-	-- Step 93: Frostsaber slopes: Owlbeasts and Ravagers
+	-- Step 95: Frostsaber slopes: Owlbeasts and Ravagers
 	["Frostsaber slopes: Owlbeasts and Ravagers"] = "霜刀石山坡上的枭兽和冰风破坏者",
 	-- {area:2241} Frostsaber Rock · {area:2255} Everlook
 	-- plural, as words: Moontouched Owlbeasts = {npc:7453} Moontouched Owlbeast · Chillwind Ravagers = {npc:7449} Chillwind Ravager
 	["Work the Moontouched Owlbeasts (57-58) and Chillwind Ravagers (57-59) across the northern slopes around {area:2241}, pulling them one at a time.\nCareful: Hailspite, level 60 elites, gather in the snowfields south-east of {area:2255}, where a few Moontouched Owlbeasts roam too: stay on the slopes north of town."] = "在{area:2241}周围的北部山坡上击杀月光枭兽（57-58级）和冰风破坏者（57-59级），一次只引一只。\n小心，{area:2255}东南方的雪原上虽然也有少量月光枭兽，但那里聚集着60级精英冰雹之怨。留在镇北的山坡上打。",
 
-	-- Step 95: Pristine Yeti Horns
+	-- Step 97: Pristine Yeti Horns
 	-- plural, as words: Pristine Yeti Horns = {item:12367} Pristine Yeti Horn
 	["Pristine Yeti Horns"] = "完美的雪人角",
 	-- {area:2255} Everlook
 	["Ride south past {area:2255} to the yeti hills south-east of town for Umi's horns. Only Matriarchs and Patriarchs drop horns, and the Patriarchs reach 58: pull them one at a time."] = "向南经过{area:2255}，前往镇东南方雪人出没的山丘，为乌米收集雪人角。只有冰蓟雪人女王和冰蓟雪人王掉落雪人角，雪人王最高58级，一次只引一只。",
 
-	-- Step 96: Winterspring Owls
+	-- Step 98: Winterspring Owls
 	-- plural, as words: Winterspring Owls = {npc:7455} Winterspring Owl
 	["Winterspring Owls"] = "冬泉巨枭",
 	-- {area:2255} Everlook · {npc:11188} Evie Whirlbrew
 	-- plural, as words: Winterspring Owls = {npc:7455} Winterspring Owl · Winterspring Owl Feathers = {item:281242} Winterspring Owl Feather
 	["On the ride back north toward {area:2255}, kill Winterspring Owls west of town for {npc:11188}'s five Winterspring Owl Feathers."] = "向北返回{area:2255}途中，在镇子西边击杀冬泉巨枭，为{npc:11188}收集5根冬泉巨枭的羽毛。",
 
-	-- Step 97: Everlook
+	-- Step 99: Everlook
 	-- {area:2256} Darkwhisper Gorge · {zone:2482} Mount Hyjal
 	["Keep the Potions of Winterspring Shrouding Evie Whirlbrew gives you — you will drink one at the mouth of {area:2256} to ride past the elite demons into {zone:2482} next."] = "留好埃文·维布鲁给你的冬泉隐遁药水。到{area:2256}入口时喝一瓶，骑乘穿过精英恶魔出没的地段，进入{zone:2482}。",
 	-- {zone:2482} Mount Hyjal · {area:2255} Everlook · {zone:1448} Felwood · {zone:1452} Winterspring · {zone:1451} Silithus

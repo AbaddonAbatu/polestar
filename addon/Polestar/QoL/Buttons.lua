@@ -1065,7 +1065,12 @@ end
 -- its row (#5753): `a`, a finished tile's dimming in it. (On TL: the main chunk's
 -- locals are at their limit.)
 function TL.modelAlpha(b, a)
-	if type(b.Model) == "table" then b.Model:SetAlpha(a * (b.psGrey and 0.45 or 1)) end
+	local m = b.Model
+	if type(m) ~= "table" then return end
+	m:SetAlpha(a * (b.psGrey and 0.45 or 1))
+	-- Some creature effects still draw at zero alpha (#7033). Hide only the
+	-- model, not the secure row. SetKeepModelOnHide preserves the creature.
+	if m.drawn and m:IsShown() ~= (a > 0) then m:SetShown(a > 0) end
 end
 
 local function applyAlpha(b)
@@ -1513,16 +1518,17 @@ end
 -- Infer a usable item from the bags only while its quest has work left.
 -- Items the quest asks to bring back are excluded, like the Field Testing Kit
 -- that Tanaris Field Sampling hands over for testing the Untested Samples.
-local function offerable(questID, id)
-	if not (id and Client.ItemCount(id) > 0 and Client.ItemSpell(id)) then return false end
+local function offerable(questID, id, hasSpell)
+	if not id or (ns.Compat.Readable(Client.ItemCount(id)) or 0) <= 0 then return false end
+	if not (hasSpell or ns.Compat.Readable(Client.ItemSpell(id))) then return false end
 	if ns.Compat.IsQuestReadyForTurnIn(questID) then return false end
 	local QDB = ns.QuestDB
 	if questID and QDB and QDB.IsLoaded and QDB.IsLoaded() and QDB.Asks and QDB.Asks(questID, id) then return false end
 	return true
 end
 
--- The open quests of the current step (reused).
-local openQuests, openCount = {}, 0
+-- The open quests of the current step and the items they hand over (reused).
+local openQuests, handed = {}, {}
 
 -- First usable item in the bags that one of the step's open quests handed
 -- over or needs (Bethor's Potion, Thule Ravenclaw's reward, is none of them;
@@ -1530,16 +1536,28 @@ local openQuests, openCount = {}, 0
 -- Polestar.QuestDB, which knows what each quest hands over. Any item class:
 -- Seeping Corruption's empty vials, out of the box it hands over, are
 -- consumables (#4109).
-local function bagQuestItem()
+local function bagQuestItem(openCount)
 	local QDB = ns.QuestDB
 	if openCount == 0 or not (QDB and QDB.IsLoaded and QDB.IsLoaded() and QDB.HandsOver) then return nil end
+	-- HandsOver reads this same field. Without access to the records, ask it about every usable item.
+	local record, F, Each = QDB.QuestRecord, QDB.F, QDB.Each
+	local filter = record and F and F.ITEMS and Each
+	if filter then
+		for k in pairs(handed) do handed[k] = nil end
+		for i = 1, openCount do
+			local r = record(openQuests[i])
+			if r then
+				for _, id in Each(r[F.ITEMS]) do handed[id] = true end
+			end
+		end
+		if not next(handed) then return nil end
+	end
 	for bag = 0, Client.NumBags() do
 		for slot = 1, Client.NumSlots(bag) do
-			local info = Client.SlotInfo(bag, slot)
-			local id = info and info.itemID
-			if id and Client.ItemSpell(id) then
+			local id = Client.SlotID(bag, slot)
+			if id and (not filter or handed[id]) and ns.Compat.Readable(Client.ItemSpell(id)) then
 				for i = 1, openCount do
-					if QDB.HandsOver(openQuests[i], id) and offerable(openQuests[i], id) then return id end
+					if QDB.HandsOver(openQuests[i], id) and offerable(openQuests[i], id, true) then return id end
 				end
 			end
 		end
@@ -1548,7 +1566,8 @@ local function bagQuestItem()
 end
 
 -- Item for the quest item button, or nil. view, raw: QoL.CurrentStep()'s,
--- when the caller has them. When the step has none: the "While you're here"
+-- when the caller has them. Open equip goals can offer wearable items after
+-- explicit use goals. When the step has none: the "While you're here"
 -- line's (Engine.GetWhileHere), its use goal's item or its quest's log item.
 function Buttons.ChooseQuestItem(view, raw)
 	if not view then view, raw = QoL.CurrentStep() end
@@ -1566,7 +1585,15 @@ function Buttons.ChooseQuestItem(view, raw)
 		end
 	end
 	if starter then return starter end
-	openCount = 0
+	for g = 1, #goals do
+		local gv = goals[g]
+		local goal = raw and raw[g]
+		if gv.t == "equip" and QoL.Open(gv) and not (gv.off or (goal and goal.off)) then
+			local item = gv.item or (goal and goal.item)
+			if item and Client.ItemCount(item) > 0 and ns.Compat.IsItemEquipped(item) ~= true then return item end
+		end
+	end
+	local openCount = 0
 	for g = 1, #goals do
 		local gv = goals[g]
 		if gv.quest and QoL.Open(gv) and gv.t ~= "accept" then
@@ -1576,7 +1603,7 @@ function Buttons.ChooseQuestItem(view, raw)
 			if offerable(gv.quest, item) then return item end
 		end
 	end
-	local bag = bagQuestItem()
+	local bag = bagQuestItem(openCount)
 	if bag then return bag end
 	local E = ns.Engine
 	local here = E and E.GetWhileHere and E.GetWhileHere()
@@ -2001,7 +2028,7 @@ local function addGoalNames(gv, rg, qdb)
 	local way = rg.gather or gv.gather
 	if qdb and not (type(way) == "table" and way.skill) then
 		-- With no sources of its own, the droppers near the player first
-		-- (TL.nearOrder); a goal with them keeps their order (#1616).
+		-- (TL.nearOrder); a goal with sources keeps them in the listed order (#1616).
 		if gv.quest and rg.oi and qdb.GetObjectiveMobs then
 			local mobs, meta = qdb.GetObjectiveMobs(gv.quest, rg.oi)
 			addDroppers(mobs, rg, meta, not src and TL.nearOrder(qdb, tonumber(gv.quest) and tonumber(rg.oi) and gv.quest * 100 + rg.oi, mobs, meta))
@@ -2486,6 +2513,12 @@ function TL.spread(g, k)
 	end
 end
 
+function TL.tripTargetOn()
+	local Nav = ns.Nav
+	local trip = Nav and Nav.Trip and Nav.Trip()
+	return trip ~= nil and trip.npc ~= nil and not ns.Hidden() and not (ns.LiteMode and ns.LiteMode()) and not ns.PauseHides("window")
+end
+
 -- On the way to an NPC the player picked (Nav.Trip's npc: a nearby service
 -- such as Repair, a trainer), that NPC first among the names, as an NPC
 -- goal's (#4872): the arrow leads there, so the target button and the list
@@ -2558,10 +2591,11 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 	wipe(TL.nameSide)
 	if TL.keep then wipe(TL.info) end
 	goalCount = 0
-	if not view then view, raw = QoL.CurrentStep() end
+	if view == nil then view, raw = QoL.CurrentStep() end
 	if not view then
+		if npcs then TL.tripFirst() end
 		TL.keep = false
-		return names, nameVerb, nameNpc, nameSpecial, nil, TL.nameSide
+		return names, nameVerb, nameNpc, nameSpecial, TL.more, TL.nameSide
 	end
 	local qdb = loadedQuestDB()
 	local E = ns.Engine
@@ -3592,7 +3626,7 @@ do
 	-- try again), so it is called once the client has it. true when drawn,
 	-- false while it waits, nil once it waited too long.
 	local function paintModel(r, m, close)
-		if m.drawn == r.npc and m:IsShown() then return true end
+		if m.drawn == r.npc then return true end
 		m.drawn = nil
 		m:Hide()
 		local now = GetTime and GetTime() or 0
@@ -3603,7 +3637,7 @@ do
 			return false
 		end
 		waiting[r.npc] = nil
-		m:Show()
+		if m:GetAlpha() > 0 then m:Show() end
 		m.drawn = r.npc
 		m:SetCreature(r.npc)
 		if m.SetPortraitZoom then m:SetPortraitZoom(1) end
@@ -4558,7 +4592,7 @@ do
 	applyTarget = function(b)
 		-- The Polestar mark is not secure: hidden with Polestar (or the guide) at
 		-- once, in a fight too; the rows follow once it ends.
-		if TL.anchor and not Buttons.Shown() then TL.anchor:Hide() end
+		if TL.anchor and not (Buttons.Shown() or TL.tripTargetOn()) then TL.anchor:Hide() end
 		QoL.Secure("target", function()
 			local list = target.list
 			-- The list keeps its order: only the single button cycles. A name that
@@ -5362,7 +5396,11 @@ local function refresh()
 	-- and the interact stage keep MAX_NAMES.
 	local cap = not simple() and ns.Get("qol.targetRows") or MAX_NAMES
 	local list, verbs, ids, marks, more, sides
-	if QoL.On("targetButton") and guideShown and view then list, verbs, ids, marks, more, sides = Buttons.TargetNames(view, raw, true, true, cap, true) else list = TL.EMPTY end
+	if QoL.On("targetButton") and ((guideShown and view) or TL.tripTargetOn()) then
+		list, verbs, ids, marks, more, sides = Buttons.TargetNames(guideShown and view or false, guideShown and raw or nil, true, guideShown, cap, true)
+	else
+		list = TL.EMPTY
+	end
 	-- The mark settings and who may mark (Buttons.MarkRight) are part of both
 	-- signatures, so changing one re-applies; so is the left click's ping
 	-- (Buttons.QuestPingLine), on or off.
@@ -5687,6 +5725,8 @@ end)
 ns.On("QUEST_LOG_REFRESH", refreshOnLog)
 -- The bags' green items for an Enchanting guide's disenchant (QoL/DisenchantBag.lua), and the way picked.
 ns.On("DISENCHANT_BAG_CHANGED", TL.refreshFullSoon)
+-- A wearable item an open `equip` goal names (Buttons.ChooseQuestItem) leaves the button once it is worn.
+ns.RegisterEvent("PLAYER_EQUIPMENT_CHANGED", TL.refreshFullSoon)
 ns.RegisterEvent("BAG_UPDATE_COOLDOWN", repaintItems)
 -- The route's teleport in the Hearthstone's slot: its cooldown's sweep, and what the step key does with it.
 ns.RegisterEvent("SPELL_UPDATE_COOLDOWN", function()
@@ -5718,6 +5758,9 @@ ns.On("RARE_NEARBY", TL.refreshFullSoon)
 ns.On("FLIGHT_MARK_CHANGED", TL.refreshFullSoon)
 ns.On("QUESTDB_LOADED", TL.refreshFullSoon)
 ns.On("NAME_LEARNED", TL.refreshFullSoon)
+-- Every change, quiet ones too (QoL/Space.lua): the bag button needs only the others, but the step key
+-- (Buttons.StepAction) reads the bags (a use goal's item, the Hearthstone, disenchanting), and a quiet change can
+-- be an item acquired.
 ns.On("BAG_SPACE", TL.refreshFullSoon)
 ns.On("WHILE_HERE_CHANGED", TL.refreshFullSoon)
 ns.On("QUEST_LOOT_CHANGED", TL.refreshFullSoon)

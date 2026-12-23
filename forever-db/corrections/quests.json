@@ -7250,13 +7250,14 @@
 					"type": "talk",
 					"id": 252448,
 					"count": 1,
-					"text": "Alvarion Windfield"
+					"text": "Alvarion Windfield",
+					"optional": true
 				}
 			]
 		},
 		"source": {
 			"kind": "recording",
-			"ref": "players' in-game recordings since launch: both lines tick as players talk to Aamelia and Alvarion, with no kill"
+			"ref": "players' recordings show both talks and hand-ins at Aamelia with only line 1 complete. The quest log marks Alvarion's story optional (#6318)."
 		},
 		"note": "Blood Tithe: finding Aamelia Windfield and the optional story from Alvarion Windfield are talks, which the data counted as kills."
 	},
@@ -9126,7 +9127,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -9199,7 +9201,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -9464,7 +9467,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -9504,7 +9508,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -9553,7 +9558,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -9608,7 +9614,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -9651,7 +9658,8 @@
 					"type": "event",
 					"id": null,
 					"count": 1,
-					"text": "Sit near the campfire (Optional)"
+					"text": "Sit near the campfire (Optional)",
+					"optional": true
 				},
 				{
 					"type": "event",
@@ -24173,19 +24181,29 @@
 	},
 	"84377": {
 		"set": {
-			"races": 4294967373
+			"races": 4294967373,
+			"end": {
+				"npc": [
+					332
+				],
+				"object": []
+			}
 		},
 		"source": [
 			{
 				"kind": "questie",
-				"ref": "QuestieDB 1.1.5: finishedBy Master Mathias Shaw (332) and General Marcus Jonathan (466), both in Stormwind (1.1.2: no ender); its follow-up of the same name (97883) is Alliance only (requiredRaces 4294967373)"
+				"ref": "QuestieDB 1.1.5: finishedBy Master Mathias Shaw (332) and General Marcus Jonathan (466), both in Stormwind (1.1.2: no ender); its follow-up of the same name (97883) is Alliance only (requiredRaces 4294967373) and starts at Master Mathias Shaw (332)"
 			},
 			{
 				"kind": "recording",
-				"ref": "players' in-game recordings (to 2026-11-20): nobody took or handed in the quest; the starting item (227911) was seen by one Alliance player"
+				"ref": "Through 2026-12-21, 34 players recorded handing in quest 84377 to Master Mathias Shaw (332), including 28 established players. None recorded a hand-in to General Marcus Jonathan (466)."
+			},
+			{
+				"kind": "in-game-check",
+				"ref": "#7046 and #7102 report that the guide points to General Marcus Jonathan (466) but the hand-in is at Master Mathias Shaw (332) in Old Town. #7046 places Shaw at 78.39, 70.64."
 			}
 		],
-		"note": "End of the Dark Horde is the Alliance's: it is handed in to Stormwind's Master Mathias Shaw or General Marcus Jonathan and goes on to an Alliance-only follow-up. With no race limit, the Horde's Blackrock Spire hand-in guide sent Horde players to Stormwind."
+		"note": "End of the Dark Horde is the Alliance's and hands in to Master Mathias Shaw (332) in Stormwind's SI:7, who also offers its Alliance-only follow-up (97883). QuestieDB 1.1.5 also listed General Marcus Jonathan (466), sending players to the Stormwind gates (#7046); the quest text names Shaw. Keep the Alliance race restriction for the Blackrock Spire hand-in guide."
 	},
 	"86791": {
 		"set": {
@@ -24922,5 +24940,52 @@
 			{ "kind": "in-game-check", "ref": "#6589: a Warlock who already had the Felsteed was still sent to pick up the breadcrumb quest" }
 		],
 		"note": "Kaal Soulreaper's Summon Felsteed (4489) is a breadcrumb to Strahad Farsan's Summon Felsteed (4490) in Ratchet (#6589)."
+	},
+	"100362": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 4294967373,
+			"start": { "npc": [256390], "object": [], "item": [] },
+			"end": { "npc": [256390], "object": [] },
+			"objectives": [
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1433,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): 7 Alliance accepts and 4 hand-ins of Special Deliveries (100362) at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains (map 1433)" },
+			{ "kind": "in-game-check", "ref": "#6835: Alliance Skyborne Hunter had Special Deliveries (100362) ready to turn in at Three Corners, Redridge Mountains" }
+		],
+		"note": "Special Deliveries (100362) is the Alliance Craftsman's Writs trade quest starting and ending at Marcy Baker (npc 256390) at Three Corners in Redridge Mountains. The data lacked it, so Turn in finished quests listed it under unknown turn-in locations (#6835)."
+	},
+	"100363": {
+		"set": {
+			"title": "Special Deliveries",
+			"level": 60,
+			"minLevel": 1,
+			"races": 8589934770,
+			"start": { "npc": [256386], "object": [], "item": [] },
+			"end": { "npc": [256386], "object": [] },
+			"objectives": [
+				{ "type": "event", "id": null, "count": 3, "text": "Craftsman's Writs fulfilled" }
+			],
+			"zone": 1413,
+			"rewards": {
+				"items": [],
+				"choices": [262888, 262889, 262890],
+				"money": null
+			}
+		},
+		"source": [
+			{ "kind": "recording", "ref": "players' in-game recordings (to 2026-12-17): Horde accepts and hand-ins of Special Deliveries (100363) at Dokimi (npc 256386) near the Crossroads in The Barrens (map 1413)" }
+		],
+		"note": "Special Deliveries (100363) is the Horde counterpart to 100362, starting and ending at Dokimi (npc 256386) near the Crossroads in The Barrens (#6835 sweep)."
 	}
 }
