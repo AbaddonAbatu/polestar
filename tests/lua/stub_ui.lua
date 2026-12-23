@@ -751,6 +751,10 @@ function Nav.SetTarget(map, x, y, label, f, stop, z)
 	Polestar.Fire("WAYPOINT_CHANGED", uistub.target)
 	return uistub.target
 end
+function Nav.PointAtGoal(goal, label)
+	if not (goal and tonumber(goal.map) and tonumber(goal.x) and tonumber(goal.y)) then return false end
+	return Nav.SetTarget(goal.map, goal.x, goal.y, label, goal.f, nil, goal.z)
+end
 function Nav.ClearTarget() record("ClearTarget"); uistub.target = nil end
 -- Drops a point picked by hand: the Engine's waypoint is the target again.
 function Nav.ReleaseTarget()

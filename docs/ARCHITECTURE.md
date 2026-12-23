@@ -33,7 +33,7 @@ one into the other. The addons:
 | `Polestar_<locale>` (`addon/Polestar_deDE/` … `zhTW/`) | The language folder of one client language: Polestar's interface strings (`Interface.lua`, for `Polestar.L`; translators and `forge i18n sync`), our guides' texts (`Texts.lua`, for `Polestar.GuideTexts`), the quest, NPC, object and item names (`Names.lua`, for `Polestar.Names`) and the walking maps' subzone names (`Subzones.lua`, `Polestar.Names`' kind `subzone`, for the arrow's floor by subzone); loaded on demand by `Core/Locale.lua`, only the client's own, never in English. It replaced `Polestar_Guides_<locale>` and `Polestar_Names_<locale>` in 0.3.0 | `forge guide compile` (`Texts.lua`), `forge data names` (`Names.lua`, from the client's tables, the names the client showed players (`data/i18n/names-observed`), DingDB (pinned) and pfQuest) and `forge data subzones` (`Subzones.lua`, from the client's WMOAreaTable and AreaTable at the client build the data is built from); each writes the one TOC alike (`forge_guide::toc::language_toc`) and leaves the others' files alone | yes (generated) | yes |
 | `Polestar_QuestDB` (`addon/Polestar_QuestDB/`) | The quest database behind quest markers and tooltips; loaded on demand | `forge data questdb` | no (local, gitignored) | yes, when built |
 | `Polestar_Codex` (`addon/Polestar_Codex/`) | Lookup's Codex, and the Dungeons and Rares data; loaded on demand | `forge data codex`, from release-safe inputs (`--local-extras` builds a local-only one) | no (generated, gitignored) | yes, always: `pack` fails without it |
-| `Polestar_Nav` (`addon/Polestar_Nav/`) | Polestar's walking router (started from Shortest Path Forever v1.16.0 by Cillian Berragan, GPL-3.0-or-later; Polestar's since 2026-10-16) with the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, his surfaces, graph, jumps and drops, with our area names and chokepoints; format 3 from our grid when packed without `--leffe`) and the walk's chokepoints, for the arrow's walking routes; loaded on demand at login, never while an installed Shortest Path Forever guides (the target handed to it, or a journey of its own running; Nav, "In-game walking routes (Polestar_Nav)", "Hand-off to Shortest Path Forever") | the router hand-written (`Routing/`); `forge nav pack --leffe` (the maps, `PACK.json`, from Leffe's navigation maps, the navigation grid and the ground layers) | yes | yes, always |
+| `Polestar_Nav` (`addon/Polestar_Nav/`) | Polestar's walking router (started from Shortest Path Forever v1.16.0 by Cillian Berragan, GPL-3.0-or-later; Polestar's since 2026-10-16) with the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, his surfaces, graph, jumps and drops, with our area names and chokepoints; format 3 from our grid when packed without `--leffe`) and the walk's chokepoints, for the arrow's walking routes; loaded on demand at login, unless Polestar hands off to Shortest Path Forever or yields to its journey (Nav, "In-game walking routes (Polestar_Nav)", "Hand-off to Shortest Path Forever") | the router hand-written (`Routing/`); `forge nav pack --leffe` (the maps, `PACK.json`, from Leffe's navigation maps, the navigation grid and the ground layers) | yes | yes, always |
 | `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor` (`addon/Polestar_Nav_EK/`, `addon/Polestar_Nav_Kalimdor/`) | The map parts of each continent's walking maps when they are Leffe's (maps format 5; their metadata stays in Polestar_Nav); loaded on demand by Polestar_Nav's router the first time it searches that continent (Polestar searches only the player's continent and those already loaded), never in combat ("Leffe's navigation maps in game") | `forge nav pack --leffe` | yes | yes, when written |
 | `Polestar_Travel` (`addon/Polestar_Travel/`) | Zone crossings for the travel planner, from an optional local crossings file; loaded with Polestar | `travel build` | no (local, gitignored) | no, never packaged (Nav, "Travel planner and zone crossings") |
 | `Polestar_Options` (`addon/Polestar_Options/`) | The settings window, its Look pages and previews, the Profiles page and profile strings, Move frames; loaded on demand the first time the settings open (`UI/OptionsLoader.lua` is its door in the core) | hand-written | yes | yes |
@@ -1374,7 +1374,8 @@ Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {.
 
 ### Polestar.API — calls other addons build on
 
-`Core/API.lua` holds `Polestar.API.version` (1) and `API.ReplaceSteps`.
+`Core/API.lua` holds `Polestar.API.version` (1), `API.ReplaceSteps`,
+`API.GetProgressSnapshot`, `API.IsItemNeeded` and `API.PaintBagButton`.
 [docs/API.md](API.md) lists every call another addon may rely on, with its
 arguments, returns and messages, and the version rule; most of them live in
 their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
@@ -1382,6 +1383,21 @@ their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
 forge-addontest's `api.rs` pins that page (it loads Core and Lookup only, so
 none of the calls may need the guide window): a change that breaks one of
 them raises the version and says so on that page and in the changelog.
+
+`API.GetProgressSnapshot()` reads the active tab without opening a window.
+At the end of an evaluation, `Core/Engine.lua` records which guide, steps,
+character and account settled. The first reader builds a small table of
+scalar fields from the live step, the viewed step if different, and up to
+three following steps. Each reader gets a separate deep copy. The snapshot
+has its own `schemaVersion` (1). No reader means no snapshot allocation.
+
+The read uses the engine's goal and step rules with temporary working
+tables. `Compat.Untracked` keeps those reads out of the engine's event and
+bag watches. A cold index, a check that would change navigation or start a
+timer, or a work limit can cut the preview short. The API reports that
+explicitly and keeps the steps already confirmed. During dispatch or while
+an evaluation is pending it returns `not_ready`. The limits and return
+fields are in [the snapshot contract](API.md#read-the-active-guides-progress).
 
 ### Compat — the client's game data goes through here
 
@@ -1618,6 +1634,7 @@ Polestar.Hooks.UnitLines(owner, fn(tooltip, unit))               -- GameTooltip
 Polestar.Hooks.ObjectLines(owner, fn(tooltip, objectID, name))   -- GameTooltip; either may be nil
 Polestar.Hooks.QuestRows(owner, fn(tooltip, kind, id, name, row, rowType, data) -> true)  -- the client's own quest rows on a unit or object tooltip, each before it is drawn; true leaves it out
 Polestar.Hooks.PinLines(owner, fn(tooltip, layer, pin))          -- a map pin's tooltip (world map, minimap), after the pin's own lines; layer the Pins.SetLayer name (stable fields below)
+Polestar.Hooks.TrainerLines(owner, fn(tooltip, link, itemID))   -- GameTooltip on a trainer's recipe: the item it makes (GetTrainerServiceItemLink); none for a rank
 Polestar.Hooks.ItemClick(owner, fn(link, itemID))                -- modified clicks on chat links, bag and loot items
 Polestar.Hooks.AddLine(tooltip, left, right?, r, g, b, rr, rg, rb)
 
@@ -4691,7 +4708,7 @@ Polestar.Nav.Trip() -> { target, name, label, ends, inside } | nil   -- the trip
 Polestar.Nav.EndTrip(arrived) -> ok                    -- back to the guide: the trip's target lets go
 Polestar.Nav.BackToGuide() -> ok                       -- any point picked by hand lets go (a trip as EndTrip); false on the guide's own
 Polestar.Nav.MoveTarget(target, map, x, y) -> ok       -- a point of your own that moves (a party member): the same target, its arrival kept (one chime)
-Polestar.Nav.Hold(map, x, y, label, f, z) -> target | nil  -- the arrow held there over every other target until Unhold (the death helper); z: the floor's height there, optional
+Polestar.Nav.Hold(map, x, y, label, f, z, reachedRadius) -> target | nil  -- hold the arrow over every other target until Unhold. Optional floor z. For a point already in reach, reachedRadius (yards) suspends routing until replaced.
 Polestar.Nav.Unhold()
 Polestar.Nav.IsHeld() -> bool
 Polestar.Nav.GetTarget() -> waypoint | nil
@@ -4816,7 +4833,15 @@ while the step is still the one it was picked on, as an override always is).
 While held, `Nav.HiddenWithGuide()` is false. The corpse is held with the
 height of the floor the character died on (`Walk.Floor` at `PLAYER_DEAD`,
 kept as `QoL.State().diedAt` while it is within 10 yd of the corpse), so the
-walk back ends on it: a corpse in a cave, not the ground above it.
+walk back ends on it: a corpse in a cave, not the ground above it. Within
+about 40 yards of an outdoor corpse, the arrow rests as arrived and chat
+says "You can resurrect here" once per death (#3013). The helper measures
+straight-line distance including height when the corpse's floor is known.
+It waits for a ghost floor then, or for every candidate floor to be close
+enough. Without a recorded corpse floor it uses map distance. The hold
+skips route planning until the ghost moves beyond 45 yards or the vertical
+gap exceeds 40 yards. An instance entrance, Spirit Healer or ghost-only
+NPC keeps its ordinary target.
 
 #### Materials: gathered or bought (`Core/Materials.lua`)
 
@@ -5000,10 +5025,26 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   `C_Map.GetUserWaypoint()` a frame after `USER_WAYPOINT_UPDATED`, once
   for all changes that frame. The event has no source. The bridges finish
   recording their own writes first, including pins set through Waypoint UI.
+  The first native read accounts for rounding. Subsequent reads compare
+  the native coordinates exactly so even a nearby replacement stays put.
+  If the client temporarily blocks a read, Journey keeps the original
+  selection and retries on landing, world entry, a new area or combat end.
+  These events do no waypoint work when there is no read waiting.
   Journey ignores those pins and follows a new external one through
   `API.Navigate("Blizzard", ...)`. The game's pin stays clickable, with no
   second target pin or write back through either bridge. Clearing the pin
   releases only that override, even under a corpse run. A later pick stays.
+  During `STEP_CHANGED` and `GUIDE_CHANGED`, `Engine.AutomaticStepChange()`
+  distinguishes player choices from automatic progress, showing the guide
+  again and in-place updates (saved tabs rebuilt when the quest log loads,
+  `ReloadTab` and `API.ReplaceSteps`). Automatic changes leave the pin
+  selected, including across a flight. A guide goal or step click, a successful
+  waypoint key press or **Back to the guide** returns it to the guide.
+  Map and window clicks use `Nav.PointAtGoal` for direct guide points.
+  Other addons can still use `Nav.SetTarget` without clearing a native pin.
+  Journey clears the native pin only if it still owns the followed target
+  and the map and original coordinates match exactly. A guide choice also
+  takes precedence over a pending read from earlier in the same frame.
   A client without the event or getter skips native following. The minimap
   only pings, so with `nav.mapPlan` also on, Ctrl-click there uses the same
   temporary trip as Shift-click. Ctrl-click its minimap pin to let it go.
@@ -5134,18 +5175,18 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
 installed (its global `ShortestPathForever.API`, `version` 1 or 2, with
 `Cancel` and `NavigateRoute` or `Navigate`; a later `version` counts as not
 installed; every other function checked before it is called, as its `minor`
-grows) the two never guide at once:
+grows), the two guide one at a time by default:
 
 - **Hand-off** (`nav.spfHandoff` on; an option, off by default since 0.2.5:
   Options, Integrations, Shortest Path Forever: "Hand guiding to Shortest
   Path Forever", shown only with it installed): Polestar's target is guided
   by it and Polestar's own guidance steps aside.
-- **Yield** (the option off, the default): Polestar guides, and steps aside
+- **Yield** (`nav.spfHandoff` off, `nav.spfYield` on, the defaults): Polestar guides, and steps aside
   exactly as it does when handing off while Shortest Path Forever runs a
   journey that is not Polestar's (`Active()` true and no
   `CurrentStop("Polestar")`: one the player started there, or another
   addon's). It looks on `Subscribe`'s news (else on Nav's once-a-second
-  tick), at `PLAYER_ENTERING_WORLD` and when the option is turned off; never
+  tick), at `PLAYER_ENTERING_WORLD` and when either option changes; never
   in combat (the news waits for `PLAYER_REGEN_ENABLED`). When that journey
   ends Polestar guides again (`Nav.Reapply()`, the TomTom stand-in with it).
   `Nav.SayHandedOff()` then says "Shortest Path Forever is guiding a journey
@@ -5157,6 +5198,10 @@ grows) the two never guide at once:
   `Subscribe` is called at `PLAYER_ENTERING_WORLD` and when the option
   changes, never in combat (then once combat ends); turning the option off in
   combat cancels Polestar's journey there once combat ends.
+- **Both arrows** (both options off): Polestar keeps guiding during other
+  journeys. It still steps aside for active corpse runs while dead or a
+  ghost, and while its own stop awaits cancellation in combat. Turning on
+  hand-off disables the yield switch without changing its saved value.
 
 ```lua
 Polestar.Nav.HandedOff() -> bool   -- the one predicate: handing off (installed, on, the last stop not refused, and it guides that stop), or yielding
@@ -10409,6 +10454,17 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   within 150 yd. None while the player stands within 150 yd of such a hub.
   Its step's `purpose = false`: its goal has no "For …" line read off the
   steps after it (`Own.travelPurpose`; #5347), which it does not lead to.
+- **Wish list pick-ups** (`free.wishlist`, off by default). Only the
+  on-demand Free mode folder reads the player's Forever Leveling BiS wish
+  lists. `Wish.lua` uses the public API (v6 or later) to read item IDs from
+  `GetWishLists` or the open list via `GetWishList`. For unowned items it
+  uses the Codex's quest sources, asking `GetSources` at runtime only if
+  the Codex has none. No external data is bundled or saved. The Codex
+  supplies the quest chain, eligibility and giver locations. Free mode
+  orders the first available pick-up with the player's quests and names
+  the items in the step note. Once accepted it becomes a normal log quest.
+  `OnWishListChanged` schedules a new plan. Reward advice and automatic
+  reward selection are independent of wish lists.
 - **Plans.** A plan reads the held quests, each one's ready state and finished
   lines, the pin, the quests left out, the rule, the level and the map; it
   runs 0.3 s after a quest-log event, a level-up or a zone change when any of
