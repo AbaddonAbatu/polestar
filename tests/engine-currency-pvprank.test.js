@@ -104,6 +104,23 @@ test('rank goals show RP and weekly progress without making RP a completion cond
 	assert.deepEqual(rankOnly, { status: 'active', manual: false, cur: 1, max: 4 });
 });
 
+test('a change in Rank Points or the weekly cap refreshes the bar without a rank change', () => {
+	const [result] = playGuide(['step Reach rank', '  pvprank 4'],
+		`w.setPvpProgression({ rank = 0, rankPoints = 615, rankPointsThreshold = 750, weeklyCapped = false })
+		stub.advance(0.5)
+		local updates = 0
+		Polestar.On("STEP_UPDATED", function() updates = updates + 1 end)
+		w.pvpProgression.rankPoints = 620
+		stub.fire("UPDATE_FACTION"); stub.advance(0.5)
+		local gained = updates
+		w.pvpProgression.weeklyCapped = true
+		stub.fire("UPDATE_FACTION"); stub.advance(0.5)
+		local capped = updates
+		stub.fire("UPDATE_FACTION"); stub.advance(0.5)
+		emit({ gained = gained, capped = capped, repeated = updates })`);
+	assert.deepEqual(result, { gained: 1, capped: 2, repeated: 2 });
+});
+
 test('the renown-level event refreshes an open rank goal', () => {
 	const [result] = playGuide(
 		['step Reach rank', '  pvprank 1', 'step Continue', '  task "Continue"'],

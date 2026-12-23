@@ -13089,6 +13089,14 @@ ns.RegisterEvent("PLAYER_UNGHOST", Own.backAlive)
 
 local sigParts = {}
 
+-- Rank Points and the weekly cap can change without advancing the rank.
+function Own.rankProgressSig()
+	local p = {}
+	Compat().GetPvPRank(p)
+	return table.concat({ tostring(p.rankPoints), tostring(p.rankPointsThreshold), tostring(p.totalRankPoints),
+		tostring(p.weeklyRankCeiling), tostring(p.weeklyCapped) }, ":")
+end
+
 local function signature()
 	local n = 0
 	if current then
@@ -13097,10 +13105,22 @@ local function signature()
 		n = n + 1
 		sigParts[n] = Own.startGate(guide) and "gated" or Own.awayStart(guide) and "away" or "open"
 		-- The next visible step can change while this one stays current.
-		if Own.asks(guide).party then
+		local asks = Own.asks(guide)
+		if asks.party then
 			n = n + 1
 			sigParts[n] = "party" .. tostring(Compat().PartySize())
 		end
+		if asks.currencies then
+			for id in pairs(asks.currencies) do
+				n = n + 1
+				sigParts[n] = "currency" .. id .. ":" .. tostring(Compat().GetCurrencyInfo(id))
+			end
+		end
+		if asks.pvpRank then
+			n = n + 1
+			sigParts[n] = "rank" .. tostring(Compat().GetPvPRank())
+		end
+		local showRank
 		local goals = guide.steps[current].goals
 		for g = 1, #goals do
 			local goal = goals[g]
@@ -13109,6 +13129,7 @@ local function signature()
 			sigParts[n] = status
 			n = n + 1
 			sigParts[n] = cur and (cur .. "/" .. (max or "")) or "-"
+			if goal.t == "pvprank" and cur then showRank = true end
 			if goal.candidates then
 				local c = chosen(goal)
 				n = n + 1
@@ -13137,9 +13158,14 @@ local function signature()
 				for g, goal in ipairs(guide.steps[s].goals) do
 					local status, cur, max = goalStatus(s, g, goal, true)
 					n = n + 1
+					if goal.t == "pvprank" and cur then showRank = true end
 					sigParts[n] = "a" .. s .. ":" .. g .. ":" .. status .. ":" .. (cur and (cur .. "/" .. (max or "")) or "-")
 				end
 			end
+		end
+		if showRank then
+			n = n + 1
+			sigParts[n] = Own.rankProgressSig()
 		end
 		-- The quests an update left behind the player (Engine.GetBehind).
 		for _, b in ipairs(Engine.GetBehind()) do
@@ -25240,10 +25266,18 @@ local function onUpdateEvent() requestUpdate() end
 -- What guide g asks about that only a few guides do, worked out once: `buff` (a
 -- `buff` goal or predicate), `equip` (an `equip` goal or `when equipped`),
 -- `deposit` (a `deposit` goal), `indoors` (`when indoors`), `party` (`when party`: the
--- group's roster), on a step, a jump or a route option.
--- -> { kind = true, ... }
+-- group's roster), and currency or rank conditions on steps, jumps or route options.
+-- -> { kind = true, ..., currencies = { [id] = true, ... } }
 local ASKED_GOAL = { buff = "buff", equip = "equip", deposit = "deposit" }
-local ASKED_WHEN = { buff = "buff", equipped = "equip", indoors = "indoors", party = "party" }
+local ASKED_WHEN = { buff = "buff", equipped = "equip", indoors = "indoors", party = "party", pvprank = "pvpRank" }
+function Own.askWhen(asks, p)
+	local kind = ASKED_WHEN[p.k]
+	if kind then asks[kind] = true end
+	if p.k == "currency" then
+		asks.currencies = asks.currencies or {}
+		asks.currencies[p.currency] = true
+	end
+end
 Own.askedBy = setmetatable({}, { __mode = "k" })
 function Own.asks(g)
 	local asks = Own.askedBy[g]
@@ -25257,18 +25291,15 @@ function Own.asks(g)
 			if kind then asks[kind] = true end
 		end
 		for _, p in ipairs(step.when or NONE) do
-			local kind = ASKED_WHEN[p.k]
-			if kind then asks[kind] = true end
+			Own.askWhen(asks, p)
 		end
 		for _, k in ipairs(step.skipto or NONE) do
-			local kind = k.when and ASKED_WHEN[k.when.k]
-			if kind then asks[kind] = true end
+			if k.when then Own.askWhen(asks, k.when) end
 		end
 	end
 	for _, list in pairs(g.nextWhen or NONE) do
 		for _, p in ipairs(list) do
-			local kind = ASKED_WHEN[p.k]
-			if kind then asks[kind] = true end
+			Own.askWhen(asks, p)
 		end
 	end
 	Own.askedBy[g] = asks

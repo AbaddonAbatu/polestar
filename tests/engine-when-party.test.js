@@ -39,13 +39,19 @@ test('a party step also follows changes to Honor and PvP rank', () => {
 		'step Start', '  task "A"',
 		'step With friends', '  when party 3', '  when currency 1792 >= 7000', '  when pvprank>=4', '  task "B"',
 	], `w.setCurrency(1792, 7000, "Honor Points")
-		w.setPvpRank(4); snap()
+		w.setPvpRank(4); stub.advance(0.5)
+		local changes = {}
+		Polestar.On("STEP_UPDATED", function() changes[#changes + 1] = E.Applies(2) end)
+		snap()
 		stub.party.n = 3; stub.fire("GROUP_ROSTER_UPDATE"); snap()
 		w.setCurrency(1792, 6999, "Honor Points"); snap()
 		w.setCurrency(1792, 7000, "Honor Points"); snap()
 		w.setPvpRank(3); snap()
 		w.setPvpRank(4); snap()
-		stub.party.n = 0; stub.fire("GROUP_LEFT"); snap()`, GROUP);
+		stub.party.n = 0; stub.fire("GROUP_LEFT"); snap()
+		emit(changes)`, GROUP);
+	const updates = views.pop();
+	assert.deepEqual(updates, [true, false, true, false, true, false]);
 	assert.deepEqual(views.map((view) => view.steps[1].applies), [false, true, false, true, false, true, false]);
 });
 
