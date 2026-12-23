@@ -313,7 +313,6 @@ step Stratholme: the Baron in 45 minutes
 step Enchanted Leather
   when group 8945
   only Alliance
-  zone Elwynn Forest
   when !turnedin 8947
   when !has 12810 x20
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
@@ -323,7 +322,6 @@ step Enchanted Leather
 step Enchanted Leather
   when group 8945
   only Horde
-  zone Mulgore
   when !turnedin 8947
   when !has 12810 x20
   tip Anthion's Strange Request takes 20 Enchanted Leather. Enchanters make it and the auction house has it; Lhara sells it at the Darkmoon Faire, which stands in Elwynn Forest or Mulgore in turn: go to the one where it is now.
