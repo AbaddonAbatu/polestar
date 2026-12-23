@@ -3,8 +3,8 @@
 -- bridges all read from here. Contract: docs/ARCHITECTURE.md, "Nav".
 --
 -- All geometry is done in world yards from Polestar.Compat: wx grows north,
--- wy grows west, facing 0 is north and grows counter-clockwise. A target is
--- converted to world space once (honouring its map frame, so Era-frame guide
+-- wy grows west, facing 0 is north and grows counter-clockwise. We map a target
+-- to world space once (honouring its map frame, so Era-frame guide
 -- coordinates land in the right place on reworked Forever maps) and every
 -- distance and bearing after that is plain vector maths.
 --
@@ -275,6 +275,12 @@ local chimed -- { c, x, y, z, leave }
 local function number(v)
 	return not (issecretvalue and issecretvalue(v)) and type(v) == "number" and v > -math.huge and v < math.huge
 end
+
+-- With either height unknown, use the map position alone.
+function Nav.DifferentFloors(z, otherZ)
+	return number(z) and number(otherZ) and abs(z - otherZ) > FLOOR_GAP
+end
+
 local pointKind = { manual=true, goto=true, accept=true, turnin=true, talk=true, interact=true, collect=true, kill=true, use=true, complete=true }
 local floorHint  -- "up" | "down": near the target, a floor below or above it (Nav.Sample)
 local firing = false
@@ -435,22 +441,39 @@ function Nav.SetTarget(map, x, y, label, f, stop, z, warning)
 	return override
 end
 
+-- Only explicit guide choices supersede a followed pin. SetTarget is also
+-- used by other addons and by the native pin itself.
+local function clearFollowedPin()
+	if Nav.journey then Nav.journey.ClearFollowedPin(override) end
+end
+
+-- A guide point the Engine cannot aim at directly (for example while paused).
+function Nav.PointAtGoal(goal, label)
+	if not (goal and tonumber(goal.map) and tonumber(goal.x) and tonumber(goal.y)) then return false end
+	clearFollowedPin()
+	return Nav.SetTarget(goal.map, goal.x, goal.y, label, goal.f, nil, goal.z)
+end
+
 -- The arrow held on one point (QoL/Death.lua: the way back to your corpse or
 -- the Spirit Healer) over every other target until Nav.Unhold: the guide's
 -- step and waypoint changes, and points picked by hand or set by other
 -- addons, go on underneath and show again once it lets go (a picked point
 -- only while the step is the same, as always). `z`: the floor's height there,
--- optional (a corpse in a basement, #2106), so the walk ends on it. Returns
--- the held target, or nil for a bad point.
-function Nav.Hold(map, x, y, label, f, z)
+-- optional (a corpse in a basement, #2106), so the walk ends on it. Pass
+-- reachedRadius only for a point already in reach: the caller checks when
+-- to resume routing to the point (QoL/Death.lua, #3013).
+-- Returns the held target, or nil for a bad point.
+function Nav.Hold(map, x, y, label, f, z, reachedRadius)
 	map, x, y = tonumber(map), tonumber(x), tonumber(y)
 	if not (map and x and y) then return nil end
+	local reached = number(reachedRadius) and reachedRadius > 0
 	hold = {
 		map = map, x = x, y = y, f = f,
 		z = type(z) == "number" and z or nil,
 		label = (label and label ~= "") and label or L["Waypoint"],
 		kind = "manual",
-		r = Nav.DEFAULT_RADIUS,
+		r = reached and reachedRadius or Nav.DEFAULT_RADIUS,
+		heldInReach = reached or nil,
 	}
 	apply(true)
 	return hold
@@ -479,14 +502,16 @@ end
 -- Drops the override; the engine's waypoint stays dismissed until the Engine
 -- announces a different one or the step changes.
 function Nav.ClearTarget()
+	clearFollowedPin()
 	override = nil
 	dismissed = engineWp ~= nil
 	apply(true)
 end
 
 -- Drops the override only: the engine's waypoint (if any) is guided to again.
--- No-op without an override.
+-- A queued native pin can still be waiting for its first read.
 function Nav.ReleaseTarget()
+	clearFollowedPin()
 	if not override then return end
 	override = nil
 	apply(true)
@@ -876,6 +901,7 @@ local function sample(ux, uy, uc, pf)
 	end
 
 	local T = Nav.travel
+	if T and T.CheckingBorder and T.CheckingBorder() then return "routing" end
 	if T and T.Active and T.Active() then
 		local mode, ac, ax, ay, left = T.Aim(pc, px, py)
 		-- The leg's walk still to come: straight to the leg's end meanwhile.
@@ -899,6 +925,7 @@ local function sample(ux, uy, uc, pf)
 	if T and T.Waiting and T.Waiting() then
 		local W = Nav.walk
 		if W and W.Clear then W.Clear() end
+		if T.interior and T.interior.job then return "routing" end
 		if pc == tC then return "routing", toward(C, px, py, tX, tY, pf) end
 		return "routing"
 	end
@@ -932,7 +959,8 @@ local function sample(ux, uy, uc, pf)
 		local W = Nav.walk
 		if arrived and W and W.Track then W.Track(pc, px, py) end
 		local z = W and W.Floor and W.Floor(pc, px, py)
-		stacked = number(z) and not (area and area > 0) and stackedAt(z, tZ, dist)
+		stacked = number(z) and not (area and area > 0) and (stackedAt(z, tZ, dist)
+			or (W.SeparateFloors and W.SeparateFloors(tC, tX, tY, tZ, z)))
 		if number(z) and (stacked or abs(z - tZ) > FLOOR_GAP or (W.OnApproachFloor and W.OnApproachFloor(tC, tX, tY, tZ, z))) then
 			floorHint = z < tZ and "up" or "down"
 		end
@@ -986,7 +1014,8 @@ local function sample(ux, uy, uc, pf)
 	-- distance is then what is left of it (an area target: to its edge, straight).
 	local W = Nav.walk
 	local leg = T and T.CurrentLeg and T.CurrentLeg()
-	local checkedOnly = leg and (leg.corpseGround or (leg.parent and leg.parent.leg.corpseGround))
+	local whole = leg and (leg.parent and leg.parent.leg or leg)
+	local checkedOnly = whole and (whole.corpseGround or whole.interiorMouth)
 	if W then
 		local wc, wx, wy, left, unmapped = W.Aim(pc, px, py, tC, tX, tY, (leg and leg.handmade) or W.FollowsGoto(target), nil, nil, checkedOnly)
 		-- The walk still to come: the straight bearing meanwhile, but for a checked detour (Walk.checkedOnly).
@@ -1084,7 +1113,7 @@ function Nav.CanDrawGroundApproach(c, x, y, gx, gy)
 		end
 	end
 	local whole = current and (current.parent and current.parent.leg or current)
-	if c ~= nil and whole and whole.kind == "walk" and whole.corpseGround then
+	if c ~= nil and whole and whole.kind == "walk" and (whole.corpseGround or whole.interiorMouth) then
 		-- Once its checked path is in, only that path supplies geometry for this
 		-- detour: a straight trail from the player to its end is not the path that was checked.
 		local to = whole.to
@@ -1179,7 +1208,8 @@ end
 -- Wiring
 ---------------------------------------------------------------------------
 
--- STEP_CHANGED / GUIDE_CHANGED drop an override or dismissal. The Engine
+-- STEP_CHANGED / GUIDE_CHANGED drop an override or dismissal, except for
+-- a followed native pin when the guide advances automatically. The Engine
 -- fires them before it stores the new step's waypoint (WAYPOINT_CHANGED
 -- follows, and only when the waypoint differs), so the new target is taken
 -- from that WAYPOINT_CHANGED, or after the dispatch when none comes. Without
@@ -1215,6 +1245,15 @@ ns.On("NAV_ARRIVED", function(t)
 end)
 
 local function stepMoved()
+	local E, J = ns.Engine, Nav.journey
+	if E and E.AutomaticStepChange and E.AutomaticStepChange() then
+		if J and J.KeepPinOnProgress(override) then
+			dismissed = false
+			return
+		end
+	else
+		clearFollowedPin()
+	end
 	if override == nil and not dismissed then return end
 	override, dismissed = nil, false
 	if pendingStep then return end

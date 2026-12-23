@@ -435,3 +435,10 @@ test("the curated table: The Shaper's Terrace's way in is on Un'Goro Crater's no
 	const UNGORO = { c: 1, left: 533.333, right: -3166.667, top: -5966.667, bottom: -8433.333 };
 	assert.deepEqual(chooseEntrance({ name: "The Shaper's Terrace", zones: {}, frames: { 1449: UNGORO }, prefer: [1449], table: d }), { map: 1449, x: 48.2, y: 5.5, f: null }, 'the table entry, not nothing');
 });
+
+test("#5541: Warlord's Command bosses and documents share the lower spire without selecting a different entrance", () => {
+	const entry = loadEntranceTable()['blackrock-spire'];
+	for (const boss of [9196, 9237, 9568]) assert.ok(entry.wings.npc.lower.includes(boss));
+	assert.ok(entry.wings.object.lower.includes(175785));
+	assert.ok(!entry.wing && entry.doors.every(door => !door.wing));
+});

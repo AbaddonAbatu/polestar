@@ -100,7 +100,7 @@ emit({ first = list[1].guide.id, open = list[1].open, second = list[2].guide.id,
 	assert.equal(out.open, true);
 	assert.equal(out.second, 'test/early');
 	const text = out.lines.join('\n');
-	assert.match(text, /\|T[^|]*guides[^|]*\|t Later Zone/);
+	assert.match(text, /\|T[^|]*emblem-small[^|]*\|t Later Zone/);
 	assert.doesNotMatch(text, /\|t Early Zone/);
 });
 
@@ -337,8 +337,8 @@ emit({
 })`,
 	}).emitted;
 
-	const sapphire = /\|T[^|]*guides:16:16:0:0:64:64:0:64:0:64:20:76:173\|t$/;
-	const umber = /\|T[^|]*guides:16:16:0:0:64:64:0:64:0:64:73:63:53\|t$/;
+	const sapphire = /\|T[^|]*emblem-small:16:16:0:0:64:64:0:64:0:64:20:76:173\|t$/;
+	const umber = /\|T[^|]*emblem-small:16:16:0:0:64:64:0:64:0:64:73:63:53\|t$/;
 
 	assert.match(out.gossip[0], sapphire, 'open-guide gossip row gets 16px sapphire mark');
 	assert.match(out.gossip[1], umber, 'closed-guide long gossip row keeps 16px umber mark without dropping on wrap');
@@ -359,7 +359,7 @@ emit({
 	assert.equal(out.afterNoTitle, out.detailClosed, 'templates without QuestInfo_ShowTitle leave the title alone');
 	assert.doesNotMatch(out.detailNone, /\|T/, 'non-guide quest detail title stays unmarked');
 	assert.equal(out.hoverShownNone, false, 'detail title hover frame hides for a quest not in any guide');
-	assert.match(out.detailStone, /\|T[^|]*guides:16:16:/, 'stone material still gets 16px mark');
+	assert.match(out.detailStone, /\|T[^|]*emblem-small:16:16:/, 'stone material still gets 16px mark');
 	assert.doesNotMatch(out.detailStone, sapphire, 'stone material uses dark-ground accent colour instead of parchment sapphire');
 	assert.match(out.detailLog, sapphire, 'quest log detail title gets 16px sapphire mark');
 
@@ -372,4 +372,58 @@ emit({
 	assert.match(out.reapplied[1], sapphire, 'greeting mark re-applied when setting turns back on');
 	assert.match(out.reapplied[2], sapphire, 'detail title mark re-applied when setting turns back on');
 	assert.equal(out.hoverShownOn, true, 'detail title hover frame shows again when setting turns back on');
+});
+
+test('enabling qol.questGuides after login installs hooks, builds the index, and redraws quest log marks and tooltips (#6423)', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua', 'stub_quests.lua', 'stub_questlog.lua'],
+		saved: { Polestar: 'PolestarDB = { schema = 1, settings = { qol = { questGuides = false } } }' },
+		before: `
+local ql = stub.questlog
+ql.quests[100] = { title = "Pre-quest", level = 10 }
+ql.log = { 100 }`,
+		addons: [{ name: 'Polestar', files: FILES }],
+		script: `${GUIDES}
+stub.login()
+local ql = stub.questlog
+-- Quest log rendered while qol.questGuides was off at login.
+QuestLogQuests_Update()
+local btn
+for b in QuestScrollFrame.titleFramePool:EnumerateActive() do btn = b end
+btn.Text:SetWidth(800) -- stub GetNumLines measures raw escape length
+local before = btn and btn.Text:GetText() or ""
+
+-- Turn qol.questGuides on after login: hooks install, index builds asynchronously, and marks redraw.
+Polestar.Set("qol.questGuides", true)
+for _ = 1, 10 do stub.advance(0.05) end
+local after = btn and btn.Text:GetText() or ""
+
+-- Hovering the quest log row now adds the guide-membership tooltip lines.
+GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
+GameTooltip:SetText("Pre-quest")
+QuestMapLogTitleButton_OnEnter(btn)
+local tipLines = {}
+for i, l in ipairs(GameTooltip.lines or {}) do tipLines[i] = l end
+
+emit({ before = before, after = after, tipLines = tipLines })`,
+	}).emitted;
+
+	assert.doesNotMatch(out.before, /\|T/, 'no mark while qol.questGuides is off');
+	assert.match(out.after, /\|T[^|]*emblem-small/, 'quest log row redraws with Polestar emblem mark once enabled and indexed');
+	assert.ok(out.tipLines.some((l) => /Early Zone/.test(l)), `quest log tooltip lists the guide: ${JSON.stringify(out.tipLines)}`);
+});
+
+test('emblem-small.tga is shipped as a 64x64 32-bit tintable TGA matching QuestGuides', () => {
+	const fs = require('node:fs');
+	const path = require('node:path');
+	const { decodeTGA } = require('../tools/lib/tga');
+	const file = path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'UI', 'emblem-small.tga');
+	const img = decodeTGA(fs.readFileSync(file));
+	assert.equal(img.width, 64);
+	assert.equal(img.height, 64);
+	let opaque = 0;
+	for (let i = 0; i < img.rgba.length; i += 4) {
+		if (img.rgba[i + 3] > 200) opaque++;
+	}
+	assert.ok(opaque > 200 && opaque < 64 * 64 / 2, `clean silhouette pixel count: ${opaque}`);
 });

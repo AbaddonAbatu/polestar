@@ -64,22 +64,14 @@ step Ados
 
 step Crimson Whelps
   zone Wetlands
-  loop
-  tip Work the Crimson Whelps along this northern hill loop away from the elite Dragonmaw patrols to the south and east.
-  goto 61.30,33.87 map 1437 r 25
-  goto 61.99,33.13 map 1437 r 25
-  goto 62.80,34.07 map 1437 r 25
-  goto 62.04,34.76 map 1437 r 25
+  tip Hunt Crimson Whelps on the hills.
+  tip Careful: elite Dragonmaw patrols cross the hills to the south and east.
   collect 279385 quest 98072.1 npc 1069 -- Pristine Crimson Scale
 
 step Maddened Rotclaws
   zone Wetlands
-  loop
-  tip Optional: work the Maddened Rotclaws along this northern ridge beside the whelp area for the Malignant Rotclaw Flesh that calls Carnage out, staying away from the Dragonmaw elites south and east and the Dun Modr elites north. Carnage is elite: grouping up is advised.
-  goto 60.89,33.28 map 1437 r 25
-  goto 60.52,34.59 map 1437 r 25
-  goto 61.39,34.45 map 1437 r 25
-  goto 65.54,36.97 map 1437 r 25
+  tip Optional: Maddened Rotclaws drop the Malignant Rotclaw Flesh that calls Carnage out. Bring a group for Carnage.
+  tip Careful: watch for Dragonmaw elites to the south and east and Dun Modr elites to the north.
   collect 280331 quest 98283.1 optional -- Malignant Rotclaw Flesh, for Carnage
 
 step Dragonmaw Gates: kill these as you meet them
@@ -114,7 +106,6 @@ step Rethiel the Greenwarden
 step Dun Modr
   tip North along the road to Dun Modr. Longbraid the Grim, Ashlan Stonesmirk and Rhag Garmason stand together in the dwarves' camp on the east side of the road; the Dark Iron ruins west of it are full of elites.
   turnin 472                              -- Longbraid the Grim
-  turnin 161 optional                     -- Ashlan Stonesmirk, if you still carry it from Loch Modan
   accept 631                          -- Rhag Garmason
 
 step Motley Garmason
@@ -244,10 +235,6 @@ step Menethil Harbor
   turnin 98223                        -- On the top floor
 
 step Menethil Harbor
-  tip West along the road to Menethil.
-  accept 1132                         -- Red Jack Flint, by the keep's door: for Fiora Longears in Theramore, in the next guide
-
-step Menethil Harbor
   tip Captain Stoutfist stands on the top floor of Menethil Keep: go up inside, the arrow cannot tell the floors apart.
   when group 474
   turnin 474
@@ -293,21 +280,15 @@ step Boat to Southshore
 
 step Southshore
   zone Hillsbrad Foothills
-  tip Off the boat, walk up the pier into town: Phin Odelic and Lieutenant Farren stand by the inn, Chef Jessen upstairs, Darren Malvew east of it; the flight master is at the north end, Micha Yance and Bartolo Ginsetti between her and the inn, Maleb in the town hall at the west side.
+  tip Off the boat, walk up the pier into town: Lieutenant Farren, Brewmeister Bilger, Barkeep Kelly and Chef Jessen are on the ground floor of the inn. Micha Yance and the flight master stand at the north end.
   tip Barkeep Kelly may not offer Talk of the Town on Forever: if she doesn't, skip it.
-  # An Alarming Request requires level 30 (Forever's quest data, quest 92432, checked 2026-10-14).
-  accept 659                          -- Phin Odelic: his trail leads to Arathi
   turnin 98219 npc 2228               -- Lieutenant Farren Orinelle, inside
   accept 536                          -- Lieutenant Farren Orinelle
   sethome "Southshore" npc 2352       -- Innkeeper Anderson
   accept 98071                        -- Brewmeister Bilger, in the inn: Dun Garok lies just east of the naga shore
   accept 98463 optional               -- Barkeep Kelly, in the inn: for Booty Bay (the Stranglethorn Vale guide)
-  accept 555                          -- Chef Jessen, upstairs
-  accept 564                          -- Darren Malvew: the lions come later
+  accept 555                          -- Chef Jessen, on the ground floor of the inn
   getfp "Southshore" npc 2432         -- Darla Harris
-  buy 3713 x1 npc 2381                -- Soothing Spices, from Micha Yance
-  accept 505                          -- Magistrate Henry Maleb, inside: keep it, the Syndicate camp waits for the road north to Arathi (the Arathi Highlands guide)
-  accept 92432 "An Alarming Request" npc 247264 lvl 30 -- Emissary Jacques
 
 step Bartolo Ginsetti
   when has 3719
@@ -356,9 +337,6 @@ step Farren
   turnin 98071                        -- Brewmeister Bilger, in the same inn
 
 step Southshore
-  buy 3713 x1 npc 2381                -- Soothing Spices, from Micha Yance
-
-step Southshore
   zone Hillsbrad Foothills
   tip Captain McManus stands north-west of the flight master, on the way north to the yeti cave.
   tip Hillsbrad's Hoard: Captain McManus hands you a Sealed Company Request for the Hillsbrad council, in the farms west of Southshore.
@@ -392,7 +370,7 @@ step Snapjaws
 
 step Southshore
   buy 3713 x1 npc 2381                -- Soothing Spices, from Micha Yance
-  turnin 555                          -- Chef Jessen, upstairs
+  turnin 555                          -- Chef Jessen, on the ground floor of the inn
   turnin 98059                        -- Captain McManus
 
 step Fly to Ironforge
@@ -432,7 +410,6 @@ step King Magni Bronzebeard
 step Grand Mason Marblesten
   when onquest 686
   turnin 686
-  accept 689                          -- Grand Mason Marblesten: for Alterac Mountains in 30-40/05
 
 step Tram to Stormwind
   zone Ironforge
@@ -472,9 +449,8 @@ step Elling Trias
   accept 1248
 
 step Mage Quarter
-  tip Archmage Malin and Collin Mauren are in the Slaughtered Lamb; Connor Rivers south of the Mage Quarter.
-  accept 690                          -- Archmage Malin
-  accept 1078                         -- Collin Mauren: the Saltstone Basilisks at the Mirage Raceway drop the scales, in the next guide
+  tip Collin Mauren is in the Slaughtered Lamb (his scale hunt is optional); Connor Rivers stands south of the Mage Quarter.
+  accept 1078 optional                -- Collin Mauren: optional scales from the Saltstone Basilisks at the Mirage Raceway
   accept 1301                         -- Connor Rivers
 
 step Druid training

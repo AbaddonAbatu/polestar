@@ -12,7 +12,9 @@
 --   Codex.Load() -> loaded, reason   -- Data.Pack("Polestar_Codex"); fires CODEX_LOADED(meta) once
 --   Codex.IsLoaded() ; Codex.Meta()
 --   Codex.Item(id) / Npc(id) / Object(id) / Quest(id) / Instance(key) / Zone(id) / Faction(id)
---       (a quest's `xp`: its full XP reward, nil when not known or the pack predates it;
+--       a quest's `xp`: its full XP reward, nil when not known or the pack predates it;
+--       `reqSpell` (spell needed to take it) and `exclSpells` (spells that bar it),
+--       nil when none or the pack predates it;
 --       a child quest's `parent`: the quest its giver wants in the log, nil when none or
 --       the pack predates it; a quest's `direct`: true when it is handed in at
 --       one talk, never in the log (Bloodpetal Sprouts, #2686); its `repeatable`: true
@@ -310,12 +312,18 @@ end
 local function decodeSpawns(t, first, n, heights)
 	local out = {}
 	local zs = heights and split(heights, ",")
+	local p = 0
 	for i = first, n do
-		local g, m = split(t[i], ",")
-		local map, f = tonumber(g[1]), g[2] ~= "" and g[2] or nil
-		for k = 3, m - 1, 2 do
-			local p = #out + 1
-			out[p] = { map = map, x = tonumber(g[k]) / 10, y = tonumber(g[k + 1]) / 10, f = f, z = zs and tonumber(zs[p]) or nil }
+		if t[i] and t[i] ~= "" then
+			local g, m = split(t[i], ",")
+			local map, f = tonumber(g[1]), g[2] ~= "" and g[2] or nil
+			for k = 3, m - 1, 2 do
+				p = p + 1
+				local x, y = tonumber(g[k]), tonumber(g[k + 1])
+				if map and x and y then
+					out[#out + 1] = { map = map, x = x / 10, y = y / 10, f = f, z = zs and tonumber(zs[p]) or nil }
+				end
+			end
 		end
 	end
 	return out
@@ -504,6 +512,10 @@ local function decodeQuest(group, id, s)
 			local n, bring = numbers(sub(f, 2)), {}
 			for k = 1, #n - 1, 2 do bring[#bring + 1] = { item = n[k], count = n[k + 1] } end
 			rec.bring = bring
+		elseif lead == "T" then
+			-- NPCs to speak to before handing the quest in (Stormwind Rendezvous's Squire Rowe, #5836):
+			-- T<npc>,<npc>...
+			rec.talkBefore = numbers(sub(f, 2))
 		elseif lead == "K" then
 			-- What kind of quest it is (the Codex build's questlog.rs): K<code>;
 			-- none: "solo".
@@ -529,6 +541,12 @@ local function decodeQuest(group, id, s)
 			-- Its objective must be done before something wears off (Mother's
 			-- Milk: Mother Smolderweb's poison): the hand-in guide leads it first.
 			rec.timed = true
+		elseif lead == "Q" then
+			-- Spell required to take it (#5921: Weaponsmith 9787): Q<spell>.
+			rec.reqSpell = tonumber(sub(f, 2))
+		elseif lead == "X" then
+			-- Spells that bar taking it (#5921: competing weapon masteries): X<spell>,<spell>...
+			rec.exclSpells = numbers(sub(f, 2))
 		elseif f == "t" then
 			-- The kill objective before it is a beast to tame (Taming the Beast).
 			local o = rec.objectives[#rec.objectives]
@@ -860,7 +878,7 @@ end
 function Codex.Instance(key)
 	if key == nil or not ready() then return nil end
 	local rec = get("instance", key)
-	if rec and rec.allianceEntrance and ns.Compat.UseAllianceEntrance(key) then
+	if rec and rec.allianceEntrance and ns.Compat and ns.Compat.UseAllianceEntrance and ns.Compat.UseAllianceEntrance(key) then
 		local view = {}
 		for k, v in pairs(rec) do view[k] = v end
 		view.entrance = rec.allianceEntrance

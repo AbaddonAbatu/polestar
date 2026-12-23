@@ -96,7 +96,11 @@ return {
 	-- Step 17: The lions
 	["The lions"] = "Львы",
 	-- {area:16743} Rog'mar · {npc:263315} Ombassa · {npc:263380} Ghostmaw · {npc:257079} Cavalry Scout Alturin
-	["The Wildplains lions roam the plains south-east of {area:16743}. Stay along this eastern loop away from {npc:263315} (41, elite) around 59.6,53.2, {npc:263380} along the river, and {npc:257079} to the north-west."] = "",
+	["Hunt Wildplains lions south-east of {area:16743}.\nCareful: watch for {npc:263315} (41, elite), {npc:263380} along the river and {npc:257079} to the north-west."] = "",
+
+	-- Step 18: Ombassa
+	-- {npc:263315} Ombassa · {item:271779} Tallstrider Call
+	["{npc:263315} only appears when called with the {item:271779} at the clearing."] = "",
 
 	-- Step 20: Neza Bloodsnout's elites
 	-- {npc:258031} Neza Bloodsnout
@@ -202,52 +206,58 @@ return {
 	-- plural, as words: Twilight Ritual Circles = {npc:262006} Twilight Ritual Circle
 	["destroy 5 Twilight Ritual Circles"] = "разрушить 5 ритуальных кругов Сумеречного Молота",
 
-	-- Step 43: Armory of Sunnyglade
-	-- {area:16723} Sunnyglade · {item:278868} Tremayne Family Blacksmithing Techniques · {npc:5819} Mirelle Tremayne · {zone:1458} Undercity
-	["Just west of the ritual circles in {area:16723}'s forge: recover the {item:278868} for {npc:5819} in {zone:1458}."] = "",
+	-- Step 43: Sunnyglade forge entrance
+	-- {area:16723} Sunnyglade
+	["{area:16723} forge entrance"] = "",
 
-	-- Step 45: Twilight No More!
+	-- Step 44: Armory of Sunnyglade
+	-- {area:16723} Sunnyglade · {item:278868} Tremayne Family Blacksmithing Techniques · {npc:5819} Mirelle Tremayne · {zone:1458} Undercity
+	["Go downstairs in {area:16723}'s forge to recover the {item:278868} for {npc:5819} in {zone:1458}."] = "",
+	-- {area:16723} Sunnyglade
+	["In the basement of {area:16723}'s forge. Take the stairs down from the entrance."] = "",
+
+	-- Step 46: Twilight No More!
 	-- {npc:256899} Chogg'Zac · {area:16723} Sunnyglade · {npc:260931} Clubtoe · {quest:95420} Land of Giants · {npc:255829} Clugfist · {quest:94668} Bloodmaster's Ring · {area:16726} Bolder'ok · {npc:258570} Da'grosh
 	["{npc:256899}, the two-headed ogre at the western edge of {area:16723}, is an elite (level 41): grouping up is advised. {npc:260931} wants both his heads, and the rest of the zone's ogre story waits on them: {quest:95420}, {npc:255829}'s quests and the {quest:94668} in {area:16726}, then {npc:258570}'s camp in the west (about 21,000 XP in all). Skip him and the guide leaves those out."] = "",
 
-	-- Step 46: Chogg'Zac
+	-- Step 47: Chogg'Zac
 	["Clear the cultists around him first and come in with full health and mana."] = "",
 
-	-- Step 47: Clubtoe
+	-- Step 48: Clubtoe
 	-- {quest:95418} Spread the Word · {npc:256710} Tran'gul · {area:16743} Rog'mar
 	["{quest:95418}: for {npc:256710} in {area:16743}"] = "{quest:95418}: для NPC {npc:256710} ({area:16743})",
 
-	-- Step 48: Gelinda Coppergleam
+	-- Step 49: Gelinda Coppergleam
 	-- {area:16723} Sunnyglade · {npc:262399} Gelinda Coppergleam
 	["South-west from {area:16723} into the Cinderscale dragonkin's hollow: {npc:262399}, a prospector who deals with both sides, camps by its mouth."] = "",
 
-	-- Step 49: The Cinderscale hollow
+	-- Step 50: The Cinderscale hollow
 	["The Cinderscale hollow"] = "Лощина Угольной Чешуи",
 	-- {item:271611} Cubic Draconia
 	["The whelps nest all over the hollow; the warriors guard its back, by the {item:271611}. The warriors are level 41-42: pull them one at a time. Scaldaron, a rare elite drake, can be up here too: leave him be unless you have a group."] = "Дракончики гнездятся по всей лощине; воины охраняют ее дальнюю часть, у предмета {item:271611}. Воины 41-42-го уровня: выманивайте их по одному. Здесь может быть и Скальдарон, редкий элитный дракон: не трогайте его без группы.",
 
-	-- Step 51: Tran'gul
+	-- Step 52: Tran'gul
 	-- {area:16743} Rog'mar · {npc:260931} Clubtoe · {npc:256710} Tran'gul · {npc:255829} Clugfist
 	["East back to {area:16743}: {npc:260931}'s word goes to {npc:256710}, and {npc:256710}'s to {npc:255829}, the ogres' chieftain."] = "На восток обратно в {area:16743}: весть от NPC {npc:260931} передайте NPC {npc:256710}, а весть от NPC {npc:256710} – вождю огров ({npc:255829}).",
 	-- {quest:95420} Land of Giants · {npc:255829} Clugfist · {area:16726} Bolder'ok
 	["{quest:95420}: for {npc:255829} in {area:16726}"] = "{quest:95420}: для NPC {npc:255829} ({area:16726})",
 
-	-- Step 52: WANTED: Scoutmaster Vargas
+	-- Step 53: WANTED: Scoutmaster Vargas
 	-- {npc:260211} Scoutmaster Vargas · {npc:256728} Na'zok · {npc:258031} Neza Bloodsnout
 	["{npc:260211} is an elite (level 42) at the Alliance scouts' camp in the hills south-east of {npc:256728}, where you go next: grouping up is advised. The poster hangs in the middle of the fort; {npc:258031} takes the eye, later in this guide."] = "{npc:260211} – элита (42-й уровень) в лагере разведчиков Альянса на холмах к юго-востоку от NPC {npc:256728}, куда вы идете дальше: советуем собрать группу. Объявление висит в центре форта; глаз примет {npc:258031} – позже в этом гайде.",
 	["the Wanted poster"] = "",
 
-	-- Step 53: Na'zok's camp
+	-- Step 54: Na'zok's camp
 	-- {npc:256728} Na'zok
 	["{npc:256728}'s camp"] = "Лагерь NPC {npc:256728}",
 	-- {area:16743} Rog'mar · {npc:256728} Na'zok
 	["North-east from {area:16743} up into the hills: {npc:256728} watches the Paletusk boars from his camp."] = "На северо-восток от места {area:16743}, вверх в холмы: {npc:256728} наблюдает из своего лагеря за кабанами-бледноклыками.",
 
-	-- Step 54: Bolder'ok
+	-- Step 55: Bolder'ok
 	-- {area:16726} Bolder'ok · {npc:255829} Clugfist
 	["North-west to {area:16726}, the ogres' town. {npc:255829}, its chieftain, sits on the hill. The ogres are friendly while you leave them alone."] = "На северо-запад, в {area:16726} – город огров. Их вождь, {npc:255829}, сидит на холме. Огры дружелюбны, пока вы их не трогаете.",
 
-	-- Step 55: The Twilight ogres' camp
+	-- Step 56: The Twilight ogres' camp
 	["The Twilight ogres' camp"] = "Лагерь огров Сумеречного Молота",
 	-- {npc:256728} Na'zok · {npc:260973} Klunk · {item:269257} Skullbasher · {npc:260211} Scoutmaster Vargas
 	-- plural, as words: Twilight Maulers = {npc:260968} Twilight Mauler · Farholde Ambushers = {npc:260023} Farholde Ambusher
@@ -255,7 +265,7 @@ return {
 	-- {item:269257} Skullbasher · {npc:260973} Klunk
 	["{item:269257}, from {npc:260973}"] = "{item:269257} – добыча: {npc:260973}",
 
-	-- Step 57: The paletusks
+	-- Step 58: The paletusks
 	["The paletusks"] = "Бледноклыки",
 	-- {npc:256728} Na'zok
 	-- plural, as words: Young Paletusks = {npc:258331} Young Paletusk · Mature Paletusks = {npc:255851} Mature Paletusk
@@ -267,7 +277,7 @@ return {
 	-- plural, as words: Mature Paletusks = {npc:255851} Mature Paletusk
 	["{item:769}, from the Mature Paletusks"] = "{item:769} – со взрослых бледноклыков",
 
-	-- Step 59: Jom-jom's Escape
+	-- Step 60: Jom-jom's Escape
 	-- {npc:258048} Jom-jom · {npc:256728} Na'zok · {area:16726} Bolder'ok
 	["{npc:258048} waits at the back of the cave by the Twilight ogres' camp north-east of {npc:256728}: go all the way in to find him, then take him home to {area:16726} and keep the cultists off him. If he falls, take the quest from him again."] = "",
 	-- {npc:258048} Jom-jom
@@ -275,17 +285,17 @@ return {
 	-- {npc:258048} Jom-jom · {area:16726} Bolder'ok
 	["help {npc:258048} reach {area:16726}"] = "Помогите NPC {npc:258048} добраться сюда: {area:16726}",
 
-	-- Step 60: Bolder'ok
+	-- Step 61: Bolder'ok
 	-- {npc:255829} Clugfist · {npc:257062} Jezap Jinglesprocket · {quest:94668} Bloodmaster's Ring
 	["Back to {npc:255829} on his hill. {npc:257062} runs the {quest:94668} just below it."] = "Назад к NPC {npc:255829} на холм. Чуть ниже {npc:257062} заправляет заданием {quest:94668}.",
 
-	-- Step 61: Clugfist
+	-- Step 62: Clugfist
 	-- {quest:95428} Clugfist's Decree · {npc:256418} Krom'rosh · {area:16743} Rog'mar
 	["{quest:95428}: for {npc:256418} in {area:16743}, later in this guide"] = "{quest:95428}: для NPC {npc:256418} ({area:16743}), далее в этом гайде",
 	-- {quest:94669} Pay to Play
 	["{quest:94669}: the Ring's bouts, one-on-one fights with elites (41-45); a deposit first"] = "{quest:94669}: бои Круга, поединки с элитой (41-45); сначала взнос",
 
-	-- Step 62: The Bloodmaster's Ring: Buzzbeak
+	-- Step 63: The Bloodmaster's Ring: Buzzbeak
 	-- {quest:94670} Bloodmaster's Ring
 	["The {quest:94670}: Buzzbeak"] = "{quest:94670}: Жужжеклюв",
 	-- {npc:255829} Clugfist · {npc:258626} Mog'thar · {npc:257059} Chub'chob · {npc:257062} Jezap Jinglesprocket
@@ -294,115 +304,116 @@ return {
 	["{quest:94670}: Buzzbeak"] = "{quest:94670}: Жужжеклюв",
 	["beat Buzzbeak"] = "Победите Жужжеклюва",
 
-	-- Step 63: The Bloodmaster's Ring: Kronk and Bonegnaw
+	-- Step 64: The Bloodmaster's Ring: Kronk and Bonegnaw
 	-- {quest:94670} Bloodmaster's Ring
 	["The {quest:94670}: Kronk and Bonegnaw"] = "{quest:94670}: Кронк и Костеглод",
 	["Kronk"] = "Кронк",
 	["Bonegnaw"] = "Костеглод",
 
-	-- Step 64: The Bloodmaster's Ring: Mog'thar
+	-- Step 65: The Bloodmaster's Ring: Mog'thar
 	-- {quest:94962} Bloodmaster's Ring · {npc:258626} Mog'thar
 	["The {quest:94962}: {npc:258626}"] = "{quest:94962}: {npc:258626}",
 	-- {npc:258626} Mog'thar · {npc:257058} Gobam · {npc:263440} Hamur
 	["{npc:258626} is a level 43 elite, at or above your level here: a hard one-on-one fight in the ring, where nobody can help you. Take it only rested, with full health and mana; {npc:257058}'s and {npc:263440}'s errands and the last two bouts come after him."] = "",
 
-	-- Step 65: Gobam and Hamur
+	-- Step 66: Gobam and Hamur
 	-- {npc:257058} Gobam · {npc:263440} Hamur
 	["{npc:257058} and {npc:263440}"] = "",
 	-- {npc:258626} Mog'thar · {npc:257062} Jezap Jinglesprocket · {npc:257058} Gobam · {npc:263440} Hamur · {area:16727} Powderfuse Port · {item:265806} Riverweed · {area:16743} Rog'mar · {area:16726} Bolder'ok
 	["With {npc:258626} beaten, {npc:257062} sends you to {npc:257058}, who keeps the Ring's beasts a few steps north-east of the ring; {npc:263440}, just south of the ring, wants good rock. {npc:257058}'s boar treat needs Sweetberries from the pirates' slopes north of {area:16727} and {item:265806} from the river between {area:16743} and {area:16726}: this guide gathers both and brings you back here after the port, for the Ring's last two bouts."] = "",
 
-	-- Step 66: The rock piles
+	-- Step 67: The rock piles
 	["The rock piles"] = "",
 	-- {area:16726} Bolder'ok · {npc:263440} Hamur
 	["South-east from {area:16726} on the way down to the port: {npc:263440}'s rock piles lie in the hills just south of the town and on the slopes west of the Twilight ogres' camp."] = "",
 
-	-- Step 67: Powderfuse Port
+	-- Step 68: Powderfuse Port
 	-- {area:16727} Powderfuse Port · {npc:255897} Friz Frazzlespark · {npc:259962} Fimbo Greasemitz
 	-- was: ["South-east down out of the hills to {area:16727}, the goblins' harbour on the coast. {npc:255897} keeps a stall at the west end of the docks, {npc:259962} cooks by the inn, and {npc:259961} works the north pier."] = "На юго-восток, вниз с холмов, к {area:16727} — гоблинской гавани на побережье. {npc:255897} держит лавку в западном конце доков, {npc:259962} готовит у таверны, а {npc:259961} работает на северном причале."
 	["South-east down out of the hills to {area:16727}, the goblins' harbour on the coast. {npc:255897} keeps a stall at the west end of the docks. {npc:259962} cooks by the inn."] = "",
 	-- {object:628948} WANTED! (no name in this language: may be words) · {npc:260235} Trapclaw
 	["The {object:628948} poster by the inn: {npc:260235}"] = "Плакат «{object:628948}» у таверны: {npc:260235}",
 
-	-- Step 68: WANTED: Old Rot-Chum
+	-- Step 69: WANTED: Old Rot-Chum
 	-- {npc:257001} Old Rot-Chum
 	["{npc:257001} is an elite (level 42) on the south shore: grouping up is advised."] = "{npc:257001} — элита (42-й уровень) на южном берегу: лучше собрать группу.",
 	-- {object:628948} WANTED! (no name in this language: may be words)
 	["The {object:628948} poster by the inn"] = "Плакат «{object:628948}» у таверны",
 
-	-- Step 69: The north pier
+	-- Step 70: The north pier
 	["The north pier"] = "",
 	-- {npc:259961} Wharfmaster Whizzbuzz
 	["Find {npc:259961} on the north pier."] = "",
 
-	-- Step 70: Wharfmaster Whizzbuzz
+	-- Step 71: Wharfmaster Whizzbuzz
 	-- {npc:259961} Wharfmaster Whizzbuzz · {item:277974} Twice Reordered Package
 	["{npc:259961} on the north pier takes Lozgil's {item:277974}."] = "{npc:259961} на северном причале примет посылку Лозгила: {item:277974}.",
 
-	-- Step 71: The murlocs, south-west
+	-- Step 72: The murlocs, south-west
 	["The murlocs, south-west"] = "Мурлоки на юго-западе",
 	-- {npc:257001} Old Rot-Chum · {quest:95260} Terrors From the Deep · {npc:260231} Argo Brinewhistle
 	["South-west along the shore from the port: the saltwater murlocs camp along this northern stretch of the beach — stay along this loop clear of {npc:257001} (42, elite) patrolling south-east around 77,73. On the way, a painted hide is stretched beside the path: it starts {quest:95260} for {npc:260231} at the docks."] = "",
 
-	-- Step 72: The sand crawlers, south-west
+	-- Step 73: The sand crawlers, south-west
 	["The sand crawlers, south-west"] = "",
 	-- {npc:257001} Old Rot-Chum · {npc:257861} Admiral Lamora
 	["Work the sand crawlers along this stretch of the south-west beach before heading back to port — clear of {npc:257001} to the south and {npc:257861} north of the docks."] = "",
 
-	-- Step 74: Back through the port
+	-- Step 75: Back through the port
 	["Back through the port"] = "Обратно через порт",
 	-- {npc:259962} Fimbo Greasemitz
 	["Back north along the shore: hand in the murlocs, the hide, and {npc:259962}'s Taste of the Sea on the docks on your way north."] = "",
 	-- {quest:95261} It Takes Guts
 	["{quest:95261}: the beasts' entrails come as you go; the mushrooms grow on the ridge west of the pirates"] = "{quest:95261}: внутренности зверей собираются по пути; грибы растут на гребне к западу от пиратов",
 
-	-- Step 75: Beast Entrails as you go
+	-- Step 76: Beast Entrails as you go
 	-- {item:268632} Beast Entrails
 	["{item:268632} as you go"] = "{item:268632} по пути",
 	-- {zone:2548} Riverglades · {item:268632} Beast Entrails · {npc:260231} Argo Brinewhistle · {npc:257001} Old Rot-Chum · {npc:263380} Ghostmaw
 	-- plural, as words: Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}: work the Young Paletusks and Plains Prowlers along the ridge west of the pirates (72.4,39.9 to 73.0,41.0).\nCareful: {npc:257001} (elite, 42) wanders the south shore and {npc:263380} (elite, 42) the river: take your beasts away from them."] = "",
+	["Most beasts in the {zone:2548} drop {item:268632} for {npc:260231}, including Young Paletusks and Plains Prowlers.\nCareful: {npc:257001} wanders the south shore and {npc:263380} patrols the river."] = "",
 
-	-- Step 76: Trapclaw
+	-- Step 77: Trapclaw
 	-- {npc:260235} Trapclaw · {npc:259758} Gul'gash
 	["East of the docks among the shore rocks: {npc:260235}, a big crab, scuttles along the outer rocks away from the town guards. {npc:259758}, a rare elite of level 49, roams the coast from the docks north to the pirates' camp: if you see him, keep well away."] = "",
 
-	-- Step 77: The Eastsea pirates
+	-- Step 78: The Eastsea pirates
 	["The Eastsea pirates"] = "Пираты Восточного моря",
 	-- {npc:259758} Gul'gash
 	["North-east along the coast to the pirates' camp on the cliffs. The buccaneers and musketeers carry the smuggled goods. {npc:259758} walks the camp too: keep an eye out for him."] = "На северо-восток вдоль побережья к лагерю пиратов на утесах. Контрабандный товар носят флибустьеры и мушкетеры. По лагерю также бродит {npc:259758}: следите за ним.",
 
-	-- Step 78: Powderfuse Port
+	-- Step 79: Powderfuse Port
 	-- {npc:259961} Wharfmaster Whizzbuzz · {zone:1446} Tanaris · {area:16727} Powderfuse Port
 	["Back to the port, from the north pier west through the docks. Leave {npc:259961}'s level 44-45 pirate follow-ups for when the {zone:1446} boat brings you back to {area:16727} later."] = "",
 	-- {quest:95293} Smuggler's Special · {npc:260390} Captain Bentcoin
 	["{quest:95293}: for {npc:260390} at the pirates' camp"] = "{quest:95293}: для NPC {npc:260390} в лагере пиратов",
 
-	-- Step 80: Sweetberries
+	-- Step 81: Sweetberries
 	["Sweetberries"] = "",
 	-- {npc:257058} Gobam · {item:265808} Sweetberry
 	["North along the coast toward the pirates' camp: {npc:257058}'s {item:265808} bushes grow on the slopes west of the camp."] = "",
 
-	-- Step 81: Captain Bentcoin
+	-- Step 82: Captain Bentcoin
 	-- {npc:260390} Captain Bentcoin · {npc:260391} Captain Haynes · {npc:259758} Gul'gash
 	-- was: ["East along the cliffs to the far end of the pirates' camp: {npc:260390} waits by the water, {npc:260391} beside him."] = "На восток вдоль утесов к дальнему краю лагеря пиратов: {npc:260390} ждет у воды, рядом – {npc:260391}."
 	["East along the cliffs to the far end of the pirates' camp: {npc:260390} waits by the water, {npc:260391} beside him. Watch for {npc:259758} on these cliffs."] = "",
 
-	-- Step 82: Rotflesh Mushrooms
+	-- Step 83: Rotflesh Mushrooms
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom
 	["Rotflesh Mushrooms"] = "Гнилогрибы",
+	-- {area:17847} Twilight Hollow
 	-- plural, as words: Rotflesh Mushrooms = {item:268664} Rotflesh Mushroom · Mature Paletusks = {npc:255851} Mature Paletusk
-	-- was: ["West from the northern ship, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "На запад от северного корабля, вверх по гребню: гнилогрибы растут среди камней, рядом с лагерем огров из Сумеречного Молота. Взрослые бледноклыки на гребне тоже дают внутренности."
-	["West from the pirates' camp, up the ridge: the Rotflesh Mushrooms grow among the rocks, close to the Twilight ogres' camp. The Mature Paletusks on the ridge give entrails too."] = "",
+	["West from the pirates' camp, up the ridge: enter {area:17847} through the cave mouth on the east side, where the Rotflesh Mushrooms grow among the rocks. The Mature Paletusks on the ridge give entrails too."] = "",
+	["cave mouth"] = "",
 
-	-- Step 83: Finish the Beast Entrails
+	-- Step 84: Finish the Beast Entrails
 	-- {item:268632} Beast Entrails
 	["Finish the {item:268632}"] = "Добудьте все {item:268632}",
 	-- {item:268632} Beast Entrails · {npc:259758} Gul'gash
 	-- plural, as words: Young Paletusks = {npc:258331} Young Paletusk · Plains Prowlers = {npc:268831} Plains Prowler
-	["Work the Young Paletusks and Plains Prowlers on this ridge south-east of the mushroom camp to finish {item:268632} safely away from the port bruisers and {npc:259758}."] = "",
+	["Finish gathering {item:268632} near the mushroom camp. Young Paletusks and Plains Prowlers roam the ridge.\nCareful: watch for {npc:259758} and the port bruisers."] = "",
 
-	-- Step 84: Powderfuse Port
+	-- Step 85: Powderfuse Port
 	-- {npc:255897} Friz Frazzlespark · {area:35} Booty Bay · {area:977} Steamwheedle Port · {npc:260231} Argo Brinewhistle
 	["Down to the port: {npc:255897} has two errands for {area:35} and {area:977}, and {npc:260231} wants the sea monster off the southern shallows."] = "",
 	-- {npc:255897} Friz Frazzlespark · {quest:95295} I Know a Guy · {npc:3945} Caravaneer Ruzzgot · {area:35} Booty Bay
@@ -413,29 +424,29 @@ return {
 	-- {quest:95267} The Monster Surfaces · {npc:260244} Monstrous Threshadon
 	["{quest:95267}: summon the {npc:260244} (level 42) in the western shallows south-west of the port"] = "",
 
-	-- Step 85: The Monster Surfaces
+	-- Step 86: The Monster Surfaces
 	-- {npc:260244} Monstrous Threshadon · {npc:257001} Old Rot-Chum
 	["The {npc:260244} (level 42) surfaces in the western shallows south-west of the port, well clear of {npc:257001} along the eastern shore."] = "",
 	-- {item:268633} Sea Monster's Head
 	["{item:268633}, where the Threshadon surfaces when you call him"] = "{item:268633}, там, где всплывает трешадон, когда вы его зовете",
 
-	-- Step 87: The river: Riverweed
+	-- Step 88: The river: Riverweed
 	-- {item:265806} Riverweed
 	["The river: {item:265806}"] = "",
 	-- {area:16726} Bolder'ok · {npc:257058} Gobam · {item:265806} Riverweed · {area:16743} Rog'mar
 	["From the port, ride north-west to the river and follow it upstream towards {area:16726}: {npc:257058}'s {item:265806} grows along its banks between {area:16743} and {area:16726}."] = "",
 
-	-- Step 89: Gobam
+	-- Step 90: Gobam
 	-- {area:16726} Bolder'ok · {npc:263440} Hamur · {npc:257058} Gobam · {npc:257062} Jezap Jinglesprocket
 	["North up the river to {area:16726}: {npc:263440} just south of the ring, {npc:257058} north-east of it, then {npc:257062}."] = "",
 
-	-- Step 90: The Bloodmaster's Ring: Snufflesnout
+	-- Step 91: The Bloodmaster's Ring: Snufflesnout
 	-- {quest:94965} Bloodmaster's Ring
 	["The {quest:94965}: Snufflesnout"] = "",
 	["Snufflesnout (44) is elite: a hard one-on-one fight in the ring, where nobody can help you. Come in rested, with full health and mana."] = "",
 	["Snufflesnout (44)"] = "Нюхорыл (44)",
 
-	-- Step 91: The Bloodmaster's Ring: Chub'chob
+	-- Step 92: The Bloodmaster's Ring: Chub'chob
 	-- {quest:94965} Bloodmaster's Ring · {npc:257059} Chub'chob
 	["The {quest:94965}: {npc:257059}"] = "",
 	-- {npc:257059} Chub'chob
@@ -443,25 +454,25 @@ return {
 	-- {npc:255829} Clugfist
 	["{npc:255829}, on the hill"] = "{npc:255829}, на холме",
 
-	-- Step 92: Rog'mar
+	-- Step 93: Rog'mar
 	-- {area:16743} Rog'mar · {area:16726} Bolder'ok · {npc:256418} Krom'rosh · {npc:255829} Clugfist · {npc:258570} Da'grosh
 	["Back to {area:16743}: from {area:16726} south-west down the river, or west from the port. {npc:256418} in the middle of the fort: {npc:255829}'s word sends him looking for {npc:258570}, his warrior in the west."] = "",
 	-- {quest:94744} The Wayward Warrior · {npc:258570} Da'grosh · {area:16723} Sunnyglade
 	["{quest:94744}: for {npc:258570}, west of {area:16723}"] = "{quest:94744}: для персонажа {npc:258570}, к западу от {area:16723}",
 
-	-- Step 94: Fly to Kargath
+	-- Step 95: Fly to Kargath
 	-- {npc:258570} Da'grosh · {npc:256899} Chogg'Zac · {zone:2548} Riverglades · {area:16743} Rog'mar · {npc:255993} Grakna · {area:340} Kargath · {area:3} Badlands
 	["The rest of this guide is {npc:258570}'s camp in the west, which waits on {npc:256899}: without him the {zone:2548} end here. Ride back to {area:16743} from the port: {npc:255993}, the wind rider master in the middle of the fort, flies to {area:340} in the {area:3}, where the next guide starts."] = "",
 
-	-- Step 95: Da'grosh
+	-- Step 96: Da'grosh
 	-- {area:16743} Rog'mar · {area:16723} Sunnyglade · {area:16685} Twilight's Shroud · {npc:258570} Da'grosh · {npc:256418} Krom'rosh
 	["West from {area:16743} through {area:16723} and on up the valley towards {area:16685}: {npc:258570}, {npc:256418}'s wayward warrior, keeps a camp in the hills below the Twilight cult's fortress."] = "На запад из {area:16743} через {area:16723} и дальше вверх по долине к {area:16685}: {npc:258570}, своенравный воин персонажа {npc:256418}, разбил лагерь в холмах под крепостью культа Сумеречного Молота.",
 
-	-- Step 96: Crag'rog
+	-- Step 97: Crag'rog
 	-- {npc:260993} Crag'rog · {area:16726} Bolder'ok · {npc:258570} Da'grosh
 	["{npc:260993}, a {area:16726} ogre, hides in the cave west of {npc:258570}'s camp."] = "{npc:260993}, огр из племени {area:16726}, прячется в пещере к западу от лагеря NPC {npc:258570}.",
 
-	-- Step 97: The Twilight camps
+	-- Step 98: The Twilight camps
 	["The Twilight camps"] = "Лагеря Сумеречного Молота",
 	-- {npc:256881} Overlord Kilgar · {npc:256891} Executioner Morg · {npc:258032} Twilight Forgemaster · {item:265821} Twilight Key · {npc:257450} Rog'mar Scout
 	-- plural, as words: Twilight Champions = {npc:256799} Twilight Champion · Twilight Enforcers = {npc:256800} Twilight Enforcer
@@ -469,7 +480,7 @@ return {
 	-- plural, as words: Rog'mar Scouts = {npc:257450} Rog'mar Scout
 	["free five captive Rog'mar Scouts"] = "освободите пятерых пленных разведчиков Рог'мара",
 
-	-- Step 98: The ogre mine
+	-- Step 99: The ogre mine
 	["The ogre mine"] = "Огрская шахта",
 	-- plural, as words: Twilight Enforcers = {npc:256800} Twilight Enforcer
 	-- was: ["North of the camps the cult works ogre miners in a mine: talk five of them into rising up against their masters.\nCareful: Twilight Enforcers (elites, level 45) walk past the mine's mouth on their way through the camps. Wait for one to pass before you go in."] = "К северу от лагерей культ заставляет огров-рудокопов работать в шахте: уговорите пятерых из них восстать против хозяев.\nОсторожно: каратели Сумеречного Молота (элита, 45-й уровень) проходят мимо входа в шахту, патрулируя лагеря. Дождитесь, пока один пройдет, прежде чем входить."
@@ -477,31 +488,31 @@ return {
 	-- plural, as words: Ogre Miners = {npc:260995} Ogre Miner
 	["recruit five Ogre Miners"] = "завербуйте пятерых огров-рудокопов",
 
-	-- Step 101: Bring Me His Head
+	-- Step 102: Bring Me His Head
 	-- {npc:256881} Overlord Kilgar
 	["{npc:256881} is an elite (level 46) in the fortress at the head of the valley, with the Enforcers around him: grouping up is advised."] = "{npc:256881} – элита (уровень 46) в крепости в верховье долины, вокруг него каратели: рекомендуется собрать группу.",
 
-	-- Step 102: Twilight's Shroud
+	-- Step 103: Twilight's Shroud
 	-- {area:340} Kargath · {area:3} Badlands · {area:16685} Twilight's Shroud · {npc:258570} Da'grosh · {area:16743} Rog'mar · {area:16723} Sunnyglade
 	["The next guide flies from {area:340} in the {area:3}: up through {area:16685}, the pass at the valley's north-west end, just north of {npc:258570}'s camp. Coming from {area:16743}, ride west through {area:16723} and keep north of the Twilight camps below the pass."] = "",
 
-	-- Step 103: Kargath
+	-- Step 104: Kargath
 	-- {area:3} Badlands · {area:340} Kargath · {npc:1068} Gorn · {npc:2944} Boss Tho'grun
 	-- was: ["Across the {area:3} to {area:340}, the Horde fortress built into the cliffs at the zone's western edge: its flight master stands at the foot of the fortress."] = "Через {area:3} в {area:340} – крепость Орды, встроенную в скалы у западного края зоны: распорядитель полетов стоит у подножия крепости."
 	["Across the {area:3} to {area:340}, the Horde fortress built into the cliffs at the zone's western edge: its flight master stands at the foot of the fortress, and {npc:1068} inside wants {npc:2944} in the south-western {area:3}."] = "",
 
-	-- Step 104: Lotwil Veriatus
+	-- Step 105: Lotwil Veriatus
 	-- {npc:2921} Lotwil Veriatus · {npc:2944} Boss Tho'grun
 	-- plural, as words: Greater Rock Elementals = {npc:2736} Greater Rock Elemental
 	["East along the road to {npc:2921}: his Greater Rock Elementals (42-44) wait in the same south-western hills as {npc:2944}."] = "",
 
-	-- Step 105: Boss Tho'grun
+	-- Step 106: Boss Tho'grun
 	-- {npc:2944} Boss Tho'grun · {area:3} Badlands · {area:342} Camp Boff · {npc:269756} Malevolent Mirage
 	["{npc:2944} (41-42) does not stay in one spot: he walks a long loop across the southern {area:3} with his guards, from {area:342} in the west along the south to about 61,69, north to about 49,49 and back west. Follow his loop until you meet him; watch for {npc:269756} (level 42 elite), Anathemus (45, rare) and Zaricotl (55-56, rare) roaming the southern {area:3}."] = "",
 	-- {item:4640} Sign of the Earth · {npc:2944} Boss Tho'grun
 	["{item:4640}, from {npc:2944}"] = "",
 
-	-- Step 106: Greater Rock Elementals
+	-- Step 107: Greater Rock Elementals
 	-- plural, as words: Greater Rock Elementals = {npc:2736} Greater Rock Elemental
 	["Greater Rock Elementals"] = "Большие каменные элементали",
 	-- {npc:2944} Boss Tho'grun
@@ -511,7 +522,7 @@ return {
 	-- plural, as words: Greater Rock Elementals = {npc:2736} Greater Rock Elemental
 	["{item:4628}, from Greater Rock Elementals"] = "",
 
-	-- Step 108: Kargath: Broken Alliances
+	-- Step 109: Kargath: Broken Alliances
 	-- {area:340} Kargath · {npc:1068} Gorn · {item:4640} Sign of the Earth · {object:3202} Grom'gol
 	["Back to {area:340}: {npc:1068} takes the {item:4640}, then the next guide flies from {area:340} to {object:3202}."] = "",
 

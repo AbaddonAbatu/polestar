@@ -352,11 +352,13 @@ do
 		{ "qol.disenchantTooltip" }, { "lookup.mounts" }, { "talents.tooltip" } })
 end
 
--- Flight masters, after the flight timer (Maps/Options.lua). The route's
--- mark and its auto-take only follow the guide: Guide > Arrow & routes.
+-- Flight masters, after the flight timer (Maps/Options.lua). The mark and
+-- auto-take share their settings with Guide > Arrow & routes.
 register(QOL, L["Travel"], L["Flights"], {
 	{ kind = "toggle", key = "qol.flightAutoOpen", label = L["Open the flight map"],
 		help = L["Talking to a flight master opens the map directly. Hold Shift for the gossip."], search = "flight, taxi, flight path, gryphon, wind rider, fly" },
+	Ref("toggle", "qol.flightHighlight"),
+	Ref("toggle", "qol.flightAutoTake", { child = true }),
 })
 
 -- The Hearthstone's two buttons side by side, after the nearby services
@@ -437,6 +439,9 @@ register(QOL, L["Vendors"], L["Bags"], {
 	{ kind = "toggle", key = "qol.spareBag", label = L["Equip a spare bag first"], child = true, disabled = function() return not QoL.On("bagSpace") end,
 		help = L["When your bags are nearly full and a bag sits in them while a bag slot is empty, the bag button and the guide window offer to put it on before any junk. Nothing happens until you press."],
 		search = "bags, equip bag, spare bag, empty bag slot, free slots" },
+	{ kind = "toggle", key = "qol.bagsBanner", label = L["Alert in the guide window"], child = true, disabled = function() return not QoL.On("bagSpace") end,
+		help = L["Show a warning in the guide window when your bags are nearly full and the current step asks you to collect items. Turning this off leaves the bag button enabled."],
+		search = "bag space, full bags, inventory, alert, warning, banner, guide window, collect" },
 	{ kind = "toggle", key = "qol.itemMarks", label = L["Junk and keep marks"],
 		help = L["Ctrl+Alt-click an item in your bags to mark it as junk, again to keep it, and again to clear it. Junk is sold with the grey items; a kept item is never sold or deleted."]
 			.. " " .. L["Or bind keys for it in Key Bindings, Polestar: Mark as junk and Mark to keep mark the item under the cursor, and take that mark off again."],
@@ -476,7 +481,7 @@ register(QOL, L["Leveling"], L["Trainers"], {
 -- (the level the guide wants).
 register(GUIDE, L["Arrow & routes"], L["Routes"], {
 	{ kind = "toggle", key = "qol.flightHighlight", label = L["Mark the route's destination"],
-		help = L["Marks where the travel route flies next on the flight map. You still choose the flight."], search = "flight, taxi, flight path, highlight destination" },
+		help = L["Marks where the travel route flies next on the flight map. You still choose the flight."], search = "flight, taxi, flight path, highlight destination, openmap flightmap" },
 	-- 0.3.7: shown once its setting is registered.
 	{ kind = "toggle", key = "qol.flightAutoTake", label = L["Take the marked flight"], disabled = flightMarkOff, child = true,
 		help = L["When the flight map opens, flies to the marked destination. Hold Shift at the flight master to choose yourself."], search = "flight, taxi, flight path, auto fly, take flight" },

@@ -1,5 +1,5 @@
 -- Items the guide keeps for later: what a step from the live one on still
--- needs in the bags (Engine.KeptItems: a `use` item, a `collect`'s or a
+-- needs in the bags (Engine.KeptItems: a positive `when has`, a `use` item, a `collect`'s or a
 -- `buy`'s, a `craft`'s reagents, the item an `accept` starts from, a quest's
 -- items until its turn-in). They are never sold as junk (QoL/Vendor.lua),
 -- their bag slot carries a lock (QoL/BagGlow.lua), and opening a merchant
@@ -112,7 +112,7 @@ end
 -- -> { header = { text, r, g, b }, lines = { { text, r, g, b }, ... } } | nil
 -- The header is the accent colour, "Don't sell, used in guides:" in the
 -- warning colour while a merchant is open. An item only a guide ahead uses
--- gets the block but is not Kept: it can still be sold.
+-- gets the block. Vendor also checks this list before selling grey items.
 function QoL.KeptLines(itemID)
 	local E = ns.Engine
 	local list = itemID and E and E.ItemGuides and E.ItemGuides(itemID)
@@ -135,11 +135,14 @@ function QoL.KeptLines(itemID)
 			-- The step as the player counts it (#942: steps not theirs left out)
 			-- and its title when it has one.
 			local step = g.steps and g.steps[s]
-			local title = step and type(step.title) == "string" and step.title ~= "" and step.title or nil
+			local title = e.title or step and type(step.title) == "string" and step.title ~= "" and step.title or nil
 			if title then title = shortTitle(title) end
 			if E.StepNumberOf then s = E.StepNumberOf(g, s) end
 			text = title and format(L["%s: step %d (%s)"], text, s, title) or format(L["%s: step %d"], text, s)
+		elseif e.title then
+			text = text .. " (" .. shortTitle(e.title) .. ")"
 		end
+		if e.count and e.count > 1 then text = text .. " x" .. e.count end
 		local r, gr, b = color("textDim", 0.8, 0.8, 0.8)
 		lines[#lines + 1] = { text, r, gr, b }
 		if i == 1 and running then

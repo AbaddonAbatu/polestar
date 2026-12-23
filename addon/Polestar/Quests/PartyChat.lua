@@ -67,12 +67,19 @@ local settleUntil = 0
 local readPending, pumpPending = false, false
 local lastSentAt
 
+local function readable(v)
+	local R = ns.Compat and ns.Compat.Readable
+	if R then return R(v) end
+	if issecretvalue and issecretvalue(v) then return nil end
+	return v
+end
+
 local function grouped()
-	return IsInGroup and IsInGroup() and not (IsInRaid and IsInRaid()) or false
+	return readable(IsInGroup and IsInGroup()) and not readable(IsInRaid and IsInRaid()) or false
 end
 
 local function chatType()
-	if LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return "INSTANCE_CHAT" end
+	if LE_PARTY_CATEGORY_INSTANCE and readable(IsInGroup and IsInGroup(LE_PARTY_CATEGORY_INSTANCE)) then return "INSTANCE_CHAT" end
 	return "PARTY"
 end
 

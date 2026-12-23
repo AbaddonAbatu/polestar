@@ -434,6 +434,10 @@ local BUILTIN = {
 		{ kind = "toggle", key = "pause.automation", label = L["No quest automation while paused"],
 			help = L["While paused, quests are not accepted or turned in for you, no reward is picked, and flight masters do not open the flight map or fly you off, until Polestar resumes."],
 			search = "pause the guide, paused, automation, flight, taxi, flight master", child = true },
+		{ kind = "toggle", key = "pause.resumeOnLeave", label = L["Auto-resume when leaving a dungeon"], child = true,
+			help = L["Resumes Polestar by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."],
+			search = "pause the guide, paused, resume, auto resume, leave dungeon, leave instance, dungeon, raid, battleground, arena, stop resuming",
+			disabled = function() return ns.Get("pause.lasts") == "never" end },
 		-- How long a pause outside lasts (Core/Pause.lua's pause.lasts, #4786).
 		{ kind = "dropdown", key = "pause.lasts", label = L["Auto-resume pause after"], child = true, new = "0.4.5",
 			help = L["How long a pause waits for you to go into a dungeon before Polestar resumes by itself. Inside, it lasts until you are back out alive. With \"Until I resume it\", only you end it."],
@@ -597,12 +601,21 @@ local BUILTIN = {
 	{ page = MAP, key = "map", icon = "icon-explore", order = 40, tab = L["Guide & quests"], section = L["Guide"],
 		subtitle = L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."], controls = {
 		{ kind = "toggle", key = "nav.worldPins", label = L["Guide pins on the world map"], search = "map pins, icons, markers, waypoint, world map, guide pins, target, on the world map",
-			help = L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] },
+			help = L["The arrow's target, the stops of its travel route, the step's other goals, and the areas their mobs and objects spawn in."] },
+		W.Ref("toggle", "nav.worldRoute", { label = L["Route line on the world map"],
+			disabled = function() return not ns.Get("nav.routeLines") end }),
+		{ kind = "dropdown", key = "nav.worldPinLayer", label = L["World map pin layer"],
+			help = L["When pins overlap, put Polestar pins below quest markers to hover over and click the quest markers first."],
+			search = "pin layer, frame level, above, below, questie, overlap, tooltip, hover, priority, order, world map pins",
+			choices = {
+				{ value = "above", label = L["Above quest markers"] },
+				{ value = "below", label = L["Below quest markers"] },
+			} },
 		{ kind = "toggle", key = "nav.minimapPins", label = L["Guide pin on the minimap"], help = L["The arrow's target, the areas it spawns in, and the route line."], search = "map pins, icons, markers, waypoint, minimap, guide pins, target, on the minimap" },
 		{ kind = "toggle", key = "nav.hidePinsWithGuide", label = L["Hide the pins with the guide"],
 			help = L["When the guide window is hidden, hide the guide's pins and route lines on the world map and the minimap too."],
 			search = "hide with guide, guide hidden, window closed, map pins, route lines, minimap, world map, clutter",
-			disabled = function() return not ns.Get("nav.worldPins") and not ns.Get("nav.minimapPins") end },
+			disabled = function() return not ns.Get("nav.worldPins") and not ns.Get("nav.minimapPins") and not (ns.Get("nav.routeLines") and ns.Get("nav.worldRoute") ~= false) end },
 		H({ kind = "toggle", key = "nav.minimapRoute", label = L["Route line on the minimap"],
 			help = L["The way to the goal on the minimap. Off keeps the guide pin there and the line on the world map. Its colour, opacity and size: the gear beside Guide > Arrow & routes > Route lines."],
 			search = "route line, path, dots, minimap, herbs, gathering, mining, clutter, route on the minimap, radar",
@@ -894,6 +907,7 @@ local function buildAbout(view)
 	local emblem = W.Tex(hero, "ARTWORK", "emblem", "accent")
 	emblem:SetSize(64, 64)
 	emblem:SetPoint("TOPLEFT", hero, "TOPLEFT", -9, -16)
+	if W.SeasonalHat then emblem.Hat = W.SeasonalHat(hero, emblem, 64) end
 	local glow = W.Tex(hero, "BACKGROUND", "glow")
 	glow:SetSize(150, 150)
 	glow:SetPoint("CENTER", emblem, "CENTER", 0, 0)
@@ -1242,7 +1256,6 @@ O._lite.hiddenKeys = {
 	["qol.xpTargetMark"] = true,
 	["qol.buyGoals"] = true,
 	["qol.autoBind"] = true,
-	["qol.flightHighlight"] = true,
 	["qol.flightAutoTake"] = true,
 	["guideWindow.lookupButton"] = true,
 	["guideWindow.handInButton"] = true,
@@ -4455,7 +4468,11 @@ function Undo.same(a, b)
 end
 
 -- The rows a reset put back (Undo.paths: path -> true), each with an Undo
--- link after its label while the chip shows on the new page.
+-- link after its label while the chip shows on the new page. It keeps to
+-- the label's column (W.LayoutCompact's psLabelCol), never over the
+-- control: whole when it fits after the text, else its arrow alone, else
+-- the arrow in the label's gutter (the reset arrow's place, free now the
+-- row is back on its default).
 Undo.links = {}
 function Undo.rowLinks(on)
 	for w in pairs(Undo.links) do w.UndoB:Hide() end
@@ -4474,16 +4491,27 @@ function Undo.rowLinks(on)
 				b.Label:ClearAllPoints()
 				b.Label:SetPoint("LEFT", b, "LEFT", 14, 0)
 				b:SetWidth(b:GetWidth() + 14)
+				b.psFullW = b:GetWidth()
 				b:SetFrameLevel(w:GetFrameLevel() + 4)
 				w.UndoB = b
 			end
 			b:ClearAllPoints()
-			-- After the row's (i) when it has one, not on top of it.
-			local info = rawget(w, "Info")
-			if info and info:IsShown() then
+			local label, info = w.Label, rawget(w, "Info")
+			info = info and info:IsShown() and info
+			-- A wrapped label fills its column: its width, not its one-line text's.
+			local x = math.min(label:GetWidth(), math.ceil(W.TextWidth(label))) + (info and 22 or 8)
+			local col = rawget(w, "psLabelCol")
+			local whole = not col or x + b.psFullW <= col
+			b.Label:SetShown(whole)
+			b.Line:SetAlpha(whole and 1 or 0)
+			b:SetWidth(whole and b.psFullW or 14)
+			if not whole and x + 14 > col then
+				b:SetPoint("LEFT", label, "LEFT", -13, 0)
+			elseif info then
+				-- After the row's (i), not on top of it.
 				b:SetPoint("LEFT", info, "RIGHT", 6, 0)
 			else
-				b:SetPoint("LEFT", w.Label, "LEFT", math.ceil(w.Label:GetStringWidth()) + 8, 0)
+				b:SetPoint("LEFT", label, "LEFT", x, 0)
 			end
 			b:Show()
 			Undo.links[w] = true
@@ -5095,10 +5123,20 @@ function O.Jump(c)
 end
 
 -- Open the window on setting `key`'s row (its home control, O.ControlByKey),
--- scrolled into view and lit (a mover's menu, What's New). -> the row, or nil
+-- scrolled into view and lit (a mover's menu, What's New); a setting with no
+-- row of its own (the window's mode, ui.compact and ui.minimal), on the cards
+-- row that sets it (O.PresetCards' watch). -> the row, or nil
 function O.JumpTo(key)
 	UI.ShowOptions()
 	local c = key and O.ControlByKey(key)
+	if not c and key then
+		for _, x in ipairs(O.AllControls()) do
+			if x.kind == "cards" and x.watch and x.watch[key] and available(x) then
+				c = x
+				break
+			end
+		end
+	end
 	return c and O.Jump(c) or nil
 end
 

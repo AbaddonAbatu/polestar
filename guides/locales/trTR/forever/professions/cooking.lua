@@ -147,9 +147,10 @@ return {
 	-- {item:3730} Big Bear Meat
 	["Get 20 {item:3730}"] = "20 {item:3730} edin",
 
-	-- Step 36: Buy Recipe: Big Bear Steak · Ulthaan or Super-Seller 680
-	-- {item:3734} Recipe: Big Bear Steak · {npc:3960} Ulthaan · {npc:12246} Super-Seller 680
-	["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "{item:3734} satın al · {npc:3960} veya {npc:12246}",
+	-- Step 36: Buy Recipe: Big Bear Steak · Ulthaan
+	-- {item:3734} Recipe: Big Bear Steak · {npc:3960} Ulthaan
+	-- was: ["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "{item:3734} satın al · {npc:3960} veya {npc:12246}"
+	["Buy {item:3734} · {npc:3960}"] = "",
 
 	-- Step 37: Use Recipe: Big Bear Steak
 	-- {item:3734} Recipe: Big Bear Steak
@@ -308,9 +309,10 @@ return {
 	-- {item:3731} Lion Meat
 	["Get 28 {item:3731}"] = "28 {item:3731} edin",
 
-	-- Step 76: Buy Recipe: Hot Lion Chops · Zargh or Vendor-Tron 1000
-	-- {item:3735} Recipe: Hot Lion Chops · {npc:3489} Zargh · {npc:12245} Vendor-Tron 1000
-	["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "{item:3735} satın al · {npc:3489} veya {npc:12245}",
+	-- Step 76: Buy Recipe: Hot Lion Chops · Zargh
+	-- {item:3735} Recipe: Hot Lion Chops · {npc:3489} Zargh
+	-- was: ["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "{item:3735} satın al · {npc:3489} veya {npc:12245}"
+	["Buy {item:3735} · {npc:3489}"] = "",
 
 	-- Step 77: Use Recipe: Hot Lion Chops
 	-- {item:3735} Recipe: Hot Lion Chops
@@ -331,13 +333,14 @@ return {
 	-- Step 81: Get 55 Raptor Fleshes
 	["Get 55 Raptor Fleshes"] = "55 Raptor Flesh edin",
 
-	-- Step 82: Buy Recipe: Roast Raptor · Hammon Karwn, Helenia Olden, Corporal Bluth or Vendor-Tron 1000
-	-- {item:12228} Recipe: Roast Raptor · {npc:2810} Hammon Karwn · {npc:4897} Helenia Olden · {npc:734} Corporal Bluth · {npc:12245} Vendor-Tron 1000
-	["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "{item:12228} satın al · {npc:2810}, {npc:4897}, {npc:734} veya {npc:12245}",
+	-- Step 82: Buy Recipe: Roast Raptor · Hammon Karwn, Helenia Olden or Corporal Bluth
+	-- {item:12228} Recipe: Roast Raptor · {npc:2810} Hammon Karwn · {npc:4897} Helenia Olden · {npc:734} Corporal Bluth
+	-- was: ["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "{item:12228} satın al · {npc:2810}, {npc:4897}, {npc:734} veya {npc:12245}"
+	["Buy {item:12228} · {npc:2810}, {npc:4897} or {npc:734}"] = "",
 
-	-- Step 83: Buy Recipe: Roast Raptor · Keena, Ogg'marr, Nerrist or Vendor-Tron 1000
-	-- {item:12228} Recipe: Roast Raptor · {npc:2821} Keena · {npc:4879} Ogg'marr · {npc:1148} Nerrist · {npc:12245} Vendor-Tron 1000
-	["Buy {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} or {npc:12245}"] = "{item:12228} satın al · {npc:2821}, {npc:4879}, {npc:1148} veya {npc:12245}",
+	-- Step 83: Buy Recipe: Roast Raptor · Keena, Ogg'marr or Nerrist
+	-- {item:12228} Recipe: Roast Raptor · {npc:2821} Keena · {npc:4879} Ogg'marr · {npc:1148} Nerrist
+	["Buy {item:12228} · {npc:2821}, {npc:4879} or {npc:1148}"] = "",
 
 	-- Step 84: Use Recipe: Roast Raptor
 	-- {item:12228} Recipe: Roast Raptor
@@ -369,24 +372,24 @@ return {
 	-- {item:5527} Goblin Deviled Clams
 	["Cook 28 {item:5527} until 175"] = "175'e kadar 28 {item:5527} pişir",
 
-	-- Step 99: Get 12 Giant Eggs
+	-- Step 99: Reach level 35
+	["Reach level 35"] = "35. seviyeye ulaş",
+	-- {quest:6610} Clamlette Surprise
+	["{quest:6610} asks for level 35."] = "{quest:6610} görevi 35. seviye ister.",
+
+	-- Step 100: Get 12 Giant Eggs
 	-- plural, as words: Giant Eggs = {item:12207} Giant Egg
 	["Get 12 Giant Eggs"] = "12 Giant Egg edin",
 	-- {quest:6610} Clamlette Surprise · {skill:185} Cooking
 	["For {quest:6610}, which teaches Artisan {skill:185}."] = "Sana Artisan {skill:185} öğreten {quest:6610} görevi için.",
 
-	-- Step 100: Get 10 Zesty Clam Meat
+	-- Step 101: Get 10 Zesty Clam Meat
 	-- {item:7974} Zesty Clam Meat
 	["Get 10 {item:7974}"] = "10 {item:7974} edin",
 
-	-- Step 101: Get 20 Alterac Swiss
+	-- Step 102: Get 20 Alterac Swiss
 	-- {item:8932} Alterac Swiss
 	["Get 20 {item:8932}"] = "20 {item:8932} edin",
-
-	-- Step 102: Reach level 35
-	["Reach level 35"] = "35. seviyeye ulaş",
-	-- {quest:6610} Clamlette Surprise
-	["{quest:6610} asks for level 35."] = "{quest:6610} görevi 35. seviye ister.",
 
 	-- Step 103: Accept Clamlette Surprise
 	-- {quest:6610} Clamlette Surprise
@@ -505,5 +508,9 @@ return {
 	["Cook 18 Nightfin Soups until 300"] = "300'e kadar 18 Nightfin Soup pişir",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Buy {item:12228} · {npc:2810}, {npc:4897}, {npc:734} or {npc:12245}"] = "{item:12228} satın al · {npc:2810}, {npc:4897}, {npc:734} veya {npc:12245}",
+	-- ["Buy {item:12228} · {npc:2821}, {npc:4879}, {npc:1148} or {npc:12245}"] = "{item:12228} satın al · {npc:2821}, {npc:4879}, {npc:1148} veya {npc:12245}",
+	-- ["Buy {item:3734} · {npc:3960} or {npc:12246}"] = "{item:3734} satın al · {npc:3960} veya {npc:12246}",
+	-- ["Buy {item:3735} · {npc:3489} or {npc:12245}"] = "{item:3735} satın al · {npc:3489} veya {npc:12245}",
 	-- ["The trainers teach it, not the book's seller."] = "Bunu kitabın satıcısı değil, eğitmenler öğretir.",
 }

@@ -88,7 +88,7 @@ fn options_every_qol_setting_is_registered_on_questing_or_quality_of_life_with_l
 			"rewardHighlight", "rewardAutoPick", "flightAutoOpen", "flightHighlight", "flightAutoTake", "deathHelper", "instantQuestText",
 			"skipGossip", "fastLoot", "declineDuels", "repairGuild", "hideErrors", "autoReleasePvP", "declineGuildInvites",
 			"declinePartyStrangers", "acceptPartyFriends", "acceptSummon", "acceptResurrect", "buyGoals",
-			"rewardEquip", "autoBind", "autoReplaceEnchant", "disenchantTooltip", "hideQuestTracker", "restock", "itemMarks", "itemMarksClick", "bagSpace", "bagsLow", "spareBag", "wearOffer",
+			"rewardEquip", "autoBind", "autoReplaceEnchant", "disenchantTooltip", "hideQuestTracker", "restock", "itemMarks", "itemMarksClick", "bagSpace", "bagsLow", "bagsBanner", "spareBag", "wearOffer",
 			"questLoot", "instanceTrack" }) do keys[k] = Polestar.GetDefault("qol." .. k) end
 		emit(keys)
 	"#);
@@ -116,6 +116,7 @@ fn options_every_qol_setting_is_registered_on_questing_or_quality_of_life_with_l
 	assert_eq!(defaults["flightAutoTake"], false, "taking the flight by itself is off by default");
 	assert_eq!(defaults["buyGoals"], false, "buying for the guide is off by default");
 	assert_eq!(defaults["rewardEquip"], false, "wearing rewards is off by default");
+	assert_eq!(defaults["bagsBanner"], true, "the guide window warns about full bags by default");
 	assert_eq!(defaults["spareBag"], false, "equipping a spare bag is off by default");
 	assert_eq!(defaults["autoBind"], false, "binding the Hearthstone is off by default");
 	assert_eq!(defaults["autoReplaceEnchant"], false, "replacing an enchant without asking is off by default");
@@ -6068,6 +6069,34 @@ fn death_in_a_dungeon_is_the_run_back_in_never_the_spirit_healer_entrance_known_
 	assert_eq!(out[1]["label"], "The Deadmines (your corpse is inside)", "{out:?}");
 	assert!(is_match(text(&out[1]["note"]), r"^Run back to The Deadmines, your corpse is inside"), "{out:?}");
 	assert_eq!(out[1]["pins"], 1, "the entrance alone, no Spirit Healer: {out:?}");
+}
+
+// #6868 (Bang): if the client reports a non-nil C_DeathInfo.GetCorpseMapPosition after dying inside an instance
+// (such as Blackmaw Hold sitting under Winterspring's zone rectangle), diedIn still wins so the ghost runs back
+// to the instance's entrance rather than walking across neighbouring zones.
+#[test]
+fn death_in_instance_uses_entrance_even_when_corpse_position_non_nil_6868() {
+	let out = run(r#"
+		QoL.SetData({ spiritHealers = { { 0, 20, 0, 9000, 50, 49 } }, flightMasters = {} })
+		q.player = { c = 0, wx = 0, wy = 0 }
+		q.level = 60
+		Polestar.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("blackmaw-hold") end,
+			Instance = function(key)
+				return { key = key, name = "Blackmaw Hold", map = 2974, entrance = { map = 9000, x = 50, y = 30, z = 166 } }
+			end }
+		IsInInstance = function() return true, "party" end
+		GetInstanceInfo = function() return "Blackmaw Hold", "party", 1, "Normal", 5, 0, false, 2974 end
+		stub.fire("PLAYER_DEAD")
+		IsInInstance = function() return false, "none" end
+		q.corpse = { c = 0, wx = 900, wy = -900, map = 9001, x = 90, y = 90 }
+		q.ghost = true
+		stub.fire("PLAYER_ALIVE")
+		local t, a = q.nav.target, QoL.GetDeathAdvice()
+		emit({ label = t and t.label, map = t and t.map, x = t and t.x, y = t and t.y, z = a and a.corpseZ, choice = a and a.choice })
+	"#);
+	assert_eq!(out[0]["choice"], "corpse");
+	assert_eq!(out[0]["label"], "Blackmaw Hold (your corpse is inside)");
+	assert_eq!(json!([out[0]["map"].clone(), out[0]["x"].clone(), out[0]["y"].clone(), out[0]["z"].clone()]), json!([9000, 50, 30, 166]));
 }
 
 // #6253 (lordp): clicking Release Spirit fires PLAYER_ALIVE before the client moves the player to the graveyard

@@ -82,16 +82,16 @@ return {
 	-- {zone:1427} Searing Gorge
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
 	["{zone:1427}: Heavy War Golems (Cauldron rim)"] = "",
-	-- {npc:8479} Velarok Windblade · {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
+	-- {item:10511} Golem Oil · {npc:8283} Slave Master Blackheart · {npc:14621} Overseer Maltorius
 	-- plural, as words: Heavy War Golems = {npc:5854} Heavy War Golem
-	["Heavy War Golems patrol the upper Cauldron rim below {npc:8479} along this four-point loop and drop {item:10511} too — pull the level 49 golems one at a time and watch for {npc:8283} (rare, 50) patrolling the rim. If the rim is contested, you can optionally ride down the Cauldron ramp for extra golems on the floor, staying clear of {npc:14621}, Dark Iron Sentries, and Scald (rare, 49)."] = "",
+	["Heavy War Golems patrol the Cauldron rim and floor. They also drop {item:10511}.\nCareful: pull one at a time. Watch for {npc:8283} on the rim and Dark Iron Sentries, {npc:14621} and Scald below."] = "",
 
 	-- Step 18: Searing Gorge: Hearts of Flame
 	-- {zone:1427} Searing Gorge
 	["{zone:1427}: Hearts of Flame"] = "",
 	-- {area:1443} Slag Pit
 	-- plural, as words: Blazing Elementals = {npc:5850} Blazing Elemental · Infernus Siege Giants = {npc:228722} Infernus Siege Giant
-	["Magma and Blazing Elementals roam the open lava floor east of the Cauldron along this loop and drop Hearts of Flame, staying away from the {area:1443} elites and patrolling Infernus Siege Giants."] = "",
+	["Magma and Blazing Elementals drop Hearts of Flame on the lava flats east of the Cauldron.\nCareful: watch for patrolling Infernus Siege Giants and the elites at the {area:1443}."] = "",
 
 	-- Step 19: Searing Gorge: kill these as you meet them
 	-- {zone:1427} Searing Gorge
@@ -226,11 +226,13 @@ return {
 
 	-- Step 45: Skulk Rock
 	-- {item:8684} Hinterlands Honey Ripple · {area:351} Skulk Rock
-	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "Les caisses de {item:8684} se trouvent autour du camp abandonné de la Horde à {area:351}, parmi les limons.",
+	-- was: ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "Les caisses de {item:8684} se trouvent autour du camp abandonné de la Horde à {area:351}, parmi les limons."
+	["The crates of {item:8684} lie around the abandoned Horde camp at {area:351} and inside the cave behind it, among the oozes."] = "",
 
 	-- Step 46: Wildkin Muisek
-	-- {area:1883} Valorwind Lake
-	["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "Attention : des loups et des griffons camouflés rôdent dans les environs de {area:1883}.",
+	-- {area:1883} Valorwind Lake · {npc:14738} Otho Moji'ko · {area:3317} Revantusk Village
+	-- plural, as words: Long Elegant Feathers = {item:4589} Long Elegant Feather · Razorbeak Gryphons = {npc:2658} Razorbeak Gryphon · Trained Razorbeaks = {npc:2657} Trained Razorbeak · Razorbeak Skylords = {npc:2659} Razorbeak Skylord
+	["Careful: Stealthed wolves and griffons roam the {area:1883} area. Long Elegant Feathers drop from Razorbeak Gryphons, Trained Razorbeaks and Razorbeak Skylords (ignore the feathers on the ground) — gather 10 now for {npc:14738}'s next quest at {area:3317}."] = "",
 
 	-- Step 47: Agol'watha: finish Vilebranch trolls
 	-- {area:1884} Agol'watha
@@ -322,35 +324,49 @@ return {
 	["{area:272} flight master"] = "Maître de vol de {area:272}",
 
 	-- Step 67: Mirelle Tremayne
-	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne · {object:3202} Grom'gol (no name in this language: may be words)
-	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} before taking the {object:3202} zeppelin."] = "",
+	-- {object:36070} War Quarter · {area:16723} Sunnyglade · {npc:5819} Mirelle Tremayne
+	["In the {object:36070}: turn in the blacksmithing book from {area:16723} to {npc:5819} if you still carry it."] = "",
 
-	-- Step 68: Chemist Fuely
+	-- Step 68: Oran Snakewrithe
+	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2782} Rin'ji's Secret
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2782} while it pays full experience."] = "",
+
+	-- Step 69: Oran Snakewrithe: Lines of Communication
+	-- {npc:7825} Oran Snakewrithe · {object:36082} Magic Quarter · {quest:2995} Lines of Communication
+	["{npc:7825} stands in the {object:36082}: hand in {quest:2995} from Highvale."] = "",
+
+	-- Step 70: Apothecary Zinge
+	-- {quest:864} Return to Apothecary Zinge
+	["In the Apothecarium, right beside Chemists Fuely and Cuely: hand in {quest:864} from Tanaris Field Sampling."] = "",
+	-- {npc:5204} Apothecary Zinge
+	["{npc:5204}, the Apothecarium"] = "",
+
+	-- Step 71: Chemist Fuely
 	-- {npc:10136} Chemist Fuely · {zone:1449} Un'Goro Crater · {zone:1448} Felwood · {npc:8390} Chemist Cuely · {zone:1447} Azshara · {zone:1458} Undercity
 	["In the Apothecarium: {npc:10136} wants slime samples from {zone:1449} and {zone:1448}, and {npc:8390} beside him wants tide-pool samples from {zone:1447} — all gathered on the Kalimdor loop before your next {zone:1458} stop."] = "",
 	-- {npc:10136} Chemist Fuely
-	["{npc:10136}: ... and a Batch of Ooze (Un'Goro)"] = "",
+	["{npc:10136}: collect slime samples from oozes in Un'Goro"] = "",
 	-- {npc:8390} Chemist Cuely · {quest:3568} Seeping Corruption · {zone:1447} Azshara
 	["{npc:8390}: {quest:3568} ({zone:1447} tide pools)"] = "",
 
-	-- Step 69: Zeppelin to Grom'gol
+	-- Step 72: Zeppelin to Grom'gol
 	-- {object:3202} Grom'gol (no name in this language: may be words)
 	["Zeppelin to {object:3202}"] = "Zeppelin pour {object:3202}",
 
-	-- Step 70: Grom'gol Base Camp
+	-- Step 73: Grom'gol Base Camp
 	-- {area:117} Grom'gol Base Camp · {npc:2497} Nimboya · {object:2076} Bubbling Cauldron
 	["The zeppelin lands at {area:117}; {npc:2497} stands by the {object:2076}."] = "",
 
-	-- Step 71: Speaking with Gan'zulah
+	-- Step 74: Speaking with Gan'zulah
 	-- {object:2076} Bubbling Cauldron · {quest:586} Speaking with Gan'zulah · {npc:1059} Ana'thek the Cruel
 	["the {object:2076}: {quest:586} ({npc:1059} 45)"] = "",
 
-	-- Step 72: Zul'Mamwe
+	-- Step 75: Zul'Mamwe
 	["Zul'Mamwe"] = "Ruines de Zul'Mamwe",
 	-- {npc:1059} Ana'thek the Cruel · {npc:1060} Mogh the Undying
 	["Ride east to the Skullsplitter ruins east of the Venture Co. mine. {npc:1059} (45) walks the south-western ruins with two guards; pull the guards first. Watch for {npc:1060} (elite, 44) around 47.7,44.3."] = "",
 
-	-- Step 73: Grom'gol Base Camp: Speaking with Gan'zulah
+	-- Step 76: Grom'gol Base Camp: Speaking with Gan'zulah
 	-- {object:3202} Grom'gol (no name in this language: may be words)
 	["Back west to {object:3202}."] = "Retournez à l'ouest jusqu'à {object:3202}.",
 	-- {object:2076} Bubbling Cauldron
@@ -360,20 +376,30 @@ return {
 	-- {npc:2519} Kin'weelay · {area:35} Booty Bay
 	["{npc:2519}: the basilisks bask beside the road south, on the ride to {area:35}"] = "{npc:2519} : les basilics se prélassent au bord de la route au sud, sur le chemin de {area:35}",
 
-	-- Step 74: Ironjaw Basilisks
+	-- Step 77: Ironjaw Basilisks
 	-- plural, as words: Ironjaw Basilisks = {npc:1551} Ironjaw Basilisk
 	["Ironjaw Basilisks"] = "Basilics gueule de fer",
 	-- {area:35} Booty Bay
 	-- plural, as words: Ironjaw Basilisks = {npc:1551} Ironjaw Basilisk
 	["Ride south along the road towards {area:35}; the Ironjaw Basilisks bask on the rocks east of it in the middle of the jungle."] = "",
 
-	-- Step 75: Booty Bay
-	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
-	["Continue south into {area:35}. {npc:7406} has his workshop on the upper ring of the bay; {npc:2491} and {npc:2498} sit in the inn."] = "",
+	-- Step 78: Oglethorpe Obnoticus
+	-- {zone:1444} Feralas · {npc:7406} Oglethorpe Obnoticus · {area:35} Booty Bay
+	["Only if you escorted the {zone:1444} robot: {npc:7406} has his workshop on the upper ring of {area:35}."] = "",
 	-- {npc:7406} Oglethorpe Obnoticus
 	["{npc:7406}, inside"] = "{npc:7406}, à l'intérieur",
-	-- {npc:7406} Oglethorpe Obnoticus
-	["{npc:7406}: OOX-09/HL"] = "",
+
+	-- Step 79: Oglethorpe Obnoticus
+	-- {zone:1446} Tanaris · {npc:7406} Oglethorpe Obnoticus
+	["Only if you escorted the {zone:1446} robot: {npc:7406} takes it too."] = "",
+
+	-- Step 80: Oglethorpe Obnoticus
+	-- {zone:1425} The Hinterlands · {npc:7406} Oglethorpe Obnoticus
+	["Only if you escorted the {zone:1425} robot: {npc:7406} takes OOX-09/HL as well."] = "",
+
+	-- Step 81: Booty Bay
+	-- {area:35} Booty Bay · {npc:7406} Oglethorpe Obnoticus · {npc:2491} Whiskey Slim · {npc:2498} Crank Fizzlebub
+	["Continue south into {area:35}. {npc:7406} has his workshop on the upper ring of the bay; {npc:2491} and {npc:2498} sit in the inn."] = "",
 	-- {zone:1446} Tanaris
 	["\"Sea Wolf\" MacKinley, on the top floor: Stoley's shipment from {zone:1446}"] = "« Loup de mer » MacKinley, au dernier étage : la cargaison de Stoley venue de {zone:1446}",
 	-- {npc:2487} Fleet Master Seahorn
@@ -381,45 +407,46 @@ return {
 	-- {npc:2491} Whiskey Slim
 	["{npc:2491}, in the inn"] = "{npc:2491}, dans l'auberge",
 
-	-- Step 76: Booty Bay: carried errands
+	-- Step 82: Booty Bay: carried errands
 	-- {area:35} Booty Bay
 	["{area:35}: carried errands"] = "",
 	-- {npc:2498} Crank Fizzlebub · {quest:1118} Back to Booty Bay
 	["{npc:2498}, inside the inn: {quest:1118}"] = "",
 
-	-- Step 77: The Bloodsail ships
+	-- Step 83: The Bloodsail ships
 	["The Bloodsail ships"] = "Les navires de la Voile sanglante",
 	-- {area:43} Wild Shore · {npc:2550} Captain Stillwater · {npc:2548} Captain Keelhaul · {npc:2546} Fleet Master Firallon
 	["South of Booty Bay, three Bloodsail ships lie off the {area:43}: {npc:2550}, {npc:2548} and {npc:2546} each stand on a deck with their crews. Swim out and work from ship to ship."] = "Au sud de Baie-du-Butin, trois navires de la Voile sanglante mouillent au large du {area:43} : {npc:2550}, {npc:2548} et {npc:2546} se tiennent chacun sur un pont avec leur équipage. Nagez jusqu'à eux et passez d'un navire à l'autre.",
 
-	-- Step 79: Monogrammed Sash
+	-- Step 85: Monogrammed Sash
 	-- {quest:8552} The Monogrammed Sash
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {quest:8552} needs a group of 2. Skip it if you are alone."] = "",
 
-	-- Step 84: King Mukla
+	-- Step 90: King Mukla
 	-- {npc:1559} King Mukla · {area:297} Jaguero Isle · {npc:2634} Princess Poobah · {item:4103} Shackle Key
 	["{npc:1559} (level 51, elite) sits on {area:297} a short walk south-east of {npc:2634}, with his gorillas around him: grouping up is advised. Clear the gorillas first, then pull him: he carries the {item:4103}."] = "",
 
-	-- Step 85: Fly to Grom'gol
+	-- Step 91: Fly to Grom'gol
 	-- {object:3202} Grom'gol (no name in this language: may be words)
 	["Fly to {object:3202}"] = "",
 	-- {area:35} Booty Bay
 	["{area:35} flight master"] = "Maître de vol de {area:35}",
 
-	-- Step 87: Back to Grom'gol
+	-- Step 93: Back to Grom'gol
 	-- {object:3202} Grom'gol (no name in this language: may be words)
 	["Back to {object:3202}"] = "Retour à {object:3202}",
 
-	-- Step 88: The Mind's Eye
+	-- Step 94: The Mind's Eye
 	-- {npc:818} Mai'Zoth
 	["These are elite mobs: grouping up is encouraged, look for people to do it with. {npc:818} (level 47 elite) needs a group of 2. Skip it if you are alone.\nCareful: Two elite caster guards, around level 45, stand with {npc:818} and join the fight together with him."] = "",
 
-	-- Step 90: Saving Yenniku
+	-- Step 96: Saving Yenniku
 	["while he is alive: the gem fills; don't kill him"] = "tant qu'il est en vie : la gemme se remplit ; ne le tuez pas",
 	-- {item:3912} Soul Gem
 	["Use the {item:3912} on Yenniku"] = "Utilisez {item:3912} sur Yenniku",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Careful: Stealthed wolves and griffons roam the {area:1883} area."] = "Attention : des loups et des griffons camouflés rôdent dans les environs de {area:1883}.",
 	-- ["East of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south."] = "À l'est de la route, les Sangliers cendrés et les Grunters fouillent les pentes près des Basilics Rougepierre. Restez à l'écart des Sangliers infernaux de niveau 52, plus au sud.",
 	-- ["Fly to the {area:1497}"] = "Prendre un vol pour {area:1497}",
 	-- ["Fly to {area:321}"] = "Prendre un vol pour {area:321}",
@@ -458,6 +485,7 @@ return {
 	-- ["The big turtles crawl along the beaches north of the village, and {npc:2491}'s bottles of port lie on the same beaches, from the village up to the {area:307}: pick them up as you go. A snapjaw can drop OOX-09/HL's distress beacon, rarely: keep it.\nCareful: the biggest Saltwater Snapjaws are 50: pull them one at a time."] = "Les grosses tortues rampent sur les plages au nord du village, et les bouteilles de Porto Pupellyverbos de {npc:2491} jonchent ces mêmes plages, du village jusqu'à {area:307} : ramassez-les en chemin. Une Gueule d'acier des mers peut laisser tomber la Balise de détresse OOX-09/HL, rarement : gardez-la.\nAttention : les plus grosses Gueules d'acier des mers sont niveau 50 : attirez-les une par une.",
 	-- ["The bloodmages"] = "Les mages de sang",
 	-- ["The central hills"] = "Les collines centrales",
+	-- ["The crates of {item:8684} lie around the abandoned Horde camp at {area:351}, among the oozes."] = "Les caisses de {item:8684} se trouvent autour du camp abandonné de la Horde à {area:351}, parmi les limons.",
 	-- ["The eastern slopes"] = "Les pentes de l'est",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills."] = "Les cinq quêtes demandent les mêmes morceaux : récupérez-les tous en un seul passage. À l'ouest de la route, les vautours ({npc:5982}), les Raillecrocs affamées, les Aiguillonneurs scorpok et les basilics Oeil-de-mort se partagent les collines.",
 	-- ["The five quests share the same parts: gather them all in one sweep. West of the road the {npc:5982} vultures, Starving Snickerfangs, Scorpok Stingers and Deatheye basilisks share the hills.\nEast of the road the Ashmane boars and Grunters root on the slopes beside the Redstone basilisks. Stay away from the level 52 Helboars further south.\nCareful: Scorpok Stingers (50-51) use {spell:5416}; {npc:8301} adds Knockdown. Pull the Stingers one at a time."] = "Les cinq quêtes demandent les mêmes morceaux : ramassez-les tous en un seul passage. À l'ouest de la route, les vautours {npc:5982}, les Raillecrocs affamées, les Aiguillonneurs scorpok et les basilics Deatheye se partagent les collines.\nÀ l'est de la route, les sangliers Ashmane et les Grogneurs fouillent les pentes à côté des basilics Redstone. Restez à l'écart des Sangliers infernaux de niveau 52 plus au sud.\nAttention : les Aiguillonneurs scorpok (50-51) utilisent {spell:5416} ; {npc:8301} y ajoute Renversement. Attirez les Aiguillonneurs un par un.",

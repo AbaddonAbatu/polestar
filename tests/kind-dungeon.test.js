@@ -216,8 +216,7 @@ emit({ loot = m and #m.loot or 0, quests = m and #m.quests or -1, tracker = show
 	assert.deepEqual(starts, { loot: 1, quests: 0, tracker: true, questsPart: false });
 });
 
-test('the tracker shows inside while the guide window waits out the dungeon, docks into the window when it is shown, and hides on leaving', () => {
-	const out = run(`
+const TRACKER_RUN = `
 w.onQuest(914, { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }, "Leaders of the Fang")
 Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
@@ -225,6 +224,11 @@ Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barren
 Polestar.Engine.SetGuide("test/barrens")
 Polestar.Set("ui.shown", true)
 Polestar.Set("ui.instance", "hide")
+`;
+
+test('the tracker shows inside while the guide window waits out the dungeon, docks into the window when it is shown, and hides on leaving', () => {
+	const out = run(`
+${TRACKER_RUN}
 enter()
 stub.advance(0.5)
 local T = _G.PolestarDungeonTracker
@@ -242,6 +246,30 @@ emit({ tracker = T:IsShown() })
 	assert.deepEqual(out[0], { tracker: true, window: false });
 	assert.deepEqual(out[1], { tracker: false, window: true, docked: true });
 	assert.deepEqual(out[2], { tracker: false });
+});
+
+test('turning off Hide with guide during a run can show the floating tracker for the first time', () => {
+	const out = run(`
+${TRACKER_RUN}
+Polestar.Set("trackers.hideWithGuide", true)
+enter()
+local function check()
+	stub.advance(0.5)
+	emit(PolestarDungeonTracker and PolestarDungeonTracker:IsShown() or false)
+end
+check()
+Polestar.Set("trackers.hideWithGuide", false)
+check()
+Polestar.SetLiteMode(true)
+check()
+Polestar.SetLiteMode(false)
+check()
+Polestar.Set("trackers.hideWithGuide", true)
+check()
+Polestar.UI.GuideFrame.ToggleInside()
+check()
+emit(Polestar.UI.GuideFrame.RegionShown("tracker") or false)`);
+	assert.deepEqual(out, [false, true, false, true, false, false, true]);
 });
 
 test('inside, the guide window hidden: a quest here used with an item in the bags puts it on the quest item button', () => {
@@ -364,8 +392,8 @@ emit(ready())
 });
 
 // Super compact (Jandro's "plain over"): the goal alone on its pill; the place and the level warning one plain line
-// right over it, out of the card, "Wailing Caverns  ·  Level 15: come back at 17"; the goal's dim detail in its
-// tooltip. Grow upward keeps the line right over the goal.
+// a pill gap (GF.PILL_GAP) over it, out of the card, "Wailing Caverns  ·  Level 15: come back at 17"; the goal's dim
+// detail in its tooltip. Grow upward keeps the line right over the goal.
 test('super compact: the place and level warning are one plain line right over the goal\'s pill, its detail in the tooltip', () => {
 	const [compact, pill, up, slim, phase] = run(OUTSIDE + `
 Polestar.Set("ui.shown", true)
@@ -396,7 +424,7 @@ local function look()
 	local _, _, _, _, cy = card:GetPoint(1)
 	local row = first()
 	return { line = plain(brief.Line.Text:GetText()), ready = ready:IsShown(), out = rel == body,
-		over = by - brief:GetHeight() == cy, card = pillOn(card), goal = pillOn(row),
+		over = by - brief:GetHeight() - GF.PILL_GAP == cy, card = pillOn(card), goal = pillOn(row),
 		sub = row.Sub:IsShown(), tip = tip(row) }
 end
 Polestar.Set("ui.minimal", true)
@@ -423,7 +451,7 @@ emit(phase)
 	assert.ok(compact.sub !== '', 'Compact: the goal has a detail line');
 	for (const [name, o] of [['pill', pill], ['grow upward', up], ['slim', slim]]) {
 		assert.equal(o.line, 'Wailing Caverns  ·  Level 15: come back at 17', `${name}: the place and the warning on one line`);
-		assert.deepEqual([o.ready, o.out, o.over], [false, true, true], `${name}: no line of the warning's own; the line out of the card, right over it`);
+		assert.deepEqual([o.ready, o.out, o.over], [false, true, true], `${name}: no line of the warning's own; the line out of the card, a pill gap over it`);
 		assert.deepEqual([o.card, o.goal], [false, true], `${name}: the goal on a pill of its own, the line on none`);
 		assert.equal(o.sub, false, `${name}: no detail line under the goal`);
 		assert.ok(o.tip.includes(compact.sub), `${name}: the detail in the goal's tooltip (${o.tip})`);

@@ -39,6 +39,13 @@ step The Bulwark
   accept 5231
   accept 5901                         -- Mickey Levine: his termites are in Terrordale, later in this guide
 
+step Argent Dawn Commission at The Bulwark
+  when !turnedin 5405
+  when !turnedin 5503
+  tip Argent Officer Garush offers the Argent Dawn Commission. Wear it to collect Scourgestones.
+  turnin 5405 direct
+  equip 12846 optional
+
 step Dalson's Tears
   zone Western Plaguelands
   tip East along the road past Felstone Field, Cauldron Lord Malvinious carries the key to the cauldron at Dalson's Tears.
@@ -87,7 +94,7 @@ step Mulgris Deepriver
 
 step Mulgris Deepriver
   zone Western Plaguelands
-  tip Ride east past Dalson's Tears to the Writhing Haunt farmhouse: Mulgris waits inside, and his bears roam the hills north and east of it. Leave Cauldron Lord Razarch (56) until after Andorhal.
+  tip Ride east past Dalson's Tears to the Writhing Haunt farmhouse: Mulgris waits inside, and his bears roam the hills north and east of it.
   accept 4985                         -- Inside
 
 step Diseased Grizzlies
@@ -99,6 +106,13 @@ step Mulgris Deepriver
   zone Western Plaguelands
   turnin 4985                         -- Inside
   accept 4987                         -- Mulgris Deepriver: Glyphed Oaken Branch, for Nara Wildmane in Thunder Bluff later in this guide
+
+step Target: Writhing Haunt
+  zone Western Plaguelands
+  tip Just outside the Writhing Haunt farmhouse: Cauldron Lord Razarch (56) guards the cauldron.
+  collect 13197 quest 5233.1 @52.9,66.1 map 1422
+  turnin 5233
+  accept 5234                         -- from the cauldron, for Shadow Priestess Vandis at the Bulwark
 
 # ---------------------------------------------------------------- Sorrow Hill, Darrowshire and Andorhal (one visit)
 
@@ -176,13 +190,6 @@ step Chromie
   zone Western Plaguelands
   turnin 4972                         -- Upstairs
 
-step Target: Writhing Haunt
-  zone Western Plaguelands
-  tip Ride just east from Andorhal to the Writhing Haunt cauldron: Cauldron Lord Razarch (56) guards it.
-  collect 13197 quest 5233.1 @52.9,66.1 map 1422
-  turnin 5233
-  accept 5234                         -- from the cauldron, for Shadow Priestess Vandis at the Bulwark
-
 step The Bulwark
   zone Tirisfal Glades
   tip Ride west to the Bulwark to turn in the towers and cauldron before heading east into the Eastern Plaguelands. Gahrron's Withering (level 58 Cauldron Lord) is optional if you are under 57.
@@ -202,7 +209,7 @@ step Skeletal Fragments
   when onquest 964
   zone Western Plaguelands
   tip The skeletons on the fields east of the Bulwark drop the fragments: take them on the ride east.
-  collect 14619 quest 964.1 @37.4,55.1 map 1422
+  collect 14619 quest 964.1 @37.4,55.12 map 1422 era
 
 # ---------------------------------------------------------------- Eastern Plaguelands (Phase 1)
 
@@ -224,7 +231,6 @@ step Eastern Plaguelands
 step Light's Hope Chapel
   tip Follow the road east across the Eastern Plaguelands to the Argent Dawn's chapel in the far east.
   getfp "Light's Hope Chapel"
-  sethome "Light's Hope Chapel" only Mage
   accept 6021                         -- Caretaker Alen
   turnin 6030                         -- Duke Nicholas Zverenhoff
   turnin 5241                         -- Carlin Redpath
@@ -233,6 +239,13 @@ step Light's Hope Chapel
   accept 5181
   note Defenders of Darrowshire's spirits come with Corin's Crossing later in this guide; Carlin's Heroes of Darrowshire needs a group in Hearthglen, leave it.
   turnin 5510 direct optional
+
+step Argent Dawn Commission at Light's Hope Chapel
+  when !turnedin 5405
+  when !turnedin 5503
+  tip Duke Nicholas Zverenhoff offers the Argent Dawn Commission. Wear it to collect Scourgestones.
+  turnin 5503 direct
+  equip 12846 optional
 
 step Caretaker Alen
   when level>=55
@@ -258,7 +271,7 @@ step Pestilent Scar
   tip The skull sits in the Pestilent Scar, among Blighted Horrors and Plague Monstrosities.
   tip Careful: Eye of Naxxramas goes invisible when out of combat and calls Rockwing Gargoyles once a fight starts. Only 3 exist and they respawn every 15 min.
   collect 12956 quest 5181.1          -- Underwater
-  equip 12846 -- Scourgestones drop only while you wear it
+  equip 12846 optional -- Scourgestones drop only while you wear it
   collect 12840 x20 optional -- Minion's Scourgestone (optional Argent Dawn rep while wearing the Commission)
 
 step Nathanos Blightcaller
@@ -307,9 +320,16 @@ step Terrordale: Plague Termites
   tip The undead in Terrordale are level 54-56, and elite level 58 Ziggurat Protectors guard the ziggurats east and north-east of town. Gather Plague Termites from the mounds on the eastern side of Terrordale clear of the level-60 Plagued Swine to the west.
   use 15042 quest 5901.1 @21.0,30.36 map 1423 live
   collect 15043 quest 5901 @21.0,30.36 map 1423 live
-  equip 12846 -- Scourgestones drop only while you wear it
+  equip 12846 optional -- Scourgestones drop only while you wear it
   collect 12841 x10 optional -- Invader's Scourgestone: Terrordale's undead drop them while you wear the Argent Dawn Commission (optional)
   note Take the termites west to the Bulwark and clear Kirsta's Scarlets now so you hit 56+ before Plaguewood and Mercutio.
+
+step Augustus the Touched
+  zone Eastern Plaguelands
+  tip Before riding west out of Terrordale: Augustus sits inside Egan's hut, and his receipt book lies upstairs in the inn across the road.
+  accept 6164                         -- Augustus, inside
+  collect 15884 quest 6164 @17.4,31.1 -- Upstairs
+  turnin 6164                         -- Augustus, inside
 
 # ---------------------------------------------------------------- Western Plaguelands: Kirsta & Northridge
 
@@ -438,13 +458,6 @@ step Artist Renfray
   tip Ride south-west across the river and lake to Caer Darrow: Artist Renfray stands outside the south gate of the island.
   turnin 5846                         -- Artist Renfray
 
-step Augustus the Touched
-  zone Eastern Plaguelands
-  tip Swing north-east back past Terrordale on your final ride west: Augustus sits inside Egan's hut, and his receipt book lies upstairs in the inn across the road.
-  accept 6164                         -- Augustus, inside
-  collect 15884 quest 6164 @17.4,31.1 -- Upstairs
-  turnin 6164                         -- Augustus, inside
-
 step Target: Gahrron's Withering
   when onquest 5235
   zone Western Plaguelands
@@ -457,7 +470,7 @@ step Skeletal Fragments
   when onquest 964
   zone Western Plaguelands
   tip On the ride back west, the skeletons on the fields around Dalson's Tears and Felstone Field (50-53) drop the fragments.
-  collect 14619 quest 964.1 @37.4,55.1 map 1422
+  collect 14619 quest 964.1 @39.28,54.91 map 1422 era
 
 step The Bulwark: Gahrron's Withering
   when onquest 5236
@@ -476,6 +489,14 @@ step Apothecary Dithers
   turnin 964                          -- Apothecary Dithers
 
 # ---------------------------------------------------------------- Orgrimmar & Thunder Bluff
+
+step Cenarion Emissary Blackhoof
+  when level>=54
+  when !onquest 8276
+  when !turnedin 8276
+  zone Orgrimmar
+  tip Hearth to Orgrimmar from the Bulwark: the Hearthstone is still bound there from the previous guide's Orgrimmar stop (Mages teleport). Cenarion Emissary Blackhoof stands in the Valley of Strength.
+  accept 8276                         -- Cenarion Emissary Blackhoof, Valley of Strength: keep it for Silithus
 
 step Class trainer
   only Warrior,Hunter,Rogue,Priest,Shaman,Mage,Warlock
@@ -565,6 +586,7 @@ step Jediga: Andron's Payment
 step A Final Blow
   zone Felwood
   tip Ride west out of Azshara into Felwood and north to Jaedenar's Shadow Hold. Moora, Salia and Shadow Lord Fel'dan (57) wait at the back of Shadow Hold, the cave in Jaedenar's north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The Shadow Hold cultists also occasionally drop the Blood Red Key (about once in thirty kills, optional) for Arko'narin's rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a Cenarion Beacon, which Maybess Riverbreeze hands out on request once Cleansing Felwood is done: without one, the shards are not there to get.
+  goto 35.12,60.09 map 1448 "Shadow Hold"
   kill 9861 quest 5242.1              -- Below ground
   kill 9860 quest 5242.2              -- Below ground
   collect 13207 quest 5242.3          -- Below ground
@@ -605,6 +627,7 @@ step Rakaiah
   when onquest 5204
   zone Felwood
   tip Ride north back into Jaedenar and Shadow Hold for Rakaiah (56), then turn in at the Remains of Trey Lightforge right beside her and take the follow-up for Jessir.
+  goto 35.12,60.09 map 1448 "Shadow Hold"
   kill 9518 quest 5204.1              -- Rakaiah
   turnin 5204                         -- Remains of Trey Lightforge
   accept 5385
@@ -636,7 +659,7 @@ step Chillwind chimaeras
   zone Winterspring
   tip The Fledgling Chillwinds (53-55) roam the hills beside Lake Kel'Theril, just east of Donova, and drop both Felnok's Chillwind Horns and Evie's Chillwind Chimaera Fur. Stay clear of Mazthoril's cave: its blue dragonkin are elite.
   collect 12444 quest 4809 npc 7447 @33.8,44.6 map 1452
-  collect 281241 x5 quest 92859.1 npc 7447 @33.8,44.6 map 1452 -- Chillwind Chimaera Fur
+  collect 281241 x5 quest 92859.1 -- Chillwind Chimaera Fur
 
 step Rilan Howard
   zone Winterspring
@@ -662,7 +685,7 @@ step Winterspring Owls
   when onquest 92859
   zone Winterspring
   tip On the ride back north toward Everlook, kill Winterspring Owls west of town for Evie Whirlbrew's five Winterspring Owl Feathers.
-  collect 281242 x5 quest 92859.2 @57.2,37.6 map 1452 -- Winterspring Owl Feather
+  collect 281242 x5 quest 92859.2 -- Winterspring Owl Feather
 
 step Everlook
   zone Winterspring

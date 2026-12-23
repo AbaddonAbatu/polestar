@@ -796,6 +796,31 @@ fn map_marks_sit_in_the_icon_pack_s_medallion_with_their_ring_dashed_ring_badge_
 	);
 }
 
+#[test]
+fn numbered_and_plain_pins_never_show_dashed_ring_or_medallion_on_fresh_frames() {
+	let out = run(r#"
+		nav.viewRadius = 200
+		Pins.SetLayer("upcoming", { at(20, 20, { size = 15, text = "2" }) })
+		nav.showWorldMap(9000)
+		stub.advance(0.3)
+		local wf = nav.pins()[1]
+		local mf = Pins.GetMinimapFrames("upcoming")[1]
+		local pf = CreateFrame("Frame")
+		Pins.BuildLook(pf)
+		Pins.ApplyLook(pf, { size = 15, text = "2", color = { 1, 1, 1, 1 } }, 15)
+		emit({
+			world = { ring2 = wf.ring2:IsShown(), medal = wf.medal:IsShown(), text = wf.text:IsShown() },
+			minimap = { ring2 = mf.ring2:IsShown(), medal = mf.medal:IsShown(), text = mf.text:IsShown() },
+			preview = { ring2 = pf.ring2:IsShown(), medal = pf.medal:IsShown(), text = pf.text:IsShown() },
+		})
+	"#);
+	for surface in ["world", "minimap", "preview"] {
+		assert_eq!(out[surface]["ring2"], false, "{surface}: fresh numbered pin must not show dashed ring");
+		assert_eq!(out[surface]["medal"], false, "{surface}: fresh numbered pin must not show map-mark medallion");
+		assert_eq!(out[surface]["text"], true, "{surface}: numbered pin keeps its number");
+	}
+}
+
 // Fitz (0.3.0): the marks were far larger than the game's and kept their size at every zoom. A pin is drawn
 // at 0.7 of its size zoomed out (a 16 px mark's 22 px medallion at 15.4 on screen, as the game's 16 px POI
 // icons) and grows with the zoom, to 0.9 on the world map and its size on the minimap; no medallion passes
@@ -1424,4 +1449,30 @@ fn an_alpha_zero_minimap_keeps_drawing_pins_trail_and_cursor_while_hidden_minima
 	assert!(num(&out["resumed"]["draws"]) >= 1.0, "minimap redrew immediately on Show: {}", out["resumed"]);
 	assert!(num(&out["resumed"]["watched"]) >= 1.0 && num(&out["resumed"]["lastPx"]) == 120.0, "watchers hear updated player position on Show: {}", out["resumed"]);
 	assert_eq!(out["resumed"]["cursor"], json!([20, -40]), "MinimapCursor works again on Show");
+}
+
+#[test]
+fn world_pin_layer_places_pins_above_or_below_quest_markers_6772() {
+	let out = run(r#"
+		WorldMapFrame.Child:SetSize(1000, 1000)
+		Pins.SetLayer("quests.objectives", { { map = 9000, x = 40, y = 40, priority = 1 }, { map = 9000, x = 60, y = 60, priority = 10 } })
+		nav.showWorldMap(9000)
+		local function levels()
+			local xs = {}
+			for _, f in ipairs(nav.pins()) do xs[#xs + 1] = f:GetFrameLevel() end
+			table.sort(xs)
+			return xs
+		end
+		local above = levels()
+		Polestar.Set("nav.worldPinLayer", "below")
+		stub.advance(0.1)
+		local below = levels()
+		Polestar.Set("nav.worldPinLayer", "above")
+		stub.advance(0.1)
+		local restored = levels()
+		emit({ above = above, below = below, restored = restored })
+	"#);
+	assert_eq!(out["above"], json!([2060, 2061]), "default places world pins at PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST");
+	assert_eq!(out["below"], json!([2011, 2012]), "below keeps pins above blobs (2010) and under quest markers");
+	assert_eq!(out["restored"], json!([2060, 2061]), "restoring above returns pins to PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST");
 }

@@ -72,6 +72,7 @@ local defaults = {
 	itemMarksClick = true,   -- ... Ctrl+Alt-click cycles the marks (off: only the keys mark)
 	bagSpace = true,         -- free bag slots: the junk button and the bags-full banner
 	bagsLow = 2,             -- ... at this many free slots or fewer
+	bagsBanner = true,       -- ... also show an alert in the guide window while collecting (QoL/Space.lua)
 	spareBag = false,        -- ... offer to put a bag from the bags in an empty bag slot first, on a press (QoL/Space.lua, #2369)
 	rewardHighlight = true,
 	rewardAutoPick = false,
@@ -481,6 +482,7 @@ local readable = ns.Compat.Readable
 Client.HEARTHSTONE = 6948
 Client.QUALITY_POOR = 0
 Client.QUALITY_COMMON = 1
+Client.QUALITY_UNCOMMON = 2
 Client.CLASS_QUEST = 12 -- Enum.ItemClass.Questitem
 Client.CLASS_PROJECTILE = 6 -- Enum.ItemClass.Projectile
 Client.RANGED_SLOT = 18
@@ -511,23 +513,45 @@ function Client.SlotInfo(bag, slot)
 	return nil
 end
 
+-- The item id in a slot, or nil when it is empty or unreadable. Only the id: the client's own
+-- C_Container.GetContainerItemID, which builds no info table; the info table's itemID on a client without it.
+function Client.SlotID(bag, slot)
+	local C = C_Container
+	local id
+	if C and C.GetContainerItemID then
+		id = readable(C.GetContainerItemID(bag, slot))
+	else
+		local info = readable(Client.SlotInfo(bag, slot))
+		id = info and readable(info.itemID)
+	end
+	return type(id) == "number" and id > 0 and id or nil
+end
+
 -- Whether the slot holds a quest's item or one that begins a quest (#1557: a grey quest starter,
 -- Noboru's Cudgel, was deleted as junk): such an item is never sold or deleted. False on a client
 -- without C_Container.GetContainerItemQuestInfo.
 function Client.SlotQuest(bag, slot)
 	local C = C_Container
 	local info = C and C.GetContainerItemQuestInfo and C.GetContainerItemQuestInfo(bag, slot)
-	return info ~= nil and (info.isQuestItem == true or (info.questID or 0) > 0)
+	if not info then return false end
+	local quest = readable(info.isQuestItem)
+	local q = readable(info.questID)
+	return quest == true or (type(q) == "number" and q > 0)
 end
 
 -- The quest the slot's item begins, while that quest is not in the log
 -- (QuestInfoFields.questID and isActive); nil otherwise or on a client without
--- C_Container.GetContainerItemQuestInfo.
+-- C_Container.GetContainerItemQuestInfo. The second value is true when the client said in the clear that the item
+-- begins no quest (an answer with no quest id, or 0): not for a secret value, no answer, or one that says the
+-- quest is active (or does not say whether it is).
 function Client.SlotStartsQuest(bag, slot)
 	local C = C_Container
 	local info = C and C.GetContainerItemQuestInfo and C.GetContainerItemQuestInfo(bag, slot)
-	local q = info and readable(info.questID)
-	if type(q) ~= "number" or q <= 0 or info.isActive == true then return nil end
+	if type(info) ~= "table" or ns.Compat.IsSecret(info) then return nil end
+	local raw, rawActive = info.questID, info.isActive
+	local q, active = readable(raw), readable(rawActive)
+	if (raw ~= nil and q == nil) or (rawActive ~= nil and active == nil) or active == true then return nil end
+	if type(q) ~= "number" or q <= 0 then return nil, q == nil or (type(q) == "number" and q <= 0) end
 	return q
 end
 
@@ -632,9 +656,9 @@ end
 
 -- true / false, or nil when range does not apply (no target, no range, in combat).
 function Client.ItemInRange(itemID)
-	if not (C_Item and C_Item.IsItemInRange and UnitExists and UnitExists("target")) then return nil end
 	-- The client blocks addons' range checks in combat, on friendly targets too (#871, #1198).
 	if inLockdown() then return nil end
+	if not (C_Item and C_Item.IsItemInRange and UnitExists and readable(UnitExists("target"))) then return nil end
 	return readable(C_Item.IsItemInRange(itemID, "target"))
 end
 
@@ -643,8 +667,29 @@ function Client.ItemUsable(itemID)
 	return true
 end
 
+function Client.ItemSpellSupported()
+	return (C_Item and type(C_Item.GetItemSpell) == "function") or type(GetItemSpell) == "function"
+end
+
 function Client.ItemSpell(itemID)
 	if C_Item and C_Item.GetItemSpell then return C_Item.GetItemSpell(itemID) end
+	if GetItemSpell then return GetItemSpell(itemID) end
+	return nil
+end
+
+function Client.ItemInfoLoaded(itemID)
+	if not itemID then return false end
+	if C_Item and C_Item.IsItemDataCachedByID then return C_Item.IsItemDataCachedByID(itemID) == true end
+	if C_Item and C_Item.GetItemInfo then return C_Item.GetItemInfo(itemID) ~= nil end
+	if GetItemInfo then return GetItemInfo(itemID) ~= nil end
+	return false
+end
+
+function Client.ItemQuality(itemID)
+	if not itemID then return nil end
+	if C_Item and C_Item.GetItemQualityByID then return C_Item.GetItemQualityByID(itemID) end
+	if C_Item and C_Item.GetItemInfo then return (select(3, C_Item.GetItemInfo(itemID))) end
+	if GetItemInfo then return (select(3, GetItemInfo(itemID))) end
 	return nil
 end
 

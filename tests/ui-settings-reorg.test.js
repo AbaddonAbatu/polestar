@@ -94,6 +94,8 @@ const HOMES = {
 	'maps.minimapButton': ['guidewindow', 'Show and hide'],
 	'ui.launcher': ['guidewindow', 'Show and hide'],
 	'nav.worldPins': ['map'],
+	'nav.worldPinLayer': ['map'],
+	'nav.worldRoute': ['routelines'],
 	'nav.minimapRoute': ['map'],
 	'nav.routeLines': ['guide'],
 	'nav.journeySteps': ['guide'],
@@ -129,12 +131,15 @@ const REFS = [
 	'buttons > Action buttons > Text: qol.targetPlate',
 	'buttons > Launcher & minimap > Floating & minimap: maps.minimapButton',
 	'mappins > Pins > Target pin: nav.worldPins',
+	'map > Guide & quests > Guide: nav.worldRoute',
 	'routelines > Route > Route lines: nav.routeLines',
 	'routelines > Route > Route lines: nav.lineStyle',
 	'trackers > Travel > Flight timer: maps.flightTimer',
 	'trackers > Travel > Journey: nav.journeySteps',
 	'trackers > Party panel > Party panel: party.panel',
 	'qualityoflife > Travel > Hearth and travel: nav.nearbyMenu',
+	'qualityoflife > Travel > Flights: qol.flightHighlight',
+	'qualityoflife > Travel > Flights: qol.flightAutoTake',
 	'guide > Automation > Guides: behavior.trainReminder',
 	'alerts > Heads-up card > Card: dungeons.headsUp',
 ];
@@ -155,6 +160,7 @@ const DROPPED = [
 	'about >  > Install: update.card',
 ];
 const SEARCHED = {
+	'openmap flightmap': 'qol.flightHighlight',
 	'who it targets': 'qol.targetPlate',
 	'flash taskbar': 'nav.alertFlash',
 	'hide with guide': 'nav.hideArrowWithGuide',
@@ -322,9 +328,10 @@ test('pages and sections follow the player journey order', () => {
 	// Atlas is registered always and shown only while Atlas is the layout.
 	assert.deepEqual(tabsOf(out, 'guidewindow'), ['Layout', 'Atlas', 'Window', 'Parts', 'Compact']);
 	assert.deepEqual(sectionsOf(out, 'guidewindow', 'Atlas'), ['Cards', 'Step & journey']);
-	// Super compact's rows, where the window has that mode, a section of their own after Compact's.
+	// The Compact tab: Compact's Then: line, Super compact's rows where the window has that mode, then Both modes'
+	// Party line.
 	const compact = sectionsOf(out, 'guidewindow', 'Compact').join(' | ');
-	assert.ok(['Compact', 'Compact | Super compact'].includes(compact), `guidewindow Compact: ${compact}`);
+	assert.ok(['Compact | Both modes', 'Compact | Super compact | Both modes'].includes(compact), `guidewindow Compact: ${compact}`);
 	assert.deepEqual(sectionsOf(out, 'guidewindow', 'Window'), ['Window', 'Behaviour', 'Show and hide', 'Position', 'Background']);
 	assert.deepEqual(sectionsOf(out, 'guidewindow', 'Parts'),
 		['Bars', 'Step text', 'Step spacing', 'Target bar', 'Step tips', 'Up next', 'Panels & cards', 'Still to do', 'Quest log notices', 'Progress & pace']);
@@ -471,7 +478,6 @@ test('the renamed labels read in plain words', () => {
 		'toasts.headsup.seconds': 'Stays for',
 		'toasts.whilehere.seconds': 'Suggestion stays for',
 		'update.probe': "Check my party's Polestar version",
-		'ui.compact': 'Compact window',
 		'toasts.headsup.compact': 'Compact card',
 		'guideWindow.leftOut': 'Skipped quests line',
 		'ui.opacity': 'Whole window opacity',
@@ -526,4 +532,40 @@ test('a dependency line: a parent that is on shows none; a grandparent that is o
 	assert.equal(soundKitLine({ 'rares.enabled': true, 'rares.alerts': false, 'rares.sound': true }), 'rares.alerts');
 	assert.equal(soundKitLine({ 'rares.enabled': true, 'rares.alerts': true, 'rares.sound': false }), 'rares.sound');
 	assert.equal(soundKitLine({ 'rares.enabled': false, 'rares.alerts': true, 'rares.sound': true }), 'rares.enabled');
+});
+
+test('both world route switches work without pins and old shared profiles keep the route hidden (#6772)', () => {
+	const [ok] = runAddon({
+		stubs: ['stub_world.lua', 'stub_ui.lua', 'stub_encoding.lua'],
+		addons: [{ name: 'Polestar', files: ALL }],
+		script: `Polestar.UI.LoadOptions()
+			uistub.install()
+			stub.login()
+			local O, P = Polestar.UI.Options, Polestar.Profiles
+			local old = assert(P.Import(P.Pack('{"format":1,"settings":{"nav.worldPins":false}}')))
+			assert(old.settings["nav.worldRoute"] == false)
+			local route, hide
+			for _, p in ipairs(O.Kit.pages) do
+				if p.key == "map" then
+					for _, t in ipairs(p.tabs) do
+						for _, s in ipairs(t.sections) do
+							for _, c in ipairs(s.controls) do
+								if c.key == "nav.worldRoute" then route = c end
+								if c.key == "nav.hidePinsWithGuide" then hide = c end
+							end
+						end
+					end
+				end
+			end
+			local home = O.HomeOf(route)
+			Polestar.Set("nav.worldPins", false)
+			Polestar.Set("nav.minimapPins", false)
+			assert(not route.disabled() and not home.disabled() and not hide.disabled())
+			Polestar.Set("nav.worldRoute", false)
+			assert(not route.disabled() and not home.disabled() and hide.disabled())
+			Polestar.Set("nav.routeLines", false)
+			assert(route.disabled() and home.disabled())
+			emit(true)`,
+	}).emitted;
+	assert.equal(ok, true);
 });
