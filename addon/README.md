@@ -291,6 +291,7 @@ never in saved variables.
 | `Import.lua` | `UI.Import` | Import a guide, a section of Settings > Community guides |
 | `FreeMode.lua` | `UI.ShowFreeMode` | The Free mode section of the hub (its page is in `Polestar_FreeMode`) |
 | `QuestieTurnIns.lua` | `QuestieTurnIns` | Optional captions on Questie's tracker (Options > Integrations, off by default) |
+| `QuestieClick.lua` | `QuestieClick` | Optional click on a quest in Questie's tracker that sends it to Polestar (Options > Integrations, off by default) |
 | `Thanks.lua` | `UI.Thanks` | Guiding Stars: the people behind Polestar, an options page |
 | `Launcher.lua` | `UI.Launcher` | The optional floating Polestar button: show or hide the window, menu, drag |
 | `GearPick.lua` | `UI.GearPick` | The reward pick under a turn-in goal |
