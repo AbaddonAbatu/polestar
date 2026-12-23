@@ -2214,6 +2214,8 @@ L["Disenchanting on item tooltips"] = "Desencantamento nas dicas de item"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Warn when supplies run low"] = "Avisar quando os suprimentos estiverem baixos"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Longe de mercadores, você recebe um aviso no bate-papo quando restam 25% ou menos da quantidade definida. Reponha o estoque até passar de 25% para receber outro aviso."
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "Só Aliança"
@@ -4785,6 +4787,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "Uso: /polestar restock [drink|food|ammo|<item>] <quantidade>"
 L["Restock: %s forgotten"] = "Reabastecer: %s esquecido"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "Quantidades para reabastecer nos mercadores: drink (bebida), food (comida), ammo (munição) ou um item"
+L["%s low: %d of %d. Restock at a merchant."] = "Estoque baixo de %s: %d de %d. Compre mais com um mercador."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "A rota já passou da entrega"
