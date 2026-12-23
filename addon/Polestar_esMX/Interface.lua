@@ -6571,6 +6571,8 @@ L["Training due"] = "Toca entrenar"
 L["New spells at your class trainer"] = "Hechizos nuevos con tu instructor de clase"
 L["Optional objectives during this step"] = "Objetivos opcionales durante este paso"
 L["Class quest"] = "Misión de clase"
+L["Current step"] = "Paso actual"
+L["In %d steps"] = "En %d pasos"
 
 -- Hero.lua
 L["Activate Free mode"] = "Activar el modo libre"

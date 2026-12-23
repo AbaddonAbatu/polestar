@@ -6688,6 +6688,8 @@ L["Tip padding"] = "팁 안쪽 여백"
 L["Out of compact mode: the room round the tip's text."] = "간략 모드가 아닐 때: 팁 글자 주변 여백."
 L["XP row height"] = "경험치 줄 높이"
 L["Out of compact mode: the XP row's height."] = "간략 모드가 아닐 때: 경험치 줄 높이."
+L["Current step"] = "현재 단계"
+L["In %d steps"] = "%d단계 후"
 
 -- Hero.lua
 L["Activate Free mode"] = "자유 모드 활성화"

@@ -3538,6 +3538,7 @@ Own.UNMEASURED = 1e9
 Own.PLANNED = 8
 local RUN_SPEED = 7 -- yards per second, unmounted
 Own.HOME_NEAR = 100
+Own.CAPITALS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 Own.OUTGROWN = 8 -- tiers an outgrown class trainer drops (after continent, zone level and the step's zone)
 Own.trainerTop = {} -- class trainer npc -> the highest level it teaches, below the cap (ns.RegisterClassTrainerTops)
 -- Farm spots (`collect … nearest`): seconds to farm the items still missing
@@ -3781,16 +3782,16 @@ local function pickFor(goal)
 			list = kept
 		end
 	end
-	-- A capital's water (Own.CITY_WATERS) after every other water while an outdoor one is within CITY_TRIP seconds'
+	-- A capital's water (Own.CAPITALS) after every other water while an outdoor one is within CITY_TRIP seconds'
 	-- straight run: the Barrens coast before Orgrimmar's canals.
 	local cityLast = false
 	if areaGoal and Own.gatherLine(goal) == 356 then
 		for _, c in ipairs(list) do
-			if not Own.CITY_WATERS[c.map] and cost[c] <= Own.CITY_TRIP then cityLast = true end
+			if not Own.CAPITALS[c.map] and cost[c] <= Own.CITY_TRIP then cityLast = true end
 		end
 		if cityLast then
 			for _, c in ipairs(list) do
-				if Own.CITY_WATERS[c.map] then tier[c] = tier[c] + Own.CITY_TIER end
+				if Own.CAPITALS[c.map] then tier[c] = tier[c] + Own.CITY_TIER end
 			end
 		end
 	end
@@ -3953,7 +3954,7 @@ local function pickFor(goal)
 	local best1 = list[1]
 	local on, why
 	if areaGoal then on, why = Own.areaKeep(goal, list) end
-	if on and cityLast and Own.CITY_WATERS[on.map] and not Own.sameArea(on, Own.areaPicked(goal)) then on = nil end
+	if on and cityLast and Own.CAPITALS[on.map] and not Own.sameArea(on, Own.areaPicked(goal)) then on = nil end
 	local lead = on ~= nil and list[1] == on
 	if on and list[1] ~= on then
 		for k = 2, #list do
@@ -4195,13 +4196,12 @@ Own.AREA_RESPAWN = { [186] = 300, [182] = 300, [393] = 300, [356] = 300 }
 -- Fishing waters (never "Near Orgrimmar · you're here" on the zeppelin tower with the arrow resting in the city):
 -- open shore (`near`, or a water named after its zone) is "here" only within FISH_SHORE yards of a corner of its
 -- outline (its stands and pools drawn round) or a spawn of its pools, at the water, never AREA_NEAR yards off. A
--- capital's water (CITY_WATERS: the canals, the lakes in the cities) comes after every other water while an
+-- capital's water (CAPITALS: the canals, the lakes in the cities) comes after every other water while an
 -- outdoor one is within CITY_TRIP seconds' straight run (players level on the coasts, oases and rivers outside).
 Own.FISH_SHORE, Own.CITY_TRIP, Own.CITY_TIER = 40, 600, 8
 -- A water with fishing stands (the builder's `stands`): the player is at it within FISH_STAND yards of one; the arrow
 -- leads to the one of the STAND_PLANNED nearest that the planner reaches first.
 Own.FISH_STAND, Own.STAND_PLANNED = 20, 4
-Own.CITY_WATERS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 -- Whether the trip to an area is safe for the character (Polestar 0.4.4: a level 3 Tauren on Red Cloud Mesa was
 -- sent to Durotar's loop across the Barrens, 10.3k yd through creatures of 10-20): every zone the straight way
 -- from the player to the area's middle crosses (Nav's walking maps, Nav.danger.ZoneAt, every TRIP_STEP
@@ -13786,6 +13786,14 @@ function Own.trainerAtHand(pick, preferred)
 	return best
 end
 
+function Own.namedTrainer(t)
+	if t then
+		t.npcEnglish = t.npcEnglish or t.npcName
+		t.npcName = ns.Names.Npc(t.npc) or t.npcEnglish
+	end
+	return t
+end
+
 -- The best class trainer for the character from where they stand, or nil;
 -- its npcName in the client's language where Names has it. `onRoute`: the one
 -- that costs the least detour on the guide's route instead, when it has one.
@@ -13795,11 +13803,7 @@ function Engine.NearestClassTrainer(onRoute)
 	local p = pickFor(classTrainers)
 	local t = p.list[p.i]
 	if onRoute and t then t = Own.trainerAtHand(p, t) or Own.trainerOnRouteKept(p.list, p.tier) or t end
-	if t then
-		t.npcEnglish = t.npcEnglish or t.npcName
-		t.npcName = ns.Names.Npc(t.npc) or t.npcEnglish
-	end
-	return t
+	return Own.namedTrainer(t)
 end
 
 -- Whether `npc` is a class trainer of the character's class.
@@ -13808,6 +13812,22 @@ function Engine.IsClassTrainer(npc)
 	if not classes then return false end
 	if not player then refreshPlayer() end
 	return classes[player.class] == true
+end
+
+function Own.usableTrainer(t)
+	local top = Own.trainerTop[t.npc]
+	return (not top or top >= (player.level or 1)) and Guides.CandidateMatches(t, player)
+end
+
+-- Only name a capital as a training stop when this character has a
+-- trainer there. A train class goal can also carry other cities' trainers.
+function Own.canTrainAt(goal)
+	if not goal.class then return Engine.IsClassTrainer(goal.npc) end
+	if not Own.CAPITALS[goal.zone] then return true end
+	for _, t in ipairs(goal.candidates or classTrainers.candidates) do
+		if t.map == goal.zone and Own.usableTrainer(t) then return true end
+	end
+	return false
 end
 
 -- The active guide's next class training stop from the live step, whichever
@@ -13824,7 +13844,7 @@ function Engine.GuideTrainStop()
 		if stepApplies(step) then
 			seen = seen + 1
 			for g, goal in ipairs(step.goals) do
-				if goal.t == "train" and goalApplies(goal) and (goal.class or (goal.npc and trainerClasses[goal.npc]))
+				if goal.t == "train" and goalApplies(goal) and Own.canTrainAt(goal)
 					and not goalDone(s, g, goal) then
 					return seen, step.title
 				end
@@ -13839,7 +13859,7 @@ end
 -- guide (a Lookup zone guide, a dungeon's) and has none, the first leveling
 -- tab's, from that tab's live step (#2843: a Warlock in Darkshore on
 -- Stormwind's Lookup guide, the Ashenvale guide training him in Ironforge
--- after the Wetlands). -> steps, title as Engine.GuideTrainStop
+-- after the Wetlands). The third result marks a background stop.
 function Own.routeTrainStop()
 	local steps, title = Engine.GuideTrainStop()
 	local was = loaded
@@ -13850,28 +13870,43 @@ function Own.routeTrainStop()
 			use(t)
 			local ok, s, ti = pcall(Engine.GuideTrainStop)
 			use(was or tabs[activeIndex])
-			if ok and s then return s, ti end
+			if ok and s then return s, ti, true end
 		end
 	end
 	return steps, title
 end
 
--- Where to train now, the one answer the training reminder banner and the
--- level-up spell card both give: the guide's own class training stop
--- wherever it is ahead (Own.routeTrainStop: the guide takes the player
--- there, so no other trainer is named; #2843, Fitz: the reminder skips the
--- nearest trainer when the guide has its own trainer stop coming up), else
--- the class trainer the travel planner ranks best on the guide's way
--- (NearestClassTrainer(true)). Before, the banner named the planner's pick
--- with the guide's stop ahead: Jen'shan in the Valley of Trials to a Tauren
--- at the Crossroads whose guide trains in Orgrimmar, the walk priced
--- straight across the river canyon; Strahad Farsan in Ratchet to a Gnome
--- Warlock in Darkshore whose guide trains him in Ironforge.
---   -> { steps, title, guide = true } | { steps (false: none ahead, nil: no
---      guide), title, trainer (nil: none known) }
+-- A capital is one stop. Elsewhere only a short walk on the same map
+-- counts (#5694). Check the live position, as the nearest pick can be
+-- cached from a different town. No route plans on a banner repaint.
+function Own.localClassTrainer()
+	if ns.Hidden() or Compat().IsOnTaxi() then return nil end
+	local here = ns.PlayerPoint()
+	if not here then return nil end
+	local best, seconds
+	for _, t in ipairs(classTrainers.candidates) do
+		if t.map == here.map and Own.usableTrainer(t) then
+			local cost = ns.DirectTravelCost(here, t)
+			if (Own.CAPITALS[here.map] or (cost and cost * RUN_SPEED <= Own.HOME_NEAR))
+				and (not best or (cost and cost < seconds)) then
+				best, seconds = t, cost or Own.UNMEASURED
+			end
+		end
+	end
+	return Own.namedTrainer(best)
+end
+
+-- The reminder and spell card follow the guide, even for distant stops
+-- (#2843). Offer training here when the active route won't train soon,
+-- or the stop is on a background tab. Never override the current step.
+-- Keep the stop's title and distance for the banner alongside Show.
 function Engine.TrainingAdvice()
-	local steps, title = Own.routeTrainStop()
+	local steps, title, background = Own.routeTrainStop()
 	if type(steps) == "number" then
+		if steps > Own.TRAIN_LOOKAHEAD or (background and steps > 1) then
+			local trainer = Own.localClassTrainer()
+			if trainer then return { steps = steps, title = title, trainer = trainer } end
+		end
 		return { steps = steps, title = title, guide = true }
 	end
 	return { steps = steps, title = title, trainer = Engine.NearestClassTrainer(true) }
