@@ -1109,6 +1109,10 @@ L["%s, %s or %d more"] = "%s, %s ou mais %d"
 L["Optional, not handed in"] = "Opcional, missão não entregue"
 L["Optional, still open: %s"] = "Opcional, pendente: %s"
 L["Optional, still open"] = "Opcional, pendente"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Escolha uma recompensa para concluir a entrega."
@@ -1560,6 +1564,8 @@ L["Lock arrow"] = "Travar seta"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Trava a seta e os botões de ação no lugar. Shift-arrastar ainda as move."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Ligar novamente pelo botão do minimapa ou usando /polestar arrow"
 L["Arrow settings"] = "Configuração da Seta"
+L["Point arrow at end goal"] = "Apontar a seta para o objetivo"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "Em campo aberto, a seta aponta direto para o objetivo ou a próxima parada. A rota continua visível no mapa e no chão."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "Pegue o Barco para %s"
@@ -2214,6 +2220,8 @@ L["Disenchanting on item tooltips"] = "Desencantamento nas dicas de item"
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "Mostrar em masmorras"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Quando o guia se oculta automaticamente em uma masmorra, o botão das bolsas continua visível se elas estiverem quase cheias."
 L["Warn when supplies run low"] = "Avisar quando os suprimentos estiverem baixos"
 L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Longe de mercadores, você recebe um aviso no bate-papo quando restam 25% ou menos da quantidade definida. Reponha o estoque até passar de 25% para receber outro aviso."
 
@@ -2385,6 +2393,7 @@ L["Chain: this part finished"] = "Sequência: essa parte foi concluída"
 -- L["Bring the Necrotic Runestone to the Rotting Dwarf Corpse west of Darrowshire in Eastern Plaguelands to turn in the quest and pick up Send Me On Me Way."] = ""
 -- L["Complete the spirit ritual at the Rotting Dwarf Corpse west of Darrowshire to send Orthas' spirit on his way, then interact with his remains to turn in the quest and take A Thane's Gratitude."] = ""
 -- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "De"
@@ -2503,6 +2512,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "O T
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Mapa %d"
@@ -2608,6 +2618,7 @@ L["Paired guides"] = "Guias emparelhados"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Local"
@@ -2734,6 +2745,7 @@ L["You have %s."] = "Você tem %s."
 L["Take me there"] = "Levar-me até lá"
 L["Riding trainer"] = "Instrutor de Montaria"
 L["Right-click to bring this quest back"] = "Clique com o botão direito para trazer esta missão de volta"
+L["Right-click to show on map"] = "Clique com o botão direito para mostrar no mapa"
 L["Right-click to tick it done or skip this quest"] = "Clique com o botão direito para marcar como feita ou pular esta missão"
 L["Skip this quest"] = "Pular esta missão"
 L["This quest and the ones that follow from it are skipped, in every guide. Right-click it again to bring it back."] = "Esta missão e as que vêm depois dela são puladas em todos os guias. Clique com o botão direito de novo para trazê-la de volta."
@@ -4470,7 +4482,6 @@ L["Death Wish is a big cooldown for elites and a fear breaker. It also opens Blo
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Passar a guia ao Shortest Path Forever"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "A seta, a rota e a jornada do Shortest Path Forever levam você a cada objetivo. A seta do Polestar, linhas de rota, etapas da jornada, botão de viagem, alertas de transporte, cliques no mapa e /way saem de cena; a janela do guia e os marcadores no mapa ficam. Desativado: o Polestar guia e só sai de cena durante uma jornada iniciada no Shortest Path Forever."
 
 -- Core/Import.lua
 L["Imported"] = "Importados"
@@ -4503,6 +4514,7 @@ L["Removed imported guide %s."] = "Guia importado %s removido."
 L["No imported guide with id %s."] = "Nenhum guia importado com o id %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "O guia tem %d entradas em %s; um texto de importação comporta no máximo %d ali."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Abre Configurações, Guias da comunidade, Importar um guia; import clear / import delete <id>: remove importações"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Uma rota importada em circuito precisa de pelo menos duas etapas simples, cada uma com um único ponto de passagem fixo, e não pode levar a outro guia."
 
 -- UI/Import.lua
 L["by %s"] = "de %s"
@@ -6064,6 +6076,7 @@ L["Reset everything"] = "Redefinir tudo"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Apaga todas as marcações, etapas puladas e etapas salvas deste guia, inclusive as anteriores ao seu último progresso de missão. O guia começa na primeira missão que você pode pegar."
 L["Both modes"] = "Ambos os modos"
 L["Super compact"] = "Super compacto"
+L["Continue route"] = "Continuar a rota"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Aceita as missões do guia quando você fala com os recrutadores de missões."
@@ -6089,6 +6102,9 @@ L["Getting around"] = "Deslocamento"
 L["Hearth and travel"] = "Pedra de Regresso e viagem"
 -- L["Follow the game's waypoint"] = ""
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "A seta, a rota e a jornada do Shortest Path Forever levam você a cada objetivo. A seta do Polestar, linhas de rota, etapas da jornada, botão de viagem, alertas de transporte, cliques no mapa e /way saem de cena; a janela do guia e os marcadores no mapa ficam."
+L["Step aside for Shortest Path Forever journeys"] = "Dar prioridade às jornadas do Shortest Path Forever"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Oculta a seta, as linhas de rota e as orientações de viagem do Polestar durante as jornadas do Shortest Path Forever. Desative esta opção para ver as duas setas. O Polestar ainda dá prioridade ao Shortest Path Forever quando ele guia você até seu cadáver."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "Raros, viagem e zonas"
@@ -7044,6 +7060,8 @@ L["Same zone only"] = "Somente na mesma zona"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "Incluir sugestões de grupo que eu selecionar"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "Quando a seta apontar para uma missão em grupo que você escolheu em “Já que está aqui”, o localizador abrirá ao se aproximar e “Encontrar um grupo” incluirá essa missão. Abrir o painel não envia nada.\n\nO botão de grupo da sugestão sempre busca apenas para essa missão.\n\nPadrão: ativado."
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex não está instalado: mostrando apenas cidades e pontos de viagem."
@@ -7280,7 +7298,6 @@ L["Wish list"] = "Lista de desejos"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever está guiando. Desative \"Guiar com Shortest Path Forever quando instalado\" (Opções, Seta e rotas) para usar a seta do Polestar."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever está guiando. Desative \"Guiar com Shortest Path Forever quando instalado\" (Opções, Integrações) para usar a seta do Polestar."
 -- L["Guide with Shortest Path Forever when it's installed"] = "Guiar com Shortest Path Forever quando instalado"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "A seta, a rota e a jornada do Shortest Path Forever levam você a cada objetivo. A seta do Polestar, linhas de rota, etapas da jornada, botão de viagem, alertas de transporte, cliques no mapa e /way saem de cena; a janela do guia e os marcadores no mapa ficam."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "Navegar pelo guia requer um controle: ative-o nas opções do jogo e conecte um."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "Siga um plano de talentos para sua classe e especialização (/pole talents). Só Paladino por enquanto."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "Por enquanto, planos de talentos só cobrem o Paladino. Mais classes virão."
@@ -8069,4 +8086,5 @@ L["Wish list"] = "Lista de desejos"
 -- L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."] = "No modo compacto, a linha de grupo fica abaixo da etapa. Desligado: aparece apenas quando seu grupo está na etapa."
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "O alvo da seta, as paradas da rota de viagem, os outros objetivos da etapa, as áreas onde suas criaturas e objetos surgem, e as linhas de rota."
 -- L["Also in 0.5.0"] = "Também na 0.5.0"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "A seta, a rota e a jornada do Shortest Path Forever levam você a cada objetivo. A seta do Polestar, linhas de rota, etapas da jornada, botão de viagem, alertas de transporte, cliques no mapa e /way saem de cena; a janela do guia e os marcadores no mapa ficam. Desativado: o Polestar guia e só sai de cena durante uma jornada iniciada no Shortest Path Forever."
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "O localizador de Grupo não conseguiu entrar no canal %s. Se uma linha acima disser o motivo (uma senha, um banimento), o localizador não poderá buscar até que isso seja resolvido."

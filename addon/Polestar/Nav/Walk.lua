@@ -2713,6 +2713,20 @@ function Walk.LastAim()
 	return aimC, aimX, aimY
 end
 
+-- A partial route, a covered passage, stacked floors or a movement action
+-- needs its own bearing. Inspect only the current segment and the next turn.
+function Walk.RequiresPathAim()
+	if Walk.checkedOnly or Walk.Unmapped() then return true end
+	local i = fstate.idx
+	if not i or count == 0 then return false end
+	for j = math.max(1, i - 1), math.min(count, i + 1) do
+		local cover = ptsX.covered and ptsX.covered[j]
+		if (cover and cover ~= "terrain") or (fstate.marked and fstate.dbl[j])
+			or (ptsX.actions and ptsX.actions[j]) or (ptsX.drops and ptsX.drops[j]) then return true end
+	end
+	return false
+end
+
 -- Zero-allocation snapshot of the follower's last live walk progress, shared
 -- by Maps/RouteLines.lua and Polestar_GroundTrail so the arrow, minimap,
 -- world map, sparkles and ground trail stay on the same segment even on
