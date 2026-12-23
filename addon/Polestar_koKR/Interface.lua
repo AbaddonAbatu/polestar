@@ -4560,7 +4560,6 @@ L["Death Wish is a big cooldown for elites and a fear breaker. It also opens Blo
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Shortest Path Forever에 안내 맡기기"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다. 끄면: Polestar가 안내하며, Shortest Path Forever에서 시작한 여정이 진행되는 동안에만 물러납니다."
 
 -- Core/Import.lua
 L["Imported"] = "가져온 가이드"
@@ -6181,6 +6180,9 @@ L["Getting around"] = "이동 수단"
 L["Hearth and travel"] = "귀환석과 이동"
 L["Follow the game's waypoint"] = "게임 웨이포인트 따르기"
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다."
+L["Step aside for Shortest Path Forever journeys"] = "Shortest Path Forever 여정 중 안내 숨기기"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Shortest Path Forever 여정 중에는 Polestar의 화살표, 경로선, 이동 안내를 숨깁니다. 두 화살표를 모두 보려면 이 옵션을 끄세요. Shortest Path Forever가 시체로 안내할 때는 여전히 Polestar 안내가 숨겨집니다."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "희귀, 이동, 지역"
@@ -7374,7 +7376,6 @@ L["Wish list"] = "위시리스트"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever가 가이드 중입니다. Polestar 화살표를 쓰려면 \"설치 시 Shortest Path Forever로 가이드\"를 끄십시오(설정, 화살표 및 경로)."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever가 안내 중입니다. Polestar의 화살표를 사용하려면 \"설치 시 Shortest Path Forever로 가이드\"(옵션, 연동)를 끄세요."
 -- L["Guide with Shortest Path Forever when it's installed"] = "설치 시 Shortest Path Forever로 가이드"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "가이드 탐색에는 게임패드가 필요합니다. 게임 설정에서 켜고 게임패드를 연결하십시오."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "직업과 전문화에 맞는 특성 계획을 따릅니다 (/pole talents). 지금은 성기사만."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "특성 계획은 지금은 성기사만 있습니다. 다른 직업도 추가됩니다."
@@ -8144,4 +8145,5 @@ L["Wish list"] = "위시리스트"
 -- L["Feral"] = "야성"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "화살표의 목표, 이동 경로의 정류장, 단계의 다른 목표, 해당 몹과 사물의 등장 지역, 경로선."
 -- L["Also in 0.5.0"] = "0.5.0의 다른 변경점"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Shortest Path Forever의 화살표, 경로, 여정이 각 목표로 안내합니다. Polestar의 화살표, 경로선, 여정 단계, 이동 버튼, 교통수단 알림, 지도 클릭, /way는 물러나고 가이드 창과 지도 핀은 남습니다. 끄면: Polestar가 안내하며, Shortest Path Forever에서 시작한 여정이 진행되는 동안에만 물러납니다."
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "파티 찾기가 %s 채널에 참여하지 못했습니다. 위에 이유(비밀번호, 차단)가 표시되어 있다면 그것이 해제될 때까지 검색할 수 없습니다."

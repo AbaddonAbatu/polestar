@@ -33,7 +33,7 @@ one into the other. The addons:
 | `Polestar_<locale>` (`addon/Polestar_deDE/` … `zhTW/`) | The language folder of one client language: Polestar's interface strings (`Interface.lua`, for `Polestar.L`; translators and `forge i18n sync`), our guides' texts (`Texts.lua`, for `Polestar.GuideTexts`), the quest, NPC, object and item names (`Names.lua`, for `Polestar.Names`) and the walking maps' subzone names (`Subzones.lua`, `Polestar.Names`' kind `subzone`, for the arrow's floor by subzone); loaded on demand by `Core/Locale.lua`, only the client's own, never in English. It replaced `Polestar_Guides_<locale>` and `Polestar_Names_<locale>` in 0.3.0 | `forge guide compile` (`Texts.lua`), `forge data names` (`Names.lua`, from the client's tables, the names the client showed players (`data/i18n/names-observed`), DingDB (pinned) and pfQuest) and `forge data subzones` (`Subzones.lua`, from the client's WMOAreaTable and AreaTable at the client build the data is built from); each writes the one TOC alike (`forge_guide::toc::language_toc`) and leaves the others' files alone | yes (generated) | yes |
 | `Polestar_QuestDB` (`addon/Polestar_QuestDB/`) | The quest database behind quest markers and tooltips; loaded on demand | `forge data questdb` | no (local, gitignored) | yes, when built |
 | `Polestar_Codex` (`addon/Polestar_Codex/`) | Lookup's Codex, and the Dungeons and Rares data; loaded on demand | `forge data codex`, from release-safe inputs (`--local-extras` builds a local-only one) | no (generated, gitignored) | yes, always: `pack` fails without it |
-| `Polestar_Nav` (`addon/Polestar_Nav/`) | Polestar's walking router (started from Shortest Path Forever v1.16.0 by Cillian Berragan, GPL-3.0-or-later; Polestar's since 2026-10-16) with the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, his surfaces, graph, jumps and drops, with our area names and chokepoints; format 3 from our grid when packed without `--leffe`) and the walk's chokepoints, for the arrow's walking routes; loaded on demand at login, never while an installed Shortest Path Forever guides (the target handed to it, or a journey of its own running; Nav, "In-game walking routes (Polestar_Nav)", "Hand-off to Shortest Path Forever") | the router hand-written (`Routing/`); `forge nav pack --leffe` (the maps, `PACK.json`, from Leffe's navigation maps, the navigation grid and the ground layers) | yes | yes, always |
+| `Polestar_Nav` (`addon/Polestar_Nav/`) | Polestar's walking router (started from Shortest Path Forever v1.16.0 by Cillian Berragan, GPL-3.0-or-later; Polestar's since 2026-10-16) with the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, his surfaces, graph, jumps and drops, with our area names and chokepoints; format 3 from our grid when packed without `--leffe`) and the walk's chokepoints, for the arrow's walking routes; loaded on demand at login, unless Polestar hands off to Shortest Path Forever or yields to its journey (Nav, "In-game walking routes (Polestar_Nav)", "Hand-off to Shortest Path Forever") | the router hand-written (`Routing/`); `forge nav pack --leffe` (the maps, `PACK.json`, from Leffe's navigation maps, the navigation grid and the ground layers) | yes | yes, always |
 | `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor` (`addon/Polestar_Nav_EK/`, `addon/Polestar_Nav_Kalimdor/`) | The map parts of each continent's walking maps when they are Leffe's (maps format 5; their metadata stays in Polestar_Nav); loaded on demand by Polestar_Nav's router the first time it searches that continent (Polestar searches only the player's continent and those already loaded), never in combat ("Leffe's navigation maps in game") | `forge nav pack --leffe` | yes | yes, when written |
 | `Polestar_Travel` (`addon/Polestar_Travel/`) | Zone crossings for the travel planner, from an optional local crossings file; loaded with Polestar | `travel build` | no (local, gitignored) | no, never packaged (Nav, "Travel planner and zone crossings") |
 | `Polestar_Options` (`addon/Polestar_Options/`) | The settings window, its Look pages and previews, the Profiles page and profile strings, Move frames; loaded on demand the first time the settings open (`UI/OptionsLoader.lua` is its door in the core) | hand-written | yes | yes |
@@ -5210,18 +5210,18 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
 installed (its global `ShortestPathForever.API`, `version` 1 or 2, with
 `Cancel` and `NavigateRoute` or `Navigate`; a later `version` counts as not
 installed; every other function checked before it is called, as its `minor`
-grows) the two never guide at once:
+grows), the two guide one at a time by default:
 
 - **Hand-off** (`nav.spfHandoff` on; an option, off by default since 0.2.5:
   Options, Integrations, Shortest Path Forever: "Hand guiding to Shortest
   Path Forever", shown only with it installed): Polestar's target is guided
   by it and Polestar's own guidance steps aside.
-- **Yield** (the option off, the default): Polestar guides, and steps aside
+- **Yield** (`nav.spfHandoff` off, `nav.spfYield` on, the defaults): Polestar guides, and steps aside
   exactly as it does when handing off while Shortest Path Forever runs a
   journey that is not Polestar's (`Active()` true and no
   `CurrentStop("Polestar")`: one the player started there, or another
   addon's). It looks on `Subscribe`'s news (else on Nav's once-a-second
-  tick), at `PLAYER_ENTERING_WORLD` and when the option is turned off; never
+  tick), at `PLAYER_ENTERING_WORLD` and when either option changes; never
   in combat (the news waits for `PLAYER_REGEN_ENABLED`). When that journey
   ends Polestar guides again (`Nav.Reapply()`, the TomTom stand-in with it).
   `Nav.SayHandedOff()` then says "Shortest Path Forever is guiding a journey
@@ -5233,6 +5233,10 @@ grows) the two never guide at once:
   `Subscribe` is called at `PLAYER_ENTERING_WORLD` and when the option
   changes, never in combat (then once combat ends); turning the option off in
   combat cancels Polestar's journey there once combat ends.
+- **Both arrows** (both options off): Polestar keeps guiding during other
+  journeys. It still steps aside for active corpse runs while dead or a
+  ghost, and while its own stop awaits cancellation in combat. Turning on
+  hand-off disables the yield switch without changing its saved value.
 
 ```lua
 Polestar.Nav.HandedOff() -> bool   -- the one predicate: handing off (installed, on, the last stop not refused, and it guides that stop), or yielding

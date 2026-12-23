@@ -3524,7 +3524,6 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Bla
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Yol göstermeyi Shortest Path Forever'a bırak"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Her hedefe Shortest Path Forever'ın oku, rotası ve yolculuğu götürür. Polestar'ın oku, rota çizgileri, yolculuk adımları, yolculuk düğmesi, ulaşım uyarıları, harita tıklamaları ve /way devre dışı kalır; rehber penceresi ve harita işaretleri kalır. Kapalıyken: Polestar yol gösterir ve yalnızca Shortest Path Forever'da başlattığın bir yolculuk sürerken kenara çekilir."
 
 -- Theme/Theme.lua
 L["Halo"] = "Halo"
@@ -5254,6 +5253,9 @@ L["Getting around"] = "Gezinme"
 L["Hearth and travel"] = "Hearthstone ve yolculuk"
 -- L["Follow the game's waypoint"] = ""
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Her hedefe Shortest Path Forever'ın oku, rotası ve yolculuğu götürür. Polestar'ın oku, rota çizgileri, yolculuk adımları, yolculuk düğmesi, ulaşım uyarıları, harita tıklamaları ve /way devre dışı kalır; rehber penceresi ve harita işaretleri kalır."
+L["Step aside for Shortest Path Forever journeys"] = "Shortest Path Forever yolculuklarında kenara çekil"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Shortest Path Forever yolculuklarında Polestar'ın okunu, rota çizgilerini ve yol tariflerini gizler. İki oku da görmek için bu seçeneği kapat. Shortest Path Forever seni cesedine yönlendirirken Polestar yine kenara çekilir."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "Nadir yaratıklar, yolculuk ve bölgeler"
@@ -6786,4 +6788,5 @@ L["Wish list"] = "İstek listesi"
 -- L["Feral"] = "Feral"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Okun hedefi, seyahat rotasının durakları, adımın diğer hedefleri, bunlara ait yaratıkların ve nesnelerin doğduğu alanlar ve rota çizgileri."
 -- L["Also in 0.5.0"] = "0.5.0 sürümündeki diğer yenilikler"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Her hedefe Shortest Path Forever'ın oku, rotası ve yolculuğu götürür. Polestar'ın oku, rota çizgileri, yolculuk adımları, yolculuk düğmesi, ulaşım uyarıları, harita tıklamaları ve /way devre dışı kalır; rehber penceresi ve harita işaretleri kalır. Kapalıyken: Polestar yol gösterir ve yalnızca Shortest Path Forever'da başlattığın bir yolculuk sürerken kenara çekilir."
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Grup bulucu %s kanalına katılamadı. Yukarıdaki bir satır nedenini söylüyorsa (şifre, yasaklama), bu kalkana kadar bulucu arama yapamaz."
