@@ -1066,9 +1066,10 @@ a string `way` or `text` refuses the guide.
 
 ## Format 14
 
-Format 13 with the **`party` `when` predicate** (the character is in a
-party), on a step, a `skipto` or a `next` option. Polestar 0.5.2 and later
-read it; an older Polestar refuses the pack as too new.
+Format 14 adds named loops and the `party` condition to format 13. Polestar
+0.5.2 and later read it. Older versions refuse the pack as too new.
+
+The `party` predicate can appear on a step, a `skipto` or a `next` option.
 
 Write `{ k = "party" }` for any party or `{ k = "party", n = 3 }` for a
 party of at least three, counting the player. The default is two. Polestar
@@ -1083,6 +1084,12 @@ A step passed while alone stays passed when a party forms later.
 ```lua
 { title = "Take the elite quest", when = { { k = "party", n = 3 } }, goals = { ... } }
 ```
+
+A step may carry `loop = { to = "ridge", mode = "reset" }`. `to` names an
+earlier step's `label` in the same guide. `mode` is `"reset"` or `"keep"`.
+Ranges include both endpoints and must be disjoint. Packs and import
+payloads that use this step field require format 14. See "Repeating a
+section" in the guide authoring reference.
 
 ## Import strings
 
@@ -1102,8 +1109,8 @@ it.
 | `<checksum>` | the Adler-32 of the payload (the JSON below, as UTF-8 bytes), 8 hex digits |
 | `<body>` | the payload, compressed with zlib (RFC 1950) and written in base64 (`A`–`Z`, `a`–`z`, `0`–`9`, `+`, `/`, `=` padding) |
 
-Whitespace anywhere in a pasted string is dropped first (a chat window may
-wrap it). The payload is JSON:
+A paste can contain up to 100,000 bytes including whitespace. Polestar
+removes whitespace before checking the string length so chat can wrap it. The payload is JSON:
 
 ```json
 { "format": 3, "license": "CC-BY-4.0", "guide": { "id": "yendi/cozy-sleeping-bag", "title": "Cozy Sleeping Bag", "...": "...", "steps": [ ... ] }, "frames": { "1429": { "c": 0, "left": 1535.417, "right": -1935.417, "top": -7939.583, "bottom": -10254.166 } } }
@@ -1111,10 +1118,20 @@ wrap it). The payload is JSON:
 
 | Key | Required | Value |
 |---|---|---|
-| `format` | yes | the guide data's format (above): 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
+| `format` | yes | the guide data's format (above): 14 for a labeled `loop` or a `party` predicate, 13 when a guide uses a `way` goal or predicate, 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
 | `license` | yes | the licence of the guide, from the pack's `pack.json` |
-| `guide` | yes | one guide exactly as `RegisterGuide(def)` takes it, without `pack`: the keys above, numbers rounded as `Guides.lua` writes them, `preTitles` with the quest ids as the object's keys |
+| `guide` | yes | one guide as `RegisterGuide(def)` takes it, without `pack` and with the optional import field `loop` described below. Numbers are rounded as `Guides.lua` writes them, and `preTitles` has quest IDs as its keys. |
 | `frames` | no | `RegisterMapFrames`'s `era` table for the maps its goals use, by uiMapID. Polestar takes a frame only for a map the guide's goals or their smart targets stand on, and only where no one (Polestar, a community addon, an earlier import) has registered one |
+
+An imported guide can set `guide.loop` to `true` to repeat an ordered route.
+It must have at least two steps. Each step has one required, fixed-coordinate
+`goto` and may have notes. Use plain waypoint steps without conditions, jumps,
+alternate targets, or onward guide links. Each stop counts when the player
+arrives within its radius, checks it off, or skips it. After the last open
+stop, Polestar clears the lap's marks and points to the first stop again.
+When an update enables looping, each character starts a fresh lap the first
+time they use the updated guide. Omit `loop` or set it to `false` for ordinary
+completion.
 
 Polestar reads it as data only. The client's own decoders
 (`C_EncodingUtil.DecodeBase64` and `DecompressString`, the ones the walking
@@ -1168,9 +1185,9 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   format 11 (a goal's `either`, an objective goal's `upto`, the `buff`,
   `deposit` and `equip` goals, a `rep` goal's `points`, the `rep`, `buff`,
   `equipped` and `indoors` when predicates) by 0.4.1 and later, format 12
-  (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, and format 13
+  (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later, format 13
   (the `way` goal and when predicate) by 0.4.5 and later, and format 14
-  (the `party` when predicate) by 0.5.2 and later.
+  (the `party` when predicate and named loops) by 0.5.2 and later.
 - A pack in a format this Polestar does not read registers nothing; the
   Community guides page shows it as `too-new` with "Needs Polestar <version> or
   newer." (rule 5).

@@ -143,3 +143,30 @@ local count = moved(35)
 emit({ count = count, calls = calls })`);
 	assert.ok(out.count > 0 && out.calls > 0, JSON.stringify(out));
 });
+
+test('a group button leaves room on distance updates and only a changed width needs layout', () => {
+	const out = run(`
+local original = E.GetWhileHereList
+E.GetWhileHereList = function()
+	local list = original()
+	list[1].quest = 7
+	return list
+end
+Polestar.GroupFinder.SuggestionWanted = function() return true end
+Polestar.Fire("WHILE_HERE_CHANGED")
+stub.advance(0.5)
+local button = row.psFinder
+assert(button:IsShown())
+local same = moved(35)
+local width = row.Text:GetWidth()
+button:SetWidth(button:GetWidth() + 8)
+local resized = moved(30)
+local after = shape()
+GF.LayoutHere(here.Body:GetWidth())
+emit({ same = same, resized = resized, width = width, after = after, full = shape(), again = moved(25) })`);
+	assert.equal(out.same, 0);
+	assert.ok(out.resized > 0);
+	assert.equal(out.after[0], out.width - 8);
+	assert.deepEqual(out.after, out.full);
+	assert.equal(out.again, 0);
+});

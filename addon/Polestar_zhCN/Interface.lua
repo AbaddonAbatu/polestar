@@ -1049,6 +1049,10 @@ L["%s, %s or %d more"] = "%s、%s或另外%d个"
 L["Optional, not handed in"] = "可选，尚未交还任务"
 L["Optional, still open: %s"] = "可选，尚未完成：%s"
 L["Optional, still open"] = "可选，尚未完成"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "选择一个奖励以完成交还。"
@@ -1500,6 +1504,8 @@ L["Stays on roads even when they're longer; the safest way, not the quickest."] 
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "锁定箭头和动作按钮的位置。按住 Shift 拖动仍可移动。"
 L["Turn it back on from the minimap button or /polestar arrow."] = "可通过小地图按钮或 /polestar arrow 重新显示。"
 L["Arrow settings"] = "箭头设置"
+L["Point arrow at end goal"] = "箭头直指目标"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "在开阔地带，箭头会直接指向目标或下一站。地图和地面上仍会显示路线。"
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "前往%s的船"
@@ -2155,6 +2161,10 @@ L["For characters with Enchanting, shows on uncommon and rare gear tooltips what
 L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = "开启“装备推荐”后，若 ForeverLevelingBiS 判断任务奖励比当前装备更好，奖励放入背包且你脱离战斗后会自动穿上。交还任务时按住 Shift 可跳过。"
 L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = "开启“装备推荐”后，绿色箭头标出 ForeverLevelingBiS 判定有提升的奖励，强调色细框标出推荐选择的奖励，硬币标出卖价最高的奖励。"
 L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = "开启“装备推荐”后，若 ForeverLevelingBiS 判断打怪、开箱或从商人处获得的装备更好，指南窗口会提示你穿上。点击“装备它”才会穿上，点击“忽略这件”后不再提示该物品。"
+L["Keep in dungeons"] = "在地下城中显示"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "在地下城中，即使指南自动隐藏，背包快满时仍会显示背包按钮。"
+L["Warn when supplies run low"] = "补给不足时提醒"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "远离商人时，如果某种补给降至目标数量的25%或更少，聊天栏会提醒一次。补充到25%以上后才会再次提醒。"
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "仅限联盟"
@@ -2324,6 +2334,7 @@ L["Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: us
 -- L["Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him."] = ""
 -- L["Capture a level 1 critter with the cage before heading to Gharrik in the Badlands; the Badlands has no suitable level 1 critters nearby."] = ""
 -- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "来源"
@@ -2442,6 +2453,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "黑
 L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = "这把钥匙能打开部落通往达拉然城的大门，每个小队只需一把。向大法师茉德拉的影像接取“动乱之源”时即可获得，进本前请保留该任务。联盟玩家可从“咒语和乌鸦”的下水道管道直接进本，无需钥匙。也可以用“动乱之源”提供的钥匙打开下水道格栅。"
 L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = "允许进入深穴内的沃达纳尔牢狱。"
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "地图 %d"
@@ -2547,6 +2559,7 @@ L["Paired guides"] = "配对指南"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = "你跳过了“%s”这一步。请撤销跳过并选择一种方式，才能继续后面的步骤。"
@@ -2677,6 +2690,7 @@ L["You have %s."] = "你有 %s。"
 L["Take me there"] = "带我去那里"
 L["Riding trainer"] = "骑术训练师"
 L["Right-click to bring this quest back"] = "右键点击以恢复该任务"
+L["Right-click to show on map"] = "右键点击以在地图上显示"
 L["Right-click to tick it done or skip this quest"] = "右键点击以标记为已完成或跳过该任务"
 L["Skip this quest"] = "跳过该任务"
 L["This quest and the ones that follow from it are skipped, in every guide. Right-click it again to bring it back."] = "该任务及其后续任务在所有指南中都已跳过。再次右键点击即可恢复。"
@@ -4409,7 +4423,6 @@ L["Death Wish is a big cooldown for elites and a fear breaker. It also opens Blo
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "交由 Shortest Path Forever 导航"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "由 Shortest Path Forever 的箭头、路线和行程带你前往每个目标。Polestar 的箭头、路线线条、行程步骤、旅行按钮、交通提醒、地图点击和 /way 将让位；指南窗口和地图标记保留。关闭：由 Polestar 导航，仅在你于 Shortest Path Forever 中开始的行程进行时让位。"
 
 -- Core/Import.lua
 L["Imported"] = "已导入"
@@ -4442,6 +4455,7 @@ L["Removed imported guide %s."] = "已移除导入指南 %s。"
 L["No imported guide with id %s."] = "没有 ID 为 %s 的导入指南。"
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "其指南中有 %d 个条目位于 %s；导入字符串在此处最多容纳 %d 个。"
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "打开 设置、社区指南、导入指南；import clear / import delete <id>：移除导入"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "导入的循环路线至少需要两个简单步骤，每步只能有一个固定的路径点，且不能衔接其他指南。"
 
 -- UI/Import.lua
 L["by %s"] = "作者 %s"
@@ -4727,6 +4741,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "用法：/polestar restock [drink|food|ammo|<物品>] <数量>"
 L["Restock: %s forgotten"] = "补货：已移除 %s 的补货设置"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "在商人处补货的数量：饮料、食物、弹药或某个物品"
+L["%s low: %d of %d. Restock at a merchant."] = "%s不足：剩余%d，目标%d。请找商人补充。"
 
 -- UI/QuestRoom.lua
 L["Click to open its dungeon page."] = "点击打开该地下城页面。"
@@ -6002,6 +6017,7 @@ L["Reset everything"] = "全部重置"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "清除此指南中所有勾选、跳过的步骤和保存的步骤，包括你最近任务进度之前的部分。指南将从你可接的第一个任务开始。"
 L["Super compact"] = "超紧凑"
 L["Both modes"] = "两种模式"
+L["Continue route"] = "继续路线"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "与任务给予者对话时自动接受指南中的任务。"
@@ -6027,6 +6043,9 @@ L["Getting around"] = "出行"
 L["Hearth and travel"] = "炉石与旅行"
 L["Follow the game's waypoint"] = "跟随游戏路径点"
 L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = "跟随游戏路径点，无论是你按住 Ctrl 点击世界地图设置的，还是其他插件设置的。清除路径点后返回指南路线。启用地图点击后，按住 Ctrl 点击小地图可设置临时目的地。"
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "由 Shortest Path Forever 的箭头、路线和行程带你前往每个目标。Polestar 的箭头、路线线条、行程步骤、旅行按钮、交通提醒、地图点击和 /way 将让位；指南窗口和地图标记保留。"
+L["Step aside for Shortest Path Forever journeys"] = "为 Shortest Path Forever 的行程让路"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "在 Shortest Path Forever 的行程中隐藏 Polestar 的箭头、路线和出行指引。关闭此选项可同时显示两个箭头。由 Shortest Path Forever 引导跑尸时，Polestar 仍会隐藏指引。"
 
 -- Maps/Options.lua
 L["Shows profession trainers only for professions this character has learned."] = "只显示当前角色已学专业的训练师。"
@@ -6963,6 +6982,8 @@ L["Same zone only"] = "仅限同一区域"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "包含我点击的组队任务建议"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "当箭头指向你在“附近事项”中选择的组队任务时，靠近目标就会打开查找器，“寻找小队”也会包含该任务。打开面板不会发送任何消息。\n\n建议旁的组队按钮始终只为该任务寻找小队。\n\n默认：开启。"
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "未安装 Polestar_Codex：仅显示城镇和交通枢纽。"
@@ -7217,7 +7238,6 @@ L["Wish list"] = "心愿单"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever 正在导航。要使用 Polestar 的箭头，请关闭“安装 Shortest Path Forever 时由其导航”（选项 > 箭头与路线）。"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever 正在导航。要使用 Polestar 的箭头，请关闭\"安装 Shortest Path Forever 时由其导航\"（选项，整合）。"
 -- L["Guide with Shortest Path Forever when it's installed"] = "安装 Shortest Path Forever 时由其导航"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "由 Shortest Path Forever 的箭头、路线和行程带你前往每个目标。Polestar 的箭头、路线线条、行程步骤、旅行按钮、交通提醒、地图点击和 /way 将让位；指南窗口和地图标记保留。"
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "浏览指南需要手柄：请在游戏选项中启用手柄并连接一个手柄。"
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "按你的职业和专精的天赋方案加点（/pole talents）。目前仅支持圣骑士。"
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "天赋方案目前仅支持圣骑士。更多职业即将推出。"
@@ -8023,4 +8043,5 @@ L["Wish list"] = "心愿单"
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = "和巫女麦兰达交谈，选择相应的对话选项，获得“血色幻象”效果。"
 -- L["Events"] = "活动"
 -- L["Also in 0.5.0"] = "0.5.0 其他更新"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "由 Shortest Path Forever 的箭头、路线和行程带你前往每个目标。Polestar 的箭头、路线线条、行程步骤、旅行按钮、交通提醒、地图点击和 /way 将让位；指南窗口和地图标记保留。关闭：由 Polestar 导航，仅在你于 Shortest Path Forever 中开始的行程进行时让位。"
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "组队查找器无法加入其频道%s。如果上方有消息说明原因（密码、封禁），在解除之前查找器无法搜索。"

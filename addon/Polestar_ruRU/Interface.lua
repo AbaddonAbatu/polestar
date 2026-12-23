@@ -1174,6 +1174,10 @@ L["%s, %s or %d more"] = "%s, %s или еще %d"
 L["Optional, not handed in"] = "Необязательно, задание не сдано"
 L["Optional, still open: %s"] = "Необязательно, осталось: %s"
 L["Optional, still open"] = "Необязательно, ещё не выполнено"
+-- L["Only in a party of fewer than %d players, or none"] = ""
+-- L["Only while you are not in a party"] = ""
+-- L["Only in a party of %d or more players"] = ""
+-- L["Only in a party"] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Выберите награду, чтобы сдать задание."
@@ -1625,6 +1629,8 @@ L["Lock arrow"] = "Закрепить стрелку"
 L["Locks the arrow and action buttons in place. Shift-drag still moves them."] = "Закрепляет стрелку и кнопки действий на месте. Перетаскивание с Shift по-прежнему их двигает."
 L["Turn it back on from the minimap button or /polestar arrow."] = "Включите снова кнопкой у мини-карты или командой /polestar arrow."
 L["Arrow settings"] = "Настройки стрелки"
+L["Point arrow at end goal"] = "Направлять стрелку к цели"
+L["On open ground, point straight at the goal or the next travel stop. Keep the route on the map and the ground."] = "На открытой местности стрелка указывает прямо на цель или следующую остановку. Маршрут остаётся виден на карте и на земле."
 
 -- Nav/Alerts.lua
 L["Boat to %s"] = "Корабль до %s"
@@ -2280,6 +2286,10 @@ L["Disenchanting on item tooltips"] = "Распыление в подсказк�
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
 -- L["On the reward choices, a green arrow marks each ForeverLevelingBiS upgrade (with Gear advice on), a thin frame in your accent colour the one to take, and a coin the one that sells for most."] = ""
 -- L["When gear from a kill, a chest or a merchant is a ForeverLevelingBiS upgrade (with Gear advice on), the guide window offers to put it on. Nothing goes on until you press Wear it; Not this one stops it asking about that item."] = ""
+L["Keep in dungeons"] = "Показывать в подземельях"
+L["When the guide hides automatically in a dungeon, the bag button still shows if your bags are nearly full."] = "Если в подземелье гайд автоматически скрывается, кнопка сумок остаётся видимой, когда сумки почти полны."
+L["Warn when supplies run low"] = "Предупреждать, когда запасы на исходе"
+L["Away from merchants, warns once in chat when a supply falls to 25% of its target or less. Refill above 25% to get another warning."] = "Вдали от торговцев в чате один раз появится предупреждение, когда останется 25% от заданного количества или меньше. Пополните запас до уровня выше 25%, чтобы снова получать предупреждения."
 
 -- Lookup/Sources.lua
 L["Alliance only"] = "Только Альянс"
@@ -2449,6 +2459,7 @@ L["Chain: this part finished"] = "Цепочка: эта часть выполн
 -- L["In Dun Garok, use the Case of Fallrook Varietal by the fire on the lowest floor. Pick up the Sack of Homebrew Hops between the stairs and take it back to Brewmeister Bilger."] = ""
 -- L["Kill Maddened Rotclaws (25-26) in the Green Belt and the hills north of it for the Malignant Rotclaw Flesh. Use the Malignant Rotclaw Flesh at Carnage's lair on the hill north of the Dragonmaw Gates: Carnage comes out to it. Kill Carnage (level 30, elite) for Carnage's Head."] = ""
 -- L["Throw the Depleted Crystal Heart into an Unstable Mana Rift: the Nascent Pylon Protector that comes out of it is the one to kill. There is nothing to patrol for."] = ""
+-- L["Click the Corrupted Tree to summon Sunderbark. Kill him and plant the seed in his remains."] = ""
 
 -- Lookup/Spotter.lua
 L["From"] = "Источник:"
@@ -2567,6 +2578,7 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Ч�
 -- L["Opens the gate of the Horde's way into the City of Dalaran; one key opens it for the group. The Image of Archmage Modera gives it with Heart of Disruption: keep that quest in your log until you are inside. Alliance characters can enter through the sewer pipe in Cantrips & Crows without a key, or use the sewer grate while holding their Heart of Disruption key."] = ""
 -- L["Grants access to the Vord'anaar Prison within Barrow Deeps."] = ""
 -- L["Drops from creatures inside %s."] = ""
+-- L["Lower %s"] = ""
 
 -- UI/UI.lua
 L["Map %d"] = "Карта %d"
@@ -2672,6 +2684,7 @@ L["Paired guides"] = "Связанные гайды"
 -- L["Community"] = ""
 -- L["Community pack: %s"] = ""
 -- L["Community guide pack — not an official Polestar route. Report guide issues to its author."] = ""
+-- L["Go to %s with a group."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Место"
@@ -2798,6 +2811,7 @@ L["You have %s."] = "У вас %s."
 L["Take me there"] = "Проложить маршрут"
 L["Riding trainer"] = "Учитель верховой езды"
 L["Right-click to bring this quest back"] = "Щелкните правой кнопкой мыши, чтобы вернуть это задание"
+L["Right-click to show on map"] = "Щёлкните правой кнопкой мыши, чтобы показать на карте"
 L["Right-click to tick it done or skip this quest"] = "Щелкните правой кнопкой мыши, чтобы отметить задание выполненным или пропустить его"
 L["Skip this quest"] = "Пропустить это задание"
 L["This quest and the ones that follow from it are skipped, in every guide. Right-click it again to bring it back."] = "Это задание и следующие за ним пропущены во всех гайдах. Щелкните по нему правой кнопкой мыши еще раз, чтобы вернуть его."
@@ -4534,7 +4548,6 @@ L["Death Wish is a big cooldown for elites and a fear breaker. It also opens Blo
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Передать ведение Shortest Path Forever"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Стрелка, маршрут и путь Shortest Path Forever ведут к каждой цели. Стрелка Polestar, линии маршрута, шаги пути, кнопка пути, оповещения о транспорте, щелчки по карте и /way отключаются; окно гайда и метки на карте остаются. Выкл.: ведет Polestar и уступает только на время пути, начатого в Shortest Path Forever."
 
 -- Core/Import.lua
 L["Imported"] = "Импортированные"
@@ -4567,6 +4580,7 @@ L["Removed imported guide %s."] = "Импортированный гайд %s у
 L["No imported guide with id %s."] = "Нет импортированного гайда с id %s."
 L["Its guide has %d entries in %s; an import string holds %d there at most."] = "В гайде %d записей в разделе %s, а строка импорта вмещает там не больше %d."
 L["Open Settings, Community guides, Import a guide; import clear / import delete <id>: remove imports"] = "Открыть Настройки, Гайды сообщества, Импортировать гайд; import clear / import delete <id>: удалить импортированное"
+L["A looping import needs at least two plain waypoint steps, with one fixed waypoint per step and no onward guide."] = "Для импорта циклического маршрута нужно хотя бы два простых шага с одной фиксированной точкой на каждом. Перехода к другому гайду быть не должно."
 
 -- UI/Import.lua
 L["by %s"] = "автор: %s"
@@ -4852,6 +4866,7 @@ L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <
 L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"] = "Использование: /polestar restock [drink|food|ammo|<предмет>] <количество>"
 L["Restock: %s forgotten"] = "Пополнение: %s забыто"
 L["Amounts to restock at merchants: drink, food, ammo or an item"] = "Сколько пополнять у торговцев: питьё, еду, боеприпасы или предмет"
+L["%s low: %d of %d. Restock at a merchant."] = "Запас на исходе (%s): %d из %d. Пополните запас у торговца."
 
 -- UI/QuestRoom.lua
 L["The route passed its hand-in"] = "Маршрут уже прошёл место сдачи"
@@ -6128,6 +6143,7 @@ L["Reset everything"] = "Сбросить все"
 L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] = "Снимает все отметки, пропущенные шаги и сохраненный шаг в этом гайде, включая те, что до вашего последнего прогресса заданий. Гайд начнется с первого задания, которое вы можете взять."
 L["Super compact"] = "Сверхкомпактно"
 L["Both modes"] = "Оба режима"
+L["Continue route"] = "Продолжить маршрут"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Принимает задания гайда, когда вы говорите с дающими их NPC."
@@ -6153,6 +6169,9 @@ L["Getting around"] = "Передвижение"
 L["Hearth and travel"] = "Камень и перемещения"
 L["Follow the game's waypoint"] = "Следовать за точкой маршрута игры"
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Стрелка, маршрут и путь Shortest Path Forever ведут к каждой цели. Стрелка Polestar, линии маршрута, шаги пути, кнопка пути, оповещения о транспорте, щелчки по карте и /way отключаются; окно гайда и метки на карте остаются."
+L["Step aside for Shortest Path Forever journeys"] = "Уступать путь Shortest Path Forever"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Скрывает стрелку, линии маршрута и подсказки Polestar во время путешествий с Shortest Path Forever. Отключите эту настройку, чтобы видеть обе стрелки. Когда Shortest Path Forever ведёт вас к телу, Polestar по-прежнему скрывает подсказки и стрелку."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "Редкие, перемещения и зоны"
@@ -7108,6 +7127,8 @@ L["Same zone only"] = "Только в той же зоне"
 -- L["Only list players in your current zone (auto-group always requires your zone and within 350 yards).\n\nOn: players in other zones are hidden from the list.\nOff: players in other zones still appear in the list for a manual invite.\n\nDefault: on."] = ""
 -- L["When another player searches for a quest on your current step.\n\nOn: the finder answers them with a hidden whisper (name, level, class, language, group size and shared quests with progress counts, never your position), without a click, so you appear on their list.\nOff: you only meet the players who search at the same time as you.\n\nDefault: on."] = ""
 -- L["Starts the search for the quest on your current step."] = ""
+L["Include group suggestions I click"] = "Учитывать выбранные групповые задания"
+L["When the arrow points to a group quest you picked under While you're here, the finder opens nearby and Find a group includes that quest. Opening the panel sends nothing.\n\nThe group button on the suggestion always searches for that quest alone.\n\nDefault: on."] = "Если стрелка указывает на групповое задание, выбранное в разделе «Пока вы здесь», при приближении откроется окно поиска. Кнопка «Найти группу» учтёт и это задание. При открытии окна ничего не отправляется.\n\nКнопка группы в строке подсказки всегда запускает поиск только для этого задания.\n\nПо умолчанию: вкл."
 
 -- UI/GoTo.lua
 L["Polestar_Codex is not installed: showing towns and travel hubs only."] = "Polestar_Codex не установлен: показаны только города и транспортные узлы."
@@ -7344,7 +7365,6 @@ L["Wish list"] = "Список желаний"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Ведет Shortest Path Forever. Отключите «Вести через Shortest Path Forever, если он установлен» (Настройки, Стрелка и маршруты), чтобы использовать стрелку Polestar."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Сейчас ведет Shortest Path Forever. Чтобы использовать стрелку Polestar, отключите \"Вести через Shortest Path Forever, если он установлен\" (Настройки, Интеграции)."
 -- L["Guide with Shortest Path Forever when it's installed"] = "Вести через Shortest Path Forever, если он установлен"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Стрелка, маршрут и путь Shortest Path Forever ведут к каждой цели. Стрелка Polestar, линии маршрута, шаги пути, кнопка пути, оповещения о транспорте, щелчки по карте и /way отключаются; окно гайда и метки на карте остаются."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "Чтобы листать гайд, нужен геймпад: включите его в настройках игры и подключите."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "Следовать плану талантов для класса и специализации (/pole talents). Пока только паладин."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "Пока планы талантов есть только для паладина. Другие классы появятся позже."
@@ -8122,4 +8142,5 @@ L["Wish list"] = "Список желаний"
 -- L["Feral"] = "Сила зверя"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Цель стрелки, точки ее маршрута, другие цели шага, области появления их существ и объектов, а также линии маршрута."
 -- L["Also in 0.5.0"] = "Также в 0.5.0"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Стрелка, маршрут и путь Shortest Path Forever ведут к каждой цели. Стрелка Polestar, линии маршрута, шаги пути, кнопка пути, оповещения о транспорте, щелчки по карте и /way отключаются; окно гайда и метки на карте остаются. Выкл.: ведет Polestar и уступает только на время пути, начатого в Shortest Path Forever."
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Поиск группы не смог войти в канал %s. Если строкой выше указана причина (пароль, бан), поиск невозможен, пока она не устранена."
