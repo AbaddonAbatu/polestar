@@ -7,4 +7,4 @@ section: players
   as "N quests you skipped earlier" in the guide window, each to take back
   into the route or dismiss. The guide suggested at login now favours the one
   with the most of its quests done or in the log, and leaves out one that is
-  all done (#86).
+  all done (#86, thanks NeetCodeLeetCode for #4380).

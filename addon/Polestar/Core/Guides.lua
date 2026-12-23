@@ -2201,17 +2201,17 @@ local function less(a, b)
 	return false
 end
 
--- Compare two ranked entries across packs: rank key fields 1..6 first (zone,
+-- Compare two ranked entries across packs: rank key fields 1..7 first (progress, zone,
 -- travel band, fresh, specific, level span, minLevel), then packRank (0 for
 -- Polestar so it wins equal ties, else selection order), then registration
--- index (key[7]).
+-- index (key[8]).
 local function lessEntry(a, b)
 	local ak, bk = a.key, b.key
-	for i = 1, 6 do
+	for i = 1, 7 do
 		if ak[i] ~= bk[i] then return ak[i] < bk[i] end
 	end
 	if a.packRank ~= b.packRank then return a.packRank < b.packRank end
-	return ak[7] < bk[7]
+	return ak[8] < bk[8]
 end
 
 local function lessBest(a, b)
@@ -2252,12 +2252,12 @@ local function rankEntries(packId, player, here, zone)
 				-- its zone and travel band, so it never sends anyone further.
 				local fresh = E and E.FreshFor and E.FreshFor(g) and 1 or 0
 				-- Before all of it, how much of its quests the player has done or
-				-- holds (Engine.ProgressOf, in tenths). A guide with every one done
+				-- holds (Engine.ProgressOf). A guide with every one done
 				-- is left out (below).
 				local share, done = 0, false
 				if E and E.ProgressOf then share, done = E.ProgressOf(g) end
 				local list = done and finished or fitting
-				list[#list + 1] = { id = g.id, key = { -math.floor(share * 10), inZone, band, fresh, specific, hi - lo, lo, i } }
+				list[#list + 1] = { id = g.id, key = { -share, inZone, band, fresh, specific, hi - lo, lo, i } }
 			elseif #fitting == 0 then
 				local key = lo > level and { 1, lo - level, hi - lo, i } or { 2, level - hi, hi - lo, i }
 				if not bestKey or less(key, bestKey) then best, bestKey = g.id, key end

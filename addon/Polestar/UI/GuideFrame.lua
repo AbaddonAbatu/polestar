@@ -3927,7 +3927,7 @@ GF.Part(function(GF)
 			addLine("earlier", "skip", "textMuted", label, nil, L["Skipped earlier"], open)
 			if open then
 				for k, o in ipairs(earlier) do
-					local il = addLine("earlier" .. k, "accept", "textMuted", o.title, nil, o.title, false)
+					local il = addLine("earlier" .. k, "cross", "textMuted", o.title, nil, o.title, false)
 					il.psEarlier = o
 					il.Chevron:SetTexture(Theme.Media("chevron-right"))
 					if il.Close then il.Close:Show() end

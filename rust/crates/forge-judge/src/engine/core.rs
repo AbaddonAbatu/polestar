@@ -1391,7 +1391,7 @@ impl<'a> Sim<'a> {
 	/// anchorStep: the last step with quest progress, counting only goals of quests the guide offers at or
 	/// before that goal (or direct hand-ins): a quest taken in another guide says nothing of where the
 	/// player is in this one.
-	fn anchor_step(&mut self) -> usize {
+	fn anchor_step(&mut self, turned_only: bool) -> usize {
 		let gd = self.gd();
 		let n = gd.steps.len();
 		let mut offered: FxHashMap<u32, usize> = FxHashMap::default();
@@ -1408,6 +1408,9 @@ impl<'a> Sim<'a> {
 				for g in 1..=step.goals.len() {
 					let goal = &step.goals[g - 1];
 					let own = goal.direct || goal.quest.and_then(|q| offered.get(&q)).is_some_and(|&a| a <= s);
+					if turned_only && goal.t == T::Accept && goal.quest.is_some_and(|q| !self.quest_done(q)) {
+						continue;
+					}
 					if own && goal.only.is_none() && !goal.optional && is_quest_goal(goal) && self.goal_applies(s, g) {
 						let d = self.goal_done(s, g);
 						if d.done || (goal.oi.is_some() && d.cur.unwrap_or(0.0) > 0.0) {
@@ -1491,9 +1494,9 @@ impl<'a> Sim<'a> {
 		let gd = self.gd();
 		let gi = self.gi();
 		let n = gd.steps.len();
-		let anchor = self.anchor_step();
+		let anchor = self.anchor_step(false);
 		// Skipped earlier (#86): the quests before the high-water mark the player never took are passed.
-		let mark = if self.log_ready && !self.every_step() { anchor } else { 0 };
+		let mark = if self.log_ready && anchor > 1 && !self.every_step() && !self.earlier.contains_key(&gi) { self.anchor_step(true) } else { 0 };
 		if mark > 1 {
 			let passed = self.earlier_before(mark);
 			self.earlier.entry(gi).or_default().extend(passed);

@@ -152,9 +152,7 @@ function warlockSaved() {
 
 test('the breadcrumb Ziz Fizziks is skipped before the trip to Ratchet once Super Reaper 6000 is done, and says why', { skip }, () => {
 	const ratchet = stepOf('warlock', { t: 'accept', quest: 1483 });
-	// Tatternack Steelforge (893), taken by no one, is behind the player's turn-ins
-	// at Camp Taurajo: skipped earlier, so the guide opens at the Field of Giants.
-	const giants = stepOf('warlock', { t: 'accept', quest: 79192 });
+	const taurajo = stepOf('warlock', { t: 'accept', quest: 878 });
 	const [out] = play({
 		saved: warlockSaved(),
 		script: `
@@ -163,29 +161,26 @@ test('the breadcrumb Ziz Fizziks is skipped before the trip to Ratchet once Supe
 		`,
 	});
 	// The Crossroads and Chol'aruk skipped by the player, Ratchet closed, the
-	// Warlock's Ken'zigla step done: past Camp Taurajo.
+	// Warlock's Ken'zigla step done: Camp Taurajo.
 	assert.deepEqual(out, {
-		at: giants,
+		at: taurajo,
 		ratchet: 'done',
 		status: 'skipped',
 		why: 'closed',
 		text: 'No longer offered: you took “Super Reaper 6000”',
 	});
 
-	// Without Super Reaper 6000 the breadcrumb is open, but the player's turn-ins
-	// are far past Ratchet: it is a quest skipped earlier (the player can take it
-	// from the list), not the start.
+	// Without Super Reaper 6000 the breadcrumb still sends the player to Ratchet.
 	const [open] = play({
 		done: DONE.filter((q) => q !== 1093 && q !== 1094),
 		saved: warlockSaved(),
-		script: `${SKIPPED_LIST}; emit({ at = E.GetStepIndex(), list = l })`,
+		script: `emit({ at = E.GetStepIndex(), status = E.GetStepView(${ratchet}).goals[1].status })`,
 	});
-	assert.equal(open.at, giants);
-	assert.ok(asList(open.list).includes(1483), 'Ziz Fizziks is listed as skipped earlier');
+	assert.deepEqual(open, { at: ratchet, status: 'active' });
 });
 
 test('Prev visits every step that applies to a Warlock, Next walks back to where Prev started, and skips stay as they were', { skip }, () => {
-	const start = stepOf('warlock', { t: 'accept', quest: 79192 });
+	const start = stepOf('warlock', { t: 'accept', quest: 878 });
 	const skipped = [stepOf('warlock', { t: 'accept', quest: 868 }), stepOf('warlock', { t: 'collect', quest: 97003 })];
 	const before = [];
 	for (let s = start - 1; s >= 1; s--) if (applies('warlock', s)) before.push(s);

@@ -2171,8 +2171,8 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   compared (Forever's client name is unconfirmed).
 - **Context-aware Suggest.** `Guides.Suggestions()` orders the leveling guides
   that fit faction/race/class and level: first by how much of the guide's
-  quests the character has turned in or holds (#86, `Engine.ProgressOf`, in
-  tenths of its route; a guide with every quest turned in is left out unless
+  quests the character has turned in or holds (#86, `Engine.ProgressOf`, as a
+  share of its route; a guide with every quest turned in is left out unless
   nothing else fits), then the one whose zone is the player's
   current zone, then the nearest by travel, then (0.4.0) one whose
   quest XP mostly follows on from an earlier guide the character has not
@@ -4106,8 +4106,8 @@ holds at its opening, see "Not yet available"):
   guide window lists them ("N quests you skipped earlier",
   `Engine.SkippedEarlier`): a click takes one back into the route
   (`Engine.TakeEarlier`), the × dismisses it (`Engine.DismissEarlier`).
-  `/polestar reset` forgets the list. The Rust engine does not mirror this
-  yet.
+  Restoring tabs keeps existing choices. Reset everything clears them and
+  opens the first available quest. The Rust judge mirrors the history pass.
 - Before the start (with no start: before the last quest progress), a step
   passes when every open goal is an accept the character cannot take yet
   (level, prerequisite; marked unavailable for the session, so it comes back

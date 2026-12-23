@@ -7174,7 +7174,7 @@ local function anchorStep(added, fromTab, turnedOnly)
 					-- to a later guide, belongs to a group-quest step, or sits ahead of
 					-- open work for a quest of this guide already in the log (#6179).
 					local earlyAccept = goal.t == "accept" and not questDone(goal.quest)
-						and ((hasWork and not usedInGuide[goal.quest])
+						and (turnedOnly or (hasWork and not usedInGuide[goal.quest])
 							or groupStep
 							or (not inSaved and firstOpenCarried and s > firstOpenCarried))
 					if not earlyAccept then return true end
@@ -7490,6 +7490,9 @@ end
 -- quests before the mark are done or in the log: else the player was never on
 -- this route that far and placement starts as before.
 Own.EARLIER_SHARE = 0.5
+-- An existing tab or a guide already placed this session keeps the
+-- player's route. Only an explicit reset can start placement again.
+Own.placedEarlier = {}
 
 -- The accept goals of the loaded guide's route before step `mark` that were
 -- not taken, or nil when too few quests before it were: { goal, ... }. A
@@ -7503,10 +7506,9 @@ function Own.earlierBefore(mark, gated)
 	local needed = {}
 	for _, step in ipairs(steps) do
 		for _, goal in ipairs(step.goals) do
-			if goal.t == "accept" and goal.quest and not questDone(goal.quest) then
-				for _, list in ipairs({ goal.pre or NONE, goal.preAll or NONE }) do
-					for _, q in ipairs(list) do needed[q] = true end
-				end
+			if goal.t == "accept" and (goal.pre or goal.preAll) and goal.quest and not questDone(goal.quest) then
+				for _, q in ipairs(goal.pre or NONE) do needed[q] = true end
+				for _, q in ipairs(goal.preAll or NONE) do needed[q] = true end
 			end
 		end
 	end
@@ -7523,7 +7525,7 @@ function Own.earlierBefore(mark, gated)
 						total, kept = total + 1, kept + 1
 					elseif not gated(goal) then
 						total = total + 1
-						if not (asking or needed[q]) then open[#open + 1] = goal end
+						if not (asking or needed[q]) and C.QuestFlagsKnown(q) then open[#open + 1] = goal end
 					end
 				end
 			end
@@ -7551,11 +7553,11 @@ end
 -- beside the catch-up's own.
 function Own.applyEarlier(id)
 	local mine = ns.CharState().earlier[id]
-	if not mine then return end
+	if type(mine) ~= "table" then return end
 	local out = Own.leftOut[id] or {}
 	Own.leftOut[id] = out
 	for q, state in pairs(mine) do
-		if state ~= "taken" and out[q] == nil and not questDone(q) then out[q] = true end
+		if (state == true or state == "dismissed") and out[q] == nil and not questDone(q) then out[q] = true end
 	end
 end
 
@@ -7663,7 +7665,13 @@ local function place()
 	local added = type(addedAll) == "table" and addedAll[guide.id] or nil
 	local fromTab = logReady and Own.logPlaced[guide.id]
 	local anchor = anchorStep(added, fromTab)
-	local mark = logReady and not Own.everyStep(guide) and anchorStep(added, fromTab, true) or 0
+	local mark = 0
+	if logReady and not Own.everyStep(guide) and not Own.placedEarlier[guide.id] then
+		Own.placedEarlier[guide.id] = true
+		if anchor > 1 and not C.InCombat() and not ns.CharState().earlier[guide.id] then
+			mark = anchorStep(added, fromTab, true)
+		end
+	end
 	if fromTab then
 		Own.logPlaced[guide.id], Own.reworkedOrder[guide.id] = nil, nil
 		added = Own.noteMovedBehind(anchor) or added
@@ -7680,7 +7688,7 @@ local function place()
 		if missingPre(goal) then return "pre" end
 		return nil
 	end
-	Own.mergeEarlier(mark, gated)
+	if not Own.everyStep(guide) then Own.mergeEarlier(mark, gated) end
 	local out = Own.leftOut[guide.id]
 	-- An accept waiting for a level holds the guide (Own.levelHold).
 	local start, later, anyOut = nil, Own.levelHold() ~= nil, nil
@@ -23752,18 +23760,20 @@ end
 -- What the loaded guide's saved list says of quest q: true (skipped earlier,
 -- listed), "dismissed", "taken" or nil (Own.mergeEarlier).
 function Own.earlierState(q)
-	local mine = guide and ns.CharState().earlier[guide.id]
-	return mine and mine[q]
+	local mine = guide and not Own.everyStep(guide) and ns.CharState().earlier[guide.id]
+	return type(mine) == "table" and mine[q]
 end
 
 -- Sets quest q's state in the loaded guide's saved list (a taken one is back
 -- in the route at once, the others stay out of it) and evaluates again.
 function Own.setEarlier(q, state)
-	local mine = guide and ns.CharState().earlier[guide.id]
-	if not (mine and mine[q] ~= nil and mine[q] ~= state) then return false end
+	if Own.earlierState(q) ~= true or Compat().InCombat() or questDone(q) or Compat().IsOnQuest(q) then return false end
+	local mine = ns.CharState().earlier[guide.id]
 	mine[q] = state
 	local out = Own.leftOut[guide.id]
 	if out and state == "taken" then out[q] = nil end
+	-- Dismiss changes the list even when the live step is unchanged.
+	lastSig = nil
 	refreshPlayer()
 	placing = nil
 	evaluate()
@@ -23773,23 +23783,25 @@ end
 -- The quests placement passed as skipped earlier (#86), still open to take:
 -- { { quest, title }, ... } in route order. Kept for the evaluation (the
 -- guide window asks on every refill).
-Own.earlierCache = { gen = nil, guide = nil, list = nil }
+Own.earlierCache = setmetatable({}, { __mode = "k" })
 function Engine.SkippedEarlier()
-	local mine = guide and ns.CharState().earlier[guide.id]
-	if not mine then return {} end
-	local cache = Own.earlierCache
-	if cache.gen == generation and cache.guide == guide then return cache.list end
+	local mine = guide and not Own.everyStep(guide) and ns.CharState().earlier[guide.id]
+	if type(mine) ~= "table" then return NONE end
+	local cache = Own.earlierCache[guide]
+	if cache and cache.gen == generation then return cache.list end
 	local C, out, seen = Compat(), {}, {}
 	for _, step in ipairs(guide.steps) do
 		for _, goal in ipairs(step.goals) do
 			local q = goal.quest
-			if q and mine[q] == true and not seen[q] and (goal.t == "accept" or goal.direct) and not (C.IsOnQuest(q) or questDone(q)) then
+			if q and mine[q] == true and not seen[q] and (goal.t == "accept" or goal.direct)
+				and not goal.optional and stepApplies(step) and Guides.Matches(goal.only, player)
+				and not (C.IsOnQuest(q) or questDone(q) or unavailableFor(goal)) and greyNeed(goal) ~= false then
 				seen[q] = true
-				out[#out + 1] = { quest = q, title = titleOfQuest(q, goal.preTitles) }
+				out[#out + 1] = { quest = q, title = questTitle(goal) }
 			end
 		end
 	end
-	cache.gen, cache.guide, cache.list = generation, guide, out
+	Own.earlierCache[guide] = { gen = generation, list = out }
 	return out
 end
 
@@ -23809,15 +23821,21 @@ function Engine.ProgressOf(g)
 	if not player then refreshPlayer() end
 	local c = Own.progressCache[g]
 	if c and c.gen == generation and c.level == player.level then return c.share, c.finished end
-	local C, total, kept, turned = Compat(), 0, 0, 0
-	for q, list in pairs(layoutOf(g).accepts) do
-		local a = list[1]
-		if not a.goal.optional and Guides.Matches(a.goal.only, player) and Guides.Matches(a.step.only, player) then
-			total = total + 1
-			if turnedIn[q] or C.IsQuestCompleted(q) then
-				kept, turned = kept + 1, turned + 1
-			elseif C.IsOnQuest(q) then
-				kept = kept + 1
+	-- Scan the route once without retaining a full step layout for each suggestion.
+	local C, seen, total, kept, turned = Compat(), {}, 0, 0, 0
+	for _, step in ipairs(g.steps) do
+		if Guides.Matches(step.only, player) then
+			for _, goal in ipairs(step.goals) do
+				local q = goal.quest
+				if q and goal.t == "accept" and not goal.optional and not seen[q] and Guides.Matches(goal.only, player) then
+					seen[q] = true
+					total = total + 1
+					if turnedIn[q] or C.IsQuestCompleted(q) then
+						kept, turned = kept + 1, turned + 1
+					elseif C.IsOnQuest(q) then
+						kept = kept + 1
+					end
+				end
 			end
 		end
 	end
@@ -24701,11 +24719,13 @@ function Engine.ResetProgress(everything)
 	state.whenPassed[id] = nil
 	if type(state.skipStored) == "table" then state.skipStored[id] = nil end
 	-- What an update passed or left behind (Own.passAdded), and the pick-ups a profession opened (Own.noteOpened), come back too.
-	for _, f in ipairs({ "added", "gone", "behind", "passedBefore", "opened", "earlier" }) do
+	for _, f in ipairs({ "added", "gone", "behind", "passedBefore", "opened" }) do
 		if type(state[f]) == "table" then state[f][id] = nil end
 	end
 	Own.goneGen = Own.goneGen + 1
+	Own.placedEarlier[id] = everything or nil
 	if everything then
+		state.earlier[id] = nil
 		for _, f in ipairs({ "pins", "lostQuests" }) do
 			if type(state[f]) == "table" then state[f][id] = nil end
 		end
@@ -24907,7 +24927,9 @@ ns.On("SETTING_CHANGED", function(path)
 	-- The quests skipped earlier (#86) stay out: they are no catch-up's.
 	if path == "behavior.skipGrey" and not ns.Get("behavior.skipGrey") then
 		Own.leftOut, Own.leftOutWhy = {}, {}
-		if guide then Own.applyEarlier(guide.id) end
+		for _, tab in ipairs(tabs) do
+			if not Own.everyStep(tab.guide) then Own.applyEarlier(tab.guide.id) end
+		end
 	end
 	if path == "behavior.groupQuests" or path == "behavior.deathskips" or path == "behavior.skipGrey" then requestUpdate() end
 end)
@@ -26060,6 +26082,10 @@ ns.OnLogin(function()
 	add(saved) -- saved before tabs existed
 	local activeId = s.tabs and list[tonumber(s.activeTab) or 0] or s.guide
 	if type(activeId) == "string" and not Guides.Get(activeId) then activeId = Guides.Successor(activeId) or activeId end
+	for _, field in ipairs({ "shapes", "manual", "skipped", "pins" }) do
+		for id in pairs(type(s[field]) == "table" and s[field] or NONE) do Own.placedEarlier[id] = true end
+	end
+	for _, id in ipairs(ids) do Own.placedEarlier[id] = true end
 	local offerFrom
 	if #ids == 0 and ns.Get("behavior.autoSelectGuide") and (player.level or 1) < ns.Levels.MAX_LEVEL then
 		local suggested = Engine.StartingGuide()
