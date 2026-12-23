@@ -155,3 +155,22 @@ local flag = C_QuestLog.IsQuestFlaggedCompleted
 C_QuestLog.IsQuestFlaggedCompleted = function(q) if q ~= 101 then return flag(q) end end`;
 	assert.deepEqual(history({ before }), { count: 0, live: 2 });
 });
+
+test('changing Skip grey quests in a second tab keeps the first tab’s earlier quests out', () => {
+	const before = `${progressed}
+Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", category = "Lookup", steps = { step("accept", 104) } })`;
+	const after = `
+Polestar.Set("behavior.skipGrey", true)
+E.OpenTab("test/other")
+assert(E.GetGuide().id == "test/other")
+Polestar.Set("behavior.skipGrey", false)
+stub.advance(0.6)
+E.SelectTab(1)
+stub.advance(0.6)`;
+	assert.deepEqual(history({ before, after }), { count: 1, first: 101, live: 5 });
+});
+
+test('level 60 stays without a tab until the player chooses a guide', () => {
+	const load = 'assert(not Polestar.Engine.GetGuide())';
+	assert.deepEqual(history({ before: progressed + '\nw.level = 60', load }), { count: 1, first: 101, live: 5 });
+});
