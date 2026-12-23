@@ -88,7 +88,7 @@ function Data.Pack(name)
 	end
 	local ok, loaded, reason = ns.LoadNoted(load, name)
 	if not ok then
-		ns.Debug("Data.Pack:", name, tostring(loaded))
+		ns.Debug("Data.Pack:", name, tostring(readable(loaded)))
 		state[name] = { loaded = false, reason = "error" }
 		return false, "error"
 	end

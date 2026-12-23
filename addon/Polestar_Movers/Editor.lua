@@ -328,6 +328,10 @@ function M.Reset(key)
 end
 
 function M.ResetAll()
+	if combat() then
+		ns.Print(L["You can't move frames in combat."])
+		return false
+	end
 	for _, key in ipairs(order) do
 		local spec = specs[key]
 		if spec.reset then spec.reset() end

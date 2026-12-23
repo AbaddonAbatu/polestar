@@ -160,7 +160,7 @@ fn lua_files(dir: &Path, skip: &Path, out: &mut Vec<PathBuf>) -> Result<(), Stri
 
 /// The load-on-demand folders whose interface strings are an addon's own: they share its locale files
 /// (addon/Polestar_<locale>/Interface.lua for Polestar), grouped by their paths inside their own folder.
-/// Polestar_Options is Polestar's settings window, loaded on first open; Polestar_Arcade
+/// Polestar_Options is the settings window. Polestar_Movers loads on first move or reset. Polestar_Arcade
 /// the games to play on a flight, loaded on the first Play (Freedoom Arcade has no strings of Polestar's; the other
 /// games use Polestar's). Polestar_FreeMode holds the quest-log modes, Free mode and the finished-quest guide's
 /// planner, loaded when one of them opens. Polestar_Skins holds the looks and their layouts (Atlas), which show

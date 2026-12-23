@@ -115,7 +115,7 @@ end
 table.sort(new)
 table.sort(replaced)
 emit({ new = new, replaced = replaced, calls = P.calls, scripts = P.scripts, writes = P.writes, loaded = {
-	freeMode = C_AddOns.IsAddOnLoaded("Polestar_FreeMode"), options = C_AddOns.IsAddOnLoaded("Polestar_Options"),
+	freeMode = C_AddOns.IsAddOnLoaded("Polestar_FreeMode"), options = C_AddOns.IsAddOnLoaded("Polestar_Options"), movers = C_AddOns.IsAddOnLoaded("Polestar_Movers"),
 	groundTrail = C_AddOns.IsAddOnLoaded("Polestar_GroundTrail"), groupFinder = Polestar.GroupFinder and Polestar.GroupFinder.loaded == true } })
 "#;
 

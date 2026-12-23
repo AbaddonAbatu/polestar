@@ -1662,7 +1662,7 @@ end
 function ns.LoadNoted(load, name)
 	local t, kb = stamp and stamp(), collectgarbage("count")
 	local ok, loaded, reason = pcall(load, name)
-	if ok and loaded and t then ns.NoteLoad(name, stamp() - t, collectgarbage("count") - kb) end
+	if ok and t and ns.Compat.Readable(loaded) then ns.NoteLoad(name, stamp() - t, collectgarbage("count") - kb) end
 	return ok, loaded, reason
 end
 
