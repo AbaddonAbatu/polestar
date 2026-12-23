@@ -4184,7 +4184,6 @@ L["The Black Tome lies on a table up the stairs behind Archmage Arugal."] = "Der
 
 -- Nav/Handoff.lua
 L["Hand guiding to Shortest Path Forever"] = "Führung an Shortest Path Forever abgeben"
-L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Pfeil, Route und Reise von Shortest Path Forever führen dich zu jedem Ziel. Polestars Pfeil, Routenlinien, Reiseschritte, Reise-Button, Transport-Alarme, Kartenklicks und /way treten zur Seite; das Guide-Fenster und die Kartenmarkierungen bleiben. Aus: Polestar führt und tritt nur zur Seite, solange eine Reise läuft, die du in Shortest Path Forever gestartet hast."
 
 -- Theme/Theme.lua
 L["Halo"] = "Halo"
@@ -5916,6 +5915,9 @@ L["Getting around"] = "Fortbewegung"
 L["Hearth and travel"] = "Ruhestein und Reisen"
 -- L["Follow the game's waypoint"] = ""
 -- L["Follow the game's waypoint, whether you set it with Ctrl-click on the world map or another addon sets it. Clear it to return to the guide. With map clicks enabled, Ctrl-click the minimap for a temporary destination."] = ""
+L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Pfeil, Route und Reise von Shortest Path Forever führen dich zu jedem Ziel. Polestars Pfeil, Routenlinien, Reiseschritte, Reise-Button, Transport-Alarme, Kartenklicks und /way treten zur Seite; das Guide-Fenster und die Kartenmarkierungen bleiben."
+L["Step aside for Shortest Path Forever journeys"] = "Bei Reisen mit Shortest Path Forever zurücktreten"
+L["Hide Polestar's arrow, route lines and travel guidance during Shortest Path Forever journeys. Turn this off to see both arrows. Polestar still steps aside during corpse runs guided by Shortest Path Forever."] = "Blendet Polestars Pfeil, Routenlinien und Reisehinweise bei Reisen mit Shortest Path Forever aus. Schalte diese Option aus, um beide Pfeile zu sehen. Wenn Shortest Path Forever dich zu deiner Leiche führt, tritt Polestar weiterhin zurück."
 
 -- Maps/Options.lua
 L["Rares, travel & zones"] = "Rares, Reisen & Gebiete"
@@ -7169,7 +7171,6 @@ L["Alt+Left-click"] = "Alt+Linksklick"
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Arrow & routes) to use Polestar's arrow."] = "Shortest Path Forever führt. Schalte „Mit Shortest Path Forever führen, wenn es installiert ist“ (Optionen, Pfeil & Routen) aus, um Polestars Pfeil zu benutzen."
 -- L["Shortest Path Forever is guiding. Turn off \"Guide with Shortest Path Forever when it's installed\" (Options, Integrations) to use Polestar's arrow."] = "Shortest Path Forever führt. Schalte \"Mit Shortest Path Forever führen, wenn es installiert ist\" aus (Optionen, Integrationen), um Polestars Pfeil zu nutzen."
 -- L["Guide with Shortest Path Forever when it's installed"] = "Mit Shortest Path Forever führen, wenn es installiert ist"
--- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay."] = "Pfeil, Route und Reise von Shortest Path Forever führen dich zu jedem Ziel. Polestars Pfeil, Routenlinien, Reiseschritte, Reise-Button, Transport-Alarme, Kartenklicks und /way treten zur Seite; das Guide-Fenster und die Kartenmarkierungen bleiben."
 -- L["Browsing the guide needs a gamepad: turn it on in the game's options and plug one in."] = "Zum Durchgehen des Guides brauchst du ein Gamepad: Aktiviere es in den Spieloptionen und schließ eines an."
 -- L["Follow a talent plan for your class and spec (/pole talents). Paladin only for now."] = "Folge einem Talentplan für deine Klasse und Spezialisierung (/pole talents). Vorerst nur Paladin."
 -- L["Talent plans cover the Paladin for now. More classes will follow."] = "Talentpläne gibt es vorerst für den Paladin. Weitere Klassen folgen."
@@ -7978,4 +7979,5 @@ L["Alt+Left-click"] = "Alt+Linksklick"
 -- L["Feral (Bear)"] = "Wilder Kampf (Bär)"
 -- L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] = "Das Ziel des Pfeils, die Stationen seiner Reiseroute, die anderen Ziele des Schritts, die Gebiete, in denen ihre Mobs und Objekte spawnen, und die Routenlinien."
 -- L["Also in 0.5.0"] = "Außerdem in 0.5.0"
+-- L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."] = "Pfeil, Route und Reise von Shortest Path Forever führen dich zu jedem Ziel. Polestars Pfeil, Routenlinien, Reiseschritte, Reise-Button, Transport-Alarme, Kartenklicks und /way treten zur Seite; das Guide-Fenster und die Kartenmarkierungen bleiben. Aus: Polestar führt und tritt nur zur Seite, solange eine Reise läuft, die du in Shortest Path Forever gestartet hast."
 -- L["The group finder could not join its channel %s. If a line above says why (a password, a ban), the finder can't search until that is lifted."] = "Die Gruppensuche konnte ihrem Kanal %s nicht beitreten. Wenn eine Zeile darüber den Grund nennt (ein Passwort, ein Bann), kann die Gruppensuche erst wieder suchen, wenn das aufgehoben ist."

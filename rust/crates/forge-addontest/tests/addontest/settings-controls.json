@@ -6301,6 +6301,14 @@
    ]
   },
   {
+   "id": "nav.spfYield",
+   "kind": "toggle",
+   "label": "Step aside for Shortest Path Forever journeys",
+   "at": [
+    "Integrations > Shortest Path Forever"
+   ]
+  },
+  {
    "id": "trackers.hideWithGuide",
    "kind": "toggle",
    "label": "Hide with guide",
