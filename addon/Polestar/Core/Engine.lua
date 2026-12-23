@@ -1715,6 +1715,10 @@ function Own.predicateHolds(p)
 		-- The client will not say: the predicate holds neither way.
 		if is == nil then return false end
 		ok = is
+	elseif k == "party" then
+		local size = C.PartySize()
+		if size == nil then return false end
+		ok = size >= (p.n or 2)
 	elseif k == "group" then
 		local answer = Own.groupAnswer(p.q)
 		-- Unanswered: the step applies either way, and waits (Own.groupPending).
@@ -1759,8 +1763,8 @@ function Own.whenFails(step)
 	return nil
 end
 
--- Whether step's `when` fails only on quest work under way: each predicate
--- that fails is a `complete` of a quest the player carries (#2350: Redridge's
+-- Whether step's `when` fails only on a temporarily unreadable roster or a
+-- `complete` of a quest the player carries (#2350: Redridge's
 -- Wanted hand-ins, passed before the elite was dead). Such a failure is never
 -- stored (Own.latchWhen): the step comes back once the quest is done. With
 -- `taken` false, a `complete` of a quest not in the log counts too: a step
@@ -1769,7 +1773,11 @@ function Own.failsForNow(step, taken)
 	local C, any = Compat(), false
 	for _, p in ipairs(step.when or NONE) do
 		if Own.predicateFails(step, p) then
-			if p.k ~= "complete" or p.neg or (taken ~= false and not C.IsOnQuest(p.q)) then return false end
+			if p.k == "party" then
+				if C.PartySize() ~= nil then return false end
+			elseif p.k ~= "complete" or p.neg or (taken ~= false and not C.IsOnQuest(p.q)) then
+				return false
+			end
 			any = true
 		end
 	end
@@ -13053,6 +13061,11 @@ local function signature()
 		-- starting zone changes the view, not the step.
 		n = n + 1
 		sigParts[n] = Own.startGate(guide) and "gated" or Own.awayStart(guide) and "away" or "open"
+		-- The next visible step can change while this one stays current.
+		if Own.asks(guide).party then
+			n = n + 1
+			sigParts[n] = "party" .. tostring(Compat().PartySize())
+		end
 		local goals = guide.steps[current].goals
 		for g = 1, #goals do
 			local goal = goals[g]
@@ -18209,6 +18222,10 @@ function Own.whenText(p)
 			end
 		end
 		return (neg and L["Only if you do not pick %s"] or L["Only if you pick %s"]):format(ns.Quoted(label))
+	elseif k == "party" then
+		local n = p.n or 2
+		if neg then return n > 2 and L["Only in a party of fewer than %d players, or none"]:format(n) or L["Only while you are not in a party"] end
+		return n > 2 and L["Only in a party of %d or more players"]:format(n) or L["Only in a party"]
 	end
 	return L["Skipped for your character: its conditions do not hold"]
 end
@@ -25093,10 +25110,11 @@ local function onUpdateEvent() requestUpdate() end
 
 -- What guide g asks about that only a few guides do, worked out once: `buff` (a
 -- `buff` goal or predicate), `equip` (an `equip` goal or `when equipped`),
--- `deposit` (a `deposit` goal), `indoors` (`when indoors`), on a step or a jump.
+-- `deposit` (a `deposit` goal), `indoors` (`when indoors`), `party` (`when party`: the
+-- group's roster), on a step, a jump or a route option.
 -- -> { kind = true, ... }
 local ASKED_GOAL = { buff = "buff", equip = "equip", deposit = "deposit" }
-local ASKED_WHEN = { buff = "buff", equipped = "equip", indoors = "indoors" }
+local ASKED_WHEN = { buff = "buff", equipped = "equip", indoors = "indoors", party = "party" }
 Own.askedBy = setmetatable({}, { __mode = "k" })
 function Own.asks(g)
 	local asks = Own.askedBy[g]
@@ -25113,6 +25131,12 @@ function Own.asks(g)
 		end
 		for _, k in ipairs(step.skipto or NONE) do
 			local kind = k.when and ASKED_WHEN[k.when.k]
+			if kind then asks[kind] = true end
+		end
+	end
+	for _, list in pairs(g.nextWhen or NONE) do
+		for _, p in ipairs(list) do
+			local kind = ASKED_WHEN[p.k]
 			if kind then asks[kind] = true end
 		end
 	end
@@ -25223,6 +25247,24 @@ ns.RegisterEvent("PLAYERBANKSLOTS_CHANGED", function() askedUpdate("deposit") en
 for _, event in ipairs({ "ZONE_CHANGED_INDOORS", "MINIMAP_UPDATE_ZOOM" }) do
 	ns.RegisterEvent(event, function() askedUpdate("indoors") end)
 end
+-- Check after the tabs have been synchronised, including automatic hand-offs.
+-- Avoid listening to the roster when no open guide needs it.
+Own.partyAsked = false
+function Own.onRoster()
+	Own.hereDirty = true
+	requestUpdate()
+end
+ns.On("TABS_CHANGED", function()
+	local asked = false
+	for i = 1, #tabs do
+		if Own.asks(tabs[i].guide).party then asked = true break end
+	end
+	if asked == Own.partyAsked then return end
+	Own.partyAsked = asked
+	for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "GROUP_LEFT" }) do
+		if asked then ns.RegisterEvent(event, Own.onRoster) else ns.UnregisterEvent(event, Own.onRoster) end
+	end
+end)
 -- The quest database says which quest collects count the bags (Own.bagCollect).
 ns.On("QUESTDB_LOADED", function()
 	Own.hereDirty = true

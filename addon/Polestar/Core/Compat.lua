@@ -397,6 +397,25 @@ function Compat.IsInInstance()
 	return true, kind
 end
 
+-- Count the player too. Solo, raids and clients without group APIs use
+-- the solo route. A secret result cannot decide either branch.
+function Compat.PartySize()
+	if not (IsInGroup and IsInRaid and GetNumGroupMembers) then return 0 end
+	local ok, grouped = pcall(IsInGroup)
+	grouped = readable(grouped)
+	if not ok or grouped == nil then return nil end
+	if not grouped then return 0 end
+	local okRaid, raid = pcall(IsInRaid)
+	raid = readable(raid)
+	if not okRaid or raid == nil then return nil end
+	if raid then return 0 end
+	local okSize, n = pcall(GetNumGroupMembers)
+	if not okSize or isSecret(n) then return nil end
+	if n == nil then return 0 end
+	if type(n) == "number" and n >= 2 and n <= 5 and n % 1 == 0 then return n end
+	return nil
+end
+
 -- The instance the player is in: its map ID (GetInstanceInfo's 8th value,
 -- Map.csv's ID, as the Codex's instance records carry it), or nil outside or
 -- while the client keeps it secret.
