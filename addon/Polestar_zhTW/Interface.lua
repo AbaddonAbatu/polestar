@@ -6692,6 +6692,8 @@ L["Tip padding"] = "提示內距"
 L["Out of compact mode: the room round the tip's text."] = "非精簡模式：提示文字周圍的空間。"
 L["XP row height"] = "經驗列高度"
 L["Out of compact mode: the XP row's height."] = "非精簡模式：經驗列的高度。"
+L["Current step"] = "目前步驟"
+L["In %d steps"] = "%d 步後"
 
 -- Hero.lua
 L["Activate Free mode"] = "啟用自由模式"

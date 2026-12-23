@@ -6676,6 +6676,8 @@ L["Tip padding"] = "Поля подсказки"
 L["Out of compact mode: the room round the tip's text."] = "Вне компактного режима: место вокруг текста подсказки."
 L["XP row height"] = "Высота строки опыта"
 L["Out of compact mode: the XP row's height."] = "Вне компактного режима: высота строки опыта."
+L["Current step"] = "Текущий шаг"
+L["In %d steps"] = "Через %d шаг."
 
 -- Hero.lua
 L["Activate Free mode"] = "Включить свободный режим"
