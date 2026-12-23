@@ -417,6 +417,14 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- redraw, a click in progress on it was lost ("Not this one", "Do it with
 	-- a group" took several clicks, #3726, #3563).
 	local laterPlaced = false
+	-- Passing an optional objective leaves the quest in the log. Calling
+	-- the quest itself skipped would suggest that the guide dropped it.
+	local function skipLine(k, separator)
+		local title = ns.Quoted(k.title) or ""
+		if k.reason ~= "optional" then title = string.format(L["Skipped %s"], title) end
+		return title .. (k.text and (separator .. k.text) or "")
+	end
+
 	-- A notice's tint and glyph by its kind (the wash and the icon); any
 	-- other kind is neutral. The accent stays the main action's.
 	GF.BANNER_ROLE = { bags = "warning", away = "npc", train = "npc", riding = "npc", skipped = "textMuted", questSkip = "textMuted" }
@@ -501,7 +509,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			banner.Icon:SetTexture(Theme.Media("skip"))
 			local lines = {}
 			for i, k in ipairs(n.skips) do
-				lines[i] = string.format(L["Skipped %s"], ns.Quoted(k.title) or "") .. (k.text and ("  \194\183  " .. k.text) or "")
+				lines[i] = skipLine(k, "  \194\183  ")
 			end
 			banner.Text:SetText(table.concat(lines, "\n"))
 			banner.Jump:Hide()
@@ -1116,8 +1124,8 @@ ns.UI.GuideFrame.Part(function(GF)
 
 	-- More notices the session raises (the live window's).
 	if GF.live then
-		-- STEP_SKIPPED(fromStep, toStep, skips): the guide moved past quests the
-		-- giver does not offer (or no longer can). Says why in the banner until the
+		-- STEP_SKIPPED(fromStep, toStep, skips): unavailable quests, group
+		-- skips and optional work still open. Says why in the banner until the
 		-- step changes again, dismissed, or SKIPPED_SECONDS pass; in chat when the
 		-- window is hidden. Fires before STEP_CHANGED, whose render shows it.
 		ns.On("STEP_SKIPPED", function(_, to, skips)
@@ -1129,7 +1137,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			notices.skipped = n
 			if not F:IsShown() then
 				for _, k in ipairs(skips) do
-					ns.Print(string.format(L["Skipped %s"], ns.Quoted(k.title) or "") .. (k.text and (": " .. k.text) or ""))
+					ns.Notice(skipLine(k, ": "))
 				end
 			end
 			ns.After(SKIPPED_SECONDS, function()
@@ -1137,6 +1145,20 @@ ns.UI.GuideFrame.Part(function(GF)
 				notices.skipped = nil
 				if F:IsShown() and ns.IsLoggedIn() then GF.Layout() end
 			end)
+		end)
+		-- A quest can leave the log without moving the live step. Drop
+		-- just its optional reminder, keeping other skip reasons intact.
+		ns.RegisterEvent("QUEST_REMOVED", function(_, quest)
+			local n = notices.skipped
+			if not n then return end
+			for i, k in ipairs(n.skips) do
+				if k.reason == "optional" and k.quest == quest then
+					table.remove(n.skips, i)
+					if #n.skips == 0 then notices.skipped = nil end
+					if F:IsShown() and ns.IsLoggedIn() then GF.Layout() end
+					return
+				end
+			end
 		end)
 		-- GUIDE_OUTLEVELED(guideId, suggestedId): the player has outgrown the guide
 		-- in the active tab; offer the suggested one until dismissed or taken.

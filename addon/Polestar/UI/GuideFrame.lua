@@ -829,10 +829,7 @@ GF.Part(function(GF)
 	-- `p`: a goal's or group's place from the step view, its height `z` included.
 	local function pointAt(p, label)
 		local nav = ns.Nav
-		if p and p.x and p.map and nav and nav.SetTarget then
-			nav.SetTarget(p.map, p.x, p.y, label, p.f, nil, p.z)
-			GF.UpdateTargets()
-		end
+		if nav and nav.PointAtGoal and nav.PointAtGoal(p, label) then GF.UpdateTargets() end
 	end
 
 	---------------------------------------------------------------------------
@@ -895,18 +892,22 @@ GF.Part(function(GF)
 		return true
 	end
 
+	local function useGuideTarget()
+		if ns.Nav and ns.Nav.ReleaseTarget then ns.Nav.ReleaseTarget() end
+		GF.UpdateTargets()
+	end
+
 	-- A goal of the step the guide is on: the Engine leads the arrow there
 	-- (its spawn areas and spots too, which a click on the arrow moves on
 	-- through) and drops any point picked by hand; a goal whose quest is not
 	-- taken yet leaves the arrow on the accept and says so (#1385). False for a
 	-- goal anywhere else.
 	function GF.AimGoal(goal)
-		local E, nav = Engine(), ns.Nav
+		local E = Engine()
 		if not (goal and goal.index and view and E and E.AimGoal and E.GetStepIndex and E.GetStepIndex() == view.index) then return false end
 		local aimed, why, title = E.AimGoal(view.index, goal.index)
 		if not (aimed or why == "accept") then return false end
-		if nav and nav.ReleaseTarget then nav.ReleaseTarget() end
-		GF.UpdateTargets()
+		useGuideTarget()
 		if why == "accept" then
 			local message = string.format(L["Take %s first"], ns.Quoted(title) or "")
 			if UIErrorsFrame and UIErrorsFrame.AddMessage then
@@ -1054,11 +1055,7 @@ GF.Part(function(GF)
 			elseif E.CycleSpot then
 				E.CycleSpot(view.index, goal.index)
 			end
-			local nav = ns.Nav
-			if nav and nav.ReleaseTarget and E.GetStepIndex and E.GetStepIndex() == view.index then
-				nav.ReleaseTarget()
-				GF.UpdateTargets()
-			end
+			if E.GetStepIndex and E.GetStepIndex() == view.index then useGuideTarget() end
 		end, 11)
 		r.Alt.psOnEnter = function(b)
 			local goal = r.psGoal
@@ -2284,7 +2281,7 @@ GF.Part(function(GF)
 		person.psMark, person.psMarkWhy = mark, reason
 		W.Color(person.Name, kind == "here" and "text" or (kind == "object" and "object" or "npc"))
 		local place = groupPlace(group)
-		local where = place and UI.PlaceName(place) or nil
+		local where = place and UI.PlaceName(place, view) or nil
 		if spellWhere then where = where and (spellWhere .. " \194\183 " .. where) or spellWhere end
 		-- A planner's step for several quests (Free mode's stop) says how many.
 		if view.quests and kind == "here" then
@@ -2478,7 +2475,7 @@ GF.Part(function(GF)
 			local q = self.psBehind
 			if q and E then
 				if button ~= "RightButton" then
-					if E.AimBehind then E.AimBehind(q) end
+					if E.AimBehind and E.AimBehind(q) then useGuideTarget() end
 					return
 				end
 				W.ShowMenu(self, {
@@ -2492,7 +2489,7 @@ GF.Part(function(GF)
 				if self.psPin and E and E.PinQuest then E.PinQuest(self.psPin, false) end
 				return
 			end
-			if E and E.AimAlong and self.psStep then E.AimAlong(self.psStep, self.psGoal) end
+			if E and E.AimAlong and self.psStep and E.AimAlong(self.psStep, self.psGoal) then useGuideTarget() end
 		end))
 		r:SetScript("OnEnter", function(self)
 			local lines = {}
@@ -3576,7 +3573,7 @@ GF.Part(function(GF)
 			area.n = area.n + 1
 			area.items[area.n], r.psAt = r, area.n
 			if target then
-				local name = goal.party and goal.party.name
+				local name = goal.party and (goal.party.runName or goal.party.name)
 				local side = type(wing) == "string" and ns.Dungeons.WingLabel(wing)
 				if name and side then name = string.format(L["%s (%s)"], name, side) end
 				local label = name and string.format(L["Find a group for %s"], name) or L["Find a group in WoW"]
@@ -4076,8 +4073,9 @@ GF.Part(function(GF)
 		strip.psHasTabs = tl ~= nil
 		strip.psTabN = tl and #tl or 0
 		local guide = E and E.GetGuide and E.GetGuide()
-		local list = G and G.List and G.List()
 		if not guide then
+			-- Only this page reads the guide list.
+			local list = G and G.List and G.List()
 			navigatorFor(nil)
 			view, shownIndex, shownGuide, shownFocus = nil, nil, nil, nil
 			setEmpty((list and #list > 0) and "noguide" or "noguides")
